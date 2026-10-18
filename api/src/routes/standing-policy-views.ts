@@ -1,3 +1,5 @@
+import { selectedTeamIdOf } from '@nessie/db'
+import { organizationPersonNames } from '../services/organization-person-names.js'
 import { isAdminActor } from '@nessie/schemas'
 import type { FastifyInstance } from 'fastify'
 import {
@@ -17,6 +19,7 @@ import {
   loadTriggerMachineAccess,
 } from '@nessie/team-admin'
 import { z } from 'zod'
+import { readExecutorPersonNames } from './executor-person-displays.js'
 
 import { createApiResponse, sendApiError } from '../lib/api.js'
 import type { RouteDeps } from './types.js'
@@ -52,7 +55,9 @@ export const registerStandingPolicyViewRoutes = (app: FastifyInstance, deps: Rou
     if (!actor || !requireUserActor(actor, reply)) return reply
     const triggerId = idOf(request.params, 'triggerId')
     const view = triggerId ? await loadTriggerMachineAccess(prisma, {
-      organizationId: actor.tenant.organizationId, triggerId, viewerUserId: actor.actor.actorId,
+      organizationId: actor.tenant.organizationId,triggerId,viewerUserId:actor.actor.actorId,
+      personNames:organizationPersonNames(prisma,{organizationId:actor.tenant.organizationId,
+        teamId:selectedTeamIdOf(actor.tenant),uoaIdentity:actor.actionContext.uoaIdentity},deps.personDisplays),
     }) : null
     if (!view || (!view.viewerIsAuthor && !isAdminActor(actor))) {
       sendApiError(reply, 404, 'TRIGGER_NOT_FOUND', 'Trigger not found')
@@ -66,7 +71,9 @@ export const registerStandingPolicyViewRoutes = (app: FastifyInstance, deps: Rou
     if (!actor || !requireUserActor(actor, reply)) return reply
     const triggerId = idOf(request.params, 'triggerId')
     const view = triggerId ? await loadTriggerMachineAccess(prisma, {
-      organizationId: actor.tenant.organizationId, triggerId, viewerUserId: actor.actor.actorId,
+      organizationId: actor.tenant.organizationId,triggerId,viewerUserId:actor.actor.actorId,
+      personNames:organizationPersonNames(prisma,{organizationId:actor.tenant.organizationId,
+        teamId:selectedTeamIdOf(actor.tenant),uoaIdentity:actor.actionContext.uoaIdentity},deps.personDisplays),
     }) : null
     if (!view) {
       sendApiError(reply, 404, 'TRIGGER_NOT_FOUND', 'Trigger not found')
@@ -95,6 +102,7 @@ export const registerStandingPolicyViewRoutes = (app: FastifyInstance, deps: Rou
     }
     const policies = await listExecutorStandingPolicies(prisma, {
       executorId, organizationId: actor.tenant.organizationId, userId: actor.actor.actorId,
+      readPersonNames: userIds => readExecutorPersonNames(deps, actor, userIds),
     })
     // Which ticket holds the machine, on the row of the policy it holds it under.
     const holder = await loadExecutorHoldingTicket(prisma, {

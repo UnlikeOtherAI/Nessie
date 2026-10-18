@@ -26,7 +26,6 @@ import {
   type UoaRosterDeps,
   type UoaRosterPage,
 } from '../services/uoa-org-roster.js'
-import { uoaIdentityDirectory } from '../services/uoa-identity-directory.js'
 import { uoaTeamMembershipDirectory } from '../services/uoa-team-memberships.js'
 import { sendMemberManagementError } from './member-management-errors.js'
 import {
@@ -150,7 +149,7 @@ export const registerOrganizationMembersRoutes = (
       // A mutation that can change the organisation roster must make this
       // process forget its short-lived display projections immediately: the
       // people directory and who is in which team.
-      uoaIdentityDirectory.invalidateOrganization(orgId)
+      deps.uoaIdentityDirectory.invalidateOrganization(orgId)
       uoaTeamMembershipDirectory.invalidateOrganization(orgId)
       if (options.audit) {
         await emitAuditEvent(deps.prisma, {

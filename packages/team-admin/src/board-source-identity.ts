@@ -12,7 +12,7 @@ import { lockTicketForWork } from './ticket-work-lock.js'
  * person choosing it. Two rules shape everything below:
  *
  * - **Nothing here creates a person.** A match is a *lookup* of an active
- *   organisation member by the address UOA already mirrors onto `User.email`;
+ *   organisation member by a current canonical address (local data only in local mode);
  *   an upstream user with no Nessie account stays a provider fact, named on
  *   the card as somebody we do not know.
  * - **A person's decision outranks a match.** An external user that already has
@@ -25,6 +25,7 @@ export type IdentityTenant = {
   /** Jira cloudId, Linear organisation id, or the provider name. */
   externalTenantKey: string
   provider: BoardSourceProvider
+  canonicalPeople?: () => Promise<readonly {userId:string;email:string|null}[]>
 }
 
 export type ExternalIdentityCandidate = {
@@ -118,19 +119,25 @@ export const autoMatchIdentitiesByEmail = async (
   const open = undecided.filter((candidate) => !alreadyDecided.has(candidate.externalUserId))
   if (open.length === 0) return []
 
-  // A deactivated membership is not somebody work may be assigned to, so it is
-  // not somebody an upstream assignee may resolve to either.
-  const members = await prisma.organizationMember.findMany({
-    where: {
-      organizationId: tenant.organizationId,
-      deactivatedAt: null,
-      user: {
-        email: { in: open.map((candidate) => candidate.email?.trim().toLowerCase() ?? '') },
-      },
-    },
-    select: { userId: true, user: { select: { email: true } } },
-  })
-  const userByEmail = new Map(members.map((member) => [member.user.email.toLowerCase(), member.userId]))
+  const organization = await prisma.organization.findUnique({where:{id:tenant.organizationId},
+    select:{externalOrgId:true}})
+  let people:readonly {userId:string;email:string|null}[]
+  if (organization?.externalOrgId) {
+    if (!tenant.canonicalPeople) throw new Error('UOA_SOURCE_IDENTITY_REQUIRED')
+    people = await tenant.canonicalPeople()
+  } else {
+    const members = await prisma.organizationMember.findMany({where:{organizationId:tenant.organizationId,
+      deactivatedAt:null,user:{uoaSub:null,
+        email:{in:open.flatMap(candidate=>candidate.email?[candidate.email.trim().toLowerCase()]:[])}}},
+      select:{userId:true,user:{select:{email:true}}}})
+    people=members.map(member=>({userId:member.userId,email:member.user.email}))
+  }
+  const userByEmail = new Map<string,string|null>()
+  for (const person of people) {
+    const email=person.email?.trim().toLowerCase()
+    if (!email) continue
+    userByEmail.set(email,userByEmail.has(email)?null:person.userId)
+  }
 
   const matched: IdentityLinkProjection[] = []
   for (const candidate of open) {

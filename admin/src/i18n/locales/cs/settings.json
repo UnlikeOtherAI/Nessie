@@ -1102,5 +1102,34 @@
     "body": "{{name}} se stane vlastníkem organizace. Vy se stanete administrátorem se stejnými oprávněními ke správě.",
     "confirm": "Předat vlastnictví",
     "failed": "Vlastnictví se nepodařilo předat. Obnovte stránku a zkuste to znovu."
+  },
+  "sso": {
+    "title": "Jednotné přihlášení",
+    "organization": "Pro {{name}}",
+    "loading": "Kontrolujeme jednotné přihlášení…",
+    "unavailable": "Stav jednotného přihlášení není dostupný. Zkuste to za chvíli znovu.",
+    "local": "Tato instalace nepoužívá UnlikeOtherAI. Jednotné přihlášení organizace zde není dostupné.",
+    "connectionTitle": "Poskytovatelé identity",
+    "uoaHome": "UnlikeOtherAI spravuje připojení pro přihlášení i to, kdo je musí používat.",
+    "manage": "Spravovat v UnlikeOtherAI",
+    "opening": "Otevíráme UnlikeOtherAI…",
+    "ownerManages": "Jednotné přihlášení může měnit pouze vlastník vaší organizace v UnlikeOtherAI.",
+    "empty": "Vaše organizace zatím nepřipojila poskytovatele identity.",
+    "requiredTitle": "Povinné přihlášení",
+    "doorway": "Zobrazte stav přihlášení organizace a otevřete její nastavení v UnlikeOtherAI.",
+    "openFailed": "Nastavení UnlikeOtherAI se nepodařilo otevřít. Nastavení přístupu se nezměnilo. Zkuste to znovu.",
+    "states": {
+      "draft": "Nastavení není dokončeno.",
+      "testing": "Probíhá test přihlášení.",
+      "active": "Lidé se mohou přihlašovat přes toto připojení.",
+      "disabled": "Toto připojení je vypnuté.",
+      "suspended": "Toto připojení je pozastavené. Zkontrolujte jeho nastavení v UnlikeOtherAI."
+    },
+    "enforcement": {
+      "off": "Lidé mohou nadále používat jiné povolené způsoby přihlášení.",
+      "required_for_verified_domains": "Lidé s ověřenou e-mailovou doménou organizace musí používat jednotné přihlášení.",
+      "required_for_all_members": "Všichni v této organizaci musí používat jednotné přihlášení."
+    },
+    "reauthRequired": "UnlikeOtherAI vyžaduje nové přihlášení nezávislou metodou ověření. Tento krok ověření zde zatím není dostupný."
   }
 }

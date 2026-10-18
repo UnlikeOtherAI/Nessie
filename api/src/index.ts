@@ -20,6 +20,9 @@ import {
   isLedgerEndpoint,
 } from '@nessie/runtime'
 import { registerGlobalAuthHook } from './lib/global-auth-hook.js'
+import { authorizeUoaRequest } from './services/uoa-request-authorization.js'
+import { createLivePersonDisplayResolver } from '@nessie/team-admin'
+import { createUoaIdentityDirectory } from './services/uoa-identity-directory.js'
 import { registerAccountSlotGuard } from './lib/refresh-cookie.js'
 import { registerRawBodyJsonParser } from './lib/raw-body-json-parser.js'
 import { registerApiErrorHandler } from './lib/error-handler.js'
@@ -273,7 +276,9 @@ export const buildApp = async (
     await disconnectPrismaClient()
   })
 
-  registerGlobalAuthHook(app, { authenticateRequest, config, prisma, rateLimiter })
+  registerGlobalAuthHook(app, { authenticateRequest, config, prisma, rateLimiter,
+    authorizeUoaRequest: (organizationId, identity, deps) => authorizeUoaRequest(organizationId, identity,
+      { ...deps, assuranceResolver: uoaAssuranceResolver }) })
   registerAccountSlotGuard(app)
 
   // Per-domain route modules. Each `register<Domain>Routes(app, deps)` closes
@@ -310,6 +315,8 @@ export const buildApp = async (
 
   const deps: RouteDeps = {
     ...serverContext,
+    personDisplays: createLivePersonDisplayResolver({ assuranceResolver: uoaAssuranceResolver }),
+    uoaIdentityDirectory: createUoaIdentityDirectory({ rosterDeps: { assuranceResolver: uoaAssuranceResolver } }),
     lifecycle,
     realtimeHub,
     sharedModelClient,

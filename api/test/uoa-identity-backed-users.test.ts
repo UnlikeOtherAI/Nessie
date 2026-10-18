@@ -22,6 +22,11 @@ test('UOA-backed user selectors read profile and role only from the live directo
   let query: Record<string, unknown> | undefined
   const prisma = {
     user: {
+      upsert: async (input: {create: Record<string,unknown>;update: unknown}) => {
+        assert.deepEqual(input.update,{})
+        assert.deepEqual(input.create,{uoaSub:'uoa-subject-1',email:null,displayName:null})
+        return {id:localUser().id,uoaSub:'uoa-subject-1'}
+      },
       findMany: async (input: Record<string, unknown>) => {
         query = input
         return [localUser({
@@ -63,7 +68,8 @@ test('UOA-backed user selectors read profile and role only from the live directo
 })
 
 test('a local principal revoked upstream is absent from UOA-backed selectors', async () => {
-  const prisma = { user: { findMany: async () => [localUser()] } }
+  const prisma = { user: {upsert: async () => ({id:localUser().id,uoaSub:'uoa-subject-1'}),
+    findMany: async () => [localUser()] } }
   const result = await listUoaUsersForOrganization(prisma as never, 'org-1', [])
   assert.deepEqual(result, [])
 })
@@ -80,7 +86,8 @@ test('a bound organization with a subjectless legacy principal fails explicitly'
 })
 
 test('an incomplete upstream identity never falls back to copied local profile fields', async () => {
-  const prisma = { user: { findMany: async () => [localUser()] } }
+  const prisma = { user: {upsert: async () => ({id:localUser().id,uoaSub:'uoa-subject-1'}),
+    findMany: async () => [localUser()] } }
 
   await assert.rejects(
     listUoaUsersForOrganization(prisma as never, 'org-1', [{

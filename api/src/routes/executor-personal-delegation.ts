@@ -39,7 +39,7 @@ export const registerExecutorPersonalDelegationRoutes = (app: FastifyInstance, d
       const result = await authorizeExecutorDaemonControlCall(deps.prisma, { ...body, payload,
         signature, type: 'chatgpt.challenge' }, (tx) => issueExecutorPersonalChallenge(tx, deps.config, {
           ...body, expectedServerOrigin: serverOrigin,
-        }))
+        }, { assuranceResolver: deps.uoaAssuranceResolver }))
       return createApiResponse(result)
     } catch (error) {
       if (sendExecutorError(reply, error)) return reply
@@ -59,7 +59,7 @@ export const registerExecutorPersonalDelegationRoutes = (app: FastifyInstance, d
       const result = await authorizeExecutorDaemonControlCall(deps.prisma, { ...body, payload,
         signature, type: 'chatgpt.delegate' }, (tx) => consumeExecutorPersonalChallenge(tx, deps.config, {
           ...body, expectedServerOrigin: serverOrigin,
-        }))
+        }, { assuranceResolver: deps.uoaAssuranceResolver }))
       return createApiResponse(result)
     } catch (error) {
       if (sendExecutorError(reply, error)) return reply

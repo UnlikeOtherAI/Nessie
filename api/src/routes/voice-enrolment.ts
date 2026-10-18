@@ -1,3 +1,4 @@
+import { authorizeUoaRequest } from '../services/uoa-request-authorization.js'
 import type { FastifyInstance } from 'fastify'
 
 import {
@@ -31,7 +32,11 @@ import type { RouteDeps } from './types.js'
  * daily budget per device slot, which is why the id is server-minted here and
  * never chosen by a client.
  */
-export const registerVoiceEnrolmentRoutes = (app: FastifyInstance, deps: RouteDeps): void => {
+export const registerVoiceEnrolmentRoutes = (
+  app: FastifyInstance, deps: RouteDeps,
+  authorize: typeof authorizeUoaRequest = (org, identity) => authorizeUoaRequest(org, identity,
+    { assuranceResolver: deps.uoaAssuranceResolver }),
+): void => {
   const { prisma, requireActorContext } = deps
 
   /** The token, plus when the native side should start refreshing it. */
@@ -164,7 +169,7 @@ export const registerVoiceEnrolmentRoutes = (app: FastifyInstance, deps: RouteDe
         tokenVersion: user.tokenVersion,
         userId: actorContext.actor.actorId,
         uoaIdentity: actorContext.actionContext.uoaIdentity,
-      })
+      }, authorize)
       return reply.code(201).send(createApiResponse(tokenResponse(minted)))
     } catch (error) {
       return sendVoiceError(reply, error) ?? Promise.reject(error)
@@ -196,7 +201,8 @@ export const registerVoiceEnrolmentRoutes = (app: FastifyInstance, deps: RouteDe
         )
       }
       try {
-        const minted = await rotateVoiceDeviceCredential(prisma, presented)
+        const minted = await rotateVoiceDeviceCredential(prisma, presented,
+          authorize)
         return reply.code(201).send(createApiResponse(tokenResponse(minted)))
       } catch (error) {
         return sendVoiceError(reply, error) ?? Promise.reject(error)

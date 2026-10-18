@@ -1,3 +1,4 @@
+import type { LivePersonDisplayResolver } from '@nessie/team-admin'
 import { createMcpSecretResolver } from '@nessie/mcp-manage'
 import type { PrismaClient } from '@prisma/client'
 
@@ -11,6 +12,7 @@ import { createContactRecordReader, type ContactCrmDeps, type ContactRecordReade
  * this closure, never at module scope (horizontal-scaling invariant 1).
  */
 export type ContactServiceDeps = ContactCrmDeps & {
+  personDisplays?:LivePersonDisplayResolver
   records: ContactRecordReader
   /** The API's own embedding model, for a viewer's re-claim of a sender name; null when it has none. */
   embeddingModel: string | null
@@ -26,6 +28,7 @@ const EVALUATE_EVERY_MS = 60_000
 const THROTTLE_LIMIT = 1000
 
 export const createContactServiceDeps = (input: {
+  personDisplays?:LivePersonDisplayResolver
   prisma: PrismaClient
   encryptionKeyRing: Parameters<typeof createMcpSecretResolver>[1]
   deepCrm: DeepCrmConnection
@@ -44,6 +47,7 @@ export const createContactServiceDeps = (input: {
   const evaluated = new Map<string, number>()
   return {
     ...crm,
+    personDisplays:input.personDisplays,
     ...(input.resolveRecordProvider ? { resolveRecordProvider: input.resolveRecordProvider } : {}),
     records: createContactRecordReader({ ...crm, now }),
     embeddingModel: input.embeddingModel,

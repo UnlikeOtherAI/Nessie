@@ -1,10 +1,11 @@
 import type { Prisma, PrismaClient } from '@prisma/client'
-import { buildAccessibleThreadWhere, DEFAULT_CONVERSATION_TITLE } from '@nessie/team-admin'
+import { buildAccessibleThreadWhere, DEFAULT_CONVERSATION_TITLE, type LivePersonDisplayResolver } from '@nessie/team-admin'
 import { decodeKeysetCursor, encodeKeysetCursor, parseAgentId, parseChannelId, parseThreadId } from '@nessie/schemas'
 import type { UoaSessionIdentity } from '@nessie/schemas'
 
 import { resolveDisclosureViewer } from '@nessie/runtime'
 
+import { projectMessageAuthors } from './message-author-display.js'
 import type { ThreadActivityRecord } from '../contracts/thread-activity.js'
 import { evaluateMessageReadAccess } from './message-read-access.js'
 
@@ -12,7 +13,7 @@ const DEFAULT_LIMIT = 50
 const MAX_LIMIT = 200
 
 const activityMessageInclude = {
-  user: { select: { id: true, displayName: true, avatarUrl: true, avatarAttachmentId: true } },
+  user: { select: { id: true } },
   basisScopes: { select: { scopeType: true, scopeId: true } },
   disclosureSources: { select: { sourceAuthorUserId: true, sourceChannelId: true } },
 } satisfies Prisma.MessageInclude
@@ -30,9 +31,7 @@ const toActivityMessage = (message: ActivityMessage) => ({
   author: message.user
     ? {
         id: message.user.id,
-        displayName: message.user.displayName,
-        avatarUrl: message.user.avatarUrl ?? undefined,
-        avatarAttachmentId: message.user.avatarAttachmentId ?? undefined,
+        displayName: null,
       }
     : undefined,
 })
@@ -45,6 +44,7 @@ const toActivityMessage = (message: ActivityMessage) => ({
 export const listThreadActivity = async (
   prisma: PrismaClient,
   input: {
+    personDisplays?: LivePersonDisplayResolver
     organizationId: string
     /** The selected team: followed replies in another team's rooms are not listed. */
     teamId: string
@@ -174,10 +174,15 @@ export const listThreadActivity = async (
   const page = filtered.slice(0, limit)
   const first = page.at(0)
   const last = page.at(-1)
+  const hydrated = await projectMessageAuthors(prisma, page.flatMap(row => [row.root,row.latestReply]),
+    input,input.personDisplays)
+  const messages = new Map(hydrated.map(message => [message.id,message]))
   const hasMore = filtered.length > limit
   return {
     data: {
-      items: page.map(({ sort: _sort, ...record }) => record),
+      items: page.map(({ sort: _sort, ...record }) => ({...record,
+        root: messages.get(record.root.id) ?? record.root,
+        latestReply: messages.get(record.latestReply.id) ?? record.latestReply})),
       unreadTotal: records.filter((record) => record.unread).length,
     },
     meta: {

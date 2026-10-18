@@ -53,6 +53,12 @@ message, accept this call, review this change, announce this checkout. Each
 registry row lists what its route reads beyond the path under `intent`
 (`page-types.ts` `SurfaceIntent`):
 
+Unauthenticated entry screens retain their outside-stack classification and
+declare consumed parameters in `OUTSIDE_STACK_INTENTS`. Login's organisation
+`sso_intent` and existing `launch` hint use the same capture/strip owner as
+in-app screens. Organisation intents then enter the existing PKCE flow;
+[enterprise sign-in](../testing/enterprise-sso-ui.md) owns that contract.
+
 Clients Contacts declares `importId` as retained route state. It references a
 person-owned import without carrying any source data. A cold link or reload
 opens Add contacts onto it, reads it back under fresh authority and requires

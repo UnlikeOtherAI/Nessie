@@ -1102,5 +1102,34 @@
     "body": "{{name}} wird Eigentümer der Organisation. Sie werden Administrator und behalten dieselben Verwaltungsrechte.",
     "confirm": "Eigentum übertragen",
     "failed": "Das Eigentum konnte nicht übertragen werden. Laden Sie die Seite neu und versuchen Sie es erneut."
+  },
+  "sso": {
+    "title": "Einmalanmeldung",
+    "organization": "Für {{name}}",
+    "loading": "Einmalanmeldung wird geprüft…",
+    "unavailable": "Der Status der Einmalanmeldung ist nicht verfügbar. Versuche es gleich erneut.",
+    "local": "Diese Installation verwendet UnlikeOtherAI nicht. Die Einmalanmeldung für Organisationen ist hier nicht verfügbar.",
+    "connectionTitle": "Identitätsanbieter",
+    "uoaHome": "UnlikeOtherAI verwaltet Anmeldeverbindungen und legt fest, wer sie verwenden muss.",
+    "manage": "In UnlikeOtherAI verwalten",
+    "opening": "UnlikeOtherAI wird geöffnet…",
+    "ownerManages": "Nur der Eigentümer deiner Organisation in UnlikeOtherAI kann die Einmalanmeldung ändern.",
+    "empty": "Deine Organisation hat noch keinen Identitätsanbieter verbunden.",
+    "requiredTitle": "Erforderliche Anmeldung",
+    "doorway": "Sieh den Anmeldestatus deiner Organisation und öffne ihre Einstellungen in UnlikeOtherAI.",
+    "openFailed": "Die Einstellungen in UnlikeOtherAI konnten nicht geöffnet werden. Deine Zugriffseinstellungen wurden nicht geändert. Versuche es erneut.",
+    "states": {
+      "draft": "Die Einrichtung ist noch nicht abgeschlossen.",
+      "testing": "Ein Anmeldetest läuft.",
+      "active": "Personen können sich über diese Verbindung anmelden.",
+      "disabled": "Diese Verbindung ist ausgeschaltet.",
+      "suspended": "Diese Verbindung ist ausgesetzt. Prüfe ihre Einstellungen in UnlikeOtherAI."
+    },
+    "enforcement": {
+      "off": "Andere erlaubte Anmeldemethoden können weiterhin verwendet werden.",
+      "required_for_verified_domains": "Personen mit einer bestätigten E-Mail-Domain der Organisation müssen die Einmalanmeldung verwenden.",
+      "required_for_all_members": "Alle Personen in dieser Organisation müssen die Einmalanmeldung verwenden."
+    },
+    "reauthRequired": "UnlikeOtherAI benötigt eine neue Anmeldung mit Ihrer unabhängigen Authentifizierungsmethode. Dieser Prüfschritt ist hier noch nicht verfügbar."
   }
 }

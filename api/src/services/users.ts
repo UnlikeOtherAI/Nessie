@@ -1,8 +1,9 @@
 import { randomUUID } from 'node:crypto'
+import { ensureUoaPrincipalReference } from '@nessie/runtime'
 import type { MemberRole, Prisma, PrismaClient, User } from '@prisma/client'
 import { parseChannelId, parseUserId, type TeamMemberRecord } from '@nessie/schemas'
 import { projectOrganizationWideMemberships } from '@nessie/team-admin'
-import type { UserRecord } from '../contracts/users-presence.js'
+import { UserRecordSchema, type UserRecord } from '../contracts/users-presence.js'
 import { resolveActiveStatus, type StatusWithRelations } from './user-statuses.js'
 
 const mapUserRecord = (record: {
@@ -10,17 +11,17 @@ const mapUserRecord = (record: {
   avatarAttachmentId: string | null
   channelMembers: Array<{ channelId: string }>
   createdAt: Date
-  displayName: string
-  email: string
+  displayName: string | null
+  email: string | null
   id: string
-  organizationMembers: Array<{ role: string; deactivatedAt?: Date | null }>
+  organizationMembers: Array<{ role: string | null; deactivatedAt?: Date | null }>
   statuses: StatusWithRelations[]
   updatedAt: Date
-}): UserRecord => ({
+}): UserRecord => UserRecordSchema.parse({
   id: parseUserId(record.id),
   email: record.email,
   displayName: record.displayName,
-  role: record.organizationMembers[0]?.role ?? 'member',
+  role: record.organizationMembers[0]?.role,
   deactivatedAt: record.organizationMembers[0]?.deactivatedAt?.toISOString() ?? null,
   channelIds: record.channelMembers.map((member) => parseChannelId(member.channelId)),
   activeStatus: resolveActiveStatus(record.statuses),
@@ -55,7 +56,7 @@ const sessionUserInclude = {
 export type SessionUserRecord = User & {
   organizationMembers: Array<{
     organizationId: string
-    role: string
+    role: string | null
   }>
   projectMembers: Array<{
     projectId: string
@@ -91,7 +92,7 @@ export const listUsersForOrganization = async (
   organizationId: string,
 ): Promise<UserRecord[]> => {
   const users = await prisma.user.findMany({
-    where: { organizationMembers: { some: { organizationId } } },
+    where: { uoaSub:null,organizationMembers: { some: { organizationId } } },
     include: buildOrganizationUserInclude(organizationId),
     orderBy: { createdAt: 'asc' },
   })
@@ -152,8 +153,12 @@ export const listUoaUsersForOrganization = async (
   organizationId: string,
   directoryMembers: readonly TeamMemberRecord[],
 ): Promise<UserRecord[]> => {
+  const subjects = [...new Set(directoryMembers.map(member => member.uoaSub))]
+  for (let start=0;start<subjects.length;start+=20) {
+    await Promise.all(subjects.slice(start,start+20).map(subject=>ensureUoaPrincipalReference(prisma,subject)))
+  }
   const users = await prisma.user.findMany({
-    where: { organizationMembers: { some: { organizationId } } },
+    where: { uoaSub: { in: subjects } },
     select: {
       channelMembers: {
         where: { channel: { organizationId } },
@@ -193,7 +198,7 @@ export const listUoaUsersForOrganization = async (
     // It must disappear from product selectors even while later slices retain
     // the local row for product history and authorization migration.
     if (!member) return []
-    if (!member.email || !member.orgRole) {
+    if (!member.orgRole) {
       throw new UoaIdentityMappingError(
         `UOA returned an incomplete identity for subject ${member.uoaSub}`,
       )
@@ -203,8 +208,8 @@ export const listUoaUsersForOrganization = async (
       avatarUrl: member.avatarImageUrl,
       channelIds: user.channelMembers.map((entry) => parseChannelId(entry.channelId)),
       createdAt: user.createdAt.toISOString(),
-      displayName: member.displayName ?? member.email,
-      email: member.email,
+      displayName: member.displayName ?? null,
+      email: member.email ?? null,
       id: parseUserId(user.id),
       role: member.orgRole,
       updatedAt: user.updatedAt.toISOString(),
@@ -226,7 +231,7 @@ export const getOrganizationUserRecord = async (
 }
 
 export type MembershipSummary = {
-  role: MemberRole
+  role: MemberRole | null
   deactivatedAt: Date | null
 }
 

@@ -17,6 +17,7 @@ function refuse(code: string, message: string): never { throw new CommsSenderReq
 export const requestCommsSenderReply = async (
   prisma: PrismaClient, actor: AuthorizedActionContext, anchorId: string, identityId: string,
   input: z.infer<typeof CommsSenderRequestSchema>,
+  identityDirectory?: import('../uoa-identity-directory.js').UoaIdentityDirectory,
 ) => {
   const scope = await loadCommsSenderScope(prisma, actor, anchorId, identityId, input.endpointId)
   if (!scope) return null
@@ -93,7 +94,7 @@ export const requestCommsSenderReply = async (
     await bindCommsRoomAgent(tx, { channelId: result.room.id, agentId })
     return result
   })
-  const result = await createThreadMessage(prisma, { content: input.content, threadId,
+  const result = await createThreadMessage(prisma, { identityDirectory, content: input.content, threadId,
     userId: actor.actor.actorId, actorContext: actor, authorship: PERSON_MESSAGE_AUTHORSHIP,
     clientMessageId: input.clientMessageId, clientsEmailRequest,
     agentMentions: [{ agentId: parseAgentId(agentId), type: 'agent' }],

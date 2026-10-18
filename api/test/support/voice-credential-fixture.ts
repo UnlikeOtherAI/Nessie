@@ -46,6 +46,7 @@ export const withVoiceCredentialSeed = async (
       await tx.refreshToken.deleteMany({ where: { userId: seeded.userId } })
       await tx.voiceDeviceCredential.deleteMany({ where: { organizationId: seeded.organizationId } })
       await tx.voiceInstallation.deleteMany({ where: { organizationId: seeded.organizationId } })
+      await tx.uoaAssuranceCredential.deleteMany({ where: { organizationId: `uoa-${seeded.organizationId}` } })
       await tx.organizationMember.deleteMany({ where: { organizationId: seeded.organizationId } })
       await tx.organization.delete({ where: { id: seeded.organizationId } })
       await tx.user.delete({ where: { id: seeded.userId } })
@@ -59,12 +60,20 @@ export const withVoiceCredentialSeed = async (
 }
 
 export const bindVoiceCredentialSeed = async (prisma: PrismaClient, seeded: VoiceCredentialSeed) => {
-  const identity = { subject: 'subject-a', organizationId: `uoa-${seeded.organizationId}`,
-    teamId: 'uoa-team-a', tokenVersion: 4 }
+  const identity = { subject: `subject-${seeded.userId}`, organizationId: `uoa-${seeded.organizationId}`,
+    teamId: 'uoa-team-a', tokenVersion: 4, assuranceCredentialId: randomUUID() }
   await prisma.organization.update({ where: { id: seeded.organizationId },
-    data: { externalOrgId: identity.organizationId } })
+    data: { externalOrgId: identity.organizationId, name: null } })
   await prisma.team.update({ where: { id: seeded.teamId },
-    data: { externalOrgId: identity.organizationId, externalTeamId: identity.teamId } })
+    data: { externalOrgId: identity.organizationId, externalTeamId: identity.teamId, name: null } })
+  await prisma.user.update({ where: { id: seeded.userId },
+    data: { uoaSub: identity.subject, email: null, displayName: null } })
+  await prisma.uoaAssuranceCredential.create({ data: {
+    id: identity.assuranceCredentialId, assuranceId: randomUUID(), subject: identity.subject,
+    organizationId: identity.organizationId, teamId: identity.teamId, tokenVersion: identity.tokenVersion,
+    clientDomain: 'nessie.example', ciphertext: 'unused', iv: 'unused', authTag: 'unused',
+    expiresAt: new Date(Date.now() + 300_000),
+  } })
   await prisma.productAccountLink.create({ data: {
     organizationId: seeded.organizationId, userId: seeded.userId, productSlug: 'nessie',
     status: 'linked', uoaSub: identity.subject, uoaTokenVersion: identity.tokenVersion,

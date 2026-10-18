@@ -31,6 +31,7 @@ export type ExternalSignInOptions = {
   // Exact external team a reauthorization flow must land on.
   targetTeam?: PendingExternalAuthTarget
   teamHint?: string
+  ssoIntent?: string
 }
 
 const openAuthorizeUrl = async (authorizeUrl: string, state: string | undefined): Promise<void> => {
@@ -66,6 +67,9 @@ export const startExternalSignIn = async (
   theme: SignInTheme,
   options: ExternalSignInOptions = {},
 ): Promise<void> => {
+  if (options.ssoIntent && (isDesktopApp() || isReactNativeWebView())) {
+    throw new Error('Organisation sign-in links currently require a web browser.')
+  }
   const redirectUri = externalAuthRedirectUri()
   // A fresh press is an explicit request to restart. Retire only the state we
   // just observed, so an unrelated concurrent launcher cannot be erased. This
@@ -80,6 +84,7 @@ export const startExternalSignIn = async (
     ...(options.returnPath ? { returnPath: options.returnPath } : {}),
     ...(options.targetTeam ? { targetTeam: options.targetTeam } : {}),
     ...(options.teamHint ? { teamHint: options.teamHint } : {}),
+    ...(options.ssoIntent ? { ssoIntent: options.ssoIntent } : {}),
     theme,
   })
   try {

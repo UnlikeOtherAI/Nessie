@@ -44,6 +44,16 @@ and pending acceptance. This gate does not repeat the fairness sweep.
 
 ## Auth, sessions and tenancy
 
+App-owned person display uses `test:enterprise-sso` on `@nessie/team-admin`;
+see [live person display](../standards/uoa-live-person-display.md). It checks
+exact-team hydration and cache isolation without copying UOA profile data.
+
+Enterprise SSO status, UOA management handoff and bounded organisation intent
+plumbing use `test:enterprise-sso` through Turbo on admin/client-core with
+`DATABASE_URL` exported. The local-only headless
+`@nessie/admin test:e2e:enterprise-sso` journey covers owner/admin boundaries,
+outages and 390px/1280px entry flows; see [the UI contract](enterprise-sso-ui.md).
+
 Provider authority and principal resolution use `test:auth-provider-authority`
 through Turbo on `@nessie/api` with an exported migrated `DATABASE_URL`, plus
 `test` on `@nessie/config`. The gate covers UOA subject isolation, unbound
@@ -271,7 +281,12 @@ message publishing outbox; no browser or native build is involved.
 
 `test:enterprise-sso` on `@nessie/runtime` checks confidential assurance custody,
 exact subject/organisation/team/epoch binding, expiry and revocation refusal,
-corrupt ciphertext refusal and signed assertion propagation. Run through Turbo
+corrupt ciphertext refusal and signed assertion propagation. It also checks raw
+revocation signatures, tenant/scope binding, concurrent PostgreSQL receipts,
+delayed-event validation, retry progress, and checkpoint-before-walk recovery.
+It also verifies scoped endpoint/personal-grant revocation, preserves unrelated
+organisations and shared computers, and retains historical receipt keys.
+Run through Turbo
 with `DATABASE_URL` exported. It does not establish full enterprise activation
 readiness or the identity-authority migration.
 
@@ -316,12 +331,19 @@ scope/instance/expiry checks, and real PostgreSQL revocation during transaction
 consumption. Its principal race test concurrently materializes twelve identical
 stable subjects without duplicate references or copied profile fields.
 
+## Live identity reader projection
+
+`pnpm exec turbo run test:live-identity-readers --filter=@nessie/api --concurrency=1`
+with `DATABASE_URL` exported covers app-owned directory scoping, canonical self
+profiles, selected-team person references, unavailable names, and shared API
+403/503 responses. Browser checks remain local and headless; this gate contains
+only unit and API contract tests.
+
 
 The worker enterprise gate includes original queued-proof preparation, live-role
 carrier propagation, queue-preserving refusal/outage behavior and quiet inference
 revocation monitoring. Run it through Turbo with exported isolated `DATABASE_URL`;
 a `--only` diagnostic does not replace the normal prerequisite build or worker build.
-
 
 Website-chat authority changes use `test:website-chat-public` on `@nessie/api`
 (consenting actor capture, cold publisher proof and stale publication races),

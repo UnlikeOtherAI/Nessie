@@ -56,7 +56,8 @@ const SUBMISSION_SELECT = {
   counts: true,
   description: true,
   id: true,
-  listing: { select: { id: true, organization: { select: { name: true } }, slug: true, status: true } },
+  listing: { select: { id: true, organization: { select: { externalOrgId:true,name: true } }, slug: true,
+    status: true } },
   name: true,
   number: true,
   publishedAt: true,
@@ -79,15 +80,17 @@ const submittedAtOf = (row: { submittedAt: Date | null }): string => {
 }
 
 /** Who sent each, by their name now: a person is named from their record when read, never stored. */
-const senderNames = async (prisma: PrismaClient, rows: readonly SubmissionRow[]): Promise<Map<string, string>> => {
+const senderNames = async (prisma: PrismaClient, rows: readonly SubmissionRow[]): Promise<Map<string,
+  string | null>> => {
   const ids = [...new Set(rows.flatMap((row) => row.submittedByUserId ?? []))]
   if (ids.length === 0) return new Map()
-  const users = await prisma.user.findMany({ select: { displayName: true, id: true }, where: { id: { in: ids } } })
+  const users = await prisma.user.findMany({ select: { displayName: true, id: true },
+    where: { id: { in: ids },uoaSub:null } })
   return new Map(users.map((user) => [user.id, user.displayName]))
 }
 
-const senderOf = (names: ReadonlyMap<string, string>, row: SubmissionRow): string =>
-  (row.submittedByUserId ? names.get(row.submittedByUserId) : undefined) ?? ''
+const senderOf = (names: ReadonlyMap<string, string | null>, row: SubmissionRow): string | null =>
+  (row.submittedByUserId ? names.get(row.submittedByUserId) : undefined) ?? null
 
 const keptCountOf = async (prisma: PrismaClient, row: SubmissionRow): Promise<number> => {
   const [items, decisions] = await Promise.all([
@@ -132,7 +135,7 @@ export const listSubmissions = async (
       keptFindings: await keptCountOf(prisma, row),
       name: row.name,
       number: row.number,
-      organizationName: row.listing.organization.name,
+      organizationName: row.listing.organization.externalOrgId === null ? row.listing.organization.name : null,
       publisherName: senderOf(names, row),
       role: row.role,
       submittedAt: submittedAtOf(row),
@@ -188,12 +191,16 @@ export const getSubmission = async (
         reviewedAt: row.reviewDecision === 'approve' && row.reviewedAt ? row.reviewedAt.toISOString() : null,
       },
       config,
-      listing: { id: row.listing.id, organizationName: row.listing.organization.name, slug: row.listing.slug,
-        status: row.listing.status },
+      listing: {
+        id: row.listing.id,
+        organizationName: row.listing.organization.externalOrgId === null ? row.listing.organization.name : null,
+        slug: row.listing.slug,
+        status: row.listing.status,
+      },
       version: row,
     }),
     number: row.number,
-    organizationName: row.listing.organization.name,
+    organizationName: row.listing.organization.externalOrgId === null ? row.listing.organization.name : null,
     publisherName: senderOf(names, row),
     status: row.status,
     submittedAt: submittedAtOf(row),

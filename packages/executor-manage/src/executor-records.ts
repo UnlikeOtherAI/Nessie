@@ -223,6 +223,8 @@ export const createExecutor = async (
         projectId: input.scope.kind === 'project' ? input.scope.projectId : null,
         scopeKind: input.scope.kind,
         pairingOwnerUserId: actorUserId,
+        ...(actorContext.actionContext.uoaIdentity
+          ? { pairingUoaIdentity: actorContext.actionContext.uoaIdentity } : {}),
         pairingTeamId: pairingTeam?.externalTeamId ?? pairingTeam?.id ?? null,
         label: input.label,
       },

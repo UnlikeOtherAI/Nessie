@@ -49,6 +49,7 @@ export const registerCustomerCommsEndpointRoutes = (
   // this API's embedding model and the person's origin, and their HubSpot
   // evidence is read under the team's token (contact-identities/suggestions.md §2).
   const contacts = createContactServiceDeps({
+    personDisplays:deps.personDisplays,
     prisma,
     encryptionKeyRing: deps.encryptionKeyRing,
     deepCrm: deepCrmConnectionFor(deps),

@@ -2,10 +2,11 @@ import { createHash, randomBytes, randomUUID, timingSafeEqual } from 'node:crypt
 import type { AgentAccessCredential, AgentAccessScope, PrismaClient } from '@prisma/client'
 import {
   AuthorizedActionContextSchema,
-  UoaSessionIdentitySchema,
   type AuthorizedActionContext,
-  type UoaSessionIdentity,
 } from '@nessie/schemas'
+import { authorizeUoaRequest } from '../uoa-request-authorization.js'
+import { DelegatedCredentialAuthorityError, readDelegatedCredentialAuthority,
+  type DelegatedCredentialAuthorityDb } from '../uoa-delegated-credential-authority.js'
 
 /**
  * The credential an agent presents to the MCP endpoint.
@@ -32,8 +33,7 @@ export const AGENT_CREDENTIAL_PREFIX = 'nag1_'
 
 const TOKEN_BYTES = 32
 
-/** 90 days. Long enough to be useful to a long-running agent, short enough
- * that an abandoned one stops working without anybody remembering to revoke it. */
+/** Local maximum. Captured UOA assurance can impose an earlier expiry. */
 export const AGENT_CREDENTIAL_TTL_MS = 90 * 24 * 60 * 60_000
 
 export const hashAgentCredential = (token: string): string =>
@@ -52,7 +52,7 @@ export type MintedAgentCredential = {
 }
 
 export const mintAgentAccessCredential = async (
-  prisma: PrismaClient,
+  prisma: DelegatedCredentialAuthorityDb & Pick<PrismaClient, 'agentAccessCredential'>,
   input: {
     label: string
     organizationId: string
@@ -64,19 +64,19 @@ export const mintAgentAccessCredential = async (
     uoaIdentity?: unknown
     userId: string
   },
+  authorize = authorizeUoaRequest,
 ): Promise<MintedAgentCredential> => {
-  const user = await prisma.user.findUnique({
-    select: { tokenVersion: true },
-    where: { id: input.userId },
-  })
-  if (!user) {
-    throw new Error('Cannot mint an agent credential for a user that does not exist')
-  }
+  const authority = await readDelegatedCredentialAuthority(prisma, {
+    organizationId: input.organizationId, teamId: input.teamId, userId: input.userId, identity: input.uoaIdentity,
+  }, authorize)
+  if (authority.status !== 'allowed') throw new DelegatedCredentialAuthorityError(authority.status === 'unavailable'
+    ? 'UOA_AUTHORIZATION_UNAVAILABLE' : 'UOA_DELEGATION_REQUIRED')
 
   const token = generateAgentCredentialToken()
   const credential = await prisma.agentAccessCredential.create({
     data: {
-      expiresAt: new Date(Date.now() + (input.ttlMs ?? AGENT_CREDENTIAL_TTL_MS)),
+      expiresAt: new Date(Math.min(Date.now() + (input.ttlMs ?? AGENT_CREDENTIAL_TTL_MS),
+        authority.expiresAt?.getTime() ?? Number.POSITIVE_INFINITY)),
       label: input.label,
       organizationId: input.organizationId,
       projectId: input.projectId,
@@ -86,10 +86,8 @@ export const mintAgentAccessCredential = async (
       // Enough to tell two credentials apart in a list without holding either
       // secret; never enough to reconstruct one.
       tokenPrefix: token.slice(0, AGENT_CREDENTIAL_PREFIX.length + 6),
-      tokenVersion: user.tokenVersion,
-      ...(input.uoaIdentity === undefined || input.uoaIdentity === null
-        ? {}
-        : { uoaIdentity: input.uoaIdentity as never }),
+      tokenVersion: authority.tokenVersion,
+      ...(authority.identity ? { uoaIdentity: authority.identity } : {}),
       userId: input.userId,
     },
   })
@@ -97,25 +95,11 @@ export const mintAgentAccessCredential = async (
   return { credential, token }
 }
 
-/**
- * The stored UOA workspace, if it still matches the contract.
- *
- * Returns undefined rather than throwing: a credential whose captured identity
- * has gone malformed should still read boards, and the paths that genuinely
- * need the identity fail closed on their own.
- */
-const replayableUoaIdentity = (
-  stored: unknown,
-): UoaSessionIdentity | undefined => {
-  if (stored === null || stored === undefined) return undefined
-  const parsed = UoaSessionIdentitySchema.safeParse(stored)
-  return parsed.success ? parsed.data : undefined
-}
-
 export type AgentCredentialRejection =
   | 'AGENT_CREDENTIAL_INVALID'
   | 'AGENT_CREDENTIAL_EXPIRED'
   | 'AGENT_CREDENTIAL_REVOKED'
+  | 'UOA_AUTHORIZATION_UNAVAILABLE'
 
 export type AgentCredentialVerification =
   | {
@@ -136,6 +120,7 @@ export type AgentCredentialVerification =
 export const verifyAgentAccessCredential = async (
   prisma: PrismaClient,
   token: string,
+  authorize = authorizeUoaRequest,
 ): Promise<AgentCredentialVerification> => {
   const presented = hashAgentCredential(token)
   const credential = await prisma.agentAccessCredential.findUnique({
@@ -175,51 +160,16 @@ export const verifyAgentAccessCredential = async (
     }
   }
 
-  const [user, membership] = await Promise.all([
-    prisma.user.findUnique({
-      select: { tokenVersion: true },
-      where: { id: credential.userId },
-    }),
-    prisma.organizationMember.findUnique({
-      select: { deactivatedAt: true, role: true },
-      where: {
-        organizationId_userId: {
-          organizationId: credential.organizationId,
-          userId: credential.userId,
-        },
-      },
-    }),
-  ])
-
-  // A forced sign-out or password change bumps the user generation, and a
-  // credential minted before it is as dead as that person's access tokens.
-  // Without this, "sign me out everywhere" would quietly mean "everywhere
-  // except the agents I lent my account to".
-  //
-  // This is deliberately NOT bound to the browser session that approved the
-  // pairing, which is the one place this credential diverges from
-  // `VoiceDeviceCredential` — that one stores a `sessionId` and dies with it,
-  // because a phone on a call is an extension of that particular sign-in. An
-  // agent is not: it runs for weeks on a machine the approver has walked away
-  // from, and closing the laptop tab that approved it must not stop it. The
-  // user-wide generation above is what covers the case that matters — "sign me
-  // out everywhere" — while an ordinary single-device logout leaves the agent
-  // running, which is what a person who paired it would expect. Revoking it
-  // deliberately is the Agent access page.
-  if (!user || user.tokenVersion !== credential.tokenVersion) {
-    return {
-      code: 'AGENT_CREDENTIAL_REVOKED',
-      message: 'Agent credential revoked',
-      ok: false,
-    }
+  const authority = await readDelegatedCredentialAuthority(prisma, {
+    userId: credential.userId, organizationId: credential.organizationId, teamId: credential.teamId,
+    identity: credential.uoaIdentity, tokenVersion: credential.tokenVersion,
+  }, authorize)
+  if (authority.status !== 'allowed') {
+    return { code: authority.status === 'unavailable' ? 'UOA_AUTHORIZATION_UNAVAILABLE' : 'AGENT_CREDENTIAL_REVOKED',
+      message: authority.status === 'unavailable'
+        ? 'UnlikeOtherAI could not verify your access. Please retry.' : 'Agent credential revoked', ok: false }
   }
-  if (!membership || membership.deactivatedAt) {
-    return {
-      code: 'AGENT_CREDENTIAL_REVOKED',
-      message: 'Agent credential revoked',
-      ok: false,
-    }
-  }
+  const { identity: uoaIdentity, role, teamRoles } = authority
 
   return {
     // Parsed, never cast. This context reaches the same authorization and
@@ -236,23 +186,21 @@ export const verifyAgentAccessCredential = async (
         // having to remember to do it.
         agentCredentialId: credential.id,
         effectiveUserId: credential.userId,
+        uoaTeamRoles: teamRoles,
         requestId: randomUUID(),
         // Replayed so background work this call starts — an embedding job for a
         // document the agent just wrote — can sign as the person who approved
         // the pairing. Re-verified downstream against the live account link
         // exactly as a session's is, so this is replay, not a second source of
-        // truth. Parsed rather than cast: a stored shape that no longer matches
-        // is dropped instead of reaching the signer.
-        ...(replayableUoaIdentity(credential.uoaIdentity)
-          ? { uoaIdentity: replayableUoaIdentity(credential.uoaIdentity) }
-          : {}),
+        // truth. Admission refuses malformed or missing bound proof.
+        ...(uoaIdentity ? { uoaIdentity } : {}),
       },
       actor: {
         actorId: credential.userId,
         actorType: 'user',
         // Live membership, never anything the credential carries, so a
         // demotion takes effect on the next call.
-        roles: [membership.role],
+        roles: [role],
       },
       tenant: {
         organizationId: credential.organizationId,

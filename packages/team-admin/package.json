@@ -14,7 +14,7 @@
     }
   },
   "scripts": {
-    "test:enterprise-sso": "node --test --test-concurrency=1 --import tsx test/automatic-membership-grant.test.ts",
+    "test:enterprise-sso": "node --test --test-concurrency=1 --import tsx test/live-person-display.test.ts test/automatic-membership-grant.test.ts",
     "test:menu-loading": "node --test --test-concurrency=1 --import tsx test/agent-conversations.test.ts test/agent-conversation-summary.test.ts",
     "test:voice-authority": "node --test --test-concurrency=1 --import tsx test/uoa-role-capabilities.test.ts",
     "test:workflow-delivery": "node --test --test-concurrency=1 --import tsx test/workflow-trigger-create.test.ts test/trigger-type-availability.test.ts",
@@ -50,7 +50,8 @@
     "test:newsletter": "node --test --test-concurrency=1 --import tsx \"test/newsletter-*.test.ts\"",
     "test:contact-forms": "node --test --import tsx test/contact-form-fields.test.ts",
     "test:gmail-send-authorization": "node --test --test-concurrency=1 --import tsx test/send-authorization.test.ts test/gmail-drafts.test.ts test/gmail-draft-validation.test.ts test/gmail-draft-stale-resolution.test.ts test/gmail-human-send.test.ts",
-    "test:chatgpt-backend": "node --test --test-concurrency=1 --import tsx test/conversation-title-source.test.ts"
+    "test:chatgpt-backend": "node --test --test-concurrency=1 --import tsx test/conversation-title-source.test.ts",
+    "test:live-identity-readers": "node --test --test-concurrency=1 --import tsx test/private-identifier-authority.test.ts test/live-person-display.test.ts"
   },
   "dependencies": {
     "@unlikeotherai/billing-statement-protocol": "workspace:*",

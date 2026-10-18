@@ -147,7 +147,7 @@ export const completeConsumedAuthSession = async (
     }
   }
   const me = MeResponseSchema.parse(
-    await buildMeResponse(prisma, user, session.claims, config),
+    await buildMeResponse(prisma, user, session.claims, config, { assuranceResolver: deps.uoaAssuranceResolver }),
   )
   if (consumed.locale && consumed.uoaIdentity) {
     const locale = UserPreferencesSchema.shape.language.safeParse(consumed.locale)

@@ -35,7 +35,7 @@ export const registerTaskCommentRoutes = (app: FastifyInstance, deps: RouteDeps)
   const { prisma, realtimeHub } = deps
   const gate = createTaskActivityGate(deps)
   const display = (access: NonNullable<Awaited<ReturnType<typeof gate>>>) =>
-    ticketDisplayViewer(prisma, access.actorContext)
+    ticketDisplayViewer(prisma, access.actorContext, deps.personDisplays)
 
   // The ticket's own team: the gate admitted it inside the caller's team.
   const publish = async (organizationId: string, taskId: string, projectId: string | null) => {

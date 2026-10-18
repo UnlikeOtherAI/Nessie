@@ -8,7 +8,13 @@ This document tracks Nessie's part without duplicating the design.
 
 - Customer identity providers are connected, enabled and managed only in UOA.
 - Nessie shows the current status and a link to the organisation's UOA settings.
-- Custom SSO is outside Nessie's billing and subscription gates.
+- SSO and SCIM use custom commercial arrangements managed in UOA, outside
+  Nessie's billing and subscription gates.
+- UOA is the only broker; self-hosted arrangements are managed internally.
+- Contractors on unverified domains are off by default.
+- UOA recovery uses two narrow independent custodians, with one canonical
+  organisation owner and no backup codes. Enforcement requires a tested
+  recovery path.
 - Setup must be short and guided, with plain-language outcomes and advanced
   protocol settings shown only when needed.
 

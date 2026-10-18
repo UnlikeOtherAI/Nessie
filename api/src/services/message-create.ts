@@ -1,13 +1,11 @@
+import { resolveHumanMessageMentions } from './message-human-mentions.js'
 import type { Prisma } from '@prisma/client'
 import type { PrismaClient } from '@prisma/client'
 import {
   applyReplyBookkeeping,
   createMentionUserAlerts,
   followReplyThread,
-  listOpenChannelMentionCandidates,
-  mergeMentionCandidates,
   notificationPreview,
-  resolveMessageMentions,
 } from '@nessie/runtime'
 import { selectedTeamIdOf } from '@nessie/db'
 import {
@@ -165,24 +163,9 @@ export const createThreadMessage = async (
   const { agentMentions, channelAgents: resolvedChannelAgents,
     mentionedAgentIds } = resolvedAgentMentions
 
-  // Resolve human + broadcast mentions on the inbound content. Agent mentions
-  // are resolved below for engagement; here we record every mention class on
-  // message.metadata.mentions so clients can highlight/notify deterministically.
-  // Candidates are the channel's members, plus every active organisation member
-  // when the channel is open. A non-member of a private or protected channel is
-  // never a candidate, so a send that did not invite them writes no alert, no
-  // follow and no mention push for them.
-  const openMentionCandidates = input.content.includes('@')
-    ? await listOpenChannelMentionCandidates(prisma, thread.channel)
-    : []
-  const mentions = resolveMessageMentions(input.content, {
-    members: mergeMentionCandidates(
-      thread.channel.members.map((m) => ({
-        userId: m.user.id,
-        displayName: m.user.displayName,
-      })),
-      openMentionCandidates,
-    ),
+  const mentions = await resolveHumanMessageMentions(prisma, {
+    channel:thread.channel,content:input.content,teamId:mentionTeamId,
+    identity:input.actorContext?.actionContext.uoaIdentity,directory:input.identityDirectory,
   })
 
   const mergedMentions = {

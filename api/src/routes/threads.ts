@@ -92,6 +92,7 @@ export const registerThreadRoutes = (app: FastifyInstance, deps: RouteDeps): voi
       ...(actorContext.actor.actorType === 'user'
         ? { viewerUserId: actorContext.actor.actorId }
         : {}),
+      personDisplays: deps.personDisplays,
       teamId: actorContext.tenant.teamId ?? null,
       uoaIdentity: actorContext.actionContext.uoaIdentity,
     })
@@ -137,7 +138,7 @@ export const registerThreadRoutes = (app: FastifyInstance, deps: RouteDeps): voi
       ThreadThinkingSchema.parse(
         await loadThreadThinking(prisma, thread.id, {
           organizationId: actorContext.tenant.organizationId,
-          teamId: actorContext.tenant.teamId ?? null,
+      teamId: actorContext.tenant.teamId ?? null,
           userId: actorContext.actor.actorId,
           uoaIdentity: actorContext.actionContext.uoaIdentity,
         }),
@@ -401,7 +402,11 @@ export const registerThreadRoutes = (app: FastifyInstance, deps: RouteDeps): voi
       return reply
     }
 
-    const record = await mapMessageRecordWithAttachments(prisma, result.message)
+    const record = await mapMessageRecordWithAttachments(prisma, result.message, {
+      personDisplays: deps.personDisplays, channelId: thread.channel.id,
+      organizationId: actorContext.tenant.organizationId, teamId: selectedTeamIdOf(actorContext.tenant),
+      uoaIdentity: actorContext.actionContext.uoaIdentity,userId: actorContext.actor.actorId,
+    })
     await realtimeHub.publishWs(
       buildChannelRealtimeScopes({
         channelId: thread.channel.id,
@@ -474,6 +479,7 @@ export const registerThreadRoutes = (app: FastifyInstance, deps: RouteDeps): voi
     const record = await mapMessageRecordWithAttachments(prisma, result.message, {
       channelId: thread.channel.id,
       organizationId: actorContext.tenant.organizationId,
+      personDisplays: deps.personDisplays,
       teamId: actorContext.tenant.teamId ?? null,
       userId: actorContext.actor.actorId,
     })

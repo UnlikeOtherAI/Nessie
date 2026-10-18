@@ -1,0 +1,61 @@
+# Live person display
+
+`createLivePersonDisplayResolver` in `@nessie/team-admin` constructs one
+application's display resolver. API and worker composition each create their
+own instance with their own assurance resolver. Importing the module creates
+no cache or mutable identity directory.
+
+The caller first authorizes the product resources, then passes their stable
+person references and exact selected organisation/team. A bound organisation
+reads only stable local subject mappings. It hydrates those subjects through
+UOA's selected-team roster in batches of at most 100. It never reads a copied
+name, email, avatar or local membership to decide bound identity or access.
+
+Missing upstream subjects produce explicit null display fields. Missing or
+mismatched proof fails closed; transport failure remains a retryable error.
+Neither case borrows a prior profile. An unbound local installation reads its
+own profiles, narrowed by organisation and selected-team membership.
+
+The existing bounded live cache owns TTL, weight, concurrency and invalidation.
+Each application holds separate entries; the shared invalidation registry can
+only discard entries. It cannot serve one application's data to another.
+
+The render-free `@nessie/team-admin test:enterprise-sso` gate checks app
+isolation, invalidation during an outage, exact-team proof, batching, rejection
+of unrequested subjects and the local-only profile query. Run it through Turbo
+with `DATABASE_URL` exported. Those projection tests use strict query fakes and
+controlled upstream HTTP; they do not establish database migration coverage.
+
+Private Agent Store checks receive canonical private identifiers through
+`PrivateIdentifierInventoryDeps.readCanonicalIdentity`. The owning worker
+composition binds that callback to the original publisher's captured proof and
+selected team. A bound organisation with no callback or an unavailable authority
+refuses the scan before reading local identity fields. Reviewer and foreign-org
+proof cannot substitute for the publisher. Local installations retain their own
+identifier inventory. These identifiers stay in process memory for the scan.
+
+`test:live-identity-readers` on `@nessie/team-admin` covers that refusal, exact
+source scope and outage behaviour alongside the display resolver checks. Local
+avatar attachment references remain local; bound UOA profiles never receive a
+local avatar attachment as fallback.
+
+## API readers and fresh recipients
+
+The API creates its person display resolver and identity directory once per app.
+Authorized task, message, project, channel and watcher pages batch stable person IDs
+inside the selected team. A missing canonical subject remains a null display;
+transport outages return 503 and invalid acting proof returns 403. Neither path
+borrows a copied profile. The signed-in account reads `self_identity` from the
+same authenticated `/org/me` scope as its organisation hierarchy.
+
+`listSelectedTeamPeople` validates the exact local organisation/team bindings and
+acting UOA scope, then calls `uoaIdentityDirectory.listCurrent`. This fresh method
+bypasses display caching. DM recipient checks and board watcher additions use its
+current IDs rather than the person display cache or local UOA membership rows.
+Creating a product principal stores only the verified stable UOA subject.
+Bound private conversations retain product labels, not copied participant names;
+participants are presented through live identity readers.
+
+Local mode continues to read its own profiles and membership. Public contact and
+newsletter forms use their product-owned form title for branding. A foreign bound
+publisher without a permitted live identity scope has a null publisher label.

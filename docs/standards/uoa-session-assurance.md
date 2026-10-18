@@ -45,13 +45,73 @@ same upstream successor before any local successor is published.
 
 ## Delivery state
 
-The confidential custody and assertion transport are prerequisites. They do not
-complete the durable-profile/hierarchy/membership migration, all personal-grant
-capture and dispatch rechecks, revocation feed/receiver, or enterprise activation.
-The [enterprise plan](../plans/2026-10-17-organisation-enterprise-sso.md) keeps
-these release gates explicit. Expired ciphertext retention and family revocation
-must be wired into the shared lifecycle before activation.
+`POST /api/auth/uoa/revocations` is a machine-only intake. It verifies the original
+JSON bytes with the independent `UOA_REVOCATION_KEYS` overlap keyring, delivery
+timestamp, exact `UOA_DOMAIN` audience and complete scope before recording a
+receipt. The environment value is a JSON map of key IDs to separate consumer
+secrets, with at most three overlapping versions; it never contains the UOA
+OAuth client secret. UOA enables delivery only after its operator registration
+and consumer readiness handshake. Customer setup remains entirely in UOA.
 
+Signed delivery and the authenticated pull fallback share one idempotent
+receipt keyed by consumer and event ID. A conflicting reuse of an ID refuses
+the delivery. The worker owns the bounded thirty-second reconciliation sweep
+under its cross-process sweep lock. It records a feed page and its opaque cursor
+in one transaction. An expired cursor starts a full live proof walk with a
+high-water checkpoint captured **before** the walk; subsequent feed reads cover
+events that arrived during recovery. An upstream outage retains the pending
+receipt and progress for retry.
+
+Events trigger fresh UOA validation of exact captured proof; a delayed event
+cannot revoke a newer proof UOA still accepts. A refusal revokes that immutable
+custody record and its captured agent/voice credentials transactionally. A
+refresh family is revoked only when its current custody still matches, so an
+expired historical reference cannot kill a valid successor. Organisation or
+connection events never increment the person's global token version. The
+worker erases expired custody ciphertext in batches of one hundred with
+`FOR UPDATE SKIP LOCKED`; it leaves queued work and durable records intact.
+
+These mechanisms do not complete the durable-profile/hierarchy/membership
+migration, every personal-grant capture and dispatch recheck, or enterprise
+activation. The [enterprise plan](../plans/2026-10-17-organisation-enterprise-sso.md)
+keeps those release gates explicit. Local focused tests and an actual connected
+UOA deployment must verify receiver, pull recovery and use-time admission before
+the product advertises readiness.
+
+## Agent credentials
+
+Issuance and every MCP agent call use one captured-proof admission owner. For a
+UOA-bound organisation, the stable person reference and exact selected team
+must match the immutable custody record; current UOA authority supplies roles.
+A local membership projection cannot authorize a bound agent. Missing, corrupt,
+expired or revoked proof refuses access, including tools that only read data.
+An upstream outage returns a retryable failure rather than local access.
+
+The ninety-day token lifetime is a maximum. A UOA-derived credential expires no
+later than its original assurance, and both the pairing prompt and token
+response report the actual date. A separate long-lived delegation needs an
+explicit UOA authorization design; a local refresh cannot extend the proof.
+Device-grant redemption and credential creation commit together. A transient
+UOA failure rolls back redemption, so the same approved request can recover
+without deleting or recreating it.
+
+## Voice and retained delegation provenance
+
+Voice device issuance and rotation use the same captured-proof admission as
+agent grants. Bound credentials retain their original custody ID and cannot
+extend beyond its expiry. A voice call keeps that original ID and epoch through
+team switches; new tool calls and credential rotation recheck that source.
+An unavailable upstream remains retryable.
+
+Native and web push registrations and executor pairings carry the originating
+identity proof as product delegation metadata. Personal inference challenges
+and grants retain that source separately from their public principal. The
+source is never reconstructed from a later login. These additive columns are
+migration prerequisites; activation also requires the corresponding delivery,
+worker and revocation paths to pass their focused gates.
+
+Invitation attention rows retain stable invitation, organisation and team IDs
+only. UOA provides their current names and invitation details at read time.
 
 ## Organisation settings and start intents
 
@@ -93,6 +153,11 @@ The legacy display-directory and remaining product-reader migration is still in
 progress. Its callers must bind their per-app resolver while moving to the live
 identity boundary; server assurance readiness must remain disabled until the full
 consumer inventory and focused flows pass.
+
+Executor person names may be null while the canonical identity is unavailable.
+The sharing, pairing-owner and standing-access contracts preserve the stable
+person reference and render the existing translated Unknown user label. A
+leftover local profile on a UOA-bound person is never a display fallback.
 
 ## Human work admission
 
@@ -142,6 +207,18 @@ exact command, prepares outside effect locks, then rechecks the machine connecti
 and consumes the receipt under the delivery transaction. An upstream outage leaves
 the command pending. Machine custody, cancellation and historical receipts retain
 their separate machine authentication.
+Bindings also retain an immutable original human reference. A later login cannot
+lend its proof to that binding. Consumed revocation requests cancellation of
+commands from that exact proof and stops its bound sessions and leases only when
+all their source bindings are withdrawn. Another proof on the same machine
+retains its work, and command rows and receipts remain available for settlement.
+
+Computer sharing reads eligible people from the fresh selected-team roster,
+outside effect locks. Its operation receipt is bound to the exact actor, team and
+original proof and expires after thirty seconds measured before the roster read.
+The transaction consumes both that target snapshot and the actor's human admission.
+The person display cache supplies names only after capability admission; it never
+decides whether someone may receive a grant.
 
 Realtime connections retain their own original proof. The application-owned
 factory checks it at delivery; the realtime memo never extends a UOA assurance
@@ -170,7 +247,6 @@ health state. Workflow recovery loads its persisted original execution context;
 it does not reconstruct a human from starter identifiers or a current login.
 Nonhuman mailbox delivery requires its explicit machine purpose and exact agent
 binding; structural workflow service execution is limited to its own installation.
-
 
 Website-chat CRM consent and welcome publication capture only the exact current
 human's stable scope and custody identifier. Changing the welcome captures the

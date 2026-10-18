@@ -1,3 +1,4 @@
+import type { LivePersonDisplayResolver } from '@nessie/team-admin'
 import type { AgentAccessScope, PrismaClient } from '@prisma/client'
 import type { ZodTypeAny } from 'zod'
 import type {
@@ -38,6 +39,7 @@ export type McpToolContext = {
    * new one that reads `tenant.projectId` to decide what a caller may see
    * would be the first to get this wrong.
    */
+  personDisplays?: LivePersonDisplayResolver
   actorContext: AuthorizedActionContext
   /**
    * The deployment at-rest key ring. Task mutations build their board-source
