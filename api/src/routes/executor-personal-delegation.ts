@@ -1,3 +1,4 @@
+import { personalInferenceAuthorityIsUnavailable } from '@nessie/team-admin'
 import { authorizeExecutorDaemonControlCall, verifyExecutorDaemonSignature } from '@nessie/executor-manage'
 import { ExecutorChatgptDelegationChallengeRequestSchema, ExecutorChatgptDelegationConfirmSchema,
   ExecutorChatgptDisconnectSchema } from '@nessie/schemas'
@@ -50,6 +51,10 @@ export const registerExecutorPersonalDelegationRoutes = (app: FastifyInstance, d
       return createApiResponse(result)
     } catch (error) {
       if (sendExecutorError(reply, error)) return reply
+      if (personalInferenceAuthorityIsUnavailable(error)) {
+        return sendApiError(reply, 503, 'PERSONAL_INFERENCE_AUTHORITY_UNAVAILABLE',
+          'Account authority is temporarily unavailable. Try again shortly.')
+      }
       return sendApiError(reply, 403, 'CHATGPT_AUTHORITY_UNAVAILABLE',
         'The owner or selected team no longer authorizes this connection.')
     }
@@ -77,6 +82,10 @@ export const registerExecutorPersonalDelegationRoutes = (app: FastifyInstance, d
       return createApiResponse(result)
     } catch (error) {
       if (sendExecutorError(reply, error)) return reply
+      if (personalInferenceAuthorityIsUnavailable(error)) {
+        return sendApiError(reply, 503, 'PERSONAL_INFERENCE_AUTHORITY_UNAVAILABLE',
+          'Account authority is temporarily unavailable. Try again shortly.')
+      }
       return sendApiError(reply, 403, 'CHATGPT_AUTHORITY_UNAVAILABLE', 'The account authority could not be verified.')
     }
   })
