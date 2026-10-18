@@ -103,7 +103,7 @@ dbTest('completed original receipt status survives revocation without reading by
   assert.ok(accepted)
   const app = Fastify()
   t.after(() => app.close())
-  const deps = new Proxy({ prisma: f.prisma, config: f.config, encryptionKeyRing: f.ring }, {
+  const deps = new Proxy({ prisma: f.prisma, config: f.config, encryptionKeyRing: f.ring, humanAuthority: undefined }, {
     get(target, property) {
       if (!Reflect.has(target, property)) throw new Error(`Status reader reached unrelated client: ${String(property)}`)
       return Reflect.get(target, property)

@@ -33,7 +33,9 @@ const fake = () => {
   const call = (providerCallId: string, name: string, args: Record<string, unknown>) =>
     runVoiceToolCall(prisma as never, { session: session as never, name, args, providerCallId,
       context: { prisma: prisma as never, session: session as never,
-        actorContext: {} as never, ledgerIdentity: null } })
+        actorContext: { actor: { actorType: 'user', actorId: 'catalog-local-user' },
+          tenant: { organizationId: 'catalog-local-organisation' }, actionContext: { requestId: providerCallId } },
+        ledgerIdentity: null } })
   return { call, prisma, rows, session }
 }
 

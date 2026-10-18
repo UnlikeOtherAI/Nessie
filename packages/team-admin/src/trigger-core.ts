@@ -67,7 +67,8 @@ const redactTriggerConfig = (value: unknown): Record<string, unknown> => {
   // their credential epoch — internal identity metadata that no client reads and
   // that has no business in an API response. Callers cannot write these keys
   // (`stripServerOwnedTriggerConfig`); this is the matching read-side rule.
-  for (const key of ['authorUserId', 'createdByUserId', 'createdViaTool', 'installedByUserId', 'launchOrigin']) {
+  for (const key of ['authorUserId', 'createdByUserId', 'createdViaTool', 'installedByUserId',
+    'launchOrigin', 'authorizerOrigin']) {
     delete config[key]
   }
 

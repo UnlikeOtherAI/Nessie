@@ -31,7 +31,9 @@ alone cannot grant sibling-team access. Unbound local pairing retains its
 local membership/session checks. Authority outages return retryable
 `503 UOA_AUTHORIZATION_UNAVAILABLE`; definite revocation returns
 `401 VOICE_CREDENTIAL_REVOKED`. Both assistant reply lanes carry the selected
-team and original proof into the existing message disclosure reader.
+team, original admitted actor and the application identity display reader into
+the existing message disclosure reader. Neither lane rebuilds authority from
+a bare identity tuple or a local profile copy.
 See [voice authority verification](../testing/voice-authority.md) for the
 focused gate, immutable migration and verification limits.
 

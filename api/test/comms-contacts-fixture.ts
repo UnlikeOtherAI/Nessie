@@ -5,7 +5,7 @@ import { Prisma, PrismaClient, type CommsCrmProvider } from '@prisma/client'
 import Fastify from 'fastify'
 import { createPgSecretStore } from '@nessie/mcp-manage'
 import type { AuthorizedActionContext, CommsCustomerSummary } from '@nessie/schemas'
-import { resolveContactIdentity, type SenderFacts } from '@nessie/team-admin'
+import { createLivePersonDisplayResolver, resolveContactIdentity, type SenderFacts } from '@nessie/team-admin'
 
 import { registerCommsContactRoutes } from '../src/routes/comms/contacts.js'
 import { registerCustomerCommsConversationRoutes } from '../src/routes/customer-comms-conversations.js'
@@ -214,6 +214,7 @@ export const contactsApp = (prisma: PrismaClient, seed: ContactsSeed, crm: StubC
   const app = Fastify()
   let current = actorFor(seed.organizationId, seed.manager.id)
   const deps = {
+    personDisplays: createLivePersonDisplayResolver(),
     prisma,
     encryptionKeyRing: 'isolated-test-encryption-key',
     requireActorContext: () => current,

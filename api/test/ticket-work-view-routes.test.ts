@@ -10,6 +10,7 @@ import type {
 } from '@nessie/schemas'
 import Fastify from 'fastify'
 
+import { createLocalHumanAuthorityFixture } from './fixtures/local-human-authority.js'
 import { registerTicketWorkRoutes } from '../src/routes/ticket-work.js'
 
 // What the project sees of a ticket's work, through the real routes against
@@ -34,6 +35,8 @@ const seed = async (prisma: PrismaClient) => {
     data: [editor!, member!].map((user) => ({ projectId: project.id, userId: user.id })),
   })
   const team = await prisma.team.create({ data: { name: `Engineering ${suffix}`, projectId: project.id } })
+  await prisma.teamMember.createMany({ data: [editor!, member!, outsider!].map(user =>
+    ({ teamId: team.id, userId: user.id })) })
   const channel = (label: string, visibility: 'public' | 'protected') => prisma.channel.create({
     data: {
       label, slug: `${label}-${suffix}`, organizationId: organization.id, projectId: project.id, teamId: team.id, visibility,
@@ -125,7 +128,9 @@ const withRoutes = async (
   let viewer = { id: s.editor.id, roles: ['member'] }
   const accessible = () => (viewer.id === s.outsider.id ? [] : [s.project.id])
   const app = Fastify({ logger: false })
+  const authority = createLocalHumanAuthorityFixture(prisma)
   registerTicketWorkRoutes(app, {
+    ...authority,
     isProjectAccessibleToActor: async (_actor: unknown, projectId: string) => accessible().includes(projectId),
     listAccessibleProjectIds: async () => accessible(),
     taskVisibilityFor: async () => ({ accessibleProjectIds: accessible(), actorUserId: viewer.id, teamId: s.teamId }),
