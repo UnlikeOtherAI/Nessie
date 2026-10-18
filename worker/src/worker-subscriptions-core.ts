@@ -140,6 +140,7 @@ subscribe(
         executorCommandEncryptionSecret: encryptionKeyRing,
         personalInferenceConfig: config,
         humanAuthorityAdmission: deps.humanAuthorityAdmission,
+        personDisplays: deps.personDisplays,
         uoaAssuranceResolver: deps.uoaAssuranceResolver,
         learnedMemory,
         ledgerIdentity,
@@ -178,6 +179,7 @@ subscribe(
         executorCommandEncryptionSecret: encryptionKeyRing,
         personalInferenceConfig: config,
         humanAuthorityAdmission: deps.humanAuthorityAdmission,
+        personDisplays: deps.personDisplays,
         uoaAssuranceResolver: deps.uoaAssuranceResolver,
         ledgerIdentity,
         localInferenceFrames,
@@ -433,6 +435,7 @@ subscribe(
     const payload = WorkflowRunExecuteJobPayloadSchema.parse(job.payload)
     await executeWorkflowRun({
       humanAuthorityAdmission: deps.humanAuthorityAdmission,
+      personDisplays: deps.personDisplays,
       uoaAssuranceResolver: deps.uoaAssuranceResolver,
       actorContext: payload.actorContext,
       classifier: decisionClient,

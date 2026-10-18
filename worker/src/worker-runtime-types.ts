@@ -31,6 +31,7 @@ export type WorkerCoreSubscriptionDeps = {
   deepCrm: DeepCrmConnection
   uoaAssuranceResolver?: UoaAssuranceResolver
   humanAuthorityAdmission?: HumanAuthorityAdmission
+  personDisplays?: import('@nessie/team-admin').LivePersonDisplayResolver
   encryptionKeyRing: EncryptionKeyRingInput
   fileService: ReturnType<typeof createFileService>
   ledgerIdentity: ReturnType<typeof createLedgerIdentityServiceFromEnv>
@@ -53,10 +54,10 @@ export type WorkerCoreSubscriptionDeps = {
 
 export type WorkerIntegrationSubscriptionDeps = Pick<
   WorkerCoreSubscriptionDeps,
-  'humanAuthorityAdmission' | 'uoaAssuranceResolver' | 'abortSignal' | 'config' | 'encryptionKeyRing' | 'fileService' | 'modelClient' | 'ledgerIdentity' | 'pool' | 'prisma' | 'realtimeTransport' | 'runnerLabelPrefix' | 'subscribe'
+  'personDisplays' | 'humanAuthorityAdmission' | 'uoaAssuranceResolver' | 'abortSignal' | 'config' | 'encryptionKeyRing' | 'fileService' | 'modelClient' | 'ledgerIdentity' | 'pool' | 'prisma' | 'realtimeTransport' | 'runnerLabelPrefix' | 'subscribe'
 >
 
 export type WorkerSweepDeps = Pick<
   WorkerCoreSubscriptionDeps,
-  'humanAuthorityAdmission' | 'uoaAssuranceResolver' | 'abortSignal' | 'cloudBrowser' | 'encryptionKeyRing' | 'modelClient' | 'pool' | 'prisma' | 'realtimeTransport' | 'runnerLabelPrefix'
+  'personDisplays' | 'humanAuthorityAdmission' | 'uoaAssuranceResolver' | 'abortSignal' | 'cloudBrowser' | 'encryptionKeyRing' | 'modelClient' | 'pool' | 'prisma' | 'realtimeTransport' | 'runnerLabelPrefix'
 > & { automaticMembershipEnabled: boolean }
