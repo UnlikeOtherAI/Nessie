@@ -86,16 +86,24 @@ export const createSessionIssuers = (input: {
     // this issue and the next request invalidates the token immediately.
     const user = await input.prisma.user.findUnique({
       where: { id: session.userId },
-      select: { tokenVersion: true },
+      select: { tokenVersion: true, uoaSub: true },
     })
+    if (!user || (session.providerType === 'uoa' && (!user.uoaSub
+      || user.uoaSub !== session.uoaIdentity?.subject))
+      || session.providerType !== 'uoa' && (user.uoaSub || session.uoaIdentity)) throw new UoaSessionAdmissionError('refused')
     const pushRegistrationVersion = (await nextPushRegistrationGeneration(input.prisma)).toString()
     let ttlSeconds = input.tokenTtlSeconds
     const custodyId = session.uoaIdentity?.assuranceCredentialId
     if (custodyId) {
       const custody = await input.prisma.uoaAssuranceCredential.findUnique({
-        where: { id: custodyId }, select: { expiresAt: true, revokedAt: true },
+        where: { id: custodyId }, select: { expiresAt: true, revokedAt: true, subject: true,
+          organizationId: true, teamId: true, tokenVersion: true },
       })
-      if (!custody || custody.revokedAt) throw new UoaSessionAdmissionError('refused')
+      if (!session.uoaIdentity || !custody || custody.revokedAt
+        || custody.subject !== session.uoaIdentity.subject
+        || custody.organizationId !== session.uoaIdentity.organizationId
+        || custody.teamId !== session.uoaIdentity.teamId
+        || custody.tokenVersion !== session.uoaIdentity.tokenVersion) throw new UoaSessionAdmissionError('refused')
       ttlSeconds = Math.min(ttlSeconds, Math.floor((custody.expiresAt.getTime() - Date.now()) / 1000))
       if (ttlSeconds <= 0) throw new UoaSessionAdmissionError('refused')
     }

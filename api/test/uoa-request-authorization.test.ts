@@ -126,13 +126,13 @@ test('HTTP admission denies integration failures with 503 while preserving authe
   const secret = 'synthetic-admission-secret'
   const token = (await issueSessionToken({
     sub: id, org: id, proj: id, team: id, roles: ['member'],
-    providerId: 'uoa', providerType: 'uoa', tv: 0, uoaIdentity: identity,
+    providerId: 'uoa', providerType: 'uoa', tv: 0, uoaIdentity: { ...identity, assuranceCredentialId: '00000000-0000-4000-8000-000000000002' },
   }, secret, 60)).token
   // Read-only fake: an attempt to rotate or revoke credentials fails the test.
   const prisma = {
-    user: { findUnique: async () => ({ id, tokenVersion: 0 }) },
+    user: { findUnique: async () => ({ id, tokenVersion: 0, uoaSub: identity.subject }) },
     organization: { findUnique: async () => ({ externalOrgId: 'org_acme' }) },
-    organizationMember: { findUnique: async () => ({ role: 'member', deactivatedAt: null }) },
+    team: { findFirst: async () => ({ id }) },
     refreshToken: { findFirst: async () => ({ id: 'active-refresh-token' }) },
   } as unknown as PrismaClient
   let upstreamStatus = 400
@@ -140,7 +140,7 @@ test('HTTP admission denies integration failures with 503 while preserving authe
   const admit = createRequestAdmission({
     authSecret: secret, config: {} as never, getAuthorizationToken,
     isSessionRevokedById: async () => false, prisma,
-    authorizeUoaRequest: (org, identity) => authorizeUoaRequest(org, identity, deps),
+    authorizeUoaRequest: (org, identity) => authorizeUoaRequest(org, identity, { ...deps, assuranceResolver: async () => 'negative-fixture-ref' }),
   })
   const app = Fastify()
   t.after(() => app.close())

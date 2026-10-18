@@ -56,7 +56,10 @@ const dbStubUrl = `data:text/javascript,${encodeURIComponent(dbStub)}`
 const runtimeDistUrl = new URL('../../packages/runtime/dist/index.js', import.meta.url).href
 const runtimeStub = [
   `import { readUoaOrgMe as realReadUoaOrgMe } from ${JSON.stringify(runtimeDistUrl)}`,
+  `import { readCurrentUoaSelfProfile as realSelfProfile } from ${JSON.stringify(runtimeDistUrl)}`,
   `export * from ${JSON.stringify(runtimeDistUrl)}`,
+  'export const readCurrentUoaSelfProfile = (identity, deps = {}) => realSelfProfile(identity, { ...deps,',
+  '  resolveHost: async () => ["93.184.216.34"], fetchImpl: (url, init) => globalThis.fetch(url, init) })',
   'export const safeFetch = async (url, init) => globalThis.fetch(url, init)',
   'export const pinnedFetch = async (url, init) => globalThis.fetch(url, init)',
   'export const readUoaOrgMe = (settings, identity, deps = {}, scope) => realReadUoaOrgMe(',
@@ -82,6 +85,7 @@ export type FakeUser = {
   id: string
   tokenVersion: number
   displayName?: string
+  uoaSub?: string
 }
 
 export type Spy = { calls: string[] }
@@ -169,7 +173,7 @@ export const stubUoaUpstream = (
     if (url.includes('/org/me')) {
       const headers = new Headers(init?.headers)
       const claims = JSON.parse(Buffer.from(token.split('.')[1]!, 'base64url').toString()) as {
-        active: { orgId: string; teamId: string }; sub: string; tv: number
+        active: { orgId: string; teamId: string }; sub: string; tv: number; name?: string; email?: string
         org: { org_id: string; teams: string[] }
       }
       assert.equal(new URL(url).pathname, '/org/me')
@@ -193,7 +197,8 @@ export const stubUoaUpstream = (
         ;(spy.readModes ??= []).push('directory')
         assert.equal(headers.get('X-UOA-Access-Token'), `Bearer ${token}`)
       }
-      return json({ org: { ...claims.org, org_role: 'owner', pending_invites: [],
+      return json({ self_identity: { subject: claims.sub, display_name: claims.name ?? null,
+        email: claims.email ?? null, avatar_image_url: null }, org: { ...claims.org, org_role: 'owner', pending_invites: [],
         team_directory: claims.org.teams.map((teamId) => ({
           orgId: claims.org.org_id, teamId, name: 'Verified UOA team', orgName: 'Verified UOA organization',
         })),
@@ -202,6 +207,8 @@ export const stubUoaUpstream = (
     if (url.startsWith(`${UOA_BASE_URL}/auth/token`)) {
       return json({
         access_token: token,
+        assurance_ref: 'fixture-original-ref',
+        assurance_expires_at: new Date(Date.now() + 600_000).toISOString(),
         expires_in: 600,
         refresh_token: 'rt-1',
         refresh_token_expires_in: 3600,
@@ -229,13 +236,19 @@ export const AUTH_SECRET = 'test-secret'
 export const ORG = 'uoa-org-a'
 export const TEAM = 'uoa-team-a'
 
+const ORIGINAL_PROOF_ID = randomUUID()
+
 export const ALICE: FakeUser = {
   email: 'alice@example.com',
   id: randomUUID(),
   tokenVersion: 1,
   displayName: 'Alice Example',
+  uoaSub: 'uoa-subject-alice',
 }
 
+const { createUoaAssuranceResolver } = await import('@nessie/runtime')
+const { persistUoaAssurance } = await import('../src/services/uoa-assurance.js')
+const { authorizeUoaRequest } = await import('../src/services/uoa-request-authorization.js')
 const { default: Fastify } = await import('fastify')
 const { issueSessionToken } = await import('../src/auth/session.js')
 const { registerAuthLoginRoute } = await import('../src/routes/auth-login.js')
@@ -262,11 +275,12 @@ export const aliceBearer = async (overrides?: {
     ...(overrides?.uoaIdentity === false
       ? {}
       : {
-          // A provided identity REPLACES the default wholesale — a partial
+          // A provided identity REPLACES the default wholesale â€” a partial
           // override like { tokenVersion: null } must mint a genuinely
           // malformed bearer, not silently keep the default epoch.
           uoaIdentity: (overrides?.uoaIdentity ?? {
             organizationId: ORG,
+            assuranceCredentialId: ORIGINAL_PROOF_ID,
             subject: 'uoa-subject-alice',
             teamId: TEAM,
             tokenVersion: 3,
@@ -291,12 +305,14 @@ export const stubAliceExchange = (overrides?: {
       orgId: overrides?.activeOrgId ?? ORG,
       teamId: overrides?.activeTeamId ?? TEAM,
     },
+    assurance_id: 'fixture-assurance',
     client_id: CLIENT_HASH,
     domain: UOA_DOMAIN,
     email: overrides?.email ?? ALICE.email,
     name: ALICE.displayName,
     org: {
       org_id: overrides?.activeOrgId ?? ORG,
+      org_role: 'owner', team_roles: { [overrides?.activeTeamId ?? TEAM]: 'member' },
       teams: [overrides?.activeTeamId ?? TEAM],
     },
     sub: overrides?.subject ?? 'uoa-subject-alice',
@@ -324,6 +340,11 @@ export const buildApp = async (
     ...options,
     organizationId: options.organizationId ?? randomUUID(),
   })
+  await persistUoaAssurance(prisma as never, { subject: 'uoa-subject-alice', organizationId: ORG,
+    teamId: TEAM, tokenVersion: 3, assuranceCredentialId: ORIGINAL_PROOF_ID }, {
+    id: ORIGINAL_PROOF_ID, assuranceId: 'fixture-source-assurance', reference: 'fixture-source-ref',
+    clientDomain: UOA_DOMAIN, expiresAt: new Date(Date.now() + 600_000),
+  }, 'fixture-assurance-key')
   const config = {
     api: {
       rateLimit: {
@@ -349,6 +370,8 @@ export const buildApp = async (
   }
   const deps = {
     authSecret: AUTH_SECRET,
+    encryptionKeyRing: 'fixture-assurance-key',
+    uoaAssuranceResolver: createUoaAssuranceResolver(prisma as never, 'fixture-assurance-key'),
     config,
     prisma,
     fileService: null,
@@ -368,6 +391,11 @@ export const buildApp = async (
       defaultProviderType: 'local',
       prisma: prisma as never,
       tokenTtlSeconds: 3600,
+      authorizeUoaRequest: (org, identity) => authorizeUoaRequest(org, identity, {
+        fetchImpl: (url, init) => globalThis.fetch(url, init),
+        resolveHost: async () => ['93.184.216.34'],
+        assuranceResolver: createUoaAssuranceResolver(prisma as never, 'fixture-assurance-key'),
+      }),
     }),
   }
   registerAuthLoginRoute(app, deps as never, (async () => {

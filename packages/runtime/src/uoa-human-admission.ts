@@ -20,10 +20,11 @@ export type HumanAuthorityDecision =
 declare const receiptBrand: unique symbol
 export type HumanAuthorityReceipt = { readonly [receiptBrand]: true }
 export type PreparedHumanAuthorityAdmission = { decision: HumanAuthorityDecision; receipt?: HumanAuthorityReceipt }
+export type HumanAuthorityPrepareOptions = { fresh?: boolean }
 export type HumanAuthorityAdmission = {
   readonly assuranceResolver?: UoaAssuranceResolver
   (scope: HumanAuthorityScope): Promise<HumanAuthorityDecision>
-  prepare(scope: HumanAuthorityScope): Promise<PreparedHumanAuthorityAdmission>
+  prepare(scope: HumanAuthorityScope, options?: HumanAuthorityPrepareOptions): Promise<PreparedHumanAuthorityAdmission>
   consume(prisma: HumanAuthorityAdmissionDb, scope: HumanAuthorityScope, receipt: HumanAuthorityReceipt):
     Promise<HumanAuthorityDecision | { status: 'expired' }>
 }
@@ -52,7 +53,8 @@ export const createUoaHumanAdmission = (
   const scopeKey = (scope: HumanAuthorityScope) => JSON.stringify([scope.organizationId, scope.teamId, scope.userId,
     scope.uoaIdentity?.subject, scope.uoaIdentity?.organizationId, scope.uoaIdentity?.teamId,
     scope.uoaIdentity?.tokenVersion, scope.uoaIdentity?.assuranceCredentialId])
-  const check = async (scope: HumanAuthorityScope): Promise<HumanAuthorityDecision> => {
+  const check = async (scope: HumanAuthorityScope, options: HumanAuthorityPrepareOptions = {}):
+    Promise<HumanAuthorityDecision> => {
     const [organization, principal, team] = await Promise.all([
       prisma.organization.findUnique({ where: { id: scope.organizationId }, select: { externalOrgId: true } }),
       prisma.user.findUnique({ where: { id: scope.userId }, select: { uoaSub: true } }),
@@ -87,7 +89,7 @@ export const createUoaHumanAdmission = (
     }
     const key = scopeKey(scope)
     const cached = allowed.get(key)
-    if (cached && cached.deadline > clock()) {
+    if (!options.fresh && cached && cached.deadline > clock()) {
       return copyAllowed({ ...cached.result, recheckBy: new Date(cached.deadline) })
     }
     allowed.delete(key)
@@ -130,8 +132,8 @@ export const createUoaHumanAdmission = (
     return result.status === 'allowed' ? copyAllowed(result) : result
   }
   const admission = check as HumanAuthorityAdmission
-  admission.prepare = async scope => {
-    const decision = await check(scope)
+  admission.prepare = async (scope, options) => {
+    const decision = await check(scope, options)
     if (decision.status !== 'allowed') return { decision }
     const receipt = Object.freeze(Object.create(null)) as HumanAuthorityReceipt
     receipts.set(receipt, { key: scopeKey(scope), result: copyAllowed(decision),

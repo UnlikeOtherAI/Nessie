@@ -488,3 +488,13 @@ This verifies cumulative original-proof withdrawal, persistent owner namespace
 closes, healthy successors, offline close delivery, exact computer-owner grants,
 and binding/delivery with zero local organisation or team membership rows.
 No native bundle or UI inputs change.
+
+Central UOA request/session authority has the owning API `test:request-authority` gate,
+with regressions also covered by `test:selected-team-admission`,
+`test:menu-loading`, `test:auth-refresh` and `test:jwt-auth` through normal Turbo
+prerequisites with an isolated migrated `DATABASE_URL` and `TZ=UTC`. The request
+journey uses the actual app-owned admission factory, encrypted original proof,
+zero membership mirrors and canonical live Me roles. Its call accounting separates
+assurance validation from reusable `/org/me` reads; writes and upgrades receive no
+reusable read scope. Local bootstrap/deactivation and organisation-only recovery
+remain separate cases.

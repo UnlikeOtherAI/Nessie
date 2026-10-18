@@ -32,7 +32,8 @@ export const registerAuthMeRoute = (app: FastifyInstance, deps: AuthMeDeps): voi
     }
     const me = authenticatedState.me ?? await buildMeResponse(
       prisma, authenticatedState.user, authenticatedState.claims, config,
-      { assuranceResolver: deps.uoaAssuranceResolver },
+      { assuranceResolver: deps.uoaAssuranceResolver,
+        admittedActor: authenticatedState.actorContext },
     )
     // Where this read comes from, for prefilling a choice such as a new organisation's billing region. Read
     // afresh on every call and never stored.

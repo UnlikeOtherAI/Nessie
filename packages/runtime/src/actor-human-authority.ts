@@ -1,6 +1,6 @@
 import type { AuthorizedActionContext } from '@nessie/schemas'
 import type { HumanAuthorityAdmission, HumanAuthorityAdmissionDb, HumanAuthorityDecision,
-  HumanAuthorityReceipt, HumanAuthorityScope } from './uoa-human-admission.js'
+  HumanAuthorityReceipt, HumanAuthorityScope, HumanAuthorityPrepareOptions } from './uoa-human-admission.js'
 
 // Immutable private key only: no process-global authority registry or state.
 const authorityCarrier = Symbol('nessie.actor-human-authority')
@@ -30,11 +30,11 @@ const bindingOf = (actor: AuthorizedActionContext, scope: HumanAuthorityScope) =
  * JSON, Zod parsing, queue persistence and a later login cannot recreate it.
  */
 export const prepareActorHumanAuthority = async (
-  admission: HumanAuthorityAdmission, actor: AuthorizedActionContext,
+  admission: HumanAuthorityAdmission, actor: AuthorizedActionContext, options?: HumanAuthorityPrepareOptions,
 ): Promise<{ decision: HumanAuthorityDecision; actorContext?: AuthorizedActionContext }> => {
   const scope = scopeOf(actor)
   if (!scope) return { decision: { status: 'denied', interactionRequired: true } }
-  const prepared = await admission.prepare(scope)
+  const prepared = await admission.prepare(scope, options)
   if (prepared.decision.status !== 'allowed' || !prepared.receipt) return { decision: prepared.decision }
   if (scope.uoaIdentity) Object.freeze(scope.uoaIdentity)
   Object.freeze(scope)
