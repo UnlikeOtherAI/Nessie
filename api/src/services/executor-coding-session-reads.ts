@@ -12,7 +12,7 @@ import {
 } from '@nessie/executor-manage'
 import { buildAgentEntitlementWhere, prepareAgentEntitlementScope,
   createLivePersonDisplayResolver, type LivePersonDisplayResolver } from '@nessie/team-admin'
-import { EXISTING_CODING_SESSION_OWNER_KEY, isAdminActor, type AuthorizedActionContext, type ExecutorCodingSessionListResponse } from '@nessie/schemas'
+import { EXISTING_CODING_SESSION_OWNER_KEY, type AuthorizedActionContext, type ExecutorCodingSessionListResponse } from '@nessie/schemas'
 
 import { loadTicketSessionOwners } from './executor-coding-session-tickets.js'
 
@@ -65,7 +65,8 @@ export const listExecutorCodingSessions = async (
     }),
     row.scopeKind === 'private'
       ? loadTicketSessionOwners(prisma, {
-          executorId, isOrganizationAdmin: isAdminActor(actor), organizationId, sessions, viewerUserId: userId,
+          executorId, isOrganizationAdmin: ['owner', 'admin'].includes(managed.access.organizationRole ?? ''),
+          organizationId, sessions, viewerUserId: userId,
           teamId: selectedTeamIdOf(actor.tenant), identity: actor.actionContext.uoaIdentity, personDisplays,
         })
       : new Map<string, never>(),

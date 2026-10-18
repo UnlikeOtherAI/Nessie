@@ -2,7 +2,7 @@ import { resolveOriginalReaderEntitlements } from '../services/original-reader-a
 import { UoaRosterIdentityError } from '@nessie/team-admin'
 import type { HumanAuthorityAdmission } from '@nessie/runtime'
 import { createChannelViewerAccess } from '../services/channel-viewer-access.js'
-import { isAdminActor } from '@nessie/schemas'
+import { isAdminActor, isAdminRole } from '@nessie/schemas'
 // Executor inventory scopes expose presence only after a per-machine delivery check.
 import type { PrismaClient } from '@prisma/client'
 import { channelInTeamWhere, selectedTeamIdOf } from '@nessie/db'
@@ -130,7 +130,8 @@ export const createRequestHelpers = (prisma: PrismaClient, humanAuthority?: Huma
       userId: actorContext.actor.actorId }
     const current = await resolveOriginalReaderEntitlements(prisma, scope, actorContext)
     if (current.kind === 'denied') throw new UoaRosterIdentityError('The original reader authority is no longer active.')
-    return { ...scope, includeAllOrgChannels: isAdminActor(actorContext), uoaMembershipVerified: current.kind === 'uoa' }
+    return { ...scope, includeAllOrgChannels: current.kind === 'uoa'
+      ? isAdminRole(current.organizationRole) : isAdminActor(actorContext), uoaMembershipVerified: current.kind === 'uoa' }
   }
 
   const filterAuthorizedScopes = async (
