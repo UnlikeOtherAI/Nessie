@@ -3,7 +3,7 @@ import { resolveHostedEmailSend, prepareHostedEmailApproval } from './hosted-ema
 import { RequestedHostedEmailArgsSchema } from
   '../../control/agent-email/external-reply.js'
 import {
-  BUILTIN_TOOL_DEFINITIONS,
+  BUILTIN_TOOL_DEFINITIONS, privateTicketOwnerGrantForActor,
   resolvePrivateTicketWorkAuthority,
   DEEP_WATER_START_FAILURE_DETAIL,
   isEmailAccountTool,
@@ -87,7 +87,7 @@ export const authorizeToolExecution = async (
     const authority = run?.ticketWorkId && run.ticketWork && await resolvePrivateTicketWorkAuthority(prisma, {
       organizationId: context.channel.organizationId, agentId: context.agent.id, runId: context.run.id,
       threadId: context.run.threadId, ticketWorkId: run.ticketWorkId, taskId: run.ticketWork.taskId, mode: 'mutate',
-    })
+    }, { ownerGrant: privateTicketOwnerGrantForActor(toolActorContext) })
     if (!authority || PRIVATE_TICKET_HISTORY_TOOL_IDS.has(toolName)
       || (typeof args.ticketId === 'string' && args.ticketId !== authority.taskId)
       || (typeof args.projectId === 'string' && args.projectId !== authority.projectId)) {
@@ -247,7 +247,7 @@ export const authorizeToolExecution = async (
   const decideRegistry = (toolPolicy: Record<string, boolean> | null) => authorizeToolCall(
     toolName,
     auth.allowedToolIds,
-    BUILTIN_TOOL_DEFINITIONS,
+    BUILTIN_TOOL_DEFINITIONS, privateTicketOwnerGrantForActor,
     toolPolicy,
     auth.parentAgentId,
     auth.agentKind,

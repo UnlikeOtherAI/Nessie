@@ -3,7 +3,7 @@ import {
   writeTicketWorkThreadRow,
 } from '@nessie/executor-manage'
 import {
-  AuthorizedActionContextSchema, GoalMetadataSchema, goalView,
+  AuthorizedActionContextSchema, GoalMetadataSchema, goalView, HumanAuthorizationOriginSchema,
   TICKET_WORK_PURPOSE,
   TicketWorkKickoffMetadataSchema,
   withActionContext,
@@ -248,7 +248,9 @@ export const queueTicketWorkRun = async (
   })
   // As the agent, and never as a person: not the mover, not the trigger's
   // author, not a machine's owner (docs/standards/ticket-work.md).
+  const authorizer = HumanAuthorizationOriginSchema.safeParse(record.ownerOrigin)
   const actorContext = withActionContext(buildAgentActorContext({
+    ...(authorizer.success ? { authorizerOrigin: authorizer.data } : {}),
     agentId: trigger.agentId,
     channelId: thread.channelId,
     effectiveUserId: null,

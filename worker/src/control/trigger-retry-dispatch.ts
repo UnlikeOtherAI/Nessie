@@ -88,7 +88,7 @@ export const reattemptTriggerDelivery = async (
       retryCount: input.retryCount,
       reuseDeliveryId: input.reuseDeliveryId,
       triggerId: trigger.id,
-    })
+    }, humanAuthorityAdmission)
     return
   }
 
@@ -100,7 +100,7 @@ export const reattemptTriggerDelivery = async (
       retryCount: input.retryCount,
       reuseDeliveryId: input.reuseDeliveryId,
       triggerId: trigger.id,
-    })
+    }, { humanAuthorityAdmission })
     return
   }
 

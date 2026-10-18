@@ -1,5 +1,5 @@
 import type { PrismaClient } from '@prisma/client'
-import { resolvePrivateTicketWorkAuthority, exponentialBackoffMs } from '@nessie/runtime'
+import { privateTicketOwnerGrantForActor, resolvePrivateTicketWorkAuthority, exponentialBackoffMs, type HumanAuthorityAdmission } from '@nessie/runtime'
 import { inheritRunContextFields, runContinuationContextSelect } from '@nessie/team-admin'
 import {
   parseAgentId,
@@ -12,6 +12,7 @@ import {
   type RunAutoContinuationJobPayload,
   type RunExecuteJobPayload,
 } from '@nessie/schemas'
+import { createWorkerHumanAuthority } from '../human-authority.js'
 import { enqueueQueueJob, enqueueRunExecution } from '../../queue.js'
 import { isThreadRunSlotBusy } from '../thread-serialization.js'
 import { resolveAutoContinuations } from '../run-budget.js'
@@ -65,7 +66,7 @@ export const enqueueAutoContinuation = async (
       replyPlacement: context.run.replyPlacement,
       threadId: context.run.threadId,
     },
-  })
+  }, deps.humanAuthorityAdmission)
 
 /**
  * Start the continuation run: run + task + queue job + checkpoint claim in one
@@ -82,8 +83,11 @@ export const enqueueAutoContinuation = async (
 export const startAutoContinuation = async (
   prisma: PrismaClient,
   continuation: RunAutoContinuationJobPayload,
-): Promise<string | null> =>
-  prisma.$transaction(async (tx) => {
+  humanAuthorityAdmission?: HumanAuthorityAdmission,
+): Promise<string | null> => {
+  const originalActor = structuredClone(continuation.source.actorContext)
+  await createWorkerHumanAuthority({ prisma, humanAuthorityAdmission }, originalActor)()
+  return prisma.$transaction(async (tx) => {
     const { source, stoppedRun } = continuation
     const checkpoint = await tx.runCheckpoint.findUnique({
       where: { id: continuation.checkpointId },
@@ -123,7 +127,7 @@ export const startAutoContinuation = async (
         if (!work || !await resolvePrivateTicketWorkAuthority(tx, {
           organizationId: stoppedRun.organizationId, agentId: stoppedRun.agentId, runId: stoppedRun.id,
           threadId: stoppedRun.threadId, ticketWorkId: prior.ticketWorkId, taskId: work.taskId, mode: 'resume',
-        })) return null
+        }, { ownerGrant: privateTicketOwnerGrantForActor(originalActor) })) return null
       }
     }
     if (prior.goalOwnerId && prior.goalOwnerKind) return null // The existing Goal dispatcher owns this checkpoint.
@@ -202,3 +206,5 @@ export const startAutoContinuation = async (
 
     return run.id
   })
+
+}

@@ -2,7 +2,7 @@ import { resumeOrdinaryRootPause } from './goal-budget.js'
 import { inheritRunContextFields } from './run-continuation-context.js'
 import { admitGoalResume } from './goal-resume.js'
 import { Prisma, type PrismaClient } from '@prisma/client'
-import { resolvePrivateTicketWorkAuthority, canUserReadRunDerivedRecord } from '@nessie/runtime'
+import { privateTicketOwnerGrantForActor, type PrivateTicketOwnerGrant, resolvePrivateTicketWorkAuthority, canUserReadRunDerivedRecord } from '@nessie/runtime'
 import { enqueueRunExecution, isThreadRunSlotBusy } from '@nessie/db'
 import {
   AuthorizedActionContextSchema,
@@ -68,6 +68,8 @@ export const resumeSuspendedRun = async (
   input: {
     /** Extra fields merged onto the continuation's actor context (an approval proof). */
     actorContextExtra?: Record<string, unknown>
+    /** Prepared from the work record original source outside this transaction. */
+    ownerGrant?: PrivateTicketOwnerGrant
     /** The decision a DeepCRM approval continuation re-issues its parked call with. */
     deepCrmContinuation?: RunExecuteJobPayload['deepCrmContinuation']
     /**
@@ -168,7 +170,7 @@ export const resumeSuspendedRun = async (
       if (!work || !await resolvePrivateTicketWorkAuthority(tx, {
         organizationId: work.organizationId, agentId: run.agentId, runId: input.runId,
         threadId: run.threadId, ticketWorkId: run.ticketWorkId, taskId: work.taskId, mode: 'resume',
-      })) throw new ResumeRollback('invalid_resume_state')
+      }, { ownerGrant: input.ownerGrant ?? privateTicketOwnerGrantForActor(input.resumeActorContext) })) throw new ResumeRollback('invalid_resume_state')
     }
   }
   let goalBinding

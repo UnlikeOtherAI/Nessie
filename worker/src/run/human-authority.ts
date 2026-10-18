@@ -1,8 +1,9 @@
+import { prepareConfiguredMachineAuthority } from './configured-authority.js'
 import { resolveChannelOwningTeamId } from '@nessie/db'
 import type { PrismaClient } from '@prisma/client'
 import { createUoaHumanAdmission, prepareActorHumanAuthority, QueueRetryAfterError, type HumanAuthorityAdmission,
   type HumanAuthorityDecision, type UoaAssuranceResolver } from '@nessie/runtime'
-import { MAILBOX_DELIVERY_PURPOSE, type AuthorizedActionContext } from '@nessie/schemas'
+import { AgentReminderAuthorizationSchema, AGENT_REMINDER_PURPOSE, MAILBOX_DELIVERY_PURPOSE, type AuthorizedActionContext } from '@nessie/schemas'
 
 /** Preserves the queue item, its retry budget and historical effect receipts. */
 export class HumanAuthorityDeferredError extends QueueRetryAfterError {
@@ -18,6 +19,7 @@ export class HumanAuthorityDeferredError extends QueueRetryAfterError {
 
 export type WorkerHumanAuthorityDeps = {
   prisma: PrismaClient
+  runId?: string
   humanAuthorityAdmission?: HumanAuthorityAdmission
   uoaAssuranceResolver?: UoaAssuranceResolver
 }
@@ -34,6 +36,30 @@ export const createWorkerHumanAuthority = (
     { assuranceResolver: deps.uoaAssuranceResolver })
   return async () => {
     if (!userId) {
+      if (context.actionContext.authorizerOrigin) {
+        const prepared = await prepareConfiguredMachineAuthority(deps.prisma, admission, context)
+        if (prepared.status !== 'allowed' || !prepared.actorContext) {
+          throw new HumanAuthorityDeferredError(prepared.status === 'unavailable' ? 'unavailable' : 'denied')
+        }
+        Object.assign(actorContext, prepared.actorContext)
+        return { status: 'machine' }
+      }
+      if (context.actor.actorType === 'agent' && !context.actionContext.uoaIdentity && teamId
+        && context.actionContext.machinePurpose === 'agent.reminder'
+        && context.actionContext.purpose === AGENT_REMINDER_PURPOSE && context.actionContext.machineSourceId
+        && context.actionContext.threadId) {
+        const reminder = await deps.prisma.agentReminder.findFirst({ where: { id: context.actionContext.machineSourceId,
+          agentId: context.actor.actorId, threadId: context.actionContext.threadId, status: 'fired', workId: null,
+          agent: { organizationId: context.tenant.organizationId, teamId, deletedAt: null } },
+        select: { id: true, authorizationOrigin: true } })
+        const authorization = AgentReminderAuthorizationSchema.safeParse(reminder?.authorizationOrigin)
+        if (!reminder || !authorization.success || authorization.data.kind !== 'machine') {
+          throw new HumanAuthorityDeferredError('denied')
+        }
+        actorContext.actionContext = { ...actorContext.actionContext, machinePurpose: 'agent.reminder',
+          machineSourceId: context.actionContext.machineSourceId }
+        return { status: 'machine' }
+      }
       // This marker is minted only by the nonhuman mailbox builder. Validate
       // the exact product agent/team binding before using its machine purpose.
       if (context.actor.actorType !== 'agent' || context.actionContext.uoaIdentity

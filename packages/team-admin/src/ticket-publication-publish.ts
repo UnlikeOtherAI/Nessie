@@ -29,11 +29,12 @@ export const publishApprovedTicketComment = async (
 ) => {
   if (actor.agentId !== receipt.agentId || actor.userId || actor.origin?.kind !== 'agent'
     || actor.origin.runId !== receipt.runId) throw ticketPublicationRefused()
-  const draft = await claimTicketPublication(prisma, receipt)
+  const draft = await claimTicketPublication(prisma, receipt, actor.userId === null ? actor.ownerGrant : undefined)
   let posting = false
   let confirmed = false
   try {
-    const authority = await assertLiveTicketPublication(prisma, draft, { runId: receipt.runId })
+    const authority = await assertLiveTicketPublication(prisma, draft, { runId: receipt.runId,
+      ownerGrant: actor.userId === null ? actor.ownerGrant : undefined })
     const destination = await loadTicketPublicationDestination(prisma, authority)
     const adapter = (deps.resolveAdapter ?? resolveBoardSourceAdapter)('linear')
     if (!adapter.createComment || (draft.files.length > 0 && !adapter.uploadAsset)) throw ticketPublicationRefused()
@@ -42,7 +43,8 @@ export const publishApprovedTicketComment = async (
     )
     if (isBoardSourceCredentialError(connection)) throw ticketPublicationRefused()
     const beforeEffect = async (): Promise<void> => {
-      await assertLiveTicketPublication(prisma, draft, { runId: receipt.runId })
+      await assertLiveTicketPublication(prisma, draft, { runId: receipt.runId,
+      ownerGrant: actor.userId === null ? actor.ownerGrant : undefined })
       const current = deps.currentBasis()
       assertTicketPublicationInvocationBasis(draft, current.basis, current.privateSources)
       const liveOwner = await resolveLiveEntitlementDecision(prisma, { organizationId: draft.organizationId,
@@ -64,7 +66,8 @@ export const publishApprovedTicketComment = async (
           externalProjectId: remoteProjectId, projectId: draft.projectId, boardId: draft.boardId }))) {
         throw ticketPublicationRefused()
       }
-      await assertLiveTicketPublication(prisma, draft, { runId: receipt.runId })
+      await assertLiveTicketPublication(prisma, draft, { runId: receipt.runId,
+      ownerGrant: actor.userId === null ? actor.ownerGrant : undefined })
     }
     for (const file of draft.files) {
       const bytes = await readFrozenPublicationFile(deps.files, draft.organizationId, file)

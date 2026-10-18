@@ -197,7 +197,7 @@ subscribe(
   TRIGGER_TICKET_DISPATCH_TOPIC,
   async (job) => {
     const payload = TriggerTicketDispatchJobPayloadSchema.parse(job.payload)
-    await dispatchTicketEvent(prisma, payload)
+    await dispatchTicketEvent(prisma, payload, { humanAuthorityAdmission: deps.humanAuthorityAdmission })
   },
   { signal: abortSignal },
 )
@@ -208,7 +208,7 @@ subscribe(
   TRIGGER_DOCUMENT_DISPATCH_TOPIC,
   async (job) => {
     const payload = TriggerDocumentDispatchJobPayloadSchema.parse(job.payload)
-    await dispatchDocumentChange(prisma, payload)
+    await dispatchDocumentChange(prisma, payload, { humanAuthorityAdmission: deps.humanAuthorityAdmission })
   },
   { signal: abortSignal },
 )
@@ -219,7 +219,7 @@ subscribe(
   TICKET_WORK_THREAD_MESSAGE_TOPIC,
   async (job) => {
     const payload = TicketWorkThreadMessageJobPayloadSchema.parse(job.payload)
-    await dispatchTicketThreadMessage(prisma, payload)
+    await dispatchTicketThreadMessage(prisma, payload, { humanAuthorityAdmission: deps.humanAuthorityAdmission })
   },
   { signal: abortSignal },
 )
@@ -230,7 +230,7 @@ subscribe(
   TICKET_WORK_SESSION_TOPIC,
   async (job) => {
     const payload = TicketWorkSessionJobPayloadSchema.parse(job.payload)
-    await dispatchTicketWorkSession(prisma, payload)
+    await dispatchTicketWorkSession(prisma, payload, { humanAuthorityAdmission: deps.humanAuthorityAdmission })
   },
   { signal: abortSignal },
 )
@@ -241,7 +241,8 @@ subscribe(
   TICKET_WORK_SWEEP_TOPIC,
   async (job) => {
     const payload = TicketWorkSweepJobPayloadSchema.parse(job.payload)
-    await runTicketWorkSweep(prisma, payload.machinesOnly ? { machinesOnly: true } : {})
+    await runTicketWorkSweep(prisma, { ...(payload.machinesOnly ? { machinesOnly: true } : {}),
+      humanAuthorityAdmission: deps.humanAuthorityAdmission })
   },
   { signal: abortSignal },
 )

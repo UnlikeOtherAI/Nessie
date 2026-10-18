@@ -1,3 +1,4 @@
+import type { HumanAuthorityAdmission } from '@nessie/runtime'
 import type { PrismaClient } from '@prisma/client'
 import {
   TICKET_WORK_LIVE_STATUSES,
@@ -32,6 +33,7 @@ import type { RetryContext } from './trigger-run.js'
  */
 
 type Options = {
+  humanAuthorityAdmission?: HumanAuthorityAdmission
   seam?: TicketWorkSeam
   retry?: RetryContext & { triggerId: string }
 }
@@ -124,7 +126,15 @@ export const dispatchTicketThreadMessage = async (
   const decision: SettledDecision = refusal || !config
     ? { kind: 'skip', source: 'follow', reason: refusal ?? 'config_invalid' }
     : { kind: 'follow', source: 'follow', workId: work.id, wakeReason: 'thread_message', untrusted: false }
-  const seam = options.seam ?? createTicketWorkSeam(prisma)
+  const seam = options.seam ?? createTicketWorkSeam(prisma, options.humanAuthorityAdmission)
+  const candidate = {
+              id: trigger.id,
+              agentId: trigger.agentId!,
+              organizationId: job.organizationId,
+              targetChannelId: trigger.targetChannelId,
+              config: config!,
+            }
+  const preparedTrigger = config ? await seam.prepare?.({ trigger: candidate, workId: work.id }) ?? candidate : null
   const task = { id: work.taskId, projectId: work.projectId }
   await settleTicketDelivery(prisma, {
     triggerId: trigger.id,
@@ -135,13 +145,7 @@ export const dispatchTicketThreadMessage = async (
       ? {}
       : {
           act: (tx, deliveryId) => seam.wakeTicketWork(tx, {
-            trigger: {
-              id: trigger.id,
-              agentId: trigger.agentId!,
-              organizationId: job.organizationId,
-              targetChannelId: trigger.targetChannelId,
-              config,
-            },
+            trigger: preparedTrigger!,
             task,
             event: { id: message.id, eventType: 'thread_message', createdAt: message.createdAt, kind: 'thread_message' },
             workId: work.id,
