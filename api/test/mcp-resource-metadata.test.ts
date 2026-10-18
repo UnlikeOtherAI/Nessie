@@ -8,9 +8,9 @@ import { registerWellKnownMcpResourceRoutes } from '../src/routes/well-known-mcp
 
 // An MCP client that hits the endpoint without a credential gets a 401 and,
 // without this document, no way to learn what to do about it. RFC 9728 is how
-// the spec answers that, and the point of these is that the document tells the
-// truth: this deployment runs no authorization server, so it names the grant it
-// actually implements rather than advertising one it cannot honour.
+// the spec answers that, and RFC 8414 is the next link: the authorization
+// server's metadata, which is everything ChatGPT, Claude and Claude Code read
+// before they sign in. Every URL in both is derived from one public origin.
 
 const buildApp = async (overrides: Record<string, unknown> = {}) => {
   const app = Fastify()
@@ -52,9 +52,44 @@ test('it advertises the device grant it actually implements', async () => {
   ])
   assert.equal(device.device_authorization_endpoint, 'https://api.example.test/mcp/auth/device')
   assert.equal(device.token_endpoint, 'https://api.example.test/mcp/auth/token')
-  // No authorization server runs here, so none is claimed. A client that tried
-  // an advertised one would fail later and less legibly than one told this.
-  assert.equal(body.authorization_servers, undefined)
+  await app.close()
+})
+
+test('it names this origin as the authorization server, at either well-known path', async () => {
+  const app = await buildApp()
+  for (const url of [
+    '/.well-known/oauth-protected-resource',
+    '/.well-known/oauth-protected-resource/mcp',
+  ]) {
+    const body = (await app.inject({ method: 'GET', url })).json()
+    // The MCP authorization profile requires at least one; without it no
+    // client knows where to sign in.
+    assert.deepEqual(body.authorization_servers, ['https://api.example.test'], url)
+    assert.equal(body.resource, 'https://api.example.test/mcp', url)
+  }
+  await app.close()
+})
+
+test('the authorization server metadata is what ChatGPT and Claude require', async () => {
+  const app = await buildApp()
+  const response = await app.inject({ method: 'GET', url: '/.well-known/oauth-authorization-server' })
+  const body = response.json()
+
+  assert.equal(response.statusCode, 200)
+  assert.equal(body.issuer, 'https://api.example.test')
+  assert.equal(body.authorization_endpoint, 'https://api.example.test/mcp/oauth/authorize')
+  assert.equal(body.token_endpoint, 'https://api.example.test/mcp/oauth/token')
+  assert.equal(body.registration_endpoint, 'https://api.example.test/mcp/oauth/register')
+  assert.equal(body.revocation_endpoint, 'https://api.example.test/mcp/oauth/revoke')
+  // A client must refuse a server that does not list S256 (MCP authorization,
+  // "Authorization Code Protection"); plain is never offered.
+  assert.deepEqual(body.code_challenge_methods_supported, ['S256'])
+  assert.deepEqual(body.response_types_supported, ['code'])
+  assert.deepEqual(body.grant_types_supported, ['authorization_code', 'refresh_token'])
+  assert.ok(body.token_endpoint_auth_methods_supported.includes('none'), 'public clients use PKCE alone')
+  // RFC 9207: only true because every authorization response carries `iss`.
+  assert.equal(body.authorization_response_iss_parameter_supported, true)
+  assert.deepEqual(body.scopes_supported, Object.keys(AgentAccessScope))
   await app.close()
 })
 
@@ -73,6 +108,7 @@ test('every grantable scope is listed, so a client can ask for the right ones', 
     body['x-nessie-device-authorization'].scopes_supported,
     Object.keys(AgentAccessScope),
   )
+  assert.deepEqual(body.scopes_supported, Object.keys(AgentAccessScope))
   assert.ok(
     !body['x-nessie-device-authorization'].scopes_supported.includes('documents_publish'),
     'publishing is an approval, never a scope a client can ask for',

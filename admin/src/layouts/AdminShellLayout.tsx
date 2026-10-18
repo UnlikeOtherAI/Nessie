@@ -4,7 +4,7 @@ import { adminContentFrame } from './admin-shell/admin-content-frame';
 import { TeamQueryProvider } from '../providers/TeamQueryProvider'
 import { useEffect, useMemo, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Navigate, useOutlet } from 'react-router-dom';
+import { Navigate, useLocation, useOutlet } from 'react-router-dom';
 import { AgentDetailDrawer } from '../components/features/agents/AgentDetailDrawer';
 import { DashboardRealtimeProvider } from '../components/features/dashboards/DashboardRealtimeProvider';
 import { KnowledgeProvider } from '../components/features/knowledge/KnowledgeProvider';
@@ -28,6 +28,7 @@ import { useTeamContentContext } from '../providers/useTeamContentContext';
 import { useAuthSession } from '../providers/AuthSessionProvider';
 import { MobileNavDrawer } from './admin-shell/MobileNavDrawer';
 import { LocalBackProvider } from '../navigation/LocalBackContext';
+import { signInContinuationState } from '../navigation/sign-in-continuation';
 import { MobileTabBar } from './admin-shell/MobileTabBar';
 import { ClientsIntroGate } from './admin-shell/ClientsIntroGate';
 import { PhoneNavigationViewport } from './admin-shell/PhoneNavigationViewport';
@@ -86,6 +87,7 @@ export const AdminShellLayout = () => {
   const { t } = useTranslation('shell');
   const { me, sessionState } = useAuthSession();
   const contentContext = useTeamContentContext();
+  const location = useLocation();
 
   if (sessionState === 'bootstrap') {
     return <Navigate to="/bootstrap" replace />;
@@ -105,7 +107,9 @@ export const AdminShellLayout = () => {
   }
 
   if (sessionState !== 'authenticated' || !me) {
-    return <Navigate to="/login" replace />;
+    // A program's sign-in link is carried through /login and back
+    // (navigation/sign-in-continuation.ts); every other arrival starts over.
+    return <Navigate to="/login" replace state={signInContinuationState(location)} />;
   }
 
   return (

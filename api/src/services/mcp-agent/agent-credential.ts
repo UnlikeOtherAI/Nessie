@@ -1,5 +1,10 @@
 import { createHash, randomBytes, randomUUID, timingSafeEqual } from 'node:crypto'
-import type { AgentAccessCredential, AgentAccessScope, PrismaClient } from '@prisma/client'
+import type {
+  AgentAccessCredential,
+  AgentAccessScope,
+  MemberRole,
+  PrismaClient,
+} from '@prisma/client'
 import {
   AuthorizedActionContextSchema,
   UoaSessionIdentitySchema,
@@ -42,11 +47,39 @@ export const hashAgentCredential = (token: string): string =>
 export const isAgentCredentialToken = (token: string): boolean =>
   token.startsWith(AGENT_CREDENTIAL_PREFIX)
 
-const generateAgentCredentialToken = (): string =>
+/**
+ * `nagr1_` — the refresh token an OAuth client holds beside its access token.
+ * Its own prefix so the global hook never mistakes it for a bearer: presented
+ * on `/mcp` it is simply not an agent credential, and it only ever means
+ * anything to the token endpoint.
+ */
+export const AGENT_REFRESH_TOKEN_PREFIX = 'nagr1_'
+
+/**
+ * One hour. An OAuth client refreshes on its own, so the bearer it sends on
+ * every call can be short-lived (OAuth 2.1 §7.1) while the grant the person
+ * agreed to keeps its date in `expiresAt`.
+ */
+export const AGENT_ACCESS_TOKEN_TTL_MS = 60 * 60_000
+
+export const generateAgentCredentialToken = (): string =>
   `${AGENT_CREDENTIAL_PREFIX}${randomBytes(TOKEN_BYTES).toString('base64url')}`
+
+export const generateAgentRefreshToken = (): string =>
+  `${AGENT_REFRESH_TOKEN_PREFIX}${randomBytes(TOKEN_BYTES).toString('base64url')}`
+
+/** Enough to tell two credentials apart in a list without holding either secret. */
+export const agentCredentialTokenPrefix = (token: string): string =>
+  token.slice(0, AGENT_CREDENTIAL_PREFIX.length + 6)
+
+/** When an access token minted now stops working: an hour, never past the grant. */
+export const agentAccessExpiry = (grantExpiresAt: Date, now = Date.now()): Date =>
+  new Date(Math.min(now + AGENT_ACCESS_TOKEN_TTL_MS, grantExpiresAt.getTime()))
 
 export type MintedAgentCredential = {
   credential: AgentAccessCredential
+  /** Present for an OAuth client only, and returned exactly once, like `token`. */
+  refreshToken?: string
   /** The only moment this value exists outside the agent that receives it. */
   token: string
 }
@@ -55,6 +88,13 @@ export const mintAgentAccessCredential = async (
   prisma: PrismaClient,
   input: {
     label: string
+    /**
+     * The OAuth client a credential from the authorization-code grant is
+     * issued to. Present, the access token is short-lived and a refresh token
+     * is minted beside it; absent (the device grant), the one token lives
+     * until the grant expires.
+     */
+    oauthClientId?: string
     organizationId: string
     projectId: string
     scopes: AgentAccessScope[]
@@ -74,9 +114,11 @@ export const mintAgentAccessCredential = async (
   }
 
   const token = generateAgentCredentialToken()
+  const refreshToken = input.oauthClientId ? generateAgentRefreshToken() : undefined
+  const expiresAt = new Date(Date.now() + (input.ttlMs ?? AGENT_CREDENTIAL_TTL_MS))
   const credential = await prisma.agentAccessCredential.create({
     data: {
-      expiresAt: new Date(Date.now() + (input.ttlMs ?? AGENT_CREDENTIAL_TTL_MS)),
+      expiresAt,
       label: input.label,
       organizationId: input.organizationId,
       projectId: input.projectId,
@@ -85,8 +127,15 @@ export const mintAgentAccessCredential = async (
       tokenHash: hashAgentCredential(token),
       // Enough to tell two credentials apart in a list without holding either
       // secret; never enough to reconstruct one.
-      tokenPrefix: token.slice(0, AGENT_CREDENTIAL_PREFIX.length + 6),
+      tokenPrefix: agentCredentialTokenPrefix(token),
       tokenVersion: user.tokenVersion,
+      ...(input.oauthClientId && refreshToken
+        ? {
+            accessExpiresAt: agentAccessExpiry(expiresAt),
+            oauthClientId: input.oauthClientId,
+            refreshTokenHash: hashAgentCredential(refreshToken),
+          }
+        : {}),
       ...(input.uoaIdentity === undefined || input.uoaIdentity === null
         ? {}
         : { uoaIdentity: input.uoaIdentity as never }),
@@ -94,7 +143,7 @@ export const mintAgentAccessCredential = async (
     },
   })
 
-  return { credential, token }
+  return { credential, token, ...(refreshToken ? { refreshToken } : {}) }
 }
 
 /**
@@ -125,6 +174,55 @@ export type AgentCredentialVerification =
       scopes: AgentAccessScope[]
     }
   | { code: AgentCredentialRejection; message: string; ok: false }
+
+/**
+ * The person a credential acts as, if they are still someone it may act as —
+ * with their live organisation role — or null.
+ *
+ * Shared by every presentation of the credential: the bearer check on each MCP
+ * call and the refresh that replaces an OAuth client's access token. A refresh
+ * that skipped it would let a revoked person's client keep minting tokens that
+ * then failed one by one.
+ */
+export const liveCredentialHolder = async (
+  prisma: PrismaClient,
+  credential: Pick<AgentAccessCredential, 'organizationId' | 'tokenVersion' | 'userId'>,
+): Promise<{ role: MemberRole } | null> => {
+  const [user, membership] = await Promise.all([
+    prisma.user.findUnique({
+      select: { tokenVersion: true },
+      where: { id: credential.userId },
+    }),
+    prisma.organizationMember.findUnique({
+      select: { deactivatedAt: true, role: true },
+      where: {
+        organizationId_userId: {
+          organizationId: credential.organizationId,
+          userId: credential.userId,
+        },
+      },
+    }),
+  ])
+
+  // A forced sign-out or password change bumps the user generation, and a
+  // credential minted before it is as dead as that person's access tokens.
+  // Without this, "sign me out everywhere" would quietly mean "everywhere
+  // except the agents I lent my account to".
+  //
+  // This is deliberately NOT bound to the browser session that approved the
+  // pairing, which is the one place this credential diverges from
+  // `VoiceDeviceCredential` — that one stores a `sessionId` and dies with it,
+  // because a phone on a call is an extension of that particular sign-in. An
+  // agent is not: it runs for weeks on a machine the approver has walked away
+  // from, and closing the laptop tab that approved it must not stop it. The
+  // user-wide generation above is what covers the case that matters — "sign me
+  // out everywhere" — while an ordinary single-device logout leaves the agent
+  // running, which is what a person who paired it would expect. Revoking it
+  // deliberately is the Agent access page.
+  if (!user || user.tokenVersion !== credential.tokenVersion) return null
+  if (!membership || membership.deactivatedAt) return null
+  return { role: membership.role }
+}
 
 /**
  * Verify a presented credential and resolve who it acts as.
@@ -174,46 +272,18 @@ export const verifyAgentAccessCredential = async (
       ok: false,
     }
   }
-
-  const [user, membership] = await Promise.all([
-    prisma.user.findUnique({
-      select: { tokenVersion: true },
-      where: { id: credential.userId },
-    }),
-    prisma.organizationMember.findUnique({
-      select: { deactivatedAt: true, role: true },
-      where: {
-        organizationId_userId: {
-          organizationId: credential.organizationId,
-          userId: credential.userId,
-        },
-      },
-    }),
-  ])
-
-  // A forced sign-out or password change bumps the user generation, and a
-  // credential minted before it is as dead as that person's access tokens.
-  // Without this, "sign me out everywhere" would quietly mean "everywhere
-  // except the agents I lent my account to".
-  //
-  // This is deliberately NOT bound to the browser session that approved the
-  // pairing, which is the one place this credential diverges from
-  // `VoiceDeviceCredential` — that one stores a `sessionId` and dies with it,
-  // because a phone on a call is an extension of that particular sign-in. An
-  // agent is not: it runs for weeks on a machine the approver has walked away
-  // from, and closing the laptop tab that approved it must not stop it. The
-  // user-wide generation above is what covers the case that matters — "sign me
-  // out everywhere" — while an ordinary single-device logout leaves the agent
-  // running, which is what a person who paired it would expect. Revoking it
-  // deliberately is the Agent access page.
-  if (!user || user.tokenVersion !== credential.tokenVersion) {
+  // An OAuth client's access token lapses hourly while its grant lives on; the
+  // 401 this produces is what tells the client to use its refresh token.
+  if (credential.accessExpiresAt && credential.accessExpiresAt.getTime() <= Date.now()) {
     return {
-      code: 'AGENT_CREDENTIAL_REVOKED',
-      message: 'Agent credential revoked',
+      code: 'AGENT_CREDENTIAL_EXPIRED',
+      message: 'Access token expired; refresh it',
       ok: false,
     }
   }
-  if (!membership || membership.deactivatedAt) {
+
+  const holder = await liveCredentialHolder(prisma, credential)
+  if (!holder) {
     return {
       code: 'AGENT_CREDENTIAL_REVOKED',
       message: 'Agent credential revoked',
@@ -252,7 +322,7 @@ export const verifyAgentAccessCredential = async (
         actorType: 'user',
         // Live membership, never anything the credential carries, so a
         // demotion takes effect on the next call.
-        roles: [membership.role],
+        roles: [holder.role],
       },
       tenant: {
         organizationId: credential.organizationId,

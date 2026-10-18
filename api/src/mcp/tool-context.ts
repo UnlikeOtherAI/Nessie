@@ -125,8 +125,21 @@ export type KnowledgeAccess = {
   provider: KnowledgeProvider
 }
 
+/**
+ * What calling a tool does to the person's workspace, declared by the tool
+ * rather than guessed by any client.
+ *
+ * It becomes the MCP `readOnlyHint` / `destructiveHint` annotations, which is
+ * what clients decide confirmation on: ChatGPT treats a tool without
+ * `readOnlyHint` as a write and asks before every call, so an undeclared read
+ * turned "show me the board" into a prompt. `write` creates or changes and
+ * keeps history; `delete` removes something a person may not get back.
+ */
+export type McpToolEffect = 'read' | 'write' | 'delete'
+
 export type McpToolDefinition = {
   description: string
+  effect: McpToolEffect
   /** Raw Zod shape, which is what the MCP SDK turns into a JSON schema. */
   inputSchema: Record<string, ZodTypeAny>
   name: string

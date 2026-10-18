@@ -104,6 +104,7 @@ export const documentTools = (): McpToolDefinition[] => [
       includePersonal: z.boolean().optional(),
       projectId: z.string().uuid().optional(),
     },
+    effect: 'read',
     name: 'nessie_space_list',
     run: async (context, input) => {
       requireScope(context.scopes, 'documents_read')
@@ -127,6 +128,7 @@ export const documentTools = (): McpToolDefinition[] => [
   {
     description: 'List the documents in a knowledge space.',
     inputSchema: { spaceId: z.string().uuid() },
+    effect: 'read',
     name: 'nessie_doc_list',
     run: async (context, input) => {
       requireScope(context.scopes, 'documents_read')
@@ -151,6 +153,7 @@ export const documentTools = (): McpToolDefinition[] => [
   {
     description: 'Read one document by id, including its body and status.',
     inputSchema: { pageId: z.string().uuid() },
+    effect: 'read',
     name: 'nessie_doc_get',
     run: async (context, input) => {
       requireScope(context.scopes, 'documents_read')
@@ -183,6 +186,7 @@ export const documentTools = (): McpToolDefinition[] => [
       summary: z.string().optional(),
       title: z.string().min(1),
     },
+    effect: 'write',
     name: 'nessie_doc_create',
     run: async (context, input) => {
       requireScope(context.scopes, 'documents_write')
@@ -243,6 +247,7 @@ export const documentTools = (): McpToolDefinition[] => [
       summary: z.string().optional(),
       title: z.string().min(1).optional(),
     },
+    effect: 'write',
     name: 'nessie_doc_update',
     run: async (context, input) => {
       requireScope(context.scopes, 'documents_write')
@@ -323,6 +328,7 @@ export const documentTools = (): McpToolDefinition[] => [
       pageId: z.string().uuid(),
       reason: z.string().max(2000).optional(),
     },
+    effect: 'write',
     name: 'nessie_doc_publish',
     run: async (context, input) => {
       // Publishing grants nothing, so this is not the publish permission — it is

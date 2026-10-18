@@ -12055,23 +12055,82 @@ enum AgentAuthorizationStatus {
   expired
 }
 
-/// A pairing request from an agent that has no browser it controls (RFC 8628
-/// device authorization grant).
+/// How a pairing request reaches its human, and how its credential is fetched.
 ///
-/// The agent starts one, prints the short `userCode`, and polls. A signed-in
-/// human opens the verification URI, sees which agent is asking and for what,
-/// and approves — which is the only way a credential is ever minted. Nothing
-/// here creates access from nothing: the credential inherits the approving
-/// person's entitlements, so a person has to choose to lend them.
+/// `device_code` is RFC 8628: an agent with no browser prints a code and polls.
+/// `authorization_code` is OAuth 2.1 with PKCE: a client that can open a browser
+/// (ChatGPT, Claude, Claude Code) sends the person to the consent screen and
+/// receives a one-time code at its registered redirect URI. The decision the
+/// person makes is the same either way, which is why both are one table.
+enum AgentAuthorizationGrant {
+  device_code
+  authorization_code
+}
+
+/// A program registered through OAuth Dynamic Client Registration (RFC 7591).
+///
+/// Registration is open, because that is what lets ChatGPT or Claude connect
+/// without anybody pre-arranging a client: it grants nothing. What it records
+/// is the exact redirect URIs a later authorization may send a code to, so a
+/// code can only ever land where the registering program said it would.
+model AgentOAuthClient {
+  id                      String   @id @default(uuid()) @db.Uuid
+  /// What the program calls itself. Untrusted display text, shown on the
+  /// consent screen beside the redirect host, which is the part that is checked.
+  clientName              String   @map("client_name")
+  /// Exact-match only. Each is https, or http on a loopback host.
+  redirectUris            String[] @map("redirect_uris")
+  /// `none` for a public client proving itself with PKCE alone, or
+  /// `client_secret_post` / `client_secret_basic` for one that asked for a secret.
+  tokenEndpointAuthMethod String   @map("token_endpoint_auth_method")
+  /// SHA-256 of the client secret, when the client asked for one.
+  clientSecretHash        String?  @map("client_secret_hash")
+  clientUri               String?  @map("client_uri")
+  createdAt               DateTime @default(now()) @map("created_at")
+
+  authorizationRequests AgentAuthorizationRequest[]
+  credentials           AgentAccessCredential[]
+
+  @@map("agent_oauth_clients")
+}
+
+/// A request for a person to lend their account to a program.
+///
+/// Reached two ways (`grant`). Through the device grant the agent starts one,
+/// prints the short `userCode`, and polls. Through the authorization-code grant
+/// the program's browser lands on the consent screen with the request's id.
+/// Either way a signed-in human sees which program is asking and for what, and
+/// approves — which is the only way a credential is ever minted. Nothing here
+/// creates access from nothing: the credential inherits the approving person's
+/// entitlements, so a person has to choose to lend them.
 model AgentAuthorizationRequest {
   id String @id @default(uuid()) @db.Uuid
 
+  grant AgentAuthorizationGrant @default(device_code)
+
   /// SHA-256 of the device code. Like every credential in this schema the
-  /// plaintext exists only in the response that returned it.
-  deviceCodeHash String @unique @map("device_code_hash")
+  /// plaintext exists only in the response that returned it. Device grant only.
+  deviceCodeHash String? @unique @map("device_code_hash")
   /// Shown to the human and typed by them, so it comes from an alphabet with
   /// no O/0 or I/1 confusion. Unique while pending; short-lived either way.
-  userCode       String @unique @map("user_code")
+  /// Device grant only.
+  userCode       String? @unique @map("user_code")
+
+  /// The authorization-code grant's request, exactly as the client sent it.
+  /// `redirectUri` is one of the client's registered URIs, checked before the
+  /// row exists; `codeChallenge` is the PKCE S256 challenge the token exchange
+  /// must answer; `resource` is the RFC 8707 indicator, when one was sent.
+  oauthClientId              String?   @map("oauth_client_id") @db.Uuid
+  redirectUri                String?   @map("redirect_uri")
+  oauthState                 String?   @map("oauth_state")
+  codeChallenge              String?   @map("code_challenge")
+  resource                   String?
+  /// SHA-256 of the one-time authorization code, set on approval.
+  authorizationCodeHash      String?   @unique @map("authorization_code_hash")
+  authorizationCodeExpiresAt DateTime? @map("authorization_code_expires_at")
+  /// The credential the code was exchanged for. A code presented a second time
+  /// revokes it (OAuth 2.1 §4.1.3): somebody else holds a copy of that code.
+  credentialId               String?   @map("credential_id") @db.Uuid
 
   /// What the agent calls itself, for the approval screen. Untrusted display
   /// text — it is whatever the client sent.
@@ -12101,7 +12160,8 @@ model AgentAuthorizationRequest {
   lastPolledAt DateTime? @map("last_polled_at")
   createdAt    DateTime  @default(now()) @map("created_at")
 
-  approvedByUser User? @relation("AgentAuthorizationApprover", fields: [approvedByUserId], references: [id], onDelete: SetNull)
+  approvedByUser User?             @relation("AgentAuthorizationApprover", fields: [approvedByUserId], references: [id], onDelete: SetNull)
+  oauthClient    AgentOAuthClient? @relation(fields: [oauthClientId], references: [id], onDelete: Cascade)
 
   @@index([status, expiresAt])
   @@map("agent_authorization_requests")
@@ -12154,6 +12214,20 @@ model AgentAccessCredential {
   /// same reason, as a scheduled trigger's `launchOrigin.uoaIdentity`.
   uoaIdentity Json? @map("uoa_identity")
 
+  /// The OAuth client this was issued to, for a credential from the
+  /// authorization-code grant. A refresh is honoured only for the same client.
+  oauthClientId    String?   @map("oauth_client_id") @db.Uuid
+  /// When the current access token stops working. Null for a device-grant
+  /// credential, whose one token lives until `expiresAt`. An OAuth credential's
+  /// access token is short-lived and replaced through its refresh token, while
+  /// `expiresAt` stays the date the person agreed to.
+  accessExpiresAt  DateTime? @map("access_expires_at")
+  /// SHA-256 of the current refresh token. Rotated on every refresh, so a
+  /// refresh token works exactly once.
+  refreshTokenHash String?   @unique @map("refresh_token_hash")
+
+  /// The date the person agreed to: no token from this credential works after
+  /// it, refreshed or not.
   expiresAt  DateTime  @map("expires_at")
   lastUsedAt DateTime? @map("last_used_at")
   revokedAt  DateTime? @map("revoked_at")
@@ -12161,6 +12235,7 @@ model AgentAccessCredential {
 
   organization     Organization      @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   user             User              @relation("AgentAccessCredentialUser", fields: [userId], references: [id], onDelete: Cascade)
+  oauthClient      AgentOAuthClient? @relation(fields: [oauthClientId], references: [id], onDelete: SetNull)
   approvalRequests ApprovalRequest[]
 
   @@index([userId, revokedAt])
