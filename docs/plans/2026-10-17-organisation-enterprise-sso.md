@@ -37,11 +37,25 @@ Product-owned project grants must survive that migration.
 The assurance custody implementation is described in
 [the session assurance contract](../standards/uoa-session-assurance.md). Its
 focused gate covers encrypted exact-scope custody and signed assertion transport.
-The full identity migration, credential revocation/admission inventory and
-enterprise activation verification remain pending; this pointer does not claim
-that customer enterprise sign-in is ready.
+The implementation includes canonical identity readers, immutable original-source
+admission, scoped revocation and the reviewed migration inventory. Production
+cleanup, receiver registration and exact-product readiness attestations remain
+operator prerequisites; this pointer does not claim a customer is activated.
 
 The [authority cutover contract](../standards/uoa-authority-cutover.md) describes
 nullable references, live hierarchy reads, original automatic-rule proof custody
-and the read-only inventory/reviewed migration tool. Apply remains disabled until
-the full consumer audit and integrated verification are complete.
+and the read-only inventory/reviewed migration tool. Reader version one allows
+only an unchanged, conflict-free reviewed inventory to be applied. It does not
+perform a production cutover or supply an operator readiness attestation.
+
+
+## Local verification — 18 October 2026
+
+The final focused API gate passes 19 cases, the worker gate nine, and the
+reviewed cutover gate one, with no skips. The MCP package's full 554-case
+suite also passes without skips. The actual UOA-to-Nessie headless journey
+passes at 390 and 1280 pixels, including refresh rotation, the shipped reviewed
+cleanup and membership withdrawal. UOA's readiness/recovery gate passes nine
+real-PostgreSQL cases. These establish the named SSO contracts; they do not
+replace required CI or attest production preparation. The producer-first
+rollout and actual customer connection test remain required before activation.

@@ -78,8 +78,8 @@ bits for historical `context.deepCrm.requesterName` and `teamName`, without thei
 values. Reviewed apply sets only those two labels to JSON null. Stable requester,
 team and approval references, decisions, frozen arguments and continuation proof
 remain intact. A malformed or foreign-team DeepCRM context stops apply for review;
-no migration silently rewrites these approval snapshots. The reader-version gate
-remains closed until the integrated authority inventory is complete.
+no migration silently rewrites these approval snapshots. Reviewed apply preserves
+the remaining approval contract and its original authority.
 
 The report also inventories saved run, DeepWater research and queued action originals,
 personal binding, Board and Dashboard epochs, outcome
@@ -112,11 +112,12 @@ remain unchanged. Unclassified human-room keys are conflicts requiring review;
 no profile or old-label text is used to infer a mapping. Apply normalizes only
 those reviewed room labels and verifies DM IDs and all channel grants survive.
 
-The shipped command's apply path is disabled by `UOA_AUTHORITY_READER_VERSION=0`.
-Raise it only after every API/worker/tool/export/search/notification consumer has
-been audited and the integrated gates pass. This is a deployment precondition,
-not a user enablement flag or UOA protocol downgrade. No production cutover is
-authorized until its read-only conflict inventory has been reviewed.
+The shipped command advertises `UOA_AUTHORITY_READER_VERSION=1` for the reviewed
+canonical readers. Apply still requires the unchanged reviewed digest and an
+inventory with no conflicts; an explicit reader version zero is refused. This
+code capability neither enables customer SSO nor attests that a production
+migration has run. Review the actual read-only inventory and establish the native
+compatibility floor and holder stop proof before a production cutover.
 
 ## Verification
 
@@ -140,8 +141,8 @@ field presence, without their values. Incoming signals keep their original IDs,
 scopes, timestamps and call/channel/revision references; updated signals lose only
 the provider meeting URI. Structurally marked missed-call messages become the
 generic product notice `Missed call`, preserving their IDs, metadata and history.
-Malformed call event references stop apply for review. The reader-version gate
-remains closed while the complete integration is being verified.
+Malformed call event references stop apply for review. The same reviewed-digest
+and conflict checks cover those history changes.
 
 The dry-run report also names remaining foreign keys to local membership tables.
 Any such dependency blocks apply until the corresponding stable-principal

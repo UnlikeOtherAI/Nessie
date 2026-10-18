@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
+import type { PrismaClient } from '@prisma/client'
 
 import { getAttentionSummary, markUserAlertsRead } from '../src/services/alerts.js'
 import { TenantStore } from './conformance/tenant-store.js'
@@ -56,7 +57,9 @@ test('a project surface clears an over-200 server snapshot but preserves an aler
     { id: otherProjectAlertId, organizationId: 'org-1', userId: 'user-1', kind: 'task_assigned', projectId: otherProjectId, taskId: 'task-other', readAt: null, createdAt: new Date('2026-08-12T09:30:00.000Z') },
   ])
 
-  const client = store.client
+  // The barrier applies to the same delegate inside the service's transaction.
+  const client = new Proxy(store.client, { get: (target, key) => key === '$transaction'
+    ? async (run: (tx: PrismaClient) => Promise<unknown>) => run(client) : Reflect.get(target, key) })
   const snapshot = await getAttentionSummary(client, { organizationId: 'org-1', userId: 'user-1', teamId: 'team-1' })
   const snapshotVersion = snapshot.assignedWork.versions[projectId]
   assert.ok(snapshotVersion)

@@ -631,5 +631,8 @@ custody and same-app admission with canonical HTTP transport fixtures: zero
 membership/profile copies, selected-team isolation, current demotion, original
 withdrawal despite a healthy successor, outage/state retry, PKCE one-use
 completion, transactional-store refusal, post-exchange withdrawal, canonical
-alerts and saved sync legacy refusal. Build and typecheck the owning MCP,
+alerts, canonical selected-team bell/count/read after mirror cleanup, original
+withdrawal, saved sync legacy refusal and local notification projection/snapshot
+regression cases. Build and
+typecheck the owning MCP,
 worker and API packages through their normal Turbo prerequisites.
