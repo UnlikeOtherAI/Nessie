@@ -47,6 +47,9 @@ the local-principal/canonical-display boundary and current channel roster, plus
 migrated `*_test` database. Local fixtures identify actual unbound principals
 explicitly; bound positive proofs use encrypted original custody and current
 signed canonical responses rather than copied identity or role-only receipts.
+The UOA contract gate includes account and landing cookies, invitation/ownership
+relays, canonical hierarchy changes, exact-team avatars and stable-subject recovery;
+its real database recovery/materialization cases retain no local UOA memberships.
 The current channel roster queries canonical ACTIVE membership in batches of
 at most 100 referenced subjects and rechecks the original authority after
 remote reads. Profile availability never determines membership; local rosters
