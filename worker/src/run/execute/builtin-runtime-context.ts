@@ -46,7 +46,7 @@ export const createBuiltinToolExecutor = ({
     const personal = context.run.personalInferenceSnapshot != null
     return ({
     personDisplays: deps.personDisplays,
-    uoaAssuranceResolver: deps.uoaAssuranceResolver,
+    uoaAssuranceResolver: deps.uoaAssuranceResolver, humanAuthorityAdmission: deps.humanAuthorityAdmission,
     agentId: context.agent.id,
     admittedSkillIds: context.admittedSkillIds,
     admittedSkillReleases: context.admittedSkillReleases,

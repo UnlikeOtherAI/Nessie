@@ -106,6 +106,7 @@ export type ExecutionDependencies = {
 }
 
 export type RunContext = {
+  uoaAssuranceResolver?: import('@nessie/runtime').UoaAssuranceResolver
   assertHumanAuthority?: () => Promise<unknown>
   admittedSkillIds?: readonly string[]
   admittedSkillReleases?: Readonly<Record<string, string>>

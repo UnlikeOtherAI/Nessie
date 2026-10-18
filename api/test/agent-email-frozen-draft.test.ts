@@ -29,6 +29,7 @@ const makeApp = (options: { args?: unknown; actorId?: string; active?: boolean;
   attachment?: 'valid' | 'missing' | 'removed' | 'wrong-team' | 'unreadable';
   requiredApproverUserId?: string | null; role?: 'owner' | 'admin' | 'member'; personal?: boolean } = {}) => {
   const prisma = {
+    user: { findUnique: async () => ({ uoaSub: null }) },
     organization: { findUnique: async () => ({ externalOrgId: null }) },
     organizationMember: {
       findFirst: async () => options.active === false ? null : { id: ids.user },

@@ -1,15 +1,13 @@
 import type { PrismaClient } from '@prisma/client'
-import type { TeamMemberRecord, UoaSessionIdentity } from '@nessie/schemas'
-import { listOrganisationMembers, withUoaOrgRosterSubjectAssertion } from './uoa-org-members.js'
+import type { UoaSessionIdentity } from '@nessie/schemas'
+import { readCurrentUoaSelfProfile, type UoaSelfProfileDeps } from '@nessie/runtime'
 
 /** Current sender display only; UOA profile values never become durable mailbox data. */
 export const resolveMailboxDisplayName = async (
   prisma: PrismaClient,
   input: { agentId: string; organizationId: string; principalUserId: string | null;
     displayName: string | null; uoaIdentity?: UoaSessionIdentity },
-  deps: { readMembers?: (identity: UoaSessionIdentity, cursor?: string) => Promise<{
-    items: TeamMemberRecord[]; meta: { hasMore: boolean; nextCursor?: string | null }
-  }> } = {},
+  deps: UoaSelfProfileDeps & { readSelf?: typeof readCurrentUoaSelfProfile } = {},
 ): Promise<string> => {
   const agent = await prisma.agent.findUniqueOrThrow({ where: { id: input.agentId },
     select: { agentKind: true, name: true } })
@@ -23,21 +21,7 @@ export const resolveMailboxDisplayName = async (
     select: { collision: true },
   })
   if (!assignment) throw new Error('The Personal Assistant’s mail assignment is unavailable.')
-  const readMembers = deps.readMembers ?? (async (current: UoaSessionIdentity, cursor?: string) =>
-    listOrganisationMembers(current.organizationId,
-      { limit: 100, status: 'ACTIVE', ...(cursor ? { cursor } : {}) },
-      await withUoaOrgRosterSubjectAssertion(current.organizationId, current)))
-  let cursor: string | undefined
-  for (let page = 0; page < 50; page += 1) {
-    const people = await readMembers(identity, cursor)
-    const person = people.items.find((row) => row.uoaSub === identity.subject)
-    if (person?.displayName) {
-      return `${person.displayName}.PA${assignment.collision > 1 ? ` (${assignment.collision})` : ''}`
-    }
-    if (!people.meta.hasMore) break
-    const next = people.meta.nextCursor ?? undefined
-    if (!next || next === cursor) break
-    cursor = next
-  }
-  throw new Error('The Personal Assistant’s current name is unavailable from UnlikeOtherAI.')
+  const person = await (deps.readSelf ?? readCurrentUoaSelfProfile)(identity, deps)
+  if (!person.displayName) throw new Error('The Personal Assistant’s current name is unavailable from UnlikeOtherAI.')
+  return `${person.displayName}.PA${assignment.collision > 1 ? ` (${assignment.collision})` : ''}`
 }

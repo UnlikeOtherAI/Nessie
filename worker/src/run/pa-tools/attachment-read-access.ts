@@ -98,7 +98,8 @@ const recordReadFor = async (
     })
     if (!email || !await readMailboxExecutionAuthority(context.prisma, { mailboxId: email.mailboxId,
       organizationId: member.organizationId, teamId: member.teamId, userId: member.userId,
-      uoaIdentity: context.actorContext.actionContext.uoaIdentity })) throw new Error(NOT_FOUND)
+      uoaIdentity: context.actorContext.actionContext.uoaIdentity },
+      { actorContext: context.actorContext })) throw new Error(NOT_FOUND)
     recordEmailSourceReceipt(context.consumedSources, email)
     // The conversation's own scope, as `email_read` stamps it.
     context.consumedSources?.add(emailConversationScope(email.conversationId))
