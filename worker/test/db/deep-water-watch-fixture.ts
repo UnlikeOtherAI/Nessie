@@ -6,6 +6,7 @@ import {
   LedgerIdentityError,
   applyDeepWaterScopeResult,
   insertDeepWaterBriefRun,
+  enqueueDeepWaterBriefAction,
   readDeepWaterBriefRun,
   type DeepWaterBriefRun,
   type DeepWaterBriefRunOrigin,
@@ -17,10 +18,14 @@ import {
   type LedgerScopeBrief,
   type LedgerScopeResult,
   type WsScope,
+  type AuthorizedActionContext,
+  parseOrganizationId, parseTeamId, parseUserId,
 } from '@nessie/schemas'
 
 import type { DeepWaterWatchDeps } from '../../src/control/deepwater-watch.js'
 import type { dispatchTool } from '../../src/run/tool-dispatch.js'
+import { prepareLocalFixtureActor, localFixtureAdmission } from '../../test-harness/local-human-authority.js'
+import { createUoaWorkerAuthorityFixture } from './uoa-worker-authority-fixture.js'
 import { deleteThreadQueueJobs } from './support.js'
 
 /**
@@ -57,6 +62,10 @@ export type WatchFixture = {
     string
   >
   identity: { subject: string; organizationId: string; teamId: string; tokenVersion: number }
+  sourceActor: AuthorizedActionContext
+  successorActor: () => Promise<AuthorizedActionContext>
+  authorityRequests: () => number
+  authorityUnavailable: (value: boolean) => void
   /** `true` loses the requester's link; an error is thrown as the signer's own. */
   failIdentity: (failure: boolean | LedgerIdentityError) => void
   insert: (origin: 'person' | 'agent', options?: { toolCallId?: string }) => Promise<DeepWaterBriefRun>
@@ -67,15 +76,24 @@ export type WatchFixture = {
 
 export const researchId = (): string => `rs_${randomUUID().replaceAll('-', '')}`
 
-export const seedWatchFixture = async (): Promise<WatchFixture> => {
+export const seedWatchFixture = async (bound = false): Promise<WatchFixture> => {
   process.env.LEDGER_PROXY_TOKEN = 'lk_watch_test'
   const prisma = new PrismaClient()
   const suffix = randomUUID()
-  const requester = await prisma.user.create({ data: { displayName: 'Requester', email: `dw-${suffix}@example.test` } })
-  const organization = await prisma.organization.create({ data: { name: `dw-watch-${suffix}` } })
-  await prisma.organizationMember.create({ data: { organizationId: organization.id, userId: requester.id, role: 'member' } })
+  const requesterId = randomUUID()
+  const organizationId = randomUUID()
+  const teamId = randomUUID()
+  const requester = await prisma.user.create({ data: { id: requesterId,
+    displayName: bound ? null : 'Requester', email: bound ? null : `dw-${suffix}@example.test`,
+    uoaSub: bound ? `subject-${requesterId}` : null } })
+  const organization = await prisma.organization.create({ data: { id: organizationId,
+    name: bound ? null : `dw-watch-${suffix}`, externalOrgId: bound ? organizationId : null } })
+  if (!bound) await prisma.organizationMember.create({ data: {
+    organizationId: organization.id, userId: requester.id, role: 'member' } })
   const project = await prisma.project.create({ data: { name: 'Research', organizationId: organization.id } })
-  const team = await prisma.team.create({ data: { name: 'Research', projectId: project.id } })
+  const team = await prisma.team.create({ data: { id: teamId, name: bound ? null : 'Research',
+    projectId: project.id, externalOrgId: bound ? organizationId : null, externalTeamId: bound ? teamId : null } })
+  if (!bound) await prisma.teamMember.create({ data: { teamId: team.id, userId: requester.id, role: 'member' } })
   const channel = await prisma.channel.create({
     data: {
       label: 'research',
@@ -207,12 +225,22 @@ export const seedWatchFixture = async (): Promise<WatchFixture> => {
     },
   }
 
-  const identity = {
-    subject: `uoa|${requester.id}`,
-    organizationId: `uoa-org-${organization.id}`,
-    teamId: `uoa-team-${team.id}`,
-    tokenVersion: 2,
+  // Inert Ledger protocol addressing only. The local actor below has no UOA identity.
+  const identity = { subject: `ledger-address-${requester.id}`, organizationId: organization.id,
+    teamId: team.id, tokenVersion: 2 }
+  let authority: Awaited<ReturnType<typeof createUoaWorkerAuthorityFixture>> | undefined
+  if (bound) {
+    authority = await createUoaWorkerAuthorityFixture(prisma, {
+      organizationId: organization.id, teamId: team.id, users: [requester],
+    })
+    Object.assign(identity, { subject: requester.uoaSub!, tokenVersion: 3 })
   }
+  const actor: AuthorizedActionContext = {
+    actor: { actorId: requester.id, actorType: 'user', roles: [] },
+    tenant: { organizationId: parseOrganizationId(organization.id), teamId: parseTeamId(team.id) },
+    actionContext: { requestId: randomUUID(), effectiveUserId: parseUserId(requester.id),
+      ...(authority ? { uoaIdentity: authority.identity(requester.id) } : {}) } }
+  const sourceActor = authority ? await authority.prepare(actor) : await prepareLocalFixtureActor(prisma, actor)
   const ids = {
     organization: organization.id,
     project: project.id,
@@ -233,11 +261,20 @@ export const seedWatchFixture = async (): Promise<WatchFixture> => {
   }
   return {
     prisma,
-    deps: { prisma, ledgerIdentity, dispatchMcpTool, fileService, embeddingModel: 'test-embedding', realtime },
+    deps: { prisma, humanAuthorityAdmission: authority?.admission ?? localFixtureAdmission(prisma), ledgerIdentity, dispatchMcpTool, fileService, embeddingModel: 'test-embedding', realtime },
     ledger,
     realtime: { published, failPublishes: (fail) => { publishesFail = fail } },
     ids,
     identity,
+    sourceActor,
+    successorActor: async () => {
+      if (!authority) throw new Error('Successor proof requires a bound fixture')
+      await authority.issueSuccessor(requester.id)
+      return authority.prepare({ ...actor, actionContext: { ...actor.actionContext,
+        uoaIdentity: authority.identity(requester.id) } })
+    },
+    authorityRequests: () => authority?.requestCount() ?? 0,
+    authorityUnavailable: value => authority?.setUnavailable(value),
     failIdentity: (failure) => { identityFailure = failure },
     insert: async (originKind, options = {}) => {
       const origin: DeepWaterBriefRunOrigin = originKind === 'person'
@@ -249,14 +286,17 @@ export const seedWatchFixture = async (): Promise<WatchFixture> => {
             toolCallId: options.toolCallId ?? `call_${randomUUID()}`,
             principalUserId: null,
           }
-      const inserted = await prisma.$transaction((tx) => insertDeepWaterBriefRun(tx, {
+      const inserted = await prisma.$transaction(async (tx) => {
+        const inserted = await insertDeepWaterBriefRun(tx, {
         organizationId: organization.id,
         teamId: team.id,
         connectorId: connector.id,
         requestedByUserId: requester.id,
         channelId: channel.id,
         threadId: thread.id,
-        identity,
+        identity: { subject: identity.subject, organizationId: identity.organizationId,
+          teamId: identity.teamId, tokenVersion: identity.tokenVersion },
+        sourceActor,
         input: {
           schemaVersion: 1,
           topic: 'Heat pumps in older houses',
@@ -268,20 +308,31 @@ export const seedWatchFixture = async (): Promise<WatchFixture> => {
         sourceScopes: [],
         disclosureSources: [],
         origin,
-      }))
+        })
+        if (origin.kind === 'person') await enqueueDeepWaterBriefAction(tx, {
+          organizationId: organization.id, runId: inserted.run.id, actionId: origin.actionId,
+          acceptedAt: inserted.run.scopeState!.pendingAction!.since,
+          actor: { userId: requester.id, role: 'requester', identity }, action: { kind: 'scope_start' },
+        }, sourceActor)
+        return inserted
+      })
       return inserted.run
     },
     attach: async (runId, result) => {
-      await prisma.$transaction((tx) => applyDeepWaterScopeResult(tx, { organizationId: organization.id, runId, result }))
+      await prisma.$transaction((tx) => applyDeepWaterScopeResult(tx, {
+        organizationId: organization.id, runId, result }))
     },
     read,
     cleanup: async () => {
       await deleteThreadQueueJobs(prisma, thread.id)
       await deleteThreadQueueJobs(prisma, assistantThread.id)
-      await prisma.$executeRawUnsafe(`DELETE FROM queue_jobs WHERE payload->>'organizationId' = $1`, organization.id)
+      await prisma.$executeRawUnsafe(
+        `DELETE FROM queue_jobs WHERE payload->>'organizationId' = $1`, organization.id)
       await prisma.runThreadPendingMessage.deleteMany({ where: { threadId: thread.id } })
       await prisma.organization.deleteMany({ where: { id: organization.id } })
       await prisma.user.deleteMany({ where: { id: requester.id } })
+      await authority?.cleanup()
+      await prisma.uoaAssuranceCredential.deleteMany({ where: { organizationId: organization.id } })
       await prisma.$disconnect()
     },
   }

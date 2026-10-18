@@ -67,6 +67,7 @@ const claim = async (
   }
   try {
     const claimed = await claimAgentOriginRun(ctx.prisma, {
+      sourceActor: ctx.sourceActor,
       organizationId: ctx.organizationId,
       teamId: ctx.teamId,
       requestedByUserId: requester,

@@ -75,7 +75,8 @@ const BRIEF_BUSY = new DeepWaterBriefRefusal(
 
 /** The person may edit or start their own brief while it is being agreed. */
 const assertEditable = (run: DeepWaterBriefRun, userId: string): void => {
-  if (run.requestedByUserId !== userId || run.originKind !== 'person' || run.status !== 'drafting') {
+  if (run.authorityActorContext == null || run.deliveryBlockedReason === 'requester_identity_changed'
+    || run.requestedByUserId !== userId || run.originKind !== 'person' || run.status !== 'drafting') {
     throw BRIEF_NOT_EDITABLE
   }
 }
@@ -162,6 +163,7 @@ export const registerResearchRunActionRoutes = (app: FastifyInstance, deps: Rout
       let created
       try {
         created = await createPersonDeepWaterBrief(prisma, {
+          sourceActor: actorContext,
           organizationId,
           teamId,
           requestedByUserId: userId,
@@ -207,6 +209,7 @@ export const registerResearchRunActionRoutes = (app: FastifyInstance, deps: Rout
       const identity = await requireRequesterIdentity(prisma, actorContext, run.teamId)
       const outcome = await prisma.$transaction((tx) => beginDeepWaterPersonAction(tx, {
         job: {
+          sourceActor: actorContext,
           organizationId: run.organizationId,
           runId: run.id,
           actionId: body.actionId,
@@ -242,6 +245,7 @@ export const registerResearchRunActionRoutes = (app: FastifyInstance, deps: Rout
       const identity = await requireRequesterIdentity(prisma, actorContext, run.teamId)
       const outcome = await prisma.$transaction((tx) => beginDeepWaterPersonAction(tx, {
         job: {
+          sourceActor: actorContext,
           organizationId: run.organizationId,
           runId: run.id,
           actionId: body.actionId,

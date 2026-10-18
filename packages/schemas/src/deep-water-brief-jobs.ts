@@ -1,3 +1,4 @@
+import { AuthorizedActionContextSchema } from './access-context.js'
 import { DeepWaterOutputTierSchema } from './deep-water-stages.js'
 import { z } from 'zod'
 
@@ -83,6 +84,7 @@ export const DeepWaterBriefActionJobPayloadSchema = z
     runId: uuid,
     actionId: uuid,
     acceptedAt: z.string().datetime({ offset: true }),
+    sourceActor: AuthorizedActionContextSchema.optional(),
     actor: z
       .object({
         userId: uuid,

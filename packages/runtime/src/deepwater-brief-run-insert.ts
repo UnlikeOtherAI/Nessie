@@ -6,6 +6,7 @@ import {
   DeepWaterScopeStateSchema,
   DeepWaterSourceScopesSchema,
   emptyDeepWaterScopeState,
+  type AuthorizedActionContext,
   type DeepWaterBriefInput,
   type DeepWaterDisclosureSource,
   type DeepWaterRequesterIdentity,
@@ -17,6 +18,8 @@ import {
   type DeepWaterBriefDb,
   type DeepWaterBriefRun,
 } from './deepwater-brief-run-record.js'
+import { captureHumanAuthorityReference } from './captured-human-authority.js'
+import { captureSavedActorAuthority } from './saved-actor-authority.js'
 import { DEEP_WATER_PRODUCT_SLUG, compactPreview } from './integration-runs-mapping.js'
 
 /**
@@ -56,6 +59,7 @@ export type DeepWaterBriefRunInsert = {
   channelId: string
   threadId: string
   identity: DeepWaterRequesterIdentity
+  sourceActor: AuthorizedActionContext
   input: DeepWaterBriefInput
   sourceScopes: DeepWaterSourceScope[]
   disclosureSources: DeepWaterDisclosureSource[]
@@ -112,7 +116,17 @@ export const insertDeepWaterBriefRun = async (
   tx: DeepWaterBriefDb,
   insert: DeepWaterBriefRunInsert,
 ): Promise<DeepWaterBriefRunInsertResult> => {
+  const captured = await captureSavedActorAuthority(tx, { organizationId: insert.organizationId,
+    teamId: insert.teamId, userId: insert.requestedByUserId }, insert.sourceActor)
+  if (captured.decision.status !== 'allowed' || !captured.origin) {
+    throw new Error('The original authority for this research is unavailable')
+  }
   const identity = DeepWaterRequesterIdentitySchema.parse(insert.identity)
+  const source = insert.sourceActor.actionContext.uoaIdentity
+  if (source && (source.subject !== identity.subject || source.organizationId !== identity.organizationId
+    || source.teamId !== identity.teamId || source.tokenVersion !== identity.tokenVersion)) {
+    throw new Error('The research address must match its original authority')
+  }
   const briefInput = DeepWaterBriefInputSchema.parse(insert.input)
   const sourceScopes = DeepWaterSourceScopesSchema.parse(insert.sourceScopes)
   const disclosureSources = DeepWaterDisclosureSourcesSchema.parse(insert.disclosureSources)
@@ -152,6 +166,7 @@ export const insertDeepWaterBriefRun = async (
       "origin_tool_call_id",
       "principal_user_id",
       "uoa_identity",
+      "authority_actor_context",
       "source_scopes",
       "disclosure_sources",
       "scope_json",
@@ -175,6 +190,7 @@ export const insertDeepWaterBriefRun = async (
       ${originKey(origin)},
       CAST(${agent?.principalUserId ?? null} AS uuid),
       CAST(${JSON.stringify(identity)} AS jsonb),
+      CAST(${JSON.stringify(captureHumanAuthorityReference(insert.sourceActor))} AS jsonb),
       CAST(${JSON.stringify(sourceScopes)} AS jsonb),
       CAST(${JSON.stringify(disclosureSources)} AS jsonb),
       CAST(${JSON.stringify(scopeState)} AS jsonb),
