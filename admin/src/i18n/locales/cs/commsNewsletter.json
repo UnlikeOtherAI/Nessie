@@ -1427,5 +1427,27 @@
       "liveMore_other": "Běží na {{site}} a {{count}} dalších webech, naposledy {{when}}",
       "none": "Zatím není na žádném webu"
     }
+  },
+  "resume": {
+    "title": "Pokračovat v odesílání",
+    "required": "Odesílání je pozastavené, protože původní oprávnění už není dostupné. Pro pokračování potvrďte svůj aktuální přístup.",
+    "unavailable": "Přístup teď nelze ověřit. Odesílání bude pokračovat až po ověření původního oprávnění.",
+    "statusUnavailable": "Oprávnění k odesílání se nepodařilo načíst. Zkuste to za chvíli.",
+    "loading": "Ověřování oprávnění k odesílání…",
+    "action": "Pokračovat",
+    "retry": "Zkusit znovu",
+    "finishing": "Jedno doručení ještě probíhá. Před pokračováním počkejte na jeho výsledek.",
+    "confirmation": "Potvrďte svůj přístup ke zbývajícím {{count, number}} příjemcům a k této schránce.",
+    "email": "E-mail",
+    "sender": "Odesílatel",
+    "senderUnavailable": "Schránka není dostupná",
+    "history": "E-mail zůstane stejný. Již odeslané e-maily ani e-maily s neznámým výsledkem doručení se znovu neodešlou.",
+    "checking": "Ověřování vašeho přístupu ke zbývajícím příjemcům…",
+    "confirm": "Potvrdit a pokračovat",
+    "failed": "Váš aktuální přístup se nepodařilo ověřit. V případě potřeby se znovu přihlaste, zkontrolujte přístup ke zbývajícím příjemcům a schránce a zkuste to znovu.",
+    "expired": "Platnost kontroly oprávnění vypršela. Potvrďte znovu a kontrola začne od začátku.",
+    "confirmation_one": "Potvrďte svůj přístup ke zbývajícímu {{count, number}} příjemci a k této schránce.",
+    "confirmation_other": "Potvrďte svůj přístup ke zbývajícím {{count, number}} příjemcům a k této schránce.",
+    "confirmation_few": "Potvrďte svůj přístup ke zbývajícím {{count, number}} příjemcům a k této schránce."
   }
 }

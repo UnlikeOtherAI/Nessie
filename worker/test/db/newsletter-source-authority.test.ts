@@ -5,8 +5,9 @@ import { PrismaClient } from '@prisma/client'
 import { AuthorizedActionContextSchema, captureActorAuthorityReference } from '@nessie/schemas'
 import { createUoaHumanAdmission, createUoaAssuranceResolver, encryptWithKeyRing,
   toEncryptionKeyRing } from '@nessie/runtime'
-import { prepareNewsletterCampaignAuthority, stampAuthorizedNewsletterRecipient }
+import { prepareNewsletterCampaignAuthority, stampAuthorizedNewsletterRecipient, loadNewsletterCampaignSource }
   from '../../src/control/newsletter/campaign-authority.js'
+import { newsletterSenderBinding } from '@nessie/team-admin'
 import { claimRecipients } from '../../src/control/newsletter/recipients.js'
 import { prepareSubscriberAlertAuthority, consumeSubscriberAlertAuthority, subscriberRecipientAddress }
   from '../../src/control/newsletter/subscriber-authority.js'
@@ -55,22 +56,33 @@ databaseTest('newsletter sending and subscriber delivery retain original custody
     tenant: { organizationId: organization.id, teamId: team.id },
     actionContext: { requestId: 'newsletter-source', uoaIdentity: identity } })
   const origin = captureActorAuthorityReference(actor)
+  const mailbox = await prisma.mailboxConnection.create({ data: { organizationId: organization.id, teamId: team.id,
+    address: 'newsletter@test.invalid', label: 'Newsletter', username: 'newsletter', imapHost: 'mail.test.invalid',
+    imapPort: 993, smtpHost: 'mail.test.invalid', smtpPort: 465, smtpSecurity: 'tls', status: 'active' } })
   const campaign = await prisma.newsletterCampaign.create({ data: { organizationId: organization.id, teamId: team.id,
     name: 'Product campaign', content: {}, createdByUserId: user.id, sentByUserId: user.id,
-    sendActorContext: origin, status: 'sending' } })
+    sendActorContext: origin, senderConnectionId: mailbox.id, status: 'sending' } })
+  const epoch = await prisma.newsletterSendAuthorityEpoch.create({ data: { campaignId: campaign.id,
+    organizationId: organization.id, teamId: team.id, userId: user.id, actorContext: origin, kind: 'initial',
+    contentRevision: campaign.contentRevision, senderConnectionId: mailbox.id,
+    senderBinding: newsletterSenderBinding(mailbox) } })
+  await prisma.newsletterCampaign.update({ where: { id: campaign.id }, data: { currentSendAuthorityId: epoch.id } })
+  const campaignSource = await loadNewsletterCampaignSource(prisma, campaign.id, epoch.id)
+  assert.ok(campaignSource)
   await prisma.newsletterRecipient.create({ data: { campaignId: campaign.id, email: 'customer@test.invalid', name: 'Customer',
     organizationId: organization.id, teamId: team.id,
     authorityId: randomUUID(), providerRecordId: 'product-contact', state: 'pending' } })
-  const [recipient] = await claimRecipients(prisma, campaign.id, 1)
+  const [recipient] = await claimRecipients(prisma, campaign.id, 1, epoch.id)
   assert.ok(recipient)
-  assert.equal(await stampAuthorizedNewsletterRecipient(prisma, campaign, admission, recipient, 'first@test.invalid'), true)
-  const source = await prepareNewsletterCampaignAuthority(prisma, campaign, admission)
+  assert.equal(await stampAuthorizedNewsletterRecipient(prisma, campaignSource, admission, recipient, 'first@test.invalid'), 'allowed')
+  const source = await prepareNewsletterCampaignAuthority(prisma, campaignSource, admission)
   assert.equal(source?.decision.status, 'allowed')
   const replacement = captureActorAuthorityReference({ ...actor, actionContext: { ...actor.actionContext,
     uoaIdentity: { ...identity, assuranceCredentialId: proofIds[1]! } } })
   await assert.rejects(prisma.newsletterCampaign.update({ where: { id: campaign.id },
     data: { sendActorContext: replacement } }))
-  assert.equal((await prepareNewsletterCampaignAuthority(prisma, { ...campaign, sendActorContext: null }, admission))
+  assert.equal((await prepareNewsletterCampaignAuthority(prisma,
+    { ...campaignSource, sendActorContext: null }, admission))
     ?.decision.status, 'denied')
   const preference = await prisma.newsletterSubscriberAlertPreference.create({ data: {
     organizationId: organization.id, teamId: team.id, userId: user.id, actorContext: origin, channel: 'email',
@@ -92,8 +104,8 @@ databaseTest('newsletter sending and subscriber delivery retain original custody
   assert.equal(await prisma.$transaction(tx => consumeSubscriberAlertAuthority(tx, preference, subscriber)), false)
   await prisma.uoaAssuranceCredential.update({ where: { id: proofIds[0]! }, data: { revokedAt: new Date() } })
   const beforeRevoked = requests
-  assert.equal(await stampAuthorizedNewsletterRecipient(prisma, campaign, admission, recipient, 'withdrawn@test.invalid'), false)
-  assert.equal((await prepareNewsletterCampaignAuthority(prisma, campaign, admission))?.decision.status, 'denied')
+  assert.equal(await stampAuthorizedNewsletterRecipient(prisma, campaignSource, admission, recipient, 'withdrawn@test.invalid'), 'required')
+  assert.equal((await prepareNewsletterCampaignAuthority(prisma, campaignSource, admission))?.decision.status, 'denied')
   assert.equal(requests, beforeRevoked, 'withdrawn original refuses before any replacement lookup or network')
   assert.equal(await prisma.organizationMember.count({ where: { organizationId: organization.id } }), 0)
   assert.equal(await prisma.teamMember.count({ where: { teamId: team.id } }), 0)

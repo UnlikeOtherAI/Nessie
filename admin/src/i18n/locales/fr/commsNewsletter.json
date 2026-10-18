@@ -1379,5 +1379,26 @@
       "liveMore_other": "En ligne sur {{site}} et {{count}} autres sites, vu {{when}}",
       "none": "Pas encore sur un site web"
     }
+  },
+  "resume": {
+    "title": "Reprendre l’envoi",
+    "required": "L’envoi est suspendu car l’autorisation initiale n’est plus disponible. Confirmez votre accès actuel pour continuer.",
+    "unavailable": "L’accès ne peut pas être vérifié pour le moment. L’envoi reprendra uniquement après confirmation de l’autorisation initiale.",
+    "statusUnavailable": "L’autorisation d’envoi n’a pas pu être chargée. Réessayez dans un instant.",
+    "loading": "Vérification de l’autorisation d’envoi…",
+    "action": "Reprendre",
+    "retry": "Réessayer",
+    "finishing": "Une livraison est encore en cours. Attendez son résultat avant de reprendre.",
+    "confirmation": "Confirmez votre accès aux {{count, number}} destinataires restants et à cette boîte mail.",
+    "email": "E-mail",
+    "sender": "Expéditeur",
+    "senderUnavailable": "Boîte mail indisponible",
+    "history": "L’e-mail reste identique. Les e-mails déjà envoyés ou dont la livraison est incertaine ne seront pas renvoyés.",
+    "checking": "Vérification de votre accès aux destinataires restants…",
+    "confirm": "Confirmer et reprendre",
+    "failed": "Votre accès actuel n’a pas pu être confirmé. Reconnectez-vous si nécessaire, vérifiez l’accès aux destinataires restants et à la boîte mail, puis réessayez.",
+    "expired": "La vérification des autorisations a expiré. Confirmez à nouveau pour relancer les vérifications.",
+    "confirmation_one": "Confirmez votre accès au {{count, number}} destinataire restant et à cette boîte mail.",
+    "confirmation_other": "Confirmez votre accès aux {{count, number}} destinataires restants et à cette boîte mail."
   }
 }

@@ -22,11 +22,11 @@ const MESSAGE_ID = new RegExp(`\\bnl-(${UUID})@`, 'i')
 
 const domainOf = (address: string): string => address.split('@')[1]?.toLowerCase() || 'localhost'
 
-/** The Message-ID a recipient's copy goes out under: a bounce that quotes it names the row. */
+/** Stable dispatch reference: new sends use an attempt ID; historical sends retain their recipient ID. */
 export const newsletterMessageId = (recipientId: string, senderAddress: string): string =>
   `nl-${recipientId.toLowerCase()}@${domainOf(senderAddress)}`
 
-/** The recipient a returned message is about, from any text that quotes its Message-ID. */
+/** The dispatch reference quoted by a returned message; resolve it against the exact stored Message-ID. */
 export const newsletterRecipientIdInText = (text: string): string | null =>
   text.match(MESSAGE_ID)?.[1]?.toLowerCase() ?? null
 

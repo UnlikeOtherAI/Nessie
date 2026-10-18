@@ -52,7 +52,7 @@ runDatabaseTest('two workers on one campaign never hold, or send, the same row',
       assert.deepEqual(mailbox.handedOverTo().sort(), claimed.map((row) => row.email).sort(),
         'each worker sends only and all of its claimed rows once')
       assert.deepEqual(mailbox.handedOver.map((message) => message.messageId).sort(),
-        claimed.map((row) => newsletterMessageId(row.id, fixture.address)).sort(),
+        claimed.map((row) => newsletterMessageId(row.attemptId, fixture.address)).sort(),
         'each handed-over message names the recipient ID that worker actually claimed')
     }
     const sent = [...left.handedOverTo(), ...right.handedOverTo()]
@@ -63,7 +63,7 @@ runDatabaseTest('two workers on one campaign never hold, or send, the same row',
       const row = rows.get(claimed.email)
       assert.ok(row)
       assert.equal(row.state, 'sent')
-      assert.equal(row.messageId, newsletterMessageId(claimed.id, fixture.address))
+      assert.equal(row.messageId, newsletterMessageId(claimed.attemptId, fixture.address))
     }
     const campaign = await campaignOf(fixture, id)
     assert.equal(campaign.sentCount, emails.length)

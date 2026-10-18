@@ -5,7 +5,7 @@ import { QueueRetryAfterError } from '@nessie/runtime'
 import { NEWSLETTER_SEND_FAILURES } from '@nessie/schemas'
 import { newsletterMessageId } from '@nessie/team-admin'
 import { NEWSLETTER_BATCH_SIZE, NEWSLETTER_MIN_PAUSE_MS } from '../../src/control/newsletter/pacing.js'
-import { claimRecipients, settleStaleClaims } from '../../src/control/newsletter/recipients.js'
+import { claimRecipients, settleStaleClaims, stampRecipient } from '../../src/control/newsletter/recipients.js'
 import {
   ACCEPTED, ageClaims, campaignOf, fakeMailbox, pausedForMs, people, refused, states, unique, withNewsletter,
 } from './newsletter-fixture.js'
@@ -156,7 +156,8 @@ runDatabaseTest('a server refusing everyone is refusing the sender: the campaign
     await fixture.endPause(id)
     await fixture.send(id, mailbox)
     campaign = await campaignOf(fixture, id)
-    assert.deepEqual([campaign.status, campaign.sentCount, campaign.failedCount, campaign.pausedUntil, campaign.pauseReason],
+    assert.deepEqual([campaign.status, campaign.sentCount, campaign.failedCount,
+      campaign.pausedUntil, campaign.pauseReason],
       ['sent', 6, 0, null, null])
     assert.deepEqual(mailbox.asked.slice(3), [...emails.slice(3), ...emails.slice(0, 3)])
     assert.deepEqual(mailbox.handedOverTo(), mailbox.asked.slice(3), 'each of them once')
@@ -322,7 +323,8 @@ runDatabaseTest('a campaign with no mailbox it may use waits for one', async () 
     await fixture.send(noPassword, mailbox)
     assert.equal((await campaignOf(fixture, noPassword)).pauseReason, 'senderUnavailable')
     assert.equal(mailbox.state.sessions, 0)
-    assert.equal((await fixture.prisma.mailboxConnection.findUniqueOrThrow({ where: { id: fixture.mailboxId } })).status,
+    assert.equal((await fixture.prisma.mailboxConnection.findUniqueOrThrow({
+      where: { id: fixture.mailboxId } })).status,
       'needs_reauthorization')
   })
 })
@@ -335,7 +337,8 @@ runDatabaseTest('a mailbox out of reach pauses the campaign, and a connection lo
     await fixture.send(id, unreachable)
     let campaign = await campaignOf(fixture, id)
     assert.deepEqual([campaign.pauseReason, campaign.failedCount], ['senderUnavailable', 0])
-    assert.equal((await fixture.prisma.mailboxConnection.findUniqueOrThrow({ where: { id: fixture.mailboxId } })).status,
+    assert.equal((await fixture.prisma.mailboxConnection.findUniqueOrThrow({
+      where: { id: fixture.mailboxId } })).status,
       'active', 'a server that cannot be reached is not a rejected password')
 
     await fixture.endPause(id)
@@ -403,9 +406,8 @@ runDatabaseTest('a claim left by a worker that died is failed if its email may h
     const inflight = claimed.find((row) => row.email === 'inflight@example.com')
     assert.ok(inflight)
     // The dead worker had stamped one row — its message was on its way, or about to be — and only held the other.
-    await fixture.prisma.newsletterRecipient.update({
-      where: { id: inflight.id }, data: { messageId: newsletterMessageId(inflight.id, fixture.address) },
-    })
+    assert.equal(await stampRecipient(fixture.prisma, inflight,
+      newsletterMessageId(inflight.attemptId, fixture.address)), true)
     const mailbox = fakeMailbox()
 
     // Inside the horizon the claims are somebody's: the job leaves them, and the campaign stays open.

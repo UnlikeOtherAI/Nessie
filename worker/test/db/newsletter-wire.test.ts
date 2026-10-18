@@ -103,14 +103,15 @@ runDatabaseTest('each copy carries its own Message-ID, its way out and its foote
         const row = rows.get(to)
         assert.ok(row)
         const header = (name: string) => new RegExp(`^${name}: (.*)$`, 'm').exec(mime)?.[1]
-        assert.equal(header('Message-ID'), `<nl-${row.id}@acme.test>`)
+        assert.equal(header('Message-ID'), `<nl-${row.activeSendAttemptId}@acme.test>`)
         assert.equal(header('From'), `Acme Coffee <${fixture.address}>`)
         assert.equal(header('To'), to)
         assert.equal(header('Subject'), 'October news')
         assert.equal(header('List-Unsubscribe-Post'), 'List-Unsubscribe=One-Click')
 
         // The one-click address and the mailto a mail app without one writes to.
-        const wayOut = /^<https:\/\/api\.nessie\.test\/api\/newsletter\/unsubscribe\/([^>]+)>, <mailto:([^?]+)\?subject=unsubscribe>$/
+        const wayOut = new RegExp(String.raw`^<https://api\.nessie\.test/api/newsletter/unsubscribe/([^>]+)>, `
+          + String.raw`<mailto:([^?]+)\?subject=unsubscribe>$`)
           .exec(header('List-Unsubscribe') ?? '')
         assert.ok(wayOut, header('List-Unsubscribe'))
         const token = wayOut[1] ?? ''
