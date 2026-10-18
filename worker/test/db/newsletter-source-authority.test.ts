@@ -59,6 +59,7 @@ databaseTest('newsletter sending and subscriber delivery retain original custody
     name: 'Product campaign', content: {}, createdByUserId: user.id, sentByUserId: user.id,
     sendActorContext: origin, status: 'sending' } })
   await prisma.newsletterRecipient.create({ data: { campaignId: campaign.id, email: 'customer@test.invalid', name: 'Customer',
+    organizationId: organization.id, teamId: team.id,
     authorityId: randomUUID(), providerRecordId: 'product-contact', state: 'pending' } })
   const [recipient] = await claimRecipients(prisma, campaign.id, 1)
   assert.ok(recipient)
