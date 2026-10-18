@@ -235,6 +235,8 @@ subscribe(
       authSecret: config.auth.secret ?? '',
       encryptionKeyRing,
       prisma,
+      humanAuthorityAdmission: deps.humanAuthorityAdmission,
+      personDisplays: deps.personDisplays,
       ...(webPushCreds ? { webPush: webPushCreds } : {}),
     }, payload)
   },
@@ -248,6 +250,8 @@ subscribe(
       authSecret: config.auth.secret ?? '',
       encryptionKeyRing,
       prisma,
+      humanAuthorityAdmission: deps.humanAuthorityAdmission,
+      personDisplays: deps.personDisplays,
       ...(webPushCreds ? { webPush: webPushCreds } : {}),
     }, payload)
   },
@@ -260,6 +264,8 @@ subscribe(
     await handleAttentionDispatch(
       {
         prisma,
+      humanAuthorityAdmission: deps.humanAuthorityAdmission,
+      personDisplays: deps.personDisplays,
         encryptionKeyRing,
         ...(webPushCreds ? { webPush: webPushCreds } : {}),
       },
@@ -276,6 +282,8 @@ subscribe(
     await handleBudgetAlertDispatch(
       {
         prisma,
+      humanAuthorityAdmission: deps.humanAuthorityAdmission,
+      personDisplays: deps.personDisplays,
         encryptionKeyRing,
         ...(webPushCreds ? { webPush: webPushCreds } : {}),
       },
@@ -291,6 +299,8 @@ subscribe(
     await handleTriggerHealthAlert(
       {
         prisma,
+      humanAuthorityAdmission: deps.humanAuthorityAdmission,
+      personDisplays: deps.personDisplays,
         encryptionKeyRing,
         ...(webPushCreds ? { webPush: webPushCreds } : {}),
       },
@@ -306,6 +316,8 @@ subscribe(
     await handleWorkflowRunFailureDispatch(
       {
         prisma,
+      humanAuthorityAdmission: deps.humanAuthorityAdmission,
+      personDisplays: deps.personDisplays,
         encryptionKeyRing,
         ...(webPushCreds ? { webPush: webPushCreds } : {}),
       },

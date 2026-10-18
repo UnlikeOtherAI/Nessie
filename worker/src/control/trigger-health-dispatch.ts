@@ -1,3 +1,5 @@
+import { pushEndpointCandidateIds } from './push-source-authority.js'
+import type { PushAuthorityDeps } from './push-recipient-authority.js'
 import type { PrismaClient } from '@prisma/client'
 import type { TriggerHealthAlertJobPayload } from '@nessie/schemas'
 import { installHooksFor } from '@nessie/team-admin'
@@ -29,7 +31,7 @@ import {
 export type TriggerHealthDispatchPrisma = PushDeliveryPrisma &
   Pick<PrismaClient, 'agentTrigger' | 'organizationMember' | 'user' | 'userAlert'>
 
-export type TriggerHealthDispatchDeps = {
+export type TriggerHealthDispatchDeps = PushAuthorityDeps & {
   prisma: TriggerHealthDispatchPrisma
   encryptionKeyRing: import('@nessie/runtime').EncryptionKeyRingInput
   webPush?: WebPushCredentials
@@ -126,6 +128,12 @@ const resolveRecipientUserIds = async (
   prisma: TriggerHealthDispatchPrisma,
   context: TriggerContext,
 ): Promise<string[]> => {
+  const organization = await prisma.organization.findUnique({ where: { id: context.organizationId },
+    select: { externalOrgId: true } })
+  if (!organization) return []
+  if (organization.externalOrgId) return context.agentVisibility === 'private'
+    ? [context.agentOwnerUserId ?? context.ownerUserId].filter((id): id is string => Boolean(id))
+    : pushEndpointCandidateIds(prisma, context.organizationId)
   if (context.agentVisibility === 'private') {
     const ownerUserId = context.agentOwnerUserId ?? context.ownerUserId
     if (!ownerUserId) return []
@@ -251,6 +259,8 @@ export const handleTriggerHealthAlert = async (
   }
 
   const delivered = await deliverToRecipients({
+    humanAuthorityAdmission: deps.humanAuthorityAdmission,
+    personDisplays: deps.personDisplays,
     prisma: deps.prisma,
     apnsCreds,
     fcmCreds,
@@ -273,6 +283,8 @@ export const handleTriggerHealthAlert = async (
     // topic's enqueue key uses — so a schedule that keeps failing the same way
     // still notifies once and a genuinely new failure still notifies.
     notificationKey: `push:trigger-health:${payload.triggerId}:${payload.healthRevision}`,
+    authorityTarget: recipients.commsEndpointId ? { kind: 'comms', endpointId: recipients.commsEndpointId }
+      : { kind: 'trigger', triggerId: payload.triggerId },
     surface: { kind: 'triggers' },
     now: deps.now ?? (() => new Date()),
   })

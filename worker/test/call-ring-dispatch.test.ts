@@ -26,6 +26,11 @@ test('a ring bypasses foreground surface suppression and native payloads never c
   const encrypted = encryptWithKeyRing(ENCRYPTION_KEY_RING, AT_REST_SECRET_PURPOSE.pushCredential, '-----P8-----')
   const nativePayloads: PushPayload[] = []
   const prisma = {
+    organization: { findUnique: async () => ({ externalOrgId: null }) },
+    channel: { findFirst: async () => ({ projectId: 'project-1', visibility: 'private', type: 'standard',
+      members: [{ id: 'channel-member' }] }) },
+    project: { findUnique: async () => ({ teamId: 'team-1', teams: [] }) },
+    teamMember: { findFirst: async () => ({ id: 'team-member' }) },
     // The exactly-once claim (`push_send_claims`); a fresh fake always wins it.
     $executeRaw: async () => 1,
     call: {
@@ -36,19 +41,22 @@ test('a ring bypasses foreground surface suppression and native payloads never c
         meetingUri: 'https://meet.example.test/abc-defg-hij',
         revision: 7,
         ringExpiresAt: new Date('2026-09-01T10:00:00.000Z'),
-        startedBy: { displayName: 'Caller' },
+        startedBy: { id: 'caller' },
         status: 'ringing',
       }),
     },
     channelMember: { findFirst: async () => ({ id: 'channel-member' }) },
     deviceToken: {
       deleteMany: async () => ({ count: 0 }),
-      findMany: async () => [{ id: 'device', platform: 'ios', token: 'native-token', userId: ids.user }],
+      findMany: async () => [{ id: 'device', platform: 'ios', token: 'native-token', userId: ids.user,
+        organizationId: ids.organization, uoaIdentity: null, inactiveAt: null }],
+      findUnique: async () => ({ id: 'device', platform: 'ios', token: 'native-token', userId: ids.user,
+        organizationId: ids.organization, uoaIdentity: null, inactiveAt: null }),
     },
     mcpOAuthSecret: {
       findUnique: async () => ({ ref: 'push-secret', ...encrypted }),
     },
-    organizationMember: { findFirst: async () => ({ id: 'organization-member' }) },
+    organizationMember: { findFirst: async () => ({ id: 'organization-member', role: 'member' }) },
     pushCredential: {
       findMany: async () => [{
         apnsEnvironment: 'production',
@@ -62,7 +70,8 @@ test('a ring bypasses foreground surface suppression and native payloads never c
     pushDelivery: { create: async () => ({ id: 'delivery' }) },
     user: {
       findMany: async () => [{ id: ids.user, preferences: {}, uoaSub: null }],
-      findUnique: async () => ({ preferences: {} }),
+      findUnique: async () => ({ preferences: {}, uoaSub: null }),
+      findFirst: async () => ({ displayName: 'Caller' }),
     },
     // A ring must skip every surface-presence check. Throwing covers the
     // pre-fanout and per-native-token bypasses; this test has no web delivery.
@@ -76,7 +85,8 @@ test('a ring bypasses foreground surface suppression and native payloads never c
     prisma,
     retryDelayMs: () => 0,
     senders: {
-      sendApns: async (_credentials: ApnsCredentials, _target: PushTarget, payload: PushPayload): Promise<PushResult> => {
+      sendApns: async (_credentials: ApnsCredentials, _target: PushTarget,
+        payload: PushPayload): Promise<PushResult> => {
         nativePayloads.push(payload)
         return { deadToken: false, ok: true, status: 200 }
       },
@@ -97,6 +107,11 @@ test('a ring bypasses foreground surface suppression and native payloads never c
 
 test('a queued ring does not reach an invitee who has already responded', async () => {
   const prisma = {
+    organization: { findUnique: async () => ({ externalOrgId: null }) },
+    channel: { findFirst: async () => ({ projectId: 'project-1', visibility: 'private', type: 'standard',
+      members: [{ id: 'channel-member' }] }) },
+    project: { findUnique: async () => ({ teamId: 'team-1', teams: [] }) },
+    teamMember: { findFirst: async () => ({ id: 'team-member' }) },
     // The exactly-once claim (`push_send_claims`); a fresh fake always wins it.
     $executeRaw: async () => 1,
     call: {
@@ -107,12 +122,12 @@ test('a queued ring does not reach an invitee who has already responded', async 
         meetingUri: 'https://meet.example.test/abc-defg-hij',
         revision: 7,
         ringExpiresAt: new Date('2026-09-01T10:00:00.000Z'),
-        startedBy: { displayName: 'Caller' },
+        startedBy: { id: 'caller' },
         status: 'ringing',
       }),
     },
     channelMember: { findFirst: async () => ({ id: 'channel-member' }) },
-    organizationMember: { findFirst: async () => ({ id: 'organization-member' }) },
+    organizationMember: { findFirst: async () => ({ id: 'organization-member', role: 'member' }) },
     user: { findUnique: async () => ({ preferences: {} }) },
   } as unknown as CallRingDispatchPrisma
 

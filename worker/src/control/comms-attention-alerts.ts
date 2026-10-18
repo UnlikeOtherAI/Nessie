@@ -1,3 +1,4 @@
+import type { PushAuthorityDeps } from './push-recipient-authority.js'
 import { Prisma, type PrismaClient } from '@prisma/client'
 import { CLIENTS_ATTENTION_PAUSE_REASONS } from '@nessie/db'
 import type { PushPayload, WebPushCredentials } from '@nessie/push'
@@ -61,6 +62,10 @@ const liveGrantHolders = async (
     select: { userId: true },
   })
   if (grants.length === 0) return []
+  const organization = await prisma.organization.findUnique({ where: { id: input.organizationId },
+    select: { externalOrgId: true } })
+  if (!organization) return []
+  if (organization.externalOrgId) return [...new Set(grants.map(grant => grant.userId))].sort()
   const members = await prisma.organizationMember.findMany({
     where: {
       organizationId: input.organizationId,
@@ -230,7 +235,7 @@ export const buildCommsAttentionPush = (
     : `clients-attention:endpoint:${cause.endpointId}`,
 })
 
-export type CommsAttentionAlertDeps = {
+export type CommsAttentionAlertDeps = PushAuthorityDeps & {
   prisma: PrismaClient
   encryptionKeyRing: EncryptionKeyRingInput
   webPush?: WebPushCredentials
@@ -267,6 +272,8 @@ export const handleCommsAttentionAlert = async (
   if (pushableIds.length === 0) return summary
 
   return deliverToRecipients({
+    humanAuthorityAdmission: deps.humanAuthorityAdmission,
+    personDisplays: deps.personDisplays,
     prisma: deps.prisma,
     apnsCreds,
     fcmCreds,
@@ -284,6 +291,7 @@ export const handleCommsAttentionAlert = async (
     // No push surface names a Clients page, so there is no "already looking
     // at it" to compare against; the surface below is never read.
     bypassSurfaceSuppression: true,
+    authorityTarget: { kind: 'comms', endpointId: cause.endpointId },
     surface: { kind: 'ops_usage' },
     now: deps.now ?? (() => new Date()),
   })

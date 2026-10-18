@@ -1,14 +1,12 @@
+import type { PushAuthorityDeps } from './push-recipient-authority.js'
 import type { PrismaClient } from '@prisma/client'
 import {
-  canUserReadDisclosureBasis,
   isOpenMentionChannel,
   notificationPreview,
-  resolveLiveEntitlementDecision,
   type BasisScopeRow,
 } from '@nessie/runtime'
 import { readAgentMessageNoticeForMessage, buildChannelMessagePath, type PushDispatchJobPayload, type UiLanguage } from '@nessie/schemas'
 import type { PushPayload, WebPushCredentials } from '@nessie/push'
-import { channelRoomTeamId } from '@nessie/db'
 import {
   shouldShowPushMessagePreview,
   shouldSuppressPushForPreferences,
@@ -67,7 +65,7 @@ export type PushDispatchPrisma = PushDeliveryPrisma &
     | 'team'
     | 'user'>
 
-export type PushDispatchDeps = {
+export type PushDispatchDeps = PushAuthorityDeps & {
   prisma: PushDispatchPrisma
   /** Independently rotated key ring for stored APNs/FCM credentials. */
   encryptionKeyRing: import('@nessie/runtime').EncryptionKeyRingInput
@@ -95,7 +93,7 @@ type PushMessage = {
   agent: { name: string } | null
   basisScopes: BasisScopeRow[]
   disclosureSources: Array<{ sourceAuthorUserId: string | null; sourceChannelId: string }>
-  user: { displayName: string } | null
+  user: { id: string } | null
 }
 
 // Message text is Markdown; a notification shows it raw, so it is shown as
@@ -123,6 +121,10 @@ export const handlePushDispatch = async (
   // both cases, muted members, disabled push preferences, and users currently
   // inside quiet hours are excluded. Channel rows are retained when somebody is
   // deactivated, so membership alone must never be treated as current access.
+  const organization = await deps.prisma.organization.findUnique({ where: { id: payload.organizationId },
+    select: { externalOrgId: true } })
+  if (!organization) return summary
+  const bound = Boolean(organization.externalOrgId)
   const recipientUserIds = payload.recipientUserIds
   const members = await deps.prisma.channelMember.findMany({
     where: {
@@ -130,11 +132,9 @@ export const handlePushDispatch = async (
       userId: recipientUserIds
         ? { in: recipientUserIds }
         : { not: payload.authorUserId },
-      user: {
-        organizationMembers: {
-          some: { deactivatedAt: null, organizationId: payload.organizationId },
-        },
-      },
+      ...(!bound ? { user: { organizationMembers: {
+        some: { deactivatedAt: null, organizationId: payload.organizationId },
+      } } } : {}),
     },
     select: { muted: true, userId: true },
   })
@@ -169,20 +169,9 @@ export const handlePushDispatch = async (
       const userId = delivery.recipientUserId
         ?? (delivery.recipientUoaSub ? userBySubject.get(delivery.recipientUoaSub) : undefined)
       if (!userId) continue
-      const decision = await resolveLiveEntitlementDecision(deps.prisma, {
-        allowStoredIdentity: true, organizationId: payload.organizationId, userId,
-      })
-      if (decision.status === 'unavailable') throw new Error('UOA unavailable for announcement push')
-      if (decision.status !== 'allowed') continue
-      // The room's team — its project's; a shared room's `Channel.teamId` is a
-      // hidden system team.
-      const audienceTeamId = channelRoomTeamId(channel)
-      const currentMember = decision.entitlements.kind === 'uoa'
-        ? decision.entitlements.teamIds.includes(audienceTeamId)
-        : (await deps.prisma.teamMember.count({
-          where: { teamId: audienceTeamId, userId },
-        })) > 0
-      if (currentMember) announcementRecipientIds.add(userId)
+      // Delivery proves each recipient through that endpoint's own original
+      // authority. Announcement rows are product routing references only.
+      announcementRecipientIds.add(userId)
     }
   }
   // An open channel (public, not a DM, not a system conversation) is readable
@@ -201,7 +190,7 @@ export const handlePushDispatch = async (
     ...channel,
     organizationId: payload.organizationId,
   })
-    ? (await deps.prisma.organizationMember.findMany({
+    ? bound ? openChannelMentionCandidates : (await deps.prisma.organizationMember.findMany({
       where: {
         deactivatedAt: null,
         organizationId: payload.organizationId,
@@ -229,7 +218,6 @@ export const handlePushDispatch = async (
   // same basis + grant predicate that gates the conversation feed. A preview
   // may be sent only after this current check, and uses the durable message
   // instead of a possibly stale snippet from the queued job.
-  const protectedReply = payload.contentVisibility === 'generic'
   // Resolve the durable author, not an enqueue-time label. Agent replies do
   // not have a user author, while ordinary messages may have either source.
   // This gives every platform the familiar sender + destination presentation.
@@ -245,29 +233,15 @@ export const handlePushDispatch = async (
       agent: { select: { name: true } },
       basisScopes: { select: { scopeId: true, scopeType: true } },
       disclosureSources: { select: { sourceAuthorUserId: true, sourceChannelId: true } },
-      user: { select: { displayName: true } },
+      user: { select: { id: true } },
     },
   })
   if (!replyMessage || replyMessage.deletedAt) {
     return summary
   }
-  const entitledUsers = protectedReply && replyMessage
-    ? (await Promise.all(users.map(async (user) => ({
-      user,
-      readable: await canUserReadDisclosureBasis(deps.prisma, {
-        agentId: replyMessage.agentId,
-        allowStoredUoaIdentity: true,
-        basis: replyMessage.basisScopes,
-        channelId: payload.channelId,
-        disclosureSources: replyMessage.disclosureSources,
-        messageId: payload.messageId,
-        organizationId: payload.organizationId,
-        // A push reaches a person, not a session: the basis is judged in the
-        // team of the room the reply is in.
-        userId: user.id,
-      }),
-    })))).filter((entry) => entry.readable).map((entry) => entry.user)
-    : users
+  // The provider boundary checks the durable message basis using the exact
+  // recipient endpoint proof. No author's or stored account-link authority is lent.
+  const entitledUsers = users
   if (entitledUsers.length === 0) {
     return summary
   }
@@ -283,10 +257,7 @@ export const handlePushDispatch = async (
   // agent's home, a DM with a person — is just its name, mention or not.
   const direct = channel?.type === 'dm'
   const roomSubtitle = direct ? channelLabel : `# ${channelLabel}`
-  const authorName = replyMessage.agent?.name
-    ?? payload.authorName
-    ?? replyMessage?.user?.displayName
-    ?? 'Nessie'
+  const authorName = replyMessage.agent?.name ?? 'Nessie'
   // A mention keeps its framing — and its preference class — when its content
   // is withheld: the framing says who it is for, never what it says, and the
   // recipient set above already holds only people the message addresses.
@@ -325,7 +296,7 @@ export const handlePushDispatch = async (
       ? formatDeepWaterNoticePush(locale, payload.genericNoticeKind)
       : payload.genericBody
         ?? (showPreview && !readAgentMessageNoticeForMessage(replyMessage)
-          ? previewOf(protectedReply ? replyMessage.content : payload.contentSnippet)
+          ? previewOf(replyMessage.content)
             || formatPushCopy(locale, 'newMessage')
           : formatPushCopy(locale, replyMessage.agentId ? 'genericReply' : 'newMessage')),
     data: {
@@ -352,6 +323,8 @@ export const handlePushDispatch = async (
         userId,
       })
       return deliverToRecipients({
+    humanAuthorityAdmission: deps.humanAuthorityAdmission,
+    personDisplays: deps.personDisplays,
         prisma: deps.prisma,
         apnsCreds,
         fcmCreds,
@@ -359,6 +332,13 @@ export const handlePushDispatch = async (
         ...(deps.senders ? { senders: deps.senders } : {}),
         retryDelayMs,
         payload: buildPayload(subtitle, badge, showPreview),
+        payloadForRecipient: async (recipient, current, locale) => ({ ...current,
+          ...(replyMessage.user ? { title: await recipient.personName(replyMessage.user.id)
+            ?? formatPushCopy(locale, 'someone') } : {}),
+          // A global badge can include other teams. Bound notifications do not
+          // emit that local aggregate as if it described the selected team.
+          ...(recipient.entitlements.kind === 'uoa' ? { badge: undefined } : {}),
+        }),
         payloadForLocale: (locale) => buildPayload(
           mentioned && !direct
             ? formatPushCopy(locale, 'mentionedChannel', { channel: channelLabel })

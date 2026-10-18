@@ -282,3 +282,15 @@ Ticket publication computes its prospective audience from the exact selected-tea
 
 Ticket reminder cancellation and ticket-trigger settings consume the current request's original admission before board permissions. Bound administrators need no local
 membership mirror; another team or an expired receipt remains inaccessible.
+
+Native and browser notifications admit the original proof captured on each receiving
+endpoint before every provider attempt, including retries. They check current
+endpoint inactivity and registration both before and after remote admission;
+one expired endpoint cannot borrow a later login or another endpoint's proof.
+Dependency outages release the send claim and defer the same queued notification.
+A definitive refusal suppresses that endpoint without pruning another valid one.
+Provider failures prune only the exact registration that failed, preserving a
+concurrent renewal. Human labels come from the receiving person's bounded
+selected-team reader; global local badge totals are withheld from bound delivery.
+The source team's product grants and the durable message or knowledge disclosure
+basis are checked with that same recipient's canonical entitlement.

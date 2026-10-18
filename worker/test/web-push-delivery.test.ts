@@ -55,11 +55,14 @@ const makeFakePrisma = (state: FakeState): WebPushDeliveryPrisma =>
     // `test/db/push-dispatch-idempotency.test.ts`.
     $executeRaw: async () => 1,
     webPushSubscription: {
+      findUnique: async ({ where }: { where: { id: string } }) =>
+        state.subs.find(row => row.id === where.id) ?? null,
       findMany: async ({ where }: { where: { organizationId: string; userId: { in: string[] } } }) =>
         state.subs.filter((s) => where.organizationId === s.organizationId && where.userId.in.includes(s.userId)),
       deleteMany: async ({ where }: { where: { id: { in: string[] }; organizationId: string } }) => {
         const deleted = state.subs
-          .filter((subscription) => where.organizationId === subscription.organizationId && where.id.in.includes(subscription.id))
+          .filter((subscription) => where.organizationId === subscription.organizationId
+            && where.id.in.includes(subscription.id))
           .map((subscription) => subscription.id)
         state.deleted.push(...deleted)
         return { count: deleted.length }
@@ -106,6 +109,7 @@ const basePayload: PushPayload = {
 
 const input = (state: FakeState, sender: WebPushSender) => ({
   prisma: makeFakePrisma(state),
+  prepareRecipient: async (_endpoint: unknown, payload: PushPayload) => payload,
   creds: CREDS,
   recipientIds: ['u2'],
   payload: basePayload,
@@ -248,6 +252,7 @@ test('a cross-origin 307 redirect is never followed and fails the delivery', asy
 
   try {
     const { sender: _stub, ...base } = input(state, recordingSender().sender)
+    assert.equal(typeof _stub, 'function')
     const summary = await deliverWebPush({ ...base, creds, fetchOptions: options })
 
     assert.deepEqual(summary, { sent: 0, failed: 1, pruned: 0 })
