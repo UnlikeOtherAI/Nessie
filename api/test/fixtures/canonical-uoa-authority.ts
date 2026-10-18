@@ -17,7 +17,8 @@ export const createCanonicalUoaAuthorityFixture = async (prisma: PrismaClient,
   const settings = { authBaseUrl: 'https://uoa.canonical-fixture.example.test', clientSecret: 'isolated-product',
     configUrl: 'https://nessie.canonical-fixture.example.test/config', sourceDomain: 'nessie.canonical-fixture.example.test',
     kid: 'canonical-fixture', privateKeyPem: pair.privateKey.export({ format: 'pem', type: 'pkcs8' }).toString() }
-  const teamsFor = (person: Person) => scope.teams.filter(team =>
+  const canonicalTeams = scope.teams.map(team => ({ ...team }))
+  const teamsFor = (person: Person) => canonicalTeams.filter(team =>
     !person.teamIds || person.teamIds.includes(team.externalTeamId))
   const originals = new Map<string, Awaited<ReturnType<typeof createUoaAssuranceFixture>>>()
   try {
@@ -46,6 +47,9 @@ export const createCanonicalUoaAuthorityFixture = async (prisma: PrismaClient,
               [value.externalTeamId, person.role === 'owner' ? 'admin' : person.role])),
             team_directory: teamsFor(person).map(value => ({ orgId: scope.externalOrgId,
               orgName: 'Canonical fixture', teamId: value.externalTeamId, name: value.name })) },
+        }
+        if (url.pathname === `/org/organisations/${scope.externalOrgId}/teams/${team.externalTeamId}`) {
+          return { id: team.externalTeamId, orgId: scope.externalOrgId, name: team.name }
         }
         assert.equal(url.pathname, `/org/organisations/${scope.externalOrgId}/teams/${team.externalTeamId}/members`)
         const requested = url.searchParams.get('subject_ids')?.split(',')
@@ -83,7 +87,11 @@ export const createCanonicalUoaAuthorityFixture = async (prisma: PrismaClient,
       }
       return prepared
     }
-    return { deps, humanAuthority, personDisplays: createLivePersonDisplayResolver(deps), prepare,
+    return { renameTeam: (externalTeamId: string, name: string) => {
+      const team = canonicalTeams.find(candidate => candidate.externalTeamId === externalTeamId)
+      assert.ok(team)
+      team.name = name
+    }, deps, humanAuthority, personDisplays: createLivePersonDisplayResolver(deps), prepare,
       identityFor: (userId: string, externalTeamId: string) => originals.get(`${userId}:${externalTeamId}`)!.identity,
       close: async () => { for (const original of [...originals.values()].reverse()) await original.close() },
     }

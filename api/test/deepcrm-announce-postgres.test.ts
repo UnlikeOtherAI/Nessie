@@ -4,6 +4,8 @@ import { DeepCrmToolGroupsResponseSchema, UserAlertRecordSchema } from '@nessie/
 
 import { registerCommsCustomerAuthorityRoutes } from '../src/routes/comms/customer-authorities.js'
 import { registerIntegrationProductRoutes } from '../src/routes/integrations/products.js'
+import { projectDeepCrmAlertDisplay } from '../src/services/deepcrm-alert-display.js'
+import { UoaRosterUnavailableError } from '@nessie/team-admin'
 import { listUserAlerts } from '../src/services/alerts.js'
 import type { CustomerProvider } from '@nessie/team-admin'
 import { DeepCrmSyncFailure } from '../src/services/deepcrm-sync.js'
@@ -123,12 +125,22 @@ withDeepCrmSeed('a new build with a tool waiting for a grant rings owners and ad
   assert.equal((await toolsChangedAlerts(s)).length, 2)
   assert.ok(productFrames(published).every((frame) => JSON.stringify(frame) === JSON.stringify(expectedFrame(s))))
 
-  await s.prisma.team.update({ where: { id: s.teamId }, data: { name: 'Sales EMEA' } })
-  const bell = await listUserAlerts(s.prisma, { organizationId: s.organizationId, userId: s.owner.id })
-  const alert = bell.data.find((row) => row.kind === 'deep_crm_tools_changed')
+  s.authority.renameTeam(s.externalTeamId, 'Sales EMEA')
+  const bell = await listUserAlerts(s.prisma, {
+    sourceActor: owner,
+    organizationId: s.organizationId, teamId: s.teamId, userId: s.owner.id })
+  const displayed = await projectDeepCrmAlertDisplay(s.prisma, owner, bell.data, s.authority.deps)
+  const alert = displayed.find((row) => row.kind === 'deep_crm_tools_changed')
   assert.equal(alert?.deepCrmTeamName, 'Sales EMEA', 'the bell names the team by the name it has now')
   assert.doesNotThrow(() => UserAlertRecordSchema.parse(alert))
-  const adminBell = await listUserAlerts(s.prisma, { organizationId: s.organizationId, userId: s.admin.id })
+  assert.equal((await s.prisma.team.findUniqueOrThrow({ where: { id: s.teamId } })).name, null,
+    'the canonical rename is never copied into Nessie')
+  await assert.rejects(projectDeepCrmAlertDisplay(s.prisma, owner, bell.data, { ...s.authority.deps,
+    fetchImpl: async () => new Response('{}', { status: 503 }) }), UoaRosterUnavailableError)
+  const adminActor = await actorFor(s, s.admin, { orgRole: 'admin', teamRole: 'admin' })
+  const adminBell = await listUserAlerts(s.prisma, {
+    sourceActor: adminActor,
+    organizationId: s.organizationId, teamId: s.teamId, userId: s.admin.id })
   assert.equal(adminBell.data.some((row) => row.kind === 'deep_crm_tools_changed'), true,
     'owners and admins both receive the protected-tool management doorway')
 
