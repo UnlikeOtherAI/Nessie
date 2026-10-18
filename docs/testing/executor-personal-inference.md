@@ -473,3 +473,8 @@ pnpm exec turbo run test:personal-inference --filter=@nessie/team-admin --filter
 Export an isolated migrated `DATABASE_URL`. The PostgreSQL suite stores encrypted original assurance custody, with no mirrored memberships or profiles. It prepares the delegated host and selecting editor independently, then verifies transaction consumption makes no upstream HTTP call. Revoked editor custody cannot borrow the healthy host, missing app factories and upstream outages do not grant authority, and replacement keys or parent epochs invalidate prepared receipts. Legacy bound bindings with no original editor identity require explicit selection; the immutable migration refuses reconstruction in place.
 
 Binding Save and atomic private-agent creation prepare before their transaction and consume the exact original scope inside it. The worker additionally uses the canonical immutable `Run.authorizationOrigin`; a latest login, host owner or product-account link cannot substitute for the run requester. Claim/accept prepares a bounded existing candidate window before root/resource locks, then rechecks source, editor, run, current custody and private-input grants under those locks. Late queue arrivals wait for another poll. Receipt-only historical settlement retains its existing original attempt namespace and grants no new human operation.
+
+The signed socket regression holds the original queued attempt through an
+identity outage, returns 503 without closing the connection, and leases that
+same attempt after recovery without changing the host epoch. Historical receipt
+settlement continues through its existing purpose-bound path.

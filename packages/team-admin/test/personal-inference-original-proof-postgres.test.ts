@@ -64,8 +64,8 @@ async function fixture(t: TestContext) {
     executorId: executor.id, transport: 'executor', role: 'chatgpt', personalDelegationId: delegation.id,
     personalTeamId: team.id, personalProfileId: delegation.profileId, publicKey: companion.publicKey,
     publicKeyFingerprint: companion.fingerprint, displayLabel: 'Personal source' } })
-  const agent = await prisma.agent.create({ data: { organizationId: org.id,
-    teamId: team.id, visibility: 'team', name: 'Binding source test agent' } })
+  const agent = await prisma.agent.create({ data: { organizationId: org.id, ownerUserId: user.id,
+    teamId: team.id, visibility: 'private', name: 'Private binding source test agent' } })
   let inside = false, outage = false, requests = 0
   const references = new Set<string>()
   const admission = () => createUoaHumanAdmission(prisma, { settings, resolveHost: async () => ['93.184.216.34'],
