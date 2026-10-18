@@ -4,12 +4,13 @@ import type { ModelConfig } from '@nessie/config'
 import type { Prisma, PrismaClient } from '@prisma/client'
 import { WebsiteChatAppearanceSchema, WebsiteChatLimitsSchema } from '@nessie/schemas'
 import {
-  resolveLiveEntitlementDecision,
+  createUoaHumanAdmission, prepareActorHumanAuthority, consumeActorHumanAuthority,
+  type HumanAuthorityAdmission,
   type LedgerAttribution,
   type LedgerIdentityService,
   type ResolveLiveEntitlementsDeps,
 } from '@nessie/runtime'
-import type { UoaSessionIdentity } from '@nessie/schemas'
+import { AuthorizedActionContextSchema, UoaSessionIdentitySchema, type AuthorizedActionContext } from '@nessie/schemas'
 import { createModelClient } from '@nessie/runtime'
 import type { RateLimiter } from '../../rate-limit.js'
 
@@ -47,13 +48,7 @@ type WelcomeKey = {
 type PublisherAuthorization = {
   attribution: LedgerAttribution
   bound: boolean
-  link: {
-    status: string
-    activeOrgId: string | null
-    activeTeamId: string | null
-    uoaSub: string | null
-    uoaTokenVersion: number | null
-  } | null
+  actorContext: AuthorizedActionContext
 }
 
 type TranslationInput = {
@@ -66,6 +61,7 @@ type TranslationInput = {
   ledgerIdentity?: LedgerIdentityService | null
   logger: { warn: (bindings: unknown, message: string) => void }
   createClient?: typeof createModelClient
+  humanAuthority?: HumanAuthorityAdmission
   authorityDeps?: ResolveLiveEntitlementsDeps
 }
 
@@ -95,6 +91,7 @@ const authorizePublisher = async (
   prisma: PrismaClient,
   widget: PublicWidget,
   deps: ResolveLiveEntitlementsDeps | undefined,
+  humanAuthority?: HumanAuthorityAdmission,
 ): Promise<PublisherAuthorization | null> => {
   const userId = widget.welcomePublisherUserId
   if (!userId) return null
@@ -108,10 +105,15 @@ const authorizePublisher = async (
   ])
   if (!organization || !team || !grant) return null
 
-  const decision = await resolveLiveEntitlementDecision(prisma, {
-    organizationId: widget.organizationId, userId, allowStoredIdentity: true,
-  }, deps)
-  if (decision.status !== 'allowed') return null
+  const proof = UoaSessionIdentitySchema.safeParse(widget.welcomePublisherUoaIdentity)
+  if (organization.externalOrgId && !proof.success) return null
+  const actor = AuthorizedActionContextSchema.parse({ actor: { actorId: userId, actorType: 'user' },
+    tenant: { organizationId: widget.organizationId, teamId: widget.teamId }, actionContext: {
+      requestId: randomUUID(), purpose: 'website.welcome.translate',
+      ...(proof.success ? { uoaIdentity: proof.data } : {}) } })
+  const prepared = await prepareActorHumanAuthority(humanAuthority ?? createUoaHumanAdmission(prisma, deps), actor)
+  const decision = prepared.decision
+  if (decision.status !== 'allowed' || !prepared.actorContext) return null
 
   if (decision.entitlements.kind === 'local') {
     if (organization.externalOrgId || team.externalOrgId || team.externalTeamId) return null
@@ -121,7 +123,7 @@ const authorizePublisher = async (
     if (!membership) return null
     return {
       bound: false,
-      link: null,
+      actorContext: prepared.actorContext,
       attribution: {
         actorId: userId, actorType: 'user', organizationId: widget.organizationId,
         teamId: widget.teamId, userId, requestId: randomUUID(), systemComponent: 'clients-translation',
@@ -131,26 +133,12 @@ const authorizePublisher = async (
 
   if (!organization.externalOrgId || team.externalOrgId !== organization.externalOrgId
     || !team.externalTeamId || !decision.entitlements.teamIds.includes(widget.teamId)) return null
-  const link = await prisma.productAccountLink.findUnique({
-    where: { organizationId_userId_productSlug: {
-      organizationId: widget.organizationId, userId, productSlug: 'nessie',
-    } },
-    select: { status: true, activeOrgId: true, activeTeamId: true, uoaSub: true, uoaTokenVersion: true },
-  })
-  if (link?.status !== 'linked' || !link.uoaSub || link.activeOrgId !== organization.externalOrgId
-    || !link.activeTeamId || link.uoaTokenVersion === null) return null
-  const uoaIdentity: UoaSessionIdentity = {
-    subject: link.uoaSub,
-    organizationId: link.activeOrgId,
-    // `/org/me` above established the publisher's current membership in this
-    // widget's team. Sign this operation for that authorized target instead
-    // of narrowing it to the account link's ambient active-team selection.
-    teamId: team.externalTeamId,
-    tokenVersion: link.uoaTokenVersion,
-  }
+  if (!proof.success) return null
+  const uoaIdentity = proof.data
+
   return {
     bound: true,
-    link,
+    actorContext: prepared.actorContext,
     attribution: {
       actorId: userId, actorType: 'user', organizationId: widget.organizationId,
       teamId: widget.teamId, userId, requestId: randomUUID(), systemComponent: 'clients-translation',
@@ -190,7 +178,7 @@ const authorizeWelcome = async (
   input: TranslationInput,
   current: CurrentWelcome,
 ): Promise<AuthorizedWelcome | null> => {
-  const publisher = await authorizePublisher(prisma, current.widget, input.authorityDeps)
+  const publisher = await authorizePublisher(prisma, current.widget, input.authorityDeps, input.humanAuthority)
   return publisher ? { ...current, attribution: publisher.attribution, publisher } : null
 }
 
@@ -233,13 +221,13 @@ const cacheStillCurrent = async (
   token: string,
 ): Promise<boolean> => {
   await lockWebsiteChatEndpoint(tx, input.endpointId)
-  const [endpoint, widget, policy, grant, claim, organization, team, link, membership] = await Promise.all([
+  const [endpoint, widget, policy, grant, claim, organization, team, membership] = await Promise.all([
     tx.commsEndpoint.findUnique({ where: { id: input.endpointId }, select: {
       provider: true, status: true, organizationId: true, teamId: true,
     } }),
     tx.commsWebsiteChatWidget.findUnique({ where: { endpointId: input.endpointId },
       select: { key: true, organizationId: true, teamId: true, welcomeRevision: true,
-        welcomePublisherUserId: true, appearance: true, limits: true } }),
+        welcomePublisherUserId: true, welcomePublisherUoaIdentity: true, appearance: true, limits: true } }),
     tx.commsTranslationPolicy.findUnique({ where: { teamId: context.widget.teamId } }),
     tx.commsEndpointGrant.findFirst({ where: { endpointId: input.endpointId,
       userId: context.widget.welcomePublisherUserId ?? '', role: 'manager' }, select: { id: true } }),
@@ -249,14 +237,6 @@ const cacheStillCurrent = async (
     tx.organization.findUnique({ where: { id: context.widget.organizationId }, select: { externalOrgId: true } }),
     tx.team.findUnique({ where: { id: context.widget.teamId },
       select: { externalOrgId: true, externalTeamId: true } }),
-    context.publisher.bound && context.widget.welcomePublisherUserId
-      ? tx.productAccountLink.findUnique({ where: { organizationId_userId_productSlug: {
-        organizationId: context.widget.organizationId,
-        userId: context.widget.welcomePublisherUserId,
-        productSlug: 'nessie',
-      } }, select: { status: true, activeOrgId: true, activeTeamId: true, uoaSub: true,
-        uoaTokenVersion: true } })
-      : Promise.resolve(null),
     !context.publisher.bound && context.widget.welcomePublisherUserId
       ? tx.teamMember.findFirst({ where: { teamId: context.widget.teamId,
         userId: context.widget.welcomePublisherUserId }, select: { id: true } })
@@ -270,12 +250,11 @@ const cacheStillCurrent = async (
     || !policy?.enabled || policy.provider !== context.key.provider || policy.model !== context.key.model
     || policy.revision !== context.key.policyRevision || !organization || !team) return false
   if (context.publisher.bound) {
-    if (!organization.externalOrgId || team.externalOrgId !== organization.externalOrgId
-      || !team.externalTeamId || !link || link.status !== 'linked'
-      || link.activeOrgId !== organization.externalOrgId || !link.activeTeamId
-      || !link.uoaSub || link.uoaTokenVersion === null
-      || link.uoaSub !== context.publisher.link?.uoaSub
-      || link.uoaTokenVersion !== context.publisher.link?.uoaTokenVersion) return false
+    const authority = await consumeActorHumanAuthority(tx as PrismaClient, context.publisher.actorContext)
+    if (authority.status !== 'allowed' || !organization.externalOrgId
+      || team.externalOrgId !== organization.externalOrgId || !team.externalTeamId
+      || JSON.stringify(widget.welcomePublisherUoaIdentity)
+        !== JSON.stringify(context.widget.welcomePublisherUoaIdentity)) return false
   } else if (organization.externalOrgId || team.externalOrgId || team.externalTeamId || !membership) {
     return false
   }

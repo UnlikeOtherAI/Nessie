@@ -1,3 +1,4 @@
+import { createWorkerPersonReader } from '../person-displays.js'
 import { loadRunAlwaysSkills } from './run-skill-admission.js'
 import { isUnattendedMailAutomation } from './mail-automation-outcome.js'
 import { prepareContinuationBrowserSessions } from '../browser-cloud/continuation-sessions.js'
@@ -113,6 +114,10 @@ export const prepareRunExecution = async (
   // what the sink already holds, and the toolsets and reach facts write to it.
   // The same reader reads what arrives while the run works (`run-arrivals.ts`).
   const reader: ConversationReader = {
+    readPeople: createWorkerPersonReader(deps.prisma, { actorContext: payload.actorContext,
+      organizationId: context.channel.organizationId,
+      teamId: resolveRunTeamId({ actorContext: payload.actorContext, channel: context.channel }),
+    }, deps.personDisplays),
     agentId: context.agent.id,
     consumedSources: context.consumedSources,
     files: fileServiceFor(deps.prisma),

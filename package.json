@@ -5,6 +5,7 @@
   "type": "module",
   "packageManager": "pnpm@10.22.0",
   "scripts": {
+    "uoa:revocations:ready": "node scripts/uoa-revocation-ready.mjs",
     "dev": "turbo run dev --parallel --filter=@nessie/api --filter=@nessie/admin",
     "dev:api": "pnpm --filter @nessie/api dev",
     "dev:admin": "pnpm --filter @nessie/admin dev",

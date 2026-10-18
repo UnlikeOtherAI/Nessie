@@ -1,9 +1,10 @@
-import type { Prisma, PrismaClient } from '@prisma/client'
+import { captureWebsiteHumanAuthority } from './consenting-authority.js'
+import { Prisma, type PrismaClient } from '@prisma/client'
 import {
   WebsiteChatAppearanceSchema,
   WebsiteChatIntakeSchema,
   WebsiteChatLimitsSchema,
-  type WebsiteChatCreateInput,
+  type WebsiteChatCreateInput, type AuthorizedActionContext,
 } from '@nessie/schemas'
 import { advanceCommsEndpointFences, removeCommsEndpointAgents } from '@nessie/team-admin'
 
@@ -17,7 +18,7 @@ import { lockWebsiteChatEndpoint, newWebsiteChatKey } from './widget-record.js'
  * (docs/plans/2026-10-16-website-chat/api.md → Admin routes, Removal).
  */
 
-type Actor = { organizationId: string; actorUserId: string }
+type Actor = { organizationId: string; actorUserId: string; actorContext?: AuthorizedActionContext }
 
 const recordChange = (
   tx: Prisma.TransactionClient,
@@ -39,6 +40,7 @@ export const createWebsiteChat = async (
   prisma: PrismaClient,
   input: Actor & { teamId: string; chat: WebsiteChatCreateInput },
 ): Promise<{ endpointId: string }> => prisma.$transaction(async (tx) => {
+  const authority = await captureWebsiteHumanAuthority(tx, input)
   const key = newWebsiteChatKey()
   const endpoint = await tx.commsEndpoint.create({ data: {
     organizationId: input.organizationId,
@@ -64,7 +66,9 @@ export const createWebsiteChat = async (
     intake: WebsiteChatIntakeSchema.parse({}),
     limits: WebsiteChatLimitsSchema.parse({ allowedDomains: input.chat.domain ? [input.chat.domain] : [] }),
     crmIdentityUserId: input.actorUserId,
+    crmIdentityUoaIdentity: authority ?? Prisma.DbNull,
     welcomePublisherUserId: input.actorUserId,
+    welcomePublisherUoaIdentity: authority ?? Prisma.DbNull,
   } })
   await recordChange(tx, { ...input, endpointId: endpoint.id, detail: { created: true } })
   return { endpointId: endpoint.id }
@@ -113,6 +117,9 @@ export const removeWebsiteChat = async (
 ): Promise<{ removed: true }> => prisma.$transaction(async (tx) => {
   const { endpoint } = await lockLiveWidget(tx, input.endpointId)
   if (endpoint.status === 'disconnected') return { removed: true as const }
+  await tx.commsWebsiteChatWidget.update({ where: { endpointId: input.endpointId }, data: {
+    crmIdentityUoaIdentity: Prisma.DbNull, welcomePublisherUoaIdentity: Prisma.DbNull,
+  } })
   await tx.commsEndpoint.update({ where: { id: input.endpointId }, data: { status: 'disconnected' } })
   await removeCommsEndpointAgents(tx, { endpointId: input.endpointId, roomChannelId: endpoint.roomChannelId })
   await advanceCommsEndpointFences(tx, input.endpointId)

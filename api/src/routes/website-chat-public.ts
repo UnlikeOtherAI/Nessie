@@ -123,6 +123,7 @@ const notFound = (reply: FastifyReply): FastifyReply => sendApiError(reply, 404,
 
 /** What the public family uses: the store, the shared limiter, the realtime publisher and this server's drain state. */
 export type WebsiteChatPublicDeps = Pick<RouteDeps, 'prisma' | 'lifecycle'>
+  & Partial<Pick<RouteDeps, 'humanAuthority'>>
   & {
     modelConfig?: ModelConfig
     ledgerIdentity?: RouteDeps['ledgerIdentity']
@@ -233,6 +234,7 @@ export const registerWebsiteChatPublicRoutes = (app: FastifyInstance, deps: Webs
           endpointId: admittedWidget.endpointId,
           ...(deps.modelConfig ? { modelConfig: deps.modelConfig } : {}),
           ledgerIdentity: deps.ledgerIdentity ?? null,
+          humanAuthority: deps.humanAuthority,
           logger: request.log,
           rateLimiter,
           ...deps.welcomeTranslation,
@@ -256,7 +258,7 @@ export const registerWebsiteChatPublicRoutes = (app: FastifyInstance, deps: Webs
         appearance,
         intake: widget.intake,
         // A name and nothing else: no avatar address, no id, nothing private to the team.
-        responder: { teamName: widget.teamName, agent: agent ? { name: agent.name, avatarUrl: null } : null },
+        responder: { displayName: widget.displayName, agent: agent ? { name: agent.name, avatarUrl: null } : null },
         availability,
       })
     })

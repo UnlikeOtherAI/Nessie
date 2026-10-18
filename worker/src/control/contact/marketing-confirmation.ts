@@ -38,8 +38,7 @@ export const sendContactFormMarketingConfirmation = async (
     where: { id: job.submissionId },
     select: {
       email: true, id: true, marketing: true, organizationId: true, teamId: true,
-      form: { select: { language: true, notifyConnectionId: true, organizationId: true, teamId: true } },
-      team: { select: { name: true } },
+      form: { select: { language: true, title: true, notifyConnectionId: true, organizationId: true, teamId: true } },
     },
   })
   // Confirmed, lapsed, deleted or another team's: there is nothing to ask.
@@ -54,7 +53,7 @@ export const sendContactFormMarketingConfirmation = async (
     select: { postalAddress: true },
   })
   // A From name is one header line.
-  const teamName = submission.team.name.replace(/\s+/g, ' ').trim()
+  const teamName = submission.form.title.replace(/\s+/g, ' ').trim()
   const rendered = renderContactFormMarketingEmail({
     confirmUrl: `${deps.origins().api}${CONTACT_FORM_PUBLIC_PATHS.confirm(
       issueContactFormMarketingToken(submission.id, deps.secret),

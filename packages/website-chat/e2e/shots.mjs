@@ -37,7 +37,7 @@ const WELCOME_LANGUAGE_CONFIG = {
     label: 'Chat with us', title: 'Chat with Acme', welcome: '', poweredBy: false, language: 'auto',
   },
   intake: { name: 'off', email: 'off', consent: { required: false, text: '', url: null } },
-  responder: { teamName: 'Acme Bikes', agent: null },
+  responder: { displayName: 'Acme Bikes', agent: null },
   availability: 'live',
 }
 
@@ -186,6 +186,8 @@ const shootTranslatedWelcome = async (browser, { viewportName, dir }) => {
       || document.documentElement.dataset.widgetError !== undefined)
   assert.equal(await page.evaluate(() => JSON.stringify(navigator.languages)), JSON.stringify(['fr-CA', 'en']))
   assert.equal(requestedLanguage, 'fr-CA', 'the real API transport requests the browser primary locale')
+  assert.equal(await page.locator('nessie-chat').locator('.timeline').getAttribute('aria-label'),
+    WELCOME_LANGUAGE_CONFIG.responder.displayName, 'the product-owned responder brand identifies the timeline')
   assert.equal(await page.locator('nessie-chat').locator('.timeline > .run.team .msg').first().textContent(),
     'Bienvenue dans notre équipe.')
   assert.equal(await page.locator('nessie-chat').getAttribute('data-nessie-chat'), 'wc_welcome_language')

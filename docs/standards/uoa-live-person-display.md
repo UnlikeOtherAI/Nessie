@@ -74,3 +74,14 @@ fresh exact-team read to that actor, selected team and original proof; it expire
 expired reads and an unidentifiable recipient leave ownership unchanged. The
 mailbox owner foreign key references only the stable user anchor, not a copied
 organisation membership; local mode still checks its own active membership.
+
+Worker transcript cards, conversation searches, Clients history and DeepCRM
+request labels use the worker's injected exact-team person reader. Missing names
+stay unnamed; a directory outage pauses a human-authorized read and never serves
+a durable profile copy. Machine-purpose work receives no person's directory
+authority. Direct messages check current selected-team recipients, consume the
+original actor under their write transaction, and persist the product label
+`Direct Message`, without copying a target's name into the channel.
+
+Public contact and signup mail use the product-owned form title as their sender
+label. An unattended public submission does not read a UOA team profile.

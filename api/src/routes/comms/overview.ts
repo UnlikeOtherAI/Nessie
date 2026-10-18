@@ -110,7 +110,8 @@ export const registerCommsOverviewRoutes = (
       // parseInput types the schema's input side; the defaults have applied.
       await loadCommsOverviewQueue(prisma, scope, {
         tab: query.tab ?? 'open', page: query.page ?? 1, teamId: query.teamId,
-      }, (contactIds) => loadContactLabels(contacts, actor, contactIds)),
+      }, (contactIds) => loadContactLabels(contacts, actor, contactIds),
+      { actor, personDisplays: deps.personDisplays }),
 
     ))
   })
@@ -121,7 +122,7 @@ export const registerCommsOverviewRoutes = (
     const scope = actor && query && await scopeFor(actor, reply, query.teamId)
     if (!actor || !query || !scope) return reply
     return createApiResponse(CommsOverviewTeamSchema.parse(
-      await loadCommsOverviewTeam(prisma, actor, scope, query.teamId),
+      await loadCommsOverviewTeam(prisma, actor, scope, query.teamId, deps.uoaIdentityDirectory),
     ))
   })
 

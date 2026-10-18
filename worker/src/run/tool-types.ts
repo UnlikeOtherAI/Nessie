@@ -88,6 +88,8 @@ export type AgenticToolResult = {
 }
 
 export type BuiltinToolRuntimeContext = {
+  uoaAssuranceResolver?: import('@nessie/runtime').UoaAssuranceResolver
+  personDisplays?: import('@nessie/team-admin').LivePersonDisplayResolver
   admittedSkillIds?: readonly string[]
   admittedSkillReleases?: Readonly<Record<string, string>>
   /** Internal transport seam; owner, identity and fresh selected-team checks still run. */

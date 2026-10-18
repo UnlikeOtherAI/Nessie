@@ -45,6 +45,8 @@ export const createBuiltinToolExecutor = ({
     // Resolve only after the abort check; captured source owns every builtin model call.
     const personal = context.run.personalInferenceSnapshot != null
     return ({
+    personDisplays: deps.personDisplays,
+    uoaAssuranceResolver: deps.uoaAssuranceResolver,
     agentId: context.agent.id,
     admittedSkillIds: context.admittedSkillIds,
     admittedSkillReleases: context.admittedSkillReleases,

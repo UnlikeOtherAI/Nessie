@@ -350,3 +350,20 @@ The worker enterprise gate includes original queued-proof preparation, live-role
 carrier propagation, queue-preserving refusal/outage behavior and quiet inference
 revocation monitoring. Run it through Turbo with exported isolated `DATABASE_URL`;
 a `--only` diagnostic does not replace the normal prerequisite build or worker build.
+
+
+Website-chat authority changes use `test:website-chat-public` on `@nessie/api`
+(consenting actor capture, cold publisher proof and stale publication races),
+`test:enterprise-sso` on `@nessie/worker` (original CRM consent and queue retry),
+and the `@nessie/website-chat` typecheck. The local headless `shots` command checks
+390/1280 rendering and the real widget transport's product-owned responder label.
+
+The local `pnpm --filter @nessie/admin test:e2e:identity-readers` journey renders
+unavailable canonical people in the existing mailbox picker at 390 and 1280 px,
+refuses an unidentifiable ownership recipient, and checks public contact/signup
+forms and their embed previews using product-owned branding. It captures durable
+screenshots and checks overflow and browser errors. It never runs in CI.
+Private mailbox admission uses the existing API `test:private-mailboxes` gate.
+
+- UOA worker identity readers — `DATABASE_URL=… pnpm exec turbo run test:uoa-worker-readers test:enterprise-sso --filter=@nessie/worker`: original-proof app offers and handoffs, injected canonical person names, DeepCRM labels, card transcripts, and product-owned public form mail labels. Run against an isolated migrated database.
+Clients roster or assignment authority changes use `@nessie/api test:comms-start`, including the current selected-team people regression and PostgreSQL overview/start/send claim flows. Bound fixtures must supply app-owned identity directory and display resolvers; no mirrored profile or organization membership may authorize assignment.

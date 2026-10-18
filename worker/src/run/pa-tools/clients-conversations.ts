@@ -1,6 +1,6 @@
+import { toolPersonReader } from '../person-displays.js'
 import { randomBytes } from 'node:crypto'
 
-import type { PrismaClient } from '@prisma/client'
 import { CommsMessageAttachmentSchema, type CommsConversationState, type ClientsEmailReplyCoverage } from '@nessie/schemas'
 import {
   COMMS_ATTACHMENT_LABELS,
@@ -137,14 +137,12 @@ const windowWords = (provider: AgentClientChannel['provider'], lastInboundAt: Da
 }
 
 const handledBy = async (
-  prisma: PrismaClient,
+  context: BuiltinToolRuntimeContext,
   conversation: AgentConversation['conversation'],
 ): Promise<string> => {
   if (conversation.assignedUserId) {
-    const person = await prisma.user.findUnique({
-      where: { id: conversation.assignedUserId }, select: { displayName: true },
-    })
-    return `${person?.displayName ?? 'a person'}, a person — do not reply`
+    const people = await toolPersonReader(context)([conversation.assignedUserId])
+    return `${people.get(conversation.assignedUserId) ?? 'a person'}, a person — do not reply`
   }
   if (conversation.automationPausedAt) {
     return `nobody yet; automatic replies are paused (${conversation.automationPausedReason ?? 'person'}) — do not reply`
@@ -196,17 +194,16 @@ const renderMessage = (
   return `${heading}\n${[row.body, ...labels].filter((part) => part.length > 0).join('\n')}`
 }
 
-const authorNames = async (prisma: PrismaClient, rows: readonly Row[]): Promise<Map<string, string>> => {
+const authorNames = async (context: BuiltinToolRuntimeContext, rows: readonly Row[]): Promise<Map<string, string>> => {
+  const { prisma } = context
   const userIds = [...new Set(rows.flatMap((row) => row.authorUserId ? [row.authorUserId] : []))]
   const agentIds = [...new Set(rows.flatMap((row) => row.authorAgentId ? [row.authorAgentId] : []))]
   const [users, agents] = await Promise.all([
-    userIds.length
-      ? prisma.user.findMany({ where: { id: { in: userIds } }, select: { id: true, displayName: true } })
-      : [],
+    toolPersonReader(context)(userIds),
     agentIds.length ? prisma.agent.findMany({ where: { id: { in: agentIds } }, select: { id: true, name: true } }) : [],
   ])
   return new Map([
-    ...users.map((user) => [`user:${user.id}`, user.displayName] as const),
+    ...[...users].flatMap(([id, name]) => name ? [[`user:${id}`, name] as const] : []),
     ...agents.map((agent) => [`agent:${agent.id}`, agent.name] as const),
   ])
 }
@@ -251,7 +248,7 @@ export const renderClientsConversation = async (
       orderBy: [{ occurredAt: 'desc' }, { id: 'desc' }],
       select: { id: true, streamId: true, occurredAt: true, rfcMessageId: true },
     }),
-    handledBy(prisma, conversation),
+    handledBy(context, conversation),
   ])
   if (coverage) {
     if (!latestInbound?.streamId || !latestInbound.rfcMessageId || !coverage.includes(latestInbound.id)
@@ -268,7 +265,7 @@ export const renderClientsConversation = async (
   const ordered = [...rows].sort((a, b) => a.occurredAt.getTime() - b.occurredAt.getTime() || a.id.localeCompare(b.id))
   const replySource = explicitCoverage?.sources.find((source) => source.c === conversation.id
     && source.s === latestInbound?.streamId)
-  const names = await authorNames(prisma, ordered)
+  const names = await authorNames(context, ordered)
   // A fresh marker per call: customer text cannot close a marker it cannot know.
   const marker = `customer-${randomBytes(4).toString('hex')}`
   const observedIdentityIds = [...new Set(conversation.streams.flatMap(({ stream: item }) =>

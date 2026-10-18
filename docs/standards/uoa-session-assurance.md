@@ -247,3 +247,38 @@ health state. Workflow recovery loads its persisted original execution context;
 it does not reconstruct a human from starter identifiers or a current login.
 Nonhuman mailbox delivery requires its explicit machine purpose and exact agent
 binding; structural workflow service execution is limited to its own installation.
+
+
+Website-chat CRM consent and welcome publication capture only the exact current
+human's stable scope and custody identifier. Changing the welcome captures the
+editing person's own proof; removing the widget clears both grants. CRM calls
+recheck the original proof before every operation and consume its receipt for
+local link publication. Missing legacy consent pauses the queued capture instead
+of borrowing a newer login. Cold welcome translations prepare the recorded
+publisher and consume the same receipt before caching; existing public copy
+remains public product content. Public responder branding uses the endpoint's
+product-owned label, exposed as `responder.displayName`, without a human roster.
+
+Standing machine policies prepare the immutable author origin before resolving a candidate and retain that same process-local admission receipt through the binding transaction. Bound policies do not require a local membership projection; the live selected-team decision supplies current authority. Missing or denied original custody refuses the bind without replacing it with a later login.
+
+Agent handoff and app connection offers retain the requesting person's original
+prepared actor. They consume that receipt inside the write transaction and use
+its canonical organization role. Bound organizations do not require a copied
+local membership row; a serialized actor, a replacement login or an expired
+receipt cannot authorize the write.
+
+Consumer readiness is acknowledged from the Nessie deployment with
+`pnpm uoa:revocations:ready`, using its installed `UOA_REVOCATION_KEYS` keyring,
+`UOA_REVOCATION_READY_KEY_ID`, and the one-use
+`UOA_REVOCATION_READY_CHALLENGE` supplied by UOA registration. The command also
+requires the deployment's normal UOA connection/signing settings. It submits
+the domain-bound HMAC and fixed version-one receiver capabilities; it never
+prints or sends the delivery secret. A strict matching UOA acknowledgement is
+required for success. This machine operation creates no billing entitlement
+and enables no organization's SSO policy.
+Clients assignment, channel sending and dashboard people use the same app-owned selected-team directory and live person-display resolver. Bound rosters materialize only stable product references and never join local organization membership or profile mirrors. Every sending authorization callback reads the current roster; unavailable names remain nullable display data.
+
+Ticket publication computes its prospective audience from the exact selected-team current roster, read as the original admitted author. Product visibility checks receive only each reader’s verified membership facts and stable reference; they never carry the author’s UOA identity or private admission receipt as another person. Missing original proof pauses the operation; local-mode audiences are restricted to active unbound people in that team.
+
+Ticket reminder cancellation and ticket-trigger settings consume the current request's original admission before board permissions. Bound administrators need no local
+membership mirror; another team or an expired receipt remains inaccessible.

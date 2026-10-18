@@ -97,3 +97,34 @@ test('durable grant captures omit roles and cannot borrow a later sign-in', () =
   assert.equal(matchesCapturedHumanAuthority(captured, later), false)
   assert.equal(matchesCapturedHumanAuthority(null, actor), false)
 })
+
+
+test('standing policy author preserves original custody without a local membership projection', async () => {
+  const { prepareStandingPolicyAuthor } = await import('../src/executor-standing-policy-binding-checks.js')
+  const { consumeActorHumanAuthority } = await import('@nessie/runtime')
+  let checks = 0
+  const decision = { status: 'allowed' as const, recheckBy: new Date(Date.now() + 30_000), entitlements: {
+    kind: 'uoa' as const, organizationId: id, organizationRole: 'admin', teamIds: [id], teamRoles: {}, userId: id } }
+  const receipt = Object.freeze({}) as HumanAuthorityReceipt
+  const admission = Object.assign(async () => decision, {
+    prepare: async (scope: { uoaIdentity?: unknown }) => {
+      checks++
+      assert.deepEqual(scope.uoaIdentity, actor.actionContext.uoaIdentity)
+      return { decision, receipt }
+    }, consume: async () => decision,
+  }) as HumanAuthorityAdmission
+  const prisma = { team: { findFirst: async (query: { where: Record<string, unknown> }) => {
+    assert.equal('members' in query.where, false)
+    return { id }
+  } } } as unknown as PrismaClient
+  const input = { authorOrigin: { userId: id, organizationId: id, teamId: id,
+    uoaIdentity: actor.actionContext.uoaIdentity }, authorUserId: id, organizationId: id, projectId: id }
+  const deps = { humanAuthorityAdmission: admission, ticketInFlow: async () => true,
+    canEditBoard: async (check: { isOrganizationAdmin?: boolean }) => check.isOrganizationAdmin === true }
+  const prepared = await prepareStandingPolicyAuthor(prisma, input, deps)
+  assert.ok(prepared)
+  assert.equal((await consumeActorHumanAuthority(prisma, prepared)).status, 'allowed')
+  assert.equal((await consumeActorHumanAuthority(prisma, JSON.parse(JSON.stringify(prepared)))).status, 'expired')
+  assert.equal(await prepareStandingPolicyAuthor(prisma, { ...input, authorUserId: 'different-person' }, deps), null)
+  assert.equal(checks, 1)
+})

@@ -1,6 +1,5 @@
-import { projectOwningTeamId } from '@nessie/db'
 import type { PrismaClient } from '@prisma/client'
-import { AuthorizedActionContextSchema, type RunExecuteJobPayload } from '@nessie/schemas'
+import type { RunExecuteJobPayload } from '@nessie/schemas'
 
 import { resolveExecutorAvailabilityCandidates } from './executor-availability-resolution.js'
 import { bindExecutorCandidateBundleInTransaction } from './executor-binding.js'
@@ -127,12 +126,7 @@ const bindAfterChecks = async (
   const executorId = record.executorId
   // The author is the person the candidate is made for. The binder alone
   // stands in for them, and only to ask for this one machine.
-  const authorContext = AuthorizedActionContextSchema.parse({
-    actionContext: { requestId: `standing-policy:${policy.id}:${run.runId}` },
-    actor: { actorId: policy.authorUserId, actorType: 'user' },
-    tenant: { organizationId: record.organizationId,
-        teamId: await projectOwningTeamId(prisma, record.projectId) ?? undefined },
-  })
+  const authorContext = policy.authorContext
   try {
     const availability = await resolveExecutorAvailabilityCandidates(prisma, authorContext, {
       agentId: record.agentId,
@@ -147,6 +141,7 @@ const bindAfterChecks = async (
     const bindingIds = await prisma.$transaction(async (tx) => {
       const bound = await bindExecutorCandidateBundleInTransaction(tx, {
         actorUserId: policy.authorUserId,
+        actorContext: authorContext,
         candidateHandle: candidate.handle,
         operationKeys: [...EXECUTOR_LOCAL_APPS_OPERATION_KEYS],
         runId: run.runId,
