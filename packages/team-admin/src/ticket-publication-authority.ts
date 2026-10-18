@@ -1,6 +1,6 @@
 import type { Prisma, PrismaClient } from '@prisma/client'
 import { projectOwningTeamId } from '@nessie/db'
-import { resolvePrivateTicketWorkAuthority, type PrivateTicketWorkAuthority } from '@nessie/runtime'
+import { resolvePrivateTicketWorkAuthority, type PrivateTicketWorkAuthority, type PrivateTicketOwnerGrant } from '@nessie/runtime'
 import { linearIssueDestination, linearIssueRouteMatches, parseLinearBoardConfig,
   type FrozenTicketCommentPublication } from '@nessie/schemas'
 
@@ -60,7 +60,7 @@ export const loadTicketPublicationDestination = async (
 /** Used for preview, approval, consumption and each external effect. */
 export const assertLiveTicketPublication = async (
   prisma: PrismaClient | Prisma.TransactionClient, draft: FrozenTicketCommentPublication,
-  input: { runId?: string; mode?: 'read' | 'mutate' | 'resume' } = {},
+  input: { runId?: string; mode?: 'read' | 'mutate' | 'resume'; ownerGrant?: PrivateTicketOwnerGrant } = {},
 ): Promise<PrivateTicketWorkAuthority> => {
   const runId = input.runId ?? draft.runId
   if (runId !== draft.runId) {
@@ -74,7 +74,7 @@ export const assertLiveTicketPublication = async (
     organizationId: draft.organizationId, agentId: draft.agentId, runId,
     threadId: draft.threadId, ticketWorkId: draft.ticketWorkId, taskId: draft.ticketId,
     mode: input.mode ?? 'mutate',
-  })
+  }, { ownerGrant: input.ownerGrant })
   if (!authority || authority.ownerUserId !== draft.ownerUserId || authority.teamId !== draft.teamId
     || authority.projectId !== draft.projectId || authority.boardId !== draft.boardId
     || authority.triggerId !== draft.triggerId) throw ticketPublicationRefused()

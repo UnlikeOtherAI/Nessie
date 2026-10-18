@@ -1,3 +1,4 @@
+import type { HumanAuthorityAdmission } from '@nessie/runtime'
 import { Prisma, type PrismaClient } from '@prisma/client'
 import {
   TICKET_WORK_SESSION_TOPIC, TICKET_WORK_SWEEP_TOPIC, TICKET_WORK_THREAD_MESSAGE_TOPIC,
@@ -25,7 +26,9 @@ type LostJob = { id: string; topic: string; payload: unknown }
  * is marked recovered first, so a dispatch that throws again is not retried
  * every minute for a day.
  */
-export const recoverLostTicketJobs = async (prisma: PrismaClient, now: Date, limit = 20): Promise<number> => {
+export const recoverLostTicketJobs = async (
+  prisma: PrismaClient, now: Date, limit = 20, humanAuthorityAdmission?: HumanAuthorityAdmission,
+): Promise<number> => {
   const since = new Date(now.getTime() - LOST_JOB_HORIZON_MS)
   const jobs = await prisma.$queryRaw<LostJob[]>(Prisma.sql`
     SELECT id::text AS id, topic, payload FROM queue_jobs
@@ -50,12 +53,15 @@ export const recoverLostTicketJobs = async (prisma: PrismaClient, now: Date, lim
     if (claimed.length === 0) continue
     try {
       if (job.topic === TRIGGER_TICKET_DISPATCH_TOPIC) {
-        await dispatchTicketEvent(prisma, TriggerTicketDispatchJobPayloadSchema.parse(job.payload))
+        await dispatchTicketEvent(prisma, TriggerTicketDispatchJobPayloadSchema.parse(job.payload),
+          { humanAuthorityAdmission })
       } else if (job.topic === TICKET_WORK_SESSION_TOPIC) {
         // A session's wake decides once per report of it, by its own key.
-        await dispatchTicketWorkSession(prisma, TicketWorkSessionJobPayloadSchema.parse(job.payload))
+        await dispatchTicketWorkSession(prisma, TicketWorkSessionJobPayloadSchema.parse(job.payload),
+          { humanAuthorityAdmission })
       } else {
-        await dispatchTicketThreadMessage(prisma, TicketWorkThreadMessageJobPayloadSchema.parse(job.payload))
+        await dispatchTicketThreadMessage(prisma, TicketWorkThreadMessageJobPayloadSchema.parse(job.payload),
+          { humanAuthorityAdmission })
       }
       recovered += 1
     } catch (error) {
@@ -67,7 +73,7 @@ export const recoverLostTicketJobs = async (prisma: PrismaClient, now: Date, lim
 
 export const runTicketWorkSweep = async (
   prisma: PrismaClient,
-  input: { now?: Date; limit?: number; machinesOnly?: boolean } = {},
+  input: { now?: Date; limit?: number; machinesOnly?: boolean; humanAuthorityAdmission?: HumanAuthorityAdmission } = {},
 ): Promise<void> => {
   const take = input.limit ?? 200
   for (let after: string | null = null; ;) {
@@ -86,7 +92,9 @@ export const runTicketWorkSweep = async (
     if (records.length < take) break
     after = records[records.length - 1]!.id
   }
-  if (!input.machinesOnly) await recoverLostTicketJobs(prisma, input.now ?? new Date())
+  if (!input.machinesOnly) {
+    await recoverLostTicketJobs(prisma, input.now ?? new Date(), 20, input.humanAuthorityAdmission)
+  }
 }
 
 /**

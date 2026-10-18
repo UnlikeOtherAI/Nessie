@@ -201,7 +201,8 @@ subscribe(
 subscribe(
   RUN_AUTO_CONTINUATION_TOPIC,
   async (job) => {
-    await startAutoContinuation(prisma, RunAutoContinuationJobPayloadSchema.parse(job.payload))
+    await startAutoContinuation(prisma, RunAutoContinuationJobPayloadSchema.parse(job.payload),
+      deps.humanAuthorityAdmission)
   },
   { signal: abortSignal },
 )

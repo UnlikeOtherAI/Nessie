@@ -97,3 +97,23 @@ test('run routing scope is checked before loading agent or conversation content'
     { ...actor, actionContext: { ...actor.actionContext, agentId: other } },
   ]) await assert.rejects(assertHumanRunScope(db, id, changed), HumanAuthorityDeferredError)
 })
+
+test('reminder machine admission requires immutable explicit machine provenance, never a legacy run lookup', async () => {
+  const actor = () => AuthorizedActionContextSchema.parse({ actor: { actorType: 'agent', actorId: id },
+    tenant: { organizationId: id, teamId: id }, actionContext: { requestId: 'reminder-original',
+      purpose: 'agent.reminder', threadId: id, machinePurpose: 'agent.reminder', machineSourceId: id } })
+  let source: unknown = null
+  const prisma = {
+    agentReminder: { findFirst: async () => ({ id, authorizationOrigin: source }) },
+  } as unknown as PrismaClient
+  for (const denied of [null, { kind: 'human', origin: { userId: id, organizationId: id, teamId: id } }]) {
+    source = denied
+    await assert.rejects(createWorkerHumanAuthority({ prisma }, actor())(), HumanAuthorityDeferredError)
+  }
+  source = { kind: 'machine', purpose: 'agent.reminder' }
+  assert.deepEqual(await createWorkerHumanAuthority({ prisma }, actor())(), { status: 'machine' })
+  const legacy = actor()
+  delete legacy.actionContext.machinePurpose
+  delete legacy.actionContext.machineSourceId
+  await assert.rejects(createWorkerHumanAuthority({ prisma, runId: id }, legacy)(), HumanAuthorityDeferredError)
+})
