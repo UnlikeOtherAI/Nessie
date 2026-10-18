@@ -1,3 +1,4 @@
+import type { PushAuthorityDeps } from './push-recipient-authority.js'
 import type { PrismaClient } from '@prisma/client'
 import {
   issueCallActionToken,
@@ -28,7 +29,7 @@ export type CallRingDispatchPrisma = PushDeliveryPrisma & Pick<
   'call' | 'channelMember' | 'organizationMember' | 'user'
 >
 
-export type CallRingDispatchDeps = {
+export type CallRingDispatchDeps = PushAuthorityDeps & {
   authSecret: string
   encryptionKeyRing: import('@nessie/runtime').EncryptionKeyRingInput
   now?: () => Date
@@ -46,6 +47,7 @@ type CallPushContext = {
   organizationId: string
   revision: number
   ringExpiresAt: Date | null
+  startedByUserId: string
   startedByDisplayName: string
   status: string
   inviteState: string
@@ -68,15 +70,18 @@ const loadCallPushContext = async (
       meetingUri: true,
       revision: true,
       ringExpiresAt: true,
-      startedBy: { select: { displayName: true } },
+      startedBy: { select: { id: true } },
       status: true,
     },
   })
   if (!call) return null
   const [invite] = call.invites
   if (!invite || call.invites.length !== 1) return null
+  const organization = await prisma.organization.findUnique({ where: { id: call.channel.organizationId },
+    select: { externalOrgId: true } })
+  if (!organization) return null
   const [membership, channelMembership, user] = await Promise.all([
-    prisma.organizationMember.findFirst({
+    organization.externalOrgId ? Promise.resolve(true) : prisma.organizationMember.findFirst({
       where: {
         deactivatedAt: null,
         organizationId: call.channel.organizationId,
@@ -100,7 +105,8 @@ const loadCallPushContext = async (
     organizationId: call.channel.organizationId,
     revision: call.revision,
     ringExpiresAt: call.ringExpiresAt,
-    startedByDisplayName: call.startedBy.displayName,
+    startedByUserId: call.startedBy.id,
+    startedByDisplayName: '',
     status: call.status,
     inviteState: invite.state,
     userId: input.userId,
@@ -171,6 +177,8 @@ const deliver = async (
   const { apnsCreds, fcmCreds } = await loadPushCredentials(deps)
   if (!apnsCreds && !fcmCreds && !deps.webPush) return emptySummary()
   return deliverToRecipients({
+    humanAuthorityAdmission: deps.humanAuthorityAdmission,
+    personDisplays: deps.personDisplays,
     apnsCreds,
     bypassSurfaceSuppression: true,
     deepLinkUrl: ringPath(context),
@@ -190,7 +198,13 @@ const deliver = async (
     recipientIds: [context.userId],
     retryDelayMs: deps.retryDelayMs ?? defaultPushRetryDelayMs,
     ...(deps.senders ? { senders: deps.senders } : {}),
-    surface: { kind: 'ops_usage' },
+    surface: { kind: 'channel', channelId: context.channelId, threadId: '', rootMessageId: null },
+    ...(kind === 'ring' ? { payloadForRecipient: async (recipient, current, locale) => ({ ...current,
+      body: formatPushCopy(locale, 'incomingCallBody', {
+        actor: await recipient.personName(context.startedByUserId) ?? formatPushCopy(locale, 'someone'),
+        channel: context.channelLabel,
+      }),
+    }) } : {}),
     ...(deps.webPush ? { webPush: deps.webPush } : {}),
     ...(webPayload ? { webPayload } : {}),
   })

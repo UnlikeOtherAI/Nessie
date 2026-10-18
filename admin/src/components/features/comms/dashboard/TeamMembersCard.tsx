@@ -1,3 +1,4 @@
+import { userDisplayLabel } from '../../../../lib/user-display-label'
 import type { UseQueryResult } from '@tanstack/react-query'
 import type { CommsOverviewTeam, CommsOverviewTeamMember } from '@nessie/schemas'
 import { useTranslation } from 'react-i18next'
@@ -95,7 +96,7 @@ export const TeamMembersCard = ({
                 key={member.uoaSub ?? member.userId ?? member.label}
               >
                 <UserAvatar
-                  displayName={member.label}
+                  displayName={userDisplayLabel(member.label)}
                   showPresence={Boolean(member.userId)}
                   size={36}
                   token={token}
@@ -103,7 +104,7 @@ export const TeamMembersCard = ({
                   userId={member.userId ?? undefined}
                 />
                 <div className="min-w-0 flex-1">
-                  <div className="truncate text-sm font-semibold text-[color:var(--tx)]">{member.label}</div>
+                  <div className="truncate text-sm font-semibold text-[color:var(--tx)]">{userDisplayLabel(member.label)}</div>
                   {member.openAssigned > 0 && openPath ? (
                     <Link className="block truncate text-[13px] text-[color:var(--tx3)] hover:underline" to={openPath}>
                       {t('dashboard.members.open', { count: member.openAssigned })}

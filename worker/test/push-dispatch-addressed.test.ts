@@ -38,6 +38,7 @@ for (const visibility of ['public', 'private'] as const) {
         { id: 't3', userId: 'u3', token: 'tok-u3', platform: 'ios' as const },
       ],
       secrets: [apnsSecret()],
+      message: { agent: { name: 'DeepWater' }, agentId: 'deepwater-agent', basisScopes: [], user: null },
       channel: { label: 'Research', systemChannelType: null, type: 'standard', visibility },
       deleted: [],
     } as FakeState
@@ -92,8 +93,8 @@ const restrictedState = (preferences: unknown) => ({
   deleted: [],
   members: [member('requester')],
   message: {
-    agent: null,
-    agentId: null,
+    agent: { name: 'DeepWater' },
+    agentId: 'deepwater-agent',
     basisScopes: [{ scopeId: 'channel-1', scopeType: 'channel' }],
     user: null,
   },

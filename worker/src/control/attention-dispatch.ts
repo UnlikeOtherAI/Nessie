@@ -1,8 +1,6 @@
+import type { PushAuthorityDeps } from './push-recipient-authority.js'
 import type { PrismaClient } from '@prisma/client'
-import { resolveKnowledgeSpaceTeamId } from '@nessie/db'
-import { canReadKnowledgePageVersion, canReadSpace, loadSpaceViewer } from '@nessie/knowledge'
 import { type AttentionDispatchJobPayload } from '@nessie/schemas'
-import { resolveDisclosureViewer, resolveLiveEntitlements } from '@nessie/runtime'
 import type { PushPayload, WebPushCredentials } from '@nessie/push'
 
 import { shouldSuppressPushForPreferences } from './push-preferences.js'
@@ -23,7 +21,7 @@ export type AttentionDispatchPrisma = PushDeliveryPrisma & PushBadgePrisma & Pic
   | 'productAccountLink' | 'projectMember' | 'team' | 'userAlert'
 >
 
-export type AttentionDispatchDeps = {
+export type AttentionDispatchDeps = PushAuthorityDeps & {
   encryptionKeyRing: import('@nessie/runtime').EncryptionKeyRingInput
   now?: () => Date
   prisma: AttentionDispatchPrisma
@@ -40,17 +38,21 @@ const isActiveMember = async (
   prisma: AttentionDispatchPrisma,
   organizationId: string,
   userId: string,
-): Promise<boolean> => Boolean(await prisma.organizationMember.findFirst({
-  where: { organizationId, userId, deactivatedAt: null },
-  select: { id: true },
-}))
+): Promise<boolean> => {
+  const organization = await prisma.organization.findUnique({ where: { id: organizationId },
+    select: { externalOrgId: true } })
+  // Candidate selection only. Bound recipients are admitted per endpoint.
+  return Boolean(organization && (organization.externalOrgId || await prisma.organizationMember.findFirst({
+    where: { organizationId, userId, deactivatedAt: null }, select: { id: true },
+  })))
+}
 
 const resolveAttention = async (
   prisma: AttentionDispatchPrisma,
   payload: AttentionDispatchJobPayload,
 ): Promise<{
   alert: AttentionAlert
-  body: string
+  personUserId: string | null
   bodyCopyKey: PushCopyKey
   copyValues: Record<string, string | number>
   collapseId: string
@@ -67,12 +69,11 @@ const resolveAttention = async (
   const alert = await prisma.userAlert.findFirst({
     where: { id: payload.alertId, readAt: null },
     include: {
-      actorUser: { select: { displayName: true } },
       call: {
         select: {
           channel: { select: { id: true, label: true } },
           id: true,
-          startedBy: { select: { displayName: true } },
+          startedBy: { select: { id: true } },
         },
       },
       knowledgePage: {
@@ -98,12 +99,11 @@ const resolveAttention = async (
       select: { id: true },
     })
     if (!projectMembership) return null
-    const assigner = alert.actorUser?.displayName ?? 'Someone'
-    const copyValues: Record<string, string | number> = { actor: assigner }
+    const copyValues: Record<string, string | number> = { actor: formatPushCopy('en-GB', 'someone') }
     if (alert.task.title) copyValues.title = alert.task.title
     return {
       alert,
-      body: alert.task.title ? `${assigner} assigned “${alert.task.title}” to you` : `${assigner} assigned work to you`,
+      personUserId: alert.actorUserId,
       bodyCopyKey: alert.task.title ? 'workAssignedBody' : 'workAssignedUntitledBody',
       copyValues,
       collapseId: `task:${alert.task.id}`,
@@ -119,57 +119,17 @@ const resolveAttention = async (
   if (alert.kind === 'knowledge_published') {
     const page = alert.knowledgePage
     if (!page || !alert.projectId || page.status !== 'published' || page.deletedAt || page.organizationId !== alert.organizationId) return null
-    // A background delivery has no request identity, so it is the one explicit
-    // stored-identity revalidation path. It still calls fresh UOA `/org/me`;
-    // revocation suppresses the title-bearing notification before delivery.
-    const accessPrisma = prisma as unknown as PrismaClient
-    const liveEntitlements = await resolveLiveEntitlements(accessPrisma, {
-      allowStoredIdentity: true,
-      organizationId: alert.organizationId,
-      userId: alert.userId,
+    const projectMembership = await prisma.projectMember.findFirst({
+      where: { projectId: page.projectId, userId: alert.userId }, select: { id: true },
     })
-    // The page is its space's team's; it is read inside that team.
-    const teamId = await resolveKnowledgeSpaceTeamId(accessPrisma, {
-      organizationId: alert.organizationId,
-      spaceId: page.spaceId,
-    })
-    const [projectMembership, viewer, disclosureViewer, versions] = await Promise.all([
-      prisma.projectMember.findFirst({
-        where: { projectId: page.projectId, userId: alert.userId },
-        select: { id: true },
-      }),
-      loadSpaceViewer(accessPrisma, alert.organizationId, { actorId: alert.userId, actorType: 'user' }, {
-        liveEntitlements,
-        teamId,
-      }),
-      resolveDisclosureViewer(accessPrisma, alert.organizationId, alert.userId, {
-        allowStoredUoaIdentity: true,
-        liveEntitlements,
-        teamId,
-      }),
-      prisma.knowledgePageVersion.findMany({
-        where: { pageId: page.id },
-        select: {
-          basisScopes: { select: { scopeId: true, scopeType: true } },
-          disclosureSources: { select: { sourceAuthorUserId: true, sourceChannelId: true } },
-        },
-      }),
-    ])
-    const readable = canReadSpace({
-      ...page.space,
-      memberAgentIds: [],
-      memberUserIds: page.space.members.flatMap((member) => member.userId ? [member.userId] : []),
-    }, viewer)
-    if (!readable || !versions.every((version) => canReadKnowledgePageVersion(version, disclosureViewer))) return null
-    const publisher = alert.actorUser?.displayName ?? 'Someone'
     const projectDestination = projectMembership
       ? `/projects/${page.projectId}/docs?spaceId=${page.spaceId}&pageId=${page.id}`
       : `/knowledge-base?spaceId=${page.spaceId}&pageId=${page.id}`
     return {
       alert,
-      body: `${publisher} published “${page.title}”`,
+      personUserId: alert.actorUserId,
       bodyCopyKey: 'knowledgePublishedBody',
-      copyValues: { actor: publisher, title: page.title },
+      copyValues: { actor: formatPushCopy('en-GB', 'someone'), title: page.title },
       collapseId: `knowledge:${page.id}`,
       preferences: alert.user.preferences,
       preferenceKind: 'publishedKnowledge',
@@ -185,9 +145,9 @@ const resolveAttention = async (
     if (!call || !alert.channelId || !alert.threadId) return null
     return {
       alert,
-      body: `${call.startedBy.displayName} called in ${call.channel.label}`,
+      personUserId: call.startedBy.id,
       bodyCopyKey: 'missedCallBody',
-      copyValues: { actor: call.startedBy.displayName, channel: call.channel.label },
+      copyValues: { actor: formatPushCopy('en-GB', 'someone'), channel: call.channel.label },
       collapseId: `call:${call.id}`,
       preferences: alert.user.preferences,
       preferenceKind: 'incomingCalls',
@@ -221,12 +181,14 @@ export const handleAttentionDispatch = async (
   })
   const notification: PushPayload = {
     badge,
-    body: resolved.body,
+    body: formatPushCopy('en-GB', resolved.bodyCopyKey, resolved.copyValues),
     collapseId: resolved.collapseId,
     data: { alertId: resolved.alert.id, kind: resolved.alert.kind, url: resolved.url },
     title: resolved.title,
   }
   return deliverToRecipients({
+    humanAuthorityAdmission: deps.humanAuthorityAdmission,
+    personDisplays: deps.personDisplays,
     apnsCreds,
     fcmCreds,
     ...(deps.senders ? { senders: deps.senders } : {}),
@@ -239,9 +201,17 @@ export const handleAttentionDispatch = async (
     now: deps.now ?? (() => new Date()),
     organizationId: resolved.alert.organizationId,
     payload: notification,
+    knowledgePageId: resolved.alert.knowledgePageId,
+    payloadForRecipient: async (recipient, current, locale) => ({ ...current,
+      body: formatPushCopy(locale, resolved.bodyCopyKey, { ...resolved.copyValues,
+        actor: resolved.personUserId ? await recipient.personName(resolved.personUserId)
+          ?? formatPushCopy(locale, 'someone') : formatPushCopy(locale, 'someone'),
+      }),
+    }),
     payloadForLocale: (locale) => ({
       ...notification,
-      body: formatPushCopy(locale, resolved.bodyCopyKey, resolved.copyValues),
+      body: formatPushCopy(locale, resolved.bodyCopyKey, { ...resolved.copyValues,
+        actor: formatPushCopy(locale, 'someone') }),
       title: formatPushCopy(locale, resolved.titleCopyKey),
     }),
     prisma: deps.prisma,

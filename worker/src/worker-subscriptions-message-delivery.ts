@@ -30,6 +30,8 @@ subscribe(
     await handlePushDispatch(
       {
         prisma,
+        humanAuthorityAdmission: deps.humanAuthorityAdmission,
+        personDisplays: deps.personDisplays,
         encryptionKeyRing,
         ...(webPushCreds ? { webPush: webPushCreds } : {}),
       },

@@ -1,3 +1,4 @@
+import { userDisplayLabel } from '../../../../lib/user-display-label'
 import type { UseQueryResult } from '@tanstack/react-query'
 import type { CommsOverviewQueue, CommsOverviewQueueRow, CommsOverviewQueueTab } from '@nessie/schemas'
 import { ArrowDownLeft, ArrowUpRight, Clock, UserRound } from 'lucide-react'
@@ -80,13 +81,14 @@ const QueueRow = ({ now, row }: { now: number; row: CommsOverviewQueueRow }) => 
         <span className="flex max-w-full items-center gap-1.5 text-[13px] text-[color:var(--tx2)]">
           {row.assignee ? (
             <UserAvatar
-              displayName={row.assignee.label} showPresence size={20} token={token} userId={row.assignee.userId}
+              displayName={userDisplayLabel(row.assignee.label)} showPresence size={20}
+              token={token} userId={row.assignee.userId}
             />
           ) : (
             <UserRound aria-hidden="true" className="h-4 w-4 shrink-0 text-[color:var(--tx3)]" strokeWidth={1.8} />
           )}
           {/* A phone keeps the picture and leaves the room to the message. */}
-          <span className="sr-only sm:not-sr-only sm:truncate">{row.assignee?.label || t('reader.unassigned')}</span>
+          <span className="sr-only sm:not-sr-only sm:truncate">{row.assignee ? userDisplayLabel(row.assignee.label) : t('reader.unassigned')}</span>
         </span>
       </div>
     </Link>

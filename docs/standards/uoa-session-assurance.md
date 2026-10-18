@@ -291,3 +291,16 @@ membership mirror; another team or an expired receipt remains inaccessible.
 Computer-only execution prepares the immutable binding source independently from the agent's general tool identity. All bindings exposed by an attempt must agree on the same original human, organization, selected team and custody reference. Conversation leases carry the creating launch bindings' proof; newer messages cannot replace it. Reminder machine rebinds use the completed creating bindings' saved source. Availability happens before locks and binding/command fences consume the same receipt under their transaction. Missing or mixed origins withhold computer access; an upstream outage preserves work for retry.
 
 Ticket event authors and document editors are projected from the same selected-team roster read as the original configured authorizer. The snapshot is attempt-local, bounded and subject-keyed; profile labels and roles are never written back to product principals. Each page consumes the same absolute-deadline grant, and effect transactions consume it again. Reader permission checks receive only canonical membership facts, not the authorizer's custody or actor carrier. Missing resolver, unreadable roster or a serialized grant cannot select a mirrored profile or local role.
+Native and browser notifications admit the original proof captured on each receiving
+endpoint before every provider attempt, including retries. They check current
+endpoint inactivity and registration both before and after remote admission;
+one expired endpoint cannot borrow a later login or another endpoint's proof.
+Dependency outages release the send claim and defer the same queued notification.
+A definitive refusal suppresses that endpoint without pruning another valid one.
+Provider failures prune only the exact registration that failed, preserving a
+concurrent renewal. Human labels come from the receiving person's bounded
+selected-team reader; global local badge totals are withheld from bound delivery.
+The source team's product grants and the durable message or knowledge disclosure
+basis are checked with that same recipient's canonical entitlement.
+
+Ticket delivery prepares the original authorizer before taking effect locks, then consumes the same grant against the transaction's custody rows. Work wakes, document events, thread events and reminders use the work record's saved origin. Authority outages defer delivery without spending its ordinary retry budget; missing or revoked original grants use the existing reauthorization health state. Private publication staging and continuation consume a separate narrow owner grant, leaving the agent's effective actor unchanged. Source-provider credentials require their own independent authorization.
