@@ -600,3 +600,9 @@ UOA custody and admission with zero local membership rows, immutable run
 references, source changes before consumption, knowledge provisioning rollback,
 and independent owner action capture. The broader protocol and recovery suite
 remains `test:deepwater-research` on runtime, MCP-manage, worker and API.
+
+`test:sso-db-fixtures` on `@nessie/worker` covers the local principal, original
+run capture and canonical person-reader wiring in legacy card, CFO, Designer,
+memory, message-history, website-chat and workflow database fixtures. Run through Turbo
+with an isolated migrated `DATABASE_URL`; final worker verification still runs
+both complete database shards through `scripts/ci-tests.mjs`.

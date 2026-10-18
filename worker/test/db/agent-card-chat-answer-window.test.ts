@@ -3,6 +3,9 @@ import { randomUUID } from 'node:crypto'
 
 import { PrismaClient } from '@prisma/client'
 import { resolveDisclosureViewer } from '@nessie/runtime'
+import { createLivePersonDisplayResolver } from '@nessie/team-admin'
+import { createWorkerPersonReader } from '../../src/run/person-displays.js'
+import { prepareLocalFixtureActor } from '../../test-harness/local-human-authority.js'
 
 import { createConsumedSourceSink } from '../../src/run/execute/disclosure-basis.js'
 import { loadConversation } from '../../src/run/execute/prompt.js'
@@ -93,9 +96,16 @@ runDatabaseTest('a continuation reads the chat message that answered its card, i
       threadId: thread.id, userId: person.id,
     })) })
 
-    const viewer = await resolveDisclosureViewer(prisma, organization.id, person.id, { teamId: team.id })
+    const sourceActor = await prepareLocalFixtureActor(prisma, {
+      actor: { actorId: person.id, actorType: 'user', roles: ['member'] },
+      actionContext: { requestId: randomUUID(), teamId: team.id },
+      tenant: { organizationId: organization.id, teamId: team.id },
+    })
+    const readPeople = createWorkerPersonReader(prisma, { actorContext: sourceActor,
+      organizationId: organization.id, teamId: team.id }, createLivePersonDisplayResolver())
+    const viewer = await resolveDisclosureViewer(prisma, organization.id, person.id, { teamId: team.id, sourceActor })
     const window = async (exchangeRootMessageId: string | undefined) => loadConversation(prisma, {
-      consumedSources: createConsumedSourceSink(),
+      consumedSources: createConsumedSourceSink(), sourceActor, readPeople,
       organizationId: organization.id,
       ...(exchangeRootMessageId ? { exchangeRootMessageId } : {}),
       threadId: thread.id,

@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
+import { prepareLocalFixtureActor } from '../../test-harness/local-human-authority.js'
 
 import { PrismaClient } from '@prisma/client'
 import { AGENT_DESIGNER_BLUEPRINT, PROJECT_MANAGER_BLUEPRINT, ensureGlobalAgentBootstrap } from '@nessie/team-admin'
@@ -116,7 +117,14 @@ const seed = async (prisma: PrismaClient, blueprint = AGENT_DESIGNER_BLUEPRINT) 
     teamId: team.id,
     userId: owner.id,
   })
+  const authorities = new Map(await Promise.all([owner, member].map(async person => [person.id,
+    await prepareLocalFixtureActor(prisma, {
+      actor: { actorId: person.id, actorType: 'user', roles: ['member'] },
+      actionContext: { effectiveUserId: person.id, requestId: randomUUID(), teamId: team.id },
+      tenant: { organizationId: organization.id, projectId: project.id, teamId: team.id },
+    })] as const)))
   return {
+    authorities,
     boardId: board.id,
     columns,
     crewId: crew.id,
@@ -143,15 +151,7 @@ type Seed = Awaited<ReturnType<typeof seed>>
 
 const buildContext = (prisma: PrismaClient, s: Seed, actingUserId: string): BuiltinToolRuntimeContext =>
   ({
-    actorContext: {
-      actionContext: {
-        effectiveUserId: actingUserId,
-        requestId: `designer-ticket-${randomUUID()}`,
-        teamId: s.teamId,
-      },
-      actor: { actorId: actingUserId, actorType: 'user', roles: ['member'] },
-      tenant: { organizationId: s.organizationId, projectId: s.projectId, teamId: s.teamId },
-    },
+    actorContext: s.authorities.get(actingUserId),
     agentId: s.designerAgentId,
     agentKind: 'shared',
     channel: { id: s.homeChannelId, organizationId: s.organizationId, owningTeamId: s.teamId, systemChannelType: 'system_agent' },
