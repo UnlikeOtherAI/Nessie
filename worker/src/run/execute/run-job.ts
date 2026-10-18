@@ -68,7 +68,7 @@ const runJobUnderFence = async (
   queueAttempt: QueueAttempt,
   options: { signal?: AbortSignal },
 ): Promise<void> => {
-  const assertHumanAuthority = createWorkerHumanAuthority(deps, payload.actorContext)
+  const assertHumanAuthority = createWorkerHumanAuthority({ ...deps, runId: payload.runId }, payload.actorContext)
   deps = { ...deps, assertHumanAuthority }
   const admitted = await admitRunJob(deps, payload, queueAttempt)
   if (!admitted) return

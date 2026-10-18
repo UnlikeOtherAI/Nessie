@@ -1,3 +1,4 @@
+import type { HumanAuthorityAdmission } from '@nessie/runtime'
 import type { PrismaClient } from '@prisma/client'
 import {
   ColumnEnteredTaskEventPayloadSchema,
@@ -46,6 +47,7 @@ import type { RetryContext } from './trigger-run.js'
  */
 
 export type TicketDispatchOptions = {
+  humanAuthorityAdmission?: HumanAuthorityAdmission
   seam?: TicketWorkSeam
   /** A retry of one failed delivery: only its trigger, reusing its row. */
   retry?: RetryContext & { triggerId: string }
@@ -279,7 +281,7 @@ export const dispatchTicketEvent = async (
     })
   const facts: TicketEventFacts = { ...event.facts, authorCanEditBoard }
   const columnsByBoard = new Map<string, { id: string; category: ColumnCategory }[]>()
-  const seam = options.seam ?? createTicketWorkSeam(prisma)
+  const seam = options.seam ?? createTicketWorkSeam(prisma, options.humanAuthorityAdmission)
   const retry = options.retry ? { retry: options.retry } : {}
 
   for (const row of triggers) {
@@ -312,13 +314,15 @@ export const dispatchTicketEvent = async (
       await settleStaleRetry(prisma, options.retry)
       continue
     }
-    const trigger: TicketWorkTrigger = {
+    let trigger: TicketWorkTrigger = {
       id: row.id,
       agentId: row.agentId,
       organizationId: job.organizationId,
       targetChannelId: row.targetChannelId,
       config: config.data,
     }
+    if (decision.kind !== 'skip' && seam.prepare) trigger = await seam.prepare({ trigger,
+      ...(decision.kind !== 'pickup' ? { workId: decision.workId } : {}) })
     const act = seamCall(seam, decision, trigger, event)
     await settle(prisma, { triggerId: row.id, event, decision, ...(act ? { act } : {}), ...retry })
   }
@@ -338,7 +342,7 @@ export const reattemptTicketTriggerDelivery = async (
     reuseDeliveryId: string
     triggerId: string
   },
-  options: Pick<TicketDispatchOptions, 'seam'> = {},
+  options: Pick<TicketDispatchOptions, 'seam' | 'humanAuthorityAdmission'> = {},
 ): Promise<void> => {
   const parsed = TicketTriggerDeliveryPayloadSchema.safeParse(input.payload)
   if (!parsed.success || !input.organizationId) {

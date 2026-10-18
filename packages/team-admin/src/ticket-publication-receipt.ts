@@ -1,3 +1,4 @@
+import type { PrivateTicketOwnerGrant } from '@nessie/runtime'
 import type { PrismaClient } from '@prisma/client'
 import type { FrozenTicketCommentPublication } from '@nessie/schemas'
 
@@ -21,7 +22,7 @@ export type TicketPublicationReceipt = {
 
 /** Neither a model-supplied draft nor the owner's identity substitutes for the real agent continuation. */
 export const assertConsumedTicketPublication = async (
-  prisma: PrismaClient, receipt: TicketPublicationReceipt,
+  prisma: PrismaClient, receipt: TicketPublicationReceipt, ownerGrant?: PrivateTicketOwnerGrant,
 ): Promise<FrozenTicketCommentPublication> => {
   const { row, approval, draft } = await loadTicketPublicationApproval(prisma, receipt)
   if (approval.status !== 'approved' || !approval.proofConsumedAt
@@ -33,15 +34,15 @@ export const assertConsumedTicketPublication = async (
     || !['staged', 'uploading', 'posting', 'posted', 'completed', 'unknown'].includes(row.state)) {
     throw ticketPublicationRefused()
   }
-  await assertLiveTicketPublication(prisma, draft, { runId: receipt.runId })
+  await assertLiveTicketPublication(prisma, draft, { runId: receipt.runId, ownerGrant })
   return draft
 }
 
 /** A second dispatch, including after an uncertain remote response, can never claim this publication again. */
 export const claimTicketPublication = async (
-  prisma: PrismaClient, receipt: TicketPublicationReceipt,
+  prisma: PrismaClient, receipt: TicketPublicationReceipt, ownerGrant?: PrivateTicketOwnerGrant,
 ): Promise<FrozenTicketCommentPublication> => {
-  const draft = await assertConsumedTicketPublication(prisma, receipt)
+  const draft = await assertConsumedTicketPublication(prisma, receipt, ownerGrant)
   const claimed = await prisma.ticketCommentPublication.updateMany({ where: {
     id: draft.publicationId, approvalId: receipt.approvalId, organizationId: draft.organizationId,
     teamId: draft.teamId, agentId: draft.agentId, taskId: draft.ticketId,

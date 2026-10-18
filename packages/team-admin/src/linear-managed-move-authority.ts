@@ -1,3 +1,4 @@
+import { privateTicketOwnerGrantForActor } from '@nessie/runtime'
 import type { Prisma, PrismaClient } from '@prisma/client'
 import { projectOwningTeamId } from '@nessie/db'
 import { resolveLiveEntitlementDecision, resolvePrivateTicketWorkAuthority, type ResolveLiveEntitlementsDeps } from '@nessie/runtime'
@@ -59,7 +60,7 @@ export const authorizeManagedTaskMove = async (
     const authority = run?.ticketWorkId ? await resolvePrivateTicketWorkAuthority(tx, {
       organizationId: input.organizationId, agentId: input.agentId, runId: input.origin.runId,
       threadId: run.threadId, ticketWorkId: run.ticketWorkId, taskId: input.taskId, mode: 'mutate',
-    }, deps) : null
+    }, { ...deps, ownerGrant: privateTicketOwnerGrantForActor(actor) }) : null
     return authority?.boardId === input.boardId ? viewer : null
   }
   return await findAccessibleTask(tx as PrismaClient, viewer, input.taskId) ? viewer : null

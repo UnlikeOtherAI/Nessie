@@ -53,6 +53,7 @@ export const buildAgentActorContext = (input: {
   // task id via withActionContext once the task exists.
   taskId?: string
   source: string
+  authorizerOrigin?: import('@nessie/schemas').HumanAuthorizationOrigin
   /**
    * The creator's UOA team, replayed from the trigger's launch origin.
    * A fire has no session, so without this the Ledger signer has no identity
@@ -76,6 +77,7 @@ export const buildAgentActorContext = (input: {
       ? { effectiveUserId: parseUserId(input.effectiveUserId) }
       : {}),
     purpose: input.source,
+    ...(input.authorizerOrigin ? { authorizerOrigin: input.authorizerOrigin } : {}),
     requestId: randomUUID(),
     ...(input.uoaIdentity ? { uoaIdentity: input.uoaIdentity } : {}),
     threadId: parseThreadId(input.threadId),

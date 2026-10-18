@@ -1,3 +1,4 @@
+import type { HumanAuthorizationOrigin } from '@nessie/schemas'
 import type { Prisma } from '@prisma/client'
 import { DocumentTriggerThreadMetadataSchema, type DocumentTriggerThreadMetadata } from '@nessie/schemas'
 
@@ -65,6 +66,7 @@ export const ensureDocumentReviewThread = async (
 export const queueDocumentReviewRun = async (
   tx: Prisma.TransactionClient,
   input: {
+    authorizerOrigin?: HumanAuthorizationOrigin
     trigger: { id: string; agentId: string; organizationId: string }
     channel: { id: string; projectId: string; teamId: string }
     threadId: string
@@ -85,6 +87,7 @@ export const queueDocumentReviewRun = async (
   })
   // As the agent, and never as a person: not the editor, not the trigger's author.
   const actorContext = buildAgentActorContext({
+    authorizerOrigin: input.authorizerOrigin,
     agentId: input.trigger.agentId,
     channelId: input.channel.id,
     effectiveUserId: null,

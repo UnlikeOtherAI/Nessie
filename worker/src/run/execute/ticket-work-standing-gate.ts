@@ -1,3 +1,4 @@
+import { privateTicketOwnerGrantForActor } from '@nessie/runtime'
 import type { PrismaClient } from '@prisma/client'
 import { resolvePrivateTicketWorkAuthority, BUILTIN_TOOL_DEFINITIONS } from '@nessie/runtime'
 import type { RunExecuteJobPayload } from '@nessie/schemas'
@@ -71,7 +72,7 @@ export const prepareTicketWorkRun = async (
     organizationId: context.channel.organizationId, agentId: context.agent.id,
     runId: context.run.id, threadId: context.run.threadId, ticketWorkId: ticketWork.workId,
     taskId: ticketWork.taskId, mode: 'read',
-  })) throw new Error('Private ticket work authority is no longer live.')
+  }, { ownerGrant: privateTicketOwnerGrantForActor(payload.actorContext) })) throw new Error('Private ticket work authority is no longer live.')
   context.ticketWorkMachine = await bindTicketWorkMachine(prisma, {
     job: payload, runId: context.run.id, workId: ticketWork.workId,
   })

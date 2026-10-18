@@ -1,3 +1,4 @@
+import { privateTicketOwnerGrantForActor } from '@nessie/runtime'
 import { GenericWorkerAssignmentSchema, privateAgentHomeKey, type RunExecuteJobPayload } from '@nessie/schemas'
 import { resolvePrivateTicketWorkAuthority } from '@nessie/runtime'
 import type { PrismaClient } from '@prisma/client'
@@ -58,7 +59,7 @@ export const assertPrivateAgentExecutionPlacement = async (
       organizationId: context.channel.organizationId, agentId: context.agent.id,
       runId: context.run.id, threadId: context.run.threadId,
       ticketWorkId: lineage.ticketWorkId, taskId: lineage.ticketWork.taskId, mode: 'read',
-    })
+    }, { ownerGrant: privateTicketOwnerGrantForActor(actor) })
     if (!authority) throw new PrivateAgentPlacementError()
     assertPrivateAgentRunPlacement(context)
     return

@@ -27,7 +27,7 @@ export const privateTicketWorkTarget = async (
     ? await resolvePrivateTicketBoardAuthority(tx, {
         organizationId: trigger.organizationId, agentId: trigger.agentId,
         boardId: live.scopeBoardId, targetChannelId: live.targetChannelId,
-      }) : null
+      }, { ownerGrant: trigger.ownerGrant }) : null
   if (!authority || authority.projectId !== live?.scopeProjectId
     || live?.scopeBoardId !== trigger.config.boardId || live.targetChannelId !== trigger.targetChannelId) {
     throw new TriggerLaunchOriginError('agent_channel_access_lost', 'private ticket work authority is no longer live')

@@ -1,8 +1,11 @@
+import { verifyTriggerLaunchOrigin } from './trigger-origin-authority.js'
+import { preparePrivateTicketOwnerGrantFromActor, type PrivateTicketOwnerGrant } from '@nessie/runtime'
 import { agentTodoScopeWhere, hasPersonalAgentTodoScope } from './agent-todo-scope.js'
 import { Prisma, type PrismaClient } from '@prisma/client'
 import {
   isInternalEventTriggerConfig,
   ScheduledTriggerLaunchOriginSchema,
+  type AuthorizedActionContext,
   type AgentTriggerRecord,
   type AgentTriggerType,
   type ScheduledTriggerLaunchOrigin,
@@ -100,6 +103,7 @@ export const createAgentTrigger = async (
   agentId: string,
   input: CreateAgentTriggerInput,
   trusted: {
+    actorContext?: AuthorizedActionContext
     authorUserId?: string
     /** The author's live UOA identity, for the checks that ask what the author may read. */
     authorUoaIdentity?: UoaSessionIdentity
@@ -148,9 +152,19 @@ export const createAgentTrigger = async (
   const launchOrigin = parsedLaunchOrigin?.success
     ? parsedLaunchOrigin.data
     : undefined
-  const authorUserId = launchOrigin?.userId ?? trusted.authorUserId
+  const authorization = !carriesLaunchOrigin && trusted.launchOrigin
+    ? ScheduledTriggerLaunchOriginSchema.safeParse(trusted.launchOrigin) : null
+  if (authorization && !authorization.success) return null
+  const authorizerOrigin = authorization?.success ? authorization.data : undefined
+  const organization = agent.organizationId ? await prisma.organization.findUnique({
+    where: { id: agent.organizationId }, select: { externalOrgId: true },
+  }) : null
+  if (organization?.externalOrgId && !launchOrigin && !authorizerOrigin) return null
+
+  const authorUserId = launchOrigin?.userId ?? authorizerOrigin?.userId ?? trusted.authorUserId
   const authorship = authorUserId ? { authorUserId } : {}
-  const launchIdentity = launchOrigin ? { createdByUserId: launchOrigin.userId, launchOrigin } : {}
+  const launchIdentity = launchOrigin ? { createdByUserId: launchOrigin.userId, launchOrigin }
+    : authorizerOrigin ? { authorizerOrigin } : {}
   const normalizedConfig = input.type === 'webhook'
     ? { ...ensureWebhookConfig(clientConfig), ...authorship, ...launchIdentity }
     : { ...clientConfig, ...authorship, ...launchIdentity }
@@ -178,7 +192,7 @@ export const createAgentTrigger = async (
       author: authorUserId
         ? { userId: authorUserId, ...(trusted.authorUoaIdentity ? { uoaIdentity: trusted.authorUoaIdentity } : {}) }
         : null,
-      authorship,
+      authorship: { ...authorship, ...launchIdentity },
       clientConfig,
       input,
     })
@@ -187,9 +201,13 @@ export const createAgentTrigger = async (
     if (!agent.organizationId) return null
     return createTicketChangedTrigger(prisma, {
       agent: { id: agent.id, name: agent.name, organizationId: agent.organizationId },
-      authorship,
+      authorship: { ...authorship, ...launchIdentity },
       clientConfig,
       input,
+      launchOrigin: authorizerOrigin,
+      actorContext: trusted.actorContext,
+      ownerGrant: (await preparePrivateTicketOwnerGrantFromActor(trusted.actorContext,
+        { origin: authorizerOrigin, ownerUserId: authorUserId ?? '' })).grant,
     })
   }
   if (input.type === 'document_changed') {
@@ -199,7 +217,7 @@ export const createAgentTrigger = async (
       author: authorUserId
         ? { userId: authorUserId, ...(trusted.authorUoaIdentity ? { uoaIdentity: trusted.authorUoaIdentity } : {}) }
         : null,
-      authorship,
+      authorship: { ...authorship, ...launchIdentity },
       clientConfig,
       input,
     })
@@ -211,23 +229,12 @@ export const createAgentTrigger = async (
     if (agent.organizationId !== launchOrigin.organizationId) {
       return null
     }
-    const launchTeam = await prisma.team.findFirst({
-      where: {
-        id: launchOrigin.teamId,
-        ...(launchOrigin.projectId
-          ? { projectId: launchOrigin.projectId }
-          : {}),
-        members: { some: { userId: launchOrigin.userId } },
-        project: { organizationId: launchOrigin.organizationId },
-      },
-      select: { id: true },
-    })
-    if (!launchTeam) {
-      return null
-    }
+    if (!await verifyTriggerLaunchOrigin(prisma, launchOrigin, trusted.actorContext)) return null
+
   }
 
   const create = async (tx: Prisma.TransactionClient | PrismaClient) => {
+    if (launchOrigin && !await verifyTriggerLaunchOrigin(tx, launchOrigin, trusted.actorContext)) return null
     if (!await validateTodoTemplateTriggerConfig(tx, agentId, normalizedConfig)) {
       return null
     }
@@ -282,10 +289,15 @@ const createTicketChangedTrigger = async (
     authorship: Record<string, unknown>
     clientConfig: Record<string, unknown>
     input: CreateAgentTriggerInput
+    launchOrigin?: ScheduledTriggerLaunchOrigin
+    actorContext?: AuthorizedActionContext
+    ownerGrant?: PrivateTicketOwnerGrant
   },
 ): Promise<AgentTriggerRecord | null> => prisma.$transaction(async (tx) => {
+  if (input.launchOrigin && !await verifyTriggerLaunchOrigin(tx, input.launchOrigin, input.actorContext)) return null
   const resolved = await resolveTicketChangedTrigger(tx, {
     agent: input.agent,
+    ownerGrant: input.ownerGrant,
     config: input.clientConfig,
     enabled: input.input.enabled ?? true,
     nextRunAt: input.input.nextRunAt,

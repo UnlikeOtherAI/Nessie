@@ -47,7 +47,11 @@ export const runCheckBackInTool = async (
     minutes,
     note: typeof note === 'string' ? note : '',
     workId,
-    principalUserId: context.run.principalUserId ?? null,
+    principalUserId: context.run.principalUserId ?? actionContext.effectiveUserId
+      ?? (context.actorContext.actor.actorType === 'user' ? context.actorContext.actor.actorId : null),
+    authorizationOrigin: actionContext.authorizerOrigin
+      ? { kind: 'human', origin: actionContext.authorizerOrigin }
+      : { kind: 'machine', purpose: 'agent.reminder' },
   })
   if (!set.ok) throw new Error(set.refusal)
   const { reminder } = set

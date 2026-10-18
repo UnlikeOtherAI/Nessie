@@ -86,7 +86,8 @@ const machineBinding = (actor: AuthorizedActionContext): string | null => {
     || actor.actionContext.uoaIdentity || actor.tenant.organizationId !== origin.organizationId
     || teamId !== origin.teamId) return null
   return JSON.stringify([actor.actor.actorId, actor.tenant.organizationId, teamId,
-    actor.actionContext.ticketWorkId, actor.actionContext.purpose, origin])
+    actor.actionContext.ticketWorkId, actor.actionContext.purpose, actor.actionContext.threadId,
+    actor.actionContext.machineSourceId, origin])
 }
 
 /** Narrow machine authority is separate from the general human actor carrier. */
