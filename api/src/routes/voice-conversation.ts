@@ -1,3 +1,4 @@
+import type { LivePersonDisplayResolver } from '@nessie/team-admin'
 import type { FastifyInstance, RouteShorthandOptions } from 'fastify'
 import { selectedTeamIdOf } from '@nessie/db'
 
@@ -7,6 +8,7 @@ import {
   VoiceAssistantRepliesResponseSchema,
   VoiceSendToAssistantRequestSchema,
   VoiceSendToAssistantResponseSchema,
+  type AuthorizedActionContext,
   type UoaSessionIdentity,
 } from '@nessie/schemas'
 
@@ -208,6 +210,7 @@ export const registerVoiceConversationRoutes = (
         viewerUserId: actorContext.actor.actorId,
         teamId: selectedTeamIdOf(actorContext.tenant),
         uoaIdentity: actorContext.actionContext.uoaIdentity,
+        sourceActor: actorContext, personDisplays: deps.personDisplays,
       })
 
       return createApiResponse(VoiceAssistantRepliesResponseSchema.parse({ replies }))
@@ -248,6 +251,8 @@ export const readAssistantReplies = async (
     viewerUserId: string
     teamId: string
     uoaIdentity?: UoaSessionIdentity
+    sourceActor?: AuthorizedActionContext
+    personDisplays?: LivePersonDisplayResolver
   },
   readMessages = listThreadMessages,
 ): Promise<{ createdAt: string; messageId: string; text: string }[]> => {
@@ -258,6 +263,8 @@ export const readAssistantReplies = async (
     viewerUserId: input.viewerUserId,
     teamId: input.teamId,
     uoaIdentity: input.uoaIdentity,
+    ...(input.sourceActor ? { sourceActor: input.sourceActor } : {}),
+    ...(input.personDisplays ? { personDisplays: input.personDisplays } : {}),
   }
   const replyRoot = input.anchor.rootMessageId ?? input.anchor.id
   const [topLevel, inReplyThread] = await Promise.all([

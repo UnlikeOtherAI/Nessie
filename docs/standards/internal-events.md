@@ -473,3 +473,10 @@ with others registers around each of its tests only.
   picker with the finance example, its form, a refusal, the create and its
   page, and an untrusted supplier example's page with its wake limit and a
   skip the limit made, at 1280 and 390 px.
+
+## Original authority in API records
+
+`authorizerOrigin` and `launchOrigin` are server-owned captures. Trigger API
+records omit both, including original UOA proof references; clients cannot write
+or replace them through generic config updates. Event fields and instructions
+remain the configuration shown to the person managing the trigger.
