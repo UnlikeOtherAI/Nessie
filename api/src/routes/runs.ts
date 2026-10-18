@@ -229,6 +229,7 @@ export const registerRunRoutes = (app: FastifyInstance, deps: RouteDeps): void =
 
     const { runId } = request.params as { runId: string }
     const result = await continueRun(prisma, actorContext, {
+      humanAuthority: deps.humanAuthority,
       organizationId: actorContext.tenant.organizationId,
       runId,
     })

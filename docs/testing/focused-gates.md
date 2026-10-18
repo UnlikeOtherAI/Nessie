@@ -395,3 +395,10 @@ permission semantics. Local headless
 `pnpm --filter @nessie/admin test:e2e:deepcrm-identity-labels` renders unavailable
 requester/team labels and directory-outage/retry states at 390 and 1280 px;
 browser tests remain outside CI.
+
+
+Approval original-proof retries and private-work continuation admission use
+`test:approval-authority` on `@nessie/api` through Turbo with an isolated migrated
+`DATABASE_URL`. The gate covers saved resolver re-admission, role demotion,
+missing original factories, durable retry intent, checkpoint claim-once and
+separate owner/resolver authority. No UI test runs in this gate.
