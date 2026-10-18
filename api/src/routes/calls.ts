@@ -220,6 +220,7 @@ export const registerCallRoutes = (app: FastifyInstance, deps: RouteDeps): void 
     const { channelId } = request.params as { channelId: string }
     if (!(await getChannelIfMember(
       actorContext.actor.actorId, actorContext.tenant.organizationId, channelId, selectedTeamIdOf(actorContext.tenant),
+      actorContext,
     ))) {
       sendApiError(reply, 404, 'CHANNEL_NOT_FOUND', 'Channel not found')
       return reply
@@ -254,6 +255,7 @@ export const registerCallRoutes = (app: FastifyInstance, deps: RouteDeps): void 
     const { channelId } = request.params as { channelId: string }
     if (!(await getVisibleChannel(
       actorContext.actor.actorId, actorContext.tenant.organizationId, channelId, selectedTeamIdOf(actorContext.tenant),
+      actorContext,
     ))) {
       sendApiError(reply, 404, 'CHANNEL_NOT_FOUND', 'Channel not found')
       return reply
