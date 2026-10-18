@@ -1627,11 +1627,37 @@ model UoaAssuranceCredential {
   @@map("uoa_assurance_credentials")
 }
 
+/// Authenticated invalidation hints and their bounded revalidation progress.
+model UoaRevocationReceipt {
+  clientDomain String    @map("client_domain")
+  eventId      String    @map("event_id")
+  eventHash    String    @map("event_hash")
+  event        Json
+  cursor       String?   @db.Uuid
+  appliedAt    DateTime? @map("applied_at")
+  createdAt    DateTime  @default(now()) @map("created_at")
+
+  @@id([clientDomain, eventId])
+  @@index([clientDomain, appliedAt, createdAt])
+  @@map("uoa_revocation_receipts")
+}
+
+model UoaRevocationFeedState {
+  clientDomain          String    @id @map("client_domain")
+  cursor                String?
+  reconciliationCursor  String?   @map("reconciliation_cursor") @db.Uuid
+  reconciliationStarted DateTime? @map("reconciliation_started")
+  checkpointCursor      String?   @map("checkpoint_cursor")
+  lastSuccessAt         DateTime? @map("last_success_at")
+  updatedAt             DateTime  @updatedAt @map("updated_at")
+
+  @@map("uoa_revocation_feed_states")
+}
+
 /// One crash-recoverable team rescope request for a UOA refresh family.
 /// Its source fields bind the requested target to the exact encrypted upstream
 /// credential and local cookie that authorized it. The row is deleted only by
-/// the atomic rescope commit, an explicit safe upstream refusal, or family
-/// revocation.
+/// the atomic rescope commit, an explicit safe upstream refusal, or family revocation.
 model UoaTeamSwitchIntent {
   familyId                String               @id @map("family_id") @db.Uuid
   userId                  String               @map("user_id") @db.Uuid
@@ -7207,6 +7233,8 @@ model Executor {
   organizationId         String                          @map("organization_id") @db.Uuid
   projectId              String?                         @map("project_id") @db.Uuid
   scopeKind              ExecutorScopeKind               @map("scope_kind")
+  /// Immutable human authorization captured at pairing; never read from the latest login.
+  pairingUoaIdentity     Json?                           @map("pairing_uoa_identity")
   pairingOwnerUserId     String                          @map("pairing_owner_user_id") @db.Uuid
   /// Stable pairing team reference (local or UOA id); checked before scope/ownership entitlements.
   pairingTeamId          String?                         @map("pairing_team_id")
@@ -9310,6 +9338,7 @@ model DeviceToken {
   id                    String               @id @default(uuid()) @db.Uuid
   organizationId        String               @map("organization_id") @db.Uuid
   userId                String               @map("user_id") @db.Uuid
+  uoaIdentity           Json?                @map("uoa_identity")
   platform              DevicePlatform
   token                 String
   appVersion            String?              @map("app_version")
@@ -9339,10 +9368,12 @@ model WebPushSubscription {
   id             String       @id @default(uuid()) @db.Uuid
   organizationId String       @map("organization_id") @db.Uuid
   userId         String       @map("user_id") @db.Uuid
+  uoaIdentity    Json?        @map("uoa_identity")
   endpoint       String
   p256dh         String
   auth           String
   userAgent      String?      @map("user_agent")
+  inactiveAt     DateTime?    @map("inactive_at")
   lastSeenAt     DateTime     @default(now()) @map("last_seen_at")
   createdAt      DateTime     @default(now()) @map("created_at")
   organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
@@ -10644,6 +10675,7 @@ model VoiceSession {
   uoaSubject        String? @map("uoa_subject")
   uoaOrganizationId String? @map("uoa_organization_id")
   uoaTeamId         String? @map("uoa_team_id")
+  uoaAssuranceCredentialId String? @map("uoa_assurance_credential_id") @db.Uuid
   uoaTokenVersion   Int?    @map("uoa_token_version")
 
   ledgerSessionId     String   @map("ledger_session_id")
@@ -11006,6 +11038,7 @@ model ExecutorPersonalInferenceDelegation {
   teamId                   String   @map("team_id")
   organizationId           String   @map("organization_id") @db.Uuid
   ownerUserId              String   @map("owner_user_id") @db.Uuid
+  uoaIdentity              Json?    @map("uoa_identity")
   ownerSubject             String   @map("owner_subject")
   identityIssuer           String   @map("identity_issuer")
   serverOrigin             String   @map("server_origin")
@@ -11033,6 +11066,7 @@ model ExecutorPersonalInferenceChallenge {
   publicKeyFingerprint     String   @map("public_key_fingerprint")
   parentConnectionEpoch    BigInt   @map("parent_connection_epoch")
   authorityDigest          String   @map("authority_digest")
+  uoaIdentity              Json?    @map("uoa_identity")
   authority                Json
   nonce                    String   @unique
   expiresAt                DateTime @map("expires_at")
@@ -11952,6 +11986,7 @@ model AutomaticMembershipRule {
   // That is the authorization — Nessie never writes membership itself and
   // never falls back to backend mode.
   authorizedByUoaSub     String   @map("authorized_by_uoa_sub")
+  authorizedAssuranceCredentialId String? @map("authorized_assurance_credential_id") @db.Uuid
   authorizedTokenVersion Int      @map("authorized_token_version")
   // The authorizer's active UOA team when they authorized. The subject
   // assertion carries `active: { orgId, teamId }`, so this keeps the minted
@@ -12030,6 +12065,7 @@ model AutomaticMembershipReconciliation {
   // The principal each batch mints its assertion for, so authorization is
   // re-resolved upstream on every batch rather than assumed from the start.
   authorizedByUoaSub     String    @map("authorized_by_uoa_sub")
+  authorizedAssuranceCredentialId String? @map("authorized_assurance_credential_id") @db.Uuid
   authorizedTokenVersion Int       @map("authorized_token_version")
   authorizedTeamId       String    @map("authorized_team_id")
   startedAt              DateTime? @map("started_at")
