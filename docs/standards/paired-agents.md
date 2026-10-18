@@ -150,7 +150,11 @@ protected-resource document rather than in the standard metadata.
 ## The tools
 
 `nessie_project_list` is where an agent starts — every board and ticket tool
-takes a `projectId`, and before it there was no way to learn one. Every tool
+takes a `projectId`, and before it there was no way to learn one.
+`nessie_doc_create` without a `spaceId` writes to the person's own My Docs,
+provisioned by `ensureMyDocsSpace` under the same policy as the admin's My Docs
+route: spaces are created lazily, so an agent working for somebody who had
+never opened Documents found nowhere to write. Every tool
 declares an `effect` (`read`, `write` or `delete`), which becomes the MCP
 `readOnlyHint` / `destructiveHint` annotations: ChatGPT asks before any tool
 without `readOnlyHint`, so an undeclared read is presented as a write.

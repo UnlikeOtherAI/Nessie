@@ -92,7 +92,8 @@ are named `nessie_<surface>_<verb>`:
   `nessie_task_move`, comments, files, labels, ticket types and checklists.
 - **Documents:** `nessie_space_list` → `nessie_doc_list`, then
   `nessie_doc_get`, `nessie_doc_create`, `nessie_doc_update` (drafts), and
-  `nessie_doc_publish`, which asks you to approve publishing.
+  `nessie_doc_publish`, which asks you to approve publishing. A document
+  created without naming a space goes to your own My Docs.
 - **Spreadsheets:** `nessie_sheet_create`, `nessie_sheet_export`.
 
 ## When it stops working

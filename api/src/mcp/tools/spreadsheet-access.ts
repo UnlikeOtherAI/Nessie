@@ -229,6 +229,9 @@ export const pageTool = (
 ): McpToolDefinition => ({
   name,
   description,
+  // The same read set that picks the scope below. A sheet tool that deletes
+  // (rows, a tab) saves a version first, so none of them is irreversible.
+  effect: SHEET_READ_TOOL_IDS.has(toolId) ? 'read' : 'write',
   inputSchema: { pageId, ...inputSchema },
   run: async (context, input) => {
     const write = !SHEET_READ_TOOL_IDS.has(toolId)

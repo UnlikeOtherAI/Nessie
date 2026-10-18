@@ -69,7 +69,9 @@ export const AuthorizeProgramDialog = ({
 
   return (
     <Dialog
-      description={t('pairedAgents.authorizeDescription')}
+      // Nothing is asking any more when the request is gone, so nothing is
+      // described; the error says what happened instead.
+      {...(pending.isError ? {} : { description: t('pairedAgents.authorizeDescription') })}
       dismissDisabled={busy}
       onClose={onClose}
       open

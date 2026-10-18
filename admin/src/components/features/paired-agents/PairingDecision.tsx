@@ -1,6 +1,7 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { AgentAccessScope } from '../../../facades/agent-access/hooks'
+import { activeTeam } from '../../../lib/teams'
 import { useAuthSession } from '../../../providers/AuthSessionProvider'
 import { Checkbox } from '../../primitives/Checkbox'
 import { SCOPE_ORDER, formatCredentialDate } from './paired-agent-presentation'
@@ -37,7 +38,7 @@ export const usePairingTenantReady = (): boolean => {
  * One panel for both ways a program asks — a device code typed on the Programs
  * page, or ChatGPT or Claude sending the browser here to sign in — because it
  * is one decision. `note` is the one line that differs: what the person can
- * check that the program's own name cannot tell them.
+ * check that the program's own name cannot tell them, so it comes first.
  */
 export const PairingDecision = ({
   clientName,
@@ -55,12 +56,26 @@ export const PairingDecision = ({
   requested: AgentAccessScope[]
 }) => {
   const { i18n, t } = useTranslation('settings')
+  const { me } = useAuthSession()
+  // Whose data the program gets: the person, in the team selected now. A
+  // person with several teams cannot otherwise tell which one they are lending.
+  const team = activeTeam(me)?.label
   return (
     <div className="grid gap-3 rounded-lg border border-[var(--bd)] p-3">
-      <div className="text-sm font-medium text-[var(--tx)]">
-        <span className="font-semibold">{clientName}</span>
-        {t('pairedAgents.wantsToWorkUntil', { date: formatCredentialDate(credentialExpiresAt, i18n.language) })}
+      <div className="grid gap-1">
+        <div className="text-sm font-medium text-[var(--tx)]">
+          <span className="font-semibold">{clientName}</span>
+          {t('pairedAgents.wantsToWorkUntil', { date: formatCredentialDate(credentialExpiresAt, i18n.language) })}
+        </div>
+        {me && team ? (
+          <p className="text-xs text-[color:var(--tx3)]">
+            {t('pairedAgents.worksInTeam', { name: me.user.displayName, team })}
+          </p>
+        ) : null}
       </div>
+
+      {/* First, before the permissions: what to check before allowing. */}
+      <p className="text-sm text-[color:var(--tx2)]">{note}</p>
 
       <p className="text-xs uppercase tracking-wide text-[color:var(--tx3)]">
         {t('pairedAgents.ableTo')}
@@ -79,8 +94,6 @@ export const PairingDecision = ({
           />
         ))}
       </div>
-
-      <p className="text-xs text-[color:var(--tx3)]">{note}</p>
     </div>
   )
 }
