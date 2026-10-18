@@ -23,7 +23,7 @@ const form = ContactFormPublicSchema.parse({
   language: 'en-GB',
   style: 'classic',
   successMessage: '',
-  teamName: 'UnlikeOtherAI',
+  brandName: 'UnlikeOtherAI',
   title: 'Write to Nessie',
 })
 
