@@ -168,3 +168,9 @@ original authority, including retired and incomplete review epochs. Cleanup
 preserves each original actor reference and the campaign's current-epoch pointer;
 it does not replace history with the current login. Attempt and review records
 retain their epoch references and immutable sender, audience and deadline pins.
+
+DeepCRM sync inventory fingerprints only the saved original at
+`ProductTeamEnablement.metadata.sync.identity.authorizerOrigin`, scoped to the
+reviewed organisation and `deep-crm` product. Other sync metadata stays private;
+changing the original invalidates review. Cleanup preserves the captured source
+and product configuration and never replaces it with a later sign-in.
