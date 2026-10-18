@@ -144,7 +144,7 @@ test('HTTP admission denies integration failures with 503 while preserving authe
   })
   const app = Fastify()
   t.after(() => app.close())
-  app.get('/api/auth/me', async (request, reply) => {
+  app.get('/api/auth/me', { config: { sessionAuthority: 'organization' } }, async (request, reply) => {
     assert.equal(await admit(request, reply), null)
     return reply
   })

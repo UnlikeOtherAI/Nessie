@@ -1,6 +1,7 @@
 import { createHash } from 'node:crypto'
 import { Prisma, type PrismaClient } from '@prisma/client'
-import { isProjectPublishedBodySharingHome, captureActorAuthorityReference, matchesActorAuthorityReference, type AuthorizedActionContext, type UoaSessionIdentity } from '@nessie/schemas'
+import { AuthorizedActionContextSchema, isProjectPublishedBodySharingHome, captureActorAuthorityReference,
+  matchesActorAuthorityReference, type AuthorizedActionContext, type UoaSessionIdentity } from '@nessie/schemas'
 import { channelInTeamWhere, projectInTeamWhere } from '@nessie/db'
 import {
   assertDisclosureOriginalAuthor, DisclosureGrantError, prepareUoaEntitlementRead,
@@ -53,6 +54,12 @@ type PreparedAuthority = { proof: PreparedUoaEntitlementRead | null; grantor: Gr
 const prepareAuthority = async (
   db: PrismaClient, grantor: Grantor, deps: ResolveLiveEntitlementsDeps,
 ): Promise<PreparedAuthority> => {
+  if (!Object.hasOwn(grantor, 'authorizationOrigin') && grantor.sourceActor
+    && (grantor.sourceActor.actor.actorType !== 'user' || grantor.sourceActor.actionContext.agentId
+      || grantor.sourceActor.actionContext.agentCredentialId)) {
+    throw new DisclosureGrantError('DISCLOSURE_GRANT_REQUIRES_HUMAN',
+      'Only a person can share a reviewed document body.', 403)
+  }
   const organization = await db.organization.findUnique({ where: { id: grantor.organizationId },
     select: { externalOrgId: true } })
   if (organization?.externalOrgId) {
@@ -186,6 +193,7 @@ export const preparePublishedBodyDisclosureRead = async (
   const authority = await prepareAuthority(db, { organizationId: input.organizationId,
     teamId: grant.teamId, userId: grant.grantedByUserId, authorizationOrigin: grant.grantActorContext,
     sourceActor: disclosureReaderActorOf(input.viewer) }, deps)
+  const originalGrant = AuthorizedActionContextSchema.safeParse(grant.grantActorContext)
   return async (current, lock = false) => {
     if (lock) {
       await current.$queryRaw`SELECT p.id FROM projects p WHERE p.organization_id = ${input.organizationId}::uuid
@@ -216,7 +224,7 @@ export const preparePublishedBodyDisclosureRead = async (
             UNION SELECT source_channel_id FROM knowledge_page_version_disclosure_sources
             WHERE version_id = ${input.versionId}::uuid)
         ORDER BY cm.id FOR SHARE OF cm`
-      await current.$queryRaw`SELECT id FROM organization_members
+      if (!authority.original) await current.$queryRaw`SELECT id FROM organization_members
         WHERE user_id = ${grant.grantedByUserId}::uuid AND organization_id = ${input.organizationId}::uuid FOR SHARE`
     }
     const active = await current.disclosureGrant.findFirst({ where: {
@@ -226,7 +234,8 @@ export const preparePublishedBodyDisclosureRead = async (
     const subject = await loadSubject(current, input.organizationId, input.versionId, grant.teamId ?? '')
     if (!active || !subject || active.audienceId !== subject.page.projectId
       || (grant.grantActorContext != null || active.grantActorContext != null)
-      && !matchesActorAuthorityReference(active.grantActorContext, grant.grantActorContext)) return null
+      && (!originalGrant.success
+        || !matchesActorAuthorityReference(active.grantActorContext, originalGrant.data))) return null
     const pins = projectBodyDisclosurePins(subject)
     if (active.contentHash !== pins.contentHash || active.basisHash !== pins.basisHash) return null
     try { await assertAuthority(current, subject, authority, deps) }

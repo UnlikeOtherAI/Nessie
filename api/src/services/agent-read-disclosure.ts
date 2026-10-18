@@ -112,7 +112,7 @@ export const filterReadableAgentMessages = async <TMessage extends AgentMessageD
   const teamChannels = await prisma.channel.findMany({
     where: {
       id: { in: [...new Set(messages.map((message) => message.thread.channelId))] },
-      organizationId: visibility.organizationId, sourceActor: visibility.sourceActor,
+      organizationId: visibility.organizationId,
       ...channelInTeamWhere(visibility.teamId),
     },
     select: { id: true, visibility: true },
