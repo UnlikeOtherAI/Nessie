@@ -18,6 +18,10 @@ First sign-in and repeated sign-in both return before local membership writes
 for a bound organisation; no null-role membership anchor is recreated after
 reviewed cleanup. Remaining product custody and owner foreign keys use the
 stable principal reference.
+Account-link updates remove historical copied role and team-list keys from that
+link's own metadata. Product team enablement keeps its separate product-owned
+metadata; changing its enabled state never reads account-link metadata as a
+substitute for the team's own row.
 
 ## Live reads
 
