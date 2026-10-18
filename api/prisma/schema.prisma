@@ -7313,6 +7313,7 @@ model Executor {
   availabilityCandidates ExecutorAvailabilityCandidate[]
   conversationLeases     ExecutorConversationLease[]
   codingSessionCloses    ExecutorCodingSessionCloseRequest[]
+  codingSessionSources   ExecutorCodingSessionSource[]
   sessionViews           ExecutorHostSession[]
   browserCookieImports   BrowserCookieImport[]
 
@@ -7499,6 +7500,8 @@ model ExecutorSession {
 }
 
 model ExecutorBinding {
+  /// Original daemon owner namespace, fixed at binding creation; legacy null is never inferred.
+  codingSessionOwnerKey String? @map("coding_session_owner_key")
   humanAuthority        Json?                      @map("human_authority")
   id                    String                     @id @default(uuid()) @db.Uuid
   executorId            String                     @map("executor_id") @db.Uuid
@@ -7621,6 +7624,25 @@ model ExecutorCodingSessionCloseRequest {
 
   @@index([executorId, resolvedAt, createdAt])
   @@map("executor_coding_session_close_requests")
+}
+
+/// Original product-specific native grants survive run and binding retention.
+/// Contains only scoped authority references, never identity/profile copies or raw credentials.
+model ExecutorCodingSessionSource {
+  id String @id @default(uuid()) @db.Uuid
+  executorId String @map("executor_id") @db.Uuid
+  ownerKey String @map("owner_key")
+  sourceDigest String @map("source_digest")
+  humanAuthority Json @map("human_authority")
+  proofIds String[] @map("proof_ids")
+  createdAt DateTime @default(now()) @map("created_at")
+  withdrawnAt DateTime? @map("withdrawn_at")
+  executor Executor @relation(fields: [executorId], references: [id], onDelete: Cascade)
+
+  @@unique([executorId, ownerKey, sourceDigest], map: "executor_coding_session_sources_scope_key")
+  @@index([proofIds], type: Gin)
+  @@index([executorId, withdrawnAt])
+  @@map("executor_coding_session_sources")
 }
 
 /// An opaque, short-lived choice made by the server's availability resolver.

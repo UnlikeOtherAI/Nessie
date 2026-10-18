@@ -1,3 +1,4 @@
+import { reconcilePersistentCodingSourceExpiry } from '@nessie/runtime'
 import type { Prisma, PrismaClient } from '@prisma/client'
 import { writeAuditEntryInTransaction } from '@nessie/db'
 import {
@@ -335,7 +336,7 @@ const reportShowsDone = (report: ExecutorLocalMcpReport, request: OpenRequest): 
  * close when that machine is back, which is usually more than a day later.
  * Such a request resolves only when a report taken after it shows it done.
  */
-const WAITS_FOR_THE_MACHINE: ExecutorCodingSessionCloseReason[] = ['machine_reassigned']
+const WAITS_FOR_THE_MACHINE: ExecutorCodingSessionCloseReason[] = ['machine_reassigned', 'access_revoked']
 
 /**
  * The heartbeat's half, inside its transaction: settle what the report it
@@ -355,6 +356,7 @@ export const takeExecutorCodingSessionClosesInTransaction = async (
     },
     data: { resolvedAt: input.now },
   })
+  await reconcilePersistentCodingSourceExpiry(tx, input.executorId, input.now)
   const open = await tx.executorCodingSessionCloseRequest.findMany({
     where: { executorId: input.executorId, resolvedAt: null },
     orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],

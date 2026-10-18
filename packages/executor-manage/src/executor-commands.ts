@@ -37,7 +37,7 @@ export const createExecutorCommand = async (
   prisma: Pick<
     PrismaClient,
     'agentTicketWork' | 'executorAvailabilityCandidate' | 'executorBinding' | 'executorCommand'
-    | 'executorConversationLease' | 'executorStandingPolicy'
+    | 'executorConversationLease' | 'executorStandingPolicy' | 'executorCodingSessionCloseRequest' | 'executorCodingSessionSource' | 'uoaAssuranceCredential'
   >,
   input: ExecutorCommandCreateInput,
 ): Promise<void> => {

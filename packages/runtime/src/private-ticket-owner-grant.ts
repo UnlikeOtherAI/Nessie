@@ -1,3 +1,4 @@
+import { QueueRetryAfterError } from './queue-contract.js'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 import { ScheduledTriggerLaunchOriginSchema } from '@nessie/schemas'
 import { prepareActorHumanAuthority, prepareDerivedActorHumanAuthority, consumeActorHumanAuthority } from './actor-human-authority.js'
@@ -108,4 +109,21 @@ export const privateTicketOwnerGrantForActor = (
 ): PrivateTicketOwnerGrant | undefined => {
   const carried = (actor as ConfiguredActor)[configuredGrantCarrier]
   return carried && machineBinding(actor) === carried.binding ? carried.grant : undefined
+}
+
+/** Computer binding only: the exact configured owner, never the agent's general human identity.
+ * Prepare outside transactions; binders and command delivery consume this original proof again.
+ */
+export const preparePrivateTicketComputerOwner = async (
+  machine: AuthorizedActionContext, ownerUserId: string, expectedOrigin?: unknown,
+): Promise<AuthorizedActionContext | null> => {
+  const grant = privateTicketOwnerGrantForActor(machine)
+  const binding = grant?.[ownerGrantBinding]
+  if (!binding || binding.ownerUserId !== ownerUserId
+    || expectedOrigin !== undefined && JSON.stringify(originOf(expectedOrigin)) !== binding.origin) return null
+  const prepared = await prepareDerivedActorHumanAuthority(binding.actor, binding.actor)
+  if (prepared.decision.status === 'unavailable') {
+    throw new QueueRetryAfterError('The original computer owner authority is temporarily unavailable.', 60_000)
+  }
+  return prepared.decision.status === 'allowed' ? prepared.actorContext ?? null : null
 }

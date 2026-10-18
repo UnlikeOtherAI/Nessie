@@ -1,3 +1,5 @@
+import { channelInTeamWhere } from '@nessie/db'
+import { executorInSelectedTeamWhere } from './executor-team-scope.js'
 import { Prisma, type PrismaClient } from '@prisma/client'
 import {
   ExecutorCapabilityDescriptorSchema,
@@ -6,6 +8,7 @@ import {
   type ImplementedExecutorOperationKey,
 } from '@nessie/schemas'
 
+import { executorCodingSessionOwnerKey, reviewedCodingSessionsServer } from './executor-coding-session-owner.js'
 import { resolveExecutorAvailability } from './availability.js'
 import { executorCandidateHandleDigest } from './executor-candidate-handle.js'
 import { EXECUTOR_ERROR_CODES, ExecutorError } from './executor-errors.js'
@@ -13,11 +16,13 @@ import { ensureExecutorLogicalTools } from './executor-logical-tools.js'
 import { resolveExecutorSharedAccess } from './executor-shared-access.js'
 import { executorHumanOrganizationRole } from './executor-human-authority.js'
 import type { AuthorizedActionContext } from '@nessie/schemas'
-import { captureHumanAuthorityReference, matchesCapturedHumanAuthority } from '@nessie/runtime'
+import { captureHumanAuthorityReference, matchesCapturedHumanAuthority, capturePersistentCodingSource } from '@nessie/runtime'
 import { resolveExecutorScopeFacts } from './executor-scope-facts.js'
 
 export type ExecutorBindingInput = {
   actorContext?: AuthorizedActionContext
+  /** Server-derived ticket namespace; never accepted from a model or public API. */
+  codingSessionContextId?: string
   actorUserId: string
   candidateHandle: string
   operationKey: ImplementedExecutorOperationKey
@@ -231,11 +236,16 @@ export const bindExecutorCandidateInTransaction = async (
   }
 
   await lockExecutor(tx, candidate.executorId)
+  if (!await executorHumanOrganizationRole(
+    tx, candidate.executor.organizationId, candidate.actorUserId, input.actorContext)) {
+    return candidateError('CANDIDATE_INVALID', 'The original computer proof is no longer authorized.')
+  }
   // The executor lock makes all below reads coherent with management changes,
   // descriptor review, daemon fencing, and other bindings for this machine.
-  const [executor, capabilityRevision, run, membership, logicalTools] = await Promise.all([
+  const [executor, capabilityRevision, run, logicalTools] = await Promise.all([
     tx.executor.findUnique({
-      where: { id: candidate.executorId },
+      where: { id: candidate.executorId, ...(input.actorContext
+        ? { AND: [await executorInSelectedTeamWhere(tx, input.actorContext.tenant)] } : {}) },
       include: {
         capabilityRevisions: { orderBy: { revision: 'desc' }, take: 1 },
         operationGrants: {
@@ -252,21 +262,13 @@ export const bindExecutorCandidateInTransaction = async (
       select: { descriptor: true, id: true, reviewStatus: true },
     }),
     tx.run.findUnique({
-      where: { id: input.runId },
+      where: { id: input.runId, ...(input.actorContext?.tenant.teamId
+        ? { thread: { channel: { AND: [channelInTeamWhere(input.actorContext.tenant.teamId)] } } } : {}) },
       select: {
         agentId: true,
         triggerMessage: { select: { id: true, role: true, userId: true } },
         thread: { select: { channel: { select: { organizationId: true, projectId: true } } } },
       },
-    }),
-    tx.organizationMember.findUnique({
-      where: {
-        organizationId_userId: {
-          organizationId: candidate.executor.organizationId,
-          userId: candidate.actorUserId,
-        },
-      },
-      select: { deactivatedAt: true },
     }),
     ensureExecutorLogicalTools(tx, candidate.executor.organizationId),
   ])
@@ -278,8 +280,6 @@ export const bindExecutorCandidateInTransaction = async (
         && run.triggerMessage.role === 'system' && run.triggerMessage.userId === null
       : run.triggerMessage?.userId === input.actorUserId)
     || run.thread.channel.organizationId !== candidate.executor.organizationId
-    || !membership
-    || membership.deactivatedAt
     || !executor
     || !capabilityRevision
   ) {
@@ -346,6 +346,11 @@ export const bindExecutorCandidateInTransaction = async (
   })
   const binding = await tx.executorBinding.create({
     data: {
+      codingSessionOwnerKey: operationKey === 'mcp.call' && reviewedCodingSessionsServer(capabilityRevision.descriptor)
+        ? executorCodingSessionOwnerKey(candidate.executorId, { actorUserId: candidate.actorUserId,
+          agentId: candidate.agentId,
+          ...(input.codingSessionContextId ? { contextId: input.codingSessionContextId } : {}) })
+        : null,
       humanAuthority: input.actorContext ? captureHumanAuthorityReference(input.actorContext) : Prisma.JsonNull,
       authorizationRevision: candidate.authorizationRevision,
       candidateHandleDigest,
@@ -357,6 +362,10 @@ export const bindExecutorCandidateInTransaction = async (
     },
     include: { capabilityRevision: { select: { revision: true } } },
   })
+  if (binding.codingSessionOwnerKey && input.actorContext) {
+    await capturePersistentCodingSource(tx, { executorId: binding.executorId,
+      ownerKey: binding.codingSessionOwnerKey, actor: input.actorContext })
+  }
   return {
     bindingId: binding.id,
     capabilityRevision: binding.capabilityRevision.revision,
