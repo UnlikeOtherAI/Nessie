@@ -40,8 +40,8 @@ import { formatBoardStructureLines, formatProjectMarkdownLink, formatSection } f
  * cannot be a link; its teamId, which `channel_create` takes, stays beside the
  * name — the one raw id these outputs still print.
  */
-const formatTeamRef = (team: { id: string; name: string }): string =>
-  `"${team.name}" (teamId=${team.id})`
+const formatTeamRef = (team: { id: string; name: string | null }): string =>
+  `"${team.name ?? 'Unknown team'}" (teamId=${team.id})`
 
 const ProjectListInputSchema = z.object({
   query: z

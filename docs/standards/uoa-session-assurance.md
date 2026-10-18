@@ -260,3 +260,9 @@ remains public product content. Public responder branding uses the endpoint's
 product-owned label, exposed as `responder.displayName`, without a human roster.
 
 Standing machine policies prepare the immutable author origin before resolving a candidate and retain that same process-local admission receipt through the binding transaction. Bound policies do not require a local membership projection; the live selected-team decision supplies current authority. Missing or denied original custody refuses the bind without replacing it with a later login.
+
+Agent handoff and app connection offers retain the requesting person's original
+prepared actor. They consume that receipt inside the write transaction and use
+its canonical organization role. Bound organizations do not require a copied
+local membership row; a serialized actor, a replacement login or an expired
+receipt cannot authorize the write.
