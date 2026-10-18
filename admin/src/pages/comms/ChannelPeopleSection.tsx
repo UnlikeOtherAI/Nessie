@@ -1,3 +1,4 @@
+import { userDisplayLabel } from '../../lib/user-display-label'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { CommsEndpoint } from '@nessie/schemas'
@@ -56,16 +57,17 @@ export const ChannelPeopleSection = ({ endpointId, provider }: {
                 <li className="flex flex-wrap items-center justify-between gap-2 py-2 text-sm" key={grant.userId}>
                   <span className="flex min-w-0 items-center gap-2">
                     <UserAvatar
-                      displayName={grant.displayName} showPresence size={24} token={token} userId={grant.userId}
+                      displayName={userDisplayLabel(grant.displayName)} showPresence size={24}
+                      token={token} userId={grant.userId}
                     />
                     <span className="min-w-0 font-medium text-[color:var(--tx)] [overflow-wrap:anywhere]">
-                      {grant.displayName}
+                      {userDisplayLabel(grant.displayName)}
                     </span>
                   </span>
                   {grants.data?.canManage ? (
                     <span className="flex items-center gap-2">
                       <Select
-                        aria-label={t('accounts.roleFor', { name: grant.displayName })}
+                        aria-label={t('accounts.roleFor', { name: userDisplayLabel(grant.displayName) })}
                         onChange={(event) => void run(() => management.grant.mutateAsync({
                           userId: grant.userId,
                           role: event.target.value as CommsGrant['role'],
@@ -92,7 +94,9 @@ export const ChannelPeopleSection = ({ endpointId, provider }: {
                   <FormField className="min-w-0 flex-[1_1_12rem]" label={t('accounts.addPerson')}>
                     <Select onChange={(event) => setSelectedUserId(event.target.value)} size="compact" value={selectedUserId}>
                       <option value="">{t('accounts.choosePerson')}</option>
-                      {people.map((person) => <option key={person.id} value={person.id}>{person.displayName}</option>)}
+                      {people.map((person) => (
+                        <option key={person.id} value={person.id}>{userDisplayLabel(person.displayName)}</option>
+                      ))}
                     </Select>
                   </FormField>
                   <FormField className="min-w-0 flex-[1_1_8rem] sm:flex-none" label={t('accounts.grantRole')}>
@@ -121,7 +125,7 @@ export const ChannelPeopleSection = ({ endpointId, provider }: {
                     >
                       <option value="">{t('accounts.chooseMonitor')}</option>
                       {(grants.data?.grants ?? []).map((grant) => (
-                        <option key={grant.userId} value={grant.userId}>{grant.displayName}</option>
+                        <option key={grant.userId} value={grant.userId}>{userDisplayLabel(grant.displayName)}</option>
                       ))}
                     </Select>
                   </FormField>

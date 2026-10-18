@@ -67,3 +67,12 @@ test('each Inbox tab opens exactly its open queue, inside the chosen team', () =
   assert.equal(inboxQueuePath('assigned', ''), '/comms/inbox?view=assigned')
   assert.equal(inboxQueuePath('unassigned', 't1'), '/comms/inbox?view=unassigned&team=t1')
 })
+
+test('unavailable canonical labels can sort without changing identity DTOs', () => {
+  const members = [{ label: null, openAssigned: 0, id: 'one' },
+    { label: null, openAssigned: 0, id: 'two' }, { label: 'Alex', openAssigned: 0, id: 'three' }]
+  const sorted = sortTeamMembers(members, () => 'offline', 'en-GB')
+  assert.equal(sorted.length, 3)
+  assert.deepEqual(sorted.filter(member => member.label === null).map(member => member.id).sort(), ['one', 'two'])
+  assert.equal(members[0]?.label, null)
+})

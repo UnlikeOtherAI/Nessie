@@ -85,3 +85,9 @@ original actor under their write transaction, and persist the product label
 
 Public contact and signup mail use the product-owned form title as their sender
 label. An unattended public submission does not read a UOA team profile.
+
+Clients dashboard assignments, team members, assignee pickers and channel access
+lists render a missing canonical name with the existing translated `Unknown user`
+label. An assigned person with no available name remains assigned; the UI never
+turns that state into `Unassigned`. Sorting preserves null DTO fields and puts
+unavailable names after named people.
