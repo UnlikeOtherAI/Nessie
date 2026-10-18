@@ -1,6 +1,8 @@
 import type { PrismaClient } from '@prisma/client'
-import type { AuthorizedActionContext, TeamMemberRecord } from '@nessie/schemas'
-import { isLiveCommsTeamMember, listTeamMembers, withUoaRosterSubjectAssertion } from '@nessie/team-admin'
+import type { AuthorizedActionContext } from '@nessie/schemas'
+import { isLiveCommsTeamMember, UoaRosterUnavailableError } from '@nessie/team-admin'
+import type { UoaIdentityDirectory } from '../uoa-identity-directory.js'
+import { listSelectedTeamPeople } from '../selected-team-people.js'
 
 const isHuman = (actor: AuthorizedActionContext): boolean => actor.actor.actorType === 'user'
 
@@ -54,86 +56,29 @@ export const visibleCommsEndpointIds = async (
   return endpoints.map((endpoint) => endpoint.id)
 }
 
-/**
- * Every active member of one bound team, read live from UOA as the caller.
- * Nothing here is persisted: names and subjects stay UOA's.
- */
-export const listActiveUoaTeamMembers = async (
-  target: { externalOrgId: string; externalTeamId: string },
-  actor: AuthorizedActionContext,
-): Promise<TeamMemberRecord[]> => {
-  const members: TeamMemberRecord[] = []
-  let cursor: string | undefined
-  for (let pageNumber = 0; pageNumber < 20; pageNumber += 1) {
-    const page = await listTeamMembers(target, {
-      status: 'ACTIVE',
-      limit: 100,
-      ...(cursor ? { cursor } : {}),
-    }, await withUoaRosterSubjectAssertion(target, actor.actionContext.uoaIdentity))
-    members.push(...page.items)
-    if (!page.meta.hasMore) break
-    if (!page.meta.nextCursor || pageNumber === 19) {
-      throw new Error('COMMS_TEAM_ROSTER_INCOMPLETE')
-    }
-    cursor = page.meta.nextCursor
-  }
-  return members
-}
-
-/** Resolve assignable people from the live provider roster in bound tenants. */
+/** The live selected-team roster supplies identity and membership together. */
 export const eligibleCommsAssignees = async (
   prisma: PrismaClient,
   actor: AuthorizedActionContext,
   teamIds: string[],
-): Promise<Array<{ id: string; displayName: string }>> => {
-  const uniqueTeamIds = [...new Set(teamIds)]
-  const organization = await prisma.organization.findUnique({
-    where: { id: actor.tenant.organizationId },
-    select: { externalOrgId: true },
-  })
-  if (!organization) return []
-  const teams = await prisma.team.findMany({
-    where: { id: { in: uniqueTeamIds }, project: {
-      organizationId: actor.tenant.organizationId,
-    } },
-    select: { id: true, externalOrgId: true, externalTeamId: true },
-  })
-  if (teams.length !== uniqueTeamIds.length) return []
-  const teamMembers: Array<Set<string>> = []
-  for (const team of teams) {
-    if (organization.externalOrgId) {
-      if (!team.externalOrgId || !team.externalTeamId
-        || team.externalOrgId !== organization.externalOrgId) return []
-      const subjects = new Set((await listActiveUoaTeamMembers({
-        externalOrgId: team.externalOrgId,
-        externalTeamId: team.externalTeamId,
-      }, actor)).map((member) => member.uoaSub))
-
-      const users = await prisma.user.findMany({
-        where: { uoaSub: { in: [...subjects] } },
-        select: { id: true },
-      })
-      teamMembers.push(new Set(users.map((user) => user.id)))
-    } else {
-      const members = await prisma.teamMember.findMany({
-        where: { teamId: team.id },
-        select: { userId: true },
-      })
-      teamMembers.push(new Set(members.map((member) => member.userId)))
-    }
+  directory?: UoaIdentityDirectory,
+): Promise<Array<{ id: string; displayName: string | null }>> => {
+  const ids = [...new Set(teamIds)]
+  if (actor.actor.actorType !== 'user' || ids.length !== 1 || ids[0] !== actor.tenant.teamId) return []
+  if (!directory) {
+    const organization = await prisma.organization.findUnique({ where: { id: actor.tenant.organizationId },
+      select: { externalOrgId: true } })
+    if (!organization) return []
+    if (organization.externalOrgId) throw new UoaRosterUnavailableError('Current team directory is unavailable.')
+    const members = await prisma.teamMember.findMany({ where: { teamId: ids[0], user: {
+      uoaSub: null, organizationMembers: { some: { organizationId: actor.tenant.organizationId, deactivatedAt: null } },
+    } }, select: { user: { select: { id: true, displayName: true } } } })
+    return members.map(member => member.user)
   }
-  const candidates = [...(teamMembers[0] ?? [])].filter((id) =>
-    teamMembers.every((members) => members.has(id)))
-  return prisma.user.findMany({
-    where: {
-      id: { in: candidates },
-      organizationMembers: {
-        some: { organizationId: actor.tenant.organizationId, deactivatedAt: null },
-      },
-    },
-    select: { id: true, displayName: true },
-    orderBy: { displayName: 'asc' },
-  })
+  const people = await listSelectedTeamPeople(prisma, { organizationId: actor.tenant.organizationId,
+    teamId: ids[0]!, identity: actor.actionContext.uoaIdentity }, directory)
+  return people.filter(person => !person.deactivatedAt)
+    .map(person => ({ id: person.id, displayName: person.displayName }))
 }
 
 /** Assignment also requires a response grant on every source stream. */
@@ -142,8 +87,9 @@ export const eligibleCommsResponders = async (
   actor: AuthorizedActionContext,
   teamIds: string[],
   endpointIds: string[],
-): Promise<Array<{ id: string; displayName: string }>> => {
-  const users = await eligibleCommsAssignees(prisma, actor, teamIds)
+  directory?: UoaIdentityDirectory,
+): Promise<Array<{ id: string; displayName: string | null }>> => {
+  const users = await eligibleCommsAssignees(prisma, actor, teamIds, directory)
   const uniqueEndpointIds = [...new Set(endpointIds)]
   if (uniqueEndpointIds.length === 0 || users.length === 0) return []
   const grants = await prisma.commsEndpointGrant.groupBy({

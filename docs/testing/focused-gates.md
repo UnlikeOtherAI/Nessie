@@ -360,3 +360,4 @@ screenshots and checks overflow and browser errors. It never runs in CI.
 Private mailbox admission uses the existing API `test:private-mailboxes` gate.
 
 - UOA worker identity readers — `DATABASE_URL=… pnpm exec turbo run test:uoa-worker-readers test:enterprise-sso --filter=@nessie/worker`: original-proof app offers and handoffs, injected canonical person names, DeepCRM labels, card transcripts, and product-owned public form mail labels. Run against an isolated migrated database.
+Clients roster or assignment authority changes use `@nessie/api test:comms-start`, including the current selected-team people regression and PostgreSQL overview/start/send claim flows. Bound fixtures must supply app-owned identity directory and display resolvers; no mirrored profile or organization membership may authorize assignment.

@@ -276,3 +276,6 @@ the domain-bound HMAC and fixed version-one receiver capabilities; it never
 prints or sends the delivery secret. A strict matching UOA acknowledgement is
 required for success. This machine operation creates no billing entitlement
 and enables no organization's SSO policy.
+Clients assignment, channel sending and dashboard people use the same app-owned selected-team directory and live person-display resolver. Bound rosters materialize only stable product references and never join local organization membership or profile mirrors. Every sending authorization callback reads the current roster; unavailable names remain nullable display data.
+
+Ticket publication computes its prospective audience from the exact selected-team current roster, read as the original admitted author. Product visibility checks receive only each reader’s verified membership facts and stable reference; they never carry the author’s UOA identity or private admission receipt as another person. Missing original proof pauses the operation; local-mode audiences are restricted to active unbound people in that team.

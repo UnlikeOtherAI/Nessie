@@ -39,7 +39,7 @@ export const registerCustomerCommsReplyRoutes = (
     if (!input) return reply
     try {
       return createApiResponse(CommsConversationStartResultSchema.parse(await startHumanEmailConversation({
-        prisma: deps.prisma, encryptionSecret: deps.encryptionKeyRing,
+        prisma: deps.prisma, uoaIdentityDirectory: deps.uoaIdentityDirectory, encryptionSecret: deps.encryptionKeyRing,
         threadTokenSecret: deps.authSecret, fileService: deps.fileService,
       }, actor, input)))
     } catch (error) {
@@ -57,7 +57,7 @@ export const registerCustomerCommsReplyRoutes = (
     if (!params || !input) return reply
     try {
       return createApiResponse(await prepareCommsEmailDraft({
-        prisma: deps.prisma, modelClient: deps.sharedModelClient,
+        prisma: deps.prisma, uoaIdentityDirectory: deps.uoaIdentityDirectory, modelClient: deps.sharedModelClient,
       }, actor, params.id, input))
     } catch (error) {
       if (error instanceof CommsReplyFailure) return sendApiError(reply, error.status, error.code, error.message)
@@ -103,7 +103,7 @@ export const registerCustomerCommsReplyRoutes = (
     if (!params || !input) return reply
     try {
       const result = await sendHumanCommsReply({
-        prisma: deps.prisma,
+        prisma: deps.prisma, uoaIdentityDirectory: deps.uoaIdentityDirectory,
         encryptionSecret: deps.encryptionKeyRing,
         assuranceResolver: deps.uoaAssuranceResolver,
         threadTokenSecret: deps.authSecret,
@@ -129,7 +129,7 @@ export const registerCustomerCommsReplyRoutes = (
     if (!input) return reply
     try {
       return createApiResponse(SmsConversationStartResultSchema.parse(
-        await startHumanSmsConversation({ prisma: deps.prisma, sms,
+        await startHumanSmsConversation({ prisma: deps.prisma, uoaIdentityDirectory: deps.uoaIdentityDirectory, sms,
           assuranceResolver: deps.uoaAssuranceResolver }, actor, input)))
     } catch (error) {
       if (error instanceof CommsSmsSendFailure) return sendApiError(reply, error.status, error.code, error.message)
@@ -154,7 +154,7 @@ export const registerCustomerCommsReplyRoutes = (
       ? await markCommsMetaSeen(deps.prisma, {
         organizationId: actor.tenant.organizationId, conversationId: params.id, messageId: input.messageId,
         // Asked again with the channel's team, exactly as a reply asks before Meta is called.
-        authorize: (teamId) => authorizeReplier(deps.prisma, actor, params.id, teamId)(),
+        authorize: (teamId) => authorizeReplier(deps.prisma, actor, params.id, teamId, deps.uoaIdentityDirectory)(),
       }, { client: meta.client, encryptionSecret: deps.encryptionKeyRing })
       : { marked: false }
     return createApiResponse(CommsMarkSeenResponseSchema.parse(outcome))
@@ -171,7 +171,7 @@ export const registerCustomerCommsReplyRoutes = (
     if (!params || !input) return reply
     try {
       return createApiResponse(await sendCommsTypingSignal({
-        prisma: deps.prisma,
+        prisma: deps.prisma, uoaIdentityDirectory: deps.uoaIdentityDirectory,
         encryptionSecret: deps.encryptionKeyRing,
         meta: meta ? { client: meta.client } : null,
       }, actor, params.id, input))

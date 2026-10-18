@@ -233,7 +233,7 @@ export const registerCustomerCommsConversationRoutes = (
     const endpointIds = access.conversation.streams.map(
       (link) => link.stream.endpointId,
     )
-    const users = await eligibleCommsResponders(prisma, actor, teamIds, endpointIds)
+    const users = await eligibleCommsResponders(prisma, actor, teamIds, endpointIds, deps.uoaIdentityDirectory)
     const routed = teamIds.length === 1 ? await routeCommsRespondersByLanguage(prisma, {
       users,
       teamId: teamIds[0]!,
@@ -357,7 +357,7 @@ export const registerCustomerCommsConversationRoutes = (
       const endpointIds = access.conversation.streams.map(
         (link) => link.stream.endpointId,
       )
-      const eligible = await eligibleCommsResponders(prisma, actor, teamIds, endpointIds)
+      const eligible = await eligibleCommsResponders(prisma, actor, teamIds, endpointIds, deps.uoaIdentityDirectory)
       const routed = teamIds.length === 1 ? await routeCommsRespondersByLanguage(prisma, {
         users: eligible,
         teamId: teamIds[0]!,
