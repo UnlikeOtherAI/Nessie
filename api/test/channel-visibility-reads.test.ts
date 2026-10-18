@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 
 import { PrismaClient } from '@prisma/client'
+import { createLivePersonDisplayResolver } from '@nessie/team-admin'
 
 import {
   readChannelForViewer,
@@ -56,6 +57,7 @@ const dbTest = process.env.DATABASE_URL ? test : test.skip
 
 const viewer = (userId: string, isOrganizationAdmin = false) => ({
   isOrganizationAdmin,
+  personDisplays: createLivePersonDisplayResolver(),
   organizationId: orgId,
   teamId,
   userId,
@@ -82,6 +84,7 @@ const seed = async (prisma: PrismaClient) => {
   })
   await prisma.project.create({ data: { id: projectId, name: `p-${suite}`, organizationId: orgId } })
   await prisma.team.create({ data: { id: teamId, name: `t-${suite}`, projectId } })
+  await prisma.teamMember.createMany({ data: userIds.map(userId => ({ teamId, userId, role: 'member' })) })
 
   await prisma.channel.createMany({
     data: [
@@ -145,6 +148,7 @@ const cleanup = async (prisma: PrismaClient) => {
   await prisma.channelMember.deleteMany({ where: { channel: { organizationId: orgId } } })
   await prisma.thread.deleteMany({ where: { channel: { organizationId: orgId } } })
   await prisma.channel.deleteMany({ where: { organizationId: orgId } })
+  await prisma.teamMember.deleteMany({ where: { teamId } })
   await prisma.team.deleteMany({ where: { id: teamId } })
   await prisma.project.deleteMany({ where: { organizationId: orgId } })
   await prisma.organizationMember.deleteMany({ where: { organizationId: orgId } })

@@ -1,4 +1,4 @@
-import type { UoaAssuranceResolver } from '@nessie/runtime'
+import { actorHumanAssuranceResolver, consumeActorHumanAuthority, type UoaAssuranceResolver } from '@nessie/runtime'
 import { readCurrentUoaTeamDirectory } from './uoa-directory-refresh.js'
 import type { PrismaClient } from '@prisma/client'
 import { canReadDashboardConversation } from '@nessie/dashboard'
@@ -13,10 +13,14 @@ import {
 } from '@nessie/schemas'
 import {
   channelTeamInclude,
+  listTeamMembers,
+  withUoaRosterSubjectAssertion,
+  TeamMembershipSnapshotError,
   isGroupDm,
   mapChannelRecord,
   UoaRosterIdentityError,
   type LivePersonDisplayResolver,
+  type UoaRosterDeps,
 } from '@nessie/team-admin'
 
 /**
@@ -55,6 +59,7 @@ import {
 
 type ChannelDirectoryViewer = {
   uoaAssuranceResolver?: UoaAssuranceResolver
+  uoaRosterTransport?: Pick<UoaRosterDeps, 'fetchImpl' | 'resolveHost'>
   personDisplays?: LivePersonDisplayResolver
   isOrganizationAdmin: boolean
   organizationId: string
@@ -82,16 +87,93 @@ export const isDirectoryVisibleChannel = (
 
 const rosterInclude = {select:{userId:true},orderBy:{createdAt:'asc'}} as const
 
+const requireBoundRosterAuthority = async (
+  prisma: PrismaClient, viewer: ChannelDirectoryViewer,
+): Promise<AuthorizedActionContext> => {
+  const actor = viewer.actorContext
+  if (!actor || actor.actor.actorId !== viewer.userId || actor.tenant.organizationId !== viewer.organizationId
+    || (actor.tenant.teamId ?? actor.actionContext.teamId) !== viewer.teamId) {
+    throw new TeamMembershipSnapshotError('denied')
+  }
+  const current = await consumeActorHumanAuthority(prisma, actor)
+  if (current.status !== 'allowed') throw new TeamMembershipSnapshotError(
+    current.status === 'unavailable' ? 'unavailable' : 'denied')
+  if (current.entitlements.kind !== 'uoa' || !current.entitlements.teamIds.includes(viewer.teamId)) {
+    throw new TeamMembershipSnapshotError('denied')
+  }
+  return actor
+}
+
+const activeBoundRosterIds = async (
+  prisma: PrismaClient, viewer: ChannelDirectoryViewer, userIds: string[], externalOrgId: string,
+): Promise<Set<string>> => {
+  const actor = await requireBoundRosterAuthority(prisma, viewer)
+  const team = await prisma.team.findFirst({ where: { id: viewer.teamId, externalOrgId,
+    project: { organizationId: viewer.organizationId } }, select: { externalTeamId: true } })
+  if (!team?.externalTeamId || actor.actionContext.uoaIdentity?.organizationId !== externalOrgId
+    || actor.actionContext.uoaIdentity.teamId !== team.externalTeamId) throw new TeamMembershipSnapshotError('denied')
+  const resolver = actorHumanAssuranceResolver(actor)
+  if (!resolver) throw new TeamMembershipSnapshotError('unavailable')
+  if (viewer.uoaAssuranceResolver && viewer.uoaAssuranceResolver !== resolver) {
+    throw new TeamMembershipSnapshotError('denied')
+  }
+  const users = await prisma.user.findMany({ where: { id: { in: userIds } }, select: { id: true, uoaSub: true } })
+  if (users.some(user => !user.uoaSub)) throw new TeamMembershipSnapshotError('denied')
+  const bySubject = new Map(users.map(user => [user.uoaSub!, user.id]))
+  const subjects = [...bySubject.keys()].sort()
+  const target = { externalOrgId, externalTeamId: team.externalTeamId }
+  const deps = await withUoaRosterSubjectAssertion(target, actor.actionContext.uoaIdentity,
+    { ...viewer.uoaRosterTransport, assuranceResolver: resolver })
+  const activeIds = new Set<string>()
+  for (let index = 0; index < subjects.length; index += 100) {
+    const selected = subjects.slice(index, index + 100)
+    const page = await listTeamMembers(target, { subjectIds: selected, status: 'ACTIVE', limit: 100 }, deps)
+    if (page.meta.hasMore) throw new TeamMembershipSnapshotError('unavailable')
+    const seen = new Set<string>()
+    for (const member of page.items) {
+      if (!selected.includes(member.uoaSub) || seen.has(member.uoaSub)) {
+        throw new TeamMembershipSnapshotError('unavailable')
+      }
+      seen.add(member.uoaSub)
+      if (member.status !== 'ACTIVE' || member.orgRole === null) continue
+      if (!member.orgRole || !['owner', 'admin', 'member'].includes(member.orgRole)) {
+        throw new TeamMembershipSnapshotError('unavailable')
+      }
+      activeIds.add(bySubject.get(member.uoaSub)!)
+    }
+  }
+  // Remote reads cannot publish a result after the original custody has been withdrawn.
+  await requireBoundRosterAuthority(prisma, viewer)
+  return activeIds
+}
+
 const materialiseRoster = async (
   prisma:PrismaClient,viewer:ChannelDirectoryViewer,members:readonly {userId:string}[],
 ):Promise<ProjectDirectoryMember[]> => {
   if (!members.length) return []
   if (!viewer.personDisplays) throw new UoaRosterIdentityError('The application identity display reader is unavailable.')
+  const organization = await prisma.organization.findUnique({ where: { id: viewer.organizationId },
+    select: { externalOrgId: true } })
+  if (!organization) throw new UoaRosterIdentityError('The selected organisation is unavailable.')
+  let activeIds: Set<string>
+  if (organization.externalOrgId) {
+    activeIds = await activeBoundRosterIds(
+      prisma, viewer, members.map(member => member.userId), organization.externalOrgId,
+    )
+  } else {
+    const active = await prisma.user.findMany({ where: { id: { in: members.map(member => member.userId) },
+      uoaSub: null, organizationMembers: { some: { organizationId: viewer.organizationId, deactivatedAt: null } },
+      teamMembers: { some: { teamId: viewer.teamId } } }, select: { id: true } })
+    activeIds = new Set(active.map(user => user.id))
+  }
+  const currentMembers = members.filter(member => activeIds.has(member.userId))
+  if (!currentMembers.length) return []
   const people = await viewer.personDisplays.resolve(prisma,{organizationId:viewer.organizationId,
-    teamId:viewer.teamId,userIds:members.map(member=>member.userId),
+    teamId:viewer.teamId,userIds:currentMembers.map(member=>member.userId),
     identity:viewer.actorContext?.actionContext.uoaIdentity})
+  if (organization.externalOrgId) await requireBoundRosterAuthority(prisma, viewer)
   const byId = new Map(people.map(person=>[person.userId,person]))
-  return members.map(member=>({userId:parseUserId(member.userId),
+  return currentMembers.map(member=>({userId:parseUserId(member.userId),
     displayName:byId.get(member.userId)?.displayName ?? null,
     avatarUrl:byId.get(member.userId)?.avatarUrl ?? null,
     avatarAttachmentId:byId.get(member.userId)?.avatarAttachmentId ?? null}))

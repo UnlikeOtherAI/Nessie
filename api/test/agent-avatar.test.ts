@@ -4,6 +4,7 @@ import test from 'node:test'
 import Fastify from 'fastify'
 import type { PrismaClient } from '@prisma/client'
 import type { AuthorizedActionContext } from '@nessie/schemas'
+import { createUoaHumanAdmission, prepareActorHumanAuthority } from '@nessie/runtime'
 
 import { registerAgentRoutes } from '../src/routes/agents.js'
 
@@ -70,9 +71,11 @@ const matchesAgent = (where: AvatarWhere, row: ReturnType<typeof makeAgent>): bo
     return row[key as keyof typeof row] === value
   })
 
-const makeApp = (attachments: AttachmentRow[], selectedTeamId = teamId) => {
+const makeApp = async (attachments: AttachmentRow[], selectedTeamId = teamId) => {
   let savedAvatarAttachmentId: string | null = null
   const prisma = {
+    team: { findFirst: async ({ where }: { where: { id: string } }) =>
+      where.id === teamId ? { id: teamId, externalOrgId: null, externalTeamId: null, systemManaged: false } : null },
     dashboardDataset: { findMany: async () => [] },
     dashboardSourceMaterial: { findMany: async () => [] },
     agent: {
@@ -118,7 +121,8 @@ const makeApp = (attachments: AttachmentRow[], selectedTeamId = teamId) => {
     toolImageAttachmentRun: { findMany: async () => [] },
     // A not-yet-published upload is readable only by its uploader, so the
     // published-asset lookups all miss for these fixtures.
-    user: { count: async () => 0, findUnique: async () => ({ displayName: 'QA member' }) },
+    user: { count: async () => 0, findUnique: async ({ where }: { where: { id: string } }) =>
+      where.id === userId ? { id: userId, uoaSub: null, displayName: 'QA member' } : null },
     // Edit authority re-derives the acting role from the live membership row.
     organizationMember: {
       findFirst: async () => ({ id: 'active-member' }),
@@ -131,13 +135,19 @@ const makeApp = (attachments: AttachmentRow[], selectedTeamId = teamId) => {
     feedback: { count: async () => 0 },
   } as unknown as PrismaClient
 
+  const prepared = await prepareActorHumanAuthority(
+    createUoaHumanAdmission(prisma, { uoaConfigured: false }), actorContext,
+  )
+  assert.equal(prepared.decision.status, 'allowed')
+  assert.ok(prepared.actorContext)
   const app = Fastify({ logger: false })
   registerAgentRoutes(app, {
     createAgentVisibilityScope: () => ({}),
     getChannelIfMember: async () => null,
     isAgentAccessibleToActor: async (_context: AuthorizedActionContext, id: string) => id === agentId,
     prisma,
-    requireActorContext: () => ({ ...actorContext, tenant: { ...actorContext.tenant, teamId: selectedTeamId } }),
+    requireActorContext: () => ({ ...prepared.actorContext!,
+      tenant: { ...prepared.actorContext!.tenant, teamId: selectedTeamId } }),
     requireOrgAdmin: () => true,
   } as unknown as Parameters<typeof registerAgentRoutes>[1])
 
@@ -145,7 +155,7 @@ const makeApp = (attachments: AttachmentRow[], selectedTeamId = teamId) => {
 }
 
 test('PATCH /api/agents/:agentId/avatar sets an accessible image attachment', async () => {
-  const { app, getSavedAvatar } = makeApp([
+  const { app, getSavedAvatar } = await makeApp([
     { id: imageAttachmentId, organizationId, messageId: null, uploaderId: userId, kind: 'image' },
   ])
 
@@ -165,7 +175,7 @@ test('PATCH /api/agents/:agentId/avatar sets an accessible image attachment', as
 })
 
 test('PATCH /api/agents/:agentId/avatar rejects non-image attachments', async () => {
-  const { app, getSavedAvatar } = makeApp([
+  const { app, getSavedAvatar } = await makeApp([
     { id: textAttachmentId, organizationId, messageId: null, uploaderId: userId, kind: 'text' },
   ])
 
@@ -184,7 +194,7 @@ test('PATCH /api/agents/:agentId/avatar rejects non-image attachments', async ()
 })
 
 test('PATCH /api/agents/:agentId/avatar rejects attachments outside the organization', async () => {
-  const { app, getSavedAvatar } = makeApp([
+  const { app, getSavedAvatar } = await makeApp([
     {
       id: otherOrgAttachmentId,
       organizationId: otherOrganizationId,
@@ -210,7 +220,7 @@ test('PATCH /api/agents/:agentId/avatar rejects attachments outside the organiza
 
 
 test('the avatar service finds no agent when the selected team differs', async () => {
-  const { app, getSavedAvatar } = makeApp([], '00000000-0000-4000-8000-000000000088')
+  const { app, getSavedAvatar } = await makeApp([], '00000000-0000-4000-8000-000000000088')
   try {
     const response = await app.inject({
       method: 'PATCH', url: `/api/agents/${agentId}/avatar`, payload: { avatarAttachmentId: null },

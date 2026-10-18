@@ -61,6 +61,11 @@ const channelFixtures: Record<string, ChannelFixture> = {
 
 const buildPrisma = (): PrismaClient =>
   ({
+    user: { findUnique: async ({ where }: { where: { id: string } }) =>
+      where.id === userId ? { id: userId, uoaSub: null } : null },
+    organization: { findUnique: async ({ where }: { where: { id: string } }) =>
+      where.id === organizationId ? { id: organizationId, externalOrgId: null } : null },
+    organizationMember: { findFirst: async () => ({ id: 'active-local-member' }) },
     channel: {
       findUnique: async ({ where }: { where: { id: string } }) =>
         channelFixtures[where.id] ?? null,
