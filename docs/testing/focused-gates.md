@@ -40,6 +40,19 @@ roles and scoped roster records. Seeded runs use the production
 for diagnosis; only passing runs receive fixture cleanup. Build the API and
 worker prerequisites before starting that harness.
 
+API original-authority fixture regressions use `test:sso-admission-fixtures` for
+the local-principal/canonical-display boundary and current channel roster, plus
+`test:sso-local-contracts` and
+`test:sso-uoa-contracts` through Turbo on `@nessie/api`, with an exclusive
+migrated `*_test` database. Local fixtures identify actual unbound principals
+explicitly; bound positive proofs use encrypted original custody and current
+signed canonical responses rather than copied identity or role-only receipts.
+The current channel roster queries canonical ACTIVE membership in batches of
+at most 100 referenced subjects and rechecks the original authority after
+remote reads. Profile availability never determines membership; local rosters
+require an active unbound principal in the selected team. The gate covers
+removal, sibling-team refusal, null profiles and withdrawal during a read.
+
 ## Runs, budgets and recovery
 
 Native voice provisioning proof, live UOA selected-team admission, retryable

@@ -12,7 +12,7 @@ import Fastify from 'fastify'
 import { createRequestHelpers } from '../src/lib/request-helpers.js'
 import { registerAgentCardRoutes } from '../src/routes/agent-cards.js'
 import { createInMemorySubscriptionSecretStore, requireSubscriptionAdapter } from '@nessie/model-subscriptions'
-import { buildAgentModelReplacementCard } from '@nessie/team-admin'
+import { buildAgentModelReplacementCard, createLivePersonDisplayResolver } from '@nessie/team-admin'
 import type { RouteDeps } from '../src/routes/types.js'
 
 const runDatabaseTest = process.env.DATABASE_URL ? test : test.skip
@@ -154,7 +154,9 @@ const withSeed = async (
 
 const secretsFor = async (prisma: PrismaClient, seed: Seed) => {
   const secrets = createInMemorySubscriptionSecretStore()
-  const pointer = await prisma.modelSubscriptionCredential.findUniqueOrThrow({ where: { subscriptionId: seed.subscriptionId } })
+  const pointer = await prisma.modelSubscriptionCredential.findUniqueOrThrow({
+    where: { subscriptionId: seed.subscriptionId },
+  })
   await secrets.write({ name: pointer.vaultSecretName, bundle: { accessToken: 'test-only-key' } })
   return secrets
 }
@@ -211,7 +213,13 @@ runDatabaseTest('colleagues can read the notice but cannot see personal options 
       cardId: seed.cardId, organizationId: seed.organizationId, teamId: seed.teamId, userId: viewer.id,
     })
     assert.ok(card)
-    const presented = await presentAgentCard(prisma, card!, viewer.id)
+    const displays = createLivePersonDisplayResolver()
+    const presented = await presentAgentCard(prisma, card!, viewer.id, async (userIds) => {
+      const people = await displays.resolve(prisma, {
+        organizationId: seed.organizationId, teamId: seed.teamId, userIds,
+      })
+      return new Map(people.map(person => [person.userId, person.displayName]))
+    })
     assert.equal(presented?.action, 'none')
     assert.equal(presented?.blocks.some((block) => block.type === 'input'), false)
     const response = await press(prisma, { ...seed, userId: viewer.id }, async () => {}, await secretsFor(prisma, seed))

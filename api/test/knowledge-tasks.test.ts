@@ -110,7 +110,11 @@ const makeApp = (options: MakeAppOptions = {}) => {
     return makePage({ title: input.title, taskId: input.taskId ?? null })
   }
 
+  const localUser = { findUnique: async ({ where }: { where: { id: string } }) =>
+    where.id === (options.actorContextOverride ?? actorContext).actor.actorId
+      ? { id: where.id, uoaSub: null } : null }
   const txPrisma = {
+    user: localUser,
     $executeRaw: async () => 0,
     // My Documents are filed under a project of the selected team.
     project: { findMany: async () => [{ id: projectId }] },
@@ -138,6 +142,7 @@ const makeApp = (options: MakeAppOptions = {}) => {
   }
 
   const prisma = {
+    user: localUser,
     $queryRaw: async () => (options.policyEffect === 'deny' ? [policyRow('deny')] : [policyRow('allow')]),
     $transaction: async <T>(callback: (tx: typeof txPrisma) => Promise<T>) => callback(txPrisma),
     projectMember: {

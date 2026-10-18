@@ -1,3 +1,4 @@
+import { createUoaAssuranceFixture } from './fixtures/uoa-assurance-fixture.js'
 import assert from 'node:assert/strict'
 import { generateKeyPairSync } from 'node:crypto'
 import test from 'node:test'
@@ -39,12 +40,21 @@ const uoaEnv = {
   UOA_REDIRECT_URL: 'https://nessie.test/auth/callback',
 }
 
+let authority: Awaited<ReturnType<typeof createUoaAssuranceFixture>> | undefined
+
 const withUoaEnv = async (run: () => Promise<void>): Promise<void> => {
   const previous = { ...process.env }
   Object.assign(process.env, uoaEnv)
+  const previousAuthority = authority
   try {
+    authority = await createUoaAssuranceFixture({ organizationId: externalOrgId, teamId: externalTeamId,
+      subject: 'usr_ada', tokenVersion: 7 }, { authBaseUrl: uoaEnv.UOA_BASE_URL,
+      sourceDomain: uoaEnv.UOA_DOMAIN, clientSecret: uoaEnv.UOA_CLIENT_SECRET,
+      configUrl: uoaEnv.UOA_CONFIG_URL, kid: uoaEnv.UOA_CONFIG_JWT_KID, privateKeyPem: uoaPrivateKeyPem })
     await run()
   } finally {
+    if (authority !== previousAuthority) await authority?.close()
+    authority = previousAuthority
     for (const key of Object.keys(process.env)) {
       if (!(key in previous)) delete process.env[key]
     }
@@ -78,6 +88,7 @@ const actorContextFor = (roles: string[]): AuthorizedActionContext => ({
       subject: 'usr_ada',
       teamId: externalTeamId,
       tokenVersion: 7,
+      assuranceCredentialId: authority?.identity.assuranceCredentialId,
     },
   },
 })
@@ -93,7 +104,8 @@ type StubCall = {
 type Responder = (call: StubCall) => Response
 
 const stubFetch = (calls: StubCall[], respond: Responder): PinnedFetch =>
-  (async (url: URL, init) => {
+  {
+  const fetch: PinnedFetch = (async (url: URL, init) => {
     const headers = new Headers(init?.headers as HeadersInit)
     calls.push({
       url: url.toString(),
@@ -106,6 +118,8 @@ const stubFetch = (calls: StubCall[], respond: Responder): PinnedFetch =>
     })
     return respond(calls[calls.length - 1]!)
   }) as PinnedFetch
+  return authority ? authority.depsFor((url: URL, init?: RequestInit) => fetch(url, init)).fetchImpl : fetch
+}
 
 const json = (payload: unknown, status = 200): Response =>
   new Response(JSON.stringify(payload), {
@@ -114,6 +128,7 @@ const json = (payload: unknown, status = 200): Response =>
   })
 
 const rosterDeps = (calls: StubCall[], respond: Responder, orgRole = 'admin') => ({
+  assuranceResolver: authority?.resolver,
   fetchImpl: stubFetch(calls, (call) => new URL(call.url).pathname === '/org/me'
     ? json({ ok: true, org: { org_id: externalOrgId, org_role: orgRole } })
     : respond(call)),
@@ -387,7 +402,13 @@ test('organization invitations enforce UOA’s 120-character optional name limit
 
 test('an organization with no UOA link 404s and never reaches UOA', async () => {
   await withUoaEnv(async () => {
-    const app = Fastify({ logger: false })
+    const custody = await createUoaAssuranceFixture(actorContext.actionContext.uoaIdentity!, {
+    authBaseUrl: uoaEnv.UOA_BASE_URL, sourceDomain: uoaEnv.UOA_DOMAIN, clientSecret: uoaEnv.UOA_CLIENT_SECRET,
+    configUrl: uoaEnv.UOA_CONFIG_URL, kid: uoaEnv.UOA_CONFIG_JWT_KID, privateKeyPem: uoaPrivateKeyPem })
+  actorContext = { ...actorContext, actionContext: { ...actorContext.actionContext, uoaIdentity: custody.identity } }
+  deps = { ...deps, assuranceResolver: custody.resolver }
+  const app = Fastify({ logger: false })
+  app.addHook('onClose', async () => custody.close())
     registerOrganizationMembersRoutes(
       app,
       {
