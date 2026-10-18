@@ -1,4 +1,5 @@
 import { createUoaAssuranceResolver, createUoaHumanAdmission } from '@nessie/runtime'
+import { createLivePersonDisplayResolver } from '@nessie/team-admin'
 import { randomUUID } from 'node:crypto'
 import { pathToFileURL } from 'node:url'
 import { createSubscriptionSecretStoreFromEnv } from '@nessie/model-subscriptions'
@@ -59,8 +60,6 @@ const prisma = getPrismaClient({
   connectionLimit: config.database.poolMax,
   log: config.mode === 'local' ? ['warn', 'error'] : ['error'],
 })
-const uoaAssuranceResolver = createUoaAssuranceResolver(prisma, encryptionKeyRing)
-const humanAuthorityAdmission = createUoaHumanAdmission(prisma, { assuranceResolver: uoaAssuranceResolver })
 
 /**
  * The package entry, so a cross-package test reaches these through
@@ -93,6 +92,9 @@ export const startWorker = async (
     clientsIdentityOperation?: import('./run/execute/types.js').ExecutionDependencies['clientsIdentityOperation']
   } = {},
 ): Promise<{ stop: () => Promise<void> }> => {
+  const uoaAssuranceResolver = createUoaAssuranceResolver(prisma, encryptionKeyRing)
+  const humanAuthorityAdmission = createUoaHumanAdmission(prisma, { assuranceResolver: uoaAssuranceResolver })
+  const personDisplays = createLivePersonDisplayResolver({ assuranceResolver: uoaAssuranceResolver })
   // Only a standalone worker process owns the OS signals. When the api embeds
   // the worker (import('@nessie/worker') + startWorker()), registering signal
   // handlers here would hijack the api's SIGINT/SIGTERM and exit the whole
@@ -263,6 +265,7 @@ export const startWorker = async (
     encryptionKeyRing,
     uoaAssuranceResolver,
     humanAuthorityAdmission,
+    personDisplays,
     fileService,
     ledgerIdentity,
     localInferenceFrames,
@@ -330,6 +333,7 @@ export const startWorker = async (
     encryptionKeyRing,
     uoaAssuranceResolver,
     humanAuthorityAdmission,
+    personDisplays,
     modelClient,
     pool,
     prisma,
