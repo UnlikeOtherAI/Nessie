@@ -5,6 +5,8 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { createMockRunInference, parseScenario } from '@nessie/mock-llm'
 import { globalAgentHomeKey } from '@nessie/schemas'
+import { captureRunAuthorityOrigin } from '@nessie/db'
+import { prepareLocalFixtureActor } from '../../test-harness/local-human-authority.js'
 import { CFO_SLUG } from '@nessie/team-admin'
 import { callXeroTool } from '@nessie/xero-connect'
 
@@ -51,11 +53,12 @@ runDatabaseTest('C4: scripted CFO method persists evidence, a draft and its regi
   await f.prisma.knowledgeSpace.update({ where: { id: f.spaceId },
     data: { visibility: 'private', userId: f.userId, createdBy: f.userId } })
   const consumedSources = createConsumedSourceSink()
-  const actorContext = {
+  const actorContext = await prepareLocalFixtureActor(f.prisma, {
     ...f.context.actorContext,
     actor: { actorId: f.userId, actorType: 'user' as const, roles: ['owner'] },
     actionContext: { ...f.context.actorContext.actionContext, effectiveUserId: f.userId },
-  }
+  })
+  await captureRunAuthorityOrigin(f.prisma, f.runId, actorContext)
   const runContext = {
     agent: { id: f.agentId, name: 'CFO fixture', agentKind: 'shared', systemManaged: true, systemSlug: CFO_SLUG,
       systemPrompt: null, parentAgentId: null, executionMode: 'inference', effort: 'medium',

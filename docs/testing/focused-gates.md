@@ -607,3 +607,9 @@ retry refusal, successor-login isolation, and configured/pure machine purposes.
 Run through Turbo with an isolated migrated `DATABASE_URL`; its PostgreSQL cases
 create no local UOA membership rows and assert that transactions perform no UOA HTTP.
 `test:sso-worker-origins` retains the broader queued-run consumer fixture family.
+
+`test:sso-db-fixtures` on `@nessie/worker` covers the local principal, original
+run capture and canonical person-reader wiring in legacy card, CFO, Designer,
+memory, message-history, website-chat and workflow database fixtures. Run through Turbo
+with an isolated migrated `DATABASE_URL`; final worker verification still runs
+both complete database shards through `scripts/ci-tests.mjs`.
