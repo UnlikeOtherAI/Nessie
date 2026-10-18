@@ -265,19 +265,17 @@ inside that team only. Their role never bypasses scope containment. Personal
 connections stay with their owning person; organisation/system connector
 configuration retains its organisation control-plane reach.
 
-`canStartOAuthForInstance` takes the selected team as its fifth argument.
-Interactive callers also pass the admitted role as its sixth argument, through
-`mcpRoleFromRoles`. `resolveMcpUserAccess` first reads the organisation binding.
-In genuine unbound local mode it always reads current active membership, even
-when an actor carries an owner role or null/omitted standing; missing or
-deactivated local membership grants no reach. In a bound organisation it uses
-the admitted live role before deriving scope IDs and never reads a local role
-mirror: assigning a role after a stale local admin expanded the IDs is too late.
-Delegated PA connector tools use `resolveLiveActingMember` before this read.
-A bound delegated caller without a current role has no connector reach, including
-personal or organisation scopes. Autonomous catalogue metadata retains its
-existing restricted entries, but requires an active selected-team channel; its
-product-owned scope never becomes a human administrator role.
+`canStartOAuthForInstance` takes the selected team as its fifth argument and
+its actual admitted source actor as its seventh argument. The optional role
+argument is not authority. `resolveMcpUserAccess` first reads the organisation
+binding. Genuine local mode reads the current active local membership and
+unbound principal. Bound mode consumes the same application's private human
+receipt, exact original custody and selected-team scope, then derives the
+current canonical role and team IDs. It never reads a bound `TeamMember` or
+`OrganizationMember` mirror. A missing, replaced or withdrawn original grants
+no reach; temporary authority failure remains retryable. PA connector tools
+forward the carried actor from `resolveLiveActingMember` through this boundary.
+
 `storeInstanceSecret` takes the complete resolved access and refuses an
 unreachable instance before writing to the vault. Narrow credential placement
 does not substitute for instance reach.
@@ -291,3 +289,38 @@ with product membership. Managing a team's connectors never lets the Designer
 grant another person's private connection or an unjoined private room's tools.
 The focused CI correction and retained failure evidence are described in
 [identity CI verification](../testing/identity-ci-correction.md).
+
+
+## OAuth callback and saved sync authority
+
+Starting OAuth captures stable original actor references and the selected team
+in `McpOAuthState.payload.authorizerOrigin`. This is bounded, expiring one-use
+callback state, deliberately outside the retained configured-authority cutover
+inventory. It is never backfilled from a later login. The callback peeks and
+freshly prepares that exact source through the existing application admission
+before taking the state; an authority outage leaves it available for retry.
+Legacy bound states without the original are refused.
+
+Provider token and resource HTTP runs outside database locks. Credential
+placement, connector writes and card status changes consume the same original
+under their actual write locks. The PostgreSQL encrypted secret store joins
+credential creation and placement in one transaction. Bound callbacks refuse a
+store without this explicit transactional capability. Later Xero tenant,
+resource and probe writes also check the exact committed credential reference,
+so an older callback cannot overwrite a healthy successor. An uncertain commit
+never triggers deletion of a possibly committed credential.
+
+Connection-card settlement and its sweep prepare the stored resume authorizer
+before locks, compare the unchanged saved source and consume it in the grant or
+resume transaction. Current readers and card-secret placement likewise carry
+the actual admitted actor; visible card data or a role string cannot replace it.
+
+DeepCRM explicit setup and Sync as me capture the full validated original proof
+reference in `ProductTeamEnablement.metadata.sync.identity.authorizerOrigin`.
+This retained source is included in the reviewed cutover inventory. Background
+sync independently prepares it through the worker's existing admission, checks
+current manager rights and consumes it before projection. A later login never
+repairs a missing or revoked original; explicit reauthorisation is required.
+Owner/admin alerts resolve the active canonical audience inside that selected
+team and consume the source again before inserting alerts. No bound membership
+or profile copies are created.

@@ -127,6 +127,7 @@ export const getStoreApp = async (
     actorContext.actor.actorId,
     selectedTeamIdOf(actorContext.tenant),
     mcpRoleFromRoles(actorContext.actor.roles),
+    actorContext,
   )
   const visibleInstances = await listInstancesVisibleToUser(
     prisma,
@@ -186,6 +187,7 @@ export const getStoreApp = async (
         instance,
         selectedTeamIdOf(actorContext.tenant),
         mcpRoleFromRoles(actorContext.actor.roles),
+        actorContext,
       )
       const [canDisconnect, reconnectAllowed] = await Promise.all([canManage, canReconnect])
       return presentAppConnection(instance, appName, {

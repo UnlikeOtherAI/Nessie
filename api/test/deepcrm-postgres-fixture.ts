@@ -266,6 +266,7 @@ export const routeApp = (
     encryptionKeyRing: 'isolated-test-encryption-key',
     requireActorContext: () => admitted,
     humanAuthority: s.authority.humanAuthority,
+    deepCrmRosterTransport: { fetchImpl: s.authority.deps.fetchImpl, resolveHost: s.authority.deps.resolveHost },
     personDisplays: s.authority.personDisplays,
     requireUserActor: () => true,
     requireOrgAdmin: (context: AuthorizedActionContext,

@@ -345,7 +345,7 @@ export const startWorker = async (
   // DeepCRM's tool list, re-read as each team's sync identity every six hours;
   // what changed is announced on the organisation lane and in the owners' bell.
   const deepCrmToolsSweep = startDeepCrmToolsSweep({
-    connection: deepCrm, pool, prisma, realtime: realtimeTransport,
+    connection: deepCrm, pool, prisma, realtime: realtimeTransport, humanAuthorityAdmission,
   })
   // Catches only what a lost notification left behind; never the pace of a job.
   const queueReconcileSweep = startQueueReconcileSweep(() => queueProvider.reconcile())

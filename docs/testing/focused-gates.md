@@ -600,3 +600,14 @@ UOA custody and admission with zero local membership rows, immutable run
 references, source changes before consumption, knowledge provisioning rollback,
 and independent owner action capture. The broader protocol and recovery suite
 remains `test:deepwater-research` on runtime, MCP-manage, worker and API.
+
+
+MCP original-source access, callback transactions and DeepCRM sync use
+`DATABASE_URL=… TZ=UTC pnpm exec turbo run test:sso-mcp-authority --filter=@nessie/api --filter=@nessie/worker`
+on an isolated migrated database. The gate exercises actual encrypted UOA
+custody and same-app admission with canonical HTTP transport fixtures: zero
+membership/profile copies, selected-team isolation, current demotion, original
+withdrawal despite a healthy successor, outage/state retry, PKCE one-use
+completion, transactional-store refusal, post-exchange withdrawal, canonical
+alerts and saved sync legacy refusal. Build and typecheck the owning MCP,
+worker and API packages through their normal Turbo prerequisites.

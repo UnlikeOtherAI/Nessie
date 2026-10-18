@@ -12,7 +12,7 @@ import type { LifecycleState } from '../lifecycle.js'
 import type { createRealtimeHub } from '../realtime/hub.js'
 import type { createThoughtService } from '../services/thoughts.js'
 import type { LocalInferenceRelayHub } from '../services/local-inference-wake.js'
-import type { SecretStore } from '@nessie/mcp-manage'
+import type { DeepCrmAnnounceDeps, SecretStore } from '@nessie/mcp-manage'
 import type { ServerContext } from '../lib/server-context.js'
 import type { LivePersonDisplayResolver } from '@nessie/team-admin'
 import type { UoaIdentityDirectory } from '../services/uoa-identity-directory.js'
@@ -31,6 +31,7 @@ export type ThoughtService = ReturnType<typeof createThoughtService>
  */
 export type RouteDeps = ServerContext & {
   prisma: PrismaClient
+  deepCrmRosterTransport?: DeepCrmAnnounceDeps['rosterTransport']
   personDisplays: LivePersonDisplayResolver
   uoaIdentityDirectory: UoaIdentityDirectory
   /**

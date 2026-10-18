@@ -118,7 +118,8 @@
     "test:personal-inference": "node --test --test-concurrency=1 --import tsx src/run/execute/personal-inference-binding.test.ts src/run/execute/local-inference-source-authority.test.ts src/run/execute/personal-inference-attempt.test.ts src/run/execute/local-inference-dispatch.test.ts src/run/execute/local-inference-recipient.test.ts",
     "test:specialist-authority": "node --test --test-concurrency=1 --import tsx test/db/specialist-original-authority.test.ts test/db/specialist-admission.test.ts test/db/specialist-lifecycle.test.ts test/db/specialist-run.test.ts test/db/outcome-cooperation.test.ts test/db/goal-context-archive.test.ts",
     "test:comms-source": "node --test --test-concurrency=1 --import tsx test/comms-sync-authority.test.ts test/clients-send-gate.test.ts test/db/comms-endpoint-sync.test.ts test/db/comms-attachment-sync.test.ts test/db/clients-email.test.ts test/db/clients-explicit-email.test.ts test/db/clients-reply-wake.test.ts test/db/clients-tools.test.ts test/db/mail-arrival-events.test.ts src/run/execute/context-assignment.test.ts",
-    "test:dashboard-authority": "node --test --test-concurrency=1 --import tsx src/control/dashboard-refresh-authority.test.ts test/db/dashboard-source-epochs.test.ts"
+    "test:dashboard-authority": "node --test --test-concurrency=1 --import tsx src/control/dashboard-refresh-authority.test.ts test/db/dashboard-source-epochs.test.ts",
+    "test:sso-mcp-authority": "node --test --test-concurrency=1 --import tsx test/db/deepcrm-tools-sweep.test.ts"
   },
   "dependencies": {
     "@deep/agent": "github:UnlikeOtherAI/deep.agent#b5b73fecf604efd369b47aa9aa3a40cd74085958&path:packages/agent",

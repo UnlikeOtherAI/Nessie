@@ -24,7 +24,7 @@ export const buildConnectorContext = async (
   const member = await resolveLiveActingMember(context)
   const { userId, organizationId, teamId } = member
   const access = await resolveMcpUserAccess(context.prisma, organizationId, userId, teamId,
-    mcpRoleFromRoles([member.role]))
+    mcpRoleFromRoles([member.role]), member.actorContext)
   return {
     // Catalog/instance writes must be attributed to the acting USER (FKs point
     // at the users table), not the assistant agent actor executing the run.
@@ -53,11 +53,12 @@ export const runTestAndDescribe = async (
   instanceId: string,
   probeUserId: string,
   probeTeamId: string,
+  sourceActor: AuthorizedActionContext,
 ): Promise<string> => {
   try {
     const tested = await testInstance(context.prisma, organizationId, instanceId, {
       secretResolver: context.mcpSecrets?.resolver,
-      probeUserId, probeTeamId,
+      sourceActor, probeUserId, probeTeamId,
     })
     const tools = Array.isArray(tested.discoveredTools)
       ? (tested.discoveredTools as Array<{ name?: string }>)

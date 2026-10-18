@@ -23,7 +23,7 @@ export const submitAppConnectionRequestSecret = async (prisma: PrismaClient,
   context: AppConnectContext, requestId: string, secret: string,
 ): Promise<void> => {
   const presenterRead = await prepareAppConnectionPresenterRead(prisma, context.actorContext, requestId)
-  const instance = await prisma.$transaction(async (tx) => {
+  const { instance, attemptRevision } = await prisma.$transaction(async (tx) => {
     await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${`app-connect:${context.actorContext.actor.actorId}:${requestId}`}, 0))`
     const client = tx as unknown as PrismaClient
     const card = await getAppConnectionRequestPresenter(client, context.actorContext, requestId, presenterRead)
@@ -36,27 +36,36 @@ export const submitAppConnectionRequestSecret = async (prisma: PrismaClient,
     const teamId = selectedTeamIdOf(context.actorContext.tenant)
     const role = mcpRoleFromRoles(context.actorContext.actor.roles)
     if (!selected || !context.oauth.secretStore || !await canStartOAuthForInstance(client,
-      context.actorContext.tenant.organizationId, context.actorContext.actor.actorId, selected, teamId, role)) {
+      context.actorContext.tenant.organizationId, context.actorContext.actor.actorId, selected, teamId, role,
+      context.actorContext)) {
       refuse('This connection cannot accept a credential.')
     }
     if (['oauth2', 'none'].includes(selected.catalogEntry.authMethod)) refuse('Use the app’s sign-in flow instead.')
     const access = await resolveMcpUserAccess(client, context.actorContext.tenant.organizationId,
-      context.actorContext.actor.actorId, teamId, role)
+      context.actorContext.actor.actorId, teamId, role, context.actorContext)
     await storeInstanceSecret(tx, context.oauth.secretStore, { instance: selected,
       userId: context.actorContext.actor.actorId, access,
       authMethod: selected.catalogEntry.authMethod, authConfig: selected.catalogEntry.authConfig, secret })
-    return selected
+    return { instance: selected, attemptRevision: request.connectAttemptRevision }
   })
-  const probeOptions = { secretResolver: context.secretResolver, managerFactory: context.managerFactory,
+  const probeOptions = { sourceActor: context.actorContext, secretResolver: context.secretResolver,
+    managerFactory: context.managerFactory,
     probeUserId: context.actorContext.actor.actorId, probeTeamId: context.actorContext.tenant.teamId }
   const healthy = instance.scopeType === 'user'
     ? (await testInstance(prisma, instance.organizationId, instance.id, probeOptions)).lifecycleState === 'active'
     : (await healthcheckInstance(prisma, instance.organizationId, instance.id, probeOptions)).healthy
-  await prisma.agentAppConnectionRequest.update({ where: { id: requestId },
-    data: { status: healthy ? 'awaiting_grant' : 'needs_secret', failureCode: healthy ? null : 'CONNECTION_FAILED' } })
+  await prisma.$transaction(async tx => {
+    await tx.$queryRaw`SELECT id FROM agent_app_connection_requests WHERE id = ${requestId}::uuid FOR UPDATE`
+    const current = await tx.agentAppConnectionRequest.findUniqueOrThrow({ where: { id: requestId } })
+    if (current.connectAttemptRevision !== attemptRevision || current.mcpInstanceId !== instance.id
+      || !await getAppConnectionRequestPresenter(tx as unknown as PrismaClient,
+        context.actorContext, requestId, presenterRead)) refuse('This connection changed. Reload its card.')
+    await tx.agentAppConnectionRequest.update({ where: { id: requestId },
+      data: { status: healthy ? 'awaiting_grant' : 'needs_secret', failureCode: healthy ? null : 'CONNECTION_FAILED' } })
+  })
   await emitAuditEvent(prisma, { actorContext: context.actorContext, action: 'mcp.credential.written',
     resourceType: 'mcp_instance', resourceId: instance.id, outcome: 'success', metadata: { placement: 'personal' } })
-  if (healthy) await settleAppConnectionRequest(prisma, requestId)
+  if (healthy) await settleAppConnectionRequest(prisma, requestId, undefined, undefined, context.actorContext)
   if (!healthy) refuse('The app did not accept this credential. Check it and try again.')
 }
 
@@ -78,7 +87,7 @@ export const resumeAppConnectionRecovery = async (
     userId, organizationId: actor.tenant.organizationId, teamId,
   })
   const health = await healthcheckInstance(prisma, actor.tenant.organizationId, instanceId, {
-    probeUserId: userId, probeTeamId: teamId,
+    sourceActor: actor, probeUserId: userId, probeTeamId: teamId,
     secretResolver: context.secretResolver, managerFactory: context.managerFactory,
   })
   if (!ref || !health.healthy) refuse('This app is still unavailable. Its routines remain paused.')

@@ -8,6 +8,7 @@ import {
   mcpRoleFromRoles,
   completeOAuth,
   connectingOAuthRequestWhere,
+  recordOAuthProviderFailure,
   createPgOAuthStateStore,
   getInstance,
   oauthRequestWhere,
@@ -240,6 +241,7 @@ export const registerMcpOAuthRoutes = (
       instance,
       selectedTeamIdOf(actorContext.tenant),
       mcpRoleFromRoles(actorContext.actor.roles),
+      actorContext,
     )
     if (!allowed) {
       sendApiError(
@@ -318,18 +320,21 @@ export const registerMcpOAuthRoutes = (
         : query.error === 'unauthorized_client' && /redirect/i.test(query.error_description ?? '')
           ? 'oauth_redirect_mismatch' : sanitized
       if (query.state) {
-        const state = await stateStore.take(query.state)
+        let state: OAuthStateRecord | null
+        try {
+          state = await recordOAuthProviderFailure({ prisma, store: stateStore, state: query.state,
+            failureCode, humanAuthority: ctx.humanAuthority })
+        } catch (error) {
+          if (sendMcpError(reply, error)) return reply
+          throw error
+        }
         if (state) {
           const requests = await prisma.agentAppConnectionRequest.findMany({
             where: connectingOAuthRequestWhere(state),
             select: { id: true },
           })
-          await prisma.agentAppConnectionRequest.updateMany({
-            where: connectingOAuthRequestWhere(state),
-            data: { status: 'failed', failureCode },
-          })
           for (const row of requests) {
-            await settleAppConnectionRequest(prisma, row.id)
+            await settleAppConnectionRequest(prisma, row.id, undefined, ctx.humanAuthority)
             if (ctx.realtimeHub) await announceAppConnectionRequest({ prisma, realtimeHub: ctx.realtimeHub }, row.id)
           }
         }
@@ -381,7 +386,8 @@ export const registerMcpOAuthRoutes = (
     try {
       const completed = await completeOAuth({
         prisma,
-        store: { put: stateStore.put, take: async (state) => {
+        humanAuthority: ctx.humanAuthority,
+        store: { put: stateStore.put, peek: stateStore.peek, take: async (state) => {
           consumed.record = await stateStore.take(state)
           return consumed.record
         } },
@@ -391,15 +397,12 @@ export const registerMcpOAuthRoutes = (
         code: query.code,
         callbackUrl,
       })
-      if (consumed.record) await prisma.agentAppConnectionRequest.updateMany({
-        where: connectingOAuthRequestWhere(consumed.record), data: { status: 'awaiting_grant' },
-      })
       const requests = await prisma.agentAppConnectionRequest.findMany({
         where: consumed.record ? oauthRequestWhere(consumed.record) : { mcpInstanceId: completed.instanceId },
         select: { id: true },
       })
       for (const row of requests) {
-        await settleAppConnectionRequest(prisma, row.id)
+        await settleAppConnectionRequest(prisma, row.id, undefined, ctx.humanAuthority)
         if (ctx.realtimeHub) await announceAppConnectionRequest({ prisma, realtimeHub: ctx.realtimeHub }, row.id)
       }
       // The redirect lands in a bare browser tab — answer with a human page,
