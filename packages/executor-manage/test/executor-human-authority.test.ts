@@ -6,6 +6,7 @@ import { prepareActorHumanAuthority, type HumanAuthorityAdmission, type HumanAut
 import { executorHumanOrganizationRole } from '../src/executor-human-authority.js'
 import { prepareExecutorCommandAuthority } from '../src/executor-command-authority.js'
 import { prepareExecutorSharingPeople, readExecutorSharingPeople } from '../src/executor-sharing-people.js'
+import { captureHumanAuthorityReference, matchesCapturedHumanAuthority } from '@nessie/runtime'
 
 const id = '00000000-0000-4000-8000-000000000001'
 const actor = AuthorizedActionContextSchema.parse({ actor: { actorType: 'user', actorId: id, roles: ['owner'] },
@@ -82,4 +83,17 @@ test('sharing targets come from the exact current roster and its prepared snapsh
   assert.throws(() => readExecutorSharingPeople(prepared, newerLogin), { code: 'EXECUTOR_FRESH_VERIFICATION_REQUIRED' })
   assert.throws(() => readExecutorSharingPeople(JSON.parse(JSON.stringify(prepared)), actor),
     { code: 'EXECUTOR_FRESH_VERIFICATION_REQUIRED' })
+})
+
+test('durable grant captures omit roles and cannot borrow a later sign-in', () => {
+  const captured = captureHumanAuthorityReference(actor)
+  assert.equal(JSON.stringify(captured).includes('owner'), false)
+  assert.equal(matchesCapturedHumanAuthority(captured, actor), true)
+  const agent = { ...actor, actor: { actorType: 'agent' as const, actorId: id },
+    actionContext: { ...actor.actionContext, effectiveUserId: id } }
+  assert.equal(matchesCapturedHumanAuthority(captured, agent), true, 'delegation retains the same original human')
+  const later = { ...actor, actionContext: { ...actor.actionContext,
+    uoaIdentity: { ...actor.actionContext.uoaIdentity!, assuranceCredentialId: '00000000-0000-4000-8000-000000000002' } } }
+  assert.equal(matchesCapturedHumanAuthority(captured, later), false)
+  assert.equal(matchesCapturedHumanAuthority(null, actor), false)
 })

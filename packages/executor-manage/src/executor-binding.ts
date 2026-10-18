@@ -13,6 +13,7 @@ import { ensureExecutorLogicalTools } from './executor-logical-tools.js'
 import { resolveExecutorSharedAccess } from './executor-shared-access.js'
 import { executorHumanOrganizationRole } from './executor-human-authority.js'
 import type { AuthorizedActionContext } from '@nessie/schemas'
+import { captureHumanAuthorityReference, matchesCapturedHumanAuthority } from '@nessie/runtime'
 import { resolveExecutorScopeFacts } from './executor-scope-facts.js'
 
 export type ExecutorBindingInput = {
@@ -198,6 +199,10 @@ export const bindExecutorCandidateInTransaction = async (
     include: { capabilityRevision: { select: { revision: true } } },
   })
   if (existing) {
+    if (input.actorContext?.actionContext.uoaIdentity
+      && !matchesCapturedHumanAuthority(existing.humanAuthority, input.actorContext)) {
+      return candidateError('CANDIDATE_INVALID', 'The executor binding needs its original sign-in proof.')
+    }
     if (existing.candidateHandleDigest !== candidateHandleDigest) {
       throw new ExecutorError(
         EXECUTOR_ERROR_CODES.BINDING_CONFLICT,
@@ -341,6 +346,7 @@ export const bindExecutorCandidateInTransaction = async (
   })
   const binding = await tx.executorBinding.create({
     data: {
+      humanAuthority: input.actorContext ? captureHumanAuthorityReference(input.actorContext) : Prisma.JsonNull,
       authorizationRevision: candidate.authorizationRevision,
       candidateHandleDigest,
       capabilityRevisionId: candidate.capabilityRevisionId,
