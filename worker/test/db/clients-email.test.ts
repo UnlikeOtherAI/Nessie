@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import test from 'node:test'
 
+import { createUoaHumanAdmission, prepareActorHumanAuthority } from '@nessie/runtime'
 import {
   parseInboundEmail, SmtpError,
 } from '@nessie/agent-mail'
@@ -63,7 +64,9 @@ databaseTest('shared folder arrivals reuse the granted responder and current fol
       const job = await fixture.prisma.queueJob.findFirstOrThrow({ where: { topic: 'run.execute',
         payload: { path: ['agentId'], equals: fixture.agentId } } })
       const payload = RunExecuteJobPayloadSchema.parse(job.payload)
-      const context = { agent: { id: fixture.agentId }, commsConversationId: conversation.id } as RunContext
+      const actualRun = await fixture.prisma.run.findFirstOrThrow({ where: { agentId: fixture.agentId } })
+      const context = { agent: { id: fixture.agentId }, run: actualRun,
+        channel: { organizationId: fixture.organizationId }, commsConversationId: conversation.id } as RunContext
       assert.equal(await revalidateClientsReplyRunAdmission(fixture.prisma, context, payload), 'admitted')
       for (const changed of ['none', randomUUID()]) {
         await fixture.prisma.mailboxConnection.update({ where: { id: fixture.mailboxId },
@@ -110,7 +113,11 @@ databaseTest('a selected generic mailbox agent replies through Clients helper au
     const actor = AuthorizedActionContextSchema.parse({ actor: { actorId: fixture.memberId,
       actorType: 'user', roles: ['admin'] }, tenant: { organizationId, teamId: fixture.teamId },
       actionContext: { requestId: randomUUID() } })
-    const adminContext = { prisma, actorContext: actor,
+    const humanAuthorityAdmission = createUoaHumanAdmission(prisma)
+    const admitted = await prepareActorHumanAuthority(humanAuthorityAdmission, actor)
+    assert.equal(admitted.decision.status, 'allowed')
+    assert.ok(admitted.actorContext)
+    const adminContext = { prisma, actorContext: admitted.actorContext, humanAuthorityAdmission,
       channel: { organizationId, teamId: fixture.teamId } } as BuiltinToolRuntimeContext
     const helperRef = { accountId: fixture.mailboxId, agentId }
     const inspected = await dispatchMailTool('email_account_clients_access', helperRef, adminContext, '{}')
@@ -252,7 +259,8 @@ for (const root of [null, 'inherit', 'none']) databaseTest(
     assert.equal(actor.actor.actorType, 'agent')
     assert.equal(actor.actionContext.purpose, CLIENTS_REPLY_PURPOSE)
     assert.equal(actor.actionContext.effectiveUserId, undefined)
-    assert.equal(await revalidateClientsReplyRunAdmission(prisma, { agent: { id: agentId },
+    assert.equal(await revalidateClientsReplyRunAdmission(prisma, { agent: { id: agentId }, run,
+      channel: { organizationId },
       commsConversationId: conversation.id } as RunContext, { actorContext: actor }), 'admitted')
     const context = fixture.toolContext({ conversationId: conversation.id, runId: run.id })
     const token = await replyToken(context)

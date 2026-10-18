@@ -1,10 +1,8 @@
-import type { PrismaClient } from '@prisma/client'
 import { createMcpSecretResolver } from '@nessie/mcp-manage'
 import { ClientRecordReferenceSchema,
   type CommsContactAgentRequest, type AuthorizedActionContext } from '@nessie/schemas'
 import { openSecret, sealSecret } from '@nessie/runtime'
-import { authorizeCommsMailboxAgent, commsAgentRoleAuthorized,
-  findAgentChannelRole, smsAgentGrantAuthorized, teamScope } from '@nessie/team-admin'
+import { prepareCommsAgentEndpointAuthority, teamScope } from '@nessie/team-admin'
 import { z } from 'zod'
 
 import { authorizeUoaRequest } from '../../uoa-request-authorization.js'
@@ -23,6 +21,16 @@ import { publishContactChange } from './realtime.js'
 import { confirmCrmMessageSuggestion, decideCrmMessageSuggestion } from '../crm-message-suggestion-decisions.js'
 import { enqueueConversationSuggestionReviews, listConversationSuggestions,
   suggestionConversation } from '../crm-message-suggestions.js'
+
+const savedAgentAccess = async (deps: Pick<RouteDeps, 'prisma' | 'humanAuthority' | 'uoaAssuranceResolver'>, endpointId: string, agentId: string,
+  sponsor: AuthorizedActionContext) => {
+  const teamId = sponsor.tenant.teamId ?? sponsor.actionContext.teamId
+  if (!teamId) return false
+  const authority = await prepareCommsAgentEndpointAuthority(deps.prisma, { endpointId, agentId,
+    organizationId: sponsor.tenant.organizationId, teamId },
+  { humanAuthority: deps.humanAuthority, assuranceResolver: deps.uoaAssuranceResolver })
+  return authority(deps.prisma)
+}
 
 const forbidden = () => new ContactActionError(403, 'CONTACT_AGENT_FORBIDDEN',
   'This agent cannot manage that identity in the selected team.')
@@ -47,7 +55,7 @@ const toolFor = (operation: CommsContactAgentRequest['action']['operation']): st
   }
 }
 
-const sponsorFor = async (deps: Pick<RouteDeps, 'prisma' | 'uoaAssuranceResolver'>, request: CommsContactAgentRequest):
+const sponsorFor = async (deps: Pick<RouteDeps, 'prisma' | 'humanAuthority' | 'uoaAssuranceResolver'>, request: CommsContactAgentRequest):
 Promise<AuthorizedActionContext> => {
   const { actorContext, agentId, runId } = request
   const teamId = actorContext.tenant.teamId
@@ -99,13 +107,7 @@ Promise<AuthorizedActionContext> => {
     endpoint: { select: { provider: true } } } })
   let activeChannel = false
   for (const channel of agentChannels) {
-    const standing = channel.endpoint.provider === 'sms' ? smsAgentGrantAuthorized
-      : commsAgentRoleAuthorized
-    if (!await standing(deps.prisma, { endpointId: channel.endpointId,
-      grantedByUserId: channel.grantedByUserId, organizationId: sponsor.tenant.organizationId })) continue
-    if (channel.endpoint.provider === 'email' && !await authorizeCommsMailboxAgent(deps.prisma, {
-      endpointId: channel.endpointId, agentId,
-    })) continue
+    if (!await savedAgentAccess(deps, channel.endpointId, agentId, sponsor)) continue
     activeChannel = true
     break
   }
@@ -113,8 +115,9 @@ Promise<AuthorizedActionContext> => {
   return sponsor
 }
 
-const authorizedAgentEndpoints = async (prisma: PrismaClient,
+const authorizedAgentEndpoints = async (deps: RouteDeps,
   request: CommsContactAgentRequest, sponsor: AuthorizedActionContext, contactId: string) => {
+  const { prisma } = deps
   const endpoints = (await contactEndpoints(prisma, [contactId])).get(contactId) ?? []
   const standing = (await contactStandings(prisma, sponsor, [contactId])).get(contactId)
   if (endpoints.length === 0 || !standing?.canAct) return false
@@ -124,22 +127,15 @@ const authorizedAgentEndpoints = async (prisma: PrismaClient,
       teamId: sponsor.tenant.teamId, status: { not: 'disconnected' } },
       select: { provider: true },
     })
-    const role = await findAgentChannelRole(prisma, { endpointId: endpoint.id, agentId: request.agentId })
-    if (!current || !role) return false
-    const authority = current.provider === 'sms' ? smsAgentGrantAuthorized
-      : commsAgentRoleAuthorized
-    if (!await authority(prisma, { endpointId: endpoint.id, grantedByUserId: role.grantorUserId,
-      organizationId: sponsor.tenant.organizationId })) return false
-    if (current.provider === 'email' && !await authorizeCommsMailboxAgent(prisma, {
-      endpointId: endpoint.id, agentId: request.agentId,
-    })) return false
+    if (!current || !await savedAgentAccess(deps, endpoint.id, request.agentId, sponsor)) return false
   }
   return true
 }
 
-const authorizedAgentConversation = async (prisma: PrismaClient,
+const authorizedAgentConversation = async (deps: RouteDeps,
   request: CommsContactAgentRequest, sponsor: AuthorizedActionContext,
   conversationId: string): Promise<boolean> => {
+  const { prisma } = deps
   if (!await suggestionConversation(prisma, sponsor, conversationId)) return false
   const links = await prisma.commsConversationStream.findMany({ where: { conversationId },
     select: { stream: { select: { endpoint: { select: {
@@ -150,14 +146,7 @@ const authorizedAgentConversation = async (prisma: PrismaClient,
     const endpoint = link.stream.endpoint
     if (endpoint.organizationId !== sponsor.tenant.organizationId
       || endpoint.teamId !== sponsor.tenant.teamId || endpoint.status === 'disconnected') return false
-    const role = await findAgentChannelRole(prisma, { endpointId: endpoint.id, agentId: request.agentId })
-    if (!role) return false
-    const check = endpoint.provider === 'sms' ? smsAgentGrantAuthorized : commsAgentRoleAuthorized
-    if (!await check(prisma, { endpointId: endpoint.id, grantedByUserId: role.grantorUserId,
-      organizationId: sponsor.tenant.organizationId })) return false
-    if (endpoint.provider === 'email' && !await authorizeCommsMailboxAgent(prisma, {
-      endpointId: endpoint.id, agentId: request.agentId,
-    })) return false
+    if (!await savedAgentAccess(deps, endpoint.id, request.agentId, sponsor)) return false
   }
   return true
 }
@@ -167,6 +156,7 @@ export const createCommsContactAgentOperation = (deps: RouteDeps) => {
   const deepCrm = { mcpUrl: deps.config.integrations.deepCrmMcpUrl,
     identity: deps.deepCrmMcpIdentity ?? null }
   const contacts = createContactServiceDeps({ personDisplays:deps.personDisplays,prisma: deps.prisma,
+    sourceAuthority: { humanAuthority: deps.humanAuthority, assuranceResolver: deps.uoaAssuranceResolver },
     encryptionKeyRing: deps.encryptionKeyRing,
     deepCrm, embeddingModel: null })
   const crm = createCrmRecordService({ prisma: deps.prisma,
@@ -192,7 +182,7 @@ export const createCommsContactAgentOperation = (deps: RouteDeps) => {
     const teamId = sponsor.tenant.teamId!
     const { action } = request
     if (action.operation === 'suggestions_list') {
-      if (!await authorizedAgentConversation(deps.prisma, request, sponsor, action.conversationId)) {
+      if (!await authorizedAgentConversation(deps, request, sponsor, action.conversationId)) {
         throw forbidden()
       }
       const reviewStatus = await enqueueConversationSuggestionReviews(deps.prisma, sponsor, crm,
@@ -204,7 +194,7 @@ export const createCommsContactAgentOperation = (deps: RouteDeps) => {
       const suggestion = await deps.prisma.commsCrmMessageSuggestion.findFirst({ where: {
         id: action.suggestionId, organizationId: sponsor.tenant.organizationId, teamId,
       }, select: { conversationId: true } })
-      if (!suggestion || !await authorizedAgentConversation(deps.prisma, request, sponsor,
+      if (!suggestion || !await authorizedAgentConversation(deps, request, sponsor,
         suggestion.conversationId)) throw forbidden()
       const shared = { prisma: deps.prisma, crm, publish: publishSuggestion }
       return action.operation === 'suggestion_decide'
@@ -236,7 +226,7 @@ export const createCommsContactAgentOperation = (deps: RouteDeps) => {
       })
       if (replay) {
         if (replay.identityId !== action.identityId || replay.sourceContactId !== action.contactId
-          || !await authorizedAgentEndpoints(deps.prisma, request, sponsor, replay.resultContactId)) {
+          || !await authorizedAgentEndpoints(deps, request, sponsor, replay.resultContactId)) {
           throw forbidden()
         }
       } else {
@@ -244,7 +234,7 @@ export const createCommsContactAgentOperation = (deps: RouteDeps) => {
           id: action.identityId, contactId: source.id,
           organizationId: sponsor.tenant.organizationId, teamId,
         }, select: { id: true } })
-        if (!identity || !await authorizedAgentEndpoints(deps.prisma, request, sponsor, source.id)) {
+        if (!identity || !await authorizedAgentEndpoints(deps, request, sponsor, source.id)) {
           throw contactNotFound()
         }
       }
@@ -260,7 +250,7 @@ export const createCommsContactAgentOperation = (deps: RouteDeps) => {
             teamId, mergedIntoId: null },
         }, select: { contactId: true }, take: 3 })
         for (const destination of destinations) {
-          if (destination.contactId !== source.id && !await authorizedAgentEndpoints(deps.prisma,
+          if (destination.contactId !== source.id && !await authorizedAgentEndpoints(deps,
             request, sponsor, destination.contactId)) throw forbidden()
         }
       }
@@ -396,7 +386,7 @@ export const createCommsContactAgentOperation = (deps: RouteDeps) => {
     })
     const allowed: typeof identities = []
     for (const identity of identities) {
-      if (identity.contact.mergedIntoId || !await authorizedAgentEndpoints(deps.prisma,
+      if (identity.contact.mergedIntoId || !await authorizedAgentEndpoints(deps,
         request, sponsor, identity.contactId)) continue
       allowed.push(identity)
     }

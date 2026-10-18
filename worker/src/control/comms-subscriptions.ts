@@ -10,7 +10,7 @@ import { claimCommsSync, releaseCommsSync, renewCommsSyncClaim } from './comms-s
 
 /** Recreate lost watches and renew daily; events never replace reconciliation. */
 export const renewCommsSubscriptions = async (
-  deps: { prisma: PrismaClient; resolveEntitlements?: typeof import('@nessie/runtime').resolveLiveEntitlementDecision; encryptionSecret: import('@nessie/runtime').EncryptionKeyRingInput },
+  deps: { prisma: PrismaClient; humanAuthorityAdmission?: import('@nessie/runtime').HumanAuthorityAdmission; resolveEntitlements?: typeof import('@nessie/runtime').resolveLiveEntitlementDecision; encryptionSecret: import('@nessie/runtime').EncryptionKeyRingInput },
   payload: CommsSubscriptionsRenewJobPayload,
 ): Promise<void> => {
   const now = new Date()

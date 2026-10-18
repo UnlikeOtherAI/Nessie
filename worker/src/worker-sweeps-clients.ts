@@ -34,6 +34,7 @@ const startMetaVerifySweep = (deps: { prisma: PrismaClient; abortSignal: AbortSi
 
 const startQuestionAnswerRecovery = (deps: {
   prisma: PrismaClient; abortSignal: AbortSignal; realtimeTransport: PgRealtimeTransport
+  uoaAssuranceResolver?: import('@nessie/runtime').UoaAssuranceResolver
 }) => {
   let running = false
   let cursor: string | null = null
@@ -41,7 +42,8 @@ const startQuestionAnswerRecovery = (deps: {
     if (running || deps.abortSignal.aborted) return
     running = true
     try { cursor = await recoverClientsQuestionAnswers(deps.prisma, cursor,
-      runId => publishClientsQuestionDelivery(deps.prisma, deps.realtimeTransport, runId)) } catch (error) {
+      runId => publishClientsQuestionDelivery(deps.prisma, deps.realtimeTransport, runId),
+      { humanAuthority: deps.humanAuthorityAdmission, assuranceResolver: deps.uoaAssuranceResolver }) } catch (error) {
       console.error('[worker.clients-question-recovery] maintenance failed', error)
     } finally { running = false }
   }
@@ -55,6 +57,8 @@ const startQuestionAnswerRecovery = (deps: {
 export const startClientsSweeps = (deps: {
   humanAuthorityAdmission?: HumanAuthorityAdmission
   personDisplays?: LivePersonDisplayResolver
+
+  uoaAssuranceResolver?: import('@nessie/runtime').UoaAssuranceResolver
   prisma: PrismaClient
   encryptionSecret: EncryptionKeyRingInput
   abortSignal: AbortSignal

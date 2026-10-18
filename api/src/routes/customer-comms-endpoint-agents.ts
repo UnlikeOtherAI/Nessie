@@ -109,7 +109,7 @@ export const registerCustomerCommsEndpointAgentRoutes = (app: FastifyInstance, d
     return createApiResponse(CommsEndpointAgentsSchema.parse(await listCommsEndpointAgents(prisma, {
       organizationId: actor.tenant.organizationId, endpointId: endpoint.id,
       viewerUserId: actor.actor.actorId,
-    })))
+    }, { humanAuthority: deps.humanAuthority, assuranceResolver: deps.uoaAssuranceResolver })))
   })
 
   app.get('/api/comms/endpoints/:id/agent-candidates', async (request, reply) => {
@@ -148,7 +148,7 @@ export const registerCustomerCommsEndpointAgentRoutes = (app: FastifyInstance, d
         agentId: params.agentId,
         mode: input.mode,
         ...(input.questionChannelId !== undefined ? { questionChannelId: input.questionChannelId } : {}),
-        actorUserId: actor.actor.actorId,
+        actorUserId: actor.actor.actorId, sourceActor: actor,
         ...(endpoint.provider === 'email' ? { readerAuthority, authorize: async (tx, locked) => {
           if (locked.teamId !== actor.tenant.teamId) return false
           const current = await authorizeCommsEndpointReader(tx as typeof prisma, locked.id,
@@ -183,7 +183,7 @@ export const registerCustomerCommsEndpointAgentRoutes = (app: FastifyInstance, d
         endpointId: endpoint.id,
         agentId: params.agentId,
         mode: null,
-        actorUserId: actor.actor.actorId,
+        actorUserId: actor.actor.actorId, sourceActor: actor,
       })
       return createApiResponse({ removed: true })
     } catch (error) {

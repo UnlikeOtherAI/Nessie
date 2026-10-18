@@ -322,8 +322,7 @@ export const startWorker = async (
     abortSignal: abortController.signal, config, ledgerIdentity, prisma, subscribe,
   })
   const clientsSweeps = startClientsSweeps({
-    humanAuthorityAdmission,
-    personDisplays,
+    humanAuthorityAdmission, personDisplays, uoaAssuranceResolver,
     abortSignal: abortController.signal,
     encryptionSecret: encryptionKeyRing,
     metaConfigured: clients.metaConfigured,

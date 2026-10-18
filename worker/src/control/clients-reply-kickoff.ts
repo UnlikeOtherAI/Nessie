@@ -1,7 +1,8 @@
+import { clientsAuthorityMetadata } from './clients-run-authority-binding.js'
 import { PreparedUoaReadExpired, QueueRetryAfterError } from '@nessie/runtime'
 import type { Prisma, PrismaClient } from '@prisma/client'
 import type { CommsAgentMode } from '@nessie/schemas'
-import { findAgentChannelRole, prepareCommsQuestionReplyAuthority } from '@nessie/team-admin'
+import { findAgentChannelRole, prepareCommsQuestionReplyAuthority, CommsSourceAuthorityError, type CommsSourceAuthorityDeps, type CommsEndpointAuthorityBinding } from '@nessie/team-admin'
 import { CLIENTS_REPLY_PURPOSE } from '@nessie/schemas'
 import { z } from 'zod'
 
@@ -28,8 +29,8 @@ export const clientsKickoffConversationId = (metadata: Prisma.JsonValue | null |
   return parsed.success ? parsed.data.clientsKickoff.conversationId : null
 }
 
-export const clientsKickoffMetadata = (conversationId: string): Prisma.InputJsonValue =>
-  ({ clientsKickoff: { conversationId } })
+export const clientsKickoffMetadata = (conversationId: string, authority?: CommsEndpointAuthorityBinding | null):
+  Prisma.InputJsonValue => clientsAuthorityMetadata(conversationId, authority)
 
 const PROVIDER_NAMES: Readonly<Record<string, string>> = { facebook: 'Facebook', instagram: 'Instagram' }
 
@@ -94,6 +95,7 @@ export const renderClientsReplyKickoff = (facts: ClientsKickoffFacts): string =>
 export const loadClientsKickoffFacts = async (
   client: PrismaClient | Prisma.TransactionClient,
   input: { conversationId: string; agentId: string; questionAnswerMessageId?: string },
+  deps: CommsSourceAuthorityDeps = {},
 ): Promise<ClientsKickoffFacts | null> => {
   const conversation = await client.commsConversation.findUnique({
     where: { id: input.conversationId },
@@ -128,10 +130,11 @@ export const loadClientsKickoffFacts = async (
           conversationId: question.conversationId,
           receipt: { c: question.conversationId, s: question.streamId, m: question.inboundMessageId,
             r: question.conversationRevision + 1, f: question.sendFenceRevision + 1 },
-        })
+        }, deps)
         questionAnswerAuthorized = authority !== null && await authority(client as PrismaClient)
       } catch (error) {
-        if (error instanceof PreparedUoaReadExpired || (error instanceof Error
+        if (error instanceof PreparedUoaReadExpired || error instanceof CommsSourceAuthorityError
+          && error.status === 'unavailable' || (error instanceof Error
           && (error.message === 'UOA_AUTHORIZATION_UNAVAILABLE' || ('httpStatus' in error && error.httpStatus === 503)))) {
           throw new QueueRetryAfterError('Customer answer authority is temporarily unavailable', 60_000)
         }
@@ -157,6 +160,7 @@ export const loadClientsKickoffFacts = async (
 export const rerenderClientsReplyKickoff = async (
   prisma: PrismaClient,
   input: { messageId: string; metadata: Prisma.JsonValue | null; agentId: string; threadId: string },
+  deps: CommsSourceAuthorityDeps = {},
 ): Promise<string | null> => {
   const conversationId = clientsKickoffConversationId(input.metadata)
   if (!conversationId) return null
@@ -165,7 +169,7 @@ export const rerenderClientsReplyKickoff = async (
   })
   if (!owner) return null
   const facts = await loadClientsKickoffFacts(prisma, { conversationId, agentId: input.agentId,
-    questionAnswerMessageId: input.messageId })
+    questionAnswerMessageId: input.messageId }, deps)
   if (!facts) return null
   const content = renderClientsReplyKickoff(facts)
   await prisma.message.update({ where: { id: input.messageId }, data: { content } })

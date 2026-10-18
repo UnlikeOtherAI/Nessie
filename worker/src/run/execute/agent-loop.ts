@@ -185,7 +185,7 @@ export const runExecutionAgentLoop = async (
           buildClientsReplyApprovalHook(deps.prisma, context, {
             purpose: payload.actorContext.actionContext.purpose,
             requesterUserId: effectiveUserIdOfActor(payload.actorContext),
-          }),
+          }, { humanAuthority: deps.humanAuthorityAdmission, assuranceResolver: deps.uoaAssuranceResolver }),
           buildClientsTextApprovalHook(deps.prisma, context, {
             requesterUserId: effectiveUserIdOfActor(payload.actorContext),
           }),

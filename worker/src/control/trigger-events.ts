@@ -50,7 +50,7 @@ export const dispatchEventTriggers = async (
       teamId: input.actorContext.tenant.teamId,
       organizationId: input.actorContext.tenant.organizationId,
       ownerUserId: input.actorContext.actor.actorId,
-    }) : null
+    }, { humanAuthorityAdmission }) : null
   if (isMailArrival && !mail) return
   // The event's team: the mail account's for an arrival, otherwise the team the
   // event was raised in. Only triggers whose room or installation is in it

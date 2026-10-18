@@ -1,4 +1,4 @@
-import type { PrismaClient } from '@prisma/client'
+import { Prisma, type PrismaClient } from '@prisma/client'
 import { selectedTeamIdOf,writeAuditEntryInTransaction } from '@nessie/db'
 import { consumeActorHumanAuthority,UoaOrgRequestRejectedError,UoaOrgRequestUnavailableError } from '@nessie/runtime'
 import type { AuthorizedActionContext } from '@nessie/schemas'
@@ -87,6 +87,7 @@ export const transferPrivateMailbox = async (
       ownershipRevision: connection.ownershipRevision,
     }, data: {
       ownerUserId: input.recipientUserId,
+      authorizationOrigin: Prisma.DbNull,
       ownershipRevision: { increment: 1 },
       eventClaimId: null, eventLeaseUntil: null, eventRetryAt: null,
       eventMode: null, mailStatus: null, lastMailCheckAt: null, lastMailReconciledAt: null,

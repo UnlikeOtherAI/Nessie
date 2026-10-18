@@ -1,3 +1,6 @@
+import type { CommsEndpointAuthorityBinding } from './comms-endpoint-authority-binding.js'
+import { prepareCommsReplyAgentAuthority } from './comms-reply-agent-authority.js'
+import type { CommsSourceAuthorityDeps } from './comms-source-authority.js'
 import type { Prisma, PrismaClient } from '@prisma/client'
 import {
   MetaGraphError,
@@ -9,7 +12,6 @@ import {
 import type { EncryptionKeyRingInput } from '@nessie/runtime'
 import { commsAttachmentKindOfMime } from '@nessie/schemas'
 
-import { findAgentChannelRole } from './comms-channel-responder.js'
 import {
   claimCommsReply,
   commsReplySentFiles,
@@ -69,6 +71,9 @@ const refusalFor = (code: MetaErrorCode | string | null): CommsMetaReplyErrorCod
       : code === null ? 'REPLY_UNAVAILABLE' : 'PROVIDER_REJECTED'
 
 export type CommsMetaReplyInput = {
+  /** Server-owned application admission, never accepted from request JSON. */
+  sourceAuthority?: CommsSourceAuthorityDeps
+  expectedAuthority?: CommsEndpointAuthorityBinding | null
   organizationId: string
   conversationId: string
   streamId: string
@@ -127,6 +132,7 @@ const authorStillSends = async (
   input: CommsMetaReplyInput,
   endpointId: string,
   conversation: { assignedUserId: string | null; automationPausedAt: Date | null },
+  authority?: (tx: Prisma.TransactionClient) => Promise<boolean>,
 ): Promise<boolean> => {
   if (input.author.kind === 'person') {
     const grant = await tx.commsEndpointGrant.findUnique({
@@ -137,7 +143,7 @@ const authorStillSends = async (
   }
   // A person always wins: an assigned or paused conversation accepts no agent send.
   if (conversation.assignedUserId !== null || conversation.automationPausedAt !== null) return false
-  return await findAgentChannelRole(tx, { endpointId, agentId: input.author.agentId }) !== null
+  return authority ? authority(tx) : false
 }
 
 type Admission = { refused: CommsMetaReplyErrorCode } | { refused: null; humanAgent: boolean }
@@ -150,7 +156,8 @@ type Admission = { refused: CommsMetaReplyErrorCode } | { refused: null; humanAg
 const admitDispatch = (
   prisma: PrismaClient,
   input: CommsMetaReplyInput,
-  context: { endpointId: string; provider: MetaProvider; humanAgentTag: boolean; now: Date },
+  context: { endpointId: string; provider: MetaProvider; humanAgentTag: boolean; now: Date;
+    authority?: (tx: Prisma.TransactionClient) => Promise<boolean> },
 ): Promise<Admission> => prisma.$transaction(async (tx): Promise<Admission> => {
   await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${context.endpointId}))`
   await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${input.streamId}))`
@@ -190,7 +197,7 @@ const admitDispatch = (
     return refuse('REPLY_UNAVAILABLE')
   }
   if (!stream || !conversation || message?.deliveryState !== 'pending') return refuse('CONVERSATION_CHANGED')
-  if (!await authorStillSends(tx, input, context.endpointId, conversation)) return refuse('REPLY_UNAVAILABLE')
+  if (!await authorStillSends(tx, input, context.endpointId, conversation, context.authority)) return refuse('REPLY_UNAVAILABLE')
   const window = await windowFor(tx, input, context)
   if (window.state !== 'open') return refuse('REPLY_WINDOW_CLOSED')
   await tx.commsMessage.update({
@@ -322,7 +329,8 @@ export const sendCommsMetaReply = async (
   // Instagram takes a file only by a public link, which Nessie does not mint.
   if (files.length > 0 && provider !== 'facebook') throw new CommsMetaReplyError('ATTACHMENTS_UNSUPPORTED')
   if (!input.body && files.length === 0) throw new CommsMetaReplyError('REPLY_UNAVAILABLE')
-  const context = { endpointId: endpoint.id, provider, humanAgentTag: deps.humanAgentTag }
+  const authority = await prepareCommsReplyAgentAuthority(prisma, input)
+  const context = { endpointId: endpoint.id, provider, humanAgentTag: deps.humanAgentTag, authority }
   if ((await windowFor(prisma, input, { ...context, now: now() })).state !== 'open') {
     throw new CommsMetaReplyError('REPLY_WINDOW_CLOSED')
   }

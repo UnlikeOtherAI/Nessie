@@ -57,6 +57,8 @@ type ResponseDeps = Pick<
   | "buildChannelRealtimeScopes"
   | "mcpSecretStore"
   | "messageMemoryCaptureConfig"
+  | "humanAuthority"
+  | "uoaAssuranceResolver"
   | "prisma"
   | "realtimeHub"
 > & {
@@ -318,7 +320,8 @@ export const respondToAgentCard = async (
   try {
     shareQuestion = prepared.card.clientsQuestionCard
       ? await prepareCommsQuestionAnswer(deps.prisma, { cardId: prepared.card.id,
-        channelId: prepared.card.channelId, actor: input.actorContext }) : null;
+        channelId: prepared.card.channelId, actor: input.actorContext }, undefined,
+        { humanAuthority: deps.humanAuthority, assuranceResolver: deps.uoaAssuranceResolver }) : null;
   } catch (error) {
     if (error instanceof Error && error.message === 'UOA_AUTHORIZATION_UNAVAILABLE')
       throw new AgentCardResponseError(503, 'AUTHORIZATION_UNAVAILABLE', 'Team access is temporarily unavailable. Try again.');
