@@ -32,10 +32,8 @@ export const executorPairingAuthority = async (
     const settings = deps.settings === undefined ? loadUoaDelegatedIdentitySettings() : deps.settings
     if (!identity || identity.tokenVersion === null
       || identity.organizationId !== organization.externalOrgId || !settings) refuse()
-    const link = await prisma.productAccountLink.findUnique({ where: { organizationId_userId_productSlug: {
-      organizationId: organization.id, userId: input.userId, productSlug: 'nessie',
-    } } })
-    if (link?.status !== 'linked' || link.uoaSub !== identity.subject || link.uoaTokenVersion !== identity.tokenVersion) refuse()
+    const person = await prisma.user.findUnique({ where: { id: input.userId }, select: { uoaSub: true } })
+    if (person?.uoaSub !== identity.subject) refuse()
     const payload = await requestUoaOrganization(settings, '/org/me', { method: 'GET' }, {
       ...deps,
       subjectAssertion: await createUoaSubjectAssertion({ ...settings, assuranceResolver: deps.assuranceResolver }, {
@@ -49,7 +47,8 @@ export const executorPairingAuthority = async (
     const org = parsed.data.org
     manager = org.org_role === 'owner' || org.org_role === 'admin'
     const entries = parseUoaTeamDirectoryPayload(payload, settings.authBaseUrl)?.entries.filter((entry) =>
-      entry.organizationId === organization.externalOrgId && org.teams.includes(entry.teamId)) ?? []
+      entry.organizationId === organization.externalOrgId && entry.teamId === identity.teamId
+      && org.teams.includes(entry.teamId)) ?? []
     organizationName = entries.find((entry) => entry.orgName)?.orgName ?? ''
     if (!organizationName) refuse()
     const references = await prisma.team.findMany({ where: {
@@ -67,7 +66,7 @@ export const executorPairingAuthority = async (
     const member = await prisma.organizationMember.findUnique({ where: { organizationId_userId: {
       organizationId: organization.id, userId: input.userId,
     } } })
-    if (!member || member.deactivatedAt) refuse()
+    if (!member?.role || member.deactivatedAt || !organization.name) refuse()
     organizationName = organization.name
     manager = member.role === 'owner' || member.role === 'admin'
     const localTeams = await prisma.team.findMany({ where: {
@@ -77,9 +76,11 @@ export const executorPairingAuthority = async (
     const projects = await prisma.project.findMany({ where: {
       organizationId: organization.id, teamId: { in: localTeams.map((team) => team.id) }, channelRoot: false,
     }, select: { id: true, teamId: true } })
-    teams = localTeams.map((team) => ({
-      ...team, projectIds: projects.filter((p) => p.teamId === team.id).map((p) => p.id),
-    }))
+    teams = localTeams.map((team) => {
+      if (!team.name) refuse()
+      return { id: team.id, name: team.name,
+        projectIds: projects.filter((p) => p.teamId === team.id).map((p) => p.id) }
+    })
   }
   const manageableProjects = await prisma.project.findMany({ where: {
     organizationId: organization.id,

@@ -55,7 +55,7 @@ export const authenticateLocalPassword = async (
     return reply
   }
   const primaryOrganizationMember = user.organizationMembers[0]
-  if (!primaryOrganizationMember) {
+  if (!primaryOrganizationMember?.role) {
     sendApiError(reply, 401, 'INVALID_CREDENTIALS', 'Invalid email or password')
     return reply
   }

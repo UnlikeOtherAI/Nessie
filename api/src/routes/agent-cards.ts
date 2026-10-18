@@ -9,6 +9,7 @@ import {
   AgentCardResponseError,
   respondToAgentCard,
 } from "../services/agent-card-response.js";
+import { organizationPersonNames } from '../services/organization-person-names.js';
 import { requireMailMutationRequest } from './connected-mail.js';
 import type { RouteDeps } from "./types.js";
 
@@ -47,6 +48,10 @@ export const registerAgentCardRoutes = (
       prisma,
       card,
       actorContext.actor.actorId,
+      organizationPersonNames(prisma, {
+        organizationId: actorContext.tenant.organizationId,
+        teamId: selectedTeamIdOf(actorContext.tenant), uoaIdentity: actorContext.actionContext.uoaIdentity,
+      }, deps.personDisplays),
     );
     if (!presented) {
       sendApiError(reply, 404, "CARD_NOT_FOUND", "Card not found");

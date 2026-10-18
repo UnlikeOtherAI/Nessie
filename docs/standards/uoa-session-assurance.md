@@ -300,3 +300,11 @@ Private ticket-work owner authority is a separate process-local narrow grant pre
 Configured agent work carries `authorizerOrigin` separately from its effective actor. Ticket work pins that origin in immutable `owner_origin`; a wake cannot borrow an edited trigger or a later login. Its process-local owner grant admits only the selected board/publication purpose and does not turn the agent into its owner. Reminder `authorization_origin` is immutable too: newly captured human origins retain the original proof, explicitly nonhuman reminders retain their machine purpose, and legacy null origins remain pending for repair. Neither migration reconstructs old authority.
 
 Ticket delivery prepares the original authorizer before taking effect locks, then consumes the same grant against the transaction's custody rows. Work wakes, document events, thread events and reminders use the work record's saved origin. Authority outages defer delivery without spending its ordinary retry budget; missing or revoked original grants use the existing reauthorization health state. Private publication staging and continuation consume a separate narrow owner grant, leaving the agent's effective actor unchanged. Source-provider credentials require their own independent authorization.
+
+
+Context switching reads the target's stable organisation/team bindings first.
+A UOA-bound target uses the original access session's current exact-team admission
+and product project access; it neither needs nor creates local organisation or team
+membership mirrors. The shared session issuer replaces caller-supplied UOA roles
+with that live decision. Organisation-wide local-team refresh markers are discarded
+when the install or session is UOA-bound.

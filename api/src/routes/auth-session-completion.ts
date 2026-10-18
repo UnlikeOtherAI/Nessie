@@ -85,7 +85,7 @@ export const completeConsumedAuthSession = async (
         sessionId: consumed.sessionId,
         userId: consumed.userId,
         identity: consumed.uoaIdentity,
-      }, input.authorizeUoaRequest)
+      })
   let session: Awaited<ReturnType<typeof buildSessionForUser>>
   try {
     session = enteredOrganizationWideTeam

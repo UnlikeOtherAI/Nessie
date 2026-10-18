@@ -382,7 +382,7 @@ test('rejects path drift, team drift, and cross-tenant statements', async () => 
 
   await assert.rejects(
     getUoaBillingStatement(
-      prisma({ uoaTokenVersion: 8 }) as never,
+      prisma({ uoaSub: 'another-person' }) as never,
       actorContext as never,
       undefined,
       { env },
