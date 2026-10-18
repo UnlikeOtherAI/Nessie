@@ -1,3 +1,4 @@
+import type { TicketAuthorizerPeople } from './ticket-authorizer-people.js'
 import type { PrivateTicketOwnerGrant } from '@nessie/runtime'
 import type { ScheduledTriggerLaunchOrigin } from '@nessie/schemas'
 import type { Prisma } from '@prisma/client'
@@ -26,6 +27,7 @@ import type {
  */
 export type TicketWorkTrigger = {
   ownerOrigin?: ScheduledTriggerLaunchOrigin
+  ownerPeople?: TicketAuthorizerPeople
   ownerGrant?: PrivateTicketOwnerGrant
   ownerPreparationError?: unknown
   id: string

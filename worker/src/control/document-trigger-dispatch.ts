@@ -1,3 +1,6 @@
+import { prepareTicketWorkOwner } from './ticket-work-owner.js'
+import { HumanAuthorityDeferredError } from '../run/human-authority.js'
+import { TriggerLaunchOriginError } from './trigger-origin.js'
 import type { HumanAuthorityAdmission } from '@nessie/runtime'
 import type { PrismaClient } from '@prisma/client'
 import {
@@ -120,7 +123,16 @@ const decideWindow = async (
       retry = undefined
     }
   }
+  const authorizer = await prepareTicketWorkOwner(prisma, { trigger: { ...trigger, agentId,
+    organizationId: job.organizationId } }, options.humanAuthorityAdmission).catch(async error => {
+    if (error instanceof TriggerLaunchOriginError) {
+      await recordTriggerHealthFailure(prisma, { triggerId: trigger.id, error })
+      throw new HumanAuthorityDeferredError('denied')
+    }
+    throw error
+  })
   const counts = await countVersions(prisma, {
+    ownerOrigin: authorizer.ownerOrigin, ownerPeople: authorizer.ownerPeople,
     organizationId: job.organizationId,
     projectId: page.projectId,
     agentId,

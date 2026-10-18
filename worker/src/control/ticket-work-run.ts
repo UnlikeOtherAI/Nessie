@@ -171,7 +171,7 @@ export const queueTicketWorkRun = async (
   await lockThreadRunSlot(tx, { agentId: trigger.agentId, threadId: work.threadId })
   const record = await tx.agentTicketWork.findUniqueOrThrow({
     where: { id: work.id },
-    select: { wakeCount: true, status: true, goalMetadata: true },
+    select: { wakeCount: true, status: true, goalMetadata: true, ownerOrigin: true },
   })
   if (record.goalMetadata && goalView({ kind: 'ticket_work', id: work.id }, record.status,
     GoalMetadataSchema.parse(record.goalMetadata)).state !== 'active') {
