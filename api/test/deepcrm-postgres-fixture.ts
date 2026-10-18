@@ -4,13 +4,15 @@ import test from 'node:test'
 import { PrismaClient } from '@prisma/client'
 import type { McpToolDescriptor } from '@nessie/mcp-client'
 import { createPgSecretStore } from '@nessie/mcp-manage'
+import { captureRunAuthorityOrigin } from '@nessie/db'
 import type { DeepCrmMcpIdentityService } from '@nessie/runtime'
-import type { AuthorizedActionContext } from '@nessie/schemas'
+import { captureActorAuthorityReference, type AuthorizedActionContext } from '@nessie/schemas'
 import Fastify, { type FastifyInstance } from 'fastify'
 
 import { DEEPCRM_CATALOG_ID } from '../src/db/seed-connectors.js'
 import type { RouteDeps } from '../src/routes/types.js'
 import type { DeepCrmFreshList, DeepCrmProbeFn, DeepCrmProbeInput } from '../src/services/deepcrm-sync.js'
+import { createDeepCrmAuthorityFixture } from './deepcrm-authority-fixture.js'
 
 /**
  * A real organisation bound to UOA with two teams, three people and two
@@ -115,6 +117,8 @@ export type DeepCrmSeed = {
   owner: Person
   admin: Person
   member: Person
+  colleague: Person
+  authority: Awaited<ReturnType<typeof createDeepCrmAuthorityFixture>>
   personalAssistantId: string
   sharedAgentId: string
   channelId: string
@@ -127,25 +131,30 @@ export const seedDeepCrmOrganization = async (prisma = new PrismaClient()): Prom
   const externalOrgId = `uoa-org-${suffix}`
   const externalTeamId = `uoa-team-${suffix}`
   const otherExternalTeamId = `uoa-other-${suffix}`
-  const organization = await prisma.organization.create({ data: { name: `DeepCRM ${suffix}`, externalOrgId } })
+  const organization = await prisma.organization.create({ data: { name: null, externalOrgId } })
   const project = await prisma.project.create({ data: { organizationId: organization.id, name: 'Sales' } })
   const teamName = `Sales ${suffix.slice(0, 8)}`
   const team = await prisma.team.create({
-    data: { projectId: project.id, name: teamName, externalOrgId, externalTeamId },
+    data: { projectId: project.id, name: null, externalOrgId, externalTeamId },
   })
   const otherTeam = await prisma.team.create({
-    data: { projectId: project.id, name: `Other ${suffix.slice(0, 8)}`, externalOrgId, externalTeamId: otherExternalTeamId },
+    data: { projectId: project.id, name: null, externalOrgId, externalTeamId: otherExternalTeamId },
   })
-  const person = async (name: string, role: 'owner' | 'admin' | 'member'): Promise<Person> => {
+  const person = async (name: string): Promise<Person> => {
+    const id = randomUUID()
     const user = await prisma.user.create({
-      data: { displayName: name, email: `${name.toLowerCase()}-${suffix}@deepcrm.test` },
+      data: { id, uoaSub: `uoa-${id}`, displayName: null, email: null },
     })
-    await prisma.organizationMember.create({ data: { organizationId: organization.id, userId: user.id, role } })
     return { id: user.id, name }
   }
-  const owner = await person('Olga', 'owner')
-  const admin = await person('Adam', 'admin')
-  const member = await person('Mira', 'member')
+  const owner = await person('Olga')
+  const admin = await person('Adam')
+  const member = await person('Mira')
+  const colleague = await person('Marek')
+  const authority = await createDeepCrmAuthorityFixture(prisma,
+    { externalOrgId, externalTeamId, otherExternalTeamId, teamName }, [
+    { ...owner, role: 'owner' }, { ...admin, role: 'admin' }, { ...member, role: 'member' }, { ...colleague, role: 'member' },
+  ])
   const channel = await prisma.channel.create({
     data: {
       label: 'sales', organizationId: organization.id, projectId: project.id,
@@ -163,7 +172,7 @@ export const seedDeepCrmOrganization = async (prisma = new PrismaClient()): Prom
     data: { organizationId: organization.id, projectId: project.id, teamId: team.id, name: 'Sales Assistant' },
   })
   await prisma.agentBinding.create({ data: { agentId: shared.id, channelId: channel.id } })
-  const people = [owner.id, admin.id, member.id]
+  const people = [owner.id, admin.id, member.id, colleague.id]
   return {
     prisma,
     organizationId: organization.id,
@@ -177,10 +186,13 @@ export const seedDeepCrmOrganization = async (prisma = new PrismaClient()): Prom
     owner,
     admin,
     member,
+    colleague,
+    authority,
     personalAssistantId: personalAssistant.id,
     sharedAgentId: shared.id,
     channelId: channel.id,
     cleanup: async () => {
+      await authority.close()
       await prisma.$executeRaw`DELETE FROM queue_jobs WHERE payload->'actorContext'->'tenant'->>'organizationId' = ${organization.id}`
       await prisma.approvalRequest.deleteMany({ where: { organizationId: organization.id } })
       await prisma.toolGrant.deleteMany({ where: { agent: { organizationId: organization.id } } })
@@ -207,7 +219,7 @@ export const withDeepCrmSeed = (name: string, body: (s: DeepCrmSeed) => Promise<
  * role, the live UOA team roles, and — unless `signedIn` is false — a UOA
  * identity with a credential epoch in the organisation.
  */
-export const actorFor = (
+export const actorFor = async (
   s: DeepCrmSeed,
   person: Person,
   input: {
@@ -216,22 +228,22 @@ export const actorFor = (
     signedIn?: boolean
     teamId?: string
   },
-): AuthorizedActionContext => ({
-  actor: { actorId: person.id, actorType: 'user', roles: [input.orgRole] },
-  tenant: { organizationId: s.organizationId, teamId: input.teamId ?? s.teamId },
-  actionContext: {
-    requestId: randomUUID(),
-    ...(input.teamRole ? { uoaTeamRoles: { [s.externalTeamId]: input.teamRole } } : {}),
-    ...(input.signedIn === false ? {} : {
-      uoaIdentity: {
-        subject: `uoa-${person.id}`,
-        organizationId: s.externalOrgId,
-        teamId: s.externalTeamId,
-        tokenVersion: 3,
-      },
-    }),
-  },
-}) as unknown as AuthorizedActionContext
+): Promise<AuthorizedActionContext> => {
+  const actor: AuthorizedActionContext = {
+    actor: { actorId: person.id, actorType: 'user', roles: [input.orgRole] },
+    tenant: { organizationId: s.organizationId, teamId: input.teamId ?? s.teamId },
+    actionContext: {
+      requestId: randomUUID(),
+      ...(input.teamRole ? { uoaTeamRoles: { [s.externalTeamId]: input.teamRole } } : {}),
+      ...(input.signedIn === false ? {} : {
+        uoaIdentity: s.authority.identityFor(person.id, input.teamId === s.otherTeamId
+          ? s.otherExternalTeamId : s.externalTeamId),
+      }),
+    },
+  }
+  const prepared = await s.authority.prepare(actor)
+  return prepared.actorContext ?? actor // Invalid-source fixtures deliberately remain unadmitted.
+}
 
 /** A route app over the seed's database; `as` switches who is asking. */
 export const routeApp = (
@@ -240,13 +252,24 @@ export const routeApp = (
   overrides: Partial<RouteDeps> = {},
 ): { app: FastifyInstance; deps: RouteDeps; as: (actor: AuthorizedActionContext) => void; published: unknown[] } => {
   let actor = initial
+  let admitted = initial
+  const app = Fastify()
+  app.addHook('preHandler', async (_request, reply) => {
+    const prepared = await s.authority.prepare(actor)
+    if (!prepared.actorContext) return reply.code(prepared.decision.status === 'unavailable' ? 503 : 403)
+      .send({ error: { code: 'UOA_ACCESS_REVOKED', message: 'Current authority is required.' } })
+    admitted = prepared.actorContext
+  })
   const published: unknown[] = []
   const deps = {
     prisma: s.prisma,
     encryptionKeyRing: 'isolated-test-encryption-key',
-    requireActorContext: () => actor,
+    requireActorContext: () => admitted,
+    humanAuthority: s.authority.humanAuthority,
+    personDisplays: s.authority.personDisplays,
     requireUserActor: () => true,
-    requireOrgAdmin: (context: AuthorizedActionContext, reply: { code: (n: number) => { send: (b: unknown) => void } }) => {
+    requireOrgAdmin: (context: AuthorizedActionContext,
+      reply: { code: (n: number) => { send: (b: unknown) => void } }) => {
       if ((context.actor.roles ?? []).some((role) => role === 'owner' || role === 'admin')) return true
       reply.code(403).send({ error: { code: 'FORBIDDEN', message: 'Owner or admin access required' } })
       return false
@@ -261,7 +284,7 @@ export const routeApp = (
     mcpSecretStore: createPgSecretStore(s.prisma, 'isolated-test-encryption-key', { refPrefix: 'secret_mcp_' }),
     ...overrides,
   } as unknown as RouteDeps
-  return { app: Fastify(), deps, as: (next) => { actor = next }, published }
+  return { app, deps, as: (next) => { actor = next }, published }
 }
 
 /**
@@ -278,6 +301,7 @@ export const seedParkedDeepCrmApproval = async (
   },
 ) => {
   const { prisma } = s
+  const original = await actorFor(s, input.requester, { orgRole: 'member', teamRole: 'member' })
   const thread = await prisma.thread.create({ data: { channelId: s.channelId } })
   const message = await prisma.message.create({
     data: { content: 'Merge the two Novak records', role: 'user', threadId: thread.id, userId: input.requester.id },
@@ -285,6 +309,7 @@ export const seedParkedDeepCrmApproval = async (
   const run = await prisma.run.create({
     data: { agentId: s.sharedAgentId, status: 'waiting_approval', threadId: thread.id, triggerMessageId: message.id },
   })
+  await captureRunAuthorityOrigin(prisma, run.id, original)
   const task = await prisma.task.create({
     data: {
       agentId: s.sharedAgentId, organizationId: s.organizationId, purpose: message.content,
@@ -324,19 +349,15 @@ export const seedParkedDeepCrmApproval = async (
           exposedName: 'mcp_crm_merge_records',
           requiredRole: input.kind === 'confirm' ? null : input.requiredRole ?? 'admin',
           requesterUserId: input.requester.id,
-          requesterName: input.requester.name,
+          requesterName: null,
           agentName: 'Sales Assistant',
           teamId: s.teamId,
-          teamName: s.teamName,
+          teamName: null,
           argumentsSummary: 'survivor_id: rec_a, merged_ids: [rec_b]',
         },
       },
       resumeState: {
-        actorContext: {
-          actor: { actorId: input.requester.id, actorType: 'user', roles: ['member'] },
-          tenant: { organizationId: s.organizationId, teamId: s.teamId },
-          actionContext: { requestId: randomUUID() },
-        },
+        actorContext: captureActorAuthorityReference(original),
         args,
         interactive: true,
         messageId: message.id,
