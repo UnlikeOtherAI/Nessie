@@ -37,12 +37,11 @@ const senderLabel = (sender: NewsletterSender): string =>
  * take signups without — a list, a mailbox for the confirmation email, an
  * email field — are the first rows.
  */
-export const SignupFormSetup = ({ form, lists, properties, senders, teamName }: {
+export const SignupFormSetup = ({ form, lists, properties, senders }: {
   form: NewsletterSignupForm
   lists: readonly CommsContactList[]
   properties: readonly NewsletterSignupProperty[]
   senders: readonly NewsletterSender[]
-  teamName: string
 }) => {
   const { t } = useTranslation('commsNewsletter')
   const refusal = useNewsletterRefusal()
@@ -158,7 +157,7 @@ export const SignupFormSetup = ({ form, lists, properties, senders, teamName }: 
         />
       </div>
       <div className="lg:sticky lg:top-4 lg:self-start">
-        <SignupFormPreview form={form} provider={provider} teamName={teamName} />
+        <SignupFormPreview form={form} provider={provider} />
       </div>
     </div>
   )

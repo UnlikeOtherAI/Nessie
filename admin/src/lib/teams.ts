@@ -33,7 +33,7 @@ export type Team = {
 }
 
 export type TeamAccount = {
-  email: string
+  email: string | null
   providerId: string
   slot: string | null
   userId: string

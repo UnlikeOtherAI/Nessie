@@ -1,3 +1,4 @@
+import { userDisplayLabel } from '../../../lib/user-display-label'
 import { isProjectOwnedChannelRecord } from '@nessie/schemas'
 import type {
   ChannelDirectoryEntry,
@@ -209,10 +210,10 @@ export const buildSearchResultItems = (
     items.push({
       href: dm ? `/channels/${dm}` : '/channels',
       id: `person:${person.id}`,
-      primary: person.displayName,
-      secondary: person.email,
+      primary: userDisplayLabel(person.displayName),
+      secondary: person.email ?? undefined,
       section: 'People',
-      subject: { kind: 'person', user: person, displayName: person.displayName },
+      subject: { kind: 'person', user: person, displayName: userDisplayLabel(person.displayName) },
     })
   }
 

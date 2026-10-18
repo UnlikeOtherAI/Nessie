@@ -6,6 +6,7 @@
   "scripts": {
     "test:executor-identity": "node --test --test-concurrency=1 --import tsx test/computer-page-data.test.ts test/executor-standing-access.test.ts",
     "test:enterprise-sso": "node scripts/run-tests.mjs unit test/enterprise-sso.test.ts",
+    "test:e2e:identity-readers": "node e2e/identity-readers/run.mjs",
     "test:e2e:enterprise-sso": "node e2e/enterprise-sso/run.mjs",
     "test:selected-team-admission": "node scripts/run-tests.mjs unit test/selected-team-recovery.test.ts test/teams.test.ts test/auth-session-query-reset.test.ts test/team-content-context.test.ts test/session-startup.test.ts",
     "test:menu-loading": "node scripts/run-tests.mjs unit test/read-query-cache.test.ts test/read-cache-policy.test.ts test/read-cache-events.test.ts test/query-key-invariants.test.ts test/prewarm.test.ts test/auth-session-query-reset.test.ts test/team-content-context.test.ts test/sidebar-dm-conversations.test.ts test/team-invitation-cache.test.ts test/board-assignee-filter.test.ts test/board-list-tree.test.ts test/managed-board-moves.test.ts test/projects-menu-model.test.ts",

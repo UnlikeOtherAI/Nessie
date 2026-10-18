@@ -1,3 +1,4 @@
+import { userDisplayLabel } from '../../../lib/user-display-label'
 import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 
@@ -38,7 +39,7 @@ export const useResolveReactorName = ({
   return useMemo(() => {
     const userNames = new Map<string, string>()
     for (const user of channelUsers ?? []) {
-      userNames.set(user.id, user.displayName)
+      userNames.set(user.id, userDisplayLabel(user.displayName))
     }
     for (const item of feedItems) {
       if (item.kind === 'message' && item.message.userId && item.message.author?.displayName) {

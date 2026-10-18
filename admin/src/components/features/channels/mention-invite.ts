@@ -47,6 +47,6 @@ export const findMentionedNonMemberIds = (
     .filter((user) =>
       user.id !== input.currentUserId
       && !user.channelIds.includes(input.channelId)
-      && mentionsName(text, user.displayName))
+      && user.displayName !== null && mentionsName(text, user.displayName))
     .map((user) => user.id)
 }

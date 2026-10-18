@@ -43,7 +43,7 @@ export const transferPrivateMailbox = async (
     const organization = await tx.organization.findUnique({
       where: { id: input.organizationId }, select: { externalOrgId: true },
     })
-    const recipient = await tx.organizationMember.findUnique({
+    const recipient = organization?.externalOrgId ? null : await tx.organizationMember.findUnique({
       where: { organizationId_userId: {
         organizationId: input.organizationId, userId: input.recipientUserId,
       } }, select: { deactivatedAt: true },
@@ -52,7 +52,7 @@ export const transferPrivateMailbox = async (
       where: { teamId_userId: { teamId: input.teamId, userId: input.recipientUserId } },
       select: { userId: true },
     })
-    if (!recipient || (!organization?.externalOrgId && recipient.deactivatedAt) || !localTeamMember) {
+    if (!organization?.externalOrgId && (!recipient || recipient.deactivatedAt || !localTeamMember)) {
       throw new MailboxConnectionError('not_permitted', 'Choose another current member of this team.')
     }
     const current = await tx.mailboxConnection.findFirst({ where: {

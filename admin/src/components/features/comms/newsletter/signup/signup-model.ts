@@ -44,7 +44,6 @@ export const signupOrigins = (): NewsletterSignupOrigins => {
 /** The form as the world sees it, drawn from the team's own view of it and the team's challenge provider, if any. */
 export const publicFormView = (
   form: NewsletterSignupForm,
-  teamName: string,
   provider: NewsletterChallengeSettings | null = null,
 ): NewsletterSignupFormPublic => ({
   accepting: form.blocked === null,
@@ -56,7 +55,7 @@ export const publicFormView = (
   language: form.language,
   style: form.style,
   successMessage: form.successMessage,
-  teamName,
+  brandName:form.title,
   title: form.title,
 })
 

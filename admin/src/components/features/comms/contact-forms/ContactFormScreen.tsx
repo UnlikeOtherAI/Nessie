@@ -17,7 +17,6 @@ import type { PageHeaderAction } from '../../../shared/page-header-action-types'
 import { QueryState } from '../../../shared/QueryState'
 import { SaveStatus } from '../../../shared/SaveStatus'
 import { ScreenHeader } from '../../../shared/ScreenHeader'
-import { useNewsletterTeam } from '../newsletter/email/useNewsletterTeam'
 import { signupOrigins } from '../newsletter/signup/signup-model'
 import { FormInstallation } from '../newsletter/signup/WebsiteChannels'
 import { DeleteContactFormDialog } from './ContactFormDialogs'
@@ -50,7 +49,6 @@ const FormBody = ({ form, onDeleted, onOpenRecord }: {
   const { t } = useTranslation('contactForms')
   const refusal = useContactFormRefusal()
   const update = useUpdateContactForm()
-  const team = useNewsletterTeam(false)
   const lists = useContactLists()
   const senders = useNewsletterSenders()
   const properties = useSignupProperties()
@@ -92,11 +90,11 @@ const FormBody = ({ form, onDeleted, onOpenRecord }: {
           value={tab}
         />
         {tab === 'messages' ? <ContactSubmissionsTab form={form} onOpenRecord={onOpenRecord} />
-          : tab === 'embed' ? <ContactFormEmbedTab form={form} teamName={team.name} /> : (
+          : tab === 'embed' ? <ContactFormEmbedTab form={form} /> : (
             <QueryState errorLabel={t('setup.loadFailed')} loadingLabel={t('setup.loading')} query={support}>
               {() => (
                 <ContactFormSetup form={form} lists={lists.data ?? []} properties={properties.data ?? []}
-                  senders={senders.data ?? []} teamName={team.name} />
+                  senders={senders.data ?? []} />
               )}
             </QueryState>
           )}

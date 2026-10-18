@@ -351,3 +351,10 @@ Website-chat authority changes use `test:website-chat-public` on `@nessie/api`
 `test:enterprise-sso` on `@nessie/worker` (original CRM consent and queue retry),
 and the `@nessie/website-chat` typecheck. The local headless `shots` command checks
 390/1280 rendering and the real widget transport's product-owned responder label.
+
+The local `pnpm --filter @nessie/admin test:e2e:identity-readers` journey renders
+unavailable canonical people in the existing mailbox picker at 390 and 1280 px,
+refuses an unidentifiable ownership recipient, and checks public contact/signup
+forms and their embed previews using product-owned branding. It captures durable
+screenshots and checks overflow and browser errors. It never runs in CI.
+Private mailbox admission uses the existing API `test:private-mailboxes` gate.

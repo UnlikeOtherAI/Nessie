@@ -1,3 +1,4 @@
+import { userDisplayLabel } from '../../../../lib/user-display-label'
 import { useRef, useState } from 'react'
 import { KNOWLEDGE_ICONS, KnowledgeGlyph } from '../knowledge-icons'
 import { useTranslation } from 'react-i18next'
@@ -163,7 +164,7 @@ export const ShareDialog = ({
     ? (teamMembersQuery.data ?? []).flatMap((member) => (member.userId
       ? [{ id: member.userId, name: member.displayName ?? member.email ?? 'Team member' }]
       : []))
-    : (usersQuery.data ?? []).map((user) => ({ id: user.id, name: user.displayName }))
+    : (usersQuery.data ?? []).map((user) => ({ id: user.id, name: userDisplayLabel(user.displayName) }))
 
   const shares = sharesQuery.data ?? []
   const nameFor = (userId: string): string =>
