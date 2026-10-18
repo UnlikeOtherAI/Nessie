@@ -3,6 +3,7 @@ import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js'
 
 import { McpScopeError } from './scopes.js'
 import { boardTools } from './tools/boards.js'
+import { documentPublishTools } from './tools/document-publish.js'
 import { documentTools } from './tools/documents.js'
 import { labelTools } from './tools/labels.js'
 import { projectTools } from './tools/projects.js'
@@ -29,6 +30,7 @@ export const nessieMcpTools = (): McpToolDefinition[] => [
   ...labelTools(),
   ...taskTypeTools(),
   ...documentTools(),
+  ...documentPublishTools(),
   ...spreadsheetTools(),
 ]
 

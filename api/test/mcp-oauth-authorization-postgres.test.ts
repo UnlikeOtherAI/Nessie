@@ -333,7 +333,7 @@ dbTest('an expired access token is refused, so the client knows to refresh', asy
   const clientIds: string[] = []
   const app = await buildApp(prisma, s.actor)
   try {
-    const client = await register(app, { client_name: 'Claude', redirect_uris: [CHATGPT_REDIRECT], token_endpoint_auth_method: 'none' })
+    const client = await register(app, { client_name: 'ChatGPT', redirect_uris: [CHATGPT_REDIRECT], token_endpoint_auth_method: 'none' })
     clientIds.push(client.body.client_id)
     const { challenge, verifier } = pkce()
     const code = (await allow(app, client.body.client_id, { challenge })).searchParams.get('code')!
