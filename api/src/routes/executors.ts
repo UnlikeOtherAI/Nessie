@@ -1,7 +1,3 @@
-import { z } from 'zod'
-import { hydrateExecutorOwners } from './executor-person-displays.js'
-import { PaginationParamsSchema, ExecutorListQuerySchema } from '@nessie/schemas'
-import { listExecutorsForProject } from '@nessie/executor-manage'
 import { registerExecutorSharingRoutes } from './executor-sharing.js'
 import { registerExecutorRenameRoute } from './executor-rename.js'
 import { notifyExecutorStatus } from './executor-status-events.js'
@@ -16,8 +12,6 @@ import {
   getExecutorForUser,
   listExecutorWorkspaceReviews,
   getPendingExecutorEnrollment,
-  listVisibleExecutors,
-  listExecutorIndex,
   prepareExecutorAccessChange,
   rejectExecutorAccessChange,
   resolveExecutorAvailabilityCandidates,
@@ -96,24 +90,6 @@ export const registerExecutorRoutes = (app: FastifyInstance, deps: RouteDeps): v
     requireActorContext,
     requireUserActor,
   } = deps
-
-  app.get('/api/executors', async (request, reply) => {
-    const actorContext = requireActorContext(request, reply)
-    if (!actorContext) return reply
-    const query = parseInput(ExecutorListQuerySchema.merge(PaginationParamsSchema).extend({
-      index: z.enum(['1']).optional(), ownership: z.enum(['mine', 'shared']).optional(),
-    }), request.query, reply)
-    if (!query) return reply
-    if (query.index) {
-      const page = await listExecutorIndex(prisma, actorContext, query)
-      return createApiResponse(await hydrateExecutorOwners(deps, actorContext,
-        ExecutorRecordSchema.array().parse(page.data)), page.meta)
-    }
-    const executors = query.projectId ? await listExecutorsForProject(prisma, actorContext, query.projectId)
-      : await listVisibleExecutors(prisma, actorContext)
-    return createApiResponse(await hydrateExecutorOwners(deps, actorContext,
-      ExecutorRecordSchema.array().parse(executors)))
-  })
 
   app.post('/api/executors', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)

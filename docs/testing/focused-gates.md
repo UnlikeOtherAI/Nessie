@@ -504,3 +504,12 @@ absolute expiry, explicit legacy repair, late reconnect/endpoint/archive/304
 races, and the existing source SSRF/normalization controls. Run owning API and
 worker builds with their normal prerequisites. Existing Designer/card surfaces
 are reused; no browser or native component is changed by the authority boundary.
+
+### SSO route contract composition
+
+Run `pnpm exec turbo run test:sso-route-contracts --filter=@nessie/api --concurrency=1`
+with an isolated migrated `DATABASE_URL`. The existing executor management and
+billing route suites cover the owning registration boundaries and strict request
+schemas. Executor list reads share the executor management read registrar;
+billing request contracts live in `routes/billing-request-schemas.ts`. These
+module boundaries change neither routes nor permission policy.
