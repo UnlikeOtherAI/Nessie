@@ -12,8 +12,8 @@ import {
   type RunAutoContinuationJobPayload,
   type RunExecuteJobPayload,
 } from '@nessie/schemas'
-import { assertContinuationSource, consumeContinuationAuthority } from './continuation-authority.js'
-import { createWorkerHumanAuthority } from '../human-authority.js'
+import { assertContinuationSource } from './continuation-authority.js'
+import { consumePreparedWorkerAuthority, createWorkerHumanAuthority } from '../human-authority.js'
 import { enqueueQueueJob, enqueueRunExecution } from '../../queue.js'
 import { isThreadRunSlotBusy, lockThreadRunSlot } from '../thread-serialization.js'
 import { resolveAutoContinuations } from '../run-budget.js'
@@ -96,7 +96,7 @@ export const startAutoContinuation = async (
       ...(continuation.stoppedRun.principalUserId
         ? { principalUserId: continuation.stoppedRun.principalUserId } : {}) })
     await assertContinuationSource(tx, continuation, true)
-    await consumeContinuationAuthority(tx, originalActor, prepared)
+    await consumePreparedWorkerAuthority(tx, originalActor, prepared)
     const { source, stoppedRun } = continuation
     const checkpoint = await tx.runCheckpoint.findUnique({
       where: { id: continuation.checkpointId },

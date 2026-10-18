@@ -504,6 +504,14 @@ Run the focused connector and worker regression with `DATABASE_URL` exported:
     an outage preserves the checkpoint for retry with the same source. Configured
     agent work consumes its separate original owner grant without becoming that
     human; pure machine work rechecks its existing product binding only.
+  - **Completion follow-ups re-admit the same completed run.** The durable queue
+    source must match its immutable original, exact completed run, task, agent,
+    thread and selected team before context is loaded. Each replay prepares that
+    original through its application-owned admission factory; protected follow-up
+    phases consume the same absolute receipt, without refreshing it between hops.
+    Missing legacy originals, expiry or withdrawal hold the queued follow-up and
+    preserve the completed answer. Dependency recovery retries the same source;
+    a newer login never substitutes for it.
   - **Crash** (`worker/src/run/execute/crash-checkpoint.ts`, reason `crash`,
     empty note) is machine state that nobody renders: the assembled transcript,
     the loop iteration count, the live inference-invocation accumulator, spend

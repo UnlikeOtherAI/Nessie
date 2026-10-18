@@ -1,10 +1,8 @@
 import { Prisma, type PrismaClient } from '@prisma/client'
 import { resolveChannelOwningTeamId } from '@nessie/db'
-import { consumeActorHumanAuthority, consumePrivateTicketOwnerGrant, privateTicketOwnerGrantForActor,
-  type HumanAuthorityDecision } from '@nessie/runtime'
-import { matchesActorAuthorityReference, type AuthorizedActionContext,
+import { matchesActorAuthorityReference,
   type RunAutoContinuationJobPayload } from '@nessie/schemas'
-import { assertWorkerMachineAuthority, HumanAuthorityDeferredError } from '../human-authority.js'
+import { HumanAuthorityDeferredError } from '../human-authority.js'
 
 type Database = PrismaClient | Prisma.TransactionClient
 type StoredSource = { agentId: string; threadId: string; channelId: string; organizationId: string;
@@ -42,25 +40,4 @@ export const assertContinuationSource = async (
   if (!teamId || await resolveChannelOwningTeamId(prisma, {
     channelId: row.channelId, organizationId: row.organizationId,
   }) !== teamId) throw new HumanAuthorityDeferredError('denied')
-}
-
-/** Prepared originals are consumed under the passed transaction; this boundary performs no HTTP. */
-export const consumeContinuationAuthority = async (
-  tx: Prisma.TransactionClient, actor: AuthorizedActionContext,
-  prepared: HumanAuthorityDecision | { status: 'machine' },
-): Promise<void> => {
-  if (prepared.status !== 'allowed' && prepared.status !== 'machine') {
-    throw new HumanAuthorityDeferredError(prepared.status === 'unavailable' ? 'unavailable' : 'denied')
-  }
-  if (prepared.status === 'machine' && !actor.actionContext.authorizerOrigin) {
-    await assertWorkerMachineAuthority(tx, actor)
-    return
-  }
-  const origin = actor.actionContext.authorizerOrigin
-  const decision = prepared.status === 'machine' && origin
-    ? await consumePrivateTicketOwnerGrant(tx, privateTicketOwnerGrantForActor(actor), {
-      ownerUserId: origin.userId, organizationId: origin.organizationId, teamId: origin.teamId,
-    }) : await consumeActorHumanAuthority(tx, actor)
-  if (decision.status !== 'allowed') throw new HumanAuthorityDeferredError(
-    decision.status === 'unavailable' || decision.status === 'expired' ? 'unavailable' : 'denied')
 }
