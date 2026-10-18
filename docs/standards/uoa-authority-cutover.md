@@ -73,6 +73,24 @@ remain intact. A malformed or foreign-team DeepCRM context stops apply for revie
 no migration silently rewrites these approval snapshots. The reader-version gate
 remains closed until the integrated authority inventory is complete.
 
+The report also inventories saved run, personal binding, Board epoch, outcome
+approval, connected-account, monitor, endpoint grant, question release,
+newsletter, disclosure and native coding authority. It prints stable row IDs,
+presence bits and SHA-256 reference fingerprints, never the captured actor or
+assurance material. A present reference is not a live admission. These rows and
+fingerprints must survive reviewed cleanup unchanged; a concurrent explicit
+reauthorisation invalidates the reviewed report. Missing legacy originals are
+reported for explicit repair, never reconstructed from the current login.
+
+Native bindings additionally report whether their original coding namespace was
+captured, and retained coding sources report terminal withdrawal presence. An
+uncaptured historical binding cannot establish whether an old daemon still
+holds a live namespace. Before an SSO pilot, operators must establish the
+protected compatibility floor and non-rolling holder stop proof described in
+[credential-authority cutover](../deployment/server-codex-retirement.md).
+The inventory neither guesses a namespace nor closes unrelated successor or
+pairing access, and its apply command does not grant deployment readiness.
+
 The inventory also lists exact bound human-DM IDs and their planned generic
 product labels. Canonical person/self keys become `Direct Message`; group keys
 with human participants become `Private chat`. Product-owned agent room labels
