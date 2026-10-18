@@ -12604,6 +12604,7 @@ model CommsWebsiteChatWidget {
   welcomeRevision   Int      @default(0) @map("welcome_revision")
   /// Stable product principal that last authored this welcome; checked against live team authority before AI use.
   welcomePublisherUserId String? @map("welcome_publisher_user_id") @db.Uuid
+  welcomePublisherUoaIdentity Json? @map("welcome_publisher_uoa_identity")
   revision         Int       @default(0)
   /// The first config load from an allowed origin: the moment the widget became a Clients channel.
   firstSeenAt      DateTime? @map("first_seen_at")
