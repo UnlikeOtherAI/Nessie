@@ -12,7 +12,7 @@ const path = (id: string) => `/api/comms/newsletter/campaigns/${encodeURICompone
 /** Kept separate from the strict campaign wire used by installed clients. */
 export const useNewsletterSendAuthorization = (id: string, enabled = true) => {
   const api = useApiClient()
-  return useQuery({ enabled, queryKey: [...commsNewsletterKeys.campaign(id), 'send-authorization'],
+  return useQuery({ enabled, queryKey: commsNewsletterKeys.sendAuthorization(id),
     refetchInterval: 4_000,
     queryFn: async () => NewsletterSendAuthorizationSchema.parse(await api.get(`${path(id)}/send-authorization`)) })
 }

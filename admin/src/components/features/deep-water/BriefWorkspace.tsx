@@ -31,7 +31,7 @@ import { BriefSettingsEditor, type SettingChange } from './BriefSettingsEditor'
 import { answerShowsInFlight } from './brief-sent-action'
 import { BriefStartBar } from './BriefStartBar'
 import type { ResearchShownIn, StartAgain } from './research-brief-origin'
-import { isResearchFinished } from './research-presentation'
+import { isResearchFinished, requiresNewResearchBrief } from './research-presentation'
 import { ResearchRunOutcome } from './ResearchRunOutcome'
 import { useBriefDraft } from './useBriefDraft'
 import { useIntentActionId } from './useIntentActionId'
@@ -82,6 +82,7 @@ export const BriefWorkspace = ({
   const [startError, setStartError] = useState<string | null>(null)
 
   const drafting = brief.status === 'drafting'
+  const sourceHeld = requiresNewResearchBrief(brief)
   // A Start refused while the brief was still being agreed says so until the
   // brief leaves drafting; once the research is starting, it no longer applies.
   useEffect(() => {
@@ -97,7 +98,7 @@ export const BriefWorkspace = ({
   // decides whether a reply or Start is accepted right now. A brief being
   // discarded is not edited: its unsent edits stay in the draft, and come back
   // if the discard is refused.
-  const canEditLocally = ownBrief && drafting && brief.revision !== null && !cancelling
+  const canEditLocally = ownBrief && drafting && brief.revision !== null && !cancelling && !sourceHeld
   const edits = canEditLocally ? draft.edits : NO_EDITS
   // What the person sees: DeepWater's brief, the edits of an action still in
   // flight, then their unsent edits on top. Only the unsent ones read "Not
@@ -195,7 +196,7 @@ export const BriefWorkspace = ({
 
   return (
     <div className="flex flex-col gap-4" data-testid="research-brief-workspace">
-      <BriefIdentityNotice brief={brief} meUserId={meUserId} />
+      <BriefIdentityNotice brief={brief} meUserId={meUserId} onStartAgain={onStartAgain} />
       {changed.length > 0 ? (
         <Notice size="sm" tone="info">
           <span>
@@ -217,7 +218,7 @@ export const BriefWorkspace = ({
         <BriefConversation
           brief={brief}
           canCompose={canEditLocally}
-          canSend={brief.viewer.canEdit}
+          canSend={brief.viewer.canEdit && !sourceHeld}
           error={replyError}
           meUserId={meUserId}
           message={draft.message}
@@ -255,7 +256,7 @@ export const BriefWorkspace = ({
         <BriefStartBar
           blockedReason={startBlockedReason()}
           brief={brief}
-          canOfferStart={ownBrief && drafting}
+          canOfferStart={ownBrief && drafting && !sourceHeld}
           cancelling={cancelling}
           error={startError}
           onCancel={brief.viewer.canCancel ? cancelResearch : null}

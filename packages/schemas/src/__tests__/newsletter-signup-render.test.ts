@@ -41,7 +41,7 @@ const form = (over: Partial<NewsletterSignupFormPublic> = {}): NewsletterSignupF
     language: 'en-GB',
     style: 'classic',
     successMessage: '',
-    teamName: 'Acme Coffee',
+    brandName: 'Acme Coffee',
     title: 'Subscribe to our news',
     ...over,
   })

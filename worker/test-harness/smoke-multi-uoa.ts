@@ -11,7 +11,8 @@ const UOA_SUBJECT = 'uoa-multi-instance-owner'
 const UOA_TEAM_ID = 'uoa-multi-instance-team'
 const UOA_TOKEN_VERSION = 1
 
-type SmokeUoaPrisma = Pick<PrismaClient, 'organization' | 'productAccountLink' | 'team'>
+type SmokeUoaPrisma = Pick<PrismaClient, 'organization' | 'productAccountLink' | 'team' | 'user'
+  | 'uoaAssuranceCredential' | 'organizationMember' | 'teamMember' | 'projectMember'>
 
 type BoundOwner = {
   id: string
@@ -19,13 +20,21 @@ type BoundOwner = {
 }
 
 /**
- * A bounded UOA `/org/me` contract fixture for the self-hosted smoke.
+ * A bounded UOA assurance and canonical directory fixture for the self-hosted smoke.
  * Its preload validates every product-signed assertion before answering.
  */
-export const createSmokeUoaFixture = (config: { authSecret: string; repoRoot: string }) => {
+export const createSmokeUoaFixture = (config: {
+  authSecret: string; repoRoot: string; encryption: { activeVersion: string; keys: Record<string, string> }
+}) => {
   const signingKeyPair = generateKeyPairSync('rsa', { modulusLength: 2048 })
   const privateKeyPem = String(signingKeyPair.privateKey.export({ format: 'pem', type: 'pkcs8' }))
+  const proofId = randomUUID()
+  const assuranceId = randomUUID()
+  const connectionId = randomUUID()
+  const proofExpiresAt = new Date(Date.now() + 3600_000)
+  const proofReference = `smoke-original-${randomUUID()}`
   const identity = {
+    assuranceCredentialId: proofId,
     organizationId: UOA_ORGANIZATION_ID,
     subject: UOA_SUBJECT,
     teamId: UOA_TEAM_ID,
@@ -37,6 +46,10 @@ export const createSmokeUoaFixture = (config: { authSecret: string; repoRoot: st
       process.env.NODE_OPTIONS,
       `--import=${pathToFileURL(resolve(FIXTURE_DIRECTORY, 'uoa-org-me-fixture.mjs')).href}`,
     ].filter((value): value is string => Boolean(value)).join(' '),
+    SMOKE_UOA_ASSURANCE_REF: proofReference,
+    SMOKE_UOA_ASSURANCE_ID: assuranceId,
+    SMOKE_UOA_CONNECTION_ID: connectionId,
+    SMOKE_UOA_ASSURANCE_EXPIRES_AT: proofExpiresAt.toISOString(),
     SMOKE_UOA_BASE_URL: UOA_BASE_URL,
     SMOKE_UOA_DOMAIN: UOA_DOMAIN,
     SMOKE_UOA_ORGANIZATION_ID: UOA_ORGANIZATION_ID,
@@ -99,6 +112,19 @@ export const createSmokeUoaFixture = (config: { authSecret: string; repoRoot: st
         },
       }),
     ])
+    await input.prisma.user.update({ where: { id: input.owner.id }, data: { uoaSub: UOA_SUBJECT,
+      email: null, displayName: null, avatarUrl: null, passwordHash: null, superAdmin: false } })
+    await input.prisma.organizationMember.deleteMany({ where: { organizationId: input.organizationId } })
+    await input.prisma.teamMember.deleteMany({
+      where: { team: { project: { organizationId: input.organizationId } } },
+    })
+    await input.prisma.projectMember.deleteMany({ where: { project: { organizationId: input.organizationId } } })
+    const { persistUoaAssurance } = await import(pathToFileURL(
+      resolve(config.repoRoot, 'api', 'dist', 'services', 'uoa-assurance.js'),
+    ).href)
+    await persistUoaAssurance(input.prisma, identity, { id: proofId, assuranceId, connectionId,
+      reference: proofReference, clientDomain: UOA_DOMAIN, expiresAt: proofExpiresAt,
+    }, config.encryption)
     const claims = JSON.parse(Buffer.from(input.bootstrapToken.split('.')[1]!, 'base64url').toString('utf8')) as {
       sid?: string
     }

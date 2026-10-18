@@ -90,40 +90,45 @@ test('a blocked delivery names its remedy, and only the requester gets Retry imp
   assert.doesNotMatch(theirs.body.textContent ?? '', /Retry import puts it back/)
 })
 
-test('a sign-in that changed is the requester\'s to fix: nobody else is told to sign in again', () => {
+test('withdrawn research authority offers a blank brief instead of retrying with a newer sign-in', () => {
   const identity = (canRetryDelivery: boolean) => researchRun({
     delivery: { blockedReason: 'requester_identity_changed', state: 'blocked' },
     status: 'running',
     viewer: { canCancel: false, canEdit: false, canRetryDelivery, canStart: false },
   })
   const own = render(createElement(ResearchRunOutcome, {
-    meUserId: REQUESTER, onStartAgain: null, run: identity(true), shownIn: 'its_conversation',
+    meUserId: REQUESTER, onStartAgain: () => {}, run: identity(true), shownIn: 'its_conversation',
   }))
   assert.ok(texts(own, 'p').includes(
-    'Your sign-in has changed since this research was asked for. Sign in again, then choose Retry.',
+    'Start a new research brief to continue. The permission for this one is no longer valid.',
   ))
-  assert.ok(texts(own, 'button').includes('Retry'))
+  assert.ok(texts(own, 'button').includes('New research'))
+  assert.equal(texts(own, 'button').includes('Retry'), false)
+  const failed = render(createElement(ResearchRunOutcome, {
+    meUserId: REQUESTER, onStartAgain: () => {}, run: { ...identity(true), status: 'failed' }, shownIn: 'its_conversation',
+  }))
+  assert.deepEqual(texts(failed, 'button'), ['New research'])
   const theirs = render(createElement(ResearchRunOutcome, {
     meUserId: COLLEAGUE, onStartAgain: null, run: identity(false), shownIn: 'its_conversation',
   }))
   assert.deepEqual(texts(theirs, '[data-testid="research-run-outcome"] p'),
-    ['This research is waiting for the person who asked for it to sign in again.'])
+    ['The permission for this research is no longer valid. The requester needs to start a new brief.'])
   assert.equal(theirs.querySelectorAll('button').length, 0)
 })
 
-test('the requester of a brief whose sign-in changed is asked to sign in again, an agent\'s brief too', () => {
+test('an original source that ended offers new research for a person or agent brief', () => {
   const blocked = { delivery: { blockedReason: 'requester_identity_changed' as const, state: 'blocked' as const } }
   const viewer = { canCancel: true, canEdit: false, canRetryDelivery: true, canStart: false }
   const agentOrigin = { ...researchRun().origin, agentId: AGENT, kind: 'agent' as const }
   const notice = (brief: ReturnType<typeof researchBrief>, meUserId = REQUESTER) =>
-    render(createElement(BriefIdentityNotice, { brief, meUserId }))
+    render(createElement(BriefIdentityNotice, { brief, meUserId, onStartAgain: () => {} }))
       .querySelector('[data-testid="research-brief-sign-in"]')
 
   const own = notice(researchBrief({ ...blocked, viewer }))
-  assert.match(own?.textContent ?? '', /Sign in again to continue this brief\./)
+  assert.match(own?.textContent ?? '', /Start a new research brief/)
   const agents = notice(researchBrief({ ...blocked, origin: agentOrigin, viewer }))
-  assert.match(agents?.textContent ?? '', /the agent can’t carry on with this brief/)
-  assert.deepEqual(texts(agents!.ownerDocument, 'button'), ['Sign in again', 'I’ve signed in again — retry'])
+  assert.match(agents?.textContent ?? '', /Start a new research brief/)
+  assert.deepEqual(texts(agents!.ownerDocument, 'button'), ['New research'])
   // Not the requester: not theirs to fix.
   assert.equal(notice(researchBrief({ ...blocked, origin: agentOrigin, viewer }), COLLEAGUE), null)
   // An agent's own action refused for its sign-in is the agent's to redo, not the person's.

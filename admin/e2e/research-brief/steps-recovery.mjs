@@ -83,21 +83,32 @@ export const walkNotReadyNewBrief = async (page, snap) => {
 }
 
 /**
- * The requester of an agent's brief whose sign-in changed: the brief they open
- * from its card asks them to sign in again, with the same Retry the card has.
+ * A withdrawn original source offers a separate new brief, without retrying
+ * the old run or restoring the ordinary form's unsent creation intent.
  */
-export const walkAgentBriefSignIn = async (page, snap) => {
-  const card = page.locator(`[data-card="${AGENT_DRAFT}"]`)
-  await card.getByText('Your sign-in has changed since this research was asked for.', { exact: false }).waitFor()
-  await card.getByRole('button', { name: 'View brief' }).click()
+export const walkEndedResearchAuthority = async (page, snap, name) => {
   const notice = page.getByTestId('research-brief-dialog').getByTestId('research-brief-sign-in')
-  await notice.getByText('the agent can’t carry on with this brief', { exact: false }).waitFor()
-  await notice.getByRole('button', { name: 'Sign in again' }).waitFor()
-  await snap(page, '11b-agent-brief-sign-in.png')
-  await notice.getByRole('button', { name: 'I’ve signed in again — retry' }).click()
-  await notice.waitFor({ state: 'detached' })
-  const [retry] = await posts(page, `${RUNS}/${AGENT_DRAFT}/deliver`)
-  assert.match(retry.body.actionId, /^[0-9a-f-]{36}$/)
+  await notice.getByText('Start a new research brief to continue.', { exact: false }).waitFor()
+  assert.equal(await notice.getByRole('button', { name: 'Sign in again', exact: true }).count(), 0)
+  assert.equal(await notice.getByRole('button', { name: 'Retry', exact: true }).count(), 0)
+  assert.equal(await page.getByRole('dialog').getByRole('button', { name: 'Start research', exact: true }).count(), 0)
+  assert.equal(await page.getByRole('dialog').getByRole('textbox').count(), 0)
+  await snap(page, `${name}-ended.png`)
+  await notice.getByRole('button', { name: 'New research', exact: true }).click()
+  const form = page.getByTestId('research-brief-new')
+  await form.waitFor()
+  assert.equal(await form.getByRole('textbox', { name: 'What do you want to research?' }).inputValue(), '')
+  const deliveries = await page.evaluate(() => window.__research.calls.filter(call =>
+    call.method === 'POST' && call.path.endsWith('/deliver')))
+  assert.equal(deliveries.length, 0)
+  await snap(page, `${name}-new-blank.png`)
+}
+
+export const walkAgentBriefSignIn = async (page, snap, name = '11b-agent-authority') => {
+  const card = page.locator(`[data-card="${AGENT_DRAFT}"]`)
+  await card.getByText('Start a new research brief to continue.', { exact: false }).waitFor()
+  await card.getByRole('button', { name: 'View brief' }).click()
+  await walkEndedResearchAuthority(page, snap, name)
 }
 
 /**

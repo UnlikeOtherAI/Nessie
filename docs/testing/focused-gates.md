@@ -12,6 +12,21 @@ When you add a gate, add it here under its area, not to `AGENTS.md`. The
 browser suites these entries name are catalogued in
 [browser-suites.md](browser-suites.md).
 
+## SSO CI contracts
+
+Run `test:run-authority` and `typecheck` on `@nessie/schemas`, and `test`,
+`build`, and `typecheck` on `@nessie/cli` through Turbo for branded original
+authority captures and nullable stable account labels. `@nessie/worker`
+`test:deepcrm-display` checks structural receipt denials against real PostgreSQL.
+The full `test:smoke:multi` harness requires its own freshly migrated database
+and S3 bucket; its UOA fixture commits encrypted original assurance custody,
+removes copied memberships/profiles, and validates exact signed subject, scope,
+client authentication and opaque assurance reference before returning canonical
+roles and scoped roster records. Seeded runs use the production
+`enqueueRunExecution` original-authorizer capture. Failed scenario rows remain
+for diagnosis; only passing runs receive fixture cleanup. Build the API and
+worker prerequisites before starting that harness.
+
 ## Runs, budgets and recovery
 
 Native voice provisioning proof, live UOA selected-team admission, retryable
@@ -540,6 +555,13 @@ assurance validation from reusable `/org/me` reads; writes and upgrades receive 
 reusable read scope. Local bootstrap/deactivation and organisation-only recovery
 remain separate cases.
 
+### Identity contract fixtures
+
+`@nessie/api` `test:identity-contracts` checks agent document access, agent policy
+and knowledge route fixtures against the explicit unbound local principal
+contract. Local principals include `uoaSub: null`; a missing identity delegate
+is not evidence that the install is local. Bound-source admission remains in
+the enterprise and live identity reader gates.
 `test:sso-consumer-fixtures` on `@nessie/runtime`, `@nessie/dashboard`, `@nessie/db` and
 `@nessie/team-admin` covers canonical consumer fixtures, original email setup custody, independently
 authorized inherited ticket goals and Kelpie terminal/wake recovery. Run through Turbo with an

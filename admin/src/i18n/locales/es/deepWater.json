@@ -175,13 +175,13 @@
     "requester": {
       "destination": "La página en Documents se eliminó o modificó antes de guardar el resultado. Repite la importación para restaurarla.",
       "unavailable": "DeepWater no pudo entregar el informe ahora. Vuelve a intentar la importación.",
-      "identityChanged": "Tu inicio de sesión ha cambiado desde que se solicitó esta investigación. Vuelve a iniciar sesión y selecciona Reintentar."
+      "identityChanged": "Crea una nueva solicitud de investigación para continuar. La autorización de esta ya no es válida."
     },
     "reportExpired": "El informe ya no está disponible para importarlo.",
     "reportUnreadable": "No se pudo leer el informe.",
     "others": {
       "destination": "Aún no se pudo guardar el resultado en Documents. La persona que lo solicitó puede volver a intentarlo.",
-      "identityChanged": "Esta investigación espera a que la persona que la solicitó vuelva a iniciar sesión."
+      "identityChanged": "La autorización de esta investigación ya no es válida. Quien la solicitó debe crear una nueva solicitud."
     },
     "retry": "Reintentar",
     "retryImport": "Reintentar importación"

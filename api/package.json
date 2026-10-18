@@ -4,6 +4,7 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "test:identity-contracts": "node --test --test-concurrency=1 --import tsx test/agent-documents-route.test.ts test/agent-policy-routes.test.ts test/knowledge-base-routes.test.ts",
     "test:request-authority": "node --test --test-concurrency=1 --import tsx test/uoa-request-read.test.ts test/uoa-membership-authentication-postgres.test.ts test/uoa-request-authorization.test.ts test/selected-team-refresh-postgres.test.ts test/refresh-token-postgres-races.test.ts test/auth-login-team-recovery-fence.test.ts test/auth-login-team-recovery-success.test.ts test/auth-login-team-target.test.ts test/switch-actor-context-postgres.test.ts test/uoa-session-context.test.ts",
     "test:native-withdrawal": "node --test --test-concurrency=1 --import tsx test/executor-coding-session-routes.test.ts test/executor-coding-sessions-control.test.ts test/executor-workspace-promotion-confirm.test.ts",
     "test:calls": "node --test --test-concurrency=1 --import tsx test/call-state-machine.test.ts test/call-action-response.test.ts test/call-uoa-authority.test.ts",
