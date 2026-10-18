@@ -5,8 +5,8 @@ import { pathToFileURL } from 'node:url'
 import { PrismaClient, Prisma } from '@prisma/client'
 import { inventoryUoaSavedAuthorities } from './uoa-authority-source-inventory.mjs'
 
-// Raised only after the complete reader inventory and integrated gates pass.
-export const UOA_AUTHORITY_READER_VERSION = 0
+// Reviewed canonical readers; apply still requires an unchanged, conflict-free inventory.
+export const UOA_AUTHORITY_READER_VERSION = 1
 const ownKeys = ['teamIds', 'teamRoles', 'orgRole']
 const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i
 const digest = value => createHash('sha256').update(JSON.stringify(value)).digest('hex')

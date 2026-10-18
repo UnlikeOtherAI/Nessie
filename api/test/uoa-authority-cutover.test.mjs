@@ -161,9 +161,9 @@ databaseTest('reviewed UOA cutover is redacted, scope bound, idempotent and pres
     assert.equal(report.directMessages.length, 3)
     assert.deepEqual(report.deepCrmApprovals[0].copiedFieldsPresent, ['requesterName', 'teamName'])
     assert.ok(report.directMessages.every(row => row.needsNormalization))
-    await assert.rejects(applyUoaAuthorityCutover(prisma, scope, report.digest), /UOA_READERS_NOT_READY/)
+    await assert.rejects(applyUoaAuthorityCutover(prisma, scope, report.digest, { readerVersion: 0 }), /UOA_READERS_NOT_READY/)
     await assert.rejects(applyUoaAuthorityCutover(prisma, scope, '0'.repeat(64), { readerVersion: 1 }), /INVENTORY_CHANGED/)
-    const result = await applyUoaAuthorityCutover(prisma, scope, report.digest, { readerVersion: 1 })
+    const result = await applyUoaAuthorityCutover(prisma, scope, report.digest)
     assert.deepEqual((await prisma.productTeamEnablement.findUniqueOrThrow({ where: { id: crm.id } })).metadata, crmMetadata)
     assert.deepEqual((await prisma.productIntegrationRun.findUniqueOrThrow({
       where: { id: research.id } })).authorityActorContext, researchReference)
