@@ -163,3 +163,4 @@ export * from './uoa-live-cache.js'
 export * from './uoa-principal-reference.js'
 
 export * from './uoa-human-admission.js'
+export * from './actor-human-authority.js'
