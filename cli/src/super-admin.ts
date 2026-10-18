@@ -10,8 +10,10 @@ const COMMANDS = [
 type SuperAdminCommand = typeof COMMANDS[number]
 type PrismaClient = ReturnType<typeof getPrismaClient>
 type ListedSuperAdmin = {
-  displayName: string
-  email: string
+  id: string
+  uoaSub: string | null
+  displayName: string | null
+  email: string | null
 }
 
 export const superAdminHelpLines = [
@@ -45,8 +47,11 @@ const createPrismaClient = (): PrismaClient => {
   })
 }
 
-const formatUser = (user: ListedSuperAdmin): string =>
-  user.displayName ? `${user.email} (${user.displayName})` : user.email
+export const formatSuperAdminReference = (user: ListedSuperAdmin): string => {
+  if (user.uoaSub) return `UOA account ${user.uoaSub}`
+  const reference = user.email ?? `Local account ${user.id}`
+  return user.displayName ? `${reference} (${user.displayName})` : reference
+}
 
 const setSuperAdmin = async (
   prisma: PrismaClient,
@@ -55,9 +60,10 @@ const setSuperAdmin = async (
 ): Promise<void> => {
   const user = await prisma.user.findUnique({
     select: {
+      id: true,
+      uoaSub: true,
       displayName: true,
       email: true,
-      id: true,
     },
     where: {
       email,
@@ -78,7 +84,7 @@ const setSuperAdmin = async (
   })
 
   const action = superAdmin ? 'Granted' : 'Revoked'
-  console.log(`${action} platform super-admin for ${formatUser(user)}.`)
+  console.log(`${action} platform super-admin for ${formatSuperAdminReference(user)}.`)
 }
 
 const listSuperAdmins = async (prisma: PrismaClient): Promise<void> => {
@@ -87,6 +93,8 @@ const listSuperAdmins = async (prisma: PrismaClient): Promise<void> => {
       email: 'asc',
     },
     select: {
+      id: true,
+      uoaSub: true,
       displayName: true,
       email: true,
     },
@@ -101,7 +109,7 @@ const listSuperAdmins = async (prisma: PrismaClient): Promise<void> => {
   }
 
   for (const user of users) {
-    console.log(formatUser(user))
+    console.log(formatSuperAdminReference(user))
   }
 }
 
