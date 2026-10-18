@@ -25,7 +25,7 @@ import {
 } from './channel-posting-policy.js'
 import {
   announcementAudienceProjectSelect,
-  listAnnouncementRecipients,
+  prepareAnnouncementAudience,
   persistAnnouncementAudience,
 } from './announcement-audience.js'
 import { findPendingAgentInvites, resolveAgentMentionsForSend } from './message-agent-mentions.js'
@@ -145,9 +145,10 @@ export const createThreadMessage = async (
     (thread.channel.mandatoryAnnouncements && isVerifiedAdmin && input.authorship === PERSON_MESSAGE_AUTHORSHIP)
     || input.requiresConfirmation,
   )
-  const announcementRecipients = isAnnouncement && input.actorContext
-    ? await listAnnouncementRecipients(prisma, thread.channel, input.actorContext, input.userId)
-    : []
+  const announcementAudience = isAnnouncement && input.actorContext
+    ? await prepareAnnouncementAudience(prisma, thread.channel, input.actorContext, input.userId)
+    : { recipients: [] }
+  const announcementRecipients = announcementAudience.recipients
 
   // An agent summoned by name comes from the team the sender stands in, whose
   // rooms are the only ones they reach (docs/standards/team-model.md).
@@ -298,7 +299,7 @@ export const createThreadMessage = async (
         rootMessageId,
         channelId: thread.channel.id,
         authorUserId: input.userId,
-        recipients: announcementRecipients,
+        recipients: announcementRecipients, preparedAudience: announcementAudience,
         mentionedUserIds: mentions.userIds,
       }) : await createMentionUserAlerts(tx, {
         organizationId: thread.channel.organizationId,
@@ -390,7 +391,7 @@ export const createThreadMessage = async (
         threadId: input.threadId,
         channelId: thread.channel.id,
         authorUserId: input.userId,
-        recipients: announcementRecipients,
+        recipients: announcementRecipients, preparedAudience: announcementAudience,
         mentionedUserIds: mentions.userIds,
       }) : await createMentionUserAlerts(tx, {
         organizationId: thread.channel.organizationId,

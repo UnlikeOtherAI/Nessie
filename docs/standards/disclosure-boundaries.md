@@ -24,6 +24,15 @@ Manual disclosure approval requires a person: a paired agent credential or an
 agent acting for a person cannot approve it. A destination room must belong to
 the source room's selected team, including when the person belongs to both teams.
 
+Announcement creation uses the same canonical exact-team audience receipt as
+reminder delivery. The original administrator's receipt is consumed again with
+the message and receipt write; a copied role, organisation-wide local flag or
+copied membership row cannot authorise a bound post or widen its recipients.
+Recipient names are short-lived roster display attributes, never local profiles.
+First-visit alert materialisation stays inside the selected team and does not
+create a reminder carrying an absent authorisation. Legacy reminders require an
+explicit new reminder request; existing admitted jobs retain their original proof.
+
 The focused `test:disclosure-authority` gate is listed in
 [focused gates](../testing/focused-gates.md). SSO rollout remains held until its
 integrated API/worker reads and reviewed canonical cutover have passed.

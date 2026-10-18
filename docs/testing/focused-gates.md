@@ -457,6 +457,12 @@ custody. The PostgreSQL case keeps two independent grants by one person, revokes
 only one original and verifies that a healthy login cannot revive it. Run the
 normal affected worker build for changed conversation/provider delivery paths.
 
+`api/test/canonical-share-audience-postgres.test.ts` exercises actual bound page
+share and announcement producer/reminder paths with no local membership copies.
+It uses real encrypted custody and the application's admission factory, verifies
+recipient roster facts without recipient impersonation, and checks revoked
+originals, healthy replacement isolation, current recipient removal and outages.
+
 ## Board-source original credential authority
 
 Run `pnpm exec turbo run test:board-source-authority --filter=@nessie/team-admin

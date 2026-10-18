@@ -1,14 +1,10 @@
 import type { Prisma, PrismaClient } from '@prisma/client'
-import type { AuthorizedActionContext, TeamMemberRecord } from '@nessie/schemas'
-import { resolveLiveEntitlementDecision } from '@nessie/runtime'
-import { channelRoomTeamId, enqueueQueueJob } from '@nessie/db'
+import type { AuthorizedActionContext } from '@nessie/schemas'
+import { consumeActorHumanAuthority, resolveLiveEntitlementDecision } from '@nessie/runtime'
+import { channelInTeamWhere, channelRoomTeamId, resolveChannelOwningTeamId } from '@nessie/db'
 
-import {
-  listOrganisationMembers,
-  listTeamMembers,
-  withUoaOrgRosterSubjectAssertion,
-  withUoaRosterSubjectAssertion,
-} from './uoa-org-roster.js'
+import { prepareTeamMembershipSnapshot, consumeTeamMembershipSnapshot,
+  type PreparedTeamMembershipSnapshot } from '@nessie/team-admin'
 
 export type AnnouncementRecipient =
   | { recipientUoaSub: string; localUserId?: string; displayName?: string | null }
@@ -54,105 +50,58 @@ export const announcementAudienceProjectSelect = {
   select: { teamId: true, team: { select: { externalTeamId: true, organizationWide: true } } },
 } as const
 
-const listAllPages = async (
-  load: (cursor?: string) => Promise<{
-    items: TeamMemberRecord[]
-    meta: { hasMore: boolean; nextCursor: string | null }
-  }>,
-): Promise<TeamMemberRecord[]> => {
-  const result: TeamMemberRecord[] = []
-  const cursors = new Set<string>()
-  let cursor: string | undefined
-  for (let pageNumber = 0; pageNumber < 1_000; pageNumber += 1) {
-    const page = await load(cursor)
-    result.push(...page.items)
-    if (!page.meta.hasMore) return result
-    const nextCursor = page.meta.nextCursor
-    if (!nextCursor || cursors.has(nextCursor)) {
-      throw new AnnouncementAudienceIncompleteError('Incomplete UOA announcement roster')
-    }
-    cursors.add(nextCursor)
-    cursor = nextCursor
-  }
-  throw new AnnouncementAudienceIncompleteError('UOA announcement roster exceeded page bound')
-}
+export type PreparedAnnouncementAudience = { recipients: AnnouncementRecipient[];
+  snapshot?: PreparedTeamMembershipSnapshot; scope?: { organizationId: string; teamId: string } }
 
 /** Freeze the exact active scope, with UOA subjects instead of mirrored people. */
-export const listAnnouncementRecipients = async (
+export const prepareAnnouncementAudience = async (
   prisma: PrismaClient,
   channel: AudienceChannel,
   actorContext: AuthorizedActionContext,
   authorUserId: string,
-): Promise<AnnouncementRecipient[]> => {
+): Promise<PreparedAnnouncementAudience> => {
   const externalOrgId = channel.organization.externalOrgId
   if (externalOrgId) {
-    const identity = actorContext.actionContext.uoaIdentity
-    if (!identity) throw new Error('A UOA announcement requires a verified session')
-    const author = await prisma.user.findUnique({
-      where: { id: authorUserId }, select: { uoaSub: true },
-    })
-    if (!author?.uoaSub) throw new Error('Announcement author has no UOA subject')
-    const audienceTeam = announcementAudienceTeam(channel)
-    // An organisation-wide team's members are everyone in the organisation,
-    // which UOA's roster of that one team does not list.
-    const roster = audienceTeam.organizationWide
-      ? await listAllPages(async (cursor) => listOrganisationMembers(
-        externalOrgId,
-        { status: 'ACTIVE', limit: 100, ...(cursor ? { cursor } : {}) },
-        await withUoaOrgRosterSubjectAssertion(externalOrgId, identity),
-      ))
-      : await listAllPages(async (cursor) => {
-        if (!audienceTeam.externalTeamId) throw new Error('Team has no UOA reference')
-        const team = { externalOrgId, externalTeamId: audienceTeam.externalTeamId }
-        return listTeamMembers(
-          team,
-          { status: 'ACTIVE', limit: 100, ...(cursor ? { cursor } : {}) },
-          await withUoaRosterSubjectAssertion(team, identity),
-        )
-      })
-    if (roster.some((member) => member.status !== 'ACTIVE')) {
-      throw new AnnouncementAudienceIncompleteError('UOA returned an incomplete active announcement roster')
+    const scope = { organizationId: channel.organizationId, teamId: announcementAudienceTeam(channel).id }
+    if (actorContext.actor.actorType !== 'user' || actorContext.actor.actorId !== authorUserId
+      || actorContext.tenant.organizationId !== scope.organizationId
+      || (actorContext.tenant.teamId ?? actorContext.actionContext.teamId) !== scope.teamId) {
+      throw new AnnouncementAudienceIncompleteError('Announcement author scope has changed')
     }
-    const subjects = [...new Set(roster.filter((member) =>
-      member.uoaSub !== author.uoaSub,
-    ).map((member) => member.uoaSub))]
-    const users = subjects.length > 0 ? await prisma.user.findMany({
-      where: { uoaSub: { in: subjects }, organizationMembers: { some: {
-        organizationId: channel.organizationId, deactivatedAt: null,
-      } } },
-      select: { id: true, uoaSub: true },
-    }) : []
-    const userBySubject = new Map(users.flatMap((user) =>
-      user.uoaSub ? [[user.uoaSub, user.id] as const] : [],
-    ))
-    const nameBySubject = new Map(roster.flatMap((member) =>
-      member.displayName ? [[member.uoaSub, member.displayName] as const] : [],
-    ))
-    return subjects.map((recipientUoaSub) => ({
-      recipientUoaSub,
-      ...(nameBySubject.has(recipientUoaSub)
-        ? { displayName: nameBySubject.get(recipientUoaSub) }
-        : {}),
-      ...(userBySubject.has(recipientUoaSub)
-        ? { localUserId: userBySubject.get(recipientUoaSub) }
-        : {}),
-    }))
+    const snapshot = await prepareTeamMembershipSnapshot(prisma, actorContext)
+    const members = await consumeTeamMembershipSnapshot(prisma, snapshot, scope)
+    const users = await prisma.user.findMany({ where: { id: { in: members.map(member => member.userId) } },
+      select: { id: true, uoaSub: true } })
+    const subjectByUser = new Map(users.map(user => [user.id, user.uoaSub]))
+    const recipients: AnnouncementRecipient[] = members.filter(member => member.userId !== authorUserId).map(member => {
+      const subject = subjectByUser.get(member.userId)
+      if (!subject) throw new AnnouncementAudienceIncompleteError('Announcement recipient has no UOA reference')
+      return { recipientUoaSub: subject, localUserId: member.userId, displayName: member.displayName }
+    })
+    for (const recipient of recipients) Object.freeze(recipient)
+    Object.freeze(recipients)
+    return { recipients, snapshot, scope }
   }
 
   const memberships = await prisma.teamMember.findMany({
     where: { teamId: announcementAudienceTeam(channel).id, userId: { not: authorUserId },
-      user: { organizationMembers: { some: {
+      user: { uoaSub: null, organizationMembers: { some: {
         organizationId: channel.organizationId, deactivatedAt: null,
       } } },
     },
     select: { userId: true, user: { select: { displayName: true } } },
   })
-  return [...new Map(memberships.map((member) => [member.userId, member])).values()].map((member) => ({
+  return { recipients: [...new Map(memberships.map((member) => [member.userId, member])).values()].map((member) => ({
     recipientUserId: member.userId,
     displayName: member.user.displayName,
     localUserId: member.userId,
-  }))
+  })) }
 }
+
+/** Status reads reuse canonical audience preparation without creating an authorisation. */
+export const listAnnouncementRecipients = async (
+  ...args: Parameters<typeof prepareAnnouncementAudience>
+): Promise<AnnouncementRecipient[]> => (await prepareAnnouncementAudience(...args)).recipients
 
 /** Both receipt and bell alert commit with the message. */
 export const persistAnnouncementAudience = async (
@@ -165,9 +114,27 @@ export const persistAnnouncementAudience = async (
     rootMessageId?: string
     authorUserId: string
     recipients: AnnouncementRecipient[]
+    preparedAudience?: PreparedAnnouncementAudience
     mentionedUserIds: string[]
   },
 ): Promise<string[]> => {
+  const organization = await tx.organization.findUnique({ where: { id: input.organizationId },
+    select: { externalOrgId: true } })
+  if (organization?.externalOrgId) {
+    const prepared = input.preparedAudience
+    if (!prepared?.snapshot || !prepared.scope || prepared.scope.organizationId !== input.organizationId
+      || await resolveChannelOwningTeamId(tx, {
+        channelId: input.channelId, organizationId: input.organizationId,
+      }) !== prepared.scope.teamId) {
+      throw new AnnouncementAudienceIncompleteError('Announcement audience requires its original author')
+    }
+    const members = await consumeTeamMembershipSnapshot(tx, prepared.snapshot, prepared.scope)
+    const eligible = new Set(members.map(member => member.userId))
+    if (input.recipients !== prepared.recipients || input.recipients.some(recipient =>
+      !recipient.localUserId || !eligible.has(recipient.localUserId))) {
+      throw new AnnouncementAudienceIncompleteError('Announcement audience has changed')
+    }
+  }
   await tx.announcementDelivery.createMany({
     data: input.recipients.map((recipient) => ({
       messageId: input.messageId,
@@ -208,12 +175,13 @@ export const materializeAnnouncementAlerts = async (
   actorContext: AuthorizedActionContext,
 ): Promise<void> => {
   const identity = actorContext.actionContext.uoaIdentity
-  if (!identity || actorContext.actor.actorType !== 'user') return
+  const teamId = actorContext.tenant.teamId ?? actorContext.actionContext.teamId
+  if (!identity || !teamId || actorContext.actor.actorType !== 'user') return
   const userId = actorContext.actor.actorId
   const organizationId = actorContext.tenant.organizationId
   const deliveries = await prisma.announcementDelivery.findMany({
     where: { recipientUoaSub: identity.subject,
-      message: { deletedAt: null, thread: { channel: { organizationId } } },
+      message: { deletedAt: null, thread: { channel: { organizationId, ...channelInTeamWhere(teamId) } } },
     },
     include: { message: { select: {
       createdAt: true, userId: true, threadId: true, rootMessageId: true,
@@ -223,9 +191,7 @@ export const materializeAnnouncementAlerts = async (
     } } },
   })
   if (deliveries.length === 0) return
-  const decision = await resolveLiveEntitlementDecision(prisma, {
-    organizationId, userId, uoaIdentity: identity,
-  })
+  const decision = await consumeActorHumanAuthority(prisma, actorContext)
   if (decision.status !== 'allowed' || decision.entitlements.kind !== 'uoa') return
   const currentTeamIds = decision.entitlements.teamIds
   const rows = deliveries.filter((delivery) => {
@@ -245,36 +211,29 @@ export const materializeAnnouncementAlerts = async (
     createdAt: delivery.message.createdAt,
   }))
   if (rows.length > 0) await prisma.userAlert.createMany({ data: rows, skipDuplicates: true })
-  for (const delivery of deliveries) {
-    if (!delivery.reminderClaimedAt || delivery.reminderMessageId || delivery.acknowledgedAt
-      || !delivery.message.userId) continue
-    await enqueueQueueJob(prisma, {
-      topic: 'announcement.remind',
-      payload: { messageId: delivery.messageId, senderUserId: delivery.message.userId,
-        organizationId },
-      idempotencyKey: `announcement-remind:login:${delivery.messageId}:${userId}`,
-      maxAttempts: 8,
-    })
-  }
 }
 
-/** A current request's team set, never a durable UOA membership projection. */
+/** The selected team's current admission, never a union of other teams' alerts. */
 export const currentAnnouncementTeamIds = async (
-  prisma: PrismaClient,
-  actorContext: AuthorizedActionContext,
+  prisma: PrismaClient, actorContext: AuthorizedActionContext,
 ): Promise<string[]> => {
   const userId = actorContext.actor.actorId
   const organizationId = actorContext.tenant.organizationId
-  const decision = await resolveLiveEntitlementDecision(prisma, {
-    organizationId, userId,
-    ...(actorContext.actionContext.uoaIdentity
-      ? { uoaIdentity: actorContext.actionContext.uoaIdentity } : {}),
-  })
+  const teamId = actorContext.tenant.teamId ?? actorContext.actionContext.teamId
+  if (!teamId || actorContext.actor.actorType !== 'user') return []
+  const organization = await prisma.organization.findUnique({ where: { id: organizationId },
+    select: { externalOrgId: true } })
+  if (organization?.externalOrgId) {
+    const current = await consumeActorHumanAuthority(prisma, actorContext)
+    if (current.status === 'unavailable') throw new AnnouncementMembershipUnavailableError()
+    return current.status === 'allowed' && current.entitlements.kind === 'uoa'
+      && current.entitlements.teamIds.includes(teamId) ? [teamId] : []
+  }
+  if (actorContext.actionContext.uoaIdentity) return []
+  const decision = await resolveLiveEntitlementDecision(prisma, { organizationId, userId })
   if (decision.status === 'unavailable') throw new AnnouncementMembershipUnavailableError()
-  if (decision.status === 'denied') return []
-  if (decision.entitlements.kind === 'uoa') return [...decision.entitlements.teamIds]
-  const teams = await prisma.teamMember.findMany({
-    where: { userId, team: { project: { organizationId } } }, select: { teamId: true },
-  })
-  return teams.map((team) => team.teamId)
+  if (decision.status !== 'allowed' || decision.entitlements.kind !== 'local') return []
+  const teams = await prisma.teamMember.findMany({ where: { userId, teamId,
+    team: { project: { organizationId } } }, select: { teamId: true } })
+  return teams.map(team => team.teamId)
 }
