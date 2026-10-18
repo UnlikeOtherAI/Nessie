@@ -7,7 +7,7 @@ import { createLivePersonDisplayResolver } from '@nessie/team-admin'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 import { createUoaAssuranceFixture } from './uoa-assurance-fixture.js'
 
-type Person = { id: string; name: string; role: 'owner' | 'admin' | 'member' }
+type Person = { id: string; name: string; role: 'owner' | 'admin' | 'member'; teamIds?: readonly string[] }
 
 /** Canonical people and actual encrypted originals; local rows are references only. */
 export const createCanonicalUoaAuthorityFixture = async (prisma: PrismaClient,
@@ -17,14 +17,16 @@ export const createCanonicalUoaAuthorityFixture = async (prisma: PrismaClient,
   const settings = { authBaseUrl: 'https://uoa.canonical-fixture.example.test', clientSecret: 'isolated-product',
     configUrl: 'https://nessie.canonical-fixture.example.test/config', sourceDomain: 'nessie.canonical-fixture.example.test',
     kid: 'canonical-fixture', privateKeyPem: pair.privateKey.export({ format: 'pem', type: 'pkcs8' }).toString() }
+  const teamsFor = (person: Person) => scope.teams.filter(team =>
+    !person.teamIds || person.teamIds.includes(team.externalTeamId))
   const originals = new Map<string, Awaited<ReturnType<typeof createUoaAssuranceFixture>>>()
   try {
-    for (const person of people) for (const team of scope.teams) originals.set(`${person.id}:${team.externalTeamId}`, await createUoaAssuranceFixture({
+    for (const person of people) for (const team of teamsFor(person)) originals.set(`${person.id}:${team.externalTeamId}`, await createUoaAssuranceFixture({
       subject: `uoa-${person.id}`, organizationId: scope.externalOrgId, teamId: team.externalTeamId,
       tokenVersion: 3,
     }, settings))
     const transports = new Map<string, ReturnType<Awaited<ReturnType<typeof createUoaAssuranceFixture>>['depsFor']>>()
-    for (const person of people) for (const team of scope.teams) {
+    for (const person of people) for (const team of teamsFor(person)) {
       const original = originals.get(`${person.id}:${team.externalTeamId}`)!
       const row = await prisma.uoaAssuranceCredential.findUniqueOrThrow({
         where: { id: original.identity.assuranceCredentialId },
@@ -39,15 +41,16 @@ export const createCanonicalUoaAuthorityFixture = async (prisma: PrismaClient,
           self_identity: { subject: original.identity.subject, display_name: person.name,
             email: null, avatar_image_url: null },
           org: { org_id: scope.externalOrgId, org_role: person.role,
-            teams: scope.teams.map(value => value.externalTeamId),
-            team_roles: Object.fromEntries(scope.teams.map(value =>
+            teams: teamsFor(person).map(value => value.externalTeamId),
+            team_roles: Object.fromEntries(teamsFor(person).map(value =>
               [value.externalTeamId, person.role === 'owner' ? 'admin' : person.role])),
-            team_directory: scope.teams.map(value => ({ orgId: scope.externalOrgId,
+            team_directory: teamsFor(person).map(value => ({ orgId: scope.externalOrgId,
               orgName: 'Canonical fixture', teamId: value.externalTeamId, name: value.name })) },
         }
         assert.equal(url.pathname, `/org/organisations/${scope.externalOrgId}/teams/${team.externalTeamId}/members`)
         const requested = url.searchParams.get('subject_ids')?.split(',')
-        const members = people.filter(candidate => !requested || requested.includes(`uoa-${candidate.id}`))
+        const members = people.filter(candidate => teamsFor(candidate).some(value =>
+          value.externalTeamId === team.externalTeamId) && (!requested || requested.includes(`uoa-${candidate.id}`)))
           .map(candidate => ({ subject: `uoa-${candidate.id}`, orgRole: candidate.role,
             teamRole: candidate.role === 'owner' ? 'admin' : candidate.role,
             status: 'ACTIVE', displayName: candidate.name, email: null }))
