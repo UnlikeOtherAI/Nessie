@@ -161,6 +161,7 @@ import { registerThoughtRoutes } from './routes/thoughts.js'
 import { registerThreadRoutes } from './routes/threads.js'
 import { registerToolRoutes } from './routes/tools.js'
 import { registerMcpAgentAuthRoutes } from './routes/mcp-agent-auth.js'
+import { registerMcpAgentOAuthRoutes } from './routes/mcp-agent-oauth.js'
 import { registerMcpEndpointRoutes } from './routes/mcp-endpoint.js'
 import { registerWellKnownMcpResourceRoutes } from './routes/well-known-mcp-resource.js'
 import { registerTriggerRoutes } from './routes/triggers.js'
@@ -210,6 +211,7 @@ export const registerApiRoutes = (
   registerTriggerMachineAccessRoutes(app, deps)
   registerStandingPolicyViewRoutes(app, deps)
   registerMcpAgentAuthRoutes(app, deps)
+  registerMcpAgentOAuthRoutes(app, deps)
   // One spreadsheet service per process: the model cache and the presence
   // budget are its closure state, and the page routes' restore branch, the
   // spreadsheet routes, the live lane and the MCP endpoint all read the same

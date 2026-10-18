@@ -269,6 +269,11 @@ export const NessieConfigSchema = z.object({
       // Polling is legitimately repetitive — a person may sit on the code
       // screen for a minute or two — so the account allowance is generous
       // while still bounding what one member can aim at the provider.
+      // OAuth Dynamic Client Registration for the MCP endpoint. Public and
+      // writes a row per call, so it has its own ceiling; generous because
+      // ChatGPT registers from a handful of shared egress addresses, one
+      // registration per person who connects it.
+      agentClientRegistrationIp: RateLimitRuleSchema.default({ max: 60, windowMs: 10 * 60_000 }),
       subscriptionDeviceIp: RateLimitRuleSchema.default({ max: 240, windowMs: 10 * 60_000 }),
       subscriptionDeviceAccount: RateLimitRuleSchema.default({ max: 120, windowMs: 10 * 60_000 }),
       // Dictation posts an audio clip per utterance. The IP ceiling bounds an

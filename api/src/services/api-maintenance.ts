@@ -16,6 +16,7 @@ import { sweepExpiredCustomerImports } from './comms/customer-import/cleanup.js'
 import { sweepExpiredImportSourceSessions } from './comms/import-sources/sessions.js'
 import { sweepExecutorPairingCodes } from '@nessie/executor-manage'
 import { executorPairingAudit } from './executor-pairing-audit.js'
+import { sweepAgentAuthorizations } from './mcp-agent/authorization-sweep.js'
 
 /**
  * Horizontal-scaling invariant 2 (docs/standards/horizontal-scaling/overview.md, audit
@@ -150,6 +151,14 @@ export const runExecutorPairingCodeSweep = async (prisma: PrismaClient, lockPool
   } catch { console.error('[executor-pairing-sweep] Failed to retire expired pairing codes') }
 }
 
+/** Deletes lapsed MCP pairing requests and OAuth clients that never connected. */
+export const runAgentAuthorizationSweep = async (prisma: PrismaClient, lockPool: SweepLockPool): Promise<void> => {
+  try {
+    await withSweepLock(lockPool, 'api-maintenance:expired-agent-authorizations', () =>
+      sweepAgentAuthorizations(prisma))
+  } catch { console.error('[agent-authorization-sweep] Failed to delete lapsed pairing requests') }
+}
+
 /** Start bounded API housekeeping and return one shutdown callback. */
 export const startApiMaintenance = (
   prisma: PrismaClient,
@@ -166,5 +175,6 @@ export const startApiMaintenance = (
   timers.every(5 * 60_000, () => runLocalInferenceTransportSweep(prisma, lockPool))
   timers.every(60_000, () => runCustomerImportSweep(prisma, lockPool))
   timers.every(5 * 60_000, () => runExecutorPairingCodeSweep(prisma, lockPool))
+  timers.every(60 * 60_000, () => runAgentAuthorizationSweep(prisma, lockPool))
   return timers.stop
 }

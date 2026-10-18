@@ -26,6 +26,18 @@ export type PendingAgentAuthorization = {
   requestedScopes: AgentAccessScope[]
 }
 
+/**
+ * A program asking to sign in through OAuth — ChatGPT, Claude, Claude Code —
+ * as the consent screen shows it.
+ */
+export type PendingAgentOAuthAuthorization = PendingAgentAuthorization & {
+  /**
+   * Where the browser goes after the decision. The program's name is whatever
+   * it calls itself; this host is the one thing it could not simply claim.
+   */
+  redirectHost: string
+}
+
 /** One paired agent as an owner sees it, whoever paired it. */
 export type OrgAgentAccessCredentialRecord = {
   createdAt: string
@@ -72,6 +84,49 @@ export const usePendingAgentAuthorization = (code: string) => {
     // A code lasts ten minutes and is single use, so a cached "still pending"
     // is worth nothing once it has been decided.
     staleTime: 0,
+  })
+}
+
+/**
+ * The sign-in request behind a consent link (`?authorize=`). Enabled only with
+ * an id, and never retried or cached, for the same reasons as a pairing code.
+ */
+export const usePendingAgentOAuthAuthorization = (requestId: string) => {
+  const apiClient = useApiClient()
+  return useQuery({
+    enabled: requestId.length > 0,
+    queryFn: () =>
+      apiClient.get<PendingAgentOAuthAuthorization>(
+        `/api/mcp/agent-access/authorization?request=${encodeURIComponent(requestId)}`,
+      ),
+    queryKey: agentAccessKeys.authorization(requestId),
+    retry: false,
+    staleTime: 0,
+  })
+}
+
+/**
+ * Decide a program's sign-in. The answer carries `redirectTo` — the program's
+ * own address with the code or the refusal on it — which is where the
+ * person's browser goes next, either way.
+ */
+export const useDecideAgentOAuthAuthorization = () => {
+  const apiClient = useApiClient()
+  const queryClient = useQueryClient()
+
+  return useMutation({
+    mutationFn: (input: {
+      approve: boolean
+      requestId: string
+      scopes: AgentAccessScope[]
+    }) => apiClient.post<{ approved: boolean; redirectTo: string | null }>(
+      '/api/mcp/agent-access/authorization/decide',
+      input,
+    ),
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: agentAccessKeys.credentials })
+      void queryClient.invalidateQueries({ queryKey: agentAccessKeys.authorizationAll })
+    },
   })
 }
 

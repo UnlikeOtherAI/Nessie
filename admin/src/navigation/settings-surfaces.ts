@@ -70,13 +70,14 @@ const createPersonalSettingsDetails = (root: string, context: 'settings' | 'admi
       depth: 1,
       // `tab` is Security's Devices/Programs or Connected accounts' strip (`mail` · `chat` · `tickets` ·
       // `browsers` · `ai` · `apps`) or Your computers' Install · Command line · Computers,
-      // `status` Saved keys' Active · Revoked. `code` is Security's: a program's
-      // own verification link carries it, and it opens the pairing dialog on the
-      // decision before leaving the address. `connected`, `error` and `provider`
-      // are Connected accounts' OAuth return: its notice, on the tab the provider
-      // belongs to.
+      // `status` Saved keys' Active · Revoked. `code` and `authorize` are
+      // Security's: a program's own verification link carries the first, and
+      // Nessie's OAuth authorize endpoint sends ChatGPT or Claude's sign-in here
+      // with the second; each opens its decision before leaving the address.
+      // `connected`, `error` and `provider` are Connected accounts' OAuth
+      // return: its notice, on the tab the provider belongs to.
       intent: {
-        consume: ['code', 'connected', 'error', 'provider'],
+        consume: ['authorize', 'code', 'connected', 'error', 'provider'],
         state: ['tab', 'filter', 'status', 'team'],
       },
       parent: admin ? undefined : 'origin',

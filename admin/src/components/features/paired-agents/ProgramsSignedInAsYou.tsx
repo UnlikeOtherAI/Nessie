@@ -19,6 +19,7 @@ import {
   useRevokeAgentAccessCredential,
 } from '../../../facades/agent-access/hooks'
 import type { IntentValue } from '../../../navigation/intent'
+import { AuthorizeProgramDialog } from './AuthorizeProgramDialog'
 import { PairAgentDialog } from './PairAgentDialog'
 import { PairedAgentsTable } from './PairedAgentsTable'
 
@@ -39,8 +40,16 @@ const pairedAgentsListStore = createListPageStore()
  * The list leads and pairing is the dialog behind its one action: most arrivals
  * never type anything, because the program prints a link that carries the code.
  */
-export const ProgramsSignedInAsYou = ({ host, actions, linked, onLinkedOffered }: {
-  host: SettingsTabHostProps; actions?: PageHeaderAction[]; linked: IntentValue
+export const ProgramsSignedInAsYou = ({
+  actions, authorize, host, linked, onAuthorizeOffered, onLinkedOffered,
+}: {
+  actions?: PageHeaderAction[]
+  /** `?authorize=`, a program signing in through OAuth (ChatGPT, Claude). */
+  authorize: IntentValue
+  host: SettingsTabHostProps
+  /** `?code=`, an agent's device-code verification link. */
+  linked: IntentValue
+  onAuthorizeOffered: (serial: number) => void
   onLinkedOffered: (serial: number) => void
 }) => {
   const { t } = useTranslation('settingsConnections')
@@ -63,6 +72,15 @@ export const ProgramsSignedInAsYou = ({ host, actions, linked, onLinkedOffered }
     setPairOpen(true)
     onLinkedOffered(linked.serial)
   }, [linked.serial, linked.value, onLinkedOffered])
+
+  // `?authorize=` is the same kind of arrival from a program that can open a
+  // browser: it opens that program's sign-in decision, offered once.
+  const [authorizeRequest, setAuthorizeRequest] = useState<string | null>(null)
+  useEffect(() => {
+    if (!authorize.value) return
+    setAuthorizeRequest(authorize.value)
+    onAuthorizeOffered(authorize.serial)
+  }, [authorize.serial, authorize.value, onAuthorizeOffered])
 
   const rows = credentials.data?.credentials ?? []
 
@@ -131,6 +149,13 @@ export const ProgramsSignedInAsYou = ({ host, actions, linked, onLinkedOffered }
           revokePending={revoke.isPending}
           showOwner={false}
         />
+
+        {authorizeRequest ? (
+          <AuthorizeProgramDialog
+            onClose={() => setAuthorizeRequest(null)}
+            requestId={authorizeRequest}
+          />
+        ) : null}
 
         <PairAgentDialog
           {...(offeredCode ? { initialCode: offeredCode } : {})}

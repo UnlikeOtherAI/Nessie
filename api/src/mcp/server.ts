@@ -3,13 +3,15 @@ import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js'
 
 import { McpScopeError } from './scopes.js'
 import { boardTools } from './tools/boards.js'
+import { documentPublishTools } from './tools/document-publish.js'
 import { documentTools } from './tools/documents.js'
 import { labelTools } from './tools/labels.js'
+import { projectTools } from './tools/projects.js'
 import { spreadsheetTools } from './tools/spreadsheets.js'
 import { taskChecklistTools } from './tools/task-checklists.js'
 import { taskActivityTools } from './tools/task-activity.js'
 import { taskTypeTools } from './tools/task-types.js'
-import type { McpToolContext, McpToolDefinition } from './tool-context.js'
+import type { McpToolContext, McpToolDefinition, McpToolEffect } from './tool-context.js'
 
 /**
  * The Nessie MCP server.
@@ -21,12 +23,14 @@ import type { McpToolContext, McpToolDefinition } from './tool-context.js'
  */
 
 export const nessieMcpTools = (): McpToolDefinition[] => [
+  ...projectTools(),
   ...boardTools(),
   ...taskActivityTools(),
   ...taskChecklistTools(),
   ...labelTools(),
   ...taskTypeTools(),
   ...documentTools(),
+  ...documentPublishTools(),
   ...spreadsheetTools(),
 ]
 
@@ -55,12 +59,21 @@ const toolResult = (payload: unknown, isError?: boolean) => ({
       && (payload as { error?: unknown }).error !== undefined),
 })
 
+/** The MCP annotations a declared effect means; see `McpToolEffect`. */
+export const toolAnnotations = (effect: McpToolEffect) =>
+  effect === 'read'
+    ? { readOnlyHint: true }
+    : { destructiveHint: effect === 'delete', readOnlyHint: false }
+
 export const buildNessieMcpServer = (context: McpToolContext): McpServer => {
   const server = new McpServer(
     { name: 'nessie', version: '1.0.0' },
     {
       instructions:
-        'Nessie work surfaces. Boards cover both Nessie-native boards and those '
+        'Nessie work surfaces. Start with nessie_project_list: tickets live on the '
+        + 'boards of a project (nessie_board_list, nessie_board_get), and '
+        + 'documents in knowledge spaces (nessie_space_list). '
+        + 'Boards cover both Nessie-native boards and those '
         + 'mirrored from Linear, Jira, GitHub and Trello — every task says which '
         + 'it is and whether writes through Nessie reach the external system. '
         + 'A task carries a type of its board, labels, Markdown comments and files; an image in a '
@@ -72,10 +85,13 @@ export const buildNessieMcpServer = (context: McpToolContext): McpServer => {
   )
 
   for (const tool of nessieMcpTools()) {
-    server.tool(
+    server.registerTool(
       tool.name,
-      tool.description,
-      tool.inputSchema,
+      {
+        annotations: toolAnnotations(tool.effect),
+        description: tool.description,
+        inputSchema: tool.inputSchema,
+      },
       async (input: Record<string, unknown>) => {
         try {
           return toolResult(await tool.run(context, input))
