@@ -90,3 +90,5 @@ person display resolver for each `startWorker` invocation. Run execution receive
 those same instances through its dependency context. Parallel worker instances
 must not share an import-time identity cache or admission receipts. Display data
 remains separate from the receipt consumed for authorization.
+
+Board editing in bound organizations requires exact live selected-team entitlement facts. `canActorEditProjectBoards` consumes the actual actor’s process-local receipt; a role boolean or local organization membership projection cannot authorize it. Local mode checks active unbound membership before the same product project grant.
