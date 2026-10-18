@@ -10,13 +10,15 @@ const COMMANDS = [
 type SuperAdminCommand = typeof COMMANDS[number]
 type PrismaClient = ReturnType<typeof getPrismaClient>
 type ListedSuperAdmin = {
-  displayName: string
-  email: string
+  id: string
+  uoaSub: string | null
+  displayName: string | null
+  email: string | null
 }
 
 export const superAdminHelpLines = [
-  'nessie grant-super-admin <email>',
-  'nessie revoke-super-admin <email>',
+  'nessie grant-super-admin <email|uoa:subject|user:id>',
+  'nessie revoke-super-admin <email|uoa:subject|user:id>',
   'nessie list-super-admins',
 ]
 
@@ -25,13 +27,13 @@ export const isSuperAdminCommand = (
 ): command is SuperAdminCommand =>
   typeof command === 'string' && (COMMANDS as readonly string[]).includes(command)
 
-const requireEmail = (args: string[], usage: string): string => {
-  const [email, ...extra] = args
-  if (!email || extra.length > 0) {
+const requireSelector = (args: string[], usage: string): string => {
+  const [selector, ...extra] = args
+  if (!selector || extra.length > 0) {
     throw new Error(`Usage: ${usage}`)
   }
 
-  return email
+  return selector
 }
 
 const createPrismaClient = (): PrismaClient => {
@@ -45,40 +47,43 @@ const createPrismaClient = (): PrismaClient => {
   })
 }
 
-const formatUser = (user: ListedSuperAdmin): string =>
-  user.displayName ? `${user.email} (${user.displayName})` : user.email
+export const formatSuperAdminReference = (user: ListedSuperAdmin): string => {
+  if (user.uoaSub) return `uoa:${user.uoaSub}`
+  const reference = user.email ?? `user:${user.id}`
+  return user.displayName ? `${reference} (${user.displayName})` : reference
+}
 
-const setSuperAdmin = async (
-  prisma: PrismaClient,
-  email: string,
-  superAdmin: boolean,
+export const resolveSuperAdminSelector = async (
+  prisma: Pick<PrismaClient, 'user'>, selector: string,
+): Promise<ListedSuperAdmin> => {
+  const value = selector.trim()
+  const prefix = value.startsWith('uoa:') ? 'uoa' : value.startsWith('user:') ? 'user' : 'email'
+  const reference = prefix === 'email' ? value : value.slice(prefix.length + 1)
+  if (!reference || reference !== reference.trim()) throw new Error('An exact account reference is required.')
+  const where = prefix === 'uoa' ? { uoaSub: reference }
+    : prefix === 'user' ? { id: reference } : { email: reference, uoaSub: null }
+  const users = await prisma.user.findMany({ where, take: 2,
+    select: { id: true, uoaSub: true, displayName: true, email: true } })
+  if (users.length === 0) throw new Error(`No account found for ${value}.`)
+  if (users.length !== 1) throw new Error(`Account reference ${value} is ambiguous; use user:<id>.`)
+  return users[0]!
+}
+
+export const setSuperAdmin = async (
+  prisma: PrismaClient, selector: string, superAdmin: boolean,
 ): Promise<void> => {
-  const user = await prisma.user.findUnique({
-    select: {
-      displayName: true,
-      email: true,
-      id: true,
-    },
-    where: {
-      email,
-    },
-  })
+  const exactSelector = selector.trim()
+  const user = await resolveSuperAdminSelector(prisma, exactSelector)
 
-  if (!user) {
-    throw new Error(`No user found with email ${email}.`)
-  }
-
-  await prisma.user.update({
-    data: {
-      superAdmin,
-    },
-    where: {
-      id: user.id,
-    },
+  const changed = await prisma.user.updateMany({
+    data: { superAdmin },
+    where: { id: user.id, uoaSub: user.uoaSub,
+      ...(!exactSelector.startsWith('uoa:') && !exactSelector.startsWith('user:') ? { email: exactSelector } : {}) },
   })
+  if (changed.count !== 1) throw new Error('The account reference changed; resolve it again before changing authority.')
 
   const action = superAdmin ? 'Granted' : 'Revoked'
-  console.log(`${action} platform super-admin for ${formatUser(user)}.`)
+  console.log(`${action} platform super-admin for ${formatSuperAdminReference(user)}.`)
 }
 
 const listSuperAdmins = async (prisma: PrismaClient): Promise<void> => {
@@ -87,6 +92,8 @@ const listSuperAdmins = async (prisma: PrismaClient): Promise<void> => {
       email: 'asc',
     },
     select: {
+      id: true,
+      uoaSub: true,
       displayName: true,
       email: true,
     },
@@ -101,7 +108,7 @@ const listSuperAdmins = async (prisma: PrismaClient): Promise<void> => {
   }
 
   for (const user of users) {
-    console.log(formatUser(user))
+    console.log(formatSuperAdminReference(user))
   }
 }
 
@@ -115,14 +122,14 @@ export const runSuperAdminCommand = async (
       case 'grant-super-admin':
         await setSuperAdmin(
           prisma,
-          requireEmail(args, 'nessie grant-super-admin <email>'),
+          requireSelector(args, 'nessie grant-super-admin <email|uoa:subject|user:id>'),
           true,
         )
         return
       case 'revoke-super-admin':
         await setSuperAdmin(
           prisma,
-          requireEmail(args, 'nessie revoke-super-admin <email>'),
+          requireSelector(args, 'nessie revoke-super-admin <email|uoa:subject|user:id>'),
           false,
         )
         return

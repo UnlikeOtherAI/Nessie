@@ -56,6 +56,7 @@ test('generic trigger creation strips caller-supplied launch identity', () => {
       createdByUserId: launchOrigin.userId,
       createdViaTool: true,
       launchOrigin,
+      authorizerOrigin: { ...launchOrigin, userId: 'forged-private-source' },
       prompt: 'safe prompt',
     }),
     { prompt: 'safe prompt' },
@@ -97,6 +98,8 @@ test('createAgentTrigger cannot persist forged launch identity', async () => {
         organizationId: launchOrigin.organizationId,
       }),
     },
+    organization: { findUnique: async () => ({ externalOrgId: null }) },
+    teamMember: { count: async () => 1 },
     agentBinding: {
       findFirst: async () => ({ id: 'binding' }),
     },
@@ -110,7 +113,8 @@ test('createAgentTrigger cannot persist forged launch identity', async () => {
       },
     },
     team: {
-      findFirst: async () => ({ id: launchOrigin.teamId }),
+      findFirst: async () => ({ id: launchOrigin.teamId, externalOrgId: null, externalTeamId: null,
+        project: { organization: { externalOrgId: null } } }),
     },
   } as unknown as PrismaClient
 

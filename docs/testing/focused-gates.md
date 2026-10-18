@@ -12,6 +12,47 @@ When you add a gate, add it here under its area, not to `AGENTS.md`. The
 browser suites these entries name are catalogued in
 [browser-suites.md](browser-suites.md).
 
+## SSO CI contracts
+
+`test:remember-protocol` on `@nessie/api` and `@nessie/memory`, with normal
+Turbo prerequisites and `DATABASE_URL`, checks signed memory transport and
+callbacks against exact encrypted original custody. Its real PostgreSQL
+fixtures retain stable UOA references without local profile or membership copies;
+a healthy later sign-in cannot replace a withdrawn callback or learning origin.
+
+The API's `test:sso-action-unit` and `test:sso-action-postgres` gates cover
+provider connections, recovery, triggers, retained run readers, voice and
+effect consumers against their original-authorizer contracts. Run them through
+Turbo with `DATABASE_URL` exported; the PostgreSQL gate uses real scoped rows.
+Saved actions and runs must capture their actual original source, and bound
+fixtures use encrypted custody and canonical UOA membership without local copies.
+
+Run `test:run-authority` and `typecheck` on `@nessie/schemas`, and `test`,
+`build`, and `typecheck` on `@nessie/cli` through Turbo for branded original
+authority captures and nullable stable account labels. `@nessie/worker`
+`test:deepcrm-display` checks structural receipt denials against real PostgreSQL.
+The full `test:smoke:multi` harness requires its own freshly migrated database
+and S3 bucket; its UOA fixture commits encrypted original assurance custody,
+removes copied memberships/profiles, and validates exact signed subject, scope,
+client authentication and opaque assurance reference before returning canonical
+roles and scoped roster records. Seeded runs use the production
+`enqueueRunExecution` original-authorizer capture. Failed scenario rows remain
+for diagnosis; only passing runs receive fixture cleanup. Build the API and
+worker prerequisites before starting that harness.
+
+API original-authority fixture regressions use `test:sso-admission-fixtures` for
+the local-principal/canonical-display boundary and current channel roster, plus
+`test:sso-local-contracts` and
+`test:sso-uoa-contracts` through Turbo on `@nessie/api`, with an exclusive
+migrated `*_test` database. Local fixtures identify actual unbound principals
+explicitly; bound positive proofs use encrypted original custody and current
+signed canonical responses rather than copied identity or role-only receipts.
+The current channel roster queries canonical ACTIVE membership in batches of
+at most 100 referenced subjects and rechecks the original authority after
+remote reads. Profile availability never determines membership; local rosters
+require an active unbound principal in the selected team. The gate covers
+removal, sibling-team refusal, null profiles and withdrawal during a read.
+
 ## Runs, budgets and recovery
 
 Native voice provisioning proof, live UOA selected-team admission, retryable
@@ -318,6 +359,14 @@ refresh lineage and preserved product grants. All require exported `DATABASE_URL
 
 ### Executor person display after UOA authority cutover
 
+Full executor/MCP consumer fixture verification uses
+`pnpm exec turbo run test typecheck --filter=@nessie/executor-manage --filter=@nessie/mcp-manage --concurrency=1`
+with an isolated migrated `DATABASE_URL`. Local-mode fixtures supply explicit
+unbound organisation and stable-principal reads. Bound MCP fixtures prepare the
+original actor through the application admission factory and encrypted custody;
+raw or serialized actors and withdrawn custody must reach no connector.
+
+
 `test:executor-identity` on `@nessie/schemas` also checks nullable coding-session
 ticket authors; the admin gate preserves null through the computer view model.
 Local headless `@nessie/admin test:e2e:computer-identity-labels` covers missing
@@ -531,6 +580,19 @@ zero membership mirrors and canonical live Me roles. Its call accounting separat
 assurance validation from reusable `/org/me` reads; writes and upgrades receive no
 reusable read scope. Local bootstrap/deactivation and organisation-only recovery
 remain separate cases.
+
+### Identity contract fixtures
+
+`@nessie/api` `test:identity-contracts` checks agent document access, agent policy
+and knowledge route fixtures against the explicit unbound local principal
+contract. Local principals include `uoaSub: null`; a missing identity delegate
+is not evidence that the install is local. Bound-source admission remains in
+the enterprise and live identity reader gates.
+`test:sso-consumer-fixtures` on `@nessie/runtime`, `@nessie/dashboard`, `@nessie/db` and
+`@nessie/team-admin` covers canonical consumer fixtures, original email setup custody, independently
+authorized inherited ticket goals and Kelpie terminal/wake recovery. Run through Turbo with an
+exported isolated `DATABASE_URL`; include the normal runtime/team-admin and owning API/worker builds
+after changing the preparation hook.
 
 DeepWater's original-source boundary runs through `test:deepwater-authority` on
 `@nessie/worker` with an isolated migrated `DATABASE_URL`. It exercises actual

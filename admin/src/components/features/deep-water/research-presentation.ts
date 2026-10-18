@@ -139,6 +139,10 @@ export const blockedReasonCopy = (
   return (requester ? BLOCKED_REASON_COPY_FOR_REQUESTER : BLOCKED_REASON_COPY_FOR_OTHERS)[reason]
 }
 
+/** A withdrawn original source needs an explicit new brief with fresh authority. */
+export const requiresNewResearchBrief = (run: Pick<DeepWaterResearchRunView, 'delivery'>): boolean =>
+  run.delivery.state === 'blocked' && run.delivery.blockedReason === 'requester_identity_changed'
+
 /** The one remedy a retryable block names, as its button. */
 export const retryDeliveryLabel = (reason: DeepWaterDeliveryBlockedReason | null): string =>
   deepWaterText(reason === 'requester_identity_changed' ? 'delivery.retry' : 'delivery.retryImport')

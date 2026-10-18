@@ -115,6 +115,9 @@ const transactionFake = (input: {
     executorPrivateAssignment: { findFirst: async () => null },
     executorSession: { updateMany: async () => ({ count: 0 }) },
     executorTeamAccess: { findUnique: async () => null },
+  // This fixture is an explicitly unbound installation with a local principal.
+  organization: { findUnique: async () => ({ externalOrgId: null }) },
+  user: { findUnique: async () => ({ uoaSub: null }) },
   organizationMember: {
       findUnique: async () => ({ deactivatedAt: null, role: 'owner' }),
     },

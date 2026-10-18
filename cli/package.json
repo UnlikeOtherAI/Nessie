@@ -15,7 +15,8 @@
     "lint": "eslint src --max-warnings 0",
     "prisma:generate": "pnpm --filter @nessie/api exec prisma generate --schema prisma/schema.prisma",
     "typecheck": "pnpm run prisma:generate && pnpm run typecheck:prepared",
-    "typecheck:prepared": "node --max-old-space-size=5120 ../node_modules/typescript/bin/tsc --noEmit -p tsconfig.json"
+    "typecheck:prepared": "node --max-old-space-size=5120 ../node_modules/typescript/bin/tsc --noEmit -p tsconfig.json",
+    "test": "node --test --import tsx src/*.test.ts"
   },
   "dependencies": {
     "@nessie/config": "workspace:*",

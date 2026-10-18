@@ -11,6 +11,12 @@ export const inventoryUoaSavedAuthorities = async (db, organizationIds) => {
     ['personal_binding', 'agentLocalInferenceBinding', { organizationId }, 'preparedEditorUoaIdentity'],
     ['board_epoch', 'boardSourceAuthorityEpoch', { organizationId }, 'authorizerOrigin'],
     ['dashboard_epoch', 'dashboardSourceAuthorityEpoch', { organizationId }, 'authorizerOrigin'],
+    ['deepcrm_sync', 'productTeamEnablement', { organizationId, productSlug: 'deep-crm' },
+      'metadata', ['sync', 'identity', 'authorizerOrigin']],
+    ['deepwater_run', 'productIntegrationRun', { organizationId, productSlug: 'deep-water' }, 'authorityActorContext'],
+    ['deepwater_action_job', 'queueJob', { topic: 'deep_water.brief.action',
+      OR: organizationIds.map(id => ({ payload: { path: ['organizationId'], equals: id } })),
+    }, 'payload', ['sourceActor']],
     ['outcome_approval', 'outcomeJobSetupRevision', { job: { organizationId } }, 'approvedActorContext'],
     ['comms_account', 'commsConnection', { organizationId }, 'authorizationOrigin'],
     ['mailbox', 'mailboxConnection', { organizationId }, 'authorizationOrigin'],
@@ -27,17 +33,20 @@ export const inventoryUoaSavedAuthorities = async (db, organizationIds) => {
     ['native_binding', 'executorBinding', { executor: { organizationId } }, 'humanAuthority'],
     ['native_retained_source', 'executorCodingSessionSource', { executor: { organizationId } }, 'humanAuthority'],
   ]
-  const groups = await Promise.all(sources.map(async ([kind, delegate, where, field]) => {
+  const groups = await Promise.all(sources.map(async ([kind, delegate, where, field, nestedPath]) => {
     const rows = await db[delegate].findMany({ where,
       select: { id: true, [field]: true,
         ...(kind === 'native_binding' ? { codingSessionOwnerKey: true } : {}),
         ...(kind === 'native_retained_source' ? { withdrawnAt: true } : {}),
       }, orderBy: { id: 'asc' } })
-    return rows.map(row => ({ kind, id: row.id, originalReferencePresent: row[field] != null,
-      referenceDigest: referenceDigest(row[field]),
-      ...(kind === 'native_binding' ? { capturedNamespacePresent: row.codingSessionOwnerKey != null } : {}),
-      ...(kind === 'native_retained_source' ? { withdrawn: row.withdrawnAt != null } : {}),
-    }))
+    return rows.map(row => {
+      const reference = nestedPath ? nestedPath.reduce((value, key) => value?.[key], row[field]) ?? null : row[field]
+      return { kind, id: row.id, originalReferencePresent: reference != null,
+        referenceDigest: referenceDigest(reference),
+        ...(kind === 'native_binding' ? { capturedNamespacePresent: row.codingSessionOwnerKey != null } : {}),
+        ...(kind === 'native_retained_source' ? { withdrawn: row.withdrawnAt != null } : {}),
+      }
+    })
   }))
   return groups.flat().sort((a, b) => a.kind.localeCompare(b.kind) || a.id.localeCompare(b.id))
 }

@@ -3,10 +3,11 @@ import { randomUUID } from 'node:crypto'
 import test from 'node:test'
 
 import { Prisma, PrismaClient } from '@prisma/client'
-import { TICKET_WORK_THREAD_MESSAGE_TOPIC } from '@nessie/schemas'
+import { TICKET_WORK_THREAD_MESSAGE_TOPIC, type AuthorizedActionContext } from '@nessie/schemas'
 import { TICKET_WORK_THREAD_READ_ONLY_SENTENCE } from '@nessie/team-admin'
 import Fastify from 'fastify'
 
+import { createLocalHumanAuthorityFixture } from './fixtures/local-human-authority.js'
 import { registerCreateThreadMessageRoute } from '../src/routes/thread-message-create.js'
 import { registerThreadRoutes } from '../src/routes/threads.js'
 import { AgentCardResponseError, respondToAgentCard } from '../src/services/agent-card-response.js'
@@ -31,6 +32,7 @@ const seed = async (prisma: PrismaClient) => {
   const project = await prisma.project.create({ data: { name: `Nessie ${suffix}`, organizationId: organization.id } })
   await prisma.projectMember.create({ data: { projectId: project.id, userId: editor!.id } })
   const team = await prisma.team.create({ data: { name: `Engineering ${suffix}`, projectId: project.id } })
+  await prisma.teamMember.createMany({ data: [editor!, outsider!].map(user => ({ teamId: team.id, userId: user.id })) })
   const channel = await prisma.channel.create({
     data: {
       label: 'engineering', slug: `engineering-${suffix}`, organizationId: organization.id,
@@ -89,16 +91,21 @@ const withRoute = async (
   const s = await seed(prisma)
   let viewerId = s.editorId
   const app = Fastify({ logger: false })
+  const source = (): AuthorizedActionContext => ({
+      actor: { actorType: 'user', actorId: viewerId, roles: ['member'] },
+      actionContext: { requestId: randomUUID() },
+      tenant: { organizationId: s.organizationId, teamId: s.teamId },
+  })
+  const authority = createLocalHumanAuthorityFixture(prisma)
+  const requireActorContext = authority.install(app, source)
   registerCreateThreadMessageRoute(app, {
+    ...authority,
     buildChannelRealtimeScopes: () => [],
     messageMemoryCaptureConfig: null,
     prisma,
     realtimeHub: { publishWs: async () => undefined },
-    requireActorContext: () => ({
-      actor: { actorType: 'user', actorId: viewerId, roles: ['member'] },
-      actionContext: { requestId: randomUUID() },
-      tenant: { organizationId: s.organizationId, teamId: s.teamId },
-    }),
+    requireActorContext,
+
   } as never)
   await app.ready()
   try {

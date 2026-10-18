@@ -87,6 +87,10 @@ Its Prisma fake models owned invocation epochs, conditional lease/settlement
 writes and transaction rollback; returning a generic row for new SQL is not
 evidence of successful admission. The ordinary worker unit script remains the
 full family regression gate.
+Direct loop fixtures prepare the same actual local admission carrier as run startup;
+`local-human-authority.fixture.ts` owns that test-only factory per isolated client.
+MCP local fixtures explicitly provide an unbound stable user and current membership;
+a missing Prisma delegate is not a revoked user scenario.
 
 ## CI with isolated databases
 

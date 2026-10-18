@@ -6,7 +6,7 @@ import { registerAppCurationRoutes } from './routes/apps-curation.js'
 import { registerSystemToolFeedbackRoutes } from './routes/system-tool-feedback.js'
 import { registerKelpieRoutes } from './routes/kelpie.js'
 import { registerKelpieHousekeeping } from './services/kelpie-housekeeping.js'
-import { resumeKelpieJobInTransaction } from '@nessie/team-admin/kelpie'
+import { createKelpieResumeHook } from '@nessie/team-admin/kelpie'
 import { kelpieToolPolicyAllows, type KelpieTerminalHook } from '@nessie/runtime/kelpie'
 import { registerAgentModelFundingRoutes } from './routes/agent-model-funding.js'
 import { registerAgentConversationSuggestionRoutes } from './routes/agent-conversation-suggestions.js'
@@ -294,7 +294,7 @@ export const registerApiRoutes = (
   registerAgentMailFolderRoutes(app, deps)
   registerMailboxConnectionRoutes(app, deps)
   registerAccountRoutes(app, deps)
-  const resumeKelpie: KelpieTerminalHook = (tx, job) => resumeKelpieJobInTransaction(tx, job.id)
+  const resumeKelpie: KelpieTerminalHook = createKelpieResumeHook(deps.prisma, { humanAuthority: deps.humanAuthority })
   registerKelpieRoutes(app, deps, resumeKelpie, kelpieToolPolicyAllows)
   registerKelpieHousekeeping(app, deps, resumeKelpie)
   registerAccessCheckRoutes(app, deps)

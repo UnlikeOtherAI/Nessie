@@ -1,3 +1,4 @@
+import { createLivePersonDisplayResolver } from '../src/live-person-display.js'
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import test from 'node:test'
@@ -414,11 +415,11 @@ runDatabaseTest('explicit project search returns only a protected project limite
     teamId: seeded.teamId,
     userId: seeded.memberId,
   }
-  const browse = await listProjectDirectory(prisma, viewer)
+  const browse = await listProjectDirectory(prisma, viewer, { personDisplays: createLivePersonDisplayResolver() })
   assert.ok(!browse.some((entry) => entry.id === protectedProject.id))
 
   const matches = await listProjectDirectory(prisma, viewer, {
-    includeProtectedMatches: true,
+    personDisplays: createLivePersonDisplayResolver(), includeProtectedMatches: true,
     query: 'zebra launch',
   })
   const match = matches.find((entry) => entry.id === protectedProject.id)
@@ -434,7 +435,7 @@ runDatabaseTest('explicit project search returns only a protected project limite
 
   assert.ok(!(
     await listProjectDirectory(prisma, viewer, {
-      includeProtectedMatches: true,
+      personDisplays: createLivePersonDisplayResolver(), includeProtectedMatches: true,
       query: 'does-not-match',
     })
   ).some((entry) => entry.id === protectedProject.id))
@@ -443,7 +444,7 @@ runDatabaseTest('explicit project search returns only a protected project limite
       ...viewer,
       organizationId: seeded.otherOrganizationId,
     }, {
-      includeProtectedMatches: true,
+      personDisplays: createLivePersonDisplayResolver(), includeProtectedMatches: true,
       query: 'zebra launch',
     })
   ).some((entry) => entry.id === protectedProject.id))

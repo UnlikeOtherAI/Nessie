@@ -86,6 +86,28 @@ databaseTest('reviewed UOA cutover is redacted, scope bound, idempotent and pres
       actorContext: newsletterReference, kind: 'historical', contentRevision: 0 } })
     await prisma.newsletterCampaign.update({ where: { id: campaign.id },
       data: { currentSendAuthorityId: newsletterEpoch.id } })
+    const researchReference = structuredClone(reference)
+    const research = await prisma.productIntegrationRun.create({ data: {
+      organizationId: organization.id, teamId: team.id, productSlug: 'deep-water',
+      requestedByUserId: user.id, authorityActorContext: researchReference,
+    } })
+    const actionPayload = { organizationId: organization.id, runId: research.id,
+      sourceActor: structuredClone(reference), privateFixtureText: 'Private queued question' }
+    const action = await prisma.queueJob.create({ data: {
+      topic: 'deep_water.brief.action', status: 'completed', payload: actionPayload,
+    } })
+    const unrelatedAction = await prisma.queueJob.create({ data: {
+      topic: 'unrelated.fixture', status: 'completed', payload: actionPayload,
+    } })
+    const crmMetadata = { privateFixtureText: 'Private sync details', sync: { identity: {
+      userId: user.id, authorizerOrigin: structuredClone(reference),
+    } } }
+    const crm = await prisma.productTeamEnablement.create({ data: {
+      organizationId: organization.id, teamId: team.id, productSlug: 'deep-crm', metadata: crmMetadata,
+    } })
+    const nonCrm = await prisma.productTeamEnablement.create({ data: {
+      organizationId: organization.id, teamId: team.id, productSlug: 'deep-water', metadata: crmMetadata,
+    } })
     const scope = { organizationIds: [organization.id] }
     let report = await inventoryUoaAuthority(prisma, scope)
     assert.equal(JSON.stringify(report).includes(originalProofId), false)
@@ -100,6 +122,29 @@ databaseTest('reviewed UOA cutover is redacted, scope bound, idempotent and pres
     assert.match(frozenPublication.referenceDigest, /^[a-f0-9]{64}$/)
     assert.equal(JSON.stringify(report).includes(publication.teamName), false)
     assert.equal(report.savedAuthorities.find(row => row.id === newsletterEpoch.id).kind, 'newsletter_epoch')
+    assert.equal(report.savedAuthorities.find(row => row.id === research.id).kind, 'deepwater_run')
+    assert.equal(report.savedAuthorities.find(row => row.id === action.id).kind, 'deepwater_action_job')
+    assert.equal(report.savedAuthorities.some(row => row.id === unrelatedAction.id), false)
+    assert.equal(JSON.stringify(report).includes(actionPayload.privateFixtureText), false)
+    const syncReference = report.savedAuthorities.find(row => row.id === crm.id)
+    assert.equal(syncReference.kind, 'deepcrm_sync')
+    assert.equal(syncReference.originalReferencePresent, true)
+    assert.match(syncReference.referenceDigest, /^[a-f0-9]{64}$/)
+    assert.equal(report.savedAuthorities.some(row => row.id === nonCrm.id), false)
+    assert.equal(JSON.stringify(report).includes(crmMetadata.privateFixtureText), false)
+    const syncReview = report.digest
+    crmMetadata.sync.identity.authorizerOrigin.actionContext.uoaIdentity.assuranceCredentialId = randomUUID()
+    await prisma.productTeamEnablement.update({ where: { id: crm.id }, data: { metadata: crmMetadata } })
+    report = await inventoryUoaAuthority(prisma, scope)
+    assert.notEqual(report.savedAuthorities.find(row => row.id === crm.id).referenceDigest, syncReference.referenceDigest)
+    await assert.rejects(applyUoaAuthorityCutover(prisma, scope, syncReview, { readerVersion: 1 }), /INVENTORY_CHANGED/)
+    const actionDigest = report.savedAuthorities.find(row => row.id === action.id).referenceDigest
+    const originalReview = report.digest
+    actionPayload.sourceActor.actionContext.uoaIdentity.assuranceCredentialId = randomUUID()
+    await prisma.queueJob.update({ where: { id: action.id }, data: { payload: actionPayload } })
+    report = await inventoryUoaAuthority(prisma, scope)
+    assert.notEqual(report.savedAuthorities.find(row => row.id === action.id).referenceDigest, actionDigest)
+    await assert.rejects(applyUoaAuthorityCutover(prisma, scope, originalReview, { readerVersion: 1 }), /INVENTORY_CHANGED/)
     const previousDigest = report.digest
     reference.actionContext.uoaIdentity.assuranceCredentialId = randomUUID()
     await prisma.disclosureGrant.update({ where: { id: disclosure.id }, data: { grantActorContext: reference } })
@@ -119,6 +164,10 @@ databaseTest('reviewed UOA cutover is redacted, scope bound, idempotent and pres
     await assert.rejects(applyUoaAuthorityCutover(prisma, scope, report.digest), /UOA_READERS_NOT_READY/)
     await assert.rejects(applyUoaAuthorityCutover(prisma, scope, '0'.repeat(64), { readerVersion: 1 }), /INVENTORY_CHANGED/)
     const result = await applyUoaAuthorityCutover(prisma, scope, report.digest, { readerVersion: 1 })
+    assert.deepEqual((await prisma.productTeamEnablement.findUniqueOrThrow({ where: { id: crm.id } })).metadata, crmMetadata)
+    assert.deepEqual((await prisma.productIntegrationRun.findUniqueOrThrow({
+      where: { id: research.id } })).authorityActorContext, researchReference)
+    assert.deepEqual((await prisma.queueJob.findUniqueOrThrow({ where: { id: action.id } })).payload, actionPayload)
     assert.deepEqual((await prisma.disclosureGrant.findUniqueOrThrow({
       where: { id: disclosure.id } })).grantActorContext, reference)
     assert.deepEqual((await prisma.dashboardSourceAuthorityEpoch.findUniqueOrThrow({
@@ -179,6 +228,10 @@ databaseTest('reviewed UOA cutover is redacted, scope bound, idempotent and pres
     assert.ok(conflict.conflicts.some(row => row.code === 'LOCAL_CREDENTIAL_ON_UOA_PRINCIPAL'))
     await assert.rejects(applyUoaAuthorityCutover(prisma, scope, conflict.digest, { readerVersion: 1 }), /INVENTORY_CONFLICTS/)
   } finally {
+    await prisma.queueJob.deleteMany({ where: {
+      payload: { path: ['organizationId'], equals: organization.id },
+      topic: { in: ['deep_water.brief.action', 'unrelated.fixture'] },
+    } })
     await prisma.dashboardDataSource.updateMany({ where: { organizationId: organization.id },
       data: { currentAuthorityEpochId: null } })
     await prisma.organization.delete({ where: { id: organization.id } })

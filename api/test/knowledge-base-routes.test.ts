@@ -195,6 +195,7 @@ const makeApp = (
     },
     project: { findMany: async () => [{ id: projectId }] },
     organization: { findUnique: async () => ({ externalOrgId: null }) },
+    user: { findUnique: async () => ({ id: actorContextOverride.actor.actorId, uoaSub: null }) },
     // The live local membership is the role authority, so it serves the role
     // each test's actor holds.
     organizationMember: {

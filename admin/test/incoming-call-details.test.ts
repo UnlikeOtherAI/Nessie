@@ -64,13 +64,18 @@ test('an unrelated newer frame cannot discard a delayed authorized ring, while i
 
 test('structural missed-call notices use existing translations without rendering a historical copied name', async () => {
   await initializeLocalization()
-  for (const language of ['en-GB', 'en-US', 'cs', 'de', 'fr', 'it', 'es']) {
-    await i18n.changeLanguage(language)
-    const text = agentMessageDisplayText({ role: 'assistant', metadata: { kind: 'call_missed' },
-      content: 'Missed call from Historical copied name' })
-    assert.equal(text, i18n.t('incomingCall.missed', { ns: 'channels' }))
-    assert.doesNotMatch(text, /Historical copied name|incomingCall\.missed/)
+  const previousLanguage = i18n.resolvedLanguage ?? i18n.language
+  try {
+    for (const language of ['en-GB', 'en-US', 'cs', 'de', 'fr', 'it', 'es']) {
+      await i18n.changeLanguage(language)
+      const text = agentMessageDisplayText({ role: 'assistant', metadata: { kind: 'call_missed' },
+        content: 'Missed call from Historical copied name' })
+      assert.equal(text, i18n.t('incomingCall.missed', { ns: 'channels' }))
+      assert.doesNotMatch(text, /Historical copied name|incomingCall\.missed/)
+    }
+    assert.equal(agentMessageDisplayText({ role: 'user', metadata: { kind: 'call_missed' },
+      content: 'Authored text' }), 'Authored text')
+  } finally {
+    await i18n.changeLanguage(previousLanguage)
   }
-  assert.equal(agentMessageDisplayText({ role: 'user', metadata: { kind: 'call_missed' },
-    content: 'Authored text' }), 'Authored text')
 })

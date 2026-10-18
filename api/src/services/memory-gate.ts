@@ -1,7 +1,7 @@
 import type { PrismaClient } from '@prisma/client'
 import { resolveAccessibleScopes } from '@nessie/memory'
-import { resolveAgentEditAuthority, resolveLiveEntitlements, type LiveEntitlements } from '@nessie/runtime'
-import type { RememberCohort, UoaSessionIdentity } from '@nessie/schemas'
+import { resolveAgentEditAuthority, resolveAgentActorEntitlements, type LiveEntitlements } from '@nessie/runtime'
+import type { AuthorizedActionContext, RememberCohort, UoaSessionIdentity } from '@nessie/schemas'
 
 /** The pg surface `resolveAccessibleScopes` reads through. */
 export type MemoryGatePool = Parameters<typeof resolveAccessibleScopes>[1]
@@ -27,6 +27,7 @@ export const resolveMemoryReadableScopeKeys = async (
   pool: MemoryGatePool,
   input: {
     agentId: string
+    sourceActor?: AuthorizedActionContext
     entitlements?: LiveEntitlements
     organizationId: string
     teamId: string
@@ -34,7 +35,8 @@ export const resolveMemoryReadableScopeKeys = async (
     userId: string
   },
 ): Promise<string[]> => {
-  const entitlements = input.entitlements ?? await resolveLiveEntitlements(prisma, {
+  const entitlements = input.entitlements ?? await resolveAgentActorEntitlements(prisma, {
+    sourceActor: input.sourceActor, teamId: input.teamId,
     organizationId: input.organizationId,
     uoaIdentity: input.uoaIdentity,
     userId: input.userId,
@@ -83,6 +85,7 @@ export const resolveMemoryAgentAuthority = async (
   prisma: PrismaClient,
   input: {
     agentId: string
+    sourceActor?: AuthorizedActionContext
     entitlements?: LiveEntitlements
     organizationId: string
     teamId: string
@@ -95,6 +98,7 @@ export const resolveMemoryAgentAuthority = async (
   const authority = await resolveAgentEditAuthority(prisma, {
     organizationId: input.organizationId,
     teamId: input.teamId,
+    sourceActor: input.sourceActor,
     userId: input.userId,
     ...(input.uoaIdentity ? { uoaIdentity: input.uoaIdentity } : {}),
   }, agent, input.entitlements)

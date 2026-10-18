@@ -155,3 +155,28 @@ export const withPrivateTicketOwnerAttachmentReader = async (
     organizationId: input.organizationId, removedAt: null } })) return false
   return read(binding.actor, input.attachmentId)
 }
+
+/** Read only the named root work's goal through its independently admitted owner grant. */
+export const withPrivateTicketOwnerGoalReader = async <T>(
+  prisma: import('@prisma/client').PrismaClient,
+  grant: PrivateTicketOwnerGrant | undefined,
+  input: { workId: string; rootRunId: string; organizationId: string; teamId: string },
+  read: (reader: AuthorizedActionContext, entitlements: Extract<HumanAuthorityDecision,
+    { status: 'allowed' }>['entitlements']) => Promise<T>,
+): Promise<T | undefined> => {
+  const binding = grant?.[ownerGrantBinding]
+  if (!binding) return undefined
+  const work = await prisma.agentTicketWork.findFirst({ where: { id: input.workId,
+    organizationId: input.organizationId }, select: { ownerOrigin: true, triggerId: true,
+    agentId: true, threadId: true, projectId: true, project: { select: { teamId: true } } } })
+  if (!work || !await prisma.run.count({ where: { id: input.rootRunId, ticketWorkId: input.workId,
+    agentId: work.agentId, threadId: work.threadId } })) return undefined
+  const teamId = work.project.teamId ?? (await prisma.team.findFirst({
+    where: { projectId: work.projectId }, select: { id: true } }))?.id
+  if (teamId !== input.teamId) return undefined
+  const decision = await consumePrivateTicketOwnerGrant(prisma, grant, { ...input,
+    ownerUserId: binding.ownerUserId, origin: work.ownerOrigin,
+    ...(work.triggerId ? { triggerId: work.triggerId } : {}) })
+  if (decision.status !== 'allowed') return undefined
+  return read(binding.actor, decision.entitlements)
+}

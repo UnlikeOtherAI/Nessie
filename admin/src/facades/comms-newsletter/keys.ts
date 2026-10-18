@@ -9,6 +9,7 @@ export const commsNewsletterKeys = {
   agents: () => ['comms-newsletter', 'agents'] as const,
   all: ['comms-newsletter'] as const,
   campaign: (id: string) => ['comms-newsletter', 'campaign', id] as const,
+  sendAuthorization: (id: string) => ['comms-newsletter', 'campaign', id, 'send-authorization'] as const,
   campaigns: () => ['comms-newsletter', 'campaigns'] as const,
   /** One signup form, with how its signups stand. */
   form: (id: string) => ['comms-newsletter', 'forms', id] as const,

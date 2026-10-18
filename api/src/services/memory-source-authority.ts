@@ -3,20 +3,22 @@ import { createPublicKey, randomUUID, verify as verifySignature, type KeyObject 
 import type { PrismaClient } from '@prisma/client'
 import {
   parseMemoryGrant,
+  memoryGrantOriginalCredential,
   rememberCanonicalJson,
   rememberRequestHash,
   type RememberConnection,
   type RememberFetch,
 } from '@nessie/memory'
 import {
-  resolveLiveEntitlementDecision,
+  prepareActorHumanAuthority, consumeActorHumanAuthority, matchesCapturedHumanAuthority,
+  type HumanAuthorityAdmission,
   safeFetch,
   signWithUoaConfigKey,
-  type LiveEntitlements,
 } from '@nessie/runtime'
 import {
   RememberAdmissionAuthoritySchema,
   RememberSourceDecisionSchema,
+  type AuthorizedActionContext,
   type RememberCohort,
   type RememberSource,
   type RememberSourceAuthorizationRequest,
@@ -152,12 +154,10 @@ export const verifyRememberSourceRequest = async (
 
 export type MemorySourceAuthorityDeps = {
   connection: RememberConnection
+  humanAuthority?: HumanAuthorityAdmission
   now?: () => number
   pool: MemoryGatePool
   prisma: PrismaClient
-  /** The live entitlement decision; replaced only in tests. */
-  entitlements?: (input: { organizationId: string; uoaIdentity: UoaSessionIdentity; userId: string })
-    => Promise<{ entitlements: LiveEntitlements } | { status: 'denied' | 'unavailable' }>
   /** The readable places (`resolveMemoryReadableScopeKeys`); replaced only in tests. */
   readableScopeKeys?: (input: { agentId: string; teamId: string; userId: string }) => Promise<string[]>
   /** The agent page's Save authority; replaced only in tests. */
@@ -172,12 +172,11 @@ export const decideMemorySources = async (
   const { binding } = request
   const organizationId = binding.localOrganizationId
   const teamId = binding.localTeamId
-  // The person: the Nessie account whose linked UOA sign-in is this subject, at this epoch.
-  const link = await deps.prisma.productAccountLink.findFirst({
-    select: { uoaTokenVersion: true, userId: true },
-    where: { organizationId, productSlug: 'nessie', status: 'linked', uoaSub: binding.subject },
-  })
-  if (!link || (link.uoaTokenVersion ?? null) !== binding.tokenVersion) throw denied('person_unknown')
+  const credentialId = memoryGrantOriginalCredential(binding.grantId)
+  if (!credentialId || !deps.humanAuthority) throw denied('original_authority_required')
+  // Stable reference only: an account-link epoch or a later login cannot supply this proof.
+  const principal = await deps.prisma.user.findUnique({ where: { uoaSub: binding.subject }, select: { id: true } })
+  if (!principal) throw denied('person_unknown')
   // Their team: the local team that is exactly this UOA organisation and team.
   const team = await deps.prisma.team.findFirst({
     select: { externalOrgId: true, externalTeamId: true },
@@ -191,14 +190,19 @@ export const decideMemorySources = async (
     subject: binding.subject,
     teamId: binding.teamId,
     tokenVersion: binding.tokenVersion,
+    assuranceCredentialId: credentialId,
   }
-  const userId = link.userId
-  const live = deps.entitlements
-    ? await deps.entitlements({ organizationId, uoaIdentity, userId })
-    : await resolveLiveEntitlementDecision(deps.prisma, { organizationId, uoaIdentity, userId })
-      .then((decision) => decision.status === 'allowed' ? { entitlements: decision.entitlements } : decision)
-  if (!('entitlements' in live)) throw live.status === 'unavailable' ? unavailable('uoa_unavailable') : denied('access_revoked')
-  if (live.entitlements.kind === 'uoa' && !live.entitlements.teamIds.includes(teamId)) throw denied('team_left')
+  const userId = principal.id
+  const source: AuthorizedActionContext = { actor: { actorType: 'user', actorId: userId, roles: [] },
+    tenant: { organizationId, teamId }, actionContext: { requestId: binding.requestId, uoaIdentity } }
+  const prepared = await prepareActorHumanAuthority(deps.humanAuthority, source, { fresh: true })
+  if (!prepared.actorContext) throw prepared.decision.status === 'unavailable'
+    ? unavailable('uoa_unavailable') : denied('access_revoked')
+  const consumed = await consumeActorHumanAuthority(deps.prisma, prepared.actorContext)
+  if (consumed.status !== 'allowed') throw consumed.status === 'unavailable'
+    ? unavailable('uoa_unavailable') : denied('access_revoked')
+  const live = { entitlements: consumed.entitlements }
+  if (live.entitlements.kind !== 'uoa' || !live.entitlements.teamIds.includes(teamId)) throw denied('team_left')
 
   const readable = new Set(deps.readableScopeKeys
     ? await deps.readableScopeKeys({ agentId: binding.agentId, teamId, userId })
@@ -231,8 +235,13 @@ export const decideMemorySources = async (
   // What a run learned is admitted as the person who asked, into a cohort that
   // fits them, from sources they may open (the allowed sources above): no
   // Save authority, because nobody edits an agent by being remembered.
+  const run = binding.runId ? await deps.prisma.run.findFirst({ where: {
+    id: binding.runId, agentId: binding.agentId, agent: { organizationId } },
+  select: { authorizationOrigin: true, authorityCapturePending: true } }) : null
+  const originalRun = Boolean(run && !run.authorityCapturePending
+    && matchesCapturedHumanAuthority(run.authorizationOrigin, prepared.actorContext))
   const learnable = intent.kind === 'learn' && binding.operation === 'memory.write'
-    && request.cohort !== null && cohortFits(request.cohort) && binding.runId !== null
+    && request.cohort !== null && cohortFits(request.cohort) && originalRun
     && request.sources.length > 0 && request.sources.every((source) => source.scopeKey && readable.has(source.scopeKey))
   const writable = learnable || (binding.operation === 'memory.write' && request.cohort !== null
     && intent.kind !== 'read' && intent.kind !== 'learn'
@@ -274,6 +283,9 @@ export const decideMemorySources = async (
   if (admission && !admission.success) throw denied('edit_malformed')
 
   const seconds = Math.floor((deps.now ?? Date.now)() / 1000)
+  const final = await consumeActorHumanAuthority(deps.prisma, prepared.actorContext)
+  if (final.status !== 'allowed') throw final.status === 'unavailable'
+    ? unavailable('uoa_unavailable') : denied('access_revoked')
   return RememberSourceDecisionSchema.parse({
     admission: admission?.success ? admission.data : null,
     allowedRevisionIds,

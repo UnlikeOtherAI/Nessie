@@ -58,7 +58,8 @@
     "test:live-identity-readers": "node --test --test-concurrency=1 --import tsx test/private-identifier-authority.test.ts test/live-person-display.test.ts",
     "test:personal-inference": "node --test --test-concurrency=1 --import tsx test/personal-inference-original-proof-postgres.test.ts",
     "test:specialist-authority": "node --test --test-concurrency=1 --import tsx test/specialist-original-authority-postgres.test.ts test/agent-specialists-db.test.ts test/outcome-jobs-db.test.ts test/outcome-job-save-team-db.test.ts test/outcome-job-presenter-db.test.ts",
-    "test:comms-source": "node --test --test-concurrency=1 --import tsx test/comms-saved-source-postgres.test.ts test/comms-agent-endpoint-authority.test.ts test/mail-event-authority.test.ts test/comms-endpoint-agents-db.test.ts test/private-mailbox-transfer-db.test.ts"
+    "test:comms-source": "node --test --test-concurrency=1 --import tsx test/comms-saved-source-postgres.test.ts test/comms-agent-endpoint-authority.test.ts test/mail-event-authority.test.ts test/comms-endpoint-agents-db.test.ts test/private-mailbox-transfer-db.test.ts",
+    "test:sso-consumer-fixtures": "node --test --test-concurrency=1 --import tsx test/agent-conversation-summary.test.ts test/agent-model-private-local-db.test.ts test/board-source-search.test.ts test/channel-policy-authority.test.ts test/comms-meta-reply-db.test.ts test/designer-work-systems.test.ts test/email-trigger-authority.test.ts test/goal-lifecycle-db.test.ts test/kelpie-resume-db.test.ts test/project-structure-db.test.ts test/task-set-disclosure.test.ts"
   },
   "dependencies": {
     "@unlikeotherai/billing-statement-protocol": "workspace:*",
