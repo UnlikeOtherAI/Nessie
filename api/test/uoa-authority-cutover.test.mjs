@@ -19,6 +19,11 @@ databaseTest('reviewed UOA cutover is redacted, scope bound, idempotent and pres
     await prisma.organizationMember.create({ data: { organizationId: organization.id, userId: user.id, role: 'owner' } })
     await prisma.teamMember.create({ data: { teamId: team.id, userId: user.id, role: 'admin' } })
     const grant = await prisma.projectMember.create({ data: { projectId: project.id, userId: user.id, role: 'admin' } })
+    const boardIdentity = await prisma.boardSourceIdentityLink.create({ data: {
+      organizationId: organization.id, provider: 'linear', externalTenantKey: 'provider-tenant',
+      externalUserId: 'provider-stable-user', userId: user.id, externalDisplayName: 'Private person',
+      matchedBy: 'manual', createdByUserId: user.id,
+    } })
     const agent = await prisma.agent.create({ data: { name: 'Product agent', organizationId: organization.id,
       teamId: team.id, ownerUserId: user.id, visibility: 'private' } })
     const approval = await prisma.approvalRequest.create({ data: { organizationId: organization.id,
@@ -59,6 +64,7 @@ databaseTest('reviewed UOA cutover is redacted, scope bound, idempotent and pres
     }
     assert.equal(JSON.stringify(report).includes(user.email), false)
     assert.equal(report.teamReferences[0].hasRole, true)
+    assert.deepEqual(report.boardIdentityLinks, [{ id: boardIdentity.id, hasCopiedDisplayName: true }])
     assert.equal(report.directMessages.length, 3)
     assert.deepEqual(report.deepCrmApprovals[0].copiedFieldsPresent, ['requesterName', 'teamName'])
     assert.ok(report.directMessages.every(row => row.needsNormalization))
@@ -66,6 +72,12 @@ databaseTest('reviewed UOA cutover is redacted, scope bound, idempotent and pres
     await assert.rejects(applyUoaAuthorityCutover(prisma, scope, '0'.repeat(64), { readerVersion: 1 }), /INVENTORY_CHANGED/)
     const result = await applyUoaAuthorityCutover(prisma, scope, report.digest, { readerVersion: 1 })
     assert.equal(result.counts.callEventsNormalized, 1)
+    assert.equal(result.counts.boardIdentityLabelsCleared, 1)
+    const retainedBoardIdentity = await prisma.boardSourceIdentityLink.findUniqueOrThrow({ where: { id: boardIdentity.id } })
+    assert.equal(retainedBoardIdentity.externalDisplayName, null)
+    assert.equal(retainedBoardIdentity.externalUserId, 'provider-stable-user')
+    assert.equal(retainedBoardIdentity.externalTenantKey, 'provider-tenant')
+    assert.equal(retainedBoardIdentity.userId, user.id)
     assert.equal(result.counts.missedCallLabelsNormalized, 1)
     assert.equal((await prisma.message.findUniqueOrThrow({ where: { id: missed.id } })).content, 'Missed call')
     assert.deepEqual((await prisma.realtimeEvent.findUniqueOrThrow({ where: { id: incoming.id } })).payload,
