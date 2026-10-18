@@ -1,0 +1,40 @@
+import { createHash } from 'node:crypto'
+
+const referenceDigest = value => value == null ? null
+  : createHash('sha256').update(JSON.stringify(value)).digest('hex')
+
+/** Presence and fingerprints are review evidence, never proof of current admission. */
+export const inventoryUoaSavedAuthorities = async (db, organizationIds) => {
+  const organizationId = { in: organizationIds }
+  const sources = [
+    ['run', 'run', { thread: { channel: { organizationId } } }, 'authorizationOrigin'],
+    ['personal_binding', 'agentLocalInferenceBinding', { organizationId }, 'preparedEditorUoaIdentity'],
+    ['board_epoch', 'boardSourceAuthorityEpoch', { organizationId }, 'authorizerOrigin'],
+    ['outcome_approval', 'outcomeJobSetupRevision', { job: { organizationId } }, 'approvedActorContext'],
+    ['comms_account', 'commsConnection', { organizationId }, 'authorizationOrigin'],
+    ['mailbox', 'mailboxConnection', { organizationId }, 'authorizationOrigin'],
+    ['endpoint_monitor', 'commsEndpoint', { organizationId, monitorUserId: { not: null } },
+      'monitorAuthorizationOrigin'],
+    ['endpoint_grant', 'commsEndpointAgentAccess', { organizationId }, 'authorizationOrigin'],
+    ['question_release', 'commsQuestion', { conversation: { organizationId } }, 'answerAuthorizationOrigin'],
+    ['newsletter_send', 'newsletterCampaign', { organizationId }, 'sendActorContext'],
+    ['newsletter_preference', 'newsletterSubscriberAlertPreference', { organizationId }, 'actorContext'],
+    ['message_disclosure', 'disclosureGrant', { organizationId }, 'grantActorContext'],
+    ['scope_disclosure', 'scopeDisclosureGrant', { organizationId }, 'grantActorContext'],
+    ['native_binding', 'executorBinding', { executor: { organizationId } }, 'humanAuthority'],
+    ['native_retained_source', 'executorCodingSessionSource', { executor: { organizationId } }, 'humanAuthority'],
+  ]
+  const groups = await Promise.all(sources.map(async ([kind, delegate, where, field]) => {
+    const rows = await db[delegate].findMany({ where,
+      select: { id: true, [field]: true,
+        ...(kind === 'native_binding' ? { codingSessionOwnerKey: true } : {}),
+        ...(kind === 'native_retained_source' ? { withdrawnAt: true } : {}),
+      }, orderBy: { id: 'asc' } })
+    return rows.map(row => ({ kind, id: row.id, originalReferencePresent: row[field] != null,
+      referenceDigest: referenceDigest(row[field]),
+      ...(kind === 'native_binding' ? { capturedNamespacePresent: row.codingSessionOwnerKey != null } : {}),
+      ...(kind === 'native_retained_source' ? { withdrawn: row.withdrawnAt != null } : {}),
+    }))
+  }))
+  return groups.flat().sort((a, b) => a.kind.localeCompare(b.kind) || a.id.localeCompare(b.id))
+}

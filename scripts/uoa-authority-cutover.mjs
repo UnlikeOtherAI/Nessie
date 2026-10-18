@@ -3,6 +3,7 @@ import { personDmParticipantIds, personDmKey, legacySelfDmKey, isGroupDmKey, par
 import { createHash } from 'node:crypto'
 import { pathToFileURL } from 'node:url'
 import { PrismaClient, Prisma } from '@prisma/client'
+import { inventoryUoaSavedAuthorities } from './uoa-authority-source-inventory.mjs'
 
 // Raised only after the complete reader inventory and integrated gates pass.
 export const UOA_AUTHORITY_READER_VERSION = 0
@@ -39,6 +40,7 @@ export const inventoryUoaAuthority = async (db, scope) => {
     select: { id: true, externalOrgId: true, name: true }, orderBy: { id: 'asc' },
   })
   const organizationIds = organizations.map(row => row.id)
+  const savedAuthorities = await inventoryUoaSavedAuthorities(db, organizationIds)
   const [teams, memberships, users, links, projectGrants, channelGrants, teamReferences, directMessages,
     deepCrmApprovals, callEvents, missedCalls, membershipDependents, boardIdentityLinks] = await Promise.all([
     db.team.findMany({ where: { project: { organizationId: { in: organizationIds } } },
@@ -124,7 +126,7 @@ export const inventoryUoaAuthority = async (db, scope) => {
       || !Number.isSafeInteger(data.revision) || data.revision < 0) conflict('CALL_EVENT_UNCLASSIFIED', String(row.id))
   }
   const report = {
-    version: 1, membershipDependents, scope: { all: scope.all === true, organizationIds },
+    version: 1, membershipDependents, savedAuthorities, scope: { all: scope.all === true, organizationIds },
     organizations: organizations.map(row => ({ id: row.id, externalOrgId: row.externalOrgId, hasName: row.name !== null })),
     teams: teams.map(row => ({ id: row.id, externalOrgId: row.externalOrgId, externalTeamId: row.externalTeamId,
       organizationId: row.project.organizationId, systemManaged: row.systemManaged,
@@ -154,7 +156,8 @@ export const inventoryUoaAuthority = async (db, scope) => {
     preserve: { projectGrants: projectGrants.map(row => row.id), channelGrants: channelGrants.map(row => row.id),
       directMessages: directMessages.map(row => row.id), deepCrmApprovals: deepCrmApprovals.map(row => row.id),
       callEvents: callEvents.map(row => String(row.id)), missedCalls: missedCalls.map(row => row.id),
-      boardIdentityLinks: boardIdentityLinks.map(row => row.id) },
+      boardIdentityLinks: boardIdentityLinks.map(row => row.id),
+      savedAuthorities: savedAuthorities.map(({ kind, id, referenceDigest }) => ({ kind, id, referenceDigest })) },
     conflicts: conflicts.sort((a, b) => a.code.localeCompare(b.code) || a.id.localeCompare(b.id)),
   }
   return { ...report, digest: digest(report) }

@@ -56,8 +56,29 @@ databaseTest('reviewed UOA cutover is redacted, scope bound, idempotent and pres
         ts: '2026-10-18T00:00:00.000Z', data: { callId, channelId: direct.id, revision: 1,
           caller: { id: user.id, displayName: 'Private person', avatarUrl: 'https://private.test/avatar' },
           channelName: 'Private people', meetingUri: 'https://private.test/meeting', expiresAt: 'old-ring-time' } } } })
+    const originalProofId = randomUUID()
+    const reference = { actor: { actorType: 'user', actorId: user.id },
+      tenant: { organizationId: organization.id, teamId: team.id },
+      actionContext: { requestId: 'captured-authority', uoaIdentity: {
+        subject: user.uoaSub, organizationId: organization.externalOrgId, teamId: team.externalTeamId,
+        tokenVersion: 7, assuranceCredentialId: originalProofId } } }
+    // Inventory never admits this reference; there is deliberately no live proof credential.
+    const disclosure = await prisma.disclosureGrant.create({ data: { organizationId: organization.id,
+      messageId: missed.id, audienceKind: 'channel', audienceId: direct.id,
+      grantedByUserId: user.id, grantActorContext: reference } })
     const scope = { organizationIds: [organization.id] }
-    const report = await inventoryUoaAuthority(prisma, scope)
+    let report = await inventoryUoaAuthority(prisma, scope)
+    assert.equal(JSON.stringify(report).includes(originalProofId), false)
+    const saved = report.savedAuthorities.find(row => row.id === disclosure.id)
+    assert.equal(saved.kind, 'message_disclosure')
+    assert.equal(saved.originalReferencePresent, true)
+    assert.match(saved.referenceDigest, /^[a-f0-9]{64}$/)
+    const previousDigest = report.digest
+    reference.actionContext.uoaIdentity.assuranceCredentialId = randomUUID()
+    await prisma.disclosureGrant.update({ where: { id: disclosure.id }, data: { grantActorContext: reference } })
+    report = await inventoryUoaAuthority(prisma, scope)
+    assert.notEqual(report.digest, previousDigest, 'changed originals invalidate review even while presence stays true')
+    await assert.rejects(applyUoaAuthorityCutover(prisma, scope, previousDigest, { readerVersion: 1 }), /INVENTORY_CHANGED/)
     assert.deepEqual(report.conflicts, [])
     for (const name of ['Private org', 'Private person', 'Private team', 'Private people', 'Product bot']) {
       assert.equal(JSON.stringify(report).includes(name), false)
@@ -71,6 +92,8 @@ databaseTest('reviewed UOA cutover is redacted, scope bound, idempotent and pres
     await assert.rejects(applyUoaAuthorityCutover(prisma, scope, report.digest), /UOA_READERS_NOT_READY/)
     await assert.rejects(applyUoaAuthorityCutover(prisma, scope, '0'.repeat(64), { readerVersion: 1 }), /INVENTORY_CHANGED/)
     const result = await applyUoaAuthorityCutover(prisma, scope, report.digest, { readerVersion: 1 })
+    assert.deepEqual((await prisma.disclosureGrant.findUniqueOrThrow({
+      where: { id: disclosure.id } })).grantActorContext, reference)
     assert.equal(result.counts.callEventsNormalized, 1)
     assert.equal(result.counts.boardIdentityLabelsCleared, 1)
     const retainedBoardIdentity = await prisma.boardSourceIdentityLink.findUniqueOrThrow({ where: { id: boardIdentity.id } })
