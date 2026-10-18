@@ -285,7 +285,7 @@ export const handlePushDispatch = async (
 
   const buildPayload = (
     subtitle: string,
-    badge: number,
+    badge: number | undefined,
     showPreview: boolean,
     locale: UiLanguage = 'en-GB',
   ): PushPayload => ({
@@ -318,10 +318,6 @@ export const handlePushDispatch = async (
       const showPreview = shouldShowPushMessagePreview(
         users.find((user) => user.id === userId)?.preferences,
       )
-      const badge = await loadPushBadgeCount(deps.prisma, {
-        organizationId: payload.organizationId,
-        userId,
-      })
       return deliverToRecipients({
     humanAuthorityAdmission: deps.humanAuthorityAdmission,
     personDisplays: deps.personDisplays,
@@ -331,19 +327,21 @@ export const handlePushDispatch = async (
         ...(deps.webPush ? { webPush: deps.webPush } : {}),
         ...(deps.senders ? { senders: deps.senders } : {}),
         retryDelayMs,
-        payload: buildPayload(subtitle, badge, showPreview),
+        payload: buildPayload(subtitle, undefined, showPreview),
         payloadForRecipient: async (recipient, current, locale) => ({ ...current,
           ...(replyMessage.user ? { title: await recipient.personName(replyMessage.user.id)
             ?? formatPushCopy(locale, 'someone') } : {}),
           // A global badge can include other teams. Bound notifications do not
           // emit that local aggregate as if it described the selected team.
-          ...(recipient.entitlements.kind === 'uoa' ? { badge: undefined } : {}),
+          badge: recipient.entitlements.kind === 'local' ? await loadPushBadgeCount(deps.prisma, {
+            organizationId: recipient.organizationId, userId: recipient.userId,
+          }) : undefined,
         }),
         payloadForLocale: (locale) => buildPayload(
           mentioned && !direct
             ? formatPushCopy(locale, 'mentionedChannel', { channel: channelLabel })
             : roomSubtitle,
-          badge,
+          undefined,
           showPreview,
           locale,
         ),

@@ -175,12 +175,7 @@ export const handleAttentionDispatch = async (
 
   const { apnsCreds, fcmCreds } = await loadPushCredentials(deps)
   if (!apnsCreds && !fcmCreds && !deps.webPush) return summary
-  const badge = await loadPushBadgeCount(deps.prisma, {
-    organizationId: resolved.alert.organizationId,
-    userId: resolved.alert.userId,
-  })
   const notification: PushPayload = {
-    badge,
     body: formatPushCopy('en-GB', resolved.bodyCopyKey, resolved.copyValues),
     collapseId: resolved.collapseId,
     data: { alertId: resolved.alert.id, kind: resolved.alert.kind, url: resolved.url },
@@ -203,6 +198,9 @@ export const handleAttentionDispatch = async (
     payload: notification,
     knowledgePageId: resolved.alert.knowledgePageId,
     payloadForRecipient: async (recipient, current, locale) => ({ ...current,
+      badge: recipient.entitlements.kind === 'local' ? await loadPushBadgeCount(deps.prisma, {
+        organizationId: recipient.organizationId, userId: recipient.userId,
+      }) : undefined,
       body: formatPushCopy(locale, resolved.bodyCopyKey, { ...resolved.copyValues,
         actor: resolved.personUserId ? await recipient.personName(resolved.personUserId)
           ?? formatPushCopy(locale, 'someone') : formatPushCopy(locale, 'someone'),

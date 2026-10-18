@@ -1,5 +1,7 @@
 import type { Prisma } from '@prisma/client'
+import { alertReaderWhere, alertAdministratorWhere, type UserAlertVisibilityInput } from './user-alert-authority.js'
 import { visibleKnowledgeSpaceWhere } from './knowledge-space-visibility.js'
+import { userAlertTeamWhere } from './user-alert-team.js'
 import {
   approvalInTeamWhere,
   channelInTeamWhere,
@@ -41,25 +43,11 @@ const clientsConversationStillPaused = (
  * source. Every list, count, read, and delivery caller uses this predicate so
  * revoked access and superseded work leave no stale attention behind.
  */
-export const visibleUserAlertWhere = (input: {
-  organizationId: string
-  /**
-   * The reader's selected team. A mention, an assigned ticket or a workflow
-   * approval of another team is not in this team's inbox. Absent only for the
-   * device badge, which counts across the person's teams and shows no content.
-   * A document alert (published, shared) needs the team in every case: it
-   * surfaces only for a space in it (docs/standards/team-model.md).
-   */
-  teamId?: string
-  userId: string
-}): Prisma.UserAlertWhereInput => ({
+export const visibleUserAlertWhere = (input: UserAlertVisibilityInput): Prisma.UserAlertWhereInput => ({
   organizationId: input.organizationId,
   userId: input.userId,
-  user: {
-    organizationMembers: {
-      some: { deactivatedAt: null, organizationId: input.organizationId },
-    },
-  },
+  ...alertReaderWhere(input),
+  ...(input.teamId ? { AND: [userAlertTeamWhere(input.teamId)] } : {}),
   OR: [
     {
       kind: 'task_set_health',
@@ -136,13 +124,7 @@ export const visibleUserAlertWhere = (input: {
             },
           },
         },
-        {
-          user: {
-            organizationMembers: {
-              some: { deactivatedAt: null, organizationId: input.organizationId, role: { in: ['owner', 'admin'] } },
-            },
-          },
-        },
+        alertAdministratorWhere(input),
       ],
     },
     {
@@ -155,13 +137,7 @@ export const visibleUserAlertWhere = (input: {
       kind: 'budget_alert',
       AND: [
         { budgetAlert: { is: { organizationId: input.organizationId } } },
-        {
-          user: {
-            organizationMembers: {
-              some: { deactivatedAt: null, organizationId: input.organizationId, role: { in: ['owner', 'admin'] } },
-            },
-          },
-        },
+        alertAdministratorWhere(input),
       ],
     },
     {
@@ -174,16 +150,11 @@ export const visibleUserAlertWhere = (input: {
       AND: [
         {
           productTeamEnablement: {
-            is: { enabled: true, organizationId: input.organizationId, productSlug: 'deep-crm' },
+            is: { enabled: true, organizationId: input.organizationId, productSlug: 'deep-crm',
+              ...(input.teamId ? { teamId: input.teamId } : {}) },
           },
         },
-        {
-          user: {
-            organizationMembers: {
-              some: { deactivatedAt: null, organizationId: input.organizationId, role: { in: ['owner', 'admin'] } },
-            },
-          },
-        },
+        alertAdministratorWhere(input),
       ],
     },
     {
@@ -200,17 +171,12 @@ export const visibleUserAlertWhere = (input: {
               enabled: true,
               organizationId: input.organizationId,
               productSlug: 'deep-crm',
+              ...(input.teamId ? { teamId: input.teamId } : {}),
               metadata: { path: ['sync', 'health'], equals: 'needs_reauthorization' },
             },
           },
         },
-        {
-          user: {
-            organizationMembers: {
-              some: { deactivatedAt: null, organizationId: input.organizationId, role: { in: ['owner', 'admin'] } },
-            },
-          },
-        },
+        alertAdministratorWhere(input),
       ],
     },
     {
@@ -228,17 +194,7 @@ export const visibleUserAlertWhere = (input: {
         // Repair permission is live, not something the alert remembered when
         // it was created. A demoted administrator must not retain a durable
         // doorway into a rule they can no longer re-authorize.
-        {
-          user: {
-            organizationMembers: {
-              some: {
-                deactivatedAt: null,
-                organizationId: input.organizationId,
-                role: { in: ['owner', 'admin'] },
-              },
-            },
-          },
-        },
+        alertAdministratorWhere(input),
       ],
     },
     {
@@ -279,23 +235,7 @@ export const visibleUserAlertWhere = (input: {
         { workflowRun: { is: { status: 'failed' } } },
         {
           OR: [
-            {
-              workflowRun: {
-                is: {
-                  organization: {
-                    is: {
-                      members: {
-                        some: {
-                          deactivatedAt: null,
-                          role: { in: ['owner', 'admin'] },
-                          userId: input.userId,
-                        },
-                      },
-                    },
-                  },
-                },
-              },
-            },
+            alertAdministratorWhere(input),
             {
               workflowRun: {
                 is: {
@@ -350,7 +290,8 @@ export const visibleUserAlertWhere = (input: {
           organizationId: input.organizationId,
           status: 'published',
           space: {
-            is: visibleKnowledgeSpaceWhere({ ...input, teamId: input.teamId ?? NO_SELECTED_TEAM_ID }),
+            is: visibleKnowledgeSpaceWhere({ ...input, uoaMembershipVerified: Boolean(input.currentAuthority),
+              teamId: input.teamId ?? NO_SELECTED_TEAM_ID }),
           },
         },
       },
@@ -456,13 +397,7 @@ export const visibleUserAlertWhere = (input: {
       kind: 'sms_application_decision',
       AND: [
         { smsApplication: { is: { business: { is: { organizationId: input.organizationId } } } } },
-        {
-          user: {
-            organizationMembers: {
-              some: { deactivatedAt: null, organizationId: input.organizationId, role: { in: ['owner', 'admin'] } },
-            },
-          },
-        },
+        alertAdministratorWhere(input),
       ],
     },
     {
@@ -472,7 +407,7 @@ export const visibleUserAlertWhere = (input: {
       billingTeamId: input.teamId ?? NO_SELECTED_TEAM_ID,
       billingTeam: {
         is: {
-          members: { some: { userId: input.userId } },
+          ...(input.currentAuthority ? { id: input.teamId } : { members: { some: { userId: input.userId } } }),
           project: { is: { organizationId: input.organizationId } },
         },
       },

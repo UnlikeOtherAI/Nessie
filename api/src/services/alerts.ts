@@ -19,6 +19,8 @@ import {
   type UserAlertRecord,
 } from '../contracts/alerts.js'
 import { withBudgetScopeNames } from './budget-scope-names.js'
+import { consumeAlertReaderAuthority, type AlertReaderInput } from './alert-reader-authority.js'
+import type { UserAlertReaderAuthority } from '@nessie/db'
 
 // User alerts (#246): org-scoped, per-user reads of the durable UserAlert
 // store. Every query is pinned to BOTH the caller's organization and the
@@ -213,8 +215,8 @@ const mapAlertRecord = (
 })
 
 const unreadCount = (
-  prisma: PrismaClient,
-  input: { organizationId: string; teamId: string; userId: string; currentTeamIds?: string[] },
+  prisma: Pick<PrismaClient, 'userAlert'>,
+  input: AlertReaderInput & { currentTeamIds?: string[]; currentAuthority?: UserAlertReaderAuthority },
 ): Promise<number> =>
   prisma.userAlert.count({ where: { AND: [visibleUserAlertWhere(input),
     announcementVisibilityWhere(input.currentTeamIds), { readAt: null }],
@@ -232,6 +234,7 @@ const announcementVisibilityWhere = (teamIds?: string[]): Prisma.UserAlertWhereI
 export const listUserAlerts = async (
   prisma: PrismaClient,
   input: {
+    sourceActor?: AlertReaderInput['sourceActor']
     organizationId: string
     userId: string
     cursor?: string
@@ -254,8 +257,9 @@ export const listUserAlerts = async (
   meta: PaginationMeta
 }> => {
   const limit = resolvePageLimit(input.limit)
+  const currentAuthority = await consumeAlertReaderAuthority(prisma, input)
   const conditions: Prisma.UserAlertWhereInput[] = [
-    visibleUserAlertWhere(input),
+    visibleUserAlertWhere({ ...input, currentAuthority }),
     announcementVisibilityWhere(input.currentTeamIds),
     ...(input.unreadOnly ? [{ readAt: null }] : []),
   ]
@@ -333,15 +337,16 @@ const finalizeAttentionSummary = (
 
 export const getAttentionSummary = async (
   prisma: PrismaClient,
-  input: { organizationId: string; teamId: string; userId: string; currentTeamIds?: string[] },
+  input: AlertReaderInput & { currentTeamIds?: string[] },
 ): Promise<{
   assignedWork: AttentionSummarySection
   knowledge: AttentionSummarySection
   unreadCount: number
 }> => {
+  const currentAuthority = await consumeAlertReaderAuthority(prisma, input)
   const rows = await prisma.userAlert.findMany({
     where: {
-      AND: [visibleUserAlertWhere(input), announcementVisibilityWhere(input.currentTeamIds)],
+      AND: [visibleUserAlertWhere({ ...input, currentAuthority }), announcementVisibilityWhere(input.currentTeamIds)],
       readAt: null,
       kind: { in: ['task_assigned', 'knowledge_published'] },
     },
@@ -365,13 +370,14 @@ export const getAttentionSummary = async (
   return {
     assignedWork: finalizeAttentionSummary(assignedWork),
     knowledge: finalizeAttentionSummary(knowledge),
-    unreadCount: await unreadCount(prisma, input),
+    unreadCount: await unreadCount(prisma, { ...input, currentAuthority }),
   }
 }
 
 export const markUserAlertsRead = async (
   prisma: PrismaClient,
   input: {
+    sourceActor?: AlertReaderInput['sourceActor']
     organizationId: string
     userId: string
     ids?: string[]
@@ -384,7 +390,8 @@ export const markUserAlertsRead = async (
     /** The reader's selected team (`visibleUserAlertWhere`): the bell is that team's. */
     teamId: string
   },
-): Promise<MarkUserAlertsReadResult> => {
+): Promise<MarkUserAlertsReadResult> => prisma.$transaction(async tx => {
+  const currentAuthority = await consumeAlertReaderAuthority(tx, input)
   const surfaceWhere: Prisma.UserAlertWhereInput | null = input.surface
     ? {
         kind: input.surface.kind,
@@ -393,7 +400,7 @@ export const markUserAlertsRead = async (
     : null
   const where: Prisma.UserAlertWhereInput = {
     AND: [
-      visibleUserAlertWhere(input),
+      visibleUserAlertWhere({ ...input, currentAuthority }),
       announcementVisibilityWhere(input.currentTeamIds),
       { readAt: null },
       ...(surfaceWhere ? [surfaceWhere] : input.all ? [] : [{ id: { in: input.ids ?? [] } }]),
@@ -404,14 +411,15 @@ export const markUserAlertsRead = async (
   // `alert.read` realtime events; updateMany returns only a count. For a
   // project surface this is also the server-side snapshot: the exact IDs are
   // repeated below, so an alert committed after this select cannot be cleared.
-  const readAlerts = await prisma.userAlert.findMany({
+  const readAlerts = await tx.userAlert.findMany({
     where,
     select: { id: true, channelId: true },
   })
   const readAt = new Date()
   let read = 0
   if (readAlerts.length > 0) {
-    const updated = await prisma.userAlert.updateMany({
+    await consumeAlertReaderAuthority(tx, input)
+    const updated = await tx.userAlert.updateMany({
       // Repeat the complete authorization/lifecycle predicate at mutation
       // time. A task reassignment or access revocation between the selection
       // and this write must not let a stale screen alter an unrelated row.
@@ -428,8 +436,8 @@ export const markUserAlertsRead = async (
 
   return {
     read,
-    unreadCount: await unreadCount(prisma, input),
+    unreadCount: await unreadCount(tx, { ...input, currentAuthority }),
     readAt,
     readAlerts,
   }
-}
+})
