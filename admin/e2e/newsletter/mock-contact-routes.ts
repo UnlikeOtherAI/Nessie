@@ -11,7 +11,7 @@ import {
   type ContactFormSubmission,
 } from '@nessie/schemas'
 
-import { NOW_ISO, SENDERS, TEAM } from './mock-data'
+import { NOW_ISO, SENDERS } from './mock-data'
 import { Refusal, created, deleted, parse, route, type MockRoute } from './mock-http'
 import type { ContactState } from './mock-contact-state'
 import { nextId, type MockState } from './mock-state'
@@ -56,7 +56,7 @@ export const contactRoutes = (contact: ContactState, state: MockState): MockRout
     language: form.language,
     style: form.style,
     successMessage: form.successMessage,
-    teamName: TEAM.name,
+    brandName: form.title,
     title: form.title,
   })
 

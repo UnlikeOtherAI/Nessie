@@ -1,3 +1,4 @@
+import { userDisplayLabel } from '../../../lib/user-display-label'
 import { useCallback, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
@@ -125,7 +126,7 @@ export const useMentionInviteGate = (input: {
         try {
           await addMember.mutateAsync({ channelId: activeChannel.id, userId: person.id })
         } catch {
-          failed.push(person.displayName)
+          failed.push(userDisplayLabel(person.displayName))
         }
       }
       setPending(false)

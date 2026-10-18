@@ -314,3 +314,10 @@ with `DATABASE_URL` exported covers app-owned directory scoping, canonical self
 profiles, selected-team person references, unavailable names, and shared API
 403/503 responses. Browser checks remain local and headless; this gate contains
 only unit and API contract tests.
+
+The local `pnpm --filter @nessie/admin test:e2e:identity-readers` journey renders
+unavailable canonical people in the existing mailbox picker at 390 and 1280 px,
+refuses an unidentifiable ownership recipient, and checks public contact/signup
+forms and their embed previews using product-owned branding. It captures durable
+screenshots and checks overflow and browser errors. It never runs in CI.
+Private mailbox admission uses the existing API `test:private-mailboxes` gate.

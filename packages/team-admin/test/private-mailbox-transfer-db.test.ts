@@ -309,3 +309,25 @@ dbTest('transfer while credentials resolve blocks final SMTP admission', async (
   } })
   assert.equal(receipt.state, 'ready', 'no provider call was admitted')
 })
+
+
+dbTest('a freshly verified UOA recipient needs no copied organisation or team membership',async t=>{
+  const f=await fixture(t)
+  await f.prisma.teamMember.deleteMany({where:{teamId:f.team.id}})
+  await f.prisma.organizationMember.deleteMany({where:{organizationId:f.organization.id,userId:f.recipient.id}})
+  await f.prisma.organizationMember.updateMany({where:{organizationId:f.organization.id},data:{role:null}})
+  await f.prisma.user.updateMany({where:{id:{in:[f.owner.id,f.recipient.id,f.other.id]}},
+    data:{email:null,displayName:null}})
+  for (const user of [f.owner,f.recipient,f.other]) await f.prisma.user.update({where:{id:user.id},
+    data:{uoaSub:randomUUID()}})
+  const externalOrgId=randomUUID()
+  await f.prisma.organization.update({where:{id:f.organization.id},data:{externalOrgId,name:null}})
+  await f.prisma.team.update({where:{id:f.team.id},data:{externalOrgId,externalTeamId:randomUUID(),name:null}})
+  await transferPrivateMailbox(f.prisma,f.input,{authorizeRecipient:async ()=>true})
+  const current=await f.prisma.mailboxConnection.findUniqueOrThrow({where:{id:f.connection.id}})
+  assert.equal(current.ownerUserId,f.recipient.id)
+  assert.equal(current.ownershipRevision,1)
+  assert.equal(await f.prisma.organizationMember.count({where:{organizationId:f.organization.id,
+    userId:f.recipient.id}}),0)
+  assert.equal(await f.prisma.teamMember.count({where:{teamId:f.team.id}}),0)
+})

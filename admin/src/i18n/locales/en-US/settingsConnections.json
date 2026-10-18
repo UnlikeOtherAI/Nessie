@@ -791,6 +791,7 @@
     "description": "Choose someone in this team to own this private mailbox.",
     "loading": "Loading people…",
     "rosterError": "The team directory could not be loaded. Try again.",
+    "recipientUnavailable": "This person’s name and email are unavailable. Choose someone you can identify.",
     "empty": "There is no other team member to transfer this mailbox to.",
     "to": "To",
     "search": "Search people",

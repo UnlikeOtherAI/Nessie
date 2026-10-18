@@ -1,3 +1,4 @@
+import { userDisplayLabel } from '../lib/user-display-label'
 import { useOpenRoute } from '../navigation/useOpenRoute'
 
 import { useTranslation } from 'react-i18next'
@@ -55,7 +56,7 @@ export const ThreadsPage = () => {
                 activity={item}
                 agents={agents}
                 channels={channels}
-                currentUser={me.user}
+                currentUser={{...me.user,displayName:userDisplayLabel(me.user.displayName)}}
                 key={item.rootMessageId}
                 token={token}
                 users={users}

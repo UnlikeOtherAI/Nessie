@@ -791,6 +791,7 @@
     "description": "Scegli una persona di questo team come proprietaria della casella privata.",
     "loading": "Caricamento persone…",
     "rosterError": "Impossibile caricare la rubrica del team. Riprova.",
+    "recipientUnavailable": "Il nome e l’indirizzo email di questa persona non sono disponibili. Scegli qualcuno che puoi identificare.",
     "empty": "Non ci sono altri membri del team a cui trasferire questa casella.",
     "to": "A",
     "search": "Cerca persone",

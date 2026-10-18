@@ -16,11 +16,11 @@ import { PublicFormEmbed } from '../public-forms/PublicFormEmbed'
 import { contactFormPath, publicContactView } from './contact-form-model'
 
 /** The three ways the contact form reaches people, each generated from the form as it stands. */
-export const ContactFormEmbedTab = ({ form, teamName }: { form: ContactForm; teamName: string }) => {
+export const ContactFormEmbedTab = ({ form }: { form: ContactForm }) => {
   const { t } = useTranslation('contactForms')
   const origins = signupOrigins()
   const provider = useNewsletterSettings().data?.challenge ?? null
-  const view = useMemo(() => publicContactView(form, teamName, provider), [form, provider, teamName])
+  const view = useMemo(() => publicContactView(form, provider), [form, provider])
   const code = useMemo(() => renderContactFormEmbedCode(view, origins), [origins, view])
   const brief = useMemo(() => renderContactFormAssistantBrief(view, origins), [origins, view])
   return (

@@ -59,3 +59,9 @@ participants are presented through live identity readers.
 Local mode continues to read its own profiles and membership. Public contact and
 newsletter forms use their product-owned form title for branding. A foreign bound
 publisher without a permitted live identity scope has a null publisher label.
+
+An ownership picker must let a person identify the recipient. Private mailbox
+transfer refuses confirmation when both permitted canonical name and email are
+unavailable. The API repeats that check on its fresh exact-team recipient read,
+before any ownership transaction; it never requires a duplicate bound local
+membership to make the transfer work.
