@@ -42,6 +42,15 @@ databaseTest('reviewed UOA cutover is redacted, scope bound, idempotent and pres
       projectId: project.id, type: 'dm', label: 'Product bot',
       dmKey: sharedAgentDmKey({ organizationId: organization.id, teamId: team.id, userId: user.id, agentId: randomUUID() }),
       members: { create: { userId: user.id } } } })
+    const thread = await prisma.thread.create({ data: { channelId: direct.id } })
+    const missed = await prisma.message.create({ data: { threadId: thread.id, role: 'assistant',
+      content: 'Missed call from Private person', metadata: { kind: 'call_missed' } } })
+    const callId = randomUUID()
+    const incoming = await prisma.realtimeEvent.create({ data: { organizationId: organization.id,
+      channelId: direct.id, eventType: 'call.incoming', payload: { type: 'event', event: 'call.incoming',
+        ts: '2026-10-18T00:00:00.000Z', data: { callId, channelId: direct.id, revision: 1,
+          caller: { id: user.id, displayName: 'Private person', avatarUrl: 'https://private.test/avatar' },
+          channelName: 'Private people', meetingUri: 'https://private.test/meeting', expiresAt: 'old-ring-time' } } } })
     const scope = { organizationIds: [organization.id] }
     const report = await inventoryUoaAuthority(prisma, scope)
     assert.deepEqual(report.conflicts, [])
@@ -56,6 +65,12 @@ databaseTest('reviewed UOA cutover is redacted, scope bound, idempotent and pres
     await assert.rejects(applyUoaAuthorityCutover(prisma, scope, report.digest), /UOA_READERS_NOT_READY/)
     await assert.rejects(applyUoaAuthorityCutover(prisma, scope, '0'.repeat(64), { readerVersion: 1 }), /INVENTORY_CHANGED/)
     const result = await applyUoaAuthorityCutover(prisma, scope, report.digest, { readerVersion: 1 })
+    assert.equal(result.counts.callEventsNormalized, 1)
+    assert.equal(result.counts.missedCallLabelsNormalized, 1)
+    assert.equal((await prisma.message.findUniqueOrThrow({ where: { id: missed.id } })).content, 'Missed call')
+    assert.deepEqual((await prisma.realtimeEvent.findUniqueOrThrow({ where: { id: incoming.id } })).payload,
+      { type: 'event', event: 'call.incoming', ts: '2026-10-18T00:00:00.000Z',
+        data: { callId, channelId: direct.id, revision: 1 } })
     assert.equal(result.counts.projectGrantsPreserved, 1)
     assert.equal(result.counts.directMessagesNormalized, 3)
     assert.equal(result.counts.deepCrmApprovalLabelsCleared, 1)
