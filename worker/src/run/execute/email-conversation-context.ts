@@ -1,7 +1,7 @@
 import { recordEmailSourceReceipt } from './email-source-receipt.js'
 import type { PrismaClient } from '@prisma/client'
-import { canReadAgentMailbox } from '@nessie/runtime'
-import type { UoaSessionIdentity } from '@nessie/schemas'
+import { readMailboxExecutionAuthority } from '../../control/agent-email/authority.js'
+import type { AuthorizedActionContext, UoaSessionIdentity } from '@nessie/schemas'
 
 import { emailConversationScope, type ConsumedSourceSink } from './disclosure-basis.js'
 
@@ -45,15 +45,17 @@ export const loadEmailConversationContext = async (
     organizationId: string
     teamId: string | null
     userId: string | null
+    actorContext?: AuthorizedActionContext
     uoaIdentity?: UoaSessionIdentity
     responseMode?: 'tool' | 'external_draft'
     consumedSources: ConsumedSourceSink
   },
 ): Promise<EmailConversationContext | null> => {
-  if (!input.userId || !await canReadAgentMailbox(prisma, {
+  const authorize = () => input.userId ? readMailboxExecutionAuthority(prisma, {
     mailboxId: input.mailboxId, organizationId: input.organizationId,
     teamId: input.teamId, userId: input.userId, uoaIdentity: input.uoaIdentity,
-  })) return null
+  }, { actorContext: input.actorContext }) : Promise.resolve(false)
+  if (!await authorize()) return null
   const conversation = await prisma.emailConversation.findFirst({
     select: {
       id: true,
@@ -86,7 +88,7 @@ export const loadEmailConversationContext = async (
     take: MAX_MESSAGES,
     where: { conversationId: conversation.id, folder: { not: 'spam' }, deletedAt: null },
   })
-  if (messages.length === 0) return null
+  if (messages.length === 0 || !await authorize()) return null
 
   // Feeding the sink is not optional and not deferred: this content is in the
   // model's window from here on.

@@ -118,7 +118,8 @@ export const authorizeToolExecution = async (
 
   const emailScopeRefusal = await emailReplyReadRefusal(prisma, context.emailTriggerReply, toolName, args)
   if (emailScopeRefusal) {
-    await auditDenial(emitAudit, toolActorContext, context, toolName, { source: 'email_reply_scope' }, 'tool_not_allowed')
+    await auditDenial(emitAudit, toolActorContext, context, toolName, { source: 'email_reply_scope' },
+      'tool_not_allowed')
     return { decision: 'deny', result: toolDeniedResult(toolName, {}, {
       message: emailScopeRefusal, reason: 'tool_not_granted',
     }) }
@@ -335,7 +336,8 @@ export const authorizeToolExecution = async (
       prisma, context, toolActorContext, auth, toolName, args, rawPolicyDecision, verifiedApprovalId,
     })
 
-  const { emailApprover, emailPreparation } = await prepareHostedEmailApproval(prisma, context, hostedEmailSend)
+  const { emailApprover, emailPreparation } = await prepareHostedEmailApproval(prisma, context, hostedEmailSend,
+    { actorContext: toolActorContext })
 
   if (!policyDecision.allowed) {
     await auditDenial(emitAudit, toolActorContext, context, toolName, {

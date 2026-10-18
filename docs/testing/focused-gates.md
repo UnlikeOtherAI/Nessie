@@ -91,6 +91,13 @@ Browser team-entry handoffs preserve the selected named-cookie sign-in across or
 Mail processing, attachments, sender inboxes, Clients composition and Gmail Send recovery
 follow the [mail verification checklist](../standards/testing.md#mail-verification),
 which retains their focused Turbo gates and local headless journeys.
+Original hosted-mail authority is covered by `test:agent-email-processing` and
+`test:agent-email-external` on the worker, `test:agent-email-identity` on team-admin,
+and `test:agent-email` on the API. Runtime `test:enterprise-sso` also verifies the
+canonical self-profile boundary. Export a migrated isolated `DATABASE_URL` for
+all Turbo runs; the processing gate includes pending-work retention when the
+original UOA credential is unavailable.
+
 Customer-answer recovery and ordinary restart context fences share the API/worker
 `test:clients-questions` gate in [support verification](clients-questions.md).
 

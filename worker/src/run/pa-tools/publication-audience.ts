@@ -8,7 +8,8 @@ export type PublicationReader = { userId: string; role: string; uoaMembershipVer
 
 /** Read audience facts as the actual author; never sign as a prospective reader. */
 export const readPublicationTeamAudience = async (
-  context: BuiltinToolRuntimeContext, organizationId: string, teamId: string,
+  context: Pick<BuiltinToolRuntimeContext, 'prisma' | 'actorContext' | 'uoaAssuranceResolver'>,
+  organizationId: string, teamId: string,
 ): Promise<PublicationReader[]> => {
   const organization = await context.prisma.organization.findUnique({ where: { id: organizationId },
     select: { externalOrgId: true } })
