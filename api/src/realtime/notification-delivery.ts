@@ -337,6 +337,7 @@ export const shouldDeliverWsNotification = async (
  */
 export const createWsNotificationDelivery = (input: {
   canAccessChannelEvent?: (input: {
+    uoaIdentity?: UoaSessionIdentity
     channelId: string
     organizationId: string
     teamId?: string

@@ -34,6 +34,7 @@ export const registerThreadReplyRoutes = (app: FastifyInstance, deps: RouteDeps)
       selectedTeamIdOf(actorContext.tenant),
       actorContext.actionContext.uoaIdentity,
       actorContext.actionContext.uoaTeamRoles,
+      actorContext,
     )
     if (!thread) {
       sendApiError(reply, 404, 'THREAD_NOT_FOUND', 'Thread not found')
@@ -100,6 +101,7 @@ export const registerThreadReplyRoutes = (app: FastifyInstance, deps: RouteDeps)
       selectedTeamIdOf(actorContext.tenant),
       actorContext.actionContext.uoaIdentity,
       actorContext.actionContext.uoaTeamRoles,
+      actorContext,
     )
     if (!thread) {
       sendApiError(reply, 404, 'THREAD_NOT_FOUND', 'Thread not found')

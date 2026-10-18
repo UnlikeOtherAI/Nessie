@@ -367,7 +367,7 @@ export const createServerContext = () => {
   // carries the limiter rather than a second, pre-bound closure over it.
   const rateLimiter = createRateLimiter(prisma)
 
-  const requestHelpers = createRequestHelpers(prisma)
+  const requestHelpers = createRequestHelpers(prisma, humanAuthority)
 
   /**
    * Guard for changing a project — its name and avatar, its members, its
