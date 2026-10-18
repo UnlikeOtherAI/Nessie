@@ -7,7 +7,11 @@ import { listTeamMembers } from './uoa-org-roster-pages.js'
 
 export type TeamMembershipSnapshotMember = { userId: string; role: string; uoaMembershipVerified: true }
 export class TeamMembershipSnapshotError extends Error {
-  constructor(readonly status: 'denied' | 'unavailable') { super(`Team membership ${status}`) }
+  readonly statusCode: number
+  constructor(readonly status: 'denied' | 'unavailable') {
+    super(status === 'unavailable' ? 'Team membership could not be checked. Try again shortly.' : 'Your team access has changed.')
+    this.statusCode = status === 'unavailable' ? 503 : 403
+  }
 }
 declare const audienceBrand: unique symbol
 export type PreparedTeamMembershipSnapshot = { readonly [audienceBrand]: true }
