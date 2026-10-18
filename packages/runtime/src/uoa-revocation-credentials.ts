@@ -1,4 +1,5 @@
 import type { Prisma } from '@prisma/client'
+import { revokeCapturedExecutorGrants } from './uoa-executor-grant-revocation.js'
 
 /** Revoke only captured immutable proof. Refresh successors and unrelated orgs survive. */
 export const revokeCapturedUoaCredentials = async (
@@ -8,6 +9,7 @@ export const revokeCapturedUoaCredentials = async (
   await tx.uoaAssuranceCredential.updateMany({
     where: { id: { in: proofIds }, revokedAt: null }, data: { revokedAt: now },
   })
+  await revokeCapturedExecutorGrants(tx, proofIds, now)
   const currentFamilies = await tx.uoaSessionCredential.findMany({
     where: { assuranceCredentialId: { in: proofIds } }, select: { familyId: true },
   })

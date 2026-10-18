@@ -207,6 +207,11 @@ exact command, prepares outside effect locks, then rechecks the machine connecti
 and consumes the receipt under the delivery transaction. An upstream outage leaves
 the command pending. Machine custody, cancellation and historical receipts retain
 their separate machine authentication.
+Bindings also retain an immutable original human reference. A later login cannot
+lend its proof to that binding. Consumed revocation requests cancellation of
+commands from that exact proof and stops its bound sessions and leases only when
+all their source bindings are withdrawn. Another proof on the same machine
+retains its work, and command rows and receipts remain available for settlement.
 
 Computer sharing reads eligible people from the fresh selected-team roster,
 outside effect locks. Its operation receipt is bound to the exact actor, team and

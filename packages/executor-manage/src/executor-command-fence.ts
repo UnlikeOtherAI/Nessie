@@ -9,6 +9,7 @@ import { ensureExecutorLogicalTools } from './executor-logical-tools.js'
 import { resolveExecutorSharedAccess } from './executor-shared-access.js'
 import { executorHumanOrganizationRole } from './executor-human-authority.js'
 import type { AuthorizedActionContext } from '@nessie/schemas'
+import { matchesCapturedHumanAuthority } from '@nessie/runtime'
 import { resolveExecutorScopeFacts } from './executor-scope-facts.js'
 import { assertStandingPolicyBindingCurrent, isStandingBinding } from './executor-standing-policy-fence.js'
 import { assertTicketMachineBindingCurrent } from './executor-ticket-binding.js'
@@ -64,6 +65,7 @@ export const assertExecutorCommandBindingCurrent = async (
     where: { id: bindingId },
     select: {
       authorizationRevision: true,
+      humanAuthority: true,
       candidateHandleDigest: true,
       capabilityRevisionId: true,
       executorId: true,
@@ -86,6 +88,7 @@ export const assertExecutorCommandBindingCurrent = async (
     where: { id: bindingId },
     select: {
       authorizationRevision: true,
+      humanAuthority: true,
       candidateHandleDigest: true,
       capabilityRevisionId: true,
       executorId: true,
@@ -105,6 +108,10 @@ export const assertExecutorCommandBindingCurrent = async (
     )
   }
   binding = lockedBinding
+  if (options.actorContext?.actionContext.uoaIdentity
+    && !matchesCapturedHumanAuthority(lockedBinding.humanAuthority, options.actorContext)) {
+    throw new ExecutorError(EXECUTOR_ERROR_CODES.BINDING_FENCED, 'Executor binding needs its original sign-in proof.')
+  }
   // A binding made under a conversation lease lives only as long as the lease:
   // ended by a person or a fencing transition, or past either window, it is
   // fenced like a revoked grant. Read under the executor lock every lease

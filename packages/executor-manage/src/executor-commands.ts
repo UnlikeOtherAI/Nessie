@@ -1,5 +1,6 @@
 import { Prisma, type PrismaClient } from '@prisma/client'
 import type { AuthorizedActionContext } from '@nessie/schemas'
+import { captureHumanAuthorityReference } from '@nessie/runtime'
 import { EXECUTOR_COMMAND_CANCELLED_RESULT, ExecutorCommandEnvelopeSchema, type ExecutorCommandEnvelope } from '@nessie/schemas'
 import { decryptExecutorCommandJson, encryptExecutorCommandJson, executorCommandDigest } from './executor-command-codec.js'
 import { assertExecutorMcpCallPayload } from './executor-coding-session-owner.js'
@@ -45,16 +46,7 @@ export const createExecutorCommand = async (
   await prisma.executorCommand.create({
     data: {
       argumentDigest: executorCommandDigest(input.payload),
-      humanAuthority: input.actorContext ? {
-        actor: { actorType: input.actorContext.actor.actorType, actorId: input.actorContext.actor.actorId },
-        tenant: { organizationId: input.actorContext.tenant.organizationId,
-          ...(input.actorContext.tenant.teamId ? { teamId: input.actorContext.tenant.teamId } : {}) },
-        actionContext: { requestId: input.actorContext.actionContext.requestId,
-          ...(input.actorContext.actionContext.effectiveUserId
-            ? { effectiveUserId: input.actorContext.actionContext.effectiveUserId } : {}),
-          ...(input.actorContext.actionContext.uoaIdentity
-            ? { uoaIdentity: input.actorContext.actionContext.uoaIdentity } : {}) },
-      } : Prisma.JsonNull,
+      humanAuthority: input.actorContext ? captureHumanAuthorityReference(input.actorContext) : Prisma.JsonNull,
       bindingId: input.bindingId,
       deliveryPayloadCiphertext: encryptExecutorCommandJson(input.encryptionSecret, input.payload),
       id: input.commandId,
