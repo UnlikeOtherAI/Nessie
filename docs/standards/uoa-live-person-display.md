@@ -25,3 +25,16 @@ isolation, invalidation during an outage, exact-team proof, batching, rejection
 of unrequested subjects and the local-only profile query. Run it through Turbo
 with `DATABASE_URL` exported. Those projection tests use strict query fakes and
 controlled upstream HTTP; they do not establish database migration coverage.
+
+Private Agent Store checks receive canonical private identifiers through
+`PrivateIdentifierInventoryDeps.readCanonicalIdentity`. The owning worker
+composition binds that callback to the original publisher's captured proof and
+selected team. A bound organisation with no callback or an unavailable authority
+refuses the scan before reading local identity fields. Reviewer and foreign-org
+proof cannot substitute for the publisher. Local installations retain their own
+identifier inventory. These identifiers stay in process memory for the scan.
+
+`test:live-identity-readers` on `@nessie/team-admin` covers that refusal, exact
+source scope and outage behaviour alongside the display resolver checks. Local
+avatar attachment references remain local; bound UOA profiles never receive a
+local avatar attachment as fallback.
