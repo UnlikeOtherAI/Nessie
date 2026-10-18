@@ -7,13 +7,12 @@ import type { BillingCreditsV1 } from '@unlikeotherai/billing-statement-protocol
 
 import {
   getUoaBillingCredits,
-  type BillingFundingPrisma,
 } from './uoa-billing-funding.js'
 import type { UoaBillingClientDeps } from './uoa-billing-client.js'
 
 type BillingCapabilityPrisma = Pick<
   PrismaClient,
-  'productAccountLink' | 'team'
+  'user' | 'team'
 >
 
 export const capabilityFromUoaCredits = (
@@ -43,7 +42,7 @@ export const getUoaBillingCapability = async (
   deps?: UoaBillingClientDeps,
 ): Promise<UoaBillingCapability> => {
   const credits = await getUoaBillingCredits(
-    prisma as BillingFundingPrisma,
+    prisma,
     actorContext,
     deps,
   )
