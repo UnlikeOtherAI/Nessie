@@ -10,6 +10,7 @@ import type { DeepCrmRunOptions } from '../../src/run/deepcrm-toolset.js'
 import type { DeepCrmToolCaller } from '../../src/run/deepcrm-transport.js'
 import { buildMcpToolset } from '../../src/run/mcp-toolset.js'
 import { recordingIdentity } from '../../src/run/deepcrm.test-support.js'
+import { createDeepCrmAuthorityFixture } from './deepcrm-authority-fixture.js'
 
 /**
  * One team on DeepCRM against real rows: an organisation with an owner, an
@@ -77,28 +78,28 @@ export type DeepCrmSeed = {
   ownerId: string
   adminPaThreadId: string
   uoa: { organizationId: string; teamId: string }
+  authority: Awaited<ReturnType<typeof createDeepCrmAuthorityFixture>>
   cleanup: () => Promise<void>
 }
 
-export const seedDeepCrmTeam = async (input: { now?: Date; tools?: McpToolDescriptor[] } = {}): Promise<DeepCrmSeed> => {
+export const seedDeepCrmTeam = async (
+  input: { now?: Date; tools?: McpToolDescriptor[] } = {},
+): Promise<DeepCrmSeed> => {
   const prisma = new PrismaClient()
   await ensureDeepCrmCatalog(prisma)
   const suffix = randomUUID()
-  const users = await Promise.all(['Ondrej', 'Adela Admin', 'Otto Owner'].map((displayName) =>
-    prisma.user.create({ data: { displayName, email: `deepcrm-w2b-${displayName.split(' ')[0]}-${suffix}@example.test` } })))
+  const users = await Promise.all(['person', 'admin', 'owner'].map((role) =>
+    prisma.user.create({ data: { uoaSub: `${role}-${suffix}`, displayName: null, email: null } })))
   const [person, admin, owner] = users as [typeof users[number], typeof users[number], typeof users[number]]
-  const organization = await prisma.organization.create({ data: { name: `deepcrm-w2b-${suffix}` } })
-  await prisma.organizationMember.createMany({ data: [
-    { organizationId: organization.id, userId: person.id, role: 'member' },
-    { organizationId: organization.id, userId: admin.id, role: 'admin' },
-    { organizationId: organization.id, userId: owner.id, role: 'owner' },
-  ] })
-  const project = await prisma.project.create({ data: { name: `p-${suffix}`, organizationId: organization.id } })
   const uoa = { organizationId: `uoa-org-${suffix}`, teamId: `uoa-team-${suffix}` }
-  const team = await prisma.team.create({
-    data: { name: 'Sales', projectId: project.id, externalOrgId: uoa.organizationId, externalTeamId: uoa.teamId },
+  const organization = await prisma.organization.create({
+    data: { name: null, externalOrgId: uoa.organizationId },
   })
-  await prisma.teamMember.createMany({ data: users.map((user) => ({ teamId: team.id, userId: user.id })) })
+  const project = await prisma.project.create({ data: { name: `p-${suffix}`, organizationId: organization.id } })
+  const team = await prisma.team.create({
+    data: { name: null, projectId: project.id, externalOrgId: uoa.organizationId, externalTeamId: uoa.teamId },
+  })
+  const authority = await createDeepCrmAuthorityFixture(prisma, { ...uoa, users })
   const channel = await prisma.channel.create({
     data: {
       label: 'deals', organizationId: organization.id, projectId: project.id, slug: `deals-${suffix.slice(0, 8)}`,
@@ -137,7 +138,7 @@ export const seedDeepCrmTeam = async (input: { now?: Date; tools?: McpToolDescri
     organizationId: organization.id, teamId: team.id, instanceId: instance.id,
     descriptors: input.tools ?? TOOLS, toolListEtag: 'build-1', guides: [],
     syncIdentity: {
-      userId: person.id, subject: `uoa-${person.id}`, tokenVersion: 3,
+      userId: person.id, subject: person.uoaSub!, tokenVersion: 3,
       organizationId: uoa.organizationId, teamId: uoa.teamId, capturedAt,
     },
     ...(input.now ? { now: input.now } : {}),
@@ -146,8 +147,9 @@ export const seedDeepCrmTeam = async (input: { now?: Date; tools?: McpToolDescri
     prisma,
     organizationId: organization.id, projectId: project.id, teamId: team.id, channelId: channel.id,
     threadId: thread.id, agentId: agent.id, runId: run.id, taskId: task.id, instanceId: instance.id,
-    personId: person.id, adminId: admin.id, ownerId: owner.id, adminPaThreadId: adminPaThread.id, uoa,
+    personId: person.id, adminId: admin.id, ownerId: owner.id, adminPaThreadId: adminPaThread.id, uoa, authority,
     cleanup: async () => {
+      await authority.cleanup()
       // A team's channel root names its team; let go of it before the team goes.
       await prisma.project.updateMany({ where: { organizationId: organization.id }, data: { teamId: null } })
       await prisma.organization.deleteMany({ where: { id: organization.id } })
@@ -165,14 +167,12 @@ export const grantExplicitTools = async (seed: DeepCrmSeed): Promise<void> => {
   })
   const explicit = rows.filter((row) => (row.metadata as { requiresExplicitGrant?: boolean }).requiresExplicitGrant)
   await setAgentToolPoliciesForRegistryEntries(seed.prisma, {
-    agentId: seed.agentId, organizationId: seed.organizationId, actorUserId: seed.ownerId, actorTeamId: seed.teamId,
+    agentId: seed.agentId, organizationId: seed.organizationId,
     entries: explicit.map((row) => ({ toolRegistryEntryId: row.id, enabled: true })),
   })
 }
 
-export const signedInAs = (seed: DeepCrmSeed, userId: string) => ({
-  subject: `uoa-${userId}`, tokenVersion: 3, organizationId: seed.uoa.organizationId, teamId: seed.uoa.teamId,
-})
+export const signedInAs = (seed: DeepCrmSeed, userId: string) => seed.authority.identity(userId)
 
 export const personContext = (seed: DeepCrmSeed, extra: Record<string, unknown> = {}): AuthorizedActionContext => ({
   actor: { actorType: 'user', actorId: seed.personId, roles: [] },
@@ -223,11 +223,13 @@ export const deepCrmToolsetFor = async (
   const signer = recordingIdentity()
   const sent: Array<Parameters<DeepCrmToolCaller>[0]> = []
   const answers = [...input.answers]
-  const toolset = await buildMcpToolset(seed.prisma, seed.organizationId, null, input.actorContext, {
-    agentId: seed.agentId, agentKind: 'shared', channelId: seed.channelId,
+  const actor = await seed.authority.prepare(input.actorContext)
+  const toolset = await buildMcpToolset(seed.prisma, seed.organizationId, null, actor, {
+    agentId: seed.agentId, agentKind: 'shared', channelId: seed.channelId, selectedTeamId: seed.teamId,
   }, { organizationId: seed.organizationId, actorId: seed.agentId }, {
     consumedSources: createConsumedSourceSink(),
     deepCrm: {
+      uoaAssuranceResolver: seed.authority.resolver,
       connection: { identity: signer.identity, mcpUrl: MCP_URL },
       run: {
         runId: input.runId ?? seed.runId, taskId: seed.taskId, threadId: seed.threadId, messageId: 'message-1',

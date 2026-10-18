@@ -520,3 +520,4 @@ export * from './contact-form-submissions.js'
 export * from './live-person-display.js'
 
 export * from './private-mailbox-recipients.js'
+export * from './approval-team-audience.js'

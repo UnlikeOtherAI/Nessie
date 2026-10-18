@@ -52,6 +52,12 @@ const viewer = (
   teamId = TEAM,
 ): DeepCrmApprovalViewer => ({ crm: { role, signedIn }, teamId, userId })
 
+test('missing live requester labels remain honest without changing who may confirm', () => {
+  const unnamed = context({ kind: 'confirm', requesterName: null, teamName: null })
+  assert.equal(deepCrmWhoMayPress(unnamed), 'Only the person who requested this can confirm it.')
+  assert.equal(deepCrmApprovalStanding(unnamed, viewer(REQUESTER, 'member')), 'may_press')
+})
+
 test('an admin other than the requester may approve an admin-level change; an owner may too', () => {
   assert.equal(deepCrmApprovalStanding(context(), viewer(ADMIN, 'admin')), 'may_press')
   assert.equal(deepCrmApprovalStanding(context(), viewer(ADMIN, 'owner')), 'may_press')

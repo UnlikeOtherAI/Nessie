@@ -40,6 +40,10 @@ try {
       throw error
     })
     await page.screenshot({path:resolve(artifacts,`dashboard-${width}.png`),fullPage:true})
+    const members=page.locator('section[aria-labelledby="comms-dashboard-members"]')
+    await members.getByText('Unknown user',{exact:true}).waitFor()
+    await members.scrollIntoViewIfNeeded()
+    await page.screenshot({path:resolve(artifacts,`team-members-${width}.png`),fullPage:true})
     await page.goto(adminUrl+'/comms/conversations/'+base.ids.conversation)
     await page.getByRole('button',{name:'Assignee: Unknown user',exact:true}).waitFor()
     await page.getByRole('button',{name:'Assignee: Unknown user',exact:true}).click()

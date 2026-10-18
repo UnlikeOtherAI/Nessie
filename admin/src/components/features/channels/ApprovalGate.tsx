@@ -131,6 +131,8 @@ export const ApprovalGate = ({
         approval={approval.data ?? null}
         gateStatus={gate.status}
         isError={approval.isError}
+        isRetrying={approval.isFetching}
+        onRetry={() => { void approval.refetch() }}
       />
     </>
   }
