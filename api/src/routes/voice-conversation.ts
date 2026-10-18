@@ -88,6 +88,8 @@ export const registerVoiceConversationRoutes = (
         actorContext.tenant.organizationId,
         selectedTeamIdOf(actorContext.tenant),
         actorContext.actionContext.uoaIdentity,
+      actorContext.actionContext.uoaTeamRoles,
+      actorContext,
       )
       if (!thread) {
         return sendApiError(reply, 404, 'THREAD_NOT_FOUND', 'Thread not found')
