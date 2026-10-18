@@ -89,10 +89,10 @@ dbTest('each person runs their own copy of a built-in on a model on their own co
   const bindingA = await prepared(assistant.id, a, hostA.id, a.id, assistant.updatedAt)
   const bindingB = await prepared(assistant.id, b, hostB.id, b.id, assistant.updatedAt)
   // Somebody else's prepared binding is not this person's to activate.
-  await assert.rejects(choose(a, assistant.id, null, local(bindingB.id)), /local computer, model, or policy changed/)
+  await assert.rejects(choose(a, assistant.id, null, local(bindingB.id)), { code: 'AGENT_MODEL_FUNDING_REFUSED' })
   // A binding on another person's computer cannot be one's own private choice.
   const foreignHost = await prepared(assistant.id, a, hostB.id, a.id, assistant.updatedAt)
-  await assert.rejects(choose(a, assistant.id, null, local(foreignHost.id)), /local computer, model, or policy changed/)
+  await assert.rejects(choose(a, assistant.id, null, local(foreignHost.id)), { code: 'AGENT_MODEL_FUNDING_REFUSED' })
 
   await choose(a, assistant.id, null, local(bindingA.id))
   await choose(b, assistant.id, null, local(bindingB.id))

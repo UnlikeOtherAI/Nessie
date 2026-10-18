@@ -1,5 +1,7 @@
 import type { PrismaClient } from '@prisma/client'
 import { prepareUoaEntitlementRead, resolveLiveEntitlementDecision,
+  prepareSavedActorHumanAuthority, consumeActorHumanAuthority,
+  type LiveEntitlementDecision, type HumanAuthorityAdmissionDb,
   type ResolveLiveEntitlementsDeps } from '@nessie/runtime'
 import { isAdminRole, type AuthorizedActionContext } from '@nessie/schemas'
 import type { MailAutomationViewer } from './mail-automation-settings.js'
@@ -16,20 +18,36 @@ export const prepareEmailTriggerAuthority = async (
   }
   const principal = { organizationId: viewer.organizationId, userId: viewer.userId,
     uoaIdentity: actor.actionContext.uoaIdentity }
-  let preparedUoaRead
-  try { preparedUoaRead = await prepareUoaEntitlementRead(prisma, principal, deps) }
-  catch (error) {
-    if (error instanceof Error && error.message === 'UOA_AUTHORIZATION_DENIED') {
-      throw new EmailTriggerSetupError('EMAIL_TRIGGER_UNAVAILABLE', 'Current email access is no longer available.', 404)
+  const organization = await prisma.organization.findUnique({ where: { id: viewer.organizationId },
+    select: { externalOrgId: true } })
+  const deny = () => new EmailTriggerSetupError('EMAIL_TRIGGER_UNAVAILABLE',
+    'Current email access is no longer available.', 404)
+  const unavailable = () => new EmailTriggerSetupError('EMAIL_TRIGGER_AUTHORITY_UNAVAILABLE',
+    'Current email access could not be checked. Try again when identity authority is available.', 503)
+  let decision: (client: Parameters<typeof resolveLiveEntitlementDecision>[0]) => Promise<LiveEntitlementDecision>
+  if (organization?.externalOrgId) {
+    // Reuse this actor's application factory; a later login cannot supply its receipt.
+    const prepared = await prepareSavedActorHumanAuthority(actor, actor)
+    if (prepared.decision.status === 'unavailable') throw unavailable()
+    if (!prepared.actorContext || prepared.decision.status !== 'allowed') throw deny()
+    const original = prepared.actorContext
+    decision = async client => {
+      if (!('$queryRaw' in client) || typeof client.$queryRaw !== 'function'
+        || !('uoaAssuranceCredential' in client)) return { status: 'denied' }
+      const current = await consumeActorHumanAuthority(client as HumanAuthorityAdmissionDb, original)
+      if (current.status === 'allowed') return { status: 'allowed', entitlements: current.entitlements }
+      return current.status === 'unavailable' ? current : { status: 'denied' }
     }
-    if (error instanceof Error && error.message === 'UOA_AUTHORIZATION_UNAVAILABLE') {
-      throw new EmailTriggerSetupError('EMAIL_TRIGGER_AUTHORITY_UNAVAILABLE',
-        'Current email access could not be checked. Try again when identity authority is available.', 503)
+  } else {
+    let preparedUoaRead
+    try { preparedUoaRead = await prepareUoaEntitlementRead(prisma, principal, deps) }
+    catch (error) {
+      if (error instanceof Error && error.message === 'UOA_AUTHORIZATION_DENIED') throw deny()
+      if (error instanceof Error && error.message === 'UOA_AUTHORIZATION_UNAVAILABLE') throw unavailable()
+      throw error
     }
-    throw error
+    decision = client => resolveLiveEntitlementDecision(client, principal, { ...deps, preparedUoaRead })
   }
-  const decision = (client: Parameters<typeof resolveLiveEntitlementDecision>[0]) =>
-    resolveLiveEntitlementDecision(client, principal, { ...deps, preparedUoaRead })
   return { decision, viewer: async (client: PrismaClient): Promise<MailAutomationViewer | null> => {
     const current = await decision(client)
     if (current.status === 'unavailable') throw new EmailTriggerSetupError('EMAIL_TRIGGER_AUTHORITY_UNAVAILABLE',

@@ -562,3 +562,8 @@ and knowledge route fixtures against the explicit unbound local principal
 contract. Local principals include `uoaSub: null`; a missing identity delegate
 is not evidence that the install is local. Bound-source admission remains in
 the enterprise and live identity reader gates.
+`test:sso-consumer-fixtures` on `@nessie/runtime`, `@nessie/dashboard`, `@nessie/db` and
+`@nessie/team-admin` covers canonical consumer fixtures, original email setup custody, independently
+authorized inherited ticket goals and Kelpie terminal/wake recovery. Run through Turbo with an
+exported isolated `DATABASE_URL`; include the normal runtime/team-admin and owning API/worker builds
+after changing the preparation hook.
