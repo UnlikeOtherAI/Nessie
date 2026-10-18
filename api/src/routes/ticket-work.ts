@@ -9,7 +9,7 @@ import {
   TicketWorkThreadGateSchema,
 } from '@nessie/schemas'
 import {
-  canMemberEditProjectBoards,
+  canActorEditProjectBoards,
   cancelTicketWorkReminder,
   findBoard,
   isUuid,
@@ -99,12 +99,7 @@ export const registerTicketWorkRoutes = (app: FastifyInstance, deps: RouteDeps):
       sendApiError(reply, 404, 'NOT_FOUND', 'Task not found')
       return reply
     }
-    const editor = task.projectId !== null && await canMemberEditProjectBoards(prisma, {
-      organizationId,
-      userId: actorContext.actor.actorId,
-      projectId: task.projectId,
-      isOrganizationAdmin: isAdminActor(actorContext),
-    })
+    const editor = task.projectId !== null && await canActorEditProjectBoards(prisma, actorContext, task.projectId)
     if (!editor) {
       sendApiError(reply, 403, 'TICKET_WORK_REMINDER_READ_ONLY', TICKET_WORK_REMINDER_READ_ONLY_SENTENCE)
       return reply
