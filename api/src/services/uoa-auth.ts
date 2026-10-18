@@ -345,7 +345,8 @@ export const buildUoaAuthorizeUrl = (input: {
   if (input.ssoIntent && !input.state) throw new Error('Enterprise sign-in requires browser state.')
 
   const url = new URL(`${settings.baseUrl}/auth`)
-  url.searchParams.set('config_url', themedConfigUrl(settings, input.theme))
+  // Enterprise intents pin the registered config exactly; presentation options cannot change it.
+  url.searchParams.set('config_url', input.ssoIntent ? settings.configUrl : themedConfigUrl(settings, input.theme))
   url.searchParams.set('redirect_url', input.redirectUri)
   url.searchParams.set('code_challenge', input.codeChallenge)
   url.searchParams.set('code_challenge_method', 'S256')

@@ -46,6 +46,9 @@ through the existing external-auth launcher and is saved beside the ordinary
 PKCE verifier and state. The normal Nessie authorize request receives
 `ssoIntent`; its server-owned UOA integration forwards `sso_intent`. The browser
 never selects or redirects directly to a customer identity provider.
+Enterprise continuations use the exact registered config URL through both
+authorize and token exchange. A saved sign-in theme cannot add query parameters
+to that pinned URL; ordinary sign-in retains its theme selection.
 Invalid or oversized values fail before replacing a pending PKCE flow.
 Completion or explicit cancellation clears the pending record, including its
 intent. The server owns the intent's lifetime, use count, destination and

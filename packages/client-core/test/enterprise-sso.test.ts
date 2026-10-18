@@ -10,6 +10,8 @@ test('organisation sign-in stays bound to the ordinary PKCE state and clears wit
     const url = new URL(String(input))
     assert.equal(url.pathname, '/api/auth/providers/customer-uoa/authorize')
     assert.equal(url.searchParams.get('ssoIntent'), intent)
+    assert.equal(url.searchParams.has('theme'), false)
+    assert.equal(readPendingExternalAuth(storage)?.theme, undefined)
     assert.ok(url.searchParams.get('codeChallenge'))
     assert.equal(url.searchParams.get('state'), readPendingExternalAuth(storage)?.state)
     assert.equal(readPendingExternalAuth(storage)?.ssoIntent, intent)
@@ -17,7 +19,7 @@ test('organisation sign-in stays bound to the ordinary PKCE state and clears wit
   }
   try {
     await beginExternalAuth({ baseUrl: 'https://api.example', providerId: 'customer-uoa',
-      redirectUri: 'https://app.example/login', storage, ssoIntent: intent })
+      redirectUri: 'https://app.example/login', storage, ssoIntent: intent, theme: 'rose' })
     clearPendingExternalAuth(storage)
     assert.equal(readPendingExternalAuth(storage), null)
   } finally { globalThis.fetch = original }
