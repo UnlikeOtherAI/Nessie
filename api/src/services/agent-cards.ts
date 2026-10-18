@@ -53,6 +53,7 @@ export const loadReadableCard = async (
   prisma: PrismaClient,
   input: {
     cardId: string
+    sourceActor?: AuthorizedActionContext
     organizationId: string
     /** The reader's selected team. */
     teamId: string
@@ -114,7 +115,7 @@ export const loadReadableCard = async (
     input.userId,
     input.organizationId,
     input.teamId,
-    input.uoaIdentity,
+    input.uoaIdentity, undefined, input.sourceActor,
   )
   if (!thread) return null
 
@@ -125,7 +126,7 @@ export const loadReadableCard = async (
       channelId: card.channelId,
       disclosureSources: card.message.disclosureSources,
       messageId: card.messageId,
-      organizationId: card.organizationId,
+      organizationId: card.organizationId, sourceActor: input.sourceActor,
       uoaIdentity: input.uoaIdentity,
       userId: input.userId,
     })

@@ -71,3 +71,18 @@ export const prepareDerivedActorHumanAuthority = async (
   if (!sameActor && !sameHuman) return denied
   return prepareActorHumanAuthority(carrier.admission, target)
 }
+
+/** Re-admit an independently saved original with this reader's application factory.
+ * This carries no reader entitlement across: the saved original needs its own
+ * current receipt, scope and credential custody before any grant can apply.
+ */
+export const prepareSavedActorHumanAuthority = async (
+  reader: AuthorizedActionContext, original: AuthorizedActionContext,
+): Promise<{ decision: HumanAuthorityDecision; actorContext?: AuthorizedActionContext }> => {
+  const carrier = (reader as CarriedActor)[authorityCarrier]
+  const scope = scopeOf(reader)
+  if (!carrier || !scope || bindingOf(reader, scope) !== carrier.binding) {
+    return { decision: { status: 'denied', interactionRequired: true } }
+  }
+  return prepareActorHumanAuthority(carrier.admission, original)
+}

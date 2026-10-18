@@ -114,6 +114,7 @@ export const prepareRunExecution = async (
   // what the sink already holds, and the toolsets and reach facts write to it.
   // The same reader reads what arrives while the run works (`run-arrivals.ts`).
   const reader: ConversationReader = {
+    sourceActor: payload.actorContext,
     readPeople: createWorkerPersonReader(deps.prisma, { actorContext: payload.actorContext,
       organizationId: context.channel.organizationId,
       teamId: resolveRunTeamId({ actorContext: payload.actorContext, channel: context.channel }),

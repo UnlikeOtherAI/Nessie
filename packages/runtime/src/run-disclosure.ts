@@ -2,7 +2,7 @@ import type { PrismaClient } from '@prisma/client'
 import type { LiveEntitlements } from './uoa-live-entitlements.js'
 import { liveEntitlementsMatchReader } from './disclosure-viewer.js'
 import { canReadAgentMailbox } from './agent-mailbox-access.js'
-import type { UoaSessionIdentity } from '@nessie/schemas'
+import type { AuthorizedActionContext, UoaSessionIdentity } from '@nessie/schemas'
 
 import {
   canUserReadDisclosureBasis,
@@ -18,6 +18,7 @@ export const canUserReadRunBasis = async (
     organizationId: string
     runId: string
     /** Current request/run assertion; explicit undefined for a no-IdP read. */
+    sourceActor?: AuthorizedActionContext
     liveEntitlements?: LiveEntitlements
     uoaIdentity: UoaSessionIdentity | undefined
     userId: string
@@ -46,7 +47,7 @@ export const canUserReadRunBasis = async (
     channelId: run.thread.channelId,
     messageId: null,
     organizationId: input.organizationId,
-    liveEntitlements: input.liveEntitlements,
+    sourceActor: input.sourceActor, liveEntitlements: input.liveEntitlements,
     uoaIdentity: input.uoaIdentity,
     userId: input.userId,
   })
@@ -62,6 +63,7 @@ export const canUserReadRunDerivedRecord = async (
     organizationId: string
     runId: string | null
     /** Current request/run assertion; explicit undefined for a no-IdP read. */
+    sourceActor?: AuthorizedActionContext
     liveEntitlements?: LiveEntitlements
     uoaIdentity: UoaSessionIdentity | undefined
     userId: string
@@ -118,7 +120,7 @@ export const canUserReadRunDerivedRecord = async (
     disclosureSources: trigger.disclosureSources,
     messageId: trigger.id,
     organizationId: input.organizationId,
-    liveEntitlements: input.liveEntitlements,
+    sourceActor: input.sourceActor, liveEntitlements: input.liveEntitlements,
     uoaIdentity: input.uoaIdentity,
     userId: input.userId,
   }))) return false
@@ -126,7 +128,7 @@ export const canUserReadRunDerivedRecord = async (
   return canUserReadRunBasis(prisma, {
     organizationId: input.organizationId,
     runId: run.id,
-    liveEntitlements: input.liveEntitlements,
+    sourceActor: input.sourceActor, liveEntitlements: input.liveEntitlements,
     uoaIdentity: input.uoaIdentity,
     userId: input.userId,
   })

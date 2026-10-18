@@ -125,7 +125,7 @@ export const createRequestHelpers = (prisma: PrismaClient, humanAuthority?: Huma
   }
 
   const createAgentVisibilityScope = async (actorContext: AuthorizedActionContext) => {
-    const scope = { organizationId: actorContext.tenant.organizationId,
+    const scope = { organizationId: actorContext.tenant.organizationId, sourceActor: actorContext,
       teamId: selectedTeamIdOf(actorContext.tenant), uoaIdentity: actorContext.actionContext.uoaIdentity,
       userId: actorContext.actor.actorId }
     const current = await resolveOriginalReaderEntitlements(prisma, scope, actorContext)

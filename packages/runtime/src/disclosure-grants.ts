@@ -1,11 +1,15 @@
-import type { Prisma, PrismaClient } from '@prisma/client'
-import type { UoaSessionIdentity } from '@nessie/schemas'
+import { Prisma, type PrismaClient } from '@prisma/client'
+import { captureActorAuthorityReference, type AuthorizedActionContext, type UoaSessionIdentity } from '@nessie/schemas'
+import { captureSavedActorAuthority } from './saved-actor-authority.js'
 import { resolveChannelOwningTeamId } from '@nessie/db'
 import {
   resolveGrantedDisclosureScopeKeys,
   resolveDisclosureViewer,
 } from './disclosure-access.js'
 import { viewerSatisfiesBasis, type DisclosureViewer } from './disclosure-predicate.js'
+
+const grantOrigin = (actor?: AuthorizedActionContext) => actor
+  ? captureActorAuthorityReference(actor) as unknown as Prisma.InputJsonValue : Prisma.JsonNull
 
 /**
  * Grants lift a restriction. Two kinds, both evaluated at read time:
@@ -45,17 +49,24 @@ export const canGrantDisclosure = async (
     /** The granter's selected team; their reach is judged inside it. */
     teamId: string | null
     uoaIdentity?: UoaSessionIdentity
+    sourceActor?: AuthorizedActionContext
     userId: string
   },
 ): Promise<boolean> => {
   if (input.basis.length === 0) {
     return false
   }
+  const organization = await prisma.organization.findUnique({ where: { id: input.organizationId },
+    select: { externalOrgId: true } })
+  const current = input.sourceActor && input.teamId ? await captureSavedActorAuthority(prisma,
+    { organizationId: input.organizationId, teamId: input.teamId, userId: input.userId }, input.sourceActor) : null
+  if (organization?.externalOrgId && current?.decision.status !== 'allowed') return false
   const viewer: DisclosureViewer = await resolveDisclosureViewer(
     prisma,
     input.organizationId,
     input.userId,
-    { teamId: input.teamId, uoaIdentity: input.uoaIdentity, requiredScopes: input.basis },
+    { teamId: input.teamId, uoaIdentity: input.uoaIdentity, requiredScopes: input.basis,
+      ...(current?.decision.status === 'allowed' ? { liveEntitlements: current.decision.entitlements } : {}) },
   )
   return viewerSatisfiesBasis(input.basis, viewer)
 }
@@ -134,7 +145,8 @@ type GrantableMessage = {
  */
 const loadGrantableMessage = async (
   prisma: DisclosureGrantPrisma,
-  input: { organizationId: string; uoaIdentity?: UoaSessionIdentity; userId: string; messageId: string },
+  input: { organizationId: string; uoaIdentity?: UoaSessionIdentity; sourceActor?: AuthorizedActionContext;
+    userId: string; messageId: string },
 ): Promise<GrantableMessage> => {
   // Organisation scope alone is not enough to be *in the room*. Satisfying a
   // message's basis (a team scope, say) does not imply membership of the
@@ -181,7 +193,7 @@ const loadGrantableMessage = async (
       channelId: message.thread.channelId,
       organizationId: input.organizationId,
     }),
-    uoaIdentity: input.uoaIdentity,
+    uoaIdentity: input.uoaIdentity, sourceActor: input.sourceActor,
     userId: input.userId,
   })
   if (!entitled) {
@@ -239,10 +251,13 @@ export type GrantMessageDisclosureInput = {
   expectedContent: string
   organizationId: string
   uoaIdentity?: UoaSessionIdentity
+  sourceActor?: AuthorizedActionContext
   userId: string
   messageId: string
   audienceKind?: 'user' | 'channel'
   audienceId?: string
+  /** Server-owned canonical audience receipt, consumed inside the share transaction. */
+  audienceMember?: (tx: Prisma.TransactionClient, userId: string) => Promise<boolean>
   duration?: GrantDuration
 }
 
@@ -291,8 +306,11 @@ export const grantMessageDisclosure = async (
     // audience it names, so an unchecked one lets a granter widen a
     // restriction to a room they are not in, or to a stranger. Both are
     // resolved against the granter's own reach, never merely the organisation.
+    const audienceOrganization = audienceKind === 'user' ? await tx.organization.findUnique({
+      where: { id: input.organizationId }, select: { externalOrgId: true } }) : null
     const audienceExists = audienceKind === 'user'
-      ? await tx.organizationMember.findFirst({
+      ? audienceOrganization?.externalOrgId ? await input.audienceMember?.(tx, audienceId)
+      : await tx.organizationMember.findFirst({
         where: {
           deactivatedAt: null,
           organizationId: input.organizationId,
@@ -334,6 +352,7 @@ export const grantMessageDisclosure = async (
         audienceKind,
         // A one-off share expires like a standing rule does.
         ...(expiresAt ? { expiresAt } : {}),
+        grantActorContext: grantOrigin(input.sourceActor),
         grantedByUserId: input.userId,
         messageId: message.id,
         organizationId: input.organizationId,
@@ -343,6 +362,7 @@ export const grantMessageDisclosure = async (
         // Re-approval replaces a legacy reader-approved grant with the current
         // original author's authority, which the read predicate verifies.
         grantedByUserId: input.userId,
+        grantActorContext: grantOrigin(input.sourceActor),
         revokedAt: null,
       },
       select: { id: true },
@@ -354,6 +374,7 @@ export const grantMessageDisclosure = async (
 export type GrantScopeDisclosureInput = {
   organizationId: string
   uoaIdentity?: UoaSessionIdentity
+  sourceActor?: AuthorizedActionContext
   userId: string
   messageId: string
   duration?: GrantDuration
@@ -369,8 +390,11 @@ export type GrantScopeDisclosureInput = {
 export const grantScopeDisclosure = async (
   prisma: PrismaClient,
   input: GrantScopeDisclosureInput,
-): Promise<{ ids: string[] }> => {
-  const message = await loadGrantableMessage(prisma, input)
+): Promise<{ ids: string[] }> => prisma.$transaction(async tx => {
+  await tx.$executeRaw`SELECT pg_advisory_xact_lock(
+    hashtextextended(${`disclosure-message:${input.messageId}`}::text, 0)
+  )`
+  const message = await loadGrantableMessage(tx, input)
   assertDisclosureOriginalAuthor(message, input.userId)
 
   if (message.disclosureSources.length > 0) {
@@ -402,9 +426,8 @@ export const grantScopeDisclosure = async (
 
   const expiresAt = expiryForDuration(duration, new Date())
   const agentId = message.agentId
-  const created = await prisma.$transaction(
-    message.basisScopes.map((scope) =>
-      prisma.scopeDisclosureGrant.upsert({
+  const created = await Promise.all(message.basisScopes.map((scope) =>
+      tx.scopeDisclosureGrant.upsert({
         where: {
           sourceScopeType_sourceScopeId_destinationChannelId_agentId: {
             sourceScopeType: scope.scopeType,
@@ -417,6 +440,7 @@ export const grantScopeDisclosure = async (
           agentId,
           destinationChannelId: message.thread.channelId,
           ...(expiresAt ? { expiresAt } : {}),
+          grantActorContext: grantOrigin(input.sourceActor),
           grantedByUserId: input.userId,
           organizationId: input.organizationId,
           sourceScopeId: scope.scopeId,
@@ -424,10 +448,11 @@ export const grantScopeDisclosure = async (
         },
         update: {
           ...(expiresAt ? { expiresAt } : { expiresAt: null }),
+          grantedByUserId: input.userId,
+          grantActorContext: grantOrigin(input.sourceActor),
           revokedAt: null,
         },
         select: { id: true },
-      })),
-  )
+      })))
   return { ids: created.map((row: { id: string }) => row.id) }
-}
+})

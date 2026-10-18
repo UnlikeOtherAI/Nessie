@@ -144,6 +144,8 @@ const conversationHistoryTool: VoiceTool = {
   },
   run: async (args, context) => {
     const page = await listThreadMessages(context.prisma, context.session.threadId, {
+      sourceActor: context.actorContext, teamId: context.actorContext.tenant.teamId,
+      uoaIdentity: context.actorContext.actionContext.uoaIdentity,
       limit: 120,
       organizationId: context.session.organizationId,
       // The caller is the viewer, so the disclosure predicate is the same one

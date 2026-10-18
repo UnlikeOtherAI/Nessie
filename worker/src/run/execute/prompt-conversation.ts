@@ -1,3 +1,4 @@
+import type { AuthorizedActionContext } from '@nessie/schemas'
 import type { WorkerPersonReader } from '../person-displays.js'
 import { ClientsEmailRequestSchema } from '@nessie/schemas'
 import type { Prisma, PrismaClient } from '@prisma/client'
@@ -65,6 +66,7 @@ const roomSharedTurns = async (
   prisma: PrismaClient,
   organizationId: string,
   viewer: DisclosureViewer,
+  sourceActor: AuthorizedActionContext | undefined,
   turns: ReadonlyArray<{
     agentId: string | null
     basisScopes: ReadonlyArray<{ scopeId: string; scopeType: string }>
@@ -80,7 +82,7 @@ const roomSharedTurns = async (
   const member = viewer.scopes.some((scope) => scope.scopeType === 'channel' && scope.scopeId === channel.id)
   if (!openRoom && !member) return new Map()
   return resolveRoomSharedMessages(prisma, {
-    channelId: channel.id,
+    channelId: channel.id, sourceActor,
     messages: restricted.map((turn) => ({
       agentId: turn.agentId,
       basis: turn.basisScopes,
@@ -110,6 +112,7 @@ export type ConversationScope = {
  * pass the same disclosure, lineage and rendering (`admitConversationTurns`).
  */
 export type ConversationAdmission = {
+  sourceActor?: AuthorizedActionContext
   readPeople?: WorkerPersonReader
   organizationId: string
   // The one FileService chokepoint, so a turn's images can be inlined for a
@@ -179,7 +182,7 @@ export const admitConversationTurns = async (
   // person's own turn: a run no person is live in keeps withholding it below,
   // so a scheduled post never carries a shared post's source anywhere.
   const roomShared = input.addedRestriction === undefined
-    ? await roomSharedTurns(prisma, input.organizationId, input.viewer, ordered)
+    ? await roomSharedTurns(prisma, input.organizationId, input.viewer, input.sourceActor, ordered)
     : new Map<string, string>()
   const sharedIntoRoom = (message: (typeof ordered)[number]): boolean => roomShared.has(message.id)
   const visible = [...partitioned.visible, ...partitioned.withheld.filter(sharedIntoRoom)]

@@ -250,6 +250,7 @@ export const registerCreateThreadMessageRoute = (
         createApiResponse({
           message: ThreadMessageRecordSchema.parse(
             await mapMessageRecordWithAttachments(prisma, result.message, {
+              sourceActor: actorContext,
               personDisplays: deps.personDisplays, channelId: thread.channel.id,
               organizationId: actorContext.tenant.organizationId,teamId: selectedTeamIdOf(actorContext.tenant),
               uoaIdentity: actorContext.actionContext.uoaIdentity,userId:actorContext.actor.actorId,

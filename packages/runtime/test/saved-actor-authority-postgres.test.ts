@@ -3,6 +3,8 @@ import { generateKeyPairSync, randomUUID } from 'node:crypto'
 import test from 'node:test'
 import { PrismaClient } from '@prisma/client'
 import { AuthorizedActionContextSchema, captureActorAuthorityReference } from '@nessie/schemas'
+import { grantMessageDisclosure } from '../src/disclosure-grants.js'
+import { resolveRoomSharedMessages } from '../src/disclosure-access.js'
 import { createUoaHumanAdmission } from '../src/uoa-human-admission.js'
 import { createUoaAssuranceResolver } from '../src/uoa-assurance-custody.js'
 import { encryptWithKeyRing, toEncryptionKeyRing } from '../src/secret-crypto.js'
@@ -74,11 +76,43 @@ databaseTest('saved sources consume their own original app receipt with no copie
     .decision.status, 'denied')
   assert.equal((await prepareSavedActorAuthority(prisma, { ...scope, origin })).decision.status, 'denied')
   assert.equal((await prepareSavedActorAuthority(prisma, { ...scope, origin: replacement }, admission)).decision.status, 'allowed')
+  const reader = await prepareSavedActorAuthority(prisma, { ...scope, origin: replacement }, admission)
+  assert.ok(reader.actorContext)
+  const relatedOriginal = await prepareSavedActorAuthority(prisma, { ...scope, origin }, undefined, reader.actorContext)
+  assert.equal(relatedOriginal.decision.status, 'allowed')
+  assert.equal((await prepareSavedActorAuthority(prisma, { ...scope, origin }, undefined,
+    AuthorizedActionContextSchema.parse(reader.actorContext))).decision.status, 'denied')
+  await prisma.project.update({ where: { id: project.id }, data: { teamId: team.id } })
+  await prisma.projectMember.create({ data: { projectId: project.id, userId: user.id } })
+  const room = await prisma.channel.create({ data: { organizationId: organization.id, teamId: team.id,
+    projectId: project.id, type: 'standard', visibility: 'public', label: 'Product room', slug: `source-${randomUUID()}` } })
+  const thread = await prisma.thread.create({ data: { channelId: room.id } })
+  const messages = await Promise.all([0, 1, 2].map(index => prisma.message.create({ data: {
+    threadId: thread.id, role: 'assistant', content: `Shared product result ${index}`,
+    basisScopes: { create: { organizationId: organization.id, scopeType: 'project', scopeId: project.id } },
+  } })))
+  for (const [index, message] of messages.slice(0, 2).entries()) await grantMessageDisclosure(prisma, {
+    organizationId: organization.id, userId: user.id, messageId: message.id, expectedContent: message.content,
+    sourceActor: index === 0 ? prepared.actorContext : reader.actorContext,
+  })
+  await prisma.disclosureGrant.create({ data: { organizationId: organization.id,
+    messageId: messages[2]!.id, grantedByUserId: user.id, audienceKind: 'channel', audienceId: room.id } })
+  const subjects = messages.map(message => ({ agentId: null, messageId: message.id,
+    basis: [{ scopeType: 'project', scopeId: project.id }] }))
+  const readShares = () => resolveRoomSharedMessages(prisma, { organizationId: organization.id,
+    channelId: room.id, messages: subjects, sourceActor: reader.actorContext })
+  assert.equal((await readShares()).size, 2)
   const beforeRevocation = requests
   await prisma.uoaAssuranceCredential.update({ where: { id: proofIds[0]! }, data: { revokedAt: new Date() } })
   assert.equal((await prepared.consume(prisma, origin)).status, 'denied')
   assert.equal((await prepareSavedActorAuthority(prisma, { ...scope, origin }, admission)).decision.status, 'denied')
   assert.equal(requests, beforeRevocation)
+  assert.deepEqual([...(await readShares()).keys()], [messages[1]!.id])
+  assert.equal((await prepareSavedActorAuthority(prisma, { ...scope, origin }, undefined, reader.actorContext))
+    .decision.status, 'denied')
+  await grantMessageDisclosure(prisma, { organizationId: organization.id, userId: user.id,
+    messageId: messages[0]!.id, expectedContent: messages[0]!.content, sourceActor: reader.actorContext })
+  assert.deepEqual(new Set((await readShares()).keys()), new Set([messages[0]!.id, messages[1]!.id]))
   assert.equal(await prisma.organizationMember.count({ where: { organizationId: organization.id } }), 0)
   assert.equal(await prisma.teamMember.count({ where: { teamId: team.id } }), 0)
 })
