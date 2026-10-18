@@ -13,6 +13,7 @@ type SessionRowProps = { actions: ComputerPageActions; now: number; pending: boo
 
 const SessionRow = ({ actions, now, pending, session }: SessionRowProps) => {
   const { t } = useTranslation('computerPage')
+  const { t: commonT } = useTranslation('common')
   const words = useComputerWords()
   return (
     <Row
@@ -45,11 +46,11 @@ const SessionRow = ({ actions, now, pending, session }: SessionRowProps) => {
       </>}
     >
       {session.ticket ? (
-        <span className="block truncate text-xs text-[color:var(--tx3)]">
+        <span className="block break-words text-xs text-[color:var(--tx3)]">
           {session.ticket.href && session.ticket.title ? <>
             <Link className="text-[color:var(--lnk)] hover:underline" to={session.ticket.href}>{session.ticket.title}</Link>
-            {' · '}{t('sessions.ticketAuthor', { author: session.ticket.author })}
-          </> : t('sessions.ticketHidden', { author: session.ticket.author })}
+            {' · '}{t('sessions.ticketAuthor', { author: session.ticket.author ?? commonT('unknownUser') })}
+          </> : t('sessions.ticketHidden', { author: session.ticket.author ?? commonT('unknownUser') })}
         </span>
       ) : null}
     </Row>

@@ -79,6 +79,7 @@ const Tickets = ({ row }: { row: Row }) => {
  */
 export const ExecutorStandingAccessPanel = ({ executorId }: { executorId: string }) => {
   const { t } = useTranslation('executors')
+  const { t: commonT } = useTranslation('common')
   const query = useExecutorStandingPolicies(executorId)
   const end = useEndStandingPolicy()
   // The row stays after the dialog closes so its words do not change while it fades out.
@@ -133,7 +134,7 @@ export const ExecutorStandingAccessPanel = ({ executorId }: { executorId: string
               columns={[
                 { key: 'trigger', header: t('standing.trigger.header'), render: (row) => <div className="grid gap-1">
                   <Trigger row={row} />
-                  <span className="text-xs text-[color:var(--tx3)]">{t('standing.setUpBy', { author: row.authorName ?? t('common:unknownUser') })}</span>
+                  <span className="text-xs text-[color:var(--tx3)]">{t('standing.setUpBy', { author: row.authorName ?? commonT('unknownUser') })}</span>
                   {/* A phone keeps every fact, and End, in this one column. */}
                   <div className="grid justify-items-start gap-1 whitespace-normal text-xs text-[color:var(--tx3)] sm:hidden">
                     <span>{row.agentName ?? t('standing.agentMissing')}</span>

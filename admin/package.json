@@ -63,6 +63,7 @@
     "test:e2e:executor-pairing": "node e2e/executor-pairing/run.mjs",
     "test:e2e:epics": "node e2e/project-usability/epics.mjs",
     "test:e2e:computers-home": "node e2e/computers-home/run.mjs",
+    "test:e2e:computer-identity-labels": "node e2e/computers-home/identity-labels.mjs",
     "test:e2e:newsletter": "node e2e/newsletter/run.mjs",
     "test:e2e:computer-access": "node e2e/computers-home/access-control.mjs",
     "test:e2e:executor-detail": "node e2e/executor-detail/run.mjs",
