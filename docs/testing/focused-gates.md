@@ -531,3 +531,11 @@ zero membership mirrors and canonical live Me roles. Its call accounting separat
 assurance validation from reusable `/org/me` reads; writes and upgrades receive no
 reusable read scope. Local bootstrap/deactivation and organisation-only recovery
 remain separate cases.
+
+### Identity contract fixtures
+
+`@nessie/api` `test:identity-contracts` checks agent document access, agent policy
+and knowledge route fixtures against the explicit unbound local principal
+contract. Local principals include `uoaSub: null`; a missing identity delegate
+is not evidence that the install is local. Bound-source admission remains in
+the enterprise and live identity reader gates.

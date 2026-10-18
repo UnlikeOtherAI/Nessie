@@ -19,6 +19,7 @@ test('generic agent creation requires organization ownership before persistence'
   const prisma = {
     // No standing machine access to suspend when the agent's policy changes.
     executorStandingPolicy: { findMany: async () => [] },
+    organization: { findUnique: async () => ({ externalOrgId: null }) },
     agent: {
       create: async () => {
         createCalls += 1
@@ -49,6 +50,7 @@ test('owner agent listing never includes unbound agents from another org', async
   const prisma = {
     // No standing machine access to suspend when the agent's policy changes.
     executorStandingPolicy: { findMany: async () => [] },
+    organization: { findUnique: async () => ({ externalOrgId: null }) },
     agent: {
       findMany: async ({
         where,
@@ -81,6 +83,7 @@ test('binding cannot attach a foreign agent to a local channel', async () => {
   const prisma = {
     // No standing machine access to suspend when the agent's policy changes.
     executorStandingPolicy: { findMany: async () => [] },
+    organization: { findUnique: async () => ({ externalOrgId: null }) },
     agent: {
       findFirst: async ({
         where,
@@ -134,7 +137,7 @@ test('member cannot escalate an agent through generic toolPolicy PUT', async () 
       url: `/api/agents/${agentId}`,
     })
 
-    assert.equal(response.statusCode, 400)
+    assert.equal(response.statusCode, 400, response.body)
     assert.equal(response.json().error.code, 'TOOL_POLICY_PROTECTED_INPUT')
     assert.equal(state.updateCalls, 0)
   } finally {
@@ -150,7 +153,7 @@ test('member cannot read the paused private-agent count', async () => {
       url: '/api/agents/paused-private-count',
     })
 
-    assert.equal(response.statusCode, 403)
+    assert.equal(response.statusCode, 403, response.body)
     assert.equal(response.json().error.code, 'FORBIDDEN')
     assert.equal(
       state.pausedPrivateCountReads,
@@ -176,7 +179,7 @@ test('an entitled member may edit a team-owned agent', async () => {
       url: `/api/agents/${agentId}`,
     })
 
-    assert.equal(response.statusCode, 200)
+    assert.equal(response.statusCode, 200, response.body)
     assert.equal(state.updateCalls, 1)
   } finally {
     await state.app.close()
@@ -194,7 +197,7 @@ test('member cannot edit a shared agent somebody else stewards', async () => {
       url: `/api/agents/${agentId}`,
     })
 
-    assert.equal(response.statusCode, 403)
+    assert.equal(response.statusCode, 403, response.body)
     assert.equal(response.json().error.code, 'AGENT_EDIT_OWNER_ONLY')
     assert.equal(state.updateCalls, 0)
   } finally {
@@ -211,7 +214,7 @@ test('member cannot claim a team-owned agent through the edit route', async () =
       url: `/api/agents/${agentId}`,
     })
 
-    assert.equal(response.statusCode, 403)
+    assert.equal(response.statusCode, 403, response.body)
     assert.equal(response.json().error.code, 'AGENT_OWNERSHIP_CHANGE_FORBIDDEN')
     assert.equal(state.updateCalls, 0)
   } finally {
@@ -230,7 +233,7 @@ test('owner PUT still rejects protected toolPolicy input', async () => {
       url: `/api/agents/${agentId}`,
     })
 
-    assert.equal(response.statusCode, 400)
+    assert.equal(response.statusCode, 400, response.body)
     assert.equal(response.json().error.code, 'TOOL_POLICY_PROTECTED_INPUT')
     assert.equal(state.updateCalls, 0)
   } finally {
@@ -254,7 +257,7 @@ test('owner stale PUT preserves protected grants and provenance markers', async 
       url: `/api/agents/${agentId}`,
     })
 
-    assert.equal(response.statusCode, 200)
+    assert.equal(response.statusCode, 200, response.body)
     assert.deepEqual(response.json().data.toolPolicy, {
       [projectedPolicyKey]: true,
       [DEEP_WATER_RUN_UPDATE_TOOL_ID]: true,
@@ -280,7 +283,7 @@ test('generic create rejects explicit-grant policy input for every role', async 
         url: '/api/agents',
       })
 
-      assert.equal(response.statusCode, 400)
+      assert.equal(response.statusCode, 400, response.body)
       assert.equal(state.createCalls, 0)
     } finally {
       await state.app.close()
@@ -302,7 +305,7 @@ test('generic create rejects client-supplied parent lineage before looking up an
       url: '/api/agents',
     })
 
-    assert.equal(response.statusCode, 400)
+    assert.equal(response.statusCode, 400, response.body)
     assert.equal(
       response.json().error.code,
       'VALIDATION_ERROR',
@@ -324,7 +327,7 @@ test('generic PUT cannot edit a foreign-organization agent', async () => {
       url: `/api/agents/${foreignAgentId}`,
     })
 
-    assert.equal(response.statusCode, 404)
+    assert.equal(response.statusCode, 404, response.body)
     assert.equal(state.updateCalls, 0)
   } finally {
     await state.app.close()
@@ -348,7 +351,7 @@ test('clone keeps todosEnabled and ordinary policy while stripping protected key
       url: `/api/agents/${agentId}/clone`,
     })
 
-    assert.equal(response.statusCode, 201)
+    assert.equal(response.statusCode, 201, response.body)
     assert.equal(response.json().data.todosEnabled, true)
     assert.deepEqual(response.json().data.toolPolicy, { web_search: false })
     const cloned = [...state.agents.values()].find((agent) => agent.id !== agentId)
