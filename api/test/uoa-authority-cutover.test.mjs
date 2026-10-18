@@ -80,6 +80,12 @@ databaseTest('reviewed UOA cutover is redacted, scope bound, idempotent and pres
     const campaign = await prisma.newsletterCampaign.create({ data: { organizationId: organization.id,
       teamId: team.id, name: 'Product campaign', fromName: 'Product sender', content: {},
       status: 'sent', sendContext: publication } })
+    const newsletterReference = structuredClone(reference)
+    const newsletterEpoch = await prisma.newsletterSendAuthorityEpoch.create({ data: {
+      campaignId: campaign.id, organizationId: organization.id, teamId: team.id, userId: user.id,
+      actorContext: newsletterReference, kind: 'historical', contentRevision: 0 } })
+    await prisma.newsletterCampaign.update({ where: { id: campaign.id },
+      data: { currentSendAuthorityId: newsletterEpoch.id } })
     const scope = { organizationIds: [organization.id] }
     let report = await inventoryUoaAuthority(prisma, scope)
     assert.equal(JSON.stringify(report).includes(originalProofId), false)
@@ -93,6 +99,7 @@ databaseTest('reviewed UOA cutover is redacted, scope bound, idempotent and pres
     assert.equal(frozenPublication.originalReferencePresent, true)
     assert.match(frozenPublication.referenceDigest, /^[a-f0-9]{64}$/)
     assert.equal(JSON.stringify(report).includes(publication.teamName), false)
+    assert.equal(report.savedAuthorities.find(row => row.id === newsletterEpoch.id).kind, 'newsletter_epoch')
     const previousDigest = report.digest
     reference.actionContext.uoaIdentity.assuranceCredentialId = randomUUID()
     await prisma.disclosureGrant.update({ where: { id: disclosure.id }, data: { grantActorContext: reference } })
@@ -120,6 +127,10 @@ databaseTest('reviewed UOA cutover is redacted, scope bound, idempotent and pres
       where: { id: source.id } })).currentAuthorityEpochId, dashboardEpoch.id)
     assert.deepEqual((await prisma.newsletterCampaign.findUniqueOrThrow({
       where: { id: campaign.id } })).sendContext, publication)
+    assert.deepEqual((await prisma.newsletterSendAuthorityEpoch.findUniqueOrThrow({
+      where: { id: newsletterEpoch.id } })).actorContext, newsletterReference)
+    assert.equal((await prisma.newsletterCampaign.findUniqueOrThrow({
+      where: { id: campaign.id } })).currentSendAuthorityId, newsletterEpoch.id)
     assert.equal(result.counts.callEventsNormalized, 1)
     assert.equal(result.counts.boardIdentityLabelsCleared, 1)
     const retainedBoardIdentity = await prisma.boardSourceIdentityLink.findUniqueOrThrow({ where: { id: boardIdentity.id } })

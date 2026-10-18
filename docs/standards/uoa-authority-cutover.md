@@ -156,3 +156,9 @@ membership or sender permission. Cleanup preserves that message history. New
 publication labels use the campaign's explicit From name. An unsent historical
 source without the required original authority and sender binding stays held
 until a person reviews and authorizes it through the existing campaign report.
+
+The inventory includes every immutable newsletter send epoch as a separate
+original authority, including retired and incomplete review epochs. Cleanup
+preserves each original actor reference and the campaign's current-epoch pointer;
+it does not replace history with the current login. Attempt and review records
+retain their epoch references and immutable sender, audience and deadline pins.
