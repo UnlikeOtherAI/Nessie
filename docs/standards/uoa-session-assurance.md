@@ -266,3 +266,13 @@ prepared actor. They consume that receipt inside the write transaction and use
 its canonical organization role. Bound organizations do not require a copied
 local membership row; a serialized actor, a replacement login or an expired
 receipt cannot authorize the write.
+
+Consumer readiness is acknowledged from the Nessie deployment with
+`pnpm uoa:revocations:ready`, using its installed `UOA_REVOCATION_KEYS` keyring,
+`UOA_REVOCATION_READY_KEY_ID`, and the one-use
+`UOA_REVOCATION_READY_CHALLENGE` supplied by UOA registration. The command also
+requires the deployment's normal UOA connection/signing settings. It submits
+the domain-bound HMAC and fixed version-one receiver capabilities; it never
+prints or sends the delivery secret. A strict matching UOA acknowledgement is
+required for success. This machine operation creates no billing entitlement
+and enables no organization's SSO policy.
