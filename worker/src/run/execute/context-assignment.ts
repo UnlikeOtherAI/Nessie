@@ -25,7 +25,8 @@ export const readRunGoalAssignment = async (deps: ExecutionDependencies,
       select: { goalOwnerKind: true, goalOwnerId: true } })
     // A shared technical envelope does not activate Goal mode or create owner authority.
     if (!root.goalOwnerKind && !root.goalOwnerId) return null
-    return loadInheritedGoalAssignment(deps.prisma, payload.actorContext, context.run.id, expectedRevision)
+    return loadInheritedGoalAssignment(deps.prisma, payload.actorContext, context.run.id,
+      expectedRevision, deps.humanAuthorityAdmission)
   }
   const binding = context.run
   const { goalOwnerKind, goalOwnerId, goalRevision } = binding

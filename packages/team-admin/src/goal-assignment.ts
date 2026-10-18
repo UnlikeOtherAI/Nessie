@@ -1,3 +1,6 @@
+import { specialistHumanEntitlements } from './specialist-human-authority.js'
+import { prepareSpecialistAuthorizer, consumeSpecialistAuthorizer } from './saved-specialist-authority.js'
+import type { HumanAuthorityAdmission } from '@nessie/runtime'
 import { createHash } from 'node:crypto'
 import type { PrismaClient } from '@prisma/client'
 import { canUserReadDisclosureBasis, canUserReadRunDerivedRecord, type LiveEntitlements } from '@nessie/runtime'
@@ -48,6 +51,8 @@ export const requireGoalOwner = async (prisma: PrismaClient, context: Authorized
 export const loadGoalAssignment = async (prisma: PrismaClient, context: AuthorizedActionContext,
   owner: GoalOwner, expectedRevision?: number, sourceRevision?: number, liveEntitlements?: LiveEntitlements) => {
   const { row, viewer, threadId, agentId } = await requireGoalOwner(prisma, context, owner, false, liveEntitlements)
+  liveEntitlements ??= context.actor.actorType === 'user'
+    ? await specialistHumanEntitlements(prisma, context) : undefined
   const metadata = parseGoalMetadata(row.goalMetadata)
   if (!metadata) throw new OutcomeJobError('GOAL_NOT_FOUND', 'This work has no explicit goal', 404)
   const revision = GoalRevisionSchema.parse(metadata.revisions.at(-1))
@@ -129,12 +134,13 @@ export const admitGoalRevision = async (prisma: PrismaClient, context: Authorize
 }) => {
   if (context.actor.actorType !== 'user') throw new OutcomeJobError('GOAL_ACTOR_REQUIRED',
     'An authorized person is required')
+  const liveEntitlements = await specialistHumanEntitlements(prisma, context)
   const run = await prisma.run.findFirst({ where: { id: input.sourceRunId, threadId: input.threadId,
     agentId: input.agentId, triggerMessage: { userId: context.actor.actorId, deletedAt: null } },
   include: { triggerMessage: { include: { basisScopes: true, disclosureSources: true } }, basisScopes: true } })
   if (!run?.triggerMessage || !await canUserReadRunDerivedRecord(prisma, {
     organizationId: context.tenant.organizationId, userId: context.actor.actorId,
-    uoaIdentity: context.actionContext.uoaIdentity, runId: run.id,
+    uoaIdentity: context.actionContext.uoaIdentity, liveEntitlements, runId: run.id,
   })) throw new OutcomeJobError('GOAL_ORIGIN_INVALID', 'The authorized source request is unavailable', 403)
   const safeSpec = GoalSpecSchema.parse(JSON.parse(redactDetectedSecrets(JSON.stringify(input.spec))))
   const bytes = JSON.stringify({ originalRequest: redactDetectedSecrets(run.triggerMessage.content),
@@ -159,7 +165,7 @@ export const captureGoalAdmission = async (prisma: PrismaClient, rootRunId: stri
 
 /** Read-only child lookup through the existing durable delegation; never grants owner controls. */
 const inheritedGoalReader = async (prisma: PrismaClient, context: AuthorizedActionContext,
-  childRunId: string, archival = false) => {
+  childRunId: string, archival = false, humanAuthority?: HumanAuthorityAdmission) => {
   const child = await prisma.run.findUniqueOrThrow({ where: { id: childRunId } })
   const delegation = await prisma.agentDelegation.findFirst({ where: {
     organizationId: context.tenant.organizationId, targetAgentId: child.agentId,
@@ -192,21 +198,21 @@ const inheritedGoalReader = async (prisma: PrismaClient, context: AuthorizedActi
   if (subject(admitted) !== subject(source) || admitted.tenant.teamId !== context.tenant.teamId) {
     throw new OutcomeJobError('GOAL_NOT_FOUND', 'Inherited goal authority does not match', 404)
   }
-  // Use the caller's fresh identity material. A stored admission cannot resurrect a revoked session.
-  const reader = { ...admitted, actionContext: { ...admitted.actionContext,
-    uoaIdentity: context.actionContext.uoaIdentity } }
+  const binding = JSON.stringify([owner, metadata.admissionPayload.actorContext])
+  const prepared = await prepareSpecialistAuthorizer(prisma, admitted, binding, humanAuthority)
+  const reader = await consumeSpecialistAuthorizer(prisma, admitted, binding, prepared)
   return { reader, owner }
 }
 
 export const loadInheritedGoalAssignment = async (prisma: PrismaClient, context: AuthorizedActionContext,
-  childRunId: string, expectedRevision?: number) => {
-  const { reader, owner } = await inheritedGoalReader(prisma, context, childRunId)
+  childRunId: string, expectedRevision?: number, humanAuthority?: HumanAuthorityAdmission) => {
+  const { reader, owner } = await inheritedGoalReader(prisma, context, childRunId, false, humanAuthority)
   return loadGoalAssignment(prisma, reader, owner, expectedRevision)
 }
 
 /** Historical child reads retain the same persisted delegation and fresh caller authority. */
 export const loadInheritedArchivedGoalRevision = async (prisma: PrismaClient, context: AuthorizedActionContext,
-  childRunId: string, revision: number, expectedHash: string) => {
-  const { reader, owner } = await inheritedGoalReader(prisma, context, childRunId, true)
+  childRunId: string, revision: number, expectedHash: string, humanAuthority?: HumanAuthorityAdmission) => {
+  const { reader, owner } = await inheritedGoalReader(prisma, context, childRunId, true, humanAuthority)
   return loadArchivedGoalRevision(prisma, reader, owner, revision, expectedHash)
 }

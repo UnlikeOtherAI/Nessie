@@ -1,3 +1,4 @@
+import { prepareSpecialistAuthorizer, consumeSpecialistAuthorizer, type SpecialistAuthorityDeps } from './saved-specialist-authority.js'
 import type { PrismaClient } from '@prisma/client'
 import { buildVisibleAgentWhere } from '@nessie/db'
 import { OutcomeJobSetupProposalSchema, type AuthorizedActionContext } from '@nessie/schemas'
@@ -16,7 +17,8 @@ const assertJobSystemInvocation = async (
     throw new OutcomeJobError('OUTCOME_JOB_CLOSED', 'This job is closed.', 409)
   }
   const coordinator = await prisma.agent.findFirst({
-    where: { id: input.coordinatorAgentId, organizationId: viewer.organizationId, deletedAt: null },
+    where: { id: input.coordinatorAgentId, organizationId: viewer.organizationId, deletedAt: null,
+      OR: [{ systemManaged: true }, { AND: [buildVisibleAgentWhere(viewer)] }] },
   })
   const target = await prisma.agent.findFirst({
     where: { id: input.targetAgentId, organizationId: viewer.organizationId,
@@ -61,6 +63,7 @@ export const assertOutcomeJobSpecialistInvocation = async (
     coordinatorAgentId: string
     specialistAgentId: string
   },
+  deps: SpecialistAuthorityDeps = {},
 ) => {
   const { job, viewer } = await requireOutcomeJob(prisma, input.actorContext, input.outcomeJobId)
   if (!job.approvedSetupRevisionId || !['working', 'needs_access'].includes(job.status)) {
@@ -79,11 +82,34 @@ export const assertOutcomeJobSpecialistInvocation = async (
   if (!target || target.systemManaged || target.ownerUserId !== member.targetOwnerUserId) {
     throw new OutcomeJobError('OUTCOME_JOB_SPECIALIST_UNAVAILABLE', 'The specialist is no longer available.')
   }
-  const editor = await resolveSpecialistViewer(prisma, input.actorContext)
+  const approval = await prisma.outcomeJobSetupRevision.findUniqueOrThrow({
+    where: { id: member.setupRevisionId } })
+  if (!approval.approvedByUserId) {
+    throw new OutcomeJobError('OUTCOME_JOB_ENLISTMENT_REVOKED', 'The setup must be approved again.')
+  }
+  let original = input.actorContext
+  let prepared = deps.prepared
+  if (approval.approvedActorContext) {
+    const binding = JSON.stringify([approval.id, approval.approvedAt, approval.approvedActorContext])
+    prepared ??= '$transaction' in prisma
+      ? await prepareSpecialistAuthorizer(prisma, approval.approvedActorContext, binding,
+        deps.humanAuthority) : undefined
+    original = await consumeSpecialistAuthorizer(prisma, approval.approvedActorContext, binding,
+      prepared, deps.humanAuthority)
+    if (original.actor.actorId !== approval.approvedByUserId
+      || original.tenant.organizationId !== viewer.organizationId
+      || original.tenant.teamId !== viewer.teamId) {
+      throw new OutcomeJobError('OUTCOME_JOB_ENLISTMENT_REVOKED', 'The setup must be approved again.')
+    }
+  } else if (viewer.uoaMembershipVerified) {
+    throw new OutcomeJobError('OUTCOME_JOB_ENLISTMENT_REVOKED', 'The setup must be approved again.')
+  }
+  const editor = await resolveSpecialistViewer(prisma, original)
   const coordinator = await prisma.agent.findFirst({ where: { id: member.coordinatorAgentId,
     organizationId: viewer.organizationId, deletedAt: null } })
   if (!coordinator || (coordinator.systemManaged && coordinator.id !== job.leadAgentId)
-    || (!coordinator.systemManaged && !await editor.canEdit(coordinator))
+    || (!coordinator.systemManaged && (!await prisma.agent.findFirst({ where: {
+      id: coordinator.id, AND: [editor.where] }, select: { id: true } }) || !await editor.canEdit(coordinator)))
     || !await editor.canEdit(target)) {
     throw new OutcomeJobError('OUTCOME_JOB_ENLISTMENT_REVOKED', 'The specialist enlistment is no longer authorized.')
   }
@@ -94,7 +120,7 @@ export const assertOutcomeJobSpecialistInvocation = async (
     ? await resolveLiveProfileRoute(prisma, viewer.organizationId,
       member.routingProfileId, member.routingProfileRevisionId)
     : undefined
-  return { member, target, route }
+  return { member, target, route, prepared }
 }
 
 export const listOutcomeJobSpecialists = async (
@@ -103,6 +129,11 @@ export const listOutcomeJobSpecialists = async (
 ) => {
   const { job, viewer } = await requireOutcomeJob(prisma, input.actorContext, input.outcomeJobId)
   if (!job.approvedSetupRevisionId) return []
+  const readableCoordinator = await prisma.agent.findFirst({ where: {
+    id: input.coordinatorAgentId, organizationId: viewer.organizationId, deletedAt: null,
+    OR: [{ systemManaged: true, id: job.leadAgentId }, { AND: [buildVisibleAgentWhere(viewer)] }],
+  }, select: { id: true } })
+  if (!readableCoordinator) return []
   const members = await prisma.outcomeJobSpecialist.findMany({
     where: { outcomeJobId: job.id, setupRevisionId: job.approvedSetupRevisionId,
       coordinatorAgentId: input.coordinatorAgentId, enabled: true },
