@@ -3,13 +3,15 @@ import test from 'node:test'
 import type { PrismaClient } from '@prisma/client'
 import { listUserAlerts } from '../src/services/alerts.js'
 
-const read = (fields: Record<string, unknown>, personNames?: (ids: readonly string[]) => Promise<Map<string, string>>) => {
+const read = (
+  fields: Record<string, unknown>, personNames?: (ids: readonly string[]) => Promise<Map<string, string>>,
+) => {
   const row = {
     id: 'alert', kind: 'mention', messageId: 'card', channelId: 'room', threadId: 'thread',
     actorUserId: null, actorAgentId: null, readAt: null, createdAt: new Date(),
     isAnnouncement: false, ...fields,
   }
-  const prisma = { userAlert: {
+  const prisma = { organization: { findUnique: async () => ({ externalOrgId: null }) }, userAlert: {
     count: async () => 1,
     findMany: async ({ include }: { include: Record<string, unknown> }) => {
       assert.deepEqual(include.message, { select: {

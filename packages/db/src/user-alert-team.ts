@@ -1,0 +1,38 @@
+import type { Prisma } from '@prisma/client'
+import { approvalInTeamWhere, channelInTeamWhere, knowledgeSpaceInTeamWhere,
+  projectInTeamWhere, taskInTeamWhere, workflowInstallationInTeamWhere } from './team-scope.js'
+
+/** Resource ownership, independent of the recipient's organisation administration role. */
+export const userAlertTeamWhere = (teamId: string): Prisma.UserAlertWhereInput => ({ OR: [
+  { kind: 'mention', channel: { is: channelInTeamWhere(teamId) } },
+  { kind: 'task_assigned', task: { is: taskInTeamWhere(teamId) } },
+  { kind: 'task_set_health', taskSet: { is: { launchOrigin: { path: ['tenant', 'teamId'], equals: teamId } } } },
+  { kind: { in: ['trigger_health', 'trigger_machine_access'] }, trigger: { is: { OR: [
+    { scopeProject: { is: projectInTeamWhere(teamId) } },
+    { targetChannel: { is: channelInTeamWhere(teamId) } },
+    { agent: { is: { teamId } } },
+    { workflowInstallation: { is: workflowInstallationInTeamWhere(teamId) } },
+  ] } } },
+  { kind: { in: ['deep_crm_tools_changed', 'deep_crm_sync_health'] }, productTeamEnablement: { is: { teamId } } },
+  { kind: 'automatic_membership_health', automaticMembershipRule: { is: { teamId } } },
+  { kind: 'board_source_health', boardSource: { is: { project: { is: projectInTeamWhere(teamId) } } } },
+  { kind: 'approval_requested', approvalRequest: { is: approvalInTeamWhere(teamId) } },
+  { kind: 'workflow_run_failed', workflowRun: { is: {
+    installation: { is: workflowInstallationInTeamWhere(teamId) },
+  } } },
+  { kind: 'call_missed', call: { is: { channel: { is: channelInTeamWhere(teamId) } } } },
+  { kind: { in: ['knowledge_published', 'knowledge_shared'] }, knowledgePage: { is: {
+    space: { is: knowledgeSpaceInTeamWhere(teamId) },
+  } } },
+  { kind: 'clients_attention', commsEndpoint: { is: { teamId } } },
+  { kind: 'agent_store', agentListingVersion: { is: { listing: { is: { teamId } } } } },
+  { kind: 'agent_store', metadata: { path: ['reason'], equals: 'submitted' }, user: { superAdmin: true } },
+  { kind: { in: ['billing_attention', 'billing_funding_request'] }, billingTeamId: teamId },
+  { kind: 'budget_alert', OR: [
+    { budgetAlert: { is: { scopeType: 'organization' } } },
+    { budgetAlert: { is: { scopeType: 'team', scopeId: teamId } } },
+    { project: { is: projectInTeamWhere(teamId) } },
+  ] },
+  // These are expressly organisation/personal resources, not another team's content.
+  { kind: { in: ['team_invitation', 'sms_application_decision', 'local_inference_health'] } },
+] })
