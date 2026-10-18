@@ -479,3 +479,12 @@ It runs locally only, never in CI or the ordinary API test command.
 Saved Clients/comms and connected-mail source authority use `test:comms-source` on
 `@nessie/team-admin`, `@nessie/api` and `@nessie/worker`; see
 [the saved source authority standard](../standards/comms-source-authority.md).
+
+### Native SSO withdrawal
+
+Export an isolated migrated `DATABASE_URL` and `TZ=UTC`, then run
+`pnpm exec turbo run test:native-withdrawal --filter=@nessie/runtime --filter=@nessie/executor-manage --filter=@nessie/api --concurrency=1`.
+This verifies cumulative original-proof withdrawal, persistent owner namespace
+closes, healthy successors, offline close delivery, exact computer-owner grants,
+and binding/delivery with zero local organisation or team membership rows.
+No native bundle or UI inputs change.

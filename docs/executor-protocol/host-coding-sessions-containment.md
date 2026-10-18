@@ -270,8 +270,8 @@ that causes it (`executor-coding-session-closes.ts`):
   `20260925090000_executor_coding_session_reassigned_close_reason`)
   ([ticket-driven agents](../plans/2026-09-23-ticket-driven-agents/machine-access.md#server-side-closes)).
   A request expires after a day like every other, counted from when it was
-  written — except `machine_reassigned`, which exists for a machine that is
-  away and so waits for a report of it that shows the session done. A ticket's sessions have an owner key of their own ("Owners" in
+  written — except `machine_reassigned` and `access_revoked`, which wait for a report
+  confirming closure even while the machine is away. A ticket's sessions have an owner key of their own ("Owners" in
   [host-coding-sessions.md](host-coding-sessions.md)), so no owner-wide
   request above that is keyed without a context reaches them.
 
@@ -291,6 +291,60 @@ heartbeat carries when that report's `coding-sessions` status lists no open
 session for the owner (or not the named session), was observed more than the
 heartbeat's one-minute clock allowance after the request was made, and is not
 cut at its 32-session maximum; by any report from a daemon that fronts no
-bridge, whose close would do nothing; and by any heartbeat once it is a day
-old. A status without `codingSessions` settles nothing, because the bridge was
+bridge, whose close would do nothing; and, except for access withdrawal and machine reassignment, by any heartbeat
+once it is a day old. A status without `codingSessions` settles nothing, because the bridge was
 not asked.
+
+### Original SSO source withdrawal
+
+UOA revocation keeps the executor pairing and machine connection intact. It
+cancels commands captured from the withdrawn original proof and asks the
+executor to close only that proof's coding-session owner namespace. Ticket
+namespaces retain their exact policy/work and ticket context. A healthy
+successor proof sharing the same namespace prevents a close; cumulative
+withdrawal of the final source creates one durable request. It cannot close
+another agent's, ticket's or machine's sessions.
+
+Access-withdrawal requests remain pending until the machine confirms closure.
+New calls to that coding namespace wait for confirmation, so an old close
+cannot terminate newly started work. Other local MCP servers remain usable.
+Binding and command delivery consume the original proof under their database
+locks; current UOA membership supplies authority without local membership
+mirrors. A replacement login cannot adopt an existing binding. Ticket computer
+binding uses only the configured owner's independently prepared narrow grant,
+requires that owner to be the machine pairing owner, and preserves the selected
+team. It does not make the agent a general human actor.
+
+The original coding namespace is captured once on each new binding by migration
+`20261018022000_capture_coding_session_namespace`. Existing null captures remain
+unknown and cannot acquire a later policy's namespace. Bound legacy bridge use
+requires a new explicit computer selection; it cannot adopt a current login.
+The executor session list continues to show acknowledged-only withdrawals as
+closing even after an offline interval longer than a day.
+
+Migration `20261018023000_capture_persistent_coding_source` retains each explicit
+native grant's stable proof source and namespace independently of run/binding
+retention. A digest deduplicates repeated use of the same source in the same
+namespace. These immutable product grant rows survive run deletion, contain no
+roles, profiles or credential contents, and expire in authority with their
+original proof. They are retained with their executor for withdrawal history;
+removing the executor removes its grant rows. A new bound bridge call requires
+both its original binding capture and that exact persistent grant. No legacy
+row is reconstructed from a current account or policy.
+
+Persistent source withdrawal is terminal. Migration 661 permits only a one-way
+`withdrawnAt` transition after the owner-wide `access_revoked` request is durable.
+Heartbeat reconciliation applies the same local custody expiry rule after run
+retention; a complete later machine report acknowledges the close, and the old
+source never recreates it. A new explicit selection with a distinct healthy proof
+can establish a new source after acknowledgement. Existing pending owner closes
+are coalesced without removing history. Native bridge use also checks the exact
+original source's current custody and terminal marker.
+
+Capture and withdrawal share a sorted, exact executor/owner namespace fence.
+Revocation does not acquire the daemon executor lock after updating credentials;
+this avoids reversing daemon control's executor-before-custody lock order. Both
+binding and delivery recheck the selected executor team and run channel under the
+existing executor lock. Once persistent sources exist, changing the executor's
+pairing organisation, owner or team requires a new pairing (and new executor ID),
+so reused global agent IDs cannot carry an old team's native context across teams.

@@ -10,6 +10,7 @@
     }
   },
   "scripts": {
+    "test:native-withdrawal": "node --test --test-concurrency=1 --import tsx test/native-withdrawal-postgres.test.ts test/executor-coding-session-owner.test.ts test/executor-coding-session-closes.test.ts test/executor-human-authority.test.ts test/executor-commands.test.ts test/executor-binding-authority.test.ts",
     "test:executor-identity": "node --test --test-concurrency=1 --import tsx test/executor-viewer-access.test.ts test/executor-human-authority.test.ts test/executor-commands.test.ts test/executor-control-atomicity.test.ts test/executor-proof-revocation-postgres.test.ts test/executor-binding-authority.test.ts test/executor-lease-carry.test.ts",
     "test:executor-pairing": "node --test --test-concurrency=1 --import tsx test/executor-code-pairing.test.ts test/executor-code-expiry.test.ts test/executor-code-recovery.test.ts",
     "test:executor-cancellation": "node --test --test-concurrency=1 --import tsx test/executor-commands.test.ts test/executor-control-atomicity.test.ts",

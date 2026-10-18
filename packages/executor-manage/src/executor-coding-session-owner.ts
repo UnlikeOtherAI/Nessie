@@ -1,3 +1,4 @@
+import { persistentCodingSource, capturedExecutorSourcesWithdrawn } from '@nessie/runtime'
 import { createHash } from 'node:crypto'
 import type { Prisma, PrismaClient } from '@prisma/client'
 import {
@@ -53,6 +54,7 @@ type ExecutorOwnership = {
 
 type OwnerClient = Pick<
   PrismaClient, 'agentTicketWork' | 'executorAvailabilityCandidate' | 'executorBinding' | 'executorStandingPolicy'
+  | 'executorCodingSessionCloseRequest' | 'executorCodingSessionSource' | 'uoaAssuranceCredential'
 > | Prisma.TransactionClient
 
 export const executorCodingSessionsAllowed = (executor: ExecutorOwnership, actorUserId: string): boolean =>
@@ -143,9 +145,13 @@ export const assertExecutorMcpCallPayload = async (
   const binding = await prisma.executorBinding.findUnique({
     where: { id: bindingId },
     select: {
+      humanAuthority: true,
+      codingSessionOwnerKey: true,
       candidateHandleDigest: true,
+      executorId: true,
       capabilityRevision: { select: { descriptor: true } },
-      executor: { select: { pairingOwnerUserId: true, scopeKind: true } },
+      executor: { select: { pairingOwnerUserId: true, scopeKind: true,
+        organization: { select: { externalOrgId: true } } } },
       operationKey: true,
       standingPolicyId: true,
       ticketWorkId: true,
@@ -177,4 +183,33 @@ export const assertExecutorMcpCallPayload = async (
     operationKey: binding.operationKey,
     owner: { actorUserId: candidate.actorUserId, agentId: candidate.agentId, ...(contextId ? { contextId } : {}) },
   }, payload)
+  const server = isRecord(payload.args) ? payload.args.server : null
+  const expectedKey = executorCodingSessionOwnerKey(binding.executorId, { actorUserId: candidate.actorUserId,
+    agentId: candidate.agentId, ...(contextId ? { contextId } : {}) })
+  if (binding.operationKey === 'mcp.call' && codingSessionsServer !== null && server === codingSessionsServer
+    && (binding.codingSessionOwnerKey && binding.codingSessionOwnerKey !== expectedKey
+      || binding.executor.organization.externalOrgId && !binding.codingSessionOwnerKey)) {
+    throw new ExecutorError(EXECUTOR_ERROR_CODES.BINDING_FENCED,
+      'The original coding-session namespace is unavailable. Select the computer again.')
+  }
+  if (binding.operationKey === 'mcp.call' && codingSessionsServer !== null && server === codingSessionsServer
+    && binding.executor.organization.externalOrgId) {
+    const source = persistentCodingSource(binding.humanAuthority)
+    if (!source || !await prisma.executorCodingSessionSource.findFirst({ where: {
+      executorId: binding.executorId, ownerKey: expectedKey, sourceDigest: source.sourceDigest, withdrawnAt: null },
+    select: { id: true } })
+      || await capturedExecutorSourcesWithdrawn(prisma, [{ humanAuthority: binding.humanAuthority }], new Date())) {
+      throw new ExecutorError(EXECUTOR_ERROR_CODES.BINDING_FENCED,
+        'The original persistent coding source is unavailable. Select the computer again.')
+    }
+  }
+  if (binding.operationKey === 'mcp.call' && codingSessionsServer !== null && server === codingSessionsServer
+    && await prisma.executorCodingSessionCloseRequest.findFirst({ where: {
+      executorId: binding.executorId, resolvedAt: null, reason: 'access_revoked',
+      ownerKey: executorCodingSessionOwnerKey(binding.executorId, { actorUserId: candidate.actorUserId,
+        agentId: candidate.agentId, ...(contextId ? { contextId } : {}) }),
+    }, select: { id: true } })) {
+    throw new ExecutorError(EXECUTOR_ERROR_CODES.BINDING_FENCED,
+      'The machine must confirm the withdrawn coding sessions are closed before this namespace can be used again.')
+  }
 }

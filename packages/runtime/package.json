@@ -30,6 +30,7 @@
     }
   },
   "scripts": {
+    "test:native-withdrawal": "node --test --test-concurrency=1 --import tsx test/uoa-executor-source-revocation-postgres.test.ts test/private-ticket-owner-grant.test.ts",
     "test:enterprise-sso": "node --test --test-concurrency=1 --import tsx test/uoa-live-cache.test.ts test/uoa-self-profile.test.ts test/uoa-principal-reference.test.ts test/uoa-assurance-custody.test.ts test/uoa-org-me.test.ts test/uoa-revocation-signature.test.ts test/uoa-revocation-postgres.test.ts test/uoa-delegation-revocation-postgres.test.ts test/uoa-executor-source-revocation-postgres.test.ts test/uoa-revocation-feed-postgres.test.ts test/uoa-human-admission.test.ts test/private-ticket-owner-grant.test.ts test/uoa-human-admission-postgres.test.ts test/uoa-live-entitlements.test.ts test/actor-human-authority.test.ts test/uoa-revocation-readiness.test.ts test/saved-actor-authority-postgres.test.ts",
     "test:scheduled-messages": "node --test --test-concurrency=1 --import tsx test/tool-catalog.test.ts test/tool-catalog-dynamic.test.ts test/tool-catalog-search.test.ts",
     "test:menu-loading": "node --test --test-concurrency=1 --import tsx test/uoa-org-me.test.ts test/uoa-live-entitlements.test.ts",

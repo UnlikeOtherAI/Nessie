@@ -347,7 +347,7 @@ export const confirmExecutorWorkspacePromotion = async (
       )
     }
     const binding = await bindExecutorCandidateInTransaction(tx, {
-      actorUserId,
+      actorContext, actorUserId,
       candidateHandle: input.candidateHandle,
       operationKey: 'workspace.promote',
       runId: promotion.runId,
@@ -384,7 +384,7 @@ export const confirmExecutorWorkspacePromotion = async (
       select: { id: true },
     })
     await createExecutorCommand(tx, {
-      bindingId: binding.bindingId,
+      actorContext, bindingId: binding.bindingId,
       commandId,
       encryptionSecret: input.encryptionSecret,
       expiresAt: new Date(startedAt.getTime() + PROMOTION_COMMAND_TTL_MS),

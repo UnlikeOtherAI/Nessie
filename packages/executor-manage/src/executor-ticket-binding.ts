@@ -1,4 +1,6 @@
 import { projectOwningTeamId } from '@nessie/db'
+import { preparePrivateTicketComputerOwner, consumePrivateTicketOwnerGrant,
+  privateTicketOwnerGrantForActor } from '@nessie/runtime'
 import type { Prisma, PrismaClient } from '@prisma/client'
 import {
   AuthorizedActionContextSchema, TICKET_WORK_PURPOSE, TicketWorkKickoffMetadataSchema,
@@ -23,7 +25,7 @@ export const resolveTicketMachineWork = async (
       where: { id: workId },
       select: {
         id: true, policyId: true, agentId: true, organizationId: true, projectId: true,
-        status: true, taskId: true, threadId: true,
+        status: true, taskId: true, threadId: true, ownerOrigin: true,
         trigger: { select: { enabled: true, status: true, agentId: true } },
       },
     }),
@@ -81,7 +83,12 @@ export const bindTicketExecutors = async (
   const operationKeys = [...EXECUTOR_LOCAL_APPS_OPERATION_KEYS]
   for (const machine of machines) {
     if (await prisma.executorBinding.count({ where: { runId: input.runId, executorId: machine.id } })) continue
-    const owner = AuthorizedActionContextSchema.parse({
+    const organization = await prisma.organization.findUnique({ where: { id: work.organizationId },
+      select: { externalOrgId: true } })
+    const originalOwner = await preparePrivateTicketComputerOwner(actor, machine.pairingOwnerUserId, work.ownerOrigin)
+    if (organization?.externalOrgId && (!originalOwner
+      || originalOwner.tenant.teamId !== await projectOwningTeamId(prisma, work.projectId))) continue
+    const owner = originalOwner ?? AuthorizedActionContextSchema.parse({
       actor: { actorType: 'user', actorId: machine.pairingOwnerUserId },
       tenant: { organizationId: work.organizationId,
         teamId: await projectOwningTeamId(prisma, work.projectId) ?? undefined },
@@ -95,11 +102,20 @@ export const bindTicketExecutors = async (
         operationKeys.every((key) => entry.operationKeys.includes(key)))
       if (!candidate) continue
       await prisma.$transaction(async (tx) => {
+        if (organization?.externalOrgId) {
+          const current = await consumePrivateTicketOwnerGrant(tx, privateTicketOwnerGrantForActor(actor), {
+            ownerUserId: machine.pairingOwnerUserId, organizationId: work.organizationId, teamId: owner.tenant.teamId!,
+          })
+          if (current.status !== 'allowed') throw new ExecutorError(
+            EXECUTOR_ERROR_CODES.BINDING_FENCED, 'The original computer owner proof is no longer live.')
+        }
         await tx.executorAvailabilityCandidate.update({
           where: { handleDigest: executorCandidateHandleDigest(candidate.handle) }, data: { runId: input.runId },
         })
         const bindings = await bindExecutorCandidateBundleInTransaction(tx, {
-          actorUserId: machine.pairingOwnerUserId, candidateHandle: candidate.handle, operationKeys,
+          actorUserId: machine.pairingOwnerUserId, actorContext: owner,
+          codingSessionContextId: ticketWorkCodingSessionContext(work.policyId ?? work.id, work.taskId),
+          candidateHandle: candidate.handle, operationKeys,
           runId: input.runId, systemKickoff: { messageId: work.messageId },
         })
         await assertTicketMachineBindingCurrent(tx, {

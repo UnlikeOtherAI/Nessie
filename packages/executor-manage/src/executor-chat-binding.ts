@@ -60,7 +60,7 @@ export const bindChatExecutors = async (
     if (!operationKeys.every((key) => candidate.operationKeys.includes(key))) continue
     try {
       await prisma.$transaction((tx) => bindExecutorCandidateBundleInTransaction(tx, {
-        actorUserId: userId, candidateHandle: candidate.handle, operationKeys, runId,
+        actorContext: actor, actorUserId: userId, candidateHandle: candidate.handle, operationKeys, runId,
       }))
       bound = true
     } catch (error) {

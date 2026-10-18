@@ -9,6 +9,13 @@ export const captureHumanAuthorityReference = (actor: AuthorizedActionContext): 
     tenant: { organizationId: actor.tenant.organizationId,
       ...(actor.tenant.teamId ? { teamId: actor.tenant.teamId } : {}) },
     actionContext: { requestId: actor.actionContext.requestId,
+      ...(actor.actionContext.authorizerOrigin ? { authorizerOrigin: {
+        organizationId: actor.actionContext.authorizerOrigin.organizationId,
+        teamId: actor.actionContext.authorizerOrigin.teamId,
+        userId: actor.actionContext.authorizerOrigin.userId,
+        ...(actor.actionContext.authorizerOrigin.uoaIdentity
+          ? { uoaIdentity: { ...actor.actionContext.authorizerOrigin.uoaIdentity } } : {}),
+      } } : {}),
       ...(actor.actionContext.effectiveUserId ? { effectiveUserId: actor.actionContext.effectiveUserId } : {}),
       ...(identity ? { uoaIdentity: { subject: identity.subject, organizationId: identity.organizationId,
         teamId: identity.teamId, tokenVersion: identity.tokenVersion,
