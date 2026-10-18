@@ -142,7 +142,7 @@ export const registerSmsTeamAgentRoutes = (app: FastifyInstance, context: SmsAdm
       await setCommsEndpointAgentAccess(deps.prisma, {
         organizationId: actor.tenant.organizationId, endpointId: allocation.endpointId,
         agentId: body.agentId ?? actor.actor.actorId, mode: body.agentId ? body.mode : null,
-        actorUserId: actor.actor.actorId, authorize, replaceResponder: true,
+        actorUserId: actor.actor.actorId, sourceActor: actor, authorize, replaceResponder: true,
         beforeEndpointLock: async (tx) => { await lockSmsNumber(tx, params.id) },
       })
       if (prepaid) {

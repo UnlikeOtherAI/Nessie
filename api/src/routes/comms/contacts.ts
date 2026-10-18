@@ -76,6 +76,7 @@ export const registerCommsContactRoutes = (
     resolveRecordProvider?: typeof resolveCrmRecordProvider } = {},
 ): void => {
   const contacts = createContactServiceDeps({
+    sourceAuthority: { humanAuthority: deps.humanAuthority, assuranceResolver: deps.uoaAssuranceResolver },
     personDisplays:deps.personDisplays,
     prisma: deps.prisma,
     encryptionKeyRing: deps.encryptionKeyRing,

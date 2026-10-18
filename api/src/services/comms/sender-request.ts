@@ -2,7 +2,8 @@ import type { PrismaClient } from '@prisma/client'
 import { z } from 'zod'
 import { CommsSenderRequestSchema, ClientsEmailRequestSchema, PERSON_MESSAGE_AUTHORSHIP,
   detectSecrets, parseAgentId, type AuthorizedActionContext } from '@nessie/schemas'
-import { authorizeCommsMailboxAgent, bindCommsRoomAgent, ensureCommsConversationThread,
+import { prepareCommsMailboxAgentAuthority, type CommsSourceAuthorityDeps,
+  bindCommsRoomAgent, ensureCommsConversationThread,
   findChannelResponder } from '@nessie/team-admin'
 import { loadCommsSenderScope } from './sender-scope.js'
 import { loadCommsConversationAccess } from './access.js'
@@ -18,6 +19,7 @@ export const requestCommsSenderReply = async (
   prisma: PrismaClient, actor: AuthorizedActionContext, anchorId: string, identityId: string,
   input: z.infer<typeof CommsSenderRequestSchema>,
   identityDirectory?: import('../uoa-identity-directory.js').UoaIdentityDirectory,
+  sourceAuthority: CommsSourceAuthorityDeps = {},
 ) => {
   const scope = await loadCommsSenderScope(prisma, actor, anchorId, identityId, input.endpointId)
   if (!scope) return null
@@ -68,7 +70,9 @@ export const requestCommsSenderReply = async (
   const responder = await findChannelResponder(prisma, workingEndpointId)
   if (!responder) refuse('NO_RESPONDER', 'Choose an agent on this email channel first.')
   const agentId = responder!.agentId
-  for (const endpointId of endpointIds) if (!await authorizeCommsMailboxAgent(prisma, { endpointId, agentId })) {
+  const authorities = await Promise.all(endpointIds.map(endpointId =>
+    prepareCommsMailboxAgentAuthority(prisma, { endpointId, agentId }, sourceAuthority)))
+  for (const authority of authorities) if (await authority(prisma) !== 'allowed') {
     refuse('AGENT_SOURCE_UNAVAILABLE', 'This agent cannot read every selected mailbox. Select emails from an available mailbox.')
   }
   const oldest = await prisma.commsConversation.findFirstOrThrow({ where: { AND: [scope.where,
@@ -88,6 +92,9 @@ export const requestCommsSenderReply = async (
     await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${endpoint.id}))`
     if ((await findChannelResponder(tx, endpoint.id))?.agentId !== agentId)
       refuse('AGENT_CHANGED', 'The channel agent changed.')
+    for (const authority of authorities) if (await authority(tx) !== 'allowed') {
+      refuse('AGENT_SOURCE_UNAVAILABLE', 'The agent’s channel access changed. Try again.')
+    }
     const current = await tx.commsConversation.findUniqueOrThrow({ where: { id: oldest.id } })
     const result = await ensureCommsConversationThread(tx, { conversation: current, endpoint, agentId,
       customerLabel: scope.identity.senderKey })

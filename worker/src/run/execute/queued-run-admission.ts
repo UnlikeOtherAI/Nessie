@@ -25,8 +25,8 @@ export const revalidateQueuedRunAdmission = async (
 ): Promise<'admitted' | 'cancelled'> => {
   if (await revalidateEmailRunAdmission(prisma, context, payload) === 'cancelled') return 'cancelled'
   if (await revalidateScheduledTriggerRunAdmission(prisma, context, humanAuthorityAdmission) === 'cancelled') return 'cancelled'
-  if (await revalidateClientsReplyRunAdmission(prisma, context, payload) === 'cancelled') return 'cancelled'
+  if (await revalidateClientsReplyRunAdmission(prisma, context, payload, humanAuthorityAdmission) === 'cancelled') return 'cancelled'
   if (await revalidateMailArrivalRun(prisma, { ...context.run,
-    agentId: context.agent.id, organizationId: context.channel.organizationId }) === 'cancelled') return 'cancelled'
+    agentId: context.agent.id, organizationId: context.channel.organizationId }, humanAuthorityAdmission) === 'cancelled') return 'cancelled'
   return revalidateInternalEventRunAdmission(prisma, context, payload)
 }

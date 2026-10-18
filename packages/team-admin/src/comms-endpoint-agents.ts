@@ -1,15 +1,17 @@
 import { Prisma, type PrismaClient } from '@prisma/client'
 import { buildVisibleAgentWhere } from '@nessie/db'
 import type {
+  AuthorizedActionContext,
   CommsAgentMode,
   CommsEndpointAgentCandidates,
   CommsEndpointAgents,
 } from '@nessie/schemas'
 
+import { prepareCommsAgentEndpointAuthority } from './comms-agent-endpoint-authority.js'
+import { captureCommsSourceAuthority, CommsSourceAuthorityError, type CommsSourceAuthorityDeps } from './comms-source-authority.js'
 import { authorizeCommsEndpointReader } from './comms-endpoint-monitor.js'
-import { authorizeCommsMailboxAgent } from './comms-mailbox-agent-authority.js'
 import { isChannelBindableAgent } from './agent-record.js'
-import { commsAgentRoleAuthorized, COMMS_RESPONDER_MODES, isCommsResponderMode } from './comms-channel-responder.js'
+import { COMMS_RESPONDER_MODES, isCommsResponderMode } from './comms-channel-responder.js'
 import { bindCommsRoomAgent, ensureCommsEndpointRoom, unbindCommsRoomAgents } from './comms-endpoint-room.js'
 import { advanceCommsEndpointFences } from './comms-reply-admission.js'
 import { listCommsQuestionChannels } from './comms-question-target.js'
@@ -100,6 +102,7 @@ export const setCommsEndpointAgentAccess = async (
     /** `null` removes the agent. */
     mode: CommsAgentMode | null
     actorUserId: string
+    sourceActor?: AuthorizedActionContext
     /** Omission preserves the saved target; null disables project questions. */
     questionChannelId?: string | null
     /** A provider-specific manager proof, refreshed under the existing endpoint fence. */
@@ -207,15 +210,18 @@ export const setCommsEndpointAgentAccess = async (
         throw new CommsEndpointAgentError('AGENT_NOT_ELIGIBLE', 'Choose a project channel this agent belongs to.')
       }
       const questionTarget = input.questionChannelId !== undefined ? { questionChannelId: input.questionChannelId } : {}
+      const authorizationOrigin = await captureCommsSourceAuthority(tx, {
+        organizationId: input.organizationId, teamId: endpoint.teamId, userId: input.actorUserId,
+      }, input.sourceActor)
       await tx.commsEndpointAgentAccess.upsert({
         where: key,
         create: {
           organizationId: input.organizationId, endpointId: endpoint.id, agentId: input.agentId,
-          mode: input.mode, grantedByUserId: input.actorUserId,
+          mode: input.mode, grantedByUserId: input.actorUserId, authorizationOrigin,
           ...questionTarget,
         },
         // Saving a role re-authorizes it: the grantor is whoever saved it last.
-        update: { mode: input.mode, grantedByUserId: input.actorUserId,
+        update: { mode: input.mode, grantedByUserId: input.actorUserId, authorizationOrigin,
           questionRevision: { increment: 1 }, ...questionTarget },
       })
       await bindCommsRoomAgent(tx, { channelId: room.id, agentId: input.agentId })
@@ -237,6 +243,7 @@ export const setCommsEndpointAgentAccess = async (
 export const listCommsEndpointAgents = async (
   prisma: PrismaClient,
   input: { organizationId: string; endpointId: string; viewerUserId?: string },
+  deps: CommsSourceAuthorityDeps = {},
 ): Promise<CommsEndpointAgents> => {
   const endpoint = await prisma.commsEndpoint.findFirst({
     where: { id: input.endpointId, organizationId: input.organizationId },
@@ -262,11 +269,17 @@ export const listCommsEndpointAgents = async (
     questionChannels: endpoint?.provider === 'email' && input.viewerUserId
       ? await listCommsQuestionChannels(prisma, { organizationId: input.organizationId, teamId: endpoint.teamId,
         agentId: row.agentId, userId: input.viewerUserId }) : [],
-    authorized: endpoint?.provider === 'email'
-      ? await authorizeCommsMailboxAgent(prisma, { endpointId: input.endpointId, agentId: row.agentId })
-      : await commsAgentRoleAuthorized(prisma, {
-      endpointId: input.endpointId, grantedByUserId: row.grantedByUserId, organizationId: input.organizationId,
-    }),
+    authorized: await (async () => {
+      if (!endpoint) return false
+      try {
+        const authority = await prepareCommsAgentEndpointAuthority(prisma, { endpointId: input.endpointId,
+          organizationId: input.organizationId, teamId: endpoint.teamId, agentId: row.agentId }, deps)
+        return await authority(prisma)
+      } catch (error) {
+        if (error instanceof CommsSourceAuthorityError && error.status === 'denied') return false
+        throw error
+      }
+    })(),
   })))
   return { agents, roomChannelId: endpoint?.roomChannelId ?? null }
 }

@@ -12,8 +12,8 @@ import {
   type CommsEndpointSyncJobPayload,
 } from '@nessie/schemas'
 import {
-  authorizeCommsEndpointMonitor,
-  commsMailboxAgentAuthority,
+  prepareCommsEndpointMonitor, CommsSourceAuthorityError,
+  prepareCommsMailboxAgentAuthority,
   findChannelResponder,
   CommsMailboxReadAuthorizationError,
   CommsMailboxReadUnavailableError,
@@ -23,10 +23,12 @@ import {
   syncCommsMailboxEndpoint,
 } from '@nessie/team-admin'
 
-import { queueClientsReplyRun } from './clients-reply-run.js'
+import { queueClientsReplyRun, prepareClientsReplyAuthority } from './clients-reply-run.js'
 
 type SyncDeps = {
   prisma: PrismaClient
+  humanAuthorityAdmission?: import('@nessie/runtime').HumanAuthorityAdmission
+  assuranceResolver?: import('@nessie/runtime').UoaAssuranceResolver
   realtimeTransport: Pick<import('@nessie/runtime').PgRealtimeTransport, 'publishWs'>
   encryptionSecret: Parameters<typeof syncCommsMailboxEndpoint>[2]['encryptionSecret']
   threadTokenSecret?: string
@@ -93,6 +95,7 @@ export const syncEnrolledCommsEndpoint = async (
   // of the selected wake, while a revoked folder choice stops before body reads.
   if (payload.folder && resolveMailAutomationAction(endpoint.mailboxConnection?.mailAutomationSettings,
     endpoint.teamId, [payload.folder], { automationExcluded: payload.automationExcluded }) === 'none') return
+  let replyAuthority: Awaited<ReturnType<typeof prepareClientsReplyAuthority>> | undefined
   let authorizedResponder: { agentId: string; grantorUserId: string } | null = null
   try {
     const result = await (deps.syncMailbox ?? syncCommsMailboxEndpoint)(deps.prisma, {
@@ -110,22 +113,30 @@ export const syncEnrolledCommsEndpoint = async (
       onEligibleInbound: async (tx, arrival) => {
         const current = await findChannelResponder(tx, endpoint.id)
         if (current && authorizedResponder && current.agentId === authorizedResponder.agentId
-          && current.grantorUserId === authorizedResponder.grantorUserId) await queueClientsReplyRun(tx, arrival)
+          && current.grantorUserId === authorizedResponder.grantorUserId) {
+          await queueClientsReplyRun(tx, arrival, { authority: replyAuthority })
+        }
       },
       encryptionSecret: deps.encryptionSecret,
       threadTokenSecret: deps.threadTokenSecret,
       authorizeRead: async () => {
-        const monitor = await authorizeCommsEndpointMonitor(
-          deps.prisma, endpoint.id, monitorUserId, deps.resolveEntitlements,
-        )
+        try {
+        const sourceDeps = { humanAuthority: deps.humanAuthorityAdmission, assuranceResolver: deps.assuranceResolver }
+        const monitor = await (await prepareCommsEndpointMonitor(deps.prisma, endpoint.id, sourceDeps))(deps.prisma)
         if (monitor !== 'allowed') return monitor
         const responder = await findChannelResponder(deps.prisma, endpoint.id)
-        const authority = responder ? await commsMailboxAgentAuthority(deps.prisma, {
+        const authority = responder ? await (await prepareCommsMailboxAgentAuthority(deps.prisma, {
           endpointId: endpoint.id, agentId: responder.agentId, sending: true,
-        }) : 'denied'
+        }, sourceDeps))(deps.prisma) : 'denied'
         authorizedResponder = authority === 'allowed' ? responder : null
+        replyAuthority = authorizedResponder
+          ? await prepareClientsReplyAuthority(deps.prisma, endpoint.id, sourceDeps) : undefined
         // Keep the receipt job retryable if the delegation authority could not be read.
         return authority === 'unavailable' ? 'unavailable' : 'allowed'
+        } catch (error) {
+          if (error instanceof CommsSourceAuthorityError) return error.status
+          throw error
+        }
       },
     })
     if (result.importedThreads > 0 || result.importedMessages > 0 || result.createdIdentityIds.length > 0) {

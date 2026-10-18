@@ -57,7 +57,8 @@
     "test:chatgpt-backend": "node --test --test-concurrency=1 --import tsx test/conversation-title-source.test.ts",
     "test:live-identity-readers": "node --test --test-concurrency=1 --import tsx test/private-identifier-authority.test.ts test/live-person-display.test.ts",
     "test:personal-inference": "node --test --test-concurrency=1 --import tsx test/personal-inference-original-proof-postgres.test.ts",
-    "test:specialist-authority": "node --test --test-concurrency=1 --import tsx test/specialist-original-authority-postgres.test.ts test/agent-specialists-db.test.ts test/outcome-jobs-db.test.ts test/outcome-job-save-team-db.test.ts test/outcome-job-presenter-db.test.ts"
+    "test:specialist-authority": "node --test --test-concurrency=1 --import tsx test/specialist-original-authority-postgres.test.ts test/agent-specialists-db.test.ts test/outcome-jobs-db.test.ts test/outcome-job-save-team-db.test.ts test/outcome-job-presenter-db.test.ts",
+    "test:comms-source": "node --test --test-concurrency=1 --import tsx test/comms-saved-source-postgres.test.ts test/comms-agent-endpoint-authority.test.ts test/mail-event-authority.test.ts test/comms-endpoint-agents-db.test.ts test/private-mailbox-transfer-db.test.ts"
   },
   "dependencies": {
     "@unlikeotherai/billing-statement-protocol": "workspace:*",

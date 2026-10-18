@@ -475,3 +475,7 @@ The board-source callback origin correction also has a local headless check:
 loopback API/admin origins and the real callback renderer at 390/1280, proving
 exact opener delivery, the fixed Accounts return and missing-origin refusal.
 It runs locally only, never in CI or the ordinary API test command.
+
+Saved Clients/comms and connected-mail source authority use `test:comms-source` on
+`@nessie/team-admin`, `@nessie/api` and `@nessie/worker`; see
+[the saved source authority standard](../standards/comms-source-authority.md).

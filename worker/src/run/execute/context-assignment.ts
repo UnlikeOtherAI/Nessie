@@ -98,7 +98,7 @@ export const inheritProtectedRunContext = async (deps: ExecutionDependencies,
       && await admitsFreshQuestionRecoveryContext(deps.prisma, payload, {
       runId: context.run.id, agentId: context.agent.id, threadId: context.run.threadId,
       organizationId: context.channel.organizationId, parentRunId: parentId,
-    })) return null
+    }, { humanAuthority: deps.humanAuthorityAdmission, assuranceResolver: deps.uoaAssuranceResolver })) return null
     if (await isUnstartedLocalRestart(deps, payload, context, parentId)) return null
     throw new ContextDurabilityError('Required parent assignment manifest is unavailable')
   }

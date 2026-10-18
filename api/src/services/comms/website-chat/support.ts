@@ -170,7 +170,7 @@ export const enableWebsiteChatSupport = async (
       endpointId,
       agentId: agent.id,
       mode: 'auto',
-      actorUserId: actor.actor.actorId,
+      actorUserId: actor.actor.actorId, sourceActor: actor,
     })
   }
   return { agentId: agent.id, name: agent.name, mode: 'auto' }

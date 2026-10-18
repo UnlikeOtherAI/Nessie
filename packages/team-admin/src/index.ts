@@ -531,3 +531,11 @@ export * from './board-source-authority.js'
 export { boardSourceResultAuthorityFor, consumeBoardSourceResultAuthority,
   type BoardSourceResultAuthority } from './board-source-result-authority.js'
 export * from './board-source-connection-scope.js'
+
+export { captureCommsSourceAuthority, prepareCommsSourceAuthority, CommsSourceAuthorityError,
+  type CommsSourceAuthorityDeps } from './comms-source-authority.js'
+export { prepareCommsEndpointMonitor } from './comms-endpoint-monitor.js'
+export { readCommsEndpointAuthorityBinding, parseCommsEndpointAuthorityBinding,
+  matchesCommsEndpointAuthorityBinding, commsEndpointAuthorityBindingAllowed,
+  type CommsEndpointAuthorityBinding } from './comms-endpoint-authority-binding.js'
+export { readCommsQuestionAuthoritySource, commsQuestionAuthoritySource } from './comms-question-authority-source.js'

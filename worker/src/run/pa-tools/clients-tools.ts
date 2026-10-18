@@ -1,3 +1,4 @@
+import { readClientsRunAuthorityBinding } from '../../control/clients-run-authority-binding.js'
 import { createMetaGraphClient, readMetaAppConfig, type MetaGraphClient } from '@nessie/comms-meta'
 import {
   CLIENTS_AGENT_REPLY_CAPS,
@@ -7,20 +8,18 @@ import {
 } from '@nessie/schemas'
 import {
   COMMS_HANDOVER_REASON_MAX,
-  authorizeCommsMailboxAgent,
+  prepareCommsAgentEndpointAuthority,
   sendCommsMailboxReply,
   CommsMailboxReplyError,
   CommsMetaReplyError,
   CommsWebReplyError,
-  commsAgentRoleAuthorized,
   hasOpenCommsQuestion,
-  findAgentChannelRole,
   handOverCommsConversation,
   pauseCommsConversationAutomation,
   sendCommsMetaReply,
   sendCommsWebReply,
   type AgentClientChannel,
-  sendCommsSmsReply, smsReplyDependencies, resolveCommsSmsRuntime, SmsDomainError, smsAgentGrantAuthorized,
+  sendCommsSmsReply, smsReplyDependencies, resolveCommsSmsRuntime, SmsDomainError,
   smsAgentPrepaidAuthority,
 } from '@nessie/team-admin'
 import { z } from 'zod'
@@ -141,16 +140,16 @@ export const roleStillAuthorized = async (
   context: BuiltinToolRuntimeContext,
   channel: AgentClientChannel,
 ): Promise<boolean> => {
-  const role = await findAgentChannelRole(context.prisma, { endpointId: channel.endpointId, agentId: context.agentId })
-  if (channel.provider === 'email') return role !== null && authorizeCommsMailboxAgent(context.prisma, {
-    endpointId: channel.endpointId, agentId: context.agentId, sending: true,
-  })
-  const authorize = channel.provider === 'sms' ? smsAgentGrantAuthorized : commsAgentRoleAuthorized
-  return role !== null && authorize(context.prisma, {
-    endpointId: channel.endpointId,
-    grantedByUserId: role.grantorUserId,
-    organizationId: context.channel.organizationId,
-  })
+  const teamId = context.actorContext.tenant.teamId ?? context.actorContext.actionContext.teamId
+  if (!teamId) return false
+  const binding = context.actorContext.actionContext.purpose === CLIENTS_REPLY_PURPOSE
+    ? await readClientsRunAuthorityBinding(context.prisma, { runId: context.run.id, agentId: context.agentId,
+      organizationId: context.channel.organizationId, threadId: context.run.threadId }) : undefined
+  const authority = await prepareCommsAgentEndpointAuthority(context.prisma, {
+    endpointId: channel.endpointId, agentId: context.agentId,
+    organizationId: context.channel.organizationId, teamId, sending: true, expectedBinding: binding,
+  }, { humanAuthority: context.humanAuthorityAdmission, assuranceResolver: context.uoaAssuranceResolver })
+  return authority(context.prisma)
 }
 
 /** The token still names the conversation as it is now: revision, fence and newest customer message. */
@@ -238,8 +237,14 @@ export const runClientsReplyTool = async (
   }
   const files = await loadRunEmailAttachments(context, args.attachmentIds)
   try {
+    const expectedAuthority = context.actorContext.actionContext.purpose === CLIENTS_REPLY_PURPOSE
+      ? await readClientsRunAuthorityBinding(context.prisma, { runId: context.run.id, agentId: context.agentId,
+        organizationId: context.channel.organizationId, threadId: context.run.threadId }) : undefined
     const replyInput = {
+      expectedAuthority,
       files,
+      sourceAuthority: { humanAuthority: context.humanAuthorityAdmission,
+        assuranceResolver: context.uoaAssuranceResolver },
       organizationId: context.channel.organizationId,
       conversationId: token.c,
       streamId: token.s,

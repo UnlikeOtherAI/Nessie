@@ -1,6 +1,6 @@
 import { Prisma, type PrismaClient } from '@prisma/client'
 import { CLIENTS_REPLY_PURPOSE, type RunExecuteJobPayload } from '@nessie/schemas'
-import { prepareCommsQuestionReplyAuthority } from '@nessie/team-admin'
+import { prepareCommsQuestionReplyAuthority, type CommsSourceAuthorityDeps } from '@nessie/team-admin'
 
 export const QUESTION_RECOVERY_MANIFEST_FAILURE = 'Required parent assignment manifest is unavailable'
 
@@ -31,7 +31,7 @@ export const findEmptyQuestionFailure = async (prisma: Pick<PrismaClient, 'run' 
 /** A server-owned Clients recovery starts from the released answer, not a nonexistent parent transcript. */
 export const admitsFreshQuestionRecoveryContext = async (prisma: PrismaClient,
   payload: RunExecuteJobPayload, input: { runId: string; agentId: string; threadId: string;
-    organizationId: string; parentRunId: string }): Promise<boolean> => {
+    organizationId: string; parentRunId: string }, deps: CommsSourceAuthorityDeps = {}): Promise<boolean> => {
   if (payload.actorContext?.actionContext.purpose !== CLIENTS_REPLY_PURPOSE || payload.interactive === true
     || payload.actorContext.actor.actorType !== 'agent' || payload.actorContext.actor.actorId !== input.agentId
     || payload.actorContext.actionContext.effectiveUserId || payload.runId !== input.runId
@@ -54,6 +54,6 @@ export const admitsFreshQuestionRecoveryContext = async (prisma: PrismaClient,
     ...input, purpose: CLIENTS_REPLY_PURPOSE, conversationId: question.conversationId,
     receipt: { c: question.conversationId, s: question.streamId, m: question.inboundMessageId,
       r: question.conversationRevision + 1, f: question.sendFenceRevision + 1 },
-  })
+  }, deps)
   return authority ? prisma.$transaction(tx => authority(tx)) : false
 }

@@ -1,10 +1,12 @@
+import { CLIENTS_REPLY_PURPOSE } from '@nessie/schemas'
+import { readClientsRunAuthorityBinding } from '../../control/clients-run-authority-binding.js'
 import { toolPersonReader } from '../person-displays.js'
 import { randomBytes } from 'node:crypto'
 
 import { CommsMessageAttachmentSchema, type CommsConversationState, type ClientsEmailReplyCoverage } from '@nessie/schemas'
 import {
   COMMS_ATTACHMENT_LABELS,
-  authorizeCommsMailboxAgent,
+  prepareCommsAgentEndpointAuthority, CommsSourceAuthorityError,
   commsReplyWindow,
   listAgentClientChannels,
   readCommsEmailCoverage,
@@ -63,11 +65,20 @@ export const agentClientChannels = async (context: BuiltinToolRuntimeContext): P
     organizationId: context.channel.organizationId,
     agentId: context.agentId,
   })
+  const binding = context.actorContext.actionContext.purpose === CLIENTS_REPLY_PURPOSE
+    ? await readClientsRunAuthorityBinding(context.prisma, { runId: context.run.id, agentId: context.agentId,
+      organizationId: context.channel.organizationId, threadId: context.run.threadId }) : undefined
   const channels: AgentClientChannel[] = []
   for (const channel of candidates) {
-    if (channel.provider !== 'email' || await authorizeCommsMailboxAgent(context.prisma, {
-      endpointId: channel.endpointId, agentId: context.agentId,
-    })) channels.push(channel)
+    try {
+      const authority = await prepareCommsAgentEndpointAuthority(context.prisma, {
+        endpointId: channel.endpointId, organizationId: channel.organizationId, teamId: channel.teamId,
+        agentId: context.agentId, expectedBinding: binding,
+      }, { humanAuthority: context.humanAuthorityAdmission, assuranceResolver: context.uoaAssuranceResolver })
+      if (await authority(context.prisma)) channels.push(channel)
+    } catch (error) {
+      if (!(error instanceof CommsSourceAuthorityError && error.status === 'denied')) throw error
+    }
   }
   if (channels.length === 0) throw new Error(CLIENTS_NO_CHANNEL)
   return channels

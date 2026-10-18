@@ -1,3 +1,4 @@
+import type { CommsSourceAuthorityDeps } from '@nessie/team-admin'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 import type { Prisma, PrismaClient } from '@prisma/client'
 
@@ -34,6 +35,7 @@ export const resolveRunKickoffPrompt = async (
     metadata: Prisma.JsonValue | null
     prompt: string
   },
+  deps: CommsSourceAuthorityDeps = {},
 ): Promise<string> => {
   const prompt = await resolveAgentTodoKickoffPrompt(prisma, context, input)
   const rerender = {
@@ -44,6 +46,6 @@ export const resolveRunKickoffPrompt = async (
   }
   return await rerenderTicketWorkKickoff(prisma, rerender)
     ?? await rerenderInternalEventKickoff(prisma, rerender)
-    ?? await rerenderClientsReplyKickoff(prisma, rerender)
+    ?? await rerenderClientsReplyKickoff(prisma, rerender, deps)
     ?? prompt
 }
