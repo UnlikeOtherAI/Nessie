@@ -14,6 +14,12 @@ browser suites these entries name are catalogued in
 
 ## SSO CI contracts
 
+`test:remember-protocol` on `@nessie/api` and `@nessie/memory`, with normal
+Turbo prerequisites and `DATABASE_URL`, checks signed memory transport and
+callbacks against exact encrypted original custody. Its real PostgreSQL
+fixtures retain stable UOA references without local profile or membership copies;
+a healthy later sign-in cannot replace a withdrawn callback or learning origin.
+
 The API's `test:sso-action-unit` and `test:sso-action-postgres` gates cover
 provider connections, recovery, triggers, retained run readers, voice and
 effect consumers against their original-authorizer contracts. Run them through

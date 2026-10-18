@@ -29,7 +29,7 @@ const scopeOf = async (deps: AgentMemoriesDeps, actor: AuthorizedActionContext,
   const scope = { agentId, organizationId: actor.tenant.organizationId,
     teamId: actor.tenant.teamId, userId: actor.actor.actorId }
   return { ...scope, readableScopeKeys: new Set(await resolveMemoryReadableScopeKeys(deps.prisma, deps.pool,
-    { ...scope, uoaIdentity: actor.actionContext.uoaIdentity })) }
+    { ...scope, sourceActor: actor, uoaIdentity: actor.actionContext.uoaIdentity })) }
 }
 
 export const loadLocalMemory = async (deps: AgentMemoriesDeps, actor: AuthorizedActionContext,

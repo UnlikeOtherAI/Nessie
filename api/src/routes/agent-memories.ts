@@ -41,7 +41,7 @@ import type { RouteDeps } from './types.js'
  * source-authorize route answers the memory service's source check.
  */
 
-export type AgentMemoryRouteDeps = Pick<RouteDeps, 'isAgentAccessibleToActor' | 'requireActorContext'> & {
+export type AgentMemoryRouteDeps = Pick<RouteDeps, 'isAgentAccessibleToActor' | 'requireActorContext' | 'humanAuthority'> & {
   memories: AgentMemoriesDeps
   /** Remember's signing keys for the callback proof; defaults to its published JWKS. */
   rememberKeys?: RememberKeyResolver
@@ -196,7 +196,8 @@ export const registerAgentMemoryRoutes = (app: FastifyInstance, deps: AgentMemor
           connection, now: memories.now, resolveKey: keys,
         })
         const decision = await decideMemorySources({
-          connection, now: memories.now, pool: memories.pool, prisma: memories.prisma, ...deps.sourceAuthority,
+          connection, humanAuthority: deps.humanAuthority, now: memories.now,
+          pool: memories.pool, prisma: memories.prisma, ...deps.sourceAuthority,
         }, parsed.data)
         return reply.send({ decisionToken: signMemorySourceDecision(connection, decision, memories.now) })
       } catch (failure) {
