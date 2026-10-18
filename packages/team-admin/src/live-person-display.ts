@@ -7,6 +7,7 @@ import { withUoaRosterSubjectAssertion, UoaRosterIdentityError, UoaRosterUnavail
 
 export type LivePersonDisplay = {
   userId: string; subject: string | null; displayName: string | null; email: string | null; avatarUrl: string | null
+  avatarAttachmentId?: string | null
   lifecycle: string | null
 }
 type DisplayPrisma = Pick<PrismaClient, 'organization' | 'team' | 'user'>
@@ -40,9 +41,9 @@ export const createLivePersonDisplayResolver = (deps: UoaRosterDeps = {}): LiveP
       const rows = await prisma.user.findMany({ where: { id: { in: userIds }, uoaSub: null,
         organizationMembers: { some: { organizationId: input.organizationId, deactivatedAt: null } },
         teamMembers: { some: { teamId: input.teamId } } },
-        select: { id: true, displayName: true, email: true, avatarUrl: true } })
+        select: { id: true, displayName: true, email: true, avatarUrl: true,avatarAttachmentId:true } })
       return rows.map(row => ({ userId: row.id, subject: null, displayName: row.displayName,
-        email: row.email, avatarUrl: row.avatarUrl, lifecycle: null }))
+        email: row.email, avatarUrl: row.avatarUrl,avatarAttachmentId:row.avatarAttachmentId, lifecycle: null }))
     }
     const externalOrgId = organization.externalOrgId
     const team = await prisma.team.findFirst({ where: { id: input.teamId, externalOrgId,

@@ -306,3 +306,11 @@ proof and revocation before writes, alongside grant-ledger retries. The worker's
 same gate covers stable-author health alerts and pacing. The API gate also
 covers live hierarchy, reference-only materialization, exact host disclosure,
 refresh lineage and preserved product grants. All require exported `DATABASE_URL`.
+
+## Live identity reader projection
+
+`pnpm exec turbo run test:live-identity-readers --filter=@nessie/api --concurrency=1`
+with `DATABASE_URL` exported covers app-owned directory scoping, canonical self
+profiles, selected-team person references, unavailable names, and shared API
+403/503 responses. Browser checks remain local and headless; this gate contains
+only unit and API contract tests.
