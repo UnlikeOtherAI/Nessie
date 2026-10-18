@@ -1,7 +1,8 @@
+import { captureMailboxAuthorizerOrigin, type MailboxAuthorityDeps } from '../../control/agent-email/original-authority.js'
 import { loadRunEmailAttachments } from '../pa-tools/email-attachments.js'
 import { outboundFileManifest } from '../../control/agent-email/outbound-attachments.js'
 import type { FileService } from '@nessie/runtime'
-import { liveApproverOrNull } from './approver.js'
+import { resolveEmailApprover } from './email-approver.js'
 import { lockExternalEmailSources, prepareFrozenEmailAuthority } from '../../control/agent-email/external-reply.js'
 import type { PrismaClient } from '@prisma/client'
 import { z } from 'zod'
@@ -20,12 +21,12 @@ export type HostedEmailSendCapability = {
   approval?: { id: string; proof: string; continuationRunId: string; consumed: boolean }
 }
 
-const capabilities = new WeakSet<HostedEmailSendCapability>()
+const capabilityBrand = Symbol('nessie.hosted-email-send')
 const capability = (value: HostedEmailSendCapability): HostedEmailSendCapability =>
-  { capabilities.add(value); return value }
+  Object.freeze({ ...value, [capabilityBrand]: true })
 export const isHostedEmailSendCapability =
   (value: HostedEmailSendCapability | undefined): value is HostedEmailSendCapability =>
-  Boolean(value && capabilities.has(value))
+  Boolean(value && (value as HostedEmailSendCapability & { [capabilityBrand]?: boolean })[capabilityBrand])
 
 /** A private runtime capability, never a model-authored argument or a new mailbox authority. */
 export const resolveHostedEmailSend = async (prisma: PrismaClient, context: RunContext,
@@ -64,7 +65,8 @@ export const resolveHostedEmailSend = async (prisma: PrismaClient, context: RunC
   }
   const mailbox = await loadAgentMailboxForRun(prisma, { agentId: context.agent.id,
     organizationId: context.channel.organizationId, teamId: context.channel.owningTeamId ?? context.channel.teamId,
-    userId, uoaIdentity: actor.actionContext.uoaIdentity })
+    userId, uoaIdentity: actor.actionContext.uoaIdentity, actorContext: actor,
+    assuranceResolver: context.uoaAssuranceResolver })
   if (!mailbox || !mailbox.canSend) throw new Error('Mailbox sending is disabled.')
   const trigger = messageId ? await prisma.message.findUnique({ where: { id: messageId },
     select: { metadata: true } }) : null
@@ -82,6 +84,8 @@ export const resolveHostedEmailSend = async (prisma: PrismaClient, context: RunC
     to: recipients.to, cc: recipients.cc, bcc: recipients.bcc, subject: recipients.subject, text: originalArgs.text,
     ...(originalArgs.attachmentIds ? { attachmentIds: originalArgs.attachmentIds } : {}),
     frozenEmailSend: { version: 1, scope: 'agent_send', originalArgs, mailboxId: mailbox.id,
+      authorizerOrigin: captureMailboxAuthorizerOrigin(actor, { organizationId: context.channel.organizationId,
+        teamId: actor.tenant.teamId ?? context.channel.owningTeamId ?? context.channel.teamId, userId }),
       conversationId: recipients.conversationId, principalUserId: userId,
       sourceMessageId: replyMessageId ?? recipients.source?.id ?? null,
         requireAdmission: Boolean(replyMessageId), sources,
@@ -92,13 +96,13 @@ export const resolveHostedEmailSend = async (prisma: PrismaClient, context: RunC
 
 /** Prepare the exact draft source fence before the approval write, outside any database locks. */
 export const prepareHostedEmailApproval = async (prisma: PrismaClient, context: RunContext,
-  hostedEmailSend: HostedEmailSendCapability | undefined) => {
-  const emailApprover = hostedEmailSend ? await liveApproverOrNull(prisma, {
+  hostedEmailSend: HostedEmailSendCapability | undefined, authority: MailboxAuthorityDeps = {}) => {
+  const emailApprover = hostedEmailSend ? await resolveEmailApprover(prisma, {
     organizationId: context.channel.organizationId,
     userId: context.run.principalUserId ?? context.agent.ownerUserId,
-  }) : null
+  }, { actorContext: authority.actorContext, uoaAssuranceResolver: context.uoaAssuranceResolver }) : null
   const emailPrepared = hostedEmailSend && !hostedEmailSend.approval
-    ? await prepareFrozenEmailAuthority(prisma, hostedEmailSend.args) : undefined
+    ? await prepareFrozenEmailAuthority(prisma, hostedEmailSend.args, authority) : undefined
   const emailPreparation = hostedEmailSend && emailPrepared !== undefined
     ? async (tx: import('@prisma/client').Prisma.TransactionClient) => {
       await lockExternalEmailSources(tx, hostedEmailSend.args, emailPrepared)

@@ -33,7 +33,7 @@ export const runAgentListTool = async (
     member.userId,
     member.organizationId,
     member.teamId,
-    member.isOrganizationAdmin,
+    member.isOrganizationAdmin, false, member.actorContext,
   )
 
   // Narrowing happens here rather than in the query so the entitlement read

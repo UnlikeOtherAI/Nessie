@@ -106,7 +106,7 @@ export const canUserReadRunDerivedRecord = async (
   if (mailbox && mailThread && !await canReadAgentMailbox(prisma as PrismaClient, {
     mailboxId: mailbox.id, teamId: mailbox.teamId, organizationId: input.organizationId,
     userId: input.userId, uoaIdentity: input.uoaIdentity,
-  })) return false
+  }, { liveEntitlements: input.liveEntitlements })) return false
 
   // A hidden trigger may already carry its private basis while the run is
   // planning and before the durable RunBasisScope is written.

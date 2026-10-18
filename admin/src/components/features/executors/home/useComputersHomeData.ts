@@ -23,9 +23,10 @@ const PRESENCE: Record<ExecutorStatus, ComputerPresence> = {
 
 export const useComputerAccessWords = () => {
   const { t } = useTranslation('computersHome')
+  const { t: commonT } = useTranslation('common')
   return (access: ExecutorViewerAccess): ComputerAccess => {
     if (access.kind === 'owner') return { kind: 'yours' }
-    if (access.kind === 'person') return { by: access.owner.name ?? t('common:unknownUser'), kind: 'person' }
+    if (access.kind === 'person') return { by: access.owner.name ?? commonT('unknownUser'), kind: 'person' }
     if (access.kind === 'team') return { kind: 'team' }
     const names = access.projects.map((project) => project.name ?? t('access.privateProject'))
     return { kind: 'project', name: names.length ? names.join(', ') : t('access.privateProject') }

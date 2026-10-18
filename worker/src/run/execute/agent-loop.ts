@@ -174,7 +174,8 @@ export const runExecutionAgentLoop = async (
             actorContext: payload.actorContext,
             requesterUserId: effectiveUserIdOfActor(payload.actorContext),
           }),
-          buildEmailSendApprovalHook(deps.prisma, context, payload.interactive === true),
+          buildEmailSendApprovalHook(deps.prisma, context, payload.interactive === true,
+            { actorContext: payload.actorContext, uoaAssuranceResolver: deps.uoaAssuranceResolver }),
           buildBrowserActApprovalHook(deps.prisma, context),
           buildMailboxSendApprovalHook(
             deps.prisma,

@@ -1,4 +1,4 @@
-import { assertExternalReplyDelivery, FrozenEmailAuthorityUnavailableError } from './external-reply.js'
+import { assertExternalReplyDelivery } from './external-reply.js'
 import { assertQueuedEmailReceiptAdmission } from './send-admission.js'
 import { randomUUID } from 'node:crypto'
 import { Prisma, type PrismaClient } from '@prisma/client'
@@ -31,6 +31,7 @@ import { AGENT_EMAIL_SEND_TOPIC } from '@nessie/schemas'
  */
 
 export type OutboundDeps = {
+  humanAuthorityAdmission?: import('@nessie/runtime').HumanAuthorityAdmission
   prisma: PrismaClient
   transport: AgentMailTransport
   config: AgentMailConfig
@@ -143,8 +144,9 @@ export const queueOutboundEmail = async (
       enabled: true, canSend: true, status: 'active', deletedAt: null },
   })
   if (!mailbox) throw new Error('Mailbox not found.')
-  await assertMailboxExecutionAuthority(deps.prisma, mailbox)
-  const fromName = await resolveMailboxDisplayName(deps.prisma, { ...mailbox, uoaIdentity: input.uoaIdentity })
+  await assertMailboxExecutionAuthority(deps.prisma, mailbox, deps)
+  const fromName = await resolveMailboxDisplayName(deps.prisma, { ...mailbox, uoaIdentity: input.uoaIdentity },
+    { assuranceResolver: deps.humanAuthorityAdmission?.assuranceResolver })
   await input.beforePrepare?.()
 
   const rfcMessageId = `${randomUUID()}@${deps.config.domain}`
@@ -310,11 +312,11 @@ export const dispatchQueuedEmail = async (
     direction: 'outbound', deliveryState: null }, include: { mailbox: true } })
   if (preparing) {
     try {
-      await assertMailboxExecutionAuthority(deps.prisma, preparing.mailbox)
+      await assertMailboxExecutionAuthority(deps.prisma, preparing.mailbox, deps)
       await assertQueuedEmailReceiptAdmission(deps.prisma, preparing)
-      await assertExternalReplyDelivery(deps.prisma, preparing)
+      await assertExternalReplyDelivery(deps.prisma, preparing, deps)
     } catch (error) {
-      if (error instanceof FrozenEmailAuthorityUnavailableError || error instanceof QueueRetryAfterError) {
+      if (error instanceof QueueRetryAfterError) {
         throw new QueueRetryAfterError('Email preparation authority is unavailable.', 20_000, { cause: error })
       }
       await deps.prisma.emailMessage.updateMany({ where: { id: emailMessageId, deliveryState: null },
@@ -381,10 +383,10 @@ export const dispatchQueuedEmail = async (
         data: { deliveryState: 'cancelled' } })
       return { status: 'already_claimed' }
     }
-    await assertMailboxExecutionAuthority(deps.prisma, message.mailbox)
+    await assertMailboxExecutionAuthority(deps.prisma, message.mailbox, deps)
     await assertQueuedEmailReceiptAdmission(deps.prisma, message)
     await assertRecipientsSendable(deps.prisma, [...to, ...cc, ...bcc])
-    await assertExternalReplyDelivery(deps.prisma, message)
+    await assertExternalReplyDelivery(deps.prisma, message, deps)
 
     const raw = buildOutboundMime({
       attachments: await readOutboundFiles(deps, message),
@@ -399,11 +401,12 @@ export const dispatchQueuedEmail = async (
       text: message.textBody,
       to,
     })
-    await assertExternalReplyDelivery(deps.prisma, message)
+    await assertExternalReplyDelivery(deps.prisma, message, deps)
     if (!await deps.prisma.agentMailbox.count({ where: { id: message.mailboxId, enabled: true, canSend: true,
       status: 'active', retiredAt: null, deletedAt: null, agent: { deletedAt: null } } })) {
       throw new Error('Mailbox sending disabled.')
     }
+    await assertMailboxExecutionAuthority(deps.prisma, message.mailbox, deps)
     submitted = true
     const { sesMessageId } = await deps.transport.sendRaw({
       destinations: [...to, ...cc, ...bcc],
@@ -436,12 +439,10 @@ export const dispatchQueuedEmail = async (
     return { sesMessageId, status: 'sent' }
   } catch (error) {
     if (!submitted) {
-      if (error instanceof FrozenEmailAuthorityUnavailableError || error instanceof QueueRetryAfterError) {
+      if (error instanceof QueueRetryAfterError) {
         await deps.prisma.emailMessage.updateMany({ where: { id: emailMessageId, deliveryState: 'sending' },
           data: { deliveryState: 'queued' } })
-        throw error instanceof QueueRetryAfterError ? error
-          : new QueueRetryAfterError('Email identity authority is temporarily unavailable.', 20_000,
-            { reason: 'email_authority_unavailable', cause: error })
+        throw error
       }
       await deps.prisma.emailMessage.updateMany({ where: { id: emailMessageId, deliveryState: 'sending' },
         data: { deliveryState: 'cancelled' } })

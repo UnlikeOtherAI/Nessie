@@ -1,16 +1,19 @@
 import { Prisma, type PrismaClient } from '@prisma/client'
 import { EMBEDDING_DIMENSIONS } from '@nessie/schemas'
 import { agentMailSourceHash } from './agent-mail-source.js'
-import { canReadAgentMailbox, type MailboxViewer } from './agent-mailbox-access.js'
+import { canReadAgentMailbox, type MailboxViewer, type MailboxAuthorityDeps } from './agent-mailbox-access.js'
 
 /** Shared mail retrieval. Every consumer supplies its live viewer; vectors never widen the mailbox. */
 export const searchAgentMailboxMessages = async (
   prisma: PrismaClient,
   input: { mailboxId: string; viewer: Omit<MailboxViewer, 'agentId'>; query: string;
     embeddingModel?: string | null; queryEmbedding?: number[] | null; limit?: number },
+  deps: MailboxAuthorityDeps & { authorize?: () => Promise<boolean> } = {},
 ) => {
+  const authorize = deps.authorize ?? (() => canReadAgentMailbox(prisma, { ...input.viewer,
+    mailboxId: input.mailboxId }, deps))
   const query = input.query.trim().slice(0, 500)
-  if (!query || !await canReadAgentMailbox(prisma, { ...input.viewer, mailboxId: input.mailboxId })) return []
+  if (!query || !await authorize()) return []
   const embedding = input.queryEmbedding
   const vector = embedding && embedding.length === EMBEDDING_DIMENSIONS && embedding.every(Number.isFinite)
     ? `[${embedding.join(',')}]` : null
@@ -38,7 +41,7 @@ export const searchAgentMailboxMessages = async (
       AND (${document} @@ websearch_to_tsquery('simple',${query}) OR ${semantic} >= 0.65)
     ORDER BY score DESC,m.occurred_at DESC,m.id LIMIT ${Math.min(Math.max(input.limit ?? 30, 1), 50)}
   `)
-  if (!await canReadAgentMailbox(prisma, { ...input.viewer, mailboxId: input.mailboxId })) return []
+  if (!await authorize()) return []
   return rows.map(({ textBody, processingVersion, ...row }) => ({ ...row,
     sourceHash: agentMailSourceHash(row.subject, textBody), sourceVersion: String(processingVersion),
     occurredAt: row.occurredAt.toISOString() }))

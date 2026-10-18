@@ -100,3 +100,18 @@ supply a bound label. Operational usage is selected-team scoped and names its pe
 and teams through those same current request readers. Billing compares the stable
 person subject and exact team binding; a later product-account login does not replace
 or invalidate the captured billing proof, whose custody is checked when signing.
+
+Coding-session ticket work retains a null canonical author through the response
+and computer view model. The existing session row renders the shared translated
+`Unknown user` label; it does not borrow the machine owner or an old ticket label.
+Computer ownership and standing-access attribution resolve that same common
+translation namespace explicitly. Website-chat preview branding uses its
+product-owned channel label, matching the public widget contract.
+
+The agent index, pinned-model list and assistant detail/list tools consume the
+original request or run carrier before listing private agents. A stable owner
+foreign key alone grants no visibility; serialized or revoked custody returns no
+bound rows. Current canonical organisation roles decide the admin arm. Owner
+names on the index are projected through that same request's exact-team directory.
+Coding-session ticket attribution checks the selected team's project access before
+returning the ticket or author; the author name comes from the current directory.
