@@ -478,3 +478,5 @@ The signed socket regression holds the original queued attempt through an
 identity outage, returns 503 without closing the connection, and leases that
 same attempt after recovery without changing the host epoch. Historical receipt
 settlement continues through its existing purpose-bound path.
+
+Signed personal challenge and delegation HTTP requests return 503 during an authority outage, before entering a mutation transaction. Invalid machine signatures remain refusals and never contact the identity service.
