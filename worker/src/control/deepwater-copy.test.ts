@@ -103,7 +103,9 @@ test('a changed sign-in says a running research is still running, and a blocked 
 test('a changed sign-in on an agent\'s brief names the remedy and never a result', () => {
   const notice = identityChangedOnAgentBriefNotice('Heat pumps')
   assert.match(notice, /agent working on your DeepWater research brief “Heat pumps” can't carry on/)
-  assert.match(notice, /Sign in again, then choose Retry/)
+  assert.match(notice, /permission for this research is no longer valid/)
+  assert.match(notice, /Start a new research brief to continue/)
+  assert.doesNotMatch(notice, /choose Retry|Sign in again/)
   assert.doesNotMatch(notice, /finished|saved to Documents/)
 })
 
@@ -122,7 +124,8 @@ test('a lock screen says only a finished research is waiting to be saved', () =>
   assert.match(noticePushBody('blocked'), /before it can be saved/)
   for (const kind of ['identity_changed', 'start_identity_changed'] as const) {
     assert.doesNotMatch(noticePushBody(kind), /saved|finished/, kind)
-    assert.match(noticePushBody(kind), /sign-in|Sign in/, kind)
+    if (kind === 'identity_changed') assert.match(noticePushBody(kind), /Start a new research brief/)
   }
+  assert.match(noticePushBody('start_identity_changed'), /closed because your sign-in has changed/)
   assert.doesNotMatch(noticePushBody('start_identity_changed'), /confirm/)
 })

@@ -610,7 +610,8 @@ retry refusal, successor-login isolation, configured/pure machine purposes, and
 serialized completion follow-up re-admission against its completed run/task.
 Run through Turbo with an isolated migrated `DATABASE_URL`; its PostgreSQL cases
 create no local UOA membership rows and assert that transactions perform no UOA HTTP.
-`test:sso-worker-origins` retains the broader queued-run consumer fixture family.
+`test:sso-worker-origins` retains the broader queued-run consumer fixture family
+and DeepWater notices that direct a withdrawn original to a new research brief.
 
 `test:sso-db-fixtures` on `@nessie/worker` covers the local principal, original
 run capture and canonical person-reader wiring in legacy card, CFO, Designer,
