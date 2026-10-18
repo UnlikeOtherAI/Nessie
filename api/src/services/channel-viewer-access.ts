@@ -47,7 +47,7 @@ export const createChannelViewerAccess = (prisma: PrismaClient, humanAuthority?:
     if (channel.systemChannelType === 'client_channel') {
       const access = await resolveCommsActivityRoomAccess(prisma, {
         channelId, organizationId, teamId, userId, uoaIdentity: sourceActor?.actionContext.uoaIdentity,
-      }, scope => resolveOriginalReaderEntitlements(prisma, scope, sourceActor))
+      }, (_db, scope) => resolveOriginalReaderEntitlements(prisma, { ...scope, teamId }, sourceActor))
       return access ? { systemChannelType: channel.systemChannelType,
         type: channel.type, visibility: channel.visibility } : null
     }
