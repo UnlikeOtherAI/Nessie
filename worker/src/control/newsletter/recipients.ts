@@ -119,7 +119,7 @@ export const dropSkippedRecipients = async (
  * its window. False means: do not send.
  */
 export const stampRecipient = async (
-  prisma: PrismaClient,
+  prisma: Db,
   recipient: Pick<ClaimedRecipient, 'claimedAt' | 'id'>,
   messageId: string,
 ): Promise<boolean> => {

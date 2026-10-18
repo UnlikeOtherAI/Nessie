@@ -731,3 +731,9 @@ element is there is in
   mocked API reads each request with the contract's schemas and fails the
   suite on one the real API would refuse; the record page and the contact
   list's door run on the routed admin.
+
+### Original authority for scheduled sending and subscriber alerts
+
+Send and Schedule capture the exact original human source with the campaign. Every scheduled start, mailbox use and recipient handover re-admits that source through the worker application and consumes its local custody under the existing database locks. A replacement login cannot revive an earlier send. An admitted campaign cannot change its source; returning it to a draft clears the old source before a person explicitly admits a new send. Legacy bound sends without a captured source remain paused or return to draft for explicit admission.
+
+Subscriber preferences capture the person who explicitly saves them. Changing or re-authorizing a preference starts a new delivery window, and pending work compares that window and source under lock before delivery. Recipient contact data comes from the current exact-team UOA directory through that original opt-in; local profile copies never supply an email address. Local installs retain their own exact team membership checks. Migration `20261018017000_capture_scheduled_source_authority` adds nullable references without inferring any old login.

@@ -6,7 +6,7 @@ import {
   type MailboxSendSession,
   type SmtpError,
 } from '@nessie/agent-mail'
-import { QueueRetryAfterError, type EncryptionKeyRingInput } from '@nessie/runtime'
+import { QueueRetryAfterError, type EncryptionKeyRingInput, type HumanAuthorityAdmission } from '@nessie/runtime'
 import {
   NEWSLETTER_SEND_FAILURES,
   NewsletterEmailDocumentSchema,
@@ -38,7 +38,6 @@ import {
   releaseRecipients,
   settleRecipient,
   settleStaleClaims,
-  stampRecipient,
   type ClaimedRecipient,
 } from './recipients.js'
 import {
@@ -47,6 +46,8 @@ import {
   resolveNewsletterSender,
   type NewsletterSender,
 } from './sender.js'
+import { prepareNewsletterCampaignAuthority, canUseNewsletterCampaignSource, stampAuthorizedNewsletterRecipient,
+  type NewsletterCampaignSource } from './campaign-authority.js'
 
 /**
  * One `newsletter.send` job: one batch of one campaign through the team's own
@@ -64,6 +65,7 @@ import {
  */
 
 export type NewsletterSendDeps = {
+  humanAuthorityAdmission?: HumanAuthorityAdmission
   prisma: PrismaClient
   encryptionSecret: EncryptionKeyRingInput
   /** Read per job: a deployment that cannot build an email's links fails the job before any row is claimed. */
@@ -74,7 +76,7 @@ export type NewsletterSendDeps = {
   openSession?: typeof openMailboxSendSession
 }
 
-type Campaign = {
+type Campaign = NewsletterCampaignSource & {
   id: string
   listId: string | null
   organizationId: string
@@ -205,7 +207,11 @@ const deliverBatch = async (
       const message = buildNewsletterMessage({ ...input.message, recipient: { id: row.id }, to: row.email }, messageId)
       // From the next line on the row may reach a mail server, so it carries
       // its Message-ID first — and a claim that is no longer ours sends nothing.
-      if (!await stampRecipient(prisma, row, messageId)) break
+      if (!await stampAuthorizedNewsletterRecipient(prisma, input.campaign,
+        deps.humanAuthorityAdmission, row, messageId)) {
+        pause = SENDER_NEEDS_A_PERSON
+        break
+      }
       let delivery: MailboxDelivery
       try {
         delivery = await input.session.deliver(message)
@@ -244,9 +250,15 @@ const sendClaimedBatch = async (
     select: {
       content: true, fromName: true, id: true, listId: true, organizationId: true, previewText: true,
       sendContext: true, senderConnectionId: true, subject: true, teamId: true,
+      sentByUserId: true, sendActorContext: true,
     },
   })
   if (!campaign) return
+  const authority = await prepareNewsletterCampaignAuthority(prisma, campaign, deps.humanAuthorityAdmission)
+  if (authority?.decision.status !== 'allowed' || !await canUseNewsletterCampaignSource(prisma, campaign, authority)) {
+    await pauseCampaign(prisma, campaignId, SENDER_NEEDS_A_PERSON)
+    return
+  }
   const message = {
     campaign: {
       content: NewsletterEmailDocumentSchema.parse(campaign.content),

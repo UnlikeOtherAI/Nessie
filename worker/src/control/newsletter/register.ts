@@ -1,5 +1,5 @@
 import type { PrismaClient } from '@prisma/client'
-import type { EncryptionKeyRingInput } from '@nessie/runtime'
+import type { EncryptionKeyRingInput, HumanAuthorityAdmission } from '@nessie/runtime'
 import { createMcpSecretResolver } from '@nessie/mcp-manage'
 import {
   NEWSLETTER_CONSENT_WRITE_TOPIC,
@@ -9,7 +9,7 @@ import {
   NewsletterSendJobSchema,
   NewsletterSignupConfirmationJobSchema,
 } from '@nessie/schemas'
-import { newsletterOrigins } from '@nessie/team-admin'
+import { newsletterOrigins, type LivePersonDisplayResolver } from '@nessie/team-admin'
 
 import type { WorkerIntegrationSubscriptionDeps } from '../../worker-runtime-types.js'
 import type { DeepCrmSubjectCallFor } from './consent-deepcrm.js'
@@ -28,7 +28,8 @@ import { dispatchSubscriberAlerts, materializeSubscriberAlerts, materializeSubsc
  * campaign is its own queue key, not how many workers there are.
  */
 export const registerNewsletterSendSubscription = (
-  deps: Pick<WorkerIntegrationSubscriptionDeps, 'abortSignal' | 'config' | 'encryptionKeyRing' | 'prisma' | 'subscribe'>,
+  deps: Pick<WorkerIntegrationSubscriptionDeps,
+    'abortSignal' | 'config' | 'encryptionKeyRing' | 'prisma' | 'subscribe' | 'humanAuthorityAdmission'>,
 ): void => {
   const { abortSignal, config, encryptionKeyRing, prisma, subscribe } = deps
   subscribe(
@@ -41,6 +42,7 @@ export const registerNewsletterSendSubscription = (
       const secret = config.auth.secret
       if (!secret) throw new Error('Newsletters need NESSIE_AUTH_SECRET: the links in every email are signed with it.')
       await sendNewsletterBatch({
+        humanAuthorityAdmission: deps.humanAuthorityAdmission,
         encryptionSecret: encryptionKeyRing,
         origins: () => newsletterOrigins(config),
         prisma,
@@ -109,6 +111,8 @@ export const registerNewsletterConsentWriteSubscription = (
  * required.
  */
 export const startNewsletterSweep = (deps: {
+  humanAuthorityAdmission?: HumanAuthorityAdmission
+  personDisplays?: LivePersonDisplayResolver
   abortSignal: AbortSignal
   encryptionSecret: EncryptionKeyRingInput
   prisma: PrismaClient
@@ -126,19 +130,21 @@ export const startNewsletterSweep = (deps: {
     return timer
   }
   const campaignTimer = startLane(NEWSLETTER_SWEEP_INTERVAL_MS, 'campaign',
-    () => sweepNewsletterCampaigns({ prisma: deps.prisma }))
+    () => sweepNewsletterCampaigns({ prisma: deps.prisma, humanAuthorityAdmission: deps.humanAuthorityAdmission }))
   const notificationTimer = startLane(NEWSLETTER_SUBSCRIBER_NOTIFICATION_SWEEP_INTERVAL_MS,
     'subscriber notification', async () => {
       await materializeSubscriberAlerts(deps.prisma)
       await materializeSubscriberDigests(deps.prisma, new Date(), 'notification')
       await settleStaleSubscriberClaims(deps.prisma)
-      await dispatchSubscriberAlerts({ prisma: deps.prisma,
+      await dispatchSubscriberAlerts({ prisma: deps.prisma, humanAuthorityAdmission: deps.humanAuthorityAdmission,
+        personDisplays: deps.personDisplays,
         encryptionSecret: deps.encryptionSecret }, new Date(), 'notification')
     })
   const emailTimer = startLane(NEWSLETTER_SUBSCRIBER_EMAIL_SWEEP_INTERVAL_MS,
     'subscriber email', async () => {
       await materializeSubscriberDigests(deps.prisma, new Date(), 'email')
-      await dispatchSubscriberAlerts({ prisma: deps.prisma,
+      await dispatchSubscriberAlerts({ prisma: deps.prisma, humanAuthorityAdmission: deps.humanAuthorityAdmission,
+        personDisplays: deps.personDisplays,
         encryptionSecret: deps.encryptionSecret }, new Date(), 'email')
     })
   return { stop: () => {
