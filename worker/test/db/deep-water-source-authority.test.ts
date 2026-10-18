@@ -1,13 +1,15 @@
 import assert from 'node:assert/strict'
 import { generateKeyPairSync, randomUUID } from 'node:crypto'
 import { beginDeepWaterPersonAction, createLedgerIdentityService, LedgerIdentityError } from '@nessie/runtime'
-import { DeepWaterBriefActionJobPayloadSchema, parseUserId } from '@nessie/schemas'
+import { DeepWaterBriefActionJobPayloadSchema, LedgerResearchReportSchema, parseUserId } from '@nessie/schemas'
 import { deepWaterSystemAttribution } from '../../src/run/deepwater-ledger-call.js'
 import { createUoaWorkerAuthorityFixture } from './uoa-worker-authority-fixture.js'
 import { ensureProjectDocumentsSpace } from '@nessie/knowledge'
 import { prepareDeepWaterSource, consumeDeepWaterSource } from '../../src/control/deepwater-source-authority.js'
 import { seedWatchFixture } from './deep-water-watch-fixture.js'
 import { runDatabaseTest } from './support.js'
+import { storeDeepWaterArtifacts } from '../../src/control/deepwater-report-import.js'
+import { createCommitAckLostFixture } from './completion-commit-ack-fixture.js'
 
 runDatabaseTest('DeepWater consumes its original bound source without mirrors or HTTP under locks', async t => {
   const fixture = await seedWatchFixture(true)
@@ -147,4 +149,97 @@ runDatabaseTest('inert Ledger addressing and a healthy product link cannot mint 
   await assert.rejects(signer.requestHeaders(attribution, { requireUoaIdentity: true }),
     (error: unknown) => error instanceof LedgerIdentityError && error.code === 'LEDGER_UOA_IDENTITY_REQUIRED')
   assert.equal(delegated, 0)
+})
+
+
+runDatabaseTest('a stale action missing its source cannot settle the current healthy queued action', async t => {
+  const fixture = await seedWatchFixture(true)
+  t.after(() => fixture.cleanup())
+  const run = await fixture.insert('person')
+  const actionId = run.scopeState!.pendingAction!.actionId
+  const queued = await fixture.prisma.queueJob.findUniqueOrThrow({ where: {
+    idempotencyKey: `deep-water-brief-action:${run.id}:${actionId}` } })
+  const current = DeepWaterBriefActionJobPayloadSchema.parse(queued.payload)
+  const stale = { ...current }
+  delete stale.sourceActor
+  assert.equal(await prepareDeepWaterSource(fixture.deps, run, stale), null)
+  assert.equal((await fixture.read(run.id)).scopeState?.pendingAction?.actionId, actionId)
+  assert.equal((await fixture.read(run.id)).scopeState?.pendingAction?.error, null)
+  await fixture.prisma.queueJob.update({ where: { id: queued.id },
+    data: { payload: JSON.parse(JSON.stringify(stale)) } })
+  assert.equal(await prepareDeepWaterSource(fixture.deps, run, stale), null)
+  const held = await fixture.read(run.id)
+  assert.equal(held.scopeState?.pendingAction?.error?.code, 'identity_required',
+    'only the matching source-less queued action is settled')
+})
+
+for (const existingReport of [false, true]) {
+  runDatabaseTest(`withdrawal during artifact storage cleans only its unrecorded file (existing=${existingReport})`, async t => {
+    const fixture = await seedWatchFixture(true)
+    t.after(() => fixture.cleanup())
+    let run = await fixture.insert('agent')
+    let priorId: string | null = null
+    if (existingReport) {
+      const attachment = await fixture.prisma.attachment.create({ data: {
+        organizationId: run.organizationId, kind: 'file', mime: 'text/markdown', filename: 'recorded.md',
+        sizeBytes: 4n, storageKey: `test/${randomUUID()}` } })
+      priorId = attachment.id
+      await fixture.prisma.productIntegrationRun.update({ where: { id: run.id },
+        data: { reportFileId: priorId } })
+      run = await fixture.read(run.id)
+    }
+    const scoped = await prepareDeepWaterSource(fixture.deps, run)
+    assert.ok(scoped?.sourceAuthority)
+    const storedIds: string[] = []
+    const removedIds: string[] = []
+    const files = fixture.deps.fileService
+    const report = LedgerResearchReportSchema.parse({ report_markdown: '# Report', references: [], depth: 'light',
+      started_at: '2026-10-01T09:00:00.000Z', completed_at: '2026-10-01T10:00:00.000Z', truncated: false,
+      title: 'Report', report_kind: 'full' })
+    await assert.rejects(storeDeepWaterArtifacts({ ...scoped, fileService: { ...files,
+      store: async input => {
+        const result = await files.store(input)
+        storedIds.push(result.attachment.id)
+        await fixture.prisma.uoaAssuranceCredential.update({
+          where: { id: fixture.sourceActor.actionContext.uoaIdentity!.assuranceCredentialId },
+          data: { revokedAt: new Date() } })
+        return result
+      },
+      delete: async (...args) => { removedIds.push(args[0]); return files.delete(...args) },
+    } }, run, { report, projectId: fixture.ids.project }))
+    assert.equal(storedIds.length, 1)
+    assert.deepEqual(removedIds, storedIds)
+    assert.equal(await fixture.prisma.attachment.count({ where: { id: { in: storedIds } } }), 0)
+    assert.equal((await fixture.read(run.id)).reportFileId, priorId)
+    if (priorId) assert.ok(await fixture.prisma.attachment.findUnique({ where: { id: priorId } }))
+  })
+}
+
+
+runDatabaseTest('artifact cleanup waits for an uncertain receipt commit and preserves its recorded file', async t => {
+  const fixture = await seedWatchFixture(true)
+  t.after(() => fixture.cleanup())
+  const run = await fixture.insert('agent')
+  const scoped = await prepareDeepWaterSource(fixture.deps, run)
+  assert.ok(scoped?.sourceAuthority)
+  const fault = createCommitAckLostFixture(fixture.prisma, 1)
+  const storedIds: string[] = []
+  const removedIds: string[] = []
+  const files = fixture.deps.fileService
+  const report = LedgerResearchReportSchema.parse({ report_markdown: '# Report', references: [], depth: 'light',
+    started_at: '2026-10-01T09:00:00.000Z', completed_at: '2026-10-01T10:00:00.000Z', truncated: false,
+    title: 'Report', report_kind: 'full' })
+  await assert.rejects(storeDeepWaterArtifacts({ ...scoped, prisma: fault.prisma, fileService: { ...files,
+    store: async input => {
+      const result = await files.store(input)
+      storedIds.push(result.attachment.id)
+      return result
+    },
+    delete: async (...args) => { removedIds.push(args[0]); return files.delete(...args) },
+  } }, run, { report, projectId: fixture.ids.project }), /lost COMMIT acknowledgement/)
+  assert.equal(storedIds.length, 1)
+  assert.deepEqual(removedIds, [])
+  assert.equal((await fixture.read(run.id)).reportFileId, storedIds[0])
+  assert.ok(await fixture.prisma.attachment.findUnique({ where: { id: storedIds[0] } }))
+  assert.equal(fault.topLevelDecisionReads, 0, 'readback waits under the original receipt row lock')
 })

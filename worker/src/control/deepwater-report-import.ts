@@ -90,7 +90,8 @@ const RUN_COLUMN: Record<DeepWaterArtifactKind, 'reportFileId' | 'sourcesFileId'
 /**
  * Store `report.md` (the exact markdown Ledger returned) and `sources.csv`,
  * each once. A store that loses the receipt race deletes its own copy and uses
- * the winner's. A crash between the store and the receipt leaves one orphan
+ * the winner's. A rejected receipt cleans up only its own unrecorded file.
+ * A crash between the store and the receipt leaves one orphan
  * attachment — the residual task-set artifacts accept for the same reason: a
  * receipt cannot be written in the object store's transaction.
  *
@@ -151,6 +152,17 @@ export const storeDeepWaterArtifacts = async (
         kind,
         attachmentId: attachment.id,
       })
+    }).catch(async error => {
+      // A lost commit acknowledgement must not delete an already recorded result.
+      const recorded = await deps.prisma.$transaction(async tx => {
+        await tx.$queryRaw`SELECT id FROM product_integration_runs WHERE id = ${run.id}::uuid FOR UPDATE`
+        return tx.productIntegrationRun.findFirst({ where: {
+          id: run.id, organizationId: run.organizationId }, select: { reportFileId: true, sourcesFileId: true } })
+      })
+      if (recorded?.reportFileId !== attachment.id && recorded?.sourcesFileId !== attachment.id) {
+        await deps.fileService.delete(attachment.id, run.organizationId, attribution)
+      }
+      throw error
     })
     if (!receipt.stored) {
       await deps.fileService.delete(attachment.id, run.organizationId, attribution)

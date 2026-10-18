@@ -71,9 +71,17 @@ export const prepareDeepWaterSource = async <T extends DeepWaterSourceDeps>(
 /** Ending only this action's busy state grants no effect or authority to a later login. */
 const holdAction = async <T extends DeepWaterSourceDeps>(deps: T, run: DeepWaterBriefRun,
   action: DeepWaterBriefActionJobPayload): Promise<null> => {
-  await deps.prisma.$transaction(tx => settleDeepWaterPersonAction(tx, {
-    organizationId: run.organizationId, runId: run.id, actionId: action.actionId, errorCode: 'identity_required',
-  }))
+  await deps.prisma.$transaction(async tx => {
+    await tx.$queryRaw`SELECT id FROM product_integration_runs WHERE id = ${run.id}::uuid FOR UPDATE`
+    const current = await tx.queueJob.findUnique({ where: {
+      idempotencyKey: `deep-water-brief-action:${run.id}:${action.actionId}` }, select: { payload: true } })
+    const parsed = DeepWaterBriefActionJobPayloadSchema.safeParse(current?.payload)
+    if (!parsed.success || parsed.data.runId !== run.id || parsed.data.organizationId !== run.organizationId
+      || JSON.stringify(parsed.data) !== JSON.stringify(DeepWaterBriefActionJobPayloadSchema.parse(action))) return
+    await settleDeepWaterPersonAction(tx, {
+      organizationId: run.organizationId, runId: run.id, actionId: action.actionId, errorCode: 'identity_required',
+    })
+  })
   return null
 }
 
