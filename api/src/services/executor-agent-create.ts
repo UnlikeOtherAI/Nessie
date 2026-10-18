@@ -1,7 +1,9 @@
 import type { PrismaClient } from '@prisma/client'
 import type { NessieConfig } from '@nessie/config'
 import { AgentRecordSchema } from '@nessie/schemas'
-import { activateLocalInferenceBinding, createAgentRecord, type AgentEditActor,
+import { activateLocalInferenceBinding, createAgentRecord, prepareLocalInferenceSelectionAuthority,
+  lockLocalInferenceSelectionAuthority,
+  type PersonalInferenceAuthorityDeps, type AgentEditActor,
   type CreateAgentRecordInput } from '@nessie/team-admin'
 import { LocalInferenceBindingError, prepareLocalInferenceBindingInTransaction,
   type PrepareLocalInferenceBindingInput } from './local-inference-bindings.js'
@@ -12,23 +14,29 @@ export const createExecutorAgentRecord = async (
   input: CreateAgentRecordInput,
   actor: AgentEditActor,
   selection: Pick<PrepareLocalInferenceBindingInput, 'hostId' | 'modelName' | 'manifestDigest'>,
-  config: NessieConfig,
+  config: NessieConfig, deps: PersonalInferenceAuthorityDeps = {},
 ) => {
   if (input.visibility !== 'private' || !actor.teamId || input.ownerUserId !== actor.userId
     || input.organizationId !== actor.organizationId || input.teamId !== actor.teamId) {
     throw new LocalInferenceBindingError('PRIVATE_OWNER_REQUIRED', 'Choose a private agent inside your selected team.')
   }
+  const authority = await prepareLocalInferenceSelectionAuthority(prisma, { ...selection, config,
+    organizationId: actor.organizationId, teamId: actor.teamId, editorUserId: actor.userId,
+    editorUoaIdentity: actor.uoaIdentity }, deps).catch(() => {
+      throw new LocalInferenceBindingError('ENTITLEMENT_UNAVAILABLE',
+        'The original editor and computer authority could not be verified.')
+    })
   return prisma.$transaction(async tx => {
+    await lockLocalInferenceSelectionAuthority(tx, authority)
     const created = await createAgentRecord(tx, { ...input, provider: undefined, model: undefined,
       modelSubscriptionId: null })
     const agent = await tx.agent.findUniqueOrThrow({ where: { id: created.id } })
     const prepared = await prepareLocalInferenceBindingInTransaction(tx, {
       ...selection, agentId: agent.id, config, editorUserId: actor.userId,
-      editorUoaIdentity: actor.uoaIdentity ? { subject: actor.uoaIdentity.subject,
-        tokenVersion: actor.uoaIdentity.tokenVersion } : undefined,
+      editorUoaIdentity: actor.uoaIdentity,
       organizationId: actor.organizationId, selectedTeamId: actor.teamId,
-    })
-    const active = await activateLocalInferenceBinding(tx, { actor, agent: { ...agent, visibility: 'private' },
+    }, authority)
+    const active = await activateLocalInferenceBinding(tx, { actor, authority, agent: { ...agent, visibility: 'private' },
       bindingId: prepared.bindingId, organizationId: actor.organizationId,
       scopeUserId: '', teamId: actor.teamId, config })
     await tx.agent.update({ where: { id: agent.id }, data: { provider: active.provider,

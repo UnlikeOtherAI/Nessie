@@ -79,7 +79,7 @@ export const registerAgentActivityRoutes = (
       sendApiError(reply, 404, 'AGENT_NOT_FOUND', 'Agent not found')
       return reply
     }
-    return createApiResponse(await projectAgentLocalInferenceAvailability(prisma, {
+    return createApiResponse(await projectAgentLocalInferenceAvailability(prisma, { humanAuthority: deps.humanAuthority,
       agentId, organizationId: actorContext.tenant.organizationId, config: deps.config,
       callerUserId: actorContext.actor.actorType === 'user' ? actorContext.actor.actorId : null,
       selectedTeamId: selectedTeamIdOf(actorContext.tenant),

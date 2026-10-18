@@ -280,6 +280,7 @@ export const runAgentUpdateTool = async (
       ...(patch.ownerUserId === undefined ? {} : { ownerUserId: patch.ownerUserId }),
       organizationId: member.organizationId,
     },
+    context.personalInferenceConfig, { humanAuthority: context.humanAuthorityAdmission },
   )
   if (!agent) {
     throw new Error('Agent not found.')

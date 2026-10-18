@@ -1,3 +1,5 @@
+import { PersonalInferenceAuthorityUnavailableError, personalInferenceAuthorityIsUnavailable } from '@nessie/team-admin'
+import { consumePreparedPersonalInferenceAttempt, type PreparedPersonalInferenceAttempt } from './personal-inference-attempt-preparation.js'
 import type { Prisma, PrismaClient } from '@prisma/client'
 import type { NessieConfig } from '@nessie/config'
 import { channelInTeamWhere } from '@nessie/db'
@@ -8,7 +10,7 @@ import { ExecutorInferenceSourceSchema, GoalOwnerSchema, ObservedLocalModelSchem
   personalInferenceAuthorityDecision, sameExecutorInferenceSource } from '@nessie/schemas'
 import { acquireAgentToolPolicyLock, personalInferenceCloudPolicyAllows, personalInferenceScopePolicyRefusal,
   lockRootInferenceReservationInTransaction, readRootInferenceReservationState,
-  readPersonalAutomationGrant, resolvePersonalInferenceHostPrincipal, rootInferenceInvocationId } from '@nessie/team-admin'
+  readPersonalAutomationGrant, rootInferenceInvocationId } from '@nessie/team-admin'
 import { personalInputSourcesAreAuthorized } from './personal-inference-input-authority.js'
 
 /**
@@ -16,7 +18,7 @@ import { personalInputSourcesAreAuthorized } from './personal-inference-input-au
  * acceptance with interruption; resource then attempt matches namespace settlement.
  */
 export const authorizePersonalInferenceAttemptAdmission = async (tx: Prisma.TransactionClient, input: {
-  attemptId: string; hostId: string; purpose: 'claim' | 'control'; config?: NessieConfig; prisma: PrismaClient
+  attemptId: string; hostId: string; purpose: 'claim' | 'control'; config?: NessieConfig; prisma: PrismaClient; prepared?: PreparedPersonalInferenceAttempt
 }): Promise<boolean> => {
   if (!input.config || !['local', 'selfHosted'].includes(input.config.mode)) return false
   try {
@@ -116,15 +118,15 @@ export const authorizePersonalInferenceAttemptAdmission = async (tx: Prisma.Tran
     if (!model?.providerModelId || model.providerModelId !== pin.data.providerModelId
       || model.numCtxCap !== pin.data.contextWindowTokens || model.maxOutputTokens !== pin.data.naturalMaxOutputTokens
       || model.remoteHost !== null || model.remoteModel !== null) return false
-    const live = await resolvePersonalInferenceHostPrincipal(tx, { config: input.config,
-      hostId: host.id, organizationId: principal.organizationId, teamId: principal.teamId,
-      ownerUserId: principal.ownerUserId, expectedAuthority: { ...delegationPin.data,
-        publicKey: host.publicKey } })
+    const originalSources = await consumePreparedPersonalInferenceAttempt(tx, input)
+    const live = originalSources?.principal
+    if (!live || !originalSources) return false
     const liveAuthority = personalInferenceAuthorityDecision(authority.data, live,
       model.personalBackgroundConsentRevision ?? null)
     if (!liveAuthority.allowed
       || await personalInferenceScopePolicyRefusal(tx, { organizationId: principal.organizationId,
-        teamId: principal.teamId, ownerUserId: principal.ownerUserId, policyVersion: binding.policyVersion })
+        teamId: principal.teamId, ownerUserId: principal.ownerUserId, policyVersion: binding.policyVersion,
+          entitlements: originalSources.entitlements })
       || !await personalInferenceCloudPolicyAllows(tx, { organizationId: principal.organizationId,
         teamId: principal.teamId, modelName: model.name, providerModelId: model.providerModelId })) return false
     const root = await tx.run.findFirst({ where: { id: authority.data.rootRunId,
@@ -152,10 +154,12 @@ export const authorizePersonalInferenceAttemptAdmission = async (tx: Prisma.Tran
     }
     const goalOwner = GoalOwnerSchema.safeParse({ kind: run.goalOwnerKind ?? root.goalOwnerKind,
       id: run.goalOwnerId ?? root.goalOwnerId })
-    return personalInputSourcesAreAuthorized(input.prisma, { proof: proof.data, principal: live,
+    return personalInputSourcesAreAuthorized(tx as PrismaClient, { entitlements: originalSources.entitlements,
+      actorContext: originalSources.actorContext, proof: proof.data, principal: live,
       runId: run.id, threadId: run.threadId, channelId: run.thread.channelId,
       goalOwner: goalOwner.success ? goalOwner.data : null })
-  } catch {
+  } catch (error) {
+    if (personalInferenceAuthorityIsUnavailable(error)) throw new PersonalInferenceAuthorityUnavailableError()
     // Unreadable/withdrawn source metadata is never permission to decrypt or accept private input.
     return false
   }

@@ -1,13 +1,15 @@
 import type { Prisma, PrismaClient } from '@prisma/client'
 import type { NessieConfig } from '@nessie/config'
-import { resolvePersonalInferenceHostPrincipal, personalInferenceCloudPolicyAllows,
+import { prepareLocalInferenceSelectionAuthority, consumeLocalInferenceSelectionAuthority,
+  lockLocalInferenceSelectionAuthority,
+  type PreparedLocalInferenceSelectionAuthority, type PersonalInferenceAuthorityDeps,
+    personalInferenceCloudPolicyAllows,
   personalInferenceHostSourceIsCurrent } from '@nessie/team-admin'
 import {
-  resolveLiveEntitlementDecision,
   resolveScopedSetting,
 } from '@nessie/runtime'
 import { isExecutorLocalWeightsSource, localInferenceOwnerUserId, ObservedLocalModelSchema,
-  type PersonalInferencePrincipal, isPersonalInferenceBuiltin } from '@nessie/schemas'
+  type UoaSessionIdentity, type PersonalInferencePrincipal, isPersonalInferenceBuiltin } from '@nessie/schemas'
 import { LOCAL_INFERENCE_ENABLED_SETTING_KEY } from '@nessie/runtime'
 
 export class LocalInferenceBindingError extends Error {
@@ -74,7 +76,7 @@ const selectedObservedModel = (
 export type PrepareLocalInferenceBindingInput = {
   agentId: string
   config?: NessieConfig
-  editorUoaIdentity?: { subject: string; tokenVersion: number | null }
+  editorUoaIdentity?: UoaSessionIdentity
   editorUserId: string
   manifestDigest: string
   modelName: string
@@ -84,15 +86,31 @@ export type PrepareLocalInferenceBindingInput = {
   selectedTeamId?: string | null
 }
 
-export const prepareLocalInferenceBinding = (
+export const prepareLocalInferenceBinding = async (
   prisma: PrismaClient,
-  input: PrepareLocalInferenceBindingInput,
-): Promise<{ bindingId: string }> => prisma.$transaction(tx => prepareLocalInferenceBindingInTransaction(tx, input))
+  input: PrepareLocalInferenceBindingInput, deps: PersonalInferenceAuthorityDeps = {},
+): Promise<{ bindingId: string }> => {
+  const host = await prisma.localInferenceHost.findFirst({ where: { id: input.hostId,
+    organizationId: input.organizationId, revokedAt: null }, select: { custodianUserId: true } })
+  if (!host) throw new LocalInferenceBindingError('NOT_FOUND', 'Agent or local host not found.')
+  if (host.custodianUserId !== input.editorUserId) throw new LocalInferenceBindingError('OWNER_CUSTODIAN_MISMATCH',
+    'Only the owner of this computer can choose a model on it, for their own agent.')
+  let authority: PreparedLocalInferenceSelectionAuthority
+  try {
+    authority = await prepareLocalInferenceSelectionAuthority(prisma, { ...input,
+      teamId: input.selectedTeamId }, deps)
+  } catch {
+    throw new LocalInferenceBindingError('ENTITLEMENT_UNAVAILABLE',
+      'The original editor and computer authority could not be verified.')
+  }
+  return prisma.$transaction(tx => prepareLocalInferenceBindingInTransaction(tx, input, authority))
+}
 
 export const prepareLocalInferenceBindingInTransaction = async (
   tx: Prisma.TransactionClient,
-  input: PrepareLocalInferenceBindingInput,
+  input: PrepareLocalInferenceBindingInput, authority: PreparedLocalInferenceSelectionAuthority,
 ): Promise<{ bindingId: string }> => {
+  await lockLocalInferenceSelectionAuthority(tx, authority)
   await policyLock(tx, input.organizationId)
   const [agent, host, editor] = await Promise.all([
     tx.agent.findFirst({
@@ -128,28 +146,12 @@ export const prepareLocalInferenceBindingInTransaction = async (
     throw new LocalInferenceBindingError('ENTITLEMENT_UNAVAILABLE',
       'The editor identity could not be verified for local inference.')
   }
-  const editorUoaLink = input.editorUoaIdentity
-    ? await tx.productAccountLink.findUnique({
-      where: {
-        organizationId_userId_productSlug: {
-          organizationId: input.organizationId,
-          productSlug: 'nessie',
-          userId: input.editorUserId,
-        },
-      },
-      select: { status: true, uoaSub: true, uoaTokenVersion: true },
-    })
-    : null
-  if (
-    input.editorUoaIdentity
-    && (
-      editorUoaLink?.status !== 'linked'
-      || editorUoaLink.uoaSub !== input.editorUoaIdentity.subject
-      || editorUoaLink.uoaTokenVersion !== input.editorUoaIdentity.tokenVersion
-    )
-  ) {
-    throw new LocalInferenceBindingError('ENTITLEMENT_UNAVAILABLE',
-      'The editor identity could not be verified for local inference.')
+  let liveAuthority: Awaited<ReturnType<typeof consumeLocalInferenceSelectionAuthority>>
+  try {
+    liveAuthority = await consumeLocalInferenceSelectionAuthority(tx, { ...input,
+      teamId: input.selectedTeamId }, authority)
+  } catch {
+    throw new LocalInferenceBindingError('ENTITLEMENT_UNAVAILABLE', 'The original editor and computer authority could not be verified.')
   }
   // A built-in is one shared row, so its binding is the editor's own private
   // choice; any other agent's binding is its owner's.
@@ -174,9 +176,8 @@ export const prepareLocalInferenceBindingInTransaction = async (
         'ChatGPT is available only to your private agent in the selected team.')
     }
     try {
-      personalPrincipal = await resolvePersonalInferenceHostPrincipal(tx, { config: input.config,
-        hostId: host.id, organizationId: input.organizationId, teamId: input.selectedTeamId,
-        ownerUserId: editor.id })
+      personalPrincipal = liveAuthority.principal
+      if (!personalPrincipal) throw new Error('CHATGPT_HOST_UNAVAILABLE')
     } catch {
       throw new LocalInferenceBindingError('ENTITLEMENT_UNAVAILABLE',
         'Your ChatGPT connection or selected-team membership cannot be verified.')
@@ -190,17 +191,6 @@ export const prepareLocalInferenceBindingInTransaction = async (
   }, LOCAL_INFERENCE_ENABLED_SETTING_KEY)
   if (resolved.value !== true) {
     throw new LocalInferenceBindingError('POLICY_DENIED', 'Local models are disabled for this work.')
-  }
-  const entitlement = await resolveLiveEntitlementDecision(tx, {
-    allowStoredIdentity: true,
-    organizationId: input.organizationId,
-    userId: ownerUserId,
-  })
-  if (entitlement.status === 'unavailable') {
-    throw new LocalInferenceBindingError('ENTITLEMENT_UNAVAILABLE', 'Availability cannot be verified right now.')
-  }
-  if (entitlement.status === 'denied') {
-    throw new LocalInferenceBindingError('POLICY_DENIED', 'Access to local inference has been removed.')
   }
   const model = selectedObservedModel(
     host.inventory,
@@ -247,6 +237,7 @@ export const prepareLocalInferenceBindingInTransaction = async (
         : model.identitySource === 'owner_configuration'
         ? model.numCtxCap ?? 8_192 : Math.min(8_192, model.numCtxCap ?? 8_192),
       organizationId: input.organizationId,
+      ...(input.editorUoaIdentity ? { preparedEditorUoaIdentity: input.editorUoaIdentity } : {}),
       preparedEditorTokenVersion: editor.tokenVersion,
       preparedEditorUoaSubject: input.editorUoaIdentity?.subject ?? null,
       preparedEditorUoaTokenVersion: input.editorUoaIdentity?.tokenVersion ?? null,

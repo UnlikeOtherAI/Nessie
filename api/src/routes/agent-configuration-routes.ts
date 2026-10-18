@@ -212,7 +212,7 @@ export const registerAgentConfigurationRoutes = (
           ...(modelSubscriptionId === undefined ? {} : { modelSubscriptionId }),
           organizationId: actorContext.tenant.organizationId,
         },
-        deps.config,
+        deps.config, { humanAuthority: deps.humanAuthority },
       )
     } catch (error) {
       if (sendAgentEditAuthorityError(reply, error)) return reply
