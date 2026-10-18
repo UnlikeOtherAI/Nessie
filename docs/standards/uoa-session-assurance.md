@@ -315,3 +315,15 @@ membership mirror; another team or an expired receipt remains inaccessible.
 Computer-only execution prepares the immutable binding source independently from the agent's general tool identity. All bindings exposed by an attempt must agree on the same original human, organization, selected team and custody reference. Conversation leases carry the creating launch bindings' proof; newer messages cannot replace it. Reminder machine rebinds use the completed creating bindings' saved source. Availability happens before locks and binding/command fences consume the same receipt under their transaction. Missing or mixed origins withhold computer access; an upstream outage preserves work for retry.
 
 Ticket event authors and document editors are projected from the same selected-team roster read as the original configured authorizer. The snapshot is attempt-local, bounded and subject-keyed; profile labels and roles are never written back to product principals. Each page consumes the same absolute-deadline grant, and effect transactions consume it again. Reader permission checks receive only canonical membership facts, not the authorizer's custody or actor carrier. Missing resolver, unreadable roster or a serialized grant cannot select a mirrored profile or local role.
+
+
+Every newly enqueued run captures its original authority once in `Run.authorizationOrigin`.
+The shared enqueue choke point freezes stable person, organization, selected team,
+proof-custody and configured machine source references; copied roles and profiles
+are excluded. A database trigger prevents replacement, including legacy null.
+`authorityCapturePending` distinguishes new work awaiting its first enqueue from
+historical work. Bound historical runs without an original source remain paused;
+no later login or Continue presser can supply one. Continuations restore the
+original source while preserving routing and a separately recorded approver.
+Queue retention never removes this source. Reading it is not authorization:
+each attempt still prepares and consumes the current original-proof admission.

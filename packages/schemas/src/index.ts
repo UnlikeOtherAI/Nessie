@@ -306,3 +306,5 @@ export * from './saved-product-reads.js'
 export * from './saved-board-cards.js'
 export * from './uoa-revocation.js'
 export * from './enterprise-sso.js'
+
+export * from './authority-reference.js'

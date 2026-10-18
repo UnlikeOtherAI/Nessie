@@ -4611,6 +4611,10 @@ model AgentBinding {
 }
 
 model Run {
+  /// Immutable stable original authority, captured once on first enqueue of a new run.
+  authorizationOrigin Json? @map("authorization_origin")
+  /// Legacy rows stay false/null; no later login may supply their missing source.
+  authorityCapturePending Boolean @default(true) @map("authority_capture_pending")
   /// Immutable source, authority, root lineage and binding admission; never a mutable agent default.
   personalInferenceSnapshot Json?              @map("personal_inference_snapshot")
   skillPolicySnapshot Json? @map("skill_policy_snapshot")
