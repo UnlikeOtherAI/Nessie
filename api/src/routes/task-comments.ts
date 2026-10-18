@@ -65,7 +65,7 @@ export const registerTaskCommentRoutes = (app: FastifyInstance, deps: RouteDeps)
     const access = await gate(request, reply, taskId)
     if (!access) return reply
     const result = await createTaskComment(prisma, access.actor, { taskId, ...body }, {
-      writeBack: createTaskCommentWriteBack(prisma, deps.encryptionKeyRing),
+      writeBack: createTaskCommentWriteBack(prisma, deps.encryptionKeyRing, deps.humanAuthority),
     })
     if ('error' in result) {
       sendTaskActivityError(reply, result)
@@ -83,7 +83,7 @@ export const registerTaskCommentRoutes = (app: FastifyInstance, deps: RouteDeps)
     const access = await gate(request, reply, taskId)
     if (!access) return reply
     const result = await updateTaskComment(prisma, access.actor, { taskId, commentId, body: body.body }, {
-      writeBack: createTaskCommentWriteBack(prisma, deps.encryptionKeyRing),
+      writeBack: createTaskCommentWriteBack(prisma, deps.encryptionKeyRing, deps.humanAuthority),
     })
     if ('error' in result) {
       sendTaskActivityError(reply, result)
@@ -99,7 +99,7 @@ export const registerTaskCommentRoutes = (app: FastifyInstance, deps: RouteDeps)
     const access = await gate(request, reply, taskId)
     if (!access) return reply
     const result = await deleteTaskComment(prisma, access.actor, { taskId, commentId }, {
-      writeBack: createTaskCommentWriteBack(prisma, deps.encryptionKeyRing),
+      writeBack: createTaskCommentWriteBack(prisma, deps.encryptionKeyRing, deps.humanAuthority),
     })
     if ('error' in result) {
       sendTaskActivityError(reply, result)

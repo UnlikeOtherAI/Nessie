@@ -5,7 +5,7 @@ import { Client } from '@modelcontextprotocol/sdk/client/index.js'
 import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js'
 import { registerBoardSourceAdapter, clearBoardSourceAdapters, type BoardSourceAdapter,
   type NormalisedItem } from '@nessie/board-sources'
-import { sealSecret } from '@nessie/runtime'
+import { seedLocalBoardSourceAuthority } from '../../packages/team-admin/test/board-source-local-authority-fixture.js'
 import { AuthorizedActionContextSchema } from '@nessie/schemas'
 import { managedFixture } from '../../packages/team-admin/test/linear-route-lifecycle-fixture.js'
 import { buildNessieMcpServer } from '../src/mcp/server.js'
@@ -18,8 +18,9 @@ dbTest('paired MCP managed edits/moves forward canonical identity, keep real aud
   const s = await managedFixture()
   t.after(s.cleanup)
   const keyRing = { activeVersion: 'test', keys: { test: 'mcp-managed-synthetic-secret' } }
-  await s.prisma.boardSourceConnectionCredential.create({ data: { connectionId: s.connection.id,
-    accessTokenCiphertext: sealSecret(keyRing, 'synthetic-key', 'board-source.credential') } })
+  const { humanAuthority } = await seedLocalBoardSourceAuthority(s.prisma, {
+    connectionId: s.connection.id, projectId: s.project.id, userId: s.user.id, encryption: keyRing,
+  })
   const link = await s.prisma.taskExternalLink.findUniqueOrThrow({ where: { taskId: s.task.id } })
   let fresh: NormalisedItem = { externalId: link.externalId, externalKey: link.externalKey, url: link.externalUrl,
     title: s.task.title, description: null, stateId: 'todo', stateName: 'Todo', priority: null, dueDate: null,
@@ -46,6 +47,7 @@ dbTest('paired MCP managed edits/moves forward canonical identity, keep real aud
   const actorContext = AuthorizedActionContextSchema.parse({ actor: { actorType: 'user', actorId: s.user.id },
     tenant: { organizationId: s.org.id, teamId: s.team.id }, actionContext: { requestId: 'mcp-managed' } })
   const context: McpToolContext = { actorContext, encryptionKeyRing: keyRing, prisma: s.prisma,
+    humanAuthority,
     scopes: ['boards_write'], taskEventOrigin: { kind: 'token', keyId: 'paired-agent-access' },
     checkPolicy: async () => ({ allowed: true, reasonCode: 'ALLOWED' }),
     getTask: taskId => getTask(s.prisma, taskId, s.org.id, { accessibleProjectIds: [s.project.id],

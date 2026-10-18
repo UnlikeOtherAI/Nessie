@@ -310,19 +310,21 @@ export const moveTaskToColumn = (
   prisma: PrismaClient,
   input: Parameters<typeof moveProjectTaskToColumn>[1],
   encryptionSecret: import('@nessie/runtime').EncryptionKeyRingInput,
+  humanAuthority?: import('@nessie/runtime').HumanAuthorityAdmission,
 ) =>
   moveProjectTaskToColumn(
     prisma,
     input,
-    createBoardSourceWriteBack({ prisma, encryptionSecret }),
+    createBoardSourceWriteBack({ prisma, encryptionSecret, humanAuthority }),
   )
 
 export const updateTask = (
   prisma: PrismaClient,
   input: Parameters<typeof updateProjectTask>[1],
   encryptionSecret: import('@nessie/runtime').EncryptionKeyRingInput,
+  humanAuthority?: import('@nessie/runtime').HumanAuthorityAdmission,
 ) =>
-  updateProjectTask(prisma, input, createBoardSourceWriteBack({ prisma, encryptionSecret }))
+  updateProjectTask(prisma, input, createBoardSourceWriteBack({ prisma, encryptionSecret, humanAuthority }))
 
 export const createHumanTask = async (
   prisma: PrismaClient,
@@ -333,11 +335,12 @@ export const assignTask = async (
   prisma: PrismaClient,
   input: Parameters<typeof assignProjectTask>[1],
   encryptionSecret: import('@nessie/runtime').EncryptionKeyRingInput,
+  humanAuthority?: import('@nessie/runtime').HumanAuthorityAdmission,
 ) =>
   assignProjectTask(
     prisma,
     { ...input, assignmentAttention: createProjectTaskAssignmentAttention },
-    createBoardSourceWriteBack({ prisma, encryptionSecret }),
+    createBoardSourceWriteBack({ prisma, encryptionSecret, humanAuthority }),
   )
 
 export const archiveDoneTasks = async (

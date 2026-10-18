@@ -2517,6 +2517,9 @@ model TaskBoardPlacement {
 
 /// One person's delegated authority at one provider, reusable across projects.
 model BoardSourceConnection {
+  selectedTeamId String? @map("selected_team_id") @db.Uuid
+  currentAuthorityEpochId String? @unique @map("current_authority_epoch_id") @db.Uuid
+  authorityEpochs BoardSourceAuthorityEpoch[]
   id                String                      @id @default(uuid()) @db.Uuid
   organizationId    String                      @map("organization_id") @db.Uuid
   ownerUserId       String                      @map("owner_user_id") @db.Uuid
@@ -2539,9 +2542,32 @@ model BoardSourceConnection {
   credential   BoardSourceConnectionCredential?
   sources      BoardSource[]
 
-  @@unique([organizationId, ownerUserId, provider, externalAccountId, externalTenantId])
+  @@unique([organizationId, selectedTeamId, ownerUserId, provider, externalAccountId, externalTenantId], map: "board_source_connections_selected_account_key")
   @@index([organizationId, ownerUserId])
   @@map("board_source_connections")
+}
+
+/// Immutable original grant; provider refresh rotates ciphertext within this same epoch.
+model BoardSourceAuthorityEpoch {
+  revision BigInt @unique @default(autoincrement())
+  id String @id @default(uuid()) @db.Uuid
+  connectionId String @map("connection_id") @db.Uuid
+  organizationId String @map("organization_id") @db.Uuid
+  teamId String @map("team_id") @db.Uuid
+  ownerUserId String @map("owner_user_id") @db.Uuid
+  authorizerOrigin Json @map("authorizer_origin")
+  accessTokenCiphertext String @map("access_token_ciphertext")
+  refreshTokenCiphertext String? @map("refresh_token_ciphertext")
+  expiresAt DateTime? @map("expires_at")
+  keyVersion String @map("key_version")
+  refreshClaimId String? @map("refresh_claim_id") @db.Uuid
+  refreshClaimExpiresAt DateTime? @map("refresh_claim_expires_at")
+  revokedAt DateTime? @map("revoked_at")
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+  connection BoardSourceConnection @relation(fields: [connectionId], references: [id], onDelete: Cascade)
+  @@index([connectionId, createdAt])
+  @@map("board_source_authority_epochs")
 }
 
 /// Encrypted at rest through the same `@nessie/runtime` secret-crypto seam the
@@ -14059,6 +14085,7 @@ model RunWorkerContext {
 /// Lifecycle evidence for one exact tool.invoke approval, not an authority or reusable disclosure grant.
 /// The frozen draft is ApprovalRequest.resumeState; mutable fields never replace those approved bytes.
 model TicketCommentPublication {
+  connectionAuthorityEpochId String? @map("connection_authority_epoch_id") @db.Uuid
   id             String @id @default(uuid()) @db.Uuid
   organizationId String @map("organization_id") @db.Uuid
   teamId         String @map("team_id") @db.Uuid

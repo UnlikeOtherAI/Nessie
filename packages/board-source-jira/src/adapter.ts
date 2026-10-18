@@ -188,6 +188,7 @@ export const createJiraAdapter = (config: JiraAdapterConfig): BoardSourceAdapter
       const sites = await http.json<{ id: string; name: string; url: string }[]>({
         url: `https://${JIRA_API_HOST}/oauth/token/accessible-resources`,
         allowedHosts: JIRA_ALLOWED_HOSTS,
+        assertCurrent: ctx.assertCurrent, signal: ctx.signal,
         headers: authHeaders(ctx),
       })
       const containers: ContainerDescriptor[] = []
@@ -197,6 +198,7 @@ export const createJiraAdapter = (config: JiraAdapterConfig): BoardSourceAdapter
         }>({
           url: `${apiBase(site.id)}/project/search?maxResults=50`,
           allowedHosts: JIRA_ALLOWED_HOSTS,
+          assertCurrent: ctx.assertCurrent, signal: ctx.signal,
           headers: authHeaders(ctx),
         })
         for (const project of projects.values ?? []) {
@@ -225,6 +227,7 @@ export const createJiraAdapter = (config: JiraAdapterConfig): BoardSourceAdapter
         statuses = await http.json({
           url: `${apiBase(cloudId)}/project/${encodeURIComponent(projectKey)}/statuses`,
           allowedHosts: JIRA_ALLOWED_HOSTS,
+          assertCurrent: ctx.assertCurrent, signal: ctx.signal,
           headers: authHeaders(ctx),
         })
       } catch {
@@ -250,6 +253,7 @@ export const createJiraAdapter = (config: JiraAdapterConfig): BoardSourceAdapter
       >({
         url: `${apiBase(cloudId)}/user/assignable/search?project=${encodeURIComponent(projectKey)}&maxResults=100`,
         allowedHosts: JIRA_ALLOWED_HOSTS,
+        assertCurrent: ctx.assertCurrent, signal: ctx.signal,
         headers: authHeaders(ctx),
       }).catch(() => [])
 
@@ -308,6 +312,7 @@ export const createJiraAdapter = (config: JiraAdapterConfig): BoardSourceAdapter
       }>({
         url: url.toString(),
         allowedHosts: JIRA_ALLOWED_HOSTS,
+        assertCurrent: ctx.assertCurrent, signal: ctx.signal,
         headers: authHeaders(ctx),
       })
 
@@ -350,6 +355,7 @@ export const createJiraAdapter = (config: JiraAdapterConfig): BoardSourceAdapter
       const page = await http.json<{ issues?: JiraIssue[] }>({
         url: url.toString(),
         allowedHosts: JIRA_ALLOWED_HOSTS,
+        assertCurrent: ctx.assertCurrent, signal: ctx.signal,
         headers: authHeaders(ctx),
       })
       const issues = await Promise.all(
@@ -373,6 +379,7 @@ export const createJiraAdapter = (config: JiraAdapterConfig): BoardSourceAdapter
       const page = await http.json<{ issues?: JiraIssue[] }>({
         url: url.toString(),
         allowedHosts: JIRA_ALLOWED_HOSTS,
+        assertCurrent: ctx.assertCurrent, signal: ctx.signal,
         headers: authHeaders(ctx),
       })
       return (page.issues ?? []).map((issue) => normaliseJiraIssue(issue, siteUrl))
@@ -391,6 +398,7 @@ export const createJiraAdapter = (config: JiraAdapterConfig): BoardSourceAdapter
         url: `${apiBase(cloudId)}/webhook`,
         method: 'POST',
         allowedHosts: JIRA_ALLOWED_HOSTS,
+        assertCurrent: ctx.assertCurrent, signal: ctx.signal,
         headers: authHeaders(ctx),
         body: JSON.stringify({
           url: callback.url,
@@ -443,6 +451,7 @@ export const createJiraAdapter = (config: JiraAdapterConfig): BoardSourceAdapter
         }>({
           url: `${apiBase(cloudId)}/issue/${item.externalKey}/transitions`,
           allowedHosts: JIRA_ALLOWED_HOSTS,
+          assertCurrent: ctx.assertCurrent, signal: ctx.signal,
           headers: authHeaders(ctx),
         })
         const transition = (available.transitions ?? []).find(
@@ -458,6 +467,7 @@ export const createJiraAdapter = (config: JiraAdapterConfig): BoardSourceAdapter
           url: `${apiBase(cloudId)}/issue/${item.externalKey}/transitions`,
           method: 'POST',
           allowedHosts: JIRA_ALLOWED_HOSTS,
+          assertCurrent: ctx.assertCurrent, signal: ctx.signal,
           headers: authHeaders(ctx),
           body: JSON.stringify({ transition: { id: transition.id } }),
         })
@@ -468,6 +478,7 @@ export const createJiraAdapter = (config: JiraAdapterConfig): BoardSourceAdapter
           url: `${apiBase(cloudId)}/issue/${item.externalKey}/assignee`,
           method: 'PUT',
           allowedHosts: JIRA_ALLOWED_HOSTS,
+          assertCurrent: ctx.assertCurrent, signal: ctx.signal,
           headers: authHeaders(ctx),
           body: JSON.stringify({ accountId: change.assigneeExternalUserId }),
         })
@@ -483,6 +494,7 @@ export const createJiraAdapter = (config: JiraAdapterConfig): BoardSourceAdapter
           url: `${apiBase(cloudId)}/issue/${item.externalKey}`,
           method: 'PUT',
           allowedHosts: JIRA_ALLOWED_HOSTS,
+          assertCurrent: ctx.assertCurrent, signal: ctx.signal,
           headers: authHeaders(ctx),
           body: JSON.stringify({ fields }),
         })
@@ -493,6 +505,7 @@ export const createJiraAdapter = (config: JiraAdapterConfig): BoardSourceAdapter
       const echo = await http.json<JiraIssue>({
         url: `${apiBase(cloudId)}/issue/${item.externalKey}?fields=${ISSUE_FIELDS}`,
         allowedHosts: JIRA_ALLOWED_HOSTS,
+        assertCurrent: ctx.assertCurrent, signal: ctx.signal,
         headers: authHeaders(ctx),
       })
       return normaliseJiraIssue(echo, siteUrl, cloudId)

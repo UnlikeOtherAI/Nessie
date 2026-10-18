@@ -84,6 +84,7 @@ export const searchRemoteTickets = async (
     projectIds: string[]
     text: string
     limit?: number
+    humanAuthority?: import('@nessie/runtime').HumanAuthorityAdmission
     encryptionSecret: import('@nessie/runtime').EncryptionKeyRingInput
   },
 ): Promise<RemoteTicketSearchOutcome> => {
@@ -117,8 +118,7 @@ export const searchRemoteTickets = async (
         const ctx = await loadBoardSourceConnectionContext(
           prisma,
           source.connectionId,
-          input.encryptionSecret,
-        )
+          input.encryptionSecret, { humanAuthority: input.humanAuthority, projectId: source.projectId })
         if (isBoardSourceCredentialError(ctx)) {
           unavailable.push({ sourceId: source.id, sourceName: source.name, reason: reasonFor(ctx) })
           return []

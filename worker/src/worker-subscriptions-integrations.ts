@@ -125,7 +125,7 @@ console.log(
 )
 
 const boardSourceDeps = {
-  prisma,
+  prisma, humanAuthority: deps.humanAuthorityAdmission,
   encryptionSecret: encryptionKeyRing,
   publicApiUrl: config.api.publicUrl ?? null,
   enqueueHealthAlert: async (payload: { sourceId: string; revision: number }) => {

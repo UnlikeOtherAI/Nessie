@@ -1,3 +1,4 @@
+import { boardSourceResultAuthorityFor } from './board-source-result-authority.js'
 import type { PrismaClient } from '@prisma/client'
 import {
   type BoardSourceAdapter,
@@ -77,6 +78,7 @@ export type BoardSourceWriteBack = {
 
 export type WriteBackDeps = {
   prisma: PrismaClient
+  humanAuthority?: import('@nessie/runtime').HumanAuthorityAdmission
   encryptionSecret: import('@nessie/runtime').EncryptionKeyRingInput
   resolveAdapter?: (provider: string) => BoardSourceAdapter
   /**
@@ -172,8 +174,7 @@ export const createBoardSourceWriteBack = (deps: WriteBackDeps): BoardSourceWrit
     const context = await loadBoardSourceConnectionContext(
       prisma,
       source.connectionId,
-      deps.encryptionSecret,
-    )
+      deps.encryptionSecret, { humanAuthority: deps.humanAuthority, projectId: source.projectId })
     if (isBoardSourceCredentialError(context)) {
       return {
         error: 'SOURCE_UNAVAILABLE',
@@ -218,7 +219,8 @@ export const createBoardSourceWriteBack = (deps: WriteBackDeps): BoardSourceWrit
         provider: source.provider,
         stateMapping,
         fieldMappings,
-        identityByExternalUserId: await loadIdentityLinks(prisma, {
+        sourceAuthority: boardSourceResultAuthorityFor(context),
+    identityByExternalUserId: await loadIdentityLinks(prisma, {
           organizationId: source.organizationId,
           provider: source.provider,
           externalTenantKey: externalTenantKeyFor(source),
@@ -290,6 +292,7 @@ const commentEcho = (sourceId: string, echo: NormalisedComment): CommentEcho => 
 })
 
 type CommentSourceRow = {
+  projectId: string
   id: string
   provider: import('@nessie/board-sources').BoardSourceProvider
   connectionId: string
@@ -313,8 +316,7 @@ export const createBoardSourceCommentWriteBack = (
     const context = await loadBoardSourceConnectionContext(
       prisma,
       source.connectionId,
-      deps.encryptionSecret,
-    )
+      deps.encryptionSecret, { humanAuthority: deps.humanAuthority, projectId: source.projectId })
     if (isBoardSourceCredentialError(context)) {
       return {
         error: 'SOURCE_UNAVAILABLE',

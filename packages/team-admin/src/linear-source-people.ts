@@ -1,4 +1,5 @@
 import type { PrismaClient } from '@prisma/client'
+import type { UoaRosterDeps } from './uoa-org-roster.js'
 import type { UoaSessionIdentity } from '@nessie/schemas'
 import { listTeamMembers } from './uoa-org-roster-pages.js'
 import { resolveUoaRosterTeam, withUoaRosterSubjectAssertion } from './uoa-org-roster.js'
@@ -8,6 +9,7 @@ import { resolveLocalUserIdsByUoaSub } from './roster-local-identity.js'
 export const readLinearSourceTeamUsers = async (
   prisma: PrismaClient,
   input: { organizationId: string; teamId: string; userId: string; uoaIdentity?: UoaSessionIdentity },
+  rosterDeps: UoaRosterDeps = {},
 ): Promise<Set<string>> => {
   const organization = await prisma.organization.findUniqueOrThrow({ where: { id: input.organizationId },
     select: { externalOrgId: true } })
@@ -20,25 +22,23 @@ export const readLinearSourceTeamUsers = async (
   }
   const team = await resolveUoaRosterTeam(prisma, input)
   if (!team) throw new Error('LINEAR_OWNER_ACCESS_REVOKED')
-  let identity = input.uoaIdentity
-  if (!identity) {
-    const link = await prisma.productAccountLink.findUnique({ where: {
-      organizationId_userId_productSlug: {
-        organizationId: input.organizationId, userId: input.userId, productSlug: 'nessie',
-      },
-    }, select: { activeOrgId: true, activeTeamId: true, uoaSub: true, uoaTokenVersion: true, status: true } })
-    if (link?.status !== 'linked' || link.activeOrgId !== organization.externalOrgId || !link.activeTeamId
-      || !link.uoaSub || link.uoaTokenVersion === null) throw new Error('LINEAR_OWNER_ACCESS_REVOKED')
-    identity = { organizationId: link.activeOrgId, teamId: link.activeTeamId, subject: link.uoaSub,
-      tokenVersion: link.uoaTokenVersion }
+  const identity = input.uoaIdentity
+  if (!identity?.assuranceCredentialId || !rosterDeps.assuranceResolver) {
+    throw new Error('LINEAR_OWNER_ACCESS_REVOKED')
   }
-  const deps = await withUoaRosterSubjectAssertion(team, identity)
+  const deps = await withUoaRosterSubjectAssertion(team, identity, rosterDeps)
   const subjects = new Set<string>()
   const cursors = new Set<string>()
   let cursor: string | undefined
   for (let page = 0; page < 50; page += 1) {
     const rows = await listTeamMembers(team, { limit: 100, status: 'ACTIVE', ...(cursor ? { cursor } : {}) }, deps)
-    for (const person of rows.items) subjects.add(person.uoaSub)
+    for (const person of rows.items) {
+      if (person.orgRole === null) continue
+      if (!person.orgRole || !['owner', 'admin', 'member'].includes(person.orgRole)) {
+        throw new Error('UOA_AUTHORIZATION_UNAVAILABLE')
+      }
+      subjects.add(person.uoaSub)
+    }
     if (!rows.meta.hasMore) {
       const references = await resolveLocalUserIdsByUoaSub(prisma, input.organizationId, [...subjects])
       return new Set(references.values())

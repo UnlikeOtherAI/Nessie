@@ -406,7 +406,7 @@ export const boardTools = (): McpToolDefinition[] => [
           parentReadable: async (taskId: string) => Boolean(await context.getTask(taskId)),
           ...(context.taskEventOrigin ? { origin: context.taskEventOrigin } : {}),
         } as Parameters<typeof updateTask>[1],
-        context.encryptionKeyRing,
+        context.encryptionKeyRing, context.humanAuthority,
       )
       if ('error' in result) return describeWriteFailure(result)
       // The PATCH route announces the change; an agent's edit must repaint an
@@ -451,7 +451,7 @@ export const boardTools = (): McpToolDefinition[] => [
           ...(input.position !== undefined ? { position: input.position as number } : {}),
           ...(context.taskEventOrigin ? { origin: context.taskEventOrigin } : {}),
         } as Parameters<typeof moveTaskToColumn>[1],
-        context.encryptionKeyRing,
+        context.encryptionKeyRing, context.humanAuthority,
       )
       if ('error' in result) return describeWriteFailure(result)
       return {

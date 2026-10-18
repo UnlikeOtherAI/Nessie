@@ -1,3 +1,5 @@
+import { BoardSourceAuthorityError } from '@nessie/team-admin'
+import { HumanAuthorityDeferredError } from '../human-authority.js'
 import {
   createTaskComment,
   createTaskCommentWriteBackFromSource,
@@ -85,7 +87,7 @@ export const ticketActorFor = (
 const commentWriteBackFor = (context: BuiltinToolRuntimeContext): TaskCommentWriteBack | undefined =>
   context.boardSourceEncryptionSecret
     ? createTaskCommentWriteBackFromSource({
-        prisma: context.prisma,
+        prisma: context.prisma, humanAuthority: context.humanAuthorityAdmission,
         encryptionSecret: context.boardSourceEncryptionSecret,
       })
     : undefined
@@ -198,12 +200,17 @@ export const runTicketCommentAddTool = async (
   const receipt = context.ticketPublicationReceipt
   const created = receipt
     ? await publishApprovedTicketComment(context.prisma, receipt, ticketActorFor(context, member), {
+      humanAuthority: context.humanAuthorityAdmission,
         files: fileServiceFor(context.prisma),
         realtime: context.realtimeTransport ?? undefined,
         encryptionSecret: context.boardSourceEncryptionSecret!,
         currentBasis: () => ({ basis: [...(context.consumedSources?.list() ?? []),
           ...(context.consumedSources?.organizationWideReads() ?? [])],
           privateSources: context.consumedSources?.privateConversationSources() ?? [] }),
+      }).catch((error: unknown) => {
+        if (error instanceof BoardSourceAuthorityError) throw new HumanAuthorityDeferredError(
+          error.reason === 'unavailable' ? 'unavailable' : 'denied')
+        throw error
       })
     : await createTaskComment(
     context.prisma,

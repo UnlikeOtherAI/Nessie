@@ -138,5 +138,9 @@
   {
     "migration": "20261015184000_drop_inert_crm_suggestion_preference",
     "reason": "Drops the CRM suggestion preference table and created_automatically column selected by the previous generated client. Drain old API and worker replicas before this migration to prevent P2022 failures during the switch."
+  },
+  {
+    "migration": "20261018009000_capture_board_source_authority",
+    "reason": "Replaces the organisation-wide board connection unique index with selected-team uniqueness; old Prisma upsert writers require the old conflict target and must be drained before migration."
   }
 ]

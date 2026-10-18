@@ -1,3 +1,5 @@
+import { consumeBoardSourceResultAuthority, type BoardSourceResultAuthority } from './board-source-result-authority.js'
+import type { PrivateTicketOwnerGrant } from '@nessie/runtime'
 import type { Prisma, PrismaClient } from '@prisma/client'
 import type { NormalisedComment } from '@nessie/board-sources'
 import { z } from 'zod'
@@ -20,34 +22,39 @@ export const assetIsPrivateLinear = (value: string): boolean => {
     && (!url.port || url.port === '443') && !url.search && !url.hash && url.pathname !== '/'
 }
 
+type PublicationEffectAuthority = { sourceAuthority?: BoardSourceResultAuthority; ownerGrant?: PrivateTicketOwnerGrant }
+
 /** Completed uploads cannot overwrite a discarded row, a post in progress or another completion. */
 export const recordTicketPublicationAsset = async (
   prisma: PrismaClient, receipt: TicketPublicationReceipt, asset: TicketPublicationAsset,
-): Promise<void> => {
-  const draft = await assertConsumedTicketPublication(prisma, receipt)
+    deps: PublicationEffectAuthority = {},
+): Promise<void> => prisma.$transaction(async tx => {
+  const draft = await assertConsumedTicketPublication(tx, receipt, deps.ownerGrant)
+  await consumeBoardSourceResultAuthority(tx, { id: draft.sourceId, sourceAuthority: deps.sourceAuthority })
   if (!draft.files.some(file => file.attachmentId === asset.attachmentId) || !assetIsPrivateLinear(asset.assetUrl)) {
     throw ticketPublicationRefused()
   }
-  const row = await prisma.ticketCommentPublication.findFirstOrThrow({
+  const row = await tx.ticketCommentPublication.findFirstOrThrow({
     where: { id: draft.publicationId, organizationId: draft.organizationId, teamId: draft.teamId },
     select: { uploadedAssets: true },
   })
   const prior = TicketPublicationAssetsSchema.parse(row.uploadedAssets)
   if (prior.some(file => file.attachmentId === asset.attachmentId)) throw ticketPublicationRefused()
-  const changed = await prisma.ticketCommentPublication.updateMany({ where: {
+  const changed = await tx.ticketCommentPublication.updateMany({ where: {
     id: draft.publicationId, organizationId: draft.organizationId, teamId: draft.teamId,
     approvalId: receipt.approvalId, state: 'uploading', expiresAt: { gt: new Date() },
     uploadedAssets: { equals: prior },
   }, data: { uploadedAssets: [...prior, asset] } })
   if (changed.count !== 1) throw ticketPublicationRefused()
-}
+})
 
 /** Claim the one irreversible comment attempt before sending it, never after receiving its response. */
 export const beginTicketPublicationPost = async (
-  prisma: PrismaClient, receipt: TicketPublicationReceipt,
-): Promise<TicketPublicationAsset[]> => {
-  const draft = await assertConsumedTicketPublication(prisma, receipt)
-  const row = await prisma.ticketCommentPublication.findFirstOrThrow({
+  prisma: PrismaClient, receipt: TicketPublicationReceipt, deps: PublicationEffectAuthority = {},
+): Promise<TicketPublicationAsset[]> => prisma.$transaction(async tx => {
+  const draft = await assertConsumedTicketPublication(tx, receipt, deps.ownerGrant)
+  await consumeBoardSourceResultAuthority(tx, { id: draft.sourceId, sourceAuthority: deps.sourceAuthority })
+  const row = await tx.ticketCommentPublication.findFirstOrThrow({
     where: { id: draft.publicationId, organizationId: draft.organizationId, teamId: draft.teamId },
     select: { uploadedAssets: true },
   })
@@ -55,14 +62,14 @@ export const beginTicketPublicationPost = async (
   if (assets.length !== draft.files.length || new Set(assets.map(file => file.attachmentId)).size !== assets.length
     || assets.some(file => !draft.files.some(approved => approved.attachmentId === file.attachmentId)
       || !assetIsPrivateLinear(file.assetUrl))) throw ticketPublicationRefused()
-  const changed = await prisma.ticketCommentPublication.updateMany({ where: {
+  const changed = await tx.ticketCommentPublication.updateMany({ where: {
     id: draft.publicationId, organizationId: draft.organizationId, teamId: draft.teamId,
     approvalId: receipt.approvalId, state: 'uploading', expiresAt: { gt: new Date() },
     uploadedAssets: { equals: assets },
   }, data: { state: 'posting' } })
   if (changed.count !== 1) throw ticketPublicationRefused()
   return assets
-}
+})
 
 /** No credentials, signed URLs or upstream error text enter durable attempt evidence. */
 type PublicationPostResult = { kind: 'confirmed'; comment: NormalisedComment; expectedBody: string } | { kind: 'unknown' }

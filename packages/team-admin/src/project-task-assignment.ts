@@ -82,7 +82,7 @@ export const assignProjectTask = async (
   const readLink = () => prisma.taskExternalLink.findUnique({
     where: { taskId: input.taskId },
     include: { source: { select: {
-      provider: true, organizationId: true, container: true, writeMode: true,
+      provider: true, organizationId: true, connectionId: true, container: true, writeMode: true,
       connection: { select: { externalTenantId: true } },
     } } },
   })

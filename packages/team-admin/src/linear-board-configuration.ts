@@ -1,3 +1,4 @@
+import type { PreparedBoardSourceAuthority } from './board-source-authority.js'
 import { LINEAR_SOURCE_RETRY_LIMIT, LinearSourceContentionError, isLinearSourceReadRetry, waitForLinearSourceRetry }
   from './linear-source-retry.js'
 import { createLinearSourceAuthorityReader, assertLinearSourceAuthoritySnapshot }
@@ -26,7 +27,8 @@ class SourcePoolChanged extends Error {}
 export const putLinearBoardConfiguration = async (
   prisma: PrismaClient,
   input: { sourceId: string; viewer: ProjectViewer; body: PutLinearBoardConfigBody; description: ContainerDescription;
-    refreshAuthority: () => Promise<{ viewer: ProjectViewer; liveUserIds: ReadonlySet<string> }>;
+    refreshAuthority: () => Promise<{ viewer: ProjectViewer; liveUserIds: ReadonlySet<string>;
+      originalAuthority?: PreparedBoardSourceAuthority | null }>;
     /** Polling refreshes a captured configuration, never overwrites a newer owner decision or resets its cursor. */
     refreshConfiguration?: import('@nessie/schemas').LinearBoardConfig },
 ) => {
@@ -34,11 +36,12 @@ export const putLinearBoardConfiguration = async (
     where: { sourceId: input.sourceId, organizationId: input.viewer.organizationId },
     select: { taskId: true, task: { select: { projectId: true, parentTaskId: true } } }, orderBy: { taskId: 'asc' },
   })
-  const readOwner = createLinearSourceAuthorityReader(prisma, input.sourceId, true)
+  const requested = await input.refreshAuthority()
+  const readOwner = createLinearSourceAuthorityReader(prisma, input.sourceId, true,
+    { originalAuthority: requested.originalAuthority })
   const startedAt = Date.now()
   for (let attempt = 0; attempt < LINEAR_SOURCE_RETRY_LIMIT; attempt += 1) {
     try {
-      const requested = await input.refreshAuthority()
       const prepared = await readOwner()
       if (!prepared || !requested.liveUserIds.has(input.viewer.userId)
         || requested.viewer.userId !== input.viewer.userId || requested.viewer.teamId !== input.viewer.teamId

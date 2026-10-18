@@ -526,3 +526,8 @@ export * from './call-authority.js'
 export * from './call-action-source.js'
 
 export * from './team-member-disclosure.js'
+
+export * from './board-source-authority.js'
+export { boardSourceResultAuthorityFor, consumeBoardSourceResultAuthority,
+  type BoardSourceResultAuthority } from './board-source-result-authority.js'
+export * from './board-source-connection-scope.js'

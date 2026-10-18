@@ -456,3 +456,22 @@ reads, knowledge body release, reader mapping and actual PostgreSQL original
 custody. The PostgreSQL case keeps two independent grants by one person, revokes
 only one original and verifies that a healthy login cannot revive it. Run the
 normal affected worker build for changed conversation/provider delivery paths.
+
+## Board-source original credential authority
+
+Run `pnpm exec turbo run test:board-source-authority --filter=@nessie/team-admin
+--filter=@nessie/api --filter=@nessie/worker --concurrency=1` with `DATABASE_URL`
+exported to an isolated migrated database. The PostgreSQL cases exercise zero-mirror canonical admission,
+original-proof revocation despite a newer valid proof, unavailable authority,
+absolute receipt expiry, immutable epoch/pointer fences, atomic reconnect and
+independent same-account connections in two selected teams. Run the existing
+`test:ticket-publication` gate and the changed provider package tests for frozen
+publication and network-boundary regressions. Worker changes also require the
+normal worker build; no native or UI bundle is changed by this server tranche.
+
+
+The board-source callback origin correction also has a local headless check:
+`pnpm --filter @nessie/api test:e2e:board-source-callback`. It uses isolated
+loopback API/admin origins and the real callback renderer at 390/1280, proving
+exact opener delivery, the fixed Accounts return and missing-origin refusal.
+It runs locally only, never in CI or the ordinary API test command.

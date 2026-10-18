@@ -1,6 +1,8 @@
+import { boardSourceResultAuthorityFor } from './board-source-result-authority.js'
+import { BoardSourceAuthorityError } from './board-source-authority.js'
 import type { PrismaClient } from '@prisma/client'
 import { resolveBoardSourceAdapter, type BoardSourceAdapter, type ConnectionContext } from '@nessie/board-sources'
-import { liveEntitlementsMatchReader, resolveLiveEntitlementDecision, type EncryptionKeyRingInput,
+import { type HumanAuthorityAdmission, type EncryptionKeyRingInput,
   type FileService } from '@nessie/runtime'
 import { inlineAttachmentPath, linearIssueRouteMatches } from '@nessie/schemas'
 
@@ -11,7 +13,7 @@ import { assertTicketPublicationInvocationBasis, rewriteTicketPublicationBody,
 import { discardTicketCommentPublication } from './ticket-publication-cleanup.js'
 import { beginTicketPublicationPost, finishTicketPublicationPost, recordTicketPublicationAsset } from './ticket-publication-effects.js'
 import { readFrozenPublicationFile } from './ticket-publication-files.js'
-import { claimTicketPublication, type TicketPublicationReceipt } from './ticket-publication-receipt.js'
+import { assertConsumedTicketPublication, claimTicketPublication, type TicketPublicationReceipt } from './ticket-publication-receipt.js'
 import { ticketPublicationProviderBody } from './ticket-publication-render.js'
 import { publishTicketPublicationStatus, type TicketPublicationRealtime } from './ticket-publication-realtime.js'
 import { createTaskComment } from './task-comments.js'
@@ -21,6 +23,7 @@ import type { TaskActor } from './task-access.js'
 export const publishApprovedTicketComment = async (
   prisma: PrismaClient, receipt: TicketPublicationReceipt, actor: TaskActor,
   deps: { files: FileService; encryptionSecret: EncryptionKeyRingInput;
+    humanAuthority?: HumanAuthorityAdmission;
     currentBasis: () => { basis: { scopeType: string; scopeId: string }[];
       privateSources: { sourceChannelId: string; sourceAuthorUserId: string | null }[] };
     realtime?: TicketPublicationRealtime;
@@ -29,7 +32,8 @@ export const publishApprovedTicketComment = async (
 ) => {
   if (actor.agentId !== receipt.agentId || actor.userId || actor.origin?.kind !== 'agent'
     || actor.origin.runId !== receipt.runId) throw ticketPublicationRefused()
-  const draft = await claimTicketPublication(prisma, receipt, actor.userId === null ? actor.ownerGrant : undefined)
+  const draft = await assertConsumedTicketPublication(prisma, receipt,
+    actor.userId === null ? actor.ownerGrant : undefined)
   let posting = false
   let confirmed = false
   try {
@@ -40,20 +44,23 @@ export const publishApprovedTicketComment = async (
     if (!adapter.createComment || (draft.files.length > 0 && !adapter.uploadAsset)) throw ticketPublicationRefused()
     const connection = await (deps.loadConnection ?? loadBoardSourceConnectionContext)(
       prisma, draft.connectionId, deps.encryptionSecret,
+      { humanAuthority: deps.humanAuthority, expectedEpochId: draft.connectionAuthorityEpochId,
+        organizationId: draft.organizationId, teamId: draft.teamId, projectId: draft.projectId },
     )
-    if (isBoardSourceCredentialError(connection)) throw ticketPublicationRefused()
+    if (isBoardSourceCredentialError(connection)) throw new BoardSourceAuthorityError(
+      connection.error === 'AUTHORITY_UNAVAILABLE' ? 'unavailable' : 'denied')
+    const effectAuthority = { sourceAuthority: boardSourceResultAuthorityFor(connection),
+      ownerGrant: actor.userId === null ? actor.ownerGrant : undefined }
+    await claimTicketPublication(prisma, receipt, effectAuthority.ownerGrant)
     const beforeEffect = async (): Promise<void> => {
       await assertLiveTicketPublication(prisma, draft, { runId: receipt.runId,
       ownerGrant: actor.userId === null ? actor.ownerGrant : undefined })
       const current = deps.currentBasis()
       assertTicketPublicationInvocationBasis(draft, current.basis, current.privateSources)
-      const liveOwner = await resolveLiveEntitlementDecision(prisma, { organizationId: draft.organizationId,
-        userId: connection.ownerUserId, allowStoredIdentity: true })
-      if (liveOwner.status !== 'allowed'
-        || !liveEntitlementsMatchReader(liveOwner.entitlements,
-          draft.organizationId, connection.ownerUserId, draft.teamId)
-        || connection.organizationId !== draft.organizationId
+      if (!connection.assertCurrent || connection.authorityEpochId !== draft.connectionAuthorityEpochId
+        || connection.teamId !== draft.teamId || connection.organizationId !== draft.organizationId
         || connection.connectionId !== draft.connectionId || connection.provider !== 'linear') throw ticketPublicationRefused()
+      await connection.assertCurrent()
       const items = await adapter.fetchItems(connection as ConnectionContext,
         destination.link.source.container as Record<string, unknown>, [draft.externalIssueId])
       if (items.length !== 1 || items[0]?.externalId !== draft.externalIssueId || items[0].archived) {
@@ -75,10 +82,11 @@ export const publishApprovedTicketComment = async (
       const asset = await adapter.uploadAsset!(connection, {
         filename: file.filename, mime: file.mime, bytes, beforeEffect,
       })
-      await recordTicketPublicationAsset(prisma, receipt, { attachmentId: file.attachmentId, assetUrl: asset.assetUrl })
+      await recordTicketPublicationAsset(prisma, receipt, { attachmentId: file.attachmentId,
+        assetUrl: asset.assetUrl }, effectAuthority)
     }
     await beforeEffect()
-    const assets = await beginTicketPublicationPost(prisma, receipt)
+    const assets = await beginTicketPublicationPost(prisma, receipt, effectAuthority)
     posting = true
     const body = ticketPublicationProviderBody(draft, assets)
     const echo = await adapter.createComment(connection, destination.link.source.container as Record<string, unknown>, {
@@ -97,7 +105,12 @@ export const publishApprovedTicketComment = async (
     if ('error' in result) throw ticketPublicationRefused()
     await publishTicketPublicationStatus(prisma, draft.publicationId, deps.realtime)
     return result
-  } catch {
+  } catch (error) {
+    if (!posting && error instanceof BoardSourceAuthorityError) {
+      await prisma.ticketCommentPublication.updateMany({ where: { id: draft.publicationId,
+        connectionAuthorityEpochId: draft.connectionAuthorityEpochId, state: 'uploading' }, data: { state: 'staged' } })
+      throw error
+    }
     if (posting && !confirmed) {
       try {
         await finishTicketPublicationPost(prisma, receipt, { kind: 'unknown' })

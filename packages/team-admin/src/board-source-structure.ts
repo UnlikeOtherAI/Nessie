@@ -1,3 +1,11 @@
+import { consumeBoardSourceMutation } from './board-source-mutation-authority.js'
+import { prepareTeamMembershipSnapshot, consumeTeamMembershipSnapshot } from './team-membership-snapshot.js'
+import type { UoaRosterDeps } from './uoa-org-roster.js'
+import type { HumanAuthorityAdmission } from '@nessie/runtime'
+import type { AuthorizedActionContext } from '@nessie/schemas'
+import { canActorEditProjectBoards } from './resource-authority.js'
+import { prepareBoardSourceAuthority, type PreparedBoardSourceAuthority } from './board-source-authority.js'
+import { projectOwningTeamId } from '@nessie/db'
 import { Prisma, type PrismaClient } from '@prisma/client'
 import { boardSourcePollingIntervalMs, type ContainerDescription } from '@nessie/board-sources'
 import {
@@ -188,6 +196,8 @@ export const createBoardSource = async (
     createdByUserId: string
     description: ContainerDescription
     /** Definition ids created for this source's external fields, by field key. */
+    actorContext?: AuthorizedActionContext
+    sourceAuthority?: PreparedBoardSourceAuthority
     fieldTargets: Record<string, string>
   },
 ): Promise<BoardSourceRecord | BoardSourceError> => {
@@ -201,9 +211,10 @@ export const createBoardSource = async (
   if (!board) return { error: 'BOARD_NOT_FOUND' }
   const connection = await prisma.boardSourceConnection.findFirst({
     where: { id: input.connectionId, organizationId: input.organizationId },
-    select: { id: true, ownerUserId: true, provider: true, externalTenantId: true },
+    select: { id: true, selectedTeamId: true, ownerUserId: true, provider: true, externalTenantId: true },
   })
-  if (!connection || connection.provider !== input.provider) {
+  if (!connection || connection.provider !== input.provider
+    || !connection.selectedTeamId || connection.selectedTeamId !== await projectOwningTeamId(prisma, input.projectId)) {
     return { error: 'CONNECTION_NOT_FOUND' }
   }
   // A source runs on one person's delegated authority, so only that person may
@@ -237,7 +248,7 @@ export const createBoardSource = async (
       organizationId: input.organizationId,
       provider: input.provider,
       externalTenantKey: externalTenantKeyFor({
-        provider: input.provider,
+        provider: input.provider, connectionId: input.connectionId,
         container: input.container,
         connection: { externalTenantId: connection.externalTenantId },
       }),
@@ -249,7 +260,11 @@ export const createBoardSource = async (
     })),
   )
 
-  const source = await prisma.boardSource.create({
+  const source = await prisma.$transaction(async tx => {
+    await consumeBoardSourceMutation(tx, { organizationId: input.organizationId, projectId: input.projectId,
+      connectionId: input.connectionId, actorUserId: input.createdByUserId, actorContext: input.actorContext,
+      authority: input.sourceAuthority })
+    return tx.boardSource.create({
     data: {
       boardId: board.id,
       projectId: input.projectId,
@@ -268,6 +283,7 @@ export const createBoardSource = async (
     },
     include: sourceInclude,
   })
+  })
   return mapBoardSource(source)
 }
 
@@ -281,20 +297,24 @@ export const updateBoardSource = async (
     syncWindowDays?: number
     connectionId?: string
     actorUserId: string
+    actorContext?: AuthorizedActionContext
+    humanAuthority?: HumanAuthorityAdmission
   },
 ): Promise<BoardSourceRecord | BoardSourceError> => {
   const existing = await prisma.boardSource.findFirst({
     where: { id: sourceId, projectId },
-    select: { id: true, organizationId: true, provider: true },
+    select: { id: true, organizationId: true, provider: true, projectId: true, connectionId: true },
   })
   if (!existing) return { error: 'SOURCE_NOT_FOUND' }
 
   if (input.connectionId) {
     const connection = await prisma.boardSourceConnection.findFirst({
       where: { id: input.connectionId, organizationId: existing.organizationId },
-      select: { ownerUserId: true, provider: true },
+      select: { selectedTeamId: true, ownerUserId: true, provider: true },
     })
-    if (!connection || connection.provider !== existing.provider) {
+    if (!connection || connection.provider !== existing.provider
+      || !connection.selectedTeamId || connection.selectedTeamId !== await projectOwningTeamId(prisma,
+        existing.projectId)) {
       return { error: 'CONNECTION_NOT_FOUND' }
     }
     // The same rule as attaching: re-pointing a source is the "connect as me"
@@ -302,7 +322,17 @@ export const updateBoardSource = async (
     if (connection.ownerUserId !== input.actorUserId) return { error: 'CONNECTION_NOT_OWNED' }
   }
 
-  const source = await prisma.boardSource.update({
+  const organization = await prisma.organization.findUniqueOrThrow({ where: { id: existing.organizationId },
+    select: { externalOrgId: true } })
+  const authority = organization.externalOrgId ? await prepareBoardSourceAuthority(prisma,
+    input.connectionId ?? existing.connectionId, { humanAuthority: input.humanAuthority,
+      organizationId: existing.organizationId, teamId: await projectOwningTeamId(prisma,
+        projectId) ?? undefined }) : null
+  const source = await prisma.$transaction(async tx => {
+    await consumeBoardSourceMutation(tx, { organizationId: existing.organizationId, projectId,
+      connectionId: input.connectionId ?? existing.connectionId, actorUserId: input.actorUserId,
+      actorContext: input.actorContext, authority: authority ?? undefined })
+    return tx.boardSource.update({
     where: { id: sourceId },
     data: {
       ...(input.name !== undefined ? { name: input.name } : {}),
@@ -318,6 +348,7 @@ export const updateBoardSource = async (
         : {}),
     },
     include: sourceInclude,
+  })
   })
   return mapBoardSource(source)
 }
@@ -350,6 +381,9 @@ export const putBoardSourceMappings = async (
       agentId?: string | null
     }[]
     actorUserId: string
+    actorContext?: AuthorizedActionContext
+    humanAuthority?: HumanAuthorityAdmission
+    rosterTransport?: Pick<UoaRosterDeps, 'fetchImpl' | 'resolveHost'>
     /**
      * Who is saving. An identity link is keyed by the provider tenant, not the
      * source, and re-projection reassigns tasks in every source of that tenant
@@ -364,6 +398,12 @@ export const putBoardSourceMappings = async (
     include: { connection: { select: { externalTenantId: true } } },
   })
   if (!source) return { error: 'SOURCE_NOT_FOUND' }
+  const organization = await prisma.organization.findUniqueOrThrow({ where: { id: source.organizationId },
+    select: { externalOrgId: true } })
+  const authority = organization.externalOrgId ? await prepareBoardSourceAuthority(prisma, source.connectionId,
+    { humanAuthority: input.humanAuthority, projectId }) : undefined
+  const audience = authority ? await prepareTeamMembershipSnapshot(prisma, authority.actorContext,
+    authority.humanAuthority.assuranceResolver, input.rosterTransport) : undefined
   const stateMapping = BoardSourceStateMappingsSchema.safeParse(input.stateMapping)
   if (!stateMapping.success) return { error: 'INVALID_STATE_MAPPING' }
   if (managedStateMappingChanged(source, stateMapping.data)) {
@@ -400,7 +440,7 @@ export const putBoardSourceMappings = async (
     }
     changed.push({
       externalUserId: link.externalUserId,
-      displayName: link.externalDisplayName ?? null,
+      displayName: authority ? null : link.externalDisplayName ?? null,
       email: null,
       userId,
       agentId,
@@ -412,7 +452,7 @@ export const putBoardSourceMappings = async (
     // in project A would otherwise hand you that person's tickets in project B.
     // Every project that reads this tenant must be one the saver may change;
     // an organisation owner or admin reaches all of them.
-    if (!input.viewer.isOrganizationAdmin) {
+    if (!authority && !input.viewer.isOrganizationAdmin) {
       const [tenantProjectIds, accessible] = await Promise.all([
         tenantSourceProjectIds(prisma, tenant),
         listAccessibleProjectIds(prisma, input.viewer),
@@ -422,12 +462,28 @@ export const putBoardSourceMappings = async (
         return { error: 'IDENTITY_MAPPING_FORBIDDEN' }
       }
     }
-    if (!(await identityTargetsBelongToOrganization(prisma, tenant.organizationId, changed))) {
+    if (!authority && !(await identityTargetsBelongToOrganization(prisma, tenant.organizationId, changed))) {
       return { error: 'IDENTITY_TARGET_INVALID' }
     }
   }
 
   const updated = await prisma.$transaction(async (tx) => {
+    await consumeBoardSourceMutation(tx, { organizationId: source.organizationId, projectId,
+      connectionId: source.connectionId, actorUserId: input.actorUserId, actorContext: input.actorContext, authority })
+    if (authority && audience) {
+      const people = await consumeTeamMembershipSnapshot(tx, audience,
+        { organizationId: source.organizationId, teamId: authority.epoch.teamId })
+      const members = new Set(people.map(person => person.userId))
+      if (changed.some(link => link.userId && !members.has(link.userId))) return { error: 'IDENTITY_TARGET_INVALID' as const }
+      const agents = [...new Set(changed.flatMap(link => link.agentId ? [link.agentId] : []))]
+      if (agents.length !== await tx.agent.count({ where: { id: { in: agents }, organizationId: source.organizationId,
+        teamId: authority.epoch.teamId, deletedAt: null } })) return { error: 'IDENTITY_TARGET_INVALID' as const }
+      for (const target of await tenantSourceProjectIds(prisma, tenant)) {
+        if (!await canActorEditProjectBoards(tx, input.actorContext!, target)) {
+          return { error: 'IDENTITY_MAPPING_FORBIDDEN' as const }
+        }
+      }
+    }
     const refusal = await lockSourceMappings(tx, source.id, stateMapping.data)
     if (refusal) return refusal
     for (const link of changed) {
@@ -457,6 +513,7 @@ export const putBoardSourceMappings = async (
         update: data,
       })
     }
+    await reprojectIdentityLinks(prisma, tenant, changed, tx)
     return tx.boardSource.update({
       where: { id: sourceId },
       data: {
@@ -475,7 +532,6 @@ export const putBoardSourceMappings = async (
   // A mapping a person makes today is about work that already exists: without
   // this, every card already assigned to that provider user would keep showing
   // an unknown name until somebody upstream happened to touch it.
-  await reprojectIdentityLinks(prisma, tenant, changed)
   return mapBoardSource(updated)
 }
 
