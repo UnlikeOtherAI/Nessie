@@ -8,6 +8,7 @@ import {
 import { EXECUTOR_ERROR_CODES, ExecutorError } from './executor-errors.js'
 import { endExecutorConversationLeasesInTransaction, executorLeaseAuditActor, listLiveExecutorLeaseRefs } from './executor-conversation-lease.js'
 import { closeExecutorCodingSessionsInTransaction } from './executor-coding-session-closes.js'
+import { readExecutorSharingPeople, type PreparedExecutorSharingPeople } from './executor-sharing-people.js'
 
 type Client = PrismaClient | Prisma.TransactionClient
 
@@ -21,7 +22,7 @@ const requireSharingTeam = async (
   const [team, executor] = await Promise.all([
     prisma.team.findFirst({ where: {
       id: teamId, systemManaged: false, project: { organizationId: actor.tenant.organizationId },
-      members: { some: { userId: actor.actor.actorId } },
+      ...(actor.actionContext.uoaIdentity ? {} : { members: { some: { userId: actor.actor.actorId } } }),
     }, select: { id: true, externalTeamId: true } }),
     prisma.executor.findUniqueOrThrow({ where: { id: executorId }, include: { teamAccess: true } }),
   ])
@@ -35,13 +36,15 @@ const requireSharingTeam = async (
 
 export const getExecutorSharing = async (
   prisma: Client, actor: AuthorizedActionContext, executorId: string, teamId: string,
+  preparedPeople?: PreparedExecutorSharingPeople,
 ): Promise<ExecutorSharingView> => {
   const executor = await requireSharingTeam(prisma, actor, executorId, teamId)
+  const canonicalPeople = actor.actionContext.uoaIdentity ? readExecutorSharingPeople(preparedPeople, actor) : null
   const [people, projects, members, candidates] = await Promise.all([
     prisma.executorPrivateAssignment.findMany({ where: { executorId, principalKind: 'user' },
       include: { user: { select: { displayName: true, uoaSub: true } } }, orderBy: { createdAt: 'asc' } }),
     prisma.executorProjectAccess.findMany({ where: { executorId }, select: { projectId: true } }),
-    prisma.teamMember.findMany({ where: { teamId, user: {
+    canonicalPeople ? [] : prisma.teamMember.findMany({ where: { teamId, user: {
       organizationMembers: { some: { organizationId: actor.tenant.organizationId, deactivatedAt: null } },
     } }, include: { user: { select: { displayName: true, uoaSub: true } } } }),
     prisma.project.findMany({ where: { teamId, organizationId: actor.tenant.organizationId, channelRoot: false,
@@ -56,7 +59,7 @@ export const getExecutorSharing = async (
     projects: projects.map((entry) => ({
       projectId: entry.projectId, name: candidates.find((p) => p.id === entry.projectId)?.name ?? 'Private project',
     })),
-    availablePeople: members.map((entry) => ({
+    availablePeople: canonicalPeople ?? members.map((entry) => ({
       userId: entry.userId, name: entry.user.uoaSub ? null : entry.user.displayName,
     })),
     availableProjects: candidates.map((entry) => ({ projectId: entry.id, name: entry.name })),
@@ -67,16 +70,19 @@ export const getExecutorSharing = async (
 export const updateExecutorSharing = async (
   prisma: PrismaClient, actor: AuthorizedActionContext,
   input: { executorId: string; teamId: string; change: ExecutorSharingChange },
+  preparedPeople?: PreparedExecutorSharingPeople,
 ) => prisma.$transaction(async (tx) => {
   const { executorId, teamId, change } = input
   await lockExecutorMutation(tx, executorId)
   const executor = await requireSharingTeam(tx, actor, executorId, teamId)
+  const canonicalPeople = actor.actionContext.uoaIdentity ? readExecutorSharingPeople(preparedPeople, actor) : null
   const leases = await listLiveExecutorLeaseRefs(tx, executorId)
   await tx.executorTeamAccess.upsert({ where: { executorId }, create: { executorId, teamId }, update: {} })
   if (change.kind === 'person') {
     if (change.userId === executor.pairingOwnerUserId && change.role !== 'admin') throw refused()
     if (change.role) {
-      const member = await tx.teamMember.findFirst({ where: { teamId, userId: change.userId,
+      const member = canonicalPeople ? canonicalPeople.some(person => person.userId === change.userId)
+        : await tx.teamMember.findFirst({ where: { teamId, userId: change.userId,
         user: { organizationMembers: { some: { organizationId: actor.tenant.organizationId, deactivatedAt: null } } },
       } })
       if (!member) throw refused()
