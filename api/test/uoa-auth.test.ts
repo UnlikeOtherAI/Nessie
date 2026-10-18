@@ -12,6 +12,7 @@ import {
   buildUoaAuthorizeUrl,
   loadUoaSettings,
 } from '../src/services/uoa-auth.js'
+import { buildExternalAuthAuthorizeUrl } from '../src/services/external-auth.js'
 import type { SafeFetchOptions } from '@nessie/runtime'
 
 import {
@@ -372,6 +373,20 @@ test('buildConfigJwt requests UOA team features', async () => {
       email_code_enabled: true,
       team_selection: 'auto',
     })
+  })
+})
+
+test('enterprise authorize preserves relying-party state alongside its exact intent and PKCE challenge', async () => {
+  await withUoaEnv(async () => {
+    const input = { ssoIntent: 'i'.repeat(43), state: 's'.repeat(43), codeChallenge: 'c'.repeat(43),
+      redirectUri: uoaEnv.UOA_REDIRECT_URL }
+    const url = new URL(await buildExternalAuthAuthorizeUrl({ type: 'uoa' } as never, input))
+    assert.equal(url.searchParams.get('state'), input.state)
+    assert.equal(url.searchParams.get('sso_intent'), input.ssoIntent)
+    assert.equal(url.searchParams.get('code_challenge'), input.codeChallenge)
+    assert.equal(url.searchParams.get('code_challenge_method'), 'S256')
+    assert.equal(url.searchParams.get('redirect_url'), input.redirectUri)
+    assert.throws(() => buildUoaAuthorizeUrl({ ...input, state: undefined }), /browser state/)
   })
 })
 

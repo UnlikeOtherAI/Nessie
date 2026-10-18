@@ -26,19 +26,21 @@ test('a UOA login resolves the principal by subject even after an email change',
   assert.equal(state.users.length, 1)
 })
 
-test('a UOA subject never adopts an existing unbound email principal', async () => {
+test('a UOA subject keeps an existing unbound email principal separate', async () => {
   const { client, state } = makeFake({ organizationId: randomUUID(), withDefaultTeam: true })
   const user = { id: randomUUID(), email: 'legacy@x.com', uoaSub: null,
     displayName: 'Legacy', avatarUrl: null }
   state.users.push(user)
-  await assert.rejects(resolveUoaTeamContext(client,
-    identityFor(user.email, team('ws-eng'), 'new-uoa-subject')),
-  (error: Error) => error.name === 'UoaSubjectConflictError')
+  const bound = await resolveUoaTeamContext(client,
+    identityFor(user.email, team('ws-eng'), 'new-uoa-subject'))
+  assert.ok(bound)
+  assert.notEqual(bound.userId, user.id)
   assert.equal(state.users[0]?.uoaSub, null)
-  assert.equal(state.users.length, 1)
+  assert.equal(state.users.length, 2)
+  assert.equal(state.users[1]?.email, null)
 })
 
-test('a UOA login for an email bound to a different subject fails closed', async () => {
+test('matching email attributes never merge two distinct verified UOA subjects', async () => {
   const orgId = randomUUID()
   const { client, state } = makeFake({ organizationId: orgId })
 
@@ -49,20 +51,19 @@ test('a UOA login for an email bound to a different subject fails closed', async
   assert.ok(bound)
   const membershipCount = state.teamMembers.length
 
-  await assert.rejects(
-    resolveUoaTeamContext(
+  const second = await resolveUoaTeamContext(
       client,
       identityFor('a@x.com', team('ws-eng'), 'uoa-sub-impostor'),
-    ),
-    (error: Error) => error.name === 'UoaSubjectConflictError',
   )
-  // Never taken over, never duplicated, no membership writes for the impostor.
-  assert.equal(state.users.length, 1)
+  assert.ok(second)
+  assert.notEqual(second.userId, bound.userId)
+  assert.equal(state.users.length, 2)
+  assert.ok(state.users.every(user => user.email === null))
   assert.equal(state.users[0]?.uoaSub, 'uoa-sub-original')
   assert.equal(state.teamMembers.length, membershipCount)
 })
 
-test('a non-UOA login refuses a UOA principal and keeps unbound email keying', async () => {
+test('local sign-in stays in its unbound organisation and cannot enter the UOA organisation', async () => {
   const orgId = randomUUID()
   const { client, state } = makeFake({ organizationId: orgId, withDefaultTeam: true })
 
@@ -72,10 +73,10 @@ test('a non-UOA login refuses a UOA principal and keeps unbound email keying', a
   )
   assert.ok(uoaCtx)
   const membersBefore = state.teamMembers.length
-  await assert.rejects(
-    resolveUoaTeamContext(client, identityFor('a@x.com', undefined)),
-    { name: 'UoaSubjectConflictError' },
-  )
+  const local = await resolveUoaTeamContext(client, identityFor('a@x.com', undefined))
+  assert.ok(local)
+  assert.notEqual(local.userId, uoaCtx.userId)
+  assert.equal(local.organizationId, orgId)
   // The transaction boundary repeats the guard even when the early lookup
   // was bypassed or a UOA adoption won the race for the email lock.
   await assert.rejects(ensureTeamPrincipal(client, {
@@ -88,8 +89,8 @@ test('a non-UOA login refuses a UOA principal and keeps unbound email keying', a
     teamRole: 'member',
   }), { name: 'UoaSubjectConflictError' })
   assert.equal(state.users[0]?.uoaSub, 'uoa-sub-1')
-  assert.equal(state.users.length, 1)
-  assert.equal(state.teamMembers.length, membersBefore)
+  assert.equal(state.users.length, 2)
+  assert.equal(state.teamMembers.length, membersBefore + 1)
 
   const fresh = await resolveUoaTeamContext(client, identityFor('fresh@x.com', undefined))
   assert.ok(fresh)

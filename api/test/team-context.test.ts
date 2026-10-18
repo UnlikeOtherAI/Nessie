@@ -19,7 +19,7 @@ test('auto-provisions the per-UOA-org Organization and its team', async () => {
   const org = state.orgs.find((o) => o.id === ctx!.organizationId)
   assert.equal(org?.externalOrgId, 'uoa-org-1')
   // Placeholder name until the team directory supplies UOA's orgName.
-  assert.equal(org?.name, 'Organisation uoa-org-')
+  assert.equal(org?.name, null)
   const materializedTeam = state.teams.find((t) => t.id === ctx!.teamId)
   assert.equal(materializedTeam?.externalTeamId, 'ws-backend')
   assert.equal(materializedTeam?.externalOrgId, 'uoa-org-1')
@@ -27,10 +27,10 @@ test('auto-provisions the per-UOA-org Organization and its team', async () => {
   assert.equal(project?.organizationId, ctx!.organizationId)
   // UOA said `member` for this team, and a verified claim outranks the
   // first-materializer rule â€” the local row is a projection, not a local grant.
-  assert.equal(state.teamMembers.find((m) => m.teamId === ctx!.teamId)?.role, 'member')
+  assert.equal(state.teamMembers.length, 0)
   // A #general channel is created and the user joins it.
   assert.equal(state.channels.filter((c) => c.teamId === ctx!.teamId).length, 1)
-  assert.equal(state.channelMembers.length, 1)
+  assert.equal(state.channelMembers.length, 0)
   // The brand-new Organization's shared #general and #random arrive with it:
   // public and memberless, in the system-managed channel root.
   assert.equal(
@@ -49,13 +49,15 @@ test('two UOA organisations resolve to two distinct local Organizations', async 
     activeOrgId: 'uoa-org-a',
     activeTeamId: 'ws-a',
     teamIds: ['ws-a'],
-    teamRoles: {},
+    orgRole: 'member',
+    teamRoles: { 'ws-a': 'member' },
   }
   const orgB: ExternalAuthTeam = {
     activeOrgId: 'uoa-org-b',
     activeTeamId: 'ws-b',
     teamIds: ['ws-b'],
-    teamRoles: {},
+    orgRole: 'member',
+    teamRoles: { 'ws-b': 'member' },
   }
 
   const a = await resolveUoaTeamContext(client, identityFor('a@x.com', orgA, 'sub-1'))
@@ -67,7 +69,7 @@ test('two UOA organisations resolve to two distinct local Organizations', async 
   assert.equal(state.orgs.find((o) => o.id === b!.organizationId)?.externalOrgId, 'uoa-org-b')
   // One person, one principal, memberships in BOTH organizations.
   assert.equal(a!.userId, b!.userId)
-  assert.equal(state.orgMembers.filter((m) => m.userId === a!.userId).length, 2)
+  assert.equal(state.orgMembers.filter((m) => m.userId === a!.userId).length, 0)
   // Each org got its own policy-rule scope.
   assert.ok(state.policyRules.some((r) => r.organizationId === a!.organizationId))
   assert.ok(state.policyRules.some((r) => r.organizationId === b!.organizationId))
@@ -122,7 +124,7 @@ test('the same team resolves to the same team for a second user (shared environm
   assert.equal(first!.teamId, second!.teamId)
   assert.equal(state.teams.filter((t) => !state.systemManagedTeamIds.has(t.id)).length, 1)
   // Both users are members of the one team team.
-  assert.equal(state.teamMembers.filter((m) => m.teamId === first!.teamId).length, 2)
+  assert.equal(state.teamMembers.filter((m) => m.teamId === first!.teamId).length, 0)
 })
 
 test('rejects an existing team bound to the same team id under another external org', async () => {
@@ -158,7 +160,7 @@ test('no team selection scopes to the shared org, never a UOA org (legacy behavi
   // org's default team â€” it cannot reach into a UOA organization it holds no
   // claim for.
   const first = await resolveUoaTeamContext(client, identityFor('a@x.com', team('ws-only'), "uoa-test-a@x.com"))
-  const again = await resolveUoaTeamContext(client, identityFor('a@x.com', undefined))
+  const again = await resolveUoaTeamContext(client, identityFor('local@x.com', undefined))
 
   assert.ok(first && again)
   assert.notEqual(first!.organizationId, orgId)
@@ -188,7 +190,8 @@ test('an existing team maps the UOA team role to the Nessie member role', async 
   const adminMembership = state.teamMembers.find(
     (m) => m.teamId === adminCtx!.teamId && m.userId === adminCtx!.userId,
   )
-  assert.equal(adminMembership?.role, 'admin')
+  assert.equal(adminMembership, undefined)
+  assert.equal(adminCtx.orgRole, 'member')
 })
 
 test('team switch materialization uses the authoritative target role and is idempotent', async () => {
@@ -230,8 +233,7 @@ test('team switch materialization uses the authoritative target role and is idem
   const memberships = state.teamMembers.filter(
     (member) => member.teamId === targetTeam.id && member.userId === source!.userId,
   )
-  assert.equal(memberships.length, 1)
-  assert.equal(memberships[0]?.role, 'admin')
+  assert.equal(memberships.length, 0)
 })
 
 test('a cross-org team switch materializes the TARGET organization and its links', async () => {
@@ -243,6 +245,7 @@ test('a cross-org team switch materializes the TARGET organization and its links
   assert.ok(source)
   const target = { organizationId: 'uoa-org-2', teamId: 'ws-elsewhere' }
   const targetTeamClaim: ExternalAuthTeam = {
+    orgRole: 'member',
     activeOrgId: target.organizationId,
     activeTeamId: target.teamId,
     teamIds: [target.teamId],
@@ -274,9 +277,9 @@ test('a cross-org team switch materializes the TARGET organization and its links
     targetOrg!.id,
   )
   // â€¦with the mover a member thereâ€¦
-  assert.ok(state.orgMembers.some(
+  assert.equal(state.orgMembers.some(
     (m) => m.organizationId === targetOrg!.id && m.userId === source!.userId,
-  ))
+  ), false)
   // â€¦and the TARGET org's first-party account links synced, so the rescope
   // binding advance (which requires the target-org `nessie` link) can commit.
   assert.ok(state.linkSyncs.length > syncsBefore)

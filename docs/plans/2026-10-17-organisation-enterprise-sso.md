@@ -4,6 +4,10 @@ The [UOA implementation plan](https://github.com/UnlikeOtherAI/UnlikeOtherAuthen
 owns the enterprise sign-in design, delivery dependencies and review findings.
 This document tracks Nessie's part without duplicating the design.
 
+The relying-party authorize URL forwards the browser's original state with the
+PKCE challenge and exact SSO intent. An enterprise launch without that state
+is refused before leaving Nessie; UOA pins it through callback and code issue.
+
 ## Product decisions
 
 - Customer identity providers are connected, enabled and managed only in UOA.

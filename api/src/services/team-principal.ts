@@ -86,13 +86,8 @@ const resolvePrincipalUser = async (
   return ensureUoaPrincipalReference(transaction, input.uoaSub)
 }
 
-// Ensure a user has org/project/team/channel membership for a team. The
-// upserts are create-only — they never rewrite a role behind UOA's back, and
-// they resurrect a deactivated org membership in exactly one case, the
-// UOA-bound organisation explained at the org upsert below. Role *changes*
-// come from exactly one
-// place afterwards: `projectUoaRoles`, replaying the verified claims, so a
-// dimension UOA did not claim keeps whatever the row already held.
+// Local mode owns these memberships. A bound UOA sign-in retains only its
+// stable principal reference; UOA owns the membership and role on every read.
 // Exported for the account-bound recovery transaction in team-context.ts,
 // which writes memberships for an already-proven principal inside its own
 // locked transaction.
@@ -114,16 +109,15 @@ export const ensureTeamMemberships = async (
   })
   if (!organization) throw new UoaSubjectConflictError()
   const bound = organization.externalOrgId !== null
-  if (bound) requireUoaRoleClaims(input.claims)
+  if (bound) {
+    requireUoaRoleClaims(input.claims)
+    return
+  }
   await prisma.organizationMember.upsert({
     where: { organizationId_userId: { organizationId: input.organizationId, userId: input.userId } },
     update: {},
-    create: { organizationId: input.organizationId, userId: input.userId, role: bound ? null : input.orgRole },
+    create: { organizationId: input.organizationId, userId: input.userId, role: input.orgRole },
   })
-  if (bound) {
-    // The anchor retains product tenancy foreign keys. No roster or role is copied.
-    return
-  }
   await prisma.projectMember.upsert({
     where: { projectId_userId: { projectId: input.projectId, userId: input.userId } },
     update: {},

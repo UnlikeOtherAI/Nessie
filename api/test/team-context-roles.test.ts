@@ -19,7 +19,7 @@ databaseTest('UOA roles are live claims and never local membership or first-pers
   try {
     const target = await prisma.$transaction(tx => materializeTeamTargetInTransaction(
       tx, organization.id, externalTeamId, claims))
-    const input = { ...target, organizationId: organization.id, externalOrgId, claims,
+    const input = { ...target, organizationId: organization.id, externalOrgId,
       email: `${randomUUID()}@example.test`, displayName: 'Must not persist', uoaSub: subject }
     await assert.rejects(ensureTeamPrincipal(prisma, { ...input, claims: { teamRoles: {} } }), UoaUnrecognizedRoleError)
     assert.equal(await prisma.user.findUnique({ where: { uoaSub: subject } }), null)
@@ -28,13 +28,14 @@ databaseTest('UOA roles are live claims and never local membership or first-pers
     const row = await prisma.user.findUniqueOrThrow({ where: { id: principal.id } })
     assert.equal(row.email, null)
     assert.equal(row.displayName, null)
-    assert.equal((await prisma.organizationMember.findUniqueOrThrow({ where: {
-      organizationId_userId: { organizationId: organization.id, userId: row.id } } })).role, null)
+    assert.equal(await prisma.organizationMember.count({ where: { userId: row.id } }), 0)
     assert.equal(await prisma.teamMember.count({ where: { userId: row.id } }), 0)
     assert.equal(await prisma.projectMember.count({ where: { userId: row.id } }), 0)
-    const demoted = await ensureTeamPrincipal(prisma, { ...input, claims: { ...claims, orgRole: 'member' } })
+    const demoted = await ensureTeamPrincipal(prisma, { ...input, claims: { ...target.claims, orgRole: 'member' } })
     assert.equal(demoted.orgRole, 'member')
     assert.equal(demoted.id, row.id)
+    assert.equal(await prisma.organizationMember.count({ where: { userId: row.id } }), 0,
+      'repeat sign-in cannot recreate membership after canonical cutover')
   } finally {
     await prisma.organization.delete({ where: { id: organization.id } })
     await prisma.user.deleteMany({ where: { uoaSub: subject } })

@@ -13,9 +13,9 @@ import { makeTeamContextPolicyFixture } from './team-context-policy-fixture.js'
 type Org = { id: string; createdAt: number; externalOrgId: string | null; name: string }
 type User = {
   id: string
-  email: string
+  email: string | null
   uoaSub: string | null
-  displayName: string
+  displayName: string | null
   avatarUrl: string | null
 }
 type Project = {
@@ -117,6 +117,14 @@ export const makeFake = (seed?: { organizationId?: string; withDefaultTeam?: boo
     policyRule: policy.policyRule,
     policyBinding: policy.policyBinding,
     user: {
+      upsert: async ({ where, create }: { where: { uoaSub: string };
+        create: { uoaSub: string; email: null; displayName: null } }) => {
+        const existing = users.find(user => user.uoaSub === where.uoaSub)
+        if (existing) return { id: existing.id, uoaSub: existing.uoaSub }
+        const row: User = { id: randomUUID(), ...create, avatarUrl: null }
+        users.push(row)
+        return { id: row.id, uoaSub: row.uoaSub }
+      },
       findUnique: async ({
         where,
       }: {
@@ -488,6 +496,7 @@ export const identityFor = (email: string, team?: ExternalAuthTeam, uoaSub?: str
 })
 
 export const team = (activeTeamId: string, role = 'member'): ExternalAuthTeam => ({
+  orgRole: 'member',
   activeOrgId: 'uoa-org-1',
   activeTeamId,
   teamIds: [activeTeamId],

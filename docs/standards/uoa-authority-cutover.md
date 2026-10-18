@@ -14,6 +14,10 @@ principal targeting a bound organization before any principal or membership writ
 UOA admission requires explicit recognized org/team roles; creating the first
 reference grants no ownership. The default product project is named General;
 it is product structure and never a copy of a UOA team name.
+First sign-in and repeated sign-in both return before local membership writes
+for a bound organisation; no null-role membership anchor is recreated after
+reviewed cleanup. Remaining product custody and owner foreign keys use the
+stable principal reference.
 
 ## Live reads
 
