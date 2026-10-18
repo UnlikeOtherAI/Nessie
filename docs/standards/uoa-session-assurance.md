@@ -247,3 +247,14 @@ health state. Workflow recovery loads its persisted original execution context;
 it does not reconstruct a human from starter identifiers or a current login.
 Nonhuman mailbox delivery requires its explicit machine purpose and exact agent
 binding; structural workflow service execution is limited to its own installation.
+
+
+Website-chat CRM consent and welcome publication capture only the exact current
+human's stable scope and custody identifier. Changing the welcome captures the
+editing person's own proof; removing the widget clears both grants. CRM calls
+recheck the original proof before every operation and consume its receipt for
+local link publication. Missing legacy consent pauses the queued capture instead
+of borrowing a newer login. Cold welcome translations prepare the recorded
+publisher and consume the same receipt before caching; existing public copy
+remains public product content. Public responder branding uses the endpoint's
+product-owned label, exposed as `responder.displayName`, without a human roster.

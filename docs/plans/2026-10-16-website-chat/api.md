@@ -133,7 +133,7 @@ errors are the API's `{ error: { code, message, field? } }`.
 | Route | Body | Answer |
 | --- | --- | --- |
 | `OPTIONS /*` | — | `204` with `Access-Control-Allow-Methods: GET, POST`, `Access-Control-Allow-Headers: Authorization, Content-Type`, `Access-Control-Max-Age: 600`, for an admitted page; a refused one gets the `403` above |
-| `GET /config?language=<browser-primary>` | — | `WebsiteChatPublicConfigSchema`: appearance and intake; when `language` is a valid BCP 47 locale and the team's explicit translation policy is enabled, `appearance.welcome` is translated for that primary locale. The widget sends `navigator.languages[0]`, falling back to `navigator.language`; it does not substitute a secondary supported UI locale. Buttons and hints still use the widget's own UI-language setting. Disabled or unavailable translation leaves the authored greeting in place. The route also returns `responder.teamName`; `responder.agent` = the channel's agent in `auto` (not deleted, its grantor still a manager of the channel) while `limits.autoRepliesPaused` is false, as `{ name, avatarUrl: null }` — no avatar address, id or person leaves the team; `availability` is `live` when that agent exists or when anybody with a grant on the channel has a presence heartbeat in this organisation from the last 10 minutes (`UserPresence.lastSeenAt`), else `leave_message`. Stamps `lastSeenAt/Origin` at most once a minute. The first allowed load ever, in one transaction claimed by `firstSeenAt IS NULL`, sets `firstSeenAt`, the endpoint's `senderActivatedAt` (the wire's `activatedAt`: the moment the website chat becomes a Clients channel for the Inbox menu and the setup guide) and one `website_chat_installed` activity with `{ origin }`. Nobody pressed anything, so that activity names no actor: the platform observed the code load, which is what null actor columns mean |
+| `GET /config?language=<browser-primary>` | — | `WebsiteChatPublicConfigSchema`: appearance and intake; when `language` is a valid BCP 47 locale and the team's explicit translation policy is enabled, `appearance.welcome` is translated for that primary locale. The widget sends `navigator.languages[0]`, falling back to `navigator.language`; it does not substitute a secondary supported UI locale. Buttons and hints still use the widget's own UI-language setting. Disabled or unavailable translation leaves the authored greeting in place. The route also returns `responder.displayName` (the product-owned endpoint label); `responder.agent` = the channel's agent in `auto` (not deleted, its grantor still a manager of the channel) while `limits.autoRepliesPaused` is false, as `{ name, avatarUrl: null }` — no avatar address, id or person leaves the team; `availability` is `live` when that agent exists or when anybody with a grant on the channel has a presence heartbeat in this organisation from the last 10 minutes (`UserPresence.lastSeenAt`), else `leave_message`. Stamps `lastSeenAt/Origin` at most once a minute. The first allowed load ever, in one transaction claimed by `firstSeenAt IS NULL`, sets `firstSeenAt`, the endpoint's `senderActivatedAt` (the wire's `activatedAt`: the moment the website chat becomes a Clients channel for the Inbox menu and the setup guide) and one `website_chat_installed` activity with `{ origin }`. Nobody pressed anything, so that activity names no actor: the platform observed the code load, which is what null actor columns mean |
 | `POST /conversations` | `WebsiteChatStartInputSchema` (strict) | `201` `WebsiteChatConversationSchema` with a fresh `visitorToken` and `cursor` |
 | `GET /conversations/:id` | bearer | `WebsiteChatConversationSchema`: the conversation's newest 200 messages the visitor may read, its `state`, `handling` and `cursor`; `visitorToken` echoes the bearer |
 | `POST /conversations/:id/messages` | `WebsiteChatVisitorMessageInputSchema` (strict) | `201` `WebsiteChatMessageSchema`; a repeated `clientId` answers `200` with the stored message |
@@ -163,7 +163,10 @@ deduplicate cold misses without holding a lock during model I/O; the winner
 rechecks the current widget key, allowed origin, source generation and
 enabled translation policy before serving a cache hit. A cold winner also
 checks the recorded publisher's current manager grant and live team entitlement
-before spending and again before publishing; cached public copy does not
+before spending and again before publishing. Its immutable `welcomePublisherUoaIdentity`
+contains the original exact UOA scope and custody identifier; current account links
+are never substituted. Publishing consumes its prepared receipt under the endpoint
+transaction and checks that the original capture is unchanged. Cached public copy does not
 depend on that publisher remaining on the team or UOA being reachable.
 Cold misses are limited to five per client address per hour and forty per
 widget per hour, independent of the caller-controlled `Origin` header.
@@ -364,8 +367,9 @@ activity or note, so none is written there.
 
 **Outage or refusal.** DeepCRM, HubSpot (429, 5xx) or UOA not answering,
 and DeepCRM's `INTERNAL`, `TENANT_REPARENTING` and `IDEMPOTENCY_IN_PROGRESS`,
-throw, and the queue retries the job. A refusal ends it: the CRM identity
-lost their standing, UOA refused to mint for them, the team's CRM cannot be
+throw, and the queue retries the job. Original identity loss, missing proof or
+UOA refusal preserves the queued job for reauthorization; identity dependency
+outage preserves its ordinary retry budget. A business refusal ends it: the team's CRM cannot be
 used as configured (no DeepCRM on this Nessie, an incomplete mapping, no
 HubSpot token), a DeepCRM mapping with no email attribute, or the CRM said
 no (a policy, an approval it wants, a validation, a record this person
@@ -390,15 +394,14 @@ The capture acts for exactly one person, the widget's `crmIdentityUserId`,
 and for nobody else: no system identity, no anonymous call, no other person
 when that one cannot be signed as, and no new kind of credential.
 
-- **Standing, re-read on every run.** `resolveLiveEntitlementDecision`
-  (`@nessie/runtime`) with the stored identity — the person's
-  `ProductAccountLink` for `nessie`, `linked`, the admission every unattended
-  grant recheck already uses (`smsAgentGrantAuthorized`) — reads UOA's
-  `/org/me` for that person: the widget's team must be among their live
-  teams (in an organisation with no UOA binding: an active organisation
-  member who is in the team, or an organisation owner or admin). Denied is a
-  refusal, recorded and never retried; UOA unreachable is an outage and is
-  retried.
+- **Standing at every protected use.** Creation captures the exact consenting
+  person's `crmIdentityUoaIdentity`, containing stable UOA scope, epoch and custody
+  identifier. The app-owned human admission factory validates that original
+  proof, bounded by an absolute authoritative freshness deadline. Every provider
+  call rechecks it; local link publication consumes the receipt under the
+  customer authority transaction. No latest `ProductAccountLink` supplies proof.
+  A missing legacy proof or denial pauses the queued capture for reauthorization.
+  UOA unavailability retries without exhausting ordinary failure attempts.
 - **DeepCRM signing.** The signer the tool-sync sweep signs with —
   `DeepCrmMcpIdentityService` from `@nessie/runtime`, over the worker's one
   DeepCRM transport (`deepCrmCallTransport`): Nessie's app key, a
@@ -536,7 +539,7 @@ team's Support agent and gives it `auto` ([support-agent.md](support-agent.md)).
   unrelated appearance edits, A→B→A invalidation, blank and invalid locale,
   disabled policy, refused origin, failed-call retry, cached copy surviving
   manager revocation while a new welcome generation remains unable to spend,
-  a stored UOA publisher whose active team differs from the widget team, and a
+  an original UOA publisher proof that cannot borrow a newer login, and a
   replica publishing just before claim acquisition without a duplicate call.
 - `api/test/website-chat-welcome-translation-races-db.test.ts` (Postgres):
   concurrent misses across Prisma instances make one model call, expired claims
@@ -553,7 +556,7 @@ team's Support agent and gives it `auto` ([support-agent.md](support-agent.md)).
   person created with `source: inbound` or an existing one reused, the
   activity, the consent note, the link, the stamp, a second delivery that
   calls nothing; no CRM, a CRM identity who left, UOA refusing them and a
-  policy refusal, none retried; an outage retried; no log line with the
+  policy refusal; original identity refusals preserve queued work, an outage retries; no log line with the
   visitor's email or name.
 - `worker/test/website-chat-run.test.ts` and
   `worker/test/db/website-chat-wake.test.ts` (`test:website-chat-agent`): the

@@ -1,3 +1,5 @@
+import { HumanAuthorityDeferredError } from '../run/human-authority.js'
+import type { HumanAuthorityAdmission } from '@nessie/runtime'
 import type { PrismaClient } from '@prisma/client'
 import type { PgQueueProvider, resolveLiveEntitlementDecision } from '@nessie/runtime'
 import {
@@ -49,6 +51,7 @@ import {
 
 export type WebsiteChatCrmCaptureDeps = {
   prisma: PrismaClient
+  humanAuthorityAdmission?: HumanAuthorityAdmission
   deepCrm: DeepCrmConnection
   secretResolver: CustomerSecretResolver
   /** DeepCRM's network seam; tests inject it. */
@@ -123,10 +126,13 @@ const consentNote = (consent: { acceptedAt: Date; termsUrl: string | null; pageU
 const findOrCreatePerson = async (
   provider: CustomerProvider,
   input: { email: string; displayName: string; visitorRowId: string },
+  assertCurrent?: () => Promise<void>,
 ): Promise<{ record: CommsCustomerSummary; created: boolean }> => {
+  await assertCurrent?.()
   const [existing] = await provider.findByIdentity({ email: input.email })
   if (existing) return { record: existing, created: false }
   try {
+    await assertCurrent?.()
     const record = await provider.create({
       displayName: input.displayName, email: input.email, source: 'inbound',
       reason: 'A website chat visitor gave this email', idempotencyKey: `website-chat:${input.visitorRowId}:person`,
@@ -136,6 +142,7 @@ const findOrCreatePerson = async (
     const collided = (error instanceof CustomerProviderError && error.upstreamCode === 'DUPLICATE_FOUND')
       || (error instanceof HubSpotHttpError && error.status === 409)
     if (!collided) throw error
+    await assertCurrent?.()
     const [found] = await provider.findByIdentity({ email: input.email })
     if (!found) throw error
     return { record: found, created: false }
@@ -150,7 +157,8 @@ export const captureWebsiteChatVisitor = async (
   const visitor = await prisma.commsWebsiteChatVisitor.findUnique({
     where: { id: payload.visitorRowId },
     include: { endpoint: { select: {
-      organizationId: true, teamId: true, websiteChat: { select: { crmIdentityUserId: true } },
+      organizationId: true, teamId: true,
+      websiteChat: { select: { crmIdentityUserId: true, crmIdentityUoaIdentity: true } },
     } } },
   })
   if (!visitor) return { outcome: 'skipped', reason: 'visitor_missing' }
@@ -187,8 +195,9 @@ export const captureWebsiteChatVisitor = async (
     const contact = { id: stream.identity.contactId, organizationId, teamId }
 
     step = 'standing'
-    const person = await requireCrmCapturePerson(prisma, { organizationId, teamId, userId: crmIdentityUserId },
-      deps.resolveEntitlements)
+    const person = await requireCrmCapturePerson(prisma, { organizationId, teamId, userId: crmIdentityUserId,
+      uoaIdentity: visitor.endpoint.websiteChat?.crmIdentityUoaIdentity }, deps.resolveEntitlements,
+      deps.humanAuthorityAdmission)
     step = 'person'
     if (authority.provider === 'deepcrm' && !authority.emailAttribute) throw new CrmCaptureRefusal('email_unmapped')
     const provider = await customerProviderForAuthority({
@@ -204,9 +213,11 @@ export const captureWebsiteChatVisitor = async (
     })
 
     const displayName = visitor.name?.trim() || email.split('@')[0] || email
-    const { record, created } = await findOrCreatePerson(provider, { email, displayName, visitorRowId: visitor.id })
+    const { record, created } = await findOrCreatePerson(provider,
+      { email, displayName, visitorRowId: visitor.id }, person.assertCurrent)
     const recordId = record.key.recordId
     step = 'activity'
+    await person.assertCurrent?.()
     await provider.logActivity?.({
       recordId, kind: 'message', direction: 'inbound', subject: activitySubject(visitor.firstPageUrl),
       occurredAt: conversation.createdAt.toISOString(), externalRef: payload.conversationId,
@@ -214,6 +225,7 @@ export const captureWebsiteChatVisitor = async (
     })
     step = 'note'
     if (visitor.consentAcceptedAt) {
+      await person.assertCurrent?.()
       await provider.addNote?.({
         recordId, ...consentNote({
           acceptedAt: visitor.consentAcceptedAt, termsUrl: visitor.consentUrl, pageUrl: visitor.firstPageUrl,
@@ -225,6 +237,7 @@ export const captureWebsiteChatVisitor = async (
     step = 'link'
     const scope = { organizationId, teamId }
     const link = await withCustomerAuthorityLock<WebsiteChatCrmCaptureLink>(prisma, scope, async (tx) => {
+      await person.consume?.(tx as PrismaClient)
       const standing = await contactRecordLinkStanding(tx, { contactId: contact.id, authority })
       if (standing.state === 'authority_changed') throw new CrmCaptureRefusal('crm_not_ready', 'AUTHORITY_CHANGED')
       if (standing.state !== 'ready') throw new CrmCaptureRefusal('conversation_mismatch', standing.state.toUpperCase())
@@ -253,11 +266,19 @@ export const captureWebsiteChatVisitor = async (
   }
 }
 
-/** The queue subscription: a refusal settles the job; an outage throws, and the queue retries it. */
+/** Business refusals settle; original-identity refusal or outage preserves the queued capture. */
 export const registerWebsiteChatCrmCaptureSubscription = (
   deps: WebsiteChatCrmCaptureDeps & { subscribe: PgQueueProvider['subscribe']; abortSignal: AbortSignal },
 ): void => {
   deps.subscribe(WEBSITE_CHAT_CRM_CAPTURE_TOPIC, async (job) => {
-    await captureWebsiteChatVisitor(deps, WebsiteChatCrmCaptureJobPayloadSchema.parse(job.payload))
+    try {
+      const outcome = await captureWebsiteChatVisitor(deps, WebsiteChatCrmCaptureJobPayloadSchema.parse(job.payload))
+      if (outcome.outcome === 'refused' && ['identity_lost', 'identity_refused'].includes(outcome.reason)) {
+        throw new HumanAuthorityDeferredError('denied')
+      }
+    } catch (error) {
+      if (error instanceof CrmCaptureStandingUnavailable) throw new HumanAuthorityDeferredError('unavailable')
+      throw error
+    }
   }, { signal: deps.abortSignal })
 }

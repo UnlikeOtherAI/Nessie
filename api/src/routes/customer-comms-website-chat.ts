@@ -96,7 +96,7 @@ export const registerCustomerCommsWebsiteChatRoutes = (app: FastifyInstance, dep
     if (!teamId || !(await visibleCommsTeamIds(prisma, actor)).includes(teamId)) {
       return sendApiError(reply, 403, 'FORBIDDEN', 'Join this team before adding a website chat to it')
     }
-    const created = await createWebsiteChat(prisma, { ...actorIds(actor), teamId, chat: input })
+    const created = await createWebsiteChat(prisma, { ...actorIds(actor), actorContext: actor, teamId, chat: input })
     return createApiResponse(WebsiteChatCreateResponseSchema.parse(created))
   })
 
@@ -131,6 +131,7 @@ export const registerCustomerCommsWebsiteChatRoutes = (app: FastifyInstance, dep
         })
         : undefined
       return createApiResponse(await patchWebsiteChat(prisma, {
+        actorContext: actor,
         ...actorIds(actor),
         endpointId: endpoint.id,
         patch,
