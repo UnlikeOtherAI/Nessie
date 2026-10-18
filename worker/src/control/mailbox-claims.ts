@@ -128,4 +128,3 @@ export const reclaimExpiredMailboxMessages = async (
 
   return Number(rows)
 }
-
