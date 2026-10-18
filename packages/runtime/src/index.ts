@@ -171,3 +171,8 @@ export * from './saved-actor-authority.js'
 export * from './private-ticket-owner-grant.js'
 
 export { readCurrentUoaSelfProfile, type UoaSelfProfileDeps } from './uoa-self-profile.js'
+
+export * from './persistent-coding-source.js'
+
+export { capturedExecutorSourcesWithdrawn } from './captured-executor-source-custody.js'
+export { reconcilePersistentCodingSourceExpiry } from './uoa-executor-coding-withdrawal.js'

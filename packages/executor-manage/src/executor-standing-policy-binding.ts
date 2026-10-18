@@ -1,5 +1,5 @@
 import type { PrismaClient } from '@prisma/client'
-import type { RunExecuteJobPayload } from '@nessie/schemas'
+import { ticketWorkCodingSessionContext, type RunExecuteJobPayload } from '@nessie/schemas'
 
 import { resolveExecutorAvailabilityCandidates } from './executor-availability-resolution.js'
 import { bindExecutorCandidateBundleInTransaction } from './executor-binding.js'
@@ -140,6 +140,7 @@ const bindAfterChecks = async (
     if (!candidate) return refuse('machine_unavailable')
     const bindingIds = await prisma.$transaction(async (tx) => {
       const bound = await bindExecutorCandidateBundleInTransaction(tx, {
+        codingSessionContextId: ticketWorkCodingSessionContext(policy.id, record.taskId),
         actorUserId: policy.authorUserId,
         actorContext: authorContext,
         candidateHandle: candidate.handle,

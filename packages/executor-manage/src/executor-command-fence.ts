@@ -1,3 +1,5 @@
+import { channelInTeamWhere } from '@nessie/db'
+import { executorInSelectedTeamWhere } from './executor-team-scope.js'
 import { Prisma } from '@prisma/client'
 import { ExecutorCapabilityDescriptorSchema } from '@nessie/schemas'
 import type { ExecutorCodingSessionOwner } from './executor-coding-session-owner.js'
@@ -185,7 +187,8 @@ export const assertExecutorCommandBindingCurrent = async (
     )
   }
   const executor = await tx.executor.findUnique({
-    where: { id: binding.executorId },
+    where: { id: binding.executorId, ...(options.actorContext
+      ? { AND: [await executorInSelectedTeamWhere(tx, options.actorContext.tenant)] } : {}) },
     select: {
       authorizationRevision: true,
       id: true,
@@ -210,27 +213,19 @@ export const assertExecutorCommandBindingCurrent = async (
       'Executor binding is no longer authorized for new work.',
     )
   }
-  const [capabilityRevision, run, membership, agent, logicalTools] = await Promise.all([
+  const [capabilityRevision, run, agent, logicalTools] = await Promise.all([
     tx.executorCapabilityRevision.findUnique({
       where: { id: binding.capabilityRevisionId },
       select: { descriptor: true, reviewStatus: true },
     }),
     tx.run.findUnique({
-      where: { id: binding.runId },
+      where: { id: binding.runId, ...(options.actorContext?.tenant.teamId
+        ? { thread: { channel: { AND: [channelInTeamWhere(options.actorContext.tenant.teamId)] } } } : {}) },
       select: {
         agentId: true,
         triggerMessage: { select: { userId: true } },
         thread: { select: { channel: { select: { organizationId: true, projectId: true } } } },
       },
-    }),
-    tx.organizationMember.findUnique({
-      where: {
-        organizationId_userId: {
-          organizationId: executor.organizationId,
-          userId: candidate.actorUserId,
-        },
-      },
-      select: { deactivatedAt: true },
     }),
     tx.agent.findFirst({
       where: { id: candidate.agentId, organizationId: executor.organizationId },
@@ -293,8 +288,6 @@ export const assertExecutorCommandBindingCurrent = async (
     || run.agentId !== candidate.agentId
     || (!standing && !reminderAuthorized && run.triggerMessage?.userId !== candidate.actorUserId)
     || run.thread.channel.organizationId !== executor.organizationId
-    || !membership
-    || membership.deactivatedAt !== null
     || !decision.available
   ) {
     throw new ExecutorError(
