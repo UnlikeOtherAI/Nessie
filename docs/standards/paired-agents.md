@@ -127,6 +127,13 @@ A signed-out person who follows a consent link signs in and lands back on it
 survive sign-in; every other signed-out arrival starts over, because it may be
 the next person on the device signing in.
 
+Registration and authorization write a row for anybody who calls them; rate
+limits bound how fast (`agentClientRegistrationIp` for registration), and the
+hourly `api-maintenance:expired-agent-authorizations` sweep bounds how long:
+requests go a day after they lapse, and a client goes after thirty days only if
+it never produced a credential — one that did is kept, because its refresh is
+honoured for no other client.
+
 Not built: Client ID Metadata Documents. ChatGPT and Claude both fall back to
 registration when an authorization server does not advertise them.
 

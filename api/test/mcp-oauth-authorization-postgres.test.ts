@@ -8,6 +8,7 @@ import Fastify, { type FastifyInstance } from 'fastify'
 
 import { registerMcpAgentOAuthRoutes } from '../src/routes/mcp-agent-oauth.js'
 import { verifyAgentAccessCredential } from '../src/services/mcp-agent/agent-credential.js'
+import { sweepAgentAuthorizations } from '../src/services/mcp-agent/authorization-sweep.js'
 
 // The authorization-code grant end to end, through the real routes and a real
 // database: what ChatGPT and Claude do when a person adds Nessie. The
@@ -354,6 +355,46 @@ dbTest('an expired access token is refused, so the client knows to refresh', asy
     }) })
     assert.equal(refreshed.statusCode, 200)
     assert.equal((await verifyAgentAccessCredential(prisma, refreshed.json().access_token)).ok, true)
+  } finally {
+    await app.close()
+    await cleanup(prisma, s, clientIds)
+    await prisma.$disconnect()
+  }
+})
+
+dbTest('lapsed requests and clients that never connected are swept; a connected client is kept', async () => {
+  const prisma = new PrismaClient()
+  const s = await seed(prisma)
+  const clientIds: string[] = []
+  const app = await buildApp(prisma, s.actor)
+  try {
+    const connected = await register(app, { client_name: 'ChatGPT', redirect_uris: [CHATGPT_REDIRECT], token_endpoint_auth_method: 'none' })
+    const abandoned = await register(app, { client_name: 'Abandoned', redirect_uris: [CHATGPT_REDIRECT], token_endpoint_auth_method: 'none' })
+    clientIds.push(connected.body.client_id, abandoned.body.client_id)
+    const { challenge, verifier } = pkce()
+    const code = (await allow(app, connected.body.client_id, { challenge })).searchParams.get('code')!
+    await app.inject({ method: 'POST', url: '/mcp/oauth/token', ...form({
+      client_id: connected.body.client_id, code, code_verifier: verifier, grant_type: 'authorization_code',
+    }) })
+    // An authorization nobody finished, for the abandoned client.
+    await app.inject({ method: 'GET', url: `/mcp/oauth/authorize?${new URLSearchParams({
+      client_id: abandoned.body.client_id, code_challenge: challenge, code_challenge_method: 'S256',
+      redirect_uri: CHATGPT_REDIRECT, response_type: 'code',
+    })}` })
+
+    // Forty days on: every request has lapsed, and both clients are old.
+    const later = new Date(Date.now() + 40 * 24 * 60 * 60_000)
+    await prisma.agentOAuthClient.updateMany({
+      data: { createdAt: new Date(Date.now() - 40 * 24 * 60 * 60_000) },
+      where: { id: { in: clientIds } },
+    })
+    await sweepAgentAuthorizations(prisma, later)
+
+    assert.equal(await prisma.agentAuthorizationRequest.count({ where: { oauthClientId: { in: clientIds } } }), 0)
+    assert.equal(await prisma.agentOAuthClient.count({ where: { id: abandoned.body.client_id } }), 0,
+      'a client that never connected goes')
+    assert.equal(await prisma.agentOAuthClient.count({ where: { id: connected.body.client_id } }), 1,
+      'a client holding a credential stays, or its refresh would sign the program out')
   } finally {
     await app.close()
     await cleanup(prisma, s, clientIds)
