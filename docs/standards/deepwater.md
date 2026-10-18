@@ -338,7 +338,10 @@ worker and card are built on them.
   Queued person actions additionally capture their actual actor in the server's
   `deep_water.brief.action` payload. An owner's cancel uses the owner's own
   original proof and current canonical management entitlement, independently
-  from the requester. Legacy actions without that source are held.
+  from the requester. Holding an action compares its complete current queued
+  payload under the run lock; a stale payload cannot settle a newer action.
+  Legacy actions without that source are held. A failed artifact receipt removes
+  only its newly stored unrecorded file, preserving already recorded artifacts.
 - **One research, one run.** A Ledger research id binds to at most one product
   run (partial unique index on `(product_slug, external_run_id)`). It attaches
   once, from whichever Ledger read names it first — a tool's ack or the watch —
