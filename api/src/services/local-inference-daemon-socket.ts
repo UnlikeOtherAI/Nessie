@@ -1,3 +1,4 @@
+import { personalInferenceAuthorityIsUnavailable } from '@nessie/team-admin'
 import { randomUUID } from 'node:crypto'
 
 import type { PrismaClient } from '@prisma/client'
@@ -178,6 +179,9 @@ export const attachLocalInferenceDaemonSocket = (socket: WebSocket, deps: LocalI
           send({ type: 'error', id: message.id, code: answer.code, status: answer.status })
           if (answer.close) close(LOCAL_INFERENCE_SOCKET_REFUSED, 'Local host unavailable.')
         }
+      } catch (error) {
+        if (!personalInferenceAuthorityIsUnavailable(error)) throw error
+        send({ type: 'error', id: message.id, code: 'PERSONAL_INFERENCE_AUTHORITY_UNAVAILABLE', status: 503 })
       } finally { pending -= 1 }
     })
   }

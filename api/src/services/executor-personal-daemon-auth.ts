@@ -1,3 +1,4 @@
+import { PersonalInferenceAuthorityUnavailableError, personalInferenceAuthorityIsUnavailable } from '@nessie/team-admin'
 import type { Prisma, PrismaClient } from '@prisma/client'
 import type { NessieConfig } from '@nessie/config'
 import { canonicalExecutorJson, type PersonalInferencePrincipal } from '@nessie/schemas'
@@ -69,7 +70,10 @@ export const authorizeExecutorPersonalDaemon = async (
     return { prepared, source, kind: 'personal_live', delegationId: delegation.id,
       parentConnectionEpoch: input.executorConnectionEpoch, publicKeyFingerprint: delegation.publicKeyFingerprint,
       principal, config }
-  } catch { return null }
+  } catch (error) {
+    if (personalInferenceAuthorityIsUnavailable(error)) throw new PersonalInferenceAuthorityUnavailableError()
+    return null
+  }
 }
 
 /** Rechecks parent/profile/UOA loss inside the mutation's own transaction. */
@@ -84,5 +88,8 @@ export const executorPersonalDaemonStillAuthorized = async (
   try {
     const principal = await consumePersonalInferenceHostPrincipal(tx, authority.source, authority.prepared)
     return canonicalExecutorJson(principal) === canonicalExecutorJson(authority.principal)
-  } catch { return false }
+  } catch (error) {
+    if (personalInferenceAuthorityIsUnavailable(error)) throw new PersonalInferenceAuthorityUnavailableError()
+    return false
+  }
 }
