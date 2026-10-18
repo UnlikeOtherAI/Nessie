@@ -364,3 +364,5 @@ separate original authorizer. Commands from that source are cancelled; a shared
 session or conversation namespace remains open while any captured binding still
 has valid custody. Withdrawal of its last valid source in a later revocation
 batch closes it as well. Machine pairing and unrelated healthy sources survive.
+
+Saved settings and unattended work use `prepareSavedActorAuthority` with the application's existing admission factory before taking locks. Consumption rechecks the same persisted source and original local custody under the transaction; it cannot adopt another login. Bound legacy settings without an original source remain closed. Local legacy settings retain exact organisation and team membership checks. Captures persist stable references only.
