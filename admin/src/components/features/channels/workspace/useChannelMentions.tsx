@@ -1,3 +1,4 @@
+import { userDisplayLabel } from '../../../../lib/user-display-label'
 import { useCallback, useMemo, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
@@ -108,7 +109,7 @@ export const buildPersonalAssistantMentionEntities = (
 export const buildUserMentionEntities = (users: UserRecord[]): MentionEntity[] =>
   users.map((user) => ({
     id: user.id,
-    name: user.displayName,
+    name: userDisplayLabel(user.displayName),
     type: 'user' as const,
     trigger: '@' as const,
   }))

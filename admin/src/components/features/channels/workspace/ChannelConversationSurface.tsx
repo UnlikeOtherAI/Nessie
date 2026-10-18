@@ -1,3 +1,4 @@
+import { userDisplayLabel } from '../../../../lib/user-display-label'
 import type { Dispatch, ReactNode, SetStateAction } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { ExternalAgentIdentity } from '../../../../facades/integrations/hooks'
@@ -350,7 +351,7 @@ export const ChannelConversationSurface = (props: ChannelConversationSurfaceProp
                     avatarAttachmentId: me.user.avatarAttachmentId,
                     avatarUrl: me.user.avatarUrl,
                   }}
-                  meDisplayName={me.user.displayName}
+                  meDisplayName={userDisplayLabel(me.user.displayName)}
                   meUserId={me.user.id}
                   optimisticMessages={composer.optimisticMessages}
                   pendingMessages={pendingMessages}

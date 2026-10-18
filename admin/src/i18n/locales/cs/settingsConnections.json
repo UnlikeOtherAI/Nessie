@@ -791,6 +791,7 @@
     "description": "Vyberte člověka z tohoto týmu, který bude vlastníkem soukromé schránky.",
     "loading": "Načítání lidí…",
     "rosterError": "Adresář týmu se nepodařilo načíst. Zkuste to znovu.",
+    "recipientUnavailable": "Jméno ani e-mail této osoby nejsou dostupné. Vyberte někoho, koho můžete rozpoznat.",
     "empty": "V týmu není jiný člen, kterému lze schránku převést.",
     "to": "Komu",
     "search": "Hledat lidi",

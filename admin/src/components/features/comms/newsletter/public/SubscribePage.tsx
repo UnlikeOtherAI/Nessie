@@ -51,7 +51,7 @@ export const SubscribePage = ({ email, formId, outcome }: {
   }, [attempt, formId])
   const form = view.kind === 'form' ? view.form : null
   useEffect(() => {
-    if (form) document.title = `${form.title} · ${form.teamName}`
+    if (form) document.title = form.title
   }, [form])
   const words = form ? newsletterSignupPageWords(form) : null
 
@@ -81,7 +81,7 @@ export const SubscribePage = ({ email, formId, outcome }: {
         ) : (
           <HostedForm form={form} />
         )}
-        {form ? <p className="text-xs text-[color:var(--tx3)]">{form.teamName}</p> : null}
+
       </div>
     </main>
   )

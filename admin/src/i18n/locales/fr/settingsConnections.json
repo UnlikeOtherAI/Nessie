@@ -791,6 +791,7 @@
     "description": "Choisissez une personne de cette équipe comme propriétaire de cette boîte mail privée.",
     "loading": "Chargement des personnes…",
     "rosterError": "L’annuaire de l’équipe n’a pas pu être chargé. Réessayez.",
+    "recipientUnavailable": "Le nom et l’adresse e-mail de cette personne sont indisponibles. Choisissez une personne que vous pouvez identifier.",
     "empty": "Il n’y a pas d’autre membre de l’équipe à qui transférer cette boîte mail.",
     "to": "À",
     "search": "Rechercher des personnes",

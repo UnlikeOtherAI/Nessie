@@ -791,6 +791,7 @@
     "description": "Wählen Sie eine Person aus diesem Team als Eigentümer des privaten Postfachs.",
     "loading": "Personen werden geladen…",
     "rosterError": "Das Teamverzeichnis konnte nicht geladen werden. Versuchen Sie es erneut.",
+    "recipientUnavailable": "Name und E-Mail-Adresse dieser Person sind nicht verfügbar. Wählen Sie jemanden, den Sie eindeutig zuordnen können.",
     "empty": "Es gibt kein anderes Teammitglied, dem dieses Postfach übertragen werden kann.",
     "to": "An",
     "search": "Personen suchen",

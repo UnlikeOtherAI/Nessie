@@ -23,6 +23,7 @@ export const PrivateMailboxTransfer = ({ connectionId, address, onTransferred }:
   const transfer = useTransferPrivateMailbox()
   const users = people.data?.users ?? []
   const selected = users.find((person) => person.id === recipients[0]?.id)
+  const identified = Boolean(selected && (selected.displayName || selected.email))
   const close = () => { setOpen(false); setRecipients([]); setError(null) }
   return <>
     <button className="admin-button admin-button-secondary admin-button-compact"
@@ -38,17 +39,18 @@ export const PrivateMailboxTransfer = ({ connectionId, address, onTransferred }:
             label={t('mailboxTransfer.to')} onChange={(next) => setRecipients(next.slice(-1))}
             placeholder={t('mailboxTransfer.search')} recipients={recipients} token={token} users={users} />
         )}
-        {selected ? <p className="text-sm text-[color:var(--tx2)]" role="status">
-          {t('mailboxTransfer.consequence', { name: selected.displayName })}
+        {selected && identified ? <p className="text-sm text-[color:var(--tx2)]" role="status">
+          {t('mailboxTransfer.consequence', { name: selected.displayName ?? selected.email })}
         </p> : null}
+        {selected && !identified ? <FormError>{t('mailboxTransfer.recipientUnavailable')}</FormError> : null}
         <FormError>{error}</FormError>
         <FormActions>
           <button className="admin-button admin-button-secondary" disabled={transfer.isPending}
             onClick={close} type="button">{t('mailboxTransfer.cancel')}</button>
           <button className="admin-button admin-button-primary"
-            disabled={!selected || transfer.isPending || people.isError}
+            disabled={!selected || !identified || transfer.isPending || people.isError}
             onClick={() => {
-              if (!selected) return
+              if (!selected || !identified) return
               setError(null)
               transfer.mutate({ connectionId, recipientUserId: selected.id }, {
                 onError: () => { setError(t('mailboxTransfer.failed')); void people.refetch() },
