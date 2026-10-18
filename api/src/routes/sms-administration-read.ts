@@ -25,11 +25,14 @@ export const registerSmsAdministrationReads = (app: FastifyInstance, context: Sm
     select: { id: true, name: true, externalTeamId: true } })
     const result: { id: string; name: string }[] = []
     for (const team of refs) {
-      if (!org.externalOrgId) { result.push({ id: team.id, name: team.name }); continue }
+      if (!org.externalOrgId) {
+        if (!team.name) throw new SmsDomainError('NOT_FOUND', 404)
+        result.push({ id: team.id, name: team.name }); continue
+      }
       try {
         const live = await readUoaOrganizationTeam({ externalOrgId: org.externalOrgId,
           externalTeamId: team.externalTeamId! }, await withUoaOrgRosterSubjectAssertion(
-          org.externalOrgId, actor.actionContext.uoaIdentity, {}))
+          org.externalOrgId, actor.actionContext.uoaIdentity, { assuranceResolver: deps.uoaAssuranceResolver }))
         result.push({ id: team.id, name: live.name })
       } catch { /* A disabled/deleted/unavailable target cannot be offered for allocation. */ }
     }

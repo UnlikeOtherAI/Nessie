@@ -30,6 +30,7 @@ type State = {
 
 const makeFakePrisma = (state: State): WorkflowFailureDispatchPrisma =>
   ({
+    organization: { findUnique: async () => ({ externalOrgId: null }) },
     workflowInstallation: {
       findFirst: async () => state.installation,
     },

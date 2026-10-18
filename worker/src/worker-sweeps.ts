@@ -105,7 +105,7 @@ const triggerSweepInterval = setInterval(async () => {
   // The same tick delivers due `check_back_in` reminders, each claimed with
   // FOR UPDATE SKIP LOCKED (docs/standards/ticket-work.md).
   try {
-    await sweepDueAgentReminders(prisma, { limit: 20 })
+    await sweepDueAgentReminders(prisma, { limit: 20, humanAuthorityAdmission: deps.humanAuthorityAdmission })
   } catch (error) {
     console.error('[worker.reminder-sweep] failed', error)
   } finally {

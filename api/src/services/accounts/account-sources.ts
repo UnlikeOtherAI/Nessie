@@ -1,8 +1,8 @@
 import type { Prisma, PrismaClient } from '@prisma/client'
 import { isManagedIntegrationCatalogEntry } from '@nessie/mcp-manage'
 import { requireSubscriptionAdapter, subscriptionProviderDisplayName } from '@nessie/model-subscriptions'
-import { GoogleCapabilityIdSchema, type AccountRecord, type GoogleCapabilityId } from '@nessie/schemas'
-import { listOwnedCommsConnections } from '@nessie/team-admin'
+import { GoogleCapabilityIdSchema, type AccountRecord, type GoogleCapabilityId, type AuthorizedActionContext } from '@nessie/schemas'
+import { listOwnedCommsConnections, UoaRosterIdentityError } from '@nessie/team-admin'
 
 import {
   projectAiPlanAccount,
@@ -30,6 +30,22 @@ export type AccountViewer = {
   /** The selected team: the agents named beside an account are its alone. */
   teamId: string
   userId: string
+  actorContext?: AuthorizedActionContext
+  readTeamName?: (teamId: string) => Promise<string>
+}
+
+
+const accountTeam = async (
+  viewer: AccountViewer,
+  team: { id: string; name: string | null; externalOrgId?: string | null; externalTeamId?: string | null } | null,
+): Promise<{ id: string; name: string } | null> => {
+  if (!team) return null
+  if (team.id !== viewer.teamId) throw new UoaRosterIdentityError('Choose this team to read its accounts.')
+  if (viewer.readTeamName) return { id: team.id, name: await viewer.readTeamName(team.id) }
+  if (team.externalOrgId || team.externalTeamId || !team.name) {
+    throw new UoaRosterIdentityError('The application team name reader is unavailable.')
+  }
+  return { id: team.id, name: team.name }
 }
 
 const stringArray = (value: Prisma.JsonValue): string[] =>
@@ -88,11 +104,11 @@ export const readMailboxAccounts = async (
       lastVerifiedAt: true,
       ownerUserId: true,
       status: true,
-      team: { select: { id: true, name: true } },
+      team: { select: { id: true, name: true, externalOrgId: true, externalTeamId: true } },
     },
     where: { ...where, organizationId: viewer.organizationId },
   })
-  return rows.map((row) => projectMailboxAccount(
+  return Promise.all(rows.map(async (row) => projectMailboxAccount(
     {
       address: row.address,
       agentIds: row.agentAccess.map((access) => access.agentId),
@@ -102,7 +118,7 @@ export const readMailboxAccounts = async (
       lastVerifiedAt: row.lastVerifiedAt,
       ownerUserId: row.ownerUserId,
       status: row.status,
-      team: row.team,
+      team: await accountTeam(viewer, row.team),
     },
     {
       // The mailbox routes' own rule (`loadManageableMailboxConnection`): the
@@ -111,7 +127,7 @@ export const readMailboxAccounts = async (
       canManage: row.ownerUserId === viewer.userId || (row.team !== null && viewer.isManager),
       userId: viewer.userId,
     },
-  ))
+  )))
 }
 
 // ─── Ticket and code tools — always the viewer's own ────────────────────────
@@ -219,11 +235,11 @@ export const readBrowserAccounts = async (
   const teams = teamIds.length === 0
     ? []
     : await prisma.team.findMany({
-        select: { id: true, name: true },
+        select: { id: true, name: true, externalOrgId: true, externalTeamId: true },
         where: { id: { in: teamIds }, project: { organizationId: viewer.organizationId } },
       })
   const teamById = new Map(teams.map((team) => [team.id, team]))
-  return rows.map((row) => projectBrowserAccount(
+  return Promise.all(rows.map(async (row) => projectBrowserAccount(
     {
       createdAt: row.createdAt,
       healthCheckedAt: row.healthCheckedAt,
@@ -231,11 +247,11 @@ export const readBrowserAccounts = async (
       id: row.id,
       scope: row.scope,
       status: row.status,
-      team: row.teamId ? teamById.get(row.teamId) ?? null : null,
+      team: row.teamId ? await accountTeam(viewer, teamById.get(row.teamId) ?? null) : null,
       userId: row.userId,
     },
     { isOrganizationAdmin: viewer.isOrganizationAdmin, userId: viewer.userId },
-  ))
+  )))
 }
 
 // ─── A person's own app connections ─────────────────────────────────────────

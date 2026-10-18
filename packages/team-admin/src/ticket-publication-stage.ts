@@ -1,7 +1,7 @@
 import { createHash, randomUUID } from 'node:crypto'
 import { assertUploadScreenshot } from '@nessie/board-sources'
 import type { PrismaClient } from '@prisma/client'
-import { resolvePrivateTicketWorkAuthority, type EncryptionKeyRingInput, type FileService } from '@nessie/runtime'
+import { resolvePrivateTicketWorkAuthority, type EncryptionKeyRingInput, type FileService, type PrivateTicketOwnerGrant } from '@nessie/runtime'
 import {
   FrozenTicketCommentPublicationSchema, TICKET_PUBLICATION_FILE_MAX,
   type FrozenTicketCommentPublication, type TicketPublicationFile,
@@ -22,15 +22,15 @@ export type PrepareTicketPublicationInput = {
 
 /** Admission shares the canonical ticket → project lock order with source route migrations. */
 export const registerTicketPublicationStage = async (
-  prisma: PrismaClient, input: PrepareTicketPublicationInput,
+  prisma: PrismaClient, input: PrepareTicketPublicationInput, ownerGrant?: PrivateTicketOwnerGrant,
 ) => {
-  const candidate = await resolvePrivateTicketWorkAuthority(prisma, { ...input, taskId: input.ticketId, mode: 'mutate' })
+  const candidate = await resolvePrivateTicketWorkAuthority(prisma, { ...input, taskId: input.ticketId, mode: 'mutate' }, { ownerGrant })
   if (!candidate) throw ticketPublicationRefused()
   return prisma.$transaction(async tx => {
     await lockTicketForWork(tx, input.ticketId)
     await tx.$queryRaw`SELECT id FROM projects WHERE id = ${candidate.projectId}::uuid FOR UPDATE`
     // A migration that acquired the lock first may have changed or ended the work.
-    const authority = await resolvePrivateTicketWorkAuthority(tx, { ...input, taskId: input.ticketId, mode: 'mutate' })
+    const authority = await resolvePrivateTicketWorkAuthority(tx, { ...input, taskId: input.ticketId, mode: 'mutate' }, { ownerGrant })
     if (!authority || authority.projectId !== candidate.projectId) throw ticketPublicationRefused()
     assertTicketPublicationBasis(authority, input.basis, input.privateSources)
     const destination = await loadTicketPublicationDestination(tx, authority)
@@ -48,13 +48,13 @@ export const registerTicketPublicationStage = async (
 /** All copied bytes are owner-private until the exact consumed approval links them to the ticket. */
 export const prepareTicketCommentPublication = async (
   prisma: PrismaClient, input: PrepareTicketPublicationInput,
-  deps: { fileService: FileService; encryptionSecret: EncryptionKeyRingInput;
+  deps: { fileService: FileService; encryptionSecret: EncryptionKeyRingInput; ownerGrant?: PrivateTicketOwnerGrant;
     /** The canonical canAccessAttachment predicate, evaluated as the pinned preview reader only. */
     canOwnerReadOriginal: (attachmentId: string, ownerUserId: string, teamId: string) => Promise<boolean> },
 ): Promise<FrozenTicketCommentPublication> => {
   const ids = input.attachmentIds ?? []
   if (ids.length > TICKET_PUBLICATION_FILE_MAX || new Set(ids).size !== ids.length) throw ticketPublicationRefused()
-  const { authority, destination, publicationId } = await registerTicketPublicationStage(prisma, input)
+  const { authority, destination, publicationId } = await registerTicketPublicationStage(prisma, input, deps.ownerGrant)
   const attribution = { ...authority, actorId: authority.agentId, actorType: 'agent' as const,
     userId: null, runId: input.runId, taskId: input.ticketId }
   const copied: TicketPublicationFile[] = []
@@ -65,7 +65,7 @@ export const prepareTicketCommentPublication = async (
       if (!await deps.canOwnerReadOriginal(originalId, authority.ownerUserId, authority.teamId)) {
         throw ticketPublicationRefused()
       }
-      const live = await resolvePrivateTicketWorkAuthority(prisma, { ...input, taskId: input.ticketId, mode: 'mutate' })
+      const live = await resolvePrivateTicketWorkAuthority(prisma, { ...input, taskId: input.ticketId, mode: 'mutate' }, { ownerGrant: deps.ownerGrant })
       if (!live
         || (await loadTicketPublicationDestination(prisma, live)).destinationHash !== destination.destinationHash) {
         throw ticketPublicationRefused()
@@ -106,7 +106,7 @@ export const prepareTicketCommentPublication = async (
       basis: input.basis, privateSources: input.privateSources, files: copied,
     })
     rewriteTicketPublicationBody(draft.body, copied, (file) => `/approved-screenshot/${file.attachmentId}`)
-    await assertLiveTicketPublication(prisma, draft)
+    await assertLiveTicketPublication(prisma, draft, { ownerGrant: deps.ownerGrant })
     const finalized = await prisma.ticketCommentPublication.updateMany({ where: {
       id: publicationId, organizationId: authority.organizationId, teamId: authority.teamId,
       ownerUserId: authority.ownerUserId, agentId: authority.agentId, runId: input.runId, taskId: input.ticketId,

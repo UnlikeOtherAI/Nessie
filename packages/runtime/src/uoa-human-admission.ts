@@ -2,7 +2,7 @@ import { Prisma, type PrismaClient } from '@prisma/client'
 import type { UoaSessionIdentity } from '@nessie/schemas'
 import { loadUoaDelegatedIdentitySettings } from './uoa-delegated-identity.js'
 import { validateUoaAssurance } from './uoa-assurance-validation.js'
-import { resolveUoaAssuranceReference } from './uoa-assurance-custody.js'
+import { resolveUoaAssuranceReference, type UoaAssuranceResolver } from './uoa-assurance-custody.js'
 import { UoaOrgRequestRejectedError, UoaOrgRequestUnavailableError } from './uoa-org-request.js'
 import { resolveLiveEntitlementDecision, type LiveEntitlements,
   type ResolveLiveEntitlementsDeps, type UoaLiveEntitlementsPrisma } from './uoa-live-entitlements.js'
@@ -21,6 +21,7 @@ declare const receiptBrand: unique symbol
 export type HumanAuthorityReceipt = { readonly [receiptBrand]: true }
 export type PreparedHumanAuthorityAdmission = { decision: HumanAuthorityDecision; receipt?: HumanAuthorityReceipt }
 export type HumanAuthorityAdmission = {
+  readonly assuranceResolver?: UoaAssuranceResolver
   (scope: HumanAuthorityScope): Promise<HumanAuthorityDecision>
   prepare(scope: HumanAuthorityScope): Promise<PreparedHumanAuthorityAdmission>
   consume(prisma: HumanAuthorityAdmissionDb, scope: HumanAuthorityScope, receipt: HumanAuthorityReceipt):
@@ -187,5 +188,9 @@ export const createUoaHumanAdmission = (
     if (prepared.deadline === null || prepared.deadline <= clock()) return { status: 'expired' }
     return copyAllowed({ ...prepared.result, recheckBy: new Date(prepared.deadline) })
   }
+  Object.defineProperty(admission, 'assuranceResolver', {
+    value: deps.assuranceResolver ?? deps.settings?.assuranceResolver,
+    writable: false, configurable: false, enumerable: false,
+  })
   return admission
 }

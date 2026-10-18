@@ -133,3 +133,18 @@ test('mutating returned decisions cannot poison cached or prepared role and team
     }
   }
 })
+
+test('app admission retains only its own immutable resolver and never serializes that capability', () => {
+  const first = { resolve: async () => 'first' } as never
+  const second = { resolve: async () => 'second' } as never
+  const db = {} as PrismaClient
+  const one = createUoaHumanAdmission(db, { assuranceResolver: first })
+  const two = createUoaHumanAdmission(db, { assuranceResolver: second })
+  assert.equal(one.assuranceResolver, first)
+  assert.equal(two.assuranceResolver, second)
+  assert.equal(createUoaHumanAdmission(db).assuranceResolver, undefined)
+  assert.equal(Object.getOwnPropertyDescriptor(one, 'assuranceResolver')?.writable, false)
+  assert.equal(Object.getOwnPropertyDescriptor(one, 'assuranceResolver')?.configurable, false)
+  assert.throws(() => Object.defineProperty(one, 'assuranceResolver', { value: second }))
+  assert.equal(JSON.stringify({ admission: one }), '{}')
+})

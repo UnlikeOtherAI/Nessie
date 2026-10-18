@@ -1,3 +1,4 @@
+import type { HumanAuthorityAdmission } from '@nessie/runtime'
 import type { Prisma, PrismaClient } from '@prisma/client'
 import {
   agentClosedTicketWorkSessions,
@@ -99,7 +100,8 @@ const observedTurn = (value: Prisma.JsonValue | null | undefined, sessionId: str
 export const dispatchTicketWorkSession = async (
   prisma: PrismaClient,
   wake: TicketWorkSessionJobPayload,
-  options: { now?: Date; retry?: RetryContext; seam?: TicketWorkSeam } = {},
+  options: { now?: Date; retry?: RetryContext; seam?: TicketWorkSeam;
+    humanAuthorityAdmission?: HumanAuthorityAdmission } = {},
 ): Promise<void> => {
   const record = await prisma.agentTicketWork.findUnique({
     where: { id: wake.workId },
@@ -136,7 +138,12 @@ export const dispatchTicketWorkSession = async (
     })
     return
   }
-  const seam = options.seam ?? createTicketWorkSeam(prisma)
+  const seam = options.seam ?? createTicketWorkSeam(prisma, options.humanAuthorityAdmission)
+  const candidate = {
+          agentId, config: config.data, id: trigger.id, organizationId: record.organizationId,
+          targetChannelId: trigger.targetChannelId,
+        }
+  const preparedTrigger = await seam.prepare?.({ trigger: candidate, workId: record.id }) ?? candidate
   const reason = REASON_OF[wake.status]
   await settleTicketDelivery(prisma, {
     base,
@@ -177,10 +184,7 @@ export const dispatchTicketWorkSession = async (
         reason,
         resumes: false,
         task: { id: record.taskId, projectId: record.projectId },
-        trigger: {
-          agentId, config: config.data, id: trigger.id, organizationId: record.organizationId,
-          targetChannelId: trigger.targetChannelId,
-        },
+        trigger: preparedTrigger,
         untrusted: false,
         workId: record.id,
       })

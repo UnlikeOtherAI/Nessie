@@ -1,0 +1,111 @@
+import type { AuthorizedActionContext } from '@nessie/schemas'
+import { ScheduledTriggerLaunchOriginSchema } from '@nessie/schemas'
+import { prepareActorHumanAuthority, prepareDerivedActorHumanAuthority, consumeActorHumanAuthority } from './actor-human-authority.js'
+import type { HumanAuthorityAdmission, HumanAuthorityAdmissionDb, HumanAuthorityDecision } from './uoa-human-admission.js'
+
+const ownerGrantBinding = Symbol('nessie.private-ticket-owner-grant')
+type Binding = { readonly organizationId: string; readonly teamId: string; readonly ownerUserId: string;
+  readonly origin: string; readonly triggerId: string | null; readonly actor: AuthorizedActionContext }
+/** Process-local narrow board/publication authority; never the agent's effective human. */
+export type PrivateTicketOwnerGrant = { readonly [ownerGrantBinding]: Binding }
+
+const originOf = (origin: unknown) => {
+  const parsed = ScheduledTriggerLaunchOriginSchema.safeParse(origin)
+  return parsed.success ? parsed.data : null
+}
+
+export const preparePrivateTicketOwnerGrant = async (
+  admission: HumanAuthorityAdmission,
+  input: { origin: unknown; ownerUserId: string; triggerId?: string },
+): Promise<{ decision: HumanAuthorityDecision; grant?: PrivateTicketOwnerGrant }> => {
+  const origin = originOf(input.origin)
+  if (!origin || origin.userId !== input.ownerUserId) {
+    return { decision: { status: 'denied', interactionRequired: true } }
+  }
+  const actor: AuthorizedActionContext = { actor: { actorType: 'user', actorId: origin.userId },
+    tenant: { organizationId: origin.organizationId, teamId: origin.teamId },
+    actionContext: { requestId: `private-ticket-owner:${input.triggerId ?? 'configuration'}`,
+      ...(origin.uoaIdentity ? { uoaIdentity: origin.uoaIdentity } : {}) } }
+  const prepared = await prepareActorHumanAuthority(admission, actor)
+  if (prepared.decision.status !== 'allowed' || !prepared.actorContext) return { decision: prepared.decision }
+  return bindOwnerGrant(origin, input.triggerId, prepared.actorContext, prepared.decision)
+}
+
+const bindOwnerGrant = (
+  origin: NonNullable<ReturnType<typeof originOf>>, triggerId: string | undefined,
+  actor: AuthorizedActionContext, decision: HumanAuthorityDecision,
+) => {
+  const binding: Binding = Object.freeze({ organizationId: origin.organizationId, teamId: origin.teamId,
+    ownerUserId: origin.userId, origin: JSON.stringify(origin), triggerId: triggerId ?? null, actor })
+  return { decision, grant: Object.freeze({ [ownerGrantBinding]: binding }) }
+}
+
+/** An interactive configuration narrows the already admitted actual owner, outside locks. */
+export const preparePrivateTicketOwnerGrantFromActor = async (
+  actor: AuthorizedActionContext | undefined, input: { origin: unknown; ownerUserId: string; triggerId?: string },
+): Promise<{ decision: HumanAuthorityDecision; grant?: PrivateTicketOwnerGrant }> => {
+  const origin = originOf(input.origin)
+  if (!actor || !origin || origin.userId !== input.ownerUserId) {
+    return { decision: { status: 'denied', interactionRequired: true } }
+  }
+  const target: AuthorizedActionContext = { actor: { actorType: 'user', actorId: origin.userId },
+    tenant: { organizationId: origin.organizationId, teamId: origin.teamId },
+    actionContext: { requestId: actor.actionContext.requestId,
+      ...(origin.uoaIdentity ? { uoaIdentity: origin.uoaIdentity } : {}) } }
+  const prepared = await prepareDerivedActorHumanAuthority(actor, target)
+  if (prepared.decision.status !== 'allowed' || !prepared.actorContext) return { decision: prepared.decision }
+  return bindOwnerGrant(origin, input.triggerId, prepared.actorContext, prepared.decision)
+}
+
+/** Under effect locks: exact saved origin and passed transaction custody, no HTTP. */
+export const consumePrivateTicketOwnerGrant = async (
+  prisma: HumanAuthorityAdmissionDb,
+  grant: PrivateTicketOwnerGrant | undefined,
+  input: { ownerUserId: string; organizationId: string; teamId: string; origin?: unknown; triggerId?: string },
+): Promise<HumanAuthorityDecision | { status: 'expired' }> => {
+  const binding = grant?.[ownerGrantBinding]
+  if (!binding || binding.ownerUserId !== input.ownerUserId || binding.organizationId !== input.organizationId
+    || binding.teamId !== input.teamId) return { status: 'expired' }
+  if (input.origin !== undefined || input.triggerId !== undefined) {
+    const origin = originOf(input.origin)
+    if (!origin || binding.origin !== JSON.stringify(origin)
+      || binding.triggerId !== (input.triggerId ?? null)) return { status: 'expired' }
+  }
+  return consumeActorHumanAuthority(prisma, binding.actor)
+}
+
+
+const configuredGrantCarrier = Symbol('nessie.configured-machine-owner-grant')
+type ConfiguredActor = AuthorizedActionContext & {
+  [configuredGrantCarrier]?: { readonly grant: PrivateTicketOwnerGrant; readonly binding: string }
+}
+const machineBinding = (actor: AuthorizedActionContext): string | null => {
+  const origin = originOf(actor.actionContext.authorizerOrigin)
+  const teamId = actor.tenant.teamId ?? actor.actionContext.teamId
+  if (actor.actor.actorType !== 'agent' || actor.actionContext.effectiveUserId || !origin
+    || actor.actionContext.uoaIdentity || actor.tenant.organizationId !== origin.organizationId
+    || teamId !== origin.teamId) return null
+  return JSON.stringify([actor.actor.actorId, actor.tenant.organizationId, teamId,
+    actor.actionContext.ticketWorkId, actor.actionContext.purpose, actor.actionContext.threadId,
+    actor.actionContext.machineSourceId, origin])
+}
+
+/** Narrow machine authority is separate from the general human actor carrier. */
+export const carryPrivateTicketOwnerGrant = (
+  actor: AuthorizedActionContext, grant: PrivateTicketOwnerGrant,
+): AuthorizedActionContext | null => {
+  const binding = machineBinding(actor)
+  const owner = grant[ownerGrantBinding]
+  if (!binding || !owner
+    || JSON.stringify(originOf(actor.actionContext.authorizerOrigin)) !== owner.origin) return null
+  const carried: ConfiguredActor = { ...actor,
+    [configuredGrantCarrier]: Object.freeze({ grant, binding }) }
+  return carried
+}
+
+export const privateTicketOwnerGrantForActor = (
+  actor: AuthorizedActionContext,
+): PrivateTicketOwnerGrant | undefined => {
+  const carried = (actor as ConfiguredActor)[configuredGrantCarrier]
+  return carried && machineBinding(actor) === carried.binding ? carried.grant : undefined
+}

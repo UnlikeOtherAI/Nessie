@@ -15,7 +15,6 @@ export type SyncScope = {
   actor: AuthorizedActionContext
   team: {
     id: string
-    name: string
     projectId: string
     externalOrgId: string | null
     externalTeamId: string | null
@@ -34,7 +33,7 @@ export const resolveSyncScope = async (
   if (!visible.includes(teamId)) throw new HubSpotSyncError('SYNC_TEAM_NOT_FOUND', 404)
   const team = await prisma.team.findFirst({
     where: { id: teamId, project: { organizationId: actor.tenant.organizationId } },
-    select: { id: true, name: true, projectId: true, externalOrgId: true, externalTeamId: true },
+    select: { id: true, projectId: true, externalOrgId: true, externalTeamId: true },
   })
   if (!team) throw new HubSpotSyncError('SYNC_TEAM_NOT_FOUND', 404)
   if (configure && !canConfigureTeamCrm(actor, team.externalTeamId))

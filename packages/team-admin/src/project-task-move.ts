@@ -1,3 +1,4 @@
+import { privateTicketOwnerGrantForActor } from '@nessie/runtime'
 import { resolvePrivateTicketWorkAuthority } from '@nessie/runtime'
 import type { Prisma, PrismaClient, TaskStatus } from '@prisma/client'
 import {
@@ -182,7 +183,7 @@ export const moveProjectTaskToColumn = async (
       const authority = run?.ticketWorkId && await resolvePrivateTicketWorkAuthority(prisma, {
         organizationId: input.organizationId, agentId: input.agentId, runId: input.origin.runId,
         threadId: run.threadId, ticketWorkId: run.ticketWorkId, taskId: input.taskId, mode: 'mutate',
-      })
+      }, { ownerGrant: input.actorContext ? privateTicketOwnerGrantForActor(input.actorContext) : undefined })
       if (!authority) return { error: 'NOT_FOUND' }
       if (column.board.id !== authority.boardId) return { error: 'COLUMN_NOT_FOUND' }
     }

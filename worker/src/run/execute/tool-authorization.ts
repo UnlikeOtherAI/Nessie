@@ -4,7 +4,6 @@ import { RequestedHostedEmailArgsSchema } from
   '../../control/agent-email/external-reply.js'
 import {
   BUILTIN_TOOL_DEFINITIONS,
-  resolvePrivateTicketWorkAuthority,
   DEEP_WATER_START_FAILURE_DETAIL,
   isEmailAccountTool,
   parseEmailAccountToolArgs,
@@ -20,8 +19,7 @@ import { maybeAuthorizeDisclosureShare } from './disclosure-share-authorization.
 import { runBrowserWriteTarget } from '../browser-cloud/browser-session-target.js'
 import { blocksPrivateConversationWrite } from './private-conversation-write-gate.js'
 import { BROWSER_GRANT_REVOKED_MESSAGE, browserGrantRevoked } from './browser-grant-gate.js'
-import { PRIVATE_TICKET_HISTORY_TOOL_IDS } from './run-tool-admission.js'
-import { ticketWorkStandingRefusal } from './ticket-work-standing-gate.js'
+import { privateTicketToolTargetAllowed, ticketWorkStandingRefusal } from './ticket-work-standing-gate.js'
 import { clientsReplyRunRefusal } from './clients-reply-setup.js'
 import { internalEventRunRefusal } from './internal-event-run-setup.js'
 import { emailReplyReadRefusal } from './email-trigger-reply-confinement.js'
@@ -81,21 +79,11 @@ export const authorizeToolExecution = async (
   const emitAudit: ToolAuthorizationAuditEmitter =
     hooks.emitAudit ?? ((actorContext, input) => emitWorkerAuditEvent(prisma, actorContext, input))
 
-  if (context.agent.visibility === 'private' && baseActorContext.actionContext.purpose === 'ticket.work') {
-    const run = await prisma.run.findUnique({ where: { id: context.run.id },
-      select: { ticketWorkId: true, ticketWork: { select: { taskId: true } } } })
-    const authority = run?.ticketWorkId && run.ticketWork && await resolvePrivateTicketWorkAuthority(prisma, {
-      organizationId: context.channel.organizationId, agentId: context.agent.id, runId: context.run.id,
-      threadId: context.run.threadId, ticketWorkId: run.ticketWorkId, taskId: run.ticketWork.taskId, mode: 'mutate',
-    })
-    if (!authority || PRIVATE_TICKET_HISTORY_TOOL_IDS.has(toolName)
-      || (typeof args.ticketId === 'string' && args.ticketId !== authority.taskId)
-      || (typeof args.projectId === 'string' && args.projectId !== authority.projectId)) {
-      const message = 'Private ticket work authority is no longer live or this tool targets another ticket.'
-      await auditDenial(emitAudit, toolActorContext, context, toolName,
-        { source: 'private_ticket_work' }, 'ticket_work_standing')
-      return { decision: 'deny', result: toolDeniedResult(toolName, args, { message, reason: 'ticket_work_standing' }) }
-    }
+  if (!await privateTicketToolTargetAllowed(prisma, context, toolActorContext, toolName, args)) {
+    const message = 'Private ticket work authority is no longer live or this tool targets another ticket.'
+    await auditDenial(emitAudit, toolActorContext, context, toolName,
+      { source: 'private_ticket_work' }, 'ticket_work_standing')
+    return { decision: 'deny', result: toolDeniedResult(toolName, args, { message, reason: 'ticket_work_standing' }) }
   }
 
   // The email lifecycle tools are a credential boundary, so their arguments are

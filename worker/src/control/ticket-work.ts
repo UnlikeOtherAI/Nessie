@@ -1,3 +1,5 @@
+import { consumeTicketWorkOwner, prepareTicketWorkOwner } from './ticket-work-owner.js'
+import type { HumanAuthorityAdmission } from '@nessie/runtime'
 import { type Prisma, type PrismaClient } from '@prisma/client'
 import {
   closeTicketWorkQuestion,
@@ -124,6 +126,7 @@ const startTicketWork = async (
   if (inColumns(columnId, endColumnIds(trigger.config, columns))) {
     return { outcome: 'refused', reason: 'no_longer_applies' }
   }
+  await consumeTicketWorkOwner(tx, trigger, task.projectId)
   const privateChannelId = await privateTicketWorkTarget(tx, trigger, task.id)
   const channelId = privateChannelId ?? await assertTargetChannel(tx, trigger)
   const live = await tx.agentTicketWork.count({
@@ -146,6 +149,7 @@ const startTicketWork = async (
   const work = await tx.agentTicketWork.create({
     data: {
       organizationId: trigger.organizationId,
+      ownerOrigin: trigger.ownerOrigin as Prisma.InputJsonValue | undefined,
       triggerId: trigger.id,
       agentId: trigger.agentId,
       taskId: task.id,
@@ -160,6 +164,7 @@ const startTicketWork = async (
   })
   const ref = { id: work.id, taskId: task.id, projectId: task.projectId, threadId: thread.id }
   const described = await describeWakeEvent(tx, {
+    ownerOrigin: trigger.ownerOrigin, ownerPeople: trigger.ownerPeople,
     organizationId: trigger.organizationId,
     projectId: task.projectId,
     taskId: task.id,
@@ -278,10 +283,12 @@ const wakeTicketWork = async (
   if (live) await lockTicketWorkPoliciesInTransaction(tx, { policyId: work.policyId, triggerId: work.triggerId })
   const settled = await settleMoveAgainstColumn(tx, { ...input, work, live })
   if (settled) return settled
+  await consumeTicketWorkOwner(tx, trigger, work.projectId, work.id)
   if (!await privateTicketWorkTarget(tx, trigger, work.taskId)) await assertTargetChannel(tx, trigger)
   // A description change is told as a diff against what this agent last saw.
   const detailSeen = event.eventType === 'detail_edited' ? await loadDetailSeen(tx, work) : undefined
   const told = await describeWakeEvent(tx, {
+    ownerOrigin: trigger.ownerOrigin, ownerPeople: trigger.ownerPeople,
     detailSeen,
     organizationId: trigger.organizationId,
     projectId: work.projectId,
@@ -313,7 +320,11 @@ const wakeTicketWork = async (
   return { outcome: 'woken', workId: work.id }
 }
 
-export const createTicketWorkSeam = (_prisma: PrismaClient): TicketWorkSeam => ({
+export const createTicketWorkSeam = (
+  prisma: PrismaClient, humanAuthorityAdmission?: HumanAuthorityAdmission,
+): TicketWorkSeam => ({
+  prepare: input => prepareTicketWorkOwner(prisma, input, humanAuthorityAdmission)
+    .catch(error => ({ ...input.trigger, ownerPreparationError: error })),
   startTicketWork: (tx, input) => startTicketWork(tx, input),
   wakeTicketWork: (tx, input) => wakeTicketWork(tx, input),
 })

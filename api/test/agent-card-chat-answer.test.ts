@@ -58,7 +58,7 @@ const presented = async (prisma: PrismaClient, seed: WaitingCardSeed) => {
     userId: seed.user.id,
   })
   assert.ok(card, 'the asker can read the card')
-  const view = await presentAgentCard(prisma, card, seed.user.id)
+  const view = await presentAgentCard(prisma, card, seed.user.id, async () => new Map([[seed.user.id, 'asker']]))
   assert.ok(view)
   return view
 }
@@ -263,4 +263,19 @@ runDatabaseTest('a press and a typed reply racing for the card have exactly one 
       where: { metadata: { path: ['agentCardResponse', 'cardId'], equals: seed.card.id } },
     }), 0, 'the losing press wrote no response')
   }
+})
+
+
+runDatabaseTest('card attribution uses the request people reader instead of stored profile labels', async t => {
+  const { prisma, seed } = await withSeed(t, {})
+  await prisma.user.update({ where: { id: seed.user.id }, data: { displayName: 'Retained profile canary' } })
+  const card = await loadReadableCard(prisma, { cardId: seed.card.id, organizationId: seed.organization.id,
+    teamId: seed.team.id, userId: seed.user.id })
+  assert.ok(card)
+  const live = await presentAgentCard(prisma, card, seed.user.id,
+    async () => new Map([[seed.user.id, 'Current requester']]))
+  assert.deepEqual(live?.waitingFor, ['Current requester'])
+  const unavailable = await presentAgentCard(prisma, card, seed.user.id, async () => new Map())
+  assert.deepEqual(unavailable?.waitingFor, [])
+  assert.doesNotMatch(JSON.stringify([live, unavailable]), /Retained profile canary/)
 })

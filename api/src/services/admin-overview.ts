@@ -56,6 +56,7 @@ export type AdminOverviewViewer = {
   /** The selected team, inside which company accounts name their agents. */
   teamId: string | null
   userId: string
+  readTeamName?: (teamId: string) => Promise<string>
 }
 
 export type PendingInvitations = { awaitingApproval: number; capped: boolean; count: number }
@@ -171,7 +172,7 @@ export const readAdminOverview = async (
       teamId: viewer.teamId ?? NO_SELECTED_TEAM_ID,
       isOrganizationAdmin: viewer.isOrganizationAdmin,
       organizationId,
-      userId: viewer.userId,
+      userId: viewer.userId, readTeamName: viewer.readTeamName,
     }))
     if (viewer.isOrganizationAdmin) {
       const organisationModels = await organisationModelsDisabledInUse(

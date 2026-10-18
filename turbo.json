@@ -9,8 +9,11 @@
   "globalDependencies": ["tsconfig.base.json", "eslint.config.js"],
   "tasks": {
     "test:deepcrm-display": { "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "TZ", "NESSIE_ENCRYPTION_ACTIVE_KEY_VERSION", "NESSIE_ENCRYPTION_KEY_RING"] },
+    "test:run-authority": { "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "TZ"] },
+    "test:sso-context-readers": { "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "TZ"] },
     "test:executor-identity": { "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "TZ"] },
     "test:authority-cutover": { "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL"] },
+    "test:push-authority": { "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "TZ"] },
     "test:uoa-worker-readers": { "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "TZ", "NESSIE_ENCRYPTION_ACTIVE_KEY_VERSION", "NESSIE_ENCRYPTION_KEY_RING"] },
     "test:enterprise-sso": { "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "TZ", "NESSIE_ENCRYPTION_ACTIVE_KEY_VERSION", "NESSIE_ENCRYPTION_KEY_RING"] },
     "test:live-identity-readers": { "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "TZ", "NESSIE_ENCRYPTION_ACTIVE_KEY_VERSION", "NESSIE_ENCRYPTION_KEY_RING"] },
@@ -445,19 +448,19 @@
       // A pass is replayed only where its inputs are everything it read. CI
       // gives every run a new database migrated from `api/prisma`, so there a
       // suite's result is a function of its package, the packages it depends
-      // on, these variables and the migrations — which is what the hash below
+      // on, these variables and the migrations â€” which is what the hash below
       // covers, and an unchanged package is not tested again. On a developer
       // machine the database outlives the run: it may have been reset,
       // re-migrated or pointed elsewhere, and a replayed pass over it would be
       // a false green. The root `pnpm test` and scripts/ci-tests.mjs therefore
       // add `--force` outside CI, and CI's nightly run forces every task so a
       // suite that reads a file its hash does not cover cannot stay green
-      // unseen (docs/standards/testing.md → "Turbo's cache in CI").
+      // unseen (docs/standards/testing.md â†’ "Turbo's cache in CI").
       "inputs": ["$TURBO_DEFAULT$", "$TURBO_ROOT$/api/prisma/**"],
       // Turbo runs in strict env mode, so a variable the task does not declare
       // is removed from its environment. Without this every Postgres-backed
       // suite hits its `process.env.DATABASE_URL ? test : test.skip` gate and
-      // reports `# SKIP` — `pnpm test` silently gave zero database coverage
+      // reports `# SKIP` â€” `pnpm test` silently gave zero database coverage
       // while looking green (47 skipped in @nessie/api alone).
       // Some API tests import the hosted worker entry. Its startup guard must
       // receive CI's deterministic dedicated key ring through the same strict
@@ -692,12 +695,12 @@
       "outputs": [],
       "env": ["DATABASE_URL", "NESSIE_EXECUTOR_PACKAGED_CLI", "LD_LIBRARY_PATH"]
     },
-    // `test` depends only on `^build`, so Turbo — unlike `pnpm -r`, which is
-    // topological — is free to run @nessie/api's and @nessie/worker's suites at
+    // `test` depends only on `^build`, so Turbo â€” unlike `pnpm -r`, which is
+    // topological â€” is free to run @nessie/api's and @nessie/worker's suites at
     // the same time, against the one database. `worker/test/db` drives the
     // GLOBAL queue pollers (`dispatchNextMailboxMessage`,
     // `sweepPendingThreadMessages`) and so refuses, via `assertGlobalQueuesQuiet`,
-    // to start on a database holding rows they would claim — and api's
+    // to start on a database holding rows they would claim â€” and api's
     // trigger-dispatch suites legitimately pass through exactly that state
     // (an orphaned (agent, thread) pending pair). Measured: one such pair held
     // open fails all four worker DB tests. Ordering api after worker gives the

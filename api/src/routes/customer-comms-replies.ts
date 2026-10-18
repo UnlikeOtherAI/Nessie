@@ -57,7 +57,7 @@ export const registerCustomerCommsReplyRoutes = (
     if (!params || !input) return reply
     try {
       return createApiResponse(await prepareCommsEmailDraft({
-        prisma: deps.prisma, uoaIdentityDirectory: deps.uoaIdentityDirectory, modelClient: deps.sharedModelClient,
+        prisma: deps.prisma, modelClient: deps.sharedModelClient,
       }, actor, params.id, input))
     } catch (error) {
       if (error instanceof CommsReplyFailure) return sendApiError(reply, error.status, error.code, error.message)

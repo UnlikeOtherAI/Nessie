@@ -1,3 +1,4 @@
+import type { HumanAuthorityAdmission } from '@nessie/runtime'
 import type { PrismaClient } from '@prisma/client'
 import { TicketTriggerDeliveryPayloadSchema } from '@nessie/schemas'
 
@@ -21,17 +22,18 @@ export const reattemptTicketWorkDelivery = async (
     reuseDeliveryId: string
     triggerId: string
   },
+  humanAuthorityAdmission?: HumanAuthorityAdmission,
 ): Promise<void> => {
   const parsed = TicketTriggerDeliveryPayloadSchema.safeParse(input.payload)
   const retry = { reuseDeliveryId: input.reuseDeliveryId, retryCount: input.retryCount }
   if (parsed.success && parsed.data.reminderId) {
-    await fireTicketWorkReminder(prisma, parsed.data.reminderId, { retry })
+    await fireTicketWorkReminder(prisma, parsed.data.reminderId, { retry, humanAuthorityAdmission })
     return
   }
   if (parsed.success && parsed.data.session && parsed.data.workId && input.organizationId) {
     await dispatchTicketWorkSession(prisma, {
       organizationId: input.organizationId, workId: parsed.data.workId, ...parsed.data.session,
-    }, { retry })
+    }, { retry, humanAuthorityAdmission })
     return
   }
   if (parsed.success && parsed.data.eventType === 'quiet' && parsed.data.workId) {
@@ -42,5 +44,5 @@ export const reattemptTicketWorkDelivery = async (
     })
     return
   }
-  await reattemptTicketTriggerDelivery(prisma, input)
+  await reattemptTicketTriggerDelivery(prisma, input, { humanAuthorityAdmission })
 }

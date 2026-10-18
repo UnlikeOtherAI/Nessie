@@ -282,3 +282,48 @@ Ticket publication computes its prospective audience from the exact selected-tea
 
 Ticket reminder cancellation and ticket-trigger settings consume the current request's original admission before board permissions. Bound administrators need no local
 membership mirror; another team or an expired receipt remains inaccessible.
+
+Native and browser notifications admit the original proof captured on each receiving
+endpoint before every provider attempt, including retries. They check current
+endpoint inactivity and registration both before and after remote admission;
+one expired endpoint cannot borrow a later login or another endpoint's proof.
+Dependency outages release the send claim and defer the same queued notification.
+A definitive refusal suppresses that endpoint without pruning another valid one.
+Provider failures prune only the exact registration that failed, preserving a
+concurrent renewal. Human labels come from the receiving person's bounded
+selected-team reader; global local badge totals are withheld from bound delivery.
+The source team's product grants and the durable message or knowledge disclosure
+basis are checked with that same recipient's canonical entitlement.
+
+Private ticket-work owner authority is a separate process-local narrow grant prepared through the app admission factory before locks and consumed against the passed transaction. It never changes the agent’s effective human. New ticket work captures `ownerOrigin` once; its database trigger also preserves legacy null. Later trigger reauthorization cannot replace that source. Legacy work remains paused on existing reauthorization health until an explicit authorization epoch is recorded.
+
+Configured agent work carries `authorizerOrigin` separately from its effective actor. Ticket work pins that origin in immutable `owner_origin`; a wake cannot borrow an edited trigger or a later login. Its process-local owner grant admits only the selected board/publication purpose and does not turn the agent into its owner. Reminder `authorization_origin` is immutable too: newly captured human origins retain the original proof, explicitly nonhuman reminders retain their machine purpose, and legacy null origins remain pending for repair. Neither migration reconstructs old authority.
+
+Ticket delivery prepares the original authorizer before taking effect locks, then consumes the same grant against the transaction's custody rows. Work wakes, document events, thread events and reminders use the work record's saved origin. Authority outages defer delivery without spending its ordinary retry budget; missing or revoked original grants use the existing reauthorization health state. Private publication staging and continuation consume a separate narrow owner grant, leaving the agent's effective actor unchanged. Source-provider credentials require their own independent authorization.
+
+
+Context switching reads the target's stable organisation/team bindings first.
+A UOA-bound target uses the original access session's current exact-team admission
+and product project access; it neither needs nor creates local organisation or team
+membership mirrors. The shared session issuer replaces caller-supplied UOA roles
+with that live decision. Organisation-wide local-team refresh markers are discarded
+when the install or session is UOA-bound.
+
+Ticket reminder cancellation and ticket-trigger settings consume the current request's original admission before board permissions. Bound administrators need no local
+membership mirror; another team or an expired receipt remains inaccessible.
+
+Computer-only execution prepares the immutable binding source independently from the agent's general tool identity. All bindings exposed by an attempt must agree on the same original human, organization, selected team and custody reference. Conversation leases carry the creating launch bindings' proof; newer messages cannot replace it. Reminder machine rebinds use the completed creating bindings' saved source. Availability happens before locks and binding/command fences consume the same receipt under their transaction. Missing or mixed origins withhold computer access; an upstream outage preserves work for retry.
+
+Ticket event authors and document editors are projected from the same selected-team roster read as the original configured authorizer. The snapshot is attempt-local, bounded and subject-keyed; profile labels and roles are never written back to product principals. Each page consumes the same absolute-deadline grant, and effect transactions consume it again. Reader permission checks receive only canonical membership facts, not the authorizer's custody or actor carrier. Missing resolver, unreadable roster or a serialized grant cannot select a mirrored profile or local role.
+
+
+Every newly enqueued run captures its original authority once in `Run.authorizationOrigin`.
+The shared enqueue choke point freezes stable person, organization, selected team,
+proof-custody and configured machine source references; copied roles and profiles
+are excluded. A database trigger prevents replacement, including legacy null.
+`authorityCapturePending` distinguishes new work awaiting its first enqueue from
+historical work. Bound historical runs without an original source remain paused;
+no later login or Continue presser can supply one. Continuations restore the
+original source while preserving routing and a separately recorded approver.
+Queue retention never removes this source. Reading it is not authorization:
+each attempt still prepares and consumes the current original-proof admission.

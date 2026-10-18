@@ -34,7 +34,8 @@ export const linkApprovedTicketPublication = async (
   if (input.reconcileConfirmed) {
     const confirmed = await loadConfirmedTicketPublication(tx, receipt)
     if (confirmed.receipt.runId !== receipt.runId) throw ticketPublicationRefused()
-  } else await assertLiveTicketPublication(tx, draft, { runId: receipt.runId })
+  } else await assertLiveTicketPublication(tx, draft, { runId: receipt.runId,
+    ownerGrant: actor.userId === null ? actor.ownerGrant : undefined })
   for (const file of draft.files) {
     const linked = await tx.attachment.updateMany({ where: { id: file.attachmentId,
       organizationId: draft.organizationId, uploaderId: null, executorCommandId: null,

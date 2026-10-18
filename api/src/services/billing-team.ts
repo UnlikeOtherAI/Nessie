@@ -10,7 +10,7 @@ import type {
 
 export type BillingTeamPrisma = Pick<
   PrismaClient,
-  'productAccountLink' | 'team'
+  'user' | 'team'
 >
 
 export type BillingTeam = {
@@ -18,8 +18,6 @@ export type BillingTeam = {
   sessionIdentity: UoaSessionIdentity & { tokenVersion: number }
   internalOrganizationId: string
   internalTeamId: string
-  organizationName: string
-  teamName: string
   externalOrgId: string
   externalTeamId: string
 }
@@ -58,21 +56,8 @@ export const resolveBillingTeam = async (
     )
   }
 
-  const [identityLink, team] = await Promise.all([
-    prisma.productAccountLink.findUnique({
-      where: {
-        organizationId_userId_productSlug: {
-          organizationId: actorContext.tenant.organizationId,
-          productSlug: 'nessie',
-          userId: actorContext.actor.actorId,
-        },
-      },
-      select: {
-        status: true,
-        uoaSub: true,
-        uoaTokenVersion: true,
-      },
-    }),
+  const [person, team] = await Promise.all([
+    prisma.user.findUnique({ where: { id: actorContext.actor.actorId }, select: { uoaSub: true } }),
     prisma.team.findFirst({
       where: {
         id: internalTeamId,
@@ -81,18 +66,11 @@ export const resolveBillingTeam = async (
       select: {
         externalOrgId: true,
         externalTeamId: true,
-        name: true,
-        project: {
-          select: {
-            organization: { select: { name: true } },
-          },
-        },
       },
     }),
   ])
   if (
-    identityLink?.status !== 'linked'
-    || !identityLink.uoaSub
+    !person?.uoaSub
     || !team?.externalOrgId
     || !team.externalTeamId
   ) {
@@ -102,8 +80,7 @@ export const resolveBillingTeam = async (
     )
   }
   if (
-    identityLink.uoaSub !== sessionIdentity.subject
-    || (identityLink.uoaTokenVersion ?? null) !== sessionIdentity.tokenVersion
+    person.uoaSub !== sessionIdentity.subject
     || sessionIdentity.organizationId !== team.externalOrgId
     || sessionIdentity.teamId !== team.externalTeamId
   ) {
@@ -121,8 +98,6 @@ export const resolveBillingTeam = async (
     },
     internalOrganizationId: actorContext.tenant.organizationId,
     internalTeamId,
-    organizationName: team.project.organization.name,
-    teamName: team.name,
     externalOrgId: team.externalOrgId,
     externalTeamId: team.externalTeamId,
   }

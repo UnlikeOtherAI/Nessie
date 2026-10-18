@@ -1,5 +1,8 @@
+import { consumePrivateTicketOwnerGrant, preparePrivateTicketOwnerGrant,
+  type HumanAuthorityAdmission } from '@nessie/runtime'
 import { Prisma, type PrismaClient } from '@prisma/client'
 import {
+  AgentReminderAuthorizationSchema,
   AGENT_REMINDER_PURPOSE,
   TICKET_WORK_LIVE_STATUSES,
   TicketChangedStoredConfigSchema,
@@ -63,13 +66,34 @@ const conversationKickoff = (reminder: { note: string; createdAt: Date; dueAt: D
   ].join('\n')
 }
 
-const fireConversationReminder = async (prisma: PrismaClient, id: string, now: Date): Promise<void> => {
+const fireConversationReminder = async (
+  prisma: PrismaClient, id: string, now: Date, admission?: HumanAuthorityAdmission,
+): Promise<void> => {
+  const candidate = await prisma.agentReminder.findUnique({ where: { id },
+    select: { authorizationOrigin: true } })
+  const original = AgentReminderAuthorizationSchema.safeParse(candidate?.authorizationOrigin)
+  if (!original.success) return
+  const prepared = original.data.kind === 'human' && admission
+    ? await preparePrivateTicketOwnerGrant(admission,
+      { origin: original.data.origin, ownerUserId: original.data.origin.userId }) : null
+  if (original.data.kind === 'human' && prepared?.decision.status !== 'allowed') return
   await prisma.$transaction(async (tx) => {
     if (!(await lockPendingReminder(tx, id))) return
     const reminder = await tx.agentReminder.findUniqueOrThrow({
       where: { id },
-      select: { agentId: true, threadId: true, note: true, createdAt: true, dueAt: true },
+      select: { agentId: true, threadId: true, note: true, createdAt: true, dueAt: true, authorizationOrigin: true },
     })
+    const authorization = AgentReminderAuthorizationSchema.safeParse(reminder.authorizationOrigin)
+    // Preserve legacy work for explicit repair; never infer a missing grant from a later run.
+    if (!authorization.success || JSON.stringify(authorization.data) !== JSON.stringify(original.data)) return
+    if (authorization.data.kind === 'human') {
+      const source = authorization.data.origin
+      const decision = await consumePrivateTicketOwnerGrant(tx, prepared?.grant, {
+        ownerUserId: source.userId, organizationId: source.organizationId, teamId: source.teamId,
+        origin: source,
+      })
+      if (decision.status !== 'allowed') return
+    }
     const refusal = await agentReminderThreadRefusal(tx, reminder)
     if (refusal) {
       await tx.agentReminder.update({ where: { id }, data: { status: 'cancelled', cancelledReason: 'undeliverable' } })
@@ -109,6 +133,12 @@ const fireConversationReminder = async (prisma: PrismaClient, id: string, now: D
       teamId: channelRoomTeamId(thread.channel),
       threadId: reminder.threadId,
     })
+    if (authorization.data.kind === 'human') {
+      actorContext.actionContext.authorizerOrigin = authorization.data.origin
+    } else {
+      actorContext.actionContext.machinePurpose = 'agent.reminder'
+    }
+    actorContext.actionContext.machineSourceId = id
     const claim = await claimThreadRunOrPend(tx, {
       agentId: reminder.agentId,
       threadId: reminder.threadId,
@@ -134,7 +164,8 @@ const fireConversationReminder = async (prisma: PrismaClient, id: string, now: D
   })
 }
 
-type TicketReminderOptions = { seam?: TicketWorkSeam; retry?: RetryContext; now?: Date }
+type TicketReminderOptions = { seam?: TicketWorkSeam; retry?: RetryContext; now?: Date;
+  humanAuthorityAdmission?: HumanAuthorityAdmission }
 
 /**
  * A ticket work reminder as the record's `reminder` wake. Also the
@@ -186,8 +217,17 @@ export const fireTicketWorkReminder = async (
     return
   }
   const config = TicketChangedStoredConfigSchema.safeParse(trigger.config)
-  const seam = options.seam ?? createTicketWorkSeam(prisma)
+  const seam = options.seam ?? createTicketWorkSeam(prisma, options.humanAuthorityAdmission)
   const agentId = trigger.agentId
+  const candidate = {
+              id: trigger.id,
+              agentId,
+              organizationId: work.organizationId,
+              targetChannelId: trigger.targetChannelId,
+              config: config.success ? config.data : undefined!,
+            }
+  const preparedTrigger = config.success
+    ? await seam.prepare?.({ trigger: candidate, workId: work.id }) ?? candidate : null
   await settleTicketDelivery(prisma, {
     triggerId: trigger.id,
     dedupeKey: `reminder:${reminder.id}`,
@@ -210,13 +250,7 @@ export const fireTicketWorkReminder = async (
     ...(config.success
       ? {
           act: (tx, deliveryId) => seam.wakeTicketWork(tx, {
-            trigger: {
-              id: trigger.id,
-              agentId,
-              organizationId: work.organizationId,
-              targetChannelId: trigger.targetChannelId,
-              config: config.data,
-            },
+            trigger: preparedTrigger!,
             task: { id: work.taskId, projectId: work.projectId },
             event: { id: reminder.id, eventType: 'reminder', createdAt: reminder.dueAt, kind: 'reminder' },
             workId: work.id,
@@ -241,7 +275,7 @@ export const fireTicketWorkReminder = async (
  */
 export const sweepDueAgentReminders = async (
   prisma: PrismaClient,
-  input: { limit: number; now?: Date; seam?: TicketWorkSeam },
+  input: { limit: number; now?: Date; seam?: TicketWorkSeam; humanAuthorityAdmission?: HumanAuthorityAdmission },
 ): Promise<void> => {
   const now = input.now ?? new Date()
   const due = await prisma.$queryRaw<DueReminder[]>(Prisma.sql`
@@ -260,9 +294,10 @@ export const sweepDueAgentReminders = async (
   for (const reminder of due) {
     try {
       if (reminder.workId) {
-        await fireTicketWorkReminder(prisma, reminder.id, { now, ...(input.seam ? { seam: input.seam } : {}) })
+        await fireTicketWorkReminder(prisma, reminder.id, { now, ...(input.seam ? { seam: input.seam } : {}),
+          humanAuthorityAdmission: input.humanAuthorityAdmission })
       } else {
-        await fireConversationReminder(prisma, reminder.id, now)
+        await fireConversationReminder(prisma, reminder.id, now, input.humanAuthorityAdmission)
       }
     } catch (error) {
       // One reminder that throws never stalls the rest; it stays pending and
