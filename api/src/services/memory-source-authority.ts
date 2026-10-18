@@ -16,7 +16,7 @@ import {
   signWithUoaConfigKey,
 } from '@nessie/runtime'
 import {
-  RememberAdmissionAuthoritySchema,
+  RememberAdmissionAuthoritySchema, parseOrganizationId, parseTeamId,
   RememberSourceDecisionSchema,
   type AuthorizedActionContext,
   type RememberCohort,
@@ -194,7 +194,8 @@ export const decideMemorySources = async (
   }
   const userId = principal.id
   const source: AuthorizedActionContext = { actor: { actorType: 'user', actorId: userId, roles: [] },
-    tenant: { organizationId, teamId }, actionContext: { requestId: binding.requestId, uoaIdentity } }
+    tenant: { organizationId: parseOrganizationId(organizationId), teamId: parseTeamId(teamId) },
+    actionContext: { requestId: binding.requestId, uoaIdentity } }
   const prepared = await prepareActorHumanAuthority(deps.humanAuthority, source, { fresh: true })
   if (!prepared.actorContext) throw prepared.decision.status === 'unavailable'
     ? unavailable('uoa_unavailable') : denied('access_revoked')

@@ -47,6 +47,9 @@ the local-principal/canonical-display boundary and current channel roster, plus
 migrated `*_test` database. Local fixtures identify actual unbound principals
 explicitly; bound positive proofs use encrypted original custody and current
 signed canonical responses rather than copied identity or role-only receipts.
+The UOA contract gate includes account and landing cookies, invitation/ownership
+relays, canonical hierarchy changes, exact-team avatars and stable-subject recovery;
+its real database recovery/materialization cases retain no local UOA memberships.
 The current channel roster queries canonical ACTIVE membership in batches of
 at most 100 referenced subjects and rechecks the original authority after
 remote reads. Profile availability never determines membership; local rosters
@@ -117,13 +120,13 @@ a migrated `DATABASE_URL`; see [session tokens](../deployment-modes-and-auth-spe
 
 One-off UOA debug login, recipient session ownership, and family logout follow
 [debug login](../standards/debug-login.md). Run focused server checks through
-`DATABASE_URL=… pnpm exec turbo run test:debug-login --filter=@nessie/api`.
+`DATABASE_URL=â€¦ pnpm exec turbo run test:debug-login --filter=@nessie/api`.
 
 UOA cold-start renewal, response recovery and refresh-family races use
-`DATABASE_URL=… pnpm exec turbo run test:auth-refresh --filter=@nessie/api`;
+`DATABASE_URL=â€¦ pnpm exec turbo run test:auth-refresh --filter=@nessie/api`;
 see [authentication](../deployment-modes-and-auth-spec/authentication.md#refresh-tokens-rotating-server-tracked).
 
-The team switcher's avatar sources — the selected team reads the current-team relay first and keeps an uploaded picture, every other row keeps UOA's versioned public URL — use `test:custom-themes` on `@nessie/admin` through Turbo and the local headless `test:e2e:team-avatar-switcher` journey; see [browser suites](browser-suites.md) and the team avatar row in [functionality](../functionality.md).
+The team switcher's avatar sources â€” the selected team reads the current-team relay first and keeps an uploaded picture, every other row keeps UOA's versioned public URL â€” use `test:custom-themes` on `@nessie/admin` through Turbo and the local headless `test:e2e:team-avatar-switcher` journey; see [browser suites](browser-suites.md) and the team avatar row in [functionality](../functionality.md).
 
 Browser team-entry handoffs preserve the selected named-cookie sign-in across origins; the focused `test:tenant-handoff` Turbo gate and local headless `test:e2e:tenant-handoff` journey follow [tenant handoffs](tenant-session-handoff.md).
 
@@ -142,9 +145,9 @@ original UOA credential is unavailable.
 Customer-answer recovery and ordinary restart context fences share the API/worker
 `test:clients-questions` gate in [support verification](clients-questions.md).
 
-- Website chat — the contract's own tests run in `@nessie/schemas` `test` (`src/__tests__/website-chat.test.ts`), the widget's in `@nessie/website-chat` `test`, and the admin page's headless journey is `test:e2e:website-chat` on `@nessie/admin`; see [browser suites](browser-suites.md) and [the plan](../plans/2026-10-16-website-chat/overview.md#verification-built-here). The server's admin routes, the `web` endpoint record, a person's reply to a visitor and `GET /api/widget/v1/chat.js` are `test:website-chat-admin` on `@nessie/api` (Turbo, with a migrated `DATABASE_URL` and `TZ=UTC`); the Support template's prompt and policy are in `@nessie/team-admin` `test` (`test/website-chat-support-template.test.ts`). The public routes and intake have the Postgres gate `test:website-chat-public` on `@nessie/api` (export `DATABASE_URL`); it also checks primary-locale greeting translation, shared cache hits, source-generation invalidation, disabled policy, retries and publisher revocation. [api.md → Tests](../plans/2026-10-16-website-chat/api.md#tests) lists the full coverage.
-- Website chat CRM capture — `DATABASE_URL=… TZ=UTC pnpm exec turbo run test:website-chat-crm --filter=@nessie/worker` on a migrated database: the worker job against real rows with a fake DeepCRM that records every call and whom it was signed as ([the plan](../plans/2026-10-16-website-chat/api.md#the-crm-capture-built)). It proves no live DeepCRM or HubSpot write.
-- Website chat agent boundary — `DATABASE_URL=… TZ=UTC pnpm exec turbo run test:website-chat-agent --filter=@nessie/worker` on a migrated database: a visitor's wake gets only the Clients tools and knowledge reads fenced to the widget's team-wide answer folders, a read outside them is refused, and the widget's daily budget and pause stop the agent ([the Support agent](../plans/2026-10-16-website-chat/support-agent.md#verification-to-write-with-it)).
+- Website chat â€” the contract's own tests run in `@nessie/schemas` `test` (`src/__tests__/website-chat.test.ts`), the widget's in `@nessie/website-chat` `test`, and the admin page's headless journey is `test:e2e:website-chat` on `@nessie/admin`; see [browser suites](browser-suites.md) and [the plan](../plans/2026-10-16-website-chat/overview.md#verification-built-here). The server's admin routes, the `web` endpoint record, a person's reply to a visitor and `GET /api/widget/v1/chat.js` are `test:website-chat-admin` on `@nessie/api` (Turbo, with a migrated `DATABASE_URL` and `TZ=UTC`); the Support template's prompt and policy are in `@nessie/team-admin` `test` (`test/website-chat-support-template.test.ts`). The public routes and intake have the Postgres gate `test:website-chat-public` on `@nessie/api` (export `DATABASE_URL`); it also checks primary-locale greeting translation, shared cache hits, source-generation invalidation, disabled policy, retries and publisher revocation. [api.md â†’ Tests](../plans/2026-10-16-website-chat/api.md#tests) lists the full coverage.
+- Website chat CRM capture â€” `DATABASE_URL=â€¦ TZ=UTC pnpm exec turbo run test:website-chat-crm --filter=@nessie/worker` on a migrated database: the worker job against real rows with a fake DeepCRM that records every call and whom it was signed as ([the plan](../plans/2026-10-16-website-chat/api.md#the-crm-capture-built)). It proves no live DeepCRM or HubSpot write.
+- Website chat agent boundary â€” `DATABASE_URL=â€¦ TZ=UTC pnpm exec turbo run test:website-chat-agent --filter=@nessie/worker` on a migrated database: a visitor's wake gets only the Clients tools and knowledge reads fenced to the widget's team-wide answer folders, a read outside them is refused, and the widget's daily budget and pause stop the agent ([the Support agent](../plans/2026-10-16-website-chat/support-agent.md#verification-to-write-with-it)).
 
 - Mail arrival receivers, leased listeners and account recovery intervals use the focused `test:mail-events` Turbo gate and local headless account journey in [mail arrivals](mail-arrival-events.md).
 
@@ -168,7 +171,7 @@ through Turbo with `DATABASE_URL` exported, and the local headless
 The signup forms' embed script and its route also run alone, with no database:
 `pnpm exec turbo run test:newsletter-embed --filter=@nessie/api`.
 Signup forms in the admin, their hosted pages, marketing consent on a record,
-the Spam protection settings and the website rows on Clients › Channels run as
+the Spam protection settings and the website rows on Clients â€º Channels run as
 the local headless `test:e2e:newsletter-signup` screens and journeys at 1280
 and 390 ([browser suites](browser-suites.md)).
 Contact forms follow [contact forms](../standards/contact-forms.md#verification):
@@ -226,10 +229,10 @@ Turbo gate are in [command cancellation](../executor-protocol/command-cancellati
 
 - Agent to-do lifecycle, completion-card association and explicit continuation adoption follow [the focused checklist verification](agent-todo-lifecycle.md); run `test:todo-lifecycle` through Turbo with `DATABASE_URL` exported.
 
-- Finance core regression checks use `DATABASE_URL=… pnpm exec turbo run test:finance-core --concurrency=2`; see [finance verification](../plans/2026-10-05-finance-agent/waves-and-verification.md#integrated-core-regression-command).
+- Finance core regression checks use `DATABASE_URL=â€¦ pnpm exec turbo run test:finance-core --concurrency=2`; see [finance verification](../plans/2026-10-05-finance-agent/waves-and-verification.md#integrated-core-regression-command).
 
 DeepWater brief origins, actions, visibility and delivery use the focused
-`DATABASE_URL=… pnpm exec turbo run test:deepwater-research --filter=@nessie/api`
+`DATABASE_URL=â€¦ pnpm exec turbo run test:deepwater-research --filter=@nessie/api`
 gate, with the hosted-mode test encryption ring exported as described in
 [testing](../standards/testing.md); see [DeepWater](../standards/deepwater.md).
 The same task on `@nessie/runtime` and `@nessie/worker` verifies independent stages and verified early-summary receipts.
@@ -422,16 +425,16 @@ forms and their embed previews using product-owned branding. It captures durable
 screenshots and checks overflow and browser errors. It never runs in CI.
 Private mailbox admission uses the existing API `test:private-mailboxes` gate.
 
-- UOA worker identity readers — `DATABASE_URL=… pnpm exec turbo run test:uoa-worker-readers test:enterprise-sso --filter=@nessie/worker`: original-proof app offers and handoffs, injected canonical person names, DeepCRM labels, card transcripts, and product-owned public form mail labels. Run against an isolated migrated database.
+- UOA worker identity readers â€” `DATABASE_URL=â€¦ pnpm exec turbo run test:uoa-worker-readers test:enterprise-sso --filter=@nessie/worker`: original-proof app offers and handoffs, injected canonical person names, DeepCRM labels, card transcripts, and product-owned public form mail labels. Run against an isolated migrated database.
 Clients roster or assignment authority changes use `@nessie/api test:comms-start`, including the current selected-team people regression and PostgreSQL overview/start/send claim flows. Bound fixtures must supply app-owned identity directory and display resolvers; no mirrored profile or organization membership may authorize assignment.
 
-Notification original-proof admission uses `DATABASE_URL=… pnpm exec turbo run
+Notification original-proof admission uses `DATABASE_URL=â€¦ pnpm exec turbo run
 test:push-authority --filter=@nessie/worker --concurrency=1`. It covers native retry,
 browser refusal, deactivation during a remote read, claim recovery after an outage,
 concurrent registration renewal, selected-team/source permissions, durable message
 previews and all seven notification languages. Use an isolated migrated database.
 
-Clients nullable display labels use `DATABASE_URL=… pnpm exec turbo run test:live-identity-readers --filter=@nessie/admin`
+Clients nullable display labels use `DATABASE_URL=â€¦ pnpm exec turbo run test:live-identity-readers --filter=@nessie/admin`
 and local headless `pnpm --filter @nessie/admin test:e2e:comms-identity-labels`.
 The browser journey covers the dashboard, assignee picker and channel access list
 at 390 and 1280 px. It is excluded from CI.
@@ -452,7 +455,7 @@ holds, continuation source restoration and worker rejection of replacement proof
 
 - Original personal-inference UOA custody, editor/host/run separation and transaction admission use the server `test:personal-inference` filters on team-admin, API and worker with an isolated migrated database; see [original proof verification](executor-personal-inference.md#original-uoa-proof-admission). Native executor filters remain separate.
 
-DeepCRM approval identity projections use `DATABASE_URL=… pnpm exec turbo run test:deepcrm-display --filter=@nessie/api --filter=@nessie/worker --filter=@nessie/admin --filter=@nessie/team-admin`.
+DeepCRM approval identity projections use `DATABASE_URL=â€¦ pnpm exec turbo run test:deepcrm-display --filter=@nessie/api --filter=@nessie/worker --filter=@nessie/admin --filter=@nessie/team-admin`.
 The gate covers original request display scope, missing/outage cases, real
 PostgreSQL reviewed snapshot cleanup, worker approval persistence/continuation,
 canonical inactive/missing organisation roles, opaque audience receipt scope and
@@ -491,7 +494,7 @@ Turbo gate on team-admin, worker and API with a migrated isolated database.
 Keep campaign-wire compatibility, zero-mirror original source withdrawal,
 explicit successor admission, stale job/claim/result fencing and unknown-SMTP
 non-retry regressions in that gate. Run the existing local headless newsletter
-journey at 390 and 1280 widths for report → permission pause → confirmation →
+journey at 390 and 1280 widths for report â†’ permission pause â†’ confirmation â†’
 resumed progress; browser tests remain outside CI.
 
 Queue delivery/indexing schema ownership changes retain the public wire exports. The schemas `test:run-authority` gate includes source-reference, push payload and ticket-work queue regressions; the API `test:identity-readers-delivery` gate includes the actual announcement reminder journey.
@@ -601,8 +604,17 @@ references, source changes before consumption, knowledge provisioning rollback,
 and independent owner action capture. The broader protocol and recovery suite
 remains `test:deepwater-research` on runtime, MCP-manage, worker and API.
 
+`@nessie/worker` `test:sso-continuation-authority` covers immutable stopped-run
+source/routing, original custody consumed under the effect transaction, busy-slot
+retry refusal, successor-login isolation, configured/pure machine purposes, and
+serialized completion follow-up re-admission against its completed run/task.
+Run through Turbo with an isolated migrated `DATABASE_URL`; its PostgreSQL cases
+create no local UOA membership rows and assert that transactions perform no UOA HTTP.
+`test:sso-worker-origins` retains the broader queued-run consumer fixture family.
+
 `test:sso-db-fixtures` on `@nessie/worker` covers the local principal, original
 run capture and canonical person-reader wiring in legacy card, CFO, Designer,
 memory, message-history, website-chat, workflow and local ticket-source database fixtures. Run through Turbo
+
 with an isolated migrated `DATABASE_URL`; final worker verification still runs
 both complete database shards through `scripts/ci-tests.mjs`.

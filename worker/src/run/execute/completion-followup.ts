@@ -25,6 +25,7 @@ import { enqueueInteractiveReplyPush } from './reply-push.js'
 import { buildScopes } from './scopes.js'
 import type { ExecutionDependencies } from './types.js'
 import { publishReactionChanged } from './working-marker.js'
+import { prepareCompletionFollowupAuthority } from './completion-followup-authority.js'
 
 const eventKey = (
   payload: RunCompletionFollowupJobPayload,
@@ -45,10 +46,15 @@ export const executeRunCompletionFollowup = async (
   deps: ExecutionDependencies,
   payload: RunCompletionFollowupJobPayload,
 ): Promise<void> => {
+  const authority = await prepareCompletionFollowupAuthority(deps, payload.source)
+  payload = { ...payload, source: authority.source }
+  deps = { ...deps, assertHumanAuthority: authority.assertCurrent }
   const context = await loadRunContext(deps.prisma, payload.source)
   if (!context) {
     throw new Error(`completed run ${payload.source.runId} has no execution context`)
   }
+  context.assertHumanAuthority = authority.assertCurrent
+  context.uoaAssuranceResolver = deps.uoaAssuranceResolver
   if (payload.delivery.kind === 'message' && payload.delivery.reply) {
     context.replyRootMessageId = payload.delivery.reply.rootMessageId
   }
@@ -60,6 +66,7 @@ export const executeRunCompletionFollowup = async (
     suffix,
   )
   const { delivery } = payload
+  await authority.assertCurrent()
 
   if (delivery.kind === 'reaction' || delivery.kind === 'silent') {
     // No message was written, so the only thing owed to a watching client is
@@ -129,6 +136,7 @@ export const executeRunCompletionFollowup = async (
     }, { idempotencyKey: key('message-created'), timestamp: payload.completedAt })
 
     if (!delivery.restricted) {
+      await authority.assertCurrent()
       await createMessageMentionAlerts(
         { prisma: deps.prisma, realtimeTransport: deps.realtimeTransport },
         {
@@ -152,11 +160,13 @@ export const executeRunCompletionFollowup = async (
     }
   }
 
+  await authority.assertCurrent()
   await cleanupTerminalRun(deps.prisma, context.run.id, deps.realtimeTransport, {
     mode: 'required',
   })
 
   try {
+    await authority.assertCurrent()
     if (context.run.personalInferenceSnapshot == null) {
       await enqueueRunMemoryConsolidation(deps.prisma, payload.source)
     }
@@ -172,6 +182,7 @@ export const executeRunCompletionFollowup = async (
       runId: context.run.id,
     })
   }
+  await authority.assertCurrent()
   await markRunPlanFinished(deps.prisma, {
     artifacts: { iterations: payload.iterations, toolCallsUsed: payload.toolCallsUsed },
     planId: payload.planId,
@@ -179,6 +190,7 @@ export const executeRunCompletionFollowup = async (
     success: true,
     summary: payload.responseText.slice(0, 500),
   })
+  await authority.assertCurrent()
   await markDelegationStepFinished(deps.prisma, {
     artifacts: {
       iterations: payload.iterations,
@@ -190,6 +202,7 @@ export const executeRunCompletionFollowup = async (
     planStepId: payload.source.parentPlanStepId,
     success: true,
   })
+  await authority.assertCurrent()
   await maybeContinueParentWorkflow(deps, payload.source, {
     output: {
       responseText: payload.responseText,
@@ -199,6 +212,7 @@ export const executeRunCompletionFollowup = async (
     success: true,
   })
 
+  await authority.assertCurrent()
   await publishRunUpdated(
     deps.realtimeTransport,
     context,
@@ -229,12 +243,15 @@ export const executeRunCompletionFollowup = async (
     }, { idempotencyKey: key('agent-idle'), timestamp: payload.completedAt })
   }
 
+  await authority.assertCurrent()
   await drainPendingThreadMessagesBestEffort(deps.prisma, {
     agentId: context.agent.id,
     ...(context.run.principalUserId ? { principalUserId: context.run.principalUserId } : {}),
     threadId: context.run.threadId,
   })
+  await authority.assertCurrent()
   await settleGoalTurn(deps.prisma, payload.source, { toolCalls: payload.toolCallsUsed })
+  await authority.assertCurrent()
   if (delivery.kind === 'message') {
     await enqueueInteractiveReplyPush(deps, payload.source, context, {
       content: readAgentMessageNotice(delivery.metadata) ? '' : delivery.content,

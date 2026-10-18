@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
-import test from 'node:test'
+import test, { before, after } from 'node:test'
+import { createUoaAssuranceFixture } from './fixtures/uoa-assurance-fixture.js'
 
 import cookie from '@fastify/cookie'
 import type { NessieConfig } from '@nessie/config'
@@ -8,7 +9,14 @@ import Fastify, { type FastifyInstance } from 'fastify'
 import { REFRESH_COOKIE_NAME } from '../src/lib/refresh-cookie.js'
 import { registerAuthAccountsRoute, SIGNED_IN_ACCOUNTS_PATH } from '../src/routes/auth-accounts.js'
 import { hashRefreshToken } from '../src/services/refresh-token-crypto.js'
-import { directoryDepsFor } from './support/tenant-host-live-fixture.js'
+import { directoryDepsFor, settings } from './support/tenant-host-live-fixture.js'
+
+let original: Awaited<ReturnType<typeof createUoaAssuranceFixture>>
+before(async () => {
+  original = await createUoaAssuranceFixture({ subject: 'uoa-subject-work',
+    organizationId: 'uoa-org-work', teamId: 'uoa-team-work', tokenVersion: 3 }, settings)
+})
+after(async () => { await original?.close() })
 
 // `GET /api/auth/accounts`: the accounts one browser is signed into, read from
 // the refresh cookies it presented without consuming any of them.
@@ -142,7 +150,7 @@ const createFakePrisma = (tokens: TokenRow[], options: { uoaFamily?: string } = 
               subject: 'uoa-subject-work',
               organizationId: 'uoa-org-work',
               teamId: 'uoa-team-work',
-              tokenVersion: 3,
+              tokenVersion: 3, assuranceCredentialId: original.identity.assuranceCredentialId,
               configUrl: 'https://authentication.unlikeotherai.com/config',
               refreshTokenHash: 'h',
               refreshTokenCiphertext: 'c',
@@ -177,7 +185,7 @@ const buildApp = async (prisma: ReturnType<typeof createFakePrisma>): Promise<Fa
     config: { mode: 'selfHosted' } as NessieConfig,
     prisma: prisma as never,
     teamHostBaseDomain: undefined,
-    uoaAssuranceResolver: undefined,
+    uoaAssuranceResolver: original.resolver,
     uoaDirectoryRefreshDeps: directoryDepsFor('uoa-org-work', [{ organizationId: 'uoa-org-work',
       teamId: 'uoa-team-work', label: 'Work', orgName: 'Work Co' }]),
   })
@@ -260,6 +268,7 @@ test('a UOA sign-in lists its UOA directory rather than local memberships', asyn
   const app = await buildApp(createFakePrisma([row], { uoaFamily: row.familyId }))
   try {
     const response = await list(app, `${REFRESH_COOKIE_NAME}_${SLOT_B}=raw-b`)
+    assert.equal(response.statusCode, 200, response.body)
     const [account] = response.json().data.accounts as Array<{
       auth: { providerType: string }
       memberships?: unknown[]

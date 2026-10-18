@@ -23,7 +23,7 @@ test('UOA-backed user selectors read profile and role only from the live directo
   const prisma = {
     user: {
       upsert: async (input: {create: Record<string,unknown>;update: unknown}) => {
-        assert.deepEqual(input.update,{})
+        assert.deepEqual(input.update,{uoaSub:'uoa-subject-1'})
         assert.deepEqual(input.create,{uoaSub:'uoa-subject-1',email:null,displayName:null})
         return {id:localUser().id,uoaSub:'uoa-subject-1'}
       },

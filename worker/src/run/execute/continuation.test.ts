@@ -1,5 +1,8 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
+import { createBoundWorkerAuthorityFixture } from '../uoa-human-authority.fixture.js'
+import { createRunAuthorityFixture } from '../run-authority.fixture.js'
+import { localFixtureAdmission } from '../local-human-authority.fixture.js'
 
 import {
   RUN_AUTO_CONTINUATION_TOPIC,
@@ -80,6 +83,10 @@ test('peer continuations retain channel placement and the original requester', a
     thread: '00000000-0000-4000-8000-000000000006',
     trigger: '00000000-0000-4000-8000-000000000007',
   }
+  const auth = createBoundWorkerAuthorityFixture({ userId: ids.human,
+    organizationId: '00000000-0000-4000-8000-000000000010',
+    teamId: '00000000-0000-4000-8000-000000000011' })
+  const authority = createRunAuthorityFixture(auth.organizationId, auth.externalOrgId)
   const creates: Array<Record<string, unknown>> = []
   const createdRunIds: string[] = []
   const queued: Array<{ values?: unknown[] }> = []
@@ -87,9 +94,18 @@ test('peer continuations retain channel placement and the original requester', a
     '00000000-0000-4000-8000-000000000008',
     '00000000-0000-4000-8000-000000000009',
   ]
+  const scopeTables = { channel: { findFirst: async () => ({
+    projectId: '00000000-0000-4000-8000-000000000012', teamId: auth.teamId, systemChannelType: null }) },
+  project: { findUnique: async () => ({ teamId: auth.teamId, teams: [] }) } }
+  const runScope = { agentId: ids.agent, threadId: ids.thread, channelId: ids.channel,
+    principalUserId: ids.human, replyPlacement: 'channel' }
   const tx = {
-    $queryRaw: async () => [{ default_run_credit_cap: null }],
+    ...auth.prisma, ...scopeTables,
+    $queryRaw: async (...args: unknown[]) => auth.custodyQuery(...args)
+      ?? authority.query(...args) ?? [{ default_run_credit_cap: null }],
     $executeRaw: async (...args: unknown[]) => {
+      const captured = authority.execute(...args)
+      if (captured !== undefined) return captured
       queued.push(args[0] as { values?: unknown[] })
       return 1
     },
@@ -99,6 +115,7 @@ test('peer continuations retain channel placement and the original requester', a
         const id = nextRunIds.shift()
         assert.ok(id)
         createdRunIds.push(id)
+        authority.register(id, runScope)
         return { id }
       },
       findFirst: async () => null,
@@ -114,7 +131,10 @@ test('peer continuations retain channel placement and the original requester', a
     taskEvent: { create: async () => ({}) },
   }
   const deps = {
-    prisma: { $transaction: async <T>(work: (inner: typeof tx) => Promise<T>) => work(tx) },
+    prisma: { ...auth.prisma, ...scopeTables,
+      $queryRaw: async (...args: unknown[]) => auth.custodyQuery(...args) ?? authority.query(...args) ?? [],
+      $transaction: async <T>(work: (inner: typeof tx) => Promise<T>) => work(tx) },
+    humanAuthorityAdmission: auth.admission,
   } as unknown as ExecutionDependencies
   const context = {
     agent: { id: ids.agent },
@@ -124,12 +144,13 @@ test('peer continuations retain channel placement and the original requester', a
   const peerPayload = {
     actorContext: {
       actionContext: {
+        requestId: 'peer-original',
         effectiveUserId: ids.human,
         purpose: 'agent.peer_delegation',
-        uoaIdentity: { organizationId: 'org', subject: 'subject', teamId: 'team', tokenVersion: 1 },
+        uoaIdentity: auth.identity,
       },
       actor: { actorId: ids.human, actorType: 'user' },
-      tenant: { organizationId: '00000000-0000-4000-8000-000000000010' },
+      tenant: { organizationId: auth.organizationId, teamId: auth.teamId },
     },
     agentId: ids.agent,
     interactive: false,
@@ -139,11 +160,15 @@ test('peer continuations retain channel placement and the original requester', a
     threadId: ids.thread,
   } as unknown as RunExecuteJobPayload
 
-  await enqueueAutoContinuation(deps, peerPayload, context, { checkpointId: 'checkpoint-1' })
-  await enqueueAutoContinuation(deps, peerPayload, {
+  authority.registerExisting(ids.run, runScope, peerPayload.actorContext)
+  authority.checkpoint(ids.run, '00000000-0000-4000-8000-0000000000f1')
+  await enqueueAutoContinuation(deps, peerPayload, context, { checkpointId: '00000000-0000-4000-8000-0000000000f1' })
+  authority.checkpoint('00000000-0000-4000-8000-000000000008', '00000000-0000-4000-8000-0000000000f2')
+  await enqueueAutoContinuation(deps, { ...peerPayload,
+    runId: '00000000-0000-4000-8000-000000000008' as never }, {
     ...context,
     run: { ...context.run, id: '00000000-0000-4000-8000-000000000008' },
-  }, { checkpointId: 'checkpoint-2' })
+  }, { checkpointId: '00000000-0000-4000-8000-0000000000f2' })
 
   assert.equal(creates.length, 2)
   assert.ok(creates.every((data) => data.replyPlacement === 'channel'))
@@ -193,7 +218,7 @@ test('peer continuations retain channel placement and the original requester', a
           consumedByRunId: firstRunId,
           createdAt: new Date('2026-09-09T00:00:00.000Z'),
           generation: 1,
-          id: 'checkpoint-1',
+          id: '00000000-0000-4000-8000-0000000000f1',
           note: 'Verified working notes.',
           reason: 'token_limit',
           runId: ids.run,
@@ -239,9 +264,10 @@ const continuationOf = (attempt: number): RunAutoContinuationJobPayload => ({
   checkpointId: CHECKPOINT_ID,
   source: {
     actorContext: {
-      actionContext: { requestId: 'continuation-test' },
+      actionContext: { requestId: 'continuation-test', effectiveUserId: '00000000-0000-4000-8000-0000000000a8' },
       actor: { actorId: '00000000-0000-4000-8000-0000000000a1', actorType: 'agent' },
-      tenant: { organizationId: '00000000-0000-4000-8000-0000000000a5' },
+      tenant: { organizationId: '00000000-0000-4000-8000-0000000000a5',
+        teamId: '00000000-0000-4000-8000-0000000000a9' },
     },
     agentId: '00000000-0000-4000-8000-0000000000a1',
     messageId: '00000000-0000-4000-8000-0000000000a2',
@@ -261,17 +287,34 @@ const continuationOf = (attempt: number): RunAutoContinuationJobPayload => ({
 })
 
 const slotWith = (input: { busy: boolean; consumedByRunId: string | null; goalOwned?: boolean }) => {
+  const organizationId = continuationOf(1).stoppedRun.organizationId
+  const authority = createRunAuthorityFixture(organizationId)
+  const source = continuationOf(1)
+  const runScope = { ...source.stoppedRun }
+  authority.registerExisting(source.stoppedRun.id, runScope, source.source.actorContext)
+  authority.checkpoint(source.stoppedRun.id, source.checkpointId)
+  const local = { organization: { findUnique: async () => ({ externalOrgId: null }) },
+    user: { findUnique: async () => ({ uoaSub: null }) },
+    team: { findFirst: async () => ({ externalOrgId: null, externalTeamId: null, systemManaged: false }) },
+    organizationMember: { findFirst: async () => ({ id: 'active-requester' }) },
+    channel: { findFirst: async () => ({ projectId: '00000000-0000-4000-8000-0000000000aa',
+      teamId: source.source.actorContext.tenant.teamId, systemChannelType: null }) },
+    project: { findUnique: async () => ({ teamId: source.source.actorContext.tenant.teamId, teams: [] }) } }
   const statements: Array<{ values?: unknown[] }> = []
   const created: unknown[] = []
   const tx = {
-    $queryRaw: async () => [{ default_run_credit_cap: null }],
+    ...local,
+    $queryRaw: async (...args: unknown[]) => authority.query(...args) ?? [{ default_run_credit_cap: null }],
     $executeRaw: async (sql: { values?: unknown[] }) => {
+      const captured = authority.execute(sql)
+      if (captured !== undefined) return captured
       statements.push(sql)
       return 1
     },
     run: {
       create: async ({ data }: { data: unknown }) => {
         created.push(data)
+        authority.register('00000000-0000-4000-8000-0000000000b1', runScope)
         return { id: '00000000-0000-4000-8000-0000000000b1' }
       },
       findFirst: async () => (input.busy ? { id: '00000000-0000-4000-8000-0000000000b2' } : null),
@@ -286,14 +329,16 @@ const slotWith = (input: { busy: boolean; consumedByRunId: string | null; goalOw
     taskEvent: { create: async () => ({}) },
   }
   const waits = () => statements.filter((sql) => sql.values?.[0] === RUN_AUTO_CONTINUATION_TOPIC)
-  return { created, prisma: { $transaction: async <T>(work: (inner: typeof tx) => Promise<T>) => work(tx) }, waits }
+  const prisma = { ...local, $queryRaw: async (...args: unknown[]) => authority.query(...args) ?? [],
+    $transaction: async <T>(work: (inner: typeof tx) => Promise<T>) => work(tx) }
+  return { created, prisma, admission: localFixtureAdmission(prisma as never), waits }
 }
 
 // The run holding the slot resumes no checkpoint it was not handed, so a
 // continuation that left the work to it used to leave it to nobody.
 test('a continuation that finds its thread busy waits for it', async () => {
   const slot = slotWith({ busy: true, consumedByRunId: null })
-  assert.equal(await startAutoContinuation(slot.prisma as never, continuationOf(1)), null)
+  assert.equal(await startAutoContinuation(slot.prisma as never, continuationOf(1), slot.admission), null)
   assert.deepEqual(slot.created, [])
 
   const [wait] = slot.waits()
@@ -306,19 +351,19 @@ test('a continuation that finds its thread busy waits for it', async () => {
 
 test('a continuation stops once its checkpoint is resumed, and after its last wait', async () => {
   const resumed = slotWith({ busy: false, consumedByRunId: '00000000-0000-4000-8000-0000000000b3' })
-  assert.equal(await startAutoContinuation(resumed.prisma as never, continuationOf(3)), null)
+  assert.equal(await startAutoContinuation(resumed.prisma as never, continuationOf(3), resumed.admission), null)
   assert.deepEqual(resumed.created, [])
   assert.deepEqual(resumed.waits(), [])
 
   const exhausted = slotWith({ busy: true, consumedByRunId: null })
-  assert.equal(await startAutoContinuation(exhausted.prisma as never, continuationOf(12)), null)
+  assert.equal(await startAutoContinuation(exhausted.prisma as never, continuationOf(12), exhausted.admission), null)
   assert.deepEqual(exhausted.waits(), [], 'the checkpoint stays for a Continue press or reply')
 })
 
 test('a waiting continuation starts once its thread is free', async () => {
   const slot = slotWith({ busy: false, consumedByRunId: null })
   assert.equal(
-    await startAutoContinuation(slot.prisma as never, continuationOf(4)),
+    await startAutoContinuation(slot.prisma as never, continuationOf(4), slot.admission),
     '00000000-0000-4000-8000-0000000000b1',
   )
   assert.equal(slot.created.length, 1)
@@ -330,8 +375,11 @@ test('only explicit goal binding permits automatic interactive checkpoint contin
   assert.equal(shouldAutoContinue({ generation: 100, payload: payload(true), goalBound: true }), true)
 })
 
-test('an old auto-continuation job cannot bypass newly admitted Goal ownership', async () => {
-  const slot = slotWith({ busy: false, consumedByRunId: null, goalOwned: true })
-  assert.equal(await startAutoContinuation(slot.prisma as never, continuationOf(1)), null)
-  assert.deepEqual(slot.created, [])
+test('an old auto-continuation job cannot bypass newly admitted Goal ownership, including busy retry', async () => {
+  for (const busy of [false, true]) {
+    const slot = slotWith({ busy, consumedByRunId: null, goalOwned: true })
+    assert.equal(await startAutoContinuation(slot.prisma as never, continuationOf(1), slot.admission), null)
+    assert.deepEqual(slot.created, [])
+    assert.deepEqual(slot.waits(), [])
+  }
 })

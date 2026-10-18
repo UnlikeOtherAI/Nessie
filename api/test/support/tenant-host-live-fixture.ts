@@ -4,7 +4,7 @@ import { registerTeamProvisioningRoutes } from '../../src/routes/team-provisioni
 
 const privateKeyPem = generateKeyPairSync('rsa', { modulusLength: 2048 }).privateKey.export({
   type: 'pkcs8', format: 'pem' }).toString()
-const settings = { authBaseUrl: 'https://uoa.test', sourceDomain: 'nessie.test',
+export const settings = { authBaseUrl: 'https://uoa.test', sourceDomain: 'nessie.test',
   configUrl: 'https://nessie.test/config', kid: 'test', clientSecret: 'fixture', privateKeyPem }
 Object.assign(process.env, { UOA_BASE_URL: settings.authBaseUrl, UOA_DOMAIN: settings.sourceDomain,
   UOA_CONFIG_URL: settings.configUrl, UOA_CLIENT_SECRET: settings.clientSecret, UOA_CONFIG_JWT_KID: settings.kid,
@@ -53,7 +53,10 @@ export const askHost = (app: ReturnType<typeof buildHostApp>['app'], host: strin
 
 export const directoryDepsFor = (organizationId: string,
   entries: Array<{ organizationId: string; teamId: string; label: string; orgName?: string }>) => ({
-  settings, resolveHost: async () => ['93.184.216.34'], fetchImpl: async () => new Response(JSON.stringify({
+  settings, resolveHost: async () => ['93.184.216.34'], fetchImpl: async (_url: URL, init?: RequestInit) => new Response(JSON.stringify({
+    self_identity: { subject: JSON.parse(Buffer.from(new Headers(init?.headers).get(
+      'x-uoa-subject-assertion')!.split('.')[1]!, 'base64url').toString()).sub,
+      display_name: 'Current person', email: null, avatar_image_url: null },
     org: { org_id: organizationId, org_role: 'owner', teams: entries.map(row => row.teamId),
       team_roles: Object.fromEntries(entries.map(row => [row.teamId, 'member'])),
       team_directory: entries.map(row => ({ ...row, orgId: row.organizationId, teamId: row.teamId,

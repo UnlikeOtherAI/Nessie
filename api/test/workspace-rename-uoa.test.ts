@@ -1,5 +1,4 @@
 import assert from 'node:assert/strict'
-import { generateKeyPairSync } from 'node:crypto'
 import test from 'node:test'
 
 import Fastify from 'fastify'
@@ -7,6 +6,7 @@ import type { PrismaClient } from '@prisma/client'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 import type { PinnedFetch } from '@nessie/runtime'
 
+import { withUoaEnv, actorContextFor as originalActor, originalTransport } from './uoa-organization-members-fixture.js'
 import { registerTeamRoutes } from '../src/routes/teams.js'
 
 /**
@@ -21,37 +21,6 @@ const teamId = '00000000-0000-4000-8000-0000000000e2'
 const userId = '00000000-0000-4000-8000-0000000000e3'
 const externalOrgId = 'org_acme'
 const externalTeamId = 'team_design'
-
-const uoaPrivateKeyPem = String(
-  generateKeyPairSync('rsa', { modulusLength: 2048 }).privateKey.export({
-    format: 'pem',
-    type: 'pkcs8',
-  }),
-)
-
-const uoaEnv = {
-  UOA_BASE_URL: 'https://uoa.test',
-  UOA_CLIENT_SECRET: 'test-client-secret',
-  UOA_CONFIG_JWT_KID: 'test-kid',
-  UOA_CONFIG_JWT_PRIVATE_KEY_B64: Buffer.from(uoaPrivateKeyPem).toString('base64'),
-  UOA_CONFIG_URL: 'https://nessie.test/uoa/config.jwt',
-  UOA_DOMAIN: 'nessie.test',
-  UOA_JWKS_URL: 'https://nessie.test/.well-known/jwks.json',
-  UOA_REDIRECT_URL: 'https://nessie.test/auth/callback',
-}
-
-const withUoaEnv = async (run: () => Promise<void>): Promise<void> => {
-  const previous = { ...process.env }
-  Object.assign(process.env, uoaEnv)
-  try {
-    await run()
-  } finally {
-    for (const key of Object.keys(process.env)) {
-      if (!(key in previous)) delete process.env[key]
-    }
-    Object.assign(process.env, previous)
-  }
-}
 
 type UpstreamCall = { url: string; method: string; body?: string; subjectAssertion?: string }
 
@@ -110,9 +79,7 @@ const makeApp = (options: {
               : {
                 uoaIdentity: {
                   organizationId: externalOrgId,
-                  subject: 'usr_ondra',
-                  teamId: externalTeamId,
-                  tokenVersion: 4,
+                  ...originalActor(['admin']).actionContext.uoaIdentity,
                 },
               }),
           },
@@ -124,8 +91,7 @@ const makeApp = (options: {
       resolveMembershipRole: () => 'member',
       MEMBERSHIP_ROLES: ['owner', 'admin', 'member'],
     } as unknown as Parameters<typeof registerTeamRoutes>[1],
-    {
-      fetchImpl: (async (url: URL, init) => {
+    originalTransport((async (url: URL, init) => {
         const headers = new Headers(init?.headers as HeadersInit)
         const call: UpstreamCall = {
           url: url.toString(),
@@ -137,10 +103,7 @@ const makeApp = (options: {
         }
         calls.push(call)
         return (options.respond ?? (() => json({ id: externalTeamId, name: 'Design guild' })))(call)
-      }) as PinnedFetch,
-      // The egress is IP-pinned; stub DNS so the pinned transport still runs.
-      resolveHost: async () => ['93.184.216.34'],
-    },
+      }) as PinnedFetch),
   )
   return { app, calls, projectUpdates, teamUpdates }
 }
@@ -163,15 +126,14 @@ test('renaming a UOA-bound team writes to UnlikeOtherAI first', async () => {
     assert.deepEqual(JSON.parse(calls[0]?.body ?? '{}'), { name: 'Design guild' })
     // UOA authorizes the person, not the tenant.
     assert.ok(calls[0]?.subjectAssertion)
-    // The mirror is written from UOA's echoed record — and both rows that carry
-    // the team label are healed, not just the Team.
-    assert.deepEqual(teamUpdates, [{ name: 'Design guild' }])
-    assert.deepEqual(projectUpdates, [{ name: 'Design guild' }])
+    // UOA owns the name; no local hierarchy copy is updated.
+    assert.deepEqual(teamUpdates, [])
+    assert.deepEqual(projectUpdates, [])
     assert.deepEqual(response.json().data, { id: teamId, name: 'Design guild' })
   })
 })
 
-test('the mirror follows the name UOA stored, not the one that was asked for', async () => {
+test('the response follows the name UOA stored without copying it locally', async () => {
   await withUoaEnv(async () => {
     const { app, projectUpdates, teamUpdates } = makeApp({
       respond: () => json({ id: externalTeamId, name: 'Design Guild' }),
@@ -180,8 +142,8 @@ test('the mirror follows the name UOA stored, not the one that was asked for', a
 
     assert.equal(response.statusCode, 200)
     assert.equal(response.json().data.name, 'Design Guild')
-    assert.deepEqual(teamUpdates, [{ name: 'Design Guild' }])
-    assert.deepEqual(projectUpdates, [{ name: 'Design Guild' }])
+    assert.deepEqual(teamUpdates, [])
+    assert.deepEqual(projectUpdates, [])
   })
 })
 
