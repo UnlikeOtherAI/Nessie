@@ -232,6 +232,7 @@ export const confirmExecutorEnrollment = async (
           actorContext.tenant.organizationId,
           actorUserId,
           executor,
+    actorContext,
         )
       : null
     if (!executor || !access || !canManageExecutor(executor, access)) {

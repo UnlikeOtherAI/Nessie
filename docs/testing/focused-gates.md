@@ -319,6 +319,12 @@ missing-author screenshots. Bound principals never display leftover local profil
 names. Complete bound management admission and live person projection remain
 part of the enterprise SSO integration gate.
 
+The executor gate also covers consumed original-proof authority, refusal of
+serialized actors and local identity projections, daemon poll outage retry,
+command/receipt state transitions and concurrent machine connection changes.
+Migration `20261018000000_capture_executor_command_authority` adds immutable
+per-command proof references; apply it before running these integration checks.
+
 The runtime enterprise gate also covers app-owned human admission, absolute
 freshness deadlines, custody checks on cached uses, opaque under-lock receipt
 scope/instance/expiry checks, and real PostgreSQL revocation during transaction

@@ -148,6 +148,7 @@ export const prepareStandingPolicy = async (
     })
     for (const executorId of [...input.executorIds].sort()) await lockExecutorMutation(tx, executorId)
     const assessments = await Promise.all(input.executorIds.map((executorId) => assessStandingPolicyMachine(tx, {
+      actorContext,
       allowAnyCommand: input.allowAnyCommand,
       allowedRootNames: input.allowedRootNames ?? null,
       authorUserId,

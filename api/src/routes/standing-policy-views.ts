@@ -79,7 +79,7 @@ export const registerStandingPolicyViewRoutes = (app: FastifyInstance, deps: Rou
       return reply
     }
     const machines = await listStandingPolicyMachineOptions(prisma, {
-      authorUserId: actor.actor.actorId, organizationId: actor.tenant.organizationId,
+      authorUserId: actor.actor.actorId, organizationId: actor.tenant.organizationId, actorContext: actor,
     })
     return createApiResponse(StandingPolicyMachineOptionsResponseSchema.parse({ machines }))
   })
@@ -115,6 +115,7 @@ export const registerStandingPolicyViewRoutes = (app: FastifyInstance, deps: Rou
     const outcome = policyId ? await endStandingPolicyByPerson(prisma, {
       organizationId: actor.tenant.organizationId,
       policyId,
+      actorContext: actor,
       requestId: actor.actionContext.requestId,
       userId: actor.actor.actorId,
     }) : 'not_found'

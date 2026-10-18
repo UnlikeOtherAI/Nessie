@@ -7,6 +7,8 @@ import { expireStaleExecutorHeartbeats } from './executor-liveness.js'
 import { resolveExecutorAvailability } from './availability.js'
 import { ensureExecutorLogicalTools } from './executor-logical-tools.js'
 import { resolveExecutorSharedAccess } from './executor-shared-access.js'
+import { executorHumanOrganizationRole } from './executor-human-authority.js'
+import type { AuthorizedActionContext } from '@nessie/schemas'
 import { resolveExecutorScopeFacts } from './executor-scope-facts.js'
 import { assertStandingPolicyBindingCurrent, isStandingBinding } from './executor-standing-policy-fence.js'
 import { assertTicketMachineBindingCurrent } from './executor-ticket-binding.js'
@@ -51,6 +53,7 @@ export const assertExecutorCommandBindingCurrent = async (
   tx: Prisma.TransactionClient,
   bindingId: string,
   options: {
+    actorContext?: AuthorizedActionContext
     allowPendingBrowserOpen?: boolean
     allowPendingCodingLaunch?: boolean
     allowPendingCommandRun?: boolean
@@ -193,7 +196,8 @@ export const assertExecutorCommandBindingCurrent = async (
       },
     },
   })
-  if (!executor) {
+  if (!executor || !await executorHumanOrganizationRole(
+    tx, executor.organizationId, candidate.actorUserId, options.actorContext)) {
     throw new ExecutorError(
       EXECUTOR_ERROR_CODES.BINDING_FENCED,
       'Executor binding is no longer authorized for new work.',
@@ -259,7 +263,8 @@ export const assertExecutorCommandBindingCurrent = async (
       candidate.actorUserId,
       candidate.agentId,
       { projectId, projectMember: Boolean(projectMembership),
-        sharedUse: (await resolveExecutorSharedAccess(tx, executor.id, candidate.actorUserId, projectId)).use },
+        sharedUse: (await resolveExecutorSharedAccess(
+          tx, executor.id, candidate.actorUserId, projectId, options.actorContext)).use },
     ),
   })
   // A standing policy's binding answers to its policy and work record
