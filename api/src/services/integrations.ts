@@ -113,7 +113,8 @@ export const syncUoaProductAccountLinks = async (
           "last_verified_at" = EXCLUDED."last_verified_at",
           -- Merge rather than replace so unrelated per-product metadata written
           -- elsewhere (integration link state) survives a login.
-          "metadata_json" = "product_account_links"."metadata_json" || EXCLUDED."metadata_json",
+          "metadata_json" = ("product_account_links"."metadata_json" - 'teamIds' - 'teamRoles' - 'orgRole')
+            || EXCLUDED."metadata_json",
           "updated_at" = CURRENT_TIMESTAMP
         WHERE (
           "product_account_links"."uoa_sub" IS NULL
@@ -259,8 +260,7 @@ export const setProductTeamEnablement = async (
           "product_team_enablements"."external_team_id"
         ),
         "configured_by_user_id" = EXCLUDED."configured_by_user_id",
-        "metadata_json" = ("product_account_links"."metadata_json" - 'teamIds' - 'teamRoles' - 'orgRole')
-            || EXCLUDED."metadata_json",
+        "metadata_json" = "product_team_enablements"."metadata_json" || EXCLUDED."metadata_json",
         "updated_at" = CURRENT_TIMESTAMP
       RETURNING
         "id"::text AS "id",
