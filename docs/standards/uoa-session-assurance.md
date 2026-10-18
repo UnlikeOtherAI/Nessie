@@ -211,3 +211,7 @@ their separate machine authentication.
 Realtime connections retain their own original proof. The application-owned
 factory checks it at delivery; the realtime memo never extends a UOA assurance
 deadline. The selected team remains the boundary for computer and agent events.
+
+Website chat CRM consent has a separate nullable `crm_identity_uoa_identity`
+capture for the exact consenting person. Existing rows have no inferred proof;
+the consumer must require renewed consent instead of borrowing a later login.

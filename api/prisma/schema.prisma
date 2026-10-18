@@ -12599,6 +12599,7 @@ model CommsWebsiteChatWidget {
   supportAgentId   String?   @map("support_agent_id") @db.Uuid
   /// The person a visitor's email is written to the CRM as (every DeepCRM call acts for one person); the creator.
   crmIdentityUserId String?  @map("crm_identity_user_id") @db.Uuid
+  crmIdentityUoaIdentity Json? @map("crm_identity_uoa_identity")
   /// Monotonic source generation; returning to an earlier welcome never revives its old translation.
   welcomeRevision   Int      @default(0) @map("welcome_revision")
   /// Stable product principal that last authored this welcome; checked against live team authority before AI use.
