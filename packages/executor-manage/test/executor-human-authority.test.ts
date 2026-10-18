@@ -5,6 +5,7 @@ import { AuthorizedActionContextSchema } from '@nessie/schemas'
 import { prepareActorHumanAuthority, type HumanAuthorityAdmission, type HumanAuthorityReceipt } from '@nessie/runtime'
 import { executorHumanOrganizationRole } from '../src/executor-human-authority.js'
 import { prepareExecutorCommandAuthority } from '../src/executor-command-authority.js'
+import { prepareExecutorSharingPeople, readExecutorSharingPeople } from '../src/executor-sharing-people.js'
 
 const id = '00000000-0000-4000-8000-000000000001'
 const actor = AuthorizedActionContextSchema.parse({ actor: { actorType: 'user', actorId: id, roles: ['owner'] },
@@ -64,4 +65,21 @@ test('a daemon poll prepares only the command original proof and preserves it on
   assert.deepEqual(await prepareExecutorCommandAuthority({ ...command, humanAuthority: null }, admission),
     { commandId: id })
   assert.equal(await prepareExecutorCommandAuthority(command), null, 'missing application factory cannot admit bound work')
+})
+
+test('sharing targets come from the exact current roster and its prepared snapshot cannot cross teams or proofs', async () => {
+  const original = [{ userId: id, name: 'Current person' }]
+  const prepared = await prepareExecutorSharingPeople(actor, async () => original)
+  original[0].name = 'Later mutation'
+  const people = readExecutorSharingPeople(prepared, actor)
+  assert.equal(people[0].name, 'Current person')
+  people[0].name = 'Caller mutation'
+  assert.equal(readExecutorSharingPeople(prepared, actor)[0].name, 'Current person')
+  const changed = { ...actor, tenant: { ...actor.tenant, teamId: '00000000-0000-4000-8000-000000000002' } }
+  assert.throws(() => readExecutorSharingPeople(prepared, changed), { code: 'EXECUTOR_FRESH_VERIFICATION_REQUIRED' })
+  const newerLogin = { ...actor, actionContext: { ...actor.actionContext,
+    uoaIdentity: { ...actor.actionContext.uoaIdentity!, assuranceCredentialId: '00000000-0000-4000-8000-000000000002' } } }
+  assert.throws(() => readExecutorSharingPeople(prepared, newerLogin), { code: 'EXECUTOR_FRESH_VERIFICATION_REQUIRED' })
+  assert.throws(() => readExecutorSharingPeople(JSON.parse(JSON.stringify(prepared)), actor),
+    { code: 'EXECUTOR_FRESH_VERIFICATION_REQUIRED' })
 })

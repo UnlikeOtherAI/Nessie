@@ -208,6 +208,13 @@ and consumes the receipt under the delivery transaction. An upstream outage leav
 the command pending. Machine custody, cancellation and historical receipts retain
 their separate machine authentication.
 
+Computer sharing reads eligible people from the fresh selected-team roster,
+outside effect locks. Its operation receipt is bound to the exact actor, team and
+original proof and expires after thirty seconds measured before the roster read.
+The transaction consumes both that target snapshot and the actor's human admission.
+The person display cache supplies names only after capability admission; it never
+decides whether someone may receive a grant.
+
 Realtime connections retain their own original proof. The application-owned
 factory checks it at delivery; the realtime memo never extends a UOA assurance
 deadline. The selected team remains the boundary for computer and agent events.

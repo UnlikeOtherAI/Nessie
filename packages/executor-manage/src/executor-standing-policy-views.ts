@@ -85,7 +85,8 @@ export const endStandingPolicyByPerson = async (
  */
 export const listExecutorStandingPolicies = async (
   client: Client,
-  input: { executorId: string; organizationId: string; userId: string },
+  input: { executorId: string; organizationId: string; userId: string;
+    readPersonNames?: (userIds: readonly string[]) => Promise<ReadonlyMap<string, string | null>> },
 ): Promise<ExecutorStandingPolicyRow[]> => {
   const policies = await client.executorStandingPolicy.findMany({
     where: {
@@ -108,12 +109,14 @@ export const listExecutorStandingPolicies = async (
       _count: { select: { ticketWork: { where: { executorId: input.executorId, status: 'active' } } } },
     },
   })
+  const names = input.readPersonNames ? await input.readPersonNames(policies.map(policy => policy.authorUserId)) : null
   return policies.map((policy) => {
     const suspended = ExecutorStandingPolicySuspendedReasonSchema.safeParse(policy.suspendedReason)
     return {
       activeTickets: policy._count.ticketWork,
       agentName: policy.agent.name || null,
-      authorName: policy.author.uoaSub ? null : policy.author.displayName,
+      authorName: names ? names.get(policy.authorUserId) ?? null
+        : policy.author.uoaSub ? null : policy.author.displayName,
       confirmedAt: policy.confirmedAt?.toISOString() ?? null,
       createdAt: policy.createdAt.toISOString(),
       id: policy.id,
