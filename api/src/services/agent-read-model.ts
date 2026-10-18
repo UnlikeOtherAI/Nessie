@@ -420,7 +420,11 @@ export const loadAgentChildren = async (
         : {
             OR: [
               { bindings: { some: { channel: buildAccessibleChannelWhere(visibility) } } },
-              { ownerMembership: { deactivatedAt: null }, ownerUserId: visibility.userId },
+              { ownerUserId: visibility.userId, ...(visibility.uoaMembershipVerified ? {} : {
+                ownerPrincipal: { uoaSub: null, organizationMembers: { some: {
+                  organizationId, deactivatedAt: null, role: { not: null },
+                } } },
+              }) },
             ],
           }),
     },

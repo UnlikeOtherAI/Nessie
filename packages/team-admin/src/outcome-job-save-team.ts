@@ -11,6 +11,7 @@ import { OutcomeJobError, requireOutcomeJob } from './outcome-jobs.js'
 /** A saved coordinator has reusable instructions only; it never inherits job inputs or grants. */
 const savedCoordinator = async (
   prisma: PrismaClient,
+  context: AuthorizedActionContext,
   job: { id: string; organizationId: string; requesterUserId: string; title: string; originThreadId: string },
 ): Promise<string> => {
   await prisma.outcomeJobConfiguredAgent.createMany({
@@ -34,6 +35,7 @@ const savedCoordinator = async (
     }
     try {
       await createAgentRecord(prisma, {
+        sourceActor: context,
         id: reserved.plannedAgentId, organizationId: job.organizationId, ownerUserId: job.requesterUserId,
         teamId,
         name: `${job.title} team`.slice(0, 120), role: 'Delivery coordinator', visibility: 'private',
@@ -93,7 +95,7 @@ export const saveOutcomeJobTeam = async (
     }
   }
   const savedLeadAgentId = providedLead
-    ? await savedCoordinator(prisma, job)
+    ? await savedCoordinator(prisma, context, job)
     : lead.id
   const mapped = members.map((member) => ({
     ...member, coordinatorAgentId: member.coordinatorAgentId === lead.id ? savedLeadAgentId : member.coordinatorAgentId,
