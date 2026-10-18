@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import { localFixtureAdmission, prepareLocalFixtureActor } from '../local-human-authority.fixture.js'
 import { randomUUID } from 'node:crypto'
 import { type InferenceResult, type InvocationRecord } from '@nessie/runtime'
 import {
@@ -14,6 +15,8 @@ import { registerExecutorFence, withRunExecutorFence } from './lifecycle.js'
 import { coverProviderInputComponent } from './provenanced-provider-input.js'
 import { createConsumedSourceSink } from './disclosure-basis.js'
 import { runExecutionAgentLoop } from './agent-loop.js'
+import { finalTurn, toolCallTurn } from './tool-inference.fixture.js'
+export { finalTurn, toolCallTurn } from './tool-inference.fixture.js'
 import type { ExecutionDependencies, RunContext } from './types.js'
 import type { ThinkingRecorder } from './thinking-recorder.js'
 import type { ExecutorMcpCatalogAnswer } from '../executor-mcp-catalog.js'
@@ -217,6 +220,7 @@ const deps = (
 ): ExecutionDependencies => ({
   modelClient: {} as ExecutionDependencies['modelClient'],
   prisma: fake.prisma,
+  humanAuthorityAdmission: localFixtureAdmission(fake.prisma),
   queueProvider: {} as ExecutionDependencies['queueProvider'],
   realtimeTransport: {
     publishSse: async () => undefined,
@@ -239,36 +243,6 @@ const quietGuard = () => ({
   markDelivered: () => undefined,
   suppressBuiltin: async () => false,
   timeoutErrorFor: () => null,
-})
-
-const makeInvocation = (): InvocationRecord => ({
-  invocationId: 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',
-  latencyMs: 1,
-  model: 'gpt-5-mini',
-  operationType: 'chat',
-  provider: 'openai',
-  requestId: 'req-1',
-  usage: { totalTokens: 1 },
-})
-
-export const toolCallTurn = (toolName: string, args: Record<string, unknown>,
-  toolCallId = 'call-1'): InferenceResult => ({
-  finishReason: 'tool-call',
-  invocations: [makeInvocation()],
-  model: 'gpt-5-mini',
-  outputText: '',
-  provider: 'openai',
-  requestId: 'req-1',
-  toolCalls: [{ arguments: args, toolCallId, toolName }],
-})
-
-export const finalTurn = (outputText = 'Done.'): InferenceResult => ({
-  invocations: [makeInvocation()],
-  model: 'gpt-5-mini',
-  outputText,
-  provider: 'openai',
-  requestId: 'req-2',
-  toolCalls: [],
 })
 
 export type LoopHarness = {
@@ -417,7 +391,7 @@ export const runLoop = async (input: {
     registerExecutorFence(RUN_ID, EXECUTOR_TOKEN)
     return runExecutionAgentLoop(
     deps(fake, wsEvents),
-    { actorContext: actorContext(), messageId: 'msg-1' } as never,
+    { actorContext: await prepareLocalFixtureActor(fake.prisma, actorContext()), messageId: 'msg-1' } as never,
     context,
     {
       allowedToolIds: new Set([builtinName, 'delegate']),
