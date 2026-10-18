@@ -1,3 +1,6 @@
+import type { WebPushSubscription } from '@prisma/client'
+import { PushRecipientDeniedError, type PushEndpointReference } from './push-recipient-authority.js'
+import { HumanAuthorityDeferredError } from '../run/human-authority.js'
 import type { PrismaClient } from '@prisma/client'
 import {
   WebPushClient,
@@ -55,6 +58,7 @@ export type WebPushDeliverySummary = {
 }
 
 export type DeliverWebPushInput = {
+  prepareRecipient: (endpoint: PushEndpointReference, payload: PushPayload) => Promise<PushPayload>
   prisma: WebPushDeliveryPrisma
   creds: WebPushCredentials
   recipientIds: string[]
@@ -137,6 +141,16 @@ const defaultWebPushSender = (options?: SafeFetchOptions): WebPushSender =>
   (creds, target, payload) =>
     new WebPushClient(creds, safeWebPushFetch(options)).send(target, payload)
 
+const readCurrentSubscription = async (prisma: WebPushDeliveryPrisma, original: WebPushSubscription) => {
+  const current = await prisma.webPushSubscription.findUnique({ where: { id: original.id } })
+  if (!current || current.inactiveAt || current.endpoint !== original.endpoint || current.userId !== original.userId
+    || current.organizationId !== original.organizationId || current.p256dh !== original.p256dh
+    || current.auth !== original.auth || JSON.stringify(current.uoaIdentity) !== JSON.stringify(original.uoaIdentity)) {
+    throw new PushRecipientDeniedError()
+  }
+  return current
+}
+
 export const deliverWebPush = async (
   input: DeliverWebPushInput,
 ): Promise<WebPushDeliverySummary> => {
@@ -146,14 +160,14 @@ export const deliverWebPush = async (
   }
 
   const subscriptions = await input.prisma.webPushSubscription.findMany({
-    where: { userId: { in: input.recipientIds }, organizationId: input.organizationId },
+    where: { userId: { in: input.recipientIds }, organizationId: input.organizationId, inactiveAt: null },
   })
   if (subscriptions.length === 0) {
     return summary
   }
 
   const send = input.sender ?? defaultWebPushSender(input.fetchOptions)
-  const deadSubscriptionIds: string[] = []
+  const deadSubscriptions: WebPushSubscription[] = []
 
   for (const subscription of subscriptions) {
     // The duplicate gate: claimed before the credentialed POST, so a
@@ -173,6 +187,10 @@ export const deliverWebPush = async (
     }
     let result: PushResult
     try {
+      const current = await readCurrentSubscription(input.prisma, subscription)
+      const admittedPayload = await input.prepareRecipient(current,
+        input.payloadByRecipient?.get(subscription.userId) ?? input.payload)
+      await readCurrentSubscription(input.prisma, subscription)
       result = await send(
         input.creds,
         {
@@ -181,12 +199,17 @@ export const deliverWebPush = async (
           auth: subscription.auth,
         },
         buildWebPayload(
-          input.payloadByRecipient?.get(subscription.userId) ?? input.payload,
+          admittedPayload,
           input.deepLinkUrl,
           subscription.userId,
         ),
       )
     } catch (err) {
+      if (err instanceof PushRecipientDeniedError || err instanceof HumanAuthorityDeferredError) {
+        await releasePushSendClaim(input.prisma, claimRef)
+        if (err instanceof HumanAuthorityDeferredError) throw err
+        continue
+      }
       // A guard failure means we simply do NOT POST (SSRF-safe either way). Do
       // not prune on it: the SSRF guard throws the same error for a genuinely
       // blocked host and for a transient DNS hiccup, so pruning would silently
@@ -211,7 +234,7 @@ export const deliverWebPush = async (
       await releasePushSendClaim(input.prisma, claimRef)
     }
     if (result.deadToken) {
-      deadSubscriptionIds.push(subscription.id)
+      deadSubscriptions.push(subscription)
     }
 
     try {
@@ -234,11 +257,13 @@ export const deliverWebPush = async (
     }
   }
 
-  if (deadSubscriptionIds.length > 0) {
-    await input.prisma.webPushSubscription.deleteMany({
-      where: { organizationId: input.organizationId, id: { in: deadSubscriptionIds } },
-    })
-    summary.pruned = deadSubscriptionIds.length
+  if (deadSubscriptions.length > 0) {
+    const deleted = await input.prisma.webPushSubscription.deleteMany({ where: {
+      organizationId: input.organizationId, id: { in: deadSubscriptions.map(subscription => subscription.id) },
+      OR: deadSubscriptions.map(subscription => ({ id: subscription.id, endpoint: subscription.endpoint,
+        p256dh: subscription.p256dh, auth: subscription.auth, lastSeenAt: subscription.lastSeenAt })),
+    } })
+    summary.pruned = deleted.count
   }
 
   return summary

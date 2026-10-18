@@ -2,6 +2,7 @@ import type { UiLanguage } from '@nessie/schemas'
 import type { DeepWaterNoticeKind } from '@nessie/schemas'
 
 export type PushCopyKey =
+  | 'someone'
   | 'genericReply'
   | 'newMessage'
   | 'mentionedChannel'
@@ -52,6 +53,7 @@ type CopyValues = Record<string, string | number>
 
 const catalogs: Record<UiLanguage, Record<PushCopyKey, string>> = {
   'en-GB': {
+    someone: 'Someone',
     genericReply: 'An agent reply is ready.', newMessage: 'New message', mentionedChannel: 'mentioned you in # {{channel}}',
     budgetThresholdTitle: 'Budget alert — {{scope}}', budgetBlockedTitle: 'Budget reached — {{scope}} runs blocked',
     budgetThresholdWithPercentTitle: 'Budget alert — {{scope}} at {{percent}}%',
@@ -78,6 +80,7 @@ const catalogs: Record<UiLanguage, Record<PushCopyKey, string>> = {
     deepwaterWakeUnreachable: 'There’s news about your DeepWater research.', deepwaterWakeCap: 'Your DeepWater research brief needs you.',
   },
   'en-US': {
+    someone: 'Someone',
     genericReply: 'An agent reply is ready.', newMessage: 'New message', mentionedChannel: 'mentioned you in # {{channel}}',
     budgetThresholdTitle: 'Budget alert — {{scope}}', budgetBlockedTitle: 'Budget reached — {{scope}} runs blocked',
     budgetThresholdWithPercentTitle: 'Budget alert — {{scope}} at {{percent}}%',
@@ -104,6 +107,7 @@ const catalogs: Record<UiLanguage, Record<PushCopyKey, string>> = {
     deepwaterWakeUnreachable: 'There’s news about your DeepWater research.', deepwaterWakeCap: 'Your DeepWater research brief needs you.',
   },
   cs: {
+    someone: 'Někdo',
     genericReply: 'Odpověď agenta je připravena.', newMessage: 'Nová zpráva', mentionedChannel: 'zmínil/a vás v kanálu # {{channel}}',
     budgetThresholdTitle: 'Upozornění na rozpočet — {{scope}}', budgetBlockedTitle: 'Rozpočet vyčerpán — {{scope}}: běhy blokovány',
     budgetThresholdWithPercentTitle: 'Upozornění na rozpočet — {{scope}} při {{percent}} %',
@@ -130,6 +134,7 @@ const catalogs: Record<UiLanguage, Record<PushCopyKey, string>> = {
     deepwaterWakeUnreachable: 'Ohledně vašeho výzkumu DeepWater jsou novinky.', deepwaterWakeCap: 'Zadání výzkumu DeepWater vyžaduje vaši pozornost.',
   },
   de: {
+    someone: 'Jemand',
     genericReply: 'Eine Agentenantwort ist verfügbar.', newMessage: 'Neue Nachricht', mentionedChannel: 'hat dich in # {{channel}} erwähnt',
     budgetThresholdTitle: 'Budgetwarnung — {{scope}}', budgetBlockedTitle: 'Budget erreicht — Läufe für {{scope}} blockiert',
     budgetThresholdWithPercentTitle: 'Budgetwarnung — {{scope}} bei {{percent}} %',
@@ -156,6 +161,7 @@ const catalogs: Record<UiLanguage, Record<PushCopyKey, string>> = {
     deepwaterWakeUnreachable: 'Es gibt Neuigkeiten zu deiner DeepWater-Recherche.', deepwaterWakeCap: 'Dein DeepWater-Recherchebriefing benötigt deine Aufmerksamkeit.',
   },
   fr: {
+    someone: 'Quelqu’un',
     genericReply: 'Une réponse de l’agent est prête.', newMessage: 'Nouveau message', mentionedChannel: 'vous a mentionné dans # {{channel}}',
     budgetThresholdTitle: 'Alerte de budget — {{scope}}', budgetBlockedTitle: 'Budget atteint — {{scope}} : exécutions bloquées',
     budgetThresholdWithPercentTitle: 'Alerte de budget — {{scope}} à {{percent}} %',
@@ -182,6 +188,7 @@ const catalogs: Record<UiLanguage, Record<PushCopyKey, string>> = {
     deepwaterWakeUnreachable: 'Il y a des nouvelles concernant votre recherche DeepWater.', deepwaterWakeCap: 'Votre brief de recherche DeepWater a besoin de vous.',
   },
   it: {
+    someone: 'Qualcuno',
     genericReply: 'La risposta dell’agente è pronta.', newMessage: 'Nuovo messaggio', mentionedChannel: 'ti ha menzionato in # {{channel}}',
     budgetThresholdTitle: 'Avviso budget — {{scope}}', budgetBlockedTitle: 'Budget raggiunto — {{scope}}: esecuzioni bloccate',
     budgetThresholdWithPercentTitle: 'Avviso budget — {{scope}} al {{percent}}%',
@@ -208,6 +215,7 @@ const catalogs: Record<UiLanguage, Record<PushCopyKey, string>> = {
     deepwaterWakeUnreachable: 'Ci sono aggiornamenti sulla tua ricerca DeepWater.', deepwaterWakeCap: 'Il brief della tua ricerca DeepWater ha bisogno di te.',
   },
   es: {
+    someone: 'Alguien',
     genericReply: 'La respuesta del agente está lista.', newMessage: 'Mensaje nuevo', mentionedChannel: 'te mencionó en # {{channel}}',
     budgetThresholdTitle: 'Aviso de presupuesto — {{scope}}', budgetBlockedTitle: 'Presupuesto alcanzado — {{scope}}: ejecuciones bloqueadas',
     budgetThresholdWithPercentTitle: 'Aviso de presupuesto — {{scope}} al {{percent}} %',

@@ -1,6 +1,6 @@
 import { readPublicationTeamAudience } from './publication-audience.js'
 import { privateTicketAuthorityFor } from './private-ticket-authority.js'
-import { isAdminRole } from '@nessie/schemas'
+import { isAdminRole, parseOrganizationId, parseTeamId } from '@nessie/schemas'
 
 import type { ProjectTaskRecord } from '@nessie/team-admin'
 import { assertConsumedTicketPublication, assertTicketPublicationInvocationBasis,
@@ -266,7 +266,7 @@ export const assertProjectWriteDestination = async (
     const visible = await Promise.all(readers.map(async ({ role, userId, uoaMembershipVerified }) => (
       isAgentAccessibleToActor(context.prisma, {
         actor: { actorType: 'user', actorId: userId, roles: [role] },
-        tenant: { organizationId: input.organizationId, teamId },
+        tenant: { organizationId: parseOrganizationId(input.organizationId), teamId: parseTeamId(teamId) },
         actionContext: { requestId: 'publication-audience-read' },
       }, agentId, uoaMembershipVerified ? { kind: 'uoa', organizationId: input.organizationId,
         userId, organizationRole: role, teamIds: [teamId], teamRoles: {} }
