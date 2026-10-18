@@ -52,27 +52,13 @@ test('accepted roster parsers keep a missing/null name absent without inventing 
   assert.equal(parseTeamRosterMembers(payload)[0]?.displayName, undefined)
 })
 
-test('bound status keeps canonical nullable names and the eligible receipt intersection', async () => {
-  const status = await getConfirmationStatus(fake(), actor, messageId, { listRecipients: async (
-    _prisma, channel, originalActor, originalAuthor,
-  ) => {
-    assert.equal(channel.organizationId, organizationId)
-    assert.equal(channel.organization.externalOrgId, identity.organizationId)
-    assert.equal(originalActor, actor)
-    assert.deepEqual(originalActor.actionContext.uoaIdentity, identity)
-    assert.equal(originalAuthor, authorId)
-    return [{ recipientUoaSub: 'recipient-without-local-principal' },
-      { recipientUoaSub: 'recipient-named', displayName: 'Přejmenovaný člověk' },
-      { recipientUoaSub: 'current-without-frozen-receipt', displayName: 'Not in this announcement' }]
-  } })
-  assert.ok(status && !status.forbidden)
-  assert.deepEqual(status.unseen.map(person => [person.id, person.displayName]),
-    [['recipient-without-local-principal', null], ['recipient-named', 'Přejmenovaný člověk']])
-  assert.equal(status.canRemind, true)
-  assert.deepEqual(status.acknowledged, [])
-  assert.deepEqual(status.seen, [])
-  assert.equal(status.unseen.every(person => person.seenAt === null && person.acknowledgedAt === null
-    && !person.reminderPending && !person.reminderSent && person.reminderError === null), true)
+test('a serialized bound actor cannot obtain confirmation status from a role claim', async () => {
+  let rosterRead = false
+  await assert.rejects(getConfirmationStatus(fake(), actor, messageId, { listRecipients: async () => {
+    rosterRead = true
+    return []
+  } }), (error: unknown) => error instanceof Error && 'statusCode' in error && error.statusCode === 503)
+  assert.equal(rosterRead, false)
 })
 
 test('genuine local audience keeps its locally owned display through the actual recipient producer', async () => {

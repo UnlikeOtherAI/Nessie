@@ -1,11 +1,14 @@
 import type { Prisma, PrismaClient } from '@prisma/client'
-import { consumeActorHumanAuthority, ensureUoaPrincipalReference, type UoaAssuranceResolver } from '@nessie/runtime'
+import { actorHumanAssuranceResolver, consumeActorHumanAuthority,
+  ensureUoaPrincipalReference, type UoaAssuranceResolver } from '@nessie/runtime'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 import { withUoaRosterSubjectAssertion, UoaRosterRejectedError,
   UoaRosterIdentityError, type UoaRosterDeps } from './uoa-org-roster.js'
 import { listTeamMembers } from './uoa-org-roster-pages.js'
 
-export type TeamMembershipSnapshotMember = { userId: string; role: string; uoaMembershipVerified: true }
+export type TeamMembershipSnapshotMember = {
+  userId: string; role: string; uoaMembershipVerified: true; displayName?: string | null
+}
 export class TeamMembershipSnapshotError extends Error {
   readonly statusCode: number
   constructor(readonly status: 'denied' | 'unavailable') {
@@ -42,7 +45,7 @@ export const prepareTeamMembershipSnapshot = async (
   let authorActive = false
   try {
     const deps = await withUoaRosterSubjectAssertion(target, actor.actionContext.uoaIdentity,
-      { ...transport, assuranceResolver: resolver })
+      { ...transport, assuranceResolver: resolver ?? actorHumanAssuranceResolver(actor) })
     let cursor: string | undefined
     const cursors = new Set<string>()
     for (let pageNumber = 0; pageNumber < 50; pageNumber++) {
@@ -60,7 +63,8 @@ export const prepareTeamMembershipSnapshot = async (
         }
         if (isAuthor) authorActive = true
         const reference = await ensureUoaPrincipalReference(prisma, member.uoaSub)
-        members.push({ userId: reference.id, role: member.orgRole, uoaMembershipVerified: true })
+        members.push({ userId: reference.id, role: member.orgRole, uoaMembershipVerified: true,
+          displayName: member.displayName ?? null })
       }
       if (!page.meta.hasMore) {
         if (!authorActive) throw new TeamMembershipSnapshotError('denied')

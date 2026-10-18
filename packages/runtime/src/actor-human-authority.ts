@@ -26,6 +26,16 @@ const bindingOf = (actor: AuthorizedActionContext, scope: HumanAuthorityScope) =
   scope.uoaIdentity?.tokenVersion, scope.uoaIdentity?.assuranceCredentialId,
 ])
 
+/** Reuse only the verified actor's existing app resolver for canonical roster reads. */
+export const actorHumanAssuranceResolver = (
+  actor: AuthorizedActionContext,
+): HumanAuthorityAdmission['assuranceResolver'] => {
+  const carrier = (actor as CarriedActor)[authorityCarrier]
+  const scope = scopeOf(actor)
+  return carrier && scope && bindingOf(actor, scope) === carrier.binding
+    ? carrier.admission.assuranceResolver : undefined
+}
+
 /** Prepare before locks; only a process-local actor receives the opaque carrier.
  * JSON, Zod parsing, queue persistence and a later login cannot recreate it.
  */

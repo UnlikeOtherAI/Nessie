@@ -1,8 +1,8 @@
 import { Prisma, type PrismaClient } from '@prisma/client'
-import { isAdminActor, type AuthorizedActionContext } from '@nessie/schemas'
-import { isAnnouncementAdministrator } from '@nessie/team-admin'
-import { resolveCommsActivityRoomAccess } from '@nessie/runtime'
-import { selectedTeamIdOf } from '@nessie/db'
+import { isAdminActor, isAdminRole, type AuthorizedActionContext } from '@nessie/schemas'
+import { isAnnouncementAdministrator, TeamMembershipSnapshotError } from '@nessie/team-admin'
+import { consumeActorHumanAuthority, resolveCommsActivityRoomAccess } from '@nessie/runtime'
+import { resolveChannelOwningTeamId, selectedTeamIdOf } from '@nessie/db'
 
 export class ChannelPostForbiddenError extends Error {
   constructor(message = 'Only a channel administrator can post here') {
@@ -46,6 +46,24 @@ export const canAdminPostInChannel = async (
 ): Promise<boolean> => {
   if (actorContext?.actor.actorType !== 'user' || actorContext.actor.actorId !== userId
     || actorContext.tenant.organizationId !== channel.organizationId) return false
+  if (channel.organization.externalOrgId) {
+    const current = await consumeActorHumanAuthority(prisma, actorContext)
+    if (current.status === 'unavailable' || current.status === 'expired') {
+      throw new TeamMembershipSnapshotError('unavailable')
+    }
+    const teamId = actorContext.tenant.teamId ?? actorContext.actionContext.teamId
+    if (current.status !== 'allowed' || current.entitlements.kind !== 'uoa' || !teamId
+      || !current.entitlements.teamIds.includes(teamId)
+      || await resolveChannelOwningTeamId(prisma, {
+        channelId: channel.id, organizationId: channel.organizationId,
+      }) !== teamId) return false
+    const team = await prisma.team.findUnique({ where: { id: teamId }, select: { externalTeamId: true } })
+    return isAnnouncementAdministrator({ channelType: channel.type, systemChannelType: channel.systemChannelType,
+      isOrganizationAdmin: isAdminRole(current.entitlements.organizationRole),
+      externalOrgId: channel.organization.externalOrgId, externalTeamId: team?.externalTeamId ?? null,
+      uoaTeamRoles: { ...current.entitlements.teamRoles } })
+  }
+  if (actorContext.actionContext.uoaIdentity) return false
   const localTeamMember = channel.organization.externalOrgId
     ? null
     : await prisma.teamMember.findUnique({
