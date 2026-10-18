@@ -1,4 +1,5 @@
 import { randomUUID } from 'node:crypto'
+import { localFixtureAdmission, prepareLocalFixtureActor } from '../../test-harness/local-human-authority.js'
 
 import { Prisma, type PrismaClient } from '@prisma/client'
 import {
@@ -7,11 +8,10 @@ import {
   TicketWorkThreadMessageJobPayloadSchema,
   TRIGGER_TICKET_DISPATCH_TOPIC,
   TriggerTicketDispatchJobPayloadSchema,
-  type AuthorizedActionContext,
   type StandingPolicyHostProfile,
   type TaskEventOrigin,
 } from '@nessie/schemas'
-import { createProjectTask, moveProjectTaskToColumn } from '@nessie/team-admin'
+import { captureScheduledLaunchOrigin, createProjectTask, moveProjectTaskToColumn } from '@nessie/team-admin'
 
 import { dispatchTicketThreadMessage } from '../../src/control/ticket-thread-message-dispatch.js'
 import { dispatchTicketEvent } from '../../src/control/ticket-trigger-dispatch.js'
@@ -54,6 +54,7 @@ export const seedTicketWork = async (prisma: PrismaClient, options: TicketWorkSe
   // Only the editor is in the project, so only the editor can edit its board.
   await prisma.projectMember.create({ data: { projectId: project.id, userId: editor!.id } })
   const team = await prisma.team.create({ data: { name: `Engineering ${suffix}`, projectId: project.id } })
+  await prisma.teamMember.create({ data: { teamId: team.id, userId: editor!.id } })
   const board = await prisma.board.create({
     data: { projectId: project.id, organizationId: organization.id, name: 'Engineering', isDefault: true, position: 0 },
   })
@@ -91,6 +92,13 @@ export const seedTicketWork = async (prisma: PrismaClient, options: TicketWorkSe
     : options.instructions ?? {
         general: 'Read the ticket, then comment what you will do. Say hello on pickup. Answer changes on the ticket.',
       }
+  const actorContext = await prepareLocalFixtureActor(prisma, {
+    actor: { actorId: editor!.id, actorType: 'user', roles: ['member'] },
+    actionContext: { requestId: randomUUID(), teamId: team.id },
+    tenant: { organizationId: organization.id, teamId: team.id },
+  })
+  const capture = captureScheduledLaunchOrigin({ actorContext, ledgerSigningConfigured: false })
+  if (capture.kind !== 'captured') throw new Error('The fixture needs its actual selected-team editor')
   const trigger = await prisma.agentTrigger.create({
     data: {
       agentId: agent.id,
@@ -109,6 +117,7 @@ export const seedTicketWork = async (prisma: PrismaClient, options: TicketWorkSe
         limits: { wakesPerTicket: options.wakesPerTicket ?? 30, startsPerDay: options.startsPerDay ?? 20 },
         ...(instructions ? { instructions } : {}),
         authorUserId: editor!.id,
+        authorizerOrigin: capture.launchOrigin,
       },
     },
   })
@@ -118,11 +127,6 @@ export const seedTicketWork = async (prisma: PrismaClient, options: TicketWorkSe
         teamId: team.id, triggerId: trigger.id,
       })
     : null
-  const actorContext = {
-    actor: { actorId: editor!.id, actorType: 'user', roles: ['member'] },
-    actionContext: { requestId: randomUUID() },
-    tenant: { organizationId: organization.id, teamId: team.id },
-  } as unknown as AuthorizedActionContext
   return {
     organizationId: organization.id,
     projectId: project.id,
@@ -151,7 +155,8 @@ export type TicketWorkSeed = Awaited<ReturnType<typeof seedTicketWork>>
 
 const grantMachineAccess = async (
   prisma: PrismaClient,
-  input: { agentId: string; authorUserId: string; organizationId: string; projectId: string; teamId: string; triggerId: string },
+  input: { agentId: string; authorUserId: string; organizationId: string; projectId: string;
+    teamId: string; triggerId: string },
 ): Promise<string> => {
   const executor = await prisma.executor.create({
     data: {
@@ -232,9 +237,11 @@ export const drainTicketJobs = async (prisma: PrismaClient, s: TicketWorkSeed, s
     if (seen.has(job.id)) continue
     seen.add(job.id)
     if (job.topic === TRIGGER_TICKET_DISPATCH_TOPIC) {
-      await dispatchTicketEvent(prisma, TriggerTicketDispatchJobPayloadSchema.parse(job.payload))
+      await dispatchTicketEvent(prisma, TriggerTicketDispatchJobPayloadSchema.parse(job.payload),
+        { humanAuthorityAdmission: localFixtureAdmission(prisma) })
     } else {
-      await dispatchTicketThreadMessage(prisma, TicketWorkThreadMessageJobPayloadSchema.parse(job.payload))
+      await dispatchTicketThreadMessage(prisma, TicketWorkThreadMessageJobPayloadSchema.parse(job.payload),
+        { humanAuthorityAdmission: localFixtureAdmission(prisma) })
     }
   }
 }

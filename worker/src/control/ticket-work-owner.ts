@@ -23,7 +23,6 @@ export const prepareTicketWorkOwner = async <T extends {
   const organization = await prisma.organization.findUnique({ where: { id: trigger.organizationId },
     select: { externalOrgId: true } })
   if (!organization) throw denied()
-  if (!organization.externalOrgId) return trigger
   const work = input.workId ? await prisma.agentTicketWork.findFirst({ where: { id: input.workId,
     organizationId: trigger.organizationId, agentId: trigger.agentId, triggerId: trigger.id },
   select: { ownerOrigin: true } }) : null
@@ -39,6 +38,8 @@ export const prepareTicketWorkOwner = async <T extends {
   if (prepared.decision.status === 'unavailable') throw new HumanAuthorityDeferredError('unavailable')
   if (prepared.decision.status !== 'allowed' || !prepared.grant) throw denied()
   const admitted = { ...trigger, ownerOrigin: origin.data, ownerGrant: prepared.grant }
+  if (!organization.externalOrgId && prepared.decision.entitlements.kind === 'local') return admitted
+  if (prepared.decision.entitlements.kind !== 'uoa') throw denied()
   try {
     return { ...admitted, ownerPeople: await readTicketAuthorizerPeople(prisma, admitted, admission) }
   } catch (error) {
@@ -55,7 +56,6 @@ export const consumeTicketWorkOwner = async (
   const organization = await tx.organization.findUnique({ where: { id: trigger.organizationId },
     select: { externalOrgId: true } })
   if (!organization) throw denied()
-  if (!organization.externalOrgId) return
   const work = workId ? await tx.agentTicketWork.findFirst({ where: { id: workId,
     organizationId: trigger.organizationId, agentId: trigger.agentId, triggerId: trigger.id },
   select: { ownerOrigin: true } }) : null
@@ -72,8 +72,21 @@ export const consumeTicketWorkOwner = async (
   if (decision.status === 'expired' || decision.status === 'unavailable') {
     throw new HumanAuthorityDeferredError('unavailable')
   }
-  if (decision.status !== 'allowed' || decision.entitlements.kind !== 'uoa') throw denied()
+  if (decision.status !== 'allowed') throw denied()
+  let organizationAdmin: boolean
+  if (decision.entitlements.kind === 'uoa') organizationAdmin = isAdminRole(decision.entitlements.organizationRole)
+  else {
+    if (organization.externalOrgId) throw denied()
+    const member = await tx.organizationMember.findUnique({ where: { organizationId_userId: {
+      organizationId: trigger.organizationId, userId: origin.data.userId } },
+    select: { role: true, deactivatedAt: true } })
+    if (!member || !member.role || member.deactivatedAt || !await tx.teamMember.findUnique({
+      where: { teamId_userId: { teamId: origin.data.teamId, userId: origin.data.userId } },
+      select: { userId: true },
+    })) throw denied()
+    organizationAdmin = isAdminRole(member.role)
+  }
   if (!await canMemberEditProjectBoards(tx, { organizationId: trigger.organizationId, projectId,
     userId: origin.data.userId, teamId: origin.data.teamId, liveEntitlements: decision.entitlements,
-    isOrganizationAdmin: isAdminRole(decision.entitlements.organizationRole) })) throw denied()
+    isOrganizationAdmin: organizationAdmin })) throw denied()
 }
