@@ -91,6 +91,25 @@ databaseTest('saved sources consume their own original app receipt with no copie
     threadId: thread.id, role: 'assistant', content: `Shared product result ${index}`,
     basisScopes: { create: { organizationId: organization.id, scopeType: 'project', scopeId: project.id } },
   } })))
+  for (const context of [{ agentCredentialId: randomUUID() }, { agentId: randomUUID() }]) {
+    await assert.rejects(grantMessageDisclosure(prisma, { organizationId: organization.id,
+      userId: user.id, messageId: messages[0]!.id, expectedContent: messages[0]!.content,
+      sourceActor: { ...prepared.actorContext!,
+        actionContext: { ...prepared.actorContext!.actionContext, ...context } },
+    }), (error: unknown) => error instanceof Error && 'code' in error
+      && error.code === 'DISCLOSURE_GRANT_NOT_ENTITLED')
+  }
+  const siblingProject = await prisma.project.create({ data: { organizationId: organization.id, name: 'Sibling' } })
+  const siblingTeam = await prisma.team.create({ data: { projectId: siblingProject.id,
+    externalOrgId: organization.externalOrgId, externalTeamId: randomUUID(), name: null } })
+  const siblingRoom = await prisma.channel.create({ data: { organizationId: organization.id, teamId: siblingTeam.id,
+    projectId: siblingProject.id, type: 'standard', visibility: 'public',
+    label: 'Sibling room', slug: `sibling-${randomUUID()}` } })
+  await assert.rejects(grantMessageDisclosure(prisma, { organizationId: organization.id,
+    userId: user.id, messageId: messages[0]!.id, expectedContent: messages[0]!.content,
+    sourceActor: prepared.actorContext, audienceKind: 'channel', audienceId: siblingRoom.id,
+  }), (error: unknown) => error instanceof Error && 'code' in error
+    && error.code === 'DISCLOSURE_AUDIENCE_NOT_FOUND')
   for (const [index, message] of messages.slice(0, 2).entries()) await grantMessageDisclosure(prisma, {
     organizationId: organization.id, userId: user.id, messageId: message.id, expectedContent: message.content,
     sourceActor: index === 0 ? prepared.actorContext : reader.actorContext,

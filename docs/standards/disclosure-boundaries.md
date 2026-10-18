@@ -20,6 +20,10 @@ actual sharer, followed by the recipient's product project/channel grants. It
 never authenticates as the recipient or reads a copied local profile to decide
 membership. Unbound local installations retain their own membership checks.
 
+Manual disclosure approval requires a person: a paired agent credential or an
+agent acting for a person cannot approve it. A destination room must belong to
+the source room's selected team, including when the person belongs to both teams.
+
 The focused `test:disclosure-authority` gate is listed in
 [focused gates](../testing/focused-gates.md). SSO rollout remains held until its
 integrated API/worker reads and reviewed canonical cutover have passed.

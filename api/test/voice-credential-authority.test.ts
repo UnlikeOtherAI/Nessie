@@ -133,7 +133,7 @@ dbTest('live UOA roles and selected-team membership control a bound credential',
 dbTest('unbound local pairing and rotation do not contact UOA', async () => {
   await withVoiceCredentialSeed(async (prisma, seeded) => {
     const minted = await mintVoiceDeviceCredential(prisma,
-        { ...seeded, tokenVersion: 0, uoaIdentity: identity }, async () => allowed)
+        { ...seeded, tokenVersion: 0 }, async () => { throw new Error('local pairing must not call UOA') })
     const rotated = await rotateVoiceDeviceCredential(prisma, minted.credential,
       async () => allowed)
     const verified = await verifyVoiceDeviceCredential(prisma, rotated.token,

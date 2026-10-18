@@ -1,7 +1,7 @@
 import { Prisma, type PrismaClient } from '@prisma/client'
 import { captureActorAuthorityReference, type AuthorizedActionContext, type UoaSessionIdentity } from '@nessie/schemas'
 import { captureSavedActorAuthority } from './saved-actor-authority.js'
-import { resolveChannelOwningTeamId } from '@nessie/db'
+import { channelInTeamWhere, resolveChannelOwningTeamId } from '@nessie/db'
 import {
   resolveGrantedDisclosureScopeKeys,
   resolveDisclosureViewer,
@@ -53,6 +53,8 @@ export const canGrantDisclosure = async (
     userId: string
   },
 ): Promise<boolean> => {
+  if (input.sourceActor && (input.sourceActor.actor.actorType !== 'user'
+    || input.sourceActor.actionContext.agentId || input.sourceActor.actionContext.agentCredentialId)) return false
   if (input.basis.length === 0) {
     return false
   }
@@ -301,6 +303,9 @@ export const grantMessageDisclosure = async (
     const audienceKind = input.audienceKind ?? 'channel'
     const expiresAt = expiryForDuration(duration, new Date())
     const audienceId = input.audienceId ?? message.thread.channelId
+    const audienceTeamId = await resolveChannelOwningTeamId(tx, {
+      channelId: message.thread.channelId, organizationId: input.organizationId,
+    })
 
     // The audience was accepted as any uuid. A share is only as bounded as the
     // audience it names, so an unchecked one lets a granter widen a
@@ -322,6 +327,7 @@ export const grantMessageDisclosure = async (
         where: {
           id: audienceId,
           organizationId: input.organizationId,
+          ...channelInTeamWhere(audienceTeamId ?? ''),
           OR: [
             { visibility: 'public' },
             { members: { some: { userId: input.userId } } },
