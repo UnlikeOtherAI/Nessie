@@ -2,14 +2,28 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 
 import type { PrismaClient } from '@prisma/client'
-import type { RunExecuteJobPayload } from '@nessie/schemas'
+import { RunExecuteJobPayloadSchema, captureActorAuthorityReference } from '@nessie/schemas'
 import { loadRunContext } from './lifecycle.js'
+
+const contextPayload = RunExecuteJobPayloadSchema.parse({
+  runId: '00000000-0000-4000-8000-00000000006c', taskId: '00000000-0000-4000-8000-00000000006d',
+  agentId: '00000000-0000-4000-8000-000000000067', threadId: '00000000-0000-4000-8000-00000000006a',
+  messageId: '00000000-0000-4000-8000-000000000070',
+  actorContext: { actor: { actorType: 'user', actorId: '00000000-0000-4000-8000-000000000071', roles: ['member'] },
+    tenant: { organizationId: '00000000-0000-4000-8000-000000000065', teamId: '00000000-0000-4000-8000-000000000066' },
+    actionContext: { requestId: 'captured-context-reader' } },
+})
 
 // Core-instruction admission runs inside `loadRunContext`: these fixtures are
 // code-managed agents, so their read-only projected files bypass tenant core
 // mappings and record an empty durable snapshot. These suites cover bindings
 // and mailboxes only.
 const coreDocumentAdmissionDelegates = {
+  // Context projection reads the run's captured source; it does not prepare a new execution grant.
+  $queryRaw: async (query: { values: unknown[] }) => {
+    assert.deepEqual(query.values, [contextPayload.runId, contextPayload.actorContext.tenant.organizationId])
+    return [{ authorization_origin: captureActorAuthorityReference(contextPayload.actorContext) }]
+  },
   agentCoreDocument: { findMany: async () => [] },
   agentCoreDocumentMigration: { findUnique: async () => null },
   runCoreDocumentSnapshot: {
@@ -29,7 +43,7 @@ test('loadRunContext resolves channel bindings once', async () => {
     agentBinding: {
       findMany: async (args: unknown) => {
         bindingQueries.push(args)
-        return [{ agentId: 'agent-1' }, { agentId: 'agent-2' }]
+        return [{ agentId: '00000000-0000-4000-8000-000000000067' }, { agentId: '00000000-0000-4000-8000-000000000068' }]
       },
     },
     emailConversation: { findUnique: async () => null },
@@ -42,7 +56,7 @@ test('loadRunContext resolves channel bindings once', async () => {
           agentKind: 'shared',
           effort: 'medium',
           executionMode: 'inference',
-          id: 'agent-1',
+          id: '00000000-0000-4000-8000-000000000067',
           model: null,
           name: 'Writer',
           parentAgentId: null,
@@ -52,19 +66,19 @@ test('loadRunContext resolves channel bindings once', async () => {
           systemPrompt: null,
         },
         createdAt: new Date('2026-08-31T00:00:00.000Z'),
-        id: 'run-1',
+        id: '00000000-0000-4000-8000-00000000006c',
         replyPlacement: null,
-        tasks: [{ id: 'task-1' }],
+        tasks: [{ id: '00000000-0000-4000-8000-00000000006d' }],
         thread: {
           channel: {
-            id: 'channel-1',
-            organizationId: 'org-1',
-            project: { channelRoot: false, teamId: 'team-1', teams: [] },
-            projectId: 'project-1',
+            id: '00000000-0000-4000-8000-000000000069',
+            organizationId: '00000000-0000-4000-8000-000000000065',
+            project: { channelRoot: false, teamId: '00000000-0000-4000-8000-000000000066', teams: [] },
+            projectId: '00000000-0000-4000-8000-00000000006b',
             systemChannelType: null,
-            teamId: 'team-1',
+            teamId: '00000000-0000-4000-8000-000000000066',
           },
-          id: 'thread-1',
+          id: '00000000-0000-4000-8000-00000000006a',
         },
       }),
     },
@@ -72,22 +86,22 @@ test('loadRunContext resolves channel bindings once', async () => {
 
   const context = await loadRunContext(
     prisma,
-    { runId: 'run-1', taskId: 'task-1' } as RunExecuteJobPayload,
+    contextPayload,
   )
 
-  assert.deepEqual(context?.boundAgentIds, ['agent-1', 'agent-2'])
+  assert.deepEqual(context?.boundAgentIds, ['00000000-0000-4000-8000-000000000067', '00000000-0000-4000-8000-000000000068'])
   assert.equal(context?.commsConversationId, 'comms-conversation-1', 'a Clients agent thread knows its conversation')
   assert.equal(context?.websiteChatAnswerSpaceIds, null, 'only a customer\'s wake can be a website visitor\'s')
   assert.deepEqual(bindingQueries, [{
     select: { agentId: true },
-    where: { channelId: 'channel-1' },
+    where: { channelId: '00000000-0000-4000-8000-000000000069' },
   }])
 
 })
 
 test('loadRunContext carries the mailbox when the thread is an email conversation', async () => {
   const prisma = {
-    agentBinding: { findMany: async () => [{ agentId: 'agent-1' }] },
+    agentBinding: { findMany: async () => [{ agentId: '00000000-0000-4000-8000-000000000067' }] },
     // The one indexed lookup that makes reading a mailbox's own correspondence
     // unprivileged in its own operations room. Without it on the context, the
     // disclosure gate would restrict every email reply against its own thread.
@@ -103,7 +117,7 @@ test('loadRunContext carries the mailbox when the thread is an email conversatio
           agentKind: 'shared',
           effort: 'medium',
           executionMode: 'inference',
-          id: 'agent-1',
+          id: '00000000-0000-4000-8000-000000000067',
           model: null,
           name: 'Support',
           parentAgentId: null,
@@ -113,19 +127,19 @@ test('loadRunContext carries the mailbox when the thread is an email conversatio
           systemPrompt: null,
         },
         createdAt: new Date('2026-09-02T00:00:00.000Z'),
-        id: 'run-1',
+        id: '00000000-0000-4000-8000-00000000006c',
         replyPlacement: null,
-        tasks: [{ id: 'task-1' }],
+        tasks: [{ id: '00000000-0000-4000-8000-00000000006d' }],
         thread: {
           channel: {
-            id: 'channel-1',
-            organizationId: 'org-1',
-            project: { channelRoot: false, teamId: 'team-1', teams: [] },
-            projectId: 'project-1',
+            id: '00000000-0000-4000-8000-000000000069',
+            organizationId: '00000000-0000-4000-8000-000000000065',
+            project: { channelRoot: false, teamId: '00000000-0000-4000-8000-000000000066', teams: [] },
+            projectId: '00000000-0000-4000-8000-00000000006b',
             systemChannelType: 'agent_email',
-            teamId: 'team-1',
+            teamId: '00000000-0000-4000-8000-000000000066',
           },
-          id: 'thread-1',
+          id: '00000000-0000-4000-8000-00000000006a',
         },
       }),
     },
@@ -133,7 +147,7 @@ test('loadRunContext carries the mailbox when the thread is an email conversatio
 
   const context = await loadRunContext(
     prisma,
-    { runId: 'run-1', taskId: 'task-1' } as RunExecuteJobPayload,
+    contextPayload,
   )
 
   assert.equal(context?.emailMailboxId, 'mailbox-1')
@@ -153,7 +167,7 @@ test('an ordinary thread carries no mailbox, so nothing extra is implied', async
           agentKind: 'shared',
           effort: 'medium',
           executionMode: 'inference',
-          id: 'agent-1',
+          id: '00000000-0000-4000-8000-000000000067',
           model: null,
           name: 'Writer',
           parentAgentId: null,
@@ -163,19 +177,19 @@ test('an ordinary thread carries no mailbox, so nothing extra is implied', async
           systemPrompt: null,
         },
         createdAt: new Date('2026-09-02T00:00:00.000Z'),
-        id: 'run-1',
+        id: '00000000-0000-4000-8000-00000000006c',
         replyPlacement: null,
-        tasks: [{ id: 'task-1' }],
+        tasks: [{ id: '00000000-0000-4000-8000-00000000006d' }],
         thread: {
           channel: {
-            id: 'channel-1',
-            organizationId: 'org-1',
-            project: { channelRoot: false, teamId: 'team-1', teams: [] },
-            projectId: 'project-1',
+            id: '00000000-0000-4000-8000-000000000069',
+            organizationId: '00000000-0000-4000-8000-000000000065',
+            project: { channelRoot: false, teamId: '00000000-0000-4000-8000-000000000066', teams: [] },
+            projectId: '00000000-0000-4000-8000-00000000006b',
             systemChannelType: null,
-            teamId: 'team-1',
+            teamId: '00000000-0000-4000-8000-000000000066',
           },
-          id: 'thread-1',
+          id: '00000000-0000-4000-8000-00000000006a',
         },
       }),
     },
@@ -183,7 +197,7 @@ test('an ordinary thread carries no mailbox, so nothing extra is implied', async
 
   const context = await loadRunContext(
     prisma,
-    { runId: 'run-1', taskId: 'task-1' } as RunExecuteJobPayload,
+    contextPayload,
   )
 
   assert.equal(context?.emailMailboxId, null)
