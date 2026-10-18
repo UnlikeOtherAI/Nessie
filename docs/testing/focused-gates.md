@@ -358,3 +358,5 @@ refuses an unidentifiable ownership recipient, and checks public contact/signup
 forms and their embed previews using product-owned branding. It captures durable
 screenshots and checks overflow and browser errors. It never runs in CI.
 Private mailbox admission uses the existing API `test:private-mailboxes` gate.
+
+- UOA worker identity readers — `DATABASE_URL=… pnpm exec turbo run test:uoa-worker-readers test:enterprise-sso --filter=@nessie/worker`: original-proof app offers and handoffs, injected canonical person names, DeepCRM labels, card transcripts, and product-owned public form mail labels. Run against an isolated migrated database.
