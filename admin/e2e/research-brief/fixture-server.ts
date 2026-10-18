@@ -84,7 +84,7 @@ const agentsBrief = (): DeepWaterBriefView => {
   const brief = agentBrief()
   return agentVariant === 'sign-in'
     ? { ...brief, delivery: { blockedReason: 'requester_identity_changed', state: 'blocked' },
-      viewer: { ...brief.viewer, canRetryDelivery: true } }
+      viewer: { ...brief.viewer, canRetryDelivery: false } }
     : brief
 }
 

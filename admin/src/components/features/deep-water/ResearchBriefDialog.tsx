@@ -32,6 +32,7 @@ import { ResearchRunOutcome } from './ResearchRunOutcome'
  */
 
 export const ResearchBriefDialog = ({
+  freshForRunId,
   initialTopic,
   onClose,
   onCreated,
@@ -40,6 +41,7 @@ export const ResearchBriefDialog = ({
   runId,
   screenOrigin,
 }: {
+  freshForRunId?: string
   initialTopic: string
   onClose: () => void
   onCreated: (runId: string) => void
@@ -105,7 +107,8 @@ export const ResearchBriefDialog = ({
           </p>
         )
       }
-      return <ResearchBriefNewForm initialTopic={initialTopic} onCreated={onCreated} origin={origin} />
+      return <ResearchBriefNewForm freshForRunId={freshForRunId}
+        initialTopic={initialTopic} onCreated={onCreated} origin={origin} />
     }
     if (brief && me) {
       return <BriefWorkspace brief={brief} meUserId={me.user.id} onStartAgain={onStartAgain} shownIn={shownIn} />
