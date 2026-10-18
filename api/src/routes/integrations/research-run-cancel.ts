@@ -187,7 +187,7 @@ export const registerResearchRunCancelRoute = (
         acceptedAt: new Date().toISOString(),
         actor: { userId: viewer.userId, role: acting.role, identity: input.identity },
         action: { kind: 'cancel' },
-      })
+      }, input.actorContext)
       // The replay check above ran under the run's row lock, which every
       // acceptance of it takes, so a key that appeared since is a broken
       // invariant, not a replay.
@@ -224,7 +224,7 @@ export const registerResearchRunCancelRoute = (
       if (unopened === 'not_cancellable') throw NOT_CANCELLABLE
       if (!identity) throw notReady('account_not_linked')
       return beginDeepWaterPersonAction(tx, {
-        job: { ...target, actionId, actor: { userId: viewer.userId, role: acting.role, identity }, action: { kind: 'cancel' } },
+        job: { ...target, actionId, sourceActor: input.actorContext, actor: { userId: viewer.userId, role: acting.role, identity }, action: { kind: 'cancel' } },
         precondition: (locked) => {
           if (!OPEN_STATUSES.has(locked.status)) throw NOT_CANCELLABLE
         },

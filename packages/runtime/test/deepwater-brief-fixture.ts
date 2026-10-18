@@ -4,6 +4,8 @@ import { PrismaClient } from '@prisma/client'
 import {
   LedgerScopeBriefSchema,
   type DeepWaterBriefInput,
+  type AuthorizedActionContext,
+  parseOrganizationId, parseTeamId, parseUserId,
   type DeepWaterRequesterIdentity,
   type LedgerScopeBrief,
 } from '@nessie/schemas'
@@ -38,6 +40,7 @@ export type BriefFixture = {
     originRun: string
     connector: string
   }
+  sourceActor: AuthorizedActionContext
   identity: DeepWaterRequesterIdentity
   cleanup: () => Promise<void>
 }
@@ -94,6 +97,10 @@ export const seedBriefFixture = async (): Promise<BriefFixture> => {
       [userId, `${userId}@briefs.test`],
     )
   }
+  for (const userId of [ids.requester, ids.member]) {
+    await prisma.organizationMember.create({ data: { organizationId: ids.organization, userId, role: 'member' } })
+    await prisma.teamMember.create({ data: { teamId: ids.team, userId, role: 'member' } })
+  }
   await pool.query(
     `INSERT INTO agents (id, name, organization_id, team_id, project_id, updated_at)
      VALUES ($1, 'Research agent', $2, $3, $4, now())`,
@@ -116,6 +123,9 @@ export const seedBriefFixture = async (): Promise<BriefFixture> => {
     pool,
     prisma,
     ids,
+    sourceActor: { actor: { actorId: ids.requester, actorType: 'user', roles: [] },
+      tenant: { organizationId: parseOrganizationId(ids.organization), teamId: parseTeamId(ids.team) },
+      actionContext: { requestId: randomUUID(), effectiveUserId: parseUserId(ids.requester) } },
     identity: {
       subject: `uoa|${ids.requester}`,
       organizationId: `uoa-org-${ids.organization}`,
@@ -158,6 +168,7 @@ export const insertBrief = (
     channelId: fixture.ids.channel,
     threadId: fixture.ids.thread,
     identity: fixture.identity,
+    sourceActor: fixture.sourceActor,
     input: briefInput(),
     sourceScopes: [{ scopeType: 'channel', scopeId: fixture.ids.channel }],
     disclosureSources: [{ sourceChannelId: fixture.ids.channel, sourceAuthorUserId: fixture.ids.requester }],

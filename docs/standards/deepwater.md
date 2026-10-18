@@ -322,11 +322,23 @@ worker and card are built on them.
   consumed sources. Every content-bearing agent call unions its run's sink in
   with `unionDeepWaterRunSources` under the row lock, which never removes or
   reorders an entry.
-- **Stable UOA ids only.** `uoa_identity` is `{subject, organizationId, teamId,
-  tokenVersion}` — never an email or a name. `refreshDeepWaterRunIdentity`
-  renews it from a live action by the same subject, organisation and team, never
-  to an older epoch, and clears a `requester_identity_changed` block in the same
-  statement.
+- **Original authority is immutable.** `authority_actor_context` captures the
+  actual admitted creator with `captureHumanAuthorityReference` in the creation
+  transaction. It contains stable references, never profiles or receipts. The
+  database refuses later replacement, including filling historical missing
+  references. `uoa_identity` remains the four-field Ledger address; it cannot
+  supply custody or mint a UOA credential. Local protocol fixtures may use inert
+  addressing, but bound execution requires the original encrypted assurance.
+  Every watch, report import, wake and Ledger dispatch prepares that same
+  captured actor through the application's admission factory before locks, then
+  consumes its opaque authority under the exact run/source lock. Knowledge
+  destination and page writes consume it in their own write transactions.
+  An outage retries the same original; withdrawal holds the research and directs
+  the person to a new blank brief. A later login never adopts old work.
+  Queued person actions additionally capture their actual actor in the server's
+  `deep_water.brief.action` payload. An owner's cancel uses the owner's own
+  original proof and current canonical management entitlement, independently
+  from the requester. Legacy actions without that source are held.
 - **One research, one run.** A Ledger research id binds to at most one product
   run (partial unique index on `(product_slug, external_run_id)`). It attaches
   once, from whichever Ledger read names it first — a tool's ack or the watch —

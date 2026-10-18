@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
+import { mock } from 'node:test'
 
 import { QueueRetryAfterError } from '@nessie/runtime'
 
@@ -38,7 +39,7 @@ withActionFixture('opening a brief sends the brief as opened, as the person, and
   assert.equal(signed?.agentKind, null)
   assert.equal(signed?.userId, fixture.ids.requester)
   assert.equal(signed?.runId, run.id)
-  assert.deepEqual(signed?.uoaIdentity, fixture.identity)
+  assert.equal(signed?.uoaIdentity, undefined, 'local protocol addressing supplies no UOA custody')
 
   const after = await fixture.read(run.id)
   assert.equal(after.status, 'drafting')
@@ -83,13 +84,8 @@ withActionFixture('a terminal opening answer delivers its failure without waitin
   assert.equal(after.launchedAt, null)
 })
 
-withActionFixture('a reply sends its edits in Ledger\'s words and renews the requester\'s sign-in', async (fixture) => {
+withActionFixture('a reply sends its edits without replacing the original source', async (fixture) => {
   const { run, rs } = await fixture.openBrief()
-  // The watch stopped on a changed sign-in; the person acting again is the remedy.
-  await fixture.prisma.productIntegrationRun.update({
-    where: { id: run.id },
-    data: { deliveryBlockedReason: 'requester_identity_changed' },
-  })
   const renewed = { ...fixture.identity, tokenVersion: fixture.identity.tokenVersion + 1 }
   const reply = await fixture.begin(run, {
     kind: 'reply',
@@ -118,7 +114,7 @@ withActionFixture('a reply sends its edits in Ledger\'s words and renews the req
   const after = await fixture.read(run.id)
   assert.equal(after.scopeState?.pendingAction?.turnId, turnId)
   assert.equal(after.scopeState?.brief?.revision, 2)
-  assert.deepEqual(after.uoaIdentity, renewed)
+  assert.deepEqual(after.uoaIdentity, fixture.identity)
   assert.equal(after.deliveryBlockedReason, null)
 })
 
@@ -147,7 +143,9 @@ withActionFixture('an unreachable Ledger is retried with the same call, for 30 m
   assert.equal(reply.acceptedAt, (await fixture.read(run.id)).scopeState?.pendingAction?.since)
 
   // The action was accepted more than 30 minutes ago: it ends, and nothing is sent.
-  await fixture.perform({ ...reply, acceptedAt: new Date(Date.now() - 31 * 60_000).toISOString() })
+  const now = Date.now()
+  const clock = mock.method(Date, 'now', () => now + 31 * 60_000)
+  try { await fixture.perform(reply) } finally { clock.mock.restore() }
   assert.equal(fixture.ledger.calls.length, 2)
   assert.equal((await fixture.read(run.id)).scopeState?.pendingAction?.error?.code, 'unavailable')
 })

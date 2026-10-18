@@ -350,6 +350,7 @@ export const startWorker = async (
   // Catches only what a lost notification left behind; never the pace of a job.
   const queueReconcileSweep = startQueueReconcileSweep(() => queueProvider.reconcile())
   const deepWater = startDeepWaterWorker({
+    humanAuthorityAdmission,
     abortSignal: abortController.signal,
     embeddingModel: modelClient.embeddingModel ?? null,
     fileService,

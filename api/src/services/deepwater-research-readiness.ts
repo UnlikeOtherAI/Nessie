@@ -48,7 +48,8 @@ export const resolveDeepWaterRequesterIdentity = async (
   }
   const linked = await loadUoaProductIdentity(prisma, attribution, DEEP_WATER_PRODUCT_SLUG)
   if (!linked || !await activeTeamMatchesAttribution(prisma, attribution, linked)) return null
-  const parsed = DeepWaterRequesterIdentitySchema.safeParse(linked)
+  const parsed = DeepWaterRequesterIdentitySchema.safeParse({ subject: linked.subject,
+    organizationId: linked.organizationId, teamId: linked.teamId, tokenVersion: linked.tokenVersion })
   return parsed.success ? parsed.data : null
 }
 

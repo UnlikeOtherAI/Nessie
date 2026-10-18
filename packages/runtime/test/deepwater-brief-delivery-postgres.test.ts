@@ -188,7 +188,7 @@ withFixture('an artifact receipt keeps the first attachment and the result messa
   assert.equal((await read(fixture, run.id))?.resultMessageId, messageId)
 })
 
-withFixture('the captured identity is renewed only by the same person, never to an older epoch', async (fixture) => {
+withFixture('the captured identity cannot be replaced or unblocked by a later sign-in', async (fixture) => {
   const { run } = await insertBrief(fixture)
   const refresh = (overrides: Partial<typeof fixture.identity>) =>
     fixture.prisma.$transaction((tx) => refreshDeepWaterRunIdentity(tx, {
@@ -203,11 +203,11 @@ withFixture('the captured identity is renewed only by the same person, never to 
   await fixture.prisma.$transaction((tx) => blockDeepWaterDelivery(tx, {
     organizationId: fixture.ids.organization, runId: run.id, reason: 'requester_identity_changed',
   }))
-  assert.deepEqual(await refresh({ tokenVersion: 4 }), { refreshed: true, unblocked: true })
+  assert.deepEqual(await refresh({ tokenVersion: 4 }), { refreshed: false, unblocked: false })
   const stored = await read(fixture, run.id)
-  assert.equal(stored?.uoaIdentity?.tokenVersion, 4)
-  assert.equal(stored?.deliveryBlockedReason, null)
-  assert.deepEqual(await refresh({ tokenVersion: 4 }), { refreshed: true, unblocked: false })
+  assert.equal(stored?.uoaIdentity?.tokenVersion, fixture.identity.tokenVersion)
+  assert.equal(stored?.deliveryBlockedReason, 'requester_identity_changed')
+  assert.deepEqual(await refresh({ tokenVersion: 4 }), { refreshed: false, unblocked: false })
 
   assert.equal(mayRefreshDeepWaterIdentity(fixture.identity, { ...fixture.identity, tokenVersion: 3 }), true)
   assert.equal(mayRefreshDeepWaterIdentity(fixture.identity, { ...fixture.identity, organizationId: 'x' }), false)
@@ -218,7 +218,8 @@ withFixture('one person action is in flight at a time, enqueued with it; a cance
   const actor = { userId: fixture.ids.requester, role: 'requester' as const, identity: fixture.identity }
   const begin = (actionId: string, action: { kind: 'reply'; message: string } | { kind: 'cancel' }) =>
     fixture.prisma.$transaction((tx) => beginDeepWaterPersonAction(tx, {
-      job: { organizationId: fixture.ids.organization, runId: run.id, actionId, actor, action },
+      job: { organizationId: fixture.ids.organization, runId: run.id, actionId, actor, action,
+        sourceActor: fixture.sourceActor },
     }))
 
   // The opening scope_start is still in flight.
@@ -258,7 +259,8 @@ withFixture('an action id is carried out once: a replay after it settled re-arms
   const actor = { userId: fixture.ids.requester, role: 'requester' as const, identity: fixture.identity }
   const begin = (actionId: string, action: { kind: 'reply'; message: string } | { kind: 'cancel' }) =>
     fixture.prisma.$transaction((tx) => beginDeepWaterPersonAction(tx, {
-      job: { organizationId: fixture.ids.organization, runId: run.id, actionId, actor, action },
+      job: { organizationId: fixture.ids.organization, runId: run.id, actionId, actor, action,
+        sourceActor: fixture.sourceActor },
     }))
   const settle = (actionId: string, errorCode: 'rejected' | null) =>
     fixture.prisma.$transaction((tx) => settleDeepWaterPersonAction(tx, {
@@ -304,6 +306,7 @@ withFixture('a retry whose first response was lost is a replay, whatever the bri
         runId: run.id,
         actionId,
         actor,
+        sourceActor: fixture.sourceActor,
         action: { kind: 'reply', message: 'Focus on the UK' },
       },
       ...(precondition ? { precondition } : {}),

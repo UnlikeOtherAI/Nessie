@@ -74,6 +74,7 @@ export type DeepWaterBriefRun = {
   principalUserId: string | null
   /** Null only for legacy launcher rows (the CHECK pins it to `scopeState`). */
   uoaIdentity: DeepWaterRequesterIdentity | null
+  authorityActorContext: Prisma.JsonValue | null
   scopeState: DeepWaterScopeState | null
   input: DeepWaterBriefInput | null
   /** Null on a brief; set on a launcher run from before research briefs. */
@@ -152,6 +153,7 @@ export const toDeepWaterBriefRun = (row: ProductIntegrationRun): DeepWaterBriefR
   originRunId: row.originRunId,
   originToolCallId: row.originToolCallId,
   principalUserId: row.principalUserId,
+  authorityActorContext: row.authorityActorContext,
   uoaIdentity: row.uoaIdentity === null ? null : DeepWaterRequesterIdentitySchema.parse(row.uoaIdentity),
   scopeState: row.scopeJson === null ? null : DeepWaterScopeStateSchema.parse(row.scopeJson),
   input: parseBriefInput(row),

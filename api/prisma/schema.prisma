@@ -2019,6 +2019,8 @@ model ProductIntegrationRun {
   principalUserId       String?   @map("principal_user_id") @db.Uuid
   /// `{subject, organizationId, teamId, tokenVersion}` only — stable UOA ids, never profile fields.
   uoaIdentity           Json?     @map("uoa_identity")
+  /// Immutable actual authorizer reference; absent legacy sources remain held.
+  authorityActorContext Json?     @map("authority_actor_context")
   /// Portable, never destination-subtracted consumed-source basis (BasisScope[]).
   sourceScopes          Json      @default("[]") @map("source_scopes")
   /// Private-conversation lineage (PrivateConversationSource[]).

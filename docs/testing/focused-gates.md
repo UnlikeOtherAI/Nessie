@@ -593,3 +593,10 @@ the enterprise and live identity reader gates.
 authorized inherited ticket goals and Kelpie terminal/wake recovery. Run through Turbo with an
 exported isolated `DATABASE_URL`; include the normal runtime/team-admin and owning API/worker builds
 after changing the preparation hook.
+
+DeepWater's original-source boundary runs through `test:deepwater-authority` on
+`@nessie/worker` with an isolated migrated `DATABASE_URL`. It exercises actual
+UOA custody and admission with zero local membership rows, immutable run
+references, source changes before consumption, knowledge provisioning rollback,
+and independent owner action capture. The broader protocol and recovery suite
+remains `test:deepwater-research` on runtime, MCP-manage, worker and API.
