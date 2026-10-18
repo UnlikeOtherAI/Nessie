@@ -600,3 +600,10 @@ UOA custody and admission with zero local membership rows, immutable run
 references, source changes before consumption, knowledge provisioning rollback,
 and independent owner action capture. The broader protocol and recovery suite
 remains `test:deepwater-research` on runtime, MCP-manage, worker and API.
+
+`@nessie/worker` `test:sso-continuation-authority` covers immutable stopped-run
+source/routing, original custody consumed under the effect transaction, busy-slot
+retry refusal, successor-login isolation, and configured/pure machine purposes.
+Run through Turbo with an isolated migrated `DATABASE_URL`; its PostgreSQL cases
+create no local UOA membership rows and assert that transactions perform no UOA HTTP.
+`test:sso-worker-origins` retains the broader queued-run consumer fixture family.

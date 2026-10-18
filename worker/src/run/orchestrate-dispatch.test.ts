@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
+import { createRunAuthorityFixture } from './run-authority.fixture.js'
 
 import { executeOrchestrateDecideJob, type OrchestrateDecideDeps } from './orchestrate.js'
 
@@ -17,13 +18,15 @@ const AGENT_ID = '00000000-0000-4000-8000-0000000001b6'
  */
 const oneOnOneRoom = () => {
   const runs: Array<Record<string, unknown>> = []
+  const authority = createRunAuthorityFixture(ORGANIZATION_ID)
   const tx = {
-    $queryRaw: async () => [{ default_run_credit_cap: null }],
-    $executeRaw: async () => 1,
+    $queryRaw: async (...args: unknown[]) => authority.query(...args) ?? [{ default_run_credit_cap: null }],
+    $executeRaw: async (...args: unknown[]) => authority.execute(...args) ?? 1,
     run: {
       findFirst: async () => null,
       create: async ({ data }: { data: Record<string, unknown> }) => {
         runs.push(data)
+        authority.register('00000000-0000-4000-8000-0000000001d1')
         return { agentId: AGENT_ID, id: '00000000-0000-4000-8000-0000000001d1', status: 'pending', threadId: THREAD_ID }
       },
     },
