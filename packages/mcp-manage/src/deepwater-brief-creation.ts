@@ -7,6 +7,7 @@ import {
   type DeepWaterBriefRunInsertResult,
 } from '@nessie/runtime'
 import type {
+  AuthorizedActionContext,
   DeepWaterBriefInput,
   DeepWaterDisclosureSource,
   DeepWaterRequesterIdentity,
@@ -71,6 +72,7 @@ type BriefRunCommon = {
   threadId: string
   /** The requester's live UOA identity, captured for every later read and wake. */
   identity: DeepWaterRequesterIdentity
+  sourceActor: AuthorizedActionContext
   input: DeepWaterBriefInput
 }
 
@@ -138,7 +140,7 @@ export const createPersonDeepWaterBrief = (
         acceptedAt: opening.since,
         actor: { userId: input.requestedByUserId, role: 'requester', identity: input.identity },
         action: { kind: 'scope_start' },
-      })
+      }, input.sourceActor)
     }
     return inserted
   })

@@ -6,6 +6,7 @@ import type { DeepWaterBriefRun } from '@nessie/runtime'
 import type { RunExecuteJobPayload } from '@nessie/schemas'
 
 import { drainPendingThreadMessages } from '../../src/run/thread-serialization.js'
+import { prepareDeepWaterSource } from '../../src/control/deepwater-source-authority.js'
 import { wakeDeepWaterAgent } from '../../src/control/deepwater-wake.js'
 import { researchId, seedWatchFixture, type WatchFixture } from './deep-water-watch-fixture.js'
 import { assertGlobalQueuesQuiet, runDatabaseTest } from './support.js'
@@ -51,8 +52,9 @@ withFixture('a wake an idle agent starts at once is its run\'s trigger, so a rep
   const { prisma, ids } = fixture
   const brief = await attachedAgentBrief(fixture)
   const turnId = brief.scopeState?.turn?.id ?? ''
+  const authority = (await prepareDeepWaterSource(fixture.deps, brief))!.sourceAuthority!.prepared
   const wake = () => prisma.$transaction((tx) =>
-    wakeDeepWaterAgent(tx, brief, { agentId: ids.agent, kind: 'turn', turnId, content: 'The planner answered.' }))
+    wakeDeepWaterAgent(tx, brief, { agentId: ids.agent, kind: 'turn', turnId, content: 'The planner answered.' }, authority))
 
   const first = await wake()
   assert.equal(first.kind, 'claimed')
@@ -99,8 +101,9 @@ withFixture('a Personal Assistant\'s wake waits behind its own person\'s run, ne
     const brief = await attachedAgentBrief(fixture)
     // The brief the assistant opened for the requester, in their presence here.
     const asAssistant: DeepWaterBriefRun = { ...brief, originAgentId: assistant.id, principalUserId: ids.requester }
+    const authority = (await prepareDeepWaterSource(fixture.deps, asAssistant))!.sourceAuthority!.prepared
     const wake = (turnId: string) => prisma.$transaction((tx) =>
-      wakeDeepWaterAgent(tx, asAssistant, { agentId: assistant.id, kind: 'turn', turnId, content: 'Answered.' }))
+      wakeDeepWaterAgent(tx, asAssistant, { agentId: assistant.id, kind: 'turn', turnId, content: 'Answered.' }, authority))
 
     const first = await wake(randomUUID())
     assert.equal(first.kind, 'claimed', 'the colleague\'s run is another person\'s slot')

@@ -63,7 +63,7 @@ const deepCrmEntry = async (app: Awaited<ReturnType<typeof routeApp>>['app']): P
 }
 
 withDeepCrmSeed('choosing DeepCRM provisions, projects and enables in one save; HubSpot turns it off', async (s) => {
-  const owner = actorFor(s, s.owner, { orgRole: 'owner', teamRole: 'owner' })
+  const owner = (await actorFor(s, s.owner, { orgRole: 'owner', teamRole: 'owner' }))
   const { app, deps, as } = routeApp(s, owner)
   const probe = scriptedProbe(async () => freshList())
   registerCommsCustomerAuthorityRoutes(app, deps, async () => '123456', {
@@ -138,7 +138,7 @@ withDeepCrmSeed('choosing DeepCRM provisions, projects and enables in one save; 
 })
 
 withDeepCrmSeed('a DeepCRM probe that fails leaves no authority and no instance', async (s) => {
-  const { app, deps } = routeApp(s, actorFor(s, s.owner, { orgRole: 'owner', teamRole: 'owner' }))
+  const { app, deps } = routeApp(s, (await actorFor(s, s.owner, { orgRole: 'owner', teamRole: 'owner' })))
   registerCommsCustomerAuthorityRoutes(app, deps, async () => '123456', {
     resolveProvider: preparedProvider,
     readTools: scriptedProbe(async () => {
@@ -163,7 +163,7 @@ withDeepCrmSeed('Refresh and Sync as me: the status matrix, the etag, and the pr
       objectType: 'person', displayNameAttribute: 'full_name',
     },
   })
-  const owner = actorFor(s, s.owner, { orgRole: 'owner', teamRole: 'owner' })
+  const owner = (await actorFor(s, s.owner, { orgRole: 'owner', teamRole: 'owner' }))
   const { app, deps, as } = routeApp(s, owner)
   let answer: 'fresh' | 'changed' | 'down' = 'fresh'
   const probe = scriptedProbe(async (input) => {
@@ -179,15 +179,15 @@ withDeepCrmSeed('Refresh and Sync as me: the status matrix, the etag, and the pr
 
   assert.equal((await deepCrmEntry(app)).crm?.state, 'not_synced')
 
-  as(actorFor(s, s.member, { orgRole: 'member', teamRole: 'member' }))
+  as((await actorFor(s, s.member, { orgRole: 'member', teamRole: 'member' })))
   assert.equal((await sync({ adoptIdentity: true })).statusCode, 403)
-  as(actorFor(s, s.admin, { orgRole: 'member', teamRole: 'admin', signedIn: false }))
+  as((await actorFor(s, s.admin, { orgRole: 'member', teamRole: 'admin', signedIn: false })))
   const unsigned = await sync({ adoptIdentity: true })
   assert.equal(unsigned.statusCode, 403, 'a 401 would read as the admin session expiring')
-  assert.equal(unsigned.json().error.code, 'DEEPCRM_SIGN_IN_REQUIRED')
+  assert.equal(unsigned.json().error.code, 'UOA_ACCESS_REVOKED')
 
   // Sync as me repairs the team: instance, projection, the presser as the sync identity.
-  as(actorFor(s, s.admin, { orgRole: 'member', teamRole: 'admin' }))
+  as((await actorFor(s, s.admin, { orgRole: 'member', teamRole: 'admin' })))
   const repaired = await sync({ adoptIdentity: true })
   assert.equal(repaired.statusCode, 200, repaired.body)
   assert.equal(repaired.json().data.crm.state, 'ready')
@@ -270,18 +270,19 @@ withDeepCrmSeed('Refresh and Sync as me: the status matrix, the etag, and the pr
 })
 
 withDeepCrmSeed('the products entry: crm only in a team, the live role, and no second switch', async (s) => {
-  const member = actorFor(s, s.member, { orgRole: 'member', teamRole: 'member', signedIn: false })
+  const member = (await actorFor(s, s.member, { orgRole: 'member', teamRole: 'member' }))
   const { app, deps, as } = routeApp(s, member)
   registerIntegrationProductRoutes(app, deps)
 
   const notSelected = await deepCrmEntry(app)
   assert.equal(notSelected.crm?.state, 'not_selected')
-  assert.deepEqual(notSelected.crm?.viewer, { canConfigure: false, role: 'member', signedIn: false })
+  assert.deepEqual(notSelected.crm?.viewer, { canConfigure: false, role: 'member', signedIn: true })
 
   as({ ...member, tenant: { organizationId: s.organizationId } } as typeof member)
-  assert.equal((await deepCrmEntry(app)).crm, undefined, 'no team context, no crm block')
+  assert.equal((await app.inject({ method: 'GET', url: '/api/integrations/products' })).statusCode, 403,
+    'a bound request cannot omit its admitted selected team')
 
-  as(actorFor(s, s.admin, { orgRole: 'owner', teamRole: 'admin' }))
+  as((await actorFor(s, s.owner, { orgRole: 'owner', teamRole: 'owner' })))
   const owner = await deepCrmEntry(app)
   assert.deepEqual(owner.crm?.viewer, { canConfigure: true, role: 'owner', signedIn: true })
 
@@ -298,7 +299,7 @@ withDeepCrmSeed('the products entry: crm only in a team, the live role, and no s
       objectType: 'person', displayNameAttribute: 'full_name',
     },
   })
-  const unconfigured = routeApp(s, actorFor(s, s.admin, { orgRole: 'owner', teamRole: 'admin' }), {
+  const unconfigured = routeApp(s, (await actorFor(s, s.owner, { orgRole: 'owner', teamRole: 'owner' })), {
     deepCrmMcpIdentity: null,
   })
   registerIntegrationProductRoutes(unconfigured.app, unconfigured.deps)

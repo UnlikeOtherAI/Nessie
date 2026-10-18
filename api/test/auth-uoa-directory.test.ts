@@ -1,9 +1,10 @@
 import assert from 'node:assert/strict'
 import { generateKeyPairSync } from 'node:crypto'
-import test from 'node:test'
+import test, { before, after } from 'node:test'
+import { createUoaAssuranceFixture } from './fixtures/uoa-assurance-fixture.js'
 import type { PrismaClient, User } from '@prisma/client'
 import { MeResponseSchema } from '@nessie/schemas'
-import { UoaOrgRequestRejectedError, UoaOrgRequestUnavailableError, type PinnedFetch } from '@nessie/runtime'
+import { UoaOrgRequestRejectedError, UoaOrgRequestUnavailableError } from '@nessie/runtime'
 import type { SessionTokenClaims } from '../src/auth/session.js'
 import { buildMeResponse } from '../src/services/auth.js'
 
@@ -11,10 +12,10 @@ const userId = '00000000-0000-4000-8000-00000000000a'
 const organizationId = '00000000-0000-4000-8000-000000000001'
 const projectId = '00000000-0000-4000-8000-000000000002'
 const teamId = '00000000-0000-4000-8000-000000000003'
-const identity = {organizationId:'upstream-org',teamId:'upstream-team',subject:'canonical-person',tokenVersion:2}
+let identity = {organizationId:'upstream-org',teamId:'upstream-team',subject:'canonical-person',tokenVersion:2}
 const claims = {sub:userId,org:organizationId,proj:projectId,team:teamId,iat:1700000000,exp:1700086400,
-  providerId:'uoa',providerType:'uoa',roles:['member'],sid:'session',uoaIdentity:identity} as SessionTokenClaims
-const user = {id:userId,email:'stale@example.com',displayName:'Copied name',avatarUrl:'https://stale.test/avatar',
+  providerId:'uoa',providerType:'uoa',roles:['owner'],sid:'session',uoaIdentity:identity} as SessionTokenClaims
+const user = {id:userId,uoaSub:identity.subject,email:'stale@example.com',displayName:'Copied name',avatarUrl:'https://stale.test/avatar',
   pronouns:'copied',avatarAttachmentId:null,preferences:null,superAdmin:false} as User
 const forbidden = () => {throw new Error('Local mirrored identity must not be read')}
 const prisma = {organizationMember:{findMany:forbidden},projectMember:{findMany:forbidden},
@@ -29,10 +30,18 @@ const payload = {ok:true,self_identity:{subject:identity.subject,display_name:'C
   email:'current@example.com',avatar_image_url:'https://uoa.test/avatar'},org:{org_id:identity.organizationId,
   org_role:'member',teams:[identity.teamId],team_directory:[{orgId:identity.organizationId,
     teamId:identity.teamId,name:'Current team',orgName:'Current org'}],pending_invites:[]}}
-const depsFor = (value:unknown,status=200) => ({settings,resolveHost:async () => ['93.184.216.34'],
-  fetchImpl:(async () => new Response(JSON.stringify(value),{status})) as PinnedFetch})
+let authority: Awaited<ReturnType<typeof createUoaAssuranceFixture>>
+before(async () => {
+  if (!process.env.DATABASE_URL) return
+  authority = await createUoaAssuranceFixture(identity, settings)
+  identity = authority.identity
+  claims.uoaIdentity = authority.identity
+})
+after(async () => { await authority?.close() })
+const depsFor = (value: unknown, status = 200) => authority.depsFor(value, status)
+const databaseTest = process.env.DATABASE_URL ? test : test.skip
 
-test('signed-in profile and hierarchy come from current UOA, without reading local identity rows',async () => {
+databaseTest('signed-in profile and hierarchy come from current UOA, without reading local identity rows',async () => {
   const me = MeResponseSchema.parse(await buildMeResponse(prisma,user,claims,config,depsFor(payload)))
   assert.equal(me.user.email,'current@example.com')
   assert.equal(me.user.displayName,'Current person')
@@ -41,10 +50,11 @@ test('signed-in profile and hierarchy come from current UOA, without reading loc
   assert.equal(me.user.pronouns,undefined)
   assert.equal(me.uoaTeams?.[0]?.label,'Current team')
   assert.deepEqual(me.memberships,[])
+  assert.deepEqual(me.user.roleIds,['member'])
   assert.doesNotMatch(JSON.stringify(me),/Copied|stale|copied/)
 })
 
-test('a canonical unknown profile stays null and never borrows copied identity',async () => {
+databaseTest('a canonical unknown profile stays null and never borrows copied identity',async () => {
   const me = MeResponseSchema.parse(await buildMeResponse(prisma,user,claims,config,depsFor({...payload,
     self_identity:{subject:identity.subject,display_name:null,email:null,avatar_image_url:null}})))
   assert.equal(me.user.email,null)
@@ -52,7 +62,7 @@ test('a canonical unknown profile stays null and never borrows copied identity',
   assert.equal(me.user.avatarUrl,undefined)
 })
 
-test('wrong self subject, missing profile and later authority outage fail closed',async () => {
+databaseTest('wrong self subject, missing profile and later authority outage fail closed',async () => {
   await assert.rejects(buildMeResponse(prisma,user,claims,config,depsFor({...payload,
     self_identity:{...payload.self_identity,subject:'different'}})),UoaOrgRequestRejectedError)
   await assert.rejects(buildMeResponse(prisma,user,claims,config,depsFor({...payload,self_identity:null})),

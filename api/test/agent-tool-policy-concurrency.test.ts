@@ -9,6 +9,10 @@ import { setAgentToolPolicyForRegistryEntry } from '../src/services/agent-tool-p
 const organizationId = '00000000-0000-4000-8000-000000000001'
 const agentId = '00000000-0000-4000-8000-000000000002'
 const explicitToolId = '00000000-0000-4000-8000-000000000003'
+const localUser = { findUnique: async ({ where }: { where: { id: string } }) =>
+  where.id === editorUserId ? { id: editorUserId, uoaSub: null } : null }
+const localOrganization = { findUnique: async ({ where }: { where: { id: string } }) =>
+  where.id === organizationId ? { id: organizationId, externalOrgId: null } : null }
 const editorUserId = '00000000-0000-4000-8000-000000000004'
 
 test('targeted grant and stale generic PUT serialize without losing either change', async () => {
@@ -74,6 +78,7 @@ test('targeted grant and stale generic PUT serialize without losing either chang
     else locked = false
   }
   const makeTx = () => ({
+    user: localUser, organization: localOrganization,
     $executeRaw: async () => {
       await acquire()
       return 0
@@ -130,7 +135,7 @@ test('targeted grant and stale generic PUT serialize without losing either chang
     toolRegistryEntry: {
       findFirst: async () => registryEntry,
     },
-    organization: { findUnique: async () => ({ externalOrgId: null }) },
+    user: localUser, organization: localOrganization,
     organizationMember: { findFirst: async () => ({ id: 'active-member' }) },
   } as unknown as PrismaClient
 

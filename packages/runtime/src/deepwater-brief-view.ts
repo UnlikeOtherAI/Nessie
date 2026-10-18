@@ -86,7 +86,8 @@ export const deepWaterViewerActions = (
       canRetryDelivery: false,
     }
   }
-  const editable = isRequester
+  const sourceHeld = run.authorityActorContext == null || run.deliveryBlockedReason === 'requester_identity_changed'
+  const editable = !sourceHeld && isRequester
     && run.originKind === 'person'
     && run.status === 'drafting'
     && !isPendingActionInFlight(brief.pendingAction)
@@ -100,6 +101,7 @@ export const deepWaterViewerActions = (
       && !isDeepWaterBriefOpening(run, now),
     canRetryDelivery: isRequester
       && run.deliveredAt === null
+      && !sourceHeld
       && run.deliveryBlockedReason !== null
       && DEEP_WATER_RETRYABLE_DELIVERY_BLOCKS.has(run.deliveryBlockedReason),
   }
@@ -223,8 +225,10 @@ export const toDeepWaterResearchRunView = (
     failure: failureOf(run),
     cancelFailure: cancelFailureOf(run),
     delivery: {
-      state: delivered ? 'delivered' : run.deliveryBlockedReason !== null ? 'blocked' : 'pending',
-      blockedReason: run.deliveryBlockedReason,
+      state: delivered ? 'delivered' : run.deliveryBlockedReason !== null
+        || run.scopeState && run.authorityActorContext == null ? 'blocked' : 'pending',
+      blockedReason: run.scopeState && run.authorityActorContext == null
+        ? 'requester_identity_changed' : run.deliveryBlockedReason,
     },
     progress: progressOf(run, status),
     stages: run.scopeState?.stages ?? null,

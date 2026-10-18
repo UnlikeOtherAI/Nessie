@@ -109,7 +109,7 @@ export const startIdentityChangedNotice = (input: { topic: string; agentOrigin: 
 
 const BLOCKED_REMEDY: Record<DeepWaterDeliveryBlockedReason, string> = {
   requester_identity_changed:
-    'your sign-in has changed since you asked for it. Sign in again, then choose Retry import on the research',
+    'the permission for this research is no longer valid. Start a new research brief to continue',
   ledger_unavailable: 'DeepWater couldn\'t hand the report over just now. Choose Retry import on the research',
   // Posted only while the conversation is there to hold it (a conversation that
   // is gone cannot be told anything), so the cause is always the page itself,
@@ -133,7 +133,7 @@ export const blockedNotice = (input: { topic: string; reason: DeepWaterDeliveryB
  */
 export const identityChangedWhileRunningNotice = (topic: string): string =>
   `DeepWater can't check on your research ${quoted(topic)} because your sign-in has changed. `
-  + 'Sign in again, then choose Retry on the research, so its result still comes back here.'
+  + 'The permission for this research is no longer valid. Start a new research brief to continue.'
 
 /**
  * The same, for a brief an agent is still agreeing for the person: the agent
@@ -142,7 +142,7 @@ export const identityChangedWhileRunningNotice = (topic: string): string =>
  */
 export const identityChangedOnAgentBriefNotice = (topic: string): string =>
   `The agent working on your DeepWater research brief ${quoted(topic)} can't carry on because `
-  + 'your sign-in has changed. Sign in again, then choose Retry on the research so the agent can continue.'
+  + 'the permission for this research is no longer valid. Start a new research brief to continue.'
 
 export const wakeUnreachableNotice = (input: { topic: string; finished: boolean; link: string | null }): string =>
   input.finished && input.link
@@ -178,7 +178,7 @@ const NOTICE_PUSH_BODY: Record<DeepWaterNoticeKind, string> = {
   // Only a finished research's delivery is blocked; a changed sign-in on a
   // brief or a running research is `identity_changed`.
   blocked: 'Your DeepWater research needs you before it can be saved.',
-  identity_changed: 'Sign in again so your DeepWater research can carry on.',
+  identity_changed: 'Start a new research brief to continue.',
   start_unconfirmed: 'DeepWater didn\'t confirm your research brief.',
   start_identity_changed: 'Your DeepWater research brief was closed because your sign-in has changed.',
   wake_unreachable: 'There\'s news about your DeepWater research.',

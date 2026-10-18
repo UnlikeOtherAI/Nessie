@@ -81,7 +81,8 @@ remain intact. A malformed or foreign-team DeepCRM context stops apply for revie
 no migration silently rewrites these approval snapshots. The reader-version gate
 remains closed until the integrated authority inventory is complete.
 
-The report also inventories saved run, personal binding, Board and Dashboard epochs, outcome
+The report also inventories saved run, DeepWater research and queued action originals,
+personal binding, Board and Dashboard epochs, outcome
 approval, connected-account, monitor, endpoint grant, question release,
 newsletter, disclosure and native coding authority. It prints stable row IDs,
 presence bits and SHA-256 reference fingerprints, never the captured actor or
@@ -89,6 +90,11 @@ assurance material. A present reference is not a live admission. These rows and
 fingerprints must survive reviewed cleanup unchanged; a concurrent explicit
 reauthorisation invalidates the reviewed report. Missing legacy originals are
 reported for explicit repair, never reconstructed from the current login.
+
+DeepWater action inventory selects only `deep_water.brief.action` jobs in the
+reviewed organisation scope and fingerprints only their captured `sourceActor`.
+It never prints the queued question, action body or captured actor. Both the
+immutable research source and independent action source survive cleanup.
 
 Native bindings additionally report whether their original coding namespace was
 captured, and retained coding sources report terminal withdrawal presence. An

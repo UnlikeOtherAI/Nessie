@@ -56,7 +56,7 @@ const toolsChangedAlerts = (s: DeepCrmSeed) => s.prisma.userAlert.findMany({
 })
 
 withDeepCrmSeed('choosing DeepCRM, and leaving it, redraws open pages and rings nobody', async (s) => {
-  const owner = actorFor(s, s.owner, { orgRole: 'owner', teamRole: 'owner' })
+  const owner = (await actorFor(s, s.owner, { orgRole: 'owner', teamRole: 'owner' }))
   const { app, deps, published } = routeApp(s, owner)
   registerCommsCustomerAuthorityRoutes(app, deps, async () => '123456', {
     resolveProvider: preparedProvider, readTools: scriptedProbe(async () => freshList()),
@@ -85,7 +85,7 @@ withDeepCrmSeed('a new build with a tool waiting for a grant rings owners and ad
       objectType: 'person', displayNameAttribute: 'full_name',
     },
   })
-  const owner = actorFor(s, s.owner, { orgRole: 'owner', teamRole: 'owner' })
+  const owner = (await actorFor(s, s.owner, { orgRole: 'owner', teamRole: 'owner' }))
   const { app, deps, published } = routeApp(s, owner)
   const build2 = [...FIXTURE_TOOLS, deepCrmTool('crm_unmerge', QUALITY_GROUP, 'explicit'),
     deepCrmTool('crm_record_restore', RECORDS_GROUP, 'standard')]
@@ -144,7 +144,7 @@ withDeepCrmSeed('a new build with a tool waiting for a grant rings owners and ad
 })
 
 withDeepCrmSeed('the About tab\'s group read is empty for a team whose tools were never read', async (s) => {
-  const { app, deps } = routeApp(s, actorFor(s, s.member, { orgRole: 'member', teamRole: 'member' }))
+  const { app, deps } = routeApp(s, (await actorFor(s, s.member, { orgRole: 'member', teamRole: 'member' })))
   registerIntegrationProductRoutes(app, deps)
   const groups = await app.inject({ method: 'GET', url: '/api/integrations/products/deep-crm/tool-groups' })
   assert.equal(groups.statusCode, 200, groups.body)
