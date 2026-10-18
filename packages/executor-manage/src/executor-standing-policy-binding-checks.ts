@@ -1,6 +1,9 @@
 import type { PrismaClient } from '@prisma/client'
-import { resolveLiveEntitlementDecision, type ResolveLiveEntitlementsDeps } from '@nessie/runtime'
+import { createUoaHumanAdmission, prepareActorHumanAuthority,
+  type HumanAuthorityAdmission, type ResolveLiveEntitlementsDeps } from '@nessie/runtime'
 import {
+  AuthorizedActionContextSchema,
+  type AuthorizedActionContext,
   isAdminRole,
   ScheduledTriggerLaunchOriginSchema,
   type StandingPolicyBindRefusalReason,
@@ -78,6 +81,7 @@ export type StandingPolicyBinderDeps = {
   }) => Promise<boolean>
   /** The live UOA lookup's transport; tests stand one in. */
   entitlements?: ResolveLiveEntitlementsDeps
+  humanAuthorityAdmission?: HumanAuthorityAdmission
   /**
    * Whether the ticket still renders on this board, outside every column the
    * trigger ends work in: team-admin's placement rule, handed in.
@@ -100,6 +104,7 @@ export type StandingBindRecord = {
 }
 
 export type CheckedStandingPolicy = {
+  authorContext: AuthorizedActionContext
   authorUserId: string
   executors: Array<{ descriptorConfigDigest: string; executorId: string; localPolicyDigest: string }>
   id: string
@@ -112,35 +117,36 @@ type Checked =
 
 const refused = (reason: StandingPolicyRefusalReason): Checked => ({ ok: false, reason })
 
-const authorStillStands = async (
+export const prepareStandingPolicyAuthor = async (
   prisma: PrismaClient,
   input: { authorOrigin: unknown; authorUserId: string; organizationId: string; projectId: string },
   deps: StandingPolicyBinderDeps,
-): Promise<boolean> => {
+): Promise<AuthorizedActionContext | null> => {
   const origin = ScheduledTriggerLaunchOriginSchema.safeParse(input.authorOrigin)
   if (!origin.success || origin.data.userId !== input.authorUserId
-    || origin.data.organizationId !== input.organizationId) return false
+    || origin.data.organizationId !== input.organizationId) return null
   const team = await prisma.team.findFirst({
-    where: {
-      id: origin.data.teamId,
-      members: { some: { userId: input.authorUserId } },
-      project: { organizationId: input.organizationId },
-    },
+    where: { id: origin.data.teamId, project: { id: input.projectId, organizationId: input.organizationId } },
     select: { id: true },
   })
-  if (!team) return false
-  const live = await resolveLiveEntitlementDecision(prisma, {
-    organizationId: input.organizationId,
-    userId: input.authorUserId,
-    ...(origin.data.uoaIdentity ? { uoaIdentity: origin.data.uoaIdentity } : {}),
-  }, deps.entitlements)
-  if (live.status !== 'allowed') return false
-  return deps.canEditBoard({
+  if (!team) return null
+  const actor = AuthorizedActionContextSchema.parse({
+    actor: { actorType: 'user', actorId: input.authorUserId },
+    tenant: { organizationId: input.organizationId, teamId: team.id },
+    actionContext: { requestId: `standing-policy:${input.authorUserId}`,
+      ...(origin.data.uoaIdentity ? { uoaIdentity: origin.data.uoaIdentity } : {}) },
+  })
+  const prepared = await prepareActorHumanAuthority(
+    deps.humanAuthorityAdmission ?? createUoaHumanAdmission(prisma, deps.entitlements), actor)
+  if (prepared.decision.status !== 'allowed' || !prepared.actorContext) return null
+  const live = prepared.decision.entitlements
+  const canEdit = await deps.canEditBoard({
     organizationId: input.organizationId,
     projectId: input.projectId,
     userId: input.authorUserId,
-    ...(live.entitlements.kind === 'uoa' ? { isOrganizationAdmin: isAdminRole(live.entitlements.organizationRole) } : {}),
+    ...(live.kind === 'uoa' ? { isOrganizationAdmin: isAdminRole(live.organizationRole) } : {}),
   })
+  return canEdit ? prepared.actorContext : null
 }
 
 const machineStillOffered = async (
@@ -263,10 +269,11 @@ export const checkStandingPolicyBindingFacts = async (
     return refused('ticket_not_in_flow')
   }
   // 3.
-  if (!await authorStillStands(prisma, {
+  const authorContext = await prepareStandingPolicyAuthor(prisma, {
     authorOrigin: policy.authorOrigin, authorUserId: policy.authorUserId, organizationId: record.organizationId,
     projectId: record.projectId,
-  }, deps)) return refused('author_unavailable')
+  }, deps)
+  if (!authorContext) return refused('author_unavailable')
   // 4.
   if (!await machineStillOffered(prisma, {
     agentId: record.agentId, authorUserId: policy.authorUserId, executorId, now, organizationId: record.organizationId,
@@ -284,6 +291,7 @@ export const checkStandingPolicyBindingFacts = async (
   return {
     ok: true,
     policy: {
+      authorContext,
       authorUserId: policy.authorUserId,
       executors: policy.executors,
       id: policy.id,

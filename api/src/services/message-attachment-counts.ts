@@ -29,4 +29,3 @@ export const loadAttachmentCounts = async (
   }
   return counts
 }
-
