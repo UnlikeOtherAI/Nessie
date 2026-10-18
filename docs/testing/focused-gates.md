@@ -324,3 +324,11 @@ freshness deadlines, custody checks on cached uses, opaque under-lock receipt
 scope/instance/expiry checks, and real PostgreSQL revocation during transaction
 consumption. Its principal race test concurrently materializes twelve identical
 stable subjects without duplicate references or copied profile fields.
+
+## Live identity reader projection
+
+`pnpm exec turbo run test:live-identity-readers --filter=@nessie/api --concurrency=1`
+with `DATABASE_URL` exported covers app-owned directory scoping, canonical self
+profiles, selected-team person references, unavailable names, and shared API
+403/503 responses. Browser checks remain local and headless; this gate contains
+only unit and API contract tests.

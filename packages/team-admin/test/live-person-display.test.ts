@@ -114,7 +114,7 @@ test('local profiles remain local and are narrowed by both organisation and sele
       assert.deepEqual(query, { where: { id: { in: ['missing', 'one'] }, uoaSub: null,
         organizationMembers: { some: { organizationId: 'org-local', deactivatedAt: null } },
         teamMembers: { some: { teamId: 'team-local' } } },
-      select: { id: true, displayName: true, email: true, avatarUrl: true } })
+      select: { id: true, displayName: true, email: true, avatarUrl: true,avatarAttachmentId:true } })
       return [{ id: 'one', displayName: 'Local person', email: 'local@example.test', avatarUrl: null }]
     } } } as unknown as DisplayPrisma
   const displayed = await createLivePersonDisplayResolver().resolve(prisma, { ...input, identity: undefined })
