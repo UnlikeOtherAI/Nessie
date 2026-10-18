@@ -169,7 +169,7 @@ export const taskActivityTools = (): McpToolDefinition[] => [
         context.prisma,
         taskActorFromContext(context.actorContext, context.taskEventOrigin),
         { taskId: task.id, body: input.body as string },
-        { writeBack: createTaskCommentWriteBack(context.prisma, context.encryptionKeyRing) },
+        { writeBack: createTaskCommentWriteBack(context.prisma, context.encryptionKeyRing, context.humanAuthority) },
       )
       if ('error' in result) return describeWriteFailure(result)
       await announce(context, task.id, result.projectId)
@@ -201,7 +201,7 @@ export const taskActivityTools = (): McpToolDefinition[] => [
         context.prisma,
         taskActorFromContext(context.actorContext, context.taskEventOrigin),
         { taskId: task.id, commentId: input.commentId as string, body: input.body as string },
-        { writeBack: createTaskCommentWriteBack(context.prisma, context.encryptionKeyRing) },
+        { writeBack: createTaskCommentWriteBack(context.prisma, context.encryptionKeyRing, context.humanAuthority) },
       )
       if ('error' in result) return describeWriteFailure(result)
       await announce(context, task.id, result.projectId)
@@ -225,7 +225,7 @@ export const taskActivityTools = (): McpToolDefinition[] => [
         context.prisma,
         taskActorFromContext(context.actorContext, context.taskEventOrigin),
         { taskId: task.id, commentId: input.commentId as string },
-        { writeBack: createTaskCommentWriteBack(context.prisma, context.encryptionKeyRing) },
+        { writeBack: createTaskCommentWriteBack(context.prisma, context.encryptionKeyRing, context.humanAuthority) },
       )
       if ('error' in result) return describeWriteFailure(result)
       await announce(context, task.id, result.projectId)

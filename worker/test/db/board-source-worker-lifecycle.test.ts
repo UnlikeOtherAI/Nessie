@@ -1,3 +1,4 @@
+import { seedLocalBoardSourceAuthority } from '../../../packages/team-admin/test/board-source-local-authority-fixture.js'
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import { PrismaClient } from '@prisma/client'
@@ -47,7 +48,9 @@ const seedSource = async (prisma: PrismaClient, s: TicketWorkSeed) => {
     assigneeAgentId: s.agentId, origin: SESSION,
   })
   assert.ok(!('error' in assigned))
-  return { sourceId: source.id, taskId: mirrored.taskId, ctx, connection }
+  const sourceAuthority = await seedLocalBoardSourceAuthority(prisma, { connectionId: connection.id,
+    projectId: s.projectId, userId: s.editorId, encryption: SECRET })
+  return { ...sourceAuthority, sourceId: source.id, taskId: mirrored.taskId, ctx, connection }
 }
 
 const activeWork = async (prisma: PrismaClient, s: TicketWorkSeed, taskId: string) => {
@@ -84,8 +87,9 @@ for (const scenario of ['deleted', 'restored', 'failed_read', 'ordinary_absence'
     clearBoardSourceAdapters()
     registerBoardSourceAdapter('linear', () => adapter)
     const call = () => processBoardSourceWebhook({
-      prisma, encryptionSecret: SECRET, enqueueHealthAlert: async () => {}, publishBoardUpdated: async () => {},
-    }, { provider: 'linear', headers: {}, rawBody: '{}' })
+      prisma, encryptionSecret: SECRET, humanAuthority: world.humanAuthority,
+        enqueueHealthAlert: async () => {}, publishBoardUpdated: async () => {},
+    }, { sourceEpochs: { [world.sourceId]: world.authorityEpochId }, provider: 'linear', headers: {}, rawBody: '{}' })
     if (scenario === 'failed_read') await assert.rejects(call(), /provider timeout/)
     else await call()
     const current = await prisma.task.findUniqueOrThrow({
@@ -117,7 +121,7 @@ runDatabaseTest('a cleared local assignment cannot start from its delayed event 
   } } })
   const world = await seedSource(prisma, s)
   await prisma.boardSourceIdentityLink.create({ data: {
-    organizationId: s.organizationId, provider: 'linear', externalTenantKey: world.connection.externalTenantId,
+    organizationId: s.organizationId, provider: 'linear', externalTenantKey: JSON.stringify([world.connection.id, world.connection.externalTenantId]),
     externalUserId: 'provider-owner', agentId: s.agentId, matchedBy: 'manual',
   } })
   await assignProjectTask(prisma, {

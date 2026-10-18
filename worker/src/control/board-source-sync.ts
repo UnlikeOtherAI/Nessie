@@ -1,3 +1,7 @@
+import { handleSyncFailure, failSource } from './board-source-sync-health.js'
+import { mutateCurrentBoardSourceEpoch } from './board-source-attempt-state.js'
+import { BoardSourceAuthorityError, consumeBoardSourceResultAuthority } from '@nessie/team-admin'
+import { boardSourceResultAuthorityFor } from '@nessie/team-admin'
 import { createHash, randomBytes, randomUUID } from 'node:crypto'
 
 import type { PrismaClient } from '@prisma/client'
@@ -7,15 +11,10 @@ import {
   type ConnectionContext,
   type NormalisedComment,
   type NormalisedItem,
-  SourceAuthError,
-  SourceContainerGoneError,
-  SourceCursorExpiredError,
-  SourceRateLimitedError,
   type SyncCheckpoint,
   resolveBoardSourceAdapter,
 } from '@nessie/board-sources'
 import {
-  BOARD_SOURCE_BACKOFF_CEILING_MS,
   BOARD_SOURCE_CLAIM_TIMEOUT_MS,
   parseLinearBoardConfig,
 } from '@nessie/schemas'
@@ -25,7 +24,6 @@ import {
   applyInboundAssets,
   applyInboundComments,
   createInboundItemApplier,
-  LinearSourceContentionError,
   autoMatchCommentAuthors,
   autoMatchItemAssignees,
   fetchPendingAssets,
@@ -61,6 +59,7 @@ import { notifyBoardWatchers } from './board-watch-notify.js'
 
 export type BoardSourceSyncDeps = {
   prisma: PrismaClient
+  humanAuthority?: import('@nessie/runtime').HumanAuthorityAdmission
   encryptionSecret: import('@nessie/runtime').EncryptionKeyRingInput
   /** Public callback base, for registering vendor webhooks. Null disables them. */
   publicApiUrl: string | null
@@ -159,13 +158,14 @@ export const refreshSourceLabels = async (
   if (!mapsNativeLabels(parseFieldMappings(source.fieldMappings))) return false
   const description = await adapter.describeContainer(context, container)
   if (!description.labels || description.labels.length === 0) return false
-  return describeSourceLabels(deps.prisma, source, description.labels)
+  return deps.prisma.$transaction(async tx => {
+    await consumeBoardSourceResultAuthority(tx, { id: source.id,
+      sourceAuthority: boardSourceResultAuthorityFor(context) })
+    return describeSourceLabels(tx, source, description.labels!)
+  })
 }
 
 /** Capped exponential backoff: 1m, 2m, 4m … up to the six-hour ceiling. */
-const backoffMs = (consecutiveFailures: number): number =>
-  Math.min(60_000 * 2 ** Math.min(consecutiveFailures, 9), BOARD_SOURCE_BACKOFF_CEILING_MS)
-
 const parseCheckpoint = (value: unknown): SyncCheckpoint => {
   if (value && typeof value === 'object' && 'phase' in value) {
     return value as SyncCheckpoint
@@ -178,9 +178,12 @@ const MAX_PAGES_PER_JOB = 100
 
 export const executeBoardSourceSync = async (
   deps: BoardSourceSyncDeps,
-  input: { sourceId: string },
+  input: { sourceId: string; authorityEpochId?: string },
 ): Promise<{ applied: number; outcome: 'completed' | 'paused' | 'failed' }> => {
   const { prisma } = deps
+  const fail = (sourceId: string, transition: Parameters<typeof claimHealthTransition>[2],
+    options: { resetClaim: boolean; keepSchedule?: boolean }) =>
+    failSource(deps, sourceId, transition, options, input.authorityEpochId)
   const source = await prisma.boardSource.findUnique({
     where: { id: input.sourceId },
     include: { connection: { select: { id: true, externalTenantId: true } } },
@@ -195,25 +198,31 @@ export const executeBoardSourceSync = async (
   }
 
   if (parseLinearBoardConfig(source.linearBoardConfig)) {
-    try { await readLinearSourceAuthority(prisma, source.id) }
+    try { await readLinearSourceAuthority(prisma, source.id, {}, { humanAuthority: deps.humanAuthority,
+      projectId: source.projectId,
+      expectedEpochId: input.authorityEpochId ?? 'missing-original-epoch' }) }
     catch (cause) {
-      await handleSyncFailure(deps, source, cause)
+      await handleSyncFailure(deps, { ...source, authorityEpochId: input.authorityEpochId }, cause)
       return { applied: 0, outcome: 'failed' }
     }
   }
   const context = await loadBoardSourceConnectionContext(
     prisma,
     source.connectionId,
-    deps.encryptionSecret,
-  )
+    deps.encryptionSecret, { humanAuthority: deps.humanAuthority, projectId: source.projectId,
+      expectedEpochId: input.authorityEpochId ?? 'missing-original-epoch' })
   if (isBoardSourceCredentialError(context)) {
+    if (context.error === 'AUTHORITY_UNAVAILABLE') {
+      await handleSyncFailure(deps, { ...source, authorityEpochId: input.authorityEpochId }, new BoardSourceAuthorityError('unavailable'))
+      return { applied: 0, outcome: 'failed' }
+    }
     // Each of these is a state a person can act on, and the remedy differs, so
     // they are not collapsed into one "error".
     const transition =
       context.error === 'OWNER_INACTIVE'
         ? { state: 'owner_inactive' as const, reason: 'OWNER_INACTIVE' }
         : { state: 'needs_reauthorization' as const, reason: 'CREDENTIAL_REJECTED' }
-    await failSource(deps, source.id, transition, { resetClaim: true })
+    await fail(source.id, transition, { resetClaim: true })
     return { applied: 0, outcome: 'failed' }
   }
 
@@ -222,8 +231,7 @@ export const executeBoardSourceSync = async (
     adapter = resolveBoardSourceAdapter(source.provider)
   } catch (cause) {
     if (cause instanceof AdapterNotRegisteredError) {
-      await failSource(
-        deps,
+      await fail(
         source.id,
         {
           state: 'misconfigured',
@@ -250,6 +258,7 @@ export const executeBoardSourceSync = async (
     provider: source.provider,
     stateMapping: parseStateMapping(source.stateMapping),
     fieldMappings: parseFieldMappings(source.fieldMappings),
+    sourceAuthority: boardSourceResultAuthorityFor(context),
     identityByExternalUserId: await loadIdentityLinks(prisma, tenant),
   }
 
@@ -273,7 +282,8 @@ export const executeBoardSourceSync = async (
   try {
     if (parseLinearBoardConfig(source.linearBoardConfig)) {
       // The provider owns exact workflow IDs/names/order even when no issue changed on this poll.
-      await refreshLinearSourceSchema(prisma, source.id, await adapter.describeContainer(context, container))
+      await refreshLinearSourceSchema(prisma, source.id, await adapter.describeContainer(context, container),
+        { originalAuthority: boardSourceResultAuthorityFor(context) })
     }
     // Every initial sync re-describes, so labels nobody has used on an issue
     // yet — and their colours — are there to choose from on the first day.
@@ -318,9 +328,9 @@ export const executeBoardSourceSync = async (
       checkpoint = result.checkpoint
       // Persisted after every page, so a killed worker resumes rather than
       // restarting an import that may be thousands of items long.
-      await prisma.boardSource.update({
-        where: { id: source.id },
-        data: { checkpoint: checkpoint as unknown as object },
+      await prisma.$transaction(async tx => {
+        await consumeBoardSourceResultAuthority(tx, applyContext)
+        await tx.boardSource.update({ where: { id: source.id }, data: { checkpoint: checkpoint as unknown as object } })
       })
       if (!result.hasMore) break
     }
@@ -330,24 +340,20 @@ export const executeBoardSourceSync = async (
     if (deps.publicApiUrl) await ensureWebhook(deps, adapter, context, source, container)
 
     if (unmappedState) {
-      await failSource(
-        deps,
+      await fail(
         source.id,
         { state: 'misconfigured', reason: 'UNMAPPED_STATE', detail: unmappedState },
         { resetClaim: true, keepSchedule: true },
       )
     } else {
-      await prisma.boardSource.update({
-        where: { id: source.id },
-        data: {
-          lastSyncCompletedAt: new Date(),
-          consecutiveFailures: 0,
-          lastErrorCode: null,
-          claimedAt: null,
-          nextRunAt: new Date(Date.now() + pollingIntervalMs(adapter)),
-        },
+      await prisma.$transaction(async tx => {
+        await consumeBoardSourceResultAuthority(tx, applyContext)
+        await tx.boardSource.update({ where: { id: source.id }, data: {
+          lastSyncCompletedAt: new Date(), consecutiveFailures: 0, lastErrorCode: null,
+          claimedAt: null, nextRunAt: new Date(Date.now() + pollingIntervalMs(adapter)),
+        } })
+        await clearHealth(tx, source.id)
       })
-      await clearHealth(prisma, source.id)
     }
 
     // Cards carry label pills and comment and file counts, so any of those
@@ -364,7 +370,7 @@ export const executeBoardSourceSync = async (
     await notifyBoardWatchers(prisma, events, { delivery: 'sweep' })
     return { applied, outcome: 'completed' }
   } catch (cause) {
-    await handleSyncFailure(deps, source, cause)
+    await handleSyncFailure(deps, { ...source, authorityEpochId: input.authorityEpochId }, cause)
     return { applied, outcome: 'failed' }
   }
 }
@@ -392,7 +398,10 @@ const ensureWebhook = async (
     // but not administer has no hook to hang. The declared poll covers both,
     // and the board says which it is running on.
     if (!registration) return
-    await deps.prisma.boardSource.update({
+    await deps.prisma.$transaction(async tx => {
+      await consumeBoardSourceResultAuthority(tx, { id: source.id,
+        sourceAuthority: boardSourceResultAuthorityFor(context) })
+      await tx.boardSource.update({
       where: { id: source.id },
       data: {
         webhookExternalId: registration.externalId,
@@ -410,13 +419,16 @@ const ensureWebhook = async (
           : null,
       },
     })
-  } catch {
+    })
+  } catch (error) {
+    if (error instanceof BoardSourceAuthorityError) throw error
     // A board still syncs by polling without a webhook, so this is a
     // misconfiguration to fix rather than an outage.
-    await claimHealthTransition(deps.prisma, source.id, {
+    await mutateCurrentBoardSourceEpoch(deps.prisma, source.id, context.authorityEpochId,
+      tx => claimHealthTransition(tx, source.id, {
       state: 'misconfigured',
       reason: 'WEBHOOK_REGISTRATION_FAILED',
-    })
+    }))
   }
 }
 
@@ -450,118 +462,6 @@ export const webhookCallbackUrl = (
   token: string,
 ): string => `${publicApiUrl}/api/board-sources/webhooks/${provider}/${token}`
 
-const handleSyncFailure = async (
-  deps: BoardSourceSyncDeps,
-  source: { id: string; consecutiveFailures: number },
-  cause: unknown,
-): Promise<void> => {
-  const { prisma } = deps
-
-  // Contention does not diagnose a broken provider. Keep its health/failure budget and cursor intact.
-  if (cause instanceof LinearSourceContentionError) {
-    await prisma.boardSource.update({ where: { id: source.id }, data: {
-      claimedAt: null, nextRunAt: new Date(Date.now() + 5_000),
-    } })
-    return
-  }
-
-  // A transient budget refusal is not a health state: the board's freshness
-  // simply ages while the backoff runs.
-  if (cause instanceof SourceRateLimitedError) {
-    const failures = source.consecutiveFailures + 1
-    await prisma.boardSource.update({
-      where: { id: source.id },
-      data: {
-        consecutiveFailures: failures,
-        lastErrorCode: 'SOURCE_RATE_LIMITED',
-        claimedAt: null,
-        nextRunAt: new Date(Date.now() + (cause.retryAfterMs ?? backoffMs(failures))),
-      },
-    })
-    return
-  }
-
-  // A stale cursor is recoverable by construction: drop it and re-read the
-  // window on the next run.
-  if (cause instanceof SourceCursorExpiredError) {
-    await prisma.boardSource.update({
-      where: { id: source.id },
-      data: {
-        checkpoint: { phase: 'initial' },
-        claimedAt: null,
-        nextRunAt: new Date(),
-      },
-    })
-    return
-  }
-
-  if (cause instanceof SourceAuthError) {
-    await failSource(
-      deps,
-      source.id,
-      { state: 'needs_reauthorization', reason: 'CREDENTIAL_REJECTED' },
-      { resetClaim: true },
-    )
-    return
-  }
-
-  if (cause instanceof SourceContainerGoneError) {
-    await failSource(
-      deps,
-      source.id,
-      { state: 'misconfigured', reason: 'CONTAINER_GONE' },
-      { resetClaim: true },
-    )
-    return
-  }
-
-  const failures = source.consecutiveFailures + 1
-  const authorizationCode = cause instanceof Error && [
-    'LINEAR_OWNER_ACCESS_REVOKED', 'UOA_AUTHORIZATION_UNAVAILABLE',
-  ].includes(cause.message) ? cause.message : null
-  const exhausted = backoffMs(failures) >= BOARD_SOURCE_BACKOFF_CEILING_MS
-  await prisma.boardSource.update({
-    where: { id: source.id },
-    data: {
-      consecutiveFailures: failures,
-      lastErrorCode: authorizationCode ?? 'SOURCE_HTTP_ERROR',
-      claimedAt: null,
-      nextRunAt: new Date(Date.now() + backoffMs(failures)),
-    },
-  })
-  // Only once the backoff is spent does a failing source become a thing a
-  // person is told about; before that it is a hiccup that fixed itself.
-  if (exhausted || authorizationCode === 'LINEAR_OWNER_ACCESS_REVOKED') {
-    await failSource(
-      deps,
-      source.id,
-      { state: 'error', reason: authorizationCode ?? 'SYNC_FAILED',
-        errorCode: authorizationCode ?? 'SOURCE_HTTP_ERROR' },
-      { resetClaim: false, keepSchedule: true },
-    )
-  }
-}
-
-const failSource = async (
-  deps: BoardSourceSyncDeps,
-  sourceId: string,
-  transition: Parameters<typeof claimHealthTransition>[2],
-  options: { resetClaim: boolean; keepSchedule?: boolean },
-): Promise<void> => {
-  if (options.resetClaim && !options.keepSchedule) {
-    await deps.prisma.boardSource.update({
-      where: { id: sourceId },
-      data: { claimedAt: null, nextRunAt: null },
-    })
-  } else if (options.resetClaim) {
-    await deps.prisma.boardSource.update({
-      where: { id: sourceId },
-      data: { claimedAt: null },
-    })
-  }
-  const revision = await claimHealthTransition(deps.prisma, sourceId, transition)
-  if (revision !== null) await deps.enqueueHealthAlert({ sourceId, revision })
-}
 
 /**
  * Claim the sources that are due. The conditional UPDATE on `claimedAt` is what
@@ -571,7 +471,7 @@ const failSource = async (
 export const sweepDueBoardSources = async (
   prisma: PrismaClient,
   input: { limit: number; now?: Date },
-): Promise<{ sourceId: string; claimedAt: Date }[]> => {
+): Promise<{ sourceId: string; claimedAt: Date; authorityEpochId?: string }[]> => {
   const now = input.now ?? new Date()
   const staleClaim = new Date(now.getTime() - BOARD_SOURCE_CLAIM_TIMEOUT_MS)
 
@@ -583,16 +483,18 @@ export const sweepDueBoardSources = async (
     },
     orderBy: { nextRunAt: 'asc' },
     take: input.limit,
-    select: { id: true, claimedAt: true },
+    select: { id: true, claimedAt: true, connection: { select: { currentAuthorityEpochId: true } } },
   })
 
-  const claimed: { sourceId: string; claimedAt: Date }[] = []
+  const claimed: { sourceId: string; claimedAt: Date; authorityEpochId?: string }[] = []
   for (const source of due) {
     const result = await prisma.boardSource.updateMany({
       where: { id: source.id, claimedAt: source.claimedAt },
       data: { claimedAt: now },
     })
-    if (result.count === 1) claimed.push({ sourceId: source.id, claimedAt: now })
+    if (result.count === 1) claimed.push({ sourceId: source.id, claimedAt: now,
+      ...(source.connection.currentAuthorityEpochId
+        ? { authorityEpochId: source.connection.currentAuthorityEpochId } : {}) })
   }
   return claimed
 }

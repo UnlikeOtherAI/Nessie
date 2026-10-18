@@ -39,7 +39,9 @@ export const registerTicketPublicationStage = async (
       id: publicationId, organizationId: authority.organizationId, teamId: authority.teamId,
       projectId: authority.projectId,
       ownerUserId: authority.ownerUserId, agentId: authority.agentId, runId: input.runId,
-      taskId: input.ticketId, sourceId: destination.link.sourceId, expiresAt: new Date(Date.now() + 30 * 60 * 1000),
+      taskId: input.ticketId, sourceId: destination.link.sourceId,
+      connectionAuthorityEpochId: destination.link.source.connection.currentAuthorityEpochId,
+        expiresAt: new Date(Date.now() + 30 * 60 * 1000),
     } })
     return { authority, destination, publicationId }
   }, { timeout: 15_000 })
@@ -100,6 +102,7 @@ export const prepareTicketCommentPublication = async (
       projectId: authority.projectId, boardId: authority.boardId, agentId: authority.agentId,
       threadId: authority.threadId, triggerId: authority.triggerId, runId: input.runId, ticketWorkId: authority.workId,
       sourceId: destination.link.sourceId, connectionId: destination.link.source.connectionId,
+      connectionAuthorityEpochId: destination.link.source.connection.currentAuthorityEpochId,
       provider: 'linear', externalIssueId: destination.link.externalId,
       destinationHash: destination.destinationHash,
       basisHash: ticketPublicationBasisHash(input.basis, input.privateSources),

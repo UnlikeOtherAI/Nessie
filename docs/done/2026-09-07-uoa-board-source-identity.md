@@ -1,6 +1,8 @@
 # UOA-backed board-source identity mapping
 
-## Decision requested
+This historical proposal is superseded by [Board-source original authority](../standards/board-source-authority.md). The implementation uses exact-team canonical manual mappings and immutable original credential epochs; it does not adopt people by email.
+
+## Original proposal
 
 Approve replacing email auto-matching for UOA-bound organisations. The current
 source matcher reads `OrganizationMember → User.email` from Postgres. `email`

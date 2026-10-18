@@ -10,8 +10,9 @@ import { assertTicketPublicationBasis, ticketPublicationBasisHash, ticketPublica
 /** Pin the canonical source/home board, never an optional display placement. */
 export const loadTicketPublicationDestination = async (
   prisma: PrismaClient | Prisma.TransactionClient, authority: PrivateTicketWorkAuthority,
-  options: { confirmedReplay?: true } = {},
+  options: { confirmedReplay?: true; connectionAuthorityEpochId?: string } = {},
 ) => {
+  if (options.confirmedReplay && !options.connectionAuthorityEpochId) throw ticketPublicationRefused()
   const link = await prisma.taskExternalLink.findFirst({
     where: { taskId: authority.taskId, task: { organizationId: authority.organizationId,
       projectId: authority.projectId, ...(!options.confirmedReplay ? { archivedAt: null } : {}) } },
@@ -20,6 +21,8 @@ export const loadTicketPublicationDestination = async (
   if (!link || link.source.organizationId !== authority.organizationId
     || link.source.provider !== 'linear' || link.source.connection.organizationId !== authority.organizationId
     || link.source.connection.provider !== 'linear'
+    || (!options.confirmedReplay && (!link.source.connection.currentAuthorityEpochId
+      || link.source.connection.selectedTeamId !== authority.teamId))
     || (!options.confirmedReplay && (link.source.writeMode !== 'read_write'
       || link.source.healthState !== 'active' || link.source.connection.status !== 'active'))) {
     throw ticketPublicationRefused()
@@ -49,7 +52,9 @@ export const loadTicketPublicationDestination = async (
     sourceId: link.sourceId, externalId: link.externalId, boardId: authority.boardId,
     projectId: authority.projectId, organizationId: authority.organizationId, teamId: authority.teamId,
     container: link.source.container, containerKey: link.source.containerKey,
-    connectionId: connection.id, ownerUserId: connection.ownerUserId,
+    connectionId: connection.id, connectionAuthorityEpochId: options.confirmedReplay
+      ? options.connectionAuthorityEpochId : connection.currentAuthorityEpochId,
+      ownerUserId: connection.ownerUserId,
     provider: connection.provider, externalAccountId: connection.externalAccountId,
     externalTenantId: connection.externalTenantId,
     ...(config ? { remoteProjectId: link.remoteProjectId } : {}),
@@ -85,6 +90,10 @@ export const assertLiveTicketPublication = async (
   const destination = await loadTicketPublicationDestination(prisma, authority)
   if (destination.destinationHash !== draft.destinationHash || destination.link.sourceId !== draft.sourceId
     || destination.link.externalId !== draft.externalIssueId
-    || destination.link.source.connectionId !== draft.connectionId) throw ticketPublicationRefused()
+    || destination.link.source.connectionId !== draft.connectionId
+    || !draft.connectionAuthorityEpochId
+    || destination.link.source.connection.currentAuthorityEpochId !== draft.connectionAuthorityEpochId) {
+    throw ticketPublicationRefused()
+  }
   return authority
 }

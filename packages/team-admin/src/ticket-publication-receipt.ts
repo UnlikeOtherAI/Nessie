@@ -1,5 +1,5 @@
 import type { PrivateTicketOwnerGrant } from '@nessie/runtime'
-import type { PrismaClient } from '@prisma/client'
+import type { Prisma, PrismaClient } from '@prisma/client'
 import type { FrozenTicketCommentPublication } from '@nessie/schemas'
 
 import { loadTicketPublicationApproval } from './ticket-publication-approval.js'
@@ -22,7 +22,8 @@ export type TicketPublicationReceipt = {
 
 /** Neither a model-supplied draft nor the owner's identity substitutes for the real agent continuation. */
 export const assertConsumedTicketPublication = async (
-  prisma: PrismaClient, receipt: TicketPublicationReceipt, ownerGrant?: PrivateTicketOwnerGrant,
+  prisma: PrismaClient | Prisma.TransactionClient, receipt: TicketPublicationReceipt,
+    ownerGrant?: PrivateTicketOwnerGrant,
 ): Promise<FrozenTicketCommentPublication> => {
   const { row, approval, draft } = await loadTicketPublicationApproval(prisma, receipt)
   if (approval.status !== 'approved' || !approval.proofConsumedAt

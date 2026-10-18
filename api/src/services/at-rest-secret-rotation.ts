@@ -1,11 +1,13 @@
+import { rotateBoardSourceEpochSecrets } from './board-source-secret-rotation.js'
+import { packedReplacement, rotatePages, countsFor,
+  type AtRestSecretRotationResult } from './at-rest-secret-rotation-core.js'
+export { AtRestSecretRotationError, type AtRestSecretRotationResult } from './at-rest-secret-rotation-core.js'
 import type { PrismaClient } from '@prisma/client'
 import { withMcpOAuthSecretLock } from '@nessie/mcp-manage'
 import {
   AT_REST_SECRET_PURPOSE,
   decryptWithKeyRing,
   encryptWithKeyRing,
-  openSecret,
-  sealSecret,
   toEncryptionKeyRing,
   type EncryptionKeyRingInput,
 } from '@nessie/runtime'
@@ -18,28 +20,6 @@ import {
  * is replaced. Every write compares the ciphertext read from Postgres, so a
  * concurrent credential refresh or normal write wins without being reverted.
  */
-export type AtRestSecretRotationResult = Record<string, {
-  conflicts: number
-  rotated: number
-}>
-
-export class AtRestSecretRotationError extends Error {
-  constructor(store: string, cause: unknown) {
-    super(`[at-rest-secret-rotation] ${store} could not be authenticated and re-encrypted.`)
-    this.name = 'AtRestSecretRotationError'
-    this.cause = cause
-  }
-}
-
-type RotationCounts = { conflicts: number; rotated: number }
-type Page<T> = { id: string; row: T }
-
-const packedReplacement = (
-  encryption: EncryptionKeyRingInput,
-  purpose: string,
-  packed: string,
-): string => sealSecret(encryption, openSecret(encryption, packed, purpose), purpose)
-
 const envelopeReplacement = (
   encryption: EncryptionKeyRingInput,
   purpose: string,
@@ -77,33 +57,6 @@ const mcpSecretPurpose = (ref: string): string => {
   if (ref.startsWith('secret_dashboard_')) return AT_REST_SECRET_PURPOSE.dashboardCredential
   throw new Error(`unrecognised durable secret reference '${ref.slice(0, 32)}'`)
 }
-
-const rotatePages = async <T>(
-  store: string,
-  load: (after: string | null) => Promise<Array<Page<T>>>,
-  rotate: (row: T) => Promise<boolean>,
-  counts: RotationCounts,
-): Promise<void> => {
-  let after: string | null = null
-  while (true) {
-    const page = await load(after)
-    if (page.length === 0) return
-    for (const item of page) {
-      try {
-        if (await rotate(item.row)) counts.rotated += 1
-        else counts.conflicts += 1
-      } catch (error) {
-        throw new AtRestSecretRotationError(store, error)
-      }
-    }
-    after = page.at(-1)?.id ?? null
-  }
-}
-
-const countsFor = (
-  result: AtRestSecretRotationResult,
-  store: string,
-): RotationCounts => (result[store] = { conflicts: 0, rotated: 0 })
 
 /**
  * Authenticate and rewrite every durable at-rest ciphertext under the active
@@ -218,6 +171,8 @@ export const rotateDurableAtRestSecrets = async (
     },
     countsFor(result, 'product_webhook_secrets'),
   )
+
+  await rotateBoardSourceEpochSecrets(prisma, encryption, batchSize, result)
 
   await rotatePages(
     'board_source_connection_credentials',

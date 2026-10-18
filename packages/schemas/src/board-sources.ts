@@ -318,15 +318,18 @@ export const BOARD_SOURCE_WEBHOOK_PROCESS_TOPIC = 'board-source.webhook.process'
 export const BOARD_SOURCE_WEBHOOKS_RENEW_TOPIC = 'board-source.webhooks.renew'
 export const BOARD_SOURCE_HEALTH_ALERT_TOPIC = 'board-source.health-alert'
 
-export const BoardSourceSyncJobPayloadSchema = z.object({ sourceId: z.string().uuid() })
+export const BoardSourceSyncJobPayloadSchema = z.object({ sourceId: z.string().uuid(),
+  authorityEpochId: z.string().uuid().optional() })
 export const BoardSourceSweepJobPayloadSchema = z.object({ bucket: z.string().optional() })
 export const BoardSourceWebhookJobPayloadSchema = z.object({
+  sourceEpochs: z.record(z.string().uuid(), z.string().uuid()).optional(),
   provider: BoardSourceProviderSchema,
   headers: z.record(z.string(), z.string()),
   rawBody: z.string(),
   token: z.string().optional(),
 })
 export const BoardSourceWebhooksRenewJobPayloadSchema = z.object({
+  sourceEpochs: z.record(z.string().uuid(), z.string().uuid()).optional(),
   withinMs: z.number().int().positive(),
 })
 export const BoardSourceHealthAlertJobPayloadSchema = z.object({

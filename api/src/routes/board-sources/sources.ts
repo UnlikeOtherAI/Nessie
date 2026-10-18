@@ -18,6 +18,7 @@ import {
 } from '@nessie/schemas'
 import { enqueueQueueJob, selectedTeamIdOf } from '@nessie/db'
 import {
+  boardSourceResultAuthorityFor, consumeBoardSourceResultAuthority,
   createBoardSource,
   createTaskFieldDefinition,
   deleteBoardSource,
@@ -114,13 +115,13 @@ export const registerBoardSourceRoutes = (app: FastifyInstance, deps: RouteDeps)
   const describe = async (
     connectionId: string,
     provider: 'jira' | 'linear' | 'trello' | 'github',
-    container: Record<string, unknown>,
+    container: Record<string, unknown>, actorContext: AuthorizedActionContext, projectId: string,
   ): Promise<ContainerDescription | null> => {
     const context = await loadBoardSourceConnectionContext(
       prisma,
       connectionId,
-      encryptionKeyRing,
-    )
+      encryptionKeyRing, { humanAuthority: deps.humanAuthority, projectId,
+        organizationId: actorContext.tenant.organizationId, teamId: actorContext.tenant.teamId })
     if (isBoardSourceCredentialError(context)) return null
     try {
       return await resolveBoardSourceAdapter(provider).describeContainer(context, container)
@@ -205,7 +206,8 @@ export const registerBoardSourceRoutes = (app: FastifyInstance, deps: RouteDeps)
     }
 
     const connection = await prisma.boardSourceConnection.findFirst({
-      where: { id: body.connectionId, organizationId: project.organizationId },
+      where: { id: body.connectionId, organizationId: project.organizationId,
+        selectedTeamId: selectedTeamIdOf(actorContext.tenant) },
       select: { id: true, ownerUserId: true, provider: true },
     })
     if (!connection) {
@@ -233,7 +235,7 @@ export const registerBoardSourceRoutes = (app: FastifyInstance, deps: RouteDeps)
       throw cause
     }
 
-    const description = await describe(connection.id, connection.provider, body.container)
+    const description = await describe(connection.id, connection.provider, body.container, actorContext, project.id)
     if (!description) {
       sendApiError(
         reply,
@@ -281,13 +283,14 @@ export const registerBoardSourceRoutes = (app: FastifyInstance, deps: RouteDeps)
       if ('id' in created) fieldTargets[field.key] = `field:${created.id}`
     }
 
-    const containers = await adapter.listContainers(
-      (await loadBoardSourceConnectionContext(
-        prisma,
-        connection.id,
-        encryptionKeyRing,
-      )) as Parameters<typeof adapter.listContainers>[0],
-    )
+    const sourceContext = await loadBoardSourceConnectionContext(prisma, connection.id, encryptionKeyRing,
+      { humanAuthority: deps.humanAuthority, projectId: project.id, organizationId: actorContext.tenant.organizationId,
+        teamId: selectedTeamIdOf(actorContext.tenant) })
+    if (isBoardSourceCredentialError(sourceContext)) {
+      sendApiError(reply, 409, 'CONNECTION_NEEDS_REAUTHORIZATION', 'Reconnect this account before attaching it.')
+      return reply
+    }
+    const containers = await adapter.listContainers(sourceContext)
     const descriptor = containers.find(
       (candidate) =>
         JSON.stringify(candidate.container) === JSON.stringify(body.container),
@@ -307,6 +310,7 @@ export const registerBoardSourceRoutes = (app: FastifyInstance, deps: RouteDeps)
       containerKey: descriptor.key,
       name: body.name ?? descriptor.label,
       createdByUserId: actorContext.actor.actorId,
+      actorContext, sourceAuthority: boardSourceResultAuthorityFor(sourceContext),
       description: seededDescription,
       fieldTargets,
     })
@@ -318,16 +322,17 @@ export const registerBoardSourceRoutes = (app: FastifyInstance, deps: RouteDeps)
     // — where every synced ticket lands — before the first sync links any of
     // them, so the picker offers them from the moment of attach.
     if (description.labels && description.labels.length > 0) {
-      await describeSourceLabels(
-        prisma,
-        { id: result.id, organizationId: project.organizationId, projectId: project.id },
-        description.labels,
-      )
+      await prisma.$transaction(async tx => {
+        await consumeBoardSourceResultAuthority(tx,
+          { id: result.id, sourceAuthority: boardSourceResultAuthorityFor(sourceContext) })
+        await describeSourceLabels(tx,
+          { id: result.id, organizationId: project.organizationId, projectId: project.id }, description.labels!)
+      })
     }
 
     await enqueueQueueJob(prisma, {
       idempotencyKey: `board-source:initial:${result.id}`,
-      payload: { sourceId: result.id },
+      payload: { sourceId: result.id, authorityEpochId: sourceContext.authorityEpochId },
       topic: BOARD_SOURCE_SYNC_INITIAL_TOPIC,
     })
     return reply.code(201).send(createApiResponse(BoardSourceRecordSchema.parse(result)))
@@ -352,7 +357,8 @@ export const registerBoardSourceRoutes = (app: FastifyInstance, deps: RouteDeps)
     }
     if (parseLinearBoardConfig(source.linearBoardConfig)) {
       try { await readLinearSourceAuthority(prisma, sourceId, { userId: actorContext.actor.actorId,
-        uoaIdentity: actorContext.actionContext.uoaIdentity }) } catch (error) {
+        uoaIdentity: actorContext.actionContext.uoaIdentity },
+          { humanAuthority: deps.humanAuthority }) } catch (error) {
         if (error instanceof Error && error.message === 'UOA_AUTHORIZATION_UNAVAILABLE') {
           sendApiError(reply, 503, 'UOA_AUTHORIZATION_UNAVAILABLE', 'Access could not be verified. Try again shortly.')
           return reply
@@ -365,7 +371,7 @@ export const registerBoardSourceRoutes = (app: FastifyInstance, deps: RouteDeps)
     const description = await describe(
       source.connectionId,
       source.provider,
-      source.container as Record<string, unknown>,
+      source.container as Record<string, unknown>, actorContext, project.id,
     )
     const detail = await getBoardSourceDetail(prisma, project.id, sourceId, description)
     if (isBoardSourceError(detail)) {
@@ -390,6 +396,7 @@ export const registerBoardSourceRoutes = (app: FastifyInstance, deps: RouteDeps)
 
     const result = await updateBoardSource(prisma, project.id, sourceId, {
       ...body,
+      actorContext, humanAuthority: deps.humanAuthority,
       actorUserId: actorContext.actor.actorId,
     })
     if (isBoardSourceError(result)) {
@@ -414,6 +421,7 @@ export const registerBoardSourceRoutes = (app: FastifyInstance, deps: RouteDeps)
 
     const result = await putBoardSourceMappings(prisma, project.id, sourceId, {
       ...body,
+      actorContext, humanAuthority: deps.humanAuthority,
       actorUserId: actorContext.actor.actorId,
       viewer: {
         isOrganizationAdmin: isAdminActor(actorContext),

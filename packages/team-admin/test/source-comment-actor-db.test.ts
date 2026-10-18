@@ -89,7 +89,7 @@ dbTest('activity reads finish outside project locks and recheck local standing',
     /LINEAR_OWNER_ACCESS_REVOKED/)
 })
 
-dbTest('activity reuses its bounded roster and refreshes expired standing', async t => {
+dbTest('activity reuses its original roster and rechecks standing outside locks', async t => {
   const s = await managedFixture()
   t.after(s.cleanup)
   const { createLinearSourceAuthorityReader } = await import('../src/linear-source-authority-snapshot.js')
@@ -105,7 +105,7 @@ dbTest('activity reuses its bounded roster and refreshes expired standing', asyn
   assert.equal(rosterReads, 1)
   t.mock.timers.tick(1_001)
   await reader()
-  assert.equal(rosterReads, 2)
+  assert.equal(rosterReads, 1)
   let checks = 0
   const delayed = async () => {
     checks += 1

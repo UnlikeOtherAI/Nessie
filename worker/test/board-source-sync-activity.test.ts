@@ -1,3 +1,4 @@
+import { seedLocalBoardSourceAuthority } from '../../packages/team-admin/test/board-source-local-authority-fixture.js'
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import { Readable } from 'node:stream'
@@ -32,7 +33,7 @@ const runDatabaseTest = process.env.DATABASE_URL ? test : test.skip
 const ENCRYPTION_SECRET = 'board-source-activity-test-secret'
 const SHOT = 'https://uploads.linear.app/ws/1/screen.png'
 
-type Seed = {
+type Seed = Awaited<ReturnType<typeof seedLocalBoardSourceAuthority>> & {
   organizationId: string
   projectId: string
   sourceId: string
@@ -92,8 +93,10 @@ const seed = async (prisma: PrismaClient): Promise<Seed> => {
       nextRunAt: new Date(),
     },
   })
+  const sourceAuthority = await seedLocalBoardSourceAuthority(prisma, { connectionId: connection.id,
+    projectId: project.id, userId: user.id, encryption: ENCRYPTION_SECRET })
   return {
-    organizationId: organization.id,
+    ...sourceAuthority, organizationId: organization.id,
     projectId: project.id,
     sourceId: source.id,
     userId: user.id,
@@ -183,7 +186,8 @@ const standInAdapter = (script: Script): BoardSourceAdapter =>
     }),
   }) as unknown as BoardSourceAdapter
 
-const deps = (prisma: PrismaClient, seen: { activity: string[]; boards: number; stores: number }) => ({
+const deps = (prisma: PrismaClient, seen: { activity: string[]; boards: number; stores: number }, seeded: Seed) => ({
+  humanAuthority: seeded.humanAuthority,
   prisma,
   encryptionSecret: ENCRYPTION_SECRET,
   publicApiUrl: null,
@@ -248,7 +252,8 @@ runDatabaseTest('a sync walks both lanes, stores the image and tells the ticket 
       }),
     )
 
-    const result = await executeBoardSourceSync(deps(prisma, seen), { sourceId: seeded.sourceId })
+    const result = await executeBoardSourceSync(deps(prisma, seen, seeded), { sourceId: seeded.sourceId,
+      authorityEpochId: seeded.authorityEpochId })
     assert.equal(result.outcome, 'completed')
 
     const task = await prisma.task.findFirstOrThrow({ where: { projectId: seeded.projectId } })
@@ -313,7 +318,8 @@ runDatabaseTest('an IssueLabel delivery re-describes the container and recolours
       }),
     )
 
-    const outcome = await processBoardSourceWebhook(deps(prisma, seen), {
+    const outcome = await processBoardSourceWebhook(deps(prisma, seen, seeded), {
+      sourceEpochs: { [seeded.sourceId]: seeded.authorityEpochId },
       provider: 'linear',
       headers: {},
       rawBody: JSON.stringify({ type: 'IssueLabel' }),
@@ -369,7 +375,8 @@ runDatabaseTest('an IssueLabel rename reaches every board, and keeps the old nam
         },
       }),
     )
-    await processBoardSourceWebhook(deps(prisma, seen), {
+    await processBoardSourceWebhook(deps(prisma, seen, seeded), {
+      sourceEpochs: { [seeded.sourceId]: seeded.authorityEpochId },
       provider: 'linear',
       headers: {},
       rawBody: JSON.stringify({ type: 'IssueLabel' }),
@@ -407,7 +414,8 @@ runDatabaseTest('a Comment removal soft-deletes the comment the re-read no longe
     const run = (delivery: WebhookDelivery, items: NormalisedItem[]) => {
       clearBoardSourceAdapters()
       registerBoardSourceAdapter('linear', () => standInAdapter({ delivery, items }))
-      return processBoardSourceWebhook(deps(prisma, seen), { provider: 'linear', headers: {}, rawBody: '{}' })
+      return processBoardSourceWebhook(deps(prisma, seen, seeded), {
+      sourceEpochs: { [seeded.sourceId]: seeded.authorityEpochId }, provider: 'linear', headers: {}, rawBody: '{}' })
     }
 
     await run(

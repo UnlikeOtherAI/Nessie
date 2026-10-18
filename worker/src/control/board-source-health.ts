@@ -1,4 +1,4 @@
-import type { PrismaClient } from '@prisma/client'
+import type { Prisma, PrismaClient } from '@prisma/client'
 import type { BoardSourceHealth } from '@nessie/schemas'
 
 /**
@@ -24,7 +24,7 @@ export type HealthTransition = {
  * another worker got in first) — so the alert is enqueued by exactly one.
  */
 export const claimHealthTransition = async (
-  prisma: PrismaClient,
+  prisma: PrismaClient | Prisma.TransactionClient,
   sourceId: string,
   next: HealthTransition,
 ): Promise<number | null> => {
@@ -56,7 +56,7 @@ export const claimHealthTransition = async (
 
 /** Back to healthy. Recovery is explicit — never a side effect of a login. */
 export const clearHealth = async (
-  prisma: PrismaClient,
+  prisma: PrismaClient | Prisma.TransactionClient,
   sourceId: string,
 ): Promise<void> => {
   await claimHealthTransition(prisma, sourceId, {
@@ -81,11 +81,14 @@ export const healthAlertRecipients = async (
     select: {
       organizationId: true,
       projectId: true,
+      organization: { select: { externalOrgId: true } },
       connection: { select: { ownerUserId: true } },
     },
   })
   if (!source) return null
 
+  if (source.organization.externalOrgId) return { organizationId: source.organizationId,
+    projectId: source.projectId, userIds: [source.connection.ownerUserId] }
   const [projectAdmins, orgOwners] = await Promise.all([
     prisma.projectMember.findMany({
       where: { projectId: source.projectId, role: { in: ['owner', 'admin'] } },

@@ -24,8 +24,9 @@ dbTest('exhausted canonical contention keeps source health and cursor while sche
   const before = await s.prisma.boardSource.findUniqueOrThrow({ where: { id: s.source.id } })
   let alerts = 0
   const result = await executeBoardSourceSync({ prisma: s.prisma, encryptionSecret: secret,
+    humanAuthority: s.humanAuthority,
     publicApiUrl: null, enqueueHealthAlert: async () => { alerts += 1 }, publishBoardUpdated: async () => {},
-  }, { sourceId: s.source.id })
+  }, { sourceId: s.source.id, authorityEpochId: s.authorityEpochId })
   assert.equal(result.outcome, 'failed', 'this sweep truthfully did not finish')
   const after = await s.prisma.boardSource.findUniqueOrThrow({ where: { id: s.source.id } })
   assert.equal(after.healthState, before.healthState)
@@ -72,7 +73,14 @@ dbTest('real unchanged-schema lock exhaustion preserves source health and retrie
   } })
   const before = await s.prisma.boardSource.findUniqueOrThrow({ where: { id: s.source.id } })
   let shortRetry = false
-  const observed = s.prisma.$extends({ query: { boardSource: { async update({ args, query }) {
+  const observed = s.prisma.$extends({ query: { async $queryRaw({ args, query }) {
+    const sql = JSON.stringify(args)
+    if (schemaReached && sql.includes('health_state') && sql.includes('FOR UPDATE')) {
+      release()
+      await holder
+    }
+    return query(args)
+  }, boardSource: { async update({ args, query }) {
     if (schemaReached && args.data.claimedAt === null && args.data.nextRunAt) {
       shortRetry = args.data.consecutiveFailures === undefined && args.data.lastErrorCode === undefined
       release() // The actual deadline has expired; let the health handler persist its retry.
@@ -84,8 +92,9 @@ dbTest('real unchanged-schema lock exhaustion preserves source health and retrie
   const startedAt = Date.now()
   try {
     const result = await executeBoardSourceSync({ prisma: observed, encryptionSecret: secret,
+      humanAuthority: s.humanAuthority,
       publicApiUrl: null, enqueueHealthAlert: async () => { alerts += 1 }, publishBoardUpdated: async () => {},
-    }, { sourceId: s.source.id })
+    }, { sourceId: s.source.id, authorityEpochId: s.authorityEpochId })
     assert.equal(result.outcome, 'failed')
     assert.equal(shortRetry, true, 'real poll contention reaches the typed, non-health failure handler')
     assert.ok(Date.now() - startedAt >= 20_000, 'ordinary provider latency fits the retry window')

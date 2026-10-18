@@ -41,6 +41,7 @@ export const listRepositoryLabels = async (
     const rows = await http.json<GitHubLabel[]>({
       url: `${repoApi(container)}/labels?per_page=100&page=${page}`,
       allowedHosts: GITHUB_ALLOWED_HOSTS,
+      assertCurrent: ctx.assertCurrent, signal: ctx.signal,
       headers: restHeaders(ctx),
     })
     all.push(...rows)
@@ -105,6 +106,7 @@ export const createGitHubComment = async (
     url: `${repoApi(container)}/issues/${number}/comments`,
     method: 'POST',
     allowedHosts: GITHUB_ALLOWED_HOSTS,
+    assertCurrent: ctx.assertCurrent, signal: ctx.signal,
     headers: { ...restHeaders(ctx), 'content-type': 'application/json' },
     body: JSON.stringify({ body }),
   })
@@ -123,6 +125,7 @@ export const updateGitHubComment = async (
     url: `${repoApi(container)}/issues/comments/${encodeURIComponent(comment.externalId)}`,
     method: 'PATCH',
     allowedHosts: GITHUB_ALLOWED_HOSTS,
+    assertCurrent: ctx.assertCurrent, signal: ctx.signal,
     headers: { ...restHeaders(ctx), 'content-type': 'application/json' },
     body: JSON.stringify({ body }),
   })
@@ -142,6 +145,7 @@ export const deleteGitHubComment = async (
     url: `${repoApi(container)}/issues/comments/${encodeURIComponent(comment.externalId)}`,
     method: 'DELETE',
     allowedHosts: GITHUB_ALLOWED_HOSTS,
+    assertCurrent: ctx.assertCurrent, signal: ctx.signal,
     headers: restHeaders(ctx),
   })
 }
@@ -178,6 +182,7 @@ export const fetchGitHubAsset = async (
   const auth = { authorization: `Bearer ${ctx.credential.accessToken}`, 'user-agent': 'nessie-board-source' }
   try {
     const probe = await http.raw({
+      assertCurrent: ctx.assertCurrent, signal: ctx.signal,
       url: asset.url,
       method: 'HEAD',
       allowedHosts: GITHUB_ASSET_FETCH_HOSTS,
@@ -197,6 +202,7 @@ export const fetchGitHubAsset = async (
       target = { url: next.toString(), headers: {}, hosts: GITHUB_ASSET_REDIRECT_HOSTS }
     }
     const response = await http.stream({
+      assertCurrent: ctx.assertCurrent, signal: ctx.signal,
       url: target.url,
       allowedHosts: target.hosts,
       headers: target.headers,

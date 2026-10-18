@@ -2,7 +2,7 @@ import type { Prisma, PrismaClient } from '@prisma/client'
 import { consumeActorHumanAuthority, ensureUoaPrincipalReference, type UoaAssuranceResolver } from '@nessie/runtime'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 import { withUoaRosterSubjectAssertion, UoaRosterRejectedError,
-  UoaRosterIdentityError } from './uoa-org-roster.js'
+  UoaRosterIdentityError, type UoaRosterDeps } from './uoa-org-roster.js'
 import { listTeamMembers } from './uoa-org-roster-pages.js'
 
 export type TeamMembershipSnapshotMember = { userId: string; role: string; uoaMembershipVerified: true }
@@ -22,6 +22,7 @@ const prepared = new WeakMap<PreparedTeamMembershipSnapshot, Prepared>()
 /** Read before locks, as the original author. The opaque receipt never survives serialization. */
 export const prepareTeamMembershipSnapshot = async (
   prisma: PrismaClient, actor: AuthorizedActionContext, resolver?: UoaAssuranceResolver,
+  transport: Pick<UoaRosterDeps, 'fetchImpl' | 'resolveHost'> = {},
 ): Promise<PreparedTeamMembershipSnapshot> => {
   const organizationId = actor.tenant.organizationId
   const teamId = actor.tenant.teamId ?? actor.actionContext.teamId
@@ -41,7 +42,7 @@ export const prepareTeamMembershipSnapshot = async (
   let authorActive = false
   try {
     const deps = await withUoaRosterSubjectAssertion(target, actor.actionContext.uoaIdentity,
-      { assuranceResolver: resolver })
+      { ...transport, assuranceResolver: resolver })
     let cursor: string | undefined
     const cursors = new Set<string>()
     for (let pageNumber = 0; pageNumber < 50; pageNumber++) {

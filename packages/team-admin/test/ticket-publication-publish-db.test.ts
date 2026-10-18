@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import { createHash, randomUUID } from 'node:crypto'
+import { randomUUID } from 'node:crypto'
 import test from 'node:test'
 import type { PrismaClient } from '@prisma/client'
 import { discardTicketCommentPublication } from '../src/ticket-publication-cleanup.js'
@@ -112,6 +112,28 @@ dbTest('managed project archival after confirmation settles locally without anot
   await assert.rejects(assertLiveTicketPublication(s.prisma, s.draft, { runId: s.receipt.runId }))
   assert.equal(await reconcilePostedTicketPublication(s.prisma, s.files, { publicationId: s.draft.publicationId,
     organizationId: s.org.id, teamId: s.team.id }), true)
+  assert.deepEqual(s.calls, ['upload', 'comment'])
+})
+
+dbTest('a confirmed receipt reconciles its frozen epoch after an explicit reconnect without provider work', async t => {
+  const s = await seedApproved()
+  t.after(s.cleanup)
+  const failing = s.prisma.$extends({ query: { taskComment: {
+    async upsert() { throw new Error('synthetic local transaction failure') },
+  } } }) as unknown as PrismaClient
+  await assert.rejects(publishApprovedTicketComment(failing, s.receipt, s.actor, s.deps), /posted to Linear/)
+  const epoch = await s.prisma.boardSourceAuthorityEpoch.findUniqueOrThrow({ where: { id: s.epoch.id } })
+  const next = await s.prisma.boardSourceAuthorityEpoch.create({ data: {
+    connectionId: epoch.connectionId, organizationId: epoch.organizationId, teamId: epoch.teamId,
+    ownerUserId: epoch.ownerUserId, authorizerOrigin: { actorType: 'user', actorId: s.user.id, effectiveUserId: s.user.id,
+      organizationId: s.org.id, teamId: s.team.id },
+    accessTokenCiphertext: epoch.accessTokenCiphertext, keyVersion: epoch.keyVersion,
+  } })
+  await s.prisma.boardSourceConnection.update({ where: { id: s.connection.id },
+    data: { currentAuthorityEpochId: next.id } })
+  await assert.rejects(assertLiveTicketPublication(s.prisma, s.draft, { runId: s.receipt.runId }))
+  assert.equal(await reconcilePostedTicketPublication(s.prisma, s.files, {
+    publicationId: s.draft.publicationId, organizationId: s.org.id, teamId: s.team.id }), true)
   assert.deepEqual(s.calls, ['upload', 'comment'])
 })
 

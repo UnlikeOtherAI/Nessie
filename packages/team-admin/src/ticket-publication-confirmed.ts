@@ -38,7 +38,7 @@ export const loadConfirmedTicketPublication = async (
     organizationId: draft.organizationId, agentId: draft.agentId, ownerUserId: draft.ownerUserId,
     teamId: draft.teamId, projectId: draft.projectId, boardId: draft.boardId,
     channelId: '', taskId: draft.ticketId, workId: draft.ticketWorkId, triggerId: draft.triggerId, threadId: draft.threadId,
-  }, { confirmedReplay: true })
+  }, { confirmedReplay: true, connectionAuthorityEpochId: draft.connectionAuthorityEpochId })
   if (destination.destinationHash !== draft.destinationHash || destination.link.sourceId !== draft.sourceId
     || destination.link.externalId !== draft.externalIssueId
     || destination.link.source.connectionId !== draft.connectionId) throw ticketPublicationRefused()

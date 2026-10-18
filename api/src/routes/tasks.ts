@@ -391,7 +391,7 @@ export const registerTaskRoutes = (app: FastifyInstance, deps: RouteDeps): void 
       assigneeAgentId: body.assigneeAgentId,
       actorContext,
       origin: taskEventOriginFor(request),
-    }, deps.encryptionKeyRing)
+    }, deps.encryptionKeyRing, deps.humanAuthority)
 
     if ('error' in result) {
       if (sendWriteBackError(reply, result)) return reply
@@ -425,7 +425,7 @@ export const registerTaskRoutes = (app: FastifyInstance, deps: RouteDeps): void 
       position: body.position,
       actorContext,
       origin: taskEventOriginFor(request),
-    }, deps.encryptionKeyRing)
+    }, deps.encryptionKeyRing, deps.humanAuthority)
 
     if ('error' in result) {
       if (sendWriteBackError(reply, result)) return reply
@@ -520,7 +520,7 @@ export const registerTaskRoutes = (app: FastifyInstance, deps: RouteDeps): void 
       embedding: taskEmbeddingFor(actorContext),
       origin: taskEventOriginFor(request),
       parentReadable: canReadTask(actorContext),
-    }, deps.encryptionKeyRing)
+    }, deps.encryptionKeyRing, deps.humanAuthority)
     if ('error' in result) {
       if (sendWriteBackError(reply, result)) return reply
       if (sendTaskActivityError(reply, result)) return reply
