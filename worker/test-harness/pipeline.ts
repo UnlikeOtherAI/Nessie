@@ -6,7 +6,7 @@
 // in place before the worker code is first imported.
 import { randomUUID } from 'node:crypto'
 import { loadConfig } from '@nessie/config'
-import { disconnectPrismaClient, enqueueQueueJob, getPrismaClient } from '@nessie/db'
+import { captureRunAuthorityOrigin, disconnectPrismaClient, enqueueQueueJob, getPrismaClient } from '@nessie/db'
 import {
   createLocalInferenceFrameRelay,
   createModelClient,
@@ -21,6 +21,7 @@ import {
 } from '@nessie/schemas'
 import type { PrismaClient } from '@prisma/client'
 import type { SubscriptionSecretStore } from '@nessie/model-subscriptions'
+import { localFixtureAdmission, prepareLocalFixtureActor } from './local-human-authority.js'
 import { executeRunJob } from '../src/run/execute.js'
 import type { ExecutionDependencies } from '../src/run/execute/types.js'
 
@@ -160,6 +161,9 @@ export const seedRun = async (
     threadId: thread.id,
   })
 
+  payload.actorContext = await prepareLocalFixtureActor(prisma, payload.actorContext)
+  await captureRunAuthorityOrigin(prisma, run.id, payload.actorContext)
+
   return {
     messageId: message.id,
     payload,
@@ -215,6 +219,7 @@ export const startMockPipeline = async (
   })
 
   const deps: ExecutionDependencies = {
+    humanAuthorityAdmission: localFixtureAdmission(prisma),
     localInferenceFrames: createLocalInferenceFrameRelay(),
     modelClient,
     pgListener,
