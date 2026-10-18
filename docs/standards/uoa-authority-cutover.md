@@ -38,7 +38,9 @@ reauthorization; a later login cannot lend them new authority.
 
 ## Read-only inventory and reviewed apply
 
-Run from the repository root with a privately exported `DATABASE_URL`:
+Build `@nessie/schemas` through Turbo before using the CLI, which reuses the
+canonical structural DM-key readers. Run from the repository root with a privately
+exported `DATABASE_URL`:
 
 ```powershell
 node scripts/uoa-authority-cutover.mjs --organization-id=<local-organization-uuid>
@@ -60,6 +62,13 @@ first-party account-link metadata, and verifies project/channel grant IDs remain
 unchanged. Missing bindings, flattened hierarchy, local credentials on a UOA
 principal and mismatched product subjects stop the whole transaction. Repeated
 application with a newly reviewed digest is idempotent.
+
+The inventory also lists exact bound human-DM IDs and their planned generic
+product labels. Canonical person/self keys become `Direct Message`; group keys
+with human participants become `Private chat`. Product-owned agent room labels
+remain unchanged. Unclassified human-room keys are conflicts requiring review;
+no profile or old-label text is used to infer a mapping. Apply normalizes only
+those reviewed room labels and verifies DM IDs and all channel grants survive.
 
 The shipped command's apply path is disabled by `UOA_AUTHORITY_READER_VERSION=0`.
 Raise it only after every API/worker/tool/export/search/notification consumer has
