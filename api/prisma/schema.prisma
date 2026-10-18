@@ -7471,6 +7471,7 @@ model ExecutorSession {
 }
 
 model ExecutorBinding {
+  humanAuthority        Json?                      @map("human_authority")
   id                    String                     @id @default(uuid()) @db.Uuid
   executorId            String                     @map("executor_id") @db.Uuid
   capabilityRevisionId  String                     @map("capability_revision_id") @db.Uuid
