@@ -85,7 +85,7 @@ export const findThreadForUser = async (
   })
   if (thread?.channel.systemChannelType === 'client_channel' && !(await resolveCommsActivityRoomAccess(prisma, {
     channelId: thread.channel.id, organizationId, teamId, userId, uoaIdentity,
-  }, scope => resolveOriginalReaderEntitlements(prisma, scope, sourceActor)))) return null
+  }, (_db, scope) => resolveOriginalReaderEntitlements(prisma, { ...scope, teamId }, sourceActor)))) return null
   const mailboxId = thread?.emailConversation?.mailboxId
     ?? (thread?.channel.systemChannelType === 'agent_email' ? thread.channel.agentMailbox?.id : null)
   if (mailboxId && !await canReadAgentMailbox(prisma, { mailboxId, organizationId, teamId, userId, uoaIdentity },
