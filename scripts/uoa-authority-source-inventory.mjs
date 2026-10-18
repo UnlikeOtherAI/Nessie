@@ -10,6 +10,7 @@ export const inventoryUoaSavedAuthorities = async (db, organizationIds) => {
     ['run', 'run', { thread: { channel: { organizationId } } }, 'authorizationOrigin'],
     ['personal_binding', 'agentLocalInferenceBinding', { organizationId }, 'preparedEditorUoaIdentity'],
     ['board_epoch', 'boardSourceAuthorityEpoch', { organizationId }, 'authorizerOrigin'],
+    ['dashboard_epoch', 'dashboardSourceAuthorityEpoch', { organizationId }, 'authorizerOrigin'],
     ['outcome_approval', 'outcomeJobSetupRevision', { job: { organizationId } }, 'approvedActorContext'],
     ['comms_account', 'commsConnection', { organizationId }, 'authorizationOrigin'],
     ['mailbox', 'mailboxConnection', { organizationId }, 'authorizationOrigin'],

@@ -81,7 +81,7 @@ remain intact. A malformed or foreign-team DeepCRM context stops apply for revie
 no migration silently rewrites these approval snapshots. The reader-version gate
 remains closed until the integrated authority inventory is complete.
 
-The report also inventories saved run, personal binding, Board epoch, outcome
+The report also inventories saved run, personal binding, Board and Dashboard epochs, outcome
 approval, connected-account, monitor, endpoint grant, question release,
 newsletter, disclosure and native coding authority. It prints stable row IDs,
 presence bits and SHA-256 reference fingerprints, never the captured actor or
