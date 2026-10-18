@@ -11128,8 +11128,9 @@ model AgentLocalInferenceBinding {
   /// different person or browser session.
   preparedEditorUserId     String?                     @map("prepared_editor_user_id") @db.Uuid
   preparedEditorTokenVersion Int?                      @map("prepared_editor_token_version")
-  /// UOA deployments also retain the opaque subject/version provenance that
-  /// the live account link must still prove at Save.
+  /// The selecting editor retains their own immutable original UOA proof.
+  /// Legacy nulls require explicit selection; a host or newer login cannot replace it.
+  preparedEditorUoaIdentity Json? @map("prepared_editor_uoa_identity")
   preparedEditorUoaSubject String?                     @map("prepared_editor_uoa_subject")
   preparedEditorUoaTokenVersion Int?                   @map("prepared_editor_uoa_token_version")
   /// Re-pairing and key repair must invalidate an unactivated binding too.

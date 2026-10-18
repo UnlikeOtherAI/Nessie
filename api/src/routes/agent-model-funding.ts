@@ -53,6 +53,7 @@ export const registerAgentModelFundingRoutes = (app: FastifyInstance, deps: Rout
     try {
       await assignAgentModelFunding(deps.prisma, { ...body, actor: target.actor,
         agentId: target.agent.id, config: deps.config.model, personalInferenceConfig: deps.config,
+          humanAuthority: deps.humanAuthority,
         subscriptionSecrets: deps.subscriptionSecrets,
         teamId: target.teamId,
         ...(process.env.LEDGER_PUBLIC_URL ? { ledgerPublicUrl: process.env.LEDGER_PUBLIC_URL } : {}),

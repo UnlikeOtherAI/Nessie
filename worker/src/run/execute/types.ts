@@ -106,6 +106,7 @@ export type ExecutionDependencies = {
 }
 
 export type RunContext = {
+  originalHumanActor?: import('@nessie/schemas').AuthorizedActionContext
   uoaAssuranceResolver?: import('@nessie/runtime').UoaAssuranceResolver
   assertHumanAuthority?: () => Promise<unknown>
   admittedSkillIds?: readonly string[]

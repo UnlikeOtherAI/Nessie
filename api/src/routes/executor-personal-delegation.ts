@@ -1,10 +1,10 @@
-import { authorizeExecutorDaemonControlCall } from '@nessie/executor-manage'
+import { authorizeExecutorDaemonControlCall, verifyExecutorDaemonSignature } from '@nessie/executor-manage'
 import { ExecutorChatgptDelegationChallengeRequestSchema, ExecutorChatgptDelegationConfirmSchema,
   ExecutorChatgptDisconnectSchema } from '@nessie/schemas'
 import type { FastifyInstance } from 'fastify'
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
 import { consumeExecutorPersonalChallenge, disconnectExecutorPersonalProfile,
-  issueExecutorPersonalChallenge } from '../services/executor-personal-delegation.js'
+  issueExecutorPersonalChallenge, prepareExecutorPersonalChallengeAuthority } from '../services/executor-personal-delegation.js'
 import { resolvePublicOrigin } from '../lib/public-origin.js'
 import { sendExecutorError } from './executor-route-errors.js'
 import type { RouteDeps } from './types.js'
@@ -36,10 +36,17 @@ export const registerExecutorPersonalDelegationRoutes = (app: FastifyInstance, d
     const { signature, ...payload } = body
     try {
       const serverOrigin = resolvePublicOrigin(request, deps.config)
+      const executor = await deps.prisma.executor.findUnique({ where: { id: body.executorId },
+        select: { machinePublicKey: true } })
+      if (!executor?.machinePublicKey || !verifyExecutorDaemonSignature(executor.machinePublicKey, 'chatgpt.challenge', payload, signature)) {
+        throw new Error('CHATGPT_KEY_PROOF_INVALID')
+      }
+      const prepared = await prepareExecutorPersonalChallengeAuthority(deps.prisma, deps.config, body,
+        { humanAuthority: deps.humanAuthority })
       const result = await authorizeExecutorDaemonControlCall(deps.prisma, { ...body, payload,
         signature, type: 'chatgpt.challenge' }, (tx) => issueExecutorPersonalChallenge(tx, deps.config, {
           ...body, expectedServerOrigin: serverOrigin,
-        }, { assuranceResolver: deps.uoaAssuranceResolver }))
+        }, { prepared }))
       return createApiResponse(result)
     } catch (error) {
       if (sendExecutorError(reply, error)) return reply
@@ -56,10 +63,17 @@ export const registerExecutorPersonalDelegationRoutes = (app: FastifyInstance, d
     const { signature, ...payload } = body
     try {
       const serverOrigin = resolvePublicOrigin(request, deps.config)
+      const executor = await deps.prisma.executor.findUnique({ where: { id: body.executorId },
+        select: { machinePublicKey: true } })
+      if (!executor?.machinePublicKey || !verifyExecutorDaemonSignature(executor.machinePublicKey, 'chatgpt.delegate', payload, signature)) {
+        throw new Error('CHATGPT_KEY_PROOF_INVALID')
+      }
+      const prepared = await prepareExecutorPersonalChallengeAuthority(deps.prisma, deps.config, body,
+        { humanAuthority: deps.humanAuthority })
       const result = await authorizeExecutorDaemonControlCall(deps.prisma, { ...body, payload,
         signature, type: 'chatgpt.delegate' }, (tx) => consumeExecutorPersonalChallenge(tx, deps.config, {
           ...body, expectedServerOrigin: serverOrigin,
-        }, { assuranceResolver: deps.uoaAssuranceResolver }))
+        }, { prepared }))
       return createApiResponse(result)
     } catch (error) {
       if (sendExecutorError(reply, error)) return reply

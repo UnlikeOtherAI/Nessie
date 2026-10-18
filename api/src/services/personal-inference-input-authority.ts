@@ -3,8 +3,8 @@ import { channelInTeamWhere } from '@nessie/db'
 import { authorizePublishedPlatformSkillVersion, canReadKnowledgePageVersion, canReadSpace,
   createNativeKnowledgeProvider, loadSpaceViewer } from '@nessie/knowledge'
 import { hashJsonValue, partitionByDisclosure, resolveDisclosureViewer, resolveLiveEntitlementDecision,
-  resolveRoomSharedMessages, viewerSatisfiesBasis } from '@nessie/runtime'
-import { AuthorizedActionContextSchema, type GoalOwner, type PersonalInferenceInputAuthority,
+  resolveRoomSharedMessages, viewerSatisfiesBasis, liveEntitlementsMatchReader, type LiveEntitlements } from '@nessie/runtime'
+import { type AuthorizedActionContext, type GoalOwner, type PersonalInferenceInputAuthority,
   type PersonalInferencePrincipal, type PersonalInputSourceReceipt } from '@nessie/schemas'
 import { loadArchivedGoalRevision } from '@nessie/team-admin'
 
@@ -12,13 +12,19 @@ import { loadArchivedGoalRevision } from '@nessie/team-admin'
 export const personalInputSourcesAreAuthorized = async (prisma: PrismaClient, input: {
   proof: PersonalInferenceInputAuthority; principal: PersonalInferencePrincipal
   goalOwner: GoalOwner | null; runId: string; threadId: string; channelId: string
+  actorContext?: AuthorizedActionContext; entitlements?: LiveEntitlements
 }): Promise<boolean> => {
   const { principal } = input
-  const decision = await resolveLiveEntitlementDecision(prisma, { allowStoredIdentity: true,
-    organizationId: principal.organizationId, userId: principal.ownerUserId })
+  const decision = input.entitlements
+    ? liveEntitlementsMatchReader(input.entitlements, principal.organizationId, principal.ownerUserId, principal.teamId)
+      && input.entitlements.kind !== 'denied' ? { status: 'allowed' as const, entitlements: input.entitlements }
+      : { status: 'denied' as const }
+    : await resolveLiveEntitlementDecision(prisma, { organizationId: principal.organizationId,
+      userId: principal.ownerUserId,
+      uoaIdentity: input.actorContext?.actionContext.uoaIdentity })
   if (decision.status !== 'allowed') return false
   const viewer = await resolveDisclosureViewer(prisma, principal.organizationId, principal.ownerUserId, {
-    allowStoredUoaIdentity: true, liveEntitlements: decision.entitlements, teamId: principal.teamId,
+    liveEntitlements: decision.entitlements, teamId: principal.teamId,
   })
   if (viewer.kind === 'denied') return false
   const spaceViewer = await loadSpaceViewer(prisma, principal.organizationId,
@@ -43,21 +49,12 @@ export const personalInputSourcesAreAuthorized = async (prisma: PrismaClient, in
       const goal = receipt.goalRevision
       if (!input.goalOwner || goal.owner.kind !== input.goalOwner.kind || goal.owner.id !== input.goalOwner.id
         || receipt.versions.length || receipt.sharedScopes.length) return false
-      const link = decision.entitlements.kind === 'uoa' ? await prisma.productAccountLink.findUnique({
-        where: { organizationId_userId_productSlug: { organizationId: principal.organizationId,
-          userId: principal.ownerUserId, productSlug: 'nessie' } },
-        select: { uoaSub: true, activeOrgId: true, activeTeamId: true, uoaTokenVersion: true, status: true },
-      }) : null
-      if (decision.entitlements.kind === 'uoa' && (link?.status !== 'linked' || link.uoaSub !== principal.ownerSubject
-        || !link.activeOrgId || !link.activeTeamId || link.uoaTokenVersion === null)) return false
-      const actor = AuthorizedActionContextSchema.parse({ actor: { actorType: 'user', actorId: principal.ownerUserId },
-        tenant: { organizationId: principal.organizationId, teamId: principal.teamId }, actionContext: {
-          effectiveUserId: principal.ownerUserId, threadId: input.threadId, channelId: input.channelId,
-          purpose: 'personal_inference.source', requestId: `personal-input:${input.runId}`,
-          ...(link ? { uoaIdentity: { subject: link.uoaSub, organizationId: link.activeOrgId,
-            teamId: link.activeTeamId, tokenVersion: link.uoaTokenVersion } } : {}),
-        } })
-      const block = await loadArchivedGoalRevision(prisma, actor, goal.owner, goal.revision, goal.sha256)
+      const actor = input.actorContext
+      const actorUserId = actor?.actor.actorType === 'user' ? actor.actor.actorId : actor?.actionContext.effectiveUserId
+      if (!actor || actorUserId !== principal.ownerUserId || actor.tenant.organizationId !== principal.organizationId
+        || (actor.tenant.teamId ?? actor.actionContext.teamId) !== principal.teamId) return false
+      const block = await loadArchivedGoalRevision(prisma, actor, goal.owner, goal.revision, goal.sha256,
+        decision.entitlements)
       if (hashJsonValue(block.sourceLineage) !== hashJsonValue(goal.sourceLineage)
         || hashJsonValue(block.sourceLineage.basis) !== hashJsonValue(receipt.basis)
         || hashJsonValue(block.sourceLineage.privateSources) !== hashJsonValue(receipt.privateSources)) return false

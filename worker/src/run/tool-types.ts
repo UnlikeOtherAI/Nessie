@@ -89,6 +89,7 @@ export type AgenticToolResult = {
 
 export type BuiltinToolRuntimeContext = {
   humanAuthorityAdmission?: import('@nessie/runtime').HumanAuthorityAdmission
+  personalInferenceConfig?: import('@nessie/config').NessieConfig
   uoaAssuranceResolver?: import('@nessie/runtime').UoaAssuranceResolver
   personDisplays?: import('@nessie/team-admin').LivePersonDisplayResolver
   admittedSkillIds?: readonly string[]
