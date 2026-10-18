@@ -4,7 +4,7 @@ import type { AgentRecord } from '@nessie/schemas'
 import {
   agentEntitlementInclude,
   buildAgentEntitlementWhere,
-  mapAgentRecord,
+  mapAgentRecord, prepareAgentEntitlementScope,
   type AgentEntitlementScope,
 } from '@nessie/team-admin'
 
@@ -47,7 +47,8 @@ export const listEntitledAgentsOnModel = async (
 ): Promise<AgentRecord[]> => {
   // A team named in the query narrows inside the selected team, never past it.
   if (pair.teamId && pair.teamId !== scope.teamId) return []
-  const entitlement: AgentEntitlementScope = { ...scope, includeSystemManaged: false }
+  const entitlement = await prepareAgentEntitlementScope(prisma, { ...scope, includeSystemManaged: false })
+  if (!entitlement) return []
   const agents = await prisma.agent.findMany({
     include: agentEntitlementInclude(entitlement),
     orderBy: [{ name: 'asc' }, { id: 'asc' }],

@@ -423,3 +423,9 @@ Stable owner references and original-source private-agent creation use
 migrated `DATABASE_URL`. The real PostgreSQL case creates the private home without
 organisation/team membership copies, rejects serialized and revoked authority,
 and asserts no HTTP under the creation transaction.
+
+The agent-owner source gate also covers the ordinary list predicate and real
+zero-mirror private-agent list/detail/pagination, including serialized and revoked
+custody. The API SSO context-reader gate includes canonical owner projection and
+the existing coding-session route journey; run them after agent visibility or
+coding-session attribution changes.

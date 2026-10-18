@@ -50,7 +50,7 @@ const ACTION_CONTRACT = {
 
 type BillingStatementPrisma = Pick<
   PrismaClient,
-  'productAccountLink' | 'team'
+  'user' | 'team'
 >
 type HostedActionId = 'portal' | 'upgrade'
 

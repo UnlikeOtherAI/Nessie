@@ -1,3 +1,4 @@
+import { hydrateAgentOwnerNames } from '../services/agent-owner-display.js'
 import type { FastifyInstance } from 'fastify'
 import { z } from 'zod'
 import { selectedTeamIdOf } from '@nessie/db'
@@ -34,9 +35,10 @@ export const registerAgentIndexRoutes = (app: FastifyInstance, deps: RouteDeps):
       const page = await listAgentsPage(prisma, {
         userId: actorContext.actor.actorId, organizationId: actorContext.tenant.organizationId,
         teamId: selectedTeamIdOf(actorContext.tenant), includeUnbound: isOrganizationAdmin,
-        includeSystemManaged: true,
+        includeSystemManaged: true, sourceActor: actorContext,
       }, listQuery.listTab, listQuery)
-      return createApiResponse(AgentRecordSchema.array().parse(page.data), page.meta)
+      const owners = await hydrateAgentOwnerNames(deps, actorContext, page.data)
+      return createApiResponse(AgentRecordSchema.array().parse(owners), page.meta)
     }
     const agents = await listAgentsForUser(
       prisma,
@@ -44,9 +46,9 @@ export const registerAgentIndexRoutes = (app: FastifyInstance, deps: RouteDeps):
       actorContext.tenant.organizationId,
       selectedTeamIdOf(actorContext.tenant),
       isOrganizationAdmin,
-      includeSystemManaged,
+      includeSystemManaged, actorContext,
     )
-    return createApiResponse(AgentRecordSchema.array().parse(agents))
+    return createApiResponse(AgentRecordSchema.array().parse(await hydrateAgentOwnerNames(deps, actorContext, agents)))
   })
 
 }

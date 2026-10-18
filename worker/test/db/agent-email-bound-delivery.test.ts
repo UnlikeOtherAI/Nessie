@@ -28,8 +28,7 @@ runDatabaseTest('bound reviewed email retries an authority outage and sends only
       tokenVersion: 3, assuranceCredentialId: proofId }
     const origin = { userId: f.seed.user.id, consentId: randomUUID(), uoaIdentity: identity }
     await f.prisma.$transaction(async tx => {
-      // Transitional product FK only; migration650 replaces this with a stable User reference.
-      await tx.organizationMember.updateMany({ where: { organizationId: f.seed.org.id }, data: { role: null } })
+      await tx.organizationMember.deleteMany({ where: { organizationId: f.seed.org.id } })
       await tx.teamMember.deleteMany({ where: { teamId: f.seed.team.id } })
       await tx.user.update({ where: { id: f.seed.user.id }, data: {
         uoaSub: identity.subject, email: null, displayName: null } })
@@ -131,8 +130,7 @@ runDatabaseTest('bound reviewed email retries an authority outage and sends only
     assert.equal(unchanged.retiredAt, null)
     await assert.rejects(assertExternalReplyDelivery(f.prisma, sent, { humanAuthorityAdmission: admission }),
       QueueRetryAfterError, 'another valid credential cannot replace the reviewed original source')
-    assert.equal(await f.prisma.organizationMember.count({ where: { organizationId: f.seed.org.id,
-      role: { not: null } } }), 0)
+    assert.equal(await f.prisma.organizationMember.count({ where: { organizationId: f.seed.org.id } }), 0)
     assert.equal(await f.prisma.teamMember.count({ where: { teamId: f.seed.team.id } }), 0)
   } finally {
     await f.prisma.uoaAssuranceCredential.deleteMany({ where: { id: { in: [proofId, laterProofId] } } })
