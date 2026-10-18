@@ -55,8 +55,8 @@ ApprovalRequest {
       message: string,                 // DeepCRM's elicitation message
       tool: 'crm_merge_records', exposedName: 'mcp_crm_merge_records',
       requiredRole: 'admin' | 'owner' | null,
-      requesterUserId: person.userId, requesterName: string,
-      agentName: string, teamId: string, teamName: string,
+      requesterUserId: person.userId, requesterName: null,
+      agentName: string, teamId: string, teamName: null,
       argumentsSummary: string,        // summarizeToolInput(args), the run log's own summary
     },
   },
@@ -77,6 +77,11 @@ ApprovalRequest {
 `ApprovalResumeStateSchema` gains the optional `deepCrm` block;
 `ApprovalContextSchema` (what the card reads) gains the optional `deepCrm`
 block. Nothing else in the row changes.
+
+Requester and team names are nullable response projections, not saved approval
+snapshots. The authorized API reader loads them from the current exact-team UOA
+boundary; resumed work re-reads the requester through its original scoped person
+reader. Historical copied labels are included in the reviewed authority cutover.
 
 ### The run parks
 

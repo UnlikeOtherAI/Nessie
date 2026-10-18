@@ -133,7 +133,7 @@ withDeepCrmSeed('choosing DeepCRM provisions, projects and enables in one save; 
   const notice = await s.prisma.message.findFirst({
     where: { threadId: parked.thread.id, role: 'assistant' }, orderBy: { createdAt: 'desc' },
   })
-  assert.equal(notice?.content, `DeepCRM was turned off for ${s.teamName} before anyone decided.`)
+  assert.equal(notice?.content, 'DeepCRM was turned off for this team before anyone decided.')
   assert.equal((await deepCrmEntry(app)).crm?.state, 'not_selected')
 })
 

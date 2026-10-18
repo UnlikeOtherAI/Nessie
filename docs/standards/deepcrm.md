@@ -2,6 +2,22 @@
 
 Authoritative standard for DeepCRM as a source of agent tools. `AGENTS.md`
 carries the one-line invariant and points here; **this file is the rule**.
+
+Approval cards persist stable requester/team references with null profile labels.
+After existing visibility checks, their API response projects the requester's
+current permitted name and exact selected team's canonical name using the
+original viewer proof. Missing person names remain null; directory outages fail
+with the existing retry response, never an older approval snapshot. The card
+hides decision actions during an outage and offers Retry for that exact request. Continuation
+work re-reads the requester through its original scoped worker person reader and
+uses generic selected-team wording, without a copied team profile. Local mode
+continues to read its own identity data. Historical snapshots are handled by the
+[reviewed authority cutover](uoa-authority-cutover.md).
+
+Resolve prepares display labels before the decision mutation. Its final response
+reuses only those labels when requester/team references still match, so a later
+directory outage cannot report a failed decision after it committed. No directory
+network call runs under the decision lock or after the mutation.
 The design and its reasons are
 [`docs/plans/2026-09-28-deepcrm-agent-tools/`](../plans/2026-09-28-deepcrm-agent-tools/overview.md);
 the people-facing half that shipped first (Clients reading DeepCRM as the
@@ -408,6 +424,18 @@ it is verified is [`docs/testing/deepcrm-agent-tools.md`](../testing/deepcrm-age
   window.
 
 ## Where to look
+
+Bound approval recipients come from the selected team's live UOA roster using
+the original caller's prepared authority and the app's assurance resolver.
+An explicit null organisation role excludes an inactive recipient; a missing
+or unknown role makes the read unavailable. An inactive original caller is
+denied. A team role never supplies organisation authority.
+The shared approval audience is an opaque process-local receipt. PA card delivery
+consumes the original human custody and current selected-team entitlements inside
+the same transaction that creates its home and card. Its validity follows the
+existing admission deadline; it adds no separate TTL or verified boolean. No
+network request runs under those locks, and bound delivery never consults local
+membership rows.
 
 | Concern | Code |
 |---|---|

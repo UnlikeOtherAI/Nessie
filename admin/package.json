@@ -4,6 +4,8 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "test:deepcrm-display": "node scripts/run-tests.mjs unit test/deep-crm-approval-view.test.ts",
+    "test:e2e:deepcrm-identity-labels": "node e2e/deepcrm-tools/identity-labels.mjs",
     "test:executor-identity": "node --test --test-concurrency=1 --import tsx test/computer-page-data.test.ts test/executor-standing-access.test.ts",
     "test:enterprise-sso": "node scripts/run-tests.mjs unit test/enterprise-sso.test.ts",
     "test:e2e:identity-readers": "node e2e/identity-readers/run.mjs",

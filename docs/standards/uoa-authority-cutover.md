@@ -63,6 +63,14 @@ unchanged. Missing bindings, flattened hierarchy, local credentials on a UOA
 principal and mismatched product subjects stop the whole transaction. Repeated
 application with a newly reviewed digest is idempotent.
 
+The same inventory lists bound-organisation DeepCRM approval IDs and presence
+bits for historical `context.deepCrm.requesterName` and `teamName`, without their
+values. Reviewed apply sets only those two labels to JSON null. Stable requester,
+team and approval references, decisions, frozen arguments and continuation proof
+remain intact. A malformed or foreign-team DeepCRM context stops apply for review;
+no migration silently rewrites these approval snapshots. The reader-version gate
+remains closed until the integrated authority inventory is complete.
+
 The inventory also lists exact bound human-DM IDs and their planned generic
 product labels. Canonical person/self keys become `Direct Message`; group keys
 with human participants become `Private chat`. Product-owned agent room labels
