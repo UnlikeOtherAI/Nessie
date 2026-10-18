@@ -1,3 +1,4 @@
+import type { AuthorizedActionContext } from '@nessie/schemas'
 import {
   ensureExecutorLogicalTools,
   reviewedCodingSessionsServer,
@@ -103,6 +104,7 @@ export type ExecutorToolset = {
 export const buildExecutorToolset = async (
   prisma: PrismaClient,
   input: {
+    actorContext?: AuthorizedActionContext
     agentToolPolicy: Record<string, boolean> | null
     agentId: string
     encryptionSecret: import('@nessie/runtime').EncryptionKeyRingInput | undefined
@@ -331,6 +333,7 @@ export const buildExecutorToolset = async (
     mcpServers: () => entryByName.get(executorToolName('mcp.tools'))?.mcpServers ?? [],
   })
   const dispatchCommand = createExecutorCommandDispatch({
+    actorContext: input.actorContext,
     agentId: input.agentId, encryptionSecret, prisma, recordHostOutput, recordIdByProviderCall, runId: input.runId,
   })
   const ticketWork = input.ticketWork?.find((scope) => scope.executorId === bindings[0]?.executorId) ?? null

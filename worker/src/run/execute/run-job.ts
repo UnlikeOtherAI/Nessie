@@ -1,3 +1,4 @@
+import { createWorkerHumanAuthority } from '../human-authority.js'
 import { admitRunSkills } from './run-skill-admission.js'
 import { admitRunFunding } from './run-funding-admission.js'
 import { executeClaimedRun } from './claimed-run-execution.js'
@@ -67,9 +68,12 @@ const runJobUnderFence = async (
   queueAttempt: QueueAttempt,
   options: { signal?: AbortSignal },
 ): Promise<void> => {
+  const assertHumanAuthority = createWorkerHumanAuthority(deps, payload.actorContext)
+  deps = { ...deps, assertHumanAuthority }
   const admitted = await admitRunJob(deps, payload, queueAttempt)
   if (!admitted) return
   const { context, message } = admitted
+  context.assertHumanAuthority = assertHumanAuthority
 
   let prompt = payload.promptOverride ?? message.content
   const state = createRunJobState()
@@ -97,6 +101,7 @@ const runJobUnderFence = async (
     // Malformed saved lineage goes through the terminal failure path as well.
     await admitTriggerMessageLineage(deps.prisma, context.consumedSources, message)
     payload = await revalidateChannelPolicyRun(deps.prisma, payload, context)
+    await assertHumanAuthority()
     await assertPrivateAgentExecutionPlacement(deps.prisma, context, payload)
     assertGlobalAgentRunPlacement(context)
     // External-agent turns bypass the inference loop entirely: the driver

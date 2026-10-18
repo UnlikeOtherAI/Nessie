@@ -94,6 +94,7 @@ const triggerSweepInterval = setInterval(async () => {
   triggerSweepInFlight = true
   try {
     await sweepDueScheduledTriggers(prisma, {
+      humanAuthorityAdmission: deps.humanAuthorityAdmission,
       limit: 20,
     })
   } catch (error) {
@@ -348,7 +349,8 @@ const deliveryRetryInterval = setInterval(async () => {
 
   deliveryRetryInFlight = true
   try {
-    await retryFailedTriggerDeliveries(prisma, reattemptTriggerDelivery, {
+    await retryFailedTriggerDeliveries(prisma, (db, input) =>
+      reattemptTriggerDelivery(db, input, deps.humanAuthorityAdmission), {
       limit: 10,
     })
   } catch (error) {
@@ -377,7 +379,7 @@ const mailboxSweepInterval = setInterval(async () => {
     let dispatched = true
     let iterations = 0
     while (dispatched && iterations < 10) {
-      dispatched = await dispatchNextMailboxMessage(prisma, realtimeTransport)
+      dispatched = await dispatchNextMailboxMessage(prisma, realtimeTransport, deps.humanAuthorityAdmission)
       iterations += 1
     }
   } catch (error) {

@@ -4,7 +4,7 @@ import {
   prepareScheduledAgentTodoTrigger,
 } from '@nessie/team-admin'
 import {
-  buildTriggerPrompt,
+  buildTriggerPrompt, type HumanAuthorityAdmission,
   insertMessageBasis,
   isJsonRecord,
 } from '@nessie/runtime'
@@ -197,6 +197,7 @@ export const recordTriggerRunFailure = async (
 export const preflightScheduledTriggerRun = async (
   prisma: PrismaClient,
   input: {
+    humanAuthorityAdmission?: HumanAuthorityAdmission
     dedupeKey: string
     payload: unknown
     source: string
@@ -214,7 +215,7 @@ export const preflightScheduledTriggerRun = async (
     await assertTriggerRunAdmission(prisma, {
       ...input.trigger,
       triggerType: input.trigger.type,
-    })
+    }, input.humanAuthorityAdmission)
     return 'ready'
   } catch (error) {
     await recordTriggerRunFailure(prisma, {
@@ -256,6 +257,7 @@ export const recordScheduledTriggerAdmissionFailure = async (
 export const queueTriggerRun = async (
   prisma: PrismaClient,
   input: {
+    humanAuthorityAdmission?: HumanAuthorityAdmission
     emailArrivalReadDeps?: EmailArrivalReadDeps
     admissionPolicy?: TriggerRunAdmissionPolicy
     dedupeKey?: string
@@ -321,7 +323,7 @@ export const queueTriggerRun = async (
       admission = await assertTriggerRunAdmission(prisma, {
         ...input.trigger,
         triggerType: input.trigger.type,
-      })
+      }, input.humanAuthorityAdmission)
     } catch (error) {
       if (
         input.admissionPolicy !== 'scheduled_fail_closed'

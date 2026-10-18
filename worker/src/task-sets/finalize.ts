@@ -1,3 +1,4 @@
+import { createWorkerHumanAuthority, HumanAuthorityDeferredError } from '../run/human-authority.js'
 import type { TaskSet } from '@prisma/client'
 import { attributionFromActorContext, type FileService } from '@nessie/runtime'
 import {
@@ -35,6 +36,7 @@ const collectDisclosure = () => {
 const authorize = async (
   deps: Deps, set: TaskSet, actor: AuthorizedActionContext, processing = true,
 ): Promise<void> => {
+  await createWorkerHumanAuthority(deps, actor)()
   await assertTaskSetActor(deps.prisma, actor)
   await assertTaskSetDisclosure(deps.prisma, actor, set.disclosure)
   if (set.source) {
@@ -134,6 +136,7 @@ export const finalizeTaskSet = async (deps: Deps, id: string): Promise<void> => 
     })
     if (set.receiver) {
       const delivery = await queueTaskSetDelivery(deps.prisma, claim.set, all.value(), {
+        humanAuthorityAdmission: deps.humanAuthorityAdmission,
         outputPageId, leaseToken: claim.token,
         retryFailed: claim.state.deliveryFailed === true && claim.set.deliveryStatus === 'pending',
       })
@@ -143,6 +146,10 @@ export const finalizeTaskSet = async (deps: Deps, id: string): Promise<void> => 
       })
     }
   } catch (error) {
+    if (error instanceof HumanAuthorityDeferredError) {
+      await updateTaskSetFinalization(deps.prisma, claim, { release: true })
+      throw error
+    }
     if (claim.set.status === 'completed' && !(error instanceof TaskSetWait)) {
       const reason = error instanceof TaskSetBlocked ? error.reason
         : error instanceof TaskSetSourceError || error instanceof TaskSetError ? error.code : 'receiver_delivery_failed'

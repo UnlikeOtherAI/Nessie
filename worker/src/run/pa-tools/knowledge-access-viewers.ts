@@ -27,6 +27,7 @@ export const resolveKnowledgeAccessViewers = async (
   const liveEntitlements = currentEntitlements ?? (effectiveUserId
     ? await resolveRunLiveEntitlements(context.prisma, {
         organizationId, userId: effectiveUserId,
+        actorContext: context.actorContext,
         uoaIdentity: context.actorContext.actionContext.uoaIdentity,
       }) : undefined)
   const teamId = resolveRunTeamId(context)

@@ -315,3 +315,9 @@ freshness deadlines, custody checks on cached uses, opaque under-lock receipt
 scope/instance/expiry checks, and real PostgreSQL revocation during transaction
 consumption. Its principal race test concurrently materializes twelve identical
 stable subjects without duplicate references or copied profile fields.
+
+
+The worker enterprise gate includes original queued-proof preparation, live-role
+carrier propagation, queue-preserving refusal/outage behavior and quiet inference
+revocation monitoring. Run it through Turbo with exported isolated `DATABASE_URL`;
+a `--only` diagnostic does not replace the normal prerequisite build or worker build.

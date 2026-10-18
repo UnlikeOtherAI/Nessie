@@ -67,6 +67,8 @@ export const ActionContextSchema = z.object({
   requestId: NonEmptyStringSchema,
   correlationId: NonEmptyStringSchema.optional(),
   purpose: z.string().optional(),
+  // Server-authored machine work. Never inferred from an absent human proof.
+  machinePurpose: z.enum(['agent.mailbox_delivery']).optional(),
   /// The paired MCP credential this call arrived on.
   ///
   /// The actor is the human who approved the pairing — that is the whole design

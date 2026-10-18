@@ -152,3 +152,21 @@ capture for the exact consenting person. Existing rows have no inferred proof;
 the consumer must require renewed consent instead of borrowing a later login.
 Welcome translation likewise captures `welcome_publisher_uoa_identity` when its
 author changes the welcome; a translation retry cannot borrow a newer publisher login.
+
+
+Worker run attempts prepare the captured human once from the queued actor's
+stable local scope and original custody identifier. The same app-owned admission
+factory supplies opaque actor receipts to context readers, model attempts,
+stream chunks, tools and computer command creation. Quiet model calls check at
+15-second intervals; provider retries await admission before sending input.
+No hop extends the factory's absolute authoritative freshness deadline.
+
+A refused original proof defers the queue item for reauthorization. An authority
+outage defers it for retry. Neither consumes ordinary failure retry budget or
+deletes historical effect receipts. Mailbox delivery checks before materializing
+its prompt and consumes the prepared receipt again in the delivery transaction.
+Task-set processing preserves pending items and uses its existing authorization
+health state. Workflow recovery loads its persisted original execution context;
+it does not reconstruct a human from starter identifiers or a current login.
+Nonhuman mailbox delivery requires its explicit machine purpose and exact agent
+binding; structural workflow service execution is limited to its own installation.

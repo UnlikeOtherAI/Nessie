@@ -1,3 +1,4 @@
+import { createWorkerHumanAuthority, HumanAuthorityDeferredError } from '../run/human-authority.js'
 import { releaseLocalInferenceResource, type FileService } from '@nessie/runtime'
 import { AuthorizedActionContextSchema, TaskSetSourceSchema, TaskSetDisclosureSchema } from '@nessie/schemas'
 import { z } from 'zod'
@@ -95,6 +96,7 @@ export const settleTaskSetItem = async (
 })
 
 const classify = (error: unknown): Exclude<Outcome, { result: string }> => {
+  if (error instanceof HumanAuthorityDeferredError) return { reason: 'task_set_authorization', waiting: true }
   if (error instanceof TaskSetWait) return { reason: error.reason, waiting: true, offline: error.offline }
   if (error instanceof TaskSetBlocked) return { reason: error.reason, waiting: false }
   if (error instanceof TaskSetError) return { reason: error.code.toLowerCase(), waiting: false }
@@ -116,6 +118,7 @@ export const executeTaskSet = async (deps: Deps, id: string, signal?: AbortSigna
     if (!['running', 'waiting', 'importing'].includes(set.status) && !set.currentItemId) return
     const authorize = async () => {
       const actor = AuthorizedActionContextSchema.parse(set.launchOrigin)
+      await createWorkerHumanAuthority(deps, actor)()
       await assertTaskSetActor(deps.prisma, actor)
       await assertTaskSetDisclosure(deps.prisma, actor, set.disclosure)
       if (!set.source) return
