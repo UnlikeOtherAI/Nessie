@@ -531,3 +531,10 @@ zero membership mirrors and canonical live Me roles. Its call accounting separat
 assurance validation from reusable `/org/me` reads; writes and upgrades receive no
 reusable read scope. Local bootstrap/deactivation and organisation-only recovery
 remain separate cases.
+
+DeepWater's original-source boundary runs through `test:deepwater-authority` on
+`@nessie/worker` with an isolated migrated `DATABASE_URL`. It exercises actual
+UOA custody and admission with zero local membership rows, immutable run
+references, source changes before consumption, knowledge provisioning rollback,
+and independent owner action capture. The broader protocol and recovery suite
+remains `test:deepwater-research` on runtime, MCP-manage, worker and API.
