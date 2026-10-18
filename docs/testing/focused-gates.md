@@ -12,6 +12,21 @@ When you add a gate, add it here under its area, not to `AGENTS.md`. The
 browser suites these entries name are catalogued in
 [browser-suites.md](browser-suites.md).
 
+## SSO CI contracts
+
+Run `test:run-authority` and `typecheck` on `@nessie/schemas`, and `test`,
+`build`, and `typecheck` on `@nessie/cli` through Turbo for branded original
+authority captures and nullable stable account labels. `@nessie/worker`
+`test:deepcrm-display` checks structural receipt denials against real PostgreSQL.
+The full `test:smoke:multi` harness requires its own freshly migrated database
+and S3 bucket; its UOA fixture commits encrypted original assurance custody,
+removes copied memberships/profiles, and validates exact signed subject, scope,
+client authentication and opaque assurance reference before returning canonical
+roles and scoped roster records. Seeded runs use the production
+`enqueueRunExecution` original-authorizer capture. Failed scenario rows remain
+for diagnosis; only passing runs receive fixture cleanup. Build the API and
+worker prerequisites before starting that harness.
+
 ## Runs, budgets and recovery
 
 Native voice provisioning proof, live UOA selected-team admission, retryable

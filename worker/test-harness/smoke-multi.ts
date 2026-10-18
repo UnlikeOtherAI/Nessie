@@ -76,7 +76,8 @@ const STORAGE_SECRET_ACCESS_KEY =
 process.env.DATABASE_URL = DATABASE_URL
 process.env.NESSIE_DB_URL = DATABASE_URL
 const lifecycle = createMultiInstanceLifecycle({ portBase: PORT_BASE, repoRoot: REPO_ROOT, verbose: VERBOSE })
-const uoaFixture = createSmokeUoaFixture({ authSecret: AUTH_SECRET, repoRoot: REPO_ROOT })
+const uoaFixture = createSmokeUoaFixture({ authSecret: AUTH_SECRET, repoRoot: REPO_ROOT,
+  encryption: { activeVersion: ENCRYPTION_KEY_VERSION, keys: JSON.parse(ENCRYPTION_KEY_RING) } })
 
 const sleep = (ms: number): Promise<void> => new Promise((done) => setTimeout(done, ms))
 type Probe = () => Promise<boolean> | boolean
@@ -184,7 +185,7 @@ const main = async (): Promise<void> => {
   await Promise.all(workers.map((w) => waitFor(`${w.label} ready`, () => ready(w), 180_000)))
 
   const proxy = await lifecycle.startProxy(API_PORTS)
-  const { disconnectPrismaClient, enqueueQueueJob, getPrismaClient } = await import('@nessie/db')
+  const { disconnectPrismaClient, enqueueRunExecution, getPrismaClient } = await import('@nessie/db')
   const { createPgPool } = await import('@nessie/runtime')
   const { RunExecuteJobPayloadSchema } = await import('@nessie/schemas')
   const prisma = getPrismaClient()
@@ -243,10 +244,9 @@ const main = async (): Promise<void> => {
       },
     })
     runIds.push(run.id)
-    // The queue has one enqueue door; `PgQueueProvider` claims, it does not
-    // write. The harness seeds through the same function production uses.
-    await enqueueQueueJob(prisma, {
-      payload: RunExecuteJobPayloadSchema.parse({
+    // The production run-entry captures the immutable original authorizer
+    // before publishing work; a direct queue write would bypass that contract.
+    await enqueueRunExecution(prisma, RunExecuteJobPayloadSchema.parse({
         actorContext: {
           actionContext: {
             agentId: agent.id, channelId: channel.id, correlationId: randomUUID(),
@@ -264,9 +264,7 @@ const main = async (): Promise<void> => {
         runId: run.id,
         taskId: task.id,
         threadId: seed.threadId,
-      }),
-      topic: 'run.execute',
-    })
+      }))
     return run.id
   }
 
@@ -404,6 +402,7 @@ const main = async (): Promise<void> => {
       + ` terminator ${answered ? 'replayed and its message readable' : 'lost or unreadable'}`)
   }
 
+  let scenarioComplete = false
   try {
     const seed = await seedThread()
     const runId = await enqueueRun(seed)
@@ -462,13 +461,15 @@ const main = async (): Promise<void> => {
       `HTTP ${listed.status}; one worker served both turns (${served.join(' / ')})`)
 
     if (CHAOS) await runChaos()
+    scenarioComplete = checks.every(entry => entry.ok)
   } finally {
-    if (runIds.length > 0) {
+    if (scenarioComplete && runIds.length > 0) {
       await pool.query(`DELETE FROM queue_jobs WHERE payload->>'runId' = ANY($1::text[])`, [runIds])
       await prisma.tokenLedgerEvent.deleteMany({ where: { runId: { in: runIds } } })
     }
     // The channel cascade takes threads, messages and runs; the agent row stays.
-    await prisma.channel.delete({ where: { id: channel.id } }).catch(() => undefined)
+    if (scenarioComplete) await prisma.channel.delete({ where: { id: channel.id } }).catch(() => undefined)
+    else console.error('[smoke:multi] retained failed scenario rows', { channelId: channel.id, runIds })
     await proxy.close()
     await pool.end()
     await disconnectPrismaClient()
