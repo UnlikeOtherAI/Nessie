@@ -1,5 +1,8 @@
 import assert from 'node:assert/strict'
-import { randomUUID } from 'node:crypto'
+import { generateKeyPairSync, randomUUID } from 'node:crypto'
+import { AuthorizedActionContextSchema } from '@nessie/schemas'
+import { createUoaHumanAdmission, prepareActorHumanAuthority } from '@nessie/runtime'
+import { preparePrivateMailboxRecipients, isPreparedPrivateMailboxRecipient } from '../src/private-mailbox-recipients.js'
 import test, { type TestContext } from 'node:test'
 import { PrismaClient } from '@prisma/client'
 import { AT_REST_SECRET_PURPOSE, sealSecret } from '@nessie/comms-connect'
@@ -311,23 +314,96 @@ dbTest('transfer while credentials resolve blocks final SMTP admission', async (
 })
 
 
-dbTest('a freshly verified UOA recipient needs no copied organisation or team membership',async t=>{
+const boundFixture = async (t:TestContext) => {
   const f=await fixture(t)
   await f.prisma.teamMember.deleteMany({where:{teamId:f.team.id}})
   await f.prisma.organizationMember.deleteMany({where:{organizationId:f.organization.id,userId:f.recipient.id}})
   await f.prisma.organizationMember.updateMany({where:{organizationId:f.organization.id},data:{role:null}})
   await f.prisma.user.updateMany({where:{id:{in:[f.owner.id,f.recipient.id,f.other.id]}},
     data:{email:null,displayName:null}})
+  const identity={subject:randomUUID(),organizationId:randomUUID(),teamId:randomUUID(),
+    tokenVersion:3,assuranceCredentialId:randomUUID()}
   for (const user of [f.owner,f.recipient,f.other]) await f.prisma.user.update({where:{id:user.id},
-    data:{uoaSub:randomUUID()}})
-  const externalOrgId=randomUUID()
-  await f.prisma.organization.update({where:{id:f.organization.id},data:{externalOrgId,name:null}})
-  await f.prisma.team.update({where:{id:f.team.id},data:{externalOrgId,externalTeamId:randomUUID(),name:null}})
-  await transferPrivateMailbox(f.prisma,f.input,{authorizeRecipient:async ()=>true})
+    data:{uoaSub:user.id===f.owner.id?identity.subject:randomUUID()}})
+  await f.prisma.organization.update({where:{id:f.organization.id},
+    data:{externalOrgId:identity.organizationId,name:null}})
+  await f.prisma.team.update({where:{id:f.team.id},data:{externalOrgId:identity.organizationId,
+    externalTeamId:identity.teamId,name:null}})
+  await f.prisma.uoaAssuranceCredential.create({data:{id:identity.assuranceCredentialId,
+    assuranceId:'fixture',subject:identity.subject,organizationId:identity.organizationId,teamId:identity.teamId,
+    tokenVersion:3,clientDomain:'nessie.test',ciphertext:'fixture',iv:'fixture',authTag:'fixture',
+    expiresAt:new Date(Date.now()+600_000)}})
+  t.after(async()=>{await f.prisma.uoaAssuranceCredential.deleteMany({where:{id:identity.assuranceCredentialId}})})
+  const privateKeyPem=generateKeyPairSync('rsa',{modulusLength:2048}).privateKey.export({
+    type:'pkcs8',format:'pem'}).toString()
+  let requests=0
+  const admission=createUoaHumanAdmission(f.prisma,{
+    settings:{authBaseUrl:'https://uoa.test',sourceDomain:'nessie.test',configUrl:'https://nessie.test/config',
+      kid:'test',clientSecret:'fixture',privateKeyPem},resolveHost:async()=>['93.184.216.34'],
+    assuranceResolver:async()=> 'confidential-original-reference',fetchImpl:async(url:URL)=>{
+      requests++
+      return new Response(JSON.stringify(url.pathname==='/org/assurance/validate'?{
+        ok:true,active:true,assurance_id:'fixture',policy_generation:1,method:'sso',
+        expires_at:new Date(Date.now()+600_000).toISOString(),recheck_by:new Date(Date.now()+60_000).toISOString(),
+      }:{org:{org_id:identity.organizationId,org_role:'member',teams:[identity.teamId],
+        team_roles:{[identity.teamId]:'member'}}}),{status:200})
+    }})
+  const prepared=await prepareActorHumanAuthority(admission,AuthorizedActionContextSchema.parse({
+    actor:{actorType:'user',actorId:f.owner.id},tenant:{organizationId:f.organization.id,teamId:f.team.id},
+    actionContext:{requestId:f.input.requestId,uoaIdentity:identity}}))
+  assert.equal(prepared.decision.status,'allowed')
+  assert.ok(prepared.actorContext)
+  const actorContext=prepared.actorContext
+  const recipients=await preparePrivateMailboxRecipients(actorContext,async()=>[
+    {id:f.recipient.id,displayName:'Canonical recipient',email:null}])
+  return {...f,identity,actorContext,recipients,requests:()=>requests}
+}
+
+dbTest('a freshly verified UOA recipient needs no copied organisation or team membership',async t=>{
+  const f=await boundFixture(t)
+  const before=f.requests()
+  await transferPrivateMailbox(f.prisma,f.input,{authorizeRecipient:async()=>true,
+    actorContext:f.actorContext,recipients:f.recipients})
+  assert.equal(f.requests(),before,'no network while holding the ownership lock')
   const current=await f.prisma.mailboxConnection.findUniqueOrThrow({where:{id:f.connection.id}})
   assert.equal(current.ownerUserId,f.recipient.id)
   assert.equal(current.ownershipRevision,1)
   assert.equal(await f.prisma.organizationMember.count({where:{organizationId:f.organization.id,
     userId:f.recipient.id}}),0)
   assert.equal(await f.prisma.teamMember.count({where:{teamId:f.team.id}}),0)
+})
+
+for (const refusal of ['serialized caller','revoked original proof','unidentified recipient'] as const) {
+  dbTest(`bound mailbox transfer refuses ${refusal} without changing ownership`,async t=>{
+    const f=await boundFixture(t)
+    if (refusal==='revoked original proof') await f.prisma.uoaAssuranceCredential.update({
+      where:{id:f.identity.assuranceCredentialId},data:{revokedAt:new Date()}})
+    const actorContext=refusal==='serialized caller'?JSON.parse(JSON.stringify(f.actorContext)):f.actorContext
+    const recipients=refusal==='unidentified recipient'?await preparePrivateMailboxRecipients(actorContext,
+      async()=>[{id:f.recipient.id,displayName:null,email:null}]):f.recipients
+    await assert.rejects(transferPrivateMailbox(f.prisma,f.input,{authorizeRecipient:async()=>true,
+      actorContext,recipients}))
+    const current=await f.prisma.mailboxConnection.findUniqueOrThrow({where:{id:f.connection.id}})
+    assert.equal(current.ownerUserId,f.owner.id)
+    assert.equal(current.ownershipRevision,0)
+  })
+}
+
+test('recipient reads expire from load start and cannot cross actor scope or serialization',async t=>{
+  let now=1_000
+  t.mock.method(Date,'now',()=>now)
+  const id=randomUUID()
+  const actor=AuthorizedActionContextSchema.parse({actor:{actorType:'user',actorId:id},
+    tenant:{organizationId:randomUUID(),teamId:randomUUID()},actionContext:{requestId:'fixture'}})
+  const target=randomUUID()
+  const recipients=await preparePrivateMailboxRecipients(actor,async()=>{
+    now+=29_000
+    return [{id:target,displayName:'Canonical person',email:null}]
+  })
+  assert.equal(isPreparedPrivateMailboxRecipient(recipients,actor,target),true)
+  assert.throws(()=>isPreparedPrivateMailboxRecipient(recipients,{...actor,
+    tenant:{...actor.tenant,teamId:randomUUID()}},target))
+  assert.throws(()=>isPreparedPrivateMailboxRecipient(JSON.parse(JSON.stringify(recipients)),actor,target))
+  now+=1_001
+  assert.throws(()=>isPreparedPrivateMailboxRecipient(recipients,actor,target))
 })
