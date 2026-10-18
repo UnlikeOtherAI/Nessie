@@ -392,6 +392,7 @@ const dashboardEgressPolicy = {
 const dashboardSecretResolver = createMcpSecretResolver(prisma, encryptionKeyRing)
 const dashboardRefreshDeps = {
   prisma,
+  humanAuthorityAdmission: deps.humanAuthorityAdmission,
   fileService,
   egressPolicy: dashboardEgressPolicy,
   resolveCredential: async (ref: string) =>
@@ -401,9 +402,11 @@ const dashboardRefreshDeps = {
 subscribe(
   DASHBOARD_REFRESH_TOPIC,
   async (job) => {
-    const payload = job.payload as { sourceId?: unknown }
+    const payload = job.payload as { sourceId?: unknown; authorityEpochId?: unknown; attemptId?: unknown }
     if (typeof payload?.sourceId !== 'string') return
-    await refreshDashboardDataSource(dashboardRefreshDeps, { sourceId: payload.sourceId })
+    await refreshDashboardDataSource(dashboardRefreshDeps, { sourceId: payload.sourceId,
+      ...(typeof payload.authorityEpochId === 'string' ? { authorityEpochId: payload.authorityEpochId } : {}),
+      ...(typeof payload.attemptId === 'string' ? { attemptId: payload.attemptId } : {}) })
   },
   { signal: abortSignal },
 )

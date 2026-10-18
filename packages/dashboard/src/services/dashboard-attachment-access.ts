@@ -1,7 +1,6 @@
 /** Retained dashboard bytes inherit source ownership, never pending-upload access. */
 import type { PrismaClient } from '@prisma/client'
-import type { UoaSessionIdentity } from '@nessie/schemas'
-import { resolveLiveEntitlements } from '@nessie/runtime'
+import type { AuthorizedActionContext, UoaSessionIdentity } from '@nessie/schemas'
 import { resolveDashboardAccess } from '../access.js'
 import { createDashboardMembership, resolveDashboardActor } from './dashboard-membership.js'
 import { assertDashboardSourcesReadableForViewer, canReadDashboardSourceBasis } from './dashboard-source-access.js'
@@ -12,7 +11,7 @@ export const canAccessDashboardSourceAttachment = async (
   attachmentId: string,
   input: {
     organizationId: string; teamId: string; userId: string;
-    isOrganizationAdmin?: boolean; uoaIdentity?: UoaSessionIdentity;
+    isOrganizationAdmin?: boolean; uoaIdentity?: UoaSessionIdentity; sourceActor?: AuthorizedActionContext;
   },
 ): Promise<boolean | null> => {
   const [datasets, materials] = await Promise.all([
@@ -30,17 +29,8 @@ export const canAccessDashboardSourceAttachment = async (
   if (sources.length === 0) return false
   const actor = await resolveDashboardActor(prisma, input)
   if (!actor) return false
-  const entitlements = await resolveLiveEntitlements(prisma, { ...input, allowStoredIdentity: true })
-  if (entitlements.kind === 'denied') return false
-  if (entitlements.kind === 'uoa') {
-    if (!entitlements.teamIds.includes(input.teamId)) return false
-    const role = entitlements.organizationRole
-    actor.role = role === 'owner' || role === 'admin' ? role : 'member'
-  } else if (input.isOrganizationAdmin !== undefined) {
-    actor.role = input.isOrganizationAdmin ? 'admin' : 'member'
-  }
   const context = { prisma, actor, membership: createDashboardMembership(prisma, { authority: {
-    teamId: input.teamId, uoaIdentity: input.uoaIdentity, liveEntitlements: entitlements,
+    teamId: input.teamId, sourceActor: input.sourceActor,
   } }) }
   for (const source of sources) {
     if (source.kind !== 'static' || await canReadDashboardSourceBasis(context, source.material?.accessBasis)) return true

@@ -173,3 +173,6 @@ allows it; cancelling keeps the dashboard, conversation and schedules intact.
 
 The reproducible browser and backend verification is described in
 [the dashboard designer evaluation](testing/dashboard-designer-e2e.md).
+
+HTTP source custody, explicit legacy repair and current identity boundaries follow
+[Dashboard source authority](dashboard-source-authority.md).

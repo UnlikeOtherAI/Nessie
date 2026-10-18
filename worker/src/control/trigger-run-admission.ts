@@ -1,11 +1,12 @@
 import { HumanAuthorityDeferredError } from '../run/human-authority.js'
 import type { PrismaClient } from '@prisma/client'
 import {
+  prepareActorHumanAuthority,
   activeTeamMatchesAttribution, createUoaHumanAdmission, type HumanAuthorityAdmission,
   loadLedgerIdentitySettings,
   loadLedgerUoaIdentity,
 } from '@nessie/runtime'
-import type { AgentTriggerType } from '@nessie/schemas'
+import { AuthorizedActionContextSchema, type AgentTriggerType } from '@nessie/schemas'
 import { canReadDashboardConversation } from '@nessie/dashboard'
 
 import {
@@ -122,8 +123,16 @@ export const assertTriggerRunAdmission = async (
     throw new TriggerLaunchOriginError('channel_access_lost',
       'its dashboard is archived or no longer exists')
   }
+  const dashboardActor = thread.channel.dashboardId && executionOrigin.userId && executionOrigin.teamId
+    ? AuthorizedActionContextSchema.parse({ actor: { actorType: 'user', actorId: executionOrigin.userId },
+      tenant: { organizationId: executionOrigin.organizationId, teamId: executionOrigin.teamId },
+      actionContext: { requestId: 'dashboard-trigger-admission',
+        ...(executionOrigin.uoaIdentity ? { uoaIdentity: executionOrigin.uoaIdentity } : {}) } }) : undefined
+  const carriedDashboardActor = dashboardActor && humanAuthorityAdmission
+    ? (await prepareActorHumanAuthority(humanAuthorityAdmission, dashboardActor)).actorContext : dashboardActor
   if (thread.channel.dashboardId && (!executionOrigin.userId
     || !await canReadDashboardConversation(prisma, {
+      sourceActor: carriedDashboardActor,
       dashboardId: thread.channel.dashboardId, userId: executionOrigin.userId,
       organizationId: executionOrigin.organizationId, teamId: executionOrigin.teamId ?? '',
       uoaIdentity: executionOrigin.uoaIdentity,

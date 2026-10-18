@@ -58,6 +58,7 @@ export const continueRun = async (
   input: { organizationId: string; runId: string; humanAuthority?: HumanAuthorityAdmission },
 ): Promise<ContinueRunResult> => {
   const run = await loadRunForActor(prisma, input.runId, {
+    sourceActor: actorContext,
     organizationId: input.organizationId,
     teamId: selectedTeamIdOf(actorContext.tenant),
     userId: actorContext.actor.actorId,

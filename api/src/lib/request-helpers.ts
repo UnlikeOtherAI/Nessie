@@ -171,6 +171,7 @@ export const createRequestHelpers = (prisma: PrismaClient, humanAuthority?: Huma
       if (scope.kind === 'dashboard') {
         if (await canAccessDashboardRealtimeEvent({
           dashboardId: scope.dashboardId,
+          sourceActor,
           organizationId: tenantOrganizationId,
           teamId,
           userId,

@@ -142,5 +142,9 @@
   {
     "migration": "20261018009000_capture_board_source_authority",
     "reason": "Replaces the organisation-wide board connection unique index with selected-team uniqueness; old Prisma upsert writers require the old conflict target and must be drained before migration."
+  },
+  {
+    "migration": "20261018019000_capture_dashboard_source_authority",
+    "reason": "Drain old API/worker source writers and sourceId-only refresh consumers before enabling immutable original Dashboard source authority. Legacy credentials cannot acquire authority through a newer login or old queued payload."
   }
 ]

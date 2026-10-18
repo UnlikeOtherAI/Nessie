@@ -17,7 +17,7 @@ import {
   storeInstanceSecret,
   type SecretStore,
 } from '@nessie/mcp-manage'
-import { detectSecrets, maskSecretValue, type AgentCardSpec } from '@nessie/schemas'
+import { detectSecrets, maskSecretValue, type AuthorizedActionContext, type AgentCardSpec } from '@nessie/schemas'
 import { InfisicalVaultError, type InfisicalSecretNamespace } from './infisical-vault.js'
 import {
   canManageSecretScope,
@@ -33,11 +33,10 @@ import {
   prepareBrowserbaseCardConnection,
 } from './browserbase-card-connection.js'
 import {
-  createDashboardMembership,
-  resolveDashboardActor,
-  setSourceCredential,
-  type CredentialStore,
+  DashboardServiceError, type CredentialStore,
 } from '@nessie/dashboard'
+import { prepareDashboardCardCredential, storeDashboardCardCredential,
+  type DashboardSourcePlacement } from './dashboard-card-credential.js'
 import type { EncryptionKeyRingInput } from '@nessie/runtime'
 import {
   BrowserFieldPlacementError,
@@ -66,15 +65,6 @@ type VaultPlacement = {
   /** Held only to scrub this exact string from the message it leaked into. */
   value: string
   written: VaultSecretWrite
-}
-
-type DashboardSourcePlacement = {
-  actor: NonNullable<Awaited<ReturnType<typeof resolveDashboardActor>>>
-  headerName: string | undefined
-  key: string
-  mode: 'bearer' | 'header'
-  sourceId: string
-  value: string
 }
 
 /** Mirrors the `{12,}` floor the scanner's assignment grammar already uses. */
@@ -122,6 +112,7 @@ export class AgentCardSecretPlacementError extends Error {
 export const resolveAgentCardSecretPlacements = async (
   prisma: PrismaClient,
   input: {
+    sourceActor?: AuthorizedActionContext
     browserCloud: BrowserbaseCardSecretDeps
     isOrganizationAdmin: boolean
     organizationId: string
@@ -223,40 +214,14 @@ export const resolveAgentCardSecretPlacements = async (
       }
 
       if (block.destination.kind === 'dashboard_source_credential') {
-        const actor = await resolveDashboardActor(prisma, {
-          organizationId: input.organizationId,
-          userId: input.userId,
+        const placement = await prepareDashboardCardCredential(prisma, {
+          organizationId: input.organizationId, teamId: input.teamId, userId: input.userId,
+          sourceActor: input.sourceActor, sourceId: block.destination.sourceId,
+          key: block.key, value, mode: block.destination.mode, headerName: block.destination.headerName,
         })
-        if (!actor) {
-          throw new AgentCardSecretPlacementError(
-            403,
-            'CARD_SECRET_REFUSED',
-            'Your membership is no longer active in this organisation.',
-          )
-        }
-        const source = await prisma.dashboardDataSource.findFirst({
-          select: { id: true },
-          where: {
-            archivedAt: null,
-            id: block.destination.sourceId,
-            organizationId: input.organizationId,
-          },
-        })
-        if (!source) {
-          throw new AgentCardSecretPlacementError(
-            409,
-            'CARD_SECRET_REFUSED',
-            'That dashboard source no longer exists.',
-          )
-        }
-        dashboardSource.push({
-          actor,
-          headerName: block.destination.headerName,
-          key: block.key,
-          mode: block.destination.mode,
-          sourceId: source.id,
-          value,
-        })
+        if (!placement) throw new AgentCardSecretPlacementError(403, 'CARD_SECRET_REFUSED',
+          'That source is no longer available in your selected team.')
+        dashboardSource.push(placement)
         continue
       }
 
@@ -486,21 +451,11 @@ export const storeAgentCardSecrets = async (
   }
 
   for (const placement of input.placements.dashboardSource) {
-    await setSourceCredential(
-      {
-        actor: placement.actor,
-        // Placing a credential reads no knowledge source.
-        membership: createDashboardMembership(tx, { authority: { teamId: null } }),
-        prisma: tx,
-      },
-      {
-        sourceId: placement.sourceId,
-        mode: placement.mode,
-        ...(placement.headerName ? { headerName: placement.headerName } : {}),
-        plaintext: placement.value,
-      },
-      input.dashboardCredentials,
-    )
+    try { await storeDashboardCardCredential(tx, placement, input.dashboardCredentials) } catch (error) {
+      if (error instanceof DashboardServiceError) throw new AgentCardSecretPlacementError(
+        error.httpStatus === 403 ? 403 : 409, error.code, error.message)
+      throw error
+    }
     outcomes[placement.key] = {
       kind: 'dashboard_source_credential',
       sourceId: placement.sourceId,

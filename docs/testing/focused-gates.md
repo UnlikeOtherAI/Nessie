@@ -494,3 +494,13 @@ This verifies cumulative original-proof withdrawal, persistent owner namespace
 closes, healthy successors, offline close delivery, exact computer-owner grants,
 and binding/delivery with zero local organisation or team membership rows.
 No native bundle or UI inputs change.
+
+### Dashboard original HTTP authority
+
+Run `pnpm exec turbo run test:dashboard-authority --filter=@nessie/dashboard --filter=@nessie/api --filter=@nessie/worker --concurrency=1`
+with `DATABASE_URL` exported against an isolated migrated database. This gate
+covers zero-mirror canonical actors, immutable epochs, custody revocation,
+absolute expiry, explicit legacy repair, late reconnect/endpoint/archive/304
+races, and the existing source SSRF/normalization controls. Run owning API and
+worker builds with their normal prerequisites. Existing Designer/card surfaces
+are reused; no browser or native component is changed by the authority boundary.

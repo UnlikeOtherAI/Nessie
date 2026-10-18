@@ -209,6 +209,7 @@ export const registerProjectRoutes = (app: FastifyInstance, deps: RouteDeps): vo
         !attachment
         || !(await isRelinkableAttachment(prisma, attachment))
         || !(await canAccessAttachment(prisma, attachment, {
+      sourceActor: actorContext,
           organizationId: actorContext.tenant.organizationId,
           teamId: selectedTeamIdOf(actorContext.tenant),
           userId: actorContext.actor.actorId,

@@ -14,6 +14,7 @@ export const loadMailSendFiles = (
   attachmentIds: ids,
   authorize: async (attachment) => {
     const allowed = await canAccessAttachment(deps.prisma, attachment, {
+      sourceActor: actor,
       isOrganizationAdmin: isAdminActor(actor), organizationId: actor.tenant.organizationId,
       teamId: selectedTeamIdOf(actor.tenant), userId: actor.actor.actorId,
       uoaIdentity: actor.actionContext.uoaIdentity, uoaTeamRoles: actor.actionContext.uoaTeamRoles,

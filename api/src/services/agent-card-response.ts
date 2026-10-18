@@ -97,6 +97,7 @@ const storeBrowserConnectionSecret = (deps: ResponseDeps) =>
 const prepareResponse = async (
   deps: ResponseDeps,
   input: {
+    sourceActor?: AuthorizedActionContext;
     actionKey: string;
     card: LoadedAgentCard;
     isOrganizationAdmin: boolean;
@@ -163,6 +164,7 @@ const prepareResponse = async (
     const secretPlacements = await resolveAgentCardSecretPlacements(
       deps.prisma,
       {
+        sourceActor: input.sourceActor,
         browserCloud: {
           ...(deps.browserCloudClientFactory
             ? { clientFactory: deps.browserCloudClientFactory }
@@ -264,6 +266,7 @@ export const respondToAgentCard = async (
   const prepared = await prepareResponse(deps, {
     actionKey: input.actionKey,
     card: input.card,
+    sourceActor: input.actorContext,
     isOrganizationAdmin: isAdminActor(input.actorContext),
     ownAnswers: input.ownAnswers ?? {},
     secrets: input.secrets ?? {},

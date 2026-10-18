@@ -127,3 +127,31 @@ export const preparePrivateTicketComputerOwner = async (
   }
   return prepared.decision.status === 'allowed' ? prepared.actorContext ?? null : null
 }
+
+/** A named screenshot read stays inside the actual work's original owner grant.
+ * The callback is used only for that resource; no actor getter or new preparation.
+ */
+export const withPrivateTicketOwnerAttachmentReader = async (
+  prisma: import('@prisma/client').PrismaClient | import('@prisma/client').Prisma.TransactionClient,
+  grant: PrivateTicketOwnerGrant | undefined,
+  input: { workId: string; taskId: string; projectId: string; attachmentId: string; ownerUserId: string;
+    organizationId: string; teamId: string },
+  read: (reader: AuthorizedActionContext, attachmentId: string) => Promise<boolean>,
+): Promise<boolean> => {
+  const binding = grant?.[ownerGrantBinding]
+  if (!binding) return false
+  const work = await prisma.agentTicketWork.findFirst({ where: { id: input.workId,
+    organizationId: input.organizationId, projectId: input.projectId, taskId: input.taskId,
+    task: { organizationId: input.organizationId, projectId: input.projectId } },
+    select: { ownerOrigin: true, triggerId: true, projectId: true, project: { select: { teamId: true } } } })
+  if (!work) return false
+  const teamId = work.project.teamId ?? (await prisma.team.findFirst({
+    where: { projectId: work.projectId }, select: { id: true } }))?.id
+  if (teamId !== input.teamId) return false
+  const decision = await consumePrivateTicketOwnerGrant(prisma, grant, { ...input,
+    origin: work.ownerOrigin, ...(work.triggerId ? { triggerId: work.triggerId } : {}) })
+  if (decision.status !== 'allowed') return false
+  if (!await prisma.attachment.count({ where: { id: input.attachmentId,
+    organizationId: input.organizationId, removedAt: null } })) return false
+  return read(binding.actor, input.attachmentId)
+}

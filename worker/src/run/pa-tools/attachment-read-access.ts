@@ -179,6 +179,7 @@ export const admitAttachmentRead = async (
   }
   const member = await resolveActingMember(context)
   const allowed = await canAccessAttachment(context.prisma, attachment, {
+      sourceActor: context.actorContext,
     isOrganizationAdmin: member.isOrganizationAdmin,
     organizationId: member.organizationId,
     teamId: member.teamId,

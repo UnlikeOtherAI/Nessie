@@ -221,6 +221,7 @@ export const registerUploadRoutes = (app: FastifyInstance, deps: RouteDeps): voi
 
     const { messageId } = request.params as { messageId: string }
     const canAccess = await canAccessMessageAttachment(prisma, {
+      sourceActor: actorContext,
       messageId,
       organizationId: actorContext.tenant.organizationId,
       teamId: selectedTeamIdOf(actorContext.tenant),
@@ -251,6 +252,7 @@ export const registerUploadRoutes = (app: FastifyInstance, deps: RouteDeps): voi
     if (
       !attachment ||
       !(await canAccessAttachment(prisma, attachment, {
+      sourceActor: actorContext,
         organizationId: actorContext.tenant.organizationId,
         teamId: selectedTeamIdOf(actorContext.tenant),
         userId: actorContext.actor.actorId,
@@ -297,6 +299,7 @@ export const registerUploadRoutes = (app: FastifyInstance, deps: RouteDeps): voi
     if (
       !attachment ||
       !(await canAccessAttachment(prisma, attachment, {
+      sourceActor: actorContext,
         organizationId: actorContext.tenant.organizationId,
         teamId: selectedTeamIdOf(actorContext.tenant),
         userId: actorContext.actor.actorId,

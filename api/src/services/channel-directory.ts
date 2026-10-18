@@ -141,7 +141,7 @@ export const readChannelRoster = async (
   if (!channel.projectId) return null
   const viewerIsMember = channel.members.some((member) => member.userId === viewer.userId)
   if (channel.dashboardId && !(await canReadDashboardConversation(prisma, {
-    ...viewer, dashboardId: channel.dashboardId,
+    ...viewer, sourceActor: viewer.actorContext, dashboardId: channel.dashboardId,
   }))) return null
 
   // A member of a direct message reads its roster. Nobody else reaches one —
@@ -201,7 +201,8 @@ export const readChannelForViewer = async (
   if (!channel.project) return null
 
   if (channel.dashboardId) {
-    if (!(await canReadDashboardConversation(prisma, { ...viewer, dashboardId: channel.dashboardId,
+    if (!(await canReadDashboardConversation(prisma, { ...viewer, sourceActor: viewer.actorContext,
+      dashboardId: channel.dashboardId,
       uoaIdentity: viewer.actorContext?.actionContext.uoaIdentity,
     }))) return null
     return { access: 'full', channel: await mapChannelRecord(prisma, channel, viewer.userId, {...viewer, teamName:await readTeamLabel(prisma,viewer,channel.team)}),
