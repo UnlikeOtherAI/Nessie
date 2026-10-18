@@ -1,3 +1,4 @@
+import { readTicketAuthorizerPeople } from './ticket-authorizer-people.js'
 import type { Prisma, PrismaClient } from '@prisma/client'
 import { projectOwningTeamId } from '@nessie/db'
 import { consumePrivateTicketOwnerGrant, isJsonRecord, preparePrivateTicketOwnerGrant,
@@ -12,10 +13,12 @@ const denied = () => new TriggerLaunchOriginError('uoa_identity_unverifiable',
   'this ticket work has no current original authorizer proof')
 
 /** Network admission happens before the delivery transaction takes product locks. */
-export const prepareTicketWorkOwner = async (
-  prisma: PrismaClient, input: { trigger: TicketWorkTrigger; workId?: string },
+export const prepareTicketWorkOwner = async <T extends {
+  id: string; agentId: string; organizationId: string; config: unknown
+}>(
+  prisma: PrismaClient, input: { trigger: T; workId?: string },
   admission: HumanAuthorityAdmission | undefined,
-): Promise<TicketWorkTrigger> => {
+): Promise<T & Pick<TicketWorkTrigger, 'ownerOrigin' | 'ownerGrant' | 'ownerPeople'>> => {
   const trigger = input.trigger
   const organization = await prisma.organization.findUnique({ where: { id: trigger.organizationId },
     select: { externalOrgId: true } })
@@ -35,7 +38,13 @@ export const prepareTicketWorkOwner = async (
     ownerUserId: origin.data.userId, triggerId: trigger.id })
   if (prepared.decision.status === 'unavailable') throw new HumanAuthorityDeferredError('unavailable')
   if (prepared.decision.status !== 'allowed' || !prepared.grant) throw denied()
-  return { ...trigger, ownerOrigin: origin.data, ownerGrant: prepared.grant }
+  const admitted = { ...trigger, ownerOrigin: origin.data, ownerGrant: prepared.grant }
+  try {
+    return { ...admitted, ownerPeople: await readTicketAuthorizerPeople(prisma, admitted, admission) }
+  } catch (error) {
+    if (error instanceof HumanAuthorityDeferredError && error.authorityStatus === 'denied') throw denied()
+    throw error
+  }
 }
 
 /** Only immutable work provenance is consumed under the effect transaction. */
@@ -60,6 +69,9 @@ export const consumeTicketWorkOwner = async (
   const decision = await consumePrivateTicketOwnerGrant(tx, trigger.ownerGrant, { origin: origin.data,
     ownerUserId: origin.data.userId, organizationId: trigger.organizationId, teamId: origin.data.teamId,
     triggerId: trigger.id })
+  if (decision.status === 'expired' || decision.status === 'unavailable') {
+    throw new HumanAuthorityDeferredError('unavailable')
+  }
   if (decision.status !== 'allowed' || decision.entitlements.kind !== 'uoa') throw denied()
   if (!await canMemberEditProjectBoards(tx, { organizationId: trigger.organizationId, projectId,
     userId: origin.data.userId, teamId: origin.data.teamId, liveEntitlements: decision.entitlements,

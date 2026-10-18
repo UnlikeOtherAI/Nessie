@@ -9,12 +9,12 @@ import {
   type TicketTriggerSkipReason,
   type TicketWorkThreadMessageJobPayload,
 } from '@nessie/schemas'
-import { canMemberEditProjectBoards } from '@nessie/team-admin'
+import { resolveTicketAuthorizerPerson } from './ticket-authorizer-people.js'
 
 import { originRuleRefusal } from './ticket-trigger-decision.js'
 import { settleTicketDelivery, type SettledDecision } from './ticket-trigger-settle.js'
 import { createTicketWorkSeam } from './ticket-work.js'
-import type { TicketWorkSeam } from './ticket-work-seam.js'
+import type { TicketWorkSeam, TicketWorkTrigger } from './ticket-work-seam.js'
 import type { RetryContext } from './trigger-run.js'
 
 /**
@@ -116,31 +116,31 @@ export const dispatchTicketThreadMessage = async (
   const parsed = TicketChangedStoredConfigSchema.safeParse(trigger.config)
   const config = parsed.success ? parsed.data : null
 
-  const authorCanEditBoard = await canMemberEditProjectBoards(prisma, {
-    organizationId: job.organizationId,
-    userId: message.userId,
-    projectId: work.projectId,
-  })
+  const seam = options.seam ?? createTicketWorkSeam(prisma, options.humanAuthorityAdmission)
+  const candidate: TicketWorkTrigger = { id: trigger.id, agentId: trigger.agentId,
+    organizationId: job.organizationId, targetChannelId: trigger.targetChannelId, config: config! }
+  const preparedTrigger = config ? await seam.prepare?.({ trigger: candidate, workId: work.id }) ?? candidate : null
+  let authorCanEditBoard = false
+  let preparationError = preparedTrigger?.ownerPreparationError
+  if (!preparationError && preparedTrigger) {
+    try {
+      authorCanEditBoard = (await resolveTicketAuthorizerPerson(prisma, { organizationId: job.organizationId,
+        userId: message.userId, projectId: work.projectId,
+        ownerOrigin: preparedTrigger.ownerOrigin, ownerPeople: preparedTrigger.ownerPeople })).editor
+    } catch (error) { preparationError = error }
+  }
   const refusal = originRuleRefusal({ origin: { kind: 'session' }, authorCanEditBoard }, { admitSource: false })
     ?? wakesNobody({ status: work.status, trigger, config })
   const decision: SettledDecision = refusal || !config
     ? { kind: 'skip', source: 'follow', reason: refusal ?? 'config_invalid' }
     : { kind: 'follow', source: 'follow', workId: work.id, wakeReason: 'thread_message', untrusted: false }
-  const seam = options.seam ?? createTicketWorkSeam(prisma, options.humanAuthorityAdmission)
-  const candidate = {
-              id: trigger.id,
-              agentId: trigger.agentId!,
-              organizationId: job.organizationId,
-              targetChannelId: trigger.targetChannelId,
-              config: config!,
-            }
-  const preparedTrigger = config ? await seam.prepare?.({ trigger: candidate, workId: work.id }) ?? candidate : null
   const task = { id: work.taskId, projectId: work.projectId }
   await settleTicketDelivery(prisma, {
     triggerId: trigger.id,
     dedupeKey: `thread:${trigger.id}:${message.id}`,
     base: { messageId: message.id, taskId: work.taskId, eventType: 'thread_message', originKind: 'session' },
     decision,
+    preparationError,
     ...(decision.kind === 'skip' || !config
       ? {}
       : {

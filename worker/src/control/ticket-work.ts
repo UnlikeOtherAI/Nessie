@@ -164,6 +164,7 @@ const startTicketWork = async (
   })
   const ref = { id: work.id, taskId: task.id, projectId: task.projectId, threadId: thread.id }
   const described = await describeWakeEvent(tx, {
+    ownerOrigin: trigger.ownerOrigin, ownerPeople: trigger.ownerPeople,
     organizationId: trigger.organizationId,
     projectId: task.projectId,
     taskId: task.id,
@@ -287,6 +288,7 @@ const wakeTicketWork = async (
   // A description change is told as a diff against what this agent last saw.
   const detailSeen = event.eventType === 'detail_edited' ? await loadDetailSeen(tx, work) : undefined
   const told = await describeWakeEvent(tx, {
+    ownerOrigin: trigger.ownerOrigin, ownerPeople: trigger.ownerPeople,
     detailSeen,
     organizationId: trigger.organizationId,
     projectId: work.projectId,

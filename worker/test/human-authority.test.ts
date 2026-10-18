@@ -115,5 +115,5 @@ test('reminder machine admission requires immutable explicit machine provenance,
   const legacy = actor()
   delete legacy.actionContext.machinePurpose
   delete legacy.actionContext.machineSourceId
-  await assert.rejects(createWorkerHumanAuthority({ prisma, runId: id }, legacy)(), HumanAuthorityDeferredError)
+  await assert.rejects(createWorkerHumanAuthority({ prisma }, legacy)(), HumanAuthorityDeferredError)
 })
