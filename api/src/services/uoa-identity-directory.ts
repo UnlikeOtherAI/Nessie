@@ -3,6 +3,8 @@ import type { UoaSessionIdentity, TeamMemberRecord } from '@nessie/schemas'
 
 import {
   listOrganisationMembers,
+  listTeamMembers,
+  withUoaRosterSubjectAssertion,
   UoaRosterUnavailableError,
   withUoaOrgRosterSubjectAssertion,
   type UoaRosterDeps,
@@ -23,11 +25,13 @@ type DirectoryPage = UoaRosterPage<TeamMemberRecord, unknown>
 export type UoaIdentityDirectoryInput = {
   assuranceResolver?: UoaAssuranceResolver
   externalOrgId: string
+  externalTeamId?: string
   identity: UoaSessionIdentity
 }
 
 export type UoaIdentityDirectory = {
   list(input: UoaIdentityDirectoryInput): Promise<TeamMemberRecord[]>
+  listCurrent(input: UoaIdentityDirectoryInput): Promise<TeamMemberRecord[]>
   invalidateOrganization(externalOrgId: string): void
 }
 
@@ -51,13 +55,15 @@ const copyMembers = (members: readonly TeamMemberRecord[]): TeamMemberRecord[] =
 
 const defaultLoadPage = (
   rosterDeps: UoaRosterDeps,
-): LoadDirectoryPage => async (input, query) =>
-  listOrganisationMembers(
-    input.externalOrgId,
-    query,
-    await withUoaOrgRosterSubjectAssertion(input.externalOrgId, input.identity, { ...rosterDeps,
-      assuranceResolver: input.assuranceResolver ?? rosterDeps.assuranceResolver }),
-  )
+): LoadDirectoryPage => async (input, query) => {
+  const deps = { ...rosterDeps, assuranceResolver: input.assuranceResolver ?? rosterDeps.assuranceResolver }
+  if (input.externalTeamId) {
+    const team = { externalOrgId: input.externalOrgId, externalTeamId: input.externalTeamId }
+    return listTeamMembers(team, query, await withUoaRosterSubjectAssertion(team, input.identity, deps))
+  }
+  return listOrganisationMembers(input.externalOrgId, query,
+    await withUoaOrgRosterSubjectAssertion(input.externalOrgId, input.identity, deps))
+}
 
 /**
  * The live UOA identity directory used by legacy product-person selectors.
@@ -126,8 +132,9 @@ export const createUoaIdentityDirectory = (
   }
 
   return {
+    listCurrent:loadAll,
     list: (input) => cache.read(
-      liveCacheKey(input.externalOrgId, input.identity),
+      liveCacheKey(input.externalOrgId, input.identity, input.externalTeamId ?? 'organisation'),
       input.externalOrgId,
       () => loadAll(input),
     ),
