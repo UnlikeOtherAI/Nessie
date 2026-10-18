@@ -62,11 +62,22 @@ databaseTest('mailbox and realtime reads retain original custody with no copied 
   await prisma.agentMailbox.create({ data: { organizationId: organization.id, agentId: agent.id,
     teamId: team.id, principalUserId: user.id, channelId: channel.id, address: `${randomUUID()}@test.invalid` } })
   const thread = await prisma.thread.create({ data: { channelId: channel.id } })
+  const clientRoom = await prisma.channel.create({ data: { organizationId: organization.id, teamId: team.id,
+    projectId: project.id, slug: randomUUID(), label: 'Clients', systemChannelType: 'client_channel' } })
+  await prisma.commsEndpoint.create({ data: { organizationId: organization.id, teamId: team.id,
+    provider: 'email', externalAccountId: randomUUID(), label: 'Product inbox', address: 'inbox@test.invalid',
+    roomChannelId: clientRoom.id } })
+  const clientThread = await prisma.thread.create({ data: { channelId: clientRoom.id } })
   const access = createChannelViewerAccess(prisma, admission)
   const realtime = createRealtimeDeliveryEntitlements(prisma, admission)
   const scope = { organizationId: organization.id, teamId: team.id, userId: user.id, uoaIdentity: identity }
   const read = (actor = prepared.actorContext) => findThreadForUser(prisma, thread.id, user.id,
     organization.id, team.id, identity, undefined, actor)
+  const readClients = (actor = prepared.actorContext) => findThreadForUser(prisma, clientThread.id, user.id,
+    organization.id, team.id, identity, undefined, actor)
+  assert.ok(await readClients())
+  assert.ok(await access.getVisibleChannel(user.id, organization.id, clientRoom.id, team.id, prepared.actorContext))
+  assert.equal(await readClients(JSON.parse(JSON.stringify(prepared.actorContext))), null)
   assert.ok(await read())
   assert.ok(await access.getVisibleChannel(user.id, organization.id, channel.id, team.id, prepared.actorContext))
   assert.equal(await realtime.canAccessOrganizationEvent(scope), true)
@@ -78,6 +89,8 @@ databaseTest('mailbox and realtime reads retain original custody with no copied 
   const beforeRevocation = requests
   await prisma.uoaAssuranceCredential.update({ where: { id: proofId }, data: { revokedAt: new Date() } })
   assert.equal(await read(), null)
+  assert.equal(await readClients(), null)
+  assert.equal(await access.canAccessChannelRealtimeEvent({ ...scope, channelId: clientRoom.id }), false)
   assert.equal(await access.getVisibleChannel(user.id, organization.id, channel.id, team.id,
     prepared.actorContext), null)
   assert.equal(await realtime.canAccessOrganizationEvent(scope), false)
