@@ -42,4 +42,3 @@ Target provider types:
 - OIDC
 - SAML via gateway/adapter
 - custom UOA adapter for `authentication.unlikeotherai.com`
-

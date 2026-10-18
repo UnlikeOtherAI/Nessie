@@ -258,3 +258,5 @@ of borrowing a newer login. Cold welcome translations prepare the recorded
 publisher and consume the same receipt before caching; existing public copy
 remains public product content. Public responder branding uses the endpoint's
 product-owned label, exposed as `responder.displayName`, without a human roster.
+
+Standing machine policies prepare the immutable author origin before resolving a candidate and retain that same process-local admission receipt through the binding transaction. Bound policies do not require a local membership projection; the live selected-team decision supplies current authority. Missing or denied original custody refuses the bind without replacing it with a later login.
