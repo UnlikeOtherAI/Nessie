@@ -65,11 +65,11 @@ export const deepCrmTeamRole = (
 export const deepCrmSessionPerson = (
   actor: AuthorizedActionContext,
   team: { externalOrgId: string | null },
-): { subject: string; tokenVersion: number } | null => {
+): (import('@nessie/schemas').UoaSessionIdentity & { tokenVersion: number }) | null => {
   const identity = actor.actionContext.uoaIdentity
   if (!identity || identity.tokenVersion === null || !team.externalOrgId) return null
   if (identity.organizationId !== team.externalOrgId) return null
-  return { subject: identity.subject, tokenVersion: identity.tokenVersion }
+  return { ...identity, tokenVersion: identity.tokenVersion }
 }
 
 /**

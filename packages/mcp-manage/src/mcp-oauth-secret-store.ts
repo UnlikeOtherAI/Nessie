@@ -106,34 +106,33 @@ export const createPgSecretStore = (
       : AT_REST_SECRET_PURPOSE.mcpOauth
   )
   const keyRing = toEncryptionKeyRing(encryption)
-  return {
-    put: async (input) => {
-      const ref = `${refPrefix}${crypto.randomBytes(16).toString('hex')}`
-      const bundle: StoredBundle = {
-        accessToken: input.accessToken,
-        refreshToken: input.refreshToken,
-        expiresIn: input.expiresIn,
-        tokenType: input.tokenType,
-        expiresAt:
-          typeof input.expiresIn === 'number'
-            ? Date.now() + input.expiresIn * 1000
-            : undefined,
-        tokenEndpoint: input.tokenEndpoint,
-        clientId: input.clientId,
-        clientSecret: input.clientSecret,
-        resource: input.resource,
-      }
-      const { ciphertext, iv, authTag } = encryptWithKeyRing(
-        keyRing,
-        purpose,
-        JSON.stringify(bundle),
-      )
-      await prisma.mcpOAuthSecret.create({
-        data: { ref, ciphertext, iv, authTag },
-      })
-      return ref
-    },
+  const put = async (input: Parameters<SecretStore['put']>[0], db = prisma): Promise<string> => {
+    const ref = `${refPrefix}${crypto.randomBytes(16).toString('hex')}`
+    const bundle: StoredBundle = {
+      accessToken: input.accessToken,
+      refreshToken: input.refreshToken,
+      expiresIn: input.expiresIn,
+      tokenType: input.tokenType,
+      expiresAt:
+        typeof input.expiresIn === 'number'
+          ? Date.now() + input.expiresIn * 1000
+          : undefined,
+      tokenEndpoint: input.tokenEndpoint,
+      clientId: input.clientId,
+      clientSecret: input.clientSecret,
+      resource: input.resource,
+    }
+    const { ciphertext, iv, authTag } = encryptWithKeyRing(
+      keyRing,
+      purpose,
+      JSON.stringify(bundle),
+    )
+    await db.mcpOAuthSecret.create({
+      data: { ref, ciphertext, iv, authTag },
+    })
+    return ref
   }
+  return { put, putInTransaction: (tx, input) => put(input, tx) }
 }
 
 /** Refresh when the token is within this window of expiry (or already past). */

@@ -65,7 +65,7 @@ const visibleMcpInstanceIds = async (
   })) return new Set()
   const [access, projects, channels] = await Promise.all([
     resolveMcpUserAccess(context.prisma, member.organizationId, member.userId,
-      member.teamId, mcpRoleFromRoles([member.role])),
+      member.teamId, mcpRoleFromRoles([member.role]), member.actorContext),
     context.prisma.projectMember.findMany({ where: { userId: member.userId,
       project: { organizationId: member.organizationId, ...projectInTeamWhere(member.teamId) } },
     select: { projectId: true } }),

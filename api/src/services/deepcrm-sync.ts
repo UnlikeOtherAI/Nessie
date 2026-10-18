@@ -13,6 +13,7 @@ import {
 } from '@nessie/mcp-manage'
 import { classifyUoaExchangeFailure, UoaDelegatedIdentityError } from '@nessie/runtime'
 import {
+  captureActorAuthorityReference,
   DEEP_CRM_PRODUCT_SLUG,
   DeepCrmSyncStateSchema,
   type AuthorizedActionContext,
@@ -64,7 +65,7 @@ const LIST_TIMEOUT_MS = 20_000
 const GUIDE_TIMEOUT_MS = 5_000
 
 export type DeepCrmTeamRef = { externalOrgId: string; externalTeamId: string }
-export type DeepCrmProbePerson = { subject: string; tokenVersion: number }
+export type DeepCrmProbePerson = import('@nessie/schemas').UoaSessionIdentity & { tokenVersion: number }
 
 export type { DeepCrmFreshList }
 export type DeepCrmProbe = DeepCrmToolsRead
@@ -157,6 +158,7 @@ export const adoptSyncIdentity = (
   organizationId: team.externalOrgId,
   teamId: team.externalTeamId,
   capturedAt: now.toISOString(),
+  authorizerOrigin: captureActorAuthorityReference(actor),
 })
 
 type TeamScope = { organizationId: string; teamId: string }

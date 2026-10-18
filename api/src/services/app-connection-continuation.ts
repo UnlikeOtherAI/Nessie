@@ -1,3 +1,5 @@
+import { prepareSavedActorAuthority, type HumanAuthorityAdmission } from '@nessie/runtime'
+import type { AuthorizedActionContext } from '@nessie/schemas'
 import { announceAppConnectionRequest } from './app-connection-announce.js'
 import { getAppConnectionRequestPresenter, prepareAppConnectionPresenterRead } from './app-connection-request-presenter.js'
 import { drainPendingThreadMessagesBestEffort } from '@nessie/db'
@@ -13,6 +15,7 @@ import { firstPartyProviderOf, firstPartyToolDescriptors, readFirstPartyTenant, 
 /** The completion sweep also recovers a callback that won before the worker parked. */
 export const settleAppConnectionRequest = async (
   prisma: PrismaClient, requestId: string, realtime?: CardSweepDeps,
+  humanAuthority?: HumanAuthorityAdmission, reader?: AuthorizedActionContext,
 ): Promise<void> => {
   const request = await prisma.agentAppConnectionRequest.findUnique({ where: { id: requestId },
     include: { mcpInstance: { include: {
@@ -26,25 +29,45 @@ export const settleAppConnectionRequest = async (
   // settlement must not replace that exact result with a generic failure.
   const oauthCallbackPending = request.status === 'connecting'
     && request.mcpInstance?.catalogEntry.authMethod === 'oauth2'
-  if (request.mcpInstance?.lifecycleState === 'error'
-    && ['connecting', 'awaiting_grant'].includes(request.status) && !oauthCallbackPending) {
-    await prisma.agentAppConnectionRequest.updateMany({ where: { id: requestId, status: { in: ['connecting', 'awaiting_grant'] } },
-      data: { status: 'failed', failureCode: 'CONNECTION_FAILED' } })
-    request.status = 'failed'
-    request.failureCode = 'CONNECTION_FAILED'
-  }
   const state = AgentCardResumeStateSchema.extend({ wait: z.boolean() }).safeParse(request.resumeState)
   const expired = request.expiresAt <= new Date()
   let connected = !expired && request.mcpInstance?.lifecycleState === 'active'
     && ['awaiting_grant', 'ready'].includes(request.status)
-  const card = state.success && !expired
-    ? await getAppConnectionRequestPresenter(prisma, state.data.actorContext, requestId) : null
+  const teamId = state.success ? state.data.actorContext.tenant.teamId : null
+  const source = state.success && !expired && teamId ? await prepareSavedActorAuthority(prisma, {
+    organizationId: request.organizationId, teamId, userId: request.requestedByUserId,
+    origin: state.data.actorContext,
+  }, humanAuthority, reader, { fresh: true }) : null
+  if (!expired && (!source || source.decision.status !== 'allowed' || !source.actorContext)) return
+  const actor = source?.actorContext
+  const consume = async (tx: Prisma.TransactionClient, resumeState: unknown): Promise<void> => {
+    const currentState = AgentCardResumeStateSchema.extend({ wait: z.boolean() }).safeParse(resumeState)
+    const current = currentState.success && source ? await source.consume(tx, currentState.data.actorContext) : null
+    if (!current || current.status !== 'allowed') throw Object.assign(new Error('Your team access has changed.'),
+      { statusCode: current?.status === 'unavailable' || current?.status === 'expired' ? 503 : 403,
+        authorityStatus: current?.status === 'unavailable' || current?.status === 'expired' ? 'unavailable' : 'denied' })
+  }
+  if (!expired && actor && request.mcpInstance?.lifecycleState === 'error'
+    && ['connecting', 'awaiting_grant'].includes(request.status) && !oauthCallbackPending) {
+    await prisma.$transaction(async tx => {
+      await tx.$queryRaw`SELECT id FROM agent_app_connection_requests WHERE id = ${requestId}::uuid FOR UPDATE`
+      const live = await tx.agentAppConnectionRequest.findUniqueOrThrow({ where: { id: requestId },
+        include: { mcpInstance: { select: { lifecycleState: true } } } })
+      if (live.connectAttemptRevision !== request.connectAttemptRevision || live.mcpInstanceId !== request.mcpInstanceId
+        || live.mcpInstance?.lifecycleState !== 'error' || !['connecting', 'awaiting_grant'].includes(live.status)) return
+      await consume(tx, live.resumeState)
+      await tx.agentAppConnectionRequest.update({ where: { id: requestId },
+        data: { status: 'failed', failureCode: 'CONNECTION_FAILED' } })
+      request.status = 'failed'
+      request.failureCode = 'CONNECTION_FAILED'
+    })
+  }
+  const card = actor && !expired ? await getAppConnectionRequestPresenter(prisma, actor, requestId) : null
   if (state.success && !expired && !card) return
   const xero = firstPartyProviderOf(request.mcpInstance?.catalogEntry.defaultTransportConfig) === 'xero'
   if (!xero) connected = connected && card?.status === 'ready'
-  const teamId = state.success ? state.data.actorContext.tenant.teamId : null
-  if (connected && xero && teamId && state.success) {
-    const presenterRead = await prepareAppConnectionPresenterRead(prisma, state.data.actorContext, requestId)
+  if (connected && xero && teamId && state.success && actor) {
+    const presenterRead = await prepareAppConnectionPresenterRead(prisma, actor, requestId)
     await prisma.$transaction(async (tx) => {
       await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${`app-connect:${request.requestedByUserId}:${requestId}`}, 0))`
       await tx.$queryRaw`SELECT id FROM agent_app_connection_requests WHERE id = ${requestId}::uuid FOR UPDATE`
@@ -57,6 +80,7 @@ export const settleAppConnectionRequest = async (
         || live.mcpInstance?.lifecycleState !== 'active' || live.originRunId !== request.originRunId
         || live.mcpInstanceId !== request.mcpInstanceId
         || firstPartyProviderOf(live.mcpInstance.catalogEntry.defaultTransportConfig) !== 'xero') return
+      await consume(tx, live.resumeState)
       const names = new Set(firstPartyToolDescriptors('xero').map((tool) => tool.name))
       const tools = live.mcpInstance.toolRegistryEntries.filter((tool) => {
         const metadata = tool.metadata as { firstParty?: { provider?: string; effect?: string } } | null
@@ -70,12 +94,12 @@ export const settleAppConnectionRequest = async (
           data: { status: 'failed', failureCode: 'CONNECTION_FAILED' } })
         return
       }
-      await setAgentExplicitToolAccessEntries(prisma, {
+      await setAgentExplicitToolAccessEntries(tx, {
         agentId: live.agentId, actorUserId: live.requestedByUserId, actorTeamId: teamId, enabled: true,
         organizationId: live.organizationId, toolRegistryEntryIds: tools.map((tool) => tool.id),
       })
       const granted = await getAppConnectionRequestPresenter(
-        tx as unknown as PrismaClient, state.data.actorContext, requestId,
+        tx as unknown as PrismaClient, actor, requestId,
         presenterRead,
       )
       if (granted?.status === 'ready') {
@@ -110,6 +134,7 @@ export const settleAppConnectionRequest = async (
           spec: { title: 'Connect the app' }, waitRunId: request.originRunId })
         return
       }
+      await consume(tx, current.resumeState)
       const detail = stillConnected ? `Connected to ${readFirstPartyTenant(current.mcpInstance?.transportConfig)?.name ?? 'the app'}.`
         : `Connection failed: ${current.failureCode ?? 'CONNECTION_FAILED'}.`
       const checkpoint = await tx.runCheckpoint.findUniqueOrThrow({ where: { runId: request.originRunId } })
@@ -119,7 +144,7 @@ export const settleAppConnectionRequest = async (
       const continuation = await resumeSuspendedRun(tx, {
         eventPayload: { appConnectionRequestId: requestId }, interactive: state.data.interactive,
         organizationId: request.organizationId, queueKeyPrefix: 'run:app-connect',
-        resumeActorContext: state.data.actorContext, resumedByUserId: request.requestedByUserId,
+        resumeActorContext: actor!, resumedByUserId: request.requestedByUserId,
         runId: request.originRunId, suspendedStatus: 'waiting_input', triggerMessageId: state.data.messageId,
       })
       const claimed = await tx.agentAppConnectionRequest.updateMany({
@@ -145,7 +170,7 @@ export const settleAppConnectionRequest = async (
 }
 
 export const sweepAppConnectionContinuations = async (
-  prisma: PrismaClient, realtime?: CardSweepDeps,
+  prisma: PrismaClient, realtime?: CardSweepDeps, humanAuthority?: HumanAuthorityAdmission,
 ): Promise<void> => {
   let cursor: string | undefined
   let firstError: unknown
@@ -157,7 +182,7 @@ export const sweepAppConnectionContinuations = async (
       ] }, select: { id: true }, orderBy: { id: 'asc' }, take: 200,
     })
     for (const request of requests) {
-      try { await settleAppConnectionRequest(prisma, request.id, realtime) }
+      try { await settleAppConnectionRequest(prisma, request.id, realtime, humanAuthority) }
       catch (error) { firstError ??= error }
     }
     cursor = requests.length === 200 ? requests[requests.length - 1]?.id : undefined
