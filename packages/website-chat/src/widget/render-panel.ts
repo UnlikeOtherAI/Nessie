@@ -29,8 +29,8 @@ export type PanelHandlers = { onClose(): void; onSubmit(): void; onRestart(): vo
 const renderAvatar = (ctx: RenderContext): HTMLElement => {
   const { doc, config } = ctx
   const avatarUrl = config.responder.agent?.avatarUrl ?? null
-  // The header shows who answers: the agent that replies, else the team.
-  const name = config.responder.agent?.name ?? config.responder.teamName
+  // The header shows who answers: the agent that replies, else the product-owned chat brand.
+  const name = config.responder.agent?.name ?? config.responder.displayName
   return h(doc, 'div', { class: 'avatar', 'aria-hidden': 'true' }, [
     avatarUrl ? h(doc, 'img', { src: avatarUrl, alt: '' }) : h(doc, 'span', {}, [initialOf(name)]),
   ])

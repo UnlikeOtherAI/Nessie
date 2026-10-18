@@ -1,3 +1,6 @@
+import { Prisma as PrismaValues } from '@prisma/client'
+import type { AuthorizedActionContext } from '@nessie/schemas'
+import { captureWebsiteHumanAuthority } from './consenting-authority.js'
 import type { PrismaClient } from '@prisma/client'
 import {
   WebsiteChatAppearanceSchema,
@@ -37,6 +40,7 @@ export const patchWebsiteChat = async (
   input: {
     organizationId: string
     endpointId: string
+    actorContext?: AuthorizedActionContext
     actorUserId: string
     patch: WebsiteChatWidgetPatch
     /** The patch's folders once admitted for the caller; absent when the patch names none. */
@@ -68,6 +72,7 @@ export const patchWebsiteChat = async (
     const label = input.patch.label ?? endpoint.label
     const answerSpaceIds = input.answerSpaceIds ? [...input.answerSpaceIds] : row.answerSpaceIds
     const welcomeChanged = current.appearance.welcome !== next.appearance.welcome
+    const authority = welcomeChanged ? await captureWebsiteHumanAuthority(tx, { ...input, teamId: row.teamId }) : null
     const sectionChanges = (['appearance', 'intake', 'limits'] as const)
       .flatMap((section) => changedKeys(section, current[section], next[section]))
     const changed = [
@@ -88,6 +93,7 @@ export const patchWebsiteChat = async (
         ...(welcomeChanged ? {
           welcomeRevision: { increment: 1 },
           welcomePublisherUserId: input.actorUserId,
+          welcomePublisherUoaIdentity: authority ?? PrismaValues.DbNull,
         } : {}),
       },
     })

@@ -321,3 +321,10 @@ The worker enterprise gate includes original queued-proof preparation, live-role
 carrier propagation, queue-preserving refusal/outage behavior and quiet inference
 revocation monitoring. Run it through Turbo with exported isolated `DATABASE_URL`;
 a `--only` diagnostic does not replace the normal prerequisite build or worker build.
+
+
+Website-chat authority changes use `test:website-chat-public` on `@nessie/api`
+(consenting actor capture, cold publisher proof and stale publication races),
+`test:enterprise-sso` on `@nessie/worker` (original CRM consent and queue retry),
+and the `@nessie/website-chat` typecheck. The local headless `shots` command checks
+390/1280 rendering and the real widget transport's product-owned responder label.

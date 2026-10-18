@@ -1,3 +1,5 @@
+import { Prisma } from '@prisma/client'
+import { HumanAuthorityDeferredError } from '../../src/run/human-authority.js'
 import assert from 'node:assert/strict'
 
 import { UOA_SUBJECT_FORBIDDEN_CODE, UoaDelegatedIdentityError, type resolveLiveEntitlementDecision } from '@nessie/runtime'
@@ -112,14 +114,16 @@ runDatabaseTest('a visitor with an email becomes a DeepCRM person as the CRM ide
     // Every call is the CRM identity's own, in the widget's UOA team; nobody else is ever signed as.
     assert.equal(deps.signer.calls.length, 6)
     for (const call of deps.signer.calls) {
-      assert.deepEqual(call.identity, { subject: seed.uoa.subject, tokenVersion: 4 })
+      assert.deepEqual(call.identity, { subject: seed.uoa.subject, tokenVersion: 4,
+        assuranceCredentialId: seed.uoa.assuranceCredentialId })
       assert.deepEqual(call.team, { externalOrgId: seed.uoa.organizationId, externalTeamId: seed.uoa.teamId })
       assert.equal(call.audience, MCP_URL)
     }
     assert.deepEqual(deps.signer.calls.map((call) => call.tool), deepCrm.calls.map((call) => call.tool))
-    assert.deepEqual(deps.standingReads, [
-      { organizationId: seed.organizationId, userId: seed.ownerId, allowStoredIdentity: true },
-    ])
+    assert.ok(deps.standingReads.length > 1, 'each protected CRM call checks the original authority')
+    for (const read of deps.standingReads) assert.deepEqual(read, {
+      organizationId: seed.organizationId, userId: seed.ownerId, uoaIdentity: { ...seed.uoa, tokenVersion: 4 },
+    })
 
     const link = await seed.prisma.commsContactRecordLink.findFirstOrThrow({ where: { contactId: seed.contactId } })
     assert.equal(link.providerRecordId, 'rec-created')
@@ -173,7 +177,7 @@ runDatabaseTest('a team with no CRM chosen makes no call and stamps nothing', as
   })
 })
 
-runDatabaseTest('a CRM identity who left the organisation or the team is refused with no call, and not retried', async () => {
+runDatabaseTest('a CRM identity who left the organisation or the team is refused before a call', async () => {
   for (const answer of ['left', 'other_team'] as const) {
     await withSeed({ consent: true }, async (seed) => {
       const deepCrm = fakeDeepCrm()
@@ -192,7 +196,7 @@ runDatabaseTest('a CRM identity who left the organisation or the team is refused
   }
 })
 
-runDatabaseTest('UOA refusing to sign as the CRM identity is a refusal, not a retry', async () => {
+runDatabaseTest('UOA refusing to sign as the CRM identity is a refusal before CRM dispatch', async () => {
   await withSeed({}, async (seed) => {
     const deepCrm = fakeDeepCrm()
     const signer = recordingSigner({ refuse: new UoaDelegatedIdentityError(
@@ -239,6 +243,26 @@ runDatabaseTest('a DeepCRM policy refusal is recorded and not retried', async ()
     assert.equal(line.event, 'website_chat.crm_capture.refused')
     assert.equal(line.code, 'POLICY_DENIED')
     assert.equal(line.step, 'person')
+  })
+})
+
+runDatabaseTest('missing original CRM consent cannot borrow a newer login and its subscription remains retryable', async () => {
+  await withSeed({}, async (seed) => {
+    await seed.prisma.commsWebsiteChatWidget.update({ where: { endpointId: seed.endpointId },
+      data: { crmIdentityUoaIdentity: Prisma.DbNull } })
+    const deepCrm = fakeDeepCrm()
+    const deps = depsFor(seed, { deepCrm })
+    assert.deepEqual(await captureWebsiteChatVisitor(deps, payloadOf(seed)),
+      { outcome: 'refused', reason: 'identity_lost', code: null })
+    assert.equal(deepCrm.calls.length, 0)
+    const handlers: Array<(job: { payload: unknown }) => Promise<void>> = []
+    const subscribe = ((_topic: string, handler: (job: { payload: unknown }) => Promise<void>) => {
+      handlers.push(handler)
+      return { stop: () => undefined }
+    }) as unknown as Parameters<typeof registerWebsiteChatCrmCaptureSubscription>[0]['subscribe']
+    registerWebsiteChatCrmCaptureSubscription({ ...deps, subscribe, abortSignal: new AbortController().signal })
+    await assert.rejects(handlers[0]!({ payload: payloadOf(seed) }), HumanAuthorityDeferredError)
+    assert.equal(await capturedAt(seed), null)
   })
 })
 

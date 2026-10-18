@@ -308,6 +308,7 @@ export const startWorker = async (
   })
   // A website visitor who gave an email, into the team's CRM as the widget's CRM identity.
   registerWebsiteChatCrmCaptureSubscription({
+    humanAuthorityAdmission,
     abortSignal: abortController.signal, deepCrm, prisma, secretResolver: mcpSecrets.resolver, subscribe,
   })
   registerWorkerAgentStoreSubscriptions({
