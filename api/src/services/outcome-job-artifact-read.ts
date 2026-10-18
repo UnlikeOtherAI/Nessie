@@ -18,6 +18,7 @@ export const canReadOutcomeJobAttachment = async (
       emailMessageId: true, commsMessageId: true, taskId: true, executorCommandId: true, uploaderId: true },
   })
   return attachment ? canAccessAttachment(prisma, attachment, {
+      sourceActor: context,
     organizationId: context.tenant.organizationId,
     teamId: selectedTeamIdOf(context.tenant),
     userId: context.actor.actorId,

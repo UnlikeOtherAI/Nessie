@@ -1,6 +1,6 @@
 import { privateTicketOwnerGrantForActor } from '@nessie/runtime'
 import { canAccessAttachment } from '@nessie/dashboard'
-import { consumePrivateTicketOwnerGrant, resolvePrivateTicketWorkAuthority } from '@nessie/runtime'
+import { withPrivateTicketOwnerAttachmentReader, consumePrivateTicketOwnerGrant, resolvePrivateTicketWorkAuthority } from '@nessie/runtime'
 import {
   FrozenTicketCommentPublicationSchema, TASK_COMMENT_MAX_CHARS, TICKET_PUBLICATION_FILE_MAX,
   type AuthorizedActionContext, type FrozenTicketCommentPublication,
@@ -79,10 +79,14 @@ export const freezeTicketPublicationApproval = async (
         const original = await prisma.attachment.findFirst({ where: {
           id: attachmentId, organizationId: authority.organizationId,
         } })
-        return original !== null && canAccessAttachment(prisma, original, {
-          organizationId: authority.organizationId, teamId, userId: ownerUserId,
-          liveEntitlements: decision.entitlements,
-        })
+        return original !== null && withPrivateTicketOwnerAttachmentReader(prisma,
+          privateTicketOwnerGrantForActor(actorContext), { workId: authority.workId, taskId: authority.taskId,
+            projectId: authority.projectId, attachmentId, ownerUserId,
+            organizationId: authority.organizationId, teamId },
+          async sourceActor => canAccessAttachment(prisma, original, {
+            organizationId: authority.organizationId, teamId, userId: ownerUserId,
+            sourceActor, liveEntitlements: decision.entitlements,
+          }))
       },
     })
   }

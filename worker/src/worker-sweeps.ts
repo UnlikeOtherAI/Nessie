@@ -162,8 +162,8 @@ const dashboardSweepInterval = setInterval(async () => {
     for (const source of claimed) {
       // One queued attempt per source: a slow fetch must not pile up.
       await enqueueQueueJob(prisma, {
-        idempotencyKey: `dashboard:refresh:${source.sourceId}`,
-        payload: { sourceId: source.sourceId },
+        idempotencyKey: `dashboard:refresh:${source.sourceId}:${source.attemptId}`,
+        payload: source,
         topic: DASHBOARD_REFRESH_TOPIC,
       })
     }

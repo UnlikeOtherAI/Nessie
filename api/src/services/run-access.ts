@@ -3,7 +3,7 @@ import { canReadDashboardConversation } from '@nessie/dashboard'
 import {
   agentWorkingInTeamWhere, channelInTeamWhere, NO_SELECTED_TEAM_ID, resolveChannelOwningTeamId,
 } from '@nessie/db'
-import type { RunStatus } from '@nessie/schemas'
+import type { AuthorizedActionContext, RunStatus } from '@nessie/schemas'
 import { buildAgentVisibilityWhere } from '@nessie/team-admin'
 
 // Statuses a run can be in while it is still live — the set the status surface
@@ -72,7 +72,7 @@ export const runRoomTeamId = async (prisma: PrismaClient, runId: string): Promis
 export const loadRunForActor = async (
   prisma: PrismaClient,
   runId: string,
-  actor: { organizationId: string; teamId: string; userId: string },
+  actor: { organizationId: string; teamId: string; userId: string; sourceActor?: AuthorizedActionContext },
 ): Promise<AccessibleRun | null> => {
   const run = await prisma.run.findFirst({
     where: {

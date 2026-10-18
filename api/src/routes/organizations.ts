@@ -241,6 +241,7 @@ export const registerOrganizationRoutes = (
         !attachment ||
         !(await isRelinkableAttachment(prisma, attachment)) ||
         !(await canAccessAttachment(prisma, attachment, {
+      sourceActor: actorContext,
           organizationId, teamId: selectedTeamIdOf(actorContext.tenant), userId,
         }))
       ) {

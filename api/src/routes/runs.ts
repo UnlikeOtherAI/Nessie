@@ -77,6 +77,7 @@ export const registerRunRoutes = (app: FastifyInstance, deps: RouteDeps): void =
 
     const { runId } = request.params as { runId: string }
     const result = await requestRunCancellation(prisma, {
+      sourceActor: actorContext,
       cancelledByUserId: actorContext.actor.actorId,
       organizationId: actorContext.tenant.organizationId,
       teamId: selectedTeamIdOf(actorContext.tenant),
@@ -131,6 +132,7 @@ export const registerRunRoutes = (app: FastifyInstance, deps: RouteDeps): void =
 
     const { runId } = request.params as { runId: string }
     const result = await requestRunPause(prisma, {
+      sourceActor: actorContext,
       organizationId: actorContext.tenant.organizationId,
       pausedByUserId: actorContext.actor.actorId,
       runId,

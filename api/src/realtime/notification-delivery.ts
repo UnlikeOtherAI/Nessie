@@ -344,6 +344,7 @@ export const createWsNotificationDelivery = (input: {
     userId: string
   }) => Promise<boolean>
   canAccessDashboardEvent?: (input: {
+    uoaIdentity?: UoaSessionIdentity
     dashboardId: string
     organizationId: string
     teamId?: string

@@ -1,7 +1,7 @@
 import type { PrismaClient } from '@prisma/client'
 import { canReadAgentMailbox, canUserReadDisclosureBasis, canUserReadRunDerivedRecord, liveEntitlementsMatchReader,
   type LiveEntitlements } from '@nessie/runtime'
-import { isAdminRole, type UoaSessionIdentity } from '@nessie/schemas'
+import { isAdminRole, type AuthorizedActionContext, type UoaSessionIdentity } from '@nessie/schemas'
 import {
   buildDisclosureReadableThreadWhere,
   channelInTeamWhere,
@@ -75,6 +75,7 @@ export const canAccessMessageAttachment = async (
     userId: string
     /** Fresh server proof for an internally pinned preview reader; never tool arguments. */
     liveEntitlements?: LiveEntitlements
+    sourceActor?: AuthorizedActionContext
     uoaIdentity?: UoaSessionIdentity
   },
 ): Promise<boolean> => {
@@ -142,6 +143,7 @@ export const canAccessEmailAttachment = async (
     organizationId: string
     teamId: string
     userId: string
+    sourceActor?: AuthorizedActionContext
     uoaIdentity?: UoaSessionIdentity
   },
 ): Promise<boolean> => {
@@ -295,6 +297,7 @@ export const canAccessAttachment = async (
     /** The request's UOA assertion, for the disclosure checks; absent without an IdP. */
     /** Fresh server proof for an internally pinned preview reader; never tool arguments. */
     liveEntitlements?: LiveEntitlements
+    sourceActor?: AuthorizedActionContext
     uoaIdentity?: UoaSessionIdentity
     /** The team roles UOA returned at the request's admission; a Clients file needs them when bound. */
     uoaTeamRoles?: Record<string, string>

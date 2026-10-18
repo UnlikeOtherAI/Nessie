@@ -23,12 +23,15 @@
  */
 
 import type { Prisma, PrismaClient } from '@prisma/client'
+import type { AuthorizedActionContext } from '@nessie/schemas'
+import { resolveDashboardActor } from './services/dashboard-actor.js'
 import { isAdminRole } from '@nessie/schemas'
 
 export type DashboardActor = {
+  sourceActor?: AuthorizedActionContext
   userId: string
   organizationId: string
-  /** Live role from the OrganizationMember row, never an enqueue-time snapshot. */
+  /** Current canonical role; local membership is used only in unbound mode. */
   role: 'owner' | 'admin' | 'member'
   /** Present when the actor is an agent run acting for a user. */
   agentId?: string
@@ -184,7 +187,9 @@ const containerReadable = async (
 export const resolveDashboardAccess = async (
   input: ResolveDashboardAccessInput,
 ): Promise<DashboardAccessDecision> => {
-  const { prisma, membership, actor, resource, capability, container } = input
+  const { prisma, membership, resource, capability, container } = input
+  const actor = await resolveDashboardActor(prisma, { ...input.actor, teamId: membership.selectedTeamId })
+  if (!actor) return NOT_FOUND
 
   const dashboard = await loadDashboardFor(prisma, actor.organizationId, resource)
   if (!dashboard) return NOT_FOUND
