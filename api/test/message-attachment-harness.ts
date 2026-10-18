@@ -7,6 +7,7 @@ import { PrismaClient } from '@prisma/client'
 import { createFileService, getStorage, type FileService } from '@nessie/runtime'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 
+import { createLocalHumanAuthorityFixture } from './fixtures/local-human-authority.js'
 import { registerCreateThreadMessageRoute } from '../src/routes/thread-message-create.js'
 import { registerUploadRoutes } from '../src/routes/uploads.js'
 
@@ -48,6 +49,12 @@ export const seedTeam = async (prisma: PrismaClient): Promise<Seed> => {
     })
   const sender = await makeUser('Sender')
   const other = await makeUser('Other')
+  await prisma.organizationMember.createMany({ data: [sender, other].map(user => ({
+    userId: user.id, organizationId: org.id, role: 'member',
+  })) })
+  await prisma.teamMember.createMany({ data: [sender, other].map(user => ({
+    userId: user.id, teamId: team.id,
+  })) })
   const channel = await prisma.channel.create({
     data: {
       label: 'c',
@@ -98,11 +105,14 @@ export const buildApp = (
   actingUserId: string,
 ) => {
   const app = Fastify({ logger: false })
+  const authority = createLocalHumanAuthorityFixture(prisma)
+  const requireActorContext = authority.install(app, () => actorContextFor(seed, actingUserId))
   const deps = {
+    ...authority,
     prisma,
     fileService,
     realtimeHub: { publishWs: async () => undefined },
-    requireActorContext: () => actorContextFor(seed, actingUserId),
+    requireActorContext,
     buildChannelRealtimeScopes: () => [],
     isPersonalAssistantChannelType: () => false,
     messageMemoryCaptureConfig: null,

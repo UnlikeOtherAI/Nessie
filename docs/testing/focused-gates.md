@@ -14,6 +14,13 @@ browser suites these entries name are catalogued in
 
 ## SSO CI contracts
 
+The API's `test:sso-action-unit` and `test:sso-action-postgres` gates cover
+provider connections, recovery, triggers, retained run readers, voice and
+effect consumers against their original-authorizer contracts. Run them through
+Turbo with `DATABASE_URL` exported; the PostgreSQL gate uses real scoped rows.
+Saved actions and runs must capture their actual original source, and bound
+fixtures use encrypted custody and canonical UOA membership without local copies.
+
 Run `test:run-authority` and `typecheck` on `@nessie/schemas`, and `test`,
 `build`, and `typecheck` on `@nessie/cli` through Turbo for branded original
 authority captures and nullable stable account labels. `@nessie/worker`
