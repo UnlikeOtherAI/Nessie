@@ -165,3 +165,5 @@ export * from './uoa-principal-reference.js'
 export * from './uoa-human-admission.js'
 export * from './actor-human-authority.js'
 export * from './captured-human-authority.js'
+
+export * from './private-ticket-owner-grant.js'

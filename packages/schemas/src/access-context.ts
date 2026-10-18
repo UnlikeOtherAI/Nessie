@@ -53,7 +53,18 @@ export const RunBillingOriginContextSchema = z.object({
 })
 export type RunBillingOriginContext = z.infer<typeof RunBillingOriginContextSchema>
 
+/** Captured human authorizer for configured machine work; never its effective tool identity. */
+export const HumanAuthorizationOriginSchema = z.object({
+  organizationId: OrganizationIdSchema,
+  projectId: ProjectIdSchema.optional(),
+  teamId: TeamIdSchema,
+  uoaIdentity: UoaSessionIdentitySchema.optional(),
+  userId: UserIdSchema,
+})
+export type HumanAuthorizationOrigin = z.infer<typeof HumanAuthorizationOriginSchema>
+
 export const ActionContextSchema = z.object({
+  authorizerOrigin: HumanAuthorizationOriginSchema.optional(),
   teamId: TeamIdSchema.optional(),
   channelId: ChannelIdSchema.optional(),
   agentId: AgentIdSchema.optional(),
@@ -68,7 +79,8 @@ export const ActionContextSchema = z.object({
   correlationId: NonEmptyStringSchema.optional(),
   purpose: z.string().optional(),
   // Server-authored machine work. Never inferred from an absent human proof.
-  machinePurpose: z.enum(['agent.mailbox_delivery']).optional(),
+  machinePurpose: z.enum(['agent.mailbox_delivery', 'agent.reminder']).optional(),
+  machineSourceId: z.string().uuid().optional(),
   /// The paired MCP credential this call arrived on.
   ///
   /// The actor is the human who approved the pairing — that is the whole design
@@ -131,3 +143,10 @@ export const withActionContext = (
   ...actorContext,
   actionContext: { ...actorContext.actionContext, ...fields },
 })
+
+/** Server-captured provenance for deferred agent reminders. Null legacy rows authorize nothing. */
+export const AgentReminderAuthorizationSchema = z.discriminatedUnion('kind', [
+  z.object({ kind: z.literal('human'), origin: HumanAuthorizationOriginSchema }),
+  z.object({ kind: z.literal('machine'), purpose: z.literal('agent.reminder') }),
+])
+export type AgentReminderAuthorization = z.infer<typeof AgentReminderAuthorizationSchema>
