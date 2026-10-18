@@ -1,4 +1,4 @@
-import type { PrismaClient } from '@prisma/client'
+import type { Prisma, PrismaClient } from '@prisma/client'
 import type { NormalisedComment, NormalisedItem } from '@nessie/board-sources'
 import type { BoardSourceProvider } from '@nessie/schemas'
 
@@ -25,7 +25,6 @@ export type IdentityTenant = {
   /** Jira cloudId, Linear organisation id, or the provider name. */
   externalTenantKey: string
   provider: BoardSourceProvider
-  canonicalPeople?: () => Promise<readonly {userId:string;email:string|null}[]>
 }
 
 export type ExternalIdentityCandidate = {
@@ -48,13 +47,15 @@ export type IdentityLinkProjection = ExternalIdentityCandidate & ResolvedIdentit
  */
 export const externalTenantKeyFor = (source: {
   provider: BoardSourceProvider
+  connectionId: string
   container: unknown
   connection?: { externalTenantId?: string }
 }): string => {
   const container = (source.container ?? {}) as Record<string, unknown>
-  if (source.provider === 'jira') return String(container.cloudId ?? '')
-  if (source.provider === 'linear') return source.connection?.externalTenantId ?? ''
-  return source.provider
+  const providerTenant = source.provider === 'jira' ? String(container.cloudId ?? '')
+    : source.provider === 'linear' ? source.connection?.externalTenantId ?? '' : source.provider
+  if (!source.connectionId || providerTenant.length > 2048) throw new Error('BOARD_SOURCE_IDENTITY_SCOPE_REQUIRED')
+  return JSON.stringify([source.connectionId, providerTenant])
 }
 
 /**
@@ -93,6 +94,10 @@ export const autoMatchIdentitiesByEmail = async (
   tenant: IdentityTenant,
   candidates: readonly ExternalIdentityCandidate[],
 ): Promise<IdentityLinkProjection[]> => {
+  const authority = await prisma.organization.findUnique({ where: { id: tenant.organizationId },
+    select: { externalOrgId: true } })
+  if (!authority || authority.externalOrgId) return [] // UOA bindings require explicit stable-subject selection.
+
   // One address naming two provider users is not a match anybody can trust, so
   // it matches neither rather than picking the one that happened to sort first.
   const byEmail = new Map<string, ExternalIdentityCandidate | null>()
@@ -119,19 +124,11 @@ export const autoMatchIdentitiesByEmail = async (
   const open = undecided.filter((candidate) => !alreadyDecided.has(candidate.externalUserId))
   if (open.length === 0) return []
 
-  const organization = await prisma.organization.findUnique({where:{id:tenant.organizationId},
-    select:{externalOrgId:true}})
-  let people:readonly {userId:string;email:string|null}[]
-  if (organization?.externalOrgId) {
-    if (!tenant.canonicalPeople) throw new Error('UOA_SOURCE_IDENTITY_REQUIRED')
-    people = await tenant.canonicalPeople()
-  } else {
-    const members = await prisma.organizationMember.findMany({where:{organizationId:tenant.organizationId,
-      deactivatedAt:null,user:{uoaSub:null,
-        email:{in:open.flatMap(candidate=>candidate.email?[candidate.email.trim().toLowerCase()]:[])}}},
-      select:{userId:true,user:{select:{email:true}}}})
-    people=members.map(member=>({userId:member.userId,email:member.user.email}))
-  }
+  const members = await prisma.organizationMember.findMany({ where: { organizationId: tenant.organizationId,
+    deactivatedAt: null, user: { uoaSub: null,
+      email: { in: open.flatMap(candidate => candidate.email ? [candidate.email.trim().toLowerCase()] : []) } } },
+  select: { userId: true, user: { select: { email: true } } } })
+  const people = members.map(member => ({ userId: member.userId, email: member.user.email }))
   const userByEmail = new Map<string,string|null>()
   for (const person of people) {
     const email=person.email?.trim().toLowerCase()
@@ -287,22 +284,24 @@ export const reprojectIdentityLinks = async (
   prisma: PrismaClient,
   tenant: IdentityTenant,
   links: readonly IdentityLinkProjection[],
+  transaction?: Prisma.TransactionClient,
 ): Promise<number> => {
+  const db = transaction ?? prisma
   if (links.length === 0) return 0
-  const sourceIds = await tenantSourceIds(prisma, tenant)
+  const sourceIds = await tenantSourceIds(db, tenant)
   if (sourceIds.length === 0) return 0
 
   let touched = 0
   for (const link of links) {
-    await reattributeComments(prisma, sourceIds, link)
-    const rows = await prisma.taskExternalLink.findMany({
+    await reattributeComments(db, sourceIds, link)
+    const rows = await db.taskExternalLink.findMany({
       where: { sourceId: { in: sourceIds }, remoteAssigneeExternalId: link.externalUserId },
       select: { id: true, taskId: true },
       orderBy: { taskId: 'asc' },
     })
     if (rows.length === 0) continue
     const resolved = Boolean(link.userId || link.agentId)
-    await prisma.$transaction(async (tx) => {
+    const apply = async (tx: Prisma.TransactionClient) => {
       for (const row of rows) {
         await lockTicketForWork(tx, row.taskId)
         // Assignment and reprojection use the same lock. A mapping still
@@ -320,17 +319,19 @@ export const reprojectIdentityLinks = async (
           data: { status: resolved ? 'assigned' : 'inbox' },
         })
       }
-    })
+    }
+    if (transaction) await apply(transaction)
+    else await prisma.$transaction(apply)
 
     // The upstream name is what the card falls back to, so it is cleared when
     // we know who this is and left alone when the link cannot name anybody.
     if (resolved) {
-      await prisma.taskExternalLink.updateMany({
+      await db.taskExternalLink.updateMany({
         where: { id: { in: rows.map((row) => row.id) } },
         data: { remoteAssigneeDisplay: null },
       })
     } else if (link.displayName) {
-      await prisma.taskExternalLink.updateMany({
+      await db.taskExternalLink.updateMany({
         where: { id: { in: rows.map((row) => row.id) } },
         data: { remoteAssigneeDisplay: link.displayName },
       })
@@ -347,7 +348,7 @@ export const reprojectIdentityLinks = async (
  * written in Nessie never carries an external author id, so it is never moved.
  */
 const reattributeComments = async (
-  prisma: PrismaClient,
+  prisma: PrismaClient | Prisma.TransactionClient,
   sourceIds: readonly string[],
   link: IdentityLinkProjection,
 ): Promise<number> => {
@@ -379,7 +380,7 @@ const reattributeComments = async (
 
 /** Every source in the organisation that reads this provider tenant. */
 const tenantSources = async (
-  prisma: PrismaClient,
+  prisma: PrismaClient | Prisma.TransactionClient,
   tenant: IdentityTenant,
 ): Promise<{ id: string; projectId: string }[]> => {
   const sources = await prisma.boardSource.findMany({
@@ -387,6 +388,7 @@ const tenantSources = async (
     select: {
       id: true,
       projectId: true,
+      connectionId: true,
       provider: true,
       container: true,
       connection: { select: { externalTenantId: true } },
@@ -398,7 +400,7 @@ const tenantSources = async (
 }
 
 const tenantSourceIds = async (
-  prisma: PrismaClient,
+  prisma: PrismaClient | Prisma.TransactionClient,
   tenant: IdentityTenant,
 ): Promise<string[]> => (await tenantSources(prisma, tenant)).map((source) => source.id)
 

@@ -1,3 +1,6 @@
+import { attachBoardSourceResultAuthority } from './board-source-result-authority.js'
+import { randomUUID } from 'node:crypto'
+import { prepareBoardSourceAuthority, BoardSourceAuthorityError, type BoardSourceAuthorityDeps } from './board-source-authority.js'
 import type { PrismaClient } from '@prisma/client'
 import type { ConnectionContext, CredentialBundle } from '@nessie/board-sources'
 import { resolveBoardSourceAdapter } from '@nessie/board-sources'
@@ -13,7 +16,7 @@ import {
  * expiring — the one place either happens.
  *
  * Modelled on the comms credential coordinator, including the reasons: the
- * refresh is serialised under a row lock so two concurrent syncs cannot both
+ * refresh uses a durable epoch claim so two concurrent syncs cannot both
  * exchange the same refresh token (providers invalidate the old one, and the
  * loser would be left holding a dead credential), and a provider-rejected
  * credential moves the connection to `needs_reauthorization` atomically rather
@@ -27,6 +30,7 @@ export type BoardSourceCredentialError =
   | { error: 'CONNECTION_NOT_FOUND' }
   | { error: 'CONNECTION_NEEDS_REAUTHORIZATION' }
   | { error: 'OWNER_INACTIVE' }
+  | { error: 'AUTHORITY_UNAVAILABLE' }
 
 export const isBoardSourceCredentialError = <T>(
   value: T | BoardSourceCredentialError,
@@ -49,40 +53,39 @@ export const loadBoardSourceConnectionContext = async (
   prisma: PrismaClient,
   connectionId: string,
   encryptionSecret: import('@nessie/runtime').EncryptionKeyRingInput,
+  deps: BoardSourceAuthorityDeps = {},
 ): Promise<ConnectionContext | BoardSourceCredentialError> => {
-  const connection = await prisma.boardSourceConnection.findUnique({
-    where: { id: connectionId },
-    include: { credential: true },
-  })
-  if (!connection || !connection.credential) return { error: 'CONNECTION_NOT_FOUND' }
-  if (connection.status !== 'active') return { error: 'CONNECTION_NEEDS_REAUTHORIZATION' }
-
-  const ownerActive = await prisma.organizationMember.count({
-    where: {
-      organizationId: connection.organizationId,
-      userId: connection.ownerUserId,
-      deactivatedAt: null,
-    },
-  })
-  if (ownerActive === 0) return { error: 'OWNER_INACTIVE' }
-
+  let authority: Awaited<ReturnType<typeof prepareBoardSourceAuthority>>
+  try {
+    authority = await prepareBoardSourceAuthority(prisma, connectionId, deps)
+    await prisma.$transaction(tx => authority.consume(tx))
+  } catch (error) {
+    if (error instanceof BoardSourceAuthorityError) return {
+      error: error.reason === 'unavailable' ? 'AUTHORITY_UNAVAILABLE' : 'CONNECTION_NEEDS_REAUTHORIZATION',
+    }
+    throw error
+  }
+  const { connection, epoch: credential } = authority
+  const assertCurrent = async (): Promise<void> => {
+    await prisma.$transaction(tx => authority.consume(tx))
+  }
   let bundle: CredentialBundle = {
     accessToken: openSecret(
       encryptionSecret,
-      connection.credential.accessTokenCiphertext,
+      credential.accessTokenCiphertext,
       AT_REST_SECRET_PURPOSE.boardSourceCredential,
     ),
-    ...(connection.credential.refreshTokenCiphertext
+    ...(credential.refreshTokenCiphertext
       ? {
           refreshToken: openSecret(
             encryptionSecret,
-            connection.credential.refreshTokenCiphertext,
+            credential.refreshTokenCiphertext,
             AT_REST_SECRET_PURPOSE.boardSourceCredential,
           ),
         }
       : {}),
-    ...(connection.credential.expiresAt
-      ? { expiresAt: connection.credential.expiresAt.toISOString() }
+    ...(credential.expiresAt
+      ? { expiresAt: credential.expiresAt.toISOString() }
       : {}),
     scopes: Array.isArray(connection.grantedScopes)
       ? (connection.grantedScopes as string[])
@@ -93,10 +96,10 @@ export const loadBoardSourceConnectionContext = async (
   // issued a refresh token. A pasted API key that carries an expiry has nothing
   // to exchange, so refreshing it would fail every time and park a connection
   // whose real remedy is "paste a new key" behind one that says "sign in again".
-  if (needsRefresh(connection.credential.expiresAt) && connection.credential.refreshTokenCiphertext) {
+  if (needsRefresh(credential.expiresAt) && credential.refreshTokenCiphertext) {
     const refreshed = await refreshCredential(
       prisma,
-      connection.id,
+      authority,
       connection.provider,
       bundle,
       encryptionSecret,
@@ -105,37 +108,53 @@ export const loadBoardSourceConnectionContext = async (
     bundle = refreshed
   }
 
-  return {
+  await assertCurrent()
+  return attachBoardSourceResultAuthority({
+    ...(authority.recheckBy ? { signal: AbortSignal.timeout(Math.max(1,
+      authority.recheckBy.getTime() - Date.now())) } : {}),
+    assertCurrent, authorityEpochId: credential.id, teamId: credential.teamId,
     connectionId: connection.id,
     organizationId: connection.organizationId,
     ownerUserId: connection.ownerUserId,
     provider: connection.provider,
     externalAccountId: connection.externalAccountId,
     externalTenantId: connection.externalTenantId,
-    credential: bundle,
-  }
+    credential: Object.freeze(bundle),
+  }, authority)
 }
 
 const refreshCredential = async (
   prisma: PrismaClient,
-  connectionId: string,
+  authority: Awaited<ReturnType<typeof prepareBoardSourceAuthority>>,
   provider: ConnectionContext['provider'],
   bundle: CredentialBundle,
   encryptionSecret: import('@nessie/runtime').EncryptionKeyRingInput,
 ): Promise<CredentialBundle | BoardSourceCredentialError> => {
+  const connectionId = authority.connection.id
   const adapter = resolveBoardSourceAdapter(provider)
   const oauth = adapter.auth.oauth
   if (!oauth) {
-    await prisma.boardSourceConnection.update({
-      where: { id: connectionId },
+    await prisma.boardSourceConnection.updateMany({
+      where: { id: connectionId, currentAuthorityEpochId: authority.epoch.id },
       data: { status: 'needs_reauthorization' },
     })
     return { error: 'CONNECTION_NEEDS_REAUTHORIZATION' }
   }
+  const claimId = randomUUID()
   try {
+    await prisma.$transaction(async tx => {
+      await authority.consume(tx)
+      const claimed = await tx.boardSourceAuthorityEpoch.updateMany({ where: {
+        id: authority.epoch.id, revokedAt: null,
+        OR: [{ refreshClaimId: null }, { refreshClaimExpiresAt: { lt: new Date() } }],
+      }, data: { refreshClaimId: claimId, refreshClaimExpiresAt: new Date(Date.now() + 30_000) } })
+      if (claimed.count !== 1) throw new BoardSourceAuthorityError('unavailable')
+    })
     const refreshed = await oauth.refresh(bundle)
-    await prisma.boardSourceConnectionCredential.update({
-      where: { connectionId },
+    await prisma.$transaction(async tx => {
+      await authority.consume(tx)
+      const updated = await tx.boardSourceAuthorityEpoch.updateMany({
+      where: { id: authority.epoch.id, refreshClaimId: claimId },
       data: {
         accessTokenCiphertext: sealSecret(
           encryptionSecret,
@@ -153,45 +172,24 @@ const refreshCredential = async (
               ),
             }
           : {}),
+        refreshClaimId: null, refreshClaimExpiresAt: null,
         expiresAt: refreshed.expiresAt ? new Date(refreshed.expiresAt) : null,
         keyVersion: toEncryptionKeyRing(encryptionSecret).activeVersion,
       },
     })
+      if (updated.count !== 1) throw new BoardSourceAuthorityError('denied')
+    })
     return refreshed
-  } catch {
-    await prisma.boardSourceConnection.update({
-      where: { id: connectionId },
+  } catch (error) {
+    if (error instanceof BoardSourceAuthorityError) return { error: error.reason === 'unavailable'
+      ? 'AUTHORITY_UNAVAILABLE' : 'CONNECTION_NEEDS_REAUTHORIZATION' }
+    await prisma.boardSourceConnection.updateMany({
+      where: { id: connectionId, currentAuthorityEpochId: authority.epoch.id },
       data: { status: 'needs_reauthorization' },
     })
     return { error: 'CONNECTION_NEEDS_REAUTHORIZATION' }
+  } finally {
+    await prisma.boardSourceAuthorityEpoch.updateMany({ where: { id: authority.epoch.id, refreshClaimId: claimId },
+      data: { refreshClaimId: null, refreshClaimExpiresAt: null } })
   }
-}
-
-export const storeBoardSourceCredential = async (
-  prisma: PrismaClient,
-  connectionId: string,
-  credential: CredentialBundle,
-  encryptionSecret: import('@nessie/runtime').EncryptionKeyRingInput,
-): Promise<void> => {
-  const data = {
-    accessTokenCiphertext: sealSecret(
-      encryptionSecret,
-      credential.accessToken,
-      AT_REST_SECRET_PURPOSE.boardSourceCredential,
-    ),
-    refreshTokenCiphertext: credential.refreshToken
-      ? sealSecret(
-        encryptionSecret,
-        credential.refreshToken,
-        AT_REST_SECRET_PURPOSE.boardSourceCredential,
-      )
-      : null,
-    expiresAt: credential.expiresAt ? new Date(credential.expiresAt) : null,
-    keyVersion: toEncryptionKeyRing(encryptionSecret).activeVersion,
-  }
-  await prisma.boardSourceConnectionCredential.upsert({
-    where: { connectionId },
-    create: { connectionId, ...data },
-    update: data,
-  })
 }

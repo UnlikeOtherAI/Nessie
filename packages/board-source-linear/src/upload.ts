@@ -1,3 +1,4 @@
+import { withLinearAuthority } from './graphql.js'
 import {
   assertUploadScreenshot, privateAssetUploadHeaders, privateAssetUploadUrl, sourceUploadAsset, SourceRejectedError,
   type ConnectionContext, type SourceAssetUploadInput, type UploadAssetInput,
@@ -38,10 +39,12 @@ export const uploadLinearAsset = async (
   assertUploadScreenshot(asset)
   // Freeze before requesting the signed target, not just before its PUT.
   const frozen = { ...asset, bytes: Uint8Array.from(asset.bytes) }
+  await ctx.assertCurrent?.()
   await asset.beforeEffect?.()
   let upload: NonNullable<NonNullable<UploadPayload['fileUpload']>['uploadFile']>
   try {
-    const result = await gql<UploadPayload>(ctx.credential.accessToken, FILE_UPLOAD_MUTATION, {
+    const result = await withLinearAuthority(gql, ctx)<UploadPayload>(ctx.credential.accessToken,
+      FILE_UPLOAD_MUTATION, {
       contentType: frozen.mime, filename: frozen.filename, size: frozen.bytes.byteLength,
     })
     if (!result.fileUpload?.success || !result.fileUpload.uploadFile) throw refused()
@@ -60,13 +63,17 @@ export const uploadLinearAsset = async (
   try {
     headers = privateAssetUploadHeaders(upload.headers, frozen.mime, frozen.bytes.byteLength)
   } catch {
+    await ctx.assertCurrent?.()
     throw refused()
   }
+  await ctx.assertCurrent?.()
   await asset.beforeEffect?.()
   try {
-    await put({ url: upload.uploadUrl, allowedHosts: LINEAR_UPLOAD_HOSTS, headers, asset: frozen })
+    await ctx.assertCurrent?.()
+    await put({ url: upload.uploadUrl, allowedHosts: LINEAR_UPLOAD_HOSTS, headers, asset: frozen, signal: ctx.signal })
   } catch {
     throw refused()
   }
+  await ctx.assertCurrent?.()
   return { assetUrl: upload.assetUrl }
 }

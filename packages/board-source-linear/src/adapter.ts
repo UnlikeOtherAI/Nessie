@@ -1,3 +1,4 @@
+import { withLinearAuthority } from './graphql.js'
 import {
   type AssetStream,
   type BoardSourceAdapter,
@@ -284,7 +285,7 @@ export const createLinearAdapter = (config: LinearAdapterConfig): BoardSourceAda
       const containers: ContainerDescriptor[] = []
       let after: string | undefined
       do {
-        const page = await gql<{
+        const page = await withLinearAuthority(gql, ctx)<{
           teams: {
             nodes: { id: string; key: string; name: string }[]
             pageInfo: { hasNextPage: boolean; endCursor: string | null }
@@ -330,7 +331,7 @@ export const createLinearAdapter = (config: LinearAdapterConfig): BoardSourceAda
       externalIds: string[],
     ): Promise<NormalisedItem[]> => {
       if (externalIds.length === 0) return []
-      const data = await gql<{ issues: { nodes: LinearIssue[] } }>(
+      const data = await withLinearAuthority(gql, ctx)<{ issues: { nodes: LinearIssue[] } }>(
         ctx.credential.accessToken,
         ISSUES_BY_ID_QUERY,
         { ids: externalIds.slice(0, 100), teamId: String(container.teamId ?? '') },
@@ -345,7 +346,7 @@ export const createLinearAdapter = (config: LinearAdapterConfig): BoardSourceAda
       query: RemoteItemQuery,
     ): Promise<NormalisedItem[]> => {
       const teamId = String(container.teamId ?? '')
-      const data = await gql<{ searchIssues: { nodes: LinearIssue[] } }>(
+      const data = await withLinearAuthority(gql, ctx)<{ searchIssues: { nodes: LinearIssue[] } }>(
         ctx.credential.accessToken,
         ISSUE_SEARCH_QUERY,
         { term: query.text, teamId, first: Math.min(query.limit, 50) },
@@ -374,7 +375,7 @@ export const createLinearAdapter = (config: LinearAdapterConfig): BoardSourceAda
     ): Promise<WebhookRegistration | null> => {
       let data: { webhookCreate: { success: boolean; webhook: LinearWebhook | null } }
       try {
-        data = await gql(ctx.credential.accessToken, WEBHOOK_CREATE_MUTATION, {
+        data = await withLinearAuthority(gql, ctx)(ctx.credential.accessToken, WEBHOOK_CREATE_MUTATION, {
           input: buildWebhookCreateInput(container, callback),
         })
       } catch (cause) {
@@ -399,7 +400,7 @@ export const createLinearAdapter = (config: LinearAdapterConfig): BoardSourceAda
       _container: Record<string, unknown>,
       externalId: string,
     ): Promise<void> => {
-      await gql(ctx.credential.accessToken, WEBHOOK_DELETE_MUTATION, {
+      await withLinearAuthority(gql, ctx)(ctx.credential.accessToken, WEBHOOK_DELETE_MUTATION, {
         id: externalId,
       })
     },
@@ -451,7 +452,7 @@ export const createLinearAdapter = (config: LinearAdapterConfig): BoardSourceAda
       }
 
       await options?.beforeEffect?.()
-      const data = await gql<{
+      const data = await withLinearAuthority(gql, ctx)<{
         issueUpdate: { success: boolean; issue: LinearIssue | null }
       }>(ctx.credential.accessToken, ISSUE_UPDATE_MUTATION, { id: item.externalId, input }, { signal: ctx.signal })
 
@@ -473,6 +474,7 @@ export const createLinearAdapter = (config: LinearAdapterConfig): BoardSourceAda
     fetchAsset: async (ctx: ConnectionContext, asset: { url: string }): Promise<AssetStream | null> => {
       try {
         const response = await sourceFetchStream({
+          assertCurrent: ctx.assertCurrent, signal: ctx.signal,
           url: asset.url,
           allowedHosts: LINEAR_ASSET_HOSTS,
           headers: { authorization: ctx.credential.accessToken },
@@ -496,7 +498,7 @@ export const createLinearAdapter = (config: LinearAdapterConfig): BoardSourceAda
       options?: { beforeEffect?: () => Promise<void> },
     ): Promise<NormalisedComment> => {
       await options?.beforeEffect?.()
-      const data = await gql<{
+      const data = await withLinearAuthority(gql, ctx)<{
         commentCreate: { success: boolean; comment: LinearComment | null }
       }>(ctx.credential.accessToken, COMMENT_CREATE_MUTATION, {
         input: { issueId: item.externalId, body },
@@ -516,7 +518,7 @@ export const createLinearAdapter = (config: LinearAdapterConfig): BoardSourceAda
       comment: { externalId: string },
       body: string,
     ): Promise<NormalisedComment> => {
-      const data = await gql<{
+      const data = await withLinearAuthority(gql, ctx)<{
         commentUpdate: { success: boolean; comment: LinearComment | null }
       }>(ctx.credential.accessToken, COMMENT_UPDATE_MUTATION, {
         id: comment.externalId,
@@ -533,7 +535,7 @@ export const createLinearAdapter = (config: LinearAdapterConfig): BoardSourceAda
       _container: Record<string, unknown>,
       comment: { externalId: string },
     ): Promise<void> => {
-      const data = await gql<{ commentDelete: { success: boolean } }>(
+      const data = await withLinearAuthority(gql, ctx)<{ commentDelete: { success: boolean } }>(
         ctx.credential.accessToken,
         COMMENT_DELETE_MUTATION,
         { id: comment.externalId },

@@ -1,3 +1,5 @@
+import { consumeBoardSourceResultAuthority } from './board-source-result-authority.js'
+import type { BoardSourceResultAuthority } from './board-source-result-authority.js'
 import { Prisma, type PrismaClient } from '@prisma/client'
 import {
   type NormalisedAttachment,
@@ -26,6 +28,7 @@ import { withSourceActivityTask } from './board-source-activity-authority.js'
  */
 
 export type ActivitySourceContext = {
+  sourceAuthority?: BoardSourceResultAuthority
   id: string
   organizationId: string
   projectId: string
@@ -207,7 +210,8 @@ export const applyInboundComments = async (
 
   const stored = await loadStoredAssetUrls(prisma, source.id, [...new Set(taskByIssue.values())])
 
-  const readAuthority = createLinearSourceAuthorityReader(prisma, source.id)
+  const readAuthority = createLinearSourceAuthorityReader(prisma, source.id, false,
+    { originalAuthority: source.sourceAuthority })
   for (const comment of mirrored) {
     const taskId = taskByIssue.get(comment.issueExternalId) as string
     const body = rewriteProviderUrls(comment.body, stored.get(taskId) ?? [])
@@ -281,7 +285,7 @@ export const applyInboundComments = async (
  */
 export const removeInboundComments = async (
   prisma: PrismaClient,
-  source: Pick<ActivitySourceContext, 'id'>,
+  source: Pick<ActivitySourceContext, 'id' | 'sourceAuthority'>,
   externalIds: readonly string[],
 ): Promise<ActivityTouched> => {
   const touched: ActivityTouched = new Set()
@@ -290,7 +294,8 @@ export const removeInboundComments = async (
     where: { sourceId: source.id, externalId: { in: [...externalIds] }, deletedAt: null },
     select: { id: true, taskId: true },
   })
-  const readAuthority = createLinearSourceAuthorityReader(prisma, source.id)
+  const readAuthority = createLinearSourceAuthorityReader(prisma, source.id, false,
+    { originalAuthority: source.sourceAuthority })
   for (const row of rows) {
     const changed = await withSourceActivityTask(prisma, source, row.taskId, async (tx, scope) => {
       const result = await tx.taskComment.updateMany({ where: { id: row.id, deletedAt: null },
@@ -391,7 +396,10 @@ export const applyInboundAssets = async (
     touched.add(taskId)
   }
   if (rows.length > 0) {
-    await prisma.taskExternalAsset.createMany({ data: rows, skipDuplicates: true })
+    await prisma.$transaction(async tx => {
+      await consumeBoardSourceResultAuthority(tx, source)
+      await tx.taskExternalAsset.createMany({ data: rows, skipDuplicates: true })
+    })
   }
   return touched
 }

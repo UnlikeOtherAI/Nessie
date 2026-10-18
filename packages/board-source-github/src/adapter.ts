@@ -207,6 +207,7 @@ export const createGitHubAdapter = (config: GitHubAdapterConfig): BoardSourceAda
       >({
         url: `https://${GITHUB_API_HOST}/user/repos?per_page=100&sort=updated`,
         allowedHosts: GITHUB_ALLOWED_HOSTS,
+        assertCurrent: ctx.assertCurrent, signal: ctx.signal,
         headers: restHeaders(ctx),
       })
 
@@ -248,6 +249,7 @@ export const createGitHubAdapter = (config: GitHubAdapterConfig): BoardSourceAda
         const collaborators = await http.json<{ id: number; login: string }[]>({
           url: `${repoApi(container)}/collaborators?per_page=100`,
           allowedHosts: GITHUB_ALLOWED_HOSTS,
+          assertCurrent: ctx.assertCurrent, signal: ctx.signal,
           headers: restHeaders(ctx),
         }).catch(() => [])
         return {
@@ -355,6 +357,7 @@ export const createGitHubAdapter = (config: GitHubAdapterConfig): BoardSourceAda
           const issue = await http.json<GitHubIssue>({
             url: `${repoApi(container)}/issues/${number}`,
             allowedHosts: GITHUB_ALLOWED_HOSTS,
+            assertCurrent: ctx.assertCurrent, signal: ctx.signal,
             headers: restHeaders(ctx),
           }).catch(() => null)
           if (!issue || issue.pull_request) return null
@@ -380,6 +383,7 @@ export const createGitHubAdapter = (config: GitHubAdapterConfig): BoardSourceAda
       const found = await http.json<{ items?: GitHubIssue[] }>({
         url: url.toString(),
         allowedHosts: GITHUB_ALLOWED_HOSTS,
+        assertCurrent: ctx.assertCurrent, signal: ctx.signal,
         headers: restHeaders(ctx),
       })
       // The search index returns pull requests under the same shape; the board
@@ -412,6 +416,7 @@ export const createGitHubAdapter = (config: GitHubAdapterConfig): BoardSourceAda
           url: `https://${GITHUB_API_HOST}/repos/${owner}/${repo}/hooks`,
           method: 'POST',
           allowedHosts: GITHUB_ALLOWED_HOSTS,
+          assertCurrent: ctx.assertCurrent, signal: ctx.signal,
           headers: { ...restHeaders(ctx), 'content-type': 'application/json' },
           body: JSON.stringify(buildRepositoryHookBody(callback)),
         })
@@ -445,6 +450,7 @@ export const createGitHubAdapter = (config: GitHubAdapterConfig): BoardSourceAda
         )}/hooks/${externalId}`,
         method: 'DELETE',
         allowedHosts: GITHUB_ALLOWED_HOSTS,
+        assertCurrent: ctx.assertCurrent, signal: ctx.signal,
         headers: restHeaders(ctx),
       })
     },
@@ -488,6 +494,7 @@ export const createGitHubAdapter = (config: GitHubAdapterConfig): BoardSourceAda
               await http.json<{ login: string }>({
                 url: `https://${GITHUB_API_HOST}/user/${change.assigneeExternalUserId}`,
                 allowedHosts: GITHUB_ALLOWED_HOSTS,
+                assertCurrent: ctx.assertCurrent, signal: ctx.signal,
                 headers: restHeaders(ctx),
               })
             ).login
@@ -502,6 +509,7 @@ export const createGitHubAdapter = (config: GitHubAdapterConfig): BoardSourceAda
         url: `${repoApi(container)}/issues/${number}`,
         method: 'PATCH',
         allowedHosts: GITHUB_ALLOWED_HOSTS,
+        assertCurrent: ctx.assertCurrent, signal: ctx.signal,
         headers: { ...restHeaders(ctx), 'content-type': 'application/json' },
         body: JSON.stringify(body),
       })

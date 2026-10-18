@@ -1,7 +1,7 @@
 import { createHash, randomBytes } from 'node:crypto'
 
 import type { PrismaClient } from '@prisma/client'
-import type { BoardSourceProvider } from '@nessie/schemas'
+import type { BoardSourceProvider, AuthorizedActionContext } from '@nessie/schemas'
 
 /**
  * Single-use, TTL-bound OAuth state for a board-source connection, backed by
@@ -12,6 +12,8 @@ import type { BoardSourceProvider } from '@nessie/schemas'
 const STATE_TTL_MS = 10 * 60 * 1000
 
 export type BoardSourceOAuthStatePayload = {
+  authorizerOrigin?: AuthorizedActionContext
+  teamId?: string
   codeVerifier?: string
   /** Set when re-authorizing: the connection this must come back as. */
   targetConnectionId?: string

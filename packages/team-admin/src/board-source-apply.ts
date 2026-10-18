@@ -1,3 +1,4 @@
+import type { BoardSourceResultAuthority } from './board-source-result-authority.js'
 import { Prisma, type PrismaClient, type TaskStatus } from '@prisma/client'
 import {
   type NormalisedItem,
@@ -37,6 +38,7 @@ export * from './board-source-labels.js'
  */
 
 export type BoardSourceApplyContext = {
+  sourceAuthority?: BoardSourceResultAuthority
   id: string
   organizationId: string
   projectId: string
@@ -116,13 +118,15 @@ export const applyInboundItem = async (
   prisma: PrismaClient,
   source: BoardSourceApplyContext,
   item: NormalisedItem,
-  reader = createLinearSourceAuthorityReader(prisma, source.id),
+  reader = createLinearSourceAuthorityReader(prisma, source.id, false,
+    { originalAuthority: source.sourceAuthority }),
 ): Promise<ApplyOutcome> => withLockedInboundItem(prisma, source, item, (tx, current, existing, authority) =>
   applyInboundItemInTransaction(prisma, tx, source, item, current, existing, authority ?? undefined), reader)
 
 /** One operation/page-local roster reader; each item still prepares fresh canonical owner standing. */
 export const createInboundItemApplier = (prisma: PrismaClient, source: BoardSourceApplyContext) => {
-  const reader = createLinearSourceAuthorityReader(prisma, source.id)
+  const reader = createLinearSourceAuthorityReader(prisma, source.id, false,
+    { originalAuthority: source.sourceAuthority })
   return (item: NormalisedItem) => applyInboundItem(prisma, source, item, reader)
 }
 

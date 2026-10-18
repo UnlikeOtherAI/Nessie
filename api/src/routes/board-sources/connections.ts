@@ -1,3 +1,7 @@
+import { resolveAdminOrigin } from '../../lib/public-admin-origin.js'
+import { boardConnectionInSelectedTeam } from '@nessie/team-admin'
+import { captureHumanAuthorityReference } from '@nessie/runtime'
+import { AuthorizedActionContextSchema } from '@nessie/schemas'
 import { isAdminActor } from '@nessie/schemas'
 import type { FastifyInstance } from 'fastify'
 
@@ -20,7 +24,7 @@ import {
 
 import { createApiResponse, parseInput, sendApiError } from '../../lib/api.js'
 import type { RouteDeps } from '../types.js'
-import { callbackPage } from './callback-page.js'
+import { callbackPage as renderCallbackPage } from './callback-page.js'
 import { persistBoardSourceConnection } from './connection-persist.js'
 import { consumeOAuthState, createOAuthState, createPkcePair } from './oauth-state.js'
 
@@ -37,6 +41,9 @@ export const registerBoardSourceConnectionRoutes = (
   deps: RouteDeps,
 ): void => {
   const { prisma, config, encryptionKeyRing, requireActorContext, requireUserActor } = deps
+
+  const callbackPage = (ok: boolean, detail: string): string =>
+    renderCallbackPage(ok, detail, resolveAdminOrigin(config))
 
   const callbackUrl = (provider: string): string =>
     `${config.api.publicUrl ?? 'http://localhost:5454'}/api/board-sources/connections/${provider}/callback`
@@ -102,9 +109,11 @@ export const registerBoardSourceConnectionRoutes = (
           organizationId: actorContext.tenant.organizationId,
           ownerUserId: actorContext.actor.actorId,
         },
-        select: { externalAccountId: true },
+        select: { id: true, organizationId: true, ownerUserId: true, selectedTeamId: true, externalAccountId: true },
       })
-      if (!existing) {
+      if (!existing || !await boardConnectionInSelectedTeam(prisma, existing, {
+        organizationId: actorContext.tenant.organizationId, teamId: actorContext.tenant.teamId ?? '',
+        userId: actorContext.actor.actorId })) {
         sendApiError(reply, 404, 'CONNECTION_NOT_FOUND', 'Connection not found')
         return reply
       }
@@ -117,6 +126,8 @@ export const registerBoardSourceConnectionRoutes = (
       userId: actorContext.actor.actorId,
       provider: parsed.data,
       payload: {
+        teamId: actorContext.tenant.teamId,
+        authorizerOrigin: AuthorizedActionContextSchema.parse(captureHumanAuthorityReference(actorContext)),
         codeVerifier: pkce.verifier,
         ...(body.reauthorizeConnectionId
           ? { targetConnectionId: body.reauthorizeConnectionId }
@@ -180,6 +191,10 @@ export const registerBoardSourceConnectionRoutes = (
       const connection = await persistBoardSourceConnection(prisma, {
         organizationId: claimed.organizationId,
         ownerUserId: claimed.userId,
+        targetConnectionId: claimed.payload.targetConnectionId,
+        teamId: claimed.payload.teamId ?? '',
+        actorContext: AuthorizedActionContextSchema.parse(claimed.payload.authorizerOrigin),
+        humanAuthority: deps.humanAuthority,
         provider: claimed.provider,
         authMethod: 'oauth',
         result,
@@ -215,7 +230,9 @@ export const registerBoardSourceConnectionRoutes = (
     // The state binds this submission to the authorize request that started it,
     // and to the person who made it — a token posted with somebody else's state
     // is refused.
-    if (!claimed || claimed.provider !== 'trello' || claimed.userId !== actorContext.actor.actorId) {
+    if (!claimed || claimed.provider !== 'trello' || claimed.userId !== actorContext.actor.actorId
+      || claimed.organizationId !== actorContext.tenant.organizationId
+      || claimed.payload.teamId !== actorContext.tenant.teamId) {
       sendApiError(reply, 400, 'OAUTH_STATE_INVALID', 'That sign-in link has already been used.')
       return reply
     }
@@ -230,6 +247,10 @@ export const registerBoardSourceConnectionRoutes = (
       const connection = await persistBoardSourceConnection(prisma, {
         organizationId: claimed.organizationId,
         ownerUserId: claimed.userId,
+        targetConnectionId: claimed.payload.targetConnectionId,
+        teamId: claimed.payload.teamId ?? '',
+        actorContext: AuthorizedActionContextSchema.parse(claimed.payload.authorizerOrigin),
+        humanAuthority: deps.humanAuthority,
         provider: 'trello',
         authMethod: 'oauth',
         result,
@@ -307,6 +328,7 @@ export const registerBoardSourceConnectionRoutes = (
     const connection = await persistBoardSourceConnection(prisma, {
       organizationId: actorContext.tenant.organizationId,
       ownerUserId: actorContext.actor.actorId,
+      teamId: actorContext.tenant.teamId ?? '', actorContext, humanAuthority: deps.humanAuthority,
       provider: parsed.data,
       authMethod: 'api_key',
       result,
@@ -323,26 +345,37 @@ export const registerBoardSourceConnectionRoutes = (
     // A person sees their own connections. An organisation owner additionally
     // sees that other connections exist and whose they are — never their scopes
     // or tokens — because a source's visible authority is the point.
-    const connections = await prisma.boardSourceConnection.findMany({
+    const candidates = await prisma.boardSourceConnection.findMany({
       where: {
         organizationId: actorContext.tenant.organizationId,
+        OR: [{ selectedTeamId: actorContext.tenant.teamId ?? '' },
+          { selectedTeamId: null, ownerUserId: actorContext.actor.actorId }],
         ...(isOrganizationAdmin ? {} : { ownerUserId: actorContext.actor.actorId }),
       },
-      include: { owner: { select: { displayName: true } } },
       orderBy: { createdAt: 'asc' },
     })
 
+    const connections = []
+    for (const candidate of candidates) {
+      if (await boardConnectionInSelectedTeam(prisma, candidate, {
+        organizationId: actorContext.tenant.organizationId, teamId: actorContext.tenant.teamId ?? '',
+        userId: actorContext.actor.actorId })) connections.push(candidate)
+    }
+    const people = await deps.personDisplays.resolve(prisma, { organizationId: actorContext.tenant.organizationId,
+      teamId: actorContext.tenant.teamId ?? '', userIds: connections.map(row => row.ownerUserId),
+      identity: actorContext.actionContext.uoaIdentity })
+    const names = new Map(people.map(person => [person.userId, person.displayName]))
     return createApiResponse(
       BoardSourceConnectionRecordSchema.array().parse(
         connections.map((connection) => ({
           id: connection.id,
           provider: connection.provider,
-          status: connection.status,
+          status: connection.currentAuthorityEpochId ? connection.status : 'needs_reauthorization',
           authMethod: connection.authMethod,
           externalAccountId: connection.externalAccountId,
           externalTenantId: connection.externalTenantId,
           ownerUserId: parseUserId(connection.ownerUserId),
-          ownerDisplayName: connection.owner?.displayName ?? null,
+          ownerDisplayName: names.get(connection.ownerUserId) ?? null,
           isOwnedByViewer: connection.ownerUserId === actorContext.actor.actorId,
           lastVerifiedAt: connection.lastVerifiedAt?.toISOString() ?? null,
           createdAt: connection.createdAt.toISOString(),
@@ -360,6 +393,7 @@ export const registerBoardSourceConnectionRoutes = (
       where: {
         id,
         organizationId: actorContext.tenant.organizationId,
+          selectedTeamId: actorContext.tenant.teamId ?? '',
         // Listing containers calls the provider with this credential, so only
         // its owner may ask.
         ownerUserId: actorContext.actor.actorId,
@@ -375,6 +409,8 @@ export const registerBoardSourceConnectionRoutes = (
       prisma,
       connection.id,
       encryptionKeyRing,
+      { humanAuthority: deps.humanAuthority, organizationId: actorContext.tenant.organizationId,
+        teamId: actorContext.tenant.teamId },
     )
     if (isBoardSourceCredentialError(context)) {
       sendApiError(
@@ -404,11 +440,15 @@ export const registerBoardSourceConnectionRoutes = (
       where: {
         id,
         organizationId: actorContext.tenant.organizationId,
+        OR: [{ selectedTeamId: actorContext.tenant.teamId ?? '' }, { selectedTeamId: null }],
         ownerUserId: actorContext.actor.actorId,
       },
-      select: { id: true, sources: { select: { project: { select: { name: true } } } } },
+      select: { id: true, organizationId: true, ownerUserId: true, selectedTeamId: true,
+        sources: { select: { project: { select: { name: true } } } } },
     })
-    if (!connection) {
+    if (!connection || !await boardConnectionInSelectedTeam(prisma, connection, {
+      organizationId: actorContext.tenant.organizationId, teamId: actorContext.tenant.teamId ?? '',
+      userId: actorContext.actor.actorId })) {
       sendApiError(reply, 404, 'CONNECTION_NOT_FOUND', 'Connection not found')
       return reply
     }

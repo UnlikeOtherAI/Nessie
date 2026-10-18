@@ -46,6 +46,7 @@ export type McpToolContext = {
    * write-back collaborator from it so provider credentials stay separate from
    * signing material.
    */
+  humanAuthority?: import('@nessie/runtime').HumanAuthorityAdmission
   encryptionKeyRing: EncryptionKeyRingInput
   /** The shared policy engine, exactly as the routes call it. */
   checkPolicy: (

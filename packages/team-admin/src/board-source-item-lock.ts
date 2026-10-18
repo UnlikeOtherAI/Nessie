@@ -1,3 +1,4 @@
+import { consumeBoardSourceResultAuthority, type BoardSourceResultAuthority } from './board-source-result-authority.js'
 import { Prisma, type PrismaClient } from '@prisma/client'
 import { linearIssueDestination, parseLinearBoardConfig } from '@nessie/schemas'
 import type { NormalisedItem } from '@nessie/board-sources'
@@ -18,7 +19,7 @@ export type LockedSourceLink = Prisma.TaskExternalLinkGetPayload<{ include: type
  */
 export const withLockedInboundItem = async <T>(
   prisma: PrismaClient,
-  input: { id: string; organizationId: string; projectId: string },
+  input: { id: string; organizationId: string; projectId: string; sourceAuthority?: BoardSourceResultAuthority },
   item: NormalisedItem,
   write: (tx: Prisma.TransactionClient, current: LockedBoardSource | null,
     existing: LockedSourceLink | null, authority: LinearSourceAuthoritySnapshot | null) => Promise<T>,
@@ -58,6 +59,7 @@ export const withLockedInboundItem = async <T>(
           || JSON.stringify(current.stateMapping) !== JSON.stringify(source.stateMapping))) {
           throw new SourceItemChanged()
         }
+        await consumeBoardSourceResultAuthority(tx, input)
         return write(tx, current, locked, authority)
       }, { timeout: 30_000 })
     } catch (error) {

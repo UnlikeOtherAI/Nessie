@@ -33,6 +33,7 @@ const basePrisma = (
   overrides: Record<string, unknown> = {},
 ) => ({
   boardSource: { findMany: emptyFindMany },
+  boardSourceAuthorityEpoch: { findMany: emptyFindMany },
   boardSourceConnectionCredential: { findMany: emptyFindMany },
   cloudBrowser: { findMany: emptyFindMany },
   commsConnectionCredential: { findMany: emptyFindMany },
@@ -499,4 +500,31 @@ test('serializes an expired prior-version MCP refresh with maintenance rotation 
   assert.deepEqual(rerun.mcp_oauth_secret, { conflicts: 0, rotated: 1 })
   const afterRerun = decryptWithKeyRing(rotationRing, AT_REST_SECRET_PURPOSE.mcpOauth, row)
   assert.equal((JSON.parse(afterRerun.plaintext) as { refreshToken: string }).refreshToken, 'refresh-2')
+})
+
+
+test('rotates every historical board epoch using purpose-bound envelopes and ciphertext CAS', async () => {
+  const priorRing = { activeVersion: '2026-06', keys: { '2026-06': legacyRoot } }
+  const rotationRing = { ...ring, keys: { ...priorRing.keys, ...ring.keys } }
+  const access = sealSecret(priorRing, 'epoch-access', AT_REST_SECRET_PURPOSE.boardSourceCredential)
+  const refresh = sealSecret(priorRing, 'epoch-refresh', AT_REST_SECRET_PURPOSE.boardSourceCredential)
+  let replacement: { accessTokenCiphertext: string; refreshTokenCiphertext: string; keyVersion: string } | undefined
+  const prisma = basePrisma({ findMany: emptyFindMany }, { boardSourceAuthorityEpoch: {
+    findMany: async (args: { where?: unknown }) => args.where ? []
+      : [{ id: 'epoch-a', accessTokenCiphertext: access, refreshTokenCiphertext: refresh }],
+    updateMany: async (args: { where: Record<string, string>; data: NonNullable<typeof replacement> }) => {
+      assert.equal(args.where.accessTokenCiphertext, access)
+      assert.equal(args.where.refreshTokenCiphertext, refresh)
+      replacement = args.data
+      return { count: 1 }
+    },
+  } })
+  const result = await rotateDurableAtRestSecrets(prisma as never, rotationRing)
+  assert.deepEqual(result.board_source_authority_epochs, { conflicts: 0, rotated: 1 })
+  assert.ok(replacement)
+  assert.equal(replacement.keyVersion, ring.activeVersion)
+  assert.equal(openSecret(ring, replacement.accessTokenCiphertext,
+    AT_REST_SECRET_PURPOSE.boardSourceCredential), 'epoch-access')
+  assert.equal(openSecret(ring, replacement.refreshTokenCiphertext,
+    AT_REST_SECRET_PURPOSE.boardSourceCredential), 'epoch-refresh')
 })

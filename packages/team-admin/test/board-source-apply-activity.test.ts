@@ -461,7 +461,7 @@ runDatabaseTest('a mapping made later re-attributes the comments that provider u
     })
     await reprojectIdentityLinks(
       prisma,
-      { organizationId: seeded.organizationId, provider: 'linear', externalTenantKey: connectionRow.externalTenantId },
+      { organizationId: seeded.organizationId, provider: 'linear', externalTenantKey: JSON.stringify([connectionRow.id, connectionRow.externalTenantId]) },
       [{ externalUserId: 'linear-alice', displayName: 'Alice Upstream', email: null, userId: seeded.userId, agentId: null }],
     )
     const row = await prisma.taskComment.findFirstOrThrow({ where: { sourceId: seeded.sourceId } })

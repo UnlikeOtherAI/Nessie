@@ -1,6 +1,8 @@
+import { BoardSourceAuthorityError } from './board-source-authority.js'
+import { consumeBoardSourceResultAuthority, boardSourceResultAuthorityFor } from './board-source-result-authority.js'
 import { randomUUID } from 'node:crypto'
 import { Prisma, type PrismaClient } from '@prisma/client'
-import { AT_REST_SECRET_PURPOSE, openSecret, prepareUoaEntitlementRead } from '@nessie/runtime'
+import { AT_REST_SECRET_PURPOSE, openSecret } from '@nessie/runtime'
 import { itemFingerprint, resolveBoardSourceAdapter, SourceRejectedError, type OutboundChange,
   type NormalisedItem } from '@nessie/board-sources'
 import { BoardColumnStateBindingsSchema, linearIssueRouteMatches, managedColumnTargetState,
@@ -72,8 +74,10 @@ export const moveManagedLinearTask = async (
       displayProjectId: target.board.projectId, displayBoardId: target.board.id }
     const actor = await authorizeManagedTaskMove(prisma, prisma, actorInput)
     if (!actor) return { error: 'NOT_FOUND' }
-    await readLinearSourceAuthority(prisma, first.sourceId)
-    const context = await loadBoardSourceConnectionContext(prisma, first.source.connectionId, deps.encryptionSecret)
+    await readLinearSourceAuthority(prisma, first.sourceId, {}, { humanAuthority: deps.humanAuthority,
+      projectId: first.source.projectId })
+    const context = await loadBoardSourceConnectionContext(prisma, first.source.connectionId,
+      deps.encryptionSecret, { humanAuthority: deps.humanAuthority, projectId: first.source.projectId })
     if (isBoardSourceCredentialError(context)) {
       return { error: 'SOURCE_UNAVAILABLE', detail: 'The saved Linear connection needs to be reconnected in Sources.' }
     }
@@ -116,17 +120,15 @@ export const moveManagedLinearTask = async (
         || display.managedSourceId !== source.id || display.archivedAt) {
         throw new ManagedMoveRefusal({ error: 'NOT_FOUND' })
       }
-      if (!prepared) await readLinearSourceAuthority(prisma, source.id)
-      const connection = await tx.boardSourceConnection.findUnique({ where: { id: context.connectionId },
-        include: { credential: true } })
-      if (!connection || connection.status !== 'active' || !connection.credential
-        || connection.organizationId !== input.organizationId
-        || connection.organizationId !== context.organizationId
-        || connection.provider !== context.provider || connection.ownerUserId !== context.ownerUserId
-        || connection.externalAccountId !== context.externalAccountId
-        || connection.externalTenantId !== context.externalTenantId
-        || connection.credential.expiresAt && connection.credential.expiresAt.getTime() <= Date.now()
-        || openSecret(deps.encryptionSecret, connection.credential.accessTokenCiphertext,
+      await consumeBoardSourceResultAuthority(tx, { id: source.id,
+        sourceAuthority: boardSourceResultAuthorityFor(context) })
+      const connection = await tx.boardSourceConnection.findUnique({ where: { id: context.connectionId } })
+      const credential = context.authorityEpochId ? await tx.boardSourceAuthorityEpoch.findUnique({
+        where: { id: context.authorityEpochId } }) : null
+      if (!connection || connection.status !== 'active' || !credential
+        || connection.currentAuthorityEpochId !== credential.id || connection.selectedTeamId !== context.teamId
+        || credential.expiresAt && credential.expiresAt.getTime() <= Date.now()
+        || openSecret(deps.encryptionSecret, credential.accessTokenCiphertext,
           AT_REST_SECRET_PURPOSE.boardSourceCredential) !== context.credential.accessToken) {
         throw new ManagedMoveRefusal(rejected('LINEAR_CONNECTION_CHANGED',
           'This Linear connection changed or needs authorization. Reconnect it in Sources before retrying.'))
@@ -137,8 +139,7 @@ export const moveManagedLinearTask = async (
       return currentActor
     }
 
-    // Provider latency holds only this canonical task and source, never the project or ordering pool.
-    // Release these fences before the task -> project -> source reconciliation phase.
+    // Capture the attempt under canonical locks, then release every product lock before provider HTTP.
     // A durable attempt claim must survive a later uncertain provider result/transaction rollback.
     const claim = await prisma.$transaction(async tx => {
       await lockTaskRows(tx, [input.taskId])
@@ -155,7 +156,7 @@ export const moveManagedLinearTask = async (
         data: { managedWriteAttemptId: attemptId, managedWriteOutcome: Prisma.DbNull } })
       return { attemptId, localPin: managedLocalPin({ ...claimed, task: link.task }) }
     }, { timeout: 30_000 })
-    const effect = await prisma.$transaction(async tx => {
+    const attempt = await prisma.$transaction(async tx => {
       await lockTaskRows(tx, [input.taskId])
       await tx.$queryRaw`SELECT id FROM board_sources WHERE id = ${first.sourceId}::uuid FOR NO KEY UPDATE`
       const link = await tx.taskExternalLink.findUniqueOrThrow({ where: { taskId: input.taskId },
@@ -180,13 +181,19 @@ export const moveManagedLinearTask = async (
         throw new ManagedMoveRefusal(rejected('LINEAR_RECONCILIATION_SUPERSEDED',
           'This ticket changed before the provider update. Sync it before another change.'))
       }
+      return { source, link, stateId, mapping, fromColumnId: await resolveHomeColumnId(tx, link.task) }
+    }, { timeout: 30_000 })
+    const { source, link, stateId, mapping, fromColumnId } = attempt
+    const effect = await (async () => {
       const change: OutboundChange = input.change ?? { stateId }
       const controller = new AbortController()
       const deadline = setTimeout(() => controller.abort(), 15_000)
-      const bound = { ...context, signal: controller.signal }
+      const bound = { ...context, signal: context.signal
+        ? AbortSignal.any([context.signal, controller.signal]) : controller.signal }
       let echo: NormalisedItem
       try {
         const beforeEffect = async () => {
+          await context.assertCurrent?.()
           const description = await adapter.describeContainer(bound, source.container as Record<string, unknown>)
           const targetState = description.states.find(row => row.id === stateId)
           const knownState = mapping.find(row => row.externalStateId === stateId)
@@ -202,7 +209,13 @@ export const moveManagedLinearTask = async (
             throw new ManagedMoveRefusal(rejected('LINEAR_ROUTE_CHANGED',
               'The Linear ticket changed project or was archived. Sync it before moving it.'))
           }
-          await assertLive(tx, source, link)
+          await prisma.$transaction(async tx => {
+            const current = await tx.taskExternalLink.findUniqueOrThrow({ where: { id: link.id },
+              include: { source: { include: sourceInclude }, task: { include: taskInclude } } })
+            assertSource(current.source)
+            if (current.managedWriteAttemptId !== claim.attemptId) throw new MovePoolChanged()
+            await assertLive(tx, current.source, current)
+          })
           if (linearOutboundMatches(fresh, change)) throw new AlreadyApplied(fresh)
           if (source.writeMode === 'read_only') throw new ManagedMoveRefusal({ error: 'SOURCE_READ_ONLY',
             provider: 'linear', detail: 'Enable read and write in Sources to change this Linear ticket.' })
@@ -220,20 +233,22 @@ export const moveManagedLinearTask = async (
           throw new ManagedMoveRefusal(rejected('LINEAR_RECONCILIATION_REQUIRED',
             'Linear returned different ticket details. Sync the source before another change.'))
         }
-        await tx.taskExternalLink.update({ where: { id: link.id }, data: {
+        await prisma.taskExternalLink.updateMany({ where: { id: link.id,
+          managedWriteAttemptId: claim.attemptId }, data: {
           managedWriteOutcome: { attemptId: claim.attemptId, providerUpdatedAt: new Date(echo.updatedAt).toISOString(),
             fingerprint: itemFingerprint(echo,
             mappedFieldKeys(parseFieldMappings(source.fieldMappings))), sourcePin: managedSourcePin(source),
           baselinePin: claim.localPin, reconciledPin: null, projectId: actorInput.projectId,
           boardId: actorInput.boardId, beforeStatus: link.task.status,
-          fromColumnId: await resolveHomeColumnId(tx, link.task),
+          fromColumnId, authorityEpochId: context.authorityEpochId,
           authorship: taskEventAuthorship({ ...input, userId: input.actorId }) },
           updatedAt: link.updatedAt,
         } })
         return { echo, stateId, ...claim }
       } finally { clearTimeout(deadline) }
-    }, { timeout: 30_000 })
-    const readOwner = createLinearSourceAuthorityReader(prisma, first.sourceId)
+    })()
+    const readOwner = createLinearSourceAuthorityReader(prisma, first.sourceId, false,
+      { originalAuthority: boardSourceResultAuthorityFor(context), humanAuthority: deps.humanAuthority })
     const reconcileStartedAt = Date.now()
     for (let attempt = 0; attempt < LINEAR_SOURCE_RETRY_LIMIT; attempt += 1) {
       try {
@@ -245,16 +260,8 @@ export const moveManagedLinearTask = async (
         const projects = [...new Set([actorInput.projectId, target.board.projectId, first.source.projectId,
           ...(aggregate ? [aggregate.projectId] : []), ...snapshot.flatMap(row => row.task.projectId
             ? [row.task.projectId] : [])])].sort()
-        const agent = input.agentId ? await prisma.agent.findUnique({ where: { id: input.agentId },
-          select: { ownerUserId: true, visibility: true } }) : null
-        const principal = input.actorId ?? (agent?.visibility === 'private' ? agent.ownerUserId : null)
         const authority = await readOwner()
         if (!authority) throw new ManagedMoveRefusal({ error: 'NOT_FOUND' })
-        const preparedUoaRead = principal ? await prepareUoaEntitlementRead(prisma, {
-          organizationId: input.organizationId, userId: principal,
-          ...(input.actorId ? { uoaIdentity: input.actorContext?.actionContext.uoaIdentity }
-            : { allowStoredIdentity: true }),
-        }) : null
         return await prisma.$transaction(async tx => {
           await tx.$queryRaw`SELECT set_config('lock_timeout', '750ms', true)`
           await lockTaskRows(tx, [input.taskId, ...(first.task.parentTaskId ? [first.task.parentTaskId] : []),
@@ -288,7 +295,7 @@ export const moveManagedLinearTask = async (
             `${row.taskId}:${row.task.projectId}:${row.task.parentTaskId ?? ''}`).sort().join(',')
           if (fingerprint(currentPool) !== fingerprint(snapshot)) throw new MovePoolChanged()
           const beforeApply = async () => {
-            const currentActor = await assertLive(tx, source, link, { preparedUoaRead }, Boolean(reconciled))
+            const currentActor = await assertLive(tx, source, link, undefined, Boolean(reconciled))
             const currentReadable = currentActor.userId === null ? [actorInput.projectId]
               : await linearReadableProjectIds(tx as PrismaClient, target.board.id, currentActor) ?? []
             if (currentPool.some(row => !row.task.projectId || !currentReadable.includes(row.task.projectId))) {
@@ -307,6 +314,7 @@ export const moveManagedLinearTask = async (
             const outcome = await applyInboundItemInTransaction(prisma, tx, { ...source,
               stateMapping: parseStateMapping(source.stateMapping),
               fieldMappings: parseFieldMappings(source.fieldMappings),
+              sourceAuthority: boardSourceResultAuthorityFor(context),
               identityByExternalUserId: await loadIdentityLinks(tx as PrismaClient, {
                 organizationId: source.organizationId,
                 provider: 'linear', externalTenantKey: externalTenantKeyFor(source) }) },
@@ -315,7 +323,9 @@ export const moveManagedLinearTask = async (
               throw new ManagedMoveRefusal(rejected('LINEAR_RECONCILIATION_REQUIRED',
                 'Linear accepted the change but Nessie needs to sync the ticket before another change.'))
             }
-            if (!evidence) throw new ManagedMoveRefusal({ error: 'NOT_FOUND' })
+            if (!evidence || evidence.authorityEpochId !== context.authorityEpochId) {
+              throw new ManagedMoveRefusal({ error: 'NOT_FOUND' })
+            }
             await reconcileManagedOutcome(tx, input.taskId, evidence)
           } else {
             await assertLinearSourceAuthoritySnapshot(tx, source, authority)
@@ -340,6 +350,9 @@ export const moveManagedLinearTask = async (
     throw new LinearSourceContentionError()
   } catch (cause) {
     if (cause instanceof ManagedMoveRefusal) return cause.result
+    if (cause instanceof BoardSourceAuthorityError && cause.reason === 'denied') {
+      return rejected('LINEAR_CONNECTION_CHANGED', 'This Linear connection needs to be reconnected in Sources.')
+    }
     if (cause instanceof SourceRejectedError) return rejected(cause.code, 'Linear refused this workflow move.')
     return { error: 'SOURCE_UNAVAILABLE', detail: accepted
       ? 'Linear accepted the move, but Nessie could not finish updating it. Sync the source before another move.'

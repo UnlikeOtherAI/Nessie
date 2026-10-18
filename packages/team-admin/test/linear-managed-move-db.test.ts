@@ -144,11 +144,12 @@ for (const change of ['revoked', 'rotated', 'repointed'] as const) {
         return result
       } } } }) as unknown as PrismaClient
       writeBack = createBoardSourceWriteBack({ prisma: racing, encryptionSecret: secret,
+      humanAuthority: s.humanAuthority,
         resolveAdapter: () => s.adapter as BoardSourceAdapter })
     } else s.beforeEffect(async () => {
       if (change === 'revoked') {
         await s.prisma.boardSourceConnection.update({ where: { id: s.connection.id }, data: { status: 'revoked' } })
-      } else await s.prisma.boardSourceConnectionCredential.update({ where: { connectionId: s.connection.id }, data: {
+      } else await s.prisma.boardSourceAuthorityEpoch.update({ where: { id: s.authorityEpochId }, data: {
         accessTokenCiphertext: sealSecret(secret, 'new-key', 'board-source.credential') } })
     })
     const column = await s.prisma.boardColumn.findFirstOrThrow({ where: { boardId: s.board.id, name: 'In Progress' } })
@@ -227,6 +228,7 @@ dbTest('provider success then local apply failure leaves ordinary polling able t
     return query(args)
   } } } }) as unknown as PrismaClient
   const writeBack = createBoardSourceWriteBack({ prisma: failing, encryptionSecret: secret,
+      humanAuthority: s.humanAuthority,
     resolveAdapter: () => s.adapter as BoardSourceAdapter })
   const column = await s.prisma.boardColumn.findFirstOrThrow({ where: { boardId: s.board.id, name: 'In Progress' } })
   assert.ok('error' in await moveProjectTaskToColumn(failing, { taskId: s.task.id, organizationId: s.org.id,
@@ -255,6 +257,7 @@ for (const intervening of ['outbound', 'inbound'] as const) {
       return query(args)
     } } } }) as unknown as PrismaClient
     const writeBack = createBoardSourceWriteBack({ prisma: delayed, encryptionSecret: secret,
+      humanAuthority: s.humanAuthority,
       resolveAdapter: () => s.adapter as BoardSourceAdapter })
     const column = await s.prisma.boardColumn.findFirstOrThrow({ where: { boardId: s.board.id, name: 'In Progress' } })
     const pending = moveProjectTaskToColumn(delayed, { taskId: s.task.id, organizationId: s.org.id,
@@ -293,7 +296,7 @@ dbTest('post-effect credential revocation refuses apply and preserves recovery',
 })
 
 
-dbTest('delayed project lock expires prepared standing, releases locks and refreshes without another effect', async t => {
+dbTest('delayed project lock preserves the original attempt and reconciles without another provider effect', async t => {
   const s = await fixture()
   t.after(s.cleanup)
   const resume = barrier()
@@ -301,7 +304,7 @@ dbTest('delayed project lock expires prepared standing, releases locks and refre
   let ownerSnapshots = 0
   let holder: Promise<void> | undefined
   let timer: ReturnType<typeof setTimeout> | undefined
-  const observed = s.prisma.$extends({ query: { boardSource: { async findUniqueOrThrow({ args, query }) {
+  const observed = s.prisma.$extends({ query: { boardSource: { async findUnique({ args, query }) {
     const result = await query(args)
     if (!args.include?.connection) return result
     ownerSnapshots += 1
@@ -317,13 +320,14 @@ dbTest('delayed project lock expires prepared standing, releases locks and refre
     return result
   } } } }) as unknown as PrismaClient
   const writeBack = createBoardSourceWriteBack({ prisma: observed, encryptionSecret: secret,
+      humanAuthority: s.humanAuthority,
     resolveAdapter: () => s.adapter as BoardSourceAdapter })
   const column = await s.prisma.boardColumn.findFirstOrThrow({ where: { boardId: s.board.id, name: 'In Progress' } })
   try {
     const result = await moveProjectTaskToColumn(observed, { taskId: s.task.id, organizationId: s.org.id,
       actorId: s.user.id, actorContext: s.actorContext, columnId: column.id }, writeBack)
     assert.equal('error' in result, false, JSON.stringify(result))
-    assert.ok(ownerSnapshots >= 2, 'expired first snapshot releases its transaction before renewed standing')
+    assert.ok(ownerSnapshots >= 1, 'the original source owner is checked before reconciliation')
     assert.deepEqual(s.effects, ['started'])
   } finally { clearTimeout(timer); resume.release(); await holder }
 })
@@ -341,6 +345,7 @@ dbTest('slow ordering discovery precedes fresh authority and reconciles one acce
     return rows
   } } } }) as unknown as PrismaClient
   const writeBack = createBoardSourceWriteBack({ prisma: observed, encryptionSecret: secret,
+      humanAuthority: s.humanAuthority,
     resolveAdapter: () => s.adapter as BoardSourceAdapter })
   const column = await s.prisma.boardColumn.findFirstOrThrow({ where: { boardId: s.board.id, name: 'In Progress' } })
   const result = await moveProjectTaskToColumn(observed, { taskId: s.task.id, organizationId: s.org.id,
@@ -386,6 +391,7 @@ dbTest('uncertain newer dispatch durably supersedes an older echo, then ordinary
       return query(args)
     } } } }) as unknown as PrismaClient
     const writeBack = createBoardSourceWriteBack({ prisma: delayed, encryptionSecret: secret,
+      humanAuthority: s.humanAuthority,
       resolveAdapter: () => s.adapter as BoardSourceAdapter })
     const column = await s.prisma.boardColumn.findFirstOrThrow({ where: { boardId: s.board.id, name: 'In Progress' } })
     const pending = moveProjectTaskToColumn(delayed, { taskId: s.task.id, organizationId: s.org.id,
@@ -406,7 +412,7 @@ dbTest('uncertain newer dispatch durably supersedes an older echo, then ordinary
     assert.deepEqual(s.effects, ['started', 'review'])
   })
 
-dbTest('busy provider source retries different-ticket activity without a project lock convoy',
+dbTest('slow provider HTTP permits different-ticket activity without a project lock convoy',
   { timeout: 60_000 }, async t => {
   const s = await fixture()
   t.after(s.cleanup)
@@ -422,18 +428,11 @@ dbTest('busy provider source retries different-ticket activity without a project
   s.beforeEffect(async () => { entered.release(); await resume.promise })
   const pending = s.move('started')
   await entered.promise
-  const contended = barrier()
-  const observed = s.prisma.$extends({ query: { async $queryRaw({ args, query }) {
-    try { return await query(args) } catch (cause) {
-      if (JSON.stringify(args).includes('NOWAIT')) contended.release()
-      throw cause
-    }
-  } } }) as unknown as PrismaClient
-  const activity = withSourceActivityTask(observed, s.source, other.id, async () => 'applied')
+  const activity = withSourceActivityTask(s.prisma, s.source, other.id, async () => 'applied')
   let timer: ReturnType<typeof setTimeout> | undefined
   try {
-    await Promise.race([contended.promise, new Promise<never>((_, reject) => {
-      timer = setTimeout(() => reject(new Error('Activity did not reach NOWAIT contention')), 2_000)
+    await Promise.race([activity, new Promise<never>((_, reject) => {
+      timer = setTimeout(() => reject(new Error('Provider HTTP blocked independent source activity')), 2_000)
     })])
     clearTimeout(timer)
     // Source fencing must permit unrelated new mirror FK key-share locks too.

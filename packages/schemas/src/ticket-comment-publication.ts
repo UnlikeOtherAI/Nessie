@@ -35,6 +35,7 @@ export const FrozenTicketCommentPublicationSchema = z.object({
   triggerId: z.string().uuid(),
   sourceId: z.string().uuid(),
   connectionId: z.string().uuid(),
+  connectionAuthorityEpochId: z.string().uuid().optional(),
   provider: z.literal('linear'),
   externalIssueId: z.string().min(1).max(255),
   destinationHash: z.string().regex(/^[a-f0-9]{64}$/),

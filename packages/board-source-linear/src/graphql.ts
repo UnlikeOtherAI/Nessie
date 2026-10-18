@@ -1,4 +1,4 @@
-import { sourceFetchJson, SourceHttpError } from '@nessie/board-sources'
+import { sourceFetchJson, SourceHttpError, type ConnectionContext } from '@nessie/board-sources'
 
 export const LINEAR_API_HOST = 'api.linear.app'
 export const LINEAR_AUTH_HOST = 'linear.app'
@@ -20,7 +20,7 @@ export const linearGraphQl = async <T>(
   accessToken: string,
   query: string,
   variables: Record<string, unknown> = {},
-  options: { signal?: AbortSignal } = {},
+  options: { signal?: AbortSignal; assertCurrent?: () => Promise<void> } = {},
 ): Promise<T> => {
   const payload = await sourceFetchJson<GraphQlResponse<T>>({
     url: GRAPHQL_URL,
@@ -31,7 +31,7 @@ export const linearGraphQl = async <T>(
       'content-type': 'application/json',
     },
     body: JSON.stringify({ query, variables }),
-    signal: options.signal,
+    signal: options.signal, assertCurrent: options.assertCurrent,
   })
   if (payload.errors && payload.errors.length > 0) {
     const first = payload.errors[0]
@@ -42,3 +42,9 @@ export const linearGraphQl = async <T>(
   }
   return payload.data
 }
+
+/** Bind every GraphQL request in a multi-page operation to the original attempt. */
+export const withLinearAuthority = (gql: typeof linearGraphQl, ctx: ConnectionContext): typeof linearGraphQl =>
+  <T>(accessToken: string, query: string, variables?: Record<string, unknown>,
+    options?: { signal?: AbortSignal; assertCurrent?: () => Promise<void> }) => gql<T>(accessToken, query, variables,
+      { ...options, signal: ctx.signal, assertCurrent: ctx.assertCurrent })

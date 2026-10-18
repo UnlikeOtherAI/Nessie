@@ -3,8 +3,8 @@ import { mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { PrismaClient } from '@prisma/client'
-import { createFileService, getStorage } from '@nessie/runtime'
-import { privateAgentHomeKey } from '@nessie/schemas'
+import { createFileService, getStorage, captureHumanAuthorityReference } from '@nessie/runtime'
+import { privateAgentHomeKey, AuthorizedActionContextSchema } from '@nessie/schemas'
 
 export const seedTicketPublication = async () => {
   const prisma = new PrismaClient()
@@ -36,9 +36,16 @@ export const seedTicketPublication = async () => {
   const run = await prisma.run.create({ data: { agentId: agent.id, threadId: thread.id,
     triggerId: trigger.id, ticketWorkId: work.id, status: 'running' } })
   const connection = await prisma.boardSourceConnection.create({ data: {
-    organizationId: org.id, ownerUserId: user.id, provider: 'linear', externalAccountId: randomUUID(),
+    organizationId: org.id, selectedTeamId: team.id, ownerUserId: user.id, provider: 'linear', externalAccountId: randomUUID(),
     externalTenantId: randomUUID(), grantedScopes: ['read', 'write'],
   } })
+  const sourceActor = AuthorizedActionContextSchema.parse({ actor: { actorType: 'user', actorId: user.id },
+    tenant: { organizationId: org.id, teamId: team.id }, actionContext: { requestId: randomUUID() } })
+  const epoch = await prisma.boardSourceAuthorityEpoch.create({ data: { connectionId: connection.id,
+    organizationId: org.id, teamId: team.id, ownerUserId: user.id,
+    authorizerOrigin: captureHumanAuthorityReference(sourceActor), accessTokenCiphertext: 'synthetic-not-opened', keyVersion: 'legacy' } })
+  await prisma.boardSourceConnection.update({ where: { id: connection.id },
+    data: { currentAuthorityEpochId: epoch.id } })
   const source = await prisma.boardSource.create({ data: { organizationId: org.id,
     projectId: project.id, boardId: board.id, connectionId: connection.id, provider: 'linear',
     name: 'KM', container: { teamId: randomUUID(), teamKey: 'KM' }, containerKey: randomUUID(),
@@ -60,6 +67,6 @@ export const seedTicketPublication = async () => {
     await prisma.$disconnect()
     await rm(storageDir, { recursive: true, force: true })
   }
-  return { prisma, user, org, team, project, board, agent, channel, thread, trigger, task, work,
+  return { prisma, user, org, team, project, board, agent, channel, thread, trigger, task, work, epoch,
     run, connection, source, files, storageDir, input, cleanup }
 }

@@ -2,7 +2,7 @@ import type { Prisma, PrismaClient } from '@prisma/client'
 import { isManagedIntegrationCatalogEntry } from '@nessie/mcp-manage'
 import { requireSubscriptionAdapter, subscriptionProviderDisplayName } from '@nessie/model-subscriptions'
 import { GoogleCapabilityIdSchema, type AccountRecord, type GoogleCapabilityId, type AuthorizedActionContext } from '@nessie/schemas'
-import { listOwnedCommsConnections, UoaRosterIdentityError } from '@nessie/team-admin'
+import { boardConnectionInSelectedTeam, listOwnedCommsConnections, UoaRosterIdentityError } from '@nessie/team-admin'
 
 import {
   projectAiPlanAccount,
@@ -146,17 +146,23 @@ export const readTicketsAccounts = async (
       externalTenantId: true,
       id: true,
       lastVerifiedAt: true,
-      ownerUserId: true,
+      ownerUserId: true, organizationId: true, selectedTeamId: true, currentAuthorityEpochId: true,
       provider: true,
       status: true,
     },
     where: {
       organizationId: viewer.organizationId,
       ownerUserId: viewer.userId,
+      OR: [{ selectedTeamId: viewer.teamId }, { selectedTeamId: null }],
       ...(onlyId ? { id: onlyId } : {}),
     },
   })
-  return rows.map((row) => projectTicketsAccount(row))
+  const visible = []
+  for (const row of rows) {
+    if (await boardConnectionInSelectedTeam(prisma, row, viewer)) visible.push(projectTicketsAccount({ ...row,
+      status: row.currentAuthorityEpochId ? row.status : 'needs_reauthorization' }))
+  }
+  return visible
 }
 
 // ─── AI plans — always the viewer's own ─────────────────────────────────────

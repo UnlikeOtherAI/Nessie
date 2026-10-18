@@ -186,15 +186,21 @@ const boardSourceSweepInterval = setInterval(async () => {
     for (const source of claimed) {
       await enqueueBoardSourceSync(
         prisma,
-        { sourceId: source.sourceId },
+        { sourceId: source.sourceId, authorityEpochId: source.authorityEpochId ?? undefined },
         source.claimedAt,
       )
     }
     // A webhook due inside three days is renewed now. The idempotency key is
     // bucketed by day, so ticking every 30 seconds still queues one job.
+    const renewalSources = await prisma.boardSource.findMany({ where: {
+      webhookExpiresAt: { not: null, lte: new Date(Date.now() + 3 * 24 * 60 * 60 * 1000) },
+      healthState: { notIn: ['paused', 'owner_inactive'] } }, take: 50,
+      select: { id: true, connection: { select: { currentAuthorityEpochId: true } } } })
+    const sourceEpochs = Object.fromEntries(renewalSources.flatMap(source => source.connection.currentAuthorityEpochId
+      ? [[source.id, source.connection.currentAuthorityEpochId]] : []))
     await enqueueQueueJob(prisma, {
       idempotencyKey: `board-source:webhooks-renew:${new Date().toISOString().slice(0, 10)}`,
-      payload: { withinMs: 3 * 24 * 60 * 60 * 1000 },
+      payload: { withinMs: 3 * 24 * 60 * 60 * 1000, sourceEpochs },
       topic: BOARD_SOURCE_WEBHOOKS_RENEW_TOPIC,
     })
   } catch (error) {

@@ -90,10 +90,19 @@ export const registerBoardSourceWebhookRoutes = (
     if (!bytes) throw new Error('Board webhook requires the raw-body JSON parser')
     const rawBody = new TextDecoder('utf-8', { fatal: true }).decode(bytes)
 
+    let containerKey: string | null = null
+    try { containerKey = resolveBoardSourceAdapter(parsed.data).parseWebhook({ provider: parsed.data,
+      headers, rawBody,
+        ...(params.token ? { token: params.token } : {}) }).containerKey } catch { /* Worker verifies. */ }
+    const sources = await prisma.boardSource.findMany({ where: { provider: parsed.data,
+      healthState: { not: 'paused' }, ...(containerKey ? { containerKey } : {}) }, take: 20,
+      select: { id: true, connection: { select: { currentAuthorityEpochId: true } } } })
+    const sourceEpochs = Object.fromEntries(sources.flatMap(source => source.connection.currentAuthorityEpochId
+      ? [[source.id, source.connection.currentAuthorityEpochId]] : []))
     await enqueueQueueJob(prisma, {
       idempotencyKey: deliveryIdempotencyKey(parsed.data, params.token, headers, rawBody),
       payload: {
-        provider: parsed.data,
+        provider: parsed.data, sourceEpochs,
         headers,
         rawBody,
         ...(params.token ? { token: params.token } : {}),

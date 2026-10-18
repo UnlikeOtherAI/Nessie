@@ -19,7 +19,10 @@ export const loadTicketPublicationApproval = async (
   })
   const approval = row?.approval
   const parsed = ResumeSchema.safeParse(approval?.resumeState)
-  if (!row || !approval || !parsed.success || approval.action !== APPROVAL_ACTIONS.toolInvoke
+  if (!row || !approval || !parsed.success
+    || !row.connectionAuthorityEpochId
+    || row.connectionAuthorityEpochId !== parsed.data.args.connectionAuthorityEpochId
+      || approval.action !== APPROVAL_ACTIONS.toolInvoke
     || approval.toolName !== 'ticket_comment_add' || approval.organizationId !== row.organizationId
     || approval.teamId !== row.teamId || approval.requiredApproverUserId !== row.ownerUserId
     || approval.agentId !== row.agentId || approval.runId !== row.runId

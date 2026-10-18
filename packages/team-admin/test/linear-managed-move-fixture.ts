@@ -1,3 +1,4 @@
+import { seedLocalBoardSourceAuthority } from './board-source-local-authority-fixture.js'
 import type { BoardSourceAdapter, NormalisedItem } from '@nessie/board-sources'
 import { sealSecret } from '@nessie/runtime'
 import { AuthorizedActionContextSchema } from '@nessie/schemas'
@@ -22,6 +23,8 @@ export const fixture = async () => {
   await s.prisma.boardSourceConnection.update({ where: { id: s.connection.id }, data: { authMethod: 'api_key' } })
   await s.prisma.boardSourceConnectionCredential.create({ data: { connectionId: s.connection.id,
     accessTokenCiphertext: sealSecret(secret, 'synthetic-key', 'board-source.credential') } })
+  const sourceAuthority = await seedLocalBoardSourceAuthority(s.prisma, { connectionId: s.connection.id,
+    projectId: s.project.id, userId: s.user.id, encryption: secret })
   const link = await s.prisma.taskExternalLink.findUniqueOrThrow({ where: { taskId: s.task.id } })
   let fresh: NormalisedItem = { externalId: link.externalId, externalKey: link.externalKey,
     url: link.externalUrl, title: s.task.title, description: null, stateId: 'todo', stateName: 'Todo',
@@ -46,6 +49,7 @@ export const fixture = async () => {
     return fresh
   } } satisfies Pick<BoardSourceAdapter, 'provider' | 'describeContainer' | 'fetchItems' | 'applyChange'>
   const writeBack = createBoardSourceWriteBack({ prisma: s.prisma, encryptionSecret: secret,
+    humanAuthority: sourceAuthority.humanAuthority,
     resolveAdapter: () => adapter as BoardSourceAdapter })
   const actorContext = AuthorizedActionContextSchema.parse({ actor: { actorType: 'user', actorId: s.user.id },
     tenant: { organizationId: s.org.id, teamId: s.team.id }, actionContext: { requestId: 'managed-move' } })
@@ -55,7 +59,8 @@ export const fixture = async () => {
     return moveProjectTaskToColumn(s.prisma, { taskId: s.task.id, organizationId: s.org.id,
       actorId: s.user.id, actorContext, columnId: column.id, origin: { kind: 'session' } }, writeBack)
   }
-  return { ...s, effects, fresh: () => fresh, setFresh: (item: NormalisedItem) => { fresh = item }, move,
+  return { ...s, ...sourceAuthority, effects, fresh: () => fresh,
+    setFresh: (item: NormalisedItem) => { fresh = item }, move,
     beforeEffect: (callback: () => Promise<void>) => { beforeEffect = callback },
     afterEffect: (callback: () => Promise<void>) => { afterEffect = callback }, writeBack, actorContext, adapter }
 }
