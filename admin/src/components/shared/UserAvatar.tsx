@@ -1,3 +1,4 @@
+import { userDisplayLabel } from '../../lib/user-display-label'
 import { useAuthedObjectUrl, useAuthedObjectUrlFromPath } from '../../hooks/useAuthedFile'
 import { AvatarBadges } from './AvatarBadges'
 import { IdentityTile } from '../primitives/IdentityTile'
@@ -84,7 +85,7 @@ export const useResolvedAvatarUrl = (
 }
 
 type UserAvatarProps = AvatarSources & {
-  displayName: string
+  displayName: string | null
   token: string | null
   // Rendered edge length in pixels.
   size?: number
@@ -115,15 +116,16 @@ export const UserAvatar = ({
   ...sources
 }: UserAvatarProps) => {
   const url = useResolvedAvatarUrl(sources, token)
+  const label = userDisplayLabel(displayName)
 
   const tile = (
     <IdentityTile
       background="var(--accent)"
       className={className}
       color="var(--on-accent)"
-      fallback={{ kind: 'initials', text: identityInitials(displayName) }}
+      fallback={{ kind: 'initials', text: identityInitials(label) }}
       imageUrl={url}
-      label={displayName}
+      label={label}
       size={size}
     />
   )

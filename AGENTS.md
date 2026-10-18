@@ -362,6 +362,8 @@ when one changes, the same turn updates it, not this section.
   token ceiling; verified provider completion capacity is applied before root
   reservation and transport. The focused gate is `test:output-capacity`; provider
   protocol requirements and real budgets are documented there.
+- Enterprise SSO original-proof admission, revocation consumer readiness and its machine command follow
+  [UOA session assurance](docs/standards/uoa-session-assurance.md).
 - **UOA owns the org structure, not just the people in it.** Where UOA SSO is
   configured, its organisation and team hierarchy maps **1:1** into Nessie: one
   UOA organisation is one Nessie `Organization` (bound by the unique

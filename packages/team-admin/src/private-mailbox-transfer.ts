@@ -1,5 +1,8 @@
 import type { PrismaClient } from '@prisma/client'
-import { writeAuditEntryInTransaction } from '@nessie/db'
+import { selectedTeamIdOf,writeAuditEntryInTransaction } from '@nessie/db'
+import { consumeActorHumanAuthority,UoaOrgRequestRejectedError,UoaOrgRequestUnavailableError } from '@nessie/runtime'
+import type { AuthorizedActionContext } from '@nessie/schemas'
+import { isPreparedPrivateMailboxRecipient,type PreparedPrivateMailboxRecipients } from './private-mailbox-recipients.js'
 import { MailAutomationStoredSettingsSchema } from '@nessie/schemas'
 
 import { MailboxConnectionError } from './mailbox-connections.js'
@@ -32,7 +35,8 @@ export const transferPrivateMailbox = async (
     teamId: string
     requestId: string
   },
-  deps: { authorizeRecipient: () => Promise<boolean> },
+  deps: { authorizeRecipient: () => Promise<boolean>; actorContext?:AuthorizedActionContext;
+    recipients?:PreparedPrivateMailboxRecipients },
 ): Promise<void> => {
   const connection = await requirePrivateMailboxOwner(prisma, input)
   if (input.recipientUserId === input.ownerUserId || !await deps.authorizeRecipient()) {
@@ -43,7 +47,23 @@ export const transferPrivateMailbox = async (
     const organization = await tx.organization.findUnique({
       where: { id: input.organizationId }, select: { externalOrgId: true },
     })
-    const recipient = await tx.organizationMember.findUnique({
+    if (organization?.externalOrgId) {
+      const actor=deps.actorContext
+      if (!actor || actor.actor.actorType!=='user' || actor.actor.actorId!==input.ownerUserId
+        || actor.tenant.organizationId!==input.organizationId || selectedTeamIdOf(actor.tenant)!==input.teamId) {
+        throw new UoaOrgRequestRejectedError('UOA_SESSION_REQUIRED',403)
+      }
+      const decision=await consumeActorHumanAuthority(tx,actor)
+      if (decision.status==='unavailable') throw new UoaOrgRequestUnavailableError('UOA_AUTHORITY_UNAVAILABLE')
+      if (decision.status!=='allowed' || decision.entitlements.kind!=='uoa'
+        || !decision.entitlements.teamIds.includes(input.teamId)) {
+        throw new UoaOrgRequestRejectedError('UOA_SESSION_REQUIRED',403)
+      }
+      if (!isPreparedPrivateMailboxRecipient(deps.recipients,actor,input.recipientUserId)) {
+        throw new MailboxConnectionError('not_permitted','Choose another current member of this team.')
+      }
+    }
+    const recipient = organization?.externalOrgId ? null : await tx.organizationMember.findUnique({
       where: { organizationId_userId: {
         organizationId: input.organizationId, userId: input.recipientUserId,
       } }, select: { deactivatedAt: true },
@@ -52,7 +72,7 @@ export const transferPrivateMailbox = async (
       where: { teamId_userId: { teamId: input.teamId, userId: input.recipientUserId } },
       select: { userId: true },
     })
-    if (!recipient || (!organization?.externalOrgId && recipient.deactivatedAt) || !localTeamMember) {
+    if (!organization?.externalOrgId && (!recipient || recipient.deactivatedAt || !localTeamMember)) {
       throw new MailboxConnectionError('not_permitted', 'Choose another current member of this team.')
     }
     const current = await tx.mailboxConnection.findFirst({ where: {

@@ -1,3 +1,4 @@
+import { userDisplayLabel } from '../../../lib/user-display-label'
 import { useTranslation } from 'react-i18next'
 import type { UserRecord } from '../../../lib/api-client'
 import { AvatarBadges } from '../AvatarBadges'
@@ -38,7 +39,7 @@ export const CurrentUserRow = ({
       <UserAvatar
         avatarAttachmentId={user.avatarAttachmentId ?? undefined}
         avatarUrl={user.avatarUrl ?? undefined}
-        displayName={user.displayName}
+        displayName={userDisplayLabel(user.displayName)}
         size={32}
         token={token}
         userId={user.id}
@@ -46,7 +47,7 @@ export const CurrentUserRow = ({
     </AvatarBadges>
     <div className="min-w-0 flex-1">
       <div className="truncate text-sm font-medium text-[color:var(--tx)]">
-        {user.displayName}
+        {userDisplayLabel(user.displayName)}
         {user.id === currentUserId && (
           <span className="ml-1.5 text-xs text-[color:var(--tx3)]">({t('members.you')})</span>
         )}
@@ -92,7 +93,7 @@ export const AvailableUserRow = ({
         avatarAttachmentId={user.avatarAttachmentId ?? undefined}
         avatarUrl={user.avatarUrl ?? undefined}
         className="opacity-60"
-        displayName={user.displayName}
+        displayName={userDisplayLabel(user.displayName)}
         size={32}
         token={token}
         userId={user.id}
@@ -100,7 +101,7 @@ export const AvailableUserRow = ({
     </AvatarBadges>
     <div className="min-w-0 flex-1">
       <div className="truncate text-sm text-[color:var(--tx2)]">
-        {user.displayName}
+        {userDisplayLabel(user.displayName)}
       </div>
       <div className="truncate text-xs text-[color:var(--tx3)]">
         {user.email}

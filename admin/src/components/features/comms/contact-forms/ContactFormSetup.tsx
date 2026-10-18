@@ -54,12 +54,11 @@ const SavedSwitch = ({ checked, disabled, label, onSave }: {
  * a contact form's own consent-required lists can be, and the mailbox told
  * of each message.
  */
-export const ContactFormSetup = ({ form, lists, properties, senders, teamName }: {
+export const ContactFormSetup = ({ form, lists, properties, senders }: {
   form: ContactForm
   lists: readonly CommsContactList[]
   properties: readonly NewsletterSignupProperty[]
   senders: readonly NewsletterSender[]
-  teamName: string
 }) => {
   const { t } = useTranslation('contactForms')
   const refusal = useContactFormRefusal()
@@ -75,8 +74,8 @@ export const ContactFormSetup = ({ form, lists, properties, senders, teamName }:
   const consented = lists.filter((list) => list.consentRequired)
   const list = consented.find((row) => row.id === form.listId) ?? null
   const html = useMemo(
-    () => renderContactFormPreviewDocument(publicContactView(form, teamName, provider), signupOrigins()),
-    [form, provider, teamName],
+    () => renderContactFormPreviewDocument(publicContactView(form, provider), signupOrigins()),
+    [form, provider],
   )
 
   return (

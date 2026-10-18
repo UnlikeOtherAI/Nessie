@@ -1,3 +1,4 @@
+import type { WorkerPersonReader } from './person-displays.js'
 import type { PrismaClient } from '@prisma/client'
 import { deepCrmToolClassFromMetadata } from '@nessie/mcp-manage'
 import {
@@ -66,6 +67,7 @@ import { summarizeToolInput } from './tool-util.js'
 
 /** What run setup hands the toolset for DeepCRM. Absent: every DeepCRM row is withheld as `unavailable`. */
 export type DeepCrmRunOptions = {
+  readPeople?: WorkerPersonReader
   connection: DeepCrmConnection | null
   run: DeepCrmRunFacts
   /** The decided approval this run continues, from `actorContext.approval`. */
@@ -128,9 +130,11 @@ export const prepareDeepCrmRun = async (
   const identity = options?.connection?.identity ?? null
   const continuation = options?.continuation
     ? await loadDeepCrmContinuation(prisma, {
-      organizationId: input.organizationId, continuation: options.continuation,
+      organizationId: input.organizationId, continuation: options.continuation, readPeople: options.readPeople,
     })
     : null
+  const organization = await prisma.organization.findUnique({ where: { id: input.organizationId },
+    select: { externalOrgId: true } })
   const teamIds = [...new Set(input.rows.map((row) => row.teamId))].sort()
   const enablements = teamIds.length === 0 ? [] : await prisma.productTeamEnablement.findMany({
     where: { organizationId: input.organizationId, productSlug: DEEP_CRM_PRODUCT_SLUG, enabled: true,
@@ -144,11 +148,10 @@ export const prepareDeepCrmRun = async (
   const personUserId = actor.actorType === 'user' ? actor.actorId : effectiveUserId
   const userIds = [...new Set([personUserId, effectiveUserId, actor.actorType === 'user' ? actor.actorId : null]
     .filter((id): id is string => Boolean(id)))]
-  const users = userIds.length === 0 || (input.rows.length === 0 && !continuation) ? [] : await prisma.user.findMany({
-    where: { id: { in: userIds } }, select: { id: true, displayName: true },
-  })
+  const names = userIds.length && (input.rows.length || continuation) && options?.readPeople
+    ? await options.readPeople(userIds) : new Map<string, string | null>()
   const nameOf = (userId: string | null, fallback: string) =>
-    deepCrmPersonLabel(users.find((user) => user.id === userId)?.displayName, fallback)
+    deepCrmPersonLabel(userId ? names.get(userId) : null, fallback)
   const personName = nameOf(personUserId, 'the person you act for')
 
   const teams = new Map<string, TeamState>()
@@ -156,8 +159,9 @@ export const prepareDeepCrmRun = async (
     const instanceId = input.rows.find((row) => row.teamId === enablement.teamId)?.instanceId
     if (!instanceId || !enablement.externalOrgId || !enablement.externalTeamId) continue
     const team = { externalOrgId: enablement.externalOrgId, externalTeamId: enablement.externalTeamId }
+    const teamName = organization?.externalOrgId ? 'the selected team' : enablement.team.name ?? 'Unknown team'
     teams.set(enablement.teamId, {
-      teamId: enablement.teamId, teamName: enablement.team.name, instanceId, ...team,
+      teamId: enablement.teamId, teamName, instanceId, ...team,
       guides: guidesOf(enablement.metadata),
       resolution: identity ? resolveDeepCrmPerson(actorContext, team) : { refusal: 'unavailable' },
     })
@@ -203,7 +207,7 @@ export const prepareDeepCrmRun = async (
     if (!signing) return unavailable(loaded.resume.args)
     const team: DeepCrmTeamFacts = {
       teamId: loaded.context.teamId,
-      teamName: loaded.context.teamName,
+      teamName: loaded.context.teamName ?? 'the selected team',
       instanceId: loaded.resume.instanceId,
       externalOrgId: loaded.resume.externalOrgId,
       externalTeamId: loaded.resume.externalTeamId,

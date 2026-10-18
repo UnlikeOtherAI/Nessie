@@ -1,3 +1,4 @@
+import { createWorkerPersonReader } from '../person-displays.js'
 import { attributionFromActorContext } from '@nessie/runtime'
 import type { RunExecuteJobPayload } from '@nessie/schemas'
 
@@ -67,6 +68,10 @@ export const buildRunMcpToolset = (
     ledgerIdentity: deps.ledgerIdentity,
     secretResolver: deps.mcpSecrets?.resolver,
     deepCrm: {
+      readPeople: createWorkerPersonReader(deps.prisma, { actorContext: payload.actorContext,
+        organizationId: context.channel.organizationId,
+        teamId: resolveRunTeamId({ actorContext: payload.actorContext, channel: context.channel }),
+      }, deps.personDisplays),
       connection: deps.deepCrm ?? null,
       run: {
         runId: context.run.id,

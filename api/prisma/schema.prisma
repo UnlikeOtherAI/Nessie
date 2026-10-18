@@ -1358,6 +1358,7 @@ model User {
   preferences                           Json?
   createdAt                             DateTime                               @default(now()) @map("created_at")
   updatedAt                             DateTime                               @updatedAt @map("updated_at")
+  mailboxConnections                    MailboxConnection[]                    @relation("MailboxConnectionOwner")
   organizationMembers                   OrganizationMember[]
   projectMembers                        ProjectMember[]
   teamMembers                           TeamMember[]
@@ -2097,8 +2098,6 @@ model OrganizationMember {
   scopedSettings              ScopedSetting[]              @relation("ScopedSettingOwner")
   agentBrowserLogins          AgentBrowserLogin[]          @relation("AgentBrowserLoginMember")
   agentBrowsers               AgentBrowser[]               @relation("AgentBrowserPrincipal")
-  /// Personal SMTP/IMAP mailboxes. Tenancy only, exactly as `ownedAgents`.
-  mailboxConnections          MailboxConnection[]          @relation("MailboxConnectionOwner")
   browserCookieImports        BrowserCookieImport[]        @relation("BrowserCookieImportActor")
 
   @@unique([organizationId, userId])
@@ -11796,10 +11795,9 @@ model MailboxConnection {
 
   organization    Organization                   @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   team            Team?                          @relation(fields: [teamId], references: [id], onDelete: Cascade)
-  /// Tenancy in the database, the `Agent.ownerMembership` pattern: the
-  /// composite key proves the owner is a member of THIS organization. NoAction
-  /// because SET NULL on a composite key blanks organizationId with it.
-  ownerMembership OrganizationMember?            @relation("MailboxConnectionOwner", fields: [organizationId, ownerUserId], references: [organizationId, userId], onDelete: NoAction, onUpdate: NoAction)
+  /// Stable person reference only. UOA membership is checked from the original
+  /// caller proof and current selected-team target, never a local membership row.
+  ownerUser       User?                          @relation("MailboxConnectionOwner", fields: [ownerUserId], references: [id], onDelete: NoAction, onUpdate: NoAction)
   credential      MailboxConnectionCredential?
   agentAccess     MailboxConnectionAgentAccess[]
   sendActions     MailboxSendAction[]

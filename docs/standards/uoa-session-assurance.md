@@ -248,6 +248,7 @@ it does not reconstruct a human from starter identifiers or a current login.
 Nonhuman mailbox delivery requires its explicit machine purpose and exact agent
 binding; structural workflow service execution is limited to its own installation.
 
+
 Website-chat CRM consent and welcome publication capture only the exact current
 human's stable scope and custody identifier. Changing the welcome captures the
 editing person's own proof; removing the widget clears both grants. CRM calls
@@ -260,6 +261,21 @@ product-owned label, exposed as `responder.displayName`, without a human roster.
 
 Standing machine policies prepare the immutable author origin before resolving a candidate and retain that same process-local admission receipt through the binding transaction. Bound policies do not require a local membership projection; the live selected-team decision supplies current authority. Missing or denied original custody refuses the bind without replacing it with a later login.
 
+Agent handoff and app connection offers retain the requesting person's original
+prepared actor. They consume that receipt inside the write transaction and use
+its canonical organization role. Bound organizations do not require a copied
+local membership row; a serialized actor, a replacement login or an expired
+receipt cannot authorize the write.
+
+Consumer readiness is acknowledged from the Nessie deployment with
+`pnpm uoa:revocations:ready`, using its installed `UOA_REVOCATION_KEYS` keyring,
+`UOA_REVOCATION_READY_KEY_ID`, and the one-use
+`UOA_REVOCATION_READY_CHALLENGE` supplied by UOA registration. The command also
+requires the deployment's normal UOA connection/signing settings. It submits
+the domain-bound HMAC and fixed version-one receiver capabilities; it never
+prints or sends the delivery secret. A strict matching UOA acknowledgement is
+required for success. This machine operation creates no billing entitlement
+and enables no organization's SSO policy.
 Clients assignment, channel sending and dashboard people use the same app-owned selected-team directory and live person-display resolver. Bound rosters materialize only stable product references and never join local organization membership or profile mirrors. Every sending authorization callback reads the current roster; unavailable names remain nullable display data.
 
 Ticket publication computes its prospective audience from the exact selected-team current roster, read as the original admitted author. Product visibility checks receive only each reader’s verified membership facts and stable reference; they never carry the author’s UOA identity or private admission receipt as another person. Missing original proof pauses the operation; local-mode audiences are restricted to active unbound people in that team.
@@ -269,3 +285,5 @@ Private ticket-work owner authority is a separate process-local narrow grant pre
 Configured agent work carries `authorizerOrigin` separately from its effective actor. Ticket work pins that origin in immutable `owner_origin`; a wake cannot borrow an edited trigger or a later login. Its process-local owner grant admits only the selected board/publication purpose and does not turn the agent into its owner. Reminder `authorization_origin` is immutable too: newly captured human origins retain the original proof, explicitly nonhuman reminders retain their machine purpose, and legacy null origins remain pending for repair. Neither migration reconstructs old authority.
 
 Ticket delivery prepares the original authorizer before taking effect locks, then consumes the same grant against the transaction's custody rows. Work wakes, document events, thread events and reminders use the work record's saved origin. Authority outages defer delivery without spending its ordinary retry budget; missing or revoked original grants use the existing reauthorization health state. Private publication staging and continuation consume a separate narrow owner grant, leaving the agent's effective actor unchanged. Source-provider credentials require their own independent authorization.
+Ticket reminder cancellation and ticket-trigger settings consume the current request's original admission before board permissions. Bound administrators need no local
+membership mirror; another team or an expired receipt remains inaccessible.

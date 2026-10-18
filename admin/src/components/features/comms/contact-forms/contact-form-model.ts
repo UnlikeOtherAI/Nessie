@@ -16,7 +16,6 @@ export const contactFormPath = (id: string): string => `${CONTACT_FORMS_PATH}/${
 /** The form as the world sees it, drawn from the team's own view of it and its challenge provider, if any. */
 export const publicContactView = (
   form: ContactForm,
-  teamName: string,
   provider: NewsletterChallengeSettings | null,
 ): ContactFormPublic => ({
   accepting: form.blocked === null,
@@ -28,7 +27,7 @@ export const publicContactView = (
   language: form.language,
   style: form.style,
   successMessage: form.successMessage,
-  teamName,
+  brandName:form.title,
   title: form.title,
 })
 

@@ -1,3 +1,4 @@
+import { userDisplayLabel } from '../../../lib/user-display-label'
 import { useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 
@@ -13,7 +14,7 @@ export const mentionInviteCopy = (
   locale: string,
 ) => {
   const names = new Intl.ListFormat(locale, { style: 'long', type: 'conjunction' })
-    .format(prompt.outsiders.map((person) => person.displayName))
+    .format(prompt.outsiders.map((person) => userDisplayLabel(person.displayName)))
   const count = prompt.outsiders.length
   return {
     title: t('child.mentionInvite.title', { count, names, channel: prompt.channelLabel }),

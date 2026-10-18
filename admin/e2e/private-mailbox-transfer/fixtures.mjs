@@ -1,6 +1,6 @@
 import { createOnboardingFixtures } from '../mailbox-onboarding/fixtures.mjs'
 
-export const createTransferFixture = () => {
+export const createTransferFixture = ({ unknownIdentity = false } = {}) => {
   const base = createOnboardingFixtures()
   const id = '55555555-5555-4555-8555-555555555555'
   const recipientId = '66666666-6666-4666-8666-666666666666'
@@ -16,7 +16,8 @@ export const createTransferFixture = () => {
     status: { word: 'connected', sentence: 'Connected.', remedy: 'none' }, capabilities: ['Read and send mail'],
     agents: { rule: 'listed', count: 0, canManage: true }, actions: ['open_mail', 'test', 'disconnect'],
     integration: null, connectedAt: now, lastActiveAt: now }
-  const user = { id: recipientId, displayName: 'Jakub Example', email: 'jakub@example.test', role: 'member',
+  const user = { id: recipientId, displayName: unknownIdentity ? null : 'Jakub Example',
+    email: unknownIdentity ? null : 'jakub@example.test', role: 'member',
     channelIds: [], activeStatus: null, createdAt: now, updatedAt: now }
   let transferred = false
   let reject = false

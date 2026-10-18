@@ -791,6 +791,7 @@
     "description": "Elige a alguien de este equipo como propietario de este buzón privado.",
     "loading": "Cargando personas…",
     "rosterError": "No se pudo cargar el directorio del equipo. Inténtalo de nuevo.",
+    "recipientUnavailable": "El nombre y el correo de esta persona no están disponibles. Elige a alguien a quien puedas identificar.",
     "empty": "No hay otro miembro del equipo al que transferir este buzón.",
     "to": "Para",
     "search": "Buscar personas",

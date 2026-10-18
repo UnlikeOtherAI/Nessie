@@ -59,3 +59,29 @@ participants are presented through live identity readers.
 Local mode continues to read its own profiles and membership. Public contact and
 newsletter forms use their product-owned form title for branding. A foreign bound
 publisher without a permitted live identity scope has a null publisher label.
+
+An ownership picker must let a person identify the recipient. Private mailbox
+transfer refuses confirmation when both permitted canonical name and email are
+unavailable. The API repeats that check on its fresh exact-team recipient read,
+before any ownership transaction; it never requires a duplicate bound local
+membership to make the transfer work.
+
+The ownership transaction consumes the original caller's prepared human-authority
+carrier under its row lock, including current local proof custody. It performs no
+network request while locked. A private, process-local recipient snapshot binds the
+fresh exact-team read to that actor, selected team and original proof; it expires
+30 seconds after the read starts and cannot survive serialization. Revocation,
+expired reads and an unidentifiable recipient leave ownership unchanged. The
+mailbox owner foreign key references only the stable user anchor, not a copied
+organisation membership; local mode still checks its own active membership.
+
+Worker transcript cards, conversation searches, Clients history and DeepCRM
+request labels use the worker's injected exact-team person reader. Missing names
+stay unnamed; a directory outage pauses a human-authorized read and never serves
+a durable profile copy. Machine-purpose work receives no person's directory
+authority. Direct messages check current selected-team recipients, consume the
+original actor under their write transaction, and persist the product label
+`Direct Message`, without copying a target's name into the channel.
+
+Public contact and signup mail use the product-owned form title as their sender
+label. An unattended public submission does not read a UOA team profile.

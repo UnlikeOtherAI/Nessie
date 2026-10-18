@@ -4,7 +4,7 @@ import test from 'node:test'
 import { DEFAULT_CATALOG_SCHEMA_BUDGET_BYTES } from '@nessie/runtime'
 
 import {
-  actorContext,
+  prepareDeepCrmTestActor as actorContext,
   AGENT,
   ATTRIBUTION,
   CHANNEL,
@@ -54,7 +54,7 @@ const GUIDES = [
 ]
 
 const toolsetFor = async (rows: DeepCrmRowSeed[], actor: Parameters<typeof actorContext>[0] = { actor: 'user' }) =>
-  buildMcpToolset(fakeDeepCrmDb(rows, { guides: GUIDES }).prisma, ORG, null, actorContext(actor), {
+  buildMcpToolset(fakeDeepCrmDb(rows, { guides: GUIDES }).prisma, ORG, null, await actorContext(actor), {
     agentId: AGENT, agentKind: 'shared', channelId: CHANNEL,
   }, ATTRIBUTION, { deepCrm: runOptions({ identity: recordingIdentity().identity }) })
 
@@ -140,7 +140,7 @@ test('loading a DeepCRM group loads its operations, or refuses with them as the 
 test('the routing block names the person and team and only the tools the run holds', async () => {
   const full = buildDeepCrmRoutingBlock(deepCrmRoutingFacts(await toolsetFor(ROWS)))
   assert.ok(full)
-  assert.match(full, /^DeepCRM:\n- You act in DeepCRM as Ondrej \(Sales\)/)
+  assert.match(full, /^DeepCRM:\n- You act in DeepCRM as Ondrej \(the selected team\)/)
   assert.match(full, /Read the workspace model first \(mcp_crm_schema_get\)/)
   assert.match(full, /Ids come from reads \(mcp_crm_record_get, mcp_crm_search\)/)
   assert.ok(full.includes('- Load DeepCRM operations directly: tool_catalog with action "load", capabilityId'

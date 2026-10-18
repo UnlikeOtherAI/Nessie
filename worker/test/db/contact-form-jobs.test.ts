@@ -355,7 +355,7 @@ runDatabaseTest('a ticked box’s confirmation email carries its one link, throu
     assert.equal(server.accepted.length, 1)
     const [email] = server.accepted
     assert.deepEqual(email?.to, [submission.email])
-    assert.equal(email?.subject, 'Confirm your email for news from Clients')
+    assert.equal(email?.subject, 'Confirm your email for news from Get in touch')
     const link = /https:\/\/api\.nessie\.test\/api\/contact\/confirm\/([^\s"]+)/.exec(email?.text ?? '')
     assert.ok(link)
     assert.equal(verifyContactFormMarketingToken(link[1]!, NEWSLETTER_SECRET), submission.id)

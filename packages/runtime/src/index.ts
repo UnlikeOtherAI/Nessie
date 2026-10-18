@@ -153,6 +153,7 @@ export * from './uoa-revocation-signature.js'
 export * from './uoa-revocation-receipts.js'
 export * from './uoa-revocation-recheck.js'
 export * from './uoa-revocation-feed.js'
+export * from './uoa-revocation-readiness.js'
 export * from './uoa-assurance-retention.js'
 export * from './catalog-content-evaluation.js'
 
