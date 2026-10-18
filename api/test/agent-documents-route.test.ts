@@ -49,7 +49,8 @@ const privateVisibleAgentWhere = (viewerId: string) => ({
           },
         },
         {
-          ownerMembership: { deactivatedAt: null },
+          ownerPrincipal: { uoaSub: null, organizationMembers: { some: { organizationId, deactivatedAt: null,
+            role: { not: null } } } },
           ownerUserId: viewerId,
           parentAgentId: null,
         },
@@ -60,7 +61,8 @@ const privateVisibleAgentWhere = (viewerId: string) => ({
         { visibility: 'team' },
         {
           visibility: 'private',
-          ownerMembership: { deactivatedAt: null },
+          ownerPrincipal: { uoaSub: null, organizationMembers: { some: { organizationId, deactivatedAt: null,
+            role: { not: null } } } },
           ownerUserId: viewerId,
           parentAgentId: null,
         },
@@ -229,6 +231,7 @@ const makeApp = (input: {
     knowledgeSpaceMember: { findMany: async () => [] },
     // The viewer resolves the person's live local membership first.
     organization: { findUnique: async () => ({ externalOrgId: null }) },
+    user: { findUnique: async () => ({ id: input.actorId ?? userId, uoaSub: null }) },
     organizationMember: { findFirst: async () => ({ id: 'member-1', role: 'member' }) },
     project: {
       findFirst: async () => ({ id: projectId }),
