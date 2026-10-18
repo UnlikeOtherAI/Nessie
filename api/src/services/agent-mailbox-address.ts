@@ -2,12 +2,13 @@ import type { PrismaClient } from '@prisma/client'
 import { resolveAgentMailboxAuthority, type MailboxViewer, type UoaAssuranceResolver } from '@nessie/runtime'
 import { mailboxLabelFromName, previewPersonalAssistantLocalPart } from '@nessie/team-admin'
 import { validateLocalPart, buildAddress } from '@nessie/agent-mail'
-import { uoaIdentityDirectory } from './uoa-identity-directory.js'
+import type { UoaIdentityDirectory } from './uoa-identity-directory.js'
 import { channelInTeamWhere } from '@nessie/db'
 import { resolveUoaMailboxTeamAddress } from './uoa-mailbox-address.js'
 
 /** Read mutable UOA labels/profile; retain only mail-routing assignment when allocated. */
-export type AgentMailboxAddressDeps = { assuranceResolver?: UoaAssuranceResolver;
+export type AgentMailboxAddressDeps = { identityDirectory?: UoaIdentityDirectory;
+  assuranceResolver?: UoaAssuranceResolver;
   resolveTeamAddress?: typeof resolveUoaMailboxTeamAddress }
 type MailboxAuthority = Awaited<ReturnType<typeof resolveAgentMailboxAuthority>>
 export type AgentMailboxAddressProposal = MailboxAuthority & (
@@ -49,7 +50,8 @@ export const proposeAgentMailbox = async (
   let personalAssignment: { principalRef: string; baseLabel: string } | undefined
   if (agent.agentKind === 'personal_assistant') {
     if (!input.uoaIdentity) return unavailable('A current identity is required.')
-    const people = await uoaIdentityDirectory.list({ externalOrgId: input.uoaIdentity.organizationId,
+    if (!deps.identityDirectory) throw new Error('UOA_IDENTITY_DIRECTORY_REQUIRED')
+    const people = await deps.identityDirectory.list({ externalOrgId: input.uoaIdentity.organizationId,
       identity: input.uoaIdentity, assuranceResolver: deps.assuranceResolver })
     const person = people.find((row) => row.uoaSub === input.uoaIdentity!.subject)
     if (!person?.displayName) return unavailable('Your name is not available from UnlikeOtherAI.')

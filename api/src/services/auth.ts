@@ -10,6 +10,7 @@ import {
   type MeMembership,
   type MeResponse,
 } from '@nessie/schemas'
+import { readCurrentUoaSelfProfile } from './uoa-self-profile.js'
 import type { SessionTokenClaims } from '../auth/session.js'
 import type { AuthProviderDescriptor } from '../contracts/auth.js'
 import {
@@ -257,19 +258,15 @@ export const buildMeResponse = async (
   // pin the upstream it would otherwise reach. Production passes nothing.
   uoaDirectoryRefreshDeps: UoaDirectoryRefreshDeps = {},
 ): Promise<MeResponse> => {
-  // The profile is read straight off the mirror. This used to manufacture a
-  // display name from the email local part and persist it on every call, which
-  // made Nessie a second profile authority; the mirror is now re-synced from
-  // the provider's verified claims at login/switch/refresh instead
-  // (`uoa-profile-mirror.ts`), and a row still named by its email address
-  // renders that way until the provider supplies a name.
-  const [memberships, uoaDirectory] = await Promise.all([
-    loadUserMemberships(prisma, user.id),
+  const [memberships, uoaDirectory, profile] = await Promise.all([
+    claims.providerType === 'uoa' ? Promise.resolve([]) : loadUserMemberships(prisma, user.id),
     loadUoaTeamDirectory(prisma, user.id, {
       identity: claims.uoaIdentity,
       organizationId: parseOrganizationId(claims.org),
       providerType: claims.providerType,
     }, uoaDirectoryRefreshDeps),
+    claims.providerType === 'uoa' ? readCurrentUoaSelfProfile(claims.uoaIdentity, uoaDirectoryRefreshDeps)
+      : { email: user.email, displayName: user.displayName, avatarUrl: user.avatarUrl ?? undefined },
   ])
 
   // Surface the live per-org role for the active context org so the admin's
@@ -312,11 +309,9 @@ export const buildMeResponse = async (
   return {
     user: {
       id: parseUserId(user.id),
-      email: user.email,
-      displayName: user.displayName,
-      avatarUrl: user.avatarUrl ?? undefined,
-      avatarAttachmentId: user.avatarAttachmentId ?? undefined,
-      pronouns: user.pronouns ?? undefined,
+      ...profile,
+      avatarAttachmentId: claims.providerType === 'uoa' ? undefined : user.avatarAttachmentId ?? undefined,
+      pronouns: claims.providerType === 'uoa' ? undefined : user.pronouns ?? undefined,
       roleIds: activeRole ? [activeRole] : claims.roles,
       superAdmin: user.superAdmin,
       preferences,

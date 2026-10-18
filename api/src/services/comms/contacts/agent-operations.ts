@@ -166,7 +166,8 @@ const authorizedAgentConversation = async (prisma: PrismaClient,
 export const createCommsContactAgentOperation = (deps: RouteDeps) => {
   const deepCrm = { mcpUrl: deps.config.integrations.deepCrmMcpUrl,
     identity: deps.deepCrmMcpIdentity ?? null }
-  const contacts = createContactServiceDeps({ prisma: deps.prisma, encryptionKeyRing: deps.encryptionKeyRing,
+  const contacts = createContactServiceDeps({ personDisplays:deps.personDisplays,prisma: deps.prisma,
+    encryptionKeyRing: deps.encryptionKeyRing,
     deepCrm, embeddingModel: null })
   const crm = createCrmRecordService({ prisma: deps.prisma,
     secretResolver: createMcpSecretResolver(deps.prisma, deps.encryptionKeyRing),

@@ -64,6 +64,7 @@ export const registerCommsOverviewRoutes = (
   const { prisma } = deps
   // Queue rows name a contact as the Inbox does (contact-identities/surfaces.md §7).
   const contacts = createContactServiceDeps({
+    personDisplays:deps.personDisplays,
     prisma,
     encryptionKeyRing: deps.encryptionKeyRing,
     deepCrm: deepCrmConnectionFor(deps),

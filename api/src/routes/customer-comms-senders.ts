@@ -37,7 +37,7 @@ export const registerCustomerCommsSenderRoutes = (app: FastifyInstance, deps: Ro
     if (!params || !query || !input) return reply
     try {
       const sent = await requestCommsSenderReply(deps.prisma, actor, params.id, query.identityId,
-        CommsSenderRequestSchema.parse(input))
+        CommsSenderRequestSchema.parse(input),deps.uoaIdentityDirectory)
       if (!sent) return sendApiError(reply, 404, 'NOT_FOUND', 'Sender not found')
       if (sent.result.kind === 'created') await deliverCreatedMessage(deps,
         { actorContext: actor, log: request.log, result: sent.result, thread: sent.thread })

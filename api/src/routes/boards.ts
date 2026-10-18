@@ -224,6 +224,7 @@ export const registerBoardRoutes = (app: FastifyInstance, deps: RouteDeps): void
       teamId: selectedTeamIdOf(actorContext.tenant),
       uoaIdentity: actorContext.actionContext.uoaIdentity,
       userId: actorContext.actor.actorId,
+      personDisplays: deps.personDisplays,
       isOrganizationAdmin: isAdminActor(actorContext),
     })
     return createApiResponse(BoardTasksResponseSchema.parse(read))

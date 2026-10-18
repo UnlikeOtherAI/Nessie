@@ -43,7 +43,7 @@ export const registerAgentModelFundingRoutes = (app: FastifyInstance, deps: Rout
     return createApiResponse(AgentModelFundingSchema.parse(await readAgentModelFunding(deps.prisma,
       target.actor, { agentId: target.agent.id, systemManaged: target.agent.systemManaged,
         modelConfig: deps.config.model,
-        teamId: target.teamId, subscriptionSecrets: deps.subscriptionSecrets })))
+        teamId: target.teamId, subscriptionSecrets: deps.subscriptionSecrets }, deps)))
   })
   app.put('/api/agents/:id/model-funding', async (request, reply) => {
     const target = await readTarget(request, reply)
@@ -66,7 +66,7 @@ export const registerAgentModelFundingRoutes = (app: FastifyInstance, deps: Rout
       return createApiResponse(AgentModelFundingSchema.parse(await readAgentModelFunding(deps.prisma,
         target.actor, { agentId: target.agent.id, systemManaged: target.agent.systemManaged,
           modelConfig: deps.config.model,
-          teamId: target.teamId, subscriptionSecrets: deps.subscriptionSecrets })))
+          teamId: target.teamId, subscriptionSecrets: deps.subscriptionSecrets }, deps)))
     } catch (error) {
       // A built-in's private Ledger choice is checked against the live catalogue.
       if (sendAgentModelCatalogError(reply, error)) return reply

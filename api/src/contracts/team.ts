@@ -65,8 +65,8 @@ export type UpdateChannelBody = z.infer<typeof UpdateChannelBodySchema>
 
 export const ProjectMemberRecordSchema = z.object({
   userId: UserIdSchema,
-  displayName: z.string(),
-  email: z.string(),
+  displayName: z.string().nullable(),
+  email: z.string().nullable(),
   role: z.string(),
 })
 export type ProjectMemberRecord = z.infer<typeof ProjectMemberRecordSchema>

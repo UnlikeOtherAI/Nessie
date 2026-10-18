@@ -29,7 +29,7 @@ const alertInclude = {
   channel: { select: { label: true } },
   actorUser: { select: { displayName: true, uoaSub: true } },
   actorAgent: { select: { name: true } },
-  automaticMembershipRule: { select: { team: { select: { name: true } } } },
+  automaticMembershipRule: { select: { team: { select: { name: true,externalTeamId:true } } } },
   trigger: { select: { name: true } },
   budgetAlert: {
     select: { kind: true, percentUsed: true, period: true, scopeId: true, scopeType: true },
@@ -156,7 +156,7 @@ const budgetScopeNamesFor = async (
 const mapAlertRecord = (
   alert: AlertWithRelations,
   budgetScopeNames: BudgetScopeNames,
-  personNames?: ReadonlyMap<string, string>,
+  personNames?: ReadonlyMap<string, string | null>,
 ): UserAlertRecord => ({
   id: alert.id,
   kind: alert.kind,
@@ -173,7 +173,8 @@ const mapAlertRecord = (
   // Named only where the line names it; the other trigger kind stays generic.
   ...(alert.kind === 'trigger_machine_access' ? { triggerName: alert.trigger?.name ?? null } : {}),
   automaticMembershipRuleId: alert.automaticMembershipRuleId ?? null,
-  automaticMembershipRuleTeamName: alert.automaticMembershipRule?.team.name ?? null,
+  automaticMembershipRuleTeamName: alert.automaticMembershipRule?.team.externalTeamId === null
+    ? alert.automaticMembershipRule.team.name : null,
   boardSourceId: alert.boardSourceId ?? null,
   workflowRunId: alert.workflowRunId ?? null,
   callId: alert.callId ?? null,
@@ -238,7 +239,7 @@ export const listUserAlerts = async (
     limit?: number
     unreadOnly?: boolean
     currentTeamIds?: string[]
-    personNames?: (ids: readonly string[]) => Promise<ReadonlyMap<string, string>>
+    personNames?: (ids: readonly string[]) => Promise<ReadonlyMap<string, string | null>>
     /** The reader's selected team (`visibleUserAlertWhere`): the bell is that team's. */
     teamId: string
   },

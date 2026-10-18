@@ -34,7 +34,6 @@ import {
   type UoaRosterPage,
   type UoaRosterTeam,
 } from '../services/uoa-org-roster.js'
-import { uoaIdentityDirectory } from '../services/uoa-identity-directory.js'
 import { uoaTeamMembershipDirectory } from '../services/uoa-team-memberships.js'
 import { sendMemberManagementError } from './member-management-errors.js'
 import { requireOrganizationTeam, TeamTargetSchema } from './team-target-query.js'
@@ -188,7 +187,7 @@ export const registerTeamMembersRoutes = (
       // A roster write makes this process forget its short-lived display
       // projections of the organisation at once: who is in it, and which
       // team each person is in.
-      uoaIdentityDirectory.invalidateOrganization(team.externalOrgId)
+      deps.uoaIdentityDirectory.invalidateOrganization(team.externalOrgId)
       uoaTeamMembershipDirectory.invalidateOrganization(team.externalOrgId)
       if (options.audit) {
         await emitAuditEvent(deps.prisma, {

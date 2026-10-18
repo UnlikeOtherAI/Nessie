@@ -20,6 +20,7 @@ import {
   TransitionTaskBodySchema,
   UpdateTaskBodySchema,
 } from '../contracts/tasks-board.js'
+import { listSelectedTeamPeople } from '../services/selected-team-people.js'
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
 import { taskEventOriginFor } from '../lib/task-event-origin.js'
 import {
@@ -140,6 +141,7 @@ export const registerTaskRoutes = (app: FastifyInstance, deps: RouteDeps): void 
       await taskVisibilityFor(actorContext),
       actorContext.actor.actorId,
       actorContext.actionContext.uoaIdentity,
+      deps.personDisplays,
     ))
 
   /**
@@ -159,7 +161,7 @@ export const registerTaskRoutes = (app: FastifyInstance, deps: RouteDeps): void 
 
   // Every ticket a route answers with names its epic only when the caller may read it.
   const shown = <T extends ProjectTaskRecord>(actorContext: AuthorizedActionContext, task: T) =>
-    projectTaskForViewer(prisma, task, taskViewerOf(actorContext))
+    projectTaskForViewer(prisma, task, taskViewerOf(actorContext, deps.personDisplays))
 
   app.get('/api/tasks', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
@@ -187,6 +189,7 @@ export const registerTaskRoutes = (app: FastifyInstance, deps: RouteDeps): void 
       await taskVisibilityFor(actorContext),
       actorContext.actor.actorId,
       actorContext.actionContext.uoaIdentity,
+      deps.personDisplays,
     )
     return createApiResponse(TaskRecordSchema.array().parse(tasks))
   })
@@ -195,7 +198,10 @@ export const registerTaskRoutes = (app: FastifyInstance, deps: RouteDeps): void 
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
 
-    const users = await listAssignableUsers(prisma, actorContext.tenant.organizationId)
+    const users = await listAssignableUsers(prisma,actorContext.tenant.organizationId,async()=>
+      (await listSelectedTeamPeople(prisma,{organizationId:actorContext.tenant.organizationId,
+        teamId:selectedTeamIdOf(actorContext.tenant),identity:actorContext.actionContext.uoaIdentity},
+      deps.uoaIdentityDirectory)).map(person=>({id:person.id,displayName:person.displayName})))
     return createApiResponse(AssignableUserSchema.array().parse(users))
   })
 
@@ -237,6 +243,7 @@ export const registerTaskRoutes = (app: FastifyInstance, deps: RouteDeps): void 
         actorContext.actor.actorId,
         actorContext.actionContext.uoaIdentity,
         selectedTeamIdOf(actorContext.tenant),
+        deps.personDisplays,
         {
           embeddingModel: deps.sharedModelClient?.embeddingModel ?? null,
           mode,
@@ -356,6 +363,7 @@ export const registerTaskRoutes = (app: FastifyInstance, deps: RouteDeps): void 
       await taskVisibilityFor(actorContext),
       actorContext.actor.actorId,
       actorContext.actionContext.uoaIdentity,
+      deps.personDisplays,
     )
     if (!task) {
       sendApiError(reply, 404, 'NOT_FOUND', 'Task not found')

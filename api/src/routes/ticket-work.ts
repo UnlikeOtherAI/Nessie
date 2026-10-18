@@ -66,8 +66,10 @@ export const registerTicketWorkRoutes = (app: FastifyInstance, deps: RouteDeps):
       organizationId: actorContext.tenant.organizationId,
       teamId: selectedTeamIdOf(actorContext.tenant),
       viewerUserId: actorContext.actor.actorId,
-      personNames: organizationPersonNames(prisma, { organizationId: actorContext.tenant.organizationId,
-        uoaIdentity: actorContext.actionContext.uoaIdentity }),
+      personNames: organizationPersonNames(prisma, {
+        organizationId: actorContext.tenant.organizationId,
+        teamId: selectedTeamIdOf(actorContext.tenant),
+        uoaIdentity: actorContext.actionContext.uoaIdentity }, deps.personDisplays),
       // The cancel route below asks the same rule with this request's role.
       isOrganizationAdmin: isAdminActor(actorContext),
     })))
@@ -149,8 +151,10 @@ export const registerTicketWorkRoutes = (app: FastifyInstance, deps: RouteDeps):
       teamId: selectedTeamIdOf(actorContext.tenant),
       organizationId: actorContext.tenant.organizationId,
       viewerUserId: actorContext.actor.actorId,
-      personNames: organizationPersonNames(prisma, { organizationId: actorContext.tenant.organizationId,
-        uoaIdentity: actorContext.actionContext.uoaIdentity }),
+      personNames: organizationPersonNames(prisma, {
+        organizationId: actorContext.tenant.organizationId,
+        teamId: selectedTeamIdOf(actorContext.tenant),
+        uoaIdentity: actorContext.actionContext.uoaIdentity }, deps.personDisplays),
       // The Triggers routes' own gate (`requireOrgAdmin`), asked here so the
       // doorway is offered only to people the create would not refuse.
       viewerCanCreateTriggers: isAdminActor(actorContext),

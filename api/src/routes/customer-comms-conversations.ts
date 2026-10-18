@@ -74,6 +74,7 @@ export const registerCustomerCommsConversationRoutes = (
   // Contact labels read a linked record's name live, under the viewer
   // (contact-identities/identity-model.md §3), through a minute-long cache.
   const contacts = createContactServiceDeps({
+    personDisplays:deps.personDisplays,
     prisma,
     encryptionKeyRing: deps.encryptionKeyRing,
     deepCrm: deepCrmConnectionFor(deps),
