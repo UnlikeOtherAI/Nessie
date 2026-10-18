@@ -91,6 +91,7 @@ export const returnScheduledNewsletterToDraft = async (
       recipientCount: 0,
       scheduledFor: null,
       sendContext: Prisma.DbNull,
+      sendActorContext: Prisma.DbNull,
       sentByUserId: null,
       status: 'draft',
     },

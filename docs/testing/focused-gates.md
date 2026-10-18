@@ -434,3 +434,5 @@ the existing coding-session route journey; run them after agent visibility or
 coding-session attribution changes.
 
 - Calls original authority, canonical people and content-free ringing use `test:calls` on `@nessie/team-admin`, `@nessie/api`, `@nessie/worker` and `@nessie/admin`; run the local headless `test:e2e:calls` journey for presentation changes. See [Calls verification](calls.md).
+
+The newsletter gate also includes `worker/test/db/newsletter-source-authority.test.ts`: zero-copy UOA campaign/source custody, immutable admitted source, subscriber re-authorization window fencing and canonical contact lookup. Run `test:newsletter` on `@nessie/team-admin`, `@nessie/worker` and `@nessie/api` with the isolated migrated database after changing these paths.

@@ -1,4 +1,5 @@
 import { Prisma, type PrismaClient } from '@prisma/client'
+import { captureSavedActorAuthority } from '@nessie/runtime'
 import { enqueueQueueJob } from '@nessie/db'
 import {
   NEWSLETTER_SEND_TOPIC,
@@ -7,6 +8,7 @@ import {
   type NewsletterSendContext,
   type NewsletterSendJob,
   type NewsletterSetupStep,
+  type AuthorizedActionContext,
 } from '@nessie/schemas'
 
 import {
@@ -91,6 +93,7 @@ export const requireNewsletterAdmissible = async (
 }
 
 export type NewsletterAdmission = {
+  actorContext?: AuthorizedActionContext
   campaignId: string
   /** The revision `sendContext` was built from: its link table is that email's. */
   contentRevision: number
@@ -112,10 +115,19 @@ export const admitNewsletterCampaign = async (
       contentRevision: campaign.contentRevision,
     })
   }
+  const authorization = input.actorContext
+    ? await captureSavedActorAuthority(tx, scope, input.actorContext) : null
+  const organization = await tx.organization.findUnique({ where: { id: scope.organizationId },
+    select: { externalOrgId: true } })
+  if (authorization && authorization.decision.status !== 'allowed'
+    || organization?.externalOrgId && !authorization?.origin) {
+    throw new NewsletterError('NEWSLETTER_NOT_READY', 'The campaign is not ready to send')
+  }
   const admitted = await tx.newsletterCampaign.update({
     where: { id: campaign.id },
     data: {
       sendContext: input.sendContext as unknown as Prisma.InputJsonValue,
+      sendActorContext: authorization?.origin ?? Prisma.DbNull,
       sentByUserId: scope.userId,
       ...(input.scheduleAt
         ? { scheduledFor: input.scheduleAt, status: 'scheduled' }
@@ -150,7 +162,8 @@ export const unscheduleNewsletterCampaign = async (
   await resetNewsletterAudience(tx, campaign.id)
   return newsletterCampaignView(await tx.newsletterCampaign.update({
     where: { id: campaign.id },
-    data: { scheduledFor: null, sendContext: Prisma.DbNull, sentByUserId: null, status: 'draft' },
+    data: { scheduledFor: null, sendContext: Prisma.DbNull, sendActorContext: Prisma.DbNull,
+      sentByUserId: null, status: 'draft' },
     include: newsletterCampaignInclude,
   }))
 })

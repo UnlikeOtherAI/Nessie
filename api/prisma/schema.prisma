@@ -14248,6 +14248,8 @@ model EmailMessageChunk {
 /// The people are the CRM's: a campaign names a list, and its recipients are
 /// the delivery record of who it was sent to.
 model NewsletterCampaign {
+  /// Original source references only; legacy bound rows need an explicit new authorization.
+  sendActorContext Json? @map("send_actor_context") @db.JsonB
   id                 String    @id @default(uuid()) @db.Uuid
   organizationId     String    @map("organization_id") @db.Uuid
   teamId             String    @map("team_id") @db.Uuid
@@ -14592,6 +14594,8 @@ model NewsletterSignup {
 /// Per-member choice inside exactly one team. A local user id is a stable
 /// product reference, never a second UOA profile or membership authority.
 model NewsletterSubscriberAlertPreference {
+  /// Original source references only; legacy bound rows need an explicit new authorization.
+  actorContext Json? @map("actor_context") @db.JsonB
   id             String   @id @default(uuid()) @db.Uuid
   organizationId String   @map("organization_id") @db.Uuid
   teamId         String   @map("team_id") @db.Uuid

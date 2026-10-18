@@ -130,6 +130,7 @@ export const admitCampaign = async (
     apiOrigin: input.apiOrigin, campaign, language: input.language,
   })
   const admitted = await admitNewsletterCampaign(deps.prisma, scope, {
+    actorContext: actor,
     campaignId: campaign.id,
     contentRevision: campaign.contentRevision,
     scheduleAt: input.scheduleAt,
