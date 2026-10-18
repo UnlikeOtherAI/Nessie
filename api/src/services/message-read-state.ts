@@ -1,3 +1,4 @@
+import { resolveOriginalReaderEntitlements } from './original-reader-authority.js'
 import { Prisma } from '@prisma/client'
 import type { ChannelSystemType, PrismaClient, Thread } from '@prisma/client'
 import {
@@ -9,7 +10,7 @@ import {
   resolveCommsActivityRoomAccess,
   canReadAgentMailbox,
 } from '@nessie/runtime'
-import type { UoaSessionIdentity } from '@nessie/schemas'
+import type { AuthorizedActionContext, UoaSessionIdentity } from '@nessie/schemas'
 import { buildViewerThreadWhere } from '@nessie/team-admin'
 import { channelInTeamWhere } from '@nessie/db'
 import { canReadDashboardConversation } from '@nessie/dashboard'
@@ -38,7 +39,8 @@ export const findThreadForUser = async (
   /** The selected team: a thread of another team's room is not found. */
   teamId: string,
   uoaIdentity?: UoaSessionIdentity,
-  uoaTeamRoles?: Record<string, string>,
+  _uoaTeamRoles?: Record<string, string>,
+  sourceActor?: AuthorizedActionContext,
 ): Promise<
   (Thread & {
     channel: {
@@ -82,11 +84,12 @@ export const findThreadForUser = async (
     },
   })
   if (thread?.channel.systemChannelType === 'client_channel' && !(await resolveCommsActivityRoomAccess(prisma, {
-    channelId: thread.channel.id, organizationId, teamId, userId, uoaIdentity, uoaTeamRoles,
-  }))) return null
+    channelId: thread.channel.id, organizationId, teamId, userId, uoaIdentity,
+  }, (_db, scope) => resolveOriginalReaderEntitlements(prisma, { ...scope, teamId }, sourceActor)))) return null
   const mailboxId = thread?.emailConversation?.mailboxId
     ?? (thread?.channel.systemChannelType === 'agent_email' ? thread.channel.agentMailbox?.id : null)
-  if (mailboxId && !await canReadAgentMailbox(prisma, { mailboxId, organizationId, teamId, userId })) return null
+  if (mailboxId && !await canReadAgentMailbox(prisma, { mailboxId, organizationId, teamId, userId, uoaIdentity },
+    { actorContext: sourceActor })) return null
   if (thread?.channel.dashboardId && !(await canReadDashboardConversation(prisma, {
     dashboardId: thread.channel.dashboardId, userId, organizationId, teamId,
   }))) return null

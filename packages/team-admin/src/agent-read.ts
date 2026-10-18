@@ -1,5 +1,5 @@
 import type { PrismaClient } from '@prisma/client'
-import type { AgentConfigProjectionRecord, AgentRecord } from '@nessie/schemas'
+import type { AgentConfigProjectionRecord, AgentRecord, AuthorizedActionContext } from '@nessie/schemas'
 
 import { findEntitledAgent, type AgentEntitlementScope } from './agent-list.js'
 
@@ -71,6 +71,7 @@ export const readAgentRecordForActor = async (
   prisma: PrismaClient,
   input: {
     agentId: string
+    sourceActor?: AuthorizedActionContext
     /** Organisation owner or admin standing, re-read live by the caller. */
     isOrganizationAdmin: boolean
     organizationId: string
@@ -81,7 +82,7 @@ export const readAgentRecordForActor = async (
 ): Promise<AgentReadResult | null> => {
   const scope: AgentEntitlementScope = {
     // A global agent is reachable to read, and answers config-only below.
-    includeSystemManaged: true,
+    sourceActor: input.sourceActor, includeSystemManaged: true,
     includeUnbound: input.isOrganizationAdmin,
     organizationId: input.organizationId,
     teamId: input.teamId,

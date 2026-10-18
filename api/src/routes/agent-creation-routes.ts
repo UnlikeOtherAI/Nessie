@@ -160,7 +160,7 @@ export const registerAgentCreationRoutes = (
         ? await createExecutorAgentRecord(prisma, createInput, {
           organizationId: actorContext.tenant.organizationId, teamId: actorContext.tenant.teamId,
           userId: actorContext.actor.actorId, uoaIdentity: actorContext.actionContext.uoaIdentity,
-        }, body.executorModelSelection, deps.config)
+        }, body.executorModelSelection, deps.config, { humanAuthority: deps.humanAuthority })
         : await createAgentRecord(prisma, createInput)
     } catch (error) {
       if (error instanceof LocalInferenceBindingError) {

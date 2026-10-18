@@ -20,7 +20,7 @@ databaseTest('reviewed UOA cutover is redacted, scope bound, idempotent and pres
     await prisma.teamMember.create({ data: { teamId: team.id, userId: user.id, role: 'admin' } })
     const grant = await prisma.projectMember.create({ data: { projectId: project.id, userId: user.id, role: 'admin' } })
     const agent = await prisma.agent.create({ data: { name: 'Product agent', organizationId: organization.id,
-      teamId: team.id } })
+      teamId: team.id, ownerUserId: user.id, visibility: 'private' } })
     const approval = await prisma.approvalRequest.create({ data: { organizationId: organization.id,
       teamId: team.id, agentId: agent.id, requesterId: agent.id, action: 'deepcrm.tool.continue', reason: 'Decide',
       continuationToken: randomUUID(), expiresAt: new Date(Date.now() + 60_000),
@@ -42,6 +42,15 @@ databaseTest('reviewed UOA cutover is redacted, scope bound, idempotent and pres
       projectId: project.id, type: 'dm', label: 'Product bot',
       dmKey: sharedAgentDmKey({ organizationId: organization.id, teamId: team.id, userId: user.id, agentId: randomUUID() }),
       members: { create: { userId: user.id } } } })
+    const thread = await prisma.thread.create({ data: { channelId: direct.id } })
+    const missed = await prisma.message.create({ data: { threadId: thread.id, role: 'assistant',
+      content: 'Missed call from Private person', metadata: { kind: 'call_missed' } } })
+    const callId = randomUUID()
+    const incoming = await prisma.realtimeEvent.create({ data: { organizationId: organization.id,
+      channelId: direct.id, eventType: 'call.incoming', payload: { type: 'event', event: 'call.incoming',
+        ts: '2026-10-18T00:00:00.000Z', data: { callId, channelId: direct.id, revision: 1,
+          caller: { id: user.id, displayName: 'Private person', avatarUrl: 'https://private.test/avatar' },
+          channelName: 'Private people', meetingUri: 'https://private.test/meeting', expiresAt: 'old-ring-time' } } } })
     const scope = { organizationIds: [organization.id] }
     const report = await inventoryUoaAuthority(prisma, scope)
     assert.deepEqual(report.conflicts, [])
@@ -56,6 +65,12 @@ databaseTest('reviewed UOA cutover is redacted, scope bound, idempotent and pres
     await assert.rejects(applyUoaAuthorityCutover(prisma, scope, report.digest), /UOA_READERS_NOT_READY/)
     await assert.rejects(applyUoaAuthorityCutover(prisma, scope, '0'.repeat(64), { readerVersion: 1 }), /INVENTORY_CHANGED/)
     const result = await applyUoaAuthorityCutover(prisma, scope, report.digest, { readerVersion: 1 })
+    assert.equal(result.counts.callEventsNormalized, 1)
+    assert.equal(result.counts.missedCallLabelsNormalized, 1)
+    assert.equal((await prisma.message.findUniqueOrThrow({ where: { id: missed.id } })).content, 'Missed call')
+    assert.deepEqual((await prisma.realtimeEvent.findUniqueOrThrow({ where: { id: incoming.id } })).payload,
+      { type: 'event', event: 'call.incoming', ts: '2026-10-18T00:00:00.000Z',
+        data: { callId, channelId: direct.id, revision: 1 } })
     assert.equal(result.counts.projectGrantsPreserved, 1)
     assert.equal(result.counts.directMessagesNormalized, 3)
     assert.equal(result.counts.deepCrmApprovalLabelsCleared, 1)
@@ -70,8 +85,14 @@ databaseTest('reviewed UOA cutover is redacted, scope bound, idempotent and pres
       userId: user.id } }), 4)
     assert.equal((await prisma.user.findUniqueOrThrow({ where: { id: user.id } })).displayName, null)
     assert.equal((await prisma.projectMember.findUniqueOrThrow({ where: { id: grant.id } })).role, 'admin')
+    assert.equal((await prisma.agent.findUniqueOrThrow({ where: { id: agent.id } })).ownerUserId, user.id)
     const after = await inventoryUoaAuthority(prisma, scope)
-    assert.equal(after.teamReferences[0].hasRole, false)
+    assert.deepEqual(after.teamReferences, [])
+    assert.deepEqual(after.tenancyReferences, [])
+    assert.equal(result.counts.organisationMembershipCopiesRemoved, 1)
+    assert.equal(result.counts.teamMembershipCopiesRemoved, 1)
+    assert.equal(await prisma.organizationMember.count({ where: { organizationId: organization.id } }), 0)
+    assert.equal(await prisma.teamMember.count({ where: { teamId: team.id } }), 0)
     assert.deepEqual(after.principals[0].ownedFieldsPresent, [])
     const repeated = await applyUoaAuthorityCutover(prisma, scope, after.digest, { readerVersion: 1 })
     assert.equal(repeated.beforeDigest, repeated.afterDigest)

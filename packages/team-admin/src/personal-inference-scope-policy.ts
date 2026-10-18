@@ -1,15 +1,18 @@
 import type { Prisma, PrismaClient } from '@prisma/client'
 import { LOCAL_INFERENCE_ENABLED_SETTING_KEY, resolveLiveEntitlementDecision,
-  resolveScopedSetting } from '@nessie/runtime'
+  resolveScopedSetting, liveEntitlementsMatchReader, type LiveEntitlements } from '@nessie/runtime'
 
 /** A saved executor source remains bound to the selected team's live policy generation. */
 export const personalInferenceScopePolicyRefusal = async (prisma: PrismaClient | Prisma.TransactionClient,
-  input: { organizationId: string; teamId: string; ownerUserId: string; policyVersion: number },
+  input: { organizationId: string; teamId: string; ownerUserId: string;
+    policyVersion: number; entitlements?: LiveEntitlements },
 ): Promise<string | null> => {
   const [policy, entitlement, version] = await Promise.all([
     resolveScopedSetting<boolean>(prisma, { organizationId: input.organizationId,
       teamId: input.teamId, userId: input.ownerUserId }, LOCAL_INFERENCE_ENABLED_SETTING_KEY),
-    resolveLiveEntitlementDecision(prisma, { allowStoredIdentity: true,
+    input.entitlements ? Promise.resolve(liveEntitlementsMatchReader(input.entitlements, input.organizationId,
+      input.ownerUserId, input.teamId)
+      ? { status: 'allowed' as const } : { status: 'denied' as const }) : resolveLiveEntitlementDecision(prisma, {
       organizationId: input.organizationId, userId: input.ownerUserId }),
     prisma.localInferencePolicyVersion.findUnique({ where: { organizationId: input.organizationId },
       select: { version: true } }),

@@ -3,8 +3,9 @@
 UOA-bound local users, organizations and teams are stable references. Their
 email, display name, avatar, pronouns and hierarchy labels are nullable and must
 not be written by login, refresh, switch or upstream mutations. Organization
-membership rows can retain product tenancy foreign keys with null role/status;
-team references carry no local membership role. Product project/channel grants,
+and team memberships exist only in unbound local mode. Reviewed cleanup removes
+old bound membership copies after product custody and owner foreign keys have
+been migrated to stable user references. Product project/channel grants,
 projects, history and identifiers remain intact.
 
 Local-provider accounts and the unbound local organization retain their own
@@ -57,7 +58,8 @@ a read-only repeatable-read transaction and make no mappings or data changes.
 
 `--apply --reviewed-digest=<digest>` requires an unchanged reviewed inventory and
 no conflicts in a serializable transaction. It clears owned profile/hierarchy
-fields and local UOA role/status copies, removes known copied roster keys from
+fields and deletes local UOA organisation/team membership copies, removes known
+copied roster keys from
 first-party account-link metadata, and verifies project/channel grant IDs remain
 unchanged. Missing bindings, flattened hierarchy, local credentials on a UOA
 principal and mismatched product subjects stop the whole transaction. Repeated
@@ -100,3 +102,17 @@ must not share an import-time identity cache or admission receipts. Display data
 remains separate from the receipt consumed for authorization.
 
 Board editing in bound organizations requires exact live selected-team entitlement facts. `canActorEditProjectBoards` consumes the actual actor’s process-local receipt; a role boolean or local organization membership projection cannot authorize it. Local mode checks active unbound membership before the same product project grant.
+
+Reviewed history cleanup also inventories bound call realtime event IDs and copied
+field presence, without their values. Incoming signals keep their original IDs,
+scopes, timestamps and call/channel/revision references; updated signals lose only
+the provider meeting URI. Structurally marked missed-call messages become the
+generic product notice `Missed call`, preserving their IDs, metadata and history.
+Malformed call event references stop apply for review. The reader-version gate
+remains closed while the complete integration is being verified.
+
+The dry-run report also names remaining foreign keys to local membership tables.
+Any such dependency blocks apply until the corresponding stable-principal
+migration has landed. Cleanup preserves private-agent owners, personal machine
+custody, product grants and stable user/org/team IDs; it does not translate a
+missing canonical membership into a local reference row.

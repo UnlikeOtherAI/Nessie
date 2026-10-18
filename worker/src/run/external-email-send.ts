@@ -47,7 +47,8 @@ export const resumeExternalEmailReply = async (
   const mailbox = await loadAgentMailboxForRun(deps.prisma, {
     agentId: context.agent.id, organizationId: context.channel.organizationId,
     teamId: context.channel.owningTeamId ?? context.channel.teamId, userId: binding.principalUserId,
-    uoaIdentity: payload.actorContext.actionContext.uoaIdentity,
+    uoaIdentity: payload.actorContext.actionContext.uoaIdentity, actorContext: payload.actorContext,
+      assuranceResolver: deps.uoaAssuranceResolver,
   })
   if (!mailbox || mailbox.id !== binding.mailboxId || !mailbox.canSend) throw new Error('Mailbox sending was revoked.')
   const sendKey = `${approval.runId}:${approval.toolCallId}`
@@ -69,8 +70,10 @@ export const resumeExternalEmailReply = async (
         approvalInput)) throw new Error('Email send policy or approval was revoked.')
   } else if (!approval.proofConsumedAt) throw new Error('The queued email has no consumed approval proof.')
   try {
-    await queueHostedEmailSend(deps.prisma, { mailbox, organizationId: context.channel.organizationId,
+    await queueHostedEmailSend(deps.prisma, { humanAuthorityAdmission: deps.humanAuthorityAdmission, mailbox,
+      organizationId: context.channel.organizationId,
       runId: context.run.id, uoaIdentity: payload.actorContext.actionContext.uoaIdentity,
+        actorContext: payload.actorContext,
         capability: { args, sendKey, approval: { id: proof.approvalId,
         proof: proof.approvalProof, continuationRunId: context.run.id,
           consumed: Boolean(approval.proofConsumedAt) } } })

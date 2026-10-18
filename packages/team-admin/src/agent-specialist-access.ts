@@ -1,6 +1,6 @@
 import type { Agent, Prisma, PrismaClient } from '@prisma/client'
 import { agentInSelectedTeamWhere, buildAgentVisibilityWhere, buildVisibleAgentWhere } from '@nessie/db'
-import { resolveAgentEditAuthority, resolveLiveEntitlements } from '@nessie/runtime'
+import { resolveAgentEditAuthority, resolveLiveEntitlements, liveEntitlementsMatchReader, type LiveEntitlements } from '@nessie/runtime'
 import { AuthorizedActionContextSchema, isAdminRole, type AuthorizedActionContext } from '@nessie/schemas'
 
 export class AgentSpecialistError extends Error {
@@ -12,7 +12,7 @@ export class AgentSpecialistError extends Error {
 
 export const resolveSpecialistViewer = async (
   prisma: PrismaClient | Prisma.TransactionClient,
-  context: AuthorizedActionContext,
+  context: AuthorizedActionContext, liveEntitlements?: LiveEntitlements,
 ) => {
   if (context.actor.actorType !== 'user') {
     throw new AgentSpecialistError('SPECIALIST_HUMAN_REQUIRED', 'A specialist team requires an authorized person.')
@@ -22,7 +22,10 @@ export const resolveSpecialistViewer = async (
     userId: context.actor.actorId,
     ...(context.actionContext.uoaIdentity ? { uoaIdentity: context.actionContext.uoaIdentity } : {}),
   }
-  const entitlements = await resolveLiveEntitlements(prisma, actor)
+  const entitlements = liveEntitlements
+    ? liveEntitlementsMatchReader(liveEntitlements, actor.organizationId, actor.userId, context.tenant.teamId)
+      ? liveEntitlements : { kind: 'denied' as const }
+    : await resolveLiveEntitlements(prisma, actor)
   if (entitlements.kind === 'denied') {
     throw new AgentSpecialistError('SPECIALIST_ACCESS_DENIED', 'Your organization access could not be verified.')
   }
@@ -44,7 +47,7 @@ export const resolveSpecialistViewer = async (
       : [buildVisibleAgentWhere(scope)],
   }
   return {
-    actor, entitlements, teamId, where,
+    actor, entitlements, teamId, where, isOrganizationAdmin: isAdminRole(role),
     canEdit: async (agent: Agent) => (await resolveAgentEditAuthority(prisma, actor, agent, entitlements)).canEdit,
   }
 }

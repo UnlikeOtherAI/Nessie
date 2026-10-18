@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { HumanAuthorizationOriginSchema } from './access-context.js'
 import { EmailAttachmentIdsSchema } from './email-attachments.js'
 import { MESSAGE_ATTACHMENT_LIMIT } from './messaging.js'
 
@@ -11,6 +12,7 @@ export const RequestedHostedEmailArgsSchema = z.object({
 
 /** Never accepted from model arguments; only the authorizer or external bridge constructs this binding. */
 export const HostedEmailSourceBindingSchema = z.object({
+    authorizerOrigin: HumanAuthorizationOriginSchema.optional(),
     scope: z.enum(['agent_send', 'external_draft']), requireAdmission: z.boolean(),
     version: z.literal(1), mailboxId: z.string().uuid(), conversationId: z.string().uuid().nullable(),
     principalUserId: z.string().uuid(), sourceMessageId: z.string().uuid().nullable(),

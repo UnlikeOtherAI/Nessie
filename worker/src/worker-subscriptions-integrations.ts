@@ -325,6 +325,7 @@ if (agentMailReadiness.ready) {
         recordUsage: (invocations, attribution) => recordInferenceUsage(prisma, { attribution, invocations }),
       }) : undefined
   const agentEmailDeps: AgentEmailJobDeps = {
+    humanAuthorityAdmission: deps.humanAuthorityAdmission,
     config: agentMailReadiness.config,
     modelClient,
     decisionClient,

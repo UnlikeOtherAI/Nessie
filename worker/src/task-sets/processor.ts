@@ -1,3 +1,4 @@
+import { readRunAuthorityOrigin } from '@nessie/db'
 import { createWorkerHumanAuthority } from '../run/human-authority.js'
 import type { TaskSet, TaskSetAttempt, TaskSetItem } from '@prisma/client'
 import { isDeepStrictEqual } from 'node:util'
@@ -97,6 +98,9 @@ export const processTaskSetItem = async (
   await assertAuthority()
   await assertTaskSetActor(deps.prisma, actorContext)
   const context = await buildTaskSetRunContext(deps, claim)
+  context.originalHumanActor = await readRunAuthorityOrigin(deps.prisma, {
+    runId: context.run.id, organizationId: set.organizationId,
+  }) ?? undefined
   context.assertHumanAuthority = assertAuthority
   const processor = TaskSetProcessorSchema.parse(set.processor)
   const dependencies = await deps.prisma.taskSetItem.findMany({

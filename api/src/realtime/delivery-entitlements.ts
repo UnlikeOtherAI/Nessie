@@ -155,13 +155,13 @@ export const createRealtimeDeliveryEntitlements = (
       uoaMembershipVerified: Boolean(input.uoaIdentity) })
   },
   canAccessOrganizationEvent: async (input) => await admitted(input) &&
-    (await prisma.organizationMember.count({
+    (Boolean(input.uoaIdentity) || (await prisma.organizationMember.count({
       where: {
         deactivatedAt: null,
         organizationId: input.organizationId,
         userId: input.userId,
       },
-    })) > 0,
+    })) > 0),
   canAccessTeamEvent: async (input) => {
     if (!input.selectedTeamId || input.teamId !== input.selectedTeamId) return false
     if (!await admitted(input)) return false

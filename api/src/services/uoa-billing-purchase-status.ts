@@ -13,7 +13,7 @@ import {
 import { parseBillingCreditPurchaseStatusV1 } from './uoa-billing-protocol.js'
 import { parseUoaBillingHostedRedirect } from './uoa-billing-redirect.js'
 
-type BillingPurchaseStatusPrisma = Pick<PrismaClient, 'productAccountLink' | 'team'>
+type BillingPurchaseStatusPrisma = Pick<PrismaClient, 'user' | 'team'>
 
 export const getUoaBillingCreditPurchaseStatus = async (
   prisma: BillingPurchaseStatusPrisma,

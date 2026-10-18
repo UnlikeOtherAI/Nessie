@@ -170,7 +170,7 @@ export const prepareRunExecution = async (
         teamId: context.channel.owningTeamId ?? payload.actorContext.tenant.teamId ?? null,
         userId: context.run.principalUserId ?? payload.actorContext.actionContext.effectiveUserId
           ?? (payload.actorContext.actor.actorType === 'user' ? payload.actorContext.actor.actorId : null),
-        uoaIdentity: payload.actorContext.actionContext.uoaIdentity,
+        uoaIdentity: payload.actorContext.actionContext.uoaIdentity, actorContext: payload.actorContext,
         consumedSources: context.consumedSources,
         conversationId: context.emailConversationId,
         mailboxId: context.emailMailboxId,

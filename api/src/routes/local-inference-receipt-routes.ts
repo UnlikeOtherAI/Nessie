@@ -27,6 +27,7 @@ export const registerLocalInferenceReceiptRoutes = (app: FastifyInstance, deps: 
     if (!parsed.success) return unavailable()
     // The typed recovery receipt authenticates only the original result scope. It is never submitted as an outcome.
     const daemon = await authenticateLocalInferenceDaemonEnvelope(deps.prisma, { config: deps.config,
+      humanAuthority: deps.humanAuthority,
       encryptionKeyRing: deps.encryptionKeyRing, body: parsed.data.receipt, envelope: parsed.data.envelope,
       purpose: 'result' })
     const authority = daemon?.authorization.personalAuthority
@@ -48,7 +49,7 @@ export const registerLocalInferenceReceiptRoutes = (app: FastifyInstance, deps: 
       if (!parsed.success) return unavailable()
       const body = 'receipt' in parsed.data ? parsed.data.receipt : parsed.data.termination
       const daemon = await authenticateLocalInferenceDaemonEnvelope(deps.prisma, {
-        config: deps.config, encryptionKeyRing: deps.encryptionKeyRing,
+        config: deps.config, humanAuthority: deps.humanAuthority, encryptionKeyRing: deps.encryptionKeyRing,
         body, envelope: parsed.data.envelope, purpose,
       })
       const authority = daemon?.authorization.personalAuthority

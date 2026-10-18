@@ -32,6 +32,7 @@ export const readTicketAuthorizerPeople = async (
       { assuranceResolver: admission.assuranceResolver })
     const people = new Map<string, { displayName: string | null; organizationRole: string }>()
     const cursors = new Set<string>()
+    const seenSubjects = new Set<string>()
     let cursor: string | undefined
     for (let pageNumber = 0; pageNumber < 50; pageNumber++) {
       const authority = await consumePrivateTicketOwnerGrant(prisma, trigger.ownerGrant, {
@@ -42,8 +43,13 @@ export const readTicketAuthorizerPeople = async (
         authority.status === 'denied' ? 'denied' : 'unavailable')
       const page = await listTeamMembers(target, { status: 'ACTIVE', limit: 100, ...(cursor ? { cursor } : {}) }, deps)
       for (const member of page.items) {
-        if (people.has(member.uoaSub) || !member.orgRole
-          || !['owner', 'admin', 'member', 'viewer'].includes(member.orgRole)) {
+        if (seenSubjects.has(member.uoaSub)) throw new HumanAuthorityDeferredError('unavailable')
+        seenSubjects.add(member.uoaSub)
+        if (member.orgRole === null) {
+          if (member.uoaSub === origin.uoaIdentity.subject) throw new HumanAuthorityDeferredError('denied')
+          continue
+        }
+        if (!member.orgRole || !['owner', 'admin', 'member'].includes(member.orgRole)) {
           throw new HumanAuthorityDeferredError('unavailable')
         }
         people.set(member.uoaSub, { displayName: member.displayName ?? null, organizationRole: member.orgRole })

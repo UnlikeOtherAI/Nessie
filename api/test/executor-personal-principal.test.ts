@@ -37,10 +37,12 @@ test('only local mode uses the shared trust-scoped public-origin fallback', () =
 const principalFixture = (uoaSub: string | null, boundTeam: boolean) => {
   let membershipReads = 0
   const prisma = {
-    executor: { findFirst: async () => ({ activeConnectionEpoch: 1n, organizationId: orgId,
+    $transaction: async () => { throw new Error('Fixture uses read-only client only') },
+    $queryRaw: async () => [],
+    executor: { findFirst: async () => ({ activeConnectionEpoch: 1n, machinePublicKey: null, organizationId: orgId,
       pairingOwnerUserId: userId, pairingTeamId: teamId }) },
     organization: { findUnique: async () => ({ externalOrgId: null }) },
-    user: { findUnique: async () => ({ uoaSub }) },
+    user: { findUnique: async () => ({ uoaSub, tokenVersion: 0 }) },
     team: { findFirst: async () => ({ externalOrgId: boundTeam ? 'uoa-org' : null,
       externalTeamId: boundTeam ? 'uoa-team' : null }) },
     teamMember: { findFirst: async () => { membershipReads += 1; return { userId } } },
@@ -64,5 +66,5 @@ test('a bound team never falls back to mirror membership, while genuinely unboun
   const unbound = principalFixture(null, false)
   const principal = await resolveExecutorPersonalPrincipal(unbound.prisma, input)
   assert.equal(principal.ownerSubject, `local:${userId}`)
-  assert.equal(unbound.reads(), 1)
+  assert.equal(unbound.reads(), 2)
 })

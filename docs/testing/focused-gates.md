@@ -91,6 +91,13 @@ Browser team-entry handoffs preserve the selected named-cookie sign-in across or
 Mail processing, attachments, sender inboxes, Clients composition and Gmail Send recovery
 follow the [mail verification checklist](../standards/testing.md#mail-verification),
 which retains their focused Turbo gates and local headless journeys.
+Original hosted-mail authority is covered by `test:agent-email-processing` and
+`test:agent-email-external` on the worker, `test:agent-email-identity` on team-admin,
+and `test:agent-email` on the API. Runtime `test:enterprise-sso` also verifies the
+canonical self-profile boundary. Export a migrated isolated `DATABASE_URL` for
+all Turbo runs; the processing gate includes pending-work retention when the
+original UOA credential is unavailable.
+
 Customer-answer recovery and ordinary restart context fences share the API/worker
 `test:clients-questions` gate in [support verification](clients-questions.md).
 
@@ -408,6 +415,9 @@ Immutable run-source admission uses `test:run-authority` on `@nessie/schemas`,
 `DATABASE_URL` and bounded concurrency. It covers first-enqueue capture,
 wrong-organization refusal, queue retention, database immutability, legacy bound
 holds, continuation source restoration and worker rejection of replacement proofs.
+
+- Original personal-inference UOA custody, editor/host/run separation and transaction admission use the server `test:personal-inference` filters on team-admin, API and worker with an isolated migrated database; see [original proof verification](executor-personal-inference.md#original-uoa-proof-admission). Native executor filters remain separate.
+
 DeepCRM approval identity projections use `DATABASE_URL=… pnpm exec turbo run test:deepcrm-display --filter=@nessie/api --filter=@nessie/worker --filter=@nessie/admin --filter=@nessie/team-admin`.
 The gate covers original request display scope, missing/outage cases, real
 PostgreSQL reviewed snapshot cleanup, worker approval persistence/continuation,
@@ -433,3 +443,8 @@ organisation/team membership copies, rejects serialized and revoked authority,
 and asserts no HTTP under the creation transaction.
 
 - Calls original authority, canonical people and content-free ringing use `test:calls` on `@nessie/team-admin`, `@nessie/api`, `@nessie/worker` and `@nessie/admin`; run the local headless `test:e2e:calls` journey for presentation changes. See [Calls verification](calls.md).
+The agent-owner source gate also covers the ordinary list predicate and real
+zero-mirror private-agent list/detail/pagination, including serialized and revoked
+custody. The API SSO context-reader gate includes canonical owner projection and
+the existing coding-session route journey; run them after agent visibility or
+coding-session attribution changes.

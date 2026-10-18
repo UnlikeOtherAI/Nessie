@@ -9,13 +9,14 @@ const settings = { authBaseUrl: 'https://uoa.example.test', sourceDomain: 'nessi
   configUrl: 'https://nessie.example.test/config', clientSecret: 'fixture-secret', kid: 'fixture-key',
   privateKeyPem: pair.privateKey.export({ type: 'pkcs1', format: 'pem' }).toString() }
 const identity = { subject: 'current-person', organizationId: 'global-org',
-  teamId: 'old-selected-team', tokenVersion: 4 }
+  teamId: 'selected-team', tokenVersion: 4, assuranceCredentialId: crypto.randomUUID() }
 const input = { organizationId: 'global-org', teamId: 'selected-team', identity }
 const row = { teamId: input.teamId, orgId: input.organizationId,
   name: 'Display name differs', slug: 'authoritative-team',
   orgName: 'Shared organisation', orgSlug: 'global-org-label' }
 const org = { org_id: input.organizationId, teams: [input.teamId], team_directory: [row] }
 const transport = (payload: unknown, status = 200) => ({ settings,
+  assuranceResolver: async () => 'confidential-original-reference',
   resolveHost: async () => ['8.8.8.8'] as never,
   fetchImpl: (async (url: URL | string, init?: RequestInit) => {
     const target = new URL(url)
@@ -60,7 +61,11 @@ test('no subject or mismatched organisation never issues a directory request', a
     ...input, identity: { ...identity, tokenVersion: null },
   }, deps), null)
   assert.equal(await resolveUoaMailboxTeamAddress({ ...input, organizationId: 'another-org' }, deps), null)
+  assert.equal(await resolveUoaMailboxTeamAddress({ ...input,
+    identity: { ...identity, assuranceCredentialId: undefined },
+  }, deps), null)
   assert.equal(await resolveUoaMailboxTeamAddress(input, { settings: null }), null)
+  assert.equal(await resolveUoaMailboxTeamAddress({ ...input, teamId: 'sibling-team' }, deps), null)
 })
 
 test('upstream credential or membership refusals never fall back; outages remain retryable', async () => {

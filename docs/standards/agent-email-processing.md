@@ -107,3 +107,24 @@ live-model language comprehension or SES provider delivery.
 Known-unsubmitted sends and queued inference source checks retain their durable work during a temporary UOA outage. They prepare live authority before locks, consume the short-lived opaque receipt, and raise a delayed queue retry on authority unavailability or expiry. A real denial still revokes admission. Frozen replies pin the original non-Spam message for RFC threading as well as recipients; newer mail cannot replace that source.
 
 Retention tombstones immediately refuse attachment downloads. Agent attachment reads additionally refuse Spam and capture the canonical message version/hash for the next provider boundary. Oversize display stubs carry a platform-created RFC identifier bound to the exact SES receipt and mailbox; restoration and processing recognize this structural marker and never embed its placeholder text.
+
+### Original UOA authorizer
+
+Bound mailbox processing prepares the consent's captured UOA credential outside
+database locks and consumes that exact proof before each provider use. Frozen
+reviewed sends retain the same stable authorizer references in their existing
+source binding; delivery never adopts a later login. Missing legacy proof needs
+reauthorization. An unavailable authority check preserves the message, cursor,
+queue wake and pending state without consuming the provider retry budget.
+
+The Personal Assistant sender name is read from the canonical self profile using
+the app-owned resolver. Its stable routing assignment remains product data; the
+name is never a durable mailbox profile or an organisation roster fallback.
+Approval pinning consumes the admitted original author when that person is the
+steward; a different steward must appear in the same live selected-team audience.
+Local organisation membership rows cannot supply bound-account approval authority.
+
+Mailbox creation, settings changes and retirement consume the admitted actor and
+current product management access in the write transaction. These checks use
+prepared canonical facts and same-transaction custody, with no HTTP under locks.
+PA settings never persist a replacement for the canonical sender name.

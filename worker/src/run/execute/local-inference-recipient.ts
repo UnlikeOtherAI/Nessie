@@ -31,8 +31,8 @@ export const localInferenceRecipientIsAuthorized = (
 
 /**
  * Resolve the custodian's entitlement afresh for every provider call. The
- * stored identity path still validates the UOA subject and epoch; a timeout or
- * denial is not a stale allow for local prompt delivery.
+ * original run proof remains independent of the host and binding editor. A
+ * timeout or denial never becomes permission to deliver private input.
  */
 export const authorizeLocalInferenceRecipient = async (
   deps: ExecutionDependencies,
@@ -40,18 +40,22 @@ export const authorizeLocalInferenceRecipient = async (
 ): Promise<boolean> => {
   const { ownerUserId } = runLocalInferenceScope(context)
   if (!ownerUserId) return false
-  const decision = await resolveLiveEntitlementDecision(deps.prisma, {
-    allowStoredIdentity: true,
-    organizationId: context.channel.organizationId,
-    userId: ownerUserId,
-  })
+  const actor = context.originalHumanActor
+  const userId = actor?.actor.actorType === 'user' ? actor.actor.actorId : actor?.actionContext.effectiveUserId
+  const teamId = context.channel.owningTeamId ?? context.channel.teamId
+  if (actor && (userId !== ownerUserId || actor.tenant.organizationId !== context.channel.organizationId
+    || (actor.tenant.teamId ?? actor.actionContext.teamId) !== teamId)) return false
+  if (actor?.actionContext.uoaIdentity && !deps.humanAuthorityAdmission) return false
+  const scope = { organizationId: context.channel.organizationId, teamId, userId: ownerUserId,
+    uoaIdentity: actor?.actionContext.uoaIdentity }
+  const decision = deps.humanAuthorityAdmission ? await deps.humanAuthorityAdmission(scope)
+    : await resolveLiveEntitlementDecision(deps.prisma, scope)
   if (decision.status !== 'allowed') return false
   const viewer = await resolveDisclosureViewer(
     deps.prisma,
     context.channel.organizationId,
     ownerUserId,
     {
-      allowStoredUoaIdentity: true,
       liveEntitlements: decision.entitlements,
       teamId: context.channel.owningTeamId ?? null,
     },

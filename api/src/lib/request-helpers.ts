@@ -1,5 +1,8 @@
+import { resolveOriginalReaderEntitlements } from '../services/original-reader-authority.js'
+import { UoaRosterIdentityError } from '@nessie/team-admin'
+import type { HumanAuthorityAdmission } from '@nessie/runtime'
 import { createChannelViewerAccess } from '../services/channel-viewer-access.js'
-import { isAdminActor } from '@nessie/schemas'
+import { isAdminActor, isAdminRole } from '@nessie/schemas'
 // Executor inventory scopes expose presence only after a per-machine delivery check.
 import type { PrismaClient } from '@prisma/client'
 import { channelInTeamWhere, selectedTeamIdOf } from '@nessie/db'
@@ -30,18 +33,22 @@ import { buildChannelRealtimeScopes, withSessionTeamScope } from '../services/re
  * Extracted into their own factory so neither file breaches the 500-line cap
  * (AGENTS.md). Behaviour is unchanged — pure code movement.
  */
-export const createRequestHelpers = (prisma: PrismaClient) => {
+export const createRequestHelpers = (prisma: PrismaClient, humanAuthority?: HumanAuthorityAdmission) => {
   const loadPersonalAssistantState = (
     actorContext: Parameters<typeof loadPersonalAssistantStateRecord>[1],
   ) => loadPersonalAssistantStateRecord(prisma, actorContext)
 
-  const isAgentVisibleToUser = (
-    userId: string,
-    organizationId: string,
-    teamId: string | null,
-    agentId: string,
-  ): Promise<boolean> =>
-    isAgentVisibleToUserShared(prisma, { agentId, organizationId, teamId, userId })
+  const isAgentVisibleToUser = async (
+    userId: string, organizationId: string, teamId: string | null, agentId: string,
+    sourceActor?: AuthorizedActionContext,
+  ): Promise<boolean> => {
+    if (!teamId) return false
+    const current = await resolveOriginalReaderEntitlements(prisma, { userId, organizationId, teamId,
+      uoaIdentity: sourceActor?.actionContext.uoaIdentity }, sourceActor)
+    if (current.kind === 'denied') return false
+    return isAgentVisibleToUserShared(prisma, { agentId, organizationId, teamId, userId,
+      uoaMembershipVerified: current.kind === 'uoa' })
+  }
 
   const isAgentAccessibleToActor = (
     actorContext: AuthorizedActionContext,
@@ -50,7 +57,7 @@ export const createRequestHelpers = (prisma: PrismaClient) => {
     isAgentAccessibleToActorShared(prisma, actorContext, agentId)
 
   const { getVisibleChannel, isChannelMember, getChannelIfMember,
-    canAccessChannelRealtimeEvent, canAccessDashboardRealtimeEvent } = createChannelViewerAccess(prisma)
+    canAccessChannelRealtimeEvent, canAccessDashboardRealtimeEvent } = createChannelViewerAccess(prisma, humanAuthority)
 
   const isWorkflowInstallationAccessibleToActor = (
     actorContext: AuthorizedActionContext,
@@ -85,7 +92,7 @@ export const createRequestHelpers = (prisma: PrismaClient) => {
         actorContext.actor.actorId,
         actorContext.tenant.organizationId,
         trigger.targetChannelId,
-        selectedTeamIdOf(actorContext.tenant),
+        selectedTeamIdOf(actorContext.tenant), actorContext,
       ))
     ) {
       return false
@@ -117,19 +124,22 @@ export const createRequestHelpers = (prisma: PrismaClient) => {
     return false
   }
 
-  const createAgentVisibilityScope = (actorContext: AuthorizedActionContext) => ({
-    includeAllOrgChannels: isAdminActor(actorContext),
-    organizationId: actorContext.tenant.organizationId,
-    teamId: selectedTeamIdOf(actorContext.tenant),
-    uoaIdentity: actorContext.actionContext.uoaIdentity,
-    userId: actorContext.actor.actorId,
-  })
+  const createAgentVisibilityScope = async (actorContext: AuthorizedActionContext) => {
+    const scope = { organizationId: actorContext.tenant.organizationId,
+      teamId: selectedTeamIdOf(actorContext.tenant), uoaIdentity: actorContext.actionContext.uoaIdentity,
+      userId: actorContext.actor.actorId }
+    const current = await resolveOriginalReaderEntitlements(prisma, scope, actorContext)
+    if (current.kind === 'denied') throw new UoaRosterIdentityError('The original reader authority is no longer active.')
+    return { ...scope, includeAllOrgChannels: current.kind === 'uoa'
+      ? isAdminRole(current.organizationRole) : isAdminActor(actorContext), uoaMembershipVerified: current.kind === 'uoa' }
+  }
 
   const filterAuthorizedScopes = async (
     userId: string,
     tenantOrganizationId: string,
     scopes: WsScope[],
     teamId: string,
+    sourceActor?: AuthorizedActionContext,
   ): Promise<WsScope[]> => {
     const authorizedScopes: WsScope[] = []
 
@@ -142,7 +152,7 @@ export const createRequestHelpers = (prisma: PrismaClient) => {
       }
 
       if (scope.kind === 'channel') {
-        if (await getVisibleChannel(userId, tenantOrganizationId, scope.channelId, teamId)) {
+        if (await getVisibleChannel(userId, tenantOrganizationId, scope.channelId, teamId, sourceActor)) {
           authorizedScopes.push(scope)
         }
         continue
@@ -172,7 +182,7 @@ export const createRequestHelpers = (prisma: PrismaClient) => {
 
       // A connection carries its session's team: an agent's events reach only
       // a viewer who sees that agent inside it (docs/standards/team-model.md).
-      if (scope.kind === 'agent' && await isAgentVisibleToUser(userId, tenantOrganizationId, teamId, scope.agentId)) {
+      if (scope.kind === 'agent' && await isAgentVisibleToUser(userId, tenantOrganizationId, teamId, scope.agentId, sourceActor)) {
         authorizedScopes.push(scope)
       }
     }
