@@ -10,35 +10,8 @@ import { makeTeamContextPolicyFixture } from './team-context-policy-fixture.js'
 // seeded org stands in for the legacy shared/bootstrap org that the
 // no-team fallback still uses. Stateful so "same team → same team" /
 // "different org → different Organization" are meaningful assertions.
-type Org = { id: string; createdAt: number; externalOrgId: string | null; name: string }
-type User = {
-  id: string
-  email: string | null
-  uoaSub: string | null
-  displayName: string | null
-  avatarUrl: string | null
-}
-type Project = {
-  id: string
-  name: string
-  organizationId: string
-  channelRoot: boolean
-  createdAt: number
-  teamId?: string
-}
-type Team = {
-  id: string
-  name: string
-  projectId: string
-  externalTeamId: string | null
-  externalOrgId: string | null
-  createdAt: number
-}
-type Channel = { id: string; teamId: string; visibility: string; createdAt: number }
-type OrgMember = { organizationId: string; userId: string; role: string }
-type ProjectMember = { projectId: string; userId: string; role: string }
-type TeamMember = { teamId: string; userId: string; role: string; createdAt: number }
-type ChannelMember = { channelId: string; userId: string }
+import type { Org, User, Project, Team, Channel, OrgMember, ProjectMember, TeamMember, ChannelMember }
+  from './team-context-records.js'
 
 export const makeFake = (seed?: { organizationId?: string; withDefaultTeam?: boolean }) => {
   let clock = 0

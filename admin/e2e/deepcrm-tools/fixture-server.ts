@@ -1,3 +1,5 @@
+import type { AgentState, FixtureCall, Row, TeamState } from './fixture-state'
+export type { FixtureCall } from './fixture-state'
 import { ApiClientError, type ApiClient } from '@nessie/client-core'
 import {
   AppDetailRecordSchema,
@@ -37,8 +39,6 @@ export const viewer = (params.get('viewer') ?? 'owner') as Viewer
 const standing = VIEWERS[viewer]
 const teamCount = Number(params.get('teams') ?? '1')
 const readinessState = params.get('state') ?? 'ready'
-
-export type FixtureCall = { body?: unknown; method: string; path: string }
 
 // ─── The session and the event stream ───────────────────────────────────────
 
@@ -93,15 +93,6 @@ const announce = (teamId: string) => {
 
 // ─── DeepCRM's projection, per team ─────────────────────────────────────────
 
-type Row = { id: string; name: string; access: 'standard' | 'explicit'; description: string }
-type TeamState = {
-  index: number
-  teamId: string
-  teamName: string
-  instanceId: string
-  groups: Array<{ id: string; label: string; rows: Row[] }>
-}
-
 const teamState = (index: number, teamId: string, teamName: string, instanceId: string): TeamState => {
   let serial = 0
   const row = ([name, access, description]: FixtureTool): Row => ({
@@ -121,14 +112,6 @@ const allRows = () => teams.flatMap((team) => team.groups.flatMap((group) => gro
 const rowById = (id: string) => allRows().find((row) => row.id === id) ?? null
 
 // ─── Agents, their policies and grants ──────────────────────────────────────
-
-type AgentState = {
-  record: Record<string, unknown>
-  /** `Agent.toolPolicy`: `false` switches a standard row off; `true` beside a grant marks an explicit one. */
-  policy: Record<string, boolean>
-  /** Explicit rows' grants: `current` is exposed; `stale` exists but DeepCRM changed the tool since. */
-  grants: Map<string, 'current' | 'stale'>
-}
 
 const agentRecord = (id: string, name: string, extra: Record<string, unknown>) => ({
   agentKind: 'shared', browserEnabled: false, channelIds: [], id, name, organizationId: ORG, ownerUserId: null,

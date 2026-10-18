@@ -1,8 +1,7 @@
+import { EmptyBodySchema, FixedSeatCheckoutBodySchema, StatementQuerySchema, CreditPurchaseStatusQuerySchema,
+  OfferParamsSchema, OptionParamsSchema, SubscriptionParamsSchema, AddonCancellationConfirmSchema,
+} from './billing-request-schemas.js'
 import type { FastifyInstance } from 'fastify'
-import { z } from 'zod'
-import {
-  BILLING_CUSTOMER_LOCALES,
-} from '@unlikeotherai/billing-statement-protocol'
 
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
 import { getUoaBillingCapability } from '../services/uoa-billing-capability.js'
@@ -37,34 +36,6 @@ import { registerBillingCreditBudgetRoutes } from './billing-credit-budgets.js'
 import { registerBillingCycleRoutes } from './billing-cycles.js'
 import { registerBillingInvoiceRoutes } from './billing-invoices.js'
 import { registerBillingRegionRoutes } from './billing-region.js'
-
-const EmptyBodySchema = z.object({}).strict()
-const FixedSeatCheckoutBodySchema = z.object({
-  fixed_seat_quantity: z.number().int().min(1).max(1_000_000).optional(),
-}).strict()
-const StatementQuerySchema = z
-  .object({
-    locale: z.enum(BILLING_CUSTOMER_LOCALES).default('en-US'),
-    month: z
-      .string()
-      .regex(/^\d{4}-(?:0[1-9]|1[0-2])$/)
-      .optional(),
-  })
-  .strict()
-const CreditPurchaseStatusQuerySchema = z.object({
-  locale: z.enum(BILLING_CUSTOMER_LOCALES).default('en-US'),
-  purchase_id: z.string().min(1).max(256),
-}).strict()
-const OfferParamsSchema = z.object({ offerId: z.string().min(1).max(256) }).strict()
-const OptionParamsSchema = z.object({ optionId: z.string().min(1).max(256) }).strict()
-const SubscriptionParamsSchema = z
-  .object({ subscriptionId: z.string().min(1).max(256) })
-  .strict()
-const AddonCancellationConfirmSchema = z.object({
-  preview_token: z.string().min(32).max(256),
-  idempotency_key: z.string().min(16).max(200),
-  choice: z.literal('cancel_addon'),
-}).strict()
 
 export const registerBillingRoutes = (
   app: FastifyInstance,
