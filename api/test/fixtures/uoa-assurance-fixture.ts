@@ -27,25 +27,45 @@ export const createUoaAssuranceFixture = async (
   Object.assign(process.env, environment)
   return {
     identity, resolver,
-    depsFor: (body: unknown | ((url: URL) => unknown), status = 200) => ({ settings, assuranceResolver: resolver,
+    depsFor: (body: unknown | ((url: URL, init?: RequestInit) => unknown), status = 200) => ({
+      settings, assuranceResolver: resolver,
       resolveHost: async () => ['93.184.216.34'],
       fetchImpl: (async (url, init) => {
         const requestUrl = new URL(String(url))
         assert.equal(requestUrl.origin, settings.authBaseUrl)
         assert.ok(requestUrl.pathname.startsWith('/org/'))
+        assert.equal(requestUrl.searchParams.get('domain'), settings.sourceDomain)
+        assert.equal(requestUrl.searchParams.get('config_url'), settings.configUrl)
         const headers = new Headers(init?.headers)
         assert.equal(headers.get('authorization'), `Bearer ${createHash('sha256')
           .update(settings.sourceDomain + settings.clientSecret).digest('hex')}`)
         const jwt = headers.get('x-uoa-subject-assertion')!
-        const [header, payload, signature] = jwt.split('.')
+        const parts = jwt.split('.')
+        assert.equal(parts.length, 3)
+        const [header, payload, signature] = parts
+        assert.deepEqual(JSON.parse(Buffer.from(header!, 'base64url').toString()),
+          { alg: 'RS256', kid: settings.kid, typ: 'JWT' })
         assert.equal(verify('RSA-SHA256', Buffer.from(`${header}.${payload}`), publicKey,
           Buffer.from(signature!, 'base64url')), true)
         const claims = JSON.parse(Buffer.from(payload!, 'base64url').toString())
+        const now = Math.floor(Date.now() / 1000)
+        assert.equal(claims.iss, settings.sourceDomain)
+        assert.equal(claims.source_domain, settings.sourceDomain)
+        assert.equal(claims.aud, `${settings.authBaseUrl}/org`)
+        assert.ok(Number.isSafeInteger(claims.iat) && Math.abs(now - claims.iat) <= 5)
+        assert.equal(claims.exp, claims.iat + 60)
+        assert.ok(claims.exp > now && typeof claims.jti === 'string' && claims.jti.length > 0)
         assert.equal(claims.sub, identity.subject)
         assert.equal(claims.tv, identity.tokenVersion)
         assert.deepEqual(claims.active, { orgId: identity.organizationId, teamId: identity.teamId })
         assert.equal(claims.assurance_ref, reference)
-        return new Response(JSON.stringify(typeof body === 'function' ? body(requestUrl) : body), { status })
+        if (requestUrl.pathname === '/org/assurance/validate') {
+          assert.equal(init?.method, 'POST')
+          assert.deepEqual(JSON.parse(String(init?.body)), { assurance_ref: reference,
+            org_id: identity.organizationId, team_id: identity.teamId })
+        }
+        const value = typeof body === 'function' ? await body(requestUrl, init) : body
+        return value instanceof Response ? value : new Response(JSON.stringify(value), { status })
       }) as PinnedFetch,
     }),
     close: async () => {
