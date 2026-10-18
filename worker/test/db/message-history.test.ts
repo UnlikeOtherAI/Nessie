@@ -2,6 +2,8 @@ import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import { PrismaClient } from '@prisma/client'
 import { createPgPool } from '@nessie/runtime'
+import { createLivePersonDisplayResolver } from '@nessie/team-admin'
+import { prepareLocalFixtureActor } from '../../test-harness/local-human-authority.js'
 import { createConsumedSourceSink } from '../../src/run/execute/disclosure-basis.js'
 import { runMessageHistoryTool } from '../../src/run/pa-tools/message-history.js'
 import type { BuiltinToolRuntimeContext } from '../../src/run/tool-types.js'
@@ -28,6 +30,7 @@ runDatabaseTest('message_history pages a conversation in order and reads only wh
   await prisma.organizationMember.create({ data: { organizationId, userId, role: 'member' } })
   const project = await prisma.project.create({ data: { organizationId, name: 'Project' } })
   const team = await prisma.team.create({ data: { projectId: project.id, name: 'Team' } })
+  await prisma.teamMember.create({ data: { teamId: team.id, userId } })
   const channel = await prisma.channel.create({ data: {
     organizationId, projectId: project.id, teamId: team.id, label: 'jokes', slug: 'jokes',
     visibility: 'protected', members: { create: { userId } },
@@ -72,11 +75,12 @@ runDatabaseTest('message_history pages a conversation in order and reads only wh
   } })
 
   const context = {
-    actorContext: {
-      actor: { actorType: 'user', actorId: userId }, tenant: { organizationId, teamId: team.id },
+    actorContext: await prepareLocalFixtureActor(prisma, {
+      actor: { actorType: 'user', actorId: userId, roles: ['member'] }, tenant: { organizationId, teamId: team.id },
       actionContext: { effectiveUserId: userId, requestId: randomUUID() },
-    },
+    }),
     agentKind: 'shared', agentId: agent.id,
+    personDisplays: createLivePersonDisplayResolver(),
     channel, consumedSources: createConsumedSourceSink(), memoryCaptureConfig: { pool }, prisma,
   } as unknown as BuiltinToolRuntimeContext
 
