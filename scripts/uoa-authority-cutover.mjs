@@ -1,3 +1,5 @@
+import { personDmParticipantIds, personDmKey, legacySelfDmKey, isGroupDmKey, parsePrivateAgentHomeKey,
+  parseSharedAgentDmKey, parseSystemHomeKey, externalAgentProductSlugOf } from '../packages/schemas/dist/index.js'
 import { createHash } from 'node:crypto'
 import { pathToFileURL } from 'node:url'
 import { PrismaClient, Prisma } from '@prisma/client'
@@ -7,6 +9,25 @@ export const UOA_AUTHORITY_READER_VERSION = 0
 const ownKeys = ['teamIds', 'teamRoles', 'orgRole']
 const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i
 const digest = value => createHash('sha256').update(JSON.stringify(value)).digest('hex')
+
+/** Structural room keys only; never inspect a participant's profile or the old label. */
+const productAgentDm = row => Boolean(row.dmKey && (parsePrivateAgentHomeKey(row.dmKey)
+  || parseSharedAgentDmKey(row.dmKey) || parseSystemHomeKey(row.dmKey) || externalAgentProductSlugOf(row.dmKey)))
+const genericHumanDmLabel = row => {
+  if (!row.dmKey || productAgentDm(row)) return null
+  if (isGroupDmKey(row.dmKey)) {
+    const parts = row.dmKey.split(':')
+    return parts[0] === row.organizationId && parts[1] === row.teamId && parts.indexOf('agents') > 3
+      ? 'Private chat' : null
+  }
+  const people = personDmParticipantIds(row.dmKey)
+  if (people && row.teamId && row.dmKey === personDmKey({ organizationId: row.organizationId,
+    teamId: row.teamId, userIds: people })) return 'Direct Message'
+  if (row.teamId && row.members.length === 1 && row.dmKey === legacySelfDmKey({
+    organizationId: row.organizationId, teamId: row.teamId, userId: row.members[0].userId,
+  })) return 'Direct Message'
+  return null
+}
 
 /** The report contains stable references, presence bits and reason codes, never profile values. */
 export const inventoryUoaAuthority = async (db, scope) => {
@@ -18,7 +39,7 @@ export const inventoryUoaAuthority = async (db, scope) => {
     select: { id: true, externalOrgId: true, name: true }, orderBy: { id: 'asc' },
   })
   const organizationIds = organizations.map(row => row.id)
-  const [teams, memberships, users, links, projectGrants, channelGrants, teamReferences] = await Promise.all([
+  const [teams, memberships, users, links, projectGrants, channelGrants, teamReferences, directMessages] = await Promise.all([
     db.team.findMany({ where: { project: { organizationId: { in: organizationIds } } },
       select: { id: true, externalOrgId: true, externalTeamId: true, name: true, organizationWide: true,
         systemManaged: true, project: { select: { organizationId: true } } }, orderBy: { id: 'asc' } }),
@@ -46,6 +67,10 @@ export const inventoryUoaAuthority = async (db, scope) => {
       select: { id: true }, orderBy: { id: 'asc' } }),
     db.teamMember.findMany({ where: { team: { project: { organizationId: { in: organizationIds } } } },
       select: { id: true, teamId: true, userId: true, role: true, user: { select: { uoaSub: true } } }, orderBy: { id: 'asc' } }),
+    db.channel.findMany({ where: { organizationId: { in: organizationIds }, type: 'dm',
+      systemChannelType: null, organization: { externalOrgId: { not: null } } },
+    select: { id: true, organizationId: true, teamId: true, dmKey: true, label: true,
+      members: { select: { userId: true } } }, orderBy: { id: 'asc' } }),
   ])
   const conflicts = []
   const conflict = (code, id) => conflicts.push({ code, id })
@@ -57,6 +82,9 @@ export const inventoryUoaAuthority = async (db, scope) => {
     if (row.externalTeamId && row.externalOrgId !== orgById.get(row.project.organizationId)?.externalOrgId) {
       conflict('TEAM_ORGANISATION_CONFLICT', row.id)
     }
+  }
+  for (const row of directMessages) if (row.members.length && !productAgentDm(row) && !genericHumanDmLabel(row)) {
+    conflict('HUMAN_DM_KEY_UNCLASSIFIED', row.id)
   }
   for (const row of memberships) if (!row.user.uoaSub) conflict('PRINCIPAL_UNBOUND', row.id)
   for (const row of teamReferences) if (!row.user.uoaSub) conflict('TEAM_PRINCIPAL_UNBOUND', row.id)
@@ -75,9 +103,14 @@ export const inventoryUoaAuthority = async (db, scope) => {
       organizationId: row.organizationId, hasRole: row.role !== null, hasStatus: row.deactivatedAt !== null })),
     teamReferences: teamReferences.map(row => ({ id: row.id, teamId: row.teamId, userId: row.userId,
       hasRole: row.role !== null })),
+    directMessages: directMessages.flatMap(row => {
+      const label = genericHumanDmLabel(row)
+      return label ? [{ id: row.id, label, needsNormalization: row.label !== label }] : []
+    }),
     productLinks: links.map(row => ({ id: row.id, copiedKeys: ownKeys.filter(key =>
       row.metadata && typeof row.metadata === 'object' && key in row.metadata) })),
-    preserve: { projectGrants: projectGrants.map(row => row.id), channelGrants: channelGrants.map(row => row.id) },
+    preserve: { projectGrants: projectGrants.map(row => row.id), channelGrants: channelGrants.map(row => row.id),
+      directMessages: directMessages.map(row => row.id) },
     conflicts: conflicts.sort((a, b) => a.code.localeCompare(b.code) || a.id.localeCompare(b.id)),
   }
   return { ...report, digest: digest(report) }
@@ -98,6 +131,10 @@ export const applyUoaAuthorityCutover = async (prisma, scope, reviewedDigest, op
       data: { email: null, displayName: null, avatarUrl: null, avatarAttachmentId: null, pronouns: null } })
     await db.organization.updateMany({ where: { id: { in: orgIds }, externalOrgId: { not: null } }, data: { name: null } })
     await db.team.updateMany({ where: { id: { in: teamIds } }, data: { name: null, organizationWide: false } })
+    for (const row of before.directMessages.filter(item => item.needsNormalization)) {
+      await db.channel.updateMany({ where: { id: row.id, organizationId: { in: orgIds }, type: 'dm',
+        systemChannelType: null, organization: { externalOrgId: { not: null } } }, data: { label: row.label } })
+    }
     await db.organizationMember.updateMany({ where: { organizationId: { in: orgIds } },
       data: { role: null, deactivatedAt: null } })
     await db.teamMember.updateMany({ where: { team: { project: { organizationId: { in: orgIds } } } },
@@ -112,6 +149,7 @@ export const applyUoaAuthorityCutover = async (prisma, scope, reviewedDigest, op
     if (JSON.stringify(before.preserve) !== JSON.stringify(after.preserve)) throw new Error('PRODUCT_GRANTS_CHANGED')
     return { beforeDigest: before.digest, afterDigest: after.digest, scope: after.scope,
       counts: { principals: userIds.length, organizations: orgIds.length, teams: teamIds.length,
+        directMessagesNormalized: before.directMessages.filter(row => row.needsNormalization).length,
         projectGrantsPreserved: after.preserve.projectGrants.length, channelGrantsPreserved: after.preserve.channelGrants.length } }
   }, { isolationLevel: 'Serializable', timeout: 60_000 })
 }

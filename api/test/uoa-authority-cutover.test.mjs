@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import test from 'node:test'
 import { PrismaClient } from '@prisma/client'
+import { personDmKey, legacySelfDmKey, groupDmKey, sharedAgentDmKey } from '../../packages/schemas/dist/index.js'
 import { inventoryUoaAuthority, applyUoaAuthorityCutover } from '../../scripts/uoa-authority-cutover.mjs'
 
 const databaseTest = process.env.DATABASE_URL ? test : test.skip
@@ -18,16 +19,43 @@ databaseTest('reviewed UOA cutover is redacted, scope bound, idempotent and pres
     await prisma.organizationMember.create({ data: { organizationId: organization.id, userId: user.id, role: 'owner' } })
     await prisma.teamMember.create({ data: { teamId: team.id, userId: user.id, role: 'admin' } })
     const grant = await prisma.projectMember.create({ data: { projectId: project.id, userId: user.id, role: 'admin' } })
+    const direct = await prisma.channel.create({ data: { organizationId: organization.id, teamId: team.id,
+      projectId: project.id, type: 'dm', label: 'Private person',
+      dmKey: personDmKey({ organizationId: organization.id, teamId: team.id, userIds: [user.id, user.id] }),
+      members: { create: { userId: user.id } } } })
+    const group = await prisma.channel.create({ data: { organizationId: organization.id, teamId: team.id,
+      projectId: project.id, type: 'dm', label: 'Private people',
+      dmKey: groupDmKey({ organizationId: organization.id, teamId: team.id, userIds: [user.id], agentIds: [] }),
+      members: { create: { userId: user.id } } } })
+    const legacySelf = await prisma.channel.create({ data: { organizationId: organization.id, teamId: team.id,
+      projectId: project.id, type: 'dm', label: 'Private person',
+      dmKey: legacySelfDmKey({ organizationId: organization.id, teamId: team.id, userId: user.id }),
+      members: { create: { userId: user.id } } } })
+    const productAgent = await prisma.channel.create({ data: { organizationId: organization.id, teamId: team.id,
+      projectId: project.id, type: 'dm', label: 'Product bot',
+      dmKey: sharedAgentDmKey({ organizationId: organization.id, teamId: team.id, userId: user.id, agentId: randomUUID() }),
+      members: { create: { userId: user.id } } } })
     const scope = { organizationIds: [organization.id] }
     const report = await inventoryUoaAuthority(prisma, scope)
     assert.deepEqual(report.conflicts, [])
-    assert.equal(JSON.stringify(report).includes('Private'), false)
+    for (const name of ['Private org', 'Private person', 'Private team', 'Private people', 'Product bot']) {
+      assert.equal(JSON.stringify(report).includes(name), false)
+    }
     assert.equal(JSON.stringify(report).includes(user.email), false)
     assert.equal(report.teamReferences[0].hasRole, true)
+    assert.equal(report.directMessages.length, 3)
+    assert.ok(report.directMessages.every(row => row.needsNormalization))
     await assert.rejects(applyUoaAuthorityCutover(prisma, scope, report.digest), /UOA_READERS_NOT_READY/)
     await assert.rejects(applyUoaAuthorityCutover(prisma, scope, '0'.repeat(64), { readerVersion: 1 }), /INVENTORY_CHANGED/)
     const result = await applyUoaAuthorityCutover(prisma, scope, report.digest, { readerVersion: 1 })
     assert.equal(result.counts.projectGrantsPreserved, 1)
+    assert.equal(result.counts.directMessagesNormalized, 3)
+    assert.equal((await prisma.channel.findUniqueOrThrow({ where: { id: direct.id } })).label, 'Direct Message')
+    assert.equal((await prisma.channel.findUniqueOrThrow({ where: { id: group.id } })).label, 'Private chat')
+    assert.equal((await prisma.channel.findUniqueOrThrow({ where: { id: legacySelf.id } })).label, 'Direct Message')
+    assert.equal((await prisma.channel.findUniqueOrThrow({ where: { id: productAgent.id } })).label, 'Product bot')
+    assert.equal(await prisma.channelMember.count({ where: { channelId: { in: [direct.id, group.id, legacySelf.id, productAgent.id] },
+      userId: user.id } }), 4)
     assert.equal((await prisma.user.findUniqueOrThrow({ where: { id: user.id } })).displayName, null)
     assert.equal((await prisma.projectMember.findUniqueOrThrow({ where: { id: grant.id } })).role, 'admin')
     const after = await inventoryUoaAuthority(prisma, scope)
@@ -35,6 +63,12 @@ databaseTest('reviewed UOA cutover is redacted, scope bound, idempotent and pres
     assert.deepEqual(after.principals[0].ownedFieldsPresent, [])
     const repeated = await applyUoaAuthorityCutover(prisma, scope, after.digest, { readerVersion: 1 })
     assert.equal(repeated.beforeDigest, repeated.afterDigest)
+    const unknown = await prisma.channel.create({ data: { organizationId: organization.id, teamId: team.id,
+      projectId: project.id, type: 'dm', label: 'Private person', members: { create: { userId: user.id } } } })
+    const unclassified = await inventoryUoaAuthority(prisma, scope)
+    assert.ok(unclassified.conflicts.some(row => row.code === 'HUMAN_DM_KEY_UNCLASSIFIED' && row.id === unknown.id))
+    await assert.rejects(applyUoaAuthorityCutover(prisma, scope, unclassified.digest, { readerVersion: 1 }),
+      /INVENTORY_CONFLICTS/)
     await prisma.user.update({ where: { id: user.id }, data: { passwordHash: 'not-a-real-credential' } })
     const conflict = await inventoryUoaAuthority(prisma, scope)
     assert.ok(conflict.conflicts.some(row => row.code === 'LOCAL_CREDENTIAL_ON_UOA_PRINCIPAL'))
