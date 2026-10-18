@@ -1,6 +1,6 @@
 import type { PrismaClient } from '@prisma/client'
 import { createUoaHumanAdmission, prepareActorHumanAuthority,
-  type HumanAuthorityAdmission, type ResolveLiveEntitlementsDeps } from '@nessie/runtime'
+  type HumanAuthorityAdmission, type LiveEntitlements, type ResolveLiveEntitlementsDeps } from '@nessie/runtime'
 import {
   AuthorizedActionContextSchema,
   type AuthorizedActionContext,
@@ -75,6 +75,7 @@ export type StandingPolicyBinderDeps = {
    */
   canEditBoard: (input: {
     isOrganizationAdmin?: boolean
+    liveEntitlements?: LiveEntitlements
     organizationId: string
     projectId: string
     userId: string
@@ -144,6 +145,7 @@ export const prepareStandingPolicyAuthor = async (
     organizationId: input.organizationId,
     projectId: input.projectId,
     userId: input.authorUserId,
+    liveEntitlements: live,
     ...(live.kind === 'uoa' ? { isOrganizationAdmin: isAdminRole(live.organizationRole) } : {}),
   })
   return canEdit ? prepared.actorContext : null
