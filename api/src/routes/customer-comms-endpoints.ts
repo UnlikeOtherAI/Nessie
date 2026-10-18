@@ -258,7 +258,7 @@ export const registerCustomerCommsEndpointRoutes = (
     if (!params) return reply
     const endpoint = await manageable(actor, params.id)
     if (!endpoint) return sendApiError(reply, 404, 'NOT_FOUND', 'Endpoint not found')
-    const users = await eligibleCommsAssignees(prisma, actor, [endpoint.teamId])
+    const users = await eligibleCommsAssignees(prisma, actor, [endpoint.teamId], deps.uoaIdentityDirectory)
     return createApiResponse({ users })
   })
 
@@ -271,7 +271,7 @@ export const registerCustomerCommsEndpointRoutes = (
     if (!params || !input) return reply
     const endpoint = await manageable(actor, params.id)
     if (!endpoint) return sendApiError(reply, 404, 'NOT_FOUND', 'Endpoint not found')
-    const eligible = await eligibleCommsAssignees(prisma, actor, [endpoint.teamId])
+    const eligible = await eligibleCommsAssignees(prisma, actor, [endpoint.teamId], deps.uoaIdentityDirectory)
     if (!eligible.some((user) => user.id === params.userId)) {
       return sendApiError(reply, 409, 'MEMBER_NOT_ELIGIBLE', 'Choose a current member of this team')
     }
@@ -380,7 +380,7 @@ export const registerCustomerCommsEndpointRoutes = (
     if (grant?.role !== 'manager') {
       return sendApiError(reply, 409, 'MONITOR_GRANT_REQUIRED', 'Grant this member manager access first')
     }
-    const eligible = await eligibleCommsAssignees(prisma, actor, [endpoint.teamId])
+    const eligible = await eligibleCommsAssignees(prisma, actor, [endpoint.teamId], deps.uoaIdentityDirectory)
     if (!eligible.some((user) => user.id === input.monitorUserId)) {
       return sendApiError(reply, 409, 'MONITOR_NOT_ELIGIBLE', 'Choose a current team member')
     }
@@ -449,7 +449,7 @@ export const registerCustomerCommsEndpointRoutes = (
     if (!monitor) {
       return sendApiError(reply, 409, 'MONITOR_GRANT_REQUIRED', 'The monitor needs response access')
     }
-    const eligible = await eligibleCommsAssignees(prisma, actor, [endpoint.teamId])
+    const eligible = await eligibleCommsAssignees(prisma, actor, [endpoint.teamId], deps.uoaIdentityDirectory)
     if (!eligible.some((user) => user.id === endpoint.monitorUserId)) {
       return sendApiError(reply, 409, 'MONITOR_NOT_ELIGIBLE', 'The monitor no longer belongs to this team')
     }

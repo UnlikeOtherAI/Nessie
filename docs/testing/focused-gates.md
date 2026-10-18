@@ -350,3 +350,5 @@ Website-chat authority changes use `test:website-chat-public` on `@nessie/api`
 `test:enterprise-sso` on `@nessie/worker` (original CRM consent and queue retry),
 and the `@nessie/website-chat` typecheck. The local headless `shots` command checks
 390/1280 rendering and the real widget transport's product-owned responder label.
+
+Clients roster or assignment authority changes use `@nessie/api test:comms-start`, including the current selected-team people regression and PostgreSQL overview/start/send claim flows. Bound fixtures must supply app-owned identity directory and display resolvers; no mirrored profile or organization membership may authorize assignment.

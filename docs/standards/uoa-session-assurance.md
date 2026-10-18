@@ -259,3 +259,7 @@ remains public product content. Public responder branding uses the endpoint's
 product-owned label, exposed as `responder.displayName`, without a human roster.
 
 Standing machine policies prepare the immutable author origin before resolving a candidate and retain that same process-local admission receipt through the binding transaction. Bound policies do not require a local membership projection; the live selected-team decision supplies current authority. Missing or denied original custody refuses the bind without replacing it with a later login.
+
+Clients assignment, channel sending and dashboard people use the same app-owned selected-team directory and live person-display resolver. Bound rosters materialize only stable product references and never join local organization membership or profile mirrors. Every sending authorization callback reads the current roster; unavailable names remain nullable display data.
+
+Ticket publication computes its prospective audience from the exact selected-team current roster, read as the original admitted author. Product visibility checks receive only each reader’s verified membership facts and stable reference; they never carry the author’s UOA identity or private admission receipt as another person. Missing original proof pauses the operation; local-mode audiences are restricted to active unbound people in that team.
