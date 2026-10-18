@@ -367,3 +367,8 @@ test:push-authority --filter=@nessie/worker --concurrency=1`. It covers native r
 browser refusal, deactivation during a remote read, claim recovery after an outage,
 concurrent registration renewal, selected-team/source permissions, durable message
 previews and all seven notification languages. Use an isolated migrated database.
+
+Clients nullable display labels use `DATABASE_URL=… pnpm exec turbo run test:live-identity-readers --filter=@nessie/admin`
+and local headless `pnpm --filter @nessie/admin test:e2e:comms-identity-labels`.
+The browser journey covers the dashboard, assignee picker and channel access list
+at 390 and 1280 px. It is excluded from CI.
