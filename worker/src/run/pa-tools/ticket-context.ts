@@ -1,3 +1,4 @@
+import { readPublicationTeamAudience } from './publication-audience.js'
 import { privateTicketAuthorityFor } from './private-ticket-authority.js'
 import { isAdminRole } from '@nessie/schemas'
 
@@ -10,7 +11,7 @@ import { z } from 'zod'
 import { isTicketWorkRun, TICKET_WORK_HOST_OUTPUT_REFUSAL } from '../execute/ticket-work-setup.js'
 import type { BuiltinToolRuntimeContext, ToolExecutionResult } from '../tool-types.js'
 import type { TicketMember } from './ticket-member.js'
-import { actorContextInTeam, resolveRunTeamId } from './access.js'
+import { resolveRunTeamId } from './access.js'
 
 /**
  * What every ticket tool needs before and after it touches a ticket: the
@@ -255,21 +256,21 @@ export const assertProjectWriteDestination = async (
   })
   const projectMemberIds = new Set(members.map(({ userId }) => userId))
   const taskUserIds = new Set(input.taskUserIds?.filter((id): id is string => id !== null) ?? [])
-  const organizationMembers = await context.prisma.organizationMember.findMany({
-    where: { deactivatedAt: null, organizationId: input.organizationId },
-    select: { role: true, userId: true },
-  })
-  const readers = organizationMembers.filter(({ role, userId }) => (
+  const teamId = resolveRunTeamId(context)
+  if (!teamId) throw new Error('The publication team is unavailable.')
+  const teamMembers = await readPublicationTeamAudience(context, input.organizationId, teamId)
+  const readers = teamMembers.filter(({ role, userId }) => (
     isAdminRole(role) || projectMemberIds.has(userId) || taskUserIds.has(userId)
   ))
-  // Each reader is asked inside the run's team, the team the project is in.
-  const inTeam = actorContextInTeam(context.actorContext, resolveRunTeamId(context))
   const audienceCanSeeAgent = async (agentId: string): Promise<boolean> => {
-    const visible = await Promise.all(readers.map(async ({ role, userId }) => (
+    const visible = await Promise.all(readers.map(async ({ role, userId, uoaMembershipVerified }) => (
       isAgentAccessibleToActor(context.prisma, {
-        ...inTeam,
-        actor: { ...inTeam.actor, actorId: userId, roles: [role] },
-      }, agentId)
+        actor: { actorType: 'user', actorId: userId, roles: [role] },
+        tenant: { organizationId: input.organizationId, teamId },
+        actionContext: { requestId: 'publication-audience-read' },
+      }, agentId, uoaMembershipVerified ? { kind: 'uoa', organizationId: input.organizationId,
+        userId, organizationRole: role, teamIds: [teamId], teamRoles: {} }
+        : { kind: 'local', organizationId: input.organizationId, userId })
     )))
     return !visible.includes(false)
   }
