@@ -150,3 +150,5 @@ deadline. The selected team remains the boundary for computer and agent events.
 Website chat CRM consent has a separate nullable `crm_identity_uoa_identity`
 capture for the exact consenting person. Existing rows have no inferred proof;
 the consumer must require renewed consent instead of borrowing a later login.
+Welcome translation likewise captures `welcome_publisher_uoa_identity` when its
+author changes the welcome; a translation retry cannot borrow a newer publisher login.
