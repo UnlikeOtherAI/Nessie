@@ -324,3 +324,7 @@ repairs a missing or revoked original; explicit reauthorisation is required.
 Owner/admin alerts resolve the active canonical audience inside that selected
 team and consume the source again before inserting alerts. No bound membership
 or profile copies are created.
+
+DeepCRM notifications read their selected-team name through the existing live UOA
+hierarchy reader when the bell is opened. A rename changes the response without
+copying it locally; an authority outage cannot substitute a stored team name.
