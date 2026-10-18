@@ -86,12 +86,13 @@ export const issueRefreshToken = async (
     const activeUser = await tx.user.findFirst({
       where: {
         id: input.userId,
-        organizationMembers: {
+        ...(input.providerType === 'uoa' ? { uoaSub: input.uoaSession!.identity.subject } : {
+        uoaSub: null, organizationMembers: {
           some: {
             deactivatedAt: null,
             organizationId: input.organizationId,
           },
-        },
+        } }),
       },
       select: { passwordHash: true },
     })
@@ -103,6 +104,15 @@ export const issueRefreshToken = async (
       )
     ) {
       throw new RefreshTokenIssuanceError()
+    }
+
+    if (input.uoaSession) {
+      const identity = input.uoaSession.identity
+      const team = await tx.team.findFirst({ where: { externalOrgId: identity.organizationId,
+        externalTeamId: identity.teamId, systemManaged: false,
+        project: { organizationId: input.organizationId, organization: { externalOrgId: identity.organizationId } } },
+        select: { id: true } })
+      if (!team) throw new RefreshTokenIssuanceError()
     }
 
     const lockedExpiresAt = new Date(Math.min(Date.now() + input.ttlSeconds * 1000,

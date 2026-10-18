@@ -1,3 +1,5 @@
+import { authorizeUoaRequest } from './uoa-request-authorization.js'
+import { UoaSessionAdmissionError } from './uoa-session-admission.js'
 import type { PrismaClient, User } from '@prisma/client'
 import type { AuthProviderConfig, NessieConfig } from '@nessie/config'
 import {
@@ -254,11 +256,10 @@ export const buildMeResponse = async (
   user: User,
   claims: SessionTokenClaims,
   config: NessieConfig,
-  // Only the UOA freshness read travels through here, and only so a test can
-  // pin the upstream it would otherwise reach. Production passes nothing.
-  uoaDirectoryRefreshDeps: UoaDirectoryRefreshDeps = {},
+  // App-owned custody/transport and matching ephemeral request admission; never durable membership data.
+  uoaDirectoryRefreshDeps: UoaDirectoryRefreshDeps & { admittedActor?: AuthorizedActionContext } = {},
 ): Promise<MeResponse> => {
-  const [memberships, uoaDirectory, profile] = await Promise.all([
+  const [memberships, uoaDirectory, profile, canonicalRole] = await Promise.all([
     claims.providerType === 'uoa' ? Promise.resolve([]) : loadUserMemberships(prisma, user.id),
     loadUoaTeamDirectory(prisma, user.id, {
       identity: claims.uoaIdentity,
@@ -267,17 +268,27 @@ export const buildMeResponse = async (
     }, uoaDirectoryRefreshDeps),
     claims.providerType === 'uoa' ? readCurrentUoaSelfProfile(claims.uoaIdentity, uoaDirectoryRefreshDeps)
       : { email: user.email, displayName: user.displayName, avatarUrl: user.avatarUrl ?? undefined },
+    claims.providerType === 'uoa' && !uoaDirectoryRefreshDeps.admittedActor?.actor.roles?.[0]
+      ? authorizeUoaRequest(claims.uoaIdentity?.organizationId ?? '', claims.uoaIdentity, uoaDirectoryRefreshDeps)
+      : Promise.resolve(null),
   ])
 
-  // Surface the live per-org role for the active context org so the admin's
-  // client-side gating matches the server's now-authoritative role check
-  // (authenticateRequest re-resolves actor.roles from the same membership): a
-  // demoted owner immediately loses owner-only UI instead of seeing buttons that
-  // 403. Fall back to the token claim for actors with no membership in this org.
-  const activeOrgId = parseOrganizationId(claims.org)
-  const activeRole = memberships.find(
-    (membership) => membership.organizationId === activeOrgId,
-  )?.role
+  // Bound UI permissions use current canonical admission, never stale signed roles.
+  let activeRole = memberships.find(membership => membership.organizationId === claims.org)?.role
+  if (claims.providerType === 'uoa') {
+    const actor = uoaDirectoryRefreshDeps.admittedActor
+    if (actor && (actor.actor.actorType !== 'user' || actor.actor.actorId !== user.id
+      || actor.tenant.organizationId !== claims.org || actor.tenant.teamId && actor.tenant.teamId !== claims.team
+      || JSON.stringify(actor.actionContext.uoaIdentity) !== JSON.stringify(claims.uoaIdentity))) {
+      throw new UoaSessionAdmissionError('refused')
+    }
+    activeRole = actor?.actor.roles?.[0]
+    if (!activeRole) {
+      if (canonicalRole?.status !== 'allowed') throw new UoaSessionAdmissionError(
+        canonicalRole?.status === 'unavailable' ? 'unavailable' : 'refused')
+      activeRole = canonicalRole.role
+    }
+  }
 
   // A session standing in an organisation-wide team keeps the UOA credential
   // of the person's own team, so the directory's "active" row is not the team

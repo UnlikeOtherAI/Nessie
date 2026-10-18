@@ -24,7 +24,13 @@ const settings = { authBaseUrl: 'https://uoa.test', sourceDomain: 'nessie.test',
   configUrl: 'https://nessie.test/config', kid: 'test', clientSecret: 'fixture',
   privateKeyPem: generateKeyPairSync('rsa', { modulusLength: 2048 }).privateKey.export({
     type: 'pkcs8', format: 'pem' }).toString() }
-const liveDeps = { settings, resolveHost: async () => ['93.184.216.34'], fetchImpl: async () => new Response(
+Object.assign(process.env, {
+  UOA_BASE_URL: settings.authBaseUrl, UOA_DOMAIN: settings.sourceDomain, UOA_CONFIG_URL: settings.configUrl,
+  UOA_CLIENT_SECRET: settings.clientSecret, UOA_CONFIG_JWT_KID: settings.kid,
+  UOA_CONFIG_JWT_PRIVATE_KEY_B64: Buffer.from(settings.privateKeyPem).toString('base64'),
+  UOA_JWKS_URL: 'https://nessie.test/jwks', UOA_REDIRECT_URL: 'https://nessie.test/callback',
+})
+const liveDeps = { resolveHost: async () => ['93.184.216.34'], fetchImpl: async () => new Response(
   JSON.stringify({ org: { org_id: IDENTITY.organizationId, org_role: 'owner', teams: [IDENTITY.teamId],
     team_roles: { [IDENTITY.teamId]: 'member' } } }), { status: 200 }) }
 const proofTeam = (identity: typeof IDENTITY | { organizationId: string; teamId: string }): ExternalAuthTeam => ({
@@ -98,13 +104,12 @@ class FakeBindingPrisma {
       where: {
         externalOrgId: string
         externalTeamId: string
-        members: { some: { userId: string } }
         project: { organization: { externalOrgId: string } }
       }
     }) => {
       assert.equal(input.where.externalOrgId, this.expectedOrganizationId)
       assert.equal(input.where.externalTeamId, this.expectedTeamId)
-      assert.equal(input.where.members.some.userId, USER_ID)
+      assert.equal('members' in input.where, false, 'canonical session binding cannot require a copied membership')
       // Organizations map 1:1 to UOA organisations: the binding must require
       // the team's Organization to carry the session's external org id, so a
       // team is never reachable through a foreign org.

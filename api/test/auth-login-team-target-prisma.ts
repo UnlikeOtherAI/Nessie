@@ -208,7 +208,15 @@ export const makePrisma = (spy: Spy, input: SeedInput) => {
   const toolRegistryEntryRows: Row[] = []
   const toolGrantRows: Row[] = []
 
+  const assurances = new Map<string, Row>()
   const prisma = {
+    uoaAssuranceCredential: {
+      upsert: async ({ where, create }: { where: { id: string }; create: Row }) => {
+        if (!assurances.has(where.id)) assurances.set(where.id, { revokedAt: null, ...create })
+        return assurances.get(where.id)
+      },
+      findUnique: async ({ where }: { where: { id: string } }) => assurances.get(where.id) ?? null,
+    },
     dashboardDataset: { findMany: async () => [] },
     dashboardSourceMaterial: { findMany: async () => [] },
     // Advisory locks and the team/org bootstrap probes.
@@ -275,6 +283,12 @@ export const makePrisma = (spy: Spy, input: SeedInput) => {
       },
     },
     user: {
+      upsert: async ({ where }: { where: Row }) => {
+        record('user.upsert:subject')
+        const found = users.find(user => user.uoaSub === where.uoaSub)
+        if (!found) throw new Error('No original stable principal for this subject')
+        return userInclude(found)
+      },
       count: async () => (record('user.count'), users.length),
       create: async () => {
         record('user.create')

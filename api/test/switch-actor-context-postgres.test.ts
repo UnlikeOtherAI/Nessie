@@ -261,6 +261,7 @@ dbTest('a UOA session cannot switch to a team its credential was not issued for'
 dbTest('a UOA session opens the team its credential was issued for', async () => {
   await withPrisma(async (prisma) => {
     const fixture = await seed(prisma, { orgMember: true, projectMember: true, teamMember: true })
+    const subject = randomUUID()
     const externalOrgId = `uoa-org-${randomUUID()}`
     const externalTeamId = `uoa-team-${randomUUID()}`
     await prisma.team.update({
@@ -270,13 +271,16 @@ dbTest('a UOA session opens the team its credential was issued for', async () =>
 
     await prisma.organization.update({ where: { id: fixture.organizationId }, data: { externalOrgId } })
 
+    await prisma.user.update({ where: { id: fixture.userId },
+      data: { uoaSub: subject, email: null, displayName: null } })
+
     // The positive case, so the two refusals above cannot both be satisfied by
     // a check that simply never lets a UOA session through.
     const { session } = await switchTo(prisma, fixture, {
       providerType: 'uoa',
       uoaIdentity: {
         organizationId: externalOrgId,
-        subject: 'uoa-subject',
+        subject,
         teamId: externalTeamId,
         tokenVersion: 0,
       },
@@ -348,9 +352,7 @@ dbTest('a bound team switches using live UOA roles with no local membership mirr
     const attempt = () => switchActorContext(prisma, { buildSessionForUser: issuers.buildSessionForUser,
       currentClaims: session.claims, organizationId: fixture.organizationId, projectId: fixture.projectId,
       teamId: fixture.teamId, userId: fixture.userId, authorizeUoaRequest: authorize })
-    await assert.rejects(attempt, error =>
-      error instanceof ActorContextSwitchError && error.code === 'NOT_A_MEMBER')
-    await prisma.projectMember.create({ data: { projectId: fixture.projectId, userId: fixture.userId } })
-    assert.deepEqual((await attempt()).session.claims.roles, ['member'])
+    assert.deepEqual((await attempt()).session.claims.roles, ['member'],
+      'the exact canonical team reference does not require a copied membership')
   })
 })
