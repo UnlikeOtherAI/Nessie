@@ -116,3 +116,9 @@ Any such dependency blocks apply until the corresponding stable-principal
 migration has landed. Cleanup preserves private-agent owners, personal machine
 custody, product grants and stable user/org/team IDs; it does not translate a
 missing canonical membership into a local reference row.
+
+Bound board-source identity mappings are also inventoried by stable row ID and
+display-name presence only. Reviewed apply clears their historical copied human
+label and preserves the mapping, provider subject and tenant, product principal
+reference and creator. It never re-matches a provider account from an email or
+name. The preserved mapping IDs are checked alongside project and channel grants.

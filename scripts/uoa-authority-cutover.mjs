@@ -40,7 +40,7 @@ export const inventoryUoaAuthority = async (db, scope) => {
   })
   const organizationIds = organizations.map(row => row.id)
   const [teams, memberships, users, links, projectGrants, channelGrants, teamReferences, directMessages,
-    deepCrmApprovals, callEvents, missedCalls, membershipDependents] = await Promise.all([
+    deepCrmApprovals, callEvents, missedCalls, membershipDependents, boardIdentityLinks] = await Promise.all([
     db.team.findMany({ where: { project: { organizationId: { in: organizationIds } } },
       select: { id: true, externalOrgId: true, externalTeamId: true, name: true, organizationWide: true,
         systemManaged: true, project: { select: { organizationId: true } } }, orderBy: { id: 'asc' } }),
@@ -85,6 +85,9 @@ export const inventoryUoaAuthority = async (db, scope) => {
       FROM pg_constraint WHERE contype = 'f'
         AND confrelid IN ('organization_members'::regclass, 'team_members'::regclass)
       ORDER BY conname`,
+    db.boardSourceIdentityLink.findMany({ where: { organizationId: { in: organizationIds },
+      organization: { externalOrgId: { not: null } } },
+      select: { id: true, externalDisplayName: true }, orderBy: { id: 'asc' } }),
   ])
   const conflicts = []
   const conflict = (code, id) => conflicts.push({ code, id })
@@ -142,13 +145,16 @@ export const inventoryUoaAuthority = async (db, scope) => {
         ? ['caller', 'channelName', 'meetingUri', 'expiresAt'] : ['meetingUri'])
         .filter(key => row.payload?.data && Object.hasOwn(row.payload.data, key)) })),
     missedCalls: missedCalls.map(row => ({ id: row.id, needsNormalization: row.content !== 'Missed call' })),
+    boardIdentityLinks: boardIdentityLinks.map(row => ({ id: row.id,
+      hasCopiedDisplayName: row.externalDisplayName !== null })),
     productLinks: links.map(row => ({ id: row.id, copiedKeys: ownKeys.filter(key =>
       row.metadata && typeof row.metadata === 'object' && key in row.metadata) })),
     deepCrmApprovals: deepCrmApprovals.map(row => ({ id: row.id, organizationId: row.organizationId,
       copiedFieldsPresent: ['requesterName', 'teamName'].filter(key => row.context?.deepCrm?.[key] != null) })),
     preserve: { projectGrants: projectGrants.map(row => row.id), channelGrants: channelGrants.map(row => row.id),
       directMessages: directMessages.map(row => row.id), deepCrmApprovals: deepCrmApprovals.map(row => row.id),
-      callEvents: callEvents.map(row => String(row.id)), missedCalls: missedCalls.map(row => row.id) },
+      callEvents: callEvents.map(row => String(row.id)), missedCalls: missedCalls.map(row => row.id),
+      boardIdentityLinks: boardIdentityLinks.map(row => row.id) },
     conflicts: conflicts.sort((a, b) => a.code.localeCompare(b.code) || a.id.localeCompare(b.id)),
   }
   return { ...report, digest: digest(report) }
@@ -175,6 +181,11 @@ export const applyUoaAuthorityCutover = async (prisma, scope, reviewedDigest, op
     }
     await db.teamMember.deleteMany({ where: { team: { project: { organizationId: { in: orgIds } } } } })
     await db.organizationMember.deleteMany({ where: { organizationId: { in: orgIds } } })
+    const boardIdentityLinkIds = before.boardIdentityLinks.filter(row => row.hasCopiedDisplayName).map(row => row.id)
+    if (boardIdentityLinkIds.length) await db.boardSourceIdentityLink.updateMany({
+      where: { id: { in: boardIdentityLinkIds }, organizationId: { in: orgIds },
+        organization: { externalOrgId: { not: null } } }, data: { externalDisplayName: null },
+    })
     for (const row of before.callEvents.filter(item => item.copiedFieldsPresent.length)) {
       if (row.eventType === 'call.incoming') await db.$executeRaw(Prisma.sql`
         UPDATE realtime_events SET payload = jsonb_set(payload, '{data}',
@@ -213,6 +224,7 @@ export const applyUoaAuthorityCutover = async (prisma, scope, reviewedDigest, op
         deepCrmApprovalLabelsCleared: approvalIds.length,
         callEventsNormalized: before.callEvents.filter(row => row.copiedFieldsPresent.length).length,
         missedCallLabelsNormalized: missedIds.length,
+        boardIdentityLabelsCleared: boardIdentityLinkIds.length,
         projectGrantsPreserved: after.preserve.projectGrants.length, channelGrantsPreserved: after.preserve.channelGrants.length } }
   }, { isolationLevel: 'Serializable', timeout: 60_000 })
 }
