@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto'
 import assert from 'node:assert/strict'
 import { generateKeyPairSync } from 'node:crypto'
 import test from 'node:test'
@@ -55,7 +56,8 @@ test('maintenance refuses wrong or absent team claims, changed bodies and siblin
   ]) {
     await assert.rejects(client.human('admit', changed, {
       actor: { actionContext: { requestId: 'fixture', uoaIdentity: { subject: 'person',
-        organizationId: changed.cohort.organizationId, teamId: changed.cohort.teamId, tokenVersion: 1 } },
+        organizationId: changed.cohort.organizationId, teamId: changed.cohort.teamId, tokenVersion: 1,
+        assuranceCredentialId: randomUUID() } },
         actor: { actorType: 'user', actorId: 'person' }, tenant: { organizationId: 'local-org', teamId: 'local-team' },
       } as never,
       agentId: changed.cohort.agentId!, destinationId: 'channel:local-channel',
