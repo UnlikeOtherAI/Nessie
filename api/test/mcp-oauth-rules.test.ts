@@ -1,0 +1,113 @@
+import assert from 'node:assert/strict'
+import test from 'node:test'
+import { AgentAccessScope } from '@prisma/client'
+
+import {
+  authorizationRedirect,
+  isThisResource,
+  requestedScopesOf,
+} from '../src/services/mcp-agent/authorization-code.js'
+import {
+  isAcceptableRedirectUri,
+  presentedClientCredentials,
+} from '../src/services/mcp-agent/oauth-clients.js'
+import { toolAnnotations } from '../src/mcp/server.js'
+
+// The rules that decide where an authorization code may go and what a client
+// may ask for. Each is small; getting any one wrong hands a code, or a scope,
+// to somebody who should not have it.
+
+test('a code goes only to https, or to http on this machine', () => {
+  // ChatGPT, Claude and Claude Code, as they register.
+  assert.ok(isAcceptableRedirectUri('https://chatgpt.com/connector_platform_oauth_redirect'))
+  assert.ok(isAcceptableRedirectUri('https://claude.ai/api/mcp/auth_callback'))
+  assert.ok(isAcceptableRedirectUri('http://localhost:33418/callback'))
+  assert.ok(isAcceptableRedirectUri('http://127.0.0.1:8080/callback'))
+  assert.ok(isAcceptableRedirectUri('http://[::1]:8080/callback'))
+
+  // Plain http to anywhere else is readable on the wire; a custom scheme can be
+  // claimed by any app on the device; a fragment or embedded credentials are
+  // not a redirect target at all.
+  assert.ok(!isAcceptableRedirectUri('http://evil.example/callback'))
+  assert.ok(!isAcceptableRedirectUri('cursor://anysphere.cursor/oauth/callback'))
+  assert.ok(!isAcceptableRedirectUri('javascript:alert(1)'))
+  assert.ok(!isAcceptableRedirectUri('https://chatgpt.com/cb#frag'))
+  assert.ok(!isAcceptableRedirectUri('https://user:pass@chatgpt.com/cb'))
+  assert.ok(!isAcceptableRedirectUri('not a url'))
+})
+
+test('a scope request names Nessie scopes, and foreign names are ignored, not fatal', () => {
+  const all = Object.keys(AgentAccessScope)
+  assert.deepEqual(requestedScopesOf('boards_read documents_write'), ['boards_read', 'documents_write'])
+  // Clients add these on their own; refusing them would refuse the client.
+  assert.deepEqual(requestedScopesOf('openid offline_access boards_read'), ['boards_read'])
+  // Naming none of ours asks for all of them, which the person narrows.
+  assert.deepEqual(requestedScopesOf(undefined), all)
+  assert.deepEqual(requestedScopesOf('openid'), all)
+  // The retired scope is not resurrected by asking for it.
+  assert.ok(!requestedScopesOf('documents_publish').includes('documents_publish' as never))
+})
+
+test('a resource indicator must name this MCP server', () => {
+  const issuer = 'https://api.nessie.works'
+  assert.ok(isThisResource('https://api.nessie.works/mcp', issuer))
+  assert.ok(isThisResource('https://api.nessie.works/mcp/', issuer))
+  assert.ok(isThisResource('https://API.nessie.works/mcp', issuer))
+  assert.ok(isThisResource('https://api.nessie.works', issuer))
+  assert.ok(!isThisResource('https://api.nessie.works/api', issuer))
+  assert.ok(!isThisResource('https://other.example/mcp', issuer))
+  assert.ok(!isThisResource('https://api.nessie.works/mcp?x=1', issuer))
+  assert.ok(!isThisResource('nonsense', issuer))
+})
+
+test('every authorization response carries iss and the client state, success or not', () => {
+  const issued = new URL(authorizationRedirect(
+    { issuer: 'https://api.nessie.works', redirectUri: 'https://chatgpt.com/cb?keep=1', state: 's-1' },
+    { code: 'abc' },
+  ))
+  assert.equal(issued.searchParams.get('code'), 'abc')
+  assert.equal(issued.searchParams.get('state'), 's-1')
+  assert.equal(issued.searchParams.get('iss'), 'https://api.nessie.works')
+  assert.equal(issued.searchParams.get('keep'), '1', 'a registered query string survives')
+
+  const refused = new URL(authorizationRedirect(
+    { issuer: 'https://api.nessie.works', redirectUri: 'http://localhost:3000/callback', state: null },
+    { error: 'access_denied' },
+  ))
+  assert.equal(refused.searchParams.get('error'), 'access_denied')
+  assert.equal(refused.searchParams.get('code'), null)
+  assert.equal(refused.searchParams.get('state'), null)
+  assert.equal(refused.searchParams.get('iss'), 'https://api.nessie.works')
+})
+
+test('client credentials are read from Basic or from the body', () => {
+  const basic = Buffer.from('client%201:s%3Acret').toString('base64')
+  assert.deepEqual(
+    presentedClientCredentials(`Basic ${basic}`, { client_id: 'ignored' }),
+    { clientId: 'client 1', clientSecret: 's:cret' },
+  )
+  assert.deepEqual(
+    presentedClientCredentials(undefined, { client_id: 'c', client_secret: 'x' }),
+    { clientId: 'c', clientSecret: 'x' },
+  )
+  assert.deepEqual(
+    presentedClientCredentials(undefined, { client_id: 'public' }),
+    { clientId: 'public', clientSecret: null },
+  )
+})
+
+test('a tool declares what it does, and reads are never presented as writes', () => {
+  // ChatGPT asks before any tool without readOnlyHint; Claude shows the same
+  // hints. A read that says nothing is treated as a write.
+  assert.deepEqual(toolAnnotations('read'), { readOnlyHint: true })
+  assert.deepEqual(toolAnnotations('write'), { destructiveHint: false, readOnlyHint: false })
+  assert.deepEqual(toolAnnotations('delete'), { destructiveHint: true, readOnlyHint: false })
+})
+
+test('every MCP tool that only looks is declared a read', async () => {
+  const { nessieMcpTools } = await import('../src/mcp/server.js')
+  for (const tool of nessieMcpTools()) {
+    const looksOnly = /_(list|get|read|read_range|export|describe|find)$/.test(tool.name)
+    assert.equal(tool.effect === 'read', looksOnly, `${tool.name} is declared ${tool.effect}`)
+  }
+})

@@ -205,6 +205,7 @@ export const spreadsheetTools = (): McpToolDefinition[] => [
     },
   ),
   {
+    effect: 'write',
     name: 'nessie_sheet_create',
     description:
       'Create a spreadsheet in a knowledge space, optionally seeded with rows. '
@@ -289,6 +290,7 @@ export const spreadsheetTools = (): McpToolDefinition[] => [
     },
   },
   {
+    effect: 'read',
     name: 'nessie_sheet_export',
     description:
       'Render a spreadsheet — live, or one stored version — as .xlsx or .csv and '

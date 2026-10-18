@@ -12,6 +12,15 @@ When you add a gate, add it here under its area, not to `AGENTS.md`. The
 browser suites these entries name are catalogued in
 [browser-suites.md](browser-suites.md).
 
+## MCP endpoint sign-in
+
+The MCP endpoint's OAuth 2.1 authorization server (registration, PKCE code
+exchange, refresh rotation, revocation, discovery), the device grant and tool
+effect declarations use `test:mcp-oauth` on `@nessie/api` through Turbo with an
+exclusive migrated `DATABASE_URL`; see
+[paired agents](../standards/paired-agents.md). The consent screen is verified
+headless against the local admin at `/settings/security?authorize=<request>`.
+
 ## Runs, budgets and recovery
 
 Native voice provisioning proof, live UOA selected-team admission, retryable

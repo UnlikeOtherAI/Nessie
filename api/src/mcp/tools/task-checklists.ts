@@ -8,6 +8,7 @@ import { TASK_NOT_REACHABLE } from './boards.js'
 
 export const taskChecklistTools = (): McpToolDefinition[] => [
   {
+    effect: 'read',
     name: 'nessie_task_checklist_read',
     description: 'Checklist: read a task’s own title, ordered steps, completion and results. Requires the task’s entitlement.',
     inputSchema: { taskId: z.string().uuid() },
@@ -19,6 +20,7 @@ export const taskChecklistTools = (): McpToolDefinition[] => [
     },
   },
   {
+    effect: 'write',
     name: 'nessie_task_checklist_write',
     description: 'Checklist: create or edit task-owned steps. Create takes title/steps; edit renames, adds, updates, '
       + 'reorders, removes a step, or deletes the checklist. Step updates may set completion and results. '

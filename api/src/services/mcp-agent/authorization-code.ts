@@ -1,0 +1,302 @@
+import { createHash } from 'node:crypto'
+import { AgentAccessScope, type AgentOAuthClient, type PrismaClient } from '@prisma/client'
+
+import { mintAgentAccessCredential, type MintedAgentCredential } from './agent-credential.js'
+import { hashAuthorizationCode } from './authorization-decision.js'
+
+/**
+ * The OAuth 2.1 authorization-code grant with PKCE — how ChatGPT, Claude and
+ * Claude Code get a credential.
+ *
+ * Those clients can open a browser, and the MCP authorization profile is the
+ * only way they authenticate: they cannot be handed a pasted bearer token. So
+ * the person's browser comes to Nessie's consent screen, the person allows or
+ * refuses there, and the client receives a one-time code at the redirect URI it
+ * registered — a code worth nothing without the PKCE verifier only that client
+ * holds.
+ *
+ * The request is recorded before anybody decides on it, exactly as a device
+ * pairing is: the consent screen reads it back by id, so nothing the browser
+ * carries between the two is trusted, and the decision is the same conditional
+ * write the device grant uses (`decideAgentAuthorization`).
+ */
+
+/** Ten minutes to decide, the device grant's window too; signing in fits inside it. */
+export const AUTHORIZATION_REQUEST_TTL_MS = 10 * 60_000
+
+const ALL_SCOPES = Object.keys(AgentAccessScope) as AgentAccessScope[]
+
+/** RFC 7636 §4.1: 43–128 characters from the unreserved set. */
+const CODE_VERIFIER_PATTERN = /^[A-Za-z0-9\-._~]{43,128}$/
+
+/** An S256 challenge is the base64url SHA-256 of a verifier: always 43 characters. */
+const CODE_CHALLENGE_PATTERN = /^[A-Za-z0-9\-_]{43}$/
+
+export type AuthorizationRequestRefusal = {
+  error: 'invalid_request' | 'invalid_scope' | 'invalid_target' | 'unsupported_response_type'
+  error_description: string
+}
+
+/**
+ * The Nessie scopes a `scope` parameter names.
+ *
+ * Names this server does not define are ignored rather than refused: clients
+ * routinely add `openid` or `offline_access` on their own, and RFC 6749 §3.3
+ * lets the server grant a different set, which the token response then states.
+ * A request naming none of ours asks for all of them, which the person narrows
+ * on the consent screen.
+ */
+export const requestedScopesOf = (scope: unknown): AgentAccessScope[] => {
+  const named = typeof scope === 'string'
+    ? scope.split(/\s+/).filter((value): value is AgentAccessScope =>
+        (ALL_SCOPES as string[]).includes(value))
+    : []
+  return named.length > 0 ? ALL_SCOPES.filter((value) => named.includes(value)) : ALL_SCOPES
+}
+
+/**
+ * Whether an RFC 8707 `resource` names this MCP server. Both the endpoint and
+ * the bare origin do; a trailing slash or upper-case host is the same address.
+ */
+export const isThisResource = (resource: string, issuer: string): boolean => {
+  let url: URL
+  try {
+    url = new URL(resource)
+  } catch {
+    return false
+  }
+  if (url.hash || url.search) return false
+  const path = url.pathname.replace(/\/+$/, '')
+  return url.origin === issuer && (path === '' || path === '/mcp')
+}
+
+/**
+ * Validate an authorization request whose client and redirect URI are already
+ * known to be genuine, and record it for the consent screen.
+ *
+ * Everything checked here can be reported back to the client through its
+ * redirect URI, which is why the client and the URI are checked first and
+ * elsewhere: an error for an unverified redirect must never be sent to it.
+ */
+export const startOAuthAuthorization = async (
+  prisma: PrismaClient,
+  input: {
+    client: AgentOAuthClient
+    issuer: string
+    query: Record<string, unknown>
+    redirectUri: string
+  },
+): Promise<{ requestId: string } | AuthorizationRequestRefusal> => {
+  const { query } = input
+  if (query.response_type !== 'code') {
+    return {
+      error: 'unsupported_response_type',
+      error_description: 'Only response_type=code is supported.',
+    }
+  }
+  if (query.code_challenge_method !== 'S256'
+    || typeof query.code_challenge !== 'string'
+    || !CODE_CHALLENGE_PATTERN.test(query.code_challenge)) {
+    return {
+      error: 'invalid_request',
+      error_description: 'PKCE is required, with code_challenge_method=S256.',
+    }
+  }
+  if (query.state !== undefined && (typeof query.state !== 'string' || query.state.length > 2048)) {
+    return { error: 'invalid_request', error_description: 'state must be a string of at most 2048 characters.' }
+  }
+  if (query.resource !== undefined
+    && (typeof query.resource !== 'string' || !isThisResource(query.resource, input.issuer))) {
+    return { error: 'invalid_target', error_description: 'resource must name this MCP server.' }
+  }
+
+  const request = await prisma.agentAuthorizationRequest.create({
+    data: {
+      clientName: input.client.clientName,
+      codeChallenge: query.code_challenge,
+      expiresAt: new Date(Date.now() + AUTHORIZATION_REQUEST_TTL_MS),
+      grant: 'authorization_code',
+      oauthClientId: input.client.id,
+      ...(typeof query.state === 'string' ? { oauthState: query.state } : {}),
+      redirectUri: input.redirectUri,
+      requestedScopes: requestedScopesOf(query.scope),
+      ...(typeof query.resource === 'string' ? { resource: query.resource } : {}),
+    },
+    select: { id: true },
+  })
+  return { requestId: request.id }
+}
+
+export type PendingOAuthAuthorization = {
+  clientName: string
+  id: string
+  /** Where the code goes. The consent screen names its host (MCP spec §Open Redirection). */
+  redirectUri: string
+  requestedScopes: AgentAccessScope[]
+}
+
+/**
+ * The pending request behind a consent-screen id, or null for anything a person
+ * should not be asked about — unknown, already decided, expired — so the screen
+ * gives one honest answer for all three, as the device grant's lookup does.
+ */
+export const loadPendingOAuthAuthorization = async (
+  prisma: PrismaClient,
+  requestId: string,
+): Promise<PendingOAuthAuthorization | null> => {
+  const request = await prisma.agentAuthorizationRequest.findFirst({
+    select: {
+      clientName: true,
+      expiresAt: true,
+      id: true,
+      redirectUri: true,
+      requestedScopes: true,
+      status: true,
+    },
+    where: { grant: 'authorization_code', id: requestId },
+  })
+  if (!request || request.status !== 'pending' || !request.redirectUri) return null
+  if (request.expiresAt.getTime() <= Date.now()) return null
+  return {
+    clientName: request.clientName,
+    id: request.id,
+    redirectUri: request.redirectUri,
+    requestedScopes: request.requestedScopes,
+  }
+}
+
+/**
+ * Where the person's browser goes once they have decided: the client's own
+ * redirect URI, carrying the code or the refusal, the client's `state`, and
+ * this server's `iss` (RFC 9207) so a client talking to several servers can
+ * tell which one answered.
+ */
+export const authorizationRedirect = (
+  input: {
+    issuer: string
+    redirectUri: string
+    state: string | null
+  },
+  result: { code: string } | { error: string; error_description?: string },
+): string => {
+  const url = new URL(input.redirectUri)
+  if ('code' in result) {
+    url.searchParams.set('code', result.code)
+  } else {
+    url.searchParams.set('error', result.error)
+    if (result.error_description) url.searchParams.set('error_description', result.error_description)
+  }
+  if (input.state !== null) url.searchParams.set('state', input.state)
+  url.searchParams.set('iss', input.issuer)
+  return url.toString()
+}
+
+/** The redirect for a decided request, read back from what was recorded. */
+export const decisionRedirect = async (
+  prisma: PrismaClient,
+  input: { issuer: string; requestId: string },
+  result: { code: string } | { error: string; error_description?: string },
+): Promise<string | null> => {
+  const request = await prisma.agentAuthorizationRequest.findUnique({
+    select: { oauthState: true, redirectUri: true },
+    where: { id: input.requestId },
+  })
+  if (!request?.redirectUri) return null
+  return authorizationRedirect(
+    { issuer: input.issuer, redirectUri: request.redirectUri, state: request.oauthState },
+    result,
+  )
+}
+
+export type CodeExchangeResult =
+  | { credential: MintedAgentCredential; kind: 'issued' }
+  | { description: string; kind: 'invalid_grant' | 'invalid_request' | 'invalid_target' }
+
+const s256 = (verifier: string): string =>
+  createHash('sha256').update(verifier).digest('base64url')
+
+/**
+ * Exchange a one-time code for a credential (OAuth 2.1 §4.1.3).
+ *
+ * The code is bound to the client it was issued to, the redirect URI it was
+ * sent to and the PKCE challenge the client committed to before the person
+ * ever saw the consent screen. A code presented a second time is evidence that
+ * somebody else holds a copy, so the credential it produced is revoked.
+ */
+export const exchangeAuthorizationCode = async (
+  prisma: PrismaClient,
+  input: {
+    client: AgentOAuthClient
+    code: string
+    codeVerifier: unknown
+    issuer: string
+    redirectUri: unknown
+    resource: unknown
+  },
+): Promise<CodeExchangeResult> => {
+  const invalid = (description: string): CodeExchangeResult => ({ description, kind: 'invalid_grant' })
+
+  if (typeof input.codeVerifier !== 'string' || !CODE_VERIFIER_PATTERN.test(input.codeVerifier)) {
+    return { description: 'code_verifier is required.', kind: 'invalid_request' }
+  }
+  const request = await prisma.agentAuthorizationRequest.findUnique({
+    where: { authorizationCodeHash: hashAuthorizationCode(input.code) },
+  })
+  if (!request || request.grant !== 'authorization_code' || request.oauthClientId !== input.client.id) {
+    return invalid('The authorization code is not valid.')
+  }
+  if (request.redeemedAt) {
+    if (request.credentialId) {
+      await prisma.agentAccessCredential.updateMany({
+        data: { revokedAt: new Date() },
+        where: { id: request.credentialId, revokedAt: null },
+      })
+    }
+    return invalid('The authorization code was already used.')
+  }
+  if (!request.authorizationCodeExpiresAt || request.authorizationCodeExpiresAt.getTime() <= Date.now()) {
+    return invalid('The authorization code has expired.')
+  }
+  if (input.redirectUri !== undefined && input.redirectUri !== request.redirectUri) {
+    return invalid('redirect_uri does not match the authorization request.')
+  }
+  if (!request.codeChallenge || s256(input.codeVerifier) !== request.codeChallenge) {
+    return invalid('code_verifier does not match the code challenge.')
+  }
+  if (input.resource !== undefined
+    && (typeof input.resource !== 'string' || !isThisResource(input.resource, input.issuer))) {
+    return { description: 'resource must name this MCP server.', kind: 'invalid_target' }
+  }
+  if (
+    request.status !== 'approved'
+    || !request.approvedByUserId
+    || !request.approvedOrganizationId
+    || !request.approvedProjectId
+  ) {
+    return invalid('The authorization code is not valid.')
+  }
+
+  // Claim before minting, so two exchanges racing with one code produce one
+  // credential, and the loser reads as a replay.
+  const claimed = await prisma.agentAuthorizationRequest.updateMany({
+    data: { redeemedAt: new Date() },
+    where: { id: request.id, redeemedAt: null, status: 'approved' },
+  })
+  if (claimed.count !== 1) return invalid('The authorization code was already used.')
+
+  const credential = await mintAgentAccessCredential(prisma, {
+    label: request.clientName,
+    oauthClientId: input.client.id,
+    organizationId: request.approvedOrganizationId,
+    projectId: request.approvedProjectId,
+    scopes: request.approvedScopes,
+    teamId: request.approvedTeamId,
+    uoaIdentity: request.approvedUoaIdentity,
+    userId: request.approvedByUserId,
+  })
+  await prisma.agentAuthorizationRequest.update({
+    data: { credentialId: credential.credential.id },
+    where: { id: request.id },
+  })
+  return { credential, kind: 'issued' }
+}

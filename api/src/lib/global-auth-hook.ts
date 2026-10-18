@@ -98,11 +98,11 @@ export const registerGlobalAuthHook = (
     // pointless: an unauthenticated request is rejected here and never reaches
     // one, which is exactly how it ends up an opaque 401 with nothing for a
     // client to act on.
-    if (request.routeOptions.config.agentCredential === true) {
-      const metadataUrl = agentResourceMetadataUrl(request, config)
-      if (metadataUrl) {
-        reply.header('www-authenticate', `Bearer resource_metadata="${metadataUrl}"`)
-      }
+    const metadataUrl = request.routeOptions.config.agentCredential === true
+      ? agentResourceMetadataUrl(request, config)
+      : null
+    if (metadataUrl) {
+      reply.header('www-authenticate', `Bearer resource_metadata="${metadataUrl}"`)
     }
 
     // The voice-scoped device credential, accepted only where a route opts in.
@@ -157,6 +157,16 @@ export const registerGlobalAuthHook = (
       }
       const verified = await verifyAgentAccessCredential(prisma, presented)
       if (!verified.ok) {
+        // RFC 6750 §3.1: a token that was presented and refused says so, which
+        // is what sends an OAuth client to its refresh token rather than back
+        // through sign-in.
+        if (metadataUrl) {
+          reply.header(
+            'www-authenticate',
+            `Bearer error="invalid_token", error_description="${verified.message}", `
+            + `resource_metadata="${metadataUrl}"`,
+          )
+        }
         sendApiError(reply, 401, verified.code, verified.message)
         return
       }
