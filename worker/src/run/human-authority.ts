@@ -1,0 +1,86 @@
+import { resolveChannelOwningTeamId } from '@nessie/db'
+import type { PrismaClient } from '@prisma/client'
+import { createUoaHumanAdmission, prepareActorHumanAuthority, QueueRetryAfterError, type HumanAuthorityAdmission,
+  type HumanAuthorityDecision, type UoaAssuranceResolver } from '@nessie/runtime'
+import { MAILBOX_DELIVERY_PURPOSE, type AuthorizedActionContext } from '@nessie/schemas'
+
+/** Preserves the queue item, its retry budget and historical effect receipts. */
+export class HumanAuthorityDeferredError extends QueueRetryAfterError {
+  readonly fatalToolExecution = true
+  constructor(readonly authorityStatus: 'denied' | 'unavailable') {
+    super(authorityStatus === 'denied'
+      ? 'This work needs its original author to sign in and authorize it again.'
+      : 'Current sign-in authority is unavailable. This work will retry.',
+    authorityStatus === 'denied' ? 300_000 : 30_000,
+    { reason: authorityStatus === 'denied' ? 'uoa_reauthorization_required' : 'uoa_authority_unavailable' })
+  }
+}
+
+export type WorkerHumanAuthorityDeps = {
+  prisma: PrismaClient
+  humanAuthorityAdmission?: HumanAuthorityAdmission
+  uoaAssuranceResolver?: UoaAssuranceResolver
+}
+
+/** One captured principal for the whole attempt. No latest login or owner inference. */
+export const createWorkerHumanAuthority = (
+  deps: WorkerHumanAuthorityDeps, actorContext: AuthorizedActionContext,
+): (() => Promise<HumanAuthorityDecision | { status: 'machine' }>) => {
+  const context = structuredClone(actorContext)
+  const userId = context.actionContext.effectiveUserId
+    ?? (context.actor.actorType === 'user' ? context.actor.actorId : undefined)
+  const teamId = context.tenant.teamId ?? context.actionContext.teamId
+  const admission = deps.humanAuthorityAdmission ?? createUoaHumanAdmission(deps.prisma,
+    { assuranceResolver: deps.uoaAssuranceResolver })
+  return async () => {
+    if (!userId) {
+      // This marker is minted only by the nonhuman mailbox builder. Validate
+      // the exact product agent/team binding before using its machine purpose.
+      if (context.actor.actorType !== 'agent' || context.actionContext.uoaIdentity
+        || context.actionContext.machinePurpose !== 'agent.mailbox_delivery'
+        || context.actionContext.purpose !== MAILBOX_DELIVERY_PURPOSE || !teamId) {
+        throw new HumanAuthorityDeferredError('denied')
+      }
+      const agent = await deps.prisma.agent.findFirst({ where: { id: context.actor.actorId,
+        organizationId: context.tenant.organizationId, teamId, deletedAt: null }, select: { id: true } })
+      if (!agent) throw new HumanAuthorityDeferredError('denied')
+      return { status: 'machine' }
+    }
+    if (!teamId) throw new HumanAuthorityDeferredError('denied')
+    const prepared = await prepareActorHumanAuthority(admission, context)
+    if (prepared.decision.status !== 'allowed' || !prepared.actorContext) {
+      throw new HumanAuthorityDeferredError(prepared.decision.status === 'unavailable' ? 'unavailable' : 'denied')
+    }
+    // Same attempt-owned object is used by trusted tool adapters. Symbol
+    // propagation survives their object spreads, but never JSON persistence.
+    const decision = prepared.decision
+    Object.assign(actorContext, prepared.actorContext)
+    if (decision.entitlements.kind === 'uoa') {
+      actorContext.actor = { ...actorContext.actor, roles: [decision.entitlements.organizationRole] }
+      actorContext.actionContext = { ...actorContext.actionContext,
+        uoaTeamRoles: { ...decision.entitlements.teamRoles } }
+    }
+    return decision
+  }
+}
+
+/** Check only routing metadata before any run or agent content is loaded. */
+export const assertHumanRunScope = async (
+  prisma: PrismaClient, runId: string, actor: AuthorizedActionContext,
+): Promise<void> => {
+  const run = await prisma.run.findUnique({ where: { id: runId }, select: {
+    agentId: true, thread: { select: { id: true, channel: { select: { id: true, organizationId: true } } } },
+  } })
+  if (!run) return
+  const channel = run.thread.channel
+  const teamId = await resolveChannelOwningTeamId(prisma,
+    { channelId: channel.id, organizationId: channel.organizationId })
+  if (!teamId || teamId !== (actor.tenant.teamId ?? actor.actionContext.teamId)
+    || channel.organizationId !== actor.tenant.organizationId
+    || (actor.tenant.channelId && actor.tenant.channelId !== channel.id)
+    || (actor.actionContext.channelId && actor.actionContext.channelId !== channel.id)
+    || (actor.actionContext.threadId && actor.actionContext.threadId !== run.thread.id)
+    || (actor.actionContext.agentId && actor.actionContext.agentId !== run.agentId)) {
+    throw new HumanAuthorityDeferredError('denied')
+  }
+}

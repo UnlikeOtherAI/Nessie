@@ -1,3 +1,4 @@
+import type { HumanAuthorityAdmission } from '@nessie/runtime'
 import type { PrismaClient } from '@prisma/client'
 
 import { recordTriggerHealthFailure } from '../../control/trigger-health.js'
@@ -18,6 +19,7 @@ export type ScheduledRunAdmission = 'admitted' | 'cancelled'
 export const revalidateScheduledTriggerRunAdmission = async (
   prisma: PrismaClient,
   context: RunContext,
+  humanAuthorityAdmission?: HumanAuthorityAdmission,
 ): Promise<ScheduledRunAdmission> => {
   const triggerId = context.run.triggerId
   if (!triggerId) return 'admitted'
@@ -68,7 +70,7 @@ export const revalidateScheduledTriggerRunAdmission = async (
         targetChannelId: trigger.targetChannelId,
         targetThreadId: trigger.targetThreadId,
         triggerType: trigger.type,
-      })
+      }, humanAuthorityAdmission)
     } catch (error) {
       if (!(error instanceof TriggerLaunchOriginError)) throw error
       admissionError = error

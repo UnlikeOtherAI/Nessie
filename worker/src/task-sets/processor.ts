@@ -1,3 +1,4 @@
+import { createWorkerHumanAuthority } from '../run/human-authority.js'
 import type { TaskSet, TaskSetAttempt, TaskSetItem } from '@prisma/client'
 import { isDeepStrictEqual } from 'node:util'
 import {
@@ -56,6 +57,8 @@ const addDisclosure = (context: RunContext, value: unknown): TaskSetDisclosure =
 
 export const buildTaskSetRunContext = async (deps: ExecutionDependencies, claim: TaskSetClaim): Promise<RunContext> => {
   const { set, attempt } = claim
+  const actor = AuthorizedActionContextSchema.parse(set.launchOrigin)
+  await createWorkerHumanAuthority(deps, actor)()
   const processor = TaskSetProcessorSchema.parse(set.processor)
   const [agent, run, thread] = await Promise.all([
     deps.prisma.agent.findUniqueOrThrow({ where: { id: set.executionAgentId } }),
@@ -90,8 +93,11 @@ export const processTaskSetItem = async (
 ): Promise<{ result: string; disclosure: TaskSetDisclosure }> => {
   const { set, item, attempt } = claim
   const actorContext = AuthorizedActionContextSchema.parse(set.launchOrigin)
+  const assertAuthority = createWorkerHumanAuthority(deps, actorContext)
+  await assertAuthority()
   await assertTaskSetActor(deps.prisma, actorContext)
   const context = await buildTaskSetRunContext(deps, claim)
+  context.assertHumanAuthority = assertAuthority
   const processor = TaskSetProcessorSchema.parse(set.processor)
   const dependencies = await deps.prisma.taskSetItem.findMany({
     where: { taskSetId: set.id, id: { in: item.dependencies } }, orderBy: { sequence: 'asc' },

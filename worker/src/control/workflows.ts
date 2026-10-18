@@ -1,3 +1,6 @@
+import { loadWorkflowExecutionActorContext } from '@nessie/team-admin'
+import { createWorkerHumanAuthority, HumanAuthorityDeferredError } from '../run/human-authority.js'
+import type { HumanAuthorityAdmission, UoaAssuranceResolver } from '@nessie/runtime'
 import { Prisma, type PrismaClient } from '@prisma/client'
 import {
   collectWorkflowTaintedRefs,
@@ -343,35 +346,6 @@ const parseWorkflowStartedByActorType = (
   throw new Error(`WORKFLOW_ACTOR_TYPE_INVALID:${value}`)
 }
 
-const buildWorkflowExecutionActorContext = (input: {
-  channelId?: string | null
-  organizationId: string
-  projectId?: string | null
-  stepRunId: string
-  teamId?: string | null
-  workflowRunId: string
-  workflowStartedByActorId: string
-  workflowStartedByActorType: string
-}): AuthorizedActionContext => ({
-  actor: {
-    actorId: input.workflowStartedByActorId,
-    actorType: parseWorkflowStartedByActorType(input.workflowStartedByActorType),
-  },
-  tenant: {
-    organizationId: parseOrganizationId(input.organizationId),
-    ...(input.projectId ? { projectId: parseProjectId(input.projectId) } : {}),
-    ...(input.teamId ? { teamId: parseTeamId(input.teamId) } : {}),
-    ...(input.channelId ? { channelId: parseChannelId(input.channelId) } : {}),
-  },
-  actionContext: {
-    requestId: `workflow-environment:${input.stepRunId}`,
-    correlationId: input.workflowRunId,
-    ...(input.channelId ? { channelId: parseChannelId(input.channelId) } : {}),
-    purpose: 'workflow.environment.allocate',
-    sessionId: input.workflowRunId,
-  },
-})
-
 const createWorkflowMailboxMessage = async (
   prisma: Prisma.TransactionClient,
   input: {
@@ -638,6 +612,8 @@ export const executeWorkflowRun = async (
     /** The decision model `classify` steps ask. Absent when the installation is not on Ledger. */
     classifier?: ClassifierModelClient
     ledgerIdentity: LedgerIdentityService | null
+    humanAuthorityAdmission?: HumanAuthorityAdmission
+    uoaAssuranceResolver?: UoaAssuranceResolver
     prisma: PrismaClient
     workflowRunId: string
   },
@@ -655,6 +631,7 @@ export const executeWorkflowRun = async (
     return
   }
 
+  execution = { ...execution, actorContext: await loadWorkflowExecutionActorContext(prisma, workflowRunId) }
   const claimedTenant = execution.actorContext.tenant
   const durableActorType = parseWorkflowStartedByActorType(
     workflow.run.startedByActorType,
@@ -713,6 +690,15 @@ export const executeWorkflowRun = async (
     },
   }
 
+  const structuralService = actorContext.actor.actorType === 'service'
+    && actorContext.actor.actorId === workflow.run.installationId
+    && !actorContext.actionContext.effectiveUserId && !actorContext.actionContext.uoaIdentity
+  const assertAuthority = structuralService ? async () => undefined
+    : createWorkerHumanAuthority(execution, actorContext)
+  if (actorContext.actor.actorType === 'service' && !structuralService) {
+    throw new HumanAuthorityDeferredError('denied')
+  }
+  await assertAuthority()
   const materialization = await ensureWorkflowStepRuns(prisma, {
     workflowRunId,
     steps: workflow.graph.steps,
@@ -760,6 +746,7 @@ export const executeWorkflowRun = async (
   workflow.run.attempt += 1
 
   while (true) {
+    await assertAuthority()
     const stepRuns = await listWorkflowStepRuns(prisma, workflowRunId)
     const runningStep = stepRuns.find((step) => step.status === 'running')
     if (runningStep) {
@@ -1162,16 +1149,10 @@ export const executeWorkflowRun = async (
         return
       }
 
-      const actorContext = buildWorkflowExecutionActorContext({
-        channelId: resolvedChannelId,
-        organizationId: workflow.run.organizationId,
-        projectId: workflow.installation.projectId,
-        stepRunId: nextStep.id,
-        teamId: workflow.installation.teamId,
-        workflowRunId,
-        workflowStartedByActorId: workflow.run.startedByActorId,
-        workflowStartedByActorType: workflow.run.startedByActorType,
-      })
+      const environmentActorContext: AuthorizedActionContext = { ...actorContext,
+        actionContext: { ...actorContext.actionContext, requestId: `workflow-environment:${nextStep.id}`,
+          correlationId: workflowRunId, purpose: 'workflow.environment.allocate', sessionId: workflowRunId } }
+
 
       await prisma.$transaction(async (tx) => {
         const created = await tx.executionEnvironmentInstance.create({
@@ -1203,7 +1184,7 @@ export const executeWorkflowRun = async (
         await enqueueQueueJob(tx, {
           idempotencyKey: `execution-environment:${created.id}`,
           payload: {
-            actorContext,
+            actorContext: environmentActorContext,
             instanceId: created.id,
           },
           topic: 'execution.environment.allocate',

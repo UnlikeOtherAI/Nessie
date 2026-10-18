@@ -27,6 +27,7 @@ export const authorizeContextSources = async (
   const effectiveUserId = resolveEffectiveUserId(principalContext)
   const liveEntitlements = effectiveUserId ? await resolveRunLiveEntitlements(deps.prisma, {
     organizationId: context.channel.organizationId, userId: effectiveUserId,
+    actorContext: payload.actorContext,
     uoaIdentity: payload.actorContext.actionContext.uoaIdentity,
   }) : undefined
   const viewer = await resolveDisclosureViewer(deps.prisma, payload, context.channel.organizationId,

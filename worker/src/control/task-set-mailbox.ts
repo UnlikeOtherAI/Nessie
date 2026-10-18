@@ -1,13 +1,13 @@
 import { isDeepStrictEqual } from 'node:util'
 import type { PrismaClient } from '@prisma/client'
-import { AuthorizedActionContextSchema, TaskSetDisclosureSchema, TaskSetReceiverSchema } from '@nessie/schemas'
+import { AuthorizedActionContextSchema, TaskSetDisclosureSchema, TaskSetReceiverSchema, type AuthorizedActionContext } from '@nessie/schemas'
 import { assertTaskSetDeliveryDestination } from '../task-sets/delivery.js'
 
 /** Revalidate the captured task-set capability at delivery, including after a mailbox retry. */
 export const authorizeTaskSetMailbox = async (prisma: PrismaClient, mail: {
   taskSetId: string; organizationId: string; actorId: string | null; actorType: string | null;
   toAgentId: string; channelId: string | null; basis: unknown; disclosureSources: unknown; uoaIdentity: unknown;
-}): Promise<'ready' | 'paused'> => {
+}, preparedActor?: AuthorizedActionContext): Promise<'ready' | 'paused'> => {
   const set = await prisma.taskSet.findFirstOrThrow({ where: {
     id: mail.taskSetId, organizationId: mail.organizationId, ownerUserId: mail.actorId ?? '',
   } })
@@ -27,6 +27,12 @@ export const authorizeTaskSetMailbox = async (prisma: PrismaClient, mail: {
   const saved = TaskSetDisclosureSchema.parse((set.outputState as { disclosure?: unknown } | null)?.disclosure)
   if (!isDeepStrictEqual(disclosure, saved)) throw new Error('Task set delivery disclosure changed.')
   // The same check as enqueue requires both current owner and receiving-agent source authority.
-  await assertTaskSetDeliveryDestination(prisma, set, actor, disclosure)
+  if (preparedActor && (preparedActor.actor.actorType !== 'user'
+    || preparedActor.actor.actorId !== set.ownerUserId
+    || preparedActor.tenant.organizationId !== set.organizationId
+    || !isDeepStrictEqual(preparedActor.actionContext.uoaIdentity ?? null, actor.actionContext.uoaIdentity ?? null))) {
+    throw new Error('Task set delivery identity changed.')
+  }
+  await assertTaskSetDeliveryDestination(prisma, set, preparedActor ?? actor, disclosure)
   return 'ready'
 }
