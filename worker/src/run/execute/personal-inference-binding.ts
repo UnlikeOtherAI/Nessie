@@ -1,4 +1,4 @@
-import { prepareRunLocalInferenceSource } from './local-inference-source-authority.js'
+import { prepareRunLocalInferenceSource, deferUnavailablePersonalAuthority } from './local-inference-source-authority.js'
 import { localInferenceScopePolicyRefusal } from './local-inference-scope-policy.js'
 import {
   ExecutorInferenceSourceSchema, PersonalInferencePrincipalSchema, PersonalInferenceRunSnapshotSchema,
@@ -54,7 +54,10 @@ export const resolvePersonalInferenceBinding = async (
   try {
     original = await prepareRunLocalInferenceSource(deps, context, { bindingId: binding.id, ownerUserId, teamId,
       policyVersion: binding.policyVersion, pin, editorWasBound: Boolean(binding.preparedEditorUoaSubject) })
-  } catch { return unavailable('The original editor, host or run authority needs to be verified again') }
+  } catch (error) {
+    deferUnavailablePersonalAuthority(error)
+    return unavailable('The original editor, host or run authority needs to be verified again')
+  }
   const policyRefusal = await localInferenceScopePolicyRefusal(deps, context, {
     ownerUserId, policyVersion: binding.policyVersion, entitlements: original.entitlements,
   })

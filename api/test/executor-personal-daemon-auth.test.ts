@@ -25,7 +25,8 @@ const fixture = () => {
   const host = { id: hostId, connectionEpoch: 1, executorId, organizationId, custodianUserId: ownerId,
     publicKey: key, publicKeyFingerprint: personalCompanionKeyFingerprint(key), transport: 'executor', role: 'chatgpt',
     personalProfileId: profileId, personalDelegationId: delegationId, personalTeamId: teamId }
-  const delegation = { id: delegationId, executorId, profileId, organizationId, teamId, ownerUserId: ownerId,
+  const delegation = { uoaIdentity: null, id: delegationId, executorId, profileId, organizationId, teamId,
+    ownerUserId: ownerId,
     ownerSubject: `local:${ownerId}`, identityIssuer: 'http://127.0.0.1:5454/.well-known/nessie-local-identity',
     serverOrigin: 'http://127.0.0.1:5454', publicKey: key, publicKeyFingerprint: host.publicKeyFingerprint,
     parentConnectionEpoch: 1n, expiresAt: new Date(Date.now() + 60_000), revokedAt: null, receiptOnlyAt: null }

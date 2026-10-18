@@ -28,7 +28,7 @@ const fixture = (t: import('node:test').TestContext) => {
     capabilities: ['text', 'tools'], manifestDigest: 'a'.repeat(64), numCtxCap: 1_050_000,
     maxOutputTokens: 128_000, remoteHost: null, remoteModel: null,
     reportedAt: new Date().toISOString(), sizeBytes: null }
-  const delegation = { ...principal, id: randomUUID(), executorId: 'executor', publicKey: 'fixture-companion-key', profileId, revokedAt: null, receiptOnlyAt: null,
+  const delegation = { ...principal, uoaIdentity: null, id: randomUUID(), executorId: 'executor', publicKey: 'fixture-companion-key', profileId, revokedAt: null, receiptOnlyAt: null,
     expiresAt: new Date(Date.now() + 600_000), parentConnectionEpoch: 1n, publicKeyFingerprint: 'sha256:test' }
   let originOwner: string | null = owner
   let generation = 1

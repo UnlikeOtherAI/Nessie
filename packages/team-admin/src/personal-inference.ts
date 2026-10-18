@@ -17,3 +17,6 @@ export { prepareLocalInferenceSelectionAuthority, consumeLocalInferenceSelection
 
 export { preparePersonalInferenceRunAuthority, consumePersonalInferenceRunAuthority,
   type PreparedPersonalInferenceRunAuthority } from './personal-inference-run-authority.js'
+
+export { PersonalInferenceAuthorityUnavailableError, personalInferenceAuthorityIsUnavailable }
+  from './personal-inference-authority-error.js'

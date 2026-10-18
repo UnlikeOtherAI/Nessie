@@ -30,7 +30,7 @@ const daemonUnavailable = (reply: FastifyReply) => {
 /** Public only in the transport sense: both routes require the host key. */
 export const registerLocalInferenceDaemonClaimRoutes = (
   app: FastifyInstance,
-  { prisma, config }: RouteDeps,
+  { prisma, config, humanAuthority }: RouteDeps,
 ): void => {
   app.post('/api/local-inference/daemon/challenge', { config: { public: true } }, async (request, reply) => {
     // A malformed body is not distinguishable from an unknown host.  `parseInput`
@@ -68,7 +68,7 @@ export const registerLocalInferenceDaemonClaimRoutes = (
     if (!parsed.success) return daemonUnavailable(reply)
     const body = parsed.data
     const authorization = await authorizeLocalInferenceDaemon(prisma, body.envelope, { config,
-      humanAuthority: deps.humanAuthority })
+      humanAuthority })
     const host = authorization?.host
     const verified = authorization
       ? verifyLocalInferenceEnvelope({

@@ -1,3 +1,4 @@
+import { PersonalInferenceAuthorityUnavailableError } from './personal-inference-authority-error.js'
 import type { Prisma, PrismaClient } from '@prisma/client'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 import { resolveLiveEntitlementDecision, type HumanAuthorityAdmission, type HumanAuthorityReceipt,
@@ -29,14 +30,16 @@ export async function preparePersonalInferenceRunAuthority(input: Scope & {
   }
   if (actor && !configured && userId !== input.ownerUserId) throw new Error('PERSONAL_RUN_ORIGIN_MISMATCH')
   const identity = configured?.uoaIdentity ?? actor?.actionContext.uoaIdentity
-  if (input.bound && (!actor || !identity?.assuranceCredentialId || !input.humanAuthority)) {
+  if (input.bound && (!actor || !identity?.assuranceCredentialId)) {
     throw new Error('PERSONAL_RUN_PROOF_REQUIRED')
   }
+  if (input.bound && !input.humanAuthority) throw new PersonalInferenceAuthorityUnavailableError()
   const scope: HumanAuthorityScope = { organizationId: input.organizationId, teamId: input.teamId,
     userId: input.ownerUserId, ...(identity ? { uoaIdentity: identity } : {}) }
   let receipt: HumanAuthorityReceipt | undefined
   if (input.humanAuthority) {
     const prepared = await input.humanAuthority.prepare(scope)
+    if (prepared.decision.status === 'unavailable') throw new PersonalInferenceAuthorityUnavailableError()
     if (prepared.decision.status !== 'allowed' || !prepared.receipt) throw new Error('PERSONAL_RUN_PROOF_REQUIRED')
     receipt = prepared.receipt
   } else if (identity) throw new Error('PERSONAL_RUN_PROOF_REQUIRED')
@@ -54,6 +57,9 @@ export async function consumePersonalInferenceRunAuthority(db: PrismaClient | Pr
     ? await source.admission.consume(db, source.scope, source.receipt)
     : await resolveLiveEntitlementDecision(db, { organizationId: source.scope.organizationId,
       userId: source.scope.userId })
+  if (decision.status === 'unavailable' || decision.status === 'expired') {
+    throw new PersonalInferenceAuthorityUnavailableError()
+  }
   if (decision.status !== 'allowed' || !source.admission && decision.entitlements.kind !== 'local') {
     throw new Error('PERSONAL_RUN_PROOF_REQUIRED')
   }

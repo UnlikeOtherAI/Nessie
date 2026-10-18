@@ -86,12 +86,25 @@ export type PrepareLocalInferenceBindingInput = {
   selectedTeamId?: string | null
 }
 
-export const prepareLocalInferenceBinding = (
+export const prepareLocalInferenceBinding = async (
   prisma: PrismaClient,
   input: PrepareLocalInferenceBindingInput, deps: PersonalInferenceAuthorityDeps = {},
-): Promise<{ bindingId: string }> => prepareLocalInferenceSelectionAuthority(prisma, { ...input,
-  teamId: input.selectedTeamId }, deps).then(authority => prisma.$transaction(
-  tx => prepareLocalInferenceBindingInTransaction(tx, input, authority)))
+): Promise<{ bindingId: string }> => {
+  const host = await prisma.localInferenceHost.findFirst({ where: { id: input.hostId,
+    organizationId: input.organizationId, revokedAt: null }, select: { custodianUserId: true } })
+  if (!host) throw new LocalInferenceBindingError('NOT_FOUND', 'Agent or local host not found.')
+  if (host.custodianUserId !== input.editorUserId) throw new LocalInferenceBindingError('OWNER_CUSTODIAN_MISMATCH',
+    'Only the owner of this computer can choose a model on it, for their own agent.')
+  let authority: PreparedLocalInferenceSelectionAuthority
+  try {
+    authority = await prepareLocalInferenceSelectionAuthority(prisma, { ...input,
+      teamId: input.selectedTeamId }, deps)
+  } catch {
+    throw new LocalInferenceBindingError('ENTITLEMENT_UNAVAILABLE',
+      'The original editor and computer authority could not be verified.')
+  }
+  return prisma.$transaction(tx => prepareLocalInferenceBindingInTransaction(tx, input, authority))
+}
 
 export const prepareLocalInferenceBindingInTransaction = async (
   tx: Prisma.TransactionClient,

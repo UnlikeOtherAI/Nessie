@@ -95,7 +95,8 @@ async function fixture(t: TestContext) {
   }
 
   return { prisma, org, user, team, agent, host, executor, hostProof, editorProof, input, hostInput, humanAuthority,
-    admission, identity, references, transaction, requests: () => requests, outage: () => { outage = true } }
+    admission, identity, references, transaction, requests: () => requests, outage: () => { outage = true },
+    recover: () => { outage = false } }
 }
 
 databaseTest('editor and host consume distinct original encrypted proofs with no transaction HTTP or identity mirrors', async t => {
@@ -181,6 +182,10 @@ databaseTest('configured runs consume their own immutable authorizer without len
       authorizerOrigin: { organizationId: f.org.id, teamId: f.team.id, userId: f.user.id, uoaIdentity: runProof } } }
   const input = { actor, organizationId: f.org.id, teamId: f.team.id, ownerUserId: f.user.id,
     bound: true, humanAuthority: f.humanAuthority }
+  f.outage()
+  await assert.rejects(preparePersonalInferenceRunAuthority({ ...input, humanAuthority: f.admission() }),
+    (error: unknown) => error instanceof Error && 'statusCode' in error && error.statusCode === 503)
+  f.recover()
   const prepared = await preparePersonalInferenceRunAuthority(input)
   const requests = f.requests()
   assert.equal((await f.transaction(tx => consumePersonalInferenceRunAuthority(tx, prepared))).kind, 'uoa')
