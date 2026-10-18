@@ -227,7 +227,11 @@ export const dispatchLocalInference = async (input: {
   try {
     if (existing) watch.watchFrames(existing.dispatchFence)
     const dispatchFence = existing ? existing.dispatchFence : await input.deps.prisma.$transaction(async tx => {
+      await current.binding.lockSourceAuthority?.(tx)
       const personalPublication = personal ? await reservePersonalInferenceAttempt(tx, request, personal) : {}
+      if (current.binding.sourceStillAuthorized && !await current.binding.sourceStillAuthorized(tx)) {
+        throw new LocalInferenceDispatchError('The original local inference source was withdrawn.')
+      }
       const run = await lockLocalInferenceRun(tx, input.context.run.id)
       input.signal?.throwIfAborted()
       if (!run || run.status !== 'running' || run.cancelRequestedAt) {

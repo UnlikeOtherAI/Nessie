@@ -1,3 +1,5 @@
+import { prepareLocalInferenceBindingActivation } from './personal-inference-binding-authority.js'
+import type { PersonalInferenceAuthorityDeps } from './executor-personal-principal.js'
 import type { NessieConfig } from '@nessie/config'
 import type { AgentContextStrategy } from '@nessie/schemas'
 
@@ -102,12 +104,18 @@ export const updateAgentRecord = async (
   actor: AgentEditActor,
   input: UpdateAgentRecordInput,
   personalInferenceConfig?: NessieConfig,
+  personalAuthority: PersonalInferenceAuthorityDeps = {},
 ): Promise<AgentRecord | null> => {
   const entitlements = await resolveLiveEntitlements(prisma, {
     organizationId: actor.organizationId,
     uoaIdentity: actor.uoaIdentity,
     userId: actor.userId,
-  })
+  }, { assuranceResolver: personalAuthority.humanAuthority?.assuranceResolver })
+  const bindingAgent = input.localInferenceBindingId ? await prisma.agent.findFirst({ where: { id: agentId,
+    organizationId: input.organizationId }, select: { teamId: true } }) : null
+  const bindingAuthority = input.localInferenceBindingId ? await prepareLocalInferenceBindingActivation(prisma, {
+    bindingId: input.localInferenceBindingId, organizationId: input.organizationId, editorUserId: actor.userId,
+    teamId: bindingAgent?.teamId, config: personalInferenceConfig }, personalAuthority) : undefined
   return prisma.$transaction(async (tx) => {
     await acquireAgentToolPolicyLock(tx, agentId)
     const existing = await tx.agent.findFirst({
@@ -233,7 +241,7 @@ export const updateAgentRecord = async (
         )
       }
       localBinding = await activateLocalInferenceBinding(tx, {
-        actor,
+        actor, authority: bindingAuthority,
         agent: existing,
         bindingId: input.localInferenceBindingId,
         organizationId: input.organizationId,

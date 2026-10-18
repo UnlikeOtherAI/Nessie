@@ -1,3 +1,4 @@
+import { prepareRunLocalInferenceSource } from './local-inference-source-authority.js'
 import { publishPersonalInferenceRunSource } from '@nessie/db'
 import { localInferenceScopePolicyRefusal } from './local-inference-scope-policy.js'
 import { resolvePersonalInferenceBinding } from './personal-inference-binding.js'
@@ -8,6 +9,8 @@ import { overlayPrivateBuiltInModelChoice, runLocalInferenceScope } from './priv
 import type { ExecutionDependencies, RunContext } from './types.js'
 
 export type RunLocalInferenceBinding = {
+  lockSourceAuthority?: (tx: Prisma.TransactionClient) => Promise<void>
+  sourceStillAuthorized?: (tx: Prisma.TransactionClient) => Promise<boolean>
   personalInference?: PersonalInferenceRunSnapshot
   bindingId: string
   hostEpoch: number
@@ -94,7 +97,7 @@ const resolveLocalInferenceBinding = async (
       modelName: true,
       numCtx: true,
       capabilitySnapshot: true,
-      policyVersion: true,
+      policyVersion: true, preparedEditorUoaSubject: true,
       revision: true,
     },
   })
@@ -140,12 +143,19 @@ const resolveLocalInferenceBinding = async (
       reason: 'The selected local model is no longer available',
     }
   }
+  const teamId = context.channel.owningTeamId ?? context.channel.teamId
+  let original: Awaited<ReturnType<typeof prepareRunLocalInferenceSource>>
+  try {
+    original = await prepareRunLocalInferenceSource(deps, context, { bindingId: binding.id, ownerUserId, teamId,
+      policyVersion: binding.policyVersion, editorWasBound: Boolean(binding.preparedEditorUoaSubject) })
+  } catch { return { kind: 'unavailable', reason: 'The original local model authority cannot be verified' } }
   const policyRefusal = await localInferenceScopePolicyRefusal(deps, context, {
-    ownerUserId, policyVersion: binding.policyVersion,
+    ownerUserId, policyVersion: binding.policyVersion, entitlements: original.entitlements,
   })
   if (policyRefusal) return policyRefusal
   return {
     binding: {
+      sourceStillAuthorized: original.sourceStillAuthorized, lockSourceAuthority: original.lockSourceAuthority,
       bindingId: binding.id,
       hostEpoch: host.connectionEpoch,
       hostId: binding.hostId,

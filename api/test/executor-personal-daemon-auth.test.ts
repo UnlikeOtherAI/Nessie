@@ -30,6 +30,8 @@ const fixture = () => {
     serverOrigin: 'http://127.0.0.1:5454', publicKey: key, publicKeyFingerprint: host.publicKeyFingerprint,
     parentConnectionEpoch: 1n, expiresAt: new Date(Date.now() + 60_000), revokedAt: null, receiptOnlyAt: null }
   const prisma = {
+    $transaction: async () => { throw new Error('Read projection fixture does not mutate') },
+    $queryRaw: async () => [],
     localInferenceHost: { findFirst: async () => revoked ? null : { ...host, personalDelegation: delegation } },
     executorPersonalInferenceDelegation: { findFirst: async ({ where }: {
       where: { parentConnectionEpoch: bigint; publicKey: string; publicKeyFingerprint: string; profileId: string },
@@ -43,10 +45,10 @@ const fixture = () => {
         }
         return captured
       })() : null },
-    executor: { findFirst: async () => ({ activeConnectionEpoch: parentEpoch, organizationId,
+    executor: { findFirst: async () => ({ activeConnectionEpoch: parentEpoch, machinePublicKey: null, organizationId,
       pairingOwnerUserId: ownerId, pairingTeamId: teamId }) },
     organization: { findUnique: async () => ({ externalOrgId: null }) },
-    user: { findUnique: async () => ({ uoaSub: null }) },
+    user: { findUnique: async () => ({ uoaSub: null, tokenVersion: 0 }) },
     team: { findFirst: async () => ({ externalOrgId: null, externalTeamId: null }) },
     teamMember: { findFirst: async () => member ? { userId: ownerId } : null },
   } as unknown as PrismaClient

@@ -1,7 +1,8 @@
+import { preparePersonalInferenceAttemptCandidates, lockPreparedPersonalInferenceAttempt } from './personal-inference-attempt-preparation.js'
 import { authorizePersonalInferenceAttemptAdmission } from './personal-inference-attempt-admission.js'
 import type { PrismaClient } from '@prisma/client'
 import type { NessieConfig } from '@nessie/config'
-import type { EncryptionKeyRingInput } from '@nessie/runtime'
+import type { EncryptionKeyRingInput, HumanAuthorityAdmission } from '@nessie/runtime'
 import {
   LocalInferenceAttemptControlSchema, LocalInferenceAttemptPollSchema, LocalInferenceAttemptResultReceiptSchema,
   LocalInferenceResourceSyncSchema, LocalInferenceTerminationSchema, type LocalInferenceSocketRequestKind,
@@ -22,6 +23,7 @@ import { attachLocalInferenceResource } from './local-inference-resource.js'
 export type LocalInferenceDaemonRequestContext = {
   authorization: LocalInferenceDaemonAuthorization
   config?: NessieConfig
+  humanAuthority?: HumanAuthorityAdmission
   envelope?: LocalInferenceSignedEnvelope
   encryptionKeyRing: EncryptionKeyRingInput
   prisma: PrismaClient
@@ -63,6 +65,13 @@ export const answerLocalInferenceDaemonRequest = async (
     if (!original || original.personalAuthority?.kind !== 'personal_receipt') return FENCED
     authorization = original
   }
+  if (authorization.host.role === 'chatgpt' && kind !== 'result' && kind !== 'termination') {
+    if (!context.config || !context.envelope) return FENCED
+    const fresh = await authorizeLocalInferenceDaemon(prisma, context.envelope, { config: context.config,
+      humanAuthority: context.humanAuthority })
+    if (!fresh) return FENCED
+    authorization = fresh
+  }
   const hostId = authorization.host.id
   const stillAuthorized = (tx: Parameters<typeof executorLocalInferenceDaemonStillAuthorized>[0]) => (
     executorLocalInferenceDaemonStillAuthorized(tx, authorization,
@@ -71,13 +80,17 @@ export const answerLocalInferenceDaemonRequest = async (
   if (kind === 'claim') {
     const poll = LocalInferenceAttemptPollSchema.safeParse(body)
     if (!poll.success) return INVALID
+    const preparations = authorization.host.role === 'chatgpt' ? await preparePersonalInferenceAttemptCandidates(prisma, {
+      hostId, requestId: poll.data.requestId, config: context.config,
+        humanAuthority: context.humanAuthority }) : new Map()
     const attempt = await prisma.$transaction(async (tx) => {
+      for (const prepared of preparations.values()) await lockPreparedPersonalInferenceAttempt(tx, prepared)
       if (!await stillAuthorized(tx)) return null
       return pollLocalInferenceAttempt(tx, {
         encryptionKeyRing: context.encryptionKeyRing, hostId, requestId: poll.data.requestId,
         inferenceSource: poll.data.inferenceSource,
         authorizePersonalAttempt: attemptId => authorizePersonalInferenceAttemptAdmission(tx, {
-          attemptId, hostId, purpose: 'claim', config: context.config, prisma,
+          attemptId, hostId, prepared: preparations.get(attemptId), purpose: 'claim', config: context.config, prisma,
         }),
       })
     })
@@ -95,14 +108,19 @@ export const answerLocalInferenceDaemonRequest = async (
   if (kind === 'accept') {
     const control = LocalInferenceAttemptControlSchema.safeParse(body)
     if (!control.success) return INVALID
-    const state = await prisma.$transaction((tx) => controlLocalInferenceAttempt({
+    const preparations = authorization.host.role === 'chatgpt' ? await preparePersonalInferenceAttemptCandidates(prisma, {
+      hostId, attemptId: control.data.attemptId, config: context.config,
+        humanAuthority: context.humanAuthority }) : new Map()
+    const state = await prisma.$transaction(async (tx) => {
+      for (const prepared of preparations.values()) await lockPreparedPersonalInferenceAttempt(tx, prepared)
+      return controlLocalInferenceAttempt({
       attemptId: control.data.attemptId, dispatchFence: control.data.dispatchFence, hostId,
       stillAuthorized: () => stillAuthorized(tx), tx,
       requiresPersonalAuthority: authorization.host.role === 'chatgpt',
       authorizePersonalAttempt: () => authorizePersonalInferenceAttemptAdmission(tx, {
-        attemptId: control.data.attemptId, hostId, purpose: 'control', config: context.config, prisma,
+        attemptId: control.data.attemptId, hostId, prepared: preparations.get(control.data.attemptId), purpose: 'control', config: context.config, prisma,
       }),
-    }))
+    }) })
     if (state !== 'active') context.untrack(control.data.attemptId)
     return { data: { state } }
   }

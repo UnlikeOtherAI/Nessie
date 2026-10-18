@@ -32,7 +32,8 @@ export const registerAgentModelCatalogRoutes = (
         error: { code: 'PRIVATE_OWNER_REQUIRED', message: 'Choose a team to create your private agent.' },
       })
       const [executor, subscriptions] = await Promise.all([
-        listLocalInferenceModelOptions(prisma, { config: deps.config, privateCreate: true,
+        listLocalInferenceModelOptions(prisma, { config: deps.config, humanAuthority: deps.humanAuthority,
+          privateCreate: true,
           organizationId: actorContext.tenant.organizationId, teamId, userId: actorContext.actor.actorId }),
         listSubscriptionModelOptions(prisma, { cachedOnly: true,
           organizationId: actorContext.tenant.organizationId, userId: actorContext.actor.actorId }),
@@ -62,7 +63,7 @@ export const registerAgentModelCatalogRoutes = (
         teamId,
         userId: effectiveUserId,
       }),
-      listLocalInferenceModelOptions(prisma, {
+      listLocalInferenceModelOptions(prisma, { humanAuthority: deps.humanAuthority,
         config: deps.config, agentId: query.agentId,
         organizationId: actorContext.tenant.organizationId,
         teamId,

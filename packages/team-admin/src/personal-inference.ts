@@ -1,6 +1,9 @@
-export { resolveExecutorPersonalPrincipal } from './executor-personal-principal.js'
+export { resolveExecutorPersonalPrincipal, prepareExecutorPersonalPrincipal, consumeExecutorPersonalPrincipal,
+  type ExecutorPersonalPrincipalInput, type PreparedExecutorPersonalPrincipal, type PersonalInferenceAuthorityDeps } from './executor-personal-principal.js'
 export {
-  resolvePersonalInferenceHostPrincipal, personalInferenceHostSourceIsCurrent,
+  resolvePersonalInferenceHostPrincipal, preparePersonalInferenceHostPrincipal, consumePersonalInferenceHostPrincipal,
+  type PreparedPersonalInferenceHost, type PersonalInferenceHostInput, lockPreparedPersonalInferenceHost,
+    personalInferenceHostSourceIsCurrent,
 } from './personal-inference-host-authority.js'
 export { personalInferenceCloudPolicyAllows } from './personal-inference-cloud-policy.js'
 export { settlePersonalInferenceAttemptUsage } from './personal-inference-usage.js'
@@ -8,3 +11,9 @@ export { settlePersonalInferenceAttemptUsage } from './personal-inference-usage.
 export { personalInferenceScopePolicyRefusal } from './personal-inference-scope-policy.js'
 export { personalAutomationDefinitionDigest, readPersonalAutomationGrant } from './personal-automation-grant.js'
 export { reconcilePersonalInferenceAttemptInterruption } from './personal-inference-interruption.js'
+
+export { prepareLocalInferenceSelectionAuthority, consumeLocalInferenceSelectionAuthority,
+  prepareLocalInferenceBindingActivation, consumeLocalInferenceBindingAuthority, lockLocalInferenceSelectionAuthority, type PreparedLocalInferenceSelectionAuthority } from './personal-inference-binding-authority.js'
+
+export { preparePersonalInferenceRunAuthority, consumePersonalInferenceRunAuthority,
+  type PreparedPersonalInferenceRunAuthority } from './personal-inference-run-authority.js'

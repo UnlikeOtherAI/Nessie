@@ -3,6 +3,7 @@ import { randomUUID } from 'node:crypto'
 import test from 'node:test'
 import { loadConfig } from '@nessie/config'
 import { privateAgentHomeKey, LOCAL_INFERENCE_ENABLED_SETTING_KEY } from '@nessie/schemas'
+import { prepareRunLocalInferenceSource } from './local-inference-source-authority.js'
 import { resolvePersonalInferenceBinding } from './personal-inference-binding.js'
 import type { ExecutionDependencies, RunContext } from './types.js'
 
@@ -27,7 +28,7 @@ const fixture = (t: import('node:test').TestContext) => {
     capabilities: ['text', 'tools'], manifestDigest: 'a'.repeat(64), numCtxCap: 1_050_000,
     maxOutputTokens: 128_000, remoteHost: null, remoteModel: null,
     reportedAt: new Date().toISOString(), sizeBytes: null }
-  const delegation = { ...principal, profileId, revokedAt: null, receiptOnlyAt: null,
+  const delegation = { ...principal, id: randomUUID(), executorId: 'executor', publicKey: 'fixture-companion-key', profileId, revokedAt: null, receiptOnlyAt: null,
     expiresAt: new Date(Date.now() + 600_000), parentConnectionEpoch: 1n, publicKeyFingerprint: 'sha256:test' }
   let originOwner: string | null = owner
   let generation = 1
@@ -35,21 +36,26 @@ const fixture = (t: import('node:test').TestContext) => {
   let background = false
   let enabled = true, policyVersion = 0, membership = true
   const deps = { personalInferenceConfig: loadConfig({ argv: [], env: {} }), prisma: {
+    $transaction: async () => { throw new Error('Read projection fixture does not mutate') },
+    $queryRaw: async () => [],
     agent: { findFirst: async () => agent },
     agentLocalInferenceBinding: { findFirst: async () => ({ id: bindingId, revision: 1, hostId,
       modelName: model.name, manifestDigest: model.manifestDigest, numCtx: model.numCtxCap,
-      inferenceSource: source, personalPrincipal: principal, policyVersion: 0 }) },
-    localInferenceHost: { findFirst: async () => ({ id: hostId, connectionEpoch: hostEpoch, lastSeenAt: new Date(),
+      inferenceSource: source, personalPrincipal: principal, policyVersion: 0, preparedEditorUserId: owner,
+      preparedEditorTokenVersion: 0, preparedEditorUoaSubject: null, preparedEditorUoaIdentity: null }) },
+    localInferenceHost: { findFirst: async () => ({ id: hostId, role: 'chatgpt', custodianUserId: owner,
+      organizationId: org, personalTeamId: team, personalDelegationId: delegation.id,
+        publicKey: delegation.publicKey, connectionEpoch: hostEpoch, lastSeenAt: new Date(),
       inventoryObservedAt: new Date(), inventory: [model], inferenceResourceId: 'resource',
       executorId: 'executor', personalDelegation: delegation, personalProfileId: profileId,
       publicKeyFingerprint: delegation.publicKeyFingerprint }) },
     localInferenceResource: { findFirst: async () => ({
       inferenceSource: { ...source, accountGeneration: generation },
     }) },
-    executor: { findFirst: async () => ({ activeConnectionEpoch: 1n, organizationId: org,
+    executor: { findFirst: async () => ({ activeConnectionEpoch: 1n, machinePublicKey: null, organizationId: org,
       pairingTeamId: team, pairingOwnerUserId: owner }) },
     organization: { findUnique: async () => ({ externalOrgId: null }) },
-    user: { findUnique: async () => ({ uoaSub: null }) },
+    user: { findUnique: async () => ({ uoaSub: null, tokenVersion: 0 }) },
     team: { findFirst: async () => ({ externalOrgId: null, externalTeamId: null }) },
     teamMember: { findFirst: async () => ({ userId: owner }) },
     localInferencePolicyVersion: { findUnique: async () => ({ version: policyVersion }) },
@@ -74,6 +80,8 @@ const fixture = (t: import('node:test').TestContext) => {
 
 test('personal run admission refuses changed defaults, shared origins and withdrawn generation', async (t) => {
   const f = fixture(t)
+  await prepareRunLocalInferenceSource(f.deps, f.context, { bindingId: f.agent.localInferenceBindingId,
+    ownerUserId: f.agent.ownerUserId, teamId: f.agent.teamId, policyVersion: 0, editorWasBound: false })
   const admitted = await resolvePersonalInferenceBinding(f.deps, f.context)
   assert.equal(admitted?.kind, 'local')
   if (admitted?.kind !== 'local') return assert.fail('personal admission required')

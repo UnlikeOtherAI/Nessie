@@ -110,7 +110,7 @@ export const registerLocalInferenceRoutes = (app: FastifyInstance, deps: RouteDe
     const body = parseInput(LocalInferenceGoodbyeRequestSchema, request.body, reply)
     if (!body) return reply
     const daemon = await authenticateLocalInferenceDaemonEnvelope(prisma, {
-      body: body.goodbye, envelope: body.envelope, purpose: 'goodbye', config: deps.config,
+      body: body.goodbye, envelope: body.envelope, purpose: 'goodbye', config: deps.config, humanAuthority: deps.humanAuthority,
     })
     if (!daemon) {
       sendApiError(reply, 404, 'LOCAL_HOST_UNAVAILABLE', 'Local host unavailable.')

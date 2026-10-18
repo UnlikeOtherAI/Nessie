@@ -1,3 +1,4 @@
+import type { HumanAuthorityAdmission } from '@nessie/runtime'
 import type { PrismaClient } from '@prisma/client'
 import type { NessieConfig } from '@nessie/config'
 import { resolvePersonalInferenceHostPrincipal, personalInferenceCloudPolicyAllows,
@@ -13,7 +14,7 @@ import { LOCAL_INFERENCE_ENABLED_SETTING_KEY, resolveScopedSetting } from '@ness
 export const listLocalInferenceModelOptions = async (
   prisma: PrismaClient,
   input: { organizationId: string; teamId?: string | null; userId: string; config?: NessieConfig; agentId?: string;
-    privateCreate?: boolean },
+    privateCreate?: boolean; humanAuthority?: HumanAuthorityAdmission },
 ): Promise<AgentModelOption[]> => {
   const enabled = await resolveScopedSetting<boolean>(prisma, {
     organizationId: input.organizationId,
@@ -50,7 +51,8 @@ export const listLocalInferenceModelOptions = async (
         || host.personalTeamId !== input.teamId) return []
       try {
         await resolvePersonalInferenceHostPrincipal(prisma, { config: input.config, hostId: host.id,
-          organizationId: input.organizationId, teamId: input.teamId, ownerUserId: input.userId })
+          organizationId: input.organizationId, teamId: input.teamId, ownerUserId: input.userId },
+            { humanAuthority: input.humanAuthority })
       } catch { return [] }
       const inventory = ObservedLocalModelSchema.array().safeParse(host.inventory)
       if (!inventory.success) return []
