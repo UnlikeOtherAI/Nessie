@@ -170,7 +170,7 @@ export const beginExternalAuth = async ({
   if (ssoIntent !== undefined && !SsoIntentSchema.safeParse(ssoIntent).success) {
     throw new Error('The organisation sign-in intent must be a bounded opaque value.')
   }
-  const sanitizedTheme = theme !== undefined && isBoundedId(theme) ? theme : undefined
+  const sanitizedTheme = !ssoIntent && theme !== undefined && isBoundedId(theme) ? theme : undefined
   const sanitizedReturnPath = sanitizeReturnPath(returnPath)
   const sanitizedTeamHint = isBoundedId(teamHint) ? teamHint : undefined
   if (

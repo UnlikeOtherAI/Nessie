@@ -122,7 +122,8 @@ test('billing request preserves captured assurance custody through the client an
   const actor = { ...actorContext, actionContext: { ...actorContext.actionContext,
     uoaIdentity: { ...actorContext.actionContext.uoaIdentity, assuranceCredentialId } } }
   let calls = 0
-  const client = await createUoaBillingClient(prisma() as never, actor as never, { env, assuranceResolver,
+  const client = await createUoaBillingClient(prisma() as never, actor as never, {
+    env: { ...env, UOA_DOMAIN: stored.clientDomain }, assuranceResolver,
     fetchImpl: (async (_input, init) => {
       calls++
       const assertion = new Headers(init?.headers).get('X-UOA-Actor')!

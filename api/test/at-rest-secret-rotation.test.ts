@@ -18,46 +18,8 @@ import {
 } from '../src/services/at-rest-secret-rotation.js'
 import { sealImportStaging } from '../src/services/comms/customer-import/staging.js'
 
-const legacyRoot = 'legacy-root-for-rotation-tests'
-const activeRoot = 'active-root-for-rotation-tests'
-const ring = {
-  activeVersion: '2026-09',
-  keys: { '2026-09': activeRoot },
-  legacyKey: legacyRoot,
-} as const
-
-const emptyFindMany = async () => []
-
-const basePrisma = (
-  uoaSessionCredential: Record<string, unknown>,
-  overrides: Record<string, unknown> = {},
-) => ({
-  boardSource: { findMany: emptyFindMany },
-  boardSourceAuthorityEpoch: { findMany: emptyFindMany },
-  boardSourceConnectionCredential: { findMany: emptyFindMany },
-  cloudBrowser: { findMany: emptyFindMany },
-  commsConnectionCredential: { findMany: emptyFindMany },
-  commsCustomerImportBatch: { findMany: emptyFindMany },
-  commsMetaConnectSession: { findMany: emptyFindMany },
-  commsMetaPageCredential: { findMany: emptyFindMany },
-  executorCommand: { findMany: emptyFindMany },
-  kelpieJob: { findMany: emptyFindMany },
-  mailboxConnectionCredential: { findMany: emptyFindMany },
-  mcpOAuthSecret: { findMany: emptyFindMany },
-  productWebhookSecret: { findMany: emptyFindMany },
-  uoaAssuranceCredential: { findMany: emptyFindMany },
-  uoaSessionCredential,
-  ...overrides,
-})
-
-const legacyUoaRow = () => {
-  const encrypted = encryptWithKey(deriveSecretKey(legacyRoot), 'refresh-token')
-  return { familyId: 'family-a', ...{
-    refreshTokenAuthTag: encrypted.authTag,
-    refreshTokenCiphertext: encrypted.ciphertext,
-    refreshTokenIv: encrypted.iv,
-  } }
-}
+import { basePrisma, emptyFindMany, legacyRoot, legacyUoaRow, ring }
+  from './at-rest-secret-fixture.js'
 
 test('rotates batch-bound import staging and cannot restore a concurrently cancelled batch', async () => {
   const rotationRing = { ...ring, keys: { '2026-06': 'prior-import-root', ...ring.keys } }
