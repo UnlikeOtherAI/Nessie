@@ -48,6 +48,7 @@ const reader = (channels = [channelId]) => ({
     assert.deepEqual(where, { id: organizationId })
     return { externalOrgId: null }
   } },
+  user: { findUnique: async () => ({ uoaSub: null }) },
   organizationMember: { findFirst: async ({ where }: { where: unknown }) => {
     assert.deepEqual(where, { organizationId, userId, deactivatedAt: null })
     return { id: userId, role: 'member' }

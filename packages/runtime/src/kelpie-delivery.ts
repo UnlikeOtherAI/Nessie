@@ -39,6 +39,11 @@ export const recordKelpieEvent = async (
 ): Promise<void> => {
   const event = KelpieNativeFrameSchema.parse(input)
   if (event.type !== 'event' || event.generation !== connection.generation) return kelpieNotFound()
+  const candidates = await prisma.$queryRaw<Array<{ id: string }>>(Prisma.sql`SELECT id FROM kelpie_jobs
+    WHERE id = ${event.jobId}::uuid AND device_id = ${connection.deviceId}::uuid
+      AND attempt_id = ${event.attemptId}::uuid`)
+  if (!candidates[0]) return kelpieNotFound()
+  const terminalHook = onTerminal.prepare ? await onTerminal.prepare(event.jobId) : onTerminal
   await prisma.$transaction(async tx => {
     await tx.$executeRaw(Prisma.sql`SELECT pg_advisory_xact_lock(hashtextextended(${`kelpie-job:${event.jobId}`}, 0))`)
     // Revocation and admission lock the device before job rows. Keep that order
@@ -85,7 +90,7 @@ export const recordKelpieEvent = async (
       FROM outcome WHERE j.id = outcome.id AND (j.deadline <= outcome.at OR j.cancel_requested_at IS NOT NULL
         OR (${event.seq} > j.event_seq AND NOT (${event.state === 'accepted'} AND j.state = 'progress')))
       RETURNING j.*`)
-    if (next[0]?.wait_run_id && kelpieTerminal(next[0].state)) await onTerminal(tx, next[0])
+    if (next[0]?.wait_run_id && kelpieTerminal(next[0].state)) await terminalHook(tx, next[0])
   }, { timeout: 30_000 })
 }
 /** Durable expiry/revocation/cancel sweep is safe on every socket's API instance. */
@@ -98,17 +103,20 @@ export const settleKelpieJobs = async (
       AND (j.cancel_requested_at IS NOT NULL OR j.deadline <= now() OR d.revoked_at IS NOT NULL
         OR d.lifecycle IN ('signed_out','paused')
         OR ${kelpieRunBlockedSql()}) LIMIT 32`)
-  for (const candidate of candidates) await prisma.$transaction(async tx => {
-    await tx.$executeRaw(Prisma.sql`SELECT pg_advisory_xact_lock(hashtextextended(${`kelpie-job:${candidate.id}`}, 0))`)
-    const rows = await tx.$queryRaw<KelpieJobRecord[]>(Prisma.sql`UPDATE kelpie_jobs j
-      SET state = CASE WHEN j.deadline <= now() THEN 'expired' ELSE 'cancelled' END, finished_at = now(),
-        cancel_requested_at = COALESCE(j.cancel_requested_at, now()), result_ciphertext = ${sealKelpie(ring, {
-          error: 'Kelpie job ended before a verified result was received; an external effect may be unknown.',
-        })} FROM kelpie_devices d, runs r WHERE j.id = ${candidate.id}::uuid AND d.id = j.device_id AND r.id = j.run_id
-        AND j.state IN ('queued', 'accepted', 'progress') AND (j.cancel_requested_at IS NOT NULL
-          OR j.deadline <= now() OR d.revoked_at IS NOT NULL
-          OR d.lifecycle IN ('signed_out','paused') OR ${kelpieRunBlockedSql()})
-      RETURNING j.*`)
-    if (rows[0]?.wait_run_id) await onTerminal(tx, rows[0])
-  }, { timeout: 30_000 })
+  for (const candidate of candidates) {
+    const terminalHook = onTerminal.prepare ? await onTerminal.prepare(candidate.id) : onTerminal
+    await prisma.$transaction(async tx => {
+      await tx.$executeRaw(Prisma.sql`SELECT pg_advisory_xact_lock(hashtextextended(${`kelpie-job:${candidate.id}`}, 0))`)
+      const rows = await tx.$queryRaw<KelpieJobRecord[]>(Prisma.sql`UPDATE kelpie_jobs j
+        SET state = CASE WHEN j.deadline <= now() THEN 'expired' ELSE 'cancelled' END, finished_at = now(),
+          cancel_requested_at = COALESCE(j.cancel_requested_at, now()), result_ciphertext = ${sealKelpie(ring, {
+            error: 'Kelpie job ended before a verified result was received; an external effect may be unknown.',
+          })} FROM kelpie_devices d, runs r WHERE j.id = ${candidate.id}::uuid AND d.id = j.device_id AND r.id = j.run_id
+          AND j.state IN ('queued', 'accepted', 'progress') AND (j.cancel_requested_at IS NOT NULL
+            OR j.deadline <= now() OR d.revoked_at IS NOT NULL
+            OR d.lifecycle IN ('signed_out','paused') OR ${kelpieRunBlockedSql()})
+        RETURNING j.*`)
+      if (rows[0]?.wait_run_id) await terminalHook(tx, rows[0])
+    }, { timeout: 30_000 })
+  }
 }

@@ -9,7 +9,7 @@ import { createKelpieJob, listKelpieDevices, readKelpieJobRecord, readKelpieJob,
   cacheKelpieImageReference, kelpieTerminal, kelpieToolPolicyAllows, readKelpieImageReference,
   reserveKelpieImageAttachment, resolveKelpieOwner, registerKelpieWaiter,
   trustedKelpieImageReference } from '@nessie/runtime/kelpie'
-import { resumeKelpieJobInTransaction } from '@nessie/team-admin/kelpie'
+import { createKelpieResumeHook } from '@nessie/team-admin/kelpie'
 import type { AgenticToolResult, BuiltinToolRuntimeContext } from './tool-types.js'
 import { summarizeToolInput, truncateToolResult, wrapTool } from './tool-util.js'
 import { exactKelpieSelection, selectedKelpieDevice } from './kelpie-selection.js'
@@ -192,8 +192,11 @@ export const kelpieTool = (toolName: string, args: Record<string, unknown>, cont
         || row.requester_user_id !== requesterUserId) throw new Error('Kelpie work belongs to another conversation.')
       if (input.action === 'cancel') await cancelKelpieJob(context.prisma, scope)
       if (input.action === 'wait' && !kelpieTerminal(row.state)) {
+        const hook = createKelpieResumeHook(context.prisma, { humanAuthority: context.humanAuthorityAdmission,
+          ...context.kelpieAccessDeps })
+        const wake = await hook.prepare!(row.id)
         await context.prisma.$transaction(tx => registerKelpieWaiter(tx, scope,
-          (db, job) => resumeKelpieJobInTransaction(db, job.id), {
+          wake, {
             runId: context.run.id, resumeState: resumeStateFor(context),
           }))
       }

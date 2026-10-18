@@ -539,3 +539,9 @@ zero membership mirrors and canonical live Me roles. Its call accounting separat
 assurance validation from reusable `/org/me` reads; writes and upgrades receive no
 reusable read scope. Local bootstrap/deactivation and organisation-only recovery
 remain separate cases.
+
+`test:sso-consumer-fixtures` on `@nessie/runtime`, `@nessie/dashboard`, `@nessie/db` and
+`@nessie/team-admin` covers canonical consumer fixtures, original email setup custody, independently
+authorized inherited ticket goals and Kelpie terminal/wake recovery. Run through Turbo with an
+exported isolated `DATABASE_URL`; include the normal runtime/team-admin and owning API/worker builds
+after changing the preparation hook.
