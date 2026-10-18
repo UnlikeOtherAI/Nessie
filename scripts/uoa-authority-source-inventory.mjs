@@ -19,6 +19,7 @@ export const inventoryUoaSavedAuthorities = async (db, organizationIds) => {
     ['endpoint_grant', 'commsEndpointAgentAccess', { organizationId }, 'authorizationOrigin'],
     ['question_release', 'commsQuestion', { conversation: { organizationId } }, 'answerAuthorizationOrigin'],
     ['newsletter_send', 'newsletterCampaign', { organizationId }, 'sendActorContext'],
+    ['newsletter_publication', 'newsletterCampaign', { organizationId }, 'sendContext'],
     ['newsletter_preference', 'newsletterSubscriberAlertPreference', { organizationId }, 'actorContext'],
     ['message_disclosure', 'disclosureGrant', { organizationId }, 'grantActorContext'],
     ['scope_disclosure', 'scopeDisclosureGrant', { organizationId }, 'grantActorContext'],

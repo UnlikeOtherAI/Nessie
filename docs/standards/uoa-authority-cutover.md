@@ -148,3 +148,11 @@ display-name presence only. Reviewed apply clears their historical copied human
 label and preserves the mapping, provider subject and tenant, product principal
 reference and creator. It never re-matches a provider account from an email or
 name. The preserved mapping IDs are checked alongside project and channel grants.
+
+Newsletter publication contexts are inventoried by ID, presence and fingerprint
+separately from send authority. They preserve the footer, link table and assets
+that were fixed for the published email; they never supply current identity,
+membership or sender permission. Cleanup preserves that message history. New
+publication labels use the campaign's explicit From name. An unsent historical
+source without the required original authority and sender binding stays held
+until a person reviews and authorizes it through the existing campaign report.
