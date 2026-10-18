@@ -190,3 +190,10 @@ The entitlement reader no longer reconstructs authority from the current
 its identity or epoch to old work. Transitional stored-identity option callers
 fail closed for a UOA organization until they carry explicit original proof.
 Their option and call sites must be removed before readiness is enabled.
+
+`prepareActorHumanAuthority` attaches a factory/receipt/scope carrier to an
+in-memory authorized actor under an immutable private Symbol. Trusted object
+spreads retain it; JSON, schema parsing and queued serialization discard it.
+`consumeActorHumanAuthority` recomputes the entire original actor and selected
+scope before transaction consumption. No public field or copied role can
+supply that carrier. Workers prepare anew from their original queued proof.

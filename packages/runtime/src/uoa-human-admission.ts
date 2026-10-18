@@ -102,7 +102,9 @@ export const createUoaHumanAdmission = (
       const live = await resolveLiveEntitlementDecision(prisma, scope, { ...deps, settings })
       if (live.status !== 'allowed') return live.status === 'unavailable'
         ? live : { status: 'denied', interactionRequired: true }
-      if (live.entitlements.kind !== 'uoa' || !live.entitlements.teamIds.includes(scope.teamId)) {
+      if (live.entitlements.kind !== 'uoa' || !live.entitlements.teamIds.includes(scope.teamId)
+        || !['owner', 'admin', 'member'].includes(live.entitlements.organizationRole)
+        || !['owner', 'admin', 'member'].includes(live.entitlements.teamRoles[identity.teamId] ?? '')) {
         return { status: 'denied', interactionRequired: true }
       }
       const recheckBy = new Date(Math.min(assurance.recheckBy.getTime(),
