@@ -241,3 +241,5 @@ export { bindTicketExecutors } from './executor-ticket-binding.js'
 export { listExecutorIndex } from './executor-index.js'
 export * from './executor-command-cancellation.js'
 export { prepareExecutorSharingPeople, type PreparedExecutorSharingPeople } from './executor-sharing-people.js'
+
+export * from './executor-binding-authority.js'
