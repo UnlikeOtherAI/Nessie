@@ -1,3 +1,4 @@
+import type { HumanAuthorityAdmission } from '@nessie/runtime'
 import { type PrismaClient } from '@prisma/client'
 import { INTERNAL_EVENT_DELIVERY_SOURCE, type AgentTriggerType } from '@nessie/schemas'
 import { reattemptDocumentTriggerDelivery } from './document-trigger-dispatch.js'
@@ -21,6 +22,7 @@ export const reattemptTriggerDelivery = async (
     triggerId: string
     type: AgentTriggerType
   },
+  humanAuthorityAdmission?: HumanAuthorityAdmission,
 ): Promise<void> => {
   // An internal event's delivery is written in its source's transaction and
   // never left failed: a fire that throws rolls back with the fact, and the
@@ -128,6 +130,7 @@ export const reattemptTriggerDelivery = async (
   }
 
   await queueTriggerRun(prisma, {
+    humanAuthorityAdmission,
     ...(
       input.source === 'scheduler'
       && (trigger.type === 'scheduled' || trigger.type === 'interval')

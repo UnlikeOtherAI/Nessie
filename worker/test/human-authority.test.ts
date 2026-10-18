@@ -1,0 +1,99 @@
+import { setTimeout as delay } from 'node:timers/promises'
+import { startHumanAuthorityMonitor } from '../src/run/human-authority-monitor.js'
+import assert from 'node:assert/strict'
+import test from 'node:test'
+import type { PrismaClient } from '@prisma/client'
+import { AuthorizedActionContextSchema } from '@nessie/schemas'
+import { consumeActorHumanAuthority, type HumanAuthorityAdmission, type HumanAuthorityReceipt } from '@nessie/runtime'
+import { createWorkerHumanAuthority, HumanAuthorityDeferredError, assertHumanRunScope } from '../src/run/human-authority.js'
+
+const id = '00000000-0000-4000-8000-000000000001'
+const original = () => AuthorizedActionContextSchema.parse({ actor: { actorType: 'user', actorId: id },
+  tenant: { organizationId: id, teamId: id }, actionContext: { requestId: 'queued-original',
+    uoaIdentity: { subject: 'person', organizationId: 'org', teamId: 'team', tokenVersion: 3,
+      assuranceCredentialId: id } } })
+const allowed = { status: 'allowed' as const, recheckBy: new Date(Date.now() + 60_000),
+  entitlements: { kind: 'uoa' as const, organizationId: id, organizationRole: 'member',
+    teamIds: [id], teamRoles: { team: 'member' }, userId: id } }
+
+test('every worker boundary prepares only its original captured proof and carries live roles', async () => {
+  const actor = original()
+  let calls = 0
+  const admission = Object.assign(async () => allowed, {
+    prepare: async (scope: { uoaIdentity?: unknown }) => {
+      calls += 1
+      assert.deepEqual(scope.uoaIdentity, original().actionContext.uoaIdentity)
+      return { decision: allowed, receipt: {} as HumanAuthorityReceipt }
+    }, consume: async () => allowed,
+  }) as HumanAuthorityAdmission
+  const assertAuthority = createWorkerHumanAuthority({ prisma: {} as PrismaClient,
+    humanAuthorityAdmission: admission }, actor)
+  await assertAuthority()
+  actor.actionContext.uoaIdentity = { ...actor.actionContext.uoaIdentity!, assuranceCredentialId: 'new-login' }
+  await assertAuthority()
+  assert.equal(calls, 2)
+  assert.equal(actor.actionContext.uoaIdentity?.assuranceCredentialId, id)
+  assert.deepEqual(actor.actor.roles, ['member'])
+  assert.equal((await consumeActorHumanAuthority({} as PrismaClient, actor)).status, 'allowed')
+})
+
+test('denial and dependency outage defer the same queued work without consuming its retry budget', async () => {
+  for (const status of ['denied', 'unavailable'] as const) {
+    const decision = status === 'denied' ? { status, interactionRequired: true } : { status }
+    const admission = Object.assign(async () => decision,
+      { prepare: async () => ({ decision }), consume: async () => decision }) as HumanAuthorityAdmission
+    const actor = original()
+    const serialized = JSON.stringify(actor)
+    const check = createWorkerHumanAuthority({ prisma: {} as PrismaClient,
+      humanAuthorityAdmission: admission }, actor)
+    await assert.rejects(check, (error: unknown) => {
+      assert.ok(error instanceof HumanAuthorityDeferredError)
+      assert.equal(error.authorityStatus, status)
+      return true
+    })
+    assert.equal(JSON.stringify(actor), serialized)
+  }
+})
+
+test('absence of a human proof never manufactures machine authority', async () => {
+  const actor = original()
+  actor.actor = { actorType: 'agent', actorId: id }
+  delete actor.actionContext.uoaIdentity
+  await assert.rejects(createWorkerHumanAuthority({ prisma: {} as PrismaClient }, actor),
+    HumanAuthorityDeferredError)
+})
+
+
+test('quiet inference rechecks its original authority and aborts without overlapping checks', async () => {
+  let concurrent = 0
+  let calls = 0
+  const denied = new HumanAuthorityDeferredError('denied')
+  const monitor = startHumanAuthorityMonitor(async () => {
+    assert.equal(concurrent++, 0)
+    await delay(2)
+    concurrent -= 1
+    if (++calls === 2) throw denied
+  }, 1)
+  try {
+    await Promise.race([new Promise<void>((resolve) =>
+      monitor.signal.addEventListener('abort', () => resolve(), { once: true })), delay(100)])
+    assert.equal(monitor.signal.reason, denied)
+    assert.equal(calls, 2)
+  } finally { monitor.dispose() }
+})
+
+
+test('run routing scope is checked before loading agent or conversation content', async () => {
+  const actor = original()
+  const run = { agentId: id, thread: { id, channel: { id, organizationId: id } } }
+  const db = { run: { findUnique: async () => run }, channel: { findFirst: async () =>
+    ({ projectId: null, systemChannelType: 'client_channel', teamId: id }) } } as unknown as PrismaClient
+  await assertHumanRunScope(db, id, actor)
+  const other = '00000000-0000-4000-8000-000000000002'
+  for (const changed of [
+    { ...actor, tenant: { ...actor.tenant, organizationId: other } },
+    { ...actor, tenant: { ...actor.tenant, teamId: other } },
+    { ...actor, actionContext: { ...actor.actionContext, channelId: other } },
+    { ...actor, actionContext: { ...actor.actionContext, agentId: other } },
+  ]) await assert.rejects(assertHumanRunScope(db, id, changed), HumanAuthorityDeferredError)
+})

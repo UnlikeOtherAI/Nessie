@@ -1,4 +1,4 @@
-import { createUoaAssuranceResolver } from '@nessie/runtime'
+import { createUoaAssuranceResolver, createUoaHumanAdmission } from '@nessie/runtime'
 import { randomUUID } from 'node:crypto'
 import { pathToFileURL } from 'node:url'
 import { createSubscriptionSecretStoreFromEnv } from '@nessie/model-subscriptions'
@@ -60,6 +60,7 @@ const prisma = getPrismaClient({
   log: config.mode === 'local' ? ['warn', 'error'] : ['error'],
 })
 const uoaAssuranceResolver = createUoaAssuranceResolver(prisma, encryptionKeyRing)
+const humanAuthorityAdmission = createUoaHumanAdmission(prisma, { assuranceResolver: uoaAssuranceResolver })
 
 /**
  * The package entry, so a cross-package test reaches these through
@@ -261,6 +262,7 @@ export const startWorker = async (
     deepSignalMcpIdentity,
     encryptionKeyRing,
     uoaAssuranceResolver,
+    humanAuthorityAdmission,
     fileService,
     ledgerIdentity,
     localInferenceFrames,
@@ -326,6 +328,7 @@ export const startWorker = async (
     cloudBrowser,
     encryptionKeyRing,
     uoaAssuranceResolver,
+    humanAuthorityAdmission,
     modelClient,
     pool,
     prisma,

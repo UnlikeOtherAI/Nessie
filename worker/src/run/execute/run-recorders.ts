@@ -50,6 +50,7 @@ export const createRunRecorders = (
         ? await resolveRunLiveEntitlements(deps.prisma, {
             organizationId,
             userId: effectiveUserId,
+            actorContext: actorContext,
             uoaIdentity: actorContext.actionContext.uoaIdentity,
           })
         : undefined

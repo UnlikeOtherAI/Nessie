@@ -61,6 +61,7 @@ const resolveRunReader = async (deps: ExecutionDependencies, payload: RunExecute
   const liveEntitlements = effectiveUserId
     ? await resolveRunLiveEntitlements(deps.prisma, {
       organizationId: context.channel.organizationId,
+      actorContext: payload.actorContext,
       uoaIdentity: payload.actorContext.actionContext.uoaIdentity,
       userId: effectiveUserId,
     })
