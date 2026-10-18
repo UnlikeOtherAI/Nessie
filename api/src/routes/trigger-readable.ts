@@ -2,7 +2,7 @@ import { isAdminActor } from '@nessie/schemas'
 import { projectInTeamWhere, selectedTeamIdOf } from '@nessie/db'
 
 import type { AuthorizedActionContext } from '@nessie/schemas'
-import { agentTriggerScopeWhere, canMemberEditProjectBoards, installHooksFor,
+import { agentTriggerScopeWhere, canActorEditProjectBoards, installHooksFor,
   isOwnEmailReplyTrigger, readOwnPersonalAssistantTriggerHolder } from '@nessie/team-admin'
 import { z } from 'zod'
 
@@ -82,8 +82,6 @@ export const createTriggerReader = (deps: Pick<RouteDeps, 'isTriggerAccessibleTo
       where: { id: author.boardId, organizationId: scope.organizationId,
         project: { is: projectInTeamWhere(selectedTeamIdOf(actorContext.tenant)) } }, select: { projectId: true },
     })
-    if (!board?.projectId || !await canMemberEditProjectBoards(deps.prisma, {
-      organizationId: scope.organizationId, projectId: board.projectId, userId: author.userId,
-    })) return null
+    if (!board?.projectId || !await canActorEditProjectBoards(deps.prisma, actorContext, board.projectId)) return null
     return { record: mapTriggerRecord(row), scope }
   }
