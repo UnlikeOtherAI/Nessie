@@ -5,6 +5,7 @@ import Fastify from 'fastify'
 import type { PrismaClient } from '@prisma/client'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 import type { PinnedFetch } from '@nessie/runtime'
+import { createUoaIdentityDirectory } from '../src/services/uoa-identity-directory.js'
 import { registerTeamMembersRoutes } from '../src/routes/team-members.js'
 
 export const organizationId = '00000000-0000-4000-8000-000000000001'
@@ -44,6 +45,7 @@ export const withUoaEnv = async (run: () => Promise<void>): Promise<void> => {
     subject: 'usr_ada', tokenVersion: 7 }, { authBaseUrl: uoaEnv.UOA_BASE_URL,
     sourceDomain: uoaEnv.UOA_DOMAIN, clientSecret: uoaEnv.UOA_CLIENT_SECRET,
     configUrl: uoaEnv.UOA_CONFIG_URL, kid: uoaEnv.UOA_CONFIG_JWT_KID, privateKeyPem: uoaPrivateKeyPem })
+    process.env.UOA_REDIRECT_URL = uoaEnv.UOA_REDIRECT_URL
     await run()
   } finally {
     if (authority !== previousAuthority) await authority?.close()
@@ -180,6 +182,7 @@ export const makeApp = async (
     app,
     {
       prisma: makePrisma(),
+      uoaIdentityDirectory: createUoaIdentityDirectory({ rosterDeps: deps }),
       requireActorContext: () => actorContext,
       // Fail if a UOA-bound relay regresses to the projected org-role gate.
       requireOrgAdmin: () => assert.fail('UOA authorizes exact-team mutations'),

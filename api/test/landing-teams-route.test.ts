@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
-import test from 'node:test'
+import test, { before, after } from 'node:test'
+import { createUoaAssuranceFixture } from './fixtures/uoa-assurance-fixture.js'
 
 import cookie from '@fastify/cookie'
 import cors from '@fastify/cors'
@@ -8,11 +9,18 @@ import Fastify, { type FastifyInstance } from 'fastify'
 import { REFRESH_COOKIE_NAME } from '../src/lib/refresh-cookie.js'
 import { createCorsOriginChecker } from '../src/lib/server-origin-policy.js'
 import { LANDING_TEAMS_PATH, registerAuthLandingTeamsRoute } from '../src/routes/auth-landing-teams.js'
-import { directoryDepsFor } from './support/tenant-host-live-fixture.js'
+import { directoryDepsFor, settings } from './support/tenant-host-live-fixture.js'
 import type { UoaTeamDirectory } from '../src/services/uoa-team-directory.js'
 let upstreamDirectory: UoaTeamDirectory | undefined
 const setDirectoryFixture = (directory: UoaTeamDirectory) => { upstreamDirectory = directory }
 import { hashRefreshToken } from '../src/services/refresh-token-crypto.js'
+
+let original: Awaited<ReturnType<typeof createUoaAssuranceFixture>>
+before(async () => {
+  original = await createUoaAssuranceFixture({ subject: 'uoa-subject-a',
+    organizationId: 'uoa-org-acme', teamId: 'uoa-team-design', tokenVersion: 3 }, settings)
+})
+after(async () => { await original?.close() })
 
 const LANDING = 'https://nessie.works'
 const LANDING_WWW = 'https://www.nessie.works'
@@ -118,7 +126,7 @@ const createFakePrisma = (input: {
             subject: 'uoa-subject-a',
             organizationId: 'uoa-org-acme',
             teamId: 'uoa-team-design',
-            tokenVersion: 3,
+            tokenVersion: 3, assuranceCredentialId: original.identity.assuranceCredentialId,
             configUrl: 'https://authentication.unlikeotherai.com/config',
             refreshTokenHash: 'h',
             refreshTokenCiphertext: 'c',
@@ -169,6 +177,7 @@ const buildApp = async (
     adminOrigin: APP,
     resolveTeamAddress: async (teamId) =>
       teamId === 'uoa-team-design' ? { teamSlug: 'design', orgSlug: 'acme' } : null,
+    uoaAssuranceResolver: original.resolver,
     uoaDirectoryRefreshDeps: directoryDepsFor('uoa-org-acme', upstreamDirectory?.entries ?? []),
   })
   return app
@@ -356,7 +365,7 @@ test('signed in through UOA: the directory, active team first, each linking to i
           {
             label: 'Operations',
             orgName: 'Acme',
-            avatarImageUrl: 'https://authentication.unlikeotherai.com/teams/uoa-team-ops/avatar?size=128',
+            avatarImageUrl: 'https://uoa.test/teams/uoa-team-ops/avatar?size=128',
             active: false,
             // No address known: the app's canonical origin.
             href: `${APP}/channels`,
@@ -434,8 +443,8 @@ test('a team the /domain lookup cannot resolve falls back to the app, not a dead
         label: 'General',
         orgName: 'KiloMayo',
         orgSlug: 'kilomayo',
-        organizationId: 'uoa-org-kilomayo',
-        teamId: 'uoa-team-general',
+        organizationId: 'uoa-org-acme',
+        teamId: 'uoa-team-design',
         teamSlug: 'general',
       },
     ],
@@ -454,6 +463,7 @@ test('a team the /domain lookup cannot resolve falls back to the app, not a dead
     // Every lookup refused, the way `/domain/*` refuses a cross-domain org.
     resolveTeamAddress: async () => { lookups += 1; return null },
     teamHostBaseDomain: 'nessie.works',
+    uoaAssuranceResolver: original.resolver,
     uoaDirectoryRefreshDeps: directoryDepsFor('uoa-org-acme', upstreamDirectory?.entries ?? []),
   })
   try {
