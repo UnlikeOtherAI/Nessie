@@ -48,7 +48,23 @@ const issueUoaFamily = async (
   principal: Awaited<ReturnType<typeof createPrincipal>>,
   refreshToken = `uoa-${randomUUID()}`,
   refreshTokenExpiresAt = new Date(Date.now() + 30 * DAY_MS),
-) => issueRefreshToken(prisma, {
+) => {
+  const externalOrg = `uoa-org-${principal.organizationId}`
+  const subject = `uoa-user-${principal.userId}`
+  const externalTeam = `uoa-team-${principal.organizationId}`
+  await prisma.organizationMember.deleteMany({ where: { organizationId: principal.organizationId } })
+  await prisma.organization.update({ where: { id: principal.organizationId },
+    data: { externalOrgId: externalOrg, name: null } })
+  await prisma.user.update({ where: { id: principal.userId },
+    data: { uoaSub: subject, email: null, displayName: null, passwordHash: null } })
+  if (!await prisma.team.findFirst({ where: { project: { organizationId: principal.organizationId } } })) {
+    const project = await prisma.project.create({
+      data: { organizationId: principal.organizationId, name: 'Refresh scope' },
+    })
+    await prisma.team.create({ data: { projectId: project.id,
+      externalOrgId: externalOrg, externalTeamId: externalTeam } })
+  }
+  return issueRefreshToken(prisma, {
   encryption: AUTH_SECRET,
   organizationId: principal.organizationId,
   providerId: 'uoa',
@@ -59,15 +75,16 @@ const issueUoaFamily = async (
   uoaSession: {
     configUrl: 'https://api.example.com/api/auth/sso/config',
     identity: {
-      organizationId: 'uoa-org',
-      subject: 'uoa-user',
-      teamId: 'uoa-team',
+      organizationId: externalOrg,
+      subject: subject,
+      teamId: externalTeam,
       tokenVersion: 7,
     },
     refreshToken,
     refreshTokenExpiresAt,
   },
 })
+}
 
 const rotate = (
   prisma: PrismaClient,
@@ -200,7 +217,12 @@ runDatabaseTest('PostgreSQL refresh-family and user locks close cross-replica ra
     }), 0)
   })
 
-  await t.test('password update wins before stale verified issuance', async () => {
+  await t.test('password update wins before stale verified issuance', async sub => {
+    const principal = await createPrincipal(prisma)
+    sub.after(async () => {
+      await prisma.organization.delete({ where: { id: principal.organizationId } })
+      await prisma.user.delete({ where: { id: principal.userId } })
+    })
     const locked = deferred()
     const release = deferred()
     const passwordChange = prisma.$transaction(async (tx) => {
@@ -228,7 +250,12 @@ runDatabaseTest('PostgreSQL refresh-family and user locks close cross-replica ra
     await assert.rejects(issuance, /authenticated user state changed/)
   })
 
-  await t.test('deactivation wins before an in-flight session issuance', async () => {
+  await t.test('deactivation wins before an in-flight session issuance', async sub => {
+    const principal = await createPrincipal(prisma)
+    sub.after(async () => {
+      await prisma.organization.delete({ where: { id: principal.organizationId } })
+      await prisma.user.delete({ where: { id: principal.userId } })
+    })
     const locked = deferred()
     const release = deferred()
     const deactivation = prisma.$transaction(async (tx) => {

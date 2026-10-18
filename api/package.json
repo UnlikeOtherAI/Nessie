@@ -4,6 +4,7 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "test:request-authority": "node --test --test-concurrency=1 --import tsx test/uoa-request-read.test.ts test/uoa-membership-authentication-postgres.test.ts test/uoa-request-authorization.test.ts test/selected-team-refresh-postgres.test.ts test/refresh-token-postgres-races.test.ts test/auth-login-team-recovery-fence.test.ts test/auth-login-team-recovery-success.test.ts test/auth-login-team-target.test.ts test/switch-actor-context-postgres.test.ts test/uoa-session-context.test.ts",
     "test:native-withdrawal": "node --test --test-concurrency=1 --import tsx test/executor-coding-session-routes.test.ts test/executor-coding-sessions-control.test.ts test/executor-workspace-promotion-confirm.test.ts",
     "test:calls": "node --test --test-concurrency=1 --import tsx test/call-state-machine.test.ts test/call-action-response.test.ts test/call-uoa-authority.test.ts",
     "test:sso-context-readers": "node --test --test-concurrency=1 --import tsx test/request-team-name.test.ts test/agent-owner-display.test.ts test/original-reader-authority-postgres.test.ts test/realtime-delivery-revocation.test.ts test/executor-coding-session-routes.test.ts test/agent-card-chat-answer.test.ts test/agent-card-choice-press.test.ts test/agent-card-browser-field.test.ts test/local-usage-pricing-db.test.ts test/accounts-routes.test.ts test/uoa-billing-statement.test.ts test/standing-policy-routes.test.ts",

@@ -208,6 +208,7 @@ const loadBillingSettings = (
   const actor = parsePrivateActorKey(privateJwk)
   return {
     actorIssuer,
+    clientDomain: envValue(env, 'UOA_DOMAIN') ?? undefined,
     actorKey: actor.key,
     actorKeyId: actor.keyId,
     appKey,
@@ -289,6 +290,9 @@ const requestBilling = async (
     appKey = key
   }
   if (query) url.search = new URLSearchParams(query).toString()
+  if (subject.assuranceCredentialId && !settings.clientDomain) {
+    throw new UoaBillingError('UOA_BILLING_UNCONFIGURED', 'UOA_DOMAIN is required for assured billing actors.', 503)
+  }
   const nowSeconds = deps.now?.() ?? Math.floor(Date.now() / 1000)
   const actor = await signBillingActor(
     { ...settings, assuranceResolver: deps.assuranceResolver },

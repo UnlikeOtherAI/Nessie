@@ -1,9 +1,10 @@
-import { resolveUoaAssuranceReference, type UoaAssuranceResolver } from '@nessie/runtime'
+import { resolveUoaAssuranceReference, UoaAssuranceUnavailableError, type UoaAssuranceResolver } from '@nessie/runtime'
 import { sign as signBytes, type KeyObject } from 'node:crypto'
 import type { UoaBillingSubject } from './uoa-billing-client.js'
 
 export type BillingActorSettings = {
   assuranceResolver?: UoaAssuranceResolver
+  clientDomain?: string
   actorIssuer: string
   actorKey: KeyObject
   actorKeyId: string
@@ -22,8 +23,11 @@ export const signBillingActor = async (
   jti: string,
   nativeScope?: Readonly<Record<string, unknown>>,
 ): Promise<string> => {
+  if (subject.assuranceCredentialId && !settings.clientDomain) {
+    throw new UoaAssuranceUnavailableError('UOA_BILLING_CLIENT_SCOPE_UNAVAILABLE')
+  }
   const assuranceRef = await resolveUoaAssuranceReference({ ...subject, subject: subject.userId,
-    clientDomain: new URL(settings.actorIssuer).hostname }, settings.assuranceResolver)
+    clientDomain: settings.clientDomain }, settings.assuranceResolver)
   const header = encodeJson({
     alg: 'RS256',
     kid: settings.actorKeyId,

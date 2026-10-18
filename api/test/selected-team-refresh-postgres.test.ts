@@ -26,6 +26,9 @@ for (const outcome of ['unavailable', 'refused'] as const) {
       await prisma.$disconnect()
     })
     const identity = { organizationId: organization.externalOrgId!, teamId: randomUUID(), subject, tokenVersion: 1 }
+    const project = await prisma.project.create({ data: { organizationId: organization.id, name: 'Refresh product' } })
+    await prisma.team.create({ data: { projectId: project.id, externalOrgId: identity.organizationId,
+      externalTeamId: identity.teamId } })
     const sid = randomUUID()
     await prisma.authSession.create({ data: { id: sid, userId: user.id } })
     const issued = await issueRefreshToken(prisma, {

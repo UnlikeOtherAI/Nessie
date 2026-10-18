@@ -113,6 +113,10 @@ const cloneIntent = (
 ): StoredUoaTeamSwitchIntent => ({ ...intent })
 
 export class FakeRefreshTokenPrisma {
+  readonly team = { findFirst: async ({ where }: { where: {
+    externalOrgId: string; externalTeamId: string; project: { organizationId: string }
+  } }) => where.externalOrgId === UOA_IDENTITY.organizationId && where.externalTeamId === UOA_IDENTITY.teamId
+    && where.project.organizationId === ORGANIZATION_ID ? { id: 'team-1' } : null }
   readonly records = new Map<string, StoredRefreshToken>()
   readonly uoaCredentials = new Map<string, StoredUoaCredential>()
   readonly uoaTeamSwitchIntents = new Map<
@@ -255,7 +259,8 @@ export class FakeRefreshTokenPrisma {
     },
   }
 
-  readonly user = { findFirst: async () => ({ passwordHash: null }) }
+  readonly user = { findFirst: async ({ where }: { where: { id: string; uoaSub: string | null } }) =>
+    where.id === USER_ID && where.uoaSub === UOA_IDENTITY.subject ? { passwordHash: null } : null }
 
   async $transaction<T>(operation: (tx: PrismaClient) => Promise<T>): Promise<T> {
     let release!: () => void
@@ -320,6 +325,7 @@ export const ORGANIZATION_ID = '00000000-0000-4000-8000-000000000010'
 export const SESSION_ID = '00000000-0000-4000-8000-000000000002'
 export const UOA_CONFIG_URL = 'https://api.example.com/api/auth/sso/config'
 export const UOA_IDENTITY = {
+  assuranceCredentialId: undefined,
   organizationId: 'uoa-org',
   subject: 'uoa-user',
   teamId: 'uoa-team',

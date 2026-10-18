@@ -11,7 +11,17 @@ other organisation capability.
 
 `isAdminRole` and `isAdminActor` in `@nessie/schemas` define the role pair.
 API management routes use `requireOrgAdmin`, after authentication resolves the
-live membership. Assistant tools resolve the acting person's current membership
+live membership. In UOA-bound tenants this is the exact original subject,
+organisation, selected team and custody reference admitted by the application-owned
+human-authority factory with fresh admission. The same freshly observed role is
+attached to its private receipt; queued-source caching cannot retain an old role
+after HTTP admission observes demotion. Local membership copies grant nothing. Current canonical
+roles also reach Me, so stale signed role claims cannot retain UI permissions.
+Organisation-only recovery routes receive no selected-team carrier or reusable
+content read scope. Assured service-access confirmation binds custody to the
+registered `UOA_DOMAIN`; the separately configured API actor issuer is not that
+client domain. Missing client scope fails unavailable before sending a billing
+assertion. Assistant tools resolve the acting person's current membership
 and use `requireOrganizationAdminMember`; an enqueue-time role grants nothing.
 The UI uses `useIsOrganizationAdmin` for controls and query admission, and
 `OrganizationAdminGate` for shared refusals. Navigation and scope doorways use
