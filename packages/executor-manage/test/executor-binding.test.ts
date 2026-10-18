@@ -110,7 +110,10 @@ const bindingPrisma = (state: { authorizationRevision?: number; consumed?: numbe
       findUnique: async () => ({ descriptor, id: capabilityRevisionId, reviewStatus: 'active' }),
     },
     executorTeamAccess: { findUnique: async () => null },
-  organizationMember: { findUnique: async () => ({ deactivatedAt: null }) },
+  // This fixture is an explicitly unbound installation with a local principal.
+  organization: { findUnique: async () => ({ externalOrgId: null }) },
+  user: { findUnique: async () => ({ uoaSub: null }) },
+  organizationMember: { findUnique: async () => ({ deactivatedAt: null, role: 'member' }) },
     projectMember: { findFirst: async () => null },
     run: {
       findUnique: async () => ({

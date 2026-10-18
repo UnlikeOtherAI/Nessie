@@ -318,6 +318,14 @@ refresh lineage and preserved product grants. All require exported `DATABASE_URL
 
 ### Executor person display after UOA authority cutover
 
+Full executor/MCP consumer fixture verification uses
+`pnpm exec turbo run test typecheck --filter=@nessie/executor-manage --filter=@nessie/mcp-manage --concurrency=1`
+with an isolated migrated `DATABASE_URL`. Local-mode fixtures supply explicit
+unbound organisation and stable-principal reads. Bound MCP fixtures prepare the
+original actor through the application admission factory and encrypted custody;
+raw or serialized actors and withdrawn custody must reach no connector.
+
+
 `test:executor-identity` on `@nessie/schemas` also checks nullable coding-session
 ticket authors; the admin gate preserves null through the computer view model.
 Local headless `@nessie/admin test:e2e:computer-identity-labels` covers missing

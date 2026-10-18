@@ -118,6 +118,7 @@ test('a Windows desktop executor persists its own backend and supervisor', async
 })
 
 const actorContext = {
+  actionContext: {},
   actor: { actorId: userId, actorType: 'user' },
   tenant: { organizationId },
 } as unknown as AuthorizedActionContext
@@ -149,6 +150,9 @@ const listPrisma = (platformFacts: unknown, pairingOwnerUserId = userId) => ({
     }],
     updateMany: async () => ({ count: 0 }),
   },
+  // This fixture is an explicitly unbound installation with a local principal.
+  organization: { findUnique: async () => ({ externalOrgId: null }) },
+  user: { findUnique: async () => ({ uoaSub: null }) },
   organizationMember: {
     findUnique: async () => ({ deactivatedAt: null, role: 'owner' }),
   },
