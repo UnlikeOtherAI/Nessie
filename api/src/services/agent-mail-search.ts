@@ -14,7 +14,7 @@ export const searchMailboxMessages = async (
     queryEmbedding: input.query.trim() ? await getQueryEmbedding(
       model, redactDetectedSecrets(input.query.slice(0, 500)),
       attributionFromActorContext(input.actor, { systemComponent: 'agent-email.search' })) : null,
-  })
+  }, { actorContext: input.actor })
   return results.map((row) => ({ messageId: row.messageId, conversationId: row.conversationId,
     subject: row.subject, snippet: row.snippet, occurredAt: row.occurredAt, score: row.score }))
 }
