@@ -14,6 +14,7 @@
     }
   },
   "scripts": {
+    "test:executor-identity": "node --test --import tsx src/__tests__/executor-coding-sessions.test.ts",
     "test:run-authority": "node --test --import tsx src/__tests__/authority-reference.test.ts",
     "test:mail-reply": "node --test --import tsx src/__tests__/connected-mail.test.ts src/__tests__/mail-reply.test.ts",
     "test:personal-inference": "node --test --import tsx src/__tests__/personal-inference-authority.test.ts",

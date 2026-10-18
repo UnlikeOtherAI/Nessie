@@ -318,6 +318,13 @@ refresh lineage and preserved product grants. All require exported `DATABASE_URL
 
 ### Executor person display after UOA authority cutover
 
+`test:executor-identity` on `@nessie/schemas` also checks nullable coding-session
+ticket authors; the admin gate preserves null through the computer view model.
+Local headless `@nessie/admin test:e2e:computer-identity-labels` covers missing
+computer owners and ticket authors at 390/1280. Existing `test:e2e:executor-detail
+-- --identity-only` covers unavailable standing-access authors. These browser
+journeys remain outside CI.
+
 `pnpm exec turbo run test:executor-identity --filter=@nessie/executor-manage --filter=@nessie/admin`
 checks explicit missing-person contracts and computer presentation. Export the
 isolated test `DATABASE_URL` so the executor inventory case runs against PostgreSQL.
