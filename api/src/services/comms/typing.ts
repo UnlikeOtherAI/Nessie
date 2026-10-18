@@ -1,3 +1,4 @@
+import type { UoaIdentityDirectory } from '../uoa-identity-directory.js'
 import type { PrismaClient } from '@prisma/client'
 import { MetaGraphError, type MetaGraphClient } from '@nessie/comms-meta'
 import type { AuthorizedActionContext, CommsTypingInput } from '@nessie/schemas'
@@ -8,6 +9,7 @@ import { loadCommsConversationAccess } from './access.js'
 import { authorizeReplier, CommsReplyFailure } from './reply.js'
 
 type TypingDeps = {
+  uoaIdentityDirectory?: UoaIdentityDirectory
   prisma: PrismaClient
   encryptionSecret: EncryptionKeyRingInput
   /** The deployment's Meta client; null when Facebook and Instagram are not configured. */
@@ -56,7 +58,8 @@ export const sendCommsTypingSignal = async (
   if (window.state !== 'open') {
     throw new CommsReplyFailure(409, 'REPLY_WINDOW_CLOSED', "Meta's reply window for this conversation has closed")
   }
-  if (!await authorizeReplier(prisma, actor, conversationId, endpoint.teamId)()) throw unavailable()
+  const authorize = authorizeReplier(prisma, actor, conversationId, endpoint.teamId, deps.uoaIdentityDirectory)
+  if (!await authorize()) throw unavailable()
   const connection = await prisma.commsMetaPageConnection.findUnique({
     where: { id: connectionId }, select: { pageId: true },
   })

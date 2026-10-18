@@ -1,3 +1,4 @@
+import type { UoaIdentityDirectory } from '../uoa-identity-directory.js'
 import type { UoaAssuranceResolver } from '@nessie/runtime'
 import type { PrismaClient } from '@prisma/client'
 import type { AuthorizedActionContext } from '@nessie/schemas'
@@ -45,7 +46,8 @@ export const humanSmsPrepaid = async (
  * a number that already has one on the channel answers with that conversation and sends nothing.
  */
 export const startHumanSmsConversation = async (
-  deps: { prisma: PrismaClient; sms: CommsSmsRuntime | null; assuranceResolver?: UoaAssuranceResolver },
+  deps: { uoaIdentityDirectory?: UoaIdentityDirectory; prisma: PrismaClient; sms: CommsSmsRuntime | null;
+    assuranceResolver?: UoaAssuranceResolver },
   actor: AuthorizedActionContext,
   input: { endpointId: string; to: string; body: string; idempotencyKey: string },
 ) => {
@@ -56,14 +58,14 @@ export const startHumanSmsConversation = async (
   if (actor.tenant.teamId !== endpoint.teamId) {
     throw new CommsSmsSendFailure(409, 'PREPAID_SCOPE_CHANGED', 'Select the team assigned to this phone number')
   }
-  if (!await maySendFromCommsEndpoint(prisma, actor, endpoint)) {
+  if (!await maySendFromCommsEndpoint(prisma, actor, endpoint, deps.uoaIdentityDirectory)) {
     throw new CommsSmsSendFailure(403, 'FORBIDDEN', 'You cannot send from this channel')
   }
   const sendInput: Omit<CommsSmsReplyInput, 'conversationId' | 'streamId' | 'inReplyToMessageId'
     | 'expectedRevision' | 'expectedSendFenceRevision'> = {
     organizationId: actor.tenant.organizationId, idempotencyKey: input.idempotencyKey, body: input.body,
     author: { kind: 'person', userId: actor.actor.actorId },
-    authorize: () => maySendFromCommsEndpoint(prisma, actor, endpoint),
+    authorize: () => maySendFromCommsEndpoint(prisma, actor, endpoint, deps.uoaIdentityDirectory),
     prepaid: await humanSmsPrepaid(prisma, sms, actor, endpoint.teamId, deps.assuranceResolver),
   }
   try {
