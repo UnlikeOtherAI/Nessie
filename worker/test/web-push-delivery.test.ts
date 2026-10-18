@@ -24,6 +24,9 @@ const CREDS: WebPushCredentials = {
 }
 
 type SubRow = {
+  uoaIdentity: null
+  createdAt: Date
+  lastSeenAt: Date
   id: string
   organizationId: string
   userId: string
@@ -98,6 +101,7 @@ const sub = (id: string, userId: string, organizationId = 'org-1'): SubRow => ({
   endpoint: `https://push.example.com/${id}`,
   p256dh: `p256dh-${id}`,
   auth: `auth-${id}`,
+  uoaIdentity: null, createdAt: new Date('2026-09-01T09:00:00Z'), lastSeenAt: new Date('2026-09-01T09:00:00Z'),
 })
 
 const basePayload: PushPayload = {
@@ -205,6 +209,7 @@ test('a cross-origin 307 redirect is never followed and fails the delivery', asy
   // omitting `sender` and stubbing the underlying global fetch.
   const state: FakeState = {
     subs: [{
+      ...sub('s1', 'u2'),
       id: 's1',
       organizationId: 'org-1',
       userId: 'u2',

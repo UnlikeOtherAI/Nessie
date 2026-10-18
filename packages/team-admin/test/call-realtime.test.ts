@@ -13,7 +13,7 @@ const ids = {
 }
 
 test('a call ring publishes one banner event and one separate user event per invitee', async () => {
-  const publications: Array<{ scopes: unknown[]; event: string }> = []
+  const publications: Array<{ scopes: unknown[]; event: string; data?: unknown }> = []
   const prisma = {
     call: {
       findUnique: async () => ({
@@ -32,17 +32,22 @@ test('a call ring publishes one banner event and one separate user event per inv
     },
   }
   const transport = {
-    publishWs: async (scopes: unknown[], message: { event: string }) => {
-      publications.push({ scopes, event: message.event })
+    publishWs: async (scopes: unknown[], message: { event: string; data: unknown }) => {
+      publications.push({ scopes, event: message.event, data: message.data })
     },
   }
 
   await publishCallStartedRealtime(prisma as never, transport as never, ids.call)
 
   assert.equal(publications.length, 3)
+  for (const publication of publications) {
+    assert.equal(JSON.stringify(publication.data).includes('Caller'), false)
+    assert.equal(JSON.stringify(publication.data).includes('https://'), false)
+  }
   assert.deepEqual(publications[0], {
     scopes: [{ kind: 'channel', channelId: ids.channel }],
     event: 'call.updated',
+    data: { callId: ids.call, channelId: ids.channel, revision: 0, status: 'ringing' },
   })
   assert.deepEqual(publications.slice(1).map((publication) => publication.scopes), [
     [{ kind: 'user', organizationId: ids.organization, userId: ids.inviteeA }],

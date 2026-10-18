@@ -89,6 +89,7 @@ export const runMeetingLinkCreateTool = async (
       // Mirrors the route exactly: the team is named in the tool argument, so
       // the person must be in it.
       entitlement: 'team_member',
+      sourceActor: member.actorContext,
       organizationId: member.organizationId,
       teamId: args.teamId,
       userId: member.userId,
@@ -114,16 +115,17 @@ export const runCallStartTool = async (
   const member = await resolveActingMember(context)
 
   try {
-    // expectedOrganizationId is deliberately unset. The shared route seam
-    // resolves the target channel and re-reads this user's live membership in
-    // that channel's organisation, so a PA cannot carry home-org authority
-    // into another UOA organisation.
+    // A named channel cannot adopt another tenant. Preserve the original
+    // selected-team caller carried by this run, including its immutable custody.
     const call = await startCallForUser(context.prisma, {
+      sourceActor: member.actorContext,
+      expectedOrganizationId: member.organizationId,
       actingUserId: member.userId,
       channelId: args.channelId,
       createdViaAgentId: context.agentId,
       ...(args.provider ? { provider: args.provider } : {}),
-    }, { callLink: { encryptionSecret: context.executorCommandEncryptionSecret } })
+    }, { assuranceResolver: context.uoaAssuranceResolver,
+      callLink: { encryptionSecret: context.executorCommandEncryptionSecret } })
 
     // The REST route publishes this after committing. The channel banner is
     // best effort; durable ring jobs created by startCallForUser still deliver

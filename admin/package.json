@@ -4,6 +4,8 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "test:e2e:calls": "node e2e/calls/run.mjs",
+    "test:calls": "node scripts/run-tests.mjs unit test/shared-event-stream.test.ts test/service-worker-call-push.test.ts test/incoming-call-details.test.ts",
     "test:deepcrm-display": "node scripts/run-tests.mjs unit test/deep-crm-approval-view.test.ts",
     "test:e2e:deepcrm-identity-labels": "node e2e/deepcrm-tools/identity-labels.mjs",
     "test:executor-identity": "node --test --test-concurrency=1 --import tsx test/computer-page-data.test.ts test/executor-standing-access.test.ts",

@@ -10,6 +10,7 @@ import { HumanAuthorityDeferredError } from '../run/human-authority.js'
 import type { PushSurfaceTarget } from './push-surface-presence.js'
 
 export type PushRecipientContext = {
+  actionSource?: { kind: 'webpush'; id: string; digest: string }
   organizationId: string
   userId: string
   teamId: string | null
@@ -24,6 +25,7 @@ export type PushAuthorityDeps = {
   personDisplays?: LivePersonDisplayResolver
 }
 export type PushEndpointReference = {
+  actionSource?: { kind: 'webpush'; id: string; digest: string }
   id: string; userId: string; organizationId: string; uoaIdentity: unknown; inactiveAt: Date | null
 }
 export type PushRecipientInput = PushAuthorityDeps & {
@@ -163,7 +165,8 @@ export const admitPushRecipient = async (
     organizationRole = membership.role
   }
   if (source?.requiresAdmin && !isAdminRole(organizationRole)) return deny()
-  const context: PushRecipientContext = { organizationId: input.organizationId, userId: endpoint.userId,
+  const context: PushRecipientContext = { actionSource: endpoint.actionSource,
+    organizationId: input.organizationId, userId: endpoint.userId,
     teamId, entitlements, organizationRole, recheckBy, ...(identity ? { uoaIdentity: identity } : {}),
     personName: async userId => {
       if (!teamId) return null

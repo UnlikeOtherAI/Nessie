@@ -1,7 +1,7 @@
-import type { PushAuthorityDeps } from './push-recipient-authority.js'
+import type { PushAuthorityDeps, PushRecipientContext } from './push-recipient-authority.js'
 import type { PrismaClient } from '@prisma/client'
 import {
-  issueCallActionToken,
+  issueCallActionToken, callActionTargetDigest,
 } from '@nessie/team-admin'
 import type {
   CallRingCancelJobPayload,
@@ -41,6 +41,8 @@ export type CallRingDispatchDeps = PushAuthorityDeps & {
 
 type CallPushContext = {
   callId: string
+  inviteId: string
+  targetDigest: string
   channelId: string
   channelLabel: string
   meetingUri: string | null
@@ -66,7 +68,8 @@ const loadCallPushContext = async (
     select: {
       channel: { select: { id: true, label: true, organizationId: true } },
       id: true,
-      invites: { where: { userId: input.userId }, select: { state: true } },
+      channelId: true, startedById: true, startedAt: true, provider: true, roomId: true,
+      invites: { where: { userId: input.userId }, select: { id: true, state: true } },
       meetingUri: true,
       revision: true,
       ringExpiresAt: true,
@@ -99,6 +102,8 @@ const loadCallPushContext = async (
 
   return {
     callId: call.id,
+    inviteId: invite.id,
+    targetDigest: callActionTargetDigest(call),
     channelId: call.channel.id,
     channelLabel: call.channel.label,
     meetingUri: call.meetingUri,
@@ -132,24 +137,21 @@ const nativeRingPayload = (context: CallPushContext, locale: UiLanguage = 'en-GB
   title: formatPushCopy(locale, 'incomingCallTitle'),
 })
 
-const webRingPayload = (context: CallPushContext, authSecret: string, locale: UiLanguage = 'en-GB'): PushPayload => {
-  if (!context.meetingUri || !context.ringExpiresAt) {
-    throw new Error('A ringing call must have a meeting URI and expiry')
-  }
-  const expiresAt = Math.floor(context.ringExpiresAt.getTime() / 1000)
-  return {
-    ...nativeRingPayload(context, locale),
-    data: {
-      ...nativeRingPayload(context).data,
-      acceptToken: issueCallActionToken({
-        action: 'accept', callId: context.callId, expiresAt, userId: context.userId,
-      }, authSecret),
-      declineToken: issueCallActionToken({
-        action: 'decline', callId: context.callId, expiresAt, userId: context.userId,
-      }, authSecret),
-      meetingUri: context.meetingUri,
-    },
-  }
+const webRingPayload = (
+  context: CallPushContext, recipient: PushRecipientContext, authSecret: string,
+): Record<string, string> => {
+  if (!context.ringExpiresAt || !recipient.teamId || !recipient.actionSource) return {}
+  const expiresAt = Math.floor(Math.min(context.ringExpiresAt.getTime(),
+    recipient.recheckBy?.getTime() ?? Infinity) / 1000)
+  const source = recipient.actionSource
+  const teamId = recipient.teamId
+  const token = (action: 'accept' | 'decline') => issueCallActionToken({ action,
+    callId: context.callId, inviteId: context.inviteId, revision: context.revision,
+    organizationId: context.organizationId, teamId, userId: context.userId,
+    endpointKind: source.kind, endpointId: source.id, sourceDigest: source.digest,
+    targetDigest: context.targetDigest, expiresAt,
+  }, authSecret)
+  return { acceptToken: token('accept'), declineToken: token('decline') }
 }
 
 const cancelPayload = (context: CallPushContext): PushPayload => ({
@@ -177,6 +179,13 @@ const deliver = async (
   const { apnsCreds, fcmCreds } = await loadPushCredentials(deps)
   if (!apnsCreds && !fcmCreds && !deps.webPush) return emptySummary()
   return deliverToRecipients({
+    authorizeRecipient: async () => {
+      const current = await loadCallPushContext(deps.prisma, { callId: context.callId, userId: context.userId })
+      return Boolean(current && current.organizationId === context.organizationId
+        && current.targetDigest === context.targetDigest && current.inviteId === context.inviteId
+        && (kind === 'cancel' || current.status === 'ringing' && current.inviteState === 'ringing'
+          && current.ringExpiresAt && current.ringExpiresAt.getTime() > (deps.now?.() ?? new Date()).getTime()))
+    },
     humanAuthorityAdmission: deps.humanAuthorityAdmission,
     personDisplays: deps.personDisplays,
     apnsCreds,
@@ -193,13 +202,14 @@ const deliver = async (
     organizationId: context.organizationId,
     payload,
     ...(kind === 'ring' ? { payloadForLocale: (locale: UiLanguage) => nativeRingPayload(context, locale) } : {}),
-    ...(kind === 'ring' ? { webPayloadForLocale: (locale: UiLanguage) => webRingPayload(context, deps.authSecret, locale) } : {}),
+
     prisma: deps.prisma,
     recipientIds: [context.userId],
     retryDelayMs: deps.retryDelayMs ?? defaultPushRetryDelayMs,
     ...(deps.senders ? { senders: deps.senders } : {}),
     surface: { kind: 'channel', channelId: context.channelId, threadId: '', rootMessageId: null },
     ...(kind === 'ring' ? { payloadForRecipient: async (recipient, current, locale) => ({ ...current,
+      data: { ...current.data, ...webRingPayload(context, recipient, deps.authSecret) },
       body: formatPushCopy(locale, 'incomingCallBody', {
         actor: await recipient.personName(context.startedByUserId) ?? formatPushCopy(locale, 'someone'),
         channel: context.channelLabel,
@@ -232,7 +242,7 @@ export const handleCallRingDispatch = async (
     context,
     'ring',
     nativeRingPayload(context),
-    webRingPayload(context, deps.authSecret),
+
   )
 }
 

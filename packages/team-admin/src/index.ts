@@ -521,3 +521,6 @@ export * from './live-person-display.js'
 
 export * from './private-mailbox-recipients.js'
 export * from './team-membership-snapshot.js'
+
+export * from './call-authority.js'
+export * from './call-action-source.js'

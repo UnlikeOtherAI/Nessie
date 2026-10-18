@@ -172,15 +172,7 @@ export type WsEventMap = {
     channelId?: ChannelId
     readAt: string
   }
-  'call.incoming': {
-    callId: string
-    channelId: ChannelId
-    channelName: string
-    caller: { id: UserId; displayName: string; avatarUrl: string | null }
-    meetingUri: string
-    expiresAt: string
-    revision: number
-  }
+  'call.incoming': { callId: string; channelId: ChannelId; revision: number }
   'call.invite.updated': {
     callId: string
     userId: UserId
@@ -191,7 +183,6 @@ export type WsEventMap = {
     callId: string
     channelId: ChannelId
     status: 'ringing' | 'active' | 'ended' | 'missed' | 'declined' | 'cancelled'
-    meetingUri: string | null
     revision: number
   }
   /** Content-free revision invalidation; the entitled REST read remains authoritative. */

@@ -1,5 +1,9 @@
 import { Prisma, type PrismaClient } from '@prisma/client'
 import { enqueueQueueJob } from '@nessie/db'
+import type { AuthorizedActionContext } from '@nessie/schemas'
+import type { UoaAssuranceResolver } from '@nessie/runtime'
+import { consumeCallActorAuthority } from './call-authority.js'
+import { prepareTeamMembershipSnapshot, consumeTeamMembershipSnapshot } from './team-membership-snapshot.js'
 
 import {
   createCallLinkForTeamUser,
@@ -23,6 +27,7 @@ const ringTimeoutMs = (env: Record<string, string | undefined>): number => {
 }
 
 export type StartCallForUserInput = {
+  sourceActor?: AuthorizedActionContext
   actingUserId: string
   channelId: string
   createdViaAgentId?: string
@@ -31,15 +36,16 @@ export type StartCallForUserInput = {
 }
 
 export type StartCallForUserDependencies = {
+  assuranceResolver?: UoaAssuranceResolver
   callLink?: CreateCallLinkDependencies
   env?: Record<string, string | undefined>
   now?: () => Date
 }
 
 /**
- * Creates a channel call under the target channel's organisation. A session
- * caller supplies its expected organisation; worker tools deliberately leave
- * it unset because they resolve the target channel's own organisation.
+ * Creates a channel call under the original caller's selected team. Provider
+ * work runs before locks; original custody and the canonical audience are
+ * consumed again in the creation transaction.
  */
 export const startCallForUser = async (
   prisma: PrismaClient,
@@ -54,15 +60,10 @@ export const startCallForUser = async (
     throw new CallStartError('CHANNEL_NOT_FOUND')
   }
 
-  const actorMembership = await prisma.organizationMember.findFirst({
-    where: {
-      organizationId: channel.organizationId,
-      userId: input.actingUserId,
-      deactivatedAt: null,
-    },
-    select: { id: true },
-  })
-  if (!actorMembership) throw new CallStartError('CHANNEL_NOT_FOUND')
+  const scope = { organizationId: channel.organizationId, teamId: channel.teamId,
+    userId: input.actingUserId, sourceActor: input.sourceActor }
+  const authority = await consumeCallActorAuthority(prisma, scope)
+
   const channelMembership = await prisma.channelMember.findFirst({
     where: { channelId: channel.id, userId: input.actingUserId },
     select: { id: true },
@@ -72,14 +73,18 @@ export const startCallForUser = async (
     throw new CallStartError('CHANNEL_SYSTEM_MANAGED')
   }
 
+  const audience = authority === 'uoa' && input.sourceActor
+    ? await prepareTeamMembershipSnapshot(prisma, input.sourceActor, dependencies.assuranceResolver) : undefined
+  const eligible = audience ? await consumeTeamMembershipSnapshot(prisma, audience, scope) : undefined
+
   const humanMembers = await prisma.channelMember.findMany({
     where: {
       channelId: channel.id,
-      user: {
-        organizationMembers: {
-          some: { organizationId: channel.organizationId, deactivatedAt: null },
-        },
-      },
+      ...(eligible ? { userId: { in: eligible.map(member => member.userId) } } : {
+        user: { uoaSub: null, organizationMembers: {
+          some: { organizationId: channel.organizationId, deactivatedAt: null, role: { not: null } },
+        } },
+      }),
     },
     select: { userId: true },
   })
@@ -88,11 +93,10 @@ export const startCallForUser = async (
   const link = await createCallLinkForTeamUser(
     prisma,
     {
-      // The channel's own tenant, already re-read above, and the entitlement
-      // this path actually holds: membership of THIS channel, checked at
-      // `channelMembership`. A public channel's members are not necessarily in
-      // its team, so team membership is not the gate here.
+      // Channel grants remain product-owned. Bound callers additionally need
+      // their original canonical selected-team authority, consumed by the link seam.
       entitlement: 'channel_member',
+      sourceActor: input.sourceActor,
       organizationId: channel.organizationId,
       provider: input.provider,
       teamId: channel.teamId,
@@ -106,17 +110,10 @@ export const startCallForUser = async (
 
   try {
     return await prisma.$transaction(async (tx) => {
-      // Re-read against the target tenant inside the write transaction. A user
-      // removed while the provider link was minted must not create a call.
-      const liveActor = await tx.organizationMember.findFirst({
-        where: {
-          organizationId: channel.organizationId,
-          userId: input.actingUserId,
-          deactivatedAt: null,
-        },
-        select: { id: true },
-      })
-      if (!liveActor) throw new CallStartError('CHANNEL_NOT_FOUND')
+      if (!await tx.channel.findFirst({ where: { id: channel.id, organizationId: scope.organizationId,
+        teamId: scope.teamId, deletedAt: null }, select: { id: true } })) throw new CallStartError('CHANNEL_NOT_FOUND')
+      await consumeCallActorAuthority(tx, scope)
+      const currentAudience = audience ? await consumeTeamMembershipSnapshot(tx, audience, scope) : undefined
       const liveChannelMembership = await tx.channelMember.findFirst({
         where: { channelId: channel.id, userId: input.actingUserId },
         select: { id: true },
@@ -126,11 +123,11 @@ export const startCallForUser = async (
       const liveMembers = await tx.channelMember.findMany({
         where: {
           channelId: channel.id,
-          user: {
-            organizationMembers: {
-              some: { organizationId: channel.organizationId, deactivatedAt: null },
-            },
-          },
+          ...(currentAudience ? { userId: { in: currentAudience.map(member => member.userId) } } : {
+            user: { uoaSub: null, organizationMembers: {
+              some: { organizationId: channel.organizationId, deactivatedAt: null, role: { not: null } },
+            } },
+          }),
         },
         select: { userId: true },
       })
@@ -155,9 +152,9 @@ export const startCallForUser = async (
         },
         include: {
           channel: { select: { label: true } },
-          startedBy: { select: { displayName: true } },
-          invites: { include: { user: { select: { displayName: true, id: true } } } },
-          participants: { include: { user: { select: { displayName: true, id: true } } } },
+          startedBy: { select: { id: true } },
+          invites: { include: { user: { select: { id: true } } } },
+          participants: { include: { user: { select: { id: true } } } },
         },
       })
 

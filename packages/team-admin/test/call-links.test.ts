@@ -31,13 +31,15 @@ const googleCredential: ConnectorConnectionContext = {
 
 const fakePrisma = (callProvider = 'google_meet'): PrismaClient => ({
   team: {
+    findFirst: async () => ({ externalOrgId: null, externalTeamId: null,
+      project: { organization: { externalOrgId: null } } }),
     findUnique: async () => ({
       callProvider,
       project: { organizationId: ORGANIZATION_ID },
     }),
   },
   organizationMember: {
-    findFirst: async () => ({ id: 'membership-1' }),
+    findFirst: async () => ({ id: 'membership-1', role: 'member' }),
   },
   teamMember: {
     findUnique: async () => ({ id: 'team-membership-1' }),
