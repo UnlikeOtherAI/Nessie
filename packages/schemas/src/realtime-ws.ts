@@ -16,7 +16,7 @@ import { AgentStatusEventSchema, AgentToolStartEventSchema, AgentToolEndEventSch
   MessageNewEventSchema, MessageUpdatedEventSchema, MessageDisclosureChangedEventSchema,
   MessageDeletedEventSchema, MessageReplyEventSchema, MessageReplyMetaEventSchema,
   ThreadReadEventSchema, ApprovalResolvedEventSchema, CardUpdatedEventSchema,
-  AlertCreatedEventSchema, AlertReadEventSchema, CallIncomingEventSchema,
+  AlertCreatedEventSchema, AlertReadEventSchema, CallIncomingSignalSchema,
   CallInviteUpdatedEventSchema, CallUpdatedEventSchema, DashboardUpdatedEventSchema,
   BoardUpdatedEventSchema, TaskActivityEventSchema, ExecutorLeaseChangedEventSchema,
   ConversationUpdatedEventSchema } from './realtime-ws-payloads.js'
@@ -320,7 +320,7 @@ export const WsEventSchema = z.union([
   z.object({
     type: z.literal('event'),
     event: z.literal('call.incoming'),
-    data: CallIncomingEventSchema,
+    data: CallIncomingSignalSchema,
     ts: TimestampSchema,
   }),
   z.object({

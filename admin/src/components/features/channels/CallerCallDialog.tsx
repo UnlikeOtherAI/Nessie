@@ -76,6 +76,7 @@ export const CallerCallDialog = ({
   onEnd,
 }: CallerCallDialogProps) => {
   const { t } = useTranslation('channels')
+  const { t: commonT } = useTranslation('common')
   const joinLinkRef = useRef<HTMLAnchorElement>(null)
   const [copyMessage, setCopyMessage] = useState<string | null>(null)
   const canCancel = call.status === 'ringing'
@@ -157,7 +158,7 @@ export const CallerCallDialog = ({
                   className="flex items-center justify-between gap-3 px-3 py-2 text-sm"
                   key={invite.userId}
                 >
-                  <span className="truncate text-[color:var(--tx)]">{invite.displayName}</span>
+                  <span className="truncate text-[color:var(--tx)]">{invite.displayName ?? commonT('unknownUser')}</span>
                   <span className="flex-shrink-0 text-[color:var(--tx3)]">
                     {t(invitationStateKey[invite.state])}
                   </span>

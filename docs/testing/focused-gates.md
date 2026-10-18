@@ -431,3 +431,5 @@ Stable owner references and original-source private-agent creation use
 migrated `DATABASE_URL`. The real PostgreSQL case creates the private home without
 organisation/team membership copies, rejects serialized and revoked authority,
 and asserts no HTTP under the creation transaction.
+
+- Calls original authority, canonical people and content-free ringing use `test:calls` on `@nessie/team-admin`, `@nessie/api`, `@nessie/worker` and `@nessie/admin`; run the local headless `test:e2e:calls` journey for presentation changes. See [Calls verification](calls.md).

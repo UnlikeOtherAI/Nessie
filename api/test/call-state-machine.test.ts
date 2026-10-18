@@ -25,7 +25,8 @@ runDatabaseTest('accept is idempotent and preserves the accepted state on a repe
   const channel = await prisma.channel.create({
     data: {
       label: 'calls', slug: 'calls', organizationId: org.id, projectId: project.id, teamId: team.id,
-      members: { create: [{ userId: caller.id }, { userId: invitee.id }] },
+      members: { create: [{ userId: caller.id }, {
+    userId: invitee.id }] },
     },
   })
   const started = await startCallForUser(prisma, { actingUserId: caller.id, channelId: channel.id }, jitsi)
@@ -36,10 +37,12 @@ runDatabaseTest('accept is idempotent and preserves the accepted state on a repe
     await prisma.$disconnect()
   })
 
-  const first = await acceptCallInvite(prisma, started.id, invitee.id)
+  const first = await acceptCallInvite(prisma, started.id, invitee.id, {
+    userId: invitee.id, organizationId: org.id, teamId: team.id })
   assert.equal(first.call.status, 'active')
   assert.equal(first.changed, true)
-  const repeated = await acceptCallInvite(prisma, started.id, invitee.id)
+  const repeated = await acceptCallInvite(prisma, started.id, invitee.id, {
+    userId: invitee.id, organizationId: org.id, teamId: team.id })
   assert.equal(repeated.changed, false)
   assert.equal(repeated.call.status, 'active')
   assert.equal(repeated.call.invites[0]?.state, 'accepted')
@@ -60,7 +63,8 @@ runDatabaseTest('accept and caller-cancel serialize to one valid terminal-or-act
   const channel = await prisma.channel.create({
     data: {
       label: 'calls', slug: 'calls', organizationId: org.id, projectId: project.id, teamId: team.id,
-      members: { create: [{ userId: caller.id }, { userId: invitee.id }] },
+      members: { create: [{ userId: caller.id }, {
+    userId: invitee.id }] },
     },
   })
   const started = await startCallForUser(prisma, { actingUserId: caller.id, channelId: channel.id }, jitsi)
@@ -72,8 +76,10 @@ runDatabaseTest('accept and caller-cancel serialize to one valid terminal-or-act
   })
 
   await Promise.allSettled([
-    acceptCallInvite(prisma, started.id, invitee.id),
-    cancelCall(prisma, started.id, caller.id),
+    acceptCallInvite(prisma, started.id, invitee.id, {
+    userId: invitee.id, organizationId: org.id, teamId: team.id }),
+    cancelCall(prisma, started.id, caller.id, {
+    userId: caller.id, organizationId: org.id, teamId: team.id }),
   ])
   const call = await prisma.call.findUniqueOrThrow({ where: { id: started.id }, include: { invites: true } })
   assert.ok(call.status === 'active' || call.status === 'cancelled')
@@ -97,7 +103,9 @@ runDatabaseTest('declining one invite leaves the call ringing for other invitees
   const channel = await prisma.channel.create({
     data: {
       label: 'calls', slug: 'calls', organizationId: org.id, projectId: project.id, teamId: team.id,
-      members: { create: [{ userId: caller.id }, { userId: firstInvitee.id }, { userId: secondInvitee.id }] },
+      members: { create: [{ userId: caller.id }, {
+    userId: firstInvitee.id }, {
+    userId: secondInvitee.id }] },
     },
   })
   const started = await startCallForUser(prisma, { actingUserId: caller.id, channelId: channel.id }, jitsi)
@@ -108,7 +116,8 @@ runDatabaseTest('declining one invite leaves the call ringing for other invitees
     await prisma.$disconnect()
   })
 
-  const declined = await declineCallInvite(prisma, started.id, firstInvitee.id)
+  const declined = await declineCallInvite(prisma, started.id, firstInvitee.id, {
+    userId: firstInvitee.id, organizationId: org.id, teamId: team.id })
 
   assert.equal(declined.changed, true)
   assert.equal(declined.call.status, 'ringing')

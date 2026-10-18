@@ -1,0 +1,76 @@
+import assert from 'node:assert/strict'
+import test from 'node:test'
+import i18n, { initializeLocalization } from '../src/i18n/i18n.js'
+import { agentMessageDisplayText } from '../src/i18n/agent-failure-notice.js'
+import { parseChannelId } from '@nessie/schemas'
+import { initialIncomingCallState, reduceIncomingCallEvent } from '../src/facades/calls/incoming-call-reducer.js'
+import { readIncomingCallDetails } from '../src/facades/calls/incoming-call-details.js'
+
+const now = Date.parse('2026-10-18T12:00:00Z')
+const signal = { callId: '11111111-1111-4111-8111-111111111111',
+  channelId: parseChannelId('22222222-2222-4222-8222-222222222222'), revision: 4 }
+const userId = '33333333-3333-4333-8333-333333333333'
+const callerId = '44444444-4444-4444-8444-444444444444'
+const call = { id: signal.callId, channelId: signal.channelId, channelName: 'Design', roomId: null,
+  provider: 'jitsi', meetingUri: 'https://meet.example/room', status: 'ringing', startedById: callerId,
+  startedByDisplayName: null, startedAt: '2026-10-18T12:00:00Z', ringExpiresAt: '2026-10-18T12:00:45Z',
+  endedAt: null, revision: 4, participants: [], invites: [{ userId, displayName: null,
+    state: 'ringing', respondedAt: null }] }
+
+test('a recipient read supplies a live meeting target without inventing an unavailable caller name', async () => {
+  const incoming = await readIncomingCallDetails(signal, userId, async () => call, () => now)
+  assert.equal(incoming?.caller.displayName, null)
+  assert.equal(incoming?.meetingUri, call.meetingUri)
+})
+
+test('stale, ended, foreign, answered and expired calls cannot ring from a refresh hint', async () => {
+  for (const patch of [{ revision: 3 }, { status: 'ended' }, { id: callerId },
+    { channelId: callerId }, { invites: [] }, { invites: [{ ...call.invites[0], state: 'accepted' }] },
+    { ringExpiresAt: '2026-10-18T11:59:59Z' }]) {
+    assert.equal(await readIncomingCallDetails(signal, userId, async () => ({ ...call, ...patch }), () => now), null)
+  }
+})
+
+test('malformed responses and unsafe provider targets cannot enter the call dialog', async () => {
+  for (const response of [null, {}, { ...call, participants: null },
+    { ...call, meetingUri: 'javascript:alert(1)' }, { ...call, startedByDisplayName: { copied: true } }]) {
+    assert.equal(await readIncomingCallDetails(signal, userId, async () => response, () => now), null)
+  }
+})
+
+test('an unavailable recipient read remains unavailable instead of reusing a publisher payload', async () => {
+  await assert.rejects(readIncomingCallDetails(signal, userId, async () => { throw new Error('unavailable') }),
+    /unavailable/)
+})
+
+
+test('an unrelated newer frame cannot discard a delayed authorized ring, while its own terminal revision does', async () => {
+  const incoming = await readIncomingCallDetails(signal, userId, async () => call, () => now)
+  assert.ok(incoming)
+  let state = reduceIncomingCallEvent(initialIncomingCallState(), { currentUserId: userId, eventId: '18', now,
+    event: { event: 'call.updated', data: { callId: callerId, channelId: signal.channelId,
+      revision: 5, status: 'ended' } } })
+  const hydrate = { currentUserId: userId, eventId: '17', now,
+    event: { event: 'call.incoming' as const, data: incoming } }
+  state = reduceIncomingCallEvent(state, hydrate)
+  assert.equal(state.calls.get(signal.callId)?.caller.displayName, null)
+  assert.equal(state.lastEventId, 18n)
+  state = reduceIncomingCallEvent(state, { currentUserId: userId, eventId: '19', now,
+    event: { event: 'call.updated', data: { callId: signal.callId, channelId: signal.channelId,
+      revision: 5, status: 'cancelled' } } })
+  assert.equal(reduceIncomingCallEvent(state, hydrate).calls.has(signal.callId), false)
+})
+
+
+test('structural missed-call notices use existing translations without rendering a historical copied name', async () => {
+  await initializeLocalization()
+  for (const language of ['en-GB', 'en-US', 'cs', 'de', 'fr', 'it', 'es']) {
+    await i18n.changeLanguage(language)
+    const text = agentMessageDisplayText({ role: 'assistant', metadata: { kind: 'call_missed' },
+      content: 'Missed call from Historical copied name' })
+    assert.equal(text, i18n.t('incomingCall.missed', { ns: 'channels' }))
+    assert.doesNotMatch(text, /Historical copied name|incomingCall\.missed/)
+  }
+  assert.equal(agentMessageDisplayText({ role: 'user', metadata: { kind: 'call_missed' },
+    content: 'Authored text' }), 'Authored text')
+})

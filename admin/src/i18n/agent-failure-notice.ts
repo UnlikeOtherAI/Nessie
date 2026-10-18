@@ -5,6 +5,9 @@ import i18n from './i18n'
 export const agentMessageDisplayText = (message: {
   content: string; metadata?: unknown; role?: string;
 }): string => {
+  if (message.role === 'assistant' && message.metadata && typeof message.metadata === 'object'
+    && !Array.isArray(message.metadata) && 'kind' in message.metadata
+    && message.metadata.kind === 'call_missed') return i18n.t('incomingCall.missed', { ns: 'channels' })
   const notice = readAgentMessageNoticeForMessage({ ...message, role: message.role ?? 'assistant' })
   if (notice && 'version' in notice) {
     const text = runNoticeText(notice)

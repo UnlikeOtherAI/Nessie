@@ -287,7 +287,7 @@ export const ChannelConversationSurface = (props: ChannelConversationSurfaceProp
 
       <AgentPreviewBanner />
 
-      {activeCall?.meetingUri && callerName ? (
+      {activeCall?.meetingUri ? (
         <CallBanner callerName={callerName} meetingUri={activeCall.meetingUri} />
       ) : null}
 

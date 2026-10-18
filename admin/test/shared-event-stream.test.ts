@@ -12,7 +12,6 @@ import {
 } from '../src/facades/realtime/event-stream-fanout.js'
 import {
   parseIncomingCallEvent,
-  resolveRingIntent,
 } from '../src/facades/calls/incoming-call-stream.js'
 import { backlogWatermark } from '../src/facades/notifications/useMessageNotifications.js'
 
@@ -146,15 +145,7 @@ const callFrame = (overrides: Record<string, unknown> = {}): SseFrame => ({
   data: JSON.stringify({
     data: {
       callId: '33333333-3333-4333-8333-333333333333',
-      caller: {
-        avatarUrl: null,
-        displayName: 'Ada',
-        id: '44444444-4444-4444-8444-444444444444',
-      },
       channelId: '55555555-5555-4555-8555-555555555555',
-      channelName: 'Design',
-      expiresAt: '2026-09-05T12:00:30.000Z',
-      meetingUri: 'https://meet.example.com/room',
       revision: 1,
       ...overrides,
     },
@@ -166,39 +157,15 @@ const callFrame = (overrides: Record<string, unknown> = {}): SseFrame => ({
   id: '17',
 })
 
-const ringingNow = Date.parse('2026-09-05T12:00:00.000Z')
-
-test('a call frame on the shared stream is a ring the dialog can show', () => {
-  const event = parseIncomingCallEvent(callFrame())
-  assert.ok(event)
-  assert.equal(event.event, 'call.incoming')
-  assert.equal(event.data.callId, '33333333-3333-4333-8333-333333333333')
-  assert.equal(
-    resolveRingIntent({ call: event.data, connection: connection(), now: ringingNow }),
-    'ring',
-  )
-})
-
-test('a ring replayed onto a resumed connection is verified before it makes sound', () => {
+test('a call frame carries only the recipient refresh reference', () => {
   const event = parseIncomingCallEvent(callFrame())
   assert.ok(event?.event === 'call.incoming')
-  assert.equal(
-    resolveRingIntent({
-      call: event.data,
-      connection: connection({ resumed: true }),
-      now: ringingNow,
-    }),
-    'verify',
-  )
+  assert.deepEqual(Object.keys(event.data).sort(), ['callId', 'channelId', 'revision'])
 })
 
-test('an expired ring on a cold connection stays silent', () => {
-  const event = parseIncomingCallEvent(callFrame({ expiresAt: '2026-09-05T11:59:00.000Z' }))
-  assert.ok(event?.event === 'call.incoming')
-  assert.equal(
-    resolveRingIntent({ call: event.data, connection: connection(), now: ringingNow }),
-    'none',
-  )
+test('legacy copied profiles and provider URLs cannot enter the call ring stream', () => {
+  assert.equal(parseIncomingCallEvent(callFrame({ caller: { displayName: 'Copied person' } })), null)
+  assert.equal(parseIncomingCallEvent(callFrame({ meetingUri: 'https://meet.example/old' })), null)
 })
 
 test('a frame that is not a call event is not one', () => {
