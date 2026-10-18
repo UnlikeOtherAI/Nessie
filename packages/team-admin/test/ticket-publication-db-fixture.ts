@@ -32,7 +32,8 @@ export const seedTicketPublication = async () => {
   const task = await prisma.task.create({ data: { organizationId: org.id, projectId: project.id,
     boardId: board.id, title: 'Login fails', purpose: 'Test', assigneeAgentId: agent.id } })
   const work = await prisma.agentTicketWork.create({ data: { organizationId: org.id, projectId: project.id,
-    agentId: agent.id, taskId: task.id, threadId: thread.id, triggerId: trigger.id, status: 'active' } })
+    agentId: agent.id, taskId: task.id, threadId: thread.id, triggerId: trigger.id, status: 'active',
+    ownerOrigin: { userId: user.id, organizationId: org.id, teamId: team.id } } })
   const run = await prisma.run.create({ data: { agentId: agent.id, threadId: thread.id,
     triggerId: trigger.id, ticketWorkId: work.id, status: 'running' } })
   const connection = await prisma.boardSourceConnection.create({ data: {
