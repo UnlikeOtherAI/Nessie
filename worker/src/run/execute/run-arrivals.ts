@@ -122,7 +122,7 @@ const deliver = async (
   // The conversation first, then the steers: a steer written in between is
   // taken now and its message is read past by the mark, never read twice.
   const arrived = await readArrivedRows(deps.prisma, input.reader, from)
-  const steers = input.slot ? await findSteers(deps, context, input.slot) : []
+  const steers = input.slot ? await findSteers(deps, context, input.slot, input.reader.readPeople) : []
   const steerMessageIds = new Set(steers.flatMap((steer) => chatIdOf(steer) ?? []))
   const arrivals = await admitArrivals(deps.prisma, input.reader,
     arrived.rows.filter((row) => !steerMessageIds.has(row.id)))

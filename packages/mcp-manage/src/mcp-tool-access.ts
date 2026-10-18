@@ -1,5 +1,5 @@
 import {
-  resolveLiveEntitlements,
+  resolveLiveEntitlements, consumeActorHumanAuthority,
   type ResolveLiveEntitlementsDeps,
 } from '@nessie/runtime'
 import { mcpToolPolicyDefault, type AuthorizedActionContext } from '@nessie/schemas'
@@ -77,7 +77,11 @@ export const loadMcpRunScopeContext = async (
       accessibleProjectIds: channels.length > 0 ? projects.map(project => project.id) : [],
       accessibleChannelIds: channels.map(channel => channel.id) }
   }
-  const entitlements = await resolveLiveEntitlements(prisma, {
+  const organization = await prisma.organization.findUnique({ where: { id: organizationId },
+    select: { externalOrgId: true } })
+  const prepared = organization?.externalOrgId ? await consumeActorHumanAuthority(prisma, actorContext) : null
+  const entitlements = prepared ? prepared.status === 'allowed' ? prepared.entitlements : { kind: 'denied' as const }
+    : await resolveLiveEntitlements(prisma, {
     organizationId,
     uoaIdentity: actorContext.actionContext.uoaIdentity,
     userId: base.effectiveUserId,

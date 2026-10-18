@@ -147,7 +147,15 @@ export const runAgentHandoffTool = async (
   }
   const organizationId = context.channel.organizationId
 
-  const membership = await resolveActingMember(context)
+  const organization = await context.prisma.organization.findUnique({ where: { id: organizationId },
+    select: { externalOrgId: true } })
+  // An unbound install owns its local requester membership. A bound run cannot
+  // exchange its owner's captured proof for the person who happened to ask.
+  const requesterContext = !organization?.externalOrgId ? { ...context, actorContext: {
+    ...context.actorContext, actionContext: { ...context.actorContext.actionContext,
+      effectiveUserId: parseUserId(requesterUserId) },
+  } } : context
+  const membership = await resolveActingMember(requesterContext)
   if (membership.userId !== requesterUserId) throw new Error('The requesting person must authorize this handoff.')
 
   // Idempotent, and the same function login runs — the person may never have
@@ -205,8 +213,6 @@ export const runAgentHandoffTool = async (
     },
   )
 
-  const organization = await context.prisma.organization.findUnique({ where: { id: organizationId },
-    select: { externalOrgId: true } })
   const derived = organization?.externalOrgId
     ? await prepareDerivedActorHumanAuthority(membership.actorContext, targetActorContext) : null
   if (organization?.externalOrgId && (derived?.decision.status !== 'allowed' || !derived.actorContext)) {

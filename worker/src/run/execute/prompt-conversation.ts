@@ -1,3 +1,4 @@
+import type { WorkerPersonReader } from '../person-displays.js'
 import { ClientsEmailRequestSchema } from '@nessie/schemas'
 import type { Prisma, PrismaClient } from '@prisma/client'
 import { hashJsonValue } from '@deep/agent'
@@ -109,6 +110,7 @@ export type ConversationScope = {
  * pass the same disclosure, lineage and rendering (`admitConversationTurns`).
  */
 export type ConversationAdmission = {
+  readPeople?: WorkerPersonReader
   organizationId: string
   // The one FileService chokepoint, so a turn's images can be inlined for a
   // vision-capable model. Omit it and turns still name their attachments.
@@ -233,6 +235,7 @@ export const admitConversationTurns = async (
     ...(input.files ? { files: input.files } : {}),
     messageIds: readable.map((message) => message.id),
     organizationId: input.organizationId,
+    readPeople: input.readPeople,
   })
 
   return ordered.map((message) => {
@@ -350,10 +353,10 @@ const readConversationWindows = async (
  */
 const loadTurnNotes = async (
   prisma: PrismaClient,
-  input: { files?: FileService; messageIds: string[]; organizationId: string },
+  input: { files?: FileService; messageIds: string[]; organizationId: string; readPeople?: WorkerPersonReader },
 ): Promise<(messageId: string) => Pick<StoredConversationMessage, 'attachmentNote' | 'cardNote' | 'images'>> => {
   const attachments = await loadMessageAttachments(prisma, input.organizationId, input.messageIds)
-  const cardNotes = await loadMessageCardNotes(prisma, input.organizationId, input.messageIds)
+  const cardNotes = await loadMessageCardNotes(prisma, input.organizationId, input.messageIds, input.readPeople)
   const images = input.files
     ? await loadInlineImages(input.files, input.organizationId, input.messageIds, attachments)
     : new Map<string, ProviderImage[]>()
@@ -379,6 +382,7 @@ export const renderSteeringTurns = async (
   prisma: PrismaClient,
   input: {
     files: FileService
+    readPeople?: WorkerPersonReader
     messages: ReadonlyArray<{ content: string; id: string; metadata?: unknown }>
     organizationId: string
   },
@@ -387,6 +391,7 @@ export const renderSteeringTurns = async (
     files: input.files,
     messageIds: input.messages.map((message) => message.id),
     organizationId: input.organizationId,
+    readPeople: input.readPeople,
   })
   return new Map(input.messages.map((message): [string, ProviderMessage] => [
     message.id,

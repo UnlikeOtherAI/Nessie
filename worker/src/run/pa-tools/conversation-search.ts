@@ -1,3 +1,4 @@
+import { toolPersonReader } from '../person-displays.js'
 import { Prisma } from '@prisma/client'
 import { channelReferenceProjectSelect } from '../channel-reference.js'
 import { buildPrefixTsQuery } from '@nessie/runtime'
@@ -183,7 +184,6 @@ export const runTeamSearchTool = async (
         },
         user: {
           select: {
-            displayName: true,
             id: true,
           },
         },
@@ -242,10 +242,13 @@ export const runTeamSearchTool = async (
       `   link=${buildChannelLink(thread.channel.id)}`,
     ].join('\n'),
   )
+  const personNames = await toolPersonReader(context)(
+    messages.flatMap(message => message.user ? [message.user.id] : []),
+  )
   const messageLines = messages.map((message, index) =>
     formatMessageLine({
       author:
-        message.user?.displayName ??
+        (message.user ? personNames.get(message.user.id) : null) ??
         message.agent?.name ??
         'Unknown',
       channelId: message.thread.channel.id,
