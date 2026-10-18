@@ -1,6 +1,6 @@
 import { Prisma, type PrismaClient } from '@prisma/client'
 import { consumeActorHumanAuthority, resolveAgentMailboxAuthority, resolveLiveEntitlementDecision, matchesCapturedHumanAuthority } from '@nessie/runtime'
-import { MessageEmbedOriginSchema, type AuthorizedActionContext } from '@nessie/schemas'
+import { MessageEmbedOriginSchema, UoaSessionIdentitySchema, type AuthorizedActionContext } from '@nessie/schemas'
 
 export type MailboxWriteAuthority = { actorContext?: AuthorizedActionContext }
 
@@ -21,7 +21,8 @@ export const assertMailboxWriteAuthority = async (
     || (actor.tenant.teamId ?? actor.actionContext.teamId) !== input.teamId) return false
   if (input.createdByUserId && input.createdByUserId !== userId) return false
   if (input.consentOrigin !== undefined) {
-    const origin = MessageEmbedOriginSchema.safeParse(input.consentOrigin)
+    const origin = MessageEmbedOriginSchema.extend({ uoaIdentity: UoaSessionIdentitySchema.optional() })
+      .safeParse(input.consentOrigin)
     if (!origin.success || !matchesCapturedHumanAuthority({ actor: { actorType: 'user', actorId: origin.data.userId },
       tenant: actor.tenant, actionContext: { requestId: 'mailbox-consent', uoaIdentity: origin.data.uoaIdentity } },
     actor)) return false

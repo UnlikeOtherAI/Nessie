@@ -38,6 +38,7 @@ export type { RealtimeFanOutLogger } from './watermark.js'
 export const createRealtimeHub = async (input: {
   humanAuthority?: import('@nessie/runtime').HumanAuthorityAdmission
   canAccessChannelEvent?: (input: {
+    uoaIdentity?: UoaSessionIdentity
     channelId: string
     organizationId: string
     teamId?: string
