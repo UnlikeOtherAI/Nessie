@@ -408,3 +408,19 @@ Immutable run-source admission uses `test:run-authority` on `@nessie/schemas`,
 `DATABASE_URL` and bounded concurrency. It covers first-enqueue capture,
 wrong-organization refusal, queue retention, database immutability, legacy bound
 holds, continuation source restoration and worker rejection of replacement proofs.
+DeepCRM approval identity projections use `DATABASE_URL=… pnpm exec turbo run test:deepcrm-display --filter=@nessie/api --filter=@nessie/worker --filter=@nessie/admin --filter=@nessie/team-admin`.
+The gate covers original request display scope, missing/outage cases, real
+PostgreSQL reviewed snapshot cleanup, worker approval persistence/continuation,
+canonical inactive/missing organisation roles, opaque audience receipt scope and
+custody revocation, PA delivery without local memberships, and existing card
+permission semantics. Local headless
+`pnpm --filter @nessie/admin test:e2e:deepcrm-identity-labels` renders unavailable
+requester/team labels and directory-outage/retry states at 390 and 1280 px;
+browser tests remain outside CI.
+
+
+Approval original-proof retries and private-work continuation admission use
+`test:approval-authority` on `@nessie/api` through Turbo with an isolated migrated
+`DATABASE_URL`. The gate covers saved resolver re-admission, role demotion,
+missing original factories, durable retry intent, checkpoint claim-once and
+separate owner/resolver authority. No UI test runs in this gate.

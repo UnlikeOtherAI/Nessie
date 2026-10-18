@@ -327,3 +327,12 @@ no later login or Continue presser can supply one. Continuations restore the
 original source while preserving routing and a separately recorded approver.
 Queue retention never removes this source. Reading it is not authorization:
 each attempt still prepares and consumes the current original-proof admission.
+
+
+Approval effect retries re-admit the saved resolver through the application-owned
+factory before effects and replace serialized roles with the current decision.
+An unavailable or revoked original proof leaves the same durable effect for retry;
+a later sign-in cannot replace it. Bound role-gated approval uses the request's
+consumed canonical role. Local mode uses its actual active local membership.
+Private-work continuations independently prepare the work's immutable owner source
+before transactions; the person approving never becomes the work authorizer.

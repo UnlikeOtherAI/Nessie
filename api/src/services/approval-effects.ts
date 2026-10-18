@@ -1,3 +1,4 @@
+import type { HumanAuthorityAdmission } from '@nessie/runtime'
 import type { PrismaClient } from '@prisma/client'
 import { z } from 'zod'
 import { createNativeKnowledgeProvider } from '@nessie/knowledge'
@@ -181,13 +182,14 @@ export const runApprovalEffect = async (
   prisma: PrismaClient,
   approval: ApprovalForEffect,
   actorContext: AuthorizedActionContext,
+  humanAuthority?: HumanAuthorityAdmission,
 ): Promise<ApprovalEffectResult> => {
   switch (approval.action) {
     case APPROVAL_ACTIONS.toolInvoke:
-      return approvalResumeEffect(await resumeRunFromApproval(prisma, approval.id))
+      return approvalResumeEffect(await resumeRunFromApproval(prisma, approval.id, humanAuthority))
     case APPROVAL_ACTIONS.deepCrmToolContinue:
       return approvalResumeEffect(
-        await resumeDeepCrmRunFromApproval(prisma, approval.id, deepCrmApprovalPresser(actorContext)),
+        await resumeDeepCrmRunFromApproval(prisma, approval.id, deepCrmApprovalPresser(actorContext), humanAuthority),
       )
     case APPROVAL_ACTIONS.knowledgePagePublish:
       return runKnowledgePagePublishEffect(prisma, approval, actorContext)
