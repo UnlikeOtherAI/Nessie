@@ -51,7 +51,8 @@
     "test:contact-forms": "node --test --import tsx test/contact-form-fields.test.ts",
     "test:gmail-send-authorization": "node --test --test-concurrency=1 --import tsx test/send-authorization.test.ts test/gmail-drafts.test.ts test/gmail-draft-validation.test.ts test/gmail-draft-stale-resolution.test.ts test/gmail-human-send.test.ts",
     "test:chatgpt-backend": "node --test --test-concurrency=1 --import tsx test/conversation-title-source.test.ts",
-    "test:live-identity-readers": "node --test --test-concurrency=1 --import tsx test/private-identifier-authority.test.ts test/live-person-display.test.ts"
+    "test:live-identity-readers": "node --test --test-concurrency=1 --import tsx test/private-identifier-authority.test.ts test/live-person-display.test.ts",
+    "test:personal-inference": "node --test --test-concurrency=1 --import tsx test/personal-inference-original-proof-postgres.test.ts"
   },
   "dependencies": {
     "@unlikeotherai/billing-statement-protocol": "workspace:*",

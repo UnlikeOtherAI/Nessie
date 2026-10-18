@@ -79,10 +79,7 @@ export const registerLocalInferenceBindingRoutes = (
         agentId: agent.id, config: deps.config,
         ...(actor.actionContext.uoaIdentity
           ? {
-            editorUoaIdentity: {
-              subject: actor.actionContext.uoaIdentity.subject,
-              tokenVersion: actor.actionContext.uoaIdentity.tokenVersion,
-            },
+            editorUoaIdentity: actor.actionContext.uoaIdentity,
           }
           : {}),
         editorUserId: actor.actor.actorId,
@@ -91,7 +88,7 @@ export const registerLocalInferenceBindingRoutes = (
         modelName: body.modelName,
         organizationId: actor.tenant.organizationId,
         selectedTeamId: selectedTeamIdOf(actor.tenant),
-      })
+      }, { humanAuthority: deps.humanAuthority })
       reply.header('Cache-Control', 'no-store')
       return createApiResponse({ bindingId: prepared.bindingId })
     } catch (error) {

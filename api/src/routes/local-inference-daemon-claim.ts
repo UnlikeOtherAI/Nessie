@@ -67,7 +67,8 @@ export const registerLocalInferenceDaemonClaimRoutes = (
     const parsed = LocalInferenceDaemonClaimBodySchema.safeParse(request.body)
     if (!parsed.success) return daemonUnavailable(reply)
     const body = parsed.data
-    const authorization = await authorizeLocalInferenceDaemon(prisma, body.envelope, { config })
+    const authorization = await authorizeLocalInferenceDaemon(prisma, body.envelope, { config,
+      humanAuthority: deps.humanAuthority })
     const host = authorization?.host
     const verified = authorization
       ? verifyLocalInferenceEnvelope({

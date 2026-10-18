@@ -2,8 +2,8 @@ import { consumeActorHumanAuthority } from '@nessie/runtime'
 import { pinnedRunCloudModelFields } from '@nessie/team-admin'
 import type { PrismaClient } from '@prisma/client'
 import { resolveSoleReaderScopes, soleReaderCandidateOf, soleReaderOfChannel } from '@nessie/runtime'
-import type { RunExecuteJobPayload } from '@nessie/schemas'
-import { selectedTeamIdOf } from '@nessie/db'
+import { type RunExecuteJobPayload } from '@nessie/schemas'
+import { readRunAuthorityOrigin, selectedTeamIdOf } from '@nessie/db'
 import { parseAgentRunLimits } from '../run-budget.js'
 import type { RunContext } from './types.js'
 import { admitRunAgentCore } from './agent-core-admission.js'
@@ -148,6 +148,7 @@ export const loadRunContext = async (
     authority?.status === 'allowed' ? authority.entitlements : undefined)
 
   const context: RunContext = {
+    originalHumanActor: await readRunAuthorityOrigin(prisma, { runId: run.id, organizationId }) ?? undefined,
     agent: {
       ...agent,
       ...pinnedRunCloudModelFields(run),

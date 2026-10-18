@@ -47,6 +47,7 @@ export const createBuiltinToolExecutor = ({
     return ({
     personDisplays: deps.personDisplays,
     uoaAssuranceResolver: deps.uoaAssuranceResolver,
+    humanAuthorityAdmission: deps.humanAuthorityAdmission, personalInferenceConfig: deps.personalInferenceConfig,
     agentId: context.agent.id,
     admittedSkillIds: context.admittedSkillIds,
     admittedSkillReleases: context.admittedSkillReleases,

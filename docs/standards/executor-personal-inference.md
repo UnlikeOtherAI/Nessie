@@ -449,3 +449,25 @@ creation or access. macOS unsigned candidates cannot satisfy Developer ID
 provenance. Windows user-state references cannot replace service machine
 authority. Enabling the controller path does not declare an installed package
 compatible: old or unproven alternate consumers keep activation unavailable.
+
+
+### Original human proof at admission
+
+A personal source validates three separate original authorizations: the paired
+executor or delegated host, the editor who selected the binding, and the person
+who authorized the run. A later login or the host owner's proof cannot replace
+any of them. Binding selection stores the complete original UOA identity reference
+once; legacy bindings without that reference require a new explicit selection.
+Run admission reads the immutable original captured by the central run enqueue.
+
+The application prepares opaque, process-local receipts before opening a protected
+transaction. Under source and policy locks it consumes those exact receipts and
+rechecks scope, custody, epochs, keys and immutable source references without
+network calls. Missing admission dependencies, revoked proof and upstream outages
+hold new work. Existing historical receipt settlement remains bounded to its
+original attempt and cannot authorize another operation. Unbound local membership
+continues through its canonical local authority.
+
+Personal host custody references the stable local user identifier rather than a
+mirrored organization membership. UOA-bound installations need no local membership
+row to establish custody; live UOA authorization remains required.

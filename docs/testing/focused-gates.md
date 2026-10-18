@@ -386,3 +386,5 @@ Immutable run-source admission uses `test:run-authority` on `@nessie/schemas`,
 `DATABASE_URL` and bounded concurrency. It covers first-enqueue capture,
 wrong-organization refusal, queue retention, database immutability, legacy bound
 holds, continuation source restoration and worker rejection of replacement proofs.
+
+- Original personal-inference UOA custody, editor/host/run separation and transaction admission use the server `test:personal-inference` filters on team-admin, API and worker with an isolated migrated database; see [original proof verification](executor-personal-inference.md#original-uoa-proof-admission). Native executor filters remain separate.

@@ -1,9 +1,9 @@
 import type { PrismaClient } from '@prisma/client'
 import type { NessieConfig } from '@nessie/config'
-import { LOCAL_INFERENCE_ENABLED_SETTING_KEY, resolveLiveEntitlementDecision,
+import { LOCAL_INFERENCE_ENABLED_SETTING_KEY, type HumanAuthorityAdmission,
   resolveScopedSetting } from '@nessie/runtime'
 import { personalInferenceCloudPolicyAllows, personalInferenceHostSourceIsCurrent,
-  resolvePersonalInferenceHostPrincipal } from '@nessie/team-admin'
+  prepareLocalInferenceBindingActivation, consumeLocalInferenceBindingAuthority } from '@nessie/team-admin'
 import { ExecutorInferenceSourceSchema, PersonalInferencePrincipalSchema, isPersonalInferenceBuiltin,
   isExecutorLocalWeightsSource, ObservedLocalModelSchema, sameExecutorInferenceSource,
   samePersonalInferenceCustodian, type AgentAvailabilityProjection } from '@nessie/schemas'
@@ -17,7 +17,7 @@ const projection = (availability: AgentAvailabilityProjection['availability'],
 /** Reader-first source availability; a global builtin is resolved only through this caller's selected-team overlay. */
 export const projectAgentLocalInferenceAvailability = async (prisma: PrismaClient, input: {
   agentId: string; organizationId: string; callerUserId?: string | null
-  selectedTeamId?: string | null; config?: NessieConfig
+  selectedTeamId?: string | null; config?: NessieConfig; humanAuthority?: HumanAuthorityAdmission
 }): Promise<AgentAvailabilityProjection> => {
   const now = new Date()
   let inference: AgentAvailabilityProjection['inference']
@@ -85,10 +85,14 @@ export const projectAgentLocalInferenceAvailability = async (prisma: PrismaClien
     return describe('offline', 'model_missing', revision)
   }
   if (!ownerUserId) return describe('offline', 'needs_reauthorization', revision)
-  const entitlement = await resolveLiveEntitlementDecision(prisma, { allowStoredIdentity: true,
-    organizationId: input.organizationId, userId: ownerUserId })
-  if (entitlement.status === 'unavailable') return describe('unknown', 'entitlement_unavailable', revision)
-  if (entitlement.status === 'denied') return describe('offline', 'policy_denied', revision)
+  let original: Awaited<ReturnType<typeof consumeLocalInferenceBindingAuthority>>
+  try {
+    const inputScope = { bindingId, organizationId: input.organizationId, editorUserId: ownerUserId,
+      teamId, config: input.config, status: 'active' as const }
+    const authority = await prepareLocalInferenceBindingActivation(prisma, inputScope,
+      { humanAuthority: input.humanAuthority })
+    original = await consumeLocalInferenceBindingAuthority(prisma, inputScope, authority)
+  } catch { return describe('unknown', 'entitlement_unavailable', revision) }
   const setting = await resolveScopedSetting<boolean>(prisma, { organizationId: input.organizationId,
     teamId, userId: ownerUserId }, LOCAL_INFERENCE_ENABLED_SETTING_KEY)
   if (setting.value !== true) return describe('offline', 'policy_denied', revision)
@@ -109,8 +113,8 @@ export const projectAgentLocalInferenceAvailability = async (prisma: PrismaClien
     try {
       if (!await personalInferenceHostSourceIsCurrent(prisma, { hostId: host.id, organizationId: input.organizationId,
         ownerUserId, source: source.data })) return describe('offline', 'needs_reauthorization', revision)
-      const live = await resolvePersonalInferenceHostPrincipal(prisma, { hostId: host.id,
-        organizationId: input.organizationId, ownerUserId, teamId, config: input.config })
+      const live = original.principal
+      if (!live) return describe('offline', 'needs_reauthorization', revision)
       if (!samePersonalInferenceCustodian(live, prepared.data) || live.organizationId !== prepared.data.organizationId
         || live.teamId !== prepared.data.teamId) return describe('offline', 'needs_reauthorization', revision)
       if (!await personalInferenceCloudPolicyAllows(prisma, { organizationId: input.organizationId, teamId,
