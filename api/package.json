@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
     "test:selected-team-admission": "node --test --test-concurrency=1 --import tsx test/uoa-request-read.test.ts test/selected-team-refresh-postgres.test.ts test/voice-device-credential.test.ts test/auth-me-detected-country.test.ts test/uoa-profile-avatar.test.ts test/switch-actor-context-postgres.test.ts test/organization-wide-team-postgres.test.ts test/auth-login-team-recovery-success.test.ts test/auth-login-team-target.test.ts test/uoa-membership-authentication-postgres.test.ts",
+    "test:mcp-oauth": "node --test --test-concurrency=1 --import tsx test/mcp-oauth-rules.test.ts test/mcp-oauth-authorization-postgres.test.ts test/mcp-resource-metadata.test.ts test/mcp-device-authorization.test.ts test/mcp-agent-credential.test.ts test/mcp-tool-scopes.test.ts",
     "test:menu-loading": "node --test --test-concurrency=1 --import tsx test/uoa-request-read.test.ts test/uoa-request-authorization.test.ts test/uoa-directory-refresh.test.ts test/agent-conversations-postgres.test.ts",
     "test:voice-authority": "node --test --test-concurrency=1 --import tsx test/voice-device-credential.test.ts test/voice-credential-authority.test.ts test/voice-reply-authority.test.ts test/voice-enrolment-routes.test.ts test/uoa-request-authorization.test.ts",
     "test:app-recovery-delivery": "node --test --test-concurrency=1 --import tsx test/app-connection-recovery-authority.test.ts test/app-connection-recovery.test.ts",

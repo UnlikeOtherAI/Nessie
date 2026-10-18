@@ -25,6 +25,8 @@ export const RATE_LIMIT_BUCKETS = {
   bootstrapIp: 'auth.bootstrap.ip',
   ssoAuthorizeIp: 'auth.sso_authorize.ip',
   mcpOauthIp: 'mcp.oauth.ip',
+  // Inbound: a program registering itself to sign in to the MCP endpoint.
+  agentClientRegistrationIp: 'mcp.agent_client_registration.ip',
   mcpSecretWriteIp: 'mcp.secret_write.ip',
   mcpSecretWriteAccount: 'mcp.secret_write.account',
   executorDaemonIp: 'executor.daemon.ip',
@@ -208,6 +210,8 @@ const EXECUTOR_DAEMON_SESSION_ROUTES = new Set([
 ])
 
 const POST_ROUTE_BUCKETS: ReadonlyMap<string, RateLimitBucketName> = new Map([
+  // Open OAuth client registration writes a row per call.
+  ['/mcp/oauth/register', 'agentClientRegistrationIp'],
   // The daemon pairing challenge. It used to guard itself in its handler, the
   // one of the seven daemon routes that did, so the pairing surface was split
   // between this table and a hand-written call (2026-09-05 review, FO3-3).

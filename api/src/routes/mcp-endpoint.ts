@@ -85,6 +85,24 @@ export const registerMcpEndpointRoutes = (
     console.error('[mcp] knowledge access unavailable; document tools will refuse', error)
   }
 
+  // The stateless transport keeps no server-to-client stream and no session to
+  // end, so the Streamable HTTP spec's answer to both is 405. Declared, and
+  // behind the same credential gate, so a client gets that answer rather than
+  // a 404 it would read as "no MCP server here".
+  for (const method of ['GET', 'DELETE'] as const) {
+    app.route({
+      config: { agentCredential: true },
+      handler: async (_request, reply) =>
+        reply.code(405).header('allow', 'POST').send({
+          error: { code: -32000, message: 'Method not allowed: this server is stateless; use POST.' },
+          id: null,
+          jsonrpc: '2.0',
+        }),
+      method,
+      url: '/mcp',
+    })
+  }
+
   app.post(
     '/mcp',
     // The scope, enforced by the global hook: an agent credential reaches this

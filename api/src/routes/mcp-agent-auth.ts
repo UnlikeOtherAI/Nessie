@@ -4,8 +4,9 @@ import { AgentAccessScope } from '@prisma/client'
 
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
 import { resolveAdminOrigin } from './mcp/oauth.js'
+import { decideAgentAuthorization } from '../services/mcp-agent/authorization-decision.js'
+import { resolveAgentApprovalTenant } from './mcp-agent-approval.js'
 import {
-  decideDeviceAuthorization,
   loadPendingAuthorization,
   normalizeUserCode,
   redeemDeviceAuthorization,
@@ -16,8 +17,7 @@ import {
   AGENT_CREDENTIAL_TTL_MS,
   revokeAgentAccessCredential,
 } from '../services/mcp-agent/agent-credential.js'
-import { loadLedgerIdentitySettings, resolveScopedSetting } from '@nessie/runtime'
-import { AGENT_PAIRING_SETTING_KEY, agentPairingAllowed, isAdminActor } from '@nessie/schemas'
+import { isAdminActor } from '@nessie/schemas'
 import type { RouteDeps } from './types.js'
 
 /**
@@ -30,10 +30,6 @@ import type { RouteDeps } from './types.js'
  * signed-in human approves the request through the approval routes below, which
  * are ordinary authenticated routes.
  */
-
-// Read once at startup, exactly as the runtime signer is: whether this
-// deployment signs Ledger calls is never a per-request decision.
-const ledgerSigningConfigured = loadLedgerIdentitySettings() !== null
 
 const ScopeSchema = z.nativeEnum(AgentAccessScope)
 
@@ -186,96 +182,20 @@ export const registerMcpAgentAuthRoutes = (app: FastifyInstance, deps: RouteDeps
       return reply
     }
 
-    // One team, decided once.
-    //
-    // The tenant's team and the action context's are not always both present,
-    // and reading the setting from one while minting the credential against the
-    // other is a bypass: a team that locked pairing off would be skipped by the
-    // resolve and then be the team the credential is scoped to.
-    const teamId = actorContext.tenant.teamId ?? actorContext.actionContext.teamId ?? null
-    const projectId = actorContext.tenant.projectId
-
-    // Is pairing allowed for this person at all?
-    //
-    // Checked on approval rather than at the start of the flow on purpose: the
-    // organisation's answer depends on who is approving, and nobody is signed
-    // in when an agent starts a device request. Refusing here is also the only
-    // refusal that matters — a pairing request that is never approved mints
-    // nothing.
-    if (body.approve) {
-      const pairing = await resolveScopedSetting(
-        prisma,
-        {
-          organizationId: actorContext.tenant.organizationId,
-          teamId,
-          userId: actorContext.actor.actorId,
-        },
-        AGENT_PAIRING_SETTING_KEY,
-      )
-      if (!agentPairingAllowed(pairing.value)) {
-        sendApiError(
-          reply,
-          403,
-          'AGENT_PAIRING_DISABLED',
-          pairing.lockedAtScope === 'organization'
-            ? 'Pairing outside agents is turned off for this organisation.'
-            : pairing.lockedAtScope === 'team'
-              ? 'Pairing outside agents is turned off for your team.'
-              : 'Pairing outside agents is turned off for your account.',
-        )
-        return reply
-      }
-    }
-
-    // A team is required, not optional.
-    //
-    // Attribution here is scoped by project AND team — the knowledge indexer
-    // refuses a version whose origin carries no team, so a credential minted
-    // without one can read documents but fails the moment it writes any. The
-    // same requirement the scheduled-trigger route already states, and for the
-    // same reason: refuse now, while there is somebody to tell, rather than at
-    // every use.
-    if (body.approve && (!teamId || !projectId)) {
-      sendApiError(
-        reply,
-        400,
-        'AGENT_ACCESS_TEAM_REQUIRED',
-        'Pairing an agent needs an active project and team. Pick one, then approve again.',
-      )
-      return reply
-    }
-
     // The credential will act as this person, in this tenant. Taking the scope
     // from their live session rather than anything the agent proposed is what
     // stops an agent naming a workspace its human cannot reach.
-    // A signing deployment cannot let an agent write documents without an
-    // identity to sign the indexing that follows: the tool would report success
-    // and the embedding would fail later, in the background, where nobody is
-    // looking. Refuse now, while there is somebody to tell — the same refusal
-    // the scheduled-trigger create route makes, for the same reason.
-    const writesDocuments =
-      body.approve && (body.scopes ?? []).some((scope) => scope.startsWith('documents_'))
-    if (
-      writesDocuments
-      && ledgerSigningConfigured
-      && !actorContext.actionContext.uoaIdentity
-    ) {
-      sendApiError(
-        reply,
-        400,
-        'AGENT_ACCESS_UOA_IDENTITY_REQUIRED',
-        'Granting document access needs an UnlikeOtherAI SSO session. Sign in through SSO and approve again.',
-      )
-      return reply
-    }
+    const tenant = await resolveAgentApprovalTenant(deps, actorContext, body, reply)
+    if (!tenant) return reply
 
-    const outcome = await decideDeviceAuthorization(prisma, {
+    const outcome = await decideAgentAuthorization(prisma, {
       approve: body.approve,
       approvedScopes: body.scopes ?? [],
+      grant: 'device_code',
       organizationId: actorContext.tenant.organizationId,
-      projectId: projectId ?? '',
+      projectId: tenant.projectId,
       requestId: pending.id,
-      teamId: teamId ?? null,
+      teamId: tenant.teamId,
       ...(actorContext.actionContext.uoaIdentity
         ? { uoaIdentity: actorContext.actionContext.uoaIdentity }
         : {}),
