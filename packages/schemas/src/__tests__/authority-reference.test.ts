@@ -34,6 +34,7 @@ test('continuation routing cannot substitute the presser or their later proof fo
   assert.equal(resumed.actor.actorId, id)
   assert.equal(resumed.actor.roles, undefined)
   assert.equal(resumed.actionContext.channelId, id)
+  assert.equal(resumed.actionContext.requestId, presser.actionContext.requestId)
   assert.equal(matchesActorAuthorityReference(original, resumed), true)
 })
 
@@ -51,4 +52,20 @@ test('configured machine origins remain distinct from effective human actors', (
   const replaced = structuredClone(machine)
   replaced.actionContext.authorizerOrigin!.uoaIdentity!.assuranceCredentialId = 'new-login'
   assert.equal(matchesActorAuthorityReference(captured, replaced), false)
+})
+
+test('a continuation preserves its original payer independently of the person pressing Continue', () => {
+  const initial = source()
+  initial.actionContext.billingOrigin = { userId: initial.actor.actorId,
+    uoaIdentity: structuredClone(initial.actionContext.uoaIdentity!) }
+  const original = captureActorAuthorityReference(initial)
+  const presser = source()
+  presser.actionContext.billingOrigin = { userId: '00000000-0000-4000-8000-000000000002',
+    uoaIdentity: { ...initial.actionContext.uoaIdentity!, assuranceCredentialId: '00000000-0000-4000-8000-000000000003' } }
+  assert.equal(matchesActorAuthorityReference(original, presser), false)
+  const resumed = restoreActorAuthorityReference(presser, original)
+  assert.deepEqual(resumed.actionContext.billingOrigin, initial.actionContext.billingOrigin)
+  assert.equal(matchesActorAuthorityReference(original, resumed), true)
+  const withoutPayer = restoreActorAuthorityReference(presser, captureActorAuthorityReference(source()))
+  assert.equal(withoutPayer.actionContext.billingOrigin, undefined)
 })

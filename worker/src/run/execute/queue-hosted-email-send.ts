@@ -2,10 +2,10 @@ import { loadRunEmailAttachments } from '../pa-tools/email-attachments.js'
 import type { AttachmentReadContext } from '../pa-tools/attachment-read-access.js'
 import { outboundFileManifest } from '../../control/agent-email/outbound-attachments.js'
 import { fileServiceFor } from '../file-service.js'
-import type { FileService } from '@nessie/runtime'
+import type { HumanAuthorityAdmission, FileService } from '@nessie/runtime'
 import type { PrismaClient } from '@prisma/client'
 import { enqueueQueueJob } from '@nessie/db'
-import { AGENT_EMAIL_SEND_TOPIC, type UoaSessionIdentity } from '@nessie/schemas'
+import { AGENT_EMAIL_SEND_TOPIC, type AuthorizedActionContext, type UoaSessionIdentity } from '@nessie/schemas'
 import { consumeToolApprovalProof, verifyToolApprovalProof } from '@nessie/team-admin'
 import { queueOutboundEmail } from '../../control/agent-email/outbound.js'
 import { hostedEmailSendContext, lockExternalEmailSources, prepareFrozenEmailAuthority } from
@@ -17,13 +17,16 @@ import { hashJsonValue } from '../tool-util.js'
 /** One durable send row, consumed proof and queue wake commit together. Exact retries adopt that row. */
 export const queueHostedEmailSend = async (prisma: PrismaClient, input: {
   capability: HostedEmailSendCapability; mailbox: RunMailbox; organizationId: string; runId: string;
-    uoaIdentity?: UoaSessionIdentity; files?: FileService; attachmentContext?: AttachmentReadContext;
+    uoaIdentity?: UoaSessionIdentity; humanAuthorityAdmission?: HumanAuthorityAdmission;
+    actorContext?: AuthorizedActionContext; files?: FileService; attachmentContext?: AttachmentReadContext;
 }) => {
   const { capability, mailbox, organizationId, runId } = input
   if (!capability.approval) throw new Error('An agent email requires explicit human approval.')
   const files = input.files ?? fileServiceFor(prisma)
   const { args, approval, sendKey } = capability
   const binding = args.frozenEmailSend
+  const authority = { humanAuthorityAdmission: input.humanAuthorityAdmission,
+    actorContext: input.actorContext ?? input.attachmentContext?.actorContext }
   if (mailbox.id !== binding.mailboxId || !mailbox.canSend) throw new Error('Mailbox sending was revoked.')
   const existing = await prisma.emailMessage.findUnique({ where: { sendKey }, select: { id: true,
     mailboxId: true, approvalId: true, conversationId: true, subject: true, textBody: true,
@@ -41,7 +44,7 @@ export const queueHostedEmailSend = async (prisma: PrismaClient, input: {
     payload: { emailMessageId: id, organizationId } })
   if (existing) {
     if (approval && !approval.consumed) throw new Error('The queued draft lacks a consumed approval.')
-    const prepared = await prepareFrozenEmailAuthority(prisma, args)
+    const prepared = await prepareFrozenEmailAuthority(prisma, args, authority)
     await prisma.$transaction(async (tx) => {
       await lockExternalEmailSources(tx, args, prepared)
       await enqueueQueueJob(tx, job(existing.id))
@@ -57,11 +60,12 @@ export const queueHostedEmailSend = async (prisma: PrismaClient, input: {
   const approvalInput = approval ? { approvalId: approval.id, proof: approval.proof,
     continuationRunId: approval.continuationRunId, argsHash: hashJsonValue(args), organizationId,
     toolName: 'email_send' } : null
-  return queueOutboundEmail({ prisma, config: mailbox.config, transport: mailbox.transport, files }, {
+  return queueOutboundEmail({ prisma, humanAuthorityAdmission: input.humanAuthorityAdmission,
+    config: mailbox.config, transport: mailbox.transport, files }, {
     mailboxId: mailbox.id, organizationId, sendKey, runId, uoaIdentity: input.uoaIdentity, approvalId: approval?.id,
     conversationId: binding.conversationId, to: args.to, cc: args.cc, bcc: args.bcc,
     attachments, subject: args.subject, text: args.text, sendContext: hostedEmailSendContext(args),
-    beforePrepare: async () => { prepared = await prepareFrozenEmailAuthority(prisma, args) },
+    beforePrepare: async () => { prepared = await prepareFrozenEmailAuthority(prisma, args, authority) },
     prepare: async (tx) => {
       if (prepared === undefined) throw new Error('Missing live email authority preparation.')
       await lockExternalEmailSources(tx, args, prepared)

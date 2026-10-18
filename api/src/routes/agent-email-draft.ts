@@ -122,7 +122,7 @@ export const registerAgentEmailDraftRoutes = (app: FastifyInstance, deps: RouteD
       agentId: approval.agentId, organizationId: actorContext.tenant.organizationId,
       teamId: actorContext.tenant.teamId ?? null, userId: actorContext.actor.actorId,
       uoaIdentity: actorContext.actionContext.uoaIdentity,
-    }) : null
+    }, { actorContext, assuranceResolver: deps.uoaAssuranceResolver }) : null
     if (!mailbox) return sendApiError(reply, 404, 'NOT_FOUND', 'Approval not found.')
 
     const isOrganizationAdmin = isAdminActor(actorContext)

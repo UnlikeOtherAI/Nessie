@@ -353,3 +353,8 @@ and owner-target checks. It carries bounded membership facts and an opaque origi
 reader receipt, never another person's tool identity. Local owner presentation reads
 only unbound local profiles. Bound owner labels require the current selected-team
 response reader; no stored profile can fill a missing label.
+
+Run authority capture also retains the separate original billing origin. Continuing
+work restores that payer together with the original tool authorizer, while keeping
+the continuation request ID for routing and diagnostics. A later person cannot
+replace either original proof or introduce a payer absent from the captured source.

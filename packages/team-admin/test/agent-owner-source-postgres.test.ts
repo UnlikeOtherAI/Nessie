@@ -5,6 +5,7 @@ import { PrismaClient } from '@prisma/client'
 import { AuthorizedActionContextSchema } from '@nessie/schemas'
 import { createUoaHumanAdmission, createUoaAssuranceResolver, encryptWithKeyRing,
   prepareActorHumanAuthority, toEncryptionKeyRing } from '@nessie/runtime'
+import { listAgentsForUser, findEntitledAgent, listAgentsPage } from '../src/agent-list.js'
 import { createAgentRecord } from '../src/agent-create.js'
 
 const databaseTest = process.env.DATABASE_URL ? test : test.skip
@@ -67,10 +68,21 @@ databaseTest('bound private creation consumes original custody without membershi
   assert.ok(agent.homeChannelId)
   assert.equal(await prisma.organizationMember.count({ where: { organizationId: organization.id } }), 0)
   assert.equal(await prisma.teamMember.count({ where: { teamId: team.id } }), 0)
+  const scope = { userId: user.id, organizationId: organization.id, teamId: team.id,
+    includeUnbound: false, sourceActor: prepared.actorContext }
+  assert.equal((await listAgentsForUser(prisma, user.id, organization.id, team.id,
+    false, false, prepared.actorContext)).some(row => row.id === agent.id), true)
+  assert.equal((await findEntitledAgent(prisma, agent.id, scope))?.id, agent.id)
+  assert.equal((await listAgentsPage(prisma, scope, 'mine')).data.some(row => row.id === agent.id), true)
+  assert.deepEqual(await listAgentsForUser(prisma, user.id, organization.id, team.id, true), [])
+  assert.equal(await findEntitledAgent(prisma, agent.id, { ...scope,
+    sourceActor: JSON.parse(JSON.stringify(prepared.actorContext)) }), null)
   await assert.rejects(prisma.$transaction(tx => createAgentRecord(tx, { ...input,
     name: 'Serialized grant', sourceActor: JSON.parse(JSON.stringify(input.sourceActor)) })), /active member/)
   await prisma.uoaAssuranceCredential.update({ where: { id: proofId }, data: { revokedAt: new Date() } })
   await assert.rejects(prisma.$transaction(tx => createAgentRecord(tx, { ...input, name: 'Revoked grant' })), /active member/)
+  assert.deepEqual(await listAgentsForUser(prisma, user.id, organization.id, team.id,
+    true, true, prepared.actorContext), [])
   assert.equal(await prisma.agent.count({ where: { organizationId: organization.id } }), 1)
   assert.equal(requests, before)
 })

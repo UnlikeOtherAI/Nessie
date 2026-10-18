@@ -1,6 +1,7 @@
 import { Prisma, type PrismaClient } from '@prisma/client'
 import { agentInSelectedTeamWhere, buildAgentVisibilityWhere, buildVisibleAgentWhere } from '@nessie/db'
-import { buildPage, decodeKeysetCursor, resolvePageLimit, type PaginationParams, type AgentRecord } from '@nessie/schemas'
+import { buildPage, decodeKeysetCursor, resolvePageLimit, type PaginationParams, type AgentRecord, type AuthorizedActionContext } from '@nessie/schemas'
+import { consumeActorHumanAuthority } from '@nessie/runtime'
 
 import {
   agentOwnerPrincipalSelect,
@@ -41,6 +42,29 @@ export type AgentEntitlementScope = {
    */
   teamId: string
   userId: string
+  sourceActor?: AuthorizedActionContext
+}
+
+const canonicalScopes = new WeakSet<AgentEntitlementScope>()
+
+/** A stable owner reference grants no access without this request's original current authority. */
+export const prepareAgentEntitlementScope = async (
+  prisma: PrismaClient, scope: AgentEntitlementScope,
+): Promise<AgentEntitlementScope | null> => {
+  const organization = await prisma.organization.findUnique({ where: { id: scope.organizationId },
+    select: { externalOrgId: true } })
+  if (!organization?.externalOrgId) return scope
+  const actor = scope.sourceActor
+  const human = actor?.actionContext.effectiveUserId
+    ?? (actor?.actor.actorType === 'user' ? actor.actor.actorId : undefined)
+  if (!actor || human !== scope.userId || actor.tenant.organizationId !== scope.organizationId
+    || (actor.tenant.teamId ?? actor.actionContext.teamId) !== scope.teamId) return null
+  const current = await consumeActorHumanAuthority(prisma, actor)
+  if (current.status !== 'allowed' || current.entitlements.kind !== 'uoa'
+    || current.entitlements.userId !== scope.userId || !current.entitlements.teamIds.includes(scope.teamId)) return null
+  const prepared = { ...scope, includeUnbound: ['owner', 'admin'].includes(current.entitlements.organizationRole) }
+  canonicalScopes.add(prepared)
+  return prepared
 }
 
 /**
@@ -55,7 +79,7 @@ export const buildAgentEntitlementWhere = (
 ): Prisma.AgentWhereInput => {
   const { includeSystemManaged = false, includeUnbound, organizationId, teamId, userId } = scope
   const visibilityFilters: Prisma.AgentWhereInput[] = [
-    buildVisibleAgentWhere({ organizationId, teamId, userId }),
+    buildVisibleAgentWhere({ organizationId, teamId, userId, uoaMembershipVerified: canonicalScopes.has(scope) }),
   ]
 
   if (includeUnbound) {
@@ -84,7 +108,7 @@ export const buildAgentEntitlementWhere = (
   // deleted agents back. A spawned helper stays reachable here on purpose — its
   // page is opened from its parent's — and the Agents list leaves it out itself.
   return {
-    AND: [buildAgentVisibilityWhere({ organizationId, userId })],
+    AND: [buildAgentVisibilityWhere({ organizationId, userId, uoaMembershipVerified: canonicalScopes.has(scope) })],
     deletedAt: null,
     organizationId,
     OR: visibilityFilters,
@@ -138,14 +162,16 @@ export const listAgentsForUser = async (
   teamId: string,
   includeUnbound: boolean,
   includeSystemManaged = false,
+  sourceActor?: AuthorizedActionContext,
 ): Promise<AgentRecord[]> => {
-  const scope: AgentEntitlementScope = {
-    includeSystemManaged,
+  const scope = await prepareAgentEntitlementScope(prisma, {
+    sourceActor, includeSystemManaged,
     includeUnbound,
     organizationId,
     teamId,
     userId,
-  }
+  })
+  if (!scope) return []
   const agents = await prisma.agent.findMany({
     where: buildAgentEntitlementWhere(scope),
     include: agentEntitlementInclude(scope),
@@ -165,8 +191,10 @@ export const findEntitledAgent = async (
   agentId: string,
   scope: AgentEntitlementScope,
 ): Promise<AgentRecord | null> => {
+  const prepared = await prepareAgentEntitlementScope(prisma, scope)
+  if (!prepared) return null
   const agent = await prisma.agent.findFirst({
-    where: { ...buildAgentEntitlementWhere(scope), id: agentId },
+    where: { ...buildAgentEntitlementWhere(prepared), id: agentId },
     include: agentEntitlementInclude(scope),
   })
   return agent ? mapAgentRecord(agent) : null
@@ -177,13 +205,19 @@ export const listAgentsPage = async (
   prisma: PrismaClient, scope: AgentEntitlementScope,
   tab: 'mine' | 'shared' | 'built-in', query: PaginationParams = {},
 ) => {
+  const prepared = await prepareAgentEntitlementScope(prisma, { ...scope, includeSystemManaged: true })
+  if (!prepared) {
+    const empty = buildPage({ rows: [], total: 0, limit: resolvePageLimit(query.limit),
+      direction: query.direction, hasCursor: Boolean(query.cursor) })
+    return { meta: empty.meta, data: [] as AgentRecord[] }
+  }
   const tier: Prisma.AgentWhereInput = tab === 'mine'
     ? { OR: [{ agentKind: 'personal_assistant' }, { systemManaged: false, visibility: 'private' }] }
     : tab === 'built-in'
       ? { systemManaged: true, agentKind: { not: 'personal_assistant' } }
       : { systemManaged: false, agentKind: { not: 'personal_assistant' }, visibility: { not: 'private' } }
   const where: Prisma.AgentWhereInput = {
-    AND: [buildAgentEntitlementWhere({ ...scope, includeSystemManaged: true }), tier], parentAgentId: null,
+    AND: [buildAgentEntitlementWhere(prepared), tier], parentAgentId: null,
   }
   const cursor = decodeKeysetCursor(query.cursor)
   const backward = query.direction === 'backward'

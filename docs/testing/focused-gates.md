@@ -91,6 +91,13 @@ Browser team-entry handoffs preserve the selected named-cookie sign-in across or
 Mail processing, attachments, sender inboxes, Clients composition and Gmail Send recovery
 follow the [mail verification checklist](../standards/testing.md#mail-verification),
 which retains their focused Turbo gates and local headless journeys.
+Original hosted-mail authority is covered by `test:agent-email-processing` and
+`test:agent-email-external` on the worker, `test:agent-email-identity` on team-admin,
+and `test:agent-email` on the API. Runtime `test:enterprise-sso` also verifies the
+canonical self-profile boundary. Export a migrated isolated `DATABASE_URL` for
+all Turbo runs; the processing gate includes pending-work retention when the
+original UOA credential is unavailable.
+
 Customer-answer recovery and ordinary restart context fences share the API/worker
 `test:clients-questions` gate in [support verification](clients-questions.md).
 
@@ -311,6 +318,13 @@ refresh lineage and preserved product grants. All require exported `DATABASE_URL
 
 ### Executor person display after UOA authority cutover
 
+`test:executor-identity` on `@nessie/schemas` also checks nullable coding-session
+ticket authors; the admin gate preserves null through the computer view model.
+Local headless `@nessie/admin test:e2e:computer-identity-labels` covers missing
+computer owners and ticket authors at 390/1280. Existing `test:e2e:executor-detail
+-- --identity-only` covers unavailable standing-access authors. These browser
+journeys remain outside CI.
+
 `pnpm exec turbo run test:executor-identity --filter=@nessie/executor-manage --filter=@nessie/admin`
 checks explicit missing-person contracts and computer presentation. Export the
 isolated test `DATABASE_URL` so the executor inventory case runs against PostgreSQL.
@@ -412,3 +426,9 @@ Stable owner references and original-source private-agent creation use
 migrated `DATABASE_URL`. The real PostgreSQL case creates the private home without
 organisation/team membership copies, rejects serialized and revoked authority,
 and asserts no HTTP under the creation transaction.
+
+The agent-owner source gate also covers the ordinary list predicate and real
+zero-mirror private-agent list/detail/pagination, including serialized and revoked
+custody. The API SSO context-reader gate includes canonical owner projection and
+the existing coding-session route journey; run them after agent visibility or
+coding-session attribution changes.

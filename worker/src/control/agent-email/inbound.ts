@@ -43,6 +43,7 @@ import {
  */
 
 export type InboundEmailDeps = {
+  humanAuthorityAdmission?: import('@nessie/runtime').HumanAuthorityAdmission
   prisma: PrismaClient
   realtimeTransport: PgRealtimeTransport
   files: FileService

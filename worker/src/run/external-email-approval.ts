@@ -1,3 +1,4 @@
+import { captureMailboxAuthorizerOrigin } from '../control/agent-email/original-authority.js'
 import { z } from 'zod'
 import { FrozenHostedEmailArgsSchema, lockExternalEmailSources,
   prepareFrozenEmailAuthority } from '../control/agent-email/external-reply.js'
@@ -17,7 +18,9 @@ import type { BuiltinToolRuntimeContext } from './tool-types.js'
 
 export const emailToolContext = (deps: ExecutionDependencies, payload: RunExecuteJobPayload,
   context: RunContext): BuiltinToolRuntimeContext => ({
-  actorContext: payload.actorContext, agentId: context.agent.id, agentKind: context.agent.agentKind,
+  actorContext: payload.actorContext, uoaAssuranceResolver: deps.uoaAssuranceResolver,
+  humanAuthorityAdmission: deps.humanAuthorityAdmission, agentId: context.agent.id,
+    agentKind: context.agent.agentKind,
   channel: { ...context.channel, organizationId: payload.actorContext.tenant.organizationId },
   ledgerIdentity: deps.ledgerIdentity ?? null, prisma: deps.prisma, realtimeTransport: deps.realtimeTransport,
   run: { ...context.run, messageId: payload.messageId }, runContext: context, toolCallId: null,
@@ -34,7 +37,8 @@ export const parkExternalEmailDraft = async (
   const mailbox = await loadAgentMailboxForRun(deps.prisma, {
     agentId: context.agent.id, organizationId: context.channel.organizationId,
     teamId: context.channel.owningTeamId ?? context.channel.teamId, userId: principalUserId,
-    uoaIdentity: payload.actorContext.actionContext.uoaIdentity,
+    uoaIdentity: payload.actorContext.actionContext.uoaIdentity, actorContext: payload.actorContext,
+      assuranceResolver: deps.uoaAssuranceResolver,
   })
   if (!mailbox || mailbox.id !== context.emailMailboxId ||
     !mailbox.canSend) throw new Error('Mailbox permission was revoked.')
@@ -51,12 +55,19 @@ export const parkExternalEmailDraft = async (
   const args = FrozenHostedEmailArgsSchema.parse({ to: recipients.to, cc: recipients.cc, bcc: recipients.bcc,
     subject: recipients.subject, text, frozenEmailSend: { version: 1, scope: 'external_draft',
       requireAdmission: true, originalArgs: { text }, principalUserId,
+      authorizerOrigin: captureMailboxAuthorizerOrigin(payload.actorContext,
+        { organizationId: context.channel.organizationId,
+        teamId: payload.actorContext.tenant.teamId ?? context.channel.owningTeamId ?? context.channel.teamId,
+        userId: principalUserId }),
       mailboxId: mailbox.id, conversationId: context.emailConversationId,
         sourceMessageId: reference.emailInbound.messageId,
       sources } })
-  const gate = await buildEmailSendApprovalHook(deps.prisma, context, false)({ toolName: 'email_send', args })
+  const gate = await buildEmailSendApprovalHook(deps.prisma, context, false,
+    { actorContext: payload.actorContext, uoaAssuranceResolver: deps.uoaAssuranceResolver })(
+    { toolName: 'email_send', args })
   if (!gate?.escalate || gate.requiredApproverUserId !== principalUserId) throw new Error('No exact live email approver.')
-  const prepared = await prepareFrozenEmailAuthority(deps.prisma, args)
+  const prepared = await prepareFrozenEmailAuthority(deps.prisma, args,
+    { humanAuthorityAdmission: deps.humanAuthorityAdmission, actorContext: payload.actorContext })
   let checkpointId: string | undefined
   let finishParking: (() => Promise<void>) | undefined
   const approval = await createToolApprovalRequest(deps.prisma, {
