@@ -1,3 +1,5 @@
+import type { AuthorizedActionContext } from '@nessie/schemas'
+import { captureCommsSourceAuthority } from './comms-source-authority.js'
 import type { Prisma, PrismaClient } from '@prisma/client'
 import { testMailboxConnection } from '@nessie/agent-mail'
 import type { MailboxConnectionRecord } from '@nessie/schemas'
@@ -78,9 +80,17 @@ export const verifyMailboxConnection = async (
   connection: MailboxConnectionRow,
   options: {
     encryptionSecret: import('@nessie/runtime').EncryptionKeyRingInput
+    sourceActor?: AuthorizedActionContext
     testConnection?: typeof testMailboxConnection
   },
 ): Promise<{ ok: boolean; detail: string; failureCode?: Uppercase<MailboxConnectionTestFailure> }> => {
+  const actor = options.sourceActor
+  if (actor) {
+    const userId = actor.actionContext.effectiveUserId ?? (actor.actor.actorType === 'user' ? actor.actor.actorId : null)
+    const teamId = actor.tenant.teamId ?? actor.actionContext.teamId
+    if (!userId || !teamId) throw ownershipChanged()
+    await captureCommsSourceAuthority(prisma, { organizationId: connection.organizationId, teamId, userId }, actor)
+  }
   await requireCurrentManagement(prisma, connection)
   const endpoints = await mailboxEndpointsFor(prisma, connection, options.encryptionSecret)
   await requireCurrentManagement(prisma, connection)
@@ -97,10 +107,20 @@ export const verifyMailboxConnection = async (
   // A conditional write takes the row lock and compares the revision atomically.
   // Old admitted provider work may finish, but cannot change status or return its result.
   if (verdict.ok || verdict.failureCode === 'CREDENTIAL_REJECTED') {
-    const changed = await prisma.mailboxConnection.updateMany({
-      where: capturedManagementWhere(connection),
-      data: verdict.ok ? { lastVerifiedAt: new Date(), status: 'active', statusReason: null }
-        : { status: 'needs_reauthorization', statusReason: verdict.detail },
+    const changed = await prisma.$transaction(async tx => {
+      const actor = options.sourceActor
+      const userId = actor?.actionContext.effectiveUserId
+        ?? (actor?.actor.actorType === 'user' ? actor.actor.actorId : connection.ownerUserId ?? connection.createdByUserId)
+      const teamId = actor?.tenant.teamId ?? actor?.actionContext.teamId ?? connection.teamId
+      if (verdict.ok && !userId) throw ownershipChanged()
+      const authorizationOrigin = verdict.ok && teamId && userId ? await captureCommsSourceAuthority(tx, {
+        organizationId: connection.organizationId, teamId, userId,
+      }, actor) : undefined
+      return tx.mailboxConnection.updateMany({ where: capturedManagementWhere(connection),
+        data: verdict.ok ? { lastVerifiedAt: new Date(), status: 'active', statusReason: null,
+          ...(authorizationOrigin === undefined ? {} : { authorizationOrigin,
+            ...(actor ? { ownershipRevision: { increment: 1 } } : {}) }) }
+          : { status: 'needs_reauthorization', statusReason: verdict.detail } })
     })
     if (changed.count !== 1) throw ownershipChanged()
   } else await requireCurrentManagement(prisma, connection)

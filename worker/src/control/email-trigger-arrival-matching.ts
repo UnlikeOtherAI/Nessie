@@ -10,7 +10,7 @@ import { resolveWorkerAtRestKeyRing } from '../at-rest-key-ring.js'
 
 type Trigger = { id: string; config: unknown }
 /** Server transport seam; live callers keep the vetted DNS/TLS provider reader. Never accepted in event payloads. */
-export type EmailArrivalReadDeps = { encryptionSecret?: Parameters<typeof mailboxEndpointsFor>[2];
+export type EmailArrivalReadDeps = { humanAuthorityAdmission?: import('@nessie/runtime').HumanAuthorityAdmission; encryptionSecret?: Parameters<typeof mailboxEndpointsFor>[2];
   readHeaders?: typeof readMailboxArrivalHeaders }
 
 /** Mail content remains at the provider; matching uses only parsed, live From/header facts. */

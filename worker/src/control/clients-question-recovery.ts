@@ -1,7 +1,7 @@
 import type { PrismaClient } from '@prisma/client'
 import { CLIENTS_REPLY_PURPOSE, withActionContext } from '@nessie/schemas'
-import { CommsQuestionError, lockCommsConversation, prepareCommsQuestionReplyAuthority } from '@nessie/team-admin'
-import { PreparedUoaReadExpired, type ResolveLiveEntitlementsDeps } from '@nessie/runtime'
+import { CommsQuestionError, lockCommsConversation, prepareCommsQuestionReplyAuthority, CommsSourceAuthorityError, type CommsSourceAuthorityDeps } from '@nessie/team-admin'
+import { PreparedUoaReadExpired } from '@nessie/runtime'
 import { isThreadRunSlotBusy } from '../run/thread-serialization.js'
 import { buildAgentActorContext, startAgentRun } from './agent-run-start.js'
 import { captureClientsReplyBillingOrigin } from './clients-reply-billing.js'
@@ -9,7 +9,7 @@ import { findEmptyQuestionFailure, QUESTION_RECOVERY_MANIFEST_FAILURE } from './
 
 /** Preserve the failed record and mint one newly authorized, empty-context wake under a durable question binding. */
 export const recoverClientsQuestionAnswer = async (
-  prisma: PrismaClient, questionId: string, authorityDeps: ResolveLiveEntitlementsDeps = {},
+  prisma: PrismaClient, questionId: string, authorityDeps: CommsSourceAuthorityDeps = {},
 ): Promise<string | null> => {
   const question = await prisma.commsQuestion.findFirst({ where: { id: questionId,
     answeredAt: { not: null }, answerKickoffMessageId: { not: null } },
@@ -69,7 +69,7 @@ export const recoverClientsQuestionAnswer = async (
 
 /** Existing Clients maintenance only: select the exact known issuer-denied failure, never arbitrary failed work. */
 export const recoverClientsQuestionAnswers = async (prisma: PrismaClient, afterId: string | null = null,
-  onRecovered?: (runId: string) => Promise<void>,
+  onRecovered?: (runId: string) => Promise<void>, authorityDeps: CommsSourceAuthorityDeps = {},
 ): Promise<string | null> => {
   const candidates = await prisma.$queryRaw<{ id: string }[]>`
     SELECT q.id FROM comms_questions q
@@ -90,11 +90,12 @@ export const recoverClientsQuestionAnswers = async (prisma: PrismaClient, afterI
     ORDER BY q.id LIMIT 20`
   for (const row of candidates) {
     try {
-      const recovered = await recoverClientsQuestionAnswer(prisma, row.id)
+      const recovered = await recoverClientsQuestionAnswer(prisma, row.id, authorityDeps)
       if (recovered) await onRecovered?.(recovered)
     } catch (error) {
       // Retain the exact failed item when fresh authority is denied/unavailable; do not invent authority.
-      if (!(error instanceof PreparedUoaReadExpired) && !(error instanceof CommsQuestionError)
+      if (!(error instanceof CommsSourceAuthorityError || error instanceof PreparedUoaReadExpired)
+        && !(error instanceof CommsQuestionError)
         && !(error instanceof Error
         && ['UOA_AUTHORIZATION_DENIED', 'UOA_AUTHORIZATION_UNAVAILABLE'].includes(error.message))) throw error
     }

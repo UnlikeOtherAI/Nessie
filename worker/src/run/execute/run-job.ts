@@ -154,7 +154,7 @@ const runJobUnderFence = async (
       messageId: payload.messageId,
       metadata: message.metadata,
       prompt,
-    })
+    }, { humanAuthority: deps.humanAuthorityAdmission, assuranceResolver: deps.uoaAssuranceResolver })
     // Only a reclaimed running turn restores its own crash snapshot or working view.
     const resumeState = claim.priorStatus === 'running'
       ? await loadCrashCheckpoint(deps.prisma, context.run.id)

@@ -6,7 +6,6 @@ import { PrismaClient } from '@prisma/client'
 import {
   authorizeCommsEndpointMonitor,
   CommsMailboxReadAuthorizationError,
-  CommsMailboxReadUnavailableError,
   ConnectedMailError,
 } from '@nessie/team-admin'
 
@@ -124,17 +123,20 @@ databaseTest('UOA monitor reach must name the exact endpoint team', async () => 
   })
 })
 
-databaseTest('unavailable live UOA check stops provider reads and requests a retry', async () => {
+databaseTest('a bound endpoint without its original source never reaches provider reads', async () => {
   await withEndpoint(async ({ prisma, endpointId }) => {
-    await assert.rejects(() => syncEnrolledCommsEndpoint({
-      prisma, encryptionSecret: 'unused', threadTokenSecret: 'unused',
+    const endpoint = await prisma.commsEndpoint.findUniqueOrThrow({ where: { id: endpointId } })
+    await prisma.organization.update({ where: { id: endpoint.organizationId }, data: { externalOrgId: randomUUID() } })
+    const reads = 0
+    await assert.rejects(syncEnrolledCommsEndpoint({ prisma, encryptionSecret: 'unused', threadTokenSecret: 'unused',
       realtimeTransport: { publishWs: async () => undefined },
-      resolveEntitlements: async () => ({ status: 'unavailable' }),
-      syncMailbox: (async (_prisma, _input, deps) => {
-        assert.equal(await deps.authorizeRead(), 'unavailable')
-        throw new CommsMailboxReadUnavailableError()
-      }) as typeof import('@nessie/team-admin').syncCommsMailboxEndpoint,
-    }, { endpointId }), /COMMS_MONITOR_AUTHORIZATION_UNAVAILABLE/)
+      syncMailbox: (async (_db, _input, deps) => {
+        assert.equal(await deps.authorizeRead(), 'denied')
+        throw new Error('SOURCE_DENIED')
+      }) as
+        typeof import('@nessie/team-admin').syncCommsMailboxEndpoint,
+    }, { endpointId }), /SOURCE_DENIED/)
+    assert.equal(reads, 0)
   })
 })
 

@@ -34,6 +34,7 @@ import { enqueueQueueJob } from '@nessie/db'
 
 export type CommsSyncDeps = {
   prisma: PrismaClient
+  humanAuthorityAdmission?: import('@nessie/runtime').HumanAuthorityAdmission
   resolveEntitlements?: typeof import('@nessie/runtime').resolveLiveEntitlementDecision
   realtimeTransport?: Pick<PgRealtimeTransport, 'publishWs'>
   encryptionSecret: import('@nessie/runtime').EncryptionKeyRingInput

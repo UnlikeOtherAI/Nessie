@@ -434,3 +434,7 @@ the existing coding-session route journey; run them after agent visibility or
 coding-session attribution changes.
 
 - Calls original authority, canonical people and content-free ringing use `test:calls` on `@nessie/team-admin`, `@nessie/api`, `@nessie/worker` and `@nessie/admin`; run the local headless `test:e2e:calls` journey for presentation changes. See [Calls verification](calls.md).
+
+Saved Clients/comms and connected-mail source authority use `test:comms-source` on
+`@nessie/team-admin`, `@nessie/api` and `@nessie/worker`; see
+[the saved source authority standard](../standards/comms-source-authority.md).

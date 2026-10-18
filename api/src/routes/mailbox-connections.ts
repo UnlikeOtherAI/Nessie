@@ -93,6 +93,7 @@ export const sendMailboxConnectionRefusal = (
 export const mailboxActingMember = (
   actorContext: AuthorizedActionContext,
 ): MailboxActingMember => ({
+  sourceActor: actorContext,
   // `isAdminActor` is the shared contract for "manages team-wide settings"
   // (`@nessie/schemas`); spelling it inline here was one of four spellings of
   // one predicate (2026-09-05 review, FO1-3). Owner is still distinguished
@@ -291,6 +292,7 @@ export const registerMailboxConnectionRoutes = (
         organizationId: actorContext.tenant.organizationId,
       })
       const result = await verifyMailboxConnection(prisma, connection, {
+        sourceActor: actorContext,
         encryptionSecret: encryptionKeyRing,
       })
       return reply.send(createApiResponse(result))

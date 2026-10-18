@@ -99,7 +99,7 @@ export const registerWorkerIntegrationSubscriptions = async (
 // connection, resolve its connector (typed error when none is registered),
 // run the sync phase, and persist normalized events idempotently.
 const commsSyncDeps = {
-  prisma,
+  prisma, humanAuthorityAdmission: deps.humanAuthorityAdmission,
   realtimeTransport,
   encryptionSecret: encryptionKeyRing,
 }
@@ -268,7 +268,8 @@ subscribe(
   COMMS_ENDPOINT_SYNC_TOPIC,
   async (job) => {
     await syncEnrolledCommsEndpoint({
-      prisma,
+      prisma, humanAuthorityAdmission: deps.humanAuthorityAdmission,
+      assuranceResolver: deps.uoaAssuranceResolver,
       realtimeTransport,
       encryptionSecret: encryptionKeyRing,
       threadTokenSecret: config.auth.secret,

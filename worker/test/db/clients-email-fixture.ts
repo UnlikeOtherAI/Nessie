@@ -24,7 +24,8 @@ export const withEmail = (run: (fixture: MailFixture) => Promise<void>) => withC
   const { prisma, organizationId, memberId, agentId } = base
   const { teamId } = await prisma.commsEndpoint.findUniqueOrThrow({ where: { id: base.facebookEndpointId } })
   await prisma.agent.update({ where: { id: agentId }, data: { teamId } })
-  await prisma.teamMember.create({ data: { teamId, userId: memberId } })
+  await prisma.teamMember.upsert({ where: { teamId_userId: { teamId, userId: memberId } },
+    create: { teamId, userId: memberId }, update: {} })
   const mailbox = await prisma.mailboxConnection.create({ data: {
     organizationId, teamId, label: 'Support', address: `support-${randomUUID()}@example.test`,
     username: 'support@example.test', imapHost: 'mail.example.test', imapPort: 993,

@@ -85,7 +85,7 @@ const prepareAgentStanding = async (deps: ContactServiceDeps, actor: AuthorizedA
     await prepareCommsAgentEndpointAuthority(deps.prisma, {
       endpointId, organizationId: actor.tenant.organizationId,
       teamId, agentId: admission.agentId,
-    }),
+    }, deps.sourceAuthority),
   ] as const)))
 }
 

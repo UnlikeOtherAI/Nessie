@@ -17,7 +17,7 @@ export const smsAgentGrantAuthorized = async (client: PrismaClient | Prisma.Tran
   } }, select: { role: true } })
   if (grant?.role !== 'manager') return false
   const decision = await resolveEntitlements(client, { organizationId: input.organizationId,
-    userId: input.grantedByUserId, allowStoredIdentity: true })
+    userId: input.grantedByUserId })
   if (decision.status !== 'allowed') return false
   const live = decision.entitlements
   if (live.kind === 'uoa') {

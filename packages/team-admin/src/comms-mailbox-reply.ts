@@ -1,8 +1,10 @@
+import type { CommsEndpointAuthorityBinding } from './comms-endpoint-authority-binding.js'
+import type { CommsSourceAuthorityDeps } from './comms-source-authority.js'
 import type { Prisma, PrismaClient } from '@prisma/client'
 import { CLIENTS_AGENT_REPLY_CAPS, ClientsEmailReplyCoverageSchema, type ClientsEmailReplyCoverage } from '@nessie/schemas'
 import { readCommsEmailCoverage, commsEmailCoverageEqual } from './comms-email-coverage.js'
 
-import { authorizeCommsMailboxAgent } from './comms-mailbox-agent-authority.js'
+import { prepareCommsReplyAgentAuthority } from './comms-reply-agent-authority.js'
 import { findAgentChannelRole } from './comms-channel-responder.js'
 import { ConnectedMailError, type ConnectedMailDeps } from './connected-mail.js'
 import { dispatchMailboxSendAction } from './mailbox-send-actions.js'
@@ -21,6 +23,9 @@ export class CommsMailboxReplyError extends Error {
 }
 
 export type CommsMailboxReplyInput = {
+  /** Server-owned application admission, never accepted from request JSON. */
+  sourceAuthority?: CommsSourceAuthorityDeps
+  expectedAuthority?: CommsEndpointAuthorityBinding | null
   organizationId: string
   conversationId: string
   streamId: string
@@ -74,10 +79,10 @@ const sendCommsMailboxMessage = async (
   const connection = endpoint?.mailboxConnection
   if (!stream || !endpoint || endpoint.status !== 'active' || !connection || connection.status !== 'active'
     || connection.teamId !== endpoint.teamId || !await input.authorize()) throw unavailable()
+  const standing = await prepareCommsReplyAgentAuthority(prisma, input)
   let ownerUserId: string
   if (input.author.kind === 'agent') {
-    if (!await authorizeCommsMailboxAgent(prisma, { endpointId: endpoint.id, agentId: input.author.agentId,
-      sending: true })) throw unavailable()
+    if (!standing || !await standing(prisma)) throw unavailable()
     const role = await findAgentChannelRole(prisma, { endpointId: endpoint.id, agentId: input.author.agentId })
     if (!role) throw unavailable()
     if (!await input.authorizeDraftSend?.()) throw unavailable()
@@ -141,9 +146,9 @@ const sendCommsMailboxMessage = async (
         ...(input.replyCoverage ? { replyCoverage: input.replyCoverage } : {}),
         sendFenceRevision: input.expectedSendFenceRevision, author: input.author,
         authorizeDraftSend: input.authorizeDraftSend,
+        authorizeSavedAgent: standing,
         authorizeCurrentActor: async () => await input.authorize() && (input.author.kind === 'person'
-          || await authorizeCommsMailboxAgent(prisma, { endpointId: endpoint.id, agentId: input.author.agentId,
-            sending: true })) },
+          || standing !== undefined && await standing(prisma)) },
       attachments: files.map((file) => ({ filename: file.filename, contentType: file.mime,
         content: Buffer.from(file.bytes) })),
     }, deps)

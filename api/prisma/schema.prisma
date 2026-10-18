@@ -9537,6 +9537,8 @@ enum CommsSubscriptionStatus {
 /// connection is never shared across a team. The unique key makes
 /// re-connecting the same provider account idempotent.
 model CommsConnection {
+  /// Original authorizer reference for this saved decision; legacy null is never reconstructed.
+  authorizationOrigin Json? @map("authorization_origin")
   /// Product routing preferences only; per selected team, never an access grant.
   mailAutomationSettings Json @default("{}") @map("mail_automation_settings")
   id                     String                @id @default(uuid()) @db.Uuid
@@ -11748,13 +11750,15 @@ model BrowserSecretFill {
 /// One connection is one honest `mailbox.full` grant, and which agents may use
 /// it is decided per pair in `mailbox_connection_agent_access`.
 model MailboxConnection {
+  /// Original authorizer reference for this saved decision; legacy null is never reconstructed.
+  authorizationOrigin Json? @map("authorization_origin")
   /// Product routing preferences only; private account teams remain independent.
   mailAutomationSettings Json @default("{}") @map("mail_automation_settings")
   id              String                   @id @default(uuid()) @db.Uuid
   organizationId  String                   @map("organization_id") @db.Uuid
   /// Exactly one of these is set; the CHECK constraint is the scope.
   ownerUserId     String?                  @map("owner_user_id") @db.Uuid
-  /// Incremented on owner transfer to fence captured provider work and event leases.
+  /// Incremented on owner transfer or explicit source reauthorization to fence captured provider work and event leases.
   ownershipRevision Int                     @default(0) @map("ownership_revision")
   teamId          String?                  @map("team_id") @db.Uuid
   label           String
@@ -12521,6 +12525,9 @@ enum CommsCrmProvider {
 /// deployment — and the CHECK `comms_endpoints_one_credential_link_chk`, which
 /// allows `mailboxConnectionId` or `metaPageConnectionId`, never both.
 model CommsEndpoint {
+  /// Original authorizer reference for this saved decision; legacy null is never reconstructed.
+  monitorAuthorizationOrigin Json? @map("monitor_authorization_origin")
+  monitorAuthorityRevision Int @default(0) @map("monitor_authority_revision")
   smsAllocations SmsAllocation[]
   id                  String              @id @default(uuid()) @db.Uuid
   organizationId      String              @map("organization_id") @db.Uuid
@@ -13260,6 +13267,8 @@ model CommsMetaConnectSession {
 /// channel — lives only in the migration (`20260929130100_comms_meta_channels`),
 /// because Prisma cannot express a partial index.
 model CommsEndpointAgentAccess {
+  /// Original authorizer reference for this saved decision; legacy null is never reconstructed.
+  authorizationOrigin Json? @map("authorization_origin")
   id              String   @id @default(uuid()) @db.Uuid
   organizationId  String   @map("organization_id") @db.Uuid
   endpointId      String   @map("endpoint_id") @db.Uuid
@@ -13285,6 +13294,8 @@ model CommsEndpointAgentAccess {
 /// One intentional staff answer for one exact customer question. No channel
 /// history is imported; only the card's submitted answer is released.
 model CommsQuestion {
+  /// Original authorizer reference for this saved decision; legacy null is never reconstructed.
+  answerAuthorizationOrigin Json? @map("answer_authorization_origin")
   id String @id @default(uuid()) @db.Uuid
   cardId String @unique @map("card_id") @db.Uuid
   conversationId String @map("conversation_id") @db.Uuid

@@ -128,6 +128,8 @@ export type MailboxSendActionInput = {
     author?: CommsReplyAuthor
     /** Rechecks the requester's live UOA/team entitlement at dispatch. */
     authorizeCurrentActor: () => Promise<boolean>
+    /** Saved Clients delegation prepared before locks, consumed with the same transport claim. */
+    authorizeSavedAgent?: (tx: Prisma.TransactionClient) => Promise<boolean>
     authorizeDraftSend?: (tx?: Prisma.TransactionClient) => Promise<boolean>
   }
 }
@@ -212,7 +214,8 @@ const requireCommsDispatchClaim = async (
         agentKind: 'shared', systemManaged: false, deletedAt: null, executionMode: { not: 'external_mcp' } },
       select: { id: true } })
       if (!agent || !role || role.grantorUserId !== input.ownerUserId || grant.role !== 'manager') return false
-      if (!approvedDraft || !await claim.authorizeDraftSend?.(tx)) return false
+      if (!approvedDraft || !await claim.authorizeDraftSend?.(tx)
+        || !await claim.authorizeSavedAgent?.(tx)) return false
     }
     if (claim.replyCoverage) {
       if (claim.author?.kind === 'agent' && !approvedDraft) return false

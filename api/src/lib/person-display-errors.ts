@@ -1,10 +1,17 @@
 import type { FastifyReply } from 'fastify'
 import { UoaOrgRequestRejectedError, UoaOrgRequestUnavailableError } from '@nessie/runtime'
-import { CallAuthorityError, TeamMembershipSnapshotError, UoaRosterIdentityError, UoaRosterRejectedError, UoaRosterUnavailableError } from '@nessie/team-admin'
+import { CommsSourceAuthorityError, CallAuthorityError, TeamMembershipSnapshotError, UoaRosterIdentityError, UoaRosterRejectedError, UoaRosterUnavailableError } from '@nessie/team-admin'
 import { sendApiError } from './api.js'
 
 /** Display reads never turn an unavailable authority into a copied profile or a missing person. */
 export const sendPersonDisplayError = (reply: FastifyReply, error: unknown): boolean => {
+  if (error instanceof CommsSourceAuthorityError) {
+    sendApiError(reply, error.status === 'unavailable' ? 503 : 403,
+      error.status === 'unavailable' ? 'COMMS_SOURCE_UNAVAILABLE' : 'COMMS_SOURCE_REAUTHORIZATION_REQUIRED',
+      error.status === 'unavailable' ? 'Channel access is unavailable right now. Try again shortly.'
+        : 'Open the channel settings and save its access again.')
+    return true
+  }
   if ((error instanceof CallAuthorityError || error instanceof TeamMembershipSnapshotError)
     && error.status === 'unavailable') {
     sendApiError(reply, 503, 'UOA_AUTHORIZATION_UNAVAILABLE', 'Access is unavailable right now. Try again shortly.')

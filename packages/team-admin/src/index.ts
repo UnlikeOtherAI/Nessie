@@ -524,3 +524,12 @@ export * from './team-membership-snapshot.js'
 
 export * from './call-authority.js'
 export * from './call-action-source.js'
+
+export { captureCommsSourceAuthority, prepareCommsSourceAuthority, CommsSourceAuthorityError,
+  type CommsSourceAuthorityDeps } from './comms-source-authority.js'
+export { prepareCommsEndpointMonitor } from './comms-endpoint-monitor.js'
+export { prepareTeamMembershipSnapshot, consumeTeamMembershipSnapshot } from './team-membership-snapshot.js'
+export { readCommsEndpointAuthorityBinding, parseCommsEndpointAuthorityBinding,
+  matchesCommsEndpointAuthorityBinding, commsEndpointAuthorityBindingAllowed,
+  type CommsEndpointAuthorityBinding } from './comms-endpoint-authority-binding.js'
+export { readCommsQuestionAuthoritySource, commsQuestionAuthoritySource } from './comms-question-authority-source.js'

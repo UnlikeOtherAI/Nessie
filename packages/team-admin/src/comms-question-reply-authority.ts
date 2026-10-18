@@ -1,9 +1,9 @@
+import { readCommsQuestionAuthoritySource } from './comms-question-authority-source.js'
 import type { Prisma, PrismaClient } from '@prisma/client'
-import { prepareUoaEntitlementRead, resolveLiveEntitlementDecision,
-  type ResolveLiveEntitlementsDeps } from '@nessie/runtime'
+import { prepareCommsSourceAuthority, type CommsSourceAuthorityDeps } from './comms-source-authority.js'
 import { CLIENTS_REPLY_PURPOSE } from '@nessie/schemas'
 import { prepareCommsMailboxAgentAuthority } from './comms-mailbox-agent-authority.js'
-import { assertCommsQuestionAuthority, CommsQuestionError } from './comms-question-answer.js'
+import { assertCommsQuestionAuthority } from './comms-question-answer.js'
 
 export type CommsQuestionReplyReceipt = {
   c: string; s: string; m: string; r: number; f: number; e?: readonly string[]
@@ -14,7 +14,7 @@ export const prepareCommsQuestionReplyAuthority = async (
   prisma: PrismaClient,
   input: { organizationId: string; agentId: string; runId: string; purpose?: string | null
     conversationId?: string; receipt: CommsQuestionReplyReceipt },
-  deps: ResolveLiveEntitlementsDeps = {},
+  deps: CommsSourceAuthorityDeps = {},
 ): Promise<((tx: Prisma.TransactionClient) => Promise<boolean>) | null> => {
   const token = input.receipt
   if (input.purpose !== CLIENTS_REPLY_PURPOSE || input.conversationId !== token.c || token.e) return null
@@ -31,14 +31,16 @@ export const prepareCommsQuestionReplyAuthority = async (
   const note = await prisma.commsMessage.findFirst({ where: { id: question.answerNoteId,
     conversationId: token.c, kind: 'note', authorUserId: { not: null } }, select: { authorUserId: true } })
   if (!note?.authorUserId) return null
-  const principal = { organizationId: input.organizationId, userId: note.authorUserId, allowStoredIdentity: true }
-  // The intentionally shared answer is rechecked on an unattended customer run:
-  // use its canonical UOA issuer reference, never a missing interactive session or local profile authority.
-  // Both remote reads happen before the caller takes transport/card locks.
+  const source = readCommsQuestionAuthoritySource(question.answerAuthorizationOrigin)
+  const principal = { organizationId: input.organizationId, userId: note.authorUserId }
+  const endpoint = await prisma.commsEndpoint.findUnique({ where: { id: question.endpointId },
+    select: { teamId: true, organizationId: true } })
+  if (!endpoint || endpoint.organizationId !== input.organizationId) return null
   const [mailboxAuthority, answererAuthority] = await Promise.all([
     prepareCommsMailboxAgentAuthority(prisma, { endpointId: question.endpointId,
-      agentId: input.agentId, sending: true }, deps),
-    prepareUoaEntitlementRead(prisma, principal, deps),
+      agentId: input.agentId, sending: true, expectedBinding: source.endpointAuthority }, deps),
+    prepareCommsSourceAuthority(prisma, { ...principal, teamId: endpoint.teamId },
+      source.originalAnswerer, deps),
   ])
   return async tx => {
     const [current, boundRun] = await Promise.all([
@@ -58,13 +60,10 @@ export const prepareCommsQuestionReplyAuthority = async (
     }
     const role = await assertCommsQuestionAuthority(tx, { endpointId: question.endpointId,
       agentId: input.agentId, revision: question.questionRevision }, mailboxAuthority)
-    const decision = await resolveLiveEntitlementDecision(tx, principal,
-      { ...deps, preparedUoaRead: answererAuthority })
-    if (decision.status === 'unavailable') {
-      throw new CommsQuestionError('The answerer’s team authority is temporarily unavailable. Try again.', 503)
-    }
-    if (decision.status !== 'allowed') return false
-    if (decision.entitlements.kind === 'uoa' && !decision.entitlements.teamIds.includes(role.endpoint.teamId)) return false
+    const { decision } = await answererAuthority(tx,
+    readCommsQuestionAuthoritySource(current.answerAuthorizationOrigin).originalAnswerer)
+    if (decision.entitlements.kind === 'uoa' &&
+    !decision.entitlements.teamIds.includes(role.endpoint.teamId)) return false
     if (decision.entitlements.kind === 'local') {
       const [member, teamMember] = await Promise.all([
         tx.organizationMember.findUnique({ where: { organizationId_userId: {
