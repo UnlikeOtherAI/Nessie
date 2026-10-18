@@ -1,7 +1,8 @@
 import { privateTicketOwnerGrantForActor } from '@nessie/runtime'
 import type { PrismaClient } from '@prisma/client'
 import { resolvePrivateTicketWorkAuthority, BUILTIN_TOOL_DEFINITIONS } from '@nessie/runtime'
-import type { RunExecuteJobPayload } from '@nessie/schemas'
+import { PRIVATE_TICKET_HISTORY_TOOL_IDS } from './run-tool-admission.js'
+import type { AuthorizedActionContext, RunExecuteJobPayload } from '@nessie/schemas'
 
 import { TOOL_CATALOG_NAME } from '@nessie/runtime'
 import { launchConversationScope } from '../executor-host-output.js'
@@ -121,4 +122,21 @@ export const ticketWorkStandingRefusal = (input: {
   const known = BUILTIN_IDS.has(toolName) || toolName === TOOL_CATALOG_NAME
     || (input.executorToolNames?.has(toolName) ?? false)
   return known ? null : TICKET_WORK_STANDING_REFUSAL
+}
+
+/** Keep the live narrow authority and destination checks beside the standing-work policy. */
+export const privateTicketToolTargetAllowed = async (
+  prisma: PrismaClient, context: RunContext, actor: AuthorizedActionContext,
+  toolName: string, args: Record<string, unknown>,
+): Promise<boolean> => {
+  if (context.agent.visibility !== 'private' || actor.actionContext.purpose !== 'ticket.work') return true
+  const run = await prisma.run.findUnique({ where: { id: context.run.id },
+    select: { ticketWorkId: true, ticketWork: { select: { taskId: true } } } })
+  const authority = run?.ticketWorkId && run.ticketWork && await resolvePrivateTicketWorkAuthority(prisma, {
+    organizationId: context.channel.organizationId, agentId: context.agent.id, runId: context.run.id,
+    threadId: context.run.threadId, ticketWorkId: run.ticketWorkId, taskId: run.ticketWork.taskId, mode: 'mutate',
+  }, { ownerGrant: privateTicketOwnerGrantForActor(actor) })
+  return Boolean(authority && !PRIVATE_TICKET_HISTORY_TOOL_IDS.has(toolName)
+    && (typeof args.ticketId !== 'string' || args.ticketId === authority.taskId)
+    && (typeof args.projectId !== 'string' || args.projectId === authority.projectId))
 }
