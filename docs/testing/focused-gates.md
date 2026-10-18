@@ -379,3 +379,10 @@ and `test:sso-context-readers` on `@nessie/api` through Turbo with `DATABASE_URL
 The latter covers canonical card attribution, exact selected-team labels, account
 projections, local operational usage and the original billing subject reference.
 No browser or native UI test is included in either gate.
+
+
+Immutable run-source admission uses `test:run-authority` on `@nessie/schemas`,
+`@nessie/db` and `@nessie/worker` through Turbo with an isolated migrated
+`DATABASE_URL` and bounded concurrency. It covers first-enqueue capture,
+wrong-organization refusal, queue retention, database immutability, legacy bound
+holds, continuation source restoration and worker rejection of replacement proofs.

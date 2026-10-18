@@ -3,7 +3,7 @@ import { startHumanAuthorityMonitor } from '../src/run/human-authority-monitor.j
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import type { PrismaClient } from '@prisma/client'
-import { AuthorizedActionContextSchema } from '@nessie/schemas'
+import { AuthorizedActionContextSchema, captureActorAuthorityReference } from '@nessie/schemas'
 import { consumeActorHumanAuthority, type HumanAuthorityAdmission, type HumanAuthorityReceipt } from '@nessie/runtime'
 import { createWorkerHumanAuthority, HumanAuthorityDeferredError, assertHumanRunScope } from '../src/run/human-authority.js'
 
@@ -85,7 +85,8 @@ test('quiet inference rechecks its original authority and aborts without overlap
 
 test('run routing scope is checked before loading agent or conversation content', async () => {
   const actor = original()
-  const run = { agentId: id, thread: { id, channel: { id, organizationId: id } } }
+  const run = { agentId: id, authorizationOrigin: null, authorityCapturePending: false,
+    thread: { id, channel: { id, organizationId: id, organization: { externalOrgId: null } } } }
   const db = { run: { findUnique: async () => run }, channel: { findFirst: async () =>
     ({ projectId: null, systemChannelType: 'client_channel', teamId: id }) } } as unknown as PrismaClient
   await assertHumanRunScope(db, id, actor)
@@ -116,4 +117,20 @@ test('reminder machine admission requires immutable explicit machine provenance,
   delete legacy.actionContext.machinePurpose
   delete legacy.actionContext.machineSourceId
   await assert.rejects(createWorkerHumanAuthority({ prisma }, legacy)(), HumanAuthorityDeferredError)
+})
+
+test('bound run admission rejects uncaptured legacy work and later sign-in replacement', async () => {
+  const actor = original()
+  const run = { agentId: id, authorizationOrigin: null as unknown, authorityCapturePending: false,
+    thread: { id, channel: { id, organizationId: id, organization: { externalOrgId: 'external-org' } } } }
+  const db = { run: { findUnique: async () => run }, channel: { findFirst: async () =>
+    ({ projectId: null, systemChannelType: 'client_channel', teamId: id }) } } as unknown as PrismaClient
+  await assert.rejects(assertHumanRunScope(db, id, actor), HumanAuthorityDeferredError)
+  run.authorizationOrigin = captureActorAuthorityReference(actor)
+  await assertHumanRunScope(db, id, actor)
+  const replaced = structuredClone(actor)
+  replaced.actionContext.uoaIdentity!.assuranceCredentialId = 'later-login'
+  await assert.rejects(assertHumanRunScope(db, id, replaced), HumanAuthorityDeferredError)
+  run.authorityCapturePending = true
+  await assert.rejects(assertHumanRunScope(db, id, actor), HumanAuthorityDeferredError)
 })

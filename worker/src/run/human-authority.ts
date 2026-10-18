@@ -3,7 +3,8 @@ import { resolveChannelOwningTeamId } from '@nessie/db'
 import type { PrismaClient } from '@prisma/client'
 import { createUoaHumanAdmission, prepareActorHumanAuthority, QueueRetryAfterError, type HumanAuthorityAdmission,
   type HumanAuthorityDecision, type UoaAssuranceResolver } from '@nessie/runtime'
-import { AgentReminderAuthorizationSchema, AGENT_REMINDER_PURPOSE, MAILBOX_DELIVERY_PURPOSE, type AuthorizedActionContext } from '@nessie/schemas'
+import { AgentReminderAuthorizationSchema, AGENT_REMINDER_PURPOSE, MAILBOX_DELIVERY_PURPOSE,
+  matchesActorAuthorityReference, type AuthorizedActionContext } from '@nessie/schemas'
 
 /** Preserves the queue item, its retry budget and historical effect receipts. */
 export class HumanAuthorityDeferredError extends QueueRetryAfterError {
@@ -94,10 +95,16 @@ export const assertHumanRunScope = async (
   prisma: PrismaClient, runId: string, actor: AuthorizedActionContext,
 ): Promise<void> => {
   const run = await prisma.run.findUnique({ where: { id: runId }, select: {
-    agentId: true, thread: { select: { id: true, channel: { select: { id: true, organizationId: true } } } },
+    agentId: true, authorizationOrigin: true, authorityCapturePending: true,
+    thread: { select: { id: true, channel: { select: { id: true, organizationId: true,
+      organization: { select: { externalOrgId: true } } } } } },
   } })
   if (!run) return
   const channel = run.thread.channel
+  if ((channel.organization.externalOrgId && (run.authorityCapturePending || run.authorizationOrigin === null))
+    || (run.authorizationOrigin !== null && !matchesActorAuthorityReference(run.authorizationOrigin, actor))) {
+    throw new HumanAuthorityDeferredError('denied')
+  }
   const teamId = await resolveChannelOwningTeamId(prisma,
     { channelId: channel.id, organizationId: channel.organizationId })
   if (!teamId || teamId !== (actor.tenant.teamId ?? actor.actionContext.teamId)
