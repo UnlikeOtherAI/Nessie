@@ -31,7 +31,7 @@ export const registerEmailTriggerSetupRoutes = (app: FastifyInstance, deps: Rout
     const params = parseInput(Params, request.params, reply, 'params')
     if (!params) return reply
     try {
-      const options = await readEmailTriggerSetupOptions(deps.prisma, accountViewer(actor), params.agentId, actor)
+      const options = await readEmailTriggerSetupOptions(deps.prisma, accountViewer(actor, deps), params.agentId, actor)
       return options ? createApiResponse(EmailTriggerSetupOptionsSchema.parse(options)) : missing(reply)
     } catch (error) {
       if (handleSetupError(reply, error)) return reply
@@ -44,7 +44,7 @@ export const registerEmailTriggerSetupRoutes = (app: FastifyInstance, deps: Rout
     const params = parseInput(Params, request.params, reply, 'params')
     if (!params) return reply
     try {
-      const viewer = accountViewer(actor)
+      const viewer = accountViewer(actor, deps)
       if (!await readEmailTriggerSetupOptions(deps.prisma, viewer, params.agentId, actor)) return missing(reply)
       const sources = await readClientsEmailTriggerSources(deps.prisma, viewer, params.agentId, actor)
       return createApiResponse(ClientsEmailTriggerSourceSchema.array().parse(sources))
@@ -61,7 +61,7 @@ export const registerEmailTriggerSetupRoutes = (app: FastifyInstance, deps: Rout
     if (!params || !body) return reply
     try {
       const result = await configureEmailTrigger({ prisma: deps.prisma, encryptionKeyRing: deps.encryptionKeyRing },
-        accountViewer(actor), actor, params.agentId, body)
+        accountViewer(actor, deps), actor, params.agentId, body)
       return createApiResponse(EmailTriggerSetupResultSchema.parse(result))
     } catch (error) {
       if (handleSetupError(reply, error)) return reply

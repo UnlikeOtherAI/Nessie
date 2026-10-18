@@ -91,3 +91,12 @@ lists render a missing canonical name with the existing translated `Unknown user
 label. An assigned person with no available name remains assigned; the UI never
 turns that state into `Unassigned`. Sorting preserves null DTO fields and puts
 unavailable names after named people.
+
+
+API card waiters and resolution attribution use the request's current people reader.
+Account team labels are projected through the original request's exact selected-team
+UOA proof, including administrative overview rows; retained SQL team names cannot
+supply a bound label. Operational usage is selected-team scoped and names its people
+and teams through those same current request readers. Billing compares the stable
+person subject and exact team binding; a later product-account login does not replace
+or invalidate the captured billing proof, whose custody is checked when signing.

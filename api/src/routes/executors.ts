@@ -106,13 +106,13 @@ export const registerExecutorRoutes = (app: FastifyInstance, deps: RouteDeps): v
     if (!query) return reply
     if (query.index) {
       const page = await listExecutorIndex(prisma, actorContext, query)
-      return createApiResponse(ExecutorRecordSchema.array().parse(
-        await hydrateExecutorOwners(deps, actorContext, page.data)), page.meta)
+      return createApiResponse(await hydrateExecutorOwners(deps, actorContext,
+        ExecutorRecordSchema.array().parse(page.data)), page.meta)
     }
     const executors = query.projectId ? await listExecutorsForProject(prisma, actorContext, query.projectId)
       : await listVisibleExecutors(prisma, actorContext)
-    return createApiResponse(ExecutorRecordSchema.array().parse(
-      await hydrateExecutorOwners(deps, actorContext, executors)))
+    return createApiResponse(await hydrateExecutorOwners(deps, actorContext,
+      ExecutorRecordSchema.array().parse(executors)))
   })
 
   app.post('/api/executors', async (request, reply) => {

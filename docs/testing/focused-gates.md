@@ -372,3 +372,10 @@ Clients nullable display labels use `DATABASE_URL=… pnpm exec turbo run test:l
 and local headless `pnpm --filter @nessie/admin test:e2e:comms-identity-labels`.
 The browser journey covers the dashboard, assignee picker and channel access list
 at 390 and 1280 px. It is excluded from CI.
+
+
+SSO context issuance and response-only identity readers use `test:selected-team-admission`
+and `test:sso-context-readers` on `@nessie/api` through Turbo with `DATABASE_URL`.
+The latter covers canonical card attribution, exact selected-team labels, account
+projections, local operational usage and the original billing subject reference.
+No browser or native UI test is included in either gate.

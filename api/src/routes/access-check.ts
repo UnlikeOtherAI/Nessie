@@ -96,7 +96,7 @@ export const registerAccessCheckRoutes = (
       sendApiError(reply, 404, NOT_FOUND.account[0], NOT_FOUND.account[1])
       return reply
     }
-    const outcome = await runAccessCheck(deps.prisma, accountViewer(actor), actor, {
+    const outcome = await runAccessCheck(deps.prisma, accountViewer(actor, deps), actor, {
       agentId: query.agentId,
       context,
       target,

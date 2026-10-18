@@ -8,6 +8,7 @@
 export type WebsiteChatErrorCode =
   | 'NOT_FOUND'
   | 'FORBIDDEN'
+  | 'WEBSITE_CHAT_AUTHORIZATION'
   | 'REVISION_STALE'
   | 'CHANNEL_REMOVED'
   | 'FOLDER_NOT_AVAILABLE'

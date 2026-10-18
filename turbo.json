@@ -8,6 +8,7 @@
   // and would otherwise select nothing.
   "globalDependencies": ["tsconfig.base.json", "eslint.config.js"],
   "tasks": {
+    "test:sso-context-readers": { "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "TZ"] },
     "test:executor-identity": { "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "TZ"] },
     "test:authority-cutover": { "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL"] },
     "test:push-authority": { "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "TZ"] },

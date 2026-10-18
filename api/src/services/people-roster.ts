@@ -30,7 +30,8 @@ export type LocalRosterPageQuery = {
 type LocalRosterPage = { items: LocalPerson[]; meta: PaginationMeta }
 
 /** One of the organisation's own teams — never a system team or another organisation's. */
-export type OrganizationTeam = { externalOrgId: string | null; externalTeamId: string | null; id: string; name: string }
+export type OrganizationTeam = { externalOrgId: string | null; externalTeamId: string | null;
+  id: string; name: string | null }
 
 export const findOrganizationTeam = async (
   prisma: PrismaClient,
@@ -46,11 +47,11 @@ export const findOrganizationTeam = async (
 export const listBoundOrganizationTeams = async (
   prisma: PrismaClient,
   organizationId: string,
-): Promise<Array<{ externalTeamId: string; id: string; name: string }>> => {
+): Promise<Array<{ externalTeamId: string; id: string }>> => {
   const teams = await prisma.team.findMany({
     where: { ...organizationTeamsWhere(organizationId), externalTeamId: { not: null } },
-    select: { externalTeamId: true, id: true, name: true },
-    orderBy: { name: 'asc' },
+    select: { externalTeamId: true, id: true },
+    orderBy: { id: 'asc' },
   })
   return teams.flatMap((team) => (team.externalTeamId ? [{ ...team, externalTeamId: team.externalTeamId }] : []))
 }
@@ -69,7 +70,9 @@ const teamsByUser = async (
   })
   for (const membership of memberships) {
     const teams = byUser.get(membership.userId) ?? []
-    teams.push({ id: membership.team.id, name: membership.team.name, role: membership.role })
+    if (!membership.team.name) throw new Error('The unbound team has no local name.')
+    teams.push({ id: membership.team.id, name: membership.team.name,
+      ...(membership.role ? { role: membership.role } : {}) })
     byUser.set(membership.userId, teams)
   }
   for (const teams of byUser.values()) teams.sort((left, right) => left.name.localeCompare(right.name))
@@ -113,17 +116,21 @@ const PERSON_SELECT = {
 type PersonRow = {
   avatarAttachmentId: string | null
   avatarUrl: string | null
-  displayName: string
-  email: string
+  displayName: string | null
+  email: string | null
   id: string
 }
 
 const toLocalPerson = (
   user: PersonRow,
-  membership: { deactivatedAt: Date | null; role: string },
+  membership: { deactivatedAt: Date | null; role: string | null },
   teams: PersonTeam[],
-  teamRole?: string,
-): LocalPerson => ({
+  teamRole?: string | null,
+): LocalPerson => {
+  if (user.displayName === null || user.email === null || membership.role === null) {
+    throw new Error('The unbound identity has incomplete local profile or role data.')
+  }
+  return {
   ...(user.avatarAttachmentId ? { avatarAttachmentId: user.avatarAttachmentId } : {}),
   ...(user.avatarUrl ? { avatarUrl: user.avatarUrl } : {}),
   displayName: user.displayName,
@@ -133,7 +140,8 @@ const toLocalPerson = (
   ...(teamRole ? { teamRole } : {}),
   teams,
   userId: user.id,
-})
+  }
+}
 
 /** The organisation's people, active or deactivated, each with their teams. */
 export const listLocalOrganizationPeople = async (
@@ -145,6 +153,7 @@ export const listLocalOrganizationPeople = async (
   const where: Prisma.OrganizationMemberWhereInput = {
     deactivatedAt: query.status === 'DEACTIVATED' ? { not: null } : null,
     organizationId,
+    user: { uoaSub: null },
   }
   const total = await prisma.organizationMember.count({ where })
   const rows = await prisma.organizationMember.findMany({
@@ -178,6 +187,7 @@ export const listLocalTeamPeople = async (
   const where: Prisma.TeamMemberWhereInput = {
     teamId,
     user: {
+      uoaSub: null,
       organizationMembers: {
         some: {
           deactivatedAt: query.status === 'DEACTIVATED' ? { not: null } : null,

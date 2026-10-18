@@ -13,6 +13,11 @@ import { clientHash, isUoaConfigured, loadUoaSettings, type UoaSettings } from '
 
 // Exactly what UOA documents it can return. Allowlisting here keeps the relay
 // from ever becoming a general-purpose proxy for upstream content.
+const NESSIE_PRODUCT_SLUG = 'nessie'
+const AVATAR_TIMEOUT_MS = 10_000
+const MAX_AVATAR_BYTES = 5 * 1024 * 1024
+export const MAX_AVATAR_UPLOAD_BYTES = 1024 * 1024
+
 const ALLOWED_AVATAR_TYPES = new Set([
   'image/jpeg',
   'image/png',

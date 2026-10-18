@@ -81,7 +81,7 @@ export const createSessionIssuers = (input: {
     userAgent?: string | null
     userId: string
   }) => {
-    await assertUoaSessionAdmission(input.prisma, session, input.authorizeUoaRequest)
+    const admittedRole = await assertUoaSessionAdmission(input.prisma, session, input.authorizeUoaRequest)
     // Stamp the current revocation generation so a logout that happened between
     // this issue and the next request invalidates the token immediately.
     const user = await input.prisma.user.findUnique({
@@ -105,7 +105,7 @@ export const createSessionIssuers = (input: {
         org: session.organizationId,
         proj: session.projectId,
         team: session.teamId,
-        roles: session.roles,
+        roles: admittedRole ? [admittedRole] : session.roles,
         providerId: session.providerId,
         providerType: session.providerType,
         tv: user?.tokenVersion ?? 0,

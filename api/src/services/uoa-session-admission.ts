@@ -19,7 +19,7 @@ export const assertUoaSessionAdmission = async (
     organizationId: string; teamId: string; providerType: string; uoaIdentity?: UoaSessionIdentity
   },
   authorize = authorizeUoaRequest,
-): Promise<void> => {
+): Promise<string | undefined> => {
   if (input.providerType !== 'uoa') return
   const organization = await prisma.organization.findUnique({
     where: { id: input.organizationId }, select: { externalOrgId: true },
@@ -29,7 +29,9 @@ export const assertUoaSessionAdmission = async (
   }
   const authorization = await authorize(organization.externalOrgId, input.uoaIdentity)
   if (authorization.status === 'unavailable') throw new UoaSessionAdmissionError('unavailable')
+  if (authorization.status !== 'allowed') throw new UoaSessionAdmissionError('refused')
   if (!(await admitsUoaSelectedTeam(prisma, {
     organizationId: input.organizationId, externalOrganizationId: organization.externalOrgId, teamId: input.teamId,
   }, authorization))) throw new UoaSessionAdmissionError('refused')
+  return authorization.role
 }

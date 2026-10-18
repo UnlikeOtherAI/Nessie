@@ -50,7 +50,9 @@ export const prisma = (overrides: {
   activeOrgId?: string
   externalOrgId?: string
   uoaTokenVersion?: number | null
+  uoaSub?: string
 } = {}) => ({
+  user: { findUnique: async () => ({ uoaSub: overrides.uoaSub ?? 'uoa-user' }) },
   productAccountLink: {
     findUnique: async () => ({
       activeOrgId: overrides.activeOrgId ?? 'uoa-org',
