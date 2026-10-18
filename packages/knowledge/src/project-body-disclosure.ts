@@ -1,9 +1,10 @@
 import { createHash } from 'node:crypto'
 import { Prisma, type PrismaClient } from '@prisma/client'
-import { isProjectPublishedBodySharingHome, type UoaSessionIdentity } from '@nessie/schemas'
+import { isProjectPublishedBodySharingHome, captureActorAuthorityReference, matchesActorAuthorityReference, type AuthorizedActionContext, type UoaSessionIdentity } from '@nessie/schemas'
 import { channelInTeamWhere, projectInTeamWhere } from '@nessie/db'
 import {
   assertDisclosureOriginalAuthor, DisclosureGrantError, prepareUoaEntitlementRead,
+  prepareSavedActorAuthority, disclosureReaderActorOf, type PreparedSavedActorAuthority,
   resolveDisclosureViewer, resolveLiveEntitlementDecision, viewerSatisfiesBasis,
   type DisclosureViewer, type PreparedUoaEntitlementRead, type ResolveLiveEntitlementsDeps,
 } from '@nessie/runtime'
@@ -44,14 +45,24 @@ const loadSubject = async (db: Db, organizationId: string, versionId: string, te
   return version
 }
 type Subject = NonNullable<Awaited<ReturnType<typeof loadSubject>>>
-type Grantor = { organizationId: string; teamId: string; userId: string; uoaIdentity?: UoaSessionIdentity }
-type PreparedAuthority = { proof: PreparedUoaEntitlementRead | null; grantor: Grantor }
+type Grantor = { organizationId: string; teamId: string; userId: string; uoaIdentity?: UoaSessionIdentity;
+  sourceActor?: AuthorizedActionContext; authorizationOrigin?: unknown }
+type PreparedAuthority = { proof: PreparedUoaEntitlementRead | null; grantor: Grantor;
+  original?: PreparedSavedActorAuthority; origin?: unknown }
 
 const prepareAuthority = async (
   db: PrismaClient, grantor: Grantor, deps: ResolveLiveEntitlementsDeps,
-): Promise<PreparedAuthority> => ({ grantor, proof: await prepareUoaEntitlementRead(db, {
-  ...grantor, allowStoredIdentity: grantor.uoaIdentity === undefined,
-}, deps) })
+): Promise<PreparedAuthority> => {
+  const organization = await db.organization.findUnique({ where: { id: grantor.organizationId },
+    select: { externalOrgId: true } })
+  if (organization?.externalOrgId) {
+    const origin = Object.hasOwn(grantor, 'authorizationOrigin') ? grantor.authorizationOrigin : (grantor.sourceActor
+      ? captureActorAuthorityReference(grantor.sourceActor) : null)
+    return { grantor, proof: null, origin,
+      original: await prepareSavedActorAuthority(db, { ...grantor, origin }, undefined, grantor.sourceActor) }
+  }
+  return { grantor, proof: await prepareUoaEntitlementRead(db, grantor, deps) }
+}
 
 /** Source existence/team/lifecycle is checked as well as the grantor's live membership. */
 const assertCurrentSourceHomes = async (db: Db, subject: Subject, grantor: Grantor): Promise<void> => {
@@ -75,10 +86,9 @@ const assertAuthority = async (
 ): Promise<void> => {
   const { grantor, proof } = prepared
   await assertCurrentSourceHomes(db, subject, grantor)
-  const decision = await resolveLiveEntitlementDecision(db, {
-    ...grantor, allowStoredIdentity: grantor.uoaIdentity === undefined,
-  }, { ...deps, preparedUoaRead: proof })
-  if (decision.status === 'unavailable') return fail('Source access could not be checked. Try again shortly.', 503)
+  const decision = prepared.original ? await prepared.original.consume(db, prepared.origin)
+    : await resolveLiveEntitlementDecision(db, grantor, { ...deps, preparedUoaRead: proof })
+  if (decision.status === 'unavailable' || decision.status === 'expired') return fail('Source access could not be checked. Try again shortly.', 503)
   if (decision.status !== 'allowed') return fail('Your current source access does not allow this share.', 403)
   const liveEntitlements = decision.entitlements
   const basis = [...subject.basisScopes, ...subject.disclosureSources.map(source => ({
@@ -147,7 +157,12 @@ export const shareProjectBodyDisclosure = async (
     } }, create: { knowledgeVersionId: subject.id, organizationId: input.organizationId,
       audienceKind: 'project', audienceId: input.projectId, teamId: input.teamId,
       grantedByUserId: input.userId, ...pins,
-    }, update: { ...pins, grantedByUserId: input.userId, revokedAt: null, expiresAt: null }, select: { id: true } })
+      grantActorContext: (input.sourceActor
+        ? captureActorAuthorityReference(input.sourceActor) as unknown as Prisma.InputJsonValue : Prisma.JsonNull),
+    }, update: { ...pins, grantedByUserId: input.userId, revokedAt: null, expiresAt: null,
+      grantActorContext: (input.sourceActor
+        ? captureActorAuthorityReference(input.sourceActor) as unknown as Prisma.InputJsonValue : Prisma.JsonNull) },
+      select: { id: true } })
   })
 }
 
@@ -169,7 +184,8 @@ export const preparePublishedBodyDisclosureRead = async (
       { scopeType: 'project', scopeId: grant.audienceId },
     ], input.viewer)) return denied
   const authority = await prepareAuthority(db, { organizationId: input.organizationId,
-    teamId: grant.teamId, userId: grant.grantedByUserId }, deps)
+    teamId: grant.teamId, userId: grant.grantedByUserId, authorizationOrigin: grant.grantActorContext,
+    sourceActor: disclosureReaderActorOf(input.viewer) }, deps)
   return async (current, lock = false) => {
     if (lock) {
       await current.$queryRaw`SELECT p.id FROM projects p WHERE p.organization_id = ${input.organizationId}::uuid
@@ -208,10 +224,16 @@ export const preparePublishedBodyDisclosureRead = async (
       OR: [{ expiresAt: null }, { expiresAt: { gt: new Date() } }],
     } })
     const subject = await loadSubject(current, input.organizationId, input.versionId, grant.teamId ?? '')
-    if (!active || !subject || active.audienceId !== subject.page.projectId) return null
+    if (!active || !subject || active.audienceId !== subject.page.projectId
+      || (grant.grantActorContext != null || active.grantActorContext != null)
+      && !matchesActorAuthorityReference(active.grantActorContext, grant.grantActorContext)) return null
     const pins = projectBodyDisclosurePins(subject)
     if (active.contentHash !== pins.contentHash || active.basisHash !== pins.basisHash) return null
-    await assertAuthority(current, subject, authority, deps)
+    try { await assertAuthority(current, subject, authority, deps) }
+    catch (error) {
+      if (error instanceof DisclosureGrantError && error.status === 403) return null
+      throw error
+    }
     return { id: active.id, projectId: subject.page.projectId, versionId: subject.id }
   }
 }

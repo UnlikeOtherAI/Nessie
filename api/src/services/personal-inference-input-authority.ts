@@ -74,6 +74,7 @@ export const personalInputSourcesAreAuthorized = async (prisma: PrismaClient, in
         if (source.sharedIntoChannelId) {
           if (source.sharedIntoChannelId !== input.channelId || !source.sharedByUserId) return false
           const grants = await resolveRoomSharedMessages(prisma, { channelId: input.channelId,
+            sourceActor: input.actorContext,
             organizationId: principal.organizationId, messages: [{ agentId: message.agentId,
               basis: message.basisScopes, disclosureSources: message.disclosureSources, messageId: message.id }] })
           if (grants.get(message.id) !== source.sharedByUserId) return false

@@ -446,3 +446,13 @@ The gate covers the existing specialist/outcome surfaces' server paths, separate
 requester and editor proofs, zero local membership copies, revoked consent despite a
 healthy replacement login, scope changes, immutable legacy approval sources and no HTTP
 under product locks. It builds server dependencies and does not build native bundles.
+
+### Disclosure original authority
+
+With an isolated migrated `DATABASE_URL`, run `test:disclosure-authority` on
+`@nessie/runtime` and `@nessie/api` through Turbo with prerequisites. It covers
+message and scope grant predicates, explicit renewed shares, canonical audience
+reads, knowledge body release, reader mapping and actual PostgreSQL original
+custody. The PostgreSQL case keeps two independent grants by one person, revokes
+only one original and verifies that a healthy login cannot revive it. Run the
+normal affected worker build for changed conversation/provider delivery paths.

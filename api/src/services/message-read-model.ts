@@ -15,7 +15,7 @@ import {
   parseThreadId,
   parseUserId,
   TicketWorkThreadEventSchema,
-  type UoaSessionIdentity,
+  type UoaSessionIdentity, type AuthorizedActionContext,
 } from '@nessie/schemas'
 import { loadUnreadReplyCounts, messageInclude, type MessageWithReactions, type LivePersonDisplayResolver } from '@nessie/team-admin'
 
@@ -166,6 +166,7 @@ export const mapMessageRecordWithAttachments = async (
   // Omitting `viewer` keeps the unrestricted behaviour for internal callers that
   // have already authorized the read.
   viewer?: {
+    sourceActor?: AuthorizedActionContext
     personDisplays?: LivePersonDisplayResolver
     channelId: string
     organizationId: string
@@ -189,7 +190,8 @@ export const mapMessageRecordWithAttachments = async (
     prisma,
     viewer.organizationId,
     viewer.userId,
-    { teamId: viewer.teamId ?? null, uoaIdentity: viewer.uoaIdentity, requiredScopes: message.basisScopes },
+    { sourceActor: viewer.sourceActor, teamId: viewer.teamId ?? null,
+      uoaIdentity: viewer.uoaIdentity, requiredScopes: message.basisScopes },
   )
   const direct = viewerSatisfiesBasis(message.basisScopes, messageViewer)
   if (direct) {
@@ -203,7 +205,7 @@ export const mapMessageRecordWithAttachments = async (
         select: soleReaderChannelSelect,
       }),
       resolveRoomSharedMessages(prisma, {
-        channelId: viewer.channelId,
+        channelId: viewer.channelId, sourceActor: viewer.sourceActor,
         messages: [{
           agentId: message.agentId,
           basis: message.basisScopes,
@@ -229,7 +231,7 @@ export const mapMessageRecordWithAttachments = async (
   const readable = await canUserReadDisclosureBasis(prisma, {
     agentId: message.agentId,
     basis: message.basisScopes,
-    channelId: viewer.channelId,
+    channelId: viewer.channelId, sourceActor: viewer.sourceActor,
     disclosureSources: message.disclosureSources,
     messageId: message.id,
     organizationId: viewer.organizationId,
@@ -282,6 +284,7 @@ export const listThreadMessages = async (
   prisma: PrismaClient,
   threadId: string,
   options: {
+    sourceActor?: AuthorizedActionContext
     personDisplays?: LivePersonDisplayResolver
     before?: string
     after?: string
@@ -370,7 +373,7 @@ export const listThreadMessages = async (
   const viewer = options.organizationId
     ? await resolveDisclosureViewer(prisma, options.organizationId, options.viewerUserId, {
       requiredScopes: page.flatMap((message) => message.basisScopes),
-      teamId: options.teamId ?? null,
+      teamId: options.teamId ?? null, sourceActor: options.sourceActor,
       uoaIdentity: options.uoaIdentity,
     })
     : ({ kind: 'autonomous' } as const)
@@ -391,7 +394,7 @@ export const listThreadMessages = async (
   // A post already shared into this room offers its reader nothing to share.
   const sharedHere = viewer.kind === 'user' && threadChannel && !soleReader
     ? await resolveRoomSharedMessages(prisma, {
-      channelId: threadChannel.id,
+      channelId: threadChannel.id, sourceActor: options.sourceActor,
       messages: provisional.visible
         .filter((row) => row.basisScopes.length > 0)
         .map((row) => ({
@@ -409,7 +412,7 @@ export const listThreadMessages = async (
   // granter.
   const grantsByMessage = options.organizationId && viewer.kind === 'user' && grantChannelId
     ? await resolveGrantedScopeKeysForMessages(prisma, {
-      channelId: grantChannelId,
+      channelId: grantChannelId, sourceActor: options.sourceActor,
       messages: provisional.withheld.map((row) => ({
         agentId: row.agentId,
         basis: row.basisScopes,

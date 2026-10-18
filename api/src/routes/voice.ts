@@ -1,3 +1,4 @@
+import { organizationPersonNames } from '../services/organization-person-names.js'
 import type { FastifyInstance } from 'fastify'
 
 import {
@@ -187,16 +188,16 @@ export const registerVoiceRoutes = (app: FastifyInstance, deps: RouteDeps): void
         threadId: assistant.thread.id,
       })
 
-      const [seedTurns, user] = await Promise.all([
+      const [seedTurns, people] = await Promise.all([
         loadVoiceSeedTurns(prisma, {
+          sourceActor: actorContext,
           organizationId: actorContext.tenant.organizationId,
           threadId: assistant.thread.id,
           viewerUserId: actorContext.actor.actorId,
         }),
-        prisma.user.findUnique({
-          where: { id: actorContext.actor.actorId },
-          select: { displayName: true },
-        }),
+        organizationPersonNames(prisma, { organizationId: actorContext.tenant.organizationId,
+          teamId: actorContext.tenant.teamId!, uoaIdentity: actorContext.actionContext.uoaIdentity },
+        deps.personDisplays)([actorContext.actor.actorId]),
       ])
 
       const catalog = await voiceSessionCatalog(prisma, started.session.id)
@@ -217,7 +218,7 @@ export const registerVoiceRoutes = (app: FastifyInstance, deps: RouteDeps): void
               agentSpeakingStyle: assistant.agent.speakingStyle ?? null,
               agentSystemPrompt: assistant.agent.systemPrompt ?? null,
               toolNames: voiceToolNames(),
-              userDisplayName: user?.displayName ?? null,
+              userDisplayName: people.get(actorContext.actor.actorId) ?? null,
             }),
             seedTurns,
             functionDeclarations: catalog.functionDeclarations,

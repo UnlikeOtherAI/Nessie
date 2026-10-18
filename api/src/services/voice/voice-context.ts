@@ -7,7 +7,7 @@ import {
   VoiceNameSchema,
   VOICE_SECRET_SAFETY_INSTRUCTION,
   SYSTEM_TOOL_FEEDBACK_INSTRUCTION,
-  type VoiceName,
+  type AuthorizedActionContext, type VoiceName,
   type VoiceSeedTurn,
   type VoiceSessionLimits,
 } from '@nessie/schemas'
@@ -141,9 +141,11 @@ export const buildVoiceSystemInstruction = (input: {
  */
 export const loadVoiceSeedTurns = async (
   prisma: PrismaClient,
-  input: { organizationId: string; threadId: string; viewerUserId: string },
+  input: { organizationId: string; threadId: string; viewerUserId: string; sourceActor?: AuthorizedActionContext },
 ): Promise<VoiceSeedTurn[]> => {
   const page = await listThreadMessages(prisma, input.threadId, {
+    sourceActor: input.sourceActor, teamId: input.sourceActor?.tenant.teamId,
+    uoaIdentity: input.sourceActor?.actionContext.uoaIdentity,
     limit: SEED_MESSAGE_LIMIT,
     organizationId: input.organizationId,
     viewerUserId: input.viewerUserId,

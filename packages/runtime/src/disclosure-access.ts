@@ -1,4 +1,4 @@
-import { resolveGranterViewers } from './disclosure-granters.js'
+import { resolveGranterViewers, disclosureGranterSourceKey, type DisclosureOriginalAuthority } from './disclosure-granters.js'
 import {
   viewerSatisfiesBasis,
   type BasisScopeRow,
@@ -23,13 +23,15 @@ const liveGrantFilter = (now: Date) => ({
   OR: [{ expiresAt: null }, { expiresAt: { gt: now } }],
 })
 
-type MessageGrantRow = { grantedByUserId: string; messageId: string | null }
+type MessageGrantRow = { id?: string; grantActorContext?: unknown; grantedByUserId: string; messageId: string | null }
 export type DisclosureSource = {
   sourceAuthorUserId: string | null
   sourceChannelId: string
 }
 
 type ScopeGrantRow = {
+  id?: string
+  grantActorContext?: unknown
   agentId: string
   destinationChannelId?: string
   grantedByUserId: string
@@ -74,7 +76,7 @@ const fetchGrantRows = async (
             ] },
           ],
         },
-        select: { grantedByUserId: true, messageId: true },
+        select: { id: true, grantActorContext: true, grantedByUserId: true, messageId: true },
       })
       : Promise.resolve([]),
     input.agentIds.length > 0
@@ -88,7 +90,7 @@ const fetchGrantRows = async (
           ...liveGrantFilter(now),
         },
         select: {
-          agentId: true,
+          id: true, grantActorContext: true, agentId: true,
           destinationChannelId: true,
           grantedByUserId: true,
           sourceScopeId: true,
@@ -194,7 +196,7 @@ const grantedKeysForBasis = (input: {
 }): Set<string> => {
   const granted = new Set<string>()
   for (const grant of input.messageGrants) {
-    const granter = input.granterViewers.get(grant.grantedByUserId)
+    const granter = input.granterViewers.get(disclosureGranterSourceKey(grant))
     if (
       input.policy.messageGrantsAllowed
       && (
@@ -209,7 +211,7 @@ const grantedKeysForBasis = (input: {
   }
   if (!input.policy.scopeGrantsAllowed) return granted
   for (const grant of input.scopeGrants) {
-    const granter = input.granterViewers.get(grant.grantedByUserId)
+    const granter = input.granterViewers.get(disclosureGranterSourceKey(grant))
     if (
       granter
       && viewerSatisfiesBasis(
@@ -246,7 +248,7 @@ export type DisclosureGrantSubject = {
  */
 export const resolveGrantedScopeKeysForMessages = async (
   prisma: DisclosureAccessPrisma,
-  input: {
+  input: DisclosureOriginalAuthority & {
     channelId: string
     messages: readonly DisclosureGrantSubject[]
     organizationId: string
@@ -284,10 +286,10 @@ export const resolveGrantedScopeKeysForMessages = async (
     input.organizationId,
     input.channelId,
     [
-      ...messageGrants.map((grant) => grant.grantedByUserId),
-      ...scopeGrants.map((grant) => grant.grantedByUserId),
+      ...messageGrants,
+      ...scopeGrants,
     ],
-    restricted.flatMap((message) => message.basis),
+    restricted.flatMap((message) => message.basis), input,
   )
 
   for (const message of restricted) {
@@ -319,7 +321,7 @@ export const resolveGrantedScopeKeysForMessages = async (
  */
 export const resolveRoomSharedMessages = async (
   prisma: DisclosureAccessPrisma,
-  input: {
+  input: DisclosureOriginalAuthority & {
     channelId: string
     messages: readonly DisclosureGrantSubject[]
     organizationId: string
@@ -337,13 +339,13 @@ export const resolveRoomSharedMessages = async (
       organizationId: input.organizationId,
       ...liveGrantFilter(now),
     },
-    select: { grantedByUserId: true, messageId: true },
+    select: { id: true, grantActorContext: true, grantedByUserId: true, messageId: true },
   })
   if (grants.length === 0) return shared
   const [policies, granterViewers] = await Promise.all([
     resolveGrantPolicies(prisma, input.organizationId, restricted),
     resolveGranterViewers(prisma, input.organizationId, input.channelId,
-      grants.map((grant) => grant.grantedByUserId), restricted.flatMap((message) => message.basis)),
+      grants, restricted.flatMap((message) => message.basis), input),
   ])
   for (const message of restricted) {
     const policy = policies.get(message.messageId)
@@ -371,7 +373,7 @@ export const resolveRoomSharedMessages = async (
  */
 export const resolveGrantedDisclosureScopeKeys = async (
   prisma: DisclosureAccessPrisma,
-  input: {
+  input: DisclosureOriginalAuthority & {
     agentId: string | null
     basis: readonly BasisScopeRow[]
     channelId: string
@@ -417,10 +419,10 @@ export const resolveGrantedDisclosureScopeKeys = async (
     input.organizationId,
     input.channelId,
     [
-      ...messageGrants.map((grant) => grant.grantedByUserId),
-      ...scopeGrants.map((grant) => grant.grantedByUserId),
+      ...messageGrants,
+      ...scopeGrants,
     ],
-    input.basis,
+    input.basis, input,
   )
   return grantedKeysForBasis({
     basis: input.basis,
@@ -434,7 +436,7 @@ export const resolveGrantedDisclosureScopeKeys = async (
 /** Revalidates whether a user may see a message's restricted reply at send time. */
 export const canUserReadDisclosureBasis = async (
   prisma: DisclosureAccessPrisma,
-  input: {
+  input: DisclosureOriginalAuthority & {
     agentId: string | null
     basis: readonly BasisScopeRow[]
     channelId: string
@@ -453,7 +455,7 @@ export const canUserReadDisclosureBasis = async (
 ): Promise<boolean> => {
   // The reader is judged in the team of the room the reply is in.
   const viewer = await resolveDisclosureViewer(prisma, input.organizationId, input.userId, {
-    requiredScopes: input.basis,
+    requiredScopes: input.basis, sourceActor: input.sourceActor,
     allowStoredUoaIdentity: input.allowStoredUoaIdentity,
     liveEntitlements: input.liveEntitlements,
     teamId: await resolveChannelOwningTeamId(prisma, {
@@ -475,7 +477,8 @@ export const canUserReadDisclosureBasis = async (
     viewerChannelIds: viewer.scopes
       .filter((scope) => scope.scopeType === 'channel')
       .map((scope) => scope.scopeId),
-    viewerUserId: viewer.userId,
+    viewerUserId: viewer.userId, sourceActor: input.sourceActor,
+    humanAuthorityAdmission: input.humanAuthorityAdmission,
   })
   return viewerSatisfiesBasis(input.basis, viewer, granted)
 }

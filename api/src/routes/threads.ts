@@ -82,6 +82,7 @@ export const registerThreadRoutes = (app: FastifyInstance, deps: RouteDeps): voi
       return reply
     }
     const page = await listThreadMessages(prisma, thread.id, {
+      sourceActor: actorContext,
       after: query.after,
       before: query.before,
       limit: query.limit,
@@ -409,6 +410,7 @@ export const registerThreadRoutes = (app: FastifyInstance, deps: RouteDeps): voi
     }
 
     const record = await mapMessageRecordWithAttachments(prisma, result.message, {
+      sourceActor: actorContext,
       personDisplays: deps.personDisplays, channelId: thread.channel.id,
       organizationId: actorContext.tenant.organizationId, teamId: selectedTeamIdOf(actorContext.tenant),
       uoaIdentity: actorContext.actionContext.uoaIdentity,userId: actorContext.actor.actorId,
@@ -484,6 +486,7 @@ export const registerThreadRoutes = (app: FastifyInstance, deps: RouteDeps): voi
     // so the record echoed back to them goes through the disclosure predicate
     // like any other read.
     const record = await mapMessageRecordWithAttachments(prisma, result.message, {
+      sourceActor: actorContext,
       channelId: thread.channel.id,
       organizationId: actorContext.tenant.organizationId,
       personDisplays: deps.personDisplays,

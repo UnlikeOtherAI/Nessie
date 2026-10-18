@@ -102,6 +102,7 @@ const mayReadSurface = async (input: PushRecipientInput, context: PushRecipientC
     agentId: message.agentId, basis: message.basisScopes, channelId: message.thread.channelId,
     messageId: message.id, disclosureSources: message.disclosureSources, organizationId,
     userId: context.userId, liveEntitlements: context.entitlements, uoaIdentity: context.uoaIdentity,
+    humanAuthorityAdmission: input.humanAuthorityAdmission,
   }))
 }
 

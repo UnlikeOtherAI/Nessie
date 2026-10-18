@@ -46,7 +46,7 @@ export const registerKnowledgeBodyDisclosureRoutes = (app: FastifyInstance, deps
         if (!await requireKnowledgePolicy(deps, actor, reply, 'knowledge_page', 'approve')) return reply
         const { pageId } = request.params as { pageId: string }
         const input = { pageId, organizationId: actor.tenant.organizationId, teamId: actor.tenant.teamId!,
-          userId: actor.actor.actorId, uoaIdentity: actor.actionContext.uoaIdentity }
+          userId: actor.actor.actorId, uoaIdentity: actor.actionContext.uoaIdentity, sourceActor: actor }
         try {
           if (method === 'GET') return createApiResponse(await reviewProjectBodyDisclosure(deps.prisma, input))
           const body = parseInput(ShareKnowledgeBodyDisclosureSchema, request.body, reply)

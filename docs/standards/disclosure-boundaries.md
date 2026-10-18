@@ -1,5 +1,29 @@
 # Disclosure boundaries — what an agent read decides who may read its answer
 
+## UOA original share authority
+
+In a bound organisation, message, standing-scope and reviewed document-body
+shares retain their original stable authorisation references. An existing share
+with no captured original remains held until a person explicitly shares it
+again. A later login never supplies a missing or revoked original.
+
+Readers use the application's existing admission factory to re-admit each
+share's original independently. Two shares by the same person may have different
+original proofs; revoking one must not borrow the other's healthy proof. Prepare
+upstream reads before transactions and consume the same original custody before
+using it under product locks. Body-release checks also compare the captured
+original with the still-current grant row. Private process-local reader context
+is lost on serialization and creates no durable identity or membership copy.
+
+Recipient eligibility comes from the canonical exact-team roster read as the
+actual sharer, followed by the recipient's product project/channel grants. It
+never authenticates as the recipient or reads a copied local profile to decide
+membership. Unbound local installations retain their own membership checks.
+
+The focused `test:disclosure-authority` gate is listed in
+[focused gates](../testing/focused-gates.md). SSO rollout remains held until its
+integrated API/worker reads and reviewed canonical cutover have passed.
+
 Authoritative standard, moved verbatim out of [`AGENTS.md`](../../AGENTS.md)
 so it is read when the work touches this area rather than loaded into every
 session. `AGENTS.md` carries the one-line invariant and points here; **this

@@ -34,6 +34,7 @@ export const registerAgentCardRoutes = (
 
     const { cardId } = request.params as { cardId: string };
     const card = await loadReadableCard(prisma, {
+      sourceActor: actorContext,
       cardId,
       organizationId: actorContext.tenant.organizationId,
       teamId: selectedTeamIdOf(actorContext.tenant),
@@ -67,6 +68,7 @@ export const registerAgentCardRoutes = (
     if (!body) return reply;
     const { cardId } = request.params as { cardId: string };
     const card = await loadReadableCard(prisma, {
+      sourceActor: actorContext,
       cardId,
       organizationId: actorContext.tenant.organizationId,
       teamId: selectedTeamIdOf(actorContext.tenant),

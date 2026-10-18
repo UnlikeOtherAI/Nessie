@@ -66,6 +66,7 @@ export const registerThreadReplyRoutes = (app: FastifyInstance, deps: RouteDeps)
     return createApiResponse({
       message: ThreadMessageRecordSchema.parse(
         await mapMessageRecordWithAttachments(prisma, message, {
+          sourceActor: actorContext,
           channelId: thread.channel.id,
           organizationId: actorContext.tenant.organizationId,
           personDisplays: deps.personDisplays,

@@ -3862,6 +3862,8 @@ model MessageDisclosureSource {
 /// Evaluated at read time against the granter's live membership, so a grant goes
 /// inert when its granter loses access and revocation needs no propagation.
 model DisclosureGrant {
+  /// Stable original authorisation; legacy bound grants require an explicit new share.
+  grantActorContext Json? @map("grant_actor_context") @db.JsonB
   id              String       @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   organizationId  String       @map("organization_id") @db.Uuid
   messageId       String?      @map("message_id") @db.Uuid
@@ -3894,6 +3896,8 @@ model DisclosureGrant {
 /// into D. `expiresAt` is chosen by the granter from a tier-capped duration
 /// menu; null means "until revoked", which the most private tiers cannot select.
 model ScopeDisclosureGrant {
+  /// Stable original authorisation; a later login cannot revive this standing grant.
+  grantActorContext Json? @map("grant_actor_context") @db.JsonB
   id                   String       @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   organizationId       String       @map("organization_id") @db.Uuid
   sourceScopeType      String       @map("source_scope_type")

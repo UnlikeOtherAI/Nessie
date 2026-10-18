@@ -7,13 +7,14 @@ import {
   resolveGrantedScopeKeysForMessages,
   viewerSatisfiesBasis,
 } from '@nessie/runtime'
-import type { UoaSessionIdentity } from '@nessie/schemas'
+import type { AuthorizedActionContext, UoaSessionIdentity } from '@nessie/schemas'
 import type { AgentVisibilityScope } from '@nessie/team-admin'
 
 import { canUserReadRunBasis } from './run-disclosure.js'
 
 export type DisclosureAgentVisibilityScope = AgentVisibilityScope & {
   /** The selected team: a channel of another team is unreadable whatever the viewer's membership. */
+  sourceActor?: AuthorizedActionContext
   teamId: string
   uoaIdentity: UoaSessionIdentity | undefined
 }
@@ -44,7 +45,7 @@ export const filterReadableAgentRuns = async <TRun extends { id: string }>(
 
   const results = await Promise.all(runs.map(async (run) => ({
     readable: await canUserReadRunBasis(prisma, {
-      organizationId: visibility.organizationId,
+      organizationId: visibility.organizationId, sourceActor: visibility.sourceActor,
       runId: run.id,
       uoaIdentity: visibility.uoaIdentity,
       userId: visibility.userId,
@@ -76,7 +77,7 @@ export const canReadAgentMessage = async (
     channelId: message.thread.channelId,
     disclosureSources: message.disclosureSources,
     messageId: message.id,
-    organizationId: visibility.organizationId,
+    organizationId: visibility.organizationId, sourceActor: visibility.sourceActor,
     uoaIdentity: visibility.uoaIdentity,
     userId: visibility.userId,
   })
@@ -96,7 +97,7 @@ export const filterReadableAgentMessages = async <TMessage extends AgentMessageD
   if (!visibility) return messages.filter((message) => message.basisScopes.length === 0)
 
   const viewer = await resolveDisclosureViewer(prisma, visibility.organizationId, visibility.userId, {
-    requiredScopes: messages.flatMap((message) => message.basisScopes),
+    sourceActor: visibility.sourceActor, requiredScopes: messages.flatMap((message) => message.basisScopes),
     teamId: visibility.teamId ?? null,
     uoaIdentity: visibility.uoaIdentity,
   })
@@ -111,7 +112,7 @@ export const filterReadableAgentMessages = async <TMessage extends AgentMessageD
   const teamChannels = await prisma.channel.findMany({
     where: {
       id: { in: [...new Set(messages.map((message) => message.thread.channelId))] },
-      organizationId: visibility.organizationId,
+      organizationId: visibility.organizationId, sourceActor: visibility.sourceActor,
       ...channelInTeamWhere(visibility.teamId),
     },
     select: { id: true, visibility: true },
@@ -137,7 +138,7 @@ export const filterReadableAgentMessages = async <TMessage extends AgentMessageD
       disclosureSources: message.disclosureSources,
       messageId: message.id,
     })),
-    organizationId: visibility.organizationId,
+    organizationId: visibility.organizationId, sourceActor: visibility.sourceActor,
     viewerChannelIds: viewer.scopes
       .filter((scope) => scope.scopeType === 'channel')
       .map((scope) => scope.scopeId),
