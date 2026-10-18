@@ -99,3 +99,12 @@ explicit pause. Denied/outage health writes are fenced to the captured epoch
 without requiring a new human proof; they never authorize provider work.
 Confirmed provider receipts reconcile against their verified frozen epoch and
 never invoke the provider again or acquire the reconnect's grant.
+
+
+Provider authentication lives in each adapter's OAuth/authentication module;
+source operations keep their existing connection and epoch fences. Shared
+`board-source-records` owns source read projection, while
+`board-source-assignee-writeback` owns outbound person mapping. The existing
+structure/write-back entry points re-export those public APIs. Route error
+presentation remains separate from source workflows. These responsibility
+boundaries do not change authority, credential custody or transaction ordering.
