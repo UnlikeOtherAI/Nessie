@@ -1,0 +1,67 @@
+import assert from 'node:assert/strict'
+import test from 'node:test'
+import type { PrismaClient } from '@prisma/client'
+import { AuthorizedActionContextSchema } from '@nessie/schemas'
+import { prepareActorHumanAuthority, type HumanAuthorityAdmission, type HumanAuthorityReceipt } from '@nessie/runtime'
+import { executorHumanOrganizationRole } from '../src/executor-human-authority.js'
+import { prepareExecutorCommandAuthority } from '../src/executor-command-authority.js'
+
+const id = '00000000-0000-4000-8000-000000000001'
+const actor = AuthorizedActionContextSchema.parse({ actor: { actorType: 'user', actorId: id, roles: ['owner'] },
+  tenant: { organizationId: id, teamId: id }, actionContext: { requestId: 'authority-fixture',
+    uoaIdentity: { subject: 'person', organizationId: 'org', teamId: 'team', tokenVersion: 4,
+      assuranceCredentialId: id } } })
+
+test('bound computer access uses current consumed UOA role and never the local role projection', async () => {
+  let localReads = 0
+  let revoked = false
+  const prisma = { organization: { findUnique: async () => ({ externalOrgId: 'org' }) },
+    organizationMember: { findUnique: async () => { localReads++; return { role: 'owner' } } },
+  } as unknown as PrismaClient
+  const decision = { status: 'allowed' as const, recheckBy: new Date(Date.now() + 30_000), entitlements: {
+    kind: 'uoa' as const, organizationId: id, organizationRole: 'member', teamIds: [id], teamRoles: {}, userId: id } }
+  const receipt = Object.freeze({}) as HumanAuthorityReceipt
+  const admission = Object.assign(async () => decision, {
+    prepare: async () => ({ decision, receipt }),
+    consume: async () => revoked ? { status: 'denied' as const, interactionRequired: true } : decision,
+  }) as HumanAuthorityAdmission
+  const prepared = (await prepareActorHumanAuthority(admission, actor)).actorContext!
+  assert.equal(await executorHumanOrganizationRole(prisma, id, id, prepared), 'member')
+  assert.equal(await executorHumanOrganizationRole(prisma, id, id, actor), null, 'bearer roles do not supply a receipt')
+  assert.equal(await executorHumanOrganizationRole(prisma, id, id, JSON.parse(JSON.stringify(prepared))), null)
+  revoked = true
+  assert.equal(await executorHumanOrganizationRole(prisma, id, id, prepared), null)
+  assert.equal(localReads, 0)
+})
+
+test('an unbound installation cannot use a UOA principal as a local administrator', async () => {
+  const prisma = { organization: { findUnique: async () => ({ externalOrgId: null }) },
+    user: { findUnique: async () => ({ uoaSub: 'managed-person' }) },
+    organizationMember: { findUnique: async () => ({ role: 'owner', deactivatedAt: null }) },
+  } as unknown as PrismaClient
+  assert.equal(await executorHumanOrganizationRole(prisma, id, id), null)
+})
+
+test('a daemon poll prepares only the command original proof and preserves it on an upstream outage', async () => {
+  const command = { id, humanAuthority: JSON.parse(JSON.stringify(actor)),
+    binding: { executor: { organization: { externalOrgId: 'org' } } } }
+  let unavailable = true
+  const receipt = Object.freeze({}) as HumanAuthorityReceipt
+  const allowed = { status: 'allowed' as const, recheckBy: new Date(Date.now() + 30_000), entitlements: {
+    kind: 'uoa' as const, organizationId: id, organizationRole: 'member', teamIds: [id], teamRoles: {}, userId: id } }
+  const admission = Object.assign(async () => allowed, {
+    prepare: async (scope: { uoaIdentity?: unknown }) => {
+      assert.deepEqual(scope.uoaIdentity, actor.actionContext.uoaIdentity)
+      return unavailable ? { decision: { status: 'unavailable' as const } } : { decision: allowed, receipt }
+    },
+    consume: async () => allowed,
+  }) as HumanAuthorityAdmission
+  assert.equal(await prepareExecutorCommandAuthority(command, admission), null)
+  unavailable = false
+  const prepared = await prepareExecutorCommandAuthority(command, admission)
+  assert.equal(prepared?.commandId, id)
+  assert.ok(prepared?.actorContext)
+  assert.deepEqual(await prepareExecutorCommandAuthority({ ...command, humanAuthority: null }, admission),
+    { commandId: id })
+  assert.equal(await prepareExecutorCommandAuthority(command), null, 'missing application factory cannot admit bound work')
+})

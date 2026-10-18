@@ -120,6 +120,7 @@ export const launchExecutorRun = async (
     })
     const bindings = await bindExecutorCandidateBundleInTransaction(tx, {
       actorUserId: actorContext.actor.actorId,
+      actorContext,
       candidateHandle: input.candidateHandle,
       operationKeys: input.operationKeys,
       runId: run.id,

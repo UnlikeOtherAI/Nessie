@@ -175,6 +175,7 @@ export const registerExecutorRoutes = (app: FastifyInstance, deps: RouteDeps): v
     try {
       const binding = await bindExecutorCandidate(prisma, {
         actorUserId: actorContext.actor.actorId,
+        actorContext,
         candidateHandle: body.candidateHandle,
         operationKey: body.operationKey,
         runId,

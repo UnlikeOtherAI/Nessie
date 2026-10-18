@@ -176,6 +176,7 @@ export const buildApp = async (
   }
 
   const realtimeHub = await createRealtimeHub({
+    humanAuthority: serverContext.humanAuthority,
     canAccessChannelEvent: canAccessChannelRealtimeEvent,
     canAccessDashboardEvent: canAccessDashboardRealtimeEvent,
     databaseUrl,

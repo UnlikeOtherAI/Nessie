@@ -1,3 +1,4 @@
+import { executorHumanOrganizationRole } from './executor-human-authority.js'
 import { recordFromRow, type ExecutorRecord } from './executor-inventory-record.js'
 export type { ExecutorRecord } from './executor-inventory-record.js'
 import { createHash, randomBytes } from 'node:crypto'
@@ -141,7 +142,7 @@ const assertAssignmentShape = (
 }
 
 const assertCreateScopeEntitlement = async (
-  prisma: PrismaClient,
+  prisma: PrismaClient | import('@prisma/client').Prisma.TransactionClient,
   actorContext: AuthorizedActionContext,
   input: CreateExecutorInput,
 ): Promise<string> => {
@@ -152,27 +153,17 @@ const assertCreateScopeEntitlement = async (
       'A human organization member must create an executor in the active organization.',
     )
   }
-  const membership = await prisma.organizationMember.findUnique({
-    where: {
-      organizationId_userId: {
-        organizationId: input.scope.organizationId,
-        userId: actorUserId,
-      },
-    },
-    select: { deactivatedAt: true, role: true },
-  })
-  if (!membership || membership.deactivatedAt) {
-    throw new ExecutorError(
-      EXECUTOR_ERROR_CODES.SCOPE_ENTITLEMENT_DENIED,
-      'The pairing user is not an active organization member.',
-    )
+  const role = await executorHumanOrganizationRole(prisma, input.scope.organizationId, actorUserId, actorContext)
+  if (!role) {
+    throw new ExecutorError(EXECUTOR_ERROR_CODES.SCOPE_ENTITLEMENT_DENIED,
+      'The pairing user is not an active organization member.')
   }
   if (input.scope.kind === 'private') {
     assertAssignmentShape(actorUserId, input.privateAssignments ?? [])
     return actorUserId
   }
   if (input.scope.kind === 'organization') {
-    if (!isOrganizationManager(membership.role)) {
+    if (!isOrganizationManager(role)) {
       throw new ExecutorError(
         EXECUTOR_ERROR_CODES.SCOPE_ENTITLEMENT_DENIED,
         'Organization executors require organization owner or admin access.',
@@ -196,7 +187,7 @@ const assertCreateScopeEntitlement = async (
   if (
     !project
     || !(
-      isOrganizationManager(membership.role)
+      isOrganizationManager(role)
       || projectMembership?.role === 'owner'
       || projectMembership?.role === 'admin'
     )
@@ -225,6 +216,7 @@ export const createExecutor = async (
   const expiresAt = new Date(now.getTime() + PAIRING_TTL_MS)
 
   return prisma.$transaction(async (tx) => {
+    await assertCreateScopeEntitlement(tx, actorContext, input)
     const executor = await tx.executor.create({
       data: {
         organizationId: input.scope.organizationId,
@@ -292,6 +284,7 @@ export const getExecutorForUser = async (
     actorContext.tenant.organizationId,
     userId,
     executor,
+    actorContext,
   )
   if (!canViewExecutor(executor, access)) return null
   return { executor: recordFromRow(executor, userId), access }

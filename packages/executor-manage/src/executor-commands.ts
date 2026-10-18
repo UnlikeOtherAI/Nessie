@@ -1,12 +1,16 @@
-import type { Prisma, PrismaClient } from '@prisma/client'
+import { Prisma, type PrismaClient } from '@prisma/client'
+import type { AuthorizedActionContext } from '@nessie/schemas'
 import { EXECUTOR_COMMAND_CANCELLED_RESULT, ExecutorCommandEnvelopeSchema, type ExecutorCommandEnvelope } from '@nessie/schemas'
 import { decryptExecutorCommandJson, encryptExecutorCommandJson, executorCommandDigest } from './executor-command-codec.js'
 import { assertExecutorMcpCallPayload } from './executor-coding-session-owner.js'
 import { touchExecutorConversationLeaseForBinding } from './executor-conversation-lease.js'
 import { EXECUTOR_ERROR_CODES, ExecutorError } from './executor-errors.js'
 import { assertExecutorCommandBindingCurrent } from './executor-command-fence.js'
+import { readExecutorCommandAuthority, prepareExecutorCommandAuthority,
+  type ExecutorCommandAuthorityDeps } from './executor-command-authority.js'
 
 export type ExecutorCommandCreateInput = {
+  actorContext?: AuthorizedActionContext
   bindingId: string
   commandId: string
   encryptionSecret: import('@nessie/runtime').EncryptionKeyRingInput
@@ -41,6 +45,16 @@ export const createExecutorCommand = async (
   await prisma.executorCommand.create({
     data: {
       argumentDigest: executorCommandDigest(input.payload),
+      humanAuthority: input.actorContext ? {
+        actor: { actorType: input.actorContext.actor.actorType, actorId: input.actorContext.actor.actorId },
+        tenant: { organizationId: input.actorContext.tenant.organizationId,
+          ...(input.actorContext.tenant.teamId ? { teamId: input.actorContext.tenant.teamId } : {}) },
+        actionContext: { requestId: input.actorContext.actionContext.requestId,
+          ...(input.actorContext.actionContext.effectiveUserId
+            ? { effectiveUserId: input.actorContext.actionContext.effectiveUserId } : {}),
+          ...(input.actorContext.actionContext.uoaIdentity
+            ? { uoaIdentity: input.actorContext.actionContext.uoaIdentity } : {}) },
+      } : Prisma.JsonNull,
       bindingId: input.bindingId,
       deliveryPayloadCiphertext: encryptExecutorCommandJson(input.encryptionSecret, input.payload),
       id: input.commandId,
@@ -86,9 +100,11 @@ export const pollExecutorCommandInTransaction = async (
   encryptionSecret: import('@nessie/runtime').EncryptionKeyRingInput,
   executorId: string,
   now = new Date(),
+  prepared?: { commandId: string; actorContext?: AuthorizedActionContext },
 ): Promise<ExecutorCommandEnvelope | null> => {
     const command = await tx.executorCommand.findFirst({
       where: {
+        ...(prepared ? { id: prepared.commandId } : {}),
         binding: { executorId },
         payloadExpiresAt: { gt: now },
         queueJob: { status: 'processing' },
@@ -112,7 +128,7 @@ export const pollExecutorCommandInTransaction = async (
       const current = await assertExecutorCommandBindingCurrent(
         tx,
         command.bindingId,
-        { now },
+        { now, actorContext: prepared?.actorContext },
       )
       if (current.executorId !== executorId) {
         throw new ExecutorError(
@@ -163,6 +179,11 @@ export const pollExecutorCommand = async (
   encryptionSecret: import('@nessie/runtime').EncryptionKeyRingInput,
   executorId: string,
   now = new Date(),
-): Promise<ExecutorCommandEnvelope | null> => prisma.$transaction(
-  (tx) => pollExecutorCommandInTransaction(tx, encryptionSecret, executorId, now),
-)
+  deps: ExecutorCommandAuthorityDeps = {},
+): Promise<ExecutorCommandEnvelope | null> => {
+  const command = await readExecutorCommandAuthority(prisma, executorId, now)
+  if (!command) return null
+  const prepared = await prepareExecutorCommandAuthority(command, deps.humanAuthority)
+  if (!prepared) return null
+  return prisma.$transaction(tx => pollExecutorCommandInTransaction(tx, encryptionSecret, executorId, now, prepared))
+}

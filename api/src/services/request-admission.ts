@@ -23,6 +23,7 @@ import {
 import { beginRequestUoaRead, requestUoaReadOf, retireRequestUoaRead } from './request-uoa-read.js'
 import type { UoaDirectoryRefreshDeps } from './uoa-directory-refresh.js'
 import { admitsUoaSelectedTeam } from './uoa-selected-team-admission.js'
+import { prepareActorHumanAuthority, type HumanAuthorityAdmission } from '@nessie/runtime'
 
 export type AuthenticatedRequestState = {
   actorContext: AuthorizedActionContext
@@ -41,6 +42,7 @@ type RequestAdmissionDependencies = {
   prisma: PrismaClient
   authorizeUoaRequest?: typeof authorizeUoaRequest
   uoaDirectoryRefreshDeps?: UoaDirectoryRefreshDeps
+  humanAuthority?: HumanAuthorityAdmission
 }
 
 /**
@@ -123,12 +125,22 @@ export const createRequestAdmission = (deps: RequestAdmissionDependencies) => {
       )
     }
 
-    const actorContext = createActorContextFromClaims(verification.claims)
+    let actorContext = createActorContextFromClaims(verification.claims)
     const organizationAuthority = Boolean(organization?.externalOrgId
       && request.routeOptions.config.sessionAuthority === 'organization')
     let selectedTeamAdmitted = true
     if (organizationAuthority) actorContext.tenant = { organizationId: actorContext.tenant.organizationId }
-    if (membership) actorContext.actor.roles = [membership.role]
+    if (organization?.externalOrgId && !organizationAuthority) {
+      if (!deps.humanAuthority) return reject(503, 'UOA_AUTHORIZATION_UNAVAILABLE',
+        'UnlikeOtherAI could not verify your access. Please retry.')
+      const prepared = await prepareActorHumanAuthority(deps.humanAuthority, actorContext)
+      if (prepared.decision.status === 'unavailable') return reject(503, 'UOA_AUTHORIZATION_UNAVAILABLE',
+        'UnlikeOtherAI could not verify your access. Please retry.')
+      if (!prepared.actorContext) return reject(403, 'UOA_ACCESS_REVOKED',
+        'Sign in with UnlikeOtherAI to verify your current access.')
+      actorContext = prepared.actorContext
+    }
+    if (membership?.role) actorContext.actor.roles = [membership.role]
     if (organization?.externalOrgId) {
       const uoaReadScope = !organizationAuthority && request.routeOptions.config.reuseUoaRead === true
         && !request.headers.upgrade && (request.method === 'GET' || request.method === 'HEAD')
