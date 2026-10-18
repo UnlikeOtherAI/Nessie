@@ -29,6 +29,7 @@ test('a sibling-team secret is refused before the vault or credential table is w
 test('local OAuth reach uses current membership inside the selected team even for an owner', async () => {
   const prisma = {
     organization: { findUnique: async () => ({ externalOrgId: null }) },
+    user: { findUnique: async () => ({ uoaSub: null }) },
     organizationMember: { findUnique: async () => ({ role: 'owner', deactivatedAt: null }) },
     teamMember: { findMany: async () => [] }, channelMember: { findMany: async () => [] },
     projectMember: { findMany: async () => [] },
@@ -49,18 +50,16 @@ test('local OAuth reach uses current membership inside the selected team even fo
   }, 'team-a'), true)
 })
 
-test('bound OAuth uses the admitted role without reading a local owner or membership projection', async () => {
+test('bound OAuth refuses role-only reach without an original admitted receipt', async () => {
   const prisma = {
     organization: { findUnique: async () => ({ externalOrgId: 'org-uoa' }) },
     organizationMember: { findUnique: async () => { assert.fail('bound roles never come from local rows') } },
-    teamMember: { findMany: async () => [] }, channelMember: { findMany: async () => [] },
-    projectMember: { findMany: async () => [] },
-    team: { findMany: async () => [{ id: 'team-a' }] },
-    project: { findMany: async () => [{ id: 'project-a' }] },
-    channel: { findMany: async () => [{ id: 'channel-a' }] },
+    teamMember: { findMany: async () => { assert.fail('no bound membership mirror') } },
+    channelMember: { findMany: async () => { assert.fail('unadmitted caller has no product scope') } },
+    projectMember: { findMany: async () => { assert.fail('unadmitted caller has no product scope') } },
   } as unknown as PrismaClient
   for (const [scopeId, role, expected] of [
-    ['channel-a', 'owner', true], ['channel-b', 'owner', false], ['channel-a', 'member', false],
+    ['channel-a', 'owner', false], ['channel-b', 'owner', false], ['channel-a', 'member', false],
   ] as const) {
     assert.equal(await canStartOAuthForInstance(prisma, 'org', 'person', {
       scopeType: 'channel', scopeId,
@@ -68,13 +67,14 @@ test('bound OAuth uses the admitted role without reading a local owner or member
   }
   assert.equal(await canStartOAuthForInstance(prisma, 'org', 'person', {
     scopeType: 'user', scopeId: 'person',
-  }, 'team-a', 'member'), true)
+  }, 'team-a', 'member'), false)
 })
 
 test('local demotion overrides stale owner, absent and null actor standing', async () => {
   let reads = 0
   const prisma = {
     organization: { findUnique: async () => ({ externalOrgId: null }) },
+    user: { findUnique: async () => ({ uoaSub: null }) },
     organizationMember: { findUnique: async () => { reads += 1; return { role: 'member', deactivatedAt: null } } },
     teamMember: { findMany: async () => [] }, channelMember: { findMany: async () => [] },
     projectMember: { findMany: async () => [] },
@@ -93,6 +93,7 @@ test('local missing or deactivated membership removes every scope despite stale 
   for (const membership of [null, { role: 'owner', deactivatedAt: new Date() }]) {
     const prisma = {
       organization: { findUnique: async () => ({ externalOrgId: null }) },
+    user: { findUnique: async () => ({ uoaSub: null }) },
       organizationMember: { findUnique: async () => membership },
     } as unknown as PrismaClient
     for (const standing of ['owner', undefined, null] as const) {
