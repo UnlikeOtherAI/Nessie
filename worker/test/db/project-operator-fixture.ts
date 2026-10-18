@@ -1,6 +1,9 @@
 import { randomUUID } from 'node:crypto'
 
 import type { PrismaClient } from '@prisma/client'
+import { captureRunAuthorityOrigin } from '@nessie/db'
+import { prepareActorHumanAuthority } from '@nessie/runtime'
+import { localFixtureAdmission } from '../../test-harness/local-human-authority.js'
 import { PERSON_MESSAGE_AUTHORSHIP } from '@nessie/schemas'
 import { AGENT_DESIGNER_BLUEPRINT, ensureGlobalAgentBootstrap } from '@nessie/team-admin'
 
@@ -210,7 +213,7 @@ export const operatorContext = async (
     where: { id: channelId },
     select: { projectId: true, systemChannelType: true },
   })
-  return {
+  const context = {
     actorContext: {
       actionContext: {
         requestId: `project-operator-${randomUUID()}`,
@@ -249,6 +252,10 @@ export const operatorContext = async (
     runContext: { agent: { systemSlug: null } } as unknown as BuiltinToolRuntimeContext['runContext'],
     toolCallId: randomUUID(),
   } as unknown as BuiltinToolRuntimeContext
+  const prepared = await prepareActorHumanAuthority(localFixtureAdmission(prisma), context.actorContext)
+  if (prepared.actorContext) context.actorContext = prepared.actorContext
+  await captureRunAuthorityOrigin(prisma, run.id, context.actorContext)
+  return context
 }
 
 export const refusal = async (promise: Promise<unknown>): Promise<string> => {

@@ -1,3 +1,5 @@
+import { captureRunAuthorityOrigin } from '@nessie/db'
+import { prepareLocalFixtureActor } from '../../test-harness/local-human-authority.js'
 import { randomUUID } from 'node:crypto'
 import type { PrismaClient } from '@prisma/client'
 import { attributionFromActorContext, KB_DOCUMENT_COMPOSE_TOOL_ID, type PgRealtimeTransport } from '@nessie/runtime'
@@ -42,6 +44,7 @@ export const seed = async (prisma: PrismaClient): Promise<Fixture> => {
     data: { name: `project-${suffix}`, organizationId: organization.id },
   })
   const team = await prisma.team.create({ data: { name: `team-${suffix}`, projectId: project.id } })
+  await prisma.teamMember.create({ data: { teamId: team.id, userId: user.id, role: 'member' } })
   const channel = await prisma.channel.create({
     data: {
       label: `channel-${suffix}`,
@@ -80,8 +83,7 @@ export const seed = async (prisma: PrismaClient): Promise<Fixture> => {
     data: { organizationId: organization.id, spaceId: space.id, userId: user.id },
   })
 
-  return {
-    actorContext: {
+  const actorContext = await prepareLocalFixtureActor(prisma, {
       actionContext: {
         effectiveUserId: user.id,
         requestId: `doc-claim-${suffix}`,
@@ -89,7 +91,11 @@ export const seed = async (prisma: PrismaClient): Promise<Fixture> => {
       },
       actor: { actorId: user.id, actorType: 'user', roles: ['member'] },
       tenant: { organizationId: organization.id, projectId: project.id, teamId: team.id },
-    } as unknown as RunExecuteJobPayload['actorContext'],
+    } as unknown as RunExecuteJobPayload['actorContext'])
+  await captureRunAuthorityOrigin(prisma, run.id, actorContext)
+
+  return {
+    actorContext,
     agentId: agent.id,
     channelId: channel.id,
     organizationId: organization.id,

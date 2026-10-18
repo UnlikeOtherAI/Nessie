@@ -75,6 +75,7 @@ const seed = async (prisma: PrismaClient): Promise<Seed> => {
     await prisma.organizationMember.create({
       data: { organizationId: organization.id, userId: user.id },
     })
+    await prisma.teamMember.create({ data: { teamId: team.id, userId: user.id, role: 'member' } })
     await prisma.channelMember.create({ data: { channelId: channel.id, userId: user.id } })
   }
   const message = await prisma.message.create({

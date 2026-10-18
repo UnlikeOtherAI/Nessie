@@ -1,3 +1,5 @@
+import { captureRunAuthorityOrigin } from '@nessie/db'
+import { prepareLocalFixtureActor } from '../../test-harness/local-human-authority.js'
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import { createServer, request as httpRequest, type Server } from 'node:http'
@@ -293,7 +295,7 @@ export const startRoomHarness = async (options: {
       const task = await prisma.task.create({
         data: { agentId, organizationId: room.organizationId, projectId: room.projectId, runId: run.id, title: 'ask' },
       })
-      await prisma.queueJob.create({
+      const queued = await prisma.queueJob.create({
         data: {
           payload: RunExecuteJobPayloadSchema.parse({
             actorContext: {
@@ -325,6 +327,9 @@ export const startRoomHarness = async (options: {
           topic: 'run.execute',
         },
       })
+      const payload = RunExecuteJobPayloadSchema.parse(queued.payload)
+      const original = await prepareLocalFixtureActor(prisma, payload.actorContext)
+      await captureRunAuthorityOrigin(prisma, run.id, original)
       return execute(run.id, input.text, input.expectedStatus, input.toolCalls, input.toolCallTurns)
     },
 

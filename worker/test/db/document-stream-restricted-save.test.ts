@@ -1,3 +1,5 @@
+import { captureRunAuthorityOrigin } from '@nessie/db'
+import { prepareLocalFixtureActor } from '../../test-harness/local-human-authority.js'
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import test from 'node:test'
@@ -36,6 +38,7 @@ runDatabaseTest(
     const team = await prisma.team.create({
       data: { name: `team-${suffix}`, projectId: project.id },
     })
+    await prisma.teamMember.create({ data: { teamId: team.id, userId: user.id, role: 'member' } })
     const channel = await prisma.channel.create({
       data: {
         label: `channel-${suffix}`,
@@ -78,7 +81,7 @@ runDatabaseTest(
       },
     })
 
-    const actorContext = {
+    const actorContext = await prepareLocalFixtureActor(prisma, {
       actionContext: {
         effectiveUserId: user.id,
         requestId: `document-stream-${suffix}`,
@@ -90,7 +93,8 @@ runDatabaseTest(
         projectId: project.id,
         teamId: team.id,
       },
-    } as unknown as RunExecuteJobPayload['actorContext']
+    } as unknown as RunExecuteJobPayload['actorContext'])
+    await captureRunAuthorityOrigin(prisma, run.id, actorContext)
 
     t.after(async () => {
       const files = fileServiceFor(prisma)

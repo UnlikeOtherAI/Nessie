@@ -1,10 +1,13 @@
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
+import { prepareLocalFixtureActor } from '../../test-harness/local-human-authority.js'
+import { AuthorizedActionContextSchema, type AuthorizedActionContext } from '@nessie/schemas'
 import { PrismaClient } from '@prisma/client'
 import { AGENT_DESIGNER_BLUEPRINT, ensureGlobalAgentBootstrap } from '@nessie/team-admin'
 import type { BuiltinToolRuntimeContext } from '../../src/run/tool-types.js'
 
 export type Seed = {
+  authorities: Map<string, AuthorizedActionContext>
   agentId: string
   homeChannelId: string
   memberId: string
@@ -65,7 +68,16 @@ export const seed = async (prisma: PrismaClient): Promise<Seed> => {
     userId: owner.id,
   })
 
+  const authorities = new Map<string, AuthorizedActionContext>()
+  for (const person of [owner, member]) {
+    authorities.set(person.id, await prepareLocalFixtureActor(prisma, AuthorizedActionContextSchema.parse({
+      actor: { actorId: person.id, actorType: 'user', roles: [] },
+      tenant: { organizationId: organization.id, projectId: project.id, teamId: team.id },
+      actionContext: { requestId: randomUUID(), effectiveUserId: person.id, teamId: team.id },
+    })))
+  }
   return {
+    authorities,
     agentId: bootstrap.agentId,
     homeChannelId: bootstrap.channelId,
     memberId: member.id,
@@ -93,22 +105,7 @@ export const buildContext = (
   actingUserId: string,
 ): BuiltinToolRuntimeContext =>
   ({
-    actorContext: {
-      actionContext: {
-        // The home DM stamps `effectiveUserId` for its sole member; that is what
-        // makes the tools act as the person, and what `resolveActingMember`
-        // re-reads the live role for.
-        effectiveUserId: actingUserId,
-        requestId: `designer-structure-${randomUUID()}`,
-        teamId: team.teamId,
-      },
-      actor: { actorId: actingUserId, actorType: 'user', roles: ['member'] },
-      tenant: {
-        organizationId: team.organizationId,
-        projectId: team.projectId,
-        teamId: team.teamId,
-      },
-    },
+    actorContext: team.authorities.get(actingUserId),
     agentId: team.agentId,
     agentKind: 'shared',
     channel: {

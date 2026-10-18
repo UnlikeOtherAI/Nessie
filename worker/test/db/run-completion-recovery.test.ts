@@ -1,3 +1,6 @@
+import { createCommitAckLostFixture } from './completion-commit-ack-fixture.js'
+import { captureRunAuthorityOrigin } from '@nessie/db'
+import { prepareLocalFixtureActor, localFixtureAdmission } from '../../test-harness/local-human-authority.js'
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 
@@ -79,6 +82,7 @@ runDatabaseTest('completion commit survives a follow-up fault and replays withou
   await prisma.organizationMember.create({
     data: { organizationId: organization.id, role: 'owner', userId: actorUser.id },
   })
+  await prisma.teamMember.create({ data: { teamId: team.id, userId: actorUser.id, role: 'owner' } })
   const mentionedUser = await prisma.user.create({
     data: {
       id: ids.mentionedUser,
@@ -86,6 +90,9 @@ runDatabaseTest('completion commit survives a follow-up fault and replays withou
       email: `completion-mentioned-${randomUUID()}@example.test`,
     },
   })
+  await prisma.organizationMember.create({ data: {
+    organizationId: organization.id, userId: mentionedUser.id, role: 'member' } })
+  await prisma.teamMember.create({ data: { teamId: team.id, userId: mentionedUser.id } })
   await prisma.channelMember.create({
     data: { channelId: channel.id, userId: mentionedUser.id },
   })
@@ -127,7 +134,7 @@ runDatabaseTest('completion commit survives a follow-up fault and replays withou
       type: 'message',
     },
   })
-  const actorContext = AuthorizedActionContextSchema.parse({
+  const actorContext = await prepareLocalFixtureActor(prisma, AuthorizedActionContextSchema.parse({
     actor: { actorId: ids.user, actorType: 'user', roles: ['owner'] },
     actionContext: {
       channelId: channel.id,
@@ -137,7 +144,8 @@ runDatabaseTest('completion commit survives a follow-up fault and replays withou
       threadId: thread.id,
     },
     tenant: { organizationId: organization.id, teamId: team.id },
-  })
+  }))
+  await captureRunAuthorityOrigin(prisma, run.id, actorContext)
   const workflowTemplate = await prisma.workflowTemplate.create({
     data: {
       createdByActorId: ids.user,
@@ -230,56 +238,16 @@ runDatabaseTest('completion commit survives a follow-up fault and replays withou
   } satisfies RunContext
   const baseDeps = {
     prisma,
+    humanAuthorityAdmission: localFixtureAdmission(prisma),
     realtimeTransport: realtime,
     searchConfig: { pool },
   } as unknown as ExecutionDependencies
-  let terminalTransactionCalls = 0
-  let releaseCommit: () => void = () => undefined
-  let markWritesFinished: () => void = () => undefined
-  let ambiguousReadbackStarted = false
-  let topLevelDecisionReads = 0
-  const commitGate = new Promise<void>((resolve) => { releaseCommit = resolve })
-  const writesFinished = new Promise<void>((resolve) => { markWritesFinished = resolve })
-  const commitAckLostPrisma = new Proxy(prisma, {
-    get(target, property) {
-      if (property === '$transaction') {
-        return async (...args: unknown[]) => {
-          terminalTransactionCalls += 1
-          if (terminalTransactionCalls > 1) {
-            return (target.$transaction as unknown as (
-              ...callArgs: unknown[]
-            ) => Promise<unknown>)(...args)
-          }
-          const callback = args[0] as (tx: unknown) => Promise<unknown>
-          const unsettledCommit = (target.$transaction as unknown as (
-            ...callArgs: unknown[]
-          ) => Promise<unknown>)(async (tx: unknown) => {
-            const result = await callback(tx)
-            markWritesFinished()
-            await commitGate
-            return result
-          }, ...args.slice(1))
-          await writesFinished
-          // Verification starts while this transaction still holds the run-row
-          // lock. Releasing on the next timer turn makes its FOR UPDATE the
-          // deterministic settlement barrier before it can inspect follow-up.
-          setTimeout(releaseCommit, 25)
-          void unsettledCommit.catch(() => undefined)
-          ambiguousReadbackStarted = true
-          throw new Error('injected lost COMMIT acknowledgement')
-        }
-      }
-      if (ambiguousReadbackStarted && (property === 'run' || property === 'queueJob')) {
-        topLevelDecisionReads += 1
-      }
-      return Reflect.get(target, property, target)
-    },
-  })
+  const commitFault = createCommitAckLostFixture(prisma)
 
   await withRunExecutorFence(run.id, async () => {
     assert.equal((await claimRunForExecution(prisma, run.id)).claimed, true)
     await completeRunExecution(
-      { ...baseDeps, prisma: commitAckLostPrisma } as ExecutionDependencies,
+      { ...baseDeps, prisma: commitFault.prisma } as ExecutionDependencies,
       payload,
       context,
       {
@@ -299,12 +267,12 @@ runDatabaseTest('completion commit survives a follow-up fault and replays withou
   const committed = await prisma.run.findUniqueOrThrow({ where: { id: run.id } })
   assert.equal(committed.status, 'completed')
   assert.equal(
-    terminalTransactionCalls,
+    commitFault.terminalTransactionCalls,
     2,
     'the lost acknowledgement is resolved through one verification transaction',
   )
   assert.equal(
-    topLevelDecisionReads,
+    commitFault.topLevelDecisionReads,
     0,
     'run and follow-up are not read independently across snapshots',
   )
