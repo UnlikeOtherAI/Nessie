@@ -438,3 +438,11 @@ coding-session attribution changes.
 The newsletter gate also includes `worker/test/db/newsletter-source-authority.test.ts`: zero-copy UOA campaign/source custody, immutable admitted source, subscriber re-authorization window fencing and canonical contact lookup. Run `test:newsletter` on `@nessie/team-admin`, `@nessie/worker` and `@nessie/api` with the isolated migrated database after changing these paths.
 
 Queue delivery/indexing schema ownership changes retain the public wire exports. The schemas `test:run-authority` gate includes source-reference, push payload and ticket-work queue regressions; the API `test:identity-readers-delivery` gate includes the actual announcement reminder journey.
+### Specialist and outcome original authority
+
+With an isolated migrated `DATABASE_URL` and `TZ=UTC`, run
+`pnpm exec turbo run test:specialist-authority --filter=@nessie/team-admin --filter=@nessie/worker --filter=@nessie/api --concurrency=1`.
+The gate covers the existing specialist/outcome surfaces' server paths, separate original
+requester and editor proofs, zero local membership copies, revoked consent despite a
+healthy replacement login, scope changes, immutable legacy approval sources and no HTTP
+under product locks. It builds server dependencies and does not build native bundles.

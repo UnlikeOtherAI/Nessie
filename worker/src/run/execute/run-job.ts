@@ -103,7 +103,7 @@ const runJobUnderFence = async (
     await admitTriggerMessageLineage(deps.prisma, context.consumedSources, message)
     payload = await revalidateChannelPolicyRun(deps.prisma, payload, context)
     await assertHumanAuthority()
-    await assertPrivateAgentExecutionPlacement(deps.prisma, context, payload)
+    await assertPrivateAgentExecutionPlacement(deps.prisma, context, payload, deps.humanAuthorityAdmission)
     assertGlobalAgentRunPlacement(context)
     // External-agent turns bypass the inference loop entirely: the driver
     // proxies the message to the external product. Placement is still checked

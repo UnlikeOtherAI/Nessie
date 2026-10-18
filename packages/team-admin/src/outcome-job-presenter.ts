@@ -4,7 +4,7 @@ import { buildVisibleAgentWhere } from '@nessie/db'
 import { canReadKnowledgePageVersion, canReadSpace, createNativeKnowledgeProvider,
   loadSpaceViewer, mapSpace, spaceInclude, viewerHoldsPageShare } from '@nessie/knowledge'
 import { canUserReadDisclosureBasis, canUserReadRunDerivedRecord,
-  resolveDisclosureViewer, resolveLiveEntitlements } from '@nessie/runtime'
+  resolveDisclosureViewer } from '@nessie/runtime'
 import { z } from 'zod'
 import { OutcomeJobRecordSchema, OutcomeJobSetupProposalSchema,
   type AuthorizedActionContext, type OutcomeJobRecord } from '@nessie/schemas'
@@ -31,21 +31,22 @@ const artifactForViewer = async (
   if (!basis.success) return null
   if (artifact.producedByRunId && !await canUserReadRunDerivedRecord(prisma, {
     organizationId: viewer.organizationId, userId: viewer.userId,
-    uoaIdentity: context.actionContext.uoaIdentity, runId: artifact.producedByRunId,
+    uoaIdentity: context.actionContext.uoaIdentity, liveEntitlements: viewer.entitlements,
+    runId: artifact.producedByRunId,
   })) return null
   if (basis.data.length) {
     const origin = await prisma.thread.findUnique({ where: { id: artifact.job.originThreadId },
       select: { channelId: true } })
     if (!origin || !await canUserReadDisclosureBasis(prisma, {
       organizationId: viewer.organizationId, userId: viewer.userId,
-      uoaIdentity: context.actionContext.uoaIdentity,
+      uoaIdentity: context.actionContext.uoaIdentity, liveEntitlements: viewer.entitlements,
       agentId: artifact.producedByAgentId ?? artifact.job.leadAgentId,
       basis: basis.data, channelId: origin.channelId, messageId: null,
     })) return null
   }
   const disclosureViewer = await resolveDisclosureViewer(prisma, viewer.organizationId, viewer.userId, {
     teamId: viewer.teamId,
-    uoaIdentity: context.actionContext.uoaIdentity,
+    uoaIdentity: context.actionContext.uoaIdentity, liveEntitlements: viewer.entitlements,
   })
   let href: string | undefined
   if (artifact.kind === 'document') {
@@ -57,10 +58,7 @@ const artifactForViewer = async (
       id: page.spaceId, organizationId: viewer.organizationId, deletedAt: null,
     }, include: spaceInclude })
     if (!space) return null
-    const entitlements = await resolveLiveEntitlements(prisma, {
-      organizationId: viewer.organizationId, userId: viewer.userId,
-      ...(context.actionContext.uoaIdentity ? { uoaIdentity: context.actionContext.uoaIdentity } : {}),
-    })
+    const entitlements = viewer.entitlements
     const spaceViewer = await loadSpaceViewer(prisma, viewer.organizationId,
       { actorType: 'user', actorId: viewer.userId }, { liveEntitlements: entitlements, teamId: viewer.teamId })
     const provider = createNativeKnowledgeProvider(prisma)
@@ -119,7 +117,7 @@ export const getOutcomeJobRecord = async (
   ])
   const canReadRun = (runId: string) => canUserReadRunDerivedRecord(prisma, {
     organizationId: viewer.organizationId, userId: viewer.userId,
-    uoaIdentity: context.actionContext.uoaIdentity, runId,
+    uoaIdentity: context.actionContext.uoaIdentity, liveEntitlements: viewer.entitlements, runId,
   })
   const setupReadable = await canReadOutcomeSetup(prisma, context, revision)
   const proposal = setupReadable && revision ? OutcomeJobSetupProposalSchema.parse(revision.proposal) : null

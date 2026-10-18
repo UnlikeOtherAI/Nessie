@@ -1,6 +1,7 @@
+import { specialistHumanEntitlements } from './specialist-human-authority.js'
 import type { Prisma, PrismaClient } from '@prisma/client'
 import { buildVisibleAgentWhere, selectedTeamIdOf } from '@nessie/db'
-import { resolveLiveEntitlements, liveEntitlementsMatchReader, type LiveEntitlements } from '@nessie/runtime'
+import { type LiveEntitlements } from '@nessie/runtime'
 import { isAdminRole, type AuthorizedActionContext, type CreateOutcomeJobBody } from '@nessie/schemas'
 import { buildAccessibleChannelWhere } from './agent-record.js'
 import { isProjectAccessibleToUser } from './project-structure.js'
@@ -21,14 +22,7 @@ const liveRequester = async (prisma: OutcomeJobDb, context: AuthorizedActionCont
   }
   const organizationId = context.tenant.organizationId
   const userId = context.actor.actorId
-  const entitlements = liveEntitlements
-    ? liveEntitlementsMatchReader(liveEntitlements, organizationId, userId, selectedTeamIdOf(context.tenant))
-      ? liveEntitlements : { kind: 'denied' as const }
-    : await resolveLiveEntitlements(prisma, {
-    organizationId,
-    userId,
-    ...(context.actionContext.uoaIdentity ? { uoaIdentity: context.actionContext.uoaIdentity } : {}),
-  })
+  const entitlements = await specialistHumanEntitlements(prisma, context, liveEntitlements)
   if (entitlements.kind === 'denied') {
     throw new OutcomeJobError('OUTCOME_JOB_ACCESS_DENIED', 'Your organization access is unavailable.')
   }
@@ -43,7 +37,7 @@ const liveRequester = async (prisma: OutcomeJobDb, context: AuthorizedActionCont
     }
     role = member.role
   }
-  return { organizationId, userId, uoaMembershipVerified: entitlements.kind === 'uoa',
+  return { organizationId, userId, entitlements, sourceActor: context, uoaMembershipVerified: entitlements.kind === 'uoa',
     isOrganizationAdmin: Boolean(role && isAdminRole(role)), teamId: selectedTeamIdOf(context.tenant) }
 }
 

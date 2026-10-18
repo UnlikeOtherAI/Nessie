@@ -1,3 +1,4 @@
+import { specialistHumanEntitlements } from './specialist-human-authority.js'
 import { closeTicketWorkSessionsInTransaction, endTicketWork } from '@nessie/executor-manage'
 import { canUserReadRunDerivedRecord, canUserReadDisclosureBasis } from '@nessie/runtime'
 import type { Prisma, PrismaClient } from '@prisma/client'
@@ -84,6 +85,7 @@ export const createConversationGoal = async (prisma: PrismaClient, context: Auth
   })
   const owner: GoalOwner = { kind: 'outcome_job', id: job.id }
   await prisma.$transaction(async (tx) => {
+    await requireGoalOwner(tx as PrismaClient, context, owner, true)
     await lockGoal(tx, owner)
     const current = await readGoalRow(tx, owner)
     if (current.goalMetadata) return
@@ -104,6 +106,8 @@ export const createConversationGoal = async (prisma: PrismaClient, context: Auth
 const validateEvidence = async (tx: Prisma.TransactionClient, owner: GoalOwner,
   threadId: string, revision: number, context: AuthorizedActionContext,
     evidence: z.infer<typeof GoalEvidenceSchema>[]) => {
+  const liveEntitlements = context.actor.actorType === 'user'
+    ? await specialistHumanEntitlements(tx, context) : undefined
   for (const item of evidence) {
     const ref = item.evidence
     const valid = ref.kind === 'answer' ? await tx.message.findFirst({ where: {
@@ -125,7 +129,7 @@ const validateEvidence = async (tx: Prisma.TransactionClient, owner: GoalOwner,
         : z.string().uuid().optional().parse((valid.metadata as Record<string, unknown> | null)?.runId)
       if (!producer || !await canUserReadRunDerivedRecord(tx, { runId: producer,
         organizationId: context.tenant.organizationId, userId: context.actor.actorId,
-        uoaIdentity: context.actionContext.uoaIdentity })) {
+        uoaIdentity: context.actionContext.uoaIdentity, liveEntitlements })) {
         throw new OutcomeJobError('GOAL_EVIDENCE_REVOKED', 'Criterion evidence source access was revoked', 403)
       }
       if ('disclosureBasis' in valid) {
@@ -134,7 +138,7 @@ const validateEvidence = async (tx: Prisma.TransactionClient, owner: GoalOwner,
         if (basis.length && !await canUserReadDisclosureBasis(tx, { basis, channelId: thread.channelId,
           agentId: null, messageId: null,
           organizationId: context.tenant.organizationId, userId: context.actor.actorId,
-          uoaIdentity: context.actionContext.uoaIdentity })) {
+          uoaIdentity: context.actionContext.uoaIdentity, liveEntitlements })) {
           throw new OutcomeJobError('GOAL_EVIDENCE_REVOKED', 'Criterion artifact disclosure was revoked', 403)
         }
       }
@@ -167,6 +171,7 @@ export const updateGoal = async (prisma: PrismaClient, context: AuthorizedAction
     amendment.sourceLineage.sourceTaskRevision = task.updatedAt.toISOString()
   }
   await prisma.$transaction(async (tx) => {
+    await requireGoalOwner(tx as PrismaClient, context, owner, true)
     await lockGoal(tx, owner)
     const current = await readGoalRow(tx, owner)
     const goal = parseGoalMetadata(current.goalMetadata)

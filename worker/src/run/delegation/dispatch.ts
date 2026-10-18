@@ -1,3 +1,5 @@
+import { prepareDelegationAuthority, consumeDelegationAuthority, type DelegationAuthorityDeps,
+  type PreparedDelegationAuthority } from './specialist-authority.js'
 import { assertGenericWorkerParent } from '../generic-worker-assignment.js'
 import { randomUUID } from 'node:crypto'
 import type { AgentDelegation, Prisma, PrismaClient } from '@prisma/client'
@@ -18,7 +20,7 @@ import { effectiveUserIdOfActor, resolveRunTeamId } from '../pa-tools/access.js'
 import type { BuiltinToolRuntimeContext } from '../tool-types.js'
 import {
   assertDelegationLineageReadable, createDelegationMessage, delegationActor,
-  delegationLineage, delegationViewerActor, lockDelegationJob,
+  delegationLineage, prepareDelegationViewer, lockDelegationJob,
   type DelegationLineage,
 } from './records.js'
 import { assertDelegationCapacity } from './budget.js'
@@ -39,7 +41,24 @@ export const createDelegation = async (
 ): Promise<AgentDelegation> => {
   const sources = requireConsumedSources(context)
   const correlationKey = `delegation:${context.run.id}:${context.toolCallId ?? randomUUID()}`
+  const viewer = input.kind === 'specialist' ? await prepareDelegationViewer(context) : null
+  const enlisted = viewer && input.relationshipId ? await assertAgentSpecialistInvocation(context.prisma, {
+    actorContext: viewer, coordinatorAgentId: context.agentId, specialistAgentId: input.targetAgentId,
+  }, { humanAuthority: context.humanAuthorityAdmission }) : null
+  const parentJob = viewer && !input.relationshipId ? await context.prisma.run.findUniqueOrThrow({
+    where: { id: context.run.id }, select: { outcomeJobId: true } }) : null
+  const jobEnlistment = viewer && parentJob?.outcomeJobId ? await assertOutcomeJobSpecialistInvocation(context.prisma, {
+    actorContext: viewer, outcomeJobId: parentJob.outcomeJobId, coordinatorAgentId: context.agentId,
+    specialistAgentId: input.targetAgentId,
+  }, { humanAuthority: context.humanAuthorityAdmission }) : null
   const write = async (tx: Prisma.TransactionClient) => {
+    if (jobEnlistment && viewer && parentJob?.outcomeJobId) await assertOutcomeJobSpecialistInvocation(tx, {
+      actorContext: viewer, outcomeJobId: parentJob.outcomeJobId, coordinatorAgentId: context.agentId,
+      specialistAgentId: input.targetAgentId,
+    }, { prepared: jobEnlistment.prepared, humanAuthority: context.humanAuthorityAdmission })
+    if (enlisted && viewer) await assertAgentSpecialistInvocation(tx, {
+      actorContext: viewer, coordinatorAgentId: context.agentId, specialistAgentId: input.targetAgentId,
+    }, { prepared: enlisted.prepared })
     if (input.relationshipId) {
       // Relationship revocation discovers active jobs while holding this lock.
       // Take the same org → root order so it cannot miss a concurrently inserted job.
@@ -176,14 +195,17 @@ export const startDelegationRun = async (
   tx: Prisma.TransactionClient,
   record: AgentDelegation,
   dependencies: AgentDelegation[],
+  prepared?: PreparedDelegationAuthority,
 ): Promise<void> => {
   const assignment = record.workerAssignment ? GenericWorkerAssignmentSchema.parse(record.workerAssignment) : null
   const source = AuthorizedActionContextSchema.parse(record.actorContext)
+  const authority = record.kind !== 'temporary' ? await consumeDelegationAuthority(tx, record, prepared) : null
+  if (authority) await revalidateSpecialist(tx as PrismaClient, record, { prepared })
   const jobRoute = record.kind === 'specialist' && record.outcomeJobId
     ? (await assertOutcomeJobSpecialistInvocation(tx, {
-        actorContext: delegationViewerActor(source), outcomeJobId: record.outcomeJobId,
+        actorContext: authority!.actorContext, outcomeJobId: record.outcomeJobId,
         coordinatorAgentId: record.coordinatorAgentId, specialistAgentId: record.targetAgentId,
-      })).route : undefined
+      }, authority!.enlistment)).route : undefined
   const targetProfile = record.kind === 'specialist' && !jobRoute
     ? await tx.agent.findUniqueOrThrow({
         where: { id: record.targetAgentId }, select: { routingProfileId: true },
@@ -287,10 +309,14 @@ export const startDelegationRun = async (
   }, `specialist-assignment:${record.id}`)
 }
 
-export const revalidateSpecialist = async (prisma: PrismaClient, record: AgentDelegation): Promise<void> => {
+export const revalidateSpecialist = async (prisma: PrismaClient, record: AgentDelegation,
+  deps: DelegationAuthorityDeps = {}): Promise<PreparedDelegationAuthority | undefined> => {
+  const prepared = record.kind !== 'temporary' ? deps.prepared
+    ?? await prepareDelegationAuthority(prisma, record, deps.humanAuthority) : undefined
+  const authority = prepared ? await consumeDelegationAuthority(prisma, record, prepared) : null
   if (record.kind === 'design' || record.kind === 'lead') {
     if (!record.outcomeJobId) throw new Error('The assignment has no outcome job.')
-    const actorContext = delegationViewerActor(AuthorizedActionContextSchema.parse(record.actorContext))
+    const actorContext = authority!.actorContext
     if (record.kind === 'design') await assertOutcomeJobDesignInvocation(prisma, {
       actorContext, outcomeJobId: record.outcomeJobId,
       coordinatorAgentId: record.coordinatorAgentId, designerAgentId: record.targetAgentId,
@@ -301,16 +327,16 @@ export const revalidateSpecialist = async (prisma: PrismaClient, record: AgentDe
     })
   } else if (record.kind === 'specialist' && record.outcomeJobId) {
     await assertOutcomeJobSpecialistInvocation(prisma, {
-      actorContext: delegationViewerActor(AuthorizedActionContextSchema.parse(record.actorContext)),
+      actorContext: authority!.actorContext,
       outcomeJobId: record.outcomeJobId,
       coordinatorAgentId: record.coordinatorAgentId,
       specialistAgentId: record.targetAgentId,
-    })
+    }, authority!.enlistment)
   } else if (record.kind === 'specialist') {
     const { relationship } = await assertAgentSpecialistInvocation(prisma, {
-      actorContext: delegationViewerActor(AuthorizedActionContextSchema.parse(record.actorContext)),
+      actorContext: authority!.actorContext,
       coordinatorAgentId: record.coordinatorAgentId, specialistAgentId: record.targetAgentId,
-    })
+    }, authority!.enlistment)
     if (relationship.id !== record.relationshipId) throw new Error('This assignment relationship was replaced.')
   } else {
     const assignment = record.workerAssignment ? GenericWorkerAssignmentSchema.parse(record.workerAssignment) : null
@@ -331,7 +357,7 @@ export const revalidateSpecialist = async (prisma: PrismaClient, record: AgentDe
         channel: { members: { some: { userId: parent.principalUserId } } },
       } })) throw new Error('The supervising Personal Assistant presence is no longer active.')
       // Actual local/subscription grants are revalidated by their admission services on every resume.
-      await assertDelegationLineageReadable(prisma, record, delegationLineage(record))
+      await assertDelegationLineageReadable(prisma, record, delegationLineage(record), deps)
       return
     }
     const target = await prisma.agent.findFirst({
@@ -347,7 +373,7 @@ export const revalidateSpecialist = async (prisma: PrismaClient, record: AgentDe
       || target.visibility !== original.visibility) throw new Error('The temporary worker source is no longer available.')
     await assertDelegationLineageReadable(prisma, record, {
       basis: original.systemManaged ? [] : [{ scopeType: 'agent', scopeId: original.id }], privateSources: [],
-    })
+    }, deps)
     const parent = await prisma.run.findUniqueOrThrow({
       where: { id: record.parentRunId }, include: { thread: true },
     })
@@ -356,18 +382,21 @@ export const revalidateSpecialist = async (prisma: PrismaClient, record: AgentDe
       channel: { members: { some: { userId: parent.principalUserId } } },
     } })) throw new Error('The supervising Personal Assistant presence is no longer active.')
   }
+  return prepared
 }
 
 /** Completed job results retain their original requester's read path after execution authority ends. */
 export const revalidateCompletedDelegationResult = async (
-  prisma: PrismaClient, record: AgentDelegation,
-): Promise<void> => {
+  prisma: PrismaClient, record: AgentDelegation, deps: DelegationAuthorityDeps = {},
+): Promise<PreparedDelegationAuthority | undefined> => {
   if (record.outcomeJobId && record.status === 'completed') {
+    const prepared = deps.prepared ?? await prepareDelegationAuthority(prisma, { ...record, kind: 'lead' }, deps.humanAuthority)
+    const authority = await consumeDelegationAuthority(prisma, { ...record, kind: 'lead' }, prepared)
     await assertOutcomeJobResultReadable(prisma, {
-      actorContext: delegationViewerActor(AuthorizedActionContextSchema.parse(record.actorContext)),
+      actorContext: authority!.actorContext,
       outcomeJobId: record.outcomeJobId, delegationId: record.id,
     })
-    return
+    return prepared
   }
-  await revalidateSpecialist(prisma, record)
+  return revalidateSpecialist(prisma, record, deps)
 }

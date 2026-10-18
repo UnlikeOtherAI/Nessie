@@ -10,7 +10,7 @@ import { requireConsumedSources } from '../pa-tools/tool-message-basis.js'
 import { effectiveUserIdOfActor } from '../pa-tools/access.js'
 import { createDelegation, revalidateCompletedDelegationResult } from './dispatch.js'
 import {
-  ACTIVE_DELEGATION_STATES, assertDelegationLineageReadable, delegationLineage, delegationViewerActor,
+  ACTIVE_DELEGATION_STATES, assertDelegationLineageReadable, prepareDelegationViewer, delegationLineage,
 } from './records.js'
 
 const Assign = z.object({
@@ -26,15 +26,15 @@ export const runAgentSpecialistDelegateTool = async (
   const run = await context.prisma.run.findUniqueOrThrow({
     where: { id: context.run.id }, select: { outcomeJobId: true },
   })
-  const actorContext = delegationViewerActor(context.actorContext)
+  const actorContext = await prepareDelegationViewer(context)
   const relationshipId = run.outcomeJobId
     ? (await assertOutcomeJobSpecialistInvocation(context.prisma, {
         actorContext, outcomeJobId: run.outcomeJobId,
         coordinatorAgentId: context.agentId, specialistAgentId: args.agentId,
-      }), null)
+      }, { humanAuthority: context.humanAuthorityAdmission }), null)
     : (await assertAgentSpecialistInvocation(context.prisma, {
         actorContext, coordinatorAgentId: context.agentId, specialistAgentId: args.agentId,
-      })).relationship.id
+      }, { humanAuthority: context.humanAuthorityAdmission })).relationship.id
   const record = await createDelegation(context, {
     brief: args.brief, dependencies: [...new Set(args.dependsOn)],
     kind: 'specialist', relationshipId, targetAgentId: args.agentId,
@@ -69,7 +69,7 @@ export const runAgentSpecialistStatusTool = async (
     where: { id: context.agentId }, select: { parentAgentId: true },
   })
   if (!args.invocationId && !actingAgent.parentAgentId) {
-    const viewerActor = delegationViewerActor(context.actorContext)
+    const viewerActor = await prepareDelegationViewer(context)
     const graph = run.outcomeJobId ? null
       : await loadAgentSpecialistGraph(context.prisma, viewerActor, context.agentId)
     lines.push('Configured specialists:')
@@ -82,7 +82,7 @@ export const runAgentSpecialistStatusTool = async (
         try {
           await assertAgentSpecialistInvocation(context.prisma, {
             actorContext: viewerActor, coordinatorAgentId: context.agentId, specialistAgentId: target.agentId,
-          })
+          }, { humanAuthority: context.humanAuthorityAdmission })
           availability = 'available'
         } catch {
           availability = 'unavailable; check access or enlistment consent'
@@ -99,7 +99,7 @@ export const runAgentSpecialistStatusTool = async (
           await assertOutcomeJobSpecialistInvocation(context.prisma, {
             actorContext: viewerActor, outcomeJobId: run.outcomeJobId,
             coordinatorAgentId: context.agentId, specialistAgentId: member.specialistAgentId,
-          })
+          }, { humanAuthority: context.humanAuthorityAdmission })
           const target = await context.prisma.agent.findUniqueOrThrow({
             where: { id: member.specialistAgentId }, select: { name: true, provider: true, model: true },
           })
@@ -115,9 +115,11 @@ export const runAgentSpecialistStatusTool = async (
   for (const record of records) {
     lines.push(`${record.id}: ${record.status}`)
     if (record.status === 'completed') {
-      await revalidateCompletedDelegationResult(context.prisma, record)
+      await revalidateCompletedDelegationResult(context.prisma, record,
+        { humanAuthority: context.humanAuthorityAdmission })
       const lineage = delegationLineage(record, true)
-      await assertDelegationLineageReadable(context.prisma, record, lineage)
+      await assertDelegationLineageReadable(context.prisma, record, lineage,
+        { humanAuthority: context.humanAuthorityAdmission })
       sink.addAll(lineage.basis)
       for (const source of lineage.privateSources) sink.addPrivateConversationSource(source)
       lines.push(record.resultText ?? '(No result text.)')

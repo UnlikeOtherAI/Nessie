@@ -1,11 +1,13 @@
+import { specialistHumanEntitlements } from './specialist-human-authority.js'
 import type { PrismaClient } from '@prisma/client'
 import { canUserReadRunDerivedRecord } from '@nessie/runtime'
 import { GenericWorkerAssignmentSchema, GenericWorkerResultSchema } from '@nessie/schemas'
 import type { AgentSpecialistGraph, AuthorizedActionContext } from '@nessie/schemas'
 import { AgentSpecialistError, resolveSpecialistViewer } from './agent-specialist-access.js'
 
-const canReadRun = (prisma: PrismaClient, context: AuthorizedActionContext, runId: string) =>
+const canReadRun = async (prisma: PrismaClient, context: AuthorizedActionContext, runId: string) =>
   canUserReadRunDerivedRecord(prisma, {
+    liveEntitlements: await specialistHumanEntitlements(prisma, context),
     organizationId: context.tenant.organizationId, userId: context.actor.actorId,
     uoaIdentity: context.actionContext.uoaIdentity, runId,
   })
