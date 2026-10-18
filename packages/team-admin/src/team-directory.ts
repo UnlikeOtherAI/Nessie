@@ -19,7 +19,7 @@ export const listTeamsForOrganization = async (
   input: { organizationId: string; projectIds?: string[]; selectedTeamId: string; viewerUserId?: string;
     uoaIdentity?: UoaSessionIdentity },
   deps: UoaRosterDeps = {},
-): Promise<(TeamDirectoryRecord & { memberCount: number | null })[]> => {
+): Promise<Omit<TeamDirectoryRecord, 'callProviderAvailability'>[]> => {
   const organization = await prisma.organization.findUnique({ where: { id: input.organizationId },
     select: { externalOrgId: true } })
   if (!organization) return []
@@ -34,7 +34,7 @@ export const listTeamsForOrganization = async (
     },
     orderBy: { createdAt: 'asc' },
   })
-  const result: (TeamDirectoryRecord & { memberCount: number | null })[] = []
+  const result: Omit<TeamDirectoryRecord, 'callProviderAvailability'>[] = []
   for (const team of teams) {
     const projectIds = team.id === input.selectedTeamId
       ? [...new Set([team.projectId, ...team.projects.map((project) => project.id)])]
