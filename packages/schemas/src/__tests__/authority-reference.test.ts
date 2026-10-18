@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { captureActorAuthorityReference, matchesActorAuthorityReference,
   restoreActorAuthorityReference } from '../authority-reference.js'
+import { ChannelIdSchema, UserIdSchema } from '../ids.js'
 import { AuthorizedActionContextSchema } from '../access-context.js'
 
 const id = '00000000-0000-4000-8000-000000000001'
@@ -29,7 +30,7 @@ test('continuation routing cannot substitute the presser or their later proof fo
   presser.actor.actorId = '00000000-0000-4000-8000-000000000002'
   presser.actor.roles = ['owner']
   presser.actionContext.uoaIdentity!.assuranceCredentialId = 'later-proof'
-  presser.actionContext.channelId = id
+  presser.actionContext.channelId = ChannelIdSchema.parse(id)
   const resumed = restoreActorAuthorityReference(presser, original)
   assert.equal(resumed.actor.actorId, id)
   assert.equal(resumed.actor.roles, undefined)
@@ -56,11 +57,11 @@ test('configured machine origins remain distinct from effective human actors', (
 
 test('a continuation preserves its original payer independently of the person pressing Continue', () => {
   const initial = source()
-  initial.actionContext.billingOrigin = { userId: initial.actor.actorId,
+  initial.actionContext.billingOrigin = { userId: UserIdSchema.parse(initial.actor.actorId),
     uoaIdentity: structuredClone(initial.actionContext.uoaIdentity!) }
   const original = captureActorAuthorityReference(initial)
   const presser = source()
-  presser.actionContext.billingOrigin = { userId: '00000000-0000-4000-8000-000000000002',
+  presser.actionContext.billingOrigin = { userId: UserIdSchema.parse('00000000-0000-4000-8000-000000000002'),
     uoaIdentity: { ...initial.actionContext.uoaIdentity!, assuranceCredentialId: '00000000-0000-4000-8000-000000000003' } }
   assert.equal(matchesActorAuthorityReference(original, presser), false)
   const resumed = restoreActorAuthorityReference(presser, original)
