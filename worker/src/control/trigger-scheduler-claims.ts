@@ -77,7 +77,7 @@ export const claimDueScheduledTriggers = async (
  * indistinguishable from a broken config. Pausing it is reversible: extend the
  * end date and resume.
  */
-const settleRecurringClaim = (input: {
+export const settleRecurringClaim = (input: {
   config: unknown
   from: Date
   now: Date
