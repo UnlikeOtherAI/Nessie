@@ -211,7 +211,7 @@ const terminalNotice = (
     const card = ApprovalContextSchema.safeParse(approval.context)
     const deepCrm = card.success ? card.data.deepCrm : undefined
     if (reason === 'team_off') {
-      return `DeepCRM was turned off for ${deepCrm?.teamName ?? 'this team'} before anyone decided.`
+      return 'DeepCRM was turned off for this team before anyone decided.'
     }
     return `Nobody decided within ${DEEP_CRM_DECISION_WINDOWS[deepCrm?.kind ?? 'approval']} on `
       + `${approval.toolName}; ask again if it still matters.`

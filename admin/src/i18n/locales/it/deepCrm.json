@@ -59,6 +59,9 @@
     "notConfigured": "DeepCRM non è configurato su questo Nessie."
   },
   "approval": {
+    "whoConfirmUnnamed": "Solo la persona che lo ha richiesto può confermarlo.",
+    "whoOwnerUnnamed": "Deve approvarlo un altro proprietario del team.",
+    "whoAdminUnnamed": "Deve approvarlo un altro amministratore o proprietario del team.",
     "titleApproval": "Approvazione necessaria · DeepCRM",
     "titleConfirm": "Conferma necessaria · DeepCRM",
     "askedBy": "{{agent}} · richiesto da {{requester}} · in DeepCRM per {{team}}",

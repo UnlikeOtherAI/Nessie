@@ -55,10 +55,15 @@ export const deepCrmApprovalStanding = (
 
 /** Who may press, in words — also the reason a member's disabled buttons give. */
 export const deepCrmWhoMayPress = (context: DeepCrmApprovalContext): string => {
-  if (context.kind === 'confirm') return deepCrmText('approval.whoConfirm', { name: context.requesterName })
+  if (context.requesterName === null) {
+    return deepCrmText(context.kind === 'confirm' ? 'approval.whoConfirmUnnamed'
+      : context.requiredRole === 'owner' ? 'approval.whoOwnerUnnamed' : 'approval.whoAdminUnnamed')
+  }
+  const name = context.requesterName
+  if (context.kind === 'confirm') return deepCrmText('approval.whoConfirm', { name })
   return context.requiredRole === 'owner'
-    ? deepCrmText('approval.whoOwner', { name: context.requesterName })
-    : deepCrmText('approval.whoAdmin', { name: context.requesterName })
+    ? deepCrmText('approval.whoOwner', { name })
+    : deepCrmText('approval.whoAdmin', { name })
 }
 
 /** Why the buttons are disabled for this viewer; null when they may press. */

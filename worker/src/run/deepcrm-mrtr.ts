@@ -26,6 +26,9 @@ import {
 import type { DeepCrmInputRequest } from './deepcrm-transport.js'
 import { buildRealtimeScopesForChannel } from './pa-tools/message-destination.js'
 import { summarizeToolInput } from './tool-util.js'
+import { prepareApprovalTeamAudience, consumeApprovalTeamAudience, type PreparedApprovalTeamAudience,
+  ApprovalTeamAudienceError } from '@nessie/team-admin'
+import { HumanAuthorityDeferredError } from './human-authority.js'
 
 /**
  * DeepCRM's `input_required` answer as a Nessie approval card
@@ -79,19 +82,17 @@ const isRunOwnDispatch = async (ctx: DeepCrmCallContext, toolCallId: string): Pr
  * other than the person it is for. Who may press is decided at resolve time
  * from the presser's live UOA team role; this only rings the bell.
  */
-const teamApproverUserIds = async (ctx: DeepCrmCallContext, requesterUserId: string): Promise<string[]> => {
-  const members = await ctx.prisma.teamMember.findMany({
-    where: {
-      teamId: ctx.team.teamId,
-      user: {
-        organizationMembers: {
-          some: { organizationId: ctx.organizationId, deactivatedAt: null, role: { in: ['owner', 'admin'] } },
-        },
-      },
-    },
-    select: { userId: true },
-  })
-  return [...new Set(members.map((member) => member.userId))].filter((userId) => userId !== requesterUserId)
+const teamApprovers = async (ctx: DeepCrmCallContext, requesterUserId: string) => {
+  try {
+    const preparedAudience = await prepareApprovalTeamAudience(ctx.prisma, ctx.actorContext, ctx.uoaAssuranceResolver)
+    const members = await ctx.prisma.$transaction(tx => consumeApprovalTeamAudience(tx, preparedAudience,
+      { organizationId: ctx.organizationId, teamId: ctx.team.teamId }))
+    return { preparedAudience, userIds: [...new Set(members
+      .filter(member => member.role === 'owner' || member.role === 'admin').map(member => member.userId))]
+      .filter(userId => userId !== requesterUserId) }
+  } catch (error) {
+    throw new HumanAuthorityDeferredError(error instanceof ApprovalTeamAudienceError ? error.status : 'unavailable')
+  }
 }
 
 /**
@@ -101,17 +102,9 @@ const teamApproverUserIds = async (ctx: DeepCrmCallContext, requesterUserId: str
  */
 const postApproverCopies = async (
   ctx: DeepCrmCallContext,
-  input: { approvalId: string; approverUserIds: string[]; message: string; tool: string },
+  input: { approvalId: string; approverUserIds: string[]; message: string; tool: string;
+    preparedAudience?: PreparedApprovalTeamAudience },
 ): Promise<void> => {
-  const targets = await resolveApprovalCardTargets(ctx.prisma, {
-    approverUserIds: input.approverUserIds,
-    organizationId: ctx.organizationId,
-    teamId: ctx.team.teamId,
-    originChannelId: ctx.run.channel.id,
-    originSystemChannelType: ctx.run.channel.systemChannelType,
-    originThreadId: null,
-  })
-  if (targets.length === 0) return
   const gate: ApprovalGateMetadata = {
     action: APPROVAL_ACTIONS.deepCrmToolContinue,
     approvalId: input.approvalId,
@@ -119,8 +112,20 @@ const postApproverCopies = async (
     status: 'pending',
     toolName: input.tool,
   }
-  const written = await postApprovalCards(ctx.prisma, {
-    agentId: ctx.agentId, content: input.message, gate, targets,
+  const written = await ctx.prisma.$transaction(async tx => {
+    await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${`deepcrm-card:${input.approvalId}`}, 0))`
+    const targets = await resolveApprovalCardTargets(tx, {
+      approverUserIds: input.approverUserIds, organizationId: ctx.organizationId, teamId: ctx.team.teamId,
+      originChannelId: ctx.run.channel.id, originSystemChannelType: ctx.run.channel.systemChannelType,
+      originThreadId: null, preparedAudience: input.preparedAudience,
+    })
+    const missing = []
+    for (const target of targets) {
+      const exists = await tx.message.findFirst({ where: { threadId: target.threadId,
+        metadata: { path: ['approvalGate', 'approvalId'], equals: input.approvalId } }, select: { id: true } })
+      if (!exists) missing.push(target)
+    }
+    return postApprovalCards(tx, { agentId: ctx.agentId, content: input.message, gate, targets: missing })
   })
   for (const card of written) {
     await ctx.realtime?.publishWs(
@@ -172,7 +177,8 @@ export const requestDeepCrmDecision = async (
   }
   const confirm = request.kind === 'confirm'
   const argsHash = deepCrmArgumentsSha256(call.args)
-  const approverUserIds = confirm ? [] : await teamApproverUserIds(ctx, requester.userId)
+  const approvers = confirm ? null : await teamApprovers(ctx, requester.userId)
+  const approverUserIds = approvers?.userIds ?? []
   const context: DeepCrmApprovalContext = {
     kind: request.kind,
     message: request.message,
@@ -183,10 +189,10 @@ export const requestDeepCrmDecision = async (
     // check read it, so an admin is never offered what DeepCRM would refuse.
     requiredRole: confirm ? null : request.requiredRole ?? 'admin',
     requesterUserId: requester.userId,
-    requesterName: requester.name,
+    requesterName: null,
     agentName: ctx.run.agentName,
     teamId: ctx.team.teamId,
-    teamName: ctx.team.teamName,
+    teamName: null,
     argumentsSummary: inputSummary,
   }
   const deepCrm: DeepCrmApprovalResumeState = {
@@ -242,10 +248,15 @@ export const requestDeepCrmDecision = async (
         where: { id: approvalId, status: 'pending' },
         data: { resumeState: resumeState as unknown as Prisma.InputJsonValue },
       })
-    } else if (opened.approvers.length > 0) {
+    }
+    if (approverUserIds.length > 0) {
       await postApproverCopies(ctx, {
-        approvalId, approverUserIds: opened.approvers, message: request.message, tool: call.tool,
-      }).catch((error: unknown) => console.error('[worker.deep-crm] approval copies not posted', approvalId, error))
+        preparedAudience: approvers?.preparedAudience,
+        approvalId, approverUserIds, message: request.message, tool: call.tool,
+      }).catch((error: unknown) => {
+        if (error instanceof ApprovalTeamAudienceError) throw new HumanAuthorityDeferredError(error.status)
+        throw error
+      })
     }
   } catch (error) {
     if (error instanceof TooManyPendingApprovalsError) {

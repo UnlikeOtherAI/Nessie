@@ -39,7 +39,8 @@ export const inventoryUoaAuthority = async (db, scope) => {
     select: { id: true, externalOrgId: true, name: true }, orderBy: { id: 'asc' },
   })
   const organizationIds = organizations.map(row => row.id)
-  const [teams, memberships, users, links, projectGrants, channelGrants, teamReferences, directMessages] = await Promise.all([
+  const [teams, memberships, users, links, projectGrants, channelGrants, teamReferences, directMessages,
+    deepCrmApprovals] = await Promise.all([
     db.team.findMany({ where: { project: { organizationId: { in: organizationIds } } },
       select: { id: true, externalOrgId: true, externalTeamId: true, name: true, organizationWide: true,
         systemManaged: true, project: { select: { organizationId: true } } }, orderBy: { id: 'asc' } }),
@@ -71,6 +72,9 @@ export const inventoryUoaAuthority = async (db, scope) => {
       systemChannelType: null, organization: { externalOrgId: { not: null } } },
     select: { id: true, organizationId: true, teamId: true, dmKey: true, label: true,
       members: { select: { userId: true } } }, orderBy: { id: 'asc' } }),
+    db.approvalRequest.findMany({ where: { organizationId: { in: organizationIds },
+      organization: { externalOrgId: { not: null } }, action: 'deepcrm.tool.continue' },
+      select: { id: true, organizationId: true, context: true }, orderBy: { id: 'asc' } }),
   ])
   const conflicts = []
   const conflict = (code, id) => conflicts.push({ code, id })
@@ -90,6 +94,14 @@ export const inventoryUoaAuthority = async (db, scope) => {
   for (const row of teamReferences) if (!row.user.uoaSub) conflict('TEAM_PRINCIPAL_UNBOUND', row.id)
   for (const row of users) if (row.passwordHash !== null) conflict('LOCAL_CREDENTIAL_ON_UOA_PRINCIPAL', row.id)
   for (const row of links) if (row.uoaSub !== row.user.uoaSub) conflict('PRODUCT_SUBJECT_CONFLICT', row.id)
+  for (const row of deepCrmApprovals) {
+    const card = row.context?.deepCrm
+    if (!card || typeof card !== 'object' || Array.isArray(card)
+      || !uuid.test(card.requesterUserId ?? '') || !uuid.test(card.teamId ?? '')
+      || !teams.some(team => team.id === card.teamId && team.project.organizationId === row.organizationId)) {
+      conflict('DEEPCRM_CONTEXT_UNCLASSIFIED', row.id)
+    }
+  }
   const report = {
     version: 1, scope: { all: scope.all === true, organizationIds },
     organizations: organizations.map(row => ({ id: row.id, externalOrgId: row.externalOrgId, hasName: row.name !== null })),
@@ -109,8 +121,10 @@ export const inventoryUoaAuthority = async (db, scope) => {
     }),
     productLinks: links.map(row => ({ id: row.id, copiedKeys: ownKeys.filter(key =>
       row.metadata && typeof row.metadata === 'object' && key in row.metadata) })),
+    deepCrmApprovals: deepCrmApprovals.map(row => ({ id: row.id, organizationId: row.organizationId,
+      copiedFieldsPresent: ['requesterName', 'teamName'].filter(key => row.context?.deepCrm?.[key] != null) })),
     preserve: { projectGrants: projectGrants.map(row => row.id), channelGrants: channelGrants.map(row => row.id),
-      directMessages: directMessages.map(row => row.id) },
+      directMessages: directMessages.map(row => row.id), deepCrmApprovals: deepCrmApprovals.map(row => row.id) },
     conflicts: conflicts.sort((a, b) => a.code.localeCompare(b.code) || a.id.localeCompare(b.id)),
   }
   return { ...report, digest: digest(report) }
@@ -139,6 +153,12 @@ export const applyUoaAuthorityCutover = async (prisma, scope, reviewedDigest, op
       data: { role: null, deactivatedAt: null } })
     await db.teamMember.updateMany({ where: { team: { project: { organizationId: { in: orgIds } } } },
       data: { role: null } })
+    const approvalIds = before.deepCrmApprovals.filter(row => row.copiedFieldsPresent.length).map(row => row.id)
+    if (approvalIds.length) await db.$executeRaw(Prisma.sql`
+      UPDATE approval_requests SET context = jsonb_set(jsonb_set(context,
+        '{deepCrm,requesterName}', 'null'::jsonb), '{deepCrm,teamName}', 'null'::jsonb)
+      WHERE id IN (${Prisma.join(approvalIds.map(id => Prisma.sql`${id}::uuid`))})
+    `)
     if (orgIds.length) await db.$executeRaw(Prisma.sql`
       UPDATE product_account_links SET metadata_json = metadata_json - 'teamIds' - 'teamRoles' - 'orgRole'
       WHERE organization_id IN (${Prisma.join(orgIds.map(id => Prisma.sql`${id}::uuid`))})
@@ -150,6 +170,7 @@ export const applyUoaAuthorityCutover = async (prisma, scope, reviewedDigest, op
     return { beforeDigest: before.digest, afterDigest: after.digest, scope: after.scope,
       counts: { principals: userIds.length, organizations: orgIds.length, teams: teamIds.length,
         directMessagesNormalized: before.directMessages.filter(row => row.needsNormalization).length,
+        deepCrmApprovalLabelsCleared: approvalIds.length,
         projectGrantsPreserved: after.preserve.projectGrants.length, channelGrantsPreserved: after.preserve.channelGrants.length } }
   }, { isolationLevel: 'Serializable', timeout: 60_000 })
 }

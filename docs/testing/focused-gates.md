@@ -372,3 +372,13 @@ Clients nullable display labels use `DATABASE_URL=… pnpm exec turbo run test:l
 and local headless `pnpm --filter @nessie/admin test:e2e:comms-identity-labels`.
 The browser journey covers the dashboard, assignee picker and channel access list
 at 390 and 1280 px. It is excluded from CI.
+
+DeepCRM approval identity projections use `DATABASE_URL=… pnpm exec turbo run test:deepcrm-display --filter=@nessie/api --filter=@nessie/worker --filter=@nessie/admin --filter=@nessie/team-admin`.
+The gate covers original request display scope, missing/outage cases, real
+PostgreSQL reviewed snapshot cleanup, worker approval persistence/continuation,
+canonical inactive/missing organisation roles, opaque audience receipt scope and
+custody revocation, PA delivery without local memberships, and existing card
+permission semantics. Local headless
+`pnpm --filter @nessie/admin test:e2e:deepcrm-identity-labels` renders unavailable
+requester/team labels and directory-outage/retry states at 390 and 1280 px;
+browser tests remain outside CI.
