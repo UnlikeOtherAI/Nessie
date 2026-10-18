@@ -33,6 +33,7 @@ export const recordOutcomeJobAccessBlock = async (
     throw new OutcomeJobError('OUTCOME_JOB_ACCESS_DESCRIPTOR_INVALID', 'Access target is invalid.', 400)
   }
   return prisma.$transaction(async (tx) => {
+    await requireOutcomeJob(tx, context, job.id)
     await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${`outcome-job:${job.id}`}, 0))`
     const current = await tx.outcomeJob.findUniqueOrThrow({ where: { id: job.id } })
     if ((current.currentSetupRevisionId && !current.approvedSetupRevisionId)
@@ -117,6 +118,7 @@ export const claimOutcomeJobAccessContinuation = async <T>(
     throw new OutcomeJobError('OUTCOME_JOB_NOT_ACTIVE', 'The job is not active.', 409)
   }
   return prisma.$transaction(async (tx) => {
+    await requireOutcomeJob(tx, context, job.id)
     await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${`outcome-job:${job.id}`}, 0))`
     const current = await tx.outcomeJob.findUniqueOrThrow({ where: { id: job.id } })
     if (!['working', 'needs_access'].includes(current.status)) {

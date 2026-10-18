@@ -1,3 +1,5 @@
+import { prepareDerivedActorHumanAuthority, prepareActorHumanAuthority } from '@nessie/runtime'
+import { consumeDelegationAuthority, specialistAuthorityUnavailable, type DelegationAuthorityDeps } from './specialist-authority.js'
 import type { PrismaClient } from '@prisma/client'
 import { AuthorizedActionContextSchema, type RunExecuteJobPayload } from '@nessie/schemas'
 import { cancelAgentDelegations } from '@nessie/team-admin'
@@ -8,7 +10,7 @@ import { channelRoomTeamId } from '@nessie/db'
 import { revalidateSpecialist } from './dispatch.js'
 import {
   assertDelegationLineageReadable, delegationActor, delegationLineage,
-  delegationViewerActor, lockDelegationJob,
+  lockDelegationJob,
 } from './records.js'
 import { assertDelegationBudget } from './budget.js'
 
@@ -27,7 +29,7 @@ export const failDelegationSetup = async (prisma: PrismaClient, runId: string): 
 
 /** Approval/checkpoint continuations stay in the same job without inheriting interactive authority. */
 export const admitDelegationRun = async (
-  prisma: PrismaClient, runId: string, payload?: RunExecuteJobPayload,
+  prisma: PrismaClient, runId: string, payload?: RunExecuteJobPayload, deps: DelegationAuthorityDeps = {},
 ): Promise<boolean> => {
   let run = await prisma.run.findUniqueOrThrow({ where: { id: runId } })
   if (!run.delegationRootRunId && run.continuationOfRunId) {
@@ -75,13 +77,14 @@ export const admitDelegationRun = async (
       if (source.status === 'cancelled' || source.targetAgentId !== run.agentId) {
         throw new Error('This assignment was cancelled or is unavailable.')
       }
-      await revalidateSpecialist(prisma, source)
+      const prepared = await revalidateSpecialist(prisma, source, deps)
+      const authority = source.kind !== 'temporary' ? await consumeDelegationAuthority(prisma, source, prepared) : null
       if (source.kind === 'specialist') {
         const jobRoute = source.outcomeJobId ? (await assertOutcomeJobSpecialistInvocation(prisma, {
-          actorContext: delegationViewerActor(AuthorizedActionContextSchema.parse(source.actorContext)),
+          actorContext: authority!.actorContext,
           outcomeJobId: source.outcomeJobId, coordinatorAgentId: source.coordinatorAgentId,
           specialistAgentId: source.targetAgentId,
-        })).route : undefined
+        }, authority!.enlistment)).route : undefined
         const target = !jobRoute ? await prisma.agent.findUniqueOrThrow({
           where: { id: source.targetAgentId }, select: { routingProfileId: true },
         }) : null
@@ -95,7 +98,7 @@ export const admitDelegationRun = async (
           throw new Error('The approved model profile for this assignment changed.')
         }
       }
-      await assertDelegationLineageReadable(prisma, source, delegationLineage(source))
+      await assertDelegationLineageReadable(prisma, source, delegationLineage(source), deps)
     }
     // Dependency and fan-in messages carry a larger union than the initial
     // assignment. Recheck those exact persisted bytes immediately before core
@@ -106,7 +109,7 @@ export const admitDelegationRun = async (
       })
       await assertDelegationLineageReadable(prisma, source, {
         basis: trigger.basisScopes, privateSources: trigger.disclosureSources,
-      })
+      }, deps)
     }
     if (payload && run.id !== run.delegationRootRunId) {
       const thread = await prisma.thread.findUniqueOrThrow({
@@ -129,13 +132,26 @@ export const admitDelegationRun = async (
         } })
         if (verified) actor.approval = approval
       }
-      payload.actorContext = actor
+      const derived = await prepareDerivedActorHumanAuthority(payload.actorContext, actor)
+      const admitted = derived.decision.status === 'allowed' ? derived
+        : deps.humanAuthority ? await prepareActorHumanAuthority(deps.humanAuthority, actor) : null
+      if (admitted && (admitted.decision.status !== 'allowed' || !admitted.actorContext)) {
+        throw new Error(admitted.decision.status === 'unavailable'
+          ? 'SPECIALIST_AUTHORITY_UNAVAILABLE' : 'SPECIALIST_SOURCE_REVOKED')
+      }
+      if (!admitted && actor.actionContext.uoaIdentity) throw new Error('SPECIALIST_AUTHORITY_UNAVAILABLE')
+      // The attempt's authority refresher owns this object. Preserve its reference
+      // while replacing routing/approval fields with the exact admitted child.
+      const target = payload.actorContext as unknown as Record<string, unknown>
+      for (const key of Object.keys(target)) delete target[key]
+      Object.assign(target, admitted?.actorContext ?? actor)
       payload.interactive = false
       delete payload.resumedByUserId
       delete payload.batchMessageIds
     }
     return true
-  } catch {
+  } catch (error) {
+    if (specialistAuthorityUnavailable(error)) throw error
     const agent = await prisma.agent.findUniqueOrThrow({ where: { id: run.agentId }, select: { organizationId: true } })
     const organizationId = agent.organizationId
     if (organizationId) await prisma.$transaction((tx) => cancelAgentDelegations(tx, {

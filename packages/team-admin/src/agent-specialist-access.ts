@@ -1,14 +1,12 @@
+import { AgentSpecialistError } from './specialist-authority-errors.js'
+import { prepareSpecialistAuthorizer, consumeSpecialistAuthorizer, type SpecialistAuthorityDeps } from './saved-specialist-authority.js'
+import { specialistHumanEntitlements } from './specialist-human-authority.js'
 import type { Agent, Prisma, PrismaClient } from '@prisma/client'
 import { agentInSelectedTeamWhere, buildAgentVisibilityWhere, buildVisibleAgentWhere } from '@nessie/db'
-import { resolveAgentEditAuthority, resolveLiveEntitlements, liveEntitlementsMatchReader, type LiveEntitlements } from '@nessie/runtime'
+import { resolveAgentEditAuthority, type LiveEntitlements } from '@nessie/runtime'
 import { AuthorizedActionContextSchema, isAdminRole, type AuthorizedActionContext } from '@nessie/schemas'
 
-export class AgentSpecialistError extends Error {
-  constructor(public readonly code: string, message: string, public readonly statusCode = 403) {
-    super(message)
-    this.name = 'AgentSpecialistError'
-  }
-}
+export { AgentSpecialistError, SpecialistAuthorityUnavailableError } from './specialist-authority-errors.js'
 
 export const resolveSpecialistViewer = async (
   prisma: PrismaClient | Prisma.TransactionClient,
@@ -18,14 +16,12 @@ export const resolveSpecialistViewer = async (
     throw new AgentSpecialistError('SPECIALIST_HUMAN_REQUIRED', 'A specialist team requires an authorized person.')
   }
   const actor = {
+    sourceActor: context, teamId: context.tenant.teamId ?? context.actionContext.teamId,
     organizationId: context.tenant.organizationId,
     userId: context.actor.actorId,
     ...(context.actionContext.uoaIdentity ? { uoaIdentity: context.actionContext.uoaIdentity } : {}),
   }
-  const entitlements = liveEntitlements
-    ? liveEntitlementsMatchReader(liveEntitlements, actor.organizationId, actor.userId, context.tenant.teamId)
-      ? liveEntitlements : { kind: 'denied' as const }
-    : await resolveLiveEntitlements(prisma, actor)
+  const entitlements = await specialistHumanEntitlements(prisma, context, liveEntitlements)
   if (entitlements.kind === 'denied') {
     throw new AgentSpecialistError('SPECIALIST_ACCESS_DENIED', 'Your organization access could not be verified.')
   }
@@ -38,7 +34,7 @@ export const resolveSpecialistViewer = async (
   }
   const role = entitlements.kind === 'uoa' ? entitlements.organizationRole : membership!.role
   // Inside the selected team only, for an admin too (docs/standards/team-model.md).
-  const teamId = context.tenant.teamId ?? null
+  const teamId = context.tenant.teamId ?? context.actionContext.teamId ?? null
   const scope = { ...actor, teamId, uoaMembershipVerified: entitlements.kind === 'uoa' }
   const where: Prisma.AgentWhereInput = {
     organizationId: actor.organizationId, deletedAt: null, systemManaged: false, parentAgentId: null,
@@ -48,7 +44,11 @@ export const resolveSpecialistViewer = async (
   }
   return {
     actor, entitlements, teamId, where, isOrganizationAdmin: isAdminRole(role),
-    canEdit: async (agent: Agent) => (await resolveAgentEditAuthority(prisma, actor, agent, entitlements)).canEdit,
+    canEdit: async (agent: Agent) => {
+      const current = await specialistHumanEntitlements(prisma, context, liveEntitlements)
+      return (await resolveAgentEditAuthority(prisma, { ...actor,
+        sourceActor: current.kind === 'uoa' && !liveEntitlements ? context : undefined }, agent, current)).canEdit
+    },
   }
 }
 
@@ -64,8 +64,9 @@ export const requireSpecialistAgent = async (
 
 /** Rechecked for dispatch and result delivery; a saved edge is no tool grant. */
 export const assertAgentSpecialistInvocation = async (
-  prisma: PrismaClient,
+  prisma: PrismaClient | Prisma.TransactionClient,
   input: { actorContext: AuthorizedActionContext; coordinatorAgentId: string; specialistAgentId: string },
+  deps: SpecialistAuthorityDeps = {},
 ) => {
   const viewer = await resolveSpecialistViewer(prisma, input.actorContext)
   await requireSpecialistAgent(prisma, viewer, input.coordinatorAgentId)
@@ -88,12 +89,19 @@ export const assertAgentSpecialistInvocation = async (
     || relationship.targetOwnerUserId !== target.ownerUserId) {
     throw new AgentSpecialistError('SPECIALIST_ENLISTMENT_REVOKED', 'The specialist must be enlisted again by an authorized editor.')
   }
-  const enlistingViewer = await resolveSpecialistViewer(prisma, authorizer.data)
+  const binding = JSON.stringify([relationship.id, relationship.revision, relationship.enlistmentActorContext])
+  const prepared = deps.prepared ?? ('$transaction' in prisma
+    ? await prepareSpecialistAuthorizer(prisma, authorizer.data, binding, deps.humanAuthority) : undefined)
+  const original = await consumeSpecialistAuthorizer(prisma, authorizer.data, binding, prepared, deps.humanAuthority)
+  const enlistingViewer = await resolveSpecialistViewer(prisma, original)
   if (!await enlistingViewer.canEdit(target)) {
     throw new AgentSpecialistError('SPECIALIST_ENLISTMENT_REVOKED', 'The specialist’s enlistment is no longer authorized.')
   }
   if (target.status === 'offline') {
     throw new AgentSpecialistError('SPECIALIST_OFFLINE', 'This specialist is offline. Choose another specialist or try later.', 409)
   }
-  return { relationship, target }
+  return { relationship, target, prepared }
 }
+
+export { prepareSpecialistAuthorizer, consumeSpecialistAuthorizer } from "./saved-specialist-authority.js"
+export type { SpecialistAuthorityDeps, PreparedSpecialistAuthorizers } from "./saved-specialist-authority.js"

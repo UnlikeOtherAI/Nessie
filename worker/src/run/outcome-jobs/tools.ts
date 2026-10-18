@@ -15,7 +15,7 @@ import { createAgentMessage } from '../execute/agent-message.js'
 import { applyRunReplyBookkeeping } from '../execute/lifecycle.js'
 import { publishMessageCreated } from '../execute/realtime.js'
 import { createDelegation } from '../delegation/dispatch.js'
-import { delegationViewerActor } from '../delegation/records.js'
+import { prepareDelegationViewer } from '../delegation/records.js'
 import { postAgentCard } from '../pa-tools/agent-card-post.js'
 import { resolveActingMember, resolveRunTeamId } from '../pa-tools/access.js'
 import { requireConsumedSources } from '../pa-tools/tool-message-basis.js'
@@ -107,7 +107,7 @@ export const runOutcomeJobStartTool = async (
   await postJobReference(context, job.id, job.title)
   if (manager) {
     await assertOutcomeJobLeadInvocation(context.prisma, {
-      actorContext: delegationViewerActor(context.actorContext), outcomeJobId: job.id,
+      actorContext: await prepareDelegationViewer(context), outcomeJobId: job.id,
       coordinatorAgentId: context.agentId, managerAgentId: manager.agentId,
     })
     await createDelegation(context, {
@@ -134,7 +134,7 @@ export const runOutcomeJobDesignTool = async (
     teamId: resolveRunTeamId(context), userId: requesterUserId,
   })
   await assertOutcomeJobDesignInvocation(context.prisma, {
-    actorContext: delegationViewerActor(context.actorContext), outcomeJobId: args.jobId,
+    actorContext: await prepareDelegationViewer(context), outcomeJobId: args.jobId,
     coordinatorAgentId: context.agentId, designerAgentId: designer.agentId,
   })
   const record = await createDelegation(context, {
@@ -329,7 +329,7 @@ export const runOutcomeJobApproveTool = async (
   let assignmentId: string | undefined
   if (lead.systemSlug === DELIVERY_MANAGER_BLUEPRINT.slug && job.leadAgentId !== context.agentId) {
     await assertOutcomeJobLeadInvocation(context.prisma, {
-      actorContext: delegationViewerActor(context.actorContext), outcomeJobId: args.jobId,
+      actorContext: await prepareDelegationViewer(context), outcomeJobId: args.jobId,
       coordinatorAgentId: context.agentId, managerAgentId: job.leadAgentId,
     })
     const assignment = await createDelegation(context, {

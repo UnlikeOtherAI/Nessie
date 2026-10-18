@@ -14,6 +14,7 @@
     }
   },
   "scripts": {
+    "test:specialist-authority": "node --test --test-concurrency=1 --import tsx test/db/specialist-original-authority.test.ts test/db/specialist-admission.test.ts test/db/specialist-lifecycle.test.ts test/db/specialist-run.test.ts test/db/outcome-cooperation.test.ts test/db/goal-context-archive.test.ts",
     "test:run-authority": "node --test --test-concurrency=1 --import tsx test/human-authority.test.ts",
     "test:deepcrm-display": "node --test --test-concurrency=1 --import tsx src/run/deepcrm-toolset.test.ts test/publication-audience.test.ts test/db/deepcrm-approvals.test.ts",
     "test:uoa-worker-readers": "node --test --test-concurrency=1 --import tsx src/run/deepcrm-toolset.test.ts src/run/deepcrm-fixture-scope.test.ts src/run/deepcrm-catalog-routing.test.ts test/db/prepared-card-call.test.ts test/db/contact-form-jobs.test.ts test/db/newsletter-signup-confirmation.test.ts",

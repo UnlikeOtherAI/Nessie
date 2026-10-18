@@ -432,3 +432,12 @@ zero-mirror private-agent list/detail/pagination, including serialized and revok
 custody. The API SSO context-reader gate includes canonical owner projection and
 the existing coding-session route journey; run them after agent visibility or
 coding-session attribution changes.
+
+### Specialist and outcome original authority
+
+With an isolated migrated `DATABASE_URL` and `TZ=UTC`, run
+`pnpm exec turbo run test:specialist-authority --filter=@nessie/team-admin --filter=@nessie/worker --filter=@nessie/api --concurrency=1`.
+The gate covers the existing specialist/outcome surfaces' server paths, separate original
+requester and editor proofs, zero local membership copies, revoked consent despite a
+healthy replacement login, scope changes, immutable legacy approval sources and no HTTP
+under product locks. It builds server dependencies and does not build native bundles.

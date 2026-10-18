@@ -1,3 +1,4 @@
+import { resolveSpecialistViewer } from '@nessie/team-admin'
 import type { PrismaClient } from '@prisma/client'
 import { selectedTeamIdOf } from '@nessie/db'
 import type { AuthorizedActionContext } from '@nessie/schemas'
@@ -10,6 +11,7 @@ export const canReadOutcomeJobAttachment = async (
   attachmentId: string,
 ): Promise<boolean> => {
   if (context.actor.actorType !== 'user') return false
+  const viewer = await resolveSpecialistViewer(prisma, context)
   const attachment = await prisma.attachment.findFirst({
     where: { id: attachmentId, organizationId: context.tenant.organizationId, removedAt: null },
     select: { id: true, organizationId: true, messageId: true, knowledgePageId: true,
@@ -19,7 +21,7 @@ export const canReadOutcomeJobAttachment = async (
     organizationId: context.tenant.organizationId,
     teamId: selectedTeamIdOf(context.tenant),
     userId: context.actor.actorId,
-    uoaIdentity: context.actionContext.uoaIdentity,
-    uoaTeamRoles: context.actionContext.uoaTeamRoles,
+    uoaIdentity: context.actionContext.uoaIdentity, liveEntitlements: viewer.entitlements,
+    uoaTeamRoles: viewer.entitlements.kind === 'uoa' ? { ...viewer.entitlements.teamRoles } : undefined,
   }) : false
 }

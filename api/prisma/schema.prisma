@@ -4331,6 +4331,7 @@ model OutcomeJobSetupRevision {
   proposedByAgentId String? @map("proposed_by_agent_id") @db.Uuid
   proposedByRunId String? @map("proposed_by_run_id") @db.Uuid
   approvedByUserId String?   @map("approved_by_user_id") @db.Uuid
+  approvedActorContext Json? @map("approved_actor_context")
   approvedAt       DateTime? @map("approved_at")
   approvalCardId   String?   @map("approval_card_id") @db.Uuid
   createdAt        DateTime  @default(now()) @map("created_at")

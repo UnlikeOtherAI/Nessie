@@ -1,3 +1,5 @@
+import { createLivePersonDisplayResolver } from '@nessie/team-admin'
+import { createUoaHumanAdmission } from '@nessie/runtime'
 import assert from 'node:assert/strict'
 import type { MockScenario } from '@nessie/mock-llm'
 import { AgentCardSpecSchema, RunExecuteJobPayloadSchema } from '@nessie/schemas'
@@ -30,6 +32,8 @@ runDatabaseTest('one approved outcome team returns through the original chat aft
   const { ensurePrivateAgentHome } = await import('@nessie/team-admin')
   const pipeline = await startMockPipeline({ workers: 0 })
   const { prisma } = pipeline
+  pipeline.deps.humanAuthorityAdmission = createUoaHumanAdmission(prisma)
+  pipeline.deps.personDisplays = createLivePersonDisplayResolver()
   await assertGlobalQueuesQuiet(prisma)
   const scope = await seedScope(prisma, 'outcome-cooperation')
   try {

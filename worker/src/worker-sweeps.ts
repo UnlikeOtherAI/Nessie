@@ -376,7 +376,7 @@ const mailboxSweepInterval = setInterval(async () => {
       await sweepStaleCommsReplies(prisma)
       lastCommsReplyRecoveryAt = Date.now()
     }
-    await sweepAgentDelegations(prisma)
+    await sweepAgentDelegations(prisma, 32, deps.humanAuthorityAdmission)
 
     let dispatched = true
     let iterations = 0
