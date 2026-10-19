@@ -3,6 +3,7 @@ import { CLIENTS_ATTENTION_PAUSE_REASONS } from '@nessie/db'
 import type { PushPayload, WebPushCredentials } from '@nessie/push'
 import type { EncryptionKeyRingInput } from '@nessie/runtime'
 import type { CommsAttentionAlertJobPayload, UiLanguage } from '@nessie/schemas'
+import { websiteChatCrmIdentityAlertKey } from '@nessie/team-admin'
 
 import { formatPushCopy, type PushCopyKey } from './push-notification-copy.js'
 import { shouldSuppressPushForPreferences } from './push-preferences.js'
@@ -15,8 +16,9 @@ import {
 } from './push-delivery-core.js'
 
 /*
- * A Clients channel that stops working, or a conversation an agent cannot
- * finish, owns the way a person finds out (docs/standards/capability-health-alerts.md;
+ * A Clients channel that stops working — a channel that needs reconnecting, a
+ * website chat whose visitors stopped reaching the CRM — or a conversation an
+ * agent cannot finish, owns the way a person finds out (docs/standards/capability-health-alerts.md;
  * docs/plans/2026-09-28-comms/meta-channel-agents.md §7). Whoever claimed the
  * transition queued one `comms.attention.alert` job for it; this writes one
  * `clients_attention` bell row per recipient, keyed by the transition, and
@@ -30,7 +32,8 @@ import {
 
 type Reason = CommsAttentionAlertJobPayload['reason']
 type ChannelPayload = Extract<CommsAttentionAlertJobPayload, { reason: 'channel_needs_reconnecting' }>
-type ConversationPayload = Exclude<CommsAttentionAlertJobPayload, ChannelPayload>
+type CrmIdentityPayload = Extract<CommsAttentionAlertJobPayload, { reason: 'crm_identity_lost' }>
+type ConversationPayload = Exclude<CommsAttentionAlertJobPayload, ChannelPayload | CrmIdentityPayload>
 
 /** What one alert is about, as it stands when the job runs. */
 export type CommsAttentionCause = {
@@ -118,6 +121,39 @@ const channelCause = async (
   }
 }
 
+/**
+ * A website chat whose CRM identity can no longer act for the team: its
+ * managers, who can take the CRM identity over on the widget's page, are told
+ * while the problem the job was queued for still stands.
+ */
+const crmIdentityCause = async (
+  prisma: PrismaClient,
+  payload: CrmIdentityPayload,
+): Promise<CommsAttentionCause | null> => {
+  const widget = await prisma.commsWebsiteChatWidget.findUnique({
+    where: { endpointId: payload.endpointId },
+    select: {
+      organizationId: true, crmIdentityProblem: true, crmIdentityHealthRevision: true,
+      endpoint: { select: { status: true } },
+    },
+  })
+  // Gone, removed, taken over, or already on a later transition that queued its own job.
+  if (!widget || widget.endpoint.status === 'disconnected' || !widget.crmIdentityProblem
+    || widget.crmIdentityHealthRevision !== payload.healthRevision) return null
+  return {
+    reason: payload.reason,
+    organizationId: widget.organizationId,
+    endpointId: payload.endpointId,
+    conversationId: null,
+    agentId: null,
+    eventKey: websiteChatCrmIdentityAlertKey(payload.endpointId, payload.healthRevision),
+    path: `/comms/accounts/${payload.endpointId}`,
+    recipientUserIds: await liveGrantHolders(prisma, {
+      organizationId: widget.organizationId, endpointId: payload.endpointId, role: 'manager',
+    }),
+  }
+}
+
 const conversationCause = async (
   prisma: PrismaClient,
   payload: ConversationPayload,
@@ -167,10 +203,11 @@ const conversationCause = async (
 export const resolveCommsAttentionCause = (
   prisma: PrismaClient,
   payload: CommsAttentionAlertJobPayload,
-): Promise<CommsAttentionCause | null> =>
-  payload.reason === 'channel_needs_reconnecting'
-    ? channelCause(prisma, payload)
-    : conversationCause(prisma, payload)
+): Promise<CommsAttentionCause | null> => {
+  if (payload.reason === 'channel_needs_reconnecting') return channelCause(prisma, payload)
+  if (payload.reason === 'crm_identity_lost') return crmIdentityCause(prisma, payload)
+  return conversationCause(prisma, payload)
+}
 
 /**
  * One bell row per recipient per transition. The event key carries the
@@ -211,6 +248,7 @@ const PUSH_TITLES: Readonly<Record<Reason, PushCopyKey>> = {
   channel_needs_reconnecting: 'clientsReconnectTitle',
   agent_needs_help: 'clientsHelpTitle',
   auto_replies_paused: 'clientsPausedTitle',
+  crm_identity_lost: 'clientsCrmIdentityTitle',
 }
 
 /**

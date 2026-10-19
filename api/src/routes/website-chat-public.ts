@@ -268,8 +268,8 @@ export const registerWebsiteChatPublicRoutes = (app: FastifyInstance, deps: Webs
       const now = new Date()
       const checked = visitorFactsFor(input, { intake: widget.intake, origin })
       if ('refused' in checked) {
-        const { code, message, field } = checked.refused
-        return sendApiError(reply, 400, code, message, field)
+        const { status, code, message, field } = checked.refused
+        return sendApiError(reply, status, code, message, field)
       }
       const limit = await countConversationStart(rateLimiter, { endpointId: widget.endpointId, ip: request.ip })
       if (limit.limited) return tooMany(reply, limit.retryAfterSeconds)

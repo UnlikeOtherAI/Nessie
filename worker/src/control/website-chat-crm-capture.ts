@@ -5,8 +5,10 @@ import {
   WebsiteChatCrmCaptureJobPayloadSchema,
   type CommsCustomerSummary,
   type WebsiteChatCrmCaptureJobPayload,
+  type WebsiteChatCrmIdentityProblem,
 } from '@nessie/schemas'
 import {
+  claimWebsiteChatCrmIdentityProblem,
   contactRecordLinkStanding,
   createContactRecordLink,
   CustomerProviderError,
@@ -44,7 +46,11 @@ import {
  * (`external_ref`), the link is one active row per contact and authority
  * under the authority lock, and the stamp is conditional. An outage throws, so
  * the queue retries it; a refusal is recorded in one log line — never the
- * visitor's email, name or words — and the job ends.
+ * visitor's email, name or words — and the job ends. A refusal that means the
+ * CRM identity can no longer act for the team is also recorded on the widget,
+ * which tells the channel's managers once; until a manager takes the CRM
+ * identity over, every capture ends without calling anyone
+ * (docs/standards/capability-health-alerts.md).
  */
 
 export type WebsiteChatCrmCaptureDeps = {
@@ -68,8 +74,14 @@ export type WebsiteChatCrmCaptureOutcome =
   | {
     outcome: 'skipped'
     reason: 'visitor_missing' | 'already_captured' | 'no_email' | 'no_crm_identity' | 'no_crm'
+      /** The CRM identity could no longer act for the team, and no manager has taken it over yet. */
+      | 'crm_identity_problem'
   }
   | { outcome: 'refused'; reason: CrmCaptureRefusalReason; code: string | null }
+
+/** The refusals that mean the CRM identity itself can no longer act for the team: a manager must take it over. */
+const isIdentityRefusal = (reason: CrmCaptureRefusalReason): reason is WebsiteChatCrmIdentityProblem =>
+  reason === 'identity_lost' || reason === 'identity_refused'
 
 /** DeepCRM codes that mean "not now" rather than "no". */
 const RETRYABLE_DEEPCRM_CODES: ReadonlySet<string> = new Set([
@@ -110,13 +122,21 @@ const activitySubject = (firstPageUrl: string): string => {
   }
 }
 
-const consentNote = (consent: { acceptedAt: Date; termsUrl: string | null; pageUrl: string }) => ({
+/**
+ * When, where, and the words: the sentence the visitor ticked, quoted as the
+ * widget showed it, so the note still says what they agreed to after the team
+ * rewrites it. An agreement recorded before the sentence was kept has none.
+ */
+const consentNote = (consent: { acceptedAt: Date; text: string | null; termsUrl: string | null; pageUrl: string }) => ({
   title: 'Website chat terms accepted',
   body: [
-    consent.termsUrl ? `Accepted the terms at ${consent.termsUrl}` : 'Accepted the terms',
-    `on ${consent.acceptedAt.toISOString()}`,
-    `from ${consent.pageUrl}.`,
-  ].join(' '),
+    [
+      consent.termsUrl ? `Accepted the terms at ${consent.termsUrl}` : 'Accepted the terms',
+      `on ${consent.acceptedAt.toISOString()}`,
+      `from ${consent.pageUrl}.`,
+    ].join(' '),
+    ...(consent.text ? [`The sentence they agreed to: "${consent.text}"`] : []),
+  ].join('\n'),
 })
 
 /** A person the CRM already holds under this email, or a new one; one race with another writer is re-read. */
@@ -150,7 +170,8 @@ export const captureWebsiteChatVisitor = async (
   const visitor = await prisma.commsWebsiteChatVisitor.findUnique({
     where: { id: payload.visitorRowId },
     include: { endpoint: { select: {
-      organizationId: true, teamId: true, websiteChat: { select: { crmIdentityUserId: true } },
+      organizationId: true, teamId: true,
+      websiteChat: { select: { crmIdentityUserId: true, crmIdentityProblem: true } },
     } } },
   })
   if (!visitor) return { outcome: 'skipped', reason: 'visitor_missing' }
@@ -160,6 +181,7 @@ export const captureWebsiteChatVisitor = async (
   const { organizationId, teamId } = visitor.endpoint
   const crmIdentityUserId = visitor.endpoint.websiteChat?.crmIdentityUserId
   if (!crmIdentityUserId) return { outcome: 'skipped', reason: 'no_crm_identity' }
+  if (visitor.endpoint.websiteChat?.crmIdentityProblem) return { outcome: 'skipped', reason: 'crm_identity_problem' }
   const authority = await prisma.commsCrmAuthority.findUnique({
     where: { organizationId_teamId: { organizationId, teamId } },
   })
@@ -216,7 +238,8 @@ export const captureWebsiteChatVisitor = async (
     if (visitor.consentAcceptedAt) {
       await provider.addNote?.({
         recordId, ...consentNote({
-          acceptedAt: visitor.consentAcceptedAt, termsUrl: visitor.consentUrl, pageUrl: visitor.firstPageUrl,
+          acceptedAt: visitor.consentAcceptedAt, text: visitor.consentText, termsUrl: visitor.consentUrl,
+          pageUrl: visitor.firstPageUrl,
         }),
         reason: 'A website chat visitor accepted the terms', idempotencyKey: `website-chat:${visitor.id}:consent`,
       })
@@ -248,8 +271,14 @@ export const captureWebsiteChatVisitor = async (
       line('retry', { step, cause: failure.cause })
       throw error
     }
-    line('refused', { step, reason: failure.refusal.reason, code: failure.refusal.code })
-    return { outcome: 'refused', reason: failure.refusal.reason, code: failure.refusal.code }
+    const { reason, code } = failure.refusal
+    // The person visitors are written as cannot act for the team any more: the
+    // widget says so and its managers are told, once per transition.
+    const alerted = isIdentityRefusal(reason) && await claimWebsiteChatCrmIdentityProblem(prisma, {
+      endpointId: visitor.endpointId, crmIdentityUserId, reason, now: (deps.now ?? (() => new Date()))(),
+    }) !== null
+    line('refused', { step, reason, code, alerted })
+    return { outcome: 'refused', reason, code }
   }
 }
 

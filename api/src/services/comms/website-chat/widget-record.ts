@@ -86,6 +86,9 @@ export const readWebsiteChatWidget = async (
     teamName: endpoint.team.name,
     supportAgent: supportAgent ? { agentId: supportAgent.id, name: supportAgent.name } : null,
     crmIdentity: crmUser ? { userId: crmUser.id, name: crmUser.displayName } : null,
+    crmIdentityProblem: widget.crmIdentityProblem && widget.crmIdentityProblemAt
+      ? { reason: widget.crmIdentityProblem, since: widget.crmIdentityProblemAt.toISOString() }
+      : null,
     key: widget.key,
     scriptUrl: input.scriptUrl,
     ...parseWebsiteChatSections(widget),

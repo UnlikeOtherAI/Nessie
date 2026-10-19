@@ -12624,6 +12624,12 @@ model CommsWebsiteChatWidget {
   supportAgentId   String?   @map("support_agent_id") @db.Uuid
   /// The person a visitor's email is written to the CRM as (every DeepCRM call acts for one person); the creator.
   crmIdentityUserId String?  @map("crm_identity_user_id") @db.Uuid
+  /// Why visitors stopped reaching the CRM: `identity_lost` or `identity_refused`; null while they reach it.
+  /// Cleared only by a manager taking the CRM identity over (docs/standards/capability-health-alerts.md).
+  crmIdentityProblem   String?   @map("crm_identity_problem")
+  crmIdentityProblemAt DateTime? @map("crm_identity_problem_at")
+  /// Advanced by every transition into a problem; the managers' one attention alert is keyed by it.
+  crmIdentityHealthRevision Int  @default(0) @map("crm_identity_health_revision")
   /// Monotonic source generation; returning to an earlier welcome never revives its old translation.
   welcomeRevision   Int      @default(0) @map("welcome_revision")
   /// Stable product principal that last authored this welcome; checked against live team authority before AI use.
@@ -12669,6 +12675,8 @@ model CommsWebsiteChatVisitor {
   email             String?
   consentAcceptedAt DateTime? @map("consent_accepted_at")
   consentUrl        String?   @map("consent_url")
+  /// The sentence beside the tick box the visitor agreed to, as the widget showed it.
+  consentText       String?   @map("consent_text")
   firstPageUrl      String    @map("first_page_url")
   /// When the visitor's email was written to the team's CRM.
   crmCapturedAt     DateTime? @map("crm_captured_at")

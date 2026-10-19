@@ -9,7 +9,8 @@
       "paused": "Respuestas automáticas en pausa · actívalas de nuevo en el paso 4",
       "removed": "Quitado",
       "refused": "Activo en {{domain}} · se rechazó un sitio web (paso 4)",
-      "noFolders": "Activo en {{domain}} · sin carpetas desde las que responder (paso 3)"
+      "noFolders": "Activo en {{domain}} · sin carpetas desde las que responder (paso 3)",
+      "crmIdentity": "Los visitantes no llegan a las Fichas · arréglalo en el paso 2"
     },
     "removedBody": "Este chat web se quitó. Sus conversaciones se conservan en la bandeja de entrada.",
     "openInbox": "Abrir la bandeja de entrada",
@@ -119,11 +120,20 @@
     "consentUrlHelp": "Opcional. Se muestra como «Leerlos».",
     "consentUrlInvalid": "Introduce una dirección completa que empiece por https://.",
     "emailHelpAs": "Un visitante que deja su correo se añade a las Fichas en nombre de {{name}}, con la conversación en su historial.",
-    "emailHelpNoIdentity": "Su correo llega con la conversación a la bandeja de entrada."
+    "emailHelpNoIdentity": "Su correo llega con la conversación a la bandeja de entrada.",
+    "crmProblem": {
+      "identity_lost": "Desde el {{date}}, los visitantes que dejan su correo no se añaden a las Fichas, porque {{name}} ya no está en este equipo. Sus conversaciones siguen en la bandeja de entrada.",
+      "identity_refused": "Desde el {{date}}, los visitantes que dejan su correo no se añaden a las Fichas, porque la cuenta de {{name}} ya no puede actuar en tu CRM. Sus conversaciones siguen en la bandeja de entrada.",
+      "nobody": "Los visitantes que dejan su correo no se añaden a las Fichas, porque nadie está asignado para añadirlos. Sus conversaciones siguen en la bandeja de entrada."
+    },
+    "takeOverCrm": "Añadirlos en mi nombre",
+    "takingOverCrm": "Cambiando…",
+    "takeOverCrmError": "No se pudo cambiar. Inténtalo de nuevo."
   },
   "answers": {
     "title": "Quién responde",
     "lead": "Los mensajes llegan a la Bandeja de Clientes. Cualquiera con acceso puede responder desde allí.",
+    "aiDisclosure": "Cuando responde un agente, el chat avisa a los visitantes de que hablan con un asistente de IA y de que una persona puede tomar el relevo.",
     "support": {
       "name": "Support",
       "providedBy": "Proporcionado por Nessie",

@@ -111,6 +111,22 @@ export const useEnableWebsiteChatSupport = (endpointId: string) => {
   })
 }
 
+/**
+ * The manager becomes the person visitors are added to Records as, which
+ * clears a CRM identity problem. The answer is the widget, with its revision
+ * advanced, so the open page adopts it.
+ */
+export const useTakeOverWebsiteChatCrmIdentity = (endpointId: string) => {
+  const api = useApiClient()
+  const client = useQueryClient()
+  return useMutation({
+    mutationFn: async () => WebsiteChatWidgetSchema.parse(await api.post(`${widgetPath(endpointId)}/crm-identity`, {})),
+    onSuccess: (widget: WebsiteChatWidget) => {
+      client.setQueryData(customerCommsKeys.websiteChat(endpointId), widget)
+    },
+  })
+}
+
 export const useRemoveWebsiteChat = (endpointId: string) => {
   const api = useApiClient()
   const client = useQueryClient()

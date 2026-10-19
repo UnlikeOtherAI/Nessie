@@ -45,7 +45,7 @@ test('job payloads parse their own shape and refuse another', () => {
   assert.equal(CommsMetaVerifyJobPayloadSchema.safeParse({}).success, false)
 })
 
-test('an attention alert payload is one of its three reasons', () => {
+test('an attention alert payload is one of its four reasons', () => {
   assert.equal(CommsAttentionAlertJobPayloadSchema.safeParse({
     reason: 'channel_needs_reconnecting', endpointId: uuid(1), healthRevision: 2,
   }).success, true)
@@ -55,6 +55,9 @@ test('an attention alert payload is one of its three reasons', () => {
   assert.equal(help.reason, 'agent_needs_help')
   assert.equal(CommsAttentionAlertJobPayloadSchema.safeParse({
     reason: 'auto_replies_paused', conversationId: uuid(3), revision: 8, agentId: null,
+  }).success, true)
+  assert.equal(CommsAttentionAlertJobPayloadSchema.safeParse({
+    reason: 'crm_identity_lost', endpointId: uuid(5), healthRevision: 1,
   }).success, true)
 })
 
@@ -67,6 +70,9 @@ test('an attention alert payload refuses a reason without its subject', () => {
   }).success, false)
   assert.equal(CommsAttentionAlertJobPayloadSchema.safeParse({
     reason: 'channel_needs_reconnecting', endpointId: uuid(1), healthRevision: 0,
+  }).success, false)
+  assert.equal(CommsAttentionAlertJobPayloadSchema.safeParse({
+    reason: 'crm_identity_lost', conversationId: uuid(3), revision: 2, agentId: null,
   }).success, false)
   assert.equal(CommsAttentionAlertJobPayloadSchema.safeParse({
     reason: 'lonely', conversationId: uuid(3), revision: 2, agentId: null,
