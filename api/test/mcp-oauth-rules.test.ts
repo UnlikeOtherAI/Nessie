@@ -49,7 +49,7 @@ test('a scope request names Nessie scopes, and foreign names are ignored, not fa
 })
 
 test('a resource indicator must name this MCP server', () => {
-  const issuer = 'https://api.nessie.works'
+  const issuer = ['https://api.nessie.works']
   assert.ok(isThisResource('https://api.nessie.works/mcp', issuer))
   assert.ok(isThisResource('https://api.nessie.works/mcp/', issuer))
   assert.ok(isThisResource('https://API.nessie.works/mcp', issuer))
@@ -58,6 +58,14 @@ test('a resource indicator must name this MCP server', () => {
   assert.ok(!isThisResource('https://other.example/mcp', issuer))
   assert.ok(!isThisResource('https://api.nessie.works/mcp?x=1', issuer))
   assert.ok(!isThisResource('nonsense', issuer))
+})
+
+test('a resource may name the server at an alias origin that proxies it', () => {
+  const origins = ['https://api.nessie.works', 'https://nessie.works']
+  assert.ok(isThisResource('https://nessie.works/mcp', origins))
+  assert.ok(isThisResource('https://api.nessie.works/mcp', origins))
+  assert.ok(!isThisResource('https://nessie.works/api', origins))
+  assert.ok(!isThisResource('https://www.nessie.works/mcp', origins), 'only the listed origins')
 })
 
 test('every authorization response carries iss and the client state, success or not', () => {
@@ -109,5 +117,17 @@ test('every MCP tool that only looks is declared a read', async () => {
   for (const tool of nessieMcpTools()) {
     const looksOnly = /_(list|get|read|read_range|export|describe|find)$/.test(tool.name)
     assert.equal(tool.effect === 'read', looksOnly, `${tool.name} is declared ${tool.effect}`)
+  }
+})
+
+test('every MCP tool has a title a person can read', async () => {
+  // Claude's connector directory requires a title on every tool, and clients
+  // show it in tool lists and approval prompts instead of the snake_case name.
+  const { nessieMcpTools } = await import('../src/mcp/server.js')
+  const titles = new Set<string>()
+  for (const tool of nessieMcpTools()) {
+    assert.match(tool.title, /^[A-Z][^_]{2,59}$/, `${tool.name} has the title "${tool.title}"`)
+    assert.ok(!titles.has(tool.title), `"${tool.title}" names two tools`)
+    titles.add(tool.title)
   }
 })

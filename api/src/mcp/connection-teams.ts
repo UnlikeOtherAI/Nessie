@@ -67,6 +67,7 @@ export const teamListTool = (teams: AgentConnectionTeam[]) => ({
     + 'customers; when there is more than one, every other tool takes the `teamId` of the team it '
     + 'acts in.',
   name: 'nessie_team_list',
+  title: 'List connected teams',
   run: () => ({
     teams: teams.map((team) => ({ home: team.home, id: team.teamId, name: team.name })),
   }),

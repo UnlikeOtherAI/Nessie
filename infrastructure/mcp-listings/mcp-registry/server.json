@@ -1,0 +1,15 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "works.nessie/nessie",
+  "title": "Nessie",
+  "description": "Work in Nessie as yourself: boards and tickets, documents, and Clients.",
+  "version": "1.1.0",
+  "websiteUrl": "https://nessie.works/docs/connect",
+  "icons": [
+    { "mimeType": "image/png", "sizes": ["512x512"], "src": "https://nessie.works/nessie-logo.png" },
+    { "mimeType": "image/svg+xml", "sizes": ["any"], "src": "https://nessie.works/nessie-mark.svg" }
+  ],
+  "remotes": [
+    { "type": "streamable-http", "url": "https://api.nessie.works/mcp" }
+  ]
+}

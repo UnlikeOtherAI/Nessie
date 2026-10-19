@@ -239,10 +239,58 @@ declares an `effect` (`read`, `write` or `delete`), which becomes the MCP
 `readOnlyHint` / `destructiveHint` annotations: ChatGPT asks before any tool
 without `readOnlyHint`, so an undeclared read is presented as a write.
 `api/test/mcp-oauth-rules.test.ts` holds every `_list`/`_get`/`_read`/`_export`
-tool to `read`.
+tool to `read`. Every tool also carries a `title`, a few words a person can
+read where a client lists tools; Claude's directory refuses a server whose
+tools have none, and the same test holds each to a short, unique, capitalised
+phrase.
+
+`POST /mcp` takes a body up to `MCP_REQUEST_MAX_BYTES`, the largest inline
+attachment (`MCP_ATTACHMENT_MAX_BYTES`, 10 MiB) base64-encoded plus room for
+the JSON-RPC around it; under Fastify's default 1 MiB every attachment over
+about 750 KB was a 413. `api/test/mcp-request-size.test.ts` keeps the route and
+the nessie.works proxy above that ceiling.
 
 `GET` and `DELETE /mcp` answer 405: the transport is stateless and keeps no
 stream or session, which is the Streamable HTTP specification's answer to both.
+
+## Discovery
+
+What an agent can learn before it has an address, or before it connects, is
+derived from one place: `NESSIE_MCP_SERVER` (`api/src/mcp/server-identity.ts`),
+the identity `initialize` reports, and the origin the request came through.
+
+- `GET /.well-known/ai-catalog.json` — the AI Catalog (MCP Server Cards,
+  SEP-2127), naming the Server Card. The public site serves the same catalog
+  for `nessie.works` as a static file.
+- `GET /mcp/server-card` — the card: reverse-DNS name (`works.nessie/nessie`,
+  the API host without `api.`, reversed), version, the streamable-HTTP URL and
+  the protocol versions the SDK negotiates. Tools are never listed in it; a
+  client reads them from the live server. Checked against the official schema,
+  vendored unchanged in `api/test/fixtures/mcp-server-card.schema.json`.
+- The protected-resource and authorization-server documents above;
+  `resource_documentation` and `service_documentation` name
+  `https://nessie.works/docs/connect`.
+- `GET /.well-known/openai-apps-challenge` — the plain-text token OpenAI's
+  plugin portal asks a publisher to serve, from `NESSIE_OPENAI_APPS_CHALLENGE`;
+  404 while unset.
+- `nessie.works/llms.txt`, and the official MCP Registry entry
+  `works.nessie/nessie`, whose domain proof is
+  `nessie.works/.well-known/mcp-registry-auth`. Publishing it, and the
+  directory submissions, are in
+  [MCP directory submissions](../mcp-directory-submissions.md).
+
+**The short address.** `https://nessie.works/mcp` is the same endpoint: the web
+container proxies `/mcp`, `/mcp/server-card` and both protected-resource paths
+to `nessie-api`, and the API, finding the request came in on an origin listed
+in `NESSIE_MCP_ALIAS_ORIGINS`, names that origin back as the resource, in the
+metadata and in the 401 challenge, and accepts `<alias>/mcp` as the RFC 8707
+`resource` at sign-in (`resolveMcpResourceOrigin`, `mcpResourceOrigins` in
+`api/src/lib/public-origin.ts`). Signing in stays at the API origin. It is a
+proxy and not a redirect because a client refuses protected-resource metadata
+naming any address but the one it was given (RFC 9728 §3.3; the TypeScript
+SDK's `checkResourceAllowed`). Only listed origins are ever named back, read
+from the trust-proxy-scoped host, so a forged `Host` chooses between
+configured origins of this same server and nothing else.
 
 ## The surface
 
@@ -257,8 +305,9 @@ stream or session, which is the Streamable HTTP specification's answer to both.
   `verification_uri_complete` is `/settings/security?code=<user_code>`
   (`api/src/routes/mcp-agent-auth.ts`); an OAuth sign-in arrives as
   `/settings/security?authorize=<request>` (`api/src/routes/mcp-agent-oauth.ts`),
-  and discovery's `resource_documentation` names the same page
-  (`api/src/routes/well-known-mcp-resource.ts`). No older address forwards
+  and the same section ends with how to connect ChatGPT, Claude and Claude
+  Code: the MCP address to copy and a link to `nessie.works/docs/connect`,
+  which discovery's `resource_documentation` names. No older address forwards
   here: a URI an agent printed before the page moved no longer resolves, and
   that pairing is simply started again.
 - `/admin/security?tab=programs` (**Programs signed in as people**) — owner

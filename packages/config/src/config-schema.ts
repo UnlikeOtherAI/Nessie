@@ -180,6 +180,10 @@ export const NessieConfigSchema = z.object({
   mode: NessieModeSchema,
   integrations: z.object({
     deepCrmMcpUrl: DeepCrmMcpUrlSchema.default(DEFAULT_DEEPCRM_MCP_URL),
+    // The one-line token OpenAI's plugin portal asks a publisher to serve at
+    // `/.well-known/openai-apps-challenge`, proving it runs this MCP host.
+    // Public by nature; absent, that path answers 404.
+    openAiAppsChallenge: z.string().trim().min(1).max(512).regex(/^[\x21-\x7e]+$/).optional(),
   }).default({}),
   // Hard ceiling on graceful shutdown. Every long-lived process (API, gateway)
   // arms a timer for this long when it starts draining and calls
@@ -373,6 +377,14 @@ export const NessieConfigSchema = z.object({
     // `GET /api/auth/landing-teams` only — never part of the API-wide CORS
     // allowlist (docs/standards/team-hosts.md). Empty: no landing is admitted.
     landingOrigins: z
+      .array(z.string().refine(isBareOrigin, 'must be a bare http(s) origin, e.g. https://example.com'))
+      .default([]),
+    // `NESSIE_MCP_ALIAS_ORIGINS`: other origins that serve this API's MCP
+    // endpoint at `/mcp` by proxying it, e.g. `https://nessie.works`. A
+    // request arriving through one is described with that origin as its
+    // resource, and sign-in accepts it as a `resource`
+    // (api/src/lib/public-origin.ts). Empty: the API's own origin only.
+    mcpAliasOrigins: z
       .array(z.string().refine(isBareOrigin, 'must be a bare http(s) origin, e.g. https://example.com'))
       .default([]),
   }),

@@ -7,6 +7,7 @@ import { sendApiError } from '../lib/api.js'
 import { taskEventOriginFor } from '../lib/task-event-origin.js'
 import type { McpClientsRuntime } from '../mcp/clients-runtime.js'
 import { buildNessieMcpServer } from '../mcp/server.js'
+import { MCP_ATTACHMENT_MAX_BYTES } from '../mcp/tools/task-activity.js'
 import { admitAgentTeam, agentConnectionTeams } from '../services/mcp-agent/agent-teams.js'
 import { checkPolicy } from '../services/policy.js'
 import { getTask } from '../services/tasks.js'
@@ -60,6 +61,9 @@ export const answerHijackedFailure = (raw: {
   }))
 }
 
+/** A request carrying the largest inline attachment, base64, plus its envelope. */
+export const MCP_REQUEST_MAX_BYTES = Math.ceil(MCP_ATTACHMENT_MAX_BYTES * 4 / 3) + 1024 * 1024
+
 export const registerMcpEndpointRoutes = (
   app: FastifyInstance,
   deps: RouteDeps,
@@ -111,8 +115,10 @@ export const registerMcpEndpointRoutes = (
   app.post(
     '/mcp',
     // The scope, enforced by the global hook: an agent credential reaches this
-    // route and nothing else.
-    { config: { agentCredential: true } },
+    // route and nothing else. The body limit is the largest file a tool takes
+    // inline, base64-encoded, with room for the JSON-RPC around it: Fastify's
+    // default 1 MiB refused every attachment over about 750 KB.
+    { bodyLimit: MCP_REQUEST_MAX_BYTES, config: { agentCredential: true } },
     async (request, reply) => {
       const credential = request.agentCredential
       const actorContext = request.actorContext

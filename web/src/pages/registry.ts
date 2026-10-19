@@ -10,6 +10,7 @@
 import type { ComponentType } from 'react'
 
 import { ApiPage } from './api'
+import { ConnectPage } from './connect'
 import { ContactPage } from './contact'
 import { EuPage } from './eu'
 import { ExecutorsPage } from './executors'
@@ -55,6 +56,14 @@ export const pages: Page[] = [
     path: '/docs/api',
     summary: 'The HTTP API behind every Nessie client, and how to authenticate against it.',
     title: 'API',
+  },
+  {
+    Component: ConnectPage,
+    group: 'resources',
+    navLabel: 'Connect ChatGPT and Claude',
+    path: '/docs/connect',
+    summary: 'Add Nessie to ChatGPT, Claude, Claude Code or any MCP client, and choose what it may do as you.',
+    title: 'Connect ChatGPT, Claude and other AI apps',
   },
   {
     Component: McpPage,

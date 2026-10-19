@@ -18,6 +18,7 @@ import { parseOriginAllowlist } from './origin-allowlist.js'
 export const ConfigEnvMap = {
   NESSIE_MODE: 'mode',
   NESSIE_DEEPCRM_MCP_URL: 'integrations.deepCrmMcpUrl',
+  NESSIE_OPENAI_APPS_CHALLENGE: 'integrations.openAiAppsChallenge',
   NESSIE_AUTH_AUTO_REDIRECT: 'auth.autoRedirectToSso',
   NESSIE_AUTH_SECRET: 'auth.secret',
   NESSIE_ENCRYPTION_ACTIVE_KEY_VERSION: 'encryption.activeKeyVersion',
@@ -297,6 +298,7 @@ const DEFAULT_CONFIG: NessieConfig = {
       publicRouteIp: { max: 1_200, windowMs: 60_000 },
     },
     landingOrigins: [],
+    mcpAliasOrigins: [],
   },
   github: {
     owner: 'UnlikeOtherAI',
@@ -523,6 +525,10 @@ export const loadConfig = (options: LoadConfigOptions = {}): NessieConfig => {
   // malformed entry refuses to start rather than silently never matching.
   if (env.NESSIE_LANDING_ORIGIN !== undefined) {
     setByPath(merged, 'api.landingOrigins', parseOriginAllowlist(env.NESSIE_LANDING_ORIGIN, 'NESSIE_LANDING_ORIGIN'))
+  }
+  if (env.NESSIE_MCP_ALIAS_ORIGINS !== undefined) {
+    setByPath(merged, 'api.mcpAliasOrigins',
+      parseOriginAllowlist(env.NESSIE_MCP_ALIAS_ORIGINS, 'NESSIE_MCP_ALIAS_ORIGINS'))
   }
 
   const config = NessieConfigSchema.parse(merged)

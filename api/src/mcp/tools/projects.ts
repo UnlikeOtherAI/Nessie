@@ -26,6 +26,7 @@ export const projectTools = (): McpToolDefinition[] => [
       + 'document spaces. `query` narrows by project name.',
     effect: 'read',
     inputSchema: { query: z.string().trim().min(1).max(200).optional() },
+    title: 'List projects',
     name: 'nessie_project_list',
     run: async (context, input) => {
       requireScope(context.scopes, 'boards_read')
