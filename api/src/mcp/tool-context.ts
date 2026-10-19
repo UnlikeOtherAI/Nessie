@@ -14,6 +14,8 @@ import type {
 } from '@nessie/runtime'
 import type { AuthorizedActionContext, TaskEventOrigin, TaskLabelSummary } from '@nessie/schemas'
 
+import type { McpClientsRuntime } from './clients-runtime.js'
+
 /**
  * What a tool is handed, and what a tool is.
  *
@@ -27,12 +29,13 @@ import type { AuthorizedActionContext, TaskEventOrigin, TaskLabelSummary } from 
  */
 export type McpToolContext = {
   /**
-   * The granting human, resolved fresh from the credential on every call.
+   * The granting human, resolved fresh from the credential on every call, in
+   * the one team of the connection this call runs in (`admitAgentTeam`, which
+   * re-proves the person's place in that team per call).
    *
-   * Its `tenant.projectId` / `tenant.teamId` are pinned at pairing time and are
-   * **attribution, not authority**. Only organisation membership and role are
-   * re-read per call, so a tool must never treat the pinned project or team as
-   * proof of access — derive that from the live predicates instead
+   * Its `tenant.projectId` is the team's project at pairing time and is
+   * **attribution, not authority**, so a tool must never treat it as proof of
+   * access to a project — derive that from the live predicates instead
    * (`isProjectAccessibleToActor`, `getTask`'s visibility narrowing,
    * `canReadSpace` / `canWriteSpace`, `checkPolicy`). Every tool here does; a
    * new one that reads `tenant.projectId` to decide what a caller may see
@@ -45,6 +48,11 @@ export type McpToolContext = {
    * signing material.
    */
   encryptionKeyRing: EncryptionKeyRingInput
+  /**
+   * What the Clients tools are built with (`McpClientsRuntime`). Optional for
+   * partial test contexts; absent, those tools say Clients is unavailable.
+   */
+  clients?: McpClientsRuntime | null
   /** The shared policy engine, exactly as the routes call it. */
   checkPolicy: (
     prisma: PrismaClient,

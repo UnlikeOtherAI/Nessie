@@ -14,7 +14,16 @@ export const SCOPE_ORDER: AgentAccessScope[] = [
   'boards_write',
   'documents_read',
   'documents_write',
+  'clients_read',
+  'clients_write',
+  'clients_send',
 ]
+
+/**
+ * Asked for, but never ticked for the person: messaging a customer reaches
+ * somebody outside Nessie, so granting it is the deliberate act.
+ */
+export const UNTICKED_SCOPES: readonly AgentAccessScope[] = ['clients_send']
 
 export type CredentialLifecycle = 'active' | 'expired' | 'revoked'
 
@@ -76,7 +85,13 @@ export const describeScopes = (
     : scopes.includes('documents_read')
       ? t('pairedAgents.scopeSummary.documentsRead')
       : null
-  const labels = [boards, documents].filter((part): part is string => part !== null)
+  const clients = scopes.includes('clients_write')
+    ? t('pairedAgents.scopeSummary.clientsWrite')
+    : scopes.includes('clients_read')
+      ? t('pairedAgents.scopeSummary.clientsRead')
+      : null
+  const send = scopes.includes('clients_send') ? t('pairedAgents.scopeSummary.clientsSend') : null
+  const labels = [boards, documents, clients, send].filter((part): part is string => part !== null)
   return labels.length === 0
     ? t('pairedAgents.scopeSummary.none')
     : labels.join(t('pairedAgents.scopeSummary.separator'))

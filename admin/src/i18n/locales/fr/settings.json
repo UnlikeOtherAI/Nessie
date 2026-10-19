@@ -652,6 +652,9 @@
       "boardsWrite": "Lire et modifier les tableaux",
       "documentsRead": "Lire les documents",
       "documentsWrite": "Rédiger des brouillons de documents",
+      "clientsRead": "Lire Clients",
+      "clientsWrite": "Travailler dans Clients",
+      "clientsSend": "Écrire aux clients",
       "separator": ", "
     },
     "pair": "Associer un agent",
@@ -719,6 +722,18 @@
       "documents_write": {
         "label": "Rédiger des documents",
         "detail": "Créer et modifier des brouillons. Toute publication nécessite votre approbation : l’agent peut la demander, mais ne peut pas publier lui-même."
+      },
+      "clients_read": {
+        "label": "Lire Clients",
+        "detail": "Voir les conversations avec les clients, les contacts, les listes de contacts, les newsletters et les envois de formulaires que vous voyez."
+      },
+      "clients_write": {
+        "label": "Travailler dans Clients",
+        "detail": "Ajouter des notes, prendre, attribuer et clore des conversations, tenir les listes de contacts et préparer les newsletters. Chaque newsletter reste envoyée par une personne."
+      },
+      "clients_send": {
+        "label": "Écrire aux clients",
+        "detail": "Répondre aux clients et commencer des conversations par e-mail ou SMS en votre nom. Les clients les reçoivent. Désactivé tant que vous ne l’activez pas."
       }
     },
     "revokedAt": "révoqué le {{date}}",
@@ -730,7 +745,17 @@
     "orgListTitle": "Agents associés à l’organisation",
     "userListTitle": "Vos agents associés",
     "emptyOrganization": "Aucun agent associé dans cette organisation.",
-    "program": "Agent associé"
+    "program": "Agent associé",
+    "teamsTitle": "Équipes",
+    "currentTeam": "L’équipe dans laquelle vous êtes",
+    "teamsDetail": "Il travaille dans une équipe à la fois et ne déplace jamais rien de l’une à l’autre. Ajouter une équipe vous y fait passer un instant.",
+    "addingTeams": "Ajout de {{client}} à vos autres équipes",
+    "teamAdded": "ajoutée",
+    "teamWaiting": "en attente",
+    "openingTeam": "Ouverture de {{team}}…",
+    "teamBlocked": "Impossible d’ouvrir {{team}} sans vous y reconnecter.",
+    "continueWithout": "Continuer sans {{team}}",
+    "cancelConnecting": "Annuler"
   },
   "settingsGate": {
     "lockedAt": "Ce paramètre a été défini au niveau {{scope}} et ne peut pas être modifié ici.",

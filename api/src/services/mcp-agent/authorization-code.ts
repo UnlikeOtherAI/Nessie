@@ -130,6 +130,8 @@ export const startOAuthAuthorization = async (
 export type PendingOAuthAuthorization = {
   clientName: string
   id: string
+  /** Allowed already, and adding further teams (authorization-teams.ts). */
+  inProgress: boolean
   /** Where the code goes. The consent screen names its host (MCP spec §Open Redirection). */
   redirectUri: string
   requestedScopes: AgentAccessScope[]
@@ -143,9 +145,12 @@ export type PendingOAuthAuthorization = {
 export const loadPendingOAuthAuthorization = async (
   prisma: PrismaClient,
   requestId: string,
+  /** The person asking. An approval already in progress is theirs alone. */
+  userId: string,
 ): Promise<PendingOAuthAuthorization | null> => {
   const request = await prisma.agentAuthorizationRequest.findFirst({
     select: {
+      approvedByUserId: true,
       clientName: true,
       expiresAt: true,
       id: true,
@@ -156,10 +161,12 @@ export const loadPendingOAuthAuthorization = async (
     where: { grant: 'authorization_code', id: requestId },
   })
   if (!request || request.status !== 'pending' || !request.redirectUri) return null
+  if (request.approvedByUserId !== null && request.approvedByUserId !== userId) return null
   if (request.expiresAt.getTime() <= Date.now()) return null
   return {
     clientName: request.clientName,
     id: request.id,
+    inProgress: request.approvedByUserId !== null,
     redirectUri: request.redirectUri,
     requestedScopes: request.requestedScopes,
   }
@@ -298,5 +305,19 @@ export const exchangeAuthorizationCode = async (
     data: { credentialId: credential.credential.id },
     where: { id: request.id },
   })
+  // The further teams the approver recorded, each with its own project and
+  // UOA identity, become the credential's.
+  const teams = await prisma.agentAuthorizationTeam.findMany({ where: { requestId: request.id } })
+  if (teams.length > 0) {
+    await prisma.agentAccessCredentialTeam.createMany({
+      data: teams.map((team) => ({
+        credentialId: credential.credential.id,
+        projectId: team.projectId,
+        teamId: team.teamId,
+        ...(team.uoaIdentity === null ? {} : { uoaIdentity: team.uoaIdentity as never }),
+      })),
+      skipDuplicates: true,
+    })
+  }
   return { credential, kind: 'issued' }
 }
