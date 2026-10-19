@@ -1,8 +1,13 @@
 import assert from 'node:assert/strict'
 
 import { UOA_SUBJECT_FORBIDDEN_CODE, UoaDelegatedIdentityError, type resolveLiveEntitlementDecision } from '@nessie/runtime'
-import { WEBSITE_CHAT_CRM_CAPTURE_TOPIC } from '@nessie/schemas'
+import {
+  COMMS_ATTENTION_ALERT_TOPIC,
+  CommsAttentionAlertJobPayloadSchema,
+  WEBSITE_CHAT_CRM_CAPTURE_TOPIC,
+} from '@nessie/schemas'
 
+import { buildCommsAttentionPush, writeCommsAttentionAlerts } from '../../src/control/comms-attention-alerts.js'
 import {
   captureWebsiteChatVisitor,
   registerWebsiteChatCrmCaptureSubscription,
@@ -11,6 +16,7 @@ import {
 import { runDatabaseTest } from './support.js'
 import {
   CONSENT_AT,
+  CONSENT_TEXT,
   FIRST_PAGE_URL,
   fakeDeepCrm,
   MCP_URL,
@@ -25,9 +31,11 @@ import {
  * The website chat's CRM capture (docs/plans/2026-10-16-website-chat/api.md →
  * Intake, step 3): a visitor who gave an email becomes a DeepCRM person as the
  * widget's CRM identity, once; a team with no CRM, a CRM identity who lost
- * their standing and a CRM that says no are recorded and never retried; an
- * outage is retried; and no line the job writes carries the visitor's email
- * or name.
+ * their standing and a CRM that says no are recorded and never retried; a CRM
+ * identity who lost their standing is also recorded on the widget, once, with
+ * one alert to its managers, and every later capture waits for a manager to
+ * take it over; an outage is retried; and no line the job writes carries the
+ * visitor's email or name.
  */
 
 /** Every line any case logged: checked last for the visitor's email and name. */
@@ -71,6 +79,22 @@ const capturedAt = async (seed: CaptureSeed) => (await seed.prisma.commsWebsiteC
 
 const payloadOf = (seed: CaptureSeed) => ({ visitorRowId: seed.visitorRowId, conversationId: seed.conversationId })
 
+/** What the widget records about its CRM identity, and the managers' alerts queued for it. */
+const crmIdentityHealth = async (seed: CaptureSeed) => {
+  const widget = await seed.prisma.commsWebsiteChatWidget.findUniqueOrThrow({
+    where: { endpointId: seed.endpointId },
+    select: { crmIdentityProblem: true, crmIdentityProblemAt: true, crmIdentityHealthRevision: true },
+  })
+  const alerts = await seed.prisma.queueJob.findMany({
+    where: {
+      topic: COMMS_ATTENTION_ALERT_TOPIC,
+      idempotencyKey: { startsWith: `clients-attention:website-chat-crm:${seed.endpointId}:` },
+    },
+    select: { idempotencyKey: true, payload: true, maxAttempts: true },
+  })
+  return { ...widget, alerts }
+}
+
 const withSeed = async (input: Parameters<typeof seedVisitor>[0], run: (seed: CaptureSeed) => Promise<void>) => {
   const seed = await seedVisitor(input)
   try {
@@ -106,8 +130,11 @@ runDatabaseTest('a visitor with an email becomes a DeepCRM person as the CRM ide
     })
     const note = deepCrm.callsTo('crm_note_add')[0]!
     assert.deepEqual(note.about, ['rec-created'])
-    assert.equal(note.body,
-      `Accepted the terms at ${TERMS_URL} on ${CONSENT_AT.toISOString()} from ${FIRST_PAGE_URL}.`)
+    // The words agreed to, quoted, so the note still says what they were after the team rewrites them.
+    assert.equal(note.body, [
+      `Accepted the terms at ${TERMS_URL} on ${CONSENT_AT.toISOString()} from ${FIRST_PAGE_URL}.`,
+      `The sentence they agreed to: "${CONSENT_TEXT}"`,
+    ].join('\n'))
 
     // Every call is the CRM identity's own, in the widget's UOA team; nobody else is ever signed as.
     assert.equal(deps.signer.calls.length, 6)
@@ -139,6 +166,15 @@ runDatabaseTest('a visitor with an email becomes a DeepCRM person as the CRM ide
     assert.deepEqual(again, { outcome: 'skipped', reason: 'already_captured' })
     assert.equal(deepCrm.calls.length, 6, 'a second delivery calls nothing')
     assert.equal(await seed.prisma.commsContactRecordLink.count({ where: { contactId: seed.contactId } }), 1)
+  })
+})
+
+runDatabaseTest('an agreement recorded before its sentence was kept says when and where, and quotes nothing', async () => {
+  await withSeed({ consent: 'without_sentence' }, async (seed) => {
+    const deepCrm = fakeDeepCrm()
+    await captureWebsiteChatVisitor(depsFor(seed, { deepCrm }), payloadOf(seed))
+    assert.equal(deepCrm.callsTo('crm_note_add')[0]!.body,
+      `Accepted the terms at ${TERMS_URL} on ${CONSENT_AT.toISOString()} from ${FIRST_PAGE_URL}.`)
   })
 })
 
@@ -188,8 +224,115 @@ runDatabaseTest('a CRM identity who left the organisation or the team is refused
       assert.equal(line.event, 'website_chat.crm_capture.refused')
       assert.equal(line.reason, 'identity_lost')
       assert.equal(line.step, 'standing')
+      assert.equal(line.alerted, true)
+
+      // The widget says why and since when, and its managers are queued one alert for this transition.
+      const health = await crmIdentityHealth(seed)
+      assert.equal(health.crmIdentityProblem, 'identity_lost')
+      assert.ok(health.crmIdentityProblemAt)
+      assert.equal(health.crmIdentityHealthRevision, 1)
+      assert.deepEqual(health.alerts, [{
+        idempotencyKey: `clients-attention:website-chat-crm:${seed.endpointId}:1`,
+        payload: { reason: 'crm_identity_lost', endpointId: seed.endpointId, healthRevision: 1 },
+        maxAttempts: 12,
+      }])
+
+      // Until a manager takes the CRM identity over, a later capture asks nobody and alerts nobody again.
+      const later = await captureWebsiteChatVisitor(deps, payloadOf(seed))
+      assert.deepEqual(later, { outcome: 'skipped', reason: 'crm_identity_problem' })
+      assert.equal(deps.standingReads.length, 1, 'their standing is not read again')
+      assert.equal(deepCrm.calls.length, 0)
+      assert.equal((await crmIdentityHealth(seed)).alerts.length, 1)
     })
   }
+})
+
+runDatabaseTest('the channel\'s managers are told once, on the widget\'s page, and not after a take-over', async () => {
+  await withSeed({}, async (seed) => {
+    const manager = await seed.prisma.user.create({
+      data: { email: `wc-crm-manager-${seed.endpointId}@example.test`, displayName: 'Mia Manager' },
+    })
+    try {
+      await seed.prisma.organizationMember.create({
+        data: { organizationId: seed.organizationId, userId: manager.id, role: 'member' },
+      })
+      await seed.prisma.commsEndpointGrant.create({ data: {
+        endpointId: seed.endpointId, userId: manager.id, role: 'manager', grantedByUserId: seed.ownerId,
+      } })
+      await captureWebsiteChatVisitor(depsFor(seed, { deepCrm: fakeDeepCrm(), standing: 'left' }), payloadOf(seed))
+      const [job] = (await crmIdentityHealth(seed)).alerts
+      const payload = CommsAttentionAlertJobPayloadSchema.parse(job!.payload)
+
+      const written = await writeCommsAttentionAlerts(seed.prisma, payload)
+      assert.deepEqual(written?.cause.recipientUserIds, [manager.id], 'the managers, who can take it over')
+      assert.equal(written?.cause.path, `/comms/accounts/${seed.endpointId}`)
+      assert.equal(written?.written, 1)
+      const [row] = await seed.prisma.userAlert.findMany({ where: { organizationId: seed.organizationId } })
+      assert.equal(row?.kind, 'clients_attention')
+      assert.equal(row?.eventKey, `clients-attention:website-chat-crm:${seed.endpointId}:1`)
+      assert.equal(row?.commsEndpointId, seed.endpointId)
+      assert.equal(row?.commsConversationId, null)
+      assert.deepEqual(row?.metadata, { reason: 'crm_identity_lost' })
+      assert.equal((await writeCommsAttentionAlerts(seed.prisma, payload))?.written, 0, 'a retried job rings nobody twice')
+      // The lock screen hears that something stopped, never which website or whose name.
+      assert.deepEqual(buildCommsAttentionPush(written!.cause), {
+        title: "Website chat visitors aren't reaching your CRM",
+        body: 'Open it to see what needs doing.',
+        data: { url: `/comms/accounts/${seed.endpointId}` },
+        collapseId: `clients-attention:endpoint:${seed.endpointId}`,
+      })
+
+      // A manager took it over before the job ran: there is nothing to tell.
+      await seed.prisma.commsWebsiteChatWidget.update({
+        where: { endpointId: seed.endpointId },
+        data: { crmIdentityUserId: manager.id, crmIdentityProblem: null, crmIdentityProblemAt: null },
+      })
+      assert.equal(await writeCommsAttentionAlerts(seed.prisma, payload), null)
+    } finally {
+      await seed.prisma.userAlert.deleteMany({ where: { userId: manager.id } })
+      await seed.prisma.commsEndpointGrant.deleteMany({ where: { userId: manager.id } })
+      await seed.prisma.organizationMember.deleteMany({ where: { userId: manager.id } })
+      await seed.prisma.user.delete({ where: { id: manager.id } })
+    }
+  })
+})
+
+runDatabaseTest('a refusal that is not about the CRM identity raises nothing on the widget', async () => {
+  await withSeed({}, async (seed) => {
+    const deepCrm = fakeDeepCrm({ refuse: { tool: 'crm_record_create', code: 'POLICY_DENIED' } })
+    const outcome = await captureWebsiteChatVisitor(depsFor(seed, { deepCrm }), payloadOf(seed))
+    assert.equal(outcome.outcome, 'refused')
+    assert.equal(logged.at(-1)!.line.alerted, false)
+    const health = await crmIdentityHealth(seed)
+    assert.deepEqual([health.crmIdentityProblem, health.crmIdentityHealthRevision, health.alerts], [null, 0, []])
+  })
+  // An outage is retried by the queue and says nothing on the widget either.
+  await withSeed({}, async (seed) => {
+    await assert.rejects(captureWebsiteChatVisitor(
+      depsFor(seed, { deepCrm: fakeDeepCrm(), standing: 'unavailable' }), payloadOf(seed),
+    ))
+    assert.equal((await crmIdentityHealth(seed)).crmIdentityProblem, null)
+  })
+})
+
+runDatabaseTest('a refusal about a CRM identity the widget no longer names raises nothing', async () => {
+  await withSeed({}, async (seed) => {
+    // The widget stops naming the person (a take-over) between the capture reading it and recording its refusal.
+    const deps = depsFor(seed, { deepCrm: fakeDeepCrm(), standing: 'left' })
+    const takenOver: WebsiteChatCrmCaptureDeps = {
+      ...deps,
+      resolveEntitlements: async (...args: Parameters<typeof resolveLiveEntitlementDecision>) => {
+        await seed.prisma.commsWebsiteChatWidget.update({
+          where: { endpointId: seed.endpointId }, data: { crmIdentityUserId: null },
+        })
+        return deps.resolveEntitlements!(...args)
+      },
+    }
+    const outcome = await captureWebsiteChatVisitor(takenOver, payloadOf(seed))
+    assert.deepEqual(outcome, { outcome: 'refused', reason: 'identity_lost', code: null })
+    const health = await crmIdentityHealth(seed)
+    assert.deepEqual([health.crmIdentityProblem, health.alerts], [null, []], 'the refusal was about somebody else')
+  })
 })
 
 runDatabaseTest('UOA refusing to sign as the CRM identity is a refusal, not a retry', async () => {
@@ -202,6 +345,7 @@ runDatabaseTest('UOA refusing to sign as the CRM identity is a refusal, not a re
     assert.deepEqual(outcome, { outcome: 'refused', reason: 'identity_refused', code: null })
     assert.equal(deepCrm.calls.length, 0, 'nothing reaches DeepCRM unsigned')
     assert.equal(await capturedAt(seed), null)
+    assert.equal((await crmIdentityHealth(seed)).crmIdentityProblem, 'identity_refused')
   })
 })
 

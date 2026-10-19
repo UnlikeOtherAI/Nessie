@@ -185,3 +185,46 @@ runDatabaseTest('a conversation alert goes when somebody takes it over or resume
     assert.equal(await fixture.count(), 0)
   })
 })
+
+runDatabaseTest('a website chat\'s CRM identity alert surfaces while the problem stands, and goes on a take-over', async () => {
+  await withClientsChannel(async (fixture) => {
+    const { prisma, organizationId, managerId } = fixture
+    const project = await prisma.project.findFirstOrThrow({ where: { organizationId } })
+    const team = await prisma.team.findFirstOrThrow({ where: { projectId: project.id } })
+    const key = `wc_${randomUUID()}`
+    const web = await prisma.commsEndpoint.create({ data: {
+      organizationId, teamId: team.id, provider: 'web', externalAccountId: key, label: 'pristav.cz',
+      address: 'pristav.cz', status: 'active',
+      grants: { create: { userId: managerId, role: 'manager', grantedByUserId: managerId } },
+    } })
+    await prisma.commsWebsiteChatWidget.create({ data: {
+      endpointId: web.id, organizationId, teamId: team.id, key, appearance: {}, intake: {}, limits: {},
+      crmIdentityUserId: managerId, crmIdentityProblem: 'identity_lost', crmIdentityProblemAt: new Date(),
+      crmIdentityHealthRevision: 1,
+    } })
+    // The Facebook channel next to it is healthy: only the website chat needs anyone.
+    await prisma.commsEndpoint.update({ where: { id: fixture.endpointId }, data: { syncHealthCode: 'healthy' } })
+    await prisma.userAlert.create({ data: {
+      organizationId, userId: managerId, kind: 'clients_attention', commsEndpointId: web.id,
+      eventKey: `clients-attention:website-chat-crm:${web.id}:1`, metadata: { reason: 'crm_identity_lost' },
+    } })
+    assert.equal(await fixture.count(), 1)
+
+    // A manager took the CRM identity over: the problem is cleared, and the row stops surfacing.
+    await prisma.commsWebsiteChatWidget.update({
+      where: { endpointId: web.id }, data: { crmIdentityProblem: null, crmIdentityProblemAt: null },
+    })
+    assert.equal(await fixture.count(), 0, 'the take-over removes the attention without a delete')
+
+    // Another reason's row on the same channel never borrows this one's cause.
+    await prisma.commsWebsiteChatWidget.update({
+      where: { endpointId: web.id },
+      data: { crmIdentityProblem: 'identity_refused', crmIdentityProblemAt: new Date(), crmIdentityHealthRevision: 2 },
+    })
+    await prisma.userAlert.create({ data: {
+      organizationId, userId: managerId, kind: 'clients_attention', commsEndpointId: web.id,
+      eventKey: `clients-attention:endpoint:${web.id}:9`, metadata: { reason: 'channel_needs_reconnecting' },
+    } })
+    assert.equal(await fixture.count(), 1, 'only the CRM identity alert surfaces for its problem')
+  })
+})

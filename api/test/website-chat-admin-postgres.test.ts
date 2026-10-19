@@ -244,6 +244,54 @@ databaseTest('limits move the address and the send fence; a new key retires the 
   })
 })
 
+databaseTest('a manager takes over the CRM identity, which clears its problem; nobody else can', async () => {
+  await withWebsiteChatFixture(async (fixture) => {
+    const app = websiteChatApp(fixture, fixture.adminId)
+    const memberApp = websiteChatApp(fixture, fixture.memberId, ['member'])
+    try {
+      const endpointId = await createChat(app)
+      // The capture found the creator can no longer act for the team (the worker's claim, written here directly).
+      const since = new Date('2026-10-18T08:00:00.000Z')
+      await fixture.prisma.commsWebsiteChatWidget.update({
+        where: { endpointId },
+        data: { crmIdentityProblem: 'identity_lost', crmIdentityProblemAt: since, crmIdentityHealthRevision: 1 },
+      })
+      const read = WebsiteChatWidgetSchema.parse((await app.inject({ method: 'GET', url: widgetUrl(endpointId) }))
+        .json().data)
+      assert.deepEqual(read.crmIdentityProblem, { reason: 'identity_lost', since: since.toISOString() })
+      assert.deepEqual(read.crmIdentity, { userId: fixture.adminId, name: 'Website admin' })
+
+      const outsider = await memberApp.inject(send('POST', widgetUrl(endpointId, '/crm-identity'), {}))
+      assert.equal(outsider.statusCode, 404, 'somebody who does not manage the channel is told it does not exist')
+
+      await fixture.prisma.commsEndpointGrant.create({ data: {
+        endpointId, userId: fixture.memberId, role: 'manager', grantedByUserId: fixture.adminId,
+      } })
+      const taken = await memberApp.inject(send('POST', widgetUrl(endpointId, '/crm-identity'), {}))
+      assert.equal(taken.statusCode, 200, taken.body)
+      const widget = WebsiteChatWidgetSchema.parse(taken.json().data)
+      assert.deepEqual(widget.crmIdentity, { userId: fixture.memberId, name: 'Website member' })
+      assert.equal(widget.crmIdentityProblem, null)
+      assert.equal(widget.revision, read.revision + 1, 'an open page adopts the change')
+      const row = await fixture.prisma.commsWebsiteChatWidget.findUniqueOrThrow({ where: { endpointId } })
+      assert.deepEqual([row.crmIdentityProblem, row.crmIdentityProblemAt, row.crmIdentityHealthRevision],
+        [null, null, 1], 'the next problem is a new transition with a new alert')
+      const changes = await fixture.prisma.commsActivity.findMany({
+        where: { endpointId, kind: 'website_chat_changed' }, orderBy: { createdAt: 'asc' },
+      })
+      assert.deepEqual(changes.at(-1)?.detail, { changed: ['crmIdentity'] })
+      assert.equal(changes.at(-1)?.actorUserId, fixture.memberId)
+
+      await app.inject(send('DELETE', widgetUrl(endpointId), { remove: true }))
+      const removed = await app.inject(send('POST', widgetUrl(endpointId, '/crm-identity'), {}))
+      assert.deepEqual([removed.statusCode, removed.json().error.code], [409, 'CHANNEL_REMOVED'])
+    } finally {
+      await app.close()
+      await memberApp.close()
+    }
+  })
+})
+
 databaseTest('removing disconnects the channel, keeps the widget and refuses later writes', async () => {
   await withWebsiteChatFixture(async (fixture) => {
     const app = websiteChatApp(fixture, fixture.adminId)

@@ -238,6 +238,21 @@ const walkStates = async (h) => {
   await openPage(h, 'nofolders')
   await page.getByText('No folders yet').waitFor()
   await h.shot('page', 'no-folders')
+  // The person visitors are added to Records as left: the page says so, with the one way out.
+  await openPage(h, 'crm')
+  await page.getByTestId('website-chat-status').getByText("Visitors aren't reaching Records").waitFor()
+  const problem = page.getByTestId('website-chat-crm-problem')
+  await problem.getByText('Bram Nowak is no longer in this team').waitFor()
+  await problem.scrollIntoViewIfNeeded()
+  await h.shot('page', 'crm-identity-lost')
+  await problem.getByRole('button', { name: 'Add visitors as me' }).click()
+  await problem.waitFor({ state: 'detached' })
+  assert(fixture.posted('POST', `/website-chat/${webIds.endpoint}/crm-identity`).length === 1,
+    'the take-over was sent once')
+  await page.getByText('is added to Records as Alex Example').waitFor()
+  await page.getByTestId('website-chat-status').getByText('Live on nessie.works').waitFor()
+  await page.getByTestId('website-chat-intake').scrollIntoViewIfNeeded()
+  await h.shot('page', 'crm-identity-taken-over')
   await openPage(h, 'removed')
   await h.shot('page', 'removed')
 }

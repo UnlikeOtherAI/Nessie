@@ -56,6 +56,7 @@
     "clientsAgentHelpUnnamed": "{{agent}} ha bisogno di aiuto con un cliente",
     "clientsRepliesPaused": "Le risposte automatiche a {{customer}} sono in pausa",
     "clientsRepliesPausedUnnamed": "Le risposte automatiche a un cliente sono in pausa",
+    "clientsCrmIdentity": "I visitatori di {{channel}} non arrivano più alle Schede",
     "clientsAnAgent": "Un agente",
     "clientsProvider": {
       "facebook": "Facebook",

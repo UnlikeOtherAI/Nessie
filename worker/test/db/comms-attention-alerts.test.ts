@@ -89,7 +89,7 @@ const queuedReconnectJobs = async (
     },
   })
   const revision = (payload: CommsAttentionAlertJobPayload) =>
-    payload.reason === 'channel_needs_reconnecting' ? payload.healthRevision : payload.revision
+    'healthRevision' in payload ? payload.healthRevision : payload.revision
   return jobs
     .map((job) => CommsAttentionAlertJobPayloadSchema.parse(job.payload))
     .sort((left, right) => revision(left) - revision(right))

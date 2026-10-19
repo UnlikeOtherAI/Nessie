@@ -24,6 +24,7 @@ import {
   createWebsiteChat,
   removeWebsiteChat,
   rotateWebsiteChatKey,
+  takeOverWebsiteChatCrmIdentity,
 } from '../services/comms/website-chat/lifecycle.js'
 import { patchWebsiteChat } from '../services/comms/website-chat/patch.js'
 import { enableWebsiteChatSupport } from '../services/comms/website-chat/support.js'
@@ -36,8 +37,9 @@ import type { RouteDeps } from './types.js'
  * The admin side of a website chat (docs/plans/2026-10-16-website-chat/api.md
  * → Admin routes): an organisation owner or admin makes one in the selected
  * team; its channel's managers read, design, rekey, remove it, pick the folders
- * its agent answers from and turn on the team's Support agent. Anyone else is
- * told it does not exist. Every write is a same-origin JSON mutation.
+ * its agent answers from, turn on the team's Support agent and make themselves
+ * the person visitors are written to the CRM as. Anyone else is told it does
+ * not exist. Every write is a same-origin JSON mutation.
  */
 
 const ParamsSchema = z.object({ endpointId: z.string().uuid() }).strict()
@@ -152,6 +154,22 @@ export const registerCustomerCommsWebsiteChatRoutes = (app: FastifyInstance, dep
       const url = scriptUrl(request)
       const rotated = await rotateWebsiteChatKey(prisma, { ...actorIds(actor), endpointId: endpoint.id })
       return createApiResponse(WebsiteChatKeyRotationSchema.parse({ ...rotated, scriptUrl: url }))
+    } catch (error) {
+      return refuse(reply, error)
+    }
+  })
+
+  app.post('/api/comms/website-chat/:endpointId/crm-identity', async (request, reply) => {
+    const actor = person(request, reply)
+    if (!actor || !requireMailMutationRequest(request, reply, deps, { emptyBody: true })) return reply
+    const endpoint = await managed(actor, request, reply)
+    if (!endpoint) return reply
+    try {
+      await takeOverWebsiteChatCrmIdentity(prisma, { ...actorIds(actor), endpointId: endpoint.id })
+      const widget = await readWebsiteChatWidget(prisma, {
+        endpointId: endpoint.id, scriptUrl: scriptUrl(request), now: new Date(),
+      })
+      return widget ? createApiResponse(widget) : refuse(reply, websiteChatNotFound())
     } catch (error) {
       return refuse(reply, error)
     }

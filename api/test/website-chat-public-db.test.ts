@@ -297,11 +297,18 @@ dbTest('a first message is held to the form the page shows', async (t) => {
   await refused({ name: 'Jana', consentAcceptedAt, email: 'jana@example.test', company: 'Acme' }, 'VALIDATION_ERROR')
   await refused({ name: 'Jana', consentAcceptedAt, email: 'jana@example.test', message: 'x'.repeat(2001) },
     'VALIDATION_ERROR', 'body')
+  // Agreement to a sentence the team has since rewritten is not recorded: the widget asks again.
+  const stale = await f.start({ name: 'Jana', consentAcceptedAt, consentText: 'I agreed to the old terms.' })
+  assert.equal(stale.response.statusCode, 409)
+  assert.equal(stale.response.json().error.code, 'CONSENT_CHANGED')
   assert.equal(await f.prisma.commsConversation.count({ where: { organizationId: f.organizationId } }), 0)
 
-  const conversation = await f.started({ name: 'Jana', consentAcceptedAt, email: 'jana@example.test' })
+  const conversation = await f.started({
+    name: 'Jana', consentAcceptedAt, consentText: 'I agree.', email: 'jana@example.test',
+  })
   const visitor = await f.prisma.commsWebsiteChatVisitor.findFirstOrThrow({ where: { endpointId: f.endpointId } })
   assert.equal(visitor.consentUrl, `${PAGE}/terms`)
+  assert.equal(visitor.consentText, 'I agree.')
   assert.ok(visitor.consentAcceptedAt)
   assert.equal(conversation.messages.length, 1)
 

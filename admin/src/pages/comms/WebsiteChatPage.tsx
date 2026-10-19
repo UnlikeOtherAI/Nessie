@@ -88,6 +88,7 @@ export const WebsiteChatPageBody = ({ endpoint, fixture, widget }: {
   // What needs a person's attention wins over "all is well", and names the step that fixes it.
   const status = draft.limits.autoRepliesPaused ? { text: t('page.status.paused'), tone: 'warning' as const }
     : refused && domain ? { text: t('page.status.refused', { domain }), tone: 'warning' as const }
+    : widget.crmIdentityProblem ? { text: t('page.status.crmIdentity'), tone: 'warning' as const }
     : noFolders && live && domain ? { text: t('page.status.noFolders', { domain }), tone: 'warning' as const }
     : live && domain ? { text: t('page.status.live', { domain }), tone: 'success' as const }
     : { text: t('page.status.notLive'), tone: 'muted' as const }
@@ -136,7 +137,7 @@ export const WebsiteChatPageBody = ({ endpoint, fixture, widget }: {
           >
             <div className="grid min-w-0 gap-10">
               <WebsiteChatLookSection editor={editor} />
-              <WebsiteChatIntakeSection editor={editor} />
+              <WebsiteChatIntakeSection editor={editor} widget={widget} />
               <WebsiteChatAnswersSection editor={editor} endpoint={endpoint} />
               <WebsiteChatLimitsSection editor={editor} />
               <WebsiteChatInstallSection editor={editor} endpointId={endpoint.id} />

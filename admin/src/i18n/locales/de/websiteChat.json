@@ -9,7 +9,8 @@
       "paused": "Automatische Antworten pausiert · in Schritt 4 wieder einschalten",
       "removed": "Entfernt",
       "refused": "Live auf {{domain}} · eine Website wurde abgewiesen (Schritt 4)",
-      "noFolders": "Live auf {{domain}} · keine Ordner zum Antworten (Schritt 3)"
+      "noFolders": "Live auf {{domain}} · keine Ordner zum Antworten (Schritt 3)",
+      "crmIdentity": "Besucher landen nicht in den Kundendaten · in Schritt 2 beheben"
     },
     "removedBody": "Dieser Website-Chat wurde entfernt. Seine Unterhaltungen bleiben im Posteingang.",
     "openInbox": "Posteingang öffnen",
@@ -119,11 +120,20 @@
     "consentUrlHelp": "Optional. Wird als „Lesen“ angezeigt.",
     "consentUrlInvalid": "Geben Sie eine vollständige Adresse ein, die mit https:// beginnt.",
     "emailHelpAs": "Wer eine E-Mail-Adresse angibt, wird im Namen von {{name}} in die Kundendaten aufgenommen, mit der Unterhaltung im Verlauf.",
-    "emailHelpNoIdentity": "Die E-Mail-Adresse kommt mit der Unterhaltung in den Posteingang."
+    "emailHelpNoIdentity": "Die E-Mail-Adresse kommt mit der Unterhaltung in den Posteingang.",
+    "crmProblem": {
+      "identity_lost": "Seit {{date}} werden Besucher, die eine E-Mail-Adresse angeben, nicht in die Kundendaten aufgenommen, weil {{name}} nicht mehr in diesem Team ist. Ihre Unterhaltungen stehen weiter im Posteingang.",
+      "identity_refused": "Seit {{date}} werden Besucher, die eine E-Mail-Adresse angeben, nicht in die Kundendaten aufgenommen, weil das Konto von {{name}} nicht mehr in Ihrem CRM handeln kann. Ihre Unterhaltungen stehen weiter im Posteingang.",
+      "nobody": "Besucher, die eine E-Mail-Adresse angeben, werden nicht in die Kundendaten aufgenommen, weil niemand dafür eingetragen ist. Ihre Unterhaltungen stehen weiter im Posteingang."
+    },
+    "takeOverCrm": "In meinem Namen aufnehmen",
+    "takingOverCrm": "Wird umgestellt…",
+    "takeOverCrmError": "Das Umstellen hat nicht geklappt. Versuchen Sie es erneut."
   },
   "answers": {
     "title": "Wer antwortet",
     "lead": "Nachrichten landen im Posteingang von Klienten. Jeder mit Zugang kann dort antworten.",
+    "aiDisclosure": "Wenn ein Agent antwortet, sagt der Chat den Besuchern, dass sie mit einem KI-Assistenten schreiben und eine Person übernehmen kann.",
     "support": {
       "name": "Support",
       "providedBy": "Bereitgestellt von Nessie",
