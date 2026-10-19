@@ -92,11 +92,16 @@ restated there:
   day's spent) queues one job per widget, cause and day
   (`clients-attention:website-chat:<endpoint>:<paused|day-spent>:<date>`),
   for the first conversation it stops, so the people told hear it once; and a
-  website chat whose CRM identity can no longer act for the team goes to its
-  managers who are organisation owners or admins (who alone can take it
+  website chat whose CRM identity can no longer act for the team will go to
+  its managers who are organisation owners or admins (who alone can take it
   over), keyed `clients-attention:website-chat-crm:<id>:<crmIdentityHealthRevision>`,
   opening the widget's page, where **Add visitors as me** is the only
   recovery ([website chat](../plans/2026-10-16-website-chat/api.md#when-the-crm-identity-stops)).
+  That last cause is read — by the worker, the bell and the push — from the
+  release that records the problem on the widget, and nothing queues it until
+  the following one, because a build that predates its reason cannot read it
+  ([readers ship before writers](horizontal-scaling/overview.md)); until then
+  the widget's page and its status pill are where the stop shows.
   The row is
   shown while the recipient holds a grant on the channel, the channel is
   connected and the cause still stands, so a reconnect, a take-over or a

@@ -48,9 +48,10 @@ where this chapter is silent, that standard is the rule.
   `visitorId`, `tokenHash` (sha256 hex of the bearer; unique, so a token
   finds its one visitor by index — migration
   `20261016140200_comms_website_chat_visitor_token`), `name`, `email`,
-  `consentAcceptedAt`, `consentUrl`, `consentText` (the sentence beside the
-  tick box the visitor agreed to; an agreement recorded before 19 October
-  2026 has none), `firstPageUrl`, `crmCapturedAt`,
+  `consentAcceptedAt`, `consentUrl`, `consentText` (the widget's sentence
+  beside the tick box when the visitor agreed, which a start that names the
+  sentence it showed must match — see Starting; an agreement recorded before
+  19 October 2026 has none), `firstPageUrl`, `crmCapturedAt`,
   `createdAt`. A visitor's stream is `CommsStream` with `externalStreamId =
   visitorId`, `customerAddress = email ?? 'web:' + visitorId`,
   `customerDisplayName = name`; every conversation the visitor starts is
@@ -186,13 +187,21 @@ carries `consentAcceptedAt`. An email is required only where the page
 requires one and accepted whenever a visitor offers it: the widget also asks
 for one while nobody can answer, and who can answer may change between the
 page loading and the first message, so a visitor is never refused for the
-form they were shown. Agreement is recorded with the widget's live sentence;
-the widget sends the sentence it showed as `consentText`, and one that
+form they were shown. Agreement is recorded with the widget's live sentence.
+A start may name the sentence it showed as `consentText`, and one that
 differs from the live sentence — the team rewrote it after the page loaded —
 answers `409 CONSENT_CHANGED` (`field: consentText`) and writes nothing, so
 the widget fetches the config, shows the new sentence unticked and asks
-again. A start that names no sentence (a loader cached from before it sent
-one) is recorded with the live sentence. The email is trimmed and lower-cased. The ids the widget chooses
+again. A start that names no sentence is recorded with the live sentence.
+The API accepts `consentText` and the widget handles the `409` from this
+release, but the widget first sends the sentence in the next one: the
+start schema is strict, so the previous API build — still behind the same
+address while a deploy swaps replicas, and again after any rollback, while
+browsers hold the hour-cached loader — would refuse every agreeing start
+that named it ([readers ship before writers](../../standards/horizontal-scaling/overview.md)).
+Until then a team that rewrites the sentence while a page is open has the
+visitor recorded agreeing to the new sentence, as the terms address already
+is. The email is trimmed and lower-cased. The ids the widget chooses
 (`visitorId`, and a message's `clientId`) must be 8–64 url-safe characters,
 and `pageUrl` must be a page on the admitted origin — it is shown to the
 team, so a `javascript:` address or another website's page never reaches it
@@ -406,20 +415,34 @@ linked UnlikeOtherAI account to sign as) or `identity_refused`
 recorded on the widget by `claimWebsiteChatCrmIdentityProblem`
 (`@nessie/team-admin`): one conditional update that matches only while the
 widget still names that person and records no problem, writing the reason,
-the time and `crmIdentityHealthRevision + 1`, and in the same transaction
-one `comms.attention.alert` job `{ reason: 'crm_identity_lost', endpointId,
-healthRevision }` keyed `clients-attention:website-chat-crm:<endpoint>:<revision>`
-(twelve attempts, because the alert is the transition's only signal). A
-capture racing a take-over, or a second refused capture, writes nothing and
-alerts nobody. An outage writes nothing: it is retried.
+the time and `crmIdentityHealthRevision + 1`. A capture racing a take-over,
+or a second refused capture, writes nothing. An outage writes nothing: it is
+retried.
+
+**The managers' alert ships a release after its readers.** Its cause is a new
+`comms.attention.alert` job `{ reason: 'crm_identity_lost', endpointId,
+healthRevision }`, keyed `clients-attention:website-chat-crm:<endpoint>:<revision>`,
+and a new `clients_attention` reason on the bell row. Two builds overlap on
+one database, and the build before this one cannot read either: its worker's
+payload parse throws, and the queue puts a thrown job straight back with no
+delay, so its attempts are spent in a burst and the alert is lost; its bell
+has no arm for the row, so never shows it; and its admin bundle words such a
+row as paused automatic replies and links it to Clients. So this release
+ships every reader — the payload, the worker's cause, the push title,
+`visibleUserAlertWhere`, the bell summary, `AlertRow` and its link — and
+nothing queues the job. The next release queues it in the
+claim's transaction, with the queue's default attempts, and also from a
+capture that finds a problem already standing, under the same key, so a
+problem recorded before it shipped is told once too. Until then the stop
+shows on the widget's page and in its status pill.
 
 - **While the problem stands** every capture ends at once (`skipped:
   crm_identity_problem`): nobody is called, not even UnlikeOtherAI for the
   person's standing. Visitors who give an email meanwhile are in the Inbox
   and are linked from Customer details.
-- **Who is told:** `clients_attention` rows for the channel's managers who
-  are the organisation's active owners or admins — the people the page and
-  its take-over admit — opening the widget's page
+- **Who is told** (from the next release, above): `clients_attention` rows
+  for the channel's managers who are the organisation's active owners or
+  admins — the people the page and its take-over admit — opening the widget's page
   (`/comms/accounts/<endpoint>`), with the generic push "Website chat
   visitors aren't reaching your CRM" — no website, person or visitor named.
   The bell shows "Visitors on <channel> aren't being added to Records" while
@@ -617,8 +640,9 @@ team's Support agent and gives it `auto` ([support-agent.md](support-agent.md)).
   activity, the consent note quoting the sentence (and an older agreement
   without one), the link, the stamp, a second delivery that calls nothing;
   no CRM, a CRM identity who left, UOA refusing them and a policy refusal,
-  none retried; the CRM identity's problem recorded once with one alert,
-  later captures skipped, the managers' bell rows and generic push, nothing
+  none retried; the CRM identity's problem recorded once with no alert
+  queued yet, later captures skipped, the managers' bell rows and generic push
+  read from the payload the next release queues, nothing
   raised for a policy refusal, an outage or a refusal about somebody the
   widget no longer names; an outage retried; no log line with the visitor's
   email or name.
@@ -630,7 +654,7 @@ team's Support agent and gives it `auto` ([support-agent.md](support-agent.md)).
   `website-chat-channel-postgres.test.ts` and `website-chat-script.test.ts`
   (`test:website-chat-admin`): the admin routes (the CRM identity take-over
   among them), the `web` endpoint record, a person's reply and `chat.js`.
-- The bell's side of `crm_identity_lost`: `packages/db/test/clients-attention-visibility-postgres.test.ts`
+- The bell's side of `crm_identity_lost`, ahead of its writer: `packages/db/test/clients-attention-visibility-postgres.test.ts`
   (shown while the problem stands, gone on a take-over) and
   `api/test/clients-attention-alert-bell-db.test.ts` (the summary names the
   channel alone).
