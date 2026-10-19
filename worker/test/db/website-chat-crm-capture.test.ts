@@ -11,6 +11,7 @@ import {
 import { runDatabaseTest } from './support.js'
 import {
   CONSENT_AT,
+  CONSENT_TEXT,
   FIRST_PAGE_URL,
   fakeDeepCrm,
   MCP_URL,
@@ -106,8 +107,11 @@ runDatabaseTest('a visitor with an email becomes a DeepCRM person as the CRM ide
     })
     const note = deepCrm.callsTo('crm_note_add')[0]!
     assert.deepEqual(note.about, ['rec-created'])
-    assert.equal(note.body,
-      `Accepted the terms at ${TERMS_URL} on ${CONSENT_AT.toISOString()} from ${FIRST_PAGE_URL}.`)
+    // The words agreed to, quoted, so the note still says what they were after the team rewrites them.
+    assert.equal(note.body, [
+      `Accepted the terms at ${TERMS_URL} on ${CONSENT_AT.toISOString()} from ${FIRST_PAGE_URL}.`,
+      `The sentence they agreed to: "${CONSENT_TEXT}"`,
+    ].join('\n'))
 
     // Every call is the CRM identity's own, in the widget's UOA team; nobody else is ever signed as.
     assert.equal(deps.signer.calls.length, 6)
@@ -139,6 +143,15 @@ runDatabaseTest('a visitor with an email becomes a DeepCRM person as the CRM ide
     assert.deepEqual(again, { outcome: 'skipped', reason: 'already_captured' })
     assert.equal(deepCrm.calls.length, 6, 'a second delivery calls nothing')
     assert.equal(await seed.prisma.commsContactRecordLink.count({ where: { contactId: seed.contactId } }), 1)
+  })
+})
+
+runDatabaseTest('an agreement recorded before its sentence was kept says when and where, and quotes nothing', async () => {
+  await withSeed({ consent: 'without_sentence' }, async (seed) => {
+    const deepCrm = fakeDeepCrm()
+    await captureWebsiteChatVisitor(depsFor(seed, { deepCrm }), payloadOf(seed))
+    assert.equal(deepCrm.callsTo('crm_note_add')[0]!.body,
+      `Accepted the terms at ${TERMS_URL} on ${CONSENT_AT.toISOString()} from ${FIRST_PAGE_URL}.`)
   })
 })
 

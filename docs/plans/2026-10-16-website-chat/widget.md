@@ -64,7 +64,14 @@ why — never an alert, never a broken bubble.
 ## What it looks like
 
 Everything renders inside one host element with an open **shadow root**,
-so the page's CSS cannot reach the widget and the widget's cannot leak.
+so the page's CSS cannot reach the widget and the widget's cannot leak. The
+stylesheet is a constructed `CSSStyleSheet` the shadow root adopts
+(`render-shell.ts`), not a `<style>` element: a page whose
+Content-Security-Policy forbids inline styles refuses a `<style>` element
+and the widget falls apart over the page, while an adopted sheet is CSSOM,
+which the policy does not govern ([api.md → Threats](api.md#threats)). A
+browser without constructable stylesheets (Safari before 16.4) gets the same
+text as a `<style>` element.
 The host is `position: fixed` at the configured corner and `offset`, with
 a `z-index` of 2147483000. In `container` placement the host is
 `position: absolute` inside the given element.
@@ -100,6 +107,14 @@ opens scaling from the corner (0.96 → 1) and fading over 160 ms;
   "Answers right away" when an agent replies automatically; "Usually
   replies within a few minutes" when people do; "Leave a message and we'll
   get back to you" when `availability` is `leave_message`.
+- **AI disclosure**, directly under the header whenever an agent is
+  answering (before the first message when the config names an automatic
+  agent, then whenever the conversation's handling is `agent`): "You're
+  chatting with an AI assistant. A person from the team can take over." in
+  12 px on the team grey, wrapping rather than truncating, and named as the
+  panel's `aria-describedby`. It is the widget's own words in every
+  language and no setting hides it; a person taking over, or a panel taking
+  a message for later, removes it.
 - **Body** scrolls. It begins with the `welcome` text as the responder's
   first message. Consecutive message runs have a 12 px vertical gap. The
   visitor's messages sit right, on `accent`, white
@@ -114,9 +129,16 @@ opens scaling from the corner (0.96 → 1) and fading over 160 ms;
   tick box with its sentence and a "Read them" link when `url` is set,
   and the composer below it. Sending the first message submits the form
   with it; a required field left empty, a malformed email, or an unticked
-  required consent shows its one-line reason under the field and keeps
-  the message. After the first message the form is gone and the fields
-  are remembered for this conversation.
+  required consent shows its one-line reason under the field and keeps the
+  message. When the server answers `CONSENT_CHANGED` (the team rewrote the
+  sentence after the page loaded) the widget fetches the config, shows the
+  new sentence unticked with "The terms have changed. Please read them and
+  agree again.", and keeps the message and the other answers. The server
+  answers that only to a start that names the sentence it showed
+  (`consentText`), which the widget first sends in the release after this
+  one, once no API build that refuses the field is left
+  ([api.md → Starting](api.md#public-routes)). After the first message the
+  form is gone and the fields are remembered for this conversation.
 - **Composer**, 56 px at rest: a textarea that grows to five lines,
   Enter sends and Shift+Enter breaks a line, a round send button in
   `accent` at the right that is disabled while empty or sending. A
@@ -164,7 +186,10 @@ and captures the 390 px and 1280 px layouts.
 ## Memory in the browser
 
 `localStorage['nessie-chat:' + key]` holds `{ visitorId, conversationId,
-visitorToken, name, email, consentAcceptedAt }`. On mount the widget
+visitorToken, name, email, consentAcceptedAt, consentText }`. A remembered
+agreement ticks the next conversation's box only beside the same sentence.
+The page that hosts the widget can read all of it
+([api.md → Threats](api.md#threats)). On mount the widget
 resumes the conversation when there is one; a `resume` that answers
 `null` (closed and gone, or the token refused) clears it. Previews pass
 `storage: false` and remember nothing.
@@ -179,8 +204,14 @@ while the panel is open and 20 000 every 60 s while it is closed.
 ## Tests
 
 `pnpm --filter @nessie/website-chat test` (node, `tsx`): the state
-reducer (form → chat → handover → resolved, and the unread dot), the
-demo transport's script, the API transport's request shapes against a
-fake `fetch`, the words table, the loader's double-mount guard, and the
-contrast rule. Rendering is proved by the admin fixture and the landing
-page pictures, not by a DOM test.
+reducer (form → chat → handover → resolved, the unread dot, a form sent
+back), who the panel says is answering (the AI disclosure's cases), what
+the browser remembers of an agreement, the demo transport's script, the API
+transport's request shapes against a fake `fetch`, the words table, the
+loader's double-mount guard, and the contrast rule. Rendering is proved by
+the admin fixture and the landing page pictures (`web/e2e/website-chat.mjs`
+also asserts the disclosure in each state), not by a DOM test.
+`pnpm --filter @nessie/website-chat check:csp` builds `chat.js` and loads it
+in headless Chromium on a page with `style-src 'self'` and no
+`'unsafe-inline'`, failing on any violation or an unstyled bubble; it is a
+local check, never part of CI.

@@ -114,7 +114,7 @@ export const WebsiteChatAnswersSection = ({ editor, endpoint }: {
   }
   return (
     <SetupStep done={responder !== null} number={3} testId="website-chat-answers" title={t('answers.title')}>
-      <p className="text-sm text-[color:var(--tx2)]">{t('answers.lead')}</p>
+      <p className="text-sm text-[color:var(--tx2)]">{t('answers.lead')} {t('answers.aiDisclosure')}</p>
       {endpoint.canManage ? <ChannelPeopleSection endpointId={endpoint.id} provider={endpoint.provider} /> : null}
       {offerSupport ? (
         <div className="flex flex-wrap items-center gap-3 rounded-lg border border-[color:var(--sep)] p-3"

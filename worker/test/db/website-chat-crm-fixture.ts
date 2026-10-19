@@ -18,6 +18,7 @@ export const MCP_URL = 'https://api.deepcrm.live/mcp'
 export const FIRST_PAGE_URL = 'https://www.harbour-books.example/pricing?campaign=autumn'
 export const TERMS_URL = 'https://www.harbour-books.example/terms'
 export const CONSENT_AT = new Date('2026-10-16T09:30:00.000Z')
+export const CONSENT_TEXT = 'I agree that Harbour Books keeps my email to answer me.'
 
 export type CaptureSeed = {
   prisma: PrismaClient
@@ -38,7 +39,8 @@ export type CaptureSeed = {
 export const seedVisitor = async (input: {
   crm?: 'deepcrm' | null
   name?: string | null
-  consent?: boolean
+  /** `without_sentence`: an agreement recorded before the sentence was kept with it. */
+  consent?: boolean | 'without_sentence'
 }): Promise<CaptureSeed & { cleanup: () => Promise<void> }> => {
   const prisma = new PrismaClient()
   const suffix = randomUUID()
@@ -82,6 +84,7 @@ export const seedVisitor = async (input: {
       endpointId: endpoint.id, visitorId, tokenHash: 'not-a-real-hash', name, email,
       firstPageUrl: FIRST_PAGE_URL,
       ...(input.consent ? { consentAcceptedAt: CONSENT_AT, consentUrl: TERMS_URL } : {}),
+      ...(input.consent === true ? { consentText: CONSENT_TEXT } : {}),
     } })
     const contact = await prisma.commsContact.create({ data: { organizationId: organization.id, teamId: team.id } })
     const now = new Date()

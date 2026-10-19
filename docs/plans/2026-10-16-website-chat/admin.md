@@ -103,7 +103,10 @@ Rows in one `SettingsGroup`:
 ### Step 3 — Who answers
 
 - One line: "Messages land in the Clients Inbox. Anyone with access can
-  reply there." Then the channel's existing **Who can answer** section
+  reply there. When an agent answers, the chat tells visitors they're
+  talking to an AI assistant and that a person can take over." — the second
+  sentence so a manager knows the widget says it whatever the welcome says.
+  Then the channel's existing **Who can answer** section
   (people and roles) and **Agents** section (add an agent with a role),
   reused as they are.
 - While the channel has no agent in Drafts or Replies automatically, a
@@ -152,6 +155,9 @@ Rows in one `SettingsGroup`:
   or "Live on nessie.works · last seen 2 minutes ago."
 - **If your site has a Content-Security-Policy** (`Disclosure`): the two
   directives to allow (`script-src` and `connect-src` for the API origin).
+  `style-src` is not needed: the widget adopts its stylesheet rather than
+  adding a `<style>` element, proved under `style-src 'self'`
+  ([api.md → Threats](api.md#threats)).
 - **Key** (`Disclosure`, "Advanced"): the key, and **Get a new key**,
   which asks first ("Pages with the old snippet stop showing the chat
   until you update them.") and then rotates it.

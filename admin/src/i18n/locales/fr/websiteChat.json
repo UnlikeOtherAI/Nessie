@@ -124,6 +124,7 @@
   "answers": {
     "title": "Qui répond",
     "lead": "Les messages arrivent dans la boîte de réception de Clients. Toute personne qui y a accès peut y répondre.",
+    "aiDisclosure": "Quand un agent répond, le chat indique aux visiteurs qu'ils échangent avec un assistant IA et qu'une personne peut prendre le relais.",
     "support": {
       "name": "Support",
       "providedBy": "Fourni par Nessie",

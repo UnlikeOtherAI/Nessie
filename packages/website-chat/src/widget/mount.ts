@@ -1,11 +1,16 @@
-import type { WebsiteChatAvailability, WebsiteChatEvent, WebsiteChatStartInput } from '@nessie/schemas'
+import type {
+  WebsiteChatAvailability,
+  WebsiteChatEvent,
+  WebsiteChatPublicConfig,
+  WebsiteChatStartInput,
+} from '@nessie/schemas'
 import type { WebsiteChatHandle, WebsiteChatMountOptions, WebsiteChatWidgetEvent } from '../index.js'
 import { createContext, type RenderContext } from './context.js'
 import { createMemory, randomId } from './memory.js'
 import { createPoller, isConversationGone } from './poller.js'
 import { previewState } from './preview.js'
 import { validateIntake } from './render-intake.js'
-import { buildPanel, statusLine, type PanelView } from './render-panel.js'
+import { buildPanel, DISCLOSURE_ID, shownHandling, statusLine, type PanelView } from './render-panel.js'
 import { applyAppearance, createShell, renderBubble } from './render-shell.js'
 import { renderTimeline } from './render-timeline.js'
 import { initialState, reduce, type WidgetAction, type WidgetState } from './state.js'
@@ -47,6 +52,11 @@ export const mountWebsiteChat = (options: WebsiteChatMountOptions): WebsiteChatH
     const offline = state.availability === 'leave_message'
     const form = state.stage === 'form'
     view.status.textContent = statusLine(ctx, state)
+    // Whenever an agent answers, the visitor is told it is an AI and that a person can take over.
+    const agentAnswers = shownHandling(ctx, state) === 'agent'
+    view.disclosure.hidden = !agentAnswers
+    if (agentAnswers) shell.panel.setAttribute('aria-describedby', DISCLOSURE_ID)
+    else shell.panel.removeAttribute('aria-describedby')
     view.intake.setEmailRequired(offline)
     view.intake.card.hidden = !(form && view.intake.asksAnything(offline))
     view.ending.hidden = !(form && offline)
@@ -139,7 +149,11 @@ export const mountWebsiteChat = (options: WebsiteChatMountOptions): WebsiteChatH
     const email = values.email.trim()
     if (name) input.name = name
     if (email) input.email = email
-    if (ctx.config.intake.consent.required && values.consent) input.consentAcceptedAt = new Date().toISOString()
+    // The words beside the tick box, remembered so a later form is ticked only
+    // beside the same words. The start names them from the next release: the
+    // API build this one overlaps during a deploy refuses a field it lacks.
+    const agreedTo = ctx.config.intake.consent.required && values.consent ? ctx.config.intake.consent.text : null
+    if (agreedTo !== null) input.consentAcceptedAt = new Date().toISOString()
     dispatch({ type: 'sending' })
     try {
       const conversation = await transport.start(input)
@@ -150,6 +164,7 @@ export const mountWebsiteChat = (options: WebsiteChatMountOptions): WebsiteChatH
         name: input.name ?? null,
         email: input.email ?? null,
         consentAcceptedAt: input.consentAcceptedAt ?? null,
+        consentText: agreedTo,
       })
       view.composer.clear()
       dispatch({ type: 'conversation', conversation })
@@ -157,9 +172,36 @@ export const mountWebsiteChat = (options: WebsiteChatMountOptions): WebsiteChatH
       watch()
     } catch (detail) {
       if (destroyed) return
-      dispatch({ type: 'sendFailed' })
       emit({ type: 'error', detail })
+      if (detail instanceof Error && detail.message === 'CONSENT_CHANGED') {
+        await askConsentAgain()
+        return
+      }
+      dispatch({ type: 'sendFailed' })
     }
+  }
+
+  /**
+   * The team rewrote the agreement sentence after this page loaded: the
+   * widget fetches the config, shows the new sentence unticked with a line
+   * saying why, and keeps the message and the other answers.
+   */
+  const askConsentAgain = async (): Promise<void> => {
+    let config: WebsiteChatPublicConfig
+    try {
+      config = await transport.config()
+    } catch (detail) {
+      if (!destroyed) {
+        emit({ type: 'error', detail })
+        dispatch({ type: 'sendFailed' })
+      }
+      return
+    }
+    if (destroyed || !view) return
+    applyConfig(config)
+    view.intake.fill({ ...view.intake.values(), consent: false })
+    view.intake.showErrors({ consent: ctx.words.consentChanged })
+    dispatch({ type: 'askAgain' })
   }
 
   const sendMessage = async (text: string): Promise<void> => {
@@ -210,7 +252,8 @@ export const mountWebsiteChat = (options: WebsiteChatMountOptions): WebsiteChatH
     view.intake.fill(carried?.intake ?? {
       name: remembered.name ?? '',
       email: remembered.email ?? '',
-      consent: Boolean(remembered.consentAcceptedAt),
+      // An earlier agreement ticks the box only beside the same sentence.
+      consent: Boolean(remembered.consentAcceptedAt) && remembered.consentText === ctx.config.intake.consent.text,
     })
     if (carried) view.composer.setValue(carried.draft)
     if (focused) shell.shadow.getElementById(focused)?.focus({ preventScroll: true })
@@ -240,6 +283,17 @@ export const mountWebsiteChat = (options: WebsiteChatMountOptions): WebsiteChatH
     closePanel()
   })
 
+  /** Re-renders with a new config, carrying the form's answers and the draft over. */
+  const applyConfig = (config: WebsiteChatPublicConfig): void => {
+    ctx = createContext(doc, config, options.language)
+    applyAppearance(shell, config.appearance)
+    renderBubble(shell, doc, config.appearance)
+    build()
+    // A rebuilt panel starts empty; the conversation it held is drawn again from the state.
+    sync(null)
+    dispatch({ type: 'availability', availability: availabilityOverride ?? config.availability })
+  }
+
   applyAppearance(shell, ctx.config.appearance)
   renderBubble(shell, doc, ctx.config.appearance)
   build()
@@ -250,15 +304,7 @@ export const mountWebsiteChat = (options: WebsiteChatMountOptions): WebsiteChatH
   return {
     open: openPanel,
     close: closePanel,
-    update: (config) => {
-      ctx = createContext(doc, config, options.language)
-      applyAppearance(shell, config.appearance)
-      renderBubble(shell, doc, config.appearance)
-      build()
-      // A rebuilt panel starts empty; the conversation it held is drawn again from the state.
-      sync(null)
-      dispatch({ type: 'availability', availability: availabilityOverride ?? config.availability })
-    },
+    update: applyConfig,
     show: (preview) => {
       availabilityOverride = preview === 'offline' ? 'leave_message' : null
       dispatch({ type: 'replace', state: previewState(preview, ctx.config.availability, Date.now()) })

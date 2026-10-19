@@ -43,7 +43,11 @@ where this chapter is silent, that standard is the rule.
   `visitorId`, `tokenHash` (sha256 hex of the bearer; unique, so a token
   finds its one visitor by index — migration
   `20261016140200_comms_website_chat_visitor_token`), `name`, `email`,
-  `consentAcceptedAt`, `consentUrl`, `firstPageUrl`, `crmCapturedAt`,
+  `consentAcceptedAt`, `consentUrl`, `consentText` (the widget's sentence
+  beside the tick box when the visitor agreed, which a start that names the
+  sentence it showed must match — see Starting; an agreement recorded before
+  19 October 2026 has none; migration
+  `20261019100000_website_chat_consent_text`), `firstPageUrl`, `crmCapturedAt`,
   `createdAt`. A visitor's stream is `CommsStream` with `externalStreamId =
   visitorId`, `customerAddress = email ?? 'web:' + visitorId`,
   `customerDisplayName = name`; every conversation the visitor starts is
@@ -176,7 +180,21 @@ carries `consentAcceptedAt`. An email is required only where the page
 requires one and accepted whenever a visitor offers it: the widget also asks
 for one while nobody can answer, and who can answer may change between the
 page loading and the first message, so a visitor is never refused for the
-form they were shown. The email is trimmed and lower-cased. The ids the widget chooses
+form they were shown. Agreement is recorded with the widget's live sentence.
+A start may name the sentence it showed as `consentText`, and one that
+differs from the live sentence — the team rewrote it after the page loaded —
+answers `409 CONSENT_CHANGED` (`field: consentText`) and writes nothing, so
+the widget fetches the config, shows the new sentence unticked and asks
+again. A start that names no sentence is recorded with the live sentence.
+The API accepts `consentText` and the widget handles the `409` from this
+release, but the widget first sends the sentence in the next one: the
+start schema is strict, so the previous API build — still behind the same
+address while a deploy swaps replicas, and again after any rollback, while
+browsers hold the hour-cached loader — would refuse every agreeing start
+that named it ([readers ship before writers](../../standards/horizontal-scaling/overview.md)).
+Until then a team that rewrites the sentence while a page is open has the
+visitor recorded agreeing to the new sentence, as the terms address already
+is. The email is trimmed and lower-cased. The ids the widget chooses
 (`visitorId`, and a message's `clientId`) must be 8–64 url-safe characters,
 and `pageUrl` must be a page on the admitted origin — it is shown to the
 team, so a `javascript:` address or another website's page never reaches it
@@ -285,8 +303,9 @@ nothing: not a visitor's new token, not a sighting.
    without it, and a known email is never replaced: a start carries no proof
    of who sent it (the widget forgets its token when a conversation ends), so
    whoever learns a visitor id cannot point that contact or the CRM capture
-   at another address; consent is recorded as the server's own time and the terms
-   URL the widget linked to then, and only where the widget asks for it.
+   at another address; consent is recorded as the server's own time, the
+   sentence the visitor agreed to and the terms URL the widget linked to
+   then, and only where the widget asks for it.
    **Message**: the visitor row and the conversation's link to the
    visitor's stream are re-read (`NOT_FOUND`), and a `clientId` already
    stored on the stream answers that message (`replayed`, nothing written) or
@@ -346,7 +365,9 @@ the Clients customer facade — `customerProviderForAuthority` in
   `firstPageUrl`>", at the conversation's start, with `external_ref` = the
   conversation id.
 - When the terms were accepted, a note: "Accepted the terms at
-  <`consentUrl`> on <time> from <`firstPageUrl`>."
+  <`consentUrl`> on <time> from <`firstPageUrl`>." and, on a second line,
+  `The sentence they agreed to: "<consentText>"`, so the record still says
+  what was agreed to after the team rewrites the sentence.
 - The visitor's contact (the `web` identity's) linked to the record through
   the shared link writer in `@nessie/team-admin`
   (`contactRecordLinkStanding`, `createContactRecordLink`), which the API's
@@ -551,10 +572,11 @@ team's Support agent and gives it `auto` ([support-agent.md](support-agent.md)).
 - `worker/test/db/website-chat-crm-capture.test.ts` (`test:website-chat-crm`,
   built): the capture with a fake DeepCRM that records every call — the
   person created with `source: inbound` or an existing one reused, the
-  activity, the consent note, the link, the stamp, a second delivery that
-  calls nothing; no CRM, a CRM identity who left, UOA refusing them and a
-  policy refusal, none retried; an outage retried; no log line with the
-  visitor's email or name.
+  activity, the consent note quoting the sentence (and an older agreement
+  without one), the link, the stamp, a second delivery that calls nothing;
+  no CRM, a CRM identity who left, UOA refusing them and a policy refusal,
+  none retried; an outage retried; no log line with the visitor's email or
+  name.
 - `worker/test/website-chat-run.test.ts` and
   `worker/test/db/website-chat-wake.test.ts` (`test:website-chat-agent`): the
   run setup's toolset and kickoff, the fenced reads, a wake through the real
@@ -563,3 +585,53 @@ team's Support agent and gives it `auto` ([support-agent.md](support-agent.md)).
   `website-chat-channel-postgres.test.ts` and `website-chat-script.test.ts`
   (`test:website-chat-admin`): the admin routes, the `web` endpoint record, a
   person's reply and `chat.js`.
+
+## Threats
+
+What the design does and does not protect against. Each line names what
+holds, so nobody relies on a lock that is not there.
+
+- **The host page can read the visitor's token and email.** The widget
+  keeps `{ visitorId, conversationId, visitorToken, name, email,
+  consentAcceptedAt, consentText }` in the page's own `localStorage`
+  (`nessie-chat:<key>`), and its shadow root is open. Any script the website
+  runs — its own, or one it was tricked into running — can read them and,
+  with the token, read and write that visitor's conversations on this
+  widget. The website owns that browser storage; a website that cannot
+  trust its own scripts cannot protect its visitors from them, and the
+  widget does not try. What limits it: a token names one visitor on one
+  widget, a new conversation replaces it, and it reaches only that
+  visitor's conversations, never the team's.
+- **`Origin` is a browser's lock, not a server's.** Allowed domains decide
+  which websites' pages can load the chat, because a browser sets `Origin`
+  and a page cannot forge it. A script or server outside a browser can send
+  any `Origin`, so for such a caller the key and an allowed hostname are
+  enough to load the config and start conversations. What bounds it is what
+  bounds everyone: the fixed limits per address and per conversation, the
+  three open conversations per visitor, the widget's automatic replies per
+  day and its pause, the Clients per-conversation caps, the API-wide
+  per-address limit, and the public-run boundary below. Rotating the key
+  retires every copy of it.
+- **A strict Content-Security-Policy.** The widget's stylesheet is a
+  constructed sheet the shadow root adopts (CSSOM), not a `<style>`
+  element, so a site whose `style-src` forbids inline styles still draws it;
+  only the API origin in `script-src` and `connect-src` is needed, which is
+  what the install step says. Proved in headless Chromium with `style-src
+  'self'`: a `<style>` element is refused (`style-src-elem`) and the widget
+  falls apart over the page, while the adopted sheet draws it with no
+  violation (`pnpm --filter @nessie/website-chat check:csp`). A browser
+  without constructable stylesheets (Safari before 16.4) gets the same text
+  as a `<style>` element, which such a policy refuses.
+- **Prompt injection through a visitor's message.** Anyone can write to a
+  website, and a visitor's words reach a model. That is contained by what
+  the run can touch, not by judging the words: a visitor's wake holds only
+  `clients_read`, `clients_reply`, `clients_handover` and the knowledge
+  reads fenced to the folders the page lists; no connector, machine,
+  browser, memory or other team folder is ever built for it; internal notes
+  are left out of what it reads; and its kickoff says nothing a visitor
+  claims about themselves is verified ([The public-run boundary](#the-public-run-boundary)).
+  The worst a visitor can talk an agent into is repeating what those
+  folders already say to the public, or handing the conversation over. The
+  CRM suggestion review that reads messages runs only where the team has a
+  CRM, and the CRM capture writes a visitor's own name and email, never
+  their words.

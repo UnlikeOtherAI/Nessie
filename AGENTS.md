@@ -641,8 +641,8 @@ when one changes, the same turn updates it, not this section.
   public run may touch.** The bubble a team puts on its own site is one more
   `web` endpoint designed on a page of its own; a visitor's wake holds only
   the Clients reply tools and reads only the folders the page names, whatever
-  the agent's own access says, and the key is public while Allowed websites
-  is the lock. Read [`docs/plans/2026-10-16-website-chat/overview.md`](docs/plans/2026-10-16-website-chat/overview.md)
+  the agent's own access says; the key is public, Allowed websites locks
+  browsers only, and the limits bound every other caller. Read [`docs/plans/2026-10-16-website-chat/overview.md`](docs/plans/2026-10-16-website-chat/overview.md)
   before writing code here.
 - **Clients sender identities use one typed assignment flow per address or number.**
   Read [contact identities](docs/standards/comms-contacts.md),
