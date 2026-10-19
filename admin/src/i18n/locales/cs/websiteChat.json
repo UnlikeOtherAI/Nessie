@@ -9,8 +9,7 @@
       "paused": "Automatické odpovědi pozastaveny · zapněte je znovu v kroku 4",
       "removed": "Odebráno",
       "refused": "Živě na {{domain}} · jeden web byl odmítnut (krok 4)",
-      "noFolders": "Živě na {{domain}} · žádné složky, ze kterých odpovídat (krok 3)",
-      "crmIdentity": "Návštěvníci se nepřidávají do Záznamů · opravte to v kroku 2"
+      "noFolders": "Živě na {{domain}} · žádné složky, ze kterých odpovídat (krok 3)"
     },
     "removedBody": "Tento webový chat byl odebrán. Jeho konverzace zůstávají ve Schránce.",
     "openInbox": "Otevřít Schránku",
@@ -120,15 +119,7 @@
     "consentUrlHelp": "Volitelné. Zobrazí se jako „Přečíst“.",
     "consentUrlInvalid": "Zadejte úplnou adresu začínající https://.",
     "emailHelpAs": "Návštěvník, který zadá e-mail, se přidá do Záznamů jménem {{name}} i s konverzací na své časové ose.",
-    "emailHelpNoIdentity": "Jeho e-mail přijde s konverzací do Schránky.",
-    "crmProblem": {
-      "identity_lost": "Od {{date}} se návštěvníci, kteří zadají e-mail, nepřidávají do Záznamů, protože {{name}} už není v tomto týmu. Jejich konverzace jsou dál ve Schránce.",
-      "identity_refused": "Od {{date}} se návštěvníci, kteří zadají e-mail, nepřidávají do Záznamů, protože účet uživatele {{name}} už nemůže pracovat ve vašem CRM. Jejich konverzace jsou dál ve Schránce.",
-      "nobody": "Návštěvníci, kteří zadají e-mail, se nepřidávají do Záznamů, protože není nastavené, kdo je má přidávat. Jejich konverzace jsou dál ve Schránce."
-    },
-    "takeOverCrm": "Přidávat je mým jménem",
-    "takingOverCrm": "Přepínám…",
-    "takeOverCrmError": "Přepnutí se nepovedlo. Zkuste to znovu."
+    "emailHelpNoIdentity": "Jeho e-mail přijde s konverzací do Schránky."
   },
   "answers": {
     "title": "Kdo odpovídá",

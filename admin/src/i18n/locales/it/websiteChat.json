@@ -9,8 +9,7 @@
       "paused": "Risposte automatiche in pausa · riattivale nel passo 4",
       "removed": "Rimossa",
       "refused": "Attivo su {{domain}} · un sito è stato rifiutato (passo 4)",
-      "noFolders": "Attivo su {{domain}} · nessuna cartella da cui rispondere (passo 3)",
-      "crmIdentity": "I visitatori non arrivano alle Schede · risolvi nel passo 2"
+      "noFolders": "Attivo su {{domain}} · nessuna cartella da cui rispondere (passo 3)"
     },
     "removedBody": "Questa chat del sito è stata rimossa. Le sue conversazioni restano nella posta in arrivo.",
     "openInbox": "Apri la posta in arrivo",
@@ -120,15 +119,7 @@
     "consentUrlHelp": "Facoltativo. Mostrato come «Leggili».",
     "consentUrlInvalid": "Inserisci un indirizzo completo che inizi con https://.",
     "emailHelpAs": "Un visitatore che lascia l'email viene aggiunto alle Schede a nome di {{name}}, con la conversazione nella sua cronologia.",
-    "emailHelpNoIdentity": "La sua email arriva con la conversazione nella posta in arrivo.",
-    "crmProblem": {
-      "identity_lost": "Dal {{date}} i visitatori che lasciano l'email non vengono aggiunti alle Schede, perché {{name}} non fa più parte di questo team. Le loro conversazioni restano nella posta in arrivo.",
-      "identity_refused": "Dal {{date}} i visitatori che lasciano l'email non vengono aggiunti alle Schede, perché l'account di {{name}} non può più agire nel tuo CRM. Le loro conversazioni restano nella posta in arrivo.",
-      "nobody": "I visitatori che lasciano l'email non vengono aggiunti alle Schede, perché nessuno è indicato per aggiungerli. Le loro conversazioni restano nella posta in arrivo."
-    },
-    "takeOverCrm": "Aggiungili a nome mio",
-    "takingOverCrm": "Cambio in corso…",
-    "takeOverCrmError": "Il cambio non è riuscito. Riprova."
+    "emailHelpNoIdentity": "La sua email arriva con la conversazione nella posta in arrivo."
   },
   "answers": {
     "title": "Chi risponde",

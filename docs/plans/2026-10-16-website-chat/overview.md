@@ -4,10 +4,10 @@ Status: built, 17 October 2026. The admin page, the widget, its place on the
 Nessie landing page, the shared contract and the server side — the `web`
 channel, the admin and public routes, intake, replies, the public-run
 boundary, the Support template and the CRM capture — are built to this plan.
-Revised 19 October 2026: the AI disclosure (decision 9), the CRM capture
-saying when it stops (decision 7), the agreement's words kept with it, the
-stylesheet a strict Content-Security-Policy allows, and what the domain list
-does and does not lock (decision 4; [api.md → Threats](api.md#threats)).
+Revised 19 October 2026: the AI disclosure (decision 9), the agreement's
+words kept with it, the stylesheet a strict Content-Security-Policy allows,
+and what the domain list does and does not lock (decision 4; [api.md →
+Threats](api.md#threats)).
 What is left is under "Not built" and "Going live on nessie.works".
 
 Ondrej asked for: a configurable chat bubble (colours, mark, shape,
@@ -105,13 +105,10 @@ Records, so the Inbox names them and the CRM knows how they arrived.
    with the terms URL, the time and, quoted, the sentence beside the tick
    box. A first-class consent object in DeepCRM
    (purpose, text version, evidence) is the right long-term home for the
-   agreement and is listed under "Not built". When the CRM identity can no
-   longer act for the team (they left it, or UnlikeOtherAI refuses to let
-   them act), the capture stops and says so: the widget records why and
-   since when, its page shows the problem with **Add visitors as me**, its
-   owner and admin managers are told once (from the next release; see "Not
-   built"), and only that press — never a sign-in — clears it
-   ([capability health alerts](../../standards/capability-health-alerts.md)).
+   agreement and is listed under "Not built". This decision is being
+   replaced: a visitor is never to be written as a person, but as the data
+   subject, the way the signup and contact forms write a submitter; see
+   "Not built".
 8. **No empty conversations.** The visitor's first message starts the
    conversation; the pre-chat form, when there is one, submits with it.
 9. **A visitor is always told when an AI answers.** Whenever an agent is
@@ -127,7 +124,7 @@ Records, so the Inbox names them and the CRM knows how they arrived.
 | Person | Where | What |
 | --- | --- | --- |
 | Organisation owner or admin | Admin › Clients › Channels › Add channel › **Website chat** | Creates the widget (name, first domain), lands on its page |
-| Channel manager | the widget's page (`/comms/accounts/:id`, a `web` endpoint) | Designs the bubble with a live preview, sets the visitor's first screen, adds people and an agent, picks the folders, sets domains and limits, copies the snippet or the AI instructions, sees where it is live; told when visitors stop reaching Records, and takes the CRM identity over there |
+| Channel manager | the widget's page (`/comms/accounts/:id`, a `web` endpoint) | Designs the bubble with a live preview, sets the visitor's first screen, adds people and an agent, picks the folders, sets domains and limits, copies the snippet or the AI instructions, sees where it is live |
 | Responder | Clients › Inbox | A web conversation like any other, named by the visitor's name, else "Website visitor"; the page they wrote from in Customer details |
 | Everyone on the team | Clients › Dashboard, the setup guide, the menu's Accounts | Once Nessie has seen the code load on an allowed website, the channel counts as a Clients channel: the guide's step 1 is done and the menu lists it with the speech-bubble mark. Until then the guide's step 1 names it as waiting for its code, with Finish setting up |
 | A visitor | the team's website | The bubble, the panel, their conversation, resumed on reload in the same browser |
@@ -149,13 +146,11 @@ Records, so the Inbox names them and the CRM knows how they arrived.
   joins the Clients menu and the setup guide's first step only once its code
   has loaded on an allowed website. [admin.md](admin.md).
 - Server: the widget, visitor and event tables; the admin routes, the
-  Support route, the CRM identity take-over and the public routes under
-  `/api/widget/v1/`; intake into the Clients store and the agent wake;
-  `sendCommsWebReply` for a person's and an agent's reply; the public-run
-  boundary in the worker; the CRM capture as the widget's CRM identity, the
-  problem it records on the widget when that person can no longer act, and
-  every reader of that problem's `crm_identity_lost` alert.
-  [api.md](api.md), [support-agent.md](support-agent.md).
+  Support route and the public routes under `/api/widget/v1/`; intake into
+  the Clients store and the agent wake; `sendCommsWebReply` for a person's
+  and an agent's reply; the public-run boundary in the worker; the CRM
+  capture as the widget's CRM identity. [api.md](api.md),
+  [support-agent.md](support-agent.md).
 - Landing page (`web/`): the widget mounted on nessie.works in the bottom
   right, in demo mode for the pictures (`?chat=demo`) and in live mode once
   `VITE_NESSIE_CHAT_KEY` is set.
@@ -175,18 +170,20 @@ Records, so the Inbox names them and the CRM knows how they arrived.
 - Typing: the contract carries the event and nothing emits it yet.
 - An email transcript to the visitor on resolve, and office hours.
 - A first-class consent object in DeepCRM; the agreement is a note today.
-- **The bell alert when the CRM identity stops — turned on in the following
-  release.** This release records the problem on the widget and shows it on
-  the page and in its status pill, and ships every reader of the alert: the
-  `comms.attention.alert` payload, the worker's cause and push title,
-  `visibleUserAlertWhere`, the bell summary and `AlertRow`. Nothing queues
-  the job yet, because two builds overlap on one database, and the previous
-  build's worker refuses the reason while its bell cannot show it
-  ([readers ship before writers](../../standards/horizontal-scaling/overview.md)).
-  The following release queues it when the problem is recorded, and from a
-  capture that finds one already standing, so a problem recorded in this
-  release is told once too ([api.md → When the CRM identity
-  stops](api.md#when-the-crm-identity-stops)).
+- **Writing a visitor to the CRM as the data subject, as the forms do —
+  waiting for a consent source.** Decided 19 October 2026: a visitor is
+  never added to the CRM as a person, the creator or anybody else. The
+  capture will write them the way the signup and contact forms write a
+  submitter — Nessie's app key and a subject attestation, no person and no
+  delegation, through the forms' one CRM write (`writeCrmConsent`, record
+  only, granting no consent) — gated on the team having a CRM rather than
+  on a CRM identity. DeepCRM's subject call takes a consent `source` from a
+  closed select (`signup_form`, `contact_form`, `unsubscribe`,
+  `resubscribe`, `import`, `manual`) and stores it on the person it creates;
+  none of them says "website chat", and agreeing to a chat's terms is not
+  marketing consent, so the capture is not moved until DeepCRM takes a
+  value that does. Until then the capture acts as the widget's CRM identity
+  (decision 7).
 
 ## Going live on nessie.works
 

@@ -33,17 +33,6 @@ export const CommsAttentionAlertJobPayloadSchema = z.discriminatedUnion('reason'
     endpointId: z.string().uuid(),
     healthRevision: z.number().int().positive(),
   }),
-  /**
-   * A website chat's CRM identity can no longer act for the team, so visitors
-   * stopped reaching the CRM. Read a release before anything queues it, so
-   * no overlapping build refuses it.
-   */
-  z.object({
-    reason: z.literal('crm_identity_lost'),
-    endpointId: z.string().uuid(),
-    /** The widget's `crmIdentityHealthRevision` after the problem was written. */
-    healthRevision: z.number().int().positive(),
-  }),
   z.object({
     reason: z.enum(['agent_needs_help', 'auto_replies_paused']),
     conversationId: z.string().uuid(),

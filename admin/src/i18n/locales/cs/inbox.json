@@ -56,7 +56,6 @@
     "clientsAgentHelpUnnamed": "{{agent}} potřebuje pomoc se zákazníkem",
     "clientsRepliesPaused": "Automatické odpovědi zákazníkovi jsou pozastavené: {{customer}}",
     "clientsRepliesPausedUnnamed": "Automatické odpovědi zákazníkovi jsou pozastavené",
-    "clientsCrmIdentity": "Návštěvníci z {{channel}} se nepřidávají do Záznamů",
     "clientsAnAgent": "Agent",
     "clientsProvider": {
       "facebook": "Facebook",

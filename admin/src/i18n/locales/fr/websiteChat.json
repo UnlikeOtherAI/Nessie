@@ -9,8 +9,7 @@
       "paused": "Réponses automatiques en pause · réactivez-les à l'étape 4",
       "removed": "Retiré",
       "refused": "En ligne sur {{domain}} · un site a été refusé (étape 4)",
-      "noFolders": "En ligne sur {{domain}} · aucun dossier pour répondre (étape 3)",
-      "crmIdentity": "Les visiteurs n'arrivent plus dans les Fiches · corrigez-le à l'étape 2"
+      "noFolders": "En ligne sur {{domain}} · aucun dossier pour répondre (étape 3)"
     },
     "removedBody": "Ce chat de site a été retiré. Ses conversations restent dans la boîte de réception.",
     "openInbox": "Ouvrir la boîte de réception",
@@ -120,15 +119,7 @@
     "consentUrlHelp": "Facultatif. Affiché sous la forme « Les lire ».",
     "consentUrlInvalid": "Saisissez une adresse complète commençant par https://.",
     "emailHelpAs": "Un visiteur qui donne son e-mail est ajouté aux Fiches au nom de {{name}}, avec la conversation dans son historique.",
-    "emailHelpNoIdentity": "Son e-mail arrive avec la conversation dans la boîte de réception.",
-    "crmProblem": {
-      "identity_lost": "Depuis le {{date}}, les visiteurs qui donnent leur e-mail ne sont plus ajoutés aux Fiches, car {{name}} ne fait plus partie de cette équipe. Leurs conversations restent dans la boîte de réception.",
-      "identity_refused": "Depuis le {{date}}, les visiteurs qui donnent leur e-mail ne sont plus ajoutés aux Fiches, car le compte de {{name}} ne peut plus agir dans votre CRM. Leurs conversations restent dans la boîte de réception.",
-      "nobody": "Les visiteurs qui donnent leur e-mail ne sont pas ajoutés aux Fiches, car personne n'est désigné pour les ajouter. Leurs conversations restent dans la boîte de réception."
-    },
-    "takeOverCrm": "Les ajouter en mon nom",
-    "takingOverCrm": "Changement…",
-    "takeOverCrmError": "Le changement n'a pas abouti. Réessayez."
+    "emailHelpNoIdentity": "Son e-mail arrive avec la conversation dans la boîte de réception."
   },
   "answers": {
     "title": "Qui répond",

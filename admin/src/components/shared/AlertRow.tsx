@@ -112,9 +112,6 @@ const describeAlert = (
         provider: translate(`alertRow.clientsProvider.${summary.provider}`),
       })
     }
-    if (summary.reason === 'crm_identity_lost') {
-      return translate('alertRow.clientsCrmIdentity', { channel: summary.channelLabel })
-    }
     if (summary.reason === 'agent_needs_help') {
       const agent = summary.agentName ?? translate('alertRow.clientsAnAgent')
       return summary.customerLabel

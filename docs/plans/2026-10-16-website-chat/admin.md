@@ -42,10 +42,8 @@ Icon: the speech-bubble mark. Header action on narrow layouts only:
 close control. The status pill under the rule says what needs a person
 first, naming the step that fixes it: **Automatic replies paused · turn them
 back on in step 4**, **Live on nessie.works · a website was refused (step
-4)**, **Visitors aren't reaching Records · fix it in step 2**, **Live on
-nessie.works · no folders to answer from (step 3)**; else **Live on
-nessie.works**, or **Not on any site yet**. The Records problem is read from
-the server's record, not the draft, because the worker raises it.
+4)**, **Live on nessie.works · no folders to answer from (step 3)**; else
+**Live on nessie.works**, or **Not on any site yet**.
 
 On a wide layout the body is two columns: the steps (max 640 px) and the
 preview, sticky, in the remaining width. The help rail stands to the
@@ -96,17 +94,8 @@ Rows in one `SettingsGroup`:
 
 - **Name** — `TabBar` Don't ask · Optional · Required.
 - **Email** — the same. Beneath, when not off: "A visitor who gives an
-  email is added to Records as <CRM identity>, with the conversation on
-  their timeline."
-- **When visitors stop reaching Records** — a warning line at the top of the
-  step, with **Add visitors as me** beside it: "Since <date>, visitors who
-  give an email aren't added to Records, because <name> is no longer in this
-  team. Their conversations are still in the Inbox." (or "…because <name>'s
-  account can no longer act in your CRM.", or, with nobody set, "…because
-  nobody is set to add them."). The press makes the manager the CRM
-  identity and clears the problem ([api.md → When the CRM identity
-  stops](api.md#when-the-crm-identity-stops)); a failure says "Couldn't
-  switch to you. Try again." under it.
+  email becomes a person in Records, with the conversation on their
+  timeline."
 - **Agreement** — a `Switch`, "Ask visitors to agree to your terms". On:
   **The sentence** (`I agree to the terms and the privacy policy.`) and
   **Link to the terms** (a URL, optional: "Shown as Read them").
@@ -191,14 +180,13 @@ decide who answers; responders answer).
 
 `admin/e2e/website-chat/` drives the real routed admin against the Clients
 fixture with the website chat routes answered from one scenario at a time
-(`fixtures.mjs`: `first`, `live`, `refused`, `paused`, `nofolders`, `crm`,
+(`fixtures.mjs`: `first`, `live`, `refused`, `paused`, `nofolders`,
 `removed`). `run.mjs` walks, at 1280 and 390 px: the Channels list with the
 web channel, the Add channel card and its form through to the created page,
 the first-time page with a colour change, a restyle, Support added in one
 press and a website added and one refused, the live page with each preview
 state, every fold open and the help rail, the refused origin and its one-press
-remedy, automatic replies paused, no folders, a CRM identity who left the
-team and **Add visitors as me** taking it over, the removed page, and on the
+remedy, automatic replies paused, no folders, the removed page, and on the
 phone the preview sheet and the help drawer — asserting each screen rendered
 without an error and the bodies the admin patched. Pictures go to
 `e2e/screenshots/website-chat/` as `<viewport>-<screen>-<state>.png`.

@@ -375,16 +375,14 @@ export const visibleUserAlertWhere = (input: {
       },
     },
     {
-      // A Clients channel that needs reconnecting, a website chat whose
-      // visitors stopped reaching the CRM, or a conversation an agent handed
-      // over or stopped answering. It surfaces while its recipient still holds
-      // a grant on the channel, the channel is not disconnected, and the cause
-      // still stands: the channel still needs reconnecting, the website chat
-      // still records its CRM identity problem, or the conversation is still
-      // paused for the reason the alert names with nobody assigned.
-      // Reconnecting, taking the CRM identity over, taking the conversation
-      // over or resuming automatic replies stops it surfacing with nothing to
-      // delete; deleting the channel or the conversation cascades the row away.
+      // A Clients channel that needs reconnecting, or a conversation an agent
+      // handed over or stopped answering. It surfaces while its recipient
+      // still holds a grant on the channel, the channel is not disconnected,
+      // and the cause still stands: the channel still needs reconnecting, or
+      // the conversation is still paused for the reason the alert names with
+      // nobody assigned. Reconnecting, taking the conversation over or
+      // resuming automatic replies stops it surfacing with nothing to delete;
+      // deleting the channel or the conversation cascades the row away.
       kind: 'clients_attention',
       commsEndpoint: {
         is: {
@@ -397,18 +395,6 @@ export const visibleUserAlertWhere = (input: {
         {
           commsConversationId: null,
           commsEndpoint: { is: { syncHealthCode: 'provider_needs_reauthorization' } },
-        },
-        {
-          // Only an owner or admin can take a website chat's CRM identity
-          // over, so a demoted one keeps no doorway to a button that refuses.
-          commsConversationId: null,
-          metadata: { path: ['reason'], equals: 'crm_identity_lost' },
-          commsEndpoint: { is: { websiteChat: { is: { crmIdentityProblem: { not: null } } } } },
-          user: {
-            organizationMembers: {
-              some: { deactivatedAt: null, organizationId: input.organizationId, role: { in: ['owner', 'admin'] } },
-            },
-          },
         },
         clientsConversationStillPaused('agent_needs_help'),
         clientsConversationStillPaused('auto_replies_paused'),

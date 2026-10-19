@@ -149,17 +149,6 @@ export const WebsiteChatCrmCaptureJobPayloadSchema = z.object({
 }).strict()
 export type WebsiteChatCrmCaptureJobPayload = z.infer<typeof WebsiteChatCrmCaptureJobPayloadSchema>
 
-/**
- * Why visitors who give an email stopped reaching the team's CRM: the CRM
- * identity can no longer act for the team. `identity_lost` — they lost their
- * standing in the team, or have no linked UnlikeOtherAI account to sign as;
- * `identity_refused` — UnlikeOtherAI refused to let them act. Either way the
- * remedy is a manager taking the CRM identity over
- * (docs/standards/capability-health-alerts.md).
- */
-export const WebsiteChatCrmIdentityProblemSchema = z.enum(['identity_lost', 'identity_refused'])
-export type WebsiteChatCrmIdentityProblem = z.infer<typeof WebsiteChatCrmIdentityProblemSchema>
-
 /** A document folder (a knowledge space) an agent answers visitors from. */
 export const WebsiteChatAnswerSourceSchema = z.object({
   spaceId: z.string().uuid(),
@@ -191,20 +180,10 @@ export const WebsiteChatWidgetSchema = z.object({
   supportAgent: z.object({ agentId: z.string().uuid(), name: z.string() }).strict().nullable(),
   /**
    * The person a visitor's email is written to the team's CRM as — the
-   * widget's creator, since every DeepCRM call acts for one person, until a
-   * manager takes it over; null when their account was deleted, which stops
-   * the capture until a manager takes it over.
+   * widget's creator, since every DeepCRM call acts for one person; null when
+   * they left, which stops the capture until a manager takes it over.
    */
   crmIdentity: z.object({ userId: z.string().uuid(), name: z.string() }).strict().nullable(),
-  /**
-   * Set when the CRM capture found that the CRM identity can no longer act for
-   * the team: visitors who give an email have not been added to the CRM since
-   * `since`. Only a manager taking the CRM identity over clears it.
-   */
-  crmIdentityProblem: z.object({
-    reason: WebsiteChatCrmIdentityProblemSchema,
-    since: z.string().datetime(),
-  }).strict().nullable(),
   /**
    * The public key the snippet carries: `wc_` + 24 url-safe characters. Not a
    * secret; rotating it retires old embeds.

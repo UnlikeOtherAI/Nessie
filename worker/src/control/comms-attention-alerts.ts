@@ -3,7 +3,6 @@ import { CLIENTS_ATTENTION_PAUSE_REASONS } from '@nessie/db'
 import type { PushPayload, WebPushCredentials } from '@nessie/push'
 import type { EncryptionKeyRingInput } from '@nessie/runtime'
 import type { CommsAttentionAlertJobPayload, UiLanguage } from '@nessie/schemas'
-import { websiteChatCrmIdentityAlertKey } from '@nessie/team-admin'
 
 import { formatPushCopy, type PushCopyKey } from './push-notification-copy.js'
 import { shouldSuppressPushForPreferences } from './push-preferences.js'
@@ -16,9 +15,8 @@ import {
 } from './push-delivery-core.js'
 
 /*
- * A Clients channel that stops working — a channel that needs reconnecting, a
- * website chat whose visitors stopped reaching the CRM — or a conversation an
- * agent cannot finish, owns the way a person finds out (docs/standards/capability-health-alerts.md;
+ * A Clients channel that stops working, or a conversation an agent cannot
+ * finish, owns the way a person finds out (docs/standards/capability-health-alerts.md;
  * docs/plans/2026-09-28-comms/meta-channel-agents.md §7). Whoever claimed the
  * transition queued one `comms.attention.alert` job for it; this writes one
  * `clients_attention` bell row per recipient, keyed by the transition, and
@@ -32,8 +30,7 @@ import {
 
 type Reason = CommsAttentionAlertJobPayload['reason']
 type ChannelPayload = Extract<CommsAttentionAlertJobPayload, { reason: 'channel_needs_reconnecting' }>
-type CrmIdentityPayload = Extract<CommsAttentionAlertJobPayload, { reason: 'crm_identity_lost' }>
-type ConversationPayload = Exclude<CommsAttentionAlertJobPayload, ChannelPayload | CrmIdentityPayload>
+type ConversationPayload = Exclude<CommsAttentionAlertJobPayload, ChannelPayload>
 
 /** What one alert is about, as it stands when the job runs. */
 export type CommsAttentionCause = {
@@ -50,13 +47,10 @@ export type CommsAttentionCause = {
   recipientUserIds: string[]
 }
 
-/**
- * Holders of a grant on the channel who are still active members of its
- * organisation; with `administrators`, only its owners and admins among them.
- */
+/** Holders of a grant on the channel who are still active members of its organisation. */
 const liveGrantHolders = async (
   prisma: PrismaClient,
-  input: { organizationId: string; endpointId: string; role?: 'manager'; userId?: string; administrators?: true },
+  input: { organizationId: string; endpointId: string; role?: 'manager'; userId?: string },
 ): Promise<string[]> => {
   const grants = await prisma.commsEndpointGrant.findMany({
     where: {
@@ -72,7 +66,6 @@ const liveGrantHolders = async (
       organizationId: input.organizationId,
       deactivatedAt: null,
       userId: { in: grants.map((grant) => grant.userId) },
-      ...(input.administrators ? { role: { in: ['owner', 'admin'] } } : {}),
     },
     select: { userId: true },
   })
@@ -121,42 +114,6 @@ const channelCause = async (
     path: `/comms/accounts/${payload.endpointId}`,
     recipientUserIds: await liveGrantHolders(prisma, {
       organizationId: endpoint.organizationId, endpointId: payload.endpointId, role: 'manager',
-    }),
-  }
-}
-
-/**
- * A website chat whose CRM identity can no longer act for the team: told while
- * the problem the job was queued for still stands, to the people who can take
- * the CRM identity over on the widget's page — its managers who are the
- * organisation's owners or admins, as that page and its route require. This
- * build reads the cause and nothing queues it yet: its first writer ships a
- * release later, so no worker that refuses the reason is still running then.
- */
-const crmIdentityCause = async (
-  prisma: PrismaClient,
-  payload: CrmIdentityPayload,
-): Promise<CommsAttentionCause | null> => {
-  const widget = await prisma.commsWebsiteChatWidget.findUnique({
-    where: { endpointId: payload.endpointId },
-    select: {
-      organizationId: true, crmIdentityProblem: true, crmIdentityHealthRevision: true,
-      endpoint: { select: { status: true } },
-    },
-  })
-  // Gone, removed, taken over, or already on a later transition that queued its own job.
-  if (!widget || widget.endpoint.status === 'disconnected' || !widget.crmIdentityProblem
-    || widget.crmIdentityHealthRevision !== payload.healthRevision) return null
-  return {
-    reason: payload.reason,
-    organizationId: widget.organizationId,
-    endpointId: payload.endpointId,
-    conversationId: null,
-    agentId: null,
-    eventKey: websiteChatCrmIdentityAlertKey(payload.endpointId, payload.healthRevision),
-    path: `/comms/accounts/${payload.endpointId}`,
-    recipientUserIds: await liveGrantHolders(prisma, {
-      organizationId: widget.organizationId, endpointId: payload.endpointId, role: 'manager', administrators: true,
     }),
   }
 }
@@ -210,11 +167,10 @@ const conversationCause = async (
 export const resolveCommsAttentionCause = (
   prisma: PrismaClient,
   payload: CommsAttentionAlertJobPayload,
-): Promise<CommsAttentionCause | null> => {
-  if (payload.reason === 'channel_needs_reconnecting') return channelCause(prisma, payload)
-  if (payload.reason === 'crm_identity_lost') return crmIdentityCause(prisma, payload)
-  return conversationCause(prisma, payload)
-}
+): Promise<CommsAttentionCause | null> =>
+  payload.reason === 'channel_needs_reconnecting'
+    ? channelCause(prisma, payload)
+    : conversationCause(prisma, payload)
 
 /**
  * One bell row per recipient per transition. The event key carries the
@@ -255,7 +211,6 @@ const PUSH_TITLES: Readonly<Record<Reason, PushCopyKey>> = {
   channel_needs_reconnecting: 'clientsReconnectTitle',
   agent_needs_help: 'clientsHelpTitle',
   auto_replies_paused: 'clientsPausedTitle',
-  crm_identity_lost: 'clientsCrmIdentityTitle',
 }
 
 /**

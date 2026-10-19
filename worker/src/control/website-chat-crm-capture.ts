@@ -5,10 +5,8 @@ import {
   WebsiteChatCrmCaptureJobPayloadSchema,
   type CommsCustomerSummary,
   type WebsiteChatCrmCaptureJobPayload,
-  type WebsiteChatCrmIdentityProblem,
 } from '@nessie/schemas'
 import {
-  claimWebsiteChatCrmIdentityProblem,
   contactRecordLinkStanding,
   createContactRecordLink,
   CustomerProviderError,
@@ -46,12 +44,7 @@ import {
  * (`external_ref`), the link is one active row per contact and authority
  * under the authority lock, and the stamp is conditional. An outage throws, so
  * the queue retries it; a refusal is recorded in one log line — never the
- * visitor's email, name or words — and the job ends. A refusal that means the
- * CRM identity can no longer act for the team is also recorded on the widget,
- * whose page says so; until a manager takes the CRM identity over, every
- * capture ends without calling anyone
- * (docs/standards/capability-health-alerts.md). The managers' bell alert for
- * it is first queued in the next release, once every build reads its reason.
+ * visitor's email, name or words — and the job ends.
  */
 
 export type WebsiteChatCrmCaptureDeps = {
@@ -75,14 +68,8 @@ export type WebsiteChatCrmCaptureOutcome =
   | {
     outcome: 'skipped'
     reason: 'visitor_missing' | 'already_captured' | 'no_email' | 'no_crm_identity' | 'no_crm'
-      /** The CRM identity could no longer act for the team, and no manager has taken it over yet. */
-      | 'crm_identity_problem'
   }
   | { outcome: 'refused'; reason: CrmCaptureRefusalReason; code: string | null }
-
-/** The refusals that mean the CRM identity itself can no longer act for the team: a manager must take it over. */
-const isIdentityRefusal = (reason: CrmCaptureRefusalReason): reason is WebsiteChatCrmIdentityProblem =>
-  reason === 'identity_lost' || reason === 'identity_refused'
 
 /** DeepCRM codes that mean "not now" rather than "no". */
 const RETRYABLE_DEEPCRM_CODES: ReadonlySet<string> = new Set([
@@ -171,8 +158,7 @@ export const captureWebsiteChatVisitor = async (
   const visitor = await prisma.commsWebsiteChatVisitor.findUnique({
     where: { id: payload.visitorRowId },
     include: { endpoint: { select: {
-      organizationId: true, teamId: true,
-      websiteChat: { select: { crmIdentityUserId: true, crmIdentityProblem: true } },
+      organizationId: true, teamId: true, websiteChat: { select: { crmIdentityUserId: true } },
     } } },
   })
   if (!visitor) return { outcome: 'skipped', reason: 'visitor_missing' }
@@ -182,7 +168,6 @@ export const captureWebsiteChatVisitor = async (
   const { organizationId, teamId } = visitor.endpoint
   const crmIdentityUserId = visitor.endpoint.websiteChat?.crmIdentityUserId
   if (!crmIdentityUserId) return { outcome: 'skipped', reason: 'no_crm_identity' }
-  if (visitor.endpoint.websiteChat?.crmIdentityProblem) return { outcome: 'skipped', reason: 'crm_identity_problem' }
   const authority = await prisma.commsCrmAuthority.findUnique({
     where: { organizationId_teamId: { organizationId, teamId } },
   })
@@ -272,14 +257,8 @@ export const captureWebsiteChatVisitor = async (
       line('retry', { step, cause: failure.cause })
       throw error
     }
-    const { reason, code } = failure.refusal
-    // The person visitors are written as cannot act for the team any more:
-    // the widget says so, once per transition.
-    const recorded = isIdentityRefusal(reason) && await claimWebsiteChatCrmIdentityProblem(prisma, {
-      endpointId: visitor.endpointId, crmIdentityUserId, reason, now: (deps.now ?? (() => new Date()))(),
-    })
-    line('refused', { step, reason, code, recorded })
-    return { outcome: 'refused', reason, code }
+    line('refused', { step, reason: failure.refusal.reason, code: failure.refusal.code })
+    return { outcome: 'refused', reason: failure.refusal.reason, code: failure.refusal.code }
   }
 }
 

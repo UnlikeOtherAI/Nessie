@@ -36,7 +36,6 @@ export type PushCopyKey =
   | 'clientsReconnectTitle'
   | 'clientsHelpTitle'
   | 'clientsPausedTitle'
-  | 'clientsCrmIdentityTitle'
   | 'clientsAttentionBody'
   | 'incomingCallTitle'
   | 'incomingCallBody'
@@ -72,7 +71,6 @@ const catalogs: Record<UiLanguage, Record<PushCopyKey, string>> = {
     triggerStoppedBody: 'It cannot run and has stopped. Open it to see what needs fixing.',
     clientsReconnectTitle: 'A Clients channel needs reconnecting', clientsHelpTitle: 'An agent needs help with a customer',
     clientsPausedTitle: 'Automatic replies to a customer are paused', clientsAttentionBody: 'Open it to see what needs doing.',
-    clientsCrmIdentityTitle: "Website chat visitors aren't reaching your CRM",
     incomingCallTitle: 'Incoming call', incomingCallBody: '{{actor}} is calling in {{channel}}',
     deepwaterResult: 'Your DeepWater research has finished.', deepwaterFailed: 'Your DeepWater research didn’t finish.',
     deepwaterBlocked: 'Your DeepWater research needs you before it can be saved.', deepwaterIdentityChanged: 'Sign in again so your DeepWater research can carry on.',
@@ -99,7 +97,6 @@ const catalogs: Record<UiLanguage, Record<PushCopyKey, string>> = {
     triggerStoppedBody: 'It cannot run and has stopped. Open it to see what needs fixing.',
     clientsReconnectTitle: 'A Clients channel needs reconnecting', clientsHelpTitle: 'An agent needs help with a customer',
     clientsPausedTitle: 'Automatic replies to a customer are paused', clientsAttentionBody: 'Open it to see what needs doing.',
-    clientsCrmIdentityTitle: "Website chat visitors aren't reaching your CRM",
     incomingCallTitle: 'Incoming call', incomingCallBody: '{{actor}} is calling in {{channel}}',
     deepwaterResult: 'Your DeepWater research has finished.', deepwaterFailed: 'Your DeepWater research didn’t finish.',
     deepwaterBlocked: 'Your DeepWater research needs you before it can be saved.', deepwaterIdentityChanged: 'Sign in again so your DeepWater research can carry on.',
@@ -126,7 +123,6 @@ const catalogs: Record<UiLanguage, Record<PushCopyKey, string>> = {
     triggerStoppedBody: 'Nemůže běžet a zastavil se. Otevřete ho a zjistěte, co je potřeba opravit.',
     clientsReconnectTitle: 'Kanál v sekci Klienti je třeba znovu připojit', clientsHelpTitle: 'Agent potřebuje pomoc se zákazníkem',
     clientsPausedTitle: 'Automatické odpovědi zákazníkovi jsou pozastavené', clientsAttentionBody: 'Otevřete upozornění a zjistěte, co je potřeba udělat.',
-    clientsCrmIdentityTitle: 'Návštěvníci z chatu na webu se nepřidávají do CRM',
     incomingCallTitle: 'Příchozí hovor', incomingCallBody: '{{actor}} vám volá v kanálu {{channel}}',
     deepwaterResult: 'Výzkum DeepWater byl dokončen.', deepwaterFailed: 'Výzkum DeepWater nebyl dokončen.',
     deepwaterBlocked: 'Výzkum DeepWater vyžaduje vaši pozornost, než jej bude možné uložit.', deepwaterIdentityChanged: 'Znovu se přihlaste, aby mohl výzkum DeepWater pokračovat.',
@@ -153,7 +149,6 @@ const catalogs: Record<UiLanguage, Record<PushCopyKey, string>> = {
     triggerStoppedBody: 'Der Trigger kann nicht ausgeführt werden und wurde angehalten. Öffne ihn, um das Problem zu beheben.',
     clientsReconnectTitle: 'Ein Kanal in Klienten muss neu verbunden werden', clientsHelpTitle: 'Ein Agent braucht Hilfe bei einer Kundenanfrage',
     clientsPausedTitle: 'Automatische Antworten in einem Kundengespräch sind pausiert', clientsAttentionBody: 'Öffne die Benachrichtigung, um zu sehen, was zu tun ist.',
-    clientsCrmIdentityTitle: 'Besucher aus dem Website-Chat landen nicht mehr im CRM',
     incomingCallTitle: 'Eingehender Anruf', incomingCallBody: '{{actor}} ruft in {{channel}} an',
     deepwaterResult: 'Deine DeepWater-Recherche ist abgeschlossen.', deepwaterFailed: 'Deine DeepWater-Recherche wurde nicht abgeschlossen.',
     deepwaterBlocked: 'Deine DeepWater-Recherche benötigt deine Aufmerksamkeit, bevor sie gespeichert werden kann.', deepwaterIdentityChanged: 'Melde dich erneut an, damit deine DeepWater-Recherche fortgesetzt werden kann.',
@@ -180,7 +175,6 @@ const catalogs: Record<UiLanguage, Record<PushCopyKey, string>> = {
     triggerStoppedBody: 'Il ne peut pas s’exécuter et s’est arrêté. Ouvrez-le pour voir ce qui doit être corrigé.',
     clientsReconnectTitle: 'Un canal de Clients doit être reconnecté', clientsHelpTitle: 'Un agent a besoin d’aide avec un client',
     clientsPausedTitle: 'Les réponses automatiques à un client sont en pause', clientsAttentionBody: 'Ouvrez la notification pour voir ce qu’il faut faire.',
-    clientsCrmIdentityTitle: 'Les visiteurs du chat du site n’arrivent plus dans votre CRM',
     incomingCallTitle: 'Appel entrant', incomingCallBody: '{{actor}} vous appelle dans {{channel}}',
     deepwaterResult: 'Votre recherche DeepWater est terminée.', deepwaterFailed: 'Votre recherche DeepWater n’est pas terminée.',
     deepwaterBlocked: 'Votre recherche DeepWater a besoin de vous avant de pouvoir être enregistrée.', deepwaterIdentityChanged: 'Reconnectez-vous pour permettre à votre recherche DeepWater de continuer.',
@@ -207,7 +201,6 @@ const catalogs: Record<UiLanguage, Record<PushCopyKey, string>> = {
     triggerStoppedBody: 'Non può funzionare e si è arrestato. Aprilo per vedere cosa occorre correggere.',
     clientsReconnectTitle: 'Un canale di Clienti deve essere ricollegato', clientsHelpTitle: 'Un agente ha bisogno di aiuto con un cliente',
     clientsPausedTitle: 'Le risposte automatiche a un cliente sono in pausa', clientsAttentionBody: 'Apri la notifica per vedere cosa occorre fare.',
-    clientsCrmIdentityTitle: 'I visitatori della chat del sito non arrivano più nel CRM',
     incomingCallTitle: 'Chiamata in arrivo', incomingCallBody: '{{actor}} ti sta chiamando in {{channel}}',
     deepwaterResult: 'La tua ricerca DeepWater è terminata.', deepwaterFailed: 'La tua ricerca DeepWater non è terminata.',
     deepwaterBlocked: 'La tua ricerca DeepWater ha bisogno di te prima di poter essere salvata.', deepwaterIdentityChanged: 'Accedi di nuovo per permettere alla tua ricerca DeepWater di continuare.',
@@ -234,7 +227,6 @@ const catalogs: Record<UiLanguage, Record<PushCopyKey, string>> = {
     triggerStoppedBody: 'No puede ejecutarse y se ha detenido. Ábrelo para ver qué debes corregir.',
     clientsReconnectTitle: 'Hay que volver a conectar un canal de Clientes', clientsHelpTitle: 'Un agente necesita ayuda con un cliente',
     clientsPausedTitle: 'Las respuestas automáticas a un cliente están en pausa', clientsAttentionBody: 'Abre la notificación para ver qué hay que hacer.',
-    clientsCrmIdentityTitle: 'Los visitantes del chat de la web ya no llegan a tu CRM',
     incomingCallTitle: 'Llamada entrante', incomingCallBody: '{{actor}} te está llamando en {{channel}}',
     deepwaterResult: 'Tu investigación de DeepWater ha terminado.', deepwaterFailed: 'Tu investigación de DeepWater no ha terminado.',
     deepwaterBlocked: 'Tu investigación de DeepWater necesita tu atención antes de poder guardarse.', deepwaterIdentityChanged: 'Vuelve a iniciar sesión para que tu investigación de DeepWater pueda continuar.',
