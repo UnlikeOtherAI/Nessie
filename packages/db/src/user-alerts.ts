@@ -399,9 +399,16 @@ export const visibleUserAlertWhere = (input: {
           commsEndpoint: { is: { syncHealthCode: 'provider_needs_reauthorization' } },
         },
         {
+          // Only an owner or admin can take a website chat's CRM identity
+          // over, so a demoted one keeps no doorway to a button that refuses.
           commsConversationId: null,
           metadata: { path: ['reason'], equals: 'crm_identity_lost' },
           commsEndpoint: { is: { websiteChat: { is: { crmIdentityProblem: { not: null } } } } },
+          user: {
+            organizationMembers: {
+              some: { deactivatedAt: null, organizationId: input.organizationId, role: { in: ['owner', 'admin'] } },
+            },
+          },
         },
         clientsConversationStillPaused('agent_needs_help'),
         clientsConversationStillPaused('auto_replies_paused'),

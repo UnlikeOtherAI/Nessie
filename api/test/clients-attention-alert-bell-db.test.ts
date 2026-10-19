@@ -104,6 +104,8 @@ runDatabaseTest('the bell reads each Clients reason with its channel, customer a
 runDatabaseTest('the bell reads a website chat whose visitors stopped reaching the CRM by its channel alone', async () => {
   await withMetaFixture(async (fixture) => {
     const { prisma, organizationId, teamId, memberId } = fixture
+    // The take-over the alert leads to is an owner's or admin's.
+    await prisma.organizationMember.updateMany({ where: { organizationId, userId: memberId }, data: { role: 'admin' } })
     const key = `wc_${randomUUID()}`
     const web = await prisma.commsEndpoint.create({ data: {
       organizationId, teamId, provider: 'web', externalAccountId: key, label: 'harbour-books.example',

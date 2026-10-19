@@ -416,7 +416,7 @@ predicate has no arm for it, so it never reads the row.
 | `channel_needs_reconnecting` | an endpoint enters `provider_needs_reauthorization` | its managers | `/comms/accounts/:id` |
 | `agent_needs_help` | `clients_handover` | the monitor, else the managers | `/comms/conversations/:id` |
 | `auto_replies_paused` | a pause for `limit` or `authority` | the monitor, else the managers | `/comms/conversations/:id` |
-| `crm_identity_lost` | a website chat's CRM capture finds its CRM identity can no longer act for the team ([website chat](../2026-10-16-website-chat/api.md#when-the-crm-identity-stops)) | its managers | `/comms/accounts/:id` |
+| `crm_identity_lost` | a website chat's CRM capture finds its CRM identity can no longer act for the team ([website chat](../2026-10-16-website-chat/api.md#when-the-crm-identity-stops)) | its managers who are organisation owners or admins | `/comms/accounts/:id` |
 
 - The row carries `commsEndpointId`, and `commsConversationId` for the two
   conversation reasons; `actorAgentId` for a handover; and

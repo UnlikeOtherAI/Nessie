@@ -50,10 +50,13 @@ export type CommsAttentionCause = {
   recipientUserIds: string[]
 }
 
-/** Holders of a grant on the channel who are still active members of its organisation. */
+/**
+ * Holders of a grant on the channel who are still active members of its
+ * organisation; with `administrators`, only its owners and admins among them.
+ */
 const liveGrantHolders = async (
   prisma: PrismaClient,
-  input: { organizationId: string; endpointId: string; role?: 'manager'; userId?: string },
+  input: { organizationId: string; endpointId: string; role?: 'manager'; userId?: string; administrators?: true },
 ): Promise<string[]> => {
   const grants = await prisma.commsEndpointGrant.findMany({
     where: {
@@ -69,6 +72,7 @@ const liveGrantHolders = async (
       organizationId: input.organizationId,
       deactivatedAt: null,
       userId: { in: grants.map((grant) => grant.userId) },
+      ...(input.administrators ? { role: { in: ['owner', 'admin'] } } : {}),
     },
     select: { userId: true },
   })
@@ -122,9 +126,10 @@ const channelCause = async (
 }
 
 /**
- * A website chat whose CRM identity can no longer act for the team: its
- * managers, who can take the CRM identity over on the widget's page, are told
- * while the problem the job was queued for still stands.
+ * A website chat whose CRM identity can no longer act for the team: told while
+ * the problem the job was queued for still stands, to the people who can take
+ * the CRM identity over on the widget's page — its managers who are the
+ * organisation's owners or admins, as that page and its route require.
  */
 const crmIdentityCause = async (
   prisma: PrismaClient,
@@ -149,7 +154,7 @@ const crmIdentityCause = async (
     eventKey: websiteChatCrmIdentityAlertKey(payload.endpointId, payload.healthRevision),
     path: `/comms/accounts/${payload.endpointId}`,
     recipientUserIds: await liveGrantHolders(prisma, {
-      organizationId: widget.organizationId, endpointId: payload.endpointId, role: 'manager',
+      organizationId: widget.organizationId, endpointId: payload.endpointId, role: 'manager', administrators: true,
     }),
   }
 }

@@ -208,6 +208,9 @@ runDatabaseTest('a website chat\'s CRM identity alert surfaces while the problem
       organizationId, userId: managerId, kind: 'clients_attention', commsEndpointId: web.id,
       eventKey: `clients-attention:website-chat-crm:${web.id}:1`, metadata: { reason: 'crm_identity_lost' },
     } })
+    // Only an owner or admin can take the CRM identity over: a manager who is neither keeps no doorway.
+    assert.equal(await fixture.count(), 0)
+    await prisma.organizationMember.updateMany({ where: { organizationId, userId: managerId }, data: { role: 'admin' } })
     assert.equal(await fixture.count(), 1)
 
     // A manager took the CRM identity over: the problem is cleared, and the row stops surfacing.
