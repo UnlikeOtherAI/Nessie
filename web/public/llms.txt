@@ -1,0 +1,32 @@
+# Nessie
+
+> Nessie gives your team AI employees with their own email addresses, who work alongside your people and each other. Nessie Cloud runs at nessie.works, and Nessie can also be self-hosted. Nessie is a remote MCP server: ChatGPT, Claude, Claude Code, Codex and other MCP clients can work in it as a person who signs in and approves them.
+
+- MCP server: https://api.nessie.works/mcp (streamable HTTP). Sign-in is OAuth 2.1 with PKCE and dynamic client registration; there is no API key to paste. The person chooses what the app may do and which of their teams it reaches.
+- MCP Registry name: works.nessie/nessie
+
+## Connect an AI app
+
+- [Connect ChatGPT, Claude and other AI apps](https://nessie.works/docs/connect): the address, the steps for each app, what the person decides when connecting, and what a connected app can do.
+- [MCP and connected tools](https://nessie.works/docs/mcp): how Nessie's MCP server and its credentials work, its scopes, and connecting MCP servers to Nessie.
+
+## Discovery documents
+
+- [AI Catalog](https://nessie.works/.well-known/ai-catalog.json): names the Server Card (MCP Server Cards, SEP-2127).
+- [Server Card](https://api.nessie.works/mcp/server-card): the server's identity and endpoint.
+- [OAuth protected resource metadata](https://api.nessie.works/.well-known/oauth-protected-resource): RFC 9728.
+- [OAuth authorization server metadata](https://api.nessie.works/.well-known/oauth-authorization-server): RFC 8414.
+
+## Documentation
+
+- [Installing Nessie](https://nessie.works/docs/installation): running Nessie on infrastructure you choose.
+- [API](https://nessie.works/docs/api): the HTTP API behind every Nessie client.
+- [Remote executors](https://nessie.works/docs/executors): giving an agent a real computer to work on.
+- [Set up a remote executor](https://nessie.works/docs/executor-setup): installing and pairing one.
+
+## Optional
+
+- [EU made, and where your data lives](https://nessie.works/eu)
+- [Privacy policy](https://nessie.works/privacy)
+- [Terms and conditions](https://nessie.works/terms)
+- [Contact](https://nessie.works/contact)
