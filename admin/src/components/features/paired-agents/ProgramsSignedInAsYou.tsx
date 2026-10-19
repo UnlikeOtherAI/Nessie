@@ -1,7 +1,7 @@
 import { useOpenRoute } from '../../../navigation/useOpenRoute'
 import { usePageSizePreference } from '../../../facades/pagination/usePageSizePreference'
 import { usePersonalSettingsPath } from '../../../navigation/usePersonalSettingsPath'
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { faPlus } from '@fortawesome/free-solid-svg-icons'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
@@ -16,6 +16,7 @@ import { PaginationFooter } from '../../shared/PaginationFooter'
 import { createListPageStore } from '../../shared/list-page-state'
 import {
   useAgentAccessCredentials,
+  useAgentAuthorizationInProgress,
   useRevokeAgentAccessCredential,
 } from '../../../facades/agent-access/hooks'
 import type { IntentValue } from '../../../navigation/intent'
@@ -81,6 +82,19 @@ export const ProgramsSignedInAsYou = ({
     setAuthorizeRequest(authorize.value)
     onAuthorizeOffered(authorize.serial)
   }, [authorize.serial, authorize.value, onAuthorizeOffered])
+
+  // An approval adding further teams switches into each, which remounts the
+  // admin; the server's record of it is what reopens the screen, once.
+  const inProgress = useAgentAuthorizationInProgress(true)
+  const resumed = useRef(false)
+  useEffect(() => {
+    // Only this mount's own answer: a cached one from the team just left can
+    // name an approval that has since finished.
+    const requestId = inProgress.isFetchedAfterMount ? inProgress.data?.requestId : null
+    if (!requestId || resumed.current || authorize.value) return
+    resumed.current = true
+    setAuthorizeRequest(requestId)
+  }, [authorize.value, inProgress.data?.requestId, inProgress.isFetchedAfterMount])
 
   const rows = credentials.data?.credentials ?? []
 

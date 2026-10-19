@@ -730,7 +730,17 @@
     "orgListTitle": "Agentes vinculados a la organización",
     "userListTitle": "Tus agentes vinculados",
     "emptyOrganization": "No hay agentes vinculados en esta organización.",
-    "program": "Agente vinculado"
+    "program": "Agente vinculado",
+    "teamsTitle": "Equipos",
+    "currentTeam": "El equipo en el que estás ahora",
+    "teamsDetail": "Trabaja en un equipo cada vez y nunca mueve nada entre ellos. Añadir un equipo te cambia a él un momento.",
+    "addingTeams": "Añadiendo {{client}} a tus otros equipos",
+    "teamAdded": "añadido",
+    "teamWaiting": "pendiente",
+    "openingTeam": "Abriendo {{team}}…",
+    "teamBlocked": "No se pudo abrir {{team}} sin volver a iniciar sesión en él.",
+    "continueWithout": "Continuar sin {{team}}",
+    "cancelConnecting": "Cancelar"
   },
   "settingsGate": {
     "lockedAt": "Esta opción se configuró en el nivel {{scope}} y no se puede cambiar aquí.",

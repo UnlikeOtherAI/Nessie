@@ -730,7 +730,17 @@
     "orgListTitle": "Für die Organisation gekoppelte Agenten",
     "userListTitle": "Deine gekoppelten Agenten",
     "emptyOrganization": "In dieser Organisation sind keine Agenten gekoppelt.",
-    "program": "Gekoppelter Agent"
+    "program": "Gekoppelter Agent",
+    "teamsTitle": "Teams",
+    "currentTeam": "Das Team, in dem Sie gerade sind",
+    "teamsDetail": "Es arbeitet jeweils in einem Team und überträgt nie etwas zwischen ihnen. Beim Hinzufügen eines Teams wechseln Sie kurz hinein.",
+    "addingTeams": "{{client}} wird zu Ihren weiteren Teams hinzugefügt",
+    "teamAdded": "hinzugefügt",
+    "teamWaiting": "ausstehend",
+    "openingTeam": "{{team}} wird geöffnet…",
+    "teamBlocked": "{{team}} ließ sich nicht öffnen, ohne sich dort erneut anzumelden.",
+    "continueWithout": "Ohne {{team}} fortfahren",
+    "cancelConnecting": "Abbrechen"
   },
   "settingsGate": {
     "lockedAt": "Diese Einstellung wurde auf der Ebene {{scope}} festgelegt und kann hier nicht geändert werden.",

@@ -730,7 +730,17 @@
     "orgListTitle": "Agenti spárovaní s organizací",
     "userListTitle": "Vaši spárovaní agenti",
     "emptyOrganization": "V této organizaci nejsou žádní spárovaní agenti.",
-    "program": "Spárovaný agent"
+    "program": "Spárovaný agent",
+    "teamsTitle": "Týmy",
+    "currentTeam": "Tým, ve kterém právě jste",
+    "teamsDetail": "Pracuje vždy v jednom týmu a nikdy mezi nimi nic nepřenáší. Přidání týmu vás do něj na chvíli přepne.",
+    "addingTeams": "{{client}} se přidává do vašich dalších týmů",
+    "teamAdded": "přidáno",
+    "teamWaiting": "čeká",
+    "openingTeam": "Otevírá se tým {{team}}…",
+    "teamBlocked": "Tým {{team}} nešlo otevřít bez nového přihlášení do něj.",
+    "continueWithout": "Pokračovat bez týmu {{team}}",
+    "cancelConnecting": "Zrušit"
   },
   "settingsGate": {
     "lockedAt": "Toto nastavení bylo určeno na úrovni {{scope}} a zde jej nelze změnit.",

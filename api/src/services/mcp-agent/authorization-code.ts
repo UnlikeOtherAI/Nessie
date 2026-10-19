@@ -130,6 +130,8 @@ export const startOAuthAuthorization = async (
 export type PendingOAuthAuthorization = {
   clientName: string
   id: string
+  /** Allowed already, and adding further teams (authorization-teams.ts). */
+  inProgress: boolean
   /** Where the code goes. The consent screen names its host (MCP spec §Open Redirection). */
   redirectUri: string
   requestedScopes: AgentAccessScope[]
@@ -164,6 +166,7 @@ export const loadPendingOAuthAuthorization = async (
   return {
     clientName: request.clientName,
     id: request.id,
+    inProgress: request.approvedByUserId !== null,
     redirectUri: request.redirectUri,
     requestedScopes: request.requestedScopes,
   }

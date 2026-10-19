@@ -23,6 +23,8 @@ export type PairedAgentRow = {
   lastUsedAt: string | null
   revokedAt: string | null
   scopes: AgentAccessScope[]
+  /** The teams it works in, the approving one first. */
+  teams?: { id: string; name: string }[]
   user?: { displayName: string; id: string }
 }
 
@@ -56,7 +58,9 @@ export const PairedAgentsTable = ({
         <div className="min-w-0">
           <div className="truncate text-sm font-medium text-[color:var(--tx)]">{credential.label}</div>
           <div className="truncate text-xs text-[color:var(--tx3)]">
-            {describeScopes(credential.scopes, t)} · {formatLastUsed(credential.lastUsedAt, i18n.language, t)}
+            {describeScopes(credential.scopes, t)}
+            {credential.teams?.length ? ` · ${credential.teams.map((team) => team.name).join(', ')}` : ''}
+            {' · '}{formatLastUsed(credential.lastUsedAt, i18n.language, t)}
           </div>
         </div>
       ),

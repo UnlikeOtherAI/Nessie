@@ -75,6 +75,9 @@ export const PairedAgentDetail = ({ credential }: PairedAgentDetailProps) => {
               ...(credential.user
                 ? [{ label: t('pairedAgents.worksAsLabel'), value: credential.user.displayName }]
                 : [{ label: t('pairedAgents.worksAsLabel'), value: t('pairedAgents.you') }]),
+              ...(credential.teams?.length
+                ? [{ label: t('pairedAgents.teamsTitle'), value: credential.teams.map((team) => team.name).join(', ') }]
+                : []),
               { label: t('pairedAgents.pairedOn'), value: formatCredentialDate(credential.createdAt, i18n.language) },
               {
                 label: lifecycle === 'revoked' ? t('pairedAgents.revoked') : t('pairedAgents.expires'),

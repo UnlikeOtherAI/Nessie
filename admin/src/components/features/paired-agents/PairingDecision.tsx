@@ -41,6 +41,7 @@ export const usePairingTenantReady = (): boolean => {
  * check that the program's own name cannot tell them, so it comes first.
  */
 export const PairingDecision = ({
+  children,
   clientName,
   credentialExpiresAt,
   granted,
@@ -48,6 +49,8 @@ export const PairingDecision = ({
   onGrantedChange,
   requested,
 }: {
+  /** What else the decision covers — the OAuth screen's teams. */
+  children?: ReactNode
   clientName: string
   credentialExpiresAt: string
   granted: AgentAccessScope[]
@@ -94,6 +97,7 @@ export const PairingDecision = ({
           />
         ))}
       </div>
+      {children}
     </div>
   )
 }
