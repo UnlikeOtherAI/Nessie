@@ -247,24 +247,29 @@ runDatabaseTest('a CRM identity who left the organisation or the team is refused
   }
 })
 
-runDatabaseTest('the channel\'s managers are told once, on the widget\'s page, and not after a take-over', async () => {
+runDatabaseTest('the managers who can take it over are told once, on the widget\'s page, and not after a take-over', async () => {
   await withSeed({}, async (seed) => {
     const manager = await seed.prisma.user.create({
       data: { email: `wc-crm-manager-${seed.endpointId}@example.test`, displayName: 'Mia Manager' },
     })
+    // A manager grant without the organisation role the page and its take-over need: never told.
+    const member = await seed.prisma.user.create({
+      data: { email: `wc-crm-member-${seed.endpointId}@example.test`, displayName: 'Noor Member' },
+    })
     try {
-      await seed.prisma.organizationMember.create({
-        data: { organizationId: seed.organizationId, userId: manager.id, role: 'member' },
-      })
-      await seed.prisma.commsEndpointGrant.create({ data: {
-        endpointId: seed.endpointId, userId: manager.id, role: 'manager', grantedByUserId: seed.ownerId,
-      } })
+      await seed.prisma.organizationMember.createMany({ data: [
+        { organizationId: seed.organizationId, userId: manager.id, role: 'admin' },
+        { organizationId: seed.organizationId, userId: member.id, role: 'member' },
+      ] })
+      await seed.prisma.commsEndpointGrant.createMany({ data: [manager.id, member.id].map((userId) => ({
+        endpointId: seed.endpointId, userId, role: 'manager' as const, grantedByUserId: seed.ownerId,
+      })) })
       await captureWebsiteChatVisitor(depsFor(seed, { deepCrm: fakeDeepCrm(), standing: 'left' }), payloadOf(seed))
       const [job] = (await crmIdentityHealth(seed)).alerts
       const payload = CommsAttentionAlertJobPayloadSchema.parse(job!.payload)
 
       const written = await writeCommsAttentionAlerts(seed.prisma, payload)
-      assert.deepEqual(written?.cause.recipientUserIds, [manager.id], 'the managers, who can take it over')
+      assert.deepEqual(written?.cause.recipientUserIds, [manager.id], 'the managers who can take it over, only')
       assert.equal(written?.cause.path, `/comms/accounts/${seed.endpointId}`)
       assert.equal(written?.written, 1)
       const [row] = await seed.prisma.userAlert.findMany({ where: { organizationId: seed.organizationId } })
@@ -289,10 +294,11 @@ runDatabaseTest('the channel\'s managers are told once, on the widget\'s page, a
       })
       assert.equal(await writeCommsAttentionAlerts(seed.prisma, payload), null)
     } finally {
-      await seed.prisma.userAlert.deleteMany({ where: { userId: manager.id } })
-      await seed.prisma.commsEndpointGrant.deleteMany({ where: { userId: manager.id } })
-      await seed.prisma.organizationMember.deleteMany({ where: { userId: manager.id } })
-      await seed.prisma.user.delete({ where: { id: manager.id } })
+      const people = { in: [manager.id, member.id] }
+      await seed.prisma.userAlert.deleteMany({ where: { userId: people } })
+      await seed.prisma.commsEndpointGrant.deleteMany({ where: { userId: people } })
+      await seed.prisma.organizationMember.deleteMany({ where: { userId: people } })
+      await seed.prisma.user.deleteMany({ where: { id: people } })
     }
   })
 })

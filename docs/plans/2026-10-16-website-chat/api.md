@@ -418,11 +418,13 @@ alerts nobody. An outage writes nothing: it is retried.
   person's standing. Visitors who give an email meanwhile are in the Inbox
   and are linked from Customer details.
 - **Who is told:** `clients_attention` rows for the channel's managers who
-  are active members, opening the widget's page
+  are the organisation's active owners or admins — the people the page and
+  its take-over admit — opening the widget's page
   (`/comms/accounts/<endpoint>`), with the generic push "Website chat
   visitors aren't reaching your CRM" — no website, person or visitor named.
   The bell shows "Visitors on <channel> aren't being added to Records" while
-  the widget still records the problem (`visibleUserAlertWhere`).
+  the widget still records the problem and the recipient is still an owner
+  or admin with a grant on the channel (`visibleUserAlertWhere`).
 - **The way out** is the page's **Add visitors as me**: `POST
   /api/comms/website-chat/:endpointId/crm-identity`, a channel manager only,
   under the endpoint lock, makes the caller the CRM identity, clears the

@@ -93,7 +93,8 @@ restated there:
   (`clients-attention:website-chat:<endpoint>:<paused|day-spent>:<date>`),
   for the first conversation it stops, so the people told hear it once; and a
   website chat whose CRM identity can no longer act for the team goes to its
-  managers, keyed `clients-attention:website-chat-crm:<id>:<crmIdentityHealthRevision>`,
+  managers who are organisation owners or admins (who alone can take it
+  over), keyed `clients-attention:website-chat-crm:<id>:<crmIdentityHealthRevision>`,
   opening the widget's page, where **Add visitors as me** is the only
   recovery ([website chat](../plans/2026-10-16-website-chat/api.md#when-the-crm-identity-stops)).
   The row is
