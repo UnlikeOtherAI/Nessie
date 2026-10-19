@@ -12162,9 +12162,37 @@ model AgentAuthorizationRequest {
 
   approvedByUser User?             @relation("AgentAuthorizationApprover", fields: [approvedByUserId], references: [id], onDelete: SetNull)
   oauthClient    AgentOAuthClient? @relation(fields: [oauthClientId], references: [id], onDelete: Cascade)
+  teams          AgentAuthorizationTeam[]
+
+  /// Further teams the approver chose and the approval has not recorded yet,
+  /// as `[{ teamRef, label }]` — `teamRef` is the id the team picker showed
+  /// (a UOA team id for an UnlikeOtherAI team). Each is recorded only from a
+  /// real session in that team; see `AgentAuthorizationTeam`.
+  pendingTeams Json? @map("pending_teams")
 
   @@index([status, expiresAt])
   @@map("agent_authorization_requests")
+}
+
+/// A further team an approval in progress has recorded, beyond the one it was
+/// approved in.
+///
+/// Recorded only by the approver, from a session in that very team, because a
+/// team's UOA identity is "immutable external proof captured at the
+/// originating UOA login" (`LedgerAttribution.uoaIdentity`): it bills that
+/// team and signs its model calls, so it is never derived from another team's.
+/// Copied onto the credential as `AgentAccessCredentialTeam` when it is minted.
+model AgentAuthorizationTeam {
+  requestId   String   @map("request_id") @db.Uuid
+  teamId      String   @map("team_id") @db.Uuid
+  projectId   String   @map("project_id") @db.Uuid
+  uoaIdentity Json?    @map("uoa_identity")
+  createdAt   DateTime @default(now()) @map("created_at")
+
+  request AgentAuthorizationRequest @relation(fields: [requestId], references: [id], onDelete: Cascade)
+
+  @@id([requestId, teamId])
+  @@map("agent_authorization_teams")
 }
 
 /// A scoped, revocable credential an agent presents to the MCP endpoint.
@@ -12237,10 +12265,29 @@ model AgentAccessCredential {
   user             User              @relation("AgentAccessCredentialUser", fields: [userId], references: [id], onDelete: Cascade)
   oauthClient      AgentOAuthClient? @relation(fields: [oauthClientId], references: [id], onDelete: SetNull)
   approvalRequests ApprovalRequest[]
+  teams            AgentAccessCredentialTeam[]
 
   @@index([userId, revokedAt])
   @@index([organizationId, revokedAt])
   @@map("agent_access_credentials")
+}
+
+/// A further team a credential works in, beyond `AgentAccessCredential.teamId`.
+///
+/// Each call names one team and runs entirely inside it, with that team's own
+/// project and UOA identity — the team stays the data boundary per call, and a
+/// connection is simply allowed into more than one.
+model AgentAccessCredentialTeam {
+  credentialId String   @map("credential_id") @db.Uuid
+  teamId       String   @map("team_id") @db.Uuid
+  projectId    String   @map("project_id") @db.Uuid
+  uoaIdentity  Json?    @map("uoa_identity")
+  createdAt    DateTime @default(now()) @map("created_at")
+
+  credential AgentAccessCredential @relation(fields: [credentialId], references: [id], onDelete: Cascade)
+
+  @@id([credentialId, teamId])
+  @@map("agent_access_credential_teams")
 }
 
 /// Shared local capacity is enrolled independently of Desktop/executor transport.

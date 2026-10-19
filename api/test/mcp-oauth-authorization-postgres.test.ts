@@ -6,6 +6,7 @@ import { PrismaClient } from '@prisma/client'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 import Fastify, { type FastifyInstance } from 'fastify'
 
+import { registerMcpAgentConsentRoutes } from '../src/routes/mcp-agent-consent.js'
 import { registerMcpAgentOAuthRoutes } from '../src/routes/mcp-agent-oauth.js'
 import { verifyAgentAccessCredential } from '../src/services/mcp-agent/agent-credential.js'
 import { sweepAgentAuthorizations } from '../src/services/mcp-agent/authorization-sweep.js'
@@ -55,11 +56,13 @@ const cleanup = async (prisma: PrismaClient, s: Seed, clientIds: string[]) => {
 const buildApp = async (prisma: PrismaClient, actor: AuthorizedActionContext) => {
   process.env.NESSIE_ADMIN_PUBLIC_URL = ADMIN
   const app = Fastify()
-  registerMcpAgentOAuthRoutes(app, {
+  const deps = {
     config: { api: { publicUrl: ISSUER }, mode: 'selfHosted' },
     prisma,
     requireActorContext: () => actor,
-  } as never)
+  } as never
+  registerMcpAgentOAuthRoutes(app, deps)
+  registerMcpAgentConsentRoutes(app, deps)
   await app.ready()
   return app
 }

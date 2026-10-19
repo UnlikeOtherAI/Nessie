@@ -18,7 +18,7 @@ for (const uoaIdentity of [undefined,
       await organizationPersonNames(prisma, { organizationId: 'local', uoaIdentity })(['owner'])
       assert.fail('A refused identity cannot return a ticket')
     } } as unknown as McpToolContext
-    const server = buildNessieMcpServer(context)
+    const server = buildNessieMcpServer({ contextIn: async () => ({ context }), teams: [] })
     const client = new Client({ name: 'identity-regression', version: '1' })
     const [caller, service] = InMemoryTransport.createLinkedPair()
     try {

@@ -1,6 +1,12 @@
 import { UoaRosterIdentityError } from '@nessie/team-admin'
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js'
 
+import {
+  selectConnectionTeam,
+  teamIdInput,
+  teamListTool,
+  type McpConnection,
+} from './connection-teams.js'
 import { McpScopeError } from './scopes.js'
 import { boardTools } from './tools/boards.js'
 import { documentPublishTools } from './tools/document-publish.js'
@@ -11,7 +17,7 @@ import { spreadsheetTools } from './tools/spreadsheets.js'
 import { taskChecklistTools } from './tools/task-checklists.js'
 import { taskActivityTools } from './tools/task-activity.js'
 import { taskTypeTools } from './tools/task-types.js'
-import type { McpToolContext, McpToolDefinition, McpToolEffect } from './tool-context.js'
+import type { McpToolDefinition, McpToolEffect } from './tool-context.js'
 
 /**
  * The Nessie MCP server.
@@ -65,7 +71,8 @@ export const toolAnnotations = (effect: McpToolEffect) =>
     ? { readOnlyHint: true }
     : { destructiveHint: effect === 'delete', readOnlyHint: false }
 
-export const buildNessieMcpServer = (context: McpToolContext): McpServer => {
+export const buildNessieMcpServer = (connection: McpConnection): McpServer => {
+  const multiTeam = connection.teams.length > 1
   const server = new McpServer(
     { name: 'nessie', version: '1.0.0' },
     {
@@ -80,8 +87,18 @@ export const buildNessieMcpServer = (context: McpToolContext): McpServer => {
         + 'description or comment is `![alt](/api/attachments/<id>)` after '
         + 'nessie_task_attachment_add. '
         + 'Documents are the knowledge base. Every tool runs as the person who '
-        + 'approved this credential and can reach only what they can reach.',
+        + 'approved this credential and can reach only what they can reach.'
+        + (multiTeam
+          ? ' This connection reaches several teams (nessie_team_list); every call names one with `teamId`.'
+          : ''),
     },
+  )
+
+  const teamList = teamListTool(connection.teams)
+  server.registerTool(
+    teamList.name,
+    { annotations: toolAnnotations('read'), description: teamList.description, inputSchema: {} },
+    async () => toolResult(teamList.run()),
   )
 
   for (const tool of nessieMcpTools()) {
@@ -90,11 +107,17 @@ export const buildNessieMcpServer = (context: McpToolContext): McpServer => {
       {
         annotations: toolAnnotations(tool.effect),
         description: tool.description,
-        inputSchema: tool.inputSchema,
+        inputSchema: { ...tool.inputSchema, ...teamIdInput(connection.teams) },
       },
       async (input: Record<string, unknown>) => {
+        const selected = selectConnectionTeam(connection.teams, input.teamId)
+        if ('error' in selected) return toolResult(selected, true)
+        const resolved = await connection.contextIn(selected.team)
+        if ('error' in resolved) return toolResult(resolved, true)
+        const toolInput = { ...input }
+        delete toolInput.teamId
         try {
-          return toolResult(await tool.run(context, input))
+          return toolResult(await tool.run(resolved.context, toolInput))
         } catch (error) {
           if (error instanceof McpScopeError) {
             return toolResult({ error: error.message, scope: error.required }, true)
