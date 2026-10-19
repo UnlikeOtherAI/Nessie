@@ -25,13 +25,9 @@ import type { WebsiteChatEditor } from './useWebsiteChatEditor'
  * (docs/standards/capability-health-alerts.md). It reads the server's record,
  * not the draft, because the problem is the server's to raise.
  */
-const CrmIdentityNotice = ({ endpointId, intake, widget }: {
-  endpointId: string
-  intake: WebsiteChatIntake
-  widget: WebsiteChatWidget
-}) => {
+const CrmIdentityNotice = ({ intake, widget }: { intake: WebsiteChatIntake; widget: WebsiteChatWidget }) => {
   const { i18n, t } = useTranslation('websiteChat')
-  const takeOver = useTakeOverWebsiteChatCrmIdentity(endpointId)
+  const takeOver = useTakeOverWebsiteChatCrmIdentity(widget.endpointId)
   const [failed, setFailed] = useState(false)
   const { crmIdentity, crmIdentityProblem } = widget
   const message = crmIdentityProblem && crmIdentity
@@ -97,7 +93,7 @@ export const WebsiteChatIntakeSection = ({ editor, widget }: {
   return (
     <SetupStep number={2} testId="website-chat-intake" title={t('intake.title')}>
       <p className="text-sm text-[color:var(--tx2)]">{t('intake.lead')}</p>
-      <CrmIdentityNotice endpointId={widget.endpointId} intake={intake} widget={widget} />
+      <CrmIdentityNotice intake={intake} widget={widget} />
       <Card as="div" className="settings-group-rows" variant="section">
         <SettingsRow title={t('intake.name')}>{askStrip('name', intake.name)}</SettingsRow>
         <SettingsRow

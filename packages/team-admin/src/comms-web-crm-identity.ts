@@ -12,8 +12,9 @@ import {
  * docs/plans/2026-10-16-website-chat/api.md → "The CRM capture"). Visitors are
  * written to the CRM as one person, the widget's CRM identity; when the capture
  * finds that person can no longer act for the team, the widget records why and
- * since when, and the channel's managers are told once. Nothing here clears
- * it: only a manager taking the CRM identity over does, on the widget's page.
+ * since when, and the channel's owner or admin managers are told once. Nothing
+ * here clears it: only such a manager taking the CRM identity over does, on
+ * the widget's page.
  */
 
 /** The alert's dedupe key: one per transition into a problem. */
@@ -21,7 +22,7 @@ export const websiteChatCrmIdentityAlertKey = (endpointId: string, healthRevisio
   `clients-attention:website-chat-crm:${endpointId}:${healthRevision}`
 
 /**
- * Records the problem and queues the managers' alert, in one transaction, for
+ * Records the problem and queues its one alert, in one transaction, for
  * the one caller that made the transition. The update matches only while the
  * widget still names the CRM identity the capture acted for and has no problem
  * recorded, so a capture racing a take-over, or a second refused capture,
