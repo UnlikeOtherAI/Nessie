@@ -105,10 +105,7 @@ Records, so the Inbox names them and the CRM knows how they arrived.
    with the terms URL, the time and, quoted, the sentence beside the tick
    box. A first-class consent object in DeepCRM
    (purpose, text version, evidence) is the right long-term home for the
-   agreement and is listed under "Not built". This decision is being
-   replaced: a visitor is never to be written as a person, but as the data
-   subject, the way the signup and contact forms write a submitter; see
-   "Not built".
+   agreement and is listed under "Not built".
 8. **No empty conversations.** The visitor's first message starts the
    conversation; the pre-chat form, when there is one, submits with it.
 9. **A visitor is always told when an AI answers.** Whenever an agent is
@@ -170,20 +167,8 @@ Records, so the Inbox names them and the CRM knows how they arrived.
 - Typing: the contract carries the event and nothing emits it yet.
 - An email transcript to the visitor on resolve, and office hours.
 - A first-class consent object in DeepCRM; the agreement is a note today.
-- **Writing a visitor to the CRM as the data subject, as the forms do —
-  waiting for a consent source.** Decided 19 October 2026: a visitor is
-  never added to the CRM as a person, the creator or anybody else. The
-  capture will write them the way the signup and contact forms write a
-  submitter — Nessie's app key and a subject attestation, no person and no
-  delegation, through the forms' one CRM write (`writeCrmConsent`, record
-  only, granting no consent) — gated on the team having a CRM rather than
-  on a CRM identity. DeepCRM's subject call takes a consent `source` from a
-  closed select (`signup_form`, `contact_form`, `unsubscribe`,
-  `resubscribe`, `import`, `manual`) and stores it on the person it creates;
-  none of them says "website chat", and agreeing to a chat's terms is not
-  marketing consent, so the capture is not moved until DeepCRM takes a
-  value that does. Until then the capture acts as the widget's CRM identity
-  (decision 7).
+- The CRM capture moves off the creator's identity onto the forms'
+  named-source intake once DeepCRM supports it.
 
 ## Going live on nessie.works
 
