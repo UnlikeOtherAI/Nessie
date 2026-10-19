@@ -2,8 +2,8 @@
 
 Nessie is a remote MCP server. A program you connect works in Nessie **as
 you**: it reaches exactly the boards, tickets and documents you can reach in
-the team you are in when you allow it, never more, and it cannot publish a
-document on its own — publishing comes back to you as an approval.
+the teams you allow it into, never more, and it cannot publish a document on
+its own — publishing comes back to you as an approval.
 
 The server address is the API origin's `/mcp` — on the hosted service:
 
@@ -22,9 +22,13 @@ decision". This page is only about connecting.
 
 ## Before you connect
 
-- **Pick the team first.** A connection works inside the team you have
-  selected when you press Allow. To use a different team, switch to it in
-  Nessie and connect again.
+- **Choose its teams.** A connection always works in the team you are in
+  when you press Allow. The screen also lists your other teams in the same
+  organisation; tick the ones it should reach too. After Allow, Nessie opens
+  each of them in turn to add it — you will see it switch — then returns you
+  to the team you started in and sends you back to the program. If a team
+  needs you to sign in to it again, you can carry on without it. A team in a
+  different organisation needs its own connection.
 - **Document access needs an SSO sign-in.** On a deployment that signs its
   model calls, granting the document permissions requires that you signed in
   to Nessie through UnlikeOtherAI. The consent screen says so if it applies.
@@ -87,6 +91,10 @@ the same Programs page. The protected-resource document at
 Start a conversation with something like "list my Nessie projects". The tools
 are named `nessie_<surface>_<verb>`:
 
+- **Teams:** on a connection to more than one team, `nessie_team_list` names
+  them and every other tool takes the `teamId` it works in. Nothing moves
+  between teams in one call.
+
 - **Tickets:** `nessie_project_list` → `nessie_board_list` →
   `nessie_board_get`, then `nessie_task_create`, `nessie_task_update`,
   `nessie_task_move`, comments, files, labels, ticket types and checklists.
@@ -107,3 +115,6 @@ are named `nessie_<surface>_<verb>`:
 - **A tool says a permission is missing.** The program asks for what you did
   not tick when you allowed it. Revoke it under Programs and connect again,
   ticking that permission.
+- **"This connection can no longer reach the team …"** You left that team, or
+  UnlikeOtherAI no longer lists you in it. The connection's other teams keep
+  working; connect again to add the team back.
