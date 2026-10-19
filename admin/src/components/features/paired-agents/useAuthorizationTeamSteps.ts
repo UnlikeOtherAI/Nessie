@@ -7,7 +7,7 @@ import {
 } from '../../../facades/agent-access/hooks'
 import { formErrorMessage } from '../../../facades/forms/form-errors'
 import { activeTeam, type Team } from '../../../lib/teams'
-import { recoverTeamSwitchFailure } from '../../../layouts/admin-shell/team-switch-recovery'
+import { recoverTeamSwitchFailure } from '../../../lib/team-switch-recovery'
 import { useAuthSession } from '../../../providers/AuthSessionProvider'
 import {
   homeTeamToReturnTo,
