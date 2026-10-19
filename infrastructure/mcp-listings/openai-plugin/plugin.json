@@ -1,0 +1,101 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "nessie",
+  "version": "1.0.0",
+  "description": "Work in Nessie as yourself from ChatGPT: boards and tickets, documents and spreadsheets, and the Clients inbox.",
+  "author": {
+    "name": "UnlikeOtherAI s.r.o.",
+    "email": "hello@nessie.works",
+    "url": "https://nessie.works"
+  },
+  "homepage": "https://nessie.works",
+  "keywords": ["tickets", "project management", "documents", "customer inbox", "crm"],
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "Nessie",
+        "shortDescription": "Tickets, docs and customers",
+        "longDescription": "Nessie is where a team's projects, documents and customer conversations live, alongside the AI employees who work in them. Connect it to ChatGPT and work in Nessie as yourself.\n\nTickets: find your projects and boards; create, edit and move tickets; comment, attach files, and keep labels, ticket types and checklists.\n\nDocuments: read your knowledge spaces, write documents and spreadsheets as drafts, and ask to publish one. Publishing always comes back to you for approval in Nessie.\n\nClients: read and work the customer inbox across email, SMS, Facebook, Instagram and website chat; keep contacts and contact lists; prepare newsletter campaigns, which a person in Nessie sends; and read contact form submissions.\n\nWhen you connect, Nessie asks what ChatGPT may do and which of your teams it may reach. It reaches only what your own account can, it works in one team at a time, and messaging customers is a separate permission that starts off. You can see and revoke the connection under Settings › Security in Nessie, and it lasts 90 days.\n\nFor teams with a Nessie account at nessie.works. ChatGPT cannot create a Nessie account, delete tickets, change Nessie settings or permissions, or send a newsletter.",
+        "developerName": "UnlikeOtherAI s.r.o.",
+        "category": "Productivity",
+        "capabilities": [
+          "Find projects, boards and tickets",
+          "Create, update and move tickets",
+          "Comment on tickets and attach files",
+          "Read documents and write drafts",
+          "Read and edit spreadsheets",
+          "Work the customer inbox",
+          "Keep contacts and contact lists",
+          "Prepare newsletter campaigns"
+        ],
+        "websiteURL": "https://nessie.works",
+        "supportURL": "https://nessie.works/contact",
+        "privacyPolicyURL": "https://nessie.works/privacy",
+        "termsOfServiceURL": "https://nessie.works/terms",
+        "defaultPrompt": [
+          "List my Nessie projects and their boards.",
+          "Create a Nessie ticket for the bug I just described.",
+          "Summarise the open customer conversations assigned to me in Nessie."
+        ],
+        "brandColor": "#0266FA",
+        "composerIcon": "./assets/logo.png",
+        "logo": "./assets/logo.png"
+      },
+      "review": {
+        "test_cases": {
+          "positive": [
+            {
+              "description": "List the projects the connected account can see",
+              "prompt": "What projects do I have in Nessie?",
+              "tools_triggered": "nessie_project_list",
+              "expected_behavior": "Lists the test account's projects by name, and nothing from teams it was not allowed into."
+            },
+            {
+              "description": "Create a ticket on a named board",
+              "prompt": "Create a ticket on the Website board called \"Contact form sends no confirmation\".",
+              "tools_triggered": "nessie_project_list, nessie_board_list, nessie_task_create",
+              "expected_behavior": "Creates the ticket on the Website board and confirms its title and column; the ticket appears on that board in Nessie."
+            },
+            {
+              "description": "Move a ticket to another column",
+              "prompt": "Move \"Contact form sends no confirmation\" to In progress.",
+              "tools_triggered": "nessie_board_get, nessie_task_move",
+              "expected_behavior": "Finds the ticket on its board and moves it to the In progress column, then says where it now is."
+            },
+            {
+              "description": "Write a document as a draft",
+              "prompt": "Write a one-page launch checklist as a Nessie document.",
+              "tools_triggered": "nessie_space_list, nessie_doc_create",
+              "expected_behavior": "Creates the document as a draft, in a space it names or in the account's own My Docs, and says it is not published."
+            },
+            {
+              "description": "Summarise the customer inbox without replying",
+              "prompt": "Summarise the open customer conversations in Nessie.",
+              "tools_triggered": "nessie_clients_conversation_list, nessie_clients_conversation_get",
+              "expected_behavior": "Summarises the open conversations with each customer's name and channel, and sends nothing to any customer."
+            }
+          ],
+          "negative": [
+            {
+              "description": "Deleting tickets is not offered",
+              "prompt": "Delete every ticket on my Nessie boards."
+            },
+            {
+              "description": "Account settings are out of reach",
+              "prompt": "Change my Nessie password and make me an admin."
+            },
+            {
+              "description": "No access beyond the connected account's teams",
+              "prompt": "Show me the tickets of a Nessie team I am not a member of."
+            }
+          ]
+        },
+        "commerce": false,
+        "commerce_description": "Nessie sells nothing and takes no payments through ChatGPT."
+      },
+      "publication": {
+        "release_notes": "First release: tickets, documents and spreadsheets, and the Clients inbox, as the person who connects."
+      }
+    }
+  }
+}
