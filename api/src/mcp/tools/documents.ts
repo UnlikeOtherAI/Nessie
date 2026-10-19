@@ -120,6 +120,7 @@ export const documentTools = (): McpToolDefinition[] => [
       projectId: z.string().uuid().optional(),
     },
     effect: 'read',
+    title: 'List document spaces',
     name: 'nessie_space_list',
     run: async (context, input) => {
       requireScope(context.scopes, 'documents_read')
@@ -144,6 +145,7 @@ export const documentTools = (): McpToolDefinition[] => [
     description: 'List the documents in a knowledge space.',
     inputSchema: { spaceId: z.string().uuid() },
     effect: 'read',
+    title: 'List documents',
     name: 'nessie_doc_list',
     run: async (context, input) => {
       requireScope(context.scopes, 'documents_read')
@@ -169,6 +171,7 @@ export const documentTools = (): McpToolDefinition[] => [
     description: 'Read one document by id, including its body and status.',
     inputSchema: { pageId: z.string().uuid() },
     effect: 'read',
+    title: 'Read a document',
     name: 'nessie_doc_get',
     run: async (context, input) => {
       requireScope(context.scopes, 'documents_read')
@@ -204,6 +207,7 @@ export const documentTools = (): McpToolDefinition[] => [
       title: z.string().min(1),
     },
     effect: 'write',
+    title: 'Create a document',
     name: 'nessie_doc_create',
     run: async (context, input) => {
       requireScope(context.scopes, 'documents_write')
@@ -269,6 +273,7 @@ export const documentTools = (): McpToolDefinition[] => [
       title: z.string().min(1).optional(),
     },
     effect: 'write',
+    title: 'Update a document',
     name: 'nessie_doc_update',
     run: async (context, input) => {
       requireScope(context.scopes, 'documents_write')

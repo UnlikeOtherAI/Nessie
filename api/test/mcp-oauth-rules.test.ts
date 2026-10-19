@@ -111,3 +111,15 @@ test('every MCP tool that only looks is declared a read', async () => {
     assert.equal(tool.effect === 'read', looksOnly, `${tool.name} is declared ${tool.effect}`)
   }
 })
+
+test('every MCP tool has a title a person can read', async () => {
+  // Claude's connector directory requires a title on every tool, and clients
+  // show it in tool lists and approval prompts instead of the snake_case name.
+  const { nessieMcpTools } = await import('../src/mcp/server.js')
+  const titles = new Set<string>()
+  for (const tool of nessieMcpTools()) {
+    assert.match(tool.title, /^[A-Z][^_]{2,59}$/, `${tool.name} has the title "${tool.title}"`)
+    assert.ok(!titles.has(tool.title), `"${tool.title}" names two tools`)
+    titles.add(tool.title)
+  }
+})

@@ -52,6 +52,7 @@ export const documentPublishTools = (): McpToolDefinition[] => [
       reason: z.string().max(2000).optional(),
     },
     effect: 'write',
+    title: 'Ask to publish a document',
     name: 'nessie_doc_publish',
     run: async (context, input) => {
       // Publishing grants nothing, so this is not the publish permission — it is

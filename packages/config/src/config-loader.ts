@@ -18,6 +18,7 @@ import { parseOriginAllowlist } from './origin-allowlist.js'
 export const ConfigEnvMap = {
   NESSIE_MODE: 'mode',
   NESSIE_DEEPCRM_MCP_URL: 'integrations.deepCrmMcpUrl',
+  NESSIE_OPENAI_APPS_CHALLENGE: 'integrations.openAiAppsChallenge',
   NESSIE_AUTH_AUTO_REDIRECT: 'auth.autoRedirectToSso',
   NESSIE_AUTH_SECRET: 'auth.secret',
   NESSIE_ENCRYPTION_ACTIVE_KEY_VERSION: 'encryption.activeKeyVersion',

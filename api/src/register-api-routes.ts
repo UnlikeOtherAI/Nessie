@@ -164,6 +164,7 @@ import { registerMcpAgentAuthRoutes } from './routes/mcp-agent-auth.js'
 import { registerMcpAgentConsentRoutes } from './routes/mcp-agent-consent.js'
 import { registerMcpAgentOAuthRoutes } from './routes/mcp-agent-oauth.js'
 import { registerMcpEndpointRoutes } from './routes/mcp-endpoint.js'
+import { registerMcpDiscoveryRoutes } from './routes/mcp-discovery.js'
 import { createMcpClientsRuntime } from './mcp/clients-runtime.js'
 import { registerWellKnownMcpResourceRoutes } from './routes/well-known-mcp-resource.js'
 import { registerTriggerRoutes } from './routes/triggers.js'
@@ -222,6 +223,7 @@ export const registerApiRoutes = (
   // endpoint registers first and needs the same instance.
   const spreadsheetContext = createSpreadsheetRouteContext(deps)
   registerWellKnownMcpResourceRoutes(app, deps)
+  registerMcpDiscoveryRoutes(app, deps)
   registerPlanRoutes(app, deps)
   registerWorkflowRoutes(app, deps)
   registerTaskSetRoutes(app, deps)

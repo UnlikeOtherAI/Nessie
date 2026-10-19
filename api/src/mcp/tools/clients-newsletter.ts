@@ -40,6 +40,7 @@ export const clientsNewsletterTools = (): McpToolDefinition[] => [
     description: 'List the team’s newsletter campaigns: drafts, scheduled, sending and sent.',
     effect: 'read',
     inputSchema: {},
+    title: 'List newsletter campaigns',
     name: 'nessie_newsletter_campaign_list',
     run: async (context) => {
       requireScope(context.scopes, 'clients_read')
@@ -51,6 +52,7 @@ export const clientsNewsletterTools = (): McpToolDefinition[] => [
     description: 'Read one newsletter campaign as the newsletter page shows it, email included.',
     effect: 'read',
     inputSchema: { campaignId: CampaignIdSchema },
+    title: 'Read a newsletter campaign',
     name: 'nessie_newsletter_campaign_get',
     run: async (context, input) => {
       requireScope(context.scopes, 'clients_read')
@@ -70,6 +72,7 @@ export const clientsNewsletterTools = (): McpToolDefinition[] => [
       name: z.string().trim().min(1).max(200).describe('The team’s name for it; recipients see the subject.'),
       templateId: z.string().uuid().optional().describe('Start from this saved template.'),
     },
+    title: 'Start a newsletter campaign',
     name: 'nessie_newsletter_campaign_create',
     run: async (context, input) => {
       requireScope(context.scopes, 'clients_write')
@@ -104,6 +107,7 @@ export const clientsNewsletterTools = (): McpToolDefinition[] => [
       senderConnectionId: z.string().uuid().nullable().optional().describe('A mailbox this account may send from.'),
       subject: z.string().trim().max(500).optional(),
     },
+    title: 'Update a newsletter campaign',
     name: 'nessie_newsletter_campaign_update',
     run: async (context, input) => {
       requireScope(context.scopes, 'clients_write')
@@ -123,6 +127,7 @@ export const clientsNewsletterTools = (): McpToolDefinition[] => [
       + 'links by clicks and why people left.',
     effect: 'read',
     inputSchema: { campaignId: CampaignIdSchema },
+    title: 'Read a newsletter report',
     name: 'nessie_newsletter_report_read',
     run: async (context, input) => {
       requireScope(context.scopes, 'clients_read')
@@ -146,6 +151,7 @@ export const clientsNewsletterTools = (): McpToolDefinition[] => [
       limit: z.number().int().min(1).max(100).optional(),
       q: NewsletterRecipientQuerySchema.shape.q,
     },
+    title: 'List newsletter recipients',
     name: 'nessie_newsletter_recipients_list',
     run: async (context, input) => {
       requireScope(context.scopes, 'clients_read')
@@ -160,6 +166,7 @@ export const clientsNewsletterTools = (): McpToolDefinition[] => [
     description: 'List the team’s contact forms.',
     effect: 'read',
     inputSchema: {},
+    title: 'List contact forms',
     name: 'nessie_contactform_list',
     run: async (context) => {
       requireScope(context.scopes, 'clients_read')
@@ -177,6 +184,7 @@ export const clientsNewsletterTools = (): McpToolDefinition[] => [
       formId: FormIdSchema,
       q: ContactFormSubmissionQuerySchema.shape.q,
     },
+    title: 'List form submissions',
     name: 'nessie_contactform_submission_list',
     run: async (context, input) => {
       requireScope(context.scopes, 'clients_read')
@@ -191,6 +199,7 @@ export const clientsNewsletterTools = (): McpToolDefinition[] => [
     description: 'Read one contact form submission.',
     effect: 'read',
     inputSchema: { formId: FormIdSchema, submissionId: z.string().uuid() },
+    title: 'Read a form submission',
     name: 'nessie_contactform_submission_get',
     run: async (context, input) => {
       requireScope(context.scopes, 'clients_read')
@@ -204,6 +213,7 @@ export const clientsNewsletterTools = (): McpToolDefinition[] => [
     description: 'Mark a contact form submission as read.',
     effect: 'write',
     inputSchema: { formId: FormIdSchema, submissionId: z.string().uuid() },
+    title: 'Mark a form submission read',
     name: 'nessie_contactform_submission_acknowledge',
     run: async (context, input) => {
       requireScope(context.scopes, 'clients_write')

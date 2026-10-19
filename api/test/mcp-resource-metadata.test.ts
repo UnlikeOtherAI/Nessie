@@ -34,8 +34,9 @@ test('the document names this resource and how to reach its pairing', async () =
   assert.equal(response.statusCode, 200)
   assert.equal(body.resource, 'https://api.example.test/mcp')
   assert.deepEqual(body.bearer_methods_supported, ['header'])
-  // Where a person goes, which is the thing an agent must print.
-  assert.equal(body.resource_documentation, 'https://app.example.test/settings/security')
+  // How a person connects a client: the public page, which links on to the
+  // Programs page where they decide.
+  assert.equal(body.resource_documentation, 'https://nessie.works/docs/connect')
   await app.close()
 })
 

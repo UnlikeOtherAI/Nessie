@@ -44,6 +44,7 @@ export const clientsContactTools = (): McpToolDefinition[] => [
       sort: z.enum(['lastSeen', 'name']).optional(),
       view: z.enum(['people', 'unlinked']).optional(),
     },
+    title: 'List customers',
     name: 'nessie_clients_contact_list',
     run: async (context, input) => {
       requireScope(context.scopes, 'clients_read')
@@ -76,6 +77,7 @@ export const clientsContactTools = (): McpToolDefinition[] => [
       'Read one contact: their identities on each channel, their CRM record and the conversations they had.',
     effect: 'read',
     inputSchema: { contactId: z.string().uuid() },
+    title: 'Read a customer',
     name: 'nessie_clients_contact_get',
     run: async (context, input) => {
       requireScope(context.scopes, 'clients_read')
@@ -92,6 +94,7 @@ export const clientsContactTools = (): McpToolDefinition[] => [
     description: 'List the team’s contact lists, with how many people each holds.',
     effect: 'read',
     inputSchema: {},
+    title: 'List contact lists',
     name: 'nessie_clients_contactlists_list',
     run: async (context) => {
       requireScope(context.scopes, 'clients_read')
@@ -105,6 +108,7 @@ export const clientsContactTools = (): McpToolDefinition[] => [
     description: 'Create a contact list in the team. Names are unique in a team, ignoring letter case.',
     effect: 'write',
     inputSchema: { name: CommsContactListInputSchema.shape.name },
+    title: 'Create a contact list',
     name: 'nessie_clients_contactlist_create',
     run: async (context, input) => {
       requireScope(context.scopes, 'clients_write')
@@ -119,6 +123,7 @@ export const clientsContactTools = (): McpToolDefinition[] => [
     description: 'Rename a contact list.',
     effect: 'write',
     inputSchema: { listId: ListIdSchema, name: CommsContactListInputSchema.shape.name },
+    title: 'Rename a contact list',
     name: 'nessie_clients_contactlist_rename',
     run: async (context, input) => {
       requireScope(context.scopes, 'clients_write')
@@ -134,6 +139,7 @@ export const clientsContactTools = (): McpToolDefinition[] => [
     description: 'Delete a contact list. The people in it stay in the CRM, untouched.',
     effect: 'delete',
     inputSchema: { listId: ListIdSchema },
+    title: 'Delete a contact list',
     name: 'nessie_clients_contactlist_delete',
     run: async (context, input) => {
       requireScope(context.scopes, 'clients_write')
@@ -153,6 +159,7 @@ export const clientsContactTools = (): McpToolDefinition[] => [
       + 'CRM are left out; `changed` says how many were added.',
     effect: 'write',
     inputSchema: { listId: ListIdSchema, recordIds: RecordIdsSchema },
+    title: 'Add people to a contact list',
     name: 'nessie_clients_contactlist_members_add',
     run: async (context, input) => {
       requireScope(context.scopes, 'clients_write')
@@ -168,6 +175,7 @@ export const clientsContactTools = (): McpToolDefinition[] => [
     description: 'Take people out of a contact list by their CRM record ids.',
     effect: 'write',
     inputSchema: { listId: ListIdSchema, recordIds: RecordIdsSchema },
+    title: 'Remove people from a contact list',
     name: 'nessie_clients_contactlist_members_remove',
     run: async (context, input) => {
       requireScope(context.scopes, 'clients_write')
