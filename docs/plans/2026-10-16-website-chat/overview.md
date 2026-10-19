@@ -156,14 +156,6 @@ Records, so the Inbox names them and the CRM knows how they arrived.
 
 - A team's own picture as the bubble's mark (the third choice in the same
   row, through `POST /api/uploads`).
-- **The widget naming the sentence it showed — turned on in the following
-  release.** The API accepts `consentText` and answers a stale one with
-  `409 CONSENT_CHANGED`, and the widget asks again on that answer, but the
-  widget does not send the sentence yet: the previous API build's strict
-  start schema refuses it, and it can still answer during a deploy's swap
-  and after a rollback, while browsers hold the hour-cached loader. Until
-  then an agreement is recorded with the live sentence ([api.md →
-  Starting](api.md#public-routes)).
 - Typing: the contract carries the event and nothing emits it yet.
 - An email transcript to the visitor on resolve, and office hours.
 - A first-class consent object in DeepCRM; the agreement is a note today.

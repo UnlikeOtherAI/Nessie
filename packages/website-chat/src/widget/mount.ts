@@ -149,11 +149,13 @@ export const mountWebsiteChat = (options: WebsiteChatMountOptions): WebsiteChatH
     const email = values.email.trim()
     if (name) input.name = name
     if (email) input.email = email
-    // The words beside the tick box, remembered so a later form is ticked only
-    // beside the same words. The start names them from the next release: the
-    // API build this one overlaps during a deploy refuses a field it lacks.
+    // The words beside the tick box: the agreement is recorded to exactly these,
+    // and a later form is ticked only beside the same words.
     const agreedTo = ctx.config.intake.consent.required && values.consent ? ctx.config.intake.consent.text : null
-    if (agreedTo !== null) input.consentAcceptedAt = new Date().toISOString()
+    if (agreedTo !== null) {
+      input.consentAcceptedAt = new Date().toISOString()
+      input.consentText = agreedTo
+    }
     dispatch({ type: 'sending' })
     try {
       const conversation = await transport.start(input)
