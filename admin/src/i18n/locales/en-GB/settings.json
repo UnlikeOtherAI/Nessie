@@ -652,6 +652,9 @@
       "boardsWrite": "Read and change boards",
       "documentsRead": "Read documents",
       "documentsWrite": "Draft documents",
+      "clientsRead": "Read Clients",
+      "clientsWrite": "Work in Clients",
+      "clientsSend": "Message customers",
       "separator": ", "
     },
     "pair": "Pair an agent",
@@ -719,6 +722,18 @@
       "documents_write": {
         "label": "Write documents as drafts",
         "detail": "Create and edit documents as drafts. Publishing one still comes to you as an approval — an agent can ask, but it cannot publish."
+      },
+      "clients_read": {
+        "label": "Read Clients",
+        "detail": "See the customer conversations, contacts, contact lists, newsletters and form submissions you can see."
+      },
+      "clients_write": {
+        "label": "Work in Clients",
+        "detail": "Add notes, take, assign and close conversations, keep contact lists and prepare newsletters. A person still sends every newsletter."
+      },
+      "clients_send": {
+        "label": "Message customers",
+        "detail": "Reply to customers and start email or SMS conversations as you. Customers receive these. Off unless you turn it on."
       }
     },
     "revokedAt": "revoked {{date}}",

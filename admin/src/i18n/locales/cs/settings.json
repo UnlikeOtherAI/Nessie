@@ -652,6 +652,9 @@
       "boardsWrite": "Čtení a úprava nástěnek",
       "documentsRead": "Čtení dokumentů",
       "documentsWrite": "Příprava návrhů dokumentů",
+      "clientsRead": "Číst Klienty",
+      "clientsWrite": "Pracovat v Klientech",
+      "clientsSend": "Psát zákazníkům",
       "separator": ", "
     },
     "pair": "Spárovat agenta",
@@ -719,6 +722,18 @@
       "documents_write": {
         "label": "Vytvářet koncepty dokumentů",
         "detail": "Vytvářet a upravovat koncepty. Publikování stále vyžaduje vaše schválení — agent o něj může požádat, ale sám publikovat nemůže."
+      },
+      "clients_read": {
+        "label": "Číst Klienty",
+        "detail": "Vidět konverzace se zákazníky, kontakty, seznamy kontaktů, newslettery a odeslané formuláře, které vidíte vy."
+      },
+      "clients_write": {
+        "label": "Pracovat v Klientech",
+        "detail": "Přidávat poznámky, přebírat, přiřazovat a uzavírat konverzace, spravovat seznamy kontaktů a připravovat newslettery. Každý newsletter ale odesílá člověk."
+      },
+      "clients_send": {
+        "label": "Psát zákazníkům",
+        "detail": "Odpovídat zákazníkům a začínat konverzace e-mailem nebo SMS vaším jménem. Zákazníci tyto zprávy dostanou. Vypnuto, dokud to nezapnete."
       }
     },
     "revokedAt": "odvoláno {{date}}",

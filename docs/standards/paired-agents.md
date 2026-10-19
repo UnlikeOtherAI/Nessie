@@ -193,6 +193,38 @@ The device endpoints take JSON (the agent names itself), which RFC 8628's form
 does not, so they are advertised under `x-nessie-device-authorization` in the
 protected-resource document rather than in the standard metadata.
 
+## Clients
+
+Three scopes reach Clients: `clients_read` (the inbox, contacts, contact
+lists, newsletters and contact forms), `clients_write` (notes, taking,
+assigning and closing conversations, contact lists, preparing newsletters) and
+`clients_send` (a reply, a first email or a first text — anything a customer
+receives). Each tool calls the function the Clients route calls; the
+conversation note, claim and update routes and tools share
+`services/comms/conversation-changes.ts`.
+
+- **`clients_send` is never ticked for the person.** The approval screen asks
+  for it unticked (`UNTICKED_SCOPES`); granting it is the deliberate act. It is
+  a standing permission, unlike publishing, because the product owner decided that
+  a program may answer customers for a person who allows it; the person can
+  leave it off and keep every send to themselves. A send needs everything the
+  person's own Send needs — the conversation assigned to them, a responder
+  grant, the reply to the customer's latest message, the revisions they read —
+  and leaves a `comms.customer_message.sent` audit entry carrying the
+  credential, because the message itself is authored as the person.
+- **A program is never Meta's human agent.** Its Facebook and Instagram
+  replies keep the standard 24-hour window (`McpClientsRuntime`), as Nessie's
+  own agents do ([`clients-meta-channels.md`](clients-meta-channels.md)).
+  Reading tells a customer nothing: no read receipt, no typing bubble, and a
+  program's read does not mark the conversation read for the person.
+- **A program prepares a newsletter; a person sends it**
+  ([`newsletter.md`](newsletter.md)). There is no tool that sends, schedules,
+  unschedules, tests, resends or deletes a campaign, and none writes the
+  email's blocks — that stays in the designer.
+- Linking, merging and splitting contacts, CRM schema and record writes,
+  imports, channel setup and every OAuth connection stay with a person in the
+  browser.
+
 ## The tools
 
 `nessie_project_list` is where an agent starts — every board and ticket tool

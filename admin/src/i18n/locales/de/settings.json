@@ -652,6 +652,9 @@
       "boardsWrite": "Boards lesen und ändern",
       "documentsRead": "Dokumente lesen",
       "documentsWrite": "Dokumententwürfe erstellen",
+      "clientsRead": "Klienten lesen",
+      "clientsWrite": "In Klienten arbeiten",
+      "clientsSend": "Kunden schreiben",
       "separator": ", "
     },
     "pair": "Agent koppeln",
@@ -719,6 +722,18 @@
       "documents_write": {
         "label": "Dokumententwürfe erstellen",
         "detail": "Dokumente als Entwurf erstellen und bearbeiten. Zum Veröffentlichen ist weiterhin Ihre Freigabe erforderlich. Der Agent kann sie anfragen, aber nicht selbst veröffentlichen."
+      },
+      "clients_read": {
+        "label": "Klienten lesen",
+        "detail": "Die Kundengespräche, Kontakte, Kontaktlisten, Newsletter und Formulareinsendungen sehen, die Sie sehen."
+      },
+      "clients_write": {
+        "label": "In Klienten arbeiten",
+        "detail": "Notizen hinzufügen, Gespräche übernehmen, zuweisen und abschließen, Kontaktlisten pflegen und Newsletter vorbereiten. Jeden Newsletter versendet weiterhin ein Mensch."
+      },
+      "clients_send": {
+        "label": "Kunden schreiben",
+        "detail": "Kunden in Ihrem Namen antworten und Gespräche per E-Mail oder SMS beginnen. Kunden erhalten diese Nachrichten. Aus, bis Sie es einschalten."
       }
     },
     "revokedAt": "widerrufen {{date}}",

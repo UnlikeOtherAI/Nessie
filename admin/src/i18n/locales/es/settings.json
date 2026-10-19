@@ -652,6 +652,9 @@
       "boardsWrite": "Leer y modificar tableros",
       "documentsRead": "Leer documentos",
       "documentsWrite": "Crear borradores de documentos",
+      "clientsRead": "Leer Clientes",
+      "clientsWrite": "Trabajar en Clientes",
+      "clientsSend": "Escribir a clientes",
       "separator": ", "
     },
     "pair": "Vincular un agente",
@@ -719,6 +722,18 @@
       "documents_write": {
         "label": "Crear borradores de documentos",
         "detail": "Crear y editar borradores. La publicación sigue requiriendo tu aprobación: el agente puede solicitarla, pero no publicar por su cuenta."
+      },
+      "clients_read": {
+        "label": "Leer Clientes",
+        "detail": "Ver las conversaciones con clientes, contactos, listas de contactos, boletines y envíos de formularios que tú puedes ver."
+      },
+      "clients_write": {
+        "label": "Trabajar en Clientes",
+        "detail": "Añadir notas, tomar, asignar y cerrar conversaciones, mantener listas de contactos y preparar boletines. Cada boletín lo sigue enviando una persona."
+      },
+      "clients_send": {
+        "label": "Escribir a clientes",
+        "detail": "Responder a clientes y empezar conversaciones por correo o SMS en tu nombre. Los clientes los reciben. Desactivado hasta que lo actives."
       }
     },
     "revokedAt": "revocado el {{date}}",

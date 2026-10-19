@@ -14,6 +14,8 @@ import type {
 } from '@nessie/runtime'
 import type { AuthorizedActionContext, TaskEventOrigin, TaskLabelSummary } from '@nessie/schemas'
 
+import type { McpClientsRuntime } from './clients-runtime.js'
+
 /**
  * What a tool is handed, and what a tool is.
  *
@@ -46,6 +48,11 @@ export type McpToolContext = {
    * signing material.
    */
   encryptionKeyRing: EncryptionKeyRingInput
+  /**
+   * What the Clients tools are built with (`McpClientsRuntime`). Optional for
+   * partial test contexts; absent, those tools say Clients is unavailable.
+   */
+  clients?: McpClientsRuntime | null
   /** The shared policy engine, exactly as the routes call it. */
   checkPolicy: (
     prisma: PrismaClient,

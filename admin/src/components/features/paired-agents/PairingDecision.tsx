@@ -4,19 +4,21 @@ import type { AgentAccessScope } from '../../../facades/agent-access/hooks'
 import { activeTeam } from '../../../lib/teams'
 import { useAuthSession } from '../../../providers/AuthSessionProvider'
 import { Checkbox } from '../../primitives/Checkbox'
-import { SCOPE_ORDER, formatCredentialDate } from './paired-agent-presentation'
+import { SCOPE_ORDER, UNTICKED_SCOPES, formatCredentialDate } from './paired-agent-presentation'
 
 /**
- * The scopes a person grants, starting from everything asked for.
+ * The scopes a person grants, starting from everything asked for but
+ * messaging customers.
  *
- * Granting *less* is the deliberate act, and there is no longer a scope that
- * inverts that: publishing left this screen entirely and became an approval
- * per document.
+ * Granting *less* is the deliberate act, with one exception: messaging a
+ * customer reaches somebody outside Nessie, so that one starts unticked
+ * (`UNTICKED_SCOPES`). Publishing left this screen entirely and became an
+ * approval per document.
  */
 export const useGrantedScopes = (requested: AgentAccessScope[]) => {
   const [granted, setGranted] = useState<AgentAccessScope[]>([])
   useEffect(() => {
-    setGranted(requested)
+    setGranted(requested.filter((scope) => !UNTICKED_SCOPES.includes(scope)))
   }, [requested])
   return [granted, setGranted] as const
 }
