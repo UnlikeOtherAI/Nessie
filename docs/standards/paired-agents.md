@@ -23,7 +23,12 @@ connects each client is in [connecting MCP clients](../connecting-mcp-clients.md
   Revocation, expiry, `User.tokenVersion`, organisation membership and the live
   role are all checked per request in `verifyAgentAccessCredential`, so
   "sign me out everywhere", a demotion and a deactivation all land on the next
-  call rather than at expiry.
+  call rather than at expiry. The team a tool call runs in is admitted per call
+  too (`admitAgentTeam`), the way a team switch admits one: for a team bound to
+  UnlikeOtherAI, UOA's live answer for that team's own identity, whose
+  organisation and team roles replace anything stored; for a local team, the
+  person's team and project membership. Leaving a team ends a connection's
+  reach into it on the next call.
 - **Publishing is a request, never a grant.** "Agents draft; only a human may
   publish" is enforced for in-house agents by refusing an `agent` actor
   outright (`api/src/routes/knowledge-base.ts`). A credential resolves as a
@@ -137,6 +142,40 @@ honoured for no other client.
 Not built: Client ID Metadata Documents. ChatGPT and Claude both fall back to
 registration when an authorization server does not advertise them.
 
+### Several teams on one connection
+
+The team is the data boundary, and a credential is approved in the team its
+person is standing in. The OAuth consent screen may also let the program into
+this account's other teams of the same organisation. Each further team is
+recorded **only from a session in that team**: a team's UOA identity is proof
+captured at a UOA sign-in to it, which bills that team and signs its model
+calls, and one derived from another team's would be a locally minted identity.
+
+1. Allow carries the chosen teams (`additionalTeams` on
+   `POST /api/mcp/agent-access/authorization/decide`). The request stays
+   `pending` with `pendingTeams` and mints no code; it is now this person's
+   alone (`approvedByUserId`), and nobody else can read, continue or finish it.
+2. The screen switches into each chosen team the way the team picker does and
+   records it (`POST …/authorization/teams`), re-checking the approval
+   preconditions in that team. A team it cannot open — UOA wants a fresh
+   sign-in for it — can be skipped (`skip`), or the connection cancelled
+   (`POST …/authorization/cancel`, which sends `access_denied`).
+3. `POST …/authorization/finish` mints the code with the teams recorded so far;
+   the screen returns to the team the person started in and the browser goes
+   back to the program. The code exchange copies the recorded teams onto the
+   credential (`AgentAccessCredentialTeam`).
+
+A switch remounts the admin, so the screen keeps nothing of its own: after each
+remount it finds the approval again (`GET …/authorization/in-progress`, within
+the request's ten minutes) and decides the next step from the server's record
+(`authorization-team-steps.ts`).
+
+On a connection with more than one team every tool takes a required `teamId`,
+and `nessie_team_list` names them; a call runs in that one team and never
+across two. A connection in one team keeps the tool schemas it always had. The
+device grant stays single-team: a CLI agent pairs from the team it is pointed
+at.
+
 ### RFC 8628 device authorization grant — CLI agents with no browser
 
 A CLI agent controls no browser and can host no callback URL, so the
@@ -157,7 +196,9 @@ protected-resource document rather than in the standard metadata.
 ## The tools
 
 `nessie_project_list` is where an agent starts — every board and ticket tool
-takes a `projectId`, and before it there was no way to learn one.
+takes a `projectId`, and before it there was no way to learn one. On a
+connection that reaches several teams, `nessie_team_list` comes first, and
+every other tool names its team with `teamId`.
 `nessie_doc_create` without a `spaceId` writes to the person's own My Docs,
 provisioned by `ensureMyDocsSpace` under the same policy as the admin's My Docs
 route: spaces are created lazily, so an agent working for somebody who had
