@@ -2,8 +2,9 @@
  * What the browser remembers under `localStorage['nessie-chat:' + key]`: the
  * visitor id (so a new conversation is the same visitor), the conversation
  * and its token (so a reload resumes it), and what the pre-chat form was
- * told (so the next conversation's form is filled in). Previews pass
- * `storage: false` and remember nothing.
+ * told (so the next conversation's form is filled in — the agreement only
+ * beside the same sentence it was given to). Previews pass `storage: false`
+ * and remember nothing.
  */
 
 export type Memory = {
@@ -13,6 +14,8 @@ export type Memory = {
   name: string | null
   email: string | null
   consentAcceptedAt: string | null
+  /** The sentence that agreement was given to. */
+  consentText: string | null
 }
 
 export const memoryKey = (key: string): string => `nessie-chat:${key}`
@@ -49,6 +52,7 @@ const parse = (raw: string | null): Memory | null => {
     name: text(record, 'name'),
     email: text(record, 'email'),
     consentAcceptedAt: text(record, 'consentAcceptedAt'),
+    consentText: text(record, 'consentText'),
   }
 }
 
@@ -69,6 +73,7 @@ export const createMemory = (storage: Storage | false, key: string): MemoryStore
     name: null,
     email: null,
     consentAcceptedAt: null,
+    consentText: null,
   })
   let current: Memory | null = null
   const read = (): Memory => {

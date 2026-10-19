@@ -96,7 +96,7 @@ const refusal = (input: Partial<WebsiteChatStartInput>, intake: Record<string, u
 
 test('a first message carries what the page asks for, and nothing it does not', () => {
   assert.deepEqual(refusal({}, { name: 'required' }),
-    { code: 'INTAKE_FIELD_REQUIRED', field: 'name', message: 'A name is required' })
+    { status: 400, code: 'INTAKE_FIELD_REQUIRED', field: 'name', message: 'A name is required' })
   assert.equal(refusal({ name: 'Jana' }, { name: 'off' })?.code, 'INTAKE_FIELD_NOT_ASKED')
   assert.equal(refusal({}, { email: 'required' })?.field, 'email')
   assert.equal(refusal({}, { consent: { required: true } })?.field, 'consentAcceptedAt')
@@ -112,10 +112,33 @@ test('a first message carries what the page asks for, and nothing it does not', 
   assert.ok('facts' in accepted)
   assert.deepEqual(accepted.facts, {
     visitorId: 'visitor-0001', name: 'Jana', email: 'jana.nova@example.test',
-    consent: { url: `${ORIGIN}/terms` }, pageUrl: `${ORIGIN}/pricing`,
+    consent: { text: 'I agree to the terms and the privacy policy.', url: `${ORIGIN}/terms` },
+    pageUrl: `${ORIGIN}/pricing`,
   })
   // Agreement the page never asked for is not recorded as given.
   const unasked = check({ consentAcceptedAt: '2026-10-16T10:00:00.000Z' }, {})
+  assert.ok('facts' in unasked)
+  assert.equal(unasked.facts.consent, undefined)
+})
+
+test('an agreement is recorded to the sentence the visitor was shown, never to one they were not', () => {
+  const intake = { consent: { required: true, text: 'Ich stimme den AGB zu.', url: `${ORIGIN}/agb` } }
+  const agreed = { consentAcceptedAt: '2026-10-19T09:00:00.000Z' }
+  // The widget names the sentence beside the tick box; the live one is what is recorded.
+  const shown = check({ ...agreed, consentText: 'Ich stimme den AGB zu.' }, intake)
+  assert.ok('facts' in shown)
+  assert.deepEqual(shown.facts.consent, { text: 'Ich stimme den AGB zu.', url: `${ORIGIN}/agb` })
+  // The team rewrote it after the page loaded: refused, so the widget asks again with the new words.
+  assert.deepEqual(refusal({ ...agreed, consentText: 'Ich stimme zu.' }, intake), {
+    status: 409, code: 'CONSENT_CHANGED', field: 'consentText',
+    message: 'The terms changed since this page loaded; ask the visitor to agree again',
+  })
+  // A widget that names no sentence (a loader cached from before it sent one) is recorded with the live one.
+  const unnamed = check(agreed, intake)
+  assert.ok('facts' in unnamed)
+  assert.equal(unnamed.facts.consent?.text, 'Ich stimme den AGB zu.')
+  // Without agreement asked for, a sentence changes nothing and records nothing.
+  const unasked = check({ consentText: 'Ich stimme zu.' }, {})
   assert.ok('facts' in unasked)
   assert.equal(unasked.facts.consent, undefined)
 })

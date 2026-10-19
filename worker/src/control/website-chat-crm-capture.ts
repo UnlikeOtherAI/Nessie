@@ -110,13 +110,21 @@ const activitySubject = (firstPageUrl: string): string => {
   }
 }
 
-const consentNote = (consent: { acceptedAt: Date; termsUrl: string | null; pageUrl: string }) => ({
+/**
+ * When, where, and the words: the sentence the visitor ticked, quoted as the
+ * widget showed it, so the note still says what they agreed to after the team
+ * rewrites it. An agreement recorded before the sentence was kept has none.
+ */
+const consentNote = (consent: { acceptedAt: Date; text: string | null; termsUrl: string | null; pageUrl: string }) => ({
   title: 'Website chat terms accepted',
   body: [
-    consent.termsUrl ? `Accepted the terms at ${consent.termsUrl}` : 'Accepted the terms',
-    `on ${consent.acceptedAt.toISOString()}`,
-    `from ${consent.pageUrl}.`,
-  ].join(' '),
+    [
+      consent.termsUrl ? `Accepted the terms at ${consent.termsUrl}` : 'Accepted the terms',
+      `on ${consent.acceptedAt.toISOString()}`,
+      `from ${consent.pageUrl}.`,
+    ].join(' '),
+    ...(consent.text ? [`The sentence they agreed to: "${consent.text}"`] : []),
+  ].join('\n'),
 })
 
 /** A person the CRM already holds under this email, or a new one; one race with another writer is re-read. */
@@ -216,7 +224,8 @@ export const captureWebsiteChatVisitor = async (
     if (visitor.consentAcceptedAt) {
       await provider.addNote?.({
         recordId, ...consentNote({
-          acceptedAt: visitor.consentAcceptedAt, termsUrl: visitor.consentUrl, pageUrl: visitor.firstPageUrl,
+          acceptedAt: visitor.consentAcceptedAt, text: visitor.consentText, termsUrl: visitor.consentUrl,
+          pageUrl: visitor.firstPageUrl,
         }),
         reason: 'A website chat visitor accepted the terms', idempotencyKey: `website-chat:${visitor.id}:consent`,
       })

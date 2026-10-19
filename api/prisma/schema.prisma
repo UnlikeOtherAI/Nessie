@@ -12721,6 +12721,8 @@ model CommsWebsiteChatVisitor {
   email             String?
   consentAcceptedAt DateTime? @map("consent_accepted_at")
   consentUrl        String?   @map("consent_url")
+  /// The sentence beside the tick box the visitor agreed to, as the widget showed it.
+  consentText       String?   @map("consent_text")
   firstPageUrl      String    @map("first_page_url")
   /// When the visitor's email was written to the team's CRM.
   crmCapturedAt     DateTime? @map("crm_captured_at")

@@ -4,6 +4,10 @@ Status: built, 17 October 2026. The admin page, the widget, its place on the
 Nessie landing page, the shared contract and the server side — the `web`
 channel, the admin and public routes, intake, replies, the public-run
 boundary, the Support template and the CRM capture — are built to this plan.
+Revised 19 October 2026: the AI disclosure (decision 9), the agreement's
+words kept with it, the stylesheet a strict Content-Security-Policy allows,
+and what the domain list does and does not lock (decision 4; [api.md →
+Threats](api.md#threats)).
 What is left is under "Not built" and "Going live on nessie.works".
 
 Ondrej asked for: a configurable chat bubble (colours, mark, shape,
@@ -63,13 +67,20 @@ Records, so the Inbox names them and the CRM knows how they arrived.
    conversation to the team. A global agent would need team checks every
    other channel relies on to be widened; a template needs none. A team may
    add any shared agent instead; the same channel boundaries apply.
-4. **The key is public and the domain list is the lock.** The snippet
-   carries `wc_…`; it is not a secret and appears in page source. The API
-   answers a key only for a page whose origin's hostname matches **Allowed
-   domains** by label (`*.example.com` for subdomains), on every call,
-   never by suffix. An empty list loads nowhere, so a freshly created
-   widget cannot be live by accident. A refused origin is remembered and
-   shown on the page, because the common failure is a typo.
+4. **The key is public; the domain list locks browsers, and the limits
+   bound everything else.** The snippet carries `wc_…`; it is not a secret
+   and appears in page source. The API answers a key only for a request
+   whose `Origin` hostname matches **Allowed domains** by label
+   (`*.example.com` for subdomains), on every call, never by suffix. An
+   empty list loads nowhere, so a freshly created widget cannot be live by
+   accident. A refused origin is remembered and shown on the page, because
+   the common failure is a typo. That stops another website's pages from
+   showing the bubble: a browser sets `Origin` itself and a page's script
+   cannot change it. It does not stop a script or a server that calls the
+   API directly, because a caller outside a browser can send any `Origin` it
+   likes. What bounds those is the same as what bounds a browser: the fixed
+   per-address and per-conversation limits, the widget's automatic replies
+   per day, and the public-run boundary ([api.md → Threats](api.md#threats)).
 5. **Live-model boundaries are settings where a person needs them and
    constants where they do not.** Per widget: automatic replies per day
    (a budget, with today's count beside it) and a pause switch. Fixed on
@@ -91,11 +102,19 @@ Records, so the Inbox names them and the CRM knows how they arrived.
    creates the person as that identity (`source: inbound`, which
    DeepCRM's `standard_crm` person already has), links the contact, logs
    an inbound `message` activity and, when terms were accepted, a note
-   with the terms URL and time. A first-class consent object in DeepCRM
+   with the terms URL, the time and, quoted, the sentence beside the tick
+   box. A first-class consent object in DeepCRM
    (purpose, text version, evidence) is the right long-term home for the
    agreement and is listed under "Not built".
 8. **No empty conversations.** The visitor's first message starts the
    conversation; the pre-chat form, when there is one, submits with it.
+9. **A visitor is always told when an AI answers.** Whenever an agent is
+   answering, the panel says under its header that the visitor is chatting
+   with an AI assistant and that a person from the team can take over
+   (`aiDisclosure`, in the widget's own words in every language). No team
+   setting changes or hides it: the welcome is the team's to rewrite and
+   "Powered by Nessie" is branding a team may switch off, so neither can be
+   what discloses it. A person taking the conversation over ends it.
 
 ## Who sees what
 
@@ -137,9 +156,19 @@ Records, so the Inbox names them and the CRM knows how they arrived.
 
 - A team's own picture as the bubble's mark (the third choice in the same
   row, through `POST /api/uploads`).
+- **The widget naming the sentence it showed — turned on in the following
+  release.** The API accepts `consentText` and answers a stale one with
+  `409 CONSENT_CHANGED`, and the widget asks again on that answer, but the
+  widget does not send the sentence yet: the previous API build's strict
+  start schema refuses it, and it can still answer during a deploy's swap
+  and after a rollback, while browsers hold the hour-cached loader. Until
+  then an agreement is recorded with the live sentence ([api.md →
+  Starting](api.md#public-routes)).
 - Typing: the contract carries the event and nothing emits it yet.
 - An email transcript to the visitor on resolve, and office hours.
 - A first-class consent object in DeepCRM; the agreement is a note today.
+- The CRM capture moves off the creator's identity onto the forms'
+  named-source intake once DeepCRM supports it.
 
 ## Going live on nessie.works
 
@@ -171,7 +200,13 @@ as a build value because the web image is static.
 - `pnpm --filter @nessie/schemas test` — the contract's own tests
   (`src/__tests__/website-chat.test.ts`).
 - `pnpm --filter @nessie/website-chat test` — state, transport, the poller,
-  the language table (every key in every language), the loader's guards.
+  the language table (every key in every language), the loader's guards,
+  who the panel says is answering (the AI disclosure's cases), and what the
+  browser remembers of an agreement.
+- `pnpm --filter @nessie/website-chat check:csp` (local, headless Chromium)
+  — the built `chat.js` on a page whose Content-Security-Policy is
+  `style-src 'self'` with no `'unsafe-inline'`: no violation, and the bubble
+  and panel drawn by the widget's own stylesheet.
 - `pnpm --filter @nessie/admin test:e2e:website-chat` — the admin fixture at
   1280 and 390 px. Pictures in `e2e/screenshots/website-chat/`.
 - `node web/e2e/website-chat.mjs` — the landing page with the bubble closed,
