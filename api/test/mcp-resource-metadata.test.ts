@@ -16,7 +16,7 @@ const buildApp = async (overrides: Record<string, unknown> = {}) => {
   const app = Fastify()
   registerWellKnownMcpResourceRoutes(app, {
     config: {
-      api: { publicUrl: 'https://api.example.test' },
+      api: { mcpAliasOrigins: [], publicUrl: 'https://api.example.test' },
       mode: 'selfHosted',
       ...overrides,
     },
@@ -34,8 +34,9 @@ test('the document names this resource and how to reach its pairing', async () =
   assert.equal(response.statusCode, 200)
   assert.equal(body.resource, 'https://api.example.test/mcp')
   assert.deepEqual(body.bearer_methods_supported, ['header'])
-  // Where a person goes, which is the thing an agent must print.
-  assert.equal(body.resource_documentation, 'https://app.example.test/settings/security')
+  // How a person connects a client: the public page, which links on to the
+  // Programs page where they decide.
+  assert.equal(body.resource_documentation, 'https://nessie.works/docs/connect')
   await app.close()
 })
 
@@ -67,6 +68,29 @@ test('it names this origin as the authorization server, at either well-known pat
     assert.deepEqual(body.authorization_servers, ['https://api.example.test'], url)
     assert.equal(body.resource, 'https://api.example.test/mcp', url)
   }
+  await app.close()
+})
+
+// `https://nessie.works/mcp` is the same endpoint, proxied. A client given
+// that address checks that the metadata names it (RFC 9728 §3.3), and signs
+// in at the API, which accepts it as the resource.
+test('reached through an alias origin, the resource is that address', async () => {
+  const app = Fastify({ trustProxy: 1 })
+  registerWellKnownMcpResourceRoutes(app, {
+    config: { api: { mcpAliasOrigins: ['https://example.test'], publicUrl: 'https://api.example.test' }, mode: 'selfHosted' },
+  } as never)
+  await app.ready()
+  const read = async (host: string) => (await app.inject({
+    headers: { 'x-forwarded-host': host, 'x-forwarded-proto': 'https' },
+    method: 'GET',
+    url: '/.well-known/oauth-protected-resource/mcp',
+  })).json()
+
+  const alias = await read('example.test')
+  assert.equal(alias.resource, 'https://example.test/mcp')
+  assert.deepEqual(alias.authorization_servers, ['https://api.example.test'], 'signing in stays at the API')
+  assert.equal((await read('evil.example')).resource, 'https://api.example.test/mcp',
+    'only a configured alias is named back')
   await app.close()
 })
 

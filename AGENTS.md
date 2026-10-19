@@ -427,10 +427,13 @@ when one changes, the same turn updates it, not this section.
   a scope; and pairing itself is governed by the settings cascade and visible to
   an owner. ChatGPT, Claude and Claude Code connect through the OAuth 2.1
   authorization server at `/mcp/oauth/*`, CLI agents through the device grant;
-  both reach one consent decision. Every tool declares its `effect`.
+  both reach one consent decision. Every tool declares its `effect` and a
+  `title`; `https://nessie.works/mcp` is a proxied alias the API names back as
+  the resource (`NESSIE_MCP_ALIAS_ORIGINS`), never a redirect.
   Read [`docs/standards/paired-agents.md`](docs/standards/paired-agents.md)
   before writing code here; connecting a client is
-  [connecting MCP clients](docs/connecting-mcp-clients.md).
+  [connecting MCP clients](docs/connecting-mcp-clients.md), and the directory
+  listings are [MCP directory submissions](docs/mcp-directory-submissions.md).
 - **Agent communications and prior work.** Conversation history, attributed updates and readable specialist exchanges share existing surfaces and access gates; read [agent communications](docs/standards/agent-communications.md).
 - **Personal-assistant tools and route mirroring.** A PA tool that does what a
   person does by clicking calls the same function that person's button calls,

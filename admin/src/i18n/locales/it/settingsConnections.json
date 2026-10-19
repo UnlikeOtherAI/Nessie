@@ -370,7 +370,16 @@
     "pairAgent": "Abbina un agente",
     "programsSignedInAsYou": "Programmi connessi come te",
     "pairDescription": "Claude Code, Codex e altri programmi usano Nessie per tuo conto. Un programma ha esattamente i tuoi stessi accessi, mai di più, e non può pubblicare un documento da solo: serve la tua approvazione. Puoi revocare qui ogni accesso concesso.",
-    "nothingPairedDescription": "Non c’è ancora nulla di abbinato. Nessun programma possiede una credenziale per il tuo account."
+    "nothingPairedDescription": "Non c’è ancora nulla di abbinato. Nessun programma possiede una credenziale per il tuo account.",
+    "connectApps": {
+      "title": "Collegare ChatGPT o Claude",
+      "description": "A un’app di IA basta questo indirizzo. Apre Nessie, dove scegli cosa può fare e quali team raggiunge, e poi compare nell’elenco qui sopra.",
+      "address": "Indirizzo del server MCP",
+      "chatgpt": "ChatGPT: in Plugin aggiungi un server MCP personalizzato, incolla l’indirizzo e scegli OAuth.",
+      "claude": "Claude: in Connettori aggiungi un connettore personalizzato e incolla l’indirizzo. Se te lo chiede, scegli la registrazione automatica.",
+      "claudeCode": "Claude Code",
+      "guide": "Passo per passo per ogni app"
+    }
   },
   "models": {
     "catalogueFailed": "Impossibile leggere il catalogo dei modelli.",

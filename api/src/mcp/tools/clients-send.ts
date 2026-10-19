@@ -61,6 +61,7 @@ export const clientsSendTools = (): McpToolDefinition[] => [
       + 'channel id with nessie_clients_email_start or nessie_clients_sms_start.',
     effect: 'read',
     inputSchema: {},
+    title: 'List customer channels',
     name: 'nessie_clients_channel_list',
     run: async (context) => {
       requireScope(context.scopes, 'clients_read')
@@ -96,6 +97,7 @@ export const clientsSendTools = (): McpToolDefinition[] => [
       inReplyToMessageId: z.string().uuid().describe('The stream’s `latestCustomerMessageId`.'),
       streamId: z.string().uuid(),
     },
+    title: 'Draft an email reply',
     name: 'nessie_clients_reply_draft',
     run: async (context, input) => {
       requireScope(context.scopes, 'clients_write')
@@ -131,6 +133,7 @@ export const clientsSendTools = (): McpToolDefinition[] => [
       inReplyToMessageId: z.string().uuid().describe('The stream’s `latestCustomerMessageId`.'),
       streamId: z.string().uuid(),
     },
+    title: 'Send a reply to a customer',
     name: 'nessie_clients_reply_send',
     run: async (context, input) => {
       requireScope(context.scopes, 'clients_send')
@@ -167,6 +170,7 @@ export const clientsSendTools = (): McpToolDefinition[] => [
       subject: CommsEmailStartInputSchema.shape.subject,
       to: CommsEmailStartInputSchema.shape.to,
     },
+    title: 'Email a customer',
     name: 'nessie_clients_email_start',
     run: async (context, input) => {
       requireScope(context.scopes, 'clients_send')
@@ -204,6 +208,7 @@ export const clientsSendTools = (): McpToolDefinition[] => [
       idempotencyKey: IdempotencyKeySchema,
       to: SmsConversationStartInputSchema.shape.to.describe('The phone number, in international format.'),
     },
+    title: 'Text a customer',
     name: 'nessie_clients_sms_start',
     run: async (context, input) => {
       requireScope(context.scopes, 'clients_send')

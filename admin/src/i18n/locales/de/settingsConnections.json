@@ -370,7 +370,16 @@
     "pairAgent": "Agent koppeln",
     "programsSignedInAsYou": "Als Sie angemeldete Programme",
     "pairDescription": "Claude Code, Codex und andere Programme arbeiten in Nessie in Ihrem Namen. Ein Programm erhält genau Ihren Zugriff, niemals mehr, und kann kein Dokument selbst veröffentlichen — dafür ist Ihre Genehmigung nötig. Hier gewährte Zugriffe können Sie hier jederzeit entziehen.",
-    "nothingPairedDescription": "Noch ist nichts gekoppelt. Kein Programm besitzt eine Anmeldeinformation für Ihr Konto."
+    "nothingPairedDescription": "Noch ist nichts gekoppelt. Kein Programm besitzt eine Anmeldeinformation für Ihr Konto.",
+    "connectApps": {
+      "title": "ChatGPT oder Claude verbinden",
+      "description": "Eine KI-App braucht nur diese Adresse. Sie öffnet Nessie, wo Sie festlegen, was sie darf und welche Teams sie erreicht; danach steht sie in der Liste oben.",
+      "address": "Adresse des MCP-Servers",
+      "chatgpt": "ChatGPT: Fügen Sie unter Plugins einen eigenen MCP-Server hinzu, fügen Sie die Adresse ein und wählen Sie OAuth.",
+      "claude": "Claude: Fügen Sie unter Konnektoren einen eigenen Konnektor hinzu und fügen Sie die Adresse ein. Wählen Sie bei Nachfrage die automatische Registrierung.",
+      "claudeCode": "Claude Code",
+      "guide": "Schritt für Schritt für jede App"
+    }
   },
   "models": {
     "catalogueFailed": "Der Modellkatalog konnte nicht gelesen werden.",

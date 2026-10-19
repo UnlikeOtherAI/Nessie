@@ -1,9 +1,9 @@
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify'
 import { AgentAccessScope } from '@prisma/client'
 
-import { resolvePublicOrigin } from '../lib/public-origin.js'
+import { resolveMcpResourceOrigin, resolvePublicOrigin } from '../lib/public-origin.js'
 import { sendApiError } from '../lib/api.js'
-import { resolveAdminOrigin } from './mcp/oauth.js'
+import { NESSIE_MCP_SERVER } from '../mcp/server-identity.js'
 import { OAUTH_ANY_SITE } from './mcp-agent-oauth.js'
 import type { RouteDeps } from './types.js'
 
@@ -59,17 +59,21 @@ export const registerWellKnownMcpResourceRoutes = (
   const protectedResource = async (request: FastifyRequest, reply: FastifyReply) => {
     const origin = originOrRefuse(request, reply, config)
     if (!origin) return reply
-    const adminOrigin = resolveAdminOrigin(config)
 
     return reply
       .header('cache-control', 'public, max-age=3600')
+      // The document differs by the host it was asked on (an alias names
+      // itself as the resource), so a shared cache must key on it.
+      .header('vary', 'Host, X-Forwarded-Host')
       .send({
         authorization_servers: [origin],
         bearer_methods_supported: ['header'],
-        resource: `${origin}/mcp`,
-        resource_documentation: adminOrigin
-          ? `${adminOrigin}/settings/security`
-          : undefined,
+        // The address the client was given, alias or not (RFC 9728 §3.3):
+        // a client refuses metadata naming any other.
+        resource: `${resolveMcpResourceOrigin(request, config)}/mcp`,
+        // How a person connects a client, on the public site: what a
+        // client shows someone who has just been sent here.
+        resource_documentation: NESSIE_MCP_SERVER.websiteUrl,
         resource_name: 'Nessie',
         scopes_supported: SCOPES,
         'x-nessie-device-authorization': {
@@ -96,7 +100,6 @@ export const registerWellKnownMcpResourceRoutes = (
     async (request, reply) => {
       const origin = originOrRefuse(request, reply, config)
       if (!origin) return reply
-      const adminOrigin = resolveAdminOrigin(config)
 
       return reply
         .header('cache-control', 'public, max-age=3600')
@@ -115,7 +118,7 @@ export const registerWellKnownMcpResourceRoutes = (
           revocation_endpoint: `${origin}/mcp/oauth/revoke`,
           revocation_endpoint_auth_methods_supported: ['none', 'client_secret_post', 'client_secret_basic'],
           scopes_supported: SCOPES,
-          service_documentation: adminOrigin ? `${adminOrigin}/settings/security` : undefined,
+          service_documentation: NESSIE_MCP_SERVER.websiteUrl,
           token_endpoint: `${origin}/mcp/oauth/token`,
           token_endpoint_auth_methods_supported: ['none', 'client_secret_post', 'client_secret_basic'],
         })

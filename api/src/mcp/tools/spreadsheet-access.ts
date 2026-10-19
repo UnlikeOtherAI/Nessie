@@ -223,11 +223,13 @@ export const parentShareAllowsCreate = async (
 
 export const pageTool = (
   name: string,
+  title: string,
   toolId: SheetToolId,
   description: string,
   inputSchema: Record<string, ZodTypeAny>,
 ): McpToolDefinition => ({
   name,
+  title,
   description,
   // The same read set that picks the scope below. A sheet tool that deletes
   // (rows, a tab) saves a version first, so none of them is irreversible.
