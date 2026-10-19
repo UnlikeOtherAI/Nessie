@@ -22,7 +22,12 @@ where this chapter is silent, that standard is the rule.
   knowledge space of the endpoint's team, rechecked at read),
   `supportAgentId` (the team's Support agent, [support-agent.md](support-agent.md)),
   `crmIdentityUserId` (the person a visitor's email is written to the CRM
-  as — the creator; null stops the capture), `firstSeenAt`, `lastSeenAt`,
+  as — the creator, until a manager takes it over; null stops the capture),
+  `crmIdentityProblem` + `crmIdentityProblemAt` (why and since when visitors
+  stopped reaching the CRM: `identity_lost` or `identity_refused`; null while
+  they reach it) and `crmIdentityHealthRevision` (advanced by every
+  transition into a problem, which keys its one alert; migration
+  `20261019100000_website_chat_crm_identity_and_consent_text`), `firstSeenAt`, `lastSeenAt`,
   `lastSeenOrigin`, `refusedOrigin`, `refusedAt`, `autoRepliesDay` +
   `autoRepliesCount` (the UTC-day budget, counted by `sendCommsWebReply`
   under the endpoint lock), `revision`, `welcomeRevision` and
@@ -43,7 +48,9 @@ where this chapter is silent, that standard is the rule.
   `visitorId`, `tokenHash` (sha256 hex of the bearer; unique, so a token
   finds its one visitor by index — migration
   `20261016140200_comms_website_chat_visitor_token`), `name`, `email`,
-  `consentAcceptedAt`, `consentUrl`, `firstPageUrl`, `crmCapturedAt`,
+  `consentAcceptedAt`, `consentUrl`, `consentText` (the sentence beside the
+  tick box the visitor agreed to; an agreement recorded before 19 October
+  2026 has none), `firstPageUrl`, `crmCapturedAt`,
   `createdAt`. A visitor's stream is `CommsStream` with `externalStreamId =
   visitorId`, `customerAddress = email ?? 'web:' + visitorId`,
   `customerDisplayName = name`; every conversation the visitor starts is
@@ -68,6 +75,7 @@ where this chapter is silent, that standard is the rule.
 | `DELETE /api/comms/website-chat/:endpointId` | `{ remove: true }` | `{ removed: true }`; the endpoint is disconnected, conversations stay in the Inbox |
 | `GET /api/comms/website-chat/:endpointId/folder-candidates` | — | `{ spaces: { spaceId, name, visibility }[] }` — the team's knowledge spaces the manager may read whose visibility is `team` or `organization`, for **Answers from these folders** |
 | `POST /api/comms/website-chat/:endpointId/support` | `{}` | `WebsiteChatSupportEnabledSchema`; see [The Support route](#the-support-route) |
+| `POST /api/comms/website-chat/:endpointId/crm-identity` | `{}` | `WebsiteChatWidgetSchema`; the caller becomes the CRM identity, the problem is cleared and the revision advanced; see [When the CRM identity stops](#when-the-crm-identity-stops) |
 
 Refusals, each with a stable code and words the page shows:
 
@@ -86,7 +94,9 @@ schemas, advances `revision`, records a `CommsActivity`
 (`website_chat_changed`, with the keys that changed, never the values),
 and — for `answerSources`, `limits` or a key rotation — advances the send
 fence of the endpoint's conversations so a run that read the old
-boundaries cannot send under them.
+boundaries cannot send under them. The widget record carries
+`crmIdentityProblem` (`{ reason, since }` or null), read from the row and
+never written by a patch.
 
 ## Public routes (no session; the origin check on every one)
 
@@ -176,7 +186,13 @@ carries `consentAcceptedAt`. An email is required only where the page
 requires one and accepted whenever a visitor offers it: the widget also asks
 for one while nobody can answer, and who can answer may change between the
 page loading and the first message, so a visitor is never refused for the
-form they were shown. The email is trimmed and lower-cased. The ids the widget chooses
+form they were shown. Agreement is recorded with the widget's live sentence;
+the widget sends the sentence it showed as `consentText`, and one that
+differs from the live sentence — the team rewrote it after the page loaded —
+answers `409 CONSENT_CHANGED` (`field: consentText`) and writes nothing, so
+the widget fetches the config, shows the new sentence unticked and asks
+again. A start that names no sentence (a loader cached from before it sent
+one) is recorded with the live sentence. The email is trimmed and lower-cased. The ids the widget chooses
 (`visitorId`, and a message's `clientId`) must be 8–64 url-safe characters,
 and `pageUrl` must be a page on the admitted origin — it is shown to the
 team, so a `javascript:` address or another website's page never reaches it
@@ -285,8 +301,9 @@ nothing: not a visitor's new token, not a sighting.
    without it, and a known email is never replaced: a start carries no proof
    of who sent it (the widget forgets its token when a conversation ends), so
    whoever learns a visitor id cannot point that contact or the CRM capture
-   at another address; consent is recorded as the server's own time and the terms
-   URL the widget linked to then, and only where the widget asks for it.
+   at another address; consent is recorded as the server's own time, the
+   sentence the visitor agreed to and the terms URL the widget linked to
+   then, and only where the widget asks for it.
    **Message**: the visitor row and the conversation's link to the
    visitor's stream are re-read (`NOT_FOUND`), and a `clientId` already
    stored on the stream answers that message (`replayed`, nothing written) or
@@ -346,7 +363,9 @@ the Clients customer facade — `customerProviderForAuthority` in
   `firstPageUrl`>", at the conversation's start, with `external_ref` = the
   conversation id.
 - When the terms were accepted, a note: "Accepted the terms at
-  <`consentUrl`> on <time> from <`firstPageUrl`>."
+  <`consentUrl`> on <time> from <`firstPageUrl`>." and, on a second line,
+  `The sentence they agreed to: "<consentText>"`, so the record still says
+  what was agreed to after the team rewrites the sentence.
 - The visitor's contact (the `web` identity's) linked to the record through
   the shared link writer in `@nessie/team-admin`
   (`contactRecordLinkStanding`, `createContactRecordLink`), which the API's
@@ -373,7 +392,49 @@ cannot see, an `input_required` answer nobody is there to give). It writes
 one structured line, `website_chat.crm_capture.refused`, with the step, the
 reason and the CRM's code — never the visitor's email, name or words — and
 leaves the conversation as it is and the link to be made from Customer
-details, as every channel does.
+details, as every channel does. A refusal that means the CRM identity
+itself can no longer act also stops the capture for the widget (below).
+
+### When the CRM identity stops
+
+The capture acts as one person, so when that person loses their standing
+the capture would otherwise stop with nobody told
+([capability health alerts](../../standards/capability-health-alerts.md)).
+A refusal for `identity_lost` (they are no longer in the team, or have no
+linked UnlikeOtherAI account to sign as) or `identity_refused`
+(UnlikeOtherAI refused to mint for them) — and no other refusal — is
+recorded on the widget by `claimWebsiteChatCrmIdentityProblem`
+(`@nessie/team-admin`): one conditional update that matches only while the
+widget still names that person and records no problem, writing the reason,
+the time and `crmIdentityHealthRevision + 1`, and in the same transaction
+one `comms.attention.alert` job `{ reason: 'crm_identity_lost', endpointId,
+healthRevision }` keyed `clients-attention:website-chat-crm:<endpoint>:<revision>`
+(twelve attempts, because the alert is the transition's only signal). A
+capture racing a take-over, or a second refused capture, writes nothing and
+alerts nobody. An outage writes nothing: it is retried.
+
+- **While the problem stands** every capture ends at once (`skipped:
+  crm_identity_problem`): nobody is called, not even UnlikeOtherAI for the
+  person's standing. Visitors who give an email meanwhile are in the Inbox
+  and are linked from Customer details.
+- **Who is told:** `clients_attention` rows for the channel's managers who
+  are active members, opening the widget's page
+  (`/comms/accounts/<endpoint>`), with the generic push "Website chat
+  visitors aren't reaching your CRM" — no website, person or visitor named.
+  The bell shows "Visitors on <channel> aren't being added to Records" while
+  the widget still records the problem (`visibleUserAlertWhere`).
+- **The way out** is the page's **Add visitors as me**: `POST
+  /api/comms/website-chat/:endpointId/crm-identity`, a channel manager only,
+  under the endpoint lock, makes the caller the CRM identity, clears the
+  problem, advances the widget's revision and records `website_chat_changed`
+  with `{ changed: ['crmIdentity'] }`. Nothing clears it on its own: a
+  sign-in proves who is present, not that they mean visitors to be written
+  as them. The health revision is kept, so the next problem is a new
+  transition with an alert of its own.
+- **On the page:** step 2 shows the problem with the button, and the status
+  pill reads "Visitors aren't reaching Records · fix it in step 2". A widget
+  whose CRM identity's account was deleted (null, with no problem recorded)
+  shows the same button beside "nobody is set to add them".
 
 **No claim of its own.** Every write is idempotent where it lands: one
 person per email in both CRMs, DeepCRM idempotency keys per visitor and per
@@ -551,15 +612,73 @@ team's Support agent and gives it `auto` ([support-agent.md](support-agent.md)).
 - `worker/test/db/website-chat-crm-capture.test.ts` (`test:website-chat-crm`,
   built): the capture with a fake DeepCRM that records every call — the
   person created with `source: inbound` or an existing one reused, the
-  activity, the consent note, the link, the stamp, a second delivery that
-  calls nothing; no CRM, a CRM identity who left, UOA refusing them and a
-  policy refusal, none retried; an outage retried; no log line with the
-  visitor's email or name.
+  activity, the consent note quoting the sentence (and an older agreement
+  without one), the link, the stamp, a second delivery that calls nothing;
+  no CRM, a CRM identity who left, UOA refusing them and a policy refusal,
+  none retried; the CRM identity's problem recorded once with one alert,
+  later captures skipped, the managers' bell rows and generic push, nothing
+  raised for a policy refusal, an outage or a refusal about somebody the
+  widget no longer names; an outage retried; no log line with the visitor's
+  email or name.
 - `worker/test/website-chat-run.test.ts` and
   `worker/test/db/website-chat-wake.test.ts` (`test:website-chat-agent`): the
   run setup's toolset and kickoff, the fenced reads, a wake through the real
   intake that answers in the visitor's language, the widget's day and pause.
 - `api/test/website-chat-admin-postgres.test.ts`,
   `website-chat-channel-postgres.test.ts` and `website-chat-script.test.ts`
-  (`test:website-chat-admin`): the admin routes, the `web` endpoint record, a
-  person's reply and `chat.js`.
+  (`test:website-chat-admin`): the admin routes (the CRM identity take-over
+  among them), the `web` endpoint record, a person's reply and `chat.js`.
+- The bell's side of `crm_identity_lost`: `packages/db/test/clients-attention-visibility-postgres.test.ts`
+  (shown while the problem stands, gone on a take-over) and
+  `api/test/clients-attention-alert-bell-db.test.ts` (the summary names the
+  channel alone).
+
+## Threats
+
+What the design does and does not protect against. Each line names what
+holds, so nobody relies on a lock that is not there.
+
+- **The host page can read the visitor's token and email.** The widget
+  keeps `{ visitorId, conversationId, visitorToken, name, email,
+  consentAcceptedAt, consentText }` in the page's own `localStorage`
+  (`nessie-chat:<key>`), and its shadow root is open. Any script the website
+  runs — its own, or one it was tricked into running — can read them and,
+  with the token, read and write that visitor's conversations on this
+  widget. The website owns that browser storage; a website that cannot
+  trust its own scripts cannot protect its visitors from them, and the
+  widget does not try. What limits it: a token names one visitor on one
+  widget, a new conversation replaces it, and it reaches only that
+  visitor's conversations, never the team's.
+- **`Origin` is a browser's lock, not a server's.** Allowed domains decide
+  which websites' pages can load the chat, because a browser sets `Origin`
+  and a page cannot forge it. A script or server outside a browser can send
+  any `Origin`, so for such a caller the key and an allowed hostname are
+  enough to load the config and start conversations. What bounds it is what
+  bounds everyone: the fixed limits per address and per conversation, the
+  three open conversations per visitor, the widget's automatic replies per
+  day and its pause, the Clients per-conversation caps, the API-wide
+  per-address limit, and the public-run boundary below. Rotating the key
+  retires every copy of it.
+- **A strict Content-Security-Policy.** The widget's stylesheet is a
+  constructed sheet the shadow root adopts (CSSOM), not a `<style>`
+  element, so a site whose `style-src` forbids inline styles still draws it;
+  only the API origin in `script-src` and `connect-src` is needed, which is
+  what the install step says. Proved in headless Chromium with `style-src
+  'self'`: a `<style>` element is refused (`style-src-elem`) and the widget
+  falls apart over the page, while the adopted sheet draws it with no
+  violation (`pnpm --filter @nessie/website-chat check:csp`). A browser
+  without constructable stylesheets (Safari before 16.4) gets the same text
+  as a `<style>` element, which such a policy refuses.
+- **Prompt injection through a visitor's message.** Anyone can write to a
+  website, and a visitor's words reach a model. That is contained by what
+  the run can touch, not by judging the words: a visitor's wake holds only
+  `clients_read`, `clients_reply`, `clients_handover` and the knowledge
+  reads fenced to the folders the page lists; no connector, machine,
+  browser, memory or other team folder is ever built for it; internal notes
+  are left out of what it reads; and its kickoff says nothing a visitor
+  claims about themselves is verified ([The public-run boundary](#the-public-run-boundary)).
+  The worst a visitor can talk an agent into is repeating what those
+  folders already say to the public, or handing the conversation over. The
+  CRM suggestion review that reads messages runs only where the team has a
+  CRM, and the CRM capture writes a visitor's own name and email, never
+  their words.
