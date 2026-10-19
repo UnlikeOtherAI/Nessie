@@ -247,7 +247,11 @@ databaseTest('limits move the address and the send fence; a new key retires the 
 databaseTest('a manager takes over the CRM identity, which clears its problem; nobody else can', async () => {
   await withWebsiteChatFixture(async (fixture) => {
     const app = websiteChatApp(fixture, fixture.adminId)
-    const memberApp = websiteChatApp(fixture, fixture.memberId, ['member'])
+    // A second administrator, who manages the chat only once given a manager grant on it.
+    await fixture.prisma.organizationMember.updateMany({
+      where: { organizationId: fixture.organizationId, userId: fixture.memberId }, data: { role: 'admin' },
+    })
+    const memberApp = websiteChatApp(fixture, fixture.memberId)
     try {
       const endpointId = await createChat(app)
       // The capture found the creator can no longer act for the team (the worker's claim, written here directly).
