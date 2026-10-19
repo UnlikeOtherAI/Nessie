@@ -1,5 +1,5 @@
 import { AuthSessionApiError, type SessionPayload } from '@nessie/client-core'
-import { activeTeam, type Team } from '../../lib/teams'
+import { activeTeam, type Team } from './teams'
 import { teamSwitchFailureMessage, type TeamSwitchTranslator } from './team-switch-message'
 
 export type TeamSwitchRecoveryResult =

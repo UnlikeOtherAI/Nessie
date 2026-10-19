@@ -1,13 +1,16 @@
 import { StreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/streamableHttp.js'
+import type { AuthorizedActionContext } from '@nessie/schemas'
 import type { FastifyInstance } from 'fastify'
 
 import { createKnowledgeAccess } from './knowledge-base-access.js'
 import { sendApiError } from '../lib/api.js'
 import { taskEventOriginFor } from '../lib/task-event-origin.js'
+import type { McpClientsRuntime } from '../mcp/clients-runtime.js'
 import { buildNessieMcpServer } from '../mcp/server.js'
+import { admitAgentTeam, agentConnectionTeams } from '../services/mcp-agent/agent-teams.js'
 import { checkPolicy } from '../services/policy.js'
 import { getTask } from '../services/tasks.js'
-import type { KnowledgeAccess } from '../mcp/tool-context.js'
+import type { KnowledgeAccess, McpToolContext } from '../mcp/tool-context.js'
 import type { SpreadsheetRouteContext } from './knowledge-spreadsheets-context.js'
 import type { RouteDeps } from './types.js'
 
@@ -67,6 +70,8 @@ export const registerMcpEndpointRoutes = (
    * endpoint its own copy of every workbook a paired agent touched.
    */
   spreadsheetContext?: SpreadsheetRouteContext,
+  /** The Clients tools' runtime, built with the Clients routes' own Meta, SMS and stage readers. */
+  clients: McpClientsRuntime | null = null,
 ): void => {
   const { prisma, isProjectAccessibleToActor } = deps
 
@@ -121,10 +126,13 @@ export const registerMcpEndpointRoutes = (
         return reply
       }
 
-      const server = buildNessieMcpServer({
-        actorContext,
+      // One tool context per team a call runs in: the same predicates every
+      // time, each closed over that team's actor rather than the approving one.
+      const contextFor = (teamActor: AuthorizedActionContext): McpToolContext => ({
+        actorContext: teamActor,
         encryptionKeyRing: deps.encryptionKeyRing,
         fileService: deps.fileService,
+        clients,
         checkPolicy: (client, actor, resourceType, action) =>
           checkPolicy(client, actor, resourceType, action),
         // The same narrowing the task routes apply. Owners see the whole
@@ -135,10 +143,10 @@ export const registerMcpEndpointRoutes = (
           return getTask(
             prisma,
             taskId,
-            actorContext.tenant.organizationId,
-            await deps.taskVisibilityFor(actorContext),
-            actorContext.actor.actorId,
-            actorContext.actionContext.uoaIdentity,
+            teamActor.tenant.organizationId,
+            await deps.taskVisibilityFor(teamActor),
+            teamActor.actor.actorId,
+            teamActor.actionContext.uoaIdentity,
           ) as never
         },
         isProjectAccessibleToActor,
@@ -148,6 +156,17 @@ export const registerMcpEndpointRoutes = (
         scopes: credential.scopes,
         spreadsheet: spreadsheetContext?.service ?? null,
         taskEventOrigin: taskEventOriginFor(request),
+      })
+      const server = buildNessieMcpServer({
+        contextIn: async (team) => {
+          // A connection approved with no team runs as it always has.
+          if (!team) return { context: contextFor(actorContext) }
+          const admitted = await admitAgentTeam(prisma, { base: actorContext, team })
+          return admitted.ok
+            ? { context: contextFor(admitted.actorContext) }
+            : { code: admitted.code, error: admitted.message }
+        },
+        teams: await agentConnectionTeams(prisma, credential),
       })
 
       const transport = new StreamableHTTPServerTransport({

@@ -4,6 +4,7 @@ import { AgentAccessScope } from '@prisma/client'
 
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
 import { resolveAdminOrigin } from './mcp/oauth.js'
+import { connectionTeamNames } from '../services/mcp-agent/agent-teams.js'
 import { decideAgentAuthorization } from '../services/mcp-agent/authorization-decision.js'
 import { resolveAgentApprovalTenant } from './mcp-agent-approval.js'
 import {
@@ -229,6 +230,7 @@ export const registerMcpAgentAuthRoutes = (app: FastifyInstance, deps: RouteDeps
         lastUsedAt: true,
         revokedAt: true,
         scopes: true,
+        teamId: true,
         tokenPrefix: true,
       },
       // Their own. An owner-wide view is a separate, deliberate surface — a
@@ -239,13 +241,15 @@ export const registerMcpAgentAuthRoutes = (app: FastifyInstance, deps: RouteDeps
       },
     })
 
+    const teams = await connectionTeamNames(prisma, credentials)
     return createApiResponse({
-      credentials: credentials.map((credential) => ({
+      credentials: credentials.map(({ teamId: _teamId, ...credential }) => ({
         ...credential,
         createdAt: credential.createdAt.toISOString(),
         expiresAt: credential.expiresAt.toISOString(),
         lastUsedAt: credential.lastUsedAt?.toISOString() ?? null,
         revokedAt: credential.revokedAt?.toISOString() ?? null,
+        teams: teams.get(credential.id) ?? [],
       })),
     })
   })
@@ -306,6 +310,7 @@ export const registerMcpAgentAuthRoutes = (app: FastifyInstance, deps: RouteDeps
         lastUsedAt: true,
         revokedAt: true,
         scopes: true,
+        teamId: true,
         // Name and id, never email.
         //
         // `User.displayName` is a documented non-authoritative mirror, re-synced
@@ -322,6 +327,7 @@ export const registerMcpAgentAuthRoutes = (app: FastifyInstance, deps: RouteDeps
       where: { organizationId: actorContext.tenant.organizationId },
     })
 
+    const teams = await connectionTeamNames(prisma, credentials)
     return createApiResponse({
       credentials: credentials.map((credential) => ({
         createdAt: credential.createdAt.toISOString(),
@@ -331,6 +337,7 @@ export const registerMcpAgentAuthRoutes = (app: FastifyInstance, deps: RouteDeps
         lastUsedAt: credential.lastUsedAt?.toISOString() ?? null,
         revokedAt: credential.revokedAt?.toISOString() ?? null,
         scopes: credential.scopes,
+        teams: teams.get(credential.id) ?? [],
         user: {
           displayName: credential.user.displayName,
           id: credential.user.id,

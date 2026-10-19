@@ -10,7 +10,7 @@ import {
   CommsConversationStageCountsSchema,
   CommsNoteInputSchema,
 } from '@nessie/schemas'
-import { appendCommsConversationNote, commsReplyLimit, commsReplyWindow } from '@nessie/team-admin'
+import { commsReplyLimit, commsReplyWindow } from '@nessie/team-admin'
 import { z } from 'zod'
 
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
@@ -21,6 +21,12 @@ import {
 import {
   resolveCommsConversationScope,
 } from '../services/comms/conversation-query.js'
+import {
+  addCommsConversationNote,
+  claimCommsConversation,
+  CommsConversationChangeError,
+  updateCommsConversation,
+} from '../services/comms/conversation-changes.js'
 import { loadCommsConversationList } from '../services/comms/conversation-list.js'
 import { commsConversationSummary } from '../services/comms/conversation-summary.js'
 import { loadConversationContacts } from '../services/comms/conversation-contacts.js'
@@ -243,6 +249,12 @@ export const registerCustomerCommsConversationRoutes = (
     return createApiResponse(CommsAssigneeListResponseSchema.parse({ assignees: routed }))
   })
 
+  /** A refusal the shared change service named, answered as the inbox always has. */
+  const sendChangeError = (reply: Parameters<typeof sendApiError>[0], error: unknown) => {
+    if (!(error instanceof CommsConversationChangeError)) throw error
+    return sendApiError(reply, error.status, error.code, error.message)
+  }
+
   app.post('/api/comms/conversations/:id/notes', async (request, reply) => {
     const actor = actorFor(request, reply)
     if (!actor) return reply
@@ -250,14 +262,9 @@ export const registerCustomerCommsConversationRoutes = (
     const params = parseInput(IdParamsSchema, request.params, reply, 'params')
     const input = parseInput(CommsNoteInputSchema, request.body, reply)
     if (!params || !input) return reply
-    const access = await loadCommsConversationAccess(prisma, actor, params.id)
-    if (!access?.permissions.canNote) {
-      return sendApiError(reply, 404, 'NOT_FOUND', 'Conversation not found')
-    }
-    const note = await prisma.$transaction(tx => appendCommsConversationNote(tx, {
-      conversationId: params.id, body: input.body, authorUserId: actor.actor.actorId,
-    }))
-    return createApiResponse({ id: note.id })
+    try {
+      return createApiResponse(await addCommsConversationNote(prisma, actor, params.id, input.body))
+    } catch (error) { return sendChangeError(reply, error) }
   })
 
   app.post('/api/comms/conversations/:id/claim', async (request, reply) => {
@@ -267,61 +274,9 @@ export const registerCustomerCommsConversationRoutes = (
     const params = parseInput(IdParamsSchema, request.params, reply, 'params')
     const input = parseInput(CommsClaimInputSchema, request.body, reply)
     if (!params || !input) return reply
-    const access = await loadCommsConversationAccess(prisma, actor, params.id)
-    if (!access?.permissions.canClaim) {
-      return sendApiError(reply, 404, 'NOT_FOUND', 'Conversation not found')
-    }
-    const claimTeamIds = [...new Set(access.conversation.streams.map(
-      ({ stream }) => stream.endpoint.teamId,
-    ))]
-    const claimEligible = claimTeamIds.length === 1
-      ? await routeCommsRespondersByLanguage(prisma, {
-        users: [{ id: actor.actor.actorId }],
-        teamId: claimTeamIds[0]!,
-        identityIds: access.conversation.streams.flatMap(
-          ({ stream }) => stream.identityId ? [stream.identityId] : [],
-        ),
-      }) : []
-    if (claimEligible.length === 0) {
-      return sendApiError(reply, 409, 'ASSIGNEE_LANGUAGE_REQUIRED',
-        'This client requires an operator who speaks one of their languages.')
-    }
-    const claimed = await prisma.$transaction(async (tx) => {
-      const changed = await tx.commsConversation.updateMany({
-        where: {
-          id: params.id,
-          organizationId: actor.tenant.organizationId,
-          revision: input.expectedRevision,
-          OR: [{ assignedUserId: null }, { assignedUserId: actor.actor.actorId }],
-        },
-        data: {
-          assignedUserId: actor.actor.actorId,
-          // Taking over is a person's pause: the channel's agent stops, and
-          // any words it left when it asked for help are answered by this.
-          automationPausedAt: new Date(),
-          automationPausedReason: 'person',
-          automationPausedDetail: null,
-          revision: { increment: 1 },
-          sendFenceRevision: { increment: 1 },
-        },
-      })
-      if (changed.count !== 1) return false
-      await tx.commsActivity.create({
-        data: {
-          organizationId: actor.tenant.organizationId,
-          conversationId: params.id,
-          actorUserId: actor.actor.actorId,
-          kind: 'claimed',
-          detail: { fromUserId: access.conversation.assignedUserId,
-            toUserId: actor.actor.actorId },
-        },
-      })
-      return true
-    })
-    if (!claimed) {
-      return sendApiError(reply, 409, 'CONVERSATION_CHANGED', 'The conversation changed; reload it')
-    }
-    return createApiResponse({ revision: input.expectedRevision + 1 })
+    try {
+      return createApiResponse(await claimCommsConversation(prisma, actor, params.id, input.expectedRevision))
+    } catch (error) { return sendChangeError(reply, error) }
   })
 
   app.patch('/api/comms/conversations/:id', async (request, reply) => {
@@ -331,93 +286,8 @@ export const registerCustomerCommsConversationRoutes = (
     const params = parseInput(IdParamsSchema, request.params, reply, 'params')
     const input = parseInput(CommsConversationPatchInputSchema, request.body, reply)
     if (!params || !input) return reply
-    const access = await loadCommsConversationAccess(prisma, actor, params.id)
-    if (!access?.permissions.canUpdateState) {
-      return sendApiError(reply, 404, 'NOT_FOUND', 'Conversation not found')
-    }
-    if (input.assignedUserId !== undefined && !access.permissions.canAssign) {
-      return sendApiError(reply, 403, 'ASSIGNMENT_FORBIDDEN', 'Manager access is required to assign this conversation')
-    }
-    if (input.state === 'needs_routing' || input.state === 'snoozed'
-      || input.state === 'closed_inactivity') {
-      return sendApiError(reply, 409, 'STATE_REQUIRES_WORKFLOW', 'Use the dedicated workflow for this state')
-    }
-    if (input.state === 'resolved' && access.conversation.oldestNeedsReplyAt) {
-      return sendApiError(reply, 409, 'REPLY_REQUIRED', 'Handle the outstanding customer reply first')
-    }
-    if (input.state === 'waiting_on_customer' && access.conversation.oldestNeedsReplyAt) {
-      return sendApiError(reply, 409, 'REPLY_REQUIRED', 'A customer reply is still outstanding')
-    }
-    if (input.state === 'needs_reply' && !access.conversation.oldestNeedsReplyAt) {
-      return sendApiError(reply, 409, 'NO_REPLY_OBLIGATION', 'No customer reply is outstanding')
-    }
-    if (input.assignedUserId) {
-      const teamIds = access.conversation.streams.map((link) => link.stream.endpoint.teamId)
-      const endpointIds = access.conversation.streams.map(
-        (link) => link.stream.endpointId,
-      )
-      const eligible = await eligibleCommsResponders(prisma, actor, teamIds, endpointIds)
-      const routed = teamIds.length === 1 ? await routeCommsRespondersByLanguage(prisma, {
-        users: eligible,
-        teamId: teamIds[0]!,
-        identityIds: access.conversation.streams.flatMap(
-          ({ stream }) => stream.identityId ? [stream.identityId] : [],
-        ),
-      }) : []
-      if (!routed.some((user) => user.id === input.assignedUserId)) {
-        return sendApiError(reply, 409, 'ASSIGNEE_NOT_ELIGIBLE', 'Assignee cannot access this conversation')
-      }
-    }
-    const updated = await prisma.$transaction(async (tx) => {
-      const changed = await tx.commsConversation.updateMany({
-        where: {
-          id: params.id,
-          organizationId: actor.tenant.organizationId,
-          revision: input.expectedRevision,
-        },
-        data: {
-          ...(input.topic !== undefined ? { topic: input.topic } : {}),
-          ...(input.state !== undefined ? { state: input.state } : {}),
-          ...(input.assignedUserId !== undefined ? {
-            assignedUserId: input.assignedUserId,
-            previousAssignedUserId: access.conversation.assignedUserId,
-            automationPausedAt: new Date(),
-            automationPausedReason: 'person',
-            automationPausedDetail: null,
-          } : {}),
-          revision: { increment: 1 },
-          sendFenceRevision: { increment: 1 },
-        },
-      })
-      if (changed.count !== 1) return false
-      if (input.assignedUserId !== undefined) {
-        await tx.commsActivity.create({
-          data: {
-            organizationId: actor.tenant.organizationId,
-            conversationId: params.id,
-            actorUserId: actor.actor.actorId,
-            kind: 'assigned',
-            detail: { fromUserId: access.conversation.assignedUserId,
-              toUserId: input.assignedUserId },
-          },
-        })
-      }
-      if (input.state !== undefined) {
-        await tx.commsActivity.create({
-          data: {
-            organizationId: actor.tenant.organizationId,
-            conversationId: params.id,
-            actorUserId: actor.actor.actorId,
-            kind: 'state_changed',
-            detail: { from: access.conversation.state, to: input.state },
-          },
-        })
-      }
-      return true
-    })
-    if (!updated) {
-      return sendApiError(reply, 409, 'CONVERSATION_CHANGED', 'The conversation changed; reload it')
-    }
-    return createApiResponse({ revision: input.expectedRevision + 1 })
+    try {
+      return createApiResponse(await updateCommsConversation(prisma, actor, params.id, input))
+    } catch (error) { return sendChangeError(reply, error) }
   })
 }

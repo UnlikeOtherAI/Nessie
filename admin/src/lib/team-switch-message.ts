@@ -1,4 +1,4 @@
-import enGB from '../../i18n/locales/en-GB/shell.json'
+import enGB from '../i18n/locales/en-GB/shell.json'
 
 type TeamSwitchCopyKey = keyof typeof enGB.teamSwitch
 export type TeamSwitchTranslator = (

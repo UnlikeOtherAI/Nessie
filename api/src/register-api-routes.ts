@@ -161,8 +161,10 @@ import { registerThoughtRoutes } from './routes/thoughts.js'
 import { registerThreadRoutes } from './routes/threads.js'
 import { registerToolRoutes } from './routes/tools.js'
 import { registerMcpAgentAuthRoutes } from './routes/mcp-agent-auth.js'
+import { registerMcpAgentConsentRoutes } from './routes/mcp-agent-consent.js'
 import { registerMcpAgentOAuthRoutes } from './routes/mcp-agent-oauth.js'
 import { registerMcpEndpointRoutes } from './routes/mcp-endpoint.js'
+import { createMcpClientsRuntime } from './mcp/clients-runtime.js'
 import { registerWellKnownMcpResourceRoutes } from './routes/well-known-mcp-resource.js'
 import { registerTriggerRoutes } from './routes/triggers.js'
 import { registerTriggerMachineAccessRoutes } from './routes/trigger-machine-access.js'
@@ -212,13 +214,13 @@ export const registerApiRoutes = (
   registerStandingPolicyViewRoutes(app, deps)
   registerMcpAgentAuthRoutes(app, deps)
   registerMcpAgentOAuthRoutes(app, deps)
+  registerMcpAgentConsentRoutes(app, deps)
   // One spreadsheet service per process: the model cache and the presence
   // budget are its closure state, and the page routes' restore branch, the
   // spreadsheet routes, the live lane and the MCP endpoint all read the same
   // cache. Built here rather than beside the knowledge routes because the MCP
   // endpoint registers first and needs the same instance.
   const spreadsheetContext = createSpreadsheetRouteContext(deps)
-  registerMcpEndpointRoutes(app, deps, spreadsheetContext)
   registerWellKnownMcpResourceRoutes(app, deps)
   registerPlanRoutes(app, deps)
   registerWorkflowRoutes(app, deps)
@@ -279,6 +281,9 @@ export const registerApiRoutes = (
   registerCustomerCommsEndpointAgentRoutes(app, deps)
   registerCustomerCommsWebsiteChatRoutes(app, deps)
   registerCustomerCommsReplyRoutes(app, deps, commsMeta, commsSms)
+  // After the Clients runtimes, which its Clients tools share with the routes above.
+  registerMcpEndpointRoutes(app, deps, spreadsheetContext,
+    createMcpClientsRuntime(deps, { meta: commsMeta, sms: commsSms, stages: commsStages }))
   registerCommsMetaConnectRoutes(app, deps, commsMeta)
   registerCustomerCommsDispositionRoutes(app, deps)
   registerCustomerCommsMessageRoutes(app, deps)
