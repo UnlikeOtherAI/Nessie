@@ -21,6 +21,7 @@ import {
 } from '../../../facades/agent-access/hooks'
 import type { IntentValue } from '../../../navigation/intent'
 import { AuthorizeProgramDialog } from './AuthorizeProgramDialog'
+import { ConnectAiApps } from './ConnectAiApps'
 import { PairAgentDialog } from './PairAgentDialog'
 import { PairedAgentsTable } from './PairedAgentsTable'
 
@@ -180,6 +181,8 @@ export const ProgramsSignedInAsYou = ({
           open={pairOpen}
         />
       </Section>
+
+      <ConnectAiApps />
     </SettingsPanel>
   )
 }
