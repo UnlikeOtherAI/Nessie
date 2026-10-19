@@ -370,7 +370,16 @@
     "pairAgent": "Spárovat agenta",
     "programsSignedInAsYou": "Programy přihlášené jako vy",
     "pairDescription": "Claude Code, Codex a další programy pracují v Nessie vaším jménem. Program má přesně stejný přístup jako vy, nikdy větší, a nemůže sám publikovat dokument — k tomu je potřeba vaše schválení. Veškerý přístup, který zde udělíte, můžete zase odebrat.",
-    "nothingPairedDescription": "Zatím není spárováno nic. Žádný program nemá přihlašovací údaj k vašemu účtu."
+    "nothingPairedDescription": "Zatím není spárováno nic. Žádný program nemá přihlašovací údaj k vašemu účtu.",
+    "connectApps": {
+      "title": "Připojit ChatGPT nebo Claude",
+      "description": "AI aplikace potřebuje jen tuto adresu. Otevře Nessie, kde zvolíte, co smí dělat a ke kterým týmům má přístup, a pak se objeví v seznamu výše.",
+      "address": "Adresa MCP serveru",
+      "chatgpt": "ChatGPT: v pluginech přidejte vlastní MCP server, vložte adresu a jako ověření zvolte OAuth.",
+      "claude": "Claude: v konektorech přidejte vlastní konektor a vložte adresu. Pokud se zeptá, zvolte automatickou registraci.",
+      "claudeCode": "Claude Code",
+      "guide": "Postup krok za krokem pro každou aplikaci"
+    }
   },
   "models": {
     "catalogueFailed": "Katalog modelů nelze přečíst.",
