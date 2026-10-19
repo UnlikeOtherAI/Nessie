@@ -185,16 +185,14 @@ export const getAlertLink = (
     }
   }
   if (alert.kind === 'clients_attention') {
-    // Where the cause is fixed: the channel's page, with its Reconnect or (a
-    // website chat) Add visitors as me, or the conversation, with Take over
-    // and Resume auto replies. A row whose summary could not be read still
-    // opens Clients rather than nothing.
+    // Where the cause is fixed: the channel's page, with its Reconnect, or the
+    // conversation, with Take over and Resume auto replies. A row whose summary
+    // could not be read still opens Clients rather than nothing.
     const reason = alert.clientsAttention?.reason
-    const channelCause = reason === 'channel_needs_reconnecting' || reason === 'crm_identity_lost'
-    if (channelCause && alert.commsEndpointId) {
+    if (reason === 'channel_needs_reconnecting' && alert.commsEndpointId) {
       return { to: `/comms/accounts/${alert.commsEndpointId}` }
     }
-    if (reason && !channelCause && alert.commsConversationId) {
+    if (reason && reason !== 'channel_needs_reconnecting' && alert.commsConversationId) {
       return { to: `/comms/conversations/${alert.commsConversationId}` }
     }
     return { to: '/comms' }

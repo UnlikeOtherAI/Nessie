@@ -61,10 +61,6 @@ const paused = clientsAlert({
   reason: 'auto_replies_paused', provider: 'facebook',
   channelLabel: 'Harbour Books', customerLabel: 'さくら 田中', agentName: null,
 }, { commsConversationId: CONVERSATION_ID })
-const crmIdentity = clientsAlert({
-  reason: 'crm_identity_lost', provider: 'web',
-  channelLabel: 'pristav.cz', customerLabel: null, agentName: null,
-})
 
 const line = (alert: UserAlertRecord): string => renderToStaticMarkup(createElement(AlertRow, { alert }))
 
@@ -72,7 +68,6 @@ test('a Clients alert names the channel or the customer', () => {
   assert.match(line(reconnect), />Knihkupectví Přístav on Instagram needs reconnecting</)
   assert.match(line(help), />Jūno needs help with Jiří Dvořák</)
   assert.match(line(paused), />Automatic replies to さくら 田中 are paused</)
-  assert.match(line(crmIdentity), />Visitors on pristav.cz aren(&#x27;|')t being added to Records</)
 })
 
 test('a Clients alert without a name still reads as a sentence', () => {
@@ -105,8 +100,6 @@ test('a Clients alert opens the place its cause is fixed', () => {
   assert.deepEqual(getAlertLink(reconnect), { to: `/comms/accounts/${ENDPOINT_ID}` })
   assert.deepEqual(getAlertLink(help), { to: `/comms/conversations/${CONVERSATION_ID}` })
   assert.deepEqual(getAlertLink(paused), { to: `/comms/conversations/${CONVERSATION_ID}` })
-  // The website chat's page, where a manager makes themselves the person visitors are added as.
-  assert.deepEqual(getAlertLink(crmIdentity), { to: `/comms/accounts/${ENDPOINT_ID}` })
   // A row whose summary could not be read still opens Clients.
   assert.deepEqual(getAlertLink(clientsAlert(null)), { to: '/comms' })
   assert.deepEqual(getAlertLink(clientsAlert(null, { commsConversationId: CONVERSATION_ID })), { to: '/comms' })

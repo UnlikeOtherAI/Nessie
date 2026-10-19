@@ -56,7 +56,6 @@
     "clientsAgentHelpUnnamed": "{{agent}} needs help with a customer",
     "clientsRepliesPaused": "Automatic replies to {{customer}} are paused",
     "clientsRepliesPausedUnnamed": "Automatic replies to a customer are paused",
-    "clientsCrmIdentity": "Visitors on {{channel}} aren't being added to Records",
     "clientsAnAgent": "An agent",
     "clientsProvider": {
       "facebook": "Facebook",

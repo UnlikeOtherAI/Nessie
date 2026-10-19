@@ -103,31 +103,6 @@ export const rotateWebsiteChatKey = async (
 })
 
 /**
- * The manager makes themselves the person visitors are written to the CRM as,
- * which is the one way out of a CRM identity problem
- * (docs/standards/capability-health-alerts.md): the problem is cleared and the
- * revision advanced, so an open page adopts the change. Captures already
- * refused stay as they are; their visitors are linked from Customer details.
- */
-export const takeOverWebsiteChatCrmIdentity = async (
-  prisma: PrismaClient,
-  input: Actor & { endpointId: string },
-): Promise<void> => prisma.$transaction(async (tx) => {
-  const { endpoint, widget } = await lockLiveWidget(tx, input.endpointId)
-  if (endpoint.status === 'disconnected') throw websiteChatRemoved()
-  await tx.commsWebsiteChatWidget.update({
-    where: { endpointId: input.endpointId },
-    data: {
-      crmIdentityUserId: input.actorUserId,
-      crmIdentityProblem: null,
-      crmIdentityProblemAt: null,
-      revision: widget.revision + 1,
-    },
-  })
-  await recordChange(tx, { ...input, detail: { changed: ['crmIdentity'] } })
-})
-
-/**
  * Removes the chat from every website: the endpoint is disconnected, its
  * agents leave with it, and its conversations stay in the Inbox. Removing a
  * removed chat changes nothing.

@@ -22,12 +22,7 @@ where this chapter is silent, that standard is the rule.
   knowledge space of the endpoint's team, rechecked at read),
   `supportAgentId` (the team's Support agent, [support-agent.md](support-agent.md)),
   `crmIdentityUserId` (the person a visitor's email is written to the CRM
-  as — the creator, until a manager takes it over; null stops the capture),
-  `crmIdentityProblem` + `crmIdentityProblemAt` (why and since when visitors
-  stopped reaching the CRM: `identity_lost` or `identity_refused`; null while
-  they reach it) and `crmIdentityHealthRevision` (advanced by every
-  transition into a problem, which keys its one alert; migration
-  `20261019100000_website_chat_crm_identity_and_consent_text`), `firstSeenAt`, `lastSeenAt`,
+  as — the creator; null stops the capture), `firstSeenAt`, `lastSeenAt`,
   `lastSeenOrigin`, `refusedOrigin`, `refusedAt`, `autoRepliesDay` +
   `autoRepliesCount` (the UTC-day budget, counted by `sendCommsWebReply`
   under the endpoint lock), `revision`, `welcomeRevision` and
@@ -51,7 +46,8 @@ where this chapter is silent, that standard is the rule.
   `consentAcceptedAt`, `consentUrl`, `consentText` (the widget's sentence
   beside the tick box when the visitor agreed, which a start that names the
   sentence it showed must match — see Starting; an agreement recorded before
-  19 October 2026 has none), `firstPageUrl`, `crmCapturedAt`,
+  19 October 2026 has none; migration
+  `20261019100000_website_chat_consent_text`), `firstPageUrl`, `crmCapturedAt`,
   `createdAt`. A visitor's stream is `CommsStream` with `externalStreamId =
   visitorId`, `customerAddress = email ?? 'web:' + visitorId`,
   `customerDisplayName = name`; every conversation the visitor starts is
@@ -76,7 +72,6 @@ where this chapter is silent, that standard is the rule.
 | `DELETE /api/comms/website-chat/:endpointId` | `{ remove: true }` | `{ removed: true }`; the endpoint is disconnected, conversations stay in the Inbox |
 | `GET /api/comms/website-chat/:endpointId/folder-candidates` | — | `{ spaces: { spaceId, name, visibility }[] }` — the team's knowledge spaces the manager may read whose visibility is `team` or `organization`, for **Answers from these folders** |
 | `POST /api/comms/website-chat/:endpointId/support` | `{}` | `WebsiteChatSupportEnabledSchema`; see [The Support route](#the-support-route) |
-| `POST /api/comms/website-chat/:endpointId/crm-identity` | `{}` | `WebsiteChatWidgetSchema`; the caller becomes the CRM identity, the problem is cleared and the revision advanced; see [When the CRM identity stops](#when-the-crm-identity-stops) |
 
 Refusals, each with a stable code and words the page shows:
 
@@ -95,9 +90,7 @@ schemas, advances `revision`, records a `CommsActivity`
 (`website_chat_changed`, with the keys that changed, never the values),
 and — for `answerSources`, `limits` or a key rotation — advances the send
 fence of the endpoint's conversations so a run that read the old
-boundaries cannot send under them. The widget record carries
-`crmIdentityProblem` (`{ reason, since }` or null), read from the row and
-never written by a patch.
+boundaries cannot send under them.
 
 ## Public routes (no session; the origin check on every one)
 
@@ -401,65 +394,7 @@ cannot see, an `input_required` answer nobody is there to give). It writes
 one structured line, `website_chat.crm_capture.refused`, with the step, the
 reason and the CRM's code — never the visitor's email, name or words — and
 leaves the conversation as it is and the link to be made from Customer
-details, as every channel does. A refusal that means the CRM identity
-itself can no longer act also stops the capture for the widget (below).
-
-### When the CRM identity stops
-
-The capture acts as one person, so when that person loses their standing
-the capture would otherwise stop with nobody told
-([capability health alerts](../../standards/capability-health-alerts.md)).
-A refusal for `identity_lost` (they are no longer in the team, or have no
-linked UnlikeOtherAI account to sign as) or `identity_refused`
-(UnlikeOtherAI refused to mint for them) — and no other refusal — is
-recorded on the widget by `claimWebsiteChatCrmIdentityProblem`
-(`@nessie/team-admin`): one conditional update that matches only while the
-widget still names that person and records no problem, writing the reason,
-the time and `crmIdentityHealthRevision + 1`. A capture racing a take-over,
-or a second refused capture, writes nothing. An outage writes nothing: it is
-retried.
-
-**The managers' alert ships a release after its readers.** Its cause is a new
-`comms.attention.alert` job `{ reason: 'crm_identity_lost', endpointId,
-healthRevision }`, keyed `clients-attention:website-chat-crm:<endpoint>:<revision>`,
-and a new `clients_attention` reason on the bell row. Two builds overlap on
-one database, and the build before this one cannot read either: its worker's
-payload parse throws, and the queue puts a thrown job straight back with no
-delay, so its attempts are spent in a burst and the alert is lost; its bell
-has no arm for the row, so never shows it; and its admin bundle words such a
-row as paused automatic replies and links it to Clients. So this release
-ships every reader — the payload, the worker's cause, the push title,
-`visibleUserAlertWhere`, the bell summary, `AlertRow` and its link — and
-nothing queues the job. The next release queues it in the
-claim's transaction, with the queue's default attempts, and also from a
-capture that finds a problem already standing, under the same key, so a
-problem recorded before it shipped is told once too. Until then the stop
-shows on the widget's page and in its status pill.
-
-- **While the problem stands** every capture ends at once (`skipped:
-  crm_identity_problem`): nobody is called, not even UnlikeOtherAI for the
-  person's standing. Visitors who give an email meanwhile are in the Inbox
-  and are linked from Customer details.
-- **Who is told** (from the next release, above): `clients_attention` rows
-  for the channel's managers who are the organisation's active owners or
-  admins — the people the page and its take-over admit — opening the widget's page
-  (`/comms/accounts/<endpoint>`), with the generic push "Website chat
-  visitors aren't reaching your CRM" — no website, person or visitor named.
-  The bell shows "Visitors on <channel> aren't being added to Records" while
-  the widget still records the problem and the recipient is still an owner
-  or admin with a grant on the channel (`visibleUserAlertWhere`).
-- **The way out** is the page's **Add visitors as me**: `POST
-  /api/comms/website-chat/:endpointId/crm-identity`, a channel manager only,
-  under the endpoint lock, makes the caller the CRM identity, clears the
-  problem, advances the widget's revision and records `website_chat_changed`
-  with `{ changed: ['crmIdentity'] }`. Nothing clears it on its own: a
-  sign-in proves who is present, not that they mean visitors to be written
-  as them. The health revision is kept, so the next problem is a new
-  transition with an alert of its own.
-- **On the page:** step 2 shows the problem with the button, and the status
-  pill reads "Visitors aren't reaching Records · fix it in step 2". A widget
-  whose CRM identity's account was deleted (null, with no problem recorded)
-  shows the same button beside "nobody is set to add them".
+details, as every channel does.
 
 **No claim of its own.** Every write is idempotent where it lands: one
 person per email in both CRMs, DeepCRM idempotency keys per visitor and per
@@ -640,24 +575,16 @@ team's Support agent and gives it `auto` ([support-agent.md](support-agent.md)).
   activity, the consent note quoting the sentence (and an older agreement
   without one), the link, the stamp, a second delivery that calls nothing;
   no CRM, a CRM identity who left, UOA refusing them and a policy refusal,
-  none retried; the CRM identity's problem recorded once with no alert
-  queued yet, later captures skipped, the managers' bell rows and generic push
-  read from the payload the next release queues, nothing
-  raised for a policy refusal, an outage or a refusal about somebody the
-  widget no longer names; an outage retried; no log line with the visitor's
-  email or name.
+  none retried; an outage retried; no log line with the visitor's email or
+  name.
 - `worker/test/website-chat-run.test.ts` and
   `worker/test/db/website-chat-wake.test.ts` (`test:website-chat-agent`): the
   run setup's toolset and kickoff, the fenced reads, a wake through the real
   intake that answers in the visitor's language, the widget's day and pause.
 - `api/test/website-chat-admin-postgres.test.ts`,
   `website-chat-channel-postgres.test.ts` and `website-chat-script.test.ts`
-  (`test:website-chat-admin`): the admin routes (the CRM identity take-over
-  among them), the `web` endpoint record, a person's reply and `chat.js`.
-- The bell's side of `crm_identity_lost`, ahead of its writer: `packages/db/test/clients-attention-visibility-postgres.test.ts`
-  (shown while the problem stands, gone on a take-over) and
-  `api/test/clients-attention-alert-bell-db.test.ts` (the summary names the
-  channel alone).
+  (`test:website-chat-admin`): the admin routes, the `web` endpoint record, a
+  person's reply and `chat.js`.
 
 ## Threats
 

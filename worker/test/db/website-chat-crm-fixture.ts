@@ -53,13 +53,6 @@ export const seedVisitor = async (input: {
   })
   const cleanup = async () => {
     await prisma.commsConversation.deleteMany({ where: { organizationId: organization.id } })
-    const endpoints = await prisma.commsEndpoint.findMany({
-      where: { organizationId: organization.id }, select: { id: true },
-    })
-    // The managers' alert a refused capture queued, so nothing is left for a poller.
-    for (const { id } of endpoints) {
-      await prisma.queueJob.deleteMany({ where: { idempotencyKey: { startsWith: `clients-attention:website-chat-crm:${id}:` } } })
-    }
     await prisma.commsEndpoint.deleteMany({ where: { organizationId: organization.id } })
     await prisma.organization.delete({ where: { id: organization.id } })
     await prisma.user.delete({ where: { id: owner.id } })

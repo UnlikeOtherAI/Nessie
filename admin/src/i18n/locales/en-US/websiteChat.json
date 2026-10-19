@@ -9,8 +9,7 @@
       "paused": "Automatic replies paused · turn them back on in step 4",
       "removed": "Removed",
       "refused": "Live on {{domain}} · a website was refused (step 4)",
-      "noFolders": "Live on {{domain}} · no folders to answer from (step 3)",
-      "crmIdentity": "Visitors aren't reaching Records · fix it in step 2"
+      "noFolders": "Live on {{domain}} · no folders to answer from (step 3)"
     },
     "removedBody": "This website chat was removed. Its conversations stay in the Inbox.",
     "openInbox": "Open the Inbox",
@@ -120,15 +119,7 @@
     "consentUrlHelp": "Optional. Shown as \"Read them\".",
     "consentUrlInvalid": "Enter a full address starting with https://.",
     "emailHelpAs": "A visitor who gives an email is added to Records as {{name}}, with the conversation on their timeline.",
-    "emailHelpNoIdentity": "Their email comes with the conversation in the Inbox.",
-    "crmProblem": {
-      "identity_lost": "Since {{date}}, visitors who give an email aren't added to Records, because {{name}} is no longer in this team. Their conversations are still in the Inbox.",
-      "identity_refused": "Since {{date}}, visitors who give an email aren't added to Records, because {{name}}'s account can no longer act in your CRM. Their conversations are still in the Inbox.",
-      "nobody": "Visitors who give an email aren't added to Records, because nobody is set to add them. Their conversations are still in the Inbox."
-    },
-    "takeOverCrm": "Add visitors as me",
-    "takingOverCrm": "Switching…",
-    "takeOverCrmError": "Couldn't switch to you. Try again."
+    "emailHelpNoIdentity": "Their email comes with the conversation in the Inbox."
   },
   "answers": {
     "title": "Who answers",

@@ -17,9 +17,6 @@ export const webIds = {
 }
 
 const KEY = 'wc_7Qk2mN9vL4xR8sT1wY6zB3cD'
-/** The signed-in manager, who made the widget, and a colleague who has since left the team. */
-const ALEX = { userId: '66666666-6666-4666-8666-666666666666', name: 'Alex Example' }
-const BRAM = { userId: '66666666-6666-4666-8666-666666666667', name: 'Bram Nowak' }
 const SCRIPT_URL = 'https://api.nessie.works/api/widget/v1/chat.js'
 
 const defaults = () => ({
@@ -35,8 +32,6 @@ const defaults = () => ({
   answerSources: [],
   seen: { lastSeenAt: null, lastOrigin: null, refused: null },
   autoRepliesToday: 0,
-  crmIdentity: ALEX,
-  crmIdentityProblem: null,
 })
 
 /**
@@ -73,12 +68,6 @@ export const SCENARIOS = {
     return { ...live, limits: { ...live.limits, autoRepliesPaused: true }, autoRepliesToday: 200 }
   },
   nofolders: () => ({ ...SCENARIOS.live(), answerSources: [] }),
-  // Visitors are added to Records as Bram, who left the team yesterday; the capture stopped and said so.
-  crm: () => ({
-    ...SCENARIOS.live(),
-    crmIdentity: BRAM,
-    crmIdentityProblem: { reason: 'identity_lost', since: minutesAgo(26 * 60) },
-  }),
   removed: () => ({ ...SCENARIOS.live(), removed: true }),
 }
 
@@ -122,7 +111,7 @@ export const createWebsiteChatFixtures = (scenarioName = 'first') => {
   const widget = () => ({
     endpointId: webIds.endpoint, label: scenario.label, teamName: 'Support',
     supportAgent: scenario.supportMade ? { agentId: webIds.support, name: 'Support' } : null,
-    crmIdentity: scenario.crmIdentity, crmIdentityProblem: scenario.crmIdentityProblem,
+    crmIdentity: { userId: '66666666-6666-4666-8666-666666666666', name: 'Alex Example' },
     key: KEY, scriptUrl: SCRIPT_URL,
     appearance: scenario.appearance, intake: scenario.intake, limits: scenario.limits,
     answerSources: scenario.answerSources, seen: scenario.seen, autoRepliesToday: scenario.autoRepliesToday,
@@ -182,11 +171,6 @@ export const createWebsiteChatFixtures = (scenarioName = 'first') => {
         return json(route, { key: 'wc_newKey0000000000000000', scriptUrl: SCRIPT_URL, revision })
       }
       if (rest === 'folder-candidates' && method === 'GET') return json(route, { spaces: folders() })
-      if (rest === 'crm-identity' && method === 'POST') {
-        revision += 1
-        scenario = { ...scenario, crmIdentity: ALEX, crmIdentityProblem: null }
-        return json(route, widget())
-      }
       if (rest === 'support' && method === 'POST') {
         scenario.supportMade = true
         scenario.agents = [...scenario.agents.filter((agent) => agent.agentId !== webIds.support), {

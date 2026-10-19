@@ -101,37 +101,6 @@ runDatabaseTest('the bell reads each Clients reason with its channel, customer a
   })
 })
 
-runDatabaseTest('the bell reads a website chat whose visitors stopped reaching the CRM by its channel alone', async () => {
-  await withMetaFixture(async (fixture) => {
-    const { prisma, organizationId, teamId, memberId } = fixture
-    // The take-over the alert leads to is an owner's or admin's.
-    await prisma.organizationMember.updateMany({ where: { organizationId, userId: memberId }, data: { role: 'admin' } })
-    const key = `wc_${randomUUID()}`
-    const web = await prisma.commsEndpoint.create({ data: {
-      organizationId, teamId, provider: 'web', externalAccountId: key, label: 'harbour-books.example',
-      address: 'harbour-books.example', status: 'active',
-      grants: { create: { userId: memberId, role: 'manager', grantedByUserId: memberId } },
-    } })
-    await prisma.commsWebsiteChatWidget.create({ data: {
-      endpointId: web.id, organizationId, teamId, key, appearance: {}, intake: {}, limits: {},
-      crmIdentityUserId: memberId, crmIdentityProblem: 'identity_lost', crmIdentityProblemAt: new Date(),
-      crmIdentityHealthRevision: 1,
-    } })
-    const alert = await prisma.userAlert.create({ data: {
-      organizationId, userId: memberId, kind: 'clients_attention', commsEndpointId: web.id,
-      eventKey: `clients-attention:website-chat-crm:${web.id}:1`, metadata: { reason: 'crm_identity_lost' },
-    } })
-    const page = await listUserAlerts(prisma, { organizationId, userId: memberId })
-    const record = page.data.find((row) => row.id === alert.id)
-    assert.deepEqual(record?.clientsAttention, {
-      reason: 'crm_identity_lost', provider: 'web', channelLabel: 'harbour-books.example',
-      customerLabel: null, agentName: null,
-    })
-    assert.equal(record?.commsConversationId, null)
-    assert.doesNotThrow(() => UserAlertRecordSchema.parse(record))
-  })
-})
-
 runDatabaseTest('a Clients row whose reason cannot be read has no summary, and other kinds are unchanged', async () => {
   await withMetaFixture(async (fixture) => {
     const { prisma, organizationId, memberId, facebookEndpointId } = fixture

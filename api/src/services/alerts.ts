@@ -111,8 +111,7 @@ const clientsAttentionSummary = (alert: AlertWithRelations): UserAlertRecord['cl
   const endpoint = alert.commsEndpoint
   if (!parsed.success || !endpoint) return null
   const { reason } = parsed.data
-  // A channel's own cause names no customer and no agent.
-  if (reason === 'channel_needs_reconnecting' || reason === 'crm_identity_lost') {
+  if (reason === 'channel_needs_reconnecting') {
     return { reason, provider: endpoint.provider, channelLabel: endpoint.label, customerLabel: null, agentName: null }
   }
   return {
