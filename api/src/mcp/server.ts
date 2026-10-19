@@ -8,6 +8,7 @@ import {
   type McpConnection,
 } from './connection-teams.js'
 import { McpScopeError } from './scopes.js'
+import { NESSIE_MCP_SERVER } from './server-identity.js'
 import { boardTools } from './tools/boards.js'
 import { clientsContactTools } from './tools/clients-contacts.js'
 import { clientsConversationTools } from './tools/clients-conversations.js'
@@ -82,7 +83,13 @@ export const toolAnnotations = (effect: McpToolEffect) =>
 export const buildNessieMcpServer = (connection: McpConnection): McpServer => {
   const multiTeam = connection.teams.length > 1
   const server = new McpServer(
-    { name: 'nessie', version: '1.0.0' },
+    {
+      icons: [...NESSIE_MCP_SERVER.icons].map((icon) => ({ ...icon, sizes: [...icon.sizes] })),
+      name: NESSIE_MCP_SERVER.name,
+      title: NESSIE_MCP_SERVER.title,
+      version: NESSIE_MCP_SERVER.version,
+      websiteUrl: NESSIE_MCP_SERVER.websiteUrl,
+    },
     {
       instructions:
         'Nessie work surfaces. Start with nessie_project_list: tickets live on the '
@@ -109,7 +116,12 @@ export const buildNessieMcpServer = (connection: McpConnection): McpServer => {
   const teamList = teamListTool(connection.teams)
   server.registerTool(
     teamList.name,
-    { annotations: toolAnnotations('read'), description: teamList.description, inputSchema: {} },
+    {
+      annotations: toolAnnotations('read'),
+      description: teamList.description,
+      inputSchema: {},
+      title: teamList.title,
+    },
     async () => toolResult(teamList.run()),
   )
 
@@ -120,6 +132,7 @@ export const buildNessieMcpServer = (connection: McpConnection): McpServer => {
         annotations: toolAnnotations(tool.effect),
         description: tool.description,
         inputSchema: { ...tool.inputSchema, ...teamIdInput(connection.teams) },
+        title: tool.title,
       },
       async (input: Record<string, unknown>) => {
         const selected = selectConnectionTeam(connection.teams, input.teamId)

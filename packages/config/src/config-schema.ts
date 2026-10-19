@@ -180,6 +180,10 @@ export const NessieConfigSchema = z.object({
   mode: NessieModeSchema,
   integrations: z.object({
     deepCrmMcpUrl: DeepCrmMcpUrlSchema.default(DEFAULT_DEEPCRM_MCP_URL),
+    // The one-line token OpenAI's plugin portal asks a publisher to serve at
+    // `/.well-known/openai-apps-challenge`, proving it runs this MCP host.
+    // Public by nature; absent, that path answers 404.
+    openAiAppsChallenge: z.string().trim().min(1).max(512).regex(/^[\x21-\x7e]+$/).optional(),
   }).default({}),
   // Hard ceiling on graceful shutdown. Every long-lived process (API, gateway)
   // arms a timer for this long when it starts draining and calls

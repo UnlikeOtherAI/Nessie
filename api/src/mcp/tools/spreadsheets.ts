@@ -41,6 +41,7 @@ import {
 export const spreadsheetTools = (): McpToolDefinition[] => [
   pageTool(
     'nessie_sheet_describe',
+    'Describe a spreadsheet',
     'sheet_describe',
     'Describe a spreadsheet without reading any cells: its sheets, their used ranges '
     + 'and sizes, frozen panes, filters and version history. Call this first.',
@@ -48,6 +49,7 @@ export const spreadsheetTools = (): McpToolDefinition[] => [
   ),
   pageTool(
     'nessie_sheet_read_range',
+    'Read spreadsheet cells',
     'sheet_read_range',
     'Read cells from one sheet. Defaults to the used range as displayed values. Over '
     + '10,000 cells is refused with the count and a split that fits. Rows a filter '
@@ -63,6 +65,7 @@ export const spreadsheetTools = (): McpToolDefinition[] => [
   ),
   pageTool(
     'nessie_sheet_find',
+    'Find in a spreadsheet',
     'sheet_find',
     'Find cells whose displayed value — or formula text, with inFormulas — matches a '
     + 'query, across the workbook, one sheet or one range.',
@@ -80,6 +83,7 @@ export const spreadsheetTools = (): McpToolDefinition[] => [
   ),
   pageTool(
     'nessie_sheet_replace',
+    'Replace in a spreadsheet',
     'sheet_replace',
     'Replace matches of a query. By default it changes only the FIRST match and lists '
     + 'what else matched, so you can confirm before setting `all`.',
@@ -99,6 +103,7 @@ export const spreadsheetTools = (): McpToolDefinition[] => [
   ),
   pageTool(
     'nessie_sheet_write_range',
+    'Write spreadsheet cells',
     'sheet_write_range',
     'Write a block of cells in one call. `range` is the top-left anchor and `rows` is '
     + 'row-major; null clears a cell. Strings starting with "=" are formulas, evaluated '
@@ -114,6 +119,7 @@ export const spreadsheetTools = (): McpToolDefinition[] => [
   ),
   pageTool(
     'nessie_sheet_format_range',
+    'Format spreadsheet cells',
     'sheet_format_range',
     'Apply formatting to a range, or clear it. Number formats are Excel patterns; '
     + 'colours are "#RRGGBB".',
@@ -142,6 +148,7 @@ export const spreadsheetTools = (): McpToolDefinition[] => [
   ),
   pageTool(
     'nessie_sheet_structure',
+    'Change spreadsheet rows or columns',
     'sheet_structure',
     'Change a sheet\'s shape: insert, delete, move, hide, resize, freeze, sort or '
     + 'clear. Sorting keeps formatting with the row and keeps formulas meaning what '
@@ -165,6 +172,7 @@ export const spreadsheetTools = (): McpToolDefinition[] => [
   ),
   pageTool(
     'nessie_sheet_filter',
+    'Filter or sort a spreadsheet',
     'sheet_filter',
     'Read, set, re-apply or clear the sheet\'s filter — the same one a person sees. '
     + 'Editing a cell never re-filters on its own; `reapply` is explicit.',
@@ -179,6 +187,7 @@ export const spreadsheetTools = (): McpToolDefinition[] => [
   ),
   pageTool(
     'nessie_sheet_tabs',
+    'Manage spreadsheet tabs',
     'sheet_tabs',
     'Add, rename, delete, duplicate, move, hide or unhide a sheet. Deleting saves a '
     + 'version first and is refused for the last visible sheet.',
@@ -192,6 +201,7 @@ export const spreadsheetTools = (): McpToolDefinition[] => [
   ),
   pageTool(
     'nessie_sheet_versions',
+    'Spreadsheet versions',
     'sheet_versions',
     'Version history, newest first. `save` names a snapshot; `restore` puts one back '
     + 'after saving the current state first, so the restore is itself reversible. This '
@@ -206,6 +216,7 @@ export const spreadsheetTools = (): McpToolDefinition[] => [
   ),
   {
     effect: 'write',
+    title: 'Create a spreadsheet',
     name: 'nessie_sheet_create',
     description:
       'Create a spreadsheet in a knowledge space, optionally seeded with rows. '
@@ -291,6 +302,7 @@ export const spreadsheetTools = (): McpToolDefinition[] => [
   },
   {
     effect: 'read',
+    title: 'Export a spreadsheet',
     name: 'nessie_sheet_export',
     description:
       'Render a spreadsheet — live, or one stored version — as .xlsx or .csv and '

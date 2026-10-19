@@ -54,6 +54,7 @@ export const clientsConversationTools = (): McpToolDefinition[] => [
       state: CommsConversationStateFilterSchema.optional().describe('`open`: still asking something of the team.'),
       view: CommsConversationViewSchema.optional(),
     },
+    title: 'List customer conversations',
     name: 'nessie_clients_conversation_list',
     run: async (context, input) => {
       requireScope(context.scopes, 'clients_read')
@@ -107,6 +108,7 @@ export const clientsConversationTools = (): McpToolDefinition[] => [
       conversationId: ConversationIdSchema,
       cursor: z.string().min(1).max(500).optional().describe('`olderMessagesCursor` from the previous read.'),
     },
+    title: 'Read a customer conversation',
     name: 'nessie_clients_conversation_get',
     run: async (context, input) => {
       requireScope(context.scopes, 'clients_read')
@@ -166,6 +168,7 @@ export const clientsConversationTools = (): McpToolDefinition[] => [
       + 'customer needs a language, speak it. Use an id with nessie_clients_conversation_update.',
     effect: 'read',
     inputSchema: { conversationId: ConversationIdSchema },
+    title: 'List possible assignees',
     name: 'nessie_clients_assignee_list',
     run: async (context, input) => {
       requireScope(context.scopes, 'clients_read')
@@ -192,6 +195,7 @@ export const clientsConversationTools = (): McpToolDefinition[] => [
       body: z.string().trim().min(1).max(20_000),
       conversationId: ConversationIdSchema,
     },
+    title: 'Add an internal note',
     name: 'nessie_clients_note_add',
     run: async (context, input) => {
       requireScope(context.scopes, 'clients_write')
@@ -206,6 +210,7 @@ export const clientsConversationTools = (): McpToolDefinition[] => [
       + 'the inbox. Returns the new revision.',
     effect: 'write',
     inputSchema: { conversationId: ConversationIdSchema, expectedRevision: RevisionSchema },
+    title: 'Take a conversation',
     name: 'nessie_clients_conversation_claim',
     run: async (context, input) => {
       requireScope(context.scopes, 'clients_write')
@@ -227,6 +232,7 @@ export const clientsConversationTools = (): McpToolDefinition[] => [
       state: CommsConversationStateSchema.optional(),
       topic: z.string().trim().min(1).max(300).optional(),
     },
+    title: 'Update a conversation',
     name: 'nessie_clients_conversation_update',
     run: async (context, input) => {
       requireScope(context.scopes, 'clients_write')

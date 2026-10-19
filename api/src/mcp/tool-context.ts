@@ -148,6 +148,12 @@ export type McpToolEffect = 'read' | 'write' | 'delete'
 export type McpToolDefinition = {
   description: string
   effect: McpToolEffect
+  /**
+   * What a person sees for this tool in a client's tool list and approval
+   * prompt — a short sentence-case phrase, never the snake_case name. Claude's
+   * connector directory requires one on every tool.
+   */
+  title: string
   /** Raw Zod shape, which is what the MCP SDK turns into a JSON schema. */
   inputSchema: Record<string, ZodTypeAny>
   name: string

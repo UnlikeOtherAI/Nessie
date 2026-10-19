@@ -71,6 +71,7 @@ export const taskTypeTools = (): McpToolDefinition[] => [
       + 'of the board it is on: use that board\'s ids as typeId on nessie_task_create and nessie_task_update.',
     inputSchema: { boardId: z.string().uuid().optional(), projectId: z.string().uuid() },
     effect: 'read',
+    title: 'List ticket types',
     name: 'nessie_task_type_list',
     run: async (context, input) => {
       requireScope(context.scopes, 'boards_read')
@@ -107,6 +108,7 @@ export const taskTypeTools = (): McpToolDefinition[] => [
       role: TaskTypeRoleSchema.optional(),
     },
     effect: 'write',
+    title: 'Create a ticket type',
     name: 'nessie_task_type_create',
     run: async (context, input) => {
       requireScope(context.scopes, 'boards_write')
@@ -143,6 +145,7 @@ export const taskTypeTools = (): McpToolDefinition[] => [
       typeId: z.string().uuid(),
     },
     effect: 'write',
+    title: 'Update a ticket type',
     name: 'nessie_task_type_update',
     run: async (context, input) => {
       requireScope(context.scopes, 'boards_write')
@@ -179,6 +182,7 @@ export const taskTypeTools = (): McpToolDefinition[] => [
       typeId: z.string().uuid(),
     },
     effect: 'delete',
+    title: 'Delete a ticket type',
     name: 'nessie_task_type_delete',
     run: async (context, input) => {
       requireScope(context.scopes, 'boards_write')
