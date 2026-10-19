@@ -55,10 +55,11 @@ export const requestedScopesOf = (scope: unknown): AgentAccessScope[] => {
 }
 
 /**
- * Whether an RFC 8707 `resource` names this MCP server. Both the endpoint and
- * the bare origin do; a trailing slash or upper-case host is the same address.
+ * Whether an RFC 8707 `resource` names this MCP server, at any of the origins
+ * it answers on (`mcpResourceOrigins`). Both the endpoint and the bare origin
+ * do; a trailing slash or upper-case host is the same address.
  */
-export const isThisResource = (resource: string, issuer: string): boolean => {
+export const isThisResource = (resource: string, origins: readonly string[]): boolean => {
   let url: URL
   try {
     url = new URL(resource)
@@ -67,7 +68,7 @@ export const isThisResource = (resource: string, issuer: string): boolean => {
   }
   if (url.hash || url.search) return false
   const path = url.pathname.replace(/\/+$/, '')
-  return url.origin === issuer && (path === '' || path === '/mcp')
+  return origins.includes(url.origin) && (path === '' || path === '/mcp')
 }
 
 /**
@@ -82,9 +83,9 @@ export const startOAuthAuthorization = async (
   prisma: PrismaClient,
   input: {
     client: AgentOAuthClient
-    issuer: string
     query: Record<string, unknown>
     redirectUri: string
+    resourceOrigins: readonly string[]
   },
 ): Promise<{ requestId: string } | AuthorizationRequestRefusal> => {
   const { query } = input
@@ -106,7 +107,7 @@ export const startOAuthAuthorization = async (
     return { error: 'invalid_request', error_description: 'state must be a string of at most 2048 characters.' }
   }
   if (query.resource !== undefined
-    && (typeof query.resource !== 'string' || !isThisResource(query.resource, input.issuer))) {
+    && (typeof query.resource !== 'string' || !isThisResource(query.resource, input.resourceOrigins))) {
     return { error: 'invalid_target', error_description: 'resource must name this MCP server.' }
   }
 
@@ -236,9 +237,9 @@ export const exchangeAuthorizationCode = async (
     client: AgentOAuthClient
     code: string
     codeVerifier: unknown
-    issuer: string
     redirectUri: unknown
     resource: unknown
+    resourceOrigins: readonly string[]
   },
 ): Promise<CodeExchangeResult> => {
   const invalid = (description: string): CodeExchangeResult => ({ description, kind: 'invalid_grant' })
@@ -271,7 +272,7 @@ export const exchangeAuthorizationCode = async (
     return invalid('code_verifier does not match the code challenge.')
   }
   if (input.resource !== undefined
-    && (typeof input.resource !== 'string' || !isThisResource(input.resource, input.issuer))) {
+    && (typeof input.resource !== 'string' || !isThisResource(input.resource, input.resourceOrigins))) {
     return { description: 'resource must name this MCP server.', kind: 'invalid_target' }
   }
   if (

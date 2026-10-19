@@ -4,7 +4,7 @@ import type { FastifyCorsOptions } from '@fastify/cors'
 import { SUPPORTED_PROTOCOL_VERSIONS } from '@modelcontextprotocol/sdk/types.js'
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify'
 
-import { resolvePublicOrigin } from '../lib/public-origin.js'
+import { resolveMcpResourceOrigin } from '../lib/public-origin.js'
 import { sendApiError } from '../lib/api.js'
 import { NESSIE_MCP_SERVER } from '../mcp/server-identity.js'
 import type { RouteDeps } from './types.js'
@@ -22,9 +22,10 @@ import type { RouteDeps } from './types.js'
  * - `GET /.well-known/openai-apps-challenge` — the token OpenAI's plugin portal
  *   asks a publisher to serve, when the deployment has one configured.
  *
- * Every document is derived from the one public origin and from
- * `NESSIE_MCP_SERVER`, the identity `initialize` reports, so a card cannot
- * describe a different server than the one a client then connects to.
+ * Every document is derived from the origin the request came through (the
+ * public origin, or a configured alias such as `https://nessie.works`) and
+ * from `NESSIE_MCP_SERVER`, the identity `initialize` reports, so a card
+ * cannot describe a different server than the one a client then connects to.
  * Public, credential-free and cacheable by design.
  */
 
@@ -88,6 +89,8 @@ const sendCacheable = (
   reply
     .header('cache-control', 'public, max-age=3600')
     .header('etag', etag)
+    // An alias origin is described as itself, so the document varies by host.
+    .header('vary', 'Host, X-Forwarded-Host')
   if (request.headers['if-none-match'] === etag) return reply.code(304).send()
   return reply.type(mediaType).send(body)
 }
@@ -102,7 +105,9 @@ export const registerMcpDiscoveryRoutes = (app: FastifyInstance, deps: RouteDeps
   ) => async (request: FastifyRequest, reply: FastifyReply) => {
     let origin: string
     try {
-      origin = resolvePublicOrigin(request, config)
+      // The origin the request came through: `https://nessie.works/mcp`
+      // proxied here is described as that address, not as the API's.
+      origin = resolveMcpResourceOrigin(request, config)
     } catch {
       sendApiError(reply, 500, 'PUBLIC_ORIGIN_UNCONFIGURED',
         'This deployment has no public origin configured, so it cannot describe its MCP server.')

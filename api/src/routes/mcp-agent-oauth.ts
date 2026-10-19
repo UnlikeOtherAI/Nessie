@@ -1,7 +1,7 @@
 import type { FastifyCorsOptions } from '@fastify/cors'
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify'
 
-import { resolvePublicOrigin } from '../lib/public-origin.js'
+import { mcpResourceOrigins, resolvePublicOrigin } from '../lib/public-origin.js'
 import { resolveAdminOrigin } from './mcp/oauth.js'
 import {
   authorizationRedirect,
@@ -105,8 +105,6 @@ export const registerMcpAgentOAuthRoutes = (app: FastifyInstance, deps: RouteDep
         if (!client) {
           return oauthError(reply, 401, 'invalid_client', 'Unknown client, or wrong client credentials.')
         }
-        const issuer = resolvePublicOrigin(request, config)
-
         if (body.grant_type === 'authorization_code') {
           if (typeof body.code !== 'string' || body.code.length === 0) {
             return oauthError(reply, 400, 'invalid_request', 'code is required.')
@@ -115,9 +113,9 @@ export const registerMcpAgentOAuthRoutes = (app: FastifyInstance, deps: RouteDep
             client,
             code: body.code,
             codeVerifier: body.code_verifier,
-            issuer,
             redirectUri: body.redirect_uri,
             resource: body.resource,
+            resourceOrigins: mcpResourceOrigins(request, config),
           })
           if (exchanged.kind !== 'issued') {
             return oauthError(reply, 400, exchanged.kind, exchanged.description)
@@ -218,7 +216,9 @@ export const registerMcpAgentOAuthRoutes = (app: FastifyInstance, deps: RouteDep
     }
 
     const issuer = resolvePublicOrigin(request, config)
-    const started = await startOAuthAuthorization(prisma, { client, issuer, query, redirectUri })
+    const started = await startOAuthAuthorization(prisma, {
+      client, query, redirectUri, resourceOrigins: mcpResourceOrigins(request, config),
+    })
     if ('error' in started) {
       return reply.redirect(authorizationRedirect(
         { issuer, redirectUri, state: typeof query.state === 'string' ? query.state : null },

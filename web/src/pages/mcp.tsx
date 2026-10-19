@@ -317,6 +317,14 @@ export const McpPage = () => (
       device grant&rsquo;s endpoints are listed in the protected-resource document under{' '}
       <code>x-nessie-device-authorization</code>.
     </p>
+    <p>
+      A deployment can also answer at a second, shorter address: Nessie Cloud&rsquo;s{' '}
+      <code>https://nessie.works/mcp</code> is proxied to the API, and a client that came
+      in that way is given that address back as the resource, while signing in stays at the
+      API. A redirect would not do, because a client refuses metadata naming any address
+      but the one it was given. The operator lists these origins in{' '}
+      <code>NESSIE_MCP_ALIAS_ORIGINS</code>.
+    </p>
 
     <h3>Scopes and tools</h3>
     <p>

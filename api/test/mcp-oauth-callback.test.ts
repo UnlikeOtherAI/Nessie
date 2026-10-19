@@ -413,7 +413,7 @@ test('CIMD document is self-addressed and declares the real callback URI', async
   await withAdminOrigin(null, async () => {
     const app = makeWellKnownApp({
       mode: 'selfHosted',
-      api: { publicUrl: 'https://api.example.test' },
+      api: { mcpAliasOrigins: [], publicUrl: 'https://api.example.test' },
     })
     const response = await app.inject({ method: 'GET', url: '/.well-known/oauth-client' })
     assert.equal(response.statusCode, 200)
@@ -439,7 +439,7 @@ test('CIMD document ignores Host / X-Forwarded-Host and names the admin origin',
   await withAdminOrigin('https://app.example.test', async () => {
     const app = makeWellKnownApp({
       mode: 'selfHosted',
-      api: { publicUrl: 'https://api.example.test' },
+      api: { mcpAliasOrigins: [], publicUrl: 'https://api.example.test' },
     })
     const response = await app.inject({
       method: 'GET',
