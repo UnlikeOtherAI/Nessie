@@ -5,11 +5,18 @@ you**: it reaches exactly the boards, tickets and documents you can reach in
 the teams you allow it into, never more, and it cannot publish a document on
 its own — publishing comes back to you as an approval.
 
-The server address is the API origin's `/mcp` — on the hosted service:
+The server address on the hosted service is:
 
 ```text
-https://api.nessie.works/mcp
+https://nessie.works/mcp
 ```
+
+`https://api.nessie.works/mcp` is the same server at its API origin, which is
+what Settings › Security › Programs shows and what the discovery documents and
+directory listings name; either works. The short address is proxied to the
+API, which names it back as the resource, so a client given it signs in
+normally ([paired agents](standards/paired-agents.md) → "Discovery"). A
+self-hosted deployment's address is its own API origin's `/mcp`.
 
 Every client below signs in the same way. It opens Nessie in your browser, you
 see **Connect a program** on your Security page (Settings › Security ›
@@ -37,15 +44,19 @@ decision". This page is only about connecting.
 
 ## ChatGPT
 
-Custom MCP servers are added in ChatGPT's **Developer mode** (Plus, Pro,
-Business, Enterprise and Edu; on a managed workspace an admin decides). OpenAI
-moves these menus often, so follow
-[OpenAI's current instructions](https://help.openai.com/en/articles/12584461-developer-mode-apps-and-full-mcp-connectors-in-chatgpt-beta)
-for where the controls are, and fill them in with:
+At [chatgpt.com/plugins](https://chatgpt.com/plugins), select the plus
+button, then **Add custom MCP server**. Whether the option is there depends on
+the plan and, in a company workspace, on its admins; OpenAI moves these menus
+often, so check
+[OpenAI's current steps](https://developers.openai.com/apps-sdk/deploy/connect-chatgpt)
+if they look different. Fill it in with:
 
-- **Server URL:** `https://api.nessie.works/mcp`
+- **Name:** Nessie
+- **Connection URL:** `https://nessie.works/mcp`
 - **Authentication:** OAuth. Nothing else is needed: ChatGPT registers itself
   with Nessie automatically.
+
+Confirm the warning about custom servers and select **Create as a plugin**.
 
 ChatGPT then sends you to Nessie to allow it, and scans the tools. Reading
 tools are marked read-only; ChatGPT asks before running anything that changes
@@ -53,28 +64,28 @@ a ticket or a document.
 
 ## Claude (claude.ai and the Claude apps)
 
-Settings › Connectors › **Add custom connector**, with the URL
-`https://api.nessie.works/mcp`. Leave the OAuth client fields empty; Claude
-registers itself. On a Team or Enterprise plan an owner adds the connector
-first, then each person connects it from their own Settings › Connectors.
+Customize › Connectors › **Add custom connector**, with the URL
+`https://nessie.works/mcp`. Leave the OAuth client fields empty, and if Claude
+asks how it should identify itself choose **Register automatically**. On a
+Team or Enterprise plan an Owner adds the connector once under Organization
+settings › Connectors, then each person connects it with their own account.
 Anthropic's guide:
 [custom connectors](https://claude.com/docs/connectors/custom/remote-mcp).
 
 ## Claude Code
 
 ```bash
-claude mcp add --transport http nessie https://api.nessie.works/mcp
+claude mcp add --transport http nessie https://nessie.works/mcp
 ```
 
-Then run `/mcp` in a session (or `claude mcp login nessie`) and choose to
-authenticate; Claude Code opens the browser for you. Do not pass an
+Then run `/mcp` in a session and choose to authenticate; Claude Code opens the browser for you. Do not pass an
 `Authorization` header — Claude Code reports a rejected header as a failed
 connection instead of signing in.
 
 ## Codex
 
 ```bash
-codex mcp add nessie --url https://api.nessie.works/mcp
+codex mcp add nessie --url https://nessie.works/mcp
 codex mcp login nessie
 ```
 
@@ -125,3 +136,12 @@ are named `nessie_<surface>_<verb>`:
 - **"This connection can no longer reach the team …"** You left that team, or
   UnlikeOtherAI no longer lists you in it. The connection's other teams keep
   working; connect again to add the team back.
+
+## Finding Nessie without the address
+
+An agent that only knows the domain can read
+`https://nessie.works/.well-known/ai-catalog.json` (MCP Server Cards) or
+`https://nessie.works/llms.txt`; Nessie is also `works.nessie/nessie` in the
+official MCP Registry. What each document says, and how the ChatGPT and Claude
+directory listings are submitted, is in
+[MCP directory submissions](mcp-directory-submissions.md).
