@@ -103,6 +103,12 @@ are named `nessie_<surface>_<verb>`:
   `nessie_doc_publish`, which asks you to approve publishing. A document
   created without naming a space goes to your own My Docs.
 - **Spreadsheets:** `nessie_sheet_create`, `nessie_sheet_export`.
+- **Clients:** `nessie_clients_conversation_list` → `nessie_clients_conversation_get`,
+  then notes, claiming, assigning and closing conversations; contacts and
+  contact lists; newsletter campaigns (prepared here, sent by a person in
+  Nessie) and contact form submissions. **Message customers** — replying, or a
+  first email or text — is its own permission and starts unticked; a program
+  can only reply on a conversation assigned to you, so claim it first.
 
 ## When it stops working
 
@@ -114,7 +120,8 @@ are named `nessie_<surface>_<verb>`:
   again from the program.
 - **A tool says a permission is missing.** The program asks for what you did
   not tick when you allowed it. Revoke it under Programs and connect again,
-  ticking that permission.
+  ticking that permission. A program connected before Clients was available
+  has no Clients permissions; connect it again to add them.
 - **"This connection can no longer reach the team …"** You left that team, or
   UnlikeOtherAI no longer lists you in it. The connection's other teams keep
   working; connect again to add the team back.

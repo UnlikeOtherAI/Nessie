@@ -5,6 +5,7 @@ import type { FastifyInstance } from 'fastify'
 import { createKnowledgeAccess } from './knowledge-base-access.js'
 import { sendApiError } from '../lib/api.js'
 import { taskEventOriginFor } from '../lib/task-event-origin.js'
+import type { McpClientsRuntime } from '../mcp/clients-runtime.js'
 import { buildNessieMcpServer } from '../mcp/server.js'
 import { admitAgentTeam, agentConnectionTeams } from '../services/mcp-agent/agent-teams.js'
 import { checkPolicy } from '../services/policy.js'
@@ -69,6 +70,8 @@ export const registerMcpEndpointRoutes = (
    * endpoint its own copy of every workbook a paired agent touched.
    */
   spreadsheetContext?: SpreadsheetRouteContext,
+  /** The Clients tools' runtime, built with the Clients routes' own Meta, SMS and stage readers. */
+  clients: McpClientsRuntime | null = null,
 ): void => {
   const { prisma, isProjectAccessibleToActor } = deps
 
@@ -129,6 +132,7 @@ export const registerMcpEndpointRoutes = (
         actorContext: teamActor,
         encryptionKeyRing: deps.encryptionKeyRing,
         fileService: deps.fileService,
+        clients,
         checkPolicy: (client, actor, resourceType, action) =>
           checkPolicy(client, actor, resourceType, action),
         // The same narrowing the task routes apply. Owners see the whole

@@ -12046,6 +12046,11 @@ enum AgentAccessScope {
   boards_write
   documents_read
   documents_write
+  clients_read
+  clients_write
+  /// Messages a customer: replies and new email or SMS conversations. Never
+  /// granted unless the person ticks it (docs/standards/paired-agents.md).
+  clients_send
 }
 
 enum AgentAuthorizationStatus {
