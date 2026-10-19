@@ -130,13 +130,11 @@ opens scaling from the corner (0.96 → 1) and fading over 160 ms;
   and the composer below it. Sending the first message submits the form
   with it; a required field left empty, a malformed email, or an unticked
   required consent shows its one-line reason under the field and keeps the
-  message. When the server answers `CONSENT_CHANGED` (the team rewrote the
-  sentence after the page loaded) the widget fetches the config, shows the
-  new sentence unticked with "The terms have changed. Please read them and
-  agree again.", and keeps the message and the other answers. The server
-  answers that only to a start that names the sentence it showed
-  (`consentText`), which the widget first sends in the release after this
-  one, once no API build that refuses the field is left
+  message. An agreement carries the sentence beside the tick box
+  (`consentText`), and when the server answers `CONSENT_CHANGED` (the team
+  rewrote the sentence after the page loaded) the widget fetches the config,
+  shows the new sentence unticked with "The terms have changed. Please read
+  them and agree again.", and keeps the message and the other answers
   ([api.md → Starting](api.md#public-routes)). After the first message the
   form is gone and the fields are remembered for this conversation.
 - **Composer**, 56 px at rest: a textarea that grows to five lines,

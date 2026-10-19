@@ -180,21 +180,16 @@ carries `consentAcceptedAt`. An email is required only where the page
 requires one and accepted whenever a visitor offers it: the widget also asks
 for one while nobody can answer, and who can answer may change between the
 page loading and the first message, so a visitor is never refused for the
-form they were shown. Agreement is recorded with the widget's live sentence.
-A start may name the sentence it showed as `consentText`, and one that
+form they were shown. Agreement is recorded with the widget's live sentence;
+the widget sends the sentence it showed as `consentText`, and one that
 differs from the live sentence — the team rewrote it after the page loaded —
 answers `409 CONSENT_CHANGED` (`field: consentText`) and writes nothing, so
 the widget fetches the config, shows the new sentence unticked and asks
-again. A start that names no sentence is recorded with the live sentence.
-The API accepts `consentText` and the widget handles the `409` from this
-release, but the widget first sends the sentence in the next one: the
-start schema is strict, so the previous API build — still behind the same
-address while a deploy swaps replicas, and again after any rollback, while
-browsers hold the hour-cached loader — would refuse every agreeing start
-that named it ([readers ship before writers](../../standards/horizontal-scaling/overview.md)).
-Until then a team that rewrites the sentence while a page is open has the
-visitor recorded agreeing to the new sentence, as the terms address already
-is. The email is trimmed and lower-cased. The ids the widget chooses
+again. A start that names no sentence (a loader cached from before it sent
+one) is recorded with the live sentence. The API accepted `consentText` a
+release before the widget first sent it, because the start schema is strict
+and the API build before that refused every agreeing start that named it
+([readers ship before writers](../../standards/horizontal-scaling/overview.md)). The email is trimmed and lower-cased. The ids the widget chooses
 (`visitorId`, and a message's `clientId`) must be 8–64 url-safe characters,
 and `pageUrl` must be a page on the admitted origin — it is shown to the
 team, so a `javascript:` address or another website's page never reaches it

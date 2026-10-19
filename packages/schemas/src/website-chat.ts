@@ -291,7 +291,7 @@ export const WebsiteChatStartInputSchema = z.object({
    * consent with the widget's live sentence, and refuses a start whose
    * sentence differs from it (`409 CONSENT_CHANGED`), so a stored agreement
    * is always to words the visitor was shown. Accepted a release before the
-   * widget sends it: the previous API build refuses a start that names it.
+   * widget first sent it, because the API build before that refused it.
    */
   consentText: z.string().trim().min(1).max(300).optional(),
   pageUrl: z.string().url().max(2048),
