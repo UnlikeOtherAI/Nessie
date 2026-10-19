@@ -60,7 +60,13 @@ export const registerMcpAgentConsentRoutes = (app: FastifyInstance, deps: RouteD
     if (!query) return reply
 
     const pending = await loadPendingOAuthAuthorization(prisma, query.request, actorContext.actor.actorId)
-    if (!pending) {
+    const progress = pending?.inProgress
+      ? await authorizationTeamsProgress(prisma, { requestId: pending.id, userId: actorContext.actor.actorId })
+      : null
+    // An approval in progress that has no progress any more finished between
+    // the two reads: it is as answered as any other decided request, and
+    // must not read as a fresh decision to make.
+    if (!pending || (pending.inProgress && !progress)) {
       sendApiError(
         reply,
         404,
@@ -69,10 +75,6 @@ export const registerMcpAgentConsentRoutes = (app: FastifyInstance, deps: RouteD
       )
       return reply
     }
-    const progress = await authorizationTeamsProgress(prisma, {
-      requestId: pending.id,
-      userId: actorContext.actor.actorId,
-    })
     return createApiResponse({
       clientName: pending.clientName,
       credentialExpiresAt: new Date(Date.now() + AGENT_CREDENTIAL_TTL_MS).toISOString(),

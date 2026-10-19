@@ -730,7 +730,17 @@
     "orgListTitle": "Organisation paired agents",
     "userListTitle": "Your paired agents",
     "emptyOrganization": "No paired agents in this organisation.",
-    "program": "Paired agent"
+    "program": "Paired agent",
+    "teamsTitle": "Teams",
+    "currentTeam": "The team you are in now",
+    "teamsDetail": "It works in one team at a time and never moves anything between them. Adding a team switches you into it for a moment.",
+    "addingTeams": "Adding {{client}} to your other teams",
+    "teamAdded": "added",
+    "teamWaiting": "waiting",
+    "openingTeam": "Opening {{team}}…",
+    "teamBlocked": "{{team}} could not be opened without signing in to it again.",
+    "continueWithout": "Continue without {{team}}",
+    "cancelConnecting": "Cancel"
   },
   "settingsGate": {
     "lockedAt": "This has been set at the {{scope}} level and cannot be changed here.",

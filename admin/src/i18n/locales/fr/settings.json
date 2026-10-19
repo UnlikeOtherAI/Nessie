@@ -730,7 +730,17 @@
     "orgListTitle": "Agents associés à l’organisation",
     "userListTitle": "Vos agents associés",
     "emptyOrganization": "Aucun agent associé dans cette organisation.",
-    "program": "Agent associé"
+    "program": "Agent associé",
+    "teamsTitle": "Équipes",
+    "currentTeam": "L’équipe dans laquelle vous êtes",
+    "teamsDetail": "Il travaille dans une équipe à la fois et ne déplace jamais rien de l’une à l’autre. Ajouter une équipe vous y fait passer un instant.",
+    "addingTeams": "Ajout de {{client}} à vos autres équipes",
+    "teamAdded": "ajoutée",
+    "teamWaiting": "en attente",
+    "openingTeam": "Ouverture de {{team}}…",
+    "teamBlocked": "Impossible d’ouvrir {{team}} sans vous y reconnecter.",
+    "continueWithout": "Continuer sans {{team}}",
+    "cancelConnecting": "Annuler"
   },
   "settingsGate": {
     "lockedAt": "Ce paramètre a été défini au niveau {{scope}} et ne peut pas être modifié ici.",
