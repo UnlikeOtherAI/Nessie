@@ -129,7 +129,9 @@ const channelCause = async (
  * A website chat whose CRM identity can no longer act for the team: told while
  * the problem the job was queued for still stands, to the people who can take
  * the CRM identity over on the widget's page — its managers who are the
- * organisation's owners or admins, as that page and its route require.
+ * organisation's owners or admins, as that page and its route require. This
+ * build reads the cause and nothing queues it yet: its first writer ships a
+ * release later, so no worker that refuses the reason is still running then.
  */
 const crmIdentityCause = async (
   prisma: PrismaClient,

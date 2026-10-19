@@ -102,15 +102,16 @@ Records, so the Inbox names them and the CRM knows how they arrived.
    creates the person as that identity (`source: inbound`, which
    DeepCRM's `standard_crm` person already has), links the contact, logs
    an inbound `message` activity and, when terms were accepted, a note
-   with the terms URL, the time and the sentence the visitor agreed to,
-   quoted as the widget showed it. A first-class consent object in DeepCRM
+   with the terms URL, the time and, quoted, the sentence beside the tick
+   box. A first-class consent object in DeepCRM
    (purpose, text version, evidence) is the right long-term home for the
    agreement and is listed under "Not built". When the CRM identity can no
    longer act for the team (they left it, or UnlikeOtherAI refuses to let
    them act), the capture stops and says so: the widget records why and
-   since when, its managers are told once, its page shows the problem with
-   **Add visitors as me**, and only that press — never a sign-in — clears
-   it ([capability health alerts](../../standards/capability-health-alerts.md)).
+   since when, its page shows the problem with **Add visitors as me**, its
+   owner and admin managers are told once (from the next release; see "Not
+   built"), and only that press — never a sign-in — clears it
+   ([capability health alerts](../../standards/capability-health-alerts.md)).
 8. **No empty conversations.** The visitor's first message starts the
    conversation; the pre-chat form, when there is one, submits with it.
 9. **A visitor is always told when an AI answers.** Whenever an agent is
@@ -151,8 +152,11 @@ Records, so the Inbox names them and the CRM knows how they arrived.
   Support route, the CRM identity take-over and the public routes under
   `/api/widget/v1/`; intake into the Clients store and the agent wake;
   `sendCommsWebReply` for a person's and an agent's reply; the public-run
-  boundary in the worker; the CRM capture as the widget's CRM identity, and
-  its `crm_identity_lost` alert when that person can no longer act.
+  boundary in the worker; the CRM capture as the widget's CRM identity, the
+  problem it records on the widget when that person can no longer act, and
+  every reader of that problem's `crm_identity_lost` alert.
+  The API also accepts a start naming the sentence the widget showed
+  (`consentText`, `409 CONSENT_CHANGED`) and the widget asks again on it.
   [api.md](api.md), [support-agent.md](support-agent.md).
 - Landing page (`web/`): the widget mounted on nessie.works in the bottom
   right, in demo mode for the pictures (`?chat=demo`) and in live mode once
@@ -165,6 +169,26 @@ Records, so the Inbox names them and the CRM knows how they arrived.
 - Typing: the contract carries the event and nothing emits it yet.
 - An email transcript to the visitor on resolve, and office hours.
 - A first-class consent object in DeepCRM; the agreement is a note today.
+- **The bell alert when the CRM identity stops — turned on in the following
+  release.** This release records the problem on the widget and shows it on
+  the page and in its status pill, and ships every reader of the alert: the
+  `comms.attention.alert` payload, the worker's cause and push title,
+  `visibleUserAlertWhere`, the bell summary and `AlertRow`. Nothing queues
+  the job yet, because two builds overlap on one database, and the previous
+  build's worker refuses the reason while its bell cannot show it
+  ([readers ship before writers](../../standards/horizontal-scaling/overview.md)).
+  The following release queues it when the problem is recorded, and from a
+  capture that finds one already standing, so a problem recorded in this
+  release is told once too ([api.md → When the CRM identity
+  stops](api.md#when-the-crm-identity-stops)).
+- **The widget naming the sentence it showed — turned on in the following
+  release.** The API accepts `consentText` and answers a stale one with
+  `409 CONSENT_CHANGED`, and the widget asks again on that answer, but the
+  widget does not send the sentence yet: the previous API build's strict
+  start schema refuses it, and it can still answer during a deploy's swap
+  and after a rollback, while browsers hold the hour-cached loader. Until
+  then an agreement is recorded with the live sentence ([api.md →
+  Starting](api.md#public-routes)).
 
 ## Going live on nessie.works
 

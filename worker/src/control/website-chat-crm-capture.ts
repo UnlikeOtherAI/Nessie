@@ -48,9 +48,10 @@ import {
  * the queue retries it; a refusal is recorded in one log line — never the
  * visitor's email, name or words — and the job ends. A refusal that means the
  * CRM identity can no longer act for the team is also recorded on the widget,
- * which tells the channel's managers once; until a manager takes the CRM
- * identity over, every capture ends without calling anyone
- * (docs/standards/capability-health-alerts.md).
+ * whose page says so; until a manager takes the CRM identity over, every
+ * capture ends without calling anyone
+ * (docs/standards/capability-health-alerts.md). The managers' bell alert for
+ * it is first queued in the next release, once every build reads its reason.
  */
 
 export type WebsiteChatCrmCaptureDeps = {
@@ -272,12 +273,12 @@ export const captureWebsiteChatVisitor = async (
       throw error
     }
     const { reason, code } = failure.refusal
-    // The person visitors are written as cannot act for the team any more: the
-    // widget says so and its managers are told, once per transition.
-    const alerted = isIdentityRefusal(reason) && await claimWebsiteChatCrmIdentityProblem(prisma, {
+    // The person visitors are written as cannot act for the team any more:
+    // the widget says so, once per transition.
+    const recorded = isIdentityRefusal(reason) && await claimWebsiteChatCrmIdentityProblem(prisma, {
       endpointId: visitor.endpointId, crmIdentityUserId, reason, now: (deps.now ?? (() => new Date()))(),
-    }) !== null
-    line('refused', { step, reason, code, alerted })
+    })
+    line('refused', { step, reason, code, recorded })
     return { outcome: 'refused', reason, code }
   }
 }
