@@ -1,19 +1,11 @@
 import type { FastifyCorsOptions } from '@fastify/cors'
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify'
-import { AgentAccessScope } from '@prisma/client'
-import { z } from 'zod'
 
-import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
 import { resolvePublicOrigin } from '../lib/public-origin.js'
 import { resolveAdminOrigin } from './mcp/oauth.js'
-import { resolveAgentApprovalTenant } from './mcp-agent-approval.js'
-import { AGENT_CREDENTIAL_TTL_MS } from '../services/mcp-agent/agent-credential.js'
-import { decideAgentAuthorization } from '../services/mcp-agent/authorization-decision.js'
 import {
   authorizationRedirect,
-  decisionRedirect,
   exchangeAuthorizationCode,
-  loadPendingOAuthAuthorization,
   startOAuthAuthorization,
 } from '../services/mcp-agent/authorization-code.js'
 import {
@@ -57,14 +49,6 @@ export const OAUTH_ANY_SITE: FastifyCorsOptions = {
 
 const FORM_BODY_BYTES = 16 * 1024
 
-const PendingQuerySchema = z.object({ request: z.string().uuid() })
-
-const DecideBodySchema = z.object({
-  approve: z.boolean(),
-  requestId: z.string().uuid(),
-  scopes: z.array(z.nativeEnum(AgentAccessScope)).default([]),
-})
-
 /** RFC 6749 §5.2: every token-endpoint failure is a 400 with a machine-readable code. */
 const oauthError = (
   reply: FastifyReply,
@@ -79,7 +63,7 @@ const bodyOf = (request: FastifyRequest): Record<string, unknown> =>
     : {}
 
 export const registerMcpAgentOAuthRoutes = (app: FastifyInstance, deps: RouteDeps): void => {
-  const { config, prisma, requireActorContext } = deps
+  const { config, prisma } = deps
 
   // The form parser is this scope's alone: RFC 6749 token and RFC 7009
   // revocation requests are form-encoded, and nothing else here is.
@@ -245,86 +229,5 @@ export const registerMcpAgentOAuthRoutes = (app: FastifyInstance, deps: RouteDep
       `${adminOrigin}/settings/security?authorize=${encodeURIComponent(started.requestId)}`,
       302,
     )
-  })
-
-  // --- The person's side. Ordinary authenticated routes. --------------------
-
-  app.get('/api/mcp/agent-access/authorization', async (request, reply) => {
-    const actorContext = requireActorContext(request, reply)
-    if (!actorContext) return reply
-    const query = parseInput(PendingQuerySchema, request.query, reply)
-    if (!query) return reply
-
-    const pending = await loadPendingOAuthAuthorization(prisma, query.request)
-    if (!pending) {
-      sendApiError(
-        reply,
-        404,
-        'AUTHORIZATION_REQUEST_INVALID',
-        'That sign-in request is not valid any more. Start connecting again from the program.',
-      )
-      return reply
-    }
-    return createApiResponse({
-      clientName: pending.clientName,
-      credentialExpiresAt: new Date(Date.now() + AGENT_CREDENTIAL_TTL_MS).toISOString(),
-      // Where the person's browser goes next. The host is the one fact on this
-      // screen the program could not simply claim, so it is what they check.
-      redirectHost: new URL(pending.redirectUri).host,
-      requestedScopes: pending.requestedScopes,
-    })
-  })
-
-  app.post('/api/mcp/agent-access/authorization/decide', async (request, reply) => {
-    const actorContext = requireActorContext(request, reply)
-    if (!actorContext) return reply
-    const body = parseInput(DecideBodySchema, request.body, reply)
-    if (!body) return reply
-
-    const pending = await loadPendingOAuthAuthorization(prisma, body.requestId)
-    if (!pending) {
-      sendApiError(
-        reply,
-        409,
-        'PAIRING_ALREADY_DECIDED',
-        'That sign-in request was already decided or has expired.',
-      )
-      return reply
-    }
-
-    const tenant = await resolveAgentApprovalTenant(deps, actorContext, body, reply)
-    if (!tenant) return reply
-
-    const outcome = await decideAgentAuthorization(prisma, {
-      approve: body.approve,
-      approvedScopes: body.scopes,
-      grant: 'authorization_code',
-      organizationId: actorContext.tenant.organizationId,
-      projectId: tenant.projectId,
-      requestId: pending.id,
-      teamId: tenant.teamId,
-      ...(actorContext.actionContext.uoaIdentity
-        ? { uoaIdentity: actorContext.actionContext.uoaIdentity }
-        : {}),
-      userId: actorContext.actor.actorId,
-    })
-    if (outcome.kind === 'not_pending') {
-      sendApiError(
-        reply,
-        409,
-        'PAIRING_ALREADY_DECIDED',
-        'That sign-in request was already decided or has expired.',
-      )
-      return reply
-    }
-
-    const redirectTo = await decisionRedirect(
-      prisma,
-      { issuer: resolvePublicOrigin(request, config), requestId: pending.id },
-      outcome.authorizationCode
-        ? { code: outcome.authorizationCode }
-        : { error: 'access_denied', error_description: 'The person did not allow this program.' },
-    )
-    return createApiResponse({ approved: body.approve, redirectTo })
   })
 }

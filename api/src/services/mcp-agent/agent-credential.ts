@@ -153,7 +153,7 @@ export const mintAgentAccessCredential = async (
  * has gone malformed should still read boards, and the paths that genuinely
  * need the identity fail closed on their own.
  */
-const replayableUoaIdentity = (
+export const replayableUoaIdentity = (
   stored: unknown,
 ): UoaSessionIdentity | undefined => {
   if (stored === null || stored === undefined) return undefined

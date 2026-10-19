@@ -145,7 +145,7 @@ runDatabaseTest('the server registers the mirror and hands it the shared service
   try {
     // Building the server is what proves the spread in `nessieMcpTools` reaches
     // the SDK: a tool defined but never registered answers nothing.
-    const server = buildNessieMcpServer(contextFor(s))
+    const server = buildNessieMcpServer({ contextIn: async () => ({ context: contextFor(s) }), teams: [] })
     assert.ok(server)
   } finally {
     await cleanup(s)

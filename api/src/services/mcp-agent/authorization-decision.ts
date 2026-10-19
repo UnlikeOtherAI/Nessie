@@ -29,7 +29,32 @@ export type AuthorizationDecisionOutcome =
       authorizationCode?: string
       kind: 'decided'
     }
+  | {
+      /**
+       * Approved in this team, with further teams still to record: no code
+       * exists until `finishAgentAuthorization` (authorization-teams.ts).
+       */
+      kind: 'teams_pending'
+    }
   | { kind: 'not_pending' }
+
+/** A further team the approver chose, as the team picker named it. */
+export type PendingTeam = { label: string; teamRef: string }
+
+/** A fresh one-time code and the columns that hold it. */
+export const mintAuthorizationCode = (): {
+  code: string
+  data: { authorizationCodeExpiresAt: Date; authorizationCodeHash: string }
+} => {
+  const code = randomBytes(32).toString('base64url')
+  return {
+    code,
+    data: {
+      authorizationCodeExpiresAt: new Date(Date.now() + AUTHORIZATION_CODE_TTL_MS),
+      authorizationCodeHash: hashAuthorizationCode(code),
+    },
+  }
+}
 
 /**
  * Record a human's decision.
@@ -45,6 +70,12 @@ export const decideAgentAuthorization = async (
     approvedScopes: AgentAccessScope[]
     grant: AgentAuthorizationGrant
     organizationId: string
+    /**
+     * Further teams to record before the approval completes. Only the
+     * authorization-code grant takes them: the browser that approves is the
+     * one that steps through those teams and hands the code back.
+     */
+    pendingTeams?: PendingTeam[]
     projectId: string
     requestId: string
     teamId: string | null
@@ -62,8 +93,11 @@ export const decideAgentAuthorization = async (
   const granted = input.approvedScopes.filter((scope) =>
     request.requestedScopes.includes(scope))
 
-  const authorizationCode = input.approve && input.grant === 'authorization_code'
-    ? randomBytes(32).toString('base64url')
+  const morePending = input.approve
+    && input.grant === 'authorization_code'
+    && (input.pendingTeams?.length ?? 0) > 0
+  const minted = input.approve && input.grant === 'authorization_code' && !morePending
+    ? mintAuthorizationCode()
     : undefined
 
   const decided = await prisma.agentAuthorizationRequest.updateMany({
@@ -78,13 +112,13 @@ export const decideAgentAuthorization = async (
           ...(input.uoaIdentity === undefined || input.uoaIdentity === null
             ? {}
             : { approvedUoaIdentity: input.uoaIdentity as never }),
-          ...(authorizationCode
-            ? {
-                authorizationCodeExpiresAt: new Date(Date.now() + AUTHORIZATION_CODE_TTL_MS),
-                authorizationCodeHash: hashAuthorizationCode(authorizationCode),
-              }
-            : {}),
-          status: 'approved',
+          ...(minted ? minted.data : {}),
+          // With further teams to record the request stays pending, held by
+          // `approvedByUserId`: no credential can come of it until the
+          // approver finishes.
+          ...(morePending
+            ? { pendingTeams: input.pendingTeams as never, status: 'pending' as const }
+            : { status: 'approved' as const }),
         }
       : { status: 'denied' },
     // Conditional, so a second approver — or a decision racing the expiry
@@ -94,9 +128,12 @@ export const decideAgentAuthorization = async (
       grant: input.grant,
       id: input.requestId,
       status: 'pending',
+      // Not already approved and waiting on further teams.
+      approvedByUserId: null,
     },
   })
 
   if (decided.count !== 1) return { kind: 'not_pending' }
-  return { kind: 'decided', ...(authorizationCode ? { authorizationCode } : {}) }
+  if (morePending) return { kind: 'teams_pending' }
+  return { kind: 'decided', ...(minted ? { authorizationCode: minted.code } : {}) }
 }
