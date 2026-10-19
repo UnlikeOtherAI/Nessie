@@ -190,7 +190,79 @@ default. Escalations: `mcp-review@anthropic.com`.
 
 ## Community lists on GitHub
 
-Lists such as the awesome-MCP-servers repositories take an entry by pull
-request, each in its own format. An entry links `https://nessie.works/docs/connect`
-and the endpoint, and names the server as hosted and closed-source where the
-list asks; there is no public repository to link.
+Checked 2026-10-19. Each list takes an entry by pull request from a fork, in
+its own format. Nessie is hosted and closed-source, so lists that need a public
+repository are closed to it:
+
+- `punkpeye/awesome-mcp-servers` sends remote-only servers to its remote list.
+- `MobinX/awesome-mcp-list` refuses website-only entries.
+- `modelcontextprotocol/servers` retired its third-party list in favour of the
+  MCP Registry, which is how Nessie gets there.
+- `wong2/awesome-mcp-servers` closes every PR and takes submissions at
+  [mcpservers.org/submit](https://mcpservers.org/submit). Use category
+  Productivity, the docs URL, registry name `works.nessie/nessie`, and tick
+  remote.
+
+Publish to the MCP Registry before any of these.
+
+**punkpeye/awesome-remote-mcp-servers**
+
+The best fit, since it lists only hosted servers. `README.md`, under Project
+Management, goes in alphabetical order, between monday.com and Orbit. Before
+the PR:
+
+- Nessie must be a Glama connector at
+  `glama.ai/mcp/connectors/works.nessie/nessie`. It was a 404 on 2026-10-19,
+  and it is not established whether Glama adds it from the registry or needs
+  its "Add Server".
+- The account opening the PR must have starred the repository.
+- The server must be "usable by anyone. Public sign-up is fine". nessie.works
+  shows no sign-up link today, so confirm that first.
+
+```markdown
+- [Nessie](https://nessie.works/docs/connect) `https://api.nessie.works/mcp`
+  [![Nessie MCP connector](https://glama.ai/mcp/connectors/works.nessie/nessie/badges/score.svg)](https://glama.ai/mcp/connectors/works.nessie/nessie)
+  🔐 - Manage projects, boards and tickets, draft documents and spreadsheets, and run a customer inbox and CRM.
+```
+
+**TensorBlock/awesome-mcp-servers**
+
+Append to the end of `docs/project--task-management.md`. It has no checks.
+
+```markdown
+- [Nessie](https://nessie.works/docs/connect): Manage projects, boards and tickets (comments, files, labels, checklists), draft documents and spreadsheets (publishing needs human approval), and run a customer inbox and CRM across email, SMS, Facebook, Instagram and website chat, with contacts, contact lists, newsletter campaigns and contact-form submissions. 73 tools. Endpoint: `https://api.nessie.works/mcp`. Transport: streamable-http. Auth: OAuth 2.1 with dynamic client registration, no API key. Proprietary hosted service. Official MCP Registry id: `works.nessie/nessie`.
+```
+
+**jaw9c/awesome-remote-mcp-servers**
+
+In the `README.md` table, between Neon and Netlify. The PR description must
+say why Nessie meets the quality criteria and how it is used in production.
+External PRs have merged rarely since June.
+
+```markdown
+| Nessie | Project Management | `https://api.nessie.works/mcp` | OAuth2.1 | [UnlikeOtherAI](https://nessie.works) |
+```
+
+**YuzeHao2023/Awesome-MCP-Servers**
+
+`README.md`, Official Servers, between GitHub and Notion. Merges are
+infrequent.
+
+```markdown
+- Nessie — https://nessie.works (official hosted remote MCP at https://api.nessie.works/mcp, OAuth 2.1: projects, boards and tickets, document and spreadsheet drafts, customer inbox and CRM)
+```
+
+**yzfly/Awesome-MCP-ZH**
+
+`README.md`, 🛠️ 效率工具与集成 (productivity tools and integrations),
+between Make and Taskade MCP. Use the PR title `新增 Nessie 到 🛠️ 效率工具与集成`
+("Add Nessie to productivity tools and integrations"). Its CONTRIBUTING says
+it usually skips closed-source servers with no public source, but the section
+already lists hosted official servers such as Tencent Docs and WPS 365. The
+entry describes Nessie in Chinese (projects, boards and tickets; drafts that
+need approval to publish; the customer inbox and CRM) and notes an official
+remote endpoint with OAuth 2.1 and 73 tools.
+
+```markdown
+| [Nessie](https://nessie.works/docs/connect) | Nessie 官方远程 MCP：管理项目、看板与工单（评论、文件、标签、清单），起草文档与表格（发布需人工审批），处理客户收件箱与 CRM（邮件、短信、Facebook、Instagram、网站聊天、联系人、邮件营销）。 | 官方实现 (UnlikeOtherAI) 🎖️, 远程端点 ☁️ `https://api.nessie.works/mcp`, OAuth 2.1 授权（支持动态客户端注册，无需 API Key）, 73 个工具。 |
+```
