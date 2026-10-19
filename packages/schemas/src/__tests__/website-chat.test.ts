@@ -64,6 +64,12 @@ describe('website chat contract', () => {
     assert.equal(WebsiteChatStartInputSchema.safeParse({ ...start, message: 'x'.repeat(2001) }).success, false)
     assert.equal(WebsiteChatStartInputSchema.safeParse({ ...start, email: 'not-an-email' }).success, false)
     assert.equal(WebsiteChatStartInputSchema.safeParse({ ...start, extra: true }).success, false)
+    // The sentence shown beside the tick box travels with the agreement, within the sentence's own bound.
+    assert.ok(WebsiteChatStartInputSchema.safeParse({
+      ...start, consentAcceptedAt: '2026-10-19T09:00:00.000Z', consentText: 'I agree to the terms.',
+    }).success)
+    assert.equal(WebsiteChatStartInputSchema.safeParse({ ...start, consentText: 'x'.repeat(301) }).success, false)
+    assert.equal(WebsiteChatStartInputSchema.safeParse({ ...start, consentText: '   ' }).success, false)
   })
 
   it('keeps the public config free of the team’s own facts', () => {

@@ -97,6 +97,14 @@ describe('the widget state', () => {
     assert.equal(retried.failed, false)
   })
 
+  it('takes a form the server sent back without calling it a failure', () => {
+    // The agreement sentence changed after the page loaded: the form is asked again, the draft kept, no Retry.
+    const askedAgain = run([{ type: 'sending' }, { type: 'askAgain' }])
+    assert.equal(askedAgain.sending, false)
+    assert.equal(askedAgain.failed, false)
+    assert.equal(askedAgain.stage, 'form')
+  })
+
   it('resets to the form with the panel still open', () => {
     const state = run([
       { type: 'open' },

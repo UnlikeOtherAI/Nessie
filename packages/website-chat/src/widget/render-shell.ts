@@ -25,6 +25,26 @@ export type Shell = {
   live: HTMLElement
 }
 
+/**
+ * The stylesheet as a constructed sheet the shadow root adopts. That is CSSOM,
+ * which a page's Content-Security-Policy does not govern, so a site whose
+ * `style-src` forbids inline styles still draws the widget; a `<style>`
+ * element is refused there and the widget falls apart over the page (proved
+ * in Chromium, docs/plans/2026-10-16-website-chat/api.md → "Threats"). A
+ * browser without constructable stylesheets (Safari before 16.4) would draw
+ * nothing styled at all, so it gets the same text as a `<style>` element.
+ */
+const adoptStyles = (doc: Document, shadow: ShadowRoot): void => {
+  const view = doc.defaultView
+  if (view && 'adoptedStyleSheets' in shadow && 'replaceSync' in view.CSSStyleSheet.prototype) {
+    const sheet = new view.CSSStyleSheet()
+    sheet.replaceSync(WIDGET_STYLES)
+    shadow.adoptedStyleSheets = [sheet]
+    return
+  }
+  shadow.append(h(doc, 'style', {}, [WIDGET_STYLES]))
+}
+
 /** The host carries `data-nessie-chat` (the key) so a page can tell the widget mounted; viewport placement ids it. */
 export const createShell = (doc: Document, placement: 'viewport' | 'container', key: string): Shell => {
   const host = doc.createElement('nessie-chat')
@@ -50,7 +70,8 @@ export const createShell = (doc: Document, placement: 'viewport' | 'container', 
   panel.inert = true
   const live = h(doc, 'div', { class: 'sr', 'aria-live': 'polite' })
   root.append(bubble, panel, live)
-  shadow.append(h(doc, 'style', {}, [WIDGET_STYLES]), root)
+  adoptStyles(doc, shadow)
+  shadow.append(root)
   return { host, shadow, root, bubble, panel, live }
 }
 
