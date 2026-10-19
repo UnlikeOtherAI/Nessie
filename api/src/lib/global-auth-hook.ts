@@ -13,7 +13,7 @@ import {
 } from '../services/mcp-agent/agent-credential.js'
 import { createGlobalRateLimitCheck } from '../routes/auth-rate-limit.js'
 import { sendApiError } from './api.js'
-import { resolvePublicOrigin } from './public-origin.js'
+import { resolveMcpResourceOrigin } from './public-origin.js'
 import type { ServerContext } from './server-context.js'
 import { retireRequestUoaRead } from '../services/request-uoa-read.js'
 
@@ -44,11 +44,13 @@ const bearerToken = (header: string | undefined): string | null => {
  * pointing nowhere is worse than none, because a client would follow it.
  */
 const agentResourceMetadataUrl = (
-  request: Parameters<typeof resolvePublicOrigin>[0],
-  config: Parameters<typeof resolvePublicOrigin>[1],
+  request: Parameters<typeof resolveMcpResourceOrigin>[0],
+  config: Parameters<typeof resolveMcpResourceOrigin>[1],
 ): string | null => {
   try {
-    return `${resolvePublicOrigin(request, config)}/.well-known/oauth-protected-resource`
+    // On the origin the client came through, whose document names that
+    // origin as the resource.
+    return `${resolveMcpResourceOrigin(request, config)}/.well-known/oauth-protected-resource`
   } catch {
     return null
   }

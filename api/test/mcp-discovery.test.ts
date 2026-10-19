@@ -17,11 +17,13 @@ import { registerMcpDiscoveryRoutes } from '../src/routes/mcp-discovery.js'
 // modelcontextprotocol/ext-server-card (schema.json).
 const schema = JSON.parse(readFileSync(new URL('./fixtures/mcp-server-card.schema.json', import.meta.url), 'utf8'))
 
-const buildApp = async (integrations: Record<string, unknown> = {}) => {
-  const app = Fastify()
+// Trusting one proxy hop, as production does: an alias's requests arrive
+// through the public site's proxy with its host forwarded.
+const buildApp = async (integrations: Record<string, unknown> = {}, mcpAliasOrigins: string[] = []) => {
+  const app = Fastify({ trustProxy: 1 })
   await app.register(cors, createApiCorsOptions({ allowedOrigins: new Set(), mode: 'selfHosted' }))
   registerMcpDiscoveryRoutes(app, {
-    config: { api: { publicUrl: 'https://api.example.test' }, integrations, mode: 'selfHosted' },
+    config: { api: { mcpAliasOrigins, publicUrl: 'https://api.example.test' }, integrations, mode: 'selfHosted' },
   } as never)
   await app.ready()
   return app
@@ -76,6 +78,24 @@ test('the Server Card is valid, and says what the server reports', async () => {
       url: '/mcp/server-card',
     })
     assert.equal(again.statusCode, 304, 'an unchanged card is not sent twice')
+  } finally {
+    await app.close()
+  }
+})
+
+test('reached through an alias origin, the card names that address', async () => {
+  const app = await buildApp({}, ['https://example.test'])
+  const read = (host: string) => app.inject({
+    headers: { 'x-forwarded-host': host, 'x-forwarded-proto': 'https' },
+    method: 'GET',
+    url: '/mcp/server-card',
+  })
+  try {
+    const card = (await read('example.test')).json()
+    assert.equal(card.remotes[0].url, 'https://example.test/mcp')
+    assert.equal(card.name, 'test.example/nessie', 'the same server, under the same name')
+    assert.equal((await read('evil.example')).json().remotes[0].url, 'https://api.example.test/mcp',
+      'a host that is not a configured alias is described as the API')
   } finally {
     await app.close()
   }

@@ -57,7 +57,7 @@ const buildApp = async (prisma: PrismaClient, actor: AuthorizedActionContext) =>
   process.env.NESSIE_ADMIN_PUBLIC_URL = ADMIN
   const app = Fastify()
   const deps = {
-    config: { api: { publicUrl: ISSUER }, mode: 'selfHosted' },
+    config: { api: { mcpAliasOrigins: [], publicUrl: ISSUER }, mode: 'selfHosted' },
     prisma,
     requireActorContext: () => actor,
   } as never

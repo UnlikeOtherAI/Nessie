@@ -88,3 +88,31 @@ export const resolveOptionalPublicOrigin = (
   if (!config.api.publicUrl && config.mode !== 'local') return null
   return resolvePublicOrigin(request, config)
 }
+
+/**
+ * Every origin this deployment's MCP endpoint answers at: the API's own, then
+ * the operator's `NESSIE_MCP_ALIAS_ORIGINS` (`https://nessie.works` proxies
+ * `/mcp` to it). An RFC 8707 `resource` naming any of them names this server.
+ */
+export const mcpResourceOrigins = (
+  request: Pick<FastifyRequest, 'protocol' | 'hostname'>,
+  config: Pick<AppConfig, 'mode' | 'api'>,
+): string[] => [resolvePublicOrigin(request, config), ...config.api.mcpAliasOrigins]
+
+/**
+ * The origin a client reached the MCP endpoint through, which is the resource
+ * it was given and the one RFC 9728 has the server name back: a configured
+ * alias when the request came in on one, else the API's own public origin.
+ *
+ * Read from the trust-proxy-scoped getters, and only ever matched against the
+ * operator's list, so a forged Host can choose between configured origins of
+ * this same server and nothing else.
+ */
+export const resolveMcpResourceOrigin = (
+  request: Pick<FastifyRequest, 'protocol' | 'host' | 'hostname'>,
+  config: Pick<AppConfig, 'mode' | 'api'>,
+): string => {
+  const reached = toPublicOrigin(`${request.protocol}://${request.host}`)
+  if (reached && config.api.mcpAliasOrigins.includes(reached)) return reached
+  return resolvePublicOrigin(request, config)
+}

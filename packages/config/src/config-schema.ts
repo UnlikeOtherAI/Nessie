@@ -379,6 +379,14 @@ export const NessieConfigSchema = z.object({
     landingOrigins: z
       .array(z.string().refine(isBareOrigin, 'must be a bare http(s) origin, e.g. https://example.com'))
       .default([]),
+    // `NESSIE_MCP_ALIAS_ORIGINS`: other origins that serve this API's MCP
+    // endpoint at `/mcp` by proxying it, e.g. `https://nessie.works`. A
+    // request arriving through one is described with that origin as its
+    // resource, and sign-in accepts it as a `resource`
+    // (api/src/lib/public-origin.ts). Empty: the API's own origin only.
+    mcpAliasOrigins: z
+      .array(z.string().refine(isBareOrigin, 'must be a bare http(s) origin, e.g. https://example.com'))
+      .default([]),
   }),
   // GitHub integration for the in-app Feedback section: submitted feedback
   // becomes an issue in this repo. The token is required to actually create

@@ -49,7 +49,7 @@ test('a scope request names Nessie scopes, and foreign names are ignored, not fa
 })
 
 test('a resource indicator must name this MCP server', () => {
-  const issuer = 'https://api.nessie.works'
+  const issuer = ['https://api.nessie.works']
   assert.ok(isThisResource('https://api.nessie.works/mcp', issuer))
   assert.ok(isThisResource('https://api.nessie.works/mcp/', issuer))
   assert.ok(isThisResource('https://API.nessie.works/mcp', issuer))
@@ -58,6 +58,14 @@ test('a resource indicator must name this MCP server', () => {
   assert.ok(!isThisResource('https://other.example/mcp', issuer))
   assert.ok(!isThisResource('https://api.nessie.works/mcp?x=1', issuer))
   assert.ok(!isThisResource('nonsense', issuer))
+})
+
+test('a resource may name the server at an alias origin that proxies it', () => {
+  const origins = ['https://api.nessie.works', 'https://nessie.works']
+  assert.ok(isThisResource('https://nessie.works/mcp', origins))
+  assert.ok(isThisResource('https://api.nessie.works/mcp', origins))
+  assert.ok(!isThisResource('https://nessie.works/api', origins))
+  assert.ok(!isThisResource('https://www.nessie.works/mcp', origins), 'only the listed origins')
 })
 
 test('every authorization response carries iss and the client state, success or not', () => {

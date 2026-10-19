@@ -3,7 +3,11 @@
 // this file is the prose only. It is also the documentation link the MCP
 // server's own discovery documents and directory listings point at, so it is
 // written for the person who has just been sent here by one of them.
-export const MCP_ENDPOINT = 'https://api.nessie.works/mcp'
+// The short address people are given; nessie.works proxies it to the API,
+// which describes it as itself (NESSIE_MCP_ALIAS_ORIGINS). The API address is
+// the same server, and the one the discovery documents and listings name.
+export const MCP_ENDPOINT = 'https://nessie.works/mcp'
+const API_ENDPOINT = 'https://api.nessie.works/mcp'
 
 export const ConnectPage = () => (
   <>
@@ -13,7 +17,11 @@ export const ConnectPage = () => (
     <p>
       That is all any of them needs. Signing in, registering the app and choosing what it may do all happen in
       Nessie, on a screen that names the app and where it will send you back to. You never copy a key or a token.
-      Running Nessie yourself? Use your own API address with <code>/mcp</code> on the end.
+    </p>
+    <p>
+      <code>{API_ENDPOINT}</code> is the same server at its API address, the one Nessie shows under Settings
+      &rsaquo; Security; either works. Running Nessie yourself? Use your own API address with <code>/mcp</code> on
+      the end.
     </p>
 
     <h2>ChatGPT</h2>
@@ -123,7 +131,7 @@ codex mcp login nessie`}</code></pre>
       <li>
         <code>https://nessie.works/.well-known/ai-catalog.json</code> and{' '}
         <code>https://api.nessie.works/.well-known/ai-catalog.json</code> &mdash; the AI Catalog, naming the
-        Server Card at <code>{MCP_ENDPOINT}/server-card</code> (MCP Server Cards, SEP-2127).
+        Server Card at <code>{API_ENDPOINT}/server-card</code> (MCP Server Cards, SEP-2127).
       </li>
       <li>
         <code>https://api.nessie.works/.well-known/oauth-protected-resource</code> and{' '}
