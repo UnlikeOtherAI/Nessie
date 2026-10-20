@@ -104,3 +104,7 @@ That case uses the default launcher, signed-out popup, visible form and route
 actions, hidden-URL exclusion and close/reopen retention at both widths. Public
 bootstrap, model and upstream sign-in HTTP remain fixture responses; it does
 not establish production SSO or payment-provider availability.
+An authenticated `/login` continuation in that fixture must return to the
+popup's team-choice screen, preserving the exact allowed route and attempt.
+The existing installation doorway journey also checks the ordinary destructive
+confirmation dialog's Tab/Shift+Tab containment, Escape and focus restoration.

@@ -11,6 +11,9 @@ import { storeToken } from '../../src/lib/storage'
 import { AuthSessionContext, type AuthSessionContextValue } from '../../src/providers/auth-session-context'
 import { SiteAgentEmbedPage } from '../../src/pages/SiteAgentEmbedPage'
 import { SiteAgentSignInPage } from '../../src/pages/SiteAgentSignInPage'
+import { LoginPage } from '../../src/pages/LoginPage'
+import { LocalizationProvider } from '../../src/providers/LocalizationProvider'
+import { ThemeProvider } from '../../src/providers/ThemeProvider'
 import '../../src/styles.css'
 
 // Upstream authentication is controlled here; this fixture exercises the real
@@ -36,8 +39,11 @@ const FrameFixture = () => {
   }
   const session = { me: authenticated ? me : null, sessionState: authenticated ? 'authenticated' : 'unauthenticated',
     redeemLoginCode: signIn, switchUoaTeam: async () => undefined } as unknown as AuthSessionContextValue
-  const client = createApiClient({ baseUrl: location.origin,
+  const network = createApiClient({ baseUrl: location.origin,
     token: authenticated ? `frame-fixture-${fixtureAuth.teamId}` : null })
+  const get: typeof network.get = (path, schema) => path.startsWith('/api/site-agent/') ? network.get(path, schema)
+    : Promise.resolve((path === '/api/auth/providers' ? [] : null) as never)
+  const client = { ...network, get }
   return <AuthSessionContext.Provider value={session}>
     <ApiClientProvider client={client}><RouterProvider router={router} /></ApiClientProvider>
   </AuthSessionContext.Provider>
@@ -47,7 +53,10 @@ activateTeamContent({ apiOrigin: location.origin, userId: me.user.id,
 const router = createMemoryRouter([
   { path: '/site-agent/embed/:publicId', element: <SiteAgentEmbedPage /> },
   { path: '/site-agent/sign-in/:publicId', element: <SiteAgentSignInPage /> },
-], { initialEntries: [location.pathname + location.search] })
+  { path: '/login', element: <ThemeProvider><LocalizationProvider><LoginPage /></LocalizationProvider></ThemeProvider> },
+], { initialEntries: [new URLSearchParams(location.search).has('fixtureLogin')
+  ? { pathname: '/login', state: { continueTo: location.pathname + location.search } }
+  : location.pathname + location.search] })
 if (window.parent === window) storeToken('fixture-grant-source-token')
 Object.assign(window, { __frameFixtureId: crypto.randomUUID(), __frameFixtureTeamId: fixtureAuth.teamId })
 await initializeLocalization()
