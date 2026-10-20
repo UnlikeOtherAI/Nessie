@@ -356,5 +356,23 @@
     "failed": "Nepodařilo se uložit.",
     "retry": "Zkusit znovu",
     "conflict": "Právě to upravil někdo jiný"
+  },
+  "siteAgent": {
+    "tabs": "Nápověda a chat",
+    "chat": "Chat",
+    "intro": "Požádejte mě o pomoc s touto stránkou. Spotřebu AI hradí váš tým.",
+    "teaching": "Učení je zapnuté. Před uložením se ověřuje, zda postup neobsahuje soukromé údaje.",
+    "you": "Vy",
+    "agent": "Nessie",
+    "working": "Pracuji…",
+    "error": "Tento krok se mi nepodařilo dokončit. Zkuste to znovu.",
+    "reviewing": "Kontroluji…",
+    "saveProcedure": "Uložit postup",
+    "saved": "Postup byl uložen.",
+    "refused": "Tento postup se nepodařilo uložit. Odstraňte soukromé údaje a zkuste to znovu.",
+    "message": "Zpráva",
+    "stop": "Zastavit",
+    "send": "Odeslat",
+    "noHelp": "Tato stránka zatím nemá písemnou nápovědu. Pro pomoc zvolte Chat."
   }
 }
