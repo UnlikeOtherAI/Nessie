@@ -14,6 +14,9 @@ The branch also has separate `PhoneCall` and sequenced `PhoneCallEvent` storage
 and a signed Twilio status receipt at `/api/voice/telephone/status?callId=…`.
 No call intent or Twilio VoiceUrl points to this receipt yet. It cannot admit
 or charge for a call on its own.
+The Twilio Calls adapter now supports regional create/read/end/redirect
+operations with fixed callbacks, bounded duration and recording off. No
+application route invokes its paid create operation yet.
 
 ## Outcome and boundary
 

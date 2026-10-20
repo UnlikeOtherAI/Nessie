@@ -1,0 +1,59 @@
+import assert from 'node:assert/strict'
+import test from 'node:test'
+import { twilioControlVoiceCall, twilioCreateVoiceCall, twilioReadVoiceCall } from '../src/voice-provider-calls.js'
+import { SmsProviderError, type SmsProviderContext } from '../src/sms-provider-request.js'
+
+const accountSid = `AC${'a'.repeat(32)}`
+const callSid = `CA${'b'.repeat(32)}`
+const from = '+447700900123', to = '+447700900456'
+const call = { sid: callSid, account_sid: accountSid, from, to, status: 'queued' }
+const provider = (fetchImpl: SmsProviderContext['fetchImpl']): SmsProviderContext => ({
+  config: { accountSid, region: 'ie1', apiKeySid: `SK${'c'.repeat(32)}`,
+    apiKeySecret: 'test-regional-key', webhookAuthToken: 'test-token',
+    us1: { apiKeySid: `SK${'d'.repeat(32)}`, apiKeySecret: 'test-global-key',
+      webhookAuthToken: 'test-global-token' } }, fetchImpl,
+})
+
+const request = { from, to, publicOrigin: 'https://api.nessie.works',
+  answerUrl: 'https://api.nessie.works/api/voice/telephone/answer?callId=123e4567-e89b-12d3-a456-426614174000',
+  statusUrl: 'https://api.nessie.works/api/voice/telephone/status?callId=123e4567-e89b-12d3-a456-426614174000',
+  timeoutSeconds: 20, maxDurationSeconds: 900 }
+
+test('voice create uses Ireland credentials, fixed callbacks and no recording', async () => {
+  const context = provider(async (url, init) => {
+    assert.equal(String(url), `https://api.dublin.ie1.twilio.com/2010-04-01/Accounts/${accountSid}/Calls.json`)
+    assert.equal(new Headers(init?.headers).get('Authorization'),
+      'Basic ' + Buffer.from(`${context.config.apiKeySid}:test-regional-key`).toString('base64'))
+    const fields = new URLSearchParams(String(init?.body))
+    assert.equal(fields.get('From'), from)
+    assert.equal(fields.get('To'), to)
+    assert.equal(fields.get('Record'), 'false')
+    assert.equal(fields.get('StatusCallbackEvent'), 'initiated ringing answered completed')
+    assert.equal(fields.get('TimeLimit'), '900')
+    assert.equal(fields.get('Url'), request.answerUrl)
+    return new Response(JSON.stringify(call), { status: 201 })
+  })
+  assert.equal((await twilioCreateVoiceCall(context, request)).sid, callSid)
+})
+
+test('voice create rejects foreign callbacks before dialing and mismatched receipts as uncertain', async () => {
+  const context = provider(async () => new Response(JSON.stringify({ ...call, to: '+447700900999' }),
+    { status: 201 }))
+  await assert.rejects(twilioCreateVoiceCall(context, { ...request,
+    statusUrl: 'https://other.example/api/voice/telephone/status?callId=123e4567-e89b-12d3-a456-426614174000' }))
+  await assert.rejects(twilioCreateVoiceCall(context, request),
+    (error: unknown) => error instanceof SmsProviderError && error.uncertain)
+})
+
+test('uncertain create is read by CallSid, while end changes only the admitted call', async () => {
+  const context = provider(async (url, init) => {
+    assert.ok(String(url).endsWith(`/Calls/${callSid}.json`))
+    if (init?.method === 'POST') {
+      assert.equal(new URLSearchParams(String(init.body)).get('Status'), 'completed')
+    }
+    return new Response(JSON.stringify(call), { status: 200 })
+  })
+  assert.equal((await twilioReadVoiceCall(context, callSid)).sid, callSid)
+  assert.equal((await twilioControlVoiceCall(context, { sid: callSid, action: 'end',
+    publicOrigin: request.publicOrigin })).sid, callSid)
+})

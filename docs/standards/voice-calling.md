@@ -27,6 +27,11 @@ snapshot, plus sequenced `PhoneCallEvent` receipts. The signed status webhook
 only updates an existing call intent and never routes a call by caller ID or
 creates a customer session from a callback. A later callback sequence cannot
 move a terminal call back to ringing.
+The Twilio Call adapter uses the configured Voice region and its regional API
+key; the IE1 path is `api.dublin.ie1.twilio.com`. It permits fixed callback
+URLs on the configured public API origin, sets finite ring/call limits and
+disables recording. An uncertain create is reconciled by the persisted intent
+and CallSid before any attempt to dial again.
 Spec and phasing:
 [docs/plans/2026-09-02-gemini-voice-calling/overview.md](../plans/2026-09-02-gemini-voice-calling/overview.md).
 
