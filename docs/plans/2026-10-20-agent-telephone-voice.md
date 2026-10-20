@@ -53,6 +53,14 @@ unset in both US1 and IE1 reads. A separate read-only Twilio Dialing Permissions
 disabled at the account level. No geo permission was changed. These reads do
 not prove Ledger entitlement, UOA voice billing, or a functioning call.
 
+The existing browser call-record path reads `User.displayName` from Nessie's
+database. That profile field belongs to UOA under the repository identity
+standard. The shared call-record refactor must read current UOA profile data
+through a bounded, revocation-aware API cache, then migrate away the duplicate
+local profile column as part of the UOA identity cleanup. Do not create a
+telephone-caller `User` row or copy caller name, email or avatar into SSO
+profile fields. Telephone caller identity remains Clients contact data.
+
 ## What exists, and what must change
 
 | Area | Evidence in this checkout | Required change |
