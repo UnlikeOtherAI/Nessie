@@ -29,3 +29,9 @@ document.getElementById('authenticate')!.addEventListener('click', async () => {
   fixture.connected = true
   document.getElementById('state')!.textContent = 'Test page connected'
 })
+document.addEventListener('keydown', (event) => {
+  if (event.key === 'Escape' && !event.defaultPrevented && fixture.transport) {
+    event.preventDefault()
+    fixture.transport.dismiss()
+  }
+})
