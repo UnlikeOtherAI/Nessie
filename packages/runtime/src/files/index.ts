@@ -6,6 +6,7 @@ import type { BudgetScope } from '../budget.js'
 import {
   currentStorageUsageBytes,
   recordStorageStored,
+  type StorageUsageScope,
 } from '../ledger.js'
 import {
   checkStorageQuota,
