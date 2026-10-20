@@ -56,6 +56,10 @@ It reports only the installation ID and public ID, then waits up to 45 minutes
 for this installation's enabled, teacher-authorized pilot response on normal page
 reloads. Enable `NESSIE_SITE_AGENT_PILOT_INSTALLATION_ID` through the normal
 deployment configuration using that ID. The driver does not change deployment.
+Each reload awaits its own pilot GET response, including when the persisted team
+control appears before that response. A waiting checkpoint retains only HTTP
+status, admission booleans and a closed error code; an earlier response cannot
+admit a later reload.
 
 After admission it opens a new, unsaved site-agent form. The real agent must first
 inspect the page, then fill its Product name field with a generic test value. The
