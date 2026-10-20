@@ -13,6 +13,7 @@ export type SiteAgentFrameTransport = {
   getPage: () => EmbedPage
   isVisible: () => boolean
   subscribeVisibility: (listener: (visible: boolean) => void) => () => void
+  dismiss: () => void
   dispose: () => void
 }
 const failed = (error: string): SiteAgentResult => ({ status: 'failed', error })
@@ -107,6 +108,8 @@ export const connectSiteAgentFrame = (options: {
             listeners.add(listener); return () => { listeners.delete(listener) }
           }, getPage: () => ({ ...page! }), isVisible: () => visible, subscribeVisibility: (listener) => {
             visibilityListeners.add(listener); return () => { visibilityListeners.delete(listener) }
+          }, dismiss: () => {
+            if (ready && !disposed && visible) send({ type: 'dismiss' })
           }, dispose })
       }
       return
