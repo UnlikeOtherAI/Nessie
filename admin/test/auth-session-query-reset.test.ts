@@ -3,12 +3,45 @@ import test from 'node:test'
 
 import type { MeResponse } from '@nessie/schemas'
 import { createSessionMutationCoordinator } from '@nessie/client-core'
+import { QueryClient, QueryObserver } from '@tanstack/react-query'
+import { authKeys } from '../src/facades/auth/keys.js'
 import {
+  clearPrivateSessionQueries,
   createSessionQueryBoundary,
   fetchCurrentSessionSnapshot,
   hasSessionBoundaryChanged,
   isCurrentSessionResponse,
 } from '../src/providers/auth-session-query-reset.js'
+
+test('pending public provider discovery survives repeated private session retirement', async () => {
+  const client = new QueryClient({ defaultOptions: { queries: { gcTime: Infinity, retry: false } } })
+  let resolveProviders!: (providers: string[]) => void
+  let aborted = false
+  const observer = new QueryObserver(client, { queryKey: authKeys.providers,
+    queryFn: ({ signal }) => new Promise<string[]>((resolve) => {
+      resolveProviders = resolve
+      signal.addEventListener('abort', () => { aborted = true })
+    }),
+  })
+  const unsubscribe = observer.subscribe(() => undefined)
+  try {
+    for (const key of [authKeys.me, authKeys.signedInAccounts, [...authKeys.providers, 'private']]) {
+      client.setQueryData(key, 'private session data')
+    }
+    client.getMutationCache().build(client, { mutationKey: ['private-write'] })
+    const discovery = client.getQueryCache().find({ queryKey: authKeys.providers, exact: true })
+    await clearPrivateSessionQueries(client)
+    await clearPrivateSessionQueries(client)
+    assert.equal(aborted, false)
+    assert.equal(client.getQueryCache().findAll().length, 1)
+    assert.equal(client.getQueryCache().findAll()[0], discovery)
+    assert.equal(client.getMutationCache().getAll().length, 0)
+    resolveProviders(['uoa'])
+    await client.fetchQuery({ queryKey: authKeys.providers })
+    assert.equal(observer.getCurrentResult().status, 'success')
+    assert.deepEqual(observer.getCurrentResult().data, ['uoa'])
+  } finally { unsubscribe(); observer.destroy(); client.clear() }
+})
 
 const me = (
   organizationId: string,
