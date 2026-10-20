@@ -73,5 +73,5 @@ test('server media, mark and clear frames use the admitted stream only', () => {
   assert.equal(Buffer.from(media.media.payload, 'base64').length, 160)
   assert.equal(JSON.parse(twilioOutputMark(streamSid, 'turn-1')).event, 'mark')
   assert.equal(JSON.parse(twilioOutputClear(streamSid)).event, 'clear')
-  assert.throws(() => twilioOutputMedia(callSid, Buffer.alloc(160)), /Invalid string/)
+  assert.throws(() => twilioOutputMedia(callSid, Buffer.alloc(160)), /invalid_string/)
 })
