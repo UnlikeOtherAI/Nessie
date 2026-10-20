@@ -16,7 +16,7 @@ export type PageToolOptions = {
   document: Document
   epoch: () => string
   roots: () => readonly Element[]
-  showHelp: (mode: 'help' | 'chat') => void
+  showHelp: (mode: 'help' | 'chat') => void | boolean
   back: () => void
   beforeAction?: () => Promise<void>
   available?: () => boolean
@@ -95,9 +95,9 @@ export const createPageTools = (options: PageToolOptions) => {
     const epoch = options.epoch()
     if (name === 'help_show') {
       if (!keysAre(args, ['mode']) || (args.mode !== undefined && args.mode !== 'help' && args.mode !== 'chat')) return failed('invalid_arguments')
-      options.showHelp(args.mode ?? 'help')
+      const shown = options.showHelp(args.mode ?? 'help')
       observer.invalidate()
-      return { status: 'dispatched' }
+      return shown === false ? { status: 'unsupported', error: 'help_unavailable' } : { status: 'dispatched' }
     }
     if (name === 'page_back') {
       if (!keysAre(args, [])) return failed('invalid_arguments')
