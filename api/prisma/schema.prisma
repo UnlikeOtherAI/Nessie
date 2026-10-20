@@ -1647,6 +1647,7 @@ model Organization {
   smsBusinesses SmsBusiness[]
   smsNumbers SmsNumber[]
   smsOperations SmsOperation[]
+  phoneCalls PhoneCall[]
   hubspotSyncConnections HubspotSyncConnection[]
   conversationSuggestions AgentConversationSuggestions[]
   websiteChatWidgets CommsWebsiteChatWidget[]
@@ -2923,6 +2924,7 @@ model ProjectMember {
 }
 
 model Team {
+  phoneCalls PhoneCall[]
   kelpieJobs KelpieJob[]
   hubspotSyncConnections HubspotSyncConnection[]
   executorAccess ExecutorTeamAccess[]
@@ -4126,6 +4128,7 @@ model Agent {
   mailboxAccess               MailboxConnectionAgentAccess[]
   commsEndpointAccess         CommsEndpointAgentAccess[]
   phoneVoiceBindings          PhoneVoiceBinding[]
+  phoneCalls                  PhoneCall[]
   boardSourceIdentityLinks    BoardSourceIdentityLink[]      @relation("BoardSourceIdentityLinkAgent")
   conversationThreads         Thread[]                       @relation("AgentConversationThreads")
   // "which agents does this person steward" — the first non-channel-derived
@@ -12924,6 +12927,7 @@ model SmsAllocation {
   endpoint CommsEndpoint @relation(fields: [endpointId], references: [id], onDelete: Restrict)
   receipts SmsReceipt[]
   voiceBinding PhoneVoiceBinding?
+  phoneCalls PhoneCall[]
   @@index([numberId, endedAt])
   @@map("sms_allocations")
 }
@@ -12945,6 +12949,62 @@ model PhoneVoiceBinding {
   agent Agent @relation(fields: [agentId], references: [id], onDelete: Restrict)
   @@index([agentId])
   @@map("phone_voice_bindings")
+}
+
+/// A telephone call keeps its selected-team and agent snapshot even if the
+/// number is later reassigned. Incoming callers have no UOA user identity.
+model PhoneCall {
+  id String @id @default(uuid()) @db.Uuid
+  organizationId String @map("organization_id") @db.Uuid
+  teamId String @map("team_id") @db.Uuid
+  allocationId String @map("allocation_id") @db.Uuid
+  agentId String @map("agent_id") @db.Uuid
+  bindingRevision Int @map("binding_revision")
+  accountSid String @map("account_sid")
+  providerCallSid String? @unique @map("provider_call_sid")
+  idempotencyKey String? @unique @map("idempotency_key") @db.Uuid
+  direction String
+  fromNumber String @map("from_number")
+  toNumber String @map("to_number")
+  status String @default("queued")
+  lastProviderSequence Int @default(-1) @map("last_provider_sequence")
+  modelProvider String? @map("model_provider")
+  modelId String? @map("model_id")
+  voiceId String? @map("voice_id")
+  billingReservationId String? @map("billing_reservation_id")
+  billingState String @default("unreserved") @map("billing_state")
+  streamNonceHash String? @map("stream_nonce_hash")
+  streamExpiresAt DateTime? @map("stream_expires_at")
+  streamClaimedAt DateTime? @map("stream_claimed_at")
+  streamSid String? @unique @map("stream_sid")
+  answeredAt DateTime? @map("answered_at")
+  endedAt DateTime? @map("ended_at")
+  summary String? @db.Text
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  team Team @relation(fields: [teamId], references: [id], onDelete: Restrict)
+  allocation SmsAllocation @relation(fields: [allocationId], references: [id], onDelete: Restrict)
+  agent Agent @relation(fields: [agentId], references: [id], onDelete: Restrict)
+  events PhoneCallEvent[]
+  @@index([teamId, createdAt])
+  @@index([organizationId, status])
+  @@map("phone_calls")
+}
+
+/// Provider callbacks can retry or arrive out of order; retain each sequence
+/// once and derive the visible state by transition order.
+model PhoneCallEvent {
+  id String @id @default(uuid()) @db.Uuid
+  callId String @map("call_id") @db.Uuid
+  sequenceNumber Int @map("sequence_number")
+  status String
+  errorCode String? @map("error_code")
+  receivedAt DateTime @default(now()) @map("received_at")
+  call PhoneCall @relation(fields: [callId], references: [id], onDelete: Restrict)
+  @@unique([callId, sequenceNumber])
+  @@index([callId, receivedAt])
+  @@map("phone_call_events")
 }
 
 /// Every mutation is claimed before its provider call. Uncertain calls are read/reconciled, never repeated.

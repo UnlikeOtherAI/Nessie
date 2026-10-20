@@ -177,6 +177,12 @@ submission generate the complete callback URLs; an untrusted forwarded origin
 is never used for signature validation. Do not configure all allocated numbers
 with an unversioned generic inbound URL.
 
+Telephone call-progress callbacks use the same configured Twilio account and
+public API origin at `/api/voice/telephone/status?callId=<call UUID>`. The API
+validates Twilio's signature and account, then records only an existing call's
+sequenced status. This receipt is not yet configured on a Voice number or call
+request; telephone admission, media and voice billing remain disabled.
+
 Only documented SMS-capable mobile inventory is supported. Live regulatory
 requirements and same-business legal addresses/evidence govern acquisition.
 Documented GB/CZ/DE domestic long-code registration rules are distinct from
