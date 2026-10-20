@@ -20,10 +20,10 @@ try {
     page.on('pageerror', (error) => errors.push(error.message))
     const response = await page.goto(url)
     await page.getByRole('heading', { name: 'Give each product its own site agent' }).waitFor()
-    await page.getByText('€29.99, £29.99 or US$34.99', { exact: false }).waitFor()
-    await page.getByText('Inference is charged separately from the first use, including during the trial.', {
-      exact: false,
-    }).waitFor()
+    await page.getByRole('heading', { name: 'Your signed-in team pays for AI usage', exact: true }).waitFor()
+    await page.getByText('recurring installation fees and trials are not available yet.', { exact: false }).waitFor()
+    await page.getByText('Nessie does not store a transcript or run history', { exact: false }).waitFor()
+    await page.getByText('copy its installation script. Add that one script', { exact: false }).waitFor()
     const rejectCookies = page.getByRole('button', { name: /reject non-essential/i })
     if (await rejectCookies.isVisible()) await rejectCookies.click()
     if (errors.length) throw new Error(errors.join('\n'))
@@ -31,7 +31,7 @@ try {
     if (await page.evaluate(() => document.documentElement.scrollWidth > innerWidth)) {
       throw new Error(`Horizontal page overflow at ${width}`)
     }
-    await page.screenshot({ path: resolve(directory, `site-agents-${width}.png`), fullPage: true })
+    await page.screenshot({ path: resolve(directory, `site-agents-${width}.png`), fullPage: true, animations: 'disabled' })
     await page.close()
   }
   console.log(`Public screenshots verified: ${directory}`)

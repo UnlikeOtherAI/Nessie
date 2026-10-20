@@ -35,6 +35,7 @@ export const useModalA11y = (
     const focusables = (): HTMLElement[] =>
       Array.from(panel.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR)).filter(
         (element) => !element.hasAttribute('data-modal-focus-guard') && element.getClientRects().length > 0
+          && element.tabIndex >= 0 && getComputedStyle(element).visibility !== 'hidden'
           && !element.closest('[hidden], [inert], [aria-hidden="true"]'),
       )
 

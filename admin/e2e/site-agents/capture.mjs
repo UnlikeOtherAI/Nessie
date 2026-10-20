@@ -67,6 +67,18 @@ try {
   await page.getByRole('button', { name: 'Save changes' }).click()
   await page.getByText('Changes saved.').waitFor()
   await page.getByRole('button', { name: 'Delete setup' }).click()
+  await page.getByTestId('confirm-dialog-cancel').waitFor()
+  await page.waitForFunction(() => document.activeElement?.getAttribute('data-testid') === 'confirm-dialog-cancel')
+  assert.equal(await page.getByTestId('confirm-dialog-cancel').evaluate((button) => button === document.activeElement), true)
+  for (let step = 0; step < 8; step += 1) {
+    await page.keyboard.press(step < 4 ? 'Tab' : 'Shift+Tab')
+    assert.equal(await page.evaluate(() => Boolean(document.activeElement?.closest('[role="dialog"]'))), true)
+  }
+  await page.keyboard.press('Escape')
+  await page.getByRole('dialog').waitFor({ state: 'hidden' })
+  assert.equal(await page.getByRole('button', { name: 'Delete setup', exact: true })
+    .evaluate((button) => button === document.activeElement), true)
+  await page.getByRole('button', { name: 'Delete setup' }).click()
   await page.getByTestId('confirm-dialog-confirm').click()
   await page.getByText('No site setups yet').waitFor()
   const writes = await page.evaluate(() => window.__siteAgentsFixture.writes)
