@@ -2,6 +2,7 @@ import { randomBytes } from 'node:crypto'
 import { createServer } from 'node:http'
 
 const MAX_BYTES = 8_192
+const SHUTDOWN_GRACE_MS = 1_000
 const codePattern = /^[A-Za-z0-9_-]{43}$/
 
 /** Structural validation only; the real LoginPage and UOA own redemption. */
@@ -45,7 +46,8 @@ document.querySelector('form').addEventListener('submit', async event => {
 export const startGrantIntake = async ({ origin, timeoutMs = 15 * 60_000, port = 0 }) => {
   const path = `/${randomBytes(24).toString('hex')}`
   const nonce = randomBytes(24).toString('base64')
-  let resolveGrant, rejectGrant, accepted = false, expectedHost
+  let resolveGrant, rejectGrant, accepted = false, expectedHost, closePromise
+  const sockets = new Set()
   const grant = new Promise((resolve, reject) => { resolveGrant = resolve; rejectGrant = reject })
   const server = createServer(async (request, response) => {
     const reply = (status, text) => { response.writeHead(status, { 'Content-Type': 'text/html; charset=utf-8' }); response.end(text) }
@@ -74,10 +76,18 @@ export const startGrantIntake = async ({ origin, timeoutMs = 15 * 60_000, port =
       if (accepted) return reply(410, 'Already transferred.')
       accepted = true
       clearTimeout(timer)
+      const acceptedToken = token
+      response.once('finish', () => resolveGrant(acceptedToken))
+      response.once('close', () => {
+        if (!response.writableFinished) rejectGrant(new Error('INTAKE_TRANSFER_FAILED'))
+      })
       reply(200, 'Transferred. Close this tab.')
-      resolveGrant(token)
     } catch { reply(400, 'Refused') }
     finally { chunks.forEach((chunk) => chunk.fill(0)); token = undefined }
+  })
+  server.on('connection', (socket) => {
+    sockets.add(socket)
+    socket.once('close', () => sockets.delete(socket))
   })
   server.requestTimeout = 10_000
   await new Promise((resolve, reject) => {
@@ -85,7 +95,20 @@ export const startGrantIntake = async ({ origin, timeoutMs = 15 * 60_000, port =
     server.listen(port, '127.0.0.1', resolve)
   })
   expectedHost = `127.0.0.1:${server.address().port}`
-  const close = () => new Promise((resolve) => { clearTimeout(timer); server.close(resolve); server.closeIdleConnections() })
+  const close = () => {
+    if (closePromise) return closePromise
+    clearTimeout(timer)
+    closePromise = new Promise((resolve) => {
+      let deadline
+      server.close(() => { clearTimeout(deadline); resolve() })
+      server.closeIdleConnections()
+      // Chrome may preconnect without ever sending an HTTP request. Node's
+      // idle-HTTP closer does not retire those sockets; all are owned here.
+      deadline = setTimeout(() => { for (const socket of sockets) socket.destroy() }, SHUTDOWN_GRACE_MS)
+      deadline.unref()
+    })
+    return closePromise
+  }
   const timer = setTimeout(() => { rejectGrant(new Error('INTAKE_EXPIRED')); void close() }, timeoutMs)
   return { url: `http://${expectedHost}${path}`, grant, close }
 }
