@@ -4,7 +4,7 @@ import test from 'node:test'
 import Fastify from 'fastify'
 import cors from '@fastify/cors'
 import { PrismaClient } from '@prisma/client'
-import type { AuthorizedActionContext, SiteAgentChatInput } from '@nessie/schemas'
+import { SITE_AGENT_ROUTE_TEMPLATES, type AuthorizedActionContext, type SiteAgentChatInput } from '@nessie/schemas'
 import type { DecisionModelClient, LedgerAttribution } from '@nessie/runtime'
 
 import { answerSiteAgent, type SiteAgentChatDeps } from '../src/services/site-agent-chat.js'
@@ -18,6 +18,8 @@ import { createApiCorsOptions } from '../src/lib/server-origin-policy.js'
 
 const dbTest = process.env.DATABASE_URL ? test : test.skip
 const ORIGIN = 'https://app.example.test'
+const AGENTS_ROUTE = '/admin/agents'
+assert.ok((SITE_AGENT_ROUTE_TEMPLATES as readonly string[]).includes(AGENTS_ROUTE))
 
 const fixture = async () => {
   const prisma = new PrismaClient()
@@ -87,7 +89,7 @@ const fixture = async () => {
   } }
   const pageEpoch = randomUUID()
   const instanceId = randomUUID()
-  const input = (): SiteAgentChatInput => ({ page: { instanceId, epoch: pageEpoch, routeTemplate: '/agents',
+  const input = (): SiteAgentChatInput => ({ page: { instanceId, epoch: pageEpoch, routeTemplate: AGENTS_ROUTE,
     title: 'Agents', text: 'New agent', tools: [{ name: 'page_click', description: 'Click a visible page control',
       inputSchema: { type: 'object', properties: { ref: { type: 'string' } }, required: ['ref'] } }] },
   messages: [{ role: 'user', content: 'Ukaž mi, jak přidat agenta.' }] })
@@ -207,7 +209,7 @@ dbTest('publication rejects changed pages, forged snapshots, demotion and ended 
       { ...save, page: { ...input.page, text: 'FORGED' } }), { code: 'SITE_AGENT_PAGE_CHANGED' })
     f.onReview(async () => { await recordSiteAgentPage(f.prisma, { installationId: f.installation.id,
       scope: requireSiteAgentScope(actor), page: { instanceId: input.page.instanceId,
-        epoch: randomUUID(), routeTemplate: '/agents' } }) })
+        epoch: randomUUID(), routeTemplate: AGENTS_ROUTE } }) })
     await assert.rejects(publishSiteAgentProcedure({ ...f.deps, decisionClient: f.decisionClient }, actor, save),
       { code: 'SITE_AGENT_PAGE_CHANGED' })
     await recordSiteAgentPage(f.prisma, { installationId: f.installation.id,
