@@ -66,4 +66,13 @@ test('site-agent receipts retain closed status and references while omitting mod
   }))
   assert.deepEqual(pilot.pilot, { enabled: true, canTeach: true, installationPublicId: publicId })
   assert.equal(JSON.stringify(pilot).includes('PRIVATE'), false)
+  const refusal = await liveResponseReceipt(response(`/api/site-agent/embed/${publicId}/procedures`, {
+    data: { status: 'refused', reason: 'unsafe', text: 'PRIVATE_CANDIDATE' },
+  }))
+  assert.equal(refusal.receipt.reason, 'unsafe')
+  assert.equal(JSON.stringify(refusal).includes('PRIVATE'), false)
+  const malformed = await liveResponseReceipt(response(`/api/site-agent/embed/${publicId}/procedures`, {
+    data: { status: 'refused', reason: 'PRIVATE_REASON' },
+  }))
+  assert.equal(malformed.receipt.reason, undefined)
 })

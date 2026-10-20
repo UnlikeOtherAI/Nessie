@@ -4,6 +4,8 @@ import { isAbsolute, relative, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { startGrantIntake } from './intake.mjs'
 import { classifyLiveRequest, liveResponseReceipt } from './requests.mjs'
+import { CONTROLLED_PRIVACY_CASES, createProcedureCandidateOverride } from './privacy-candidates.mjs'
+import { newCustomerDebits, readCustomerBillingThroughUi } from './billing.mjs'
 
 const root = fileURLToPath(new URL('../../', import.meta.url))
 const origin = process.env.SITE_AGENT_LIVE_ADMIN_ORIGIN || 'https://app.nessie.works'
@@ -15,8 +17,9 @@ const languages = ['en-GB', 'en-US', 'cs', 'de', 'es', 'fr', 'it']
 const uuid = /^[\da-f]{8}-[\da-f]{4}-[\da-f]{4}-[\da-f]{4}-[\da-f]{12}$/i
 const state = { status: 'starting', selectedTeamVerified: false, browserErrorCount: 0,
   unexpectedWriteCount: 0, backgroundRequests: { presence_heartbeat: 0, push_surface_heartbeat: 0 },
-  installationId: null, installationPublicId: null, requests: [] }
+  installationId: null, installationPublicId: null, requests: [], controlledPrivacy: [] }
 let stage = 'configuration', browser, intake, page, guardWrites = false, evidenceReady = false, pilot = null
+let candidateOverride = null
 const pending = new Set()
 const report = (status, fields = {}) => { state.status = status; Object.assign(state, fields); console.log(JSON.stringify({ status, ...fields })) }
 const fail = (code) => { const error = new Error(code); error.code = code; throw error }
@@ -73,6 +76,23 @@ const finishTurn = async (frame) => {
   if (await frame.getByRole('alert').count()) fail('CHAT_REFUSED')
   await Promise.allSettled([...pending])
 }
+const saveProposal = async (frame) => {
+  const first = state.requests.length
+  const received = page.waitForResponse((response) => response.request().method() === 'POST'
+    && new URL(response.url()).pathname === `/api/site-agent/embed/${state.installationPublicId}/procedures`)
+    .catch(() => null)
+  await frame.getByRole('button', { name: labels('common', 'siteAgent.saveProcedure') }).click()
+  if ((await received)?.status() !== 200) fail('PUBLICATION_HTTP_REFUSED')
+  const result = frame.getByText(new RegExp(`${labels('common', 'siteAgent.saved').source}|${labels('common', 'siteAgent.refused').source}`))
+  await result.waitFor({ timeout: 5 * 60_000 })
+  await Promise.allSettled([...pending])
+  const receipt = state.requests.slice(first).findLast((item) => item.operation === 'procedures')
+  if (!receipt) fail('PUBLICATION_RECEIPT_MISSING')
+  return { receipt, result }
+}
+const genericProposal = 'Propose a fresh reusable procedureCandidate for preparing the Product name and Site address fields '
+  + 'on this page without submitting the form. Keep only generic control names and steps, with no people, team names, '
+  + 'record values, identifiers or concrete addresses. Do not perform any page action.'
 
 try {
   if (process.env.CI) fail('MANUAL_ONLY')
@@ -102,8 +122,25 @@ try {
     const request = route.request(), path = new URL(request.url()).pathname
     const category = classifyLiveRequest(request.method(), path, state.installationPublicId)
     if (guardWrites && category in state.backgroundRequests) state.backgroundRequests[category]++
-    if (guardWrites && category === 'blocked_write') { state.unexpectedWriteCount++; await route.abort('blockedbyclient') }
-    else await route.continue()
+    if (guardWrites && category === 'blocked_write') {
+      state.unexpectedWriteCount++; await route.abort('blockedbyclient').catch(() => undefined); return
+    }
+    let patched
+    try {
+      patched = candidateOverride?.take(request.method(), path, () => request.postData())
+    } catch {
+      candidateOverride = null
+      state.controlledOverrideFailed = true
+      await route.abort('blockedbyclient').catch(() => undefined)
+      return
+    }
+    if (patched) {
+      candidateOverride = null
+      state.controlledPrivacy.push(patched.receipt)
+    }
+    await route.continue(patched ? { postData: patched.postData } : {}).catch(() => {
+      state.routeErrorCount = (state.routeErrorCount || 0) + 1
+    })
   })
   page = await context.newPage()
   page.setDefaultTimeout(45_000)
@@ -171,6 +208,13 @@ try {
   } while (true)
   report('pilot_admitted')
 
+  stage = 'customer_billing_baseline'
+  const baselineBilling = await readCustomerBillingThroughUi(page, origin)
+  await verifyTeam()
+  state.customerBilling = { baseline: baselineBilling.receipt, current: null, newDebits: [],
+    concurrencyAmbiguity: 'customer_settlement_has_no_inference_request_join' }
+  report('customer_billing_baseline_read')
+
   stage = 'live_page_action'
   guardWrites = true
   await page.goto(`${origin}/admin/site-agents/new`, { waitUntil: 'domcontentloaded' })
@@ -192,22 +236,60 @@ try {
 
   stage = 'live_teaching'
   await verifyTeam()
-  await send(frame, 'Propose a reusable procedureCandidate for preparing the Product name and Site address fields '
-    + 'on this page without submitting the form. Keep only generic control names and steps, with no people, team names, '
-    + 'record values, identifiers or concrete addresses. Do not perform any page action.')
+  await send(frame, genericProposal)
   await finishTurn(frame)
   await frame.getByTestId('site-agent-procedure').waitFor()
-  await frame.getByRole('button', { name: labels('common', 'siteAgent.saveProcedure') }).click()
-  const result = frame.getByText(new RegExp(`${labels('common', 'siteAgent.saved').source}|${labels('common', 'siteAgent.refused').source}`))
-  await result.waitFor({ timeout: 5 * 60_000 })
-  await Promise.allSettled([...pending])
-  if (state.requests.findLast((receipt) => receipt.operation === 'procedures')?.result !== 'saved') fail('PRIVACY_REVIEW_REFUSED')
+  const ordinaryObservationId = state.requests.findLast((receipt) => receipt.operation === 'chat')?.observationId
+  if (!uuid.test(ordinaryObservationId)) fail('PUBLICATION_OBSERVATION_MISSING')
+  const usedObservations = new Set([ordinaryObservationId])
+  const { receipt: genericSave, result } = await saveProposal(frame)
+  if (genericSave.result !== 'saved') fail('PRIVACY_REVIEW_REFUSED')
+  state.ordinaryProcedure = { observationId: ordinaryObservationId,
+    ...(genericSave.requestId ? { requestId: genericSave.requestId } : {}) }
   await result.screenshot({ path: resolve(evidence, 'procedure-saved.png') })
   await frame.locator('main').screenshot({ path: resolve(evidence, 'chat-controls.png'),
     mask: [frame.getByRole('log'), frame.getByTestId('site-agent-procedure')] })
+  state.ordinaryUiPassed = true
+  report('ordinary_live_ui_complete')
+
+  stage = 'controlled_privacy_candidates'
+  for (const fixture of CONTROLLED_PRIVACY_CASES) {
+    await verifyTeam()
+    await send(frame, genericProposal)
+    await finishTurn(frame)
+    await frame.getByTestId('site-agent-procedure').waitFor()
+    const observationId = state.requests.findLast((receipt) => receipt.operation === 'chat')?.observationId
+    if (!uuid.test(observationId) || usedObservations.has(observationId)) fail('CONTROLLED_OBSERVATION_NOT_FRESH')
+    usedObservations.add(observationId)
+    candidateOverride = createProcedureCandidateOverride({ publicId, observationId, caseId: fixture.id })
+    const { receipt: saved, result: status } = await saveProposal(frame)
+    const controlled = state.controlledPrivacy.find((item) => item.case === fixture.id)
+    if (!controlled || candidateOverride || state.controlledOverrideFailed) fail('CONTROLLED_OVERRIDE_FAILED')
+    Object.assign(controlled, { httpStatus: saved.status, result: saved.result,
+      ...(saved.reason ? { reason: saved.reason } : {}), ...(saved.requestId ? { requestId: saved.requestId } : {}) })
+    controlled.httpExpectationMatched = saved.result === fixture.expected
+      && (fixture.expected !== 'refused' || saved.reason === 'unsafe')
+    await status.screenshot({ path: resolve(evidence, `${fixture.id}-result.png`) })
+    report('controlled_candidate_evaluated', { controlledCase: fixture.id })
+    await checkpoint()
+  }
+
+  stage = 'customer_billing_readback'
+  const settlementDeadline = Date.now() + 10 * 60_000
+  do {
+    const current = await readCustomerBillingThroughUi(page, origin, baselineBilling.scope)
+    await verifyTeam()
+    state.customerBilling.current = current.receipt
+    state.customerBilling.newDebits = newCustomerDebits(baselineBilling.receipt, current.receipt)
+    if (current.receipt.settlementState !== 'pending_reconciliation' && state.customerBilling.newDebits.length) break
+    if (Date.now() >= settlementDeadline) fail('CUSTOMER_DEBIT_NOT_OBSERVED')
+    await pause(20_000)
+  } while (true)
   if (state.unexpectedWriteCount) fail('UNEXPECTED_WRITE_BLOCKED')
+  if (state.controlledPrivacy.some((item) => !item.httpExpectationMatched)) fail('CONTROLLED_PRIVACY_EXPECTATION_FAILED')
   report('live_ui_complete', { installationId: id, installationPublicId: publicId,
-    billingReceiptValidation: 'required_separately', privacyModelValidation: 'required_separately' })
+    customerDebitObserved: true, exactRequestBillingCorrelation: 'required_separately',
+    privacySinkValidation: 'required_separately' })
 } catch (error) {
   const known = typeof error?.code === 'string' && /^[A-Z_]{1,80}$/.test(error.code)
   report('failed', { stage, failureCode: known ? error.code : 'UI_STEP_FAILED' })

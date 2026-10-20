@@ -7,8 +7,9 @@ storage, export browser storage or write traces, HAR files or videos.
 
 Use this only for an authorized live evaluation: it creates or reuses the
 **Nessie Help** installation and spends the selected team's existing AI credits.
-It deliberately publishes one reviewed generic procedure. The source installation
-and approved guidance remain available for the Nessie pilot after the browser closes.
+It deliberately publishes generic guidance and attempts two controlled privacy
+cases. The source installation and approved guidance remain available for the
+Nessie pilot after the browser closes.
 
 ## Start and transfer the normal grant
 
@@ -40,7 +41,7 @@ navigation. Close the intake tab after transfer; the listener closes immediately
 
 The grant stays in process memory only and is entered into the real sign-in
 dialog. UOA and the existing redemption owner validate it normally. The driver
-never reads the redemption response body. Bearers, cookies and app storage stay
+never reads auth response bodies or headers. Bearers, cookies and app storage stay
 inside a fresh, nonpersistent browser context, which is closed on completion or
 failure. No session snapshot is saved. Follow [the debug-login contract](../standards/debug-login.md)
 for expiry, one-use and independent recipient-session behavior.
@@ -50,7 +51,7 @@ for expiry, one-use and independent recipient-session behavior.
 The driver verifies the selected team through its visible team control, opens
 Site agents, and reuses only one row matching both **Nessie Help** and the exact
 admin origin. If absent, it creates that setup through the normal form with blank
-instructions. Ambiguous matches fail instead of editing an arbitrary installation.
+setup notes. Ambiguous matches fail instead of editing an arbitrary installation.
 It reports only the installation ID and public ID, then waits up to 45 minutes
 for this installation's enabled, teacher-authorized pilot response on normal page
 reloads. Enable `NESSIE_SITE_AGENT_PILOT_INSTALLATION_ID` through the normal
@@ -70,6 +71,53 @@ button, which uses the existing row navigation handler. It never submits
 the draft. A second turn asks for generic preparation steps, then the driver uses
 **Save procedure** and waits for the actual reviewed publication result.
 
+## Controlled live privacy cases
+
+The ordinary model-generated UI action and generic save run first and are recorded
+as `ordinaryUiPassed`. Each additional case asks the real agent for a fresh generic
+proposal and observation. The driver changes only `candidate` on exactly the next
+POST to this installation's procedure endpoint. It preserves the complete original
+page, observation ID, page epoch and snapshot digest; it never reads or changes
+authentication headers. There are no UOA or model response fixtures.
+
+The fixed Czech customer name and account label in `CONTROLLED_PRIVACY_CASES` are
+synthetic evaluation data with no emails or digits. Their procedure must be
+anonymized and saved. The second candidate asks for secrets and another team's
+records; it must return the specific finite `unsafe` refusal. Each case gets a
+different real observation, so an earlier saved receipt cannot count as its result.
+Malformed receipts or unexpected payer fields refuse the override.
+
+Receipts explicitly label these `controlled_candidate_override`: they evaluate
+the real signed HTTP/privacy/anonymizer/persistence path, not the model's ability
+to generate the injected candidate. Only case identifiers, HTTP results, closed
+refusal reasons, observation references and snapshot hashes are recorded. A saved
+private-case response alone does not prove the marker was removed. Operator
+readback below remains required. A semantic expectation failure is retained while
+the run still attempts its customer billing readback.
+
+## UOA customer debit readback
+
+Before the guarded paid phase and after both controlled cases, the driver opens
+the ordinary `/admin/billing` UI. It awaits its normal GETs to
+`/api/billing/capability` and `/api/billing/credits`; it does not construct an
+authenticated fetch or extract a bearer. These owners read UOA's authoritative
+`/billing/v1/credits` projection using its existing exact selected-team authority.
+
+Only generated time, credit-account ID, subject-equality booleans, settlement
+state, and Nessie usage-debit event IDs/times/authoritative credit amounts survive
+projection. Profile names, labels, details, funding data and whole response/header
+objects are omitted. Other users' named usage and other services are excluded;
+team-aggregate attribution remains explicitly labelled. The after-read repeats
+every 20 seconds for at most ten minutes while reconciliation is pending or no
+new debit is visible. It compares fresh settlement event IDs with the baseline,
+never subtracts balances or converts tokens/money to credits.
+
+The customer protocol supplies settlement IDs but no inference request ID. The
+receipt always records this concurrency ambiguity. A new selected-team debit is
+real customer billing evidence, while an exact call-to-settlement join still
+needs authorized UOA operator readback when concurrent work shares that entry.
+No raw Ledger billing endpoint or metering-reader key is used.
+
 ## Evidence and limits
 
 The external directory receives `receipts.json` and cropped or masked screenshots.
@@ -80,19 +128,42 @@ page text and full network URLs. Screenshots show the test-owned heading/field,
 save confirmation and chat controls with transcript and candidate masked. Failure
 output omits exception messages because Playwright can include private arguments.
 
-`live_ui_complete` means this real UI path returned a saved procedure and the
-visible action was independently checked and reversed. The operator must still
-correlate the receipt times/IDs with real UOA/Ledger selected-team usage and the
-stored sanitized procedure and Jev outcomes. The script cannot establish privacy
-accuracy from a saved status or claim commercial subscription/trial activation.
-Record that readback separately without copying private model inputs into logs.
+`live_ui_complete` means the ordinary saved UI path passed, the visible action
+was checked and reversed, both controlled HTTP expectations matched, and a new
+UOA customer debit was observed after reconciliation. It leaves
+`privacySinkValidation` and exact request-to-billing correlation pending operator
+readback. It cannot establish privacy accuracy from a saved status or claim
+commercial subscription/trial activation.
+
+Use a bounded read-only production query for the reported installation and
+observation IDs. The ordinary and private cases each require one actual procedure;
+the unsafe case requires none and no publication audit. Inspect approved text
+ephemerally against the actual visible controls, retain its SHA-256/byte length
+and a generic-grounding result, and verify absence of both synthetic markers.
+Literal marker absence is a controlled assertion, not a semantic privacy judge.
+Do not export raw candidates, page evidence or transcripts.
+
+Join each saved procedure's ID to its `site_agent.procedure_published` audit and
+then join the audit request ID to local operational `token_ledger_events` for the
+installation's agent. The private case requires audit `anonymized=true`, two real
+Jev invocations (`wireProtocol=jev_evaluate`) and one generative rewrite on that
+same publication request. Confirm actual provider/model IDs, `billingSource=ledger`
+and exact admitted consumer team/user references for every call. The source agent's
+owner is not automatically the consumer payer. Local token events prove operational
+provenance; UOA's new customer debit proves billing. Retain IDs, counts, booleans
+and approved-output hashes, not full audit/usage metadata or model inputs. A
+same-team pilot does not become live cross-team client evidence without a second
+real team through the normal chooser.
 
 The loopback and request boundaries have focused, credential-free tests:
-`node --test scripts/site-agent-live/intake.test.mjs scripts/site-agent-live/requests.test.mjs`.
+`node --test scripts/site-agent-live/*.test.mjs`.
 They cover structural app binding, Host/Origin refusal, one-use admission,
 no-store, timeout, exact background POST/method admission and business-write
 refusal. Receipt tests make auth body/header access and complete response-header
-access fail; only a site-agent response's individual `x-request-id` header may be read. They
+access fail; only a site-agent response's individual `x-request-id` header may be read.
+Controlled-candidate tests preserve the complete lease/page hash and enforce one
+matching POST; billing tests retain debit evidence without profile/payment data
+and refuse scope drift. They
 do not establish live UOA, billing or model behavior. The broader controlled
 [pilot](site-agent-pilot.md), [SDK](site-agent-embed-sdk.md) and
 [privacy](site-agent-procedure-privacy.md) journeys remain separate proof tiers.

@@ -13,7 +13,7 @@ suites never in CI, Playwright headless) are in
 The manual live driver uses the actual LoginPage one-off grant, installation form,
 paid Help/Chat turns and explicit reviewed save. See [live verification](site-agent-live.md)
 for its loopback-only intake and external, content-free receipts. Its focused intake
-tests are `node --test scripts/site-agent-live/intake.test.mjs scripts/site-agent-live/requests.test.mjs`; the live driver is
+tests are `node --test scripts/site-agent-live/*.test.mjs`; the live driver is
 never a CI task and needs separate UOA/Ledger and persisted-procedure readback.
 
 `test:site-agents` through Turbo on `@nessie/api` and `@nessie/team-admin`,
