@@ -40,6 +40,10 @@ The same journey joins the built one-tag script on a distinct localhost origin
 to the actual protected frame, including its default launcher and sign-in popup.
 The existing `test:e2e:site-agents` doorway journey checks the exact copyable
 installation script and source origin. Neither browser gate runs in CI.
+The admin's `test:site-agents` unit gate includes existing stored-session,
+sign-in doorway, shared modal composition and one-use grant regressions.
+`test:ui:site-agents` through Turbo on `@nessie/admin` runs the existing React
+SSO recovery regression locally; it stays separate from unit/CI tasks.
 
 When you add a gate, add it here under its area, not to `AGENTS.md`. The
 browser suites these entries name are catalogued in
