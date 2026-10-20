@@ -8,7 +8,7 @@ import { siteAgentPageRoots } from '../lib/site-agent-page'
 import { useViewport } from '../hooks/useViewport'
 import { useHelpRailPreference } from '../hooks/useHelpRailPreference'
 import { usePhoneNavigation } from '../navigation/PhoneNavigationContext'
-import { siteAgentRouteTemplate } from '../navigation/site-agent-route'
+import { siteAgentPageAddress, siteAgentRouteTemplate } from '../navigation/site-agent-route'
 import { useTabParam } from '../navigation/useTabParam'
 import { SiteAgentDrawerContext, type SiteAgentMode, type SiteAgentRail } from './site-agent-context'
 import { createSiteAgentRailStore } from './site-agent-rail-store'
@@ -27,6 +27,7 @@ export const SiteAgentHostProvider = ({ children }: { children: ReactNode }) => 
   const wide = useViewport().atLeast.lg
   const [mode, setMode] = useTabParam('assistant', MODES, 'help')
   const template = siteAgentRouteTemplate(location.pathname)
+  const pageAddress = siteAgentPageAddress({ ...location, origin: window.location.origin })
   const { open: fallbackOpen, setOpen: setFallbackOpen } = useHelpRailPreference(`site-agent:${template ?? 'unavailable'}`)
   const [mount] = useState(() => {
     const element = document.createElement('div')
@@ -58,6 +59,7 @@ export const SiteAgentHostProvider = ({ children }: { children: ReactNode }) => 
       apiOrigin: config.apiOrigin || getBaseUrl() || window.location.origin,
       mount, launcher: false, open: true,
       routeTemplate: () => siteAgentRouteTemplate(latest.current.location.pathname),
+      pageAddress: () => siteAgentPageAddress(window.location),
       roots: () => isCurrentTeamContent(content) ? siteAgentPageRoots(document) : [], showHelp: show,
       back: () => latest.current.navigation?.performBack(),
       onState: (state) => {
@@ -81,7 +83,7 @@ export const SiteAgentHostProvider = ({ children }: { children: ReactNode }) => 
     if (content.signal.aborted) dispose()
     return () => { content.signal.removeEventListener('abort', dispose); dispose() }
   }, [config?.apiOrigin, config?.installationPublicId, content, currentRail, enabled, mount, show])
-  useLayoutEffect(() => { handle.current?.notifyRoute() }, [location.pathname, location.search])
+  useLayoutEffect(() => { handle.current?.notifyRoute() }, [pageAddress])
   const value = { enabled, mode, setMode, show, fallbackOpen, closeFallback: () => setFallbackOpen(false),
     registerRail, mount, suspend: () => handle.current?.close(), globalRail: true, railStore: store }
   return <SiteAgentDrawerContext.Provider value={value}>

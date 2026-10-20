@@ -5,7 +5,7 @@ import type { SiteAgentResult } from '@nessie/site-agent-browser'
 import { SITE_AGENT_ROUTE_TEMPLATES } from '../../packages/schemas/src/site-agent-routes'
 import { collectDeclaredRouterPaths, toSamplePathname } from '../../scripts/lint-navigation-surfaces.mjs'
 import { OUTSIDE_STACK_PATHS, matchSurface } from '../src/navigation/surfaces'
-import { siteAgentRouteTemplate } from '../src/navigation/site-agent-route'
+import { siteAgentPageAddress, siteAgentRouteTemplate } from '../src/navigation/site-agent-route'
 import { siteAgentPageText, siteAgentRoundObservation } from '../src/lib/site-agent-page'
 
 test('every authenticated declared route has one approved procedure template and current-page adapter', () => {
@@ -33,6 +33,29 @@ test('long page text retains complete actionable controls within the HTTP page b
   assert.equal(inventory.controls[0].ref, 'r1-0')
   assert.equal(inventory.truncated, true)
   assert.ok(result.includes('Long page.'))
+})
+
+test('only the owned assistant mode is excluded from the host page observation address', () => {
+  const page = new URL('https://app.example.test/admin/site-agents?queue=inbox#visible-section')
+  const address = siteAgentPageAddress(page)
+  for (const mode of ['help', 'chat', 'invalid']) {
+    page.searchParams.set('assistant', mode)
+    assert.equal(siteAgentPageAddress(page), address)
+  }
+  page.searchParams.delete('assistant')
+  assert.equal(siteAgentPageAddress(page), address)
+  for (const changed of ['?queue=later', '?queue=inbox&tab=details', '?queue=inbox&search=draft']) {
+    const next = new URL(page)
+    next.search = changed
+    assert.notEqual(siteAgentPageAddress(next), address)
+  }
+  const next = new URL(page)
+  next.hash = '#different-section'
+  assert.notEqual(siteAgentPageAddress(next), address)
+  next.hash = page.hash
+  next.pathname = '/projects'
+  assert.notEqual(siteAgentPageAddress(next), address)
+  assert.notEqual(siteAgentPageAddress(new URL(page.pathname + page.search + page.hash, 'https://other.example.test')), address)
 })
 
 test('the next model round preserves the live refs returned by its explicit page_inspect', async () => {

@@ -21,12 +21,13 @@ export const siteAgentHostRoots = (document: Document): Element[] => {
 }
 
 /** URL values stay in this closure; only a new opaque epoch is emitted. */
-export const watchSiteAgentPage = (document: Document, roots: () => readonly Element[], changed: () => void) => {
+export const watchSiteAgentPage = (document: Document, roots: () => readonly Element[], changed: () => void,
+  pageAddress: () => string = () => document.location.href) => {
   const window = document.defaultView!
-  let address = window.location.href
+  let address = pageAddress()
   let root = roots()[0]
   const check = () => {
-    const nextAddress = window.location.href
+    const nextAddress = pageAddress()
     const nextRoot = roots()[0]
     if (address !== nextAddress || root !== nextRoot) {
       address = nextAddress; root = nextRoot; changed()

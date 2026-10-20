@@ -26,6 +26,10 @@ explicit `page_inspect` result and requires a React-controlled field update plus
 a normal reply in three rounds. It also checks mutation/unobserved-ref refusal and
 epoch retirement; see [the pilot guide](site-agent-pilot.md). Its unit policy cases
 are included in the admin's existing `test:site-agents` gate.
+Help/Chat presentation must preserve its page epoch and action outcome while the
+hidden frame finishes. A real same-path content query must retire both. The SDK's
+ordinary unit gate covers synchronous URL/root retirement and its unchanged
+generic full-URL default; the admin unit gate covers the one owned query exclusion.
 
 `test:site-agents` through Turbo on `@nessie/api` and `@nessie/team-admin`,
 with an exclusive migrated `DATABASE_URL`, covers draft ownership, exact
