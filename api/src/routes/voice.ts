@@ -29,6 +29,8 @@ import {
   voiceSessionBillingContext,
 } from '../services/voice/voice-session.js'
 import { runVoiceToolCall, voiceSessionCatalog } from '../services/voice/voice-tools.js'
+import { resolveVoiceAgentTarget } from '../services/voice/voice-agent-target.js'
+import { VoiceSessionError } from '../services/voice/voice-session.js'
 
 import { registerVoiceCallRecordRoute } from './voice-call-record.js'
 import { registerVoiceConversationRoutes } from './voice-conversation.js'
@@ -157,20 +159,24 @@ export const registerVoiceRoutes = (app: FastifyInstance, deps: RouteDeps): void
     const body = parseInput(StartVoiceSessionRequestSchema, request.body ?? {}, reply)
     if (!body) return reply
 
-    // The call is always with the caller's own Personal Assistant, resolved
-    // server-side: the client never names a channel, so there is no target to
-    // tamper with.
-    const assistant = await loadPersonalAssistantState(actorContext)
-    if (!assistant?.agent || !assistant.channel || !assistant.thread) {
-      return sendApiError(
-        reply,
-        404,
-        'VOICE_ASSISTANT_UNAVAILABLE',
-        'Your Personal Assistant is not set up yet.',
-      )
-    }
-
     try {
+      const target = body.agentId && body.threadId
+        ? await resolveVoiceAgentTarget(prisma, {
+          actorContext, agentId: body.agentId, threadId: body.threadId,
+        })
+        : await (async () => {
+          const assistant = await loadPersonalAssistantState(actorContext)
+          if (!assistant?.agent || !assistant.channel || !assistant.thread) {
+            throw new VoiceSessionError('VOICE_ASSISTANT_UNAVAILABLE',
+              'Your Personal Assistant is not set up yet.', 404)
+          }
+          return {
+            agent: { ...assistant.agent, agentKind: 'personal_assistant' as const,
+              visibility: 'private' as const, systemManaged: true },
+            channel: { ...assistant.channel, type: 'dm' as const, visibility: 'private' },
+            thread: assistant.thread,
+          }
+        })()
       const installation = await requireOwnedInstallation(prisma, {
         installationId: body.installationId,
         organizationId: actorContext.tenant.organizationId,
@@ -179,18 +185,18 @@ export const registerVoiceRoutes = (app: FastifyInstance, deps: RouteDeps): void
 
       const started = await startVoiceSession(prisma, {
         actorContext,
-        agentId: assistant.agent.id,
+        agentId: target.agent.id,
         authSecret,
-        channelId: assistant.channel.id,
+        channelId: target.channel.id,
         installation,
         ledgerIdentity,
-        threadId: assistant.thread.id,
+        threadId: target.thread.id,
       })
 
       const [seedTurns, user] = await Promise.all([
         loadVoiceSeedTurns(prisma, {
           organizationId: actorContext.tenant.organizationId,
-          threadId: assistant.thread.id,
+          threadId: target.thread.id,
           viewerUserId: actorContext.actor.actorId,
         }),
         prisma.user.findUnique({
@@ -211,11 +217,16 @@ export const registerVoiceRoutes = (app: FastifyInstance, deps: RouteDeps): void
             expiresAt: started.session.credentialExpiresAt.toISOString(),
             newSessionExpiresAt: started.newSessionExpiresAt,
             // The agent's own voice, falling back to the deployment default.
-            voiceName: resolveVoiceName(assistant.agent.voiceName),
+            voiceName: resolveVoiceName(target.agent.voiceName),
             systemInstruction: buildVoiceSystemInstruction({
-              agentName: assistant.agent.name,
-              agentSpeakingStyle: assistant.agent.speakingStyle ?? null,
-              agentSystemPrompt: assistant.agent.systemPrompt ?? null,
+              agentName: target.agent.name,
+              agentKind: target.agent.agentKind,
+              agentVisibility: target.agent.visibility,
+              agentSystemManaged: target.agent.systemManaged,
+              conversationType: target.channel.type,
+              conversationVisibility: target.channel.visibility,
+              agentSpeakingStyle: target.agent.speakingStyle ?? null,
+              agentSystemPrompt: target.agent.systemPrompt ?? null,
               toolNames: voiceToolNames(),
               userDisplayName: user?.displayName ?? null,
             }),
@@ -227,10 +238,10 @@ export const registerVoiceRoutes = (app: FastifyInstance, deps: RouteDeps): void
               maxDurationMs: started.session.maxDurationMs,
               maxToolCalls: started.session.maxToolCalls,
             },
-            channelId: assistant.channel.id,
-            threadId: assistant.thread.id,
-            agentId: assistant.agent.id,
-            agentName: assistant.agent.name,
+            channelId: target.channel.id,
+            threadId: target.thread.id,
+            agentId: target.agent.id,
+            agentName: target.agent.name,
           }),
         ),
       )

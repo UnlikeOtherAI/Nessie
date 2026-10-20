@@ -5,9 +5,10 @@ Audit date: 20 October 2026. Repository base: `4eec58f582c71ffee866029eec1af1d45
 
 Implemented foundations on the integration branch: independent Twilio voice
 capability parsing in number inventory, a claim-before-effect voice tool receipt,
-and bounded Media Streams wire/audio converters. These are not a callable
-telephone feature until the admission, provider, call-control and UI paths below
-are connected and verified.
+bounded Media Streams wire/audio converters, and browser voice admission for an
+authorized agent conversation. The existing Personal Assistant native call
+retains its route. These are not a callable telephone feature until the
+admission, provider, call-control and UI paths below are connected and verified.
 
 ## Outcome and boundary
 

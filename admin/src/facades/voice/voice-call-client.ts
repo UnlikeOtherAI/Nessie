@@ -404,7 +404,7 @@ export const createVoiceCall = (deps: VoiceCallDeps): VoiceCall => {
   return {
     getState: () => state,
 
-    start: async () => {
+    start: async (target) => {
       if (disposed || !isCurrentTeamContent(context)) return
       if (state.phase !== 'idle' && state.phase !== 'failed') return
       publish({ ...IDLE_STATE, phase: 'connecting' })
@@ -424,7 +424,7 @@ export const createVoiceCall = (deps: VoiceCallDeps): VoiceCall => {
 
         if (disposed || !isCurrentTeamContent(context)) { await teardown(); return }
         const installationId = await deps.api.ensureInstallation()
-        credential = await deps.api.startSession(installationId)
+        credential = await deps.api.startSession(installationId, target)
         latestCatalogSequence = credential.catalogSequence
         publish({ agentName: credential.agentName })
         handoff = createAssistantHandoff({

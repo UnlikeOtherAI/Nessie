@@ -93,8 +93,11 @@ export const createVoiceApi = (apiClient: ApiClient) => {
     }
   },
 
-  startSession: (installationId: string): Promise<VoiceSessionCredential> =>
-    apiClient.post<VoiceSessionCredential>('/api/voice/sessions', { installationId }),
+  startSession: (
+    installationId: string,
+    target?: { agentId: string; threadId: string },
+  ): Promise<VoiceSessionCredential> =>
+    apiClient.post<VoiceSessionCredential>('/api/voice/sessions', { installationId, ...target }),
 
   rotateSession: (voiceSessionId: string): Promise<VoiceSessionRotation> =>
     apiClient.post<VoiceSessionRotation>(`/api/voice/sessions/${voiceSessionId}/rotate`),

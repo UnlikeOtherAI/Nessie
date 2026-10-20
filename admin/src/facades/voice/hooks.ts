@@ -105,8 +105,8 @@ export const useVoiceCall = () => {
     }).catch(() => undefined)
   }, [api, queryClient])
 
-  const start = useCallback(async () => {
-    await ensureCall().start()
+  const start = useCallback(async (target?: { agentId: string; threadId: string }) => {
+    await ensureCall().start(target)
   }, [ensureCall])
 
   const end = useCallback(async () => {
@@ -140,6 +140,7 @@ export const usePersonalAssistantCall = () => {
   const browser = useVoiceCall()
   const nativeState = useNativeVoiceCallState()
   const [handOffError, setHandOffError] = useState<string | null>(null)
+  const [browserTarget, setBrowserTarget] = useState(false)
   const native = isNativeVoiceCallShell()
 
   const api = useMemo(() => createVoiceApi(apiClient), [apiClient])
@@ -170,13 +171,26 @@ export const usePersonalAssistantCall = () => {
     ? { ...nativeCallState, phase: 'failed', error: handOffError }
     : nativeCallState
 
-  if (!native) return browser
+  if (!native || browserTarget) return {
+    ...browser,
+    start: async (target?: { agentId: string; threadId: string }) => {
+      if (target) setBrowserTarget(true)
+      await browser.start(target)
+    },
+  }
 
   return {
     end: async (): Promise<void> => endNativeCall(),
     isActive: state.phase !== 'idle' && state.phase !== 'failed',
     setMuted: (muted: boolean): void => setNativeCallMuted(muted),
-    start: startNative,
+    start: async (target?: { agentId: string; threadId: string }): Promise<void> => {
+      if (target) {
+        setBrowserTarget(true)
+        await browser.start(target)
+      } else {
+        await startNative()
+      }
+    },
     state,
   }
 }
