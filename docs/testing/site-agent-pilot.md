@@ -106,12 +106,17 @@ bootstrap, model and upstream sign-in HTTP remain fixture responses; it does
 not establish production SSO or payment-provider availability.
 An authenticated `/login` continuation in that fixture must return to the
 popup's team-choice screen, preserving the exact allowed route and attempt.
-Protected URL fixtures reuse the actual Vite-transformed `frame.html` entry
-and its configured runtime bootstrap. The isolated headless Vite server uses
-the normal admin config and resolved ports with HMR disabled: a static browser
-journey needs no WebSocket, and normal development HMR remains enabled. No
-browser security policy or arbitrary console error is suppressed. Handcrafted
-fulfilled HTML cannot initialize TSX modules when React Refresh is enabled.
+Protected URL fixtures reuse the actual Vite production transform of `frame.html`
+and its compiled module assets. Each command builds only the three explicit
+source-fixture HTML entries into a unique directory under the external evidence
+path, then starts Vite preview on the worktree's resolved ports. Ordinary admin
+production bundles omit these entries. The compiler heap is bounded at 5 GiB.
+Readiness checks require HTTP 200 and the expected compiled assets. The preview
+server closes in `finally`; the external output remains available with evidence.
+Production transforms handle Router's dynamic-import helpers without Vite's
+development client. Setting only `hmr:false` still loads that client's WebSocket
+through those helpers. Normal development HMR remains enabled; no browser
+security policy or arbitrary console error is suppressed.
 Errors and failure screenshots cover every opened fixture page and child frame,
 including the initial continuation and sign-in popup. The same-origin fixture
 asserts that its shadow host belongs to the parent DOM realm; scope inspection
@@ -124,3 +129,9 @@ User dismissal stops active inference/actions while retaining the transcript,
 and the existing doorway resumes the same frame. The automatic narrow-rail
 uncovering before an agent action remains a presentation change so that action
 can finish through the existing visible control.
+
+The direct-controller fixture publishes a stable drawer-only context, so chat
+updates cannot re-render the host page between inspection and dispatch. Its
+strict mutation/reference retirement stays enabled. Responsive frame checks
+also cover the existing overlay owner's motion gate: becoming a desktop rail
+must not leave the shared panel translated offscreen by a mobile exit animation.

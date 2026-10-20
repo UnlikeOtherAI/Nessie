@@ -11,7 +11,6 @@ import { SiteAgentFallbackRail } from '../../src/components/shared/SiteAgentFall
 import { HelpButton, HelpRail, HelpRailLayout, HelpRailSection, useHelpRail } from '../../src/components/shared/HelpRail'
 import { ScreenHeader } from '../../src/components/shared/ScreenHeader'
 import { Dialog } from '../../src/components/shared/Dialog'
-import '../../src/styles.css'
 
 type QueuedAnswer = Partial<SiteAgentChatResponse> & { target?: string; hold?: boolean }
 const nativeTools = new Map<string, { execute: (input: unknown) => Promise<unknown> }>()
@@ -62,9 +61,8 @@ const FixtureShell = () => {
   return <SiteAgentProvider key={team}><SiteAgentFallbackRail /><Outlet /></SiteAgentProvider>
 }
 
-const FixturePage = () => {
+const FixturePageContent = ({ showHelp }: { showHelp?: () => void }) => {
   const route = useLocation()
-  const rail = useHelpRail('site-agent-fixture', false)
   const [name, setName] = useState('Draft')
   const [queue, setQueue] = useState('inbox')
   const [count, setCount] = useState(0)
@@ -75,7 +73,7 @@ const FixturePage = () => {
     <ScreenHeader title={projects ? 'Projects' : 'Site agents'} />
     <div className="admin-page-body flex-1 overflow-y-auto p-5">
       <div className="grid max-w-md gap-4">
-        {!projects ? <HelpButton onClick={() => rail.setOpen(true)} /> : null}
+        {showHelp ? <HelpButton onClick={showHelp} /> : null}
         <p>Prepare a draft using the controls on this page.</p>
         <Link className="admin-button admin-button-secondary" to={projects ? '/admin/site-agents' : '/projects'}>
           {projects ? 'Site agents' : 'Open projects'}
@@ -106,16 +104,21 @@ const FixturePage = () => {
       <button className="admin-button admin-button-primary" onClick={() => setDialog(false)}>Finish review</button>
     </Dialog>
   </div>
-  return projects ? body : <HelpRailLayout open={rail.open} wide={rail.wide} onClose={() => rail.setOpen(false)}
+  return body
+}
+
+const FixtureHelpPage = () => {
+  const rail = useHelpRail('site-agent-fixture', false)
+  return <HelpRailLayout open={rail.open} wide={rail.wide} onClose={() => rail.setOpen(false)}
     rail={<HelpRail id="fixture-help" onClose={() => rail.setOpen(false)}>
       <HelpRailSection title="Preparing a draft">Choose its queue, then review the draft.</HelpRailSection>
-    </HelpRail>}>{body}</HelpRailLayout>
+    </HelpRail>}><FixturePageContent showHelp={() => rail.setOpen(true)} /></HelpRailLayout>
 }
 
 const router = createMemoryRouter([{ element: <FixtureShell />, children: [
-  { path: '/admin/site-agents', element: <FixturePage /> },
-  { path: '/projects', element: <FixturePage /> },
-  { path: '/unsupported', element: <FixturePage /> },
+  { path: '/admin/site-agents', element: <FixtureHelpPage /> },
+  { path: '/projects', element: <FixturePageContent /> },
+  { path: '/unsupported', element: <FixturePageContent /> },
 ] }], { initialEntries: ['/admin/site-agents'] })
 Object.assign(state, { navigate: (path: string) => router.navigate(path) })
 await initializeLocalization()

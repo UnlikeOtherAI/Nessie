@@ -4,7 +4,11 @@ import type { QueryClient } from '@tanstack/react-query'
 import { authKeys } from '../facades/auth/keys'
 import { isSameMeResponse } from './me-response-identity'
 
-/** Provider discovery is public and can be pending on the mounted sign-in page. */
+/**
+ * Provider discovery is public and can be pending on the mounted sign-in page.
+ * This document's API origin is fixed by the Vite build (getBaseUrl); a new
+ * server/host loads a new document and QueryClient, not this retained entry.
+ */
 export const clearPrivateSessionQueries = async (client: QueryClient): Promise<void> => {
   const privateQuery = ({ queryKey }: { queryKey: readonly unknown[] }) =>
     queryKey.length !== authKeys.providers.length

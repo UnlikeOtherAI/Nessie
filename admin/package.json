@@ -6,8 +6,8 @@
   "scripts": {
     "test:site-agents": "node scripts/run-tests.mjs unit test/site-agent-pilot.test.ts test/site-agent-sign-in.test.ts test/storage-session-mode.test.ts test/browser-sign-in-navigation.test.ts test/centred-modal-a11y.test.ts test/session-debug-import.test.ts test/session-debug-surface.test.ts test/auth-session-query-reset.test.ts",
     "test:ui:site-agents": "node scripts/run-tests.mjs ui test/login-external-auth-recovery.test.ts",
-    "test:e2e:site-agent-pilot": "node e2e/site-agent-pilot/run.mjs",
-    "test:e2e:site-agent-frame": "node e2e/site-agent-pilot/global-run.mjs",
+    "test:e2e:site-agent-pilot": "node --max-old-space-size=5120 e2e/site-agent-pilot/run.mjs",
+    "test:e2e:site-agent-frame": "node --max-old-space-size=5120 e2e/site-agent-pilot/global-run.mjs",
     "test:chat-attachments": "node scripts/run-tests.mjs unit test/attachment-preview-kind.test.ts test/bounded-text-preview.test.ts test/icon-library.test.ts test/mutation-feedback.test.ts",
     "test:ui:chat-attachments": "node scripts/run-tests.mjs ui test/transfer-prompt.test.ts test/authed-file-lifecycle.test.ts",
     "test:selected-team-admission": "node scripts/run-tests.mjs unit test/selected-team-recovery.test.ts test/teams.test.ts test/auth-session-query-reset.test.ts test/team-content-context.test.ts test/session-startup.test.ts",
