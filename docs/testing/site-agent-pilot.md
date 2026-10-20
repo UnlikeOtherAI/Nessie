@@ -106,6 +106,10 @@ bootstrap, model and upstream sign-in HTTP remain fixture responses; it does
 not establish production SSO or payment-provider availability.
 An authenticated `/login` continuation in that fixture must return to the
 popup's team-choice screen, preserving the exact allowed route and attempt.
+Protected URL fixtures reuse the actual Vite-transformed `frame.html` entry,
+including its React Refresh preamble. Handcrafted fulfilled HTML cannot start
+the development TSX modules. Errors and failure screenshots cover every opened
+fixture page, including the initial continuation and sign-in popup.
 The existing installation doorway journey also checks the ordinary destructive
 confirmation dialog's Tab/Shift+Tab containment, Escape and focus restoration.
 Escape inside the protected frame sends a closed, page-fenced dismiss message.
