@@ -13,6 +13,9 @@ existing static help-page key. Pages without written help use the same hook
 with the approved route template, never a concrete record URL or identity.
 Only presentation preferences survive reload; chat, snapshots, teaching
 candidates and inference history remain ephemeral.
+The shared screen-header doorway reopens the selected mode. Page Help buttons
+also retain that selection; the agent's explicit `help_show` command can still
+choose Help or Chat.
 
 The browser registry in `@nessie/site-agent-browser` owns seven operations:
 `page_inspect`, `page_click`, `page_fill`, `page_select`, `page_scroll`,
