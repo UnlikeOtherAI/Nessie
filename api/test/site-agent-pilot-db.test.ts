@@ -49,7 +49,8 @@ const fixture = async () => {
     actors.push({ actor: { actorId: userId, actorType: 'user', roles: ['admin'] },
       tenant: { organizationId: organizations[index]!.id, teamId: teams[index]!.id },
       actionContext: { requestId: randomUUID(), sessionId, uoaIdentity: { subject: `uoa_${userId}`,
-        organizationId: organizations[index]!.externalOrgId!, teamId: teams[index]!.externalTeamId!, tokenVersion: 1 } } })
+        organizationId: organizations[index]!.externalOrgId!, teamId: teams[index]!.externalTeamId!,
+        tokenVersion: 1 } } })
   }
   let liveRole = 'admin'
   let revoked = false
@@ -133,7 +134,9 @@ dbTest('the selected consumer team pays while only approved product guidance cro
     assert.equal(procedures[0]!.text, save.candidate)
     assert.deepEqual(await publishSiteAgentProcedure({ ...f.deps, decisionClient: f.decisionClient }, teacher,
       { ...save, candidate: 'Another distinct procedure.' }), { status: 'refused', reason: 'procedure_conflict' })
-    const observations = await f.prisma.siteAgentPageObservation.findMany({ where: { installationId: f.installation.id } })
+    const observations = await f.prisma.siteAgentPageObservation.findMany({
+      where: { installationId: f.installation.id },
+    })
     assert.ok(!JSON.stringify(observations).includes('New agent'))
     assert.ok(!JSON.stringify(observations).includes('Ukaž'))
     await answerSiteAgent(f.deps, actor, f.input())
@@ -184,7 +187,9 @@ dbTest('private Czech teaching reaches persistence only after a separate rewrite
     assert.equal(f.rewrites[0]!.teamId, actor.tenant.teamId)
     const published = await f.prisma.siteAgentProcedure.findMany({ where: { installationId: f.installation.id } })
     assert.equal(published[0]!.text, 'Use the New agent control.')
-    const observations = await f.prisma.siteAgentPageObservation.findMany({ where: { installationId: f.installation.id } })
+    const observations = await f.prisma.siteAgentPageObservation.findMany({
+      where: { installationId: f.installation.id },
+    })
     const audit = await f.prisma.auditLog.findMany({ where: {
       organizationId: actor.tenant.organizationId, resourceType: 'site_agent_procedure',
     } })
