@@ -3,10 +3,12 @@ export type ObservedControl = {
   role: string
   name: string
   disabled: boolean
+  options?: { value: string; name: string; disabled: boolean }[]
 }
 
 export type SiteSnapshot = {
   url: string
+  text?: string
   controls: ObservedControl[]
   visited: number
   truncated: boolean
@@ -15,7 +17,7 @@ export type SiteSnapshot = {
 }
 
 const CONTROL_TAGS = new Set(['BUTTON', 'A', 'INPUT', 'SELECT', 'TEXTAREA'])
-const SKIP_SELECTOR = '[data-nessie-private], [data-nessie-site-agent-ignore], [hidden], [inert]'
+const SKIP_SELECTOR = '[data-nessie-private], [data-nessie-site-agent-ignore], [hidden], [inert], [aria-hidden="true"]'
 const MAX_VISITED = 20_000
 
 const yieldToPage = async (): Promise<void> => {
@@ -51,10 +53,16 @@ const nameOf = (element: Element): string => {
   }
   // Values, placeholders and contenteditable text are deliberately absent.
   if (element instanceof HTMLInputElement || element instanceof HTMLTextAreaElement) return ''
-  return element.textContent ?? ''
+  const walker = element.ownerDocument.createTreeWalker(element, NodeFilter.SHOW_TEXT)
+  const parts: string[] = []
+  let node: Node | null
+  while ((node = walker.nextNode()) && parts.length < 100) {
+    if (node.parentElement && isSiteAgentVisible(node.parentElement)) parts.push(node.textContent ?? '')
+  }
+  return parts.join(' ')
 }
 
-const isSensitive = (element: Element): boolean => {
+export const isSiteAgentPrivate = (element: Element): boolean => {
   if (element.matches(SKIP_SELECTOR) || element.closest(SKIP_SELECTOR)) return true
   if (element.closest('[contenteditable]')) return true
   if (element instanceof HTMLInputElement) {
@@ -63,6 +71,17 @@ const isSensitive = (element: Element): boolean => {
       .includes(element.autocomplete)) return true
   }
   return element instanceof HTMLElement && element.isContentEditable
+}
+
+export const isSiteAgentVisible = (element: Element): boolean => {
+  if (isSiteAgentPrivate(element) || element.getClientRects().length === 0) return false
+  const style = element.ownerDocument.defaultView?.getComputedStyle(element)
+  return style?.visibility !== 'hidden' && style?.display !== 'none'
+}
+
+export type SiteObserverOptions = {
+  roots?: () => readonly Element[]
+  includeText?: boolean
 }
 
 const isCandidate = (element: Element): boolean =>
@@ -76,7 +95,8 @@ export class SiteObserver {
 
   // A customer has to opt into sharing semantic labels. The default never
   // exports page text, including names embedded in buttons or links.
-  constructor(private readonly document: Document, private readonly redact: (text: string) => string = () => '') {}
+  constructor(private readonly document: Document, private readonly redact: (text: string) => string = () => '',
+    private readonly options: SiteObserverOptions = {}) {}
 
   invalidate(): void {
     this.refs.clear()
@@ -85,13 +105,18 @@ export class SiteObserver {
 
   resolve(ref: string): Element | null {
     const element = this.refs.get(ref)
-    return element?.isConnected && !isSensitive(element) ? element : null
+    return element?.isConnected && isSiteAgentVisible(element)
+      && this.roots().some((root) => root.contains(element)) ? element : null
   }
+
+  private roots(): readonly Element[] { return this.options.roots?.() ?? [this.document.documentElement] }
 
   async inspect(limit = 100, signal?: AbortSignal): Promise<SiteSnapshot> {
     this.invalidate()
+    const revision = this.revision
     const controls: ObservedControl[] = []
     const gaps: string[] = []
+    const roots = this.roots()
     const walker = this.document.createTreeWalker(this.document.documentElement, NodeFilter.SHOW_ELEMENT)
     let visited = 0
     let node: Node | null = walker.currentNode
@@ -102,13 +127,18 @@ export class SiteObserver {
       const element = node as Element
       if (element.shadowRoot) gaps.push('open_shadow_root')
       if (element.tagName === 'IFRAME') gaps.push('frame')
-      if (isCandidate(element) && !isSensitive(element)
-        && element.getClientRects().length > 0) {
+      if (roots.some((root) => root.contains(element)) && isCandidate(element) && isSiteAgentVisible(element)) {
         const ref = `r${this.revision}-${++this.nextRef}`
         this.refs.set(ref, element)
         const name = this.redact(nameOf(element).replace(/\s+/g, ' ').trim()).slice(0, 160)
         controls.push({ ref, role: roleOf(element), name,
-          disabled: element.matches(':disabled') || element.getAttribute('aria-disabled') === 'true' })
+          disabled: element.matches(':disabled') || element.getAttribute('aria-disabled') === 'true',
+          ...(this.options.includeText && element instanceof HTMLSelectElement
+            ? { options: [...element.options].slice(0, 100).map((option) => ({
+            value: option.value.slice(0, 4000), name: this.redact(option.label).slice(0, 160),
+            disabled: option.disabled,
+            })) } : {}),
+        })
       }
       node = walker.nextNode()
       if (performance.now() - sliceStarted >= 5) {
@@ -118,14 +148,34 @@ export class SiteObserver {
     }
     // A pathname can contain a person's name, record key or a secret token.
     const origin = this.document.location.origin
+    if (revision !== this.revision) throw new Error('page_changed')
     return {
       url: origin,
       controls,
       visited,
       truncated: node !== null,
       gaps: [...new Set(gaps)],
-      webmcp: this.document.defaultView && 'modelContext' in this.document.defaultView.navigator
+      ...(this.options.includeText ? { text: this.readText(roots) } : {}),
+      webmcp: 'modelContext' in this.document
         ? 'present_unverified' : 'absent',
     }
+  }
+
+  private readText(roots: readonly Element[]): string {
+    const parts: string[] = []
+    let length = 0
+    let visited = 0
+    for (const root of roots) {
+      const walker = this.document.createTreeWalker(root, NodeFilter.SHOW_TEXT)
+      let node: Node | null
+      while ((node = walker.nextNode()) && visited++ < MAX_VISITED && length < 20_000) {
+        const parent = node.parentElement
+        if (!parent || parent.closest('script, style, template, input, textarea, select')
+          || !isSiteAgentVisible(parent)) continue
+        const text = this.redact(node.textContent?.replace(/\s+/g, ' ').trim() ?? '')
+        if (text) { parts.push(text); length += text.length + 1 }
+      }
+    }
+    return parts.join('\n').slice(0, 20_000)
   }
 }
