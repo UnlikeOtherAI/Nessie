@@ -1,3 +1,8 @@
+import { accountUrl } from '../home/content'
+import { Button } from '../home/ui'
+
+const setupUrl = new URL('/admin/site-agents', accountUrl).href
+
 /** Product explanation; setup and payment remain inside the selected Nessie team. */
 export const SiteAgentsPage = () => (
   <>
@@ -6,7 +11,7 @@ export const SiteAgentsPage = () => (
       Site Agent Toolbox connects an agent to a web product your team uses. In Nessie Admin,
       you create an installation for that product, configure its connection and copy its own
       snippet into the site. You can add another installation for another product without
-      sharing its connection, instructions or site access.
+      sharing its connection, setup notes or site access.
     </p>
 
     <h2>What the agent can do</h2>
@@ -43,5 +48,6 @@ export const SiteAgentsPage = () => (
       site to show the chat. Nessie uses the same integration in its Help drawer,
       where people can switch between page help and Chat.
     </p>
+    <p><Button href={setupUrl}>Set up a site agent</Button></p>
   </>
 )
