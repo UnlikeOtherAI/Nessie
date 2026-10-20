@@ -34,7 +34,8 @@ const SiteAgentEmbedContent = () => {
   try {
     const frame = window.frameElement
     const root = frame?.getRootNode()
-    const host = root instanceof ShadowRoot ? root.host : frame
+    // The parent document has different DOM constructors from this iframe.
+    const host = root && 'host' in root ? (root as ShadowRoot).host : frame
     expectedScope = host?.closest('[data-nessie-expected-team-scope]')
       ?.getAttribute('data-nessie-expected-team-scope') ?? null
   } catch { /* Cross-origin parents have an independent signed-in frame team. */ }

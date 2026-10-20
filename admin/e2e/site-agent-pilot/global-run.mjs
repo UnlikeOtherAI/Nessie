@@ -3,7 +3,7 @@ import { mkdir } from 'node:fs/promises'
 import { resolve, relative, isAbsolute } from 'node:path'
 import { launchBrowser } from '../navigation/lib/browser.mjs'
 import { ADMIN_URL, REPO_ROOT } from '../navigation/lib/config.mjs'
-import { startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
+import { startSiteAgentFixture } from './fixture-server.mjs'
 import { verifyExternalFrame } from './external-frame.mjs'
 
 const directory = process.env.SITE_AGENT_PILOT_EVIDENCE_DIR
@@ -12,7 +12,7 @@ const relativePath = relative(REPO_ROOT, resolve(directory))
 if (!relativePath || (!relativePath.startsWith('..') && !isAbsolute(relativePath))) throw new Error('Unsafe evidence path')
 await mkdir(directory, { recursive: true })
 const publicId = '78000000-0000-4000-8000-000000000011'
-const admin = await startAdmin({ reuseExisting: false })
+const admin = await startSiteAgentFixture()
 let browser
 let activePage
 const errors = []
@@ -30,12 +30,11 @@ try {
   const health = await fetch(ADMIN_URL)
   assert.equal(health.status, 200)
   assert.ok((await health.text()).includes('@vite/client'))
-  // Protected URL fixtures must keep Vite's React Refresh preamble. Fulfilling
-  // handcrafted HTML leaves imported TSX modules unable to initialize.
+  // Reuse the actual Vite HTML transform and its runtime/bootstrap decisions.
   const entry = await fetch(`${ADMIN_URL}/e2e/site-agent-pilot/frame.html`)
   assert.equal(entry.status, 200)
   const frameDocument = await entry.text()
-  assert.ok(frameDocument.includes('/@react-refresh') && frameDocument.includes('@vite/client'))
+  assert.ok(frameDocument.includes('@vite/client'))
   browser = await launchBrowser()
   for (const width of [1280, 390]) {
     const context = await browser.newContext({ viewport: { width, height: 900 } })
@@ -119,6 +118,10 @@ try {
     await page.waitForFunction(() => [...document.querySelectorAll('[data-nessie-embed-host]')].length === 1)
     let frame = await until(() => page.frames().find((frame) => frame.url().includes('/site-agent/embed/')),
       'Protected Chat frame did not load')
+    assert.equal(await frame.evaluate(() => window.frameElement !== null
+      && 'host' in window.frameElement.getRootNode()), true)
+    assert.equal(await frame.evaluate(() => window.frameElement?.getRootNode() instanceof ShadowRoot), false,
+      'This fixture must exercise the parent ShadowRoot from a distinct iframe DOM realm')
     if (!signedIn) {
       await frame.getByRole('button', { name: 'Sign in', exact: true }).waitFor()
       const popupPromise = page.waitForEvent('popup')
@@ -233,6 +236,10 @@ try {
   for (const [index, target] of [...observedPages].filter((target) => !target.isClosed()).slice(-6).entries()) {
     const state = await target.locator('body').innerText({ timeout: 1000 }).catch(() => '(body unavailable)')
     console.error(`Open fixture page ${target.url()}: ${state.slice(0, 2000)}`)
+    for (const frame of target.frames().filter((frame) => frame !== target.mainFrame()).slice(-4)) {
+      const body = await frame.locator('body').innerText({ timeout: 1000 }).catch(() => '(frame body unavailable)')
+      console.error(`Child fixture frame ${frame.url()}: ${body.slice(0, 2000)}`)
+    }
     await target.screenshot({ path: resolve(directory, `global-failure-page-${index}.png`), animations: 'disabled' })
       .catch(() => undefined)
   }
@@ -240,5 +247,5 @@ try {
   throw error
 } finally {
   await browser?.close()
-  await stopProcess(admin)
+  await admin.close()
 }
