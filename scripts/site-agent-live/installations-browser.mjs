@@ -18,7 +18,7 @@ await mkdir(directory, { recursive: true })
 const admin = createRequire(new URL('../../admin/package.json', import.meta.url))
 const React = admin('react')
 const { renderToStaticMarkup } = admin('react-dom/server')
-const { I18nextProvider, initReactI18next } = admin('react-i18next')
+const { I18nextProvider, initReactI18next } = await import('react-i18next')
 const { createInstance } = admin('i18next')
 globalThis.React = React
 const { DataTable } = await import('../../admin/src/components/shared/DataTable.tsx')
