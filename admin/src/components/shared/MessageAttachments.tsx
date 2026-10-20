@@ -1,17 +1,12 @@
 import { AttachmentRecordSchema } from '@nessie/schemas'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { attachmentPath, attachmentThumbnailPath, downloadAuthedPath, type AttachmentRecord } from '../../lib/uploads'
+import { attachmentPath, attachmentThumbnailPath, type AttachmentRecord } from '../../lib/uploads'
 import { useAuthedObjectUrlFromPath } from '../../hooks/useAuthedFile'
 import { useApiClient } from '../../providers/ApiClientProvider'
 import { useAuthSession } from '../../providers/AuthSessionProvider'
-import { canViewAttachment } from './AttachmentViewer'
-
-const formatBytes = (bytes: number): string => {
-  if (bytes < 1024) return `${bytes} B`
-  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`
-  return `${(bytes / (1024 * 1024)).toFixed(1)} MB`
-}
+import { useAttachmentViewer } from './AttachmentViewer'
+import { AttachmentFileButton } from './AttachmentFileButton'
 
 // Short label for a previewable non-image (today: PDF), so a rendered first
 // page still reads as a document rather than as a picture of one.
@@ -47,14 +42,15 @@ const AttachmentPreview = ({
   const badge = typeBadge(attachment)
 
   if (!url) {
-    return <DownloadChip attachment={attachment} token={token} />
+    return <AttachmentFileButton attachment={attachment} sizeBytes={Number(attachment.sizeBytes)}
+      onOpen={() => onOpen?.(attachment)} />
   }
 
   // Prefer the thumbnail's own geometry so the box is reserved at the size that
   // will actually be painted; fall back to the original's when there is none.
   const width = attachment.hasThumbnail ? attachment.thumbnailWidth : attachment.width
   const height = attachment.hasThumbnail ? attachment.thumbnailHeight : attachment.height
-  const openable = Boolean(onOpen) && canViewAttachment(attachment)
+  const openable = Boolean(onOpen)
 
   const image = (
     <img
@@ -114,38 +110,6 @@ const AttachmentPreview = ({
   )
 }
 
-const DownloadChip = ({
-  attachment,
-  token,
-}: {
-  attachment: AttachmentRecord
-  token: string | null
-}) => {
-  const [downloading, setDownloading] = useState(false)
-  const handleDownload = () => {
-    setDownloading(true)
-    void downloadAuthedPath(attachmentPath(attachment.id), attachment.filename, token)
-      .catch(() => undefined)
-      .finally(() => setDownloading(false))
-  }
-  return (
-    <button
-      className={[
-        'inline-flex items-center gap-2 rounded-md border',
-        'border-[color:var(--sep)] bg-[color:var(--scrim)] px-3 py-2',
-        'text-xs text-[color:var(--tx2)] hover:bg-[color:var(--overlay-weak)]',
-      ].join(' ')}
-      disabled={downloading}
-      onClick={handleDownload}
-      type="button"
-    >
-      <span className="font-semibold text-[color:var(--tx)]">{attachment.filename}</span>
-      <span>{formatBytes(Number(attachment.sizeBytes))}</span>
-      <span>{downloading ? '…' : '↓'}</span>
-    </button>
-  )
-}
-
 // Anything with a rendered preview shows it; everything else keeps the chip.
 const hasPreview = (attachment: AttachmentRecord): boolean =>
   attachment.hasThumbnail === true || attachment.kind === 'image'
@@ -187,6 +151,8 @@ export const MessageAttachments = ({
   omitAttachmentId?: string | null
 }) => {
   const { token } = useAuthSession()
+  const localViewer = useAttachmentViewer(token)
+  const openAttachment = onOpenAttachment ?? localViewer.openAttachment
   const visibleAttachments = attachments.filter((attachment) => attachment.id !== omitAttachmentId)
 
   if (visibleAttachments.length === 0) return null
@@ -199,12 +165,14 @@ export const MessageAttachments = ({
             attachment={attachment}
             key={attachment.id}
             token={token}
-            onOpen={onOpenAttachment}
+            onOpen={openAttachment}
           />
         ) : (
-          <DownloadChip attachment={attachment} key={attachment.id} token={token} />
+          <AttachmentFileButton attachment={attachment} key={attachment.id} sizeBytes={Number(attachment.sizeBytes)}
+            onOpen={() => openAttachment(attachment)} />
         ),
       )}
+      {localViewer.attachmentViewer}
     </div>
   )
 }

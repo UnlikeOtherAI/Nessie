@@ -132,7 +132,10 @@
     "download": "Descargar",
     "closePreview": "Cerrar vista previa",
     "downloadNamed": "Descargar {{name}}",
-    "downloadFailed": "No se pudo descargar el archivo. Inténtalo de nuevo."
+    "downloadFailed": "No se pudo descargar el archivo. Inténtalo de nuevo.",
+    "previewUnsupported": "No hay vista previa de este archivo. Descárgalo para abrirlo en otra aplicación.",
+    "downloadUnsupported": "Actualiza Nessie para descargar archivos en la aplicación, o abre Nessie en tu navegador.",
+    "downloadTooLarge": "Este archivo es demasiado grande para descargarlo en la aplicación (máximo 64 MiB). Abre Nessie en tu navegador para descargarlo."
   },
   "open": "Abrir",
   "visibility": {
@@ -144,7 +147,10 @@
     "previewFailed": "No se pudo mostrar una vista previa de este PDF. Descárgalo para abrirlo en otra aplicación.",
     "loading": "Cargando PDF…",
     "namedPage": "{{title}}, página {{page}}",
-    "retry": "Reintentar vista previa"
+    "retry": "Reintentar vista previa",
+    "zoomIn": "Acercar",
+    "zoomOut": "Alejar",
+    "fitWidth": "Ajustar al ancho"
   },
   "screenshot": {
     "singular": "Captura de pantalla",
