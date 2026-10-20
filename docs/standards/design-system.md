@@ -889,3 +889,6 @@ and download actions; the local billing-cycle browser journey checks these
 targets at phone width.
 The shared `DataTable` trailing Open button follows the same coarse-pointer
 target, including the width reserved for its fixed-layout action column.
+Shared text inputs and selects, including compact variants, also grow to
+44px on a coarse pointer. Their existing fine-pointer density stays in place;
+the installation screenshot journey measures both pointer modes.
