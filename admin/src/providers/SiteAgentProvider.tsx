@@ -5,7 +5,7 @@ import { useLocation } from 'react-router-dom'
 import { useSiteAgentChatApi, useSiteAgentPilot } from '../facades/site-agents/chat'
 import { siteAgentPageRoots, siteAgentPageText, siteAgentRoundObservation } from '../lib/site-agent-page'
 import { useViewport } from '../hooks/useViewport'
-import { siteAgentRouteTemplate } from '../navigation/site-agent-route'
+import { siteAgentPageAddress, siteAgentRouteTemplate } from '../navigation/site-agent-route'
 import { usePhoneNavigation } from '../navigation/PhoneNavigationContext'
 import { useTabParam } from '../navigation/useTabParam'
 import { SiteAgentContext, SiteAgentDrawerContext,
@@ -90,10 +90,8 @@ export const SiteAgentProvider = ({ children, transport, endpoint, admission, si
   }, [])
   const pageAddress = useMemo(() => {
     if (transport) return 'host-page'
-    const params = new URLSearchParams(location.search)
-    params.delete('assistant')
-    return `${location.pathname}?${params}`
-  }, [location.pathname, location.search, transport])
+    return siteAgentPageAddress({ ...location, origin: window.location.origin })
+  }, [location, transport])
   useLayoutEffect(() => {
     if (!executing.current) stop()
     retire()
