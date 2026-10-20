@@ -19,6 +19,12 @@ does not prove a live charge or a real privacy classification. See
 [Site Agent Toolbox](../site-agent-toolbox.md) and
 [procedure privacy](site-agent-procedure-privacy.md). The shared schemas,
 configuration and browser packages use their ordinary focused package gates.
+`node scripts/check-site-agent-frame-policy.mjs` locally runs the actual admin
+Nginx configuration against a synthetic registration API in two temporary Docker
+containers. It checks HTTP headers for approved, refused, missing-header and
+changed origins, plus ordinary admin DENY behavior. It needs the `nginx:alpine`
+image (override with `SITE_AGENT_NGINX_IMAGE`); it uses no customer data or UOA
+credentials, and removes its containers, network and temporary fixture files.
 
 When you add a gate, add it here under its area, not to `AGENTS.md`. The
 browser suites these entries name are catalogued in
