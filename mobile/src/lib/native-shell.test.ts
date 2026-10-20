@@ -54,6 +54,7 @@ test('caches a cold-start push path before the WebView application mounts', () =
     platform: 'ios',
     voiceCall: true,
     connectorAuthorizationAcknowledgement: true,
+    fileExport: true,
   }))
 
   assert.equal(window.__nessiePendingPushPath, '/channels/channel-a/threads/thread-a/replies/root-a')
@@ -65,6 +66,7 @@ test('caches a cold-start push path before the WebView application mounts', () =
     screenSections: TABS.map((tab) => tab.key),
     voiceCall: true,
     connectorAuthorizationAcknowledgement: true,
+    fileExport: true,
   })
   // The icon in effect rides every load, so a reload never forgets a switch.
   assert.equal(window.__nessieNativeAppIcon, 'dark')
@@ -82,6 +84,7 @@ test('publishes the large-phone landscape form factor after rotation', () => {
     platform: 'ios',
     voiceCall: true,
     connectorAuthorizationAcknowledgement: true,
+    fileExport: false,
   }))
 
   assert.deepEqual(window.__nessieNativeShell, {
@@ -92,6 +95,7 @@ test('publishes the large-phone landscape form factor after rotation', () => {
     screenSections: TABS.map((tab) => tab.key),
     voiceCall: true,
     connectorAuthorizationAcknowledgement: true,
+    fileExport: false,
   })
   assert.equal(window.__nessieNativeAppIcon, undefined)
   assert.equal(events.at(-1)?.type, 'nessie:native-shell-info')

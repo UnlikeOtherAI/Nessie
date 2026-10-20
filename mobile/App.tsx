@@ -44,6 +44,10 @@ import {
 import { completeExternalAuth } from './src/lib/external-auth-session'
 import { triggerHaptic } from './src/lib/haptics'
 import { nativeAppIconScript } from './src/lib/native-app-icon'
+import {
+  createNativeFileExporter, fileExportResultScript, isFileExportMessage, isNativeFileExportSource,
+} from './src/lib/native-file-export'
+import { createNativeExportFile, isNativeFileExportAvailable } from './src/lib/native-file-storage'
 import { requestNativeAvatarRefresh } from './src/lib/native-avatar-source'
 import { shouldInstallNativeBackHandler } from './src/lib/native-phone-navigation'
 import { useNativePushNavigation } from './src/lib/native-push-navigation'
@@ -133,6 +137,11 @@ const Shell = (): React.JSX.Element => {
   const runScript = useCallback((script: string): void => {
     webRef.current?.injectJavaScript(wrapNativeWebViewScript(script))
   }, [])
+  const fileExporter = useMemo(() => createNativeFileExporter(
+    createNativeExportFile,
+    (result) => runScript(fileExportResultScript(result)),
+  ), [runScript])
+  useEffect(() => () => fileExporter.retire(), [fileExporter])
 
   // The call is native and survives a JS reload; the event stream does not.
   // Republishing the live state on every load is what stops a reload leaving
@@ -194,6 +203,7 @@ const Shell = (): React.JSX.Element => {
       platform: Platform.OS,
       voiceCall: isNativeVoiceCallAvailable(),
       connectorAuthorizationAcknowledgement: true,
+      fileExport: isNativeFileExportAvailable(),
     }))
   }, [appIcon, insets.bottom, nativeFormFactor, pendingPushPath, runScript])
   const sourceUri = bootRecovery.reloadNonce === 0
@@ -303,6 +313,10 @@ const Shell = (): React.JSX.Element => {
       return
     }
     receiveNativeLocale(msg)
+    if (isFileExportMessage(msg)) {
+      if (isNativeFileExportSource(event.nativeEvent.url, ADMIN_URL)) void fileExporter.receive(msg)
+      return
+    }
     if (msg.type === 'nessie:full-refresh') {
       bootRecovery.fullRefreshWebView()
       return
@@ -399,6 +413,7 @@ const Shell = (): React.JSX.Element => {
           }}
           onLoadEnd={() => { flushExternalAuthDelivery(); bootRecovery.noteLoadEnd() }}
           onLoadStart={(url) => {
+            fileExporter.retire()
             loadingUrl.current = url
             phoneBack.noteTransientMenu(false)
             dispatchScreenBar({ kind: 'document-start' })
