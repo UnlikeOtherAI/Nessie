@@ -182,6 +182,12 @@ admission and does not claim that commercial resource entitlement.
 
 ## Verification and its limits
 
+The manual [live driver](testing/site-agent-live.md) accepts a normal one-off
+login grant over a one-use loopback form, then drives the actual installation,
+current-page action and explicit teaching save. It records finite receipts and
+masked screenshots outside the worktree; live billing and sanitized-row readback
+remain the operator's separate checks.
+
 `test:site-agents` through Turbo covers real PostgreSQL publication transactions,
 source ownership, consumer-team provenance, session/role revocation, independent
 document fences, page-digest integrity, quotas and public bootstrap CORS. UOA,
