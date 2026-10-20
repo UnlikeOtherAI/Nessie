@@ -27,6 +27,8 @@ export const liveResponseReceipt = async (response) => {
   if (pathname === '/api/auth/debug-login/redeem') operation = 'login_code_redemption'
   else if (pathname.startsWith('/api/auth/')) return null
   else if (pathname === '/api/site-agent/pilot') operation = 'pilot'
+  else if (pathname === '/api/billing/capability') operation = 'billing_capability'
+  else if (pathname === '/api/billing/credits') operation = 'billing_credits'
   else operation = /^\/api\/site-agent\/embed\/[\da-f-]{36}\/(chat|page|procedures|config)$/.exec(pathname)?.[1]
   if (!operation) return null
   const receipt = { at: new Date().toISOString(), operation, method: response.request().method(), status: response.status() }

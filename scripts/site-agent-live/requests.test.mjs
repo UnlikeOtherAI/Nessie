@@ -76,3 +76,15 @@ test('site-agent receipts retain closed status and references while omitting mod
   }))
   assert.equal(malformed.receipt.reason, undefined)
 })
+
+test('billing diagnostics keep finite HTTP status and error code without financial or profile fields', async () => {
+  for (const path of ['/api/billing/capability', '/api/billing/credits']) {
+    const upstream = response(path, { data: { balance: 'PRIVATE_BALANCE', name: 'PRIVATE_PROFILE' },
+      error: { code: 'UOA_BILLING_UNAVAILABLE', message: 'PRIVATE_UPSTREAM_DETAILS' } })
+    upstream.status = () => 503
+    const projected = await liveResponseReceipt(upstream)
+    assert.equal(projected.receipt.status, 503)
+    assert.equal(projected.receipt.code, 'UOA_BILLING_UNAVAILABLE')
+    assert.equal(JSON.stringify(projected).includes('PRIVATE'), false)
+  }
+})

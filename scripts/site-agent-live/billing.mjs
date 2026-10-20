@@ -1,11 +1,12 @@
 const opaqueId = /^[A-Za-z0-9_.:-]{1,200}$/
 const isOpaqueId = (value) => typeof value === 'string' && opaqueId.test(value)
 const creditAmount = /^(?:0|[1-9]\d*)(?:\.\d+)?$/
+const fail = (code) => { throw Object.assign(new Error(code), { code }) }
 const timestamp = (value) => {
-  if (typeof value !== 'string' || !Number.isFinite(Date.parse(value))) throw new Error('BILLING_TIMESTAMP_INVALID')
+  if (typeof value !== 'string' || !Number.isFinite(Date.parse(value))) fail('BILLING_TIMESTAMP_INVALID')
   return new Date(value).toISOString()
 }
-const invalid = () => { throw new Error('BILLING_PROJECTION_INVALID') }
+const invalid = () => fail('BILLING_PROJECTION_INVALID')
 
 /** The UOA projection is read ephemerally; no profile, labels, funding data or raw body escapes. */
 export const projectCustomerBilling = (capability, credits, previousScope) => {
@@ -17,7 +18,7 @@ export const projectCustomerBilling = (capability, credits, previousScope) => {
     || subject.team_id !== scope.teamId || !isOpaqueId(credits.credit_account_id)
     || !Array.isArray(credits.recent_entries) || credits.recent_entries.length > 500) invalid()
   if (previousScope && ['userId', 'organisationId', 'teamId'].some((key) => scope[key] !== previousScope[key])) {
-    throw new Error('BILLING_SELECTED_TEAM_CHANGED')
+    fail('BILLING_SELECTED_TEAM_CHANGED')
   }
   const entries = []
   for (const entry of credits.recent_entries) {
@@ -47,12 +48,12 @@ export const readCustomerBillingThroughUi = async (page, origin, previousScope) 
   const credits = responseFor('/api/billing/credits')
   await page.goto(`${origin}/admin/billing`, { waitUntil: 'domcontentloaded' })
   const [capabilityResponse, creditsResponse] = await Promise.all([capability, credits])
-  if (capabilityResponse?.status() !== 200 || creditsResponse?.status() !== 200) throw new Error('BILLING_READ_REFUSED')
+  if (capabilityResponse?.status() !== 200 || creditsResponse?.status() !== 200) fail('BILLING_READ_REFUSED')
   return projectCustomerBilling((await capabilityResponse.json()).data, (await creditsResponse.json()).data, previousScope)
 }
 
 export const newCustomerDebits = (baseline, current) => {
-  if (baseline.creditAccountId !== current.creditAccountId) throw new Error('BILLING_ACCOUNT_CHANGED')
+  if (baseline.creditAccountId !== current.creditAccountId) fail('BILLING_ACCOUNT_CHANGED')
   const before = new Set(baseline.entries.map((entry) => entry.id))
   return current.entries.filter((entry) => !before.has(entry.id)
     && Date.parse(entry.occurredAt) >= Date.parse(baseline.generatedAt))
