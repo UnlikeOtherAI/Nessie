@@ -1,19 +1,18 @@
-import { startSiteAgent, type SiteAgentHandle, type SiteAgentSession } from './index.js'
+import { loadSiteAgentHost, type SiteAgentHostHandle } from './host.js'
 
 declare global {
   interface Window {
-    NessieSiteAgent?: SiteAgentHandle
-    /** Customer-owned, same-origin, CSRF-protected session bootstrap. */
-    NessieSiteAgentBootstrap?: (applicationId: string) => Promise<SiteAgentSession>
+    NessieSiteAgent?: SiteAgentHostHandle
   }
 }
 
 const script = document.currentScript
 if (script instanceof HTMLScriptElement && !window.NessieSiteAgent) {
-  const applicationId = script.dataset.applicationId
-  if (applicationId && window.NessieSiteAgentBootstrap) {
-    window.NessieSiteAgent = startSiteAgent({
-      session: () => window.NessieSiteAgentBootstrap!(applicationId),
+  const installationId = script.dataset.installation
+  const mount = script.dataset.mount ? document.getElementById(script.dataset.mount) : undefined
+  if (installationId && (!script.dataset.mount || mount)) {
+    window.NessieSiteAgent = loadSiteAgentHost({ installationId, apiOrigin: new URL(script.src).origin,
+      ...(mount ? { mount } : {}), launcher: script.dataset.launcher !== 'false' && !mount,
     })
   }
 }

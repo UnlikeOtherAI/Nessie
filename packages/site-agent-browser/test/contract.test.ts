@@ -1,28 +1,57 @@
 import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
 
-import { readCommand, readEnvelope, SITE_AGENT_PROTOCOL } from '../src/contract.js'
+import {
+  exactEmbedOrigin, readEmbedAction, readEmbedHello, readEmbedMessage, readEmbedReady, SITE_AGENT_EMBED_PROTOCOL,
+} from '../src/embed-contract.js'
 
-describe('the private site browser contract', () => {
-  it('admits only bounded observed-reference operations', () => {
-    assert.deepEqual(readCommand({ kind: 'inspect', limit: 20 }), { kind: 'inspect', limit: 20 })
-    assert.deepEqual(readCommand({ kind: 'fill', fields: [{ ref: 'r1-1', value: 'Draft' }] }), {
-      kind: 'fill', fields: [{ ref: 'r1-1', value: 'Draft' }],
-    })
-    assert.equal(readCommand({ kind: 'eval', code: 'alert(1)' }), null)
-    assert.equal(readCommand({ kind: 'click', selector: '#save' }), null)
-    assert.equal(readCommand({ kind: 'fill', fields: Array.from({ length: 11 }, () => ({ ref: 'r', value: '' })) }), null)
-    assert.equal(readCommand({ kind: 'inspect', limit: 201 }), null)
+const id = '82bef2fb-6ce3-425b-8f97-27ad14803ce6'
+const header = { protocol: SITE_AGENT_EMBED_PROTOCOL, channelId: id, instanceId: id, epoch: id, sequence: 1 }
+
+describe('the authenticated-frame page bridge grammar', () => {
+  it('accepts only exact source-bound hello/ready shapes with public identifiers', () => {
+    const hello = { protocol: SITE_AGENT_EMBED_PROTOCOL, type: 'connect', installationId: id,
+      instanceId: id, channelId: id }
+    assert.deepEqual(readEmbedHello(hello), hello)
+    assert.equal(readEmbedHello({ ...hello, token: 'AUTH_SENTINEL' }), null)
+    assert.equal(readEmbedHello({ ...hello, channelId: 'not-an-id' }), null)
+    const ready = { protocol: SITE_AGENT_EMBED_PROTOCOL, type: 'frame_ready', installationId: id }
+    assert.deepEqual(readEmbedReady(ready), ready)
+    assert.equal(readEmbedReady({ ...ready, sessionId: 'AUTH_SENTINEL' }), null)
   })
 
-  it('rejects malformed and oversized frames before dispatch', () => {
-    const frame = { protocol: SITE_AGENT_PROTOCOL, messageId: 'm', type: 'operation.execute',
-      connectionId: 'c', leaseEpoch: 1, documentId: 'd', sequence: 1, payload: { kind: 'inspect' } }
-    assert.deepEqual(readEnvelope(JSON.stringify(frame)), frame)
-    assert.equal(readEnvelope(JSON.stringify({ ...frame, leaseEpoch: -1 })), null)
-    assert.equal(readEnvelope(JSON.stringify({ ...frame, sequence: -1 })), null)
-    assert.equal(readEnvelope(JSON.stringify({ ...frame, protocol: 'other' })), null)
-    assert.equal(readEnvelope(JSON.stringify({ ...frame, payload: 'x'.repeat(70_000) })), null)
-    assert.equal(readEnvelope('{broken'), null)
+  it('allows bounded observed-reference actions and refuses selectors, script, API and credential keys', () => {
+    for (const [name, args] of [
+      ['page_click', { ref: 'r1-1' }], ['page_fill', { fields: [{ ref: 'r1', value: 'Draft' }] }],
+      ['page_select', { ref: 'r2', value: 'later' }], ['page_inspect', {}], ['page_back', {}],
+      ['help_show', { mode: 'help' }], ['page_scroll', { direction: 'down', amount: 200 }],
+    ] as const) assert.ok(readEmbedAction(name, args))
+    for (const [name, args] of [
+      ['eval', { code: 'document.cookie' }], ['page_click', { selector: '#save' }],
+      ['page_click', { ref: 'r1', bearer: 'AUTH_SENTINEL' }], ['api', { path: '/admin' }],
+      ['page_fill', { fields: [{ ref: 'r1', value: 'draft', secret: 'AUTH_SENTINEL' }] }],
+      ['page_fill', { fields: Array.from({ length: 11 }, () => ({ ref: 'r1', value: '' })) }],
+      ['page_inspect', { limit: 201 }], ['page_scroll', { direction: 'down', amount: 0 }],
+    ]) assert.equal(readEmbedAction(name, args), null)
+  })
+
+  it('refuses unknown protocol, extra/private fields, malformed sequences and oversized frames', () => {
+    const message = { ...header, type: 'execute', requestId: id, name: 'page_click', args: { ref: 'r1' } }
+    assert.deepEqual(readEmbedMessage(message), message)
+    for (const invalid of [
+      { ...message, protocol: 'other' }, { ...message, sequence: -1 }, { ...message, sequence: 1.5 },
+      { ...message, token: 'AUTH_SENTINEL' }, { ...message, args: { selector: '#save' } },
+      { ...header, type: 'result', requestId: id, result: { status: 'observed', value: 'x'.repeat(100_000) } },
+      { ...header, type: 'result', requestId: id, result: { status: 'observed', cookie: 'AUTH_SENTINEL' } },
+    ]) assert.equal(readEmbedMessage(invalid), null)
+  })
+
+  it('allows only exact secure origins and explicit loopback development origins', () => {
+    assert.equal(exactEmbedOrigin('https://app.example.test', false), 'https://app.example.test')
+    assert.equal(exactEmbedOrigin('http://127.0.0.1:5500', true), 'http://127.0.0.1:5500')
+    for (const origin of ['*', 'null', 'https://app.example.test/path', 'https://user:secret@app.example.test',
+      'https://app.example.test?token=secret', 'http://app.example.test', 'http://127.0.0.1:5500']) {
+      assert.throws(() => exactEmbedOrigin(origin, false))
+    }
   })
 })

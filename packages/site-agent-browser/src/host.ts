@@ -1,0 +1,200 @@
+import { isRecord, type SiteAgentResult } from './contract.js'
+import {
+  embedBytesFit, exactEmbedOrigin, isEmbedId, readEmbedMessage, readEmbedReady, SITE_AGENT_EMBED_PROTOCOL,
+  type EmbedMessage, type EmbedPage,
+} from './embed-contract.js'
+import { siteAgentHostRoots, watchSiteAgentPage } from './host-page.js'
+import { createSiteAgentShell } from './host-shell.js'
+import { createPageTools } from './page-tools.js'
+import { registerPageWebMcp } from './webmcp.js'
+
+export type SiteAgentHostOptions = {
+  installationId: string; apiOrigin: string; document?: Document
+  mount?: HTMLElement; launcher?: boolean; open?: boolean
+  routeTemplate?: () => string | null; roots?: () => readonly Element[]
+  showHelp?: (mode: 'help' | 'chat') => void; back?: () => void
+  beforeInspect?: () => Promise<void>; beforeAction?: () => Promise<void>
+  onState?: (state: 'loading' | 'waiting' | 'ready' | 'closed' | 'refused' | 'disposed') => void
+}
+export type SiteAgentHostHandle = {
+  open: () => void; close: () => void; dispose: () => void; notifyRoute: () => void
+  readonly frame: HTMLIFrameElement | null; ready: Promise<boolean>
+}
+type Bootstrap = { installationPublicId: string; hostOrigin: string; frameOrigin: string; framePath: string }
+
+const bootstrap = async (
+  options: SiteAgentHostOptions, document: Document, signal: AbortSignal,
+): Promise<Bootstrap> => {
+  const local = ['localhost', '127.0.0.1', '[::1]'].includes(document.location.hostname)
+  const apiOrigin = exactEmbedOrigin(options.apiOrigin, local)
+  if (!isEmbedId(options.installationId) || document.location.origin === 'null') throw new Error('invalid_installation')
+  const response = await fetch(`${apiOrigin}/api/site-agent/installations/${options.installationId}/bootstrap`
+    + `?origin=${encodeURIComponent(document.location.origin)}`, {
+    credentials: 'omit', mode: 'cors', redirect: 'error', signal,
+  })
+  if (!response.ok) throw new Error('installation_refused')
+  const envelope: unknown = await response.json()
+  const value = isRecord(envelope) ? envelope.data : null
+  if (!isRecord(value) || Object.keys(value).some((key) =>
+    !['installationPublicId', 'hostOrigin', 'frameOrigin', 'framePath'].includes(key))
+    || value.installationPublicId !== options.installationId || value.hostOrigin !== document.location.origin
+    || typeof value.frameOrigin !== 'string' || typeof value.framePath !== 'string'
+    || value.framePath !== `/site-agent/embed/${options.installationId}`) throw new Error('installation_refused')
+  return { installationPublicId: options.installationId, hostOrigin: document.location.origin,
+    frameOrigin: exactEmbedOrigin(value.frameOrigin, local), framePath: value.framePath }
+}
+
+/** A self-contained host SDK. Its only network request is a credential-free public installation bootstrap. */
+export const loadSiteAgentHost = (options: SiteAgentHostOptions): SiteAgentHostHandle => {
+  const document = options.document ?? globalThis.document
+  const window = document.defaultView!
+  const lifetime = new AbortController()
+  const instanceId = crypto.randomUUID()
+  let epoch = crypto.randomUUID()
+  let disposed = false
+  let opened = options.open ?? Boolean(options.mount)
+  let frame: HTMLIFrameElement | null = null
+  let configuration: Bootstrap | null = null
+  let port: MessagePort | null = null
+  let channelId = ''
+  let sequence = 0
+  let received = 0
+  let work = Promise.resolve()
+  let nativeDispose: (() => void) | null = null
+  let resolveReady!: (ready: boolean) => void
+  const ready = new Promise<boolean>((resolve) => { resolveReady = resolve })
+  const active = new Map<string, AbortController>()
+  const route = () => options.routeTemplate ? options.routeTemplate() : '/'
+  const roots = () => route() ? (options.roots?.() ?? siteAgentHostRoots(document)) : []
+  const metadata = (): EmbedPage => ({ instanceId, epoch, routeTemplate: route() ?? '/',
+    title: document.title.slice(0, 200) })
+  const send = (payload: Record<string, unknown>) => {
+    if (!port || disposed) return
+    const message = { protocol: SITE_AGENT_EMBED_PROTOCOL, channelId, instanceId, epoch,
+      sequence: ++sequence, ...payload }
+    if (embedBytesFit(message)) port.postMessage(message)
+    else if (payload.type === 'result') port.postMessage({ ...message,
+      result: { status: 'outcome_unknown', error: 'result_too_large' } })
+  }
+  const retire = () => {
+    for (const controller of active.values()) controller.abort()
+    active.clear()
+    tools.invalidate()
+    epoch = crypto.randomUUID()
+    const page = metadata()
+    send({ type: 'changed', routeTemplate: page.routeTemplate, title: page.title })
+  }
+  const disconnect = () => {
+    for (const controller of active.values()) controller.abort()
+    active.clear()
+    tools.invalidate()
+    send({ type: 'closed' })
+    port?.close(); port = null; channelId = ''; received = 0; sequence = 0
+  }
+  const open = () => {
+    if (disposed) return
+    opened = true; shell.open()
+    if (frame && configuration && frame.getAttribute('src') === 'about:blank') frame.src = frameUrl(configuration)
+  }
+  const close = () => {
+    if (disposed) return
+    opened = false; disconnect(); shell.close()
+    if (frame) frame.src = 'about:blank'
+    options.onState?.('closed')
+  }
+  const shell = createSiteAgentShell(document, { ...options, onOpen: open, onClose: close })
+  const tools = createPageTools({ document, epoch: () => epoch, roots,
+    showHelp: options.showHelp ?? ((mode) => { if (mode === 'chat') open() }),
+    back: options.back ?? (() => window.history.back()), beforeAction: options.beforeAction,
+  })
+  const stopWatching = watchSiteAgentPage(document, roots, retire)
+  const frameUrl = (config: Bootstrap) => `${config.frameOrigin}${config.framePath}`
+    + `?hostOrigin=${encodeURIComponent(config.hostOrigin)}`
+  const result = (request: Extract<EmbedMessage, { type: 'inspect' | 'execute' }>, value: SiteAgentResult) => {
+    if (request.channelId === channelId && request.epoch === epoch) {
+      send({ type: 'result', requestId: request.requestId, result: value })
+    }
+  }
+  const receive = (event: MessageEvent<unknown>) => {
+    const message = readEmbedMessage(event.data)
+    if (!message || message.channelId !== channelId || message.instanceId !== instanceId
+      || message.sequence <= received) { disconnect(); return }
+    received = message.sequence
+    if (message.type === 'accepted' && message.epoch === epoch) {
+      resolveReady(true); options.onState?.('ready'); return
+    }
+    if (message.type === 'cancel') { active.get(message.requestId)?.abort(); return }
+    if (message.type !== 'inspect' && message.type !== 'execute') { disconnect(); return }
+    if (message.epoch !== epoch || !opened || !route()) {
+      send({ type: 'result', requestId: message.requestId, result: { status: 'failed', error: 'stale_page' } }); return
+    }
+    if (active.size >= 8 || active.has(message.requestId)) {
+      result(message, { status: 'failed', error: 'busy' }); return
+    }
+    const controller = new AbortController()
+    active.set(message.requestId, controller)
+    work = work.then(async () => {
+      if (controller.signal.aborted || message.epoch !== epoch || !port) return
+      const value = await shell.uncover(async () => {
+        if (message.type === 'inspect') {
+          await options.beforeInspect?.()
+          if (controller.signal.aborted || message.epoch !== epoch) return { status: 'failed', error: 'stale_page' } as const
+          const observed = await tools.inspect(controller.signal)
+          if (observed.status === 'observed' && isRecord(observed.value)) {
+            // Never export the host URL, even its origin: tenancy can be encoded in a subdomain.
+            const snapshot = { ...observed.value }
+            delete snapshot.url
+            return { status: 'observed', value: { ...snapshot, ...metadata() } } as const
+          }
+          return observed
+        }
+        return tools.execute(message.name, message.args, controller.signal)
+      })
+      result(message, value)
+    }).catch(() => { result(message, { status: 'outcome_unknown', error: 'page_changed' }) })
+      .finally(() => { active.delete(message.requestId) })
+  }
+  const connect = (event: MessageEvent<unknown>) => {
+    const hello = readEmbedReady(event.data)
+    if (disposed || !opened || !configuration || event.source !== frame?.contentWindow
+      || event.origin !== configuration.frameOrigin || !hello || hello.installationId !== options.installationId
+      || event.ports.length > 0) return
+    if (port) disconnect()
+    const channel = new MessageChannel()
+    channelId = crypto.randomUUID(); sequence = 0; received = 0
+    port = channel.port1
+    port.addEventListener('message', receive)
+    port.addEventListener('messageerror', disconnect)
+    port.start()
+    frame.contentWindow!.postMessage({ protocol: SITE_AGENT_EMBED_PROTOCOL, type: 'connect',
+      installationId: options.installationId, instanceId, channelId }, configuration.frameOrigin, [channel.port2])
+    const page = metadata()
+    send({ type: 'ready', routeTemplate: page.routeTemplate, title: page.title })
+  }
+  window.addEventListener('message', connect)
+  const dispose = () => {
+    if (disposed) return
+    disconnect(); disposed = true; lifetime.abort(); stopWatching(); nativeDispose?.(); tools.dispose()
+    window.removeEventListener('message', connect)
+    frame?.remove(); frame = null; shell.remove(); resolveReady(false); options.onState?.('disposed')
+  }
+  options.onState?.('loading')
+  void bootstrap(options, document, lifetime.signal).then(async (config) => {
+    if (disposed) return
+    configuration = config
+    frame = document.createElement('iframe')
+    frame.title = 'Nessie'; frame.referrerPolicy = 'no-referrer'
+    frame.setAttribute('sandbox', 'allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox')
+    frame.src = opened ? frameUrl(config) : 'about:blank'
+    shell.mountFrame(frame)
+    if (opened) shell.open()
+    options.onState?.('waiting')
+    const stopNative = await registerPageWebMcp(document, tools)
+    if (disposed) stopNative(); else nativeDispose = stopNative
+  }).catch(() => {
+    if (disposed) return
+    disconnect(); frame?.remove(); frame = null; shell.unavailable(); resolveReady(false)
+    options.onState?.('refused')
+  })
+  return { open, close, dispose, notifyRoute: retire, get frame() { return frame }, ready }
+}
