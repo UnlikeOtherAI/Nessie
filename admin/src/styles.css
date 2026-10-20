@@ -5744,9 +5744,17 @@ select.admin-input.admin-input-compact {
   border: 1px solid transparent;
 }
 
-/* Shared actions keep the same visual language on touch devices, with a
+/* Shared controls keep the same visual language on touch devices, with a
    target large enough to activate without overlapping adjacent controls. */
 @media (pointer: coarse) {
+  input.admin-input:not([type='color']),
+  input.admin-input.admin-input-compact:not([type='color']),
+  select.admin-input,
+  select.admin-input.admin-input-compact {
+    height: 44px;
+    min-height: 44px;
+  }
+
   .admin-table-frame {
     --table-row-open-target: 44px;
   }
