@@ -256,7 +256,7 @@ export const createVoiceToolCatalog = (): ToolCatalog => new ToolCatalog(
     capabilityLabel: name === 'pa_send' ? 'Longer work'
       : name === 'web_search' ? 'Live research' : 'Conversation',
     capabilityBrief: name === 'pa_send'
-      ? 'Hand multi-step requests to the typed Personal Assistant, with its full authorized tool catalog.'
+      ? 'Hand multi-step requests to this agent in the current conversation, with its authorized tool catalog.'
       : name === 'web_search' ? 'Search current public information during this call.'
         : 'Read earlier turns of this conversation.',
     descriptor: { toolName: name, description: String(tool.declaration['description']),

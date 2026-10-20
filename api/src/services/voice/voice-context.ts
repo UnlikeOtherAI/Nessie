@@ -82,6 +82,11 @@ export const resolveVoiceName = (
 export const buildVoiceSystemInstruction = (input: {
   agentName: string
   agentSystemPrompt: string | null
+  agentKind?: 'personal_assistant' | 'shared'
+  agentVisibility?: 'private' | 'team'
+  agentSystemManaged?: boolean
+  conversationType?: 'dm' | 'standard'
+  conversationVisibility?: string
   /** The agent's per-agent speaking style, or null when it has none. */
   agentSpeakingStyle?: string | null
   toolNames: string[]
@@ -94,7 +99,7 @@ export const buildVoiceSystemInstruction = (input: {
     AGENT_IDENTIFIER_PRESENTATION_INSTRUCTION,
     'Effort guidance is advisory. Continue the authorized conversation and tools until the request is complete; '
       + 'never refuse a tool or end the call because of a duration or tool-count target.',
-    `You are ${input.agentName}, speaking with ${input.userDisplayName ?? 'the person you assist'} on a live phone call.`,
+    `You are ${input.agentName}, speaking with ${input.userDisplayName ?? 'the person you assist'} on a live voice call.`,
     'You are talking, not writing. Lead with the answer in one or two spoken sentences, then stop.',
     'Never read markdown, punctuation marks, URLs, or identifiers aloud unless you are asked for them exactly.',
     'Speak the language the person speaks.',
@@ -111,7 +116,12 @@ export const buildVoiceSystemInstruction = (input: {
     `The tools currently loaded on this call are: ${input.toolNames.join(', ')}.`,
     'Use the loaded tools or discover available operations through tool_catalog. Never invent capabilities.',
     NESSIE_CONCEPTS,
-    buildProductAccess({ agent: { agentKind: 'personal_assistant' }, conversation: { type: 'dm' }, catalog }),
+    buildProductAccess({
+      agent: { agentKind: input.agentKind ?? 'personal_assistant',
+        visibility: input.agentVisibility, systemManaged: input.agentSystemManaged },
+      conversation: { type: input.conversationType ?? 'dm',
+        visibility: input.conversationVisibility }, catalog,
+    }),
     ...(catalog.hasOperation('pa_send') ? [
       'These flags describe direct access on this call. Use pa_send for work in your typed conversation; '
         + 'that run checks its own access. Report completion only after its result.',

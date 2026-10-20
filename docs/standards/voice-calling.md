@@ -1,4 +1,4 @@
-# Calling the Personal Assistant (Gemini Live voice)
+# Calling agents with voice
 
 Authoritative standard, moved verbatim out of
 the former `CLAUDE.md` so it is read when the work touches this area
@@ -7,10 +7,14 @@ summary and points here; **this file is the rule**.
 
 
 The channel header's call button is **one control** whose behaviour follows the
-channel kind: in the `personal_assistant` DM it starts a live voice call with
-the assistant; everywhere else it keeps minting provider-linked meetings
-(below). Structural, never a reading of content, and never a second phone
-glyph. Spec and phasing:
+conversation target: in an agent conversation or agent DM it starts a live
+voice call with that agent; a shared room's General thread keeps its
+provider-linked meeting. The target is an agent and thread pair admitted
+through the selected team's conversation access rules and current binding;
+the client cannot name a different thread after minting. The Personal
+Assistant's existing no-target route remains valid, including native calls.
+Structural, never a reading of content, and never a second phone glyph.
+Spec and phasing:
 [docs/plans/2026-09-02-gemini-voice-calling/overview.md](../plans/2026-09-02-gemini-voice-calling/overview.md).
 
 Browser installation references, usage queues and transcripts belong to their
@@ -113,8 +117,10 @@ focused gate, immutable migration and verification limits.
   because an unknown name fails Gemini's `setup`. The style reaches the typed
   system prompt and `setup.systemInstruction` through one
   `buildSpeakingStyleBlock`, at the same trust tier as the system prompt —
-  it is agent configuration, not conversation. Today's call target is always
-  the `systemManaged` PA, so its own call still uses the deployment voice.
+  it is agent configuration, not conversation. Browser calls use the agent
+  selected by the authorized conversation; the native handoff still calls the
+  Personal Assistant. Provider selection beyond the current Gemini Live
+  broker is tracked in the [telephone voice plan](../plans/2026-10-20-agent-telephone-voice.md).
 - **The call record is one message in the assistant's voice.** A `user`-role
   record would structurally wake the PA (`resolvePersonalAssistantDecisions`
   replies to every human turn in a PA DM) and one message role cannot carry two

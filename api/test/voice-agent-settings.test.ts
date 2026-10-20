@@ -8,6 +8,7 @@ import {
   buildSpeakingStyleBlock,
   DEFAULT_VOICE_NAME,
   GEMINI_LIVE_VOICES,
+  StartVoiceSessionRequestSchema,
 } from '@nessie/schemas'
 
 import {
@@ -35,6 +36,26 @@ test('voice receives product concepts and its own direct access, with an explici
   assert.match(instruction, /Use pa_send for work in your typed conversation/)
   assert.doesNotMatch(instruction, /That is the complete list/)
   assert.equal(instruction.split(AGENT_IDENTIFIER_PRESENTATION_INSTRUCTION).length - 1, 1)
+})
+
+test('a selected agent call requires one agent and conversation pair', () => {
+  const installationId = '7a7cc28a-6ed9-40d1-87e4-aa254d6458e6'
+  const agentId = '34543fb5-1edb-4c97-b2a2-2c13c4bc4a2f'
+  const threadId = 'f9511d3d-81e1-4c22-acd2-a3c90213e35b'
+  assert.equal(StartVoiceSessionRequestSchema.safeParse({ installationId }).success, true)
+  assert.equal(StartVoiceSessionRequestSchema.safeParse({ installationId, agentId, threadId }).success, true)
+  assert.equal(StartVoiceSessionRequestSchema.safeParse({ installationId, agentId }).success, false)
+  assert.equal(StartVoiceSessionRequestSchema.safeParse({ installationId, threadId }).success, false)
+})
+
+test('a shared agent call describes its actual conversation authority', () => {
+  const instruction = buildVoiceSystemInstruction({
+    agentName: 'Ada', agentKind: 'shared', agentVisibility: 'team',
+    conversationType: 'standard', conversationVisibility: 'private',
+    agentSystemPrompt: null, toolNames: voiceToolNames(), userDisplayName: 'Ondrej',
+  })
+  assert.match(instruction, /agent=team \(shared agent\); conversation=private room/)
+  assert.doesNotMatch(instruction, /agent=personal assistant/)
 })
 
 test('an agent with no voice falls back to the deployment default', () => {

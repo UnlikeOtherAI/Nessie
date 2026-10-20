@@ -125,8 +125,13 @@ export type VoiceInstallationRecord = z.infer<typeof VoiceInstallationRecordSche
 export const StartVoiceSessionRequestSchema = z
   .object({
     installationId: z.string().uuid(),
+    agentId: z.string().uuid().optional(),
+    threadId: z.string().uuid().optional(),
   })
   .strict()
+  .refine((value) => Boolean(value.agentId) === Boolean(value.threadId), {
+    message: 'Agent and conversation must be selected together.',
+  })
 export type StartVoiceSessionRequest = z.infer<typeof StartVoiceSessionRequestSchema>
 
 /**

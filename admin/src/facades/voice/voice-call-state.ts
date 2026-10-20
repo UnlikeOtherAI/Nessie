@@ -29,7 +29,7 @@ export const IDLE_STATE: VoiceCallState = {
 }
 
 export type VoiceCall = {
-  start: () => Promise<void>
+  start: (target?: { agentId: string; threadId: string }) => Promise<void>
   end: () => Promise<void>
   setMuted: (muted: boolean) => void
   getState: () => VoiceCallState
