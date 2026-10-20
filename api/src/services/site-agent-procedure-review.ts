@@ -23,7 +23,7 @@ const PageSchema = z.object({
   toolNames: z.array(z.string().min(1).max(120)).max(100),
   evidence: z.object({
     title: z.string().min(1).max(240).refine((value) => value.trim().length > 0),
-    text: z.string().min(1).max(12_000).refine((value) => value.trim().length > 0),
+    text: z.string().min(1).max(20_000).refine((value) => value.trim().length > 0),
     tools: z.array(z.object({
       name: z.string().min(1).max(120), description: z.string().max(1_000),
     }).strict()).max(100),
