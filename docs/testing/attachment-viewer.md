@@ -6,6 +6,10 @@ Chat, ticket comments, received mail and Clients file cards use
 a received file; the pill beside its message is the in-context doorway. Its
 header keeps Download and Close visible while the content scrolls.
 
+Touching the message body opens its Reply/reaction controls. File pills and
+other interactive controls own their taps instead; opening a file clears any
+already-open message toolbar before showing the viewer.
+
 The same overlay selects an inert text/code preview, PDF.js canvas, image, or
 native browser audio/video controls. HTML and SVG are displayed as escaped text;
 they never become an iframe or executable document. Code/data MIME types and

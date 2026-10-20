@@ -69,6 +69,8 @@ Screen bars share the `@nessie/screen-bar` descriptor across web and native
 renderers; read [the native shell contract](docs/navigation/native-shell.md)
 before changing their data, publishers, actions or layout.
 
+Received file pills use the [shared attachment viewer](docs/testing/attachment-viewer.md); authenticated native file export follows the capability and byte-transfer contract in [native shell file export](docs/navigation/native-shell.md#file-export).
+
 ## Workflow
 
 - Worktrees are mandatory. The main project checkout always stays on `main`; never edit it directly. Every task — and every parallel agent/CLI — works in its own git worktree under `.worktrees/` (gitignored), on a task-specific branch. Never reset, clean, or discard another worktree's or agent's work.
