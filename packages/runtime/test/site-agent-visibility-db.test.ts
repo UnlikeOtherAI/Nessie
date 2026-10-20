@@ -45,7 +45,7 @@ databaseTest('installation agents remain outside ordinary owner, admin and membe
     await prisma.agentBinding.create({ data: { agentId: id, channelId: channel.id } })
     await prisma.knowledgeSpace.create({ data: { name: `Agent home ${index}`, organizationId,
       projectId: project.id, teamId: team.id, ownerAgentId: id, createdBy: users[0]!.id,
-      visibility: 'organization' } })
+      visibility: 'private' } })
     if (index) await prisma.siteAgentInstallation.create({ data: { organizationId, teamId: team.id,
       agentId: id, name: `Site ${index}`, frontendOrigin: `https://site-${index}.example.test` } })
   }
@@ -68,7 +68,8 @@ databaseTest('installation agents remain outside ordinary owner, admin and membe
       assert.equal(viewerSatisfiesBasis([{ scopeType: 'agent', scopeId: ordinaryId }], viewer), true)
       const homes = await prisma.knowledgeSpace.findMany({ where: visibleKnowledgeSpaceWhere(readScope),
         select: { ownerAgentId: true } })
-      assert.deepEqual(homes.map((home) => home.ownerAgentId), [ordinaryId])
+      assert.deepEqual(homes.map((home) => home.ownerAgentId), [ordinaryId],
+        'a private agent home derives its audience from its ordinary agent, not stored space visibility')
       for (const agentId of installationIds) {
         assert.equal(await isAgentVisibleToUser(prisma, { ...readScope, agentId }), false)
         assert.equal(await isAgentAccessibleToActor(prisma, actor, agentId, proof), false)
