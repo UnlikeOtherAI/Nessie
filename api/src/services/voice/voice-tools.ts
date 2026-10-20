@@ -45,12 +45,18 @@ const truncateForVoice = (text: string): string =>
     ? text
     : `${text.slice(0, VOICE_RESULT_MAX_CHARS)}\n[…truncated for a spoken answer]`
 
+const canonicalArguments = (value: unknown): unknown => {
+  if (Array.isArray(value)) return value.map(canonicalArguments)
+  if (value && typeof value === 'object') {
+    return Object.fromEntries(Object.entries(value).sort(([left], [right]) =>
+      left < right ? -1 : left > right ? 1 : 0)
+      .map(([key, nested]) => [key, canonicalArguments(nested)]))
+  }
+  return value
+}
+
 export const hashToolArguments = (args: Record<string, unknown>): string =>
-  // Key order from JSON.stringify is insertion order, which a retry preserves;
-  // sorting makes the hash depend on the arguments rather than their spelling.
-  createHash('sha256')
-    .update(JSON.stringify(args, Object.keys(args).sort()))
-    .digest('hex')
+  createHash('sha256').update(JSON.stringify(canonicalArguments(args))).digest('hex')
 
 export type VoiceToolContext = {
   providerCallId?: string
@@ -378,7 +384,7 @@ export const runVoiceToolCall = async (
           providerCallId: input.providerCallId },
       } })
       if (prior) {
-        if (prior.argumentsHash !== argumentsHash) throw new VoiceSessionError(
+        if (prior.toolName !== input.name || prior.argumentsHash !== argumentsHash) throw new VoiceSessionError(
           'VOICE_TOOL_CALL_MISMATCH', 'That call id was already used with different arguments.', 409)
         return { result: (prior.result ?? {}) as Record<string, unknown>, replayed: true,
           catalog: await voiceSessionCatalog(tx, input.session.id) }
@@ -403,47 +409,47 @@ export const runVoiceToolCall = async (
         sequence: session.toolCallCount + 1 } }
     })
   }
-  const existing = await prisma.voiceToolCall.findUnique({
-    where: {
-      voiceSessionId_providerCallId: {
-        voiceSessionId: input.session.id,
-        providerCallId: input.providerCallId,
-      },
-    },
-  })
-  if (existing) {
-    if (existing.argumentsHash !== argumentsHash) {
-      throw new VoiceSessionError(
-        'VOICE_TOOL_CALL_MISMATCH',
-        'That call id was already used with different arguments.',
-        409,
-      )
+  // Claim the provider call before invoking anything with effects. A retry
+  // finding a null result cannot know whether the first invocation acted; it
+  // must wait for that invocation or report uncertainty, never run it again.
+  const claim = await prisma.$transaction(async (tx) => {
+    await tx.$queryRaw`SELECT id FROM voice_sessions WHERE id = ${input.session.id}::uuid FOR UPDATE`
+    const prior = await tx.voiceToolCall.findUnique({ where: {
+      voiceSessionId_providerCallId: { voiceSessionId: input.session.id,
+        providerCallId: input.providerCallId },
+    } })
+    if (prior) {
+      if (prior.toolName !== input.name || prior.argumentsHash !== argumentsHash) throw new VoiceSessionError(
+        'VOICE_TOOL_CALL_MISMATCH', 'That call id was already used with different arguments.', 409)
+      if (prior.result === null) throw new VoiceSessionError(
+        'VOICE_TOOL_CALL_PENDING', 'This tool call is still being resolved.', 409)
+      return { replayed: true as const, result: prior.result as Record<string, unknown> }
     }
-    return { result: (existing.result ?? {}) as Record<string, unknown>, replayed: true }
-  }
+    const session = await tx.voiceSession.findUniqueOrThrow({ where: { id: input.session.id },
+      select: { status: true } })
+    if (session.status !== 'active') throw new VoiceSessionError(
+      'VOICE_SESSION_ENDED', 'This call has ended.', 409)
+    const catalog = await voiceCatalogForSession(tx, input.session.id)
+    if (!catalog.isActive(input.name)) throw new VoiceSessionError(
+      'VOICE_TOOL_NOT_LOADED', 'Open and load this operation first.', 409)
+    await tx.voiceToolCall.create({ data: {
+      voiceSessionId: input.session.id,
+      providerCallId: input.providerCallId,
+      toolName: input.name,
+      argumentsHash,
+    } })
+    await tx.voiceSession.update({ where: { id: input.session.id },
+      data: { toolCallCount: { increment: 1 } } })
+    return { replayed: false as const }
+  })
+  if (claim.replayed) return { result: claim.result, replayed: true }
 
-  const catalog = await voiceCatalogForSession(prisma, input.session.id)
-  if (!catalog.isActive(input.name)) {
-    throw new VoiceSessionError('VOICE_TOOL_NOT_LOADED', 'Open and load this operation first.', 409)
-  }
-  const result = await runVoiceTool(input.name, input.args, { ...input.context, providerCallId: input.providerCallId })
-
-  await prisma.$transaction([
-    prisma.voiceToolCall.create({
-      data: {
-        voiceSessionId: input.session.id,
-        providerCallId: input.providerCallId,
-        toolName: input.name,
-        argumentsHash,
-        // Prisma's JSON input type does not accept a bare index signature.
-        result: result as Prisma.InputJsonValue,
-      },
-    }),
-    prisma.voiceSession.update({
-      where: { id: input.session.id },
-      data: { toolCallCount: { increment: 1 } },
-    }),
-  ])
-
+  // A known tool error is also a completed result, so a retry sees the same
+  // outcome. A process loss or unknown failure leaves the claim unresolved.
+  const result = await runVoiceTool(input.name, input.args,
+    { ...input.context, providerCallId: input.providerCallId })
+  await prisma.voiceToolCall.update({ where: { voiceSessionId_providerCallId: {
+    voiceSessionId: input.session.id, providerCallId: input.providerCallId,
+  } }, data: { result: result as Prisma.InputJsonValue } })
   return { result, replayed: false }
 }

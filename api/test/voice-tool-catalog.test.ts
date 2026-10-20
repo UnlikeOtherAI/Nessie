@@ -1,10 +1,11 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
-import { createVoiceToolCatalog, runVoiceToolCall, voiceSessionCatalog } from '../src/services/voice/voice-tools.js'
+import { createVoiceToolCatalog, hashToolArguments, runVoiceToolCall,
+  voiceSessionCatalog } from '../src/services/voice/voice-tools.js'
 import { buildSetupPayload } from '../../admin/src/facades/voice/gemini-live-protocol.js'
 
-const fake = () => {
+const fake = (holdResult?: Promise<void>) => {
   const rows: Array<{ id: string; providerCallId: string; toolName: string;
     argumentsHash: string; result: unknown }> = []
   const session = { id: 'session-1', maxToolCalls: 12, toolCallCount: 0, status: 'active' }
@@ -13,7 +14,19 @@ const fake = () => {
     voiceToolCall: {
       findUnique: async ({ where }: { where: { voiceSessionId_providerCallId: { providerCallId: string } } }) =>
         rows.find((row) => row.providerCallId === where.voiceSessionId_providerCallId.providerCallId) ?? null,
-      create: async ({ data }: { data: typeof rows[number] }) => { rows.push(data); return data },
+      create: async ({ data }: { data: typeof rows[number] }) => {
+        const row = { ...data, result: data.result ?? null }
+        rows.push(row)
+        return row
+      },
+      update: async ({ where, data }: { where: { voiceSessionId_providerCallId: { providerCallId: string } };
+        data: { result: unknown } }) => {
+        await holdResult
+        const row = rows.find((item) => item.providerCallId === where.voiceSessionId_providerCallId.providerCallId)
+        if (!row) throw new Error('Missing claimed call')
+        row.result = data.result
+        return row
+      },
     },
     voiceSession: {
       findUniqueOrThrow: async () => session,
@@ -64,6 +77,36 @@ test('voice setup and reconnect declarations use the same selected catalog state
     { action: 'release', operationIds: ['web_search'] })
   assert.deepEqual(released.catalog?.functionDeclarations.map((item) => item['name']),
     ['tool_catalog', 'pa_send', 'system_tool_feedback'])
+})
+
+test('voice call hashes include nested arguments in a stable order', () => {
+  assert.equal(hashToolArguments({ options: { z: 1, a: ['x', { q: true }] }, other: 2 }),
+    hashToolArguments({ other: 2, options: { a: ['x', { q: true }], z: 1 } }))
+  assert.notEqual(hashToolArguments({ options: { z: 1 } }),
+    hashToolArguments({ options: { z: 2 } }))
+})
+
+test('a concurrent retry cannot execute an unresolved voice tool call', async () => {
+  let releaseResult: (() => void) | undefined
+  const holdResult = new Promise<void>((resolve) => { releaseResult = resolve })
+  const { call, rows, session } = fake(holdResult)
+  await call('load-1', 'tool_catalog', { action: 'load', operationIds: ['pa_send'] })
+  const first = call('send-1', 'pa_send', { text: 'check' })
+  // Wait until the first invocation has committed its claim and reached the
+  // result write. The fake holds that write so a retry sees the pending row.
+  for (let attempt = 0; attempt < 20 && !rows.some((row) => row.providerCallId === 'send-1'); attempt += 1) {
+    await new Promise((resolve) => setImmediate(resolve))
+  }
+  await assert.rejects(() => call('send-1', 'pa_send', { text: 'check' }),
+    /still being resolved/)
+  assert.equal(session.toolCallCount, 2)
+  releaseResult?.()
+  const completed = await first
+  const replay = await call('send-1', 'pa_send', { text: 'check' })
+  assert.equal(replay.replayed, true)
+  assert.deepEqual(replay.result, completed.result)
+  await assert.rejects(() => call('send-1', 'conversation_history', { text: 'check' }),
+    /already used with different arguments/)
 })
 
 test('a repeated catalog call replays its result without charging a second call', async () => {

@@ -165,6 +165,12 @@ focused gate, immutable migration and verification limits.
   Gemini's `parameters` use its supported Schema fields, so JSON Schema
   `additionalProperties` is removed at this transport boundary
   ([FunctionDeclaration and Schema](https://ai.google.dev/api/generate-content#FunctionDeclaration)).
+- **Claim a model tool call before its effect.** The provider call ID, tool
+  name and recursively canonical argument hash identify one invocation.
+  Catalog transitions and other tool claims serialize on the voice session
+  row. A retry replays a completed result; an unresolved claim reports that
+  its outcome is pending and never executes the effect a second time. This
+  remains true if the original process dies between the effect and receipt.
 - **The post-commit work of a message is one service, not one route's tail.**
   A message row on its own does nothing; `deliverCreatedMessage`
   (`api/src/services/message-delivery.ts`) is what wakes the agent, pushes to
