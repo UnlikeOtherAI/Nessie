@@ -11,6 +11,8 @@ export type SiteAgentFrameTransport = {
   execute: (name: string, args: unknown, signal?: AbortSignal) => Promise<SiteAgentResult>
   subscribeEpoch: (listener: (page: EmbedPage) => void) => () => void
   getPage: () => EmbedPage
+  isVisible: () => boolean
+  subscribeVisibility: (listener: (visible: boolean) => void) => () => void
   dispose: () => void
 }
 const failed = (error: string): SiteAgentResult => ({ status: 'failed', error })
@@ -32,8 +34,10 @@ export const connectSiteAgentFrame = (options: {
   let received = 0
   let disposed = false
   let ready = false
+  let visible = true
   let page: EmbedPage | null = null
   const listeners = new Set<(page: EmbedPage) => void>()
+  const visibilityListeners = new Set<(visible: boolean) => void>()
   const pending = new Map<string, { finish: (result: SiteAgentResult) => void; timer: ReturnType<typeof setTimeout> }>()
   const send = (payload: Record<string, unknown>) => {
     if (!port || !page || disposed) return
@@ -54,10 +58,12 @@ export const connectSiteAgentFrame = (options: {
     port?.close()
     port = null
     listeners.clear()
+    visibilityListeners.clear()
     if (!ready) reject(new Error('frame_closed'))
   }
   const request = (type: 'inspect' | 'execute', name?: string, args?: unknown, signal?: AbortSignal) => {
     if (!ready || disposed || !page || signal?.aborted) return Promise.resolve(failed('frame_closed'))
+    if (!visible) return Promise.resolve(failed('frame_hidden'))
     if (pending.size >= 8) return Promise.resolve(failed('busy'))
     const action = type === 'execute' ? readEmbedAction(name, args) : null
     if (type === 'execute' && !action) return Promise.resolve(failed('invalid_arguments'))
@@ -80,6 +86,13 @@ export const connectSiteAgentFrame = (options: {
       || message.sequence <= received) { dispose(); return }
     received = message.sequence
     if (message.type === 'closed') { dispose(); return }
+    if (message.type === 'suspended' || message.type === 'resumed') {
+      if (!ready || message.epoch !== page?.epoch) { dispose(); return }
+      visible = message.type === 'resumed'
+      if (!visible) clear('frame_hidden')
+      for (const listener of visibilityListeners) listener(visible)
+      return
+    }
     if (message.type === 'ready' || message.type === 'changed') {
       if ((message.type === 'ready') === ready) { dispose(); return }
       if (message.type === 'changed') clear('stale_page')
@@ -92,7 +105,9 @@ export const connectSiteAgentFrame = (options: {
         resolve({ descriptors: PAGE_TOOL_DESCRIPTORS, inspect: (signal) => request('inspect', undefined, undefined, signal),
           execute: (name, args, signal) => request('execute', name, args, signal), subscribeEpoch: (listener) => {
             listeners.add(listener); return () => { listeners.delete(listener) }
-          }, getPage: () => ({ ...page! }), dispose })
+          }, getPage: () => ({ ...page! }), isVisible: () => visible, subscribeVisibility: (listener) => {
+            visibilityListeners.add(listener); return () => { visibilityListeners.delete(listener) }
+          }, dispose })
       }
       return
     }
