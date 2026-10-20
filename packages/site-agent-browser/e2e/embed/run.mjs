@@ -204,13 +204,26 @@ try {
     const unavailableHelp = await frame.evaluate(() => window.__embedFixture.transport.execute('help_show', { mode: 'help' }))
     assert.deepEqual(unavailableHelp, { status: 'unsupported', error: 'help_unavailable' })
     await frame.evaluate(() => { window.__conversationSentinel = 'EPHEMERAL_CONVERSATION_SENTINEL' })
-    await page.evaluate(() => window.NessieSiteAgent.close())
-    await frame.waitForFunction(() => !window.__embedFixture.transport.isVisible())
+    await page.locator('[data-nessie-embed-host]').focus()
+    await page.keyboard.press('Tab')
+    await frame.waitForFunction(() => document.activeElement?.id === 'authenticate')
+    await page.keyboard.press('Escape')
+    assert.ok(await frame.evaluate(() => window.__portTrace.some((item) => JSON.parse(item).type === 'dismiss')),
+      'Escape inside the protected frame must send its typed dismissal')
+    // Hidden iframe animation frames pause; poll the actual channel state with the browser's timer queue.
+    await frame.waitForFunction(() => !window.__embedFixture.transport.isVisible(), undefined, { polling: 50 })
+    const hiddenDismiss = await frame.evaluate(() => {
+      const before = window.__portTrace.length
+      window.__embedFixture.transport.dismiss()
+      return { before, after: window.__portTrace.length }
+    })
+    assert.equal(hiddenDismiss.after, hiddenDismiss.before, 'a hidden frame cannot send dismissal')
     const hiddenAction = await frame.evaluate(() =>
       window.__embedFixture.transport.execute('page_click', { ref: 'stale-ref' }))
     assert.deepEqual(hiddenAction, { status: 'failed', error: 'frame_hidden' })
     assert.equal(await page.locator('#counter').getAttribute('data-count'), '1')
-    await page.evaluate(() => window.NessieSiteAgent.open())
+    // Escape restores the default launcher's focus; Enter must reopen the same protected document.
+    await page.keyboard.press('Enter')
     await frame.waitForFunction(() => window.__embedFixture.transport.isVisible())
     assert.equal(await frame.evaluate(() => window.__conversationSentinel), 'EPHEMERAL_CONVERSATION_SENTINEL')
     assert.equal(await frame.evaluate(() => sessionStorage.getItem('fixture-auth')), 'FRAME_ONLY_AUTH_SENTINEL')
@@ -239,6 +252,20 @@ try {
     const oldEpoch = await frame.evaluate(() => window.__embedFixture.transport.getPage().epoch)
     await page.evaluate(() => history.pushState({}, '', '/record/PRIVATE_RECORD_SENTINEL'))
     await frame.waitForFunction((old) => window.__embedFixture.transport.getPage().epoch !== old, oldEpoch)
+    const staleDismissProbe = await frame.evaluate((old) => {
+      const f = window.__embedFixture
+      f.port.postMessage({ protocol: 'nessie.embed.v1', channelId: f.header.channelId,
+        instanceId: f.header.instanceId, epoch: old, sequence: ++window.__sentSequence, type: 'dismiss' })
+      const requestId = crypto.randomUUID()
+      f.port.postMessage({ protocol: 'nessie.embed.v1', channelId: f.header.channelId,
+        instanceId: f.header.instanceId, epoch: f.header.epoch, sequence: ++window.__sentSequence,
+        type: 'inspect', requestId })
+      return requestId
+    }, oldEpoch)
+    await frame.waitForFunction((id) => window.__embedFixture.incoming.some((message) =>
+      message.type === 'result' && message.requestId === id && message.result.status === 'observed'), staleDismissProbe)
+    assert.equal(await frame.evaluate(() => window.__embedFixture.transport.isVisible()), true,
+      'an old page cannot dismiss the current widget')
     await frame.evaluate((old) => {
       const f = window.__embedFixture
       f.port.postMessage({ protocol: 'nessie.embed.v1', channelId: f.header.channelId,
@@ -261,6 +288,12 @@ try {
         requestId: crypto.randomUUID(), sequence: ++window.__sentSequence })
     })
     await frame.waitForFunction(() => window.__embedFixture.incoming.some((message) => message.type === 'closed'))
+    const closedDismiss = await frame.evaluate(() => {
+      const before = window.__portTrace.length
+      window.__embedFixture.transport.dismiss()
+      return { before, after: window.__portTrace.length }
+    })
+    assert.equal(closedDismiss.after, closedDismiss.before, 'a retired frame cannot send dismissal')
     await frame.evaluate(() => {
       const f = window.__embedFixture
       f.port.postMessage({ protocol: 'nessie.embed.v1', channelId: f.header.channelId,
