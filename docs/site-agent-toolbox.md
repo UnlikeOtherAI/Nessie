@@ -122,6 +122,19 @@ matching page epoch. There is no general server API, document, search, JavaScrip
 or worker tool catalogue. Sixty turns/reviews per session and installation share
 a ten-minute server quota. Successful dispatch is never reported as proof that
 a business change committed.
+
+The model receives conversation messages with their actual human/assistant roles,
+plus an explicit latest human goal and the current page/tool outcome. Earlier
+requests and assistant plans do not expand that goal. A `page_fill` dispatch
+includes a local value check after native input/change events; successful nested
+field outcomes complete a fill-only task even though inspections omit field
+values. The assistant then replies without another action. A draft fill does not
+prove persistence, and failed or unknown outcomes do not prove completion.
+When an entitled teacher requests reusable current-page guidance, the JSON answer
+places generic steps in `procedureCandidate` and conversational explanation in
+`reply`. An optional `action` is a separate closed tool call. Proposals do not
+publish themselves; **Save procedure** remains the explicit reviewed write.
+
 Each session may hold sixteen active document instances; expired own-session
 page leases are pruned before admitting another. Tabs have independent page
 fences while retaining that shared paid-work quota.

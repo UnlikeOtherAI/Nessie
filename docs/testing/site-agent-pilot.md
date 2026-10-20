@@ -83,6 +83,22 @@ observation receipt. The server owns eligibility, current-page fencing, Jev
 review, optional anonymization and durable publication. The drawer reports only
 saved/refused, and never treats a candidate as saved before the server answers.
 
+The server's model-turn contract preserves actual conversation roles and names
+the latest human goal structurally, including during a tool continuation. A
+successful fill means the driver dispatched native events and checked the local
+value; it ends a fill-only task without repeating the edit to prove a business
+save. Nested failures and unknown outcomes remain distinct. Current values stay
+excluded from inspections. The teacher JSON example includes `reply` and a
+separate `procedureCandidate`, so a requested generic proposal reaches the Save
+card rather than appearing only as conversational text. Insufficient visible
+evidence for a wholly generic procedure requires a reply explaining the limitation
+and no candidate; invented steps and copied private facts are forbidden. Final
+live authority still removes the candidate after demotion or for another consumer team.
+The API focused gate covers role/goal and nested-result preservation, strict
+proposal schemas, actual HTTP candidate delivery and final-demotion refusal.
+These are contract regressions with synthetic model answers; real model
+completion, useful guidance and privacy review need the separate live evaluation.
+
 The self-contained SDK creates the same authenticated frame on an independently
 registered website. It transfers bounded observations and closed page operations
 over a source/origin/instance/epoch-bound MessageChannel. It receives no session

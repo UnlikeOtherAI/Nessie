@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { sendLiveMessage } from './turn.mjs'
+import { sendLiveMessage, waitForLiveProcedureProposal } from './turn.mjs'
 
 const publicId = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa'
 const response = (frame, { method = 'POST', suffix = 'chat', finished = async () => null } = {}) => ({
@@ -40,4 +40,46 @@ test('missing or unfinished chat responses fail with a content-free finite code'
     await assert.rejects(sendLiveMessage({ page, frame, publicId, message: 'Prepare the visible draft.',
       messageLabel: 'Message', sendLabel: 'Send' }), { message: 'CHAT_RESPONSE_INCOMPLETE', code: 'CHAT_RESPONSE_INCOMPLETE' })
   }
+})
+
+const proposalReceipt = (fields = {}) => ({ operation: 'chat', method: 'POST', status: 200,
+  canTeach: true, procedureCandidatePresent: true, replyPresent: true, ...fields })
+
+test('proposal diagnostics distinguish missing output from a present proposal with no visible card', async () => {
+  let waits = 0
+  const frame = { getByTestId: (id) => {
+    assert.equal(id, 'site-agent-procedure')
+    return { waitFor: async (options) => {
+      waits++
+      assert.deepEqual(options, { state: 'visible', timeout: 45_000 })
+      throw new Error('PRIVATE_PLAYWRIGHT_DETAIL')
+    } }
+  } }
+  await assert.rejects(waitForLiveProcedureProposal({ frame,
+    receipts: [proposalReceipt({ procedureCandidatePresent: false })] }),
+  { message: 'PROCEDURE_PROPOSAL_MISSING', code: 'PROCEDURE_PROPOSAL_MISSING' })
+  assert.equal(waits, 0)
+  await assert.rejects(waitForLiveProcedureProposal({ frame, receipts: [proposalReceipt()] }),
+    { message: 'PROCEDURE_PROPOSAL_NOT_VISIBLE', code: 'PROCEDURE_PROPOSAL_NOT_VISIBLE' })
+  assert.equal(waits, 1)
+})
+
+test('only the current completed POST answer can prove proposal presence and teacher admission', async () => {
+  let waits = 0
+  const frame = { getByTestId: () => ({ waitFor: async () => { waits++ } }) }
+  for (const last of [proposalReceipt({ status: 502, procedureCandidatePresent: undefined }),
+    proposalReceipt({ procedureCandidatePresent: undefined })]) {
+    await assert.rejects(waitForLiveProcedureProposal({ frame, receipts: [proposalReceipt(), last] }),
+      { code: 'PROCEDURE_PROPOSAL_RESPONSE_UNAVAILABLE' })
+  }
+  await assert.rejects(waitForLiveProcedureProposal({ frame, receipts: [] }),
+    { code: 'PROCEDURE_PROPOSAL_RESPONSE_UNAVAILABLE' })
+  await assert.rejects(waitForLiveProcedureProposal({ frame, receipts: [proposalReceipt({ canTeach: false })] }),
+    { code: 'PROCEDURE_TEACHER_UNAVAILABLE' })
+  assert.equal(waits, 0)
+  const expected = proposalReceipt()
+  assert.equal(await waitForLiveProcedureProposal({ frame,
+    receipts: [expected, { operation: 'page', method: 'POST', status: 200 },
+      proposalReceipt({ method: 'OPTIONS', status: 204 })] }), expected)
+  assert.equal(waits, 1)
 })

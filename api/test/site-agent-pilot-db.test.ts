@@ -4,8 +4,9 @@ import test from 'node:test'
 import Fastify from 'fastify'
 import cors from '@fastify/cors'
 import { PrismaClient } from '@prisma/client'
-import { SITE_AGENT_ROUTE_TEMPLATES, type AuthorizedActionContext, type SiteAgentChatInput } from '@nessie/schemas'
-import type { DecisionModelClient, LedgerAttribution } from '@nessie/runtime'
+import { SITE_AGENT_ROUTE_TEMPLATES, SiteAgentChatResponseSchema,
+  type AuthorizedActionContext, type SiteAgentChatInput } from '@nessie/schemas'
+import type { DecisionModelClient, LedgerAttribution, ModelMessage } from '@nessie/runtime'
 
 import { answerSiteAgent, type SiteAgentChatDeps } from '../src/services/site-agent-chat.js'
 import { publishSiteAgentProcedure } from '../src/services/site-agent-procedures.js'
@@ -55,10 +56,11 @@ const fixture = async () => {
   let liveRole = 'admin'
   let revoked = false
   let onReview: (() => Promise<void>) | undefined
+  let onModel: (() => void) | undefined
   let privacyChoices: Array<'safe' | 'private' | 'uncertain'> = []
   let modelAnswer: unknown = { reply: 'Open the visible control.', action: { name: 'page_click', arguments: { ref: 'r1' } },
     procedureCandidate: 'Use the New agent control.' }
-  const modelCalls: { usage: LedgerAttribution | undefined; messages: unknown }[] = []
+  const modelCalls: { usage: LedgerAttribution | undefined; messages: ModelMessage[] }[] = []
   const signed: LedgerAttribution[] = []
   const rewrites: LedgerAttribution[] = []
   const deps: SiteAgentChatDeps = {
@@ -71,8 +73,9 @@ const fixture = async () => {
     authorize: async (_org, identity) => revoked ? { status: 'forbidden' }
       : { status: 'allowed', role: liveRole, externalTeamIds: [identity!.teamId] },
     modelClient: {
-      chatJson: async <T>(messages: unknown, options?: { usage?: LedgerAttribution }) => {
+      chatJson: async <T>(messages: ModelMessage[], options?: { usage?: LedgerAttribution }) => {
         modelCalls.push({ messages, usage: options?.usage })
+        onModel?.()
         if (modelAnswer instanceof Error) throw modelAnswer
         return modelAnswer as T
       },
@@ -98,6 +101,7 @@ const fixture = async () => {
     privacy: (choices: typeof privacyChoices) => { privacyChoices = choices },
     setRole: (role: string) => { liveRole = role }, revoke: () => { revoked = true },
     onReview: (callback: () => Promise<void>) => { onReview = callback },
+    onModel: (callback: () => void) => { onModel = callback },
     answer: (value: unknown) => { modelAnswer = value },
     close: async () => {
       await prisma.organization.deleteMany({ where: { id: { in: organizations.map((org) => org.id) } } })
@@ -123,6 +127,8 @@ dbTest('the selected consumer team pays while only approved product guidance cro
     const original = f.input()
     const teacher = f.actors[0]!
     const observed = await answerSiteAgent(f.deps, teacher, original)
+    assert.equal(SiteAgentChatResponseSchema.parse(observed).procedureCandidate, 'Use the New agent control.')
+    assert.equal(observed.reply, 'Open the visible control.')
     const save = { observationId: observed.observationId, pageEpoch: original.page.epoch,
       candidate: 'Use the New agent control.', page: original.page }
     await assert.rejects(publishSiteAgentProcedure({ ...f.deps, decisionClient: f.decisionClient }, actor, save),
@@ -299,6 +305,7 @@ dbTest('two tabs of one session keep independent page fences while sharing the p
 dbTest('Fastify routes keep same-origin reads usable and reject untrusted writes and payer input', async () => {
   const f = await fixture()
   const app = Fastify()
+  let requestActor = f.actors[0]!
   try {
     const routeDeps: Parameters<typeof registerSiteAgentPilotRoutes>[1] = {
       prisma: f.prisma, sharedModelClient: f.deps.modelClient as Parameters<typeof registerSiteAgentPilotRoutes>[1]['sharedModelClient'],
@@ -306,7 +313,7 @@ dbTest('Fastify routes keep same-origin reads usable and reject untrusted writes
       config: { mode: 'local', api: {},
         model: { baseUrl: 'https://ledger.unlikeotherai.com/v1/deepseek' },
       } as Parameters<typeof registerSiteAgentPilotRoutes>[1]['config'],
-      requireActorContext: () => f.actors[0]!,
+      requireActorContext: () => requestActor,
       requireUserActor: (actor): actor is AuthorizedActionContext & {
         actor: AuthorizedActionContext['actor'] & { actorType: 'user' }
       } => actor.actor.actorType === 'user',
@@ -318,10 +325,53 @@ dbTest('Fastify routes keep same-origin reads usable and reject untrusted writes
       headers: { origin: 'https://attacker.example.test' }, payload: f.input() })).statusCode, 403)
     assert.equal((await app.inject({ method: 'POST', url: '/api/site-agent/chat', headers: { origin: ORIGIN },
       payload: { ...f.input(), payerTeamId: randomUUID() } })).statusCode, 400)
+    const turn = f.input()
+    turn.messages.push({ role: 'assistant', content: 'The previous step is complete.' },
+      { role: 'user', content: 'teď jen navrhni obecn postup pls, nic nedělej' })
+    turn.result = { name: 'page_fill', status: 'dispatched', value: [
+      { status: 'dispatched', value: [{ ref: 'r1', status: 'dispatched' }] },
+    ] }
     const result = await app.inject({ method: 'POST', url: '/api/site-agent/chat',
-      headers: { origin: ORIGIN }, payload: f.input() })
+      headers: { origin: ORIGIN }, payload: turn })
     assert.equal(result.statusCode, 200, result.body)
     assert.equal(result.headers['cache-control'], 'no-store')
+    const teacher = SiteAgentChatResponseSchema.parse(result.json().data)
+    assert.equal(teacher.canTeach, true)
+    assert.equal(teacher.procedureCandidate, 'Use the New agent control.')
+    assert.equal(teacher.reply, 'Open the visible control.')
+    assert.deepEqual(teacher.action, { name: 'page_click', arguments: { ref: 'r1' } })
+    const modelMessages = f.modelCalls.at(-1)!.messages
+    assert.deepEqual(modelMessages.slice(1, -1), turn.messages)
+    const context = JSON.parse(modelMessages.at(-1)!.content)
+    assert.equal(context.latestHumanGoal, turn.messages.at(-1)!.content)
+    assert.deepEqual(context.lastToolResult, turn.result)
+    f.onModel(() => { f.setRole('member') })
+    const demoted = await app.inject({ method: 'POST', url: '/api/site-agent/chat',
+      headers: { origin: ORIGIN }, payload: f.input() })
+    assert.equal(demoted.statusCode, 200, demoted.body)
+    assert.equal(demoted.json().data.canTeach, false)
+    assert.equal('procedureCandidate' in demoted.json().data, false)
+    assert.match(f.modelCalls.at(-1)!.messages[0]!.content, /Teaching is enabled/)
+    f.setRole('admin')
+    f.answer({ reply: '', procedureCandidate: 'Use the New agent control.' })
+    const emptyAfterDemotion = await app.inject({ method: 'POST', url: '/api/site-agent/chat',
+      headers: { origin: ORIGIN }, payload: f.input() })
+    assert.equal(emptyAfterDemotion.statusCode, 502)
+    assert.equal(emptyAfterDemotion.json().error.code, 'SITE_AGENT_MODEL_INVALID')
+    f.onModel(() => {})
+    f.setRole('admin')
+    f.answer({ reply: 'Consumer answer.', procedureCandidate: 'Use the New agent control.' })
+    requestActor = f.actors[1]!
+    const consumer = await app.inject({ method: 'POST', url: '/api/site-agent/chat',
+      headers: { origin: ORIGIN }, payload: f.input() })
+    assert.equal(consumer.statusCode, 200, consumer.body)
+    assert.equal(consumer.json().data.canTeach, false)
+    assert.equal('procedureCandidate' in consumer.json().data, false)
+    assert.match(f.modelCalls.at(-1)!.messages[0]!.content, /Teaching is disabled/)
+    const noGoal = f.input()
+    noGoal.messages = [{ role: 'assistant', content: 'No human request.' }]
+    assert.equal((await app.inject({ method: 'POST', url: '/api/site-agent/chat', headers: { origin: ORIGIN },
+      payload: noGoal })).statusCode, 400)
     f.answer(new SyntaxError('PRIVATE MODEL DATA'))
     const invalid = await app.inject({ method: 'POST', url: '/api/site-agent/chat',
       headers: { origin: ORIGIN }, payload: f.input() })

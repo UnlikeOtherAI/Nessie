@@ -1,5 +1,10 @@
 const uuid = /^[\da-f]{8}-[\da-f]{4}-[\da-f]{4}-[\da-f]{4}-[\da-f]{12}$/i
 const actions = new Set(['page_inspect', 'page_click', 'page_fill', 'page_select', 'page_scroll', 'help_show', 'page_back'])
+const toolStatuses = new Set(['observed', 'dispatched', 'failed', 'outcome_unknown', 'unsupported'])
+const toolErrors = new Set(['stale_target', 'stale_page', 'invalid_arguments', 'not_visible', 'covered',
+  'value_reverted', 'cancelled', 'cancelled_after_dispatch', 'disabled', 'dispatch_threw', 'unsupported_field',
+  'invalid_tool', 'unsupported_option', 'frame_hidden', 'busy', 'page_changed', 'page_unavailable',
+  'help_unavailable', 'result_too_large'])
 const authPosts = new Set(['/api/auth/refresh', '/api/auth/debug-login/redeem', '/api/auth/debug-login/issue'])
 const backgroundPosts = new Map([
   ['/api/presence/heartbeat', 'presence_heartbeat'],
@@ -7,6 +12,26 @@ const backgroundPosts = new Map([
 ])
 const refusalReasons = new Set(['invalid_input', 'oversized', 'review_unavailable', 'review_malformed',
   'unsafe', 'anonymization_unavailable', 'anonymization_failed', 'privacy_not_cleared', 'invalid_route', 'procedure_conflict'])
+
+const toolOutcome = (value) => value && toolStatuses.has(value.status)
+  ? { status: value.status, ...(toolErrors.has(value.error) ? { error: value.error } : {}) } : null
+
+/** The posted result is ephemeral: retain only closed outcomes, never refs, values or page evidence. */
+const previousToolReceipt = (request) => {
+  const value = JSON.parse(request.postData() || 'null')?.result
+  const outcome = toolOutcome(value)
+  if (!outcome || !actions.has(value.name)) return null
+  const receipt = { name: value.name, ...outcome }
+  if (value.name === 'page_fill' && Array.isArray(value.value)) {
+    receipt.fillResults = value.value.slice(0, 10).flatMap((result) => {
+      const dispatch = toolOutcome(result)
+      if (!dispatch) return []
+      return [{ ...dispatch, ...(Array.isArray(result.value) ? { fields: result.value.slice(0, 10)
+        .flatMap((field) => { const outcome = toolOutcome(field); return outcome ? [outcome] : [] }) } : {}) }]
+    })
+  }
+  return receipt
+}
 
 /** Exact background owners only; no preference, acknowledgement or business writes. */
 export const classifyLiveRequest = (method, pathname, installationPublicId) => {
@@ -36,13 +61,23 @@ export const liveResponseReceipt = async (response) => {
   // Read this one safe response header, never an auth response's complete Set-Cookie map.
   const requestId = await response.headerValue('x-request-id')
   if (requestId && uuid.test(requestId)) receipt.requestId = requestId
+  if (operation === 'chat' && receipt.method === 'POST') {
+    try {
+      const previousTool = previousToolReceipt(response.request())
+      if (previousTool) receipt.previousTool = previousTool
+    } catch { receipt.toolReceiptUnavailable = true }
+  }
   let pilot
   try {
     const body = await response.json()
     if (operation === 'pilot') pilot = { enabled: body.data?.enabled === true, canTeach: body.data?.canTeach === true,
       installationPublicId: uuid.test(body.data?.installationPublicId) ? body.data.installationPublicId : null }
-    if (operation === 'chat' && body.data) {
+    if (operation === 'chat' && receipt.method === 'POST' && receipt.status === 200 && body.data && typeof body.data === 'object'
+      && !Array.isArray(body.data)) {
       const value = body.data
+      receipt.procedureCandidatePresent = typeof value.procedureCandidate === 'string'
+        && value.procedureCandidate.trim().length > 0
+      receipt.replyPresent = typeof value.reply === 'string' && value.reply.trim().length > 0
       if (uuid.test(value.observationId)) receipt.observationId = value.observationId
       if (uuid.test(value.pageEpoch)) receipt.pageEpoch = value.pageEpoch
       if (typeof value.canTeach === 'boolean') receipt.canTeach = value.canTeach
