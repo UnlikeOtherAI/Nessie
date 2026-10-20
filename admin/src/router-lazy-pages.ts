@@ -104,6 +104,12 @@ export const AgentTodoDetailPage = lazy(() =>
   import('./pages/AgentTodoDetailPage').then((m) => ({ default: m.AgentTodoDetailPage })),
 )
 export const AgentsPage = lazy(() => import('./pages/AgentsPage').then((m) => ({ default: m.AgentsPage })))
+export const SiteAgentsPage = lazy(() =>
+  import('./pages/admin/SiteAgentsPage').then((m) => ({ default: m.SiteAgentsPage })))
+export const NewSiteAgentPage = lazy(() =>
+  import('./pages/admin/SiteAgentsPage').then((m) => ({ default: m.NewSiteAgentPage })))
+export const SiteAgentDetailPage = lazy(() =>
+  import('./pages/admin/SiteAgentsPage').then((m) => ({ default: m.SiteAgentDetailPage })))
 export const AgentStorePage = lazy(() =>
   import('./pages/AgentStorePage').then((m) => ({ default: m.AgentStorePage })),
 )

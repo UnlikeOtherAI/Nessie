@@ -1,0 +1,62 @@
+import { mkdir } from 'node:fs/promises'
+import { resolve, relative, isAbsolute } from 'node:path'
+import { launchBrowser } from '../navigation/lib/browser.mjs'
+import { ADMIN_URL, REPO_ROOT } from '../navigation/lib/config.mjs'
+import { startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
+
+const directory = process.env.SITE_AGENTS_SCREENSHOTS
+if (!directory) throw new Error('Set SITE_AGENTS_SCREENSHOTS outside the worktree.')
+const inside = relative(REPO_ROOT, resolve(directory))
+if (!inside || (!inside.startsWith('..') && !isAbsolute(inside))) {
+  throw new Error('Site agent screenshots must live outside this disposable worktree.')
+}
+await mkdir(directory, { recursive: true })
+const admin = await startAdmin({ reuseExisting: false })
+let browser
+try {
+  browser = await launchBrowser()
+  for (const width of [1280, 390]) {
+    const page = await browser.newPage({ viewport: { width, height: 900 } })
+    const errors = []
+    page.on('pageerror', (error) => errors.push(error.message))
+    for (const state of ['empty', 'returning', 'new', 'detail', 'denied', 'no-team']) {
+      const response = await page.goto(`${ADMIN_URL}/e2e/site-agents/index.html?state=${state}`)
+      try { await page.locator('h1').waitFor({ timeout: 10_000 }) }
+      catch (error) {
+        const body = (await page.content()).slice(0, 1500)
+        const overlay = await page.locator('vite-error-overlay').evaluateAll((nodes) =>
+          nodes.map((node) => node.shadowRoot?.textContent).join('; '))
+        throw new Error(`${state} did not render (${response?.status()}): ${errors.join('; ')}; ${overlay}; ${body}`, { cause: error })
+      }
+      await page.screenshot({ path: resolve(directory, `${state}-${width}.png`), fullPage: true })
+      if (errors.length) throw new Error(errors.join('\n'))
+      const overflow = await page.evaluate(() => document.documentElement.scrollWidth > innerWidth)
+      if (overflow) throw new Error(`Horizontal page overflow in ${state} at ${width}`)
+    }
+    await page.close()
+  }
+  const page = await browser.newPage({ viewport: { width: 1280, height: 900 } })
+  const errors = []
+  page.on('pageerror', (error) => errors.push(error.message))
+  await page.goto(`${ADMIN_URL}/e2e/site-agents/index.html?state=empty`)
+  await page.getByRole('button', { name: 'Add site agent' }).first().click()
+  await page.getByRole('textbox', { name: /product name/i }).fill('Support')
+  await page.getByRole('textbox', { name: /site address/i }).fill('https://support.example.test')
+  await page.getByRole('textbox', { name: /agent instructions/i }).fill('Prepare support drafts.')
+  await page.getByRole('button', { name: 'Save setup' }).click()
+  await page.getByRole('heading', { name: 'Support' }).waitFor()
+  await page.getByRole('textbox', { name: /agent instructions/i }).fill('Prepare reviewed support drafts.')
+  await page.getByRole('button', { name: 'Save changes' }).click()
+  await page.getByText('Changes saved.').waitFor()
+  await page.getByRole('button', { name: 'Delete setup' }).click()
+  await page.getByTestId('confirm-dialog-confirm').click()
+  await page.getByText('No site setups yet').waitFor()
+  const writes = await page.evaluate(() => window.__siteAgentsFixture.writes)
+  if (writes.length !== 3 || !writes[0].startsWith('POST')
+    || !writes[1].startsWith('PATCH') || !writes[2].startsWith('DELETE')) {
+    throw new Error(`Draft lifecycle did not use create, update and delete: ${writes.join(', ')}`)
+  }
+  if (errors.length) throw new Error(errors.join('\n'))
+  await page.close()
+  console.log(`Screenshots verified: ${directory}`)
+} finally { await browser?.close(); await stopProcess(admin) }

@@ -63,6 +63,20 @@ export const createAdminSurfaces = (adminRoot: string): Surface[] => [
     type: 'detail',
   },
   {
+    fillsViewport: true, depth: 1, parentOf: toAdmin,
+    pattern: /^\/admin\/site-agents$/, root: adminRoot, section: 'admin', type: 'detail',
+  },
+  {
+    depth: 2, identityOf: () => 'site-agent:new', keyScope: () => 'site-agent-new',
+    parentOf: () => ({ label: 'Back to site agents', pathname: '/admin/site-agents' }),
+    pattern: /^\/admin\/site-agents\/new$/, root: adminRoot, section: 'admin', type: 'flow',
+  },
+  {
+    depth: 2, identityOf: (match) => `site-agent:${match[1]}`, keyScope: () => 'site-agent',
+    parentOf: () => ({ label: 'Back to site agents', pathname: '/admin/site-agents' }),
+    pattern: /^\/admin\/site-agents\/(?!new$)([^/]+)$/, root: adminRoot, section: 'admin', type: 'detail',
+  },
+  {
     // New agent: the agent page before there is an agent. A Flow that returns
     // to wherever it was opened (the Create menu, a channel, the workflow
     // designer), so the page owns its Back; `mode` is Create or Configure.

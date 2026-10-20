@@ -1,0 +1,131 @@
+export type ObservedControl = {
+  ref: string
+  role: string
+  name: string
+  disabled: boolean
+}
+
+export type SiteSnapshot = {
+  url: string
+  controls: ObservedControl[]
+  visited: number
+  truncated: boolean
+  gaps: string[]
+  webmcp: 'absent' | 'present_unverified'
+}
+
+const CONTROL_TAGS = new Set(['BUTTON', 'A', 'INPUT', 'SELECT', 'TEXTAREA'])
+const SKIP_SELECTOR = '[data-nessie-private], [data-nessie-site-agent-ignore], [hidden], [inert]'
+const MAX_VISITED = 20_000
+
+const yieldToPage = async (): Promise<void> => {
+  const scheduler = (globalThis as typeof globalThis & {
+    scheduler?: { yield?: () => Promise<void> }
+  }).scheduler
+  if (scheduler?.yield) await scheduler.yield()
+  else await new Promise<void>((resolve) => setTimeout(resolve, 0))
+}
+
+const roleOf = (element: Element): string => {
+  const explicit = element.getAttribute('role')
+  if (explicit) return explicit
+  if (element instanceof HTMLAnchorElement) return 'link'
+  if (element instanceof HTMLButtonElement) return 'button'
+  if (element instanceof HTMLInputElement) {
+    if (element.type === 'checkbox') return 'checkbox'
+    if (element.type === 'radio') return 'radio'
+    return 'textbox'
+  }
+  if (element instanceof HTMLTextAreaElement) return 'textbox'
+  if (element instanceof HTMLSelectElement) return 'combobox'
+  return 'control'
+}
+
+const nameOf = (element: Element): string => {
+  const labelled = element.getAttribute('aria-label')
+  if (labelled) return labelled
+  if (element instanceof HTMLInputElement || element instanceof HTMLTextAreaElement
+    || element instanceof HTMLSelectElement) {
+    const label = [...(element.labels ?? [])].map((item) => item.textContent ?? '').join(' ')
+    if (label) return label
+  }
+  // Values, placeholders and contenteditable text are deliberately absent.
+  if (element instanceof HTMLInputElement || element instanceof HTMLTextAreaElement) return ''
+  return element.textContent ?? ''
+}
+
+const isSensitive = (element: Element): boolean => {
+  if (element.matches(SKIP_SELECTOR) || element.closest(SKIP_SELECTOR)) return true
+  if (element.closest('[contenteditable]')) return true
+  if (element instanceof HTMLInputElement) {
+    if (element.type === 'password' || element.type === 'hidden') return true
+    if (['current-password', 'new-password', 'one-time-code', 'cc-number', 'cc-csc']
+      .includes(element.autocomplete)) return true
+  }
+  return element instanceof HTMLElement && element.isContentEditable
+}
+
+const isCandidate = (element: Element): boolean =>
+  CONTROL_TAGS.has(element.tagName) || Boolean(element.getAttribute('role'))
+
+/** One document's bounded, live references. They never survive a new snapshot or mutation. */
+export class SiteObserver {
+  private refs = new Map<string, Element>()
+  private nextRef = 0
+  private revision = 0
+
+  // A customer has to opt into sharing semantic labels. The default never
+  // exports page text, including names embedded in buttons or links.
+  constructor(private readonly document: Document, private readonly redact: (text: string) => string = () => '') {}
+
+  invalidate(): void {
+    this.refs.clear()
+    this.revision += 1
+  }
+
+  resolve(ref: string): Element | null {
+    const element = this.refs.get(ref)
+    return element?.isConnected && !isSensitive(element) ? element : null
+  }
+
+  async inspect(limit = 100, signal?: AbortSignal): Promise<SiteSnapshot> {
+    this.invalidate()
+    const controls: ObservedControl[] = []
+    const gaps: string[] = []
+    const walker = this.document.createTreeWalker(this.document.documentElement, NodeFilter.SHOW_ELEMENT)
+    let visited = 0
+    let node: Node | null = walker.currentNode
+    let sliceStarted = performance.now()
+    while (node && visited < MAX_VISITED && controls.length < limit) {
+      if (signal?.aborted) throw new Error('cancelled')
+      visited += 1
+      const element = node as Element
+      if (element.shadowRoot) gaps.push('open_shadow_root')
+      if (element.tagName === 'IFRAME') gaps.push('frame')
+      if (isCandidate(element) && !isSensitive(element)
+        && element.getClientRects().length > 0) {
+        const ref = `r${this.revision}-${++this.nextRef}`
+        this.refs.set(ref, element)
+        const name = this.redact(nameOf(element).replace(/\s+/g, ' ').trim()).slice(0, 160)
+        controls.push({ ref, role: roleOf(element), name,
+          disabled: element.matches(':disabled') || element.getAttribute('aria-disabled') === 'true' })
+      }
+      node = walker.nextNode()
+      if (performance.now() - sliceStarted >= 5) {
+        await yieldToPage()
+        sliceStarted = performance.now()
+      }
+    }
+    // A pathname can contain a person's name, record key or a secret token.
+    const origin = this.document.location.origin
+    return {
+      url: origin,
+      controls,
+      visited,
+      truncated: node !== null,
+      gaps: [...new Set(gaps)],
+      webmcp: this.document.defaultView && 'modelContext' in this.document.defaultView.navigator
+        ? 'present_unverified' : 'absent',
+    }
+  }
+}

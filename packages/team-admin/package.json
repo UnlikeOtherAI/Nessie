@@ -14,6 +14,7 @@
     }
   },
   "scripts": {
+    "test:site-agents": "node --test --test-concurrency=1 --import tsx test/site-agent-binding.test.ts",
     "test:menu-loading": "node --test --test-concurrency=1 --import tsx test/agent-conversations.test.ts test/agent-conversation-summary.test.ts",
     "test:voice-authority": "node --test --test-concurrency=1 --import tsx test/uoa-role-capabilities.test.ts",
     "test:workflow-delivery": "node --test --test-concurrency=1 --import tsx test/workflow-trigger-create.test.ts test/trigger-type-availability.test.ts",
