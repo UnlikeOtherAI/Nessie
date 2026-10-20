@@ -186,5 +186,11 @@ focused gate, immutable migration and verification limits.
 
 The billing screen requests UOA credits protocol 1.4.0 and displays UOA's pending-reconciliation status beside the confirmed balance. That status does not turn client-reported voice counts into paid provider evidence.
 
+Telephone Media Streams wire parsing and G.711/PCM conversion are bounded in
+`api/src/services/voice/telephony/`. Their presence does not enable a number
+or authorize a caller. A signed Twilio admission, one-use call binding, Ledger
+provider session and durable call lifecycle must all precede live routing;
+see [the telephone integration plan](../plans/2026-10-20-agent-telephone-voice.md).
+
 Strict Ledger response and exact usage acknowledgements, including retained
 Admin outbox reports, follow [protocol boundary verification](../testing/boundary-protocol-delivery.md).
