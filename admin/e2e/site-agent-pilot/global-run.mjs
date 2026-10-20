@@ -12,13 +12,11 @@ const relativePath = relative(REPO_ROOT, resolve(directory))
 if (!relativePath || (!relativePath.startsWith('..') && !isAbsolute(relativePath))) throw new Error('Unsafe evidence path')
 await mkdir(directory, { recursive: true })
 const publicId = '78000000-0000-4000-8000-000000000011'
-const frameDocument = '<!doctype html><html lang="en"><head><meta charset="UTF-8">'
-  + '<meta name="viewport" content="width=device-width,initial-scale=1"></head><body><div id="root"></div>'
-  + '<script type="module" src="/e2e/site-agent-pilot/frame-fixture.tsx"></script></body></html>'
 const admin = await startAdmin({ reuseExisting: false })
 let browser
 let activePage
 const errors = []
+const observedPages = new Set()
 const until = async (read, message) => {
   const deadline = Date.now() + 15_000
   while (Date.now() < deadline) {
@@ -32,9 +30,20 @@ try {
   const health = await fetch(ADMIN_URL)
   assert.equal(health.status, 200)
   assert.ok((await health.text()).includes('@vite/client'))
+  // Protected URL fixtures must keep Vite's React Refresh preamble. Fulfilling
+  // handcrafted HTML leaves imported TSX modules unable to initialize.
+  const entry = await fetch(`${ADMIN_URL}/e2e/site-agent-pilot/frame.html`)
+  assert.equal(entry.status, 200)
+  const frameDocument = await entry.text()
+  assert.ok(frameDocument.includes('/@react-refresh') && frameDocument.includes('@vite/client'))
   browser = await launchBrowser()
   for (const width of [1280, 390]) {
     const context = await browser.newContext({ viewport: { width, height: 900 } })
+    context.on('page', (target) => {
+      observedPages.add(target)
+      target.on('pageerror', (error) => errors.push(`${target.url()}: ${error.message}`))
+      target.on('console', (message) => { if (message.type() === 'error') errors.push(`${target.url()}: ${message.text()}`) })
+    })
     await context.addInitScript(() => {
       Element.prototype.moveBefore = undefined
       if (window.parent !== window) Object.defineProperty(window, 'localStorage', {
@@ -48,6 +57,9 @@ try {
     const queue = []
     const requests = []
     const saves = []
+    await context.route('**/api/auth/providers', (route) => route.fulfill({ json: { data: [
+      { providerId: 'uoa', type: 'uoa', enabled: true, autoRedirect: false, label: 'UnlikeOtherAI' },
+    ] } }))
     await context.route('**/__site-agent-fixture/auth', (route) => route.fulfill({ json: { teamId, signedIn } }))
     await context.route('**/api/auth/debug-login/*', (route) => {
       if (route.request().url().endsWith('/issue')) {
@@ -93,12 +105,12 @@ try {
     })
     const page = await context.newPage()
     activePage = page
-    page.on('pageerror', (error) => errors.push(error.message))
-    page.on('console', (message) => { if (message.type() === 'error') errors.push(message.text()) })
     const login = await context.newPage()
+    activePage = login
     await login.goto(`${ADMIN_URL}/site-agent/sign-in/${publicId}?attempt=${crypto.randomUUID()}&fixtureLogin=1`)
     await login.getByRole('heading', { name: 'Connect Nessie chat', exact: true }).waitFor()
     await login.close()
+    activePage = page
     const response = await page.goto(`${ADMIN_URL}/e2e/site-agent-pilot/global.html`)
     assert.equal(response.status(), 200)
     await page.getByRole('heading', { name: 'Site agents', exact: true }).waitFor()
@@ -218,6 +230,12 @@ try {
   if (activePage && !activePage.isClosed()) await activePage.screenshot({
     path: resolve(directory, 'global-failure.png'), animations: 'disabled',
   }).catch(() => undefined)
+  for (const [index, target] of [...observedPages].filter((target) => !target.isClosed()).slice(-6).entries()) {
+    const state = await target.locator('body').innerText({ timeout: 1000 }).catch(() => '(body unavailable)')
+    console.error(`Open fixture page ${target.url()}: ${state.slice(0, 2000)}`)
+    await target.screenshot({ path: resolve(directory, `global-failure-page-${index}.png`), animations: 'disabled' })
+      .catch(() => undefined)
+  }
   console.error(`Site agent frame failure. Browser: ${errors.slice(-12).join('\n')}\nVite: ${admin.output().slice(-6000)}`)
   throw error
 } finally {
