@@ -25,6 +25,9 @@ does not prove a live charge or a real privacy classification. See
 [Site Agent Toolbox](../site-agent-toolbox.md) and
 [procedure privacy](site-agent-procedure-privacy.md). The shared schemas,
 configuration and browser packages use their ordinary focused package gates.
+The team-admin gate also covers ordinary list predicates and channel placement:
+an ordinary agent still binds, while an installation-owned agent is refused even
+when its ID is known. Its fake distinguishes nullable `is` from `isNot` relation filters.
 The same gate on `@nessie/db` and `@nessie/runtime` covers shared visibility,
 agent-owned knowledge and disclosure predicates. Its PostgreSQL regression
 checks ordinary owner/admin/member access alongside installation agents:
