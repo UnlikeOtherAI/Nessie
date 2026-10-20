@@ -28,6 +28,7 @@ const id = '71000000-0000-4000-8000-000000000005'
 const initial: SiteAgentInstallation = {
   id, teamId, agentId: '71000000-0000-4000-8000-000000000006',
   publicId: 'site_test', name: 'Orders', frontendOrigin: 'https://orders.example.test',
+  scriptUrl: 'https://api.example.test/api/site-agent/script.js',
   instructions: 'Help staff find orders and prepare drafts.', state: 'draft',
   createdAt: '2026-10-17T00:00:00.000Z',
 }

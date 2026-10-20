@@ -1,21 +1,4 @@
-const ignored = '[data-nessie-site-agent-ignore], [hidden], [inert], [aria-hidden="true"]'
-const visible = (element: Element): boolean => element.getClientRects().length > 0 && !element.closest(ignored)
-  && element.ownerDocument.defaultView?.getComputedStyle(element).visibility !== 'hidden'
-
-/** Portalled overlays are part of the current page; a covered route is never an alternative read source. */
-export const siteAgentPageRoots = (document: Document): Element[] => {
-  const dialogs = [...document.querySelectorAll<HTMLElement>('[role="dialog"], [role="menu"], [role="listbox"]')]
-    .filter((element) => visible(element) && !element.querySelector('[data-nessie-assistant-panel]'))
-  const layer = (element: HTMLElement): number => {
-    let highest = 0
-    for (let node: HTMLElement | null = element; node; node = node.parentElement) {
-      highest = Math.max(highest, Number(document.defaultView?.getComputedStyle(node).zIndex) || 0)
-    }
-    return highest
-  }
-  dialogs.sort((left, right) => layer(left) - layer(right))
-  return dialogs.length ? [dialogs[dialogs.length - 1]!] : [document.body]
-}
+export { siteAgentHostRoots as siteAgentPageRoots } from '@nessie/site-agent-browser'
 
 export const siteAgentPageText = (snapshot: unknown): string => {
   if (typeof snapshot !== 'object' || !snapshot) return ''

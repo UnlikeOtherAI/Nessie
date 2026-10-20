@@ -1,5 +1,3 @@
-import { Link } from 'react-router-dom'
-
 /** Product explanation; setup and payment remain inside the selected Nessie team. */
 export const SiteAgentsPage = () => (
   <>
@@ -14,37 +12,36 @@ export const SiteAgentsPage = () => (
     <h2>What the agent can do</h2>
     <p>
       With a person signed in to the connected site and permission to act, the agent can
-      inspect visible controls, fill a form and use an approved action. Nessie keeps the
-      agent, its permissions, run history and learning in the selected team. A site snippet
-      is a restricted browser connection; it does not grant a shell or make calls to a
-      second AI service.
+      inspect the current page, follow a visible link, fill a form and use its controls.
+      It sees the page the person is on and uses the site&rsquo;s existing permissions.
+      Chat stays in the current browser session. Nessie does not store a transcript or
+      run history for this page assistant.
     </p>
     <p>
-      Admins can work with a team specialist to teach the site agent what controls mean,
-      refine its instructions and review a changed workflow. Site-specific tools belong
-      to that installation and are not choices for ordinary Nessie agents.
+      An installation administrator can teach a reusable page procedure from the chat.
+      Jev reviews every proposed memory. Information specific to a person or team is
+      removed and reviewed again before a procedure can be saved. Teaching records
+      describe page controls and steps, rather than customers or team content.
     </p>
 
-    <h2>Two weeks to try each site</h2>
+    <h2>Your signed-in team pays for AI usage</h2>
     <p>
-      Each eligible site has one 14-day trial of the agent fee. Inference is charged
-      separately from the first use, including during the trial. Cancelling and
-      installing the same site again does not start another trial. After the trial,
-      each installation costs <strong>€29.99, £29.99 or US$34.99 per agent per month</strong>,
-      plus inference usage. A second site installation adds a second agent and monthly charge.
+      People sign in with UnlikeOtherAI in Nessie&rsquo;s chat and choose the team that
+      pays for inference. Usage follows that team&rsquo;s existing model and credit rules.
+      An installation does not activate a subscription or trial; recurring installation
+      fees and trials are not available yet.
     </p>
     <p>
-      The first paid period is prorated to your team&rsquo;s monthly invoice date. The
-      site agent then appears as its own line on that invoice. Nessie shows the exact
-      charge and applicable tax before you start. Deleting an installation removes
-      its agent and ends that installation&rsquo;s charge under the terms shown during removal.
+      The website receives the page-tool connection. The Nessie frame keeps sign-in,
+      team selection and inference requests on Nessie&rsquo;s origin.
     </p>
 
     <h2>Getting started</h2>
     <p>
-      Site Agent Toolbox is being prepared for a controlled pilot. <Link to="/contact">Contact
-      us</Link> to discuss your product and its authentication flow. Setup will live in
-      Nessie Admin for the selected team.
+      In Nessie Admin, open Site agents for the selected team, register the site&rsquo;s
+      exact secure origin and copy its installation script. Add that one script to the
+      site to show the chat. Nessie uses the same integration in its Help drawer,
+      where people can switch between page help and Chat.
     </p>
   </>
 )
