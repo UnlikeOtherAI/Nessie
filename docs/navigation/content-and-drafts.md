@@ -71,7 +71,9 @@ read renews its saved timestamp after half the maximum age so deduplication does
 not prevent renewal. Writes defer during mutations and flush on page hide.
 Quota/private-mode failures remove the old file and leave memory reads working.
 A 401 clears all saved data; 403/404 clears the refused query family, including
-its menu projection. Transient failures retain the last successful display and
+its menu projection. A polled agent availability refusal clears only that
+availability read: it does not revoke the agent's independently admitted
+conversation list. Transient failures retain the last successful display and
 its original age; the Projects directory retains rows and offers Retry.
 Task-transition rollback owns only its patched arrays and their exact query/data
 update receipt. A refusal, replacement or newer read prevents an older failed
