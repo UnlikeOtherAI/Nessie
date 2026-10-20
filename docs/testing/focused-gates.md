@@ -38,7 +38,9 @@ teacher response schemas, plus HTTP candidate delivery, final demotion and
 consumer-team negatives. Prompt assertions establish the communication contract,
 not real-provider compliance; the manual live driver evaluates that separately.
 The procedure-wire cases compose privacy admission with the real Ledger decision
-client's evaluation HTTP request/response parser, signing and metering. They keep
+client's evaluation HTTP request/response parser, delegation-header callback and
+attribution/header propagation, and metering. The callback is synthetic and does
+not prove cryptographic signing. They keep
 full private grounding context separate from the publication target, require a
 fresh review after rewriting, and enforce normalized probabilities and the
 unchanged 0.99 boundary. Their provider responses remain scripted.
