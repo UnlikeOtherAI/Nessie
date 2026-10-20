@@ -1,0 +1,234 @@
+# Site Agent Toolbox integration map
+
+Status: current-page browser integration, 20 October 2026. One standalone script
+connects a registered website to a protected Nessie conversation frame. The
+Nessie Help drawer uses that same browser SDK. Signed consumer-team inference
+and reviewed product procedures are available; commercial subscription
+activation and trials remain unavailable. A saved installation creates no
+billable subscription and does not consume a trial.
+
+## Product boundary
+
+The owning surface is Admin → Site agents in the selected team. It lists
+installations, creates a draft with its own agent, edits its product-specific
+setup notes and exact HTTPS origin, and removes the draft and agent together.
+The public `/site-agents` page explains the product and links to that setup surface.
+The ordinary Agents list, detail, update and delete routes do not expose or
+manage installation-owned agents. Direct ordinary channel binding also refuses
+a guessed installation agent ID. General worker agents receive no site tools;
+only the protected current-page conversation may request the closed browser tools.
+
+Each installation is one product, one site agent and one future UOA billable
+unit. The selected team is the data boundary. The team administrator may
+manage registrations. Consumers use their own authenticated team in the connected
+conversation. Source-team administrators teach generic procedures there. Private
+setup notes are retained for administrators and are never read by
+current-page inference; a separate team specialist remains future scope.
+
+## Reuse points found in the repository
+
+| Concern | Existing owner | Site agent integration |
+| --- | --- | --- |
+| Human identity and team | UOA SSO and live entitlements | Keep the stable subject and selected team; no parallel user table or role source |
+| Agent record and removal | `@nessie/team-admin` `createAgentRecord` / `deleteAgent` | Draft creation and removal use these shared paths |
+| Ordinary agent reach | `@nessie/db` visibility and `@nessie/runtime` access | Exclude installation-owned rows from generic reads and writes |
+| Current-page inference | Signed `ModelClient`, UOA admission and Ledger | One shared interactive service; no worker knowledge or general tool context |
+| Browser execution | `@nessie/site-agent-browser` WebMCP and restricted DOM driver | One SDK for the standalone script and Nessie; document and page fences |
+| Inference billing | UOA credits and Ledger | Exact consumer-team provenance; UOA selects the responsible billing account |
+| Future subscription | UOA recurring add-ons | UOA must own per-resource subscription, trial, invoice and proration authority |
+| Public product site | `web/` page registry | `/site-agents` in the existing public site |
+
+The private `@nessie/site-agent-browser` package includes the standalone loader,
+restricted page driver and MessageChannel bridge. The legacy WebSocket prototype
+is not the standalone transport. The host script has no model client, Nessie
+credential or general JavaScript evaluation. Its outcomes say observed or
+dispatched, never that a business effect committed.
+
+## Standalone script
+
+Create an installation in Admin → Site agents with the exact HTTPS website
+origin, then copy its snippet. No customer backend is needed.
+Local development explicitly permits exact HTTP loopback origins; hosted and
+self-hosted registrations remain HTTPS-only.
+
+```html
+<script src="https://api.nessie.works/api/site-agent/script.js"
+        data-installation="INSTALLATION_PUBLIC_ID" defer></script>
+```
+
+The public id identifies a product registration; it grants no identity, team
+access or inference authority. The loader fetches
+`/api/site-agent/installations/:publicId/bootstrap?origin=...` from its own API
+origin, without credentials. Both the registered origin and the browser's Origin
+must match exactly. CORS permits that one origin and never credentials. The
+answer contains only the registration's public id, host origin and canonical
+Nessie frame origin/path.
+
+The protected frame is `/site-agent/embed/:publicId` on Nessie's admin origin.
+Nginx asks `/api/site-agent/frame-policy/:publicId` on every document load and
+sets `frame-ancestors` to the current registered website origin. Ordinary admin
+pages retain `frame-ancestors 'none'` and `X-Frame-Options: DENY`. The frame uses
+normal Nessie authentication and selected-team switching; UOA sign-in opens
+outside the frame when needed. Tokens stay on Nessie's origin and never enter
+the host document or the MessageChannel.
+
+The frame reads its signed `/api/site-agent/embed/:publicId/config`, then accepts
+a bridge only from its actual parent window at that registration's exact origin.
+Each channel binds registration, document instance, page epoch and correlated
+requests. Navigation retires observed refs. Its `{page,chat,procedures}` routes
+carry the verified parent origin in `X-Nessie-Site-Origin` and compare it with
+the current registration on every call; changing the origin also retires an
+already loaded frame's authority. Those routes reuse the first-party authority,
+model and reviewed publication paths. The
+external snapshot uses the fixed generic route template `/`, never a private
+pathname, query string or record URL. Product procedures rely on reviewed visible
+page evidence. A site's own CSP must permit the script and Nessie frame origin;
+the integration cannot bypass the site's policy.
+
+## Nessie's first-party current-page pilot
+
+The existing right-hand Help drawer owns the pilot's Help/Chat doorway. The
+deployment chooses one existing installation through
+`NESSIE_SITE_AGENT_PILOT_INSTALLATION_ID`. Its exact `frontendOrigin` must
+match the configured canonical admin origin (`NESSIE_ADMIN_ORIGIN`, otherwise
+`NESSIE_ADMIN_PUBLIC_URL` or `ADMIN_ORIGIN`; local mode may use its resolved
+worktree admin origin). Request headers cannot choose an installation or origin.
+Production Compose already forwards its host-only `.env` through the API's
+`env_file`; setting that variable there and restarting the API enables the
+pilot after migrations. Leaving it unset disables the pilot.
+
+The installation's team owns its actual agent and published generic procedures.
+Its private instructions, agent knowledge, memories, conversations and connected
+tools are never read by this surface. The source installation can remain a draft:
+the browser integration does not activate a commercial subscription or trial.
+
+Each consumer uses their ordinary Nessie session. The selected local team must
+bind exactly to the captured UOA organisation and team, including the team's own
+organisation binding. A fresh UOA role/team read, active local session and signed
+`ai.invoke` delegation admit each turn; sharing an SSO issuer alone grants
+neither membership nor financial authority. Chat, Jev and anonymization carry
+that consumer's exact organisation/team/person provenance through the existing
+Ledger client. UOA remains the only payer, credit and tariff authority. A missing
+signer, direct provider, unbound team, revoked session or unavailable authority
+fails closed. No payer id, local billing balance or copied identity store exists.
+
+`GET /api/site-agent/pilot` returns availability and teaching permission.
+`POST /api/site-agent/page` retires the previous page observation on navigation.
+`POST /api/site-agent/chat` accepts one bounded current-page snapshot, current-page
+conversation and tool result; it returns one JSON answer and at most one closed
+page action. The server validates registered route templates and allowed action
+arguments. The browser executes only currently registered WebMCP tools with the
+matching page epoch. There is no general server API, document, search, JavaScript
+or worker tool catalogue. Sixty turns/reviews per session and installation share
+a ten-minute server quota. Successful dispatch is never reported as proof that
+a business change committed.
+Each session may hold sixteen active document instances; expired own-session
+page leases are pruned before admitting another. Tabs have independent page
+fences while retaining that shared paid-work quota.
+
+Only the installation team's currently entitled UOA organisation owner/admin
+can publish teaching from Chat. A model may propose a generic procedure; the
+person deliberately saves it. `POST /api/site-agent/procedures` requires the
+original snapshot and observation id. The server verifies its digest, exact
+person/team/session/token epoch and expiry, checks the operational budget, then
+asks Jev to review the complete candidate and bounded ephemeral page evidence.
+Private or uncertain output needs a separate anonymization call and a fresh Jev
+review. Refusal, outage or ambiguity saves nothing. Session/role and page fences
+are checked again before an atomic publication and content-free audit event.
+
+Only approved generic text and its approved static route template reach
+`SiteAgentProcedure`. That explicit publication makes the procedure readable by
+other consumers of this configured product; it grants no access to its owner's
+team data. The page fence stores a digest, route template, tool names, opaque
+scope references and quota only. No raw page, candidate, tool result or transcript
+is persisted by the pilot. On navigation, the browser clears page-specific
+conversation and refuses responses and save attempts from an earlier epoch.
+
+Live verification additionally requires the existing Ledger base URL/app bearer,
+UOA config signing key id/private key, UOA client secret/domain/config URL and
+an active linked human session in the source team. Jev uses Ledger's existing
+`vercel/evaluate` route. The focused synthetic gate proves contract and database
+behavior; it is not evidence of a real UOA charge or Jev classification.
+
+## Billing contract needed before commercial subscription activation
+
+The current UOA recurring-add-on V1 contract identifies an offer and a
+subscription; it cannot identify an individual site installation or enforce a
+site trial. UOA needs an authoritative resource identity and team/site trial
+ledger that survives cancellation and deletion, a one-use activation flow,
+resource-specific cancellation and entitlement, and a quote for the prorated
+first paid interval to the existing team invoice date. The proposed trial would
+cover the agent fee only; current inference already uses normal signed team
+billing. No trial is active. See the detailed
+[pricing plan](plans/2026-10-17-site-agent-toolbox-pricing.md).
+
+The site key cannot be a disposable installation or agent UUID. It must come
+from an ownership-verified canonical site identity and account for alias
+origins. Creating a draft does not reserve a new trial. At activation UOA must
+atomically decide eligibility and record consumption; deleting and recreating
+the draft must return the already-used answer. A future subscription-gated launch
+must check the live UOA resource entitlement at dispatch, never a local `active`
+flag. The current browser integration uses the existing signed `ai.invoke`
+admission and does not claim that commercial resource entitlement.
+
+## Separate capabilities not delivered by the current-page integration
+
+- Unattended or customer-backend work and a durable remote WebSocket gateway.
+- General partner API discovery and persistent browser business-effect journals.
+- Conformance claims across third-party frameworks and measured load results.
+- Versioned instruction refinement and a separate team specialist.
+- UOA resource/trial/invoice producer contract and live Stripe catalog
+  authority. The current Stripe catalog rows are inactive and test-mode.
+
+## Verification and its limits
+
+The manual [live driver](testing/site-agent-live.md) accepts a normal one-off
+login grant over a one-use loopback form, then drives the actual installation,
+current-page action and explicit teaching save. It records finite receipts and
+masked screenshots outside the worktree; live billing and sanitized-row readback
+remain the operator's separate checks.
+
+`test:site-agents` through Turbo covers real PostgreSQL publication transactions,
+source ownership, consumer-team provenance, session/role revocation, independent
+document fences, page-digest integrity, quotas and public bootstrap CORS. UOA,
+Ledger, Jev and anonymizer answers in those tests are synthetic. The companion
+fresh-role test exercises the existing signed UOA HTTP owner and its in-flight
+cache boundary. These tests establish contracts and failure behavior, not a real
+charge or a real privacy-model judgment.
+
+`node scripts/check-site-agent-frame-policy.mjs` runs the real admin Nginx config
+against a synthetic registration API. On 20 October 2026 it passed actual HTTP
+checks for approved, refused, missing-header and changed origins, and ordinary
+admin DENY behavior. It does not sign a person in or run a customer workflow.
+
+Headless app/browser evaluations establish rendered interaction and bridge
+behavior at their tested boundaries. Record live UOA/Ledger usage and a real Jev
+classification separately before describing a controlled installation as fully
+verified. Framework-wide conformance and load measurements require their own
+evidence.
+
+The isolated Admin draft fixture at `admin/e2e/site-agents/` covers empty,
+returning, create, detail, denied and no-team presentations at desktop and
+phone widths. Its API is stubbed and it does not prove a live billing or
+customer-site connection. Run `node admin/e2e/site-agents/capture.mjs` with
+`SITE_AGENTS_SCREENSHOTS` pointing outside the worktree and the worktree's
+resolved dev ports available.
+The focused `test:site-agents` Turbo gate also retains real database draft
+ownership, team scope, retries, synchronized setup and removal, plus ordinary
+channel-binding refusal. Export `DATABASE_URL` for a dedicated migrated test
+database so database cases do not skip.
+The public page render check is `node web/e2e/site-agents/capture.mjs`, with
+`SITE_AGENTS_WEB_SCREENSHOTS` outside the worktree and the web dev server
+running at `SITE_AGENTS_WEB_URL` (default `http://127.0.0.1:5173/site-agents`).
+
+On 17 October 2026, the isolated Maxis test database applied all 627 migrations,
+and the focused `test:site-agents` Turbo gate passed its real database lifecycle
+case and channel-binding refusal. Headless Chrome captured and visually checked
+the public page at 1280 px and 390 px with explicit trial-inference copy. The
+Admin screenshots and create/edit/delete fixture were also checked at those
+widths earlier in this worktree. These are fixture results, not a live customer
+installation or UOA billing proof.
+
+Do not represent the commercial subscription/trial as activated or claim
+unattended execution. Current-page inference consumes the selected consumer
+team's credits through its existing signed UOA/Ledger authority.

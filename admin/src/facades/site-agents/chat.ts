@@ -1,0 +1,29 @@
+import { useMemo } from 'react'
+import { useQuery } from '@tanstack/react-query'
+import {
+  SiteAgentChatResponseSchema, SiteAgentPilotSchema,
+  type SiteAgentChatInput,
+} from '@nessie/schemas'
+import { useApiClient } from '../../providers/ApiClientProvider'
+import { siteAgentKeys } from './keys'
+
+export const useSiteAgentPilot = (enabled = true) => {
+  const api = useApiClient()
+  return useQuery({ queryKey: siteAgentKeys.pilot(), retry: false, enabled,
+    queryFn: () => api.get('/api/site-agent/pilot', SiteAgentPilotSchema) })
+}
+
+export const useSiteAgentChatApi = (base = '/api/site-agent', siteOrigin?: string) => {
+  const api = useApiClient()
+  return useMemo(() => ({
+    chat: (input: SiteAgentChatInput, signal: AbortSignal) =>
+      api.post(`${base}/chat`, input, siteOrigin ? { 'X-Nessie-Site-Origin': siteOrigin } : undefined,
+        SiteAgentChatResponseSchema, { signal }),
+    page: (pageEpoch: string, routeTemplate: string, instanceId: string) =>
+      api.post(`${base}/page`, { pageEpoch, routeTemplate, instanceId },
+        siteOrigin ? { 'X-Nessie-Site-Origin': siteOrigin } : undefined),
+    save: (input: { observationId: string; pageEpoch: string; candidate: string; page: SiteAgentChatInput['page'] }) =>
+      api.post<{ status: 'saved' | 'refused' }>(`${base}/procedures`, input,
+        siteOrigin ? { 'X-Nessie-Site-Origin': siteOrigin } : undefined),
+  }), [api, base, siteOrigin])
+}

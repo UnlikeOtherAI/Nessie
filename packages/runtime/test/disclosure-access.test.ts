@@ -40,6 +40,13 @@ test('an agent-scoped reply is visible only to a viewer who can see that agent',
   assert.equal(viewerSatisfiesBasis(basis, unentitled), false)
 })
 
+test('installation ownership cannot become an ordinary human agent disclosure scope', async () => {
+  const { prisma } = buildPrisma(['agent-1', 'installation-agent'], { installationAgentIds: ['installation-agent'] })
+  const viewer = await resolveDisclosureViewer(prisma, 'org-1', 'user-1', { teamId: 'team-1' })
+  assert.equal(viewerSatisfiesBasis([{ scopeId: 'agent-1', scopeType: 'agent' }], viewer), true)
+  assert.equal(viewerSatisfiesBasis([{ scopeId: 'installation-agent', scopeType: 'agent' }], viewer), false)
+})
+
 test('a human with no current membership is denied and never queries agent visibility', async () => {
   const missing = buildPrisma(['agent-1'])
   const inactive = buildPrisma(['agent-1'], { liveMembership: false })

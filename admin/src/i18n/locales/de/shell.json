@@ -191,6 +191,7 @@
         "automationsDescription": "Verwalten Sie Zeitpläne, Auslöser, Stapelaufträge und Workflows."
       },
       "items": {
+        "siteAgents": "Website-Agenten",
         "agents": "Agenten",
         "apps": "Apps",
         "agentStore": "Agenten-Store",

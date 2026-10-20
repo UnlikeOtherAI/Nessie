@@ -1,0 +1,167 @@
+# Site agent first-party pilot
+
+The pilot lives in each authenticated page's existing Help rail. Help and Chat
+use the shared `TabBar`; switching them retains the conversation. The screen
+header opens the same drawer on pages without written help. The fallback Help
+tab says that the page has no written help. An installation must be configured
+and admitted by `/api/site-agent/pilot` before the chat doorway appears.
+
+Help/Chat uses the shared compact `TabBar` variant. Its selected mode remains
+in the existing `assistant` URL parameter, so a full document reload retains it.
+The shared Help-rail preference hook retains the open/closed bit under each
+existing static help-page key. Pages without written help use the same hook
+with the approved route template, never a concrete record URL or identity.
+Only presentation preferences survive reload; chat, snapshots, teaching
+candidates and inference history remain ephemeral.
+The shared screen-header doorway reopens the selected mode. Page Help buttons
+also retain that selection; the agent's explicit `help_show` command can still
+choose Help or Chat.
+
+The facade owns one `siteAgentKeys` query-key family. Installation list/detail,
+pilot admission and protected-frame configuration nest beneath that root;
+installation changes invalidate active reads under that root within the same
+admitted QueryClient. A protected iframe retains its separate cache and server
+admission checks. The ordinary admin unit suite holds
+the full navigation catalogs, isolated-window route list and lazy route bindings
+alongside the shared query-key invariants.
+
+The browser registry in `@nessie/site-agent-browser` owns seven operations:
+`page_inspect`, `page_click`, `page_fill`, `page_select`, `page_scroll`,
+`help_show` and `page_back`. The same descriptors serve the in-page pilot and
+the document-first WebMCP producer API. Native registration is optional;
+unsupported browsers use the registry directly without a fake native API.
+Registration uses an AbortSignal and is removed on team retirement.
+The WebMCP API follows the [October 2026 draft](https://webmachinelearning.github.io/webmcp/).
+
+Inspection traverses bounded rendered DOM. It excludes hidden/inert retained
+screens, private/ignored nodes, passwords, payment/authentication fields,
+contenteditable surfaces and the assistant's conversation. It reads only the
+top visible product overlay when one is open. It does not read application
+stores, query caches, other routes, frames or background APIs. Selects disclose
+their bounded option list only in the explicit first-party inspection mode.
+Clicks use observed references and the existing control handlers. Text fields
+dispatch native input/change events. Navigation therefore uses each control's
+existing framework path rather than accepting arbitrary destinations.
+
+Nessie's `SiteAgentHostProvider` loads the same drop-in SDK as an independent
+website. The common shell owns one persistent Help/Chat rail; existing page
+rails contribute their help and remembered open state through a bounded
+in-memory registry. The frame stays in one DOM home across route changes,
+Help/Chat selection, dismissal and viewport changes. It does not depend on
+state-preserving browser DOM moves. The persistent panel uses the existing
+`useOverlay` and `OverlayPortal` owners for narrow-screen focus, Back and
+dismissal, and reserves its docked width on a wide screen.
+
+The frame's `SiteAgentProvider` is inside the selected-team remount boundary. Route and
+product-overlay changes invalidate control references and teaching observations.
+The server receives only a declared route template, never resource identifiers
+in that field. `SITE_AGENT_ROUTE_TEMPLATES` is a wire allowlist generated from
+the existing authenticated route declarations, with a totality regression test.
+
+Each user turn runs at most eight stateless rounds through the installation-bound
+`/api/site-agent/embed/:publicId/chat` endpoint. The local adapter fixture also
+exercises `/api/site-agent/chat`.
+The browser checks the response page epoch before dispatch. A stopped or retired
+turn cannot perform another action. A route reached by the agent gets a fresh
+snapshot before another round; the old page snapshot/result is discarded.
+Conversation text stays in memory for the selected team and is never written
+to browser storage or a shared knowledge store.
+The readable transcript stays in the drawer across navigation. The model's
+separate history resets at each page epoch, carrying only the current human
+goal into an agent-driven navigation; earlier page-derived replies and results
+are not sent on the next page.
+
+An eligible teacher sees an agent-proposed procedure and **Save procedure** in
+the Chat tab. The save carries the exact observed page snapshot and server
+observation receipt. The server owns eligibility, current-page fencing, Jev
+review, optional anonymization and durable publication. The drawer reports only
+saved/refused, and never treats a candidate as saved before the server answers.
+
+The self-contained SDK creates the same authenticated frame on an independently
+registered website. It transfers bounded observations and closed page operations
+over a source/origin/instance/epoch-bound MessageChannel. It receives no session
+credential or model response. The retired websocket prototype is not part of
+this integration. Commercial subscription and trial activation remain separate
+gates in [the integration map](../site-agent-toolbox.md).
+
+The frame offers a user-gesture sign-in popup. The popup uses normal UOA SSO,
+lets the person choose the paying team, and sends an existing UOA-issued one-use
+login grant only to its exact service-origin iframe opener, with a per-attempt
+nonce. Redemption uses the ordinary auth-session owner. A denied browser store
+keeps only the current session token in document memory; a reload needs another
+sign-in. No login token, grant or popup nonce goes over the host MessageChannel.
+Token writes are read back; a silent storage failure keeps a document-scoped
+session, and failed removal cannot resurrect an old bearer. Top-level PKCE
+writes must read back successfully before an OAuth redirect can begin.
+
+For Nessie's same-origin pilot, the host mount carries its existing admitted
+`TeamContentContext.key`; the frame requires equality with its own admitted
+key before connecting. That presentation fence never grants server authority
+and never crosses the generic host port or URL. Host retirement disposes the
+SDK synchronously on the existing context abort signal, before replacement
+team DOM is published. An external site's frame instead owns its independent,
+explicitly selected payer. Suspending an external widget stops the active loop
+while retaining the frame transcript; disposal ends its channel and session UI.
+
+Run `test:site-agents` through Turbo for the admin and browser package unit tests
+with the same exported test database as the server gate. The local-only
+`@nessie/admin test:e2e:site-agent-pilot` journey runs at 1280 and 390 px and
+uses controlled HTTP/model answers. Set `SITE_AGENT_PILOT_EVIDENCE_DIR` outside
+the worktree. It checks the real shared Help rail, native WebMCP registration
+boundary, native-absent in-page operation, password/payment/retained-page
+exclusion, current-dialog scope, stale references, click/fill/select from the
+phone drawer, reviewed-save receipt, multi-page goal continuity without old-page
+facts, fallback help and selected-team/unsupported-route retirement.
+Its native invocation fixture supplies Chrome's execution-context AbortSignal;
+the shared SDK's native cancellation regression verifies that signal separately.
+After explicitly opening Chat, the direct fixture settles its tab/router render
+over two animation frames before inspecting. A traced failure showed React's
+unchanged controlled-input attribute rewrites between inspection and dispatch;
+the SDK correctly refused those retired refs. The test never retries an action
+against an old reference or relaxes mutation retirement.
+The separate `test:e2e:site-agent-frame` journey exercises the production SDK,
+protected frame and global rail with controlled upstream auth and model HTTP.
+It checks popup grant redemption with denied iframe storage, focus across the
+protected frame, retained DOM identity without `moveBefore`, and a late answer
+from a retired team. Evidence paths and viewport sizes are the same.
+The host fixture uses the actual `BrowserRouter` URL. It reloads Help and Chat
+while open and closed on both a page with help and a fallback page, and measures
+the compact strip at both widths. Full reloads intentionally create a fresh
+frame and chat, while ordinary navigation still retains their DOM identity.
+The same command also loads the built one-tag `dist/site-agent.js` on a distinct
+localhost origin and joins it to the actual protected `SiteAgentEmbedPage`.
+That case uses the default launcher, signed-out popup, visible form and route
+actions, hidden-URL exclusion and close/reopen retention at both widths. Public
+bootstrap, model and upstream sign-in HTTP remain fixture responses; it does
+not establish production SSO or payment-provider availability.
+An authenticated `/login` continuation in that fixture must return to the
+popup's team-choice screen, preserving the exact allowed route and attempt.
+Protected URL fixtures reuse the actual Vite production transform of `frame.html`
+and its compiled module assets. Each command builds only the three explicit
+source-fixture HTML entries into a unique directory under the external evidence
+path, then starts Vite preview on the worktree's resolved ports. Ordinary admin
+production bundles omit these entries. The compiler heap is bounded at 5 GiB.
+Readiness checks require HTTP 200 and the expected compiled assets. The preview
+server closes in `finally`; the external output remains available with evidence.
+Production transforms handle Router's dynamic-import helpers without Vite's
+development client. Setting only `hmr:false` still loads that client's WebSocket
+through those helpers. Normal development HMR remains enabled; no browser
+security policy or arbitrary console error is suppressed.
+Errors and failure screenshots cover every opened fixture page and child frame,
+including the initial continuation and sign-in popup. The same-origin fixture
+asserts that its shadow host belongs to the parent DOM realm; scope inspection
+therefore must not compare it against the iframe's DOM constructors.
+The existing installation doorway journey also checks the ordinary destructive
+confirmation dialog's Tab/Shift+Tab containment, Escape and focus restoration.
+Escape inside the protected frame sends a closed, page-fenced dismiss message.
+The host closes its widget; Nessie's host delegates to the existing rail owner.
+User dismissal stops active inference/actions while retaining the transcript,
+and the existing doorway resumes the same frame. The automatic narrow-rail
+uncovering before an agent action remains a presentation change so that action
+can finish through the existing visible control.
+
+The direct-controller fixture publishes a stable drawer-only context, so chat
+updates cannot re-render the host page between inspection and dispatch. Its
+strict mutation/reference retirement stays enabled. Responsive frame checks
+also cover the existing overlay owner's motion gate: becoming a desktop rail
+must not leave the shared panel translated offscreen by a mobile exit animation.

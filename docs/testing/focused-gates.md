@@ -8,6 +8,96 @@ before verifying; the general rules (Turbo only, `DATABASE_URL` exported, UI
 suites never in CI, Playwright headless) are in
 [the testing standard](../standards/testing.md) and `AGENTS.md`.
 
+## Site agent pilot
+
+The manual live driver uses the actual LoginPage one-off grant, installation form,
+paid Help/Chat turns and explicit reviewed save. See [live verification](site-agent-live.md)
+for its loopback-only intake and external, content-free receipts. Its focused intake
+tests are `node --test scripts/site-agent-live/*.test.mjs`; the live driver is
+never a CI task and needs separate UOA/Ledger and persisted-procedure readback.
+
+`test:site-agents` through Turbo on `@nessie/api` and `@nessie/team-admin`,
+with an exclusive migrated `DATABASE_URL`, covers draft ownership, exact
+selected-team paid attribution, first-party origin and session admission,
+page replay fences, bounded rounds, teacher revocation and atomic reviewed
+procedure publication. Its UOA, Ledger and Jev responses are synthetic; it
+does not prove a live charge or a real privacy classification.
+The API gate also checks ordinary owner/admin/member document access and
+refuses guessed installation-agent document IDs before reading or creating a home.
+It also keeps ordinary avatar image edits working while refusing wrong-team
+and installation-owned agent IDs through the same nullable relation fence.
+See [Site Agent Toolbox](../site-agent-toolbox.md) and
+[procedure privacy](site-agent-procedure-privacy.md). The shared schemas,
+configuration and browser packages use their ordinary focused package gates.
+The team-admin gate also covers ordinary list predicates and channel placement:
+an ordinary agent still binds, while an installation-owned agent is refused even
+when its ID is known. Its fake distinguishes nullable `is` from `isNot` relation filters.
+The worker gate checks the complete shared `agent_list` visibility predicate,
+including the installation exclusion, and preserves ordinary agent links and placement.
+The same gate on `@nessie/db` and `@nessie/runtime` covers shared visibility,
+agent-owned knowledge and disclosure predicates. Its PostgreSQL regression
+checks ordinary owner/admin/member access alongside installation agents:
+public bindings and private stewardship cannot expose installation agents,
+their knowledge homes or agent-scoped replies through ordinary reads. These
+gates require the migrated `DATABASE_URL`; no database skip is a verified pass.
+The browser unit gate covers native WebMCP user cancellation independently
+of registration disposal; either signal stops the shared page driver.
+`node scripts/check-site-agent-frame-policy.mjs` locally runs the actual admin
+Nginx configuration against a synthetic registration API in two temporary Docker
+containers. It checks HTTP headers for approved, refused, missing-header and
+changed origins, plus ordinary admin DENY behavior. It needs the `nginx:alpine`
+image (override with `SITE_AGENT_NGINX_IMAGE`); it uses no customer data or UOA
+credentials, and removes its containers, network and temporary fixture files.
+
+The composed Nginx CSP also has unit coverage in `test:admin-mutations` on
+`@nessie/admin` and ordinary `test` on `@nessie/spreadsheet`, through Turbo with
+`DATABASE_URL` exported. Their shared test-only reader follows the active header
+at `/`, `= /index.html` and the embed location through `set`, `auth_request_set`
+and `map`; unknown variables, duplicate policies and unsupported conditional
+owners fail closed. The cases retain ordinary DENY, inline-script refusal,
+WebAssembly-only evaluation, the exact local/YouTube frame sources and the
+registered embed ancestor, including an absent-header refusal. They inspect
+configuration semantics; the HTTP harness above proves Nginx serving behavior.
+
+The built one-tag SDK and real two-origin MessageChannel use the local-only
+`pnpm --filter @nessie/site-agent-browser test:e2e:embed` journey after its
+normal build, with `CHROMIUM_PATH` and an external `SITE_AGENT_EMBED_EVIDENCE_DIR`.
+It covers exact source/origin, current-page and secret exclusion, covered and
+offscreen actions, stale/replayed commands, hidden-frame refusal, close/reopen
+continuity and disposal at desktop and phone widths. See
+[the drop-in SDK guide](site-agent-embed-sdk.md). It never runs in CI.
+
+The actual protected frame and persistent Help/Chat rail use local-only
+`pnpm --filter @nessie/admin test:e2e:site-agent-frame`, with external
+`SITE_AGENT_PILOT_EVIDENCE_DIR`. At 1280 and 390 px it covers the actual
+`SiteAgentEmbedPage`/shared SDK, teaching receipts, Help selection/focus,
+keyboard entry into the protected frame, retained chat across route and width
+changes without `moveBefore`, denied storage, popup-grant source/nonce checks,
+compact Help/Chat height and actual BrowserRouter full reloads with both modes
+and open/closed state on help and fallback pages,
+and synchronous team retirement with a delayed old-team answer. Upstream UOA
+admission and model HTTP answers are controlled; this is not live SSO or a charge.
+The same journey joins the built one-tag script on a distinct localhost origin
+to the actual protected frame, including its default launcher and sign-in popup.
+These two pilot/frame commands compile only their three source fixture entries
+with a bounded 5 GiB heap and preview the external output; ordinary admin builds
+omit the entries. No development WebSocket is needed in the cross-origin frame.
+The existing `test:e2e:site-agents` doorway journey checks the exact copyable
+installation script and source origin, accurate setup-note labels, and 44px
+touch controls with a real coarse pointer at 390px. It retains the top screenshots
+and also scrolls to hit-test and capture the phone form's bottom actions.
+The public screenshot journey checks the canonical admin setup link, its touch
+target and rendered label opacity/contrast (at least 4.5:1).
+Neither browser gate runs in CI.
+The admin's `test:site-agents` unit gate includes existing stored-session,
+sign-in doorway, shared modal composition, one-use grant and private query
+retirement regressions. The existing `test:selected-team-admission` gate also
+covers the full session boundary. Only the exact public provider-discovery
+query survives a reset, including while its mounted sign-in observer is pending.
+`test:ui:site-agents` through Turbo on `@nessie/admin` runs the existing React
+SSO recovery and shared TabBar rendering regressions locally; it stays separate
+from unit/CI tasks.
+
 When you add a gate, add it here under its area, not to `AGENTS.md`. The
 browser suites these entries name are catalogued in
 [browser-suites.md](browser-suites.md).

@@ -1,0 +1,265 @@
+import assert from 'node:assert/strict'
+import { mkdir } from 'node:fs/promises'
+import { resolve, relative, isAbsolute } from 'node:path'
+import { launchBrowser } from '../navigation/lib/browser.mjs'
+import { ADMIN_URL, REPO_ROOT } from '../navigation/lib/config.mjs'
+import { startSiteAgentFixture } from './fixture-server.mjs'
+import { verifyExternalFrame } from './external-frame.mjs'
+import { verifyRailReload } from './reload-frame.mjs'
+
+const directory = process.env.SITE_AGENT_PILOT_EVIDENCE_DIR
+if (!directory) throw new Error('Set SITE_AGENT_PILOT_EVIDENCE_DIR outside the worktree.')
+const relativePath = relative(REPO_ROOT, resolve(directory))
+if (!relativePath || (!relativePath.startsWith('..') && !isAbsolute(relativePath))) throw new Error('Unsafe evidence path')
+await mkdir(directory, { recursive: true })
+const publicId = '78000000-0000-4000-8000-000000000011'
+const admin = await startSiteAgentFixture()
+let browser
+let activePage
+const errors = []
+const observedPages = new Set()
+const until = async (read, message) => {
+  const deadline = Date.now() + 15_000
+  while (Date.now() < deadline) {
+    const value = await read()
+    if (value) return value
+    await new Promise((resolve) => setTimeout(resolve, 50))
+  }
+  throw new Error(message)
+}
+try {
+  const health = await fetch(`${ADMIN_URL}/e2e/site-agent-pilot/global.html`)
+  assert.equal(health.status, 200)
+  const globalDocument = await health.text()
+  assert.ok(globalDocument.includes('type="module"'))
+  // Reuse the actual production HTML/module transform for these source entries.
+  const entry = await fetch(`${ADMIN_URL}/e2e/site-agent-pilot/frame.html`)
+  assert.equal(entry.status, 200)
+  const frameDocument = await entry.text()
+  assert.ok(frameDocument.includes('/assets/') && !frameDocument.includes('/@vite/client'))
+  browser = await launchBrowser()
+  for (const width of [1280, 390]) {
+    const context = await browser.newContext({ viewport: { width, height: 900 }, hasTouch: width === 390 })
+    context.on('page', (target) => {
+      observedPages.add(target)
+      target.on('pageerror', (error) => errors.push(`${target.url()}: ${error.message}`))
+      target.on('console', (message) => { if (message.type() === 'error') errors.push(`${target.url()}: ${message.text()}`) })
+      target.on('request', (request) => {
+        if (new URL(request.url()).pathname === '/@vite/client') errors.push('Unexpected fixture HMR client request')
+      })
+    })
+    await context.addInitScript(() => {
+      Element.prototype.moveBefore = undefined
+      if (window.parent !== window) Object.defineProperty(window, 'localStorage', {
+        get: () => { throw new DOMException('Blocked frame storage', 'SecurityError') },
+      })
+    })
+    let teamId = '78000000-0000-4000-8000-000000000003'
+    let signedIn = width !== 390
+    let redeemed = 0
+    let releasePending
+    const queue = []
+    const requests = []
+    const saves = []
+    for (const path of ['/admin/site-agents', '/projects']) await context.route(`${ADMIN_URL}${path}**`, (route) =>
+      route.request().resourceType() === 'document'
+        ? route.fulfill({ contentType: 'text/html', body: globalDocument }) : route.fallback())
+    await context.route('**/api/auth/providers', (route) => route.fulfill({ json: { data: [
+      { providerId: 'uoa', type: 'uoa', enabled: true, autoRedirect: false, label: 'UnlikeOtherAI' },
+    ] } }))
+    await context.route('**/__site-agent-fixture/auth', (route) => route.fulfill({ json: { teamId, signedIn } }))
+    await context.route('**/api/auth/debug-login/*', (route) => {
+      if (route.request().url().endsWith('/issue')) {
+        assert.equal(route.request().headers().authorization, 'Bearer fixture-grant-source-token')
+        return route.fulfill({ json: { data: { url: ADMIN_URL, token: 'a'.repeat(43) } } })
+      }
+      assert.equal(route.request().postDataJSON().token, 'a'.repeat(43))
+      redeemed += 1
+      signedIn = true
+      return route.fulfill({ json: { data: { token: 'fixture-redeemed-token' } } })
+    })
+    await context.route('**/site-agent/embed/*', (route) => route.fulfill({ contentType: 'text/html', body: frameDocument }))
+    await context.route('**/site-agent/sign-in/*', (route) => route.fulfill({ contentType: 'text/html', body: frameDocument }))
+    await context.route('**/api/site-agent/**', async (route) => {
+      const request = route.request()
+      const url = new URL(request.url())
+      const config = { installationPublicId: publicId, hostOrigin: ADMIN_URL, frameOrigin: ADMIN_URL,
+        framePath: `/site-agent/embed/${publicId}` }
+      const reply = (data) => route.fulfill({ json: { data } })
+      if (url.pathname.endsWith('/bootstrap')) return reply(config)
+      if (url.pathname.endsWith('/config')) return reply({ ...config, enabled: true, canTeach: true })
+      const input = request.postDataJSON()
+      if (url.pathname.endsWith('/page')) return reply({ pageEpoch: input.pageEpoch })
+      if (url.pathname.endsWith('/procedures')) { saves.push(input); return reply({ status: 'saved' }) }
+      if (!url.pathname.endsWith('/chat')) throw new Error(`Unexpected fixture endpoint ${url.pathname}`)
+      assert.equal(request.headers()['x-nessie-site-origin'], ADMIN_URL)
+      requests.push(input)
+      input.fixtureAuthorization = request.headers().authorization
+      const next = queue.shift() ?? { reply: 'Ready.' }
+      if (next.target) {
+        const inventory = JSON.parse(input.page.text.split('\n\nPage:\n')[0].slice('Controls:\n'.length))
+        const target = inventory.controls.find((control) => control.name === next.target)
+        assert.ok(target, `Missing iframe tool target ${next.target}`)
+        next.action = { name: 'page_click', arguments: { ref: target.ref } }
+        delete next.target
+      }
+      if (next.defer) {
+        delete next.defer
+        await new Promise((resolve) => { releasePending = resolve })
+      }
+      return reply({ pageEpoch: input.page.epoch, pageInstanceId: input.page.instanceId,
+        observationId: crypto.randomUUID(), canTeach: true, ...next }).catch(() => undefined)
+    })
+    const page = await context.newPage()
+    activePage = page
+    const login = await context.newPage()
+    activePage = login
+    await login.goto(`${ADMIN_URL}/site-agent/sign-in/${publicId}?attempt=${crypto.randomUUID()}&fixtureLogin=1`)
+    await login.getByRole('heading', { name: 'Connect Nessie chat', exact: true }).waitFor()
+    await login.close()
+    activePage = page
+    const response = await page.goto(`${ADMIN_URL}/admin/site-agents`)
+    assert.equal(response.status(), 200)
+    await page.getByRole('heading', { name: 'Site agents', exact: true }).waitFor()
+    await page.getByRole('button', { name: 'Help and chat', exact: true }).click()
+    await page.getByRole('tab', { name: 'Chat', exact: true }).click()
+    await page.waitForFunction(() => [...document.querySelectorAll('[data-nessie-embed-host]')].length === 1)
+    const frameForPage = (target) => until(() => target.frames().find((frame) => frame.url().includes('/site-agent/embed/')),
+      'Protected Chat frame did not load')
+    let frame = await frameForPage(page)
+    assert.equal(await frame.evaluate(() => window.frameElement !== null
+      && 'host' in window.frameElement.getRootNode()), true)
+    assert.equal(await frame.evaluate(() => window.frameElement?.getRootNode() instanceof ShadowRoot), false,
+      'This fixture must exercise the parent ShadowRoot from a distinct iframe DOM realm')
+    if (!signedIn) {
+      await frame.getByRole('button', { name: 'Sign in', exact: true }).waitFor()
+      const popupPromise = page.waitForEvent('popup')
+      await frame.getByRole('button', { name: 'Sign in', exact: true }).click()
+      const popup = await popupPromise
+      await popup.getByRole('heading', { name: 'Connect Nessie chat', exact: true }).waitFor()
+      const attempt = new URL(popup.url()).searchParams.get('attempt')
+      const frameElement = await frame.evaluateHandle(() => window.frameElement)
+      await page.evaluate(({ element, attempt, publicId }) => {
+        element.contentWindow.postMessage({ protocol: 'nessie.site-agent.auth.v1', type: 'login-code',
+          installationId: publicId, attempt, code: 'a'.repeat(43) }, location.origin)
+      }, { element: frameElement, attempt, publicId })
+      await frameElement.dispose()
+      assert.equal(redeemed, 0, 'A correct nonce from the host window must not redeem a grant')
+      await popup.getByRole('button', { name: 'Continue', exact: true }).click()
+      await until(() => redeemed === 1, 'The exact popup did not redeem its one-use grant')
+    }
+    await frame.getByRole('textbox', { name: 'Message', exact: true }).waitFor()
+    frame = await verifyRailReload({ page, width, directory, frameForPage })
+    let frameId = await frame.evaluate(() => window.__frameFixtureId)
+    const send = async (message, answers) => {
+      queue.push(...answers)
+      await frame.getByRole('textbox', { name: 'Message', exact: true }).fill(message)
+      await frame.getByRole('button', { name: 'Send', exact: true }).click()
+    }
+    await send('Remember how to install this agent.', [{ reply: 'Copy the installation script.',
+      procedureCandidate: 'On Site agents, copy the installation script to the registered site.' }])
+    await frame.getByRole('button', { name: 'Save procedure', exact: true }).click()
+    await frame.getByText('Procedure saved.', { exact: true }).waitFor()
+    assert.equal(saves.length, 1)
+    assert.ok(!saves[0].page.text.includes('Remember how to install'))
+    if (width === 390) {
+      await page.getByRole('tab', { name: 'Chat', exact: true }).focus()
+      await page.keyboard.press('Tab')
+      await until(() => frame.evaluate(() => document.hasFocus()), 'Tab did not enter protected Chat')
+      await page.getByRole('button', { name: 'Hide help', exact: true }).focus()
+      await page.keyboard.press('Shift+Tab')
+      await until(() => frame.evaluate(() => document.hasFocus()), 'Shift+Tab did not wrap into protected Chat')
+      for (let step = 0; step < 12; step += 1) {
+        await page.keyboard.press('Tab')
+        assert.equal(await page.evaluate(() => Boolean(document.activeElement?.closest('[role="dialog"]'))), true,
+          'Tab escaped the drawer through the child frame')
+      }
+    }
+    await page.screenshot({ path: resolve(directory, `global-chat-${width}.png`), animations: 'disabled' })
+    await send('Show the page help.', [{ reply: 'Opening help.', action: { name: 'help_show', arguments: { mode: 'help' } } },
+      { reply: 'The page help is open.' }])
+    await page.waitForFunction(() => document.querySelector('[role="tab"][aria-selected="true"]')?.textContent === 'Help')
+    assert.equal(await page.getByRole('tab', { name: 'Chat', exact: true }).getAttribute('aria-selected'), 'false')
+    assert.equal(await page.getByRole('tab', { name: 'Help', exact: true }).evaluate((tab) => tab === document.activeElement), true)
+    await page.getByText('Copy the installation script to the registered site.', { exact: true }).waitFor()
+    await page.screenshot({ path: resolve(directory, `global-help-${width}.png`), animations: 'disabled' })
+    await page.getByRole('tab', { name: 'Chat', exact: true }).click()
+    await frame.getByText('The page help is open.', { exact: true }).waitFor()
+    assert.equal(await frame.evaluate(() => window.__frameFixtureId), frameId)
+    await send('Take me to projects.', [{ reply: 'An old-page fact that must not enter the next page context.', target: 'Open projects' },
+      { reply: 'Projects is open.' }])
+    await page.getByRole('heading', { name: 'Projects', exact: true }).waitFor()
+    await page.getByRole('button', { name: 'Help and chat', exact: true }).click()
+    await page.getByRole('tab', { name: 'Chat', exact: true }).click()
+    await frame.getByText('Projects is open.', { exact: true }).waitFor()
+    assert.equal(await frame.evaluate(() => window.__frameFixtureId), frameId)
+    const current = requests.findLast((request) => request.page.routeTemplate === '/projects')
+    assert.ok(current)
+    assert.equal(current.messages.some((message) => message.content.includes('old-page fact')), false)
+    assert.equal(current.messages[0].content, 'Take me to projects.')
+    await page.getByRole('button', { name: 'Hide help', exact: true }).click()
+    if (width === 390) assert.equal(await page.getByRole('button', { name: 'Help and chat', exact: true })
+      .evaluate((button) => button === document.activeElement), true)
+    await page.getByRole('button', { name: 'Help and chat', exact: true }).click()
+    await page.getByRole('tab', { name: 'Chat', exact: true }).click()
+    assert.equal(await frame.evaluate(() => window.__frameFixtureId), frameId)
+    if (width === 390) {
+      await frame.getByRole('textbox', { name: 'Message', exact: true }).click()
+      await page.keyboard.press('Escape')
+      await page.getByRole('dialog', { name: 'Help and chat', exact: true }).waitFor({ state: 'hidden' })
+      await page.waitForFunction(() => document.activeElement?.getAttribute('aria-label') === 'Help and chat')
+      await page.getByRole('button', { name: 'Help and chat', exact: true }).click()
+      await page.getByRole('tab', { name: 'Chat', exact: true }).click()
+      await frame.getByRole('textbox', { name: 'Message', exact: true }).waitFor()
+      assert.equal(await frame.evaluate(() => window.__frameFixtureId), frameId)
+    }
+    await page.setViewportSize({ width: width === 390 ? 1280 : 390, height: 900 })
+    await frame.getByRole('textbox', { name: 'Message', exact: true }).waitFor()
+    assert.equal(await frame.evaluate(() => window.__frameFixtureId), frameId)
+    await page.setViewportSize({ width, height: 900 })
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false)
+    frame = await verifyRailReload({ page, width, directory, frameForPage })
+    frameId = await frame.evaluate(() => window.__frameFixtureId)
+    await send('This old team result must be retired.', [{ reply: 'Late old-team reply.', target: 'Press counter', defer: true }])
+    await until(() => releasePending, 'The old-team model request did not start')
+    teamId = '78000000-0000-4000-8000-000000000013'
+    await page.evaluate((teamId) => window.__siteAgentGlobalFixture.switchTeam(teamId), teamId)
+    releasePending()
+    frame = await until(() => page.frames().find((candidate) => candidate !== frame
+      && candidate.url().includes('/site-agent/embed/')), 'Team change did not create a fresh protected frame')
+    await frame.getByRole('textbox', { name: 'Message', exact: true }).waitFor()
+    assert.notEqual(await frame.evaluate(() => window.__frameFixtureId), frameId)
+    assert.equal(await frame.evaluate(() => window.__frameFixtureTeamId), teamId)
+    assert.equal(await frame.getByRole('log').innerText(), '')
+    assert.equal(await page.getByTestId('global-counter').innerText(), '0')
+    await send('Help my selected team.', [{ reply: 'The new team is ready.' }])
+    await frame.getByText('The new team is ready.', { exact: true }).waitFor()
+    assert.equal(requests.at(-1).fixtureAuthorization, `Bearer frame-fixture-${teamId}`)
+    await context.close()
+    activePage = null
+  }
+  for (const width of [1280, 390]) await verifyExternalFrame({
+    browser, directory, frameDocument, origin: ADMIN_URL, publicId, width,
+  })
+  assert.deepEqual(errors, [])
+  console.log(`Actual EmbedPage and shared-SDK rail passed with controlled upstream auth/model HTTP. Evidence: ${directory}`)
+} catch (error) {
+  if (activePage && !activePage.isClosed()) await activePage.screenshot({
+    path: resolve(directory, 'global-failure.png'), animations: 'disabled',
+  }).catch(() => undefined)
+  for (const [index, target] of [...observedPages].filter((target) => !target.isClosed()).slice(-6).entries()) {
+    const state = await target.locator('body').innerText({ timeout: 1000 }).catch(() => '(body unavailable)')
+    console.error(`Open fixture page ${target.url()}: ${state.slice(0, 2000)}`)
+    for (const frame of target.frames().filter((frame) => frame !== target.mainFrame()).slice(-4)) {
+      const body = await frame.locator('body').innerText({ timeout: 1000 }).catch(() => '(frame body unavailable)')
+      console.error(`Child fixture frame ${frame.url()}: ${body.slice(0, 2000)}`)
+    }
+    await target.screenshot({ path: resolve(directory, `global-failure-page-${index}.png`), animations: 'disabled' })
+      .catch(() => undefined)
+  }
+  console.error(`Site agent frame failure. Browser: ${errors.slice(-12).join('\n')}\nVite: ${admin.output().slice(-6000)}`)
+  throw error
+} finally {
+  await browser?.close()
+  await admin.close()
+}

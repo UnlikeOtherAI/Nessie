@@ -1,0 +1,74 @@
+import { z } from 'zod'
+
+export const SiteAgentToolNameSchema = z.enum([
+  'page_inspect', 'page_click', 'page_fill', 'page_select', 'page_scroll', 'help_show', 'page_back',
+])
+const Ref = z.string().min(1).max(80)
+export const SiteAgentActionSchema = z.discriminatedUnion('name', [
+  z.object({ name: z.literal('page_inspect'), arguments: z.object({
+    limit: z.number().int().min(1).max(200).optional(),
+  }).strict() }).strict(),
+  z.object({ name: z.literal('page_click'), arguments: z.object({ ref: Ref }).strict() }).strict(),
+  z.object({ name: z.literal('page_fill'), arguments: z.object({ fields: z.array(z.object({
+    ref: Ref, value: z.string().max(4_000),
+  }).strict()).min(1).max(10) }).strict() }).strict(),
+  z.object({ name: z.literal('page_select'), arguments: z.object({
+    ref: Ref, value: z.string().max(4_000),
+  }).strict() }).strict(),
+  z.object({ name: z.literal('page_scroll'), arguments: z.object({
+    direction: z.enum(['up', 'down']), amount: z.number().int().min(1).max(2_000).optional(),
+  }).strict() }).strict(),
+  z.object({ name: z.literal('help_show'), arguments: z.object({
+    mode: z.enum(['help', 'chat']).optional(),
+  }).strict() }).strict(),
+  z.object({ name: z.literal('page_back'), arguments: z.object({}).strict() }).strict(),
+])
+export const SiteAgentPageSchema = z.object({
+  instanceId: z.string().uuid(),
+  epoch: z.string().uuid(),
+  routeTemplate: z.string().min(1).max(255).regex(/^\/[^?#]*$/),
+  title: z.string().max(200),
+  text: z.string().max(20_000),
+  tools: z.array(z.object({
+    name: SiteAgentToolNameSchema, description: z.string().max(500), inputSchema: z.record(z.unknown()),
+  }).strict()).max(7),
+}).strict().refine((page) => new Set(page.tools.map((tool) => tool.name)).size === page.tools.length,
+  'Page tools must have distinct names')
+export const SiteAgentChatInputSchema = z.object({
+  page: SiteAgentPageSchema,
+  messages: z.array(z.object({
+    role: z.enum(['user', 'assistant']), content: z.string().min(1).max(4_000),
+  }).strict()).min(1).max(20),
+  result: z.object({
+    name: SiteAgentToolNameSchema,
+    status: z.enum(['observed', 'dispatched', 'failed', 'outcome_unknown', 'unsupported']),
+    value: z.unknown().optional(), error: z.string().max(255).optional(),
+  }).strict().optional(),
+}).strict()
+export const SiteAgentModelAnswerSchema = z.object({
+  reply: z.string().max(8_000), action: SiteAgentActionSchema.optional(),
+  procedureCandidate: z.string().min(1).max(4_000).optional(),
+}).strict()
+export const SiteAgentChatResponseSchema = SiteAgentModelAnswerSchema.extend({
+  pageEpoch: z.string().uuid(), pageInstanceId: z.string().uuid(),
+  observationId: z.string().uuid(), canTeach: z.boolean(),
+})
+export const SiteAgentPilotSchema = z.object({
+  enabled: z.boolean(), canTeach: z.boolean(), installationPublicId: z.string().uuid().optional(),
+  frameOrigin: z.string().url().optional(), apiOrigin: z.string().url().optional(),
+}).strict()
+export const SiteAgentEmbedBootstrapSchema = z.object({
+  installationPublicId: z.string().uuid(), hostOrigin: z.string().url(), frameOrigin: z.string().url(),
+  framePath: z.string().min(1).max(255),
+}).strict()
+export const SiteAgentEmbedConfigSchema = SiteAgentEmbedBootstrapSchema.extend({
+  enabled: z.boolean(), canTeach: z.boolean(),
+})
+export const SiteAgentProcedureInputSchema = z.object({
+  observationId: z.string().uuid(), pageEpoch: z.string().uuid(), candidate: z.string().min(1).max(4_000),
+  page: SiteAgentPageSchema,
+}).strict()
+export type SiteAgentChatInput = z.infer<typeof SiteAgentChatInputSchema>
+export type SiteAgentChatResponse = z.infer<typeof SiteAgentChatResponseSchema>
+export type SiteAgentAction = z.infer<typeof SiteAgentActionSchema>
+export type SiteAgentPage = z.infer<typeof SiteAgentPageSchema>

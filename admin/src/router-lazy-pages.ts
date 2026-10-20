@@ -1,4 +1,8 @@
 import { lazy } from 'react'
+export const SiteAgentEmbedPage = lazy(() =>
+  import('./pages/SiteAgentEmbedPage').then((m) => ({ default: m.SiteAgentEmbedPage })))
+export const SiteAgentSignInPage = lazy(() =>
+  import('./pages/SiteAgentSignInPage').then((m) => ({ default: m.SiteAgentSignInPage })))
 
 export const SmsNumbersPage = lazy(() => import('./pages/admin/SmsNumbersPage').then((m) => ({ default: m.SmsNumbersPage })))
 export const SmsNumberPage = lazy(() => import('./pages/admin/SmsNumberPage').then((m) => ({ default: m.SmsNumberPage })))
@@ -104,6 +108,12 @@ export const AgentTodoDetailPage = lazy(() =>
   import('./pages/AgentTodoDetailPage').then((m) => ({ default: m.AgentTodoDetailPage })),
 )
 export const AgentsPage = lazy(() => import('./pages/AgentsPage').then((m) => ({ default: m.AgentsPage })))
+export const SiteAgentsPage = lazy(() =>
+  import('./pages/admin/SiteAgentsPage').then((m) => ({ default: m.SiteAgentsPage })))
+export const NewSiteAgentPage = lazy(() =>
+  import('./pages/admin/SiteAgentsPage').then((m) => ({ default: m.NewSiteAgentPage })))
+export const SiteAgentDetailPage = lazy(() =>
+  import('./pages/admin/SiteAgentsPage').then((m) => ({ default: m.SiteAgentDetailPage })))
 export const AgentStorePage = lazy(() =>
   import('./pages/AgentStorePage').then((m) => ({ default: m.AgentStorePage })),
 )

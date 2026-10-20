@@ -449,6 +449,40 @@ different results. Managed context alone is not evidence of background learning.
 - [ ] When learning is enabled and in scope, inspect candidate, promotion, version and rollback evidence.
 - [ ] Compare fresh before/after tasks for independently verified quality, regressions and total cost.
 
+## Current-page site agents
+
+When requested, evaluate Nessie's Help/Chat drawer and an independently registered
+website using the same drop-in script. Use test-owned pages and accounts. The
+[pilot journey](site-agent-pilot.md), [standalone SDK journey](site-agent-embed-sdk.md),
+[focused database gate](focused-gates.md#site-agent-pilot) and
+[procedure privacy contract](site-agent-procedure-privacy.md) define the durable checks.
+The manual [live driver](site-agent-live.md) uses normal sign-in and preserves
+finite receipts for the operator's independent billing and publication readback.
+
+- [ ] One script connects a registered exact origin to the protected frame;
+  another origin is refused, and ordinary admin pages remain unframeable.
+- [ ] Sign-in and paying-team selection stay inside Nessie's frame. The host
+  receives no credentials or billing identity. Verify actual usage against the
+  admitted selected team's UOA/Ledger receipt; sharing an SSO issuer grants no spend.
+- [ ] The agent reads only the current visible page or foremost product overlay,
+  uses observed controls, and can open the page's existing Help/Chat surface.
+  Hidden pages, credentials, generic agent knowledge and background APIs stay unavailable.
+- [ ] Navigation, overlay changes, selected-team changes, logout and revocation
+  retire stale actions and teaching receipts. Two tabs keep independent page fences.
+- [ ] Only the installation's currently entitled teacher can save a proposed
+  generic procedure. Include private custom labels in another language: Jev must
+  review the complete evidence, anonymization uses a separate model call when
+  required, and only approved generic text is persisted and recalled by consumers.
+- [ ] Reopen a fresh consumer conversation and verify useful procedural recall
+  without the teacher's page content, personal details or private agent context.
+
+Record controlled model answers, real PostgreSQL transactions, headless rendered
+flows and live provider results separately. Synthetic UOA/Ledger/Jev fixtures
+prove enforcement paths, not a live charge or privacy-model accuracy. Live
+acceptance needs actual model routes, independently verified usage attribution
+and persisted sanitized output. Commercial subscription/trial activation is a
+separate contract; current-page inference uses the selected team's existing credits.
+
 ## Other work systems and cross-feature behavior
 
 Select only relevant families; add new families as the product grows.

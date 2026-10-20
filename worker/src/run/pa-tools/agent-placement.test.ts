@@ -47,6 +47,7 @@ test('agent_list gives a member the agents they may see, with the ids bind and t
   }
   assert.equal(where.organizationId, ORG_ID)
   assert.deepEqual(where.AND, [{
+    siteAgentInstallation: { is: null },
     OR: [
       { visibility: 'team' },
       {
