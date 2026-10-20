@@ -66,6 +66,7 @@ import { registerNewsletterPublicRoutes } from './routes/newsletter-public.js'
 import { registerNewsletterEmbedRoute } from './routes/newsletter-embed.js'
 import { registerWebsiteChatPublicRoutes } from './routes/website-chat-public.js'
 import { registerWebsiteChatScriptRoute } from './routes/website-chat-script.js'
+import { registerSiteAgentRoutes } from './routes/site-agents.js'
 import { registerHubSpotSyncRoutes } from './routes/hubspot-sync.js'
 import { registerCommsCustomerAuthorityRoutes } from './routes/comms/customer-authorities.js'
 import { registerCustomerCommsEndpointRoutes } from './routes/customer-comms-endpoints.js'
@@ -257,6 +258,7 @@ export const registerApiRoutes = (
   registerWebsiteChatPublicRoutes(app, { ...deps, modelConfig: deps.config.model })
   // The website chat's script: a missing build fails the start here, never a 404 on a website.
   registerWebsiteChatScriptRoute(app)
+  registerSiteAgentRoutes(app, deps)
   // Facebook and Instagram in Clients: the Meta app is read once, here, and its
   // one Graph client is shared by every route that talks to Meta.
   const commsMeta = resolveCommsMetaRuntime(process.env, {

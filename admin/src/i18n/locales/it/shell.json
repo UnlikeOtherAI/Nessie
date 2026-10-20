@@ -191,6 +191,7 @@
         "automationsDescription": "Gestisci pianificazioni, trigger, processi in batch e flussi di lavoro."
       },
       "items": {
+        "siteAgents": "Agenti per siti",
         "agents": "Agenti",
         "apps": "App",
         "agentStore": "Store degli agenti",
