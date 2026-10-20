@@ -23,6 +23,7 @@ export const SiteAgentProvider = ({ children }: { children: ReactNode }) => {
   const wide = useViewport().atLeast.lg
   const location = useLocation()
   const [mode, setMode] = useTabParam('assistant', MODES, 'help')
+  const supported = siteAgentRouteTemplate(location.pathname) !== null
   const [fallbackOpen, setFallbackOpen] = useState(false)
   const [messages, setMessages] = useState<SiteAgentChatMessage[]>([])
   const [busy, setBusy] = useState(false)
@@ -32,11 +33,13 @@ export const SiteAgentProvider = ({ children }: { children: ReactNode }) => {
   const [observation, setObservation] = useState<{ id: string; epoch: string; page: SiteAgentPage } | null>(null)
   const [procedureCandidate, setProcedureCandidate] = useState<string | null>(null)
   const epoch = useRef(crypto.randomUUID())
+  const instance = useRef(crypto.randomUUID())
   const rails = useRef(new Map<string, SiteAgentRail>())
   const tools = useRef<PageTools | null>(null)
   const active = useRef<AbortController | null>(null)
   const executing = useRef(false)
   const pageSync = useRef<Promise<unknown>>(Promise.resolve())
+  const inference = useRef<SiteAgentChatMessage[]>([])
   const mounted = useRef(true)
   const latest = useRef({ api, location, navigation, setMode, enabled, wide })
   latest.current = { api, location, navigation, setMode, enabled, wide }
@@ -60,12 +63,13 @@ export const SiteAgentProvider = ({ children }: { children: ReactNode }) => {
     setObservation(null)
     setProcedureCandidate(null)
     setSaved(null)
+    inference.current = []
     const template = siteAgentRouteTemplate(latest.current.location.pathname)
     if (latest.current.enabled && template) {
       const currentEpoch = epoch.current
       const currentApi = latest.current.api
       pageSync.current = pageSync.current.catch(() => undefined)
-        .then(() => currentApi.page(currentEpoch, template))
+        .then(() => currentApi.page(currentEpoch, template, instance.current))
       void pageSync.current.catch(() => { if (mounted.current) setError(true) })
     }
   }, [])
@@ -84,7 +88,7 @@ export const SiteAgentProvider = ({ children }: { children: ReactNode }) => {
     return () => { mounted.current = false; active.current?.abort() }
   }, [])
   useEffect(() => {
-    if (!enabled) return
+    if (!enabled || !supported) return
     const pageTools = createPageTools({ document, epoch: () => epoch.current,
       roots: () => siteAgentPageRoots(document), showHelp: show,
       back: () => latest.current.navigation?.performBack(),
@@ -106,8 +110,7 @@ export const SiteAgentProvider = ({ children }: { children: ReactNode }) => {
       const current = siteAgentPageRoots(document)[0]
       if (current !== previous) { previous = current; retire() }
     })
-    observer.observe(document.body, { subtree: true, childList: true, attributes: true,
-      attributeFilter: ['hidden', 'inert', 'aria-hidden'] })
+    observer.observe(document.body, { subtree: true, childList: true, attributes: true })
     return () => {
       disposed = true
       disposeNative?.()
@@ -115,7 +118,7 @@ export const SiteAgentProvider = ({ children }: { children: ReactNode }) => {
       pageTools.dispose()
       if (tools.current === pageTools) tools.current = null
     }
-  }, [currentRail, enabled, retire, show])
+  }, [currentRail, enabled, retire, show, supported])
 
   const send = useCallback(async (message: string) => {
     if (!enabled || active.current || !message.trim()) return
@@ -124,26 +127,37 @@ export const SiteAgentProvider = ({ children }: { children: ReactNode }) => {
     setBusy(true)
     setError(false)
     setSaved(null)
-    const conversation = [...messages, { role: 'user' as const, content: message.trim().slice(0, 4000) }].slice(-20)
-    setMessages(conversation)
+    const goal = { role: 'user' as const, content: message.trim().slice(0, 4000) }
+    const conversation = [...inference.current, goal].slice(-20)
+    let conversationEpoch = epoch.current
+    setMessages((current) => [...current, goal].slice(-20))
     let result: SiteAgentChatInput['result']
     try {
       for (let round = 0; round < MAX_ROUNDS && !controller.signal.aborted; round += 1) {
+        if (conversationEpoch !== epoch.current) {
+          conversation.splice(0, conversation.length, goal)
+          result = undefined
+          conversationEpoch = epoch.current
+        }
         const registry = tools.current
         const template = siteAgentRouteTemplate(latest.current.location.pathname)
         if (!registry || !template) throw new Error('page_unavailable')
         const pageEpoch = epoch.current
         const snapshot = await registry.inspect(controller.signal)
         if (snapshot.status !== 'observed' || pageEpoch !== epoch.current) continue
-        const page: SiteAgentPage = { epoch: pageEpoch, routeTemplate: template,
-          title: document.title.slice(0, 200), text: siteAgentPageText(snapshot.value), tools: registry.descriptors }
+        const page: SiteAgentPage & { instanceId: string } = { epoch: pageEpoch, instanceId: instance.current,
+          routeTemplate: template,
+          title: document.title.slice(0, 200), text: siteAgentPageText(snapshot.value),
+          tools: registry.descriptors.map(({ name, description, inputSchema }) => ({ name, description, inputSchema })),
+        }
         await pageSync.current
         if (controller.signal.aborted || pageEpoch !== epoch.current) { result = undefined; continue }
         const answer = await latest.current.api.chat(
           { page, messages: conversation, ...(result ? { result } : {}) }, controller.signal,
         )
         if (controller.signal.aborted || !mounted.current) return
-        if (answer.pageEpoch !== epoch.current) { result = undefined; continue }
+        if (answer.pageEpoch !== epoch.current || !('pageInstanceId' in answer)
+          || answer.pageInstanceId !== instance.current) { result = undefined; continue }
         setObservation(answer.canTeach ? { id: answer.observationId, epoch: pageEpoch, page } : null)
         setProcedureCandidate(answer.canTeach && 'procedureCandidate' in answer
           && typeof answer.procedureCandidate === 'string' ? answer.procedureCandidate : null)
@@ -151,8 +165,9 @@ export const SiteAgentProvider = ({ children }: { children: ReactNode }) => {
           const reply = { role: 'assistant' as const, content: answer.reply.slice(0, 4000) }
           conversation.push(reply)
           if (conversation.length > 20) conversation.shift()
-          setMessages([...conversation])
+          setMessages((current) => [...current, reply].slice(-20))
         }
+        inference.current = [...conversation]
         if (!answer.action) return
         executing.current = true
         try {
@@ -167,7 +182,7 @@ export const SiteAgentProvider = ({ children }: { children: ReactNode }) => {
     } finally {
       if (active.current === controller) { active.current = null; if (mounted.current) setBusy(false) }
     }
-  }, [enabled, messages])
+  }, [enabled])
 
   const saveProcedure = useCallback(async (candidate: string) => {
     if (!observation || observation.epoch !== epoch.current || saving || !candidate.trim()) return

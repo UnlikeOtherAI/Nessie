@@ -36,6 +36,10 @@ turn cannot perform another action. A route reached by the agent gets a fresh
 snapshot before another round; the old page snapshot/result is discarded.
 Conversation text stays in memory for the selected team and is never written
 to browser storage or a shared knowledge store.
+The readable transcript stays in the drawer across navigation. The model's
+separate history resets at each page epoch, carrying only the current human
+goal into an agent-driven navigation; earlier page-derived replies and results
+are not sent on the next page.
 
 An eligible teacher sees an agent-proposed procedure and **Save procedure** in
 the Chat tab. The save carries the exact observed page snapshot and server
@@ -46,3 +50,13 @@ saved/refused, and never treats a candidate as saved before the server answers.
 The third-party websocket prototype and subscription activation remain separate
 release gates in [the integration map](../site-agent-toolbox.md). The first-party
 pilot does not claim that an arbitrary third-party installation is ready.
+
+Run `test:site-agents` through Turbo for the admin and browser package unit tests
+with the same exported test database as the server gate. The local-only
+`@nessie/admin test:e2e:site-agent-pilot` journey runs at 1280 and 390 px and
+uses controlled HTTP/model answers. Set `SITE_AGENT_PILOT_EVIDENCE_DIR` outside
+the worktree. It checks the real shared Help rail, native WebMCP registration
+boundary, native-absent in-page operation, password/payment/retained-page
+exclusion, current-dialog scope, stale references, click/fill/select from the
+phone drawer, reviewed-save receipt, multi-page goal continuity without old-page
+facts, fallback help and selected-team/unsupported-route retirement.

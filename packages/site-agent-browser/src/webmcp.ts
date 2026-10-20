@@ -4,6 +4,7 @@ type WebMcpTool = {
   name: string
   description: string
   inputSchema: Record<string, unknown>
+  annotations?: { readOnlyHint: boolean; untrustedContentHint: boolean; consequentialHint: boolean }
   execute: (input: unknown) => Promise<unknown>
 }
 type ModelContext = {
