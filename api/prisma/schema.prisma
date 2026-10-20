@@ -4191,7 +4191,7 @@ model SiteAgentProcedure {
   text           String   @db.Text
   createdAt      DateTime @default(now()) @map("created_at")
   installation SiteAgentInstallation @relation(fields: [installationId], references: [id], onDelete: Cascade)
-  @@index([installationId, routeTemplate, createdAt], map: "site_agent_procedures_installation_id_route_template_created_idx")
+  @@index([installationId, routeTemplate, createdAt], map: "site_agent_procedures_installation_id_route_template_created_id")
   @@map("site_agent_procedures")
 }
 
