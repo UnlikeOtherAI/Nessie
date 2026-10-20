@@ -6,6 +6,7 @@ import { ADMIN_URL, REPO_ROOT } from '../navigation/lib/config.mjs'
 import { startSiteAgentFixture } from './fixture-server.mjs'
 import { verifyExternalFrame } from './external-frame.mjs'
 import { verifyRailReload } from './reload-frame.mjs'
+import { inspectedControl, inspectionFillAnswers } from './observation-turn.mjs'
 
 const directory = process.env.SITE_AGENT_PILOT_EVIDENCE_DIR
 if (!directory) throw new Error('Set SITE_AGENT_PILOT_EVIDENCE_DIR outside the worktree.')
@@ -95,7 +96,8 @@ try {
       assert.equal(request.headers()['x-nessie-site-origin'], ADMIN_URL)
       requests.push(input)
       input.fixtureAuthorization = request.headers().authorization
-      const next = queue.shift() ?? { reply: 'Ready.' }
+      const planned = queue.shift() ?? { reply: 'Ready.' }
+      const next = typeof planned === 'function' ? await planned(input) : planned
       if (next.target) {
         const inventory = JSON.parse(input.page.text.split('\n\nPage:\n')[0].slice('Controls:\n'.length))
         const target = inventory.controls.find((control) => control.name === next.target)
@@ -156,6 +158,40 @@ try {
       await frame.getByRole('textbox', { name: 'Message', exact: true }).fill(message)
       await frame.getByRole('button', { name: 'Send', exact: true }).click()
     }
+    const finishObservedTurn = async (reply, first, expectedRounds) => {
+      await frame.getByText(reply, { exact: true }).waitFor({ state: 'attached' })
+      if (!await frame.getByRole('textbox', { name: 'Message', exact: true }).isVisible()) {
+        await page.getByRole('button', { name: 'Help and chat', exact: true }).click()
+        await page.getByRole('tab', { name: 'Chat', exact: true }).click()
+      }
+      await frame.getByRole('button', { name: 'Send', exact: true }).waitFor()
+      assert.equal(await frame.getByRole('alert').count(), 0)
+      assert.equal(requests.length - first, expectedRounds, 'The inspected action must finish before the eight-round limit')
+    }
+    let first = requests.length
+    await send('Inspect the page, then fill the draft.', inspectionFillAnswers({ target: 'Draft name',
+      value: 'Observed draft', reply: 'The inspected draft is filled.' }))
+    await finishObservedTurn('The inspected draft is filled.', first, 3)
+    assert.equal(await page.getByRole('textbox', { name: 'Draft name', exact: true }).inputValue(), 'Observed draft')
+    assert.equal(await page.getByTestId('global-draft').innerText(), 'Observed draft',
+      'The visible field must update through its real React onChange handler')
+    first = requests.length
+    await send('Use the inspected draft after it changes.', inspectionFillAnswers({ target: 'Draft name',
+      value: 'Must not be filled', reply: 'The changed control was refused.', expectedStatus: 'failed',
+      beforeFill: async () => {
+        await page.getByRole('textbox', { name: 'Draft name', exact: true })
+          .evaluate((field) => field.setAttribute('data-revision', 'changed-after-inspection'))
+      } }))
+    await finishObservedTurn('The changed control was refused.', first, 3)
+    assert.equal(await page.getByTestId('global-draft').innerText(), 'Observed draft')
+    first = requests.length
+    await send('Try an unobserved control.', [
+      { reply: '', action: { name: 'page_fill', arguments: { fields: [{ ref: 'r-unobserved', value: 'Must not be filled' }] } } },
+      (input) => { assert.equal(input.result?.status, 'failed'); return { reply: 'The unobserved control was refused.' } },
+    ])
+    await finishObservedTurn('The unobserved control was refused.', first, 2)
+    assert.equal(await page.getByTestId('global-draft').innerText(), 'Observed draft')
+    await page.screenshot({ path: resolve(directory, `global-observed-fill-${width}.png`), animations: 'disabled' })
     await send('Remember how to install this agent.', [{ reply: 'Copy the installation script.',
       procedureCandidate: 'On Site agents, copy the installation script to the registered site.' }])
     await frame.getByRole('button', { name: 'Save procedure', exact: true }).click()
@@ -186,12 +222,20 @@ try {
     await page.getByRole('tab', { name: 'Chat', exact: true }).click()
     await frame.getByText('The page help is open.', { exact: true }).waitFor()
     assert.equal(await frame.evaluate(() => window.__frameFixtureId), frameId)
-    await send('Take me to projects.', [{ reply: 'An old-page fact that must not enter the next page context.', target: 'Open projects' },
-      { reply: 'Projects is open.' }])
+    first = requests.length
+    await send('Take me to projects.', [
+      { reply: 'An old-page fact that must not enter the next page context.', action: { name: 'page_inspect', arguments: {} } },
+      (input) => ({ reply: '', action: { name: 'page_click', arguments: { ref: inspectedControl(input, 'Open projects') } } }),
+      (input) => {
+        assert.equal(input.result, undefined, 'Navigation must discard the previous page observation and action result')
+        return { reply: 'Projects is open.' }
+      },
+    ])
     await page.getByRole('heading', { name: 'Projects', exact: true }).waitFor()
     await page.getByRole('button', { name: 'Help and chat', exact: true }).click()
     await page.getByRole('tab', { name: 'Chat', exact: true }).click()
     await frame.getByText('Projects is open.', { exact: true }).waitFor()
+    assert.equal(requests.length - first, 3)
     assert.equal(await frame.evaluate(() => window.__frameFixtureId), frameId)
     const current = requests.findLast((request) => request.page.routeTemplate === '/projects')
     assert.ok(current)
