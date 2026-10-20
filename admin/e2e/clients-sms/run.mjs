@@ -91,7 +91,12 @@ const chooseTab = async (label, name) => {
 }
 const availabilityOnly = process.argv.includes('--availability-only')
 const numberSetupOnly = process.argv.includes('--number-setup-only')
+const voiceDestinationOnly = process.argv.includes('--voice-destination-only')
 try {
+  if (voiceDestinationOnly) {
+    await verifyVoiceDestination({ page, origin, artifacts, control })
+    pass('Voice and SMS agent choices persist independently on selected-team number detail')
+  } else {
   if (!numberSetupOnly && !process.argv.includes('--recovery-only')) {
     await verifyAdminDoorway({ page, origin, artifacts, control })
     pass('NAV-01: Phone numbers is its own Admin menu row at desktop and phone widths; a member has none')
@@ -337,6 +342,7 @@ try {
   pass('Interrupted submissions survive reload, prevent duplicate submission and resume through the application')
   await verifyApplicationCancellation({ page, origin, artifacts, control })
   pass('An application under review is cancelled in Nessie, kept read-only, and started again prefilled')
+  }
   }
   await control({ reset: true, role: 'owner', teamId })
   assert.deepEqual(errors, [], 'No browser runtime errors')
