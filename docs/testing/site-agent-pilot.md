@@ -93,6 +93,8 @@ boundary, native-absent in-page operation, password/payment/retained-page
 exclusion, current-dialog scope, stale references, click/fill/select from the
 phone drawer, reviewed-save receipt, multi-page goal continuity without old-page
 facts, fallback help and selected-team/unsupported-route retirement.
+Its native invocation fixture supplies Chrome's execution-context AbortSignal;
+the shared SDK's native cancellation regression verifies that signal separately.
 The separate `test:e2e:site-agent-frame` journey exercises the production SDK,
 protected frame and global rail with controlled upstream auth and model HTTP.
 It checks popup grant redemption with denied iframe storage, focus across the
