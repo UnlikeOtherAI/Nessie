@@ -5,7 +5,7 @@ const at = new Date(Date.now() - 60_000).toISOString()
 export const agents = Array.from({ length: 5 }, (_, i) => ({
   id: uuid(i + 1), name: i === 0 ? 'CTO' : `Colleague ${i + 1}`, role: 'Assistant',
   status: 'idle', visibility: 'team', lastActivityAt: at, todosEnabled: false,
-  provider: i === 0 ? 'local/ollama' : null,
+  ...(i === 0 ? { provider: 'local/ollama' } : {}),
   createdAt: at, updatedAt: at, channelIds: [uuid(i + 11)],
 }))
 const rooms = agents.map((agent) => ({
