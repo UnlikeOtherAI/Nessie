@@ -3721,6 +3721,22 @@ html[data-desktop-platform='linux'] #root {
   font-size: 12px;
 }
 
+.tabbar-xs {
+  padding: 2px;
+}
+
+.tabbar-xs .tabbar-indicator {
+  top: 2px;
+  bottom: 2px;
+}
+
+.tabbar-xs .tabbar-item {
+  height: 18px;
+  padding: 0 8px;
+  font-size: 12px;
+  line-height: 18px;
+}
+
 .tabbar-md .tabbar-item {
   height: 32px;
   padding: 0 14px;
@@ -3728,8 +3744,8 @@ html[data-desktop-platform='linux'] #root {
 }
 
 @media (pointer: coarse) {
-  .tabbar .tabbar-item,
-  .tabbar-trigger,
+  .tabbar:not(.tabbar-xs) .tabbar-item,
+  .tabbar-trigger:not(.tabbar-trigger-xs),
   .tabbar-touch .tabbar-item,
   .tabbar-trigger-touch {
     min-height: 48px;
@@ -4123,6 +4139,11 @@ html[data-desktop-platform='linux'] #root {
    so swapping one for the other never reflows the row around it. */
 .tabbar-trigger-sm {
   height: 32px;
+  font-size: 12px;
+}
+
+.tabbar-trigger-xs {
+  height: 22px;
   font-size: 12px;
 }
 
