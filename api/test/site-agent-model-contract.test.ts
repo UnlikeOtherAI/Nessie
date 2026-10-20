@@ -48,6 +48,8 @@ test('the newest human request replaces an earlier action goal without interpret
   assert.equal(context.latestHumanGoal, turn.messages[2]!.content)
   assert.deepEqual(context.lastToolResult, turn.result)
   assert.match(messages[0]!.content, /put the generic steps in procedureCandidate, not only in reply/)
+  assert.match(messages[0]!.content,
+    /cannot support a wholly generic procedure, explain that limitation in reply and omit procedureCandidate/)
   assert.match(messages[0]!.content, /explicit Save procedure button alone/)
   const consumer = buildSiteAgentModelMessages(turn, [], false)
   assert.match(consumer[0]!.content, /Teaching is disabled\. Never produce procedureCandidate/)
