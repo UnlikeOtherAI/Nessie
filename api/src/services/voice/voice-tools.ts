@@ -98,10 +98,14 @@ const webSearchTool: VoiceTool = {
     const query = asString(args['query'])
     if (!query) return { ok: false, error: 'No search query was provided.' }
     try {
+      const agent = await context.prisma.agent.findUnique({
+        where: { id: context.session.agentId }, select: { agentKind: true },
+      })
+      if (!agent) return { ok: false, error: 'The call agent is unavailable.' }
       const output = await runWebSearch(query, {
         attribution: attributionFromActorContext(context.actorContext, {
           agentId: context.session.agentId,
-          agentKind: 'personal_assistant',
+          agentKind: agent.agentKind,
           systemComponent: 'voice-call',
         }),
         count: 4,

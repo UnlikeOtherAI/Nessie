@@ -14,6 +14,9 @@ through the selected team's conversation access rules and current binding;
 the client cannot name a different thread after minting. The Personal
 Assistant's existing no-target route remains valid, including native calls.
 Structural, never a reading of content, and never a second phone glyph.
+Web search, transcript compaction, stored files and realtime call-card scopes
+use the admitted agent kind and the channel's actual visibility; none may
+assume a Personal Assistant or private DM after admission.
 Spec and phasing:
 [docs/plans/2026-09-02-gemini-voice-calling/overview.md](../plans/2026-09-02-gemini-voice-calling/overview.md).
 

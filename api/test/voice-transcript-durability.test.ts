@@ -124,6 +124,7 @@ const write = async (input: {
   const cleanupFailures: unknown[] = []
   const run = writeVoiceCallRecord(prisma, {
     actorContext,
+    agentKind: 'personal_assistant',
     agentName: 'Ada',
     durationMs: 8_000,
     fileService,
@@ -206,6 +207,7 @@ test('a call where nobody spoke stores nothing and still records', async () => {
 
   const result = await writeVoiceCallRecord(prisma, {
     actorContext,
+    agentKind: 'personal_assistant',
     agentName: 'Ada',
     durationMs: 2_000,
     fileService,
@@ -298,6 +300,7 @@ dbTest('the record, its attachment and the storage ledger agree', async () => {
         tenant: { organizationId, projectId: project.id, teamId: team.id },
       } as unknown as AuthorizedActionContext,
       agentName: 'Ada',
+      agentKind: 'personal_assistant',
       durationMs: 8_000,
       fileService,
       lines,
