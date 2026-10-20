@@ -760,13 +760,9 @@ plain-text mail retains its whitespace and exposes explicit web and email
 addresses as safe anchors. Remote images require a per-message choice, including
 when the reader switches messages without unmounting.
 
-Received attachments have one shared tappable file pill showing their names and
-sizes in both connected and hosted mailbox readers, including messages with no
-text body. The whole pill opens the shared attachment viewer, whose fixed header
-owns Download. Images, PDFs, text/code, audio and video use its existing renderers;
-other formats retain the same shell with a download explanation. PDF zoom and
-page controls are touch targets. See [received file viewers](../testing/attachment-viewer.md).
-Connected files are read live through
+Connected and hosted mail show attachments as whole tappable pills, including
+messages with no text body. They open the [shared file viewer](../testing/attachment-viewer.md)
+with touch-sized preview controls and header Download. Connected files are read live through
 `/api/mail/accounts/:source/:accountId/threads/:threadId/messages/:messageId/attachments/:attachmentIndex`.
 The route rechecks the account entitlement, provider thread/message membership
 and IMAP UIDVALIDITY before returning at most 25 MiB, with private no-store and
