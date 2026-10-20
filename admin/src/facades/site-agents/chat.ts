@@ -5,10 +5,11 @@ import {
   type SiteAgentChatInput,
 } from '@nessie/schemas'
 import { useApiClient } from '../../providers/ApiClientProvider'
+import { siteAgentKeys } from './keys'
 
 export const useSiteAgentPilot = (enabled = true) => {
   const api = useApiClient()
-  return useQuery({ queryKey: ['site-agent-pilot'], retry: false, enabled,
+  return useQuery({ queryKey: siteAgentKeys.pilot(), retry: false, enabled,
     queryFn: () => api.get('/api/site-agent/pilot', SiteAgentPilotSchema) })
 }
 
