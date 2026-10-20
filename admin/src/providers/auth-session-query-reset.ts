@@ -1,6 +1,18 @@
 import type { MeResponse } from '@nessie/schemas'
 import type { SessionPayload } from '@nessie/client-core'
+import type { QueryClient } from '@tanstack/react-query'
+import { authKeys } from '../facades/auth/keys'
 import { isSameMeResponse } from './me-response-identity'
+
+/** Provider discovery is public and can be pending on the mounted sign-in page. */
+export const clearPrivateSessionQueries = async (client: QueryClient): Promise<void> => {
+  const privateQuery = ({ queryKey }: { queryKey: readonly unknown[] }) =>
+    queryKey.length !== authKeys.providers.length
+    || !authKeys.providers.every((part, index) => queryKey[index] === part)
+  await client.cancelQueries({ predicate: privateQuery }).catch(() => undefined)
+  client.removeQueries({ predicate: privateQuery })
+  client.getMutationCache().clear()
+}
 
 type TenantQueryResetInput = {
   entitlementKey?: (me: MeResponse) => string

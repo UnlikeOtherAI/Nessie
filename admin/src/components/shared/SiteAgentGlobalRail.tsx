@@ -32,7 +32,7 @@ export const SiteAgentGlobalRail = ({ children }: { children: ReactNode }) => {
     else drawer?.closeFallback()
   }
   const overlay = useOverlay({ id: 'site-agent-global-rail', kind: 'sheet', side: 'right',
-    label: t('helpRail.hide'), open: open && !wide, onClose: close })
+    label: t('helpRail.hide'), open: open && !wide, motionReady: !wide, onClose: close })
   useLayoutEffect(() => {
     const element = anchor.current
     if (!element) return

@@ -58,7 +58,10 @@ touch controls with a real coarse pointer at 390px. The public screenshot
 journey also checks the canonical admin setup link and its touch target.
 Neither browser gate runs in CI.
 The admin's `test:site-agents` unit gate includes existing stored-session,
-sign-in doorway, shared modal composition and one-use grant regressions.
+sign-in doorway, shared modal composition, one-use grant and private query
+retirement regressions. The existing `test:selected-team-admission` gate also
+covers the full session boundary. Only the exact public provider-discovery
+query survives a reset, including while its mounted sign-in observer is pending.
 `test:ui:site-agents` through Turbo on `@nessie/admin` runs the existing React
 SSO recovery regression locally; it stays separate from unit/CI tasks.
 
