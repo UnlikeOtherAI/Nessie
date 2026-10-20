@@ -1,7 +1,13 @@
 # Agent voice and Twilio telephone calls
 
-Status: implementation plan; no product changes or live-call verification.
+Status: implementation in progress; no telephone route or live-call verification.
 Audit date: 20 October 2026. Repository base: `4eec58f582c71ffee866029eec1af1d459bc459d`.
+
+Implemented foundations on the integration branch: independent Twilio voice
+capability parsing in number inventory, a claim-before-effect voice tool receipt,
+and bounded Media Streams wire/audio converters. These are not a callable
+telephone feature until the admission, provider, call-control and UI paths below
+are connected and verified.
 
 ## Outcome and boundary
 
