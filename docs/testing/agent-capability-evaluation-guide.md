@@ -456,6 +456,8 @@ website using the same drop-in script. Use test-owned pages and accounts. The
 [pilot journey](site-agent-pilot.md), [standalone SDK journey](site-agent-embed-sdk.md),
 [focused database gate](focused-gates.md#site-agent-pilot) and
 [procedure privacy contract](site-agent-procedure-privacy.md) define the durable checks.
+The manual [live driver](site-agent-live.md) uses normal sign-in and preserves
+finite receipts for the operator's independent billing and publication readback.
 
 - [ ] One script connects a registered exact origin to the protected frame;
   another origin is refused, and ordinary admin pages remain unframeable.
