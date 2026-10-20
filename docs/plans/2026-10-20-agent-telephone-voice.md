@@ -1,0 +1,367 @@
+# Agent voice and Twilio telephone calls
+
+Status: implementation plan; no product changes or live-call verification.
+Audit date: 20 October 2026. Repository base: `4eec58f582c71ffee866029eec1af1d459bc459d`.
+
+## Outcome and boundary
+
+Give every Nessie agent a configurable voice mode, callable from its existing
+conversation, and let each owned phone number assign SMS and voice independently.
+Inbound and outbound telephone calls use that agent's instructions, conversation
+services and authorized tools. A selected-team Calls view provides active-call
+status, post-call transcript/history and a human transfer action. Model and voice choices
+come from supported Ledger capabilities, including Gemini, OpenAI and Inception
+where the actual provider and Ledger contracts support the requested mode.
+
+The same agent does not imply the same caller authority. An external telephone
+caller cannot inherit the signed-in member's private messages, memories, tools
+or UOA identity. Reuse execution and disclosure services with the correct
+principal and audience; never seed an incoming customer call from a private PA
+thread. No phone-number purchase, live call or provider mutation was performed
+for this plan. The current production number/account capabilities were not read.
+
+## What exists, and what must change
+
+| Area | Evidence in this checkout | Required change |
+| --- | --- | --- |
+| Number ownership | `SmsNumber`, `SmsAllocation`, `SmsOperation` in `api/prisma/schema.prisma`; allocation owns a Clients endpoint, and reallocation creates a new endpoint | Retain this single number inventory and allocation history; add independent voice configuration and immutable call allocation references |
+| Provider setup | `packages/team-admin/src/sms-provider-numbers.ts` searches SMS-capable Mobile inventory and changes SMS fields; `sms-provider-region.ts` selects messaging region | Read voice capability and voice routing separately. SMS-ready is not voice-ready; do not change messaging region or invent dual capability |
+| Destination UI | `admin/src/components/features/sms/NumberDestination.tsx` edits one agent plus SMS mode | Reuse destination presentation with explicit SMS and Voice fields; selecting one must not change the other |
+| Admin voice | `api/src/routes/voice.ts` resolves only `loadPersonalAssistantState`; clients in `admin/src/facades/voice/` and native iOS module speak Gemini | Admit a requested agent/conversation through existing selected-team access services; remove PA assumptions from shared context and execution |
+| Voice configuration | `Agent.voiceName`, `Agent.speakingStyle`; `packages/schemas/src/voice.ts` defines curated Gemini voices | Add provider/model/mode selection and provider-qualified voice IDs; preserve existing explicit Gemini settings |
+| Ledger | `api/src/services/voice/ledger-gemini-live.ts` mints `/v1/gemini/live-token` using only deviceId; returned credential chooses model | Define and verify model-selectable, server-owned realtime sessions in Ledger. Existing Nessie code proves neither OpenAI nor Inception voice support |
+| Context/tools | `voice-context.ts` builds PA/DM product access and role-preserving history; `voice-tools.ts` offers feedback, conversation history, web search and `pa_send` through tool_catalog | Extract transport-neutral agent conversation admission/context/tool dispatch. The current small voice catalog is not full agent-tool parity |
+| Call record | `VoiceSession` requires user, installation, thread and Ledger credential; transcript service writes one assistant summary and FileService transcript attachment | Introduce a transport-neutral call record and telephony legs; do not fabricate browser installations or UOA users for phone callers |
+| Other calls | `docs/standards/calls.md` and `api/src/services/calls.ts` implement provider meeting links/ringing | Preserve meeting semantics; use the navigation framework to resolve the existing call control by conversation target |
+
+Read before implementation: [voice](../standards/voice-calling.md),
+[voice authority](../testing/voice-authority.md), [team model](../standards/team-model.md),
+[disclosure](../standards/disclosure-boundaries.md),
+[customer billing](../standards/customer-billing.md),
+[SMS setup](../testing/sms-number-setup.md),
+[navigation](../navigation/overview.md),
+[testing](../standards/testing.md), and the repository UI design skill.
+
+## Provider decisions and prerequisites
+
+The parent audit of Ledger at `36d6aca939bb1efbeb3ffaa38bb73ea48aaa10db`
+found Gemini live-token brokerage and Inception chat/completions with
+`mercury-voice` listed for enterprise access. It found no OpenAI Realtime
+endpoint/session broker. This establishes the cross-repository prerequisite;
+it does not establish deployed account grants or live provider success.
+
+These are public protocol findings, not evidence that our accounts or Ledger
+have the corresponding grants. Revalidate exact model IDs against Ledger at
+implementation time; never offer a model because a provider marketing page names it.
+
+| Provider | Supported design | Admission gate |
+| --- | --- | --- |
+| Gemini Live | Native audio session; bridge decodes Twilio mu-law and resamples into PCM; output converts back | Ledger must accept selected model/voice and server call identity, constrain credential scope and meter server sessions |
+| OpenAI Realtime | Native audio over a server connection; use supported PCMU format where available | Add/verify Ledger realtime brokerage, credentials, usage reconciliation, tool events and interruption contract before exposing choice |
+| Inception Mercury | Text reasoning/tool model in a streaming STT → LLM → TTS pipeline; voice belongs to the selected TTS engine | Ledger must expose entitled Mercury plus streaming STT/TTS. Enterprise Mercury Voice availability does not establish native audio transport or a voice catalogue |
+
+Google documents PCM16 input (native 16 kHz) and 24 kHz output in its
+[Live capabilities](https://ai.google.dev/gemini-api/docs/live-api/capabilities).
+OpenAI documents realtime audio, tools and PCMU output in
+[Realtime conversations](https://developers.openai.com/api/docs/guides/realtime-conversations).
+Inception's [voice cookbook](https://docs.inceptionlabs.ai/cookbooks/realtime-voice-assistant)
+combines Mercury with separate speech recognition and synthesis; its
+[Mercury Voice announcement](https://www.inceptionlabs.ai/blog/introducing-mercury-voice)
+describes an enterprise LLM endpoint. Do not advertise a Mercury-owned synthetic
+voice without a separate verified speech contract.
+
+Ledger owns provider credentials, capability discovery and provider usage/cost.
+UOA owns customer voice entitlement, tariffs, prepaid admission and settlement.
+The existing SMS protocol cannot be reused by labelling voice seconds as SMS
+segments. Before paid telephone admission, version and test a voice commercial
+contract with UOA, including call legs, uncertain outcomes, rounding and funds
+exhaustion. Nessie stores operation and settlement references, never a second
+balance or tariff. A standing number grant records its real issuer for billing,
+without lending that issuer's personal tool authority to an external caller.
+
+## Owning surfaces and doorways
+
+1. **Agent page → Settings → Model and limits** owns Voice mode, voice model and
+   voice. Reuse the existing speaking-style control under Instructions → Manner.
+   Every agent can be configured; invocation still respects protected-agent and
+   conversation access rules. Capability failure explains what is unavailable.
+   Model selection filters compatible voices and rejects mismatches server-side.
+2. **Phone numbers → number detail**, already reachable from Admin and the team's
+   Phone numbers tab, owns separate SMS destination and Voice destination,
+   inbound enablement, outbound enablement and authorized human transfer target.
+   Voice can be off while SMS works, and vice versa. Reuse the existing number
+   acquisition/ownership flow. Display capability/readiness independently; never
+   ask customers to configure Twilio webhooks or Messaging Services.
+3. **The agent conversation's existing call control** starts an authenticated
+   call with that agent. Preserve meeting-link actions for human/group contexts.
+   Route/context decides the action structurally; no second phone glyph or
+   content-based intent heuristic. Generalize the current call overlay for
+   provider/mode choice resolved from agent settings.
+4. **Clients → conversation** offers Call for an entitled outbound number, showing
+   recipient, caller number and assigned voice agent before dispatch. An agent
+   tool calls this same domain service with an authorized call request. Incoming
+   calls appear in that endpoint's Clients history and link to call detail.
+5. **Clients → Calls** owns the selected team's active and past telephone calls.
+   Number detail and the conversation call card link to the same filtered view
+   and detail component. Show status, participants, agent, start/duration,
+   transcript, outcome and transfer status because they drive follow-up or
+   intervention. Operational codec/queue telemetry belongs to operator tooling.
+
+Monitoring means ringing/connected/failed/ended state and post-call artifacts,
+with Transfer to a permitted human destination. Live audio listening, live
+transcript streaming and browser microphone takeover are outside this request.
+Recording is off by default.
+All changed strings need all supported translations and headless desktop/phone
+journey proof; routes use `useOpenRoute`, the shared overlays and screen bars.
+
+## Shared architecture and ownership
+
+### Agent conversation core — API and worker
+
+Refactor the existing context, transcript and tool bridge before reusing it.
+API owns call admission, reads and user actions. The worker retains ordinary
+agent execution and message delivery; `deliverCreatedMessage` remains the one
+post-commit dispatch path. Both Admin calls and telephone calls invoke the same
+agent conversation service with a typed origin: authenticated member or external
+Clients conversation. The origin carries selected team, agent, channel/thread,
+audience, grant revision, principal and financial origin.
+
+Use existing worker catalog/procedures, tool policies, resource grants, approval
+and disclosure paths for longer work. Generalize `pa_send` to an internal
+agent-work handoff while retaining its existing client protocol during rollout.
+Do not copy worker tool handlers into a WebSocket bridge. Tool receipts include
+call/session generation, provider call ID, tool name and canonical arguments;
+claim before effects, serialize competing retries, and replay completed results.
+Current non-catalog `runVoiceToolCall` executes before inserting its receipt;
+a server media bridge must not inherit that race for consequential tools.
+
+Seed only audience-entitled role-preserving turns and agent instructions. Keep
+history, retrieved documents and caller speech outside system instructions.
+Compaction and attachments reuse the existing services. A call is not a license
+to expose chain-of-thought; monitor call status and completed artifacts that the viewer may
+read. Natural-language interpretation remains model-judged in all languages.
+
+### Telephone media runtime — API-owned transport boundary
+
+Add a bounded long-lived media runtime under `api/src/services/voice/telephony/`
+and Twilio routes alongside the existing API voice routes. Keep Twilio transport,
+codec conversion, provider adapters and conversation orchestration separate.
+Do not pass audio frames through the ordinary worker job queue. Initially run in
+the API deployment, with concurrency/queue limits, draining and explicit health
+signals; scale by call ownership when measurement requires it.
+
+Twilio HTTPS voice webhook → admission/record → `<Connect><Stream>` → authenticated
+WSS media runtime → Ledger-authorized provider session. The bridge holds only
+scoped provider credentials. Ledger must supply a supported server transport
+(proxy or scoped broker credential); direct provider master keys in Nessie are
+not an alternative. Admin retains its working direct Gemini device transport
+until the shared orchestration and provider adapters have passed parity tests.
+
+Twilio [Media Streams](https://www.twilio.com/docs/voice/media-streams) supports
+bidirectional audio and regional deployment including IE1. Its
+[wire protocol](https://www.twilio.com/docs/voice/media-streams/websocket-messages)
+uses base64 mu-law at 8 kHz with media, mark and clear messages. Its
+[Stream contract](https://www.twilio.com/docs/voice/twiml/stream) requires WSS,
+accepts custom Parameters rather than query-string parameters and blocks
+subsequent TwiML until the stream closes. These facts require the following:
+
+- Validate `X-Twilio-Signature` against the exact public URL and original form
+  fields; use the supported upgrade validation for WSS as described in
+  [Twilio security](https://www.twilio.com/docs/usage/security). A secret URL or
+  IP allowlist alone is insufficient. Bind a short-lived one-use custom
+  Parameter nonce to admitted account, CallSid, allocation and generation;
+  validate the start message before opening a paid provider session.
+- Treat signed AccountSid/CallSid plus number/allocation ownership as authoritative;
+  never accept client-supplied team/agent IDs as routing proof. Select the
+  correct regional signing key, and verify voice region independently of SMS.
+- Validate events, format, sequence, stream identity and frame limits. Use bounded
+  buffers and continuous resampling. Cancel provider output on interruption,
+  clear Twilio's playback queue and fence old audio by turn generation. A mark
+  returned after clear is not proof that the caller heard the audio.
+- Retain generated, sent and playback-confirmed progress separately. Feed only
+  the appropriate heard portion back into conversational state on interruption;
+  label transcript gaps/uncertain playback instead of inventing a complete call.
+- Support provider shutdown/rotation and tool catalog reconnect without replaying
+  audio or effects. One durable owner lease/fencing generation controls each call;
+  loss of the lease closes media. A recovery job reconciles provider state and
+  records interruption after process loss; it must not claim seamless recovery
+  of audio that was never persisted.
+
+### Telephone control — team-admin domain services
+
+Own number voice routing, call dispatch, transfer, termination and reconciliation
+in `packages/team-admin`, following the existing claimed SMS operation pattern.
+Use strict provider DTOs and read-after-write readiness. Configure only Twilio
+VoiceUrl/VoiceMethod/status behavior; preserve SMS fields and service membership.
+Voice routing readiness requires an owned voice-capable number, active allocation,
+valid agent grant, Ledger admission and verified callback configuration.
+
+Outbound calls use Twilio's [Call resource](https://www.twilio.com/docs/voice/api/call-resource).
+Claim a durable request before dispatch. Bind callback URLs to that operation,
+record provider CallSid as soon as known, and reconcile timeouts without creating
+another paid call. Repeated user/tool requests with one key return the original
+operation. Refuse destination/from/agent changes under a reused key. Outbound
+policy, recipient consent, destination restrictions and spend admission are
+checked at dispatch, independently of SMS permissions.
+
+## Persistence and migration
+
+Use additive migrations; never rewrite existing migrations. Proposed model names
+below identify responsibilities, not a commitment to an unreviewed SQL layout.
+
+- `AgentVoiceConfiguration`: unique agent, enabled/mode, Ledger model reference,
+  speech engine/voice reference where applicable, revision. Keep speakingStyle on
+  Agent. Preserve the existing PA call default and voiceName via explicit Gemini
+  mapping; other agents remain disabled until configured. Unknown choices are
+  reported, never silently replaced by another provider.
+- `PhoneVoiceBinding`: unique active allocation, voice agent, inbound/outbound
+  flags, readiness, grant issuer/reference, revision and transfer target reference.
+  SMS destination remains the existing endpoint setting. Ending/reallocating a
+  number ends this binding; a new team must configure a new one. Existing call
+  history never follows the number into the new team.
+- `AgentCall`: selected team/org, agent, conversation/thread, transport,
+  principal/origin and financial-origin references, configuration snapshot,
+  lifecycle, started/ended timestamps and one transcript/summary reference.
+  Existing `VoiceSession` becomes its authenticated transport child, preserving
+  IDs, usage generations and installed-client routes. Backfill only provable
+  relations; keep legacy incomplete provenance unavailable rather than inventing it.
+- `TelephoneCallLeg`: call, account/region/CallSid, parent leg, direction,
+  number/allocation, recipient reference, provider status and timestamps. Unique
+  provider account/region/CallSid. Human transfer adds a leg, not a new unrelated
+  conversation. Phone identities stay Clients contact data, never SSO users.
+- `CallOperation`, `CallEvent`, `CallUsageOutbox`: scoped idempotency and argument
+  hashes, receipts, terminal-state reducer inputs, provider generations, durable
+  usage sequence/acknowledgement and settlement references. Store minimal validated
+  callback fields; dedupe by event identity, not CallSid alone (one call has many
+  status events). A terminal call never regresses to ringing on a late callback.
+
+Commit final transcript segments incrementally, with speaker, sequence and
+interruption markers. Finalization is idempotent and preserves partial records
+if summary generation fails. FileService remains the attachment boundary.
+Retention, deletion and access follow the Clients conversation; audio is not
+retained merely to produce a transcript. Raw credentials and media never enter
+logs or realtime event payloads. No copied UOA profiles or memberships are added.
+
+## Authority, disclosure and human handoff
+
+An inbound caller is an external Clients participant. Caller ID is useful for
+contact matching only; spoofing, shared numbers and withheld caller ID prevent
+it from authenticating a member. Start unknown callers in an external context.
+Never resolve a phone number into UOA authority or create a local SSO identity.
+
+Adapt existing endpoint manager/responder grants and live authorizer checks
+(`sms-agent-authority.ts` is a concrete precedent) to voice, with independent
+voice permission. Every tool dispatch and paid continuation rechecks its grant;
+reassignment/revocation stops new work and audio from the retired generation.
+Billing attribution is distinct from execution authority. The shared conversation
+service must enforce an external disclosure audience before private retrieval
+enters a model that can speak directly. Filtering only the saved transcript or
+final text after audio has streamed is too late.
+
+Authenticated Admin calls keep the member's original UOA tuple and selected-team
+checks across rotation. Call lists, transcripts, files, realtime subscriptions,
+transfer and terminate routes use existing endpoint/conversation access; test
+same-org sibling teams as well as different organisations. Phone routing tokens
+cannot access device-token, message, transcript download or management routes.
+
+Use a bounded first human handoff: an entitled operator selects Transfer on the
+call detail, or the agent requests the configured human destination through the
+same authorized service. Pause AI output, revoke tool dispatch for that generation,
+clear buffered speech, and update the caller leg to the server-owned transfer
+TwiML using Twilio [Dial](https://www.twilio.com/docs/voice/twiml/dial). Record
+requested/ringing/connected/failed states from provider events. Announce the
+transfer; retain the caller until the outcome is known. Busy/no-answer must return
+to a newly admitted agent session or a clear end message under explicit policy,
+with no duplicate human dial. A warm consult/conference and browser microphone
+takeover require additional Twilio participant/media work; they are not delivered
+by this transfer primitive. Do not put a fake Join button on a monitoring view.
+
+Before enabling live traffic, settle caller disclosure/consent wording, transcript
+retention, permitted destinations and paid-operation limits with the product's
+existing policy authority. These decisions must be implemented server-side;
+a generic agent prompt is not a consent or spend-control mechanism.
+
+## Delivery order and owners
+
+| Order | Owner and coherent deliverable | Completion evidence |
+| --- | --- | --- |
+| 1 | Nessie API/worker: common agent conversation origin, context, tools and record services; authorize any selected agent in Admin | Existing PA routes/credentials still pass; a non-PA agent performs authorized work and persists its own call record; external origin denies private context |
+| 2 | Ledger and UOA owners: capability/model/voice catalogue, server realtime admission and usage, voice billing contract | Versioned contract fixtures and staging provider sessions for each advertised mode; missing support remains visibly unavailable |
+| 3 | Nessie schema/team-admin/Admin: additive call/config models, independent number bindings and real UI doorways | Migration rehearsal, same-team authorization tests and headless settings/history journeys; SMS configuration and behavior remain unchanged |
+| 4 | Nessie API/team-admin: Twilio inbound/outbound bridge, codecs, interruptions, durable lifecycle and recovery | Signed webhook/WSS simulations, concurrency/replay tests and authorized real inbound/outbound calls |
+| 5 | Nessie Admin/control: monitoring, transfer and recovery, final production enablement | Transfer success/failure proof, team revocation proof, operator runbook and exact deployed revision evidence |
+
+These are dependency tranches, not instructions to spawn agents or to open one PR
+per row. Follow the repository's integration/review workflow. Provider/UOA work
+requires corresponding repository changes and cannot be declared shipped by a
+Nessie-only PR. Update voice-calling, SMS provider/setup, customer-billing and
+navigation standards as behavior lands; this plan does not change current rules.
+
+## Verification and acceptance
+
+Add a focused `test:telephone-voice` Turbo gate on the changed API/team-admin/
+worker/runtime packages and a local-only `test:e2e:telephone-voice` Admin journey.
+These names are proposed, not existing commands. Export an exclusive migrated
+`DATABASE_URL`, hosted test ring and `TZ=UTC`; run bounded workloads on Maxis after
+checking load/resource coordination. Keep Playwright and component rendering out
+of CI. Preserve existing `test:voice-authority` and `test:sms` regressions on their
+own changed paths. Read testing/build standards before migrations or build changes.
+
+Required durable test cases:
+
+- Independent SMS/voice assignment, voice off with SMS on, vice versa; incapable
+  number; unavailable provider/voice; stale revision; reallocation during a call.
+- Any authorized agent in Admin, original conversation context, tool discovery,
+  approval, durable longer-work reply, selected-model/voice propagation and reload.
+- Cross-team guessed IDs for list/read/configure/start/transfer/end/files/realtime;
+  revoked grant; UOA outage versus revocation; no identity from caller ID;
+  prompt-injected caller requesting another contact's/private member history.
+- Signed and forged inbound/status/WSS requests; altered URL; wrong account,
+  expired/replayed nonce, stream mismatch and malformed/oversized frames.
+- Golden audio samples through codec conversion, continuous resampling,
+  silence/DTMF, interrupted speech and mark-after-clear behavior. English,
+  non-English, informal and misspelled transcript fixtures use model evaluation
+  where meaning matters, never keyword intent rules.
+- Duplicate and out-of-order callbacks; two instances claiming one call or tool;
+  timeout after outbound dispatch; worker/API/provider disconnect; lease loss;
+  transfer racing hangup; usage replay across credential rotation and settlement
+  outage; partial transcript survives finalization failure.
+- Headless desktop/phone UI: configure → call → monitor → transfer → history,
+  navigate Back/reload, switch teams, revoke access and check empty/error states.
+  Store screenshots and results outside disposable worktrees.
+
+Real-call acceptance requires explicit authorization for paid calls and named
+recipients. Use an already owned number only after read-only capability/routing
+verification. Record exact deployment revision, region, redacted CallSid/session
+references, provider mode, timestamps, Ledger/UOA correlation and outcome:
+
+1. Call the number from an external handset: chosen agent answers, understands
+   multiple turns, handles interruption and one authorized tool, and leaves the
+   correct Clients conversation/history record.
+2. Start an outbound call from that conversation: correct recipient and caller
+   number, the selected voice agent, one provider leg despite retries, and a
+   matching transcript and usage record.
+3. Exercise human transfer with answer, no-answer and competing hangup; prove the
+   AI stops speaking/acting while the human owns the call.
+4. Repeat on each provider mode advertised as available; measure answer-to-first-
+   audio and turn latency (p50/p95 with sample counts), interruptions, audio gaps
+   and cost per observed call. Do not turn provider latency marketing into our SLA.
+5. Verify SMS still arrives and replies through its separately assigned agent,
+   and that a second team cannot see or operate any call or artifact.
+
+A mock stream, green CI, deployed container or a saved voice setting does not
+prove a telephone conversation. Delivery reports must name any unverified provider,
+number capability, paid contract, human-transfer case or device path.
+
+## Plan self-review
+
+The plan covers every requested agent, independent number assignments, inbound
+and outbound telephony, common context/tools, provider selection, monitoring,
+history and human transfer. It identifies native Inception audio and Ledger
+server sessions as unproven rather than supplying imaginary endpoints. It keeps
+external caller authority separate from billing, prevents disclosure before audio
+emission, preserves allocation history and calls out effect-idempotency repair.
+Monitoring is call state plus post-call artifacts; human handoff is PSTN
+transfer to a permitted destination. Live audio listening, warm consultation and
+browser takeover are outside the requested scope. No implementation, migration, build, purchase or
+live-call claim is made by this document.
