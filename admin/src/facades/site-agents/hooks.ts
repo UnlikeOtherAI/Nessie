@@ -2,6 +2,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query'
 
 import { useApiClient } from '../../providers/ApiClientProvider'
 import { useMutation } from '../../providers/useContentMutation'
+import { siteAgentKeys as keys } from './keys'
 
 export type SiteAgentInstallation = {
   id: string
@@ -18,11 +19,6 @@ export type SiteAgentInstallation = {
 
 export type SiteAgentInput = Pick<SiteAgentInstallation, 'name' | 'frontendOrigin' | 'instructions'>
 
-const keys = {
-  all: ['site-agent-installations'] as const,
-  list: (teamId: string) => [...keys.all, teamId, 'list'] as const,
-  detail: (teamId: string, id: string) => [...keys.all, teamId, id] as const,
-}
 const path = (id: string) => `/api/site-agents/${encodeURIComponent(id)}`
 const quiet = () => undefined
 
