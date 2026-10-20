@@ -8,8 +8,15 @@ export const verifyExternalFrame = async ({ browser, directory, frameDocument, o
   const script = await readFile(resolve(REPO_ROOT, 'packages/site-agent-browser/dist/site-agent.js'))
   const host = origin.replace('127.0.0.1', 'localhost')
   assert.notEqual(host, origin)
-  const context = await browser.newContext({ viewport: { width, height: 900 } })
+  const context = await browser.newContext({ viewport: { width, height: 900 }, hasTouch: width === 390 })
   const errors = []
+  context.on('page', (target) => {
+    target.on('pageerror', (error) => errors.push(`${target.url()}: ${error.message}`))
+    target.on('console', (message) => { if (message.type() === 'error') errors.push(`${target.url()}: ${message.text()}`) })
+    target.on('request', (request) => {
+      if (new URL(request.url()).pathname === '/@vite/client') errors.push('Unexpected fixture HMR client request')
+    })
+  })
   const requests = []
   const queue = []
   let signedIn = false
@@ -77,8 +84,6 @@ export const verifyExternalFrame = async ({ browser, directory, frameDocument, o
       observationId: crypto.randomUUID(), canTeach: false, ...next })
   })
   const page = await context.newPage()
-  page.on('pageerror', (error) => errors.push(error.message))
-  page.on('console', (message) => { if (message.type() === 'error') errors.push(message.text()) })
   try {
     await page.goto(`${host}/external-product`)
     await page.waitForFunction(() => window.NessieSiteAgent)
@@ -129,6 +134,10 @@ export const verifyExternalFrame = async ({ browser, directory, frameDocument, o
     assert.deepEqual(errors, [])
   } catch (error) {
     await page.screenshot({ path: resolve(directory, `external-failure-${width}.png`), animations: 'disabled' })
+    for (const target of context.pages().filter((target) => !target.isClosed()).slice(-3)) {
+      const body = await target.locator('body').innerText({ timeout: 1000 }).catch(() => '(body unavailable)')
+      console.error(`External fixture page ${target.url()}: ${body.slice(0, 1500)}`)
+    }
     console.error(`External protected-frame browser errors: ${errors.slice(-12).join('\n')}`)
     throw error
   } finally { await context.close() }
