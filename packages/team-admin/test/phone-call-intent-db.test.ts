@@ -3,6 +3,7 @@ import { randomUUID } from 'node:crypto'
 import test from 'node:test'
 
 import { claimOutboundPhoneCall } from '../src/phone-call-intent.js'
+import { dispatchOutboundPhoneCall } from '../src/phone-call-dispatch.js'
 import { SmsDomainError } from '../src/sms-domain.js'
 import { allocateSmsNumber } from '../src/sms-number-allocation.js'
 import { withSmsNumber } from './sms-domain-support.js'
@@ -34,6 +35,44 @@ test('outbound voice intent requires the current team binding and one paid reser
       assert.equal(first.allocationId, allocation.id)
       assert.equal(first.billingState, 'reserved')
       assert.equal((await claimOutboundPhoneCall(f.prisma, input)).id, first.id)
+      let placed = 0
+      const provider = { config: f.deps.provider.config, fetchImpl: async () => {
+        placed += 1
+        return new Response(JSON.stringify({ sid: 'CA' + randomUUID().replaceAll('-', ''),
+          account_sid: f.number.accountSid, from: first.fromNumber,
+          to: first.toNumber, status: 'queued' }), { status: 201 })
+      } }
+      const dispatchInput = { prisma: f.prisma, provider, callId: first.id,
+        publicOrigin: 'https://api.example.test' }
+      assert.equal((await dispatchOutboundPhoneCall(dispatchInput)).state, 'accepted')
+      assert.equal((await dispatchOutboundPhoneCall(dispatchInput)).state, 'already_claimed')
+      assert.equal(placed, 1)
+      const uncertainIntent = await claimOutboundPhoneCall(f.prisma, { ...input,
+        idempotencyKey: randomUUID(), billingReservationId: randomUUID() })
+      let attempts = 0
+      const uncertainInput = { ...dispatchInput, callId: uncertainIntent.id,
+        provider: { config: f.deps.provider.config, fetchImpl: async () => {
+          attempts += 1
+          throw new Error('Response lost after dispatch')
+        } } }
+      assert.equal((await dispatchOutboundPhoneCall(uncertainInput)).state, 'uncertain')
+      assert.equal((await dispatchOutboundPhoneCall(uncertainInput)).state, 'already_claimed')
+      assert.equal(attempts, 1)
+      const conflictIntent = await claimOutboundPhoneCall(f.prisma, { ...input,
+        idempotencyKey: randomUUID(), billingReservationId: randomUUID() })
+      const callbackSid = 'CA' + randomUUID().replaceAll('-', '')
+      const replySid = 'CA' + randomUUID().replaceAll('-', '')
+      const conflict = await dispatchOutboundPhoneCall({ ...dispatchInput, callId: conflictIntent.id,
+        provider: { config: f.deps.provider.config, fetchImpl: async () => {
+          await f.prisma.phoneCall.update({ where: { id: conflictIntent.id }, data: {
+            providerCallSid: callbackSid, dispatchState: 'accepted',
+          } })
+          return new Response(JSON.stringify({ sid: replySid, account_sid: f.number.accountSid,
+            from: conflictIntent.fromNumber, to: conflictIntent.toNumber, status: 'queued' }),
+          { status: 201 })
+        } } })
+      assert.equal(conflict.state, 'identity_conflict')
+      assert.equal(conflict.call?.providerCallSid, callbackSid)
       await assert.rejects(claimOutboundPhoneCall(f.prisma, { ...input,
         destination: '+447700900999' }), (error: unknown) =>
         error instanceof SmsDomainError && error.code === 'VOICE_CALL_KEY_REUSED')

@@ -42,6 +42,14 @@ idempotency key; a reused key with changed arguments or a reused reservation
 cannot create another call. `test:voice-intent` runs its database contract on
 an exclusive migrated `DATABASE_URL`. The caller must still verify the UOA and
 Ledger grants: this claim does not make either external authority available.
+Dispatch uses a separate durable `dispatchState` claim. After any uncertain
+Calls.create response it leaves the operation non-retryable; a signed Twilio
+status callback can prove acceptance and attach the CallSid. A duplicate
+dispatcher never issues another Calls.create. Reconciliation is required for
+an intent left claimed after process loss or with no provider CallSid.
+If the signed callback and Calls.create response disagree on CallSid, dispatch
+reports an identity conflict for investigation instead of treating either leg
+as a successful retry target.
 Spec and phasing:
 [docs/plans/2026-09-02-gemini-voice-calling/overview.md](../plans/2026-09-02-gemini-voice-calling/overview.md).
 

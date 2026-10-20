@@ -1,0 +1,66 @@
+import type { PhoneCall, PrismaClient } from '@prisma/client'
+
+import { twilioCreateVoiceCall } from './voice-provider-calls.js'
+import type { SmsProviderContext } from './sms-provider-request.js'
+
+export type PhoneCallDispatchResult = {
+  state: 'accepted' | 'uncertain' | 'identity_conflict' | 'already_claimed' | 'unavailable'
+  call: PhoneCall | null
+}
+
+const readCall = (prisma: PrismaClient, callId: string) =>
+  prisma.phoneCall.findUnique({ where: { id: callId } })
+
+/** One durable claimant may issue Calls.create. Any unclear result remains non-retryable. */
+export const dispatchOutboundPhoneCall = async (input: {
+  prisma: PrismaClient; provider: SmsProviderContext; callId: string; publicOrigin: string
+}): Promise<PhoneCallDispatchResult> => {
+  const { prisma, provider, callId } = input
+  const origin = new URL(input.publicOrigin)
+  if (origin.protocol !== 'https:' || origin.pathname !== '/' || origin.search || origin.hash
+    || origin.username || origin.password) throw new Error('Voice public origin must be HTTPS')
+  const claimed = await prisma.phoneCall.updateMany({ where: {
+    id: callId, direction: 'outbound', accountSid: provider.config.accountSid,
+    billingState: 'reserved', dispatchState: 'pending', providerCallSid: null,
+  }, data: { dispatchState: 'claimed' } })
+  if (claimed.count !== 1) {
+    const call = await readCall(prisma, callId)
+    if (!call || call.accountSid !== provider.config.accountSid || call.direction !== 'outbound') {
+      return { state: 'unavailable', call: null }
+    }
+    return { state: 'already_claimed', call }
+  }
+  const call = await readCall(prisma, callId)
+  if (!call) return { state: 'unavailable', call: null }
+  const answer = new URL('/api/voice/telephone/answer', origin)
+  const status = new URL('/api/voice/telephone/status', origin)
+  answer.searchParams.set('callId', call.id)
+  status.searchParams.set('callId', call.id)
+  try {
+    const created = await twilioCreateVoiceCall(provider, {
+      from: call.fromNumber, to: call.toNumber, publicOrigin: input.publicOrigin,
+      answerUrl: answer.toString(), statusUrl: status.toString(),
+      timeoutSeconds: 20, maxDurationSeconds: 900,
+    })
+    // The signed progress callback can win the race with Calls.create's reply.
+    // It is already authoritative when it reports this same CallSid.
+    await prisma.phoneCall.updateMany({ where: { id: call.id, providerCallSid: null },
+      data: { providerCallSid: created.sid, dispatchState: 'accepted' } })
+    const accepted = await readCall(prisma, call.id)
+    if (!accepted || accepted.providerCallSid !== created.sid) {
+      return { state: 'identity_conflict', call: accepted }
+    }
+    if (accepted.dispatchState !== 'accepted') {
+      await prisma.phoneCall.updateMany({ where: { id: call.id, providerCallSid: created.sid },
+        data: { dispatchState: 'accepted' } })
+    }
+    return { state: 'accepted', call: await readCall(prisma, call.id) }
+  } catch {
+    // A network timeout can happen after Twilio accepted the call. No retry.
+    // A signed callback may already have proved acceptance; do not regress it.
+    await prisma.phoneCall.updateMany({ where: { id: call.id, dispatchState: 'claimed' },
+      data: { dispatchState: 'uncertain' } })
+    const latest = await readCall(prisma, call.id)
+    return { state: latest?.dispatchState === 'accepted' ? 'accepted' : 'uncertain', call: latest }
+  }
+}

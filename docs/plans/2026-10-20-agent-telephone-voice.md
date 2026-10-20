@@ -21,6 +21,11 @@ An internal outbound intent claim now requires a reservation reference,
 verified model snapshot, live team voice binding and matching provider account;
 its idempotency key and reservation are unique before any Twilio effect. No
 UOA or Ledger admission service is connected to that claim yet.
+A durable outbound dispatch claim now allows one Calls.create attempt and
+records accepted or uncertain results. Signed progress can settle an uncertain
+dispatch by attaching its CallSid; a crash or lost response without CallSid
+requires read-only provider reconciliation before any further action. No
+application route invokes dispatch yet.
 
 ## Outcome and boundary
 
