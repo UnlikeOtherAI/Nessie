@@ -236,8 +236,9 @@ const mailboxOf = (s: Seed) => async (_context: unknown, capabilityId: string, u
 }
 
 const savedId = (output: string): string => {
-  const match = /\nattachment id=([0-9a-f-]{36}) — read it with attachment_read, or send it with send_message attachmentIds\.$/
-    .exec(output)
+  const pattern = '\\nattachment id=([0-9a-f-]{36}) — read it with attachment_read, '
+    + 'or send it with send_message attachmentIds\\.$'
+  const match = new RegExp(pattern).exec(output)
   assert.ok(match, output)
   return match[1]!
 }
@@ -278,7 +279,8 @@ withSeed('E1: a PDF receipt saved from the mailbox is its owner\'s file and read
 
   const read = toolContext(prisma, s, { userId: s.personId, where: 'home' })
   const readBack = await runAttachmentReadTool(read, { id: stored.id })
-  assert.match(readBack.outputPreview, /\ncontent \(pages 1–2 of 2\):\n--- page 1 ---\nReceipt INV-1042 from Example Shop\n/)
+  assert.match(readBack.outputPreview,
+    /\ncontent \(pages 1–2 of 2\):\n--- page 1 ---\nReceipt INV-1042 from Example Shop\n/)
   assert.match(readBack.outputPreview, /\n--- page 2 ---\nTotal GBP 42\.00 including VAT GBP 7\.00$/)
   // A read of the person's own file carries the person.
   assert.deepEqual(read.consumedSources?.list(), [{ scopeId: s.personId, scopeType: 'user' }])
@@ -358,8 +360,9 @@ withSeed('E2: a run nobody is behind keeps an ownerless download, and says nothi
     { gate: null, nodeId: 3 },
   )
   assert.equal(downloaded.success, true, downloaded.output)
-  const match = /\nattachment id=([0-9a-f-]{36}) — this run acts for nobody, so the file has no owner: it cannot be read/
-    .exec(downloaded.output)
+  const pattern = '\\nattachment id=([0-9a-f-]{36}) — this run acts for nobody, '
+    + 'so the file has no owner: it cannot be read'
+  const match = new RegExp(pattern).exec(downloaded.output)
   assert.ok(match, downloaded.output)
   const stored = await prisma.attachment.findUniqueOrThrow({ where: { id: match[1]! } })
   assert.equal(stored.uploaderId, null)
