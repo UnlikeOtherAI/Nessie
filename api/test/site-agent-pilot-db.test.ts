@@ -327,6 +327,9 @@ dbTest('Fastify routes keep same-origin reads usable and reject untrusted writes
       headers: { origin: ORIGIN }, payload: f.input() })
     assert.equal(invalid.statusCode, 502)
     assert.ok(!invalid.body.includes('PRIVATE'))
+    f.answer({ reply: '' })
+    assert.equal((await app.inject({ method: 'POST', url: '/api/site-agent/chat',
+      headers: { origin: ORIGIN }, payload: f.input() })).statusCode, 502)
     f.answer({ reply: 'Unsafe', action: { name: 'help_show', arguments: {} } })
     assert.equal((await app.inject({ method: 'POST', url: '/api/site-agent/chat',
       headers: { origin: ORIGIN }, payload: f.input() })).statusCode, 502)
