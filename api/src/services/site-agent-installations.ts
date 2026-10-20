@@ -18,12 +18,14 @@ export class SiteAgentInstallationError extends Error {
 }
 
 /** Exact origin, never a page URL, wildcard, credential, or HTTP production origin. */
-export const siteAgentOrigin = (value: string): string => {
+export const siteAgentOrigin = (value: string, allowLoopback = false): string => {
   let url: URL
   try { url = new URL(value) } catch {
     throw new SiteAgentInstallationError('SITE_AGENT_ORIGIN_INVALID', 'Enter an HTTPS site origin')
   }
-  if (url.protocol !== 'https:' || url.username || url.password || url.search || url.hash
+  const local = allowLoopback && url.protocol === 'http:'
+    && ['localhost', '127.0.0.1', '[::1]'].includes(url.hostname)
+  if ((!local && url.protocol !== 'https:') || url.username || url.password || url.search || url.hash
     || url.pathname !== '/' || url.origin !== value.replace(/\/$/, '')) {
     throw new SiteAgentInstallationError('SITE_AGENT_ORIGIN_INVALID', 'Enter an exact HTTPS site origin')
   }
@@ -52,10 +54,10 @@ export const findSiteAgentInstallation = (
 
 /** The agent and its installation commit together; an HTTP retry keeps their IDs. */
 export const createSiteAgentInstallation = async (
-  prisma: PrismaClient, actor: AuthorizedActionContext, input: SiteAgentInstallationInput,
+  prisma: PrismaClient, actor: AuthorizedActionContext, input: SiteAgentInstallationInput, allowLoopback = false,
 ): Promise<SiteAgentInstallation> => {
   const tenant = scope(actor)
-  const frontendOrigin = siteAgentOrigin(input.frontendOrigin)
+  const frontendOrigin = siteAgentOrigin(input.frontendOrigin, allowLoopback)
   const name = input.name.trim()
   const instructions = input.instructions?.trim() ?? ''
   const matchesRetry = (existing: SiteAgentInstallation | null) =>
@@ -98,6 +100,7 @@ export const createSiteAgentInstallation = async (
 export const updateSiteAgentInstallation = async (
   prisma: PrismaClient, actor: AuthorizedActionContext, id: string,
   input: { name?: string; instructions?: string; frontendOrigin?: string },
+  allowLoopback = false,
 ): Promise<SiteAgentInstallation> => {
   const tenant = scope(actor)
   const row = await findSiteAgentInstallation(prisma, actor, id)
@@ -107,7 +110,8 @@ export const updateSiteAgentInstallation = async (
   }
   const name = input.name?.trim() ?? row.name
   const instructions = input.instructions?.trim() ?? row.instructions
-  const frontendOrigin = input.frontendOrigin ? siteAgentOrigin(input.frontendOrigin) : row.frontendOrigin
+  const frontendOrigin = input.frontendOrigin
+    ? siteAgentOrigin(input.frontendOrigin, allowLoopback) : row.frontendOrigin
   return prisma.$transaction(async (tx) => {
     const claimed = await tx.siteAgentInstallation.updateMany({
       where: { id, ...tenant, state: 'draft', deletedAt: null },
