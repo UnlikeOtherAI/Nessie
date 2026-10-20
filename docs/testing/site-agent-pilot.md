@@ -95,6 +95,11 @@ phone drawer, reviewed-save receipt, multi-page goal continuity without old-page
 facts, fallback help and selected-team/unsupported-route retirement.
 Its native invocation fixture supplies Chrome's execution-context AbortSignal;
 the shared SDK's native cancellation regression verifies that signal separately.
+After explicitly opening Chat, the direct fixture settles its tab/router render
+over two animation frames before inspecting. A traced failure showed React's
+unchanged controlled-input attribute rewrites between inspection and dispatch;
+the SDK correctly refused those retired refs. The test never retries an action
+against an old reference or relaxes mutation retirement.
 The separate `test:e2e:site-agent-frame` journey exercises the production SDK,
 protected frame and global rail with controlled upstream auth and model HTTP.
 It checks popup grant redemption with denied iframe storage, focus across the

@@ -34,6 +34,9 @@ const openChat = async (page) => {
   await page.getByRole('tab', { name: 'Chat', exact: true }).click()
   await page.getByRole('textbox', { name: 'Message', exact: true }).waitFor()
   await page.waitForFunction(() => document.getAnimations().every((animation) => animation.playState !== 'running'))
+  // The tab/router commit can finish after the textbox becomes visible. React
+  // rewrites controlled input attributes on that final render, retiring refs.
+  await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))))
 }
 const queue = (page, answers) => page.evaluate((answers) => window.__siteAgentFixture.answers.push(...answers), answers)
 const send = async (page, message) => {
