@@ -33,6 +33,10 @@ selected-team paid attribution, first-party origin and session admission,
 page replay fences, bounded rounds, teacher revocation and atomic reviewed
 procedure publication. Its UOA, Ledger and Jev responses are synthetic; it
 does not prove a live charge or a real privacy classification.
+It includes model-turn latest-human-goal/nested-outcome preservation and strict
+teacher response schemas, plus HTTP candidate delivery, final demotion and
+consumer-team negatives. Prompt assertions establish the communication contract,
+not real-provider compliance; the manual live driver evaluates that separately.
 The API gate also checks ordinary owner/admin/member document access and
 refuses guessed installation-agent document IDs before reading or creating a home.
 It also keeps ordinary avatar image edits working while refusing wrong-team

@@ -38,7 +38,8 @@ export const SiteAgentChatInputSchema = z.object({
   page: SiteAgentPageSchema,
   messages: z.array(z.object({
     role: z.enum(['user', 'assistant']), content: z.string().min(1).max(4_000),
-  }).strict()).min(1).max(20),
+  }).strict()).min(1).max(20).refine((messages) => messages.some((message) => message.role === 'user'),
+    'A current human goal is required'),
   result: z.object({
     name: SiteAgentToolNameSchema,
     status: z.enum(['observed', 'dispatched', 'failed', 'outcome_unknown', 'unsupported']),
