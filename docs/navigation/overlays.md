@@ -37,6 +37,12 @@ list the moment its last offense is converted. No scale, ever: a dialog rises
 
 ### Every overlay leaves the page tree
 
+`useOverlay` applies both entrance and exit motion only while `motionReady`
+is true. A persistent responsive panel sets it false when it becomes an ordinary
+wide-screen rail: ending overlay ownership there must not leave a closing
+transform on the still-visible panel. Back and focus ownership follow `open`
+through the same hook.
+
 The scale only decides who wins **inside one stacking context**. An overlay
 left where it is declared — a task dialog inside the project board, a popover
 inside a sidebar row — inherits every ancestor between it and the document, and
@@ -299,3 +305,15 @@ left it for Admin › Computers and Your settings › Your computers; its
 browser suite (`test:e2e:executor-menu`) went with them.
 
 The shared Dialog accepts an optional `footer` for wizard actions. In that mode its header and footer remain fixed while the body scrolls within the viewport. Number acquisition uses this slot; form submit buttons retain their native form association when rendered there. Other dialogs retain their existing geometry.
+
+The site-agent Help/Chat rail is a persistent `useOverlay` consumer in
+`SiteAgentGlobalRail`, always inside `OverlayPortal`. Its frame must remain
+mounted across page changes, drawer dismissal and viewport changes, so it
+retains one panel DOM node while the shared overlay owner is dormant in docked
+mode. The page contributes its existing help and remembered open state;
+`useOverlay` still owns narrow-screen focus, Escape, Back and close motion.
+The shared modal focus owner places focus guards at its DOM boundaries so
+native Tab order remains contained after leaving a protected iframe. An opaque
+shadow root that owns an iframe exposes one focusable host with delegated focus;
+it does not introduce a second trap. Switching Chat to Help focuses the Help tab
+as the iframe becomes unavailable to keyboard navigation.

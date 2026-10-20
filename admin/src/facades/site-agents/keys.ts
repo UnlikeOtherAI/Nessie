@@ -1,0 +1,9 @@
+/** One facade cache family; invalidation reaches every active child in its admitted QueryClient. */
+export const siteAgentKeys = {
+  all: ['site-agents'] as const,
+  installations: () => [...siteAgentKeys.all, 'installations'] as const,
+  list: (teamId: string) => [...siteAgentKeys.installations(), teamId, 'list'] as const,
+  detail: (teamId: string, id: string) => [...siteAgentKeys.installations(), teamId, id] as const,
+  pilot: () => [...siteAgentKeys.all, 'pilot'] as const,
+  embed: (publicId: string) => [...siteAgentKeys.all, 'embed', publicId] as const,
+}

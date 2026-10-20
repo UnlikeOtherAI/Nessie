@@ -1,0 +1,234 @@
+import { createPageTools, registerPageWebMcp, type PageTools } from '@nessie/site-agent-browser'
+import type { SiteAgentChatInput, SiteAgentPage } from '@nessie/schemas'
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { useLocation } from 'react-router-dom'
+import { useSiteAgentChatApi, useSiteAgentPilot } from '../facades/site-agents/chat'
+import { siteAgentPageRoots, siteAgentPageText } from '../lib/site-agent-page'
+import { useViewport } from '../hooks/useViewport'
+import { siteAgentRouteTemplate } from '../navigation/site-agent-route'
+import { usePhoneNavigation } from '../navigation/PhoneNavigationContext'
+import { useTabParam } from '../navigation/useTabParam'
+import { SiteAgentContext, SiteAgentDrawerContext,
+  type SiteAgentChatMessage, type SiteAgentMode, type SiteAgentRail } from './site-agent-context'
+import type { SiteAgentPageTransport } from './site-agent-page-transport'
+
+const MODES = ['help', 'chat'] as const
+const MAX_ROUNDS = 8
+const pause = () => new Promise<void>((resolve) => setTimeout(resolve, 350))
+
+/** Remounted by TeamQueryProvider: no conversation, observation or command can survive team admission. */
+export const SiteAgentProvider = ({ children, transport, endpoint, admission, siteOrigin }: {
+  children: ReactNode
+  transport?: SiteAgentPageTransport
+  endpoint?: string
+  admission?: { enabled: boolean; canTeach: boolean }
+  siteOrigin?: string
+}) => {
+  const api = useSiteAgentChatApi(endpoint, siteOrigin)
+  const pilot = useSiteAgentPilot(!admission)
+  const enabled = (admission ?? pilot.data)?.enabled === true
+  const navigation = usePhoneNavigation()
+  const wide = useViewport().atLeast.lg
+  const location = useLocation()
+  const [mode, setMode] = useTabParam('assistant', MODES, 'help')
+  const supported = Boolean(transport) || siteAgentRouteTemplate(location.pathname) !== null
+  const [fallbackOpen, setFallbackOpen] = useState(false)
+  const [messages, setMessages] = useState<SiteAgentChatMessage[]>([])
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState(false)
+  const [saving, setSaving] = useState(false)
+  const [saved, setSaved] = useState<'saved' | 'refused' | null>(null)
+  const [observation, setObservation] = useState<{ id: string; epoch: string; page: SiteAgentPage } | null>(null)
+  const [procedureCandidate, setProcedureCandidate] = useState<string | null>(null)
+  const epoch = useRef<string>(crypto.randomUUID())
+  const instance = useRef<string>(crypto.randomUUID())
+  const rails = useRef(new Map<string, SiteAgentRail>())
+  const tools = useRef<PageTools | SiteAgentPageTransport | null>(null)
+  const active = useRef<AbortController | null>(null)
+  const executing = useRef(false)
+  const pageSync = useRef<Promise<unknown>>(Promise.resolve())
+  const inference = useRef<SiteAgentChatMessage[]>([])
+  const mounted = useRef(true)
+  const latest = useRef({ api, location, navigation, setMode, enabled, wide, transport })
+  latest.current = { api, location, navigation, setMode, enabled, wide, transport }
+
+  const currentRail = useCallback(() => [...rails.current.values()].find((rail) =>
+    rail.path === latest.current.location.pathname), [])
+  const show = useCallback((next: SiteAgentMode) => {
+    latest.current.setMode(next)
+    const rail = currentRail()
+    if (rail) rail.show()
+    else setFallbackOpen(true)
+  }, [currentRail])
+  const registerRail = useCallback((id: string, rail: SiteAgentRail) => {
+    rails.current.set(id, rail)
+    return () => { if (rails.current.get(id) === rail) rails.current.delete(id) }
+  }, [])
+  const closeFallback = useCallback(() => setFallbackOpen(false), [])
+  // Chat updates must not re-render the host page between observation and
+  // dispatch. The iframe uses this same isolation through its document boundary.
+  const drawer = useMemo(() => ({ enabled, mode, setMode, show, fallbackOpen, closeFallback, registerRail }),
+    [closeFallback, enabled, fallbackOpen, mode, registerRail, setMode, show])
+  const stop = useCallback(() => { active.current?.abort(); active.current = null; setBusy(false) }, [])
+  const retire = useCallback(() => {
+    const remote = latest.current.transport?.getPage()
+    epoch.current = remote?.epoch ?? crypto.randomUUID()
+    if (remote) instance.current = remote.instanceId
+    tools.current?.invalidate?.()
+    setObservation(null)
+    setProcedureCandidate(null)
+    setSaved(null)
+    inference.current = []
+    const template = remote?.routeTemplate ?? siteAgentRouteTemplate(latest.current.location.pathname)
+    if (latest.current.enabled && template) {
+      const currentEpoch = epoch.current
+      const currentApi = latest.current.api
+      pageSync.current = pageSync.current.catch(() => undefined)
+        .then(() => currentApi.page(currentEpoch, template, instance.current))
+      void pageSync.current.catch(() => { if (mounted.current) setError(true) })
+    }
+  }, [])
+  const pageAddress = useMemo(() => {
+    if (transport) return 'host-page'
+    const params = new URLSearchParams(location.search)
+    params.delete('assistant')
+    return `${location.pathname}?${params}`
+  }, [location.pathname, location.search, transport])
+  useLayoutEffect(() => {
+    if (!executing.current) stop()
+    retire()
+  }, [pageAddress, enabled, retire, stop])
+
+  useEffect(() => {
+    mounted.current = true
+    return () => { mounted.current = false; active.current?.abort() }
+  }, [])
+  useEffect(() => {
+    if (!enabled || !transport) return
+    tools.current = transport
+    retire()
+    const dispose = transport.subscribeEpoch(() => {
+      if (!executing.current) stop()
+      retire()
+    })
+    const visibility = transport.subscribeVisibility((visible) => { if (!visible) stop() })
+    return () => { dispose(); visibility(); if (tools.current === transport) tools.current = null }
+  }, [enabled, retire, stop, transport])
+  useEffect(() => {
+    if (!enabled || !supported || transport) return
+    const pageTools = createPageTools({ document, epoch: () => epoch.current,
+      roots: () => siteAgentPageRoots(document), showHelp: show,
+      back: () => latest.current.navigation?.performBack(),
+      beforeAction: async () => {
+        const rail = currentRail()
+        if (rail && !rail.wide) { rail.close(); await pause() }
+        else if (!rail && !latest.current.wide) { setFallbackOpen(false); await pause() }
+      },
+    })
+    tools.current = pageTools
+    let disposeNative: (() => void) | null = null
+    let disposed = false
+    void registerPageWebMcp(document, pageTools).then((dispose) => {
+      if (disposed) dispose()
+      else disposeNative = dispose
+    }).catch(() => { if (mounted.current) setError(true) })
+    let previous = siteAgentPageRoots(document)[0]
+    const observer = new MutationObserver(() => {
+      const current = siteAgentPageRoots(document)[0]
+      if (current !== previous) { previous = current; retire() }
+    })
+    observer.observe(document.body, { subtree: true, childList: true, attributes: true })
+    return () => {
+      disposed = true
+      disposeNative?.()
+      observer.disconnect()
+      pageTools.dispose()
+      if (tools.current === pageTools) tools.current = null
+    }
+  }, [currentRail, enabled, retire, show, supported, transport])
+
+  const send = useCallback(async (message: string) => {
+    if (!enabled || active.current || latest.current.transport?.isVisible() === false || !message.trim()) return
+    const controller = new AbortController()
+    active.current = controller
+    setBusy(true)
+    setError(false)
+    setSaved(null)
+    const goal = { role: 'user' as const, content: message.trim().slice(0, 4000) }
+    const conversation = [...inference.current, goal].slice(-20)
+    let conversationEpoch = epoch.current
+    setMessages((current) => [...current, goal].slice(-20))
+    let result: SiteAgentChatInput['result']
+    try {
+      for (let round = 0; round < MAX_ROUNDS && !controller.signal.aborted; round += 1) {
+        if (conversationEpoch !== epoch.current) {
+          conversation.splice(0, conversation.length, goal)
+          result = undefined
+          conversationEpoch = epoch.current
+        }
+        const registry = tools.current
+        const remote = latest.current.transport?.getPage()
+        const template = remote?.routeTemplate ?? siteAgentRouteTemplate(latest.current.location.pathname)
+        if (!registry || !template) throw new Error('page_unavailable')
+        const pageEpoch = epoch.current
+        const snapshot = await registry.inspect(controller.signal)
+        if (snapshot.status !== 'observed' || pageEpoch !== epoch.current) continue
+        const page: SiteAgentPage & { instanceId: string } = { epoch: pageEpoch, instanceId: instance.current,
+          routeTemplate: template,
+          title: (remote?.title ?? document.title).slice(0, 200), text: siteAgentPageText(snapshot.value),
+          tools: registry.descriptors.map(({ name, description, inputSchema }) => ({ name, description, inputSchema })),
+        }
+        await pageSync.current
+        if (controller.signal.aborted || pageEpoch !== epoch.current
+          || latest.current.transport?.isVisible() === false) { result = undefined; continue }
+        const answer = await latest.current.api.chat(
+          { page, messages: conversation, ...(result ? { result } : {}) }, controller.signal,
+        )
+        if (controller.signal.aborted || !mounted.current) return
+        if (answer.pageEpoch !== epoch.current || !('pageInstanceId' in answer)
+          || answer.pageInstanceId !== instance.current) { result = undefined; continue }
+        setObservation(answer.canTeach ? { id: answer.observationId, epoch: pageEpoch, page } : null)
+        setProcedureCandidate(answer.canTeach && 'procedureCandidate' in answer
+          && typeof answer.procedureCandidate === 'string' ? answer.procedureCandidate : null)
+        if (answer.reply) {
+          const reply = { role: 'assistant' as const, content: answer.reply.slice(0, 4000) }
+          conversation.push(reply)
+          if (conversation.length > 20) conversation.shift()
+          setMessages((current) => [...current, reply].slice(-20))
+        }
+        inference.current = [...conversation]
+        if (!answer.action) return
+        executing.current = true
+        try {
+          const outcome = await registry.execute(answer.action.name, answer.action.arguments, controller.signal)
+          await pause()
+          result = pageEpoch === epoch.current ? { name: answer.action.name, ...outcome } : undefined
+        } finally { executing.current = false }
+      }
+      if (!controller.signal.aborted) setError(true)
+    } catch {
+      if (!controller.signal.aborted && mounted.current) setError(true)
+    } finally {
+      if (active.current === controller) { active.current = null; if (mounted.current) setBusy(false) }
+    }
+  }, [enabled])
+
+  const saveProcedure = useCallback(async (candidate: string) => {
+    if (!observation || observation.epoch !== epoch.current || saving || !candidate.trim()) return
+    setSaving(true)
+    setSaved(null)
+    try {
+      const answer = await api.save({ observationId: observation.id, pageEpoch: observation.epoch,
+        candidate: candidate.trim().slice(0, 4000), page: observation.page })
+      if (mounted.current && observation.epoch === epoch.current) setSaved(answer.status)
+    } catch { if (mounted.current) setSaved('refused') }
+    finally { if (mounted.current) setSaving(false) }
+  }, [api, observation, saving])
+  const value = { enabled, canTeach: (admission ?? pilot.data)?.canTeach === true,
+    procedureCandidate, mode, setMode, show,
+    fallbackOpen, closeFallback, registerRail, messages, busy, error, send, stop,
+    saveProcedure, saving, saved }
+  return <SiteAgentContext.Provider value={value}>
+    <SiteAgentDrawerContext.Provider value={transport ? null : drawer}>{children}</SiteAgentDrawerContext.Provider>
+  </SiteAgentContext.Provider>
+}

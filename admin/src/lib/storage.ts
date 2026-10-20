@@ -4,14 +4,29 @@ const TOKEN_KEY = 'nessie.admin.token'
 const TOKEN_MODE_KEY = 'nessie.admin.token-mode'
 const ACCOUNT_SLOT_KEY = 'nessie.admin.account-slot'
 const COOKIE_PREFIX = 'nessie.admin.'
+const tokenMemory = new Map<string, string | null>()
+const readTokenHint = (key: string): string | null => {
+  if (tokenMemory.has(key)) return tokenMemory.get(key) ?? null
+  try { return localStorage.getItem(key) } catch { return tokenMemory.get(key) ?? null }
+}
+const writeTokenHint = (key: string, value: string): void => {
+  if (tokenMemory.has(key)) { tokenMemory.set(key, value); return }
+  try {
+    localStorage.setItem(key, value)
+    if (localStorage.getItem(key) !== value) tokenMemory.set(key, value)
+  } catch {
+    // A blocked iframe keeps its current sign-in only in this document's memory.
+    tokenMemory.set(key, value)
+  }
+}
 
 export type StoredTokenMode = 'imported' | 'renewable'
 
-export const loadStoredToken = (): string | null => localStorage.getItem(TOKEN_KEY)
+export const loadStoredToken = (): string | null => readTokenHint(TOKEN_KEY)
 
 export const loadStoredTokenMode = (): StoredTokenMode => {
   const token = loadStoredToken()
-  const storedMode = localStorage.getItem(TOKEN_MODE_KEY)
+  const storedMode = readTokenHint(TOKEN_MODE_KEY)
   if (!storedMode) return 'renewable'
 
   try {
@@ -32,13 +47,19 @@ export const storeToken = (token: string, mode: StoredTokenMode = 'renewable'): 
   // Write a token-bound marker first. If the second write is interrupted, the
   // old bearer no longer matches and therefore reloads in fail-closed imported
   // mode; a legacy token with no marker remains renewable for upgrades.
-  localStorage.setItem(TOKEN_MODE_KEY, JSON.stringify({ mode, token }))
-  localStorage.setItem(TOKEN_KEY, token)
+  writeTokenHint(TOKEN_MODE_KEY, JSON.stringify({ mode, token }))
+  writeTokenHint(TOKEN_KEY, token)
 }
 
 export const clearStoredToken = (): void => {
-  localStorage.removeItem(TOKEN_KEY)
-  localStorage.removeItem(TOKEN_MODE_KEY)
+  for (const key of [TOKEN_KEY, TOKEN_MODE_KEY]) {
+    // A denied or silently ignored removal must not revive a stale stored bearer.
+    tokenMemory.set(key, null)
+    try {
+      localStorage.removeItem(key)
+      if (localStorage.getItem(key) === null) tokenMemory.delete(key)
+    } catch { /* The document's in-memory sign-in has already ended. */ }
+  }
 }
 
 /**

@@ -1,6 +1,7 @@
 import { z } from 'zod'
 
 export const AuditActionSchema = z.enum([
+  'site_agent.procedure_published',
   'comms.crm.record_created', 'comms.crm.record_updated', 'comms.crm.field_defined',
   'comms.crm.field_updated', 'comms.crm.field_archived',
   'comms.crm.object_defined', 'comms.crm.model_installed', 'comms.crm.model_mapped',

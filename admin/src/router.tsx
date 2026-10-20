@@ -30,6 +30,11 @@ import {
   AgentTodoDetailPage,
   AgentMailboxPage,
   AgentsPage,
+  SiteAgentsPage,
+  NewSiteAgentPage,
+  SiteAgentDetailPage,
+  SiteAgentEmbedPage,
+  SiteAgentSignInPage,
   AlertsPage,
   AnnouncementsPage,
   AppDetailPage,
@@ -184,6 +189,8 @@ export const router = createBrowserRouter([
     path: '/login/completing',
     element: <ExternalAuthCompletionPage />,
   },
+  { path: '/site-agent/embed/:publicId', element: lazyElement(SiteAgentEmbedPage, 'detail') },
+  { path: '/site-agent/sign-in/:publicId', element: lazyElement(SiteAgentSignInPage, 'detail') },
   // A redirect has no stack screen; resolve the saved bookmark before mounting the shell.
   { path: '/knowledge-base/pages/:pageId', element: <KnowledgePageRedirect /> },
   {
@@ -354,6 +361,9 @@ export const router = createBrowserRouter([
       { path: '/admin', element: <ContextualListRoute to="/admin/agents" /> },
       // Agents — everyone's first group: agents, apps, computers, automations.
       { path: '/admin/agents', element: lazyElement(AgentsPage, 'list') },
+      { path: '/admin/site-agents', element: lazyElement(SiteAgentsPage, 'list') },
+      { path: '/admin/site-agents/new', element: lazyElement(NewSiteAgentPage, 'detail') },
+      { path: '/admin/site-agents/:installationId', element: lazyElement(SiteAgentDetailPage, 'detail') },
       { path: '/admin/agents/new', element: lazyElement(NewAgentPage, 'detail') },
       { path: '/admin/agents/:agentId/todos/:todoId', element: lazyElement(AgentTodoDetailPage, 'detail') },
       { path: '/admin/agents/:agentId/todo-templates/:templateId', element: lazyElement(AgentTodoDetailPage, 'detail') },

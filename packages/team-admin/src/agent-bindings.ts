@@ -38,6 +38,9 @@ export const bindAgentToChannel = async (
       where: {
         id: input.agentId,
         organizationId: input.organizationId,
+        // Installation agents are reached only through their scoped site surface.
+        // A guessed ID must not bind one into an ordinary team channel.
+        siteAgentInstallation: { is: null },
       },
       select: {
         agentKind: true,
