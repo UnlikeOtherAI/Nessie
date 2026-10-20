@@ -21,6 +21,12 @@ duplicate refusal with existing dependencies and an external
 The live driver is
 never a CI task and needs separate UOA/Ledger and persisted-procedure readback.
 
+The protected-frame journey derives fill references from the immediately prior
+explicit `page_inspect` result and requires a React-controlled field update plus
+a normal reply in three rounds. It also checks mutation/unobserved-ref refusal and
+epoch retirement; see [the pilot guide](site-agent-pilot.md). Its unit policy cases
+are included in the admin's existing `test:site-agents` gate.
+
 `test:site-agents` through Turbo on `@nessie/api` and `@nessie/team-admin`,
 with an exclusive migrated `DATABASE_URL`, covers draft ownership, exact
 selected-team paid attribution, first-party origin and session admission,

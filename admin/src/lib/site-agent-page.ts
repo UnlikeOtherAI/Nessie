@@ -1,4 +1,14 @@
+import type { SiteAgentChatInput } from '@nessie/schemas'
+import type { SiteAgentResult } from '@nessie/site-agent-browser'
+
 export { siteAgentHostRoots as siteAgentPageRoots } from '@nessie/site-agent-browser'
+
+/** The turn owner discards result on epoch change. Never remint refs just returned by page_inspect. */
+export const siteAgentRoundObservation = (
+  registry: { inspect: (signal?: AbortSignal) => Promise<SiteAgentResult> },
+  result: SiteAgentChatInput['result'], signal: AbortSignal,
+): Promise<SiteAgentResult> => result?.name === 'page_inspect' && result.status === 'observed'
+  ? Promise.resolve(result) : registry.inspect(signal)
 
 export const siteAgentPageText = (snapshot: unknown): string => {
   if (typeof snapshot !== 'object' || !snapshot) return ''
