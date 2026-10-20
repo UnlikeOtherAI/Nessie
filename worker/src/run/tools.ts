@@ -459,6 +459,8 @@ const executeBuiltinToolUncorrected = async (
       return wrapTool(inputSummary, () =>
         runAttachmentReadTool(context, {
           id: typeof args.id === 'string' ? args.id : undefined,
+          offset: args.offset,
+          limit: args.limit,
         }),
       )
     case 'document_read':
