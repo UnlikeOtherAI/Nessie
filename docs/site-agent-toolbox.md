@@ -1,10 +1,11 @@
 # Site Agent Toolbox integration map
 
-Status: first-party current-page pilot, 20 October 2026. The Nessie Help drawer
-can use selected-team inference and reviewed product procedures when the
-deployment enables its pilot. External site connections, commercial activation
-and trials remain unavailable. A saved draft creates no billable subscription
-and does not consume a trial.
+Status: current-page browser integration, 20 October 2026. One standalone script
+connects a registered website to a protected Nessie conversation frame. The
+Nessie Help drawer uses that same browser SDK. Signed consumer-team inference
+and reviewed product procedures are available; commercial subscription
+activation and trials remain unavailable. A saved installation creates no
+billable subscription and does not consume a trial.
 
 ## Product boundary
 
@@ -14,7 +15,8 @@ instructions and exact HTTPS origin, and removes the draft and agent together.
 The public `/site-agents` page explains the intended product and pilot status.
 The ordinary Agents list, detail, update and delete routes do not expose or
 manage installation-owned agents. Direct ordinary channel binding also refuses
-a guessed installation agent ID. No agent-facing site tools have been registered.
+a guessed installation agent ID. General worker agents receive no site tools;
+only the protected current-page conversation may request the closed browser tools.
 
 Each installation is one product, one site agent and one future UOA billable
 unit. The selected team is the data boundary. The team administrator may
@@ -35,12 +37,47 @@ admin-only chat doorway in this same surface; no such chat is active yet.
 | Billing and inference | UOA recurring add-ons, UOA credits and Ledger | UOA must own per-resource subscription, trial, invoice and proration authority |
 | Public product site | `web/` page registry | `/site-agents` in the existing public site |
 
-The private `@nessie/site-agent-browser` package includes the restricted page
-driver. Its external WebSocket connection remains a contract prototype, without
-a ticket issuer or gateway. It has no model client or general JavaScript evaluation. Its
-inspect/click/fill outcomes say observed or dispatched, never that a business
-effect committed. There is no ticket issuer or gateway to authenticate it yet,
-so no installable snippet is offered in Admin.
+The private `@nessie/site-agent-browser` package includes the standalone loader,
+restricted page driver and MessageChannel bridge. The legacy WebSocket prototype
+is not the standalone transport. The host script has no model client, Nessie
+credential or general JavaScript evaluation. Its outcomes say observed or
+dispatched, never that a business effect committed.
+
+## Standalone script
+
+Create an installation in Admin → Site agents with the exact HTTPS website
+origin, then copy its snippet. No customer backend is needed:
+
+```html
+<script src="https://api.nessie.works/api/site-agent/script.js"
+        data-installation="INSTALLATION_PUBLIC_ID" defer></script>
+```
+
+The public id identifies a product registration; it grants no identity, team
+access or inference authority. The loader fetches
+`/api/site-agent/installations/:publicId/bootstrap?origin=...` from its own API
+origin, without credentials. Both the registered origin and the browser's Origin
+must match exactly. CORS permits that one origin and never credentials. The
+answer contains only the registration's public id, host origin and canonical
+Nessie frame origin/path.
+
+The protected frame is `/site-agent/embed/:publicId` on Nessie's admin origin.
+Nginx asks `/api/site-agent/frame-policy/:publicId` on every document load and
+sets `frame-ancestors` to the current registered website origin. Ordinary admin
+pages retain `frame-ancestors 'none'` and `X-Frame-Options: DENY`. The frame uses
+normal Nessie authentication and selected-team switching; UOA sign-in opens
+outside the frame when needed. Tokens stay on Nessie's origin and never enter
+the host document or the MessageChannel.
+
+The frame reads its signed `/api/site-agent/embed/:publicId/config`, then accepts
+a bridge only from its actual parent window at that registration's exact origin.
+Each channel binds registration, document instance, page epoch and correlated
+requests. Navigation retires observed refs. Its `{page,chat,procedures}` routes
+reuse the first-party authority, model and reviewed publication paths. The
+external snapshot uses the fixed generic route template `/`, never a private
+pathname, query string or record URL. Product procedures rely on reviewed visible
+page evidence. A site's own CSP must permit the script and Nessie frame origin;
+the integration cannot bypass the site's policy.
 
 ## Nessie's first-party current-page pilot
 
@@ -57,7 +94,7 @@ pilot after migrations. Leaving it unset disables the pilot.
 The installation's team owns its actual agent and published generic procedures.
 Its private instructions, agent knowledge, memories, conversations and connected
 tools are never read by this surface. The source installation can remain a draft:
-the pilot does not activate a commercial subscription, trial or external bridge.
+the browser integration does not activate a commercial subscription or trial.
 
 Each consumer uses their ordinary Nessie session. The selected local team must
 bind exactly to the captured UOA organisation and team, including the team's own
@@ -122,17 +159,12 @@ atomically decide eligibility and record consumption; deleting and recreating
 the draft must return the already-used answer. Nessie must check the live UOA
 resource entitlement at dispatch, not infer it from a local `active` flag.
 
-## Release gates still open
+## Separate capabilities not delivered by the current-page integration
 
-- Authenticated customer-backend bootstrap, trusted issuer/JWKS validation,
-  one-use connection tickets, origin validation, lease fencing and revocation.
-- A broker that journals writes, limits frames and queues, and routes only to
-  the authorized installation agent; independent result verification.
-- External WebMCP provider conformance, component adapters and the five
-  framework fixture suite. The current browser package is not a conformance
-  implementation or a measured performance result.
-- A team specialist with admin-only conversation placement and tested
-  instruction-refinement workflow; installation connections and snippets.
+- Unattended or customer-backend work and a durable remote WebSocket gateway.
+- General partner API discovery and persistent browser business-effect journals.
+- Conformance claims across third-party frameworks and measured load results.
+- Versioned instruction refinement and a separate team specialist.
 - UOA resource/trial/invoice producer contract and live Stripe catalog
   authority. The current Stripe catalog rows are inactive and test-mode.
 - Focused backend tests, headless Admin/public UI screenshots, security and
@@ -160,5 +192,6 @@ Admin screenshots and create/edit/delete fixture were also checked at those
 widths earlier in this worktree. These are fixture results, not a live customer
 installation or UOA billing proof.
 
-Do not represent the draft path as a working site connection or begin billing
-until the above contracts and their independent tests pass.
+Do not represent the commercial subscription/trial as activated or claim
+unattended execution. Current-page inference consumes the selected consumer
+team's credits through its existing signed UOA/Ledger authority.
