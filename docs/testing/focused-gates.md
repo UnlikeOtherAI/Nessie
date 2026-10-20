@@ -24,6 +24,8 @@ procedure publication. Its UOA, Ledger and Jev responses are synthetic; it
 does not prove a live charge or a real privacy classification.
 The API gate also checks ordinary owner/admin/member document access and
 refuses guessed installation-agent document IDs before reading or creating a home.
+It also keeps ordinary avatar image edits working while refusing wrong-team
+and installation-owned agent IDs through the same nullable relation fence.
 See [Site Agent Toolbox](../site-agent-toolbox.md) and
 [procedure privacy](site-agent-procedure-privacy.md). The shared schemas,
 configuration and browser packages use their ordinary focused package gates.
