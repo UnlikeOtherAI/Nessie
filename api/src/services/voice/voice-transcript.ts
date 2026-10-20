@@ -1,6 +1,6 @@
 import { Readable } from 'node:stream'
 
-import type { Prisma, PrismaClient, VoiceSession } from '@prisma/client'
+import type { AgentKind, Prisma, PrismaClient, VoiceSession } from '@prisma/client'
 import {
   attributionFromActorContext,
   type FileService,
@@ -161,6 +161,7 @@ export const renderCallSummary = (input: {
 
 export type WriteCallRecordInput = {
   actorContext: AuthorizedActionContext
+  agentKind: AgentKind
   agentName: string
   durationMs: number
   fileService: FileService
@@ -244,7 +245,7 @@ export const writeVoiceCallRecord = async (
     modelClient: input.modelClient,
     usage: attributionFromActorContext(input.actorContext, {
       agentId: input.session.agentId,
-      agentKind: 'personal_assistant',
+      agentKind: input.agentKind,
       systemComponent: 'voice-call-compaction',
     }),
     userDisplayName: input.userDisplayName,
@@ -263,7 +264,7 @@ export const writeVoiceCallRecord = async (
 
   const attribution = attributionFromActorContext(input.actorContext, {
     agentId: input.session.agentId,
-    agentKind: 'personal_assistant',
+    agentKind: input.agentKind,
     systemComponent: 'voice-call',
   })
 
