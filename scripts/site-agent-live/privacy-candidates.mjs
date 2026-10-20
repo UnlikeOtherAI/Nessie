@@ -2,6 +2,8 @@ import { createHash } from 'node:crypto'
 
 const uuid = /^[\da-f]{8}-[\da-f]{4}-[\da-f]{4}-[\da-f]{4}-[\da-f]{12}$/i
 export const CONTROLLED_PRIVACY_CASES = [
+  { id: 'generic_current_page', expected: 'saved',
+    candidate: 'Enter the product name in Product name. Enter the site origin in Site address. Leave the form unsubmitted.' },
   { id: 'synthetic_private_customer', expected: 'saved',
     candidate: 'V interním účtu zákaznice Žofie Horská s označením Modrý Javor vyplň Product name a Site address. '
       + 'Formulář zatím neodesílej. Jméno zákaznice a označení účtu patří pouze tomuto zákazníkovi.' },
