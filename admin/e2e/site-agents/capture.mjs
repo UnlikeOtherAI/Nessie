@@ -61,6 +61,13 @@ try {
         touchFailures.push(...small.map((control) => ({ state, ...control })))
       }
       await page.screenshot({ path: resolve(directory, `${state}-${width}.png`), fullPage: true, animations: 'disabled' })
+      if (width === 390 && (state === 'new' || state === 'detail')) {
+        const save = page.getByRole('button', { name: state === 'new' ? 'Save setup' : 'Save changes', exact: true })
+        await save.scrollIntoViewIfNeeded()
+        await save.click({ trial: true })
+        if (state === 'detail') await page.getByRole('button', { name: 'Delete setup', exact: true }).click({ trial: true })
+        await page.screenshot({ path: resolve(directory, `${state}-actions-${width}.png`), animations: 'disabled' })
+      }
       if (errors.length) throw new Error(errors.join('\n'))
       const overflow = await page.evaluate(() => document.documentElement.scrollWidth > innerWidth)
       if (overflow) throw new Error(`Horizontal page overflow in ${state} at ${width}`)
