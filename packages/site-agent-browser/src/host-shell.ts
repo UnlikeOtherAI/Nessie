@@ -14,9 +14,12 @@ export const createSiteAgentShell = (document: Document, options: {
   const owner = document.createElement('div')
   owner.setAttribute('data-nessie-site-agent-ignore', '')
   owner.setAttribute('data-nessie-embed-host', '')
+  owner.tabIndex = 0
+  owner.setAttribute('role', 'group')
+  owner.setAttribute('aria-label', 'Nessie')
   owner.style.cssText = options.mount ? 'display:block;width:100%;height:100%;min-height:0'
     : 'position:fixed;right:20px;bottom:20px;z-index:2147483000;font:14px/1.5 system-ui,sans-serif'
-  const shadow = owner.attachShadow({ mode: 'closed' })
+  const shadow = owner.attachShadow({ mode: 'closed', delegatesFocus: true })
   const style = document.createElement('style')
   style.textContent = `:host{color-scheme:light}*{box-sizing:border-box}button{font:inherit;cursor:pointer}
     .launcher{min-height:48px;padding:0 22px;border:0;border-radius:24px;background:#182d29;color:white;

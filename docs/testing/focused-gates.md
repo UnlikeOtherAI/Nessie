@@ -20,6 +20,14 @@ does not prove a live charge or a real privacy classification. See
 [procedure privacy](site-agent-procedure-privacy.md). The shared schemas,
 configuration and browser packages use their ordinary focused package gates.
 
+The built one-tag SDK and real two-origin MessageChannel use the local-only
+`pnpm --filter @nessie/site-agent-browser test:e2e:embed` journey after its
+normal build, with `CHROMIUM_PATH` and an external `SITE_AGENT_EMBED_EVIDENCE_DIR`.
+It covers exact source/origin, current-page and secret exclusion, covered and
+offscreen actions, stale/replayed commands, hidden-frame refusal, close/reopen
+continuity and disposal at desktop and phone widths. See
+[the drop-in SDK guide](site-agent-embed-sdk.md). It never runs in CI.
+
 When you add a gate, add it here under its area, not to `AGENTS.md`. The
 browser suites these entries name are catalogued in
 [browser-suites.md](browser-suites.md).

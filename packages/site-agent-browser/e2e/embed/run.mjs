@@ -55,6 +55,13 @@ frameServer.middlewares.use((request, response, next) => {
 await frameServer.listen()
 frameOrigin = `http://127.0.0.1:${frameServer.httpServer.address().port}`
 const hostServer = createServer((request, response) => {
+  if (request.url.startsWith('/head')) {
+    response.setHeader('content-type', 'text/html')
+    response.write(`<!doctype html><html lang="en"><head><title>Head script fixture</title>
+      <script async src="${frameOrigin}/api/site-agent/script.js" data-installation="${id}"></script>`)
+    setTimeout(() => response.end('</head><body><h1>Body arrived after the async script</h1></body></html>'), 150)
+    return
+  }
   if (request.url.startsWith('/wrong-origin')) {
     response.setHeader('content-type', 'text/html')
     response.end(`<!doctype html><title>Wrong origin</title><script>parent.postMessage({
@@ -101,6 +108,9 @@ try {
     const page = await context.newPage()
     const errors = []
     page.on('pageerror', (error) => errors.push(error.message))
+    await page.goto(`${hostOrigin}/head`)
+    await page.waitForFunction(() => window.NessieSiteAgent?.frame)
+    await page.evaluate(() => window.NessieSiteAgent.dispose())
     await page.goto(`${hostOrigin}/?token=HOST_URL_SENTINEL`)
     await page.waitForFunction(() => window.NessieSiteAgent?.frame)
     await page.screenshot({ path: resolve(evidence, `launcher-${width}.png`) })
@@ -130,7 +140,10 @@ try {
     await frame.goto(`${hostOrigin}/wrong-origin`)
     assert.equal(await page.evaluate(() => window.__portTrace.length), 0)
     await frame.goto(`${frameOrigin}/site-agent/embed/${id}?hostOrigin=${encodeURIComponent(hostOrigin)}`)
-    await frame.getByRole('button', { name: 'Continue test sign-in' }).click()
+    await page.locator('[data-nessie-embed-host]').focus()
+    await page.keyboard.press('Tab')
+    await frame.waitForFunction(() => document.activeElement?.id === 'authenticate')
+    await page.keyboard.press('Enter')
     await frame.waitForFunction(() => window.__embedFixture.connected)
     assert.equal(await page.evaluate(() => window.NessieSiteAgent.ready), true)
     await page.evaluate(() => window.scrollTo(0, 1200))
@@ -169,6 +182,39 @@ try {
     })
     assert.equal(clicked.status, 'dispatched')
     assert.equal(await page.locator('#counter').getAttribute('data-count'), '1')
+    await frame.evaluate(() => { window.__conversationSentinel = 'EPHEMERAL_CONVERSATION_SENTINEL' })
+    await page.evaluate(() => window.NessieSiteAgent.close())
+    await frame.waitForFunction(() => !window.__embedFixture.transport.isVisible())
+    const hiddenAction = await frame.evaluate(() =>
+      window.__embedFixture.transport.execute('page_click', { ref: 'stale-ref' }))
+    assert.deepEqual(hiddenAction, { status: 'failed', error: 'frame_hidden' })
+    assert.equal(await page.locator('#counter').getAttribute('data-count'), '1')
+    await page.evaluate(() => window.NessieSiteAgent.open())
+    await frame.waitForFunction(() => window.__embedFixture.transport.isVisible())
+    assert.equal(await frame.evaluate(() => window.__conversationSentinel), 'EPHEMERAL_CONVERSATION_SENTINEL')
+    assert.equal(await frame.evaluate(() => sessionStorage.getItem('fixture-auth')), 'FRAME_ONLY_AUTH_SENTINEL')
+    const beforeDialog = await frame.evaluate(() => window.__embedFixture.transport.getPage().epoch)
+    await page.evaluate(() => {
+      const dialog = document.createElement('dialog'); dialog.id = 'native-dialog'
+      dialog.innerHTML = '<p>NATIVE_DIALOG_ONLY</p><button>Native dialog action</button>'
+      document.body.append(dialog); dialog.showModal()
+    })
+    await frame.waitForFunction((old) => window.__embedFixture.transport.getPage().epoch !== old, beforeDialog)
+    const dialogSnapshot = await frame.evaluate(() => window.__embedFixture.transport.inspect())
+    assert.ok(JSON.stringify(dialogSnapshot).includes('NATIVE_DIALOG_ONLY'))
+    assert.ok(!JSON.stringify(dialogSnapshot).includes('Press counter'), 'native dialogs hide the covered route')
+    await page.evaluate(() => { document.getElementById('native-dialog').close() })
+    const afterDialog = await frame.evaluate(() => window.__embedFixture.transport.getPage().epoch)
+    await page.evaluate(() => {
+      const popover = document.createElement('div'); popover.id = 'native-popover'; popover.popover = 'manual'
+      popover.innerHTML = '<p>NATIVE_POPOVER_ONLY</p><button>Popover action</button>'
+      document.body.append(popover); popover.showPopover()
+    })
+    await frame.waitForFunction((old) => window.__embedFixture.transport.getPage().epoch !== old, afterDialog)
+    const popoverSnapshot = await frame.evaluate(() => window.__embedFixture.transport.inspect())
+    assert.ok(JSON.stringify(popoverSnapshot).includes('NATIVE_POPOVER_ONLY'))
+    assert.ok(!JSON.stringify(popoverSnapshot).includes('Press counter'), 'native popovers hide the covered route')
+    await page.evaluate(() => { document.getElementById('native-popover').hidePopover() })
     const oldEpoch = await frame.evaluate(() => window.__embedFixture.transport.getPage().epoch)
     await page.evaluate(() => history.pushState({}, '', '/record/PRIVATE_RECORD_SENTINEL'))
     await frame.waitForFunction((old) => window.__embedFixture.transport.getPage().epoch !== old, oldEpoch)
