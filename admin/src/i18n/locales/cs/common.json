@@ -132,7 +132,10 @@
     "download": "Stáhnout",
     "closePreview": "Zavřít náhled",
     "downloadNamed": "Stáhnout {{name}}",
-    "downloadFailed": "Soubor se nepodařilo stáhnout. Zkuste to znovu."
+    "downloadFailed": "Soubor se nepodařilo stáhnout. Zkuste to znovu.",
+    "previewUnsupported": "Náhled tohoto souboru není dostupný. Stáhněte si ho a otevřete v jiné aplikaci.",
+    "downloadUnsupported": "Chcete-li stahovat soubory v aplikaci, aktualizujte Nessie nebo ji otevřete v prohlížeči.",
+    "downloadTooLarge": "Tento soubor je příliš velký pro stažení v aplikaci (maximum 64 MiB). Stáhněte si ho přes Nessie v prohlížeči."
   },
   "open": "Otevřít",
   "visibility": {
@@ -144,7 +147,10 @@
     "previewFailed": "Náhled PDF se nepodařilo zobrazit. Stáhněte soubor a otevřete ho v jiné aplikaci.",
     "loading": "Načítání PDF…",
     "namedPage": "{{title}}, strana {{page}}",
-    "retry": "Zkusit náhled znovu"
+    "retry": "Zkusit náhled znovu",
+    "zoomIn": "Přiblížit",
+    "zoomOut": "Oddálit",
+    "fitWidth": "Přizpůsobit šířce"
   },
   "screenshot": {
     "singular": "Snímek obrazovky",

@@ -7689,14 +7689,9 @@ select.admin-input.admin-input-compact {
 .email-remote-images { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem;
   margin-bottom: 1rem; padding: .5rem .75rem; background: var(--surface-2); color: var(--tx2); font-size: 12px; }
 .email-attachments { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: 1.25rem; list-style: none; }
-.email-attachment { display: flex; align-items: center; gap: .75rem; width: min(100%, 380px);
-  padding: .75rem; border: 1px solid var(--sep); border-radius: 8px; color: var(--tx2); }
-.email-attachment-name { display: block; max-width: 100%; overflow: hidden; text-overflow: ellipsis;
-  white-space: nowrap; text-align: start; font-size: 14px; font-weight: 600; color: var(--tx); }
-button.email-attachment-name { min-height: 44px; color: var(--lnk); text-decoration: underline; text-underline-offset: 3px; }
-.email-attachment > .admin-button,
 .email-remote-images > .admin-button,
-.attachment-viewer-controls > .admin-button { min-height: 44px; }
+.attachment-viewer-controls > .admin-button,
+.pdf-preview-controls > .admin-button { min-height: 44px; min-width: 44px; }
 
 /* Clients — generated customer avatars (CustomerIdentityTile,
    docs/plans/2026-09-28-comms/dashboard.md §6): a dark line face on one of

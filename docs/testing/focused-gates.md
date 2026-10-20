@@ -273,6 +273,10 @@ It includes a 4,000-line pasted file, Unicode ranges, stream closure, prompt
 inventories without text/PDF bytes, and real attachment access checks.
 Rebuild the worker after this gate; see [file storage](../standards/file-storage.md).
 
+Received chat, mail and Clients file pills share the local headless
+`@nessie/admin test:e2e:attachment-viewer` journey for touch activation, inert
+text/code, PDF zoom/pages and header downloads; see [received file viewers](attachment-viewer.md).
+
 `@nessie/admin` uses `test:chat-virtualization` through Turbo for stable row and
 scroll ownership contracts. Run the local-only `test:ui:chat-virtualization` and
 headless `test:e2e:chat-virtualization` for measured scrolling, focus, streaming,
