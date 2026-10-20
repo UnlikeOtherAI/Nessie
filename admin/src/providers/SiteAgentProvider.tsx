@@ -8,7 +8,8 @@ import { useViewport } from '../hooks/useViewport'
 import { siteAgentRouteTemplate } from '../navigation/site-agent-route'
 import { usePhoneNavigation } from '../navigation/PhoneNavigationContext'
 import { useTabParam } from '../navigation/useTabParam'
-import { SiteAgentContext, type SiteAgentChatMessage, type SiteAgentMode, type SiteAgentRail } from './site-agent-context'
+import { SiteAgentContext, SiteAgentDrawerContext,
+  type SiteAgentChatMessage, type SiteAgentMode, type SiteAgentRail } from './site-agent-context'
 import type { SiteAgentPageTransport } from './site-agent-page-transport'
 
 const MODES = ['help', 'chat'] as const
@@ -63,6 +64,11 @@ export const SiteAgentProvider = ({ children, transport, endpoint, admission, si
     rails.current.set(id, rail)
     return () => { if (rails.current.get(id) === rail) rails.current.delete(id) }
   }, [])
+  const closeFallback = useCallback(() => setFallbackOpen(false), [])
+  // Chat updates must not re-render the host page between observation and
+  // dispatch. The iframe uses this same isolation through its document boundary.
+  const drawer = useMemo(() => ({ enabled, mode, setMode, show, fallbackOpen, closeFallback, registerRail }),
+    [closeFallback, enabled, fallbackOpen, mode, registerRail, setMode, show])
   const stop = useCallback(() => { active.current?.abort(); active.current = null; setBusy(false) }, [])
   const retire = useCallback(() => {
     const remote = latest.current.transport?.getPage()
@@ -220,7 +226,9 @@ export const SiteAgentProvider = ({ children, transport, endpoint, admission, si
   }, [api, observation, saving])
   const value = { enabled, canTeach: (admission ?? pilot.data)?.canTeach === true,
     procedureCandidate, mode, setMode, show,
-    fallbackOpen, closeFallback: () => setFallbackOpen(false), registerRail, messages, busy, error, send, stop,
+    fallbackOpen, closeFallback, registerRail, messages, busy, error, send, stop,
     saveProcedure, saving, saved }
-  return <SiteAgentContext.Provider value={value}>{children}</SiteAgentContext.Provider>
+  return <SiteAgentContext.Provider value={value}>
+    <SiteAgentDrawerContext.Provider value={transport ? null : drawer}>{children}</SiteAgentDrawerContext.Provider>
+  </SiteAgentContext.Provider>
 }

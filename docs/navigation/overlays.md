@@ -37,6 +37,12 @@ list the moment its last offense is converted. No scale, ever: a dialog rises
 
 ### Every overlay leaves the page tree
 
+`useOverlay` applies both entrance and exit motion only while `motionReady`
+is true. A persistent responsive panel sets it false when it becomes an ordinary
+wide-screen rail: ending overlay ownership there must not leave a closing
+transform on the still-visible panel. Back and focus ownership follow `open`
+through the same hook.
+
 The scale only decides who wins **inside one stacking context**. An overlay
 left where it is declared — a task dialog inside the project board, a popover
 inside a sidebar row — inherits every ancestor between it and the document, and
