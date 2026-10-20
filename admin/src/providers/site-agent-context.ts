@@ -35,8 +35,4 @@ export type SiteAgentDrawerContextValue = Pick<SiteAgentContextValue,
     railStore?: SiteAgentRailStore
   }
 export const SiteAgentDrawerContext = createContext<SiteAgentDrawerContextValue | null>(null)
-export const useSiteAgentDrawer = (): SiteAgentDrawerContextValue | null => {
-  const drawer = useContext(SiteAgentDrawerContext)
-  const fixture = useContext(SiteAgentContext)
-  return drawer ?? fixture
-}
+export const useSiteAgentDrawer = (): SiteAgentDrawerContextValue | null => useContext(SiteAgentDrawerContext)
