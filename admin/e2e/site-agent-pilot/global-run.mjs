@@ -5,6 +5,7 @@ import { launchBrowser } from '../navigation/lib/browser.mjs'
 import { ADMIN_URL, REPO_ROOT } from '../navigation/lib/config.mjs'
 import { startSiteAgentFixture } from './fixture-server.mjs'
 import { verifyExternalFrame } from './external-frame.mjs'
+import { verifyRailReload } from './reload-frame.mjs'
 
 const directory = process.env.SITE_AGENT_PILOT_EVIDENCE_DIR
 if (!directory) throw new Error('Set SITE_AGENT_PILOT_EVIDENCE_DIR outside the worktree.')
@@ -29,7 +30,8 @@ const until = async (read, message) => {
 try {
   const health = await fetch(`${ADMIN_URL}/e2e/site-agent-pilot/global.html`)
   assert.equal(health.status, 200)
-  assert.ok((await health.text()).includes('type="module"'))
+  const globalDocument = await health.text()
+  assert.ok(globalDocument.includes('type="module"'))
   // Reuse the actual production HTML/module transform for these source entries.
   const entry = await fetch(`${ADMIN_URL}/e2e/site-agent-pilot/frame.html`)
   assert.equal(entry.status, 200)
@@ -59,6 +61,9 @@ try {
     const queue = []
     const requests = []
     const saves = []
+    for (const path of ['/admin/site-agents', '/projects']) await context.route(`${ADMIN_URL}${path}**`, (route) =>
+      route.request().resourceType() === 'document'
+        ? route.fulfill({ contentType: 'text/html', body: globalDocument }) : route.fallback())
     await context.route('**/api/auth/providers', (route) => route.fulfill({ json: { data: [
       { providerId: 'uoa', type: 'uoa', enabled: true, autoRedirect: false, label: 'UnlikeOtherAI' },
     ] } }))
@@ -113,14 +118,15 @@ try {
     await login.getByRole('heading', { name: 'Connect Nessie chat', exact: true }).waitFor()
     await login.close()
     activePage = page
-    const response = await page.goto(`${ADMIN_URL}/e2e/site-agent-pilot/global.html`)
+    const response = await page.goto(`${ADMIN_URL}/admin/site-agents`)
     assert.equal(response.status(), 200)
     await page.getByRole('heading', { name: 'Site agents', exact: true }).waitFor()
     await page.getByRole('button', { name: 'Help and chat', exact: true }).click()
     await page.getByRole('tab', { name: 'Chat', exact: true }).click()
     await page.waitForFunction(() => [...document.querySelectorAll('[data-nessie-embed-host]')].length === 1)
-    let frame = await until(() => page.frames().find((frame) => frame.url().includes('/site-agent/embed/')),
+    const frameForPage = (target) => until(() => target.frames().find((frame) => frame.url().includes('/site-agent/embed/')),
       'Protected Chat frame did not load')
+    let frame = await frameForPage(page)
     assert.equal(await frame.evaluate(() => window.frameElement !== null
       && 'host' in window.frameElement.getRootNode()), true)
     assert.equal(await frame.evaluate(() => window.frameElement?.getRootNode() instanceof ShadowRoot), false,
@@ -143,7 +149,8 @@ try {
       await until(() => redeemed === 1, 'The exact popup did not redeem its one-use grant')
     }
     await frame.getByRole('textbox', { name: 'Message', exact: true }).waitFor()
-    const frameId = await frame.evaluate(() => window.__frameFixtureId)
+    frame = await verifyRailReload({ page, width, directory, frameForPage })
+    let frameId = await frame.evaluate(() => window.__frameFixtureId)
     const send = async (message, answers) => {
       queue.push(...answers)
       await frame.getByRole('textbox', { name: 'Message', exact: true }).fill(message)
@@ -211,6 +218,8 @@ try {
     assert.equal(await frame.evaluate(() => window.__frameFixtureId), frameId)
     await page.setViewportSize({ width, height: 900 })
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false)
+    frame = await verifyRailReload({ page, width, directory, frameForPage })
+    frameId = await frame.evaluate(() => window.__frameFixtureId)
     await send('This old team result must be retired.', [{ reply: 'Late old-team reply.', target: 'Press counter', defer: true }])
     await until(() => releasePending, 'The old-team model request did not start')
     teamId = '78000000-0000-4000-8000-000000000013'
