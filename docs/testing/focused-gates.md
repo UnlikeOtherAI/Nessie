@@ -25,6 +25,8 @@ does not prove a live charge or a real privacy classification. See
 [Site Agent Toolbox](../site-agent-toolbox.md) and
 [procedure privacy](site-agent-procedure-privacy.md). The shared schemas,
 configuration and browser packages use their ordinary focused package gates.
+The browser unit gate covers native WebMCP user cancellation independently
+of registration disposal; either signal stops the shared page driver.
 `node scripts/check-site-agent-frame-policy.mjs` locally runs the actual admin
 Nginx configuration against a synthetic registration API in two temporary Docker
 containers. It checks HTTP headers for approved, refused, missing-header and
