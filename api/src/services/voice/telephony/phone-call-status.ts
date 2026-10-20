@@ -13,6 +13,7 @@ export const recordPhoneCallStatus = async (prisma: PrismaClient, input: {
     if (locked.length !== 1) return 'unavailable'
     const call = await tx.phoneCall.findUnique({ where: { id: input.callId } })
     if (!call || call.accountSid !== input.accountSid
+      || call.fromNumber !== callback.From || call.toNumber !== callback.To
       || (call.providerCallSid && call.providerCallSid !== callback.CallSid)) return 'unavailable'
     const inserted = await tx.phoneCallEvent.createMany({ data: [{
       callId: call.id, sequenceNumber: callback.SequenceNumber,
