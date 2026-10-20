@@ -60,7 +60,7 @@ export const twilioReadVoiceCall = async (context: SmsProviderContext, sid: stri
 export const twilioControlVoiceCall = async (context: SmsProviderContext, input: {
   sid: string; action: 'end' | 'transfer'; publicOrigin: string; transferUrl?: string
 }) => {
-  const fields = input.action === 'end' ? { Status: 'completed' }
+  const fields: Record<string, string> = input.action === 'end' ? { Status: 'completed' }
     : { Url: signedCallbackUrl(input.transferUrl ?? '', input.publicOrigin), Method: 'POST' }
   const call = parseSmsMutation(Call, await smsProviderRequest(context, 'api-voice',
     callPath(context, input.sid), { method: 'POST', fields }))
