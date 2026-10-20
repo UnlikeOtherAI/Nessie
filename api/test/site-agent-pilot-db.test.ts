@@ -367,17 +367,22 @@ dbTest('drop-in bootstrap admits one registered origin and frame calls reuse con
     input.page.routeTemplate = '/'
     const prefix = `/api/site-agent/embed/${publicId}`
     assert.equal((await app.inject({ method: 'GET', url: `${prefix}/config` })).json().data.canTeach, false)
-    const chat = await app.inject({ method: 'POST', url: `${prefix}/chat`, headers: { origin: ORIGIN }, payload: input })
+    const frameHeaders = { origin: ORIGIN, 'x-nessie-site-origin': hostOrigin }
+    const chat = await app.inject({ method: 'POST', url: `${prefix}/chat`, headers: frameHeaders, payload: input })
     assert.equal(chat.statusCode, 200, chat.body)
     assert.equal(f.modelCalls[0]!.usage!.teamId, f.actors[1]!.tenant.teamId)
     assert.equal((await app.inject({ method: 'POST', url: `${prefix}/chat`, headers: { origin: hostOrigin },
+      payload: input })).statusCode, 403)
+    await f.prisma.siteAgentInstallation.update({ where: { id: f.installation.id },
+      data: { frontendOrigin: 'https://new-shop.example.test' } })
+    assert.equal((await app.inject({ method: 'POST', url: `${prefix}/chat`, headers: frameHeaders,
       payload: input })).statusCode, 403)
     const script = await app.inject({ method: 'GET', url: '/api/site-agent/script.js' })
     assert.equal(script.statusCode, 200)
     assert.match(String(script.headers['content-type']), /javascript/)
     assert.equal(script.headers['cross-origin-resource-policy'], 'cross-origin')
     await f.prisma.siteAgentInstallation.update({ where: { id: f.installation.id }, data: { deletedAt: new Date() } })
-    assert.equal((await app.inject({ method: 'POST', url: `${prefix}/chat`, headers: { origin: ORIGIN },
+    assert.equal((await app.inject({ method: 'POST', url: `${prefix}/chat`, headers: frameHeaders,
       payload: input })).statusCode, 404)
     assert.equal(f.modelCalls.length, 1)
   } finally { await app.close(); await f.close() }

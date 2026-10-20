@@ -73,6 +73,10 @@ The frame reads its signed `/api/site-agent/embed/:publicId/config`, then accept
 a bridge only from its actual parent window at that registration's exact origin.
 Each channel binds registration, document instance, page epoch and correlated
 requests. Navigation retires observed refs. Its `{page,chat,procedures}` routes
+carry the verified parent origin in `X-Nessie-Site-Origin` and compare it with
+the current registration on every call; changing the origin also retires an
+already loaded frame's authority.
+Those routes
 reuse the first-party authority, model and reviewed publication paths. The
 external snapshot uses the fixed generic route template `/`, never a private
 pathname, query string or record URL. Product procedures rely on reviewed visible
