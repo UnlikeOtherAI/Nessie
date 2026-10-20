@@ -30,7 +30,13 @@ caller cannot inherit the signed-in member's private messages, memories, tools
 or UOA identity. Reuse execution and disclosure services with the correct
 principal and audience; never seed an incoming customer call from a private PA
 thread. No phone-number purchase, live call or provider mutation was performed
-for this plan. The current production number/account capabilities were not read.
+for this plan. A 20 October 2026 read-only Twilio `IncomingPhoneNumbers` query
+from the deployed API account confirmed that the existing UK number ending 4949
+has `capabilities.voice=true` and `capabilities.sms=true`; its `voice_url` is
+unset. A separate read-only Twilio Dialing Permissions read returned
+`low_risk_numbers_enabled=false` for GB; outbound UK calling is currently
+disabled at the account level. No geo permission was changed. These reads do
+not prove Ledger entitlement, UOA voice billing, or a functioning call.
 
 ## What exists, and what must change
 
@@ -61,6 +67,10 @@ found Gemini live-token brokerage and Inception chat/completions with
 `mercury-voice` listed for enterprise access. It found no OpenAI Realtime
 endpoint/session broker. This establishes the cross-repository prerequisite;
 it does not establish deployed account grants or live provider success.
+Ledger's current `issueGeminiLiveToken` refuses a `billingProduct` token with
+`live_billing_unavailable`. Telephone sessions need a server-owned Ledger
+metering path and UOA admission contract; a device token cannot serve as a
+telephone call credential.
 
 These are public protocol findings, not evidence that our accounts or Ledger
 have the corresponding grants. Revalidate exact model IDs against Ledger at
