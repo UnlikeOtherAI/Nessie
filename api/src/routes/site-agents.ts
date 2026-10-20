@@ -22,9 +22,14 @@ const Update = z.object({
   name: Name.optional(), frontendOrigin: Origin.optional(), instructions: Instructions.optional(),
 }).strict().refine((value) => Object.keys(value).length > 0)
 
-/** Draft setup is admin-only. No route here grants site execution or paid access. */
+/** Registration is admin-only. Consumer access still needs its own exact UOA authority. */
 export const registerSiteAgentRoutes = (app: FastifyInstance, deps: RouteDeps): void => {
   const { prisma, requireActorContext, requireUserActor } = deps
+  const scriptOrigin = deps.siteAgentFrameOrigin
+    ? deps.config.api.publicUrl ? new URL(deps.config.api.publicUrl).origin : deps.siteAgentFrameOrigin
+    : null
+  const display = <T extends object>(row: T) => ({ ...row,
+    ...(scriptOrigin ? { scriptUrl: `${scriptOrigin}/api/site-agent/script.js` } : {}) })
 
   const admin = (
     request: Parameters<typeof requireActorContext>[0],
@@ -48,7 +53,7 @@ export const registerSiteAgentRoutes = (app: FastifyInstance, deps: RouteDeps): 
   app.get('/api/site-agents', async (request, reply) => {
     const actor = admin(request, reply)
     if (!actor) return reply
-    try { return createApiResponse(await listSiteAgentInstallations(prisma, actor)) }
+    try { return createApiResponse((await listSiteAgentInstallations(prisma, actor)).map(display)) }
     catch (error) { return failed(reply, error) }
   })
 
@@ -57,7 +62,9 @@ export const registerSiteAgentRoutes = (app: FastifyInstance, deps: RouteDeps): 
     if (!actor || !requireMailMutationRequest(request, reply, deps)) return reply
     const input = parseInput(Create, request.body, reply)
     if (!input) return reply
-    try { return reply.code(201).send(createApiResponse(await createSiteAgentInstallation(prisma, actor, input))) }
+    try {
+      return reply.code(201).send(createApiResponse(display(await createSiteAgentInstallation(prisma, actor, input))))
+    }
     catch (error) { return failed(reply, error) }
   })
 
@@ -68,7 +75,7 @@ export const registerSiteAgentRoutes = (app: FastifyInstance, deps: RouteDeps): 
     if (!params) return reply
     try {
       const row = await findSiteAgentInstallation(prisma, actor, params.installationId)
-      return row ? createApiResponse(row)
+      return row ? createApiResponse(display(row))
         : sendApiError(reply, 404, 'SITE_AGENT_NOT_FOUND', 'Site agent not found')
     } catch (error) { return failed(reply, error) }
   })
@@ -80,7 +87,7 @@ export const registerSiteAgentRoutes = (app: FastifyInstance, deps: RouteDeps): 
     const input = parseInput(Update, request.body, reply)
     if (!params || !input) return reply
     try {
-      return createApiResponse(await updateSiteAgentInstallation(prisma, actor, params.installationId, input))
+      return createApiResponse(display(await updateSiteAgentInstallation(prisma, actor, params.installationId, input)))
     } catch (error) { return failed(reply, error) }
   })
 
