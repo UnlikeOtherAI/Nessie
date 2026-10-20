@@ -2,10 +2,15 @@ import { isSiteAgentVisible } from './observer.js'
 
 /** Only the foremost visible business overlay is read while it covers the route. */
 export const siteAgentHostRoots = (document: Document): Element[] => {
-  const dialogs = [...document.querySelectorAll<HTMLElement>('[role="dialog"], [role="menu"], [role="listbox"]')]
+  const dialogs = [...document.querySelectorAll<HTMLElement>(
+    'dialog[open], [popover], [role="dialog"], [role="menu"], [role="listbox"]',
+  )]
     .filter((element) => isSiteAgentVisible(element) && !element.querySelector('[data-nessie-assistant-panel]'))
   const layer = (element: HTMLElement) => {
     let highest = 0
+    try {
+      if (element.matches(':modal, :popover-open')) highest = 10_000_000_000
+    } catch { /* Older engines still scope native open dialogs through their visible geometry. */ }
     for (let node: HTMLElement | null = element; node; node = node.parentElement) {
       highest = Math.max(highest, Number(document.defaultView?.getComputedStyle(node).zIndex) || 0)
     }
@@ -37,10 +42,14 @@ export const watchSiteAgentPage = (document: Document, roots: () => readonly Ele
   window.history.replaceState = wrappedReplace
   window.addEventListener('popstate', check)
   window.addEventListener('hashchange', check)
+  document.addEventListener('toggle', check, true)
+  document.addEventListener('close', check, true)
   return () => {
     observer.disconnect()
     window.removeEventListener('popstate', check)
     window.removeEventListener('hashchange', check)
+    document.removeEventListener('toggle', check, true)
+    document.removeEventListener('close', check, true)
     if (window.history.pushState === wrappedPush) window.history.pushState = push
     if (window.history.replaceState === wrappedReplace) window.history.replaceState = replace
   }

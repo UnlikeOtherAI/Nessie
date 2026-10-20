@@ -30,10 +30,12 @@ const bootstrap = async (
   if (!isEmbedId(options.installationId) || document.location.origin === 'null') throw new Error('invalid_installation')
   const response = await fetch(`${apiOrigin}/api/site-agent/installations/${options.installationId}/bootstrap`
     + `?origin=${encodeURIComponent(document.location.origin)}`, {
-    credentials: 'omit', mode: 'cors', redirect: 'error', signal,
+    credentials: 'omit', mode: 'cors', redirect: 'error', signal: AbortSignal.any([signal, AbortSignal.timeout(10_000)]),
   })
   if (!response.ok) throw new Error('installation_refused')
-  const envelope: unknown = await response.json()
+  const body = await response.text()
+  if (body.length > 4_096) throw new Error('installation_refused')
+  const envelope: unknown = JSON.parse(body)
   const value = isRecord(envelope) ? envelope.data : null
   if (!isRecord(value) || Object.keys(value).some((key) =>
     !['installationPublicId', 'hostOrigin', 'frameOrigin', 'framePath'].includes(key))
@@ -59,6 +61,7 @@ export const loadSiteAgentHost = (options: SiteAgentHostOptions): SiteAgentHostH
   let channelId = ''
   let sequence = 0
   let received = 0
+  let invalidated = false
   let work = Promise.resolve()
   let nativeDispose: (() => void) | null = null
   let resolveReady!: (ready: boolean) => void
@@ -90,22 +93,27 @@ export const loadSiteAgentHost = (options: SiteAgentHostOptions): SiteAgentHostH
     tools.invalidate()
     send({ type: 'closed' })
     port?.close(); port = null; channelId = ''; received = 0; sequence = 0
+    invalidated = true
   }
   const open = () => {
     if (disposed) return
     opened = true; shell.open()
-    if (frame && configuration && frame.getAttribute('src') === 'about:blank') frame.src = frameUrl(configuration)
+    if (frame && configuration && (frame.getAttribute('src') === 'about:blank' || invalidated)) {
+      invalidated = false; frame.src = frameUrl(configuration)
+    } else send({ type: 'resumed' })
   }
   const close = () => {
     if (disposed) return
-    opened = false; disconnect(); shell.close()
-    if (frame) frame.src = 'about:blank'
+    opened = false
+    for (const controller of active.values()) controller.abort()
+    active.clear(); tools.invalidate(); send({ type: 'suspended' }); shell.close()
     options.onState?.('closed')
   }
   const shell = createSiteAgentShell(document, { ...options, onOpen: open, onClose: close })
   const tools = createPageTools({ document, epoch: () => epoch, roots,
-    showHelp: options.showHelp ?? ((mode) => { if (mode === 'chat') open() }),
+    showHelp: options.showHelp ?? ((mode) => { if (mode === 'chat') { open(); return true }; return false }),
     back: options.back ?? (() => window.history.back()), beforeAction: options.beforeAction,
+    available: () => Boolean(route()),
   })
   const stopWatching = watchSiteAgentPage(document, roots, retire)
   const frameUrl = (config: Bootstrap) => `${config.frameOrigin}${config.framePath}`
@@ -121,12 +129,13 @@ export const loadSiteAgentHost = (options: SiteAgentHostOptions): SiteAgentHostH
       || message.sequence <= received) { disconnect(); return }
     received = message.sequence
     if (message.type === 'accepted' && message.epoch === epoch) {
-      resolveReady(true); options.onState?.('ready'); return
+      resolveReady(true); options.onState?.(opened ? 'ready' : 'closed'); return
     }
     if (message.type === 'cancel') { active.get(message.requestId)?.abort(); return }
     if (message.type !== 'inspect' && message.type !== 'execute') { disconnect(); return }
     if (message.epoch !== epoch || !opened || !route()) {
-      send({ type: 'result', requestId: message.requestId, result: { status: 'failed', error: 'stale_page' } }); return
+      send({ type: 'result', requestId: message.requestId,
+        result: { status: 'failed', error: opened ? 'stale_page' : 'frame_hidden' } }); return
     }
     if (active.size >= 8 || active.has(message.requestId)) {
       result(message, { status: 'failed', error: 'busy' }); return
@@ -139,27 +148,26 @@ export const loadSiteAgentHost = (options: SiteAgentHostOptions): SiteAgentHostH
         if (message.type === 'inspect') {
           await options.beforeInspect?.()
           if (controller.signal.aborted || message.epoch !== epoch) return { status: 'failed', error: 'stale_page' } as const
-          const observed = await tools.inspect(controller.signal)
-          if (observed.status === 'observed' && isRecord(observed.value)) {
-            // Never export the host URL, even its origin: tenancy can be encoded in a subdomain.
-            const snapshot = { ...observed.value }
-            delete snapshot.url
-            return { status: 'observed', value: { ...snapshot, ...metadata() } } as const
-          }
-          return observed
+          return tools.inspect(controller.signal)
         }
         return tools.execute(message.name, message.args, controller.signal)
       })
-      result(message, value)
+      if (value.status === 'observed' && isRecord(value.value)) {
+        // Apply to direct inspection and the page_inspect tool alike. Even an origin may identify a tenant.
+        const snapshot = { ...value.value }
+        delete snapshot.url
+        result(message, { status: 'observed', value: { ...snapshot, ...metadata() } })
+      } else result(message, value)
     }).catch(() => { result(message, { status: 'outcome_unknown', error: 'page_changed' }) })
       .finally(() => { active.delete(message.requestId) })
   }
   const connect = (event: MessageEvent<unknown>) => {
     const hello = readEmbedReady(event.data)
-    if (disposed || !opened || !configuration || event.source !== frame?.contentWindow
+    if (disposed || !configuration || event.source !== frame?.contentWindow
       || event.origin !== configuration.frameOrigin || !hello || hello.installationId !== options.installationId
       || event.ports.length > 0) return
     if (port) disconnect()
+    invalidated = false
     const channel = new MessageChannel()
     channelId = crypto.randomUUID(); sequence = 0; received = 0
     port = channel.port1
@@ -170,6 +178,7 @@ export const loadSiteAgentHost = (options: SiteAgentHostOptions): SiteAgentHostH
       installationId: options.installationId, instanceId, channelId }, configuration.frameOrigin, [channel.port2])
     const page = metadata()
     send({ type: 'ready', routeTemplate: page.routeTemplate, title: page.title })
+    if (!opened) send({ type: 'suspended' })
   }
   window.addEventListener('message', connect)
   const dispose = () => {
