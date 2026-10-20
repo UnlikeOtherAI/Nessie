@@ -76,12 +76,12 @@ Details beyond the rules above:
   signed-in content — which is why the rows are read only through the
   browser's audience rule (`viewerMaySeeAgentBrowser`).
 
-## Outbound email files
-
 The browser's plain-text attachment preview streams at most its 512 KiB
 displayed prefix plus the chunk that establishes truncation, then cancels the
 remaining download. Closing the preview or retiring its team aborts the read.
 This preview never adds text to an agent's conversation context.
+
+## Outbound email files
 
 Email senders share a bounded FileService byte reader (10 files, 25 MiB total).
 For a person, the ordinary live attachment ACL is authoritative. An autonomous
