@@ -34,5 +34,11 @@ shells. `attachment-preview-kind.test.ts` covers safe file classification in the
 ordinary admin unit suite. Existing `test:e2e:mail-reader` covers provider-owned
 file paths through the same header Download action.
 
+The fixture also mounts the real `ChannelMessageRow` with API-loaded attachments.
+At touch tablet and phone widths, tapping its file opens only the viewer; tapping
+its text still reveals Reply and emoji reaction actions. Opening a file while
+those actions are visible closes them, and closing the viewer restores focus to
+the pill without reopening the toolbar. The evidence includes both states.
+
 This browser fixture proves the hosted UI and download response bytes. Native
 device storage/export is verified separately by the mobile bridge tests.
