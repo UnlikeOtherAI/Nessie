@@ -19,7 +19,12 @@ export const requireSiteAgentRoute = (route: string): void => {
 }
 
 export const lockSiteAgentSession = async (tx: Prisma.TransactionClient, sessionId: string): Promise<void> => {
-  await tx.$queryRaw`SELECT pg_advisory_xact_lock(hashtext(${`site-agent:${sessionId}`}))`
+  await tx.$queryRaw`
+    SELECT 1
+    FROM (
+      SELECT pg_advisory_xact_lock(hashtext(${`site-agent:${sessionId}`}))
+    ) AS acquired
+  `
 }
 
 /** The caller holds the session lock; opening another tab cannot renew paid work. */
