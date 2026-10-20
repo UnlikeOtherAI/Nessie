@@ -51,7 +51,8 @@ destination, a failed save followed by a remounted-viewer retry with the same
 operation key, success, an empty writable-folder list, Escape ordering and
 the absence of Save on an existing Docs file, at 1280, 768 and 390 px.
 
-The API gate is `test:chat-attachment-docs` through Turbo on `@nessie/api`, with
+The API/runtime gate is `test:chat-attachment-docs` through Turbo on
+`@nessie/api` and `@nessie/runtime`, with
 an exclusive migrated `DATABASE_URL`, `TZ=UTC` and the hosted test encryption
 ring. It checks actual copied bytes, independent accounting and preserved chat
 ownership, selected-team source/destination isolation, private-source refusal,
@@ -59,3 +60,5 @@ writer/parent refusal, same-key concurrency/replay/conflicts, Markdown source
 authority and atomic rollback of copied objects, page, receipt and ledger.
 The existing creation-recovery regression runs beside it because both writes
 use the same canonical receipt transaction helper. No browser suite runs in CI.
+Runtime coverage also checks byte-identical JPEG/WebP copies, independent
+thumbnail accounting and the unchanged upload metadata-stripping boundary.

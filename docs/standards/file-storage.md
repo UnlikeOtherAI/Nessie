@@ -104,6 +104,13 @@ object. The destination's selected-team writer check is repeated under its
 space lock. Raw Markdown bytes are captured through the existing capped reader
 before that transaction and projected from those bytes by the ordinary writer.
 
+`FileService.copy` preserves the canonical original bytes, including JPEG and
+WebP. Its private store path derives a fresh accounted thumbnail without
+re-encoding the original image or applying upload privacy transforms a second
+time. Ordinary `FileService.store` uploads expose no bypass and retain their
+metadata stripping contract. Markdown projection reads the exact raw copied
+bytes, including a UTF-8 BOM, so its source digest remains authoritative.
+
 Creation receipts reuse the existing selected-team/actor/space/key identity,
 with source attachment and chosen folder in the input hash. Concurrent retries
 converge on one copy; a reused key with another source or folder conflicts.
