@@ -1,5 +1,5 @@
-import { ChevronRight, File } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
+import { Icon } from '../primitives/icons'
 import { formatBytes } from '../../lib/upload-xhr'
 import type { ViewableAttachment } from './AttachmentViewer'
 
@@ -17,14 +17,14 @@ export const AttachmentFileButton = ({ attachment, onOpen, sizeBytes }: {
         'border-[color:var(--sep)] bg-[color:var(--scrim)] hover:bg-[color:var(--overlay-weak)]',
       ].join(' ')}
       data-testid="attachment-file-open" onClick={() => onOpen(attachment)} type="button">
-      <File aria-hidden="true" className="h-5 w-5 shrink-0 text-[color:var(--tx3)]" />
+      <Icon className="text-[color:var(--tx3)]" name="file" size="lg" />
       <span className="min-w-0 flex-1">
         <span className="block truncate text-sm font-medium text-[color:var(--tx)]" title={attachment.filename}>
           {attachment.filename}
         </span>
         {sizeBytes !== undefined ? <span className="block text-xs text-[color:var(--tx3)]">{formatBytes(sizeBytes)}</span> : null}
       </span>
-      <ChevronRight aria-hidden="true" className="h-4 w-4 shrink-0 text-[color:var(--tx3)]" />
+      <Icon className="text-[color:var(--tx3)]" name="chevronRight" />
     </button>
   )
 }

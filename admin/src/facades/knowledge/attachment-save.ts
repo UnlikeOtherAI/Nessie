@@ -17,10 +17,11 @@ const recoveryStorageKey = (attachmentId: string, target: Destination): string =
   return key
 }
 
-export const useSaveChatAttachmentToDocs = (attachmentId: string) => {
+export const useSaveChatAttachmentToDocs = (attachmentId: string, onError: () => void) => {
   const apiClient = useApiClient()
   const queryClient = useQueryClient()
   return useMutation({
+    onError,
     mutationFn: (target: Destination) => {
       const storageKey = recoveryStorageKey(attachmentId, target)
       const stored: unknown = readStored(storageKey)
