@@ -17,6 +17,14 @@ The shared screen-header doorway reopens the selected mode. Page Help buttons
 also retain that selection; the agent's explicit `help_show` command can still
 choose Help or Chat.
 
+The facade owns one `siteAgentKeys` query-key family. Installation list/detail,
+pilot admission and protected-frame configuration nest beneath that root;
+installation changes invalidate active reads under that root within the same
+admitted QueryClient. A protected iframe retains its separate cache and server
+admission checks. The ordinary admin unit suite holds
+the full navigation catalogs, isolated-window route list and lazy route bindings
+alongside the shared query-key invariants.
+
 The browser registry in `@nessie/site-agent-browser` owns seven operations:
 `page_inspect`, `page_click`, `page_fill`, `page_select`, `page_scroll`,
 `help_show` and `page_back`. The same descriptors serve the in-page pilot and
