@@ -20,3 +20,14 @@ test('site installation accepts only an exact secure frontend origin', () => {
       error instanceof SiteAgentInstallationError && error.code === 'SITE_AGENT_ORIGIN_INVALID', value)
   }
 })
+
+test('explicit local mode admits only exact loopback HTTP origins', () => {
+  for (const origin of ['http://localhost:5455', 'http://127.0.0.1:5455', 'http://[::1]:5455']) {
+    assert.throws(() => siteAgentOrigin(origin))
+    assert.equal(siteAgentOrigin(origin, true), origin)
+  }
+  for (const origin of ['http://192.168.1.90:5455', 'http://localhost.evil.test:5455',
+    'http://localhost:5455/private', 'http://localhost:5455?token=private']) {
+    assert.throws(() => siteAgentOrigin(origin, true))
+  }
+})

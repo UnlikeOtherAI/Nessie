@@ -47,6 +47,8 @@ dispatched, never that a business effect committed.
 
 Create an installation in Admin → Site agents with the exact HTTPS website
 origin, then copy its snippet. No customer backend is needed:
+Local development explicitly permits exact HTTP loopback origins; hosted and
+self-hosted registrations remain HTTPS-only.
 
 ```html
 <script src="https://api.nessie.works/api/site-agent/script.js"

@@ -63,7 +63,8 @@ export const registerSiteAgentRoutes = (app: FastifyInstance, deps: RouteDeps): 
     const input = parseInput(Create, request.body, reply)
     if (!input) return reply
     try {
-      return reply.code(201).send(createApiResponse(display(await createSiteAgentInstallation(prisma, actor, input))))
+      const row = await createSiteAgentInstallation(prisma, actor, input, deps.config.mode === 'local')
+      return reply.code(201).send(createApiResponse(display(row)))
     }
     catch (error) { return failed(reply, error) }
   })
@@ -87,7 +88,9 @@ export const registerSiteAgentRoutes = (app: FastifyInstance, deps: RouteDeps): 
     const input = parseInput(Update, request.body, reply)
     if (!params || !input) return reply
     try {
-      return createApiResponse(display(await updateSiteAgentInstallation(prisma, actor, params.installationId, input)))
+      const row = await updateSiteAgentInstallation(prisma, actor, params.installationId, input,
+        deps.config.mode === 'local')
+      return createApiResponse(display(row))
     } catch (error) { return failed(reply, error) }
   })
 
