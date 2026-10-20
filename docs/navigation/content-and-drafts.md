@@ -71,7 +71,9 @@ read renews its saved timestamp after half the maximum age so deduplication does
 not prevent renewal. Writes defer during mutations and flush on page hide.
 Quota/private-mode failures remove the old file and leave memory reads working.
 A 401 clears all saved data; 403/404 clears the refused query family, including
-its menu projection. Transient failures retain the last successful display and
+its menu projection. A polled agent availability refusal clears only that
+availability read: it does not revoke the agent's independently admitted
+conversation list. Transient failures retain the last successful display and
 its original age; the Projects directory retains rows and offers Retry.
 Task-transition rollback owns only its patched arrays and their exact query/data
 update receipt. A refusal, replacement or newer read prevents an older failed
@@ -85,6 +87,8 @@ retire successful reads or disable ordinary rollback.
 The Channels summary preserves names, destinations, grouping, unread counts and
 its first-page continuation, without messages or run state. Expanded agent IDs
 remain a per-device display preference. The rich DM browser is not saved.
+An expanded Channels conversation branch retries a failed summary read every
+30 seconds until it succeeds, while a successful list refreshes on events.
 Board definitions still restore and prewarm. Dedicated saved board-card metadata
 restores titles, placement, labels and stable product-assignment references.
 The existing board/cards accept a full-or-summary display type; full task DTOs
