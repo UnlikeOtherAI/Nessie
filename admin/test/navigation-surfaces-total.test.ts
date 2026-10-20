@@ -65,6 +65,7 @@ test('the routes outside the stack are the unauthenticated ones, not-found, and 
     [
       '*', '/bootstrap', '/contact/:formId', '/contact/:formId/:outcome', '/documents/:spaceId/:pageId', '/login',
       '/login/completing',
+      '/site-agent/embed/:publicId', '/site-agent/sign-in/:publicId',
       '/newsletter/subscribe/:formId', '/newsletter/subscribe/:formId/:outcome', '/newsletter/unsubscribe/:token',
     ],
   )

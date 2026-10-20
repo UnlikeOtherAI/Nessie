@@ -373,6 +373,19 @@
     "message": "Mensaje",
     "stop": "Detener",
     "send": "Enviar",
-    "noHelp": "Esta página aún no tiene ayuda escrita. Elige Chat para pedir ayuda."
+    "noHelp": "Esta página aún no tiene ayuda escrita. Elige Chat para pedir ayuda.",
+    "connectTitle": "Conectar el chat de Nessie",
+    "teamBilling": "Elige el equipo que pagará el uso de la IA en este chat.",
+    "team": "Equipo",
+    "continue": "Continuar",
+    "signInFailed": "El inicio de sesión o la conexión ha fallado. Inténtalo en una ventana nueva.",
+    "changeTeam": "Cambiar de equipo",
+    "payingTeam": "{{team}} paga el uso de la IA.",
+    "signInExplanation": "Inicia sesión con UnlikeOtherAI para usar los créditos de IA de tu equipo. Se abrirá una ventana independiente.",
+    "signingIn": "Iniciando sesión…",
+    "signIn": "Iniciar sesión",
+    "connectionRefused": "Este sitio no está autorizado para este agente o el acceso ha terminado.",
+    "connecting": "Conectando con esta página…",
+    "procedurePublished": "Procedimiento del agente web publicado"
   }
 }
