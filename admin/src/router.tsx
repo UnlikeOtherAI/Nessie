@@ -33,6 +33,8 @@ import {
   SiteAgentsPage,
   NewSiteAgentPage,
   SiteAgentDetailPage,
+  SiteAgentEmbedPage,
+  SiteAgentSignInPage,
   AlertsPage,
   AnnouncementsPage,
   AppDetailPage,
@@ -187,6 +189,8 @@ export const router = createBrowserRouter([
     path: '/login/completing',
     element: <ExternalAuthCompletionPage />,
   },
+  { path: '/site-agent/embed/:publicId', element: lazyElement(SiteAgentEmbedPage, 'detail') },
+  { path: '/site-agent/sign-in/:publicId', element: lazyElement(SiteAgentSignInPage, 'detail') },
   // A redirect has no stack screen; resolve the saved bookmark before mounting the shell.
   { path: '/knowledge-base/pages/:pageId', element: <KnowledgePageRedirect /> },
   {

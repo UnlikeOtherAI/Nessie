@@ -1,4 +1,8 @@
 import { lazy } from 'react'
+export const SiteAgentEmbedPage = lazy(() =>
+  import('./pages/SiteAgentEmbedPage').then((module) => ({ default: module.SiteAgentEmbedPage })))
+export const SiteAgentSignInPage = lazy(() =>
+  import('./pages/SiteAgentSignInPage').then((module) => ({ default: module.SiteAgentSignInPage })))
 
 export const SmsNumbersPage = lazy(() => import('./pages/admin/SmsNumbersPage').then((m) => ({ default: m.SmsNumbersPage })))
 export const SmsNumberPage = lazy(() => import('./pages/admin/SmsNumberPage').then((m) => ({ default: m.SmsNumberPage })))

@@ -373,6 +373,19 @@
     "message": "Zpráva",
     "stop": "Zastavit",
     "send": "Odeslat",
-    "noHelp": "Tato stránka zatím nemá písemnou nápovědu. Pro pomoc zvolte Chat."
+    "noHelp": "Tato stránka zatím nemá písemnou nápovědu. Pro pomoc zvolte Chat.",
+    "connectTitle": "Připojit chat Nessie",
+    "teamBilling": "Vyberte tým, který bude hradit spotřebu AI v tomto chatu.",
+    "team": "Tým",
+    "continue": "Pokračovat",
+    "signInFailed": "Přihlášení nebo připojení se nezdařilo. Zkuste to znovu v novém okně.",
+    "changeTeam": "Změnit tým",
+    "payingTeam": "Spotřebu AI hradí {{team}}.",
+    "signInExplanation": "Přihlaste se přes UnlikeOtherAI a používejte AI kredity svého týmu. Přihlášení se otevře v samostatném okně.",
+    "signingIn": "Přihlašuji…",
+    "signIn": "Přihlásit se",
+    "connectionRefused": "Tento web není pro agenta schválený nebo přístup skončil.",
+    "connecting": "Připojuji se k této stránce…",
+    "procedurePublished": "Postup webového agenta byl zveřejněn"
   }
 }

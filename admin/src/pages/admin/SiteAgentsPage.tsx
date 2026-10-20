@@ -4,6 +4,7 @@ import { useParams } from 'react-router-dom'
 
 import { Icon } from '../../components/primitives/icons'
 import { ConfirmDialog } from '../../components/shared/ConfirmDialog'
+import { CopyField } from '../../components/shared/CopyField'
 import { DataTable } from '../../components/shared/DataTable'
 import { EmptyState } from '../../components/shared/EmptyState'
 import { FormActions, FormError, FormSuccess } from '../../components/shared/FormActions'
@@ -20,6 +21,7 @@ import {
 } from '../../facades/site-agents/hooks'
 import { useOpenRoute } from '../../navigation/useOpenRoute'
 import { useAuthSession } from '../../providers/AuthSessionProvider'
+import { siteAgentSnippet } from '../../lib/site-agent-snippet'
 
 const home = '/admin/site-agents'
 const detailPath = (id: string) => `${home}/${encodeURIComponent(id)}`
@@ -147,6 +149,11 @@ const SiteAgentEditor = ({ row }: { row: SiteAgentInstallation }) => {
   }
   return <>
     <p className="text-sm text-[color:var(--tx2)]">{t('draftExplanation')}</p>
+    {row.scriptUrl ? <Section title={t('installTitle')}>
+      <CopyField label={t('installCode')} value={siteAgentSnippet(row.scriptUrl, row.publicId)} />
+      <p className="mt-3 text-sm text-[color:var(--tx2)]">{t('installHelp', { origin: row.frontendOrigin })}</p>
+      <p className="mt-2 text-sm text-[color:var(--tx2)]">{t('installBilling')}</p>
+    </Section> : null}
     <Section title={t('setupTitle')}>
       <form className="grid gap-5" onSubmit={(event) => void submit(event)}>
         <Fields input={input} setInput={(next) => { setInput(next); setSaved(false) }} />

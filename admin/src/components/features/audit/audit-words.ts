@@ -1,4 +1,5 @@
 import type { PillTone } from '../../primitives/Pill'
+import i18n from '../../../i18n/i18n'
 
 /**
  * The trail's machine words, said the way the admin says them elsewhere.
@@ -21,6 +22,7 @@ const WORDS: Record<string, string> = {
 }
 
 export const auditActionLabel = (action: string): string => {
+  if (action === 'site_agent.procedure_published') return i18n.t('siteAgent.procedurePublished', { ns: 'common' })
   const words = action
     .split(/[._]+/)
     .filter((word) => word.length > 0)

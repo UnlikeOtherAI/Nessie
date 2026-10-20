@@ -299,3 +299,10 @@ left it for Admin › Computers and Your settings › Your computers; its
 browser suite (`test:e2e:executor-menu`) went with them.
 
 The shared Dialog accepts an optional `footer` for wizard actions. In that mode its header and footer remain fixed while the body scrolls within the viewport. Number acquisition uses this slot; form submit buttons retain their native form association when rendered there. Other dialogs retain their existing geometry.
+
+The site-agent Help/Chat rail is a persistent `useOverlay` consumer in
+`SiteAgentGlobalRail`, always inside `OverlayPortal`. Its frame must remain
+mounted across page changes, drawer dismissal and viewport changes, so it
+retains one panel DOM node while the shared overlay owner is dormant in docked
+mode. The page contributes its existing help and remembered open state;
+`useOverlay` still owns narrow-screen focus, Escape, Back and close motion.

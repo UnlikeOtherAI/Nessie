@@ -6,20 +6,23 @@ import {
 } from '@nessie/schemas'
 import { useApiClient } from '../../providers/ApiClientProvider'
 
-export const useSiteAgentPilot = () => {
+export const useSiteAgentPilot = (enabled = true) => {
   const api = useApiClient()
-  return useQuery({ queryKey: ['site-agent-pilot'], retry: false,
+  return useQuery({ queryKey: ['site-agent-pilot'], retry: false, enabled,
     queryFn: () => api.get('/api/site-agent/pilot', SiteAgentPilotSchema) })
 }
 
-export const useSiteAgentChatApi = () => {
+export const useSiteAgentChatApi = (base = '/api/site-agent', siteOrigin?: string) => {
   const api = useApiClient()
   return useMemo(() => ({
     chat: (input: SiteAgentChatInput, signal: AbortSignal) =>
-      api.post('/api/site-agent/chat', input, undefined, SiteAgentChatResponseSchema, { signal }),
+      api.post(`${base}/chat`, input, siteOrigin ? { 'X-Nessie-Site-Origin': siteOrigin } : undefined,
+        SiteAgentChatResponseSchema, { signal }),
     page: (pageEpoch: string, routeTemplate: string, instanceId: string) =>
-      api.post('/api/site-agent/page', { pageEpoch, routeTemplate, instanceId }),
+      api.post(`${base}/page`, { pageEpoch, routeTemplate, instanceId },
+        siteOrigin ? { 'X-Nessie-Site-Origin': siteOrigin } : undefined),
     save: (input: { observationId: string; pageEpoch: string; candidate: string; page: SiteAgentChatInput['page'] }) =>
-      api.post<{ status: 'saved' | 'refused' }>('/api/site-agent/procedures', input),
-  }), [api])
+      api.post<{ status: 'saved' | 'refused' }>(`${base}/procedures`, input,
+        siteOrigin ? { 'X-Nessie-Site-Origin': siteOrigin } : undefined),
+  }), [api, base, siteOrigin])
 }
