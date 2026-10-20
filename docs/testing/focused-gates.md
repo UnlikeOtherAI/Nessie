@@ -51,7 +51,10 @@ admission and model HTTP answers are controlled; this is not live SSO or a charg
 The same journey joins the built one-tag script on a distinct localhost origin
 to the actual protected frame, including its default launcher and sign-in popup.
 The existing `test:e2e:site-agents` doorway journey checks the exact copyable
-installation script and source origin. Neither browser gate runs in CI.
+installation script and source origin, accurate setup-note labels, and 44px
+touch controls with a real coarse pointer at 390px. The public screenshot
+journey also checks the canonical admin setup link and its touch target.
+Neither browser gate runs in CI.
 The admin's `test:site-agents` unit gate includes existing stored-session,
 sign-in doorway, shared modal composition and one-use grant regressions.
 `test:ui:site-agents` through Turbo on `@nessie/admin` runs the existing React

@@ -11,8 +11,8 @@ billable subscription and does not consume a trial.
 
 The owning surface is Admin → Site agents in the selected team. It lists
 installations, creates a draft with its own agent, edits its product-specific
-instructions and exact HTTPS origin, and removes the draft and agent together.
-The public `/site-agents` page explains the intended product and pilot status.
+setup notes and exact HTTPS origin, and removes the draft and agent together.
+The public `/site-agents` page explains the product and links to that setup surface.
 The ordinary Agents list, detail, update and delete routes do not expose or
 manage installation-owned agents. Direct ordinary channel binding also refuses
 a guessed installation agent ID. General worker agents receive no site tools;
@@ -22,7 +22,7 @@ Each installation is one product, one site agent and one future UOA billable
 unit. The selected team is the data boundary. The team administrator may
 manage registrations. Consumers use their own authenticated team in the connected
 conversation. Source-team administrators teach generic procedures there. Private
-setup instructions are retained for later customization and are never read by
+setup notes are retained for administrators and are never read by
 current-page inference; a separate team specialist remains future scope.
 
 ## Reuse points found in the repository
