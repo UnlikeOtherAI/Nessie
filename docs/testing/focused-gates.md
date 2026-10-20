@@ -26,6 +26,14 @@ changed origins, plus ordinary admin DENY behavior. It needs the `nginx:alpine`
 image (override with `SITE_AGENT_NGINX_IMAGE`); it uses no customer data or UOA
 credentials, and removes its containers, network and temporary fixture files.
 
+The built one-tag SDK and real two-origin MessageChannel use the local-only
+`pnpm --filter @nessie/site-agent-browser test:e2e:embed` journey after its
+normal build, with `CHROMIUM_PATH` and an external `SITE_AGENT_EMBED_EVIDENCE_DIR`.
+It covers exact source/origin, current-page and secret exclusion, covered and
+offscreen actions, stale/replayed commands, hidden-frame refusal, close/reopen
+continuity and disposal at desktop and phone widths. See
+[the drop-in SDK guide](site-agent-embed-sdk.md). It never runs in CI.
+
 When you add a gate, add it here under its area, not to `AGENTS.md`. The
 browser suites these entries name are catalogued in
 [browser-suites.md](browser-suites.md).

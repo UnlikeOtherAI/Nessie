@@ -21,6 +21,8 @@ Hosts with a Content Security Policy must permit the configured script,
 public bootstrap connection and Nessie frame origins. The SDK cannot bypass
 the host's policy. Production origins require HTTPS; loopback HTTP is accepted
 only when the host itself runs on loopback for local verification.
+An async tag may live in the document head: it captures its attributes
+immediately and waits for the host body before mounting.
 
 ## Existing drawer
 
@@ -37,9 +39,11 @@ ID rather than a selector:
 Nessie's own Help drawer imports `loadSiteAgentHost` from this same package.
 It supplies its existing route classifier, current-page roots, Help/Chat
 switch and Back action. The SDK owns the sole page-tool registry. Hiding the
-drawer's Chat tab keeps the mounted frame alive; calling `close()` explicitly
-revokes the channel and unloads the protected document. `dispose()` also removes
-the host shell, native tool registrations, history wrappers and observers.
+drawer's Chat tab keeps the mounted frame alive. `close()` hides the widget,
+cancels pending page actions and suspends further commands while preserving
+the protected document, sign-in and in-memory conversation. `open()` resumes
+that same frame. `dispose()` destroys the frame and channel and removes the
+host shell, native tool registrations, history wrappers and observers.
 
 The public handle is `window.NessieSiteAgent`, with `open`, `close`, `dispose`,
 `notifyRoute`, the iframe element and a `ready` promise. Ready becomes true
@@ -49,7 +53,7 @@ launcher or loading an iframe does not report a successful connection.
 ## Page boundary
 
 The host can inspect only the active document and its foremost visible
-business overlay. Hidden, inert, private, credential and contenteditable
+business overlay, including native dialogs and popovers. Hidden, inert, private, credential and contenteditable
 regions are excluded. Control names use the same filtered text traversal as
 labels; wrapping a select in a label cannot leak its hidden/private options.
 The SDK never reads the protected iframe's DOM, cookies or storage.
@@ -79,12 +83,27 @@ page tools and their closed argument grammar. There is no JavaScript, CSS
 selector, arbitrary URL, server API or credential operation. Only bounded
 current-page evidence and operation outcomes travel to the frame.
 
-Closing or disposing aborts queued work and closes the port. Cancellation
-never waits behind a queued mutation. Late results cannot authorize actions
-on a different epoch or become a successful business receipt.
+Closing aborts queued work and notifies the protected frame to stop its loop;
+the transport refuses commands while hidden. Disposal closes the port.
+Cancellation never waits behind a queued mutation. Late results cannot
+authorize actions on a different epoch or become a successful business receipt.
 
 The grammar unit tests run in the package's ordinary Turbo test gate. The
 local headless two-origin fixture additionally exercises the built script,
 real iframe and transferred MessagePort; it is never a CI UI test. Bridge
 fixtures use synthetic authentication sentinels, not live sessions, and do
 not stand in for the server's live UOA/billing evaluation.
+
+After the package's normal build, run
+`pnpm --filter @nessie/site-agent-browser test:e2e:embed` with `CHROMIUM_PATH`
+and `SITE_AGENT_EMBED_EVIDENCE_DIR` set; the evidence directory must be outside
+the worktree. It uses two temporary loopback HTTP origins and writes desktop
+and phone screenshots. It tests the actual one-tag IIFE, waiting for frame
+sign-in, wrong-source/origin handshakes, hidden/private controls and labels,
+offscreen actions, covered click/select refusal, URL redaction, stale epochs,
+wrong protocols, replayed actions, hidden-frame refusal, close/reopen continuity, rejected installation and
+complete disposal. No fixture sends its protected authentication sentinel
+through either window messages or the port.
+It also verifies a head tag before a delayed body, keyboard entry through the
+closed-shadow focus owner, native dialog/popover page isolation, and the
+continued protected session and conversation after closing and reopening.
