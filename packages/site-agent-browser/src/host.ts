@@ -108,6 +108,7 @@ export const loadSiteAgentHost = (options: SiteAgentHostOptions): SiteAgentHostH
   const tools = createPageTools({ document, epoch: () => epoch, roots,
     showHelp: options.showHelp ?? ((mode) => { if (mode === 'chat') open() }),
     back: options.back ?? (() => window.history.back()), beforeAction: options.beforeAction,
+    available: () => Boolean(route()),
   })
   const stopWatching = watchSiteAgentPage(document, roots, retire)
   const frameUrl = (config: Bootstrap) => `${config.frameOrigin}${config.framePath}`
