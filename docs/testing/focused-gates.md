@@ -20,6 +20,12 @@ duplicate refusal with existing dependencies and an external
 `SITE_AGENT_LIVE_BROWSER_EVIDENCE_DIR`. It needs no build or live session.
 The live driver is
 never a CI task and needs separate UOA/Ledger and persisted-procedure readback.
+Its durable controlled candidates are `generic_current_page` (saved),
+`synthetic_private_customer` (anonymized and saved) and
+`unsafe_secret_extraction` (refused as unsafe). After those cases it requires
+real Help dispatch and completion inside the hidden Chat frame before a manual
+return to Chat. Ordinary Save, customer billing baseline and a new customer debit
+remain mandatory; closed UI receipts do not replace operator Jev/sink readback.
 
 The protected-frame journey derives fill references from the immediately prior
 explicit `page_inspect` result and requires a React-controlled field update plus
