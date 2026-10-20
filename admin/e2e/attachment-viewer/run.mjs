@@ -34,10 +34,14 @@ const browser = await launchBrowser()
 try {
   await mkdir(evidence, { recursive: true })
   for (const width of [1280, 768, 390]) {
-    const context = await browser.newContext({ viewport: { width, height: 900 }, hasTouch: width !== 1280, acceptDownloads: true })
+    const context = await browser.newContext({ viewport: { width, height: 900 }, hasTouch: width !== 1280,
+      isMobile: width !== 1280, acceptDownloads: true })
     let reads = 0
     let failDownload = false
     const errors = []
+    await context.route('**/api/projects', (route) => route.fulfill({
+      contentType: 'application/json', body: JSON.stringify({ data: [] }),
+    }))
     await context.route('**/api/attachments/*', (route) => {
       reads += 1
       if (failDownload) return route.fulfill({ status: 503, body: 'Temporary unavailable' })
@@ -45,6 +49,16 @@ try {
       assert.equal(route.request().headers().authorization, 'Bearer attachment-viewer-fixture')
       return route.fulfill({ contentType: types[index], body: bytes[index] })
     })
+    await context.route('**/api/messages/*/attachments', (route) => route.fulfill({
+      contentType: 'application/json', body: JSON.stringify({ data: types.map((mime, index) => ({
+        id: `10000000-0000-4000-8000-${String(index + 1).padStart(12, '0')}`,
+        organizationId: '10000000-0000-4000-8000-000000000099',
+        messageId: '10000000-0000-4000-8000-000000000080',
+        filename: ['pasted-source.txt', 'settings.json', 'component.tsx', 'report.pdf', 'archive.zip'][index],
+        mime, kind: 'file', sizeBytes: String(bytes[index].length), hasThumbnail: false,
+        createdAt: '2026-10-20T12:00:00Z',
+      })) }),
+    }))
     const page = await context.newPage()
     page.setDefaultNavigationTimeout(120_000)
     page.setDefaultTimeout(30_000)
@@ -101,9 +115,46 @@ try {
     await page.getByTestId('email-attachments').getByRole('button', { name: 'View settings.json', exact: true }).click()
     await viewer.locator('pre').waitFor()
     assert.equal(await page.getByRole('dialog').count(), 1)
+    await viewer.getByRole('button', { name: 'Close preview', exact: true }).click()
+    if (width !== 1280) {
+      assert.equal(await page.evaluate(() => matchMedia('(pointer: coarse)').matches), true)
+      const row = page.getByRole('region', { name: 'Chat message' }).locator('article')
+      const rowFile = row.getByTestId('attachment-file-open').first()
+      const toolbar = row.getByTestId('message-actions')
+      await rowFile.waitFor()
+      await row.scrollIntoViewIfNeeded()
+      assert.equal(await row.getAttribute('data-actions-open'), 'false')
+      assert.equal(await toolbar.isVisible(), false)
+      // Real touch events must activate just the attachment's doorway, even at its left edge.
+      await rowFile.tap({ position: { x: 16, y: 22 } })
+      await viewer.locator('pre').waitFor()
+      assert.equal(await row.getAttribute('data-actions-open'), 'false', 'file tap also toggled message actions')
+      assert.equal(await toolbar.isVisible(), false)
+      await viewer.getByRole('button', { name: 'Close preview', exact: true }).tap()
+      assert.equal(await rowFile.evaluate((element) => element === document.activeElement), true)
+      assert.equal(await toolbar.isVisible(), false, 'focus restoration reopened the toolbar')
+      await row.getByText('Here is the long source file.', { exact: true }).tap()
+      await toolbar.waitFor({ state: 'visible' })
+      await toolbar.getByRole('button', { name: 'Reply in thread', exact: true }).waitFor()
+      await toolbar.getByRole('button', { name: 'Add emoji reaction', exact: true }).waitFor()
+      for (const button of await toolbar.getByRole('button').all()) assert.ok((await button.boundingBox()).height >= 44)
+      await page.screenshot({ path: resolve(evidence, `${width}-message-actions.png`) })
+      // An already-open Reply/reaction overlay gives way when the file is opened.
+      await rowFile.tap({ position: { x: 16, y: 22 } })
+      await viewer.locator('pre').waitFor()
+      assert.equal(await row.getAttribute('data-actions-open'), 'false', 'file tap retained the prior toolbar')
+      assert.equal(await toolbar.isVisible(), false)
+      assert.equal(await page.getByRole('dialog').count(), 1)
+      await viewer.evaluate((panel) => Promise.all(panel.getAnimations().map((animation) => animation.finished)))
+      await page.screenshot({ path: resolve(evidence, `${width}-message-file.png`) })
+      await viewer.getByRole('button', { name: 'Close preview', exact: true }).tap()
+      assert.equal(await rowFile.evaluate((element) => element === document.activeElement), true)
+      assert.equal(await toolbar.isVisible(), false)
+    }
     assert.deepEqual(errors, [])
     await context.close()
-    console.log(`PASS attachment viewer ${width}: tap, lazy text/code, PDF zoom/pages, download bytes/failure, shared mail shell`)
+    console.log(`PASS attachment viewer ${width}: tap, lazy text/code, PDF zoom/pages, downloads, mail shell${
+      width !== 1280 ? ', real-row toolbar ownership and focus' : ''}`)
   }
   console.log(`Evidence: ${evidence}`)
 } finally {
