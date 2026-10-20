@@ -237,6 +237,7 @@ const POST_ROUTE_BUCKETS: ReadonlyMap<string, RateLimitBucketName> = new Map([
   ['/api/comms/webhooks/sms/status', 'commsWebhookIp'],
   ['/api/comms/webhooks/sms/regulatory', 'commsWebhookIp'],
   ['/api/voice/telephone/status', 'commsWebhookIp'],
+  ['/api/voice/telephone/answer', 'commsWebhookIp'],
   ['/api/board-sources/webhooks/:provider', 'boardSourceWebhookIp'],
   ['/api/board-sources/webhooks/:provider/:token', 'boardSourceWebhookIp'],
   ['/api/integrations/email/inbound', 'agentEmailInboundIp'],

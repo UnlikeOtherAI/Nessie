@@ -1,8 +1,9 @@
 import type { FastifyInstance } from 'fastify'
 import { z } from 'zod'
-import { verifySmsWebhook } from '@nessie/team-admin'
+import { admitOutboundPhoneAnswer, verifySmsWebhook } from '@nessie/team-admin'
 import { sendApiError } from '../lib/api.js'
 import { recordPhoneCallStatus } from '../services/voice/telephony/phone-call-status.js'
+import { twilioUnavailableVoice } from '../services/voice/telephony/twilio-call-wire.js'
 import type { CommsSmsRuntime } from './comms/sms-runtime.js'
 import type { RouteDeps } from './types.js'
 
@@ -52,6 +53,35 @@ export const registerPhoneCallWebhookRoutes = (
         return sendApiError(reply, 503, 'CALLBACK_UNAVAILABLE', 'Callback could not be recorded')
       }
       return reply.type('text/xml; charset=utf-8').send('<Response/>')
+    })
+    scope.post('/api/voice/telephone/answer', { config: { public: true } }, async (request, reply) => {
+      if (!sms) return sendApiError(reply, 404, 'NOT_FOUND', 'Not found')
+      const query = Query.safeParse(request.query)
+      const fields = request.body as Record<string, string> | null
+      if (!query.success || !fields || Object.getPrototypeOf(fields) !== null
+        || Object.values(fields).some((value) => typeof value !== 'string')) {
+        return sendApiError(reply, 400, 'CALLBACK_INVALID', 'Invalid callback')
+      }
+      const url = new URL('/api/voice/telephone/answer', sms.publicInboundUrl)
+      url.searchParams.set('callId', query.data.callId)
+      const signature = request.headers['x-twilio-signature']
+      if (typeof signature !== 'string' || !verifySmsWebhook({ publicUrl: url.toString(), fields,
+        signature, authToken: sms.provider.config.webhookAuthToken })) {
+        return sendApiError(reply, 403, 'SIGNATURE_INVALID', 'Invalid callback signature')
+      }
+      try {
+        await admitOutboundPhoneAnswer(deps.prisma, { callId: query.data.callId,
+          accountSid: sms.provider.config.accountSid, fields })
+      } catch (error) {
+        if (!(error instanceof z.ZodError)) {
+          request.log.error({ name: error instanceof Error ? error.name : 'unknown' },
+            'Voice answer receipt could not be recorded')
+          return sendApiError(reply, 503, 'CALLBACK_UNAVAILABLE', 'Callback could not be recorded')
+        }
+      }
+      // Ledger server sessions and UOA voice settlement are not ready. Even a
+      // valid, already-paid Twilio leg must fail closed without a media stream.
+      return reply.type('text/xml; charset=utf-8').send(twilioUnavailableVoice())
     })
   })
 }

@@ -50,6 +50,11 @@ an intent left claimed after process loss or with no provider CallSid.
 If the signed callback and Calls.create response disagree on CallSid, dispatch
 reports an identity conflict for investigation instead of treating either leg
 as a successful retry target.
+The signed outbound `/api/voice/telephone/answer` webhook checks the account,
+CallSid and immutable caller/destination against the existing paid intent. It
+can prove a previously uncertain dispatch. Until Ledger server media and UOA
+voice settlement are connected, its TwiML states the voice service is
+unavailable and hangs up; it never opens an AI media stream.
 Spec and phasing:
 [docs/plans/2026-09-02-gemini-voice-calling/overview.md](../plans/2026-09-02-gemini-voice-calling/overview.md).
 

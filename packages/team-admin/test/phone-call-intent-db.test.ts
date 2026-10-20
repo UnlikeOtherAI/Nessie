@@ -4,6 +4,7 @@ import test from 'node:test'
 
 import { claimOutboundPhoneCall } from '../src/phone-call-intent.js'
 import { dispatchOutboundPhoneCall } from '../src/phone-call-dispatch.js'
+import { admitOutboundPhoneAnswer } from '../src/phone-call-answer.js'
 import { SmsDomainError } from '../src/sms-domain.js'
 import { allocateSmsNumber } from '../src/sms-number-allocation.js'
 import { withSmsNumber } from './sms-domain-support.js'
@@ -44,9 +45,16 @@ test('outbound voice intent requires the current team binding and one paid reser
       } }
       const dispatchInput = { prisma: f.prisma, provider, callId: first.id,
         publicOrigin: 'https://api.example.test' }
-      assert.equal((await dispatchOutboundPhoneCall(dispatchInput)).state, 'accepted')
+      const accepted = await dispatchOutboundPhoneCall(dispatchInput)
+      assert.equal(accepted.state, 'accepted')
       assert.equal((await dispatchOutboundPhoneCall(dispatchInput)).state, 'already_claimed')
       assert.equal(placed, 1)
+      const answerFields = { AccountSid: f.number.accountSid,
+        CallSid: accepted.call!.providerCallSid!, From: first.fromNumber, To: first.toNumber }
+      assert.equal(await admitOutboundPhoneAnswer(f.prisma, { callId: first.id,
+        accountSid: f.number.accountSid, fields: { ...answerFields, To: '+447700900999' } }), false)
+      assert.equal(await admitOutboundPhoneAnswer(f.prisma, { callId: first.id,
+        accountSid: f.number.accountSid, fields: answerFields }), true)
       const uncertainIntent = await claimOutboundPhoneCall(f.prisma, { ...input,
         idempotencyKey: randomUUID(), billingReservationId: randomUUID() })
       let attempts = 0
@@ -58,6 +66,11 @@ test('outbound voice intent requires the current team binding and one paid reser
       assert.equal((await dispatchOutboundPhoneCall(uncertainInput)).state, 'uncertain')
       assert.equal((await dispatchOutboundPhoneCall(uncertainInput)).state, 'already_claimed')
       assert.equal(attempts, 1)
+      const provenSid = 'CA' + randomUUID().replaceAll('-', '')
+      assert.equal(await admitOutboundPhoneAnswer(f.prisma, { callId: uncertainIntent.id,
+        accountSid: f.number.accountSid, fields: { ...answerFields, CallSid: provenSid } }), true)
+      assert.equal((await f.prisma.phoneCall.findUniqueOrThrow({ where: { id: uncertainIntent.id } }))
+        .dispatchState, 'accepted')
       const conflictIntent = await claimOutboundPhoneCall(f.prisma, { ...input,
         idempotencyKey: randomUUID(), billingReservationId: randomUUID() })
       const callbackSid = 'CA' + randomUUID().replaceAll('-', '')
