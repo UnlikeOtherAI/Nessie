@@ -46,5 +46,5 @@ test('scope drift and malformed monetary metadata refuse without disclosing the 
   assert.throws(() => projectCustomerBilling(capability, view([]), { ...capability.scope, userId: 'user_other' }),
     /BILLING_SELECTED_TEAM_CHANGED/)
   assert.throws(() => projectCustomerBilling(capability, view([entry('bad', { credits: { credits: 'PRIVATE_BAD_AMOUNT' } })])),
-    (error) => error.message === 'BILLING_PROJECTION_INVALID')
+    (error) => error.code === 'BILLING_PROJECTION_INVALID' && error.message === 'BILLING_PROJECTION_INVALID')
 })
