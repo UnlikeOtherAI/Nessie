@@ -22,6 +22,7 @@ import { verifyApplicationCancellation } from './cancellation.mjs'
 import { verifyEvaluationFeedback } from './evaluation-feedback.mjs'
 import { verifySmsRealtime } from './realtime.mjs'
 import { verifyFirstMessages } from './first-messages.mjs'
+import { verifyVoiceDestination } from './voice-destination.mjs'
 
 const ports = resolveDevPorts()
 const origin = 'http://localhost:' + ports.admin
@@ -101,6 +102,8 @@ try {
   }
   if (numberSetupOnly) {
     await verifyOperatorBoundary({ page, origin, artifacts, control })
+    await verifyVoiceDestination({ page, origin, artifacts, control })
+    pass('Voice and SMS agent choices persist independently on selected-team number detail')
     await verifyNumberPayments({ page, origin, artifacts, control })
     await verifyFirstMessages({ page, origin, artifacts, control })
     await verifySmsRealtime({ page, origin, artifacts, control })
