@@ -11,8 +11,10 @@ import {
   checkStorageQuota,
   withStorageAdmission,
 } from '../storage-quota.js'
-import { FileTooLargeError, QuotaExceededError, kindFromMime, type FileScope, type FileService } from './file-service-contract.js'
-export { FileTooLargeError, QuotaExceededError, kindFromMime, type FileScope, type StoreFileInput } from './file-service-contract.js'
+import { FileTooLargeError, QuotaExceededError, kindFromMime,
+  type FileScope, type FileService, type StoreFileInput } from './file-service-contract.js'
+export { FileTooLargeError, QuotaExceededError, kindFromMime,
+  type FileScope, type StoreFileInput, type FileService } from './file-service-contract.js'
 import type { Storage } from '../storage/index.js'
 import {
   createThumbnailOps,
@@ -150,7 +152,9 @@ export const createFileService = (deps: {
     return { organizationId: attachment.organizationId, uploaderId: attachment.uploaderId }
   }
 
-  const store: FileService['store'] = async (input) => {
+  const storeFile = async (
+    input: StoreFileInput, preserveStoredBytes = false,
+  ): ReturnType<FileService['store']> => {
     const scope = budgetScope(input.organizationId, input.scope)
     // Advisory pre-check: rejects when already over the cap before we read bytes.
     const pre = await checkStorageQuota(prisma, scope, 0)
@@ -168,8 +172,9 @@ export const createFileService = (deps: {
     // Preview derived from the same buffered bytes the strip step already
     // holds — no second decode, no queued job for the common chat photo.
     let thumbnail: GeneratedThumbnail | null = null
-    if (isStrippableImageMime(input.mime) && (await shouldStripImageMetadata(input.organizationId))) {
-      const prepared = await prepareImageUpload(body)
+    if (isStrippableImageMime(input.mime)
+      && (preserveStoredBytes || await shouldStripImageMetadata(input.organizationId))) {
+      const prepared = await prepareImageUpload(body, preserveStoredBytes ? 'stored-copy' : 'upload')
       body = prepared.body
       thumbnail = prepared.thumbnail ?? null
       if (prepared.width !== null) {
@@ -435,8 +440,8 @@ export const createFileService = (deps: {
     // rebuilding one: the quota gate, the `store` ledger event and the
     // thumbnail are all inside it, and a second way to reach them is precisely
     // what the chokepoint exists to prevent.
-    ...createFileTransferOps({ prisma, storage, store }),
-    store,
+    ...createFileTransferOps({ prisma, storage, store: (input) => storeFile(input, true) }),
+    store: (input) => storeFile(input),
     openDownload,
     openStream,
     delete: deleteFile,

@@ -267,7 +267,7 @@ Selected-team rendered recovery uses local-only `@nessie/admin test:e2e:selected
 ## Chat transcripts
 
 Saving a chat file to a selected Docs folder uses `test:chat-attachment-docs`
-through Turbo on `@nessie/api`, with an exclusive migrated `DATABASE_URL`, UTC
+through Turbo on `@nessie/api` and `@nessie/runtime`, with an exclusive migrated `DATABASE_URL`, UTC
 and the hosted test encryption ring. The local headless
 `@nessie/admin test:e2e:attachment-docs` checks the shared viewer/folder-picker
 flow; see [received file viewers](attachment-viewer.md).
