@@ -67,8 +67,9 @@ export const isSiteAgentPrivate = (element: Element): boolean => {
   if (element.closest('[contenteditable]')) return true
   if (element instanceof HTMLInputElement) {
     if (element.type === 'password' || element.type === 'hidden') return true
-    if (['current-password', 'new-password', 'one-time-code', 'cc-number', 'cc-csc']
-      .includes(element.autocomplete)) return true
+    const tokens = element.autocomplete.toLowerCase().split(/\s+/)
+    if (tokens.some((token) => ['current-password', 'new-password', 'one-time-code'].includes(token)
+      || token.startsWith('cc-'))) return true
   }
   return element instanceof HTMLElement && element.isContentEditable
 }
@@ -109,6 +110,19 @@ export class SiteObserver {
       && this.roots().some((root) => root.contains(element)) ? element : null
   }
 
+  /** A drawer may close before dispatch. Only the same unchanged observed control can be revalidated. */
+  retain(ref: string): (() => boolean) | null {
+    const element = this.resolve(ref)
+    if (!element) return null
+    const markup = element.outerHTML
+    return () => {
+      if (!element.isConnected || element.outerHTML !== markup || !isSiteAgentVisible(element)
+        || !this.roots().some((root) => root.contains(element))) return false
+      this.refs.set(ref, element)
+      return true
+    }
+  }
+
   private roots(): readonly Element[] { return this.options.roots?.() ?? [this.document.documentElement] }
 
   async inspect(limit = 100, signal?: AbortSignal): Promise<SiteSnapshot> {
@@ -134,11 +148,16 @@ export class SiteObserver {
         controls.push({ ref, role: roleOf(element), name,
           disabled: element.matches(':disabled') || element.getAttribute('aria-disabled') === 'true',
           ...(this.options.includeText && element instanceof HTMLSelectElement
-            ? { options: [...element.options].slice(0, 100).map((option) => ({
-            value: option.value.slice(0, 4000), name: this.redact(option.label).slice(0, 160),
+            ? { options: [...element.options].filter((option) => !isSiteAgentPrivate(option)).slice(0, 20)
+              .map((option) => ({
+            value: option.value.slice(0, 200), name: this.redact(option.label).slice(0, 160),
             disabled: option.disabled,
             })) } : {}),
         })
+        if (new TextEncoder().encode(JSON.stringify(controls)).length > 24_000) {
+          controls.pop()
+          break
+        }
       }
       node = walker.nextNode()
       if (performance.now() - sliceStarted >= 5) {

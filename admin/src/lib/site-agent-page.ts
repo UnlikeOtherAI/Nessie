@@ -1,5 +1,6 @@
 const ignored = '[data-nessie-site-agent-ignore], [hidden], [inert], [aria-hidden="true"]'
 const visible = (element: Element): boolean => element.getClientRects().length > 0 && !element.closest(ignored)
+  && element.ownerDocument.defaultView?.getComputedStyle(element).visibility !== 'hidden'
 
 /** Portalled overlays are part of the current page; a covered route is never an alternative read source. */
 export const siteAgentPageRoots = (document: Document): Element[] => {
@@ -20,6 +21,12 @@ export const siteAgentPageText = (snapshot: unknown): string => {
   if (typeof snapshot !== 'object' || !snapshot) return ''
   const value = snapshot as { text?: unknown; controls?: unknown }
   const text = typeof value.text === 'string' ? value.text : ''
-  const controls = Array.isArray(value.controls) ? JSON.stringify(value.controls) : '[]'
-  return `${text}\n\nControls:\n${controls}`.slice(0, 20_000)
+  const controls: unknown[] = []
+  const source = Array.isArray(value.controls) ? value.controls : []
+  for (const control of source) {
+    if (JSON.stringify([...controls, control]).length > 12_000) break
+    controls.push(control)
+  }
+  const inventory = `Controls:\n${JSON.stringify({ controls, truncated: controls.length < source.length })}\n\nPage:\n`
+  return inventory + text.slice(0, Math.max(0, 20_000 - inventory.length))
 }
