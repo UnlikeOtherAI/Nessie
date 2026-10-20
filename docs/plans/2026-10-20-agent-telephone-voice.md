@@ -17,6 +17,10 @@ or charge for a call on its own.
 The Twilio Calls adapter now supports regional create/read/end/redirect
 operations with fixed callbacks, bounded duration and recording off. No
 application route invokes its paid create operation yet.
+An internal outbound intent claim now requires a reservation reference,
+verified model snapshot, live team voice binding and matching provider account;
+its idempotency key and reservation are unique before any Twilio effect. No
+UOA or Ledger admission service is connected to that claim yet.
 
 ## Outcome and boundary
 
@@ -36,7 +40,7 @@ thread. No phone-number purchase, live call or provider mutation was performed
 for this plan. A 20 October 2026 read-only Twilio `IncomingPhoneNumbers` query
 from the deployed API account confirmed that the existing UK number ending 4949
 has `capabilities.voice=true` and `capabilities.sms=true`; its `voice_url` is
-unset. A separate read-only Twilio Dialing Permissions read returned
+unset in both US1 and IE1 reads. A separate read-only Twilio Dialing Permissions read returned
 `low_risk_numbers_enabled=false` for GB; outbound UK calling is currently
 disabled at the account level. No geo permission was changed. These reads do
 not prove Ledger entitlement, UOA voice billing, or a functioning call.

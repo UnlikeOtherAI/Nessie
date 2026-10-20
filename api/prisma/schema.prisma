@@ -12971,7 +12971,7 @@ model PhoneCall {
   modelProvider String? @map("model_provider")
   modelId String? @map("model_id")
   voiceId String? @map("voice_id")
-  billingReservationId String? @map("billing_reservation_id")
+  billingReservationId String? @unique @map("billing_reservation_id")
   billingState String @default("unreserved") @map("billing_state")
   streamNonceHash String? @map("stream_nonce_hash")
   streamExpiresAt DateTime? @map("stream_expires_at")
