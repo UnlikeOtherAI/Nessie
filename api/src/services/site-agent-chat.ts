@@ -64,7 +64,8 @@ export const answerSiteAgent = async (
     throw new SiteAgentError('SITE_AGENT_MODEL_INVALID', 'The assistant could not prepare a valid page action.')
   }
   const parsed = SiteAgentModelAnswerSchema.safeParse(raw)
-  if (!parsed.success || (parsed.data.action
+  if (!parsed.success || (!parsed.data.reply.trim() && !parsed.data.action
+    && !(authority.canTeach && parsed.data.procedureCandidate)) || (parsed.data.action
     && !input.page.tools.some((tool) => tool.name === parsed.data.action?.name))) {
     throw new SiteAgentError('SITE_AGENT_MODEL_INVALID', 'The assistant could not prepare a valid page action.')
   }
