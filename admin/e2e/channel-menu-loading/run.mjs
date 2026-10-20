@@ -57,6 +57,16 @@ try {
       await page.getByTestId('agent-conversation-documents').first().getByRole('button').first().click()
       await page.getByText('CTO conversation 3', { exact: true }).waitFor()
       await page.getByText('Colleague 5 conversation 1', { exact: true }).waitFor()
+      assert.ok(fixture.availabilityRequests.length > 0,
+        'the local agent polled its separate availability projection')
+      const deniedAvailability = page.waitForResponse((response) =>
+        new URL(response.url()).pathname === `/api/agents/${agents[0].id}/availability`
+          && response.status() === 404)
+      fixture.releaseAvailability()
+      await deniedAvailability
+      await page.getByText('CTO conversation 1', { exact: true }).waitFor()
+      assert.equal(await page.getByText('Couldn’t load these conversations.', { exact: true }).count(), 0,
+        'availability refusal must not turn a successful list into an error')
       await page.getByText('CTO conversation 1', { exact: true }).scrollIntoViewIfNeeded()
       // The existing fold/scroll transitions take 300ms; compare after they settle.
       await page.waitForTimeout(500)
@@ -108,6 +118,7 @@ try {
         requests: fixture.requests, limits: 'Synthetic HTTP boundary; saved summary restoration is owned by MENU-D.' })
     } catch (error) {
       fixture.release()
+      fixture.releaseAvailability()
       await screenshot('failure').catch(() => {})
       throw error
     } finally { await context.close() }
