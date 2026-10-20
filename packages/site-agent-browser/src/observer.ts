@@ -43,23 +43,33 @@ const roleOf = (element: Element): string => {
   return 'control'
 }
 
-const nameOf = (element: Element): string => {
-  const labelled = element.getAttribute('aria-label')
-  if (labelled) return labelled
-  if (element instanceof HTMLInputElement || element instanceof HTMLTextAreaElement
-    || element instanceof HTMLSelectElement) {
-    const label = [...(element.labels ?? [])].map((item) => item.textContent ?? '').join(' ')
-    if (label) return label
-  }
-  // Values, placeholders and contenteditable text are deliberately absent.
-  if (element instanceof HTMLInputElement || element instanceof HTMLTextAreaElement) return ''
+const visibleLabelText = (element: Element): string => {
   const walker = element.ownerDocument.createTreeWalker(element, NodeFilter.SHOW_TEXT)
   const parts: string[] = []
   let node: Node | null
   while ((node = walker.nextNode()) && parts.length < 100) {
-    if (node.parentElement && isSiteAgentVisible(node.parentElement)) parts.push(node.textContent ?? '')
+    const parent = node.parentElement
+    if (parent && !parent.closest('script, style, template, input, textarea, select, option')
+      && isSiteAgentVisible(parent)) parts.push(node.textContent ?? '')
   }
   return parts.join(' ')
+}
+
+const nameOf = (element: Element): string => {
+  const labelled = element.getAttribute('aria-label')
+  if (labelled) return labelled
+  const references = (element.getAttribute('aria-labelledby') ?? '').split(/\s+/).filter(Boolean)
+    .map((id) => element.ownerDocument.getElementById(id))
+    .filter((label): label is HTMLElement => Boolean(label && isSiteAgentVisible(label)))
+  if (references.length) return references.map(visibleLabelText).join(' ')
+  if (element instanceof HTMLInputElement || element instanceof HTMLTextAreaElement
+    || element instanceof HTMLSelectElement) {
+    const label = [...(element.labels ?? [])].filter(isSiteAgentVisible).map(visibleLabelText).join(' ')
+    if (label) return label
+  }
+  // Values, placeholders, nested select options and contenteditable text are deliberately absent.
+  if (element instanceof HTMLInputElement || element instanceof HTMLTextAreaElement) return ''
+  return visibleLabelText(element)
 }
 
 export const isSiteAgentPrivate = (element: Element): boolean => {
