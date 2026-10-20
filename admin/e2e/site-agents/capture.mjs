@@ -22,6 +22,7 @@ try {
   for (const width of [1280, 390]) {
     const page = await browser.newPage({ viewport: { width, height: 900 }, hasTouch: width === 390 })
     const errors = []
+    const touchFailures = []
     await page.addInitScript(() => {
       Object.defineProperty(navigator, 'clipboard', { value: { writeText: async (text) => {
         window.__siteAgentCopied = text
@@ -57,13 +58,14 @@ try {
               ? [{ name: node.getAttribute('aria-label') || node.id || node.textContent,
                 width: bounds.width, height: bounds.height }] : []
           }))
-        assert.deepEqual(small, [], `${state} must keep 44px touch targets`)
+        touchFailures.push(...small.map((control) => ({ state, ...control })))
       }
       await page.screenshot({ path: resolve(directory, `${state}-${width}.png`), fullPage: true, animations: 'disabled' })
       if (errors.length) throw new Error(errors.join('\n'))
       const overflow = await page.evaluate(() => document.documentElement.scrollWidth > innerWidth)
       if (overflow) throw new Error(`Horizontal page overflow in ${state} at ${width}`)
     }
+    assert.deepEqual(touchFailures, [], 'all installation states must keep 44px touch targets')
     await page.close()
   }
   const page = await browser.newPage({ viewport: { width: 1280, height: 900 } })

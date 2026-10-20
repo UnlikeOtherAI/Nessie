@@ -887,3 +887,5 @@ Compact `.admin-button` controls keep their 32px fine-pointer density and use
 matches the compact modifier's specificity so it also covers shared billing
 and download actions; the local billing-cycle browser journey checks these
 targets at phone width.
+The shared `DataTable` trailing Open button follows the same coarse-pointer
+target, including the width reserved for its fixed-layout action column.
