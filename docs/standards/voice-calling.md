@@ -35,6 +35,13 @@ and CallSid before any attempt to dial again.
 Run `DATABASE_URL=… pnpm exec turbo run test:voice-provider --filter=@nessie/team-admin`
 for its regional endpoint, callback and uncertain-response contract; this
 gate uses an injected provider and makes no live call.
+`claimOutboundPhoneCall` requires a prepaid UOA reservation, selected-team
+authority, the current voice binding and a Ledger-verified model/voice before
+any Twilio request. It stores one immutable allocation and agent snapshot per
+idempotency key; a reused key with changed arguments or a reused reservation
+cannot create another call. `test:voice-intent` runs its database contract on
+an exclusive migrated `DATABASE_URL`. The caller must still verify the UOA and
+Ledger grants: this claim does not make either external authority available.
 Spec and phasing:
 [docs/plans/2026-09-02-gemini-voice-calling/overview.md](../plans/2026-09-02-gemini-voice-calling/overview.md).
 
