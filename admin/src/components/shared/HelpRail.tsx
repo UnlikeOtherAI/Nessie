@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState, type ReactNode } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useLocation } from 'react-router-dom'
 
@@ -84,12 +84,20 @@ export const HelpRail = ({ children, id, onClose, global = false }: HelpRailProp
   const agent = useSiteAgentDrawer()
   const path = useLocation().pathname
   const store = agent?.railStore
+  const aside = useRef<HTMLElement>(null)
+  const previousMode = useRef(agent?.mode)
+  useLayoutEffect(() => {
+    if (previousMode.current === 'chat' && agent?.mode === 'help') {
+      aside.current?.querySelector<HTMLElement>(`[id="${id}-tab-help"]`)?.focus()
+    }
+    previousMode.current = agent?.mode
+  }, [agent?.mode, id])
   useEffect(() => !global && store ? store.registerHelp(`${path}:${id}`, path, children) : undefined,
     [children, global, id, path, store])
   if (agent?.globalRail && !global) return null
   const chat = agent?.enabled && agent.mode === 'chat'
   return (
-    <aside aria-labelledby={id} className="flex h-full min-h-0 flex-col gap-5" data-testid="help-rail"
+    <aside aria-labelledby={id} ref={aside} className="flex h-full min-h-0 flex-col gap-5" data-testid="help-rail"
       data-nessie-assistant-panel>
       <div className="flex items-center justify-between gap-2">
         <SectionLabel as="h2" id={id} size="sm">{t('helpRail.title')}</SectionLabel>

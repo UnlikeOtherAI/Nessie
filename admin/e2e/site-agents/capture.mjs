@@ -1,4 +1,5 @@
 import { mkdir } from 'node:fs/promises'
+import assert from 'node:assert/strict'
 import { resolve, relative, isAbsolute } from 'node:path'
 import { launchBrowser } from '../navigation/lib/browser.mjs'
 import { ADMIN_URL, REPO_ROOT } from '../navigation/lib/config.mjs'
@@ -14,10 +15,18 @@ await mkdir(directory, { recursive: true })
 const admin = await startAdmin({ reuseExisting: false })
 let browser
 try {
+  const health = await fetch(ADMIN_URL)
+  assert.equal(health.status, 200)
+  assert.ok((await health.text()).includes('@vite/client'))
   browser = await launchBrowser()
   for (const width of [1280, 390]) {
     const page = await browser.newPage({ viewport: { width, height: 900 } })
     const errors = []
+    await page.addInitScript(() => {
+      Object.defineProperty(navigator, 'clipboard', { value: { writeText: async (text) => {
+        window.__siteAgentCopied = text
+      } } })
+    })
     page.on('pageerror', (error) => errors.push(error.message))
     for (const state of ['empty', 'returning', 'new', 'detail', 'denied', 'no-team']) {
       const response = await page.goto(`${ADMIN_URL}/e2e/site-agents/index.html?state=${state}`)
@@ -28,7 +37,16 @@ try {
           nodes.map((node) => node.shadowRoot?.textContent).join('; '))
         throw new Error(`${state} did not render (${response?.status()}): ${errors.join('; ')}; ${overlay}; ${body}`, { cause: error })
       }
-      await page.screenshot({ path: resolve(directory, `${state}-${width}.png`), fullPage: true })
+      if (state === 'detail') {
+        const snippet = '<script src="https://api.example.test/api/site-agent/script.js"'
+          + ' data-installation="site_test" defer></script>'
+        assert.equal(await page.locator('code').innerText(), snippet)
+        await page.getByRole('button', { name: 'Copy', exact: true }).click()
+        await page.getByRole('button', { name: 'Copied', exact: true }).waitFor()
+        assert.equal(await page.evaluate(() => window.__siteAgentCopied), snippet)
+        await page.getByText('Add this script to https://orders.example.test.', { exact: false }).waitFor()
+      }
+      await page.screenshot({ path: resolve(directory, `${state}-${width}.png`), fullPage: true, animations: 'disabled' })
       if (errors.length) throw new Error(errors.join('\n'))
       const overflow = await page.evaluate(() => document.documentElement.scrollWidth > innerWidth)
       if (overflow) throw new Error(`Horizontal page overflow in ${state} at ${width}`)

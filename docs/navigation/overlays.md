@@ -306,3 +306,8 @@ mounted across page changes, drawer dismissal and viewport changes, so it
 retains one panel DOM node while the shared overlay owner is dormant in docked
 mode. The page contributes its existing help and remembered open state;
 `useOverlay` still owns narrow-screen focus, Escape, Back and close motion.
+The shared modal focus owner places focus guards at its DOM boundaries so
+native Tab order remains contained after leaving a protected iframe. An opaque
+shadow root that owns an iframe exposes one focusable host with delegated focus;
+it does not introduce a second trap. Switching Chat to Help focuses the Help tab
+as the iframe becomes unavailable to keyboard navigation.

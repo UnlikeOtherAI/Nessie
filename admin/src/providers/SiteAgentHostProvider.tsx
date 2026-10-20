@@ -1,8 +1,9 @@
 import { loadSiteAgentHost } from '@nessie/site-agent-browser'
-import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
+import { useCallback, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { useLocation } from 'react-router-dom'
 import { useSiteAgentPilot } from '../facades/site-agents/chat'
 import { getBaseUrl } from '../lib/api-client'
+import { isCurrentTeamContent } from '../lib/team-content-context'
 import { siteAgentPageRoots } from '../lib/site-agent-page'
 import { useViewport } from '../hooks/useViewport'
 import { usePhoneNavigation } from '../navigation/PhoneNavigationContext'
@@ -10,14 +11,16 @@ import { siteAgentRouteTemplate } from '../navigation/site-agent-route'
 import { useTabParam } from '../navigation/useTabParam'
 import { SiteAgentDrawerContext, type SiteAgentMode, type SiteAgentRail } from './site-agent-context'
 import { createSiteAgentRailStore } from './site-agent-rail-store'
+import { useTeamContentContext } from './useTeamContentContext'
 
 const MODES = ['help', 'chat'] as const
 
 /** Nessie consumes the same public host SDK as a third-party application. It holds no model/chat state. */
 export const SiteAgentHostProvider = ({ children }: { children: ReactNode }) => {
   const pilot = useSiteAgentPilot()
+  const content = useTeamContentContext()
   const config = pilot.data as typeof pilot.data & { installationPublicId?: string; apiOrigin?: string }
-  const enabled = config?.enabled === true && Boolean(config.installationPublicId)
+  const enabled = config?.enabled === true && Boolean(config.installationPublicId) && content.key !== null
   const location = useLocation()
   const navigation = usePhoneNavigation()
   const wide = useViewport().atLeast.lg
@@ -43,13 +46,14 @@ export const SiteAgentHostProvider = ({ children }: { children: ReactNode }) => 
   const registerRail = useCallback((id: string, rail: SiteAgentRail) => {
     return store.registerRail(id, rail)
   }, [store])
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (!enabled || !config?.installationPublicId) return
+    mount.setAttribute('data-nessie-expected-team-scope', content.key!)
     const current = loadSiteAgentHost({ installationId: config.installationPublicId,
       apiOrigin: config.apiOrigin || getBaseUrl() || window.location.origin,
       mount, launcher: false, open: true,
       routeTemplate: () => siteAgentRouteTemplate(latest.current.location.pathname),
-      roots: () => siteAgentPageRoots(document), showHelp: show,
+      roots: () => isCurrentTeamContent(content) ? siteAgentPageRoots(document) : [], showHelp: show,
       back: () => latest.current.navigation?.performBack(),
       beforeAction: async () => {
         const rail = currentRail()
@@ -60,8 +64,12 @@ export const SiteAgentHostProvider = ({ children }: { children: ReactNode }) => 
       },
     })
     handle.current = current
-    return () => { current.dispose(); if (handle.current === current) handle.current = null }
-  }, [config?.apiOrigin, config?.installationPublicId, currentRail, enabled, mount, show])
+    const dispose = () => { current.dispose(); if (handle.current === current) handle.current = null }
+    // Entitlement retirement precedes React's new-team commit and every delayed host action.
+    content.signal.addEventListener('abort', dispose, { once: true })
+    if (content.signal.aborted) dispose()
+    return () => { content.signal.removeEventListener('abort', dispose); dispose() }
+  }, [config?.apiOrigin, config?.installationPublicId, content, currentRail, enabled, mount, show])
   useLayoutEffect(() => { handle.current?.notifyRoute() }, [location.pathname, location.search])
   const value = { enabled, mode, setMode, show, fallbackOpen, closeFallback: () => setFallbackOpen(false),
     registerRail, mount, globalRail: true, railStore: store }

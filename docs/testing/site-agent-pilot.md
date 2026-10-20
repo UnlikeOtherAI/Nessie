@@ -71,6 +71,18 @@ login grant only to its exact service-origin iframe opener, with a per-attempt
 nonce. Redemption uses the ordinary auth-session owner. A denied browser store
 keeps only the current session token in document memory; a reload needs another
 sign-in. No login token, grant or popup nonce goes over the host MessageChannel.
+Token writes are read back; a silent storage failure keeps a document-scoped
+session, and failed removal cannot resurrect an old bearer. Top-level PKCE
+writes must read back successfully before an OAuth redirect can begin.
+
+For Nessie's same-origin pilot, the host mount carries its existing admitted
+`TeamContentContext.key`; the frame requires equality with its own admitted
+key before connecting. That presentation fence never grants server authority
+and never crosses the generic host port or URL. Host retirement disposes the
+SDK synchronously on the existing context abort signal, before replacement
+team DOM is published. An external site's frame instead owns its independent,
+explicitly selected payer. Suspending an external widget stops the active loop
+while retaining the frame transcript; disposal ends its channel and session UI.
 
 Run `test:site-agents` through Turbo for the admin and browser package unit tests
 with the same exported test database as the server gate. The local-only
@@ -81,3 +93,8 @@ boundary, native-absent in-page operation, password/payment/retained-page
 exclusion, current-dialog scope, stale references, click/fill/select from the
 phone drawer, reviewed-save receipt, multi-page goal continuity without old-page
 facts, fallback help and selected-team/unsupported-route retirement.
+The separate `test:e2e:site-agent-frame` journey exercises the production SDK,
+protected frame and global rail with controlled upstream auth and model HTTP.
+It checks popup grant redemption with denied iframe storage, focus across the
+protected frame, retained DOM identity without `moveBefore`, and a late answer
+from a retired team. Evidence paths and viewport sizes are the same.
