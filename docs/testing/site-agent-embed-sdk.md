@@ -63,6 +63,10 @@ business overlay, including native dialogs and popovers. Hidden, inert, private,
 regions are excluded. Control names use the same filtered text traversal as
 labels; wrapping a select in a label cannot leak its hidden/private options.
 The SDK never reads the protected iframe's DOM, cookies or storage.
+Native WebMCP executions combine the browser's per-execution cancellation
+signal with the registration owner's lifetime. Cancelling one invocation
+leaves sibling work registered; disposal cancels all remaining work, including
+captured callbacks. This follows Chrome's [imperative execution contract](https://developer.chrome.com/docs/ai/webmcp/imperative-api#handle-tool-cancellation).
 
 Concrete URLs never cross the bridge. Generic installations use the fixed
 route identity `/`; first-party integrations may supply declared route
