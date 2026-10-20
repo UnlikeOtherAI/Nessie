@@ -38,13 +38,14 @@ describe('the authenticated-frame page bridge grammar', () => {
   it('refuses unknown protocol, extra/private fields, malformed sequences and oversized frames', () => {
     const message = { ...header, type: 'execute', requestId: id, name: 'page_click', args: { ref: 'r1' } }
     assert.deepEqual(readEmbedMessage(message), message)
-    for (const type of ['suspended', 'resumed', 'accepted', 'closed']) {
+    for (const type of ['suspended', 'resumed', 'accepted', 'closed', 'dismiss']) {
       assert.deepEqual(readEmbedMessage({ ...header, type }), { ...header, type })
       assert.equal(readEmbedMessage({ ...header, type, token: 'AUTH_SENTINEL' }), null)
     }
     for (const invalid of [
       { ...message, protocol: 'other' }, { ...message, sequence: -1 }, { ...message, sequence: 1.5 },
       { ...message, token: 'AUTH_SENTINEL' }, { ...message, args: { selector: '#save' } },
+      { ...header, type: 'dismiss', mode: 'help' }, { ...header, type: 'dismiss', url: '/other-page' },
       { ...header, type: 'result', requestId: id, result: { status: 'observed', value: 'x'.repeat(100_000) } },
       { ...header, type: 'result', requestId: id, result: { status: 'observed', cookie: 'AUTH_SENTINEL' } },
     ]) assert.equal(readEmbedMessage(invalid), null)
