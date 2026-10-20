@@ -3,6 +3,7 @@ import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import { isAbsolute, relative, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { startGrantIntake } from './intake.mjs'
+import { classifyLiveRequest, liveResponseReceipt } from './requests.mjs'
 
 const root = fileURLToPath(new URL('../../', import.meta.url))
 const origin = process.env.SITE_AGENT_LIVE_ADMIN_ORIGIN || 'https://app.nessie.works'
@@ -11,10 +12,10 @@ const installationName = 'Nessie Help'
 const targetValue = 'Nessie live verification draft'
 const evidence = process.env.SITE_AGENT_LIVE_EVIDENCE_DIR
 const languages = ['en-GB', 'en-US', 'cs', 'de', 'es', 'fr', 'it']
-const actions = new Set(['page_inspect', 'page_click', 'page_fill', 'page_select', 'page_scroll', 'help_show', 'page_back'])
 const uuid = /^[\da-f]{8}-[\da-f]{4}-[\da-f]{4}-[\da-f]{4}-[\da-f]{12}$/i
 const state = { status: 'starting', selectedTeamVerified: false, browserErrorCount: 0,
-  unexpectedWriteCount: 0, installationId: null, installationPublicId: null, requests: [] }
+  unexpectedWriteCount: 0, backgroundRequests: { presence_heartbeat: 0, push_surface_heartbeat: 0 },
+  installationId: null, installationPublicId: null, requests: [] }
 let stage = 'configuration', browser, intake, page, guardWrites = false, evidenceReady = false, pilot = null
 const pending = new Set()
 const report = (status, fields = {}) => { state.status = status; Object.assign(state, fields); console.log(JSON.stringify({ status, ...fields })) }
@@ -35,36 +36,10 @@ const checkpoint = async () => {
   await writeFile(resolve(evidence, 'receipts.json'), `${JSON.stringify(state, null, 2)}\n`, { mode: 0o600 })
 }
 const captureResponse = async (response) => {
-  const request = response.request()
-  const path = new URL(response.url()).pathname
-  let operation
-  if (path === '/api/site-agent/pilot') operation = 'pilot'
-  else if (path === '/api/auth/debug-login/redeem') operation = 'login_code_redemption'
-  else {
-    const match = /^\/api\/site-agent\/embed\/[\da-f-]{36}\/(chat|page|procedures|config)$/.exec(path)
-    if (match) operation = match[1]
-  }
-  if (!operation) return
-  const receipt = { at: new Date().toISOString(), operation, method: request.method(), status: response.status() }
-  const requestId = response.headers()['x-request-id']
-  if (requestId && uuid.test(requestId)) receipt.requestId = requestId
-  // Never read the login response: it contains the normal bearer, which stays in Chromium.
-  if (operation !== 'login_code_redemption') {
-    try {
-      const body = await response.json()
-      if (operation === 'pilot') pilot = body.data
-      if (operation === 'chat' && body.data) {
-        const value = body.data
-        if (uuid.test(value.observationId)) receipt.observationId = value.observationId
-        if (uuid.test(value.pageEpoch)) receipt.pageEpoch = value.pageEpoch
-        if (typeof value.canTeach === 'boolean') receipt.canTeach = value.canTeach
-        if (actions.has(value.action?.name)) receipt.action = value.action.name
-      }
-      if (operation === 'procedures' && ['saved', 'refused'].includes(body.data?.status)) receipt.result = body.data.status
-      if (typeof body.error?.code === 'string' && /^[A-Z_]{1,80}$/.test(body.error.code)) receipt.code = body.error.code
-    } catch { receipt.bodyUnavailable = true }
-  }
-  state.requests.push(receipt)
+  const safe = await liveResponseReceipt(response)
+  if (!safe) return
+  if (safe.pilot) pilot = safe.pilot
+  state.requests.push(safe.receipt)
 }
 const verifyTeam = async () => {
   const control = page.getByRole('button', { name: labels('shell', 'teams.switch') }).first()
@@ -125,10 +100,9 @@ try {
   // This live exercise may fill a draft and publish reviewed guidance, never submit a business form.
   await context.route('**/api/**', async (route) => {
     const request = route.request(), path = new URL(request.url()).pathname
-    const allowed = /^(GET|HEAD|OPTIONS)$/.test(request.method())
-      || new RegExp(`^/api/site-agent/embed/${state.installationPublicId}/(page|chat|procedures)$`).test(path)
-      || ['/api/auth/refresh', '/api/auth/debug-login/redeem', '/api/auth/debug-login/issue'].includes(path)
-    if (guardWrites && !allowed) { state.unexpectedWriteCount++; await route.abort('blockedbyclient') }
+    const category = classifyLiveRequest(request.method(), path, state.installationPublicId)
+    if (guardWrites && category in state.backgroundRequests) state.backgroundRequests[category]++
+    if (guardWrites && category === 'blocked_write') { state.unexpectedWriteCount++; await route.abort('blockedbyclient') }
     else await route.continue()
   })
   page = await context.newPage()
