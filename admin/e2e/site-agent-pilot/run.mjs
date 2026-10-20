@@ -17,7 +17,7 @@ const browserErrors = []
 const invoke = (page, name, args = {}) => page.evaluate(async ({ name, args }) => {
   const tool = window.__siteAgentFixture.tools.get(name)
   if (!tool) throw new Error(`Tool ${name} is not registered`)
-  return tool.execute(args)
+  return tool.execute(args, { signal: new AbortController().signal })
 }, { name, args })
 const inspect = async (page) => {
   const result = await invoke(page, 'page_inspect')
