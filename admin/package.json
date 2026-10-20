@@ -73,6 +73,7 @@
     "test:e2e:agent-email-review": "node e2e/agent-email/review.mjs",
     "test:agent-email": "node scripts/run-tests.mjs unit test/mail-send-approval-preview.test.ts test/agent-email-notices.test.ts",
     "test:e2e:attachment-viewer": "node e2e/attachment-viewer/run.mjs",
+    "test:e2e:attachment-docs": "node e2e/attachment-viewer/docs-save-run.mjs",
     "test:e2e:mail-reader": "node e2e/connected-mail/reader.mjs",
     "test:e2e:clients-loading": "node e2e/comms/menu-loading.mjs",
     "test:e2e:clients-menu": "node e2e/comms/clients-menu.mjs",

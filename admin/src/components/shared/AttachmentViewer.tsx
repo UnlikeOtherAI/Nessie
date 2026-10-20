@@ -8,6 +8,7 @@ import { PdfPreview } from './PdfPreview'
 import { RetryableTextFilePreview } from './TextFilePreview'
 import { QueryState } from './QueryState'
 import { attachmentPreviewKind } from './attachment-preview-kind'
+import { AttachmentSaveToDocs } from './AttachmentSaveToDocs'
 
 /**
  * Full-size view of one attachment: the ORIGINAL bytes, not the feed's
@@ -26,7 +27,8 @@ import { attachmentPreviewKind } from './attachment-preview-kind'
  */
 
 /** What the viewer needs of an attachment: which bytes, their type, a name. */
-export type ViewableAttachment = Pick<AttachmentRecord, 'filename' | 'id' | 'mime'> & {
+export type ViewableAttachment = Pick<AttachmentRecord, 'filename' | 'id' | 'mime'>
+  & Partial<Pick<AttachmentRecord, 'messageId' | 'knowledgePageId'>> & {
   /** Authorized byte route for provider-owned files that have no stored id. */
   downloadPath?: string
 }
@@ -123,14 +125,16 @@ const AttachmentViewerDialog = ({
           role="dialog"
           tabIndex={-1}
         >
-          <header className="flex flex-shrink-0 items-center justify-between gap-2 border-b border-[var(--sep)] px-3 py-2 sm:px-5">
+          <header className="flex flex-shrink-0 flex-wrap items-center justify-between gap-2 border-b border-[var(--sep)] px-3 py-2 sm:px-5">
             <h2
-              className="min-w-0 truncate text-sm font-semibold text-[var(--tx)]"
+              className="min-w-0 flex-1 truncate text-sm font-semibold text-[var(--tx)] max-sm:basis-full"
               id="attachment-viewer-title"
             >
               {attachment.filename}
             </h2>
-            <div className="attachment-viewer-controls flex shrink-0 items-center gap-1">
+            <div className="attachment-viewer-controls ml-auto flex shrink-0 flex-wrap items-center justify-end gap-1">
+              {attachment.messageId && !attachment.knowledgePageId && !attachment.downloadPath
+                ? <AttachmentSaveToDocs attachmentId={attachment.id} key={attachment.id} /> : null}
               <button
                 aria-label={t('attachment.downloadNamed', { name: attachment.filename })}
                 className="admin-button admin-button-secondary min-h-11 min-w-11"

@@ -266,6 +266,12 @@ See [selected-team recovery](selected-team-admission.md).
 Selected-team rendered recovery uses local-only `@nessie/admin test:e2e:selected-team-recovery` (never CI); see the recovery guide above.
 ## Chat transcripts
 
+Saving a chat file to a selected Docs folder uses `test:chat-attachment-docs`
+through Turbo on `@nessie/api`, with an exclusive migrated `DATABASE_URL`, UTC
+and the hosted test encryption ring. The local headless
+`@nessie/admin test:e2e:attachment-docs` checks the shared viewer/folder-picker
+flow; see [received file viewers](attachment-viewer.md).
+
 Chat attachment inventories, bounded text reads, PDF extraction and attachment
 privacy use `test:chat-attachments` through Turbo on `@nessie/worker`, with an
 exclusive migrated `DATABASE_URL`, `TZ=UTC` and the hosted test encryption ring.

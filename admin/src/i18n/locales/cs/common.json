@@ -135,7 +135,14 @@
     "downloadFailed": "Soubor se nepodařilo stáhnout. Zkuste to znovu.",
     "previewUnsupported": "Náhled tohoto souboru není dostupný. Stáhněte si ho a otevřete v jiné aplikaci.",
     "downloadUnsupported": "Chcete-li stahovat soubory v aplikaci, aktualizujte Nessie nebo ji otevřete v prohlížeči.",
-    "downloadTooLarge": "Tento soubor je příliš velký pro stažení v aplikaci (maximum 64 MiB). Stáhněte si ho přes Nessie v prohlížeči."
+    "downloadTooLarge": "Tento soubor je příliš velký pro stažení v aplikaci (maximum 64 MiB). Stáhněte si ho přes Nessie v prohlížeči.",
+    "saveToDocs": "Uložit do Dokumentů",
+    "savedToDocs": "Uloženo do Dokumentů",
+    "chooseDocsFolder": "Vyberte složku v Dokumentech",
+    "noWritableDocsFolders": "Nemáte žádnou složku, do které můžete ukládat.",
+    "docsFoldersFailed": "Složky se nepodařilo načíst.",
+    "saveToDocsFailed": "Soubor se nepodařilo uložit. Zkuste to znovu.",
+    "saveHere": "Uložit sem"
   },
   "open": "Otevřít",
   "visibility": {

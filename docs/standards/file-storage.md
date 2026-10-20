@@ -81,6 +81,40 @@ displayed prefix plus the chunk that establishes truncation, then cancels the
 remaining download. Closing the preview or retiring its team aborts the read.
 This preview never adds text to an agent's conversation context.
 
+## Saving a chat file to Docs
+
+The shared attachment viewer offers **Save to Docs** for stored chat files
+(`messageId`, no `knowledgePageId`, no provider download path). The button opens
+the same `KnowledgeFolderPicker` used by **Move to**; only writable roots in
+the selected team are listed. The owning surface is the file viewer, reached
+by pressing the file pill beside its chat message.
+
+`POST /api/attachments/:id/save-to-docs` takes the destination `spaceId`, an
+optional folder `parentPageId`, and a UUID operation `key`. The domain service
+asks `canAccessAttachment` before reading bytes, checks the destination's
+ordinary writer entitlement, and copies through `FileService.copy`. Saving is
+the person's explicit choice to put a copy in that folder's audience; it never
+makes the source chat file public or moves its message reference.
+
+The copy has its own storage object and accounting. `FileService.onStored`
+runs after its attachment and usage events exist, inside their transaction;
+it creates the canonical file page/version, creation receipt, audit entry and
+extraction admission there. Failure rolls back those rows and discards the new
+object. The destination's selected-team writer check is repeated under its
+space lock. Raw Markdown bytes are captured through the existing capped reader
+before that transaction and projected from those bytes by the ordinary writer.
+
+Creation receipts reuse the existing selected-team/actor/space/key identity,
+with source attachment and chosen folder in the input hash. Concurrent retries
+converge on one copy; a reused key with another source or folder conflicts.
+The facade retains an unresolved key in the existing scoped browser storage
+until a confirmed success, so closing the viewer or reloading cannot turn a
+lost response into a second copy. No file bytes enter browser recovery state.
+
+The public file-service contract lives in
+`packages/runtime/src/files/file-service-contract.ts`; `files/index.ts` remains
+the operation owner and preserves its public exports.
+
 ## Outbound email files
 
 Email senders share a bounded FileService byte reader (10 files, 25 MiB total).

@@ -1,12 +1,9 @@
 import type { PrismaClient } from '@prisma/client'
 import { isExtractableUpload, KnowledgeInferenceOriginError } from '@nessie/knowledge'
-import { KNOWLEDGE_EXTRACT_TOPIC } from '@nessie/schemas'
-
-import { enqueueQueueJob } from '@nessie/db'
+import { enqueueKnowledgeFileExtraction, type KnowledgeFileExtractionInput } from '../services/knowledge-file-indexing.js'
 import { emitAuditEvent } from '../services/audit.js'
 import {
   getKnowledgeInferenceActorContext,
-  requireApiKnowledgeInferenceOrigin,
 } from '../services/knowledge-inference-origin.js'
 
 // Which uploads are worth deterministic text extraction now lives in
@@ -23,33 +20,11 @@ export { isExtractableUpload }
 // un-indexed until the next version/retry.
 export const enqueueKnowledgeExtract = async (
   prisma: PrismaClient,
-  input: {
-    organizationId: string
-    pageId: string
-    versionId: string
-    attachmentId: string
-    filename: string
-    mime: string
-  },
+  input: KnowledgeFileExtractionInput,
 ): Promise<void> => {
   if (!isExtractableUpload(input.filename, input.mime)) return
   try {
-    const origin = await requireApiKnowledgeInferenceOrigin(prisma, {
-      organizationId: input.organizationId,
-      pageId: input.pageId,
-      versionId: input.versionId,
-    }, 'knowledge-file-indexer')
-    await enqueueQueueJob(prisma, {
-      idempotencyKey: `kb-extract:${input.pageId}:${input.versionId}`,
-      payload: {
-        organizationId: input.organizationId,
-        pageId: input.pageId,
-        versionId: input.versionId,
-        attachmentId: input.attachmentId,
-        origin,
-      },
-      topic: KNOWLEDGE_EXTRACT_TOPIC,
-    })
+    await enqueueKnowledgeFileExtraction(prisma, input)
   } catch (error) {
     if (error instanceof KnowledgeInferenceOriginError) {
       // The route will remove the stored attachment. Roll back the just-created
