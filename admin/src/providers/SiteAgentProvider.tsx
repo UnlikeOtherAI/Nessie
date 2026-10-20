@@ -39,8 +39,8 @@ export const SiteAgentProvider = ({ children, transport, endpoint, admission, si
   const [saved, setSaved] = useState<'saved' | 'refused' | null>(null)
   const [observation, setObservation] = useState<{ id: string; epoch: string; page: SiteAgentPage } | null>(null)
   const [procedureCandidate, setProcedureCandidate] = useState<string | null>(null)
-  const epoch = useRef(crypto.randomUUID())
-  const instance = useRef(crypto.randomUUID())
+  const epoch = useRef<string>(crypto.randomUUID())
+  const instance = useRef<string>(crypto.randomUUID())
   const rails = useRef(new Map<string, SiteAgentRail>())
   const tools = useRef<PageTools | SiteAgentPageTransport | null>(null)
   const active = useRef<AbortController | null>(null)
@@ -105,7 +105,8 @@ export const SiteAgentProvider = ({ children, transport, endpoint, admission, si
       if (!executing.current) stop()
       retire()
     })
-    return () => { dispose(); if (tools.current === transport) tools.current = null }
+    const visibility = transport.subscribeVisibility((visible) => { if (!visible) stop() })
+    return () => { dispose(); visibility(); if (tools.current === transport) tools.current = null }
   }, [enabled, retire, stop, transport])
   useEffect(() => {
     if (!enabled || !supported || transport) return
@@ -141,7 +142,7 @@ export const SiteAgentProvider = ({ children, transport, endpoint, admission, si
   }, [currentRail, enabled, retire, show, supported, transport])
 
   const send = useCallback(async (message: string) => {
-    if (!enabled || active.current || !message.trim()) return
+    if (!enabled || active.current || latest.current.transport?.isVisible() === false || !message.trim()) return
     const controller = new AbortController()
     active.current = controller
     setBusy(true)
@@ -172,7 +173,8 @@ export const SiteAgentProvider = ({ children, transport, endpoint, admission, si
           tools: registry.descriptors.map(({ name, description, inputSchema }) => ({ name, description, inputSchema })),
         }
         await pageSync.current
-        if (controller.signal.aborted || pageEpoch !== epoch.current) { result = undefined; continue }
+        if (controller.signal.aborted || pageEpoch !== epoch.current
+          || latest.current.transport?.isVisible() === false) { result = undefined; continue }
         const answer = await latest.current.api.chat(
           { page, messages: conversation, ...(result ? { result } : {}) }, controller.signal,
         )

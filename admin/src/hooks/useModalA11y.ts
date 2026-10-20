@@ -34,8 +34,29 @@ export const useModalA11y = (
 
     const focusables = (): HTMLElement[] =>
       Array.from(panel.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR)).filter(
-        (element) => element.offsetParent !== null,
+        (element) => !element.hasAttribute('data-modal-focus-guard') && element.getClientRects().length > 0
+          && !element.closest('[hidden], [inert], [aria-hidden="true"]'),
       )
+
+    // Native Tab order crosses a child browsing context without delivering its
+    // keydown to this document. Guards contain that exit in the owning modal;
+    // a focusable shadow host can delegate entry to its protected iframe.
+    const guard = (edge: 'start' | 'end') => {
+      const element = document.createElement('span')
+      element.tabIndex = 0
+      element.setAttribute('data-modal-focus-guard', edge)
+      element.setAttribute('data-nessie-site-agent-ignore', '')
+      Object.assign(element.style, { position: 'fixed', width: '1px', height: '1px', opacity: '0' })
+      element.addEventListener('focus', () => {
+        const items = focusables()
+        ;(edge === 'start' ? items[items.length - 1] ?? panel : items[0] ?? panel).focus()
+      })
+      return element
+    }
+    const start = guard('start')
+    const end = guard('end')
+    panel.prepend(start)
+    panel.append(end)
 
     ;(initialFocusRef?.current ?? focusables()[0] ?? panel).focus()
 
@@ -71,6 +92,8 @@ export const useModalA11y = (
     panel.addEventListener('keydown', onKeyDown)
     return () => {
       panel.removeEventListener('keydown', onKeyDown)
+      start.remove()
+      end.remove()
       previouslyFocused?.focus?.()
     }
   }, [enabled, initialFocusRef, panelRef, onClose])

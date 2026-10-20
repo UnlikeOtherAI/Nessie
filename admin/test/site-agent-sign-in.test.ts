@@ -72,3 +72,29 @@ test('the one-script installation copy preserves exact endpoint/id and escapes H
     '<script src="https://api.example.test/api/site-agent/script.js" data-installation="source-id" defer></script>')
   assert.ok(!siteAgentSnippet('https://example.test/" onload="bad', '<id>').includes('" onload='))
 })
+
+test('silent storage failures retain this document session and cannot revive a token after logout', () => {
+  const previous = Object.getOwnPropertyDescriptor(globalThis, 'localStorage')
+  const values = new Map<string, string>()
+  let silent = false
+  const storage = { getItem: (key: string) => values.get(key) ?? null,
+    setItem: (key: string, value: string) => { if (!silent) values.set(key, value) },
+    removeItem: (key: string) => { if (!silent) values.delete(key) } }
+  Object.defineProperty(globalThis, 'localStorage', { configurable: true, value: storage })
+  try {
+    clearStoredToken()
+    storeToken('stale-token')
+    silent = true
+    storeToken('frame-token')
+    assert.equal(loadStoredToken(), 'frame-token')
+    assert.equal(loadStoredTokenMode(), 'renewable')
+    clearStoredToken()
+    assert.equal(loadStoredToken(), null)
+    silent = false
+    assert.equal(loadStoredToken(), null)
+    clearStoredToken()
+  } finally {
+    if (previous) Object.defineProperty(globalThis, 'localStorage', previous)
+    else delete (globalThis as Record<string, unknown>).localStorage
+  }
+})
