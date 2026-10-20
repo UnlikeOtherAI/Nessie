@@ -264,8 +264,9 @@ original liability; never-accepted interruption closes dispatch before unused.
 Public host reads expose the closed role (`local_weights` or `chatgpt`), product
 computer label, and nullable stable profile/team references. ChatGPT rows are
 scoped to the authenticated caller's selected team; local weights retain their
-existing own-host list. Global PA/Designer availability resolves only that
-caller's exact private grant in the selected team, then checks current source,
+existing own-host list. Global PA/Designer availability admits the caller
+through their own selected-team agent DM, as the conversation list does, and
+resolves only that caller's exact private grant, then checks current source,
 resource, model, principal and cloud policy. Optional `inference` detail exposes
 source/provider/model and the owned executor computer doorway only to its exact
 custodian. Availability is an eligibility projection, never a substitute for the

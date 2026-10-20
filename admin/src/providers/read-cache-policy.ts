@@ -20,7 +20,12 @@ const same = (a: QueryKey, b: QueryKey) => hashKey(a) === hashKey(b)
 
 /** A canonical refusal must retire derived records before React effects run. */
 export const deniedReadFamilies = (key: QueryKey): QueryKey[] => {
-  if (key[0] === agentKeys.all[0]) return [agentKeys.all]
+  if (key[0] === agentKeys.all[0]) {
+    // Availability is a separate, polled projection. Its 404 cannot revoke
+    // conversations that the same reader just fetched successfully.
+    if (key[2] === 'availability') return [key]
+    return [agentKeys.all]
+  }
   if (key[0] === channelKeys.all[0]) return [channelKeys.all, agentKeys.all]
   if (key[0] === projectKeys.all[0]) return [projectKeys.all, taskKeys.all]
   if (key[0] === taskKeys.presentedAll[0]) return [taskKeys.presentedAll, taskKeys.all]

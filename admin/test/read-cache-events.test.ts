@@ -93,6 +93,34 @@ test('a canonical refusal clears its saved navigation children before another re
   }
 })
 
+test('an availability 404 cannot erase a successful conversation summary read', async () => {
+  const h = harness()
+  const agentId = product.id
+  const channelId = '33333333-3333-4333-8333-333333333333'
+  const summaryKey = agentKeys.sidebarConversations(agentId, channelId, 15)
+  const availabilityKey = agentKeys.availability(agentId, 'admitted-generation')
+  const summary = { id: '44444444-4444-4444-8444-444444444444', agentId,
+    title: 'A conversation that loaded', titleIsDefault: false, isGeneral: false,
+    channel: { id: channelId, label: 'Personal Assistant', type: 'dm',
+      systemChannelType: 'personal_assistant', projectName: null },
+    lastActivityAt: product.createdAt, unreadCount: 0, ticket: null, document: null,
+    createdAt: product.createdAt }
+  const page = { pages: [{ data: [summary], meta: { hasMore: false,
+    nextCursor: null, prevCursor: null } }], pageParams: [undefined] }
+  try {
+    h.client.setQueryData(summaryKey, page, { updatedAt: NOW })
+    h.cache.flush()
+    assert(h.values.get(READ_CACHE_KEY)?.includes(summary.title))
+
+    await assert.rejects(h.client.fetchQuery({ queryKey: availabilityKey,
+      queryFn: () => Promise.reject(Object.assign(new Error('Not found'), { status: 404 })) }))
+
+    assert.deepEqual(h.client.getQueryData(summaryKey), page)
+    assert(h.values.get(READ_CACHE_KEY)?.includes(summary.title),
+      'a failed availability poll must not remove the restored conversation list')
+  } finally { h.cache.stop(); h.client.clear() }
+})
+
 test('scope replacement cancels old reads and cannot re-save the old generation', async () => {
   const h = harness()
   let release!: (value: typeof product[]) => void
