@@ -2,7 +2,8 @@ import assert from 'node:assert/strict'
 import { createHmac } from 'node:crypto'
 import test from 'node:test'
 import { smsMonthlyCost, smsMessageCosts, smsCustomerQuotes } from '../src/sms-provider-pricing.js'
-import { smsFindAvailableNumber, smsMobileCountries, smsMobileInventory } from '../src/sms-provider-numbers.js'
+import { smsFindAvailableNumber, smsMobileCountries, smsMobileInventory,
+  smsReadOwnedNumber } from '../src/sms-provider-numbers.js'
 import { smsAcquireNumber } from '../src/sms-provider-numbers.js'
 import { SmsProviderError, smsProviderRequest } from '../src/sms-provider-request.js'
 import type { SmsProviderContext } from '../src/sms-provider-request.js'
@@ -89,10 +90,12 @@ test('customer quotation fails closed without UOA; no provider call or cost resp
 
 test('mobile inventory requests only Mobile with SMS and filters unsupported or wrong-country items', async () => {
   const provider = context({ available_phone_numbers: [
-    { phone_number: '+447700900001', iso_country: 'GB', address_requirements: 'none', capabilities: { SMS: true } },
+    { phone_number: '+447700900001', iso_country: 'GB', address_requirements: 'none',
+      capabilities: { SMS: true, Voice: true } },
     { phone_number: '+447700900002', iso_country: 'GB', address_requirements: 'none', capabilities: { sms: false } },
     { phone_number: '+420770900001', iso_country: 'CZ', address_requirements: 'none', capabilities: { sms: true } },
-    { phone_number: '+447700900003', iso_country: 'GB', address_requirements: 'none', capabilities: { sms: true } },
+    { phone_number: '+447700900003', iso_country: 'GB', address_requirements: 'none',
+      capabilities: { sms: true, voice: false } },
     { phone_number: '+447700900004', iso_country: 'GB', address_requirements: 'none', capabilities: {} },
     { phone_number: '+447700900005', iso_country: 'GB', address_requirements: 'none', capabilities: { sms: true, SMS: false } },
   ] })
@@ -103,9 +106,24 @@ test('mobile inventory requests only Mobile with SMS and filters unsupported or 
     return original(url, init)
   }
   assert.deepEqual(await smsMobileInventory(provider, 'GB'), [
-    { number: '+447700900001', country: 'GB', mobile: true, sms: true, addressRequirements: 'none', available: true },
-    { number: '+447700900003', country: 'GB', mobile: true, sms: true, addressRequirements: 'none', available: true },
+    { number: '+447700900001', country: 'GB', mobile: true, sms: true, voice: true,
+      addressRequirements: 'none', available: true },
+    { number: '+447700900003', country: 'GB', mobile: true, sms: true, voice: false,
+      addressRequirements: 'none', available: true },
   ])
+})
+
+test('owned number voice capability is read independently of SMS', async () => {
+  const sid = 'PN' + 'd'.repeat(32)
+  const base = { sid, account_sid: 'AC' + 'a'.repeat(32), phone_number: '+447700900001' }
+  const voice = await smsReadOwnedNumber(context({ ...base, capabilities: { sms: false, voice: true } }), sid)
+  assert.equal(voice?.capabilities.voice, true)
+  assert.equal(voice?.capabilities.sms, false)
+  const unknown = await smsReadOwnedNumber(context(base), sid)
+  assert.equal(unknown?.capabilities.voice, null)
+  const contradictory = await smsReadOwnedNumber(context({ ...base,
+    capabilities: { voice: true, Voice: false } }), sid)
+  assert.equal(contradictory?.capabilities.voice, false)
 })
 
 test('mutation transport timeout is uncertain; reads are safely retryable', async () => {

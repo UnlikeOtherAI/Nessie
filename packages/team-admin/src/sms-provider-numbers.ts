@@ -4,16 +4,23 @@ import { SmsCountryCode, SmsE164, SmsProviderError, smsSid, smsProviderRequest,
 import { assertSmsRegionNumber, assertSmsNumberRegion, smsRegionSupportsCountry } from './sms-provider-region.js'
 import type { SmsProviderContext } from './sms-provider-request.js'
 
+const capabilities = z.object({ sms: z.boolean().optional(), SMS: z.boolean().optional(),
+  voice: z.boolean().optional(), Voice: z.boolean().optional() }).default({})
+  .transform((value) => ({
+    sms: (value.sms === true || value.SMS === true) && value.sms !== false && value.SMS !== false,
+    // Absence is unknown, not proof that a number cannot receive calls.
+    voice: value.voice === false || value.Voice === false ? false
+      : value.voice === true || value.Voice === true ? true : null,
+  }))
 const inventory = z.object({ available_phone_numbers: z.array(z.object({
   phone_number: SmsE164, iso_country: SmsCountryCode,
   address_requirements: z.enum(['none', 'any', 'local', 'foreign']),
   // The REST inventory returns `SMS`; Twilio's published schema also names
   // `sms`. Require an explicit true and reject contradictory capability flags.
-  capabilities: z.object({ sms: z.boolean().optional(), SMS: z.boolean().optional() }).default({})
-    .transform((value) => ({ sms: (value.sms === true || value.SMS === true)
-      && value.sms !== false && value.SMS !== false })),
+  capabilities,
 })) })
 const acquired = z.object({ sid: smsSid('PN'), account_sid: smsSid('AC'), phone_number: SmsE164 })
+const owned = acquired.extend({ capabilities })
 const accountPath = (context: SmsProviderContext) =>
   `/2010-04-01/Accounts/${smsSid('AC').parse(context.config.accountSid)}`
 
@@ -39,6 +46,7 @@ const mobileNumbers = async (context: SmsProviderContext, country: string, query
   return result.available_phone_numbers.filter((item) => item.iso_country === country && item.capabilities.sms
     && (context.config.region !== 'ie1' || !item.phone_number.startsWith('+1')))
     .map((item) => ({ number: item.phone_number, country, mobile: true as const, sms: true as const,
+      voice: item.capabilities.voice,
       addressRequirements: item.address_requirements, available: item.address_requirements === 'none' }))
 }
 
@@ -90,7 +98,7 @@ export const smsReleaseNumber = async (context: SmsProviderContext, sid: string)
 
 export const smsReadOwnedNumber = async (context: SmsProviderContext, sid: string) => {
   try {
-    const result = acquired.parse(await smsProviderRequest(context, 'api',
+    const result = owned.parse(await smsProviderRequest(context, 'api',
       `${accountPath(context)}/IncomingPhoneNumbers/${smsSid('PN').parse(sid)}.json`))
     if (result.account_sid !== context.config.accountSid || result.sid !== sid) throw new SmsProviderError(
       'RECEIPT_MISMATCH')

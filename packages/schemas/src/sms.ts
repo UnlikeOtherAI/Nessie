@@ -88,6 +88,8 @@ export const SmsNumberSchema = z.object({
 export const SmsInventorySchema = z.object({
   numbers: z.array(z.object({
     number: z.string(), country: Country, mobile: z.literal(true), sms: z.literal(true),
+    /** Twilio's voice capability is independent of SMS; null means the inventory did not say. */
+    voice: z.boolean().nullable(),
     addressRequirements: z.enum(['none', 'any', 'local', 'foreign']),
   })), monthlyQuote: SmsFinalQuoteSchema.nullable(), messageQuotes: z.array(SmsFinalQuoteSchema),
   quotation: z.enum(['available', 'unavailable']),
