@@ -106,10 +106,16 @@ bootstrap, model and upstream sign-in HTTP remain fixture responses; it does
 not establish production SSO or payment-provider availability.
 An authenticated `/login` continuation in that fixture must return to the
 popup's team-choice screen, preserving the exact allowed route and attempt.
-Protected URL fixtures reuse the actual Vite-transformed `frame.html` entry,
-including its React Refresh preamble. Handcrafted fulfilled HTML cannot start
-the development TSX modules. Errors and failure screenshots cover every opened
-fixture page, including the initial continuation and sign-in popup.
+Protected URL fixtures reuse the actual Vite-transformed `frame.html` entry
+and its configured runtime bootstrap. The isolated headless Vite server uses
+the normal admin config and resolved ports with HMR disabled: a static browser
+journey needs no WebSocket, and normal development HMR remains enabled. No
+browser security policy or arbitrary console error is suppressed. Handcrafted
+fulfilled HTML cannot initialize TSX modules when React Refresh is enabled.
+Errors and failure screenshots cover every opened fixture page and child frame,
+including the initial continuation and sign-in popup. The same-origin fixture
+asserts that its shadow host belongs to the parent DOM realm; scope inspection
+therefore must not compare it against the iframe's DOM constructors.
 The existing installation doorway journey also checks the ordinary destructive
 confirmation dialog's Tab/Shift+Tab containment, Escape and focus restoration.
 Escape inside the protected frame sends a closed, page-fenced dismiss message.

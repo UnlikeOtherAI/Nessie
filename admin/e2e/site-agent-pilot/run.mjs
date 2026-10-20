@@ -3,14 +3,14 @@ import { mkdir } from 'node:fs/promises'
 import { resolve, relative, isAbsolute } from 'node:path'
 import { launchBrowser } from '../navigation/lib/browser.mjs'
 import { ADMIN_URL, REPO_ROOT } from '../navigation/lib/config.mjs'
-import { startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
+import { startSiteAgentFixture } from './fixture-server.mjs'
 
 const directory = process.env.SITE_AGENT_PILOT_EVIDENCE_DIR
 if (!directory) throw new Error('Set SITE_AGENT_PILOT_EVIDENCE_DIR outside the worktree.')
 const inside = relative(REPO_ROOT, resolve(directory))
 if (!inside || (!inside.startsWith('..') && !isAbsolute(inside))) throw new Error('Evidence must be outside the worktree.')
 await mkdir(directory, { recursive: true })
-const admin = await startAdmin({ reuseExisting: false })
+const admin = await startSiteAgentFixture()
 let browser
 let activePage
 const browserErrors = []
@@ -151,6 +151,13 @@ try {
   await page.close()
   console.log(`Site agent pilot current-page, drawer, teaching and retirement flows passed. Evidence: ${directory}`)
 } catch (error) {
+  if (activePage && !activePage.isClosed()) {
+    const recent = await activePage.evaluate(() => window.__siteAgentFixture?.requests.slice(-3).map((request) => ({
+      routeTemplate: request.page.routeTemplate, epoch: request.page.epoch, result: request.result,
+      message: request.messages.at(-1)?.content,
+    }))).catch(() => undefined)
+    console.error(`Recent page actions: ${JSON.stringify(recent)}`)
+  }
   if (activePage && !activePage.isClosed()) await activePage.screenshot({
     path: resolve(directory, 'pilot-failure.png'), animations: 'disabled',
   }).catch(() => undefined)
@@ -158,5 +165,5 @@ try {
   throw error
 } finally {
   await browser?.close()
-  await stopProcess(admin)
+  await admin.close()
 }
