@@ -28,14 +28,14 @@ const distribution = (choice: string, safe = 0.995) => ({ type: 'choice', choice
   probabilities: choice === 'safe' ? { safe, private: 0.001, unsafe: 0.001, uncertain: 0.998 - safe }
     : { safe: 0.001, private: 0, unsafe: 0, uncertain: 0, [choice]: 0.999 } })
 
-/** Real serialization, pinned HTTP boundary, provider response parser and usage sink; no semantic fake judge. */
+/** Real serialization, pinned HTTP boundary, response parser and usage sink; delegation headers are synthetic. */
 const fixture = (answers: unknown[]) => {
-  const wires: EvaluationWire[] = [], events: string[] = [], signed: LedgerAttribution[] = []
+  const wires: EvaluationWire[] = [], events: string[] = [], headerAttributions: LedgerAttribution[] = []
   const metered: Parameters<ModelUsageSink>[] = []
   const generations: Parameters<ModelClient['chatResult']>[] = []
   const decisionClient = createLedgerDecisionClient({
     baseUrl: 'https://ledger.unlikeotherai.com/v1/deepseek', apiKey: 'synthetic-test-key',
-    requestHeaders: async (usage) => { signed.push(usage); return { 'X-Test-Delegation': 'synthetic' } },
+    requestHeaders: async (usage) => { headerAttributions.push(usage); return { 'X-Test-Delegation': 'synthetic' } },
     transport: { resolveHost: async () => ['8.8.8.8'], fetchImpl: async (url, init) => {
       assert.equal(url.toString(), 'https://ledger.unlikeotherai.com/v1/vercel/evaluate')
       assert.equal(init.method, 'POST')
@@ -59,7 +59,7 @@ const fixture = (answers: unknown[]) => {
     events.push('rewrite'); generations.push(request)
     return { text: JSON.stringify({ text: generic }), finishReason: 'stop' }
   } }
-  return { deps: { decisionClient, modelClient }, wires, events, signed, metered, generations }
+  return { deps: { decisionClient, modelClient }, wires, events, headerAttributions, metered, generations }
 }
 
 test('generic target and full private context are distinct on the actual Jev HTTP wire', async () => {
@@ -84,8 +84,8 @@ test('generic target and full private context are distinct on the actual Jev HTT
   assert.equal(invocations[0]!.metadata?.wireProtocol, 'jev_evaluate')
   assert.deepEqual(invocations[0]!.usage, { inputTokens: 2110, outputTokens: 47 })
   assert.equal(usage.teamId, original.usage.teamId)
-  assert.equal(f.signed[0]!.userId, original.usage.userId)
-  assert.equal(f.signed[0]!.sessionId, original.usage.sessionId)
+  assert.equal(f.headerAttributions[0]!.userId, original.usage.userId)
+  assert.equal(f.headerAttributions[0]!.sessionId, original.usage.sessionId)
   assert.equal(JSON.stringify(f.metered).includes('Květinka'), false)
 })
 
