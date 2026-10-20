@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict'
 import { get } from 'node:http'
 import test from 'node:test'
+import { connect } from 'node:net'
+import { once } from 'node:events'
 import { startGrantIntake, validatedGrant } from './intake.mjs'
 
 const origin = 'https://app.example.test'
@@ -45,4 +47,24 @@ test('an unused intake expires without returning submitted or browser state', as
   const intake = await startGrantIntake({ origin, timeoutMs: 20 })
   await assert.rejects(intake.grant, { message: 'INTAKE_EXPIRED' })
   await intake.close()
+})
+
+test('successful transfer flushes HTTP 200 and closes an owned speculative TCP socket within a bound', async () => {
+  const intake = await startGrantIntake({ origin })
+  const socket = connect({ host: '127.0.0.1', port: Number(new URL(intake.url).port) })
+  let deadline
+  try {
+    await once(socket, 'connect')
+    const closed = once(socket, 'close')
+    const transferred = intake.grant.then(async (value) => { assert.equal(value, token); await intake.close() })
+    const response = await post(intake.url, `grant=${token}`)
+    assert.equal(response.status, 200)
+    assert.equal(await response.text(), 'Transferred. Close this tab.')
+    await Promise.race([Promise.all([transferred, closed]), new Promise((_, reject) => {
+      deadline = setTimeout(() => reject(new Error('INTAKE_SHUTDOWN_NOT_BOUNDED')), 5_000)
+      deadline.unref()
+    })])
+    await intake.close()
+    assert.equal(socket.destroyed, true)
+  } finally { clearTimeout(deadline); socket.destroy(); await intake.close() }
 })

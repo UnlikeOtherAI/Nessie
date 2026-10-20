@@ -6,7 +6,9 @@ import { startGrantIntake } from './intake.mjs'
 import { classifyLiveRequest, liveResponseReceipt } from './requests.mjs'
 import { CONTROLLED_PRIVACY_CASES, createProcedureCandidateOverride } from './privacy-candidates.mjs'
 import { newCustomerDebits, readCustomerBillingThroughUi } from './billing.mjs'
-import { reloadPilot } from './pilot.mjs'
+import { waitForPilotAdmission } from './pilot.mjs'
+import { findInstallationRow } from './installations.mjs'
+import { sendLiveMessage } from './turn.mjs'
 
 const root = fileURLToPath(new URL('../../', import.meta.url))
 const origin = process.env.SITE_AGENT_LIVE_ADMIN_ORIGIN || 'https://app.nessie.works'
@@ -67,11 +69,10 @@ const openChat = async () => {
   return frame
 }
 const send = async (frame, message) => {
-  await frame.getByRole('textbox', { name: labels('common', 'siteAgent.message') }).fill(message)
-  await frame.getByRole('button', { name: labels('common', 'siteAgent.send') }).click()
+  await sendLiveMessage({ page, frame, publicId: state.installationPublicId, message,
+    messageLabel: labels('common', 'siteAgent.message'), sendLabel: labels('common', 'siteAgent.send') })
 }
 const finishTurn = async (frame) => {
-  await frame.getByRole('button', { name: labels('common', 'siteAgent.stop') }).waitFor({ timeout: 15_000 })
   await frame.getByRole('button', { name: labels('common', 'siteAgent.send') }).waitFor({ timeout: 5 * 60_000 })
   if (await frame.getByRole('alert').count()) fail('CHAT_REFUSED')
   await Promise.allSettled([...pending])
@@ -79,7 +80,8 @@ const finishTurn = async (frame) => {
 const saveProposal = async (frame) => {
   const first = state.requests.length
   const received = page.waitForResponse((response) => response.request().method() === 'POST'
-    && new URL(response.url()).pathname === `/api/site-agent/embed/${state.installationPublicId}/procedures`)
+    && new URL(response.url()).pathname === `/api/site-agent/embed/${state.installationPublicId}/procedures`
+    && response.request().frame() === frame, { timeout: 5 * 60_000 })
     .catch(() => null)
   await frame.getByRole('button', { name: labels('common', 'siteAgent.saveProcedure') }).click()
   if ((await received)?.status() !== 200) fail('PUBLICATION_HTTP_REFUSED')
@@ -172,11 +174,12 @@ try {
     .or(page.getByText(labels('siteAgents', 'emptyTitle'), { exact: true })).waitFor()
   // Reuse only the exact name+origin pair in the rendered, entitled list.
   await page.getByText(labels('siteAgents', 'loading')).waitFor({ state: 'hidden' })
-  const rows = page.getByRole('row').filter({ has: page.getByText(installationName, { exact: true }) })
-    .filter({ has: page.getByText(origin, { exact: true }) })
-  const matches = await rows.count()
-  if (matches > 1) fail('AMBIGUOUS_INSTALLATION')
-  if (matches === 1) await rows.getByRole('button', { name: labels('siteAgents', 'open', { name: installationName }) }).click()
+  await verifyTeam()
+  const table = page.getByRole('table', { name: labels('siteAgents', 'title') })
+  const row = await table.count() ? await findInstallationRow(table, { name: installationName, origin,
+    nameHeader: labels('siteAgents', 'name'), originHeader: labels('siteAgents', 'site') }) : null
+  state.installationAction = row ? 'reused' : 'created'
+  if (row) await row.getByRole('button', { name: labels('siteAgents', 'open', { name: installationName }) }).click()
   else {
     await page.getByRole('button', { name: labels('siteAgents', 'add') }).first().click()
     await page.getByRole('textbox', { name: fieldLabel('name') }).fill(installationName)
@@ -184,6 +187,9 @@ try {
     await page.getByRole('button', { name: labels('siteAgents', 'saveSetup') }).click()
   }
   await page.getByRole('heading', { name: installationName, exact: true }).waitFor()
+  if (await page.getByRole('textbox', { name: fieldLabel('name') }).inputValue() !== installationName
+    || await page.getByRole('textbox', { name: fieldLabel('site') }).inputValue() !== origin) fail('INSTALLATION_DETAIL_MISMATCH')
+  await verifyTeam()
   const id = new URL(page.url()).pathname.split('/').at(-1)
   if (!uuid.test(id)) fail('INSTALLATION_ID_MISSING')
   state.installationId = id
@@ -196,18 +202,8 @@ try {
   await checkpoint()
 
   stage = 'pilot_admission'
-  const deadline = Date.now() + 45 * 60_000
-  do {
-    const received = await reloadPilot(page, verifyTeam)
-    const pilot = received?.pilot
-    state.pilotAdmission = { httpStatus: received?.receipt.status ?? null, enabled: pilot?.enabled === true,
-      canTeach: pilot?.canTeach === true, installationMatches: pilot?.installationPublicId === publicId,
-      ...(received?.receipt.code ? { code: received.receipt.code } : {}) }
-    if (pilot?.enabled && pilot.installationPublicId === publicId && pilot.canTeach) break
-    await checkpoint()
-    if (Date.now() >= deadline) fail('PILOT_ADMISSION_TIMEOUT')
-    await pause(20_000)
-  } while (true)
+  await waitForPilotAdmission({ page, verifyTeam, installationPublicId: publicId,
+    onAttempt: async (attempt) => { state.pilotAdmission = attempt; await checkpoint() } })
   report('pilot_admitted')
 
   stage = 'customer_billing_baseline'

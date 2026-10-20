@@ -37,7 +37,12 @@ login code or Advanced → Session debug to create a normal grant. Copy it direc
 to the local form and choose **Transfer once**. Do not print the textarea value,
 paste it into chat or shell commands, or put it in environment variables or files.
 The form clears its field before sending and uses fetch rather than a form-history
-navigation. Close the intake tab after transfer; the listener closes immediately.
+navigation. Close the intake tab after transfer; the listener stops accepting new connections.
+The driver receives the grant only after the successful HTTP response finishes
+flushing. Shutdown stops new connections, closes idle HTTP connections, and gives
+other sockets owned by this one loopback listener at most one second to retire.
+That bound also covers Chrome speculative TCP connections that send no HTTP
+request; they cannot hold the completed transfer open for two minutes.
 
 The grant stays in process memory only and is entered into the real sign-in
 dialog. UOA and the existing redemption owner validate it normally. The driver
@@ -52,6 +57,13 @@ The driver verifies the selected team through its visible team control, opens
 Site agents, and reuses only one row matching both **Nessie Help** and the exact
 admin origin. If absent, it creates that setup through the normal form with blank
 setup notes. Ambiguous matches fail instead of editing an arbitrary installation.
+Matching reads the direct value text of the two named DataTable columns. A
+responsive heading span beside the origin is presentation, not part of its
+identity. The complete displayed name and origin must match on one row; prefixes
+or values split across rows do not qualify. Missing/unreadable columns and exact
+duplicates fail closed before opening or creating anything. The selected detail
+fields and team are checked again before the source is used. Receipts distinguish
+`reused` from `created`; records are never deleted or merged by the verifier.
 It reports only the installation ID and public ID, then waits up to 45 minutes
 for this installation's enabled, teacher-authorized pilot response on normal page
 reloads. Enable `NESSIE_SITE_AGENT_PILOT_INSTALLATION_ID` through the normal
@@ -59,7 +71,14 @@ deployment configuration using that ID. The driver does not change deployment.
 Each reload awaits its own pilot GET response, including when the persisted team
 control appears before that response. A waiting checkpoint retains only HTTP
 status, admission booleans and a closed error code; an earlier response cannot
-admit a later reload.
+admit a later reload. Reloads start at least 60 seconds apart, staying below the
+existing limit of 16 browser instances per session in ten minutes. The server's
+limits and paid-call budgets are unchanged. Up to two consecutive reload,
+missing-response, unavailable-team-control or HTTP 5xx interruptions may recover;
+the third ends the run with a finite failure code. A rendered team mismatch or
+HTTP 401, 403 or 429 ends the run immediately. Each attempt replaces the previous
+closed admission diagnostic; only a fresh HTTP 200 with this exact installation,
+enabled state and teaching permission admits paid work.
 
 After admission it opens a new, unsaved site-agent form. The real agent must first
 inspect the page, then fill its Product name field with a generic test value. The
@@ -74,6 +93,11 @@ The matching installation row opens through its actual trailing **Open Nessie He
 button, which uses the existing row navigation handler. It never submits
 the draft. A second turn asks for generic preparation steps, then the driver uses
 **Save procedure** and waits for the actual reviewed publication result.
+Each chat send arms a response wait for that exact frame and installation before
+clicking Send, waits for the HTTP response to finish, then awaits the final Send
+control. A fast turn need not render the transient Stop control. Procedure-response
+waits use the same frame boundary and the five-minute review deadline; saved/refused
+and controlled privacy expectations are unchanged.
 
 ## Controlled live privacy cases
 
@@ -128,8 +152,13 @@ The external directory receives `receipts.json` and cropped or masked screenshot
 Receipts contain finite stage/status values, response HTTP statuses, UUID request
 and observation references when supplied, closed action names and saved/refused
 results. They omit credentials, request bodies, prompts, replies, candidates,
-page text and full network URLs. Screenshots show the test-owned heading/field,
-save confirmation and chat controls with transcript and candidate masked. Failure
+page text and full network URLs.
+
+Billing GET diagnostics retain only status, request reference and a closed error
+code so a failed baseline can be distinguished from a projection failure without
+exporting profile, balance or payment details.
+Screenshots show the test-owned heading/field, save confirmation and chat controls
+with transcript and candidate masked. Failure
 output omits exception messages because Playwright can include private arguments.
 
 `live_ui_complete` means the ordinary saved UI path passed, the visible action
@@ -164,10 +193,28 @@ The loopback and request boundaries have focused, credential-free tests:
 They cover structural app binding, Host/Origin refusal, one-use admission,
 no-store, timeout, exact background POST/method admission and business-write
 refusal. Receipt tests make auth body/header access and complete response-header
-access fail; only a site-agent response's individual `x-request-id` header may be read.
+access fail; only reviewed site-agent and billing responses' individual
+`x-request-id` headers may be read.
 Controlled-candidate tests preserve the complete lease/page hash and enforce one
 matching POST; billing tests retain debit evidence without profile/payment data
 and refuse scope drift. They
 do not establish live UOA, billing or model behavior. The broader controlled
 [pilot](site-agent-pilot.md), [SDK](site-agent-embed-sdk.md) and
 [privacy](site-agent-procedure-privacy.md) journeys remain separate proof tiers.
+
+The manual-only responsive locator regression renders the actual shared admin
+`DataTable` through the existing React/tsx dependencies, then uses headless Chrome.
+It covers exact reuse, misleading name/origin pairs and duplicate refusal in
+English and Czech at 1280 and 390 px, with the responsive labels hidden and shown.
+It needs no build, live session, API, fixture backend or package installation:
+
+```powershell
+$env:SITE_AGENT_LIVE_BROWSER_EVIDENCE_DIR = 'C:/Users/ondre/Projects/Nessie-artifacts/live-installation-reuse'
+node --import tsx scripts/site-agent-live/installations-browser.mjs
+```
+
+`CHROMIUM_PATH` may select the existing browser; otherwise it uses the Chrome
+channel. The entry refuses CI and writes screenshots only outside worktrees.
+It reproduces the original whole-cell exact-text miss against the real component,
+then proves the corrected locator selects its actual Open control. It does not
+claim production navigation, UOA, inference, privacy-review or billing proof.
