@@ -18,7 +18,7 @@ await mkdir(directory, { recursive: true })
 const admin = createRequire(new URL('../../admin/package.json', import.meta.url))
 const React = admin('react')
 const { renderToStaticMarkup } = admin('react-dom/server')
-const { I18nextProvider } = admin('react-i18next')
+const { I18nextProvider, initReactI18next } = admin('react-i18next')
 const { createInstance } = admin('i18next')
 globalThis.React = React
 const { DataTable } = await import('../../admin/src/components/shared/DataTable.tsx')
@@ -32,7 +32,7 @@ try {
     const copy = JSON.parse(await readFile(resolve(root, `admin/src/i18n/locales/${language}/siteAgents.json`), 'utf8'))
     const common = JSON.parse(await readFile(resolve(root, `admin/src/i18n/locales/${language}/common.json`), 'utf8'))
     const i18n = createInstance()
-    await i18n.init({ lng: language, resources: { [language]: { common } }, defaultNS: 'common' })
+    await i18n.use(initReactI18next).init({ lng: language, resources: { [language]: { common } }, defaultNS: 'common' })
     for (const width of [1280, 390]) {
       const page = await browser.newPage({ viewport: { width, height: 900 }, hasTouch: width === 390 })
       const errors = []
