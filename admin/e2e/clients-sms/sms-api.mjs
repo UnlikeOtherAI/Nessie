@@ -111,6 +111,14 @@ export const createSmsApi = () => {
       if (body.agentId && (body.agentId !== agentId || teamId !== agentTeamId)) {
         throw error('This agent is not in the selected team.', 403)
       }
+      if (parts[6] === 'voice-agent') {
+        if (body.agentId && number.voiceCapable !== true) throw error('This number cannot receive calls.', 409)
+        number.voiceAgentId = body.agentId
+        number.voiceAgentName = body.agentId ? 'Alex · client assistant' : null
+        number.voiceRevision = body.agentId ? (number.voiceRevision ?? -1) + 1 : null
+        number.revision += 1
+        return { id: number.id }
+      }
       number.agentId = body.agentId
       number.agentName = body.agentId ? 'Alex · client assistant' : null
       number.automaticReplies = Boolean(body.agentId && body.mode === 'auto')
@@ -345,6 +353,7 @@ export const createSmsApi = () => {
         if (body.teamId && !team) throw error('Team unavailable.', 404)
         if (number.teamId !== body.teamId) {
           number.agentId = null; number.agentName = null; number.automaticReplies = false
+          number.voiceAgentId = null; number.voiceAgentName = null; number.voiceRevision = null
         }
         Object.assign(number, { name: body.name, description: body.description, teamId: body.teamId,
           teamName: team?.name ?? null, status: number.status === 'paused' ? 'paused' : body.teamId ? 'active' : 'setup' })
@@ -368,7 +377,8 @@ export const createSmsApi = () => {
         number.status = number.status === 'paused' ? 'paused' : 'active'
       } else if (operation === 'pause') number.status = body.paused ? 'paused' : number.teamId ? 'active' : 'setup'
       else if (operation === 'release') {
-        Object.assign(number, { status: 'released', teamId: null, teamName: null, agentId: null, agentName: null, automaticReplies: false })
+        Object.assign(number, { status: 'released', teamId: null, teamName: null, agentId: null, agentName: null,
+          automaticReplies: false, voiceAgentId: null, voiceAgentName: null, voiceRevision: null })
       } else throw error('Unsupported operation.', 404)
       number.revision += 1
       return { id }

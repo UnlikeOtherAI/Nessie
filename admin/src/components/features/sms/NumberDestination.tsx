@@ -5,6 +5,7 @@ import { useAuthSession } from '../../../providers/AuthSessionProvider'
 import { useAgents } from '../../../facades/agents/hooks'
 import { useSmsAction, useSmsAgentCandidates } from '../../../facades/sms/hooks'
 import { smsErrorMessage } from '../../../facades/sms/error-message'
+import type { SmsErrorDetail } from '../../../facades/sms/error-message'
 import type { SmsNumber } from '../../../facades/sms/contracts'
 import { CommsIcon } from '../../../navigation/nav-items'
 import { AgentAvatar } from '../../shared/AgentAvatar'
@@ -20,7 +21,8 @@ const DestinationChoice = ({ title, description, selectedId, selectedLabel, none
   title: string; description: string; selectedId: string | null; selectedLabel: string | null
   noneLabel: string; choices: Array<{ id: string; name: string }>
   face: (id: string | null) => ReactNode
-  canManage: boolean; disabled: boolean; pending: boolean; error: string | null
+  canManage: boolean; disabled: boolean; pending: boolean
+  error: string | SmsErrorDetail | null | undefined
   onChoose: (agentId: string | null) => void
 }) => {
   const menu = useContextMenu()
@@ -84,7 +86,7 @@ export const NumberDestination = ({ number }: { number: SmsNumber }) => {
       <DestinationChoice title={t('voiceDestination')} description={t('voiceDestinationExplanation')}
         selectedId={number.voiceAgentId} selectedLabel={number.voiceAgentName} noneLabel={t('voiceNoAgent')}
         choices={choices} face={face} canManage={number.canManage}
-        disabled={number.voiceCapable === false} pending={voiceAction.isPending}
+        disabled={number.voiceCapable === false && !number.voiceAgentId} pending={voiceAction.isPending}
         error={voiceAction.error ? smsErrorMessage(voiceAction.error) : null} onChoose={chooseVoice} />
     </>}</SmsQuery>}</SmsQuery>
   </>
