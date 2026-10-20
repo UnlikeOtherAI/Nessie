@@ -29,6 +29,33 @@ try {
     assert.equal(await setup.getAttribute('href'), 'https://app.nessie.works/admin/site-agents')
     const target = await setup.boundingBox()
     assert.ok(target && target.height >= 44 && target.width >= 44, 'setup doorway needs a 44px target')
+    const label = await setup.evaluate((element) => {
+      const canvas = document.createElement('canvas')
+      canvas.width = canvas.height = 1
+      const context = canvas.getContext('2d', { willReadFrequently: true })
+      const rgba = (color) => {
+        context.clearRect(0, 0, 1, 1)
+        context.fillStyle = color
+        context.fillRect(0, 0, 1, 1)
+        return [...context.getImageData(0, 0, 1, 1).data].map((channel) => channel / 255)
+      }
+      const style = getComputedStyle(element)
+      const foreground = rgba(style.webkitTextFillColor || style.color)
+      const background = rgba(style.backgroundColor)
+      let opacity = 1
+      for (let node = element; node; node = node.parentElement) opacity *= Number(getComputedStyle(node).opacity)
+      const luminance = (channels) => channels.slice(0, 3).map((value) =>
+        value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4)
+        .reduce((sum, value, index) => sum + value * [0.2126, 0.7152, 0.0722][index], 0)
+      const text = foreground.map((channel, index) => index < 3
+        ? channel * foreground[3] + background[index] * (1 - foreground[3]) : channel)
+      const light = [luminance(text), luminance(background)].sort((a, b) => b - a)
+      return { opacity: opacity * foreground[3], backgroundAlpha: background[3],
+        contrast: (light[0] + 0.05) / (light[1] + 0.05) }
+    })
+    assert.ok(label.opacity >= 0.99 && label.backgroundAlpha >= 0.99,
+      `Setup label must render without transparency: ${JSON.stringify(label)}`)
+    assert.ok(label.contrast >= 4.5, `Setup label contrast must meet 4.5:1: ${JSON.stringify(label)}`)
     const rejectCookies = page.getByRole('button', { name: /reject non-essential/i })
     if (await rejectCookies.isVisible()) await rejectCookies.click()
     if (errors.length) throw new Error(errors.join('\n'))
