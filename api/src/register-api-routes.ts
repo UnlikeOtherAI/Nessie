@@ -1,4 +1,5 @@
 import { registerGoalRoutes } from './routes/goals.js'
+import { registerSiteAgentPilotRoutes } from './routes/site-agent-pilot.js'
 import { registerPlatformSkillRoutes } from './routes/platform-skills.js'
 import { registerAgentSkillRoutes } from './routes/agent-skills.js'
 import { registerPlatformSkillImportRoutes } from './routes/platform-skill-import.js'
@@ -201,6 +202,7 @@ export const registerApiRoutes = (
   )
 
   registerHealthRoutes(app, deps)
+  registerSiteAgentPilotRoutes(app, deps)
   registerHomepageRegionRoutes(app, deps.landingOrigins)
   registerAuthRoutes(app, deps)
   registerChannelRoutes(app, deps)

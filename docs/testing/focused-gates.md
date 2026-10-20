@@ -8,6 +8,18 @@ before verifying; the general rules (Turbo only, `DATABASE_URL` exported, UI
 suites never in CI, Playwright headless) are in
 [the testing standard](../standards/testing.md) and `AGENTS.md`.
 
+## Site agent pilot
+
+`test:site-agents` through Turbo on `@nessie/api` and `@nessie/team-admin`,
+with an exclusive migrated `DATABASE_URL`, covers draft ownership, exact
+selected-team paid attribution, first-party origin and session admission,
+page replay fences, bounded rounds, teacher revocation and atomic reviewed
+procedure publication. Its UOA, Ledger and Jev responses are synthetic; it
+does not prove a live charge or a real privacy classification. See
+[Site Agent Toolbox](../site-agent-toolbox.md) and
+[procedure privacy](site-agent-procedure-privacy.md). The shared schemas,
+configuration and browser packages use their ordinary focused package gates.
+
 When you add a gate, add it here under its area, not to `AGENTS.md`. The
 browser suites these entries name are catalogued in
 [browser-suites.md](browser-suites.md).
