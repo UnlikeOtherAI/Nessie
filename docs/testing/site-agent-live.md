@@ -60,8 +60,13 @@ After admission it opens a new, unsaved site-agent form. The real agent must fir
 inspect the page, then fill its Product name field with a generic test value. The
 driver checks the visible value and the returned `page_inspect`/`page_fill` action
 names, captures the test field, and clears it through the normal control. During
-this phase a browser network guard blocks unrelated API writes; normal auth and
-the installation's page/chat/procedure endpoints remain live. It never submits
+this phase a browser network guard blocks unrelated API writes; exact POSTs for
+normal auth, the installation's page/chat/procedure endpoints, and the shell's
+presence and push-surface heartbeats remain live. Heartbeats are recorded only
+as counts in two fixed categories. Activity WebSocket/SSE traffic is read-only;
+preference changes, read acknowledgements and business writes stay blocked.
+The matching installation row opens through its actual trailing **Open Nessie Help**
+button, which uses the existing row navigation handler. It never submits
 the draft. A second turn asks for generic preparation steps, then the driver uses
 **Save procedure** and waits for the actual reviewed publication result.
 
@@ -82,9 +87,12 @@ stored sanitized procedure and Jev outcomes. The script cannot establish privacy
 accuracy from a saved status or claim commercial subscription/trial activation.
 Record that readback separately without copying private model inputs into logs.
 
-The loopback boundary has focused, credential-free tests:
-`node --test scripts/site-agent-live/intake.test.mjs`. They cover structural
-app binding, Host/Origin refusal, one-use admission, no-store and timeout. They
+The loopback and request boundaries have focused, credential-free tests:
+`node --test scripts/site-agent-live/intake.test.mjs scripts/site-agent-live/requests.test.mjs`.
+They cover structural app binding, Host/Origin refusal, one-use admission,
+no-store, timeout, exact background POST/method admission and business-write
+refusal. Receipt tests make auth body/header access and complete response-header
+access fail; only a site-agent response's individual `x-request-id` header may be read. They
 do not establish live UOA, billing or model behavior. The broader controlled
 [pilot](site-agent-pilot.md), [SDK](site-agent-embed-sdk.md) and
 [privacy](site-agent-procedure-privacy.md) journeys remain separate proof tiers.
