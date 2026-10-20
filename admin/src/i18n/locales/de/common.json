@@ -373,6 +373,19 @@
     "message": "Nachricht",
     "stop": "Stoppen",
     "send": "Senden",
-    "noHelp": "Für diese Seite gibt es noch keine schriftliche Hilfe. Wähle Chat, um Hilfe zu erhalten."
+    "noHelp": "Für diese Seite gibt es noch keine schriftliche Hilfe. Wähle Chat, um Hilfe zu erhalten.",
+    "connectTitle": "Nessie-Chat verbinden",
+    "teamBilling": "Wähle das Team, das die KI-Nutzung dieses Chats bezahlt.",
+    "team": "Team",
+    "continue": "Weiter",
+    "signInFailed": "Anmeldung oder Verbindung fehlgeschlagen. Versuche es in einem neuen Fenster erneut.",
+    "changeTeam": "Team wechseln",
+    "payingTeam": "{{team}} bezahlt die KI-Nutzung.",
+    "signInExplanation": "Melde dich mit UnlikeOtherAI an, um das KI-Guthaben deines Teams zu nutzen. Die Anmeldung öffnet sich in einem eigenen Fenster.",
+    "signingIn": "Anmeldung läuft…",
+    "signIn": "Anmelden",
+    "connectionRefused": "Diese Website ist für diesen Agenten nicht freigegeben oder der Zugriff wurde beendet.",
+    "connecting": "Verbindung mit dieser Seite wird hergestellt…",
+    "procedurePublished": "Anleitung des Website-Agenten veröffentlicht"
   }
 }

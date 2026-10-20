@@ -19,9 +19,10 @@ import { getBaseUrl } from './api-client'
 // the Vite-resolved API base URL. React Native would inject its own storage.
 // `typeof window` keeps the module importable from Node tests, which fall
 // back to a process-lifetime store.
-const storage: PkceStorage = typeof window === 'undefined'
-  ? createMemoryPkceStorage()
-  : window.sessionStorage
+const storage: PkceStorage = (() => {
+  try { return typeof window === 'undefined' ? createMemoryPkceStorage() : window.sessionStorage }
+  catch { return createMemoryPkceStorage() }
+})()
 
 export const completedExternalAuthCallbackCache =
   createCompletedExternalAuthCallbackCache(storage)
