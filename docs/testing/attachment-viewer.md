@@ -34,6 +34,10 @@ shells. `attachment-preview-kind.test.ts` covers safe file classification in the
 ordinary admin unit suite. Existing `test:e2e:mail-reader` covers provider-owned
 file paths through the same header Download action.
 
+The focused admin `test:chat-attachments` Turbo gate checks safe preview
+classification and bounded streaming. Local-only `test:ui:chat-attachments`
+checks existing transfer controls and authenticated preview lifetimes.
+
 The fixture also mounts the real `ChannelMessageRow` with API-loaded attachments.
 At touch tablet and phone widths, tapping its file opens only the viewer; tapping
 its text still reveals Reply and emoji reaction actions. Opening a file while

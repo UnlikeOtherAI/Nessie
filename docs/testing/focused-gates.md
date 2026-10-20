@@ -282,6 +282,8 @@ Rebuild the worker after this gate; see [file storage](../standards/file-storage
 Received chat, mail and Clients file pills share the local headless
 `@nessie/admin test:e2e:attachment-viewer` journey for touch activation, inert
 text/code, PDF zoom/pages and header downloads; see [received file viewers](attachment-viewer.md).
+Admin preview units use `test:chat-attachments`; existing transfer controls and
+preview lifetimes use local-only `test:ui:chat-attachments` through Turbo.
 
 `@nessie/admin` uses `test:chat-virtualization` through Turbo for stable row and
 scroll ownership contracts. Run the local-only `test:ui:chat-virtualization` and
