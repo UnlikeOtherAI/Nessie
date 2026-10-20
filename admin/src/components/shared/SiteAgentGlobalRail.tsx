@@ -26,7 +26,11 @@ export const SiteAgentGlobalRail = ({ children }: { children: ReactNode }) => {
   useSyncExternalStore(store?.subscribe ?? NEVER_CHANGES, store?.getSnapshot ?? ZERO, ZERO)
   const page = store?.rail(path)
   const open = Boolean(drawer?.enabled && (page?.open ?? drawer.fallbackOpen))
-  const close = () => { if (page) page.close(); else drawer?.closeFallback() }
+  const close = () => {
+    drawer?.suspend?.()
+    if (page) page.close()
+    else drawer?.closeFallback()
+  }
   const overlay = useOverlay({ id: 'site-agent-global-rail', kind: 'sheet', side: 'right',
     label: t('helpRail.hide'), open: open && !wide, onClose: close })
   useLayoutEffect(() => {

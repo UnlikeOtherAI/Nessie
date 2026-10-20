@@ -38,13 +38,16 @@ export const SiteAgentHostProvider = ({ children }: { children: ReactNode }) => 
   latest.current = { location, navigation, wide, setMode }
   const currentRail = useCallback(() => store.rail(latest.current.location.pathname), [store])
   const show = useCallback((next: SiteAgentMode) => {
+    handle.current?.open()
     latest.current.setMode(next)
     const rail = currentRail()
     if (rail) rail.show()
     else setFallbackOpen(true)
   }, [currentRail])
   const registerRail = useCallback((id: string, rail: SiteAgentRail) => {
-    return store.registerRail(id, rail)
+    const dispose = store.registerRail(id, rail)
+    if (rail.open) handle.current?.open()
+    return dispose
   }, [store])
   useLayoutEffect(() => {
     if (!enabled || !config?.installationPublicId) return
@@ -55,6 +58,12 @@ export const SiteAgentHostProvider = ({ children }: { children: ReactNode }) => 
       routeTemplate: () => siteAgentRouteTemplate(latest.current.location.pathname),
       roots: () => isCurrentTeamContent(content) ? siteAgentPageRoots(document) : [], showHelp: show,
       back: () => latest.current.navigation?.performBack(),
+      onState: (state) => {
+        if (state !== 'closed') return
+        const rail = currentRail()
+        if (rail) rail.close()
+        else setFallbackOpen(false)
+      },
       beforeAction: async () => {
         const rail = currentRail()
         if (rail && !rail.wide) rail.close()
@@ -72,7 +81,7 @@ export const SiteAgentHostProvider = ({ children }: { children: ReactNode }) => 
   }, [config?.apiOrigin, config?.installationPublicId, content, currentRail, enabled, mount, show])
   useLayoutEffect(() => { handle.current?.notifyRoute() }, [location.pathname, location.search])
   const value = { enabled, mode, setMode, show, fallbackOpen, closeFallback: () => setFallbackOpen(false),
-    registerRail, mount, globalRail: true, railStore: store }
+    registerRail, mount, suspend: () => handle.current?.close(), globalRail: true, railStore: store }
   return <SiteAgentDrawerContext.Provider value={value}>
     {children}
   </SiteAgentDrawerContext.Provider>
