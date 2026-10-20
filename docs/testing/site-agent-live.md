@@ -152,8 +152,13 @@ The external directory receives `receipts.json` and cropped or masked screenshot
 Receipts contain finite stage/status values, response HTTP statuses, UUID request
 and observation references when supplied, closed action names and saved/refused
 results. They omit credentials, request bodies, prompts, replies, candidates,
-page text and full network URLs. Screenshots show the test-owned heading/field,
-save confirmation and chat controls with transcript and candidate masked. Failure
+page text and full network URLs.
+
+Billing GET diagnostics retain only status, request reference and a closed error
+code so a failed baseline can be distinguished from a projection failure without
+exporting profile, balance or payment details.
+Screenshots show the test-owned heading/field, save confirmation and chat controls
+with transcript and candidate masked. Failure
 output omits exception messages because Playwright can include private arguments.
 
 `live_ui_complete` means the ordinary saved UI path passed, the visible action
@@ -188,7 +193,8 @@ The loopback and request boundaries have focused, credential-free tests:
 They cover structural app binding, Host/Origin refusal, one-use admission,
 no-store, timeout, exact background POST/method admission and business-write
 refusal. Receipt tests make auth body/header access and complete response-header
-access fail; only a site-agent response's individual `x-request-id` header may be read.
+access fail; only reviewed site-agent and billing responses' individual
+`x-request-id` headers may be read.
 Controlled-candidate tests preserve the complete lease/page hash and enforce one
 matching POST; billing tests retain debit evidence without profile/payment data
 and refuse scope drift. They
