@@ -1,8 +1,10 @@
 # Site Agent Toolbox integration map
 
-Status: draft setup only, 17 October 2026. The browser connection, execution
-tools, specialist conversation, UOA activation and trial are **not live**. A
-saved draft creates no billable subscription and does not consume a trial.
+Status: first-party current-page pilot, 20 October 2026. The Nessie Help drawer
+can use selected-team inference and reviewed product procedures when the
+deployment enables its pilot. External site connections, commercial activation
+and trials remain unavailable. A saved draft creates no billable subscription
+and does not consume a trial.
 
 ## Product boundary
 
@@ -33,13 +35,76 @@ admin-only chat doorway in this same surface; no such chat is active yet.
 | Billing and inference | UOA recurring add-ons, UOA credits and Ledger | UOA must own per-resource subscription, trial, invoice and proration authority |
 | Public product site | `web/` page registry | `/site-agents` in the existing public site |
 
-The private `@nessie/site-agent-browser` package is an unconnected contract
-prototype. It has no model client and no general JavaScript evaluation. Its
+The private `@nessie/site-agent-browser` package includes the restricted page
+driver. Its external WebSocket connection remains a contract prototype, without
+a ticket issuer or gateway. It has no model client or general JavaScript evaluation. Its
 inspect/click/fill outcomes say observed or dispatched, never that a business
 effect committed. There is no ticket issuer or gateway to authenticate it yet,
 so no installable snippet is offered in Admin.
 
-## Billing contract needed before activation
+## Nessie's first-party current-page pilot
+
+The existing right-hand Help drawer owns the pilot's Help/Chat doorway. The
+deployment chooses one existing installation through
+`NESSIE_SITE_AGENT_PILOT_INSTALLATION_ID`. Its exact `frontendOrigin` must
+match the configured canonical admin origin (`NESSIE_ADMIN_ORIGIN`, otherwise
+`NESSIE_ADMIN_PUBLIC_URL` or `ADMIN_ORIGIN`; local mode may use its resolved
+worktree admin origin). Request headers cannot choose an installation or origin.
+Production Compose already forwards its host-only `.env` through the API's
+`env_file`; setting that variable there and restarting the API enables the
+pilot after migrations. Leaving it unset disables the pilot.
+
+The installation's team owns its actual agent and published generic procedures.
+Its private instructions, agent knowledge, memories, conversations and connected
+tools are never read by this surface. The source installation can remain a draft:
+the pilot does not activate a commercial subscription, trial or external bridge.
+
+Each consumer uses their ordinary Nessie session. The selected local team must
+bind exactly to the captured UOA organisation and team, including the team's own
+organisation binding. A fresh UOA role/team read, active local session and signed
+`ai.invoke` delegation admit each turn; sharing an SSO issuer alone grants
+neither membership nor financial authority. Chat, Jev and anonymization carry
+that consumer's exact organisation/team/person provenance through the existing
+Ledger client. UOA remains the only payer, credit and tariff authority. A missing
+signer, direct provider, unbound team, revoked session or unavailable authority
+fails closed. No payer id, local billing balance or copied identity store exists.
+
+`GET /api/site-agent/pilot` returns availability and teaching permission.
+`POST /api/site-agent/page` retires the previous page observation on navigation.
+`POST /api/site-agent/chat` accepts one bounded current-page snapshot, current-page
+conversation and tool result; it returns one JSON answer and at most one closed
+page action. The server validates registered route templates and allowed action
+arguments. The browser executes only currently registered WebMCP tools with the
+matching page epoch. There is no general server API, document, search, JavaScript
+or worker tool catalogue. Sixty turns/reviews per session and installation share
+a ten-minute server quota. Successful dispatch is never reported as proof that
+a business change committed.
+
+Only the installation team's currently entitled UOA organisation owner/admin
+can publish teaching from Chat. A model may propose a generic procedure; the
+person deliberately saves it. `POST /api/site-agent/procedures` requires the
+original snapshot and observation id. The server verifies its digest, exact
+person/team/session/token epoch and expiry, checks the operational budget, then
+asks Jev to review the complete candidate and bounded ephemeral page evidence.
+Private or uncertain output needs a separate anonymization call and a fresh Jev
+review. Refusal, outage or ambiguity saves nothing. Session/role and page fences
+are checked again before an atomic publication and content-free audit event.
+
+Only approved generic text and its approved static route template reach
+`SiteAgentProcedure`. That explicit publication makes the procedure readable by
+other consumers of this configured product; it grants no access to its owner's
+team data. The page fence stores a digest, route template, tool names, opaque
+scope references and quota only. No raw page, candidate, tool result or transcript
+is persisted by the pilot. On navigation, the browser clears page-specific
+conversation and refuses responses and save attempts from an earlier epoch.
+
+Live verification additionally requires the existing Ledger base URL/app bearer,
+UOA config signing key id/private key, UOA client secret/domain/config URL and
+an active linked human session in the source team. Jev uses Ledger's existing
+`vercel/evaluate` route. The focused synthetic gate proves contract and database
+behavior; it is not evidence of a real UOA charge or Jev classification.
+
+## Billing contract needed before external activation
 
 The current UOA recurring-add-on V1 contract identifies an offer and a
 subscription; it cannot identify an individual site installation or enforce a
@@ -63,7 +128,7 @@ resource entitlement at dispatch, not infer it from a local `active` flag.
   one-use connection tickets, origin validation, lease fencing and revocation.
 - A broker that journals writes, limits frames and queues, and routes only to
   the authorized installation agent; independent result verification.
-- WebMCP provider, bounded semantic observer, component adapters and the five
+- External WebMCP provider conformance, component adapters and the five
   framework fixture suite. The current browser package is not a conformance
   implementation or a measured performance result.
 - A team specialist with admin-only conversation placement and tested

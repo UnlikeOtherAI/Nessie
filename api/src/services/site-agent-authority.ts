@@ -1,0 +1,81 @@
+import type { PrismaClient } from '@prisma/client'
+import { isAdminRole, type AuthorizedActionContext } from '@nessie/schemas'
+import {
+  attributionFromActorContext, completeLedgerAttribution,
+  type LedgerIdentityService,
+} from '@nessie/runtime'
+
+import type { SiteAgentPilotConfig } from './site-agent-pilot-config.js'
+import { authorizeUoaRequest } from './uoa-request-authorization.js'
+import { hasActiveUserSession } from './refresh-session-management.js'
+import { isAuthSessionRevoked } from './auth-session-registry.js'
+
+export type SiteAgentErrorCode = 'SITE_AGENT_UNAVAILABLE' | 'SITE_AGENT_SCOPE_REQUIRED'
+  | 'SITE_AGENT_TEACHER_REQUIRED' | 'SITE_AGENT_PAGE_CHANGED' | 'SITE_AGENT_RATE_LIMIT'
+  | 'SITE_AGENT_MODEL_INVALID' | 'SITE_AGENT_ROUTE_UNSUPPORTED'
+export class SiteAgentError extends Error {
+  constructor(public readonly code: SiteAgentErrorCode, message: string) { super(message) }
+}
+export const siteAgentUsage = (actor: AuthorizedActionContext, agentId: string) => completeLedgerAttribution(
+  attributionFromActorContext(actor, { systemComponent: 'site-agent-pilot', agentId }),
+)
+
+export const requireSiteAgentScope = (actor: AuthorizedActionContext) => {
+  const { teamId } = actor.tenant
+  const { sessionId, uoaIdentity } = actor.actionContext
+  if (actor.actor.actorType !== 'user' || !teamId || !sessionId || !uoaIdentity
+    || uoaIdentity.tokenVersion === null || actor.actionContext.agentCredentialId
+    || actor.actionContext.billingOrigin || (actor.actionContext.effectiveUserId
+      && actor.actionContext.effectiveUserId !== actor.actor.actorId)) {
+    throw new SiteAgentError('SITE_AGENT_SCOPE_REQUIRED', 'Sign in to a linked team to use the site agent.')
+  }
+  return { organizationId: actor.tenant.organizationId, teamId, userId: actor.actor.actorId,
+    sessionId, tokenVersion: uoaIdentity.tokenVersion }
+}
+
+export const loadSiteAgentAuthority = async (input: {
+  prisma: PrismaClient; actor: AuthorizedActionContext; pilot: SiteAgentPilotConfig | null
+  ledgerIdentity: LedgerIdentityService | null; ledgerRouted: boolean
+  authorize?: typeof authorizeUoaRequest
+}) => {
+  const { prisma, actor, pilot, ledgerIdentity } = input
+  const scope = requireSiteAgentScope(actor)
+  if (!pilot || !ledgerIdentity || !input.ledgerRouted) {
+    throw new SiteAgentError('SITE_AGENT_UNAVAILABLE', 'Team-billed site assistance is unavailable.')
+  }
+  if (!(await hasActiveUserSession(prisma, scope.userId, scope.sessionId))
+    || await isAuthSessionRevoked(prisma, scope.sessionId)) {
+    throw new SiteAgentError('SITE_AGENT_SCOPE_REQUIRED', 'This sign-in session has ended.')
+  }
+  const [installation, team] = await Promise.all([
+    prisma.siteAgentInstallation.findFirst({ where: {
+      id: pilot.installationId, frontendOrigin: pilot.origin, deletedAt: null,
+      state: 'draft', agent: { deletedAt: null },
+    }, select: { id: true, organizationId: true, teamId: true, agentId: true } }),
+    prisma.team.findFirst({ where: { id: scope.teamId, systemManaged: false,
+      project: { organizationId: scope.organizationId } },
+    select: { externalTeamId: true, externalOrgId: true, project: { select: { organization: {
+      select: { externalOrgId: true },
+    } } } } }),
+  ])
+  const identity = actor.actionContext.uoaIdentity!
+  if (!installation || !team?.externalTeamId || !team.project.organization.externalOrgId
+    || team.externalTeamId !== identity.teamId
+    || team.externalOrgId !== identity.organizationId
+    || team.project.organization.externalOrgId !== identity.organizationId) {
+    throw new SiteAgentError('SITE_AGENT_SCOPE_REQUIRED', 'The selected team is no longer available.')
+  }
+  const live = await (input.authorize ?? authorizeUoaRequest)(identity.organizationId, identity)
+  if (live.status === 'unavailable') {
+    throw new SiteAgentError('SITE_AGENT_UNAVAILABLE', 'Team access could not be verified. Please retry.')
+  }
+  if (live.status !== 'allowed' || !live.externalTeamIds?.includes(identity.teamId)) {
+    throw new SiteAgentError('SITE_AGENT_SCOPE_REQUIRED', 'The selected team is no longer available.')
+  }
+  const usage = siteAgentUsage(actor, installation.agentId)
+  // UOA re-resolves this exact human/team; sharing its issuer grants no spend authority.
+  await ledgerIdentity.requestHeaders(usage, { requireUoaIdentity: true })
+  const canTeach = installation.organizationId === scope.organizationId
+    && installation.teamId === scope.teamId && isAdminRole(live.role)
+  return { installation, scope, usage, canTeach }
+}

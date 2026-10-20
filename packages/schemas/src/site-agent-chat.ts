@@ -24,6 +24,7 @@ export const SiteAgentActionSchema = z.discriminatedUnion('name', [
   z.object({ name: z.literal('page_back'), arguments: z.object({}).strict() }).strict(),
 ])
 export const SiteAgentPageSchema = z.object({
+  instanceId: z.string().uuid(),
   epoch: z.string().uuid(),
   routeTemplate: z.string().min(1).max(255).regex(/^\/[^?#]*$/),
   title: z.string().max(200),
@@ -46,13 +47,16 @@ export const SiteAgentChatInputSchema = z.object({
 }).strict()
 export const SiteAgentModelAnswerSchema = z.object({
   reply: z.string().max(8_000), action: SiteAgentActionSchema.optional(),
+  procedureCandidate: z.string().min(1).max(4_000).optional(),
 }).strict()
 export const SiteAgentChatResponseSchema = SiteAgentModelAnswerSchema.extend({
-  pageEpoch: z.string().uuid(), observationId: z.string().uuid(), canTeach: z.boolean(),
+  pageEpoch: z.string().uuid(), pageInstanceId: z.string().uuid(),
+  observationId: z.string().uuid(), canTeach: z.boolean(),
 })
 export const SiteAgentPilotSchema = z.object({ enabled: z.boolean(), canTeach: z.boolean() }).strict()
 export const SiteAgentProcedureInputSchema = z.object({
   observationId: z.string().uuid(), pageEpoch: z.string().uuid(), candidate: z.string().min(1).max(4_000),
+  page: SiteAgentPageSchema,
 }).strict()
 export type SiteAgentChatInput = z.infer<typeof SiteAgentChatInputSchema>
 export type SiteAgentChatResponse = z.infer<typeof SiteAgentChatResponseSchema>
