@@ -109,6 +109,10 @@ test('current-page evidence is required, complete and ephemeral, including priva
   assert.deepEqual(await reviewSiteAgentProcedure(absent.deps, missing),
     { status: 'refused', reason: 'invalid_input' })
   assert.equal(absent.decisions.length, 0)
+  const blank = input()
+  blank.page.evidence.text = '   '
+  assert.deepEqual(await reviewSiteAgentProcedure(absent.deps, blank),
+    { status: 'refused', reason: 'invalid_input' })
 
   const original = input('Use the customer-specific task button Moonlit Otter.')
   original.page.evidence.title = 'Private project Moonlit Otter'
@@ -120,6 +124,17 @@ test('current-page evidence is required, complete and ephemeral, including priva
   assert.equal(JSON.stringify(result).includes('Moonlit Otter'), false)
   assert.equal(Object.hasOwn(result, 'page'), false)
   assert.equal(Object.hasOwn(result, 'evidence'), false)
+})
+
+test('rewriting the text cannot substitute a route template or clear a private route', async () => {
+  const original = input('Open the task form.')
+  original.page.routeTemplate = '/private-customer-Moonlit-Otter/tasks'
+  const f = fixture([answer('private'), answer('private')])
+  assert.deepEqual(await reviewSiteAgentProcedure(f.deps, original),
+    { status: 'refused', reason: 'privacy_not_cleared' })
+  for (const request of f.decisions) {
+    assert.equal((request.state.procedure as { routeTemplate: string }).routeTemplate, original.page.routeTemplate)
+  }
 })
 
 test('unsafe, private, uncertain and low-confidence rewrites never publish; no repeated rewriting loop', async () => {
@@ -204,6 +219,15 @@ test('unavailable and late review/anonymization results never authorize a save o
   g.deps.modelClient.chatResult = () => new Promise(() => {})
   assert.deepEqual(await reviewSiteAgentProcedure({ ...g.deps, timeoutMs: 1 }, input()),
     { status: 'refused', reason: 'anonymization_unavailable' })
+  const h = fixture([answer('private'), answer()])
+  const evaluate = h.deps.decisionClient.evaluate
+  h.deps.decisionClient.evaluate = async (request) => {
+    if (h.decisions.length === 1) throw new Error('private re-review diagnostic')
+    return evaluate(request)
+  }
+  assert.deepEqual(await reviewSiteAgentProcedure(h.deps, input()),
+    { status: 'refused', reason: 'review_unavailable' })
+  assert.equal(h.generations.length, 1)
 })
 
 test('input mutation while Jev waits cannot substitute unreviewed text, route, epoch or billing scope', async () => {
