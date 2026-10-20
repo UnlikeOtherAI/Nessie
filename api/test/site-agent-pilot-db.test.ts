@@ -244,6 +244,19 @@ dbTest('page fences bind session, team and token epoch and enforce a server roun
     } }, data: { turns: 60 } })
     await assert.rejects(answerSiteAgent(f.deps, actor, input), { code: 'SITE_AGENT_RATE_LIMIT' })
     assert.equal(f.modelCalls.length, 0)
+    for (let index = 0; index < 15; index++) {
+      await recordSiteAgentPage(f.prisma, { installationId: f.installation.id, scope: authority.scope,
+        page: { ...input.page, instanceId: randomUUID() } })
+    }
+    await assert.rejects(recordSiteAgentPage(f.prisma, { installationId: f.installation.id,
+      scope: authority.scope, page: { ...input.page, instanceId: randomUUID() } }), { code: 'SITE_AGENT_RATE_LIMIT' })
+    await f.prisma.siteAgentPageObservation.update({ where: { id: row.id },
+      data: { expiresAt: new Date(Date.now() - 1_000) } })
+    await recordSiteAgentPage(f.prisma, { installationId: f.installation.id, scope: authority.scope,
+      page: { ...input.page, instanceId: randomUUID() } })
+    assert.equal(await f.prisma.siteAgentPageObservation.count({ where: {
+      installationId: f.installation.id, sessionId: authority.scope.sessionId,
+    } }), 16)
   } finally { await f.close() }
 })
 

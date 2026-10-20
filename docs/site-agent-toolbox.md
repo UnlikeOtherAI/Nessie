@@ -116,6 +116,9 @@ matching page epoch. There is no general server API, document, search, JavaScrip
 or worker tool catalogue. Sixty turns/reviews per session and installation share
 a ten-minute server quota. Successful dispatch is never reported as proof that
 a business change committed.
+Each session may hold sixteen active document instances; expired own-session
+page leases are pruned before admitting another. Tabs have independent page
+fences while retaining that shared paid-work quota.
 
 Only the installation team's currently entitled UOA organisation owner/admin
 can publish teaching from Chat. A model may propose a generic procedure; the
