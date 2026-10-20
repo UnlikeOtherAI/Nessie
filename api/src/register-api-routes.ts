@@ -118,6 +118,7 @@ import { registerHomepageRegionRoutes } from './routes/homepage-region.js'
 import { registerIntegrationRoutes } from './routes/integrations.js'
 import { registerIterationRoutes } from './routes/iterations.js'
 import { registerKnowledgeBaseRoutes } from './routes/knowledge-base.js'
+import { registerKnowledgeAttachmentSaveRoutes } from './routes/knowledge-attachment-save.js'
 import { registerKnowledgeBaseFileRoutes } from './routes/knowledge-base-files.js'
 import { registerKnowledgeCommentRoutes } from './routes/knowledge-comments.js'
 import { registerKnowledgeDocumentTriggerRoutes } from './routes/knowledge-document-triggers.js'
@@ -388,6 +389,7 @@ export const registerApiRoutes = (
   registerCustomThemeRoutes(app, deps)
   registerLocalInferenceRoutes(app, deps)
   registerKnowledgeBaseRoutes(app, deps, spreadsheetContext)
+  registerKnowledgeAttachmentSaveRoutes(app, deps)
   registerKnowledgeBaseFileRoutes(app, deps)
   registerKnowledgeCommentRoutes(app, deps)
   registerKnowledgeDocumentTriggerRoutes(app, deps)

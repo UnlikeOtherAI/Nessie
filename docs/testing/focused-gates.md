@@ -12,6 +12,17 @@ When you add a gate, add it here under its area, not to `AGENTS.md`. The
 browser suites these entries name are catalogued in
 [browser-suites.md](browser-suites.md).
 
+## Native attachment downloads
+
+The bounded authenticated file-export bridge uses `test:file-download` on
+`@nessie/admin` and `@nessie/mobile` through Turbo with `DATABASE_URL` exported.
+These pure source tests need no dependency build or database reads. They cover
+binary integrity, file metadata, native version support, transfer bounds,
+ordered acknowledgements, OS failures and context retirement during export.
+The [native shell contract](../navigation/native-shell.md#file-export) owns this
+behavior. Native dependency changes also require an Android compile; the
+attachment viewer's separate headless journey verifies its web doorway.
+
 ## MCP endpoint sign-in
 
 The MCP endpoint's OAuth 2.1 authorization server (registration, PKCE code
@@ -254,6 +265,25 @@ See [selected-team recovery](selected-team-admission.md).
 
 Selected-team rendered recovery uses local-only `@nessie/admin test:e2e:selected-team-recovery` (never CI); see the recovery guide above.
 ## Chat transcripts
+
+Saving a chat file to a selected Docs folder uses `test:chat-attachment-docs`
+through Turbo on `@nessie/api` and `@nessie/runtime`, with an exclusive migrated `DATABASE_URL`, UTC
+and the hosted test encryption ring. The local headless
+`@nessie/admin test:e2e:attachment-docs` checks the shared viewer/folder-picker
+flow; see [received file viewers](attachment-viewer.md).
+
+Chat attachment inventories, bounded text reads, PDF extraction and attachment
+privacy use `test:chat-attachments` through Turbo on `@nessie/worker`, with an
+exclusive migrated `DATABASE_URL`, `TZ=UTC` and the hosted test encryption ring.
+It includes a 4,000-line pasted file, Unicode ranges, stream closure, prompt
+inventories without text/PDF bytes, and real attachment access checks.
+Rebuild the worker after this gate; see [file storage](../standards/file-storage.md).
+
+Received chat, mail and Clients file pills share the local headless
+`@nessie/admin test:e2e:attachment-viewer` journey for touch activation, inert
+text/code, PDF zoom/pages and header downloads; see [received file viewers](attachment-viewer.md).
+Admin preview units use `test:chat-attachments`; existing transfer controls and
+preview lifetimes use local-only `test:ui:chat-attachments` through Turbo.
 
 `@nessie/admin` uses `test:chat-virtualization` through Turbo for stable row and
 scroll ownership contracts. Run the local-only `test:ui:chat-virtualization` and

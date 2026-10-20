@@ -49,6 +49,31 @@ export type KnowledgeCreationResult = {
   kind: 'created' | 'replayed' | 'conflict'
 }
 
+/** Also used when FileService owns the transaction that stores a file and its initial document version. */
+export const createKnowledgePageWithReceiptInTransaction = async (
+  tx: Prisma.TransactionClient,
+  provider: NativeKnowledgeProvider,
+  actor: AuthorizedActionContext,
+  key: string,
+  body: Record<string, unknown>,
+  input: CreatePageInput,
+  onCreated: (tx: Prisma.TransactionClient, page: KnowledgePageRecord) => Promise<void>,
+): Promise<KnowledgeCreationResult> => {
+  const scope = knowledgeCreationScope(actor, input.spaceId, key)
+  const hashes = knowledgeCreationHashes(body)
+  await lockCreationScope(tx, scope)
+  const existing = await tx.knowledgePageCreationReceipt.findFirst({ where: scope })
+  if (existing) return { receipt: existing, page: null,
+    kind: existing.inputHash === hashes.inputHash ? 'replayed' : 'conflict' }
+  const page = await provider.createPageInTransaction(tx, input)
+  const receipt = await tx.knowledgePageCreationReceipt.create({ data: {
+    ...scope, ...hashes, pageId: page.id, parentPageId: page.parentPageId,
+    createdRevision: page.revision, createdVersionId: page.latestVersion?.id ?? null,
+  } })
+  await onCreated(tx, page)
+  return { receipt, page, kind: 'created' }
+}
+
 /** Receipt, page, initial version and native hooks commit or roll back together. */
 export const createKnowledgePageWithReceipt = async (
   prisma: PrismaClient,
@@ -59,20 +84,9 @@ export const createKnowledgePageWithReceipt = async (
   input: CreatePageInput,
   onCreated: (tx: Prisma.TransactionClient, page: KnowledgePageRecord) => Promise<void>,
 ): Promise<KnowledgeCreationResult> => {
-  const scope = knowledgeCreationScope(actor, input.spaceId, key)
-  const hashes = knowledgeCreationHashes(body)
-  const committed = await prisma.$transaction(async (tx) => {
-    await lockCreationScope(tx, scope)
-    const existing = await tx.knowledgePageCreationReceipt.findFirst({ where: scope })
-    if (existing) return { receipt: existing, kind: existing.inputHash === hashes.inputHash ? 'replayed' : 'conflict' } as const
-    const page = await provider.createPageInTransaction(tx, input)
-    const receipt = await tx.knowledgePageCreationReceipt.create({ data: {
-      ...scope, ...hashes, pageId: page.id, parentPageId: page.parentPageId,
-      createdRevision: page.revision, createdVersionId: page.latestVersion?.id ?? null,
-    } })
-    await onCreated(tx, page)
-    return { receipt, kind: 'created' } as const
-  })
+  const committed = await prisma.$transaction((tx) => createKnowledgePageWithReceiptInTransaction(
+    tx, provider, actor, key, body, input, onCreated,
+  ))
   // Read current state after commit; original receipt fields never become fresh overwrite authority.
   const page = committed.receipt.pageId
     ? await provider.getPage(actor.tenant.organizationId, committed.receipt.pageId) : null

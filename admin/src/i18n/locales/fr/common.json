@@ -132,7 +132,17 @@
     "download": "Télécharger",
     "closePreview": "Fermer l’aperçu",
     "downloadNamed": "Télécharger {{name}}",
-    "downloadFailed": "Impossible de télécharger ce fichier. Réessayez."
+    "downloadFailed": "Impossible de télécharger ce fichier. Réessayez.",
+    "previewUnsupported": "Aucun aperçu disponible pour ce fichier. Téléchargez-le pour l’ouvrir dans une autre application.",
+    "downloadUnsupported": "Mettez Nessie à jour pour télécharger des fichiers dans l’application, ou ouvrez Nessie dans votre navigateur.",
+    "downloadTooLarge": "Ce fichier est trop volumineux pour être téléchargé dans l’application (64 Mio maximum). Ouvrez Nessie dans votre navigateur pour le télécharger.",
+    "saveToDocs": "Enregistrer dans Documents",
+    "savedToDocs": "Enregistré dans Documents",
+    "chooseDocsFolder": "Choisir un dossier dans Documents",
+    "noWritableDocsFolders": "Aucun dossier ne permet l’enregistrement.",
+    "docsFoldersFailed": "Impossible de charger les dossiers.",
+    "saveToDocsFailed": "Impossible d’enregistrer ce fichier. Réessayez.",
+    "saveHere": "Enregistrer ici"
   },
   "open": "Ouvrir",
   "visibility": {
@@ -144,7 +154,10 @@
     "previewFailed": "Impossible de prévisualiser ce PDF. Téléchargez-le pour l’ouvrir dans une autre application.",
     "loading": "Chargement du PDF…",
     "namedPage": "{{title}}, page {{page}}",
-    "retry": "Réessayer l’aperçu"
+    "retry": "Réessayer l’aperçu",
+    "zoomIn": "Zoom avant",
+    "zoomOut": "Zoom arrière",
+    "fitWidth": "Ajuster à la largeur"
   },
   "screenshot": {
     "singular": "Capture d’écran",

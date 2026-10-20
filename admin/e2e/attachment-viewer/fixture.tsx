@@ -1,0 +1,77 @@
+import { createRoot } from 'react-dom/client'
+import { useState } from 'react'
+import { BrowserRouter } from 'react-router-dom'
+import { ApiClientProvider, createApiClient } from '@nessie/client-core'
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { AttachmentRecordSchema } from '@nessie/schemas'
+import { MessageAttachments } from '../../src/components/shared/MessageAttachments'
+import { EmailMessageAttachments } from '../../src/components/features/mailbox/EmailMessageAttachments'
+import { useAttachmentViewer } from '../../src/components/shared/AttachmentViewer'
+import { ChannelMessageRow } from '../../src/components/features/channels/ChannelMessageRow'
+import type { ThreadMessageRecord } from '../../src/lib/api-client'
+import { AuthSessionContext, type AuthSessionContextValue } from '../../src/providers/auth-session-context'
+import { ToastProvider } from '../../src/providers/ToastProvider'
+import { LocalBackProvider } from '../../src/navigation/LocalBackContext'
+import { activateTeamContent } from '../../src/lib/team-content-context'
+import { initializeLocalization } from '../../src/i18n/i18n'
+import '../../src/styles.css'
+
+const files = [
+  ['pasted-source.txt', 'text/plain'],
+  ['settings.json', 'application/json'],
+  ['component.tsx', 'application/octet-stream'],
+  ['report.pdf', 'application/pdf'],
+  ['archive.zip', 'application/zip'],
+].map(([filename, mime], index) => AttachmentRecordSchema.parse({
+  id: `10000000-0000-4000-8000-${String(index + 1).padStart(12, '0')}`,
+  organizationId: '10000000-0000-4000-8000-000000000099', filename, mime,
+  kind: 'file', sizeBytes: '246810', hasThumbnail: false, createdAt: '2026-10-20T12:00:00Z',
+}))
+const token = 'attachment-viewer-fixture'
+const session = { token } as AuthSessionContextValue
+const client = createApiClient({ baseUrl: '', token })
+const queries = new QueryClient({ defaultOptions: { queries: { retry: false } } })
+const rowMessage: ThreadMessageRecord = {
+  id: '10000000-0000-4000-8000-000000000080', threadId: '10000000-0000-4000-8000-000000000081',
+  content: 'Here is the long source file.', role: 'user', userId: 'viewer', attachmentCount: files.length,
+  createdAt: '2026-10-20T12:00:00Z',
+}
+activateTeamContent({ apiOrigin: location.origin, userId: 'viewer', organizationId: 'org', teamId: 'team' })
+
+const Fixture = () => {
+  const { attachmentViewer, openAttachment } = useAttachmentViewer(token)
+  const [activeActions, setActiveActions] = useState<string | null>(null)
+  return (
+    <main className="min-h-screen bg-[color:var(--main)] p-4 text-[color:var(--tx)]">
+      <h1 className="text-xl">Chat files</h1>
+      <section aria-label="Chat files"><MessageAttachments attachments={files} onOpenAttachment={openAttachment} /></section>
+      <h2 className="mt-8 text-lg">Received mail files</h2>
+      <EmailMessageAttachments attachments={files.map((file) => ({ ...file, sizeBytes: Number(file.sizeBytes) }))}
+        onOpen={openAttachment} token={token} />
+      <h2 className="mt-8 text-lg">Message row</h2>
+      <section aria-label="Chat message" className="admin-chat-surface mt-4">
+        <ChannelMessageRow activeActionMessageId={activeActions} agentMap={new Map()}
+          assistantFallbackName="Assistant" editingContent="" editingMessageId={null} getPresence={() => null}
+          isDedicatedAgentConversation={false} isExternalAgentConversation={false} meAvatar={{}}
+          meDisplayName="Viewer" meUserId="viewer" message={rowMessage} onAddReaction={() => undefined}
+          onCancelEdit={() => undefined} onChangeEditingContent={() => undefined} onConfirmDelete={() => undefined}
+          onOpenAttachment={openAttachment} onOpenThread={() => undefined} onStartEdit={() => undefined}
+          onSubmitEdit={() => undefined} personalAssistantPresence={null} renderContent={(text) => text}
+          resolveReactorName={() => 'Viewer'} setActiveActionMessageId={setActiveActions} token={token}
+          updatePending={false} />
+      </section>
+      {attachmentViewer}
+    </main>
+  )
+}
+
+await initializeLocalization()
+createRoot(document.getElementById('root')!).render(
+  <QueryClientProvider client={queries}>
+    <AuthSessionContext.Provider value={session}>
+      <ApiClientProvider client={client}>
+        <BrowserRouter><LocalBackProvider><ToastProvider><Fixture /></ToastProvider></LocalBackProvider></BrowserRouter>
+      </ApiClientProvider>
+    </AuthSessionContext.Provider>
+  </QueryClientProvider>,
+)

@@ -15,6 +15,7 @@ export const PdfPreview = ({ title, url }: { title: string; url: string }) => {
   const [width, setWidth] = useState(0)
   const [renderError, setRenderError] = useState(false)
   const [attempt, setAttempt] = useState(0)
+  const [zoom, setZoom] = useState(1)
 
   useEffect(() => {
     const content = readTeamContentContext()
@@ -23,6 +24,7 @@ export const PdfPreview = ({ title, url }: { title: string; url: string }) => {
     let loadingTask: ReturnType<typeof import('pdfjs-dist').getDocument> | null = null
     setState({ document: null, error: false, loading: true })
     setPageNumber(1)
+    setZoom(1)
     void (async () => {
       try {
         // The authenticated bytes already live at this object URL. Passing
@@ -85,7 +87,7 @@ export const PdfPreview = ({ title, url }: { title: string; url: string }) => {
         const page = await pdf.getPage(pageNumber)
         if (cancelled || !isCurrentTeamContent(content)) return
         const base = page.getViewport({ scale: 1 })
-        const scale = Math.min(2, width / base.width)
+        const scale = Math.min(2, Math.max(1, width - 24) / base.width) * zoom
         const viewport = page.getViewport({ scale })
         const pixelRatio = Math.min(window.devicePixelRatio || 1, 2)
         canvas.width = Math.ceil(viewport.width * pixelRatio)
@@ -109,7 +111,7 @@ export const PdfPreview = ({ title, url }: { title: string; url: string }) => {
       cancelled = true
       task?.cancel()
     }
-  }, [pageNumber, state.document, width])
+  }, [pageNumber, state.document, width, zoom])
 
   return (
     <div className="flex h-full min-h-0 w-full flex-col" ref={containerRef}>
@@ -132,14 +134,22 @@ export const PdfPreview = ({ title, url }: { title: string; url: string }) => {
       ) : null}
       {state.document && !renderError ? (
         <>
-          <div className="min-h-0 flex-1 overflow-auto p-3">
+          <div className="pdf-preview-controls flex shrink-0 flex-wrap items-center justify-center gap-1 border-b border-[color:var(--sep)] p-2 text-sm">
+            <button aria-label={t('pdf.zoomOut')} className="admin-button admin-button-secondary min-h-11 min-w-11"
+              disabled={zoom <= 0.5} onClick={() => setZoom((value) => Math.max(0.5, value - 0.25))} type="button">−</button>
+            <button aria-label={t('pdf.fitWidth')} className="admin-button admin-button-secondary min-h-11 min-w-11"
+              onClick={() => setZoom(1)} type="button">{Math.round(zoom * 100)}%</button>
+            <button aria-label={t('pdf.zoomIn')} className="admin-button admin-button-secondary min-h-11 min-w-11"
+              disabled={zoom >= 3} onClick={() => setZoom((value) => Math.min(3, value + 0.25))} type="button">+</button>
+          </div>
+          <div className="min-h-0 flex-1 overflow-auto overscroll-contain p-3" data-testid="pdf-page-scroll">
             <canvas aria-label={t('pdf.namedPage', { title, page: pageNumber })} className="mx-auto" ref={canvasRef} role="img" />
           </div>
           {state.document.numPages > 1 ? (
-            <div className="flex items-center justify-center gap-3 border-t border-[color:var(--sep)] p-2 text-sm">
-              <button className="admin-button admin-button-secondary admin-button-compact" disabled={pageNumber === 1} onClick={() => setPageNumber((page) => page - 1)} type="button">{t('pagination.previous')}</button>
+            <div className="pdf-preview-controls flex shrink-0 flex-wrap items-center justify-center gap-3 border-t border-[color:var(--sep)] p-2 text-sm">
+              <button className="admin-button admin-button-secondary min-h-11 min-w-11" disabled={pageNumber === 1} onClick={() => setPageNumber((page) => page - 1)} type="button">{t('pagination.previous')}</button>
               <span>{t('pagination.pageOf', { page: pageNumber, total: state.document.numPages })}</span>
-              <button className="admin-button admin-button-secondary admin-button-compact" disabled={pageNumber === state.document.numPages} onClick={() => setPageNumber((page) => page + 1)} type="button">{t('pagination.next')}</button>
+              <button className="admin-button admin-button-secondary min-h-11 min-w-11" disabled={pageNumber === state.document.numPages} onClick={() => setPageNumber((page) => page + 1)} type="button">{t('pagination.next')}</button>
             </div>
           ) : null}
         </>

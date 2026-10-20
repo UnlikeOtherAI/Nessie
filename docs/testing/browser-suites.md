@@ -12,6 +12,10 @@ They run locally on request, never in GitHub Actions; the rules are in
   Every UI change is screenshotted and confirmed rendering before the work is
   considered done — see [`AGENTS.md`](../../AGENTS.md) → "Verification". Do not ask a
   person to check a screen you can open yourself.
+- **Received file previews:** `pnpm --filter @nessie/admin test:e2e:attachment-viewer`
+  covers the shared chat/mail file pill, lazy safe text/code, touch PDF zoom and
+  paging, exact downloads and errors at desktop, tablet and phone widths. See
+  [received file viewers](attachment-viewer.md).
 - **Project usability browser coverage:** run
   `DATABASE_URL=… pnpm --filter @nessie/admin test:e2e:project-usability`.
   This is a manual local suite using its fixed-port lifecycle harness.

@@ -14,6 +14,7 @@ import {
   wrapNativeWebViewScript,
 } from '../lib/native-shell'
 import { isNativeVoiceCallAvailable } from '../../modules/nessie-voice-call'
+import { isNativeFileExportAvailable } from '../lib/native-file-storage'
 import { NATIVE_BACK_FORWARD_GESTURES } from '../lib/webview-back-gesture'
 
 type Props = {
@@ -72,6 +73,7 @@ export const MobileAdminWebView = ({
     platform,
     voiceCall: isNativeVoiceCallAvailable(),
     connectorAuthorizationAcknowledgement: true,
+    fileExport: isNativeFileExportAvailable(),
   }
 
   return (
