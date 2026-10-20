@@ -24,7 +24,8 @@ test('the turn wire accepts only closed page actions and never a requested payer
     ref: 'r1', script: 'anything',
   } }).success, false)
   assert.equal(SiteAgentActionSchema.safeParse({ name: 'help_show', arguments: { mode: 'chat' } }).success, true)
-  assert.equal(SiteAgentChatInputSchema.safeParse({ page: { epoch: randomUUID(), routeTemplate: '/agents',
-    title: 'Agents', text: 'New agent', tools: [] }, messages: [{ role: 'user', content: 'Help' }],
-  payerTeamId: randomUUID() }).success, false)
+  const valid = { page: { instanceId: randomUUID(), epoch: randomUUID(), routeTemplate: '/admin/agents',
+    title: 'Agents', text: 'New agent', tools: [] }, messages: [{ role: 'user', content: 'Help' }] }
+  assert.equal(SiteAgentChatInputSchema.safeParse(valid).success, true)
+  assert.equal(SiteAgentChatInputSchema.safeParse({ ...valid, payerTeamId: randomUUID() }).success, false)
 })

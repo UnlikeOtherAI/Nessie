@@ -6,7 +6,8 @@ import type { AuthorizedActionContext, SiteAgentPage } from '@nessie/schemas'
 import { loadSiteAgentAuthority, SiteAgentError } from './site-agent-authority.js'
 import type { SiteAgentChatDeps } from './site-agent-chat.js'
 import {
-  consumeSiteAgentQuota, lockSiteAgentSession, requireSiteAgentObservation, requireSiteAgentRoute, siteAgentSnapshotHash,
+  consumeSiteAgentQuota, lockSiteAgentSession, requireSiteAgentObservation,
+  requireSiteAgentRoute, siteAgentSnapshotHash,
 } from './site-agent-observations.js'
 import { reviewSiteAgentProcedure } from './site-agent-procedure-review.js'
 import { hasActiveUserSession } from './refresh-session-management.js'

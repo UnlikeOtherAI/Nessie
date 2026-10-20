@@ -10,7 +10,7 @@ import type { RouteDeps } from './types.js'
 const Params = z.object({ publicId: z.string().uuid() }).strict()
 const Bootstrap = z.object({ origin: z.string().min(1).max(255) }).strict()
 const PUBLIC = { config: { public: true, cors: false } } as const
-type Deps = SiteAgentRouteDeps & Pick<RouteDeps, 'siteAgentFrameOrigin'>
+type Deps = SiteAgentRouteDeps & Pick<RouteDeps, 'siteAgentFrameOrigin' | 'siteAgentPilot'>
 
 /** This is public product configuration, never an identity, credential or merchant binding. */
 export const registerSiteAgentEmbedRoutes = (
@@ -80,7 +80,8 @@ export const registerSiteAgentEmbedRoutes = (
     try {
       const service = siteAgentServiceFor(deps, surface.pilot, overrides.authorize)
       const authority = await loadSiteAgentAuthority({ ...service, actor })
-      return createApiResponse({ ...surface.config, enabled: Boolean(service.modelClient), canTeach: authority.canTeach })
+      return createApiResponse({ ...surface.config, enabled: Boolean(service.modelClient),
+        canTeach: authority.canTeach })
     } catch (error) { return sendSiteAgentFailure(reply, error) }
   })
   registerSiteAgentConversationRoutes(app, deps, { prefix: '/api/site-agent/embed/:publicId',
@@ -90,6 +91,9 @@ export const registerSiteAgentEmbedRoutes = (
         sendApiError(reply, 403, 'ORIGIN_FORBIDDEN', 'The connected website registration changed.')
         return null
       }
-      return surface ? { pilot: surface.pilot, requestOrigin: deps.siteAgentFrameOrigin ?? null, external: true } : null
+      const isConfiguredPilot = surface?.installation.id === deps.siteAgentPilot?.installationId
+        && surface?.installation.frontendOrigin === deps.siteAgentFrameOrigin
+      return surface ? { pilot: surface.pilot, requestOrigin: deps.siteAgentFrameOrigin ?? null,
+        external: !isConfiguredPilot } : null
     } })
 }
