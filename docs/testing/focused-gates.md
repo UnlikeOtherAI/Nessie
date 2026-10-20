@@ -21,8 +21,10 @@ with an exclusive migrated `DATABASE_URL`, covers draft ownership, exact
 selected-team paid attribution, first-party origin and session admission,
 page replay fences, bounded rounds, teacher revocation and atomic reviewed
 procedure publication. Its UOA, Ledger and Jev responses are synthetic; it
-does not prove a live charge or a real privacy classification. See
-[Site Agent Toolbox](../site-agent-toolbox.md) and
+does not prove a live charge or a real privacy classification.
+The API gate also checks ordinary owner/admin/member document access and
+refuses guessed installation-agent document IDs before reading or creating a home.
+See [Site Agent Toolbox](../site-agent-toolbox.md) and
 [procedure privacy](site-agent-procedure-privacy.md). The shared schemas,
 configuration and browser packages use their ordinary focused package gates.
 The team-admin gate also covers ordinary list predicates and channel placement:
