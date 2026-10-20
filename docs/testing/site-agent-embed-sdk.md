@@ -88,3 +88,14 @@ local headless two-origin fixture additionally exercises the built script,
 real iframe and transferred MessagePort; it is never a CI UI test. Bridge
 fixtures use synthetic authentication sentinels, not live sessions, and do
 not stand in for the server's live UOA/billing evaluation.
+
+After the package's normal build, run
+`pnpm --filter @nessie/site-agent-browser test:e2e:embed` with `CHROMIUM_PATH`
+and `SITE_AGENT_EMBED_EVIDENCE_DIR` set; the evidence directory must be outside
+the worktree. It uses two temporary loopback HTTP origins and writes desktop
+and phone screenshots. It tests the actual one-tag IIFE, waiting for frame
+sign-in, wrong-source/origin handshakes, hidden/private controls and labels,
+offscreen actions, covered click/select refusal, URL redaction, stale epochs,
+wrong protocols, replayed actions, frame closure, rejected installation and
+complete disposal. No fixture sends its protected authentication sentinel
+through either window messages or the port.
