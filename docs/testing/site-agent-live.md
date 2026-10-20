@@ -99,6 +99,21 @@ control. A fast turn need not render the transient Stop control. Procedure-respo
 waits use the same frame boundary and the five-minute review deadline; saved/refused
 and controlled privacy expectations are unchanged.
 
+Successful HTTP 200 chat receipts retain only `procedureCandidatePresent` and
+`replyPresent`, alongside existing finite references and permission fields.
+Rejected/error DTOs omit those booleans: they provide no evidence about raw
+model output. Each fresh proposal checks its own completed turn's receipt. An
+absent candidate fails as `PROCEDURE_PROPOSAL_MISSING`; a present candidate whose
+card does not become visible fails as `PROCEDURE_PROPOSAL_NOT_VISIBLE`.
+Missing successful-answer evidence and lost teaching authority have separate
+finite failures. None of these diagnostics copies reply or candidate text.
+The prior tool result is projected from the chat request into an enum name,
+status and allowlisted error. Fill outcomes include at most ten dispatch groups
+with at most ten closed field outcomes each. References, field values, page
+evidence and unknown errors are omitted, including on malformed requests. These
+outcomes distinguish repeated successful fills from stale/failed dispatches;
+they are not proof of business persistence or customer settlement.
+
 ## Controlled live privacy cases
 
 The ordinary model-generated UI action and generic save run first and are recorded
@@ -197,7 +212,9 @@ access fail; only reviewed site-agent and billing responses' individual
 `x-request-id` headers may be read.
 Controlled-candidate tests preserve the complete lease/page hash and enforce one
 matching POST; billing tests retain debit evidence without profile/payment data
-and refuse scope drift. They
+and refuse scope drift. Turn/receipt tests distinguish proposal absence from
+card visibility, preserve bounded fill statuses, omit unknown error content and
+never infer raw-model fields from an error DTO. They
 do not establish live UOA, billing or model behavior. The broader controlled
 [pilot](site-agent-pilot.md), [SDK](site-agent-embed-sdk.md) and
 [privacy](site-agent-procedure-privacy.md) journeys remain separate proof tiers.

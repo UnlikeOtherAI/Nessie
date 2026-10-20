@@ -467,6 +467,10 @@ finite receipts for the operator's independent billing and publication readback.
 - [ ] The agent reads only the current visible page or foremost product overlay,
   uses observed controls, and can open the page's existing Help/Chat surface.
   Hidden pages, credentials, generic agent knowledge and background APIs stay unavailable.
+- [ ] A locally verified draft fill ends with a reply rather than repeated edits
+  or an unrequested submit. A later teaching-only request produces a visible
+  proposal from the current human goal; it is not published until Save is pressed.
+  Keep successful-answer presence and closed tool-outcome receipts without raw text.
 - [ ] Navigation, overlay changes, selected-team changes, logout and revocation
   retire stale actions and teaching receipts. Two tabs keep independent page fences.
 - [ ] Only the installation's currently entitled teacher can save a proposed

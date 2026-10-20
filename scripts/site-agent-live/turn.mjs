@@ -12,3 +12,17 @@ export const sendLiveMessage = async ({ page, frame, publicId, message, messageL
     throw Object.assign(new Error('CHAT_RESPONSE_INCOMPLETE'), { code: 'CHAT_RESPONSE_INCOMPLETE' })
   }
 }
+
+/** Use only this completed turn's projected receipts; an error DTO says nothing about raw model fields. */
+export const waitForLiveProcedureProposal = async ({ frame, receipts }) => {
+  const answer = receipts.findLast((receipt) => receipt.operation === 'chat' && receipt.method === 'POST')
+  const fail = (code) => { throw Object.assign(new Error(code), { code }) }
+  if (!answer || answer.status !== 200 || typeof answer.procedureCandidatePresent !== 'boolean') {
+    fail('PROCEDURE_PROPOSAL_RESPONSE_UNAVAILABLE')
+  }
+  if (answer.canTeach !== true) fail('PROCEDURE_TEACHER_UNAVAILABLE')
+  if (!answer.procedureCandidatePresent) fail('PROCEDURE_PROPOSAL_MISSING')
+  try { await frame.getByTestId('site-agent-procedure').waitFor({ state: 'visible', timeout: 45_000 }) }
+  catch { fail('PROCEDURE_PROPOSAL_NOT_VISIBLE') }
+  return answer
+}

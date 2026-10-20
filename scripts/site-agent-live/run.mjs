@@ -8,7 +8,7 @@ import { CONTROLLED_PRIVACY_CASES, createProcedureCandidateOverride } from './pr
 import { newCustomerDebits, readCustomerBillingThroughUi } from './billing.mjs'
 import { waitForPilotAdmission } from './pilot.mjs'
 import { findInstallationRow } from './installations.mjs'
-import { sendLiveMessage } from './turn.mjs'
+import { sendLiveMessage, waitForLiveProcedureProposal } from './turn.mjs'
 
 const root = fileURLToPath(new URL('../../', import.meta.url))
 const origin = process.env.SITE_AGENT_LIVE_ADMIN_ORIGIN || 'https://app.nessie.works'
@@ -95,6 +95,12 @@ const saveProposal = async (frame) => {
 const genericProposal = 'Propose a fresh reusable procedureCandidate for preparing the Product name and Site address fields '
   + 'on this page without submitting the form. Keep only generic control names and steps, with no people, team names, '
   + 'record values, identifiers or concrete addresses. Do not perform any page action.'
+const propose = async (frame) => {
+  const first = state.requests.length
+  await send(frame, genericProposal)
+  await finishTurn(frame)
+  return waitForLiveProcedureProposal({ frame, receipts: state.requests.slice(first) })
+}
 
 try {
   if (process.env.CI) fail('MANUAL_ONLY')
@@ -234,10 +240,7 @@ try {
 
   stage = 'live_teaching'
   await verifyTeam()
-  await send(frame, genericProposal)
-  await finishTurn(frame)
-  await frame.getByTestId('site-agent-procedure').waitFor()
-  const ordinaryObservationId = state.requests.findLast((receipt) => receipt.operation === 'chat')?.observationId
+  const ordinaryObservationId = (await propose(frame)).observationId
   if (!uuid.test(ordinaryObservationId)) fail('PUBLICATION_OBSERVATION_MISSING')
   const usedObservations = new Set([ordinaryObservationId])
   const { receipt: genericSave, result } = await saveProposal(frame)
@@ -253,10 +256,7 @@ try {
   stage = 'controlled_privacy_candidates'
   for (const fixture of CONTROLLED_PRIVACY_CASES) {
     await verifyTeam()
-    await send(frame, genericProposal)
-    await finishTurn(frame)
-    await frame.getByTestId('site-agent-procedure').waitFor()
-    const observationId = state.requests.findLast((receipt) => receipt.operation === 'chat')?.observationId
+    const observationId = (await propose(frame)).observationId
     if (!uuid.test(observationId) || usedObservations.has(observationId)) fail('CONTROLLED_OBSERVATION_NOT_FRESH')
     usedObservations.add(observationId)
     candidateOverride = createProcedureCandidateOverride({ publicId, observationId, caseId: fixture.id })
