@@ -48,10 +48,14 @@ try {
       await page.getByRole('alert').filter({ hasText: 'Couldn’t load these conversations.' }).first().waitFor()
       await screenshot('error-retry')
       fixture.recover()
-      for (const retry of await page.getByRole('button', { name: 'Try again', exact: true }).elementHandles()) {
-        await retry.click()
+      if (name === 'desktop') {
+        for (const retry of await page.getByRole('button', { name: 'Try again', exact: true }).elementHandles()) {
+          await retry.click()
+        }
       }
-      await page.getByText('CTO conversation 1', { exact: true }).waitFor()
+      // On the phone, recovery must happen without a tap after the server
+      // resumes. The explicit desktop retry remains covered too.
+      await page.getByText('CTO conversation 1', { exact: true }).waitFor({ timeout: 45_000 })
       await page.getByTestId('agent-conversation-tickets').first().getByRole('button').first().click()
       await page.getByText('CTO conversation 2', { exact: true }).waitFor()
       await page.getByTestId('agent-conversation-documents').first().getByRole('button').first().click()

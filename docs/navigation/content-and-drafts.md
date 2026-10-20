@@ -87,6 +87,8 @@ retire successful reads or disable ordinary rollback.
 The Channels summary preserves names, destinations, grouping, unread counts and
 its first-page continuation, without messages or run state. Expanded agent IDs
 remain a per-device display preference. The rich DM browser is not saved.
+An expanded Channels conversation branch retries a failed summary read every
+30 seconds until it succeeds, while a successful list refreshes on events.
 Board definitions still restore and prewarm. Dedicated saved board-card metadata
 restores titles, placement, labels and stable product-assignment references.
 The existing board/cards accept a full-or-summary display type; full task DTOs

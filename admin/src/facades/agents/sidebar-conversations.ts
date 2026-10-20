@@ -24,7 +24,12 @@ export const sidebarConversationsInfiniteQueryOptions = (
 /** A different record and key from the rich DM-home browser; all invalidations still share its family. */
 export const useSidebarConversations = (agentId: string, channelId: string, pageSize: number) => {
   const apiClient = useApiClient()
-  const query = useInfiniteQuery(sidebarConversationsInfiniteQueryOptions(apiClient, agentId, channelId, pageSize))
+  const query = useInfiniteQuery({
+    ...sidebarConversationsInfiniteQueryOptions(apiClient, agentId, channelId, pageSize),
+    // A failed read stays mounted while this branch is open. Retry it without
+    // asking the reader to press Try again; successful lists stay event-driven.
+    refetchInterval: (current) => current.state.status === 'error' ? 30_000 : false,
+  })
   const data = useMemo(() => {
     const rows = new Map<string, AgentConversationSummary>()
     for (const page of query.data?.pages ?? []) {
