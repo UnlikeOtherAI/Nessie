@@ -1,0 +1,62 @@
+import { buildVisibleAgentWhere } from '@nessie/db'
+
+import { lockSmsNumber, SmsDomainError, smsAudit } from './sms-domain.js'
+import type { SmsActor, SmsDomainDeps } from './sms-domain.js'
+import { smsReadOwnedNumber } from './sms-provider-numbers.js'
+
+/** Assign voice independently of the SMS responder on the same allocation. */
+export const setPhoneVoiceAgent = async (deps: SmsDomainDeps, actor: SmsActor, input: {
+  numberId: string; teamId: string; revision: number; agentId: string | null
+  authorizeTeamManagement: () => Promise<boolean>
+}): Promise<void> => {
+  if (!await input.authorizeTeamManagement()) throw new SmsDomainError('NOT_FOUND', 404)
+  const number = await deps.prisma.smsNumber.findFirst({
+    where: { id: input.numberId, organizationId: actor.organizationId },
+    select: { id: true, accountSid: true, providerSid: true, number: true },
+  })
+  if (!number?.providerSid || number.accountSid !== deps.provider.config.accountSid) {
+    throw new SmsDomainError('NUMBER_UNAVAILABLE')
+  }
+  const owned = input.agentId ? await smsReadOwnedNumber(deps.provider, number.providerSid) : null
+  if (input.agentId && (!owned || owned.phone_number !== number.number
+    || owned.capabilities.voice !== true)) {
+    throw new SmsDomainError('VOICE_CAPABILITY_UNAVAILABLE')
+  }
+  await deps.prisma.$transaction(async (tx) => {
+    await lockSmsNumber(tx, number.id)
+    if (!await input.authorizeTeamManagement()) throw new SmsDomainError('NOT_FOUND', 404)
+    const current = await tx.smsNumber.findFirst({
+      where: { id: number.id, organizationId: actor.organizationId, revision: input.revision,
+        providerSid: number.providerSid, status: { notIn: ['released', 'suspended', 'unacquired'] } },
+    })
+    if (!current) throw new SmsDomainError('REVISION_CHANGED')
+    const allocation = await tx.smsAllocation.findFirst({
+      where: { numberId: number.id, endedAt: null, endpoint: {
+        teamId: input.teamId, organizationId: actor.organizationId,
+      } }, select: { id: true },
+    })
+    if (!allocation) throw new SmsDomainError('NOT_FOUND', 404)
+    if (input.agentId) {
+      const agent = await tx.agent.findFirst({ where: { AND: [
+        buildVisibleAgentWhere({ organizationId: actor.organizationId, teamId: input.teamId,
+          userId: actor.userId }),
+        { id: input.agentId, organizationId: actor.organizationId, visibility: 'team',
+          agentKind: 'shared', systemManaged: false, deletedAt: null,
+          executionMode: { not: 'external_mcp' } },
+      ] }, select: { id: true } })
+      if (!agent) throw new SmsDomainError('AGENT_NOT_ELIGIBLE')
+      await tx.phoneVoiceBinding.upsert({
+        where: { allocationId: allocation.id },
+        create: { allocationId: allocation.id, agentId: agent.id, providerVerifiedAt: new Date() },
+        update: { agentId: agent.id, providerVerifiedAt: new Date(), revision: { increment: 1 } },
+      })
+    } else {
+      await tx.phoneVoiceBinding.deleteMany({ where: { allocationId: allocation.id } })
+    }
+    await tx.smsNumber.update({ where: { id: number.id }, data: {
+      ...(owned ? { voiceCapable: true, voiceCapabilityCheckedAt: new Date() } : {}),
+      revision: { increment: 1 },
+    } })
+    await smsAudit(tx, actor, 'number.voice_agent', number.id)
+  })
+}

@@ -18,11 +18,13 @@ export const readSmsDirectory = async (deps: SmsDomainDeps, actor: SmsActor,
   const numbers = await deps.prisma.smsNumber.findMany({ where: { organizationId: actor.organizationId,
     ...(teamId ? { allocations: { some: { endedAt: null, endpoint: { teamId } } } } : {}),
   }, include: { business: true, allocations: { where: { endedAt: null }, include: {
+    voiceBinding: { include: { agent: { select: { id: true, name: true } } } },
     endpoint: { include: { agentAccess: { include: { agent: true }, orderBy: { updatedAt: 'desc' }, take: 1 } } },
   } }, operations: { where: { kind: { in: ['acquire', 'release', 'routing'] } },
     orderBy: { createdAt: 'desc' }, take: 1 } } })
   const projectedNumbers = await Promise.all(numbers.map(async (number) => {
     const allocation = number.allocations[0], agent = allocation?.endpoint.agentAccess[0]?.agent
+    const voice = allocation?.voiceBinding
     const business = strings.parse(number.business.details)
     let serviceName = '', serviceNumbers: string[] = []
     if (number.serviceSid && number.accountSid === deps.provider.config.accountSid) {
@@ -46,6 +48,12 @@ export const readSmsDirectory = async (deps: SmsDomainDeps, actor: SmsActor,
       teamName: teams.find((team) => team.id === allocation?.endpoint.teamId)?.name ?? null,
       agentId: teamId ? agent?.id ?? null : null, agentName: teamId ? agent?.name ?? null : null,
       automaticReplies: Boolean(teamId) && allocation?.endpoint.agentAccess[0]?.mode === 'auto',
+      voiceCapable: number.voiceCapable,
+      voiceAgentId: teamId ? voice?.agentId ?? null : null,
+      voiceAgentName: teamId ? voice?.agent.name ?? null : null,
+      voiceInboundEnabled: Boolean(teamId && voice?.inboundEnabled),
+      voiceOutboundEnabled: Boolean(teamId && voice?.outboundEnabled),
+      voiceRevision: teamId ? voice?.revision ?? null : null,
       status: number.status, monthlyQuote: null, routingReady: number.routingReady,
       registrationReady: number.registrationReady, serviceName,
       serviceNumbers, smartEncoding: number.smartEncoding,

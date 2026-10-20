@@ -17,6 +17,11 @@ Structural, never a reading of content, and never a second phone glyph.
 Web search, transcript compaction, stored files and realtime call-card scopes
 use the admitted agent kind and the channel's actual visibility; none may
 assume a Personal Assistant or private DM after admission.
+The selected team's number detail assigns a voice agent through
+`PhoneVoiceBinding`, keyed to the current `SmsAllocation`. It checks Twilio's
+owned-number voice flag before saving and has its own revision. This selection
+does not change the SMS responder or activate calling by itself; the voice
+webhook, Ledger session and UOA voice admission must be ready first.
 Spec and phasing:
 [docs/plans/2026-09-02-gemini-voice-calling/overview.md](../plans/2026-09-02-gemini-voice-calling/overview.md).
 
