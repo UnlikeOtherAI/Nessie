@@ -30,10 +30,12 @@ const bootstrap = async (
   if (!isEmbedId(options.installationId) || document.location.origin === 'null') throw new Error('invalid_installation')
   const response = await fetch(`${apiOrigin}/api/site-agent/installations/${options.installationId}/bootstrap`
     + `?origin=${encodeURIComponent(document.location.origin)}`, {
-    credentials: 'omit', mode: 'cors', redirect: 'error', signal,
+    credentials: 'omit', mode: 'cors', redirect: 'error', signal: AbortSignal.any([signal, AbortSignal.timeout(10_000)]),
   })
   if (!response.ok) throw new Error('installation_refused')
-  const envelope: unknown = await response.json()
+  const body = await response.text()
+  if (body.length > 4_096) throw new Error('installation_refused')
+  const envelope: unknown = JSON.parse(body)
   const value = isRecord(envelope) ? envelope.data : null
   if (!isRecord(value) || Object.keys(value).some((key) =>
     !['installationPublicId', 'hostOrigin', 'frameOrigin', 'framePath'].includes(key))
@@ -139,18 +141,16 @@ export const loadSiteAgentHost = (options: SiteAgentHostOptions): SiteAgentHostH
         if (message.type === 'inspect') {
           await options.beforeInspect?.()
           if (controller.signal.aborted || message.epoch !== epoch) return { status: 'failed', error: 'stale_page' } as const
-          const observed = await tools.inspect(controller.signal)
-          if (observed.status === 'observed' && isRecord(observed.value)) {
-            // Never export the host URL, even its origin: tenancy can be encoded in a subdomain.
-            const snapshot = { ...observed.value }
-            delete snapshot.url
-            return { status: 'observed', value: { ...snapshot, ...metadata() } } as const
-          }
-          return observed
+          return tools.inspect(controller.signal)
         }
         return tools.execute(message.name, message.args, controller.signal)
       })
-      result(message, value)
+      if (value.status === 'observed' && isRecord(value.value)) {
+        // Apply to direct inspection and the page_inspect tool alike. Even an origin may identify a tenant.
+        const snapshot = { ...value.value }
+        delete snapshot.url
+        result(message, { status: 'observed', value: { ...snapshot, ...metadata() } })
+      } else result(message, value)
     }).catch(() => { result(message, { status: 'outcome_unknown', error: 'page_changed' }) })
       .finally(() => { active.delete(message.requestId) })
   }
