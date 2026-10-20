@@ -5,7 +5,7 @@ type WebMcpTool = {
   description: string
   inputSchema: Record<string, unknown>
   annotations?: { readOnlyHint: boolean; untrustedContentHint: boolean; consequentialHint: boolean }
-  execute: (input: unknown) => Promise<unknown>
+  execute: (input: unknown, options: { signal: AbortSignal }) => Promise<unknown>
 }
 type ModelContext = {
   registerTool: (tool: WebMcpTool, options: { signal: AbortSignal }) => Promise<void>
@@ -19,7 +19,8 @@ export const registerPageWebMcp = async (document: Document, tools: PageTools): 
   try {
     for (const descriptor of tools.descriptors) {
       await context.registerTool({ ...descriptor,
-        execute: (input) => tools.execute(descriptor.name, input, owner.signal),
+        execute: (input, { signal }) => tools.execute(descriptor.name, input,
+          AbortSignal.any([owner.signal, signal])),
       }, { signal: owner.signal })
     }
   } catch (error) {
