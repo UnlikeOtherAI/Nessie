@@ -65,7 +65,11 @@ export const createSiteAgentShell = (document: Document, options: {
     owner,
     mountFrame: (frame: HTMLIFrameElement) => { panel.append(frame) },
     open: () => { panel.hidden = false; launcher.setAttribute('aria-expanded', 'true') },
-    close: () => { panel.hidden = true; launcher.setAttribute('aria-expanded', 'false') },
+    close: () => {
+      const restoreFocus = !options.mount && document.activeElement === owner && launcher.isConnected
+      panel.hidden = true; launcher.setAttribute('aria-expanded', 'false')
+      if (restoreFocus) launcher.focus()
+    },
     unavailable: () => { launcher.disabled = true; launcher.title = words[2] },
     remove: () => { owner.remove() },
     uncover: async <T>(work: () => Promise<T>): Promise<T> => {

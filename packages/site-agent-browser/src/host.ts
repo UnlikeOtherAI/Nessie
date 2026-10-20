@@ -131,6 +131,10 @@ export const loadSiteAgentHost = (options: SiteAgentHostOptions): SiteAgentHostH
     if (message.type === 'accepted' && message.epoch === epoch) {
       resolveReady(true); options.onState?.(opened ? 'ready' : 'closed'); return
     }
+    if (message.type === 'dismiss') {
+      if (message.epoch === epoch && opened) close()
+      return
+    }
     if (message.type === 'cancel') { active.get(message.requestId)?.abort(); return }
     if (message.type !== 'inspect' && message.type !== 'execute') { disconnect(); return }
     if (message.epoch !== epoch || !opened || !route()) {
