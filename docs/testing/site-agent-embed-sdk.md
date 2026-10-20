@@ -23,6 +23,8 @@ the host's policy. Production origins require HTTPS; loopback HTTP is accepted
 only when the host itself runs on loopback for local verification.
 An async tag may live in the document head: it captures its attributes
 immediately and waits for the host body before mounting.
+The distributable uses ASCII escapes for localized text, so its controls also
+render correctly when the host document uses a legacy character encoding.
 
 ## Existing drawer
 
