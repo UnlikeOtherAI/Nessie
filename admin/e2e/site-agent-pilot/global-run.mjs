@@ -27,21 +27,24 @@ const until = async (read, message) => {
   throw new Error(message)
 }
 try {
-  const health = await fetch(ADMIN_URL)
+  const health = await fetch(`${ADMIN_URL}/e2e/site-agent-pilot/global.html`)
   assert.equal(health.status, 200)
-  assert.ok((await health.text()).includes('@vite/client'))
-  // Reuse the actual Vite HTML transform and its runtime/bootstrap decisions.
+  assert.ok((await health.text()).includes('type="module"'))
+  // Reuse the actual production HTML/module transform for these source entries.
   const entry = await fetch(`${ADMIN_URL}/e2e/site-agent-pilot/frame.html`)
   assert.equal(entry.status, 200)
   const frameDocument = await entry.text()
-  assert.ok(frameDocument.includes('@vite/client'))
+  assert.ok(frameDocument.includes('/assets/') && !frameDocument.includes('/@vite/client'))
   browser = await launchBrowser()
   for (const width of [1280, 390]) {
-    const context = await browser.newContext({ viewport: { width, height: 900 } })
+    const context = await browser.newContext({ viewport: { width, height: 900 }, hasTouch: width === 390 })
     context.on('page', (target) => {
       observedPages.add(target)
       target.on('pageerror', (error) => errors.push(`${target.url()}: ${error.message}`))
       target.on('console', (message) => { if (message.type() === 'error') errors.push(`${target.url()}: ${message.text()}`) })
+      target.on('request', (request) => {
+        if (new URL(request.url()).pathname === '/@vite/client') errors.push('Unexpected fixture HMR client request')
+      })
     })
     await context.addInitScript(() => {
       Element.prototype.moveBefore = undefined
@@ -129,10 +132,12 @@ try {
       const popup = await popupPromise
       await popup.getByRole('heading', { name: 'Connect Nessie chat', exact: true }).waitFor()
       const attempt = new URL(popup.url()).searchParams.get('attempt')
-      await page.evaluate(({ attempt, publicId }) => {
-        window.frames[0].postMessage({ protocol: 'nessie.site-agent.auth.v1', type: 'login-code',
+      const frameElement = await frame.evaluateHandle(() => window.frameElement)
+      await page.evaluate(({ element, attempt, publicId }) => {
+        element.contentWindow.postMessage({ protocol: 'nessie.site-agent.auth.v1', type: 'login-code',
           installationId: publicId, attempt, code: 'a'.repeat(43) }, location.origin)
-      }, { attempt, publicId })
+      }, { element: frameElement, attempt, publicId })
+      await frameElement.dispose()
       assert.equal(redeemed, 0, 'A correct nonce from the host window must not redeem a grant')
       await popup.getByRole('button', { name: 'Continue', exact: true }).click()
       await until(() => redeemed === 1, 'The exact popup did not redeem its one-use grant')

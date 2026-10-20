@@ -52,6 +52,9 @@ and synchronous team retirement with a delayed old-team answer. Upstream UOA
 admission and model HTTP answers are controlled; this is not live SSO or a charge.
 The same journey joins the built one-tag script on a distinct localhost origin
 to the actual protected frame, including its default launcher and sign-in popup.
+These two pilot/frame commands compile only their three source fixture entries
+with a bounded 5 GiB heap and preview the external output; ordinary admin builds
+omit the entries. No development WebSocket is needed in the cross-origin frame.
 The existing `test:e2e:site-agents` doorway journey checks the exact copyable
 installation script and source origin, accurate setup-note labels, and 44px
 touch controls with a real coarse pointer at 390px. The public screenshot
