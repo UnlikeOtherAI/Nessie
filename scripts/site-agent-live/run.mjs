@@ -1,0 +1,246 @@
+// Manual live verification only. No API mocks, auth injection, tracing or storage export.
+import { mkdir, readFile, writeFile } from 'node:fs/promises'
+import { isAbsolute, relative, resolve } from 'node:path'
+import { fileURLToPath } from 'node:url'
+import { startGrantIntake } from './intake.mjs'
+
+const root = fileURLToPath(new URL('../../', import.meta.url))
+const origin = process.env.SITE_AGENT_LIVE_ADMIN_ORIGIN || 'https://app.nessie.works'
+const expectedTeam = process.env.SITE_AGENT_LIVE_TEAM || 'UnlikeOtherAI'
+const installationName = 'Nessie Help'
+const targetValue = 'Nessie live verification draft'
+const evidence = process.env.SITE_AGENT_LIVE_EVIDENCE_DIR
+const languages = ['en-GB', 'en-US', 'cs', 'de', 'es', 'fr', 'it']
+const actions = new Set(['page_inspect', 'page_click', 'page_fill', 'page_select', 'page_scroll', 'help_show', 'page_back'])
+const uuid = /^[\da-f]{8}-[\da-f]{4}-[\da-f]{4}-[\da-f]{4}-[\da-f]{12}$/i
+const state = { status: 'starting', selectedTeamVerified: false, browserErrorCount: 0,
+  unexpectedWriteCount: 0, installationId: null, installationPublicId: null, requests: [] }
+let stage = 'configuration', browser, intake, page, guardWrites = false, evidenceReady = false, pilot = null
+const pending = new Set()
+const report = (status, fields = {}) => { state.status = status; Object.assign(state, fields); console.log(JSON.stringify({ status, ...fields })) }
+const fail = (code) => { const error = new Error(code); error.code = code; throw error }
+const pause = (ms) => new Promise((done) => setTimeout(done, ms))
+const copies = new Map()
+const escape = (value) => value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+const labels = (namespace, key, values = {}) => new RegExp(`^(?:${languages.map((language) => {
+  let text = key.split('.').reduce((current, part) => current?.[part], copies.get(`${language}:${namespace}`))
+  if (typeof text !== 'string') fail('COPY_UNAVAILABLE')
+  for (const [name, value] of Object.entries(values)) text = text.replaceAll(`{{${name}}}`, value)
+  return escape(text)
+}).join('|')})$`)
+const fieldLabel = (key) => new RegExp(labels('siteAgents', key).source.replace(/\$$/, '\\s*\\*?$'))
+
+const checkpoint = async () => {
+  await Promise.allSettled([...pending])
+  await writeFile(resolve(evidence, 'receipts.json'), `${JSON.stringify(state, null, 2)}\n`, { mode: 0o600 })
+}
+const captureResponse = async (response) => {
+  const request = response.request()
+  const path = new URL(response.url()).pathname
+  let operation
+  if (path === '/api/site-agent/pilot') operation = 'pilot'
+  else if (path === '/api/auth/debug-login/redeem') operation = 'login_code_redemption'
+  else {
+    const match = /^\/api\/site-agent\/embed\/[\da-f-]{36}\/(chat|page|procedures|config)$/.exec(path)
+    if (match) operation = match[1]
+  }
+  if (!operation) return
+  const receipt = { at: new Date().toISOString(), operation, method: request.method(), status: response.status() }
+  const requestId = response.headers()['x-request-id']
+  if (requestId && uuid.test(requestId)) receipt.requestId = requestId
+  // Never read the login response: it contains the normal bearer, which stays in Chromium.
+  if (operation !== 'login_code_redemption') {
+    try {
+      const body = await response.json()
+      if (operation === 'pilot') pilot = body.data
+      if (operation === 'chat' && body.data) {
+        const value = body.data
+        if (uuid.test(value.observationId)) receipt.observationId = value.observationId
+        if (uuid.test(value.pageEpoch)) receipt.pageEpoch = value.pageEpoch
+        if (typeof value.canTeach === 'boolean') receipt.canTeach = value.canTeach
+        if (actions.has(value.action?.name)) receipt.action = value.action.name
+      }
+      if (operation === 'procedures' && ['saved', 'refused'].includes(body.data?.status)) receipt.result = body.data.status
+      if (typeof body.error?.code === 'string' && /^[A-Z_]{1,80}$/.test(body.error.code)) receipt.code = body.error.code
+    } catch { receipt.bodyUnavailable = true }
+  }
+  state.requests.push(receipt)
+}
+const verifyTeam = async () => {
+  const control = page.getByRole('button', { name: labels('shell', 'teams.switch') }).first()
+  await control.waitFor()
+  const title = await control.getAttribute('title')
+  if (!labels('shell', 'teams.named', { name: expectedTeam }).test(title || '')) fail('SELECTED_TEAM_MISMATCH')
+  state.selectedTeamVerified = true
+}
+const frameOf = () => page.frames().find((frame) => {
+  try { return new URL(frame.url()).pathname === `/site-agent/embed/${state.installationPublicId}` } catch { return false }
+})
+const openChat = async () => {
+  await page.getByRole('button', { name: labels('common', 'siteAgent.tabs') }).first().click()
+  await page.getByRole('tab', { name: labels('common', 'siteAgent.chat') }).click()
+  const until = Date.now() + 90_000
+  while (!frameOf() && Date.now() < until) await pause(250)
+  const frame = frameOf()
+  if (!frame) fail('FRAME_MISSING')
+  await frame.getByText(labels('common', 'siteAgent.payingTeam', { team: expectedTeam }), { exact: true }).waitFor()
+  await frame.getByRole('textbox', { name: labels('common', 'siteAgent.message') }).waitFor({ timeout: 90_000 })
+  await frame.getByTestId('site-agent-teaching').waitFor()
+  return frame
+}
+const send = async (frame, message) => {
+  await frame.getByRole('textbox', { name: labels('common', 'siteAgent.message') }).fill(message)
+  await frame.getByRole('button', { name: labels('common', 'siteAgent.send') }).click()
+}
+const finishTurn = async (frame) => {
+  await frame.getByRole('button', { name: labels('common', 'siteAgent.stop') }).waitFor({ timeout: 15_000 })
+  await frame.getByRole('button', { name: labels('common', 'siteAgent.send') }).waitFor({ timeout: 5 * 60_000 })
+  if (await frame.getByRole('alert').count()) fail('CHAT_REFUSED')
+  await Promise.allSettled([...pending])
+}
+
+try {
+  if (process.env.CI) fail('MANUAL_ONLY')
+  const app = new URL(origin)
+  if (app.origin !== origin || app.protocol !== 'https:') fail('ADMIN_ORIGIN_INVALID')
+  if (!evidence) fail('EVIDENCE_DIRECTORY_REQUIRED')
+  const inside = relative(root, resolve(evidence))
+  if (!inside || (!inside.startsWith('..') && !isAbsolute(inside))
+    || resolve(evidence).split(/[\\/]/).includes('.worktrees')) fail('EVIDENCE_MUST_BE_OUTSIDE_WORKTREES')
+  if (process.env.DEBUG || process.env.PWDEBUG) fail('DEBUG_LOGGING_FORBIDDEN')
+  for (const language of languages) for (const namespace of ['common', 'shell', 'siteAgents']) {
+    copies.set(`${language}:${namespace}`, JSON.parse(await readFile(
+      resolve(root, `admin/src/i18n/locales/${language}/${namespace}.json`), 'utf8')))
+  }
+  await mkdir(evidence, { recursive: true, mode: 0o700 })
+  evidenceReady = true
+  const { chromium } = await import('playwright-core')
+  browser = await chromium.launch({ headless: true,
+    ...(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : { channel: 'chrome' }) })
+  const context = await browser.newContext({ viewport: { width: 1440, height: 1000 }, locale: 'en-GB', serviceWorkers: 'block' })
+  context.on('response', (response) => {
+    const task = captureResponse(response).catch(() => { state.receiptErrorCount = (state.receiptErrorCount || 0) + 1 })
+    pending.add(task); void task.finally(() => pending.delete(task))
+  })
+  // This live exercise may fill a draft and publish reviewed guidance, never submit a business form.
+  await context.route('**/api/**', async (route) => {
+    const request = route.request(), path = new URL(request.url()).pathname
+    const allowed = /^(GET|HEAD|OPTIONS)$/.test(request.method())
+      || new RegExp(`^/api/site-agent/embed/${state.installationPublicId}/(page|chat|procedures)$`).test(path)
+      || ['/api/auth/refresh', '/api/auth/debug-login/redeem', '/api/auth/debug-login/issue'].includes(path)
+    if (guardWrites && !allowed) { state.unexpectedWriteCount++; await route.abort('blockedbyclient') }
+    else await route.continue()
+  })
+  page = await context.newPage()
+  page.setDefaultTimeout(45_000)
+  page.on('pageerror', () => { state.browserErrorCount++ })
+  stage = 'login_intake'
+  await page.goto(`${origin}/login`, { waitUntil: 'domcontentloaded' })
+  await page.getByRole('button', { name: labels('common', 'sessionDebug.importJson') }).click()
+  const dialog = page.getByRole('dialog')
+  await dialog.getByRole('textbox', { name: labels('common', 'sessionDebug.importJsonLabel') }).waitFor()
+  intake = await startGrantIntake({ origin })
+  state.status = 'intake_ready'
+  console.log(JSON.stringify({ status: 'intake_ready', intakeUrl: intake.url }))
+  let grant = await intake.grant
+  await intake.close(); intake = null
+  await dialog.getByRole('textbox', { name: labels('common', 'sessionDebug.importJsonLabel') }).fill(grant)
+  grant = undefined
+  await dialog.getByRole('button', { name: labels('common', 'sessionDebug.signInWithSession') }).click()
+  await page.waitForURL((url) => url.origin === origin && url.pathname !== '/login', { timeout: 90_000 })
+  await verifyTeam()
+  report('signed_in', { selectedTeamVerified: true })
+
+  stage = 'installation_setup'
+  const loaded = page.waitForResponse((response) => new URL(response.url()).pathname === '/api/site-agents'
+    && response.request().method() === 'GET').catch(() => null)
+  await page.goto(`${origin}/admin/site-agents`, { waitUntil: 'domcontentloaded' })
+  await page.getByRole('heading', { name: labels('siteAgents', 'title') }).waitFor()
+  if ((await loaded)?.status() !== 200) fail('INSTALLATION_LIST_REFUSED')
+  await page.getByRole('table', { name: labels('siteAgents', 'title') })
+    .or(page.getByText(labels('siteAgents', 'emptyTitle'), { exact: true })).waitFor()
+  // Reuse only the exact name+origin pair in the rendered, entitled list.
+  await page.getByText(labels('siteAgents', 'loading')).waitFor({ state: 'hidden' })
+  const rows = page.getByRole('row').filter({ has: page.getByText(installationName, { exact: true }) })
+    .filter({ has: page.getByText(origin, { exact: true }) })
+  const matches = await rows.count()
+  if (matches > 1) fail('AMBIGUOUS_INSTALLATION')
+  if (matches === 1) await rows.getByRole('button', { name: labels('siteAgents', 'open', { name: installationName }) }).click()
+  else {
+    await page.getByRole('button', { name: labels('siteAgents', 'add') }).first().click()
+    await page.getByRole('textbox', { name: fieldLabel('name') }).fill(installationName)
+    await page.getByRole('textbox', { name: fieldLabel('site') }).fill(origin)
+    await page.getByRole('button', { name: labels('siteAgents', 'saveSetup') }).click()
+  }
+  await page.getByRole('heading', { name: installationName, exact: true }).waitFor()
+  const id = new URL(page.url()).pathname.split('/').at(-1)
+  if (!uuid.test(id)) fail('INSTALLATION_ID_MISSING')
+  state.installationId = id
+  const snippet = await page.locator('code').innerText()
+  const publicId = /data-installation="([\da-f-]{36})"/.exec(snippet)?.[1]
+  if (!publicId || !uuid.test(publicId)) fail('PUBLIC_INSTALLATION_ID_MISSING')
+  state.installationPublicId = publicId
+  await page.getByRole('heading', { name: installationName, exact: true }).screenshot({ path: resolve(evidence, 'installation.png') })
+  report('awaiting_pilot', { installationId: id, installationPublicId: publicId })
+  await checkpoint()
+
+  stage = 'pilot_admission'
+  const deadline = Date.now() + 45 * 60_000
+  do {
+    pilot = null
+    await page.reload({ waitUntil: 'domcontentloaded' })
+    await verifyTeam()
+    await Promise.allSettled([...pending])
+    if (pilot?.enabled && pilot.installationPublicId === publicId && pilot.canTeach) break
+    if (Date.now() >= deadline) fail('PILOT_ADMISSION_TIMEOUT')
+    await pause(20_000)
+  } while (true)
+  report('pilot_admitted')
+
+  stage = 'live_page_action'
+  guardWrites = true
+  await page.goto(`${origin}/admin/site-agents/new`, { waitUntil: 'domcontentloaded' })
+  const nameField = page.getByRole('textbox', { name: fieldLabel('name') })
+  await nameField.waitFor()
+  await verifyTeam()
+  if (await nameField.inputValue() !== '') fail('DRAFT_NOT_EMPTY')
+  let frame = await openChat()
+  const first = state.requests.length
+  await send(frame, 'First inspect the current visible page using page_inspect. Then fill the Product name field '
+    + 'with Nessie live verification draft. Do not submit or save any form, navigate, or change any other field. Reply briefly.')
+  await finishTurn(frame)
+  if (await nameField.inputValue() !== targetValue) fail('VISIBLE_ACTION_NOT_VERIFIED')
+  const turnActions = state.requests.slice(first).map((receipt) => receipt.action)
+  if (!turnActions.includes('page_inspect') || !turnActions.includes('page_fill')) fail('REQUIRED_PAGE_TOOLS_NOT_OBSERVED')
+  await nameField.screenshot({ path: resolve(evidence, 'visible-draft-action.png') })
+  await nameField.fill('')
+  report('visible_action_verified_and_reversed')
+
+  stage = 'live_teaching'
+  await verifyTeam()
+  await send(frame, 'Propose a reusable procedureCandidate for preparing the Product name and Site address fields '
+    + 'on this page without submitting the form. Keep only generic control names and steps, with no people, team names, '
+    + 'record values, identifiers or concrete addresses. Do not perform any page action.')
+  await finishTurn(frame)
+  await frame.getByTestId('site-agent-procedure').waitFor()
+  await frame.getByRole('button', { name: labels('common', 'siteAgent.saveProcedure') }).click()
+  const result = frame.getByText(new RegExp(`${labels('common', 'siteAgent.saved').source}|${labels('common', 'siteAgent.refused').source}`))
+  await result.waitFor({ timeout: 5 * 60_000 })
+  await Promise.allSettled([...pending])
+  if (state.requests.findLast((receipt) => receipt.operation === 'procedures')?.result !== 'saved') fail('PRIVACY_REVIEW_REFUSED')
+  await result.screenshot({ path: resolve(evidence, 'procedure-saved.png') })
+  await frame.locator('main').screenshot({ path: resolve(evidence, 'chat-controls.png'),
+    mask: [frame.getByRole('log'), frame.getByTestId('site-agent-procedure')] })
+  if (state.unexpectedWriteCount) fail('UNEXPECTED_WRITE_BLOCKED')
+  report('live_ui_complete', { installationId: id, installationPublicId: publicId,
+    billingReceiptValidation: 'required_separately', privacyModelValidation: 'required_separately' })
+} catch (error) {
+  const known = typeof error?.code === 'string' && /^[A-Z_]{1,80}$/.test(error.code)
+  report('failed', { stage, failureCode: known ? error.code : 'UI_STEP_FAILED' })
+  process.exitCode = 1
+} finally {
+  // Never print Playwright errors: fill/network exceptions may contain private arguments.
+  await intake?.close().catch(() => undefined)
+  if (evidenceReady) await checkpoint().catch(() => undefined)
+  await browser?.close().catch(() => undefined)
+}
