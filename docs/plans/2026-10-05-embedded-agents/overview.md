@@ -1,6 +1,6 @@
 # Nessie Embedded — agents as employees inside a partner's product
 
-Status: design, 2026-10-05. Nothing in this plan is built. It is the contract
+Status: historical design, 2026-10-05. At that date none of this was built. It is the contract
 the implementation phases will build to. Every claim about what exists today
 was read from the code or from the sibling repositories on 2026-10-05 and
 carries its path; an independent review sampled the claims and its findings

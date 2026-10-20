@@ -20,10 +20,10 @@ only the protected current-page conversation may request the closed browser tool
 
 Each installation is one product, one site agent and one future UOA billable
 unit. The selected team is the data boundary. The team administrator may
-manage drafts; an ordinary member cannot use draft setup as an agent or tool.
-Instructions in the draft are product-specific and must later be versioned and
-tested before they change a live agent. The team specialist must have its own
-admin-only chat doorway in this same surface; no such chat is active yet.
+manage registrations. Consumers use their own authenticated team in the connected
+conversation. Source-team administrators teach generic procedures there. Private
+setup instructions are retained for later customization and are never read by
+current-page inference; a separate team specialist remains future scope.
 
 ## Reuse points found in the repository
 
@@ -32,9 +32,10 @@ admin-only chat doorway in this same surface; no such chat is active yet.
 | Human identity and team | UOA SSO and live entitlements | Keep the stable subject and selected team; no parallel user table or role source |
 | Agent record and removal | `@nessie/team-admin` `createAgentRecord` / `deleteAgent` | Draft creation and removal use these shared paths |
 | Ordinary agent reach | `@nessie/db` visibility and `@nessie/runtime` access | Exclude installation-owned rows from generic reads and writes |
-| Run loop, tool policy and event ledger | `worker/`, `packages/runtime/`, `api/src/mcp/` | Future provider must expose scoped tools only to its own installation agent |
-| Browser execution | Existing Browserbase/Playwright remote driver and executor protocol | Keep a separate embedded driver mode and reconcile effects before switching |
-| Billing and inference | UOA recurring add-ons, UOA credits and Ledger | UOA must own per-resource subscription, trial, invoice and proration authority |
+| Current-page inference | Signed `ModelClient`, UOA admission and Ledger | One shared interactive service; no worker knowledge or general tool context |
+| Browser execution | `@nessie/site-agent-browser` WebMCP and restricted DOM driver | One SDK for the standalone script and Nessie; document and page fences |
+| Inference billing | UOA credits and Ledger | Exact consumer-team provenance; UOA selects the responsible billing account |
+| Future subscription | UOA recurring add-ons | UOA must own per-resource subscription, trial, invoice and proration authority |
 | Public product site | `web/` page registry | `/site-agents` in the existing public site |
 
 The private `@nessie/site-agent-browser` package includes the standalone loader,
@@ -77,9 +78,8 @@ Each channel binds registration, document instance, page epoch and correlated
 requests. Navigation retires observed refs. Its `{page,chat,procedures}` routes
 carry the verified parent origin in `X-Nessie-Site-Origin` and compare it with
 the current registration on every call; changing the origin also retires an
-already loaded frame's authority.
-Those routes
-reuse the first-party authority, model and reviewed publication paths. The
+already loaded frame's authority. Those routes reuse the first-party authority,
+model and reviewed publication paths. The
 external snapshot uses the fixed generic route template `/`, never a private
 pathname, query string or record URL. Product procedures rely on reviewed visible
 page evidence. A site's own CSP must permit the script and Nessie frame origin;
@@ -150,23 +150,26 @@ an active linked human session in the source team. Jev uses Ledger's existing
 `vercel/evaluate` route. The focused synthetic gate proves contract and database
 behavior; it is not evidence of a real UOA charge or Jev classification.
 
-## Billing contract needed before external activation
+## Billing contract needed before commercial subscription activation
 
 The current UOA recurring-add-on V1 contract identifies an offer and a
 subscription; it cannot identify an individual site installation or enforce a
 site trial. UOA needs an authoritative resource identity and team/site trial
 ledger that survives cancellation and deletion, a one-use activation flow,
 resource-specific cancellation and entitlement, and a quote for the prorated
-first paid interval to the existing team invoice date. Inference remains
-separately billed during the 14-day trial. See the detailed
+first paid interval to the existing team invoice date. The proposed trial would
+cover the agent fee only; current inference already uses normal signed team
+billing. No trial is active. See the detailed
 [pricing plan](plans/2026-10-17-site-agent-toolbox-pricing.md).
 
 The site key cannot be a disposable installation or agent UUID. It must come
 from an ownership-verified canonical site identity and account for alias
 origins. Creating a draft does not reserve a new trial. At activation UOA must
 atomically decide eligibility and record consumption; deleting and recreating
-the draft must return the already-used answer. Nessie must check the live UOA
-resource entitlement at dispatch, not infer it from a local `active` flag.
+the draft must return the already-used answer. A future subscription-gated launch
+must check the live UOA resource entitlement at dispatch, never a local `active`
+flag. The current browser integration uses the existing signed `ai.invoke`
+admission and does not claim that commercial resource entitlement.
 
 ## Separate capabilities not delivered by the current-page integration
 
@@ -176,8 +179,27 @@ resource entitlement at dispatch, not infer it from a local `active` flag.
 - Versioned instruction refinement and a separate team specialist.
 - UOA resource/trial/invoice producer contract and live Stripe catalog
   authority. The current Stripe catalog rows are inactive and test-mode.
-- Focused backend tests, headless Admin/public UI screenshots, security and
-  recovery tests, load measurements, and a controlled pilot.
+
+## Verification and its limits
+
+`test:site-agents` through Turbo covers real PostgreSQL publication transactions,
+source ownership, consumer-team provenance, session/role revocation, independent
+document fences, page-digest integrity, quotas and public bootstrap CORS. UOA,
+Ledger, Jev and anonymizer answers in those tests are synthetic. The companion
+fresh-role test exercises the existing signed UOA HTTP owner and its in-flight
+cache boundary. These tests establish contracts and failure behavior, not a real
+charge or a real privacy-model judgment.
+
+`node scripts/check-site-agent-frame-policy.mjs` runs the real admin Nginx config
+against a synthetic registration API. On 20 October 2026 it passed actual HTTP
+checks for approved, refused, missing-header and changed origins, and ordinary
+admin DENY behavior. It does not sign a person in or run a customer workflow.
+
+Headless app/browser evaluations establish rendered interaction and bridge
+behavior at their tested boundaries. Record live UOA/Ledger usage and a real Jev
+classification separately before describing a controlled installation as fully
+verified. Framework-wide conformance and load measurements require their own
+evidence.
 
 The isolated Admin draft fixture at `admin/e2e/site-agents/` covers empty,
 returning, create, detail, denied and no-team presentations at desktop and
@@ -185,10 +207,10 @@ phone widths. Its API is stubbed and it does not prove a live billing or
 customer-site connection. Run `node admin/e2e/site-agents/capture.mjs` with
 `SITE_AGENTS_SCREENSHOTS` pointing outside the worktree and the worktree's
 resolved dev ports available.
-The focused `test:site-agents` Turbo gate checks real database draft ownership,
-team scope, retries, synchronized instructions and removal, plus the ordinary
+The focused `test:site-agents` Turbo gate also retains real database draft
+ownership, team scope, retries, synchronized setup and removal, plus ordinary
 channel-binding refusal. Export `DATABASE_URL` for a dedicated migrated test
-database so the database case does not skip.
+database so database cases do not skip.
 The public page render check is `node web/e2e/site-agents/capture.mjs`, with
 `SITE_AGENTS_WEB_SCREENSHOTS` outside the worktree and the web dev server
 running at `SITE_AGENTS_WEB_URL` (default `http://127.0.0.1:5173/site-agents`).
