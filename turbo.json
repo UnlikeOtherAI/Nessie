@@ -270,6 +270,11 @@
       "env": ["DATABASE_URL", "TZ"],
       "cache": false
     },
+    "test:voice-intent": {
+      "dependsOn": ["^build"],
+      "env": ["DATABASE_URL", "TZ"],
+      "cache": false
+    },
     "test:website-chat-crm": {
       "dependsOn": ["^build"],
       "env": ["DATABASE_URL", "TZ"],
