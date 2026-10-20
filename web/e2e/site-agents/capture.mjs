@@ -1,4 +1,5 @@
 import { mkdir } from 'node:fs/promises'
+import assert from 'node:assert/strict'
 import { isAbsolute, relative, resolve } from 'node:path'
 import { chromium } from 'playwright-core'
 
@@ -15,7 +16,7 @@ const browser = await chromium.launch({ headless: true,
   ...(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {}) })
 try {
   for (const width of [1280, 390]) {
-    const page = await browser.newPage({ viewport: { width, height: 900 } })
+    const page = await browser.newPage({ viewport: { width, height: 900 }, hasTouch: width === 390 })
     const errors = []
     page.on('pageerror', (error) => errors.push(error.message))
     const response = await page.goto(url)
@@ -24,6 +25,10 @@ try {
     await page.getByText('recurring installation fees and trials are not available yet.', { exact: false }).waitFor()
     await page.getByText('Nessie does not store a transcript or run history', { exact: false }).waitFor()
     await page.getByText('copy its installation script. Add that one script', { exact: false }).waitFor()
+    const setup = page.getByRole('link', { name: 'Set up a site agent', exact: true })
+    assert.equal(await setup.getAttribute('href'), 'https://app.nessie.works/admin/site-agents')
+    const target = await setup.boundingBox()
+    assert.ok(target && target.height >= 44 && target.width >= 44, 'setup doorway needs a 44px target')
     const rejectCookies = page.getByRole('button', { name: /reject non-essential/i })
     if (await rejectCookies.isVisible()) await rejectCookies.click()
     if (errors.length) throw new Error(errors.join('\n'))

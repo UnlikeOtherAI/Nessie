@@ -20,7 +20,7 @@ try {
   assert.ok((await health.text()).includes('@vite/client'))
   browser = await launchBrowser()
   for (const width of [1280, 390]) {
-    const page = await browser.newPage({ viewport: { width, height: 900 } })
+    const page = await browser.newPage({ viewport: { width, height: 900 }, hasTouch: width === 390 })
     const errors = []
     await page.addInitScript(() => {
       Object.defineProperty(navigator, 'clipboard', { value: { writeText: async (text) => {
@@ -46,6 +46,19 @@ try {
         assert.equal(await page.evaluate(() => window.__siteAgentCopied), snippet)
         await page.getByText('Add this script to https://orders.example.test.', { exact: false }).waitFor()
       }
+      if (state === 'new' || state === 'detail') await page.getByRole('textbox', { name: 'Setup notes' }).waitFor()
+      if (width === 390) {
+        assert.equal(await page.evaluate(() => matchMedia('(pointer: coarse)').matches), true)
+        const small = await page.locator('button, input, select, textarea, [role="button"]').evaluateAll((nodes) =>
+          nodes.flatMap((node) => {
+            const bounds = node.getBoundingClientRect()
+            if (!bounds.width || !bounds.height || getComputedStyle(node).visibility === 'hidden') return []
+            return bounds.width < 44 || bounds.height < 44
+              ? [{ name: node.getAttribute('aria-label') || node.id || node.textContent,
+                width: bounds.width, height: bounds.height }] : []
+          }))
+        assert.deepEqual(small, [], `${state} must keep 44px touch targets`)
+      }
       await page.screenshot({ path: resolve(directory, `${state}-${width}.png`), fullPage: true, animations: 'disabled' })
       if (errors.length) throw new Error(errors.join('\n'))
       const overflow = await page.evaluate(() => document.documentElement.scrollWidth > innerWidth)
@@ -60,10 +73,10 @@ try {
   await page.getByRole('button', { name: 'Add site agent' }).first().click()
   await page.getByRole('textbox', { name: /product name/i }).fill('Support')
   await page.getByRole('textbox', { name: /site address/i }).fill('https://support.example.test')
-  await page.getByRole('textbox', { name: /agent instructions/i }).fill('Prepare support drafts.')
+  await page.getByRole('textbox', { name: 'Setup notes' }).fill('Support workspace setup notes.')
   await page.getByRole('button', { name: 'Save setup' }).click()
   await page.getByRole('heading', { name: 'Support' }).waitFor()
-  await page.getByRole('textbox', { name: /agent instructions/i }).fill('Prepare reviewed support drafts.')
+  await page.getByRole('textbox', { name: 'Setup notes' }).fill('Support workspace setup notes reviewed.')
   await page.getByRole('button', { name: 'Save changes' }).click()
   await page.getByText('Changes saved.').waitFor()
   await page.getByRole('button', { name: 'Delete setup' }).click()
