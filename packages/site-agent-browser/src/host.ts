@@ -61,6 +61,7 @@ export const loadSiteAgentHost = (options: SiteAgentHostOptions): SiteAgentHostH
   let channelId = ''
   let sequence = 0
   let received = 0
+  let invalidated = false
   let work = Promise.resolve()
   let nativeDispose: (() => void) | null = null
   let resolveReady!: (ready: boolean) => void
@@ -92,16 +93,20 @@ export const loadSiteAgentHost = (options: SiteAgentHostOptions): SiteAgentHostH
     tools.invalidate()
     send({ type: 'closed' })
     port?.close(); port = null; channelId = ''; received = 0; sequence = 0
+    invalidated = true
   }
   const open = () => {
     if (disposed) return
     opened = true; shell.open()
-    if (frame && configuration && frame.getAttribute('src') === 'about:blank') frame.src = frameUrl(configuration)
+    if (frame && configuration && (frame.getAttribute('src') === 'about:blank' || invalidated)) {
+      invalidated = false; frame.src = frameUrl(configuration)
+    } else send({ type: 'resumed' })
   }
   const close = () => {
     if (disposed) return
-    opened = false; disconnect(); shell.close()
-    if (frame) frame.src = 'about:blank'
+    opened = false
+    for (const controller of active.values()) controller.abort()
+    active.clear(); tools.invalidate(); send({ type: 'suspended' }); shell.close()
     options.onState?.('closed')
   }
   const shell = createSiteAgentShell(document, { ...options, onOpen: open, onClose: close })
@@ -124,12 +129,13 @@ export const loadSiteAgentHost = (options: SiteAgentHostOptions): SiteAgentHostH
       || message.sequence <= received) { disconnect(); return }
     received = message.sequence
     if (message.type === 'accepted' && message.epoch === epoch) {
-      resolveReady(true); options.onState?.('ready'); return
+      resolveReady(true); options.onState?.(opened ? 'ready' : 'closed'); return
     }
     if (message.type === 'cancel') { active.get(message.requestId)?.abort(); return }
     if (message.type !== 'inspect' && message.type !== 'execute') { disconnect(); return }
     if (message.epoch !== epoch || !opened || !route()) {
-      send({ type: 'result', requestId: message.requestId, result: { status: 'failed', error: 'stale_page' } }); return
+      send({ type: 'result', requestId: message.requestId,
+        result: { status: 'failed', error: opened ? 'stale_page' : 'frame_hidden' } }); return
     }
     if (active.size >= 8 || active.has(message.requestId)) {
       result(message, { status: 'failed', error: 'busy' }); return
@@ -157,10 +163,11 @@ export const loadSiteAgentHost = (options: SiteAgentHostOptions): SiteAgentHostH
   }
   const connect = (event: MessageEvent<unknown>) => {
     const hello = readEmbedReady(event.data)
-    if (disposed || !opened || !configuration || event.source !== frame?.contentWindow
+    if (disposed || !configuration || event.source !== frame?.contentWindow
       || event.origin !== configuration.frameOrigin || !hello || hello.installationId !== options.installationId
       || event.ports.length > 0) return
     if (port) disconnect()
+    invalidated = false
     const channel = new MessageChannel()
     channelId = crypto.randomUUID(); sequence = 0; received = 0
     port = channel.port1
@@ -171,6 +178,7 @@ export const loadSiteAgentHost = (options: SiteAgentHostOptions): SiteAgentHostH
       installationId: options.installationId, instanceId, channelId }, configuration.frameOrigin, [channel.port2])
     const page = metadata()
     send({ type: 'ready', routeTemplate: page.routeTemplate, title: page.title })
+    if (!opened) send({ type: 'suspended' })
   }
   window.addEventListener('message', connect)
   const dispose = () => {
