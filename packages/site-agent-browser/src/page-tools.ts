@@ -10,6 +10,7 @@ export type PageToolDescriptor = {
   name: PageToolName
   description: string
   inputSchema: Record<string, unknown>
+  annotations?: { readOnlyHint: boolean; untrustedContentHint: boolean; consequentialHint: boolean }
 }
 export type PageToolOptions = {
   document: Document
@@ -41,20 +42,35 @@ const descriptors: PageToolDescriptor[] = [
   { name: 'page_back', description: 'Use the current screen’s existing Back action, including closing an open overlay.',
     inputSchema: input({}, []) },
 ]
+for (const descriptor of descriptors) descriptor.annotations = {
+  readOnlyHint: descriptor.name === 'page_inspect',
+  untrustedContentHint: true,
+  consequentialHint: ['page_click', 'page_fill', 'page_select'].includes(descriptor.name),
+}
 
 const failed = (error: string): SiteAgentResult => ({ status: 'failed', error })
 const keysAre = (value: Record<string, unknown>, keys: readonly string[]) =>
   Object.keys(value).every((key) => keys.includes(key))
 const validRef = (value: unknown): value is string => typeof value === 'string' && value.length > 0 && value.length <= 80
 
+/** Closing the assistant changes its portalled shell, never the observed application controls. */
+const assistantMutation = (record: MutationRecord): boolean => {
+  const element = record.target instanceof Element ? record.target : record.target.parentElement
+  if (element?.closest('[data-nessie-site-agent-ignore], [data-nessie-assistant-panel]')) return true
+  // Every overlay has its own slot. The assistant's scrim and dialog share that slot.
+  const slot = element?.closest('.admin-overlay-slot')
+  if (slot?.querySelector('[data-nessie-assistant-panel]')) return true
+  const changed = [...record.addedNodes, ...record.removedNodes]
+  return record.type === 'childList' && changed.length > 0 && changed.every((node) => node instanceof Element
+    && (node.matches('[data-nessie-site-agent-ignore], [data-nessie-assistant-panel]')
+      || node.querySelector('[data-nessie-assistant-panel]')))
+}
+
 /** One registry serves native WebMCP and the in-page agent; neither can reach application APIs. */
 export const createPageTools = (options: PageToolOptions) => {
   const observer = new SiteObserver(options.document, (text) => text, { roots: options.roots, includeText: true })
   const mutations = new MutationObserver((records) => {
-    if (records.some((record) => {
-      const element = record.target instanceof Element ? record.target : record.target.parentElement
-      return element && !element.closest('[data-nessie-site-agent-ignore]')
-    })) observer.invalidate()
+    if (records.some((record) => !assistantMutation(record))) observer.invalidate()
   })
   mutations.observe(options.document.documentElement, {
     childList: true, subtree: true, characterData: true, attributes: true,
@@ -90,10 +106,20 @@ export const createPageTools = (options: PageToolOptions) => {
       if (!keysAre(args, ['fields']) || !Array.isArray(args.fields) || args.fields.length < 1 || args.fields.length > 10
         || !args.fields.every((field) => isRecord(field) && keysAre(field, ['ref', 'value']) && validRef(field.ref)
           && typeof field.value === 'string' && field.value.length <= 4000)) return failed('invalid_arguments')
+      const fields = args.fields as { ref: string; value: string }[]
+      const leases = fields.map((field) => observer.retain(field.ref))
+      if (leases.some((lease) => !lease)) return failed('stale_target')
       await options.beforeAction?.()
       if (signal?.aborted || epoch !== options.epoch()) return failed('stale_page')
-      return executeSiteCommand(observer, options.document,
-        { kind: 'fill', fields: args.fields as { ref: string; value: string }[] }, signal)
+      const results: SiteAgentResult[] = []
+      for (let index = 0; index < fields.length; index += 1) {
+        if (epoch !== options.epoch() || !leases[index]?.()) { results.push(failed('stale_target')); break }
+        const result = await executeSiteCommand(observer, options.document, { kind: 'fill', fields: [fields[index]!] }, signal)
+        results.push(result)
+        if (result.status !== 'dispatched') break
+      }
+      return { status: results.every((result) => result.status === 'dispatched') ? 'dispatched'
+        : results.some((result) => result.status === 'outcome_unknown') ? 'outcome_unknown' : 'failed', value: results }
     }
     if (!keysAre(args, name === 'page_scroll' ? ['direction', 'amount'] : name === 'page_click' ? ['ref'] : ['ref', 'value'])) {
       return failed('invalid_arguments')
@@ -107,22 +133,26 @@ export const createPageTools = (options: PageToolOptions) => {
     }
     // Keep the exact observed element across closing the assistant drawer. A new page/overlay still refuses it.
     const target = validRef(args.ref) ? observer.resolve(args.ref) : null
+    const lease = validRef(args.ref) ? observer.retain(args.ref) : null
     if (args.ref !== undefined && !target) return failed('stale_target')
     await options.beforeAction?.()
     if (signal?.aborted) return failed('cancelled')
     if (epoch !== options.epoch()) return failed('stale_page')
+    if (target && !lease?.()) return failed('stale_target')
     if (target && (!target.isConnected || isSiteAgentPrivate(target)
       || !options.roots().some((root) => root.contains(target)))) return failed('stale_target')
     if (name === 'page_scroll') {
       const root = options.roots()[0]
-      const scroller = root?.querySelector<HTMLElement>('.admin-page-body') ?? root
+      const scroller = [...root?.querySelectorAll<HTMLElement>('.admin-page-body') ?? []]
+        .find((element) => isSiteAgentVisible(element)) ?? root
       scroller?.scrollBy({ top: (args.direction === 'up' ? -1 : 1) * (Number(args.amount) || 500) })
       observer.invalidate()
       return { status: 'dispatched' }
     }
     if (name === 'page_select') {
       if (!(target instanceof HTMLSelectElement) || !isSiteAgentVisible(target) || target.disabled
-        || ![...target.options].some((option) => option.value === args.value && !option.disabled)) return failed('unsupported_option')
+        || ![...target.options].some((option) => option.value === args.value && !option.disabled
+          && !isSiteAgentPrivate(option))) return failed('unsupported_option')
       target.value = args.value as string
       target.dispatchEvent(new Event('input', { bubbles: true }))
       target.dispatchEvent(new Event('change', { bubbles: true }))

@@ -17,7 +17,8 @@ export const useSiteAgentChatApi = () => {
   return useMemo(() => ({
     chat: (input: SiteAgentChatInput, signal: AbortSignal) =>
       api.post('/api/site-agent/chat', input, undefined, SiteAgentChatResponseSchema, { signal }),
-    page: (pageEpoch: string, routeTemplate: string) => api.post('/api/site-agent/page', { pageEpoch, routeTemplate }),
+    page: (pageEpoch: string, routeTemplate: string, instanceId: string) =>
+      api.post('/api/site-agent/page', { pageEpoch, routeTemplate, instanceId }),
     save: (input: { observationId: string; pageEpoch: string; candidate: string; page: SiteAgentChatInput['page'] }) =>
       api.post<{ status: 'saved' | 'refused' }>('/api/site-agent/procedures', input),
   }), [api])
