@@ -18,7 +18,9 @@ export const SiteAgentActionSchema = z.discriminatedUnion('name', [
   z.object({ name: z.literal('page_scroll'), arguments: z.object({
     direction: z.enum(['up', 'down']), amount: z.number().int().min(1).max(2_000).optional(),
   }).strict() }).strict(),
-  z.object({ name: z.literal('help_show'), arguments: z.object({}).strict() }).strict(),
+  z.object({ name: z.literal('help_show'), arguments: z.object({
+    mode: z.enum(['help', 'chat']).optional(),
+  }).strict() }).strict(),
   z.object({ name: z.literal('page_back'), arguments: z.object({}).strict() }).strict(),
 ])
 export const SiteAgentPageSchema = z.object({
