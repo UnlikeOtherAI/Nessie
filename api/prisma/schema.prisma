@@ -12967,6 +12967,8 @@ model PhoneCall {
   fromNumber String @map("from_number")
   toNumber String @map("to_number")
   status String @default("queued")
+  /// pending -> claimed -> accepted/uncertain; a claimed dispatch is never blindly redialed.
+  dispatchState String @default("pending") @map("dispatch_state")
   lastProviderSequence Int @default(-1) @map("last_provider_sequence")
   modelProvider String? @map("model_provider")
   modelId String? @map("model_id")

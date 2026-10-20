@@ -25,6 +25,7 @@ export const recordPhoneCallStatus = async (prisma: PrismaClient, input: {
     await tx.phoneCall.update({ where: { id: call.id }, data: {
       providerCallSid: call.providerCallSid ?? callback.CallSid,
       status: next.status, lastProviderSequence: next.sequence,
+      ...(call.direction === 'outbound' ? { dispatchState: 'accepted' } : {}),
       ...(callback.CallStatus === 'in-progress' && !call.answeredAt ? { answeredAt: new Date() } : {}),
       ...(callback.CallStatus === 'completed' || callback.CallStatus === 'busy'
         || callback.CallStatus === 'failed' || callback.CallStatus === 'no-answer'
