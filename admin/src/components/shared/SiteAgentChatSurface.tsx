@@ -2,7 +2,7 @@ import { useLayoutEffect, useRef } from 'react'
 import { useSiteAgentDrawer } from '../../providers/site-agent-context'
 import { SiteAgentChat } from './SiteAgentChat'
 
-/** A single SDK-owned frame moves between page rails; Help/Chat only hides its current slot. */
+/** The SDK-owned frame stays in the persistent global rail; Help/Chat only hides its slot. */
 export const SiteAgentChatSurface = () => {
   const drawer = useSiteAgentDrawer()
   const slot = useRef<HTMLDivElement>(null)

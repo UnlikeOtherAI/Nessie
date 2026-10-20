@@ -6,6 +6,14 @@ header opens the same drawer on pages without written help. The fallback Help
 tab says that the page has no written help. An installation must be configured
 and admitted by `/api/site-agent/pilot` before the chat doorway appears.
 
+Help/Chat uses the shared compact `TabBar` variant. Its selected mode remains
+in the existing `assistant` URL parameter, so a full document reload retains it.
+The shared Help-rail preference hook retains the open/closed bit under each
+existing static help-page key. Pages without written help use the same hook
+with the approved route template, never a concrete record URL or identity.
+Only presentation preferences survive reload; chat, snapshots, teaching
+candidates and inference history remain ephemeral.
+
 The browser registry in `@nessie/site-agent-browser` owns seven operations:
 `page_inspect`, `page_click`, `page_fill`, `page_select`, `page_scroll`,
 `help_show` and `page_back`. The same descriptors serve the in-page pilot and
@@ -105,6 +113,10 @@ protected frame and global rail with controlled upstream auth and model HTTP.
 It checks popup grant redemption with denied iframe storage, focus across the
 protected frame, retained DOM identity without `moveBefore`, and a late answer
 from a retired team. Evidence paths and viewport sizes are the same.
+The host fixture uses the actual `BrowserRouter` URL. It reloads Help and Chat
+while open and closed on both a page with help and a fallback page, and measures
+the compact strip at both widths. Full reloads intentionally create a fresh
+frame and chat, while ordinary navigation still retains their DOM identity.
 The same command also loads the built one-tag `dist/site-agent.js` on a distinct
 localhost origin and joins it to the actual protected `SiteAgentEmbedPage`.
 That case uses the default launcher, signed-out popup, visible form and route

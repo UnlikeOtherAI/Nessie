@@ -1,8 +1,9 @@
-import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
+import { useEffect, useLayoutEffect, useRef, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useLocation } from 'react-router-dom'
 
 import { useViewport } from '../../hooks/useViewport'
+import { useHelpRailPreference } from '../../hooks/useHelpRailPreference'
 import { Icon } from '../primitives/icons'
 import { SectionLabel } from '../primitives/SectionLabel'
 import { TabBar } from '../primitives/TabBar'
@@ -28,25 +29,6 @@ import { SiteAgentChatSurface } from './SiteAgentChatSurface'
 
 const RAIL_WIDTH = '19rem'
 
-const storageKey = (page: string): string => `nessie.help.${page}`
-
-const readRemembered = (page: string): boolean | null => {
-  try {
-    const value = window.localStorage.getItem(storageKey(page))
-    return value === 'closed' ? false : value === 'open' ? true : null
-  } catch {
-    return null
-  }
-}
-
-const remember = (page: string, open: boolean): void => {
-  try {
-    window.localStorage.setItem(storageKey(page), open ? 'open' : 'closed')
-  } catch {
-    // A browser that refuses storage simply forgets; the rail still works.
-  }
-}
-
 /**
  * Open or closed, for one page. The first visit opens the rail beside the
  * content on a wide screen and keeps it closed where it would be a drawer; a
@@ -58,11 +40,7 @@ export const useHelpRail = (page: string, initialOpen?: boolean, defaultOpen?: b
   const wide = useViewport().atLeast.lg
   const agent = useSiteAgentDrawer()
   const path = useLocation().pathname
-  const [open, setOpenState] = useState<boolean>(() => initialOpen ?? readRemembered(page) ?? defaultOpen ?? wide)
-  const setOpen = useCallback((next: boolean) => {
-    setOpenState(next)
-    remember(page, next)
-  }, [page])
+  const { open, setOpen } = useHelpRailPreference(page, initialOpen, defaultOpen ?? wide)
   const registerRail = agent?.registerRail
   useEffect(() => registerRail?.(`${path}:${page}`, { path, wide,
     show: () => setOpen(true), close: () => setOpen(false), open,
@@ -108,7 +86,7 @@ export const HelpRail = ({ children, id, onClose, global = false }: HelpRailProp
       </div>
       {agent?.enabled ? <TabBar ariaLabel={t('siteAgent.tabs')} collapse="never" fullWidth idPrefix={id}
         items={[{ value: 'help', label: t('helpRail.title') }, { value: 'chat', label: t('siteAgent.chat') }]}
-        onChange={agent.setMode} touchTarget value={agent.mode} /> : null}
+        onChange={agent.setMode} size="xs" value={agent.mode} /> : null}
       <div aria-labelledby={agent?.enabled ? `${id}-tab-help` : undefined} className="grid content-start gap-6"
         style={chat ? { display: 'none' } : undefined}
         hidden={Boolean(chat)} id={`${id}-tabpanel-help`} role={agent?.enabled ? 'tabpanel' : undefined}>

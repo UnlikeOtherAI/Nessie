@@ -6,6 +6,7 @@ import { getBaseUrl } from '../lib/api-client'
 import { isCurrentTeamContent } from '../lib/team-content-context'
 import { siteAgentPageRoots } from '../lib/site-agent-page'
 import { useViewport } from '../hooks/useViewport'
+import { useHelpRailPreference } from '../hooks/useHelpRailPreference'
 import { usePhoneNavigation } from '../navigation/PhoneNavigationContext'
 import { siteAgentRouteTemplate } from '../navigation/site-agent-route'
 import { useTabParam } from '../navigation/useTabParam'
@@ -25,7 +26,8 @@ export const SiteAgentHostProvider = ({ children }: { children: ReactNode }) => 
   const navigation = usePhoneNavigation()
   const wide = useViewport().atLeast.lg
   const [mode, setMode] = useTabParam('assistant', MODES, 'help')
-  const [fallbackOpen, setFallbackOpen] = useState(false)
+  const template = siteAgentRouteTemplate(location.pathname)
+  const { open: fallbackOpen, setOpen: setFallbackOpen } = useHelpRailPreference(`site-agent:${template ?? 'unavailable'}`)
   const [mount] = useState(() => {
     const element = document.createElement('div')
     element.className = 'flex min-h-0 flex-1 flex-col'
@@ -34,15 +36,15 @@ export const SiteAgentHostProvider = ({ children }: { children: ReactNode }) => 
   })
   const handle = useRef<ReturnType<typeof loadSiteAgentHost> | null>(null)
   const [store] = useState(createSiteAgentRailStore)
-  const latest = useRef({ location, navigation, wide, setMode })
-  latest.current = { location, navigation, wide, setMode }
+  const latest = useRef({ location, navigation, wide, setMode, setFallbackOpen })
+  latest.current = { location, navigation, wide, setMode, setFallbackOpen }
   const currentRail = useCallback(() => store.rail(latest.current.location.pathname), [store])
   const show = useCallback((next: SiteAgentMode) => {
     handle.current?.open()
     latest.current.setMode(next)
     const rail = currentRail()
     if (rail) rail.show()
-    else setFallbackOpen(true)
+    else latest.current.setFallbackOpen(true)
   }, [currentRail])
   const registerRail = useCallback((id: string, rail: SiteAgentRail) => {
     const dispose = store.registerRail(id, rail)
@@ -62,12 +64,12 @@ export const SiteAgentHostProvider = ({ children }: { children: ReactNode }) => 
         if (state !== 'closed') return
         const rail = currentRail()
         if (rail) rail.close()
-        else setFallbackOpen(false)
+        else latest.current.setFallbackOpen(false)
       },
       beforeAction: async () => {
         const rail = currentRail()
         if (rail && !rail.wide) rail.close()
-        else if (!rail && !latest.current.wide) setFallbackOpen(false)
+        else if (!rail && !latest.current.wide) latest.current.setFallbackOpen(false)
         else return
         await new Promise<void>((resolve) => setTimeout(resolve, 350))
       },

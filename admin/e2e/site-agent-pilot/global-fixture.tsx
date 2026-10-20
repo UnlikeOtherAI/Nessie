@@ -2,7 +2,7 @@ import { ApiClientProvider, type ApiClient } from '@nessie/client-core'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { useEffect, useState } from 'react'
 import { createRoot } from 'react-dom/client'
-import { createMemoryRouter, Link, Outlet, RouterProvider, useLocation } from 'react-router-dom'
+import { createBrowserRouter, Link, Outlet, RouterProvider, useLocation } from 'react-router-dom'
 import { initializeLocalization } from '../../src/i18n/i18n'
 import { LocalBackProvider } from '../../src/navigation/LocalBackContext'
 import { SiteAgentHostProvider } from '../../src/providers/SiteAgentHostProvider'
@@ -23,7 +23,6 @@ const api = { get: async () => ({ enabled: true, canTeach: true, installationPub
 const Shell = () => <SiteAgentHostProvider><SiteAgentGlobalRail><Outlet /></SiteAgentGlobalRail></SiteAgentHostProvider>
 const Page = () => {
   const route = useLocation()
-  const help = useHelpRail('global-fixture', false)
   const [count, setCount] = useState(0)
   const projects = route.pathname === '/projects'
   useEffect(() => { document.title = projects ? 'Projects' : 'Site agents' }, [projects])
@@ -40,16 +39,20 @@ const Page = () => {
       <div hidden>Hidden previous page secret.</div>
     </div>
   </div>
-  return projects ? body : <HelpRailLayout onClose={() => help.setOpen(false)} open={help.open} wide={help.wide}
+  return body
+}
+const PageWithHelp = () => {
+  const help = useHelpRail('global-fixture', undefined, false)
+  return <HelpRailLayout onClose={() => help.setOpen(false)} open={help.open} wide={help.wide}
     rail={<HelpRail id="global-fixture-help" onClose={() => help.setOpen(false)}>
       <HelpRailSection title="Installing an agent">
         Copy the installation script to the registered site.
       </HelpRailSection>
-    </HelpRail>}>{body}</HelpRailLayout>
+    </HelpRail>}><Page /></HelpRailLayout>
 }
-const router = createMemoryRouter([{ element: <Shell />, children: [
-  { path: '/admin/site-agents', element: <Page /> }, { path: '/projects', element: <Page /> },
-] }], { initialEntries: ['/admin/site-agents'] })
+const router = createBrowserRouter([{ element: <Shell />, children: [
+  { path: '/admin/site-agents', element: <PageWithHelp /> }, { path: '/projects', element: <Page /> },
+] }])
 await initializeLocalization()
 createRoot(document.getElementById('root')!).render(
   <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
