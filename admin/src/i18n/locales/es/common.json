@@ -356,5 +356,23 @@
     "failed": "No se pudo guardar.",
     "retry": "Reintentar",
     "conflict": "Alguien lo acaba de actualizar"
+  },
+  "siteAgent": {
+    "tabs": "Ayuda y chat",
+    "chat": "Chat",
+    "intro": "Pídeme ayuda con esta página. Tu equipo paga el uso de la IA.",
+    "teaching": "El modo de aprendizaje está activo. Se comprueba que los procedimientos no contengan información privada antes de guardarlos.",
+    "you": "Tú",
+    "agent": "Nessie",
+    "working": "Trabajando…",
+    "error": "No he podido completar este paso. Inténtalo de nuevo.",
+    "reviewing": "Revisando…",
+    "saveProcedure": "Guardar procedimiento",
+    "saved": "Procedimiento guardado.",
+    "refused": "No se ha podido guardar este procedimiento. Elimina los datos privados e inténtalo de nuevo.",
+    "message": "Mensaje",
+    "stop": "Detener",
+    "send": "Enviar",
+    "noHelp": "Esta página aún no tiene ayuda escrita. Elige Chat para pedir ayuda."
   }
 }

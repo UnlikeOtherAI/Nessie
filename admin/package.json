@@ -270,6 +270,7 @@
     "@nessie/client-core": "workspace:*",
     "@nessie/config": "workspace:*",
     "@nessie/schemas": "workspace:*",
+    "@nessie/site-agent-browser": "workspace:*",
     "@nessie/screen-bar": "workspace:*",
     "@nessie/sign-in-surface": "workspace:*",
     "@nessie/website-chat": "workspace:*",
