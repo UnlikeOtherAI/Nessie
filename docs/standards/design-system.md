@@ -338,6 +338,10 @@ and browser verification follow [specialist team diagrams](../testing/specialist
   shorter `compactLabel`; `TabBar` keeps the full `label` as the accessible
   name, so visual economy never makes the control ambiguous to a screen
   reader. This is still `collapse="never"`, not a second mobile tab system.
+  `size="xs"` is the explicit compact 22px visual variant, including on coarse
+  pointers; Help/Chat uses it at the user's requested height. Other sizes retain
+  the shared coarse-pointer target rule. All sizes keep the same pill, keyboard
+  behavior and accessible panel links.
   Admin keeps flat content homes in its shared sidebar. Other destinations
   appear as vertical `SettingsGroup`/`SettingsRow` sections in the owning
   scrollable page body, never as a new route-tab strip. Agents keeps Mine,

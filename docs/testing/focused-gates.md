@@ -57,6 +57,8 @@ The actual protected frame and persistent Help/Chat rail use local-only
 `SiteAgentEmbedPage`/shared SDK, teaching receipts, Help selection/focus,
 keyboard entry into the protected frame, retained chat across route and width
 changes without `moveBefore`, denied storage, popup-grant source/nonce checks,
+compact Help/Chat height and actual BrowserRouter full reloads with both modes
+and open/closed state on help and fallback pages,
 and synchronous team retirement with a delayed old-team answer. Upstream UOA
 admission and model HTTP answers are controlled; this is not live SSO or a charge.
 The same journey joins the built one-tag script on a distinct localhost origin
@@ -77,7 +79,8 @@ retirement regressions. The existing `test:selected-team-admission` gate also
 covers the full session boundary. Only the exact public provider-discovery
 query survives a reset, including while its mounted sign-in observer is pending.
 `test:ui:site-agents` through Turbo on `@nessie/admin` runs the existing React
-SSO recovery regression locally; it stays separate from unit/CI tasks.
+SSO recovery and shared TabBar rendering regressions locally; it stays separate
+from unit/CI tasks.
 
 When you add a gate, add it here under its area, not to `AGENTS.md`. The
 browser suites these entries name are catalogued in
