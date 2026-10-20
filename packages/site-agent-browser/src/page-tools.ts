@@ -1,4 +1,4 @@
-import { executeSiteCommand } from './driver.js'
+import { executeSiteCommand, prepareSiteAgentTarget } from './driver.js'
 import { isRecord, type SiteAgentResult } from './contract.js'
 import { SiteObserver, isSiteAgentPrivate, isSiteAgentVisible } from './observer.js'
 
@@ -19,6 +19,7 @@ export type PageToolOptions = {
   showHelp: (mode: 'help' | 'chat') => void
   back: () => void
   beforeAction?: () => Promise<void>
+  available?: () => boolean
 }
 
 const string = { type: 'string', minLength: 1, maxLength: 80 }
@@ -77,6 +78,7 @@ export const createPageTools = (options: PageToolOptions) => {
   })
 
   const inspect = async (signal?: AbortSignal, limit = 200): Promise<SiteAgentResult> => {
+    if (options.available && !options.available()) return { status: 'unsupported', error: 'page_unavailable' }
     const epoch = options.epoch()
     const snapshot = await observer.inspect(limit, signal)
     if (epoch !== options.epoch()) return failed('stale_page')
@@ -84,6 +86,7 @@ export const createPageTools = (options: PageToolOptions) => {
   }
 
   const execute = async (name: string, args: unknown, signal?: AbortSignal): Promise<SiteAgentResult> => {
+    if (options.available && !options.available()) return { status: 'unsupported', error: 'page_unavailable' }
     if (!isRecord(args) || !PAGE_TOOL_NAMES.some((item) => item === name)) return failed('invalid_tool')
     if (signal?.aborted) return failed('cancelled')
     if (name === 'page_inspect') return keysAre(args, ['limit']) && (args.limit === undefined
@@ -153,6 +156,8 @@ export const createPageTools = (options: PageToolOptions) => {
       if (!(target instanceof HTMLSelectElement) || !isSiteAgentVisible(target) || target.disabled
         || ![...target.options].some((option) => option.value === args.value && !option.disabled
           && !isSiteAgentPrivate(option))) return failed('unsupported_option')
+      const failure = prepareSiteAgentTarget(target, options.document)
+      if (failure) return failed(failure)
       target.value = args.value as string
       target.dispatchEvent(new Event('input', { bubbles: true }))
       target.dispatchEvent(new Event('change', { bubbles: true }))

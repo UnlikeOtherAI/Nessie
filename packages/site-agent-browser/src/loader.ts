@@ -9,10 +9,17 @@ declare global {
 const script = document.currentScript
 if (script instanceof HTMLScriptElement && !window.NessieSiteAgent) {
   const installationId = script.dataset.installation
-  const mount = script.dataset.mount ? document.getElementById(script.dataset.mount) : undefined
-  if (installationId && (!script.dataset.mount || mount)) {
-    window.NessieSiteAgent = loadSiteAgentHost({ installationId, apiOrigin: new URL(script.src).origin,
-      ...(mount ? { mount } : {}), launcher: script.dataset.launcher !== 'false' && !mount,
-    })
+  const apiOrigin = new URL(script.src).origin
+  const mountId = script.dataset.mount
+  const launcher = script.dataset.launcher !== 'false'
+  // Async scripts in <head> can finish before body exists. Capture currentScript now; resolve markup only when ready.
+  const start = () => {
+    if (!installationId || window.NessieSiteAgent) return
+    const mount = mountId ? document.getElementById(mountId) : undefined
+    if (mountId && !mount) return
+    window.NessieSiteAgent = loadSiteAgentHost({ installationId, apiOrigin,
+      ...(mount ? { mount } : {}), launcher: launcher && !mount })
   }
+  if (document.readyState === 'loading' || !document.body) document.addEventListener('DOMContentLoaded', start, { once: true })
+  else start()
 }
