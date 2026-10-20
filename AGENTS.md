@@ -282,7 +282,7 @@ focused gates and restricted-reply boundaries follow [Reply all](docs/testing/ma
 
 ## Architecture
 
-The first-party Site agent pilot, selected-team inference billing, current-page WebMCP fence and reviewed product procedures follow [Site Agent Toolbox](docs/site-agent-toolbox.md); external commercial installation activation remains separate.
+The Site agent standalone script and first-party pilot, selected-team inference billing, current-page WebMCP fence and reviewed procedures follow [Site Agent Toolbox](docs/site-agent-toolbox.md); commercial subscription activation remains separate.
 
 **The codebase.**
 
