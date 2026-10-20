@@ -45,6 +45,7 @@ export type RouteDeps = ServerContext & {
   ledgerIdentity: LedgerIdentityService | null
   decisionClient?: DecisionModelClient
   siteAgentPilot?: SiteAgentPilotConfig | null
+  siteAgentFrameOrigin?: string | null
   deepSignalMcpIdentity: DeepSignalMcpIdentityService | null
   /**
    * Nessie's DeepCRM caller (app key + UOA delegation + signed context), null

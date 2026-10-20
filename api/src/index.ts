@@ -41,7 +41,7 @@ import {
   type ServerContext,
 } from './lib/server-context.js'
 import { registerApiRoutes } from './register-api-routes.js'
-import { resolveSiteAgentPilotConfig } from './services/site-agent-pilot-config.js'
+import { resolveSiteAgentPilotConfig, resolveSiteAgentAdminOrigin } from './services/site-agent-pilot-config.js'
 import type { RouteDeps } from './routes/types.js'
 import { registerCommsConnectorsFromEnv } from '@nessie/comms-providers'
 import { registerBoardSourceAdaptersFromEnv } from '@nessie/board-source-providers'
@@ -312,6 +312,7 @@ export const buildApp = async (
     siteAgentPilot: resolveSiteAgentPilotConfig({
       installationId: config.integrations.siteAgentPilotInstallationId, mode: config.mode,
     }),
+    siteAgentFrameOrigin: resolveSiteAgentAdminOrigin({ mode: config.mode }),
     messageMemoryCaptureConfig,
     thoughtService,
     ledgerIdentity,

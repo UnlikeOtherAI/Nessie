@@ -53,7 +53,17 @@ export const SiteAgentChatResponseSchema = SiteAgentModelAnswerSchema.extend({
   pageEpoch: z.string().uuid(), pageInstanceId: z.string().uuid(),
   observationId: z.string().uuid(), canTeach: z.boolean(),
 })
-export const SiteAgentPilotSchema = z.object({ enabled: z.boolean(), canTeach: z.boolean() }).strict()
+export const SiteAgentPilotSchema = z.object({
+  enabled: z.boolean(), canTeach: z.boolean(), installationPublicId: z.string().uuid().optional(),
+  frameOrigin: z.string().url().optional(), apiOrigin: z.string().url().optional(),
+}).strict()
+export const SiteAgentEmbedBootstrapSchema = z.object({
+  installationPublicId: z.string().uuid(), hostOrigin: z.string().url(), frameOrigin: z.string().url(),
+  framePath: z.string().min(1).max(255),
+}).strict()
+export const SiteAgentEmbedConfigSchema = SiteAgentEmbedBootstrapSchema.extend({
+  enabled: z.boolean(), canTeach: z.boolean(),
+})
 export const SiteAgentProcedureInputSchema = z.object({
   observationId: z.string().uuid(), pageEpoch: z.string().uuid(), candidate: z.string().min(1).max(4_000),
   page: SiteAgentPageSchema,

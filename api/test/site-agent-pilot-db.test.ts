@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import test from 'node:test'
 import Fastify from 'fastify'
+import cors from '@fastify/cors'
 import { PrismaClient } from '@prisma/client'
 import type { AuthorizedActionContext, SiteAgentChatInput } from '@nessie/schemas'
 import type { DecisionModelClient, LedgerAttribution } from '@nessie/runtime'
@@ -11,6 +12,9 @@ import { publishSiteAgentProcedure } from '../src/services/site-agent-procedures
 import { recordSiteAgentPage, requireSiteAgentObservation } from '../src/services/site-agent-observations.js'
 import { loadSiteAgentAuthority, requireSiteAgentScope } from '../src/services/site-agent-authority.js'
 import { registerSiteAgentPilotRoutes } from '../src/routes/site-agent-pilot.js'
+import { registerSiteAgentEmbedRoutes } from '../src/routes/site-agent-embed.js'
+import { registerSiteAgentScriptRoute } from '../src/routes/site-agent-script.js'
+import { createApiCorsOptions } from '../src/lib/server-origin-policy.js'
 
 const dbTest = process.env.DATABASE_URL ? test : test.skip
 const ORIGIN = 'https://app.example.test'
@@ -279,7 +283,9 @@ dbTest('Fastify routes keep same-origin reads usable and reject untrusted writes
     const routeDeps: Parameters<typeof registerSiteAgentPilotRoutes>[1] = {
       prisma: f.prisma, sharedModelClient: f.deps.modelClient as Parameters<typeof registerSiteAgentPilotRoutes>[1]['sharedModelClient'],
       ledgerIdentity: f.deps.ledgerIdentity, decisionClient: f.decisionClient, siteAgentPilot: f.deps.pilot,
-      config: { model: { baseUrl: 'https://ledger.unlikeotherai.com/v1/deepseek' } } as Parameters<typeof registerSiteAgentPilotRoutes>[1]['config'],
+      config: { mode: 'local', api: {},
+        model: { baseUrl: 'https://ledger.unlikeotherai.com/v1/deepseek' },
+      } as Parameters<typeof registerSiteAgentPilotRoutes>[1]['config'],
       requireActorContext: () => f.actors[0]!,
       requireUserActor: (actor): actor is AuthorizedActionContext & {
         actor: AuthorizedActionContext['actor'] & { actorType: 'user' }
@@ -304,5 +310,62 @@ dbTest('Fastify routes keep same-origin reads usable and reject untrusted writes
     f.answer({ reply: 'Unsafe', action: { name: 'help_show', arguments: {} } })
     assert.equal((await app.inject({ method: 'POST', url: '/api/site-agent/chat',
       headers: { origin: ORIGIN }, payload: f.input() })).statusCode, 502)
+  } finally { await app.close(); await f.close() }
+})
+
+dbTest('drop-in bootstrap admits one registered origin and frame calls reuse consumer-team billing', async () => {
+  const f = await fixture()
+  const app = Fastify()
+  const hostOrigin = 'https://shop.example.test'
+  try {
+    await f.prisma.siteAgentInstallation.update({ where: { id: f.installation.id },
+      data: { frontendOrigin: hostOrigin } })
+    await app.register(cors, createApiCorsOptions({ allowedOrigins: new Set([ORIGIN]), mode: 'hosted' }))
+    const deps: Parameters<typeof registerSiteAgentEmbedRoutes>[1] = {
+      prisma: f.prisma,
+      sharedModelClient: f.deps.modelClient as Parameters<typeof registerSiteAgentEmbedRoutes>[1]['sharedModelClient'],
+      ledgerIdentity: f.deps.ledgerIdentity, decisionClient: f.decisionClient, siteAgentFrameOrigin: ORIGIN,
+      config: { mode: 'hosted', api: {},
+        model: { baseUrl: 'https://ledger.unlikeotherai.com/v1/deepseek' },
+      } as Parameters<typeof registerSiteAgentEmbedRoutes>[1]['config'],
+      requireActorContext: () => f.actors[1]!,
+      requireUserActor: (actor): actor is AuthorizedActionContext & {
+        actor: AuthorizedActionContext['actor'] & { actorType: 'user' }
+      } => actor.actor.actorType === 'user',
+      isJsonContentType: (request) => request.headers['content-type']?.includes('application/json') ?? false,
+    }
+    registerSiteAgentEmbedRoutes(app, deps, { authorize: f.deps.authorize })
+    registerSiteAgentScriptRoute(app, Buffer.from('window.fixture = true;'))
+    const publicId = f.installation.publicId
+    const path = `/api/site-agent/installations/${publicId}/bootstrap?origin=${encodeURIComponent(hostOrigin)}`
+    const bootstrap = await app.inject({ method: 'GET', url: path, headers: { origin: hostOrigin } })
+    assert.equal(bootstrap.statusCode, 200, bootstrap.body)
+    assert.equal(bootstrap.headers['access-control-allow-origin'], hostOrigin)
+    assert.equal(bootstrap.headers['access-control-allow-credentials'], undefined)
+    assert.deepEqual(bootstrap.json().data, { installationPublicId: publicId, hostOrigin, frameOrigin: ORIGIN,
+      framePath: `/site-agent/embed/${publicId}` })
+    const denied = await app.inject({ method: 'GET', url: path, headers: { origin: 'https://attacker.example.test' } })
+    assert.equal(denied.statusCode, 403)
+    assert.equal(denied.headers['access-control-allow-origin'], undefined)
+    const policy = await app.inject({ method: 'GET', url: `/api/site-agent/frame-policy/${publicId}` })
+    assert.equal(policy.statusCode, 204)
+    assert.equal(policy.headers['x-nessie-frame-ancestor'], hostOrigin)
+    const input = f.input()
+    input.page.routeTemplate = '/'
+    const prefix = `/api/site-agent/embed/${publicId}`
+    assert.equal((await app.inject({ method: 'GET', url: `${prefix}/config` })).json().data.canTeach, false)
+    const chat = await app.inject({ method: 'POST', url: `${prefix}/chat`, headers: { origin: ORIGIN }, payload: input })
+    assert.equal(chat.statusCode, 200, chat.body)
+    assert.equal(f.modelCalls[0]!.usage!.teamId, f.actors[1]!.tenant.teamId)
+    assert.equal((await app.inject({ method: 'POST', url: `${prefix}/chat`, headers: { origin: hostOrigin },
+      payload: input })).statusCode, 403)
+    const script = await app.inject({ method: 'GET', url: '/api/site-agent/script.js' })
+    assert.equal(script.statusCode, 200)
+    assert.match(String(script.headers['content-type']), /javascript/)
+    assert.equal(script.headers['cross-origin-resource-policy'], 'cross-origin')
+    await f.prisma.siteAgentInstallation.update({ where: { id: f.installation.id }, data: { deletedAt: new Date() } })
+    assert.equal((await app.inject({ method: 'POST', url: `${prefix}/chat`, headers: { origin: ORIGIN },
+      payload: input })).statusCode, 404)
+    assert.equal(f.modelCalls.length, 1)
   } finally { await app.close(); await f.close() }
 })
