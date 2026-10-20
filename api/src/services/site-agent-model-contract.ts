@@ -42,6 +42,8 @@ export const buildSiteAgentModelMessages = (
           + '"procedureCandidate":"Generic steps using the observed controls."}. '
           + 'Omit action when only guidance was requested. Ground every step in the current page; '
           + 'omit people, teams, record values, identifiers and concrete addresses. '
+          + 'If the current visible evidence cannot support a wholly generic procedure, explain that '
+          + 'limitation in reply and omit procedureCandidate. Do not invent steps or copy private facts. '
           + 'Generate the candidate as guidance, independently of the conversational reply. '
           + 'Ordinary answers and completed actions need no candidate. The explicit Save procedure '
           + 'button alone requests privacy review and publication; a proposal is never already saved.'

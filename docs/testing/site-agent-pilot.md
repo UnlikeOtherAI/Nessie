@@ -90,8 +90,10 @@ value; it ends a fill-only task without repeating the edit to prove a business
 save. Nested failures and unknown outcomes remain distinct. Current values stay
 excluded from inspections. The teacher JSON example includes `reply` and a
 separate `procedureCandidate`, so a requested generic proposal reaches the Save
-card rather than appearing only as conversational text. Final live authority
-still removes the candidate after demotion or for another consumer team.
+card rather than appearing only as conversational text. Insufficient visible
+evidence for a wholly generic procedure requires a reply explaining the limitation
+and no candidate; invented steps and copied private facts are forbidden. Final
+live authority still removes the candidate after demotion or for another consumer team.
 The API focused gate covers role/goal and nested-result preservation, strict
 proposal schemas, actual HTTP candidate delivery and final-demotion refusal.
 These are contract regressions with synthetic model answers; real model
