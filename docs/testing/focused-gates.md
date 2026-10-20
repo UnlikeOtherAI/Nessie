@@ -57,8 +57,10 @@ with a bounded 5 GiB heap and preview the external output; ordinary admin builds
 omit the entries. No development WebSocket is needed in the cross-origin frame.
 The existing `test:e2e:site-agents` doorway journey checks the exact copyable
 installation script and source origin, accurate setup-note labels, and 44px
-touch controls with a real coarse pointer at 390px. The public screenshot
-journey also checks the canonical admin setup link and its touch target.
+touch controls with a real coarse pointer at 390px. It retains the top screenshots
+and also scrolls to hit-test and capture the phone form's bottom actions.
+The public screenshot journey checks the canonical admin setup link, its touch
+target and rendered label opacity/contrast (at least 4.5:1).
 Neither browser gate runs in CI.
 The admin's `test:site-agents` unit gate includes existing stored-session,
 sign-in doorway, shared modal composition, one-use grant and private query
