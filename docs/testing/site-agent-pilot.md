@@ -64,6 +64,12 @@ exercises `/api/site-agent/chat`.
 The browser checks the response page epoch before dispatch. A stopped or retired
 turn cannot perform another action. A route reached by the agent gets a fresh
 snapshot before another round; the old page snapshot/result is discarded.
+After an explicit successful `page_inspect`, the following model round uses that
+same observation for its current-page inventory and last tool result. A second
+automatic inspection would mint new refs and invalidate the refs the model just
+received. This reuse is local to that turn and epoch; other tool outcomes trigger
+a fresh inspection. DOM mutations still retire refs through the existing observer,
+and execution still checks the live target, page epoch, visibility and team.
 Conversation text stays in memory for the selected team and is never written
 to browser storage or a shared knowledge store.
 The readable transcript stays in the drawer across navigation. The model's
@@ -124,6 +130,17 @@ protected frame and global rail with controlled upstream auth and model HTTP.
 It checks popup grant redemption with denied iframe storage, focus across the
 protected frame, retained DOM identity without `moveBefore`, and a late answer
 from a retired team. Evidence paths and viewport sizes are the same.
+Its model fixture explicitly asks for `page_inspect`, derives the next fill ref
+from `lastToolResult.value.controls`, and requires a dispatched fill and normal
+final reply in three rounds. The host's React-controlled field and its rendered
+state must both update. Separate turns mutate that field after inspection or use
+an unobserved ref; both must refuse without changing the field. Navigation via a
+ref from the explicit inspection must discard the previous result on the next
+page. The independent one-tag/protected-frame case repeats the three-round
+inspection-to-fill check at both widths. Unit coverage in `site-agent-pilot.test.ts`
+also verifies that inspection reuse cannot retain a result after its caller retires
+the epoch. These controlled model responses establish tool continuity, not live
+provider reasoning or payment availability.
 The host fixture uses the actual `BrowserRouter` URL. It reloads Help and Chat
 while open and closed on both a page with help and a fallback page, and measures
 the compact strip at both widths. Full reloads intentionally create a fresh

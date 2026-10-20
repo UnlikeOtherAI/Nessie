@@ -24,6 +24,7 @@ const Shell = () => <SiteAgentHostProvider><SiteAgentGlobalRail><Outlet /></Site
 const Page = () => {
   const route = useLocation()
   const [count, setCount] = useState(0)
+  const [draft, setDraft] = useState('')
   const projects = route.pathname === '/projects'
   useEffect(() => { document.title = projects ? 'Projects' : 'Site agents' }, [projects])
   const body = <div className="flex h-full min-h-0 w-full flex-col">
@@ -36,6 +37,9 @@ const Page = () => {
       <button className="admin-button admin-button-secondary w-fit" onClick={() => setCount((current) => current + 1)}>
         Press counter
       </button><p data-testid="global-counter">{count}</p>
+      <label>Draft name <input className="admin-input" aria-label="Draft name" value={draft}
+        onChange={(event) => setDraft(event.target.value)} /></label>
+      <p data-testid="global-draft">{draft}</p>
       <div hidden>Hidden previous page secret.</div>
     </div>
   </div>
