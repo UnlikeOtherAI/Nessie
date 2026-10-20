@@ -265,6 +265,11 @@
       "env": ["DATABASE_URL", "TZ"],
       "cache": false
     },
+    "test:voice-provider": {
+      "dependsOn": ["^build"],
+      "env": ["DATABASE_URL", "TZ"],
+      "cache": false
+    },
     "test:website-chat-crm": {
       "dependsOn": ["^build"],
       "env": ["DATABASE_URL", "TZ"],

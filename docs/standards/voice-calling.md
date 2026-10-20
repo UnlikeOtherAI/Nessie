@@ -32,6 +32,9 @@ key; the IE1 path is `api.dublin.ie1.twilio.com`. It permits fixed callback
 URLs on the configured public API origin, sets finite ring/call limits and
 disables recording. An uncertain create is reconciled by the persisted intent
 and CallSid before any attempt to dial again.
+Run `DATABASE_URL=… pnpm exec turbo run test:voice-provider --filter=@nessie/team-admin`
+for its regional endpoint, callback and uncertain-response contract; this
+gate uses an injected provider and makes no live call.
 Spec and phasing:
 [docs/plans/2026-09-02-gemini-voice-calling/overview.md](../plans/2026-09-02-gemini-voice-calling/overview.md).
 
