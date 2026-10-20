@@ -4,6 +4,7 @@ import test from 'node:test'
 import Fastify from 'fastify'
 import { LocalInferenceHostListSchema, ObservedLocalModelSchema } from '@nessie/schemas'
 import { registerLocalInferenceRoutes } from '../src/routes/local-inference.js'
+import { registerAgentActivityRoutes } from '../src/routes/agent-activity-routes.js'
 import { projectAgentLocalInferenceAvailability } from '../src/services/local-inference-availability.js'
 import type { RouteDeps } from '../src/routes/types.js'
 import { personalAdmissionFixture } from './fixtures/personal-inference-admission.js'
@@ -35,6 +36,43 @@ for (const builtin of [undefined, 'personal_assistant', 'agent-designer'] as con
     assert.equal(changed.reason, 'needs_reauthorization')
   })
 }
+
+dbTest('own Personal Assistant availability is readable, while another person and team are denied', async t => {
+  const f = await personalAdmissionFixture(t, 'personal_assistant')
+  await f.prisma.agentBinding.create({ data: { agentId: f.seed.agentId,
+    channelId: f.thread.channelId } })
+  const app = Fastify()
+  let userId = f.owner.id
+  let teamId = f.teamId
+  registerAgentActivityRoutes(app, {
+    prisma: f.prisma,
+    config: f.config,
+    requireActorContext: () => ({ actor: { actorType: 'user', actorId: userId,
+      roles: ['member'] }, tenant: { organizationId: f.seed.organizationId, teamId },
+    actionContext: { requestId: 'personal-availability-read' } }),
+    isAgentAccessibleToActor: async () => false,
+  } as unknown as RouteDeps)
+  const url = `/api/agents/${f.seed.agentId}/availability`
+  try {
+    const own = await app.inject({ method: 'GET', url })
+    assert.equal(own.statusCode, 200, own.body)
+    assert.equal(own.json().data.inference?.computerLabel, 'Admission parent')
+
+    userId = randomUUID()
+    const otherPerson = await app.inject({ method: 'GET', url })
+    assert.equal(otherPerson.statusCode, 404)
+
+    userId = f.owner.id
+    teamId = randomUUID()
+    const otherTeam = await app.inject({ method: 'GET', url })
+    assert.equal(otherTeam.statusCode, 404)
+  } finally {
+    await app.close()
+    await f.prisma.agentBinding.delete({ where: { agentId_channelId: {
+      agentId: f.seed.agentId, channelId: f.thread.channelId,
+    } } })
+  }
+})
 
 dbTest('actual host list projects closed roles and excludes another team cloud profile', async t => {
   const f = await personalAdmissionFixture(t)

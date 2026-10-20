@@ -13,7 +13,7 @@ import {
 } from '../services/agents.js'
 import { AgentMessageCursorError } from '../services/agent-message-cursor.js'
 import { countPausedPrivateAgents } from '../services/private-agent-lifecycle.js'
-import { canReadTemporaryDelegationRun } from '@nessie/team-admin'
+import { canReadTemporaryDelegationRun, isAgentVisibleForConversations } from '@nessie/team-admin'
 import type { RouteDeps } from './types.js'
 import { projectAgentLocalInferenceAvailability } from '../services/local-inference-availability.js'
 
@@ -75,7 +75,19 @@ export const registerAgentActivityRoutes = (
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     const { agentId } = request.params as { agentId: string }
-    if (!(await isAgentAccessibleToActor(actorContext, agentId))) {
+    // A person's system-managed assistant is absent from the ordinary agent
+    // predicate, but its own DM admits the same reader to its conversations.
+    // Availability projects only this reader's selected-team inference grant.
+    const visible = await isAgentAccessibleToActor(actorContext, agentId)
+      || (actorContext.actor.actorType === 'user'
+        && await isAgentVisibleForConversations(prisma, {
+          agentId,
+          organizationId: actorContext.tenant.organizationId,
+          teamId: selectedTeamIdOf(actorContext.tenant),
+          uoaIdentity: actorContext.actionContext.uoaIdentity,
+          userId: actorContext.actor.actorId,
+        }))
+    if (!visible) {
       sendApiError(reply, 404, 'AGENT_NOT_FOUND', 'Agent not found')
       return reply
     }
