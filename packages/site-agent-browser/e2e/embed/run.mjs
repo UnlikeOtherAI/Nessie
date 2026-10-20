@@ -14,6 +14,7 @@ const where = relative(repo, resolve(evidence))
 if (!where || (!where.startsWith('..') && !isAbsolute(where))) throw new Error('Evidence must be outside the worktree.')
 await mkdir(evidence, { recursive: true })
 const script = await readFile(resolve(root, 'dist/site-agent.js'))
+assert.ok(script.every((byte) => byte < 128), 'the drop-in script must render correctly in a legacy host charset')
 const id = '82bef2fb-6ce3-425b-8f97-27ad14803ce6'
 const refusedId = 'ed27bdf7-f66b-44e3-bd8b-cf3d4a8a3818'
 let hostOrigin = ''
@@ -94,9 +95,14 @@ try {
     await context.addInitScript(() => {
       window.__portTrace = []
       window.__windowTrace = []
+      window.__windowSources = []
       window.__sentSequence = 0
       window.addEventListener('message', (event) => {
-        if (event.data?.protocol) window.__windowTrace.push(JSON.stringify(event.data))
+        if (event.data?.protocol) {
+          window.__windowTrace.push(JSON.stringify(event.data))
+          window.__windowSources.push({ origin: event.origin,
+            protectedFrame: event.source === window.NessieSiteAgent?.frame?.contentWindow })
+        }
       })
       const post = MessagePort.prototype.postMessage
       MessagePort.prototype.postMessage = function (message, ...rest) {
@@ -137,9 +143,22 @@ try {
     await page.evaluate((id) => window.postMessage({ protocol: 'nessie.embed.v1', type: 'frame_ready',
       installationId: id }, location.origin), id)
     // Correct WindowProxy, wrong origin: navigating the real frame cannot retain its old authority.
-    await frame.goto(`${hostOrigin}/wrong-origin`)
+    // Navigate the DOM iframe, then reacquire its current renderer after Chrome retires the old OOPIF target.
+    const wrongOriginLoaded = page.waitForEvent('framenavigated', {
+      predicate: (candidate) => candidate.url() === `${hostOrigin}/wrong-origin`,
+    })
+    await page.evaluate((url) => { window.NessieSiteAgent.frame.src = url }, `${hostOrigin}/wrong-origin`)
+    frame = await wrongOriginLoaded
+    await page.waitForFunction((origin) => window.__windowSources.some((entry) =>
+      entry.origin === origin && entry.protectedFrame), hostOrigin)
     assert.equal(await page.evaluate(() => window.__portTrace.length), 0)
-    await frame.goto(`${frameOrigin}/site-agent/embed/${id}?hostOrigin=${encodeURIComponent(hostOrigin)}`)
+    const restored = page.waitForEvent('framenavigated', {
+      predicate: (candidate) => candidate.url().includes('/site-agent/embed/'),
+    })
+    await page.evaluate((url) => { window.NessieSiteAgent.frame.src = url },
+      `${frameOrigin}/site-agent/embed/${id}?hostOrigin=${encodeURIComponent(hostOrigin)}`)
+    frame = await restored
+    await frame.getByRole('button', { name: 'Continue test sign-in' }).waitFor()
     await page.locator('[data-nessie-embed-host]').focus()
     await page.keyboard.press('Tab')
     await frame.waitForFunction(() => document.activeElement?.id === 'authenticate')
