@@ -282,6 +282,8 @@ focused gates and restricted-reply boundaries follow [Reply all](docs/testing/ma
 
 ## Architecture
 
+The first-party Site agent pilot, selected-team inference billing, current-page WebMCP fence and reviewed product procedures follow [Site Agent Toolbox](docs/site-agent-toolbox.md); external commercial installation activation remains separate.
+
 **The codebase.**
 
 - **API** (`api/`, default port 5454) — multi-tenant REST control plane: auth (OIDC/session), channels, tasks, approvals, triggers, MCP connector management, token ledger, audit log

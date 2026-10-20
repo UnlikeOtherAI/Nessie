@@ -5,6 +5,7 @@ import type {
   DeepSignalMcpIdentityService,
   FileService,
   LedgerIdentityService,
+  DecisionModelClient,
   ModelClient,
 } from '@nessie/runtime'
 import type { CaptureConfig } from '@nessie/memory'
@@ -14,6 +15,7 @@ import type { createThoughtService } from '../services/thoughts.js'
 import type { LocalInferenceRelayHub } from '../services/local-inference-wake.js'
 import type { SecretStore } from '@nessie/mcp-manage'
 import type { ServerContext } from '../lib/server-context.js'
+import type { SiteAgentPilotConfig } from '../services/site-agent-pilot-config.js'
 
 export type RealtimeHub = Awaited<ReturnType<typeof createRealtimeHub>>
 
@@ -41,6 +43,8 @@ export type RouteDeps = ServerContext & {
   messageMemoryCaptureConfig: CaptureConfig | null
   thoughtService: ThoughtService | null
   ledgerIdentity: LedgerIdentityService | null
+  decisionClient?: DecisionModelClient
+  siteAgentPilot?: SiteAgentPilotConfig | null
   deepSignalMcpIdentity: DeepSignalMcpIdentityService | null
   /**
    * Nessie's DeepCRM caller (app key + UOA delegation + signed context), null

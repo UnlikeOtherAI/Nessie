@@ -4173,10 +4173,58 @@ model SiteAgentInstallation {
   organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   team         Team         @relation(fields: [teamId], references: [id], onDelete: Cascade)
   agent        Agent        @relation(fields: [organizationId, agentId], references: [organizationId, id], onDelete: Restrict)
+  procedures   SiteAgentProcedure[]
+  observations SiteAgentPageObservation[]
+  sessionQuotas SiteAgentSessionQuota[]
 
   @@unique([organizationId, agentId])
   @@index([organizationId, teamId, state])
   @@map("site_agent_installations")
+}
+
+/// Published product procedures only. Raw pages, candidates and conversations never enter this table.
+model SiteAgentProcedure {
+  id             String   @id @default(uuid()) @db.Uuid
+  installationId String   @map("installation_id") @db.Uuid
+  sourceObservationId String @unique @map("source_observation_id") @db.Uuid
+  routeTemplate  String   @map("route_template")
+  text           String   @db.Text
+  createdAt      DateTime @default(now()) @map("created_at")
+  installation SiteAgentInstallation @relation(fields: [installationId], references: [id], onDelete: Cascade)
+  @@index([installationId, routeTemplate, createdAt], map: "site_agent_procedures_installation_id_route_template_created_idx")
+  @@map("site_agent_procedures")
+}
+
+/// Short-lived content-free page fence and round quota for one admitted human session.
+model SiteAgentPageObservation {
+  id             String   @id @default(uuid()) @db.Uuid
+  installationId String   @map("installation_id") @db.Uuid
+  sessionId      String   @map("session_id")
+  instanceId     String   @map("instance_id") @db.Uuid
+  organizationId String   @map("organization_id") @db.Uuid
+  teamId         String   @map("team_id") @db.Uuid
+  userId         String   @map("user_id") @db.Uuid
+  tokenVersion   Int      @map("token_version")
+  pageEpoch      String   @map("page_epoch") @db.Uuid
+  routeTemplate  String   @map("route_template")
+  snapshotHash   String   @map("snapshot_hash")
+  toolNames      String[] @map("tool_names")
+  expiresAt      DateTime @map("expires_at")
+  installation SiteAgentInstallation @relation(fields: [installationId], references: [id], onDelete: Cascade)
+  @@unique([installationId, sessionId, instanceId], map: "site_agent_page_observations_session_instance_key")
+  @@index([expiresAt])
+  @@map("site_agent_page_observations")
+}
+
+/// All tabs share one paid-work quota for their authenticated session.
+model SiteAgentSessionQuota {
+  installationId String @map("installation_id") @db.Uuid
+  sessionId String @map("session_id")
+  turns Int @default(0)
+  expiresAt DateTime @map("expires_at")
+  installation SiteAgentInstallation @relation(fields: [installationId], references: [id], onDelete: Cascade)
+  @@id([installationId, sessionId])
+  @@map("site_agent_session_quotas")
 }
 
 /// Reusable colleague relationships. Never spawned-worker ancestry.
