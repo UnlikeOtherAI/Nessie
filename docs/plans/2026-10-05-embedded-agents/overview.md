@@ -6,6 +6,12 @@ was read from the code or from the sibling repositories on 2026-10-05 and
 carries its path; an independent review sampled the claims and its findings
 are folded in.
 
+The current-page subset now has an implementation contract in
+[Site Agent Toolbox](../../site-agent-toolbox.md): a standalone script,
+protected conversation frame, exact selected-team inference and privacy-reviewed
+procedures. The partner marketplace, unattended backend jobs and commercial
+subscription/trial design below remain future scope.
+
 ## Table of contents
 
 | File | Concern |
