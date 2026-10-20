@@ -5,6 +5,8 @@ const backgroundPosts = new Map([
   ['/api/presence/heartbeat', 'presence_heartbeat'],
   ['/api/push-surfaces/heartbeat', 'push_surface_heartbeat'],
 ])
+const refusalReasons = new Set(['invalid_input', 'oversized', 'review_unavailable', 'review_malformed',
+  'unsafe', 'anonymization_unavailable', 'anonymization_failed', 'privacy_not_cleared', 'invalid_route', 'procedure_conflict'])
 
 /** Exact background owners only; no preference, acknowledgement or business writes. */
 export const classifyLiveRequest = (method, pathname, installationPublicId) => {
@@ -44,7 +46,10 @@ export const liveResponseReceipt = async (response) => {
       if (typeof value.canTeach === 'boolean') receipt.canTeach = value.canTeach
       if (actions.has(value.action?.name)) receipt.action = value.action.name
     }
-    if (operation === 'procedures' && ['saved', 'refused'].includes(body.data?.status)) receipt.result = body.data.status
+    if (operation === 'procedures' && ['saved', 'refused'].includes(body.data?.status)) {
+      receipt.result = body.data.status
+      if (refusalReasons.has(body.data.reason)) receipt.reason = body.data.reason
+    }
     if (typeof body.error?.code === 'string' && /^[A-Z_]{1,80}$/.test(body.error.code)) receipt.code = body.error.code
   } catch { receipt.bodyUnavailable = true }
   return { receipt, ...(pilot ? { pilot } : {}) }
