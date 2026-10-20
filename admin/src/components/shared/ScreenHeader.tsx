@@ -111,7 +111,7 @@ export const ScreenHeader = ({
   const siteAgent = useSiteAgentDrawer()
   const actions: PageHeaderAction[] | undefined = siteAgent?.enabled && role === 'screen'
     ? [...suppliedActions ?? [], { id: 'site-agent-help', label: t('siteAgent.tabs'), icon: 'circleHelp',
-      compact: true, priority: 0, onSelect: () => siteAgent.show('chat') }]
+      compact: true, priority: 0, onSelect: () => siteAgent.show(siteAgent.mode) }]
     : suppliedActions
   const location = useLocation()
   const navigate = useOpenRoute()
