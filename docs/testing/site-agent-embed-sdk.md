@@ -46,6 +46,12 @@ cancels pending page actions and suspends further commands while preserving
 the protected document, sign-in and in-memory conversation. `open()` resumes
 that same frame. `dispose()` destroys the frame and channel and removes the
 host shell, native tool registrations, history wrappers and observers.
+The programmatic host options also accept a local `pageAddress` callback for a
+navigation-owned content identity. Nessie excludes only its Help/Chat `assistant`
+query key, preserving origin, path, hash and every content query parameter. The
+callback reads the immediate browser location during history changes. It never
+crosses the channel or becomes a persisted page identifier. Generic script-tag
+hosts keep the default complete-URL boundary; no query key is implicitly exempt.
 The protected frame calls `transport.dismiss()` for its Escape handler. This
 fixed message closes the default widget and restores its launcher focus, or
 notifies Nessie's existing rail owner through `onState('closed')`. It cannot
@@ -70,7 +76,7 @@ captured callbacks. This follows Chrome's [imperative execution contract](https:
 
 Concrete URLs never cross the bridge. Generic installations use the fixed
 route identity `/`; first-party integrations may supply declared route
-templates. Every actual URL or active-overlay change replaces the opaque page
+templates. Every content URL or active-overlay change replaces the opaque page
 epoch and invalidates previous references and pending commands. Each browser
 document has a separate opaque instance identifier. Results say observed or
 dispatched, never that a business write succeeded.
