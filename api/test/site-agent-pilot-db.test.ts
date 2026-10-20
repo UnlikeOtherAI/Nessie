@@ -11,6 +11,7 @@ import { answerSiteAgent, type SiteAgentChatDeps } from '../src/services/site-ag
 import { publishSiteAgentProcedure } from '../src/services/site-agent-procedures.js'
 import { recordSiteAgentPage, requireSiteAgentObservation } from '../src/services/site-agent-observations.js'
 import { loadSiteAgentAuthority, requireSiteAgentScope } from '../src/services/site-agent-authority.js'
+import { deleteSiteAgentInstallation } from '../src/services/site-agent-installations.js'
 import { registerSiteAgentPilotRoutes } from '../src/routes/site-agent-pilot.js'
 import { registerSiteAgentEmbedRoutes } from '../src/routes/site-agent-embed.js'
 import { registerSiteAgentScriptRoute } from '../src/routes/site-agent-script.js'
@@ -391,7 +392,7 @@ dbTest('drop-in bootstrap admits one registered origin and frame calls reuse con
     assert.equal(script.statusCode, 200)
     assert.match(String(script.headers['content-type']), /javascript/)
     assert.equal(script.headers['cross-origin-resource-policy'], 'cross-origin')
-    await f.prisma.siteAgentInstallation.update({ where: { id: f.installation.id }, data: { deletedAt: new Date() } })
+    await deleteSiteAgentInstallation(f.prisma, f.actors[0]!, f.installation.id)
     assert.equal((await app.inject({ method: 'POST', url: `${prefix}/chat`, headers: frameHeaders,
       payload: input })).statusCode, 404)
     assert.equal(f.modelCalls.length, 1)
