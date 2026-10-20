@@ -27,8 +27,10 @@ The native exporter writes a private cache file. Android asks for a destination
 through the system document-provider folder picker and streams those bytes to
 a newly created file there, preserving the filename and MIME type without
 broad storage permission. iOS opens the system share sheet, including Save to
-Files. Completion and errors return to the original download action; cancelling
-the system picker is a failed export, never a claimed download.
+Files. Completion and errors return to the original download action. Cancelling
+the Android folder picker is a failed export. The iOS share API reports that
+the sheet returned, not whether its recipient saved the file; no saved-file
+claim is made from that callback.
 
 Team retirement/sign-out aborts the web transfer and sends cancel. Native checks
 the request is still current after the Android destination picker returns,
@@ -41,6 +43,8 @@ SDK 55 FileSystem/Sharing modules; the hosted attachment viewer does not.
 
 The focused `test:file-download` Turbo gate covers both admin and mobile bridge
 boundaries; the native app must also compile when its module dependencies change.
+
+### Navigation and native chrome
 
 The `mobile/` ↔ admin bridge facts the plan (§4.7, §4.15, §4.16, §7) calls
 out are **built**: Android hardware Back on every form factor, the haptic

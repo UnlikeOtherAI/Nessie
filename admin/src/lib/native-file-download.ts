@@ -68,7 +68,8 @@ export const downloadNativeFile = async (
     const receive = (event: Event): void => {
       const result = (event as CustomEvent<{ id?: unknown; step?: unknown; outcome?: unknown }>).detail
       if (result?.id !== id || result.step !== step) return
-      if (result.outcome !== 'ready' && result.outcome !== 'finished' && result.outcome !== 'failed') return
+      const expected = message.action === 'finish' ? 'finished' : 'ready'
+      if (result.outcome !== expected && result.outcome !== 'failed') return
       cleanup()
       if (result.outcome === 'failed') reject(new NativeFileDownloadError('failed'))
       else resolve()
