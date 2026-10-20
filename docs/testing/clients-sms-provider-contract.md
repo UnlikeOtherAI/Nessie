@@ -17,6 +17,7 @@ a live purchase, legal submission or SMS send.
 | Evaluation feedback | A supporting-document result identifies its `requirement_name`; its invalid attributes belong to that document, even when a business input has the same key. Missing-document code `22216` shows the document's failure reason once; other invalid attributes retain their details. End-user results retain field-level feedback. Opening an affected draft reads the existing evaluation without evaluating or submitting again, and restores feedback only while the evidence still matches the failed submission. | [Evaluations](https://www.twilio.com/docs/phone-numbers/regulatory/api/evaluations) |
 | Number selection | Search the Mobile resource with SMS capability. Inventory, regulatory eligibility and purchase are separate. No substitution of local, toll-free or alphanumeric senders. Every unfiltered read is a new random sample of about 30 numbers, so a chosen number is confirmed by asking for exactly it (`Contains=<E.164>`, `smsFindAvailableNumber`), never by finding it in a fresh listing. | [Available mobile numbers](https://www.twilio.com/docs/phone-numbers/api/availablephonenumber-mobile-resource) |
 | Voice capability | The SMS inventory also preserves Twilio's independent voice flag as `true`, `false`, or unknown. An owned-number read checks the current capability again; an SMS-capable number is never presumed voice-capable. This flag alone does not enable calling or establish voice routing readiness. | [IncomingPhoneNumber resource](https://www.twilio.com/docs/phone-numbers/api/incomingphonenumber-resource) |
+
 | Address at acquisition | Inventory may require an address of type `any`, `local` or `foreign`. An applicable bundle does not replace a separately required Address resource; bind the validated AddressSid when provisioning. | [Mobile address requirements](https://www.twilio.com/docs/phone-numbers/api/availablephonenumber-mobile-resource), [Provision with address and bundle](https://www.twilio.com/docs/phone-numbers/api/incomingphonenumber-resource) |
 | Monthly number cost | Twilio exposes monthly phone-number prices; retaining a number incurs a recurring charge independently of messaging usage. Nessie's customer tariff is a separate commercial price, not an unmarked pass-through of the provider price. | [Phone-number Pricing API](https://www.twilio.com/docs/phone-numbers/pricing), [Managing unused resources](https://www.twilio.com/docs/usage/manage-unused-resources) |
 | Messaging settings | Smart Encoding and queue validity belong to a Messaging Service. Validity is 1–36,000 seconds. Inbound routing and delivery callbacks can be service- or sender-owned. Nessie owns these routing URLs. | [Service resource](https://www.twilio.com/docs/messaging/api/service-resource), [Messaging Services](https://www.twilio.com/docs/messaging/services) |
@@ -25,6 +26,13 @@ a live purchase, legal submission or SMS send.
 | Opt-out configuration | Standard opt-out handling is provider-enforced. Advanced keywords and language/country overrides are configured on a Messaging Service in Console. | [Advanced Opt-Out](https://www.twilio.com/docs/messaging/tutorials/advanced-opt-out) |
 | Foreign inbound | International and roaming delivery depends on carriers. An inbound message does not establish an outbound route or permission. | [SMS troubleshooting](https://www.twilio.com/docs/messaging/guides/debugging-common-issues) |
 | Release | Removing an IncomingPhoneNumber releases the number. The warning precedes the operation; Nessie's outbound pause is a different action. | [IncomingPhoneNumber resource](https://www.twilio.com/docs/phone-numbers/api/incomingphonenumber-resource) |
+
+The selected team's number detail has separate SMS and voice agent choices.
+Voice assignment reads the owned number's current `Voice` capability and belongs
+to the current allocation; moving a number to another team never carries the
+choice across. Assignment does not configure a voice webhook or admit a paid
+call, so `voiceInboundEnabled` and `voiceOutboundEnabled` remain false until
+the telephone runtime and voice billing admission are connected.
 
 ## External verification and QR handoff
 

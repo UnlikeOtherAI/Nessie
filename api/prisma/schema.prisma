@@ -4125,6 +4125,7 @@ model Agent {
   sendAuthorizationGrants     SendAuthorizationGrant[]
   mailboxAccess               MailboxConnectionAgentAccess[]
   commsEndpointAccess         CommsEndpointAgentAccess[]
+  phoneVoiceBindings          PhoneVoiceBinding[]
   boardSourceIdentityLinks    BoardSourceIdentityLink[]      @relation("BoardSourceIdentityLinkAgent")
   conversationThreads         Thread[]                       @relation("AgentConversationThreads")
   // "which agents does this person steward" — the first non-channel-derived
@@ -12894,6 +12895,9 @@ model SmsNumber {
   serviceSid String? @unique @map("service_sid")
   routingReady Boolean @default(false) @map("routing_ready")
   registrationReady Boolean @default(false) @map("registration_ready")
+  /// Last direct IncomingPhoneNumbers capability read; null has never been verified.
+  voiceCapable Boolean? @map("voice_capable")
+  voiceCapabilityCheckedAt DateTime? @map("voice_capability_checked_at")
   smartEncoding Boolean @default(false) @map("smart_encoding")
   validityPeriod Int @default(36000) @map("validity_period")
   destinations String[] @default([])
@@ -12919,8 +12923,28 @@ model SmsAllocation {
   number SmsNumber @relation(fields: [numberId], references: [id], onDelete: Restrict)
   endpoint CommsEndpoint @relation(fields: [endpointId], references: [id], onDelete: Restrict)
   receipts SmsReceipt[]
+  voiceBinding PhoneVoiceBinding?
   @@index([numberId, endedAt])
   @@map("sms_allocations")
+}
+
+/// Voice assignment belongs to one number allocation. Reallocation never moves
+/// the old team's call identity or makes the new team inherit an agent.
+model PhoneVoiceBinding {
+  id String @id @default(uuid()) @db.Uuid
+  allocationId String @unique @map("allocation_id") @db.Uuid
+  agentId String @map("agent_id") @db.Uuid
+  revision Int @default(0)
+  inboundEnabled Boolean @default(false) @map("inbound_enabled")
+  outboundEnabled Boolean @default(false) @map("outbound_enabled")
+  transferNumber String? @map("transfer_number")
+  providerVerifiedAt DateTime @map("provider_verified_at")
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+  allocation SmsAllocation @relation(fields: [allocationId], references: [id], onDelete: Restrict)
+  agent Agent @relation(fields: [agentId], references: [id], onDelete: Restrict)
+  @@index([agentId])
+  @@map("phone_voice_bindings")
 }
 
 /// Every mutation is claimed before its provider call. Uncertain calls are read/reconciled, never repeated.

@@ -6,6 +6,7 @@ import {
   SmsDomainError, lockSmsNumber,
   retireSmsPrepaidAuthority, createUoaSmsRuntime,
   recoverSmsInboundFinancialReceipt,
+  setPhoneVoiceAgent,
 } from '@nessie/team-admin'
 import { parseInput, sendApiError } from '../lib/api.js'
 import { requireMailMutationRequest } from './connected-mail.js'
@@ -13,6 +14,7 @@ import type { SmsAdministrationContext } from './sms-administration-context.js'
 import { setSmsPrepaidConsent, SmsPrepaidConsentSchema } from '../services/comms/sms-prepaid-consent.js'
 import { createUoaBillingClient } from '../services/uoa-billing-client.js'
 import { createUoaSmsBilling } from '../services/uoa-sms-billing.js'
+import { createSmsActor } from '../services/comms/sms-authority.js'
 
 const Params = z.object({ teamId: z.string().uuid(), id: z.string().uuid() })
 export const registerSmsTeamAgentRoutes = (app: FastifyInstance, context: SmsAdministrationContext) => {
@@ -42,6 +44,24 @@ export const registerSmsTeamAgentRoutes = (app: FastifyInstance, context: SmsAdm
       organizationId: selected.actor.tenant.organizationId, endpointId: selected.allocation.endpointId,
       teamId: selected.params.teamId, viewerUserId: selected.actor.actor.actorId,
     }))
+  })
+  app.post('/api/sms/teams/:teamId/numbers/:id/voice-agent', async (request, reply) => {
+    if (!requireMailMutationRequest(request, reply, deps)) return reply
+    const selected = await managed(request, reply)
+    const body = parseInput(z.object({ revision: z.number().int().nonnegative(),
+      agentId: z.string().uuid().nullable() }).strict(), request.body, reply)
+    if (!selected || !body) return reply
+    return operation(reply, async (sms) => {
+      await setPhoneVoiceAgent(sms, await createSmsActor(deps, selected.actor), {
+        numberId: selected.params.id, teamId: selected.params.teamId,
+        revision: body.revision, agentId: body.agentId,
+        authorizeTeamManagement: async () => {
+          const access = await resolveSelectedTeamManagement(deps.prisma, selected.actor)
+          return access.isTeamMember && access.canManageTeam && access.teamId === selected.params.teamId
+        },
+      })
+      return { id: selected.params.id }
+    })
   })
   app.post('/api/sms/teams/:teamId/numbers/:id/prepaid', async (request, reply) => {
     if (!requireMailMutationRequest(request, reply, deps)) return reply
