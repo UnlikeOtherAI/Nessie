@@ -65,7 +65,12 @@ const SiteAgentEmbedContent = () => {
   const team = teamsFromMe(auth.me).find((team) => team.active || team.teamId === auth.me?.context.teamId)
   const signedIn = auth.sessionState === 'authenticated'
   return <main className="flex h-dvh min-h-0 flex-col gap-4 bg-[color:var(--panel)] p-4 text-[color:var(--tx)]"
-    data-nessie-site-agent-ignore>
+    data-nessie-site-agent-ignore onKeyDown={(event) => {
+      if (event.key !== 'Escape' || event.defaultPrevented || !transport) return
+      event.preventDefault()
+      event.stopPropagation()
+      transport.dismiss()
+    }}>
     <div className="flex items-center justify-between gap-3">
       <h1 className="text-sm font-semibold">{t('siteAgent.agent')}</h1>
       {signedIn ? <button className="admin-button admin-button-secondary min-h-11" disabled={signingIn}
