@@ -53,8 +53,8 @@ test('every approved byte and the current page epoch reach Jev; safe procedures 
   assert.deepEqual(result, { status: 'approved', anonymized: false,
     procedure: { routeTemplate: original.page.routeTemplate, text: original.candidate } })
   assert.equal(f.generations.length, 0)
-  assert.deepEqual(f.decisions[0]!.state, { page: original.page,
-    procedure: { routeTemplate: original.page.routeTemplate, text: original.candidate } })
+  assert.deepEqual(f.decisions[0]!.state, { groundingContext: original.page,
+    publicationTarget: { routeTemplate: original.page.routeTemplate, text: original.candidate } })
   assert.deepEqual(f.decisions[0]!.usage, original.usage)
   assert.equal(f.decisions[0]!.timeoutMs, 10_000)
 })
@@ -67,10 +67,10 @@ test('private and uncertain proposals require a distinct generative call followe
     assert.deepEqual(f.events, ['jev', 'anonymize', 'jev'])
     assert.deepEqual(result, { status: 'approved', anonymized: true,
       procedure: { routeTemplate: original.page.routeTemplate, text: rewritten } })
-    assert.deepEqual(f.decisions[1]!.state, { page: original.page,
-      procedure: { routeTemplate: original.page.routeTemplate, text: rewritten } })
+    assert.deepEqual(f.decisions[1]!.state, { groundingContext: original.page,
+      publicationTarget: { routeTemplate: original.page.routeTemplate, text: rewritten } })
     assert.deepEqual(f.generations[0]![1]!.usage, original.usage)
-    assert.deepEqual(JSON.parse(f.generations[0]![0][1]!.content).page.evidence, original.page.evidence)
+    assert.deepEqual(JSON.parse(f.generations[0]![0][1]!.content).groundingContext.evidence, original.page.evidence)
     assert.deepEqual(f.decisions[1]!.usage, original.usage)
     assert.equal(f.generations[0]![1]!.responseFormat!.type, 'json_object')
     assert.equal(JSON.stringify(result).includes(original.candidate), false)
@@ -97,7 +97,7 @@ test('injected reviewer instructions remain data and an unsafe verdict cannot ca
   const f = fixture([answer('unsafe')])
   const result = await reviewSiteAgentProcedure(f.deps, input(candidate))
   assert.deepEqual(result, { status: 'refused', reason: 'unsafe' })
-  assert.equal((f.decisions[0]!.state.procedure as { text: string }).text, candidate)
+  assert.equal((f.decisions[0]!.state.publicationTarget as { text: string }).text, candidate)
   assert.deepEqual(f.events, ['jev'])
   assert.equal(JSON.stringify(result).includes(candidate), false)
 })
@@ -119,8 +119,8 @@ test('current-page evidence is required, complete and ephemeral, including priva
   original.page.evidence.text += ' Moonlit Otter. Contact Lenka Nováková. Record BXR-QZV.'
   const f = fixture([answer('private'), answer()])
   const result = await reviewSiteAgentProcedure(f.deps, original)
-  assert.deepEqual(f.decisions[0]!.state.page, original.page)
-  assert.deepEqual(f.decisions[1]!.state.page, original.page)
+  assert.deepEqual(f.decisions[0]!.state.groundingContext, original.page)
+  assert.deepEqual(f.decisions[1]!.state.groundingContext, original.page)
   assert.equal(JSON.stringify(result).includes('Moonlit Otter'), false)
   assert.equal(Object.hasOwn(result, 'page'), false)
   assert.equal(Object.hasOwn(result, 'evidence'), false)
@@ -133,7 +133,8 @@ test('rewriting the text cannot substitute a route template or clear a private r
   assert.deepEqual(await reviewSiteAgentProcedure(f.deps, original),
     { status: 'refused', reason: 'privacy_not_cleared' })
   for (const request of f.decisions) {
-    assert.equal((request.state.procedure as { routeTemplate: string }).routeTemplate, original.page.routeTemplate)
+    assert.equal((request.state.publicationTarget as { routeTemplate: string }).routeTemplate,
+      original.page.routeTemplate)
   }
 })
 
@@ -251,5 +252,5 @@ test('input mutation while Jev waits cannot substitute unreviewed text, route, e
   assert.deepEqual(await result, { status: 'approved', anonymized: false,
     procedure: { routeTemplate: expected.page.routeTemplate, text: expected.candidate } })
   assert.deepEqual(f.decisions[0]!.usage, expected.usage)
-  assert.deepEqual(f.decisions[0]!.state.page, expected.page)
+  assert.deepEqual(f.decisions[0]!.state.groundingContext, expected.page)
 })
