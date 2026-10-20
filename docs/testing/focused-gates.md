@@ -36,6 +36,8 @@ keyboard entry into the protected frame, retained chat across route and width
 changes without `moveBefore`, denied storage, popup-grant source/nonce checks,
 and synchronous team retirement with a delayed old-team answer. Upstream UOA
 admission and model HTTP answers are controlled; this is not live SSO or a charge.
+The same journey joins the built one-tag script on a distinct localhost origin
+to the actual protected frame, including its default launcher and sign-in popup.
 The existing `test:e2e:site-agents` doorway journey checks the exact copyable
 installation script and source origin. Neither browser gate runs in CI.
 
