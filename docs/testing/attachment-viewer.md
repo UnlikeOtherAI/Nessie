@@ -42,3 +42,20 @@ the pill without reopening the toolbar. The evidence includes both states.
 
 This browser fixture proves the hosted UI and download response bytes. Native
 device storage/export is verified separately by the mobile bridge tests.
+
+The viewer's **Save to Docs** action uses the existing Move-to folder tree in
+a framework Popover. Run `pnpm --filter @nessie/admin test:e2e:attachment-docs`
+locally and headless; use `ATTACHMENT_DOCS_EVIDENCE_DIR` outside the checkout for
+screenshots. It verifies the chat-pill doorway, lazy folder loading, a nested
+destination, a failed save followed by a remounted-viewer retry with the same
+operation key, success, an empty writable-folder list, Escape ordering and
+the absence of Save on an existing Docs file, at 1280, 768 and 390 px.
+
+The API gate is `test:chat-attachment-docs` through Turbo on `@nessie/api`, with
+an exclusive migrated `DATABASE_URL`, `TZ=UTC` and the hosted test encryption
+ring. It checks actual copied bytes, independent accounting and preserved chat
+ownership, selected-team source/destination isolation, private-source refusal,
+writer/parent refusal, same-key concurrency/replay/conflicts, Markdown source
+authority and atomic rollback of copied objects, page, receipt and ledger.
+The existing creation-recovery regression runs beside it because both writes
+use the same canonical receipt transaction helper. No browser suite runs in CI.

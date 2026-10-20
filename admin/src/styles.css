@@ -7692,6 +7692,7 @@ select.admin-input.admin-input-compact {
 .email-remote-images > .admin-button,
 .attachment-viewer-controls > .admin-button,
 .pdf-preview-controls > .admin-button { min-height: 44px; min-width: 44px; }
+.attachment-docs-picker .admin-button { min-height: 44px; }
 
 /* Clients — generated customer avatars (CustomerIdentityTile,
    docs/plans/2026-09-28-comms/dashboard.md §6): a dark line face on one of

@@ -135,7 +135,14 @@
     "downloadFailed": "Impossibile scaricare il file. Riprova.",
     "previewUnsupported": "L’anteprima non è disponibile per questo file. Scaricalo per aprirlo in un’altra app.",
     "downloadUnsupported": "Aggiorna Nessie per scaricare file nell’app oppure apri Nessie nel browser.",
-    "downloadTooLarge": "Questo file è troppo grande per essere scaricato nell’app (massimo 64 MiB). Apri Nessie nel browser per scaricarlo."
+    "downloadTooLarge": "Questo file è troppo grande per essere scaricato nell’app (massimo 64 MiB). Apri Nessie nel browser per scaricarlo.",
+    "saveToDocs": "Salva in Documenti",
+    "savedToDocs": "Salvato in Documenti",
+    "chooseDocsFolder": "Scegli una cartella in Documenti",
+    "noWritableDocsFolders": "Non ci sono cartelle in cui puoi salvare.",
+    "docsFoldersFailed": "Impossibile caricare le cartelle.",
+    "saveToDocsFailed": "Impossibile salvare questo file. Riprova.",
+    "saveHere": "Salva qui"
   },
   "open": "Apri",
   "visibility": {
