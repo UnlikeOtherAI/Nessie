@@ -26,7 +26,9 @@ Telephone progress records use `PhoneCall` with its allocation, team and agent
 snapshot, plus sequenced `PhoneCallEvent` receipts. The signed status webhook
 only updates an existing call intent and never routes a call by caller ID or
 creates a customer session from a callback. A later callback sequence cannot
-move a terminal call back to ringing.
+move a terminal call back to ringing. Signed progress also has to match the
+intent's stored From and To, so a callback for another call leg cannot attach
+its CallSid by changing only the callback query.
 The Twilio Call adapter uses the configured Voice region and its regional API
 key; the IE1 path is `api.dublin.ie1.twilio.com`. It permits fixed callback
 URLs on the configured public API origin, sets finite ring/call limits and

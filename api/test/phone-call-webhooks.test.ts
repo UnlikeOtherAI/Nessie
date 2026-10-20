@@ -49,6 +49,16 @@ test('telephone answer validates the exact Twilio signature and never opens medi
     assert.equal(writes, 1)
     assert.match(valid.body, /cannot take your call right now/)
     assert.doesNotMatch(valid.body, /<Connect>/)
+    const wrongLeg = { ...fields, To: '+447700900999', CallStatus: 'ringing',
+      SequenceNumber: '0' }
+    const statusUrl = `https://api.example.test/api/voice/telephone/status?callId=${callId}`
+    const mismatched = await app.inject({ method: 'POST',
+      url: `/api/voice/telephone/status?callId=${callId}`,
+      headers: { 'content-type': 'application/x-www-form-urlencoded',
+        'x-twilio-signature': signature(statusUrl, wrongLeg) },
+      payload: new URLSearchParams(wrongLeg).toString() })
+    assert.equal(mismatched.statusCode, 404)
+    assert.equal(writes, 1)
   } finally {
     await app.close()
   }

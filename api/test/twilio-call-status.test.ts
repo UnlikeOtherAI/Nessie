@@ -2,7 +2,8 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { nextPhoneCallStatus, TwilioCallStatusCallback } from '../src/services/voice/telephony/twilio-call-status.js'
 
-const callback = { AccountSid: `AC${'a'.repeat(32)}`, CallSid: `CA${'b'.repeat(32)}` }
+const callback = { AccountSid: `AC${'a'.repeat(32)}`, CallSid: `CA${'b'.repeat(32)}`,
+  From: '+447700900123', To: '+447700900456' }
 
 test('Twilio status callback accepts the signed form fields and refuses bad sequence values', () => {
   const parsed = TwilioCallStatusCallback.parse({ ...callback, CallStatus: 'in-progress',
@@ -10,6 +11,8 @@ test('Twilio status callback accepts the signed form fields and refuses bad sequ
   assert.equal(parsed.SequenceNumber, 2)
   assert.equal(TwilioCallStatusCallback.safeParse({ ...callback, CallStatus: 'ringing',
     SequenceNumber: '-1' }).success, false)
+  assert.equal(TwilioCallStatusCallback.safeParse({ ...callback, To: '+447700900999',
+    CallStatus: 'ringing', SequenceNumber: '0' }).success, true)
 })
 
 test('late callback and retry cannot move the visible call backwards', () => {
