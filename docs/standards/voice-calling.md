@@ -22,6 +22,11 @@ The selected team's number detail assigns a voice agent through
 owned-number voice flag before saving and has its own revision. This selection
 does not change the SMS responder or activate calling by itself; the voice
 webhook, Ledger session and UOA voice admission must be ready first.
+Telephone progress records use `PhoneCall` with its allocation, team and agent
+snapshot, plus sequenced `PhoneCallEvent` receipts. The signed status webhook
+only updates an existing call intent and never routes a call by caller ID or
+creates a customer session from a callback. A later callback sequence cannot
+move a terminal call back to ringing.
 Spec and phasing:
 [docs/plans/2026-09-02-gemini-voice-calling/overview.md](../plans/2026-09-02-gemini-voice-calling/overview.md).
 

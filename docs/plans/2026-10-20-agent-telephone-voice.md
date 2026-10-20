@@ -10,6 +10,10 @@ authorized agent conversation, and a distinct per-allocation voice agent
 assignment on the selected team's number detail. The existing Personal
 Assistant native call retains its route. These are not a callable telephone feature until the
 admission, provider, call-control and UI paths below are connected and verified.
+The branch also has separate `PhoneCall` and sequenced `PhoneCallEvent` storage
+and a signed Twilio status receipt at `/api/voice/telephone/status?callId=…`.
+No call intent or Twilio VoiceUrl points to this receipt yet. It cannot admit
+or charge for a call on its own.
 
 ## Outcome and boundary
 
