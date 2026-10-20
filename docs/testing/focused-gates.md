@@ -45,6 +45,16 @@ changed origins, plus ordinary admin DENY behavior. It needs the `nginx:alpine`
 image (override with `SITE_AGENT_NGINX_IMAGE`); it uses no customer data or UOA
 credentials, and removes its containers, network and temporary fixture files.
 
+The composed Nginx CSP also has unit coverage in `test:admin-mutations` on
+`@nessie/admin` and ordinary `test` on `@nessie/spreadsheet`, through Turbo with
+`DATABASE_URL` exported. Their shared test-only reader follows the active header
+at `/`, `= /index.html` and the embed location through `set`, `auth_request_set`
+and `map`; unknown variables, duplicate policies and unsupported conditional
+owners fail closed. The cases retain ordinary DENY, inline-script refusal,
+WebAssembly-only evaluation, the exact local/YouTube frame sources and the
+registered embed ancestor, including an absent-header refusal. They inspect
+configuration semantics; the HTTP harness above proves Nginx serving behavior.
+
 The built one-tag SDK and real two-origin MessageChannel use the local-only
 `pnpm --filter @nessie/site-agent-browser test:e2e:embed` journey after its
 normal build, with `CHROMIUM_PATH` and an external `SITE_AGENT_EMBED_EVIDENCE_DIR`.
