@@ -12,6 +12,17 @@ When you add a gate, add it here under its area, not to `AGENTS.md`. The
 browser suites these entries name are catalogued in
 [browser-suites.md](browser-suites.md).
 
+## Native attachment downloads
+
+The bounded authenticated file-export bridge uses `test:file-download` on
+`@nessie/admin` and `@nessie/mobile` through Turbo with `DATABASE_URL` exported.
+These pure source tests need no dependency build or database reads. They cover
+binary integrity, file metadata, native version support, transfer bounds,
+ordered acknowledgements, OS failures and context retirement during export.
+The [native shell contract](../navigation/native-shell.md#file-export) owns this
+behavior. Native dependency changes also require an Android compile; the
+attachment viewer's separate headless journey verifies its web doorway.
+
 ## MCP endpoint sign-in
 
 The MCP endpoint's OAuth 2.1 authorization server (registration, PKCE code
