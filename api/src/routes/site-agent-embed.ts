@@ -86,6 +86,10 @@ export const registerSiteAgentEmbedRoutes = (
   registerSiteAgentConversationRoutes(app, deps, { prefix: '/api/site-agent/embed/:publicId',
     authorize: overrides.authorize, resolve: async (request, reply) => {
       const surface = await installationFor(request, reply)
+      if (surface && request.headers['x-nessie-site-origin'] !== surface.config.hostOrigin) {
+        sendApiError(reply, 403, 'ORIGIN_FORBIDDEN', 'The connected website registration changed.')
+        return null
+      }
       return surface ? { pilot: surface.pilot, requestOrigin: deps.siteAgentFrameOrigin ?? null, external: true } : null
     } })
 }
