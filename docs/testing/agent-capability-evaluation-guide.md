@@ -477,6 +477,10 @@ finite receipts for the operator's independent billing and publication readback.
   generic procedure. Include private custom labels in another language: Jev must
   review the complete evidence, anonymization uses a separate model call when
   required, and only approved generic text is persisted and recalled by consumers.
+- [ ] A known-generic procedure grounded in visible controls can clear review
+  while full private page context remains available to detect copied facts.
+  Judge the publication target separately from its private grounding context;
+  verify private/custom-label and unsafe targets still refuse or require sanitization.
 - [ ] Reopen a fresh consumer conversation and verify useful procedural recall
   without the teacher's page content, personal details or private agent context.
 
