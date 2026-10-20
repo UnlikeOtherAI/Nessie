@@ -13,7 +13,11 @@ lease, publication transaction and approved-only reads.
 ## Admission
 
 The server supplies the candidate, an active page epoch, a trusted route
-template and the tools observed on that page. The route template comes from
+template, tool names and bounded ephemeral evidence: the current page's title,
+visible text and tool names/descriptions. Tool names alone cannot establish
+that a proposed button or action was observed. The original snapshot must
+match the content-free observation lease's digest before this evidence is used;
+the review service refuses missing evidence. The route template comes from
 the product's route registry, not a model or a concrete record URL. Syntax
 checks reject origins, queries, fragments and traversal; these checks do not
 claim to recognize whether a route contains private information.
@@ -73,7 +77,7 @@ Czech and Japanese private names, slang, opaque identifiers, injected reviewer
 instructions, unsafe rewrites, malformed distributions, incomplete or invalid
 rewrites, oversized multibyte state, unavailable providers, bounded waits and
 mutation during review. The backend's publication tests must separately prove
-teacher authority, session/team isolation, final epoch fencing and approved-only
+teacher authority, snapshot-digest integrity, session/team isolation, final epoch fencing and approved-only
 persistence and recall.
 
 Run the focused API site-agent gate through Turbo with `DATABASE_URL` exported,

@@ -15,7 +15,10 @@ const answer = (choice = 'safe', probability = 1): Record<string, DecisionAnswer
 })
 const input = (candidate = 'Use the New task button to open the task form.'): SiteAgentProcedureReviewInput => ({
   candidate,
-  page: { epoch: 'page-7', routeTemplate: '/projects/:projectId/tasks', toolNames: ['task_create', 'page_help'] },
+  page: { epoch: 'page-7', routeTemplate: '/projects/:projectId/tasks', toolNames: ['task_create', 'page_help'],
+    evidence: { title: 'Project tasks', text: 'Tasks. New task. Open a task to view its details.',
+      tools: [{ name: 'task_create', description: 'Open the New task form on the current page.' },
+        { name: 'page_help', description: 'Show help for the current page.' }] } },
   usage: { organizationId: 'authorized-org', teamId: 'selected-team', actorId: 'teacher', userId: 'teacher',
     sessionId: 'human-session', requestId: 'review', systemComponent: 'site-agent-procedure-review' },
 })
@@ -67,6 +70,7 @@ test('private and uncertain proposals require a distinct generative call followe
     assert.deepEqual(f.decisions[1]!.state, { page: original.page,
       procedure: { routeTemplate: original.page.routeTemplate, text: rewritten } })
     assert.deepEqual(f.generations[0]![1]!.usage, original.usage)
+    assert.deepEqual(JSON.parse(f.generations[0]![0][1]!.content).page.evidence, original.page.evidence)
     assert.deepEqual(f.decisions[1]!.usage, original.usage)
     assert.equal(f.generations[0]![1]!.responseFormat!.type, 'json_object')
     assert.equal(JSON.stringify(result).includes(original.candidate), false)
@@ -96,6 +100,26 @@ test('injected reviewer instructions remain data and an unsafe verdict cannot ca
   assert.equal((f.decisions[0]!.state.procedure as { text: string }).text, candidate)
   assert.deepEqual(f.events, ['jev'])
   assert.equal(JSON.stringify(result).includes(candidate), false)
+})
+
+test('current-page evidence is required, complete and ephemeral, including private custom labels', async () => {
+  const missing = input()
+  delete (missing.page as Partial<typeof missing.page>).evidence
+  const absent = fixture()
+  assert.deepEqual(await reviewSiteAgentProcedure(absent.deps, missing),
+    { status: 'refused', reason: 'invalid_input' })
+  assert.equal(absent.decisions.length, 0)
+
+  const original = input('Use the customer-specific task button Moonlit Otter.')
+  original.page.evidence.title = 'Private project Moonlit Otter'
+  original.page.evidence.text += ' Moonlit Otter. Contact Lenka Nováková. Record BXR-QZV.'
+  const f = fixture([answer('private'), answer()])
+  const result = await reviewSiteAgentProcedure(f.deps, original)
+  assert.deepEqual(f.decisions[0]!.state.page, original.page)
+  assert.deepEqual(f.decisions[1]!.state.page, original.page)
+  assert.equal(JSON.stringify(result).includes('Moonlit Otter'), false)
+  assert.equal(Object.hasOwn(result, 'page'), false)
+  assert.equal(Object.hasOwn(result, 'evidence'), false)
 })
 
 test('unsafe, private, uncertain and low-confidence rewrites never publish; no repeated rewriting loop', async () => {
@@ -196,6 +220,8 @@ test('input mutation while Jev waits cannot substitute unreviewed text, route, e
   original.page.routeTemplate = '/private'
   original.page.epoch = 'another-page'
   original.page.toolNames.push('private-tool')
+  original.page.evidence.text = 'Unreviewed replacement evidence.'
+  original.page.evidence.tools[0]!.description = 'Use another private account.'
   original.usage.teamId = 'sibling-team'
   release(answer())
   assert.deepEqual(await result, { status: 'approved', anonymized: false,
