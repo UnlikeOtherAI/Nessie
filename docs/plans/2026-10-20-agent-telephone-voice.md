@@ -26,6 +26,9 @@ records accepted or uncertain results. Signed progress can settle an uncertain
 dispatch by attaching its CallSid; a crash or lost response without CallSid
 requires read-only provider reconciliation before any further action. No
 application route invokes dispatch yet.
+The signed outbound answer webhook now pins the provider CallSid to the paid
+intent and validates the stored From/To. It currently returns unavailable
+TwiML for every call, so no AI session or paid user-facing route is active.
 
 ## Outcome and boundary
 
