@@ -1,5 +1,5 @@
 import { connectSiteAgentFrame, type SiteAgentFrameTransport } from '@nessie/site-agent-browser'
-import { useEffect, useState } from 'react'
+import { useLayoutEffect, useState } from 'react'
 import { useParams, useSearchParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { SiteAgentChat } from '../components/shared/SiteAgentChat'
@@ -23,12 +23,25 @@ const SiteAgentEmbedContent = () => {
   const [params] = useSearchParams()
   const requestedOrigin = params.get('hostOrigin')
   const auth = useAuthSession()
+  const content = useTeamContentContext()
   const config = useSiteAgentEmbedConfig(publicId, auth.sessionState === 'authenticated')
   const [transport, setTransport] = useState<SiteAgentFrameTransport | null>(null)
   const [error, setError] = useState(false)
   const [signingIn, setSigningIn] = useState(false)
-  const permitted = config.data?.enabled && requestedOrigin === config.data.hostOrigin
-  useEffect(() => {
+  // Only the same-origin dogfood mount carries this presentation fence. Generic
+  // external hosts never receive identity fields or choose the frame's payer.
+  let expectedScope: string | null = null
+  try {
+    const frame = window.frameElement
+    const root = frame?.getRootNode()
+    const host = root instanceof ShadowRoot ? root.host : frame
+    expectedScope = host?.closest('[data-nessie-expected-team-scope]')
+      ?.getAttribute('data-nessie-expected-team-scope') ?? null
+  } catch { /* Cross-origin parents have an independent signed-in frame team. */ }
+  const firstParty = config.data?.hostOrigin === window.location.origin
+  const matchingScope = firstParty ? Boolean(expectedScope && expectedScope === content.key) : !expectedScope
+  const permitted = config.data?.enabled && requestedOrigin === config.data.hostOrigin && matchingScope
+  useLayoutEffect(() => {
     if (!permitted || !config.data) return
     const controller = new AbortController()
     let current: SiteAgentFrameTransport | null = null

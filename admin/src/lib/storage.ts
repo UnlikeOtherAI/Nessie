@@ -4,12 +4,17 @@ const TOKEN_KEY = 'nessie.admin.token'
 const TOKEN_MODE_KEY = 'nessie.admin.token-mode'
 const ACCOUNT_SLOT_KEY = 'nessie.admin.account-slot'
 const COOKIE_PREFIX = 'nessie.admin.'
-const tokenMemory = new Map<string, string>()
+const tokenMemory = new Map<string, string | null>()
 const readTokenHint = (key: string): string | null => {
+  if (tokenMemory.has(key)) return tokenMemory.get(key) ?? null
   try { return localStorage.getItem(key) } catch { return tokenMemory.get(key) ?? null }
 }
 const writeTokenHint = (key: string, value: string): void => {
-  try { localStorage.setItem(key, value); tokenMemory.delete(key) } catch {
+  if (tokenMemory.has(key)) { tokenMemory.set(key, value); return }
+  try {
+    localStorage.setItem(key, value)
+    if (localStorage.getItem(key) !== value) tokenMemory.set(key, value)
+  } catch {
     // A blocked iframe keeps its current sign-in only in this document's memory.
     tokenMemory.set(key, value)
   }
@@ -47,9 +52,13 @@ export const storeToken = (token: string, mode: StoredTokenMode = 'renewable'): 
 }
 
 export const clearStoredToken = (): void => {
-  tokenMemory.clear()
-  try { localStorage.removeItem(TOKEN_KEY); localStorage.removeItem(TOKEN_MODE_KEY) } catch {
-    // The document's in-memory sign-in has already ended.
+  for (const key of [TOKEN_KEY, TOKEN_MODE_KEY]) {
+    // A denied or silently ignored removal must not revive a stale stored bearer.
+    tokenMemory.set(key, null)
+    try {
+      localStorage.removeItem(key)
+      if (localStorage.getItem(key) === null) tokenMemory.delete(key)
+    } catch { /* The document's in-memory sign-in has already ended. */ }
   }
 }
 

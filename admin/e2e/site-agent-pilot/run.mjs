@@ -12,6 +12,8 @@ if (!inside || (!inside.startsWith('..') && !isAbsolute(inside))) throw new Erro
 await mkdir(directory, { recursive: true })
 const admin = await startAdmin({ reuseExisting: false })
 let browser
+let activePage
+const browserErrors = []
 const invoke = (page, name, args = {}) => page.evaluate(async ({ name, args }) => {
   const tool = window.__siteAgentFixture.tools.get(name)
   if (!tool) throw new Error(`Tool ${name} is not registered`)
@@ -39,11 +41,16 @@ const send = async (page, message) => {
 }
 
 try {
+  const health = await fetch(ADMIN_URL)
+  assert.equal(health.status, 200)
+  assert.ok((await health.text()).includes('@vite/client'))
   browser = await launchBrowser()
   for (const width of [1280, 390]) {
     const page = await browser.newPage({ viewport: { width, height: 900 } })
+    activePage = page
     const errors = []
-    page.on('pageerror', (error) => errors.push(error.message))
+    page.on('pageerror', (error) => { errors.push(error.message); browserErrors.push(error.message) })
+    page.on('console', (message) => { if (message.type() === 'error') browserErrors.push(message.text()) })
     await page.goto(`${ADMIN_URL}/e2e/site-agent-pilot/index.html`)
     await page.getByRole('heading', { name: 'Site agents', exact: true }).waitFor()
     await page.waitForFunction(() => window.__siteAgentFixture?.tools.size === 7)
@@ -93,7 +100,9 @@ try {
 
     await invoke(page, 'help_show', { mode: 'help' })
     await page.getByRole('tab', { name: 'Help', exact: true }).waitFor()
-    await page.screenshot({ path: resolve(directory, `help-${width}.png`), fullPage: true })
+    assert.equal(await page.getByRole('tab', { name: 'Help', exact: true }).getAttribute('aria-selected'), 'true')
+    assert.equal(await page.getByRole('tab', { name: 'Chat', exact: true }).getAttribute('aria-selected'), 'false')
+    await page.screenshot({ path: resolve(directory, `help-${width}.png`), fullPage: true, animations: 'disabled' })
     await page.getByRole('button', { name: 'Hide help', exact: true }).click()
     await page.waitForTimeout(400)
     snapshot = await inspect(page)
@@ -141,6 +150,12 @@ try {
   assert.equal(await page.evaluate(() => 'modelContext' in document), false)
   await page.close()
   console.log(`Site agent pilot current-page, drawer, teaching and retirement flows passed. Evidence: ${directory}`)
+} catch (error) {
+  if (activePage && !activePage.isClosed()) await activePage.screenshot({
+    path: resolve(directory, 'pilot-failure.png'), animations: 'disabled',
+  }).catch(() => undefined)
+  console.error(`Site agent pilot failure. Browser: ${browserErrors.slice(-12).join('\n')}\nVite: ${admin.output().slice(-6000)}`)
+  throw error
 } finally {
   await browser?.close()
   await stopProcess(admin)

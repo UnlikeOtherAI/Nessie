@@ -8,6 +8,8 @@ export type SiteAgentPageTransport = {
   execute: (name: string, args: unknown, signal?: AbortSignal) => Promise<SiteAgentResult>
   getPage: () => Pick<SiteAgentPage, 'instanceId' | 'epoch' | 'routeTemplate' | 'title'>
   subscribeEpoch: (listener: () => void) => () => void
+  isVisible: () => boolean
+  subscribeVisibility: (listener: (visible: boolean) => void) => () => void
   dispose: () => void
   invalidate?: () => void
 }

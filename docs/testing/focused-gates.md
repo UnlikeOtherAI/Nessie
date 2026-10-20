@@ -34,6 +34,17 @@ offscreen actions, stale/replayed commands, hidden-frame refusal, close/reopen
 continuity and disposal at desktop and phone widths. See
 [the drop-in SDK guide](site-agent-embed-sdk.md). It never runs in CI.
 
+The actual protected frame and persistent Help/Chat rail use local-only
+`pnpm --filter @nessie/admin test:e2e:site-agent-frame`, with external
+`SITE_AGENT_PILOT_EVIDENCE_DIR`. At 1280 and 390 px it covers the actual
+`SiteAgentEmbedPage`/shared SDK, teaching receipts, Help selection/focus,
+keyboard entry into the protected frame, retained chat across route and width
+changes without `moveBefore`, denied storage, popup-grant source/nonce checks,
+and synchronous team retirement with a delayed old-team answer. Upstream UOA
+admission and model HTTP answers are controlled; this is not live SSO or a charge.
+The existing `test:e2e:site-agents` doorway journey checks the exact copyable
+installation script and source origin. Neither browser gate runs in CI.
+
 When you add a gate, add it here under its area, not to `AGENTS.md`. The
 browser suites these entries name are catalogued in
 [browser-suites.md](browser-suites.md).
