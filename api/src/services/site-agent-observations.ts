@@ -8,6 +8,7 @@ type Scope = ReturnType<typeof requireSiteAgentScope>
 const ROUTES = new Set<string>(SITE_AGENT_ROUTE_TEMPLATES)
 const WINDOW_MS = 10 * 60_000
 const MAX_TURNS = 60
+const MAX_SESSION_INSTANCES = 16
 export const siteAgentSnapshotHash = (page: SiteAgentPage): string =>
   createHash('sha256').update(JSON.stringify(page)).digest('hex')
 
@@ -46,9 +47,17 @@ export const recordSiteAgentPage = async (prisma: PrismaClient, input: {
     await lockSiteAgentSession(tx, input.scope.sessionId)
     const key = { installationId: input.installationId, sessionId: input.scope.sessionId,
       instanceId: input.page.instanceId }
+    await tx.siteAgentPageObservation.deleteMany({ where: {
+      installationId: input.installationId, sessionId: input.scope.sessionId, expiresAt: { lte: now },
+    } })
     const previous = await tx.siteAgentPageObservation.findUnique({
       where: { installationId_sessionId_instanceId: key },
     })
+    if (!previous && await tx.siteAgentPageObservation.count({ where: {
+      installationId: input.installationId, sessionId: input.scope.sessionId,
+    } }) >= MAX_SESSION_INSTANCES) {
+      throw new SiteAgentError('SITE_AGENT_RATE_LIMIT', 'Too many active site agent pages. Please wait before opening another.')
+    }
     if (input.snapshot && previous && (previous.pageEpoch !== input.page.epoch
       || previous.routeTemplate !== input.page.routeTemplate
       || previous.organizationId !== input.scope.organizationId || previous.teamId !== input.scope.teamId
