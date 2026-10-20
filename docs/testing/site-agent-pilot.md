@@ -24,13 +24,24 @@ Clicks use observed references and the existing control handlers. Text fields
 dispatch native input/change events. Navigation therefore uses each control's
 existing framework path rather than accepting arbitrary destinations.
 
-`SiteAgentProvider` is inside the selected-team remount boundary. Route and
+Nessie's `SiteAgentHostProvider` loads the same drop-in SDK as an independent
+website. The common shell owns one persistent Help/Chat rail; existing page
+rails contribute their help and remembered open state through a bounded
+in-memory registry. The frame stays in one DOM home across route changes,
+Help/Chat selection, dismissal and viewport changes. It does not depend on
+state-preserving browser DOM moves. The persistent panel uses the existing
+`useOverlay` and `OverlayPortal` owners for narrow-screen focus, Back and
+dismissal, and reserves its docked width on a wide screen.
+
+The frame's `SiteAgentProvider` is inside the selected-team remount boundary. Route and
 product-overlay changes invalidate control references and teaching observations.
 The server receives only a declared route template, never resource identifiers
 in that field. `SITE_AGENT_ROUTE_TEMPLATES` is a wire allowlist generated from
 the existing authenticated route declarations, with a totality regression test.
 
-Each user turn runs at most eight stateless rounds through `/api/site-agent/chat`.
+Each user turn runs at most eight stateless rounds through the installation-bound
+`/api/site-agent/embed/:publicId/chat` endpoint. The local adapter fixture also
+exercises `/api/site-agent/chat`.
 The browser checks the response page epoch before dispatch. A stopped or retired
 turn cannot perform another action. A route reached by the agent gets a fresh
 snapshot before another round; the old page snapshot/result is discarded.
@@ -47,9 +58,19 @@ observation receipt. The server owns eligibility, current-page fencing, Jev
 review, optional anonymization and durable publication. The drawer reports only
 saved/refused, and never treats a candidate as saved before the server answers.
 
-The third-party websocket prototype and subscription activation remain separate
-release gates in [the integration map](../site-agent-toolbox.md). The first-party
-pilot does not claim that an arbitrary third-party installation is ready.
+The self-contained SDK creates the same authenticated frame on an independently
+registered website. It transfers bounded observations and closed page operations
+over a source/origin/instance/epoch-bound MessageChannel. It receives no session
+credential or model response. The retired websocket prototype is not part of
+this integration. Commercial subscription and trial activation remain separate
+gates in [the integration map](../site-agent-toolbox.md).
+
+The frame offers a user-gesture sign-in popup. The popup uses normal UOA SSO,
+lets the person choose the paying team, and sends an existing UOA-issued one-use
+login grant only to its exact service-origin iframe opener, with a per-attempt
+nonce. Redemption uses the ordinary auth-session owner. A denied browser store
+keeps only the current session token in document memory; a reload needs another
+sign-in. No login token, grant or popup nonce goes over the host MessageChannel.
 
 Run `test:site-agents` through Turbo for the admin and browser package unit tests
 with the same exported test database as the server gate. The local-only

@@ -7,8 +7,8 @@ import { Icon } from '../primitives/icons'
 import { SectionLabel } from '../primitives/SectionLabel'
 import { TabBar } from '../primitives/TabBar'
 import { Sheet } from '../overlays/Sheet'
-import { useSiteAgent } from '../../providers/site-agent-context'
-import { SiteAgentChat } from './SiteAgentChat'
+import { useSiteAgentDrawer } from '../../providers/site-agent-context'
+import { SiteAgentChatSurface } from './SiteAgentChatSurface'
 
 /**
  * The help rail of an admin page (skills/ui-design/SKILL.md § 4, and
@@ -56,7 +56,7 @@ const remember = (page: string, open: boolean): void => {
  */
 export const useHelpRail = (page: string, initialOpen?: boolean, defaultOpen?: boolean) => {
   const wide = useViewport().atLeast.lg
-  const agent = useSiteAgent()
+  const agent = useSiteAgentDrawer()
   const path = useLocation().pathname
   const [open, setOpenState] = useState<boolean>(() => initialOpen ?? readRemembered(page) ?? defaultOpen ?? wide)
   const setOpen = useCallback((next: boolean) => {
@@ -65,8 +65,8 @@ export const useHelpRail = (page: string, initialOpen?: boolean, defaultOpen?: b
   }, [page])
   const registerRail = agent?.registerRail
   useEffect(() => registerRail?.(`${path}:${page}`, { path, wide,
-    show: () => setOpen(true), close: () => setOpen(false),
-  }), [page, path, registerRail, setOpen, wide])
+    show: () => setOpen(true), close: () => setOpen(false), open,
+  }), [open, page, path, registerRail, setOpen, wide])
   return { open, setOpen, wide }
 }
 
@@ -75,12 +75,18 @@ type HelpRailProps = {
   /** Names the rail for assistive tech; the heading carries it. */
   id: string
   onClose: () => void
+  global?: boolean
 }
 
 /** The rail itself: a "Help" heading with its close button, then the sections. */
-export const HelpRail = ({ children, id, onClose }: HelpRailProps) => {
+export const HelpRail = ({ children, id, onClose, global = false }: HelpRailProps) => {
   const { t } = useTranslation('common')
-  const agent = useSiteAgent()
+  const agent = useSiteAgentDrawer()
+  const path = useLocation().pathname
+  const store = agent?.railStore
+  useEffect(() => !global && store ? store.registerHelp(`${path}:${id}`, path, children) : undefined,
+    [children, global, id, path, store])
+  if (agent?.globalRail && !global) return null
   const chat = agent?.enabled && agent.mode === 'chat'
   return (
     <aside aria-labelledby={id} className="flex h-full min-h-0 flex-col gap-5" data-testid="help-rail"
@@ -102,7 +108,7 @@ export const HelpRail = ({ children, id, onClose }: HelpRailProps) => {
       </div>
       {agent?.enabled ? <div aria-labelledby={`${id}-tab-chat`} className="flex min-h-0 flex-1 flex-col"
         hidden={!chat} id={`${id}-tabpanel-chat`} role="tabpanel" style={!chat ? { display: 'none' } : undefined}>
-        <SiteAgentChat />
+        <SiteAgentChatSurface />
       </div> : null}
     </aside>
   )
@@ -171,6 +177,10 @@ type HelpRailLayoutProps = {
  */
 export const HelpRailLayout = ({ children, onClose, open, rail, wide }: HelpRailLayoutProps) => {
   const { t } = useTranslation('common')
+  const agent = useSiteAgentDrawer()
+  if (agent?.enabled && agent.globalRail) return <>
+    {children}<div data-nessie-site-agent-ignore hidden>{rail}</div>
+  </>
   return (
   <div className="flex h-full min-h-0 min-w-0">
     {/* The page keeps its own header, body scroller and footer. The rail is its sibling,

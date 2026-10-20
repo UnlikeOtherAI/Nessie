@@ -9,21 +9,28 @@ import { siteAgentRouteTemplate } from '../navigation/site-agent-route'
 import { usePhoneNavigation } from '../navigation/PhoneNavigationContext'
 import { useTabParam } from '../navigation/useTabParam'
 import { SiteAgentContext, type SiteAgentChatMessage, type SiteAgentMode, type SiteAgentRail } from './site-agent-context'
+import type { SiteAgentPageTransport } from './site-agent-page-transport'
 
 const MODES = ['help', 'chat'] as const
 const MAX_ROUNDS = 8
 const pause = () => new Promise<void>((resolve) => setTimeout(resolve, 350))
 
 /** Remounted by TeamQueryProvider: no conversation, observation or command can survive team admission. */
-export const SiteAgentProvider = ({ children }: { children: ReactNode }) => {
-  const api = useSiteAgentChatApi()
-  const pilot = useSiteAgentPilot()
-  const enabled = pilot.data?.enabled === true
+export const SiteAgentProvider = ({ children, transport, endpoint, admission, siteOrigin }: {
+  children: ReactNode
+  transport?: SiteAgentPageTransport
+  endpoint?: string
+  admission?: { enabled: boolean; canTeach: boolean }
+  siteOrigin?: string
+}) => {
+  const api = useSiteAgentChatApi(endpoint, siteOrigin)
+  const pilot = useSiteAgentPilot(!admission)
+  const enabled = (admission ?? pilot.data)?.enabled === true
   const navigation = usePhoneNavigation()
   const wide = useViewport().atLeast.lg
   const location = useLocation()
   const [mode, setMode] = useTabParam('assistant', MODES, 'help')
-  const supported = siteAgentRouteTemplate(location.pathname) !== null
+  const supported = Boolean(transport) || siteAgentRouteTemplate(location.pathname) !== null
   const [fallbackOpen, setFallbackOpen] = useState(false)
   const [messages, setMessages] = useState<SiteAgentChatMessage[]>([])
   const [busy, setBusy] = useState(false)
@@ -35,14 +42,14 @@ export const SiteAgentProvider = ({ children }: { children: ReactNode }) => {
   const epoch = useRef(crypto.randomUUID())
   const instance = useRef(crypto.randomUUID())
   const rails = useRef(new Map<string, SiteAgentRail>())
-  const tools = useRef<PageTools | null>(null)
+  const tools = useRef<PageTools | SiteAgentPageTransport | null>(null)
   const active = useRef<AbortController | null>(null)
   const executing = useRef(false)
   const pageSync = useRef<Promise<unknown>>(Promise.resolve())
   const inference = useRef<SiteAgentChatMessage[]>([])
   const mounted = useRef(true)
-  const latest = useRef({ api, location, navigation, setMode, enabled, wide })
-  latest.current = { api, location, navigation, setMode, enabled, wide }
+  const latest = useRef({ api, location, navigation, setMode, enabled, wide, transport })
+  latest.current = { api, location, navigation, setMode, enabled, wide, transport }
 
   const currentRail = useCallback(() => [...rails.current.values()].find((rail) =>
     rail.path === latest.current.location.pathname), [])
@@ -58,13 +65,15 @@ export const SiteAgentProvider = ({ children }: { children: ReactNode }) => {
   }, [])
   const stop = useCallback(() => { active.current?.abort(); active.current = null; setBusy(false) }, [])
   const retire = useCallback(() => {
-    epoch.current = crypto.randomUUID()
-    tools.current?.invalidate()
+    const remote = latest.current.transport?.getPage()
+    epoch.current = remote?.epoch ?? crypto.randomUUID()
+    if (remote) instance.current = remote.instanceId
+    tools.current?.invalidate?.()
     setObservation(null)
     setProcedureCandidate(null)
     setSaved(null)
     inference.current = []
-    const template = siteAgentRouteTemplate(latest.current.location.pathname)
+    const template = remote?.routeTemplate ?? siteAgentRouteTemplate(latest.current.location.pathname)
     if (latest.current.enabled && template) {
       const currentEpoch = epoch.current
       const currentApi = latest.current.api
@@ -74,10 +83,11 @@ export const SiteAgentProvider = ({ children }: { children: ReactNode }) => {
     }
   }, [])
   const pageAddress = useMemo(() => {
+    if (transport) return 'host-page'
     const params = new URLSearchParams(location.search)
     params.delete('assistant')
     return `${location.pathname}?${params}`
-  }, [location.pathname, location.search])
+  }, [location.pathname, location.search, transport])
   useLayoutEffect(() => {
     if (!executing.current) stop()
     retire()
@@ -88,7 +98,17 @@ export const SiteAgentProvider = ({ children }: { children: ReactNode }) => {
     return () => { mounted.current = false; active.current?.abort() }
   }, [])
   useEffect(() => {
-    if (!enabled || !supported) return
+    if (!enabled || !transport) return
+    tools.current = transport
+    retire()
+    const dispose = transport.subscribeEpoch(() => {
+      if (!executing.current) stop()
+      retire()
+    })
+    return () => { dispose(); if (tools.current === transport) tools.current = null }
+  }, [enabled, retire, stop, transport])
+  useEffect(() => {
+    if (!enabled || !supported || transport) return
     const pageTools = createPageTools({ document, epoch: () => epoch.current,
       roots: () => siteAgentPageRoots(document), showHelp: show,
       back: () => latest.current.navigation?.performBack(),
@@ -118,7 +138,7 @@ export const SiteAgentProvider = ({ children }: { children: ReactNode }) => {
       pageTools.dispose()
       if (tools.current === pageTools) tools.current = null
     }
-  }, [currentRail, enabled, retire, show, supported])
+  }, [currentRail, enabled, retire, show, supported, transport])
 
   const send = useCallback(async (message: string) => {
     if (!enabled || active.current || !message.trim()) return
@@ -140,14 +160,15 @@ export const SiteAgentProvider = ({ children }: { children: ReactNode }) => {
           conversationEpoch = epoch.current
         }
         const registry = tools.current
-        const template = siteAgentRouteTemplate(latest.current.location.pathname)
+        const remote = latest.current.transport?.getPage()
+        const template = remote?.routeTemplate ?? siteAgentRouteTemplate(latest.current.location.pathname)
         if (!registry || !template) throw new Error('page_unavailable')
         const pageEpoch = epoch.current
         const snapshot = await registry.inspect(controller.signal)
         if (snapshot.status !== 'observed' || pageEpoch !== epoch.current) continue
         const page: SiteAgentPage & { instanceId: string } = { epoch: pageEpoch, instanceId: instance.current,
           routeTemplate: template,
-          title: document.title.slice(0, 200), text: siteAgentPageText(snapshot.value),
+          title: (remote?.title ?? document.title).slice(0, 200), text: siteAgentPageText(snapshot.value),
           tools: registry.descriptors.map(({ name, description, inputSchema }) => ({ name, description, inputSchema })),
         }
         await pageSync.current
@@ -195,7 +216,8 @@ export const SiteAgentProvider = ({ children }: { children: ReactNode }) => {
     } catch { if (mounted.current) setSaved('refused') }
     finally { if (mounted.current) setSaving(false) }
   }, [api, observation, saving])
-  const value = { enabled, canTeach: pilot.data?.canTeach === true, procedureCandidate, mode, setMode, show,
+  const value = { enabled, canTeach: (admission ?? pilot.data)?.canTeach === true,
+    procedureCandidate, mode, setMode, show,
     fallbackOpen, closeFallback: () => setFallbackOpen(false), registerRail, messages, busy, error, send, stop,
     saveProcedure, saving, saved }
   return <SiteAgentContext.Provider value={value}>{children}</SiteAgentContext.Provider>

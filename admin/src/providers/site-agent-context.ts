@@ -1,8 +1,9 @@
 import { createContext, useContext } from 'react'
+import type { SiteAgentRailStore } from './site-agent-rail-store'
 
 export type SiteAgentMode = 'help' | 'chat'
 export type SiteAgentChatMessage = { role: 'user' | 'assistant'; content: string }
-export type SiteAgentRail = { path: string; show: () => void; close: () => void; wide: boolean }
+export type SiteAgentRail = { path: string; show: () => void; close: () => void; wide: boolean; open?: boolean }
 export type SiteAgentContextValue = {
   enabled: boolean
   canTeach: boolean
@@ -25,3 +26,17 @@ export type SiteAgentContextValue = {
 
 export const SiteAgentContext = createContext<SiteAgentContextValue | null>(null)
 export const useSiteAgent = () => useContext(SiteAgentContext)
+
+export type SiteAgentDrawerContextValue = Pick<SiteAgentContextValue,
+  'enabled' | 'mode' | 'setMode' | 'show' | 'fallbackOpen' | 'closeFallback' | 'registerRail'> & {
+    mount?: HTMLElement | null
+    park?: () => void
+    globalRail?: boolean
+    railStore?: SiteAgentRailStore
+  }
+export const SiteAgentDrawerContext = createContext<SiteAgentDrawerContextValue | null>(null)
+export const useSiteAgentDrawer = (): SiteAgentDrawerContextValue | null => {
+  const drawer = useContext(SiteAgentDrawerContext)
+  const fixture = useContext(SiteAgentContext)
+  return drawer ?? fixture
+}

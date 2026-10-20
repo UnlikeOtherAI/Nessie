@@ -13,6 +13,7 @@ export type SiteAgentInstallation = {
   instructions: string
   state: 'draft' | 'deleting' | 'deleted'
   createdAt: string
+  scriptUrl?: string
 }
 
 export type SiteAgentInput = Pick<SiteAgentInstallation, 'name' | 'frontendOrigin' | 'instructions'>

@@ -1,0 +1,71 @@
+import { useLayoutEffect, useRef, useState, useSyncExternalStore, type ReactNode } from 'react'
+import { useLocation } from 'react-router-dom'
+import { useTranslation } from 'react-i18next'
+import { useViewport } from '../../hooks/useViewport'
+import { useSiteAgentDrawer } from '../../providers/site-agent-context'
+import { OverlayPortal } from '../overlays/OverlayPortal'
+import { useOverlay } from '../overlays/useOverlay'
+import { HelpRail, HelpRailSection } from './HelpRail'
+
+const NEVER_CHANGES = () => () => undefined
+const ZERO = () => 0
+
+/**
+ * Persistent shared rail: its authenticated iframe never leaves this one portal,
+ * including when pages contribute different help or the viewport changes.
+ * The existing overlay owner supplies narrow-screen Back, focus and dismissal.
+ */
+export const SiteAgentGlobalRail = ({ children }: { children: ReactNode }) => {
+  const drawer = useSiteAgentDrawer()
+  const path = useLocation().pathname
+  const { t } = useTranslation('common')
+  const wide = useViewport().atLeast.lg
+  const anchor = useRef<HTMLDivElement>(null)
+  const [bounds, setBounds] = useState({ top: 0, left: 0, width: 0, height: 0 })
+  const store = drawer?.railStore
+  useSyncExternalStore(store?.subscribe ?? NEVER_CHANGES, store?.getSnapshot ?? ZERO, ZERO)
+  const page = store?.rail(path)
+  const open = Boolean(drawer?.enabled && (page?.open ?? drawer.fallbackOpen))
+  const close = () => { if (page) page.close(); else drawer?.closeFallback() }
+  const overlay = useOverlay({ id: 'site-agent-global-rail', kind: 'sheet', side: 'right',
+    label: t('helpRail.hide'), open: open && !wide, onClose: close })
+  useLayoutEffect(() => {
+    const element = anchor.current
+    if (!element) return
+    const update = () => {
+      const rect = element.getBoundingClientRect()
+      setBounds((current) => current.top === rect.top && current.left === rect.left && current.width === rect.width
+        && current.height === rect.height ? current : { top: rect.top, left: rect.left,
+          width: rect.width, height: rect.height })
+    }
+    update()
+    const observer = new ResizeObserver(update)
+    observer.observe(element)
+    window.addEventListener('resize', update)
+    return () => { observer.disconnect(); window.removeEventListener('resize', update) }
+  }, [open, wide])
+  const enabled = drawer?.enabled && drawer.globalRail
+  const visible = wide ? open : open || overlay.mounted
+  const help = store?.help(path)
+  return <div className="flex min-h-0 min-w-0 flex-1">
+    <div className="flex min-h-0 min-w-0 flex-1">{children}</div>
+    <div className="shrink-0" ref={anchor} style={{ width: wide && open ? '22rem' : 0 }} />
+    {enabled ? <OverlayPortal>
+      <div {...overlay.scrimProps} data-nessie-assistant-panel data-nessie-site-agent-ignore
+        style={{ position: 'fixed', inset: 0, ...overlay.layerStyle,
+          display: visible ? 'block' : 'none', pointerEvents: wide || !open ? 'none' : 'auto',
+          background: wide ? 'transparent' : 'var(--scrim)' }}>
+        <div aria-modal={!wide && open ? true : undefined} ref={overlay.panelRef}
+          role={!wide ? 'dialog' : undefined} aria-label={t('siteAgent.tabs')} tabIndex={-1}
+          className="flex min-h-0 flex-col overflow-y-auto border-l border-[color:var(--sep)] bg-[color:var(--panel)] p-5"
+          style={{ position: 'fixed', pointerEvents: open ? 'auto' : 'none',
+            ...(wide ? { left: bounds.left, top: bounds.top, width: bounds.width, height: bounds.height }
+              : { right: 0, top: 0, bottom: 0, width: 'min(22rem,85vw)' }) }}>
+          <HelpRail global id="site-agent-global-help" onClose={close}>
+            {help ?? <HelpRailSection title={t('helpRail.title')}>{t('siteAgent.noHelp')}</HelpRailSection>}
+          </HelpRail>
+        </div>
+      </div>
+    </OverlayPortal> : null}
+  </div>
+}
