@@ -41,13 +41,18 @@ databaseTest('installation agents remain outside ordinary owner, admin and membe
   for (const [index, id] of allAgentIds.entries()) {
     await prisma.agent.create({ data: { id, name: `Visibility agent ${index}`, organizationId,
       teamId: team.id, ownerUserId: users[0]!.id, visibility: index === 2 ? 'private' : 'team' } })
-    // A legacy/public binding must not turn an installation agent into an ordinary channel agent.
-    await prisma.agentBinding.create({ data: { agentId: id, channelId: channel.id } })
+    // Team-visible agents can have a legacy public binding. Private agents cannot;
+    // the private fixture stays unbound and is otherwise visible through live stewardship.
+    if (index !== 2) await prisma.agentBinding.create({ data: { agentId: id, channelId: channel.id } })
     await prisma.knowledgeSpace.create({ data: { name: `Agent home ${index}`, organizationId,
       projectId: project.id, teamId: team.id, ownerAgentId: id, createdBy: users[0]!.id,
       visibility: 'private' } })
-    if (index) await prisma.siteAgentInstallation.create({ data: { organizationId, teamId: team.id,
-      agentId: id, name: `Site ${index}`, frontendOrigin: `https://site-${index}.example.test` } })
+    if (index) {
+      assert.equal(await isAgentVisibleToUser(prisma, { organizationId, teamId: team.id,
+        userId: users[0]!.id, agentId: id }), true, 'the fixture is visible before installation ownership attaches')
+      await prisma.siteAgentInstallation.create({ data: { organizationId, teamId: team.id,
+        agentId: id, name: `Site ${index}`, frontendOrigin: `https://site-${index}.example.test` } })
+    }
   }
   for (const user of users) {
     const scope = { organizationId, teamId: team.id, userId: user.id }
@@ -78,7 +83,7 @@ databaseTest('installation agents remain outside ordinary owner, admin and membe
     }
   }
   await prisma.siteAgentInstallation.updateMany({ where: { agentId: { in: installationIds } },
-    data: { deletedAt: new Date() } })
+    data: { state: 'deleted', deletedAt: new Date() } })
   assert.deepEqual(await listVisibleAgentIdsForUser(prisma,
     { organizationId, teamId: team.id, userId: users[0]!.id }), [ordinaryId],
   'soft-deleting an installation must not publish its still-linked agent')
