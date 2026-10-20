@@ -21,6 +21,13 @@ const PageSchema = z.object({
   epoch: z.string().min(1).max(128),
   routeTemplate: RouteTemplateSchema,
   toolNames: z.array(z.string().min(1).max(120)).max(100),
+  evidence: z.object({
+    title: z.string().min(1).max(240).refine((value) => value.trim().length > 0),
+    text: z.string().min(1).max(12_000).refine((value) => value.trim().length > 0),
+    tools: z.array(z.object({
+      name: z.string().min(1).max(120), description: z.string().max(1_000),
+    }).strict()).max(100),
+  }).strict(),
 }).strict()
 const CandidateSchema = z.string().min(1).max(4_000).refine((value) => value.trim().length > 0)
 const InputSchema = z.object({ candidate: CandidateSchema, page: PageSchema }).strict()
@@ -47,6 +54,7 @@ const QUESTION: DecisionQuestion = {
     + 'Judge their meaning in every language, including slang, misspellings, indirect identifiers and encoded text. '
     + 'Only safe may be published to every customer of this website. Unknown means private. '
     + 'A control name or tool name is not proof it is generic: custom labels can identify a customer. '
+    + 'Page evidence may itself be private; use it to verify grounding, never to authorize sharing its contents. '
     + 'Use only the current-page evidence; do not fetch, infer private context, or assume other pages were observed.',
   criteria: {
     safe: 'Entirely generic product instructions grounded in this current page. The route template and text '
@@ -128,7 +136,7 @@ const review = async (
 
 /**
  * Ephemeral privacy admission for an installation's product procedures, not personal learned memory.
- * The caller supplies a trusted active-page lease/template and authorized selected-team attribution,
+ * The caller supplies digest-verified current-page evidence, its lease/template and selected-team attribution,
  * then rechecks that lease inside its publication transaction. This service has no persistence or
  * logging seam; only approved text can reach the installation's publication sink.
  */
