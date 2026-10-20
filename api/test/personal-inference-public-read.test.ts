@@ -39,7 +39,7 @@ for (const builtin of [undefined, 'personal_assistant', 'agent-designer'] as con
 
 dbTest('own Personal Assistant availability is readable, while another person and team are denied', async t => {
   const f = await personalAdmissionFixture(t, 'personal_assistant')
-  await f.prisma.agentBinding.create({ data: { agentId: f.seed.agentId,
+  const binding = await f.prisma.agentBinding.create({ data: { agentId: f.seed.agentId,
     channelId: f.thread.channelId } })
   const app = Fastify()
   let userId = f.owner.id
@@ -68,9 +68,7 @@ dbTest('own Personal Assistant availability is readable, while another person an
     assert.equal(otherTeam.statusCode, 404)
   } finally {
     await app.close()
-    await f.prisma.agentBinding.delete({ where: { agentId_channelId: {
-      agentId: f.seed.agentId, channelId: f.thread.channelId,
-    } } })
+    await f.prisma.agentBinding.delete({ where: { id: binding.id } })
   }
 })
 
