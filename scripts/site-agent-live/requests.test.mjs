@@ -36,7 +36,8 @@ test('ordinary auth and paid work require POST and the exact installation', () =
 
 const response = (path, body, onRead = () => {}) => ({ url: () => `https://api.example.test${path}`,
   status: () => 200, headerValue: async (name) => { assert.equal(name, 'x-request-id'); return null },
-  headers: () => { throw new Error('Full headers must stay in Chromium') }, request: () => ({ method: () => 'POST' }),
+  headers: () => { throw new Error('Full headers must stay in Chromium') },
+  request: () => ({ method: () => 'POST', postData: () => null }),
   json: async () => { onRead(); return body } })
 
 test('no auth response body is read, including successful login redemption', async () => {
@@ -45,6 +46,7 @@ test('no auth response body is read, including successful login redemption', asy
     '/api/auth/me', '/api/auth/accounts']) {
     const auth = response(path, { token: 'PRIVATE_AUTH_SENTINEL' }, () => { reads++ })
     auth.headerValue = async () => { throw new Error('Auth headers must stay in Chromium') }
+    auth.request = () => ({ method: () => 'POST', postData: () => assert.fail('Auth request bodies stay in Chromium') })
     const result = await liveResponseReceipt(auth)
     assert.equal(JSON.stringify(result).includes('PRIVATE_AUTH_SENTINEL'), false)
     if (path.endsWith('/redeem')) assert.equal(result.receipt.operation, 'login_code_redemption')
@@ -60,6 +62,8 @@ test('site-agent receipts retain closed status and references while omitting mod
   const result = await liveResponseReceipt(response(`/api/site-agent/embed/${publicId}/chat`, body))
   assert.equal(result.receipt.action, 'page_fill')
   assert.equal(result.receipt.observationId, publicId)
+  assert.equal(result.receipt.procedureCandidatePresent, true)
+  assert.equal(result.receipt.replyPresent, true)
   assert.equal(JSON.stringify(result).includes('PRIVATE'), false)
   const pilot = await liveResponseReceipt(response('/api/site-agent/pilot', {
     data: { enabled: true, canTeach: true, installationPublicId: publicId, extra: 'PRIVATE_SENTINEL' },
@@ -75,6 +79,55 @@ test('site-agent receipts retain closed status and references while omitting mod
     data: { status: 'refused', reason: 'PRIVATE_REASON' },
   }))
   assert.equal(malformed.receipt.reason, undefined)
+})
+
+test('proposal booleans describe successful answer DTOs only, never rejected raw model output', async () => {
+  const path = `/api/site-agent/embed/${publicId}/chat`
+  for (const candidate of [undefined, null, '', '   ', { text: 'PRIVATE_INVALID_CANDIDATE' }]) {
+    const projected = await liveResponseReceipt(response(path, { data: { reply: '', procedureCandidate: candidate } }))
+    assert.equal(projected.receipt.procedureCandidatePresent, false)
+    assert.equal(projected.receipt.replyPresent, false)
+    assert.equal(JSON.stringify(projected).includes('PRIVATE'), false)
+  }
+  const rejected = response(path, { error: { code: 'SITE_AGENT_MODEL_INVALID', message: 'PRIVATE_ERROR' },
+    data: { reply: 'PRIVATE_UNTRUSTED_REPLY', procedureCandidate: 'PRIVATE_UNTRUSTED_CANDIDATE' } })
+  rejected.status = () => 502
+  const { receipt } = await liveResponseReceipt(rejected)
+  assert.equal('procedureCandidatePresent' in receipt, false)
+  assert.equal('replyPresent' in receipt, false)
+  assert.equal(receipt.code, 'SITE_AGENT_MODEL_INVALID')
+  assert.equal(JSON.stringify(receipt).includes('PRIVATE'), false)
+})
+
+test('previous tool receipts preserve bounded nested outcomes, omitting refs, values and unknown errors', async () => {
+  const chat = response(`/api/site-agent/embed/${publicId}/chat`, { data: { reply: 'PRIVATE_REPLY' } })
+  chat.request = () => ({ method: () => 'POST', postData: () => JSON.stringify({ page: 'PRIVATE_PAGE',
+    messages: 'PRIVATE_MESSAGES', result: { name: 'page_fill', status: 'outcome_unknown', error: 'PRIVATE_ERROR',
+      value: [{ status: 'dispatched', value: [{ ref: 'PRIVATE_REF', value: 'PRIVATE_VALUE', status: 'dispatched' }] },
+        { status: 'outcome_unknown', value: [{ ref: 'PRIVATE_REF', status: 'outcome_unknown', error: 'value_reverted' }] },
+        { status: 'failed', error: 'stale_target', value: [{ status: 'PRIVATE_STATUS', error: 'PRIVATE_ERROR' }] }],
+    } }) })
+  const { receipt } = await liveResponseReceipt(chat)
+  assert.deepEqual(receipt.previousTool, { name: 'page_fill', status: 'outcome_unknown', fillResults: [
+    { status: 'dispatched', fields: [{ status: 'dispatched' }] },
+    { status: 'outcome_unknown', fields: [{ status: 'outcome_unknown', error: 'value_reverted' }] },
+    { status: 'failed', error: 'stale_target', fields: [] },
+  ] })
+  assert.equal(JSON.stringify(receipt).includes('PRIVATE'), false)
+  chat.request = () => ({ method: () => 'POST', postData: () => JSON.stringify({ result: { name: 'page_fill',
+    status: 'dispatched', value: Array.from({ length: 100 }, () => ({ status: 'dispatched',
+      value: Array.from({ length: 100 }, () => ({ status: 'dispatched', value: 'PRIVATE' })) })) } }) })
+  const bounded = (await liveResponseReceipt(chat)).receipt.previousTool
+  assert.equal(bounded.fillResults.length, 10)
+  assert.ok(bounded.fillResults.every((result) => result.fields.length === 10))
+  chat.request = () => ({ method: () => 'POST', postData: () => '{PRIVATE_MALFORMED' })
+  const malformed = (await liveResponseReceipt(chat)).receipt
+  assert.equal(malformed.toolReceiptUnavailable, true)
+  assert.equal(JSON.stringify(malformed).includes('PRIVATE'), false)
+  chat.request = () => ({ method: () => 'POST', postData: () => JSON.stringify({ result: {
+    name: 'PRIVATE_TOOL', status: 'dispatched', value: 'PRIVATE_VALUE',
+  } }) })
+  assert.equal((await liveResponseReceipt(chat)).receipt.previousTool, undefined)
 })
 
 test('billing diagnostics keep finite HTTP status and error code without financial or profile fields', async () => {
