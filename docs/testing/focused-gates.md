@@ -28,8 +28,9 @@ epoch retirement; see [the pilot guide](site-agent-pilot.md). Its unit policy ca
 are included in the admin's existing `test:site-agents` gate.
 Help/Chat presentation must preserve its page epoch and action outcome while the
 hidden frame finishes. A real same-path content query must retire both. The SDK's
-ordinary unit gate covers synchronous URL/root retirement and its unchanged
-generic full-URL default; the admin unit gate covers the one owned query exclusion.
+ordinary unit gate covers synchronous history-URL retirement, root-change retirement
+and the unchanged generic full-URL default; the admin unit gate covers the one owned
+query exclusion.
 
 `test:site-agents` through Turbo on `@nessie/api` and `@nessie/team-admin`,
 with an exclusive migrated `DATABASE_URL`, covers draft ownership, exact
