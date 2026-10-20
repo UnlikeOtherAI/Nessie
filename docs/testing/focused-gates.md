@@ -37,6 +37,11 @@ It includes model-turn latest-human-goal/nested-outcome preservation and strict
 teacher response schemas, plus HTTP candidate delivery, final demotion and
 consumer-team negatives. Prompt assertions establish the communication contract,
 not real-provider compliance; the manual live driver evaluates that separately.
+The procedure-wire cases compose privacy admission with the real Ledger decision
+client's evaluation HTTP request/response parser, signing and metering. They keep
+full private grounding context separate from the publication target, require a
+fresh review after rewriting, and enforce normalized probabilities and the
+unchanged 0.99 boundary. Their provider responses remain scripted.
 The API gate also checks ordinary owner/admin/member document access and
 refuses guessed installation-agent document IDs before reading or creating a home.
 It also keeps ordinary avatar image edits working while refusing wrong-team

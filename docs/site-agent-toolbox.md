@@ -145,6 +145,11 @@ person deliberately saves it. `POST /api/site-agent/procedures` requires the
 original snapshot and observation id. The server verifies its digest, exact
 person/team/session/token epoch and expiry, checks the operational budget, then
 asks Jev to review the complete candidate and bounded ephemeral page evidence.
+The explicit publication target contains only the procedure text and route
+template. Full private page evidence and lease metadata are grounding context:
+they reveal copied facts or private custom labels in the target, but are not
+themselves being proposed for sharing. The reviewer and anonymizer receive this
+same separation without omitting evidence.
 Private or uncertain output needs a separate anonymization call and a fresh Jev
 review. Refusal, outage or ambiguity saves nothing. Session/role and page fences
 are checked again before an atomic publication and content-free audit event.
