@@ -14,7 +14,6 @@ import { SiteAgentSignInPage } from '../../src/pages/SiteAgentSignInPage'
 import { LoginPage } from '../../src/pages/LoginPage'
 import { LocalizationProvider } from '../../src/providers/LocalizationProvider'
 import { ThemeProvider } from '../../src/providers/ThemeProvider'
-import '../../src/styles.css'
 
 // Upstream authentication is controlled here; this fixture exercises the real
 // protected frame/controller, not a live UOA sign-in or identity provider.

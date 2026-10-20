@@ -33,6 +33,7 @@ const openChat = async (page) => {
   await page.getByRole('button', { name: 'Help and chat', exact: true }).click()
   await page.getByRole('tab', { name: 'Chat', exact: true }).click()
   await page.getByRole('textbox', { name: 'Message', exact: true }).waitFor()
+  await page.waitForFunction(() => document.getAnimations().every((animation) => animation.playState !== 'running'))
 }
 const queue = (page, answers) => page.evaluate((answers) => window.__siteAgentFixture.answers.push(...answers), answers)
 const send = async (page, message) => {
@@ -41,12 +42,12 @@ const send = async (page, message) => {
 }
 
 try {
-  const health = await fetch(ADMIN_URL)
+  const health = await fetch(`${ADMIN_URL}/e2e/site-agent-pilot/index.html`)
   assert.equal(health.status, 200)
-  assert.ok((await health.text()).includes('@vite/client'))
+  assert.ok((await health.text()).includes('type="module"'))
   browser = await launchBrowser()
   for (const width of [1280, 390]) {
-    const page = await browser.newPage({ viewport: { width, height: 900 } })
+    const page = await browser.newPage({ viewport: { width, height: 900 }, hasTouch: width === 390 })
     activePage = page
     const errors = []
     page.on('pageerror', (error) => { errors.push(error.message); browserErrors.push(error.message) })
@@ -62,7 +63,8 @@ try {
       'Card secret', 'Card field', 'Hidden option secret', 'Private option secret', 'Ask me to help']) {
       assert.equal(serialized.includes(secret), false, `Inspection disclosed ${secret}`)
     }
-    assert.equal((await invoke(page, 'page_click', { ref: ref(initial, 'Press counter') })).status, 'dispatched')
+    const clicked = await invoke(page, 'page_click', { ref: ref(initial, 'Press counter') })
+    assert.equal(clicked.status, 'dispatched', JSON.stringify(clicked))
     await page.getByTestId('fixture-count').filter({ hasText: '1' }).waitFor()
     let snapshot = await inspect(page)
     assert.equal((await invoke(page, 'page_fill', { fields: [{ ref: ref(snapshot, 'Draft name'), value: 'Reviewed' }] })).status,
@@ -129,7 +131,10 @@ try {
     await page.getByText('Projects is open.', { exact: true }).waitFor()
     await page.getByRole('tab', { name: 'Help', exact: true }).click()
     await page.getByText('This page has no written help yet. Choose Chat to ask for help.', { exact: true }).waitFor()
-    await page.screenshot({ path: resolve(directory, `fallback-help-${width}.png`), fullPage: true })
+    assert.equal(await page.getByRole('tab', { name: 'Help', exact: true }).getAttribute('aria-selected'), 'true')
+    await page.waitForFunction(() => document.getAnimations().every((animation) => animation.playState !== 'running'))
+    await page.screenshot({ path: resolve(directory, `fallback-help-${width}.png`),
+      fullPage: true, animations: 'disabled' })
     await page.getByRole('tab', { name: 'Chat', exact: true }).click()
     await page.evaluate(() => window.__siteAgentFixture.team())
     await page.waitForTimeout(100)

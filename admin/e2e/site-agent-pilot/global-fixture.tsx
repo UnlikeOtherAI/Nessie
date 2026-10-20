@@ -10,7 +10,6 @@ import { SiteAgentGlobalRail } from '../../src/components/shared/SiteAgentGlobal
 import { HelpRail, HelpRailLayout, HelpRailSection, useHelpRail } from '../../src/components/shared/HelpRail'
 import { ScreenHeader } from '../../src/components/shared/ScreenHeader'
 import { activateTeamContent, retireTeamContent } from '../../src/lib/team-content-context'
-import '../../src/styles.css'
 
 const publicId = '78000000-0000-4000-8000-000000000011'
 const identity = { apiOrigin: location.origin, userId: '78000000-0000-4000-8000-000000000004',
