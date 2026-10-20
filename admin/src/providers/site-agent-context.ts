@@ -30,7 +30,7 @@ export const useSiteAgent = () => useContext(SiteAgentContext)
 export type SiteAgentDrawerContextValue = Pick<SiteAgentContextValue,
   'enabled' | 'mode' | 'setMode' | 'show' | 'fallbackOpen' | 'closeFallback' | 'registerRail'> & {
     mount?: HTMLElement | null
-    park?: () => void
+    suspend?: () => void
     globalRail?: boolean
     railStore?: SiteAgentRailStore
   }
