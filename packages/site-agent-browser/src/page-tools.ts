@@ -25,7 +25,7 @@ const string = { type: 'string', minLength: 1, maxLength: 80 }
 const input = (properties: Record<string, unknown>, required: string[]) => ({
   type: 'object', properties, required, additionalProperties: false,
 })
-const descriptors: PageToolDescriptor[] = [
+export const PAGE_TOOL_DESCRIPTORS: PageToolDescriptor[] = [
   { name: 'page_inspect', description: 'Read the current rendered page and its live control references.',
     inputSchema: input({ limit: { type: 'integer', minimum: 1, maximum: 200 } }, []) },
   { name: 'page_click', description: 'Press a visible control from the latest page inspection. Reinspect after pressing.',
@@ -42,7 +42,7 @@ const descriptors: PageToolDescriptor[] = [
   { name: 'page_back', description: 'Use the current screen’s existing Back action, including closing an open overlay.',
     inputSchema: input({}, []) },
 ]
-for (const descriptor of descriptors) descriptor.annotations = {
+for (const descriptor of PAGE_TOOL_DESCRIPTORS) descriptor.annotations = {
   readOnlyHint: descriptor.name === 'page_inspect',
   untrustedContentHint: true,
   consequentialHint: ['page_click', 'page_fill', 'page_select'].includes(descriptor.name),
@@ -164,7 +164,7 @@ export const createPageTools = (options: PageToolOptions) => {
     return executeSiteCommand(observer, options.document, { kind: 'click', ref: args.ref }, signal)
   }
 
-  return { descriptors, inspect, execute, invalidate: () => observer.invalidate(),
+  return { descriptors: PAGE_TOOL_DESCRIPTORS, inspect, execute, invalidate: () => observer.invalidate(),
     dispose: () => { mutations.disconnect(); observer.invalidate() } }
 }
 

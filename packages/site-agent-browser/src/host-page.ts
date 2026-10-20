@@ -1,0 +1,47 @@
+import { isSiteAgentVisible } from './observer.js'
+
+/** Only the foremost visible business overlay is read while it covers the route. */
+export const siteAgentHostRoots = (document: Document): Element[] => {
+  const dialogs = [...document.querySelectorAll<HTMLElement>('[role="dialog"], [role="menu"], [role="listbox"]')]
+    .filter((element) => isSiteAgentVisible(element) && !element.querySelector('[data-nessie-assistant-panel]'))
+  const layer = (element: HTMLElement) => {
+    let highest = 0
+    for (let node: HTMLElement | null = element; node; node = node.parentElement) {
+      highest = Math.max(highest, Number(document.defaultView?.getComputedStyle(node).zIndex) || 0)
+    }
+    return highest
+  }
+  dialogs.sort((left, right) => layer(left) - layer(right))
+  return dialogs.length ? [dialogs.at(-1)!] : [document.body]
+}
+
+/** URL values stay in this closure; only a new opaque epoch is emitted. */
+export const watchSiteAgentPage = (document: Document, roots: () => readonly Element[], changed: () => void) => {
+  const window = document.defaultView!
+  let address = window.location.href
+  let root = roots()[0]
+  const check = () => {
+    const nextAddress = window.location.href
+    const nextRoot = roots()[0]
+    if (address !== nextAddress || root !== nextRoot) {
+      address = nextAddress; root = nextRoot; changed()
+    }
+  }
+  const observer = new MutationObserver(check)
+  observer.observe(document.body, { subtree: true, childList: true, attributes: true })
+  const push = window.history.pushState
+  const replace = window.history.replaceState
+  const wrappedPush: History['pushState'] = function (...args) { push.apply(window.history, args); check() }
+  const wrappedReplace: History['replaceState'] = function (...args) { replace.apply(window.history, args); check() }
+  window.history.pushState = wrappedPush
+  window.history.replaceState = wrappedReplace
+  window.addEventListener('popstate', check)
+  window.addEventListener('hashchange', check)
+  return () => {
+    observer.disconnect()
+    window.removeEventListener('popstate', check)
+    window.removeEventListener('hashchange', check)
+    if (window.history.pushState === wrappedPush) window.history.pushState = push
+    if (window.history.replaceState === wrappedReplace) window.history.replaceState = replace
+  }
+}
