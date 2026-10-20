@@ -1,0 +1,131 @@
+import assert from 'node:assert/strict'
+import { readFile } from 'node:fs/promises'
+import { resolve } from 'node:path'
+import { REPO_ROOT } from '../navigation/lib/config.mjs'
+
+/** Built one-tag host + actual protected EmbedPage; only upstream auth/model HTTP is controlled. */
+export const verifyExternalFrame = async ({ browser, directory, frameDocument, origin, publicId, width }) => {
+  const script = await readFile(resolve(REPO_ROOT, 'packages/site-agent-browser/dist/site-agent.js'))
+  const host = origin.replace('127.0.0.1', 'localhost')
+  assert.notEqual(host, origin)
+  const context = await browser.newContext({ viewport: { width, height: 900 } })
+  const errors = []
+  const requests = []
+  const queue = []
+  let signedIn = false
+  await context.addInitScript(() => {
+    Element.prototype.moveBefore = undefined
+    if (parent !== window) Object.defineProperty(window, 'localStorage', {
+      get: () => { throw new DOMException('Blocked frame storage', 'SecurityError') },
+    })
+  })
+  const html = `<!doctype html><html lang="en"><head><meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1"><title>External product</title>
+    <script src="${origin}/api/site-agent/script.js" data-installation="${publicId}" defer></script></head>
+    <body style="font:16px system-ui;padding:24px"><main id="page"><h1>External product</h1>
+    <p>The agent can use only the controls visible on this page.</p>
+    <label>Draft name <input id="draft" aria-label="Draft name"></label>
+    <button onclick="history.pushState({},'', '/projects/PRIVATE_RECORD_SENTINEL');
+      document.getElementById('page').innerHTML='<h1>External projects</h1><p>Projects are open.</p>'">Open projects</button>
+    </main></body></html>`
+  await context.route(`${host}/**`, (route) => route.fulfill({ contentType: 'text/html', body: html }))
+  await context.route('**/site-agent/embed/*', (route) => route.fulfill({ contentType: 'text/html', body: frameDocument }))
+  await context.route('**/site-agent/sign-in/*', (route) => route.fulfill({ contentType: 'text/html', body: frameDocument }))
+  await context.route('**/__site-agent-fixture/auth', (route) => route.fulfill({ json: {
+    signedIn, teamId: '78000000-0000-4000-8000-000000000003',
+  } }))
+  await context.route('**/api/auth/debug-login/*', (route) => {
+    if (route.request().url().endsWith('/issue')) return route.fulfill({ json: { data: {
+      url: origin, token: 'b'.repeat(43),
+    } } })
+    assert.equal(route.request().postDataJSON().token, 'b'.repeat(43))
+    signedIn = true
+    return route.fulfill({ json: { data: { token: 'fixture-external-redeemed-token' } } })
+  })
+  await context.route('**/api/site-agent/**', async (route) => {
+    const request = route.request()
+    const url = new URL(request.url())
+    if (url.pathname.endsWith('/script.js')) return route.fulfill({ contentType: 'text/javascript', body: script })
+    const config = { installationPublicId: publicId, hostOrigin: host, frameOrigin: origin,
+      framePath: `/site-agent/embed/${publicId}` }
+    const reply = (data) => route.fulfill({ headers: { 'access-control-allow-origin': host }, json: { data } })
+    if (url.pathname.endsWith('/bootstrap')) {
+      assert.equal(url.searchParams.get('origin'), host)
+      assert.equal(request.headers().authorization, undefined)
+      assert.equal(request.headers().cookie, undefined)
+      return reply(config)
+    }
+    if (url.pathname.endsWith('/config')) return reply({ ...config, enabled: true, canTeach: false })
+    const input = request.postDataJSON()
+    if (url.pathname.endsWith('/page')) { assert.equal(input.routeTemplate, '/'); return reply({ pageEpoch: input.pageEpoch }) }
+    assert.ok(url.pathname.endsWith('/chat'))
+    assert.equal(request.headers()['x-nessie-site-origin'], host)
+    assert.equal(input.page.routeTemplate, '/')
+    assert.ok(!JSON.stringify(input).includes('PRIVATE_RECORD_SENTINEL'))
+    requests.push(input)
+    const next = queue.shift() ?? { reply: 'Ready.' }
+    if (next.target) {
+      const inventory = JSON.parse(input.page.text.split('\n\nPage:\n')[0].slice('Controls:\n'.length))
+      const target = inventory.controls.find((control) => control.name === next.target)
+      assert.ok(target, `Missing external control ${next.target}`)
+      next.action = next.value ? { name: 'page_fill', arguments: { fields: [{ ref: target.ref, value: next.value }] } }
+        : { name: 'page_click', arguments: { ref: target.ref } }
+      delete next.target
+      delete next.value
+    }
+    return reply({ pageEpoch: input.page.epoch, pageInstanceId: input.page.instanceId,
+      observationId: crypto.randomUUID(), canTeach: false, ...next })
+  })
+  const page = await context.newPage()
+  page.on('pageerror', (error) => errors.push(error.message))
+  page.on('console', (message) => { if (message.type() === 'error') errors.push(message.text()) })
+  try {
+    await page.goto(`${host}/external-product`)
+    await page.waitForFunction(() => window.NessieSiteAgent)
+    // Native keyboard enters the closed-shadow launcher; no module import or host backend.
+    await page.locator('[data-nessie-embed-host]').focus()
+    await page.keyboard.press('Enter')
+    const deadline = Date.now() + 15_000
+    let frame
+    while (!frame && Date.now() < deadline) {
+      frame = page.frames().find((candidate) => candidate.url().includes('/site-agent/embed/'))
+      if (!frame) await page.waitForTimeout(50)
+    }
+    assert.ok(frame, 'The one-tag launcher did not open the actual protected frame')
+    const popupPromise = page.waitForEvent('popup')
+    await frame.getByRole('button', { name: 'Sign in', exact: true }).click()
+    const popup = await popupPromise
+    await popup.getByRole('heading', { name: 'Connect Nessie chat', exact: true }).waitFor()
+    await popup.getByRole('button', { name: 'Continue', exact: true }).click()
+    await frame.getByRole('textbox', { name: 'Message', exact: true }).waitFor()
+    assert.equal(await page.evaluate(() => window.NessieSiteAgent.ready), true)
+    const frameId = await frame.evaluate(() => window.__frameFixtureId)
+    const send = async (message, answers) => {
+      queue.push(...answers)
+      await frame.getByRole('textbox', { name: 'Message', exact: true }).fill(message)
+      await frame.getByRole('button', { name: 'Send', exact: true }).click()
+    }
+    await send('Fill the visible draft.', [{ reply: 'Filling the draft.', target: 'Draft name', value: 'Reviewed draft' },
+      { reply: 'The visible draft is filled.' }])
+    await frame.getByText('The visible draft is filled.', { exact: true }).waitFor()
+    assert.equal(await page.getByRole('textbox', { name: 'Draft name', exact: true }).inputValue(), 'Reviewed draft')
+    await page.screenshot({ path: resolve(directory, `external-chat-${width}.png`), animations: 'disabled' })
+    await send('Open projects.', [{ reply: 'An old external page fact.', target: 'Open projects' },
+      { reply: 'External projects is open.' }])
+    await page.getByRole('heading', { name: 'External projects', exact: true }).waitFor()
+    await frame.getByText('External projects is open.', { exact: true }).waitFor()
+    assert.equal(await frame.evaluate(() => window.__frameFixtureId), frameId)
+    assert.equal(requests.at(-1).messages.some((message) => message.content.includes('old external page fact')), false)
+    await page.evaluate(() => window.NessieSiteAgent.close())
+    await page.evaluate(() => window.NessieSiteAgent.open())
+    await frame.getByRole('textbox', { name: 'Message', exact: true }).waitFor()
+    assert.equal(await frame.evaluate(() => window.__frameFixtureId), frameId)
+    await page.evaluate(() => window.NessieSiteAgent.dispose())
+    assert.equal(await page.locator('[data-nessie-embed-host]').count(), 0)
+    assert.deepEqual(errors, [])
+  } catch (error) {
+    await page.screenshot({ path: resolve(directory, `external-failure-${width}.png`), animations: 'disabled' })
+    console.error(`External protected-frame browser errors: ${errors.slice(-12).join('\n')}`)
+    throw error
+  } finally { await context.close() }
+}

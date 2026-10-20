@@ -98,3 +98,9 @@ protected frame and global rail with controlled upstream auth and model HTTP.
 It checks popup grant redemption with denied iframe storage, focus across the
 protected frame, retained DOM identity without `moveBefore`, and a late answer
 from a retired team. Evidence paths and viewport sizes are the same.
+The same command also loads the built one-tag `dist/site-agent.js` on a distinct
+localhost origin and joins it to the actual protected `SiteAgentEmbedPage`.
+That case uses the default launcher, signed-out popup, visible form and route
+actions, hidden-URL exclusion and close/reopen retention at both widths. Public
+bootstrap, model and upstream sign-in HTTP remain fixture responses; it does
+not establish production SSO or payment-provider availability.

@@ -4,6 +4,7 @@ import { resolve, relative, isAbsolute } from 'node:path'
 import { launchBrowser } from '../navigation/lib/browser.mjs'
 import { ADMIN_URL, REPO_ROOT } from '../navigation/lib/config.mjs'
 import { startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
+import { verifyExternalFrame } from './external-frame.mjs'
 
 const directory = process.env.SITE_AGENT_PILOT_EVIDENCE_DIR
 if (!directory) throw new Error('Set SITE_AGENT_PILOT_EVIDENCE_DIR outside the worktree.')
@@ -194,6 +195,9 @@ try {
     await context.close()
     activePage = null
   }
+  for (const width of [1280, 390]) await verifyExternalFrame({
+    browser, directory, frameDocument, origin: ADMIN_URL, publicId, width,
+  })
   assert.deepEqual(errors, [])
   console.log(`Actual EmbedPage and shared-SDK rail passed with controlled upstream auth/model HTTP. Evidence: ${directory}`)
 } catch (error) {
