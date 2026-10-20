@@ -1,4 +1,4 @@
-import { executeSiteCommand } from './driver.js'
+import { executeSiteCommand, prepareSiteAgentTarget } from './driver.js'
 import { isRecord, type SiteAgentResult } from './contract.js'
 import { SiteObserver, isSiteAgentPrivate, isSiteAgentVisible } from './observer.js'
 
@@ -153,6 +153,8 @@ export const createPageTools = (options: PageToolOptions) => {
       if (!(target instanceof HTMLSelectElement) || !isSiteAgentVisible(target) || target.disabled
         || ![...target.options].some((option) => option.value === args.value && !option.disabled
           && !isSiteAgentPrivate(option))) return failed('unsupported_option')
+      const failure = prepareSiteAgentTarget(target, options.document)
+      if (failure) return failed(failure)
       target.value = args.value as string
       target.dispatchEvent(new Event('input', { bubbles: true }))
       target.dispatchEvent(new Event('change', { bubbles: true }))
