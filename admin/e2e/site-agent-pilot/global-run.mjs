@@ -95,6 +95,10 @@ try {
     activePage = page
     page.on('pageerror', (error) => errors.push(error.message))
     page.on('console', (message) => { if (message.type() === 'error') errors.push(message.text()) })
+    const login = await context.newPage()
+    await login.goto(`${ADMIN_URL}/site-agent/sign-in/${publicId}?attempt=${crypto.randomUUID()}&fixtureLogin=1`)
+    await login.getByRole('heading', { name: 'Connect Nessie chat', exact: true }).waitFor()
+    await login.close()
     const response = await page.goto(`${ADMIN_URL}/e2e/site-agent-pilot/global.html`)
     assert.equal(response.status(), 200)
     await page.getByRole('heading', { name: 'Site agents', exact: true }).waitFor()
