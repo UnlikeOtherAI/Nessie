@@ -16,7 +16,9 @@ export const AttachmentSaveToDocs = ({ attachmentId }: { attachmentId: string })
   const [expanded, setExpanded] = useState<string | null>(null)
   const [target, setTarget] = useState<KnowledgeFolderTarget | null>(null)
   const root = useKnowledgeRoot(open)
-  const save = useSaveChatAttachmentToDocs(attachmentId)
+  // This picker owns the inline failure and remains open for the same-key retry.
+  const onError = () => setOpen(true)
+  const save = useSaveChatAttachmentToDocs(attachmentId, onError)
   const destinations = destinationsFromRoot(root.data).filter((space) => space.canWrite)
   const targetReady = Boolean(target && destinations.some((space) => space.spaceId === target.spaceId))
   const submit = () => {
