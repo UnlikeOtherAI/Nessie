@@ -176,6 +176,16 @@ try {
     await page.getByRole('button', { name: 'Help and chat', exact: true }).click()
     await page.getByRole('tab', { name: 'Chat', exact: true }).click()
     assert.equal(await frame.evaluate(() => window.__frameFixtureId), frameId)
+    if (width === 390) {
+      await frame.getByRole('textbox', { name: 'Message', exact: true }).click()
+      await page.keyboard.press('Escape')
+      await page.getByRole('dialog', { name: 'Help and chat', exact: true }).waitFor({ state: 'hidden' })
+      await page.waitForFunction(() => document.activeElement?.getAttribute('aria-label') === 'Help and chat')
+      await page.getByRole('button', { name: 'Help and chat', exact: true }).click()
+      await page.getByRole('tab', { name: 'Chat', exact: true }).click()
+      await frame.getByRole('textbox', { name: 'Message', exact: true }).waitFor()
+      assert.equal(await frame.evaluate(() => window.__frameFixtureId), frameId)
+    }
     await page.setViewportSize({ width: width === 390 ? 1280 : 390, height: 900 })
     await frame.getByRole('textbox', { name: 'Message', exact: true }).waitFor()
     assert.equal(await frame.evaluate(() => window.__frameFixtureId), frameId)

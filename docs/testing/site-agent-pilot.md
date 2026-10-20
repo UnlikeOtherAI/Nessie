@@ -108,3 +108,9 @@ An authenticated `/login` continuation in that fixture must return to the
 popup's team-choice screen, preserving the exact allowed route and attempt.
 The existing installation doorway journey also checks the ordinary destructive
 confirmation dialog's Tab/Shift+Tab containment, Escape and focus restoration.
+Escape inside the protected frame sends a closed, page-fenced dismiss message.
+The host closes its widget; Nessie's host delegates to the existing rail owner.
+User dismissal stops active inference/actions while retaining the transcript,
+and the existing doorway resumes the same frame. The automatic narrow-rail
+uncovering before an agent action remains a presentation change so that action
+can finish through the existing visible control.
