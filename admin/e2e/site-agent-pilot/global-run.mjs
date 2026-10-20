@@ -7,6 +7,7 @@ import { startSiteAgentFixture } from './fixture-server.mjs'
 import { verifyExternalFrame } from './external-frame.mjs'
 import { verifyRailReload } from './reload-frame.mjs'
 import { inspectedControl, inspectionFillAnswers } from './observation-turn.mjs'
+import { verifyContentQueryObservation, verifyHelpObservation } from './help-observation.mjs'
 
 const directory = process.env.SITE_AGENT_PILOT_EVIDENCE_DIR
 if (!directory) throw new Error('Set SITE_AGENT_PILOT_EVIDENCE_DIR outside the worktree.')
@@ -212,15 +213,8 @@ try {
       }
     }
     await page.screenshot({ path: resolve(directory, `global-chat-${width}.png`), animations: 'disabled' })
-    await send('Show the page help.', [{ reply: 'Opening help.', action: { name: 'help_show', arguments: { mode: 'help' } } },
-      { reply: 'The page help is open.' }])
-    await page.waitForFunction(() => document.querySelector('[role="tab"][aria-selected="true"]')?.textContent === 'Help')
-    assert.equal(await page.getByRole('tab', { name: 'Chat', exact: true }).getAttribute('aria-selected'), 'false')
-    assert.equal(await page.getByRole('tab', { name: 'Help', exact: true }).evaluate((tab) => tab === document.activeElement), true)
-    await page.getByText('Copy the installation script to the registered site.', { exact: true }).waitFor()
-    await page.screenshot({ path: resolve(directory, `global-help-${width}.png`), animations: 'disabled' })
-    await page.getByRole('tab', { name: 'Chat', exact: true }).click()
-    await frame.getByText('The page help is open.', { exact: true }).waitFor()
+    await verifyHelpObservation({ page, frame, send, requests, until, directory, width })
+    await verifyContentQueryObservation({ page, frame, send, requests })
     assert.equal(await frame.evaluate(() => window.__frameFixtureId), frameId)
     first = requests.length
     await send('Take me to projects.', [

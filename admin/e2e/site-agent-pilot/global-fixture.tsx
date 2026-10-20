@@ -26,6 +26,8 @@ const Page = () => {
   const [count, setCount] = useState(0)
   const [draft, setDraft] = useState('')
   const projects = route.pathname === '/projects'
+  const nextQueue = new URLSearchParams(route.search)
+  nextQueue.set('queue', 'later')
   useEffect(() => { document.title = projects ? 'Projects' : 'Site agents' }, [projects])
   const body = <div className="flex h-full min-h-0 w-full flex-col">
     <ScreenHeader title={projects ? 'Projects' : 'Site agents'} />
@@ -40,6 +42,8 @@ const Page = () => {
       <label>Draft name <input className="admin-input" aria-label="Draft name" value={draft}
         onChange={(event) => setDraft(event.target.value)} /></label>
       <p data-testid="global-draft">{draft}</p>
+      <Link className="admin-button admin-button-secondary w-fit" to={`${route.pathname}?${nextQueue}`}>Show other queue</Link>
+      <p data-testid="global-queue">{new URLSearchParams(route.search).get('queue') ?? 'inbox'}</p>
       <div hidden>Hidden previous page secret.</div>
     </div>
   </div>
