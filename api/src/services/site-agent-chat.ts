@@ -68,12 +68,12 @@ export const answerSiteAgent = async (
     && !input.page.tools.some((tool) => tool.name === parsed.data.action?.name))) {
     throw new SiteAgentError('SITE_AGENT_MODEL_INVALID', 'The assistant could not prepare a valid page action.')
   }
-  await loadSiteAgentAuthority({ ...deps, actor })
+  const current = await loadSiteAgentAuthority({ ...deps, actor })
   await requireSiteAgentObservation(deps.prisma, { installationId: authority.installation.id,
     scope: authority.scope, observationId: observation.id, pageEpoch: input.page.epoch,
     instanceId: input.page.instanceId })
   const { procedureCandidate, ...answer } = parsed.data
-  return { ...answer, ...(authority.canTeach && procedureCandidate ? { procedureCandidate } : {}),
+  return { ...answer, ...(current.canTeach && procedureCandidate ? { procedureCandidate } : {}),
     pageEpoch: input.page.epoch, pageInstanceId: input.page.instanceId, observationId: observation.id,
-    canTeach: authority.canTeach }
+    canTeach: current.canTeach }
 }
