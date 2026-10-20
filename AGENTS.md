@@ -821,7 +821,8 @@ before writing code here.
 All blob file operations go through the one `@nessie/runtime` `FileService`,
 and storage accounting is part of the file op, never optional; uploads stream,
 previewable uploads own a thumbnail, and a run's context carries its messages'
-attachments through the same chokepoint.
+attachments through the same chokepoint; non-image content is read on demand
+through bounded `attachment_read` text ranges or PDF extraction.
 Read [`docs/standards/file-storage.md`](docs/standards/file-storage.md)
 before writing code here.
 

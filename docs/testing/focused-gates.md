@@ -255,6 +255,13 @@ See [selected-team recovery](selected-team-admission.md).
 Selected-team rendered recovery uses local-only `@nessie/admin test:e2e:selected-team-recovery` (never CI); see the recovery guide above.
 ## Chat transcripts
 
+Chat attachment inventories, bounded text reads, PDF extraction and attachment
+privacy use `test:chat-attachments` through Turbo on `@nessie/worker`, with an
+exclusive migrated `DATABASE_URL`, `TZ=UTC` and the hosted test encryption ring.
+It includes a 4,000-line pasted file, Unicode ranges, stream closure, prompt
+inventories without text/PDF bytes, and real attachment access checks.
+Rebuild the worker after this gate; see [file storage](../standards/file-storage.md).
+
 `@nessie/admin` uses `test:chat-virtualization` through Turbo for stable row and
 scroll ownership contracts. Run the local-only `test:ui:chat-virtualization` and
 headless `test:e2e:chat-virtualization` for measured scrolling, focus, streaming,

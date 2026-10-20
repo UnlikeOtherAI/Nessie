@@ -373,6 +373,29 @@ const uploadAs = async (context: BuiltinToolRuntimeContext, filename: string, mi
   return match[1]!
 }
 
+withSeed('large pasted text reads on demand in bounded ranges under the ordinary file ACL', async (prisma, s) => {
+  const person = toolContext(prisma, s, { userId: s.personId, where: 'home' })
+  const source = 'const answer = 42;\n'.repeat(4_000)
+  const id = await uploadAs(person, 'pasted-text.txt', 'text/plain', Buffer.from(source))
+  assert.ok(Buffer.byteLength(source) > 64 * 1_024)
+  const first = await runAttachmentReadTool(person, { id })
+  assert.match(first.outputPreview, /more available; continue with offset=8000/)
+  assert.ok(first.outputPreview.endsWith(source.slice(0, 8_000)))
+  assert.ok(first.outputPreview.length < 9_000)
+  const second = await runAttachmentReadTool(person, { id, offset: 8_000, limit: 100 })
+  assert.ok(second.outputPreview.endsWith(source.slice(8_000, 8_100)))
+  assert.match(second.outputPreview, /continue with offset=8100/)
+  assert.deepEqual(person.consumedSources?.list(), [{ scopeId: s.personId, scopeType: 'user' }])
+  const other = toolContext(prisma, s, { userId: s.otherId, where: 'room' })
+  await assert.rejects(runAttachmentReadTool(other, { id, offset: 8_000 }), /^Error: Attachment not found\.$/)
+  assert.deepEqual(other.consumedSources?.list(), [])
+
+  // Browsers may type source files generically; reuse Knowledge's existing filename classification.
+  const codeId = await uploadAs(person, 'source.ts', 'application/octet-stream', Buffer.from('export const n = 42'))
+  const code = await runAttachmentReadTool(person, { id: codeId })
+  assert.match(code.outputPreview, /\ncontent:\nexport const n = 42$/)
+})
+
 withSeed('E3: a 60-page PDF reads 40 pages and says so; a scan says it has no text layer', async (prisma, s) => {
   const person = toolContext(prisma, s, { userId: s.personId, where: 'home' })
   const long = buildPdf(Array.from({ length: 60 }, (_, index) => `Statement line ${index + 1}`))
