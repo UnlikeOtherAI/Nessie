@@ -214,6 +214,10 @@ export const ChannelMessageRow = ({
       onKeyDown={openThreadOnKey}
       onPointerDownCapture={recordActionInteraction}
       onPointerDown={(event) => {
+        // A file, link or control owns its tap. Opening the row toolbar here
+        // can move that control before pointerup and swallow the intended click.
+        const target = event.target as Element
+        if (target.closest('button, a, input, textarea, select, [role="button"], [contenteditable="true"]')) return
         if (event.pointerType !== 'mouse') {
           setActionsFading(false)
           setActiveActionMessageId((current) => (current === message.id ? null : message.id))
@@ -290,7 +294,10 @@ export const ChannelMessageRow = ({
           onCancelEdit={onCancelEdit}
           onChangeEditingContent={onChangeEditingContent}
           onConfirmDelete={onConfirmDelete}
-          onOpenAttachment={onOpenAttachment}
+          onOpenAttachment={onOpenAttachment ? (attachment) => {
+            setActiveActionMessageId(null)
+            onOpenAttachment(attachment)
+          } : undefined}
           onOpenThread={onOpenThread}
           onStartEdit={onStartEdit}
           onSubmitEdit={onSubmitEdit}

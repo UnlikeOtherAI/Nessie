@@ -1,0 +1,141 @@
+import { randomUUID } from 'node:crypto'
+import { Readable } from 'node:stream'
+import { Prisma, type PrismaClient } from '@prisma/client'
+import { selectedTeamIdOf } from '@nessie/db'
+import { canAccessAttachment } from '@nessie/dashboard'
+import {
+  canWriteSpace, createNativeKnowledgeProvider, isMarkdownAttachment, isSpaceInViewerTeam,
+  mapSpace, MARKDOWN_IMPORT_MAX_BYTES,
+  spaceInclude, type KnowledgePageRecord, type NativeKnowledgeProviderOptions, type SpaceViewer,
+} from '@nessie/knowledge'
+import { attributionFromActorContext, type FileService } from '@nessie/runtime'
+import { buildNessieResourcePath, isAdminActor, type AuthorizedActionContext,
+  type SaveChatAttachmentToDocsBody, type SavedChatAttachmentDocument } from '@nessie/schemas'
+import { emitAuditEvent } from './audit.js'
+import { readStreamCapped } from '../lib/markdown.js'
+import { enqueueKnowledgeFileExtraction } from './knowledge-file-indexing.js'
+import { createKnowledgePageWithReceiptInTransaction, findKnowledgeCreationReceipt, knowledgeCreationHashes,
+  type KnowledgeCreationResult } from './knowledge-page-creations.js'
+
+export class KnowledgeAttachmentSaveError extends Error {
+  constructor(readonly code: 'SOURCE_NOT_FOUND' | 'DESTINATION_NOT_FOUND' | 'WRITE_REFUSED'
+    | 'SAVE_CONFLICT' | 'SAVED_DOCUMENT_GONE' | 'SOURCE_TOO_LARGE', message: string) { super(message) }
+}
+
+class ExistingAttachmentSave extends Error {
+  constructor(readonly result: KnowledgeCreationResult) { super('Existing attachment save') }
+}
+
+export type KnowledgeAttachmentSaveDeps = {
+  prisma: PrismaClient
+  fileService: FileService
+  providerOptions: NativeKnowledgeProviderOptions
+}
+
+const readMarkdownCopySource = async (files: FileService, id: string, organizationId: string): Promise<Buffer> => {
+  const opened = await files.openStream(id, organizationId)
+  if (!opened) throw new KnowledgeAttachmentSaveError('SOURCE_NOT_FOUND', 'Stored file bytes not found')
+  const bytes = await readStreamCapped(opened.stream, MARKDOWN_IMPORT_MAX_BYTES)
+  if (!bytes) throw new KnowledgeAttachmentSaveError('SOURCE_TOO_LARGE', 'Markdown document exceeds the import limit')
+  return bytes
+}
+
+/** A person explicitly copies a chat file into a Docs audience; the source chat reference never moves. */
+export const saveChatAttachmentToDocs = async (
+  deps: KnowledgeAttachmentSaveDeps,
+  actor: AuthorizedActionContext,
+  viewer: SpaceViewer,
+  attachmentId: string,
+  target: SaveChatAttachmentToDocsBody,
+): Promise<SavedChatAttachmentDocument> => {
+  const { prisma, fileService } = deps
+  const organizationId = actor.tenant.organizationId
+  const source = await prisma.attachment.findUnique({ where: { id: attachmentId } })
+  if (actor.actor.actorType !== 'user' || !source?.messageId || source.knowledgePageId
+    || source.organizationId !== organizationId
+    || !(await canAccessAttachment(prisma, source, {
+      organizationId, teamId: selectedTeamIdOf(actor.tenant), userId: actor.actor.actorId,
+      isOrganizationAdmin: isAdminActor(actor), uoaIdentity: actor.actionContext.uoaIdentity,
+      uoaTeamRoles: actor.actionContext.uoaTeamRoles,
+    }))) {
+    throw new KnowledgeAttachmentSaveError('SOURCE_NOT_FOUND', 'Chat attachment not found')
+  }
+  const requireDestination = async (client: Prisma.TransactionClient, spaceId = target.spaceId) => {
+    const row = await client.knowledgeSpace.findFirst({
+      where: { id: spaceId, organizationId, deletedAt: null }, include: spaceInclude,
+    })
+    if (!row) {
+      throw new KnowledgeAttachmentSaveError('DESTINATION_NOT_FOUND', 'Docs folder not found')
+    }
+    const space = mapSpace(row)
+    if (!isSpaceInViewerTeam(space, viewer)) {
+      throw new KnowledgeAttachmentSaveError('DESTINATION_NOT_FOUND', 'Docs folder not found')
+    }
+    if (!canWriteSpace(space, viewer)) throw new KnowledgeAttachmentSaveError('WRITE_REFUSED', 'Cannot save to this folder')
+    return space
+  }
+  const space = await requireDestination(prisma)
+  const body = { operation: 'save-chat-attachment', attachmentId, spaceId: target.spaceId,
+    parentPageId: target.parentPageId }
+  const finish = async (result: KnowledgeCreationResult): Promise<SavedChatAttachmentDocument> => {
+    if (result.kind === 'conflict') {
+      throw new KnowledgeAttachmentSaveError('SAVE_CONFLICT', 'This save key belongs to another file or folder')
+    }
+    const page = result.page ?? (result.receipt.pageId
+      ? await provider.getPage(organizationId, result.receipt.pageId) : null)
+    if (!page || page.deletedAt) {
+      throw new KnowledgeAttachmentSaveError('SAVED_DOCUMENT_GONE', 'The saved document is no longer available')
+    }
+    await requireDestination(prisma, page.spaceId)
+    return { pageId: page.id, spaceId: page.spaceId,
+      path: buildNessieResourcePath({ kind: 'document', id: page.id, spaceId: page.spaceId }) }
+  }
+  const provider = createNativeKnowledgeProvider(prisma, deps.providerOptions)
+  const existing = await findKnowledgeCreationReceipt(prisma, actor, target.spaceId, target.key)
+  if (existing) return finish({ receipt: existing, page: null,
+    kind: existing.inputHash === knowledgeCreationHashes(body).inputHash ? 'replayed' : 'conflict' })
+
+  // Capture authorized raw Markdown bytes before the store transaction so its
+  // projection never tries to read an uncommitted attachment through FileService's separate connection.
+  const markdown = isMarkdownAttachment(source)
+    ? await readMarkdownCopySource(fileService, source.id, organizationId) : null
+  const pageId = randomUUID()
+  const result: { value?: KnowledgeCreationResult } = {}
+  try {
+    const copied = await fileService.copy(source.id, {
+      organizationId, uploaderId: actor.actor.actorId,
+      scope: { projectId: space.projectId, teamId: space.teamId, spaceId: space.id },
+      knowledgePageId: pageId, attribution: attributionFromActorContext(actor),
+      onStored: async (tx, attachment) => {
+        await tx.$queryRaw(Prisma.sql`SELECT id FROM knowledge_spaces WHERE id = ${space.id}::uuid FOR SHARE`)
+        const current = await requireDestination(tx)
+        const copyProvider = markdown ? createNativeKnowledgeProvider(prisma, {
+          ...deps.providerOptions,
+          readMarkdownAttachment: async (id, org) => id === attachment.id && org === organizationId
+            ? Readable.from(markdown) : null,
+        }) : provider
+        const created = await createKnowledgePageWithReceiptInTransaction(tx, copyProvider, actor, target.key, body, {
+          id: pageId, organizationId, projectId: current.projectId, spaceId: current.id,
+          parentPageId: target.parentPageId, kind: 'file', attachmentId: attachment.id, title: source.filename,
+          authorId: actor.actor.actorId, authorType: 'user', createdBy: actor.actor.actorId,
+        }, async (client, page: KnowledgePageRecord) => {
+          await emitAuditEvent(client, { actorContext: actor, action: 'kb.page.created',
+            resourceType: 'knowledge_page', resourceId: page.id, outcome: 'success',
+            metadata: { spaceId: current.id, sourceAttachmentId: source.id, kind: 'file' } })
+          if (!markdown && page.latestVersion) await enqueueKnowledgeFileExtraction(client, {
+            organizationId, pageId: page.id, versionId: page.latestVersion.id,
+            attachmentId: attachment.id, filename: source.filename, mime: source.mime,
+          })
+        })
+        // A concurrent retry has already committed; throwing rolls this attempt's extra bytes back too.
+        if (created.kind !== 'created') throw new ExistingAttachmentSave(created)
+        result.value = created
+      },
+    })
+    if (!copied || !result.value) throw new KnowledgeAttachmentSaveError('SOURCE_NOT_FOUND', 'Stored file bytes not found')
+    return finish(result.value)
+  } catch (error) {
+    if (error instanceof ExistingAttachmentSave) return finish(error.result)
+    throw error
+  }
+}

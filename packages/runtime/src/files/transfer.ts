@@ -5,7 +5,7 @@ import { recordStorageScopeMoved } from '../storage-usage-ledger.js'
 import type { Storage } from '../storage/index.js'
 // Type-only, so it is erased: no runtime cycle with ./index.js, which imports
 // this module for the values.
-import type { FileScope, StoreFileInput } from './index.js'
+import type { FileScope, StoreFileInput } from './file-service-contract.js'
 
 /**
  * The two file operations a cross-space transfer needs, declared apart from
@@ -43,6 +43,7 @@ export type FileTransferOps = {
       attribution: LedgerAttribution
       /** Register the fresh row in the caller's lifecycle inventory atomically with storage accounting. */
       admit?: StoreFileInput['admit']
+      onStored?: StoreFileInput['onStored']
     },
   ): Promise<{ attachment: Attachment; bytesWritten: number } | null>
   /**
@@ -150,6 +151,7 @@ export const createFileTransferOps = (deps: {
       width: source.width,
       height: source.height,
       admit: input.admit,
+      onStored: input.onStored,
     })
   }
 

@@ -760,16 +760,15 @@ plain-text mail retains its whitespace and exposes explicit web and email
 addresses as safe anchors. Remote images require a per-message choice, including
 when the reader switches messages without unmounting.
 
-Received attachments have their names, sizes, preview and Download controls in
-both connected and hosted mailbox readers, including messages with no text body.
-Images, PDFs and text open the shared
-attachment viewer; other formats download. Connected files are read live through
+Connected and hosted mail show attachments as whole tappable pills, including
+messages with no text body. They open the [shared file viewer](../testing/attachment-viewer.md)
+with touch-sized preview controls and header Download. Connected files are read live through
 `/api/mail/accounts/:source/:accountId/threads/:threadId/messages/:messageId/attachments/:attachmentIndex`.
 The route rechecks the account entitlement, provider thread/message membership
 and IMAP UIDVALIDITY before returning at most 25 MiB, with private no-store and
 an attachment disposition. It creates no durable file or identity copy. Hosted
 files continue through FileService's existing attachment ACL. Previewed text is
-escaped, including HTML attachments; image SVG is download-only.
+escaped, including HTML and SVG attachments.
 
 The focused headless `test:e2e:mail-reader` journey verifies CSS isolation, complete frame height, delayed image resizing,
 first-open read recovery, visible links, file previews and download bytes at desktop and phone widths. Release

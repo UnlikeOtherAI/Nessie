@@ -53,6 +53,15 @@ lives in `mobile/src/config.ts`:
 Update the dev branch of `ADMIN_URL` to your Mac's LAN IP before building. The
 old native app (login/channels screens) is archived at `archive/mobile-native`.
 
+**Attachment downloads.** The hosted viewer's download action uses the native
+file-export capability described in the [shell contract](../navigation/native-shell.md#file-export).
+Android saves through the system folder picker; iOS offers the system share
+sheet and Save to Files. This requires rebuilding the app with SDK 55
+`expo-file-system` and `expo-sharing`. Older installed versions show an update
+or browser instruction when Download is pressed; the shared file viewer remains
+available through the hosted admin without an app update. Native transfers are
+capped at 64 MiB; larger files can be downloaded in a regular browser.
+
 **External call links.** The mobile shell keeps its WebView on the configured
 admin origin. Top-level links to Google Meet and Microsoft Teams open in the
 system browser, as do Jitsi links for the shell's own

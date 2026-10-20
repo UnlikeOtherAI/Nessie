@@ -1,6 +1,9 @@
 import { assertCurrentTeamContent, readTeamContentContext } from './team-content-context'
 import { AttachmentRecordSchema, createApiResponseSchema, type AttachmentRecord } from '@nessie/schemas'
 import { getBaseUrl } from './api-client'
+import {
+  downloadNativeFile, readNativeDownloadBlob, usesNativeFileDownload,
+} from './native-file-download'
 
 /**
  * **Every download helper below must follow redirects, and none may set
@@ -101,19 +104,22 @@ export const attachmentPath = (id: string): string => `/api/attachments/${id}`
 export const attachmentThumbnailPath = (id: string): string =>
   `/api/attachments/${id}/thumbnail`
 
-// Trigger a browser download of an authed path (bytes fetched with the token,
-// then handed to a transient <a download> link).
+// Fetch authenticated bytes, then hand them to the native save/share bridge or
+// a transient browser download link. Never navigate the WebView to a blob URL.
 export const downloadAuthedPath = async (
   path: string,
   filename: string,
   token: string | null,
 ): Promise<void> => {
   const context = readTeamContentContext()
+  const native = usesNativeFileDownload()
   const headers = new Headers()
   if (token) headers.set('authorization', `Bearer ${token}`)
   const res = await fetch(`${getBaseUrl()}${path}`, { headers, signal: context.signal })
   if (!res.ok) throw new Error(`${res.status} ${res.statusText}`)
-  const blob = await res.blob()
+  const blob = native ? await readNativeDownloadBlob(res) : await res.blob()
+  assertCurrentTeamContent(context)
+  if (await downloadNativeFile(blob, filename, context.signal)) return
   assertCurrentTeamContent(context)
   const objectUrl = URL.createObjectURL(blob)
   const anchor = document.createElement('a')

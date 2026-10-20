@@ -46,7 +46,9 @@ export type PreparedImageUpload = {
   thumbnail?: GeneratedThumbnail | null
 }
 
-export const prepareImageUpload = async (body: Readable): Promise<PreparedImageUpload> => {
+export const prepareImageUpload = async (
+  body: Readable, mode: 'upload' | 'stored-copy' = 'upload',
+): Promise<PreparedImageUpload> => {
   // Buffer until EOF or the threshold. Pull via a manual iterator (never
   // `break` a for-await, which would destroy the source stream) so that on
   // oversize the buffered head can be replayed ahead of the still-open rest
@@ -80,6 +82,11 @@ export const prepareImageUpload = async (body: Readable): Promise<PreparedImageU
   }
 
   const original = Buffer.concat(chunks)
+  // A FileService copy already has canonical stored bytes. Derive its new preview without lossily
+  // re-encoding the original again; all ordinary uploads still take the privacy strip below.
+  if (mode === 'stored-copy') return {
+    body: Readable.from(original), width: null, height: null, thumbnail: await renderImageThumbnail(original),
+  }
   try {
     const format = (await sharp(original).metadata()).format
     const pipeline = sharp(original, { animated: true })

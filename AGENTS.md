@@ -69,6 +69,8 @@ Screen bars share the `@nessie/screen-bar` descriptor across web and native
 renderers; read [the native shell contract](docs/navigation/native-shell.md)
 before changing their data, publishers, actions or layout.
 
+Received file pills use the [shared attachment viewer](docs/testing/attachment-viewer.md); authenticated native file export follows the capability and byte-transfer contract in [native shell file export](docs/navigation/native-shell.md#file-export).
+
 ## Workflow
 
 - Worktrees are mandatory. The main project checkout always stays on `main`; never edit it directly. Every task — and every parallel agent/CLI — works in its own git worktree under `.worktrees/` (gitignored), on a task-specific branch. Never reset, clean, or discard another worktree's or agent's work.
@@ -821,7 +823,9 @@ before writing code here.
 All blob file operations go through the one `@nessie/runtime` `FileService`,
 and storage accounting is part of the file op, never optional; uploads stream,
 previewable uploads own a thumbnail, and a run's context carries its messages'
-attachments through the same chokepoint.
+attachments through the same chokepoint; non-image content is read on demand
+through bounded `attachment_read` text ranges or PDF extraction. A chat file's
+viewer saves an accounted copy to Docs without moving its message attachment.
 Read [`docs/standards/file-storage.md`](docs/standards/file-storage.md)
 before writing code here.
 
