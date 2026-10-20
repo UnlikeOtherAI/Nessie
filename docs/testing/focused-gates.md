@@ -25,6 +25,12 @@ does not prove a live charge or a real privacy classification. See
 [Site Agent Toolbox](../site-agent-toolbox.md) and
 [procedure privacy](site-agent-procedure-privacy.md). The shared schemas,
 configuration and browser packages use their ordinary focused package gates.
+The same gate on `@nessie/db` and `@nessie/runtime` covers shared visibility,
+agent-owned knowledge and disclosure predicates. Its PostgreSQL regression
+checks ordinary owner/admin/member access alongside installation agents:
+public bindings and private stewardship cannot expose installation agents,
+their knowledge homes or agent-scoped replies through ordinary reads. These
+gates require the migrated `DATABASE_URL`; no database skip is a verified pass.
 The browser unit gate covers native WebMCP user cancellation independently
 of registration disposal; either signal stops the shared page driver.
 `node scripts/check-site-agent-frame-policy.mjs` locally runs the actual admin
