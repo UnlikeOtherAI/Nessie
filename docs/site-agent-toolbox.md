@@ -46,7 +46,7 @@ dispatched, never that a business effect committed.
 ## Standalone script
 
 Create an installation in Admin → Site agents with the exact HTTPS website
-origin, then copy its snippet. No customer backend is needed:
+origin, then copy its snippet. No customer backend is needed.
 Local development explicitly permits exact HTTP loopback origins; hosted and
 self-hosted registrations remain HTTPS-only.
 
