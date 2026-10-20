@@ -111,7 +111,7 @@ export const loadSiteAgentHost = (options: SiteAgentHostOptions): SiteAgentHostH
   }
   const shell = createSiteAgentShell(document, { ...options, onOpen: open, onClose: close })
   const tools = createPageTools({ document, epoch: () => epoch, roots,
-    showHelp: options.showHelp ?? ((mode) => { if (mode === 'chat') open() }),
+    showHelp: options.showHelp ?? ((mode) => { if (mode === 'chat') { open(); return true }; return false }),
     back: options.back ?? (() => window.history.back()), beforeAction: options.beforeAction,
     available: () => Boolean(route()),
   })

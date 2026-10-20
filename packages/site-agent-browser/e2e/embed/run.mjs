@@ -182,6 +182,8 @@ try {
     })
     assert.equal(clicked.status, 'dispatched')
     assert.equal(await page.locator('#counter').getAttribute('data-count'), '1')
+    const unavailableHelp = await frame.evaluate(() => window.__embedFixture.transport.execute('help_show', { mode: 'help' }))
+    assert.deepEqual(unavailableHelp, { status: 'unsupported', error: 'help_unavailable' })
     await frame.evaluate(() => { window.__conversationSentinel = 'EPHEMERAL_CONVERSATION_SENTINEL' })
     await page.evaluate(() => window.NessieSiteAgent.close())
     await frame.waitForFunction(() => !window.__embedFixture.transport.isVisible())
