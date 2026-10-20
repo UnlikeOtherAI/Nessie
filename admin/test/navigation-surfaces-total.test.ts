@@ -55,9 +55,9 @@ test('a router path matched by more than one surface row is a seeded shadow', ()
 
 // A closed list on purpose: "outside the stack" is where an unclassified route
 // would land silently, so each member is named here as well as in the registry.
-// The document window is the one authenticated screen among them — a whole OS
-// window holding one document, with no section to light, no depth and no Back.
-test('the routes outside the stack are the unauthenticated ones, not-found, and the document window', () => {
+// Standalone document and embedded-agent windows own no admin stack. Their
+// authenticated contents still require the ordinary admitted session.
+test('only sign-in, recipient pages, not-found and standalone windows live outside the stack', () => {
   assert.deepEqual(
     routerPaths.filter((routerPath) => OUTSIDE_STACK_PATHS.includes(routerPath)).sort(),
     // The unsubscribe page is a recipient's, reached from an email's footer, so it is unauthenticated too. So
@@ -65,8 +65,8 @@ test('the routes outside the stack are the unauthenticated ones, not-found, and 
     [
       '*', '/bootstrap', '/contact/:formId', '/contact/:formId/:outcome', '/documents/:spaceId/:pageId', '/login',
       '/login/completing',
-      '/site-agent/embed/:publicId', '/site-agent/sign-in/:publicId',
       '/newsletter/subscribe/:formId', '/newsletter/subscribe/:formId/:outcome', '/newsletter/unsubscribe/:token',
+      '/site-agent/embed/:publicId', '/site-agent/sign-in/:publicId',
     ],
   )
   // They are outside deliberately: no section, no depth, no Back.
