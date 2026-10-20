@@ -29,7 +29,7 @@ export type EmbedMessage = Header & (
   | { type: 'execute'; requestId: string; name: PageToolName; args: Record<string, unknown> }
   | { type: 'cancel'; requestId: string }
   | { type: 'accepted' }
-  | { type: 'suspended' | 'resumed' }
+  | { type: 'suspended' | 'resumed' | 'dismiss' }
   | { type: 'result'; requestId: string; result: {
     status: 'observed' | 'dispatched' | 'failed' | 'outcome_unknown' | 'unsupported'; value?: unknown; error?: string
   } }
@@ -79,7 +79,7 @@ export const readEmbedMessage = (value: unknown): EmbedMessage | null => {
     || !isEmbedId(value.channelId) || !isEmbedId(value.instanceId) || !isEmbedId(value.epoch)
     || !integer(value.sequence, 1, Number.MAX_SAFE_INTEGER)) return null
   const base = ['protocol', 'channelId', 'instanceId', 'epoch', 'sequence', 'type']
-  if (['closed', 'accepted', 'suspended', 'resumed'].includes(String(value.type))) {
+  if (['closed', 'accepted', 'suspended', 'resumed', 'dismiss'].includes(String(value.type))) {
     return keys(value, base) ? value as EmbedMessage : null
   }
   if (value.type === 'ready' || value.type === 'changed') return keys(value, [...base, 'routeTemplate', 'title'])

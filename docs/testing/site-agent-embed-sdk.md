@@ -23,6 +23,8 @@ the host's policy. Production origins require HTTPS; loopback HTTP is accepted
 only when the host itself runs on loopback for local verification.
 An async tag may live in the document head: it captures its attributes
 immediately and waits for the host body before mounting.
+The distributable uses ASCII escapes for localized text, so its controls also
+render correctly when the host document uses a legacy character encoding.
 
 ## Existing drawer
 
@@ -44,6 +46,10 @@ cancels pending page actions and suspends further commands while preserving
 the protected document, sign-in and in-memory conversation. `open()` resumes
 that same frame. `dispose()` destroys the frame and channel and removes the
 host shell, native tool registrations, history wrappers and observers.
+The protected frame calls `transport.dismiss()` for its Escape handler. This
+fixed message closes the default widget and restores its launcher focus, or
+notifies Nessie's existing rail owner through `onState('closed')`. It cannot
+navigate the host; hidden, retired or stale-page dismissal requests have no effect.
 
 The public handle is `window.NessieSiteAgent`, with `open`, `close`, `dispose`,
 `notifyRoute`, the iframe element and a `ready` promise. Ready becomes true
@@ -106,4 +112,6 @@ complete disposal. No fixture sends its protected authentication sentinel
 through either window messages or the port.
 It also verifies a head tag before a delayed body, keyboard entry through the
 closed-shadow focus owner, native dialog/popover page isolation, and the
-continued protected session and conversation after closing and reopening.
+continued protected session and conversation after Escape dismissal and
+keyboard reopening. Hidden/retired transport dismissal and stale-epoch
+dismissal are refused without affecting the current widget.
