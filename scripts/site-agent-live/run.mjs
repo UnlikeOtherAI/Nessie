@@ -6,6 +6,7 @@ import { startGrantIntake } from './intake.mjs'
 import { classifyLiveRequest, liveResponseReceipt } from './requests.mjs'
 import { CONTROLLED_PRIVACY_CASES, createProcedureCandidateOverride } from './privacy-candidates.mjs'
 import { newCustomerDebits, readCustomerBillingThroughUi } from './billing.mjs'
+import { reloadPilot } from './pilot.mjs'
 
 const root = fileURLToPath(new URL('../../', import.meta.url))
 const origin = process.env.SITE_AGENT_LIVE_ADMIN_ORIGIN || 'https://app.nessie.works'
@@ -18,7 +19,7 @@ const uuid = /^[\da-f]{8}-[\da-f]{4}-[\da-f]{4}-[\da-f]{4}-[\da-f]{12}$/i
 const state = { status: 'starting', selectedTeamVerified: false, browserErrorCount: 0,
   unexpectedWriteCount: 0, backgroundRequests: { presence_heartbeat: 0, push_surface_heartbeat: 0 },
   installationId: null, installationPublicId: null, requests: [], controlledPrivacy: [] }
-let stage = 'configuration', browser, intake, page, guardWrites = false, evidenceReady = false, pilot = null
+let stage = 'configuration', browser, intake, page, guardWrites = false, evidenceReady = false
 let candidateOverride = null
 const pending = new Set()
 const report = (status, fields = {}) => { state.status = status; Object.assign(state, fields); console.log(JSON.stringify({ status, ...fields })) }
@@ -41,7 +42,6 @@ const checkpoint = async () => {
 const captureResponse = async (response) => {
   const safe = await liveResponseReceipt(response)
   if (!safe) return
-  if (safe.pilot) pilot = safe.pilot
   state.requests.push(safe.receipt)
 }
 const verifyTeam = async () => {
@@ -198,11 +198,13 @@ try {
   stage = 'pilot_admission'
   const deadline = Date.now() + 45 * 60_000
   do {
-    pilot = null
-    await page.reload({ waitUntil: 'domcontentloaded' })
-    await verifyTeam()
-    await Promise.allSettled([...pending])
+    const received = await reloadPilot(page, verifyTeam)
+    const pilot = received?.pilot
+    state.pilotAdmission = { httpStatus: received?.receipt.status ?? null, enabled: pilot?.enabled === true,
+      canTeach: pilot?.canTeach === true, installationMatches: pilot?.installationPublicId === publicId,
+      ...(received?.receipt.code ? { code: received.receipt.code } : {}) }
     if (pilot?.enabled && pilot.installationPublicId === publicId && pilot.canTeach) break
+    await checkpoint()
     if (Date.now() >= deadline) fail('PILOT_ADMISSION_TIMEOUT')
     await pause(20_000)
   } while (true)
