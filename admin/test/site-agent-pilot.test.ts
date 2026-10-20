@@ -1,10 +1,12 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
+import type { SiteAgentChatInput } from '@nessie/schemas'
+import type { SiteAgentResult } from '@nessie/site-agent-browser'
 import { SITE_AGENT_ROUTE_TEMPLATES } from '../../packages/schemas/src/site-agent-routes'
 import { collectDeclaredRouterPaths, toSamplePathname } from '../../scripts/lint-navigation-surfaces.mjs'
 import { OUTSIDE_STACK_PATHS, matchSurface } from '../src/navigation/surfaces'
 import { siteAgentRouteTemplate } from '../src/navigation/site-agent-route'
-import { siteAgentPageText } from '../src/lib/site-agent-page'
+import { siteAgentPageText, siteAgentRoundObservation } from '../src/lib/site-agent-page'
 
 test('every authenticated declared route has one approved procedure template and current-page adapter', () => {
   const paths: string[] = collectDeclaredRouterPaths()
@@ -31,4 +33,49 @@ test('long page text retains complete actionable controls within the HTTP page b
   assert.equal(inventory.controls[0].ref, 'r1-0')
   assert.equal(inventory.truncated, true)
   assert.ok(result.includes('Long page.'))
+})
+
+test('the next model round preserves the live refs returned by its explicit page_inspect', async () => {
+  let revision = 0
+  const registry = { inspect: async (): Promise<SiteAgentResult> => ({ status: 'observed',
+    value: { controls: [{ ref: `r${++revision}`, name: 'Draft name' }] } }) }
+  const signal = new AbortController().signal
+  await siteAgentRoundObservation(registry, undefined, signal)
+  const result = { name: 'page_inspect' as const, ...await registry.inspect() }
+  const next = await siteAgentRoundObservation(registry, result, signal)
+  assert.equal(next, result)
+  assert.equal(revision, 2, 'A fresh inspection would retire the ref the model receives in lastToolResult')
+  const controls = (next.value as { controls: { ref: string }[] }).controls
+  assert.equal(controls[0]!.ref, `r${revision}`)
+  await siteAgentRoundObservation(registry, { name: 'page_fill', status: 'dispatched' }, signal)
+  assert.equal(revision, 3, 'A completed action still requires a fresh page observation')
+})
+
+test('failed, unsupported and unrelated results never replace a fresh abortable inspection', async () => {
+  const signal = new AbortController().signal
+  let calls = 0
+  const registry = { inspect: async (received?: AbortSignal): Promise<SiteAgentResult> => {
+    assert.equal(received, signal); calls++
+    return { status: 'observed', value: { controls: [] } }
+  } }
+  const results: SiteAgentChatInput['result'][] = [undefined,
+    ...(['failed', 'unsupported', 'outcome_unknown', 'dispatched'] as const)
+      .map((status) => ({ name: 'page_inspect' as const, status })),
+    { name: 'page_click', status: 'observed', value: { controls: [{ ref: 'unrelated-result' }] } }]
+  for (const result of results) await siteAgentRoundObservation(registry, result, signal)
+  assert.equal(calls, results.length)
+})
+
+test('observation reuse has no retained cache when the turn owner retires an epoch result', async () => {
+  let calls = 0
+  const registry = { inspect: async (): Promise<SiteAgentResult> => {
+    calls++; return { status: 'observed', value: { controls: [{ ref: 'new-page-ref' }] } }
+  } }
+  const signal = new AbortController().signal
+  const result = { name: 'page_inspect' as const, status: 'observed' as const,
+    value: { controls: [{ ref: 'old-page-ref' }] } }
+  await siteAgentRoundObservation(registry, result, signal)
+  const next = await siteAgentRoundObservation(registry, undefined, signal)
+  assert.equal(calls, 1)
+  assert.deepEqual(next.value, { controls: [{ ref: 'new-page-ref' }] })
 })

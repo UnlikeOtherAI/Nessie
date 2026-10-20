@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
 import { resolve } from 'node:path'
 import { REPO_ROOT } from '../navigation/lib/config.mjs'
+import { inspectionFillAnswers } from './observation-turn.mjs'
 
 /** Built one-tag host + actual protected EmbedPage; only upstream auth/model HTTP is controlled. */
 export const verifyExternalFrame = async ({ browser, directory, frameDocument, origin, publicId, width }) => {
@@ -70,7 +71,8 @@ export const verifyExternalFrame = async ({ browser, directory, frameDocument, o
     assert.equal(input.page.routeTemplate, '/')
     assert.ok(!JSON.stringify(input).includes('PRIVATE_RECORD_SENTINEL'))
     requests.push(input)
-    const next = queue.shift() ?? { reply: 'Ready.' }
+    const planned = queue.shift() ?? { reply: 'Ready.' }
+    const next = typeof planned === 'function' ? await planned(input) : planned
     if (next.target) {
       const inventory = JSON.parse(input.page.text.split('\n\nPage:\n')[0].slice('Controls:\n'.length))
       const target = inventory.controls.find((control) => control.name === next.target)
@@ -110,9 +112,12 @@ export const verifyExternalFrame = async ({ browser, directory, frameDocument, o
       await frame.getByRole('textbox', { name: 'Message', exact: true }).fill(message)
       await frame.getByRole('button', { name: 'Send', exact: true }).click()
     }
-    await send('Fill the visible draft.', [{ reply: 'Filling the draft.', target: 'Draft name', value: 'Reviewed draft' },
-      { reply: 'The visible draft is filled.' }])
+    const first = requests.length
+    await send('Inspect the page, then fill the visible draft.', inspectionFillAnswers({ target: 'Draft name',
+      value: 'Reviewed draft', reply: 'The visible draft is filled.' }))
     await frame.getByText('The visible draft is filled.', { exact: true }).waitFor()
+    assert.equal(requests.length - first, 3, 'The independent one-tag frame must preserve explicit inspection refs')
+    assert.equal(await frame.getByRole('alert').count(), 0)
     assert.equal(await page.getByRole('textbox', { name: 'Draft name', exact: true }).inputValue(), 'Reviewed draft')
     await page.screenshot({ path: resolve(directory, `external-chat-${width}.png`), animations: 'disabled' })
     await send('Open projects.', [{ reply: 'An old external page fact.', target: 'Open projects' },

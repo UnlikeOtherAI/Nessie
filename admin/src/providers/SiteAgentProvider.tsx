@@ -3,7 +3,7 @@ import type { SiteAgentChatInput, SiteAgentPage } from '@nessie/schemas'
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { useLocation } from 'react-router-dom'
 import { useSiteAgentChatApi, useSiteAgentPilot } from '../facades/site-agents/chat'
-import { siteAgentPageRoots, siteAgentPageText } from '../lib/site-agent-page'
+import { siteAgentPageRoots, siteAgentPageText, siteAgentRoundObservation } from '../lib/site-agent-page'
 import { useViewport } from '../hooks/useViewport'
 import { siteAgentRouteTemplate } from '../navigation/site-agent-route'
 import { usePhoneNavigation } from '../navigation/PhoneNavigationContext'
@@ -171,7 +171,7 @@ export const SiteAgentProvider = ({ children, transport, endpoint, admission, si
         const template = remote?.routeTemplate ?? siteAgentRouteTemplate(latest.current.location.pathname)
         if (!registry || !template) throw new Error('page_unavailable')
         const pageEpoch = epoch.current
-        const snapshot = await registry.inspect(controller.signal)
+        const snapshot = await siteAgentRoundObservation(registry, result, controller.signal)
         if (snapshot.status !== 'observed' || pageEpoch !== epoch.current) continue
         const page: SiteAgentPage & { instanceId: string } = { epoch: pageEpoch, instanceId: instance.current,
           routeTemplate: template,
