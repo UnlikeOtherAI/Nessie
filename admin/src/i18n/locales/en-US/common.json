@@ -356,5 +356,23 @@
     "failed": "Couldn’t save.",
     "retry": "Retry",
     "conflict": "Updated by someone else just now"
+  },
+  "siteAgent": {
+    "tabs": "Help and chat",
+    "chat": "Chat",
+    "intro": "Ask me to help with this page. Your team pays for the AI usage.",
+    "teaching": "Teaching is on. Procedures are checked for private information before they are saved.",
+    "you": "You",
+    "agent": "Nessie",
+    "working": "Working…",
+    "error": "I couldn’t finish this step. Try again.",
+    "reviewing": "Reviewing…",
+    "saveProcedure": "Save procedure",
+    "saved": "Procedure saved.",
+    "refused": "This procedure could not be saved. Remove private details and try again.",
+    "message": "Message",
+    "stop": "Stop",
+    "send": "Send",
+    "noHelp": "This page has no written help yet. Choose Chat to ask for help."
   }
 }

@@ -75,6 +75,8 @@ import { teamsFromMe } from '../lib/teams';
 import { buildShellItems } from './admin-shell/shell-items';
 import { useRecentChannels } from './admin-shell/useRecentChannels';
 import { ShellStateProvider, type ShellState } from '../providers/ShellStateContext';
+import { SiteAgentProvider } from '../providers/SiteAgentProvider';
+import { SiteAgentFallbackRail } from '../components/shared/SiteAgentFallbackRail';
 export type { ShellActions } from './admin-shell/types';
 
 // A phone has room for one primary decision at a time. Its tab root therefore
@@ -122,7 +124,7 @@ export const AdminShellLayout = () => {
         {/* The shell owns the Admin menu, so it answers the shared page
             frame's questions about it (components/shared/AdminContentFrame). */}
         <AdminContentFrameProvider value={adminContentFrame}>
-          <AuthenticatedAdminShellLayout />
+          <SiteAgentProvider><AuthenticatedAdminShellLayout /></SiteAgentProvider>
         </AdminContentFrameProvider>
       </PhoneNavigationProvider>
     </LocalBackProvider>
@@ -369,6 +371,7 @@ const AuthenticatedAdminShellLayout = () => {
         <MessageNotificationBridge>
           <TransientMenuProvider>
             <ShellStateProvider value={shellState}>
+                <SiteAgentFallbackRail />
                 {nativeShell ? <NativeScreenBarMenu key={`${me?.user.id}:${me?.context.teamId}`} /> : null}
                 {nativePhoneApp ? <NativeTabMenu /> : null}
                 <SkipToContentLink />

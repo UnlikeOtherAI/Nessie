@@ -3,3 +3,6 @@ export type { SiteAgentHandle, SiteAgentOptions, SiteAgentSession } from './runt
 export { SITE_AGENT_PROTOCOL, readCommand, readEnvelope } from './contract.js'
 export type { SiteAgentCommand, SiteAgentEnvelope, SiteAgentResult } from './contract.js'
 export type { SiteSnapshot, ObservedControl } from './observer.js'
+export { createPageTools, PAGE_TOOL_NAMES } from './page-tools.js'
+export type { PageTools, PageToolDescriptor, PageToolName } from './page-tools.js'
+export { registerPageWebMcp } from './webmcp.js'

@@ -356,5 +356,23 @@
     "failed": "Konnte nicht gespeichert werden.",
     "retry": "Erneut versuchen",
     "conflict": "Gerade von jemand anderem geändert"
+  },
+  "siteAgent": {
+    "tabs": "Hilfe und Chat",
+    "chat": "Chat",
+    "intro": "Bitte mich um Hilfe auf dieser Seite. Dein Team bezahlt die KI-Nutzung.",
+    "teaching": "Der Lernmodus ist aktiv. Anleitungen werden vor dem Speichern auf private Informationen geprüft.",
+    "you": "Du",
+    "agent": "Nessie",
+    "working": "Ich arbeite…",
+    "error": "Ich konnte diesen Schritt nicht abschließen. Versuche es erneut.",
+    "reviewing": "Wird geprüft…",
+    "saveProcedure": "Anleitung speichern",
+    "saved": "Anleitung gespeichert.",
+    "refused": "Diese Anleitung konnte nicht gespeichert werden. Entferne private Angaben und versuche es erneut.",
+    "message": "Nachricht",
+    "stop": "Stoppen",
+    "send": "Senden",
+    "noHelp": "Für diese Seite gibt es noch keine schriftliche Hilfe. Wähle Chat, um Hilfe zu erhalten."
   }
 }

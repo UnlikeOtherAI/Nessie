@@ -105,6 +105,9 @@ importers:
       '@nessie/schemas':
         specifier: workspace:*
         version: link:../packages/schemas
+      '@nessie/site-agent-browser':
+        specifier: workspace:*
+        version: link:../packages/site-agent-browser
       '@nessie/screen-bar':
         specifier: workspace:*
         version: link:../packages/screen-bar

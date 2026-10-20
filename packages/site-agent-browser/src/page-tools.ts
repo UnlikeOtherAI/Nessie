@@ -1,0 +1,141 @@
+import { executeSiteCommand } from './driver.js'
+import { isRecord, type SiteAgentResult } from './contract.js'
+import { SiteObserver, isSiteAgentPrivate, isSiteAgentVisible } from './observer.js'
+
+export const PAGE_TOOL_NAMES = [
+  'page_inspect', 'page_click', 'page_fill', 'page_select', 'page_scroll', 'help_show', 'page_back',
+] as const
+export type PageToolName = typeof PAGE_TOOL_NAMES[number]
+export type PageToolDescriptor = {
+  name: PageToolName
+  description: string
+  inputSchema: Record<string, unknown>
+}
+export type PageToolOptions = {
+  document: Document
+  epoch: () => string
+  roots: () => readonly Element[]
+  showHelp: (mode: 'help' | 'chat') => void
+  back: () => void
+  beforeAction?: () => Promise<void>
+}
+
+const string = { type: 'string', minLength: 1, maxLength: 80 }
+const input = (properties: Record<string, unknown>, required: string[]) => ({
+  type: 'object', properties, required, additionalProperties: false,
+})
+const descriptors: PageToolDescriptor[] = [
+  { name: 'page_inspect', description: 'Read the current rendered page and its live control references.',
+    inputSchema: input({ limit: { type: 'integer', minimum: 1, maximum: 200 } }, []) },
+  { name: 'page_click', description: 'Press a visible control from the latest page inspection. Reinspect after pressing.',
+    inputSchema: input({ ref: string }, ['ref']) },
+  { name: 'page_fill', description: 'Fill one visible text field from the latest inspection. Passwords are unavailable.',
+    inputSchema: input({ fields: { type: 'array', minItems: 1, maxItems: 10,
+      items: input({ ref: string, value: { type: 'string', maxLength: 4000 } }, ['ref', 'value']) } }, ['fields']) },
+  { name: 'page_select', description: 'Choose an option in a visible native select from the latest inspection.',
+    inputSchema: input({ ref: string, value: { type: 'string', maxLength: 4000 } }, ['ref', 'value']) },
+  { name: 'page_scroll', description: 'Scroll the current rendered page.',
+    inputSchema: input({ direction: { enum: ['up', 'down'] }, amount: { type: 'integer', minimum: 1, maximum: 2000 } }, ['direction']) },
+  { name: 'help_show', description: 'Open this page’s Help or Chat tab in its existing right-side drawer.',
+    inputSchema: input({ mode: { enum: ['help', 'chat'] } }, []) },
+  { name: 'page_back', description: 'Use the current screen’s existing Back action, including closing an open overlay.',
+    inputSchema: input({}, []) },
+]
+
+const failed = (error: string): SiteAgentResult => ({ status: 'failed', error })
+const keysAre = (value: Record<string, unknown>, keys: readonly string[]) =>
+  Object.keys(value).every((key) => keys.includes(key))
+const validRef = (value: unknown): value is string => typeof value === 'string' && value.length > 0 && value.length <= 80
+
+/** One registry serves native WebMCP and the in-page agent; neither can reach application APIs. */
+export const createPageTools = (options: PageToolOptions) => {
+  const observer = new SiteObserver(options.document, (text) => text, { roots: options.roots, includeText: true })
+  const mutations = new MutationObserver((records) => {
+    if (records.some((record) => {
+      const element = record.target instanceof Element ? record.target : record.target.parentElement
+      return element && !element.closest('[data-nessie-site-agent-ignore]')
+    })) observer.invalidate()
+  })
+  mutations.observe(options.document.documentElement, {
+    childList: true, subtree: true, characterData: true, attributes: true,
+  })
+
+  const inspect = async (signal?: AbortSignal, limit = 200): Promise<SiteAgentResult> => {
+    const epoch = options.epoch()
+    const snapshot = await observer.inspect(limit, signal)
+    if (epoch !== options.epoch()) return failed('stale_page')
+    return { status: 'observed', value: { ...snapshot, epoch } }
+  }
+
+  const execute = async (name: string, args: unknown, signal?: AbortSignal): Promise<SiteAgentResult> => {
+    if (!isRecord(args) || !PAGE_TOOL_NAMES.some((item) => item === name)) return failed('invalid_tool')
+    if (signal?.aborted) return failed('cancelled')
+    if (name === 'page_inspect') return keysAre(args, ['limit']) && (args.limit === undefined
+      || (Number.isInteger(args.limit) && Number(args.limit) >= 1 && Number(args.limit) <= 200))
+      ? inspect(signal, args.limit === undefined ? 200 : Number(args.limit)) : failed('invalid_arguments')
+    const epoch = options.epoch()
+    if (name === 'help_show') {
+      if (!keysAre(args, ['mode']) || (args.mode !== undefined && args.mode !== 'help' && args.mode !== 'chat')) return failed('invalid_arguments')
+      options.showHelp(args.mode ?? 'help')
+      observer.invalidate()
+      return { status: 'dispatched' }
+    }
+    if (name === 'page_back') {
+      if (!keysAre(args, [])) return failed('invalid_arguments')
+      options.back()
+      observer.invalidate()
+      return { status: 'dispatched' }
+    }
+    if (name === 'page_fill') {
+      if (!keysAre(args, ['fields']) || !Array.isArray(args.fields) || args.fields.length < 1 || args.fields.length > 10
+        || !args.fields.every((field) => isRecord(field) && keysAre(field, ['ref', 'value']) && validRef(field.ref)
+          && typeof field.value === 'string' && field.value.length <= 4000)) return failed('invalid_arguments')
+      await options.beforeAction?.()
+      if (signal?.aborted || epoch !== options.epoch()) return failed('stale_page')
+      return executeSiteCommand(observer, options.document,
+        { kind: 'fill', fields: args.fields as { ref: string; value: string }[] }, signal)
+    }
+    if (!keysAre(args, name === 'page_scroll' ? ['direction', 'amount'] : name === 'page_click' ? ['ref'] : ['ref', 'value'])) {
+      return failed('invalid_arguments')
+    }
+    if (name !== 'page_scroll' && !validRef(args.ref)) return failed('invalid_arguments')
+    if (name === 'page_scroll' && (args.direction !== 'up' && args.direction !== 'down')) return failed('invalid_arguments')
+    if (name === 'page_scroll' && args.amount !== undefined
+      && (!Number.isInteger(args.amount) || Number(args.amount) < 1 || Number(args.amount) > 2000)) return failed('invalid_arguments')
+    if (name === 'page_select' && (typeof args.value !== 'string' || args.value.length > 4000)) {
+      return failed('invalid_arguments')
+    }
+    // Keep the exact observed element across closing the assistant drawer. A new page/overlay still refuses it.
+    const target = validRef(args.ref) ? observer.resolve(args.ref) : null
+    if (args.ref !== undefined && !target) return failed('stale_target')
+    await options.beforeAction?.()
+    if (signal?.aborted) return failed('cancelled')
+    if (epoch !== options.epoch()) return failed('stale_page')
+    if (target && (!target.isConnected || isSiteAgentPrivate(target)
+      || !options.roots().some((root) => root.contains(target)))) return failed('stale_target')
+    if (name === 'page_scroll') {
+      const root = options.roots()[0]
+      const scroller = root?.querySelector<HTMLElement>('.admin-page-body') ?? root
+      scroller?.scrollBy({ top: (args.direction === 'up' ? -1 : 1) * (Number(args.amount) || 500) })
+      observer.invalidate()
+      return { status: 'dispatched' }
+    }
+    if (name === 'page_select') {
+      if (!(target instanceof HTMLSelectElement) || !isSiteAgentVisible(target) || target.disabled
+        || ![...target.options].some((option) => option.value === args.value && !option.disabled)) return failed('unsupported_option')
+      target.value = args.value as string
+      target.dispatchEvent(new Event('input', { bubbles: true }))
+      target.dispatchEvent(new Event('change', { bubbles: true }))
+      observer.invalidate()
+      return { status: 'dispatched' }
+    }
+    // The low-level driver accepts only this just-inspected reference. It checks visibility and occlusion again.
+    if (!validRef(args.ref)) return failed('invalid_arguments')
+    return executeSiteCommand(observer, options.document, { kind: 'click', ref: args.ref }, signal)
+  }
+
+  return { descriptors, inspect, execute, invalidate: () => observer.invalidate(),
+    dispose: () => { mutations.disconnect(); observer.invalidate() } }
+}
+
+export type PageTools = ReturnType<typeof createPageTools>
