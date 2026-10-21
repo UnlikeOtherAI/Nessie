@@ -9,15 +9,6 @@ export const reconcilePhoneTransfer = async (prisma: PrismaClient, sms: CommsSms
   let transfer = await prisma.phoneCallTransfer.findUniqueOrThrow({ where: { id }, include: { call: true } })
   if (transfer.call.accountSid !== sms.provider.config.accountSid) throw new Error('Telephone provider changed')
   const billing = uoaVoiceBilling()
-  if (!transfer.providerCallSid && ['redirecting', 'dialing', 'uncertain', 'completed'].includes(transfer.state)
-    && transfer.call.providerCallSid) {
-    const children = await twilioReadVoiceChildren(sms.provider, transfer.call.providerCallSid)
-    const matching = children.filter(child => child.from === transfer.fromNumber && child.to === transfer.toNumber)
-    if (matching.length > 1) throw new Error('Ambiguous telephone transfer receipt')
-    if (matching[0]) transfer = await prisma.phoneCallTransfer.update({ where: { id }, data: {
-      providerCallSid: matching[0].sid, providerStatus: matching[0].status,
-    }, include: { call: true } })
-  }
   let revoked = false
   if (['redirecting', 'dialing', 'uncertain'].includes(transfer.state) && !transfer.call.endedAt) {
     try {
@@ -32,6 +23,15 @@ export const reconcilePhoneTransfer = async (prisma: PrismaClient, sms: CommsSms
       if (sid) await twilioControlVoiceCall(sms.provider, { sid, action: 'end',
         publicOrigin: new URL(sms.publicInboundUrl).origin }).catch(() => undefined)
     }
+  }
+  if (!transfer.providerCallSid && ['redirecting', 'dialing', 'uncertain', 'completed'].includes(transfer.state)
+    && transfer.call.providerCallSid) {
+    const children = await twilioReadVoiceChildren(sms.provider, transfer.call.providerCallSid)
+    const matching = children.filter(child => child.from === transfer.fromNumber && child.to === transfer.toNumber)
+    if (matching.length > 1) throw new Error('Ambiguous telephone transfer receipt')
+    if (matching[0]) transfer = await prisma.phoneCallTransfer.update({ where: { id }, data: {
+      providerCallSid: matching[0].sid, providerStatus: matching[0].status,
+    }, include: { call: true } })
   }
   if (transfer.reservationId && transfer.providerCallSid) {
     const receipt = await billing.receipt({ product: 'nessie', dispatch_id: transfer.id,
