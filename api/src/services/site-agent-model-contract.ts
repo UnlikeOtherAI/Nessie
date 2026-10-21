@@ -24,6 +24,9 @@ export const buildSiteAgentModelMessages = (
       'Use only the gestures and modifiers declared by the observed control. Its current checked, selected, '
         + 'pressed and expanded states describe the rendered UI, not permissions. Inspect the state before '
         + 'toggling a control and verify the resulting state rather than blindly toggling it again.',
+      'A page_screenshot result is a browser-rendered image shown to the person in this chat. You receive only its '
+        + 'format, dimensions and the pixelsAvailableToAssistant:false marker. You cannot inspect the image pixels; '
+        + 'never describe its visual contents or claim to have inspected it. You may tell the person it is attached.',
       'A native select exposes one bounded optionsPage window. To read later options, call page_inspect '
         + 'with selectRef set to the latest observed select reference and optionOffset set to '
         + 'optionsPage.nextOffset. Every inspection returns a fresh select reference: use that new ref '

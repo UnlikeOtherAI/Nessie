@@ -4,9 +4,11 @@ import { SiteObserver, isSiteAgentPrivate, isSiteAgentVisible } from './observer
 import { WebMcpCapabilityIndex } from './capability-index.js'
 import { readSiteAgentClick, SITE_AGENT_GESTURES, SITE_AGENT_MODIFIERS } from './control-gestures.js'
 import { dispatchSiteAgentEvent, isSiteAgentEvent } from './control-events.js'
+import { captureSiteAgentScreenshot } from './screenshot.js'
 
 export const PAGE_TOOL_NAMES = [
   'page_inspect', 'page_click', 'page_fill', 'page_select', 'page_scroll', 'help_show', 'page_back', 'page_tool_execute',
+  'page_screenshot',
 ] as const
 export type PageToolName = typeof PAGE_TOOL_NAMES[number]
 export type PageToolDescriptor = {
@@ -31,6 +33,10 @@ const input = (properties: Record<string, unknown>, required: string[]) => ({
   type: 'object', properties, required, additionalProperties: false,
 })
 export const PAGE_TOOL_DESCRIPTORS: PageToolDescriptor[] = [
+  { name: 'page_screenshot', description: 'DOM-render a bounded image of this viewport. The preview appears in chat; '
+      + 'the assistant receives capture metadata, not pixels. Private fields and assistant layers are excluded. '
+      + 'Some embedded content cannot be captured.',
+    inputSchema: input({}, []) },
   { name: 'page_inspect', description: 'Read the page and live refs. Native selects expose 20 options; use the new select ref and optionsPage.nextOffset to read more.',
     inputSchema: { ...input({ limit: { type: 'integer', minimum: 1, maximum: 200 }, selectRef: string,
       optionOffset: { type: 'integer', minimum: 0, maximum: 20000 } }, []),
@@ -197,6 +203,17 @@ export const createPageTools = (options: PageToolOptions) => {
       return inspect(signal, args.limit === undefined ? 200 : Number(args.limit),
         selected instanceof HTMLSelectElement
           ? { element: selected, offset: Number(args.optionOffset) || 0 } : undefined)
+    }
+    if (name === 'page_screenshot') {
+      if (!keysAre(args, [])) return failed('invalid_arguments')
+      const root = options.roots()[0]
+      if (!root) return { status: 'unsupported', error: 'page_unavailable' }
+      try {
+        return { status: 'observed', value: await captureSiteAgentScreenshot(options.document, root, signal) }
+      } catch (error) {
+        return signal?.aborted ? failed('cancelled') : { status: 'unsupported', error: error instanceof Error
+          && error.message === 'screenshot_unsupported_content' ? error.message : 'screenshot_unavailable' }
+      }
     }
     const epoch = options.epoch()
     if (name === 'page_tool_execute') {

@@ -26,6 +26,7 @@ describe('the authenticated-frame page bridge grammar', () => {
       ['page_click', { ref: 'r1-1', gesture: 'double' }],
       ['page_click', { ref: 'r1-1', gesture: 'context', modifiers: { shift: true, control: false, meta: true } }],
       ['page_select', { ref: 'r2', value: 'later' }], ['page_inspect', {}],
+      ['page_screenshot', {}],
       ['page_inspect', { selectRef: 'r2', optionOffset: 20 }], ['page_back', {}],
       ['help_show', { mode: 'help' }], ['page_scroll', { direction: 'down', amount: 200 }],
     ] as const) assert.ok(readEmbedAction(name, args))
@@ -37,6 +38,7 @@ describe('the authenticated-frame page bridge grammar', () => {
       ['page_fill', { fields: [{ ref: 'r1', value: 'draft', secret: 'AUTH_SENTINEL' }] }],
       ['page_fill', { fields: Array.from({ length: 11 }, () => ({ ref: 'r1', value: '' })) }],
       ['page_inspect', { limit: 201 }], ['page_scroll', { direction: 'down', amount: 0 }],
+      ['page_screenshot', { selector: '#secret' }],
       ['page_inspect', { optionOffset: 20 }], ['page_inspect', { selectRef: 'r2', optionOffset: -1 }],
       ['page_inspect', { selectRef: 'r2', optionOffset: 20001 }],
     ]) assert.equal(readEmbedAction(name, args), null)

@@ -7,7 +7,8 @@ import { collectDeclaredRouterPaths, toSamplePathname } from '../../scripts/lint
 import { OUTSIDE_STACK_PATHS, matchSurface } from '../src/navigation/surfaces'
 import { siteAgentPageAddress, siteAgentRouteTemplate } from '../src/navigation/site-agent-route'
 import { siteAgentPageEvidence, siteAgentPageText, siteAgentRoundObservation } from '../src/lib/site-agent-page'
-import { appendSiteAgentProgress, appendSiteAgentReply, retireSiteAgentConversation } from '../src/lib/site-agent-turn'
+import { appendSiteAgentProgress, appendSiteAgentReply, retireSiteAgentConversation,
+  splitSiteAgentScreenshotResult } from '../src/lib/site-agent-turn'
 
 test('every authenticated declared route has one approved procedure template and current-page adapter', () => {
   const paths: string[] = collectDeclaredRouterPaths()
@@ -51,6 +52,20 @@ test('long page text retains complete actionable controls within the HTTP page b
   assert.equal(inventory.controls[0].ref, 'r1-0')
   assert.equal(inventory.truncated, true)
   assert.ok(result.includes('Long page.'))
+})
+
+test('a screenshot is displayed in the browser UI while only bounded metadata reaches inference', () => {
+  const dataUrl = 'data:image/jpeg;base64,' + 'A'.repeat(120)
+  const split = splitSiteAgentScreenshotResult({ name: 'page_screenshot', status: 'observed',
+    value: { mime: 'image/jpeg', dataUrl, width: 1280, height: 900 } })
+  assert.deepEqual(split.preview, { dataUrl, width: 1280, height: 900 })
+  assert.deepEqual(split.result, { name: 'page_screenshot', status: 'observed',
+    value: { mime: 'image/jpeg', width: 1280, height: 900, pixelsAvailableToAssistant: false, shownInChat: true } })
+  assert.equal(JSON.stringify(split.result).includes(dataUrl), false)
+  const invalid = splitSiteAgentScreenshotResult({ name: 'page_screenshot', status: 'observed',
+    value: { mime: 'image/jpeg', dataUrl: dataUrl + 'A'.repeat(70_000), width: 1280, height: 900 } })
+  assert.equal(invalid.preview, null)
+  assert.deepEqual(invalid.result, { name: 'page_screenshot', status: 'unsupported', error: 'screenshot_unavailable' })
 })
 
 test('only the owned assistant mode is excluded from the host page observation address', () => {

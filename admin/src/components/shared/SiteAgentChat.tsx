@@ -74,6 +74,13 @@ export const SiteAgentChat = () => {
           ? 'rounded-br-sm bg-[var(--accent)] text-[color:var(--on-accent)]'
           : 'rounded-bl-sm bg-[var(--panel-soft)] text-[color:var(--tx)]'}`}>{message.content}</p>
       </article>)}
+      {agent.screenshot ? <figure className="w-full max-w-[92%] shrink-0 self-start" data-testid="site-agent-screenshot">
+        <img alt={t('siteAgent.screenshot')} className="max-h-56 w-full rounded-lg border border-[var(--sep)] object-contain"
+          height={agent.screenshot.height} src={agent.screenshot.dataUrl} width={agent.screenshot.width} />
+        <figcaption className="px-1 pt-1 text-[11px] text-[color:var(--tx2)]">
+          {t('siteAgent.screenshot')} · {agent.screenshot.width} × {agent.screenshot.height}
+        </figcaption>
+      </figure> : null}
       {agent.busy ? <p className="flex w-fit shrink-0 items-center gap-2 rounded-2xl rounded-bl-sm bg-[var(--panel-soft)] px-3 py-2.5 text-sm text-[color:var(--tx2)]"
         role="status"><span aria-hidden className="h-1.5 w-1.5 rounded-full bg-current motion-safe:animate-pulse" />
         {t('siteAgent.working')}</p> : null}

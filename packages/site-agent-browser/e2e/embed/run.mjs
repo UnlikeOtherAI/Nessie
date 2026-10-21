@@ -45,7 +45,7 @@ frameServer.middlewares.use((request, response, next) => {
     response.setHeader('content-type', 'text/html')
     response.setHeader('content-security-policy', `frame-ancestors ${hostOrigin}`)
     response.end('<!doctype html><html lang="en"><title>Protected fixture</title>'
-      + '<body style="font:16px system-ui;padding:24px"><h1>Nessie test frame</h1>'
+      + '<body style="font:16px system-ui;padding:24px;background:rgb(220,0,200)"><h1>Nessie test frame</h1>'
       + '<p>This synthetic sign-in verifies the page bridge only.</p><button id="authenticate">Continue test sign-in</button>'
       + '<p id="state">Waiting for test sign-in</p><script type="module" src="/e2e/embed/frame.ts"></script></body></html>')
     return
@@ -176,6 +176,67 @@ try {
       'PRIVATE_PAGE_SENTINEL', 'Hidden option secret', 'Private option secret', 'HOST_URL_SENTINEL']) {
       assert.ok(!JSON.stringify(snapshot).includes(forbidden), forbidden)
     }
+    await page.evaluate(() => {
+      window.scrollTo(0, 0)
+      const marker = document.createElement('div'); marker.id = 'screenshot-marker'
+      marker.style.cssText = 'position:fixed;right:24px;bottom:24px;width:32px;height:32px;background:rgb(20,210,70);z-index:0'
+      const card = document.createElement('input'); card.id = 'private-card'
+      card.autocomplete = 'cc-number'
+      card.style.cssText = 'position:fixed;right:0;top:0;width:40px;height:24px;background:rgb(240,20,20)'
+      const credential = document.createElement('input'); credential.id = 'credential'
+      credential.value = 'SECRET'
+      credential.style.cssText = 'position:fixed;right:0;top:40px;width:80px;height:24px;background:rgb(240,20,20);color:#000'
+      document.body.append(marker, card, credential)
+    })
+    const captured = await frame.evaluate(async () => {
+      const result = await window.__embedFixture.transport.execute('page_screenshot', {})
+      if (result.status !== 'observed') return { result }
+      const image = new Image()
+      image.src = result.value.dataUrl
+      await image.decode()
+      const canvas = document.createElement('canvas'); canvas.width = image.width; canvas.height = image.height
+      const context = canvas.getContext('2d'); context.drawImage(image, 0, 0)
+      const marker = [...context.getImageData(image.width - 40, image.height - 40, 1, 1).data]
+      const privateField = [...context.getImageData(image.width - 10, 10, 1, 1).data]
+      const credentialField = [...context.getImageData(image.width - 70, 52, 1, 1).data]
+      const assistant = [...context.getImageData(image.width - 100, image.height - 100, 1, 1).data]
+      return { result: { status: result.status, value: { mime: result.value.mime,
+        width: result.value.width, height: result.value.height, bytes: result.value.dataUrl.length } },
+        marker, privateField, credentialField, assistant }
+    })
+    assert.equal(captured.result.status, 'observed', 'the current page must return a real rendered image')
+    assert.deepEqual(captured.marker.slice(0, 3).map((channel) => channel > 160), [false, true, false],
+      'the chat shell covers this marker on screen, so its pixels prove the capture uncovered the page')
+    assert.ok(captured.privateField[0] < 200 || captured.privateField[1] > 100,
+      'a visible credit-card field is omitted from the captured image')
+    assert.ok(captured.credentialField[0] > 180 && captured.credentialField[1] < 100,
+      'ordinary form values are cleared while the visible field remains in the image')
+    assert.ok(!(captured.assistant[0] > 170 && captured.assistant[2] > 140 && captured.assistant[1] < 100),
+      'the protected assistant iframe is not part of the host-page screenshot')
+    assert.equal(captured.result.value.width, width)
+    assert.equal(captured.result.value.height, 900)
+    assert.ok(captured.result.value.bytes <= 65_600, 'the JPEG must fit the bounded MessageChannel envelope')
+    const cancelled = await frame.evaluate(async () => {
+      const controller = new AbortController()
+      const pending = window.__embedFixture.transport.execute('page_screenshot', {}, controller.signal)
+      controller.abort()
+      return pending
+    })
+    assert.equal(cancelled.error, 'cancelled')
+    await page.evaluate(() => {
+      const canvas = document.createElement('canvas')
+      canvas.style.cssText = 'position:fixed;left:0;top:0;width:10px;height:10px'
+      document.body.append(canvas)
+    })
+    const unsupportedScreenshot = await frame.evaluate(() =>
+      window.__embedFixture.transport.execute('page_screenshot', {}))
+    assert.deepEqual(unsupportedScreenshot, { status: 'unsupported', error: 'screenshot_unsupported_content' })
+    await page.evaluate(() => {
+      document.querySelector('canvas')?.remove()
+      document.getElementById('screenshot-marker')?.remove()
+      document.getElementById('private-card')?.remove()
+      document.getElementById('credential')?.remove()
+    })
     await page.evaluate(() => {
       const cover = document.createElement('div'); cover.id = 'cover'
       cover.style.cssText = 'position:fixed;inset:0;z-index:2147483640;background:#fff8'
