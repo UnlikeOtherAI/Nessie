@@ -1,0 +1,63 @@
+import assert from 'node:assert/strict'
+import { resolve } from 'node:path'
+import { inspectedControl } from './observation-turn.mjs'
+
+/** Real list/editor/facades/navigation and SDK; upstream model answers remain controlled. */
+export const verifySiteAgentNavigation = async ({ page, queue, requests, frameForPage, directory, width }) => {
+  const origin = new URL(page.url()).origin
+  await page.goto(`${origin}/admin/site-agents?fixtureList=1`)
+  await page.getByRole('button', { name: 'Open Journey product', exact: true }).waitFor()
+  await page.getByRole('button', { name: 'Help and chat', exact: true }).click()
+  await page.getByRole('tab', { name: 'Chat', exact: true }).click()
+  const frame = await frameForPage(page)
+  await frame.getByRole('textbox', { name: 'Message', exact: true }).waitFor()
+  const goal = 'Otevři Journey product, změň název na Journey reviewed, ulož a vrať mě na seznam.'
+  const first = requests.length
+  const inspect = { reply: '', action: { name: 'page_inspect', arguments: {} } }
+  queue.push(inspect,
+    (input) => ({ reply: 'Prior-page detail that must not survive navigation.',
+      action: { name: 'page_click', arguments: { ref: inspectedControl(input, 'Open Journey product') } } }),
+    (input) => {
+      assert.equal(input.page.routeTemplate, '/admin/site-agents/:installationId')
+      assert.equal(input.messages.some((message) => message.content.includes('Prior-page detail')), false)
+      assert.equal(input.messages[0].content, goal)
+      assert.ok(input.progress?.some((step) => step.fromRouteTemplate === '/admin/site-agents'
+        && step.toRouteTemplate === '/admin/site-agents/:installationId'))
+      return { reply: '', action: { name: 'page_fill', arguments: {
+        fields: [{ ref: inspectedControl(input, 'Product name'), value: 'Journey reviewed' }],
+      } } }
+    },
+    (input) => {
+      assert.equal(input.result?.status, 'dispatched')
+      return { reply: '', action: { name: 'page_click', arguments: { ref: inspectedControl(input, 'Save changes') } } }
+    },
+    (input) => {
+      assert.ok(input.page.text.includes('Changes saved.'))
+      return { reply: '', action: { name: 'page_back', arguments: {} } }
+    },
+    (input) => {
+      assert.equal(input.page.routeTemplate, '/admin/site-agents')
+      assert.ok(input.page.text.includes('Journey reviewed'))
+      assert.equal(input.messages.some((message) => message.content.includes('Prior-page detail')), false)
+      assert.ok(input.progress?.some((step) => step.action === 'page_back'
+        && step.fromRouteTemplate === '/admin/site-agents/:installationId'
+        && step.toRouteTemplate === '/admin/site-agents'))
+      return { reply: 'Název je uložený a seznam je otevřený.' }
+    })
+  await frame.getByRole('textbox', { name: 'Message', exact: true }).fill(goal)
+  await frame.getByRole('button', { name: 'Send', exact: true }).click()
+  await frame.getByText('Název je uložený a seznam je otevřený.', { exact: true }).waitFor({ state: 'attached' })
+  await frame.getByRole('button', { name: 'Send', exact: true }).waitFor({ state: 'attached' })
+  assert.equal(requests.length - first, 6)
+  assert.equal(await frame.getByRole('alert').count(), 0)
+  await page.getByRole('button', { name: 'Open Journey reviewed', exact: true }).waitFor()
+  const writes = await page.evaluate(() => window.__siteAgentJourneyFixture.writes)
+  assert.equal(writes.length, 1, 'The model must submit the editor once, then observe its visible result')
+  assert.ok(writes[0].startsWith('PATCH /api/site-agents/'))
+  if (!await frame.getByRole('textbox', { name: 'Message', exact: true }).isVisible()) {
+    await page.getByRole('button', { name: 'Help and chat', exact: true }).click()
+    await page.getByRole('tab', { name: 'Chat', exact: true }).click()
+  }
+  await page.screenshot({ path: resolve(directory, `actual-list-editor-navigation-${width}.png`), animations: 'disabled' })
+  return frame
+}
