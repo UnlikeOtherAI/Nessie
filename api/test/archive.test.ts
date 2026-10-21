@@ -9,7 +9,7 @@ import { archiveFolderName, archiveKind, readArchive } from '../src/lib/archive.
 
 test('archive extensions and standalone gzip', async () => {
   for (const name of ['a.zip', 'a.rar', 'a.tar', 'a.tar.gz', 'a.tgz', 'a.tar.bz2',
-    'a.tbz2', 'a.tar.xz', 'a.txz', 'a.tar.zst', 'a.tzst', 'a.7z', 'a.gz']) {
+    'a.tbz2', 'a.tar.xz', 'a.txz', 'a.7z', 'a.gz']) {
     assert.ok(archiveKind(name), name)
   }
   assert.equal(archiveFolderName('report.tar.gz'), 'report')

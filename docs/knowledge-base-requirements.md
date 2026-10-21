@@ -680,7 +680,7 @@ can't execute scripts — only the PDF iframe needs a pinned MIME); **text/confi
 files like `Dockerfile`/`README`) render as a themed `<pre>` of the fetched bytes
 (never an iframe, so a text/HTML file can't run scripts), capped at 512 KiB;
 **ZIP, RAR, TAR, TAR.GZ/TGZ, TAR.BZ2/TBZ/TBZ2, TAR.XZ/TXZ,
-TAR.ZST/TZST, GZ and 7z** open a contents dialog from the
+GZ and 7z** open a contents dialog from the
 Documents row. The dialog keeps the archive distinct from a normal folder and
 offers Unarchive to editors; the file menu offers the same action. Unarchive
 retains the source and creates a sibling folder named after the archive, with
