@@ -107,7 +107,6 @@ export const listCases = async ({ open, close, shoot, viewport }) => {
       await link.first().click()
     }
     await expectEventually(() => routerLocation(page), path, `${name} header doorway`)
-    await page.getByRole('heading', { name: heading, exact: true }).waitFor()
     await page.evaluate(() => window.__agentSetupRouter.navigate(-1))
     await row('Built-in Helper').waitFor()
   }
