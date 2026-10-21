@@ -273,7 +273,9 @@ try {
     await frame.getByText('Procedure saved.', { exact: true }).waitFor()
     assert.equal(saves.length, 2)
     const procedureSave = saves.at(-1)
-    assert.deepEqual(procedureSave.context, { messages: requests.at(-1).messages, result: requests.at(-1).result ?? null })
+    assert.deepEqual(procedureSave.context, {
+      messages: requests.at(-1).messages, result: requests.at(-1).result ?? null,
+    })
     assert.equal(procedureSave.context.messages.at(-1).content.includes('Copy the installation script.'), false)
     assert.ok(!procedureSave.page.text.includes('Remember how to install'))
     if (width === 390) {
