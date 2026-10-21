@@ -322,9 +322,13 @@ const Fixture = () => {
         <AdminSidebarNav canManageOrganization isAdmin isOwner={false} isSuperAdmin={false} isUoaSession
           pathname="/admin/models" />
       </div>
-      <main className={`flex min-w-0 flex-1 flex-col ${globalRail ? 'min-h-0 overflow-hidden' : 'min-h-screen'}`}>
-        {globalRail ? <SiteAgentDrawerContext.Provider value={drawer}>{main}</SiteAgentDrawerContext.Provider> : main}
-      </main>
+      {globalRail ? (
+        <div className="phone-navigation-page phone-navigation-page--fill">
+          <main className="min-w-0 flex-1 overflow-clip">
+            <SiteAgentDrawerContext.Provider value={drawer}>{main}</SiteAgentDrawerContext.Provider>
+          </main>
+        </div>
+      ) : <main className="flex min-h-screen min-w-0 flex-1 flex-col">{main}</main>}
     </div>
   )
 }
