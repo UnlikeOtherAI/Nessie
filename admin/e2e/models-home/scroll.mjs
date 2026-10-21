@@ -32,9 +32,20 @@ try {
     x: 200, y: 650, xDistance: 0, yDistance: -480, gestureSourceType: 'touch', speed: 700,
   })
   await page.waitForTimeout(500)
+  const syntheticTop = await body.evaluate((element) => element.scrollTop)
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: 200, y: 650 }] })
+  for (const y of [600, 550, 500, 450, 400, 350]) {
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: 200, y }] })
+  }
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
+  await page.waitForTimeout(500)
   const touchTop = await body.evaluate((element) => element.scrollTop)
-  const programmaticTop = await body.evaluate((element) => { element.scrollTop = 480; return element.scrollTop })
-  console.log(JSON.stringify({ before, touchTop, programmaticTop }))
+  await page.mouse.move(200, 650)
+  await page.mouse.wheel(0, 480)
+  await page.waitForTimeout(500)
+  const wheelTop = await body.evaluate((element) => element.scrollTop)
+  console.log(JSON.stringify({ before, syntheticTop, touchTop, wheelTop,
+    target: await page.evaluate(() => document.elementFromPoint(200, 650)?.tagName) }))
   const screenshot = resolve(REPO_ROOT, 'e2e/screenshots/models-home',
     process.env.MODELS_SCROLL_SCREENSHOT || 'global-rail-after-scroll-390.png')
   await mkdir(resolve(REPO_ROOT, 'e2e/screenshots/models-home'), { recursive: true })
