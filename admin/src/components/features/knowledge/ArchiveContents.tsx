@@ -1,8 +1,8 @@
 import { Fragment, useState } from 'react'
+import { ApiClientError } from '@nessie/client-core'
 import { KNOWLEDGE_ICONS, KnowledgeGlyph } from './knowledge-icons'
 import { useTranslation } from 'react-i18next'
 import { useArchiveEntries, useArchiveEntryText } from '../../../facades/knowledge/file-hooks'
-import { SectionLabel } from '../../primitives/SectionLabel'
 import { QueryState } from '../../shared/QueryState'
 import { Row, RowList } from '../../shared/RowList'
 import { knowledgeIconForFilename } from './knowledge-icons'
@@ -45,7 +45,8 @@ export const ArchiveContents = ({ pageId, versionId }: ArchiveContentsProps) => 
         emptyLabel={listing.data?.tooLarge
           ? t('archiveTooLarge')
           : undefined}
-        errorLabel={t('archiveReadError')}
+        errorLabel={listing.error instanceof ApiClientError && listing.error.code === 'ARCHIVE_TOO_LARGE'
+          ? t('archiveTooLarge') : t('archiveReadError')}
         isEmpty={Boolean(listing.data?.tooLarge)}
         loadingLabel={t('readingArchive')}
         query={{
@@ -60,22 +61,19 @@ export const ArchiveContents = ({ pageId, versionId }: ArchiveContentsProps) => 
           // unreachable in practice, but `data` still needs narrowing here.
           if (!listing.data) return null
           const entries = [...listing.data.entries].sort(compareEntries)
-          const fileCount = entries.filter((entry) => !entry.isDirectory).length
 
           return (
             <>
-              <div className="border-b border-[color:var(--sep)] px-4 py-2">
-                <SectionLabel size="2xs">
-                  {t('archiveFileCount', { count: fileCount })}
-                </SectionLabel>
-              </div>
-              <div className="max-h-[60vh] overflow-auto">
+              <div>
                 <RowList>
                   {entries.map((entry) => {
                     const isOpen = openPath === entry.name
                     return (
                       <Fragment key={entry.name}>
                         <Row
+                          ariaExpanded={entry.isText ? isOpen : undefined}
+                          ariaLabel={entry.isText
+                            ? t('previewArchiveEntry', { title: leafName(entry.name) }) : undefined}
                           depth={depthOf(entry.name)}
                           leading={
                             <KnowledgeGlyph
@@ -85,11 +83,13 @@ export const ArchiveContents = ({ pageId, versionId }: ArchiveContentsProps) => 
                             />
                           }
                           onClick={entry.isText ? () => setOpenPath(isOpen ? null : entry.name) : undefined}
+                          size="finder"
                           title={leafName(entry.name)}
                           trailing={
                             !entry.isDirectory ? (
-                              <span className="text-xs text-[color:var(--tx3)]">
-                                {formatBytes(entry.size)}
+                              <span className="flex items-center gap-2 text-xs text-[color:var(--tx3)]">
+                                {entry.isText ? <span>{isOpen ? t('hidePreview') : t('preview')}</span> : null}
+                                <span>{formatBytes(entry.size)}</span>
                               </span>
                             ) : undefined
                           }
@@ -103,9 +103,13 @@ export const ArchiveContents = ({ pageId, versionId }: ArchiveContentsProps) => 
                               query={entryText}
                             >
                               {() => (
-                                <pre className="max-h-80 overflow-auto whitespace-pre-wrap break-words rounded-md border border-[color:var(--sep)] bg-[color:var(--sb)] p-3 font-mono text-xs leading-relaxed text-[color:var(--tx)]">
-                                  {entryText.data?.text}
-                                  {entryText.data?.truncated ? `\n\n${t('truncated')}` : ''}
+                                <pre className={[
+                                  'whitespace-pre-wrap break-words rounded-md border border-[color:var(--sep)]',
+                                  'bg-[color:var(--sb)] p-3 font-mono text-xs leading-relaxed text-[color:var(--tx)]',
+                                ].join(' ')}>
+                                  {entryText.data?.text.split('\n').slice(0, 80).join('\n')}
+                                  {entryText.data?.truncated || (entryText.data?.text.split('\n').length ?? 0) > 80
+                                    ? `\n\n${t('truncated')}` : ''}
                                 </pre>
                               )}
                             </QueryState>

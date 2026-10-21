@@ -8,7 +8,7 @@ import type { FinderVirtualRow } from './FinderVirtualColumn'
 type OpenArchive = (pageId: string, spaceId: string, title: string,
   canWrite: boolean, versionId?: string) => void
 
-export const useFinderArchive = (canWrite: boolean) => {
+export const useFinderArchive = (canWrite: boolean, onExtracted: (folderId: string, spaceId: string) => void) => {
   const openDocument = useOpenDocument()
   const [archive, setArchive] = useState<{
     pageId: string; spaceId: string; title: string; canWrite: boolean; versionId?: string
@@ -18,7 +18,8 @@ export const useFinderArchive = (canWrite: boolean) => {
   }, [])
   const openFileOrDocument = useCallback((page: KnowledgePageRecord, openInPlace: () => void) => {
     if (page.kind === 'file' && isArchiveFilename(page.title)) {
-      openArchive(page.id, page.spaceId, page.title, canWrite, page.latestVersion?.id)
+      openArchive(page.id, page.spaceId, page.title,
+        page.access === undefined ? canWrite : page.access === 'edit', page.latestVersion?.id)
       return
     }
     openDocument(page, openInPlace)
@@ -30,6 +31,7 @@ export const useFinderArchive = (canWrite: boolean) => {
     return true
   }, [canWrite, openArchive])
   const archiveDialog = archive
-    ? <ArchiveContentsDialog {...archive} onClose={() => setArchive(null)} open /> : null
+    ? <ArchiveContentsDialog {...archive} onClose={() => setArchive(null)}
+      onExtracted={(folderId) => onExtracted(folderId, archive.spaceId)} open /> : null
   return { archiveDialog, openArchive, openDocument, openFileOrDocument, openVirtualArchive }
 }

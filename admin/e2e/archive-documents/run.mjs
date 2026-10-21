@@ -4,7 +4,7 @@ import { resolve } from 'node:path'
 import { ADMIN_URL } from '../navigation/lib/config.mjs'
 import { launchBrowser } from '../navigation/lib/browser.mjs'
 import { startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
-import { archiveId, extractedFolderId, folderId, installDocumentFixtures,
+import { archiveId, extractedFileId, extractedFolderId, folderId, installDocumentFixtures,
   nestedId, spaceId } from '../document-reader/fixtures.mjs'
 
 const artifacts = resolve(process.env.NESSIE_ARCHIVE_ARTIFACTS_DIR ?? 'e2e/screenshots/archive-documents')
@@ -32,8 +32,12 @@ try {
       const beforePath = new URL(page.url()).pathname
       await row(archiveId).click()
       const dialog = page.getByRole('dialog', { name: 'Photos.tar.gz' })
-      await dialog.getByText('This file is still archived.').waitFor()
+      await dialog.getByText(/Compressed file\. Its contents/).waitFor()
       await dialog.getByText('notes.txt').waitFor()
+      assert.equal(await dialog.getByText('Files in archive: 1').count(), 0)
+      await dialog.getByRole('button', { name: 'Preview notes.txt' }).click()
+      await dialog.getByText('hello').waitFor()
+      await dialog.getByRole('button', { name: 'Preview notes.txt' }).click()
       assert.equal(new URL(page.url()).pathname, beforePath, 'archive opens over the folder')
       await page.screenshot({ path: resolve(artifacts, `after-archive-${width}.png`), animations: 'disabled' })
       if (width === 1280) {
@@ -41,11 +45,26 @@ try {
         await row(archiveId).click({ button: 'right' })
         await page.getByRole('menuitem', { name: 'Unarchive' }).click()
       } else {
-        await dialog.getByRole('button', { name: 'Unarchive' }).click()
+        await dialog.getByRole('button', { name: 'Close' }).last().click()
+        await row(archiveId).dispatchEvent('pointerdown', { pointerType: 'touch', clientX: 120, clientY: 230 })
+        await page.getByRole('menuitem', { name: 'Unarchive' }).waitFor()
+        await row(archiveId).dispatchEvent('pointerup', { pointerType: 'touch', clientX: 120, clientY: 230 })
+        await row(archiveId).dispatchEvent('click', { pointerType: 'touch' })
+        await page.keyboard.press('Escape')
+        await row(archiveId).click()
+        await dialog.getByRole('button', { name: 'Unarchive to “Photos”' }).click()
       }
-      await row(extractedFolderId).waitFor()
-      assert.equal(await row(archiveId).count() > 0, true, 'original archive remains')
+      await row(extractedFileId).waitFor()
+      await page.getByText('“Photos” is ready beside the archive.').waitFor()
       await page.screenshot({ path: resolve(artifacts, `after-unarchive-${width}.png`), animations: 'disabled' })
+      await page.goto(`${ADMIN_URL}/knowledge-base/spaces/${spaceId}?view=columns`)
+      await row(folderId).click()
+      await row(nestedId).click()
+      await row(archiveId).waitFor()
+      await row(extractedFolderId).waitFor()
+      await row(archiveId).click()
+      await dialog.getByRole('button', { name: 'Unarchive to “Photos”' }).click()
+      await dialog.getByText('A folder called “Photos” already exists here.').waitFor()
       assert.deepEqual(errors, [])
       assert.deepEqual(fixture.unhandled.filter((call) => call.pathname !== '/api/site-agent/pilot'), [])
       console.log(`Archive Documents ${width}px: dialog and unarchive passed`)
@@ -57,6 +76,22 @@ try {
     } finally {
       await context.close()
     }
+  }
+  const readOnly = await browser.newContext({ hasTouch: true, isMobile: true,
+    viewport: { width: 390, height: 900 } })
+  try {
+    await installDocumentFixtures(readOnly, { includeArchive: true, readOnly: true })
+    const page = await readOnly.newPage()
+    await page.goto(`${ADMIN_URL}/knowledge-base/spaces/${spaceId}?view=columns`)
+    await page.locator(`[data-finder-row="${folderId}"]`).last().click()
+    await page.locator(`[data-finder-row="${nestedId}"]`).last().click()
+    await page.locator(`[data-finder-row="${archiveId}"]`).last().click()
+    const dialog = page.getByRole('dialog', { name: 'Photos.tar.gz' })
+    await dialog.getByText('Only people who can edit this folder').waitFor()
+    assert.equal(await dialog.getByRole('button', { name: /Unarchive/ }).count(), 0)
+    await page.screenshot({ path: resolve(artifacts, 'read-only-390.png'), animations: 'disabled' })
+  } finally {
+    await readOnly.close()
   }
 } finally {
   await browser?.close()
