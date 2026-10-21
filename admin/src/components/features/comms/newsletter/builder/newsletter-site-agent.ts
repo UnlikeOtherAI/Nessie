@@ -34,6 +34,12 @@ const schemas = {
     textColor: color, fontFamily: text(120) }), minProperties: 1 } }, ['observation', 'changes']),
 }
 const held = new Set(['id', 'blocks', 'left', 'middle', 'right', 'pictureId'])
+// Only values represented by the preview are read. Link targets, picture alt
+// drafts and other fields absent from the preview remain in their UI owner.
+const previewFields: Record<NewsletterBlock['type'], readonly string[]> = {
+  Logo: ['align', 'size'], Heading: ['align', 'level', 'text'], Text: [], Picture: ['align', 'width'],
+  Button: ['align', 'label'], Columns: ['layout'], Section: ['background'], Divider: [], Spacer: ['height'],
+}
 class Refusal extends Error { constructor(readonly code: string) { super(code) } }
 const refuse = (code: string): never => { throw new Refusal(code) }
 
@@ -138,7 +144,8 @@ export const createNewsletterSiteAgentCapabilities = (owner: NewsletterAgentOwne
       const inventory = owner.visible().slice(0, 40).flatMap(({ id }) => {
         const block = findNewsletterBlock(document, id)
         if (!block) return []
-        const props = Object.fromEntries(Object.entries(block.props).filter(([key]) => !held.has(key) && key !== 'html'))
+        const props = Object.fromEntries(Object.entries(block.props)
+          .filter(([key]) => previewFields[block.type].includes(key)))
         if (block.type === 'Text') props.markup = newsletterHtmlToMarkup(block.props.html)
         const bounded = Object.fromEntries(Object.entries(props).map(([key, value]) => [key,
           typeof value === 'string' ? value.slice(0, 1200) : value]))
@@ -148,6 +155,8 @@ export const createNewsletterSiteAgentCapabilities = (owner: NewsletterAgentOwne
         const ref = crypto.randomUUID()
         blocks.set(ref, id)
         return [{ ref, type: block.type, selected: owner.selected() === id, props: bounded,
+          editableFields: Object.keys(block.props).filter((key) => !held.has(key))
+            .map((key) => key === 'html' ? 'markup' : key),
           truncated: JSON.stringify(props) !== JSON.stringify(bounded) }]
       })
       const withLocations = inventory.map((entry) => {
@@ -200,6 +209,7 @@ export const createNewsletterSiteAgentCapabilities = (owner: NewsletterAgentOwne
       permitted('insert')
       const destination = place(input)
       const block = newNewsletterBlock(input.type as NewsletterBlock['type'], owner.placeholders)
+      permitted('insert', block)
       return apply({ op: 'insert', block, place: destination })
     }),
     definition('remove', 'Remove the selected visible block only when all its children are visible.', true, (input) => {

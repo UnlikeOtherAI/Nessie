@@ -47,6 +47,11 @@ test('newsletter metadata is generic and inspection excludes unrendered IDs, hel
   }
   assert.equal(JSON.stringify(fixture.definitions).includes('Visible heading'), false)
   assert.notEqual(result.blocks[0]!.ref, fixture.heading.props.id)
+  const button = newNewsletterBlock('Button', placeholders)
+  if (button.type === 'Button') button.props.url = 'https://example.invalid/PRIVATE_LINK_DRAFT'
+  fixture.state.document.content.push(button)
+  fixture.state.visible.push(button.props.id)
+  assert.equal(JSON.stringify(await fixture.observe()).includes('PRIVATE_LINK_DRAFT'), false)
 })
 
 test('newsletter edits require visible selection and apply safe multilingual rich text through the owner', async () => {
@@ -57,7 +62,8 @@ test('newsletter edits require visible selection and apply safe multilingual ric
   inventory = await fixture.select()
   assert.deepEqual(await fixture.invoke('edit', { ...args, observation: inventory.observation,
     block: inventory.blocks[0]!.ref }), { status: 'applied_locally', persisted: false })
-  assert.equal(findNewsletterBlock(fixture.state.document, fixture.heading.props.id)?.props.text, 'Čau, opravený!')
+  const heading = findNewsletterBlock(fixture.state.document, fixture.heading.props.id)
+  assert.equal(heading?.type === 'Heading' ? heading.props.text : null, 'Čau, opravený!')
   inventory = await fixture.select('Text')
   const block = inventory.blocks.find((entry) => entry.type === 'Text')!
   await fixture.invoke('edit', { observation: inventory.observation, block: block.ref,

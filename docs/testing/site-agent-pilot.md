@@ -1,5 +1,11 @@
 # Site agent first-party pilot
 
+The manual `test:e2e:site-agent-newsletter` command verifies the actual Puck
+editor, renderer-published block visibility, privacy markers, safe markup,
+selection/order, readonly and revision autosave conflicts at desktop and phone
+widths. It uses the same source-fixture compiler and outside-checkout evidence
+directory as the frame/workbook journeys; ordinary bundles and CI omit it.
+
 The pilot lives in each authenticated page's existing Help rail. Help and Chat
 use the shared `TabBar`; switching them retains the conversation. The screen
 header opens the same drawer on pages without written help. The fallback Help
