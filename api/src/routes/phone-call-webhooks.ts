@@ -117,7 +117,7 @@ export const registerPhoneCallWebhookRoutes = (
         }
         const allocation = await deps.prisma.smsAllocation.findFirst({ where: {
           id: call.allocationId, endedAt: null,
-          endpoint: { organizationId: call.organizationId, teamId: call.teamId, status: 'active' },
+          endpoint: { organizationId: call.organizationId, teamId: call.teamId },
         }, select: { personalOwnerSub: true } })
         if (!allocation) return twiml(twilioUnavailableVoice())
         const service = telephoneService ?? uoaTelephoneService()

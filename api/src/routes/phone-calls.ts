@@ -71,9 +71,9 @@ export const registerPhoneCallRoutes = (app: FastifyInstance, deps: RouteDeps, s
         await lockSmsNumber(tx, body.numberId)
         const prior = await tx.phoneCall.findUnique({ where: { idempotencyKey: body.idempotencyKey } })
         const allocation = await tx.smsAllocation.findFirst({ where: { numberId: body.numberId, endedAt: null,
-          endpoint: { organizationId: actor.tenant.organizationId, teamId: actor.tenant.teamId, status: 'active' },
+          endpoint: { organizationId: actor.tenant.organizationId, teamId: actor.tenant.teamId },
           number: { voiceAllowed: true, voiceCapable: true, accountSid: sms.provider.config.accountSid,
-            status: 'active' } }, include: { number: true, voiceBinding: { include: { agent: true } } } })
+            status: { in: ['setup', 'active'] } } }, include: { number: true, voiceBinding: { include: { agent: true } } } })
         if (!allocation) throw new SmsDomainError('VOICE_NUMBER_UNAVAILABLE', 404)
         if (allocation.number.country !== country) throw new SmsDomainError('VOICE_DOMESTIC_ONLY', 400)
         if (allocation.personalOwnerSub && actor.actionContext.uoaIdentity?.subject !== allocation.personalOwnerSub) {
