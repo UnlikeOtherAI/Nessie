@@ -20,11 +20,13 @@ const control = async (body) => {
 await control({ reset: true, telephoneReview: true })
 const browser = await chromium.launch({ headless: true, executablePath: process.env.CHROMIUM_PATH || undefined })
 const errors = []
+let activePage
 try {
   for (const width of [390, 1280]) {
     await control({ reset: true, telephoneReview: true })
     const page = await browser.newPage({ viewport: { width, height: width === 390 ? 844 : 900 },
       locale: 'en-GB' })
+    activePage = page
     page.on('pageerror', (error) => errors.push(String(error)))
     page.setDefaultTimeout(20000)
     await page.goto(origin + '/settings/profile')
@@ -62,6 +64,14 @@ try {
   }
   assert.deepEqual(errors, [])
   console.log('PASS personal telephone enrollment, verification, visibility and phone/desktop layout')
+} catch (error) {
+  if (activePage) {
+    console.error('Profile URL:', activePage.url())
+    console.error('Visible content:', (await activePage.locator('body').innerText().catch(() => '')).slice(0, 1800))
+    await activePage.screenshot({ path: join(artifacts, 'telephone-profile-failure.png'),
+      fullPage: true }).catch(() => {})
+  }
+  throw error
 } finally {
   await control({ reset: true })
   await browser.close()
