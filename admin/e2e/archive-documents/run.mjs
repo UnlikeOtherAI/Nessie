@@ -48,6 +48,13 @@ try {
         await dialog.getByRole('button', { name: 'Close' }).last().click()
         const bounds = await row(archiveId).boundingBox()
         assert.ok(bounds)
+        console.log('Archive row layers', await page.locator(`[data-finder-row="${archiveId}"]`).evaluateAll((nodes) =>
+          nodes.map((node) => {
+            const screen = node.closest('[data-phone-navigation-route]')
+            return { inert: screen?.hasAttribute('inert'), hidden: screen?.hidden,
+              layer: screen?.getAttribute('data-phone-navigation-layer'),
+              route: screen?.getAttribute('data-phone-navigation-route') }
+          })))
         await page.evaluate((id) => {
           window.archiveTouchEvents = []
           const node = document.querySelector(`[data-finder-row="${id}"]`)
