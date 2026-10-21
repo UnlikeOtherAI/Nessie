@@ -8,8 +8,8 @@ trap 'rm -rf "$token_dir"' EXIT
 askpass="$token_dir/askpass"
 printf '%s\n' '#!/usr/bin/env sh' \
   'case "$1" in' \
-  '  "Username for "*"github.com"*) printf %s x-access-token ;;' \
-  '  "Password for "*"github.com"*) printf %s "$DEEP_AGENT_READ_TOKEN" ;;' \
+  '  "Username for '\''https://github.com'\'': "|"Username for '\''https://github.com/"*) printf %s x-access-token ;;' \
+  '  "Password for '\''https://x-access-token@github.com'\'': "|"Password for '\''https://x-access-token@github.com/"*) printf %s "$DEEP_AGENT_READ_TOKEN" ;;' \
   '  *) exit 1 ;;' \
   'esac' > "$askpass"
 chmod 700 "$askpass"
