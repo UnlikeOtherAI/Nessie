@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import { writeFile } from 'node:fs/promises'
 import { resolve } from 'node:path'
 
 /** Actual IronCalc + journal bridge, exercised through the SDK's native-absent capability index. */
@@ -12,8 +13,21 @@ export const verifyWorkbookFlow = async ({ browser, directory, width, origin }) 
   })
   const page = await context.newPage()
   const errors = []
-  page.on('pageerror', (error) => errors.push(error.message))
-  page.on('console', (message) => { if (message.type() === 'error') errors.push(message.text()) })
+  const requests = []
+  const safeMessage = (value) => String(value).replace(/data:[^\s"'<>]+/g, '[data URL]').slice(0, 1200)
+  const assetPath = (value) => {
+    const url = new URL(value)
+    return url.origin === origin ? url.pathname : `${url.protocol}[external resource]`
+  }
+  const record = (list, value) => { if (list.length < 20) list.push(value) }
+  page.on('pageerror', (error) => record(errors, safeMessage(error.stack ?? error.message)))
+  page.on('console', (message) => { if (message.type() === 'error') record(errors, safeMessage(message.text())) })
+  page.on('requestfailed', (request) => record(requests, {
+    path: assetPath(request.url()), type: request.resourceType(), error: safeMessage(request.failure()?.errorText),
+  }))
+  page.on('response', (response) => {
+    if (response.status() >= 400) record(requests, { path: assetPath(response.url()), status: response.status() })
+  })
   const snapshot = () => page.evaluate(() => window.__workbookSiteAgentFixture.inspect())
   const execute = (inventory, name, args) => {
     const tool = inventory.value.capabilities.find((item) => item.name === name)
@@ -34,7 +48,8 @@ export const verifyWorkbookFlow = async ({ browser, directory, width, origin }) 
   const screenshot = (name) => page.screenshot({ path: resolve(directory, `workbook-${name}-${width}.png`),
     animations: 'disabled' })
   try {
-    await page.goto(`${origin}/e2e/site-agent-pilot/workbook.html`)
+    const response = await page.goto(`${origin}/e2e/site-agent-pilot/workbook.html`)
+    assert.equal(response?.status(), 200)
     await page.locator('.ic-worksheet-sheet-canvas').waitFor()
     await page.waitForFunction(async () => {
       const result = await window.__workbookSiteAgentFixture.inspect()
@@ -100,7 +115,8 @@ export const verifyWorkbookFlow = async ({ browser, directory, width, origin }) 
     assert.notEqual(result.status, 'dispatched')
     await page.getByRole('button', { name: 'Close dialog', exact: true }).click()
     await page.getByRole('button', { name: 'Make read only', exact: true }).click()
-    await page.waitForFunction(async () => (await window.__workbookSiteAgentFixture.inspect()).value.capabilities.length === 2)
+    await page.waitForFunction(async () =>
+      (await window.__workbookSiteAgentFixture.inspect()).value.capabilities.length === 2)
     assert.deepEqual((await snapshot()).value.capabilities.map((capability) => capability.name).sort(),
       ['workbook_inspect', 'workbook_select'])
     await screenshot('readonly')
@@ -116,6 +132,15 @@ export const verifyWorkbookFlow = async ({ browser, directory, width, origin }) 
     assert.deepEqual(errors, [])
   } catch (error) {
     await screenshot('failure').catch(() => undefined)
+    const document = await page.evaluate(() => ({ readyState: window.document.readyState,
+      rootChildren: window.document.getElementById('root')?.childElementCount ?? 0,
+      driverReady: '__workbookSiteAgentFixture' in window,
+      canvases: window.document.querySelectorAll('.ic-worksheet-sheet-canvas').length,
+    })).catch(() => ({ unavailable: true }))
+    const diagnostics = { width, failure: safeMessage(error.message), document, errors, requests }
+    await writeFile(resolve(directory, `workbook-diagnostics-${width}.json`), JSON.stringify(diagnostics, null, 2))
+      .catch(() => undefined)
+    console.error(`Workbook fixture failed: ${JSON.stringify(diagnostics)}`)
     throw error
   } finally { await context.close() }
 }

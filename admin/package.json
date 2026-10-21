@@ -10,6 +10,7 @@
     "test:e2e:site-agent-frame": "node --max-old-space-size=5120 e2e/site-agent-pilot/global-run.mjs",
     "test:e2e:site-agent-canvases": "node --max-old-space-size=5120 e2e/site-agent-canvases/run.mjs",
     "test:e2e:site-agent-editors": "node --max-old-space-size=5120 e2e/site-agent-editors/run.mjs",
+    "test:e2e:site-agent-workbook": "node --max-old-space-size=5120 e2e/site-agent-pilot/workbook-run.mjs",
     "test:chat-attachments": "node scripts/run-tests.mjs unit test/attachment-preview-kind.test.ts test/bounded-text-preview.test.ts test/icon-library.test.ts test/mutation-feedback.test.ts",
     "test:ui:chat-attachments": "node scripts/run-tests.mjs ui test/transfer-prompt.test.ts test/authed-file-lifecycle.test.ts",
     "test:selected-team-admission": "node scripts/run-tests.mjs unit test/selected-team-recovery.test.ts test/teams.test.ts test/auth-session-query-reset.test.ts test/team-content-context.test.ts test/session-startup.test.ts",

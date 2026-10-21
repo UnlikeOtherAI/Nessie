@@ -6,10 +6,12 @@ import { initializeLocalization } from '../../src/i18n/i18n'
 import { WorkbookHost, type WorkbookSession } from '../../src/components/features/knowledge/spreadsheet/WorkbookHost'
 import { buildWorkbook, encodeBase64, initSpreadsheetEngine } from '../../src/components/features/knowledge/spreadsheet/workbook-engine'
 import type { BridgeFlush } from '../../src/components/features/knowledge/spreadsheet/spreadsheet-model-bridge'
+// The fixture compiler disables asset inlining to preserve this same-origin fetch.
 import icalcUrl from '../../test/fixtures/q3-forecast.icalc?url'
 
 await initializeLocalization()
 await initSpreadsheetEngine()
+if (new URL(icalcUrl, location.href).origin !== location.origin) throw new Error('Workbook fixture asset must be same-origin')
 const bytes = new Uint8Array(await fetch(icalcUrl).then((response) => response.arrayBuffer()))
 const base = { batches: [], engineVersion: '0.8.3', headSeq: 0,
   pageId: '78000000-0000-4000-8000-000000000021', revision: 1,
