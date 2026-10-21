@@ -31,14 +31,14 @@ test('owner SMS retry waits on its original run and never starts another paid ru
 test('changing the responder or grant revision cannot adopt the original owner run', async () => {
   for (const changed of [{ agentId: 'other-agent' }, { delegateRevision: 'new-revision' }]) {
     const db = fake({ ...input, ...changed, runId: 'original-run' })
-    await assert.rejects(personalSmsOwnerRunReply(db.prisma, input), /PERSONAL_SMS_BINDING_CHANGED/)
+    await assert.rejects(personalSmsOwnerRunReply(db.prisma, input), { code: 'PERSONAL_SMS_BINDING_CHANGED' })
     assert.equal(db.starts(), 0)
   }
 })
 
 test('expired owner SMS cannot restart inference or dispatch a delayed private reply', async () => {
   await assert.rejects(personalSmsOwnerRunReply({} as PrismaClient,
-    { ...input, receivedAt: new Date(Date.now() - 25 * 60 * 60_000) }), /PERSONAL_SMS_REPLY_EXPIRED/)
+    { ...input, receivedAt: new Date(Date.now() - 25 * 60 * 60_000) }), { code: 'PERSONAL_SMS_REPLY_EXPIRED' })
 })
 
 test('SMS run authority never accepts a purpose stamp without its durable original receipt binding', async () => {

@@ -41,7 +41,7 @@ test('shared SMS admission refuses stale, other-team, changed-message and inacti
     const admit = createTelephoneSmsAdmission(settings, { fetchImpl: async () => Response.json({
       ...admitted(), ...override,
     }) })
-    await assert.rejects(admit(input), /UOA_SMS_ADMISSION_INVALID/)
+    await assert.rejects(admit(input), { code: 'UOA_SMS_ADMISSION_INVALID' })
   }
 })
 
