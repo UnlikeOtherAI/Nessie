@@ -79,20 +79,19 @@ were audited with their shared non-native owners. A route being admitted is not
 proof that every interaction works. Ordinary list/detail/edit controls use the
 same observed DOM dispatcher; workflow, dashboard, Kanban, workbook, editors and
 newsletter editing require their separate explicit owners and focused journeys.
-The non-native source findings below were recorded before integration of the
-parallel gesture/picker/action-reveal work. Those fixes require their own current
-rendered checks; this table does not replace the integrated verification record.
+The source inventory below distinguishes explicit shared owners from the remaining
+browser and authority boundaries. It does not replace the rendered verification record.
 
 | Surface | Source evidence and boundary |
 | --- | --- |
-| Documents Finder | Shared `FinderRow`/`RowList` context menus, desktop double-open and modifier selection require explicitly declared SDK gestures; ordinary header controls do not replace item actions |
-| Pickers | `RecipientBar`, `MentionSuggestionList` and `ModelCombobox` had mouse-down-only selection paths; ordinary `.click()` does not invoke them, so activation must be corrected and verified in those owners |
+| Documents Finder | Shared `FinderRow`/`RowList` context menus, desktop double-open and modifier selection use explicitly declared SDK gestures; ordinary header controls do not replace item actions |
+| Pickers | `RecipientBar`, `MentionSuggestionList` and `ModelCombobox` use accessible click activation through their existing selection owners |
 | Team diagram | `TeamDiagramList` exposes the same nodes/relationships through ordinary details/buttons; no separate graph editing function exists |
 | Executor terminal | `ExecutorTerminalScreen` explicitly sets `disableStdin` and `screenReaderMode`; it is a read-only terminal, not an unimplemented input surface |
 | Remote Browser panel | `AgentScreenViewer` renders a remote pixel stream. Driving it requires its own controller entitlement, active session, live per-viewer socket/control lease and team-share confirmation. Its HTTP screenshot fallback is explicitly preview-only. Site Agent does not cross that remote-origin/authority boundary or gain CDP through this adapter |
 | PDF/image/media attachments | `PdfPreview` renders canvas pixels without a text layer; page/zoom/download buttons are ordinary controls. Image pixels and browser-native audio/video controls are not DOM text/control evidence. File selection remains the SDK's explicit native-file-picker boundary |
 | News video | The poster's Play button is ordinary DOM. The resulting cross-origin YouTube frame retains its own playback/control boundary |
-| Hover/focus details | `ReactionPills` toggles are ordinary buttons, but reactor names require its hover/focus-visible/long-press tooltip. `styles.css` sets shared message actions to `display:none` until hover, focus-visible or explicit row state. `ChannelMessageRow` reveals them on touch; `CommentThread` also has Enter/Space reveal. SDK has no corresponding observed row/tooltip reveal yet. Hidden Reply/Edit/Delete/Resolve/reaction controls cannot be counted as covered |
+| Hover/focus details | Message/comment rows declare context activation to reveal their existing permitted action toolbar. Reaction context activation opens the existing reactor tooltip without toggling a reaction; normal primary and touch behavior remain available |
 
 This inventory records source-level findings and intended boundaries. Only a
 completed rendered journey at the integrated revision establishes runtime parity.
