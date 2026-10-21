@@ -14,9 +14,12 @@ export const mayReadPhoneTranscript = (call: Pick<PhoneCall,
 export const recordPhoneAssistantText = async (prisma: PrismaClient, callId: string,
   value: AssistantTelephoneText) => {
   const item = AssistantTelephoneText.parse(value)
-  const saved = await prisma.phoneCallTranscript.upsert({ where: { callId_itemId_contentIndex: {
+  // Prisma's empty-update upsert can race as a read then create. The database resolves
+  // concurrent replays with its unique key before we compare the immutable text.
+  await prisma.phoneCallTranscript.createMany({ data: [{ callId, ...item }], skipDuplicates: true })
+  const saved = await prisma.phoneCallTranscript.findUniqueOrThrow({ where: { callId_itemId_contentIndex: {
     callId, itemId: item.itemId, contentIndex: item.contentIndex,
-  } }, create: { callId, ...item }, update: {} })
+  } } })
   if (saved.text !== item.text) throw new Error('Telephone provider transcript changed')
 }
 
