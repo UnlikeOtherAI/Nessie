@@ -285,6 +285,8 @@ export const NessieConfigSchema = z.object({
       // person can aim at the speech provider, which is billed per second.
       voiceTranscriptionIp: RateLimitRuleSchema.default({ max: 30, windowMs: 10 * 60_000 }),
       voiceTranscriptionAccount: RateLimitRuleSchema.default({ max: 20, windowMs: 10 * 60_000 }),
+      telephoneVerificationIp: RateLimitRuleSchema.default({ max: 30, windowMs: 15 * 60_000 }),
+      telephoneVerificationAccount: RateLimitRuleSchema.default({ max: 5, windowMs: 15 * 60_000 }),
       // A newsletter signup form is public by design (docs/standards/newsletter.md
       // → "Keeping the forms clean"). One place may submit twenty a minute with
       // a solved challenge and five without one (a plain form post), one form

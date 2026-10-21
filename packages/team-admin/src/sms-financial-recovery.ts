@@ -7,21 +7,25 @@ export const SMS_FINANCIAL_RECOVERY_TOPIC = 'comms.sms.financial-recovery'
 const Binding = z.object({ dispatchId: z.string().uuid(), fingerprint: z.string().regex(/^[a-f0-9]{64}$/),
   resourceId: z.string().uuid(), allocationId: z.string().uuid(), accountSid: z.string(),
   from: z.string(), to: z.string(), teamId: z.string().uuid(), maxSegments: z.number().int().min(1).max(100),
-  grantId: z.string().nullable(), delegateId: z.string().nullable() }).strict()
+  grantId: z.string().nullable(), delegateId: z.string().nullable(),
+  providerMessageId: z.string().regex(/^SM[a-fA-F0-9]{32}$/).optional() }).strict()
 
 /** Persisted physical binding survives reassignment and expired human sessions. Never dispatches a message. */
 export const recoverSmsFinancialOperation = async (prisma: PrismaClient, operationId: string,
   authority: Pick<NonNullable<ReturnType<typeof createUoaSmsRuntime>>, 'release' | 'receipt'> | null = createUoaSmsRuntime()) => {
   const operation = await prisma.smsOperation.findUnique({ where: { id: operationId } })
-  if (!operation || operation.kind !== 'send' || operation.state === 'succeeded') return
-  const binding = Binding.parse(operation.input)
+  if (!operation || !['send', 'profile_verification'].includes(operation.kind)
+    || operation.state === 'succeeded') return
+  const input = Binding.parse(operation.input)
+  const { providerMessageId, ...binding } = input
   const machine = authority
   if (!machine) throw new Error('SMS recovery authority unavailable')
   const recoverable = await prisma.$transaction(async (tx) => {
     const fenced = await tx.smsOperation.updateMany({ where: { id: operation.id,
       state: { in: ['reserving', 'reserved'] } }, data: { state: 'no_dispatch' } })
-    if (fenced.count) await settleCommsReply(tx, { clientRequestId: binding.dispatchId,
-      deliveryState: 'failed', deliveryErrorCode: 'PREPAID_RECOVERY_CANCELLED' })
+    if (fenced.count && operation.kind === 'send') await settleCommsReply(tx, {
+      clientRequestId: binding.dispatchId, deliveryState: 'failed',
+      deliveryErrorCode: 'PREPAID_RECOVERY_CANCELLED' })
     return fenced.count > 0
   })
   if (operation.state === 'no_dispatch' || recoverable) {
@@ -29,13 +33,14 @@ export const recoverSmsFinancialOperation = async (prisma: PrismaClient, operati
     await prisma.smsOperation.update({ where: { id: operation.id }, data: { state: 'succeeded' } })
     return
   }
-  const message = await prisma.commsMessage.findUnique({ where: { clientRequestId: binding.dispatchId },
-    select: { providerMessageId: true } })
-  if (!message?.providerMessageId) {
+  const messageSid = operation.kind === 'profile_verification' ? providerMessageId
+    : (await prisma.commsMessage.findUnique({ where: { clientRequestId: binding.dispatchId },
+      select: { providerMessageId: true } }))?.providerMessageId
+  if (!messageSid) {
     // A crash around the provider call cannot prove absence. Keep funds held and visible for reconciliation.
     throw new Error('SMS provider receipt remains uncertain')
   }
-  const result = await machine.receipt(binding, message.providerMessageId)
+  const result = await machine.receipt(binding, messageSid)
   if (result.state !== 'settled') throw new Error('SMS final provider price remains pending')
   await prisma.smsOperation.update({ where: { id: operation.id }, data: { state: 'succeeded' } })
 }

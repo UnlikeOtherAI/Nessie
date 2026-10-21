@@ -23,6 +23,27 @@
     "autoRedirect": "Automatické přesměrování",
     "detailsGroup": "Podrobnosti účtu"
   },
+  "telephone": {
+    "title": "Telefonní číslo",
+    "description": "Přidejte osobní číslo a zvolte, zda ho mohou vidět kolegové v tomto týmu.",
+    "number": "Číslo",
+    "verified": "Ověřeno",
+    "pending": "Čeká na ověření",
+    "pendingHint": "Dosavadní ověřené číslo zůstane aktivní, dokud nové neověříte.",
+    "change": "Změnit číslo",
+    "add": "Přidat číslo",
+    "save": "Uložit číslo",
+    "colleagueVisibility": "Viditelné pro kolegy",
+    "colleagueVisibilityHint": "Po zapnutí uvidí vaše ověřené číslo jen kolegové v tomto týmu.",
+    "verification": "Ověření",
+    "verifyButton": "Ověřit moje číslo",
+    "noSender": "Ověření je dostupné, až bude mít tým registrované číslo pro SMS.",
+    "code": "Šestimístný kód",
+    "codeHint": "Zadejte kód zaslaný na vaše číslo SMS zprávou.",
+    "confirm": "Potvrdit kód",
+    "loadFailed": "Telefonní číslo se nepodařilo načíst.",
+    "actionFailed": "Akci se nepodařilo dokončit. Zkontrolujte číslo a zkuste to znovu."
+  },
   "avatar": {
     "saveFailed": "Fotku se nepodařilo uložit",
     "removeFailed": "Fotku se nepodařilo odebrat",

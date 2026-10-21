@@ -23,6 +23,27 @@
     "autoRedirect": "Reindirizzamento automatico",
     "detailsGroup": "Dettagli account"
   },
+  "telephone": {
+    "title": "Numero di telefono",
+    "description": "Aggiungi un numero personale e scegli se i colleghi di questo team possono vederlo.",
+    "number": "Numero",
+    "verified": "Verificato",
+    "pending": "In attesa di verifica",
+    "pendingHint": "Il numero verificato attuale resta attivo finché non verifichi questo numero.",
+    "change": "Modifica numero",
+    "add": "Aggiungi numero",
+    "save": "Salva numero",
+    "colleagueVisibility": "Visibile ai colleghi",
+    "colleagueVisibilityHint": "Solo i colleghi di questo team possono vedere il tuo numero verificato quando questa opzione è attiva.",
+    "verification": "Verifica",
+    "verifyButton": "Verifica il mio numero",
+    "noSender": "La verifica sarà disponibile quando questo team avrà un numero SMS registrato.",
+    "code": "Codice a sei cifre",
+    "codeHint": "Inserisci il codice inviato via SMS al tuo numero.",
+    "confirm": "Conferma codice",
+    "loadFailed": "Impossibile caricare il tuo numero di telefono.",
+    "actionFailed": "Impossibile completare l’azione. Controlla il numero e riprova."
+  },
   "avatar": {
     "saveFailed": "Impossibile salvare la foto",
     "removeFailed": "Impossibile rimuovere la foto",
