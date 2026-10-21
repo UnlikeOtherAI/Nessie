@@ -104,11 +104,19 @@ try {
     await click('Notify'); await click('Details tab')
     assert.equal((await find('Notify')).state.checked, true)
     assert.equal((await find('Details tab')).state.selected, true)
-    const selected = await find('Queue')
+    assert.equal((await inspect()).value.capabilityFingerprint, beforeState,
+      'Checkbox and tab selection state is data, not functional schema')
+    await click('Queue')
+    const focusedSelection = await inspect()
+    const selected = focusedSelection.value.controls.find(({ name }) => name === 'Queue')
+    assert.ok(selected.operations.includes('blur'), 'The focused select advertises its newly available blur action')
+    assert.notEqual(focusedSelection.value.capabilityFingerprint, beforeState,
+      'Focus changes the function catalog when blur becomes available')
     assert.equal(selected.options.find(({ value }) => value === 'inbox').selected, true)
     assert.equal((await execute('page_select', { ref: selected.ref, value: 'later' })).status, 'dispatched')
     assert.equal((await find('Queue')).options.find(({ value }) => value === 'later').selected, true)
-    assert.equal((await inspect()).value.capabilityFingerprint, beforeState, 'Selection state is data, not functional schema')
+    assert.equal((await inspect()).value.capabilityFingerprint, focusedSelection.value.capabilityFingerprint,
+      'Selection state alone keeps the focused field function catalog unchanged')
     const beforeHuman = await page.getByRole('checkbox', { name: 'Uncontrolled choice', exact: true }).evaluate((node) => node.outerHTML)
     const checkbox = await find('Uncontrolled choice')
     await page.evaluate(() => window.siteAgentGestureFixture.holdAction())

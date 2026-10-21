@@ -49,10 +49,12 @@ admission checks. The ordinary admin unit suite holds
 the full navigation catalogs, isolated-window route list and lazy route bindings
 alongside the shared query-key invariants.
 
-The browser registry in `@nessie/site-agent-browser` owns nine operations:
+The browser registry in `@nessie/site-agent-browser` owns ten operations. Nine
+are also published through native WebMCP:
 `page_inspect`, `page_click`, `page_fill`, `page_blur`, `page_select`, `page_scroll`,
-`help_show`, `page_back` and `page_tool_execute`. The same descriptors serve the in-page pilot and
-the document-first WebMCP producer API. Native registration is optional;
+`help_show`, `page_back` and `page_tool_execute`. The browser-local
+`page_screenshot` preview is the tenth operation; its pixels stay out of native
+tool results. Native registration is optional;
 unsupported browsers use the registry directly without a fake native API.
 Registration uses an AbortSignal and is removed on team retirement.
 The WebMCP API follows the [October 2026 draft](https://webmachinelearning.github.io/webmcp/).
