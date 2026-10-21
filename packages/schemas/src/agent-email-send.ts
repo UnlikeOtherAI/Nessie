@@ -1,6 +1,7 @@
 import { z } from 'zod'
 import { HumanAuthorizationOriginSchema } from './access-context.js'
 import { EmailAttachmentIdsSchema } from './email-attachments.js'
+import { SignatureInlineImagesSchema } from './email-signature.js'
 import { MESSAGE_ATTACHMENT_LIMIT } from './messaging.js'
 
 const EmailTextSchema = z.string().min(1).max(100_000).refine(value => value.trim().length > 0)
@@ -29,6 +30,8 @@ export const FrozenHostedEmailArgsSchema = z.object({
   subject: z.string().min(1), text: EmailTextSchema, attachmentIds: EmailAttachmentIdsSchema.optional(),
   /** The same message as HTML, present when the company signature was appended at freeze time. */
   html: z.string().min(1).max(400_000).optional(),
+  /** The signature pictures `html` shows by `cid:`, frozen with it; bytes are read at MIME build. */
+  inlineImages: SignatureInlineImagesSchema.optional(),
   frozenEmailSend: FrozenHostedEmailBindingSchema,
 }).strict()
 export type FrozenHostedEmailArgs = z.infer<typeof FrozenHostedEmailArgsSchema>

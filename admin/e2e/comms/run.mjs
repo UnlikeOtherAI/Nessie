@@ -5,7 +5,6 @@ import { mkdir } from 'node:fs/promises'
 import { homedir } from 'node:os'
 import { join } from 'node:path'
 import { chromium } from 'playwright-core'
-
 import { assertCustomerPictures, createCommsFixtures } from './fixtures.mjs'
 import { walkComposerLocales } from './composer-locales.mjs'
 import { walkInboxLayout, walkIpadInboxLayout } from './inbox-layout.mjs'
@@ -15,13 +14,14 @@ import { walkClientCreation } from './client-creation.mjs'
 import { walkClientImport } from './client-import.mjs'
 import { walkPeopleList } from './people-list.mjs'
 import { createCommsPage as createPage } from './page.mjs'
+import { assertSiteAgentCoverage, installSiteAgentFixture } from '../site-agent-clients/browser.mjs'
+import { walkSavedReplyWebmcp, walkSavedRepliesPhone } from './saved-replies.mjs'
 import { adminUrl, startAdmin, warmAdmin } from '../connected-mail/servers.mjs'
 
 const shots = process.env.COMMS_SHOTS_DIR || join(homedir(), '.nessie', 'testing', 'comms-20260928', 'screenshots')
 const assert = (value, message) => { if (!value) throw new Error(message) }
 
 const shot = (page, name) => page.screenshot({ path: join(shots, `${name}.png`), fullPage: true })
-
 /** Nothing may scroll the page itself: the conversation header stays above the timeline. */
 const assertHeaderOnScreen = async (page, step) => {
   const scrolled = await page.evaluate(() => {
@@ -58,6 +58,7 @@ const run = async () => {
       if (response.status() >= 400) errors.push(`${response.status()} ${response.url()}`)
     })
     await page.goto(`${adminUrl}/comms`, { waitUntil: 'domcontentloaded' })
+    await installSiteAgentFixture(page)
     // A wide layout pins the Clients menu, so its root forwards to the Dashboard.
     await page.waitForURL((url) => url.pathname === '/comms/dashboard')
     try {
@@ -68,6 +69,7 @@ const run = async () => {
       await page.getByRole('navigation', { name: 'Clients' }).locator('a[href="/comms/inbox?view=all"]').click()
       await page.waitForURL((url) => url.pathname === '/comms/inbox')
       await page.getByText('Casey Morgan').first().waitFor()
+    await assertSiteAgentCoverage(page, 'clients-inbox-list')
     } catch (error) {
       process.stderr.write(`Initial Clients page: ${(await page.locator('body').innerText()).slice(0, 2_000)}\n`)
       process.stderr.write(`Page errors: ${errors.join('\n')}\n${consoleErrors.join('\n')}\n`)
@@ -84,6 +86,7 @@ const run = async () => {
     assert(await page.getByRole('navigation', { name: 'Clients' }).locator('a[href="/mail"]').count() > 0,
       'Mailboxes doorway is missing')
     await page.locator(`a[href^="/comms/conversations/${fixture.ids.conversation}"]`).first().click()
+    await assertSiteAgentCoverage(page, 'clients-conversation-detail')
     await page.getByRole('button', { name: 'Assignee: Unassigned' }).click()
     await page.getByRole('menuitem', { name: 'Assign to me' }).click()
     await page.getByRole('button', { name: 'Assignee: Alex Example' }).waitFor()
@@ -261,55 +264,7 @@ const run = async () => {
     await shot(page, 'crm-settings-deepcrm-desktop')
     await page.goto(`${adminUrl}/comms/saved-replies`, { waitUntil: 'domcontentloaded' })
     await page.getByRole('heading', { name: 'Saved replies' }).waitFor()
-    await page.getByRole('table').getByText('Launch update', { exact: true }).waitFor()
-    await shot(page, 'saved-replies-desktop')
-    await page.getByRole('button', { name: 'New reply', exact: true }).click()
-    await page.getByRole('dialog', { name: 'Save reply' }).waitFor()
-    await shot(page, 'saved-reply-new-dialog-desktop')
-    await page.getByRole('dialog').getByRole('button', { name: 'Cancel' }).click()
-    await page.getByRole('button', { name: 'Import', exact: true }).click()
-    await page.getByRole('dialog', { name: 'Import source export' }).waitFor()
-    await shot(page, 'saved-reply-import-dialog-desktop')
-    await page.keyboard.press('Escape')
-    // The page follows the shell's active team and offers no team select of
-    // its own, so another team's replies are never on it.
-    assert(await page.getByRole('combobox', { name: 'Team' }).count() === 0,
-      'Saved replies grew a team select beside the shell\'s own')
-    await page.goto(`${adminUrl}/comms/conversations/${fixture.ids.conversation}`, { waitUntil: 'domcontentloaded' })
-    // At rest the composer is one line; its toolbar unfolds once it has focus.
-    await page.getByRole('textbox', { name: 'Reply' }).click()
-    await page.getByRole('button', { name: 'Saved replies' }).click()
-    await page.getByRole('button', { name: /Launch update/ }).click()
-    await page.waitForFunction(() => document.querySelector('textarea[aria-label="Reply"]')?.value
-      .includes('We will share the launch date when it is confirmed.'))
-    assert((await page.getByRole('textbox', { name: 'Reply' }).inputValue())
-      .includes('We will share the launch date when it is confirmed.'),
-    'The selected published Knowledge reply did not enter the composer')
-    await shot(page, 'saved-reply-in-composer-desktop')
-    // Saving what was written as a reply of its own is the picker's last row.
-    await page.getByRole('button', { name: 'Saved replies' }).click()
-    const saveDraft = page.getByRole('button', { name: 'Save what you wrote as a reply…', exact: true })
-    await page.getByText('Tip: type / while writing to search these', { exact: true }).waitFor()
-    assert(await saveDraft.isEnabled(), 'Save what you wrote is unavailable for an editable reply draft')
-    await shot(page, 'saved-replies-picker-desktop')
-    await saveDraft.click()
-    await page.getByText('Review and edit the reply for this team').waitFor()
-    assert((await page.locator('#saved-reply-body').inputValue())
-      .includes('We will share the launch date when it is confirmed.'),
-    'The staff response was not offered for review')
-    await page.getByRole('textbox', { name: 'Reply title' }).fill('Approved launch guidance')
-    await page.locator('#saved-reply-body')
-      .fill('Share the launch date after confirmation.')
-    await shot(page, 'save-as-reply-draft-desktop')
-    assert(errors.length === 0, `Desktop browser errors: ${errors.join('\n')}`)
-    assert(fixture.shell.unhandled.length === 0, `Unexpected shell requests: ${JSON.stringify(fixture.shell.unhandled)}`)
-    await page.getByRole('button', { name: 'Save draft' }).click()
-    await page.waitForFunction(() => window.location.pathname.startsWith('/knowledge-base/spaces/'))
-    assert(fixture.savedDrafts.length === 1, 'Reviewed reply did not create a Knowledge draft')
-    assert(fixture.savedDrafts[0].body === 'Share the launch date after confirmation.',
-      `Saved reply body differs from the reviewed text: ${JSON.stringify(fixture.savedDrafts[0])}`)
-    assert(fixture.savedDrafts[0].labels.includes('comms-saved-reply'),
-      'Saved reply draft is missing the canonical Knowledge label')
+    await walkSavedReplyWebmcp({ adminUrl, errors, fixture, page, shot, consoleErrors })
     await context.close()
 
     const phoneFixture = createCommsFixtures()
@@ -348,11 +303,7 @@ const run = async () => {
     await phone.page.getByRole('textbox', { name: 'Reply' }).waitFor()
     assert(await phone.page.getByRole('textbox', { name: 'Reply' }).inputValue() ===
       'Phone draft stays with this conversation.', 'Reply draft was lost after Back')
-    await phone.page.goto(`${adminUrl}/comms/saved-replies`, { waitUntil: 'domcontentloaded' })
-    await phone.page.getByRole('table').getByText('Launch update', { exact: true }).waitFor()
-    await shot(phone.page, 'saved-replies-phone-320')
-    assert(!await phone.page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth),
-      '320px Saved replies directory overflows horizontally')
+    await walkSavedRepliesPhone({ adminUrl, errors, page: phone.page, shot, consoleErrors })
     phoneFixture.setEndpointHealth('catching_up')
     await phone.page.goto(`${adminUrl}/comms/accounts`, { waitUntil: 'domcontentloaded' })
     await phone.page.locator(`a[href="/comms/accounts/${phoneFixture.ids.endpoint}"]`).click()

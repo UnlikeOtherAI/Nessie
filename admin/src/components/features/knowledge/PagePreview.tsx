@@ -24,6 +24,8 @@ type PagePreviewProps = {
   breadcrumbPages: KnowledgePageRecord[]
   archivePending?: boolean
   canWrite: boolean
+  screen?: boolean
+  hideNavigation?: boolean
   // On a phone the team owns the doorway through the local-back
   // registry and passes no onBack; wider layouts keep the pane's own Back.
   onBack?: () => void
@@ -44,6 +46,7 @@ export const PagePreview = ({
   breadcrumbPages,
   archivePending,
   canWrite: writeAllowed,
+  hideNavigation = false,
   onBack,
   onArchive,
   onBrowseRoot,
@@ -52,6 +55,7 @@ export const PagePreview = ({
   onOpenBreadcrumb,
   onPublish,
   page,
+  screen = false,
   projectBodySharingAvailable,
   publishPending,
   spaceName,
@@ -132,7 +136,9 @@ export const PagePreview = ({
     <KnowledgePane
       bottomActionLabel={t('moreDocumentActions')}
       bottomActions={detailActions}
+      hideNavigation={hideNavigation}
       onBack={onBack}
+      screen={screen}
       title={page.title}
     >
       <>

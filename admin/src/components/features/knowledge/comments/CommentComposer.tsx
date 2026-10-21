@@ -52,6 +52,7 @@ export const CommentComposer = ({
   return (
     <div className="flex flex-col gap-2">
       <textarea
+        aria-label={placeholder ?? t('addComment')}
         autoFocus={autoFocus}
         className="admin-input admin-input-compact min-h-[64px]"
         disabled={busy}

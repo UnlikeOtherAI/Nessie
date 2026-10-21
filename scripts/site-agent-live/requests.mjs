@@ -1,5 +1,5 @@
 const uuid = /^[\da-f]{8}-[\da-f]{4}-[\da-f]{4}-[\da-f]{4}-[\da-f]{12}$/i
-const actions = new Set(['page_inspect', 'page_click', 'page_fill', 'page_select', 'page_scroll', 'help_show', 'page_back',
+const actions = new Set(['page_inspect', 'page_click', 'page_fill', 'page_blur', 'page_select', 'page_scroll', 'help_show', 'page_back',
   'page_tool_execute'])
 const toolStatuses = new Set(['observed', 'dispatched', 'failed', 'outcome_unknown', 'unsupported'])
 const toolErrors = new Set(['stale_target', 'stale_page', 'invalid_arguments', 'not_visible', 'covered',

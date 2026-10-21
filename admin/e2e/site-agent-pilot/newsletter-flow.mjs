@@ -24,14 +24,17 @@ export const verifyNewsletterFlow = async ({ browser, directory, width, origin }
     role: control.role, type: control.type ?? '', operations: control.operations ?? [],
     gestures: control.gestures ?? [], modifiers: control.modifiers ?? [],
   })))].sort()
-  const execute = async (inventory, name, args) => {
+  const action = (name, args = {}) => page.evaluate(async ({ name, args }) => {
+    const fixture = window.__newsletterSiteAgentFixture
+    const inventory = await fixture.inspect()
+    if (inventory.status !== 'observed') return { status: 'failed', error: inventory.error ?? 'page_unavailable' }
     const tool = inventory.value.capabilities.find((item) => item.name === name)
-    assert.ok(tool, `Missing newsletter capability ${name}`)
-    return page.evaluate((input) => window.__newsletterSiteAgentFixture.execute(input), {
-      ref: tool.ref, capabilityFingerprint: inventory.value.capabilityFingerprint, arguments: args,
-    })
-  }
-  const action = async (name, args = {}) => execute(await snapshot(), name, args)
+    if (!tool) return { status: 'failed', error: 'capability_unavailable' }
+    // Keep the inspected ref and dispatch in one browser task. A separate
+    // Playwright round trip allowed unrelated Puck commits to retire the lease.
+    return fixture.execute({ ref: tool.ref,
+      capabilityFingerprint: inventory.value.capabilityFingerprint, arguments: args })
+  }, { name, args })
   const observe = async () => {
     const result = await action('newsletter_inspect')
     assert.equal(result.status, 'dispatched', JSON.stringify(result))

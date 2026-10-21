@@ -1,4 +1,4 @@
-import { assertExternalReplyDelivery } from './external-reply.js'
+import { assertExternalReplyDelivery, queuedSignatureInlineImages } from './external-reply.js'
 import { assertQueuedEmailReceiptAdmission } from './send-admission.js'
 import { randomUUID } from 'node:crypto'
 import { Prisma, type PrismaClient } from '@prisma/client'
@@ -11,7 +11,7 @@ import {
 import { assertMailboxExecutionAuthority } from './authority.js'
 import { recordConnectorUsage, QueueRetryAfterError, EmailAttachmentError } from '@nessie/runtime'
 import { HostedEmailSourceBindingSchema, type UoaSessionIdentity } from '@nessie/schemas'
-import { resolveMailboxDisplayName } from '@nessie/team-admin'
+import { loadSignatureInlineImages, resolveMailboxDisplayName } from '@nessie/team-admin'
 import type { EmailAttachment, FileService } from '@nessie/runtime'
 import { outboundFileManifest, readOutboundFiles, resumeOutboundFiles, stageOutboundFiles } from './outbound-attachments.js'
 import { enqueueQueueJob } from '../../queue.js'
@@ -392,6 +392,9 @@ export const dispatchQueuedEmail = async (
     await assertRecipientsSendable(deps.prisma, [...to, ...cc, ...bcc])
     await assertExternalReplyDelivery(deps.prisma, message, deps)
 
+    // The frozen HTML names its signature pictures by cid; their bytes are read now, from immutable attachments.
+    const inlineImages = await loadSignatureInlineImages(deps.files, { organizationId: message.organizationId,
+      html: message.htmlBody ?? undefined, images: queuedSignatureInlineImages(message.sendContext) })
     const raw = buildOutboundMime({
       attachments: await readOutboundFiles(deps, message),
       bcc,
@@ -404,6 +407,7 @@ export const dispatchQueuedEmail = async (
       subject: message.subject,
       text: message.textBody,
       ...(message.htmlBody ? { html: message.htmlBody } : {}),
+      ...(inlineImages.length ? { inlineImages } : {}),
       to,
     })
     await assertExternalReplyDelivery(deps.prisma, message, deps)

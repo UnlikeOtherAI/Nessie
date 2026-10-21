@@ -325,7 +325,7 @@ export const sendHumanCommsReply = async (
       ...input, organizationId: actor.tenant.organizationId, conversationId,
       author: { kind: 'person', userId: actor.actor.actorId },
       authorize: authorizeReplier(prisma, actor, conversationId, endpoint.teamId, deps.uoaIdentityDirectory), files,
-    }, { encryptionSecret: deps.encryptionSecret, threadTokenSecret: deps.threadTokenSecret })
+    }, { encryptionSecret: deps.encryptionSecret, files: deps.fileService, threadTokenSecret: deps.threadTokenSecret })
     return rememberTranslationSource(prisma, conversationId, input, result)
   } catch (error) {
     if (error instanceof CommsMailboxReplyError) throw new CommsReplyFailure(error.status, error.code, error.message)

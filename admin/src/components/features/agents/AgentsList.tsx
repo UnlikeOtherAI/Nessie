@@ -72,6 +72,12 @@ export const AgentsList = () => {
           label: shellT('adminNav.adminNavigation.items.automations'),
           priority: 70,
         }, {
+          href: '/admin/site-agents',
+          id: 'site-agents',
+          kind: 'link',
+          label: shellT('adminNav.adminNavigation.items.siteAgents'),
+          priority: 60,
+        }, {
           icon: 'plus',
           id: 'new-agent',
           label: t('list.newAgent'),

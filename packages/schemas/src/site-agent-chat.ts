@@ -1,7 +1,8 @@
 import { z } from 'zod'
 
 export const SiteAgentToolNameSchema = z.enum([
-  'page_inspect', 'page_click', 'page_fill', 'page_select', 'page_scroll', 'help_show', 'page_back', 'page_tool_execute',
+  'page_inspect', 'page_click', 'page_fill', 'page_blur', 'page_select', 'page_scroll', 'help_show', 'page_back', 'page_tool_execute',
+  'page_screenshot',
 ])
 const Ref = z.string().min(1).max(80)
 const CapabilityFingerprint = z.string().regex(/^[a-f0-9]{64}$/)
@@ -28,7 +29,8 @@ export const SiteAgentActionSchema = z.discriminatedUnion('name', [
   }).strict() }).strict(),
   z.object({ name: z.literal('page_fill'), arguments: z.object({ fields: z.array(z.object({
     ref: Ref, value: z.string().max(4_000),
-  }).strict()).min(1).max(10) }).strict() }).strict(),
+  }).strict()).min(1).max(1) }).strict() }).strict(),
+  z.object({ name: z.literal('page_blur'), arguments: z.object({ ref: Ref }).strict() }).strict(),
   z.object({ name: z.literal('page_select'), arguments: z.object({
     ref: Ref, value: z.string().max(4_000),
   }).strict() }).strict(),
@@ -42,6 +44,7 @@ export const SiteAgentActionSchema = z.discriminatedUnion('name', [
   z.object({ name: z.literal('page_tool_execute'), arguments: z.object({
     ref: Ref, capabilityFingerprint: CapabilityFingerprint, arguments: z.record(z.unknown()),
   }).strict() }).strict(),
+  z.object({ name: z.literal('page_screenshot'), arguments: z.object({}).strict() }).strict(),
 ])
 export const SiteAgentPageSchema = z.object({
   instanceId: z.string().uuid(),
@@ -49,7 +52,7 @@ export const SiteAgentPageSchema = z.object({
   routeTemplate: z.string().min(1).max(255).regex(/^\/[^?#]*$/),
   title: z.string().max(200),
   text: z.string().max(20_000),
-  tools: z.array(SiteAgentToolDescriptorSchema).max(8),
+  tools: z.array(SiteAgentToolDescriptorSchema).max(10),
   capabilityFingerprint: CapabilityFingerprint,
   capabilityStatus: z.enum(['ready', 'unavailable', 'truncated']),
   capabilities: z.array(SiteAgentCapabilitySchema).max(64),
@@ -59,11 +62,30 @@ const Messages = z.array(z.object({
   role: z.enum(['user', 'assistant']), content: z.string().min(1).max(4_000),
 }).strict()).min(1).max(20).refine((messages) => messages.some((message) => message.role === 'user'),
   'A current human goal is required')
+const ScreenshotMetadata = z.object({
+  mime: z.literal('image/jpeg'), width: z.number().int().min(1).max(1280),
+  height: z.number().int().min(1).max(900), pixelsAvailableToAssistant: z.literal(false),
+  shownInChat: z.literal(true),
+}).strict()
+const ScreenshotErrorSchema = z.enum([
+  'screenshot_unsupported_content', 'screenshot_unavailable', 'page_unavailable', 'cancelled',
+  'stale_page', 'page_transition_pending', 'invalid_arguments',
+])
 const ToolResult = z.object({
   name: SiteAgentToolNameSchema,
   status: z.enum(['observed', 'dispatched', 'failed', 'outcome_unknown', 'unsupported']),
   value: z.unknown().optional(), error: z.string().max(255).optional(),
-}).strict().transform(({ value, error, ...result }) => ({ ...result,
+}).strict().superRefine((result, context) => {
+  if (result.name === 'page_screenshot') {
+    const invalidObserved = result.status === 'observed'
+      && (result.error !== undefined || !ScreenshotMetadata.safeParse(result.value).success)
+    const invalidOther = result.status !== 'observed' && (result.value !== undefined
+      || (result.error !== undefined && !ScreenshotErrorSchema.safeParse(result.error).success))
+    if (invalidObserved || invalidOther) {
+      context.addIssue({ code: 'custom', message: 'Screenshot results contain metadata only' })
+    }
+  }
+}).transform(({ value, error, ...result }) => ({ ...result,
   ...(value !== undefined ? { value } : {}), ...(error !== undefined ? { error } : {}),
 }))
 

@@ -28,6 +28,8 @@ export { isSpreadsheetSourceFilename }
 
 type FileNodeViewerProps = {
   canWrite: boolean
+  screen?: boolean
+  hideNavigation?: boolean
   page: KnowledgePageRecord
   // On a phone the team owns the doorway through the local-back
   // registry and passes no onBack; wider layouts keep the pane's own Back.
@@ -47,7 +49,9 @@ type FileNodeViewerProps = {
 
 export const FileNodeViewer = ({
   canWrite,
+  hideNavigation = false,
   page,
+  screen = false,
   onBack,
   onOpenAsSpreadsheet,
   onOpenHistory,
@@ -56,7 +60,7 @@ export const FileNodeViewer = ({
   onUploadVersion,
 }: FileNodeViewerProps) => {
   const { t } = useTranslation('knowledgeContent')
-  const { pages } = useKnowledge()
+  const { openPageDeepLink, pages } = useKnowledge()
   const navigate = useOpenRoute()
   const { token } = useAuthSession()
   const version = page.latestVersion
@@ -198,7 +202,9 @@ export const FileNodeViewer = ({
     <KnowledgePane
       bottomActionLabel={t('fileActions')}
       bottomActions={detailActions}
+      hideNavigation={hideNavigation}
       onBack={onBack}
+      screen={screen}
       title={page.title}
     >
       <>
@@ -342,6 +348,7 @@ export const FileNodeViewer = ({
       ) : null}
       {archiveOpen && version ? (
         <ArchiveContentsDialog canWrite={canWrite} onClose={() => setArchiveOpen(false)} open
+          onExtracted={(folderId) => openPageDeepLink({ pageId: folderId, spaceId: page.spaceId })}
           pageId={page.id} spaceId={page.spaceId} title={page.title} versionId={version.id} />
       ) : null}
     </KnowledgePane>

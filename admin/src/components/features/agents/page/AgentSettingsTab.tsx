@@ -20,6 +20,7 @@ import {
   AgentTodosSetting,
 } from './AgentConfigFields'
 import { AgentSaveLine } from './AgentSaveLine'
+import { AgentTelephoneVoiceSettings } from './AgentTelephoneVoiceSettings'
 import { BuiltInAgentNote } from './BuiltInAgentNote'
 import type { AgentConfigForm } from './useAgentConfigForm'
 
@@ -155,6 +156,12 @@ export const AgentSettingsTab = ({ agent, builtIn, canEdit, form }: AgentSetting
             {form.state.provider === 'executor/chatgpt' || form.state.provider === 'local/ollama'
               ? null : <ModelDoorways />}
           </div>
+        </SettingsGroup>
+
+        <SettingsGroup title={t('settings.telephoneTitle')}>
+          <AgentTelephoneVoiceSettings agentId={agent.id}
+            readOnly={readOnly && !(builtIn && agent.agentKind === 'personal_assistant'
+              && isOrganizationAdmin)} />
         </SettingsGroup>
 
         <SettingsGroup title={setupT('advancedForm.access')}>

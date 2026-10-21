@@ -24,6 +24,7 @@ import {
 } from '@nessie/team-admin'
 import { z } from 'zod'
 import { loadRunEmailAttachments } from './email-attachments.js'
+import { fileServiceFor } from '../file-service.js'
 
 import { resolveWorkerAtRestKeyRing } from '../../at-rest-key-ring.js'
 import type { BuiltinToolRuntimeContext } from '../tool-types.js'
@@ -276,6 +277,7 @@ export const runClientsReplyTool = async (
     const sent = email
       ? await sendCommsMailboxReply(context.prisma, replyInput, {
         encryptionSecret: context.atRestEncryptionKeyRing ?? resolveWorkerAtRestKeyRing(),
+        files: fileServiceFor(context.prisma),
         ...(context.commsMailboxSend ? { sendMailbox: context.commsMailboxSend } : {}),
       })
       : target.channel.provider === 'sms'

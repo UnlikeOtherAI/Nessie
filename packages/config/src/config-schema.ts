@@ -244,6 +244,15 @@ export const NessieConfigSchema = z.object({
     // follows the redirect from `fetch()`. SigV4 signs the Host header, so the
     // signature is minted against this address, not `endpoint`.
     publicEndpoint: z.string().min(1).optional(),
+    // The base URL at which objects under the bucket's `public/` prefix are
+    // anonymously readable — `https://assets.nessie.works/nessie` names the
+    // bucket's path-style address behind a public edge. It is the switch for
+    // publishing large email-signature pictures straight from the store
+    // (docs/standards/email-signatures.md). Setting it asserts what nothing
+    // here can check: that the store allows anonymous GET on `public/*` only
+    // and that the edge routes this host to it. Unset — the default — keeps
+    // every non-inline signature picture on the API mirror.
+    publicAssetUrl: z.string().url().optional(),
     // Upload ceiling shared by API multipart limits and the FileService quota
     // pre-check. Defaults to 5 GiB.
     maxUploadBytes: z.number().int().positive().default(5 * 1024 * 1024 * 1024),

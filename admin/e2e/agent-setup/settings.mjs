@@ -5,6 +5,8 @@ import {
   agentWrites,
   checkedLevel,
   expectEventually,
+  fixtureState,
+  writesTo,
 } from './harness.mjs'
 
 /**
@@ -125,6 +127,28 @@ export const settingsCases = async (harness) => {
   await todos(harness)
   await noSwitch(harness)
   await builtInFundingReset(harness)
+  await telephoneVoice(harness)
+}
+
+export const telephoneVoice = async (harness) => {
+  const page = await harness.open('scenario=settings')
+  const model = page.locator('#agent-telephone-model')
+  const voice = page.locator('#agent-telephone-voice')
+  await model.waitFor({ timeout: SETTLE_MS })
+  assert.equal(await model.inputValue(), 'openai/gpt-realtime')
+  assert.equal(await voice.inputValue(), 'marin')
+  assert.equal(await model.locator('option').count(), 1,
+    'unavailable providers cannot be selected')
+  await harness.shoot(page, 'settings-telephone-voice')
+  await voice.selectOption('alloy')
+  const path = `/api/agents/${(await fixtureState(page)).agent.id}/telephone-voice`
+  await expectEventually(async () => (await writesTo(page, path)).length, 1, 'voice choice saved')
+  const [write] = await writesTo(page, path)
+  assert.equal(write.path, path)
+  assert.deepEqual(write.body, { enabled: true, provider: 'openai', model: 'gpt-realtime',
+    voice: 'alloy' })
+  await harness.shoot(page, 'settings-telephone-voice-selected')
+  await harness.close(page)
 }
 
 /** An obsolete private plan can return to the real inherited model without changing the shared agent. */

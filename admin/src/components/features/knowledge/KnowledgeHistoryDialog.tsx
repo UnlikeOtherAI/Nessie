@@ -4,12 +4,16 @@ import { versionDownloadPath } from '../../../facades/knowledge/file-hooks'
 import { downloadAuthedPath } from '../../../lib/uploads'
 import { useAuthSession } from '../../../providers/AuthSessionProvider'
 import { Dialog } from '../../shared/Dialog'
+import { Icon } from '../../primitives/icons/Icon'
+import { useSiteAgentDrawer } from '../../../providers/site-agent-context'
 import { useKnowledge } from './KnowledgeProvider'
 import { VersionHistory } from './VersionHistory'
 
 /** One history consumer, mounted in the owning document's overlay layer. */
 export const KnowledgeHistoryDialog = () => {
-  const { t } = useTranslation('knowledgeContent')
+  const { t: tKnowledge } = useTranslation('knowledgeContent')
+  const { t: tCommon } = useTranslation('common')
+  const siteAgent = useSiteAgentDrawer()
   const { token } = useAuthSession()
   const {
     closeHistory, editor, historyPageId, pageById, restorePending, restoreVersion, selectedSpace,
@@ -24,7 +28,13 @@ export const KnowledgeHistoryDialog = () => {
       onClose={closeHistory}
       open
       size={page.kind === 'file' ? 'md' : 'xl'}
-      title={t('versionHistory')}
+      title={tKnowledge('versionHistory')}
+      headerActions={siteAgent?.enabled ? (
+        <button aria-label={tCommon('siteAgent.tabs')} className="admin-button admin-button-secondary !px-2"
+          onClick={() => siteAgent.show(siteAgent.mode)} title={tCommon('siteAgent.tabs')} type="button">
+          <Icon name="circleHelp" size="md" />
+        </button>
+      ) : undefined}
     >
       <VersionHistory
         canRestore={selectedSpace?.canWrite ?? false}

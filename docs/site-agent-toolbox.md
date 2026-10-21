@@ -85,6 +85,35 @@ pathname, query string or record URL. Product procedures rely on reviewed visibl
 page evidence. A site's own CSP must permit the script and Nessie frame origin;
 the integration cannot bypass the site's policy.
 
+The in-page chat tool registry also exposes `page_screenshot`; it is deliberately
+not registered as a native WebMCP tool. Native tool callbacks cannot deliver the
+ephemeral preview while keeping its image bytes out of model/tool results. The
+chat tool renders a
+bounded JPEG of the current viewport from the active page root, removes the
+assistant and its scrim from the captured clone, and excludes hidden, private
+and credential controls. Ordinary visible form values remain in the image, while
+password, one-time-code, payment-card, username and passkey controls are omitted.
+Visible contenteditable work is included in the browser-local preview, with
+explicitly private editors still omitted; neither editor text nor pixels enter
+inference context.
+Static painted SVG decorations remain visible as pixels when marked
+`aria-hidden`; other aria-hidden content is excluded.
+Origin-clean canvas pixels are copied from their existing rendered bitmap;
+tainted canvases fail closed. Video, object and iframe content is refused
+because this browser-only capture cannot faithfully render it. The image bytes
+cross only the ephemeral browser bridge and appear as a preview in the chat.
+Inference, observation digests and reviewed-procedure context receive only the
+format and dimensions, with an explicit marker that the assistant cannot inspect
+the pixels. The preview is cleared on a new request, navigation, cancellation or
+team retirement; it is never saved in a procedure or durable memory. Unsupported
+pseudo-content or cross-origin visual resources fail closed rather than producing
+a misleading partial image.
+Visible hosts with an open shadow root also fail closed because the renderer
+cannot reproduce that subtree. Closed shadow roots are not discoverable from
+page JavaScript, so their rendered pixels may be absent from an otherwise
+successful image. Incomplete images must load and decode within a bounded wait;
+cancellation aborts that wait and restores the chat drawer.
+
 ## Nessie's first-party current-page pilot
 
 The existing right-hand Help drawer owns the pilot's Help/Chat doorway. Its
@@ -93,6 +122,8 @@ Enter sends; Shift+Enter inserts a line break. New messages follow the latest
 reply unless the person is reading older messages, when **Latest messages**
 returns to the end. The same component renders the external product's frame.
 The compact Help/Chat choice and the drawer's open state survive a page reload.
+The authenticated standalone document window keeps that same doorway and
+current-page support while remaining outside the full admin shell and sidebar.
 
 The deployment chooses one existing installation through
 `NESSIE_SITE_AGENT_PILOT_INSTALLATION_ID`. Its exact `frontendOrigin` must
@@ -117,6 +148,11 @@ that consumer's exact organisation/team/person provenance through the existing
 Ledger client. UOA remains the only payer, credit and tariff authority. A missing
 signer, direct provider, unbound team, revoked session or unavailable authority
 fails closed. No payer id, local billing balance or copied identity store exists.
+An ordinary team member keeps their own caller identity; UOA resolves the team's
+responsible billing account under its current billing responsibility rules.
+The installation owner's account is never substituted for the consumer team.
+Initial Jev review, any anonymization and the final Jev review are separate paid
+inference calls, including when the procedure is ultimately refused.
 
 `GET /api/site-agent/pilot` returns availability and teaching permission.
 `POST /api/site-agent/page` retires the previous page observation on navigation.
@@ -131,11 +167,15 @@ a business change committed.
 
 The model receives conversation messages with their actual human/assistant roles,
 plus an explicit latest human goal and the current page/tool outcome. Earlier
-requests and assistant plans do not expand that goal. A `page_fill` dispatch
-includes a local value check after native input/change events; successful nested
-field outcomes complete a fill-only task even though inspections omit field
-values. The assistant then replies without another action. A draft fill does not
-prove persistence, and failed or unknown outcomes do not prove completion.
+requests and assistant plans do not expand that goal. `page_fill` accepts one
+observed field at a time. Native fields receive one input event, retain focus,
+and get a local value check; registered editors use their existing edit callback.
+The model inspects again between fields. If a blur handler should commit the
+draft, the model reinspects and calls `page_blur` only when the currently focused
+field or registered editor advertises that operation. Blur never moves focus to
+another control. A fill-only request can finish after a dispatched fill without
+another action. Neither fill nor blur proves persistence, and failed or unknown
+outcomes do not prove completion.
 When an entitled teacher requests reusable current-page guidance, the JSON answer
 places generic steps in `procedureCandidate` and conversational explanation in
 `reply`. An optional `action` is a separate closed tool call. Proposals do not
@@ -206,7 +246,9 @@ labels and page text do not become an unreviewed shared store.
 
 Shared rich-text editors opt into `page_fill` through their existing edit
 callbacks. Current draft values and editor descendants remain absent from page
-snapshots. Workflow graph gestures, dashboard layout changes, Kanban movement
+snapshots. `page_blur` is advertised only for a visible supported field/editor
+that owns focus; private, credential, file and unrelated controls never advertise
+it. Workflow graph gestures, dashboard layout changes, Kanban movement
 and workbook canvas operations have scoped capability owners; they reuse the
 same graph validation, layout commit, board drop and workbook journal paths as
 the rendered UI. A tool cannot widen a read-only view or operate an underlying

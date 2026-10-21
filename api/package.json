@@ -42,7 +42,7 @@
     "test:clients-email": "node --test --test-concurrency=1 --import tsx test/customer-comms-postgres.test.ts test/comms-endpoint-agents-postgres.test.ts test/comms-sync-claim-postgres.test.ts test/comms-contact-identities-db.test.ts test/comms-reply-recovery-postgres.test.ts test/mailbox-send-approval-draft.test.ts test/personal-assistant-mailbox-grants.test.ts test/clients-draft-preview-postgres.test.ts test/comms-sender-inbox-postgres.test.ts test/comms-email-draft-postgres.test.ts test/clients-activity-access-postgres.test.ts test/browser-team-session-routes.test.ts test/team-boundary-placement-db.test.ts",
     "test:clients-translation": "node --test --import tsx test/clients-translation.test.ts",
     "test:clients-identity": "node --test --test-concurrency=1 --import tsx test/comms-contact-assignments-db.test.ts test/comms-contact-identities-db.test.ts test/comms-contact-merges-db.test.ts test/comms-crm-records-db.test.ts test/clients-identity-agent.test.ts test/clients-identity-realtime.test.ts",
-    "test:product-awareness": "node --test --test-concurrency=1 --import tsx test/voice-agent-settings.test.ts test/voice-tool-catalog.test.ts test/voice-call-record.test.ts test/telephone-audio-codec.test.ts test/telephone-media-wire.test.ts test/twilio-call-status.test.ts test/phone-call-webhooks.test.ts",
+    "test:product-awareness": "node --test --test-concurrency=1 --import tsx test/voice-agent-settings.test.ts test/voice-tool-catalog.test.ts test/voice-call-record.test.ts test/telephone-audio-codec.test.ts test/telephone-media-wire.test.ts test/twilio-call-status.test.ts test/phone-call-webhooks.test.ts test/telephone-ledger-bridge.test.ts test/phone-call-lifecycle.test.ts",
     "test:system-tool-feedback": "node --test --test-concurrency=1 --import tsx test/system-tool-feedback.test.ts test/voice-tool-catalog.test.ts test/voice-call-record.test.ts",
     "test:conversation-actions": "node --test --test-timeout=180000 --test-concurrency=1 --import tsx test/agent-failure-notices.test.ts test/trigger-config-identity.test.ts test/approval-resume.test.ts",
     "test:soft-budgets": "node --test --test-timeout=180000 --test-concurrency=1 --import tsx test/voice-tool-catalog.test.ts test/voice-conversation-routes.test.ts test/voice-billing-context.test.ts test/voice-ledger-relay.test.ts",
@@ -134,9 +134,10 @@
     "test:sso-admission-fixtures": "node --test --test-reporter=tap --test-concurrency=1 --import tsx test/agent-tool-policy-concurrency.test.ts test/attachment-unlinked-access.test.ts test/auth-uoa-directory.test.ts test/realtime-subscription-authz.test.ts test/unread-direct-messages.test.ts test/uoa-profile-sync-postgres.test.ts test/agents-pinned-postgres.test.ts test/channel-visibility-reads.test.ts test/mcp-task-activity.test.ts test/personal-assistant-presence.test.ts test/knowledge-tasks.test.ts test/knowledge-recent-pages.test.ts test/knowledge-summary.test.ts test/channel-roster-authority-postgres.test.ts test/auth-display-name.test.ts test/agent-avatar.test.ts test/agent-model-replacement-card.test.ts",
     "test:sso-mcp-authority": "node --test --test-concurrency=1 --import tsx test/mcp-original-authority-postgres.test.ts test/app-connection-recovery-authority.test.ts test/deepcrm-announce-postgres.test.ts test/alert-actor-names.test.ts test/attention-surface-read.test.ts",
     "test:chat-attachment-docs": "node --test --test-concurrency=1 --import tsx test/knowledge-attachment-save.test.ts test/knowledge-creation-recovery.test.ts test/knowledge-file-store.test.ts",
-    "test:site-agents": "node --test --test-concurrency=1 --import tsx test/site-agent-installation-origin.test.ts test/site-agent-installations-db.test.ts test/site-agent-pilot-config.test.ts test/site-agent-model-contract.test.ts test/site-agent-pilot-db.test.ts test/site-agent-capability-version-db.test.ts test/site-agent-publication-context-db.test.ts test/site-agent-procedure-review.test.ts test/site-agent-procedure-wire.test.ts test/uoa-request-authorization.test.ts test/agent-documents-route.test.ts test/agent-avatar.test.ts",
+    "test:site-agents": "node --test --test-concurrency=1 --import tsx test/site-agent-installation-origin.test.ts test/site-agent-installations-db.test.ts test/site-agent-pilot-config.test.ts test/site-agent-model-contract.test.ts test/site-agent-pilot-db.test.ts test/site-agent-capability-version-db.test.ts test/site-agent-publication-context-db.test.ts test/site-agent-procedure-review.test.ts test/site-agent-procedure-wire.test.ts test/uoa-request-authorization.test.ts test/agent-documents-route.test.ts test/agent-avatar.test.ts test/site-agent-member-billing-wire.test.ts",
     "test:mcp-oauth": "node --test --test-concurrency=1 --import tsx test/mcp-oauth-rules.test.ts test/mcp-oauth-authorization-postgres.test.ts test/mcp-oauth-multi-team-postgres.test.ts test/mcp-connection-teams.test.ts test/mcp-clients-tools-postgres.test.ts test/mcp-resource-metadata.test.ts test/mcp-discovery.test.ts test/mcp-request-size.test.ts test/mcp-listings.test.ts test/mcp-device-authorization.test.ts test/mcp-agent-credential.test.ts test/mcp-tool-scopes.test.ts",
-    "test:telephone": "node --test --test-concurrency=1 --import tsx test/phone-call-webhooks.test.ts test/phone-caller-admission.test.ts test/phone-agent-target.test.ts test/phone-media-lease.test.ts test/telephone-media-socket.test.ts test/uoa-telephone-service.test.ts test/uoa-voice-billing.test.ts test/uoa-billing-refusal.test.ts test/telephone-audio-codec.test.ts test/telephone-media-wire.test.ts test/twilio-call-status.test.ts"
+    "test:telephone": "node --test --test-concurrency=1 --import tsx test/phone-call-webhooks.test.ts test/phone-caller-admission.test.ts test/phone-agent-target.test.ts test/phone-media-lease.test.ts test/telephone-media-socket.test.ts test/uoa-telephone-service.test.ts test/uoa-voice-billing.test.ts test/uoa-billing-refusal.test.ts test/telephone-audio-codec.test.ts test/telephone-media-wire.test.ts test/twilio-call-status.test.ts test/telephone-ledger-bridge.test.ts test/phone-call-lifecycle.test.ts test/telephone-guest-calendar.test.ts",
+    "test:telephone-lifecycle-db": "node --test --test-concurrency=1 --import tsx test/phone-call-lifecycle-db.test.ts"
   },
   "dependencies": {
     "@fastify/cookie": "^11.0.2",
@@ -187,7 +188,8 @@
     "saxes": "6.0.0",
     "tldts": "^7.4.11",
     "xlsx": "https://cdn.sheetjs.com/xlsx-0.20.3/xlsx-0.20.3.tgz",
-    "zod": "^3.25.76"
+    "zod": "^3.25.76",
+    "ws": "8.22.0"
   },
   "devDependencies": {
     "@types/adm-zip": "^0.5.8",
@@ -197,6 +199,7 @@
     "esbuild": "^0.27.7",
     "jsdom": "^30.0.1",
     "nodemon": "^3.1.14",
-    "prisma": "^6.17.1"
+    "prisma": "^6.17.1",
+    "@types/ws": "8.18.2"
   }
 }

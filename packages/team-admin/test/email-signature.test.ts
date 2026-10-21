@@ -8,7 +8,10 @@ import {
   DEFAULT_AGENT_SIGNATURE_SUBTITLE,
   renderEmailSignature,
   resolveEmailSignature,
+  SIGNATURE_INLINE_IMAGE_MAX_BYTES,
+  SIGNATURE_INLINE_TOTAL_MAX_BYTES,
   signatureTemplateAttachmentIds,
+  type PublishedSignatureImage,
   substituteSignatureFields,
 } from '../src/email-signature.js'
 
@@ -20,8 +23,14 @@ import {
 
 const ORIGIN = 'https://api.nessie.test'
 const IMAGE = '11111111-2222-4333-8444-555555555555'
-const render = (bodyMarkdown: string, values: Record<string, string>, images = new Map<string, string>()) =>
+const render = (bodyMarkdown: string, values: Record<string, string>,
+  images = new Map<string, PublishedSignatureImage>()) =>
   renderEmailSignature({ bodyMarkdown, values, publishedImages: images, publicApiOrigin: ORIGIN })
+/** A published picture too big to ride inline, so it renders as its public link. */
+const linked = (imageId: string): PublishedSignatureImage =>
+  ({ imageId, mime: 'image/png', sizeBytes: SIGNATURE_INLINE_IMAGE_MAX_BYTES + 1 })
+const small = (imageId: string, sizeBytes = 2048, mime = 'image/png'): PublishedSignatureImage =>
+  ({ imageId, mime, sizeBytes })
 
 test('substitutes merge fields and drops a line whose every field is empty', () => {
   const out = substituteSignatureFields('**{FULL_NAME}**\n{POSITION}\nTel: {PHONE}\nMobile: {PHONE} / {MOBILE}\nAcme Ltd',
@@ -61,19 +70,74 @@ test('renders HTML and a plain-text fallback, line breaks kept', () => {
   assert.equal(rendered.text, 'Ada Lovelace\nAnalyst\nAcme <https://acme.test>')
 })
 
-test('published pictures move to their public address; unpublished ones are left out', () => {
+test('large published pictures move to their public address; unpublished ones are left out', () => {
   const md = `![Logo](/api/attachments/${IMAGE})\n![Other](/api/attachments/${IMAGE.replace('1111', '9999')})\n{FULL_NAME}`
   assert.deepEqual(signatureTemplateAttachmentIds(md), [IMAGE, IMAGE.replace('1111', '9999')])
-  const rendered = render(md, { FULL_NAME: 'Ada' }, new Map([[IMAGE, 'public-id']]))
+  const rendered = render(md, { FULL_NAME: 'Ada' }, new Map([[IMAGE, linked('public-id')]]))
   assert.ok(rendered)
   assert.match(rendered.html, new RegExp(`<img src="${ORIGIN}/api/email-signature/images/public-id" alt="Logo"`))
   assert.doesNotMatch(rendered.html, /\/api\/attachments\//)
   assert.doesNotMatch(rendered.html, /Other|data-blocked-src/)
   assert.match(rendered.text, /^Logo/)
+  assert.deepEqual(rendered.inlineImages, [])
+})
+
+const ids = ['a', 'b', 'c', 'd'].map((digit) => `${digit.repeat(8)}-2222-4333-8444-555555555555`)
+const pictures = (count: number) => ids.slice(0, count).map((id, index) => `![P${index}](/api/attachments/${id})`)
+  .join(' ')
+
+test('a small published picture rides inline by cid, listed with its attachment', () => {
+  const rendered = render(`${pictures(1)}\n{FULL_NAME}`, { FULL_NAME: 'Ada' }, new Map([[ids[0]!, small('pub-a')]]))
+  assert.ok(rendered)
+  assert.match(rendered.html, new RegExp(`<img src="cid:sig-${ids[0]}@nessie" alt="P0"`))
+  assert.doesNotMatch(rendered.html, /data:|\/api\/email-signature\/images\//)
+  assert.deepEqual(rendered.inlineImages, [{ cid: `sig-${ids[0]}@nessie`, attachmentId: ids[0], mime: 'image/png',
+    sizeBytes: 2048 }])
+})
+
+test('a picture over the per-image limit stays a link beside an inline one', () => {
+  const rendered = render(pictures(2), {}, new Map([[ids[0]!, small('pub-a', SIGNATURE_INLINE_IMAGE_MAX_BYTES)],
+    [ids[1]!, linked('pub-b')]]))
+  assert.ok(rendered)
+  assert.match(rendered.html, new RegExp(`src="cid:sig-${ids[0]}@nessie"`))
+  assert.match(rendered.html, new RegExp(`src="${ORIGIN}/api/email-signature/images/pub-b"`))
+  assert.deepEqual(rendered.inlineImages.map((image) => image.attachmentId), [ids[0]])
+})
+
+test('the email budget is spent in template order; a picture that would overflow it stays a link', () => {
+  const half = SIGNATURE_INLINE_TOTAL_MAX_BYTES / 2
+  const rendered = render(pictures(4), {}, new Map([[ids[0]!, small('pub-a', half - 10)],
+    [ids[1]!, small('pub-b', half - 10)], [ids[2]!, small('pub-c', 100)], [ids[3]!, small('pub-d', 30)]]))
+  assert.ok(rendered)
+  // a + b leave 20 bytes: c (100) overflows and links, d (30) still overflows and links.
+  assert.deepEqual(rendered.inlineImages.map((image) => image.attachmentId), [ids[0], ids[1]])
+  assert.match(rendered.html, new RegExp(`src="${ORIGIN}/api/email-signature/images/pub-c"`))
+  assert.match(rendered.html, new RegExp(`src="${ORIGIN}/api/email-signature/images/pub-d"`))
+  const fits = render(pictures(4), {}, new Map([[ids[0]!, small('pub-a', half - 10)],
+    [ids[1]!, small('pub-b', half - 10)], [ids[2]!, small('pub-c', 100)], [ids[3]!, small('pub-d', 20)]]))
+  assert.deepEqual(fits?.inlineImages.map((image) => image.attachmentId), [ids[0], ids[1], ids[3]])
+})
+
+test('a picture shown twice rides once and counts once', () => {
+  const md = `![A](/api/attachments/${ids[0]}) ![A again](/api/attachments/${ids[0]}) ![B](/api/attachments/${ids[1]})`
+  // A and B together are exactly the email budget, so B fits only if A's second showing costs nothing.
+  const rendered = render(md, {}, new Map([[ids[0]!, small('pub-a', SIGNATURE_INLINE_IMAGE_MAX_BYTES)],
+    [ids[1]!, small('pub-b', SIGNATURE_INLINE_TOTAL_MAX_BYTES - SIGNATURE_INLINE_IMAGE_MAX_BYTES)]]))
+  assert.ok(rendered)
+  assert.equal(rendered.html.match(new RegExp(`cid:sig-${ids[0]}@nessie`, 'g'))?.length, 2)
+  assert.deepEqual(rendered.inlineImages.map((image) => image.attachmentId), [ids[0], ids[1]])
+})
+
+test('the appended message carries the inline list only when there is one', () => {
+  assert.equal('inlineImages' in appendEmailSignature('Hi', { html: '<p>Ada</p>', text: 'Ada', inlineImages: [] }),
+    false)
+  const image = { cid: `sig-${ids[0]}@nessie`, attachmentId: ids[0]!, mime: 'image/png', sizeBytes: 1 }
+  assert.deepEqual(appendEmailSignature('Hi', { html: '<p>Ada</p>', text: 'Ada', inlineImages: [image] })
+    .inlineImages, [image])
 })
 
 test('the appended message carries a -- delimiter in text and escaped body HTML', () => {
-  const signature = { html: '<p>Ada</p>', text: 'Ada' }
+  const signature = { html: '<p>Ada</p>', text: 'Ada', inlineImages: [] }
   assert.deepEqual(appendEmailSignature('Hello', null), { text: 'Hello' })
   const signed = appendEmailSignature('Hi <there>\nBye\n\n', signature)
   assert.equal(signed.text, 'Hi <there>\nBye\n\n-- \nAda')
@@ -138,7 +202,7 @@ test('no template, or a sender outside the organisation, signs nothing', async (
 test('a signed message round-trips as multipart/alternative inside multipart/mixed', async () => {
   const { buildOutboundMime, parseInboundEmail } = await import('@nessie/agent-mail')
   const signature = render(`![Logo](/api/attachments/${IMAGE})\n**{FULL_NAME}**`, { FULL_NAME: 'Ada' },
-    new Map([[IMAGE, 'public-id']]))
+    new Map([[IMAGE, linked('public-id')]]))
   const signed = appendEmailSignature('Hello Petra', signature)
   const raw = buildOutboundMime({ fromAddress: 'ada@acme.test', to: ['petra@example.test'], subject: 'Hi',
     messageId: 'sig@acme.test', text: signed.text, html: signed.html,

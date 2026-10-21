@@ -51,20 +51,24 @@ const isRevisionConflict = (error: unknown): boolean =>
 export const PageAutosaveEditor = ({
   bodyFormat,
   editorTitle,
+  hideNavigation = false,
   labelsEditable,
   onBack,
   onDone,
   page,
   pages,
+  screen = false,
   spaceName,
 }: {
   bodyFormat?: 'markdown'
   editorTitle?: string
+  hideNavigation?: boolean
   labelsEditable: boolean
   onBack?: () => void
   onDone: () => void
   page: KnowledgePageRecord
   pages: KnowledgePageRecord[]
+  screen?: boolean
   spaceName: string
 }) => {
   const { t } = useTranslation('knowledgeContent')
@@ -182,7 +186,9 @@ export const PageAutosaveEditor = ({
     <div className="h-full">
       <KnowledgePane
         bottomActions={actions}
+        hideNavigation={hideNavigation}
         onBack={onBack}
+        screen={screen}
         title={editorTitle ?? t('editDocument')}
         titleAside={(
           <div className="flex min-w-0 items-center gap-3">

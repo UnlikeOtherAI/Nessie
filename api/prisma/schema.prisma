@@ -4029,6 +4029,7 @@ model Favorite {
 }
 
 model Agent {
+  telephoneVoice                 AgentTelephoneVoice?
   siteAgentInstallation SiteAgentInstallation?
   skillPolicy AgentSkillPolicy?
   skillSelections AgentSkillSelection[]
@@ -4221,6 +4222,19 @@ model Agent {
   @@index([organizationId, visibility, ownerUserId], map: "agents_org_visibility_owner_idx")
   @@map("agents")
   websiteChatSupportFor CommsWebsiteChatWidget[]
+}
+
+/// A separate live-telephone model choice. The agent's ordinary text model and
+/// existing Gemini device-call voice remain independent of this setting.
+model AgentTelephoneVoice {
+  agentId String @id @map("agent_id") @db.Uuid
+  provider String
+  model String
+  voice String
+  enabled Boolean @default(true)
+  updatedAt DateTime @updatedAt @map("updated_at")
+  agent Agent @relation(fields: [agentId], references: [id], onDelete: Cascade)
+  @@map("agent_telephone_voice")
 }
 
 /// One draft product installation owns exactly one agent. It is deliberately
@@ -13208,6 +13222,9 @@ model PhoneCall {
   allocation SmsAllocation @relation(fields: [allocationId], references: [id], onDelete: Restrict)
   agent Agent? @relation(fields: [agentId], references: [id], onDelete: Restrict)
   events PhoneCallEvent[]
+  initiatedBySubject String? @map("initiated_by_subject")
+  transcript PhoneCallTranscript[]
+  transfer PhoneCallTransfer?
   @@index([teamId, createdAt])
   @@index([organizationId, status])
   @@map("phone_calls")
@@ -15277,6 +15294,46 @@ model DashboardSourceAuthorityEpoch {
   @@map("dashboard_source_authority_epochs")
 }
 
+/// Provider-authored assistant text. This is generated output, not caller ASR or proof of playback.
+model PhoneCallTranscript {
+  id String @id @default(uuid()) @db.Uuid
+  callId String @map("call_id") @db.Uuid
+  itemId String @map("item_id")
+  contentIndex Int @map("content_index")
+  text String @db.Text
+  receivedAt DateTime @default(now()) @map("received_at")
+  call PhoneCall @relation(fields: [callId], references: [id], onDelete: Restrict)
+  @@unique([callId, itemId, contentIndex])
+  @@index([callId, receivedAt])
+  @@map("phone_call_transcripts")
+}
+
+/// A separate prepaid human leg. One transfer per call prevents parallel/retried dials.
+model PhoneCallTransfer {
+  id String @id @db.Uuid
+  callId String @unique @map("call_id") @db.Uuid
+  requestedBySubject String @map("requested_by_subject")
+  fromNumber String @map("from_number")
+  toNumber String @map("to_number")
+  deadline DateTime
+  maxDurationSeconds Int @map("max_duration_seconds")
+  fingerprint String
+  state String @default("preparing")
+  grantId String? @map("grant_id")
+  reservationId String? @unique @map("reservation_id")
+  reservationRequest Json? @map("reservation_request")
+  providerCallSid String? @unique @map("provider_call_sid")
+  providerStatus String? @map("provider_status")
+  lastProviderSequence Int @default(-1) @map("last_provider_sequence")
+  billingState String @default("unreserved") @map("billing_state")
+  grantRevokedAt DateTime? @map("grant_revoked_at")
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+  call PhoneCall @relation(fields: [callId], references: [id], onDelete: Restrict)
+  @@index([billingState, updatedAt])
+  @@map("phone_call_transfers")
+}
+
 /// The organisation's one company email signature: Markdown with `{KEY}` merge
 /// fields, rendered at send time (docs/standards/email-signatures.md).
 model EmailSignatureTemplate {
@@ -15332,6 +15389,9 @@ model EmailSignatureImage {
   id             String   @id @default(uuid()) @db.Uuid
   organizationId String   @map("organization_id") @db.Uuid
   attachmentId   String   @map("attachment_id") @db.Uuid
+  /// The store key of this picture's public copy (`public/email-signature/<org>/<attachment>.<ext>`),
+  /// set when the template was saved with `storage.publicAssetUrl` configured; null keeps the API mirror.
+  publicKey      String?  @map("public_key")
   createdAt      DateTime @default(now()) @map("created_at")
 
   organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)

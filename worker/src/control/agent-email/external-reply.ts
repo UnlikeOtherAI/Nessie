@@ -5,14 +5,23 @@ import { assertFrozenOutboundFiles } from './outbound-attachments.js'
 import { Prisma, type PrismaClient } from '@prisma/client'
 import { agentMailSourceHash, canReadAgentMailbox } from '@nessie/runtime'
 
-import { FrozenHostedEmailArgsSchema, HostedEmailSourceBindingSchema,
-  type FrozenHostedEmailArgs } from '@nessie/schemas'
+import { FrozenHostedEmailArgsSchema, HostedEmailSourceBindingSchema, SignatureInlineImagesSchema,
+  type FrozenHostedEmailArgs, type SignatureInlineImage } from '@nessie/schemas'
 export { FrozenHostedEmailArgsSchema, FrozenHostedEmailBindingSchema, HostedEmailSourceBindingSchema,
   RequestedHostedEmailArgsSchema, type FrozenHostedEmailArgs } from '@nessie/schemas'
 
+/** The queued row's durable send context: the frozen binding, and the signature pictures the HTML shows by cid. */
 export const hostedEmailSendContext = (args: FrozenHostedEmailArgs) => ({
   frozenEmailSend: HostedEmailSourceBindingSchema.strip().parse(args.frozenEmailSend),
+  ...(args.inlineImages ? { signatureInlineImages: args.inlineImages } : {}),
 })
+/** The signature pictures a queued row's send context fixed; undefined when its HTML shows none by cid. */
+export const queuedSignatureInlineImages = (sendContext: unknown): SignatureInlineImage[] | undefined => {
+  if (!sendContext || typeof sendContext !== 'object' || Array.isArray(sendContext)
+    || !('signatureInlineImages' in sendContext)) return undefined
+  return SignatureInlineImagesSchema.parse(sendContext.signatureInlineImages)
+}
+
 const frozenScope = (mailbox: { organizationId: string; teamId: string }, binding: FrozenHostedEmailArgs['frozenEmailSend']) => {
   const origin = binding.authorizerOrigin
   if (origin && (origin.organizationId !== mailbox.organizationId || origin.teamId !== mailbox.teamId
@@ -118,6 +127,9 @@ export const assertExternalReplyDelivery = async (prisma: PrismaClient, message:
     || !jsonEqual(message.bccAddresses, args.bcc)) throw new Error('External email draft approval changed.')
   if (!durable || !jsonEqual(HostedEmailSourceBindingSchema.parse(durable),
     HostedEmailSourceBindingSchema.strip().parse(binding))) throw new Error('Email send binding changed.')
+  if (!jsonEqual(queuedSignatureInlineImages(message.sendContext), args.inlineImages)) {
+    throw new Error('Email signature pictures changed.')
+  }
   const prepared = await prepareFrozenEmailAuthority(prisma, args, deps)
   await prisma.$transaction((tx) => lockExternalEmailSources(tx, args, prepared))
 }

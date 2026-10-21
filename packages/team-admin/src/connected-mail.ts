@@ -67,6 +67,8 @@ export type ConnectedMailDeps = {
   fetchImpl?: typeof safeFetch
   /** Injectable only at the transport boundary; action claiming stays durable. */
   sendMailbox?: typeof sendFromMailbox
+  /** Reads the company signature's inline pictures; a signed send with one refuses without it. */
+  files?: Pick<import('@nessie/runtime').FileService, 'openStream'>
   /** Testable live-provider read boundary; never supplied by a tool argument. */
   readMailboxMessage?: typeof import('@nessie/agent-mail').readMailboxMessage
   /** Server-verified shared Comms read; never supplied by personal mail routes. */

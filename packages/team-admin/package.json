@@ -11,6 +11,26 @@
     ".": {
       "types": "./src/index.ts",
       "default": "./dist/index.js"
+    },
+    "./personal-guest": {
+      "types": "./src/personal-guest.ts",
+      "default": "./dist/personal-guest.js"
+    },
+    "./agent-run-start": {
+      "types": "./src/agent-run-start.ts",
+      "default": "./dist/agent-run-start.js"
+    },
+    "./run-billing-origin": {
+      "types": "./src/run-billing-origin.ts",
+      "default": "./dist/run-billing-origin.js"
+    },
+    "./google-calendar-transport": {
+      "types": "./src/google-calendar-transport.ts",
+      "default": "./dist/google-calendar-transport.js"
+    },
+    "./telephone-call-admission": {
+      "types": "./src/telephone-call-admission.ts",
+      "default": "./dist/telephone-call-admission.js"
     }
   },
   "scripts": {
@@ -63,7 +83,8 @@
     "test:site-agents": "node --test --test-concurrency=1 --import tsx test/site-agent-binding.test.ts test/agent-list.test.ts",
     "test:voice-provider": "node --test --test-concurrency=1 --import tsx test/sms-voice-calls.test.ts test/uoa-team-phone-visibility.test.ts test/voice-dialing-permissions.test.ts test/phone-voice-binding-db.test.ts",
     "test:voice-intent": "node --test --test-concurrency=1 --import tsx test/phone-call-intent-db.test.ts",
-    "test:personal-sms": "node --test --test-concurrency=1 --import tsx test/sms-personal-*.test.ts"
+    "test:personal-sms": "node --test --test-concurrency=1 --import tsx test/sms-personal-*.test.ts",
+    "test:telephone": "node --test --test-concurrency=1 --import tsx test/personal-voice-guest.test.ts test/sms-personal-resume.test.ts"
   },
   "dependencies": {
     "@unlikeotherai/billing-statement-protocol": "workspace:*",

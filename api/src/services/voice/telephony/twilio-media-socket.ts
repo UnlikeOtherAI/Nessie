@@ -7,7 +7,7 @@ import { parseTwilioMediaEvent, twilioOutputClear, twilioOutputMark,
 
 export type PhoneAudioConversation = {
   receive: (input: TwilioMediaInput) => Promise<void>
-  close: () => Promise<void>
+  close: (signedStop?: boolean) => Promise<void>
 }
 
 export type OpenPhoneAudioConversation = (input: {
@@ -32,11 +32,11 @@ export const attachTwilioMediaSocket = (input: {
   let streamSid = ''
   let pending = 0
   let chain = Promise.resolve()
-  const close = (code: number, reason: string) => {
+  const close = (code: number, reason: string, signedStop = false) => {
     if (phase === 'closed') return
     phase = 'closed'
     socket.close(code, reason)
-    if (conversation) void conversation.close().catch(() => undefined)
+    if (conversation) void conversation.close(signedStop).catch(() => undefined)
   }
   const send = (frame: string) => {
     if (phase !== 'started') return
@@ -82,7 +82,7 @@ export const attachTwilioMediaSocket = (input: {
     const decoded = receive?.(raw)
     if (!decoded || !conversation) throw new Error('Twilio stream is not active')
     if (decoded.event.event === 'stop') {
-      close(1000, 'Call ended')
+      close(1000, 'Call ended', true)
       return
     }
     await conversation.receive(decoded)

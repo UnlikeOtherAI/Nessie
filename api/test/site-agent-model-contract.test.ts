@@ -31,7 +31,9 @@ test('a continued fill keeps the actual human goal and exact nested outcome with
   assert.deepEqual(context.currentPage, turn.page)
   assert.deepEqual(context.publishedProcedures, ['Use the visible form controls.'])
   // This is a policy contract test, not a claim that a synthetic provider obeyed it.
-  assert.match(messages[0]!.content, /browser verified that each field still held the requested value locally/)
+  assert.match(messages[0]!.content, /sent one input event and verified the local value/)
+  assert.match(messages[0]!.content, /focus remains in that field/)
+  assert.match(messages[0]!.content, /inspect again and use page_blur/)
   assert.match(messages[0]!.content, /final reply with no action/)
   assert.match(messages[0]!.content, /do not prove completion/)
   assert.match(messages[0]!.content, /not a saved business effect/)

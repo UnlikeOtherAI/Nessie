@@ -30,6 +30,8 @@ import {
 import { isStrippableImageMime, prepareImageUpload } from './strip-image-metadata.js'
 import type { GeneratedThumbnail } from './thumbnail.js'
 import { createFileTransferOps } from './transfer.js'
+import { createPublicObjectOps } from './public-objects.js'
+export { assertPublicObjectKey, PUBLIC_OBJECT_CACHE_CONTROL, PublicObjectKeyError } from './public-objects.js'
 
 /**
  * The single chokepoint for blob file work. Everything that stores, streams,
@@ -442,6 +444,8 @@ export const createFileService = (deps: {
     // thumbnail are all inside it, and a second way to reach them is precisely
     // what the chokepoint exists to prevent.
     ...createFileTransferOps({ prisma, storage, store: (input) => storeFile(input, true) }),
+    // Public copies under the store's `public/` prefix, in ./public-objects.ts.
+    ...createPublicObjectOps({ prisma, storage }),
     store: (input) => storeFile(input),
     openDownload,
     openStream,

@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
 import { registerPageWebMcp } from '../src/webmcp.js'
 import type { PageTools } from '../src/page-tools.js'
+import { NATIVE_PAGE_TOOL_PREFIX } from '../src/capability-index.js'
 
 const tools = (): PageTools => ({
   descriptors: [{ name: 'page_inspect', description: 'Current page only', inputSchema: { type: 'object' } }],
@@ -67,6 +68,26 @@ describe('document-first WebMCP registration', () => {
     const dispose = await registerPageWebMcp(document, tools())
     dispose()
     assert.equal('modelContext' in document, false)
+  })
+
+  it('keeps the chat-only screenshot out of native WebMCP registrations and callbacks', async () => {
+    const registered: {
+      name: string
+      execute: (input: unknown, options: { signal: AbortSignal }) => Promise<unknown>
+    }[] = []
+    const document = { modelContext: { registerTool: async (tool: typeof registered[number]) => {
+      registered.push(tool)
+    } } } as unknown as Document
+    const registry = tools()
+    registry.descriptors.push({ ...registry.descriptors[0]!, name: 'page_screenshot' })
+    registry.execute = async (name) => ({ status: 'observed', value: name === 'page_screenshot'
+      ? { format: 'jpeg', width: 1, height: 1, dataUrl: 'data:image/jpeg;base64,SECRET' }
+      : { name } })
+
+    const dispose = await registerPageWebMcp(document, registry)
+    assert.deepEqual(registered.map(({ name }) => name), [`${NATIVE_PAGE_TOOL_PREFIX}page_inspect`])
+    assert.equal(registered.some(({ name }) => name.includes('screenshot')), false)
+    dispose()
   })
 
   it('retires partial registrations if the browser refuses a later tool', async () => {

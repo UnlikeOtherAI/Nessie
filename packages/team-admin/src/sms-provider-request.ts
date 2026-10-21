@@ -46,6 +46,7 @@ export const smsProviderRequest = async (
   const service = host === 'api-messaging' || host === 'api-voice' ? 'api' : host
   if (host === 'api-voice' && !(
     /^\/2010-04-01\/Accounts\/AC[a-fA-F0-9]{32}\/Calls(?:\/CA[a-fA-F0-9]{32})?\.json$/.test(path)
+    || (method === 'GET' && /^\/2010-04-01\/Accounts\/AC[a-fA-F0-9]{32}\/Calls\.json\?ParentCallSid=CA[a-fA-F0-9]{32}&PageSize=20$/.test(path))
     || /^\/2010-04-01\/Accounts\/AC[a-fA-F0-9]{32}\/IncomingPhoneNumbers\/PN[a-fA-F0-9]{32}\.json$/.test(path)
   )) {
     throw new SmsProviderError('REGION_ROUTE_INVALID')

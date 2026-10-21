@@ -56,6 +56,25 @@ export const verifyVoiceDestination = async ({ page, origin, artifacts, control 
     await page.reload()
     await voice.getByText('Alex · client assistant', { exact: true }).waitFor()
     await sms.getByText('Alex · client assistant', { exact: true }).waitFor()
+    await page.getByText('No calls yet.', { exact: true }).waitFor()
+    await page.getByLabel('Number to call').fill('+447700900123')
+    await page.getByRole('button', { name: 'Call', exact: true }).click()
+    await page.getByRole('row').filter({ hasText: '+447700900123' })
+      .getByText('Ringing', { exact: true }).first().waitFor({ state: 'attached' })
+    await page.getByRole('heading', { name: 'Calls', exact: true }).scrollIntoViewIfNeeded()
+    await page.screenshot({ path: join(artifacts, `voice-calls-${width}.png`),
+      fullPage: true, animations: 'disabled' })
+    await page.getByRole('button', { name: 'Call history', exact: true }).click()
+    await page.getByText('Hello, this is your assistant.', { exact: false }).waitFor()
+    await page.getByText('Caller speech and playback are not recorded.', { exact: false }).waitFor()
+    await control({ connectCall: true })
+    await page.reload()
+    await page.getByRole('button', { name: 'Transfer', exact: true }).click()
+    await page.getByLabel('Transfer to').fill('+447700900456')
+    await page.getByRole('button', { name: 'Transfer', exact: true }).last().click()
+    await page.getByText('Transferred to +447700900456', { exact: true }).waitFor()
+    await page.screenshot({ path: join(artifacts, `voice-transfer-${width}.png`),
+      fullPage: true, animations: 'disabled' })
     await voice.click()
     await Promise.all([page.waitForResponse((response) => response.url().endsWith('/voice-agent')
       && response.status() === 200), voiceMenu.getByRole('menuitem', { name: 'Texts only', exact: true }).click()])
@@ -76,7 +95,7 @@ export const verifyVoiceDestination = async ({ page, origin, artifacts, control 
     const service = page.locator('section').filter({ has: page.getByRole('heading', {
       name: 'Which agent should answer calls?', exact: true,
     }) }).first()
-    await service.getByText('No charge to enable. Calls and live audio cost extra.',
+    await service.getByText('No charge to enable. Calls and live audio are billed per minute; model use is billed by tokens.',
       { exact: true }).waitFor()
     assert.equal(await service.getByText(/Ledger/).count(), 0)
     await service.screenshot({ path: join(artifacts, `voice-service-${width}.png`),

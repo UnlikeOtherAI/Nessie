@@ -7,6 +7,7 @@ import type { ToolAuthorizationContext } from './tool-authorization-contract.js'
 import type { evaluateToolInvokePolicy } from './policy.js'
 import { postAllowedByRuleCard } from './tool-approval-requests.js'
 import { judgeSendBoundary } from './send-boundary-judge.js'
+import { isPersonalGuestBookingPurpose } from '@nessie/team-admin/personal-guest'
 
 /** Resolve family gates and standing consent without mixing them with tool dispatch. */
 export const applyToolStandingConsent = async (input: {
@@ -20,6 +21,15 @@ export const applyToolStandingConsent = async (input: {
   let structuralApprover: string | null = null
   let structuralContext: Record<string, unknown> | null = null
   const policyDecision = await (async () => {
+    if (isPersonalGuestBookingPurpose(toolActorContext.actionContext.purpose)
+      && toolName === 'calendar_event_create' && !verifiedApprovalId
+      && (rawPolicyDecision.allowed || rawPolicyDecision.reason === 'approval_required')) {
+      structuralApprover = toolActorContext.actionContext.effectiveUserId ?? null
+      boundaryReason = 'A teammate requested this booking by telephone or SMS. Only the owner can confirm it.'
+      return { ...rawPolicyDecision, allowed: false as const,
+        approvalActionType: undefined as string | undefined, policyRuleId: undefined as string | undefined,
+        reason: 'approval_required' as const }
+    }
     if (
       !rawPolicyDecision.allowed
       || !STRUCTURALLY_APPROVAL_GATED_TOOL_IDS.has(toolName)
