@@ -304,7 +304,13 @@ dbTest('two tabs of one session keep independent page fences while sharing the p
 
 dbTest('Fastify routes keep same-origin reads usable and reject untrusted writes and payer input', async () => {
   const f = await fixture()
-  const app = Fastify()
+  const reviewLogs: unknown[] = []
+  const app = Fastify({ logger: { stream: { write: (chunk: string) => {
+    const event = JSON.parse(chunk)
+    if (event.msg === 'site_agent.procedure_review') {
+      reviewLogs.push({ requestId: event.requestId, decision: event.siteAgentReview })
+    }
+  } } } })
   let requestActor = f.actors[0]!
   try {
     const routeDeps: Parameters<typeof registerSiteAgentPilotRoutes>[1] = {
@@ -345,6 +351,15 @@ dbTest('Fastify routes keep same-origin reads usable and reject untrusted writes
     const context = JSON.parse(modelMessages.at(-1)!.content)
     assert.equal(context.latestHumanGoal, turn.messages.at(-1)!.content)
     assert.deepEqual(context.lastToolResult, turn.result)
+    const publication = await app.inject({ method: 'POST', url: '/api/site-agent/procedures',
+      headers: { origin: ORIGIN }, payload: { observationId: teacher.observationId,
+        pageEpoch: turn.page.epoch, candidate: 'Use the New agent control.', page: turn.page } })
+    assert.equal(publication.statusCode, 200, publication.body)
+    assert.deepEqual(publication.json().data, { status: 'saved' }, 'Operational diagnostics do not alter the HTTP DTO')
+    assert.deepEqual(reviewLogs, [{ requestId: requestActor.actionContext.requestId,
+      decision: { phase: 'initial', outcome: 'safe', safeThresholdMet: true, choiceConsistent: true } }])
+    assert.equal(JSON.stringify(reviewLogs).includes('New agent'), false)
+    assert.equal(JSON.stringify(reviewLogs).includes('probabilities'), false)
     f.onModel(() => { f.setRole('member') })
     const demoted = await app.inject({ method: 'POST', url: '/api/site-agent/chat',
       headers: { origin: ORIGIN }, payload: f.input() })

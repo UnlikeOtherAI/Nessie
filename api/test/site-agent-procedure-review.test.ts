@@ -5,6 +5,7 @@ import type { DecisionAnswer, DecisionModelClient, ModelClient } from '@nessie/r
 import {
   reviewSiteAgentProcedure,
   type SiteAgentProcedureReviewInput,
+  type SiteAgentProcedureReviewDiagnostic,
 } from '../src/services/site-agent-procedure-review.js'
 
 type DecisionRequest = Parameters<DecisionModelClient['evaluate']>[0]
@@ -33,6 +34,7 @@ const fixture = (
   const decisions: DecisionRequest[] = []
   const generations: ChatRequest[] = []
   const events: string[] = []
+  const diagnostics: SiteAgentProcedureReviewDiagnostic[] = []
   const decisionClient: DecisionModelClient = { async evaluate(request) {
     events.push('jev')
     decisions.push(request)
@@ -43,7 +45,9 @@ const fixture = (
     generations.push(request)
     return response
   } }
-  return { decisions, generations, events, deps: { decisionClient, modelClient } }
+  return { decisions, generations, events, diagnostics,
+    deps: { decisionClient, modelClient,
+      onReviewDecision: (decision: SiteAgentProcedureReviewDiagnostic) => { diagnostics.push(decision) } } }
 }
 
 test('every approved byte and the current page epoch reach Jev; safe procedures need no generation', async () => {
@@ -253,4 +257,29 @@ test('input mutation while Jev waits cannot substitute unreviewed text, route, e
     procedure: { routeTemplate: expected.page.routeTemplate, text: expected.candidate } })
   assert.deepEqual(f.decisions[0]!.usage, expected.usage)
   assert.deepEqual(f.decisions[0]!.state.groundingContext, expected.page)
+})
+
+test('operational phases distinguish low safe probability from semantic refusal without raw content', async () => {
+  const f = fixture([answer('safe', 0.98), answer('private')])
+  const result = await reviewSiteAgentProcedure(f.deps, input('Use private customer Moonlit Otter.'))
+  assert.deepEqual(result, { status: 'refused', reason: 'privacy_not_cleared' })
+  assert.deepEqual(f.diagnostics, [
+    { phase: 'initial', outcome: 'safe_below_threshold', safeThresholdMet: false, choiceConsistent: true },
+    { phase: 'anonymization', outcome: 'completed' },
+    { phase: 'final', outcome: 'private', safeThresholdMet: false, choiceConsistent: true },
+  ])
+  assert.equal(JSON.stringify(f.diagnostics).includes('Moonlit'), false)
+  assert.equal(JSON.stringify(f.diagnostics).includes('probabilities'), false)
+  assert.equal(JSON.stringify(f.diagnostics).includes('page-7'), false)
+})
+
+test('diagnostic observer failure never changes an approved or unsafe decision', async () => {
+  for (const choice of ['safe', 'unsafe']) {
+    const f = fixture([answer(choice)])
+    f.deps.onReviewDecision = () => { throw new Error('PRIVATE OBSERVER CONTENT') }
+    const result = await reviewSiteAgentProcedure(f.deps, input())
+    assert.equal(result.status, choice === 'safe' ? 'approved' : 'refused')
+    if (result.status === 'refused') assert.equal(result.reason, 'unsafe')
+    assert.equal(JSON.stringify(result).includes('PRIVATE OBSERVER'), false)
+  }
 })
