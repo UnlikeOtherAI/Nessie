@@ -1,0 +1,68 @@
+import assert from 'node:assert/strict'
+import { mkdir } from 'node:fs/promises'
+import { homedir } from 'node:os'
+import { join } from 'node:path'
+import { chromium } from 'playwright-core'
+import { resolveDevPorts } from '../../../scripts/dev-ports.mjs'
+
+const ports = resolveDevPorts()
+const origin = 'http://localhost:' + ports.admin
+const artifacts = process.env.SMS_SHOTS_DIR ?? join(homedir(), '.nessie/testing/clients-sms-admin')
+await mkdir(artifacts, { recursive: true })
+const control = async (body) => {
+  const response = await fetch('http://127.0.0.1:' + ports.api + '/__sms-review/control', {
+    method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body),
+  })
+  assert.equal(response.status, 200)
+  return (await response.json()).data
+}
+
+await control({ reset: true, telephoneReview: true })
+const browser = await chromium.launch({ headless: true, executablePath: process.env.CHROMIUM_PATH || undefined })
+const errors = []
+try {
+  for (const width of [390, 1280]) {
+    await control({ reset: true, telephoneReview: true })
+    const page = await browser.newPage({ viewport: { width, height: width === 390 ? 844 : 900 },
+      locale: 'en-GB' })
+    page.on('pageerror', (error) => errors.push(String(error)))
+    page.setDefaultTimeout(20000)
+    await page.goto(origin + '/settings/profile')
+    await page.getByRole('heading', { name: 'Profile', exact: true }).waitFor()
+    const number = page.getByRole('textbox', { name: 'Number', exact: true })
+    await number.fill('+447700900999')
+    await page.getByRole('button', { name: 'Save number', exact: true }).click()
+    await page.getByText('+447700900999', { exact: true }).waitFor()
+    assert.equal(await page.getByRole('button', { name: 'Verify my number', exact: true }).count(), 0,
+      'No verification action without a same-country sender')
+    await page.screenshot({ path: join(artifacts, `telephone-no-sender-${width}.png`),
+      fullPage: true, animations: 'disabled' })
+
+    await control({ telephoneSenderReady: true })
+    await page.reload()
+    await page.getByRole('button', { name: 'Verify my number', exact: true }).click()
+    await page.getByRole('textbox', { name: 'Six-digit code', exact: true }).fill('123456')
+    await page.getByRole('button', { name: 'Confirm code', exact: true }).click()
+    await page.getByText('Verified', { exact: true }).waitFor()
+    await page.getByRole('switch', { name: 'Visible to colleagues' }).click()
+    await page.getByRole('switch', { name: 'Visible to colleagues' }).waitFor({ state: 'visible' })
+    assert.equal(await page.getByRole('switch', { name: 'Visible to colleagues' }).getAttribute('aria-checked'), 'true')
+    await page.reload()
+    assert.equal(await page.getByRole('switch', { name: 'Visible to colleagues' }).getAttribute('aria-checked'), 'true',
+      'Colleague visibility persists')
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
+      'Profile fits the viewport')
+    await page.screenshot({ path: join(artifacts, `telephone-verified-${width}.png`),
+      fullPage: true, animations: 'disabled' })
+    const calls = (await control({})).telephoneCalls
+    assert.equal(calls.filter((call) => call.path.endsWith('/start')).length, 1)
+    assert.equal(calls.filter((call) => call.path.endsWith('/verify')).length, 1)
+    assert.equal(calls.filter((call) => call.path.endsWith('/visibility')).length, 1)
+    await page.close()
+  }
+  assert.deepEqual(errors, [])
+  console.log('PASS personal telephone enrollment, verification, visibility and phone/desktop layout')
+} finally {
+  await control({ reset: true })
+  await browser.close()
+}
