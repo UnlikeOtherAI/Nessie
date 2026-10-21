@@ -12,7 +12,9 @@ import icalcUrl from '../../test/fixtures/q3-forecast.icalc?url'
 await initializeLocalization()
 await initSpreadsheetEngine()
 if (new URL(icalcUrl, location.href).origin !== location.origin) throw new Error('Workbook fixture asset must be same-origin')
-const bytes = new Uint8Array(await fetch(icalcUrl).then((response) => response.arrayBuffer()))
+const response = await fetch(icalcUrl)
+const buffer: ArrayBuffer = await response.arrayBuffer()
+const bytes = new Uint8Array(buffer)
 const base = { batches: [], engineVersion: '0.8.3', headSeq: 0,
   pageId: '78000000-0000-4000-8000-000000000021', revision: 1,
   sheets: [{ color: null, hidden: false, index: 0, name: 'Sheet1' }],
