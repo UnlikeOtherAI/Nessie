@@ -103,6 +103,7 @@
     "archiveCompleted": "Archivia le attività completate",
     "archiveAllDone": "Archivia tutte le attività completate",
     "archiveOlderThanWeek": "Archivia quelle di oltre una settimana",
+    "archiveDoneHelp": "Sposta le attività completate fuori da Fatto; restano completate e tornano con Mostra archiviate",
     "noCancelledOrFailedWork": "Nessuna attività annullata o non riuscita.",
     "openExternal": "Apri {{key}} in {{provider}}",
     "reorderNamed": "Riordina {{name}}",

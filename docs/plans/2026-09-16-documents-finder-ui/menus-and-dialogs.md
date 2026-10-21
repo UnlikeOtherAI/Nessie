@@ -43,8 +43,25 @@ export const useContextMenu = (): {
   // Spread on the trigger surface: onContextMenu, onKeyDown (Shift+F10 /
   // ContextMenu key), and the long-press pointer handlers.
   triggerProps: HTMLAttributes<HTMLElement>
+  // The same set for a host with many surfaces sharing one menu: `prepare`
+  // runs with the surface the gesture landed on, just before it opens.
+  triggerPropsFor: (prepare: (element: HTMLElement) => void) => HTMLAttributes<HTMLElement>
 }
 ```
+
+**Where the gestures are attached (2026-10-21).** `useFinderMenus().rowProps(row)`
+hands every row the whole set as `gestures` — not `onContextMenu` alone,
+which was what the columns spread until the tester reported that nothing on
+a phone opened a row's menu. A row in a column, a row in the List view and a
+row in the Tree view all spread the same bag, and a touch on a row claims
+the press on the native event so the column's own background menu does not
+open under it. The Tree view's rows additionally carry a visible "⋯"
+(`SidebarMenuRow.menu` in its `onOpen` form), because the tree had no menu
+at all before — its rows were built as a `SidebarMenu` model with nothing a
+right-click could reach — and because a control that can be seen is the
+only doorway a finger finds without being told. The "⋯" anchors the one
+`ContextMenu` on itself (`menu.openFor(button)`); there is no second list
+of items.
 
 Behaviour, all of it:
 

@@ -157,7 +157,9 @@
     "retry": "Réessayer l’aperçu",
     "zoomIn": "Zoom avant",
     "zoomOut": "Zoom arrière",
-    "fitWidth": "Ajuster à la largeur"
+    "fitWidth": "Ajuster à la largeur",
+    "pageCount_one": "{{count}} page",
+    "pageCount_other": "{{count}} pages"
   },
   "screenshot": {
     "singular": "Capture d’écran",
