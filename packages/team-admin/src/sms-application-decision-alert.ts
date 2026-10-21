@@ -13,7 +13,7 @@ export const alertSmsApplicationDecision = async (tx: Prisma.TransactionClient, 
   if (input.previous === input.status || !DECISIONS.includes(input.status)) return
   const submission = await tx.smsOperation.findFirst({ where: { applicationId: input.applicationId,
     kind: 'submission' }, orderBy: { createdAt: 'desc' }, select: { actorUserId: true, organizationId: true } })
-  if (!submission) return
+  if (!submission?.actorUserId) return
   await tx.userAlert.createMany({ data: [{
     organizationId: submission.organizationId, userId: submission.actorUserId, kind: 'sms_application_decision',
     smsApplicationId: input.applicationId,
