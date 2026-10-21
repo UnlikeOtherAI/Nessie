@@ -61,10 +61,19 @@ a second attempt is made after a brief wait, then an
 unstable observation remains partial. Unnamed controls, missing or duplicate
 refs, missing operations, covered-page controls advertised through an overlay,
 and truncated scans fail or leave the census partial. Page and scrollable
-control containers are traversed. The driver opens at most two visible menu triggers that declare
-`aria-haspopup="menu"`, inspects the foreground menu, and closes it with Escape;
-it never activates menu items. It does not open arbitrary business dialogs or
-activate business controls.
+control containers are traversed. The driver walks each distinct menu trigger
+in the current page inventory, including duplicate accessible names, using a
+stable in-memory DOM structural identity and one-to-one advertised-ref
+matching. The walk has a 40-trigger per-route bound; an unnamed or unstable
+trigger, an offscreen trigger, a failed or unverified menu, or any trigger left
+beyond the bound is recorded as a partial failure. These identities and refs
+are never persisted. Native initialization failures may include only booleans
+for WebMCP host availability, pilot admission, and required-tool presence; no
+tool names, page labels, URLs, identifiers, auth state, or page contents are
+saved. The driver closes inspected menus with Escape and never activates menu
+items. It does not open arbitrary business dialogs or activate business
+controls. `page_inspect` requests the advertised maximum of 200 controls;
+native truncation remains partial.
 
 The request guard allows reads, same-origin auth refresh/redemption, presence
 and push heartbeats, and the exact selected installation's page-sync POST. It
@@ -80,9 +89,10 @@ a live ref and supported click operation; it does not prove that every
 business action succeeded or persisted. Use focused synthetic journeys for
 mutating outcomes and safe cancel flows for dialogs.
 
-The parser, route-safety, request-guard and strict inventory comparison have a
-focused gate. It launches installed Chrome once for the serialized DOM inventory
-fixture, so it catches browser-context closure and accessible-name differences:
+The parser, route-safety, request-guard, strict inventory comparison and
+duplicate-menu mapping have a focused gate. It launches installed Chrome for
+the serialized DOM inventory fixtures, so it catches browser-context closure,
+accessible-name differences and structural identity drift:
 
 ```powershell
 node --test scripts/site-agent-live/button-census.test.mjs

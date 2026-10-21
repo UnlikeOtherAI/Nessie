@@ -6,8 +6,8 @@ import { fileURLToPath } from 'node:url'
 import { startGrantIntake } from './intake.mjs'
 import { liveResponseReceipt } from './requests.mjs'
 import { buttonCensusRequestDiagnostic, classifyButtonCensusRequest, collectVisibleActionInventory,
-  compareAdvertisedActions, isButtonCensusRouteAllowed, readRouteTemplates, resolveButtonCensusApiOrigin,
-  routeSkipReason, routeTemplateForPath } from './button-census.mjs'
+  compareAdvertisedActions, isButtonCensusRouteAllowed, mapObservedActionRefs, planMenuTriggerWalk,
+  readRouteTemplates, resolveButtonCensusApiOrigin, routeSkipReason, routeTemplateForPath } from './button-census.mjs'
 
 const root = fileURLToPath(new URL('../../', import.meta.url))
 const origin = process.env.SITE_AGENT_LIVE_ADMIN_ORIGIN || 'https://app.nessie.works'
@@ -111,6 +111,24 @@ const waitForNativeTools = async () => {
   fail('NATIVE_PAGE_TOOL_MISSING')
 }
 
+const nativeAvailabilityDiagnostics = async () => {
+  try {
+    return await page.evaluate(async () => {
+      const context = document.modelContext
+      const apiAvailable = Boolean(context?.getTools && context?.executeTool)
+      if (!apiAvailable) return { hostApiAvailable: false, pilotAdmitted: false, requiredToolsPresent: false }
+      try {
+        const tools = await context.getTools()
+        const names = new Set(Array.isArray(tools) ? tools.map((tool) => tool?.name) : [])
+        const pilotAdmitted = [...names].some((name) => typeof name === 'string' && name.startsWith('nessie_site_agent.'))
+        return { hostApiAvailable: true, pilotAdmitted,
+          requiredToolsPresent: ['page_inspect', 'page_click', 'page_scroll']
+            .every((name) => names.has(`nessie_site_agent.${name}`)) }
+      } catch { return { hostApiAvailable: true, pilotAdmitted: false, requiredToolsPresent: false } }
+    })
+  } catch { return { hostApiAvailable: false, pilotAdmitted: false, requiredToolsPresent: false } }
+}
+
 const inventorySignature = (inventory) => JSON.stringify({ rootStatus: inventory.rootStatus, controls: inventory.controls,
   unnamed: inventory.unnamed, disabled: inventory.disabled, scrollables: inventory.scrollables.map(({ top, max }) => [top, max]),
   rootRole: inventory.rootRole })
@@ -120,7 +138,7 @@ const checkViewport = async (template) => {
   while (attempts < 2) {
     attempts++
     const before = await collectVisibleActionInventory(page)
-    const observed = await nativeCall('page_inspect')
+    const observed = await nativeCall('page_inspect', { limit: 200 })
     const after = await collectVisibleActionInventory(page)
     const firstCheck = compareAdvertisedActions(observed, before)
     const secondCheck = compareAdvertisedActions(observed, after)
@@ -151,38 +169,60 @@ const checkViewport = async (template) => {
   return { inventory, snapshot, check }
 }
 
+const MAX_MENU_TRIGGERS_PER_ROUTE = 40
 const inspectMenus = async (template) => {
-  const seen = new Set()
-  for (let menuIndex = 0; menuIndex < 2; menuIndex++) {
+  const attempted = new Set()
+  let remainingBudget = MAX_MENU_TRIGGERS_PER_ROUTE
+  let partialRecorded = false
+  while (remainingBudget > 0) {
     const { inventory, snapshot } = await checkViewport(template)
-    const trigger = inventory.controls.find((candidate) => candidate.menuTrigger && candidate.onscreen
-      && candidate.name && !seen.has(candidate.name))
-    if (!trigger) return
-    seen.add(trigger.name)
-    const observedControls = snapshot?.status === 'observed' && Array.isArray(snapshot.value?.controls)
-      ? snapshot.value.controls : null
-    if (!observedControls) {
-      recordFailure(template, 'MENU_INSPECT_UNAVAILABLE', 'menu_inspection')
+    const plan = planMenuTriggerWalk(inventory.controls, attempted, remainingBudget)
+    if (plan.unresolved && !partialRecorded) {
+      recordFailure(template, 'MENU_TRIGGER_IDENTITY_UNRESOLVED', 'menu_inspection')
+      partialRecorded = true
+    }
+    if (!plan.selected.length) {
+      if (plan.remaining) recordFailure(template, 'MENU_TRIGGER_BOUND_REACHED', 'menu_inspection')
       return
     }
-    const control = observedControls.find((item) => item.role === trigger.role && item.name === trigger.name
-      && item.disabled !== true && item.operations?.includes('click'))
-    if (!control) {
+    const refs = mapObservedActionRefs(snapshot, inventory)
+    const trigger = plan.selected[0]
+    attempted.add(trigger.identity)
+    remainingBudget--
+    if (!trigger.onscreen) {
+      recordFailure(template, 'MENU_TRIGGER_OFFSCREEN', 'menu_inspection')
+      continue
+    }
+    const ref = refs.get(trigger.identity)
+    if (!ref) {
       recordFailure(template, 'MENU_TRIGGER_NOT_ADVERTISED', 'menu_inspection')
-      return
+      continue
     }
-    const opened = await nativeCall('page_click', { ref: control.ref })
+    const opened = await nativeCall('page_click', { ref })
     if (opened.status !== 'dispatched') {
       recordFailure(template, 'MENU_OPEN_FAILED', 'menu_inspection')
+      continue
+    }
+    try {
+      await page.waitForTimeout(80)
+      const menu = await checkViewport(template)
+      const receipt = routeReceipts.get(new URL(page.url()).pathname)
+      if (receipt) receipt.menusOpened++
+      if (menu.inventory.rootStatus !== 'resolved' || !menu.inventory.rootRole?.includes('menu')) {
+        recordFailure(template, 'MENU_NOT_FOREGROUND', 'menu_inspection')
+      }
+    } finally {
+      await page.keyboard.press('Escape').catch(() => undefined)
+      await page.waitForTimeout(50)
+    }
+    if (plan.remaining && remainingBudget === 0) {
+      recordFailure(template, 'MENU_TRIGGER_BOUND_REACHED', 'menu_inspection')
       return
     }
-    await page.waitForTimeout(80)
-    const menu = await checkViewport(template)
-    const receipt = routeReceipts.get(new URL(page.url()).pathname)
-    if (receipt) receipt.menusOpened++
-    if (!menu.inventory.rootRole.includes('menu')) recordFailure(template, 'MENU_NOT_FOREGROUND', 'menu_inspection')
-    await page.keyboard.press('Escape')
-    await page.waitForTimeout(50)
+  }
+  const { inventory } = await checkViewport(template)
+  if (inventory.controls.some((control) => control.menuTrigger && !attempted.has(control.identity))) {
+    recordFailure(template, 'MENU_TRIGGER_BOUND_REACHED', 'menu_inspection')
   }
 }
 
@@ -342,6 +382,10 @@ try {
     } catch (error) {
       const code = typeof error?.code === 'string' && /^[A-Z_]{1,80}$/.test(error.code) ? error.code : 'ROUTE_CENSUS_FAILED'
       recordFailure(template, code, routeStage, error)
+      if (routeStage === 'native_tool_initialization') {
+        state.nativeInitializationMisses = (state.nativeInitializationMisses || 0) + 1
+        state.nativeAvailability = await nativeAvailabilityDiagnostics()
+      }
       routeReceipts.set(path, { template, scans: 0, expectedActions: 0, matchedActions: 0, menusOpened: 0,
         status: 'partial', failureStage: routeStage, failureName: errorName(error) })
     }
@@ -371,6 +415,10 @@ try {
 } catch (error) {
   const code = typeof error?.code === 'string' && /^[A-Z_]{1,80}$/.test(error.code) ? error.code : 'CENSUS_FAILED'
   state.status = 'failed'; state.failureCode = code; state.failureStage = stage
+  if (stage === 'native_tool_initialization' || code === 'NATIVE_PAGE_TOOL_MISSING'
+    || code === 'NATIVE_WEBMCP_UNAVAILABLE') {
+    state.nativeAvailability = await nativeAvailabilityDiagnostics()
+  }
   if (evidenceReady) await checkpoint().catch(() => undefined)
   console.log(JSON.stringify({ status: 'failed', failureCode: code, failureStage: stage,
     blockedWrites: state.blockedWrites, blockedWriteCategories: state.blockedWriteCategories }))

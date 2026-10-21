@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { ACTION_ROLES, buttonCensusRequestDiagnostic, classifyButtonCensusRequest, compareAdvertisedActions,
   isActionElement, isButtonCensusRouteAllowed, readRouteTemplates, resolveButtonCensusApiOrigin,
-  routeSkipReason, routeTemplateForPath, collectVisibleActionInventory } from './button-census.mjs'
+  routeSkipReason, routeTemplateForPath, collectVisibleActionInventory, mapObservedActionRefs, planMenuTriggerWalk } from './button-census.mjs'
 
 const templates = ['/admin', '/admin/teams/:teamId', '/knowledge-base/spaces/:spaceId/items/*', '/channels/:channelId']
 
@@ -64,6 +64,34 @@ test('browser inventory uses the page observer visible-text naming boundaries', 
       ['radio', 'Selected'], ['button', ''], ['button', 'Manual action'], ['link', 'Profile link'],
     ])
     assert.equal(inventory.unnamed, 1)
+  } finally { await browser.close() }
+})
+
+test('duplicate menu labels keep distinct stable structural identities and map refs as a multiset', async () => {
+  const { chromium } = await import('playwright-core')
+  const browser = await chromium.launch({ headless: true, channel: 'chrome' })
+  try {
+    const page = await browser.newPage()
+    await page.setContent(`<nav><button aria-haspopup="menu">More</button></nav>
+      <main><button aria-haspopup="menu">More</button><button aria-haspopup="menu">More</button></main>`)
+    const first = await collectVisibleActionInventory(page)
+    const second = await collectVisibleActionInventory(page)
+    const menus = first.controls.filter(({ menuTrigger }) => menuTrigger)
+    assert.equal(menus.length, 3)
+    assert.equal(new Set(menus.map(({ identity }) => identity)).size, 3)
+    assert.deepEqual(menus.map(({ identity }) => identity), second.controls
+      .filter(({ menuTrigger }) => menuTrigger).map(({ identity }) => identity))
+    const snapshot = { status: 'observed', value: { controls: menus.map((_, index) => ({ ref: `ref-${index}`,
+      role: 'button', name: 'More', operations: ['click'], disabled: false })) } }
+    const refs = mapObservedActionRefs(snapshot, first)
+    assert.deepEqual(menus.map(({ identity }) => refs.get(identity)), ['ref-0', 'ref-1', 'ref-2'])
+    assert.equal(planMenuTriggerWalk(first.controls, new Set(), 2).selected.length, 2)
+    assert.equal(planMenuTriggerWalk(first.controls, new Set(), 2).remaining, 1)
+    assert.equal(planMenuTriggerWalk(first.controls, new Set(menus.map(({ identity }) => identity)), 2).remaining, 0)
+    const ambiguous = planMenuTriggerWalk([{ ...menus[0], identity: 'same' }, { ...menus[1], identity: 'same' }], new Set(), 2)
+    assert.equal(ambiguous.unresolved, 2)
+    assert.equal(ambiguous.selected.length, 0)
+    assert.equal(planMenuTriggerWalk([{ ...menus[0], identity: '' }], new Set(), 2).unresolved, 1)
   } finally { await browser.close() }
 })
 
