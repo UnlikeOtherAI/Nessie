@@ -449,7 +449,7 @@
   "voiceNoAgent": "No voice agent",
   "allowCalls": "Allow calls",
   "voiceService": "Calls",
-  "voiceServiceExplanation": "No charge to enable. Calls cost extra.",
+  "voiceServiceExplanation": "No charge to enable. Calls and live audio cost extra.",
   "voiceServiceOff": "Calling is off for this number.",
   "clientsInbox": "Clients inbox",
   "numberSetupTitle": "Getting your number ready",

@@ -449,7 +449,7 @@
   "voiceNoAgent": "Nessun agente vocale",
   "allowCalls": "Consenti chiamate",
   "voiceService": "Chiamate",
-  "voiceServiceExplanation": "L'attivazione è gratuita. Le chiamate hanno un costo aggiuntivo.",
+  "voiceServiceExplanation": "L'attivazione è gratuita. Chiamate e streaming audio sono a pagamento.",
   "voiceServiceOff": "Le chiamate sono disattivate per questo numero.",
   "clientsInbox": "Casella Clienti",
   "numberSetupTitle": "Preparazione del numero",
