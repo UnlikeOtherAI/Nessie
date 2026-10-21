@@ -101,8 +101,23 @@ const execute = async (page, name, args) => page.evaluate(({ name, args }) =>
   window.__siteAgentClientsFixture.tools.execute(name, args), { name, args })
 const assertCoverage = async (page, label) => {
   const snapshot = await inspect(page)
-  const result = await assertAdvertisedCoverage(page, snapshot, label,
-    () => page.evaluate(() => window.__siteAgentClientsFixture.coverageInventory()))
+  const inventory = await page.evaluate(() => window.__siteAgentClientsFixture.coverageInventory())
+  let result
+  try {
+    result = await assertAdvertisedCoverage(page, snapshot, label, () => inventory)
+  } catch (error) {
+    // A bounded side-by-side diagnosis preserves the strict assertion while
+    // making a role/name/operation mismatch distinguishable from a stale or
+    // incomplete observation. Snapshot text and field values are omitted.
+    const diagnostic = JSON.stringify({ label,
+      status: snapshot.status, truncated: snapshot.value?.truncated,
+      observed: snapshot.value?.controls?.slice(0, 80).map(({ ref, role, name, operations }) => ({
+        hasRef: Boolean(ref), role, name, operations,
+      })),
+      supported: inventory.supported.slice(0, 80), excluded: inventory.excluded })
+    console.error(`WebMCP coverage diagnostic: ${diagnostic.slice(0, 12_000)}`)
+    throw error
+  }
   return { snapshot, result }
 }
 const webClick = async (page, name) => {
