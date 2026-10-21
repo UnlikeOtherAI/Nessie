@@ -19,7 +19,9 @@ try {
     const fixture = await installDocumentFixtures(context, { includeArchive: true })
     const page = await context.newPage()
     const errors = []
+    const consoleErrors = []
     page.on('pageerror', (error) => errors.push(String(error)))
+    page.on('console', (message) => { if (message.type() === 'error') consoleErrors.push(message.text()) })
     page.setDefaultTimeout(30_000)
     const row = (id) => page.locator(`[data-finder-row="${id}"]`).last()
     try {
@@ -48,7 +50,7 @@ try {
       console.log(`Archive Documents ${width}px: dialog and unarchive passed`)
     } catch (error) {
       await page.screenshot({ path: resolve(artifacts, `failure-${width}.png`), animations: 'disabled' })
-      console.error({ url: page.url(), errors, unhandled: fixture.unhandled,
+      console.error({ url: page.url(), errors, consoleErrors, unhandled: fixture.unhandled,
         body: (await page.locator('body').innerText()).slice(0, 1200) })
       throw error
     } finally {
