@@ -290,7 +290,9 @@ it is verified is [`docs/testing/deepcrm-agent-tools.md`](../testing/deepcrm-age
   agent update it already holds). The Designer's catalogue block and the
   Personal Assistant's `agent_tool_catalog` list DeepCRM by team and group with
   each group's standard and explicit counts, never seventy-five rows among the
-  connectors (`packages/team-admin/src/deepcrm-catalogue.ts`).
+  connectors (`packages/team-admin/src/deepcrm-catalogue.ts`). When UOA owns the
+  team name, this stored-row catalogue says *a team* rather than reading a
+  second local copy of that name.
 
 ## One person per call
 
