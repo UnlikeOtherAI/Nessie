@@ -93,6 +93,8 @@ Enter sends; Shift+Enter inserts a line break. New messages follow the latest
 reply unless the person is reading older messages, when **Latest messages**
 returns to the end. The same component renders the external product's frame.
 The compact Help/Chat choice and the drawer's open state survive a page reload.
+The authenticated standalone document window keeps that same doorway and
+current-page support while remaining outside the full admin shell and sidebar.
 
 The deployment chooses one existing installation through
 `NESSIE_SITE_AGENT_PILOT_INSTALLATION_ID`. Its exact `frontendOrigin` must

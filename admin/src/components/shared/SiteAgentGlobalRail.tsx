@@ -32,7 +32,9 @@ export const SiteAgentGlobalRail = ({ children }: { children: ReactNode }) => {
     else drawer?.closeFallback()
   }
   const overlay = useOverlay({ id: 'site-agent-global-rail', kind: 'sheet', side: 'right',
-    label: t('helpRail.hide'), open: open && !wide, motionReady: !wide, onClose: close })
+    // Help can be opened from a dialog's own ScreenHeader. Keep the same
+    // shared sheet above that dialog so its doorway never opens behind it.
+    ownerKind: 'modal', label: t('helpRail.hide'), open: open && !wide, motionReady: !wide, onClose: close })
   useLayoutEffect(() => {
     const element = anchor.current
     if (!element) return

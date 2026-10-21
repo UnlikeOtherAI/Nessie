@@ -15,6 +15,8 @@ import { useKnowledgePage } from '../facades/knowledge/hooks'
 import { isDesktopApp } from '../lib/desktop'
 import { useAuthSession } from '../providers/AuthSessionProvider'
 import { ToastProvider } from '../providers/ToastProvider'
+import { SiteAgentHostProvider } from '../providers/SiteAgentHostProvider'
+import { SiteAgentGlobalRail } from '../components/shared/SiteAgentGlobalRail'
 
 /**
  * One document, in a window of its own.
@@ -162,9 +164,13 @@ export const DocumentWindowPage = () => {
   return (
     <TeamQueryProvider key={context.generation}>
     <ToastProvider>
-      <KnowledgeProvider key={context.generation} spaceId={spaceId}>
-        <DocumentWindowView pageId={pageId} />
-      </KnowledgeProvider>
+      <SiteAgentHostProvider>
+        <SiteAgentGlobalRail>
+          <KnowledgeProvider key={context.generation} spaceId={spaceId}>
+            <DocumentWindowView pageId={pageId} />
+          </KnowledgeProvider>
+        </SiteAgentGlobalRail>
+      </SiteAgentHostProvider>
     </ToastProvider>
     </TeamQueryProvider>
   )
