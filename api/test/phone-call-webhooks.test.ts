@@ -74,6 +74,7 @@ test('signed inbound call with a pending member number gets verification guidanc
   const teamId = randomUUID()
   const numberId = randomUUID()
   const prisma = { smsNumber: { findFirst: async () => ({ id: numberId }) },
+    smsAllocation: { findFirst: async () => ({ personalOwnerSub: null }) },
     $transaction: async (run: (tx: unknown) => Promise<unknown>) => run({
       $executeRaw: async () => undefined,
       smsNumber: { findFirst: async () => ({ organizationId, allocations: [{
@@ -117,22 +118,13 @@ test('signed inbound call with a pending member number gets verification guidanc
   } finally { await app.close() }
 })
 
-test('signed inbound call from an unknown number keeps external Clients authority', async () => {
+test('signed inbound call from an unknown number receives fixed verification guidance', async () => {
   const organizationId = randomUUID(), teamId = randomUUID(), allocationId = randomUUID()
   const incoming = { AccountSid: accountSid, CallSid: callSid,
     From: fields.From, To: fields.To }
-  const responderId = randomUUID()
   let savedCall: Record<string, unknown> | null = null
   const prisma = { smsNumber: { findFirst: async () => ({ id: randomUUID() }) },
-    smsAllocation: { findFirst: async () => ({ endpointId: randomUUID() }) },
-    commsEndpointAgentAccess: { findFirst: async ({ where }: { where: { mode: string } }) => {
-      assert.equal(where.mode, 'auto')
-      return { agentId: responderId }
-    } },
-    phoneCall: { updateMany: async ({ data }: { data: Record<string, unknown> }) => {
-      savedCall = { ...savedCall, ...data }
-      return { count: 1 }
-    }, findUnique: async () => savedCall },
+    smsAllocation: { findFirst: async () => ({ personalOwnerSub: null }) },
     $transaction: async (run: (tx: unknown) => Promise<unknown>) => run({
       $executeRaw: async () => undefined,
       smsNumber: { findFirst: async () => ({ organizationId, allocations: [{
@@ -158,10 +150,10 @@ test('signed inbound call from an unknown number keeps external Clients authorit
         'x-twilio-signature': signature('https://api.example.test/api/voice/telephone/incoming', incoming) },
       payload: new URLSearchParams(incoming).toString() })
     assert.equal(response.statusCode, 200)
-    assert.equal(savedCall?.['proofState'], 'external')
-    assert.equal(savedCall?.['agentId'], responderId)
+    assert.equal(savedCall?.['proofState'], 'unstarted')
+    assert.equal(savedCall?.['agentId'], null)
     assert.equal(savedCall?.['callerSubject'], null)
-    assert.match(response.body, /cannot take your call right now/)
+    assert.match(response.body, /number is not verified/)
     assert.doesNotMatch(response.body, /<Connect>/)
   } finally { await app.close() }
 })
@@ -176,6 +168,7 @@ test('a saved verified caller is admitted without another six-digit prompt', asy
   const assistantId = randomUUID()
   let savedCall: Record<string, unknown> | null = null
   const prisma = { smsNumber: { findFirst: async () => ({ id: randomUUID() }) },
+    smsAllocation: { findFirst: async () => ({ personalOwnerSub: 'member-1' }) },
     user: { findUnique: async () => ({ id: randomUUID(),
       organizationMembers: [{ id: randomUUID() }] }) },
     channel: { findUnique: async () => ({ id: randomUUID(), organizationId, deletedAt: null,
@@ -198,7 +191,7 @@ test('a saved verified caller is admitted without another six-digit prompt', asy
       phoneCall: { findUnique: async () => null,
         create: async ({ data }: { data: Record<string, unknown> }) => {
           savedCall = { id: callId, ...data, agentId: null,
-            proofState: 'unstarted', callerSubject: null,
+            proofState: 'unstarted', callerSubject: null, callerAccessScope: null,
             callerTokenVersion: null, endedAt: null }
           return savedCall
         } },
@@ -215,6 +208,7 @@ test('a saved verified caller is admitted without another six-digit prompt', asy
         admitted += 1
         return { status: 'admitted', authentication: 'registered_caller_id',
           assurance: 'registered_caller_id', possession_verified_this_call: false,
+          ownerActive: true,
           subject: 'member-1', tokenVersion: 2, organisationId: call.organizationId,
           teamId: call.teamId, callId: call.callId, issuedAt: new Date().toISOString(),
           expiresAt: new Date(Date.now() + 300_000).toISOString() }

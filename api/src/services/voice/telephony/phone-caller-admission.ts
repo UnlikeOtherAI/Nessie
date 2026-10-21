@@ -4,6 +4,7 @@ import { uoaTelephoneService, type TelephoneLookup } from './uoa-telephone-servi
 /** Pin UOA's lower-assurance registered caller decision to one signed Twilio call. */
 export const admitRegisteredCallerId = async (input: {
   prisma: PrismaClient; call: PhoneCall; lookup: TelephoneLookup;
+  ownerSubject?: string | null
   service: Pick<ReturnType<typeof uoaTelephoneService>, 'callAdmission'>
 }): Promise<boolean> => {
   const { prisma, call, lookup, service } = input
@@ -11,8 +12,10 @@ export const admitRegisteredCallerId = async (input: {
   if (!['unstarted', 'registered_caller_id'].includes(call.proofState)
     || (call.callerSubject && call.callerSubject !== lookup.match.subject)) return false
   const admission = await service.callAdmission({ organizationId: call.organizationId,
-    teamId: call.teamId, callId: call.id, number: call.fromNumber })
+    teamId: call.teamId, callId: call.id, number: call.fromNumber,
+    ownerSubject: input.ownerSubject })
   if (admission.status !== 'admitted' || admission.subject !== lookup.match.subject
+    || (input.ownerSubject && admission.ownerActive !== true)
     || admission.organisationId !== call.organizationId || admission.teamId !== call.teamId
     || admission.callId !== call.id || Date.parse(admission.expiresAt) <= Date.now()
     || (call.callerTokenVersion !== null
