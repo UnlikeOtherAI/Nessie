@@ -238,6 +238,8 @@ fixtureWindow.capabilitiesFixture = {
   getHitTargetClickPoint: () => main.getAttribute('data-hit-test-click'),
   replaceUnmarkedLabelOnFocus: leaseFixture.replaceUnmarkedLabelOnFocus,
   replaceFocusContextOnFocus: leaseFixture.replaceFocusContextOnFocus,
+  replaceFocusContextOnInput: leaseFixture.replaceFocusContextOnInput,
+  getFocusFieldEvents: leaseFixture.getFocusFieldEvents,
   getFocusReplacementClicks: leaseFixture.getFocusReplacementClicks,
   openForegroundRoot: (role: 'dialog' | 'native-dialog' | 'menu' | 'listbox', zIndex = 10_000) => {
     document.getElementById('foreground-root')?.remove()
