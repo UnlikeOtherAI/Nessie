@@ -2,6 +2,8 @@
 export const siteAgentElementInView = (root: HTMLElement, element: Element, retainOffscreen = false): boolean => {
   if (!root.isConnected || !element.isConnected || !root.contains(element)
     || element.closest('[hidden], [inert], [aria-hidden="true"], [data-nessie-private], [data-nessie-site-agent-ignore]')) return false
+  // A public canvas does not authorize an object's private nested label or content.
+  if (element !== root && element.querySelector('[data-nessie-private]')) return false
   let rect = element.getBoundingClientRect()
   if (element instanceof SVGElement && (rect.width === 0 || rect.height === 0)) {
     const path = element.matches('path') ? element : element.querySelector('path[stroke]')

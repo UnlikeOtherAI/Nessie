@@ -56,6 +56,11 @@ try {
     assert.equal((await semantic(page, 'dashboard_inspect')).widgets.some((widget) => widget.label === 'First widget'), false)
     assert.equal((await invoke(page, 'dashboard_resize', { ref: first.ref, w: 3, h: 4 })).status, 'failed')
     await page.locator('[data-dashboard-widget-id]').first().evaluate((element) => element.removeAttribute('data-nessie-private'))
+    await page.locator('[data-dashboard-widget-title]').first().evaluate((element) => element.setAttribute('data-nessie-private', ''))
+    const nestedPrivate = await semantic(page, 'dashboard_inspect')
+    assert.equal(nestedPrivate.widgets.some((widget) => widget.label === 'First widget'), false)
+    assert.ok(nestedPrivate.widgets.some((widget) => widget.label === 'Second widget'))
+    await page.locator('[data-dashboard-widget-title]').first().evaluate((element) => element.removeAttribute('data-nessie-private'))
     const before = (await fixtureState(page)).calls.filter((call) => call.kind === 'commit').length
     dispatched(await invoke(page, 'dashboard_resize', { ref: first.ref, w: 3, h: 4 }))
     let state = await fixtureState(page)
