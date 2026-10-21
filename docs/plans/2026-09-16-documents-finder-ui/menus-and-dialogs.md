@@ -463,7 +463,8 @@ buttons with its sentence and "OK".
   "Delete folder".
 
 What it does: `DELETE /pages/:id` per item (archive + file purge — the
-existing route), or `DELETE /spaces/:id`. The word is "Delete" because that
+existing route; for a folder, of the folder and every live page under it,
+`archivablePageIds` in `@nessie/knowledge`), or `DELETE /spaces/:id`. The word is "Delete" because that
 is what happens to the bytes; there is no Trash to restore from
 (overview → decision 13). A shared item warns one line more: "It is shared
 with {n} {person|people}, who will lose access."
