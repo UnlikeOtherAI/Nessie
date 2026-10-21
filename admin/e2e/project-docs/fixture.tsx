@@ -109,7 +109,25 @@ const client = {
     if (path === '/api/alerts/clear') return { count: 0 }
     return unexpected(path)
   },
-  delete: unexpected, patch: unexpected, put: unexpected,
+  patch: async (path: string, body: Partial<SavePageInput>) => {
+    writes.push({ path, body })
+    const page = pages.find(item => path === `/api/knowledge-base/pages/${item.id}`)
+    if (!page) return unexpected(path)
+    const latestVersion = page.latestVersion
+    const updated = {
+      ...page,
+      ...body,
+      revision: page.revision + 1,
+      latestVersion: latestVersion ? {
+        ...latestVersion,
+        body: body.body ?? latestVersion.body,
+        versionNumber: body.version ? latestVersion.versionNumber + 1 : latestVersion.versionNumber,
+      } : null,
+    } as KnowledgePageRecord
+    pages[pages.indexOf(page)] = updated
+    return updated
+  },
+  delete: unexpected, put: unexpected,
 } as unknown as ApiClient
 activateTeamContent({ apiOrigin: location.origin, userId: 'fixture-user', organizationId: projectId, teamId: projectId })
 let pageEpoch = crypto.randomUUID()
