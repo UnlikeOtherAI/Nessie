@@ -9,8 +9,9 @@ const transientInspectionErrors = new Set([
 export const inspectWithTransientRetry = async (inspect, { timeoutMs = 1_500 } = {}) => {
   const deadline = Date.now() + Math.min(1_500, Math.max(0, timeoutMs))
   let result = await inspect()
-  while (result?.status === 'failed'
-    && transientInspectionErrors.has(result.error)
+  const inspection = () => result?.snapshot ?? result
+  while (inspection()?.status === 'failed'
+    && transientInspectionErrors.has(inspection().error)
     && Date.now() < deadline) {
     await new Promise((resolve) => setTimeout(resolve, Math.min(50, Math.max(0, deadline - Date.now()))))
     result = await inspect()
