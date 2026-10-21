@@ -59,13 +59,14 @@ No native app was built, installed or released.
 | Project Docs, `2f46ea3f53` | Passed columns/tree/list at both sizes after integrating the current shared Finder. Actual shared Finder/editor creates, saves, edits, autosaves, seals a version and reads the synthetic document back through the fixture API. Each field edit uses a fresh inspection. Includes loading, errors and read-only state. |
 | Shared rich-text editor | Passed at both sizes: structured Markdown, code preservation, escaped HTML and the normal edit callback. |
 | Newsletter editor, `a08fce2119` | Passed at both sizes: current-page semantic inspection and execution through the actual newsletter owner. Inspection and dispatch share one browser evaluation; this does not establish a model's behavior after a delayed semantic action. |
-| CRM records, `04564ecaa2` | Passed HubSpot and DeepCRM flows at both sizes: independent visible-control inventory, WebMCP create/edit, conflict, refusal/retry, field definitions and person readback through the synthetic API. |
+| CRM records, `2f46ea3f53` | Passed HubSpot and DeepCRM flows at both sizes: independent visible-control inventory, WebMCP create/edit, conflict, refusal/retry, field definitions and person readback through the synthetic API. |
 | Agents list, `a08fce2119` | Passed at both sizes: shared/mine/built-in views and the Site agents doorway, including the phone action menu. |
-| Connected mail, `9ec5762b87` | Passed the complete existing mailbox journey on Maxis, including WebMCP account/thread/reader/composer coverage, remote-image consent and no duplicate read mutation on reopen. Provider sends and mutations use the synthetic API. |
-| Comms and saved replies | The full Clients journey passed on Minis, including imports, recovery, layouts and seven locales. Its run began at `f11bbde57e`; later SDK changes have separate focused gates. The extracted saved-reply gate passed again at `d6038ef88b`, at 1440 and 320 px: WebMCP list/new/import/picker/save-as actions, Knowledge draft readback and phone layout. |
+| Connected mail, `a9ef12d440` | Passed the complete existing mailbox journey on Minis, including WebMCP account/thread/reader/composer coverage, remote-image consent and no duplicate read mutation on reopen. Empty signature fixture reads match the current public schemas. Provider sends and mutations use the synthetic API. |
+| Comms and saved replies | The full Clients journey passed on Minis, including imports, recovery, layouts and seven locales. Its run began at `f11bbde57e`; later SDK changes have separate focused gates. The extracted saved-reply gate passed again in the tree committed as `a9ef12d440`, at 1440 and 320 px: WebMCP list/new/import/picker/save-as actions, Knowledge draft readback and phone layout. Its independent coverage check has a separate round trip; execution then reinspects and dispatches together without retrying actions. |
 | API/admin `test:site-agents` and type checks, `c9295b9cb2` | API 70 and admin 60 passed, zero skipped, through Turbo on Minis (83 tasks), against a dedicated database with all 649 migrations. UOA, Ledger and Jev responses are synthetic. Covers selected-team charging attribution and reviewed procedure privacy; it does not prove a real customer debit or real privacy-model classification. |
+| Signed member billing, `a9ef12d440` | API gate 71 passed, zero skipped, with API typecheck through Turbo (76 tasks). A distinct ordinary member's chat and authorised teacher's two Jev calls plus anonymization use actual signed clients and matching usage sinks. Outgoing HTTP checks verify RS256 signatures and exact selected-team/person provenance. UOA/provider responses remain synthetic; payer resolution and real debit are not established. |
 | SDK/schema focused gates, `c9295b9cb2` | SDK 21 and schemas 692 passed with builds and type checks through Turbo (six tasks). Final SDK build/test/typecheck passed again at `8f736949f8` (three tasks). These are unit gates, not database coverage. |
-| Full admin unit suite, `c9295b9cb2` | 2,786 passed, zero skipped, through Turbo on Minis (12 tasks). Includes public-schema checks for the Comms/mail fixture contracts. |
+| Full admin unit suite, `a9ef12d440` | 2,786 passed, zero skipped, through Turbo on Minis (12 tasks). Includes public-schema checks for the current Comms/mail and empty signature fixture contracts. |
 | Admin rendering, `7799e16581` | The local-only admin rendering gate passed 17 cases. |
 | Canvas and reader gates, `798683eeb4` | Passed at both sizes: dashboard/Kanban mutations, mailbox reading, image crop/save, sidebar ordering and supported separator owners, including responsive refusal states. |
 | Navigation, translations and scope | 195 router paths classified by 138 surfaces, zero dead rows; all seven languages pass. Thirty-six scope/census regressions pass, including admin/API-only native build and release skips and nine actual-browser census cases. |
@@ -154,7 +155,7 @@ the drawer above was open. The draft field and page controls remain visible.
 
 The CRM journey dispatches these edits through WebMCP. The confirmation state
 below precedes the synthetic provider's save; the phone capture shows the saved
-custom field. The mailbox journey opens the connection dialog through WebMCP
+custom field alongside an intentionally unavailable newsletter provider. The mailbox journey opens the connection dialog through WebMCP
 and checks independent inventories in the reader and composer. Provider calls
 are controlled; no live mailbox was connected and no external email was sent.
 
@@ -167,3 +168,8 @@ are controlled; no live mailbox was connected and no external email was sent.
 ![Mail thread reader](2026-10-21-site-agent-app/screenshots/desktop-thread-reader.png)
 
 ![Mail composer with a synthetic draft](2026-10-21-site-agent-app/screenshots/chat-doorway-compose-form.png)
+
+The saved-reply dialog is filled through fresh WebMCP observations, then its
+Save draft action creates a Knowledge draft whose text is read back separately.
+
+![Saved-reply draft prepared through WebMCP](2026-10-21-site-agent-app/screenshots/save-as-reply-draft-desktop.png)
