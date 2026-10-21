@@ -37,11 +37,13 @@ try {
   page.on('pageerror', (error) => errors.push(error.message))
   await page.route('**/api/knowledge-base/pages/**/download', (route) => {
     const css = route.request().url().includes('css-version')
+    const image = route.request().url().includes('image-version')
     return route.fulfill({
       status: 200,
-      contentType: css ? 'text/css' : 'text/html',
+      contentType: css ? 'text/css' : image ? 'image/svg+xml' : 'text/html',
       body: css
-        ? 'h1 { color: rgb(20, 100, 30); }'
+        ? 'h1 { color: rgb(20, 100, 30); background-image: url("../logo.svg"); }'
+        : image ? '<svg xmlns="http://www.w3.org/2000/svg" width="1" height="1"><rect width="1" height="1" fill="green"/></svg>'
         : '<!DOCTYPE html><html><head><title>Report</title><link rel="stylesheet" href="assets/report.css"><script>parent.document.body.dataset.injected="yes"</script></head><body><h1>Report title</h1><p>Original text</p></body></html>',
     })
   })
@@ -53,6 +55,7 @@ try {
   const detail = page.frameLocator('[data-testid="html-file-detail"]')
   await detail.locator('h1').waitFor({ timeout: 30_000 })
   assert.equal(await detail.locator('h1').evaluate((node) => getComputedStyle(node).color), 'rgb(20, 100, 30)')
+  assert.match(await detail.locator('h1').evaluate((node) => getComputedStyle(node).backgroundImage), /^url\("blob:/)
   assert.equal(await page.locator('body').getAttribute('data-injected'), null)
   await page.screenshot({ path: 'e2e/screenshots/knowledge-html/after.png' })
   await page.getByRole('button', { name: 'Preview HTML' }).click()

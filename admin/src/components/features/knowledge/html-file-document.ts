@@ -81,9 +81,9 @@ export const prepareHtmlFile = async (
     return task
   }
   const rewriteCss = async (css: string, base: URL, ancestors = new Set<string>()): Promise<string> => {
-    const matches = [...css.matchAll(/url\(\s*(['"]?)([^)'"\s]+)\1\s*\)|@import\s+(['"])([^'"\n]+)\3/g)]
+    const matches = [...css.matchAll(/url\(\s*(?:(['"])(.*?)\1|([^)]*?))\s*\)|@import\s+(['"])(.*?)\4/g)]
     for (const match of matches) {
-      const raw = match[2] ?? match[4]
+      const raw = (match[2] ?? match[3] ?? match[5])?.trim()
       if (!raw) continue
       const url = await asset(raw, base, ancestors)
       if (url) css = css.replace(match[0], match[0].replace(raw, url))
