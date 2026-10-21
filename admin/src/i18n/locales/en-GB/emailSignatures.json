@@ -1,0 +1,98 @@
+{
+  "panel": {
+    "loading": "Loading the company signature…",
+    "loadError": "The company signature couldn't be loaded.",
+    "title": "Company signature",
+    "description": "The sign-off at the bottom of every email — name, position, contact details, your logo. There is one for the whole company, and changes reach every email address that uses it, people's and agents' alike, from the next email sent.",
+    "editorTitle": "Template",
+    "save": "Save signature",
+    "saving": "Saving…",
+    "discard": "Discard changes",
+    "saveError": "The signature couldn't be saved. Your changes are still here — try again.",
+    "previewTitle": "How it will look",
+    "previewDescription": "Shown with your own details; anything you haven't filled in shows the field's name."
+  },
+  "editor": {
+    "modeLabel": "Editor view",
+    "visual": "Visual",
+    "raw": "Raw text",
+    "insertField": "Insert field",
+    "insertAutomatic": "Filled automatically",
+    "insertPersonal": "Each person fills in",
+    "ariaLabel": "Company signature template",
+    "placeholder": "Write your sign-off here. Use Insert field to add details that change per person, like {FULL_NAME}.",
+    "hint": "Codes in curly brackets, like {FULL_NAME}, are swapped for each sender's own details when the email goes out. If someone leaves a detail blank, that line is skipped."
+  },
+  "fields": {
+    "title": "Signature fields",
+    "description": "The details each person fills in for their signature. Add one here, put it in the signature with Insert field, and everyone is asked to fill it in under Your settings › Profile. Renaming a field keeps it working in the signature.",
+    "builtin": {
+      "fullName": "Full name",
+      "email": "Email address",
+      "description": "Filled automatically from the sender's profile.",
+      "emailDescription": "Filled automatically with the address the email is sent from."
+    },
+    "renameLabel": "Rename the field {{label}}",
+    "addLabel": "New field name",
+    "addPlaceholder": "e.g. Mobile phone",
+    "addHint": "Name the field as the question people will answer.",
+    "addPreview": "The template will use {{key}}.",
+    "add": "Add field",
+    "keyTaken": "A field with the code {{key}} already exists.",
+    "remove": "Remove the field {{label}}",
+    "removeTitle": "Remove the “{{label}}” field?",
+    "removeBody": "It comes out of the signature, and everyone's answers to it are deleted. This can't be undone.",
+    "removeConfirm": "Remove field",
+    "removeCancel": "Keep it",
+    "actionError": "That change couldn't be saved. Try again."
+  },
+  "details": {
+    "noFields": "The company signature has no fields to fill in yet.",
+    "loading": "Loading saved details…",
+    "loadError": "These details couldn't be loaded.",
+    "save": "Save details",
+    "saving": "Saving…",
+    "saved": "Saved.",
+    "saveError": "The details couldn't be saved. Try again."
+  },
+  "mailbox": {
+    "loading": "Loading signature settings…",
+    "loadError": "Signature settings couldn't be loaded.",
+    "title": "Email signature",
+    "description": "Choose whether emails from this address end with the company signature, and whose name goes on replies an agent sends by itself.",
+    "use": "Use the company signature",
+    "noTemplate": "No company signature has been written yet.",
+    "editTemplate": "Edit the company signature",
+    "identityTitle": "When an agent replies on its own",
+    "identityDescription": "An agent may reply to emails here without anyone checking first. Choose whose details go in the signature on those replies.",
+    "identityPerson": "Sign as a person",
+    "identityAgent": "Sign as the agent",
+    "personLabel": "Whose contact details",
+    "personPlaceholder": "Choose a person",
+    "personMissing": "Choose the person whose name and details the agent's replies will carry.",
+    "personDetailsHint": "These are {{name}}'s own signature details — changing them here updates them everywhere {{name}}'s signature is used.",
+    "subtitleLabel": "Line under the agent's name",
+    "subtitleDefault": "Your AI colleague — yes, really",
+    "subtitleHint": "Keep it friendly — some people are surprised to get a reply from an AI. Leave it empty to use the suggested line.",
+    "subtitleSave": "Save line",
+    "previewTitle": "How replies will sign off",
+    "previewAgent": "An agent's reply — the replying agent's own name goes where the name is",
+    "previewPerson": "With {{name}}'s details",
+    "agentFallbackName": "[Agent's name]",
+    "saveError": "The signature settings couldn't be saved. Try again."
+  },
+  "mine": {
+    "title": "Your signature details",
+    "description": "These details appear in the company signature on emails sent in your name. Your name and email address come from your account.",
+    "formTitle": "Your details",
+    "previewTitle": "How your signature looks"
+  },
+  "compose": {
+    "toggle": "Company signature",
+    "included": "This email ends with the company signature.",
+    "excluded": "This email goes out without the company signature."
+  },
+  "preview": {
+    "empty": "Nothing to show yet — write the signature above."
+  }
+}

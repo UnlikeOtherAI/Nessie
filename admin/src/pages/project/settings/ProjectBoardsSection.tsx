@@ -142,7 +142,9 @@ export const ProjectBoardsSection = ({ canModify, projectId }: ProjectBoardsSect
       <BoardCreateDialog
         boards={boards.filter((board) => !board.archivedAt)}
         onClose={() => setCreateOpen(false)}
-        onCreated={(board) => void navigate(boardSettingsPath(projectId, board.id))}
+        // A new board opens as a board, ready for its first ticket; its
+        // settings stay one press away in the Configure menu.
+        onCreated={(board) => void navigate(boardPath(projectId, board))}
         open={createOpen}
         projectId={projectId}
       />

@@ -1,6 +1,6 @@
 import type { LucideIcon } from 'lucide-react'
 import { KNOWLEDGE_ICONS, KnowledgeGlyph } from '../knowledge-icons'
-import type { KeyboardEvent, MouseEvent, ReactNode, Ref } from 'react'
+import type { KeyboardEvent, MouseEvent, ReactNode, Ref, HTMLAttributes } from 'react'
 import { useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { KnowledgeIndexingState } from '@nessie/schemas'
@@ -71,10 +71,14 @@ export type FinderRowProps = {
    */
   gridCells?: ReactNode
   gridTemplate?: string
+  /**
+   * The row's menu gestures — right-click, Shift+F10 and a finger held on the
+   * row — as `useContextMenu` hands them out, spread onto the control. Handed
+   * in by `useFinderMenus().rowProps(row)`.
+   */
+  gestures?: HTMLAttributes<HTMLElement>
   /** Right-aligned detail beside the status glyphs, in columns view. */
   meta?: ReactNode
-  onContextMenu?: (event: MouseEvent<HTMLElement>) => void
-  contextTrigger?: RowProps['interaction']
   /** The column's key table (`useFinderKeyboard`), already bound to this row. */
   onKeyDown?: (event: KeyboardEvent<HTMLElement>) => void
   onOpen?: () => void
@@ -94,7 +98,7 @@ export type FinderRowProps = {
   /**
    * Set while this row is being renamed: the name becomes a field in place,
    * and the row stops being a control until it commits or reverts. Handed in
-   * by `useFinderMenus().rowProps(row)` together with `onContextMenu`, so a
+   * by `useFinderMenus().rowProps(row)` together with `gestures`, so a
    * column spreads one bag rather than threading two unrelated props.
    */
   rename?: FinderRowRename
@@ -248,9 +252,8 @@ export const FinderRow = ({
   kind,
   leading,
   locked = false,
+  gestures,
   meta,
-  onContextMenu,
-  contextTrigger,
   onKeyDown,
   onOpen,
   onSelect,
@@ -269,9 +272,9 @@ export const FinderRow = ({
   variant,
 }: FinderRowProps) => {
   const { t } = useTranslation('knowledgeFinder')
-  const lastPointerType = useRef<string | null>(null)
   const transferring = Boolean(transfer)
   const opensOn = openGesture ?? finderRowOpenGesture(kind, isDesktopApp())
+  const lastPointerType = useRef<string | null>(null)
   // `KnowledgePageRecord.status` also defaults to draft for uploaded files.
   // Only pages with a publish workflow can truthfully say “Draft”.
   const draftBadge = status === 'draft' && (kind === 'document' || kind === 'spreadsheet') ? (
@@ -318,7 +321,7 @@ export const FinderRow = ({
       data={{
         'data-finder-row': id,
         'data-finder-variant': variant,
-        'data-nessie-site-agent-gestures': [opensOn === 'double' ? 'double' : '', onContextMenu ? 'context' : '']
+        'data-nessie-site-agent-gestures': [opensOn === 'double' ? 'double' : '', gestures ? 'context' : '']
           .filter(Boolean).join(' '),
         ...(onSelect ? { 'data-nessie-site-agent-modifiers': 'shift control meta' } : {}),
         ...(kind ? { 'data-finder-kind': kind } : {}),
@@ -333,10 +336,10 @@ export const FinderRow = ({
       gridCells={gridCells}
       gridTemplate={gridTemplate}
       leading={leadingNode}
-      interaction={{ ...prewarm, ...contextTrigger, onPointerDown: (event) => {
+      interaction={{ onPointerDown: (event) => {
         lastPointerType.current = event.pointerType
         prewarm?.onPointerDown?.(event)
-        contextTrigger?.onPointerDown?.(event)
+        gestures?.onPointerDown?.(event)
       } }}
       onClick={(event) => {
         if (disabled) return
@@ -348,8 +351,13 @@ export const FinderRow = ({
         lastPointerType.current = null
         if (onOpen && finderClickOpens(event, opensOn, touch)) onOpen()
       }}
-      onContextMenu={onContextMenu}
-      onKeyDown={onKeyDown}
+      gestures={gestures}
+      onKeyDown={(event) => {
+        // The menu's keys first; the column's walk only when they passed.
+        gestures?.onKeyDown?.(event)
+        if (!event.defaultPrevented) onKeyDown?.(event)
+      }}
+      prewarm={prewarm}
       role="option"
       selected={selected}
       selectionStyle="pill"

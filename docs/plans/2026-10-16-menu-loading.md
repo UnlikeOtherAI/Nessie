@@ -222,6 +222,14 @@ do not claim universal zero-body database work or invent substitute titles.
 - [x] Clear refused canonical and derived display families synchronously,
   including disk snapshots while a mutation is pending; an immediate reload
   must not restore data whose refusal is already known.
+- [x] A refusal names a family no wider than what was refused (2026-10-21).
+  One agent's own reads (`['agents', <id>, 'status' | 'activity' | …]`)
+  retire that agent's subtree only; the list, `scope=all` and the menu
+  projections keep what they hold and are re-read on their own schedule. A
+  refused `/status` prewarm on one row used to retire every `['agents', …]`
+  query, which is what a tester saw as "agents disappear right after
+  loading" — the server now also answers 503 rather than 404 when its
+  authorization lookup is unavailable (PR #1416), and 503 retires nothing.
 - [x] Write no snapshot for 1,000 unrelated query events or unchanged eligible
   projections; preserve bounded renewal after the prior receipt ages.
 - [x] Test all Channels summary keys against the saved-read contract and verify
