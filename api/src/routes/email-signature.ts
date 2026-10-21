@@ -182,6 +182,9 @@ export const registerEmailSignatureRoutes = (app: FastifyInstance, deps: RouteDe
       const opened = image ? await fileService.openStream(image.attachmentId, image.organizationId) : null
       if (!image || !opened || !isSignatureImageMime(opened.attachment.mime)) return reply.code(404).send()
       reply.header('content-type', opened.attachment.mime)
+      // Mail-client image proxies (Gmail's googleusercontent among them) drop
+      // chunked images; the exact length turns the stream into a sized body.
+      reply.header('content-length', String(opened.attachment.sizeBytes))
       reply.header('x-content-type-options', 'nosniff')
       reply.header('cache-control', IMAGE_CACHE)
       void recordStorageTransferUsage(prisma, {

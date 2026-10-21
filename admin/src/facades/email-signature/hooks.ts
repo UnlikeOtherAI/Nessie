@@ -3,8 +3,10 @@ import {
   MailboxSignatureSettingsSchema,
   SignatureFieldSchema,
   SignatureOverviewSchema,
+  SignatureTemplateSchema,
   SignatureValuesSchema,
   type CreateSignatureFieldBody,
+  type SignatureOverview,
   type MailboxSignatureSettings,
   type UpdateMailboxSignatureSettingsBody,
   type UpdateSignatureFieldBody,
@@ -35,9 +37,17 @@ export const useUpdateSignatureTemplate = () => {
   const client = useApiClient()
   const cache = useQueryClient()
   return useMutation({
+    // The route answers with the saved template alone, not the overview — the
+    // first live save was refused client-side by parsing it as the overview.
     mutationFn: (bodyMarkdown: string) =>
-      client.put(`${BASE}/template`, { bodyMarkdown }, undefined, SignatureOverviewSchema),
-    onSuccess: (overview) => cache.setQueryData(emailSignatureKeys.overview, overview),
+      client.put(`${BASE}/template`, { bodyMarkdown }, undefined, SignatureTemplateSchema),
+    onSuccess: (template) => {
+      cache.setQueryData<SignatureOverview>(
+        emailSignatureKeys.overview,
+        (current) => (current ? { ...current, template } : current),
+      )
+      void cache.invalidateQueries({ queryKey: emailSignatureKeys.overview })
+    },
   })
 }
 
