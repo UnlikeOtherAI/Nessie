@@ -496,6 +496,51 @@ its removal a `delete.public` one, at organisation scope, quota-gated like any
 upload. Unsetting the variable again sends emails back to the API mirror;
 copies already made stay until the template drops their pictures.
 
+**The store's permissions are checked, not assumed.** Saving the template
+writes each copy and then fetches it back anonymously at
+`NESSIE_STORAGE_PUBLIC_ASSET_URL/<key>` — exactly as a recipient's mail app
+will. Only a copy that answers `200`, with an image type and its exact size, is
+ever linked. A store that refuses the write (`[email-signature] public copy
+failed`) or the anonymous read (`[email-signature] public copies are not
+anonymously readable`) is logged as an error and the save still succeeds:
+every picture keeps the API mirror link, which always works, and the copies
+that could not be read are removed. So a wrong bucket policy never puts a
+broken picture into an email; fix the store and save the signature again.
+
+#### On Amazon S3 instead of MinIO
+
+The code is the same — the S3 backend writes the public copy with its
+`Content-Type` and `Cache-Control` and **no ACL**, so it works with S3's
+default *Bucket owner enforced* object ownership (ACLs disabled). What differs
+is who may read `public/`, because S3 turns **Block Public Access** on for
+every new bucket and the MinIO `mc anonymous set download` line has no S3
+equivalent:
+
+- **Recommended — CloudFront with Origin Access Control.** Deploy
+  `infrastructure/aws/public-assets.yaml` with the bucket's name (and,
+  optionally, a custom hostname plus a us-east-1 ACM certificate). It adds a
+  distribution that reads the bucket as a service and a bucket-policy
+  statement letting *that distribution only* `s3:GetObject` on `public/*`. All
+  four Block Public Access settings stay on, and every key outside `public/`
+  still answers `403`. Set `NESSIE_STORAGE_PUBLIC_ASSET_URL` to the stack's
+  `PublicAssetUrl` output — the CloudFront address, **with no bucket in the
+  path** (unlike the MinIO value). `AWS::S3::BucketPolicy` replaces an existing
+  policy, so merge the statement by hand into a bucket that already has one.
+- **Alternative — a public bucket policy.** Turn off the bucket's
+  `BlockPublicPolicy` and `RestrictPublicBuckets` (and the account-level ones,
+  if set) and attach `{"Effect":"Allow","Principal":"*","Action":"s3:GetObject",
+  "Resource":"arn:aws:s3:::<bucket>/public/*"}`. The base URL is then
+  `https://<bucket>.s3.<region>.amazonaws.com`. Prefer CloudFront: this one
+  depends on account-wide settings someone else may tighten later — which the
+  read-back check would catch, but only at the next save.
+- **The application's IAM principal** needs `s3:PutObject`, `s3:GetObject` and
+  `s3:DeleteObject` on `arn:aws:s3:::<bucket>/*` (its uploads already need
+  them; a policy narrowed to other prefixes must add `public/*`). It needs no
+  `s3:PutObjectAcl` and no `s3:PutBucketPolicy`.
+- **Verify after switching:** save the company signature once, then check
+  the API log for either error above; a clean save means every copy was read
+  back anonymously and is now linked.
+
 ### Agent email (Amazon SES)
 
 Hosted agent mailboxes give each agent its own address (`support@nessie.works`).
