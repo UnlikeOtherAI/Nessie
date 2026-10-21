@@ -108,6 +108,49 @@ const inlineImage = (source: HTMLImageElement, target: HTMLImageElement, documen
   target.removeAttribute('crossorigin')
 }
 
+const waitForImage = async (image: HTMLImageElement, window: Window, signal?: AbortSignal) => {
+  const wait = (eventNames: string[], deadlineMs: number) => new Promise<void>((resolve, reject) => {
+    let timer: number | undefined
+    const cleanup = () => {
+      if (timer !== undefined) window.clearTimeout(timer)
+      for (const name of eventNames) image.removeEventListener(name, onLoad)
+      signal?.removeEventListener('abort', onAbort)
+    }
+    const finish = (error?: Error) => {
+      cleanup()
+      error ? reject(error) : resolve()
+    }
+    const onLoad = () => finish()
+    const onAbort = () => finish(abortError())
+    image.addEventListener('load', onLoad, { once: true })
+    image.addEventListener('error', onLoad, { once: true })
+    signal?.addEventListener('abort', onAbort, { once: true })
+    timer = window.setTimeout(() => finish(unsupported()), deadlineMs)
+    if (signal?.aborted) onAbort()
+  })
+
+  if (signal?.aborted) throw abortError()
+  if (!image.complete) await wait(['load', 'error'], 1_500)
+  if (signal?.aborted) throw abortError()
+  if (!image.complete || image.naturalWidth === 0) throw unsupported()
+  let timer: number | undefined
+  let abortListener: (() => void) | undefined
+  const abortPromise = new Promise<never>((_resolve, reject) => {
+    abortListener = () => reject(abortError())
+    signal?.addEventListener('abort', abortListener, { once: true })
+  })
+  const deadline = new Promise<never>((_resolve, reject) => {
+    timer = window.setTimeout(() => reject(unsupported()), 1_500)
+  })
+  try {
+    await Promise.race([image.decode(), abortPromise, deadline])
+  } finally {
+    if (timer !== undefined) window.clearTimeout(timer)
+    if (abortListener) signal?.removeEventListener('abort', abortListener)
+  }
+  if (signal?.aborted) throw abortError()
+}
+
 /** Clone only the current visible root, never the chat drawer or its scrim. */
 const cloneVisibleRoot = async (root: Element, document: Document, signal?: AbortSignal): Promise<Element> => {
   const window = document.defaultView
@@ -133,6 +176,7 @@ const cloneVisibleRoot = async (root: Element, document: Document, signal?: Abor
       target.remove()
       continue
     }
+    if (source.shadowRoot?.childNodes.length && onScreen) throw unsupported()
     if (source.matches('iframe,video,object,embed')) throw unsupported()
     if (source.matches('image')) {
       const href = source.getAttribute('href') ?? source.getAttribute('xlink:href')
@@ -153,9 +197,7 @@ const cloneVisibleRoot = async (root: Element, document: Document, signal?: Abor
     target.setAttribute('class', className)
     target.removeAttribute('style')
     if (source instanceof HTMLImageElement) {
-      if (!source.complete || source.naturalWidth === 0) {
-        try { await source.decode() } catch { throw unsupported() }
-      }
+      await waitForImage(source, window, signal)
       inlineImage(source, target as HTMLImageElement, document)
     }
     if (styleHasUnsafeResource(rendered.computed)) throw unsupported()

@@ -23,6 +23,7 @@ let hostOrigin = ''
 let frameOrigin = ''
 let bootstraps = 0
 let captureResourceRequests = 0
+let stalledImageResponse
 const frameServer = await createViteServer({ configFile: false, root, appType: 'custom',
   server: { host: '127.0.0.1', port: 0, strictPort: false, hmr: false }, logLevel: 'error' })
 frameServer.middlewares.use((request, response, next) => {
@@ -65,6 +66,11 @@ frameServer.middlewares.use((request, response, next) => {
 await frameServer.listen()
 frameOrigin = `http://127.0.0.1:${frameServer.httpServer.address().port}`
 const hostServer = createServer((request, response) => {
+  if (request.url.startsWith('/stalled.png')) {
+    stalledImageResponse = response
+    response.writeHead(200, { 'content-type': 'image/png' })
+    return
+  }
   if (request.url.startsWith('/capture-resource.png')) {
     captureResourceRequests += 1
     response.setHeader('content-type', 'image/png')
@@ -310,13 +316,27 @@ try {
     assert.ok(dialogCapture.color[2] > 150 && dialogCapture.color[0] < 100,
       'a non-body foreground root retains its viewport position')
     await page.evaluate(() => document.getElementById('screenshot-dialog')?.remove())
+    await page.evaluate(() => {
+      const image = document.createElement('img')
+      image.id = 'stalled-image'; image.src = '/stalled.png'
+      image.style.cssText = 'position:fixed;left:4px;top:4px;width:20px;height:20px'
+      document.body.append(image)
+    })
+    await page.waitForRequest((request) => request.url().includes('/stalled.png'))
+    const drawerVisibility = await page.locator('[data-nessie-assistant-panel]').evaluate((element) => element.style.visibility)
     const cancelled = await frame.evaluate(async () => {
       const controller = new AbortController()
       const pending = window.__embedFixture.transport.execute('page_screenshot', {}, controller.signal)
+      await new Promise((resolve) => setTimeout(resolve, 50))
       controller.abort()
       return pending
     })
     assert.equal(cancelled.error, 'cancelled')
+    assert.equal(await page.locator('[data-nessie-assistant-panel]').evaluate((element) => element.style.visibility),
+      drawerVisibility, 'cancelling a stalled image restores the chat drawer')
+    stalledImageResponse?.end()
+    stalledImageResponse = undefined
+    await page.evaluate(() => document.getElementById('stalled-image')?.remove())
     assert.equal(await page.evaluate(() => window.NessieSiteAgent.frame === window.__screenshotFrame), true,
       'cancelled capture preserves the assistant iframe')
     assert.equal(await frame.evaluate(() => document.activeElement?.id), 'chat-draft',
@@ -344,6 +364,20 @@ try {
     assert.equal(await frame.evaluate(() => document.activeElement?.id), 'chat-draft',
       'failed capture restores focus')
     assert.equal(await frame.locator('#chat-draft').inputValue(), 'Unsent draft stays in the existing frame')
+    await page.evaluate(() => {
+      const host = document.createElement('div'); host.id = 'open-shadow-host'
+      host.style.cssText = 'position:fixed;left:20px;top:20px;width:100px;height:40px'
+      host.attachShadow({ mode: 'open' }).innerHTML = '<span>OPEN_SHADOW_SENTINEL</span>'
+      document.body.append(host)
+    })
+    const openShadow = await frame.evaluate(() => window.__embedFixture.transport.execute('page_screenshot', {}))
+    assert.deepEqual(openShadow, { status: 'unsupported', error: 'screenshot_unsupported_content' },
+      'visible open shadow content fails closed instead of disappearing from the image')
+    assert.equal(await page.evaluate(() => window.NessieSiteAgent.frame === window.__screenshotFrame), true,
+      'unsupported shadow content preserves the assistant iframe')
+    assert.equal(await frame.evaluate(() => document.activeElement?.id), 'chat-draft',
+      'unsupported shadow content restores focus')
+    await page.evaluate(() => document.getElementById('open-shadow-host')?.remove())
     await page.evaluate(() => {
       document.querySelectorAll('canvas').forEach((canvas) => canvas.remove())
       document.getElementById('taint-image')?.remove()
@@ -519,6 +553,7 @@ try {
     note: 'Real MessageChannel and synthetic host/auth controls; no live sign-in, model inference, or billing.' }, null, 2))
   console.log('Built standalone SDK: two origins, real ports, current-page actions, fences, privacy and disposal passed.')
 } finally {
+  stalledImageResponse?.end()
   await browser?.close()
   await frameServer.close()
   await new Promise((resolve) => hostServer.close(resolve))
