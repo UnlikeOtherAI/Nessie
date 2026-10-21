@@ -62,7 +62,9 @@ try {
         await touch.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [point] })
         await page.waitForTimeout(800)
         console.log('Archive long press', await page.evaluate(() => window.archiveTouchEvents),
-          'menus', await page.locator('[role="menu"]').count())
+          'menus', await page.locator('[role="menu"]').count(),
+          'visible', await page.locator('[role="menu"]:visible').count(),
+          'items', await page.locator('[role="menuitem"]').allTextContents())
         await page.getByRole('menuitem', { name: 'Unarchive' }).waitFor()
         await touch.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
         await page.keyboard.press('Escape')
