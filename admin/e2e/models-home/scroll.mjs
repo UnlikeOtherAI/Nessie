@@ -18,8 +18,10 @@ try {
   const errors = []
   page.on('pageerror', (error) => errors.push(String(error)))
   await page.goto(`${ADMIN_URL}/e2e/models-home/index.html?state=some&help=0&globalRail=1`, { timeout: 120_000 })
+  await page.waitForTimeout(2000)
+  if (errors.length) throw new Error(`AI models fixture failed: ${errors.join('; ')}`)
   const body = page.locator('.admin-page-body')
-  await body.getByText('Deep work', { exact: false }).first().waitFor({ timeout: 60_000 })
+  await body.waitFor({ timeout: 60_000 })
   const before = await body.evaluate((element) => ({ height: element.clientHeight, content: element.scrollHeight }))
   const cdp = await context.newCDPSession(page)
   await cdp.send('Input.synthesizeScrollGesture', {
