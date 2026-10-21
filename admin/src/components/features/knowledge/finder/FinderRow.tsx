@@ -211,7 +211,6 @@ const IndexingGlyph = ({
 
 const UploadLine = ({ upload }: { upload: FinderRowUpload }) => {
   const { t } = useTranslation('knowledgeFinder')
-  const lastPointerType = useRef<string | null>(null)
   return upload.error ? (
     <span className="text-xs text-[color:var(--danger-text)]">{upload.error}</span>
   ) : (
@@ -270,6 +269,7 @@ export const FinderRow = ({
   variant,
 }: FinderRowProps) => {
   const { t } = useTranslation('knowledgeFinder')
+  const lastPointerType = useRef<string | null>(null)
   const transferring = Boolean(transfer)
   const opensOn = openGesture ?? finderRowOpenGesture(kind, isDesktopApp())
   // `KnowledgePageRecord.status` also defaults to draft for uploaded files.
