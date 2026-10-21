@@ -31,7 +31,9 @@ const coverageInventory = () => {
     const role = explicitRole || (element instanceof HTMLAnchorElement ? 'link'
       : element instanceof HTMLButtonElement || element.tagName === 'SUMMARY' ? 'button'
         : element instanceof HTMLSelectElement ? 'combobox' : element instanceof HTMLTextAreaElement ? 'textbox'
-            : element instanceof HTMLInputElement ? (inputRole[element.type] ?? (element.type === 'search' ? 'searchbox' : 'textbox'))
+            // The SDK assigns ordinary <input type="search"> the implicit
+            // textbox role; searchbox is reserved for an explicit ARIA role.
+            : element instanceof HTMLInputElement ? (inputRole[element.type] ?? 'textbox')
             : element.hasAttribute('tabindex') && element.tabIndex >= 0 ? 'control' : '')
     if (!role) continue
     if (element instanceof HTMLInputElement && element.type === 'file') { excluded.fileInputs += 1; continue }
