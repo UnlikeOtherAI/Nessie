@@ -99,17 +99,55 @@ try {
     assert.equal((await execute('page_tool_execute', { ref: fresh.value.capabilities.find(({ name }) => name === 'record_patch').ref,
       capabilityFingerprint: fresh.value.capabilityFingerprint, arguments: { name: 'Native edited item' } })).status, 'dispatched')
     assert.equal(await page.evaluate(() => window.capabilitiesFixture.getNativeCalls()), 1)
+    const assistantLease = await inspect()
+    await page.evaluate(() => window.capabilitiesFixture.beforeMutation('assistant'))
+    assert.equal((await execute('page_tool_execute', {
+      ref: assistantLease.value.capabilities.find(({ name }) => name === 'record_patch').ref,
+      capabilityFingerprint: assistantLease.value.capabilityFingerprint, arguments: { name: 'Assistant did not stale action' },
+    })).status, 'dispatched')
+    const businessLease = await inspect()
+    await page.evaluate(() => window.capabilitiesFixture.beforeMutation('business'))
+    assert.equal((await execute('page_tool_execute', {
+      ref: businessLease.value.capabilities.find(({ name }) => name === 'record_patch').ref,
+      capabilityFingerprint: businessLease.value.capabilityFingerprint, arguments: { name: 'Must not change' },
+    })).status, 'failed')
+    assert.equal(await page.evaluate(() => window.capabilitiesFixture.getNativeCalls()), 2)
     assert.ok((await page.evaluate(() => window.capabilitiesFixture.nativeNames())).some((name) => name.includes('canvas_selection')))
     assert.equal((await page.evaluate(() => window.capabilitiesFixture.executePublished())).status, 'dispatched')
     assert.equal(await page.evaluate(() => window.capabilitiesFixture.getLocalCalls()), 1)
+    await page.evaluate(() => window.capabilitiesFixture.duplicateOwners())
+    const repeated = await inspect()
+    const dashboards = repeated.value.capabilities.filter(({ name }) => name === 'dashboard_inspect')
+    assert.equal(repeated.value.capabilityStatus, 'ready')
+    assert.equal(dashboards.length, 2, 'The hidden third owner is excluded')
+    assert.notEqual(dashboards[0].scope.ref, dashboards[1].scope.ref)
+    for (const owner of [0, 1]) {
+      const snapshot = await inspect()
+      const tool = snapshot.value.capabilities.find((item) => item.name === 'dashboard_inspect' && item.scope.name === `Canvas owner ${owner}`)
+      const result = await execute('page_tool_execute', { ref: tool.ref,
+        capabilityFingerprint: snapshot.value.capabilityFingerprint, arguments: {} })
+      assert.equal(result.status, 'dispatched'); assert.equal(result.value.owner, owner)
+    }
     const oldLocal = await inspect()
     await page.evaluate(() => window.capabilitiesFixture.removeLocal())
     assert.equal((await execute('page_tool_execute', { ref: oldLocal.value.capabilities.find(({ name }) => name === 'canvas_selection').ref,
       capabilityFingerprint: oldLocal.value.capabilityFingerprint, arguments: {} })).status, 'failed')
     await page.screenshot({ path: resolve(evidence, `list-after-roundtrip-${width}.png`) })
+    await page.evaluate(() => window.capabilitiesFixture.longPage())
+    const longTop = await inspect()
+    assert.equal(longTop.value.capabilityStatus, 'truncated')
+    assert.ok(!longTop.value.controls.some(({ name }) => name === 'Distinct footer action'))
+    for (let index = 0; index < 6; index++) {
+      assert.equal((await execute('page_scroll', { direction: 'down', amount: 2000 })).status, 'dispatched')
+      await page.waitForTimeout(20)
+    }
+    await click('Distinct footer action')
+    assert.equal(await page.locator('main').getAttribute('data-footer-used'), 'true')
+    await page.screenshot({ path: resolve(evidence, `long-list-footer-${width}.png`) })
     receipts.push({ width, nativeAvailable: await page.evaluate(() => window.capabilitiesFixture.nativeAvailable),
       listDetailEditList: true, inputTypes: 8, richDraftPrivate: true, nativeSchemaChange: true, staleExecutionRefused: true,
-      semanticNativePublication: true, errors })
+      semanticNativePublication: true, repeatedScopes: true, assistantLeaseRetained: true, businessMutationRefused: true,
+      longListFooterReachedByPageScroll: true, errors })
     await page.evaluate(() => window.capabilitiesFixture.dispose())
     assert.deepEqual(errors, [])
     await page.close()
