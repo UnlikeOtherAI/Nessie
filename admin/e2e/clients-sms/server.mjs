@@ -15,6 +15,7 @@ export const startSmsMockServer = async ({ port, publicOrigin }) => {
   let telephoneSenderReady = false
   let telephone = null
   const telephoneCalls = []
+  const voiceCalls = []
   const server = http.createServer(async (req, res) => {
     const url = new URL(req.url, 'http://localhost')
     const path = url.pathname
@@ -55,6 +56,7 @@ export const startSmsMockServer = async ({ port, publicOrigin }) => {
           sms.reset(body.scenario); clients = createClientsFixture(sms)
           telephoneReview = false; telephoneSenderReady = false; telephone = null
           telephoneCalls.length = 0
+          voiceCalls.length = 0
           Object.assign(initialSession, { teamId, role: 'owner', superAdmin: false })
           for (const value of sessions.values()) Object.assign(value, initialSession)
         }
@@ -154,6 +156,22 @@ export const startSmsMockServer = async ({ port, publicOrigin }) => {
           return json(profile())
         }
         throw Object.assign(new Error('Telephone action unavailable.'), { status: 409 })
+      }
+      if (path === '/api/voice/telephone/calls') {
+        if (req.method === 'GET') return json({ calls: voiceCalls })
+        if (req.method === 'POST') {
+          const source = sms.state.numbers.find((number) => number.id === body.numberId)
+          if (!source?.voiceAllowed) throw Object.assign(new Error('Calls are off.'), { status: 409 })
+          const existing = voiceCalls.find((call) => call.idempotencyKey === body.idempotencyKey)
+          if (existing) return json({ id: existing.id, state: existing.status })
+          const call = { id: crypto.randomUUID(), idempotencyKey: body.idempotencyKey,
+            direction: 'outbound', fromNumber: source.number, toNumber: body.to,
+            status: 'ringing', billingState: 'reserved', dispatchState: 'accepted',
+            createdAt: new Date().toISOString(), answeredAt: null, endedAt: null,
+            agentId: source.voiceAgentId }
+          voiceCalls.unshift(call)
+          return json({ id: call.id, state: call.status })
+        }
       }
       if (path.startsWith('/api/sms/endpoints/') && path.endsWith('/inbox-access') && req.method === 'POST') {
         return json({ id: sms.state.numbers[0].id })

@@ -10,6 +10,12 @@ selector backed by authenticated Ledger discovery. The selection is stored in
 Gemini and Inception as unavailable, and the UI cannot select them. This is
 configuration only: it does not establish a connected live call, and the
 runtime must still enforce prepaid admission before starting media.
+The selected-team number detail is the Calls doorway. Its list shows the
+number's current and past call states, and managers can enter a domestic
+destination once a call responder is selected. A call request uses one
+idempotency key; after an uncertain response, the UI tells the manager to
+check the list before trying again. Call controls and transfer remain separate
+runtime work.
 
 Implemented foundations on the integration branch: independent Twilio voice
 capability parsing in number inventory, a claim-before-effect voice tool receipt,

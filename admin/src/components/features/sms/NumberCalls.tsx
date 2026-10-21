@@ -1,0 +1,69 @@
+import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
+import type { SmsNumber } from '../../../facades/sms/contracts'
+import { useStartTelephoneCall, useTelephoneCalls } from '../../../facades/voice/telephone-calls'
+import { formErrorMessage } from '../../../facades/forms/form-errors'
+import { DataTable } from '../../shared/DataTable'
+import { FormField } from '../../shared/FormField'
+import { Input } from '../../shared/FormControls'
+import { Section } from '../../shared/PageBody'
+
+const E164 = /^\+[1-9][0-9]{6,14}$/
+
+/** A number's Calls doorway: current state and one explicit domestic dial action. */
+export const NumberCalls = ({ number }: { number: SmsNumber }) => {
+  const { t, i18n } = useTranslation('sms')
+  const calls = useTelephoneCalls(number.canManage)
+  const start = useStartTelephoneCall()
+  const [destination, setDestination] = useState('')
+  const [idempotencyKey, setIdempotencyKey] = useState(() => crypto.randomUUID())
+  const forNumber = calls.data?.calls.filter(call => call.fromNumber === number.number
+    || call.toNumber === number.number) ?? []
+  const date = (value: string) => new Intl.DateTimeFormat(i18n.resolvedLanguage || 'en-GB', {
+    dateStyle: 'medium', timeStyle: 'short',
+  }).format(new Date(value))
+  const status = (value: string) => {
+    const known = ['queued', 'initiated', 'ringing', 'in-progress', 'completed',
+      'failed', 'busy', 'no-answer', 'canceled']
+    return known.includes(value) ? t(`callStatus.${value}`) : value
+  }
+  return <Section title={t('callsTitle')}>
+    {number.canManage && number.voiceAllowed ? (
+      <form className="flex flex-wrap items-end gap-3" onSubmit={(event) => {
+        event.preventDefault()
+        const to = destination.trim()
+        if (!E164.test(to)) return
+        start.mutate({ numberId: number.id, to, idempotencyKey }, {
+          onSuccess: () => { setDestination(''); setIdempotencyKey(crypto.randomUUID()) },
+        })
+      }}>
+        <FormField id="number-call-to" label={t('callDestination')}>
+          <Input autoComplete="tel" onChange={(event) => setDestination(event.target.value)}
+            placeholder="+44…" type="tel" value={destination} />
+        </FormField>
+        <button className="admin-button admin-button-primary" disabled={!E164.test(destination.trim())
+          || start.isPending} type="submit">{t('placeCall')}</button>
+      </form>
+    ) : null}
+    {number.canManage && number.voiceAllowed ? <p className="text-xs text-[color:var(--tx3)]">
+      {t('domesticCallsOnly')}
+    </p> : null}
+    {start.isError ? <p role="alert" className="text-sm text-[color:var(--danger-text)]">
+      {formErrorMessage(start.error, t('callStartFailed'))}
+    </p> : null}
+    {calls.isError ? <p role="alert" className="text-sm text-[color:var(--danger-text)]">
+      {t('callsLoadFailed')}
+    </p> : <DataTable label={t('callsTitle')} expandable={false} layout="fixed"
+      loading={calls.isPending} rows={forNumber} rowKey={call => call.id}
+      empty={t('noCalls')} columns={[
+        { key: 'number', header: t('callOtherNumber'), render: call => <div>
+          <p>{call.direction === 'inbound' ? call.fromNumber : call.toNumber}</p>
+          <p className="text-xs text-[color:var(--tx3)] sm:hidden">{status(call.status)}</p>
+        </div> },
+        { key: 'status', header: t('callState'), secondary: true,
+          render: call => status(call.status) },
+        { key: 'time', header: t('callTime'), secondary: true,
+          render: call => date(call.createdAt) },
+      ]} />}
+  </Section>
+}

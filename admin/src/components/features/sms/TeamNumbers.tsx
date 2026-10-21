@@ -13,6 +13,7 @@ import { NumberDestination } from './NumberDestination'
 import { SmsAvailability } from './SmsAvailability'
 import { NumberScopePill } from './NumberScopePill'
 import { NumberOwner } from './NumberOwner'
+import { NumberCalls } from './NumberCalls'
 
 const TeamNumberList = ({ teamId }: { teamId: string }) => {
   const { t } = useTranslation('sms')
@@ -65,6 +66,7 @@ export const SelectedTeamNumber = ({ teamId, numberId }: { teamId: string; numbe
     </Section>
     {number.canManage && <NumberOwner number={number} />}
     <NumberDestination key={number.id} number={number} />
+    {number.canManage && <NumberCalls number={number} />}
     {number.canManage && number.teamId && <TeamNumberPrepaid key={number.id + '-prepaid'} number={number} />}
   </>}</SmsQuery>
 }
