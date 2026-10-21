@@ -51,7 +51,8 @@ runDatabaseTest('a design assignment opens in the requester’s home in the dele
   const homeB = await homeIn(teamB.teamId)
   assert.equal(homeA.agentId, homeB.agentId, 'one Agent Designer, a home per team')
   const lead = await prisma.agent.create({
-    data: { name: 'Lead', organizationId: organization.id, role: 'assistant', visibility: 'team' },
+    data: { name: 'Lead', organizationId: organization.id, role: 'assistant', systemManaged: true,
+      systemSlug: 'delivery-manager', visibility: 'team' },
   })
 
   const assign = async (teamId: string, projectId: string) => {
@@ -66,7 +67,7 @@ runDatabaseTest('a design assignment opens in the requester’s home in the dele
     const parent = await prisma.run.create({ data: { agentId: lead.id, threadId: origin.id } })
     const job = await prisma.outcomeJob.create({ data: {
       organizationId: organization.id, requesterUserId: person.id, originThreadId: origin.id,
-      rootRunId: parent.id, leadAgentId: homeA.agentId,
+      rootRunId: parent.id, leadAgentId: lead.id,
       title: 'Operating design', outcome: 'A bounded operating design',
     } })
     const record = await prisma.agentDelegation.create({
