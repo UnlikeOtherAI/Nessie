@@ -54,13 +54,33 @@ const inspectSiteAgent = async (page) => {
 }
 const assertSiteAgentCoverage = async (page, label, expected) => {
   await inspectSiteAgent(page)
-  await page.waitForFunction((target) => {
-    const controls = window.__siteAgentClientsFixture.coverageInventory().supported
-    return target
-      ? controls.some((control) => (!target.role || control.role === target.role)
-        && control.name === target.name && (!target.operation || control.operations.includes(target.operation)))
-      : controls.length > 0
-  }, expected ?? null, { timeout: 25_000 })
+  try {
+    await page.waitForFunction((target) => {
+      const controls = window.__siteAgentClientsFixture.coverageInventory().supported
+      return target
+        ? controls.some((control) => (!target.role || control.role === target.role)
+          && control.name === target.name && (!target.operation || control.operations.includes(target.operation)))
+        : controls.length > 0
+    }, expected ?? null, { timeout: 25_000 })
+  } catch (error) {
+    // Report the live inventory at the failed gate too; the strict exact-name
+    // check below must not hide whether the control was absent or differently named.
+    const receipt = await inspectSiteAgent(page).catch((inspectionError) => ({
+      snapshot: { status: 'unavailable', error: String(inspectionError) }, inventory: { supported: [] },
+    }))
+    const diagnostic = {
+      label,
+      expected,
+      status: receipt.snapshot?.status,
+      inspectionError: receipt.snapshot?.error,
+      supported: receipt.inventory?.supported?.slice(0, 80).map(({ role, name, operations }) => ({
+        role, name: String(name).slice(0, 160), operations,
+      })),
+      omittedSupported: Math.max(0, (receipt.inventory?.supported?.length ?? 0) - 80),
+    }
+    console.error(`WebMCP readiness diagnostic: ${JSON.stringify(diagnostic)}`)
+    throw error
+  }
   const { snapshot, inventory } = await inspectSiteAgent(page)
   let coverage
   try {
@@ -364,7 +384,8 @@ const run = async () => {
     await assertSiteAgentCoverage(page, 'conversation-composer-editing')
     await siteAgentClick(page, 'Saved replies')
     await assertSiteAgentCoverage(page, 'saved-reply-picker')
-    await siteAgentClick(page, 'Launch update')
+    // The picker button's accessible name includes its visible summary span.
+    await siteAgentClick(page, 'Launch update A reviewed reply about launch dates.')
     await page.waitForFunction(() => document.querySelector('textarea[aria-label="Reply"]')?.value
       .includes('We will share the launch date when it is confirmed.'))
     assert((await page.getByRole('textbox', { name: 'Reply' }).inputValue())
