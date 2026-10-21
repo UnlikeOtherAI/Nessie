@@ -17,18 +17,19 @@ test('archive extensions and standalone gzip', async () => {
   assert.equal(result.files.get('notes.txt')?.toString(), 'hello')
 })
 
-const hasBsdtar = (() => {
-  try { execFileSync('bsdtar', ['--version']); return true } catch { return false }
+const archiveCommand = process.platform === 'win32' ? 'tar' : 'bsdtar'
+const hasLibarchive = (() => {
+  try { return execFileSync(archiveCommand, ['--version']).toString().includes('bsdtar') } catch { return false }
 })()
 
-test('ZIP and TAR list and extract nested files', { skip: !hasBsdtar }, async () => {
+test('ZIP and TAR list and extract nested files', { skip: !hasLibarchive }, async () => {
   const dir = await mkdtemp(join(tmpdir(), 'nessie-archive-test-'))
   try {
     await mkdir(join(dir, 'nested'))
     await writeFile(join(dir, 'nested', 'hello.txt'), 'hello')
     for (const format of ['zip', 'tar']) {
       const archive = join(dir, `sample.${format}`)
-      execFileSync('bsdtar', ['-cf', archive, '--format', format === 'zip' ? 'zip' : 'ustar',
+      execFileSync(archiveCommand, ['-cf', archive, '--format', format === 'zip' ? 'zip' : 'ustar',
         '-C', dir, 'nested'])
       const bytes = await readFile(archive)
       const listing = await readArchive(`sample.${format}`, bytes)
@@ -41,13 +42,13 @@ test('ZIP and TAR list and extract nested files', { skip: !hasBsdtar }, async ()
   }
 })
 
-test('archive links cannot become document files', { skip: !hasBsdtar }, async () => {
+test('archive links cannot become document files', { skip: !hasLibarchive }, async () => {
   const dir = await mkdtemp(join(tmpdir(), 'nessie-archive-link-test-'))
   try {
     await writeFile(join(dir, 'target.txt'), 'text')
     await symlink('target.txt', join(dir, 'link.txt'))
     const archive = join(dir, 'links.tar')
-    execFileSync('bsdtar', ['-cf', archive, '-C', dir, 'link.txt'])
+    execFileSync(archiveCommand, ['-cf', archive, '-C', dir, 'link.txt'])
     await assert.rejects(readArchive('links.tar', await readFile(archive)))
   } finally {
     await rm(dir, { recursive: true, force: true })

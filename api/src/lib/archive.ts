@@ -6,6 +6,7 @@ import { promisify } from 'node:util'
 import { gunzipSync } from 'node:zlib'
 
 const run = promisify(execFile)
+const archiveCommand = process.platform === 'win32' ? 'tar' : 'bsdtar'
 export const ARCHIVE_MAX_BYTES = 64 * 1024 * 1024
 const MAX_ENTRIES = 1000
 const MAX_FILE_BYTES = 64 * 1024 * 1024
@@ -60,8 +61,8 @@ const withArchiveFile = async <T>(bytes: Buffer, task: (path: string) => Promise
 const listContainer = async (path: string): Promise<ArchiveEntry[]> => {
   const options = { encoding: 'utf8' as const, maxBuffer: 4 * 1024 * 1024, timeout: 30_000 }
   const [names, verbose] = await Promise.all([
-    run('bsdtar', ['-tf', path], options),
-    run('bsdtar', ['-tvf', path], options),
+    run(archiveCommand, ['-tf', path], options),
+    run(archiveCommand, ['-tvf', path], options),
   ])
   const paths = names.stdout.trimEnd().split('\n')
   const details = verbose.stdout.trimEnd().split('\n')
@@ -120,7 +121,7 @@ export const readArchive = async (
     if (includeFiles) {
       for (const entry of entries) {
         if (entry.isDirectory) continue
-        const { stdout } = await run('bsdtar', ['-xOf', path, '--', entry.name], {
+        const { stdout } = await run(archiveCommand, ['-xOf', path, '--', entry.name], {
           encoding: 'buffer', maxBuffer: MAX_FILE_BYTES + 1, timeout: 30_000,
         })
         if (stdout.length !== entry.size) throw new Error('Archive entry size changed')
