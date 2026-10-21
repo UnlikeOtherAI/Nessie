@@ -44,6 +44,8 @@ export const buildContext = (
     ledgerIdentity: null,
     prisma: {
       organization: { findUnique: async () => ({ externalOrgId: null }) },
+      user: { findUnique: async () => ({ uoaSub: null }) },
+      team: { findFirst: async () => ({ externalOrgId: null, externalTeamId: null, systemManaged: false }) },
       organizationMember: {
         // `findUnique` resolves the acting member; `findFirst` is the
         // active-membership check the owner stamp runs before creating an agent.
