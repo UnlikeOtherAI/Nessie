@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto'
 import type { Prisma, PrismaClient } from '@prisma/client'
 import { writeAuditEntryInTransaction } from '@nessie/db'
+import { QuotaExceededError, type FileService, type LedgerAttribution } from '@nessie/runtime'
 import {
   SIGNATURE_BUILTIN_FIELD_KEYS,
   signatureFieldKeyFromLabel,
@@ -8,6 +9,8 @@ import {
   type SignatureOverview,
   type SignatureValues,
 } from '@nessie/schemas'
+
+import { signaturePublicObjectKey } from './email-signature.js'
 
 /**
  * The company signature's template, merge fields and each person's values
@@ -81,12 +84,16 @@ export const readSignatureOverview = async (
  * Save the template and publish exactly the pictures it shows. Saving is the
  * admin's deliberate act of making them public: a picture the saved template
  * no longer names loses its public address in the same transaction. The route
- * passes only attachments the saving admin may open and that are pictures.
+ * passes only attachments the saving admin may open and that are pictures, and
+ * `publicKeys` for those it has already copied to the store's `public/`
+ * prefix; a kept picture absent from it keeps the key it had. Removing the
+ * public copies of pictures dropped here is the caller's step after commit.
  */
 export const saveSignatureTemplate = async (
   prisma: PrismaClient,
   writer: Writer,
-  input: { bodyMarkdown: string; publishedAttachmentIds: readonly string[] },
+  input: { bodyMarkdown: string; publishedAttachmentIds: readonly string[]
+    publicKeys?: ReadonlyMap<string, string> },
 ): Promise<SignatureOverview['template']> => {
   await ensureSignatureSeed(prisma, writer.organizationId)
   return prisma.$transaction(async (tx) => {
@@ -97,6 +104,10 @@ export const saveSignatureTemplate = async (
       attachmentId: { notIn: keep } } })
     if (keep.length) await tx.emailSignatureImage.createMany({ skipDuplicates: true,
       data: keep.map((attachmentId) => ({ attachmentId, organizationId: writer.organizationId })) })
+    for (const [attachmentId, publicKey] of input.publicKeys ?? []) {
+      if (keep.includes(attachmentId)) await tx.emailSignatureImage.updateMany({
+        where: { organizationId: writer.organizationId, attachmentId }, data: { publicKey } })
+    }
     await audit(tx, writer, 'email.signature.template.updated', 'email_signature_template', writer.organizationId,
       { length: input.bodyMarkdown.length, publishedImages: keep.length })
     return { bodyMarkdown: saved.bodyMarkdown, updatedAt: saved.updatedAt.toISOString() }
@@ -193,4 +204,84 @@ export const writeSignatureValues = async (
       { keys: data.map((row) => fields.find((field) => field.id === row.fieldId)!.key) })
   })
   return readSignatureValues(prisma, { organizationId: writer.organizationId, userId: input.userId })
+}
+
+/**
+ * The public copies of a template's pictures in the object store
+ * (docs/standards/email-signatures.md → "Pictures"). When the deployment
+ * publishes them (`storage.publicAssetUrl`), saving the template copies every
+ * picture it shows to `public/email-signature/<org>/<attachment>.<ext>` before
+ * the save, and removes the copies of pictures it no longer shows after the
+ * save commits. Every picture is published, not only those over the inline
+ * limit: a small one still goes out as a link when an email's inline budget is
+ * spent, and that link must work too.
+ */
+
+type PublicFiles = Pick<FileService, 'publishPublicObject' | 'unpublishPublicObject'>
+
+export class SignaturePublicImageError extends Error {
+  constructor(readonly attachmentIds: string[], readonly quotaExceeded: boolean) {
+    super('A signature picture could not be published.')
+    this.name = 'SignaturePublicImageError'
+  }
+}
+
+/** The public keys this organisation's published pictures hold now. */
+export const readSignaturePublicKeys = async (db: Db, organizationId: string): Promise<string[]> =>
+  (await db.emailSignatureImage.findMany({ where: { organizationId, publicKey: { not: null } },
+    select: { publicKey: true } })).flatMap((row) => row.publicKey ? [row.publicKey] : [])
+
+/**
+ * Copy each picture to its public key. All or nothing: when any copy fails,
+ * the copies this call made that no picture held before are removed again and
+ * `SignaturePublicImageError` names the pictures that failed.
+ */
+export const publishSignaturePublicImages = async (
+  files: PublicFiles,
+  input: { organizationId: string; attachments: readonly { id: string; mime: string }[]
+    attribution: LedgerAttribution; previousKeys: readonly string[] },
+): Promise<Map<string, string>> => {
+  const published = new Map<string, string>()
+  const failed: string[] = []
+  let quotaExceeded = false
+  for (const attachment of input.attachments) {
+    const key = signaturePublicObjectKey(input.organizationId, attachment.id, attachment.mime)
+    try {
+      const copied = key && await files.publishPublicObject(attachment.id, input.organizationId, key,
+        input.attribution)
+      if (copied) published.set(attachment.id.toLowerCase(), copied.publicKey)
+      else failed.push(attachment.id)
+    } catch (error) {
+      quotaExceeded ||= error instanceof QuotaExceededError
+      failed.push(attachment.id)
+    }
+  }
+  if (!failed.length) return published
+  for (const key of published.values()) {
+    if (!input.previousKeys.includes(key)) {
+      await files.unpublishPublicObject(key, input.organizationId, input.attribution).catch(() => undefined)
+    }
+  }
+  throw new SignaturePublicImageError(failed, quotaExceeded)
+}
+
+/**
+ * After the save commits: remove every public copy that was held before and no
+ * published picture holds now. A failure is reported, never thrown — the save
+ * stands, and the object is only an unreferenced copy.
+ */
+export const unpublishStaleSignaturePublicImages = async (
+  db: Db,
+  files: PublicFiles,
+  input: { organizationId: string; previousKeys: readonly string[]; attribution: LedgerAttribution
+    onError: (publicKey: string, error: unknown) => void },
+): Promise<string[]> => {
+  if (!input.previousKeys.length) return []
+  const current = new Set(await readSignaturePublicKeys(db, input.organizationId))
+  const stale = [...new Set(input.previousKeys)].filter((key) => !current.has(key))
+  for (const key of stale) {
+    await files.unpublishPublicObject(key, input.organizationId, input.attribution)
+      .catch((error: unknown) => input.onError(key, error))
+  }
+  return stale
 }
