@@ -14,6 +14,24 @@ type SidebarRowMenuProps = {
 }
 
 /**
+ * The same "⋯", for a row whose menu the host draws itself (the Finder's
+ * context menu, which a tree row shares with a column row): the press hands
+ * the button over so the host anchors its menu on it.
+ */
+export const SidebarRowMenuTrigger = ({ label, onOpen }: { label: string; onOpen: (button: HTMLElement) => void }) => (
+  <button
+    aria-haspopup="menu"
+    aria-label={label}
+    className="sidebar-menu-control sidebar-menu-more"
+    data-menu-part="menu"
+    onClick={(event) => onOpen(event.currentTarget)}
+    type="button"
+  >
+    <Icon name="ellipsis" size="md" />
+  </button>
+)
+
+/**
  * A row's "⋯": the admin's one anchored overlay, so it has Escape, outside
  * press, a flip near the window's edge and, on a phone, Back, without this
  * file writing any of them. Which row's menu is open is the menu's to know —

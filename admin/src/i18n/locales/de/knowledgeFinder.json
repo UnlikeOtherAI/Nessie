@@ -278,6 +278,7 @@
   "couldNotStartIndexing": "Die Indizierung konnte nicht gestartet werden",
   "couldNotRenameThat": "Das konnte nicht umbenannt werden",
   "actions": "Aktionen",
+  "rowActions": "Aktionen für {{name}}",
   "couldNotDeleteThat": "Das konnte nicht gelöscht werden",
   "selectDocumentHint": "Wählen Sie ein Dokument aus der Baumansicht aus, um es hier zu lesen.",
   "moveHere": "Hierher verschieben",

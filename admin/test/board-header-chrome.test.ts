@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import test from 'node:test'
 import { fileURLToPath } from 'node:url'
+import { catalogText } from './support/localization-assertions.js'
 
 const source = (path: string): string => readFileSync(
   fileURLToPath(new URL(`../src/${path}`, import.meta.url)),
@@ -67,6 +68,26 @@ test('Configure carries the view, the archived toggle and Members', () => {
   // Board administration keeps its doorways, still only for somebody whose
   // click the server would not refuse.
   assert.match(view, /\.\.\.\(canAdminister/)
+})
+
+test('Archive all done sits directly under Show archived, as one group, and says what it does', () => {
+  // Jakub, 2026-10-21: the archive rows were at the foot of Configure and
+  // Show archived near the top, so the pair that is one idea — tuck done
+  // work away, see it again — read as two unrelated settings. The rows are
+  // spread straight after the switch, then the separator, then Members.
+  assert.match(view, new RegExp([
+    "id: 'show-archived',[\\s\\S]*?title: t\\('boardView\\.showArchivedHelp'\\),\\s*\\},",
+    '\\s*\\.\\.\\.archiveItems,',
+    "\\s*\\{ id: 'archive-separator', kind: 'separator' \\} as const,",
+    '\\s*\\.\\.\\.\\(project',
+  ].join('')))
+  // A ticket archived this way keeps its Done status; the help says so, so
+  // nobody reads "Archive" as "delete".
+  assert.match(view, /title: t\('board\.archiveDoneHelp'\)/)
+  assert.equal(
+    catalogText('projects', 'board.archiveDoneHelp'),
+    'Moves finished tickets out of Done; they stay done and come back with Show archived',
+  )
 })
 
 test('the board tab draws no toolbar of its own any more', () => {

@@ -110,6 +110,17 @@ On `single` there is no status bar; the tray is a bottom `Sheet size="sm"`
 opened from a header action "Uploads ({k})" that appears while the queue is
 non-empty, and the same summary toast (`OverlayCard`) fires on completion.
 
+**Readable progress (2026-10-21).** The tester's note was "the upload
+progress bar is far too small, somewhere at the bottom". What changed, in
+the one tray: the summary bar is drawn on every width (it used to hide below
+`sm`) and is 8 px tall, 64–160 px wide by breakpoint; the per-file rows open
+by themselves while anything is uploading (the chevron still closes them)
+and each row's bar takes a third of the row, 8 px tall, with the percentage
+beside it; the rows' band may grow to 40vh on a phone. On `single` the strip
+sits directly under the header rather than at the foot of the screen — the
+foot of a phone is below the fold or behind the keyboard — and the rows hang
+off it (`.finder-status-bar-top`).
+
 ## 3. The row while it happens
 
 Every entry gets a **placeholder row** in its target column the moment it

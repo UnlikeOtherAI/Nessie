@@ -1,6 +1,7 @@
 import type {
   DragEventHandler,
   FocusEventHandler,
+  HTMLAttributes,
   KeyboardEventHandler,
   MouseEventHandler,
   PointerEventHandler,
@@ -112,6 +113,12 @@ export type RowProps = {
   dropTarget?: boolean
   /** The rendered control, for roving focus and for anchoring a menu. */
   elementRef?: Ref<HTMLButtonElement>
+  /**
+   * A context menu's gesture set (`useContextMenu().triggerProps`) — the
+   * right-click, keyboard and long-press handlers, spread as one. The row's
+   * own `onContextMenu`/`onKeyDown`, when given, take precedence.
+   */
+  gestures?: HTMLAttributes<HTMLElement>
   onContextMenu?: MouseEventHandler<HTMLElement>
   onDoubleClick?: MouseEventHandler<HTMLElement>
   onKeyDown?: KeyboardEventHandler<HTMLElement>
@@ -209,6 +216,7 @@ export const Row = ({
   dragging,
   dropTarget,
   elementRef,
+  gestures,
   gridCells,
   gridTemplate,
   href,
@@ -299,11 +307,12 @@ export const Row = ({
     'data-dragging': dragging ? 'true' : undefined,
     'data-drop-target': dropTarget ? 'true' : undefined,
     'data-column-active': finder ? String(columnActive) : undefined,
-    'data-nessie-site-agent-gestures': [onDoubleClick ? 'double' : '', onContextMenu ? 'context' : '']
+    'data-nessie-site-agent-gestures': [onDoubleClick ? 'double' : '', onContextMenu || gestures ? 'context' : '']
       .filter(Boolean).join(' ') || undefined,
-    onContextMenu,
+    ...gestures,
+    ...(onContextMenu ? { onContextMenu } : {}),
     onDoubleClick,
-    onKeyDown,
+    ...(onKeyDown ? { onKeyDown } : {}),
     onMouseDown,
     role,
     ...prewarm,

@@ -312,7 +312,13 @@ export const DocumentsFinder = ({
     onCreateRootFolder,
     onCreateSpreadsheet: spaceCanWrite ? spreadsheets.openCreate : undefined,
     onImportSpreadsheet: spaceCanWrite ? spreadsheets.openImport : undefined,
-    onNewFolderIn: openNewFolderIn,
+    // The menu names a folder by its page id; the inline "new folder" row
+    // is keyed by the column that shows it. Without this translation the
+    // row was keyed to a bare id no column has, and New folder inside did
+    // nothing a person could see.
+    onNewFolderIn: (parentPageId) => openNewFolderIn(
+      parentPageId ? `folder:${parentPageId}` : `space:${selectedSpaceId}`,
+    ),
     onRefresh: () => void virtualQuery.refetch(),
     onUploadFiles: uploads.openPicker,
     // Injected rather than imported: the menu owns *when* a move opens, the
@@ -520,12 +526,17 @@ export const DocumentsFinder = ({
   return (
     <div className="relative flex h-full min-h-0 flex-col bg-[color:var(--main)] text-[color:var(--tx)]">
       {treeView ? null : toolbar}
+      {/* On `single` the strip only exists while something is uploading, and
+          it sits under the header: the foot of a phone screen is behind the
+          keyboard or below the fold, and a progress bar nobody sees is no
+          progress bar. */}
+      {single ? statusBar : null}
       <div className="flex min-h-0 flex-1">
         {scopeReadUnavailable ? (
           <FinderScopeReadState query={pagesQuery} />
         ) : treeView ? (
           <FinderTreePane activePageId={knowledge.openPageId} activeRootRowId={selectedRootRowId} browseTo={browseTo}
-            createFolderColumnKey={creatingFolderIn} createFolderPending={knowledge.createFolderPending}
+            createFolderColumnKey={creatingFolderIn} createFolderPending={knowledge.createFolderPending} menus={menus}
             onCancelFolder={closeNewFolder} onSubmitFolder={(name) => submitFolder(activeParentPageId, name)}
             onOpenDocument={(page, path) => openFileOrDocument(page, () => knowledge.openPagePath(path))}
             onOpenRoot={openRootRow} onCreateSpace={onCreateRootFolder} pagePath={pagePath} pagesQuery={pagesQuery}
@@ -575,7 +586,7 @@ export const DocumentsFinder = ({
           </div>
         )}
       </div>
-      {treeView ? null : statusBar}
+      {treeView || single ? null : statusBar}
       {documentPane && view !== 'tree' ? (
         <div className="absolute inset-0 z-[var(--layer-stack)] bg-[color:var(--main)]">{documentPane}</div>
       ) : null}
