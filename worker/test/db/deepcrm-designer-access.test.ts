@@ -89,7 +89,7 @@ runDatabaseTest('the Designer grants a DeepCRM group in one call and reads DeepC
     assert.ok(inspected.indexOf('DeepCRM · a team · Schema') < inspected.indexOf('DeepCRM · a team · Records'),
       'groups in DeepCRM\'s order')
 
-    const catalogue = (await runAgentToolCatalogTool(owner, {})).outputPreview
+    const catalogue = (await runAgentToolCatalogTool(owner, { query: 'crm_' })).outputPreview
     assert.match(catalogue, /DeepCRM · a team · Records \(2 tools\) \| 1 standard: on by default, set false by registry id to disable \| 1 explicit: off until an organisation owner grants them/)
     assert.doesNotMatch(catalogue, /- crm_record_get \| key=/, 'DeepCRM rows are read by group, never one by one')
 
