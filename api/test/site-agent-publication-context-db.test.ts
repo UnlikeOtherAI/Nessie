@@ -20,6 +20,7 @@ dbTest('Jev and anonymization receive exact private context while only its diges
     const context = captureSiteAgentPublicationContext(input)
     const observed = await answerSiteAgent(f.deps, actor, input)
     const model = JSON.parse(f.modelCalls.at(-1)!.messages.at(-1)!.content)
+    assert.deepEqual(model.currentPage, input.page)
     assert.deepEqual(model.lastToolResult, context.result)
     assert.deepEqual(f.modelCalls.at(-1)!.messages.slice(1, -1), context.messages)
     f.privacy(['private', 'safe'])
@@ -36,7 +37,9 @@ dbTest('Jev and anonymization receive exact private context while only its diges
     const observations = await f.prisma.siteAgentPageObservation.findMany({
       where: { installationId: f.installation.id },
     })
-    assert.equal(observations[0]!.snapshotHash, siteAgentSnapshotHash(input.page, context))
+    // Admission hashes the schema-validated page sent to inference. Zod normalizes
+    // its key order; the fixture's pre-parse object has a different insertion order.
+    assert.equal(observations[0]!.snapshotHash, siteAgentSnapshotHash(model.currentPage, context))
     const procedures = await f.prisma.siteAgentProcedure.findMany({ where: { installationId: f.installation.id } })
     const audit = await f.prisma.auditLog.findMany({ where: { organizationId: actor.tenant.organizationId } })
     const durable = JSON.stringify({ observations, procedures, audit })
