@@ -185,7 +185,7 @@
   "releaseNumber": "Liberar número",
   "changeTeam": "Cambiar equipo asignado",
   "releaseConfirm": "¿Liberar este número de ejemplo? Se eliminará su asignación. En una cuenta real, quizá no se pueda recuperar.",
-  "changeTeamConfirm": "Cambiar de equipo elimina al agente responsable y pausa las respuestas automáticas. Las conversaciones existentes siguen siendo privadas del equipo original.",
+  "changeTeamConfirm": "Al cambiar de equipo se quitan los agentes de mensajes y llamadas. Las conversaciones anteriores siguen en el equipo original.",
   "serviceScope": "Los ajustes del servicio de mensajería se aplican a todos sus números: {{numbers}}.",
   "smartEncoding": "Codificación inteligente",
   "smartEncodingExplanation": "Sustituye determinados signos Unicode por caracteres compatibles con GSM. No translitera todo el texto Unicode.",
@@ -201,10 +201,10 @@
     "optOut": "Gestión de bajas",
     "optOutDetail": "Twilio aplica los mensajes de baja admitidos. Las palabras clave y los idiomas de Advanced Opt-Out se configuran en la Console de Twilio para el servicio de mensajería.",
     "voice": "Voz, llamadas de emergencia e identidad del llamante",
-    "voiceDetail": "Son funciones independientes de Twilio. Esta configuración de SMS no las habilita."
+    "voiceDetail": "Los números con capacidad de voz pueden recibir llamadas al elegir un destino. Las llamadas de emergencia y la identificación de llamada se configuran aparte en Twilio."
   },
   "providerSettingsGuide": "Ajustes del servicio de mensajería de Twilio",
-  "releasedExplanation": "Este número ha sido liberado. No puede enviar ni recibir mensajes.",
+  "releasedExplanation": "Se ha liberado este número. Ya no puede recibir llamadas ni enviar o recibir mensajes.",
   "destination": "Destino",
   "destinationExplanation": "Permita en Nessie los destinos salientes de este número. Un país también debe estar permitido por el proveedor de números de teléfono y cumplir sus reglas de remitente y registro.",
   "providerStatus": "Estado en Twilio",

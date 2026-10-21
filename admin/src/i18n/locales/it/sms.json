@@ -185,7 +185,7 @@
   "releaseNumber": "Rilascia numero",
   "changeTeam": "Cambia team assegnato",
   "releaseConfirm": "Rilasciare questo numero di esempio? L’assegnazione verrà rimossa. In un account reale il numero potrebbe non essere recuperabile.",
-  "changeTeamConfirm": "Cambiare team rimuove l’agente responsabile e mette in pausa le risposte automatiche. Le conversazioni esistenti restano private del team originale.",
+  "changeTeamConfirm": "Cambiare team rimuove gli agenti per messaggi e chiamate. Le conversazioni esistenti restano nel team originale.",
   "serviceScope": "Le impostazioni del servizio di messaggistica si applicano a tutti i numeri del servizio: {{numbers}}.",
   "smartEncoding": "Codifica intelligente",
   "smartEncodingExplanation": "Sostituisce determinati segni di punteggiatura Unicode con caratteri compatibili GSM. Non traslittera tutto il testo Unicode.",
@@ -201,10 +201,10 @@
     "optOut": "Gestione delle disiscrizioni",
     "optOutDetail": "Twilio applica i messaggi di disiscrizione supportati. Parole chiave e lingue di Advanced Opt-Out si configurano nella Console Twilio per il servizio di messaggistica.",
     "voice": "Voce, chiamate di emergenza e identità del chiamante",
-    "voiceDetail": "Funzionalità Twilio separate. Non vengono abilitate da questa configurazione SMS."
+    "voiceDetail": "I numeri abilitati alla voce possono ricevere chiamate dopo la scelta della destinazione. Chiamate di emergenza e ID chiamante sono impostazioni Twilio separate."
   },
   "providerSettingsGuide": "Impostazioni del servizio di messaggistica Twilio",
-  "releasedExplanation": "Questo numero è stato rilasciato. Non può inviare né ricevere messaggi.",
+  "releasedExplanation": "Questo numero è stato rilasciato. Non può ricevere chiamate né inviare o ricevere messaggi.",
   "destination": "Destinazione",
   "destinationExplanation": "Consenti in Nessie le destinazioni in uscita per questo numero. Un paese deve anche essere consentito dal fornitore di numeri di telefono e rispettare le sue regole su mittente e registrazione.",
   "providerStatus": "Stato Twilio",

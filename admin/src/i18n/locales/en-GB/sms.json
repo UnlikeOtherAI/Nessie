@@ -185,7 +185,7 @@
   "releaseNumber": "Release number",
   "changeTeam": "Change assigned team",
   "releaseConfirm": "Release this sample number? Its assignment will be removed. In a live account the number may not be recoverable.",
-  "changeTeamConfirm": "Changing the team clears the responsible agent and pauses automatic replies. Existing conversations remain private to the original team.",
+  "changeTeamConfirm": "Changing the team clears its text and call agents. Existing conversations stay with the original team.",
   "serviceScope": "Messaging Service settings apply to every number in this service: {{numbers}}.",
   "smartEncoding": "Smart encoding",
   "smartEncodingExplanation": "Replace selected Unicode punctuation with GSM-compatible characters. This does not transliterate all Unicode text.",
@@ -201,10 +201,10 @@
     "optOut": "Opt-out handling",
     "optOutDetail": "Twilio enforces supported opt-out messages. Advanced Opt-Out keywords and language overrides are configured in Twilio Console for the Messaging Service.",
     "voice": "Voice, emergency calling and caller identity",
-    "voiceDetail": "Separate Twilio capabilities. They are not enabled by this SMS setup."
+    "voiceDetail": "Voice-capable numbers can take calls when a call destination is selected. Emergency calling and caller ID are separate Twilio settings."
   },
   "providerSettingsGuide": "Twilio Messaging Service settings",
-  "releasedExplanation": "This number has been released. It cannot send or receive messages.",
+  "releasedExplanation": "This number has been released. It cannot take calls or send or receive messages.",
   "destination": "Destination",
   "destinationExplanation": "Allow outbound destinations for this number in Nessie. A country must also be permitted by the phone-number provider and meet its sender and registration rules.",
   "providerStatus": "Twilio status",
