@@ -48,43 +48,12 @@ try {
         await dialog.getByRole('button', { name: 'Close' }).last().click()
         const bounds = await row(archiveId).boundingBox()
         assert.ok(bounds)
-        console.log('Archive row layers', await page.locator(`[data-finder-row="${archiveId}"]`).evaluateAll((nodes) =>
-          nodes.map((node) => {
-            const screen = node.closest('[data-phone-navigation-route]')
-            return { inert: screen?.hasAttribute('inert'), hidden: screen?.hidden,
-              layer: screen?.getAttribute('data-phone-navigation-layer'),
-              route: screen?.getAttribute('data-phone-navigation-route') }
-          })))
-        await page.evaluate((id) => {
-          window.archiveTouchEvents = []
-          const node = document.querySelector(`[data-finder-row="${id}"]`)
-          for (const type of ['pointerdown', 'pointerup', 'contextmenu']) {
-            node.addEventListener(type, (event) => window.archiveTouchEvents.push({
-              type, pointerType: event.pointerType, target: event.target.tagName,
-            }))
-          }
-        }, archiveId)
         const touch = await context.newCDPSession(page)
         const point = { x: bounds.x + bounds.width / 2, y: bounds.y + bounds.height / 2 }
         await touch.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [point] })
-        await page.waitForTimeout(800)
-        console.log('Archive long press', await page.evaluate(() => window.archiveTouchEvents),
-          'menus', await page.locator('[role="menu"]').count(),
-          'visible', await page.locator('[role="menu"]:visible').count(),
-          'items', await page.locator('[role="menuitem"]').allTextContents())
-        console.log('Archive menu ancestors', await page.evaluate(() => {
-          const rows = []
-          for (let node = document.querySelector('[role="menu"]'); node && rows.length < 7; node = node.parentElement) {
-            rows.push({ tag: node.tagName, className: node.className, hidden: node.hidden,
-              inert: node.inert, display: getComputedStyle(node).display })
-          }
-          return rows
-        }))
         await page.getByRole('menuitem', { name: 'Unarchive' }).waitFor()
         await touch.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
-        await page.keyboard.press('Escape')
-        await row(archiveId).click()
-        await dialog.getByRole('button', { name: 'Unarchive to “Photos”' }).click()
+        await page.getByRole('menuitem', { name: 'Unarchive' }).click()
       }
       await row(extractedFileId).waitFor()
       await page.getByText('“Photos” is ready beside the archive.').waitFor()
