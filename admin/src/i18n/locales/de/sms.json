@@ -233,7 +233,8 @@
   "help": {
     "numbers": "Fügen Sie eine SMS-Nummer für das ausgewählte Team hinzu. Wählen Sie den Kundenposteingang oder einen Agenten für eingehende SMS. Nessie übernimmt Routing und Anbietereinstellungen. Für SMS in andere Länder wenden Sie sich an den Support.",
     "wizard": "Ein Antrag enthält Unternehmensdaten, Dokumente und den Prüfstatus für ein Land. Ein genehmigter Antrag kann für eine weitere Nummer desselben Unternehmens verwendet werden. Nach dem Hinzufügen weist das Team einen Agenten zu.",
-    "team": "Hier erscheinen nur Nummern und Agenten des ausgewählten Teams. Automatische Antworten sind optional; ein Teammitglied kann ein Gespräch übernehmen."
+    "team": "Nur verifizierte Teammitglieder können dieser Nummer schreiben oder sie anrufen. Nachrichten bearbeitet das Team in Kunden oder der ausgewählte Agent.",
+    "personal": "Diese Nummer gehört einem Teammitglied. Dessen Assistent kann verifizierten Kollegen antworten, ohne private Gespräche offenzulegen."
   },
   "replyUnavailable": "Über diese SMS-Nummer können keine Nachrichten gesendet werden. Sie können den Verlauf lesen und interne Notizen hinzufügen.",
   "segmentEstimate": "Geschätzt {{segments}} SMS-Segmente · {{encoding}} · vor Smart Encoding; endgültige Kosten können abweichen.",
@@ -444,7 +445,7 @@
   "internationalSms": "SMS ins Ausland",
   "internationalSupport": "Um SMS in andere Länder zu senden, schreiben Sie an <support>support@nessie.works</support>.",
   "incomingDestination": "Wohin sollen eingehende SMS gehen?",
-  "incomingDestinationExplanation": "Wählen Sie den Kundenposteingang für Ihr Team oder einen Agenten, der Nachrichten empfängt und automatisch antwortet. Agenten nutzen das Prepaid-Guthaben dieses Teams.",
+  "incomingVerifiedOnly": "Nur verifizierte Teammitglieder können dieser Nummer schreiben.",
   "numberOwner": "Wem gehört diese Nummer?",
   "numberTeamOwner": "Teamnummer",
   "numberPersonalOwner": "Persönlich · {{name}}",
@@ -454,6 +455,7 @@
   "numberOwnerRosterUnavailable": "Teammitglieder konnten nicht geladen werden",
   "numberSearchTeammate": "Teammitglieder suchen",
   "numberAssignPersonal": "Nummer zuweisen",
+  "numberChooseTextResponder": "Antwortenden auswählen",
   "memberUnavailable": "Mitglied nicht verfügbar",
   "voicePersonalAssistantNamed": "Persönlicher Assistent von {{name}}",
   "voiceDestination": "Welcher Agent soll Anrufe annehmen?",

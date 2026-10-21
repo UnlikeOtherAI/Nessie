@@ -234,7 +234,8 @@
   "help": {
     "numbers": "Přidejte SMS číslo pro vybraný tým. Pro příchozí zprávy vyberte schránku Klienti nebo agenta. Nessie zajistí směrování a nastavení poskytovatele. Pro SMS do jiných zemí kontaktujte podporu.",
     "wizard": "Žádost obsahuje údaje firmy, dokumenty a stav schvalování pro jednu zemi. Schválenou žádost lze použít pro další číslo stejné firmy. Po přidání čísla tým přiřadí agenta.",
-    "team": "Zobrazují se pouze čísla a agenti vybraného týmu. Automatické odpovědi jsou volitelné; konverzaci může převzít člen týmu."
+    "team": "Na toto číslo mohou psát a volat jen ověření členové týmu. Zprávy vyřídí tým v Klientech nebo vybraný agent.",
+    "personal": "Toto číslo patří jednomu členovi týmu. Jeho asistent může odpovědět ověřeným kolegům bez sdílení soukromých konverzací."
   },
   "replyUnavailable": "Z tohoto SMS čísla nelze odesílat. Historii si můžete přečíst a přidávat interní poznámky.",
   "segmentEstimate": "Odhad: {{segments}} segmentů SMS · {{encoding}} · před chytrým kódováním; konečné poplatky se mohou lišit.",
@@ -447,7 +448,7 @@
   "internationalSms": "SMS do zahraničí",
   "internationalSupport": "Pokud chcete posílat SMS do jiných zemí, napište na <support>support@nessie.works</support>.",
   "incomingDestination": "Kam mají přicházet SMS?",
-  "incomingDestinationExplanation": "Vyberte schránku Klienti, aby zprávy vyřizoval tým, nebo agenta, který je bude přijímat a automaticky odpovídat. Agenti používají předplacené kredity tohoto týmu.",
+  "incomingVerifiedOnly": "Na toto číslo mohou psát jen ověření členové týmu.",
   "numberOwner": "Komu číslo patří?",
   "numberTeamOwner": "Týmové číslo",
   "numberPersonalOwner": "Osobní · {{name}}",
@@ -457,6 +458,7 @@
   "numberOwnerRosterUnavailable": "Členy týmu se nepodařilo načíst",
   "numberSearchTeammate": "Hledat člena týmu",
   "numberAssignPersonal": "Přiřadit číslo",
+  "numberChooseTextResponder": "Vyberte, kdo odpovídá",
   "memberUnavailable": "Člen není dostupný",
   "voicePersonalAssistantNamed": "Osobní asistent osoby {{name}}",
   "voiceDestination": "Který agent má přijímat hovory?",
