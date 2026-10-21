@@ -81,12 +81,12 @@ export const executePersonalSmsReply = async (deps: {
       startedByUserId: home.ownerUserId, title: 'SMS', metadata: { personalSmsKey: conversationKey,
         personalSmsAllocationId: allocation.id, personalSmsSenderSubject: receipt.senderSubject,
         personalSmsScope: receipt.senderAccessScope } } })
-    await tx.message.upsert({ where: { clientMessageId: `personal-sms:${receipt.id}:inbound` }, update: {},
+    await tx.message.upsert({ where: { threadId_clientMessageId: { threadId: selected.id, clientMessageId: `personal-sms:${receipt.id}:inbound` } }, update: {},
       create: { threadId: selected.id, role: 'user', userId: sender.id, content: event.Body,
         clientMessageId: `personal-sms:${receipt.id}:inbound`, metadata: { personalSmsReceiptId: receipt.id } } })
     return selected
   })
-  let answer = await prisma.message.findUnique({ where: { clientMessageId: `personal-sms:${receipt.id}:reply` } })
+  let answer = await prisma.message.findUnique({ where: { threadId_clientMessageId: { threadId: thread.id, clientMessageId: `personal-sms:${receipt.id}:reply` } } })
   if (!answer) {
     const now = Date.now()
     const counts = await Promise.all([60 * 60_000, 24 * 60 * 60_000].map(window => prisma.message.count({ where: {
@@ -113,7 +113,7 @@ export const executePersonalSmsReply = async (deps: {
     if (!result.text.trim() || [...result.text].length > 1600 || result.finishReason === 'length') {
       throw new SmsDomainError('PERSONAL_SMS_RESPONSE_UNAVAILABLE')
     }
-    answer = await prisma.message.upsert({ where: { clientMessageId: `personal-sms:${receipt.id}:reply` }, update: {},
+    answer = await prisma.message.upsert({ where: { threadId_clientMessageId: { threadId: thread.id, clientMessageId: `personal-sms:${receipt.id}:reply` } }, update: {},
       create: { threadId: thread.id, role: 'assistant', agentId: agent.id, content: result.text,
         clientMessageId: `personal-sms:${receipt.id}:reply`, metadata: { personalSmsReceiptId: receipt.id } } })
   }

@@ -58,3 +58,11 @@ Provider calls in tests are fixtures. Live Twilio delivery, configured UOA grant
 availability and customer-visible history navigation still need integrated
 verification before activation. No live provider mutation is part of this
 tranche.
+
+## Validation environment
+
+The isolated Maxis checkout can compile the changed team-admin package. Full
+worker typechecking also requires the private `@deep/agent` package's built
+exports. The available native PostgreSQL 17 installation lacks pgvector's
+`vector.control`; fresh Nessie migrations require it. Until those dependencies
+are available, the database scenarios and full worker build remain unverified.

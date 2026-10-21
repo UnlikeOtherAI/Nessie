@@ -12,9 +12,10 @@ export const personalSmsOwnerHome = async (tx: Pick<Prisma.TransactionClient, 'u
   const home = await tx.channel.findFirst({ where: {
     dmKey: personalAssistantHomeKey({ ...input, userId: owner.id }), organizationId: input.organizationId,
     teamId: input.teamId, systemChannelType: 'personal_assistant', visibility: 'private',
-    archivedAt: null, deletedAt: null, members: { some: { userId: owner.id } },
+    archivedAt: null, deletedAt: null, members: { some: { userId: owner.id }, every: { userId: owner.id } },
   }, select: { id: true, projectId: true, agentBindings: { where: {
-    agent: { agentKind: 'personal_assistant', systemManaged: true, deletedAt: null },
+    agent: { organizationId: input.organizationId, agentKind: 'personal_assistant',
+      systemManaged: true, deletedAt: null },
   }, select: { agentId: true } } } })
   return home?.agentBindings.length === 1 ? { ...home, ownerUserId: owner.id,
     agentId: home.agentBindings[0]!.agentId } : null
