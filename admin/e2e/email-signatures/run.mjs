@@ -45,7 +45,9 @@ const open = async (browser, width, mode = 'filled', locale = 'en-GB') => {
   }
   await context.route('**/signature-tab', routeFixture)
   await context.route('**/mailbox', routeFixture)
+  await context.route('**/mailbox?*', routeFixture)
   await context.route('**/mine', routeFixture)
+  await context.route('**/mine?*', routeFixture)
   await context.route('**/api/**', async (route) => {
     const path = new URL(route.request().url()).pathname
     const method = route.request().method()
