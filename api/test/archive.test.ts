@@ -8,10 +8,12 @@ import { gzipSync } from 'node:zlib'
 import { archiveFolderName, archiveKind, readArchive } from '../src/lib/archive.js'
 
 test('archive extensions and standalone gzip', async () => {
-  for (const name of ['a.zip', 'a.rar', 'a.tar', 'a.tar.gz', 'a.tgz', 'a.7z', 'a.gz']) {
+  for (const name of ['a.zip', 'a.rar', 'a.tar', 'a.tar.gz', 'a.tgz', 'a.tar.bz2',
+    'a.tbz2', 'a.tar.xz', 'a.txz', 'a.tar.zst', 'a.tzst', 'a.7z', 'a.gz']) {
     assert.ok(archiveKind(name), name)
   }
   assert.equal(archiveFolderName('report.tar.gz'), 'report')
+  assert.equal(archiveFolderName('report.tar.xz'), 'report')
   const result = await readArchive('notes.txt.gz', gzipSync('hello'), true)
   assert.equal(result.entries[0]?.name, 'notes.txt')
   assert.equal(result.files.get('notes.txt')?.toString(), 'hello')
