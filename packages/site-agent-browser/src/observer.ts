@@ -203,7 +203,7 @@ const stateOf = (element: Element): ObservedControl['state'] => {
   return Object.keys(state).length ? state : undefined
 }
 
-/** One document's bounded, live refs; unrelated mutations revalidate targets lazily. */
+/** One document's bounded refs, retired by the caller when their observed root changes. */
 export class SiteObserver {
   private refs = new Map<string, ControlLease>()
   private nextRef = 0
