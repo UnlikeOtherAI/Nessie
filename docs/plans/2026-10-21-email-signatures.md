@@ -89,6 +89,10 @@ and headless screenshots.
    `/api/attachments/<id>` to `<public API origin>/api/email-signature/images/<uuid>`
    in the outgoing HTML; publishing is the admin's deliberate act of saving
    the template, so only what the company signature shows becomes public.
+   *Since amended:* a picture of at most 512 KB (1 MB per email) now rides
+   inside the email as a `cid:` inline part instead; only larger ones keep the
+   public address. The authoritative rule is
+   [the standard](../standards/email-signatures.md).
 4. **MIME.** `packages/agent-mail/src/mime.ts` `buildOutboundMime`: optional
    `html`, emitting `multipart/alternative`, nested inside `multipart/mixed`
    when attachments exist. Gmail's builder already accepts `bodyHtml`.

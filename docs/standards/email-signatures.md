@@ -42,36 +42,67 @@ Values such as a position or a phone number are signature-only extension data.
   `EMAIL` is always the sending address.
 - The message leaves as `appendEmailSignature`: a `-- ` delimiter line in the
   text part and the body as escaped HTML beside the signature, sent as
-  `multipart/alternative` (inside `multipart/mixed` with attachments).
+  `multipart/alternative` — wrapped in `multipart/related` when the signature
+  shows inline pictures, and inside `multipart/mixed` with attachments.
 
-## Pictures are public by an explicit act
+## Pictures ride inside the email when small, stay a link when big
 
 A template's pictures are `/api/attachments/<id>` uploads, which a recipient's
 mail app cannot open. Saving the template publishes each picture it shows — an
 image of this organisation that the saving admin can open — under
 `GET /api/email-signature/images/:imageId`, served without a session through
 the `FileService`; a picture the saved template no longer shows is unpublished
-in the same transaction. The renderer rewrites each picture to that address on
-`NESSIE_API_PUBLIC_URL`, and leaves out a picture that was never published.
+in the same transaction. The renderer leaves out a picture that was never
+published, and sends each published one in one of two tiers:
+
+- **Inline** — a picture of at most `SIGNATURE_INLINE_IMAGE_MAX_BYTES`
+  (512 KB), while the email's inline pictures stay within
+  `SIGNATURE_INLINE_TOTAL_MAX_BYTES` (1 MB), spent in template order. The HTML
+  shows it as `<img src="cid:sig-<attachmentId>@nessie">` and the renderer
+  lists it in `inlineImages` (`cid`, `attachmentId`, `mime`, `sizeBytes`;
+  `SignatureInlineImageSchema`). The bytes travel as an inline part of a
+  `multipart/related` that wraps the `multipart/alternative` (inside
+  `multipart/mixed` when there are files), built by `buildOutboundMime`. Never
+  a `data:` URI: Gmail strips those.
+- **Link** — any larger picture, or one that would overflow the email's
+  budget, is rewritten to its public address on `NESSIE_API_PUBLIC_URL`, as
+  before. The public route stays the admin preview's path too.
+
+The constants live beside the renderer in
+`packages/team-admin/src/email-signature.ts`.
 
 ## Snapshot once, where the body is fixed
 
 The signature is appended exactly once, at the point the send fixes its body,
-so a preview, a fingerprint and a retry all carry the same bytes:
+so a preview, a fingerprint and a retry all carry the same bytes. Attachments
+are immutable, so for an inline picture what is fixed is the mapping
+cid → attachment (`inlineImages`), never its bytes: the HTML with its `cid:`
+references is the fixed body, and `loadSignatureInlineImages` reads the bytes
+through the `FileService` when the MIME is built. It refuses the send — never
+leaves a broken `cid:` — when a picture is no longer this organisation's,
+changed type or size, or is not in the HTML.
 
 - **Hosted agent mail** — when the draft is frozen (`resolveHostedEmailSend`,
   `parkExternalEmailDraft`): the signed text and HTML are part of the frozen
   arguments the approver reads and the argument hash covers, and the queued
-  `EmailMessage` stores both. A template edit after the freeze changes nothing.
+  `EmailMessage` stores both. The frozen arguments' `inlineImages` ride on the
+  queued row's `sendContext` (`signatureInlineImages`), which the replay check
+  and `assertExternalReplyDelivery` compare with the approval; dispatch reads
+  the bytes. A template edit after the freeze changes nothing. The approval
+  draft shows the HTML it already has; a `cid:` picture may render there as a
+  placeholder.
 - **Connected SMTP** — by each caller before `dispatchMailboxSendAction`
   fingerprints the body: a person's `/mail` send (`includeSignature` overrides
   the mailbox switch for that one email), the agent `mailbox_send` tool and the
-  automatic email-trigger reply (the mailbox's agent identity).
+  automatic email-trigger reply (the mailbox's agent identity). The fingerprint
+  covers the HTML and the cid map; `dispatchMailboxSendAction` reads the
+  pictures through `ConnectedMailDeps.files` before it claims the action, so a
+  picture that cannot be read refuses the send while it is still `ready`.
 - **Clients email replies** — in `sendCommsMailboxReply`, before
   `claimCommsReply` stores the body; a replay matches the stored signed body
   (`isStoredBodyOf`).
 - **Gmail** — at draft creation (`composeDraftForUser`), never at dispatch.
-  Gmail drafts carry the plain-text signature only: Nessie edits and sends
+  Gmail drafts carry the plain-text signature only, so no pictures: Nessie edits and sends
   Gmail drafts as plain text, and refuses to send a draft that has an HTML
   part.
 

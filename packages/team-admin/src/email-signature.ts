@@ -2,7 +2,7 @@ import type { Prisma, PrismaClient } from '@prisma/client'
 import MarkdownIt from 'markdown-it'
 import { htmlToText, sanitizeEmailHtml } from '@nessie/agent-mail'
 import { signatureTemplateKeys, signatureTokenKey, signatureTokenPattern,
-  type MailboxSignatureSettings } from '@nessie/schemas'
+  type MailboxSignatureSettings, type SignatureInlineImage } from '@nessie/schemas'
 import { readMailboxSignatureSettings, type SignatureMailboxKind } from './mailbox-signature-settings.js'
 
 /**
@@ -23,7 +23,23 @@ export type EmailSignatureSender =
   | { kind: 'user'; userId: string; address: string }
   | { kind: 'agent'; agentId: string; displayName: string; address: string; settings: MailboxSignatureSettings }
 
-export type RenderedEmailSignature = { text: string; html: string }
+/**
+ * The signature's HTML and text, plus the pictures the HTML shows by `cid:`.
+ * Those ride inside the email; every other picture stays a link to its public
+ * address.
+ */
+export type RenderedEmailSignature = { text: string; html: string; inlineImages: SignatureInlineImage[] }
+
+/** A picture at or under this size rides inside the email; a larger one stays a link. */
+export const SIGNATURE_INLINE_IMAGE_MAX_BYTES = 512 * 1024
+/** At most this many bytes of pictures ride inside one email; the rest stay links, in template order. */
+export const SIGNATURE_INLINE_TOTAL_MAX_BYTES = 1024 * 1024
+
+/** A published picture: its public id, and what the inline decision needs. */
+export type PublishedSignatureImage = { imageId: string; mime: string; sizeBytes: number }
+
+/** The Content-ID of one picture, the same for every send: `sig-<attachmentId>@nessie`. */
+export const signatureInlineContentId = (attachmentId: string): string => `sig-${attachmentId.toLowerCase()}@nessie`
 
 const markdown = new MarkdownIt({ html: false, linkify: true, breaks: true })
 
@@ -89,30 +105,48 @@ const textFromSignatureHtml = (html: string): string => htmlToText(html
   }))
 
 /**
- * Render a template for one set of values. Pictures are rewritten to their
- * published public address; a picture the saved template did not publish is
+ * Render a template for one set of values. A published picture that fits the
+ * inline budget (`SIGNATURE_INLINE_IMAGE_MAX_BYTES` each,
+ * `SIGNATURE_INLINE_TOTAL_MAX_BYTES` together, spent in template order) is
+ * shown by `cid:` and listed in `inlineImages`; any other published picture
+ * moves to its public address. A picture the saved template did not publish is
  * left out rather than sent as a link nobody outside can open.
  */
 export const renderEmailSignature = (input: {
   bodyMarkdown: string
   values: Readonly<Record<string, string>>
-  publishedImages: ReadonlyMap<string, string>
+  publishedImages: ReadonlyMap<string, PublishedSignatureImage>
   publicApiOrigin: string
 }): RenderedEmailSignature | null => {
   const substituted = substituteSignatureFields(input.bodyMarkdown, input.values)
   if (!substituted) return null
   const origin = input.publicApiOrigin.replace(/\/+$/, '')
+  const inlineImages: SignatureInlineImage[] = []
+  let inlineBytes = 0
+  const inlineSource = (attachmentId: string, image: PublishedSignatureImage): string | null => {
+    const cid = signatureInlineContentId(attachmentId)
+    if (inlineImages.some((entry) => entry.cid === cid)) return `cid:${cid}`
+    if (!isSignatureImageMime(image.mime) || image.sizeBytes <= 0
+      || image.sizeBytes > SIGNATURE_INLINE_IMAGE_MAX_BYTES
+      || inlineBytes + image.sizeBytes > SIGNATURE_INLINE_TOTAL_MAX_BYTES) return null
+    inlineBytes += image.sizeBytes
+    inlineImages.push({ cid, attachmentId, mime: image.mime, sizeBytes: image.sizeBytes })
+    return `cid:${cid}`
+  }
   const rendered = markdown.render(substituted)
     .replace(/<img\b[^>]*>/gi, (tag) => {
       const id = /src="(?:https?:\/\/[^"/]+)?\/api\/attachments\/([0-9a-f-]{36})"/i.exec(tag)?.[1]?.toLowerCase()
       if (!id) return tag
-      const imageId = input.publishedImages.get(id)
-      return imageId ? tag.replace(/src="[^"]*"/i, `src="${origin}${signaturePublicImagePath(imageId)}"`) : ''
+      const image = input.publishedImages.get(id)
+      if (!image) return ''
+      const src = inlineSource(id, image) ?? `${origin}${signaturePublicImagePath(image.imageId)}`
+      return tag.replace(/src="[^"]*"/i, `src="${src}"`)
     })
   const html = sanitizeEmailHtml(rendered, { keepRemoteImages: true }).html.trim()
   const text = textFromSignatureHtml(html)
   if (!html && !text) return null
-  return { html, text }
+  // Sanitizing may drop a tag; only pictures the HTML still shows ride along.
+  return { html, text, inlineImages: inlineImages.filter((image) => html.includes(`cid:${image.cid}`)) }
 }
 
 const escapeHtml = (value: string): string => value
@@ -124,15 +158,19 @@ const escapeHtml = (value: string): string => value
  * line in the text part, and the body as escaped HTML beside it. Without a
  * signature the message stays plain text.
  */
+export type SignedOutgoingMail = { text: string; html?: string; inlineImages?: SignatureInlineImage[] }
+
 export const appendEmailSignature = (
   body: string,
   signature: RenderedEmailSignature | null,
-): { text: string; html?: string } => {
+): SignedOutgoingMail => {
   if (!signature) return { text: body }
   const bodyHtml = escapeHtml(body).replace(/\r?\n/g, '<br>\n')
   return {
     html: `<div>${bodyHtml}</div>\n<br>\n<div class="nessie-email-signature">${signature.html}</div>`,
     text: `${body.replace(/\s+$/, '')}\n\n-- \n${signature.text}`,
+    // Absent rather than empty, so a send without inline pictures keeps its exact frozen shape.
+    ...(signature.inlineImages.length ? { inlineImages: signature.inlineImages } : {}),
   }
 }
 
@@ -199,12 +237,13 @@ export const resolveEmailSignature = async (
   const attachmentIds = signatureTemplateAttachmentIds(template.bodyMarkdown)
   const images = attachmentIds.length ? await db.emailSignatureImage.findMany({
     where: { organizationId: input.organizationId, attachmentId: { in: attachmentIds } },
-    select: { id: true, attachmentId: true },
+    select: { id: true, attachmentId: true, attachment: { select: { mime: true, sizeBytes: true } } },
   }) : []
   return renderEmailSignature({
     bodyMarkdown: template.bodyMarkdown,
     publicApiOrigin: input.publicApiOrigin ?? signaturePublicApiOrigin(),
-    publishedImages: new Map(images.map((image) => [image.attachmentId.toLowerCase(), image.id])),
+    publishedImages: new Map(images.map((image) => [image.attachmentId.toLowerCase(), {
+      imageId: image.id, mime: image.attachment.mime, sizeBytes: Number(image.attachment.sizeBytes) }])),
     values,
   })
 }
@@ -238,5 +277,5 @@ export const resolveMailboxSendSignature = async (
 export const signOutgoingMail = async (
   db: Db,
   input: Parameters<typeof resolveMailboxSendSignature>[1] & { body: string },
-): Promise<{ text: string; html?: string }> =>
+): Promise<SignedOutgoingMail> =>
   appendEmailSignature(input.body, await resolveMailboxSendSignature(db, input))

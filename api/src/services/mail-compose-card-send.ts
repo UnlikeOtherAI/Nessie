@@ -28,7 +28,7 @@ const recipients = (value: unknown): string[] => typeof value === 'string'
 
 /** Human authority is for the submitted form, with immutable server account/reply references. */
 export const sendMailComposeCard = async (
-  deps: Pick<RouteDeps, 'prisma' | 'encryptionKeyRing' | 'realtimeHub' | 'buildChannelRealtimeScopes'>
+  deps: Pick<RouteDeps, 'prisma' | 'encryptionKeyRing' | 'fileService' | 'realtimeHub' | 'buildChannelRealtimeScopes'>
     & { authSecret?: string },
   card: LoadedAgentCard,
   actorContext: AuthorizedActionContext,
@@ -77,7 +77,8 @@ export const sendMailComposeCard = async (
     await emitAuditEvent(tx, { action: 'agent_card.email_send_requested', actorContext, outcome: 'success',
       resourceType: 'agent_card', resourceId: card.id, metadata: { source: record.data.source } })
   })
-  const serviceDeps = { encryptionSecret: deps.encryptionKeyRing, threadTokenSecret: deps.authSecret, ...transport }
+  const serviceDeps = { encryptionSecret: deps.encryptionKeyRing, files: deps.fileService,
+    threadTokenSecret: deps.authSecret, ...transport }
   if (record.data.source === 'mailbox') {
     const connection = await mailboxForActor(deps.prisma, actor, record.data.accountId)
     if (record.data.inReplyToUid) {
