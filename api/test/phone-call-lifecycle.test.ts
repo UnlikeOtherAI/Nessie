@@ -28,11 +28,19 @@ test('telephone private history belongs to its participant, not another team man
 
 test('provider item replay preserves original text and rejects conflicting evidence', async () => {
   const rows = new Map<string, { text: string }>()
-  const prisma = { phoneCallTranscript: { upsert: async (args: { create: { itemId: string; text: string } }) => {
-    const key = args.create.itemId
-    if (!rows.has(key)) rows.set(key, args.create)
-    return rows.get(key)
-  } } } as unknown as PrismaClient
+  const prisma = { phoneCallTranscript: {
+    createMany: async (args: { data: { itemId: string; text: string }[]; skipDuplicates: boolean }) => {
+      assert.equal(args.skipDuplicates, true)
+      const row = args.data[0]!
+      if (!rows.has(row.itemId)) rows.set(row.itemId, row)
+      return { count: 1 }
+    },
+    findUniqueOrThrow: async (args: { where: { callId_itemId_contentIndex: { itemId: string } } }) => {
+      const row = rows.get(args.where.callId_itemId_contentIndex.itemId)
+      if (!row) throw new Error('Missing transcript row')
+      return row
+    },
+  } } as unknown as PrismaClient
   const entry = { itemId: 'item', contentIndex: 0, text: 'Ahoj, tady je odpověď.' }
   await recordPhoneAssistantText(prisma, id, entry)
   await recordPhoneAssistantText(prisma, id, entry)
