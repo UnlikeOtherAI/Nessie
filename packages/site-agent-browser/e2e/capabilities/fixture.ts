@@ -3,6 +3,7 @@ import { createPageTools, registerPageWebMcp, registerSiteAgentCapabilities, reg
 import { isSiteAgentVisible, siteAgentControlName } from '../../src/observer.js'
 import { siteAgentEditableControl } from '../../src/editable-control.js'
 import { siteAgentInputOperations } from '../../src/control-support.js'
+import { createLeaseFixture, LEASE_FIXTURE_MARKUP } from './lease-fixture.js'
 
 // The fixture models the current document-first draft when this Chrome lacks its experimental native API.
 // Production never installs or intercepts document.modelContext.
@@ -40,35 +41,16 @@ const context = (document as Document & { modelContext: {
 } }).modelContext
 let epoch = crypto.randomUUID()
 let retired = 0
-let beforeMutation: 'none' | 'assistant' | 'business' | 'interaction' | 'attribute-noop' | 'attribute-change' = 'none'
+const main = document.querySelector('main')!
+const leaseFixture = createLeaseFixture(main)
 const tools = createPageTools({ document, epoch: () => epoch, roots: () => siteAgentHostRoots(document),
   showHelp: () => false, back: () => render('list'), onCapabilitiesChanged: () => { epoch = crypto.randomUUID(); retired++ },
-  beforeAction: async () => {
-    const mutation = beforeMutation; beforeMutation = 'none'
-    if (mutation === 'assistant') {
-      const assistant = document.createElement('div'); assistant.setAttribute('data-nessie-site-agent-ignore', '')
-      assistant.textContent = 'Assistant presentation changed'; document.body.append(assistant)
-      assistant.setAttribute('data-assistant-state', 'closed')
-    }
-    if (mutation === 'business') main.querySelector('h1')!.textContent = 'Changed business page'
-    if (mutation === 'interaction') main.querySelector<HTMLInputElement>('[aria-label="Uncontrolled choice"]')!.click()
-    if (mutation === 'attribute-noop') {
-      const field = main.querySelector<HTMLInputElement>('#lease-field')!
-      field.setAttribute('name', 'temporary')
-      field.removeAttribute('name')
-    }
-    if (mutation === 'attribute-change') {
-      main.querySelector<HTMLInputElement>('#lease-field')!.setAttribute('name', 'different-record')
-    }
-    if (mutation !== 'none') await new Promise((resolve) => setTimeout(resolve, 0))
-  },
+  beforeAction: () => leaseFixture.beforeAction(),
 })
 let draft = 'Original item'
 let cleanupEditor = () => undefined
 let recordController = new AbortController()
 let nativeCalls = 0
-let formStateEvents = 0
-let focusReplacementClicks = 0
 const registerRecord = async (version: number) => {
   recordController.abort(); recordController = new AbortController()
   await context.registerTool({ name: 'record_patch', description: 'Update a currently visible record.',
@@ -77,47 +59,25 @@ const registerRecord = async (version: number) => {
     execute: async ({ name }: { name: string }) => { nativeCalls++; draft = name; return { changed: true } },
   }, { signal: recordController.signal })
 }
-const main = document.querySelector('main')!
 const render = (screen: 'list' | 'detail' | 'edit') => {
   cleanupEditor()
   history.pushState({}, '', `/${screen}`)
   if (screen === 'list') {
     main.innerHTML = '<h1>Items</h1><table style="width:100%;table-layout:fixed;border-spacing:12px 0"><tbody>'
       + '<tr tabindex="0"><td>Sample item</td><td></td></tr>'
-      + '<tr id="lease-record-row" data-record-id="record-one"><td id="lease-record-label">Lease context</td>'
-      + '<td><button id="lease-record-action">Delete record</button></td></tr>'
-      + '<tr id="nested-only-row" tabindex="0"><td colspan="2" style="position:relative;height:48px;padding:0;border:0">'
-      + '<button id="nested-only-action" style="position:absolute;inset:0;margin:0;display:block;'
-      + 'width:100%;height:100%">Nested only action</button></td></tr>'
-      + '<tr id="lease-other-row" data-record-id="record-two"><td>Other record</td></tr></tbody></table>'
-      + '<div id="lease-unmarked-row"><span id="unmarked-record-label">Unmarked record one</span>'
-      + '<button id="unmarked-record-action">Delete unmarked record</button></div>'
+      + LEASE_FIXTURE_MARKUP
       + '<details><summary>Advanced options</summary><p>Additional page functionality</p></details>'
       + '<a href="#details">Item guide</a><button aria-label="Open item options"><svg aria-hidden="true"></svg></button>'
       + '<button id="hit-test-action" style="width:240px;height:48px">Hit test action</button>'
-      + '<p id="lease-clock">Tick 0</p><button id="lease-action">Lease action</button>'
-      + '<label id="lease-field-label">Lease field<input id="lease-field"></label>'
-      + '<label>Lease checkbox<input id="lease-checkbox" type="checkbox"></label>'
-      + '<label>Lease input<input id="lease-input" value="before"></label>'
-      + '<label>Lease textarea<textarea id="lease-textarea">before</textarea></label>'
-      + '<label>Lease select<select id="lease-select"><option value="first">First</option>'
-      + '<option value="second">Second</option></select></label>'
       + '<button disabled>Unavailable action</button>'
       + '<label>Uncontrolled choice<input aria-label="Uncontrolled choice" type="checkbox"></label>'
       + '<button style="opacity:0">TRANSPARENT_CONTROL_SENTINEL</button>'
       + '<div style="opacity:0"><button>TRANSPARENT_ANCESTOR_SENTINEL</button><p>TRANSPARENT_TEXT_SENTINEL</p></div>'
     main.querySelector('tr')!.addEventListener('click', () => render('detail'))
-    main.querySelector<HTMLButtonElement>('#unmarked-record-action')!.addEventListener('click', () => {
-      focusReplacementClicks++
-    })
+    leaseFixture.install()
     main.querySelector<HTMLButtonElement>('#hit-test-action')!.addEventListener('click', (event) => {
       const click = event as MouseEvent
       main.setAttribute('data-hit-test-click', `${click.clientX},${click.clientY}`)
-    })
-    main.querySelector<HTMLButtonElement>('#lease-action')!.onclick = () => main.setAttribute('data-lease-action', 'used')
-    main.querySelectorAll('#lease-checkbox, #lease-input, #lease-textarea, #lease-select').forEach((element) => {
-      element.addEventListener('input', () => formStateEvents++)
-      element.addEventListener('change', () => formStateEvents++)
     })
   } else if (screen === 'detail') {
     main.innerHTML = '<h1>Item details</h1><p></p><button>Edit item</button><button>Back to list</button>'
@@ -276,13 +236,8 @@ fixtureWindow.capabilitiesFixture = {
   },
   clearHitTargetCover: () => document.getElementById('site-agent-hit-cover')?.remove(),
   getHitTargetClickPoint: () => main.getAttribute('data-hit-test-click'),
-  replaceUnmarkedLabelOnFocus: () => {
-    const button = main.querySelector<HTMLButtonElement>('#unmarked-record-action')!
-    button.addEventListener('focus', () => {
-      main.querySelector('#unmarked-record-label')!.textContent = 'Unmarked record two'
-    }, { once: true })
-  },
-  getFocusReplacementClicks: () => focusReplacementClicks,
+  replaceUnmarkedLabelOnFocus: leaseFixture.replaceUnmarkedLabelOnFocus,
+  getFocusReplacementClicks: leaseFixture.getFocusReplacementClicks,
   openForegroundRoot: (role: 'dialog' | 'native-dialog' | 'menu' | 'listbox', zIndex = 10_000) => {
     document.getElementById('foreground-root')?.remove()
     const root = document.createElement(role === 'native-dialog' ? 'dialog' : 'div')
@@ -387,24 +342,13 @@ fixtureWindow.capabilitiesFixture = {
     panel.innerHTML = '<button>Assistant private control</button>'
     document.body.append(panel)
   },
-  beforeMutation: (mutation: typeof beforeMutation) => { beforeMutation = mutation },
-  tickClock: () => {
-    const clock = main.querySelector<HTMLElement>('#lease-clock')!
-    const tick = Number(clock.textContent?.replace('Tick ', '') ?? 0) + 1
-    clock.textContent = `Tick ${tick}`
-  },
-  changeFormStateWithoutEvents: () => {
-    main.querySelector<HTMLInputElement>('#lease-checkbox')!.checked = true
-    main.querySelector<HTMLInputElement>('#lease-checkbox')!.indeterminate = true
-    main.querySelector<HTMLInputElement>('#lease-input')!.value = 'changed without events'
-    main.querySelector<HTMLTextAreaElement>('#lease-textarea')!.value = 'changed without events'
-    main.querySelector<HTMLSelectElement>('#lease-select')!.selectedIndex = 1
-  },
-  getFormStateEvents: () => formStateEvents,
-  changeLeaseTarget: () => main.querySelector<HTMLButtonElement>('#lease-action')!
-    .setAttribute('aria-label', 'Changed lease action'),
-  disableLeaseTarget: () => { main.querySelector<HTMLButtonElement>('#lease-action')!.disabled = true },
-  privatizeLeaseAncestor: () => main.querySelector('#lease-field-label')!.setAttribute('data-nessie-private', ''),
+  beforeMutation: leaseFixture.setBeforeMutation,
+  tickClock: leaseFixture.tickClock,
+  changeFormStateWithoutEvents: leaseFixture.changeFormStateWithoutEvents,
+  getFormStateEvents: leaseFixture.getFormStateEvents,
+  changeLeaseTarget: leaseFixture.changeLeaseTarget,
+  disableLeaseTarget: leaseFixture.disableLeaseTarget,
+  privatizeLeaseAncestor: leaseFixture.privatizeLeaseAncestor,
   coverPageWithDialog: () => {
     const root = document.createElement('div')
     root.id = 'foreground-root'

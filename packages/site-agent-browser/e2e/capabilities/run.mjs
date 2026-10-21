@@ -7,6 +7,7 @@ import { createServer } from 'vite'
 import { chromium } from 'playwright-core'
 import { assertAdvertisedCoverage } from './assert-advertised-coverage.mjs'
 import { describeHitTestFailure, runHitTestRegressions } from './hit-test-regressions.mjs'
+import { verifyControlLeaseRegressions, verifyRecordContextLeases } from './lease-regressions.mjs'
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '../..')
 const sourceSha = execFileSync('git', ['rev-parse', 'HEAD'], { cwd: root, encoding: 'utf8' }).trim()
@@ -80,57 +81,7 @@ try {
     const listCoverage = await assertAdvertisedCoverage(page, list, 'list', listEvidence.inventory)
     assert.ok(listCoverage.excluded.disabled > 0, 'disabled controls are reported outside actionable coverage')
     coverage.push({ surface: 'list', ...listCoverage })
-    let contextSnapshot = await inspect()
-    let unmarkedAction = contextSnapshot.value.controls.find(({ name }) => name === 'Delete unmarked record')
-    assert.ok(unmarkedAction, 'An unmarked nested record action is indexed')
-    await page.evaluate(() => {
-      document.querySelector('#unmarked-record-label').textContent = 'Unmarked record two'
-    })
-    assert.deepEqual(await execute('page_click', { ref: unmarkedAction.ref }),
-      { status: 'failed', error: 'stale_target' },
-      'An unmarked nested record label change retires the same button node ref')
-    await page.evaluate(() => {
-      document.querySelector('#unmarked-record-label').textContent = 'Unmarked record one'
-    })
-    contextSnapshot = await inspect()
-    unmarkedAction = contextSnapshot.value.controls.find(({ name }) => name === 'Delete unmarked record')
-    assert.ok(unmarkedAction, 'The unmarked record action has a fresh ref before focusing')
-    await page.evaluate(() => window.capabilitiesFixture.replaceUnmarkedLabelOnFocus())
-    assert.deepEqual(await execute('page_click', { ref: unmarkedAction.ref }),
-      { status: 'failed', error: 'stale_target' },
-      'A synchronous focus handler that replaces unmarked record context retires its click before dispatch')
-    assert.equal(await page.evaluate(() => window.capabilitiesFixture.getFocusReplacementClicks()), 0,
-      'The reused record action does not dispatch after its focus handler changes context')
-    assert.equal(await page.locator('#unmarked-record-label').textContent(), 'Unmarked record two')
-    await page.evaluate(() => { document.querySelector('#unmarked-record-label').textContent = 'Unmarked record one' })
-    contextSnapshot = await inspect()
-    let rowAction = contextSnapshot.value.controls.find(({ name }) => name === 'Delete record')
-    assert.ok(rowAction, 'The record action is indexed inside its row context')
-    await page.evaluate(() => {
-      document.querySelector('#lease-record-label').textContent = 'Reused for another record'
-    })
-    assert.deepEqual(await execute('page_click', { ref: rowAction.ref }),
-      { status: 'failed', error: 'stale_target' },
-      'An unchanged button cannot retain its ref after the surrounding record label changes')
-    await page.evaluate(() => { document.querySelector('#lease-record-label').textContent = 'Lease context' })
-    contextSnapshot = await inspect()
-    rowAction = contextSnapshot.value.controls.find(({ name }) => name === 'Delete record')
-    assert.ok(rowAction)
-    await page.evaluate(() => {
-      const action = document.querySelector('#lease-record-action')
-      const destination = document.querySelector('#lease-other-row')
-      const cell = document.createElement('td')
-      cell.append(action)
-      destination.append(cell)
-    })
-    assert.deepEqual(await execute('page_click', { ref: rowAction.ref }),
-      { status: 'failed', error: 'stale_target' },
-      'An unchanged button cannot retain its ref after moving to another record row')
-    await page.evaluate(() => {
-      const action = document.querySelector('#lease-record-action')
-      const destination = document.querySelector('#lease-record-row td:last-child')
-      destination.append(action)
-    })
+    await verifyRecordContextLeases({ page, inspect, execute })
     const indexedMutation = await page.evaluate(() => window.capabilitiesFixture.inspectDuringIndexMutation())
     assert.equal(indexedMutation.status, 'failed',
       `A page mutation during async capability indexing cannot return a complete old snapshot: ${JSON.stringify(indexedMutation)}`)
@@ -143,104 +94,7 @@ try {
       'A fresh inspection sees the control added while the earlier capability index was pending')
     coverage.push({ surface: 'index-mutation',
       ...(await assertAdvertisedCoverage(page, afterIndexedMutation, 'index-mutation', indexedEvidence.inventory)) })
-    const assistantMutationSnapshot = await inspect()
-    const assistantMutationRef = assistantMutationSnapshot.value.controls.find(({ name }) => name === 'Lease action').ref
-    await page.evaluate(() => window.capabilitiesFixture.beforeMutation('assistant'))
-    assert.equal((await execute('page_click', { ref: assistantMutationRef })).status, 'dispatched',
-      'Ignored assistant-shell insertion and attribute changes preserve a normal page-control ref')
-    let transientAttributeSnapshot = await inspect()
-    let transientAttributeRef = transientAttributeSnapshot.value.controls.find(({ name }) => name === 'Lease action').ref
-    await page.evaluate(() => window.capabilitiesFixture.beforeMutation('attribute-noop'))
-    assert.equal((await execute('page_click', { ref: transientAttributeRef })).status, 'dispatched',
-      'A batched attribute set/remove with the same initial and final value does not stale the page ref')
-    transientAttributeSnapshot = await inspect()
-    transientAttributeRef = transientAttributeSnapshot.value.controls.find(({ name }) => name === 'Lease action').ref
-    await page.evaluate(() => window.capabilitiesFixture.beforeMutation('attribute-change'))
-    assert.deepEqual(await execute('page_click', { ref: transientAttributeRef }),
-      { status: 'failed', error: 'stale_target' },
-      'A real input name change remains a business mutation that retires the page ref')
-    await page.evaluate(() => document.querySelector('#lease-field').removeAttribute('name'))
-    let leaseSnapshot = await inspect()
-    let leaseAction = leaseSnapshot.value.controls.find(({ name }) => name === 'Lease action')
-    await page.evaluate(() => window.capabilitiesFixture.tickClock())
-    assert.deepEqual(await execute('page_click', { ref: leaseAction.ref }),
-      { status: 'failed', error: 'stale_target' },
-      'A same-root clock update conservatively retires the unchanged button ref')
-    leaseSnapshot = await inspect()
-    leaseAction = leaseSnapshot.value.controls.find(({ name }) => name === 'Lease action')
-    const clockAction = await execute('page_click', { ref: leaseAction.ref })
-    assert.equal(clockAction.status, 'dispatched', 'A fresh button ref dispatches normally after the clock update')
-    assert.equal(await page.locator('main').getAttribute('data-lease-action'), 'used')
-    leaseSnapshot = await inspect()
-    const leaseField = leaseSnapshot.value.controls.find(({ name }) => name === 'Lease field')
-    await page.evaluate(() => window.capabilitiesFixture.tickClock())
-    assert.deepEqual(await execute('page_fill', { fields: [{ ref: leaseField.ref, value: 'must stay stale' }] }),
-      { status: 'failed', error: 'stale_target' },
-      'A same-root clock update also retires an unchanged field ref')
-    leaseSnapshot = await inspect()
-    const freshLeaseField = leaseSnapshot.value.controls.find(({ name }) => name === 'Lease field')
-    const clockFill = await execute('page_fill', { fields: [{ ref: freshLeaseField.ref, value: 'still current' }] })
-    assert.equal(clockFill.status, 'dispatched', 'A fresh field ref dispatches normally after the clock update')
-    assert.equal(await page.locator('#lease-field').inputValue(), 'still current')
-
-    leaseSnapshot = await inspect()
-    const checkboxRef = leaseSnapshot.value.controls.find(({ name }) => name === 'Lease checkbox').ref
-    const inputRef = leaseSnapshot.value.controls.find(({ name }) => name === 'Lease input').ref
-    const textareaRef = leaseSnapshot.value.controls.find(({ name }) => name === 'Lease textarea').ref
-    const selectRef = leaseSnapshot.value.controls.find(({ name }) => name === 'Lease select').ref
-    await page.evaluate(() => window.capabilitiesFixture.changeFormStateWithoutEvents())
-    assert.equal(await page.evaluate(() => window.capabilitiesFixture.getFormStateEvents()), 0,
-      'The fixture changes live form properties without dispatching input/change events')
-    assert.deepEqual(await execute('page_click', { ref: checkboxRef }),
-      { status: 'failed', error: 'stale_target' }, 'Property-only checked/indeterminate changes retire the checkbox lease')
-    assert.deepEqual(await execute('page_fill', { fields: [{ ref: inputRef, value: 'must remain stale' }] }),
-      { status: 'failed', error: 'stale_target' }, 'A property-only input value change retires its lease')
-    assert.deepEqual(await execute('page_fill', { fields: [{ ref: textareaRef, value: 'must remain stale' }] }),
-      { status: 'failed', error: 'stale_target' }, 'A property-only textarea value change retires its lease')
-    assert.deepEqual(await execute('page_select', { ref: selectRef, value: 'first' }),
-      { status: 'failed', error: 'stale_target' }, 'A property-only select change retires its lease')
-
-    leaseSnapshot = await inspect()
-    leaseAction = leaseSnapshot.value.controls.find(({ name }) => name === 'Lease action')
-    await page.evaluate(() => window.capabilitiesFixture.changeLeaseTarget())
-    assert.deepEqual(await execute('page_click', { ref: leaseAction.ref }),
-      { status: 'failed', error: 'stale_target' }, 'Changed target metadata retires its own lease')
-    leaseSnapshot = await inspect()
-    leaseAction = leaseSnapshot.value.controls.find(({ name }) => name === 'Changed lease action')
-    await page.evaluate(() => window.capabilitiesFixture.disableLeaseTarget())
-    assert.deepEqual(await execute('page_click', { ref: leaseAction.ref }),
-      { status: 'failed', error: 'stale_target' }, 'A newly disabled target cannot use its observed lease')
-
-    leaseSnapshot = await inspect()
-    const privateField = leaseSnapshot.value.controls.find(({ name }) => name === 'Lease field')
-    await page.evaluate(() => window.capabilitiesFixture.privatizeLeaseAncestor())
-    assert.deepEqual(await execute('page_fill', { fields: [{ ref: privateField.ref, value: 'must stay private' }] }),
-      { status: 'failed', error: 'stale_target' }, 'An ancestor becoming private retires its descendant lease')
-
-    leaseSnapshot = await inspect()
-    const interactionRef = leaseSnapshot.value.controls.find(({ name }) => name === 'Uncontrolled choice').ref
-    await page.locator('[aria-label="Uncontrolled choice"]').click()
-    assert.deepEqual(await execute('page_click', { ref: interactionRef }),
-      { status: 'failed', error: 'stale_target' }, 'Human input explicitly retires previously observed refs')
-
-    leaseSnapshot = await inspect()
-    const rootRef = leaseSnapshot.value.controls.find(({ name }) => name === 'Open item options').ref
-    await page.evaluate(() => window.capabilitiesFixture.coverPageWithDialog())
-    assert.deepEqual(await execute('page_click', { ref: rootRef }),
-      { status: 'failed', error: 'stale_target' }, 'A foreground-root change retires references to the covered page')
-    await page.evaluate(() => window.capabilitiesFixture.closeForegroundRoot())
-
-    leaseSnapshot = await inspect()
-    const contextRef = leaseSnapshot.value.controls.find(({ name }) => name === 'Open item options').ref
-    await page.evaluate(() => window.capabilitiesFixture.advanceContext())
-    assert.deepEqual(await execute('page_click', { ref: contextRef }),
-      { status: 'failed', error: 'stale_target' }, 'A page or auth context change retires prior control leases')
-
-    leaseSnapshot = await inspect()
-    const priorInspectRef = leaseSnapshot.value.controls.find(({ name }) => name === 'Open item options').ref
-    assert.equal((await inspect()).status, 'observed')
-    assert.deepEqual(await execute('page_click', { ref: priorInspectRef }),
-      { status: 'failed', error: 'stale_target' }, 'A new inspection retires references from the previous snapshot')
+    await verifyControlLeaseRegressions({ page, inspect, execute })
     assert.deepEqual(await page.evaluate(() => window.capabilitiesFixture.inspectDuringMutation()),
       { status: 'failed', error: 'page_changed' }, 'A mutation during inspection is a structured concurrency failure')
     const assistantEpoch = await page.evaluate(() => window.capabilitiesFixture.getEpoch())
