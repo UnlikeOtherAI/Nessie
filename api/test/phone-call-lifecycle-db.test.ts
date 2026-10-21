@@ -12,7 +12,9 @@ test('concurrent transcript replay is one immutable row and a parent admits one 
     const teamId = f.teams[0]!.id
     await allocateSmsNumber(f.deps, f.actor, { numberId: f.number.id, revision: 0,
       teamId, name: 'Telephone lifecycle', description: '' })
-    const allocation = await f.prisma.smsAllocation.findFirstOrThrow({ where: { numberId: f.number.id, endedAt: null } })
+    const allocation = await f.prisma.smsAllocation.findFirstOrThrow({
+      where: { numberId: f.number.id, endedAt: null },
+    })
     const call = await f.prisma.phoneCall.create({ data: { organizationId: f.organizationId, teamId,
       allocationId: allocation.id, bindingRevision: 0, accountSid: f.number.accountSid,
       direction: 'outbound', fromNumber: f.number.number, toNumber: '+447700900456', initiatedBySubject: 'test-owner' } })

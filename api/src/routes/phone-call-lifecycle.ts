@@ -10,7 +10,9 @@ import { mayReadPhoneTranscript } from '../services/voice/telephony/phone-call-t
 import { publicPhoneTransfer, requestPhoneTransfer } from '../services/voice/telephony/phone-transfer.js'
 import { registerPhoneTransferWebhooks } from './phone-transfer-webhooks.js'
 
-export const registerPhoneCallLifecycleRoutes = (app: FastifyInstance, deps: RouteDeps, sms: CommsSmsRuntime | null) => {
+export const registerPhoneCallLifecycleRoutes = (
+  app: FastifyInstance, deps: RouteDeps, sms: CommsSmsRuntime | null,
+) => {
   registerPhoneTransferWebhooks(app, deps, sms)
   app.get('/api/voice/telephone/calls/:callId/history', async (request, reply) => {
     const actor = await authorizePhoneCalls(deps, request, reply, false)
