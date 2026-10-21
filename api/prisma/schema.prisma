@@ -4188,6 +4188,8 @@ model SiteAgentProcedure {
   installationId String   @map("installation_id") @db.Uuid
   sourceObservationId String @unique @map("source_observation_id") @db.Uuid
   routeTemplate  String   @map("route_template")
+  /// Only procedures reviewed against the current WebMCP definition set may be reused.
+  capabilityFingerprint String? @map("capability_fingerprint") @db.VarChar(64)
   text           String   @db.Text
   createdAt      DateTime @default(now()) @map("created_at")
   installation SiteAgentInstallation @relation(fields: [installationId], references: [id], onDelete: Cascade)
@@ -4208,6 +4210,8 @@ model SiteAgentPageObservation {
   pageEpoch      String   @map("page_epoch") @db.Uuid
   routeTemplate  String   @map("route_template")
   snapshotHash   String   @map("snapshot_hash")
+  /// Content-free version fence; raw tool definitions remain ephemeral.
+  capabilityFingerprint String? @map("capability_fingerprint") @db.VarChar(64)
   toolNames      String[] @map("tool_names")
   expiresAt      DateTime @map("expires_at")
   installation SiteAgentInstallation @relation(fields: [installationId], references: [id], onDelete: Cascade)

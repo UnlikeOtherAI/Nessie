@@ -370,6 +370,8 @@
     "saveProcedure": "Enregistrer la procédure",
     "saved": "Procédure enregistrée.",
     "refused": "Cette procédure n’a pas pu être enregistrée. Retirez les informations privées et réessayez.",
+    "placeholder": "Posez une question sur cette page…",
+    "latestMessages": "Derniers messages",
     "message": "Message",
     "stop": "Arrêter",
     "send": "Envoyer",

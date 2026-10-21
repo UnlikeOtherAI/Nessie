@@ -1,16 +1,21 @@
 import { IronCalc, type IronCalcHandle, type Model } from '@ironcalc/workbook'
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { flushSync } from 'react-dom'
 import { useTranslation } from 'react-i18next'
 import type { SpreadsheetBootstrap } from '@nessie/schemas'
+import { registerSiteAgentCapabilities } from '@nessie/site-agent-browser'
 import '@ironcalc/workbook/style.css'
 import './spreadsheet.css'
 import {
   attachModelBridge,
   type BridgeFlush,
+  type ModelBridge,
   type PresenceFrame,
 } from './spreadsheet-model-bridge'
 import { spreadsheetThemeVariables, type SpreadsheetThemeVariables } from './spreadsheet-theme'
 import { buildWorkbook, initSpreadsheetEngine } from './workbook-engine'
+import { createWorkbookSiteAgentCapabilities } from './workbook-site-agent'
+import { workbookViewport } from './workbook-visible-cells'
 
 /** What the live layer (Phase 3b) is handed once the model is on screen. */
 export type WorkbookSession = {
@@ -98,6 +103,14 @@ export const WorkbookHost = ({
   const [built, setBuilt] = useState<{ appliedSeq: number; missingSeqs: number[]; model: Model }>()
   const [error, setError] = useState<string>()
   const [theme, setTheme] = useState<SpreadsheetThemeVariables>()
+  const bridgeRef = useRef<ModelBridge | null>(null)
+  const builtSnapshot = useRef<string | null>(null)
+  const snapshotKey = `${bootstrap.pageId}:${bootstrap.snapshot.seq}`
+  const currentSnapshot = useRef(snapshotKey)
+  currentSnapshot.current = snapshotKey
+  const mayEdit = canEdit && bootstrap.viewer.canWrite
+  const editPermission = useRef(mayEdit)
+  editPermission.current = mayEdit
 
   // Callbacks are read through refs so a parent that re-renders with fresh
   // closures never re-runs the bridge effect and never re-mounts the widget.
@@ -110,12 +123,12 @@ export const WorkbookHost = ({
     sessionRef.current = onSession
   })
 
-  const snapshotKey = `${bootstrap.pageId}:${bootstrap.snapshot.seq}`
   useEffect(() => {
     let cancelled = false
     void initSpreadsheetEngine()
       .then(() => {
         if (cancelled) return
+        builtSnapshot.current = snapshotKey
         setBuilt(buildWorkbook(bootstrap))
       })
       .catch(() => {
@@ -135,6 +148,7 @@ export const WorkbookHost = ({
       onFlush: (flush) => flushRef.current(flush),
       onPresence: (frame) => presenceRef.current?.(frame),
     })
+    bridgeRef.current = bridge
     sessionRef.current?.({
       appliedSeq,
       applyExternal: bridge.applyExternal,
@@ -145,10 +159,40 @@ export const WorkbookHost = ({
       redraw: () => repaintGrid(hostRef.current),
     })
     return () => {
+      if (bridgeRef.current === bridge) bridgeRef.current = null
       bridge.detach()
       sessionRef.current?.(null)
     }
   }, [built])
+
+  useEffect(() => {
+    const host = hostRef.current
+    if (!built || !host || builtSnapshot.current !== snapshotKey) return
+    let active = true
+    const capabilities = createWorkbookSiteAgentCapabilities({
+      model: built.model,
+      canEdit: () => editPermission.current,
+      available: () => active && host.isConnected && currentSnapshot.current === snapshotKey
+        && !host.closest('[hidden], [inert], [aria-hidden="true"], [data-nessie-private]'),
+      // IronCalc keeps the formula-bar textarea visible even while idle. The
+      // cell editor's hidden class reflects getEditingCell() for both editors,
+      // so it distinguishes a pending draft without depending on focus.
+      editing: () => host.querySelector(
+        '.ic-worksheet-editor-wrapper .ic-editor-container:not(.ic-editor-container--hidden)',
+      ) !== null,
+      viewport: () => workbookViewport(host),
+      flush: () => { bridgeRef.current?.flushNow() },
+      redraw: async () => {
+        // Model navigation can move the canvas without changing its metadata.
+        // Finish IronCalc's React render/effects before leasing another view.
+        flushSync(() => repaintGrid(host))
+        await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()))
+      },
+    })
+    const unregister = registerSiteAgentCapabilities(host,
+      capabilities.filter((capability) => mayEdit || capability.annotations?.readOnlyHint))
+    return () => { active = false; unregister() }
+  }, [built, mayEdit, snapshotKey])
 
   // One mapping covers all eleven admin themes, so the only trigger is "the
   // document's theme attribute changed". The canvas re-reads the variables in

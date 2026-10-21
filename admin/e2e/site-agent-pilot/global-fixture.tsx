@@ -10,6 +10,12 @@ import { SiteAgentGlobalRail } from '../../src/components/shared/SiteAgentGlobal
 import { HelpRail, HelpRailLayout, HelpRailSection, useHelpRail } from '../../src/components/shared/HelpRail'
 import { ScreenHeader } from '../../src/components/shared/ScreenHeader'
 import { activateTeamContent, retireTeamContent } from '../../src/lib/team-content-context'
+import type { MeResponse } from '@nessie/schemas'
+import { AuthSessionContext, type AuthSessionContextValue } from '../../src/providers/auth-session-context'
+import { ToastProvider } from '../../src/providers/ToastProvider'
+import { PhoneNavigationProvider } from '../../src/layouts/admin-shell/PhoneNavigationProvider'
+import { NewSiteAgentPage, SiteAgentDetailPage, SiteAgentsPage } from '../../src/pages/admin/SiteAgentsPage'
+import type { SiteAgentInstallation } from '../../src/facades/site-agents/hooks'
 
 const publicId = '78000000-0000-4000-8000-000000000011'
 const identity = { apiOrigin: location.origin, userId: '78000000-0000-4000-8000-000000000004',
@@ -18,9 +24,28 @@ activateTeamContent(identity)
 Object.assign(window, { __siteAgentGlobalFixture: {
   switchTeam: (teamId: string) => { retireTeamContent(); activateTeamContent({ ...identity, teamId }) },
 } })
-const api = { get: async () => ({ enabled: true, canTeach: true, installationPublicId: publicId,
-  apiOrigin: location.origin, frameOrigin: location.origin }) } as unknown as ApiClient
-const Shell = () => <SiteAgentHostProvider><SiteAgentGlobalRail><Outlet /></SiteAgentGlobalRail></SiteAgentHostProvider>
+const record: SiteAgentInstallation = { id: '78000000-0000-4000-8000-000000000021', teamId: identity.teamId,
+  agentId: '78000000-0000-4000-8000-000000000022', publicId, name: 'Journey product',
+  frontendOrigin: 'https://journey.example.test', instructions: '', state: 'draft', createdAt: '2026-10-21T00:00:00Z' }
+const writes: string[] = []
+Object.assign(window, { __siteAgentJourneyFixture: { record, writes } })
+const api = { get: async (path: string) => {
+  if (path === '/api/site-agents') return [record]
+  if (path === `/api/site-agents/${record.id}`) return { ...record }
+  if (path === '/api/site-agent/pilot') return { enabled: true, canTeach: true, installationPublicId: publicId,
+    apiOrigin: location.origin, frameOrigin: location.origin }
+  throw new Error(`Unexpected fixture read: ${path}`)
+}, patch: async (path: string, input: Partial<SiteAgentInstallation>) => {
+  if (path !== `/api/site-agents/${record.id}`) throw new Error('Unexpected fixture write')
+  writes.push(`PATCH ${path}`)
+  Object.assign(record, input)
+  return { ...record }
+} } as unknown as ApiClient
+const session = { me: { context: { organizationId: identity.organizationId, teamId: identity.teamId },
+  user: { id: identity.userId, roleIds: ['owner'] } } as MeResponse } as AuthSessionContextValue
+const Shell = () => <PhoneNavigationProvider><SiteAgentHostProvider><SiteAgentGlobalRail>
+  <Outlet />
+</SiteAgentGlobalRail></SiteAgentHostProvider></PhoneNavigationProvider>
 const Page = () => {
   const route = useLocation()
   const [count, setCount] = useState(0)
@@ -51,21 +76,25 @@ const Page = () => {
 }
 const PageWithHelp = () => {
   const help = useHelpRail('global-fixture', undefined, false)
+  const location = useLocation()
+  const actualList = new URLSearchParams(location.search).has('fixtureList')
   return <HelpRailLayout onClose={() => help.setOpen(false)} open={help.open} wide={help.wide}
     rail={<HelpRail id="global-fixture-help" onClose={() => help.setOpen(false)}>
       <HelpRailSection title="Installing an agent">
         Copy the installation script to the registered site.
       </HelpRailSection>
-    </HelpRail>}><Page /></HelpRailLayout>
+    </HelpRail>}>{actualList ? <SiteAgentsPage /> : <Page />}</HelpRailLayout>
 }
 const router = createBrowserRouter([{ element: <Shell />, children: [
   { path: '/admin/site-agents', element: <PageWithHelp /> }, { path: '/projects', element: <Page /> },
+  { path: '/admin/site-agents/new', element: <NewSiteAgentPage /> },
+  { path: '/admin/site-agents/:installationId', element: <SiteAgentDetailPage /> },
 ] }])
 await initializeLocalization()
 createRoot(document.getElementById('root')!).render(
   <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
-    <ApiClientProvider client={api}>
-      <LocalBackProvider><RouterProvider router={router} /></LocalBackProvider>
-    </ApiClientProvider>
+    <AuthSessionContext.Provider value={session}><ApiClientProvider client={api}>
+      <LocalBackProvider><ToastProvider><RouterProvider router={router} /></ToastProvider></LocalBackProvider>
+    </ApiClientProvider></AuthSessionContext.Provider>
   </QueryClientProvider>,
 )

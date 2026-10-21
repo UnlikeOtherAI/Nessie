@@ -3,12 +3,10 @@ import { randomUUID } from 'node:crypto'
 import test from 'node:test'
 import Fastify from 'fastify'
 import cors from '@fastify/cors'
-import { PrismaClient } from '@prisma/client'
-import { SITE_AGENT_ROUTE_TEMPLATES, SiteAgentChatResponseSchema,
-  type AuthorizedActionContext, type SiteAgentChatInput } from '@nessie/schemas'
-import type { DecisionModelClient, LedgerAttribution, ModelMessage } from '@nessie/runtime'
+import { captureSiteAgentPublicationContext, SITE_AGENT_ROUTE_TEMPLATES, SiteAgentChatResponseSchema,
+  type AuthorizedActionContext } from '@nessie/schemas'
 
-import { answerSiteAgent, type SiteAgentChatDeps } from '../src/services/site-agent-chat.js'
+import { answerSiteAgent } from '../src/services/site-agent-chat.js'
 import { publishSiteAgentProcedure } from '../src/services/site-agent-procedures.js'
 import { recordSiteAgentPage, requireSiteAgentObservation } from '../src/services/site-agent-observations.js'
 import { loadSiteAgentAuthority, requireSiteAgentScope } from '../src/services/site-agent-authority.js'
@@ -16,99 +14,10 @@ import { registerSiteAgentPilotRoutes } from '../src/routes/site-agent-pilot.js'
 import { registerSiteAgentEmbedRoutes } from '../src/routes/site-agent-embed.js'
 import { registerSiteAgentScriptRoute } from '../src/routes/site-agent-script.js'
 import { createApiCorsOptions } from '../src/lib/server-origin-policy.js'
+import { AGENTS_ROUTE, ORIGIN, fixture } from './site-agent-pilot-fixture.js'
 
 const dbTest = process.env.DATABASE_URL ? test : test.skip
-const ORIGIN = 'https://app.example.test'
-const AGENTS_ROUTE = '/admin/agents'
 assert.ok((SITE_AGENT_ROUTE_TEMPLATES as readonly string[]).includes(AGENTS_ROUTE))
-
-const fixture = async () => {
-  const prisma = new PrismaClient()
-  const userId = randomUUID()
-  const organizations = await Promise.all(['author', 'consumer'].map((label) => prisma.organization.create({
-    data: { name: `pilot-${label}-${randomUUID()}`, externalOrgId: `org_${randomUUID()}` },
-  })))
-  await prisma.user.create({ data: { id: userId, email: `${userId}@test.local`, displayName: 'Pilot fixture' } })
-  const teams = []
-  for (const org of organizations) {
-    const project = await prisma.project.create({ data: { name: 'Pilot fixture', organizationId: org.id } })
-    teams.push(await prisma.team.create({ data: { name: 'Pilot fixture', projectId: project.id,
-      externalTeamId: `team_${randomUUID()}`, externalOrgId: org.externalOrgId } }))
-  }
-  const agent = await prisma.agent.create({ data: { name: 'Pilot teacher', organizationId: organizations[0]!.id,
-    teamId: teams[0]!.id, systemPrompt: 'PRIVATE INSTRUCTIONS MUST NOT REACH THE MODEL' } })
-  const installation = await prisma.siteAgentInstallation.create({ data: { name: 'Pilot product',
-    organizationId: organizations[0]!.id, teamId: teams[0]!.id, agentId: agent.id, frontendOrigin: ORIGIN,
-    instructions: 'PRIVATE INSTALLATION DATA MUST NOT REACH THE MODEL' } })
-  const actors: AuthorizedActionContext[] = []
-  for (let index = 0; index < 2; index++) {
-    const sessionId = randomUUID()
-    await prisma.authSession.create({ data: { id: sessionId, userId } })
-    await prisma.refreshToken.create({ data: { id: randomUUID(), familyId: randomUUID(), sessionId,
-      userId, providerId: 'uoa', providerType: 'uoa', tokenHash: randomUUID(),
-      expiresAt: new Date(Date.now() + 3_600_000) } })
-    actors.push({ actor: { actorId: userId, actorType: 'user', roles: ['admin'] },
-      tenant: { organizationId: organizations[index]!.id, teamId: teams[index]!.id },
-      actionContext: { requestId: randomUUID(), sessionId, uoaIdentity: { subject: `uoa_${userId}`,
-        organizationId: organizations[index]!.externalOrgId!, teamId: teams[index]!.externalTeamId!,
-        tokenVersion: 1 } } })
-  }
-  let liveRole = 'admin'
-  let revoked = false
-  let onReview: (() => Promise<void>) | undefined
-  let onModel: (() => void) | undefined
-  let privacyChoices: Array<'safe' | 'private' | 'uncertain'> = []
-  let modelAnswer: unknown = { reply: 'Open the visible control.', action: { name: 'page_click', arguments: { ref: 'r1' } },
-    procedureCandidate: 'Use the New agent control.' }
-  const modelCalls: { usage: LedgerAttribution | undefined; messages: ModelMessage[] }[] = []
-  const signed: LedgerAttribution[] = []
-  const rewrites: LedgerAttribution[] = []
-  const deps: SiteAgentChatDeps = {
-    prisma, pilot: { installationId: installation.id, origin: ORIGIN }, ledgerRouted: true,
-    ledgerIdentity: { requestHeaders: async (usage, options) => {
-      assert.equal(options?.requireUoaIdentity, true)
-      signed.push(usage)
-      return { 'x-fixture-delegation': 'synthetic' }
-    } },
-    authorize: async (_org, identity) => revoked ? { status: 'forbidden' }
-      : { status: 'allowed', role: liveRole, externalTeamIds: [identity!.teamId] },
-    modelClient: {
-      chatJson: async <T>(messages: ModelMessage[], options?: { usage?: LedgerAttribution }) => {
-        modelCalls.push({ messages, usage: options?.usage })
-        onModel?.()
-        if (modelAnswer instanceof Error) throw modelAnswer
-        return modelAnswer as T
-      },
-      chatResult: async (_messages, options) => {
-        rewrites.push(options!.usage!)
-        return { text: '{"text":"Use the New agent control."}', finishReason: 'stop' }
-      },
-    },
-  }
-  const decisionClient: DecisionModelClient = { evaluate: async () => {
-    await onReview?.()
-    const choice = privacyChoices.shift() ?? 'safe'
-    return { privacy: { type: 'choice', choice,
-      probabilities: { safe: 0, private: 0, unsafe: 0, uncertain: 0, [choice]: 1 } } }
-  } }
-  const pageEpoch = randomUUID()
-  const instanceId = randomUUID()
-  const input = (): SiteAgentChatInput => ({ page: { instanceId, epoch: pageEpoch, routeTemplate: AGENTS_ROUTE,
-    title: 'Agents', text: 'New agent', tools: [{ name: 'page_click', description: 'Click a visible page control',
-      inputSchema: { type: 'object', properties: { ref: { type: 'string' } }, required: ['ref'] } }] },
-  messages: [{ role: 'user', content: 'Ukaž mi, jak přidat agenta.' }] })
-  return { prisma, deps, actors, input, installation, modelCalls, signed, decisionClient, rewrites,
-    privacy: (choices: typeof privacyChoices) => { privacyChoices = choices },
-    setRole: (role: string) => { liveRole = role }, revoke: () => { revoked = true },
-    onReview: (callback: () => Promise<void>) => { onReview = callback },
-    onModel: (callback: () => void) => { onModel = callback },
-    answer: (value: unknown) => { modelAnswer = value },
-    close: async () => {
-      await prisma.organization.deleteMany({ where: { id: { in: organizations.map((org) => org.id) } } })
-      await prisma.user.delete({ where: { id: userId } })
-      await prisma.$disconnect()
-    } }
-}
 
 dbTest('the selected consumer team pays while only approved product guidance crosses teams', async () => {
   const f = await fixture()
@@ -130,7 +39,8 @@ dbTest('the selected consumer team pays while only approved product guidance cro
     assert.equal(SiteAgentChatResponseSchema.parse(observed).procedureCandidate, 'Use the New agent control.')
     assert.equal(observed.reply, 'Open the visible control.')
     const save = { observationId: observed.observationId, pageEpoch: original.page.epoch,
-      candidate: 'Use the New agent control.', page: original.page }
+      candidate: 'Use the New agent control.', page: original.page,
+      context: captureSiteAgentPublicationContext(original) }
     await assert.rejects(publishSiteAgentProcedure({ ...f.deps, decisionClient: f.decisionClient }, actor, save),
       { code: 'SITE_AGENT_TEACHER_REQUIRED' })
     assert.deepEqual(await publishSiteAgentProcedure({ ...f.deps, decisionClient: f.decisionClient }, teacher, save),
@@ -185,7 +95,8 @@ dbTest('private Czech teaching reaches persistence only after a separate rewrite
     input.page.text = 'New agent. Soukromý zákazník Olga Nová.'
     const candidate = 'Pro zákazníka Olga Nová klikni na New agent.'
     const observed = await answerSiteAgent(f.deps, actor, input)
-    const save = { observationId: observed.observationId, pageEpoch: input.page.epoch, candidate, page: input.page }
+    const save = { observationId: observed.observationId, pageEpoch: input.page.epoch, candidate, page: input.page,
+      context: captureSiteAgentPublicationContext(input) }
     f.privacy(['private', 'safe'])
     assert.deepEqual(await publishSiteAgentProcedure({ ...f.deps, decisionClient: f.decisionClient }, actor, save),
       { status: 'saved' })
@@ -215,7 +126,7 @@ dbTest('publication rejects changed pages, forged snapshots, demotion and ended 
     const input = f.input()
     const observed = await answerSiteAgent(f.deps, actor, input)
     const save = { observationId: observed.observationId, pageEpoch: input.page.epoch,
-      candidate: 'Use the New agent control.', page: input.page }
+      candidate: 'Use the New agent control.', page: input.page, context: captureSiteAgentPublicationContext(input) }
     await assert.rejects(publishSiteAgentProcedure({ ...f.deps, decisionClient: f.decisionClient }, actor,
       { ...save, page: { ...input.page, text: 'FORGED' } }), { code: 'SITE_AGENT_PAGE_CHANGED' })
     f.onReview(async () => { await recordSiteAgentPage(f.prisma, { installationId: f.installation.id,
@@ -245,7 +156,8 @@ dbTest('page fences bind session, team and token epoch and enforce a server roun
     const input = f.input()
     const authority = await loadSiteAgentAuthority({ ...f.deps, actor })
     const row = await recordSiteAgentPage(f.prisma, { installationId: f.installation.id,
-      scope: authority.scope, page: input.page, snapshot: input.page })
+      scope: authority.scope, page: input.page, snapshot: input.page,
+      context: captureSiteAgentPublicationContext(input) })
     for (const scope of [{ ...authority.scope, sessionId: randomUUID() }, { ...authority.scope, teamId: randomUUID() },
       { ...authority.scope, tokenVersion: 2 }]) {
       await assert.rejects(requireSiteAgentObservation(f.prisma, { installationId: f.installation.id,
@@ -353,7 +265,8 @@ dbTest('Fastify routes keep same-origin reads usable and reject untrusted writes
     assert.deepEqual(context.lastToolResult, turn.result)
     const publication = await app.inject({ method: 'POST', url: '/api/site-agent/procedures',
       headers: { origin: ORIGIN }, payload: { observationId: teacher.observationId,
-        pageEpoch: turn.page.epoch, candidate: 'Use the New agent control.', page: turn.page } })
+        pageEpoch: turn.page.epoch, candidate: 'Use the New agent control.', page: turn.page,
+        context: captureSiteAgentPublicationContext(turn) } })
     assert.equal(publication.statusCode, 200, publication.body)
     assert.deepEqual(publication.json().data, { status: 'saved' }, 'Operational diagnostics do not alter the HTTP DTO')
     assert.deepEqual(reviewLogs, [{ requestId: requestActor.actionContext.requestId,
@@ -446,6 +359,9 @@ dbTest('drop-in bootstrap admits one registered origin and frame calls reuse con
     const chat = await app.inject({ method: 'POST', url: `${prefix}/chat`, headers: frameHeaders, payload: input })
     assert.equal(chat.statusCode, 200, chat.body)
     assert.equal(f.modelCalls[0]!.usage!.teamId, f.actors[1]!.tenant.teamId)
+    assert.equal((await app.inject({ method: 'POST', url: `${prefix}/chat`, headers: frameHeaders,
+      payload: { ...input, progress: [{ fromRouteTemplate: '/admin/agents', toRouteTemplate: '/',
+        action: 'page_click', status: 'dispatched' }] } })).statusCode, 400)
     assert.equal((await app.inject({ method: 'POST', url: `${prefix}/chat`, headers: { origin: hostOrigin },
       payload: input })).statusCode, 403)
     await f.prisma.siteAgentInstallation.update({ where: { id: f.installation.id },

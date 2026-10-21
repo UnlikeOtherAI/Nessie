@@ -6,6 +6,8 @@ import { CONTROLLED_PRIVACY_CASES, createProcedureCandidateOverride } from './pr
 const id = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa'
 const epoch = 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb'
 const input = () => ({ observationId: id, pageEpoch: epoch, candidate: 'Original generic proposal.',
+  context: { messages: [{ role: 'user', content: 'PRIVATE_HUMAN_CONTEXT' }],
+    result: { name: 'page_tool_execute', status: 'dispatched', value: { text: 'PRIVATE_SEMANTIC_RESULT' } } },
   page: { instanceId: id, epoch, routeTemplate: '/admin/site-agents/new', title: 'PRIVATE_PAGE',
     text: 'PRIVATE_EVIDENCE', tools: [{ name: 'page_fill', inputSchema: { properties: { fields: {} } } }] } })
 
@@ -30,7 +32,8 @@ test('controlled evaluation replaces only the candidate and preserves the comple
     const override = createProcedureCandidateOverride({ publicId: id, observationId: id, caseId: fixture.id })
     const patched = override.take('POST', `/api/site-agent/embed/${id}/procedures`, () => JSON.stringify(original))
     assert.deepEqual(JSON.parse(patched.postData), { ...original, candidate: fixture.candidate })
-    assert.equal(patched.receipt.snapshotHash, createHash('sha256').update(JSON.stringify(original.page)).digest('hex'))
+    assert.equal(patched.receipt.snapshotHash, createHash('sha256')
+      .update(JSON.stringify({ page: original.page, context: original.context })).digest('hex'))
     assert.equal(patched.receipt.mode, 'controlled_candidate_override')
     assert.equal(JSON.stringify(patched.receipt).includes('PRIVATE'), false)
     assert.equal(JSON.stringify(patched.receipt).includes(fixture.candidate), false)
@@ -50,6 +53,7 @@ test('the override consumes exactly one matching POST without reading other requ
 
 test('altered receipts, extra payer fields and malformed bodies cannot enter a controlled publication', () => {
   for (const value of ['private invalid JSON', JSON.stringify({ ...input(), teamId: id }),
+    JSON.stringify({ ...input(), context: undefined }), JSON.stringify({ ...input(), context: { messages: [] } }),
     JSON.stringify({ ...input(), observationId: epoch }), JSON.stringify({ ...input(), pageEpoch: id })]) {
     const override = createProcedureCandidateOverride({ publicId: id, observationId: id,
       caseId: CONTROLLED_PRIVACY_CASES[0].id })

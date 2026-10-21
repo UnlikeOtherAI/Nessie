@@ -8,6 +8,11 @@ import { verifyExternalFrame } from './external-frame.mjs'
 import { verifyRailReload } from './reload-frame.mjs'
 import { inspectedControl, inspectionFillAnswers } from './observation-turn.mjs'
 import { verifyContentQueryObservation, verifyHelpObservation } from './help-observation.mjs'
+import { verifySiteAgentNavigation } from './navigation-flow.mjs'
+import { verifyChatPresentation } from './chat-presentation.mjs'
+import { verifyWorkbookFlow } from './workbook-flow.mjs'
+import { verifyNewsletterFlow } from './newsletter-flow.mjs'
+import { verifyMessageActionsFlow } from './message-actions-flow.mjs'
 
 const directory = process.env.SITE_AGENT_PILOT_EVIDENCE_DIR
 if (!directory) throw new Error('Set SITE_AGENT_PILOT_EVIDENCE_DIR outside the worktree.')
@@ -169,6 +174,11 @@ try {
       assert.equal(await frame.getByRole('alert').count(), 0)
       assert.equal(requests.length - first, expectedRounds, 'The inspected action must finish before the eight-round limit')
     }
+    await verifyChatPresentation({ page, frame, width, directory, send, requests, queue, release: async () => {
+      await until(() => releasePending, 'The chat presentation model request did not start')
+      releasePending()
+      releasePending = undefined
+    } })
     let first = requests.length
     await send('Inspect the page, then fill the draft.', inspectionFillAnswers({ target: 'Draft name',
       value: 'Observed draft', reply: 'The inspected draft is filled.' }))
@@ -198,6 +208,8 @@ try {
     await frame.getByRole('button', { name: 'Save procedure', exact: true }).click()
     await frame.getByText('Procedure saved.', { exact: true }).waitFor()
     assert.equal(saves.length, 1)
+    assert.deepEqual(saves[0].context, { messages: requests.at(-1).messages, result: requests.at(-1).result ?? null })
+    assert.equal(saves[0].context.messages.at(-1).content.includes('Copy the installation script.'), false)
     assert.ok(!saves[0].page.text.includes('Remember how to install'))
     if (width === 390) {
       await page.getByRole('tab', { name: 'Chat', exact: true }).focus()
@@ -258,6 +270,14 @@ try {
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false)
     frame = await verifyRailReload({ page, width, directory, frameForPage })
     frameId = await frame.evaluate(() => window.__frameFixtureId)
+    const journeyPage = await context.newPage()
+    try {
+      await verifySiteAgentNavigation({ page: journeyPage, origin: ADMIN_URL,
+        queue, requests, frameForPage, directory, width })
+    } catch (error) {
+      await journeyPage.screenshot({ path: resolve(directory, `navigation-failure-${width}.png`), animations: 'disabled' })
+      throw error
+    } finally { await journeyPage.close() }
     await send('This old team result must be retired.', [{ reply: 'Late old-team reply.', target: 'Press counter', defer: true }])
     await until(() => releasePending, 'The old-team model request did not start')
     teamId = '78000000-0000-4000-8000-000000000013'
@@ -279,6 +299,9 @@ try {
   for (const width of [1280, 390]) await verifyExternalFrame({
     browser, directory, frameDocument, origin: ADMIN_URL, publicId, width,
   })
+  for (const width of [1280, 390]) await verifyWorkbookFlow({ browser, directory, width, origin: ADMIN_URL })
+  for (const width of [1280, 390]) await verifyNewsletterFlow({ browser, directory, width, origin: ADMIN_URL })
+  for (const width of [1280, 390]) await verifyMessageActionsFlow({ browser, directory, width, origin: ADMIN_URL })
   assert.deepEqual(errors, [])
   console.log(`Actual EmbedPage and shared-SDK rail passed with controlled upstream auth/model HTTP. Evidence: ${directory}`)
 } catch (error) {

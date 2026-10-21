@@ -116,6 +116,7 @@ export const loadSiteAgentHost = (options: SiteAgentHostOptions): SiteAgentHostH
     showHelp: options.showHelp ?? ((mode) => { if (mode === 'chat') { open(); return true }; return false }),
     back: options.back ?? (() => window.history.back()), beforeAction: options.beforeAction,
     available: () => Boolean(route()),
+    onCapabilitiesChanged: retire,
   })
   const stopWatching = watchSiteAgentPage(document, roots, retire, options.pageAddress)
   const frameUrl = (config: Bootstrap) => `${config.frameOrigin}${config.framePath}`
@@ -204,7 +205,7 @@ export const loadSiteAgentHost = (options: SiteAgentHostOptions): SiteAgentHostH
     shell.mountFrame(frame)
     if (opened) shell.open()
     options.onState?.('waiting')
-    const stopNative = await registerPageWebMcp(document, tools)
+    const stopNative = await registerPageWebMcp(document, tools, roots)
     if (disposed) stopNative(); else nativeDispose = stopNative
   }).catch(() => {
     if (disposed) return

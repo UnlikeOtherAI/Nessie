@@ -127,6 +127,12 @@ without exposing its prior data.
 
 ## Live edits
 
+The current-page Site Agent can inspect, move and resize visible widgets through
+the same `DashboardGrid` owner. It uses the current breakpoint's bounds and
+widget-kind limits, compacts through the existing grid compactor and invokes one
+commit callback. Inspection remains available in read-only mode; move and resize
+do not. See the local [semantic canvas journey](testing/site-agent-canvases.md).
+
 Every agent or HTTP mutation is a validated closed dashboard delta with a
 mutation id and the revision it started from. A conditional revision claim,
 child changes, delta record, and version snapshot commit in one transaction.

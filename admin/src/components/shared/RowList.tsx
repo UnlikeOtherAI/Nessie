@@ -299,6 +299,8 @@ export const Row = ({
     'data-dragging': dragging ? 'true' : undefined,
     'data-drop-target': dropTarget ? 'true' : undefined,
     'data-column-active': finder ? String(columnActive) : undefined,
+    'data-nessie-site-agent-gestures': [onDoubleClick ? 'double' : '', onContextMenu ? 'context' : '']
+      .filter(Boolean).join(' ') || undefined,
     onContextMenu,
     onDoubleClick,
     onKeyDown,

@@ -1,7 +1,8 @@
 import { randomUUID } from 'node:crypto'
 import { writeAuditEntryInTransaction } from '@nessie/db'
 import { checkBudget, type DecisionModelClient } from '@nessie/runtime'
-import type { AuthorizedActionContext, SiteAgentPage } from '@nessie/schemas'
+import { SiteAgentProcedureInputSchema,
+  type AuthorizedActionContext, type SiteAgentProcedureInput } from '@nessie/schemas'
 
 import { loadSiteAgentAuthority, SiteAgentError } from './site-agent-authority.js'
 import type { SiteAgentChatDeps } from './site-agent-chat.js'
@@ -19,8 +20,11 @@ export const publishSiteAgentProcedure = async (
   deps: SiteAgentChatDeps & Pick<SiteAgentProcedureReviewDeps, 'onReviewDecision'>
     & { decisionClient?: DecisionModelClient },
   actor: AuthorizedActionContext,
-  input: { observationId: string; pageEpoch: string; candidate: string; page: SiteAgentPage },
+  received: SiteAgentProcedureInput,
 ) => {
+  const parsed = SiteAgentProcedureInputSchema.safeParse(received)
+  if (!parsed.success) throw new SiteAgentError('SITE_AGENT_PAGE_CHANGED', 'Read the complete current page again.')
+  const input = structuredClone(parsed.data)
   const authority = await loadSiteAgentAuthority({ ...deps, actor })
   if (!authority.canTeach) {
     throw new SiteAgentError('SITE_AGENT_TEACHER_REQUIRED', 'Only this product’s team administrators may teach it.')
@@ -33,8 +37,13 @@ export const publishSiteAgentProcedure = async (
   const fence = { installationId: authority.installation.id, scope: authority.scope,
     observationId: input.observationId, pageEpoch: input.pageEpoch, instanceId: input.page.instanceId }
   const observation = await requireSiteAgentObservation(deps.prisma, fence)
-  if (input.page.epoch !== input.pageEpoch || siteAgentSnapshotHash(input.page) !== observation.snapshotHash) {
+  if (input.page.epoch !== input.pageEpoch
+    || siteAgentSnapshotHash(input.page, input.context) !== observation.snapshotHash) {
     throw new SiteAgentError('SITE_AGENT_PAGE_CHANGED', 'Read the current page again before teaching.')
+  }
+  if (input.page.capabilityStatus !== 'ready'
+    || observation.capabilityFingerprint !== input.page.capabilityFingerprint) {
+    return { status: 'refused' as const, reason: 'capability_index_unavailable' }
   }
   await deps.prisma.$transaction(async (tx) => {
     await lockSiteAgentSession(tx, authority.scope.sessionId)
@@ -47,7 +56,8 @@ export const publishSiteAgentProcedure = async (
     candidate: input.candidate,
     page: { epoch: observation.pageEpoch, routeTemplate: observation.routeTemplate,
       toolNames: observation.toolNames, evidence: { title: input.page.title, text: input.page.text,
-        tools: input.page.tools.map(({ name, description }) => ({ name, description })) } }, usage: authority.usage,
+        tools: input.page.tools, capabilities: input.page.capabilities, context: input.context } },
+    usage: authority.usage,
   })
   if (review.status !== 'approved') return review
   requireSiteAgentRoute(review.procedure.routeTemplate)
@@ -71,11 +81,13 @@ export const publishSiteAgentProcedure = async (
     if (!installation) throw new SiteAgentError('SITE_AGENT_TEACHER_REQUIRED', 'Teaching permission changed.')
     const existing = await tx.siteAgentProcedure.findUnique({ where: { sourceObservationId: observation.id } })
     if (existing) return existing.routeTemplate === review.procedure.routeTemplate
+      && existing.capabilityFingerprint === observation.capabilityFingerprint
       && existing.text === review.procedure.text
       ? { status: 'saved' as const } : { status: 'refused' as const, reason: 'procedure_conflict' }
     const procedure = await tx.siteAgentProcedure.create({ data: {
       id: randomUUID(), installationId: installation.id, sourceObservationId: observation.id,
       routeTemplate: review.procedure.routeTemplate, text: review.procedure.text,
+      capabilityFingerprint: observation.capabilityFingerprint,
     } })
     await writeAuditEntryInTransaction(tx, {
       organizationId: authority.scope.organizationId, teamId: authority.scope.teamId,

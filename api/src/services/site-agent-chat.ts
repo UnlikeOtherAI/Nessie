@@ -1,6 +1,7 @@
 import type { PrismaClient } from '@prisma/client'
 import {
-  SiteAgentModelAnswerSchema, type AuthorizedActionContext, type SiteAgentChatInput,
+  captureSiteAgentPublicationContext, SiteAgentChatInputSchema, SiteAgentModelAnswerSchema,
+  type AuthorizedActionContext, type SiteAgentChatInput,
 } from '@nessie/schemas'
 import { checkBudget, isCreditsExhaustedError, isRequesterIdentityRefusal, LedgerIdentityError,
   type LedgerIdentityService, type ModelClient } from '@nessie/runtime'
@@ -19,21 +20,31 @@ export type SiteAgentChatDeps = {
 }
 
 export const answerSiteAgent = async (
-  deps: SiteAgentChatDeps, actor: AuthorizedActionContext, input: SiteAgentChatInput,
+  deps: SiteAgentChatDeps, actor: AuthorizedActionContext, received: SiteAgentChatInput,
 ) => {
+  const parsedInput = SiteAgentChatInputSchema.safeParse(received)
+  if (!parsedInput.success) throw new SiteAgentError('SITE_AGENT_PAGE_CHANGED', 'Read the complete current page again.')
+  const input = structuredClone(parsedInput.data)
+  const context = captureSiteAgentPublicationContext(input)
   requireSiteAgentRoute(input.page.routeTemplate)
+  for (const step of input.progress ?? []) {
+    requireSiteAgentRoute(step.fromRouteTemplate)
+    requireSiteAgentRoute(step.toRouteTemplate)
+  }
   if (!deps.modelClient) throw new SiteAgentError('SITE_AGENT_UNAVAILABLE', 'Site assistance is unavailable.')
   const authority = await loadSiteAgentAuthority({ ...deps, actor })
   const budget = await checkBudget(deps.prisma, actor.tenant, { isHuman: true })
   if (budget.action === 'block') throw new SiteAgentError('SITE_AGENT_RATE_LIMIT', budget.reason)
   const observation = await recordSiteAgentPage(deps.prisma, {
-    installationId: authority.installation.id, scope: authority.scope, page: input.page, snapshot: input.page,
+    installationId: authority.installation.id, scope: authority.scope, page: input.page, snapshot: input.page, context,
   })
   // This is the one explicitly published product store. Never read the installation
   // agent's prompt, thoughts, documents, messages or customer's prior-page content.
-  const procedures = await deps.prisma.siteAgentProcedure.findMany({ where: {
-    installationId: authority.installation.id, routeTemplate: input.page.routeTemplate,
-  }, orderBy: { createdAt: 'desc' }, take: 10, select: { text: true } })
+  const procedures = input.page.capabilityStatus === 'ready'
+    ? await deps.prisma.siteAgentProcedure.findMany({ where: {
+      installationId: authority.installation.id, routeTemplate: input.page.routeTemplate,
+      capabilityFingerprint: input.page.capabilityFingerprint,
+    }, orderBy: { createdAt: 'desc' }, take: 10, select: { text: true } }) : []
   let raw: unknown
   try {
     raw = await deps.modelClient.chatJson(buildSiteAgentModelMessages(input,
@@ -48,6 +59,12 @@ export const answerSiteAgent = async (
   if (!parsed.success || (!parsed.data.reply.trim() && !parsed.data.action
     && !(authority.canTeach && parsed.data.procedureCandidate)) || (parsed.data.action
     && !input.page.tools.some((tool) => tool.name === parsed.data.action?.name))) {
+    throw new SiteAgentError('SITE_AGENT_MODEL_INVALID', 'The assistant could not prepare a valid page action.')
+  }
+  const action = parsed.data.action
+  if (action?.name === 'page_tool_execute' && (input.page.capabilityStatus !== 'ready'
+    || action.arguments.capabilityFingerprint !== input.page.capabilityFingerprint
+    || !input.page.capabilities.some((capability) => capability.ref === action.arguments.ref))) {
     throw new SiteAgentError('SITE_AGENT_MODEL_INVALID', 'The assistant could not prepare a valid page action.')
   }
   const current = await loadSiteAgentAuthority({ ...deps, actor })
