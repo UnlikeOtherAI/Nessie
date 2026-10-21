@@ -165,11 +165,34 @@ export const signatureFieldKeyFromLabel = (label: string): string => {
   return keyed.slice(0, 64)
 }
 
+/**
+ * Matches a `{KEY}` merge token in stored template Markdown. The WYSIWYG
+ * editor's serializer escapes Markdown punctuation, so a token written as
+ * `{FULL_NAME}` is stored as `\{FULL\_NAME\}` — the pattern tolerates a
+ * backslash before any character of the token, and `signatureTokenKey`
+ * strips them back out. Renderers must replace via this pattern (never a
+ * bare `/\{KEY\}/`), and validate the cleaned key with `signatureTokenKey`.
+ */
+export const signatureTokenPattern = (): RegExp => /\\?\{((?:\\?[A-Z0-9_])+)\\?\}/g
+
+/** The merge-field key a matched token names, or null when it is not one. */
+export const signatureTokenKey = (raw: string): string | null => {
+  const cleaned = raw.replace(/\\/g, '')
+  return /^[A-Z][A-Z0-9_]{0,63}$/.test(cleaned) ? cleaned : null
+}
+
+/** Canonical token spelling: every escaped `\{FULL\_NAME\}` becomes `{FULL_NAME}`. */
+export const normalizeSignatureTokens = (bodyMarkdown: string): string =>
+  bodyMarkdown.replace(signatureTokenPattern(), (match, raw: string) => {
+    const key = signatureTokenKey(raw)
+    return key ? `{${key}}` : match
+  })
+
 /** Every `{KEY}` a template mentions, in order of first appearance. */
 export const signatureTemplateKeys = (bodyMarkdown: string): string[] => {
   const keys: string[] = []
-  for (const match of bodyMarkdown.matchAll(/\{([A-Z][A-Z0-9_]{0,63})\}/g)) {
-    const key = match[1]
+  for (const match of bodyMarkdown.matchAll(signatureTokenPattern())) {
+    const key = match[1] ? signatureTokenKey(match[1]) : null
     if (key && !keys.includes(key)) keys.push(key)
   }
   return keys

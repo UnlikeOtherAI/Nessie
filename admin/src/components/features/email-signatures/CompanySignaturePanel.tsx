@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { normalizeSignatureTokens } from '@nessie/schemas'
 
 import { useSignatureOverview, useSignatureValues, useUpdateSignatureTemplate } from '../../../facades/email-signature/hooks'
 import { formErrorMessage } from '../../../facades/forms/form-errors'
@@ -60,7 +61,7 @@ export const CompanySignaturePanel = () => {
                       disabled={!dirty || !loaded.canManage || save.isPending}
                       onClick={() => {
                         setSaveError(null)
-                        save.mutate(value, {
+                        save.mutate(normalizeSignatureTokens(value), {
                           onError: (cause) => setSaveError(formErrorMessage(cause, t('panel.saveError'))),
                           onSuccess: () => setDraft(null),
                         })
