@@ -33,9 +33,9 @@ admission checks. The ordinary admin unit suite holds
 the full navigation catalogs, isolated-window route list and lazy route bindings
 alongside the shared query-key invariants.
 
-The browser registry in `@nessie/site-agent-browser` owns seven operations:
+The browser registry in `@nessie/site-agent-browser` owns eight operations:
 `page_inspect`, `page_click`, `page_fill`, `page_select`, `page_scroll`,
-`help_show` and `page_back`. The same descriptors serve the in-page pilot and
+`help_show`, `page_back` and `page_tool_execute`. The same descriptors serve the in-page pilot and
 the document-first WebMCP producer API. Native registration is optional;
 unsupported browsers use the registry directly without a fake native API.
 Registration uses an AbortSignal and is removed on team retirement.
@@ -71,7 +71,7 @@ The server receives only a declared route template, never resource identifiers
 in that field. `SITE_AGENT_ROUTE_TEMPLATES` is a wire allowlist generated from
 the existing authenticated route declarations, with a totality regression test.
 
-Each user turn runs at most eight stateless rounds through the installation-bound
+Each user turn runs at most 24 stateless rounds through the installation-bound
 `/api/site-agent/embed/:publicId/chat` endpoint. The local adapter fixture also
 exercises `/api/site-agent/chat`.
 The browser checks the response page epoch before dispatch. A stopped or retired
@@ -191,7 +191,7 @@ not establish production SSO or payment-provider availability.
 An authenticated `/login` continuation in that fixture must return to the
 popup's team-choice screen, preserving the exact allowed route and attempt.
 Protected URL fixtures reuse the actual Vite production transform of `frame.html`
-and its compiled module assets. Each command builds only the three explicit
+and its compiled module assets. Each command builds only its explicit
 source-fixture HTML entries into a unique directory under the external evidence
 path, then starts Vite preview on the worktree's resolved ports. Ordinary admin
 production bundles omit these entries. The compiler heap is bounded at 5 GiB.
