@@ -86,7 +86,7 @@ const hostServer = createServer((request, response) => {
   }
   const refused = request.url.includes('refused')
   response.setHeader('content-type', 'text/html')
-  response.end(`<!doctype html><html lang="en"><title>External product fixture</title><body>
+    response.end(`<!doctype html><html lang="en"><title>External product fixture</title><body style="font:16px system-ui;padding:24px">
     <h1>External product</h1><p>Work with the controls on this page.</p>
     <button id="counter" onclick="this.dataset.count=String(Number(this.dataset.count||0)+1)">Press counter</button>
     <label>Queue<select><option value="inbox">Inbox</option><option value="later">Later</option><option hidden>Hidden option secret</option>
@@ -236,9 +236,21 @@ try {
       }
       const assistant = [...context.getImageData(image.width - 100, image.height - 100, 1, 1).data]
       const cleanCanvas = [...context.getImageData(205, 165, 1, 1).data]
+      const headingPixels = context.getImageData(20, 10, Math.min(280, image.width - 20), 100).data
+      let lightBackgroundPixels = 0
+      let darkHeadingPixels = 0
+      for (let index = 0; index < headingPixels.length; index += 4) {
+        if (headingPixels[index] > 225 && headingPixels[index + 1] > 225 && headingPixels[index + 2] > 225) {
+          lightBackgroundPixels += 1
+        }
+        if (headingPixels[index] < 70 && headingPixels[index + 1] < 70 && headingPixels[index + 2] < 70) {
+          darkHeadingPixels += 1
+        }
+      }
       return { result: { status: result.status, value: { mime: result.value.mime,
         width: result.value.width, height: result.value.height, bytes: result.value.dataUrl.length } },
-        dataUrl: result.value.dataUrl, marker, pseudo, privateField, credentialField, visibleValuePixels, assistant, cleanCanvas }
+        dataUrl: result.value.dataUrl, marker, pseudo, privateField, credentialField, visibleValuePixels, assistant,
+        cleanCanvas, lightBackgroundPixels, darkHeadingPixels }
     })
     assert.equal(captured.result.status, 'observed', 'the current page must return a real rendered image')
     assert.equal(captureResourceRequests, resourceRequestsBeforeCapture,
@@ -261,6 +273,8 @@ try {
     assert.ok(captured.visibleValuePixels > 3, 'ordinary visible work remains in the screenshot')
     assert.ok(captured.cleanCanvas[0] > 180 && captured.cleanCanvas[1] > 110 && captured.cleanCanvas[2] < 80,
       'an origin-clean canvas is captured from its already-rendered pixels')
+    assert.ok(captured.lightBackgroundPixels > 500 && captured.darkHeadingPixels > 30,
+      'the JPEG keeps the page heading readable against the resolved white viewport background')
     assert.ok(!(captured.assistant[0] > 170 && captured.assistant[2] > 140 && captured.assistant[1] < 100),
       'the protected assistant iframe is not part of the host-page screenshot')
     assert.equal(captured.result.value.width, width)
