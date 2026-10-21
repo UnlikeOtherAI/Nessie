@@ -58,7 +58,7 @@ export const useAgentConfigForm = ({
   const isEdit = Boolean(agent)
   // A new agent's tools are part of this form; an edit keeps the catalogue so
   // the assistant is told the policy the agent actually has.
-  const toolCatalog = useDesignerToolCatalog(isOrganizationAdmin, false, !modelOnly)
+  const toolCatalog = useDesignerToolCatalog(isOrganizationAdmin, false, agent?.agentKind !== 'personal_assistant')
   const initialState = useMemo<Partial<AgentFormState> | undefined>(() => {
     if (!agent) return initialVisibility ? { visibility: initialVisibility } : undefined
     return {
