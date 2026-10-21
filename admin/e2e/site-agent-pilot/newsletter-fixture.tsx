@@ -20,9 +20,14 @@ const identity = { apiOrigin: location.origin, userId: '78000000-0000-4000-8000-
 activateTeamContent(identity)
 const campaignId = '78000000-0000-4000-8000-000000000054'
 const placeholders = { heading: 'Newsletter practice', text: 'A visible paragraph to edit.', button: 'Read more' }
+const partial = newNewsletterBlock('Text', placeholders)
+if (partial.type === 'Text') partial.props.html = '<p>Partially visible paragraph.</p>'
+  + Array.from({ length: 40 }, (_, index) => `<p>Line ${index + 1}.</p>`).join('')
+  + '<p>PARTIAL_NEWSLETTER_SENTINEL</p>'
 const initial: NewsletterEmailDocument = { ...emptyNewsletterDocument(), content: [
   newNewsletterBlock('Heading', placeholders), newNewsletterBlock('Text', placeholders),
   newNewsletterBlock('Button', placeholders), newNewsletterBlock('Divider', placeholders),
+  partial,
   ...Array.from({ length: 24 }, () => newNewsletterBlock('Spacer', placeholders)),
   newNewsletterBlock('Heading', { ...placeholders, heading: 'OFFSCREEN_NEWSLETTER_SENTINEL' }),
 ] }

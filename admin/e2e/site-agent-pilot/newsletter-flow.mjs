@@ -58,6 +58,18 @@ export const verifyNewsletterFlow = async ({ browser, directory, width, origin }
     let observed = await observe()
     assert.ok(observed.blocks.some((block) => block.type === 'Heading'))
     assert.equal(JSON.stringify(observed).includes('OFFSCREEN_NEWSLETTER_SENTINEL'), false)
+    assert.equal(JSON.stringify(observed).includes('PARTIAL_NEWSLETTER_SENTINEL'), false)
+    const partial = page.frameLocator('iframe').getByText('Partially visible paragraph.', { exact: true })
+    const partialBounds = await partial.evaluate((element) => {
+      const block = element.closest('.nl-agent-block').getBoundingClientRect()
+      const frame = element.ownerDocument.defaultView.frameElement
+      const bounds = frame.getBoundingClientRect()
+      const scale = bounds.height / frame.clientHeight
+      return { top: bounds.top + block.top * scale, bottom: bounds.top + block.bottom * scale,
+        viewport: frame.ownerDocument.documentElement.clientHeight }
+    })
+    assert.ok(partialBounds.top < partialBounds.viewport && partialBounds.bottom > partialBounds.viewport)
+    assert.equal(observed.blocks.some((item) => item.props.markup?.includes('Partially visible paragraph.')), false)
     const baseline = await page.evaluate(() => window.__newsletterSiteAgentFixture.registrations())
     const fingerprint = (await snapshot()).value.capabilityFingerprint
     await screenshot('visible')
@@ -72,6 +84,13 @@ export const verifyNewsletterFlow = async ({ browser, directory, width, origin }
     assert.equal(await page.evaluate(() => window.__newsletterSiteAgentFixture.registrations()), baseline)
     assert.equal((await snapshot()).value.capabilityFingerprint, fingerprint)
     observed = await choose('Text')
+    const inline = page.frameLocator('iframe').locator('.nl-text [contenteditable="true"]').first()
+    await inline.focus()
+    const activeEditor = await action('newsletter_inspect')
+    assert.equal(activeEditor.value.reason, 'newsletter_edit_in_progress', JSON.stringify(activeEditor))
+    await page.getByRole('button', { name: 'Hide preview from agent', exact: true }).focus()
+    assert.equal(await inline.evaluate((element) => element.ownerDocument.hasFocus()), false)
+    observed = await observe()
     block = observed.blocks.find((item) => item.type === 'Text')
     applied(await action('newsletter_edit', { observation: observed.observation, block: block.ref,
       changes: { markup: '**Čau** <img src=x onerror=alert(1)> [unsafe](javascript:alert)' } }))

@@ -29,6 +29,8 @@ const intersect = (a: Rect, b: Rect): Rect => ({
   right: Math.min(a.right, b.right), bottom: Math.min(a.bottom, b.bottom),
 })
 const positive = (rect: Rect) => rect.right > rect.left && rect.bottom > rect.top
+const contains = (outer: Rect, inner: Rect) => outer.left <= inner.left && outer.top <= inner.top
+  && outer.right >= inner.right && outer.bottom >= inner.bottom
 
 /** Pixel clipping in the element's own viewport, never responsive/device classification. */
 const visibleRect = (element: HTMLElement): Rect | null => {
@@ -50,10 +52,13 @@ const visibleRect = (element: HTMLElement): Rect | null => {
 }
 
 /** Return geometry only for a renderer-owned element through its visible owning preview frame. */
-export const newsletterSurfaceGeometry = (element: HTMLElement, root: HTMLElement): string | null => {
+export const newsletterSurfaceGeometry = (
+  element: HTMLElement, root: HTMLElement, fullyVisible = false,
+): string | null => {
   const local = visibleRect(element)
   const parent = visibleRect(root)
   if (!local || !parent) return null
+  if (fullyVisible && !contains(local, element.getBoundingClientRect())) return null
   const frame = element.ownerDocument.defaultView?.frameElement
   if (!(frame instanceof root.ownerDocument.defaultView!.HTMLElement) || !root.contains(frame)) return null
   const frameRect = visibleRect(frame)
@@ -61,8 +66,10 @@ export const newsletterSurfaceGeometry = (element: HTMLElement, root: HTMLElemen
   const bounds = frame.getBoundingClientRect()
   const x = bounds.width / frame.clientWidth
   const y = bounds.height / frame.clientHeight
-  const mapped = intersect(intersect({ left: bounds.left + local.left * x, top: bounds.top + local.top * y,
-    right: bounds.left + local.right * x, bottom: bounds.top + local.bottom * y }, frameRect), parent)
+  const projected = { left: bounds.left + local.left * x, top: bounds.top + local.top * y,
+    right: bounds.left + local.right * x, bottom: bounds.top + local.bottom * y }
+  const mapped = intersect(intersect(projected, frameRect), parent)
+  if (fullyVisible && !contains(mapped, projected)) return null
   return positive(mapped) ? JSON.stringify([local, mapped]) : null
 }
 export const visibleNewsletterBlocks = (surfaces: NewsletterSurfaces, root: HTMLElement): NewsletterVisibleBlock[] =>
@@ -70,12 +77,19 @@ export const visibleNewsletterBlocks = (surfaces: NewsletterSurfaces, root: HTML
     // A block's props can hold text rendered by a protected descendant. Refuse
     // the whole block rather than exporting its unredacted backing props.
     if (element.querySelector(PROTECTED)) return []
-    const geometry = newsletterSurfaceGeometry(element, root)
+    const geometry = newsletterSurfaceGeometry(element, root, true)
     return geometry ? [{ id, geometry }] : []
   })
 
 export const newsletterEditing = (surfaces: NewsletterSurfaces, root: HTMLElement): boolean => {
   const active = [root.ownerDocument.activeElement, surfaces.page?.ownerDocument.activeElement]
-  return active.some((element) => element && (element.closest('[contenteditable="true"]')
-    || (element.matches('input, textarea, select') && element.closest('.nl-builder-fields'))))
+  return active.some((element) => {
+    // A frame retains activeElement after focus moves into the agent drawer.
+    // Only the document that currently owns focus can have an active editor.
+    if (!element?.ownerDocument.hasFocus()) return false
+    if (element.closest('[contenteditable="true"]')) return true
+    const textEntry = element.matches('textarea, input:not([type]), input[type="text"], input[type="url"], '
+      + 'input[type="email"], input[type="number"], input[type="search"], input[type="tel"]')
+    return textEntry && !!element.closest('.nl-builder-fields')
+  })
 }
