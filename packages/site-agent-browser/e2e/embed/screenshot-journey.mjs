@@ -138,13 +138,14 @@ export async function runScreenshotJourney({ page, frame, width, evidence, frame
     await new Promise((resolve) => { releaseStalledRequest = resolve })
     await route.abort().catch(() => {})
   })
+  const stalledRequest = page.waitForRequest((request) => request.url().includes('/stalled.png'))
   await page.evaluate(() => {
     const image = document.createElement('img')
     image.id = 'stalled-image'; image.src = '/stalled.png'
     image.style.cssText = 'position:fixed;left:4px;top:4px;width:20px;height:20px'
     document.body.append(image)
   })
-  await page.waitForRequest((request) => request.url().includes('/stalled.png'))
+  await stalledRequest
   const drawerVisibility = await page.locator('[data-nessie-assistant-panel]')
     .evaluate((element) => element.style.visibility)
   const cancelled = await frame.evaluate(async () => {
