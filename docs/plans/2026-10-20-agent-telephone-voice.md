@@ -75,10 +75,12 @@ dimensions must be enabled in Ledger's verified catalogue before egress.
 Nessie has not connected a telephone call to that turn. Gemini and Inception
 telephone transports are unavailable.
 The focused server gates are `test:telephone` on API and
-`test:voice-provider` on team-admin, run through Turbo with `DATABASE_URL`
-exported. On 21 October, the focused telephone API and team-admin voice gates
-passed on Maxis; the database intent gate still needs an exclusive migrated
-`DATABASE_URL` and the private worker dependency on that host. The personal
+`test:voice-provider` on team-admin, normally run through Turbo with
+`DATABASE_URL` exported. On 21 October, 42 telephone API tests passed directly
+on Maxis, including the updated UOA billing-origin response. The Turbo run
+stopped before tests because that checkout lacks the private `@deep/agent`
+worker dependency. The database intent gate still needs an exclusive migrated
+`DATABASE_URL` and that dependency. The personal
 profile's mock browser journey is
 `pnpm --filter @nessie/admin test:e2e:telephone-profile` against
 `pnpm --filter @nessie/admin dev:sms-review`; it passed at 390 and 1280 px on
