@@ -3,17 +3,23 @@ import { z } from 'zod'
 import { admitIncomingPhoneCall, admitOutboundPhoneAnswer, verifySmsWebhook } from '@nessie/team-admin'
 import { sendApiError } from '../lib/api.js'
 import { recordIncomingPhoneCallStatus, recordPhoneCallStatus } from '../services/voice/telephony/phone-call-status.js'
-import { twilioUnavailableVoice, twilioUnverifiedNumber } from '../services/voice/telephony/twilio-call-wire.js'
+import { startInboundCallProof, verifyInboundCallProof } from '../services/voice/telephony/phone-call-proof.js'
+import { twilioGatherProofCode, twilioUnavailableVoice,
+  twilioUnverifiedNumber } from '../services/voice/telephony/twilio-call-wire.js'
 import { uoaTelephoneService } from '../services/voice/telephony/uoa-telephone-service.js'
 import type { CommsSmsRuntime } from './comms/sms-runtime.js'
 import type { RouteDeps } from './types.js'
 
 const Query = z.object({ callId: z.string().uuid() }).strict()
+const ProofQuery = Query.extend({ challengeId: z.string().uuid() }).strict()
+type TelephoneService = Pick<ReturnType<typeof uoaTelephoneService>, 'lookup'>
+  & Partial<Pick<ReturnType<typeof uoaTelephoneService>,
+    'startProof' | 'reserveProofSms' | 'verifyProof'>>
 
 /** Signed Twilio progress receipt. A call intent must already exist; no callback may create one. */
 export const registerPhoneCallWebhookRoutes = (
   app: FastifyInstance, deps: RouteDeps, sms: CommsSmsRuntime | null,
-  telephoneService: Pick<ReturnType<typeof uoaTelephoneService>, 'lookup'> | null = null,
+  telephoneService: TelephoneService | null = null,
 ): void => {
   app.register(async (scope) => {
     scope.addContentTypeParser('application/x-www-form-urlencoded', { parseAs: 'string', bodyLimit: 65536 },
@@ -102,19 +108,70 @@ export const registerPhoneCallWebhookRoutes = (
         if (!/^\+[1-9][0-9]{6,14}$/.test(call.fromNumber)) {
           return twiml(twilioUnavailableVoice())
         }
-        const lookup = await (telephoneService ?? uoaTelephoneService()).lookup({
+        const service = telephoneService ?? uoaTelephoneService()
+        const lookup = await service.lookup({
           organizationId: call.organizationId, teamId: call.teamId,
           callId: call.id, number: call.fromNumber,
         })
         if (lookup.match?.state === 'pending' || lookup.match?.state === 'ambiguous') {
           return twiml(twilioUnverifiedNumber())
         }
-        // Member authority waits for a fresh call proof and prepaid SMS dispatch;
-        // unknown callers wait for the external Clients voice runtime.
+        if (lookup.match?.state === 'verified' && service.startProof
+          && service.reserveProofSms) {
+          const challengeId = call.proofState === 'sent' ? call.proofChallengeId
+            : await startInboundCallProof({ prisma: deps.prisma, sms, call,
+              service: { startProof: service.startProof, reserveProofSms: service.reserveProofSms } })
+          if (challengeId) {
+            const action = new URL('/api/voice/telephone/proof', sms.publicInboundUrl)
+            action.searchParams.set('callId', call.id)
+            action.searchParams.set('challengeId', challengeId)
+            return twiml(twilioGatherProofCode({ actionUrl: action.toString() }))
+          }
+        }
+        // Unknown callers wait for the external Clients runtime; verified callers
+        // cannot receive private context until both proof and the media runtime are ready.
         return twiml(twilioUnavailableVoice())
       } catch (error) {
         request.log.error({ name: error instanceof Error ? error.name : 'unknown' },
           'Incoming voice call could not be admitted')
+        return twiml(twilioUnavailableVoice())
+      }
+    })
+    scope.post('/api/voice/telephone/proof', { config: { public: true } }, async (request, reply) => {
+      if (!sms) return sendApiError(reply, 404, 'NOT_FOUND', 'Not found')
+      const query = ProofQuery.safeParse(request.query)
+      const fields = request.body as Record<string, string> | null
+      if (!query.success || !fields || Object.getPrototypeOf(fields) !== null
+        || Object.values(fields).some((value) => typeof value !== 'string')) {
+        return sendApiError(reply, 400, 'CALLBACK_INVALID', 'Invalid callback')
+      }
+      const url = new URL('/api/voice/telephone/proof', sms.publicInboundUrl)
+      url.searchParams.set('callId', query.data.callId)
+      url.searchParams.set('challengeId', query.data.challengeId)
+      const signature = request.headers['x-twilio-signature']
+      if (typeof signature !== 'string' || !verifySmsWebhook({ publicUrl: url.toString(), fields,
+        signature, authToken: sms.provider.config.webhookAuthToken })) {
+        return sendApiError(reply, 403, 'SIGNATURE_INVALID', 'Invalid callback signature')
+      }
+      const twiml = (body: string) => reply.type('text/xml; charset=utf-8').send(body)
+      if (fields.AccountSid !== sms.provider.config.accountSid) return twiml(twilioUnavailableVoice())
+      if (!/^[0-9]{6}$/.test(fields.Digits ?? '')) return twiml(twilioUnavailableVoice())
+      try {
+        const service = telephoneService ?? uoaTelephoneService()
+        if (!service.verifyProof) return twiml(twilioUnavailableVoice())
+        const result = await verifyInboundCallProof({ prisma: deps.prisma,
+          service: { verifyProof: service.verifyProof }, callId: query.data.callId,
+          challengeId: query.data.challengeId, code: fields.Digits,
+          accountSid: sms.provider.config.accountSid, callSid: fields.CallSid ?? '',
+          from: fields.From ?? '', to: fields.To ?? '' })
+        if (result === 'invalid') return twiml(twilioGatherProofCode({
+          actionUrl: url.toString(), retry: true }))
+        // The authentication receipt is stored only for this call. No model session
+        // can start until the server-side Ledger adapter and call principal exist.
+        return twiml(twilioUnavailableVoice())
+      } catch (error) {
+        request.log.error({ name: error instanceof Error ? error.name : 'unknown' },
+          'Telephone possession proof failed')
         return twiml(twilioUnavailableVoice())
       }
     })

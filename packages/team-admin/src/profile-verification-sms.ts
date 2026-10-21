@@ -8,13 +8,14 @@ import { SmsProviderError, type SmsProviderContext } from './sms-provider-reques
 import { smsSendText } from './sms-provider-messaging.js'
 
 /** A private verification text has a financial receipt, but never a Clients message or agent-readable body. */
-export const sendProfileVerificationSms = async (input: {
+export const sendPrivateVerificationSms = async (input: {
   prisma: PrismaClient
   provider: SmsProviderContext
   prepaid: SmsPrepaidAuthority
   organizationId: string
   teamId: string
-  actorUserId: string
+  actorUserId: string | null
+  kind: 'profile_verification' | 'call_proof_verification'
   numberId: string
   destination: string
   code: string
@@ -51,7 +52,7 @@ export const sendProfileVerificationSms = async (input: {
   await prisma.$transaction(async (tx) => {
     const operation = await tx.smsOperation.create({ data: {
       organizationId: input.organizationId, numberId: number.id, actorUserId: input.actorUserId,
-      key: input.challengeId, kind: 'profile_verification', state: 'reserving', input: binding,
+      key: input.challengeId, kind: input.kind, state: 'reserving', input: binding,
     } })
     await enqueueQueueJob(tx, { topic: SMS_FINANCIAL_RECOVERY_TOPIC,
       payload: { operationId: operation.id }, idempotencyKey: `sms-financial:${operation.id}`,
@@ -137,3 +138,6 @@ export const sendProfileVerificationSms = async (input: {
     } }, data: { state: 'succeeded' } })
   } catch { /* A durable recovery job retries this exact provider message SID. */ }
 }
+
+export const sendProfileVerificationSms = (input: Omit<Parameters<typeof sendPrivateVerificationSms>[0],
+  'kind'>) => sendPrivateVerificationSms({ ...input, kind: 'profile_verification' })

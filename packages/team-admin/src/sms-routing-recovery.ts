@@ -13,7 +13,7 @@ const Binding = z.object({ numberId: z.string().uuid(), revision: z.number().int
 export const recoverSmsNumberRouting = async (deps: SmsDomainDeps, operationId: string) => {
   const operation = await deps.prisma.smsOperation.findUnique({ where: { id: operationId } })
   const binding = Binding.safeParse(operation?.input)
-  if (!operation || operation.kind !== 'routing' || !binding.success
+  if (!operation || operation.kind !== 'routing' || !operation.actorUserId || !binding.success
     || !['uncertain', 'dispatching', 'pending'].includes(operation.state)) {
     throw new SmsDomainError('ROUTING_RECOVERY_UNAVAILABLE')
   }

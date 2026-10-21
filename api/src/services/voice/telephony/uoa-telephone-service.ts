@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto'
 import { z } from 'zod'
 import { safeFetch, type PinnedFetch, type ResolveHost } from '@nessie/runtime'
+import type { SmsDispatchBinding } from '@nessie/team-admin'
 import { signTelephoneServiceAssertion } from '../../uoa-billing-actor.js'
 import { loadUoaTelephoneServiceSettings, invalidUoaBillingResponse,
   UoaBillingError } from '../../uoa-billing-client.js'
@@ -25,6 +26,9 @@ const Proof = z.object({ status: z.literal('verified'),
   tokenVersion: z.number().int().nonnegative(), organisationId: z.string().uuid(),
   teamId: z.string().uuid(), callId: z.string().uuid(),
   verifiedAt: z.string().datetime(), expiresAt: z.string().datetime() }).strict()
+const Reservation = z.object({ dispatch_id: z.string().uuid(), reservation_id: z.string().min(1).max(160),
+  state: z.literal('reserved'), dispatch_token: z.null(), reserved_credits: z.string().regex(/^\d+(?:\.\d+)?$/),
+  consumed_credits: z.null(), message_sid: z.null() }).strict()
 
 export type TelephoneLookup = z.infer<typeof Lookup>
 export type TelephoneProof = z.infer<typeof Proof>
@@ -44,8 +48,9 @@ export const uoaTelephoneService = (deps: TelephoneServiceDeps = {}) => {
   const post = async (input: { path: '/apps/v1/nessie/phone-profile/lookup'
     | '/apps/v1/nessie/phone-profile/call-proof/start'
     | '/apps/v1/nessie/phone-profile/call-proof/verify'
+    | '/apps/v1/nessie/phone-profile/call-proof/reserve'
     organizationId: string; teamId: string; callId: string; number: string;
-    extra?: { challengeId: string; code: string } }) => {
+    extra?: Record<string, unknown> }) => {
     const number = E164.parse(input.number)
     const callId = z.string().uuid().parse(input.callId)
     const organizationId = z.string().uuid().parse(input.organizationId)
@@ -117,6 +122,23 @@ export const uoaTelephoneService = (deps: TelephoneServiceDeps = {}) => {
       const refusal = NoProof.safeParse(value)
       if (!refusal.success) return invalidUoaBillingResponse('an invalid telephone proof refusal')
       return refusal.data
+    },
+    reserveProofSms: async (input: { organizationId: string; teamId: string; callId: string;
+      number: string; challengeId: string; binding: SmsDispatchBinding }): Promise<void> => {
+      if (input.binding.dispatchId !== input.challengeId || input.binding.teamId !== input.teamId
+        || input.binding.to !== input.number || input.binding.grantId !== null
+        || input.binding.delegateId !== null) {
+        return invalidUoaBillingResponse('a mismatched telephone SMS reservation')
+      }
+      const value = await post({ ...input, path: '/apps/v1/nessie/phone-profile/call-proof/reserve',
+        extra: { challengeId: input.challengeId, dispatch_id: input.binding.dispatchId,
+          request_fingerprint: input.binding.fingerprint, number_id: input.binding.resourceId,
+          allocation_id: input.binding.allocationId, account_sid: input.binding.accountSid,
+          from: input.binding.from, max_segments: input.binding.maxSegments } })
+      const reservation = Reservation.safeParse(value)
+      if (!reservation.success || reservation.data.dispatch_id !== input.binding.dispatchId) {
+        return invalidUoaBillingResponse('an invalid telephone SMS reservation')
+      }
     },
   }
 }

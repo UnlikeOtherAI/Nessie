@@ -37,8 +37,15 @@ with a call-scoped assertion containing a number digest and no user principal.
 It strictly parses routing and proof responses. The signed inbound webhook
 pins an owned number and current team allocation before UOA lookup. Pending
 and ambiguous member claims hear verification guidance and hang up. Verified
-matches and unknown callers currently hear an unavailable message while the
-paid proof, model and external Clients runtimes remain unfinished; a routing
+matches now begin a call-bound UOA proof after a live same-country sender check.
+The six-digit SMS uses the private prepaid dispatch and a UOA call-challenge
+reservation; no Clients message or human actor is fabricated. Twilio collects
+the digits through a signed callback, and Nessie stores only a short-lived
+telephone possession receipt bound to the original call and team. Retry of the
+incoming webhook cannot issue a second code for the same call. A signed proof
+callback cannot create a call or become a browser login. The proof currently
+ends with an unavailable message because the model and external Clients voice
+runtimes are unfinished. Unknown callers also hear unavailable. A routing
 match alone grants no private access. No live VoiceUrl was changed.
 The selected-team People roster relays UOA's optional verified, opted-in
 `identity.telephoneNumber` to colleagues and labels it verified. The

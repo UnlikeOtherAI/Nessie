@@ -14,7 +14,7 @@ const Binding = z.object({ dispatchId: z.string().uuid(), fingerprint: z.string(
 export const recoverSmsFinancialOperation = async (prisma: PrismaClient, operationId: string,
   authority: Pick<NonNullable<ReturnType<typeof createUoaSmsRuntime>>, 'release' | 'receipt'> | null = createUoaSmsRuntime()) => {
   const operation = await prisma.smsOperation.findUnique({ where: { id: operationId } })
-  if (!operation || !['send', 'profile_verification'].includes(operation.kind)
+  if (!operation || !['send', 'profile_verification', 'call_proof_verification'].includes(operation.kind)
     || operation.state === 'succeeded') return
   const input = Binding.parse(operation.input)
   const { providerMessageId, ...binding } = input
@@ -33,7 +33,8 @@ export const recoverSmsFinancialOperation = async (prisma: PrismaClient, operati
     await prisma.smsOperation.update({ where: { id: operation.id }, data: { state: 'succeeded' } })
     return
   }
-  const messageSid = operation.kind === 'profile_verification' ? providerMessageId
+  const messageSid = operation.kind === 'profile_verification'
+    || operation.kind === 'call_proof_verification' ? providerMessageId
     : (await prisma.commsMessage.findUnique({ where: { clientRequestId: binding.dispatchId },
       select: { providerMessageId: true } }))?.providerMessageId
   if (!messageSid) {
