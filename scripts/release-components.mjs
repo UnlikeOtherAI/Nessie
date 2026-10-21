@@ -25,6 +25,8 @@ import fs from 'node:fs';
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
+import { EXECUTOR_PACKAGE_INPUTS, filterNativeInputs, NATIVE_CONFIG_FILES } from './native-build-inputs.mjs';
+
 const repositoryDirectory = resolve(fileURLToPath(new URL('..', import.meta.url)));
 
 // The standalone executor, and every workspace package its runtime bundle is
@@ -36,11 +38,9 @@ const EXECUTOR_INPUTS = [
   'scripts/prepare-windows-signing.ps1',
   'scripts/sign-windows-artifact.ps1',
   'executor/',
-  'packages/db/',
-  'packages/local-inference-host/',
-  'packages/runtime/',
-  'packages/schemas/',
-  'pnpm-lock.yaml',
+  'packages/executor-console/',
+  ...EXECUTOR_PACKAGE_INPUTS,
+  ...NATIVE_CONFIG_FILES,
 ];
 
 export const COMPONENTS = {
@@ -49,7 +49,7 @@ export const COMPONENTS = {
   desktop: {
     manifest: 'desktop/src-tauri/tauri.conf.json',
     edgeTag: 'desktop-edge',
-    inputs: ['desktop/', 'assets/', ...EXECUTOR_INPUTS],
+    inputs: ['desktop/', ...EXECUTOR_INPUTS],
   },
   executor: {
     manifest: 'executor/package.json',
@@ -119,9 +119,12 @@ export function edgeChanges(cwd = repositoryDirectory) {
     if (tryGit(['merge-base', '--is-ancestor', published, head], cwd) === null) {
       return [name, { changed: false, reason: `${edgeTag} is at ${published}, which is not behind HEAD` }];
     }
-    const changed = git(['diff', '--name-only', published, head, '--', ...inputs], cwd)
+    const candidates = git(['diff', '--name-only', published, head, '--', ...inputs], cwd)
       .split('\n')
       .filter(Boolean);
+    const changed = filterNativeInputs(candidates,
+      (file) => tryGit(['show', `${published}:${file}`], cwd),
+      (file) => tryGit(['show', `${head}:${file}`], cwd), 'windows', true);
     return [name, changed.length > 0
       ? { changed: true, reason: `${changed.length} input file(s) changed since ${published}: ${changed.slice(0, 5).join(', ')}` }
       : { changed: false, reason: `no input changed since ${published}` }];

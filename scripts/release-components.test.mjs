@@ -160,6 +160,48 @@ test('a signing-tool recipe change rebuilds both signed Windows downloads', (t) 
   }
 });
 
+test('automatic releases keep native artifacts for unrelated files and resolved dependencies', (t) => {
+  const { directory, run, commit } = repository(t);
+  const before = `lockfileVersion: '9.0'
+importers:
+  desktop:
+    devDependencies:
+      tauri:
+        specifier: ^2.0.0
+        version: 2.0.0
+packages:
+  tauri@2.0.0:
+    resolution: {integrity: native}
+  server-only@1.0.0:
+    resolution: {integrity: server}
+snapshots:
+  tauri@2.0.0: {}
+  server-only@1.0.0: {}
+`;
+  commit('pnpm-lock.yaml', before);
+  run('tag', 'desktop-edge');
+  run('tag', 'executor-edge');
+  for (const [path, body] of [
+    ['desktop/README.md', 'updated documentation'],
+    ['executor/test/pairing.test.ts', 'updated test'],
+    ['executor/packaging/macos/build-dmg.mjs', 'updated macOS recipe'],
+    ['assets/logo/nessie-mark.svg', 'updated artwork source'],
+    ['executor/package.json', JSON.stringify({ name: '@nessie/executor', version: '0.0.0',
+      scripts: { 'test:focused': 'node --test focused.test.ts' } })],
+    ['turbo.json', JSON.stringify({ tasks: { 'test:focused': {} } })],
+    ['pnpm-lock.yaml', before.replace('integrity: server', 'integrity: different-server')],
+  ]) {
+    commit(path, body);
+    const changes = edgeChanges(directory);
+    assert.equal(changes.desktop.changed, false, path);
+    assert.equal(changes.executor.changed, false, path);
+  }
+  commit('pnpm-lock.yaml', before.replace('integrity: native', 'integrity: different-native'));
+  const native = edgeChanges(directory);
+  assert.equal(native.desktop.changed, true);
+  assert.equal(native.executor.changed, true);
+});
+
 test('an edge release already ahead of HEAD is never replaced by an older build', (t) => {
   const { directory, run, commit } = repository(t);
   const older = commit('executor/src/index.ts', 'older');
