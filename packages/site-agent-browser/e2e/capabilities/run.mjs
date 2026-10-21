@@ -123,6 +123,13 @@ try {
     assert.equal((await page.evaluate(() => window.capabilitiesFixture.executePublished())).status, 'dispatched')
     assert.equal(await page.evaluate(() => window.capabilitiesFixture.getLocalCalls()), 1)
     await page.evaluate(() => window.capabilitiesFixture.duplicateOwners())
+    await page.waitForFunction(async () => {
+      const fixture = window.capabilitiesFixture
+      if ((await fixture.nativeNames()).filter((name) => name.includes('dashboard_inspect')).length !== 2) return false
+      const epoch = fixture.getEpoch()
+      await new Promise((resolve) => setTimeout(resolve, 50))
+      return epoch === fixture.getEpoch()
+    })
     const repeated = await inspect()
     const dashboards = repeated.value.capabilities.filter(({ name }) => name === 'dashboard_inspect')
     assert.equal(repeated.value.capabilityStatus, 'ready')
