@@ -17,6 +17,11 @@ or charge for a call on its own.
 The Twilio Calls adapter now supports regional create/read/end/redirect
 operations with fixed callbacks, bounded duration and recording off. No
 application route invokes its paid create operation yet.
+The regional phone-number adapter can read and set only Twilio's VoiceUrl and
+VoiceMethod, preserving the SMS webhook. It refuses existing foreign VoiceUrl,
+voice-application or trunk ownership and checks the provider's mutation receipt.
+It is not wired to the product switch until the inbound admission route and
+paid call contract are ready, so the existing number's live routing is intact.
 An internal outbound intent claim now requires a reservation reference,
 verified model snapshot, live team voice binding and matching provider account;
 its idempotency key and reservation are unique before any Twilio effect. No
