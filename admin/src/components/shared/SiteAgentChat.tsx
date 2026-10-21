@@ -82,7 +82,8 @@ export const SiteAgentChat = () => {
         <p className="whitespace-pre-wrap break-words text-sm leading-relaxed text-[color:var(--tx2)] [overflow-wrap:anywhere]">
           {agent.procedureCandidate}
         </p>
-        <button className="admin-button admin-button-secondary min-h-11" disabled={agent.saving || agent.busy}
+        <button className="admin-button admin-button-secondary min-h-11"
+          disabled={agent.saving || agent.busy || agent.saved === 'saved'}
           onClick={() => { void agent.saveProcedure(agent.procedureCandidate ?? '') }} type="button">
           {t(agent.saving ? 'siteAgent.reviewing' : 'siteAgent.saveProcedure')}
         </button>
