@@ -108,7 +108,8 @@ export const createPageTools = (options: PageToolOptions) => {
         || !isRecord(args.arguments)) return failed('invalid_arguments')
       await options.beforeAction?.()
       if (signal?.aborted || epoch !== options.epoch()) return failed('stale_page')
-      return index.execute(args.ref, args.capabilityFingerprint, args.arguments, signal)
+      try { return await index.execute(args.ref, args.capabilityFingerprint, args.arguments, signal) }
+      finally { observer.invalidate(); index.invalidate() }
     }
     if (name === 'help_show') {
       if (!keysAre(args, ['mode']) || (args.mode !== undefined && args.mode !== 'help' && args.mode !== 'chat')) return failed('invalid_arguments')

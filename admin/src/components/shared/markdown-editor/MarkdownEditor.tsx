@@ -5,6 +5,7 @@ import Placeholder from '@tiptap/extension-placeholder'
 import { Markdown } from '@tiptap/markdown'
 import { EditorContent, useEditor, type Editor } from '@tiptap/react'
 import StarterKit from '@tiptap/starter-kit'
+import { useSiteAgentEditable } from '../../../hooks/useSiteAgentEditable'
 import { Notice } from '../../primitives/Notice'
 import { AttachmentImage, UploadPlaceholder } from './AttachmentImageNode'
 import { RichTextToolbar } from './RichTextToolbar'
@@ -168,6 +169,14 @@ export const MarkdownEditor = ({
     },
   })
   editorRef.current = editor
+  useSiteAgentEditable(editor && !editor.isDestroyed ? editor.view.dom : null, {
+    format: 'markdown',
+    fill: (markdown, { signal }) => {
+      if (!editor || editor.isDestroyed || !editor.isEditable || disabled || signal?.aborted) return false
+      editor.commands.setContent(markdown, { contentType: 'markdown', emitUpdate: true })
+      return true
+    },
+  })
 
   useEffect(() => {
     if (!editor || editor.isDestroyed) return

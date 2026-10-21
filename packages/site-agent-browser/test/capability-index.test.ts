@@ -106,6 +106,8 @@ test('structural control support changes the fingerprint without hashing private
   const first = await f.index.inspect(controls, PAGE_TOOL_DESCRIPTORS)
   const renamed = await f.index.inspect([{ ...controls[0]!, ref: 'r2', name: 'PRIVATE_B' }], PAGE_TOOL_DESCRIPTORS)
   assert.equal(first.capabilityFingerprint, renamed.capabilityFingerprint)
+  const moreRows = await f.index.inspect([...controls, { ...controls[0]!, ref: 'another-row' }], PAGE_TOOL_DESCRIPTORS)
+  assert.equal(first.capabilityFingerprint, moreRows.capabilityFingerprint, 'row multiplicity is data, not functionality')
   const changed = await f.index.inspect([{ ...controls[0]!, type: 'date' }], PAGE_TOOL_DESCRIPTORS)
   assert.notEqual(changed.capabilityFingerprint, first.capabilityFingerprint)
   f.index.dispose()

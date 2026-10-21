@@ -1,6 +1,7 @@
 import type { SiteAgentCommand, SiteAgentResult } from './contract.js'
 import { isSiteAgentVisible, SiteObserver } from './observer.js'
 import { SITE_AGENT_FILL_TYPES } from './control-support.js'
+import { siteAgentEditableControl } from './editable-control.js'
 
 export const prepareSiteAgentTarget = (element: Element, document: Document): string | null => {
   if (!element.isConnected) return 'stale_target'
@@ -65,6 +66,18 @@ export const executeSiteCommand = async (
       break
     }
     const element = observer.resolve(field.ref)
+    const semantic = element && siteAgentEditableControl(element)
+    if (element instanceof HTMLElement && semantic) {
+      const failure = prepareSiteAgentTarget(element, document)
+      if (failure) { fields.push({ ref: field.ref, status: 'failed', error: failure }); break }
+      try {
+        const changed = await semantic.fill(field.value, { signal })
+        fields.push(changed ? { ref: field.ref, status: 'dispatched' }
+          : { ref: field.ref, status: 'failed', error: 'editor_refused' })
+      } catch { fields.push({ ref: field.ref, status: 'outcome_unknown', error: 'dispatch_threw' }) }
+      if (fields.at(-1)?.status !== 'dispatched') break
+      continue
+    }
     if (!element || !(element instanceof HTMLInputElement || element instanceof HTMLTextAreaElement)) {
       fields.push({ ref: field.ref, status: 'failed', error: 'stale_target' })
       break
@@ -79,7 +92,11 @@ export const executeSiteCommand = async (
       break
     }
     try {
+      element.focus({ preventScroll: true })
+      const focusedFailure = prepareSiteAgentTarget(element, document)
+      if (focusedFailure) { fields.push({ ref: field.ref, status: 'failed', error: focusedFailure }); break }
       setNativeValue(element, field.value)
+      element.blur()
       await Promise.resolve()
       fields.push(element.value === field.value
         ? { ref: field.ref, status: 'dispatched' }

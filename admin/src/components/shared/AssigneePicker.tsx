@@ -112,6 +112,7 @@ export const AssigneePicker = ({ options, value, onChange, id, placeholder, sele
       >
         <div className="border-b border-[color:var(--sep)] p-2">
           <input
+            aria-label={t('assignee.search')}
             ref={inputRef}
             className="admin-input"
             onChange={(event) => {
