@@ -1,7 +1,5 @@
 import { useOpenRoute } from '../../../navigation/useOpenRoute'
 import { useRef, useState } from 'react'
-
-
 import { useTranslation } from 'react-i18next'
 import { useAuthSession } from '../../../providers/AuthSessionProvider'
 import { downloadAuthedPath } from '../../../lib/uploads'
@@ -18,6 +16,8 @@ import { KnowledgePane } from './KnowledgePane'
 import { MarkdownFileEditorDialog } from './MarkdownFileEditorDialog'
 import { ArchiveContentsDialog } from './ArchiveContentsDialog'
 import { AttachmentsDrawer } from './AttachmentsDrawer'
+import { HtmlFileViewer } from './HtmlFileViewer'
+import { useKnowledge } from './KnowledgeProvider'
 import type { PageHeaderAction } from '../../shared/ResponsivePageHeader'
 import { taskSetCreatePath, taskSetSourceFormat } from '../../../navigation/task-sets'
 
@@ -39,6 +39,7 @@ type FileNodeViewerProps = {
    * still download the bytes they uploaded.
    */
   onOpenAsSpreadsheet?: () => void
+  onSaveHtml?: (html: string, baseVersionId: string) => Promise<void>
   /** One autosave of the Markdown editor; `version` seals the sitting. Resolves to the version written. */
   onSaveMarkdown?: (markdown: string, baseVersionId: string, version: boolean) => Promise<{ id: string }>
   onUploadVersion: () => void
@@ -51,9 +52,11 @@ export const FileNodeViewer = ({
   onOpenAsSpreadsheet,
   onOpenHistory,
   onSaveMarkdown,
+  onSaveHtml,
   onUploadVersion,
 }: FileNodeViewerProps) => {
   const { t } = useTranslation('knowledgeContent')
+  const { pages } = useKnowledge()
   const navigate = useOpenRoute()
   const { token } = useAuthSession()
   const version = page.latestVersion
@@ -67,6 +70,8 @@ export const FileNodeViewer = ({
   // Remote images are never fetched: the bytes may be model-authored.
   const markdownPreview = previewKind === 'text'
     && (Boolean(version?.sourceContentHash) || isMarkdownFilename(page.title))
+  const htmlPreview = /\.html?$/i.test(page.title) && !version?.sourceContentHash
+  const [htmlPreviewOpen, setHtmlPreviewOpen] = useState(false)
   const [markdownEditorOpen, setMarkdownEditorOpen] = useState(false)
   const [archiveOpen, setArchiveOpen] = useState(() => isArchiveFilename(page.title))
   const attachmentPickerRef = useRef<HTMLInputElement>(null)
@@ -94,6 +99,17 @@ export const FileNodeViewer = ({
     previewMime,
   )
   const detailActions: PageHeaderAction[] = [
+    ...(htmlPreview && downloadPath
+      ? [{
+          compact: true,
+          icon: 'eye',
+          id: 'preview-html',
+          label: t('htmlPreview'),
+          onSelect: () => setHtmlPreviewOpen(true),
+          priority: 115,
+          title: t('htmlPreview'),
+        } satisfies PageHeaderAction]
+      : []),
     ...(canWrite
       ? [{
           icon: 'paperclip',
@@ -201,7 +217,7 @@ export const FileNodeViewer = ({
               src={previewUrl}
             />
           ) : previewKind === 'pdf' && previewUrl ? (
-            <div className="h-[70vh] w-full overflow-hidden rounded-lg border border-[color:var(--sep)] bg-[var(--surface-inverse)]">
+            <div className="h-[70vh] w-full">
               <PdfPreview title={page.title} url={previewUrl} />
             </div>
           ) : previewKind === 'video' && previewUrl ? (
@@ -218,6 +234,17 @@ export const FileNodeViewer = ({
                 {t('audioUnavailable')}
               </audio>
             </div>
+          ) : htmlPreview && downloadPath && onSaveHtml ? (
+            <HtmlFileViewer
+              canWrite={canWrite}
+              downloadPath={downloadPath}
+              onClosePreview={() => setHtmlPreviewOpen(false)}
+              onSave={onSaveHtml}
+              page={page}
+              pages={pages}
+              previewOpen={htmlPreviewOpen}
+              token={token}
+            />
           ) : markdownPreview && downloadPath ? (
             <RetryableTextFilePreview
               downloadPath={downloadPath}
