@@ -253,6 +253,7 @@ try {
       beforeFill: width === 390 ? () => startStructuralMutationTrace(page) : undefined,
       onOutcome: (outcome) => { observedFillOutcome = outcome },
       expectedStatus: width === 390 ? 'failed' : 'dispatched' }))
+    await until(() => observedFillOutcome, 'The observed fill did not return an outcome')
     const closeMutationTrace = width === 390 ? await stopStructuralMutationTrace(page) : undefined
     assert.equal(observedFillOutcome?.status, 'dispatched', JSON.stringify({ observedFillOutcome, closeMutationTrace }))
     await finishObservedTurn('The inspected draft is filled.', first, 3)

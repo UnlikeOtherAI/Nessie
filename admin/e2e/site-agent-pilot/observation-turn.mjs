@@ -27,7 +27,8 @@ export const inspectionFillAnswers = ({ target, value, reply, beforeFill, onOutc
     }
     onOutcome?.(outcomeSummary)
     assert.equal(input.result.status, expectedStatus, JSON.stringify(outcomeSummary))
-    if (expectedStatus === 'failed') assert.equal(input.result.error, 'stale_target')
+    if (expectedStatus === 'failed') assert.equal(outcomeSummary.error
+      ?? outcomeSummary.outcomes?.find(({ status }) => status === 'failed')?.error, 'stale_target')
     return { reply }
   },
 ]
