@@ -56,7 +56,10 @@ runDatabaseTest('explicit private assignment runs in owner home with exact board
   await assert.rejects(prisma.$transaction(tx => resolveTicketChangedTrigger(tx, {
     ...input, config: { ...input.config, pickup: { columnIds: [s.columns.inProgress] } },
   })))
-  await prisma.agentTrigger.update({ where: { id: s.triggerId }, data: resolved })
+  const original = await prisma.agentTrigger.findUniqueOrThrow({ where: { id: s.triggerId } })
+  const authorizerOrigin = (original.config as Record<string, unknown>)['authorizerOrigin']
+  await prisma.agentTrigger.update({ where: { id: s.triggerId }, data: { ...resolved,
+    config: { ...(resolved.config as Record<string, unknown>), authorizerOrigin } } })
   const task = await newTask(prisma, s, { detail: 'Project-owned ticket details.' })
   const unrelated = await newTask(prisma, s, { title: 'Unrelated ticket' })
   const assignment = await assignProjectTask(prisma, { taskId: task.id, organizationId: s.organizationId,

@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 
 import { PrismaClient } from '@prisma/client'
+import { localFixtureAdmission } from '../../test-harness/local-human-authority.js'
 import type { NormalisedItem } from '@nessie/board-sources'
 import {
   TRIGGER_TICKET_DISPATCH_TOPIC,
@@ -518,7 +519,7 @@ runDatabaseTest('a seam that throws is a failed delivery, and the retry poller s
     source: failed!.source ?? 'pickup',
     triggerId: trigger.id,
     type: trigger.type,
-  })
+  }, localFixtureAdmission(prisma))
   const settled = await deliveryFor(prisma, s.triggerId, entered.id)
   assert.equal(settled?.id, failed?.id)
   assert.equal(settled?.status, 'delivered')
