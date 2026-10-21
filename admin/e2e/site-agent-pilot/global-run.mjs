@@ -8,6 +8,7 @@ import { verifyExternalFrame } from './external-frame.mjs'
 import { verifyRailReload } from './reload-frame.mjs'
 import { inspectedControl, inspectionFillAnswers } from './observation-turn.mjs'
 import { verifyContentQueryObservation, verifyHelpObservation } from './help-observation.mjs'
+import { verifyChatPresentation } from './chat-presentation.mjs'
 
 const directory = process.env.SITE_AGENT_PILOT_EVIDENCE_DIR
 if (!directory) throw new Error('Set SITE_AGENT_PILOT_EVIDENCE_DIR outside the worktree.')
@@ -169,6 +170,11 @@ try {
       assert.equal(await frame.getByRole('alert').count(), 0)
       assert.equal(requests.length - first, expectedRounds, 'The inspected action must finish before the eight-round limit')
     }
+    await verifyChatPresentation({ page, frame, width, directory, send, requests, queue, release: async () => {
+      await until(() => releasePending, 'The chat presentation model request did not start')
+      releasePending()
+      releasePending = undefined
+    } })
     let first = requests.length
     await send('Inspect the page, then fill the draft.', inspectionFillAnswers({ target: 'Draft name',
       value: 'Observed draft', reply: 'The inspected draft is filled.' }))

@@ -370,6 +370,8 @@
     "saveProcedure": "Anleitung speichern",
     "saved": "Anleitung gespeichert.",
     "refused": "Diese Anleitung konnte nicht gespeichert werden. Entferne private Angaben und versuche es erneut.",
+    "placeholder": "Fragen Sie zu dieser Seite…",
+    "latestMessages": "Neueste Nachrichten",
     "message": "Nachricht",
     "stop": "Stoppen",
     "send": "Senden",
