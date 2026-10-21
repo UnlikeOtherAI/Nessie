@@ -1,0 +1,101 @@
+import type { FastifyInstance } from 'fastify'
+import { z } from 'zod'
+import { resolveSelectedTeamManagement, smsDestinationCountry, dispatchOutboundPhoneCall,
+  lockSmsNumber } from '@nessie/team-admin'
+import { parseInput, sendApiError } from '../lib/api.js'
+import { requireMailMutationRequest } from './connected-mail.js'
+import type { RouteDeps } from './types.js'
+import type { CommsSmsRuntime } from './comms/sms-runtime.js'
+import { admitPaidPhoneCall, PhoneBillingOperation, type TelephoneModel } from
+  '../services/voice/telephony/phone-paid-admission.js'
+import { uoaVoiceBilling } from '../services/voice/telephony/uoa-voice-billing.js'
+import { reconcilePhoneBilling } from '../services/voice/telephony/phone-billing-recovery.js'
+
+export const registerPhoneCallRoutes = (app: FastifyInstance, deps: RouteDeps, sms: CommsSmsRuntime | null,
+  resolveModel: (agentId: string) => Promise<TelephoneModel | null>) => {
+  let recovering = false
+  const recover = async () => {
+    if (recovering) return
+    recovering = true
+    try {
+      const operations = await deps.prisma.smsOperation.findMany({ where: { kind: 'voice_call',
+        state: 'active' }, orderBy: { updatedAt: 'asc' }, take: 20 })
+      for (const operation of operations) {
+        await reconcilePhoneBilling(deps.prisma, operation.key).catch(() => undefined)
+      }
+    } finally { recovering = false }
+  }
+  const timer = setInterval(() => { void recover().catch(() => undefined) }, 30_000)
+  timer.unref()
+  app.addHook('onClose', async () => { clearInterval(timer) })
+  const authorize = async (request: Parameters<typeof deps.requireActorContext>[0],
+    reply: Parameters<typeof deps.requireActorContext>[1]) => {
+    const actor = deps.requireActorContext(request, reply)
+    if (!actor || !deps.requireUserActor(actor, reply)) return null
+    const access = await resolveSelectedTeamManagement(deps.prisma, actor)
+    if (!access.isTeamMember || !access.canManageTeam || access.teamId !== actor.tenant.teamId) {
+      sendApiError(reply, 403, 'FORBIDDEN', 'Call management unavailable'); return null
+    }
+    return actor
+  }
+  app.get('/api/voice/telephone/calls', async (request, reply) => {
+    const actor = await authorize(request, reply)
+    if (!actor) return reply
+    const calls = await deps.prisma.phoneCall.findMany({ where: { organizationId: actor.tenant.organizationId,
+      teamId: actor.tenant.teamId }, orderBy: { createdAt: 'desc' }, take: 50,
+    select: { id: true, direction: true, fromNumber: true, toNumber: true, status: true,
+      billingState: true, dispatchState: true, createdAt: true, answeredAt: true, endedAt: true, agentId: true } })
+    return { calls }
+  })
+  app.post('/api/voice/telephone/calls', async (request, reply) => {
+    if (!requireMailMutationRequest(request, reply, deps)) return reply
+    const actor = await authorize(request, reply)
+    const body = parseInput(z.object({ numberId: z.string().uuid(), idempotencyKey: z.string().uuid(),
+      to: z.string().regex(/^\+[1-9]\d{6,14}$/) }).strict(), request.body, reply)
+    if (!actor || !body) return reply
+    if (!sms || !deps.ledgerIdentity) return sendApiError(reply, 503, 'VOICE_UNAVAILABLE', 'Calling unavailable')
+    try {
+      const country = await smsDestinationCountry(sms.provider, body.to)
+      const call = await deps.prisma.$transaction(async tx => {
+        await lockSmsNumber(tx, body.numberId)
+        const prior = await tx.phoneCall.findUnique({ where: { idempotencyKey: body.idempotencyKey } })
+        const allocation = await tx.smsAllocation.findFirst({ where: { numberId: body.numberId, endedAt: null,
+          endpoint: { organizationId: actor.tenant.organizationId, teamId: actor.tenant.teamId, status: 'active' },
+          number: { voiceAllowed: true, voiceCapable: true, country, accountSid: sms.provider.config.accountSid,
+            status: 'active' } }, include: { number: true, voiceBinding: { include: { agent: true } } } })
+        if (!allocation?.voiceBinding?.outboundEnabled || allocation.voiceBinding.agent.deletedAt
+          || allocation.voiceBinding.agent.organizationId !== actor.tenant.organizationId
+          || allocation.voiceBinding.agent.teamId !== actor.tenant.teamId
+          || allocation.voiceBinding.agent.visibility !== 'team') throw new Error('Telephone binding unavailable')
+        if (prior) {
+          if (prior.organizationId !== actor.tenant.organizationId || prior.teamId !== actor.tenant.teamId
+            || prior.allocationId !== allocation.id || prior.toNumber !== body.to
+            || prior.direction !== 'outbound') throw new Error('Telephone key reused')
+          return prior
+        }
+        return tx.phoneCall.create({ data: { id: body.idempotencyKey, idempotencyKey: body.idempotencyKey,
+          organizationId: actor.tenant.organizationId, teamId: actor.tenant.teamId!, allocationId: allocation.id,
+          agentId: allocation.voiceBinding.agentId, bindingRevision: allocation.voiceBinding.revision,
+          accountSid: sms.provider.config.accountSid, direction: 'outbound',
+          fromNumber: allocation.number.number, toNumber: body.to, callerAccessScope: 'external_recipient' } })
+      })
+      if (call.dispatchState !== 'pending') return { id: call.id, state: call.dispatchState }
+      const paid = await admitPaidPhoneCall({ prisma: deps.prisma, call,
+        identity: deps.ledgerIdentity, resolveModel })
+      const operation = await deps.prisma.smsOperation.findUniqueOrThrow({ where: { organizationId_key: {
+        organizationId: call.organizationId, key: call.id,
+      } } })
+      const saved = PhoneBillingOperation.parse(operation.input)
+      const claim = await uoaVoiceBilling().claim({ product: 'nessie', dispatch_id: paid.id,
+        request_fingerprint: saved.fingerprint })
+      if (claim.state !== 'dispatching' || !claim.dispatch_token) throw new Error('Telephone dispatch not admitted')
+      const result = await dispatchOutboundPhoneCall({ prisma: deps.prisma, provider: sms.provider,
+        callId: paid.id, publicOrigin: new URL(sms.publicInboundUrl).origin,
+        maxDurationSeconds: saved.maxDurationSeconds })
+      if (result.call?.providerCallSid) await reconcilePhoneBilling(deps.prisma, paid.id).catch(() => undefined)
+      return { id: paid.id, state: result.state }
+    } catch {
+      return sendApiError(reply, 503, 'VOICE_UNAVAILABLE', 'The call could not be admitted. No automatic redial was attempted.')
+    }
+  })
+}

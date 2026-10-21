@@ -1,0 +1,58 @@
+import type { PrismaClient } from '@prisma/client'
+import { PhoneBillingOperation } from './phone-paid-admission.js'
+import { uoaVoiceBilling } from './uoa-voice-billing.js'
+
+/** Durable evidence precedes transport. Any lost response is replayed under
+ * the same dispatch fingerprint. No provider disconnect invents a stop time.
+ */
+export const reconcilePhoneBilling = async (prisma: PrismaClient, callId: string) => {
+  const call = await prisma.phoneCall.findUnique({ where: { id: callId } })
+  if (!call?.providerCallSid) return
+  const operation = await prisma.smsOperation.findUnique({ where: { organizationId_key: {
+    organizationId: call.organizationId, key: call.id,
+  } } })
+  if (!operation || operation.kind !== 'voice_call') return
+  const saved = PhoneBillingOperation.parse(operation.input)
+  if (!saved.reservationId) return
+  const billing = uoaVoiceBilling()
+  const receipt = { product: 'nessie', dispatch_id: call.id, request_fingerprint: saved.fingerprint,
+    call_sid: call.providerCallSid }
+  await billing.receipt(receipt)
+  if (saved.streamSid && saved.streamStartedAt) {
+    await billing.stream({ ...receipt, stream_sid: saved.streamSid, event: 'start',
+      started_at: saved.streamStartedAt, stopped_at: null })
+    if (saved.streamStoppedAt) await billing.stream({ ...receipt, stream_sid: saved.streamSid, event: 'stop',
+      started_at: saved.streamStartedAt, stopped_at: saved.streamStoppedAt })
+  }
+  const state = await billing.read({ product: 'nessie', dispatch_id: call.id })
+  if (state.reservation_id !== saved.reservationId || state.call_sid !== call.providerCallSid) {
+    throw new Error('Telephone settlement scope changed')
+  }
+  if (state.state === 'settled') {
+    await prisma.$transaction([
+      prisma.smsOperation.update({ where: { id: operation.id }, data: { state: 'succeeded' } }),
+      prisma.phoneCall.update({ where: { id: call.id }, data: { billingState: 'settled' } }),
+    ])
+  }
+}
+
+export const recordPhoneStreamEvidence = async (prisma: PrismaClient,
+  callId: string, event: 'start' | 'stop') => {
+  await prisma.$transaction(async tx => {
+    await tx.$queryRaw`SELECT id FROM phone_calls WHERE id = ${callId}::uuid FOR UPDATE`
+    const call = await tx.phoneCall.findUniqueOrThrow({ where: { id: callId } })
+    const operation = await tx.smsOperation.findUniqueOrThrow({ where: { organizationId_key: {
+      organizationId: call.organizationId, key: callId,
+    } } })
+    if (operation.kind !== 'voice_call' || !call.streamSid) throw new Error('Telephone stream unbound')
+    const saved = PhoneBillingOperation.parse(operation.input)
+    if (saved.streamSid && saved.streamSid !== call.streamSid) throw new Error('Telephone stream changed')
+    if (event === 'stop' && !saved.streamStartedAt) throw new Error('Telephone stream start missing')
+    await tx.smsOperation.update({ where: { id: operation.id }, data: { input: { ...saved,
+      streamSid: call.streamSid,
+      streamStartedAt: saved.streamStartedAt ?? new Date().toISOString(),
+      streamStoppedAt: event === 'stop' ? saved.streamStoppedAt ?? new Date().toISOString() : saved.streamStoppedAt,
+    } } })
+  })
+  await reconcilePhoneBilling(prisma, callId)
+}

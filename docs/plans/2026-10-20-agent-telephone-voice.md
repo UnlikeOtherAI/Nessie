@@ -655,3 +655,41 @@ The [private SMS runtime](../testing/personal-sms-runtime.md) provides isolated
 text turns and UOA-funded private dispatch. Public availability, owner-confirmed
 scheduling and the full PA tool context remain open acceptance work; basic SMS
 replies must not be presented as completion of those requirements.
+
+### Protocol 2 telephone runtime (implementation, not live acceptance)
+
+The API now has a server-owned PCMU bridge for Ledger's persistent OpenAI
+session contract. Acoustic energy detects turns; utterances, transport queues
+and PSTN playback are bounded. Twilio mark acknowledgements provide the played
+cursor for interruption, rather than treating sent audio as heard audio. The
+bridge waits for Ledger's durable response receipt before committing a new turn.
+No caller transcription is claimed: Ledger's separately paid ASR stage is absent.
+
+Selecting a call responder prepares scoped UOA Voice grants through the live
+human billing actor, retaining their references in `SmsOperation` records with
+kind `voice_grant`. Call admission requires current allocation, number revision,
+agent, direction, UOA billing origin, entitled model/voice and a quote containing
+the fixed streaming tariff. A `voice_call` operation freezes the dispatch
+fingerprint and reservation. The call freezes provider/model/voice separately.
+Neither operation kind changes SMS billing or delivery. Signed stream start/stop
+evidence is saved before UOA submission and replayed by the bounded API recovery
+loop. A disconnected stream without its signed stop retains financial uncertainty.
+
+Selected-team managers can list recent calls at `GET /api/voice/telephone/calls`
+and explicitly request a domestic outbound call with `POST` to that path using
+`numberId`, `to` and a UUID `idempotencyKey`. Provider country lookup, live number
+permission, entitled Ledger discovery and UOA prepaid admission precede the
+one-shot Twilio dispatch. An uncertain dispatch is never automatically redialed.
+The inbound registered caller path can issue a single-use media lease only after
+its paid admission. Call duration is bounded to at most four minutes and the
+remaining caller admission lifetime. Provider-enforced cutoff and UOA tariff
+configuration remain prerequisites enforced by the upstream paid contract.
+
+Substantive gaps remain: registered caller ID does not authorize private browser
+conversation context or privileged tools; the runtime therefore has no such
+context or tools. Personal guests never receive private PA instructions. Owner
+SMS step-up, useful authorized tools, owner-confirmed guest scheduling, caller
+transcripts and human transfer need their own implementation and acceptance.
+The new routes must be registered with the integrated telephone-model resolver.
+No live routing change, paid provider request or external telephone call was
+performed by this implementation. Tests and deployed acceptance are pending.
