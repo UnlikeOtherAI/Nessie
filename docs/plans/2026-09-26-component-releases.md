@@ -87,6 +87,7 @@ the desktop changes.
   unrelated lockfile records, docs, test fixtures, test commands and other
   platforms' packaging before deciding to build or publish. See
   [verification scope](../standards/testing.md#verification-scope).
+  An absent edge tag does not turn an API-only push into a first native release.
 - **Stable** (proposed). A person cuts a release — a manual `Promote` workflow
   choosing the components, defaulting to every component that changed since its
   last stable release. For each, it takes the signed edge artifacts of the
