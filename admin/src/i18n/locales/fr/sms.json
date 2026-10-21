@@ -233,7 +233,8 @@
   "help": {
     "numbers": "Ajoutez un numéro SMS pour l’équipe sélectionnée. Choisissez la boîte Clients ou un agent pour traiter les messages entrants. Nessie gère le routage et les réglages du fournisseur. Contactez le support pour envoyer des SMS vers d’autres pays.",
     "wizard": "Une demande regroupe les informations de l’entreprise, les documents et le statut de vérification pour un pays. Une demande approuvée peut servir à un autre numéro de la même entreprise. L’équipe affecte l’agent après l’ajout du numéro.",
-    "team": "Seuls les numéros et agents de l’équipe sélectionnée apparaissent ici. Les réponses automatiques sont facultatives ; un membre de l’équipe peut reprendre une conversation."
+    "team": "Seuls les collègues vérifiés peuvent envoyer un SMS ou appeler ce numéro. L’équipe peut traiter les messages dans Clients ou les confier à l’agent choisi.",
+    "personal": "Ce numéro appartient à un collègue. Son assistant peut répondre aux collègues vérifiés sans divulguer ses conversations privées."
   },
   "replyUnavailable": "L’envoi est indisponible pour ce numéro SMS. Vous pouvez toujours lire l’historique et ajouter des notes internes.",
   "segmentEstimate": "Estimation : {{segments}} segments SMS · {{encoding}} · avant encodage intelligent ; les frais définitifs peuvent varier.",
@@ -444,7 +445,7 @@
   "internationalSms": "SMS internationaux",
   "internationalSupport": "Pour envoyer des SMS vers d’autres pays, écrivez à <support>support@nessie.works</support>.",
   "incomingDestination": "Où doivent arriver les SMS ?",
-  "incomingDestinationExplanation": "Choisissez la boîte Clients pour que votre équipe traite les messages, ou un agent qui les reçoit et répond automatiquement. Les agents utilisent les crédits prépayés de cette équipe.",
+  "incomingVerifiedOnly": "Seuls les collègues vérifiés peuvent envoyer un SMS à ce numéro.",
   "numberOwner": "À qui appartient ce numéro ?",
   "numberTeamOwner": "Numéro d’équipe",
   "numberPersonalOwner": "Personnel · {{name}}",
@@ -454,6 +455,7 @@
   "numberOwnerRosterUnavailable": "Impossible de charger les membres de l’équipe",
   "numberSearchTeammate": "Rechercher un membre",
   "numberAssignPersonal": "Attribuer le numéro",
+  "numberChooseTextResponder": "Choisir qui répond",
   "memberUnavailable": "Membre indisponible",
   "voicePersonalAssistantNamed": "Assistant personnel de {{name}}",
   "voiceDestination": "Quel agent doit répondre aux appels ?",

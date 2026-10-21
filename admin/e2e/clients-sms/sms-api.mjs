@@ -138,9 +138,11 @@ export const createSmsApi = () => {
       }
       number.agentId = body.agentId
       number.agentName = body.agentId ? 'Alex · client assistant' : null
-      number.automaticReplies = Boolean(body.agentId && body.mode === 'auto')
+      number.automaticReplies = Boolean(body.mode === 'auto'
+        && (body.agentId || number.personalOwnerSubject) && body.prepaidConsent)
       const funding = prepaid.get(number.id) ?? { incoming: 'unavailable', reservedCredits: null }
-      funding.outgoing = body.agentId && body.prepaidConsent ? 'active' : 'revoked'
+      funding.outgoing = (body.agentId || number.personalOwnerSubject) && body.prepaidConsent
+        ? 'active' : 'revoked'
       prepaid.set(number.id, funding)
       number.revision += 1
       return { id: number.id }

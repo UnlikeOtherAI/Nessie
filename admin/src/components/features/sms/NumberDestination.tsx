@@ -66,14 +66,18 @@ export const NumberDestination = ({ number }: { number: SmsNumber }) => {
   const choices = (agents.data ?? []).filter((agent) => agent.id === number.agentId
     || agent.id === number.voiceAgentId
     || candidates.data?.agents.some((candidate) => candidate.agentId === agent.id))
+  const personal = Boolean(number.personalOwnerSubject)
+  const personalAssistant = t('voicePersonalAssistantNamed', {
+    name: number.personalOwnerName ?? t('memberUnavailable'),
+  })
   const face = (id: string | null) => id && id !== textsOnly
     ? <AgentAvatar agent={choices.find((agent) => agent.id === id)} agentId={id} token={token} size="xs" />
     : <CommsIcon className="h-6 w-6 shrink-0" />
   const chooseSms = (agentId: string | null) => {
-    if (agentId === number.agentId && (!agentId || number.automaticReplies)) return
+    if (agentId === number.agentId && (number.automaticReplies || !personal && !agentId)) return
     smsAction.mutate({ path: 'teams/' + number.teamId + '/numbers/' + number.id,
-      body: { agentId, mode: agentId ? 'auto' : 'on_request', revision: number.revision,
-        prepaidConsent: Boolean(agentId) } })
+      body: { agentId, mode: agentId || personal ? 'auto' : 'on_request', revision: number.revision,
+        prepaidConsent: Boolean(agentId || personal) } })
   }
   const chooseVoice = (agentId: string | null) => {
     if (agentId === null && !number.personalOwnerSubject) return
@@ -85,8 +89,12 @@ export const NumberDestination = ({ number }: { number: SmsNumber }) => {
   }
   return <>
     <SmsQuery query={candidates}>{() => <SmsQuery query={agents}>{() => <>
-      <DestinationChoice title={t('incomingDestination')} description={t('incomingDestinationExplanation')}
-        selectedId={number.agentId} selectedLabel={number.agentName} noneLabel={t('clientsInbox')}
+      <DestinationChoice title={t('incomingDestination')} description={t('incomingVerifiedOnly')}
+        selectedId={number.agentId}
+        selectedLabel={personal && !number.agentId
+          ? number.automaticReplies ? personalAssistant : t('numberChooseTextResponder')
+          : number.agentName}
+        noneLabel={personal ? personalAssistant : t('clientsInbox')}
         choices={choices} face={face} canManage={number.canManage}
         disabled={!number.routingReady} pending={smsAction.isPending}
         error={!smsAction.error ? null : isSmsPrepaidUnavailable(smsAction.error)
@@ -97,10 +105,8 @@ export const NumberDestination = ({ number }: { number: SmsNumber }) => {
           ? number.voiceAgentId : textsOnly}
         selectedLabel={number.voiceAllowed ? number.voiceAgentName : null}
         firstChoice={{ id: textsOnly, label: t('voiceTextsOnly') }}
-        showNone={Boolean(number.personalOwnerSubject)}
-        noneLabel={t('voicePersonalAssistantNamed', {
-          name: number.personalOwnerName ?? t('memberUnavailable'),
-        })}
+        showNone={personal}
+        noneLabel={personalAssistant}
         choices={choices} face={face} canManage={number.canManage}
         disabled={number.voiceCapable === false} pending={voiceAction.isPending}
         error={voiceAction.error ? smsErrorMessage(voiceAction.error) : null} onChoose={chooseVoice} />

@@ -233,7 +233,8 @@
   "help": {
     "numbers": "Añade un número SMS para el equipo seleccionado. Elige la bandeja de Clientes o un agente para gestionar los mensajes entrantes. Nessie se ocupa del enrutamiento y los ajustes del proveedor. Contacta con soporte para enviar SMS a otros países.",
     "wizard": "Cada solicitud reúne los datos de la empresa, documentos y estado de revisión de un país. Una solicitud aprobada puede servir para otro número de la misma empresa. El equipo asigna el agente después de añadir el número.",
-    "team": "Aquí solo aparecen los números y agentes del equipo seleccionado. Las respuestas automáticas son opcionales; un miembro puede asumir una conversación en Clientes."
+    "team": "Solo los compañeros verificados pueden escribir o llamar a este número. El equipo puede gestionar los mensajes en Clientes o dejarlos al agente elegido.",
+    "personal": "Este número pertenece a un compañero. Su asistente puede responder a compañeros verificados sin compartir conversaciones privadas."
   },
   "replyUnavailable": "No se pueden enviar mensajes desde este número SMS. Puedes leer el historial y añadir notas internas.",
   "segmentEstimate": "{{segments}} segmentos SMS estimados · {{encoding}} · antes de la codificación inteligente; los cargos finales pueden variar.",
@@ -444,7 +445,7 @@
   "internationalSms": "SMS internacionales",
   "internationalSupport": "Para enviar SMS a otros países, escribe a <support>support@nessie.works</support>.",
   "incomingDestination": "¿Dónde deben llegar los SMS?",
-  "incomingDestinationExplanation": "Elige la bandeja de Clientes para que tu equipo gestione los mensajes, o un agente que los reciba y responda automáticamente. Los agentes usan los créditos de prepago de este equipo.",
+  "incomingVerifiedOnly": "Solo los compañeros verificados pueden escribir a este número.",
   "numberOwner": "¿De quién es este número?",
   "numberTeamOwner": "Número del equipo",
   "numberPersonalOwner": "Personal · {{name}}",
@@ -454,6 +455,7 @@
   "numberOwnerRosterUnavailable": "No se pudieron cargar los miembros del equipo",
   "numberSearchTeammate": "Buscar miembros del equipo",
   "numberAssignPersonal": "Asignar número",
+  "numberChooseTextResponder": "Elegir quién responde",
   "memberUnavailable": "Miembro no disponible",
   "voicePersonalAssistantNamed": "Asistente personal de {{name}}",
   "voiceDestination": "¿Qué agente debe atender las llamadas?",
