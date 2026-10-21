@@ -239,7 +239,7 @@ try {
       await page.screenshot({ path: resolve(output, `saved-document-detail-${view}-${width}.png`) })
       const commentComposer = await toolControl('Add a comment…', 'textbox', 'fill')
       assert.ok(commentComposer.control.ref, 'saved document exposes an accessible comment composer ref')
-      await click('Edit', 'button')
+      await click('Edit document', 'button')
       await page.getByRole('textbox', { name: 'Document body', exact: true }).waitFor()
       const editBefore = await inspect()
       await checked(editBefore, `${view}/${width}/existing-document-editor`)
