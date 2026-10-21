@@ -16,6 +16,14 @@ candidates and inference history remain ephemeral.
 The shared screen-header doorway reopens the selected mode. Page Help buttons
 also retain that selection; the agent's explicit `help_show` command can still
 choose Help or Chat.
+That navigation-owned `assistant` query parameter changes only the rail's
+presentation. Nessie's local observation address excludes exactly that key,
+so `help_show` retains its admitted page epoch and its dispatched result reaches
+the following model round. The SDK reads this address directly from the current
+browser location during its synchronous history wrapper; it does not wait for a
+React commit. Origin, path, hash and every other query parameter still fence page
+evidence. Business-overlay and selected-team retirement retain their existing
+owners. This local address is never sent over the bridge or stored durably.
 
 The facade owns one `siteAgentKeys` query-key family. Installation list/detail,
 pilot admission and protected-frame configuration nest beneath that root;
@@ -146,6 +154,14 @@ protected frame and global rail with controlled upstream auth and model HTTP.
 It checks popup grant redemption with denied iframe storage, focus across the
 protected frame, retained DOM identity without `moveBefore`, and a late answer
 from a retired team. Evidence paths and viewport sizes are the same.
+The Help action regression holds the final model response while Help is visible,
+requires the same page epoch plus `help_show/dispatched`, and waits for an attached
+Send button and detached Stop button inside the hidden iframe before returning
+to Chat. Hidden frame geometry is not turn completion: switching tabs before the
+turn finishes can race a later model action and waiting for a visible composer
+while Help is selected can time out after a successful final reply. A separate
+same-path queue-query navigation must retire its previous result and refuse its
+old inspected ref. Full reload mode/open-state checks remain unchanged.
 Its model fixture explicitly asks for `page_inspect`, derives the next fill ref
 from `lastToolResult.value.controls`, and requires a dispatched fill and normal
 final reply in three rounds. The host's React-controlled field and its rendered

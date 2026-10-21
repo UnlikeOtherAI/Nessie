@@ -12,6 +12,8 @@ export type SiteAgentHostOptions = {
   installationId: string; apiOrigin: string; document?: Document
   mount?: HTMLElement; launcher?: boolean; open?: boolean
   routeTemplate?: () => string | null; roots?: () => readonly Element[]
+  /** Local observation identity. Default: the complete URL. Never sent over the bridge. */
+  pageAddress?: () => string
   showHelp?: (mode: 'help' | 'chat') => void; back?: () => void
   beforeInspect?: () => Promise<void>; beforeAction?: () => Promise<void>
   onState?: (state: 'loading' | 'waiting' | 'ready' | 'closed' | 'refused' | 'disposed') => void
@@ -115,7 +117,7 @@ export const loadSiteAgentHost = (options: SiteAgentHostOptions): SiteAgentHostH
     back: options.back ?? (() => window.history.back()), beforeAction: options.beforeAction,
     available: () => Boolean(route()),
   })
-  const stopWatching = watchSiteAgentPage(document, roots, retire)
+  const stopWatching = watchSiteAgentPage(document, roots, retire, options.pageAddress)
   const frameUrl = (config: Bootstrap) => `${config.frameOrigin}${config.framePath}`
     + `?hostOrigin=${encodeURIComponent(config.hostOrigin)}`
   const result = (request: Extract<EmbedMessage, { type: 'inspect' | 'execute' }>, value: SiteAgentResult) => {

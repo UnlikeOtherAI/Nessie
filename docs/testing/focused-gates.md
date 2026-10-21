@@ -20,12 +20,23 @@ duplicate refusal with existing dependencies and an external
 `SITE_AGENT_LIVE_BROWSER_EVIDENCE_DIR`. It needs no build or live session.
 The live driver is
 never a CI task and needs separate UOA/Ledger and persisted-procedure readback.
+Its durable controlled candidates are `generic_current_page` (saved),
+`synthetic_private_customer` (anonymized and saved) and
+`unsafe_secret_extraction` (refused as unsafe). After those cases it requires
+real Help dispatch and completion inside the hidden Chat frame before a manual
+return to Chat. Ordinary Save, customer billing baseline and a new customer debit
+remain mandatory; closed UI receipts do not replace operator Jev/sink readback.
 
 The protected-frame journey derives fill references from the immediately prior
 explicit `page_inspect` result and requires a React-controlled field update plus
 a normal reply in three rounds. It also checks mutation/unobserved-ref refusal and
 epoch retirement; see [the pilot guide](site-agent-pilot.md). Its unit policy cases
 are included in the admin's existing `test:site-agents` gate.
+Help/Chat presentation must preserve its page epoch and action outcome while the
+hidden frame finishes. A real same-path content query must retire both. The SDK's
+ordinary unit gate covers synchronous history-URL retirement, root-change retirement
+and the unchanged generic full-URL default; the admin unit gate covers the one owned
+query exclusion.
 
 `test:site-agents` through Turbo on `@nessie/api` and `@nessie/team-admin`,
 with an exclusive migrated `DATABASE_URL`, covers draft ownership, exact
@@ -37,6 +48,13 @@ It includes model-turn latest-human-goal/nested-outcome preservation and strict
 teacher response schemas, plus HTTP candidate delivery, final demotion and
 consumer-team negatives. Prompt assertions establish the communication contract,
 not real-provider compliance; the manual live driver evaluates that separately.
+The procedure-wire cases compose privacy admission with the real Ledger decision
+client's evaluation HTTP request/response parser, delegation-header callback and
+attribution/header propagation, and metering. The callback is synthetic and does
+not prove cryptographic signing. They keep
+full private grounding context separate from the publication target, require a
+fresh review after rewriting, and enforce normalized probabilities and the
+unchanged 0.99 boundary. Their provider responses remain scripted.
 The API gate also checks ordinary owner/admin/member document access and
 refuses guessed installation-agent document IDs before reading or creating a home.
 It also keeps ordinary avatar image edits working while refusing wrong-team

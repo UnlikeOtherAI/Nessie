@@ -31,12 +31,20 @@ review never grants teaching permission or revives an expired page lease.
 Every procedure follows this sequence:
 
 1. Jev reviews the complete procedure and its route template as untrusted
-   data, with only the current page as evidence. Generic control names can
+   data, with only the current page as evidence. The model state separates
+   `publicationTarget: {routeTemplate, text}` from `groundingContext`, which
+   retains the complete private page evidence and lease metadata. Only the
+   target would be published. Private facts, lease identifiers or hostile text
+   appearing solely in the context are not themselves a reason to classify
+   the target as private or unsafe. They still expose copied/encoded facts,
+   custom labels and unsupported steps in the target. Generic control names can
    still identify a customer's custom configuration. Safe requires a valid
    complete probability distribution and at least 0.99 probability for safe.
 2. A private, uncertain or insufficiently confident answer permits one
    separate generative anonymization call. It removes account-specific facts
-   and keeps only generic procedures grounded in the observed page. Jev
+   from the target and keeps only generic procedures grounded in the observed
+   page. The anonymizer receives the same explicit target/context state; the
+   route is fixed and the full context remains private. Jev
    cannot generate this rewrite.
 3. Jev reviews the complete rewrite and route template again. A second
    private, uncertain or insufficiently confident answer refuses publication.
@@ -80,6 +88,18 @@ mutation during review. The backend's publication tests must separately prove
 teacher authority, snapshot-digest integrity, session/team isolation, final epoch fencing and approved-only
 persistence and recall.
 
+`api/test/site-agent-procedure-wire.test.ts` composes this service with the real
+Ledger decision client and an injected HTTP transport. It exercises the formal
+`typesafe-ai/jev` evaluation request, normalized provider response, delegation-header
+callback invocation, attribution/header propagation and usage sink. The callback
+returns a synthetic header; this test does not prove cryptographic signing.
+A known-generic form procedure is kept separate from full private
+context; copied private labels require a separate rewrite and fresh review of
+the rewritten target against the unchanged context. Tests retain the 0.99
+boundary and refuse unsafe targets, doubtful re-reviews and malformed provider
+distributions. The HTTP answers are scripted; these tests establish protocol
+composition, not real-model privacy accuracy.
+
 Run the focused API site-agent gate through Turbo with `DATABASE_URL` exported,
 as required by [the testing standard](../standards/testing.md). Scripted Jev
 answers prove that code enforces the decisions and fails closed. They do not
@@ -87,3 +107,10 @@ measure the live model's privacy accuracy; live teaching evaluation must
 include private custom labels and names without email addresses or digit runs.
 A probabilistic reviewer can still make a false-safe decision. Retain that
 limitation when reporting the evaluation.
+
+A live `privacy_not_cleared` refusal means a completed rewrite still received
+a private, uncertain or below-threshold final verdict. It does not establish
+a transport failure or prove the proposal was private. Use a fresh observation
+and an explicit known-generic candidate grounded in the visible controls to
+distinguish publication-target/context confusion from a genuinely private
+proposal; never lower the threshold to obtain a saved result.
