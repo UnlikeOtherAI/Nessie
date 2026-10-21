@@ -39,17 +39,27 @@ only for settlement. Reusing a dispatch ID with different content is refused.
 
 ## Current capability boundary
 
-This first surface performs one paid Ledger text turn with no tool executor,
-attachments, memory retrieval or delegated agents. It reads only the prior
-SMS-authored rows in this sender's thread. Owner SMS may use the responder's
-system prompt; a guest receives only its name and the bounded SMS instructions.
+Owner SMS queues the ordinary durable agent runtime, with its private context,
+memory and tool policies. The verified owner is the inference principal; the
+outbound SMS keeps the separate UOA standing SMS grant. A manager is never
+substituted as the owner or inference principal. The run rechecks its original
+receipt, allocation, selected responder revision and live owner membership at
+kickoff and before tools. Existing live-browser-only and approval requirements
+remain enforced. The transport polls the exact persisted `run-reply` for up to
+24 hours and rechecks its disclosure basis before sending it. Changed grants,
+expired authority and unknown results never start a replacement run.
+
+The guest surface still performs one paid Ledger text turn with no tool executor,
+attachments, memory retrieval or delegated agents. It reads only prior SMS rows
+in this sender's thread, and receives only the responder's name and bounded SMS
+instructions.
 Owner web chat, calendar data and other private context are never loaded for a
 guest. Explicit incompatible provider, subscription and local model selections
 are refused rather than silently replaced. Replies are limited to 1600
 characters, with at most eight per hour and thirty per day per conversation.
 
 Free/busy lookup, public-profile lookup, scheduling requests, owner confirmation,
-full PA tools and cross-surface private history are **not implemented here**.
+guest access to owner tools and private history are **not implemented here**.
 The assistant must say these actions are unavailable instead of inventing a
 result. MMS media is not read. This is basic private text conversation, not
 completion of the personal-assistant scheduling requirement.
@@ -76,3 +86,8 @@ worker typechecking also requires the private `@deep/agent` package's built
 exports. The available native PostgreSQL 17 installation lacks pgvector's
 `vector.control`; fresh Nessie migrations require it. Until those dependencies
 are available, the database scenarios and full worker build remain unverified.
+
+Owner-runtime regression tests cover original-run reuse, changed responder/grant
+refusal, expiry and missing durable receipt authority. Ordinary PA tools remain
+subject to their existing UOA, disclosure, resource and approval checks. This
+transport does not turn an SMS admission into a browser session.
