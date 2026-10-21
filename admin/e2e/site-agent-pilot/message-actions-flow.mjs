@@ -115,6 +115,8 @@ export const verifyMessageActionsFlow = async ({ browser, directory, width, orig
     assert.equal(inventory.value.controls.some((item) => item.name === 'Reply in thread'), false)
     assert.equal(inventory.value.controls.some((item) => item.name === 'Add emoji reaction'), false)
     assert.ok(control(inventory, 'Copy message'))
+    await row().focus()
+    await page.keyboard.press('T')
     assert.deepEqual(await counts(), { edit: 1, remove: 0, reply: 1, reaction: 1, commentEdit: 1, resolve: 1 })
     await screenshot('readonly')
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false)

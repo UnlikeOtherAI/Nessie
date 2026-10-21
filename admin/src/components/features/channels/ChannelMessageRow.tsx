@@ -205,7 +205,7 @@ export const ChannelMessageRow = ({
         return
       }
     }
-    if ((event.key !== 't' && event.key !== 'T') || !onOpenThread || message.requiresConfirmation) return
+    if ((event.key !== 't' && event.key !== 'T') || readOnly || !onOpenThread || message.requiresConfirmation) return
     if ((event.target as HTMLElement).closest('input, textarea, [contenteditable="true"]')) return
     event.preventDefault()
     onOpenThread(threadRootMessageId)

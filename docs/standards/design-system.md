@@ -414,6 +414,8 @@ and browser verification follow [specialist team diagrams](../testing/specialist
   primary click. Their existing permissions still decide which toolbar
   buttons exist. The Site agent uses these gestures and then observes/clicks
   the normal controls, with no second menu or arbitrary keyboard bridge.
+  A readonly projected message keeps Copy and suppresses the thread shortcut
+  together with the hidden Reply action.
 - **One composer, and at rest it is one line.** Every message composer is
   `components/features/channels/ChannelComposer.tsx` (six call sites, the New
   message page's first message among them — so it pastes, attaches and
