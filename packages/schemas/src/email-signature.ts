@@ -165,11 +165,23 @@ export const signatureFieldKeyFromLabel = (label: string): string => {
   return keyed.slice(0, 64)
 }
 
+/**
+ * A fresh merge-field matcher per call. It also matches the form a Markdown
+ * serializer writes, which escapes punctuation: `\{FULL\_NAME\}`.
+ */
+export const signatureTokenPattern = (): RegExp => /\\?\{((?:\\?[A-Z0-9_])+)\\?\}/g
+
+/** The key a matched token names once its escapes are removed, or null when it is not a key. */
+export const signatureTokenKey = (raw: string): string | null => {
+  const key = raw.replace(/\\/g, '')
+  return /^[A-Z][A-Z0-9_]{0,63}$/.test(key) ? key : null
+}
+
 /** Every `{KEY}` a template mentions, in order of first appearance. */
 export const signatureTemplateKeys = (bodyMarkdown: string): string[] => {
   const keys: string[] = []
-  for (const match of bodyMarkdown.matchAll(/\{([A-Z][A-Z0-9_]{0,63})\}/g)) {
-    const key = match[1]
+  for (const match of bodyMarkdown.matchAll(signatureTokenPattern())) {
+    const key = signatureTokenKey(match[1] ?? '')
     if (key && !keys.includes(key)) keys.push(key)
   }
   return keys

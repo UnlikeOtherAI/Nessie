@@ -1,7 +1,8 @@
 import type { Prisma, PrismaClient } from '@prisma/client'
 import MarkdownIt from 'markdown-it'
 import { htmlToText, sanitizeEmailHtml } from '@nessie/agent-mail'
-import { signatureTemplateKeys, type MailboxSignatureSettings } from '@nessie/schemas'
+import { signatureTemplateKeys, signatureTokenKey, signatureTokenPattern,
+  type MailboxSignatureSettings } from '@nessie/schemas'
 import { readMailboxSignatureSettings, type SignatureMailboxKind } from './mailbox-signature-settings.js'
 
 /**
@@ -66,8 +67,10 @@ export const substituteSignatureFields = (
   .flatMap((line) => {
     const keys = signatureTemplateKeys(line)
     if (keys.length > 0 && keys.every((key) => !values[key]?.trim())) return []
-    return [line.replace(/\{([A-Z][A-Z0-9_]{0,63})\}/g, (_match, key: string) =>
-      escapeMarkdown(values[key]?.trim() ?? ''))]
+    return [line.replace(signatureTokenPattern(), (match, raw: string) => {
+      const key = signatureTokenKey(raw)
+      return key ? escapeMarkdown(values[key]?.trim() ?? '') : match
+    })]
   })
   .join('\n')
   .trim()
@@ -75,6 +78,8 @@ export const substituteSignatureFields = (
 // Markup newlines are insignificant; every visible break is a <br> or a block end.
 const textFromSignatureHtml = (html: string): string => htmlToText(html
   .replace(/\r?\n/g, '')
+  // A paragraph break stays a blank line in the text part.
+  .replace(/<\/p>/gi, '</p><br>')
   .replace(/<img\b[^>]*\balt="([^"]*)"[^>]*>/gi, '$1')
   .replace(/<img\b[^>]*>/gi, '')
   .replace(/<a\b[^>]*\bhref="([^"]*)"[^>]*>([\s\S]*?)<\/a>/gi, (_match, href: string, label: string) => {
