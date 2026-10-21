@@ -3,6 +3,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { createPageTools, siteAgentHostRoots } from '@nessie/site-agent-browser'
 import { useEffect, useState } from 'react'
 import { createRoot } from 'react-dom/client'
+import { BrowserRouter } from 'react-router-dom'
 import { ChannelMessageRow } from '../../src/components/features/channels/ChannelMessageRow'
 import { CommentThread } from '../../src/components/features/knowledge/comments/CommentThread'
 import type { KnowledgeAnnotationRecord } from '../../src/facades/knowledge/comment-hooks'
@@ -99,6 +100,6 @@ const auth = { token: null, me: null } as AuthSessionContextValue
 const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } })
 createRoot(document.getElementById('root')!).render(<ApiClientProvider client={api}>
   <QueryClientProvider client={queryClient}><AuthSessionContext.Provider value={auth}>
-    <LocalBackProvider><ToastProvider><Fixture /></ToastProvider></LocalBackProvider>
+    <BrowserRouter><LocalBackProvider><ToastProvider><Fixture /></ToastProvider></LocalBackProvider></BrowserRouter>
   </AuthSessionContext.Provider></QueryClientProvider>
 </ApiClientProvider>)
