@@ -48,7 +48,11 @@ export const listCases = async ({ open, close, shoot, viewport }) => {
 
   // The shared header places secondary links beside New agent on wide screens;
   // on phones its More menu preserves both destinations without clipping.
-  for (const [name, path] of [['Agent Store', '/admin/agent-store'], ['Automations', '/admin/automations']]) {
+  for (const [name, path, heading] of [
+    ['Agent Store', '/admin/agent-store', 'Agent Store'],
+    ['Automations', '/admin/automations', 'Automations'],
+    ['Site agents', '/admin/site-agents', 'Site agents'],
+  ]) {
     const link = page.getByRole('link', { name, exact: true })
     if (await link.count() === 0 || !await link.first().isVisible()) {
       await page.getByRole('button', { name: 'More page actions', exact: true }).click()
@@ -61,6 +65,11 @@ export const listCases = async ({ open, close, shoot, viewport }) => {
       await link.first().click()
     }
     await expectEventually(() => routerLocation(page), path, `${name} header doorway`)
+    await page.getByRole('heading', { name: heading, exact: true }).waitFor()
+    if (name === 'Site agents') {
+      await page.getByRole('button', { name: 'Add site agent', exact: true }).waitFor()
+      await shoot(page, 'site-agents-doorway')
+    }
     await page.evaluate(() => window.__agentSetupRouter.navigate(-1))
     await row('Built-in Helper').waitFor()
   }
