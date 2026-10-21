@@ -22,8 +22,10 @@ test('TwiML discloses AI before connecting to a fixed WSS stream', () => {
     /fixed WSS URL/)
   assert.throws(() => twilioConnectVoice({ mediaUrl: 'wss://api.nessie.works/media/?token=secret',
     callId, nonce }), /fixed WSS URL/)
-  assert.match(twilioTransferVoice({ to: '+447700900123', callerId: '+447700900456' }),
-    /<Dial callerId="\+447700900456"><Number>\+447700900123<\/Number><\/Dial>/)
+  assert.match(twilioTransferVoice({ to: '+447700900123', callerId: '+447700900456', maxDurationSeconds: 60,
+    statusUrl: `https://api.example.test/api/voice/telephone/transfer-status?transferId=${callId}`,
+    completeUrl: `https://api.example.test/api/voice/telephone/transfer-complete?transferId=${callId}` }),
+    /<Dial callerId="\+447700900456" timeLimit="60"/)
 })
 
 test('media session binds the nonce, account, call, stream, order and codec before audio', () => {
