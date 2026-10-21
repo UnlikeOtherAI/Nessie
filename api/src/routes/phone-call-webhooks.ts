@@ -5,8 +5,7 @@ import { sendApiError } from '../lib/api.js'
 import { recordIncomingPhoneCallStatus, recordPhoneCallStatus } from '../services/voice/telephony/phone-call-status.js'
 import { verifyInboundCallProof } from '../services/voice/telephony/phone-call-proof.js'
 import { admitRegisteredCallerId } from '../services/voice/telephony/phone-caller-admission.js'
-import { assignExternalCallerAgent,
-  assignRegisteredCallerAgent } from '../services/voice/telephony/phone-agent-target.js'
+import { assignRegisteredCallerAgent } from '../services/voice/telephony/phone-agent-target.js'
 import { twilioGatherProofCode, twilioUnavailableVoice,
   twilioUnverifiedNumber } from '../services/voice/telephony/twilio-call-wire.js'
 import { uoaTelephoneService } from '../services/voice/telephony/uoa-telephone-service.js'
@@ -111,26 +110,30 @@ export const registerPhoneCallWebhookRoutes = (
         if (!/^\+[1-9][0-9]{6,14}$/.test(call.fromNumber)) {
           return twiml(twilioUnavailableVoice())
         }
+        const allocation = await deps.prisma.smsAllocation.findFirst({ where: {
+          id: call.allocationId, endedAt: null,
+          endpoint: { organizationId: call.organizationId, teamId: call.teamId, status: 'active' },
+        }, select: { personalOwnerSub: true } })
+        if (!allocation) return twiml(twilioUnavailableVoice())
         const service = telephoneService ?? uoaTelephoneService()
         const lookup = await service.lookup({
           organizationId: call.organizationId, teamId: call.teamId,
-          callId: call.id, number: call.fromNumber,
+          callId: call.id, number: call.fromNumber, ownerSubject: allocation.personalOwnerSub,
         })
-        if (lookup.match?.state === 'pending' || lookup.match?.state === 'ambiguous') {
+        if (!lookup.match || lookup.match.state !== 'verified') {
           return twiml(twilioUnverifiedNumber())
         }
-        if (lookup.match?.state === 'verified' && service.callAdmission) {
+        if (service.callAdmission) {
           const admitted = await admitRegisteredCallerId({ prisma: deps.prisma, call, lookup,
+            ownerSubject: allocation.personalOwnerSub,
             service: { callAdmission: service.callAdmission } })
           if (admitted) {
             const current = await deps.prisma.phoneCall.findUnique({ where: { id: call.id } })
             if (current) await assignRegisteredCallerAgent(deps.prisma, current)
           }
         }
-        if (lookup.match === null) await assignExternalCallerAgent(deps.prisma, call)
-        // The selected route is now frozen on the call. Neither an external
-        // caller nor a registered member enters a model until billing and media
-        // admission are ready.
+        // Only a verified member of this selected team can reach the voice
+        // responder. Model and media admission remain separately gated.
         return twiml(twilioUnavailableVoice())
       } catch (error) {
         request.log.error({ name: error instanceof Error ? error.name : 'unknown' },

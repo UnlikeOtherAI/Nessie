@@ -27,8 +27,10 @@ const ready = (call: PhoneCall, accountSid: string, callSid: string, now: Date):
   && (call.direction === 'inbound' || call.direction === 'outbound')
   && call.agentId !== null && call.modelProvider !== null && call.modelId !== null
   && call.billingState === 'reserved' && call.endedAt === null
-  && (call.direction !== 'inbound' || call.callerSubject === null
-    || (['verified', 'registered_caller_id'].includes(call.proofState)
+  && (call.direction !== 'inbound'
+    || (call.callerSubject !== null
+      && ['team_member', 'personal_owner', 'personal_guest'].includes(call.callerAccessScope ?? '')
+      && ['verified', 'registered_caller_id'].includes(call.proofState)
       && call.callerProofExpiresAt !== null
       && call.callerProofExpiresAt > now))
 

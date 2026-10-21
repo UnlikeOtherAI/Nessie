@@ -12988,6 +12988,8 @@ model PhoneCall {
   proofState String @default("unstarted") @map("proof_state")
   proofChallengeId String? @unique @map("proof_challenge_id") @db.Uuid
   callerSubject String? @map("caller_subject")
+  /// Responder selection does not grant authority. This frozen scope gates all spoken tools.
+  callerAccessScope String? @map("caller_access_scope")
   callerTokenVersion Int? @map("caller_token_version")
   callerProofExpiresAt DateTime? @map("caller_proof_expires_at")
   answeredAt DateTime? @map("answered_at")
@@ -13050,6 +13052,13 @@ model SmsReceipt {
   kind String
   allocationId String? @map("allocation_id") @db.Uuid
   fields Json
+  /// UOA verified sender eligibility is bound to this MessageSid, not inferred from a Clients contact.
+  senderAdmissionStatus String? @map("sender_admission_status")
+  senderSubject String? @map("sender_subject")
+  senderTokenVersion Int? @map("sender_token_version")
+  senderAccessScope String? @map("sender_access_scope")
+  personalOwnerSub String? @map("personal_owner_sub")
+  denialReplyClaimedAt DateTime? @map("denial_reply_claimed_at")
   receivedAt DateTime @default(now()) @map("received_at")
   processedAt DateTime? @map("processed_at")
   allocation SmsAllocation? @relation(fields: [allocationId], references: [id], onDelete: Restrict)

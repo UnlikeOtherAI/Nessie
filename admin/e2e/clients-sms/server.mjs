@@ -107,6 +107,17 @@ export const startSmsMockServer = async ({ port, publicOrigin }) => {
         return json({ token, me: await getMe() })
       }
       if (path === '/api/auth/me') return json(await getMe())
+      if (path === '/api/team/members' && req.method === 'GET') {
+        const me = await getMe()
+        res.writeHead(200, { 'content-type': 'application/json', 'cache-control': 'no-store' })
+        res.end(JSON.stringify({ data: { items: [
+          { uoaSub: 'alex-uoa-subject', userId: me.user.id, displayName: 'Alex Example',
+            email: 'alex@example.com', status: 'ACTIVE' },
+          { uoaSub: 'sofia-uoa-subject', displayName: 'Sofia Rossi',
+            email: 'sofia@example.com', status: 'ACTIVE' },
+        ], permissions: {} }, meta: { hasMore: false, nextCursor: null } }))
+        return
+      }
       if (telephoneReview && path === '/api/statuses' && req.method === 'GET') return json([])
       if (telephoneReview && path === '/api/organizations/current' && req.method === 'GET') {
         return json({ id: '22222222-2222-4222-8222-222222222222', name: 'Sample organisation',

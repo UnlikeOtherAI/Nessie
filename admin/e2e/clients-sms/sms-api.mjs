@@ -114,10 +114,25 @@ export const createSmsApi = () => {
       if (parts[6] === 'voice-agent') {
         if (body.allowed && number.voiceCapable !== true) throw error('This number cannot receive calls.', 409)
         if (!body.allowed && body.agentId) throw error('Choose a valid call destination.', 400)
+        if (body.allowed && !body.agentId && !number.personalOwnerSubject) {
+          throw error('Choose a personal owner first.', 409)
+        }
         number.voiceAllowed = body.allowed
         number.voiceAgentId = body.agentId
         number.voiceAgentName = body.agentId ? 'Alex · client assistant' : null
         number.voiceRevision = body.agentId ? (number.voiceRevision ?? -1) + 1 : null
+        number.revision += 1
+        return { id: number.id }
+      }
+      if (parts[6] === 'owner') {
+        if (number.personalOwnerSubject && body.ownerSubject) {
+          throw error('Remove the current owner first.', 409)
+        }
+        number.personalOwnerSubject = body.ownerSubject
+        number.personalOwnerName = body.ownerSubject === 'alex-uoa-subject' ? 'Alex Example'
+          : body.ownerSubject === 'sofia-uoa-subject' ? 'Sofia Rossi' : null
+        number.agentId = null; number.agentName = null; number.automaticReplies = false
+        number.voiceAllowed = false; number.voiceAgentId = null; number.voiceAgentName = null
         number.revision += 1
         return { id: number.id }
       }
