@@ -30,7 +30,8 @@ export const deepCrmCatalogueGroupLines = (entries: readonly AgentToolCatalogEnt
   }
   return [...groups.values()]
     .sort((left, right) => (left.teamName ?? '').localeCompare(right.teamName ?? '') || left.order - right.order)
-    .map((group) => ({ ...group, total: group.standard + group.explicit }))
+    .map((group) => ({ ...group, teamName: group.teamName ?? 'a team',
+      total: group.standard + group.explicit }))
     .map((group) => `- DeepCRM · ${group.teamName} · ${group.label} (${group.total} tool${group.total === 1 ? '' : 's'})`
       + (group.standard > 0 ? ` | ${group.standard} standard: on by default, set false by registry id to disable` : '')
       + (group.explicit > 0
