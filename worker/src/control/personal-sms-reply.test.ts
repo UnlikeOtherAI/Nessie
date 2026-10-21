@@ -2,14 +2,13 @@ import type { PrismaClient } from '@prisma/client'
 import { claimPersonalSmsInference, personalSmsInferenceKey } from './personal-sms-inference.js'
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { personalSmsInstructions } from './personal-sms-reply.js'
+import { guestSmsSystemPrompt } from './personal-sms-guest-turn.js'
 
-test('guest SMS receives no owner system prompt and cannot pretend to have calendar tools', () => {
-  const guest = personalSmsInstructions(false, 'Assistant', 'Private medical appointment at 10')
-  assert.ok(!guest.includes('medical'))
-  assert.ok(guest.includes('No tools are available'))
-  assert.ok(guest.includes('cannot do that yet'))
-  assert.ok(personalSmsInstructions(true, 'Assistant', 'Owner preference').includes('Owner preference'))
+test('guest SMS offers only bounded availability and owner-confirmed requests', () => {
+  const guest = guestSmsSystemPrompt('Assistant', new Date('2026-10-21T12:00:00Z'))
+  assert.ok(guest.includes('no owner-private history'))
+  assert.ok(guest.includes('never an immediate booking'))
+  assert.ok(guest.includes('Never invent a timezone'))
 })
 
 test('inference admission is keyed to the original SMS independently of worker or responder', () => {
