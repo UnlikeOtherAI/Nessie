@@ -25,10 +25,12 @@ isolated API fixture. Its journey checks observed-control coverage against an
 independent visible-DOM inventory in the initial screen, New menu, new-document
 editor and saved-document detail. It invokes the actual `page_click` and
 `page_fill` refs to open New → Document, fill title and body, save as draft, and
-read the created page back through the fixture facade. The fixture checks all
-three Finder views at 1280 px and 390 px, along with pending, error/retry and
-read-only states. The evidence is synthetic and local; this runner has not yet
-been executed in this tranche.
+read the created page back through the fixture facade. It then opens Edit,
+changes the body through its live editor ref, waits for the normal autosave,
+leaves the editor through Done, and verifies the version-seal callback and
+updated facade readback. The fixture checks all three Finder views at 1280 px
+and 390 px, along with pending, error/retry and read-only states. The evidence
+is synthetic and local; this runner has not yet been executed in this tranche.
 
 The shared `RichTextEditor` Site Agent fill contract is Markdown. It parses
 checklists and fenced code into the editor’s structured schema before its
