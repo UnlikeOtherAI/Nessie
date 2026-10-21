@@ -144,13 +144,23 @@ databaseTest('with a public asset URL, saving copies every picture to the store 
     const directory = await mkdtemp(join(tmpdir(), 'nessie-signature-public-'))
     const real = createFileService({ prisma, maxUploadBytes: 1024 * 1024,
       storage: getStorage({ provider: 'filesystem', localPath: directory }) })
-    // One switch to make the store refuse a copy, so the refused save is observable.
+    // Two switches standing in for a store's permissions: one refuses the write
+    // under public/ (an IAM policy), one refuses the anonymous read back (Block
+    // Public Access). The probe reads the store's own bytes, as the public URL would.
     let refuse = false
+    let anonymousReadable = true
     const fileService = { ...real, publishPublicObject: (...args: Parameters<typeof real.publishPublicObject>) =>
-      refuse ? Promise.reject(new Error('store down')) : real.publishPublicObject(...args) }
+      refuse ? Promise.reject(new Error('AccessDenied')) : real.publishPublicObject(...args) }
+    const base = 'https://assets.nessie.test/nessie'
+    const probe = async (url: string) => {
+      if (!anonymousReadable) return { status: 403, contentType: 'application/xml', bytes: 120 }
+      const bytes = await readFile(join(directory, url.slice(base.length + 1))).catch(() => null)
+      return bytes ? { status: 200, contentType: 'image/gif', bytes: bytes.length }
+        : { status: 404, contentType: 'application/xml', bytes: 0 }
+    }
     const h = await createAccountsHarness(prisma, (app, deps) => {
-      const config = { storage: { publicAssetUrl: 'https://assets.nessie.test/nessie' } } as RouteDeps['config']
-      registerEmailSignatureRoutes(app, { ...deps, fileService, config })
+      const config = { storage: { publicAssetUrl: base } } as RouteDeps['config']
+      registerEmailSignatureRoutes(app, { ...deps, fileService, config }, probe)
       registerUploadRoutes(app, { ...deps, fileService: real, config })
     })
     t.after(async () => {
@@ -175,16 +185,31 @@ databaseTest('with a public asset URL, saving copies every picture to the store 
     // A published picture is not a pending upload its uploader can discard.
     assert.equal((await h.app.inject({ method: 'DELETE', url: `/api/attachments/${banner.id}` })).statusCode, 404)
 
-    // A copy that fails refuses the save: the template and its published set stay as they were.
+    // A store that serves nothing anonymously (Block Public Access) never gets
+    // linked: the save stands, every picture falls back to the API link, and
+    // the unreadable copies are removed.
+    anonymousReadable = false
+    assert.equal((await save(`![L](/api/attachments/${logo.id}) ![B](/api/attachments/${banner.id})`)).statusCode, 200)
+    assert.deepEqual(await publicKeys(), [[logo.id, null], [banner.id, null]]
+      .sort((a, b) => a[0]!.localeCompare(b[0]!)))
+    await assert.rejects(stat(join(directory, keyOf(banner.id))), { code: 'ENOENT' })
+    anonymousReadable = true
+
+    // A store that refuses the write (an IAM policy without public/*) does not
+    // block the save either: the template is saved and links through the API.
     refuse = true
-    const refused = await save(`![L](/api/attachments/${logo.id})`)
-    assert.equal(refused.statusCode, 502)
-    assert.equal(refused.json().error.code, 'SIGNATURE_IMAGE_PUBLISH_FAILED')
-    assert.equal(await prisma.emailSignatureImage.count({ where: { organizationId } }), 2)
-    await stat(join(directory, keyOf(banner.id)))
+    const refused = await save(`![L](/api/attachments/${logo.id}) ![B](/api/attachments/${banner.id})`)
+    assert.equal(refused.statusCode, 200)
+    assert.deepEqual(await publicKeys(), [[logo.id, null], [banner.id, null]]
+      .sort((a, b) => a[0]!.localeCompare(b[0]!)))
+    refuse = false
+
+    // Once the store works again a save publishes and links both copies.
+    assert.equal((await save(`![L](/api/attachments/${logo.id}) ![B](/api/attachments/${banner.id})`)).statusCode, 200)
+    assert.deepEqual(await publicKeys(), [[logo.id, keyOf(logo.id)], [banner.id, keyOf(banner.id)]]
+      .sort((a, b) => a[0]!.localeCompare(b[0]!)))
 
     // Dropping the banner removes its public copy after the save, and its usage with it.
-    refuse = false
     assert.equal((await save(`![L](/api/attachments/${logo.id})`)).statusCode, 200)
     assert.deepEqual(await publicKeys(), [[logo.id, keyOf(logo.id)]])
     await assert.rejects(stat(join(directory, keyOf(banner.id))), { code: 'ENOENT' })
