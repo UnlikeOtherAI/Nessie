@@ -380,6 +380,27 @@ export const DocumentsFinder = ({
     />
   ) : null
 
+  const agentsDirectoryActive = knowledge.selectedRoot?.kind === 'agents'
+  const activeRead = orgScope && (rootColumnActive || agentsDirectoryActive)
+    ? rootQuery : virtualColumnKey ? virtualQuery : pagesQuery
+
+  const statusBar = <FinderStatusStrip
+      itemCount={agentsDirectoryActive
+        ? rootQuery.data?.agentHomes.length ?? 0
+        : virtualColumnKey ? virtualList.length : activeRows.length}
+      message={uploads.statusMessage}
+      readState={activeRead.isError ? 'error' : activeRead.isLoading ? 'loading' : 'ready'}
+      more={Boolean(virtualColumnKey && virtualQuery.hasNextPage)}
+      selectedCount={selection.ids.length}
+      showStorage={orgScope}
+      single={single}
+      transferRows={transfers.progressRows}
+      truncated={agentsDirectoryActive
+        ? rootQuery.data?.agentHomesTruncated ?? false
+        : rootQuery.data?.sharedTruncated ?? false}
+      uploads={uploads}
+    />
+
   const columns = [
     ...(orgScope ? [rootColumn] : []),
     ...(agentsColumn ? [agentsColumn] : []),
@@ -422,6 +443,11 @@ export const DocumentsFinder = ({
             ]
             return columnActions.length > 0 ? columnActions : undefined
           })()}
+          // On `single` each folder column is a screen of its own and the
+          // Finder's root, where the strip would otherwise sit, is the
+          // underlay beneath it — so the upload strip rides in the column,
+          // under its header, and only while something is uploading.
+          banner={single ? statusBar : undefined}
           key={level.key}
           // A pushed layer with no way out is a trap: a folder returns to
           // its parent, a root folder's listing to the root column.
@@ -477,26 +503,6 @@ export const DocumentsFinder = ({
     agentsColumn, columns, folderCount: levels.length, orgScope, pathname,
     rootColumn, single, slots: columnSlots, virtualColumnKey,
   })
-  const agentsDirectoryActive = knowledge.selectedRoot?.kind === 'agents'
-  const activeRead = orgScope && (rootColumnActive || agentsDirectoryActive)
-    ? rootQuery : virtualColumnKey ? virtualQuery : pagesQuery
-
-  const statusBar = <FinderStatusStrip
-      itemCount={agentsDirectoryActive
-        ? rootQuery.data?.agentHomes.length ?? 0
-        : virtualColumnKey ? virtualList.length : activeRows.length}
-      message={uploads.statusMessage}
-      readState={activeRead.isError ? 'error' : activeRead.isLoading ? 'loading' : 'ready'}
-      more={Boolean(virtualColumnKey && virtualQuery.hasNextPage)}
-      selectedCount={selection.ids.length}
-      showStorage={orgScope}
-      single={single}
-      transferRows={transfers.progressRows}
-      truncated={agentsDirectoryActive
-        ? rootQuery.data?.agentHomesTruncated ?? false
-        : rootQuery.data?.sharedTruncated ?? false}
-      uploads={uploads}
-    />
 
   // List view is a split affordance: on `single` a column *is* one folder.
   const listView = view === 'list' && !single && !virtualColumnKey && !agentsDirectoryOpen && levels.length > 0
@@ -523,11 +529,6 @@ export const DocumentsFinder = ({
   return (
     <div className="relative flex h-full min-h-0 flex-col bg-[color:var(--main)] text-[color:var(--tx)]">
       {treeView ? null : toolbar}
-      {/* On `single` the strip only exists while something is uploading, and
-          it sits under the header: the foot of a phone screen is behind the
-          keyboard or below the fold, and a progress bar nobody sees is no
-          progress bar. */}
-      {single ? statusBar : null}
       <div className="flex min-h-0 flex-1">
         {scopeReadUnavailable ? (
           <FinderScopeReadState query={pagesQuery} />
