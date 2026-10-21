@@ -384,6 +384,7 @@ export const createPageTools = (options: PageToolOptions) => {
       || !options.roots().some((root) => root.contains(target)))) return failed('stale_target')
     const isCurrent = dispatchFence(epoch, signal)
     if (name === 'page_blur') {
+      if (!validRef(args.ref)) return failed('invalid_arguments')
       const active = options.document.activeElement
       if (!(target instanceof HTMLElement) || !observer.canBlur(args.ref)) return failed('stale_target')
       if (!isCurrent() || !lease?.() || options.document.activeElement !== active) return failed('stale_target')
