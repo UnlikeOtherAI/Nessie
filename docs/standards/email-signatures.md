@@ -23,7 +23,12 @@ composer defaults its switch from it), with the mail-sync settings' access rule
 (`email.signature.*`, `mail.signature.settings.updated`).
 
 Values such as a position or a phone number are signature-only extension data.
-`FULL_NAME` and `EMAIL` are never stored: they resolve from the sender.
+`FULL_NAME` and `EMAIL` are never stored in signature values. `EMAIL` is the
+sending address. In a local organisation, `FULL_NAME` uses its local user
+profile. In a UOA-bound organisation, the current renderer leaves `FULL_NAME`
+empty: live UOA roster resolution is still needed for that field. It never
+reads a stale local profile mirror. A line containing only the empty field is
+omitted.
 
 ## Rendering (`packages/team-admin/src/email-signature.ts`)
 

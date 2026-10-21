@@ -82,13 +82,14 @@ test('the appended message carries a -- delimiter in text and escaped body HTML'
 })
 
 // A minimal stand-in for the four reads `resolveEmailSignature` makes.
-const fakeDb = (input: { template: string; members?: Record<string, string>;
+const fakeDb = (input: { template: string; members?: Record<string, string>; externalOrgId?: string | null;
   values?: Array<{ userId: string; key: string; value: string }> }) => ({
   emailSignatureTemplate: { findUnique: async () => ({ bodyMarkdown: input.template }) },
   emailSignatureImage: { findMany: async () => [] },
   organizationMember: { findFirst: async ({ where }: { where: { userId: string } }) => {
     const name = input.members?.[where.userId]
-    return name ? { user: { displayName: name } } : null
+    return name ? { organization: { externalOrgId: input.externalOrgId ?? null },
+      user: { displayName: name } } : null
   } },
   emailSignatureValue: { findMany: async ({ where }: { where: { userId: string } }) =>
     (input.values ?? []).filter((row) => row.userId === where.userId)
@@ -103,6 +104,14 @@ test('a person signs with their own values and the sending address', async () =>
   const rendered = await resolveEmailSignature(db, { organizationId: 'o', publicApiOrigin: ORIGIN,
     sender: { kind: 'user', userId: 'u1', address: 'ada@acme.test' } })
   assert.equal(rendered?.text, 'Ada Lovelace\nAnalyst\nada@acme.test')
+})
+
+test('a UOA-bound sender never signs with a stored profile name', async () => {
+  const db = fakeDb({ template: TEMPLATE, externalOrgId: 'uoa-org',
+    members: { u1: 'Stale local name' }, values: [{ userId: 'u1', key: 'POSITION', value: 'Analyst' }] })
+  const rendered = await resolveEmailSignature(db, { organizationId: 'o', publicApiOrigin: ORIGIN,
+    sender: { kind: 'user', userId: 'u1', address: 'ada@acme.test' } })
+  assert.equal(rendered?.text, 'Analyst\nada@acme.test')
 })
 
 test('an agent signs as itself: its name, its subtitle or the default, every person field empty', async () => {
