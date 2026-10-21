@@ -32,9 +32,21 @@ The generic observer can report `file_input` as a scan gap, and its click tool c
 
 The rendered/live run needs the usual authenticated session, a selected test-owned team, seeded synthetic Clients rows, and the root-owned browser evaluation setup. Connected-mail cases additionally need a synthetic mailbox/thread. Newsletter cases need a draft campaign with a visible builder block. The live production team is suitable for read-only inspection and opening/cancelling dialogs only; do not edit real customers, create records, import contacts, save shared replies, change user preferences, connect/disconnect accounts, publish forms, send or schedule mail/newsletters, or select any outbound confirmation.
 
-Useful isolated journeys include `test:e2e:site-agent-newsletter`,
-`test:e2e:site-agent-readers`, and the shared `test:e2e:site-agent-frame`;
-none alone establishes full Clients route coverage. This audit did not run a
-browser, server, build, or UI suite because the assigned host was at full CPU
-and no host/port had been assigned. The cases above are prepared for the
-root-owned rendered evaluation; they are not recorded as passed.
+The CRM records journey now adds an SDK-backed rendered-control audit to its
+real CRM route fixture. It installs the same `createPageTools` adapter over the
+actual admin page, independently enumerates visible foreground DOM controls,
+and checks that each supported control has a distinct observed ref and the
+operations expected by the DOM adapter. It inspects contacts and business
+lists, contact and business details, the add-contact modal, a merge-review
+dialog, and business creation; it exercises fresh WebMCP refs for list/dialog
+actions, a CRM field edit, and creation through the normal form callback. The
+runner remains `pnpm --filter @nessie/admin test:e2e:crm-records` and can save
+its existing synthetic screenshots using `CRM_SHOTS_DIR` outside the
+worktree.
+
+This focused journey does not establish compose or saved-reply-picker
+coverage, connected mailbox navigation, account/channel dialogs, or contact
+forms/newsletter routes. Those still require the root-owned browser slot and
+their own real fixture journeys. No browser, server, build, or UI suite was run
+in this turn because the assigned host is overloaded; the updated journey is
+prepared for the root agent to execute and is not recorded as passed.
