@@ -129,7 +129,7 @@ export const listUserSessions = async (
 
 /** Prove that this exact bearer session still has a live refresh row. */
 export const hasActiveUserSession = async (
-  prisma: PrismaClient,
+  prisma: Pick<PrismaClient, 'refreshToken'>,
   userId: string,
   sessionId: string,
   now = new Date(),

@@ -479,6 +479,7 @@ export default [
       'packages/client-core/src/auth-session-api.ts', // (b) desktop/mobile shell session calls → our own configured API base URL.
       'packages/client-core/src/api-client.ts', // (b) desktop/mobile shell → our own configured API base URL.
       'packages/website-chat/src/transport/api.ts', // (b) the website chat widget, in a visitor's browser → only the API origin its own script was served from (`/api/widget/v1/:key`).
+      'packages/site-agent-browser/src/host.ts', // (b) browser SDK → exact script API origin, fixed public bootstrap route, no credentials or redirects.
       'packages/mcp-manage/src/mcp-security.ts', // (a) defines pinnedMcpFetch (`typeof fetch` shape wrapping safeFetch) — transport implementation.
       'packages/mcp-manage/src/mcp-oauth-secret-store.ts', // (c) `fetchImpl: typeof fetch` DI parameter types; callers pass the pinned fetch.
       'packages/mcp-manage/src/oauth-discovery.ts', // (c) `fetchImpl?: typeof fetch` DI seam; production passes pinnedMcpFetch.

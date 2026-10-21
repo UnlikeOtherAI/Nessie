@@ -35,6 +35,9 @@ import fs from 'node:fs';
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
+import { EXECUTOR_PACKAGE_INPUTS, filterNativeInputs, isOtherPlatformInput,
+  isTestInput, NATIVE_CONFIG_FILES } from './native-build-inputs.mjs';
+
 // Root-level paths that no package directory owns. A change to any of them
 // invalidates the whole graph, so `--affected` must not be trusted.
 const GLOBAL_PREFIXES = ['.github/actions/install-dependencies/'];
@@ -47,7 +50,6 @@ const GLOBAL_FILES = [
   'tsconfig.base.json',
   'eslint.config.js',
   'scripts/turbo-scoped.mjs',
-  '.github/workflows/ci.yml',
 ];
 
 // Paths that cannot change how any code behaves. A run whose diff touches only
@@ -60,17 +62,18 @@ const DOCS_SUFFIXES = ['.md'];
 // frontend from https://app.nessie.works, not from a local admin build, so
 // admin/api/worker changes cannot affect it. The Rust crate does pull in
 // executor/windows-provenance through a Cargo path dependency.
-const DESKTOP_PREFIXES = ['desktop/', 'executor/windows-provenance/', 'assets/'];
+const DESKTOP_PREFIXES = ['desktop/', 'executor/windows-provenance/'];
+const DESKTOP_BUILD_FILES = ['.github/workflows/desktop-ci.yml',
+  'pnpm-lock.yaml', 'pnpm-workspace.yaml', 'package.json'];
 const NATIVE_BUILD_FILES = ['.github/workflows/desktop-ci.yml',
-  '.github/workflows/desktop-windows.yml', 'pnpm-lock.yaml',
-  'pnpm-workspace.yaml', 'package.json'];
+  '.github/workflows/desktop-windows.yml', ...NATIVE_CONFIG_FILES];
 
 // Inputs to the Windows-native Rust and installer-authoring checks. This is
 // intentionally wider than DESKTOP_PREFIXES: the standalone executor service,
 // tray, Hyper-V bridge, guest payload, and WiX authoring all live under
 // executor/. An unrelated root script or Turbo test configuration does not
 // change an installer and must not trigger its compiler.
-const WINDOWS_NATIVE_PREFIXES = ['desktop/', 'executor/', 'packages/executor-console/', 'assets/'];
+const WINDOWS_NATIVE_PREFIXES = ['desktop/', 'executor/', 'packages/executor-console/', ...EXECUTOR_PACKAGE_INPUTS];
 const WINDOWS_SIGNING_FILES = ['scripts/prepare-windows-signing.ps1', 'scripts/sign-windows-artifact.ps1'];
 const PACKAGE_PREFIXES = ['api/', 'worker/', 'admin/', 'web/', 'cli/', 'gateway/',
   'packages/', 'executor/', 'desktop/', 'mobile/', 'macos/'];
@@ -142,49 +145,12 @@ function isDocs(file) {
 }
 
 export function isWindowsNative(file) {
-  return !isDocs(file) && (matchesPrefix(file, WINDOWS_NATIVE_PREFIXES)
+  return !isDocs(file) && !isOtherPlatformInput(file)
+    && !(isTestInput(file) && matchesPrefix(file, EXECUTOR_PACKAGE_INPUTS))
+    && (matchesPrefix(file, WINDOWS_NATIVE_PREFIXES)
     || NATIVE_BUILD_FILES.includes(file)
     || WINDOWS_SIGNING_FILES.includes(file)
     || matchesPrefix(file, GLOBAL_PREFIXES));
-}
-
-const nativeLockImporter = (name) => name === '.' || name === 'desktop'
-  || name === 'executor' || name.startsWith('executor/')
-  || name === 'packages/executor-console';
-
-// A lockfile update confined to non-native importers and newly added package
-// versions cannot alter a native importer's pinned graph. Existing package
-// records, removals and workspace settings remain conservative native inputs.
-export function nativeLockfileChanged(before, after) {
-  const blocks = (source) => {
-    const result = new Map();
-    let section = '';
-    let entry = '';
-    for (const line of source.split(/\r?\n/)) {
-      const top = /^([^\s#][^:]*):/.exec(line);
-      if (top) { section = top[1]; entry = ''; }
-      else if (['importers', 'packages', 'snapshots'].includes(section)) {
-        const nested = /^  (\S.*):(?:\s.*)?$/.exec(line);
-        if (nested) entry = nested[1];
-      }
-      const key = entry ? `${section}/${entry}` : section;
-      result.set(key, `${result.get(key) ?? ''}${line}\n`);
-    }
-    return result;
-  };
-  if (!before || !after) return true;
-  const oldBlocks = blocks(before);
-  const newBlocks = blocks(after);
-  for (const [key, value] of newBlocks) {
-    if (value === oldBlocks.get(key)) continue;
-    const [section, ...rest] = key.split('/');
-    const entry = rest.join('/');
-    if (section === 'importers' && !nativeLockImporter(entry)) continue;
-    if ((section === 'packages' || section === 'snapshots') && !oldBlocks.has(key)) continue;
-    return true;
-  }
-  // Removing an existing package can break an unchanged native importer.
-  return [...oldBlocks.keys()].some((key) => !newBlocks.has(key));
 }
 
 export function isImage(file) {
@@ -204,8 +170,7 @@ export function isImageInput(name, file) {
     || file.endsWith('/package.json') || matchesPrefix(file, prefixes));
 }
 
-export function scopesForFiles(files, full = false, nativeLockChanged = true) {
-  const nativeFiles = nativeLockChanged ? files : files.filter((file) => file !== 'pnpm-lock.yaml');
+export function scopesForFiles(files, full = false, nativeFiles = { desktop: files, windows_native: files }) {
   const workspaceFull = full || files.some(isGlobal);
   const changed = (prefixes) => workspaceFull
     || files.some((file) => !isDocs(file) && matchesPrefix(file, prefixes));
@@ -220,10 +185,10 @@ export function scopesForFiles(files, full = false, nativeLockChanged = true) {
   const smoke = apiTests || workerTests;
   return {
     code,
-    desktop: full || nativeFiles.some((file) => !isDocs(file)
-      && (matchesPrefix(file, DESKTOP_PREFIXES) || NATIVE_BUILD_FILES.includes(file)
+    desktop: full || nativeFiles.desktop.some((file) => !isDocs(file)
+      && (matchesPrefix(file, DESKTOP_PREFIXES) || DESKTOP_BUILD_FILES.includes(file)
         || matchesPrefix(file, GLOBAL_PREFIXES))),
-    windows_native: full || nativeFiles.some(isWindowsNative),
+    windows_native: full || nativeFiles.windows_native.some(isWindowsNative),
     images: full || files.some(isImage),
     image_app: full || files.some((file) => isImageInput('app', file)),
     image_admin: full || files.some((file) => isImageInput('admin', file)),
@@ -312,11 +277,13 @@ function decide() {
 function run() {
   const decision = decide();
   const files = decision.files ?? [];
-  const previousLock = files.includes('pnpm-lock.yaml') && decision.base
-    ? tryGitFile(['show', `${decision.base}:pnpm-lock.yaml`]) : null;
-  const nativeLock = !files.includes('pnpm-lock.yaml')
-    || nativeLockfileChanged(previousLock, fs.readFileSync('pnpm-lock.yaml', 'utf8'));
-  const scopes = scopesForFiles(files, decision.full, nativeLock);
+  const readBefore = (file) => decision.base ? tryGitFile(['show', `${decision.base}:${file}`]) : null;
+  const readAfter = (file) => fs.existsSync(file) ? fs.readFileSync(file, 'utf8') : null;
+  const nativeFiles = {
+    desktop: filterNativeInputs(files, readBefore, readAfter, 'linux'),
+    windows_native: filterNativeInputs(files, readBefore, readAfter),
+  };
+  const scopes = scopesForFiles(files, decision.full, nativeFiles);
 
   const outputs = {
     full: decision.full || decision.workspaceFull ? '1' : '',

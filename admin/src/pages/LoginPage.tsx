@@ -151,7 +151,7 @@ export const LoginPage = () => {
   }, [])
 
   if (sessionState === 'authenticated' && !addingAccount) {
-    return <Navigate to="/channels" replace />
+    return <Navigate to={afterSignIn} replace />
   }
 
   if (sessionState === 'bootstrap') {

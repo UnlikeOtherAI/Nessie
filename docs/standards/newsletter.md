@@ -116,6 +116,12 @@ key, nothing asked of Google at runtime). The style holds only the family's
 name; the stack, the fallback and the stylesheet address come from the
 catalogue (`newsletter-fonts.ts`). Bold is requested only where the family
 has it.
+The admin canvas does not fetch that external stylesheet: its CSP permits
+local font sources only. It retains the selected family's CSS stack and uses
+an installed matching font or the existing category fallback, as production
+already did when CSP blocked the request. Outbound email keeps the catalogue's
+Google stylesheet for mail clients that support it; its renderer and stored
+font choice are unchanged.
 The generator only adds: a stored email names its font and is refused when
 the font is not in the catalogue, so a family Google stops serving stays,
 listed after the ones it serves.
@@ -678,6 +684,59 @@ element is there is in
   (`/comms/newsletter?new=1&list=<id>`, consumed once).
 - **The public page reads back what it wrote**: after it unsubscribes or
   resubscribes, it reads the address's standing again and shows that.
+
+## Current-page Site agent
+
+The campaign builder's `NewsletterEditor` owns Puck's document, schema-checked
+`onChange`, and the shared Site agent registration. Config-owned block renderers
+publish their own element refs. Inspection clips those elements against their
+frame viewport, visible parent preview and scroll ancestors. It never walks a
+frame document or exposes unrendered blocks, held child arrays, stored block IDs
+or picture IDs. Each result has bounded text and transient block references;
+capability names and schemas contain no campaign or team data.
+Only fully visible blocks receive references: a partially clipped long block
+cannot expose its offscreen text through backing props. The page root needs
+only an intersection so unrelated fully visible blocks remain available.
+Protected descendants exclude their whole block without hiding unrelated
+blocks. Inspection returns only properties represented by the canvas; stored
+link targets and picture alt drafts remain with their fields and picker.
+
+`newsletter_inspect`, `newsletter_select`, `newsletter_edit`, `newsletter_order`,
+`newsletter_insert`, `newsletter_remove` and `newsletter_style` use Puck's public
+selection and `setData` API plus the shared document operations. Rich text is
+authored as the designer's safe markup, never raw HTML. Picture selection stays
+in the authorized picture picker. Carried children must all be visible before
+moving or deleting a container, or changing its column layout. The fixed footer
+is outside the editable block inventory.
+
+Writes require a fresh observation and the selected block where applicable.
+Document, selection, preview geometry, save-state, permissions, active editor,
+readonly, captured selected-team generation and lifetime checks fence every
+callback. Completion waits for the
+owner's rendered update; it says `applied_locally`, `persisted: false`. The
+existing `useBuilderSave` hook alone writes content with its base revision, and
+its conflict state disables further agent writes. No save route, identity
+store, sending tool or persistent content index is added.
+The active-editor guard follows the document that currently has focus. A frame's
+retained `activeElement` after focus moves to the agent is not an unfinished
+edit; completed radio/select choices do not count as text-entry drafts.
+
+The focused admin `test:site-agents` gate covers visible inventory, safe edits,
+ordering, schema refusals, stale observations, readonly, draft and disposal
+guards. Rendered verification is manual and headless; browser suites stay out
+of CI.
+`pnpm --filter @nessie/admin test:e2e:site-agent-newsletter` builds only the
+actual `NewsletterEditor` source fixture and exercises Puck plus the real
+`useBuilderSave` hook at 1280 and 390 px. The schema-checked mock endpoint
+retains base-revision admission and conflict refusal; this proves the browser
+owner, not a production newsletter send. It runs inside the combined Site
+agent frame suite too. Set `SITE_AGENT_PILOT_EVIDENCE_DIR` outside the checkout;
+screenshots cover visible/edited/ordered/readonly/conflict states and failures
+retain bounded browser diagnostics. Ordinary selection, edits and autosave must
+keep registration stable; permissions and owner changes retire it.
+The composite capability fingerprint also covers DOM interaction shapes:
+selecting a block can reveal different settings controls and must refresh that
+fingerprint while the seven semantic definitions remain stable.
 
 ## Verification
 

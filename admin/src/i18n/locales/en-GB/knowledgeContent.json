@@ -1,4 +1,5 @@
 {
+  "documentBody": "Document body",
   "agent": "agent",
   "addThumbsUpReaction": "Add thumbs up reaction",
   "thumbsUp": "Thumbs up",
@@ -64,6 +65,10 @@
   "uploadNewVersion": "Upload new version",
   "openAsSpreadsheet": "Open as spreadsheet",
   "editTextFile": "Edit text file",
+  "htmlPreview": "Preview HTML",
+  "editHtml": "Edit HTML",
+  "htmlLoadError": "This HTML file could not be loaded. Download it to view the complete file.",
+  "htmlSaveError": "HTML could not be saved.",
   "processWithTaskSet": "Process with Task Set",
   "moreFileActions": "More file actions",
   "download": "Download",

@@ -1950,13 +1950,13 @@ button {
   margin-bottom: 8px;
 }
 
-.n-prose a {
+.n-prose a:not(.n-btn) {
   color: var(--n-sea);
   text-decoration-color: rgba(2, 102, 250, 0.35);
   text-underline-offset: 2px;
 }
 
-.n-prose a:hover {
+.n-prose a:not(.n-btn):hover {
   text-decoration-color: currentcolor;
 }
 

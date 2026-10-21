@@ -209,6 +209,13 @@ is about the picture a person works in.
 
 ## Browser coverage
 
+The Site Agent exposes current-page graph gestures through the same canvas and
+interaction owner. Its inspection omits private objects, its connection action
+uses the existing validity rules, and step removal and addition retain the
+ordinary confirmation and menu. The [semantic canvas journey](../testing/site-agent-canvases.md)
+also verifies horizontal SVG connections and classifier-port ownership. A layout
+that does not render the designer registers no workflow capability.
+
 `pnpm --filter @nessie/admin test:e2e:workflow-designer` runs the pure fixture
 suite (`admin/e2e/workflow-designer/`, `NESSIE_WORKFLOW_DESIGNER_E2E_FIXTURE`
 for a preview build) over the real page and a stubbed API, at 1280, 768 and

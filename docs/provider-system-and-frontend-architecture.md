@@ -133,6 +133,13 @@ Optional later:
 
 These are app-wide concerns, not entity-specific concerns.
 
+`AuthSessionProvider` cancels and removes private queries and mutation state
+before admitting a replacement session. It retains only the exact public
+`authKeys.providers` query: sign-in can already be observing provider discovery
+while startup restoration or an expired cookie clears the previous session.
+Session identity, signed-in accounts and every other auth/team query still
+retire at that boundary; an `auth` prefix is never a public-cache exemption.
+
 Phase 1 rules:
 
 - `QueryProvider` means TanStack Query's `QueryClientProvider`

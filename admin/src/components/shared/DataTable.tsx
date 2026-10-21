@@ -134,12 +134,12 @@ const cellClass = 'px-4 py-3 align-middle text-sm text-[color:var(--tx)]'
 const compactCellClass = 'px-2 py-3 align-middle text-sm text-[color:var(--tx)]'
 
 /**
- * The trailing Open column's width in a fixed table: the 2rem chevron button
+ * The trailing Open column's width in a fixed table: the pointer-sized chevron button
  * and the cell's own 1rem of padding either side. Without one, a fixed table
  * gives it an equal share of what the other columns leave, like any column
  * with no width — half the row on a phone.
  */
-const ROW_ACTION_COLUMN_WIDTH = '4rem'
+const ROW_ACTION_COLUMN_WIDTH = 'calc(2rem + var(--table-row-open-target, 2rem))'
 
 const SortIndicator = ({ order }: { order: SortOrder }) => (
   <span aria-hidden="true" className="ml-1 text-[color:var(--tx3)]">
@@ -300,7 +300,7 @@ export const DataTable = <T,>({
                   <td className={`${cellClass} text-right`}>
                     {canOpen ? <button
                       aria-label={rowActionLabel(row)}
-                      className="inline-flex h-8 w-8 items-center justify-center rounded text-[color:var(--tx3)] hover:bg-[color:var(--main-hover)] hover:text-[color:var(--tx)]"
+                      className="admin-table-row-open inline-flex h-8 w-8 items-center justify-center rounded text-[color:var(--tx3)] hover:bg-[color:var(--main-hover)] hover:text-[color:var(--tx)]"
                       onClick={(event) => {
                         event.stopPropagation()
                         onRowClick(row)

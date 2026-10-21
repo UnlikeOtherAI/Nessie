@@ -1,4 +1,5 @@
 {
+  "documentBody": "Contenu du document",
   "agent": "agent",
   "addThumbsUpReaction": "Ajouter une réaction pouce levé",
   "thumbsUp": "Pouce levé",
@@ -64,6 +65,10 @@
   "uploadNewVersion": "Importer une nouvelle version",
   "openAsSpreadsheet": "Ouvrir comme tableur",
   "editTextFile": "Modifier le fichier texte",
+  "htmlPreview": "Aperçu HTML",
+  "editHtml": "Modifier le HTML",
+  "htmlLoadError": "Impossible de charger le fichier HTML. Téléchargez-le pour le consulter en entier.",
+  "htmlSaveError": "Impossible d’enregistrer le HTML.",
   "processWithTaskSet": "Traiter avec un ensemble de tâches",
   "moreFileActions": "Plus d’actions sur le fichier",
   "download": "Télécharger",

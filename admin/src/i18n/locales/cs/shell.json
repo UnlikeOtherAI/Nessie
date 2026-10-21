@@ -191,6 +191,7 @@
         "automationsDescription": "Spravujte plány, spouštěče, dávkové úlohy a pracovní postupy."
       },
       "items": {
+        "siteAgents": "Agenti webů",
         "agents": "Agenti",
         "apps": "Aplikace",
         "agentStore": "Obchod s agenty",

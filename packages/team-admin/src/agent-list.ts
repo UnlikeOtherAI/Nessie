@@ -87,6 +87,7 @@ export const buildAgentEntitlementWhere = (
     AND: [buildAgentVisibilityWhere({ organizationId, userId })],
     deletedAt: null,
     organizationId,
+    siteAgentInstallation: { is: null },
     OR: visibilityFilters,
   }
 }

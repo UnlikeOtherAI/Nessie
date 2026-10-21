@@ -130,7 +130,7 @@ export const SpacerBlock = ({ height }: { height: NewsletterSize }) => <div styl
 /** The email's own blocks: the drop zone the card holds, each of its children a block's wrapper. */
 const ROWS = '.nl-card > [data-puck-dropzone]'
 const ROW = `${ROWS} > *`
-const BAND = `${ROWS} > :has(> .nl-band)`
+const BAND = `${ROWS} > :has(> .nl-agent-block > .nl-band)`
 
 /**
  * The canvas's own stylesheet, inside its frame: the rich text's flow (the
@@ -147,10 +147,12 @@ html, body { margin: 0; }
 ${ROWS} { gap: 0; }
 ${ROW} { padding: ${M.blockGap}px ${M.cardPadding}px 0; }
 ${ROWS} > :first-child, ${BAND} + * { padding-top: ${M.cardPadding}px; }
-${ROWS} > :last-child, ${ROWS} > :has(+ :has(> .nl-band)) { padding-bottom: ${M.cardPadding}px; }
+${ROWS} > :last-child, ${ROWS} > :has(+ :has(> .nl-agent-block > .nl-band)) { padding-bottom: ${M.cardPadding}px; }
 ${BAND} { padding: 0; }
-${ROWS} > :first-child > .nl-band { border-top-left-radius: ${M.cardRadius}px; border-top-right-radius: ${M.cardRadius}px; }
-${ROWS} > :last-child > .nl-band {
+${ROWS} > :first-child > .nl-agent-block > .nl-band {
+  border-top-left-radius: ${M.cardRadius}px; border-top-right-radius: ${M.cardRadius}px;
+}
+${ROWS} > :last-child > .nl-agent-block > .nl-band {
   border-bottom-left-radius: ${M.cardRadius}px; border-bottom-right-radius: ${M.cardRadius}px;
 }
 .nl-text p, .nl-text ul, .nl-text ol, .nl-text blockquote { margin: 12px 0 0 0; }
@@ -169,7 +171,7 @@ ${ROWS} > :last-child > .nl-band {
 @media (max-width: ${M.width + 20}px) {
   ${ROW} { padding-left: ${M.cardPaddingPhone}px; padding-right: ${M.cardPaddingPhone}px; }
   ${ROWS} > :first-child, ${BAND} + * { padding-top: ${M.cardPaddingPhone}px; }
-  ${ROWS} > :last-child, ${ROWS} > :has(+ :has(> .nl-band)) { padding-bottom: ${M.cardPaddingPhone}px; }
+  ${ROWS} > :last-child, ${ROWS} > :has(+ :has(> .nl-agent-block > .nl-band)) { padding-bottom: ${M.cardPaddingPhone}px; }
   ${BAND} { padding: 0; }
   .nl-band { padding-left: ${M.cardPaddingPhone}px !important; padding-right: ${M.cardPaddingPhone}px !important; }
   .nl-columns { grid-template-columns: 1fr !important; gap: ${M.blockGap}px; }

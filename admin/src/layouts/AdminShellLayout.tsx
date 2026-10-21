@@ -75,6 +75,9 @@ import { teamsFromMe } from '../lib/teams';
 import { buildShellItems } from './admin-shell/shell-items';
 import { useRecentChannels } from './admin-shell/useRecentChannels';
 import { ShellStateProvider, type ShellState } from '../providers/ShellStateContext';
+import { SiteAgentHostProvider } from '../providers/SiteAgentHostProvider';
+import { SiteAgentFallbackRail } from '../components/shared/SiteAgentFallbackRail';
+import { SiteAgentGlobalRail } from '../components/shared/SiteAgentGlobalRail';
 export type { ShellActions } from './admin-shell/types';
 
 // A phone has room for one primary decision at a time. Its tab root therefore
@@ -122,7 +125,7 @@ export const AdminShellLayout = () => {
         {/* The shell owns the Admin menu, so it answers the shared page
             frame's questions about it (components/shared/AdminContentFrame). */}
         <AdminContentFrameProvider value={adminContentFrame}>
-          <AuthenticatedAdminShellLayout />
+          <SiteAgentHostProvider><AuthenticatedAdminShellLayout /></SiteAgentHostProvider>
         </AdminContentFrameProvider>
       </PhoneNavigationProvider>
     </LocalBackProvider>
@@ -369,6 +372,7 @@ const AuthenticatedAdminShellLayout = () => {
         <MessageNotificationBridge>
           <TransientMenuProvider>
             <ShellStateProvider value={shellState}>
+                <SiteAgentFallbackRail />
                 {nativeShell ? <NativeScreenBarMenu key={`${me?.user.id}:${me?.context.teamId}`} /> : null}
                 {nativePhoneApp ? <NativeTabMenu /> : null}
                 <SkipToContentLink />
@@ -396,11 +400,11 @@ const AuthenticatedAdminShellLayout = () => {
                       />
                     )}
 
-                    {shell.isKnowledgeRoute ? (
+                    <SiteAgentGlobalRail>{shell.isKnowledgeRoute ? (
                       <KnowledgeProvider>{contentRegion}</KnowledgeProvider>
                     ) : (
                       contentRegion
-                    )}
+                    )}</SiteAgentGlobalRail>
                   </div>
                 </div>
 

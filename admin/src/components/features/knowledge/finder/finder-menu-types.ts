@@ -25,6 +25,9 @@ export type FinderRowMenuProps = {
 }
 
 export type FinderBackgroundMenuProps = {
+  'aria-label'?: string
+  'data-nessie-site-agent-gestures'?: string
+  'data-nessie-site-agent-context-only'?: string
   onContextMenu: (event: ReactMouseEvent<HTMLElement>) => void
 }
 

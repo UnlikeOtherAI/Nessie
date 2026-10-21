@@ -18,6 +18,7 @@ import { ExecutorSetupPage } from './executor-setup'
 import { InstallationPage } from './installation'
 import { McpPage } from './mcp'
 import { PrivacyPage } from './privacy'
+import { SiteAgentsPage } from './site-agents'
 import { TermsPage } from './terms'
 
 /**
@@ -41,6 +42,14 @@ export type Page = {
 }
 
 export const pages: Page[] = [
+  {
+    Component: SiteAgentsPage,
+    group: 'why',
+    navLabel: 'Site agents',
+    path: '/site-agents',
+    summary: 'Connect a dedicated Nessie agent to each web product your team uses.',
+    title: 'Site Agent Toolbox',
+  },
   {
     Component: InstallationPage,
     group: 'resources',

@@ -179,6 +179,7 @@ const RateLimitRuleSchema = z.object({
 export const NessieConfigSchema = z.object({
   mode: NessieModeSchema,
   integrations: z.object({
+    siteAgentPilotInstallationId: z.string().uuid().optional(),
     deepCrmMcpUrl: DeepCrmMcpUrlSchema.default(DEFAULT_DEEPCRM_MCP_URL),
     // The one-line token OpenAI's plugin portal asks a publisher to serve at
     // `/.well-known/openai-apps-challenge`, proving it runs this MCP host.
