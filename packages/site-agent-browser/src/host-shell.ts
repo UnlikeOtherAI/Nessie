@@ -74,8 +74,18 @@ export const createSiteAgentShell = (document: Document, options: {
     remove: () => { owner.remove() },
     uncover: async <T>(work: () => Promise<T>): Promise<T> => {
       const previous = owner.style.visibility
+      const ownerHadFocus = document.activeElement === owner
+      const shadowFocus = shadow.activeElement as HTMLElement | null
       owner.style.visibility = 'hidden'
-      try { return await work() } finally { owner.style.visibility = previous }
+      try { return await work() } finally {
+        owner.style.visibility = previous
+        if (owner.isConnected && document.activeElement === document.body) {
+          if (shadowFocus?.isConnected && shadow.activeElement !== shadowFocus) {
+            shadowFocus.focus({ preventScroll: true })
+          }
+          else if (ownerHadFocus && document.activeElement !== owner) owner.focus({ preventScroll: true })
+        }
+      }
     },
   }
 }

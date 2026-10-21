@@ -21,6 +21,9 @@ test('outbound voice intent requires the current team binding and one paid reser
       const allocation = await f.prisma.smsAllocation.findFirstOrThrow({
         where: { numberId: f.number.id, endedAt: null },
       })
+      assert.equal((await f.prisma.smsNumber.findUniqueOrThrow({ where: { id: f.number.id } })).status, 'setup')
+      assert.equal((await f.prisma.commsEndpoint.findUniqueOrThrow({ where: { id: allocation.endpointId } })).status,
+        'read_only')
       await f.prisma.smsNumber.update({ where: { id: f.number.id },
         data: { voiceCapable: true, voiceAllowed: true } })
       const binding = await f.prisma.phoneVoiceBinding.create({ data: { allocationId: allocation.id,

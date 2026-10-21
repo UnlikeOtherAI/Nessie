@@ -1,7 +1,6 @@
 import { useOpenRoute } from '../../../../navigation/useOpenRoute'
 import { Fragment, useCallback, useEffect, useMemo, useReducer, useState } from 'react'
 import { useLocation } from 'react-router-dom'
-import type { KnowledgePageRecord } from '../../../../facades/knowledge/hooks'
 import {
   useKnowledgeRoot,
   useLatestPages,
@@ -44,7 +43,7 @@ import { useRememberFinderView } from './useFinderViewMemory'
 import { finderText } from './finder-text'
 import { FinderUploadInput, UploadLeaveGuard, useFinderUploads } from './UploadQueue'
 import { useFinderMenus } from './FinderContextMenus'
-import { useFinderArchive } from './useFinderArchive'
+import { useFinderPageOpening } from './useFinderPageOpening'
 import { MoveToDialog } from './MoveToDialog'
 import { useFinderMove } from './useFinderMove'
 import { useFinderToolbar } from './useFinderToolbar'
@@ -173,21 +172,11 @@ export const DocumentsFinder = ({
 
   // Where an opened document goes: the pane beside the browser, or — on the
   // desktop shell — a window of its own. A folder never reaches it.
-  const { archiveDialog, openArchive, openDocument, openFileOrDocument, openVirtualArchive } =
-    useFinderArchive(Boolean(knowledge.selectedSpace?.canWrite))
-
-  const openPageIn = useCallback(
-    (level: FinderFolderLevel, page: KnowledgePageRecord) => {
-      const prefix = pagePath.slice(0, level.depth)
-      if (page.kind === 'folder') {
-        browseTo([...prefix, page.id])
-        dispatch({ columnKey: `folder:${page.id}`, type: 'enterColumn' })
-        return
-      }
-      openFileOrDocument(page, () => knowledge.openPagePath([...prefix, page.id]))
-    },
-    [browseTo, knowledge, openFileOrDocument, pagePath],
-  )
+  const { archiveDialog, openArchive, openDocument, openFileOrDocument, openPageIn,
+    openVirtualArchive, unarchiveById } = useFinderPageOpening(
+      Boolean(knowledge.selectedSpace?.canWrite), knowledge.openPageDeepLink, dispatch,
+      { browseTo, openPagePath: knowledge.openPagePath, pagePath },
+    )
 
   // ── Spreadsheets ──────────────────────────────────────────────────────────
   // "New spreadsheet", "Import spreadsheet…" and "Open as spreadsheet" — the
@@ -264,7 +253,7 @@ export const DocumentsFinder = ({
 
   const menus = useFinderMenus({
     onConvertToSpreadsheet: spaceCanWrite ? spreadsheets.convert : undefined,
-    onOpenArchive: openArchive,
+    onOpenArchive: openArchive, onUnarchive: unarchiveById,
     onCreateRootFolder,
     onCreateSpreadsheet: spaceCanWrite ? spreadsheets.openCreate : undefined,
     onImportSpreadsheet: spaceCanWrite ? spreadsheets.openImport : undefined,
@@ -536,7 +525,7 @@ export const DocumentsFinder = ({
             <ColumnBrowserViewport
               activeColumn={displayedColumns.length - 1}
               columns={displayedColumns.map((column, index) => index === displayedColumns.length - 1
-                ? <Fragment key="archive-dialog">{column}{archiveDialog}</Fragment> : column)}
+                ? <Fragment key="finder-overlays">{column}{archiveDialog}{menus.dialogs}</Fragment> : column)}
               columnWidths={displayedColumnSlots.map(widthFor)}
               stageScope="knowledge"
             />
@@ -554,7 +543,7 @@ export const DocumentsFinder = ({
       />
       <UploadLeaveGuard queue={uploads.queue} />
       {spreadsheets.dialogs}
-      {menus.dialogs}
+      {treeView || view === 'list' ? menus.dialogs : null}
       {treeView || view === 'list' ? archiveDialog : null}
       {transfers.prompt}
     </div>

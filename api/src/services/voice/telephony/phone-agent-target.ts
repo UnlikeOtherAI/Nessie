@@ -12,7 +12,7 @@ export const assignRegisteredCallerAgent = async (
     || call.proofState !== 'registered_caller_id') return null
   const allocation = await prisma.smsAllocation.findFirst({ where: {
     id: call.allocationId, endedAt: null,
-    endpoint: { organizationId: call.organizationId, teamId: call.teamId, status: 'active' },
+    endpoint: { organizationId: call.organizationId, teamId: call.teamId },
   }, select: { personalOwnerSub: true } })
   if (!allocation) return null
   const ownerSubject = allocation.personalOwnerSub

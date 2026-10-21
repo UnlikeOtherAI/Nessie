@@ -9,6 +9,8 @@ import { mkdir, rm } from 'node:fs/promises'
 import { dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { chromium } from 'playwright-core'
+import { assertAdvertisedCoverage } from '../../../packages/site-agent-browser/e2e/capabilities/assert-advertised-coverage.mjs'
+import { inspectWithTransientRetry } from '../site-agent-clients/inspect.mjs'
 
 import { iCloudProvider } from './providers.mjs'
 import { attachmentSending } from './attachment-sending.mjs'
@@ -16,21 +18,63 @@ import { readStateFailure } from './read-state.mjs'
 import { mailReviewJourneys } from './review-journeys.mjs'
 import { mailBackJourneys } from './navigation-back.mjs'
 import { createMailFixtures } from './fixtures.mjs'
+import { pngOf } from '../comms/attachment-fixtures.mjs'
 import { agentCardMailDraft, agentCardMailCancel, clientsEmailApproval, chatDoorway, gmailPreviewDirectSend, gmailPreviewRevocation, narrowComposeDoorway } from './chat-draft-review.mjs'
 import { adminUrl, startAdmin, warmAdmin } from './servers.mjs'
 
 const here = dirname(fileURLToPath(import.meta.url))
 const reviewOnly = process.argv.includes('--review-only')
 const attachmentsOnly = process.argv.includes('--attachments-only')
-const screenshots = resolve(here, '..', '..', '..', 'e2e', 'screenshots',
-  reviewOnly ? 'connected-mail-review' : 'connected-mail')
+const screenshots = resolve(process.env.CONNECTED_MAIL_SHOTS_DIR
+  || resolve(here, '..', '..', '..', 'e2e', 'screenshots', reviewOnly ? 'connected-mail-review' : 'connected-mail'))
 const chromiumPath = process.env.CHROMIUM_PATH?.trim() || undefined
+const trackingPixel = pngOf(1, 1, [46, 94, 140])
 
 const assert = (condition, message) => {
   if (!condition) throw new Error(message)
 }
 
 const shot = (page, name) => page.screenshot({ path: resolve(screenshots, `${name}.png`), fullPage: true })
+const installSiteAgentFixture = async (page) => {
+  await page.addScriptTag({ type: 'module', url: '/e2e/site-agent-clients/bridge.ts' })
+  await page.waitForFunction(() => window.__siteAgentClientsFixture)
+}
+const inspectSiteAgent = async (page) => {
+  const installed = await page.evaluate(() => Boolean(window.__siteAgentClientsFixture)).catch(() => false)
+  if (!installed) {
+    await page.addScriptTag({ type: 'module', url: '/e2e/site-agent-clients/bridge.ts' })
+    await page.waitForFunction(() => window.__siteAgentClientsFixture)
+  }
+  return inspectWithTransientRetry(() => page.evaluate(() => window.__siteAgentClientsFixture.inspectWithInventory()))
+}
+const assertSiteAgentCoverage = async (page, label, expected) => {
+  await inspectSiteAgent(page)
+  await page.waitForFunction((target) => {
+    const controls = window.__siteAgentClientsFixture.coverageInventory().supported
+    return target
+      ? controls.some((control) => (!target.role || control.role === target.role)
+        && control.name === target.name && (!target.operation || control.operations.includes(target.operation)))
+      : controls.length > 0
+  }, expected ?? null, { timeout: 25_000 })
+  const { snapshot, inventory } = await inspectSiteAgent(page)
+  const coverage = await assertAdvertisedCoverage(page, snapshot, label, () => inventory)
+  return { snapshot, coverage }
+}
+const siteAgentClick = async (page, name) => {
+  const snapshot = (await assertSiteAgentCoverage(page, `before click ${name}`, { role: 'button', name })).snapshot
+  const control = snapshot.value.controls.find((item) => item.role === 'button' && item.name === name)
+  assert(control?.ref, `No live WebMCP ref for ${name}`)
+  const result = await page.evaluate((ref) => window.__siteAgentClientsFixture.tools.execute('page_click', { ref }), control.ref)
+  assert(result.status === 'dispatched', `WebMCP click failed for ${name}: ${JSON.stringify(result)}`)
+}
+const siteAgentFill = async (page, name, value) => {
+  const snapshot = (await assertSiteAgentCoverage(page, `before fill ${name}`, { name, operation: 'fill' })).snapshot
+  const control = snapshot.value.controls.find((item) => item.name === name && item.operations?.includes('fill'))
+  assert(control?.ref, `No live WebMCP fill ref for ${name}`)
+  const result = await page.evaluate(({ ref, value }) => window.__siteAgentClientsFixture.tools.execute('page_fill',
+    { fields: [{ ref, value }] }), { ref: control.ref, value })
+  assert(result.status === 'dispatched', `WebMCP fill failed for ${name}: ${JSON.stringify(result)}`)
+}
 
 const newPage = async (browser, fixture, { height, name, width }) => {
   const context = await browser.newContext({
@@ -55,9 +99,11 @@ const newPage = async (browser, fixture, { height, name, width }) => {
     window.WebSocket = QuietWebSocket
   })
   await context.route('**/api/**', (route, request) => fixture.respond(route, request))
-  await context.route('https://tracker.example/**', (route) => route.fulfill({
-    body: 'fixture-image', contentType: 'image/png', status: 200,
-  }))
+  const trackerRequests = []
+  await context.route('https://tracker.example/**', (route) => {
+    trackerRequests.push(route.request().url())
+    return route.fulfill({ body: trackingPixel, contentType: 'image/png', status: 200 })
+  })
   const page = await context.newPage()
   page.setDefaultTimeout(20_000)
   // Keep selector failures fast; a navigation gets longer. The dev server's
@@ -68,7 +114,7 @@ const newPage = async (browser, fixture, { height, name, width }) => {
   page.on('console', (message) => {
     if (message.type() === 'error') errors.push(`console: ${message.text()} (${message.location().url})`)
   })
-  return { close: () => context.close(), errors, page }
+  return { close: () => context.close(), errors, page, trackerRequests }
 }
 
 const expectNoErrors = (errors, fixture) => {
@@ -101,17 +147,20 @@ const fillCompose = async (page, subject) => {
 
 const desktopMail = async ({ browser, fixture }) => {
   const target = await newPage(browser, fixture, { height: 800, name: 'desktop', width: 1280 })
-  const { page } = target
+  const { page, trackerRequests } = target
   try {
     await page.goto(`${adminUrl}/mail`)
     await page.getByRole('heading', { name: 'Mailboxes' }).waitFor({ timeout: 60_000 })
+    await installSiteAgentFixture(page)
+    await assertSiteAgentCoverage(page, 'mailbox-account-list')
     const main = page.locator('#admin-shell-main')
     await main.getByText('Alex work').waitFor()
     await shot(page, 'desktop-account-chooser')
 
     // Connect a mailbox asks which kind first, then hands over to that flow.
-    await main.getByRole('button', { name: 'Connect a mailbox' }).click()
+    await siteAgentClick(page, 'Connect a mailbox')
     const chooser = page.getByRole('dialog', { name: 'Connect a mailbox' })
+    await assertSiteAgentCoverage(page, 'mailbox-provider-picker')
     await chooser.getByRole('button', { name: /Gmail/ }).click()
     await page.getByRole('dialog', { name: 'Connect Gmail' }).getByRole('button', { name: 'Grant all permissions' }).waitFor()
     await shot(page, 'desktop-connect-gmail')
@@ -135,6 +184,7 @@ const desktopMail = async ({ browser, fixture }) => {
 
     await main.getByRole('link', { name: /Alex work/ }).click()
     await page.getByRole('listbox', { name: 'Mail conversations' }).waitFor()
+    await assertSiteAgentCoverage(page, 'mailbox-thread-list')
     await page.getByText('Launch checklist').first().waitFor()
     assert(await page.getByText('Select an email to read it.').count() === 1, 'a loaded list did not invite a choice')
     const first = page.locator('#mailbox-thread-thread-1')
@@ -182,25 +232,39 @@ const desktopMail = async ({ browser, fixture }) => {
     await page.waitForFunction(() => document.querySelector('#mailbox-thread-thread-2')?.getAttribute('aria-selected') === 'true')
     const readBefore = fixture.calls.filter((call) => call.method === 'POST'
       && call.pathname.endsWith('/threads/thread-1/read')).length
-    const humanRead = page.waitForResponse((response) => response.request().method() === 'POST'
-      && new URL(response.url()).pathname.endsWith('/threads/thread-1/read'))
+    assert(readBefore === 1, `the earlier phone open must have marked thread 1 read exactly once: ${readBefore}`)
     await page.locator('#mailbox-thread-thread-1').click()
-    await humanRead
     await page.getByText('Remote images are blocked so the sender cannot tell you opened this.').waitFor()
-    assert(await page.locator('.email-body img').getAttribute('data-blocked-src') === 'https://tracker.example/pixel.png', 'remote image was not held behind the sanitizer affordance')
+    const emailBody = page.frameLocator('.email-html-frame').locator('#nessie-email-content')
+    assert(await emailBody.locator('img').getAttribute('data-blocked-src') === 'https://tracker.example/pixel.png',
+      'remote image was not held behind the sanitizer affordance')
+    assert(trackerRequests.length === 0, 'opening the email fetched remote tracking content without consent')
     await page.getByRole('button', { name: 'Load images' }).click()
-    assert(await page.locator('.email-body img').getAttribute('src') === 'https://tracker.example/pixel.png', 'remote image did not reveal after explicit consent')
+    await page.waitForFunction(() => {
+      const image = document.querySelector('.email-html-frame')?.contentDocument
+        ?.querySelector('#nessie-email-content img')
+      return image?.getAttribute('src') === 'https://tracker.example/pixel.png'
+        && image.complete && image.naturalWidth > 0
+    })
+    assert(await emailBody.locator('img').getAttribute('src') === 'https://tracker.example/pixel.png',
+      'remote image did not reveal after explicit consent')
+    assert(trackerRequests.length === 1 && trackerRequests[0] === 'https://tracker.example/pixel.png',
+      `explicit consent should fetch only the displayed remote image: ${JSON.stringify(trackerRequests)}`)
     const readCalls = fixture.calls.filter((call) => call.method === 'POST' && call.pathname.endsWith('/threads/thread-1/read'))
-    assert(readCalls.length === readBefore + 1, `human email open must mark provider read once: ${JSON.stringify(readCalls)}`)
-    assert(JSON.parse(readCalls[0].postData).messageIds.join(',') === 'message-1', 'human open marked messages not displayed')
+    assert(readCalls.length === readBefore, `reopening already-read mail must not mark it read again: ${JSON.stringify(readCalls)}`)
+    assert(JSON.parse(readCalls[0].postData).messageIds.join(',') === 'message-1',
+      'the earlier human open marked messages not displayed')
     await shot(page, 'desktop-thread-reader')
 
     await page.getByRole('button', { name: 'Reply' }).click()
     await page.getByRole('heading', { name: 'Compose email' }).waitFor()
+    await assertSiteAgentCoverage(page, 'connected-mail-reply-compose')
     const from = page.getByRole('textbox', { name: 'From', exact: true })
     assert(await from.isDisabled(), 'From must be pinned by the account')
     assert(await from.inputValue() === 'alex@example.com', 'From must display the selected account')
-    await fillCompose(page, 'Re: Launch checklist')
+    await siteAgentFill(page, 'To', 'casey@acme.example')
+    await siteAgentFill(page, 'Subject', 'Re: Launch checklist')
+    await siteAgentFill(page, 'Message', 'Thanks — I will take this from here.')
     await page.getByRole('button', { name: 'Send email' }).click()
     await page.getByTestId('connected-mail-sent').waitFor()
     await page.getByText('Your email is queued to send.').waitFor()

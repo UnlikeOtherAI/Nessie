@@ -1,5 +1,6 @@
 import { auditDenial } from './tool-authorization-audit.js'
 import { resolveHostedEmailSend, prepareHostedEmailApproval } from './hosted-email-send.js'
+import { runToolConfinement } from './run-tool-confinement.js'
 import { RequestedHostedEmailArgsSchema } from
   '../../control/agent-email/external-reply.js'
 import {
@@ -19,10 +20,7 @@ import { maybeAuthorizeDisclosureShare } from './disclosure-share-authorization.
 import { runBrowserWriteTarget } from '../browser-cloud/browser-session-target.js'
 import { blocksPrivateConversationWrite } from './private-conversation-write-gate.js'
 import { BROWSER_GRANT_REVOKED_MESSAGE, browserGrantRevoked } from './browser-grant-gate.js'
-import { privateTicketToolTargetAllowed, ticketWorkStandingRefusal } from './ticket-work-standing-gate.js'
-import { clientsReplyRunRefusal } from './clients-reply-setup.js'
-import { internalEventRunRefusal } from './internal-event-run-setup.js'
-import { emailReplyReadRefusal } from './email-trigger-reply-confinement.js'
+import { privateTicketToolTargetAllowed } from './ticket-work-standing-gate.js'
 import type { PrismaClient } from '@prisma/client'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 import { authorizeToolCall } from '../tool-policy.js'
@@ -116,35 +114,13 @@ export const authorizeToolExecution = async (
     }) }
   }
 
-  const emailScopeRefusal = await emailReplyReadRefusal(prisma, context.emailTriggerReply, toolName, args)
-  if (emailScopeRefusal) {
-    await auditDenial(emitAudit, toolActorContext, context, toolName, { source: 'email_reply_scope' },
-      'tool_not_allowed')
-    return { decision: 'deny', result: toolDeniedResult(toolName, {}, {
-      message: emailScopeRefusal, reason: 'tool_not_granted',
-    }) }
-  }
-
-  // Existing scoped wake restrictions apply before grants, consent and approvals.
-  const standingRefusal = ticketWorkStandingRefusal({
-    args, context, executorToolNames: auth.executorToolNames, toolName,
-  })
-  const clientsRefusal = standingRefusal ? null
-    : clientsReplyRunRefusal(toolName, baseActorContext, context.websiteChatAnswerSpaceIds != null)
-  const eventRefusal = (standingRefusal ?? clientsRefusal) === null
-    ? internalEventRunRefusal(toolName, baseActorContext)
-    : null
-  const confinedRefusal = standingRefusal ?? clientsRefusal ?? eventRefusal
-  if (confinedRefusal) {
-    const reason = standingRefusal
-      ? 'ticket_work_standing' as const
-      : clientsRefusal ? 'clients_reply_confined' as const : 'internal_event_confined' as const
-    await auditDenial(emitAudit, toolActorContext, context, toolName, {
-      source: standingRefusal
-        ? 'ticket_work_standing_gate'
-        : clientsRefusal ? 'clients_reply_gate' : 'internal_event_gate',
-    }, reason)
-    return { decision: 'deny', result: toolDeniedResult(toolName, args, { message: confinedRefusal, reason }) }
+  const confinement = await runToolConfinement(prisma, { context, actorContext: baseActorContext,
+    executorToolNames: auth.executorToolNames, toolName, args })
+  if (confinement) {
+    await auditDenial(emitAudit, toolActorContext, context, toolName,
+      { source: confinement.source }, confinement.reason)
+    return { decision: 'deny', result: toolDeniedResult(toolName,
+      confinement.source === 'email_reply_scope' ? {} : args, confinement) }
   }
 
   // Intrinsic procedural feedback uses no requester-owned capability and must

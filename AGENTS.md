@@ -283,7 +283,7 @@ focused gates and restricted-reply boundaries follow [Reply all](docs/testing/ma
 
 ## Architecture
 
-The Site agent script and Help/Chat pilot, selected-team inference billing, current-page WebMCP index and versioned reviewed procedures follow [Site Agent Toolbox](docs/site-agent-toolbox.md); shared control adapters and local function checks follow [capability verification](docs/testing/site-agent-capabilities.md), and the manual-only [live driver](docs/testing/site-agent-live.md) proves real sign-in and teaching; commercial subscription activation remains separate.
+The Site agent script and Help/Chat pilot, selected-team inference billing, current-page WebMCP index, single-event field fill and explicit focused-field blur, ephemeral page screenshots and versioned reviewed procedures follow [Site Agent Toolbox](docs/site-agent-toolbox.md); shared control adapters and local function checks follow [capability verification](docs/testing/site-agent-capabilities.md), and the manual-only [live driver](docs/testing/site-agent-live.md) proves real sign-in and teaching; commercial subscription activation remains separate.
 
 **The codebase.**
 
@@ -939,3 +939,9 @@ before writing code here.
 Exact agent-authored message scheduling and its always-available agent tools
 follow [personal-assistant tools](docs/standards/personal-assistant-tools.md#exact-scheduled-messages-for-every-agent);
 verify with the focused `test:scheduled-messages` Turbo gate.
+
+Telephone protocol-2 media admission, prepaid grant references, signed stream
+recovery and current acceptance gaps follow
+[agent telephone voice](docs/plans/2026-10-20-agent-telephone-voice.md#protocol-2-telephone-runtime-implementation-not-live-acceptance).
+
+Telephone transfer, participant-scoped output history and the focused database concurrency gate follow [telephone lifecycle](docs/testing/telephone-lifecycle.md).

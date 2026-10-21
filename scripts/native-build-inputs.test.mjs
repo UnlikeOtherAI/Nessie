@@ -1,8 +1,26 @@
 import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
 
 import { filterNativeInputs, nativeConfigurationChanged, nativeLockfileChanged } from './native-build-inputs.mjs';
+
+test('server/admin Site Agent contracts never select native packaging or releases', () => {
+  for (const platform of ['linux', 'windows']) for (const release of [false, true]) {
+    assert.deepEqual(filterNativeInputs(['packages/schemas/src/site-agent-routes.ts',
+      'packages/schemas/src/site-agent-chat.ts',
+      'packages/schemas/src/executor.ts'], () => null, () => null, platform, release),
+    ['packages/schemas/src/executor.ts']);
+  }
+  const root = new URL('../', import.meta.url);
+  const files = execFileSync('git', ['ls-files', '--', 'desktop', 'executor', 'packages/executor-console',
+    'packages/db', 'packages/runtime', 'packages/local-inference-host'], { cwd: root, encoding: 'utf8' })
+    .split(/\r?\n/).filter(file => /\.(?:[cm]?js|tsx?)$/.test(file)
+      && !/(?:^|\/)(?:test|tests|e2e)\/|\.test\./.test(file));
+  for (const file of files) assert.doesNotMatch(readFileSync(new URL(file, root), 'utf8'),
+    /\b(?:SITE_AGENT_[A-Z_]+|[A-Za-z]*SiteAgent[A-Za-z]*)\b|['"][^'"]*site-agent-(?:routes|chat)(?:\.[jt]s)?['"]/,
+    `${file}: a native consumer requires removing the Site Agent contract scope exclusion`);
+});
 
 const lock = `lockfileVersion: '9.0'
 settings:

@@ -83,6 +83,10 @@ import type { CommsSmsRuntime } from './routes/comms/sms-runtime.js'
 import { registerSmsAdministrationRoutes } from './routes/sms-administration.js'
 import { registerCommsSmsWebhookRoutes } from './routes/comms-sms-webhooks.js'
 import { registerPhoneCallWebhookRoutes } from './routes/phone-call-webhooks.js'
+import { registerPhoneCallRoutes } from './routes/phone-calls.js'
+import type { TelephoneModel } from './services/voice/telephony/phone-paid-admission.js'
+import { resolveTelephoneModel as resolveSavedTelephoneModel } from
+  './services/voice/telephony/telephone-model-choice.js'
 import { registerPhoneMediaRoute } from './routes/phone-media.js'
 import { registerTelephoneProfileRoutes } from './routes/telephone-profile.js'
 import { registerCommsMetaWebhookRoutes } from './routes/comms-meta-webhooks.js'
@@ -199,7 +203,8 @@ import {
 } from './services/dashboard-runtime.js'
 
 export const registerApiRoutes = (
-  app: FastifyInstance, deps: RouteDeps, overrides: { smsRuntime?: CommsSmsRuntime | null } = {},
+  app: FastifyInstance, deps: RouteDeps, overrides: { smsRuntime?: CommsSmsRuntime | null
+    resolveTelephoneModel?: (agentId: string) => Promise<TelephoneModel | null> } = {},
 ): void => {
   // Dashboard HTTP and dashboard secret-card presses need the same namespaced
   // credential store. Construct it once so both routes preserve the exact same
@@ -287,7 +292,10 @@ export const registerApiRoutes = (
     warn: (message) => app.log.warn(message) })
   registerSmsAdministrationRoutes(app, deps, commsSms)
   registerCommsSmsWebhookRoutes(app, deps, commsSms)
-  registerPhoneCallWebhookRoutes(app, deps, commsSms)
+  const resolveTelephoneModel = overrides.resolveTelephoneModel
+    ?? ((agentId: string) => resolveSavedTelephoneModel(deps.prisma, agentId))
+  registerPhoneCallRoutes(app, deps, commsSms, resolveTelephoneModel)
+  registerPhoneCallWebhookRoutes(app, deps, commsSms, null, resolveTelephoneModel)
   registerPhoneMediaRoute(app, deps, commsSms)
   registerTelephoneProfileRoutes(app, deps, commsSms)
   registerCustomerCommsEndpointRoutes(app, deps)

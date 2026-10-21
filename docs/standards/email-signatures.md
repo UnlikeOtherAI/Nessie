@@ -50,36 +50,114 @@ address. The signature previews apply the same empty-name rule as the sender.
   `EMAIL` is always the sending address.
 - The message leaves as `appendEmailSignature`: a `-- ` delimiter line in the
   text part and the body as escaped HTML beside the signature, sent as
-  `multipart/alternative` (inside `multipart/mixed` with attachments).
+  `multipart/alternative` — wrapped in `multipart/related` when the signature
+  shows inline pictures, and inside `multipart/mixed` with attachments.
 
-## Pictures are public by an explicit act
+## Pictures: inline when small, a public object when big, the API mirror otherwise
 
 A template's pictures are `/api/attachments/<id>` uploads, which a recipient's
 mail app cannot open. Saving the template publishes each picture it shows — an
 image of this organisation that the saving admin can open — under
 `GET /api/email-signature/images/:imageId`, served without a session through
 the `FileService`; a picture the saved template no longer shows is unpublished
-in the same transaction. The renderer rewrites each picture to that address on
-`NESSIE_API_PUBLIC_URL`, and leaves out a picture that was never published.
+in the same transaction. The renderer leaves out a picture that was never
+published, and sends each published one in one of three tiers:
+
+1. **Inline** — a picture of at most `SIGNATURE_INLINE_IMAGE_MAX_BYTES`
+   (512 KB), while the email's inline pictures stay within
+   `SIGNATURE_INLINE_TOTAL_MAX_BYTES` (1 MB), spent in template order. The HTML
+   shows it as `<img src="cid:sig-<attachmentId>@nessie">` and the renderer
+   lists it in `inlineImages` (`cid`, `attachmentId`, `mime`, `sizeBytes`;
+   `SignatureInlineImageSchema`). The bytes travel as an inline part of a
+   `multipart/related` that wraps the `multipart/alternative` (inside
+   `multipart/mixed` when there are files), built by `buildOutboundMime`. Never
+   a `data:` URI: Gmail strips those. This tier is unchanged by the next two.
+2. **Public object** — any other picture, when the deployment sets
+   `NESSIE_STORAGE_PUBLIC_ASSET_URL` (`storage.publicAssetUrl`) and the picture
+   has a public copy (`EmailSignatureImage.publicKey`), links
+   `<publicAssetUrl>/public/email-signature/<organizationId>/<attachmentId>.<ext>`
+   (`png`, `jpg`, `gif`, `webp`; `signaturePublicObjectKey`), read straight
+   from the object store and never through the API. The store opens the
+   bucket's `public/` prefix to anonymous GET and nothing else; the edge setup
+   is in [configuration](../deployment/configuration.md#public-signature-pictures).
+3. **API mirror** — otherwise the picture links its public address on
+   `NESSIE_API_PUBLIC_URL`, as before. The mirror route stays in place either
+   way: it is the admin preview's path, and the fallback for a picture saved
+   before public copies were turned on.
+
+The constants and key builder live beside the renderer in
+`packages/team-admin/src/email-signature.ts`; the renderer reads
+`NESSIE_STORAGE_PUBLIC_ASSET_URL` from the environment like
+`NESSIE_API_PUBLIC_URL`, and `resolveEmailSignature` takes `publicAssetUrl` to
+override it.
+
+### Public copy lifecycle
+
+`PUT /api/email-signature/template`, when `storage.publicAssetUrl` is set
+(`packages/team-admin/src/email-signature-admin.ts`):
+
+- **Before the save**, every picture the template shows is copied to its key
+  with `FileService.publishPublicObject` — all of them, not only those over the
+  inline limit, because a small picture still goes out as a link once an
+  email's inline budget is spent. A copy that fails refuses the save with
+  `SIGNATURE_IMAGE_PUBLISH_FAILED` (507 when the storage quota refused it, 502
+  otherwise, `details.unavailable` naming the pictures); the copies that call
+  made that no picture held before are removed again, so the template, its
+  published set and the store stay as they were. Re-publishing a key overwrites
+  the same object.
+- **The save** records each picture's key on its `EmailSignatureImage` row in
+  the same transaction that publishes the set. A kept picture saved while the
+  variable is unset keeps the key it had.
+- **After it commits**, every key that was held before and no published picture
+  holds now is removed with `FileService.unpublishPublicObject`. A removal that
+  fails is logged and the save stands: the object is only an unreferenced
+  copy.
+
+A public copy is a second object and is accounted like one: `store.public` and
+`delete.public` usage events at organisation scope, settled per key so
+publishing or unpublishing twice never counts a byte twice, and quota-gated.
+`FileService` refuses any key that is not under `public/` or does not name the
+organisation as a whole path segment.
+
+A published picture's attachment cannot be discarded as a pending upload
+(`DELETE /api/attachments/:id` answers 404 while an `EmailSignatureImage` row
+names it), so neither the mirror nor a public copy loses its bytes underneath
+the template. An organisation's deletion cascades its rows away without
+removing its public copies; they stay readable until an operator removes
+`public/email-signature/<organizationId>/`.
 
 ## Snapshot once, where the body is fixed
 
 The signature is appended exactly once, at the point the send fixes its body,
-so a preview, a fingerprint and a retry all carry the same bytes:
+so a preview, a fingerprint and a retry all carry the same bytes. Attachments
+are immutable, so for an inline picture what is fixed is the mapping
+cid → attachment (`inlineImages`), never its bytes: the HTML with its `cid:`
+references is the fixed body, and `loadSignatureInlineImages` reads the bytes
+through the `FileService` when the MIME is built. It refuses the send — never
+leaves a broken `cid:` — when a picture is no longer this organisation's,
+changed type or size, or is not in the HTML.
 
 - **Hosted agent mail** — when the draft is frozen (`resolveHostedEmailSend`,
   `parkExternalEmailDraft`): the signed text and HTML are part of the frozen
   arguments the approver reads and the argument hash covers, and the queued
-  `EmailMessage` stores both. A template edit after the freeze changes nothing.
+  `EmailMessage` stores both. The frozen arguments' `inlineImages` ride on the
+  queued row's `sendContext` (`signatureInlineImages`), which the replay check
+  and `assertExternalReplyDelivery` compare with the approval; dispatch reads
+  the bytes. A template edit after the freeze changes nothing. The approval
+  draft shows the HTML it already has; a `cid:` picture may render there as a
+  placeholder.
 - **Connected SMTP** — by each caller before `dispatchMailboxSendAction`
   fingerprints the body: a person's `/mail` send (`includeSignature` overrides
   the mailbox switch for that one email), the agent `mailbox_send` tool and the
-  automatic email-trigger reply (the mailbox's agent identity).
+  automatic email-trigger reply (the mailbox's agent identity). The fingerprint
+  covers the HTML and the cid map; `dispatchMailboxSendAction` reads the
+  pictures through `ConnectedMailDeps.files` before it claims the action, so a
+  picture that cannot be read refuses the send while it is still `ready`.
 - **Clients email replies** — in `sendCommsMailboxReply`, before
   `claimCommsReply` stores the body; a replay matches the stored signed body
   (`isStoredBodyOf`).
 - **Gmail** — at draft creation (`composeDraftForUser`), never at dispatch.
-  Gmail drafts carry the plain-text signature only: Nessie edits and sends
+  Gmail drafts carry the plain-text signature only, so no pictures: Nessie edits and sends
   Gmail drafts as plain text, and refuses to send a draft that has an HTML
   part.
 

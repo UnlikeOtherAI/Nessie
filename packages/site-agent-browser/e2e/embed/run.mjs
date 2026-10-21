@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
 import { createServer } from 'node:http'
+import { runScreenshotJourney } from './screenshot-journey.mjs'
 import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import { dirname, isAbsolute, relative, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -22,12 +23,18 @@ const refusedId = 'ed27bdf7-f66b-44e3-bd8b-cf3d4a8a3818'
 let hostOrigin = ''
 let frameOrigin = ''
 let bootstraps = 0
+let captureResourceRequests = 0
 const frameServer = await createViteServer({ configFile: false, root, appType: 'custom',
   server: { host: '127.0.0.1', port: 0, strictPort: false, hmr: false }, logLevel: 'error' })
 frameServer.middlewares.use((request, response, next) => {
   const url = new URL(request.url, 'http://fixture.test')
   if (url.pathname === '/api/site-agent/script.js') {
     response.setHeader('content-type', 'text/javascript'); response.end(script); return
+  }
+  if (url.pathname === '/taint.png') {
+    response.setHeader('content-type', 'image/png')
+    response.end(Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/Wl8AAAAASUVORK5CYII=', 'base64'))
+    return
   }
   if (url.pathname.endsWith('/bootstrap')) {
     bootstraps += 1
@@ -45,8 +52,9 @@ frameServer.middlewares.use((request, response, next) => {
     response.setHeader('content-type', 'text/html')
     response.setHeader('content-security-policy', `frame-ancestors ${hostOrigin}`)
     response.end('<!doctype html><html lang="en"><title>Protected fixture</title>'
-      + '<body style="font:16px system-ui;padding:24px"><h1>Nessie test frame</h1>'
+      + '<body style="font:16px system-ui;padding:24px;background:rgb(220,0,200)"><h1>Nessie test frame</h1>'
       + '<p>This synthetic sign-in verifies the page bridge only.</p><button id="authenticate">Continue test sign-in</button>'
+      + '<textarea id="chat-draft" data-nessie-site-agent-ignore aria-label="Unsent chat draft"></textarea>'
       + '<p id="state">Waiting for test sign-in</p><script type="module" src="/e2e/embed/frame.ts"></script></body></html>')
     return
   }
@@ -58,6 +66,12 @@ frameServer.middlewares.use((request, response, next) => {
 await frameServer.listen()
 frameOrigin = `http://127.0.0.1:${frameServer.httpServer.address().port}`
 const hostServer = createServer((request, response) => {
+  if (request.url.startsWith('/capture-resource.png')) {
+    captureResourceRequests += 1
+    response.setHeader('content-type', 'image/png')
+    response.end(Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/Wl8AAAAASUVORK5CYII=', 'base64'))
+    return
+  }
   if (request.url.startsWith('/head')) {
     response.setHeader('content-type', 'text/html')
     response.write(`<!doctype html><html lang="en"><head><title>Head script fixture</title>
@@ -73,7 +87,7 @@ const hostServer = createServer((request, response) => {
   }
   const refused = request.url.includes('refused')
   response.setHeader('content-type', 'text/html')
-  response.end(`<!doctype html><html lang="en"><title>External product fixture</title><body>
+    response.end(`<!doctype html><html lang="en"><title>External product fixture</title><body style="font:16px system-ui;padding:24px">
     <h1>External product</h1><p>Work with the controls on this page.</p>
     <button id="counter" onclick="this.dataset.count=String(Number(this.dataset.count||0)+1)">Press counter</button>
     <label>Queue<select><option value="inbox">Inbox</option><option value="later">Later</option><option hidden>Hidden option secret</option>
@@ -165,8 +179,10 @@ try {
     await page.keyboard.press('Tab')
     await frame.waitForFunction(() => document.activeElement?.id === 'authenticate')
     await page.keyboard.press('Enter')
-    await frame.waitForFunction(() => window.__embedFixture.connected)
+    await frame.waitForFunction(() => window.__embedFixture?.connected === true)
     assert.equal(await page.evaluate(() => window.NessieSiteAgent.ready), true)
+    await frame.locator('#chat-draft').fill('Unsent draft stays in the existing frame')
+    await frame.locator('#chat-draft').focus()
     await page.evaluate(() => window.scrollTo(0, 1200))
     const snapshot = await frame.evaluate(async () => {
       const f = window.__embedFixture; f.last = await f.transport.inspect(); return f.last
@@ -176,6 +192,8 @@ try {
       'PRIVATE_PAGE_SENTINEL', 'Hidden option secret', 'Private option secret', 'HOST_URL_SENTINEL']) {
       assert.ok(!JSON.stringify(snapshot).includes(forbidden), forbidden)
     }
+    await runScreenshotJourney({ page, frame, width, evidence, frameOrigin,
+      getCaptureResourceRequests: () => captureResourceRequests })
     await page.evaluate(() => {
       const cover = document.createElement('div'); cover.id = 'cover'
       cover.style.cssText = 'position:fixed;inset:0;z-index:2147483640;background:#fff8'
@@ -310,8 +328,26 @@ try {
     })
     await page.evaluate(() => window.NessieSiteAgent.open())
     frame = await reopened
-    await frame.getByRole('button', { name: 'Continue test sign-in' }).click()
-    await frame.waitForFunction(() => window.__embedFixture.connected)
+    try {
+      await frame.getByRole('button', { name: 'Continue test sign-in' }).click({ timeout: 5_000 })
+    } catch (error) {
+      const owner = await page.locator('[data-nessie-embed-host]').evaluate(async (element) => {
+        const agent = window.NessieSiteAgent
+        const frame = agent?.frame
+        const rect = element.getBoundingClientRect()
+        return { ready: agent ? await agent.ready : null, frameConnected: frame?.isConnected,
+          frameSrc: frame?.getAttribute('src'), ownerVisibility: getComputedStyle(element).visibility,
+          ownerDisplay: getComputedStyle(element).display, ownerWidth: rect.width, ownerHeight: rect.height }
+      }).catch(() => null)
+      const frames = await Promise.all(page.frames().map(async (candidate, index) => ({
+        index, isReturnedFrame: candidate === frame, url: candidate.url(), detached: candidate.isDetached(),
+        document: await candidate.evaluate(() => ({ readyState: document.readyState, title: document.title,
+          signInButtonPresent: Boolean(document.querySelector('#authenticate')) })).catch(() => null),
+      })))
+      throw new Error(`Reopened frame sign-in control did not become clickable: ${JSON.stringify({ owner, frames })};`
+        + ` ${String(error).slice(0, 400)}`)
+    }
+    await frame.waitForFunction(() => window.__embedFixture?.connected === true)
     await frame.evaluate(async () => {
       const f = window.__embedFixture; f.last = await f.transport.inspect()
       const target = f.last.value.controls.find((item) => item.name === 'Press counter')

@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import { resolve } from 'node:path'
+import { isAbsolute, relative, resolve } from 'node:path'
 
 import { ADMIN_URL, REPO_ROOT } from '../navigation/lib/config.mjs'
 
@@ -10,7 +10,16 @@ import { ADMIN_URL, REPO_ROOT } from '../navigation/lib/config.mjs'
  * picture when the page body scrolls, since the body, not the window, scrolls.
  */
 
-export const SCREENSHOTS = resolve(REPO_ROOT, 'e2e/screenshots/agent-setup')
+const requestedScreenshots = process.env.AGENT_SETUP_SCREENSHOTS
+if (requestedScreenshots) {
+  const inside = relative(REPO_ROOT, resolve(requestedScreenshots))
+  if (!inside || (!inside.startsWith('..') && !isAbsolute(inside))) {
+    throw new Error('Agent setup screenshots must live outside the worktree.')
+  }
+}
+export const SCREENSHOTS = resolve(
+  requestedScreenshots ?? resolve(REPO_ROOT, 'e2e/screenshots/agent-setup'),
+)
 // A cold Vite transforms the fixture's whole module graph on first load.
 const FIRST_LOAD_MS = 180_000
 export const SETTLE_MS = 60_000

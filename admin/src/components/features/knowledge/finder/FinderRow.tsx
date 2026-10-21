@@ -1,6 +1,7 @@
 import type { LucideIcon } from 'lucide-react'
 import { KNOWLEDGE_ICONS, KnowledgeGlyph } from '../knowledge-icons'
 import type { KeyboardEvent, MouseEvent, ReactNode, Ref, HTMLAttributes } from 'react'
+import { useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { KnowledgeIndexingState } from '@nessie/schemas'
 import { isDesktopApp } from '../../../../lib/desktop'
@@ -273,6 +274,7 @@ export const FinderRow = ({
   const { t } = useTranslation('knowledgeFinder')
   const transferring = Boolean(transfer)
   const opensOn = openGesture ?? finderRowOpenGesture(kind, isDesktopApp())
+  const lastPointerType = useRef<string | null>(null)
   // `KnowledgePageRecord.status` also defaults to draft for uploaded files.
   // Only pages with a publish workflow can truthfully say “Draft”.
   const draftBadge = status === 'draft' && (kind === 'document' || kind === 'spreadsheet') ? (
@@ -334,13 +336,20 @@ export const FinderRow = ({
       gridCells={gridCells}
       gridTemplate={gridTemplate}
       leading={leadingNode}
+      interaction={{ onPointerDown: (event) => {
+        lastPointerType.current = event.pointerType
+        prewarm?.onPointerDown?.(event)
+        gestures?.onPointerDown?.(event)
+      } }}
       onClick={(event) => {
         if (disabled) return
         if (onSelect) onSelect(event)
         // Every click selects; which click *opens* is the row's gesture. What
         // a click must never do is open while a selection is being extended,
         // or open the same thing twice within one double-click.
-        if (onOpen && finderClickOpens(event, opensOn, navigator.maxTouchPoints > 0)) onOpen()
+        const touch = lastPointerType.current === 'touch'
+        lastPointerType.current = null
+        if (onOpen && finderClickOpens(event, opensOn, touch)) onOpen()
       }}
       gestures={gestures}
       onKeyDown={(event) => {

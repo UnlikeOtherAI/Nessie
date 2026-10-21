@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
-import { createEvent, type FetchLike } from '../src/calendar/client.js'
+import { createEvent, queryFreeBusy, type FetchLike } from '../src/calendar/client.js'
 
 test('creates an event with Google Meet and preserves the returned schedule', async () => {
   let request: { body?: string; headers?: Record<string, string>; url: string } | undefined
@@ -63,4 +63,25 @@ test('creates an event with Google Meet and preserves the returned schedule', as
     status: 'confirmed',
     title: 'Prospect discovery call',
   })
+})
+
+
+test('free/busy refuses missing, failed and malformed calendar evidence instead of reporting free time', async () => {
+  for (const body of [{}, { calendars: { owner: { errors: [{ reason: 'notFound' }] } } },
+    { calendars: { owner: { busy: [{ start: 'bad', end: 'bad' }] } } }]) {
+    const fetchImpl: FetchLike = async () => ({ ok: true, status: 200, json: async () => body, text: async () => '' })
+    await assert.rejects(queryFreeBusy(fetchImpl, 'fixture-token', {
+      timeMin: '2026-10-22T10:00:00Z', timeMax: '2026-10-22T11:00:00Z', emails: ['owner'],
+    }), /CALENDAR_AVAILABILITY_UNAVAILABLE/)
+  }
+})
+
+test('free/busy accepts a confirmed empty calendar and ignores unrequested calendars', async () => {
+  const fetchImpl: FetchLike = async () => ({ ok: true, status: 200,
+    json: async () => ({ calendars: { owner: { busy: [] }, private: { busy: [
+      { start: '2026-10-22T10:00:00Z', end: '2026-10-22T11:00:00Z' },
+    ] } } }), text: async () => '' })
+  assert.deepEqual(await queryFreeBusy(fetchImpl, 'fixture-token', {
+    timeMin: '2026-10-22T10:00:00Z', timeMax: '2026-10-22T11:00:00Z', emails: ['owner'],
+  }), [])
 })

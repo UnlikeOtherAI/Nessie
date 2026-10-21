@@ -1,7 +1,33 @@
 # Agent voice and Twilio telephone calls
 
-Status: implementation in progress; no live-call verification.
+Status: OpenAI telephone runtime, guest scheduling, transfer and private agent
+speech history implemented; no live-call verification. Gemini and Inception
+telephone transports remain unavailable until Ledger provides bounded paid
+contracts for their audio paths.
 Audit date: 20 October 2026. Repository base: `4eec58f582c71ffee866029eec1af1d459bc459d`.
+
+21 October update: Agent Settings now has a separate telephone model and voice
+selector backed by authenticated Ledger discovery. The selection is stored in
+`agent_telephone_voice`; a new agent uses OpenAI `gpt-realtime-2.1` with the
+`marin` voice until a different admitted choice is saved. Discovery exposes
+Gemini and Inception as unavailable, and the UI cannot select them. The paid
+runtime below independently enforces entitlement before starting media.
+Organisation admins may choose the system Personal Assistant's telephone
+model and voice. Its shared agent configuration applies to that assistant
+throughout the organisation; ordinary agent edit controls remain read-only.
+The selected-team number detail is the Calls doorway. Its list shows the
+number's current and past call states, and managers can enter a domestic
+destination once a call responder is selected. A call request uses one
+idempotency key; after an uncertain response, the UI tells the manager to
+check the list before trying again. An active call has hang-up and domestic
+transfer controls. Participants can read saved agent speech where entitled;
+it does not claim caller transcription or verified audio playback.
+
+## Foundation checkpoint (20–21 October, before protocol 2 wiring)
+
+The disconnected-runtime statements in this checkpoint describe the original
+foundation. The current implementation and remaining gaps are recorded under
+[Protocol 2 telephone runtime](#protocol-2-telephone-runtime-implementation-not-live-acceptance).
 
 Implemented foundations on the integration branch: independent Twilio voice
 capability parsing in number inventory, a claim-before-effect voice tool receipt,
@@ -122,8 +148,8 @@ answer retries and claims one Twilio stream under a database lock. It refuses
 unpaid calls, missing agent/model snapshots and expired caller admissions.
 The fixed public media WebSocket endpoint validates Twilio's upgrade signature;
 its bounded, serial frame handler claims the lease before opening a model.
-No paid provider backend is connected, so the endpoint refuses connections and
-the answer webhook does not issue stream TwiML yet.
+The OpenAI Realtime backend is connected in the Protocol 2 implementation below;
+production still refuses paid calls until its UOA Voice admission gate is configured.
 New number setup offers voice-capable inventory, but starts each purchased
 number on Texts only. Older API purchase callers that omit the voice choice
 also remain SMS-only. The number's call selector changes the stored voice
@@ -134,6 +160,9 @@ allocation. A billing reservation and an
 explicit call request remain required before any outbound dial.
 The setup and enable actions now confirm Twilio's low-risk permission for that
 number's country, updating only that country when needed and reading it back.
+Twilio's BulkCountryUpdates endpoint requires string values for all three risk
+flags; the update enables low-risk calls and explicitly leaves both high-risk
+classes off.
 Outbound dispatch reads it again before dialing.
 Legacy numbers start with voice permission off. This permission is a stored
 customer choice, not proof that Twilio voice routing, account dialing permission,
@@ -160,9 +189,9 @@ thread. No phone-number purchase, live call or provider mutation was performed
 for this plan. A 20 October 2026 read-only Twilio `IncomingPhoneNumbers` query
 from the deployed API account confirmed that the existing UK number ending 4949
 has `capabilities.voice=true` and `capabilities.sms=true`; its `voice_url` is
-unset in both US1 and IE1 reads. A separate read-only Twilio Dialing Permissions read returned
-`low_risk_numbers_enabled=false` for GB; outbound UK calling is currently
-disabled at the account level. No geo permission was changed. These reads do
+unset in both US1 and IE1 reads. On 21 October 2026 the installed account's
+GB low-risk dialing permission was enabled through Twilio's global Voice API,
+then read back as true; both high-risk classes remained disabled. These reads do
 not prove Ledger entitlement, UOA telephone billing, or a functioning call.
 
 The browser voice path now resolves the caller's display name through the
@@ -339,6 +368,10 @@ with that disclosure version, persist each signed start/stop event before
 sending it to UOA, and retry identical evidence after an uncertain response.
 The operator compares the fixed-rate totals with Twilio's account invoice;
 the invoice difference does not silently change a customer's settled charge.
+Every deterministic TwiML prompt pins Twilio Basic TTS (`woman`, `en-US`),
+which Twilio documents as free, so account-wide TTS defaults cannot add an
+unreserved character charge. The conversational voice still comes from Ledger's
+selected model and is billed by its reported tokens.
 Missing stop evidence retains the hold for reconciliation. Calls cannot be
 enabled in production until the tariff, cutoff and real-call evidence are ready.
 Twilio does not list a separate charge for switching a voice-capable number's
@@ -652,6 +685,99 @@ live-call claim is made by this document.
 ### Personal SMS runtime boundary
 
 The [private SMS runtime](../testing/personal-sms-runtime.md) provides isolated
-text turns and UOA-funded private dispatch. Public availability, owner-confirmed
-scheduling and the full PA tool context remain open acceptance work; basic SMS
-replies must not be presented as completion of those requirements.
+text turns and UOA-funded private dispatch. Owner SMS now queues the canonical
+PA runtime. Guest free/busy uses a times-only Google read; scheduling queues a
+separate owner review whose only effect is the exact approved calendar creation.
+Database approval/resumption, rendered private history and live delivery remain
+acceptance gates. Phone-factor eligibility is rechecked through shared UOA admission. Basic or unit
+fixture replies must not be presented as proof of those requirements.
+
+### Protocol 2 telephone runtime (implementation, not live acceptance)
+
+The API now has a server-owned PCMU bridge for Ledger's persistent OpenAI
+session contract. Acoustic energy detects turns; utterances, transport queues
+and PSTN playback are bounded. Twilio mark acknowledgements provide the played
+cursor for interruption, rather than treating sent audio as heard audio. The
+bridge waits for Ledger's durable response receipt before committing a new turn.
+No caller transcription is claimed: Ledger's separately paid ASR stage is absent.
+
+Selecting a call responder prepares scoped UOA Voice grants through the live
+human billing actor, retaining their references in `SmsOperation` records with
+kind `voice_grant`. Call admission requires current allocation, number revision,
+agent, direction, UOA billing origin, entitled model/voice and a quote containing
+the fixed streaming tariff. A `voice_call` operation freezes the dispatch
+fingerprint and reservation. The call freezes provider/model/voice separately.
+Neither operation kind changes SMS billing or delivery. Signed stream start/stop
+evidence is saved before UOA submission and replayed by the bounded API recovery
+loop. A disconnected stream without its signed stop retains financial uncertainty.
+
+Selected-team members can list their own recent calls at
+`GET /api/voice/telephone/calls`. Managers can additionally see current
+shared-number calls without another person's private history. Managers can
+explicitly request a domestic outbound call with `POST` to that path using
+`numberId`, `to` and a UUID `idempotencyKey`. Provider country lookup, live number
+permission, entitled Ledger discovery and UOA prepaid admission precede the
+one-shot Twilio dispatch. An uncertain dispatch is never automatically redialed.
+The inbound registered caller path can issue a single-use media lease only after
+its paid admission. Call duration is bounded to at most four minutes and the
+remaining caller admission lifetime. Provider-enforced cutoff and UOA tariff
+configuration remain prerequisites enforced by the upstream paid contract.
+
+An admitted owner or team member can seed their own recent private conversation
+with the selected agent and request older messages through the same disclosure
+reader as the browser call. Public web search is available to verified callers;
+each call rechecks the live grant and UOA caller admission. Personal guests and
+outbound recipients receive no private history or PA instructions. This does
+not create a browser session or permit private mutation tools. Personal guests
+can check bounded free/busy and request an owner-approved booking. Caller
+transcription is unavailable. Human transfer uses a separately reserved leg.
+The routes use the saved agent telephone-model resolver.
+Verification did not change a live VoiceUrl, request a paid provider session,
+or place an external telephone call. Deployed acceptance remains pending.
+
+The runtime now applies Twilio's documented `TimeLimit` Call update to the exact
+in-progress leg before opening Ledger. The regional mutation validates the
+account, CallSid, From, To and active status, without changing TwiML or SMS
+routing. The [Call resource reference](https://www.twilio.com/docs/voice/api/call-resource)
+documents this update parameter. A real-call cutoff observation is still required
+before configuring UOA's cutoff evidence as verified.
+
+Outbound PA calls resolve the personal owner's existing selected-team PA home,
+just as inbound routing does. Only that signed-in UOA owner may originate a call
+from a personally assigned number; the remote recipient still receives no owner
+identity or private tools. Shared-agent dispatch fences the live voice binding;
+PA dispatch fences the personal owner and absence of a specialist binding.
+Invalid international destinations return `VOICE_DOMESTIC_ONLY` (400), and an
+idempotency key bound to another call returns `VOICE_CALL_KEY_REUSED` (409).
+
+Runtime verification on Maxis (21 October 2026): frozen offline install, Prisma
+generation, scoped ESLint and the changed team-admin build passed. The API
+telephone command passed all 46 tests, including seven protocol 2 bridge tests.
+The Turbo provider gate passed ten unit tests and failed its required database
+case because no exclusive pgvector database was available; no database coverage
+is claimed. API typecheck reached the changed code without errors there but
+failed in worker context modules because the cached private `@deep/agent` package
+has no generated declarations. The full API Turbo gate stops at that same
+worker build prerequisite; the 46-test result above is the direct package run,
+not a green Turbo gate. These checks do not establish real Twilio cutoff,
+UOA reservation concurrency, paid Ledger egress or invoice reconciliation.
+
+### Human transfer and generated text history
+
+The [lifecycle implementation](../testing/telephone-lifecycle.md) adds separately
+reserved domestic human transfer within the original call deadline and durable
+provider-authored assistant text. History is participant-scoped, including for
+team managers. Caller ASR and human-leg recording remain absent; generated text
+is not presented as a complete transcript or verified playback. The number's
+Calls view exposes the history and transfer controls.
+
+### Personal guest calendar tools
+
+The telephone runtime now reuses the SMS guest calendar/owner-review services
+through team-admin. Verified personal guests can request bounded free/busy or
+queue an exact appointment for owner approval. The caller receives no private
+calendar details or review transcript. Public search retains its Ledger tool
+billing; audio and tool-result continuations retain prepaid voice metering.
+Owner review uses ordinary owner inference. The existing PA Conversations list
+and approval card own review; persisted approval and live provider proof remain
+acceptance gates. See [personal transport verification](../testing/personal-sms-runtime.md#personal-telephone-guests).

@@ -15,6 +15,7 @@ import { createHash } from 'node:crypto'
 import { z } from 'zod'
 import { EmailAttachmentIdsSchema } from '@nessie/schemas'
 import { loadRunEmailAttachments } from './email-attachments.js'
+import { fileServiceFor } from '../file-service.js'
 import { resolveWorkerAtRestKeyRing } from '../../at-rest-key-ring.js'
 
 import type { BuiltinToolRuntimeContext, ToolExecutionResult } from '../tool-types.js'
@@ -252,9 +253,10 @@ export const runMailboxSendTool = async (
       to: args.to,
     },
     html: signed.html,
+    inlineImages: signed.inlineImages,
     organizationId: context.channel.organizationId,
     ownerUserId: actionOwnerUserId,
-  }, { encryptionSecret: encryptionSecret() }))
+  }, { encryptionSecret: encryptionSecret(), files: fileServiceFor(context.prisma) }))
 
   const recipients = [...args.to, ...(args.cc ?? []), ...(args.bcc ?? [])]
   return {

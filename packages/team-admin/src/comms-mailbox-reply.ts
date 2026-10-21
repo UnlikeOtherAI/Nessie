@@ -148,7 +148,7 @@ const sendCommsMailboxMessage = async (
       clientRequestId: input.idempotencyKey, connection, organizationId: input.organizationId, ownerUserId,
       mail: { idempotencyKey: input.idempotencyKey, to: [stream.customerAddress], subject: stream.subject || stream.conversations[0]?.conversation.topic || '',
         body: signed.text, ...(replyingTo?.rfcMessageId ? { inReplyTo: replyingTo.rfcMessageId } : {}) },
-      html: signed.html,
+      html: signed.html, inlineImages: signed.inlineImages,
       commsDispatch: { conversationId: input.conversationId, streamId: input.streamId,
         ...(input.replyCoverage ? { replyCoverage: input.replyCoverage } : {}),
         sendFenceRevision: input.expectedSendFenceRevision, author: input.author,

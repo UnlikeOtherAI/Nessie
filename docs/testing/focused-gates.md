@@ -41,6 +41,16 @@ The combined frame journey includes workbook, newsletter and message-action
 cases; standalone commands isolate failures without recompiling unrelated flows.
 The schema package's ordinary test covers publication-context protocol bounds.
 
+The SDK's local-only `test:e2e:embed` also checks the `page_screenshot` tool
+through the actual built drop-in script and MessageChannel at 1280 and 390 px.
+Inspect its returned JPEG artifacts as well as the pixel assertions: covered
+business content must remain visible without the assistant or private fields.
+The frame journey checks the human-visible preview and metadata-only model
+request. Screenshot bytes must never enter procedure publication contexts.
+The manual [button census](site-agent-live-button-census.md) independently
+compares visible actions with native WebMCP refs. Unvisited templates, truncated
+views and blocked requests remain partial results, never a whole-app pass.
+
 The manual live driver uses the actual LoginPage one-off grant, installation form,
 paid Help/Chat turns and explicit reviewed save. See [live verification](site-agent-live.md)
 for its loopback-only intake and external, content-free receipts. Its focused intake
@@ -86,6 +96,14 @@ not prove cryptographic signing. They keep
 full private grounding context separate from the publication target, require a
 fresh review after rewriting, and enforce normalized probabilities and the
 unchanged 0.99 boundary. Their provider responses remain scripted.
+The member-billing wire regression additionally composes the real identity signer,
+ModelClient and DecisionModelClient: a distinct ordinary member's chat preserves
+their selected team rather than the installation owner's scope, while authorised
+teaching signs both Jev requests and the separate rewrite. It verifies actual
+RS256 headers at the outgoing HTTP boundaries and matching usage sinks, and
+refuses member publication before any review call. UOA and provider responses
+remain synthetic; this does not test UOA's responsible billing-account resolution
+or prove a customer debit.
 Content-free phase diagnostics are covered by the same API gate: initial versus
 changed-rewrite final verdict, threshold/choice-consistency booleans, observer
 failure isolation, composed normalized wire responses and the actual Fastify
@@ -325,6 +343,11 @@ original UOA credential is unavailable.
 
 Customer-answer recovery and ordinary restart context fences share the API/worker
 `test:clients-questions` gate in [support verification](clients-questions.md).
+Saved replies have a standalone local headless gate,
+`pnpm --filter @nessie/admin test:e2e:comms-saved-replies`, for desktop WebMCP
+list/create/import/picker/save-as edit and fixture readback plus the phone
+directory layout. It uses the shared Comms API fixture and real admin components;
+all writes are intercepted and no message is sent.
 
 - Website chat — the contract's own tests run in `@nessie/schemas` `test` (`src/__tests__/website-chat.test.ts`), the widget's in `@nessie/website-chat` `test` (its look under a strict Content-Security-Policy is the local `pnpm --filter @nessie/website-chat check:csp`, headless Chromium, never CI), and the admin page's headless journey is `test:e2e:website-chat` on `@nessie/admin`; see [browser suites](browser-suites.md) and [the plan](../plans/2026-10-16-website-chat/overview.md#verification-built-here). The server's admin routes, the `web` endpoint record, a person's reply to a visitor and `GET /api/widget/v1/chat.js` are `test:website-chat-admin` on `@nessie/api` (Turbo, with a migrated `DATABASE_URL` and `TZ=UTC`); the Support template's prompt and policy are in `@nessie/team-admin` `test` (`test/website-chat-support-template.test.ts`). The public routes and intake have the Postgres gate `test:website-chat-public` on `@nessie/api` (export `DATABASE_URL`); it also checks primary-locale greeting translation, shared cache hits, source-generation invalidation, disabled policy, retries and publisher revocation. [api.md → Tests](../plans/2026-10-16-website-chat/api.md#tests) lists the full coverage.
 - Website chat CRM capture — `DATABASE_URL=… TZ=UTC pnpm exec turbo run test:website-chat-crm --filter=@nessie/worker` on a migrated database: the worker job against real rows with a fake DeepCRM that records every call and whom it was signed as ([the plan](../plans/2026-10-16-website-chat/api.md#the-crm-capture-built)). It proves no live DeepCRM or HubSpot write.

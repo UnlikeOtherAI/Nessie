@@ -15,7 +15,7 @@ export const admitIncomingPhoneCall = async (prisma: PrismaClient, raw: {
   const input = TwilioIncomingPhone.parse(raw.fields)
   if (input.AccountSid !== raw.accountSid) return null
   const number = await prisma.smsNumber.findFirst({ where: {
-    accountSid: raw.accountSid, number: input.To, status: 'active',
+    accountSid: raw.accountSid, number: input.To, status: { in: ['setup', 'active'] },
     voiceCapable: true, voiceAllowed: true, providerSid: { not: null },
   }, select: { id: true } })
   if (!number) return null
@@ -23,15 +23,14 @@ export const admitIncomingPhoneCall = async (prisma: PrismaClient, raw: {
     await lockSmsNumber(tx, number.id)
     const current = await tx.smsNumber.findFirst({ where: {
       id: number.id, accountSid: raw.accountSid, number: input.To,
-      status: 'active', voiceCapable: true, voiceAllowed: true,
+      status: { in: ['setup', 'active'] }, voiceCapable: true, voiceAllowed: true,
       providerSid: { not: null },
     }, select: { organizationId: true, allocations: { where: { endedAt: null },
-      select: { id: true, endpoint: { select: { teamId: true, status: true } },
+      select: { id: true, endpoint: { select: { teamId: true } },
         voiceBinding: { select: { agentId: true, revision: true,
           inboundEnabled: true } } } } } })
     const allocation = current?.allocations[0]
-    if (!current || current.allocations.length !== 1 || !allocation
-      || allocation.endpoint.status !== 'active') return null
+    if (!current || current.allocations.length !== 1 || !allocation) return null
     const existing = await tx.phoneCall.findUnique({ where: { providerCallSid: input.CallSid } })
     if (existing) return existing.accountSid === input.AccountSid
       && existing.organizationId === current.organizationId

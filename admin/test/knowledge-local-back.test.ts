@@ -44,7 +44,7 @@ test('knowledge stages and the history dialog own Back through navigation primit
   assert.doesNotMatch(team, /useLocalBack/)
   assert.match(team, /<KnowledgeHistoryDialog/)
   const history = readSource('../src/components/features/knowledge/KnowledgeHistoryDialog.tsx')
-  assert.match(history, /<Dialog[\s\S]*title=\{t\('versionHistory'\)\}/)
+  assert.match(history, /<Dialog[\s\S]*onClose=\{closeHistory\}/)
   // The document stage is inactive on split/desktop layouts. Mounting the
   // dialog there hid it despite the History action updating navigation state.
   assert.match(team, /const historyInDocumentStage = stacked && documentOpen/)

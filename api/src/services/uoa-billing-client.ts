@@ -1,3 +1,4 @@
+import { loadTelephoneRoutingSettings } from '@nessie/team-admin'
 import {
   createPrivateKey,
   randomUUID,
@@ -219,13 +220,9 @@ const loadBillingSettings = (
 
 /** Service-to-service telephone routing has no signed-in user actor. */
 export const loadUoaTelephoneServiceSettings = (env: NodeJS.ProcessEnv = process.env) => {
-  const settings = loadBillingSettings(env)
-  const appKey = envValue(env, 'UOA_SMS_CUSTOMER_LIFECYCLE_APP_KEY_NESSIE')
-  if (!appKey || !/^uoa_app_[A-Za-z0-9_-]{16,}$/.test(appKey)) {
-    throw new UoaBillingError('UOA_BILLING_UNCONFIGURED',
-      'A Nessie customer lifecycle app key is required for telephone routing.', 503)
+  try { return loadTelephoneRoutingSettings(env) } catch {
+    throw new UoaBillingError('UOA_BILLING_UNCONFIGURED', 'Telephone routing service is not configured.', 503)
   }
-  return { ...settings, appKey }
 }
 
 const mapTeamError = (error: BillingTeamError): never => {

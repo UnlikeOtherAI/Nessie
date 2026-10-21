@@ -409,6 +409,9 @@ importers:
       tldts:
         specifier: ^7.4.11
         version: 7.4.11
+      ws:
+        specifier: 8.22.0
+        version: 8.22.0
       xlsx:
         specifier: https://cdn.sheetjs.com/xlsx-0.20.3/xlsx-0.20.3.tgz
         version: https://cdn.sheetjs.com/xlsx-0.20.3/xlsx-0.20.3.tgz
@@ -428,6 +431,9 @@ importers:
       '@types/pngjs':
         specifier: 6.0.5
         version: 6.0.5
+      '@types/ws':
+        specifier: 8.18.2
+        version: 8.18.2
       esbuild:
         specifier: ^0.27.7
         version: 0.27.7

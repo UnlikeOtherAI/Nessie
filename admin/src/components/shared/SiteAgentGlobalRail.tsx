@@ -14,6 +14,8 @@ const ZERO = () => 0
  * Persistent shared rail: its authenticated iframe never leaves this one portal,
  * including when pages contribute different help or the viewport changes.
  * The existing overlay owner supplies narrow-screen Back, focus and dismissal.
+ * On wide layouts the same layer stays live as a non-trapping popover, so it
+ * can rise above a dialog without turning the docked rail into a modal.
  */
 export const SiteAgentGlobalRail = ({ children }: { children: ReactNode }) => {
   const drawer = useSiteAgentDrawer()
@@ -31,8 +33,10 @@ export const SiteAgentGlobalRail = ({ children }: { children: ReactNode }) => {
     if (page) page.close()
     else drawer?.closeFallback()
   }
-  const overlay = useOverlay({ id: 'site-agent-global-rail', kind: 'sheet', side: 'right',
-    label: t('helpRail.hide'), open: open && !wide, motionReady: !wide, onClose: close })
+  const overlay = useOverlay({ id: 'site-agent-global-rail', kind: wide ? 'popover' : 'sheet', side: 'right',
+    // Help can be opened from a dialog's own ScreenHeader. Keep the same
+    // shared panel above that dialog so its doorway never opens behind it.
+    ownerKind: 'modal', label: t('helpRail.hide'), open, motionReady: !wide, onClose: close })
   useLayoutEffect(() => {
     const element = anchor.current
     if (!element) return

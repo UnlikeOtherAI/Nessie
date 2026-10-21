@@ -57,6 +57,7 @@ production settings:
 | Storage endpoint | `NESSIE_STORAGE_ENDPOINT`, `NESSIE_STORAGE_REGION`, `NESSIE_STORAGE_FORCE_PATH_STYLE` | `http://nessie-minio:9000`, `us-east-1`, `true` (path-style is required for MinIO) |
 | Storage bucket/creds | `NESSIE_STORAGE_BUCKET`, `NESSIE_STORAGE_ACCESS_KEY_ID`, `NESSIE_STORAGE_SECRET_ACCESS_KEY` | bucket defaults to `nessie`; the key id/secret double as the MinIO root user/password (host `.env`) |
 | Max upload size | `NESSIE_MAX_UPLOAD_BYTES` | default `5368709120` (5 GiB); also pins the API multipart limit |
+| Public signature pictures | `NESSIE_STORAGE_PUBLIC_ASSET_URL` | **Unset by default.** The base URL at which the bucket's anonymously readable `public/` prefix is served, path-style and including the bucket — e.g. `https://assets.nessie.works/nessie`. Set, saving the email-signature template copies its pictures to `public/email-signature/<org>/<attachment>.<ext>` and emails link pictures too big to ride inline there instead of the API mirror. Requires the edge setup in "Public signature pictures" below; unset, everything stays on the API exactly as before |
 | Signed-URL downloads | `NESSIE_STORAGE_PUBLIC_ENDPOINT`, `NESSIE_STORAGE_SIGNED_DOWNLOAD_MIN_BYTES` | **Unset on this deployment, deliberately.** Set the first and a download over the second (default 8 MiB) is answered as a `302` to a short-lived signed URL instead of being piped through the API, which is what otherwise pins a multi-GiB transfer to one instance. It is the store's address *as a browser sees it* and is not derived from `NESSIE_STORAGE_ENDPOINT`: MinIO here is `nessie-minio:9000` on a private Docker network with no ingress, so a signed URL naming it would be unreachable. Setting it also asserts the address answers with an `Access-Control-Allow-Origin` covering the admin origin, because the admin follows the redirect from `fetch()`. Unset, every download is proxied exactly as before |
 | Run backstop caps | `NESSIE_RUN_BACKSTOP_MAX_TOKENS`, `NESSIE_RUN_BACKSTOP_MAX_TOOL_CALLS`, `NESSIE_RUN_BACKSTOP_MAX_ITERATIONS`, `NESSIE_RUN_BACKSTOP_MAX_WALLCLOCK_MS`, `NESSIE_RUN_BACKSTOP_MAX_COST_CENTS` | optional positive finite integers; unset dimensions are uncapped by default for ordinary, goal and ticket work. Explicit deployment and agent limits both apply (the tighter value wins). Malformed configured values fail closed. Existing captured roots retain their original limits; stops at configured caps remain graceful |
 | Work idle limit | `NESSIE_WORK_IDLE_LIMIT_MS` | optional positive whole milliseconds; default 1800000 (thirty minutes). A tool call without its own deadline, a streamed model call or a local model's generation ends only after this long with no sign of life, and every sign restarts it. Set it higher for a deployment whose work is slower; there is no lower default. Malformed values fail closed |
@@ -192,8 +193,10 @@ with an unversioned generic inbound URL.
 Telephone call-progress callbacks use the same configured Twilio account and
 public API origin at `/api/voice/telephone/status?callId=<call UUID>`. The API
 validates Twilio's signature and account, then records only an existing call's
-sequenced status. This receipt is not yet configured on a Voice number or call
-request; telephone admission, media and voice billing remain disabled.
+sequenced status. The selected team's Calls responder configures the number's
+VoiceUrl separately from its SMS webhook. Outbound requests attach the status
+callback to the admitted call. Calling also requires a live UOA Voice grant,
+reservation and Ledger audio entitlement; an SMS number alone does not enable it.
 
 Only documented SMS-capable mobile inventory is supported. Live regulatory
 requirements and same-business legal addresses/evidence govern acquisition.
@@ -430,6 +433,69 @@ screen ("Storage cap (GB)") alongside spend caps, and current usage shows in the
 knowledge-base header. `MinIO` data lives in the `nessie_miniodata` volume — back
 it up alongside `nessie_pgdata`.
 
+### Public signature pictures
+
+Email-signature pictures over the inline limit
+([email signatures](../standards/email-signatures.md)) can be served straight
+from MinIO instead of through the API. Off by default; turning it on takes
+three steps, in this order:
+
+1. **Bucket policy — in the repo.** `nessie-minio-setup` runs
+   `mc anonymous set download "local/<bucket>/public"` on every deploy:
+   anonymous GET on the `public/` prefix only, nothing else in the bucket.
+   Only `FileService.publishPublicObject` writes there. `nessie-minio` also
+   joins the `edge` network (alias `nessie-minio`) so Caddy can reach it.
+2. **Edge — on the host.** Add a DNS record and a Caddy site block. DNS
+   (Cloudflare, `nessie.works` zone): `A assets` → `178.105.82.46`, DNS only
+   (grey cloud), like the other product hosts. Caddy
+   (`/srv/infra/caddy/Caddyfile`, backed up, `caddy validate`, then
+   `caddy reload`):
+
+   ```caddyfile
+   assets.nessie.works {
+   	tls force_automate {
+   		key_type p256
+   	}
+   	@public_read {
+   		method GET HEAD
+   		path /nessie/public/*
+   	}
+   	handle @public_read {
+   		reverse_proxy nessie-minio:9000 {
+   			header_up Host nessie-minio:9000
+   			header_down -Server
+   			header_down -X-Amz-Request-Id
+   			header_down -X-Amz-Id-2
+   		}
+   		header X-Content-Type-Options nosniff
+   	}
+   	handle {
+   		respond "Not found" 404
+   	}
+   }
+   ```
+
+   Replace `nessie` in the path if `NESSIE_STORAGE_BUCKET` differs. The
+   `tls force_automate { key_type p256 }` stanza is required because
+   `*.nessie.works` covers this label too
+   ([team hosts](../standards/team-hosts.md)); `assets` is already in
+   `PRODUCT_RESERVED_LABELS`, and it also belongs in UOA's `reserved_labels`
+   and in `infrastructure/edge/tenant-hosts-probe.sh`'s host list before the
+   edge's Caddy next moves. Only GET and HEAD under `/<bucket>/public/` reach
+   MinIO; listing the bucket, any other key, and every write answer 404 at the
+   edge. Check it: a published picture's URL answers `200` with its image type,
+   `https://assets.nessie.works/nessie/` and
+   `https://assets.nessie.works/nessie/<org>/<any key>` answer `404`.
+3. **Variable.** Set `NESSIE_STORAGE_PUBLIC_ASSET_URL=https://assets.nessie.works/nessie`
+   in the host `.env` (Compose passes it to the API and the worker) and
+   redeploy. Existing templates keep linking the API mirror until an admin
+   saves the signature once, which publishes its pictures.
+
+Public copies are stored bytes: each writes a `store.public` usage event and
+its removal a `delete.public` one, at organisation scope, quota-gated like any
+upload. Unsetting the variable again sends emails back to the API mirror;
+copies already made stay until the template drops their pictures.
+
 ### Agent email (Amazon SES)
 
 Hosted agent mailboxes give each agent its own address (`support@nessie.works`).
@@ -621,7 +687,6 @@ Only confirmed countries belong in `NESSIE_SMS_DESTINATION_EVIDENCE` (JSON):
   "region": "ie1",
   "source": "twilio-console-and-country-guidelines",
   "observedAt": "<UTC timestamp of actual inspection>",
-  "expiresAt": "<UTC expiry chosen from the underlying evidence>",
   "routes": [{ "senderCountry": "<confirmed sender ISO country code>",
     "destinationCountries": ["<confirmed destination ISO country code>"] }]
 }
@@ -630,11 +695,13 @@ Only confirmed countries belong in `NESSIE_SMS_DESTINATION_EVIDENCE` (JSON):
 This example deliberately contains no usable evidence. Never replace the
 placeholders with assumed entitlement. Record the Console/account and country
 source evidence in the operator's private deployment record. Install the JSON in
-both API and worker environments and redeploy. Reinspect and renew before expiry;
-remove evidence and redeploy immediately when changing provider permissions or
-learning that a route is unavailable. Each destination check verifies account,
-region, observation/expiry time, exact sender/destination country pair and current provider service
-membership. Missing, future-dated, expired or malformed evidence refuses sending
+both API and worker environments and redeploy. A calendar deadline must not disable
+a standing customer number. Older JSON may contain `expiresAt`, which is ignored.
+Review Twilio Monitor Events for SMS geographic-permission changes and remove affected
+routes promptly when permissions change or a route becomes unavailable. Twilio rejects
+sends to disabled destinations. Each destination check verifies account, region,
+observation time, exact sender/destination country pair and current provider service
+membership. Missing, future-dated or malformed evidence refuses sending
 and destination enablement. The number's operator-managed destination allowlist remains the narrower
 permission layer; customers request international texts through support. This is a bounded operator attestation, not continuous automatic
 monitoring of Console permissions or a carrier-delivery guarantee.

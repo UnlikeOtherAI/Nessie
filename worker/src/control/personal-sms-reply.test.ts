@@ -2,14 +2,13 @@ import type { PrismaClient } from '@prisma/client'
 import { claimPersonalSmsInference, personalSmsInferenceKey } from './personal-sms-inference.js'
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { personalSmsInstructions } from './personal-sms-reply.js'
+import { guestSmsSystemPrompt } from './personal-sms-guest-turn.js'
 
-test('guest SMS receives no owner system prompt and cannot pretend to have calendar tools', () => {
-  const guest = personalSmsInstructions(false, 'Assistant', 'Private medical appointment at 10')
-  assert.ok(!guest.includes('medical'))
-  assert.ok(guest.includes('No tools are available'))
-  assert.ok(guest.includes('cannot do that yet'))
-  assert.ok(personalSmsInstructions(true, 'Assistant', 'Owner preference').includes('Owner preference'))
+test('guest SMS offers only bounded availability and owner-confirmed requests', () => {
+  const guest = guestSmsSystemPrompt('Assistant', new Date('2026-10-21T12:00:00Z'))
+  assert.ok(guest.includes('no owner-private history'))
+  assert.ok(guest.includes('never an immediate booking'))
+  assert.ok(guest.includes('Never invent a timezone'))
 })
 
 test('inference admission is keyed to the original SMS independently of worker or responder', () => {
@@ -37,4 +36,14 @@ test('concurrent attempts and a changed responder share one durable inference cl
   ])
   assert.equal(results.filter(result => result.status === 'fulfilled').length, 1)
   assert.equal(results.filter(result => result.status === 'rejected').length, 1)
+})
+
+
+test('unverified refusal key caps same sender and allocation to one private paid dispatch per UTC day', async () => {
+  const { personalSmsRefusalKey, PERSONAL_SMS_UNVERIFIED_REPLY } = await import('./personal-sms-refusal.js')
+  const first = personalSmsRefusalKey('allocation', '+447700900001', new Date('2026-10-21T00:01:00Z'))
+  assert.equal(first, personalSmsRefusalKey('allocation', '+447700900001', new Date('2026-10-21T23:59:00Z')))
+  assert.notEqual(first, personalSmsRefusalKey('allocation', '+447700900001', new Date('2026-10-22T00:00:00Z')))
+  assert.notEqual(first, personalSmsRefusalKey('other', '+447700900001', new Date('2026-10-21T00:01:00Z')))
+  assert.ok(!PERSONAL_SMS_UNVERIFIED_REPLY.includes('+447700'))
 })

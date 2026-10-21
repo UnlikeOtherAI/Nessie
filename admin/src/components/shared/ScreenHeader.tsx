@@ -75,6 +75,8 @@ export type ScreenHeaderProps = {
   // and the native shell name it either way — but the bar paints only where
   // it is the screen's own chrome.
   singleLayoutOnly?: boolean
+  /** A standalone window owns no section menu or route Back doorway. */
+  hideNavigation?: boolean
   subtitle?: string
   subtitleContent?: ReactNode
   tabs?: ReactNode
@@ -95,6 +97,7 @@ export const ScreenHeader = ({
   backLabel,
   eyebrow,
   flowOwnsBack = false,
+  hideNavigation = false,
   leading,
   onBack,
   rename,
@@ -149,7 +152,7 @@ export const ScreenHeader = ({
   // a designer's edit origin); running the resolver there pops to the section
   // root instead of where the reader came from.
   const resolvedBack = navigation?.resolveBackAction(pathname) ?? null
-  const effectiveBack = flowOwnsBack && onBack
+  const effectiveBack = hideNavigation ? stageBack : flowOwnsBack && onBack
     ? { label: backLabel ?? t('header.backFrom', { title }), onBack }
     : stageBack ?? (resolvedBack
       ? { label: resolvedBack.label, onBack: () => navigation?.performBack() }
@@ -176,8 +179,11 @@ export const ScreenHeader = ({
     (action): action is PageHeaderCustomAction => action.kind === 'custom',
   )
 
-  const pageBack = onBack && (flowOwnsBack || surfaceParent(pathname) !== null)
-    ? (
+  const pageBack = hideNavigation
+    ? stageBack ? (
+      <PhoneBackButton label={stageBack.label} onBack={stageBack.onBack} />
+    ) : null
+    : onBack && (flowOwnsBack || surfaceParent(pathname) !== null) ? (
       <PhoneBackButton
         label={role === 'panel' || flowOwnsBack
           ? backLabel ?? t('header.backFrom', { title })
@@ -190,7 +196,7 @@ export const ScreenHeader = ({
   // A page reached from its home's link rows goes back to that home. On a
   // phone the shell's own Back already leads out; beside the sidebar there is
   // no other way back, because these pages are not in it.
-  const homeBack = !pageBack && !single && role === 'screen' && adminHome
+  const homeBack = !hideNavigation && !pageBack && !single && role === 'screen' && adminHome
     ? <PhoneBackButton label={t('header.backFrom', { title })} onBack={() => navigate(adminHome.path)} />
     : null
 
@@ -279,13 +285,15 @@ export const ScreenHeader = ({
       ) : null}
       eyebrow={eyebrow}
       heading={Heading}
-      leading={root ? shell?.controls.team : role === 'panel' ? <>{pageBack}{leading}</> : (
-        <>
-          {single && flowOwnsBack && pageBack ? pageBack : <PhoneNavigationButton />}
-          {!single && pageBack ? pageBack : homeBack}
-          {leading}
-        </>
-      )}
+      leading={root ? shell?.controls.team : role === 'panel' || hideNavigation
+        ? <>{pageBack}{leading}</>
+        : (
+          <>
+            {single && flowOwnsBack && pageBack ? pageBack : <PhoneNavigationButton />}
+            {!single && pageBack ? pageBack : homeBack}
+            {leading}
+          </>
+        )}
       title={title}
       titleAside={titleAside}
       titleId={titleId}

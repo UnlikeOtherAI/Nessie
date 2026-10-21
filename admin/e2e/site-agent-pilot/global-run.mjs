@@ -1,18 +1,19 @@
 import assert from 'node:assert/strict'
-import { mkdir } from 'node:fs/promises'
+import { mkdir, writeFile } from 'node:fs/promises'
 import { resolve, relative, isAbsolute } from 'node:path'
 import { launchBrowser } from '../navigation/lib/browser.mjs'
 import { ADMIN_URL, REPO_ROOT } from '../navigation/lib/config.mjs'
 import { startSiteAgentFixture } from './fixture-server.mjs'
 import { verifyExternalFrame } from './external-frame.mjs'
 import { verifyRailReload } from './reload-frame.mjs'
-import { inspectedControl, inspectionFillAnswers } from './observation-turn.mjs'
+import { inspectedControl, inspectionFillAnswers, verifyFieldCommit } from './observation-turn.mjs'
 import { verifyContentQueryObservation, verifyHelpObservation } from './help-observation.mjs'
 import { verifySiteAgentNavigation } from './navigation-flow.mjs'
 import { verifyChatPresentation } from './chat-presentation.mjs'
 import { verifyWorkbookFlow } from './workbook-flow.mjs'
 import { verifyNewsletterFlow } from './newsletter-flow.mjs'
 import { verifyMessageActionsFlow } from './message-actions-flow.mjs'
+import { verifyScreenshotStopCancellation } from './screenshot-stop-flow.mjs'
 
 const directory = process.env.SITE_AGENT_PILOT_EVIDENCE_DIR
 if (!directory) throw new Error('Set SITE_AGENT_PILOT_EVIDENCE_DIR outside the worktree.')
@@ -39,6 +40,9 @@ try {
   assert.equal(health.status, 200)
   const globalDocument = await health.text()
   assert.ok(globalDocument.includes('type="module"'))
+  const documentWindowHealth = await fetch(`${ADMIN_URL}/e2e/site-agent-pilot/document-window.html`)
+  assert.equal(documentWindowHealth.status, 200)
+  const documentWindowDocument = await documentWindowHealth.text()
   // Reuse the actual production HTML/module transform for these source entries.
   const entry = await fetch(`${ADMIN_URL}/e2e/site-agent-pilot/frame.html`)
   assert.equal(entry.status, 200)
@@ -68,9 +72,15 @@ try {
     const queue = []
     const requests = []
     const saves = []
-    for (const path of ['/admin/site-agents', '/projects']) await context.route(`${ADMIN_URL}${path}**`, (route) =>
-      route.request().resourceType() === 'document'
+    for (const path of ['/admin/site-agents', '/projects', '/channels/new']) {
+      await context.route(`${ADMIN_URL}${path}**`, (route) => route.request().resourceType() === 'document'
         ? route.fulfill({ contentType: 'text/html', body: globalDocument }) : route.fallback())
+    }
+    const documentSpaceId = '78000000-0000-4000-8000-000000000031'
+    const documentPageId = '78000000-0000-4000-8000-000000000032'
+    await context.route(`${ADMIN_URL}/documents/${documentSpaceId}/${documentPageId}**`, (route) =>
+      route.request().resourceType() === 'document'
+        ? route.fulfill({ contentType: 'text/html', body: documentWindowDocument }) : route.fallback())
     await context.route('**/api/auth/providers', (route) => route.fulfill({ json: { data: [
       { providerId: 'uoa', type: 'uoa', enabled: true, autoRedirect: false, label: 'UnlikeOtherAI' },
     ] } }))
@@ -174,7 +184,9 @@ try {
       assert.equal(await frame.getByRole('alert').count(), 0)
       assert.equal(requests.length - first, expectedRounds, 'The inspected action must finish before the eight-round limit')
     }
-    await verifyChatPresentation({ page, frame, width, directory, send, requests, queue, release: async () => {
+    await verifyChatPresentation({ page, frame, width, directory, send, requests, queue,
+      waitForPending: () => until(() => releasePending, 'The chat presentation model request did not start'),
+      release: async () => {
       await until(() => releasePending, 'The chat presentation model request did not start')
       releasePending()
       releasePending = undefined
@@ -186,6 +198,59 @@ try {
     assert.equal(await page.getByRole('textbox', { name: 'Draft name', exact: true }).inputValue(), 'Observed draft')
     assert.equal(await page.getByTestId('global-draft').innerText(), 'Observed draft',
       'The visible field must update through its real React onChange handler')
+    await verifyFieldCommit({ page, send, requests, finishObservedTurn })
+    first = requests.length
+    await send('Show me a screenshot of this page.', [
+      { reply: '', action: { name: 'page_screenshot', arguments: {} } },
+      (input) => {
+        assert.equal(input.result?.name, 'page_screenshot')
+        assert.equal(input.result.status, 'observed')
+        assert.deepEqual(Object.keys(input.result.value).sort(),
+          ['height', 'mime', 'pixelsAvailableToAssistant', 'shownInChat', 'width'])
+        assert.equal(input.result.value.pixelsAvailableToAssistant, false)
+        assert.equal(JSON.stringify(input).includes('data:image/jpeg'), false,
+          'the model request must not contain screenshot bytes')
+        return { reply: 'The screenshot preview is attached.',
+          procedureCandidate: 'The screenshot preview is local to the current chat.' }
+      },
+    ])
+    await finishObservedTurn('The screenshot preview is attached.', first, 2)
+    const preview = frame.getByTestId('site-agent-screenshot').locator('img')
+    await preview.waitFor({ state: 'visible' })
+    const screenshotUrl = await preview.getAttribute('src')
+    assert.ok(screenshotUrl?.startsWith('data:image/jpeg;base64,'))
+    await writeFile(resolve(directory, `global-capture-${width}.jpg`),
+      Buffer.from(screenshotUrl.slice('data:image/jpeg;base64,'.length), 'base64'))
+    await page.screenshot({ path: resolve(directory, `global-screenshot-preview-${width}.png`),
+      animations: 'disabled' })
+    const decorativeHelpIcon = page.getByRole('button', { name: 'Help and chat', exact: true })
+      .locator('svg[data-icon="circleHelp"][aria-hidden="true"]')
+    const iconBounds = await decorativeHelpIcon.boundingBox()
+    assert.ok(iconBounds, 'the known decorative Help icon is visible on the underlying page')
+    const iconInk = await frame.evaluate(async ({ src, bounds }) => {
+      const image = new Image(); image.src = src; await image.decode()
+      const canvas = document.createElement('canvas'); canvas.width = image.width; canvas.height = image.height
+      const context = canvas.getContext('2d'); context.drawImage(image, 0, 0)
+      const left = Math.max(0, Math.floor(bounds.x)); const top = Math.max(0, Math.floor(bounds.y))
+      const right = Math.min(image.width, Math.ceil(bounds.x + bounds.width))
+      const bottom = Math.min(image.height, Math.ceil(bounds.y + bounds.height))
+      const pixels = context.getImageData(left, top, right - left, bottom - top).data
+      let darkPixels = 0
+      for (let index = 0; index < pixels.length; index += 4) {
+        if (pixels[index] < 120 && pixels[index + 1] < 120 && pixels[index + 2] < 120) darkPixels += 1
+      }
+      return darkPixels
+    }, { src: screenshotUrl, bounds: iconBounds })
+    assert.ok(iconInk > 5, 'the returned JPEG includes the visible decorative Help icon pixels')
+    await frame.getByRole('button', { name: 'Save procedure', exact: true }).click()
+    await frame.getByText('Procedure saved.', { exact: true }).waitFor()
+    const screenshotReview = saves.at(-1)
+    assert.equal(screenshotReview.context.result.name, 'page_screenshot')
+    assert.deepEqual(Object.keys(screenshotReview.context.result.value).sort(),
+      ['height', 'mime', 'pixelsAvailableToAssistant', 'shownInChat', 'width'])
+    assert.equal(JSON.stringify(screenshotReview).includes('data:image/jpeg'), false,
+      'reviewed procedure context must not contain screenshot bytes')
+    if (width === 1280) await verifyScreenshotStopCancellation({ frame, send, requests, queue })
     first = requests.length
     await send('Use the inspected draft after it changes.', inspectionFillAnswers({ target: 'Draft name',
       value: 'Must not be filled', reply: 'The changed control was refused.', expectedStatus: 'failed',
@@ -194,6 +259,8 @@ try {
           .evaluate((field) => field.setAttribute('data-revision', 'changed-after-inspection'))
       } }))
     await finishObservedTurn('The changed control was refused.', first, 3)
+    assert.equal(await frame.getByTestId('site-agent-screenshot').count(), 0,
+      'a new user request clears the ephemeral screenshot preview')
     assert.equal(await page.getByTestId('global-draft').innerText(), 'Observed draft')
     first = requests.length
     await send('Try an unobserved control.', [
@@ -207,10 +274,13 @@ try {
       procedureCandidate: 'On Site agents, copy the installation script to the registered site.' }])
     await frame.getByRole('button', { name: 'Save procedure', exact: true }).click()
     await frame.getByText('Procedure saved.', { exact: true }).waitFor()
-    assert.equal(saves.length, 1)
-    assert.deepEqual(saves[0].context, { messages: requests.at(-1).messages, result: requests.at(-1).result ?? null })
-    assert.equal(saves[0].context.messages.at(-1).content.includes('Copy the installation script.'), false)
-    assert.ok(!saves[0].page.text.includes('Remember how to install'))
+    assert.equal(saves.length, 2)
+    const procedureSave = saves.at(-1)
+    assert.deepEqual(procedureSave.context, {
+      messages: requests.at(-1).messages, result: requests.at(-1).result ?? null,
+    })
+    assert.equal(procedureSave.context.messages.at(-1).content.includes('Copy the installation script.'), false)
+    assert.ok(!procedureSave.page.text.includes('Remember how to install'))
     if (width === 390) {
       await page.getByRole('tab', { name: 'Chat', exact: true }).focus()
       await page.keyboard.press('Tab')
@@ -241,6 +311,8 @@ try {
     await page.getByRole('button', { name: 'Help and chat', exact: true }).click()
     await page.getByRole('tab', { name: 'Chat', exact: true }).click()
     await frame.getByText('Projects is open.', { exact: true }).waitFor()
+    assert.equal(await frame.getByTestId('site-agent-screenshot').count(), 0,
+      'navigation clears the screenshot preview')
     assert.equal(requests.length - first, 3)
     assert.equal(await frame.evaluate(() => window.__frameFixtureId), frameId)
     const current = requests.findLast((request) => request.page.routeTemplate === '/projects')
@@ -278,6 +350,98 @@ try {
       await journeyPage.screenshot({ path: resolve(directory, `navigation-failure-${width}.png`), animations: 'disabled' })
       throw error
     } finally { await journeyPage.close() }
+    const composePage = await context.newPage()
+    try {
+      const composeResponse = await composePage.goto(`${ADMIN_URL}/channels/new`)
+      assert.equal(composeResponse.status(), 200)
+      await composePage.getByRole('heading', { name: 'New message', exact: true }).waitFor()
+      const composeEditor = composePage.locator('form.admin-compose [contenteditable="true"]').last()
+      await composeEditor.fill('Keep this draft while Help is open.')
+      await composePage.getByRole('button', { name: 'Help and chat', exact: true }).click()
+      const chatTab = composePage.getByRole('tab', { name: 'Chat', exact: true })
+      await chatTab.click()
+      const composeFrame = await frameForPage(composePage)
+      await composeFrame.getByRole('textbox', { name: 'Message', exact: true }).waitFor()
+      await until(() => composeEditor.innerText().then((value) => value.trim()
+        === 'Keep this draft while Help is open.'), 'Help opening replaced the new-message draft')
+      if (width === 1280) {
+        assert.equal(await composeEditor.evaluate((element) => {
+          element.focus()
+          return document.activeElement === element
+        }), true, 'The docked Help rail does not trap focus away from the composer')
+        await chatTab.evaluate((element) => element.focus())
+      } else {
+        await composePage.getByRole('dialog', { name: 'Help and chat', exact: true }).waitFor()
+      }
+      await composePage.screenshot({ path: resolve(directory, `compose-help-${width}.png`), animations: 'disabled' })
+      await composePage.getByRole('button', { name: 'Hide help', exact: true }).click()
+      await composePage.getByRole('button', { name: 'Help and chat', exact: true }).waitFor({ state: 'visible' })
+      if (width === 390) await composePage.getByRole('dialog', { name: 'Help and chat', exact: true })
+        .waitFor({ state: 'hidden' })
+      await until(() => composeEditor.innerText().then((value) => value.trim()
+        === 'Keep this draft while Help is open.'), 'Closing Help lost the new-message draft')
+      await composePage.getByRole('heading', { name: 'New message', exact: true }).waitFor()
+    } catch (error) {
+      await composePage.screenshot({
+        path: resolve(directory, `compose-help-failure-${width}.png`), animations: 'disabled',
+      })
+      throw error
+    } finally { await composePage.close() }
+    const documentPage = await context.newPage()
+    activePage = documentPage
+    const documentResponse = await documentPage.goto(`${ADMIN_URL}/documents/${documentSpaceId}/${documentPageId}`)
+    assert.equal(documentResponse.status(), 200)
+    await documentPage.locator('.kb-document-title').filter({ hasText: 'Window document' }).waitFor()
+    assert.equal(await documentPage.getByRole('navigation', { name: 'Primary navigation' }).count(), 0,
+      'The standalone document window must not gain the admin sidebar')
+    const showDocumentHelp = async () => {
+      const direct = documentPage.getByRole('button', { name: 'Help and chat', exact: true }).filter({ visible: true })
+      if (await direct.count()) await direct.first().click()
+      else {
+        await documentPage.getByRole('button', { name: 'More page actions', exact: true }).filter({ visible: true }).first().click()
+        await documentPage.getByRole('menuitem', { name: 'Help and chat', exact: true }).click()
+      }
+    }
+    await showDocumentHelp()
+    await documentPage.getByRole('tab', { name: 'Chat', exact: true }).click()
+    await documentPage.waitForFunction(() => [...document.querySelectorAll('[data-nessie-embed-host]')].length === 1)
+    const documentFrame = await frameForPage(documentPage)
+    await documentFrame.getByRole('textbox', { name: 'Message', exact: true }).waitFor()
+    await documentPage.screenshot({ path: resolve(directory, `document-window-help-${width}.png`), animations: 'disabled' })
+    await documentPage.getByRole('button', { name: 'Hide help', exact: true }).click()
+    await documentPage.getByRole('button', { name: 'Edit document', exact: true }).click()
+    await documentPage.getByRole('textbox', { name: 'Document title', exact: true }).waitFor()
+    await showDocumentHelp()
+    await documentPage.getByRole('tab', { name: 'Chat', exact: true }).waitFor()
+    assert.equal(await documentFrame.getByRole('textbox', { name: 'Message', exact: true }).count(), 1,
+      'The same authenticated Chat iframe remains available while editing')
+    await documentPage.getByRole('button', { name: 'Hide help', exact: true }).click()
+    await documentPage.getByRole('button', { name: 'Done', exact: true }).click()
+    const historyButton = documentPage.getByRole('button', { name: 'Version history', exact: true }).filter({ visible: true })
+    if (await historyButton.count()) await historyButton.first().click()
+    else {
+      await documentPage.getByRole('button', { name: 'More document actions', exact: true }).filter({ visible: true }).click()
+      await documentPage.getByRole('menuitem', { name: 'History', exact: true }).click()
+    }
+    await documentPage.getByRole('dialog', { name: 'Version history', exact: true }).waitFor()
+    const historyDialog = documentPage.getByRole('dialog', { name: 'Version history', exact: true })
+    const historyHelp = historyDialog.getByRole('button', { name: 'Help and chat', exact: true })
+    assert.equal(await historyHelp.count(), 1, 'Version history exposes its own reachable Help doorway')
+    await historyHelp.click()
+    await documentPage.getByRole('tab', { name: 'Chat', exact: true }).waitFor()
+    assert.equal(await documentFrame.getByRole('textbox', { name: 'Message', exact: true }).count(), 1,
+      'The same authenticated Chat iframe remains available over history')
+    await documentPage.getByRole('button', { name: 'Hide help', exact: true }).click()
+    await historyDialog.waitFor()
+    await documentPage.screenshot({ path: resolve(directory, `document-window-${width}.png`), animations: 'disabled' })
+    await documentPage.getByRole('button', { name: 'Close', exact: true }).first().click()
+    await documentPage.evaluate(() => window.__documentWindowFixture.retireTeamContent())
+    await documentPage.getByText('Loading…', { exact: true }).waitFor()
+    assert.equal(await documentPage.getByRole('button', { name: 'Help and chat', exact: true }).count(), 0,
+      'Retiring selected-team content removes its Help/Chat doorway')
+    assert.equal(await documentPage.getByRole('heading', { name: 'Window document', exact: true }).count(), 0,
+      'A retired selected team cannot leave its document body rendered')
+    await documentPage.close()
     await send('This old team result must be retired.', [{ reply: 'Late old-team reply.', target: 'Press counter', defer: true }])
     await until(() => releasePending, 'The old-team model request did not start')
     teamId = '78000000-0000-4000-8000-000000000013'
@@ -289,6 +453,8 @@ try {
     assert.notEqual(await frame.evaluate(() => window.__frameFixtureId), frameId)
     assert.equal(await frame.evaluate(() => window.__frameFixtureTeamId), teamId)
     assert.equal(await frame.getByRole('log').innerText(), '')
+    assert.equal(await frame.getByTestId('site-agent-screenshot').count(), 0,
+      'team retirement clears the screenshot preview')
     assert.equal(await page.getByTestId('global-counter').innerText(), '0')
     await send('Help my selected team.', [{ reply: 'The new team is ready.' }])
     await frame.getByText('The new team is ready.', { exact: true }).waitFor()
