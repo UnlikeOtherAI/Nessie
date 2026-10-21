@@ -39,6 +39,9 @@ try {
   assert.equal(health.status, 200)
   const globalDocument = await health.text()
   assert.ok(globalDocument.includes('type="module"'))
+  const documentWindowHealth = await fetch(`${ADMIN_URL}/e2e/site-agent-pilot/document-window.html`)
+  assert.equal(documentWindowHealth.status, 200)
+  const documentWindowDocument = await documentWindowHealth.text()
   // Reuse the actual production HTML/module transform for these source entries.
   const entry = await fetch(`${ADMIN_URL}/e2e/site-agent-pilot/frame.html`)
   assert.equal(entry.status, 200)
@@ -72,6 +75,11 @@ try {
       await context.route(`${ADMIN_URL}${path}**`, (route) => route.request().resourceType() === 'document'
         ? route.fulfill({ contentType: 'text/html', body: globalDocument }) : route.fallback())
     }
+    const documentSpaceId = '78000000-0000-4000-8000-000000000031'
+    const documentPageId = '78000000-0000-4000-8000-000000000032'
+    await context.route(`${ADMIN_URL}/documents/${documentSpaceId}/${documentPageId}**`, (route) =>
+      route.request().resourceType() === 'document'
+        ? route.fulfill({ contentType: 'text/html', body: documentWindowDocument }) : route.fallback())
     await context.route('**/api/auth/providers', (route) => route.fulfill({ json: { data: [
       { providerId: 'uoa', type: 'uoa', enabled: true, autoRedirect: false, label: 'UnlikeOtherAI' },
     ] } }))
@@ -316,6 +324,61 @@ try {
       })
       throw error
     } finally { await composePage.close() }
+    const documentPage = await context.newPage()
+    activePage = documentPage
+    const documentResponse = await documentPage.goto(`${ADMIN_URL}/documents/${documentSpaceId}/${documentPageId}`)
+    assert.equal(documentResponse.status(), 200)
+    await documentPage.getByRole('heading', { name: 'Window document', exact: true }).waitFor()
+    assert.equal(await documentPage.getByRole('navigation', { name: 'Primary navigation' }).count(), 0,
+      'The standalone document window must not gain the admin sidebar')
+    const showDocumentHelp = async () => {
+      const direct = documentPage.getByRole('button', { name: 'Help and chat', exact: true }).filter({ visible: true })
+      if (await direct.count()) await direct.first().click()
+      else {
+        await documentPage.getByRole('button', { name: 'More page actions', exact: true }).filter({ visible: true }).first().click()
+        await documentPage.getByRole('menuitem', { name: 'Help and chat', exact: true }).click()
+      }
+    }
+    await showDocumentHelp()
+    await documentPage.getByRole('tab', { name: 'Chat', exact: true }).click()
+    await documentPage.waitForFunction(() => [...document.querySelectorAll('[data-nessie-embed-host]')].length === 1)
+    const documentFrame = await frameForPage(documentPage)
+    await documentFrame.getByRole('textbox', { name: 'Message', exact: true }).waitFor()
+    await documentPage.screenshot({ path: resolve(directory, `document-window-help-${width}.png`), animations: 'disabled' })
+    await documentPage.getByRole('button', { name: 'Hide help', exact: true }).click()
+    await documentPage.getByRole('button', { name: 'Edit document', exact: true }).click()
+    await documentPage.getByRole('textbox', { name: 'Document title', exact: true }).waitFor()
+    await showDocumentHelp()
+    await documentPage.getByRole('tab', { name: 'Chat', exact: true }).waitFor()
+    assert.equal(await documentFrame.getByRole('textbox', { name: 'Message', exact: true }).count(), 1,
+      'The same authenticated Chat iframe remains available while editing')
+    await documentPage.getByRole('button', { name: 'Hide help', exact: true }).click()
+    await documentPage.getByRole('button', { name: 'Done', exact: true }).click()
+    const historyButton = documentPage.getByRole('button', { name: 'Version history', exact: true }).filter({ visible: true })
+    if (await historyButton.count()) await historyButton.first().click()
+    else {
+      await documentPage.getByRole('button', { name: 'More document actions', exact: true }).filter({ visible: true }).click()
+      await documentPage.getByRole('menuitem', { name: 'History', exact: true }).click()
+    }
+    await documentPage.getByRole('dialog', { name: 'Version history', exact: true }).waitFor()
+    const historyDialog = documentPage.getByRole('dialog', { name: 'Version history', exact: true })
+    const historyHelp = historyDialog.getByRole('button', { name: 'Help and chat', exact: true })
+    assert.equal(await historyHelp.count(), 1, 'Version history exposes its own reachable Help doorway')
+    await historyHelp.click()
+    await documentPage.getByRole('tab', { name: 'Chat', exact: true }).waitFor()
+    assert.equal(await documentFrame.getByRole('textbox', { name: 'Message', exact: true }).count(), 1,
+      'The same authenticated Chat iframe remains available over history')
+    await documentPage.getByRole('button', { name: 'Hide help', exact: true }).click()
+    await historyDialog.waitFor()
+    await documentPage.screenshot({ path: resolve(directory, `document-window-${width}.png`), animations: 'disabled' })
+    await documentPage.getByRole('button', { name: 'Close', exact: true }).first().click()
+    await documentPage.evaluate(() => window.__documentWindowFixture.retireTeamContent())
+    await documentPage.getByText('Loading…', { exact: true }).waitFor()
+    assert.equal(await documentPage.getByRole('button', { name: 'Help and chat', exact: true }).count(), 0,
+      'Retiring selected-team content removes its Help/Chat doorway')
+    assert.equal(await documentPage.getByRole('heading', { name: 'Window document', exact: true }).count(), 0,
+      'A retired selected team cannot leave its document body rendered')
+    await documentPage.close()
     await send('This old team result must be retired.', [{ reply: 'Late old-team reply.', target: 'Press counter', defer: true }])
     await until(() => releasePending, 'The old-team model request did not start')
     teamId = '78000000-0000-4000-8000-000000000013'
