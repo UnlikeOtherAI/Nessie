@@ -8,6 +8,7 @@ import { verifyExternalFrame } from './external-frame.mjs'
 import { verifyRailReload } from './reload-frame.mjs'
 import { inspectedControl, inspectionFillAnswers } from './observation-turn.mjs'
 import { verifyContentQueryObservation, verifyHelpObservation } from './help-observation.mjs'
+import { verifySiteAgentNavigation } from './navigation-flow.mjs'
 import { verifyChatPresentation } from './chat-presentation.mjs'
 
 const directory = process.env.SITE_AGENT_PILOT_EVIDENCE_DIR
@@ -263,6 +264,8 @@ try {
     await page.setViewportSize({ width, height: 900 })
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false)
     frame = await verifyRailReload({ page, width, directory, frameForPage })
+    frameId = await frame.evaluate(() => window.__frameFixtureId)
+    frame = await verifySiteAgentNavigation({ page, queue, requests, frameForPage, directory, width })
     frameId = await frame.evaluate(() => window.__frameFixtureId)
     await send('This old team result must be retired.', [{ reply: 'Late old-team reply.', target: 'Press counter', defer: true }])
     await until(() => releasePending, 'The old-team model request did not start')

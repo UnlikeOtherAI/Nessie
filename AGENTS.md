@@ -282,7 +282,7 @@ focused gates and restricted-reply boundaries follow [Reply all](docs/testing/ma
 
 ## Architecture
 
-The Site agent standalone script and first-party pilot, selected-team inference billing, current-page WebMCP fence and reviewed procedures follow [Site Agent Toolbox](docs/site-agent-toolbox.md); use the manual-only [live verification driver](docs/testing/site-agent-live.md) for real sign-in and teaching proof; commercial subscription activation remains separate.
+The Site agent script and Help/Chat pilot, selected-team inference billing, current-page WebMCP index and versioned reviewed procedures follow [Site Agent Toolbox](docs/site-agent-toolbox.md); shared control adapters and local function checks follow [capability verification](docs/testing/site-agent-capabilities.md), and the manual-only [live driver](docs/testing/site-agent-live.md) proves real sign-in and teaching; commercial subscription activation remains separate.
 
 **The codebase.**
 
