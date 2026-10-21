@@ -1,3 +1,4 @@
+import { PERSONAL_SMS_REPLY_TOPIC, personalSmsScope } from './personal-sms-scope.js'
 import type { Prisma, PrismaClient } from '@prisma/client'
 import { z } from 'zod'
 import { enqueueQueueJob } from '@nessie/db'
@@ -40,6 +41,16 @@ export const processSmsReceipt = async (prisma: PrismaClient, input: {
           create: { numberId: allocation.numberId, address: event.From, optedOut: event.OptOutType === 'STOP' },
           update: { optedOut: event.OptOutType === 'STOP' },
         })
+      }
+      if (personalSmsScope(receipt, allocation)) {
+        if (!event.OptOutType && (receipt.fields as Record<string, unknown>).nessieRecovered !== 'true') {
+          await enqueueQueueJob(tx, { topic: PERSONAL_SMS_REPLY_TOPIC, payload: { receiptId: receipt.id },
+            idempotencyKey: `personal-sms:${receipt.id}`, maxAttempts: 5 })
+        }
+        await enqueueQueueJob(tx, { topic: SMS_INBOUND_FINANCIAL_TOPIC, payload: { receiptId: receipt.id },
+          idempotencyKey: `sms-inbound-financial:${receipt.id}`, maxAttempts: 24 })
+        await tx.smsReceipt.update({ where: { id: receipt.id }, data: { processedAt: new Date() } })
+        return
       }
       // Only UOA's MessageSid-bound, verified same-team verdict may wake the
       // Clients agent. A contact row is never sender authentication.
