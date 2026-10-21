@@ -41,7 +41,10 @@ matches use UOA's call-bound `registered_caller_id` admission without sending
 another SMS code. Nessie stores its short-lived subject, team and expiry on
 the call, distinctly from a signed-in session or fresh telephone SMS proof.
 After that admission, a number's assigned voice specialist stays the target;
-otherwise the call records the organisation's Personal Assistant. For an
+otherwise the call resolves the verified UOA subject to its stable Nessie user
+reference and the person's private PA home in the selected team. It records
+that home's bound PA only when the membership, binding and default thread are
+present. For an
 unmatched external number, an assigned voice specialist stays the target;
 otherwise the call records the SMS channel's automatic responder, if there is
 one. Draft and on-request SMS routes leave the call with no agent for Clients.

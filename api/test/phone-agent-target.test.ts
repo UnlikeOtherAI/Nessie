@@ -15,7 +15,7 @@ const call = (agentId: string | null): PhoneCall => ({
 
 test('an explicit number specialist stays assigned to a verified caller', async () => {
   const current = call(randomUUID())
-  const prisma = { agent: { findFirst: async () => { throw new Error('unexpected PA read') } },
+  const prisma = { user: { findUnique: async () => { throw new Error('unexpected PA read') } },
     phoneCall: { updateMany: async () => { throw new Error('unexpected write') } } } as unknown as PrismaClient
   assert.equal(await assignRegisteredCallerAgent(prisma, current), current)
 })
@@ -23,8 +23,16 @@ test('an explicit number specialist stays assigned to a verified caller', async 
 test('a verified caller without a specialist gets the organisation PA', async () => {
   const current = call(null)
   const assistantId = randomUUID()
+  const memberId = randomUUID()
   let saved = current
-  const prisma = { agent: { findFirst: async () => ({ id: assistantId }) },
+  const prisma = { user: { findUnique: async () => ({ id: memberId, organizationMembers: [{ id: randomUUID() }] }) },
+    channel: { findUnique: async ({ where }: { where: { dmKey: string } }) => {
+      assert.equal(where.dmKey, `pa:${current.organizationId}:${memberId}:${current.teamId}`)
+      return { id: randomUUID(), organizationId: current.organizationId, deletedAt: null,
+        type: 'dm', systemChannelType: 'personal_assistant', members: [{ id: randomUUID() }],
+        agentBindings: [{ agent: { id: assistantId, organizationId: current.organizationId,
+          deletedAt: null, agentKind: 'personal_assistant', systemManaged: true } }] }
+    } }, thread: { findFirst: async () => ({ id: randomUUID() }) },
     phoneCall: {
       updateMany: async ({ where, data }: { where: { teamId: string; callerSubject: string };
         data: { agentId: string } }) => {
@@ -40,10 +48,27 @@ test('a verified caller without a specialist gets the organisation PA', async ()
 
 test('a changed caller claim cannot receive the selected PA', async () => {
   const current = call(null)
-  const prisma = { agent: { findFirst: async () => ({ id: randomUUID() }) },
+  const prisma = { user: { findUnique: async () => ({ id: randomUUID(),
+    organizationMembers: [{ id: randomUUID() }] }) },
+    channel: { findUnique: async () => ({ id: randomUUID(), organizationId: current.organizationId,
+      deletedAt: null, type: 'dm', systemChannelType: 'personal_assistant', members: [{ id: randomUUID() }],
+      agentBindings: [{ agent: { id: randomUUID(), organizationId: current.organizationId,
+        deletedAt: null, agentKind: 'personal_assistant', systemManaged: true } }] }) },
+    thread: { findFirst: async () => ({ id: randomUUID() }) },
     phoneCall: { updateMany: async () => ({ count: 0 }),
       findUnique: async () => ({ ...current, callerSubject: 'other-subject' }) } } as unknown as PrismaClient
   assert.equal(await assignRegisteredCallerAgent(prisma, current), null)
+})
+
+test('a verified caller without their selected-team PA home cannot receive another PA', async () => {
+  const current = call(null)
+  let writes = 0
+  const prisma = { user: { findUnique: async () => ({ id: randomUUID(),
+    organizationMembers: [{ id: randomUUID() }] }) },
+    channel: { findUnique: async () => null }, phoneCall: { updateMany: async () => { writes += 1 } },
+  } as unknown as PrismaClient
+  assert.equal(await assignRegisteredCallerAgent(prisma, current), null)
+  assert.equal(writes, 0)
 })
 
 test('an external caller keeps the number specialist without a Clients responder lookup', async () => {

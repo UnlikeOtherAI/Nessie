@@ -1,4 +1,5 @@
 import type { PhoneCall, PrismaClient } from '@prisma/client'
+import { personalAssistantHomeKey } from '@nessie/schemas'
 
 /** The number's specialist is frozen at inbound admission; otherwise use the member's PA. */
 export const assignRegisteredCallerAgent = async (
@@ -7,11 +8,28 @@ export const assignRegisteredCallerAgent = async (
   if (call.direction !== 'inbound' || call.endedAt || !call.callerSubject
     || call.proofState !== 'registered_caller_id') return null
   if (call.agentId) return call
-  const assistant = await prisma.agent.findFirst({ where: {
-    organizationId: call.organizationId, agentKind: 'personal_assistant',
-    systemManaged: true, deletedAt: null,
-  }, orderBy: { createdAt: 'asc' }, select: { id: true } })
-  if (!assistant) return null
+  const member = await prisma.user.findUnique({ where: { uoaSub: call.callerSubject },
+    select: { id: true, organizationMembers: { where: {
+      organizationId: call.organizationId, deactivatedAt: null,
+    }, select: { id: true }, take: 1 } } })
+  if (!member?.organizationMembers.length) return null
+  // Every person's PA has a separate private home for each selected team.
+  // An arbitrary organisation PA row is not enough to find that context.
+  const home = await prisma.channel.findUnique({ where: { dmKey: personalAssistantHomeKey({
+    organizationId: call.organizationId, teamId: call.teamId, userId: member.id,
+  }) }, select: { id: true, organizationId: true, type: true, systemChannelType: true,
+    deletedAt: true, members: { where: { userId: member.id }, select: { id: true }, take: 1 },
+    agentBindings: { select: { agent: { select: { id: true, organizationId: true,
+      agentKind: true, systemManaged: true, deletedAt: true } } }, take: 2 } } })
+  const assistant = home?.agentBindings[0]?.agent
+  if (!home || home.organizationId !== call.organizationId || home.deletedAt
+    || home.type !== 'dm' || home.systemChannelType !== 'personal_assistant'
+    || home.members.length !== 1 || home.agentBindings.length !== 1 || !assistant
+    || assistant.organizationId !== call.organizationId || assistant.deletedAt
+    || assistant.agentKind !== 'personal_assistant' || !assistant.systemManaged) return null
+  const thread = await prisma.thread.findFirst({ where: { channelId: home.id, agentId: null },
+    orderBy: { createdAt: 'asc' }, select: { id: true } })
+  if (!thread) return null
   await prisma.phoneCall.updateMany({ where: {
     id: call.id, organizationId: call.organizationId, teamId: call.teamId,
     allocationId: call.allocationId, direction: 'inbound',
