@@ -10,8 +10,7 @@ const currentControl = (input, name) => {
 }
 
 /** Real list/editor/facades/navigation and SDK; upstream model answers remain controlled. */
-export const verifySiteAgentNavigation = async ({ page, queue, requests, frameForPage, directory, width }) => {
-  const origin = new URL(page.url()).origin
+export const verifySiteAgentNavigation = async ({ page, origin, queue, requests, frameForPage, directory, width }) => {
   await page.goto(`${origin}/admin/site-agents?fixtureList=1`)
   await page.getByRole('button', { name: 'Open Journey product', exact: true }).waitFor()
   await page.getByRole('button', { name: 'Help and chat', exact: true }).click()

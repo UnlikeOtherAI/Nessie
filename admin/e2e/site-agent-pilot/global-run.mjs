@@ -265,8 +265,14 @@ try {
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false)
     frame = await verifyRailReload({ page, width, directory, frameForPage })
     frameId = await frame.evaluate(() => window.__frameFixtureId)
-    frame = await verifySiteAgentNavigation({ page, queue, requests, frameForPage, directory, width })
-    frameId = await frame.evaluate(() => window.__frameFixtureId)
+    const journeyPage = await context.newPage()
+    try {
+      await verifySiteAgentNavigation({ page: journeyPage, origin: ADMIN_URL,
+        queue, requests, frameForPage, directory, width })
+    } catch (error) {
+      await journeyPage.screenshot({ path: resolve(directory, `navigation-failure-${width}.png`), animations: 'disabled' })
+      throw error
+    } finally { await journeyPage.close() }
     await send('This old team result must be retired.', [{ reply: 'Late old-team reply.', target: 'Press counter', defer: true }])
     await until(() => releasePending, 'The old-team model request did not start')
     teamId = '78000000-0000-4000-8000-000000000013'
