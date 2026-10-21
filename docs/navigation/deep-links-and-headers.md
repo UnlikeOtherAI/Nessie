@@ -153,7 +153,10 @@ loading and not-found branches — so a phone standing on one had no Back.
   into the lane. A Flow that returns to an address the registry cannot know
   (wherever New agent was opened, the compose flow's `returnTo`) declares
   `flowOwnsBack` and owns the control on both layouts; it is still one
-  control, never a second doorway beside the shared one.
+  control, never a second doorway beside the shared one. A standalone document
+  window may keep the screen-role header while hiding section and route
+  navigation because that window has no parent screen; its nested editor stage
+  still publishes its own Back action.
 - **Every screen has exactly one `h1`, and it is the header's title.** The
   settle focuses it and the live region announces it (§12), so a screen with
   no `h1` — or with two, as the Agents root had on a phone — silently loses

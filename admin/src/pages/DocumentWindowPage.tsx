@@ -98,7 +98,7 @@ const DocumentWindowView = ({ pageId }: { pageId: string }) => {
           priority={LOCAL_BACK_PRIORITY.knowledgeEditor}
           swipeable={false}
         >
-          <KnowledgeEditorPane onBack={closeEditor} spaceName={selectedSpace.name} />
+          <KnowledgeEditorPane hideNavigation onBack={closeEditor} screen spaceName={selectedSpace.name} />
         </NestedStage>
       ) : (
       <QueryState
@@ -125,8 +125,10 @@ const DocumentWindowView = ({ pageId }: { pageId: string }) => {
               breadcrumbPages={knowledgePageAncestors(current, pageById)}
               canWrite={selectedSpace?.canWrite ?? false}
               fullPage={fullPage}
+              hideNavigation
               page={current}
               selectedSpaceId={selectedSpaceId}
+              screen
               spaceName={selectedSpace?.name ?? t('documents')}
             />
           ) : null

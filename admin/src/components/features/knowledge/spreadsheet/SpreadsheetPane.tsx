@@ -62,6 +62,8 @@ import type { FindMatch, FindOptions } from './spreadsheet-find'
 
 type SpreadsheetPaneProps = {
   canWrite: boolean
+  screen?: boolean
+  hideNavigation?: boolean
   onBack?: () => void
   page: KnowledgePageRecord
   /** Fed by Phase 3b's live lane; empty until then. */
@@ -86,6 +88,7 @@ type SpreadsheetPaneProps = {
 
 export const SpreadsheetPane = ({
   canWrite,
+  hideNavigation = false,
   engineMigrating = false,
   liveStatus,
   onBack,
@@ -93,6 +96,7 @@ export const SpreadsheetPane = ({
   onPresence,
   onSession,
   page,
+  screen = false,
   peers = [],
   versionNotice = null,
 }: SpreadsheetPaneProps) => {
@@ -618,7 +622,8 @@ export const SpreadsheetPane = ({
   }
 
   return (
-    <KnowledgePane actions={headerActions} below={actionBar} onBack={onBack} title={page.title}>
+    <KnowledgePane actions={headerActions} below={actionBar} hideNavigation={hideNavigation} onBack={onBack}
+      screen={screen} title={page.title}>
       {body}
     </KnowledgePane>
   )
