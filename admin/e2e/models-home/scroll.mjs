@@ -22,21 +22,27 @@ try {
   if (errors.length) throw new Error(`AI models fixture failed: ${errors.join('; ')}`)
   const body = page.locator('.admin-page-body')
   await body.waitFor({ timeout: 60_000 })
-  const before = await body.evaluate((element) => ({ height: element.clientHeight, content: element.scrollHeight }))
+  const before = await body.evaluate((element) => ({ height: element.clientHeight, content: element.scrollHeight,
+    parents: Array.from((function * () { for (let node = element; node; node = node.parentElement) yield node })())
+      .slice(0, 5).map((node) => ({ className: node.className, height: node.clientHeight,
+        scrollHeight: node.scrollHeight, display: getComputedStyle(node).display,
+        overflowY: getComputedStyle(node).overflowY })) }))
   const cdp = await context.newCDPSession(page)
   await cdp.send('Input.synthesizeScrollGesture', {
     x: 200, y: 650, xDistance: 0, yDistance: -480, gestureSourceType: 'touch', speed: 700,
   })
   await page.waitForTimeout(500)
-  const top = await body.evaluate((element) => element.scrollTop)
+  const touchTop = await body.evaluate((element) => element.scrollTop)
+  const programmaticTop = await body.evaluate((element) => { element.scrollTop = 480; return element.scrollTop })
+  console.log(JSON.stringify({ before, touchTop, programmaticTop }))
   const screenshot = resolve(REPO_ROOT, 'e2e/screenshots/models-home',
     process.env.MODELS_SCROLL_SCREENSHOT || 'global-rail-after-scroll-390.png')
   await mkdir(resolve(REPO_ROOT, 'e2e/screenshots/models-home'), { recursive: true })
   await page.screenshot({ animations: 'disabled', path: screenshot })
   assert.deepEqual(errors, [])
   assert.ok(before.content > before.height + 480, `the catalogue must exceed its ${before.height}px viewport`)
-  assert.ok(top > 200, `a phone swipe must scroll the catalogue (scrollTop=${top})`)
-  console.log(`AI models touch scroll reached ${top}px; screenshot: ${screenshot}`)
+  assert.ok(touchTop > 200, `a phone swipe must scroll the catalogue (scrollTop=${touchTop})`)
+  console.log(`AI models touch scroll reached ${touchTop}px; screenshot: ${screenshot}`)
   await context.close()
 } finally {
   await browser.close()
