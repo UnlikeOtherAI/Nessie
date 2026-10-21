@@ -389,6 +389,7 @@ fixtureWindow.capabilitiesFixture = {
     const started = new Promise<void>((resolve) => { startedResolve = resolve })
     const released = new Promise<void>((resolve) => { releaseResolve = resolve })
     let paused = false
+    tools.invalidate()
     Object.defineProperty(subtle, 'digest', { configurable: true,
       value: async (algorithm: AlgorithmIdentifier, data: BufferSource) => {
         if (!paused) { paused = true; startedResolve(); await released }
@@ -397,7 +398,17 @@ fixtureWindow.capabilitiesFixture = {
     })
     try {
       const pending = tools.inspect()
-      await started
+      let startTimer: ReturnType<typeof setTimeout> | undefined
+      const didStart = await Promise.race([
+        started.then(() => true),
+        new Promise<false>((resolve) => { startTimer = setTimeout(() => resolve(false), 1500) }),
+      ])
+      if (startTimer) clearTimeout(startTimer)
+      if (!didStart) {
+        releaseResolve()
+        await pending
+        throw new Error('Capability index did not start hashing after explicit invalidation')
+      }
       const lateControl = document.createElement('button')
       lateControl.id = 'late-index-control'
       lateControl.textContent = 'Added during capability indexing'
