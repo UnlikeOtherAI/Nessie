@@ -53,7 +53,7 @@ const Fixture = () => {
   const [current, setCurrent] = useState(0)
   const [overlay, setOverlay] = useState(false)
   useEffect(() => () => tools.dispose(), [])
-  return <main className="flex h-dvh min-h-0 flex-col bg-[var(--main)] text-[color:var(--tx)]">
+  return <main className="spreadsheet-pane flex h-dvh min-h-0 flex-col bg-[var(--main)] text-[color:var(--tx)]">
     <header className="flex shrink-0 flex-wrap items-center gap-2 border-b border-[var(--sep)] p-3">
       <h1 className="mr-auto font-semibold">Workbook practice {current + 1}</h1>
       <button className="admin-button admin-button-secondary min-h-11" onClick={() => setEditable((value) => !value)}>
@@ -64,7 +64,7 @@ const Fixture = () => {
       </button>
       <button className="admin-button admin-button-secondary min-h-11" onClick={() => setOverlay(true)}>Open dialog</button>
     </header>
-    <div className="flex min-h-0 flex-1 flex-col" inert={overlay}>
+    <div className="flex min-h-0 flex-1 flex-col" data-format-bar={innerWidth < 480 ? 'hidden' : 'shown'} inert={overlay}>
       <WorkbookHost bootstrap={{ ...bootstrap, pageId: `78000000-0000-4000-8000-${String(current + 30).padStart(12, '0')}` }}
         canEdit={editable} key={current} onFlush={(flush) => flushes.push(flush)}
         onSession={(value) => { session = value }} />
