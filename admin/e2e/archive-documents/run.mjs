@@ -52,7 +52,6 @@ try {
     } catch (error) {
       await page.screenshot({ path: resolve(artifacts, `failure-${width}.png`), animations: 'disabled' })
       console.error({ url: page.url(), errors, consoleErrors, unhandled: fixture.unhandled,
-        maxTouchPoints: await page.evaluate(() => navigator.maxTouchPoints),
         body: (await page.locator('body').innerText()).slice(0, 1200) })
       throw error
     } finally {
