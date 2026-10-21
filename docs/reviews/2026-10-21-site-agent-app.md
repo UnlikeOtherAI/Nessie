@@ -12,11 +12,16 @@ button on every production page has been verified.
 
 ## Implemented corrections
 
-- Keep unchanged observed controls usable across unrelated DOM updates. Retire
-  refs after user interaction, changes to the target or form state, navigation,
-  foreground-root changes, or a new inspection.
+- Retire observed controls after business DOM changes inside their foreground
+  root, including when an unchanged button is reused for another record. Keep
+  assistant-shell updates outside this fence. User interaction, live form-state
+  changes, navigation, foreground-root changes and new inspections also retire
+  refs. Same-root clock updates conservatively require reinspection.
 - Select the foremost business overlay using browser hit-testing and native
   modal state. Wait for animated overlays to settle before scanning them.
+- Choose an exposed hit-tested point for controls whose center is covered or
+  falls between table cells. Fully covered controls and points belonging to a
+  nested independent control remain unavailable.
 - Expose Help/Chat on standalone documents and inside document history, using
   the existing drawer and shared screen header.
 - Add the Site agents doorway to Agents. Give the document comment field an
@@ -32,9 +37,10 @@ button on every production page has been verified.
 ## Rendered and server evidence
 
 All browser journeys run headless. Browser verification ran on Maxis and Minis,
-with Chrome 155. The full admin unit suite and final protected-frame journey ran locally on Minis while Maxis was
-overloaded by another workload. The dedicated migrated PostgreSQL database remained on Minis and
-was reached through a loopback SSH tunnel. Private dependency artifacts were
+with Chrome 155. The full admin unit suite, Comms and final protected-frame
+journey ran locally on Minis while Maxis was overloaded by another workload.
+The dedicated migrated PostgreSQL database remained on Minis and was reached
+through a loopback SSH tunnel. Private dependency artifacts were
 built on Minis, then copied to Maxis and checked against their SHA-256 manifest.
 No native app was built, installed or released.
 
@@ -49,6 +55,7 @@ No native app was built, installed or released.
 | CRM records, `04564ecaa2` | Passed HubSpot and DeepCRM flows at both sizes: independent visible-control inventory, WebMCP create/edit, conflict, refusal/retry, field definitions and person readback through the synthetic API. |
 | Agents list, `a08fce2119` | Passed at both sizes: shared/mine/built-in views and the Site agents doorway, including the phone action menu. |
 | Connected mail, `9ec5762b87` | Passed the complete existing mailbox journey on Maxis, including WebMCP account/thread/reader/composer coverage, remote-image consent and no duplicate read mutation on reopen. Provider sends and mutations use the synthetic API. |
+| Comms and saved replies | The full Clients journey passed on Minis, including imports, recovery, layouts and seven locales. Its run began at `f11bbde57e`; later SDK changes have separate focused gates. The extracted saved-reply gate passed at `df94a6bfd6`: WebMCP list/new/import/picker/save-as actions, Knowledge draft readback and phone layout. |
 | API `test:site-agents`, `091e93b6f0` | 70 passed, zero skipped, against a dedicated database with all 637 migrations. UOA, Ledger and Jev responses are synthetic. Covers selected-team charging attribution and reviewed procedure privacy; it does not prove a real customer debit or real privacy-model classification. |
 | Focused unit gates, `7799e16581` | Browser SDK 21, schemas 692 and admin 60 passed. These unit gates used a deliberately unused database URL; they do not claim database coverage. |
 | Full admin unit suite, `9ec5762b87` | 2,781 passed, zero skipped, through Turbo on Minis (12 tasks). Includes public-schema checks for the Comms/mail fixture contracts. The deliberately unused database URL does not establish database coverage. |
@@ -82,8 +89,10 @@ the driver revision, not a receipt of the deployed app revision.
   requests and eight Comms requests. Some ordinary routes provision data with
   POST, so this guard prevents their full journey from completing.
 
-The stale-target and overlay fixes have focused rendered regressions. A fresh
-production run after deployment is required before treating those live
+Overlay and observation-index fixes have focused rendered regressions. The
+final context fence deliberately refuses stale refs after same-root mutations;
+it does not promise that a ref remains usable through a live page update. A fresh
+production run after deployment is required before treating earlier live
 failures as resolved. Unvisited dynamic routes, excluded flows and incomplete
 observations remain gaps; source review does not turn them into passes.
 
