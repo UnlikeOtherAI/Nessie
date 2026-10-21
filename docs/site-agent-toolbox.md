@@ -191,6 +191,9 @@ excluded. The SDK never installs a fake browser `modelContext` or evaluates
 JavaScript from a tool schema. Native calls use `page_tool_execute` with a live
 observed capability reference and its exact SHA-256 fingerprint, and validate
 arguments against the indexed schema before dispatch.
+Execution deadlines and cancellation release the host queue even when a page
+callback ignores its signal. The result remains unknown after dispatch; a
+timeout cannot prove that the callback stopped or that a change was saved.
 
 Registration, removal, schema changes and page retirement invalidate references.
 Native execution also reconciles the registry immediately before dispatch, so
