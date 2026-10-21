@@ -37,6 +37,12 @@ export const verifyVoiceDestination = async ({ page, origin, artifacts, control 
     await page.reload()
     assert.equal(await calls.isChecked(), true, 'Voice permission can be enabled')
     await sms.getByText('Clients inbox', { exact: true }).waitFor()
+    const service = page.locator('section').filter({
+      has: page.getByRole('heading', { name: 'Voice service', exact: true }),
+    }).first()
+    await service.getByText('Outbound calls are domestic only.', { exact: false }).waitFor()
+    await service.screenshot({ path: join(artifacts, `voice-service-${width}.png`),
+      animations: 'disabled' })
     await Promise.all([page.waitForResponse((response) => response.url().endsWith('/voice-service')
       && response.status() === 200), calls.click()])
     await page.reload()
