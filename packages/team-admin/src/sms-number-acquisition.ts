@@ -37,7 +37,9 @@ export const purchaseSmsNumber = async (deps: SmsDomainDeps, actor: SmsActor, ra
     where: { organizationId_key: { organizationId: actor.organizationId, key: input.idempotencyKey } },
   })
   if (previous) {
-    if (previous.kind !== 'acquire' || stableStringify(previous.input) !== stableStringify(input)) {
+    const stored = Input.safeParse(previous.input)
+    if (previous.kind !== 'acquire' || !stored.success
+      || stableStringify(stored.data) !== stableStringify(input)) {
       throw new SmsDomainError('OPERATION_KEY_REUSED')
     }
     if (previous.state === 'acquisition_billing_pending') {
@@ -133,7 +135,9 @@ export const purchaseSmsNumber = async (deps: SmsDomainDeps, actor: SmsActor, ra
       where: { organizationId_key: { organizationId: actor.organizationId, key: input.idempotencyKey } },
     })
     if (existing) {
-      if (existing.kind !== 'acquire' || stableStringify(existing.input) !== stableStringify(input)) {
+      const stored = Input.safeParse(existing.input)
+      if (existing.kind !== 'acquire' || !stored.success
+        || stableStringify(stored.data) !== stableStringify(input)) {
         throw new SmsDomainError('OPERATION_KEY_REUSED')
       }
       if (existing.state === 'awaiting_payment' && payment?.acquisition_authorized) {
