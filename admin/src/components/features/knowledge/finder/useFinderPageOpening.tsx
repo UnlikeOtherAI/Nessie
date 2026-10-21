@@ -10,14 +10,17 @@ import { isArchiveFilename } from '../../../shared/file-icons'
 import { ArchiveContentsDialog } from '../ArchiveContentsDialog'
 import { useOpenDocument } from '../useOpenDocument'
 import type { FinderVirtualRow } from './FinderVirtualColumn'
+import type { FinderFolderLevel } from './FinderFolderColumn'
 import type { FinderSelectionEvent } from './finder-selection'
 
 type OpenArchive = (pageId: string, spaceId: string, title: string,
   canWrite: boolean, versionId?: string) => void
 
-export const useFinderArchive = (canWrite: boolean,
+export const useFinderPageOpening = (canWrite: boolean,
   openExtracted: (target: { pageId: string; spaceId: string }) => void,
-  dispatch: (event: FinderSelectionEvent) => void) => {
+  dispatch: (event: FinderSelectionEvent) => void,
+  navigation: { browseTo: (path: string[]) => void; openPagePath: (path: string[]) => void;
+    pagePath: readonly string[] }) => {
   const { t } = useTranslation('knowledgeContent')
   const { pushToast } = useToasts()
   const lookupPage = useKnowledgePageLookup()
@@ -40,6 +43,15 @@ export const useFinderArchive = (canWrite: boolean,
     }
     openDocument(page, openInPlace)
   }, [canWrite, openArchive, openDocument])
+  const openPageIn = useCallback((level: FinderFolderLevel, page: KnowledgePageRecord) => {
+    const prefix = navigation.pagePath.slice(0, level.depth)
+    if (page.kind === 'folder') {
+      navigation.browseTo([...prefix, page.id])
+      dispatch({ columnKey: `folder:${page.id}`, type: 'enterColumn' })
+      return
+    }
+    openFileOrDocument(page, () => navigation.openPagePath([...prefix, page.id]))
+  }, [dispatch, navigation, openFileOrDocument])
   const openVirtualArchive = useCallback((row: FinderVirtualRow): boolean => {
     if (row.kind !== 'file' || !isArchiveFilename(row.title)) return false
     openArchive(row.id, row.home.spaceId, row.title,
@@ -63,5 +75,6 @@ export const useFinderArchive = (canWrite: boolean,
   const archiveDialog = archive
     ? <ArchiveContentsDialog {...archive} onClose={() => setArchive(null)}
       onExtracted={(folderId) => onExtracted({ pageId: folderId, spaceId: archive.spaceId })} open /> : null
-  return { archiveDialog, openArchive, openDocument, openFileOrDocument, openVirtualArchive, unarchiveById }
+  return { archiveDialog, openArchive, openDocument, openFileOrDocument, openPageIn,
+    openVirtualArchive, unarchiveById }
 }

@@ -46,7 +46,7 @@ import { agentDocumentsSpaceDisplayName } from './agent-space-name'
 import { finderText } from './finder-text'
 import { FinderUploadInput, UploadLeaveGuard, useFinderUploads } from './UploadQueue'
 import { useFinderMenus } from './FinderContextMenus'
-import { useFinderArchive } from './useFinderArchive'
+import { useFinderPageOpening } from './useFinderPageOpening'
 import { MoveToDialog } from './MoveToDialog'
 import { useFinderMove } from './useFinderMove'
 import { useFinderToolbar } from './useFinderToolbar'
@@ -217,21 +217,11 @@ export const DocumentsFinder = ({
 
   // Where an opened document goes: the pane beside the browser, or — on the
   // desktop shell — a window of its own. A folder never reaches it.
-  const { archiveDialog, openArchive, openDocument, openFileOrDocument, openVirtualArchive, unarchiveById } =
-    useFinderArchive(Boolean(knowledge.selectedSpace?.canWrite), knowledge.openPageDeepLink, dispatch)
-
-  const openPageIn = useCallback(
-    (level: FinderFolderLevel, page: KnowledgePageRecord) => {
-      const prefix = pagePath.slice(0, level.depth)
-      if (page.kind === 'folder') {
-        browseTo([...prefix, page.id])
-        dispatch({ columnKey: `folder:${page.id}`, type: 'enterColumn' })
-        return
-      }
-      openFileOrDocument(page, () => knowledge.openPagePath([...prefix, page.id]))
-    },
-    [browseTo, knowledge, openFileOrDocument, pagePath],
-  )
+  const { archiveDialog, openArchive, openDocument, openFileOrDocument, openPageIn,
+    openVirtualArchive, unarchiveById } = useFinderPageOpening(
+      Boolean(knowledge.selectedSpace?.canWrite), knowledge.openPageDeepLink, dispatch,
+      { browseTo, openPagePath: knowledge.openPagePath, pagePath },
+    )
 
   // ── Spreadsheets ──────────────────────────────────────────────────────────
   // "New spreadsheet", "Import spreadsheet…" and "Open as spreadsheet" — the
