@@ -102,3 +102,8 @@ screenshot for any UI fix. Use test-owned non-sensitive data only.
 
 The app-wide evaluation owns the final rendered run and screenshot evidence;
 this route/control matrix is not a substitute for those receipts.
+
+For native live advertisement coverage on this and other route families, use
+the manual [live button census](site-agent-live-button-census.md). It follows
+the same route templates, inspects real installed-Chrome WebMCP registrations,
+and records only sanitized route-template/count receipts.

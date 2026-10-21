@@ -1,0 +1,63 @@
+# Manual live WebMCP button census
+
+`node scripts/site-agent-live/buttons.mjs` is a manual-only, read-only live
+verification of the current-page action inventory. It uses installed Chrome
+with the experimental WebMCP testing flags, calls the actual document
+`modelContext.getTools()` and `executeTool()` registrations, and fails when that
+native API or any required Nessie page tool is absent. It never installs a
+synthetic `modelContext`.
+
+The driver follows the normal LoginPage Session debug code flow through the
+single-use local grant intake. It prints only the local intake URL; paste a
+normal one-off code in that page. It verifies the selected `UnlikeOtherAI`
+team through the rendered team switcher before census work. Do not pass a code,
+token, storage file, or credential through an environment variable or command
+line.
+
+Set `SITE_AGENT_LIVE_BUTTONS_EVIDENCE_DIR` to a directory outside the checkout
+and all worktrees. Optionally set `SITE_AGENT_LIVE_ADMIN_ORIGIN`,
+`SITE_AGENT_LIVE_TEAM`, or `CHROMIUM_PATH`. For example in PowerShell:
+
+```powershell
+$env:SITE_AGENT_LIVE_BUTTONS_EVIDENCE_DIR = 'C:\Users\ondre\Projects\Nessie-artifacts\site-agent-app-audit-20261021\buttons'
+node scripts/site-agent-live/buttons.mjs
+```
+
+The census starts from declared authenticated route templates and follows
+visible same-origin links only when their path matches the declared template
+set. It excludes the root and call/conversation routes. Concrete paths, visible
+labels and URLs stay in memory; `buttons.json` contains only route templates,
+counts, safe failure codes, source SHA, browser version and the selected-team
+boolean. No screenshot, trace, HAR, storage export, route identifier, page
+text, or credential is written.
+
+For each observed page state, a separate browser DOM inventory compares visible
+enabled buttons, links, tabs and menu items with native `page_inspect` refs and
+their click operations. Unnamed controls, missing or duplicate refs, missing
+operations, covered-page controls advertised through an overlay, and truncated
+scans fail or leave the census partial. Page and scrollable control containers
+are traversed. The driver opens at most two visible menu triggers that declare
+`aria-haspopup="menu"`, inspects the foreground menu, and closes it with Escape;
+it never activates menu items. It does not open arbitrary business dialogs or
+activate business controls.
+
+The request guard allows reads, same-origin auth refresh/redemption, presence
+and push heartbeats, and the exact selected installation's page-sync POST. It
+intercepts every request and blocks every other write, including cross-origin
+writes, recording only the count. Chat, procedure publication,
+settings, membership, billing, email/SMS, key, credential, send, delete and
+publish writes are not allowed. A blocked write or partial route set fails the
+overall run. The driver establishes that the visible action is advertised with
+a live ref and supported click operation; it does not prove that every
+business action succeeded or persisted. Use focused synthetic journeys for
+mutating outcomes and safe cancel flows for dialogs.
+
+The parser, route-safety, request-guard and strict inventory comparison have a
+small synthetic gate:
+
+```powershell
+node --test scripts/site-agent-live/button-census.test.mjs
+```
+
+This gate does not establish production route coverage, installed Chrome
+conformance, browser support outside the tested build, or business persistence.
