@@ -46,6 +46,11 @@ try {
       assert.deepEqual(errors, [])
       assert.deepEqual(fixture.unhandled, [])
       console.log(`Archive Documents ${width}px: dialog and unarchive passed`)
+    } catch (error) {
+      await page.screenshot({ path: resolve(artifacts, `failure-${width}.png`), animations: 'disabled' })
+      console.error({ url: page.url(), errors, unhandled: fixture.unhandled,
+        body: (await page.locator('body').innerText()).slice(0, 1200) })
+      throw error
     } finally {
       await context.close()
     }
