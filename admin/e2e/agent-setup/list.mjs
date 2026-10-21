@@ -89,7 +89,7 @@ export const listCases = async ({ open, close, shoot, viewport }) => {
       await expectEventually(() => routerLocation(page), path, `${name} WebMCP doorway`)
       await page.getByRole('heading', { name: heading, exact: true }).waitFor()
       await inspectWebMcp(page, 'Site agents destination')
-      await page.getByRole('button', { name: 'Add site agent', exact: true }).waitFor()
+      await page.getByRole('button', { name: 'Add site agent', exact: true }).first().waitFor()
       await shoot(page, 'site-agents-doorway')
       await page.evaluate(() => window.__agentSetupRouter.navigate(-1))
       await row('Built-in Helper').waitFor()
