@@ -3,8 +3,9 @@ import { randomUUID } from 'node:crypto'
 import test, { type TestContext } from 'node:test'
 import { PrismaClient } from '@prisma/client'
 import { mintAgentAccessCredential, verifyAgentAccessCredential } from '../src/services/mcp-agent/agent-credential.js'
-import { redeemDeviceAuthorization, startDeviceAuthorization,
-  decideDeviceAuthorization } from '../src/services/mcp-agent/device-authorization.js'
+import { redeemDeviceAuthorization, startDeviceAuthorization }
+  from '../src/services/mcp-agent/device-authorization.js'
+import { decideAgentAuthorization } from '../src/services/mcp-agent/authorization-decision.js'
 import type { authorizeUoaRequest } from '../src/services/uoa-request-authorization.js'
 
 const databaseTest = process.env.DATABASE_URL ? test : test.skip
@@ -83,7 +84,8 @@ databaseTest('a transient mint failure rolls back redemption so the approved req
   const f = await fixture(t)
   const started = await startDeviceAuthorization(f.prisma, { clientName: `Test-${randomUUID()}`, scopes: ['boards_read'] })
   const pending = await f.prisma.agentAuthorizationRequest.findUniqueOrThrow({ where: { userCode: started.userCode } })
-  await decideDeviceAuthorization(f.prisma, { approve: true, approvedScopes: ['boards_read'],
+  await decideAgentAuthorization(f.prisma, { approve: true, approvedScopes: ['boards_read'],
+    grant: 'device_code',
     organizationId: f.input.organizationId, projectId: f.input.projectId, requestId: pending.id,
     teamId: f.input.teamId, uoaIdentity: f.identity, userId: f.user.id })
   const first = await redeemDeviceAuthorization(f.prisma, { deviceCode: started.deviceCode },
