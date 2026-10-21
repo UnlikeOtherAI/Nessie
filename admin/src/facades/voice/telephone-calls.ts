@@ -11,6 +11,7 @@ const Call = z.object({ id: z.string(), direction: z.string(), fromNumber: z.str
   endedAt: z.string().nullable(), agentId: z.string().nullable() })
 const Calls = z.object({ calls: z.array(Call) })
 const Created = z.object({ id: z.string(), state: z.string() })
+const Ended = z.object({ id: z.string(), status: z.string() })
 
 export type TelephoneCall = z.infer<typeof Call>
 
@@ -34,6 +35,17 @@ export const useStartTelephoneCall = () => {
   return useMutation({
     mutationFn: (body: { numberId: string; to: string; idempotencyKey: string }) =>
       client.post('/api/voice/telephone/calls', body, undefined, Created),
+    onSuccess: () => cache.invalidateQueries({ queryKey: ['telephone-calls', content.generation] }),
+  })
+}
+
+export const useEndTelephoneCall = () => {
+  const client = useApiClient()
+  const content = useTeamContentContext()
+  const cache = useQueryClient()
+  return useMutation({
+    mutationFn: (callId: string) => client.post(`/api/voice/telephone/calls/${callId}/end`,
+      {}, undefined, Ended),
     onSuccess: () => cache.invalidateQueries({ queryKey: ['telephone-calls', content.generation] }),
   })
 }
