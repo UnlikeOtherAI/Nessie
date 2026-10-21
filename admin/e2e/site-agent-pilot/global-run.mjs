@@ -6,7 +6,7 @@ import { ADMIN_URL, REPO_ROOT } from '../navigation/lib/config.mjs'
 import { startSiteAgentFixture } from './fixture-server.mjs'
 import { verifyExternalFrame } from './external-frame.mjs'
 import { verifyRailReload } from './reload-frame.mjs'
-import { inspectedControl, inspectionFillAnswers } from './observation-turn.mjs'
+import { inspectedControl, inspectionFillAnswers, verifyFieldCommit } from './observation-turn.mjs'
 import { verifyContentQueryObservation, verifyHelpObservation } from './help-observation.mjs'
 import { verifySiteAgentNavigation } from './navigation-flow.mjs'
 import { verifyChatPresentation } from './chat-presentation.mjs'
@@ -198,6 +198,7 @@ try {
     assert.equal(await page.getByRole('textbox', { name: 'Draft name', exact: true }).inputValue(), 'Observed draft')
     assert.equal(await page.getByTestId('global-draft').innerText(), 'Observed draft',
       'The visible field must update through its real React onChange handler')
+    await verifyFieldCommit({ page, send, requests, finishObservedTurn })
     first = requests.length
     await send('Show me a screenshot of this page.', [
       { reply: '', action: { name: 'page_screenshot', arguments: {} } },
