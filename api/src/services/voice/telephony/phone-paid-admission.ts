@@ -14,7 +14,8 @@ const ReservationRequest = z.object({ product: z.literal('nessie'), grant_id: z.
   parent_reservation_id: z.null(), stream_disclosure_version: z.string() })
 export const PhoneBillingOperation = z.object({ callId: z.string().uuid(), grantId: z.string(),
   fingerprint: z.string(), maxDurationSeconds: z.number().int().min(30).max(240),
-  reservationId: z.string().nullable(), reservationRequest: ReservationRequest.nullable(), streamStartedAt: z.string().datetime().nullable(),
+  reservationId: z.string().nullable(), reservationRequest: ReservationRequest.nullable(),
+  streamStartedAt: z.string().datetime().nullable(),
   streamStoppedAt: z.string().datetime().nullable(), streamSid: z.string().nullable() })
 
 export const telephoneLedgerHeaders = async (input: {
@@ -54,7 +55,10 @@ export const phoneBillingGrant = async (prisma: PrismaClient, call: PhoneCall) =
     throw new Error('Telephone allocation unavailable')
   }
   const operations = await prisma.smsOperation.findMany({ where: { numberId: allocation.numberId,
-    kind: 'voice_grant', state: 'active' }, orderBy: { createdAt: 'desc' }, take: 20 })
+    kind: 'voice_grant', state: 'active', AND: [
+      { input: { path: ['direction'], equals: call.direction } },
+      ...(call.direction === 'outbound' ? [{ input: { path: ['destinations'], array_contains: [call.toNumber] } }] : []),
+    ] }, orderBy: { createdAt: 'desc' }, take: 20 })
   const stored = operations.map(item => StoredVoiceGrant.parse(item.input)).find(item =>
     item.allocationId === call.allocationId && item.agentId === call.agentId
     && item.bindingRevision === (allocation.voiceBinding?.revision ?? null)
