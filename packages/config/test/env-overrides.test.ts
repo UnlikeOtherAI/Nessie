@@ -182,3 +182,12 @@ test('the rejection names the retirement rather than only the legal value', () =
 test('NESSIE_QUEUE_PROVIDER=local still loads', () => {
   assert.equal(load({ NESSIE_QUEUE_PROVIDER: 'local' }).queue.provider, 'local')
 })
+
+test('NESSIE_STORAGE_PUBLIC_ASSET_URL feeds storage.publicAssetUrl and stays unset by default', () => {
+  assert.equal(load({}).storage.publicAssetUrl, undefined)
+  assert.equal(load({ NESSIE_STORAGE_PUBLIC_ASSET_URL: '' }).storage.publicAssetUrl, undefined)
+  assert.equal(
+    load({ NESSIE_STORAGE_PUBLIC_ASSET_URL: 'https://assets.nessie.works/nessie' }).storage.publicAssetUrl,
+    'https://assets.nessie.works/nessie',
+  )
+})

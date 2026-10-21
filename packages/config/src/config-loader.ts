@@ -45,6 +45,7 @@ export const ConfigEnvMap = {
   NESSIE_STORAGE_ACCESS_KEY_ID: 'storage.accessKeyId',
   NESSIE_STORAGE_SECRET_ACCESS_KEY: 'storage.secretAccessKey',
   NESSIE_STORAGE_PUBLIC_ENDPOINT: 'storage.publicEndpoint',
+  NESSIE_STORAGE_PUBLIC_ASSET_URL: 'storage.publicAssetUrl',
   NESSIE_MAX_UPLOAD_BYTES: 'storage.maxUploadBytes',
   NESSIE_STORAGE_SIGNED_DOWNLOAD_MIN_BYTES: 'storage.signedDownloadMinBytes',
   NESSIE_QUEUE_PROVIDER: 'queue.provider',
