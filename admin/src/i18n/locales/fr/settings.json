@@ -37,7 +37,7 @@
     "colleagueVisibilityHint": "Seuls les collègues de cette équipe peuvent voir votre numéro vérifié lorsque cette option est activée.",
     "verification": "Vérification",
     "verifyButton": "Vérifier mon numéro",
-    "noSender": "La vérification sera disponible lorsque cette équipe disposera d’un numéro SMS enregistré.",
+    "noSender": "La vérification sera disponible lorsque cette équipe disposera d’un numéro SMS enregistré dans le même pays.",
     "code": "Code à six chiffres",
     "codeHint": "Saisissez le code envoyé par SMS à votre numéro.",
     "confirm": "Confirmer le code",

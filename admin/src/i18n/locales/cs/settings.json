@@ -37,7 +37,7 @@
     "colleagueVisibilityHint": "Po zapnutí uvidí vaše ověřené číslo jen kolegové v tomto týmu.",
     "verification": "Ověření",
     "verifyButton": "Ověřit moje číslo",
-    "noSender": "Ověření je dostupné, až bude mít tým registrované číslo pro SMS.",
+    "noSender": "Ověření je dostupné, až bude mít tým registrované číslo pro SMS ve stejné zemi.",
     "code": "Šestimístný kód",
     "codeHint": "Zadejte kód zaslaný na vaše číslo SMS zprávou.",
     "confirm": "Potvrdit kód",
