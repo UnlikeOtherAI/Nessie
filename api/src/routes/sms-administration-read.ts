@@ -119,14 +119,16 @@ export const registerSmsAdministrationReads = (app: FastifyInstance, context: Sm
     const actor = await admit(request, reply), params = parseInput(z.object({ id: z.string().uuid() }),
       request.params, reply, 'params')
     // Optional digits the number should contain, for a memorable one; without them, a random sample.
-    const query = parseInput(z.object({ digits: SmsDigits.optional() }).strict(), request.query, reply, 'query')
+    const query = parseInput(z.object({ digits: SmsDigits.optional(), allowCalls: z.enum(['true', 'false'])
+      .optional() }).strict(), request.query, reply, 'query')
     if (!actor || !params || !query) return reply
     return operation(reply, async (runtime) => {
       const application = await runtime.prisma.smsApplication.findFirst({ where: {
         id: params.id, business: { organizationId: actor.organizationId },
       } })
       if (!application) throw new SmsDomainError('NOT_FOUND', 404)
-      const numbers = await smsMobileInventory(runtime.provider, application.country, query.digits)
+      const numbers = await smsMobileInventory(runtime.provider, application.country, query.digits,
+        query.allowCalls !== 'false')
       let quotes: Awaited<ReturnType<typeof smsCustomerQuotes>> = []
       let quotationIssue: 'BILLING_REGION_REQUIRED' | null = null
       if (actor.billing) {

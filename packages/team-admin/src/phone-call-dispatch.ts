@@ -1,6 +1,7 @@
 import type { PhoneCall, PrismaClient } from '@prisma/client'
 
 import { twilioCreateVoiceCall } from './voice-provider-calls.js'
+import { smsDestinationCountry } from './sms-provider-lookup.js'
 import type { SmsProviderContext } from './sms-provider-request.js'
 
 export type PhoneCallDispatchResult = {
@@ -19,9 +20,28 @@ export const dispatchOutboundPhoneCall = async (input: {
   const origin = new URL(input.publicOrigin)
   if (origin.protocol !== 'https:' || origin.pathname !== '/' || origin.search || origin.hash
     || origin.username || origin.password) throw new Error('Voice public origin must be HTTPS')
+  const beforeClaim = await prisma.phoneCall.findFirst({ where: {
+    id: callId, direction: 'outbound', accountSid: provider.config.accountSid,
+    billingState: 'reserved', dispatchState: 'pending', providerCallSid: null,
+  }, select: { toNumber: true, allocation: { select: { number: { select: {
+    country: true, voiceAllowed: true,
+  } } } } } })
+  if (!beforeClaim) {
+    const call = await readCall(prisma, callId)
+    return call?.accountSid === provider.config.accountSid && call.direction === 'outbound'
+      ? { state: 'already_claimed', call } : { state: 'unavailable', call: null }
+  }
+  // The number's country is the only permitted outbound country. Perform this
+  // provider-backed check before claiming the one-shot paid side effect.
+  const destinationCountry = await smsDestinationCountry(provider, beforeClaim.toNumber)
+  if (!beforeClaim.allocation.number.voiceAllowed
+    || destinationCountry !== beforeClaim.allocation.number.country) {
+    return { state: 'unavailable', call: await readCall(prisma, callId) }
+  }
   const claimed = await prisma.phoneCall.updateMany({ where: {
     id: callId, direction: 'outbound', accountSid: provider.config.accountSid,
     billingState: 'reserved', dispatchState: 'pending', providerCallSid: null,
+    allocation: { number: { voiceAllowed: true, country: destinationCountry } },
   }, data: { dispatchState: 'claimed' } })
   if (claimed.count !== 1) {
     const call = await readCall(prisma, callId)

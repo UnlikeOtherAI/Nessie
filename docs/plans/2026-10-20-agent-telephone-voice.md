@@ -29,6 +29,14 @@ application route invokes dispatch yet.
 The signed outbound answer webhook now pins the provider CallSid to the paid
 intent and validates the stored From/To. It currently returns unavailable
 TwiML for every call, so no AI session or paid user-facing route is active.
+New number setup defaults to voice-capable inventory and an "Allow calls"
+choice. The number detail can change that permission independently of SMS.
+Legacy numbers start with voice permission off. This permission is a stored
+customer choice, not proof that Twilio voice routing, account dialing permission,
+AI admission or telephone billing is ready. Outbound intent and dispatch both
+resolve the destination country through Twilio Basic Lookup and allow only the
+provisioned number's country; a lookup failure refuses the call. The Twilio
+account's low-risk domestic dialing permission remains a separate setup gate.
 
 ## Outcome and boundary
 
@@ -51,7 +59,7 @@ has `capabilities.voice=true` and `capabilities.sms=true`; its `voice_url` is
 unset in both US1 and IE1 reads. A separate read-only Twilio Dialing Permissions read returned
 `low_risk_numbers_enabled=false` for GB; outbound UK calling is currently
 disabled at the account level. No geo permission was changed. These reads do
-not prove Ledger entitlement, UOA voice billing, or a functioning call.
+not prove Ledger entitlement, UOA telephone billing, or a functioning call.
 
 The existing browser call-record path reads `User.displayName` from Nessie's
 database. That separate UOA identity cleanup is outside this telephone task.
@@ -135,6 +143,14 @@ contract with UOA, including call legs, uncertain outcomes, rounding and funds
 exhaustion. Nessie stores operation and settlement references, never a second
 balance or tariff. A standing number grant records its real issuer for billing,
 without lending that issuer's personal tool authority to an external caller.
+Twilio does not list a separate charge for switching a voice-capable number's
+voice permission on. The product says that switching the stored permission is
+free, while number rental continues and live call minutes, media transport and
+AI usage incur their own charges. It must show the actual UOA customer tariff
+before a paid call can start. No additional country may be enabled for a call:
+all outbound numbers call only destinations in their own country, including
+when Twilio's account-level permission has a broader allowlist. Keep high-risk
+and premium ranges disabled.
 
 ## Owning surfaces and doorways
 
@@ -343,7 +359,7 @@ a generic agent prompt is not a consent or spend-control mechanism.
 | Order | Owner and coherent deliverable | Completion evidence |
 | --- | --- | --- |
 | 1 | Nessie API/worker: common agent conversation origin, context, tools and record services; authorize any selected agent in Admin | Existing PA routes/credentials still pass; a non-PA agent performs authorized work and persists its own call record; external origin denies private context |
-| 2 | Ledger and UOA owners: capability/model/voice catalogue, server realtime admission and usage, voice billing contract | Versioned contract fixtures and staging provider sessions for each advertised mode; missing support remains visibly unavailable |
+| 2 | Ledger and UOA owners: capability/model/voice catalogue, server realtime admission with paid token receipts, and a separate Twilio telephone charge contract | Versioned contract fixtures and staging provider sessions for each advertised mode; missing support remains visibly unavailable |
 | 3 | Nessie schema/team-admin/Admin: additive call/config models, independent number bindings and real UI doorways | Migration rehearsal, same-team authorization tests and headless settings/history journeys; SMS configuration and behavior remain unchanged |
 | 4 | Nessie API/team-admin: Twilio inbound/outbound bridge, codecs, interruptions, durable lifecycle and recovery | Signed webhook/WSS simulations, concurrency/replay tests and authorized real inbound/outbound calls |
 | 5 | Nessie Admin/control: monitoring, transfer and recovery, final production enablement | Transfer success/failure proof, team revocation proof, operator runbook and exact deployed revision evidence |

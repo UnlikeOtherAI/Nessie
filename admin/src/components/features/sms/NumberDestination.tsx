@@ -83,7 +83,8 @@ export const NumberDestination = ({ number }: { number: SmsNumber }) => {
         disabled={!number.routingReady} pending={smsAction.isPending}
         error={!smsAction.error ? null : isSmsPrepaidUnavailable(smsAction.error)
           ? t('prepaid.agentBillingUnavailable') : smsErrorMessage(smsAction.error)} onChoose={chooseSms} />
-      <DestinationChoice title={t('voiceDestination')} description={t('voiceDestinationExplanation')}
+      <DestinationChoice title={t('voiceDestination')} description={t('voiceDestinationExplanation')
+        + (number.voiceAllowed ? '' : ' ' + t('voiceServiceOff'))}
         selectedId={number.voiceAgentId} selectedLabel={number.voiceAgentName} noneLabel={t('voiceNoAgent')}
         choices={choices} face={face} canManage={number.canManage}
         disabled={number.voiceCapable === false && !number.voiceAgentId} pending={voiceAction.isPending}

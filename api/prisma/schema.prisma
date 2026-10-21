@@ -12901,6 +12901,8 @@ model SmsNumber {
   /// Last direct IncomingPhoneNumbers capability read; null has never been verified.
   voiceCapable Boolean? @map("voice_capable")
   voiceCapabilityCheckedAt DateTime? @map("voice_capability_checked_at")
+  /// Owner permission for telephone service; legacy numbers require an explicit opt-in.
+  voiceAllowed Boolean @default(false) @map("voice_allowed")
   smartEncoding Boolean @default(false) @map("smart_encoding")
   validityPeriod Int @default(36000) @map("validity_period")
   destinations String[] @default([])

@@ -111,6 +111,20 @@ test('mobile inventory requests only Mobile with SMS and filters unsupported or 
     { number: '+447700900003', country: 'GB', mobile: true, sms: true, voice: false,
       addressRequirements: 'none', available: true },
   ])
+  const voiceOnly = context({ available_phone_numbers: [
+    { phone_number: '+447700900001', iso_country: 'GB', address_requirements: 'none',
+      capabilities: { SMS: true, Voice: true } },
+    { phone_number: '+447700900003', iso_country: 'GB', address_requirements: 'none',
+      capabilities: { SMS: true, Voice: false } },
+  ] })
+  const fetchVoice = voiceOnly.fetchImpl
+  voiceOnly.fetchImpl = async (url, init) => {
+    assert.equal(new URL(String(url)).searchParams.get('VoiceEnabled'), 'true')
+    return fetchVoice(url, init)
+  }
+  assert.deepEqual((await smsMobileInventory(voiceOnly, 'GB', undefined, true)).map((row) => row.number),
+    ['+447700900001'])
+  assert.equal(await smsFindAvailableNumber(voiceOnly, 'GB', '+447700900003', true), null)
 })
 
 test('owned number voice capability is read independently of SMS', async () => {
