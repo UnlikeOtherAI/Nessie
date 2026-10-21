@@ -16,11 +16,10 @@ const formatBytes = (n: number): string => {
 const depthOf = (name: string): number => name.replace(/\/$/, '').split('/').length - 1
 const leafName = (name: string): string => name.replace(/\/$/, '').split('/').pop() || name
 
-type ZipContentsProps = { pageId: string; versionId: string }
+type ArchiveContentsProps = { pageId: string; versionId: string }
 
-// Browse a zip's entries (listed from its central directory, no server-side
-// extraction). Text entries can be peeked inline.
-export const ZipContents = ({ pageId, versionId }: ZipContentsProps) => {
+// Browse archive entries in a dialog without adding them to the Documents tree.
+export const ArchiveContents = ({ pageId, versionId }: ArchiveContentsProps) => {
   const { t } = useTranslation('knowledgeContent')
   const listing = useArchiveEntries(pageId, versionId)
   const [openPath, setOpenPath] = useState<string | null>(null)

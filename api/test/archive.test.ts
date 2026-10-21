@@ -1,0 +1,55 @@
+import assert from 'node:assert/strict'
+import { execFileSync } from 'node:child_process'
+import { mkdtemp, readFile, rm, symlink, writeFile, mkdir } from 'node:fs/promises'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { test } from 'node:test'
+import { gzipSync } from 'node:zlib'
+import { archiveFolderName, archiveKind, readArchive } from '../src/lib/archive.js'
+
+test('archive extensions and standalone gzip', async () => {
+  for (const name of ['a.zip', 'a.rar', 'a.tar', 'a.tar.gz', 'a.tgz', 'a.7z', 'a.gz']) {
+    assert.ok(archiveKind(name), name)
+  }
+  assert.equal(archiveFolderName('report.tar.gz'), 'report')
+  const result = await readArchive('notes.txt.gz', gzipSync('hello'), true)
+  assert.equal(result.entries[0]?.name, 'notes.txt')
+  assert.equal(result.files.get('notes.txt')?.toString(), 'hello')
+})
+
+const hasBsdtar = (() => {
+  try { execFileSync('bsdtar', ['--version']); return true } catch { return false }
+})()
+
+test('ZIP and TAR list and extract nested files', { skip: !hasBsdtar }, async () => {
+  const dir = await mkdtemp(join(tmpdir(), 'nessie-archive-test-'))
+  try {
+    await mkdir(join(dir, 'nested'))
+    await writeFile(join(dir, 'nested', 'hello.txt'), 'hello')
+    for (const format of ['zip', 'tar']) {
+      const archive = join(dir, `sample.${format}`)
+      execFileSync('bsdtar', ['-cf', archive, '--format', format === 'zip' ? 'zip' : 'ustar',
+        '-C', dir, 'nested'])
+      const bytes = await readFile(archive)
+      const listing = await readArchive(`sample.${format}`, bytes)
+      assert.deepEqual(listing.entries.map((entry) => entry.name), ['nested/', 'nested/hello.txt'])
+      const extracted = await readArchive(`sample.${format}`, bytes, true)
+      assert.equal(extracted.files.get('nested/hello.txt')?.toString(), 'hello')
+    }
+  } finally {
+    await rm(dir, { recursive: true, force: true })
+  }
+})
+
+test('archive links cannot become document files', { skip: !hasBsdtar }, async () => {
+  const dir = await mkdtemp(join(tmpdir(), 'nessie-archive-link-test-'))
+  try {
+    await writeFile(join(dir, 'target.txt'), 'text')
+    await symlink('target.txt', join(dir, 'link.txt'))
+    const archive = join(dir, 'links.tar')
+    execFileSync('bsdtar', ['-cf', archive, '-C', dir, 'link.txt'])
+    await assert.rejects(readArchive('links.tar', await readFile(archive)))
+  } finally {
+    await rm(dir, { recursive: true, force: true })
+  }
+})

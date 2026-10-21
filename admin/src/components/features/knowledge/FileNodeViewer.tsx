@@ -68,7 +68,7 @@ export const FileNodeViewer = ({
   const markdownPreview = previewKind === 'text'
     && (Boolean(version?.sourceContentHash) || isMarkdownFilename(page.title))
   const [markdownEditorOpen, setMarkdownEditorOpen] = useState(false)
-  const [archiveOpen, setArchiveOpen] = useState(false)
+  const [archiveOpen, setArchiveOpen] = useState(() => isArchiveFilename(page.title))
   const attachmentPickerRef = useRef<HTMLInputElement>(null)
   const [markdownEditorBaseVersionId, setMarkdownEditorBaseVersionId] = useState<string | null>(null)
   // Pin the PDF preview blob's MIME to application/pdf so a file with an

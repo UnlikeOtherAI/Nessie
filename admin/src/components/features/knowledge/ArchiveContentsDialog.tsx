@@ -4,7 +4,7 @@ import { useUnarchive } from '../../../facades/knowledge/file-hooks'
 import { useKnowledgePage } from '../../../facades/knowledge/hooks'
 import { useToasts } from '../../../providers/ToastProvider'
 import { Dialog } from '../../shared/Dialog'
-import { ZipContents } from './ZipContents'
+import { ArchiveContents } from './ArchiveContents'
 
 type Props = {
   onClose: () => void
@@ -59,7 +59,7 @@ export const ArchiveContentsDialog = ({
     >
       <p className="mb-3 text-sm text-[color:var(--tx2)]">{t('archiveStillCompressed')}</p>
       {error ? <p role="alert" className="mb-3 text-sm text-[color:var(--danger)]">{error}</p> : null}
-      {effectiveVersionId ? <ZipContents pageId={pageId} versionId={effectiveVersionId} />
+      {effectiveVersionId ? <ArchiveContents pageId={pageId} versionId={effectiveVersionId} />
         : <p>{t('loading')}</p>}
     </Dialog>
   )
