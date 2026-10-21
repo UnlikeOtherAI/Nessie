@@ -9,6 +9,7 @@ export type ObservedControl = {
   type?: string
   operations?: ('click' | 'fill' | 'select')[]
   options?: { value: string; name: string; disabled: boolean }[]
+  optionsPage?: { offset: number; total: number; nextOffset?: number; truncated: boolean }
 }
 
 export type SiteSnapshot = {
@@ -181,7 +182,8 @@ export class SiteObserver {
 
   private roots(): readonly Element[] { return this.options.roots?.() ?? [this.document.documentElement] }
 
-  async inspect(limit = 100, signal?: AbortSignal): Promise<SiteSnapshot> {
+  async inspect(limit = 100, signal?: AbortSignal,
+    selection?: { element: HTMLSelectElement; offset: number }): Promise<SiteSnapshot> {
     this.invalidate()
     const revision = this.revision
     const controls: ObservedControl[] = []
@@ -212,23 +214,28 @@ export class SiteObserver {
         sliceStarted = performance.now()
       }
     }
-    candidates.sort((left, right) => Number(right.onscreen) - Number(left.onscreen))
+    candidates.sort((left, right) => Number(right.element === selection?.element) - Number(left.element === selection?.element)
+      || Number(right.onscreen) - Number(left.onscreen))
     for (const { element } of candidates.slice(0, limit)) {
         if (signal?.aborted) throw new Error('cancelled')
         const ref = `r${this.revision}-${++this.nextRef}`
         this.refs.set(ref, element)
         const name = this.redact(siteAgentControlName(element).replace(/\s+/g, ' ').trim()).slice(0, 160)
+        const options = element instanceof HTMLSelectElement
+          ? [...element.options].filter((option) => !isSiteAgentPrivate(option)) : []
+        const offset = element === selection?.element ? selection.offset : 0
         if (element instanceof HTMLInputElement && element.type === 'file') gaps.push('file_input')
         controls.push({ ref, role: roleOf(element), name, operations: operationsOf(element),
           ...(element instanceof HTMLInputElement ? { type: element.type }
             : siteAgentEditableControl(element) ? { type: siteAgentEditableControl(element)!.format } : {}),
           disabled: element.matches(':disabled') || element.getAttribute('aria-disabled') === 'true',
           ...(this.options.includeText && element instanceof HTMLSelectElement
-            ? { options: [...element.options].filter((option) => !isSiteAgentPrivate(option)).slice(0, 20)
+            ? { options: options.slice(offset, offset + 20)
               .map((option) => ({
             value: option.value.slice(0, 200), name: this.redact(option.label).slice(0, 160),
-            disabled: option.disabled,
-            })) } : {}),
+            disabled: option.disabled || Boolean(option.closest('optgroup[disabled]')),
+            })), optionsPage: { offset, total: options.length, truncated: offset > 0 || offset + 20 < options.length,
+              ...(offset + 20 < options.length ? { nextOffset: offset + 20 } : {}) } } : {}),
         })
         if (new TextEncoder().encode(JSON.stringify(controls)).length > 24_000) {
           controls.pop()

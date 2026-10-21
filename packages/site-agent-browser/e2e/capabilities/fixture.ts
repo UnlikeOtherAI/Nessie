@@ -86,6 +86,11 @@ const render = (screen: 'list' | 'detail' | 'edit') => {
       + '<label>Colour<input type="color"></label><label>Scale<input type="range" min="0" max="100"></label>'
       + '<label>Locked<input readonly value="private current value"></label>'
       + '<label>Queue<select><option value="inbox">Inbox</option><option value="later">Later</option></select></label>'
+      + '<label>Long selector<select id="long-select">'
+      + '<option hidden value="HIDDEN_OPTION_SENTINEL">HIDDEN_OPTION_SENTINEL</option>'
+      + '<option data-nessie-private value="PRIVATE_OPTION_SENTINEL">PRIVATE_OPTION_SENTINEL</option>'
+      + Array.from({ length: 45 }, (_, index) => `<option value="choice-${index}">Choice ${index}</option>`).join('')
+      + '<optgroup disabled label="Disabled group"><option value="disabled-choice">Disabled choice</option></optgroup></select></label>'
       + '<button role="switch" aria-checked="false">Enabled</button><button role="tab">Details tab</button>'
       + '<button id="menu-open">Actions</button><div id="menu" role="menu" hidden><button role="menuitem">Archive draft</button></div>'
       + '<div contenteditable="true" role="textbox" aria-label="Description">PRIVATE_RICH_DRAFT_SENTINEL</div>'
