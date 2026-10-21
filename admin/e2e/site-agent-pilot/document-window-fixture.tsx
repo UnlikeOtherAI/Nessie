@@ -58,8 +58,7 @@ const api = { get: async (path: string) => {
 } } as unknown as ApiClient
 const session = { token: 'document-window-session', sessionState: 'authenticated',
   me: { context: { organizationId: identity.organizationId, projectId: identity.teamId, teamId: identity.teamId },
-    user: { id: identity.userId, roleIds: ['owner'], superAdmin: false, preferences: {} } } as MeResponse }
-  as AuthSessionContextValue
+    user: { id: identity.userId, roleIds: ['owner'], superAdmin: false, preferences: {} } } as MeResponse } as AuthSessionContextValue
 const router = createBrowserRouter([{ path: '/documents/:spaceId/:pageId', element: <DocumentWindowPage /> }])
 document.documentElement.dataset.theme = 'nessie'
 await initializeLocalization()
