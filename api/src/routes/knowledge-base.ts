@@ -1,5 +1,5 @@
 import type { FastifyInstance } from 'fastify';
-import { KnowledgePageRevisionConflictError, canWriteSpace, coreDocumentFilename, isAgentCoreDocumentPage, restoreSpreadsheetVersion, type KnowledgePageRecord } from '@nessie/knowledge';
+import { KnowledgePageRevisionConflictError, archivablePageIds, canWriteSpace, coreDocumentFilename, isAgentCoreDocumentPage, restoreSpreadsheetVersion, type KnowledgePageRecord } from '@nessie/knowledge';
 import { attributionFromActorContext } from '@nessie/runtime';
 import { MoveKnowledgePageBodySchema, PublishKnowledgePageBodySchema, RestoreKnowledgePageVersionBodySchema, UpdateKnowledgePageBodySchema } from '../contracts/knowledge-base.js';
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js';
@@ -160,13 +160,24 @@ export const registerKnowledgeBaseRoutes = (
         'Required agent instructions cannot be archived',
       )
     }
-    // Free the page's stored files (file-node versions + drawer attachments) and
-    // decrement storage usage before archiving, so deletion always updates usage.
-    await deps.fileService.purgeKnowledgePageFiles(
-      pageId,
-      actorContext.tenant.organizationId,
-      attributionFromActorContext(actorContext),
-    )
+    // Free the stored files (file-node versions + drawer attachments) of the
+    // page and, for a folder, of everything inside it, and decrement storage
+    // usage before archiving, so deletion always updates usage.
+    let pageIds: string[]
+    try {
+      pageIds = await archivablePageIds(prisma, actorContext.tenant.organizationId, pageId)
+    } catch (error) {
+      return sendKnowledgeMutationError(request, reply, error, {
+        code: 'KNOWLEDGE_PAGE_INVALID', message: 'Page could not be deleted', statusCode: 400,
+      })
+    }
+    for (const id of pageIds) {
+      await deps.fileService.purgeKnowledgePageFiles(
+        id,
+        actorContext.tenant.organizationId,
+        attributionFromActorContext(actorContext),
+      )
+    }
     const page = await provider.archivePage(actorContext.tenant.organizationId, pageId)
     if (!page) return sendApiError(reply, 404, 'KNOWLEDGE_PAGE_NOT_FOUND', 'Page not found')
     await emitAuditEvent(prisma, {
