@@ -27,7 +27,7 @@ export const resolvePersonalVoiceGuest = async (prisma: PrismaClient, input: {
     || (input.active && (call.endedAt || call.billingState !== 'reserved' || !call.streamSid
       || !call.callerProofExpiresAt || call.callerProofExpiresAt <= new Date()))) return null
   const allocation = await prisma.smsAllocation.findFirst({ where: { id: binding.allocationId,
-    endedAt: null, endpoint: { organizationId: input.organizationId, teamId: input.teamId, status: 'active' } },
+    endedAt: null, endpoint: { organizationId: input.organizationId, teamId: input.teamId } },
   include: { voiceBinding: true } })
   if (!allocation || allocation.personalOwnerSub !== binding.ownerSubject
     || binding.ownerSubject === binding.callerSubject

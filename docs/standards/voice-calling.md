@@ -296,7 +296,10 @@ Ledger has no paid telephone transport for them. An unconfigured agent uses
 the OpenAI `gpt-realtime-2.1`/`marin` default; Ledger still checks the model and
 prepaid entitlement before a call may connect. Disabling a configured choice
 blocks calls for that agent. Number call routing is controlled separately on
-the number's page.
+the number's page. Voice admission accepts an owned number in `setup` or
+`active` when its voice capability, call permission, binding and paid grant
+are valid. SMS sender readiness does not disable a separately enabled call.
+Paused, suspended and released numbers cannot place or receive calls.
 
 The personal number in Profile is UOA-owned. Nessie relays its pending,
 verified and colleague-visibility state through a subject-bound UOA request.

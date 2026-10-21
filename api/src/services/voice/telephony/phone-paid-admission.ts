@@ -44,8 +44,8 @@ export const telephoneLedgerHeaders = async (input: {
 
 export const phoneBillingGrant = async (prisma: PrismaClient, call: PhoneCall) => {
   const allocation = await prisma.smsAllocation.findFirst({ where: { id: call.allocationId,
-    endedAt: null, number: { voiceAllowed: true, voiceCapable: true },
-    endpoint: { organizationId: call.organizationId, teamId: call.teamId, status: 'active' } },
+    endedAt: null, number: { voiceAllowed: true, voiceCapable: true, status: { in: ['setup', 'active'] } },
+    endpoint: { organizationId: call.organizationId, teamId: call.teamId } },
   include: { number: true, voiceBinding: true } })
   if (!allocation || !call.agentId || call.endedAt
     || (allocation.voiceBinding && (allocation.voiceBinding.agentId !== call.agentId
