@@ -39,22 +39,24 @@ export const setPhoneVoiceAllowed = async (deps: SmsDomainDeps, actor: SmsActor,
 
 /** Assign voice independently of the SMS responder on the same allocation. */
 export const setPhoneVoiceAgent = async (deps: SmsDomainDeps, actor: SmsActor, input: {
-  numberId: string; teamId: string; revision: number; agentId: string | null
+  numberId: string; teamId: string; revision: number; agentId: string | null; allowed: boolean
   authorizeTeamManagement: () => Promise<boolean>
 }): Promise<void> => {
+  if (!input.allowed && input.agentId) throw new SmsDomainError('INVALID_VOICE_DESTINATION')
   if (!await input.authorizeTeamManagement()) throw new SmsDomainError('NOT_FOUND', 404)
   const number = await deps.prisma.smsNumber.findFirst({
     where: { id: input.numberId, organizationId: actor.organizationId },
-    select: { id: true, accountSid: true, providerSid: true, number: true },
+    select: { id: true, accountSid: true, providerSid: true, number: true, country: true },
   })
   if (!number?.providerSid || number.accountSid !== deps.provider.config.accountSid) {
     throw new SmsDomainError('NUMBER_UNAVAILABLE')
   }
-  const owned = input.agentId ? await smsReadOwnedNumber(deps.provider, number.providerSid) : null
-  if (input.agentId && (!owned || owned.phone_number !== number.number
+  const owned = input.allowed ? await smsReadOwnedNumber(deps.provider, number.providerSid) : null
+  if (input.allowed && (!owned || owned.phone_number !== number.number
     || owned.capabilities.voice !== true)) {
     throw new SmsDomainError('VOICE_CAPABILITY_UNAVAILABLE')
   }
+  if (input.allowed) await ensureDomesticVoiceDialing(deps.provider, number.country)
   await deps.prisma.$transaction(async (tx) => {
     await lockSmsNumber(tx, number.id)
     if (!await input.authorizeTeamManagement()) throw new SmsDomainError('NOT_FOUND', 404)
@@ -89,6 +91,7 @@ export const setPhoneVoiceAgent = async (deps: SmsDomainDeps, actor: SmsActor, i
       await tx.phoneVoiceBinding.deleteMany({ where: { allocationId: allocation.id } })
     }
     await tx.smsNumber.update({ where: { id: number.id }, data: {
+      voiceAllowed: input.allowed,
       ...(owned ? { voiceCapable: true, voiceCapabilityCheckedAt: new Date() } : {}),
       revision: { increment: 1 },
     } })

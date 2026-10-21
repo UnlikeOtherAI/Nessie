@@ -37,7 +37,9 @@ export const verifyRegionalPrices = async ({ page, origin, artifacts, control })
       await dialog.getByRole('button', { name: 'Add 1 number · €' + monthly + '/month', exact: true }).waitFor()
       const copy = await dialog.innerText()
       assert.doesNotMatch(copy, /15\s*%|€\s*3\b|EUR\s*3\b|markup|provider cost|Twilio cost|segment/i)
-      assert.equal(await dialog.getByRole('checkbox', { name: 'Allow calls' }).isChecked(), true)
+      assert.equal(await dialog.getByRole('checkbox', { name: 'Allow calls' }).count(), 0)
+      assert.ok(inventory.numbers.every((number) => number.voice === true),
+        'The offered numbers support later call assignment')
       const boxes = await dialog.getByRole('checkbox', { name: /^\+/ }).evaluateAll((inputs) => inputs.map((input) =>
         ({ label: input.labels?.[0]?.textContent ?? '', checked: input.checked })))
       assert.ok(boxes.length > 1)
@@ -51,18 +53,6 @@ export const verifyRegionalPrices = async ({ page, origin, artifacts, control })
       assert.ok(close && close.width >= 44 && close.height >= 44, 'Close remains a touch target')
       await page.screenshot({ path: join(artifacts, 'pricing-' + country + '-' + width + '.png'),
         fullPage: true, animations: 'disabled' })
-      if (country === 'GB' && width === 1280) {
-        const allowCalls = dialog.getByRole('checkbox', { name: 'Allow calls' })
-        const [withoutVoice] = await Promise.all([
-          page.waitForResponse((item) => new URL(item.url()).searchParams.get('allowCalls') === 'false'
-            && item.status() === 200),
-          allowCalls.click(),
-        ])
-        assert.equal((await withoutVoice.json()).data.numbers.length > 0, true)
-        assert.equal(await allowCalls.isChecked(), false)
-        await allowCalls.click()
-        assert.equal(await allowCalls.isChecked(), true)
-      }
     }
   }
   await control({ reset: true })

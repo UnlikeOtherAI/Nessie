@@ -49,12 +49,13 @@ export const registerSmsTeamAgentRoutes = (app: FastifyInstance, context: SmsAdm
     if (!requireMailMutationRequest(request, reply, deps)) return reply
     const selected = await managed(request, reply)
     const body = parseInput(z.object({ revision: z.number().int().nonnegative(),
-      agentId: z.string().uuid().nullable() }).strict(), request.body, reply)
+      agentId: z.string().uuid().nullable(), allowed: z.boolean() }).strict()
+      .refine((value) => value.allowed || value.agentId === null), request.body, reply)
     if (!selected || !body) return reply
     return operation(reply, async (sms) => {
       await setPhoneVoiceAgent(sms, await createSmsActor(deps, selected.actor), {
         numberId: selected.params.id, teamId: selected.params.teamId,
-        revision: body.revision, agentId: body.agentId,
+        revision: body.revision, agentId: body.agentId, allowed: body.allowed,
         authorizeTeamManagement: async () => {
           const access = await resolveSelectedTeamManagement(deps.prisma, selected.actor)
           return access.isTeamMember && access.canManageTeam && access.teamId === selected.params.teamId
