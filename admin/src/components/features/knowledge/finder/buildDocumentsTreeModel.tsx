@@ -101,7 +101,7 @@ export type DocumentsTreePagesInput = Pick<
 // that extends a selection opens nothing (`finderClickOpens`).
 const pressedWith = (desktop: boolean) => (kind: Kind, open: () => void) => (event: MouseEvent<HTMLElement>) => {
   if (finderClickOpens(event, finderRowOpenGesture(kind, desktop),
-    (event.nativeEvent as PointerEvent).pointerType === 'touch')) open()
+    (event.nativeEvent as PointerEvent | undefined)?.pointerType === 'touch')) open()
 }
 
 const found = (id: string, kind: Kind, variant: 'item' | 'root'): SidebarMenuRow['data'] => ({
