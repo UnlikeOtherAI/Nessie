@@ -112,14 +112,15 @@ contexts; a popover inside a modal dialog; a sibling popover outside the modal
 subtree; each valid order of a native dialog and popover; and non-overlapping
 ambiguous dialogs. Covered overlay and route text must never appear in the scan.
 
-Control refs bind the observed target markup, page context, foreground root and
-interaction generation. An unrelated DOM update invalidates an in-progress scan
-and the WebMCP index while preserving unchanged control leases. A fresh
+Control refs bind the observed target markup, its ancestor chain, record-like
+row context, page context, foreground root and interaction generation. An
+unrelated DOM update invalidates an in-progress scan and the WebMCP index while
+preserving unchanged control leases. A fresh
 inspection or explicit retirement clears those leases; changed, disabled,
 private, covered, re-scoped or human-interacted targets are refused. The native
 journey checks clock updates between inspection and click/fill, then verifies
-target, ancestor privacy, disabled, root, page-context, human-interaction and
-new-inspection retirement. Leases also compare live checkbox/radio state,
+target, changed row labels, row reparenting, ancestor privacy, disabled, root,
+page-context, human-interaction and new-inspection retirement. Leases also compare live checkbox/radio state,
 textarea/input values and native select selection so property-only updates
 without DOM mutations or input events cannot reuse stale refs. These form-state
 signatures stay private to the in-memory lease and are never added to snapshots

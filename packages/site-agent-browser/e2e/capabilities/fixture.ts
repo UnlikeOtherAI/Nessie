@@ -73,7 +73,10 @@ const render = (screen: 'list' | 'detail' | 'edit') => {
   cleanupEditor()
   history.pushState({}, '', `/${screen}`)
   if (screen === 'list') {
-    main.innerHTML = '<h1>Items</h1><table><tbody><tr tabindex="0"><td>Sample item</td></tr></tbody></table>'
+    main.innerHTML = '<h1>Items</h1><table><tbody><tr tabindex="0"><td>Sample item</td></tr>'
+      + '<tr id="lease-record-row" data-record-id="record-one"><td id="lease-record-label">Lease context</td>'
+      + '<td><button id="lease-record-action">Delete record</button></td></tr>'
+      + '<tr id="lease-other-row" data-record-id="record-two"><td>Other record</td></tr></tbody></table>'
       + '<details><summary>Advanced options</summary><p>Additional page functionality</p></details>'
       + '<a href="#details">Item guide</a><button aria-label="Open item options"><svg aria-hidden="true"></svg></button>'
       + '<p id="lease-clock">Tick 0</p><button id="lease-action">Lease action</button>'

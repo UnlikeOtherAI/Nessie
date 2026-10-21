@@ -72,6 +72,34 @@ try {
     const listCoverage = await assertAdvertisedCoverage(page, list, 'list', listEvidence.inventory)
     assert.ok(listCoverage.excluded.disabled > 0, 'disabled controls are reported outside actionable coverage')
     coverage.push({ surface: 'list', ...listCoverage })
+    let contextSnapshot = await inspect()
+    let rowAction = contextSnapshot.value.controls.find(({ name }) => name === 'Delete record')
+    assert.ok(rowAction, 'The record action is indexed inside its row context')
+    await page.evaluate(() => {
+      document.querySelector('#lease-record-label').textContent = 'Reused for another record'
+    })
+    assert.deepEqual(await execute('page_click', { ref: rowAction.ref }),
+      { status: 'failed', error: 'stale_target' },
+      'An unchanged button cannot retain its ref after the surrounding record label changes')
+    await page.evaluate(() => { document.querySelector('#lease-record-label').textContent = 'Lease context' })
+    contextSnapshot = await inspect()
+    rowAction = contextSnapshot.value.controls.find(({ name }) => name === 'Delete record')
+    assert.ok(rowAction)
+    await page.evaluate(() => {
+      const action = document.querySelector('#lease-record-action')
+      const destination = document.querySelector('#lease-other-row')
+      const cell = document.createElement('td')
+      cell.append(action)
+      destination.append(cell)
+    })
+    assert.deepEqual(await execute('page_click', { ref: rowAction.ref }),
+      { status: 'failed', error: 'stale_target' },
+      'An unchanged button cannot retain its ref after moving to another record row')
+    await page.evaluate(() => {
+      const action = document.querySelector('#lease-record-action')
+      const destination = document.querySelector('#lease-record-row td:last-child')
+      destination.append(action)
+    })
     const indexedMutation = await page.evaluate(() => window.capabilitiesFixture.inspectDuringIndexMutation())
     assert.equal(indexedMutation.status, 'failed',
       `A page mutation during async capability indexing cannot return a complete old snapshot: ${JSON.stringify(indexedMutation)}`)
