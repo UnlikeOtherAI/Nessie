@@ -65,8 +65,11 @@ dialog, confirms the window has no admin navigation sidebar, and retires the
 selected-team content context to verify the old document and doorway disappear.
 These controlled fixture callbacks establish the rendered host integration, not
 live authentication or production data isolation. Browser capability inspection
-waits for foreground overlay animations to finish (within a bounded timeout) so
-an opening menu is not reported as a complete stale page scan.
+waits for foreground overlay animations to finish (within a bounded timeout),
+then re-resolves the foreground root until it stays stable. This handles menus
+that begin at zero opacity as page content and become the inspected root after
+their entrance animation, instead of returning a page-transition failure for a
+successful open.
 
 Browser journeys run locally and headless, never in CI. Evidence lives outside
 disposable worktrees. The native-required journey refuses a missing browser API

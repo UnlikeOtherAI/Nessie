@@ -310,6 +310,7 @@ try {
     await click('Details tab'); assert.equal(await page.locator('main').getAttribute('data-tab'), 'details')
     await click('Actions')
     const menu = await inspect()
+    assert.equal(menu.status, 'observed', `Foreground menu inspection completes after root transition: ${JSON.stringify(menu)}`)
     assert.ok(menu.value.controls.some(({ name, role }) => name === 'Archive draft' && role === 'menuitem'),
       'inspection waits for the foreground menu entrance animation before declaring the index complete')
     coverage.push({ surface: 'menu', ...(await assertAdvertisedCoverage(page, menu, 'menu')) })
