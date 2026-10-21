@@ -445,7 +445,10 @@ Writes and formatting require the observation from that inspection. The adapter
 rechecks the active workbook, viewport, selection and observed cell contents and
 styles. A changed document, hidden grid, revoked write permission or pending
 cell/formula-bar draft refuses the action. It never commits or discards a
-person's unfinished edit. Formatting reuses the existing currency-literal guard
+person's draft. IronCalc's always-visible formula-bar textarea is a read
+surface while idle; draft detection uses the cell editor's rendered edit-state
+class, which reflects an active edit from either editor even after focus moves.
+Formatting reuses the existing currency-literal guard
 through the browser-safe `@nessie/spreadsheet/engine` export.
 
 Edits call the mounted model through `applyIntent`, with evaluation paused,
