@@ -18,6 +18,7 @@ import { readStateFailure } from './read-state.mjs'
 import { mailReviewJourneys } from './review-journeys.mjs'
 import { mailBackJourneys } from './navigation-back.mjs'
 import { createMailFixtures } from './fixtures.mjs'
+import { pngOf } from '../comms/attachment-fixtures.mjs'
 import { agentCardMailDraft, agentCardMailCancel, clientsEmailApproval, chatDoorway, gmailPreviewDirectSend, gmailPreviewRevocation, narrowComposeDoorway } from './chat-draft-review.mjs'
 import { adminUrl, startAdmin, warmAdmin } from './servers.mjs'
 
@@ -27,6 +28,7 @@ const attachmentsOnly = process.argv.includes('--attachments-only')
 const screenshots = resolve(process.env.CONNECTED_MAIL_SHOTS_DIR
   || resolve(here, '..', '..', '..', 'e2e', 'screenshots', reviewOnly ? 'connected-mail-review' : 'connected-mail'))
 const chromiumPath = process.env.CHROMIUM_PATH?.trim() || undefined
+const trackingPixel = pngOf(1, 1, [46, 94, 140])
 
 const assert = (condition, message) => {
   if (!condition) throw new Error(message)
@@ -100,7 +102,7 @@ const newPage = async (browser, fixture, { height, name, width }) => {
   const trackerRequests = []
   await context.route('https://tracker.example/**', (route) => {
     trackerRequests.push(route.request().url())
-    return route.fulfill({ body: 'fixture-image', contentType: 'image/png', status: 200 })
+    return route.fulfill({ body: trackingPixel, contentType: 'image/png', status: 200 })
   })
   const page = await context.newPage()
   page.setDefaultTimeout(20_000)
