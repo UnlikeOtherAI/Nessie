@@ -66,14 +66,23 @@ const ScreenshotMetadata = z.object({
   height: z.number().int().min(1).max(900), pixelsAvailableToAssistant: z.literal(false),
   shownInChat: z.literal(true),
 }).strict()
+const ScreenshotErrorSchema = z.enum([
+  'screenshot_unsupported_content', 'screenshot_unavailable', 'page_unavailable', 'cancelled',
+  'stale_page', 'page_transition_pending', 'invalid_arguments',
+])
 const ToolResult = z.object({
   name: SiteAgentToolNameSchema,
   status: z.enum(['observed', 'dispatched', 'failed', 'outcome_unknown', 'unsupported']),
   value: z.unknown().optional(), error: z.string().max(255).optional(),
 }).strict().superRefine((result, context) => {
-  if (result.name === 'page_screenshot' && result.status === 'observed'
-    && !ScreenshotMetadata.safeParse(result.value).success) {
-    context.addIssue({ code: 'custom', message: 'Screenshot results contain metadata only' })
+  if (result.name === 'page_screenshot') {
+    const invalidObserved = result.status === 'observed'
+      && (result.error !== undefined || !ScreenshotMetadata.safeParse(result.value).success)
+    const invalidOther = result.status !== 'observed' && (result.value !== undefined
+      || (result.error !== undefined && !ScreenshotErrorSchema.safeParse(result.error).success))
+    if (invalidObserved || invalidOther) {
+      context.addIssue({ code: 'custom', message: 'Screenshot results contain metadata only' })
+    }
   }
 }).transform(({ value, error, ...result }) => ({ ...result,
   ...(value !== undefined ? { value } : {}), ...(error !== undefined ? { error } : {}),

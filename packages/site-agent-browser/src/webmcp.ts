@@ -72,6 +72,10 @@ export const registerPageWebMcp = async (document: Document, tools: PageTools,
   const mutations = typeof MutationObserver === 'undefined' ? null : new MutationObserver(reconcile)
   try {
     for (const descriptor of tools.descriptors) {
+      // Screenshot bytes are a chat-preview side channel. Native WebMCP can
+      // return only a tool result, so registering this descriptor there would
+      // expose the raw data URL to the host/model callback without a preview.
+      if (descriptor.name === 'page_screenshot') continue
       await context.registerTool({ ...descriptor, name: `${NATIVE_PAGE_TOOL_PREFIX}${descriptor.name}`,
         execute: (input, { signal }) => tools.execute(descriptor.name, input,
           AbortSignal.any([owner.signal, signal])),

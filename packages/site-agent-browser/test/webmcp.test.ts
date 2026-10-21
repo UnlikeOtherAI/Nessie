@@ -69,6 +69,23 @@ describe('document-first WebMCP registration', () => {
     assert.equal('modelContext' in document, false)
   })
 
+  it('keeps the chat-only screenshot out of native WebMCP registrations and callbacks', async () => {
+    const registered: { name: string; execute: (input: unknown, options: { signal: AbortSignal }) => Promise<unknown> }[] = []
+    const document = { modelContext: { registerTool: async (tool: typeof registered[number]) => {
+      registered.push(tool)
+    } } } as unknown as Document
+    const registry = tools()
+    registry.descriptors.push({ ...registry.descriptors[0]!, name: 'page_screenshot' })
+    registry.execute = async (name) => ({ status: 'observed', value: name === 'page_screenshot'
+      ? { format: 'jpeg', width: 1, height: 1, dataUrl: 'data:image/jpeg;base64,SECRET' }
+      : { name } })
+
+    const dispose = await registerPageWebMcp(document, registry)
+    assert.deepEqual(registered.map(({ name }) => name), ['nessie_page_inspect'])
+    assert.equal(registered.some(({ name }) => name.includes('screenshot')), false)
+    dispose()
+  })
+
   it('retires partial registrations if the browser refuses a later tool', async () => {
     let signal: AbortSignal | null = null
     let count = 0

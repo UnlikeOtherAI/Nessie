@@ -22,6 +22,7 @@ const refusedId = 'ed27bdf7-f66b-44e3-bd8b-cf3d4a8a3818'
 let hostOrigin = ''
 let frameOrigin = ''
 let bootstraps = 0
+let captureResourceRequests = 0
 const frameServer = await createViteServer({ configFile: false, root, appType: 'custom',
   server: { host: '127.0.0.1', port: 0, strictPort: false, hmr: false }, logLevel: 'error' })
 frameServer.middlewares.use((request, response, next) => {
@@ -47,6 +48,7 @@ frameServer.middlewares.use((request, response, next) => {
     response.end('<!doctype html><html lang="en"><title>Protected fixture</title>'
       + '<body style="font:16px system-ui;padding:24px;background:rgb(220,0,200)"><h1>Nessie test frame</h1>'
       + '<p>This synthetic sign-in verifies the page bridge only.</p><button id="authenticate">Continue test sign-in</button>'
+      + '<textarea id="chat-draft" data-nessie-site-agent-ignore aria-label="Unsent chat draft"></textarea>'
       + '<p id="state">Waiting for test sign-in</p><script type="module" src="/e2e/embed/frame.ts"></script></body></html>')
     return
   }
@@ -58,6 +60,12 @@ frameServer.middlewares.use((request, response, next) => {
 await frameServer.listen()
 frameOrigin = `http://127.0.0.1:${frameServer.httpServer.address().port}`
 const hostServer = createServer((request, response) => {
+  if (request.url.startsWith('/capture-resource.png')) {
+    captureResourceRequests += 1
+    response.setHeader('content-type', 'image/png')
+    response.end(Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/Wl8AAAAASUVORK5CYII=', 'base64'))
+    return
+  }
   if (request.url.startsWith('/head')) {
     response.setHeader('content-type', 'text/html')
     response.write(`<!doctype html><html lang="en"><head><title>Head script fixture</title>
@@ -165,8 +173,10 @@ try {
     await page.keyboard.press('Tab')
     await frame.waitForFunction(() => document.activeElement?.id === 'authenticate')
     await page.keyboard.press('Enter')
-    await frame.waitForFunction(() => window.__embedFixture.connected)
+    await frame.waitForFunction(() => window.__embedFixture?.connected === true)
     assert.equal(await page.evaluate(() => window.NessieSiteAgent.ready), true)
+    await frame.locator('#chat-draft').fill('Unsent draft stays in the existing frame')
+    await frame.locator('#chat-draft').focus()
     await page.evaluate(() => window.scrollTo(0, 1200))
     const snapshot = await frame.evaluate(async () => {
       const f = window.__embedFixture; f.last = await f.transport.inspect(); return f.last
@@ -178,16 +188,24 @@ try {
     }
     await page.evaluate(() => {
       window.scrollTo(0, 0)
+      window.__screenshotFrame = window.NessieSiteAgent.frame
       const marker = document.createElement('div'); marker.id = 'screenshot-marker'
       marker.style.cssText = 'position:fixed;right:24px;bottom:24px;width:32px;height:32px;background:rgb(20,210,70);z-index:0'
+      const markerStyle = document.createElement('style')
+      markerStyle.id = 'screenshot-marker-style'
+      markerStyle.textContent = '#screenshot-marker::before{content:"";display:block;position:absolute;left:0;top:0;width:8px;height:8px;background:rgb(0,30,240)}'
       const card = document.createElement('input'); card.id = 'private-card'
       card.autocomplete = 'cc-number'
       card.style.cssText = 'position:fixed;right:0;top:0;width:40px;height:24px;background:rgb(240,20,20)'
       const credential = document.createElement('input'); credential.id = 'credential'
       credential.value = 'SECRET'
       credential.style.cssText = 'position:fixed;right:0;top:40px;width:80px;height:24px;background:rgb(240,20,20);color:#000'
-      document.body.append(marker, card, credential)
+      const asset = document.createElement('img'); asset.id = 'same-origin-capture-asset'
+      asset.src = '/capture-resource.png'; asset.style.cssText = 'position:fixed;left:300px;top:120px;width:12px;height:12px'
+      document.body.append(marker, card, credential, markerStyle, asset)
     })
+    await page.waitForFunction(() => document.getElementById('same-origin-capture-asset')?.complete === true)
+    const resourceRequestsBeforeCapture = captureResourceRequests
     const captured = await frame.evaluate(async () => {
       const result = await window.__embedFixture.transport.execute('page_screenshot', {})
       if (result.status !== 'observed') return { result }
@@ -197,25 +215,64 @@ try {
       const canvas = document.createElement('canvas'); canvas.width = image.width; canvas.height = image.height
       const context = canvas.getContext('2d'); context.drawImage(image, 0, 0)
       const marker = [...context.getImageData(image.width - 40, image.height - 40, 1, 1).data]
+      const pseudo = [...context.getImageData(image.width - 52, image.height - 52, 1, 1).data]
       const privateField = [...context.getImageData(image.width - 10, 10, 1, 1).data]
-      const credentialField = [...context.getImageData(image.width - 70, 52, 1, 1).data]
+      const credentialField = [...context.getImageData(image.width - 10, 52, 1, 1).data]
+      const valuePixels = context.getImageData(image.width - 80, 40, 72, 24).data
+      let visibleValuePixels = 0
+      for (let index = 0; index < valuePixels.length; index += 4) {
+        if (valuePixels[index] < 100 && valuePixels[index + 1] < 100 && valuePixels[index + 2] < 100) {
+          visibleValuePixels += 1
+        }
+      }
       const assistant = [...context.getImageData(image.width - 100, image.height - 100, 1, 1).data]
       return { result: { status: result.status, value: { mime: result.value.mime,
         width: result.value.width, height: result.value.height, bytes: result.value.dataUrl.length } },
-        marker, privateField, credentialField, assistant }
+        dataUrl: result.value.dataUrl, marker, pseudo, privateField, credentialField, visibleValuePixels, assistant }
     })
     assert.equal(captured.result.status, 'observed', 'the current page must return a real rendered image')
+    assert.equal(captureResourceRequests, resourceRequestsBeforeCapture,
+      'serializing the capture must not refetch page image URLs')
+    assert.equal(await page.evaluate(() => window.NessieSiteAgent.frame === window.__screenshotFrame), true,
+      'capture preserves the existing assistant iframe')
+    assert.equal(await page.evaluate(() => window.scrollY), 0, 'capture preserves the current page scroll')
+    assert.equal(await frame.evaluate(() => document.activeElement?.id), 'chat-draft',
+      'capture restores focus to the existing draft field')
+    assert.equal(await frame.locator('#chat-draft').inputValue(), 'Unsent draft stays in the existing frame',
+      'capture preserves the unsent chat draft')
     assert.deepEqual(captured.marker.slice(0, 3).map((channel) => channel > 160), [false, true, false],
       'the chat shell covers this marker on screen, so its pixels prove the capture uncovered the page')
+    assert.ok(captured.pseudo[2] > 120 && captured.pseudo[0] < 100 && captured.pseudo[1] < 120,
+      'visible CSS pseudo-elements are rendered')
     assert.ok(captured.privateField[0] < 200 || captured.privateField[1] > 100,
       'a visible credit-card field is omitted from the captured image')
     assert.ok(captured.credentialField[0] > 180 && captured.credentialField[1] < 100,
-      'ordinary form values are cleared while the visible field remains in the image')
+      'ordinary form values retain their visible field')
+    assert.ok(captured.visibleValuePixels > 3, 'ordinary visible work remains in the screenshot')
     assert.ok(!(captured.assistant[0] > 170 && captured.assistant[2] > 140 && captured.assistant[1] < 100),
       'the protected assistant iframe is not part of the host-page screenshot')
     assert.equal(captured.result.value.width, width)
     assert.equal(captured.result.value.height, 900)
     assert.ok(captured.result.value.bytes <= 65_600, 'the JPEG must fit the bounded MessageChannel envelope')
+    await writeFile(resolve(evidence, `captured-page-${width}.jpg`),
+      Buffer.from(captured.dataUrl.slice('data:image/jpeg;base64,'.length), 'base64'))
+    await page.evaluate(() => {
+      const dialog = document.createElement('div'); dialog.setAttribute('role', 'dialog'); dialog.id = 'screenshot-dialog'
+      dialog.style.cssText = 'position:fixed;left:123px;top:150px;width:180px;height:50px;background:rgb(0,100,240);z-index:2147482000'
+      document.body.append(dialog)
+    })
+    const dialogCapture = await frame.evaluate(async () => {
+      const result = await window.__embedFixture.transport.execute('page_screenshot', {})
+      if (result.status !== 'observed') return { status: result.status }
+      const image = new Image(); image.src = result.value.dataUrl; await image.decode()
+      const canvas = document.createElement('canvas'); canvas.width = image.width; canvas.height = image.height
+      const context = canvas.getContext('2d'); context.drawImage(image, 0, 0)
+      return { status: result.status, color: [...context.getImageData(130, 160, 1, 1).data] }
+    })
+    assert.equal(dialogCapture.status, 'observed')
+    assert.ok(dialogCapture.color[2] > 150 && dialogCapture.color[0] < 100,
+      'a non-body foreground root retains its viewport position')
+    await page.evaluate(() => document.getElementById('screenshot-dialog')?.remove())
     const cancelled = await frame.evaluate(async () => {
       const controller = new AbortController()
       const pending = window.__embedFixture.transport.execute('page_screenshot', {}, controller.signal)
@@ -223,6 +280,12 @@ try {
       return pending
     })
     assert.equal(cancelled.error, 'cancelled')
+    assert.equal(await page.evaluate(() => window.NessieSiteAgent.frame === window.__screenshotFrame), true,
+      'cancelled capture preserves the assistant iframe')
+    assert.equal(await frame.evaluate(() => document.activeElement?.id), 'chat-draft',
+      'cancelled capture restores focus')
+    assert.equal(await frame.locator('#chat-draft').inputValue(), 'Unsent draft stays in the existing frame')
+    assert.equal(await page.evaluate(() => window.scrollY), 0)
     await page.evaluate(() => {
       const canvas = document.createElement('canvas')
       canvas.style.cssText = 'position:fixed;left:0;top:0;width:10px;height:10px'
@@ -231,11 +294,17 @@ try {
     const unsupportedScreenshot = await frame.evaluate(() =>
       window.__embedFixture.transport.execute('page_screenshot', {}))
     assert.deepEqual(unsupportedScreenshot, { status: 'unsupported', error: 'screenshot_unsupported_content' })
+    assert.equal(await page.evaluate(() => window.NessieSiteAgent.frame === window.__screenshotFrame), true,
+      'failed capture preserves the assistant iframe')
+    assert.equal(await frame.evaluate(() => document.activeElement?.id), 'chat-draft',
+      'failed capture restores focus')
+    assert.equal(await frame.locator('#chat-draft').inputValue(), 'Unsent draft stays in the existing frame')
     await page.evaluate(() => {
       document.querySelector('canvas')?.remove()
       document.getElementById('screenshot-marker')?.remove()
       document.getElementById('private-card')?.remove()
       document.getElementById('credential')?.remove()
+      document.getElementById('screenshot-marker-style')?.remove()
     })
     await page.evaluate(() => {
       const cover = document.createElement('div'); cover.id = 'cover'
@@ -372,7 +441,7 @@ try {
     await page.evaluate(() => window.NessieSiteAgent.open())
     frame = await reopened
     await frame.getByRole('button', { name: 'Continue test sign-in' }).click()
-    await frame.waitForFunction(() => window.__embedFixture.connected)
+    await frame.waitForFunction(() => window.__embedFixture?.connected === true)
     await frame.evaluate(async () => {
       const f = window.__embedFixture; f.last = await f.transport.inspect()
       const target = f.last.value.controls.find((item) => item.name === 'Press counter')

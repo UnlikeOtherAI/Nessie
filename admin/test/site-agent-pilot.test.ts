@@ -66,6 +66,10 @@ test('a screenshot is displayed in the browser UI while only bounded metadata re
     value: { mime: 'image/jpeg', dataUrl: dataUrl + 'A'.repeat(70_000), width: 1280, height: 900 } })
   assert.equal(invalid.preview, null)
   assert.deepEqual(invalid.result, { name: 'page_screenshot', status: 'unsupported', error: 'screenshot_unavailable' })
+  const invalidFailure = splitSiteAgentScreenshotResult({ name: 'page_screenshot', status: 'failed',
+    value: { dataUrl, width: 1280, height: 900 }, error: dataUrl })
+  assert.deepEqual(invalidFailure.result, { name: 'page_screenshot', status: 'failed' })
+  assert.equal(JSON.stringify(invalidFailure.result).includes(dataUrl), false)
 })
 
 test('only the owned assistant mode is excluded from the host page observation address', () => {

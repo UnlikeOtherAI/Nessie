@@ -74,15 +74,23 @@ signal with the registration owner's lifetime. Cancelling one invocation
 leaves sibling work registered; disposal cancels all remaining work, including
 captured callbacks. This follows Chrome's [imperative execution contract](https://developer.chrome.com/docs/ai/webmcp/imperative-api#handle-tool-cancellation).
 
-`page_screenshot` is also available to the current-page conversation. It
+`page_screenshot` is available to the current-page chat and protected in-page
+tool bridge, but is omitted from native WebMCP registrations. Native tool
+callbacks cannot show the ephemeral preview without exposing its image bytes
+through the tool result. It
 produces a bounded DOM-rendered JPEG of the active visible root, excluding
-private controls and the assistant overlay. The browser bridge carries the
+private controls and the assistant overlay. Ordinary visible form values remain
+visible in the screenshot; password, one-time-code, payment-card, username and
+passkey controls are excluded. The browser refuses unsupported pseudo-content
+and cross-origin visual resources instead of silently omitting them. The browser bridge carries the
 ephemeral image to the chat preview; the server receives capture dimensions
 only, so the assistant must not claim to have visually inspected it. The
 capture refuses visible canvas, video, object or iframe elements and fails
 closed if the browser cannot render or encode the result. The embed journey
-checks pixels beneath the overlapping drawer, private-field omission, bounds,
-cancellation and unsupported content at 1280 and 390 px.
+checks pixels beneath the overlapping drawer, ordinary form-value retention,
+private-field omission, bounds, cancellation and unsupported content at 1280
+and 390 px. It saves the exact returned JPEGs as `captured-page-1280.jpg` and
+`captured-page-390.jpg` in the configured external evidence directory.
 
 Concrete URLs never cross the bridge. Generic installations use the fixed
 route identity `/`; first-party integrations may supply declared route

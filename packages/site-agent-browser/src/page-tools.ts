@@ -206,10 +206,19 @@ export const createPageTools = (options: PageToolOptions) => {
     }
     if (name === 'page_screenshot') {
       if (!keysAre(args, [])) return failed('invalid_arguments')
+      const epoch = options.epoch()
       const root = options.roots()[0]
       if (!root) return { status: 'unsupported', error: 'page_unavailable' }
+      if (!await settleForeground(options.document, root, signal)) {
+        if (epoch !== options.epoch()) return failed('stale_page')
+        return failed(signal?.aborted ? 'cancelled' : 'page_transition_pending')
+      }
       try {
-        return { status: 'observed', value: await captureSiteAgentScreenshot(options.document, root, signal) }
+        const screenshot = await captureSiteAgentScreenshot(options.document, root, signal)
+        if (signal?.aborted) return failed('cancelled')
+        if (epoch !== options.epoch() || root !== options.roots()[0]
+          || (options.available && !options.available())) return failed('stale_page')
+        return { status: 'observed', value: screenshot }
       } catch (error) {
         return signal?.aborted ? failed('cancelled') : { status: 'unsupported', error: error instanceof Error
           && error.message === 'screenshot_unsupported_content' ? error.message : 'screenshot_unavailable' }
