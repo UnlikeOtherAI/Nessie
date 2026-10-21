@@ -673,7 +673,10 @@ readable file nodes in the same space and authenticated version downloads.
 Linked files are bounded to 64 assets of 8 MiB each; unresolved references stay
 unavailable. The rendered document has scripts, event handlers, forms and
 embedded frames removed, and its iframe blocks scripts and external network
-requests. **Zip**
+requests. The local headless `test:e2e:knowledge-html` journey uploads an HTML
+file with a stylesheet in a subfolder, checks the rendered style and preview,
+edits the document, then checks that the new file version retains its stylesheet
+link and edited body. **Zip**
 archives show a browsable entry list (`ZipContents.tsx`) where text entries can be
 peeked inline; everything else (Office documents, other binaries) shows a typed
 **Download to view** card. Zip listing reads the
