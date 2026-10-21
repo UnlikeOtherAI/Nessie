@@ -121,8 +121,9 @@ try {
     assert.ok(modal.text.includes('Only this dialog is readable'), JSON.stringify(modal))
     assert.equal(modal.text.includes('Prepare a draft using'), false)
     assert.equal(modal.controls.some((control) => control.name === 'Press counter'), false)
-    await invoke(page, 'page_click', { ref: ref(modal, 'Finish review') })
-    await page.waitForTimeout(400)
+    const finished = await invoke(page, 'page_click', { ref: ref(modal, 'Finish review') })
+    assert.equal(finished.status, 'dispatched', JSON.stringify(finished))
+    await page.getByRole('dialog', { name: 'Review draft', exact: true }).waitFor({ state: 'hidden' })
 
     await openChat(page)
     await queue(page, [{ reply: 'Opening projects with an old-page fact.',
