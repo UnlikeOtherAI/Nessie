@@ -22,9 +22,9 @@ export type SiteAgentChatDeps = {
 export const answerSiteAgent = async (
   deps: SiteAgentChatDeps, actor: AuthorizedActionContext, received: SiteAgentChatInput,
 ) => {
-  const parsed = SiteAgentChatInputSchema.safeParse(received)
-  if (!parsed.success) throw new SiteAgentError('SITE_AGENT_PAGE_CHANGED', 'Read the complete current page again.')
-  const input = structuredClone(parsed.data)
+  const parsedInput = SiteAgentChatInputSchema.safeParse(received)
+  if (!parsedInput.success) throw new SiteAgentError('SITE_AGENT_PAGE_CHANGED', 'Read the complete current page again.')
+  const input = structuredClone(parsedInput.data)
   const context = captureSiteAgentPublicationContext(input)
   requireSiteAgentRoute(input.page.routeTemplate)
   for (const step of input.progress ?? []) {
