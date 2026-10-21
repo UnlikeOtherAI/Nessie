@@ -45,7 +45,8 @@ export const dispatchOutboundPhoneCall = async (input: {
     id: callId, direction: 'outbound', accountSid: provider.config.accountSid,
     billingState: 'reserved', dispatchState: 'pending', providerCallSid: null,
     allocation: { endedAt: null, endpoint: { status: 'active' },
-      voiceBinding: { is: { agentId: beforeClaim.agentId, revision: beforeClaim.bindingRevision, outboundEnabled: true } },
+      voiceBinding: { is: { agentId: beforeClaim.agentId, revision: beforeClaim.bindingRevision,
+        outboundEnabled: true } },
       number: { voiceAllowed: true, country: destinationCountry, status: 'active' } },
   }, data: { dispatchState: 'claimed' } })
   if (claimed.count !== 1) {

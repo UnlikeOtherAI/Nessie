@@ -29,7 +29,8 @@ export const telephoneLedgerHeaders = async (input: {
     }
     headers[key] = value
   }
-  if (!Object.keys(headers).some(key => key.toLowerCase() === 'x-uoa-delegation')) {
+  if (!['x-uoa-delegation', 'x-nessie-context'].every(required =>
+    Object.keys(headers).some(key => key.toLowerCase() === required))) {
     throw new Error('Missing telephone billing delegation')
   }
   return { origin: base.origin, headers }
@@ -40,7 +41,13 @@ export const phoneBillingGrant = async (prisma: PrismaClient, call: PhoneCall) =
     endedAt: null, number: { voiceAllowed: true, voiceCapable: true },
     endpoint: { organizationId: call.organizationId, teamId: call.teamId, status: 'active' } },
   include: { number: true, voiceBinding: true } })
-  if (!allocation || !call.agentId || call.endedAt) throw new Error('Telephone allocation unavailable')
+  if (!allocation || !call.agentId || call.endedAt
+    || (allocation.voiceBinding && (allocation.voiceBinding.agentId !== call.agentId
+      || allocation.voiceBinding.revision !== call.bindingRevision
+      || (call.direction === 'inbound' && !allocation.voiceBinding.inboundEnabled)
+      || (call.direction === 'outbound' && !allocation.voiceBinding.outboundEnabled)))) {
+    throw new Error('Telephone allocation unavailable')
+  }
   const operations = await prisma.smsOperation.findMany({ where: { numberId: allocation.numberId,
     kind: 'voice_grant', state: 'active' }, orderBy: { createdAt: 'desc' }, take: 20 })
   const stored = operations.map(item => StoredVoiceGrant.parse(item.input)).find(item =>
@@ -53,7 +60,9 @@ export const phoneBillingGrant = async (prisma: PrismaClient, call: PhoneCall) =
     || grant.number_id !== stored.resourceId || grant.allocation_id !== call.allocationId
     || grant.direction !== call.direction || grant.purpose !== 'agent_call'
     || grant.billing_origin.organisation_id !== call.organizationId
-    || grant.billing_origin.team_id !== call.teamId) throw new Error('Telephone grant scope changed')
+    || grant.billing_origin.team_id !== call.teamId) {
+    throw new Error('Telephone grant scope changed')
+  }
   return { grant, allocation }
 }
 
@@ -93,7 +102,8 @@ export const admitPaidPhoneCall = async (input: {
   }
   const maxDurationSeconds = Math.min(grant.max_duration_seconds, 240)
   const fingerprint = createHash('sha256').update(JSON.stringify({ callId: call.id, grantId: grant.id,
-    allocationId: call.allocationId, from: call.fromNumber, to: call.toNumber, model, maxDurationSeconds })).digest('hex')
+    allocationId: call.allocationId, from: call.fromNumber, to: call.toNumber,
+    model, maxDurationSeconds })).digest('hex')
   const frozen = { callId: call.id, grantId: grant.id, fingerprint, maxDurationSeconds,
     reservationId: null, streamStartedAt: null, streamStoppedAt: null, streamSid: null }
   const operation = await prisma.smsOperation.upsert({ where: { organizationId_key: {
