@@ -43,7 +43,7 @@ Object.assign(window, { __documentWindowFixture: { retireTeamContent } })
 const summary = { ...page, latestVersion: { ...version, body: null, bodyRef: null, changeComment: null },
   publishedVersion: { ...version, body: null, bodyRef: null, changeComment: null } }
 const api = { get: async (path: string) => {
-  const route = path.split('?')[0]
+  const route = path.split('?')[0] ?? path
   if (route === '/api/site-agent/pilot') return { enabled: true, canTeach: true,
     installationPublicId: '78000000-0000-4000-8000-000000000011', apiOrigin: location.origin, frameOrigin: location.origin }
   if (route === '/api/users') return [{ id: identity.userId, displayName: 'Window owner', email: 'owner@example.test', roleIds: ['owner'] }]
