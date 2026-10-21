@@ -5,6 +5,7 @@ import { sendApiError } from '../lib/api.js'
 import { recordIncomingPhoneCallStatus, recordPhoneCallStatus } from '../services/voice/telephony/phone-call-status.js'
 import { verifyInboundCallProof } from '../services/voice/telephony/phone-call-proof.js'
 import { admitRegisteredCallerId } from '../services/voice/telephony/phone-caller-admission.js'
+import { assignRegisteredCallerAgent } from '../services/voice/telephony/phone-agent-target.js'
 import { twilioGatherProofCode, twilioUnavailableVoice,
   twilioUnverifiedNumber } from '../services/voice/telephony/twilio-call-wire.js'
 import { uoaTelephoneService } from '../services/voice/telephony/uoa-telephone-service.js'
@@ -118,8 +119,12 @@ export const registerPhoneCallWebhookRoutes = (
           return twiml(twilioUnverifiedNumber())
         }
         if (lookup.match?.state === 'verified' && service.callAdmission) {
-          await admitRegisteredCallerId({ prisma: deps.prisma, call, lookup,
+          const admitted = await admitRegisteredCallerId({ prisma: deps.prisma, call, lookup,
             service: { callAdmission: service.callAdmission } })
+          if (admitted) {
+            const current = await deps.prisma.phoneCall.findUnique({ where: { id: call.id } })
+            if (current) await assignRegisteredCallerAgent(deps.prisma, current)
+          }
         }
         // Unknown callers wait for the external Clients runtime. A registered
         // caller cannot enter a paid model until billing and media are ready.
