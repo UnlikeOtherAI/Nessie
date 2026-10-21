@@ -26,7 +26,9 @@ Read-only dashboards and boards advertise inspection without mutation tools.
 A phone layout that does not render the workflow designer advertises no workflow
 capabilities. A dispatched callback does not prove a committed business effect;
 the assistant must inspect the resulting visible state. Confirmation and menu
-choices still use their ordinary rendered controls.
+choices use fresh observed SDK control references and `page_click` against their
+ordinary rendered overlays. The fixture uses the same foremost-overlay root
+selection as the protected frame, then verifies the resulting graph.
 
 Run the local headless journey from the source worktree:
 

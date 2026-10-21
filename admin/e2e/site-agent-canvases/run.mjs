@@ -60,6 +60,13 @@ const semantic = async (page, name) => {
   assert.equal(result.status, 'observed')
   return result
 }
+const clickObserved = async (page, role, name) => {
+  const snapshot = await inspect(page)
+  const matches = snapshot.controls.filter((control) => control.role === role && control.name === name && !control.disabled)
+  assert.equal(matches.length, 1, `Expected one observed ${role}: ${name}`)
+  const result = await page.evaluate((ref) => window.__siteAgentCanvasTools.execute('page_click', { ref }), matches[0].ref)
+  assert.equal(result.status, 'dispatched', JSON.stringify(result))
+}
 const dispatched = (value) => assert.equal(value.status, 'dispatched', JSON.stringify(value))
 const fixtureState = (page) => page.evaluate(() => window.__canvasFixture)
 const admin = await startAdmin({ reuseExisting: false })
@@ -232,7 +239,7 @@ try {
       dispatched(removal); assert.equal(removal.confirmationRequired, true)
       await page.getByRole('dialog').waitFor()
       assert.equal(await page.locator('[data-workflow-node-id]:not([data-workflow-handle-kind])').count(), 5)
-      await page.getByRole('button', { name: 'Remove step', exact: true }).last().click()
+      await clickObserved(page, 'button', 'Remove step')
       await page.getByRole('dialog').waitFor({ state: 'hidden' })
       graph = await semantic(page, 'workflow_inspect')
       assert.equal(graph.nodes.length, 4)
@@ -240,7 +247,7 @@ try {
       stage = 'workflow-add-from-menu'
       dispatched(addition); assert.equal(addition.choiceRequired, true)
       await page.getByRole('menu').waitFor()
-      await page.getByRole('menuitem', { name: /Transform/ }).click()
+      await clickObserved(page, 'menuitem', 'Transform')
       await page.getByRole('menu').waitFor({ state: 'hidden' })
       await page.getByRole('button', { name: 'Show every step', exact: true }).click()
       graph = await semantic(page, 'workflow_inspect')

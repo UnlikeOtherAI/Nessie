@@ -3,20 +3,29 @@ import {
   arrayMove, SortableContext, sortableKeyboardCoordinates, useSortable, verticalListSortingStrategy,
 } from '@dnd-kit/sortable'
 import { CSS } from '@dnd-kit/utilities'
-import type { ReactNode } from 'react'
+import type { ReactNode, RefObject } from 'react'
 
 import { Icon } from '../../primitives/icons'
 import type { SidebarMenuReorder as Reorder, SidebarMenuRow } from './model'
+import { useSidebarReorderSiteAgent } from './useSidebarReorderSiteAgent'
 
 export const SidebarMenuReorder = ({
-  children, labels, reorder,
-}: { children: ReactNode; labels: Map<string, string>; reorder: Reorder }) => {
+  children, labels, reorder, root, disabledIds,
+}: { children: ReactNode; labels: Map<string, string>; reorder: Reorder
+  root: RefObject<HTMLDivElement | null>; disabledIds: string[] }) => {
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 6 } }),
     useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }),
   )
   const announce = (id: string | number, overId: string | number = id) =>
     reorder.announcement(labels.get(String(id)) ?? '', reorder.ids.indexOf(String(overId)) + 1, reorder.ids.length)
+  const move = (fromId: string, toId: string) => {
+    const from = reorder.ids.indexOf(fromId), to = reorder.ids.indexOf(toId)
+    if (from < 0 || to < 0 || from === to || disabledIds.includes(fromId) || disabledIds.includes(toId)) return false
+    reorder.onReorder(arrayMove(reorder.ids, from, to))
+    return true
+  }
+  useSidebarReorderSiteAgent(root, { reorder, labels, disabledIds, move })
   return (
     <DndContext
       accessibility={{
@@ -31,9 +40,7 @@ export const SidebarMenuReorder = ({
       collisionDetection={closestCenter}
       onDragEnd={({ active, over }) => {
         if (!over || active.id === over.id) return
-        const from = reorder.ids.indexOf(String(active.id))
-        const to = reorder.ids.indexOf(String(over.id))
-        if (from >= 0 && to >= 0) reorder.onReorder(arrayMove(reorder.ids, from, to))
+        move(String(active.id), String(over.id))
       }}
       sensors={sensors}
     >
@@ -46,12 +53,14 @@ export const SidebarMenuSortableRow = ({
   children, reorder, row,
 }: { children: (handle: ReactNode) => ReactNode; reorder: Reorder; row: SidebarMenuRow }) => {
   const { attributes, isDragging, listeners, setActivatorNodeRef, setNodeRef, transform, transition } =
-    useSortable({ id: row.id })
+    useSortable({ id: row.id, disabled: row.disabled })
   const label = reorder.handleLabel(row.label)
   return (
     <div
       className="sidebar-menu-sortable"
       data-dragging={isDragging || undefined}
+      data-sidebar-reorder-id={row.id}
+      data-sidebar-reorder-disabled={row.disabled ? 'true' : undefined}
       ref={setNodeRef}
       style={{ transform: CSS.Transform.toString(transform), transition }}
     >
