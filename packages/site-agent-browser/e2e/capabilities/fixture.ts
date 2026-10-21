@@ -172,7 +172,8 @@ const coverageInventory = () => {
     const roleCandidate = ['button', 'link', 'tab', 'menuitem', 'menuitemcheckbox', 'menuitemradio', 'checkbox',
       'radio', 'option', 'combobox', 'textbox', 'searchbox', 'slider', 'spinbutton', 'switch', 'treeitem'].includes(role)
     if (!nativeCandidate && !roleCandidate && !element.hasAttribute('data-nessie-site-agent-gestures')
-      && !(element instanceof HTMLElement && element.tabIndex >= 0) && !siteAgentEditableControl(element)) continue
+      && !(element instanceof HTMLElement && element.tabIndex >= 0) && !siteAgentEditableControl(element)
+      && !element.hasAttribute('contenteditable')) continue
     if (element instanceof HTMLInputElement && element.type === 'file') { excluded.fileInputs++; continue }
     if (element.hasAttribute('contenteditable') && !siteAgentEditableControl(element)) {
       if (element.getClientRects().length > 0) excluded.unsupportedEditable++

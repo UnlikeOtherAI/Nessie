@@ -7,6 +7,7 @@ import { initializeLocalization } from '../../src/i18n/i18n'
 import { LocalBackProvider } from '../../src/navigation/LocalBackContext'
 import { SiteAgentHostProvider } from '../../src/providers/SiteAgentHostProvider'
 import { SiteAgentGlobalRail } from '../../src/components/shared/SiteAgentGlobalRail'
+import { ChannelConversationComposePage } from '../../src/pages/ChannelConversationComposePage'
 import { HelpRail, HelpRailLayout, HelpRailSection, useHelpRail } from '../../src/components/shared/HelpRail'
 import { ScreenHeader } from '../../src/components/shared/ScreenHeader'
 import { activateTeamContent, retireTeamContent } from '../../src/lib/team-content-context'
@@ -30,6 +31,9 @@ const record: SiteAgentInstallation = { id: '78000000-0000-4000-8000-00000000002
 const writes: string[] = []
 Object.assign(window, { __siteAgentJourneyFixture: { record, writes } })
 const api = { get: async (path: string) => {
+  if (path === '/api/users') return [{ id: identity.userId, displayName: 'Fixture owner',
+    email: 'owner@example.test', role: 'owner', roleIds: ['owner'] }]
+  if (path === '/api/agents?scope=all') return []
   if (path === '/api/site-agents') return [record]
   if (path === `/api/site-agents/${record.id}`) return { ...record }
   if (path === '/api/site-agent/pilot') return { enabled: true, canTeach: true, installationPublicId: publicId,
@@ -87,6 +91,7 @@ const PageWithHelp = () => {
 }
 const router = createBrowserRouter([{ element: <Shell />, children: [
   { path: '/admin/site-agents', element: <PageWithHelp /> }, { path: '/projects', element: <Page /> },
+  { path: '/channels/new', element: <ChannelConversationComposePage /> },
   { path: '/admin/site-agents/new', element: <NewSiteAgentPage /> },
   { path: '/admin/site-agents/:installationId', element: <SiteAgentDetailPage /> },
 ] }])

@@ -53,6 +53,10 @@ editor journey mounts the real Site agents pages, facades, shared DataTable and
 navigation controller: open a row, change its name, submit once, observe the
 save result and return through Back to the updated list. It checks that only
 the latest human goal and structural route/action receipts cross navigation.
+The same fixture opens the actual New message composer at both widths, opens
+Help from its header, operates the Chat tab above the composer, and verifies the
+draft remains intact. The wide rail must leave focus free to return to the
+composer; the phone sheet remains a focus-trapping dialog.
 
 Browser journeys run locally and headless, never in CI. Evidence lives outside
 disposable worktrees. The native-required journey refuses a missing browser API
