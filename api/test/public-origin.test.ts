@@ -113,7 +113,7 @@ const makeApp = async (
     team: { findFirst: async () => ({ externalOrgId: null, externalTeamId: null, systemManaged: false }) },
     organizationMember: { findFirst: async () => ({ id: 'membership-1' }),
       findUnique: async () => ({ role: 'member', deactivatedAt: null }) },
-    teamMember: { findMany: async () => [] },
+    teamMember: { findMany: async () => [], findUnique: async () => ({ id: 'team-membership-1' }) },
     projectMember: { findMany: async () => [] },
     channelMember: { findMany: async () => [] },
     mcpServerInstance: { findFirst: async () => oauthInstance },

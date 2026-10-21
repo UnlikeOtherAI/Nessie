@@ -109,7 +109,6 @@ runDatabaseTest('the share affordance is offered to a direct reader, not a grant
       scopeType: 'team',
     },
   })
-  await prisma.teamMember.create({ data: { teamId: s.teamId, userId: s.insiderId } })
 
   const row = await prisma.message.findFirstOrThrow({
     where: { id: message.id },
@@ -181,7 +180,6 @@ runDatabaseTest('a reply in the reader\'s own assistant DM offers no share card'
     },
   })
   const paThread = await prisma.thread.create({ data: { channelId: paDm.id, title: 'main' } })
-  await prisma.teamMember.create({ data: { teamId: s.teamId, userId: s.insiderId } })
   const message = await prisma.message.create({
     data: {
       agentId: s.agentId,
