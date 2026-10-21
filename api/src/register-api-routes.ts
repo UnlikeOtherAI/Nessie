@@ -84,6 +84,8 @@ import { registerCommsSmsWebhookRoutes } from './routes/comms-sms-webhooks.js'
 import { registerPhoneCallWebhookRoutes } from './routes/phone-call-webhooks.js'
 import { registerPhoneCallRoutes } from './routes/phone-calls.js'
 import type { TelephoneModel } from './services/voice/telephony/phone-paid-admission.js'
+import { resolveTelephoneModel as resolveSavedTelephoneModel } from
+  './services/voice/telephony/telephone-model-choice.js'
 import { registerPhoneMediaRoute } from './routes/phone-media.js'
 import { registerTelephoneProfileRoutes } from './routes/telephone-profile.js'
 import { registerCommsMetaWebhookRoutes } from './routes/comms-meta-webhooks.js'
@@ -288,7 +290,8 @@ export const registerApiRoutes = (
     warn: (message) => app.log.warn(message) })
   registerSmsAdministrationRoutes(app, deps, commsSms)
   registerCommsSmsWebhookRoutes(app, deps, commsSms)
-  const resolveTelephoneModel = overrides.resolveTelephoneModel ?? (async () => null)
+  const resolveTelephoneModel = overrides.resolveTelephoneModel
+    ?? ((agentId: string) => resolveSavedTelephoneModel(deps.prisma, agentId))
   registerPhoneCallRoutes(app, deps, commsSms, resolveTelephoneModel)
   registerPhoneCallWebhookRoutes(app, deps, commsSms, null, resolveTelephoneModel)
   registerPhoneMediaRoute(app, deps, commsSms)

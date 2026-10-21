@@ -710,12 +710,14 @@ its paid admission. Call duration is bounded to at most four minutes and the
 remaining caller admission lifetime. Provider-enforced cutoff and UOA tariff
 configuration remain prerequisites enforced by the upstream paid contract.
 
-Substantive gaps remain: registered caller ID does not authorize private browser
-conversation context or privileged tools; the runtime therefore has no such
-context or tools. Personal guests never receive private PA instructions. Owner
-SMS step-up, useful authorized tools, owner-confirmed guest scheduling, caller
-transcripts and human transfer need their own implementation and acceptance.
-The new routes must be registered with the integrated telephone-model resolver.
+An admitted owner or team member can seed their own recent private conversation
+with the selected agent and request older messages through the same disclosure
+reader as the browser call. Public web search is the only paid telephone tool;
+each call rechecks the live grant and UOA caller admission. Personal guests and
+outbound recipients receive no private history or PA instructions. This does
+not create a browser session or permit private mutation tools. Guest voice
+scheduling, caller transcripts and human transfer still need implementation.
+The routes use the saved agent telephone-model resolver.
 No live routing change, paid provider request or external telephone call was
 performed by this implementation. Deployed acceptance remains pending.
 

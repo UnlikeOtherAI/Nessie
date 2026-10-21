@@ -1,7 +1,8 @@
 import type { FastifyInstance } from 'fastify'
 import { z } from 'zod'
 import { resolveSelectedTeamManagement, smsDestinationCountry, dispatchOutboundPhoneCall,
-  lockSmsNumber, personalSmsOwnerHome, SmsDomainError } from '@nessie/team-admin'
+  lockSmsNumber, personalSmsOwnerHome, SmsDomainError,
+  twilioControlVoiceCall, twilioReadVoiceCall } from '@nessie/team-admin'
 import { parseInput, sendApiError } from '../lib/api.js'
 import { requireMailMutationRequest } from './connected-mail.js'
 import type { RouteDeps } from './types.js'
@@ -120,6 +121,37 @@ export const registerPhoneCallRoutes = (app: FastifyInstance, deps: RouteDeps, s
           : error.code === 'VOICE_CALL_KEY_REUSED' ? 'This call request key belongs to a different call.'
             : 'The selected number or call responder is unavailable.')
       return sendApiError(reply, 503, 'VOICE_UNAVAILABLE', 'The call could not be admitted. No automatic redial was attempted.')
+    }
+  })
+  app.post('/api/voice/telephone/calls/:callId/end', async (request, reply) => {
+    if (!requireMailMutationRequest(request, reply, deps)) return reply
+    const actor = await authorize(request, reply)
+    const params = parseInput(z.object({ callId: z.string().uuid() }).strict(), request.params, reply, 'params')
+    if (!actor || !params) return reply
+    const call = await deps.prisma.phoneCall.findFirst({ where: { id: params.callId,
+      organizationId: actor.tenant.organizationId, teamId: actor.tenant.teamId } })
+    if (!call) return sendApiError(reply, 404, 'VOICE_CALL_NOT_FOUND', 'Call not found')
+    if (call.endedAt) return { id: call.id, status: call.status }
+    if (!sms || !call.providerCallSid || call.accountSid !== sms.provider.config.accountSid) {
+      return sendApiError(reply, 409, 'VOICE_CALL_NOT_CONNECTED', 'The call is not connected')
+    }
+    try {
+      const provider = await twilioReadVoiceCall(sms.provider, call.providerCallSid)
+      if (provider.from !== call.fromNumber || provider.to !== call.toNumber) {
+        return sendApiError(reply, 409, 'VOICE_CALL_CHANGED', 'The provider call does not match')
+      }
+      const terminal = ['completed', 'failed', 'busy', 'no-answer', 'canceled'].includes(provider.status)
+      const ended = terminal ? provider : await twilioControlVoiceCall(sms.provider, {
+        sid: call.providerCallSid, action: 'end',
+          publicOrigin: new URL(sms.publicInboundUrl).origin })
+      if (['completed', 'failed', 'busy', 'no-answer', 'canceled'].includes(ended.status)) {
+        await deps.prisma.phoneCall.updateMany({ where: { id: call.id, endedAt: null,
+          providerCallSid: call.providerCallSid }, data: { status: ended.status, endedAt: new Date() } })
+      }
+      await reconcilePhoneBilling(deps.prisma, call.id).catch(() => undefined)
+      return { id: call.id, status: ended.status }
+    } catch {
+      return sendApiError(reply, 503, 'VOICE_CALL_END_UNAVAILABLE', 'The call could not be ended')
     }
   })
 }

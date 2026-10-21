@@ -67,9 +67,9 @@ reports an identity conflict for investigation instead of treating either leg
 as a successful retry target.
 The signed outbound `/api/voice/telephone/answer` webhook checks the account,
 CallSid and immutable caller/destination against the existing paid intent. It
-can prove a previously uncertain dispatch. Until Ledger server media and UOA
-voice settlement are connected, its TwiML states the voice service is
-unavailable and hangs up; it never opens an AI media stream.
+can prove a previously uncertain dispatch. It issues a media stream only after
+UOA grant, quote, fixed stream tariff, reservation and Ledger model entitlement
+are pinned; otherwise it states that voice is unavailable and hangs up.
 The media lease helper can issue a 90-second nonce only for a paid call with a
 selected agent and model. A repeated signed answer gets the same nonce, while
 the first matching stream start claims it under the call row lock. A verified
@@ -78,11 +78,20 @@ member's call-bound UOA admission must still be live at claim time. The
 Twilio's signed caller ID; it does not claim fresh SMS possession or create a
 browser login. The registered
 `/realtime/twilio/media/` WebSocket route validates Twilio's signature against
-its fixed public WSS URL and refuses connections until a paid model backend is
-installed. Its socket handler serialises frames, claims the call before opening
-the backend, bounds pending input/output and closes on malformed or congested
-media. The signed answer webhook still returns unavailable, so this route does
-not enable any number's VoiceUrl or establish a live AI conversation.
+its fixed public WSS URL. Its socket handler serialises frames, claims the call
+before opening Ledger's paid OpenAI PCMU session, bounds input and output, and
+closes on malformed or congested media. Twilio mark acknowledgements establish
+the playback cursor used for interruption. Signed stream start and stop evidence
+is retained for UOA billing recovery. The exact Twilio leg receives a finite
+`TimeLimit` before audio starts. A real cutoff observation, live paid-call
+reconciliation and invoice comparison remain acceptance gates.
+An admitted owner or team member may seed only their own private agent thread,
+using the existing disclosure reader; a guest or outbound recipient receives no
+private history. Telephone tools currently permit public web search and a
+member's own older conversation. They recheck UOA admission at execution. A
+verified telephone number is not a browser session and does not grant private
+mutation tools. Gemini and Inception telephone backends remain unavailable in
+Ledger discovery until their paid audio contracts are verified.
 Spec and phasing:
 [docs/plans/2026-09-02-gemini-voice-calling/overview.md](../plans/2026-09-02-gemini-voice-calling/overview.md).
 
