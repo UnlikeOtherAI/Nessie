@@ -66,3 +66,29 @@ test('voice and SMS share exact booking confinement and reject private event acc
   assert.equal(personalGuestBookingToolAllowed('calendar_event_list', {}, booking), false)
   assert.equal(personalGuestBookingToolAllowed('calendar_event_create', { ...booking, title: 'Changed' }, booking), false)
 })
+
+test('owner review can finish after hangup only while exact guest, owner, team and responder remain authorised', async () => {
+  const ownerUserId = '11111111-1111-4111-8111-111111111111'
+  const db = { ...fixture({ endedAt: new Date(), billingState: 'settled' }),
+    user: { findUnique: async () => ({ id: ownerUserId }) },
+    channel: { findFirst: async () => ({ id: 'home', projectId: 'project', agentBindings: [{ agentId: 'pa' }] }) },
+    agent: { findFirst: async () => ({ id: 'agent' }) },
+    organization: { findUnique: async () => ({ externalOrgId: 'org' }) },
+    team: { findFirst: async () => ({ externalOrgId: 'org', externalTeamId: 'team' }) },
+    productAccountLink: { findUnique: async () => ({ status: 'linked', uoaSub: 'owner', uoaTokenVersion: 5 }) },
+  } as unknown as PrismaClient
+  const admission = async () => ({ status: 'admitted' as const, authentication: 'registered_caller_id' as const,
+    assurance: 'registered_caller_id' as const, possession_verified_this_call: false as const,
+    subject: 'guest', tokenVersion: 2, ownerActive: true as const, organisationId: 'org', teamId: 'team', callId: 'call',
+    issuedAt: new Date().toISOString(), expiresAt: new Date(Date.now() + 60_000).toISOString() })
+  const ownerAccess = async () => ({ status: 'allowed', entitlements: { kind: 'uoa', teamIds: ['team'] } }) as never
+  const result = await resolvePersonalVoiceGuest(db, { ...input, active: false }, { admission, ownerAccess })
+  assert.equal(result?.home.ownerUserId, ownerUserId)
+  assert.equal(result?.ownerIdentity.subject, 'owner')
+  assert.equal(await resolvePersonalVoiceGuest(db, { ...input, active: false }, {
+    admission, ownerAccess: async () => ({ status: 'denied' }) as never,
+  }), null)
+  assert.equal(await resolvePersonalVoiceGuest(db, { ...input, active: false }, {
+    admission: async () => ({ ...await admission(), tokenVersion: 3 }), ownerAccess,
+  }), null)
+})

@@ -1,7 +1,8 @@
+import { createTelephoneCallAdmission } from '@nessie/team-admin/telephone-call-admission'
 import { randomUUID } from 'node:crypto'
 import { z } from 'zod'
 import { safeFetch, type PinnedFetch, type ResolveHost } from '@nessie/runtime'
-import { createTelephoneSmsAdmission, createTelephoneCallAdmission, type SmsDispatchBinding } from '@nessie/team-admin'
+import { createTelephoneSmsAdmission, type SmsDispatchBinding } from '@nessie/team-admin'
 export type { TelephoneSmsAdmission } from '@nessie/team-admin'
 import { signTelephoneServiceAssertion } from '../../uoa-billing-actor.js'
 import { loadUoaTelephoneServiceSettings, invalidUoaBillingResponse,
@@ -32,7 +33,7 @@ const Reservation = z.object({ dispatch_id: z.string().uuid(), reservation_id: z
   consumed_credits: z.null(), message_sid: z.null() }).strict()
 
 export type TelephoneLookup = z.infer<typeof Lookup>
-export type { TelephoneAdmission } from '@nessie/team-admin'
+export type { TelephoneAdmission } from '@nessie/team-admin/telephone-call-admission'
 export type TelephoneProof = z.infer<typeof Proof>
 export type TelephoneChallenge = z.infer<typeof Challenge>
 

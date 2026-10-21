@@ -7,7 +7,7 @@ import { clientsReplyRunRefusal } from './clients-reply-setup.js'
 import { internalEventRunRefusal } from './internal-event-run-setup.js'
 import { emailReplyReadRefusal } from './email-trigger-reply-confinement.js'
 import { isPersonalGuestBookingPurpose, personalGuestBookingKind, personalGuestBookingToolAllowed }
-  from '@nessie/team-admin'
+  from '@nessie/team-admin/personal-guest'
 
 /** Transport/work-purpose confinement precedes tool grants and human approvals. */
 export const runToolConfinement = async (prisma: PrismaClient, input: {
@@ -21,7 +21,8 @@ export const runToolConfinement = async (prisma: PrismaClient, input: {
       source: 'personal_sms_authority', reason: 'tool_not_granted' as const }
   }
   if (isPersonalGuestBookingPurpose(actorContext.actionContext.purpose)) {
-    const operation = await prisma.smsOperation.findFirst({ where: { kind: personalGuestBookingKind(actorContext.actionContext.purpose),
+    const operation = await prisma.smsOperation.findFirst({ where: {
+      kind: personalGuestBookingKind(actorContext.actionContext.purpose),
       organizationId: context.channel.organizationId, input: { path: ['runId'], equals: context.run.id } } })
     const booking = (operation?.input as Record<string, unknown> | undefined)?.booking
     if (!personalGuestBookingToolAllowed(toolName, args, booking)) {

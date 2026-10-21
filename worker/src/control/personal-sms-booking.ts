@@ -1,7 +1,7 @@
 import type { PrismaClient } from '@prisma/client'
-import { requestPersonalGuestBooking, type PersonalGuestBookingInput } from '@nessie/team-admin'
+import { requestPersonalGuestBooking, type PersonalGuestBookingInput } from '@nessie/team-admin/personal-guest'
 export { PERSONAL_SMS_BOOKING_PURPOSE,
-  personalGuestBookingToolAllowed as personalSmsBookingToolAllowed } from '@nessie/team-admin'
+  personalGuestBookingToolAllowed as personalSmsBookingToolAllowed } from '@nessie/team-admin/personal-guest'
 
 export const requestPersonalSmsBooking = (prisma: PrismaClient, input: {
   receiptId: string; organizationId: string; teamId: string; allocationId: string; numberId: string

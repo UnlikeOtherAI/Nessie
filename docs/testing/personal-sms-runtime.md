@@ -188,7 +188,7 @@ price. The private review uses the owner's ordinary metered inference identity,
 never the guest or the voice grant payer as the owner.
 
 Booking requests use the call ID plus provider tool-call ID as a durable key,
-reject changed arguments on replay, and admit at most three requests per call.
+reject changed arguments on replay, and admit at most three requests per call and 30 per caller/allocation in 24 hours.
 They appear as **Telephone scheduling request** in the owner's existing private
 PA Conversations list. The ordinary approval card is the confirmation doorway.
 Only the exact title/start/end may reach `calendar_event_create`; standing

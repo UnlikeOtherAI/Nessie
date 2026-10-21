@@ -11,6 +11,26 @@
     ".": {
       "types": "./src/index.ts",
       "default": "./dist/index.js"
+    },
+    "./personal-guest": {
+      "types": "./src/personal-guest.ts",
+      "default": "./dist/personal-guest.js"
+    },
+    "./agent-run-start": {
+      "types": "./src/agent-run-start.ts",
+      "default": "./dist/agent-run-start.js"
+    },
+    "./run-billing-origin": {
+      "types": "./src/run-billing-origin.ts",
+      "default": "./dist/run-billing-origin.js"
+    },
+    "./google-calendar-transport": {
+      "types": "./src/google-calendar-transport.ts",
+      "default": "./dist/google-calendar-transport.js"
+    },
+    "./telephone-call-admission": {
+      "types": "./src/telephone-call-admission.ts",
+      "default": "./dist/telephone-call-admission.js"
     }
   },
   "scripts": {

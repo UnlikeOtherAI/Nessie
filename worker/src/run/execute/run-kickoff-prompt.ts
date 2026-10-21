@@ -8,7 +8,7 @@ import { resolveAgentTodoKickoffPrompt } from './todo-kickoff.js'
 import type { RunContext } from './types.js'
 import { personalSmsRunAuthorized } from '../../control/personal-sms-run-authority.js'
 import { PERSONAL_SMS_OWNER_PURPOSE } from '../../control/personal-sms-owner-run.js'
-import { isPersonalGuestBookingPurpose } from '@nessie/team-admin'
+import { isPersonalGuestBookingPurpose } from '@nessie/team-admin/personal-guest'
 
 /**
  * The prompt a run starts from, once it holds its claim: the trigger message's

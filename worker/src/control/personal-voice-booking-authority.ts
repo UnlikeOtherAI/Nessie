@@ -1,6 +1,6 @@
 import type { PrismaClient } from '@prisma/client'
 import type { AuthorizedActionContext } from '@nessie/schemas'
-import { resolvePersonalVoiceGuest, PERSONAL_VOICE_BOOKING_PURPOSE } from '@nessie/team-admin'
+import { resolvePersonalVoiceGuest, PERSONAL_VOICE_BOOKING_PURPOSE } from '@nessie/team-admin/personal-guest'
 import { z } from 'zod'
 
 const Binding = z.object({ callId: z.string().uuid(), callerSubject: z.string(),

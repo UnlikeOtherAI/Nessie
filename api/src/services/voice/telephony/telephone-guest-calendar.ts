@@ -1,6 +1,6 @@
 import type { PhoneCall, PrismaClient } from '@prisma/client'
 import { personalGuestAvailability, requestPersonalGuestBooking, resolvePersonalVoiceGuest,
-  PersonalGuestBooking, PersonalGuestWindow, type PersonalVoiceGuestBinding } from '@nessie/team-admin'
+  PersonalGuestBooking, PersonalGuestWindow, type PersonalVoiceGuestBinding } from '@nessie/team-admin/personal-guest'
 import { phoneBillingGrant } from './phone-paid-admission.js'
 
 const windowProperties = { start: { type: 'string', description: 'RFC3339 date/time with explicit timezone.' },

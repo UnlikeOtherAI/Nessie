@@ -52,7 +52,8 @@ export const resolvePersonalVoiceGuest = async (prisma: PrismaClient, input: {
   const owner = await captureRunBillingOrigin(prisma, { organizationId: input.organizationId,
     teamId: input.teamId, grantorUserId: home.ownerUserId })
   if (!owner?.uoaIdentity || owner.uoaIdentity.subject !== binding.ownerSubject) return null
-  const access = await (deps.ownerAccess ?? resolveLiveEntitlementDecision)(prisma, { organizationId: input.organizationId,
+  const access = await (deps.ownerAccess ?? resolveLiveEntitlementDecision)(prisma, {
+    organizationId: input.organizationId,
     userId: home.ownerUserId, allowStoredIdentity: true })
   if (access.status !== 'allowed' || access.entitlements.kind !== 'uoa'
     || !access.entitlements.teamIds.includes(input.teamId)) return null
