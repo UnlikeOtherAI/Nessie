@@ -262,6 +262,12 @@ export class SiteObserver {
 
   async inspect(limit = 100, signal?: AbortSignal,
     selection?: { element: HTMLSelectElement; offset: number }): Promise<SiteSnapshot> {
+    return (await this.inspectWithRevision(limit, signal, selection)).snapshot
+  }
+
+  /** The revision stays private to the host so async indexing can reject an obsolete scan. */
+  async inspectWithRevision(limit = 100, signal?: AbortSignal,
+    selection?: { element: HTMLSelectElement; offset: number }): Promise<{ snapshot: SiteSnapshot; revision: number }> {
     this.invalidate()
     const revision = this.revision
     const leaseGeneration = this.leaseGeneration
@@ -347,7 +353,7 @@ export class SiteObserver {
     if (revision !== this.revision || contextRevision !== (this.options.contextRevision?.() ?? '')) {
       staleScan()
     }
-    return {
+    const snapshot: SiteSnapshot = {
       url: origin,
       controls,
       visited,
@@ -357,7 +363,10 @@ export class SiteObserver {
       webmcp: 'modelContext' in this.document
         ? 'present_unverified' : 'absent',
     }
+    return { snapshot, revision }
   }
+
+  isCurrentRevision(revision: number): boolean { return this.revision === revision }
 
   private readText(roots: readonly Element[]): string {
     const parts: string[] = []

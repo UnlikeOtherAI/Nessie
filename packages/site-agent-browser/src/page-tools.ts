@@ -208,11 +208,14 @@ export const createPageTools = (options: PageToolOptions) => {
       return failed('page_transition_pending')
     }
     try {
-      const snapshot = await observer.inspect(limit, signal, selection)
+      const observation = await observer.inspectWithRevision(limit, signal, selection)
+      const { snapshot, revision } = observation
       if (options.roots()[0] !== root) return retireChangedRoot()
+      if (!observer.isCurrentRevision(revision)) return failed('page_changed')
       const capabilities = await index.inspect(snapshot.controls, PAGE_TOOL_DESCRIPTORS, !snapshot.truncated)
       if (epoch !== options.epoch()) return failed('stale_page')
       if (options.roots()[0] !== root) return retireChangedRoot()
+      if (!observer.isCurrentRevision(revision)) return failed('page_changed')
       return { status: 'observed', value: { ...snapshot, ...capabilities, epoch } }
     } catch (error) {
       observer.invalidate()
