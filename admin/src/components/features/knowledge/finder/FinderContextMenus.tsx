@@ -424,12 +424,15 @@ export const useFinderMenus = ({
 
   const backgroundProps = useCallback(
     (column: FinderMenuColumnRef): FinderBackgroundMenuProps => ({
+      'aria-label': t('items'),
+      'data-nessie-site-agent-gestures': 'context',
+      'data-nessie-site-agent-context-only': '',
       onContextMenu: (event) => openMenu(
         { column: asColumnRef(column), kind: 'background' },
         event,
       ),
     }),
-    [openMenu],
+    [openMenu, t],
   )
 
   const confirm = dialog?.kind === 'delete' ? deleteConfirmCopy(dialog.pages) : null

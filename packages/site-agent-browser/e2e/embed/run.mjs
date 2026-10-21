@@ -1,12 +1,14 @@
 import assert from 'node:assert/strict'
+import { execFileSync } from 'node:child_process'
 import { createServer } from 'node:http'
-import { mkdir, readFile } from 'node:fs/promises'
+import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import { dirname, isAbsolute, relative, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { chromium } from 'playwright-core'
 import { createServer as createViteServer } from 'vite'
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '../..')
+const sourceSha = execFileSync('git', ['rev-parse', 'HEAD'], { cwd: root, encoding: 'utf8' }).trim()
 const repo = resolve(root, '../..')
 const evidence = process.env.SITE_AGENT_EMBED_EVIDENCE_DIR
 if (!evidence || !process.env.CHROMIUM_PATH) throw new Error('Set SITE_AGENT_EMBED_EVIDENCE_DIR and CHROMIUM_PATH.')
@@ -333,6 +335,9 @@ try {
     await context.close()
   }
   assert.ok(bootstraps >= 4)
+  await writeFile(resolve(evidence, 'verification.json'), JSON.stringify({ sourceSha, browser: browser.version(),
+    widths: [1280, 390], standaloneBuiltIife: true, origins: 2,
+    note: 'Real MessageChannel and synthetic host/auth controls; no live sign-in, model inference, or billing.' }, null, 2))
   console.log('Built standalone SDK: two origins, real ports, current-page actions, fences, privacy and disposal passed.')
 } finally {
   await browser?.close()

@@ -159,8 +159,9 @@ export class WebMcpCapabilityIndex {
     await this.refresh()
     const revision = this.revision
     // Private labels, option values and URL/record data do not become a durable catalog through this digest.
-    this.controls = [...new Set(controls.map(({ role, type, operations }) =>
-      canonicalCapabilityJson({ role, type: type ?? '', operations: operations ?? [] })))].sort()
+    this.controls = [...new Set(controls.map(({ role, type, operations, gestures, modifiers }) =>
+      canonicalCapabilityJson({ role, type: type ?? '', operations: operations ?? [],
+        gestures: gestures ?? [], modifiers: modifiers ?? [] })))].sort()
     this.descriptors = descriptors
     const capabilityStatus = this.status === 'ready' && !complete ? 'truncated' : this.status
     const capabilityFingerprint = await fingerprint({ version: 1, status: capabilityStatus, tools: descriptors,

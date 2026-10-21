@@ -2,6 +2,7 @@ import { executeSiteCommand, prepareSiteAgentTarget } from './driver.js'
 import { isRecord, type SiteAgentResult } from './contract.js'
 import { SiteObserver, isSiteAgentPrivate, isSiteAgentVisible } from './observer.js'
 import { WebMcpCapabilityIndex } from './capability-index.js'
+import { readSiteAgentClick, SITE_AGENT_GESTURES, SITE_AGENT_MODIFIERS } from './control-gestures.js'
 
 export const PAGE_TOOL_NAMES = [
   'page_inspect', 'page_click', 'page_fill', 'page_select', 'page_scroll', 'help_show', 'page_back', 'page_tool_execute',
@@ -33,8 +34,10 @@ export const PAGE_TOOL_DESCRIPTORS: PageToolDescriptor[] = [
     inputSchema: { ...input({ limit: { type: 'integer', minimum: 1, maximum: 200 }, selectRef: string,
       optionOffset: { type: 'integer', minimum: 0, maximum: 20000 } }, []),
     dependentRequired: { optionOffset: ['selectRef'] } } },
-  { name: 'page_click', description: 'Press a visible control from the latest page inspection. Reinspect after pressing.',
-    inputSchema: input({ ref: string }, ['ref']) },
+  { name: 'page_click', description: 'Activate a live control with its observed primary/double/context gesture and optional declared shift/control/meta modifiers. Reinspect after activation.',
+    inputSchema: input({ ref: string, gesture: { enum: SITE_AGENT_GESTURES },
+      modifiers: input(Object.fromEntries(SITE_AGENT_MODIFIERS.map((key) => [key, { type: 'boolean' }])), []) },
+    ['ref']) },
   { name: 'page_fill', description: 'Fill one visible text field from the latest inspection. Passwords are unavailable.',
     inputSchema: input({ fields: { type: 'array', minItems: 1, maxItems: 10,
       items: input({ ref: string, value: { type: 'string', maxLength: 4000 } }, ['ref', 'value']) } }, ['fields']) },
@@ -163,7 +166,9 @@ export const createPageTools = (options: PageToolOptions) => {
       return { status: results.every((result) => result.status === 'dispatched') ? 'dispatched'
         : results.some((result) => result.status === 'outcome_unknown') ? 'outcome_unknown' : 'failed', value: results }
     }
-    if (!keysAre(args, name === 'page_scroll' ? ['direction', 'amount'] : name === 'page_click' ? ['ref'] : ['ref', 'value'])) {
+    if (name === 'page_click' && !readSiteAgentClick(args)) return failed('invalid_arguments')
+    if (!keysAre(args, name === 'page_scroll' ? ['direction', 'amount']
+      : name === 'page_click' ? ['ref', 'gesture', 'modifiers'] : ['ref', 'value'])) {
       return failed('invalid_arguments')
     }
     if (name !== 'page_scroll' && !validRef(args.ref)) return failed('invalid_arguments')
@@ -220,7 +225,7 @@ export const createPageTools = (options: PageToolOptions) => {
     }
     // The low-level driver accepts only this just-inspected reference. It checks visibility and occlusion again.
     if (!validRef(args.ref)) return failed('invalid_arguments')
-    return executeSiteCommand(observer, options.document, { kind: 'click', ref: args.ref }, signal)
+    return executeSiteCommand(observer, options.document, { kind: 'click', ...readSiteAgentClick(args)! }, signal)
   }
 
   return { descriptors: PAGE_TOOL_DESCRIPTORS, inspect, execute,

@@ -1,5 +1,6 @@
 import { isRecord } from './contract.js'
 import { PAGE_TOOL_NAMES, type PageToolName } from './page-tools.js'
+import { readSiteAgentClick } from './control-gestures.js'
 
 export const SITE_AGENT_EMBED_PROTOCOL = 'nessie.embed.v1' as const
 export const MAX_EMBED_BYTES = 96 * 1024
@@ -61,7 +62,7 @@ export const readEmbedAction = (
     && (args.limit === undefined || integer(args.limit, 1, 200))
     && (args.selectRef === undefined || ref(args.selectRef))
     && (args.optionOffset === undefined || (ref(args.selectRef) && integer(args.optionOffset, 0, 20000)))
-  if (name === 'page_click') valid = keys(args, ['ref']) && ref(args.ref)
+  if (name === 'page_click') valid = readSiteAgentClick(args) !== null
   if (name === 'page_fill') valid = keys(args, ['fields']) && Array.isArray(args.fields)
     && args.fields.length >= 1 && args.fields.length <= 10 && args.fields.every((field) => isRecord(field)
       && keys(field, ['ref', 'value']) && ref(field.ref) && text(field.value, 4_000))

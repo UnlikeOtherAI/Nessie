@@ -1,5 +1,7 @@
 import { siteAgentInputOperations } from './control-support.js'
 import { siteAgentEditableControl } from './editable-control.js'
+import { siteAgentControlGestures, siteAgentControlModifiers } from './control-gestures.js'
+import type { SiteAgentGesture, SiteAgentModifier } from './control-gestures.js'
 
 export type ObservedControl = {
   ref: string
@@ -8,7 +10,11 @@ export type ObservedControl = {
   disabled: boolean
   type?: string
   operations?: ('click' | 'fill' | 'select')[]
-  options?: { value: string; name: string; disabled: boolean }[]
+  gestures?: SiteAgentGesture[]
+  modifiers?: SiteAgentModifier[]
+  state?: { checked?: boolean | 'mixed'; indeterminate?: boolean; selected?: boolean;
+    pressed?: boolean | 'mixed'; expanded?: boolean }
+  options?: { value: string; name: string; disabled: boolean; selected: boolean }[]
   optionsPage?: { offset: number; total: number; nextOffset?: number; truncated: boolean }
 }
 
@@ -133,6 +139,7 @@ export type SiteObserverOptions = {
 }
 
 const isCandidate = (element: Element): boolean => CONTROL_TAGS.has(element.tagName)
+  || element.hasAttribute('data-nessie-site-agent-gestures')
   || Boolean(siteAgentEditableControl(element))
   || CONTROL_ROLES.has(element.getAttribute('role') ?? '')
   || (element instanceof HTMLElement && element.hasAttribute('tabindex') && element.tabIndex >= 0)
@@ -143,6 +150,21 @@ const operationsOf = (element: Element): ObservedControl['operations'] => {
   if (element instanceof HTMLInputElement) return siteAgentInputOperations(element.type)
   if (element instanceof HTMLTextAreaElement) return ['click', 'fill']
   return ['click']
+}
+
+const stateOf = (element: Element): ObservedControl['state'] => {
+  const state: NonNullable<ObservedControl['state']> = {}
+  for (const [key, attribute] of [['checked', 'aria-checked'], ['selected', 'aria-selected'],
+    ['pressed', 'aria-pressed'], ['expanded', 'aria-expanded']] as const) {
+    const value = element.getAttribute(attribute)
+    if (value === 'true' || value === 'false') state[key] = value === 'true'
+    else if (value === 'mixed' && (key === 'checked' || key === 'pressed')) state[key] = 'mixed'
+  }
+  if (element instanceof HTMLInputElement && ['checkbox', 'radio'].includes(element.type)) {
+    state.checked = element.checked
+    if (element.type === 'checkbox') state.indeterminate = element.indeterminate
+  }
+  return Object.keys(state).length ? state : undefined
 }
 
 /** One document's bounded, live references. They never survive a new snapshot or mutation. */
@@ -165,6 +187,10 @@ export class SiteObserver {
     const element = this.refs.get(ref)
     return element?.isConnected && isSiteAgentVisible(element)
       && this.roots().some((root) => root.contains(element)) ? element : null
+  }
+
+  contains(element: Element): boolean {
+    return element.isConnected && isSiteAgentVisible(element) && this.roots().some((root) => root.contains(element))
   }
 
   /** A drawer may close before dispatch. Only the same unchanged observed control can be revalidated. */
@@ -227,6 +253,8 @@ export class SiteObserver {
         const offset = element === selection?.element ? selection.offset : 0
         if (element instanceof HTMLInputElement && element.type === 'file') gaps.push('file_input')
         controls.push({ ref, role: roleOf(element), name, operations: operationsOf(element),
+          gestures: siteAgentControlGestures(element), modifiers: siteAgentControlModifiers(element),
+          ...(stateOf(element) ? { state: stateOf(element) } : {}),
           ...(element instanceof HTMLInputElement ? { type: element.type }
             : siteAgentEditableControl(element) ? { type: siteAgentEditableControl(element)!.format } : {}),
           disabled: element.matches(':disabled') || element.getAttribute('aria-disabled') === 'true',
@@ -235,6 +263,7 @@ export class SiteObserver {
               .map((option) => ({
             value: option.value.slice(0, 200), name: this.redact(option.label).slice(0, 160),
             disabled: option.disabled || Boolean(option.closest('optgroup[disabled]')),
+            selected: option.selected,
             })), optionsPage: { offset, total: options.length, truncated: offset > 0 || offset + 20 < options.length,
               ...(offset + 20 < options.length ? { nextOffset: offset + 20 } : {}) } } : {}),
         })

@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import { execFileSync } from 'node:child_process'
 import { mkdir, writeFile } from 'node:fs/promises'
 import { dirname, isAbsolute, relative, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -6,6 +7,7 @@ import { createServer } from 'vite'
 import { chromium } from 'playwright-core'
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '../..')
+const sourceSha = execFileSync('git', ['rev-parse', 'HEAD'], { cwd: root, encoding: 'utf8' }).trim()
 const evidence = process.env.SITE_AGENT_EDITOR_EVIDENCE_DIR
 if (!evidence || !process.env.CHROMIUM_PATH) throw new Error('Set SITE_AGENT_EDITOR_EVIDENCE_DIR and CHROMIUM_PATH.')
 const where = relative(resolve(root, '..'), resolve(evidence))
@@ -70,7 +72,7 @@ try {
     assert.deepEqual(errors, [])
     await page.close()
   }
-  await writeFile(resolve(evidence, 'verification.json'), JSON.stringify({ browser: browser.version(), receipts,
+  await writeFile(resolve(evidence, 'verification.json'), JSON.stringify({ sourceSha, browser: browser.version(), receipts,
     note: 'Actual shared React/Tiptap/Mention components with synthetic state; no live model, sign-in, API writes, or billing.' }, null, 2))
   console.log('Actual Site Agent editor owners passed at 1280/390 with private drafts and stable/disposed registrations.')
 } finally { await browser?.close(); await server.close() }

@@ -3,6 +3,7 @@ import { isSiteAgentVisible, SiteObserver } from './observer.js'
 import { SITE_AGENT_FILL_TYPES } from './control-support.js'
 import { siteAgentEditableControl } from './editable-control.js'
 import { executeSiteAgentCallback } from './capability-execution.js'
+import { siteAgentControlGestures, siteAgentControlModifiers, siteAgentContextPoint } from './control-gestures.js'
 
 export const prepareSiteAgentTarget = (element: Element, document: Document): string | null => {
   if (!element.isConnected) return 'stale_target'
@@ -51,9 +52,47 @@ export const executeSiteCommand = async (
     }
     const failure = prepareSiteAgentTarget(element, document)
     if (failure) return { status: 'failed', error: failure }
+    const gesture = command.gesture ?? 'primary'
+    const supported = siteAgentControlModifiers(element)
+    if (!siteAgentControlGestures(element).includes(gesture)
+      || Object.entries(command.modifiers ?? {}).some(([key, value]) => value && !supported.includes(
+        key as typeof supported[number]))) return { status: 'unsupported', error: 'unsupported_gesture' }
     observer.invalidate()
     try {
-      element.click()
+      if (gesture === 'primary' && !Object.values(command.modifiers ?? {}).some(Boolean)) element.click()
+      else {
+        const rect = element.getBoundingClientRect()
+        const point = element.hasAttribute('data-nessie-site-agent-context-only')
+          ? siteAgentContextPoint(element, document) : { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 }
+        if (!point) return { status: 'failed', error: 'covered' }
+        const dispatch = (type: string, detail: number) => element.dispatchEvent(new MouseEvent(type, {
+          bubbles: true, cancelable: true, composed: true, view: document.defaultView,
+          clientX: point.x, clientY: point.y, button: gesture === 'context' ? 2 : 0, detail,
+          shiftKey: command.modifiers?.shift === true, ctrlKey: command.modifiers?.control === true,
+          metaKey: command.modifiers?.meta === true,
+        }))
+        element.focus({ preventScroll: true })
+        if (signal?.aborted || prepareSiteAgentTarget(element, document)) {
+          return { status: 'failed', error: 'stale_target' }
+        }
+        if (gesture === 'context') dispatch('contextmenu', 0)
+        else {
+          dispatch('click', 1)
+          if (gesture === 'double') {
+            await Promise.resolve()
+            if (signal?.aborted || !observer.contains(element) || prepareSiteAgentTarget(element, document)
+              || !siteAgentControlGestures(element).includes('double')) {
+              return { status: 'outcome_unknown', error: 'target_changed_during_gesture' }
+            }
+            dispatch('click', 2)
+            await Promise.resolve()
+            if (signal?.aborted || !observer.contains(element) || prepareSiteAgentTarget(element, document)) {
+              return { status: 'outcome_unknown', error: 'target_changed_during_gesture' }
+            }
+            dispatch('dblclick', 2)
+          }
+        }
+      }
       return { status: 'dispatched' }
     } catch {
       // An event handler may already have produced a side effect.
@@ -98,6 +137,8 @@ export const executeSiteCommand = async (
       const focusedFailure = prepareSiteAgentTarget(element, document)
       if (focusedFailure) { fields.push({ ref: field.ref, status: 'failed', error: focusedFailure }); break }
       setNativeValue(element, field.value)
+      // Controlled fields commit through their latest rendered onBlur closure (including Finder rename).
+      await Promise.resolve()
       element.blur()
       await Promise.resolve()
       fields.push(element.value === field.value

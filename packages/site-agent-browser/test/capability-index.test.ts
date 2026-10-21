@@ -110,6 +110,10 @@ test('structural control support changes the fingerprint without hashing private
   assert.equal(first.capabilityFingerprint, moreRows.capabilityFingerprint, 'row multiplicity is data, not functionality')
   const changed = await f.index.inspect([{ ...controls[0]!, type: 'date' }], PAGE_TOOL_DESCRIPTORS)
   assert.notEqual(changed.capabilityFingerprint, first.capabilityFingerprint)
+  const gestures = await f.index.inspect([{ ...controls[0]!, gestures: ['primary', 'context'] }], PAGE_TOOL_DESCRIPTORS)
+  assert.notEqual(gestures.capabilityFingerprint, first.capabilityFingerprint)
+  const modifiers = await f.index.inspect([{ ...controls[0]!, modifiers: ['shift', 'control'] }], PAGE_TOOL_DESCRIPTORS)
+  assert.notEqual(modifiers.capabilityFingerprint, first.capabilityFingerprint)
   f.index.dispose()
 })
 

@@ -311,6 +311,9 @@ export const FinderRow = ({
       data={{
         'data-finder-row': id,
         'data-finder-variant': variant,
+        'data-nessie-site-agent-gestures': [opensOn === 'double' ? 'double' : '', onContextMenu ? 'context' : '']
+          .filter(Boolean).join(' '),
+        ...(onSelect ? { 'data-nessie-site-agent-modifiers': 'shift control meta' } : {}),
         ...(kind ? { 'data-finder-kind': kind } : {}),
         ...(kind === 'folder' || variant === 'root' ? { 'data-finder-folder': 'true' } : {}),
       }}
