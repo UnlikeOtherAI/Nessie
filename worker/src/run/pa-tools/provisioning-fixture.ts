@@ -51,6 +51,7 @@ export const buildContext = (
         // active-membership check the owner stamp runs before creating an agent.
         findFirst: async () => ({ id: 'membership-1' }),
         findUnique: async () => ({ role, deactivatedAt: null }),
+        count: async () => 1,
       },
       productAccountLink: { findUnique: async () => null },
       ...prisma,
