@@ -1,6 +1,6 @@
 import { executeSiteCommand, prepareSiteAgentTarget } from './driver.js'
 import { isRecord, type SiteAgentResult } from './contract.js'
-import { SiteObserver, isSiteAgentPrivate, isSiteAgentVisible, siteAgentCanBlur } from './observer.js'
+import { SiteObserver, isSiteAgentPrivate, isSiteAgentVisible } from './observer.js'
 import { WebMcpCapabilityIndex } from './capability-index.js'
 import { readSiteAgentClick, SITE_AGENT_GESTURES, SITE_AGENT_MODIFIERS } from './control-gestures.js'
 import { dispatchSiteAgentEvent, isSiteAgentEvent } from './control-events.js'
@@ -174,12 +174,12 @@ export const createPageTools = (options: PageToolOptions) => {
   }, options.roots)
   let observedRoot = options.roots()[0]
   let businessRootRevision = 0
-  const dispatchFence = (expectedEpoch: string) => {
+  const dispatchFence = (expectedEpoch: string, signal?: AbortSignal) => {
     const root = options.roots()[0]
     const revision = businessRootRevision
     return () => {
       flushPendingMutations()
-      return expectedEpoch === options.epoch() && root === options.roots()[0]
+      return !signal?.aborted && expectedEpoch === options.epoch() && root === options.roots()[0]
         && revision === businessRootRevision
     }
   }
@@ -345,7 +345,7 @@ export const createPageTools = (options: PageToolOptions) => {
       if (leases.some((lease) => !lease) || targets.some((target) => !target)) return failed('stale_target')
       await options.beforeAction?.()
       if (signal?.aborted || epoch !== options.epoch()) return failed('stale_page')
-      const isCurrent = dispatchFence(epoch)
+      const isCurrent = dispatchFence(epoch, signal)
       const results: SiteAgentResult[] = []
       for (let index = 0; index < fields.length; index += 1) {
         if (!isCurrent() || !leases[index]?.()) { results.push(failed('stale_target')); break }
@@ -382,10 +382,10 @@ export const createPageTools = (options: PageToolOptions) => {
     if (target && !lease?.()) return failed('stale_target')
     if (target && (!target.isConnected || isSiteAgentPrivate(target)
       || !options.roots().some((root) => root.contains(target)))) return failed('stale_target')
-    const isCurrent = dispatchFence(epoch)
+    const isCurrent = dispatchFence(epoch, signal)
     if (name === 'page_blur') {
       const active = options.document.activeElement
-      if (!(target instanceof HTMLElement) || !siteAgentCanBlur(target, options.document)) return failed('stale_target')
+      if (!(target instanceof HTMLElement) || !observer.canBlur(args.ref)) return failed('stale_target')
       if (!isCurrent() || !lease?.() || options.document.activeElement !== active) return failed('stale_target')
       if (!(active instanceof HTMLElement)) return failed('stale_target')
       active.blur()

@@ -66,6 +66,30 @@ export const verifyRecordContextLeases = async ({ page, inspect, execute }) => {
 }
 
 export const verifyFormFocusContextLeases = async ({ page, inspect, execute }) => {
+  let abortSnapshot = await inspect()
+  let abortInput = abortSnapshot.value.controls.find(({ name }) => name === 'Input context record one')
+  assert.ok(abortInput)
+  const originalInput = await page.locator('#focus-input').inputValue()
+  const abortedInput = await page.evaluate(({ ref }) => window.capabilitiesFixture.executeAbortOnFocus(
+    'input', 'page_fill', { fields: [{ ref, value: 'must not write after abort' }] }), { ref: abortInput.ref })
+  assert.ok(includesStaleTarget(abortedInput),
+    `A focus-handler abort blocks input dispatch: ${JSON.stringify(abortedInput)}`)
+  assert.equal(await page.locator('#focus-input').inputValue(), originalInput)
+  assert.deepEqual(await page.evaluate(() => window.capabilitiesFixture.getFocusFieldEvents('input')),
+    { input: 0, change: 0, blur: 0 }, 'An aborted fill dispatches no input, change or blur event')
+
+  abortSnapshot = await inspect()
+  const abortSelect = abortSnapshot.value.controls.find(({ name }) => name === 'Select context record one')
+  assert.ok(abortSelect)
+  const originalSelection = await page.locator('#focus-select').inputValue()
+  const abortedSelect = await page.evaluate(({ ref }) => window.capabilitiesFixture.executeAbortOnFocus(
+    'select', 'page_select', { ref, value: 'second' }), { ref: abortSelect.ref })
+  assert.ok(includesStaleTarget(abortedSelect),
+    `A focus-handler abort blocks selection dispatch: ${JSON.stringify(abortedSelect)}`)
+  assert.equal(await page.locator('#focus-select').inputValue(), originalSelection)
+  assert.deepEqual(await page.evaluate(() => window.capabilitiesFixture.getFocusFieldEvents('select')),
+    { input: 0, change: 0, blur: 0 }, 'An aborted select dispatches no input, change or blur event')
+
   let snapshot = await inspect()
   const input = snapshot.value.controls.find(({ name }) => name === 'Input context record one')
   assert.ok(input, 'The input with record context is indexed')

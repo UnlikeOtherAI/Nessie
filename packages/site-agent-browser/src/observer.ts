@@ -164,6 +164,7 @@ type ControlLease = {
   element: Element
   markup: string
   formState: string
+  blurFocus: Element | null
   root: Element
   contextRevision: string
   interactionRevision: number
@@ -278,6 +279,13 @@ export class SiteObserver {
     }
   }
 
+  /** Blur authority belongs to this exact observation and focused element, not its mutable public operations list. */
+  canBlur(ref: string): boolean {
+    const lease = this.refs.get(ref)
+    return Boolean(lease?.blurFocus && this.document.activeElement === lease.blurFocus
+      && this.isCurrentLease(lease) && siteAgentCanBlur(lease.element, this.document))
+  }
+
   private roots(): readonly Element[] { return this.options.roots?.() ?? [this.document.documentElement] }
 
   async inspect(limit = 100, signal?: AbortSignal,
@@ -340,14 +348,16 @@ export class SiteObserver {
         const root = roots.find((candidate) => candidate.contains(element))
         if (!root) continue
         const ref = `r${this.revision}-${++this.nextRef}`
-        this.refs.set(ref, { element, markup: element.outerHTML, formState: formStateOf(element), root, contextRevision,
+        const operations = operationsOf(element, this.document)
+        const blurFocus = operations.includes('blur') ? this.document.activeElement : null
+        this.refs.set(ref, { element, markup: element.outerHTML, formState: formStateOf(element), blurFocus, root, contextRevision,
           interactionRevision: this.interactionRevision, leaseGeneration })
         const name = this.redact(siteAgentControlName(element).replace(/\s+/g, ' ').trim()).slice(0, 160)
         const options = element instanceof HTMLSelectElement
           ? [...element.options].filter((option) => !isSiteAgentPrivate(option)) : []
         const offset = element === selection?.element ? selection.offset : 0
         if (element instanceof HTMLInputElement && element.type === 'file') gaps.push('file_input')
-        controls.push({ ref, role: roleOf(element), name, operations: operationsOf(element, this.document),
+        controls.push({ ref, role: roleOf(element), name, operations,
           gestures: siteAgentControlGestures(element), modifiers: siteAgentControlModifiers(element),
           ...(stateOf(element) ? { state: stateOf(element) } : {}),
           ...(element instanceof HTMLInputElement ? { type: element.type }
