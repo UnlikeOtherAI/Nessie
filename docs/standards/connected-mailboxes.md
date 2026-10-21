@@ -759,13 +759,7 @@ blocks scripts, forms and unsolicited resource loads. Links are colored and unde
 plain-text mail retains its whitespace and exposes explicit web and email
 addresses as safe anchors. Remote images require a per-message choice, including
 when the reader switches messages without unmounting.
-
-The Site Agent's explicit `EmailHtmlFrame` owner reads only painted text and links
-from that exact current sanitized reader document. It respects parent/child
-clipping and private/hidden markers, keeps sender content untrusted, and retains
-the same remote-image policy and anchor behavior. It does not authorize other
-iframes or persist raw mail as procedural memory. The bounded contract and local
-headless checks are in [shared reader verification](../testing/site-agent-readers.md).
+Site Agent reader boundaries follow [shared reader verification](../testing/site-agent-readers.md).
 
 Connected and hosted mail show attachments as whole tappable pills, including
 messages with no text body. They open the [shared file viewer](../testing/attachment-viewer.md)
