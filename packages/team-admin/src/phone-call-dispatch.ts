@@ -5,6 +5,8 @@ import { smsDestinationCountry } from './sms-provider-lookup.js'
 import type { SmsProviderContext } from './sms-provider-request.js'
 import { personalSmsOwnerHome } from './personal-sms-scope.js'
 import { domesticVoiceDialingReady } from './voice-dialing-permissions.js'
+import { assertExternalPhoneDestination } from './phone-call-destination.js'
+import { SmsDomainError } from './sms-domain.js'
 
 export type PhoneCallDispatchResult = {
   state: 'accepted' | 'uncertain' | 'identity_conflict' | 'already_claimed' | 'unavailable'
@@ -33,6 +35,12 @@ export const dispatchOutboundPhoneCall = async (input: {
     const call = await readCall(prisma, callId)
     return call?.accountSid === provider.config.accountSid && call.direction === 'outbound'
       ? { state: 'already_claimed', call } : { state: 'unavailable', call: null }
+  }
+  try {
+    await assertExternalPhoneDestination(prisma, beforeClaim.toNumber)
+  } catch (error) {
+    if (!(error instanceof SmsDomainError) || error.code !== 'VOICE_AGENT_DESTINATION_BLOCKED') throw error
+    return { state: 'unavailable', call: await readCall(prisma, callId) }
   }
   // The number's country is the only permitted outbound country. Perform this
   // provider-backed check before claiming the one-shot paid side effect.
