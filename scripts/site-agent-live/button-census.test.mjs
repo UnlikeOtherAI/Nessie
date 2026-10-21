@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { ACTION_ROLES, classifyButtonCensusRequest, compareAdvertisedActions, isActionElement,
-  isButtonCensusRouteAllowed, readRouteTemplates, routeSkipReason, routeTemplateForPath } from './button-census.mjs'
+import { ACTION_ROLES, buttonCensusRequestDiagnostic, classifyButtonCensusRequest, compareAdvertisedActions,
+  isActionElement, isButtonCensusRouteAllowed, readRouteTemplates, resolveButtonCensusApiOrigin,
+  routeSkipReason, routeTemplateForPath } from './button-census.mjs'
 
 const templates = ['/admin', '/admin/teams/:teamId', '/knowledge-base/spaces/:spaceId/items/*', '/channels/:channelId']
 
@@ -44,12 +45,17 @@ test('button census includes native buttons with changed roles and custom action
 
 test('the live request guard allows reads and narrow session/page owners while blocking business writes', () => {
   const id = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa'
+  const adminOrigin = 'https://app.nessie.works', apiOrigin = 'https://api.nessie.works'
   for (const method of ['GET', 'HEAD', 'OPTIONS']) assert.equal(classifyButtonCensusRequest(method, '/api/admin/people', id), 'read')
-  assert.equal(classifyButtonCensusRequest('POST', '/api/auth/debug-login/redeem', null), 'auth_session')
-  assert.equal(classifyButtonCensusRequest('POST', '/api/auth/refresh', null), 'auth_session')
-  assert.equal(classifyButtonCensusRequest('POST', '/api/presence/heartbeat', null), 'presence_heartbeat')
-  assert.equal(classifyButtonCensusRequest('POST', '/api/push-surfaces/heartbeat', null), 'push_surface_heartbeat')
-  assert.equal(classifyButtonCensusRequest('POST', `/api/site-agent/embed/${id}/page`, id), 'page_sync')
+  for (const path of ['/api/auth/debug-login/redeem', '/api/auth/refresh']) {
+    assert.equal(classifyButtonCensusRequest('POST', path, null, apiOrigin, adminOrigin, apiOrigin), 'auth_session')
+  }
+  assert.equal(classifyButtonCensusRequest('POST', '/api/presence/heartbeat', null, apiOrigin, adminOrigin, apiOrigin),
+    'presence_heartbeat')
+  assert.equal(classifyButtonCensusRequest('POST', '/api/push-surfaces/heartbeat', null, apiOrigin, adminOrigin, apiOrigin),
+    'push_surface_heartbeat')
+  assert.equal(classifyButtonCensusRequest('POST', `/api/site-agent/embed/${id}/page`, id, apiOrigin, adminOrigin, apiOrigin),
+    'page_sync')
   for (const path of ['/api/site-agent/embed/' + id + '/chat', '/api/site-agent/embed/' + id + '/procedures',
     '/api/auth/me/preferences', '/api/people/invite']) {
     assert.equal(classifyButtonCensusRequest('POST', path, id), 'blocked_write', path)
@@ -58,6 +64,26 @@ test('the live request guard allows reads and narrow session/page owners while b
     'https://app.nessie.works'), 'blocked_write')
   assert.equal(classifyButtonCensusRequest('POST', '/api/auth/refresh', id, 'https://api.example.test',
     'https://app.nessie.works'), 'blocked_write')
+  for (const path of ['/api/auth/refresh', '/api/auth/debug-login/redeem', '/api/presence/heartbeat',
+    '/api/push-surfaces/heartbeat', `/api/site-agent/embed/${id}/page`]) {
+    assert.equal(classifyButtonCensusRequest('POST', path, id, 'https://third-party.example', adminOrigin, apiOrigin),
+      'blocked_write', path)
+  }
+  assert.equal(buttonCensusRequestDiagnostic('POST', `/api/site-agent/embed/${id}/page`, apiOrigin, adminOrigin, apiOrigin),
+    'api:POST:site_agent')
+  assert.equal(buttonCensusRequestDiagnostic('POST', `/api/${id}/secret`, 'https://third-party.example', adminOrigin, apiOrigin),
+    'third_party:POST:api_other')
+})
+
+test('API origin is exact and production default is limited to the known hosted admin', () => {
+  assert.equal(resolveButtonCensusApiOrigin('https://app.nessie.works'), 'https://api.nessie.works')
+  assert.equal(resolveButtonCensusApiOrigin('https://preview.example.test'), 'https://preview.example.test')
+  assert.equal(resolveButtonCensusApiOrigin('https://app.nessie.works', 'https://api.example.test'), 'https://api.example.test')
+  for (const invalid of ['http://api.example.test', 'https://api.example.test/path', 'https://user:pass@api.example.test',
+    'https://api.example.test?token=value']) {
+    assert.throws(() => resolveButtonCensusApiOrigin('https://app.nessie.works', invalid),
+      (error) => error.code === 'API_ORIGIN_INVALID')
+  }
 })
 
 test('coverage is a distinct-ref multiset comparison and refuses unnamed or incomplete scans', () => {

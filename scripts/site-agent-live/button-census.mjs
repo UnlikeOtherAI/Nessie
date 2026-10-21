@@ -38,9 +38,24 @@ export const isActionElement = (tagName, role, hasHref = false) => tagName.toLow
   || ['summary', 'input'].includes(tagName.toLowerCase())
 
 /** Read-only census allowlist: standard auth redemption, app heartbeats and the current-page receipt only. */
-export const classifyButtonCensusRequest = (method, pathname, installationPublicId, requestOrigin, expectedOrigin) => {
+export const resolveButtonCensusApiOrigin = (adminOrigin, configuredApiOrigin) => {
+  if (configuredApiOrigin) {
+    let parsed
+    try { parsed = new URL(configuredApiOrigin) } catch { throw Object.assign(new Error('API_ORIGIN_INVALID'), { code: 'API_ORIGIN_INVALID' }) }
+    if (parsed.protocol !== 'https:' || parsed.origin !== configuredApiOrigin || parsed.username || parsed.password
+      || parsed.pathname !== '/' || parsed.search || parsed.hash) {
+      throw Object.assign(new Error('API_ORIGIN_INVALID'), { code: 'API_ORIGIN_INVALID' })
+    }
+    return parsed.origin
+  }
+  if (adminOrigin === 'https://app.nessie.works') return 'https://api.nessie.works'
+  return adminOrigin
+}
+
+export const classifyButtonCensusRequest = (method, pathname, installationPublicId, requestOrigin,
+  expectedOrigin, expectedApiOrigin = expectedOrigin) => {
   if (['GET', 'HEAD', 'OPTIONS'].includes(method)) return 'read'
-  if (requestOrigin && expectedOrigin && requestOrigin !== expectedOrigin) return 'blocked_write'
+  if (requestOrigin && ![expectedOrigin, expectedApiOrigin].includes(requestOrigin)) return 'blocked_write'
   if (!pathname.startsWith('/api/')) return 'blocked_write'
   if (method !== 'POST') return 'blocked_write'
   if (pathname === '/api/auth/refresh' || pathname === '/api/auth/debug-login/redeem') return 'auth_session'
@@ -49,6 +64,21 @@ export const classifyButtonCensusRequest = (method, pathname, installationPublic
   if (UUID.test(installationPublicId ?? '')
     && pathname === `/api/site-agent/embed/${installationPublicId}/page`) return 'page_sync'
   return 'blocked_write'
+}
+
+/** Safe diagnostics deliberately collapse paths to a non-identifying API family. */
+export const buttonCensusRequestDiagnostic = (method, pathname, requestOrigin, adminOrigin, apiOrigin) => {
+  const originClass = requestOrigin === apiOrigin ? 'api' : requestOrigin === adminOrigin ? 'admin'
+    : requestOrigin ? 'third_party' : 'unknown'
+  const family = pathname === '/api/auth/refresh' ? 'auth_refresh'
+    : pathname === '/api/auth/debug-login/redeem' ? 'auth_redeem'
+      : pathname === '/api/presence/heartbeat' ? 'presence'
+        : pathname === '/api/push-surfaces/heartbeat' ? 'push_heartbeat'
+          : pathname.startsWith('/api/site-agent/') ? 'site_agent'
+          : pathname.startsWith('/api/auth/') ? 'auth_other'
+              : ['/api/presence/', '/api/push-surfaces/', '/api/site-agent/'].some((prefix) => pathname.startsWith(prefix))
+                ? `api_${pathname.split('/')[2]}` : pathname.startsWith('/api/') ? 'api_other' : 'non_api'
+  return `${originClass}:${method}:${family}`
 }
 
 /** Independent, in-memory browser inventory of enabled visible actions in the foremost page root. */
