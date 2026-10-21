@@ -1,0 +1,74 @@
+# Telephone transfer and generated text history
+
+The selected team's Calls surface owns transfer and post-call history. The
+call row is the entry point. The API is wired by `registerPhoneCallRoutes`;
+the integrated Calls UI must expose these actions in the same release.
+
+## Generated text and privacy
+
+`GET /api/voice/telephone/calls/:callId/history` requires current selected-team
+membership and the call's participant: the UOA caller subject for inbound calls,
+or the frozen initiating UOA subject for outbound calls. Team management alone
+does not authorize private conversation text. Legacy outbound calls without a
+frozen initiator fail closed. No UOA profile fields are copied.
+
+The response has `id`, `status`, `startedAt`, `endedAt`, `entries`, `transfer`,
+`truncated`, `callerTranscriptAvailable: false`, `playbackVerified: false` and
+`transcriptKind: "assistant_generated_text"`. Entries contain `id`, `text`,
+`receivedAt`, `role: "assistant"` and `source: "ledger_openai_audio_transcript"`.
+Ledger's final assistant audio-transcript events are stored once per provider
+item/content index. A conflicting replay cannot overwrite the original. Caller
+ASR is absent. Generated text may include audio interrupted before playback;
+it must not be labelled a complete conversation transcript or verified speech.
+Human speech after transfer is not recorded or transcribed. No synthetic summary
+is made from the missing half of a conversation.
+
+## Explicit human transfer
+
+`POST /api/voice/telephone/calls/:callId/transfer` accepts an E.164 `to` and UUID
+`idempotencyKey`. It requires the selected team's management authority; personal
+numbers additionally require their current UOA owner. The response is
+`{id,to,state,status,billingState,deadline,createdAt}`. One transfer is admitted
+per parent call. Another destination or key returns 409. Repeating the same key
+reports the existing attempt and never redials after dispatch was claimed.
+
+Before redirecting the existing Twilio leg, Nessie checks the active allocation,
+agent grant, exact provider leg, domestic destination and current country dialing
+permission. UOA issues a human-transfer grant for that destination, quotes the
+non-streaming child, and reserves it against the parent's reservation and
+conversation. The exact quote request is durable before reserve; reservation and
+claim precede provider mutation. The original parent duration limit is reapplied
+unchanged. The child Dial receives only the remaining parent time, with a five
+second safety margin. Less than fifteen seconds at initial request refuses a
+transfer. Transfers do not extend the original four-minute paid call budget.
+
+Twilio's signed `transfer-connect` webhook can consume that redirect once. It
+rechecks live number/grant authority and the UOA dispatch state before returning
+Dial TwiML. Replayed or invalid admission hangs up without dialing again. Both
+legs retain their separate prepaid receipts. The model bridge stops on the media
+stop event but does not hang up a leg owned by the transfer coordinator. A failed
+transfer ends the call; it does not automatically restart AI or try another number.
+
+Signed child progress and read-only parent-filtered provider lookup attach the
+child SID. Recovery never follows provider pagination URLs or invents a child
+from destination alone. UOA validates the child's parent SID when reconciling.
+Lost redirect/claim responses retain uncertainty rather than create another leg.
+The bounded recovery loop also ends known legs at their frozen deadline or on
+failed live authorization, and revokes the one-use grant after settlement or
+confirmed release. Missing provider evidence retains the financial hold.
+
+Provider references: [Dial timeLimit and action](https://www.twilio.com/docs/voice/twiml/dial),
+[Number progress callbacks](https://www.twilio.com/docs/voice/twiml/number), and
+[Call update and child lookup](https://www.twilio.com/docs/voice/api/call-resource).
+
+## Verification
+
+Focused API coverage is part of `test:telephone`; regional provider requests are
+in `test:voice-provider`. Run through Turbo with bounded concurrency and an
+exclusive migrated `DATABASE_URL`. Tests cover transcript privacy/deduplication,
+provider text provenance, remaining-time bounds, child receipt scoping, terminal
+state ordering, signed callback admission and replay refusal.
+
+This implementation has not placed a real call. Live parent cutoff retention,
+child Dial timing, signed callbacks, missing-stop reconciliation, UOA invoice
+settlement and database migration/concurrency require integrated acceptance.

@@ -1,6 +1,9 @@
 import type { FastifyInstance } from 'fastify'
 import { z } from 'zod'
-import { resolveSelectedTeamManagement, smsDestinationCountry, dispatchOutboundPhoneCall,
+import { authorizePhoneCalls } from './phone-call-access.js'
+import { registerPhoneCallLifecycleRoutes } from './phone-call-lifecycle.js'
+import { recoverPhoneTransfers } from '../services/voice/telephony/phone-transfer-recovery.js'
+import { smsDestinationCountry, dispatchOutboundPhoneCall,
   lockSmsNumber, personalSmsOwnerHome, SmsDomainError,
   twilioControlVoiceCall, twilioReadVoiceCall } from '@nessie/team-admin'
 import { parseInput, sendApiError } from '../lib/api.js'
@@ -15,11 +18,13 @@ import { reconcilePhoneBilling } from '../services/voice/telephony/phone-billing
 
 export const registerPhoneCallRoutes = (app: FastifyInstance, deps: RouteDeps, sms: CommsSmsRuntime | null,
   resolveModel: (agentId: string) => Promise<TelephoneModel | null>) => {
+  registerPhoneCallLifecycleRoutes(app, deps, sms)
   let recovering = false
   const recover = async () => {
     if (recovering) return
     recovering = true
     try {
+      if (sms) await recoverPhoneTransfers(deps.prisma, sms)
       const operations = await deps.prisma.smsOperation.findMany({ where: { kind: 'voice_call',
         state: 'active' }, orderBy: { updatedAt: 'asc' }, take: 20 })
       for (const operation of operations) {
@@ -32,21 +37,8 @@ export const registerPhoneCallRoutes = (app: FastifyInstance, deps: RouteDeps, s
   const timer = setInterval(() => { void recover().catch(() => undefined) }, 30_000)
   timer.unref()
   app.addHook('onClose', async () => { clearInterval(timer) })
-  const authorize = async (request: Parameters<typeof deps.requireActorContext>[0],
-    reply: Parameters<typeof deps.requireActorContext>[1]) => {
-    const actor = deps.requireActorContext(request, reply)
-    if (!actor || !deps.requireUserActor(actor, reply)) return null
-    if (!actor.tenant.teamId) {
-      sendApiError(reply, 403, 'FORBIDDEN', 'Select a team'); return null
-    }
-    const access = await resolveSelectedTeamManagement(deps.prisma, actor)
-    if (!access.isTeamMember || !access.canManageTeam || access.teamId !== actor.tenant.teamId) {
-      sendApiError(reply, 403, 'FORBIDDEN', 'Call management unavailable'); return null
-    }
-    return actor
-  }
   app.get('/api/voice/telephone/calls', async (request, reply) => {
-    const actor = await authorize(request, reply)
+    const actor = await authorizePhoneCalls(deps, request, reply)
     if (!actor) return reply
     const calls = await deps.prisma.phoneCall.findMany({ where: { organizationId: actor.tenant.organizationId,
       teamId: actor.tenant.teamId }, orderBy: { createdAt: 'desc' }, take: 50,
@@ -56,7 +48,7 @@ export const registerPhoneCallRoutes = (app: FastifyInstance, deps: RouteDeps, s
   })
   app.post('/api/voice/telephone/calls', async (request, reply) => {
     if (!requireMailMutationRequest(request, reply, deps)) return reply
-    const actor = await authorize(request, reply)
+    const actor = await authorizePhoneCalls(deps, request, reply)
     const body = parseInput(z.object({ numberId: z.string().uuid(), idempotencyKey: z.string().uuid(),
       to: z.string().regex(/^\+[1-9]\d{6,14}$/) }).strict(), request.body, reply)
     if (!actor || !body) return reply
@@ -95,6 +87,7 @@ export const registerPhoneCallRoutes = (app: FastifyInstance, deps: RouteDeps, s
         return tx.phoneCall.create({ data: { id: body.idempotencyKey, idempotencyKey: body.idempotencyKey,
           organizationId: actor.tenant.organizationId, teamId: actor.tenant.teamId!, allocationId: allocation.id,
           agentId, bindingRevision: binding?.revision ?? 0,
+          initiatedBySubject: actor.actionContext.uoaIdentity?.subject ?? null,
           accountSid: sms.provider.config.accountSid, direction: 'outbound',
           fromNumber: allocation.number.number, toNumber: body.to, callerAccessScope: 'external_recipient' } })
       })
@@ -125,7 +118,7 @@ export const registerPhoneCallRoutes = (app: FastifyInstance, deps: RouteDeps, s
   })
   app.post('/api/voice/telephone/calls/:callId/end', async (request, reply) => {
     if (!requireMailMutationRequest(request, reply, deps)) return reply
-    const actor = await authorize(request, reply)
+    const actor = await authorizePhoneCalls(deps, request, reply)
     const params = parseInput(z.object({ callId: z.string().uuid() }).strict(), request.params, reply, 'params')
     if (!actor || !params) return reply
     const call = await deps.prisma.phoneCall.findFirst({ where: { id: params.callId,
