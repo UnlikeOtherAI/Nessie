@@ -1,0 +1,115 @@
+import assert from 'node:assert/strict'
+import { resolve } from 'node:path'
+
+/** Actual IronCalc + journal bridge, exercised through the SDK's native-absent capability index. */
+export const verifyWorkbookFlow = async ({ browser, directory, width, origin }) => {
+  const context = await browser.newContext({ viewport: { width, height: 900 }, hasTouch: width === 390 })
+  const page = await context.newPage()
+  const errors = []
+  page.on('pageerror', (error) => errors.push(error.message))
+  page.on('console', (message) => { if (message.type() === 'error') errors.push(message.text()) })
+  const snapshot = () => page.evaluate(() => window.__workbookSiteAgentFixture.inspect())
+  const execute = (inventory, name, args) => {
+    const tool = inventory.value.capabilities.find((item) => item.name === name)
+    assert.ok(tool, `Missing workbook capability ${name}`)
+    return page.evaluate((input) => window.__workbookSiteAgentFixture.execute(input), {
+      ref: tool.ref, capabilityFingerprint: inventory.value.capabilityFingerprint, arguments: args,
+    })
+  }
+  const observe = async (args = {}) => {
+    const inventory = await snapshot()
+    assert.equal(inventory.status, 'observed')
+    const result = await execute(inventory, 'workbook_inspect', args)
+    assert.equal(result.status, 'dispatched')
+    assert.ok(result.value.observation, JSON.stringify(result))
+    return result.value
+  }
+  const action = async (name, args) => execute(await snapshot(), name, args)
+  const screenshot = (name) => page.screenshot({ path: resolve(directory, `workbook-${name}-${width}.png`),
+    animations: 'disabled' })
+  try {
+    await page.goto(`${origin}/e2e/site-agent-pilot/workbook.html`)
+    await page.locator('.ic-worksheet-sheet-canvas').waitFor()
+    await page.waitForFunction(async () => {
+      const result = await window.__workbookSiteAgentFixture.inspect()
+      return result.status === 'observed' && result.value.capabilities?.length === 4
+    })
+    assert.equal(await page.evaluate(() => 'modelContext' in document), false)
+    let observed = await observe()
+    assert.ok(observed.cells.some((cell) => cell.cell === 'A1' && cell.value === 'Region'))
+    const serialized = JSON.stringify(observed)
+    for (const marker of ['HIDDEN_ROW_SENTINEL', 'HIDDEN_COLUMN_SENTINEL', 'HIDDEN_SHEET_SENTINEL', 'OFFSCREEN_SENTINEL']) {
+      assert.equal(serialized.includes(marker), false)
+    }
+    await screenshot('visible')
+    let result = await action('workbook_write', { observation: observed.observation, range: 'B2', values: [['321']] })
+    assert.equal(result.status, 'dispatched')
+    assert.equal(result.value.status, 'applied_locally')
+    assert.equal(result.value.persisted, false)
+    assert.equal(await page.evaluate(() => window.__workbookSiteAgentFixture.read(2, 2)), '321')
+    assert.equal(await page.evaluate(() => window.__workbookSiteAgentFixture.flushes().flat()
+      .some((intent) => intent.kind === 'setUserInput' && intent.value === '321')), true)
+    observed = await observe()
+    result = await action('workbook_format', { observation: observed.observation, range: 'B2',
+      style: { bold: true, background: '#dddddd', fontSize: 18 } })
+    assert.equal(result.value.status, 'applied_locally')
+    const style = await page.evaluate(() => window.__workbookSiteAgentFixture.style(2, 2))
+    assert.equal(style.font.b, true)
+    assert.equal(style.font.sz, 18)
+    await screenshot('edited')
+    observed = await observe()
+    result = await action('workbook_select', { observation: observed.observation, range: 'Z100' })
+    assert.equal(result.value.status, 'selected')
+    assert.equal(JSON.stringify(result).includes('OFFSCREEN_SENTINEL'), false)
+    observed = await observe()
+    assert.ok(observed.cells.some((cell) => cell.cell === 'Z100' && cell.value === 'OFFSCREEN_SENTINEL'))
+    result = await action('workbook_select', { observation: observed.observation, sheet: 1 })
+    assert.equal(result.value.status, 'selected')
+    assert.equal(await page.evaluate(() => window.__workbookSiteAgentFixture.selection().sheet), 1)
+    observed = await observe()
+    result = await action('workbook_select', { observation: observed.observation, sheet: 2 })
+    assert.equal(result.value.reason, 'workbook_sheet_not_visible')
+    result = await action('workbook_select', { observation: observed.observation, sheet: 0, range: 'A1' })
+    assert.equal(result.value.status, 'selected')
+    observed = await observe()
+    result = await action('workbook_write', { observation: observed.observation, range: 'Z100', values: [['No']] })
+    assert.equal(result.value.reason, 'workbook_cell_not_observed')
+    const box = await page.locator('.ic-worksheet-cell-outline').boundingBox()
+    assert.ok(box)
+    await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2)
+    await page.keyboard.type('Unfinished user edit')
+    await page.locator('.ic-worksheet-editor-wrapper textarea').waitFor()
+    result = await action('workbook_write', { observation: observed.observation, range: 'A1', values: [['No']] })
+    assert.equal(result.value.reason, 'workbook_edit_in_progress')
+    assert.equal(await page.locator('.ic-worksheet-editor-wrapper textarea').inputValue(), 'Unfinished user edit')
+    await screenshot('pending-edit')
+    await page.keyboard.press('Escape')
+    await page.locator('.ic-worksheet-editor-wrapper textarea').waitFor({ state: 'hidden' })
+    const stale = await snapshot()
+    observed = await observe()
+    await page.getByRole('button', { name: 'Open dialog', exact: true }).click()
+    const covered = await snapshot()
+    assert.equal(covered.value.capabilities.length, 0)
+    result = await execute(stale, 'workbook_write', { observation: observed.observation, range: 'A1', values: [['No']] })
+    assert.notEqual(result.status, 'dispatched')
+    await page.getByRole('button', { name: 'Close dialog', exact: true }).click()
+    await page.getByRole('button', { name: 'Make read only', exact: true }).click()
+    await page.waitForFunction(async () => (await window.__workbookSiteAgentFixture.inspect()).value.capabilities.length === 2)
+    assert.deepEqual((await snapshot()).value.capabilities.map((capability) => capability.name).sort(),
+      ['workbook_inspect', 'workbook_select'])
+    await screenshot('readonly')
+    const old = await snapshot()
+    await page.getByRole('button', { name: 'Another document', exact: true }).click()
+    await page.getByRole('heading', { name: 'Workbook practice 2', exact: true }).waitFor()
+    await page.locator('.ic-worksheet-sheet-canvas').waitFor()
+    result = await execute(old, 'workbook_inspect', {})
+    assert.notEqual(result.status, 'dispatched')
+    observed = await observe()
+    assert.ok(observed.cells.some((cell) => cell.cell === 'A1' && cell.value === 'Region'))
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false)
+    assert.deepEqual(errors, [])
+  } catch (error) {
+    await screenshot('failure').catch(() => undefined)
+    throw error
+  } finally { await context.close() }
+}
