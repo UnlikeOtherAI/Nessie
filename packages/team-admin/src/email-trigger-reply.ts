@@ -7,6 +7,7 @@ import type { ConnectedMailDeps } from './connected-mail.js'
 import { resolveMailboxForToolCall, openMailboxEndpoints } from './mailbox-connection-access.js'
 import { mailboxDialOptions } from './mailbox-connection-endpoints.js'
 import { dispatchMailboxSendAction } from './mailbox-send-actions.js'
+import { signOutgoingMail } from './email-signature.js'
 import { composeDraftForUser, sendDraftForUser, loadCredential, gmailFetch } from './gmail-drafts.js'
 import { EmailTriggerReplyError, type EmailReplyOwner } from './email-trigger-reply-authority.js'
 import { prepareEmailTriggerReplyDispatch, type EmailReplyRun } from './email-trigger-reply-dispatch-authority.js'
@@ -76,10 +77,13 @@ export const replyToEmailTriggerArrival = async (
     }
     const key = emailTriggerReplySendKey(triggerId, scope.account.id,
       JSON.stringify([message.folder, message.uidValidity, message.uid, original.messageId]))
+    const signed = await signOutgoingMail(prisma, { organizationId: owner.organizationId, kind: 'mailbox',
+      mailboxId: mailbox.connection.id, address: mailbox.connection.address,
+      author: { kind: 'agent', agentId: run.agentId }, body: args.text })
     return dispatchMailboxSendAction(prisma, { clientRequestId: key, connection: mailbox.connection,
-      organizationId: owner.organizationId, ownerUserId: owner.userId, automaticReply: true,
+      organizationId: owner.organizationId, ownerUserId: owner.userId, automaticReply: true, html: signed.html,
       mail: { idempotencyKey: key, to: [scope.senderAddress], subject: original.subject,
-        body: args.text, inReplyTo: original.messageId } }, { ...deps, authorizeDispatch: authorizeReplyDispatch })
+        body: signed.text, inReplyTo: original.messageId } }, { ...deps, authorizeDispatch: authorizeReplyDispatch })
   }
   const message = args.message
   if (payload['messageId'] !== message.messageId || payload['threadId'] !== message.threadId
@@ -96,6 +100,7 @@ export const replyToEmailTriggerArrival = async (
   if (settled?.state === 'sent') return { status: 'sent' as const, actionId: settled.id }
   const draft = await composeDraftForUser(prisma, { organizationId: owner.organizationId, teamId: owner.teamId,
     userId: owner.userId, connectionId: scope.account.id, idempotencyKey: key, providerThreadId: message.threadId,
+    signatureAuthor: { kind: 'agent', agentId: run.agentId },
     message: { to: [scope.senderAddress], subject: facts.subject, body: args.text,
       inReplyTo: facts.rfcMessageId, references: [facts.rfcMessageId] } }, deps)
   return sendDraftForUser(prisma, { organizationId: owner.organizationId, teamId: owner.teamId,
