@@ -15,6 +15,19 @@ const formatBytes = (n: number): string => {
 
 const depthOf = (name: string): number => name.replace(/\/$/, '').split('/').length - 1
 const leafName = (name: string): string => name.replace(/\/$/, '').split('/').pop() || name
+const compareEntries = (a: { name: string; isDirectory: boolean },
+  b: { name: string; isDirectory: boolean }): number => {
+  const left = a.name.replace(/\/$/, '').split('/')
+  const right = b.name.replace(/\/$/, '').split('/')
+  for (let index = 0; index < Math.min(left.length, right.length); index += 1) {
+    if (left[index] === right[index]) continue
+    const leftFolder = index < left.length - 1 || a.isDirectory
+    const rightFolder = index < right.length - 1 || b.isDirectory
+    if (leftFolder !== rightFolder) return leftFolder ? -1 : 1
+    return (left[index] ?? '').localeCompare(right[index] ?? '')
+  }
+  return left.length - right.length
+}
 
 type ArchiveContentsProps = { pageId: string; versionId: string }
 
@@ -46,10 +59,7 @@ export const ArchiveContents = ({ pageId, versionId }: ArchiveContentsProps) => 
           // above already covers "not loading and no data" — so this is
           // unreachable in practice, but `data` still needs narrowing here.
           if (!listing.data) return null
-          const entries = [...listing.data.entries].sort((a, b) => {
-            if (a.isDirectory !== b.isDirectory) return a.isDirectory ? -1 : 1
-            return a.name.localeCompare(b.name)
-          })
+          const entries = [...listing.data.entries].sort(compareEntries)
           const fileCount = entries.filter((entry) => !entry.isDirectory).length
 
           return (
