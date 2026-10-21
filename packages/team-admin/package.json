@@ -23,7 +23,7 @@
     "test:soft-budgets": "node --test --test-timeout=180000 --test-concurrency=1 --import tsx test/goal-budget.test.ts test/goal-lifecycle-db.test.ts test/gmail-draft-fetch-boundary.test.ts",
     "test:kelpie": "node --test --test-concurrency=1 --import tsx test/kelpie-resume-db.test.ts",
     "test:sms": "node --test --test-concurrency=1 --import tsx test/sms-*.test.ts",
-    "test:voice-provider": "node --test --test-concurrency=1 --import tsx test/sms-voice-calls.test.ts",
+    "test:voice-provider": "node --test --test-concurrency=1 --import tsx test/sms-voice-calls.test.ts test/uoa-team-phone-visibility.test.ts",
     "test:voice-intent": "node --test --test-concurrency=1 --import tsx test/phone-call-intent-db.test.ts",
     "test:clients-identity": "node --test --test-concurrency=1 --import tsx test/comms-agent-endpoint-authority.test.ts test/comms-contact-names.test.ts test/comms-meta-intake-db.test.ts test/sms-contact-identity-db.test.ts test/sms-start-conversation-db.test.ts",
     "build": "node --max-old-space-size=5120 ../../node_modules/typescript/bin/tsc -p tsconfig.build.json",
