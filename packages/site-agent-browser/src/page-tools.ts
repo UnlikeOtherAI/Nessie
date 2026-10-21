@@ -173,7 +173,27 @@ export const createPageTools = (options: PageToolOptions) => {
   let observedRoot = options.roots()[0]
   let businessRootRevision = 0
   const processMutations = (records: MutationRecord[]) => {
-    const businessMutations = records.filter((record) => !assistantMutation(record))
+    const attributeRecords = new Map<Element,
+      Map<string, { first: MutationRecord; records: MutationRecord[] }>>()
+    for (const record of records) {
+      if (record.type !== 'attributes' || !(record.target instanceof Element) || !record.attributeName) continue
+      const attributes = attributeRecords.get(record.target)
+        ?? new Map<string, { first: MutationRecord; records: MutationRecord[] }>()
+      const group = attributes.get(record.attributeName) ?? { first: record, records: [] }
+      group.records.push(record)
+      attributes.set(record.attributeName, group)
+      attributeRecords.set(record.target, attributes)
+    }
+    const netNoOpAttributeRecords = new Set<MutationRecord>()
+    for (const [target, attributes] of attributeRecords) {
+      for (const [name, group] of attributes) {
+        if (group.first.oldValue === target.getAttribute(name)) {
+          group.records.forEach((record) => netNoOpAttributeRecords.add(record))
+        }
+      }
+    }
+    const businessMutations = records.filter((record) => !netNoOpAttributeRecords.has(record)
+      && !assistantMutation(record))
     if (!businessMutations.length) return
     const root = options.roots()[0]
     if (root !== observedRoot) {
@@ -189,7 +209,7 @@ export const createPageTools = (options: PageToolOptions) => {
   const mutations = new MutationObserver(processMutations)
   const flushPendingMutations = () => processMutations(mutations.takeRecords())
   mutations.observe(options.document.documentElement, {
-    childList: true, subtree: true, characterData: true, attributes: true,
+    childList: true, subtree: true, characterData: true, attributes: true, attributeOldValue: true,
   })
   const scrolled = (event: Event) => {
     if (event.target instanceof Element

@@ -40,7 +40,7 @@ const context = (document as Document & { modelContext: {
 } }).modelContext
 let epoch = crypto.randomUUID()
 let retired = 0
-let beforeMutation: 'none' | 'assistant' | 'business' | 'interaction' = 'none'
+let beforeMutation: 'none' | 'assistant' | 'business' | 'interaction' | 'attribute-noop' | 'attribute-change' = 'none'
 const tools = createPageTools({ document, epoch: () => epoch, roots: () => siteAgentHostRoots(document),
   showHelp: () => false, back: () => render('list'), onCapabilitiesChanged: () => { epoch = crypto.randomUUID(); retired++ },
   beforeAction: async () => {
@@ -52,6 +52,14 @@ const tools = createPageTools({ document, epoch: () => epoch, roots: () => siteA
     }
     if (mutation === 'business') main.querySelector('h1')!.textContent = 'Changed business page'
     if (mutation === 'interaction') main.querySelector<HTMLInputElement>('[aria-label="Uncontrolled choice"]')!.click()
+    if (mutation === 'attribute-noop') {
+      const field = main.querySelector<HTMLInputElement>('#lease-field')!
+      field.setAttribute('name', 'temporary')
+      field.removeAttribute('name')
+    }
+    if (mutation === 'attribute-change') {
+      main.querySelector<HTMLInputElement>('#lease-field')!.setAttribute('name', 'different-record')
+    }
     if (mutation !== 'none') await new Promise((resolve) => setTimeout(resolve, 0))
   },
 })

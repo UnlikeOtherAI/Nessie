@@ -148,6 +148,18 @@ try {
     await page.evaluate(() => window.capabilitiesFixture.beforeMutation('assistant'))
     assert.equal((await execute('page_click', { ref: assistantMutationRef })).status, 'dispatched',
       'Ignored assistant-shell insertion and attribute changes preserve a normal page-control ref')
+    let transientAttributeSnapshot = await inspect()
+    let transientAttributeRef = transientAttributeSnapshot.value.controls.find(({ name }) => name === 'Lease action').ref
+    await page.evaluate(() => window.capabilitiesFixture.beforeMutation('attribute-noop'))
+    assert.equal((await execute('page_click', { ref: transientAttributeRef })).status, 'dispatched',
+      'A batched attribute set/remove with the same initial and final value does not stale the page ref')
+    transientAttributeSnapshot = await inspect()
+    transientAttributeRef = transientAttributeSnapshot.value.controls.find(({ name }) => name === 'Lease action').ref
+    await page.evaluate(() => window.capabilitiesFixture.beforeMutation('attribute-change'))
+    assert.deepEqual(await execute('page_click', { ref: transientAttributeRef }),
+      { status: 'failed', error: 'stale_target' },
+      'A real input name change remains a business mutation that retires the page ref')
+    await page.evaluate(() => document.querySelector('#lease-field').removeAttribute('name'))
     let leaseSnapshot = await inspect()
     let leaseAction = leaseSnapshot.value.controls.find(({ name }) => name === 'Lease action')
     await page.evaluate(() => window.capabilitiesFixture.tickClock())

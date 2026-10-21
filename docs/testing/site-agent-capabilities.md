@@ -123,6 +123,10 @@ checks same-root clock updates, unmarked nested-record labels, table-row labels,
 row reparenting, ancestor privacy, disabled, root, page-context,
 human-interaction and new-inspection retirement. Same-root benign UI updates
 also retire refs; security takes precedence over keeping a lease across them.
+Within one mutation delivery, repeated changes to the same attribute are
+coalesced. A batch whose first old value equals the target's final attribute
+value is a net no-op and does not retire refs; any net attribute change still
+does.
 The click driver drains pending mutation records after focusing and before
 dispatch, so a synchronous focus handler that reuses an action for another
 record is refused even before the browser delivers its mutation callback.
