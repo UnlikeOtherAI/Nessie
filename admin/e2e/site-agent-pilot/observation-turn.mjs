@@ -22,7 +22,10 @@ export const inspectionFillAnswers = ({ target, value, reply, beforeFill, expect
       status: input.result.status,
       error: input.result.error,
       outcomes: Array.isArray(input.result.value)
-        ? input.result.value.slice(0, 10).map(({ status, error }) => ({ status, error }))
+        ? input.result.value.slice(0, 10).map(({ status, error, value: fields }) => ({ status, error,
+          fields: Array.isArray(fields) ? fields.slice(0, 10).map(({ status: fieldStatus, error: fieldError }) =>
+            ({ status: fieldStatus, error: fieldError })) : undefined,
+        }))
         : undefined,
     }
     assert.equal(input.result.status, expectedStatus, JSON.stringify(outcomeSummary))
