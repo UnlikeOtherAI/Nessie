@@ -69,6 +69,7 @@ export const verifyFormFocusContextLeases = async ({ page, inspect, execute }) =
   let abortSnapshot = await inspect()
   let abortInput = abortSnapshot.value.controls.find(({ name }) => name === 'Input context record one')
   assert.ok(abortInput)
+  const inputEventsBeforeAbort = await page.evaluate(() => window.capabilitiesFixture.getFocusFieldEvents('input'))
   const originalInput = await page.locator('#focus-input').inputValue()
   const abortedInput = await page.evaluate(({ ref }) => window.capabilitiesFixture.executeAbortOnFocus(
     'input', 'page_fill', { fields: [{ ref, value: 'must not write after abort' }] }), { ref: abortInput.ref })
@@ -76,11 +77,12 @@ export const verifyFormFocusContextLeases = async ({ page, inspect, execute }) =
     `A focus-handler abort blocks input dispatch: ${JSON.stringify(abortedInput)}`)
   assert.equal(await page.locator('#focus-input').inputValue(), originalInput)
   assert.deepEqual(await page.evaluate(() => window.capabilitiesFixture.getFocusFieldEvents('input')),
-    { input: 0, change: 0, blur: 0 }, 'An aborted fill dispatches no input, change or blur event')
+    inputEventsBeforeAbort, 'An aborted fill dispatches no input, change or blur event')
 
   abortSnapshot = await inspect()
   const abortSelect = abortSnapshot.value.controls.find(({ name }) => name === 'Select context record one')
   assert.ok(abortSelect)
+  const selectEventsBeforeAbort = await page.evaluate(() => window.capabilitiesFixture.getFocusFieldEvents('select'))
   const originalSelection = await page.locator('#focus-select').inputValue()
   const abortedSelect = await page.evaluate(({ ref }) => window.capabilitiesFixture.executeAbortOnFocus(
     'select', 'page_select', { ref, value: 'second' }), { ref: abortSelect.ref })
@@ -88,12 +90,13 @@ export const verifyFormFocusContextLeases = async ({ page, inspect, execute }) =
     `A focus-handler abort blocks selection dispatch: ${JSON.stringify(abortedSelect)}`)
   assert.equal(await page.locator('#focus-select').inputValue(), originalSelection)
   assert.deepEqual(await page.evaluate(() => window.capabilitiesFixture.getFocusFieldEvents('select')),
-    { input: 0, change: 0, blur: 0 }, 'An aborted select dispatches no input, change or blur event')
+    selectEventsBeforeAbort, 'An aborted select dispatches no input, change or blur event')
 
   let snapshot = await inspect()
   const input = snapshot.value.controls.find(({ name }) => name === 'Input context record one')
   assert.ok(input, 'The input with record context is indexed')
   const inputValue = await page.locator('#focus-input').inputValue()
+  const inputEventsBeforeFocusDrift = await page.evaluate(() => window.capabilitiesFixture.getFocusFieldEvents('input'))
   const inputEvents = await page.evaluate(() => window.capabilitiesFixture.getFormStateEvents())
   await page.evaluate(() => window.capabilitiesFixture.replaceFocusContextOnFocus('input'))
   const inputResult = await execute('page_fill', { fields: [{ ref: input.ref, value: 'must not write' }] })
@@ -101,11 +104,14 @@ export const verifyFormFocusContextLeases = async ({ page, inspect, execute }) =
   assert.equal(await page.locator('#focus-input').inputValue(), inputValue, 'The reused input value stays unchanged')
   assert.equal(await page.evaluate(() => window.capabilitiesFixture.getFormStateEvents()), inputEvents,
     'The stale input dispatches neither input nor change')
+  assert.deepEqual(await page.evaluate(() => window.capabilitiesFixture.getFocusFieldEvents('input')),
+    inputEventsBeforeFocusDrift, 'Focus-context refusal emits no input, change or blur event')
 
   snapshot = await inspect()
   const select = snapshot.value.controls.find(({ name }) => name === 'Select context record one')
   assert.ok(select, 'The select with record context is indexed')
   const selectedValue = await page.locator('#focus-select').inputValue()
+  const selectEventsBeforeFocusDrift = await page.evaluate(() => window.capabilitiesFixture.getFocusFieldEvents('select'))
   const selectEvents = await page.evaluate(() => window.capabilitiesFixture.getFormStateEvents())
   await page.evaluate(() => window.capabilitiesFixture.replaceFocusContextOnFocus('select'))
   const selectResult = await execute('page_select', { ref: select.ref, value: 'second' })
@@ -114,23 +120,33 @@ export const verifyFormFocusContextLeases = async ({ page, inspect, execute }) =
   assert.equal(await page.locator('#focus-select').inputValue(), selectedValue, 'The reused select value stays unchanged')
   assert.equal(await page.evaluate(() => window.capabilitiesFixture.getFormStateEvents()), selectEvents,
     'The stale select dispatches neither input nor change')
+  assert.deepEqual(await page.evaluate(() => window.capabilitiesFixture.getFocusFieldEvents('select')),
+    selectEventsBeforeFocusDrift, 'Focus-context refusal emits no input, change or blur event')
 
   snapshot = await inspect()
   const inputAfterFocus = snapshot.value.controls.find(({ name }) => name.startsWith('Input context'))
   assert.ok(inputAfterFocus)
+  const inputEventsBeforeDispatch = await page.evaluate(() => window.capabilitiesFixture.getFocusFieldEvents('input'))
   await page.evaluate(() => window.capabilitiesFixture.replaceFocusContextOnInput('input'))
   const filledInput = await execute('page_fill', {
     fields: [{ ref: inputAfterFocus.ref, value: 'first input dispatched' }],
   })
   assert.equal(filledInput.status, 'dispatched',
     `A completed input-only fill remains dispatched after its input handler changes context: ${JSON.stringify(filledInput)}`)
-  assert.deepEqual(await page.evaluate(() => window.capabilitiesFixture.getFocusFieldEvents('input')),
-    { input: 1, change: 0, blur: 0 }, 'Input-only fill dispatches no later change or blur event')
+  const inputEventsAfterDispatch = await page.evaluate(() => window.capabilitiesFixture.getFocusFieldEvents('input'))
+  assert.deepEqual(inputEventsAfterDispatch, {
+    input: inputEventsBeforeDispatch.input + 1,
+    change: inputEventsBeforeDispatch.change,
+    blur: inputEventsBeforeDispatch.blur,
+  }, 'Input-only fill dispatches no later change or blur event')
+  assert.equal(await page.evaluate(() => document.activeElement?.id), 'focus-input',
+    'Input-only fill leaves focus in the edited field')
   assert.equal(await page.locator('#focus-input').inputValue(), 'first input dispatched')
 
   snapshot = await inspect()
   const inputAfterContextChange = snapshot.value.controls.find(({ name }) => name.startsWith('Input context'))
   assert.ok(inputAfterContextChange)
+  const inputEventsBeforeRevert = await page.evaluate(() => window.capabilitiesFixture.getFocusFieldEvents('input'))
   await page.evaluate(() => window.capabilitiesFixture.revertInputValueOnMicrotask())
   const revertedFill = await execute('page_fill', {
     fields: [{ ref: inputAfterContextChange.ref, value: 'will revert' }],
@@ -139,18 +155,27 @@ export const verifyFormFocusContextLeases = async ({ page, inspect, execute }) =
     `A microtask-reverted input value reports uncertainty: ${JSON.stringify(revertedFill)}`)
   assert.match(JSON.stringify(revertedFill), /value_reverted/)
   assert.equal(await page.locator('#focus-input').inputValue(), 'reverted after input')
-  assert.deepEqual(await page.evaluate(() => window.capabilitiesFixture.getFocusFieldEvents('input')),
-    { input: 2, change: 0, blur: 0 }, 'A reverted input fill still dispatches no later change or blur event')
+  const inputEventsAfterRevert = await page.evaluate(() => window.capabilitiesFixture.getFocusFieldEvents('input'))
+  assert.deepEqual(inputEventsAfterRevert, {
+    input: inputEventsBeforeRevert.input + 1,
+    change: inputEventsBeforeRevert.change,
+    blur: inputEventsBeforeRevert.blur,
+  }, 'A reverted input fill still dispatches no later change or blur event')
 
   snapshot = await inspect()
   const selectAfterFocus = snapshot.value.controls.find(({ name }) => name.startsWith('Select context'))
   assert.ok(selectAfterFocus)
+  const selectEventsBeforeDispatch = await page.evaluate(() => window.capabilitiesFixture.getFocusFieldEvents('select'))
   await page.evaluate(() => window.capabilitiesFixture.replaceFocusContextOnInput('select'))
   const interruptedSelect = await execute('page_select', { ref: selectAfterFocus.ref, value: 'second' })
   assert.ok(interruptedSelect.status === 'outcome_unknown',
     `A same-root selection event reports an uncertain partial select: ${JSON.stringify(interruptedSelect)}`)
-  assert.deepEqual(await page.evaluate(() => window.capabilitiesFixture.getFocusFieldEvents('select')),
-    { input: 1, change: 0, blur: 0 }, 'Context change after selection input stops later change and blur events')
+  const selectEventsAfterDispatch = await page.evaluate(() => window.capabilitiesFixture.getFocusFieldEvents('select'))
+  assert.deepEqual(selectEventsAfterDispatch, {
+    input: selectEventsBeforeDispatch.input + 1,
+    change: selectEventsBeforeDispatch.change,
+    blur: selectEventsBeforeDispatch.blur,
+  }, 'Context change after selection input stops later change and blur events')
   assert.equal(await page.locator('#focus-select').inputValue(), 'second')
 }
 
