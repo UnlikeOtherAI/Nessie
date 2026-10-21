@@ -35,6 +35,61 @@ const until = async (read, message) => {
   }
   throw new Error(message)
 }
+const startStructuralMutationTrace = (page) => page.evaluate(() => {
+  const nodeSummary = (node) => {
+    const element = node instanceof Element ? node : node.parentElement
+    return element ? { tag: element.tagName.toLowerCase(), id: element.id || undefined,
+      className: typeof element.className === 'string' ? element.className.slice(0, 100) : undefined } : { tag: '#text' }
+  }
+  const assistantExcluded = (record) => {
+    const target = record.target instanceof Element ? record.target : record.target.parentElement
+    if (target?.closest('[data-nessie-site-agent-ignore], [data-nessie-assistant-panel]')) return true
+    const slot = target?.closest('.admin-overlay-slot')
+    if (slot?.querySelector('[data-nessie-assistant-panel]')) return true
+    const changed = [...record.addedNodes, ...record.removedNodes]
+    return record.type === 'childList' && changed.length > 0 && changed.every((node) => node instanceof Element
+      && (node.matches('[data-nessie-site-agent-ignore], [data-nessie-assistant-panel]')
+        || node.querySelector('[data-nessie-assistant-panel]')))
+  }
+  const records = []
+  const observer = new MutationObserver((batch) => {
+    for (const record of batch) {
+      if (records.length >= 200) break
+      records.push({ type: record.type, target: nodeSummary(record.target), attribute: record.attributeName || undefined,
+        assistantExcluded: assistantExcluded(record), added: [...record.addedNodes].slice(0, 5).map(nodeSummary),
+        removed: [...record.removedNodes].slice(0, 5).map(nodeSummary) })
+    }
+  })
+  observer.observe(document.documentElement, { subtree: true, childList: true, attributes: true, characterData: true })
+  window.__siteAgentStructuralMutationTrace = { records, observer }
+})
+const stopStructuralMutationTrace = (page) => page.evaluate(async () => {
+  const trace = window.__siteAgentStructuralMutationTrace
+  if (!trace) return []
+  await new Promise((resolve) => setTimeout(resolve, 0))
+  trace.observer.takeRecords().forEach((record) => {
+    if (trace.records.length >= 200) return
+    const nodeSummary = (node) => {
+      const element = node instanceof Element ? node : node.parentElement
+      return element ? { tag: element.tagName.toLowerCase(), id: element.id || undefined,
+        className: typeof element.className === 'string' ? element.className.slice(0, 100) : undefined } : { tag: '#text' }
+    }
+    const target = record.target instanceof Element ? record.target : record.target.parentElement
+    const slot = target?.closest('.admin-overlay-slot')
+    const changed = [...record.addedNodes, ...record.removedNodes]
+    const assistantExcluded = Boolean(target?.closest('[data-nessie-site-agent-ignore], [data-nessie-assistant-panel]')
+      || slot?.querySelector('[data-nessie-assistant-panel]')
+      || (record.type === 'childList' && changed.length > 0 && changed.every((node) => node instanceof Element
+        && (node.matches('[data-nessie-site-agent-ignore], [data-nessie-assistant-panel]')
+          || node.querySelector('[data-nessie-assistant-panel]')))))
+    trace.records.push({ type: record.type, target: nodeSummary(record.target), attribute: record.attributeName || undefined,
+      assistantExcluded, added: [...record.addedNodes].slice(0, 5).map(nodeSummary),
+      removed: [...record.removedNodes].slice(0, 5).map(nodeSummary) })
+  })
+  trace.observer.disconnect()
+  delete window.__siteAgentStructuralMutationTrace
+  return trace.records
+})
 try {
   const health = await fetch(`${ADMIN_URL}/e2e/site-agent-pilot/global.html`)
   assert.equal(health.status, 200)
@@ -192,8 +247,14 @@ try {
       releasePending = undefined
     } })
     let first = requests.length
+    let observedFillOutcome
     await send('Inspect the page, then fill the draft.', inspectionFillAnswers({ target: 'Draft name',
-      value: 'Observed draft', reply: 'The inspected draft is filled.' }))
+      value: 'Observed draft', reply: 'The inspected draft is filled.',
+      beforeFill: width === 390 ? () => startStructuralMutationTrace(page) : undefined,
+      onOutcome: (outcome) => { observedFillOutcome = outcome },
+      expectedStatus: width === 390 ? 'failed' : 'dispatched' }))
+    const closeMutationTrace = width === 390 ? await stopStructuralMutationTrace(page) : undefined
+    assert.equal(observedFillOutcome?.status, 'dispatched', JSON.stringify({ observedFillOutcome, closeMutationTrace }))
     await finishObservedTurn('The inspected draft is filled.', first, 3)
     assert.equal(await page.getByRole('textbox', { name: 'Draft name', exact: true }).inputValue(), 'Observed draft')
     assert.equal(await page.getByTestId('global-draft').innerText(), 'Observed draft',
