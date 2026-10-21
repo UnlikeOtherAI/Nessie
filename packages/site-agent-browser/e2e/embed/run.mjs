@@ -205,13 +205,18 @@ try {
       const credential = document.createElement('input'); credential.id = 'credential'
       credential.value = 'SECRET'
       credential.style.cssText = 'position:fixed;right:0;top:40px;width:80px;height:24px;background:rgb(240,20,20);color:#000'
+      const editor = document.createElement('div'); editor.id = 'visible-editor-work'; editor.contentEditable = 'true'
+      editor.textContent = 'Work note'; editor.style.cssText = 'position:fixed;left:150px;top:100px;width:110px;height:28px;background:rgb(0,210,120);color:#000'
+      const privateEditor = document.createElement('div'); privateEditor.id = 'private-editor-work'
+      privateEditor.contentEditable = 'true'; privateEditor.dataset.nessiePrivate = 'true'; privateEditor.textContent = 'PRIVATE NOTE'
+      privateEditor.style.cssText = 'position:fixed;left:280px;top:100px;width:35px;height:28px;background:rgb(240,20,20)'
       const asset = document.createElement('img'); asset.id = 'same-origin-capture-asset'
       asset.src = '/capture-resource.png'; asset.style.cssText = 'position:fixed;left:300px;top:120px;width:12px;height:12px'
       const canvas = document.createElement('canvas'); canvas.id = 'clean-canvas'; canvas.width = 20; canvas.height = 20
       canvas.style.cssText = 'position:fixed;left:200px;top:160px;width:20px;height:20px'
       const canvasContext = canvas.getContext('2d'); canvasContext.fillStyle = 'rgb(245,170,10)'
       canvasContext.fillRect(0, 0, 20, 20)
-      document.body.append(marker, card, credential, markerStyle, asset, canvas)
+      document.body.append(marker, card, credential, markerStyle, asset, canvas, editor, privateEditor)
     })
     await page.waitForFunction(() => document.getElementById('same-origin-capture-asset')?.complete === true)
     const resourceRequestsBeforeCapture = captureResourceRequests
@@ -236,6 +241,8 @@ try {
       }
       const assistant = [...context.getImageData(image.width - 100, image.height - 100, 1, 1).data]
       const cleanCanvas = [...context.getImageData(205, 165, 1, 1).data]
+      const editorBackground = [...context.getImageData(155, 105, 1, 1).data]
+      const privateEditorPixel = [...context.getImageData(285, 105, 1, 1).data]
       const headingPixels = context.getImageData(20, 10, Math.min(280, image.width - 20), 100).data
       let lightBackgroundPixels = 0
       let darkHeadingPixels = 0
@@ -250,7 +257,7 @@ try {
       return { result: { status: result.status, value: { mime: result.value.mime,
         width: result.value.width, height: result.value.height, bytes: result.value.dataUrl.length } },
         dataUrl: result.value.dataUrl, marker, pseudo, privateField, credentialField, visibleValuePixels, assistant,
-        cleanCanvas, lightBackgroundPixels, darkHeadingPixels }
+        cleanCanvas, editorBackground, privateEditorPixel, lightBackgroundPixels, darkHeadingPixels }
     })
     assert.equal(captured.result.status, 'observed', 'the current page must return a real rendered image')
     assert.equal(captureResourceRequests, resourceRequestsBeforeCapture,
@@ -275,6 +282,10 @@ try {
       'an origin-clean canvas is captured from its already-rendered pixels')
     assert.ok(captured.lightBackgroundPixels > 500 && captured.darkHeadingPixels > 30,
       'the JPEG keeps the page heading readable against the resolved white viewport background')
+    assert.ok(captured.editorBackground[1] > 150 && captured.editorBackground[0] < 80,
+      'ordinary visible contenteditable work remains in the browser-local screenshot')
+    assert.ok(captured.privateEditorPixel[0] < 200 || captured.privateEditorPixel[1] > 100,
+      'explicitly private contenteditable work stays out of the screenshot')
     assert.ok(!(captured.assistant[0] > 170 && captured.assistant[2] > 140 && captured.assistant[1] < 100),
       'the protected assistant iframe is not part of the host-page screenshot')
     assert.equal(captured.result.value.width, width)
@@ -337,6 +348,8 @@ try {
       document.querySelectorAll('canvas').forEach((canvas) => canvas.remove())
       document.getElementById('taint-image')?.remove()
       document.getElementById('clean-canvas')?.remove()
+      document.getElementById('visible-editor-work')?.remove()
+      document.getElementById('private-editor-work')?.remove()
       document.getElementById('screenshot-marker')?.remove()
       document.getElementById('private-card')?.remove()
       document.getElementById('credential')?.remove()
