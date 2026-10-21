@@ -231,11 +231,13 @@ test('workbook navigation and edits complete only after their owner has finished
         ...(action === 'write' ? { values: [['After paint']] } : {}),
         ...(action === 'format' ? { style: { bold: true } } : {}),
       }).then((value) => { completed = true; return value })
-      await Promise.resolve()
+      for (let index = 0; index < 8; index++) await Promise.resolve()
       assert.equal(fixture.state.redraws, 1)
       assert.equal(completed, false)
       release()
-      assert.notEqual((await result).status, 'refused')
+      const receipt = await result
+      assert.equal(receipt.status, action === 'select' ? 'selected' : 'applied_locally', JSON.stringify(receipt))
+      if (action !== 'select') assert.equal(receipt.persisted, false, JSON.stringify(receipt))
       assert.equal(completed, true)
     } finally { release?.(); fixture.close() }
   }
