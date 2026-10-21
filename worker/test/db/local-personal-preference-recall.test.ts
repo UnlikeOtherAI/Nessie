@@ -6,6 +6,7 @@ import { Pool } from 'pg'
 import { EMBEDDING_DIMENSIONS } from '@nessie/schemas'
 import { cleanLocalMemory, seedLocalMemory, seedOtherAgentPreferences, type LocalMemoryFixture } from '../../../packages/runtime/test/explicit-personal-thought-fixture.js'
 import { changeLocalMemory } from '../../../api/src/services/agent-local-memories.js'
+import { prepareLocalFixtureActor } from '../../test-harness/local-human-authority.js'
 import { estimateMessagesTokens } from '../../src/run/context-management.js'
 import { buildMemoryContext, recallMemories } from '../../src/run/execute/memory.js'
 import { createConsumedSourceSink } from '../../src/run/execute/disclosure-basis.js'
@@ -87,7 +88,8 @@ dbTest('keyed preference recall excludes background, foreign/sibling-team, deleg
 
 dbTest('local correction/forget retires old recall aliases and source revocation denies the new revision', () => fixture(async (f, prisma, pool) => {
   const old = await f.save()
-  const nextId = await changeLocalMemory({ prisma, pool, client: null, connection: null }, f.actor(), f.agent.id,
+  const nextId = await changeLocalMemory({ prisma, pool, client: null, connection: null },
+    await prepareLocalFixtureActor(prisma, f.actor()), f.agent.id,
     `local.${old.id}`, { markdown: 'At most two decisions.', requestId: randomUUID() })
   assert.ok(nextId)
   const result = await recall(f, prisma, pool)
@@ -95,7 +97,8 @@ dbTest('local correction/forget retires old recall aliases and source revocation
   await prisma.message.update({ where: { id: f.message.id }, data: { deletedAt: new Date() } })
   assert.deepEqual((await recall(f, prisma, pool)).memories, [], 'original source remains required after correction')
   await prisma.message.update({ where: { id: f.message.id }, data: { deletedAt: null } })
-  await changeLocalMemory({ prisma, pool, client: null, connection: null }, f.actor(), f.agent.id, nextId, null)
+  await changeLocalMemory({ prisma, pool, client: null, connection: null },
+    await prepareLocalFixtureActor(prisma, f.actor()), f.agent.id, nextId, null)
   assert.deepEqual((await recall(f, prisma, pool)).memories, [])
 }))
 
