@@ -45,6 +45,10 @@ try {
     if (requireNative) assert.equal(await page.evaluate(() => window.capabilitiesFixture.nativeAvailable), true,
       'Native-only verification must never substitute the synthetic document API')
     const inspect = () => page.evaluate(() => window.capabilitiesFixture.tools.inspect())
+    const inspectWithCoverage = () => page.evaluate(async () => {
+      const snapshot = await window.capabilitiesFixture.tools.inspect()
+      return { snapshot, inventory: window.capabilitiesFixture.coverageInventory() }
+    })
     const execute = (name, args) => page.evaluate(({ name, args }) => window.capabilitiesFixture.tools.execute(name, args), { name, args })
     const click = async (name) => {
       const snapshot = await inspect()
@@ -60,11 +64,12 @@ try {
       const result = await execute('page_fill', { fields: [{ ref: control.ref, value }] })
       assert.equal(result.status, expected, JSON.stringify(result))
     }
-    const list = await inspect()
+    const listEvidence = await inspectWithCoverage()
+    const list = listEvidence.snapshot
     assert.equal(list.value.capabilityStatus, 'ready')
     assert.ok(list.value.capabilities.some(({ name }) => name === 'record_patch'))
     assert.ok(list.value.capabilities.some(({ name }) => name === 'canvas_selection'))
-    const listCoverage = await assertAdvertisedCoverage(page, list, 'list')
+    const listCoverage = await assertAdvertisedCoverage(page, list, 'list', listEvidence.inventory)
     assert.ok(listCoverage.excluded.disabled > 0, 'disabled controls are reported outside actionable coverage')
     coverage.push({ surface: 'list', ...listCoverage })
     const indexedMutation = await page.evaluate(() => window.capabilitiesFixture.inspectDuringIndexMutation())
@@ -72,12 +77,13 @@ try {
       `A page mutation during async capability indexing cannot return a complete old snapshot: ${JSON.stringify(indexedMutation)}`)
     assert.ok(['page_changed', 'stale_capabilities'].includes(indexedMutation.error),
       `The concurrent scan reports a structured stale result: ${JSON.stringify(indexedMutation)}`)
-    const afterIndexedMutation = await inspect()
+    const indexedEvidence = await inspectWithCoverage()
+    const afterIndexedMutation = indexedEvidence.snapshot
     assert.equal(afterIndexedMutation.status, 'observed')
     assert.ok(afterIndexedMutation.value.controls.some(({ name }) => name === 'Added during capability indexing'),
       'A fresh inspection sees the control added while the earlier capability index was pending')
     coverage.push({ surface: 'index-mutation',
-      ...(await assertAdvertisedCoverage(page, afterIndexedMutation, 'index-mutation')) })
+      ...(await assertAdvertisedCoverage(page, afterIndexedMutation, 'index-mutation', indexedEvidence.inventory)) })
     let leaseSnapshot = await inspect()
     let leaseAction = leaseSnapshot.value.controls.find(({ name }) => name === 'Lease action')
     await page.evaluate(() => window.capabilitiesFixture.tickClock())
@@ -155,13 +161,14 @@ try {
       { status: 'failed', error: 'page_changed' }, 'A mutation during inspection is a structured concurrency failure')
     const assistantEpoch = await page.evaluate(() => window.capabilitiesFixture.getEpoch())
     await page.evaluate(() => window.capabilitiesFixture.setAssistantPanel(true))
-    const withAssistant = await inspect()
+    const assistantEvidence = await inspectWithCoverage()
+    const withAssistant = assistantEvidence.snapshot
     assert.equal(await page.evaluate(() => window.capabilitiesFixture.getEpoch()), assistantEpoch,
       'opening Help does not change the business-page lease')
     assert.ok(withAssistant.value.text.includes('Items'), 'Help does not replace the current-page root')
     assert.ok(!withAssistant.value.controls.some(({ name }) => name === 'Assistant private control'),
       'Help controls stay outside page inspection')
-    coverage.push({ surface: 'assistant-open', ...(await assertAdvertisedCoverage(page, withAssistant, 'assistant-open')) })
+    coverage.push({ surface: 'assistant-open', ...(await assertAdvertisedCoverage(page, withAssistant, 'assistant-open', assistantEvidence.inventory)) })
     await page.evaluate(() => window.capabilitiesFixture.setAssistantPanel(false))
     for (const marker of ['TRANSPARENT_CONTROL_SENTINEL', 'TRANSPARENT_ANCESTOR_SENTINEL', 'TRANSPARENT_TEXT_SENTINEL']) {
       assert.ok(!JSON.stringify(list).includes(marker), marker)
@@ -175,8 +182,9 @@ try {
       assert.equal((await execute('page_tool_execute', { ref: backgroundCapability.ref,
         capabilityFingerprint: background.value.capabilityFingerprint, arguments: { name: 'Background write' } })).status,
       'failed', `${role} opening retires page refs`)
-      const foreground = await inspect()
-      const foregroundCoverage = await assertAdvertisedCoverage(page, foreground, role)
+      const foregroundEvidence = await inspectWithCoverage()
+      const foreground = foregroundEvidence.snapshot
+      const foregroundCoverage = await assertAdvertisedCoverage(page, foreground, role, foregroundEvidence.inventory)
       assert.ok(foregroundCoverage.excluded.covered > 0, `${role} reports covered controls separately`)
       coverage.push({ surface: role, ...foregroundCoverage })
       assert.ok(foreground.value.text.includes('Foreground'), `${role} is the inspected root`)
@@ -191,8 +199,9 @@ try {
       assert.equal((await execute('page_tool_execute', { ref: foregroundCapability.ref,
         capabilityFingerprint: foreground.value.capabilityFingerprint, arguments: { name: 'Closed overlay write' } })).status,
       'failed', `${role} closing retires overlay refs`)
-      const restored = await inspect()
-      coverage.push({ surface: `${role}-closed`, ...(await assertAdvertisedCoverage(page, restored, `${role}-closed`)) })
+      const restoredEvidence = await inspectWithCoverage()
+      const restored = restoredEvidence.snapshot
+      coverage.push({ surface: `${role}-closed`, ...(await assertAdvertisedCoverage(page, restored, `${role}-closed`, restoredEvidence.inventory)) })
       assert.ok(restored.value.text.includes('Items'), `${role} close restores the page root`)
       assert.ok(restored.value.capabilities.some(({ name }) => name === 'canvas_selection'),
         `${role} close restores current-page capabilities`)
@@ -273,11 +282,13 @@ try {
     await click('Advanced options')
     assert.equal(await page.locator('details').getAttribute('open'), '')
     await click('Sample item')
-    const detail = await inspect()
-    coverage.push({ surface: 'detail', ...(await assertAdvertisedCoverage(page, detail, 'detail')) })
+    const detailEvidence = await inspectWithCoverage()
+    const detail = detailEvidence.snapshot
+    coverage.push({ surface: 'detail', ...(await assertAdvertisedCoverage(page, detail, 'detail', detailEvidence.inventory)) })
     await click('Edit item')
-    const edit = await inspect()
-    const editCoverage = await assertAdvertisedCoverage(page, edit, 'edit')
+    const editEvidence = await inspectWithCoverage()
+    const edit = editEvidence.snapshot
+    const editCoverage = await assertAdvertisedCoverage(page, edit, 'edit', editEvidence.inventory)
     assert.equal(editCoverage.excluded.fileInputs, 1, 'file input limitation is reported outside actionable coverage')
     assert.equal(editCoverage.excluded.unsupportedEditable, 1, 'unregistered contenteditable is reported separately')
     assert.ok(!edit.value.controls.find(({ name }) => name === 'Locked').operations.includes('fill'),
@@ -320,11 +331,12 @@ try {
     await click('Enabled'); assert.equal(await page.locator('[role="switch"]').getAttribute('aria-checked'), 'true')
     await click('Details tab'); assert.equal(await page.locator('main').getAttribute('data-tab'), 'details')
     await click('Actions')
-    const menu = await inspect()
+    const menuEvidence = await inspectWithCoverage()
+    const menu = menuEvidence.snapshot
     assert.equal(menu.status, 'observed', `Foreground menu inspection completes after root transition: ${JSON.stringify(menu)}`)
     assert.ok(menu.value.controls.some(({ name, role }) => name === 'Archive draft' && role === 'menuitem'),
       'inspection waits for the foreground menu entrance animation before declaring the index complete')
-    coverage.push({ surface: 'menu', ...(await assertAdvertisedCoverage(page, menu, 'menu')) })
+    coverage.push({ surface: 'menu', ...(await assertAdvertisedCoverage(page, menu, 'menu', menuEvidence.inventory)) })
     await click('Archive draft')
     await page.screenshot({ path: resolve(evidence, `edit-controls-${width}.png`) })
     await click('Save item'); assert.equal(await page.locator('main p').innerText(), 'Edited item')

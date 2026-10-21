@@ -5,8 +5,9 @@ import assert from 'node:assert/strict'
  * control ref with the operations the DOM adapter says it can perform.
  *
  * `inventory` is injectable so rendered application journeys can use their own
- * root-scoped fixture inventory. When omitted, the local capabilities fixture
- * provides it as `window.capabilitiesFixture.coverageInventory()`.
+ * root-scoped fixture inventory. Pass a previously captured inventory to keep
+ * its DOM census atomic with the snapshot. When omitted, the local capabilities
+ * fixture provides it as `window.capabilitiesFixture.coverageInventory()`.
  */
 export async function assertAdvertisedCoverage(page, snapshot, label, inventory) {
   assert.equal(snapshot.status, 'observed', `${label}: inspection completed`)
@@ -15,9 +16,9 @@ export async function assertAdvertisedCoverage(page, snapshot, label, inventory)
   const refs = controls.map(({ ref }) => ref)
   assert.equal(new Set(refs).size, refs.length, `${label}: every observed ref is unique`)
 
-  const current = inventory
+  const current = typeof inventory === 'function'
     ? await inventory()
-    : await page.evaluate(() => window.capabilitiesFixture.coverageInventory())
+    : inventory ?? await page.evaluate(() => window.capabilitiesFixture.coverageInventory())
   assert.equal(current.excluded.unnamed, 0, `${label}: every visible control has a usable name`)
   const used = new Set()
   for (const candidate of current.supported) {

@@ -40,7 +40,9 @@ fresh index, while covered controls, disabled controls and file inputs are
 reported in separate buckets. `assert-advertised-coverage.mjs` maps every
 supported visible enabled fixture control to a distinct observed WebMCP ref and
 checks its advertised operations. Its inventory callback is injectable for
-rendered product journeys. The fixture additionally opens an assistant panel
+rendered product journeys; the SDK fixture captures the inventory in the same
+page evaluation as the completed inspection so a separate browser round trip
+cannot race a menu or other foreground-root transition. The fixture additionally opens an assistant panel
 above the page and verifies that Help neither becomes the inspected root nor
 stales business-page references.
 
