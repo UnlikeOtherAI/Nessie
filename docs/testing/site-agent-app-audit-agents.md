@@ -61,10 +61,10 @@ visible on the bar. The fixture takes a doorway screenshot at desktop and phone
 widths; set `AGENT_SETUP_SCREENSHOTS` to an absolute directory outside the
 worktree to retain it.
 
-The production observation above predates this code change. The after
-screenshot and rendered fixture run are pending because this tranche was told
-not to start a server or test while Maxis is overloaded. The public product
-page remains a secondary doorway.
+The production observation above predates this code change. Matching Before
+and After screenshots and executed outcomes are recorded in the
+[21 October verification report](../reviews/2026-10-21-site-agent-app.md).
+The public product page remains a secondary doorway.
 
 Help also has no authored page-specific content on the two live pages observed.
 The global Help/Chat owner is shared with the other audited surfaces; page

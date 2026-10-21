@@ -1,5 +1,8 @@
 # Site Agent app audit: Knowledge and Projects
 
+Executed results and screenshots are recorded in the
+[21 October verification report](../reviews/2026-10-21-site-agent-app.md).
+
 This inventory covers Knowledge and document editing, workbooks, the project
 directory and project surfaces. It maps route identity to the UI owner that
 Help/Chat can operate. Route declarations establish only that a page can be
@@ -77,6 +80,7 @@ applied draft is not enough to claim server persistence. Remaining live cases:
 The source audit confirms the Knowledge rich-text and workbook owners, the
 Kanban semantic owner, and the generic visible-DOM pathway used by the remaining
 standard controls. The fixture journey provides a real rendered and mutation
-callback proof for project Docs once it is run. Neither source review nor this
+callback proof for project Docs; its execution receipt is in the report above.
+Neither source review nor this
 controlled fixture establishes that a live model can discover, choose or
 successfully complete those actions, or that a production write persisted.

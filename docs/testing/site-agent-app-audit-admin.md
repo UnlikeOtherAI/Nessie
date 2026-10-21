@@ -1,5 +1,8 @@
 # Help/Chat app audit: admin and settings
 
+Executed results, screenshots and incomplete production coverage are recorded
+in the [21 October verification report](../reviews/2026-10-21-site-agent-app.md).
+
 This audit covers the admin, personal, organisation and team settings surfaces
 owned by the admin tranche of the app-wide Help/Chat evaluation. Route
 classification comes from `admin/src/router.tsx`,
