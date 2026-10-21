@@ -1,4 +1,4 @@
-import type { PrismaClient } from '@prisma/client'
+import { Prisma, type PrismaClient } from '@prisma/client'
 import { twilioControlVoiceCall, twilioReadVoiceChildren, type CommsSmsRuntime } from '@nessie/team-admin'
 import { phoneBillingGrant } from './phone-paid-admission.js'
 import { uoaVoiceBilling } from './uoa-voice-billing.js'
@@ -39,8 +39,15 @@ export const reconcilePhoneTransfer = async (prisma: PrismaClient, sms: CommsSms
     if (receipt.reservation_id !== transfer.reservationId || receipt.call_sid !== transfer.providerCallSid) {
       throw new Error('Telephone transfer receipt changed')
     }
+    if (receipt.state === 'settled' && receipt.consumed_credits === null) {
+      throw new Error('Telephone transfer settled without a charge')
+    }
+    const consumed = receipt.consumed_credits === null ? null : new Prisma.Decimal(receipt.consumed_credits)
+    if (transfer.consumedCredits && consumed && !transfer.consumedCredits.equals(consumed)) {
+      throw new Error('Telephone transfer settled charge changed')
+    }
     await prisma.phoneCallTransfer.update({ where: { id }, data: { billingState: receipt.state,
-      ...(receipt.state === 'settled' ? { state: 'completed' } : {}) } })
+      ...(receipt.state === 'settled' ? { state: 'completed', consumedCredits: consumed } : {}) } })
     transfer.billingState = receipt.state
   } else if (['preparing', 'expired'].includes(transfer.state) && transfer.deadline.getTime() <= Date.now()) {
     const expired = await prisma.phoneCallTransfer.updateMany({ where: { id, state: { in: ['preparing', 'expired'] } },
@@ -77,7 +84,7 @@ export const recoverPhoneTransfers = async (prisma: PrismaClient, sms: CommsSmsR
 
 export const recordPhoneTransferStatus = async (prisma: PrismaClient, input: {
   id: string; accountSid: string; parentSid: string; childSid: string;
-  from: string; to: string; status: string; sequence: number;
+  from: string; to: string; status: string; sequence: number; durationSeconds?: number;
 }) => prisma.$transaction(async tx => {
   await tx.$queryRaw`SELECT id FROM phone_call_transfers WHERE id = ${input.id}::uuid FOR UPDATE`
   const transfer = await tx.phoneCallTransfer.findUnique({ where: { id: input.id }, include: { call: true } })
@@ -87,11 +94,18 @@ export const recordPhoneTransferStatus = async (prisma: PrismaClient, input: {
     || (transfer.providerCallSid && transfer.providerCallSid !== input.childSid)) return false
   const status = TwilioCallStatus.parse(input.status)
   const terminal = transfer.providerStatus && terminalPhoneCallStatus(TwilioCallStatus.parse(transfer.providerStatus))
-  if (input.sequence <= transfer.lastProviderSequence) return true
+  if (input.sequence <= transfer.lastProviderSequence) {
+    if (terminalPhoneCallStatus(status) && input.durationSeconds !== undefined
+      && transfer.durationSeconds === null) await tx.phoneCallTransfer.update({ where: { id: transfer.id },
+      data: { durationSeconds: input.durationSeconds } })
+    return true
+  }
   await tx.phoneCallTransfer.update({ where: { id: transfer.id }, data: {
     providerCallSid: input.childSid, lastProviderSequence: input.sequence,
     providerStatus: terminal ? transfer.providerStatus : status,
     ...(terminalPhoneCallStatus(status) ? { state: 'completed' } : {}),
+    ...(terminalPhoneCallStatus(status) && input.durationSeconds !== undefined
+      && transfer.durationSeconds === null ? { durationSeconds: input.durationSeconds } : {}),
   } })
   return true
 })

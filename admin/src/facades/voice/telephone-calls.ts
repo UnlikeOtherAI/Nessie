@@ -7,13 +7,19 @@ import { runInAdmittedTeamContent } from '../../lib/team-content-context'
 import { voiceKeys } from './keys'
 
 const Transfer = z.object({ id: z.string(), to: z.string(), state: z.string(), status: z.string(),
-  billingState: z.string(), deadline: z.string(), createdAt: z.string() })
+  billingState: z.string(), deadline: z.string(), createdAt: z.string(),
+  durationSeconds: z.number().int().nullable().optional(), consumedCredits: z.string().nullable().optional() })
 const Call = z.object({ id: z.string(), direction: z.string(), fromNumber: z.string(),
   toNumber: z.string(), status: z.string(), billingState: z.string(),
   dispatchState: z.string(), createdAt: z.string(), answeredAt: z.string().nullable(),
   endedAt: z.string().nullable(), agentId: z.string().nullable(), historyAvailable: z.boolean(),
+  participantSubject: z.string().nullable(), durationSeconds: z.number().int().nullable(),
+  consumedCredits: z.string().nullable(),
   transfer: Transfer.nullable() })
 const Calls = z.object({ calls: z.array(Call) })
+const Usage = z.object({ month: z.string(), people: z.array(z.object({ subject: z.string().nullable(),
+  calls: z.number().int(), connectedSeconds: z.number().int(), billedMinutes: z.number().int(),
+  phoneCredits: z.string(), unsettledCalls: z.number().int() })) })
 const Created = z.object({ id: z.string(), state: z.string() })
 const Ended = z.object({ id: z.string(), status: z.string() })
 const History = z.object({ id: z.string(), status: z.string(), startedAt: z.string().nullable(),
@@ -35,6 +41,18 @@ export const useTelephoneCalls = (enabled: boolean) => {
     refetchInterval: query => query.state.data?.calls.some(call =>
       !call.endedAt && !['completed', 'failed', 'busy', 'no-answer', 'canceled'].includes(call.status))
       ? 5_000 : false,
+  })
+}
+
+export const useTelephoneUsage = (month: string, enabled: boolean) => {
+  const client = useApiClient()
+  const content = useTeamContentContext()
+  return useQuery({ enabled: enabled && content.key !== null,
+    queryKey: voiceKeys.telephoneUsage(content.generation, month),
+    queryFn: () => runInAdmittedTeamContent(content,
+      () => client.get('/api/voice/telephone/usage?month=' + encodeURIComponent(month), Usage)),
+    refetchInterval: query => query.state.data?.people.some(person => person.unsettledCalls > 0)
+      ? 10_000 : false,
   })
 }
 

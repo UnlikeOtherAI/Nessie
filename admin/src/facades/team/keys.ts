@@ -17,6 +17,8 @@ export const teamKeys = {
   invitations: ['teams', 'invitations'] as const,
   memberCandidates: (search: string) => [...teamMembersKey, 'candidates', search] as const,
   memberRoster: (resource: 'members' | 'invitations') => [...teamMembersKey, resource] as const,
+  fullRoster: (teamId: string | null, status: 'ACTIVE' | 'all') =>
+    [...teamMembersKey, 'full', teamId, status] as const,
   members: teamMembersKey,
 }
 
