@@ -52,6 +52,11 @@ idempotency key; a reused key with changed arguments or a reused reservation
 cannot create another call. `test:voice-intent` runs its database contract on
 an exclusive migrated `DATABASE_URL`. The caller must still verify the UOA and
 Ledger grants: this claim does not make either external authority available.
+Nessie's UOA Voice billing client sends quote, reservation, claim, receipt and
+release requests using only its `NESSIE_UOA_VOICE_RUNTIME_APP_KEY` machine key.
+Creating a grant uses a live selected-team billing manager and the customer
+lifecycle key. The client validates returned IDs and exact prepaid refusals;
+it is not itself a reservation or permission to place a call.
 Dispatch uses a separate durable `dispatchState` claim. After any uncertain
 Calls.create response it leaves the operation non-retryable; a signed Twilio
 status callback can prove acceptance and attach the CallSid. A duplicate

@@ -17,6 +17,7 @@ export class UoaBillingError extends Error {
       // UOA's own refusal of an SMS or billing-region action, relayed by its code
       // (`BILLING_SMS_MOBILE_NUMBER_UNAVAILABLE`, `BILLING_REGION_REQUIRED`, `BILLING_ORG_MANAGER_REQUIRED`).
       | `BILLING_SMS_${string}` | `BILLING_REGION_${string}` | 'BILLING_ORG_MANAGER_REQUIRED'
+      | `BILLING_VOICE_${string}`
       // A region-currency top-up while UOA can read no exchange rate (credits protocol 2.1.0).
       | 'BILLING_CREDIT_FX_RATE_UNAVAILABLE',
     message: string,
@@ -61,6 +62,18 @@ const readCode = async (response: Response): Promise<string | undefined> => {
  * be billed") rather than that billing said no. Session renewal and permission keep their own codes.
  */
 export const uoaBillingRefusal = async (response: Response, path: string): Promise<UoaBillingError> => {
+  if (response.status === 402 && path.startsWith('/billing/v1/voice/')) {
+    const value = await readUoaBillingJson(response) as Record<string, unknown> | null
+    if (value && typeof value === 'object' && !Array.isArray(value)
+      && Object.keys(value).length === 3
+      && value.code === 'BILLING_VOICE_INSUFFICIENT_CREDITS'
+      && value.reason === 'insufficient_prepaid_credits' && value.can_dispatch === false) {
+      return new UoaBillingError('BILLING_VOICE_INSUFFICIENT_CREDITS',
+        'There are not enough prepaid credits for this call.', 402)
+    }
+    return new UoaBillingError('UOA_BILLING_RESPONSE_INVALID',
+      'UnlikeOtherAI billing returned an invalid voice prepaid refusal.', 502)
+  }
   if (response.status === 402 && path.startsWith('/billing/v1/sms/')) {
     const value = await readUoaBillingJson(response) as Record<string, unknown> | null
     if (value && typeof value === 'object' && !Array.isArray(value) && Object.keys(value).length === 3

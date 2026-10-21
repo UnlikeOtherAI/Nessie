@@ -2,6 +2,8 @@ export { billingConsumerActionV1ConformanceFixtures } from './action-conformance
 export * from './presentation-types.js';
 export * from './sms-types.js';
 export * from './sms-schema.js';
+export * from './voice-types.js';
+export * from './voice-schema.js';
 export * from './credits-attention-types.js';
 export {
   billingCreditAttentionV1JsonSchema,
