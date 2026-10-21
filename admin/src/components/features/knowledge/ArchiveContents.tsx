@@ -39,92 +39,86 @@ export const ArchiveContents = ({ pageId, versionId }: ArchiveContentsProps) => 
   const entryText = useArchiveEntryText(pageId, versionId, openPath)
 
   return (
-    <div className="overflow-hidden rounded-lg border border-[color:var(--sep)]">
-      <QueryState
-        className="py-12"
-        emptyLabel={listing.data?.tooLarge
-          ? t('archiveTooLarge')
-          : undefined}
-        errorLabel={listing.error instanceof ApiClientError && listing.error.code === 'ARCHIVE_TOO_LARGE'
-          ? t('archiveTooLarge') : t('archiveReadError')}
-        isEmpty={Boolean(listing.data?.tooLarge)}
-        loadingLabel={t('readingArchive')}
-        query={{
-          isError: listing.isError || (!listing.isLoading && !listing.data),
-          isLoading: listing.isLoading,
-          refetch: listing.refetch,
-        }}
-      >
-        {() => {
-          // QueryState only calls this once `isError` is false, and `isError`
-          // above already covers "not loading and no data" — so this is
-          // unreachable in practice, but `data` still needs narrowing here.
-          if (!listing.data) return null
-          const entries = [...listing.data.entries].sort(compareEntries)
+    <QueryState
+      className="py-12"
+      emptyLabel={listing.data?.tooLarge
+        ? t('archiveTooLarge')
+        : undefined}
+      errorLabel={listing.error instanceof ApiClientError && listing.error.code === 'ARCHIVE_TOO_LARGE'
+        ? t('archiveTooLarge') : t('archiveReadError')}
+      isEmpty={Boolean(listing.data?.tooLarge)}
+      loadingLabel={t('readingArchive')}
+      query={{
+        isError: listing.isError || (!listing.isLoading && !listing.data),
+        isLoading: listing.isLoading,
+        refetch: listing.refetch,
+      }}
+    >
+      {() => {
+        // QueryState only calls this once `isError` is false, and `isError`
+        // above already covers "not loading and no data" — so this is
+        // unreachable in practice, but `data` still needs narrowing here.
+        if (!listing.data) return null
+        const entries = [...listing.data.entries].sort(compareEntries)
 
-          return (
-            <>
-              <div>
-                <RowList>
-                  {entries.map((entry) => {
-                    const isOpen = openPath === entry.name
-                    return (
-                      <Fragment key={entry.name}>
-                        <Row
-                          ariaExpanded={entry.isText ? isOpen : undefined}
-                          ariaLabel={entry.isText
-                            ? t('previewArchiveEntry', { title: leafName(entry.name) }) : undefined}
-                          depth={depthOf(entry.name)}
-                          leading={
-                            <KnowledgeGlyph
-                              className="h-3.5 w-3.5 text-[color:var(--tx3)]"
-                              fixedWidth
-                              icon={entry.isDirectory ? KNOWLEDGE_ICONS.folder : knowledgeIconForFilename(entry.name)}
-                            />
-                          }
-                          onClick={entry.isText ? () => setOpenPath(isOpen ? null : entry.name) : undefined}
-                          size="finder"
-                          title={leafName(entry.name)}
-                          trailing={
-                            !entry.isDirectory ? (
-                              <span className="flex items-center gap-2 text-xs text-[color:var(--tx3)]">
-                                {entry.isText ? <span>{isOpen ? t('hidePreview') : t('preview')}</span> : null}
-                                <span>{formatBytes(entry.size)}</span>
-                              </span>
-                            ) : undefined
-                          }
-                        />
-                        {isOpen ? (
-                          <li className="border-b border-[color:var(--sep)] px-4 pb-3">
-                            <QueryState
-                              className="py-0"
-                              errorLabel={t('previewUnavailable')}
-                              loadingLabel={t('loading')}
-                              query={entryText}
-                            >
-                              {() => {
-                                const lines = entryText.data?.text.split('\n') ?? []
-                                return <pre className={[
-                                  'whitespace-pre-wrap break-words rounded-md border border-[color:var(--sep)]',
-                                  'bg-[color:var(--sb)] p-3 font-mono text-xs leading-relaxed text-[color:var(--tx)]',
-                                ].join(' ')}>
-                                  {lines.slice(0, 80).join('\n')}
-                                  {entryText.data?.truncated || lines.length > 80
-                                    ? `\n\n${t('previewTruncated')}` : ''}
-                                </pre>
-                              }}
-                            </QueryState>
-                          </li>
-                        ) : null}
-                      </Fragment>
-                    )
-                  })}
-                </RowList>
-              </div>
-            </>
-          )
-        }}
-      </QueryState>
-    </div>
+        return (
+          <RowList>
+            {entries.map((entry) => {
+              const isOpen = openPath === entry.name
+              return (
+                <Fragment key={entry.name}>
+                  <Row
+                    ariaExpanded={entry.isText ? isOpen : undefined}
+                    ariaLabel={entry.isText
+                      ? t('previewArchiveEntry', { title: leafName(entry.name) }) : undefined}
+                    depth={depthOf(entry.name)}
+                    leading={
+                      <KnowledgeGlyph
+                        className="h-3.5 w-3.5 text-[color:var(--tx3)]"
+                        fixedWidth
+                        icon={entry.isDirectory ? KNOWLEDGE_ICONS.folder : knowledgeIconForFilename(entry.name)}
+                      />
+                    }
+                    onClick={entry.isText ? () => setOpenPath(isOpen ? null : entry.name) : undefined}
+                    size="finder"
+                    title={leafName(entry.name)}
+                    trailing={
+                      !entry.isDirectory ? (
+                        <span className="flex items-center gap-2 text-xs text-[color:var(--tx3)]">
+                          {entry.isText ? <span>{isOpen ? t('hidePreview') : t('preview')}</span> : null}
+                          <span>{formatBytes(entry.size)}</span>
+                        </span>
+                      ) : undefined
+                    }
+                  />
+                  {isOpen ? (
+                    <li className="border-b border-[color:var(--sep)] px-4 pb-3">
+                      <QueryState
+                        className="py-0"
+                        errorLabel={t('previewUnavailable')}
+                        loadingLabel={t('loading')}
+                        query={entryText}
+                      >
+                        {() => {
+                          const lines = entryText.data?.text.split('\n') ?? []
+                          return <pre className={[
+                            'whitespace-pre-wrap break-words rounded-md border border-[color:var(--sep)]',
+                            'bg-[color:var(--sb)] p-3 font-mono text-xs leading-relaxed text-[color:var(--tx)]',
+                          ].join(' ')}>
+                            {lines.slice(0, 80).join('\n')}
+                            {entryText.data?.truncated || lines.length > 80
+                              ? `\n\n${t('previewTruncated')}` : ''}
+                          </pre>
+                        }}
+                      </QueryState>
+                    </li>
+                  ) : null}
+                </Fragment>
+              )
+            })}
+          </RowList>
+        )
+      }}
+    </QueryState>
   )
 }
