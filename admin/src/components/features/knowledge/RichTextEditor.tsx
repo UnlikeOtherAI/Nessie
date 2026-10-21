@@ -1,7 +1,7 @@
 import { useEffect } from 'react'
 import { useTranslation } from 'react-i18next'
 import { EditorContent, useEditor } from '@tiptap/react'
-import type { Editor, JSONContent } from '@tiptap/core'
+import { Extension, type Editor, type JSONContent } from '@tiptap/core'
 import { Markdown } from '@tiptap/markdown'
 import Placeholder from '@tiptap/extension-placeholder'
 import StarterKit from '@tiptap/starter-kit'
@@ -12,6 +12,17 @@ import { Wikilink } from './wikilink/wikilink-node'
 import { WidgetEmbedEditing } from './widget-embed/WidgetEmbedView'
 import { WikilinkSuggestion } from './wikilink/wikilink-suggestion'
 import { WikilinkSuggestionMenu } from './wikilink/WikilinkSuggestionMenu'
+
+const LiteralMarkdownHtml = Extension.create({
+  name: 'knowledgeLiteralMarkdownHtml',
+  markdownTokenName: 'html',
+  parseMarkdown: (token) => {
+    const text = typeof token.raw === 'string' ? token.raw : typeof token.text === 'string' ? token.text : ''
+    return token.block === true
+      ? { type: 'paragraph', content: [{ type: 'text', text }] }
+      : { type: 'text', text }
+  },
+})
 
 /** Convert checkbox syntax only in parsed list-item nodes, never in code or raw HTML tokens. */
 export const knowledgeMarkdownDocument = (editor: Editor, markdown: string): JSONContent => {
@@ -57,6 +68,7 @@ export const RichTextEditor = ({ onBlur, onChange, placeholder, value }: RichTex
       StarterKit.configure({ link: { openOnClick: false, autolink: true } }),
       knowledgeTableKit,
       Markdown,
+      LiteralMarkdownHtml,
       Placeholder.configure({ placeholder: placeholder ?? 'Write something…' }),
       Wikilink,
       WikilinkSuggestion,
