@@ -6,6 +6,9 @@ import { rerenderInternalEventKickoff } from '../../control/internal-event-wake.
 import { rerenderTicketWorkKickoff } from '../../control/ticket-work-run.js'
 import { resolveAgentTodoKickoffPrompt } from './todo-kickoff.js'
 import type { RunContext } from './types.js'
+import { personalSmsRunAuthorized } from '../../control/personal-sms-run-authority.js'
+import { PERSONAL_SMS_OWNER_PURPOSE } from '../../control/personal-sms-owner-run.js'
+import { PERSONAL_SMS_BOOKING_PURPOSE } from '../../control/personal-sms-booking.js'
 
 /**
  * The prompt a run starts from, once it holds its claim: the trigger message's
@@ -35,6 +38,20 @@ export const resolveRunKickoffPrompt = async (
     prompt: string
   },
 ): Promise<string> => {
+  if ([PERSONAL_SMS_OWNER_PURPOSE, PERSONAL_SMS_BOOKING_PURPOSE].includes(
+    input.actorContext?.actionContext.purpose ?? '')) {
+    if (!input.actorContext) throw new Error('PERSONAL_SMS_AUTHORITY_REVOKED')
+    if (!await personalSmsRunAuthorized(prisma, { actorContext: input.actorContext,
+      runId: context.run.id, agentId: context.agent.id, threadId: context.run.threadId })) {
+      throw new Error('PERSONAL_SMS_AUTHORITY_REVOKED')
+    }
+    if (input.actorContext.actionContext.purpose === PERSONAL_SMS_BOOKING_PURPOSE) return input.prompt
+    return 'The owner is speaking through their UOA-verified personal SMS number. '
+      + 'Use the ordinary private assistant context and tools, retaining all approval requirements. '
+      + 'Your final reply is sent as SMS: use plain text, at most 1200 characters, in the owner’s language. '
+      + 'Approval cards remain in this private conversation in Nessie; explain when the owner must open it.\n\n'
+      + input.prompt
+  }
   const prompt = await resolveAgentTodoKickoffPrompt(prisma, context, input)
   const rerender = {
     messageId: input.messageId,

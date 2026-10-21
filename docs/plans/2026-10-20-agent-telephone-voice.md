@@ -669,6 +669,9 @@ live-call claim is made by this document.
 ### Personal SMS runtime boundary
 
 The [private SMS runtime](../testing/personal-sms-runtime.md) provides isolated
-text turns and UOA-funded private dispatch. Public availability, owner-confirmed
-scheduling and the full PA tool context remain open acceptance work; basic SMS
-replies must not be presented as completion of those requirements.
+text turns and UOA-funded private dispatch. Owner SMS now queues the canonical
+PA runtime. Guest free/busy uses a times-only Google read; scheduling queues a
+separate owner review whose only effect is the exact approved calendar creation.
+Database approval/resumption, rendered private history and live delivery remain
+acceptance gates. Phone-factor eligibility is rechecked through shared UOA admission. Basic or unit
+fixture replies must not be presented as proof of those requirements.

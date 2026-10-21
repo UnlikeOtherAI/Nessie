@@ -79,27 +79,4 @@ export const signTelephoneServiceAssertion = (
   return `${signingInput}.${signature}`
 }
 
-/** A signed Twilio SMS receipt can ask UOA only for same-team routing eligibility. */
-export const signTelephoneSmsServiceAssertion = (
-  settings: BillingActorSettings,
-  input: {
-    audience: string; organizationId: string; teamId: string
-    accountSid: string; messageSid: string; number: string
-    ownerSubject?: string | null; nowSeconds: number; jti: string
-  },
-): string => {
-  const header = encodeJson({ alg: 'RS256', kid: settings.actorKeyId,
-    typ: 'uoa-telephone-sms-routing+jwt' })
-  const payload = encodeJson({
-    iss: settings.actorIssuer, aud: input.audience, purpose: 'telephone-sms-routing',
-    product: NESSIE_PRODUCT, organisation_id: input.organizationId,
-    team_id: input.teamId, account_sid: input.accountSid, message_sid: input.messageSid,
-    number_digest: createHash('sha256').update(input.number).digest('hex'),
-    ...(input.ownerSubject ? { owner_subject: input.ownerSubject } : {}),
-    jti: input.jti, iat: input.nowSeconds, exp: input.nowSeconds + BILLING_ACTOR_TTL_SECONDS,
-  })
-  const signingInput = `${header}.${payload}`
-  const signature = signBytes('RSA-SHA256', Buffer.from(signingInput),
-    settings.actorKey).toString('base64url')
-  return `${signingInput}.${signature}`
-}
+export { signTelephoneSmsServiceAssertion } from '@nessie/team-admin'
