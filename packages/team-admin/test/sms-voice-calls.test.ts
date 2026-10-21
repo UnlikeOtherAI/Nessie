@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { twilioControlVoiceCall, twilioCreateVoiceCall, twilioReadVoiceCall } from '../src/voice-provider-calls.js'
+import { twilioSetVoiceWebhook } from '../src/voice-provider-number.js'
 import { SmsProviderError, type SmsProviderContext } from '../src/sms-provider-request.js'
 
 const accountSid = `AC${'a'.repeat(32)}`
@@ -56,4 +57,45 @@ test('uncertain create is read by CallSid, while end changes only the admitted c
   assert.equal((await twilioReadVoiceCall(context, callSid)).sid, callSid)
   assert.equal((await twilioControlVoiceCall(context, { sid: callSid, action: 'end',
     publicOrigin: request.publicOrigin })).sid, callSid)
+})
+
+test('voice webhook setup changes only voice fields and can clear its own route', async () => {
+  const sid = `PN${'e'.repeat(32)}`
+  const smsUrl = 'https://api.nessie.works/api/comms/sms/inbound'
+  const voiceUrl = 'https://api.nessie.works/api/voice/telephone/incoming'
+  let activeUrl: string | null = null
+  const context = provider(async (address, init) => {
+    assert.equal(String(address),
+      `https://api.dublin.ie1.twilio.com/2010-04-01/Accounts/${accountSid}/IncomingPhoneNumbers/${sid}.json`)
+    if (init?.method === 'POST') {
+      const fields = new URLSearchParams(String(init.body))
+      assert.equal(fields.get('SmsUrl'), null)
+      assert.equal(fields.get('SmsMethod'), null)
+      assert.equal(fields.get('VoiceMethod'), 'POST')
+      activeUrl = fields.get('VoiceUrl') || null
+    }
+    return new Response(JSON.stringify({ sid, account_sid: accountSid, phone_number: from,
+      capabilities: { voice: true }, voice_url: activeUrl, voice_method: 'POST',
+      voice_application_sid: null, trunk_sid: null, sms_url: smsUrl, sms_method: 'POST' }))
+  })
+  assert.equal((await twilioSetVoiceWebhook(context,
+    { sid, phoneNumber: from, url: voiceUrl, enabled: true })).voice_url, voiceUrl)
+  assert.equal((await twilioSetVoiceWebhook(context,
+    { sid, phoneNumber: from, url: voiceUrl, enabled: false })).voice_url, null)
+})
+
+test('voice webhook setup refuses foreign call routing', async () => {
+  const sid = `PN${'e'.repeat(32)}`
+  let writes = 0
+  const context = provider(async (_address, init) => {
+    if (init?.method === 'POST') writes += 1
+    return new Response(JSON.stringify({ sid, account_sid: accountSid, phone_number: from,
+      capabilities: { voice: true }, voice_url: 'https://other.example/answer',
+      voice_method: 'POST', voice_application_sid: null, trunk_sid: null,
+      sms_url: null, sms_method: 'POST' }))
+  })
+  await assert.rejects(twilioSetVoiceWebhook(context, { sid, phoneNumber: from,
+    url: 'https://api.nessie.works/api/voice/telephone/incoming', enabled: true }),
+  (error: unknown) => error instanceof SmsProviderError && error.code === 'VOICE_ROUTING_OWNED_ELSEWHERE')
+  assert.equal(writes, 0)
 })

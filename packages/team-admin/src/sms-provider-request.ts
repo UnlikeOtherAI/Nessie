@@ -43,7 +43,10 @@ export const smsProviderRequest = async (
     throw new SmsProviderError('REGIONAL_CREDENTIALS_REUSED')
   }
   const service = host === 'api-messaging' || host === 'api-voice' ? 'api' : host
-  if (host === 'api-voice' && !/^\/2010-04-01\/Accounts\/AC[a-fA-F0-9]{32}\/Calls(?:\/CA[a-fA-F0-9]{32})?\.json$/.test(path)) {
+  if (host === 'api-voice' && !(
+    /^\/2010-04-01\/Accounts\/AC[a-fA-F0-9]{32}\/Calls(?:\/CA[a-fA-F0-9]{32})?\.json$/.test(path)
+    || /^\/2010-04-01\/Accounts\/AC[a-fA-F0-9]{32}\/IncomingPhoneNumbers\/PN[a-fA-F0-9]{32}\.json$/.test(path)
+  )) {
     throw new SmsProviderError('REGION_ROUTE_INVALID')
   }
   const origin = regional && region === 'ie1' ? `https://${service}.dublin.ie1.twilio.com`
