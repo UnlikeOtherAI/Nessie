@@ -40,6 +40,7 @@ export const SiteAgentChat = () => {
     if (!draft.trim() || agent.busy) return
     following.current = true
     setDraft('')
+    composer.current?.focus()
     void agent.send(draft)
   }
   const submit = (event: FormEvent) => { event.preventDefault(); send() }
@@ -62,7 +63,7 @@ export const SiteAgentChat = () => {
         if (!node) return
         following.current = node.scrollHeight - node.scrollTop - node.clientHeight <= 48
         if (following.current) setHasNewMessages(false)
-      }} ref={transcript} role="log">
+      }} ref={transcript} role="log" tabIndex={-1}>
       {agent.messages.map((message, index) => <article aria-label={t(message.role === 'user' ? 'siteAgent.you' : 'siteAgent.agent')}
         className={`flex max-w-[92%] shrink-0 flex-col gap-1 ${message.role === 'user' ? 'self-end items-end' : 'self-start items-start'}`}
         data-site-agent-message={message.role} key={index}>
@@ -91,7 +92,9 @@ export const SiteAgentChat = () => {
       </p> : null}
     </div>
     {hasNewMessages ? <button className="admin-button admin-button-secondary min-h-11 shrink-0 self-center"
-      onClick={latest} type="button">{t('siteAgent.latestMessages')}</button> : null}
+      onClick={() => { latest(); transcript.current?.focus({ preventScroll: true }) }} type="button">
+      {t('siteAgent.latestMessages')}
+    </button> : null}
     {agent.error ? <p className="shrink-0 text-sm text-[color:var(--danger)]" role="alert">{t('siteAgent.error')}</p> : null}
     <form className="grid shrink-0 gap-2 border-t border-[var(--sep)] pt-3" onSubmit={submit}>
       <label className="sr-only" htmlFor={messageId}>{t('siteAgent.message')}</label>
