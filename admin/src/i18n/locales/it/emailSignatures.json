@@ -43,7 +43,8 @@
     "removeTitle": "Rimuovere \"{{label}}\"?",
     "removeBody": "Le e-mail smetteranno di mostrare questa riga, {{key}} smetterà di funzionare nel modello e le risposte salvate di tutti verranno eliminate.",
     "removeConfirm": "Rimuovi campo",
-    "removeCancel": "Annulla"
+    "removeCancel": "Annulla",
+    "actionError": "La modifica non è stata salvata. Riprovate."
   },
   "details": {
     "noFields": "La firma aziendale non ha ancora campi da compilare.",
@@ -77,7 +78,8 @@
     "previewTitle": "Come si firmeranno le risposte",
     "previewAgent": "Risposta di un agente",
     "previewPerson": "Con i dati di {{name}}",
-    "agentFallbackName": "L'agente"
+    "agentFallbackName": "L'agente",
+    "saveError": "Le impostazioni della firma non sono state salvate. Riprovate."
   },
   "mine": {
     "title": "I vostri dati per la firma",

@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import {
@@ -5,6 +6,8 @@ import {
   useSetMailboxSignatureSettings,
   useSignatureOverview,
 } from '../../../facades/email-signature/hooks'
+import { formErrorMessage } from '../../../facades/forms/form-errors'
+import { FormError } from '../../shared/FormActions'
 import { QueryState } from '../../shared/QueryState'
 import { MailboxSignatureSection } from './MailboxSignatureSection'
 
@@ -19,6 +22,7 @@ export const AccountSignatureSettings = ({ accountId, address }: { accountId: st
   const overview = useSignatureOverview()
   const settings = useMailboxSignatureSettings(accountId)
   const save = useSetMailboxSignatureSettings(accountId)
+  const [saveError, setSaveError] = useState<string | null>(null)
 
   return (
     <QueryState
@@ -27,14 +31,22 @@ export const AccountSignatureSettings = ({ accountId, address }: { accountId: st
       query={settings}
     >
       {() => settings.data ? (
-        <MailboxSignatureSection
-          address={address}
-          agentName={null}
-          onSave={(change) => save.mutate(change)}
-          overview={overview.data ?? null}
-          saving={save.isPending}
-          settings={settings.data}
-        />
+        <div className="grid min-w-0 gap-2">
+          <MailboxSignatureSection
+            address={address}
+            agentName={null}
+            onSave={(change) => {
+              setSaveError(null)
+              save.mutate(change, {
+                onError: (cause) => setSaveError(formErrorMessage(cause, t('mailbox.saveError'))),
+              })
+            }}
+            overview={overview.data ?? null}
+            saving={save.isPending}
+            settings={settings.data}
+          />
+          <FormError>{saveError}</FormError>
+        </div>
       ) : null}
     </QueryState>
   )

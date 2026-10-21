@@ -43,7 +43,8 @@
     "removeTitle": "Odebrat „{{label}}“?",
     "removeBody": "E-maily přestanou tento řádek ukazovat, {{key}} přestane v šabloně fungovat a uložené odpovědi všech lidí se smažou.",
     "removeConfirm": "Odebrat pole",
-    "removeCancel": "Zrušit"
+    "removeCancel": "Zrušit",
+    "actionError": "Změnu se nepodařilo uložit. Zkuste to znovu."
   },
   "details": {
     "noFields": "Firemní podpis zatím nemá žádná pole k vyplnění.",
@@ -77,7 +78,8 @@
     "previewTitle": "Jak se odpovědi podepíšou",
     "previewAgent": "Odpověď agenta",
     "previewPerson": "S údaji: {{name}}",
-    "agentFallbackName": "Agent"
+    "agentFallbackName": "Agent",
+    "saveError": "Nastavení podpisu se nepodařilo uložit. Zkuste to znovu."
   },
   "mine": {
     "title": "Vaše údaje do podpisu",

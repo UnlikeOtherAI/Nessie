@@ -43,7 +43,8 @@
     "removeTitle": "Supprimer « {{label}} » ?",
     "removeBody": "Les e-mails cesseront d'afficher cette ligne, {{key}} ne fonctionnera plus dans le modèle et les réponses enregistrées de chacun seront supprimées.",
     "removeConfirm": "Supprimer le champ",
-    "removeCancel": "Annuler"
+    "removeCancel": "Annuler",
+    "actionError": "Cette modification n'a pas pu être enregistrée. Réessayez."
   },
   "details": {
     "noFields": "La signature d'entreprise n'a pas encore de champs à remplir.",
@@ -77,7 +78,8 @@
     "previewTitle": "Comment les réponses se signeront",
     "previewAgent": "Réponse d'un agent",
     "previewPerson": "Avec les coordonnées de {{name}}",
-    "agentFallbackName": "L'agent"
+    "agentFallbackName": "L'agent",
+    "saveError": "Les réglages de signature n'ont pas pu être enregistrés. Réessayez."
   },
   "mine": {
     "title": "Vos informations de signature",

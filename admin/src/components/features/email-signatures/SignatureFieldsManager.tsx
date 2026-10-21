@@ -7,8 +7,10 @@ import {
   useDeleteSignatureField,
   useUpdateSignatureField,
 } from '../../../facades/email-signature/hooks'
+import { formErrorMessage } from '../../../facades/forms/form-errors'
 import { Icon } from '../../primitives/icons'
 import { ConfirmDialog } from '../../shared/ConfirmDialog'
+import { FormError } from '../../shared/FormActions'
 import { SettingsGroup, SettingsRow } from '../../shared/SettingsRows'
 
 const keyChip = (key: string) => (
@@ -31,6 +33,8 @@ export const SignatureFieldsManager = ({ fields }: { fields: SignatureField[] })
   const update = useUpdateSignatureField()
   const remove = useDeleteSignatureField()
   const [drafts, setDrafts] = useState<Record<string, string>>({})
+  const [actionError, setActionError] = useState<string | null>(null)
+  const reportError = (cause: unknown) => setActionError(formErrorMessage(cause, t('fields.actionError')))
 
   const previewKey = signatureFieldKeyFromLabel(label)
   const taken = new Set([...fields.map((field) => field.key), 'FULL_NAME', 'EMAIL'])
@@ -38,7 +42,8 @@ export const SignatureFieldsManager = ({ fields }: { fields: SignatureField[] })
   const add = () => {
     const trimmed = label.trim()
     if (!trimmed || create.isPending) return
-    create.mutate({ label: trimmed }, { onSuccess: () => setLabel('') })
+    setActionError(null)
+    create.mutate({ label: trimmed }, { onError: reportError, onSuccess: () => setLabel('') })
   }
 
   const saveLabel = (field: SignatureField) => {
@@ -46,7 +51,8 @@ export const SignatureFieldsManager = ({ fields }: { fields: SignatureField[] })
     if (draft === undefined) return
     setDrafts(({ [field.id]: _done, ...rest }) => rest)
     if (!draft || draft === field.label) return
-    update.mutate({ fieldId: field.id, label: draft })
+    setActionError(null)
+    update.mutate({ fieldId: field.id, label: draft }, { onError: reportError })
   }
 
   return (
@@ -116,6 +122,10 @@ export const SignatureFieldsManager = ({ fields }: { fields: SignatureField[] })
           {t('fields.add')}
         </button>
       </SettingsRow>
+      {actionError ? (
+        <SettingsRow title={<FormError>{actionError}</FormError>}>{null}</SettingsRow>
+      ) : null}
+
       <ConfirmDialog
         body={removing ? t('fields.removeBody', { key: `{${removing.key}}` }) : undefined}
         cancelLabel={t('fields.removeCancel')}
@@ -123,7 +133,10 @@ export const SignatureFieldsManager = ({ fields }: { fields: SignatureField[] })
         destructive
         onCancel={() => setRemoving(null)}
         onConfirm={() => {
-          if (removing) remove.mutate(removing.id)
+          if (removing) {
+            setActionError(null)
+            remove.mutate(removing.id, { onError: reportError })
+          }
           setRemoving(null)
         }}
         open={removing !== null}

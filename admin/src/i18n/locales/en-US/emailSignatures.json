@@ -43,7 +43,8 @@
     "removeTitle": "Remove \"{{label}}\"?",
     "removeBody": "Emails stop showing this line, {{key}} stops working in the template, and everyone's saved answer for it is deleted.",
     "removeConfirm": "Remove field",
-    "removeCancel": "Cancel"
+    "removeCancel": "Cancel",
+    "actionError": "That change couldn't be saved. Try again."
   },
   "details": {
     "noFields": "The company signature has no fields to fill in yet.",
@@ -77,7 +78,8 @@
     "previewTitle": "How replies will sign off",
     "previewAgent": "An agent's reply",
     "previewPerson": "With {{name}}'s details",
-    "agentFallbackName": "The agent"
+    "agentFallbackName": "The agent",
+    "saveError": "The signature settings couldn't be saved. Try again."
   },
   "mine": {
     "title": "Your signature details",

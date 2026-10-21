@@ -1,10 +1,10 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import type { KeyboardEvent as ReactKeyboardEvent } from 'react'
-import { ChevronDown, UserRound } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import type { AgentVisibility } from '@nessie/schemas'
 
 import { Popover } from '../overlays/Popover'
+import { Icon } from '../primitives/icons'
 import { AgentAvatar } from './AgentAvatar'
 import { AgentVisibilityPill } from './AgentVisibilityPill'
 import { UserAvatar } from './UserAvatar'
@@ -126,7 +126,9 @@ export const IdentitySelect = ({
           {selected ? (
             <OptionFace option={selected} size={20} token={token} />
           ) : (
-            <UserRound aria-hidden="true" className="h-4 w-4 shrink-0 text-[color:var(--tx3)]" strokeWidth={1.8} />
+            <span aria-hidden="true" className="shrink-0 text-[color:var(--tx3)]">
+              <Icon name="person" size="sm" />
+            </span>
           )}
           <span className={selected ? 'truncate text-[color:var(--tx)]' : 'truncate text-[color:var(--tx3)]'}>
             {selected ? selected.name : placeholder ?? t('identitySelect.choose')}
@@ -135,7 +137,9 @@ export const IdentitySelect = ({
             <AgentVisibilityPill visibility={selected.agentVisibility} />
           ) : null}
         </span>
-        <ChevronDown aria-hidden="true" className="h-3.5 w-3.5 shrink-0 text-[color:var(--tx3)]" strokeWidth={2} />
+        <span aria-hidden="true" className="shrink-0 text-[color:var(--tx3)]">
+          <Icon name="chevronDown" size="sm" />
+        </span>
       </button>
 
       <Popover

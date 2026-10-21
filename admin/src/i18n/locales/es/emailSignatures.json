@@ -43,7 +43,8 @@
     "removeTitle": "¿Quitar «{{label}}»?",
     "removeBody": "Los correos dejarán de mostrar esta línea, {{key}} dejará de funcionar en la plantilla y se borrarán las respuestas guardadas de todos.",
     "removeConfirm": "Quitar campo",
-    "removeCancel": "Cancelar"
+    "removeCancel": "Cancelar",
+    "actionError": "No se pudo guardar el cambio. Inténtelo de nuevo."
   },
   "details": {
     "noFields": "La firma de la empresa aún no tiene campos que rellenar.",
@@ -77,7 +78,8 @@
     "previewTitle": "Cómo se despedirán las respuestas",
     "previewAgent": "Respuesta de un agente",
     "previewPerson": "Con los datos de {{name}}",
-    "agentFallbackName": "El agente"
+    "agentFallbackName": "El agente",
+    "saveError": "No se pudieron guardar los ajustes de la firma. Inténtelo de nuevo."
   },
   "mine": {
     "title": "Sus datos para la firma",
