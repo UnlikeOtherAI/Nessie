@@ -308,8 +308,7 @@ export const DocumentsFinder = ({
 
   const menus = useFinderMenus({
     onConvertToSpreadsheet: spaceCanWrite ? spreadsheets.convert : undefined,
-    onOpenArchive: openArchive,
-    onUnarchive: unarchiveById,
+    onOpenArchive: openArchive, onUnarchive: unarchiveById,
     onCreateRootFolder,
     onCreateSpreadsheet: spaceCanWrite ? spreadsheets.openCreate : undefined,
     onImportSpreadsheet: spaceCanWrite ? spreadsheets.openImport : undefined,
