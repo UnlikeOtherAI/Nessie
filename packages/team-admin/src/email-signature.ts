@@ -156,7 +156,7 @@ const userSignatureValues = async (
     where: { organizationId, userId }, select: { value: true, field: { select: { key: true } } },
   })
   return {
-    fullName: member.user.displayName,
+    fullName: member.user.displayName ?? '',
     values: Object.fromEntries(rows.map((row) => [row.field.key, row.value])),
   }
 }
