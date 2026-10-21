@@ -2,7 +2,7 @@ import { useMemo } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import {
   SiteAgentChatResponseSchema, SiteAgentPilotSchema,
-  type SiteAgentChatInput,
+  type SiteAgentChatInput, type SiteAgentProcedureInput,
 } from '@nessie/schemas'
 import { useApiClient } from '../../providers/ApiClientProvider'
 import { siteAgentKeys } from './keys'
@@ -22,7 +22,7 @@ export const useSiteAgentChatApi = (base = '/api/site-agent', siteOrigin?: strin
     page: (pageEpoch: string, routeTemplate: string, instanceId: string) =>
       api.post(`${base}/page`, { pageEpoch, routeTemplate, instanceId },
         siteOrigin ? { 'X-Nessie-Site-Origin': siteOrigin } : undefined),
-    save: (input: { observationId: string; pageEpoch: string; candidate: string; page: SiteAgentChatInput['page'] }) =>
+    save: (input: SiteAgentProcedureInput) =>
       api.post<{ status: 'saved' | 'refused' }>(`${base}/procedures`, input,
         siteOrigin ? { 'X-Nessie-Site-Origin': siteOrigin } : undefined),
   }), [api, base, siteOrigin])

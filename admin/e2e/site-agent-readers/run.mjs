@@ -77,8 +77,12 @@ try {
     assert.equal((await invoke('mail_html_open_link', { ref: mail.links[0].ref })).status, 'failed')
     mail = await observed('mail_html_read')
     const oldLink = mail.links[0].ref
-    await anchor.evaluate((element) => { element.href = 'https://example.com/changed' })
+    await page.locator('[data-reader-scroll]').evaluate((element) => { element.scrollTop = element.scrollHeight })
     assert.equal((await invoke('mail_html_open_link', { ref: oldLink })).status, 'failed')
+    await page.locator('[data-reader-scroll]').evaluate((element) => { element.scrollTop = 0 })
+    mail = await observed('mail_html_read')
+    await anchor.evaluate((element) => { element.href = 'https://example.com/changed' })
+    assert.equal((await invoke('mail_html_open_link', { ref: mail.links[0].ref })).status, 'failed')
     stage = 'mail-scroll-current-portion'
     await page.locator('[data-reader-scroll]').evaluate((element) => { element.scrollTop = element.scrollHeight })
     mail = await observed('mail_html_read')

@@ -1,5 +1,6 @@
 import { createPageTools, registerPageWebMcp, type PageTools } from '@nessie/site-agent-browser'
-import { SiteAgentPageSchema, type SiteAgentChatInput, type SiteAgentPage } from '@nessie/schemas'
+import { captureSiteAgentPublicationContext, SiteAgentPageSchema, type SiteAgentChatInput,
+  type SiteAgentPage, type SiteAgentPublicationContext } from '@nessie/schemas'
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { useLocation } from 'react-router-dom'
 import { useSiteAgentChatApi, useSiteAgentPilot } from '../facades/site-agents/chat'
@@ -40,7 +41,9 @@ export const SiteAgentProvider = ({ children, transport, endpoint, admission, si
   const [error, setError] = useState(false)
   const [saving, setSaving] = useState(false)
   const [saved, setSaved] = useState<'saved' | 'refused' | null>(null)
-  const [observation, setObservation] = useState<{ id: string; epoch: string; page: SiteAgentPage } | null>(null)
+  const [observation, setObservation] = useState<{
+    id: string; epoch: string; page: SiteAgentPage; context: SiteAgentPublicationContext
+  } | null>(null)
   const [procedureCandidate, setProcedureCandidate] = useState<string | null>(null)
   const epoch = useRef<string>(crypto.randomUUID())
   const instance = useRef<string>(crypto.randomUUID())
@@ -187,14 +190,16 @@ export const SiteAgentProvider = ({ children, transport, endpoint, admission, si
         await pageSync.current
         if (controller.signal.aborted || pageEpoch !== epoch.current
           || latest.current.transport?.isVisible() === false) { result = undefined; continue }
+        const context = captureSiteAgentPublicationContext({ messages: conversation, result })
         const answer = await latest.current.api.chat(
-          { page, messages: conversation, ...(progress.length ? { progress } : {}), ...(result ? { result } : {}) },
+          { page, messages: context.messages, ...(progress.length ? { progress } : {}),
+            ...(context.result ? { result: context.result } : {}) },
           controller.signal,
         )
         if (controller.signal.aborted || !mounted.current) return
         if (answer.pageEpoch !== epoch.current || !('pageInstanceId' in answer)
           || answer.pageInstanceId !== instance.current) { result = undefined; continue }
-        setObservation(answer.canTeach ? { id: answer.observationId, epoch: pageEpoch, page } : null)
+        setObservation(answer.canTeach ? { id: answer.observationId, epoch: pageEpoch, page, context } : null)
         setProcedureCandidate(answer.canTeach && 'procedureCandidate' in answer
           && typeof answer.procedureCandidate === 'string' ? answer.procedureCandidate : null)
         if (answer.reply) {
@@ -231,7 +236,7 @@ export const SiteAgentProvider = ({ children, transport, endpoint, admission, si
     setSaved(null)
     try {
       const answer = await api.save({ observationId: observation.id, pageEpoch: observation.epoch,
-        candidate: candidate.trim().slice(0, 4000), page: observation.page })
+        candidate: candidate.trim(), page: observation.page, context: observation.context })
       if (mounted.current && observation.epoch === epoch.current) setSaved(answer.status)
     } catch { if (mounted.current) setSaved('refused') }
     finally { if (mounted.current) setSaving(false) }

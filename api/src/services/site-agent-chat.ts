@@ -1,6 +1,7 @@
 import type { PrismaClient } from '@prisma/client'
 import {
-  SiteAgentModelAnswerSchema, type AuthorizedActionContext, type SiteAgentChatInput,
+  captureSiteAgentPublicationContext, SiteAgentChatInputSchema, SiteAgentModelAnswerSchema,
+  type AuthorizedActionContext, type SiteAgentChatInput,
 } from '@nessie/schemas'
 import { checkBudget, isCreditsExhaustedError, isRequesterIdentityRefusal, LedgerIdentityError,
   type LedgerIdentityService, type ModelClient } from '@nessie/runtime'
@@ -19,8 +20,12 @@ export type SiteAgentChatDeps = {
 }
 
 export const answerSiteAgent = async (
-  deps: SiteAgentChatDeps, actor: AuthorizedActionContext, input: SiteAgentChatInput,
+  deps: SiteAgentChatDeps, actor: AuthorizedActionContext, received: SiteAgentChatInput,
 ) => {
+  const parsed = SiteAgentChatInputSchema.safeParse(received)
+  if (!parsed.success) throw new SiteAgentError('SITE_AGENT_PAGE_CHANGED', 'Read the complete current page again.')
+  const input = structuredClone(parsed.data)
+  const context = captureSiteAgentPublicationContext(input)
   requireSiteAgentRoute(input.page.routeTemplate)
   for (const step of input.progress ?? []) {
     requireSiteAgentRoute(step.fromRouteTemplate)
@@ -31,7 +36,7 @@ export const answerSiteAgent = async (
   const budget = await checkBudget(deps.prisma, actor.tenant, { isHuman: true })
   if (budget.action === 'block') throw new SiteAgentError('SITE_AGENT_RATE_LIMIT', budget.reason)
   const observation = await recordSiteAgentPage(deps.prisma, {
-    installationId: authority.installation.id, scope: authority.scope, page: input.page, snapshot: input.page,
+    installationId: authority.installation.id, scope: authority.scope, page: input.page, snapshot: input.page, context,
   })
   // This is the one explicitly published product store. Never read the installation
   // agent's prompt, thoughts, documents, messages or customer's prior-page content.

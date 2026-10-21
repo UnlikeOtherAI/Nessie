@@ -5,6 +5,20 @@ add no server API, identity store, direct domain mutation or durable page-data
 index. Their generic schemas enter the SDK capability fingerprint; observed
 labels, links, image data and temporary references do not become procedures.
 Procedural learning still requires the existing privacy review and explicit Save.
+Publication binds a digest of the page plus the exact current-page model request's
+human/assistant messages and last browser/semantic result. The provider keeps an
+immutable in-memory copy beside the observation; Save must supply that exact
+context. Jev and the separate anonymizer receive all of it, including private
+reader results and human-supplied values. Only the digest, capability version and
+approved generic procedure persist. Navigation drops old page results/history;
+there is no additional cross-page result accumulator.
+
+The strict publication context is bounded to 20 role-preserved messages, one
+nullable closed tool result and 128,000 serialized UTF-8 bytes, with finite JSON
+values and bounded depth/node count. Context over that bound cannot admit an
+inference observation. If the complete review exceeds Jev's existing finite wire
+limit, Save returns `oversized`; it never drops a context tail to obtain approval.
+The .99 threshold and separate rewrite/final review remain unchanged.
 
 | Home and doorway | Capability | Existing owner |
 | --- | --- | --- |
@@ -21,7 +35,8 @@ zero-size and clipped content is excluded in both documents. Visible text and
 links have bounded windows; `nextOffset` and `nextLinkOffset` continue the same
 visible portion. Scrolling the conversation reveals other portions. Sender
 content remains untrusted. Remote images retain the existing per-message choice.
-Link references retain the observed element and destination, expire on another
+Link references retain the observed element and destination, recheck painted
+viewport/clipping at activation, expire on another
 reader inspection/message/navigation, and use the anchor's normal target behavior.
 
 Crop and separator references expire when their image, size, bounds, busy state

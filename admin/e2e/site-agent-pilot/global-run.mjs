@@ -208,6 +208,8 @@ try {
     await frame.getByRole('button', { name: 'Save procedure', exact: true }).click()
     await frame.getByText('Procedure saved.', { exact: true }).waitFor()
     assert.equal(saves.length, 1)
+    assert.deepEqual(saves[0].context, { messages: requests.at(-1).messages, result: requests.at(-1).result ?? null })
+    assert.equal(saves[0].context.messages.at(-1).content.includes('Copy the installation script.'), false)
     assert.ok(!saves[0].page.text.includes('Remember how to install'))
     if (width === 390) {
       await page.getByRole('tab', { name: 'Chat', exact: true }).focus()

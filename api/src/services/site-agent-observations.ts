@@ -1,6 +1,6 @@
 import { createHash, randomUUID } from 'node:crypto'
 import type { Prisma, PrismaClient } from '@prisma/client'
-import { SITE_AGENT_ROUTE_TEMPLATES, type SiteAgentPage } from '@nessie/schemas'
+import { SITE_AGENT_ROUTE_TEMPLATES, type SiteAgentPage, type SiteAgentPublicationContext } from '@nessie/schemas'
 
 import { requireSiteAgentScope, SiteAgentError } from './site-agent-authority.js'
 
@@ -9,8 +9,8 @@ const ROUTES = new Set<string>(SITE_AGENT_ROUTE_TEMPLATES)
 const WINDOW_MS = 10 * 60_000
 const MAX_TURNS = 60
 const MAX_SESSION_INSTANCES = 16
-export const siteAgentSnapshotHash = (page: SiteAgentPage): string =>
-  createHash('sha256').update(JSON.stringify(page)).digest('hex')
+export const siteAgentSnapshotHash = (page: SiteAgentPage, context: SiteAgentPublicationContext): string =>
+  createHash('sha256').update(JSON.stringify({ page, context })).digest('hex')
 
 export const requireSiteAgentRoute = (route: string): void => {
   if (!ROUTES.has(route)) {
@@ -44,8 +44,7 @@ export const consumeSiteAgentQuota = async (tx: Prisma.TransactionClient, input:
 export const recordSiteAgentPage = async (prisma: PrismaClient, input: {
   installationId: string; scope: Scope
   page: Pick<SiteAgentPage, 'instanceId' | 'epoch' | 'routeTemplate'> & Partial<Pick<SiteAgentPage, 'tools'>>
-  snapshot?: SiteAgentPage
-}) => {
+} & ({ snapshot: SiteAgentPage; context: SiteAgentPublicationContext } | { snapshot?: never; context?: never })) => {
   requireSiteAgentRoute(input.page.routeTemplate)
   const now = new Date()
   return prisma.$transaction(async (tx) => {
@@ -61,7 +60,8 @@ export const recordSiteAgentPage = async (prisma: PrismaClient, input: {
     if (!previous && await tx.siteAgentPageObservation.count({ where: {
       installationId: input.installationId, sessionId: input.scope.sessionId,
     } }) >= MAX_SESSION_INSTANCES) {
-      throw new SiteAgentError('SITE_AGENT_RATE_LIMIT', 'Too many active site agent pages. Please wait before opening another.')
+      throw new SiteAgentError('SITE_AGENT_RATE_LIMIT',
+        'Too many active site agent pages. Please wait before opening another.')
     }
     if (input.snapshot && previous && (previous.pageEpoch !== input.page.epoch
       || previous.routeTemplate !== input.page.routeTemplate
@@ -75,7 +75,7 @@ export const recordSiteAgentPage = async (prisma: PrismaClient, input: {
     const data = {
       id: randomUUID(), ...key, ...input.scope, pageEpoch: input.page.epoch,
       routeTemplate: input.page.routeTemplate, toolNames: input.snapshot?.tools.map((tool) => tool.name) ?? [],
-      snapshotHash: input.snapshot ? siteAgentSnapshotHash(input.snapshot) : '',
+      snapshotHash: input.snapshot ? siteAgentSnapshotHash(input.snapshot, input.context) : '',
       capabilityFingerprint: input.snapshot?.capabilityFingerprint ?? null,
       expiresAt: new Date(now.getTime() + WINDOW_MS),
     }
@@ -93,6 +93,7 @@ export const requireSiteAgentObservation = async (prisma: Pick<PrismaClient, 'si
     pageEpoch: input.pageEpoch, instanceId: input.instanceId,
     expiresAt: { gt: new Date() }, snapshotHash: { not: '' },
   } })
-  if (!observation) throw new SiteAgentError('SITE_AGENT_PAGE_CHANGED', 'The page changed. Read it again before continuing.')
+  if (!observation) throw new SiteAgentError('SITE_AGENT_PAGE_CHANGED',
+    'The page changed. Read it again before continuing.')
   return observation
 }
