@@ -5,13 +5,22 @@ import { useMutation } from '../../providers/useContentMutation'
 import { useTeamContentContext } from '../../providers/useTeamContentContext'
 import { runInAdmittedTeamContent } from '../../lib/team-content-context'
 
+const Transfer = z.object({ id: z.string(), to: z.string(), state: z.string(), status: z.string(),
+  billingState: z.string(), deadline: z.string(), createdAt: z.string() })
 const Call = z.object({ id: z.string(), direction: z.string(), fromNumber: z.string(),
   toNumber: z.string(), status: z.string(), billingState: z.string(),
   dispatchState: z.string(), createdAt: z.string(), answeredAt: z.string().nullable(),
-  endedAt: z.string().nullable(), agentId: z.string().nullable() })
+  endedAt: z.string().nullable(), agentId: z.string().nullable(), historyAvailable: z.boolean(),
+  transfer: Transfer.nullable() })
 const Calls = z.object({ calls: z.array(Call) })
 const Created = z.object({ id: z.string(), state: z.string() })
 const Ended = z.object({ id: z.string(), status: z.string() })
+const History = z.object({ id: z.string(), status: z.string(), startedAt: z.string(),
+  endedAt: z.string().nullable(), callerTranscriptAvailable: z.literal(false),
+  transcriptKind: z.literal('assistant_generated_text'), playbackVerified: z.literal(false),
+  truncated: z.boolean(), entries: z.array(z.object({ id: z.string(), text: z.string(),
+    receivedAt: z.string(), role: z.literal('assistant'),
+    source: z.literal('ledger_openai_audio_transcript') })), transfer: Transfer.nullable() })
 
 export type TelephoneCall = z.infer<typeof Call>
 
@@ -46,6 +55,28 @@ export const useEndTelephoneCall = () => {
   return useMutation({
     mutationFn: (callId: string) => client.post(`/api/voice/telephone/calls/${callId}/end`,
       {}, undefined, Ended),
+    onSuccess: () => cache.invalidateQueries({ queryKey: ['telephone-calls', content.generation] }),
+  })
+}
+
+export const useTelephoneCallHistory = (callId: string | null) => {
+  const client = useApiClient()
+  const content = useTeamContentContext()
+  return useQuery({ enabled: Boolean(callId && content.key),
+    queryKey: ['telephone-call-history', callId, content.generation],
+    queryFn: () => runInAdmittedTeamContent(content,
+      () => client.get(`/api/voice/telephone/calls/${encodeURIComponent(callId!)}/history`, History)),
+  })
+}
+
+export const useTransferTelephoneCall = () => {
+  const client = useApiClient()
+  const content = useTeamContentContext()
+  const cache = useQueryClient()
+  return useMutation({
+    mutationFn: (body: { callId: string; to: string; idempotencyKey: string }) => client.post(
+      `/api/voice/telephone/calls/${encodeURIComponent(body.callId)}/transfer`,
+      { to: body.to, idempotencyKey: body.idempotencyKey }, undefined, Transfer),
     onSuccess: () => cache.invalidateQueries({ queryKey: ['telephone-calls', content.generation] }),
   })
 }
