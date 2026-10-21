@@ -12,6 +12,7 @@ import {
   useNewsletterSurfaces, visibleNewsletterBlocks, type NewsletterSurfaces,
 } from './newsletter-surfaces'
 import type { BuilderSaveState } from './useBuilderSave'
+import { isCurrentTeamContent, readTeamContentContext } from '../../../../../lib/team-content-context'
 import './builder.css'
 
 const Capabilities = ({ canEdit, root, saveState, surfaces, words }: {
@@ -19,6 +20,8 @@ const Capabilities = ({ canEdit, root, saveState, surfaces, words }: {
   surfaces: NewsletterSurfaces; words: BuilderWords
 }) => {
   const getPuck = useGetPuck()
+  const admittedTeam = useRef(readTeamContentContext()).current
+  const writable = canEdit && saveState !== 'conflict'
   const latest = useRef({ canEdit, saveState, words })
   latest.current = { canEdit, saveState, words }
   useEffect(() => {
@@ -26,7 +29,7 @@ const Capabilities = ({ canEdit, root, saveState, surfaces, words }: {
     if (!element) return
     let active = true
     const definitions = createNewsletterSiteAgentCapabilities({
-      available: () => active && element.isConnected && !!surfaces.page
+      available: () => active && isCurrentTeamContent(admittedTeam) && element.isConnected && !!surfaces.page
         && newsletterSurfaceGeometry(surfaces.page, element) !== null,
       canEdit: () => latest.current.canEdit && latest.current.saveState !== 'conflict',
       editing: () => newsletterEditing(surfaces, element),
@@ -40,7 +43,8 @@ const Capabilities = ({ canEdit, root, saveState, surfaces, words }: {
         await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()))
         return true
       },
-      permitted: (action, block) => getPuck().getPermissions(block ? { item: block } : { root: true })[action],
+      permitted: (action, block) => getPuck().getPermissions(block
+        ? action === 'insert' ? { type: block.type } : { item: block } : { root: true })[action],
       apply: async (document) => {
         flushSync(() => getPuck().dispatch({ type: 'setData', data: document as Data }))
         await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()))
@@ -49,9 +53,9 @@ const Capabilities = ({ canEdit, root, saveState, surfaces, words }: {
       saveState: () => latest.current.saveState,
     })
     const unregister = registerSiteAgentCapabilities(element,
-      definitions.filter((definition) => canEdit || definition.annotations?.readOnlyHint))
+      definitions.filter((definition) => writable || definition.annotations?.readOnlyHint))
     return () => { active = false; unregister() }
-  }, [canEdit, getPuck, root, surfaces, words.placeholders])
+  }, [admittedTeam, getPuck, root, surfaces, words.placeholders, writable])
   return null
 }
 
@@ -70,11 +74,12 @@ export const NewsletterEditor = ({ canEdit, children, content, dictionary, onCha
   const root = useRef<HTMLDivElement>(null)
   const surfaces = useNewsletterSurfaces()
   const config = useMemo(() => createBuilderConfig(words), [words])
+  const writable = canEdit && saveState !== 'conflict'
   return <NewsletterSurfacesProvider value={surfaces}>
     <div className="nl-builder" ref={root}>
       <Puck config={config} data={initial.current} dictionary={dictionary}
         iframe={{ enabled: true, syncHostStyles: false }} overrides={{ actionBar: BuilderActionBar }}
-        permissions={{ edit: canEdit, drag: canEdit, delete: canEdit, duplicate: canEdit, insert: canEdit }}
+        permissions={{ edit: writable, drag: writable, delete: writable, duplicate: writable, insert: writable }}
         onChange={(data) => {
           const parsed = NewsletterEmailDocumentSchema.safeParse(data)
           if (!parsed.success) return

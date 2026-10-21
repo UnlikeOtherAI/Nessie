@@ -1,0 +1,152 @@
+import assert from 'node:assert/strict'
+import { writeFile } from 'node:fs/promises'
+import { resolve } from 'node:path'
+
+/** Actual Puck owner and revision autosave, through the native-absent SDK registry. */
+export const verifyNewsletterFlow = async ({ browser, directory, width, origin }) => {
+  const context = await browser.newContext({ viewport: { width, height: 900 }, hasTouch: width === 390 })
+  await context.route('**/e2e/site-agent-pilot/newsletter.html', async (route) => {
+    const response = await route.fetch()
+    await route.fulfill({ response, headers: { ...response.headers(), 'content-security-policy':
+      "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; "
+      + "connect-src 'self'; img-src 'self' data:; font-src 'self'; frame-src 'self' blob:; worker-src 'self' blob:" } })
+  })
+  const page = await context.newPage()
+  const errors = []
+  page.on('pageerror', (error) => { if (errors.length < 20) errors.push(error.message.slice(0, 500)) })
+  page.on('console', (message) => {
+    if (message.type() === 'error' && errors.length < 20) errors.push(message.text().slice(0, 500))
+  })
+  const snapshot = () => page.evaluate(() => window.__newsletterSiteAgentFixture.inspect())
+  const execute = async (inventory, name, args) => {
+    const tool = inventory.value.capabilities.find((item) => item.name === name)
+    assert.ok(tool, `Missing newsletter capability ${name}`)
+    return page.evaluate((input) => window.__newsletterSiteAgentFixture.execute(input), {
+      ref: tool.ref, capabilityFingerprint: inventory.value.capabilityFingerprint, arguments: args,
+    })
+  }
+  const action = async (name, args = {}) => execute(await snapshot(), name, args)
+  const observe = async () => {
+    const result = await action('newsletter_inspect')
+    assert.equal(result.status, 'dispatched', JSON.stringify(result))
+    assert.ok(result.value.observation, JSON.stringify(result))
+    return result.value
+  }
+  const choose = async (type) => {
+    const inventory = await observe()
+    const block = inventory.blocks.find((item) => item.type === type)
+    assert.ok(block, `No visible ${type}`)
+    const result = await action('newsletter_select', { observation: inventory.observation, block: block.ref })
+    assert.equal(result.value.status, 'selected', JSON.stringify(result))
+    return observe()
+  }
+  const screenshot = (name) => page.screenshot({ path: resolve(directory, `newsletter-${name}-${width}.png`),
+    animations: 'disabled' })
+  const applied = (result) => {
+    assert.equal(result.status, 'dispatched', JSON.stringify(result))
+    assert.equal(result.value.status, 'applied_locally', JSON.stringify(result))
+    assert.equal(result.value.persisted, false, JSON.stringify(result))
+  }
+  try {
+    assert.equal((await page.goto(`${origin}/e2e/site-agent-pilot/newsletter.html`))?.status(), 200)
+    await page.waitForFunction(async () => {
+      const inventory = await window.__newsletterSiteAgentFixture.inspect()
+      return inventory.status === 'observed' && inventory.value.capabilities?.length === 7
+    })
+    await page.frameLocator('iframe').getByRole('heading', { name: 'Newsletter practice', exact: true }).waitFor()
+    assert.equal(await page.evaluate(() => 'modelContext' in document), false)
+    let observed = await observe()
+    assert.ok(observed.blocks.some((block) => block.type === 'Heading'))
+    assert.equal(JSON.stringify(observed).includes('OFFSCREEN_NEWSLETTER_SENTINEL'), false)
+    const baseline = await page.evaluate(() => window.__newsletterSiteAgentFixture.registrations())
+    const fingerprint = (await snapshot()).value.capabilityFingerprint
+    await screenshot('visible')
+    observed = await choose('Heading')
+    let block = observed.blocks.find((item) => item.type === 'Heading')
+    applied(await action('newsletter_edit', { observation: observed.observation, block: block.ref,
+      changes: { text: 'October plans', align: 'center' } }))
+    await page.frameLocator('iframe').getByRole('heading', { name: 'October plans', exact: true }).waitFor()
+    await page.waitForFunction(() => window.__newsletterSiteAgentFixture.persisted().content[0].props.text
+      === 'October plans')
+    await page.getByTestId('newsletter-save-state').filter({ hasText: /^saved$/ }).waitFor()
+    assert.equal(await page.evaluate(() => window.__newsletterSiteAgentFixture.registrations()), baseline)
+    assert.equal((await snapshot()).value.capabilityFingerprint, fingerprint)
+    observed = await choose('Text')
+    block = observed.blocks.find((item) => item.type === 'Text')
+    applied(await action('newsletter_edit', { observation: observed.observation, block: block.ref,
+      changes: { markup: '**Čau** <img src=x onerror=alert(1)> [unsafe](javascript:alert)' } }))
+    const rich = await page.evaluate(() => window.__newsletterSiteAgentFixture.document().content
+      .find((item) => item.type === 'Text').props.html)
+    assert.ok(rich.includes('<strong>Čau</strong>'))
+    assert.equal(rich.includes('<img'), false)
+    assert.equal(rich.includes('href="javascript:'), false)
+    await screenshot('edited')
+    // These policy markers belong to a descendant, not the wrapper that published its ref.
+    const heading = page.frameLocator('iframe').getByRole('heading', { name: 'October plans', exact: true })
+    for (const marker of ['data-nessie-private', 'data-nessie-site-agent-ignore']) {
+      await heading.evaluate((element, name) => element.setAttribute(name, ''), marker)
+      observed = await observe()
+      assert.equal(JSON.stringify(observed).includes('October plans'), false)
+      assert.ok(observed.blocks.some((item) => item.type === 'Text'))
+      await heading.evaluate((element, name) => element.removeAttribute(name), marker)
+    }
+    if (width === 1280) {
+      observed = await choose('Heading')
+      const field = page.locator('.nl-builder-fields input[type="text"]').first()
+      await field.focus()
+      const draft = await action('newsletter_inspect')
+      assert.equal(draft.value.reason, 'newsletter_edit_in_progress', JSON.stringify(draft))
+      await field.evaluate((element) => element.blur())
+    }
+    observed = await choose('Button')
+    block = observed.blocks.find((item) => item.type === 'Button')
+    const target = observed.blocks.find((item) => item.type === 'Heading')
+    applied(await action('newsletter_order', { observation: observed.observation, block: block.ref,
+      target: target.ref, placement: 'before' }))
+    assert.equal(await page.evaluate(() => window.__newsletterSiteAgentFixture.document().content[0].type), 'Button')
+    observed = await observe()
+    block = observed.blocks.find((item) => item.type === 'Heading')
+    applied(await action('newsletter_insert', { observation: observed.observation, type: 'Divider',
+      target: block.ref, placement: 'before' }))
+    observed = await choose('Divider')
+    block = observed.blocks.find((item) => item.type === 'Divider')
+    applied(await action('newsletter_remove', { observation: observed.observation, block: block.ref }))
+    observed = await observe()
+    applied(await action('newsletter_style', { observation: observed.observation, changes: { accentColor: '#123456' } }))
+    await page.waitForFunction(() => window.__newsletterSiteAgentFixture.persisted().root.props.accentColor === '#123456')
+    await screenshot('ordered')
+    assert.equal(await page.evaluate(() => window.__newsletterSiteAgentFixture.registrations()), baseline)
+    await page.getByRole('button', { name: 'Hide preview from agent', exact: true }).click()
+    assert.equal((await snapshot()).value.capabilities.length, 0)
+    await page.getByRole('button', { name: 'Show preview', exact: true }).click()
+    await page.getByRole('button', { name: 'Make read only', exact: true }).click()
+    await page.waitForFunction(async () =>
+      (await window.__newsletterSiteAgentFixture.inspect()).value.capabilities.length === 2)
+    await screenshot('readonly')
+    await page.getByRole('button', { name: 'Allow editing', exact: true }).click()
+    await page.waitForFunction(async () =>
+      (await window.__newsletterSiteAgentFixture.inspect()).value.capabilities.length === 7)
+    observed = await choose('Heading')
+    block = observed.blocks.find((item) => item.type === 'Heading')
+    await page.evaluate(() => window.__newsletterSiteAgentFixture.conflict())
+    applied(await action('newsletter_edit', { observation: observed.observation, block: block.ref,
+      changes: { text: 'Conflicted local edit' } }))
+    await page.getByTestId('newsletter-save-state').filter({ hasText: /^conflict$/ }).waitFor()
+    assert.equal((await snapshot()).value.capabilities.length, 2)
+    assert.equal(await page.evaluate(() => window.__newsletterSiteAgentFixture.persisted().content
+      .some((item) => item.props.text === 'Conflicted local edit')), false)
+    await screenshot('conflict')
+    await page.evaluate(() => window.__newsletterSiteAgentFixture.switchTeam())
+    const retired = await action('newsletter_inspect')
+    assert.equal(retired.value.reason, 'newsletter_unavailable', JSON.stringify(retired))
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false)
+    assert.deepEqual(errors, [])
+  } catch (error) {
+    await screenshot('failure').catch(() => undefined)
+    const diagnostics = { width, failure: error.message.slice(0, 1500), errors }
+    await writeFile(resolve(directory, `newsletter-diagnostics-${width}.json`), JSON.stringify(diagnostics, null, 2))
+      .catch(() => undefined)
+    console.error(`Newsletter fixture failed: ${JSON.stringify(diagnostics)}`)
+    throw error
+  } finally { await context.close() }
+}

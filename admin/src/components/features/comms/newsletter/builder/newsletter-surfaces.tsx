@@ -23,6 +23,7 @@ export const NewsletterBlockSurface = ({ children, id }: { children: ReactNode; 
   <div className="nl-agent-block" ref={useNewsletterSurface(id)}>{children}</div>
 
 type Rect = { left: number; top: number; right: number; bottom: number }
+const PROTECTED = '[data-nessie-private], [data-nessie-site-agent-ignore], [hidden], [inert], [aria-hidden="true"]'
 const intersect = (a: Rect, b: Rect): Rect => ({
   left: Math.max(a.left, b.left), top: Math.max(a.top, b.top),
   right: Math.min(a.right, b.right), bottom: Math.min(a.bottom, b.bottom),
@@ -32,7 +33,7 @@ const positive = (rect: Rect) => rect.right > rect.left && rect.bottom > rect.to
 /** Pixel clipping in the element's own viewport, never responsive/device classification. */
 const visibleRect = (element: HTMLElement): Rect | null => {
   const window = element.ownerDocument.defaultView
-  if (!window || !element.isConnected || element.closest('[hidden], [inert], [aria-hidden="true"], [data-nessie-private]')) {
+  if (!window || !element.isConnected || element.closest(PROTECTED)) {
     return null
   }
   let rect = intersect(element.getBoundingClientRect(), { left: 0, top: 0,
@@ -65,6 +66,9 @@ export const newsletterSurfaceGeometry = (element: HTMLElement, root: HTMLElemen
 }
 export const visibleNewsletterBlocks = (surfaces: NewsletterSurfaces, root: HTMLElement): NewsletterVisibleBlock[] =>
   [...surfaces.blocks].flatMap(([id, element]) => {
+    // A block's props can hold text rendered by a protected descendant. Refuse
+    // the whole block rather than exporting its unredacted backing props.
+    if (element.querySelector(PROTECTED)) return []
     const geometry = newsletterSurfaceGeometry(element, root)
     return geometry ? [{ id, geometry }] : []
   })

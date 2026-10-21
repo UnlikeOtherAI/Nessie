@@ -688,6 +688,9 @@ frame viewport, visible parent preview and scroll ancestors. It never walks a
 frame document or exposes unrendered blocks, held child arrays, stored block IDs
 or picture IDs. Each result has bounded text and transient block references;
 capability names and schemas contain no campaign or team data.
+Protected descendants exclude their whole block without hiding unrelated
+blocks. Inspection returns only properties represented by the canvas; stored
+link targets and picture alt drafts remain with their fields and picker.
 
 `newsletter_inspect`, `newsletter_select`, `newsletter_edit`, `newsletter_order`,
 `newsletter_insert`, `newsletter_remove` and `newsletter_style` use Puck's public
@@ -699,7 +702,8 @@ is outside the editable block inventory.
 
 Writes require a fresh observation and the selected block where applicable.
 Document, selection, preview geometry, save-state, permissions, active editor,
-readonly and lifetime checks fence every callback. Completion waits for the
+readonly, captured selected-team generation and lifetime checks fence every
+callback. Completion waits for the
 owner's rendered update; it says `applied_locally`, `persisted: false`. The
 existing `useBuilderSave` hook alone writes content with its base revision, and
 its conflict state disables further agent writes. No save route, identity
@@ -709,6 +713,15 @@ The focused admin `test:site-agents` gate covers visible inventory, safe edits,
 ordering, schema refusals, stale observations, readonly, draft and disposal
 guards. Rendered verification is manual and headless; browser suites stay out
 of CI.
+`pnpm --filter @nessie/admin test:e2e:site-agent-newsletter` builds only the
+actual `NewsletterEditor` source fixture and exercises Puck plus the real
+`useBuilderSave` hook at 1280 and 390 px. The schema-checked mock endpoint
+retains base-revision admission and conflict refusal; this proves the browser
+owner, not a production newsletter send. It runs inside the combined Site
+agent frame suite too. Set `SITE_AGENT_PILOT_EVIDENCE_DIR` outside the checkout;
+screenshots cover visible/edited/ordered/readonly/conflict states and failures
+retain bounded browser diagnostics. Ordinary selection, edits and autosave must
+keep registration stable; permissions and owner changes retire it.
 
 ## Verification
 
