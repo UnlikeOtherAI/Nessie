@@ -6,6 +6,7 @@ import { AGENT_DESIGNER_BLUEPRINT, ensureGlobalAgentBootstrap } from '@nessie/te
 
 import { createConsumedSourceSink } from '../../src/run/execute/disclosure-basis.js'
 import type { BuiltinToolRuntimeContext } from '../../src/run/tool-types.js'
+import { admitLocalActor } from './support.js'
 
 /**
  * The world the project-operator suites run in: a CTO bound to #eng of
@@ -211,7 +212,7 @@ export const operatorContext = async (
     select: { projectId: true, systemChannelType: true },
   })
   return {
-    actorContext: {
+    actorContext: await admitLocalActor(prisma, {
       actionContext: {
         requestId: `project-operator-${randomUUID()}`,
         teamId: s.teamId,
@@ -224,7 +225,7 @@ export const operatorContext = async (
         roles: ['member'],
       },
       tenant: { organizationId: s.organizationId, projectId: s.projectId, teamId: s.teamId },
-    },
+    }),
     agentId: s.ctoId,
     agentKind: 'shared',
     channel: {

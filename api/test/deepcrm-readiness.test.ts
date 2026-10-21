@@ -114,7 +114,9 @@ test('the viewer block\'s rules: configure, role and sign-in', () => {
   assert.equal(deepCrmTeamRole(actor({ orgRole: 'owner', teamRole: 'member' }), TEAM), 'owner')
   assert.equal(deepCrmTeamRole(actor({ teamRole: 'member' }), TEAM), 'member')
   assert.equal(deepCrmTeamRole(actor({}), TEAM), null)
-  assert.deepEqual(deepCrmSessionPerson(actor({}), { externalOrgId: ORG }), { subject: 'uoa-subject', tokenVersion: 4 })
+  assert.deepEqual(deepCrmSessionPerson(actor({}), { externalOrgId: ORG }), {
+    subject: 'uoa-subject', organizationId: ORG, teamId: 'uoa-session-team', tokenVersion: 4,
+  })
   assert.equal(deepCrmSessionPerson(actor({ identity: 'no-epoch' }), { externalOrgId: ORG }), null)
   assert.equal(deepCrmSessionPerson(actor({}), { externalOrgId: null }), null)
 })

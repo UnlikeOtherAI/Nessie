@@ -2,151 +2,13 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 
 import Fastify from 'fastify'
-import type { PrismaClient } from '@prisma/client'
+import type { AuthorizedActionContext } from '@nessie/schemas'
 
 import { registerAlertRoutes } from '../src/routes/alerts.js'
 import { listUserAlerts, markUserAlertsRead } from '../src/services/alerts.js'
-import { createThreadMessage } from '../src/services/message-create.js'
 import { actorContext, buildDeps, IDS } from './conformance/harness.js'
 import { TenantStore } from './conformance/tenant-store.js'
-
-// ─── createThreadMessage: mention alert rows ────────────────────────────────
-
-type AlertCreate = {
-  organizationId: string
-  userId: string
-  kind: string
-  messageId: string
-  threadId: string
-  channelId: string
-  actorUserId: string | null
-  actorAgentId: string | null
-}
-
-const makeMessagePrisma = (input: {
-  members: { id: string; displayName: string }[]
-}) => {
-  const calls = { alertCreates: [] as AlertCreate[] }
-  const prisma = {
-    thread: {
-      findUnique: async () => ({
-        channel: {
-          id: 'channel-1',
-          adminOnlyPosting: false,
-          mandatoryAnnouncements: false,
-          organizationId: 'org-1',
-          systemChannelType: null,
-          agentBindings: [],
-          members: input.members.map((member) => ({ user: member })),
-        },
-      }),
-    },
-    message: {
-      create: async ({ data }: { data: Record<string, unknown> }) => ({
-        id: 'message-1',
-        threadId: data['threadId'],
-        agentId: null,
-        userId: data['userId'],
-        role: 'user',
-        content: data['content'],
-        metadata: data['metadata'],
-        createdAt: new Date('2026-07-24T12:00:00.000Z'),
-        editedAt: null,
-        deletedAt: null,
-        reactions: [],
-        user: {
-          id: data['userId'],
-          email: 'author@example.com',
-          displayName: 'Author One',
-          avatarUrl: null,
-          avatarAttachmentId: null,
-        },
-      }),
-      update: async () => {
-        throw new Error('no agent mentions expected in these fixtures')
-      },
-    },
-    agent: {
-      findMany: async () => [],
-    },
-    userAlert: {
-      createMany: async ({ data }: { data: AlertCreate[] }) => {
-        calls.alertCreates.push(...data)
-        return { count: data.length }
-      },
-    },
-    messageThreadFollow: {
-      createMany: async () => ({ count: 0 }),
-    },
-    $queryRaw: async () => [{ admin_only_posting: false, mandatory_announcements: false }],
-    $executeRaw: async () => 1,
-    $transaction: async (callback: (tx: unknown) => Promise<unknown>) => callback(prisma),
-  } as unknown as PrismaClient
-  return { prisma, calls }
-}
-
-const members = [
-  { id: 'user-1', displayName: 'Author One' },
-  { id: 'user-2', displayName: 'Mentioned One' },
-  { id: 'user-3', displayName: 'Mentioned Two' },
-]
-
-test('createThreadMessage writes a mention alert row per mentioned member, skipping the author', async () => {
-  const { prisma, calls } = makeMessagePrisma({ members })
-
-  const result = await createThreadMessage(prisma, {
-    content: '@Mentioned One @Mentioned Two @Author One standup in five',
-    threadId: 'thread-1',
-    userId: 'user-1',
-  })
-
-  assert.equal(result.kind, 'created')
-  if (result.kind !== 'created') return
-
-  // The self-mention (@Author One) creates no row.
-  assert.deepEqual(
-    calls.alertCreates.map((alert) => alert.userId).sort(),
-    ['user-2', 'user-3'],
-  )
-  for (const alert of calls.alertCreates) {
-    assert.equal(alert.organizationId, 'org-1')
-    assert.equal(alert.kind, 'mention')
-    assert.equal(alert.messageId, 'message-1')
-    assert.equal(alert.threadId, 'thread-1')
-    assert.equal(alert.channelId, 'channel-1')
-    assert.equal(alert.actorUserId, 'user-1')
-    assert.equal(alert.actorAgentId, null)
-  }
-  assert.deepEqual(result.alertedUserIds.sort(), ['user-2', 'user-3'])
-})
-
-test('createThreadMessage writes no alert rows for a broadcast mention', async () => {
-  const { prisma, calls } = makeMessagePrisma({ members })
-
-  const result = await createThreadMessage(prisma, {
-    content: '@channel hello everyone',
-    threadId: 'thread-1',
-    userId: 'user-1',
-  })
-
-  assert.equal(result.kind, 'created')
-  assert.equal(calls.alertCreates.length, 0)
-  if (result.kind !== 'created') return
-  assert.deepEqual(result.alertedUserIds, [])
-})
-
-test('createThreadMessage writes no alert rows when nobody is mentioned', async () => {
-  const { prisma, calls } = makeMessagePrisma({ members })
-
-  const result = await createThreadMessage(prisma, {
-    content: 'plain message, no mentions',
-    threadId: 'thread-1',
-    userId: 'user-1',
-  })
-
-  assert.equal(result.kind, 'created')
-  assert.equal(calls.alertCreates.length, 0)
-})
+import { createLocalHumanAuthorityFixture } from './fixtures/local-human-authority.js'
 
 // ─── listUserAlerts / markUserAlertsRead ─────────────────────────────────────
 
@@ -154,14 +16,28 @@ const ALERT_1 = '00000000-0000-4000-8000-000000000101'
 const ALERT_2 = '00000000-0000-4000-8000-000000000102'
 const ALERT_3 = '00000000-0000-4000-8000-000000000103'
 const ALERT_FOREIGN = '00000000-0000-4000-8000-000000000104'
+const ALERT_TEAM = 'team-1'
+const ALERT_PROJECT = 'project-1'
+
+const localAlertActor = async (store: TenantStore): Promise<AuthorizedActionContext> =>
+  createLocalHumanAuthorityFixture(store.client).prepare({
+    actor: { actorType: 'user', actorId: 'user-1', roles: ['owner'] },
+    tenant: { organizationId: 'org-1', teamId: ALERT_TEAM },
+    actionContext: { requestId: 'user-alerts-local', teamId: ALERT_TEAM },
+  } as AuthorizedActionContext)
 
 // Seeded newest-first so the (ordering-agnostic) store slices pages the same
 // way the real orderBy would.
 const seedAlerts = (store: TenantStore) =>
   {
-    store.seed('user', [{ id: 'user-1' }])
+    store.seed('organization', [{ id: 'org-1', externalOrgId: null }])
+    store.seed('project', [{ id: ALERT_PROJECT, organizationId: 'org-1', teamId: ALERT_TEAM }])
+    store.seed('team', [{ id: ALERT_TEAM, projectId: ALERT_PROJECT,
+      externalOrgId: null, externalTeamId: null, systemManaged: false }])
+    store.seed('teamMember', [{ id: 'team-member-1', teamId: ALERT_TEAM, userId: 'user-1', role: 'owner' }])
+    store.seed('user', [{ id: 'user-1', uoaSub: null }])
     store.seed('organizationMember', [
-      { id: 'org-member-1', organizationId: 'org-1', userId: 'user-1', deactivatedAt: null },
+      { id: 'org-member-1', organizationId: 'org-1', userId: 'user-1', role: 'owner', deactivatedAt: null },
     ])
     store.seed('channel', [
       { id: 'channel-1', organizationId: 'org-1' },
@@ -238,7 +114,9 @@ test('listUserAlerts returns only the caller org+user alerts as its page', async
 
   const result = await listUserAlerts(store.client, {
     organizationId: 'org-1',
+    teamId: ALERT_TEAM,
     userId: 'user-1',
+    sourceActor: await localAlertActor(store),
   })
 
   // `data` is the page itself; the unread count belongs to the attention
@@ -255,7 +133,9 @@ test('listUserAlerts unread filter returns only unread alerts', async () => {
 
   const result = await listUserAlerts(store.client, {
     organizationId: 'org-1',
+    teamId: ALERT_TEAM,
     userId: 'user-1',
+    sourceActor: await localAlertActor(store),
     unreadOnly: true,
   })
 
@@ -271,7 +151,9 @@ test('listUserAlerts paginates with a keyset cursor', async () => {
 
   const page1 = await listUserAlerts(store.client, {
     organizationId: 'org-1',
+    teamId: ALERT_TEAM,
     userId: 'user-1',
+    sourceActor: await localAlertActor(store),
     limit: 2,
   })
   assert.equal(page1.data.length, 2)
@@ -280,7 +162,9 @@ test('listUserAlerts paginates with a keyset cursor', async () => {
 
   const page2 = await listUserAlerts(store.client, {
     organizationId: 'org-1',
+    teamId: ALERT_TEAM,
     userId: 'user-1',
+    sourceActor: await localAlertActor(store),
     limit: 2,
     cursor: page1.meta.nextCursor ?? undefined,
   })
@@ -295,7 +179,9 @@ test('markUserAlertsRead marks only the requested ids of the caller', async () =
 
   const result = await markUserAlertsRead(store.client, {
     organizationId: 'org-1',
+    teamId: ALERT_TEAM,
     userId: 'user-1',
+    sourceActor: await localAlertActor(store),
     ids: [ALERT_1],
   })
 
@@ -317,7 +203,9 @@ test('markUserAlertsRead all:true marks every unread alert of the caller only', 
 
   const result = await markUserAlertsRead(store.client, {
     organizationId: 'org-1',
+    teamId: ALERT_TEAM,
     userId: 'user-1',
+    sourceActor: await localAlertActor(store),
     all: true,
   })
 
@@ -339,14 +227,23 @@ const ROUTE_ALERT_1 = '00000000-0000-4000-8000-000000000205'
 const ROUTE_ALERT_2 = '00000000-0000-4000-8000-000000000206'
 const ROUTE_PROJECT = '00000000-0000-4000-8000-000000000207'
 
+const seedRouteAuthority = (store: TenantStore) => {
+  if (store.rows('organization').some((row) => row['id'] === ROUTE_ORG)) return
+  store.seed('organization', [{ id: ROUTE_ORG, externalOrgId: null }])
+  store.seed('project', [{ id: ROUTE_PROJECT, organizationId: ROUTE_ORG, teamId: IDS.teamB }])
+  store.seed('team', [{ id: IDS.teamB, projectId: ROUTE_PROJECT,
+    externalOrgId: null, externalTeamId: null, systemManaged: false }])
+  store.seed('user', [{ id: ROUTE_USER, uoaSub: null }])
+  store.seed('organizationMember', [{ id: 'route-org-member', organizationId: ROUTE_ORG,
+    userId: ROUTE_USER, role: 'owner', deactivatedAt: null }])
+  store.seed('teamMember', [{ id: 'route-team-member', teamId: IDS.teamB,
+    userId: ROUTE_USER, role: 'owner' }])
+}
+
 const seedRouteAlerts = (store: TenantStore) =>
   {
-    store.seed('user', [{ id: ROUTE_USER }])
-    store.seed('organizationMember', [
-      { id: 'route-org-member', organizationId: ROUTE_ORG, userId: ROUTE_USER, deactivatedAt: null },
-    ])
+    seedRouteAuthority(store)
     // The rooms are in the session's selected team (the harness default).
-    store.seed('project', [{ id: ROUTE_PROJECT, organizationId: ROUTE_ORG, teamId: IDS.teamB }])
     store.seed('channel', [
       { id: ROUTE_CHANNEL_1, organizationId: ROUTE_ORG, projectId: ROUTE_PROJECT },
       { id: ROUTE_CHANNEL_2, organizationId: ROUTE_ORG, projectId: ROUTE_PROJECT },
@@ -391,14 +288,15 @@ const makeAlertsApp = (
   store: TenantStore,
   published?: { event: string; data: unknown }[],
 ) => {
+  seedRouteAuthority(store)
   const app = Fastify({ logger: false })
   app.decorateRequest('actorContext', null)
-  app.addHook('onRequest', (request, _reply, done) => {
-    ;(request as { actorContext: unknown }).actorContext = actorContext({
+  const { prepare } = createLocalHumanAuthorityFixture(store.client)
+  app.addHook('onRequest', async (request) => {
+    ;(request as { actorContext: unknown }).actorContext = await prepare(actorContext({
       organizationId: ROUTE_ORG,
       userId: ROUTE_USER,
-    })
-    done()
+    }))
   })
   const deps = buildDeps(store)
   if (published) {

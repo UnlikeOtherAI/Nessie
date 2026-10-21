@@ -17,6 +17,7 @@ import { RateLimiter } from '../src/services/rate-limit.js'
 
 const ORGANIZATION_ID = '55555555-5555-4555-8555-555555555551'
 const USER_ID = '55555555-5555-4555-8555-555555555552'
+const TEAM_ID = '55555555-5555-4555-8555-555555555555'
 const INSTANCE_ID = '55555555-5555-4555-8555-555555555553'
 const CATALOG_ENTRY_ID = '55555555-5555-4555-8555-555555555554'
 const SECRET = 'sk-live-do-not-log-this'
@@ -24,7 +25,7 @@ const SECRET = 'sk-live-do-not-log-this'
 const actorContext: AuthorizedActionContext = {
   actor: { actorId: USER_ID, actorType: 'user', roles: ['owner'] },
   actionContext: { requestId: 'credential-audit-test' },
-  tenant: { organizationId: ORGANIZATION_ID },
+  tenant: { organizationId: ORGANIZATION_ID, teamId: TEAM_ID },
 } as AuthorizedActionContext
 
 type AuditRow = {
@@ -58,6 +59,15 @@ const makeApp = () => {
     },
   }
   const prisma = {
+    organization: { findUnique: async () => ({ externalOrgId: null }) },
+    organizationMember: { findUnique: async () => ({ role: 'owner', deactivatedAt: null }) },
+    user: { findUnique: async () => ({ uoaSub: null }) },
+    teamMember: { findMany: async () => [{ teamId: TEAM_ID }] },
+    channelMember: { findMany: async () => [] },
+    projectMember: { findMany: async () => [] },
+    team: { findMany: async () => [{ id: TEAM_ID }] },
+    project: { findMany: async () => [] },
+    channel: { findMany: async () => [] },
     $transaction: async <T>(callback: (tx: typeof auditTx) => Promise<T>) => callback(auditTx),
     mcpServerInstance: {
       findFirst: async (args: { where: { catalogEntry?: unknown } }) =>

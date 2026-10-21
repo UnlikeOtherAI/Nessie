@@ -5,7 +5,7 @@ import { resolveRunTriggerDelivery, resumeSuspendedRun } from '@nessie/team-admi
 import type { RunAutoContinuationJobPayload, RunExecuteJobPayload } from '@nessie/schemas'
 
 import { startAutoContinuation } from '../../src/run/execute/continuation.js'
-import { runDatabaseTest } from './support.js'
+import { admitLocalActor, runDatabaseTest } from './support.js'
 
 for (const scope of ['private', 'team'] as const) for (const resume of ['approval', 'auto'] as const) {
   runDatabaseTest(`${scope} mail ${resume} continuation retains exact delivery and captured owner/team`, async t => {
@@ -22,6 +22,9 @@ for (const scope of ['private', 'team'] as const) for (const resume of ['approva
     })
     const project = await prisma.project.create({ data: { organizationId: organization.id, name: 'Mail' } })
     const team = await prisma.team.create({ data: { projectId: project.id, name: 'Mail' } })
+    await prisma.organizationMember.create({ data: { organizationId: organization.id,
+      userId: user.id, role: 'member' } })
+    await prisma.teamMember.create({ data: { teamId: team.id, userId: user.id } })
     const agent = await prisma.agent.create({ data: { organizationId: organization.id,
       ...(scope === 'private'
         ? { agentKind: 'personal_assistant', systemManaged: true,
@@ -46,9 +49,9 @@ for (const scope of ['private', 'team'] as const) for (const resume of ['approva
       triggerId: trigger.id, triggerDeliveryId: receipt.id, status: resume === 'approval' ? 'waiting_approval' : 'completed' } })
     const checkpoint = await prisma.runCheckpoint.create({ data: { organizationId: organization.id,
       runId: source.id, agentId: agent.id, threadId: thread.id, reason: 'approval', note: 'Continue exact mail work' } })
-    const actorContext = { actor: { actorId: user.id, actorType: 'user' as const },
+    const actorContext = await admitLocalActor(prisma, { actor: { actorId: user.id, actorType: 'user' as const },
       tenant: { organizationId: organization.id, teamId: team.id },
-      actionContext: { requestId: randomUUID(), effectiveUserId: user.id, purpose: 'comms.sync' } }
+      actionContext: { requestId: randomUUID(), effectiveUserId: user.id, purpose: 'comms.sync' } })
     let continuedId: string | null
     if (resume === 'approval') {
       const result = await prisma.$transaction(tx => resumeSuspendedRun(tx, {

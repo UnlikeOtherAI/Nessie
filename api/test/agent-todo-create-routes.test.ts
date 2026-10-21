@@ -95,9 +95,12 @@ const makeApp = (role: 'member' | 'owner' | 'admin') => {
     },
     knowledgeSpaceMember: { findMany: async () => [] },
     organization: { findUnique: async () => ({ externalOrgId: null }) },
+    user: { findUnique: async () => ({ uoaSub: null }) },
+    team: { findFirst: async () => ({ externalOrgId: null, externalTeamId: null,
+      systemManaged: false }), findMany: async () => [{ id: teamId }] },
     project: { findFirst: async () => ({ id: projectId }), findMany: async () => [{ id: projectId }] },
     projectMember: { findMany: async () => [{ projectId }] },
-    teamMember: { findMany: async () => [] },
+    teamMember: { findMany: async () => [{ teamId }], findUnique: async () => ({ id: 'local-team-seat' }) },
     attachment: {
       findUnique: async ({ where }: { where: { id: string } }) =>
         where.id === avatarAttachmentId
@@ -115,6 +118,7 @@ const makeApp = (role: 'member' | 'owner' | 'admin') => {
       findFirst: async () => null,
     },
     organizationMember: {
+      findUnique: async () => ({ role, deactivatedAt: null }),
       findFirst: async ({ where }: { where: { organizationId: string; userId: string } }) =>
         where.organizationId === organizationId && where.userId === userId
           ? { id: '00000000-0000-4000-8000-000000000099' }

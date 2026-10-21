@@ -11,15 +11,16 @@ file is the rule**.
   lifecycle come from UOA live on every read. There is deliberately **no human
   reporting edge**: UOA's roster carries no manager field, and an edge that
   decided authority would be the second org hierarchy the SSO invariant forbids
-  whatever table it sat in. Tenancy is enforced in the database — a composite FK
-  `(organization_id, owner_user_id) → organization_members`, because
-  `spawn_subtask` writes agents outside the `createAgentRecord` chokepoint, with
-  `ON DELETE NO ACTION` since on a composite key `SET NULL` blanks *every*
-  referencing column including `organization_id`; a CHECK keeps ownership off
-  system-managed and org-less agents (the PA is one org-singleton row serving
-  everyone). The FK proves the membership row *exists*, never that it is live:
-  deactivated rows are retained deliberately, so **every read re-derives
-  `deactivatedAt: null`**. One predicate, `buildVisibleAgentWhere`, is shared by
+  whatever table it sat in. Tenancy is enforced at the admission boundary for
+  UOA-bound organisations: the owner is a stable principal, and the selected
+  team's current UOA membership is checked without persisting a local copy.
+  Local organisations retain a database guard requiring an owner membership
+  row in the same organisation, including writes outside `createAgentRecord`
+  such as `spawn_subtask`; removing that row while an agent refers to it is
+  refused. A CHECK keeps ownership off system-managed and org-less agents (the
+  PA is one org-singleton row serving everyone). Local deactivated rows are
+  retained, so **every read re-derives `deactivatedAt: null`**. One predicate,
+  `buildVisibleAgentWhere`, is shared by
   `listAgentsForUser`, `isAgentVisibleToUser`, and every access rule that derives
   a human audience from an agent, so list, detail, and derived access cannot
   disagree. It takes the selected team as a required `teamId` and checks it
