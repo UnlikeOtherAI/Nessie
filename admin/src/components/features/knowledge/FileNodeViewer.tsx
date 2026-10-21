@@ -28,6 +28,8 @@ export { isSpreadsheetSourceFilename }
 
 type FileNodeViewerProps = {
   canWrite: boolean
+  screen?: boolean
+  hideNavigation?: boolean
   page: KnowledgePageRecord
   // On a phone the team owns the doorway through the local-back
   // registry and passes no onBack; wider layouts keep the pane's own Back.
@@ -47,7 +49,9 @@ type FileNodeViewerProps = {
 
 export const FileNodeViewer = ({
   canWrite,
+  hideNavigation = false,
   page,
+  screen = false,
   onBack,
   onOpenAsSpreadsheet,
   onOpenHistory,
@@ -198,7 +202,9 @@ export const FileNodeViewer = ({
     <KnowledgePane
       bottomActionLabel={t('fileActions')}
       bottomActions={detailActions}
+      hideNavigation={hideNavigation}
       onBack={onBack}
+      screen={screen}
       title={page.title}
     >
       <>

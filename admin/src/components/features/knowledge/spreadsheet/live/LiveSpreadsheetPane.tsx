@@ -40,6 +40,8 @@ type LiveSpreadsheetPaneProps = {
    * authority: see `mayWrite` below.
    */
   canWrite: boolean
+  screen?: boolean
+  hideNavigation?: boolean
   onBack?: () => void
   page: KnowledgePageRecord
 }
@@ -61,7 +63,7 @@ const useOverlayLayer = (host: HTMLElement | null): HTMLDivElement | null => {
   return layer
 }
 
-export const LiveSpreadsheetPane = ({ canWrite, onBack, page }: LiveSpreadsheetPaneProps) => {
+export const LiveSpreadsheetPane = ({ canWrite, hideNavigation, onBack, page, screen }: LiveSpreadsheetPaneProps) => {
   // Whether this viewer may write *this page* — the server's own verdict, from
   // the bootstrap it already fetched (same query key, so no second request).
   // A space-membership check is the wrong question once a page can be shared
@@ -155,6 +157,7 @@ export const LiveSpreadsheetPane = ({ canWrite, onBack, page }: LiveSpreadsheetP
       <div className="relative min-h-0 flex-1">
       <SpreadsheetPane
         canWrite={mayWrite}
+        hideNavigation={hideNavigation}
         engineMigrating={live.engineMigrating}
         liveStatus={live.liveStatus}
         onBack={onBack}
@@ -162,6 +165,7 @@ export const LiveSpreadsheetPane = ({ canWrite, onBack, page }: LiveSpreadsheetP
         onPresence={onPresence}
         onSession={onSession}
         page={page}
+        screen={screen}
         peers={live.peers}
         versionNotice={live.versionNotice}
       />

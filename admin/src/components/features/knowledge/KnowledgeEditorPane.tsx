@@ -5,7 +5,12 @@ import { useKnowledge } from './KnowledgeProvider'
 import { PageEditor } from './PageEditor'
 
 /** Shared editor consumer for the Documents workspace and its standalone window. */
-export const KnowledgeEditorPane = ({ onBack, spaceName }: { onBack?: () => void; spaceName: string }) => {
+export const KnowledgeEditorPane = ({ hideNavigation = false, onBack, screen = false, spaceName }: {
+  hideNavigation?: boolean
+  onBack?: () => void
+  screen?: boolean
+  spaceName: string
+}) => {
   const { t } = useTranslation('knowledgeContent')
   const { closeEditor, editor, pages, savePage, savePending, selectedSpaceId } = useKnowledge()
   const pageQuery = useKnowledgePage(editor?.mode === 'edit' ? editor.page.id : undefined)
@@ -28,6 +33,7 @@ export const KnowledgeEditorPane = ({ onBack, spaceName }: { onBack?: () => void
           {() => (
             <PageEditor
               autosave
+              hideNavigation={hideNavigation}
               key={editor.page.id}
               mode="edit"
               onBack={onBack}
@@ -36,12 +42,14 @@ export const KnowledgeEditorPane = ({ onBack, spaceName }: { onBack?: () => void
               page={pageQuery.data?.id === editor.page.id ? pageQuery.data : null}
               pages={pages}
               pending={savePending}
+              screen={screen}
               spaceName={spaceName}
             />
           )}
         </QueryState>
       ) : (
         <PageEditor
+          hideNavigation={hideNavigation}
           initialTitle={editor.initialTitle}
           mode="create"
           onBack={onBack}
@@ -50,6 +58,7 @@ export const KnowledgeEditorPane = ({ onBack, spaceName }: { onBack?: () => void
           pages={pages}
           parentPageId={editor.parentPageId}
           pending={savePending}
+          screen={screen}
           spaceId={selectedSpaceId}
           spaceName={spaceName}
         />

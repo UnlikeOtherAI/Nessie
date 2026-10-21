@@ -57,6 +57,48 @@ try {
     }
     assert.equal(await page.evaluate(() => window.siteAgentEditorFixture.retirements()), retired,
       'Draft updates must not replace stable editor registrations')
+    await page.screenshot({ path: resolve(evidence, `document-before-markdown-${width}.png`), fullPage: true })
+    const codeBlockText = [
+      'export const approved = true',
+      'const checklistLiteral = "- [ ] remains code";',
+      'const htmlLiteral = "<script>literal</script>";',
+    ].join('\n')
+    const markdownBody = [
+      '- [ ] Check the approval path',
+      '- [x] Keep the receipt',
+      '',
+      '```javascript',
+      ...codeBlockText.split('\n'),
+      '```',
+      '',
+      '    - [ ] remains indented code',
+      '',
+      '<script>literal</script>',
+    ].join('\n')
+    const structured = await page.evaluate(async (value) => {
+      const tools = window.siteAgentEditorFixture.tools
+      const snapshot = await tools.inspect()
+      const field = snapshot.value.controls.find(({ name }) => name === 'Document body')
+      if (!field) throw new Error('Missing editable document body')
+      return tools.execute('page_fill', { fields: [{ ref: field.ref, value }] })
+    }, markdownBody)
+    assert.equal(structured.status, 'dispatched', JSON.stringify(structured))
+    await page.waitForFunction(() => {
+      const body = document.querySelector('[aria-label="Document state"]').value
+      return body.includes('<ul>') && body.includes('☐ Check the approval path')
+        && body.includes('☑ Keep the receipt') && body.includes('<pre><code')
+        && body.includes('export const approved = true') && body.includes('- [ ] remains code')
+        && body.includes('- [ ] remains indented code') && body.includes('&lt;script&gt;literal&lt;/script&gt;')
+        && !body.includes('```javascript') && !body.includes('<script>')
+    })
+    const structuredBody = await page.getByLabel('Document state', { exact: true }).inputValue()
+    assert.ok(!structuredBody.includes('<script>'), 'Markdown input stays in the editor schema, never raw HTML')
+    const editorCodeText = await page.locator('.kb-editor pre > code').first().textContent()
+    assert.equal(editorCodeText, codeBlockText, 'live Tiptap code node keeps exact Markdown token text')
+    const savedCodeText = await page.evaluate((html) => new DOMParser()
+      .parseFromString(html, 'text/html').querySelector('pre > code')?.textContent ?? null, structuredBody)
+    assert.equal(savedCodeText, codeBlockText, 'saved fenced code keeps exact bytes and line breaks')
+    await page.screenshot({ path: resolve(evidence, `document-markdown-structured-${width}.png`), fullPage: true })
     const filled = await page.evaluate(() => window.siteAgentEditorFixture.tools.inspect())
     assert.ok(!JSON.stringify(filled).includes('Prepared channel draft.'), 'Current draft values remain private after edits')
     await page.screenshot({ path: resolve(evidence, `editor-owners-${width}.png`), fullPage: true })

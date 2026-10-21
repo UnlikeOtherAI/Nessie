@@ -15,6 +15,8 @@ import { useKnowledgePage } from '../facades/knowledge/hooks'
 import { isDesktopApp } from '../lib/desktop'
 import { useAuthSession } from '../providers/AuthSessionProvider'
 import { ToastProvider } from '../providers/ToastProvider'
+import { SiteAgentHostProvider } from '../providers/SiteAgentHostProvider'
+import { SiteAgentGlobalRail } from '../components/shared/SiteAgentGlobalRail'
 
 /**
  * One document, in a window of its own.
@@ -25,11 +27,11 @@ import { ToastProvider } from '../providers/ToastProvider'
  * shell-only: it is an ordinary admin route, so the same URL opens in a
  * browser tab, which is where it is verified.
  *
- * There is no sidebar, no rail and no tab bar — a window holding one document
- * has nowhere else to go. What it does keep is the *same* pane the work
- * surface uses, so the document's attachments, versions, comments and editor
- * doorways are the ones the reader already knows, rather than a second
- * rendering of a document that would drift from the first.
+ * There is no navigation sidebar or tab bar — a window holding one document
+ * has nowhere else to go. It keeps the shared Help doorway and the *same*
+ * pane the work surface uses, so the document's attachments, versions,
+ * comments and editor doorways are the ones the reader already knows, rather
+ * than a second rendering of a document that would drift from the first.
  */
 
 const DocumentWindowView = ({ pageId }: { pageId: string }) => {
@@ -96,7 +98,7 @@ const DocumentWindowView = ({ pageId }: { pageId: string }) => {
           priority={LOCAL_BACK_PRIORITY.knowledgeEditor}
           swipeable={false}
         >
-          <KnowledgeEditorPane onBack={closeEditor} spaceName={selectedSpace.name} />
+          <KnowledgeEditorPane hideNavigation onBack={closeEditor} screen spaceName={selectedSpace.name} />
         </NestedStage>
       ) : (
       <QueryState
@@ -123,8 +125,10 @@ const DocumentWindowView = ({ pageId }: { pageId: string }) => {
               breadcrumbPages={knowledgePageAncestors(current, pageById)}
               canWrite={selectedSpace?.canWrite ?? false}
               fullPage={fullPage}
+              hideNavigation
               page={current}
               selectedSpaceId={selectedSpaceId}
+              screen
               spaceName={selectedSpace?.name ?? t('documents')}
             />
           ) : null
@@ -162,9 +166,13 @@ export const DocumentWindowPage = () => {
   return (
     <TeamQueryProvider key={context.generation}>
     <ToastProvider>
-      <KnowledgeProvider key={context.generation} spaceId={spaceId}>
-        <DocumentWindowView pageId={pageId} />
-      </KnowledgeProvider>
+      <SiteAgentHostProvider>
+        <SiteAgentGlobalRail>
+          <KnowledgeProvider key={context.generation} spaceId={spaceId}>
+            <DocumentWindowView pageId={pageId} />
+          </KnowledgeProvider>
+        </SiteAgentGlobalRail>
+      </SiteAgentHostProvider>
     </ToastProvider>
     </TeamQueryProvider>
   )

@@ -1,5 +1,6 @@
 import { ApiClientError, ApiClientProvider, type ApiClient } from '@nessie/client-core'
 import { KnowledgePageSummarySchema } from '@nessie/schemas'
+import { createPageTools } from '@nessie/site-agent-browser'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { createRoot } from 'react-dom/client'
 import { createMemoryRouter, RouterProvider, useLocation } from 'react-router-dom'
@@ -14,6 +15,7 @@ import { whenStackSettled } from '../../src/navigation/transition-state'
 import { initializeLocalization } from '../../src/i18n/i18n'
 import type { KnowledgePageRecord, KnowledgeSpaceRecord, SavePageInput } from '../../src/facades/knowledge/hooks'
 import { pageCreationContentHash } from '../../src/facades/knowledge/page-creation-recovery-state'
+import { siteAgentPageRoots } from '../../src/lib/site-agent-page'
 import { activateTeamContent, readTeamContentContext } from '../../src/lib/team-content-context'
 import '../../src/styles.css'
 
@@ -38,6 +40,7 @@ const receipts = new Map<string, { page: KnowledgePageRecord; creation: {
   createdRevision: number; createdVersionId: string | null
 } }>()
 const writes: { path: string; body: unknown }[] = []
+type FixturePagePatch = Partial<SavePageInput> & { version?: boolean }
 const unexpected = (path: string): never => { throw new Error(`Unexpected fixture request: ${path}`) }
 const get = async (path: string) => {
   reads.push(path)
@@ -100,18 +103,40 @@ const client = {
       pages.push(page)
       receipts.set(key, { page, creation: {
         key, contentHash: await pageCreationContentHash(body), parentPageId: page.parentPageId,
-        createdRevision: page.revision, createdVersionId: page.latestVersion.id,
+        createdRevision: page.revision ?? 0, createdVersionId: page.latestVersion?.id ?? null,
       } })
       return page
     }
     if (path === '/api/alerts/clear') return { count: 0 }
     return unexpected(path)
   },
-  delete: unexpected, patch: unexpected, put: unexpected,
+  patch: async (path: string, body: FixturePagePatch) => {
+    writes.push({ path, body })
+    const page = pages.find(item => path === `/api/knowledge-base/pages/${item.id}`)
+    if (!page) return unexpected(path)
+    const latestVersion = page.latestVersion
+    const updated = {
+      ...page,
+      ...body,
+      revision: (page.revision ?? 0) + 1,
+      latestVersion: latestVersion ? {
+        ...latestVersion,
+        body: body.body ?? latestVersion.body,
+        versionNumber: body.version ? latestVersion.versionNumber + 1 : latestVersion.versionNumber,
+      } : null,
+    } as KnowledgePageRecord
+    pages[pages.indexOf(page)] = updated
+    return updated
+  },
+  delete: unexpected, put: unexpected,
 } as unknown as ApiClient
 activateTeamContent({ apiOrigin: location.origin, userId: 'fixture-user', organizationId: projectId, teamId: projectId })
+let pageEpoch = crypto.randomUUID()
+const pageTools = createPageTools({ document, epoch: () => pageEpoch,
+  roots: () => siteAgentPageRoots(document), showHelp: () => false, back: () => undefined })
 Object.assign(window, { __projectDocsFixture: {
-  writes, reads, pages, spaceId, projectId, settled: whenStackSettled,
+  writes, reads, pages, spaceId, projectId, pageTools, inventoryRoots: () => siteAgentPageRoots(document),
+  settled: whenStackSettled,
   contentAdmitted: readTeamContentContext().key !== null,
   releaseEnsure: () => releaseEnsure?.(),
 } })
