@@ -3,7 +3,7 @@ import type { PhoneCall, PhoneCallTransfer, PrismaClient } from '@prisma/client'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 import { BILLING_VOICE_PATHS } from '@unlikeotherai/billing-statement-protocol'
 import { z } from 'zod'
-import { domesticVoiceDialingReady, smsDestinationCountry, SmsDomainError,
+import { assertExternalPhoneDestination, domesticVoiceDialingReady, smsDestinationCountry, SmsDomainError,
   twilioControlVoiceCall, twilioReadVoiceCall, type CommsSmsRuntime } from '@nessie/team-admin'
 import { createUoaBillingClient, createUoaBillingSubjectBody } from '../../uoa-billing-client.js'
 import { phoneBillingGrant, PhoneBillingOperation } from './phone-paid-admission.js'
@@ -32,6 +32,7 @@ export const checkPhoneTransferBinding = async (prisma: PrismaClient, sms: Comms
     || call.status !== 'in-progress' || call.endedAt || !call.streamClaimedAt
     || call.accountSid !== sms.provider.config.accountSid) throw new SmsDomainError('VOICE_CALL_NOT_CONNECTED', 409)
   const live = await phoneBillingGrant(prisma, call)
+  await assertExternalPhoneDestination(prisma, to)
   if (await smsDestinationCountry(sms.provider, to) !== live.allocation.number.country) {
     throw new SmsDomainError('VOICE_DOMESTIC_ONLY', 400)
   }

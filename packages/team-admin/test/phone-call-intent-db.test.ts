@@ -15,6 +15,7 @@ test('outbound voice intent requires the current team binding and one paid reser
   withSmsNumber(async (f) => {
     const agent = await f.prisma.agent.create({ data: { name: 'Call agent',
       organizationId: f.organizationId, teamId: f.teams[0]!.id, visibility: 'team' } })
+    let managedNumberId: string | null = null
     try {
       await allocateSmsNumber(f.deps, f.actor, { numberId: f.number.id, revision: 0,
         teamId: f.teams[0]!.id, name: 'Calls', description: '' })
@@ -47,6 +48,9 @@ test('outbound voice intent requires the current team binding and one paid reser
         high_risk_tollfraud_numbers_enabled: false }))
       const lookupProvider = { config: f.deps.provider.config, fetchImpl: lookup }
       const claim = (raw: typeof input) => claimOutboundPhoneCall(f.prisma, lookupProvider, raw)
+      await assert.rejects(claim({ ...input, destination: f.number.number }),
+        (error: unknown) => error instanceof SmsDomainError
+          && error.code === 'VOICE_AGENT_DESTINATION_BLOCKED')
       const first = await claim(input)
       assert.equal(first.agentId, agent.id)
       assert.equal(first.allocationId, allocation.id)
@@ -136,6 +140,23 @@ test('outbound voice intent requires the current team binding and one paid reser
         callId: blockedGeoIntent.id })).state, 'unavailable')
       assert.equal(placed, beforeDomesticCheck)
       geoReady = true
+      const laterIntent = await claim({ ...input, idempotencyKey: randomUUID(),
+        billingReservationId: randomUUID(), destination: '+447700900777' })
+      const managed = await f.prisma.smsNumber.create({ data: {
+        organizationId: f.organizationId, businessId: f.number.businessId,
+        applicationId: f.number.applicationId, accountSid: f.number.accountSid,
+        providerSid: `PN${randomUUID().replaceAll('-', '')}`, number: laterIntent.toNumber,
+        country: 'GB', name: 'Another team line', status: 'active',
+      } })
+      managedNumberId = managed.id
+      assert.equal((await dispatchOutboundPhoneCall({ ...dispatchInput,
+        callId: laterIntent.id })).state, 'unavailable')
+      assert.equal(placed, beforeDomesticCheck)
+      assert.equal((await f.prisma.phoneCall.findUniqueOrThrow({ where: { id: laterIntent.id } }))
+        .dispatchState, 'pending')
+      await f.prisma.smsNumber.update({ where: { id: managed.id }, data: { status: 'released' } })
+      await claim({ ...input, idempotencyKey: randomUUID(),
+        billingReservationId: randomUUID(), destination: laterIntent.toNumber })
       await f.prisma.smsNumber.update({ where: { id: f.number.id }, data: { voiceAllowed: false } })
       await assert.rejects(claim({ ...input, idempotencyKey: randomUUID(),
         billingReservationId: randomUUID() }),
@@ -148,6 +169,7 @@ test('outbound voice intent requires the current team binding and one paid reser
       (error: unknown) => error instanceof SmsDomainError && error.code === 'VOICE_CALL_UNAVAILABLE')
     } finally {
       await f.prisma.phoneCall.deleteMany({ where: { organizationId: f.organizationId } })
+      if (managedNumberId) await f.prisma.smsNumber.delete({ where: { id: managedNumberId } })
       await f.prisma.phoneVoiceBinding.deleteMany({ where: { agentId: agent.id } })
       await f.prisma.agent.delete({ where: { id: agent.id } })
     }
