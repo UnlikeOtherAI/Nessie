@@ -1,5 +1,5 @@
-const ACTION_ROLES = new Set(['button', 'link', 'tab', 'menuitem', 'menuitemcheckbox', 'menuitemradio'])
-const SAFE_SKIP_PREFIXES = ['/channels', '/comms', '/mail', '/threads', '/unread-messages', '/feedback']
+export const ACTION_ROLES = new Set(['button', 'link', 'tab', 'menuitem', 'menuitemcheckbox', 'menuitemradio',
+  'checkbox', 'radio', 'switch', 'option'])
 const UUID = /^[\da-f]{8}-[\da-f]{4}-[\da-f]{4}-[\da-f]{4}-[\da-f]{12}$/i
 
 export const readRouteTemplates = (source) => {
@@ -10,7 +10,9 @@ export const readRouteTemplates = (source) => {
 
 const escapeRegex = (value) => value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
 export const routeTemplateForPath = (pathname, templates) => {
-  for (const template of templates) {
+  const specificity = (template) => template.split('/').reduce((score, segment) => score
+    + (segment === '*' ? 0 : segment.startsWith(':') ? 1 : 2), 0)
+  for (const template of [...templates].sort((left, right) => specificity(right) - specificity(left))) {
     const pattern = template.split('/').map((segment) => segment === '*' ? '.+'
       : segment.startsWith(':') ? '[^/]+' : escapeRegex(segment)).join('/')
     if (new RegExp(`^${pattern}/?$`).test(pathname)) return template
@@ -18,9 +20,22 @@ export const routeTemplateForPath = (pathname, templates) => {
   return null
 }
 
-export const isButtonCensusRouteAllowed = (template) => Boolean(template && template !== '/'
-  && template.startsWith('/') && !SAFE_SKIP_PREFIXES.some((prefix) =>
-    template === prefix || template.startsWith(`${prefix}/`)))
+export const routeSkipReason = (template) => {
+  if (!template || !template.startsWith('/')) return 'unsupported'
+  if (template === '/') return 'public_root'
+  if (/^\/(?:admin\/personal\/security|settings\/security)(?:$|\/programs\/)/.test(template)
+    || /^\/admin\/security(?:$|\/programs\/)/.test(template)) return 'security_controls'
+  if (/^\/admin\/advanced\/(?:debug|push)(?:\/|$)/.test(template)) return 'security_diagnostics'
+  if (/^\/(?:admin\/personal\/google|settings\/google)(?:\/|$)/.test(template)
+    || /^\/comms\/accounts(?:\/|$)/.test(template)
+    || /\/compose$/.test(template)) return 'credential_or_compose_flow'
+  return null
+}
+
+export const isButtonCensusRouteAllowed = (template) => routeSkipReason(template) === null
+export const isActionElement = (tagName, role, hasHref = false) => tagName.toLowerCase() === 'button'
+  || ACTION_ROLES.has(role) || (tagName.toLowerCase() === 'a' && hasHref)
+  || ['summary', 'input'].includes(tagName.toLowerCase())
 
 /** Read-only census allowlist: standard auth redemption, app heartbeats and the current-page receipt only. */
 export const classifyButtonCensusRequest = (method, pathname, installationPublicId, requestOrigin, expectedOrigin) => {
@@ -37,7 +52,8 @@ export const classifyButtonCensusRequest = (method, pathname, installationPublic
 }
 
 /** Independent, in-memory browser inventory of enabled visible actions in the foremost page root. */
-export const collectVisibleActionInventory = (page) => page.evaluate(() => {
+export const collectVisibleActionInventory = (page) => page.evaluate((actionRoles) => {
+  const actionRoleSet = new Set(actionRoles)
   const visible = (element) => {
     if (!(element instanceof HTMLElement) || element.closest(
       '[hidden], [inert], [aria-hidden="true"], [data-nessie-site-agent-ignore], [data-nessie-assistant-panel], [data-nessie-private]')) return false
@@ -88,10 +104,14 @@ export const collectVisibleActionInventory = (page) => page.evaluate(() => {
     if (element instanceof HTMLInputElement && ['button', 'submit', 'reset'].includes(element.type)) return element.value.trim()
     return text(element) || element.getAttribute('title')?.trim() || ''
   }
-  const selector = 'button, a[href], input[type="button"], input[type="submit"], input[type="reset"],'
-    + '[role="tab"], [role="menuitem"], [role="menuitemcheckbox"], [role="menuitemradio"]'
+  const selector = 'button, a[href], input[type="button"], input[type="submit"], input[type="reset"], summary,'
+    + ' [role="button"], [role="link"], [role="tab"], [role="menuitem"], [role="menuitemcheckbox"],'
+    + ' [role="menuitemradio"], [role="checkbox"], [role="radio"], [role="switch"], [role="option"]'
   const candidates = [...root.querySelectorAll(selector)].filter((element) => visible(element)
-    && ACTION_ROLES.has(roleOf(element)))
+    && (element instanceof HTMLButtonElement || actionRoleSet.has(roleOf(element))
+      || (element instanceof HTMLAnchorElement && element.hasAttribute('href'))
+      || element instanceof HTMLInputElement && ['button', 'submit', 'reset'].includes(element.type)
+      || element.tagName === 'SUMMARY'))
   const enabled = (element) => !(element.matches(':disabled') || element.getAttribute('aria-disabled') === 'true')
   const controls = candidates.filter(enabled).map((element) => ({ role: roleOf(element), name: nameOf(element), operations: ['click'],
     menuTrigger: element.getAttribute('aria-haspopup') === 'menu', onscreen: inViewport(element) }))
@@ -108,7 +128,7 @@ export const collectVisibleActionInventory = (page) => page.evaluate(() => {
   return { controls, unnamed: controls.filter(({ name }) => !name).length,
     disabled: candidates.length - controls.length, menuTriggers: controls.filter(({ menuTrigger }) => menuTrigger).length,
     scrollables, links, rootRole: root.getAttribute('role') ?? (root.tagName === 'BODY' ? 'body' : 'dialog') }
-})
+}, [...ACTION_ROLES])
 
 /** Strict multiset comparison; returned receipts contain counts and status only. */
 export const compareAdvertisedActions = (snapshot, inventory) => {

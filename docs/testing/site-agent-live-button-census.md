@@ -23,20 +23,29 @@ $env:SITE_AGENT_LIVE_BUTTONS_EVIDENCE_DIR = 'C:\Users\ondre\Projects\Nessie-arti
 node scripts/site-agent-live/buttons.mjs
 ```
 
-The census starts from declared authenticated route templates and follows
-visible same-origin links only when their path matches the declared template
-set. It excludes the root and call/conversation routes. Concrete paths, visible
-labels and URLs stay in memory; `buttons.json` contains only route templates,
-counts, safe failure codes, source SHA, browser version and the selected-team
-boolean. No screenshot, trace, HAR, storage export, route identifier, page
-text, or credential is written.
+The census starts from every declared authenticated route template that is
+eligible for read-only navigation, and follows visible same-origin links only
+when their path matches the declared template set. It visits ordinary channel,
+conversation, feedback and mail reader routes. It excludes the public root,
+security controls and credential/compose flows, including shared Comms account
+screens owned by the Clients tranche. Receipt fields report the eligible,
+excluded and unvisited template sets separately; any unvisited eligible route
+keeps the run partial. Dynamic detail templates need a visible link to a
+test-owned record to gain runtime evidence. Concrete paths, visible labels and
+URLs stay in memory; `buttons.json` contains only route templates, counts, safe
+failure codes, source SHA, browser version and the selected-team boolean. No
+screenshot, trace, HAR, storage export, route identifier, page text, or
+credential is written.
 
 For each observed page state, a separate browser DOM inventory compares visible
-enabled buttons, links, tabs and menu items with native `page_inspect` refs and
-their click operations. Unnamed controls, missing or duplicate refs, missing
-operations, covered-page controls advertised through an overlay, and truncated
-scans fail or leave the census partial. Page and scrollable control containers
-are traversed. The driver opens at most two visible menu triggers that declare
+enabled buttons (including buttons with checkbox, radio or switch roles), links,
+tabs, menu items and other actionable ARIA roles with native `page_inspect`
+refs and their click operations. A before/after DOM inventory must remain stable
+around native inspection; a second attempt is made after a brief wait, then an
+unstable observation remains partial. Unnamed controls, missing or duplicate
+refs, missing operations, covered-page controls advertised through an overlay,
+and truncated scans fail or leave the census partial. Page and scrollable
+control containers are traversed. The driver opens at most two visible menu triggers that declare
 `aria-haspopup="menu"`, inspects the foreground menu, and closes it with Escape;
 it never activates menu items. It does not open arbitrary business dialogs or
 activate business controls.
