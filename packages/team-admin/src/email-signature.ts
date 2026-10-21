@@ -35,8 +35,11 @@ export const SIGNATURE_INLINE_IMAGE_MAX_BYTES = 512 * 1024
 /** At most this many bytes of pictures ride inside one email; the rest stay links, in template order. */
 export const SIGNATURE_INLINE_TOTAL_MAX_BYTES = 1024 * 1024
 
-/** A published picture: its public id, and what the inline decision needs. */
-export type PublishedSignatureImage = { imageId: string; mime: string; sizeBytes: number }
+/**
+ * A published picture: its public id, what the inline decision needs, and the
+ * store key of its public copy when the template was saved with one.
+ */
+export type PublishedSignatureImage = { imageId: string; mime: string; sizeBytes: number; publicKey?: string | null }
 
 /** The Content-ID of one picture, the same for every send: `sig-<attachmentId>@nessie`. */
 export const signatureInlineContentId = (attachmentId: string): string => `sig-${attachmentId.toLowerCase()}@nessie`
@@ -56,6 +59,28 @@ export const isSignatureImageMime = (mime: string): boolean =>
 
 /** Where a published signature picture is served without a session. */
 export const signaturePublicImagePath = (imageId: string): string => `/api/email-signature/images/${imageId}`
+
+const PUBLIC_OBJECT_EXTENSIONS: Readonly<Record<string, string>> = {
+  'image/gif': 'gif', 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp',
+}
+
+/**
+ * Where a picture's public copy lives in the store:
+ * `public/email-signature/<organizationId>/<attachmentId>.<ext>`, or null for
+ * a type a signature cannot publish.
+ */
+export const signaturePublicObjectKey = (organizationId: string, attachmentId: string, mime: string): string | null => {
+  const ext = PUBLIC_OBJECT_EXTENSIONS[mime.split(';')[0]?.trim().toLowerCase() ?? '']
+  return ext ? `public/email-signature/${organizationId}/${attachmentId.toLowerCase()}.${ext}` : null
+}
+
+/**
+ * The base URL the store serves its `public/` prefix at
+ * (`NESSIE_STORAGE_PUBLIC_ASSET_URL`, the API's `storage.publicAssetUrl`), or
+ * null when this deployment does not publish pictures there.
+ */
+export const signaturePublicAssetUrl = (env: NodeJS.ProcessEnv = process.env): string | null =>
+  env.NESSIE_STORAGE_PUBLIC_ASSET_URL?.trim().replace(/\/+$/, '') || null
 
 /** The API's public origin, the only address a recipient's mail app can reach. */
 export const signaturePublicApiOrigin = (env: NodeJS.ProcessEnv = process.env): string => {
@@ -109,18 +134,25 @@ const textFromSignatureHtml = (html: string): string => htmlToText(html
  * inline budget (`SIGNATURE_INLINE_IMAGE_MAX_BYTES` each,
  * `SIGNATURE_INLINE_TOTAL_MAX_BYTES` together, spent in template order) is
  * shown by `cid:` and listed in `inlineImages`; any other published picture
- * moves to its public address. A picture the saved template did not publish is
- * left out rather than sent as a link nobody outside can open.
+ * links its public copy in the store when `publicAssetUrl` is set and the
+ * picture has one, and its API mirror otherwise. A picture the saved template
+ * did not publish is left out rather than sent as a link nobody outside can
+ * open.
  */
 export const renderEmailSignature = (input: {
   bodyMarkdown: string
   values: Readonly<Record<string, string>>
   publishedImages: ReadonlyMap<string, PublishedSignatureImage>
   publicApiOrigin: string
+  publicAssetUrl?: string | null
 }): RenderedEmailSignature | null => {
   const substituted = substituteSignatureFields(input.bodyMarkdown, input.values)
   if (!substituted) return null
   const origin = input.publicApiOrigin.replace(/\/+$/, '')
+  const assetBase = input.publicAssetUrl?.trim().replace(/\/+$/, '') || null
+  const linkSource = (image: PublishedSignatureImage): string => assetBase && image.publicKey
+    ? `${assetBase}/${image.publicKey}`
+    : `${origin}${signaturePublicImagePath(image.imageId)}`
   const inlineImages: SignatureInlineImage[] = []
   let inlineBytes = 0
   const inlineSource = (attachmentId: string, image: PublishedSignatureImage): string | null => {
@@ -139,7 +171,7 @@ export const renderEmailSignature = (input: {
       if (!id) return tag
       const image = input.publishedImages.get(id)
       if (!image) return ''
-      const src = inlineSource(id, image) ?? `${origin}${signaturePublicImagePath(image.imageId)}`
+      const src = inlineSource(id, image) ?? linkSource(image)
       return tag.replace(/src="[^"]*"/i, `src="${src}"`)
     })
   const html = sanitizeEmailHtml(rendered, { keepRemoteImages: true }).html.trim()
@@ -226,7 +258,8 @@ const senderValues = async (
  */
 export const resolveEmailSignature = async (
   db: Db,
-  input: { organizationId: string; sender: EmailSignatureSender; publicApiOrigin?: string },
+  input: { organizationId: string; sender: EmailSignatureSender; publicApiOrigin?: string
+    publicAssetUrl?: string | null },
 ): Promise<RenderedEmailSignature | null> => {
   const template = await db.emailSignatureTemplate.findUnique({
     where: { organizationId: input.organizationId }, select: { bodyMarkdown: true },
@@ -237,13 +270,16 @@ export const resolveEmailSignature = async (
   const attachmentIds = signatureTemplateAttachmentIds(template.bodyMarkdown)
   const images = attachmentIds.length ? await db.emailSignatureImage.findMany({
     where: { organizationId: input.organizationId, attachmentId: { in: attachmentIds } },
-    select: { id: true, attachmentId: true, attachment: { select: { mime: true, sizeBytes: true } } },
+    select: { id: true, attachmentId: true, publicKey: true,
+      attachment: { select: { mime: true, sizeBytes: true } } },
   }) : []
   return renderEmailSignature({
     bodyMarkdown: template.bodyMarkdown,
     publicApiOrigin: input.publicApiOrigin ?? signaturePublicApiOrigin(),
+    publicAssetUrl: input.publicAssetUrl === undefined ? signaturePublicAssetUrl() : input.publicAssetUrl,
     publishedImages: new Map(images.map((image) => [image.attachmentId.toLowerCase(), {
-      imageId: image.id, mime: image.attachment.mime, sizeBytes: Number(image.attachment.sizeBytes) }])),
+      imageId: image.id, mime: image.attachment.mime, sizeBytes: Number(image.attachment.sizeBytes),
+      publicKey: image.publicKey }])),
     values,
   })
 }

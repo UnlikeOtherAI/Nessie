@@ -45,7 +45,7 @@ Values such as a position or a phone number are signature-only extension data.
   `multipart/alternative` — wrapped in `multipart/related` when the signature
   shows inline pictures, and inside `multipart/mixed` with attachments.
 
-## Pictures ride inside the email when small, stay a link when big
+## Pictures: inline when small, a public object when big, the API mirror otherwise
 
 A template's pictures are `/api/attachments/<id>` uploads, which a recipient's
 mail app cannot open. Saving the template publishes each picture it shows — an
@@ -53,23 +53,70 @@ image of this organisation that the saving admin can open — under
 `GET /api/email-signature/images/:imageId`, served without a session through
 the `FileService`; a picture the saved template no longer shows is unpublished
 in the same transaction. The renderer leaves out a picture that was never
-published, and sends each published one in one of two tiers:
+published, and sends each published one in one of three tiers:
 
-- **Inline** — a picture of at most `SIGNATURE_INLINE_IMAGE_MAX_BYTES`
-  (512 KB), while the email's inline pictures stay within
-  `SIGNATURE_INLINE_TOTAL_MAX_BYTES` (1 MB), spent in template order. The HTML
-  shows it as `<img src="cid:sig-<attachmentId>@nessie">` and the renderer
-  lists it in `inlineImages` (`cid`, `attachmentId`, `mime`, `sizeBytes`;
-  `SignatureInlineImageSchema`). The bytes travel as an inline part of a
-  `multipart/related` that wraps the `multipart/alternative` (inside
-  `multipart/mixed` when there are files), built by `buildOutboundMime`. Never
-  a `data:` URI: Gmail strips those.
-- **Link** — any larger picture, or one that would overflow the email's
-  budget, is rewritten to its public address on `NESSIE_API_PUBLIC_URL`, as
-  before. The public route stays the admin preview's path too.
+1. **Inline** — a picture of at most `SIGNATURE_INLINE_IMAGE_MAX_BYTES`
+   (512 KB), while the email's inline pictures stay within
+   `SIGNATURE_INLINE_TOTAL_MAX_BYTES` (1 MB), spent in template order. The HTML
+   shows it as `<img src="cid:sig-<attachmentId>@nessie">` and the renderer
+   lists it in `inlineImages` (`cid`, `attachmentId`, `mime`, `sizeBytes`;
+   `SignatureInlineImageSchema`). The bytes travel as an inline part of a
+   `multipart/related` that wraps the `multipart/alternative` (inside
+   `multipart/mixed` when there are files), built by `buildOutboundMime`. Never
+   a `data:` URI: Gmail strips those. This tier is unchanged by the next two.
+2. **Public object** — any other picture, when the deployment sets
+   `NESSIE_STORAGE_PUBLIC_ASSET_URL` (`storage.publicAssetUrl`) and the picture
+   has a public copy (`EmailSignatureImage.publicKey`), links
+   `<publicAssetUrl>/public/email-signature/<organizationId>/<attachmentId>.<ext>`
+   (`png`, `jpg`, `gif`, `webp`; `signaturePublicObjectKey`), read straight
+   from the object store and never through the API. The store opens the
+   bucket's `public/` prefix to anonymous GET and nothing else; the edge setup
+   is in [configuration](../deployment/configuration.md#public-signature-pictures).
+3. **API mirror** — otherwise the picture links its public address on
+   `NESSIE_API_PUBLIC_URL`, as before. The mirror route stays in place either
+   way: it is the admin preview's path, and the fallback for a picture saved
+   before public copies were turned on.
 
-The constants live beside the renderer in
-`packages/team-admin/src/email-signature.ts`.
+The constants and key builder live beside the renderer in
+`packages/team-admin/src/email-signature.ts`; the renderer reads
+`NESSIE_STORAGE_PUBLIC_ASSET_URL` from the environment like
+`NESSIE_API_PUBLIC_URL`, and `resolveEmailSignature` takes `publicAssetUrl` to
+override it.
+
+### Public copy lifecycle
+
+`PUT /api/email-signature/template`, when `storage.publicAssetUrl` is set
+(`packages/team-admin/src/email-signature-admin.ts`):
+
+- **Before the save**, every picture the template shows is copied to its key
+  with `FileService.publishPublicObject` — all of them, not only those over the
+  inline limit, because a small picture still goes out as a link once an
+  email's inline budget is spent. A copy that fails refuses the save with
+  `SIGNATURE_IMAGE_PUBLISH_FAILED` (507 when the storage quota refused it, 502
+  otherwise, `details.unavailable` naming the pictures); the copies that call
+  made that no picture held before are removed again, so the template, its
+  published set and the store stay as they were. Re-publishing a key overwrites
+  the same object.
+- **The save** records each picture's key on its `EmailSignatureImage` row in
+  the same transaction that publishes the set. A kept picture saved while the
+  variable is unset keeps the key it had.
+- **After it commits**, every key that was held before and no published picture
+  holds now is removed with `FileService.unpublishPublicObject`. A removal that
+  fails is logged and the save stands: the object is only an unreferenced
+  copy.
+
+A public copy is a second object and is accounted like one: `store.public` and
+`delete.public` usage events at organisation scope, settled per key so
+publishing or unpublishing twice never counts a byte twice, and quota-gated.
+`FileService` refuses any key that is not under `public/` or does not name the
+organisation as a whole path segment.
+
+A published picture's attachment cannot be discarded as a pending upload
+(`DELETE /api/attachments/:id` answers 404 while an `EmailSignatureImage` row
+names it), so neither the mirror nor a public copy loses its bytes underneath
+the template. An organisation's deletion cascades its rows away without
+removing its public copies; they stay readable until an operator removes
+`public/email-signature/<organizationId>/`.
 
 ## Snapshot once, where the body is fixed
 

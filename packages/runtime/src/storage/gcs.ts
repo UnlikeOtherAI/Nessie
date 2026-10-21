@@ -1,7 +1,7 @@
 import { Readable } from 'node:stream'
 
 import { GcsStorageProvider, type GcsStorageClient } from '../gcs-storage.js'
-import { collectStream, StreamingStorage } from './base.js'
+import { type PutStreamOptions, collectStream, StreamingStorage } from './base.js'
 
 /**
  * Legacy GCS backend. It is retained for compatibility but is NOT a production
@@ -20,7 +20,7 @@ export class GcsStorage extends StreamingStorage {
   async putStream(
     key: string,
     body: Readable,
-    opts: { mime: string; abortSignal?: AbortSignal },
+    opts: PutStreamOptions,
   ): Promise<{ bytesWritten: number }> {
     const buffer = await collectStream(body)
     await this.provider.put(key, buffer, { contentType: opts.mime })

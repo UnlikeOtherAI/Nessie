@@ -4,6 +4,7 @@ import type { StorageQuotaDecision } from '../storage-quota.js'
 import type { StorageUsageScope } from '../ledger.js'
 import type { ThumbnailOps } from './attachment-thumbnails.js'
 import type { FileTransferOps } from './transfer.js'
+import type { PublicObjectOps } from './public-objects.js'
 import type { AttachmentDownload } from './download.js'
 import type { Attachment } from '@prisma/client'
 import type { LedgerAttribution } from '../ledger.js'
@@ -83,7 +84,9 @@ export type StoreFileInput = {
 // `FileTransferOps` (copy, reassignScope) is declared in ./transfer.ts and is
 // part of this service, not a second one: a transfer's bytes and its ledger
 // events belong at the same chokepoint as every other file operation.
-export type FileService = ThumbnailOps & FileTransferOps & {
+// `PublicObjectOps` (publishPublicObject, unpublishPublicObject) likewise lives
+// in ./public-objects.ts and is part of this service.
+export type FileService = ThumbnailOps & FileTransferOps & PublicObjectOps & {
   store(input: StoreFileInput): Promise<{ attachment: Attachment; bytesWritten: number }>
   openStream(
     attachmentId: string,
