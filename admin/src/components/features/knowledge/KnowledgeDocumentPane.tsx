@@ -93,6 +93,12 @@ export const KnowledgeDocumentPane = ({
               file: new File([markdown], page.title, { type: 'text/markdown' }),
             })
           }}
+          onSaveHtml={async (html, baseVersionId) => {
+            await fileVersionUpload.mutateAsync({
+              baseVersionId,
+              file: new File([html], page.title, { type: 'text/html' }),
+            })
+          }}
           onUploadVersion={() => setVersionDialogOpen(true)}
           page={page}
         />

@@ -662,9 +662,18 @@ the viewer inferred from the filename (`previewKindForFilename`): **images** and
 **PDFs** preview via an authed object URL; **video** (mp4/webm/mov/…) and **audio**
 (mp3/wav/ogg/flac/…) play inline via `<video>`/`<audio>` (which, like `<img>`,
 can't execute scripts — only the PDF iframe needs a pinned MIME); **text/config**
-(yaml, json, csv, a broad set of code/markup extensions + common extension-less
-files like `Dockerfile`/`README`) render as a themed `<pre>` of the fetched bytes
-(never an iframe, so a text/HTML file can't run scripts), capped at 512 KiB; **zip**
+(yaml, json, csv, code extensions + common extension-less files like
+`Dockerfile`/`README`) render as a themed `<pre>` of the fetched bytes, capped
+at 512 KiB. **HTML** (`.html`/`.htm`) renders in the file detail as an isolated
+iframe, with an eye action opening the same document in a full-size preview
+dialog. The detail offers a visual editor to writers; saving appends a file
+version against the opened base version. Relative CSS, image, font and other
+file references resolve against the HTML file's folder hierarchy, using only
+readable file nodes in the same space and authenticated version downloads.
+Linked files are bounded to 64 assets of 8 MiB each; unresolved references stay
+unavailable. The rendered document has scripts, event handlers, forms and
+embedded frames removed, and its iframe blocks scripts and external network
+requests. **Zip**
 archives show a browsable entry list (`ZipContents.tsx`) where text entries can be
 peeked inline; everything else (Office documents, other binaries) shows a typed
 **Download to view** card. Zip listing reads the

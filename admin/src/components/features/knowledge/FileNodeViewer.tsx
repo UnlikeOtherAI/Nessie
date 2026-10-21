@@ -16,6 +16,8 @@ import { KnowledgePane } from './KnowledgePane'
 import { MarkdownFileEditorDialog } from './MarkdownFileEditorDialog'
 import { ZipContents } from './ZipContents'
 import { AttachmentsDrawer } from './AttachmentsDrawer'
+import { HtmlFileViewer } from './HtmlFileViewer'
+import { useKnowledge } from './KnowledgeProvider'
 import type { PageHeaderAction } from '../../shared/ResponsivePageHeader'
 import { taskSetCreatePath, taskSetSourceFormat } from '../../../navigation/task-sets'
 
@@ -38,6 +40,7 @@ type FileNodeViewerProps = {
    */
   onOpenAsSpreadsheet?: () => void
   onSaveMarkdown?: (markdown: string, baseVersionId: string) => Promise<void>
+  onSaveHtml?: (html: string, baseVersionId: string) => Promise<void>
   onUploadVersion: () => void
 }
 
@@ -48,9 +51,11 @@ export const FileNodeViewer = ({
   onOpenAsSpreadsheet,
   onOpenHistory,
   onSaveMarkdown,
+  onSaveHtml,
   onUploadVersion,
 }: FileNodeViewerProps) => {
   const { t } = useTranslation('knowledgeContent')
+  const { pages } = useKnowledge()
   const navigate = useNavigate()
   const { token } = useAuthSession()
   const version = page.latestVersion
@@ -64,6 +69,8 @@ export const FileNodeViewer = ({
   // Remote images are never fetched: the bytes may be model-authored.
   const markdownPreview = previewKind === 'text'
     && (Boolean(version?.sourceContentHash) || isMarkdownFilename(page.title))
+  const htmlPreview = /\.html?$/i.test(page.title) && !version?.sourceContentHash
+  const [htmlPreviewOpen, setHtmlPreviewOpen] = useState(false)
   const [markdownEditorOpen, setMarkdownEditorOpen] = useState(false)
   const attachmentPickerRef = useRef<HTMLInputElement>(null)
   const [markdownEditorBaseVersionId, setMarkdownEditorBaseVersionId] = useState<string | null>(null)
@@ -90,6 +97,17 @@ export const FileNodeViewer = ({
     previewMime,
   )
   const detailActions: PageHeaderAction[] = [
+    ...(htmlPreview && downloadPath
+      ? [{
+          compact: true,
+          icon: 'eye',
+          id: 'preview-html',
+          label: t('htmlPreview'),
+          onSelect: () => setHtmlPreviewOpen(true),
+          priority: 115,
+          title: t('htmlPreview'),
+        } satisfies PageHeaderAction]
+      : []),
     ...(canWrite
       ? [{
           icon: 'paperclip',
@@ -214,6 +232,17 @@ export const FileNodeViewer = ({
                 {t('audioUnavailable')}
               </audio>
             </div>
+          ) : htmlPreview && downloadPath && onSaveHtml ? (
+            <HtmlFileViewer
+              canWrite={canWrite}
+              downloadPath={downloadPath}
+              onClosePreview={() => setHtmlPreviewOpen(false)}
+              onSave={onSaveHtml}
+              page={page}
+              pages={pages}
+              previewOpen={htmlPreviewOpen}
+              token={token}
+            />
           ) : markdownPreview && downloadPath ? (
             <RetryableTextFilePreview
               downloadPath={downloadPath}
