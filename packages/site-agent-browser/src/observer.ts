@@ -214,7 +214,8 @@ export class SiteObserver {
         sliceStarted = performance.now()
       }
     }
-    candidates.sort((left, right) => Number(right.element === selection?.element) - Number(left.element === selection?.element)
+    candidates.sort((left, right) => Number(right.element === selection?.element)
+      - Number(left.element === selection?.element)
       || Number(right.onscreen) - Number(left.onscreen))
     for (const { element } of candidates.slice(0, limit)) {
         if (signal?.aborted) throw new Error('cancelled')
