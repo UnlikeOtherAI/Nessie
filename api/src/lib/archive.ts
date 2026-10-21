@@ -64,8 +64,9 @@ const listContainer = async (path: string): Promise<ArchiveEntry[]> => {
     run(archiveCommand, ['-tf', path], options),
     run(archiveCommand, ['-tvf', path], options),
   ])
-  const paths = names.stdout.trimEnd().split('\n')
-  const details = verbose.stdout.trimEnd().split('\n')
+  const lines = (output: string): string[] => output.replace(/\r?\n$/, '').split(/\r?\n/)
+  const paths = lines(names.stdout)
+  const details = lines(verbose.stdout)
   if (paths.length !== details.length || paths.length > MAX_ENTRIES) throw new Error('Archive entry limit exceeded')
   const seen = new Set<string>()
   const files = new Set<string>()
