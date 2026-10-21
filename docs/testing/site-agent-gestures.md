@@ -28,6 +28,12 @@ select option. They never include text-field or rich-editor draft values.
 Inline selection lists are page content; floating listboxes and active business
 overlays retain the existing foreground fence.
 
+Both host providers prepare a page action through the same presentation owner.
+An already closed assistant causes no state update or wait, preserving an
+observed business dialog's lease. An open narrow assistant still closes through
+its existing UI callback before dispatch; page and overlay retirement checks
+remain mandatory. The pilot journey exercises Finish review with Help closed.
+
 Run the manual-only `pnpm --filter @nessie/admin test:e2e:site-agent-gestures`
 headlessly with `CHROMIUM_PATH` and `SITE_AGENT_GESTURE_EVIDENCE_DIR` outside the
 worktree. It uses actual Finder rows, the selection reducer, menu builder and

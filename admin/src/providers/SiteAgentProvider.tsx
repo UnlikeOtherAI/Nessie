@@ -12,6 +12,7 @@ import { useTabParam } from '../navigation/useTabParam'
 import { SiteAgentContext, SiteAgentDrawerContext,
   type SiteAgentChatMessage, type SiteAgentMode, type SiteAgentRail } from './site-agent-context'
 import type { SiteAgentPageTransport } from './site-agent-page-transport'
+import { prepareSiteAgentPageAction } from './site-agent-presentation'
 
 const MODES = ['help', 'chat'] as const
 const MAX_ROUNDS = 24
@@ -50,8 +51,8 @@ export const SiteAgentProvider = ({ children, transport, endpoint, admission, si
   const pageSync = useRef<Promise<unknown>>(Promise.resolve())
   const inference = useRef<SiteAgentChatMessage[]>([])
   const mounted = useRef(true)
-  const latest = useRef({ api, location, navigation, setMode, enabled, wide, transport })
-  latest.current = { api, location, navigation, setMode, enabled, wide, transport }
+  const latest = useRef({ api, location, navigation, setMode, enabled, wide, transport, fallbackOpen })
+  latest.current = { api, location, navigation, setMode, enabled, wide, transport, fallbackOpen }
 
   const currentRail = useCallback(() => [...rails.current.values()].find((rail) =>
     rail.path === latest.current.location.pathname), [])
@@ -119,11 +120,8 @@ export const SiteAgentProvider = ({ children, transport, endpoint, admission, si
       roots: () => siteAgentPageRoots(document), showHelp: show,
       onCapabilitiesChanged: retire,
       back: () => latest.current.navigation?.performBack(),
-      beforeAction: async () => {
-        const rail = currentRail()
-        if (rail && !rail.wide) { rail.close(); await pause() }
-        else if (!rail && !latest.current.wide) { setFallbackOpen(false); await pause() }
-      },
+      beforeAction: () => prepareSiteAgentPageAction({ rail: currentRail(), wide: latest.current.wide,
+        fallbackOpen: latest.current.fallbackOpen, closeFallback: () => setFallbackOpen(false) }),
     })
     tools.current = pageTools
     let disposeNative: (() => void) | null = null
