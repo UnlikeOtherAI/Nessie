@@ -168,4 +168,9 @@ test('the repository lockfile follows native dependency records without unrelate
   const after = `${before.slice(0, start)}${before.slice(start).replace('integrity:', 'unrelatedIntegrity:')}`;
   assert.equal(nativeLockfileChanged(before, after), false);
   assert.equal(nativeLockfileChanged(before, after, 'linux'), false);
+  const sdkStart = before.indexOf("  '@modelcontextprotocol/sdk@");
+  assert.ok(sdkStart >= 0);
+  const native = `${before.slice(0, sdkStart)}${before.slice(sdkStart).replace('integrity:', 'nativeIntegrity:')}`;
+  assert.equal(nativeLockfileChanged(before, native), true);
+  assert.equal(nativeLockfileChanged(before, native, 'linux'), false);
 });
