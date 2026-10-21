@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs'
 import test from 'node:test'
 
 import cors from '@fastify/cors'
+import Ajv7 from 'ajv'
 import Ajv2020 from 'ajv/dist/2020.js'
 import addFormats from 'ajv-formats'
 import Fastify from 'fastify'
@@ -126,6 +127,33 @@ test('a browser client may read the card from any site', async () => {
     assert.match(String(read.headers['access-control-expose-headers']), /ETag/)
   } finally {
     await app.close()
+  }
+})
+
+test('Glama’s ownership claim is served only when configured, as its schema describes', async () => {
+  const unset = await buildApp()
+  try {
+    assert.equal((await unset.inject({ method: 'GET', url: '/.well-known/glama.json' })).statusCode, 404,
+      'a deployment that has not claimed its listing publishes no claim')
+  } finally {
+    await unset.close()
+  }
+  const claim = 'glama_claim_abcdefghijklmnopqrstuvwxyz012345'
+  const set = await buildApp({ glamaClaim: claim })
+  try {
+    const response = await set.inject({ method: 'GET', url: '/.well-known/glama.json' })
+    assert.equal(response.statusCode, 200)
+    assert.match(response.headers['content-type'] as string, /^application\/json/)
+    const body = response.json()
+    assert.deepEqual(body, { $schema: 'https://glama.ai/mcp/schemas/connector.json', claim })
+    // Glama's own schema, vendored unchanged from glama.ai/mcp/schemas/connector.json.
+    const glamaSchema = JSON.parse(readFileSync(new URL('./fixtures/glama-connector.schema.json', import.meta.url), 'utf8'))
+    const ajv = new Ajv7.default({ strict: false })
+    addFormats.default(ajv)
+    const validate = ajv.compile(glamaSchema)
+    assert.ok(validate(body), JSON.stringify(validate.errors))
+  } finally {
+    await set.close()
   }
 })
 
