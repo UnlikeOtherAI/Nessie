@@ -6,6 +6,7 @@ import { createLedgerTelephoneBridge } from './ledger-telephone-bridge.js'
 import { phoneBillingGrant, phoneLedgerAttribution, telephoneLedgerHeaders,
   PhoneBillingOperation } from './phone-paid-admission.js'
 import { recordPhoneStreamEvidence } from './phone-billing-recovery.js'
+import { uoaTelephoneService } from './uoa-telephone-service.js'
 import type { OpenPhoneAudioConversation } from './twilio-media-socket.js'
 
 /** A caller-ID admission deliberately gets no private thread, memories or
@@ -38,6 +39,8 @@ export const openPaidPhoneAudio = (input: {
     ? Math.floor((call.callerProofExpiresAt.getTime() - Date.now()) / 1000) : saved.maxDurationSeconds
   const maxDurationSeconds = Math.min(saved.maxDurationSeconds, remainingProof)
   if (maxDurationSeconds < 1) { socket.close(); throw new Error('Telephone caller admission expired') }
+  let ended = false
+  let authorityTimer: ReturnType<typeof setInterval> | undefined
   const bridge = await createLedgerTelephoneBridge({ socket,
     session: { sessionId: call.id, callId: call.id, model: call.modelId, voice: call.voiceId,
       instructions: [
@@ -52,14 +55,35 @@ export const openPaidPhoneAudio = (input: {
     sendAudio, clearAudio, markAudio,
     executeTool: async () => { throw new Error('Telephone tool authority unavailable') },
     onClosed: async () => {
-      const ended = await twilioControlVoiceCall(sms.provider, { sid: call.providerCallSid!, action: 'end',
+      ended = true
+      clearInterval(authorityTimer)
+      const endedCall = await twilioControlVoiceCall(sms.provider, { sid: call.providerCallSid!, action: 'end',
         publicOrigin: new URL(sms.publicInboundUrl).origin }).catch(() => null)
-      if (ended?.status === 'completed') await prisma.phoneCall.updateMany({ where: {
-        id: call.id, providerCallSid: ended.sid, endedAt: null,
+      if (endedCall?.status === 'completed') await prisma.phoneCall.updateMany({ where: {
+        id: call.id, providerCallSid: endedCall.sid, endedAt: null,
       }, data: { status: 'completed', endedAt: new Date() } })
     },
   })
+  if (ended) throw new Error('Telephone session ended during admission')
+  let checking = false
+  authorityTimer = setInterval(() => {
+    if (checking) return
+    checking = true
+    void (async () => {
+      const current = await prisma.phoneCall.findUniqueOrThrow({ where: { id: call.id } })
+      const live = await phoneBillingGrant(prisma, current)
+      if (call.direction === 'inbound') {
+        const admission = await uoaTelephoneService().callAdmission({ organizationId: call.organizationId,
+          teamId: call.teamId, callId: call.id, number: call.fromNumber,
+          ownerSubject: live.allocation.personalOwnerSub })
+        if (admission.status !== 'admitted' || admission.subject !== call.callerSubject
+          || admission.tokenVersion !== call.callerTokenVersion) throw new Error('Telephone caller revoked')
+      }
+    })().catch(async () => { await bridge.close() }).finally(() => { checking = false }).catch(() => undefined)
+  }, 15_000)
+  authorityTimer.unref()
   return { receive: bridge.receive, close: async signedStop => {
+    clearInterval(authorityTimer)
     if (signedStop) await recordPhoneStreamEvidence(prisma, call.id, 'stop').catch(() => undefined)
     await bridge.close()
   } }
