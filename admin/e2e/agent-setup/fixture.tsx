@@ -154,7 +154,7 @@ const coverageInventory = () => {
     const inputRole: Record<string, string> = { checkbox: 'checkbox', radio: 'radio', range: 'slider', number: 'spinbutton',
       button: 'button', submit: 'button', reset: 'button', image: 'button' }
     const role = element.getAttribute('role') ?? (element instanceof HTMLAnchorElement ? 'link'
-      : element instanceof HTMLButtonElement || element instanceof HTMLSummaryElement ? 'button'
+      : element instanceof HTMLButtonElement || element.tagName === 'SUMMARY' ? 'button'
         : element instanceof HTMLSelectElement ? 'combobox' : element instanceof HTMLTextAreaElement ? 'textbox'
           : element instanceof HTMLInputElement ? (inputRole[element.type] ?? 'textbox')
             : element.hasAttribute('tabindex') && element.tabIndex >= 0 ? 'control' : '')
