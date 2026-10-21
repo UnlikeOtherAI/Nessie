@@ -88,6 +88,8 @@ export const labelTools = (): McpToolDefinition[] => [
       + "GitHub, Trello) owns it. A task's labels are the labels of the board it "
       + 'is on: use that board\'s ids as labelIds on nessie_task_create and nessie_task_update.',
     inputSchema: { boardId: z.string().uuid().optional(), projectId: z.string().uuid() },
+    effect: 'read',
+    title: 'List labels',
     name: 'nessie_label_list',
     run: async (context, input) => {
       requireScope(context.scopes, 'boards_read')
@@ -114,6 +116,8 @@ export const labelTools = (): McpToolDefinition[] => [
       name: LabelNameSchema,
       projectId: z.string().uuid(),
     },
+    effect: 'write',
+    title: 'Create a label',
     name: 'nessie_label_create',
     run: async (context, input) => {
       requireScope(context.scopes, 'boards_write')
@@ -146,6 +150,8 @@ export const labelTools = (): McpToolDefinition[] => [
       name: LabelNameSchema.optional(),
       projectId: z.string().uuid(),
     },
+    effect: 'write',
+    title: 'Update a label',
     name: 'nessie_label_update',
     run: async (context, input) => {
       requireScope(context.scopes, 'boards_write')
@@ -188,6 +194,8 @@ export const labelTools = (): McpToolDefinition[] => [
       labelId: z.string().uuid(),
       projectId: z.string().uuid(),
     },
+    effect: 'delete',
+    title: 'Delete a label',
     name: 'nessie_label_delete',
     run: async (context, input) => {
       requireScope(context.scopes, 'boards_write')

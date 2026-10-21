@@ -23,6 +23,7 @@ import {
 import { titleInputFrame, titleInputHandlers, type PageHeaderTitleInput } from './page-header-title-input'
 import { useAdminContentFrame } from './AdminContentFrame'
 import { RenameableTitle, type TitleRename } from './RenameableTitle'
+import { useSiteAgentDrawer } from '../../providers/site-agent-context'
 
 // The one header every screen renders (docs/navigation/overview.md §9, plan §4.9).
 //
@@ -86,7 +87,7 @@ export type ScreenHeaderProps = {
 }
 
 export const ScreenHeader = ({
-  actions,
+  actions: suppliedActions,
   active = true,
   role = 'screen',
   below: pageBelow,
@@ -107,6 +108,11 @@ export const ScreenHeader = ({
   wrapTitle = false,
 }: ScreenHeaderProps) => {
   const { t } = useTranslation('common')
+  const siteAgent = useSiteAgentDrawer()
+  const actions: PageHeaderAction[] | undefined = siteAgent?.enabled && role === 'screen'
+    ? [...suppliedActions ?? [], { id: 'site-agent-help', label: t('siteAgent.tabs'), icon: 'circleHelp',
+      compact: true, priority: 0, onSelect: () => siteAgent.show(siteAgent.mode) }]
+    : suppliedActions
   const location = useLocation()
   const navigate = useOpenRoute()
   const shell = useShellState()

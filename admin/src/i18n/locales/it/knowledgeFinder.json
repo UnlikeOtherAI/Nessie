@@ -278,6 +278,7 @@
   "couldNotStartIndexing": "Impossibile avviare l’indicizzazione",
   "couldNotRenameThat": "Impossibile rinominare l’elemento",
   "actions": "Azioni",
+  "rowActions": "Azioni per {{name}}",
   "couldNotDeleteThat": "Impossibile eliminare l’elemento",
   "selectDocumentHint": "Seleziona un documento dall’albero per leggerlo qui.",
   "moveHere": "Sposta qui",
@@ -364,5 +365,8 @@
   "transferRefusalSpreadsheetCopy": "Copia i fogli di calcolo uno alla volta.",
   "transferRefusalWiderAudience": "Questo spostamento renderebbe il contenuto visibile a più persone.",
   "transferProgressUnknownReason": " — si è verificato un errore",
-  "transferProgress": "{{done}} di {{total}}"
+  "transferProgress": "{{done}} di {{total}}",
+  "unarchive": "Estrai",
+  "unarchiveDone": "Estratto in «{{title}}»",
+  "unarchiveFailed": "Impossibile estrarre il file."
 }

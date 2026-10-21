@@ -51,7 +51,8 @@ export const registerVoiceCallRecordRoute = (
       assertTranscriptPlausible(session, body.lines)
 
       const [agent, user] = await Promise.all([
-        prisma.agent.findUnique({ where: { id: session.agentId }, select: { name: true } }),
+        prisma.agent.findUnique({ where: { id: session.agentId },
+          select: { name: true, agentKind: true } }),
         prisma.user.findUnique({
           where: { id: session.userId },
           select: { displayName: true },
@@ -60,7 +61,8 @@ export const registerVoiceCallRecordRoute = (
 
       const record = await writeVoiceCallRecord(prisma, {
         actorContext,
-        agentName: agent?.name ?? 'Personal Assistant',
+        agentKind: agent?.agentKind ?? 'shared',
+        agentName: agent?.name ?? 'Agent',
         durationMs: body.durationMs,
         fileService,
         lines: body.lines,
@@ -113,13 +115,13 @@ const publishCallRecord = async (
   },
 ): Promise<void> => {
   try {
+    const channel = await deps.prisma.channel.findFirst({
+      where: { id: input.channelId, organizationId: input.organizationId },
+      select: { id: true, organizationId: true, systemChannelType: true, visibility: true },
+    })
+    if (!channel) return
     await publishMessageNew(deps, {
-      channel: {
-        id: input.channelId,
-        organizationId: input.organizationId,
-        systemChannelType: 'personal_assistant',
-        visibility: 'private',
-      },
+      channel,
       message: {
         agentId: input.agentId,
         // The record's own body is a call summary the feed fetches; the

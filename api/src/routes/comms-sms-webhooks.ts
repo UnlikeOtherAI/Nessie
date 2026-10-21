@@ -1,13 +1,20 @@
 import type { FastifyInstance } from 'fastify'
 import { z } from 'zod'
-import { captureSmsReceipt, verifySmsWebhook, SmsDomainError, smsReadInboundCreation,
+import { captureSmsReceipt, verifySmsWebhook, SmsDomainError, SmsInboundWebhook, smsReadInboundCreation,
   applySmsRegulatoryCallback, smsWebhookAuthToken } from '@nessie/team-admin'
 import { sendApiError } from '../lib/api.js'
 import type { RouteDeps } from './types.js'
 import type { CommsSmsRuntime } from './comms/sms-runtime.js'
+import { uoaTelephoneService } from '../services/voice/telephony/uoa-telephone-service.js'
+import type { SmsSenderAdmission } from '@nessie/team-admin'
+
+const unverifiedSms = '<?xml version="1.0" encoding="UTF-8"?>'
+  + '<Response><Message>Sorry, this phone number is not verified for this team.'
+  + ' Add and verify it in your Nessie profile, then text us again.</Message></Response>'
 
 /** Form parser is encapsulated to these webhook routes, never added to unrelated API inputs. */
-export const registerCommsSmsWebhookRoutes = (app: FastifyInstance, deps: RouteDeps, sms: CommsSmsRuntime | null) => {
+export const registerCommsSmsWebhookRoutes = (app: FastifyInstance, deps: RouteDeps, sms: CommsSmsRuntime | null,
+  telephoneService: Pick<ReturnType<typeof uoaTelephoneService>, 'smsAdmission'> | null = null) => {
   app.register(async (scope) => {
     scope.addContentTypeParser('application/x-www-form-urlencoded', { parseAs: 'string', bodyLimit: 65536 },
       (_request, body, done) => {
@@ -45,9 +52,44 @@ export const registerCommsSmsWebhookRoutes = (app: FastifyInstance, deps: RouteD
             await applySmsRegulatoryCallback(sms, fields)
             return reply.type('text/xml; charset=utf-8').send('<Response/>')
           }
-          await captureSmsReceipt(deps.prisma, { kind: kind === 'inbound' ? 'inbound' : 'delivery',
+          let senderAdmission: SmsSenderAdmission | undefined
+          if (kind === 'inbound') {
+            const inbound = SmsInboundWebhook.parse(fields)
+            const allocation = await deps.prisma.smsAllocation.findUnique({ where: {
+              id: allocationId,
+            }, include: { endpoint: true, number: true } })
+            if (!allocation || allocation.number.accountSid !== inbound.AccountSid
+              || allocation.number.number !== inbound.To) {
+              throw new SmsDomainError('CALLBACK_ALLOCATION_UNKNOWN', 404)
+            }
+            const active = !allocation.endedAt && allocation.endpoint.status === 'active'
+              && allocation.number.status === 'active'
+            const verdict = active ? await (telephoneService ?? uoaTelephoneService()).smsAdmission({
+              organizationId: allocation.endpoint.organizationId, teamId: allocation.endpoint.teamId,
+              accountSid: inbound.AccountSid, messageSid: inbound.MessageSid, number: inbound.From,
+              ownerSubject: allocation.personalOwnerSub,
+            }) : null
+            senderAdmission = { status: verdict?.status === 'admitted' ? 'admitted' as const : 'denied' as const,
+              teamId: allocation.endpoint.teamId, ownerSubject: allocation.personalOwnerSub,
+              ...(verdict?.status === 'admitted' ? {
+                subject: verdict.subject, tokenVersion: verdict.tokenVersion,
+                accessScope: allocation.personalOwnerSub
+                  ? verdict.subject === allocation.personalOwnerSub
+                    ? 'personal_owner' as const : 'personal_guest' as const
+                  : 'team_member' as const,
+              } : {}) }
+          }
+          const receiptId = await captureSmsReceipt(deps.prisma, { kind: kind === 'inbound' ? 'inbound' : 'delivery',
             fields, accountSid: sms.provider.config.accountSid, allocationId, sendKey,
+            senderAdmission,
             readInboundCreation: (input) => smsReadInboundCreation(sms.provider, input) })
+          if (kind === 'inbound' && senderAdmission?.status !== 'admitted'
+            && !SmsInboundWebhook.parse(fields).OptOutType) {
+            const claimed = await deps.prisma.smsReceipt.updateMany({ where: {
+              id: receiptId, denialReplyClaimedAt: null,
+            }, data: { denialReplyClaimedAt: new Date() } })
+            if (claimed.count === 1) return reply.type('text/xml; charset=utf-8').send(unverifiedSms)
+          }
         } catch (error) {
           if (error instanceof z.ZodError) return sendApiError(reply, 400, 'CALLBACK_INVALID', 'Invalid callback')
           if (error instanceof SmsDomainError) return sendApiError(reply, error.status, error.code, error.message)

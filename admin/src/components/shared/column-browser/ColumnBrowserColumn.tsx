@@ -5,6 +5,7 @@ import { pageHeaderRenderProps } from '../screen-bar-actions'
 import { useCallback, useEffect, useLayoutEffect, useRef, type PointerEvent, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useScrollMemory } from '../../../hooks/useScrollMemory'
+import { useSiteAgentSeparator } from '../../../hooks/useSiteAgentSeparator'
 import { PhoneBackButton } from '../../../navigation/PhoneBackButton'
 import { PhoneNavigationButton } from '../../../navigation/PhoneNavigationButton'
 import { useColumnBackContext } from '../../../navigation/LocalBackContext'
@@ -40,9 +41,12 @@ export const BrowserColumnResizeHandle = ({ max, min, onResize, width }: ColumnR
   // Tears down an in-progress drag's window listeners + body styles if the
   // column unmounts mid-drag (e.g. the browser opens/closes a deeper column).
   const cleanup = useRef<(() => void) | null>(null)
+  const separator = useRef<HTMLDivElement | null>(null)
   useEffect(() => () => cleanup.current?.(), [])
 
   const clamp = (value: number): number => Math.min(max, Math.max(min, value))
+  useSiteAgentSeparator(separator, { value: width, min, max, unit: 'pixels',
+    resize: (next) => onResize(clamp(next), true) })
 
   const startResize = (event: PointerEvent<HTMLDivElement>) => {
     event.preventDefault()
@@ -122,6 +126,7 @@ export const BrowserColumnResizeHandle = ({ max, min, onResize, width }: ColumnR
       }}
       onPointerDown={startResize}
       role="separator"
+      ref={separator}
       tabIndex={0}
     >
       <div className="h-full w-px bg-[color:var(--sep)] transition-colors group-hover:bg-[color:var(--accent)] group-focus:w-0.5 group-focus:bg-[color:var(--accent)]" />
@@ -160,6 +165,12 @@ const ColumnHeaderActions = ({ actions }: { actions: PageHeaderAction[] }) => (
 
 type ColumnBrowserColumnProps = {
   actions?: PageHeaderAction[]
+  /**
+   * A strip under the header, above the rows: the Finder's upload tray on a
+   * single-column screen, where the column *is* the screen and anything the
+   * browser draws outside it is on the underlay nobody is looking at.
+   */
+  banner?: ReactNode
   children: ReactNode
   footer?: ReactNode
   leading?: ReactNode
@@ -195,6 +206,7 @@ type ColumnBrowserColumnProps = {
 export const ColumnBrowserColumn = ({
   actions,
   children,
+  banner,
   footer,
   leading,
   onBack,
@@ -280,6 +292,7 @@ export const ColumnBrowserColumn = ({
           {actions && actions.length > 0 ? <ColumnHeaderActions actions={actions} /> : null}
         </div>
       )}
+      {banner}
       <div
         className="admin-page-body min-h-0 flex-1 overflow-y-auto px-[var(--page-gutter)] py-3"
         onScroll={scroll.onScroll}

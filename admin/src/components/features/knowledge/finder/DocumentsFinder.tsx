@@ -1,5 +1,5 @@
 import { useOpenRoute } from '../../../../navigation/useOpenRoute'
-import { useCallback, useEffect, useMemo, useReducer, useState } from 'react'
+import { Fragment, useCallback, useEffect, useMemo, useReducer, useState } from 'react'
 import { useLocation } from 'react-router-dom'
 import type { KnowledgePageRecord } from '../../../../facades/knowledge/hooks'
 import {
@@ -15,7 +15,6 @@ import { ColumnBrowserColumn } from '../../../shared/column-browser/ColumnBrowse
 import { ScreenHeader } from '../../../shared/ScreenHeader'
 import { ColumnBrowserViewport } from '../../../shared/column-browser/ColumnBrowserViewport'
 import { useKnowledge } from '../KnowledgeProvider'
-import { useOpenDocument } from '../useOpenDocument'
 import { isAgentDraft } from '../page-status'
 import { FinderListHost } from './FinderListView'
 import { FinderRootBrowserColumn } from './FinderRootBrowserColumn'
@@ -47,6 +46,7 @@ import { agentDocumentsSpaceDisplayName } from './agent-space-name'
 import { finderText } from './finder-text'
 import { FinderUploadInput, UploadLeaveGuard, useFinderUploads } from './UploadQueue'
 import { useFinderMenus } from './FinderContextMenus'
+import { useFinderArchive } from './useFinderArchive'
 import { MoveToDialog } from './MoveToDialog'
 import { useFinderMove } from './useFinderMove'
 import { useFinderToolbar } from './useFinderToolbar'
@@ -217,7 +217,8 @@ export const DocumentsFinder = ({
 
   // Where an opened document goes: the pane beside the browser, or — on the
   // desktop shell — a window of its own. A folder never reaches it.
-  const openDocument = useOpenDocument()
+  const { archiveDialog, openArchive, openDocument, openFileOrDocument, openVirtualArchive } =
+    useFinderArchive(Boolean(knowledge.selectedSpace?.canWrite))
 
   const openPageIn = useCallback(
     (level: FinderFolderLevel, page: KnowledgePageRecord) => {
@@ -227,9 +228,9 @@ export const DocumentsFinder = ({
         dispatch({ columnKey: `folder:${page.id}`, type: 'enterColumn' })
         return
       }
-      openDocument(page, () => knowledge.openPagePath([...prefix, page.id]))
+      openFileOrDocument(page, () => knowledge.openPagePath([...prefix, page.id]))
     },
-    [browseTo, knowledge, openDocument, pagePath],
+    [browseTo, knowledge, openFileOrDocument, pagePath],
   )
 
   // ── Spreadsheets ──────────────────────────────────────────────────────────
@@ -307,10 +308,17 @@ export const DocumentsFinder = ({
 
   const menus = useFinderMenus({
     onConvertToSpreadsheet: spaceCanWrite ? spreadsheets.convert : undefined,
+    onOpenArchive: openArchive,
     onCreateRootFolder,
     onCreateSpreadsheet: spaceCanWrite ? spreadsheets.openCreate : undefined,
     onImportSpreadsheet: spaceCanWrite ? spreadsheets.openImport : undefined,
-    onNewFolderIn: openNewFolderIn,
+    // The menu names a folder by its page id; the inline "new folder" row
+    // is keyed by the column that shows it. Without this translation the
+    // row was keyed to a bare id no column has, and New folder inside did
+    // nothing a person could see.
+    onNewFolderIn: (parentPageId) => openNewFolderIn(
+      parentPageId ? `folder:${parentPageId}` : `space:${selectedSpaceId}`,
+    ),
     onRefresh: () => void virtualQuery.refetch(),
     onUploadFiles: uploads.openPicker,
     // Injected rather than imported: the menu owns *when* a move opens, the
@@ -374,6 +382,27 @@ export const DocumentsFinder = ({
     />
   ) : null
 
+  const agentsDirectoryActive = knowledge.selectedRoot?.kind === 'agents'
+  const activeRead = orgScope && (rootColumnActive || agentsDirectoryActive)
+    ? rootQuery : virtualColumnKey ? virtualQuery : pagesQuery
+
+  const statusBar = <FinderStatusStrip
+      itemCount={agentsDirectoryActive
+        ? rootQuery.data?.agentHomes.length ?? 0
+        : virtualColumnKey ? virtualList.length : activeRows.length}
+      message={uploads.statusMessage}
+      readState={activeRead.isError ? 'error' : activeRead.isLoading ? 'loading' : 'ready'}
+      more={Boolean(virtualColumnKey && virtualQuery.hasNextPage)}
+      selectedCount={selection.ids.length}
+      showStorage={orgScope}
+      single={single}
+      transferRows={transfers.progressRows}
+      truncated={agentsDirectoryActive
+        ? rootQuery.data?.agentHomesTruncated ?? false
+        : rootQuery.data?.sharedTruncated ?? false}
+      uploads={uploads}
+    />
+
   const columns = [
     ...(orgScope ? [rootColumn] : []),
     ...(agentsColumn ? [agentsColumn] : []),
@@ -391,6 +420,7 @@ export const DocumentsFinder = ({
             // Latest and Shared with me list folders too, and a folder is a
             // place to browse to, never a window.
             if (row.kind === 'folder') return inPlace()
+            if (openVirtualArchive(row)) return
             openDocument({ id: row.id, spaceId: row.home.spaceId, title: row.title }, inPlace)
           }}
           query={virtualQuery}
@@ -416,6 +446,11 @@ export const DocumentsFinder = ({
             ]
             return columnActions.length > 0 ? columnActions : undefined
           })()}
+          // On `single` each folder column is a screen of its own and the
+          // Finder's root, where the strip would otherwise sit, is the
+          // underlay beneath it — so the upload strip rides in the column,
+          // under its header, and only while something is uploading.
+          banner={single ? statusBar : undefined}
           key={level.key}
           // A pushed layer with no way out is a trap: a folder returns to
           // its parent, a root folder's listing to the root column.
@@ -471,26 +506,6 @@ export const DocumentsFinder = ({
     agentsColumn, columns, folderCount: levels.length, orgScope, pathname,
     rootColumn, single, slots: columnSlots, virtualColumnKey,
   })
-  const agentsDirectoryActive = knowledge.selectedRoot?.kind === 'agents'
-  const activeRead = orgScope && (rootColumnActive || agentsDirectoryActive)
-    ? rootQuery : virtualColumnKey ? virtualQuery : pagesQuery
-
-  const statusBar = <FinderStatusStrip
-      itemCount={agentsDirectoryActive
-        ? rootQuery.data?.agentHomes.length ?? 0
-        : virtualColumnKey ? virtualList.length : activeRows.length}
-      message={uploads.statusMessage}
-      readState={activeRead.isError ? 'error' : activeRead.isLoading ? 'loading' : 'ready'}
-      more={Boolean(virtualColumnKey && virtualQuery.hasNextPage)}
-      selectedCount={selection.ids.length}
-      showStorage={orgScope}
-      single={single}
-      transferRows={transfers.progressRows}
-      truncated={agentsDirectoryActive
-        ? rootQuery.data?.agentHomesTruncated ?? false
-        : rootQuery.data?.sharedTruncated ?? false}
-      uploads={uploads}
-    />
 
   // List view is a split affordance: on `single` a column *is* one folder.
   const listView = view === 'list' && !single && !virtualColumnKey && !agentsDirectoryOpen && levels.length > 0
@@ -522,9 +537,9 @@ export const DocumentsFinder = ({
           <FinderScopeReadState query={pagesQuery} />
         ) : treeView ? (
           <FinderTreePane activePageId={knowledge.openPageId} activeRootRowId={selectedRootRowId} browseTo={browseTo}
-            createFolderColumnKey={creatingFolderIn} createFolderPending={knowledge.createFolderPending}
+            createFolderColumnKey={creatingFolderIn} createFolderPending={knowledge.createFolderPending} menus={menus}
             onCancelFolder={closeNewFolder} onSubmitFolder={(name) => submitFolder(activeParentPageId, name)}
-            onOpenDocument={(page, path) => openDocument(page, () => knowledge.openPagePath(path))}
+            onOpenDocument={(page, path) => openFileOrDocument(page, () => knowledge.openPagePath(path))}
             onOpenRoot={openRootRow} onCreateSpace={onCreateRootFolder} pagePath={pagePath} pagesQuery={pagesQuery}
             root={rootQuery.data} rootQuery={rootQuery} rowsIn={rowsIn} selectedSpaceId={selectedSpaceId}
             scopedSpaceId={scope.kind === 'agent' ? selectedSpaceId : undefined}
@@ -564,14 +579,15 @@ export const DocumentsFinder = ({
           <div className="min-w-0 flex-1">
             <ColumnBrowserViewport
               activeColumn={displayedColumns.length - 1}
-              columns={displayedColumns}
+              columns={displayedColumns.map((column, index) => index === displayedColumns.length - 1
+                ? <Fragment key="archive-dialog">{column}{archiveDialog}</Fragment> : column)}
               columnWidths={displayedColumnSlots.map(widthFor)}
               stageScope="knowledge"
             />
           </div>
         )}
       </div>
-      {treeView ? null : statusBar}
+      {treeView || single ? null : statusBar}
       {documentPane && view !== 'tree' ? (
         <div className="absolute inset-0 z-[var(--layer-stack)] bg-[color:var(--main)]">{documentPane}</div>
       ) : null}
@@ -583,6 +599,7 @@ export const DocumentsFinder = ({
       <UploadLeaveGuard queue={uploads.queue} />
       {spreadsheets.dialogs}
       {menus.dialogs}
+      {treeView || view === 'list' ? archiveDialog : null}
       {transfers.prompt}
     </div>
   )

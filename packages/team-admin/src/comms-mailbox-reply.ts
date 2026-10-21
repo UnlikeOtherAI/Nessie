@@ -14,6 +14,7 @@ import {
 } from './comms-reply-admission.js'
 import { recoverCommsReply } from './comms-reply-recovery.js'
 import { settleCommsReply } from './comms-reply-settlement.js'
+import { isStoredBodyOf, signOutgoingMail } from './email-signature.js'
 
 export class CommsMailboxReplyError extends Error {
   constructor(readonly status: number, readonly code: string, message: string) {
@@ -58,7 +59,7 @@ const sendCommsMailboxMessage = async (
     const sameAuthor = input.author.kind === 'agent' ? previous.authorAgentId === input.author.agentId
       : previous.authorUserId === input.author.userId
     if (!sameAuthor || previous.conversationId !== input.conversationId || previous.streamId !== input.streamId
-      || previous.body !== input.body || previous.replyToMessageId !== input.inReplyToMessageId
+      || !isStoredBodyOf(previous.body, input.body) || previous.replyToMessageId !== input.inReplyToMessageId
       || !commsEmailCoverageEqual(previous.replyCoverage, input.replyCoverage)
       || !commsReplySentFiles(previous.attachmentSummary, files.map((file) => file.id))) {
       throw new CommsMailboxReplyError(409, 'SEND_KEY_REUSED', 'This send request changed')
@@ -125,7 +126,12 @@ const sendCommsMailboxMessage = async (
     }
     if (input.author.kind === 'agent' && !await input.authorizeDraftSend?.()) throw unavailable()
   }
-  const claim = await claimCommsReply(prisma, { ...input, endpointId: endpoint.id,
+  // The signature is fixed once, here, before the claim stores the body and the send fingerprints it.
+  const signed = await signOutgoingMail(prisma, { organizationId: input.organizationId, kind: 'mailbox',
+    mailboxId: connection.id, address: connection.address, body: input.body,
+    author: input.author.kind === 'agent' ? { kind: 'agent', agentId: input.author.agentId }
+      : { kind: 'person', userId: input.author.userId } })
+  const claim = await claimCommsReply(prisma, { ...input, body: signed.text, endpointId: endpoint.id,
     ...(input.author.kind === 'agent' ? { limits: { perHour: CLIENTS_AGENT_REPLY_CAPS.perConversationPerHour,
       perDay: CLIENTS_AGENT_REPLY_CAPS.perConversationPerDay } } : {}),
     attachments: files.map((file) => ({ id: file.id, mime: file.mime })),
@@ -141,7 +147,8 @@ const sendCommsMailboxMessage = async (
     result = await dispatchMailboxSendAction(prisma, {
       clientRequestId: input.idempotencyKey, connection, organizationId: input.organizationId, ownerUserId,
       mail: { idempotencyKey: input.idempotencyKey, to: [stream.customerAddress], subject: stream.subject || stream.conversations[0]?.conversation.topic || '',
-        body: input.body, ...(replyingTo?.rfcMessageId ? { inReplyTo: replyingTo.rfcMessageId } : {}) },
+        body: signed.text, ...(replyingTo?.rfcMessageId ? { inReplyTo: replyingTo.rfcMessageId } : {}) },
+      html: signed.html,
       commsDispatch: { conversationId: input.conversationId, streamId: input.streamId,
         ...(input.replyCoverage ? { replyCoverage: input.replyCoverage } : {}),
         sendFenceRevision: input.expectedSendFenceRevision, author: input.author,

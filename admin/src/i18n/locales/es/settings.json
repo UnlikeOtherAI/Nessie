@@ -23,6 +23,28 @@
     "autoRedirect": "Redirección automática",
     "detailsGroup": "Datos de la cuenta"
   },
+  "telephone": {
+    "title": "Número de teléfono",
+    "number": "Número",
+    "verified": "Verificado",
+    "pending": "Verificación pendiente",
+    "pendingHint": "Tu número verificado actual seguirá activo hasta que verifiques este número.",
+    "change": "Cambiar número",
+    "add": "Añadir número",
+    "save": "Guardar número",
+    "colleagueVisibility": "Visible para compañeros",
+    "verification": "Verificación",
+    "verifyButton": "Verificar mi número",
+    "noSender": "Para verificarlo, el equipo necesita un número de SMS del mismo país.",
+    "code": "Código de seis dígitos",
+    "confirm": "Confirmar código",
+    "loadFailed": "No se pudo cargar tu número de teléfono.",
+    "saveFailed": "No se pudo guardar tu número. Inténtalo de nuevo.",
+    "sendFailed": "No se pudo enviar el código por SMS. Inténtalo de nuevo.",
+    "visibilityFailed": "No se pudo cambiar quién ve tu número. Inténtalo de nuevo.",
+    "removeFailed": "No se pudo eliminar tu número. Inténtalo de nuevo.",
+    "codeRejected": "No se pudo verificar el código. Revísalo o solicita uno nuevo."
+  },
   "avatar": {
     "saveFailed": "No se pudo guardar la foto",
     "removeFailed": "No se pudo quitar la foto",
@@ -652,6 +674,9 @@
       "boardsWrite": "Leer y modificar tableros",
       "documentsRead": "Leer documentos",
       "documentsWrite": "Crear borradores de documentos",
+      "clientsRead": "Leer Clientes",
+      "clientsWrite": "Trabajar en Clientes",
+      "clientsSend": "Escribir a clientes",
       "separator": ", "
     },
     "pair": "Vincular un agente",
@@ -685,6 +710,13 @@
     "wantsToWorkUntil": " quiere trabajar como tú hasta {{date}}.",
     "ableTo": "Podrá",
     "verifyClient": "Permite esto solo si acabas de ejecutar una herramienta que mostró este código. El nombre anterior lo elige la herramienta y no se verifica.",
+    "authorizeTitle": "Conectar un programa",
+    "authorizeDescription": "Un programa quiere trabajar en Nessie en tu nombre. Solo puede acceder a lo que tú puedes, y puedes desconectarlo aquí en cualquier momento.",
+    "verifyRedirect": "Permítelo solo si acabas de conectar Nessie en {{host}}. Después volverás allí.",
+    "worksInTeam": "Cuenta: {{name}} · Equipo: {{team}}",
+    "invalidAuthorization": "Esta solicitud de conexión ha caducado o ya se respondió. Vuelve al programa y conecta Nessie de nuevo.",
+    "returning": "Volviendo a {{host}}…",
+    "connecting": "Conectando…",
     "done": "Listo",
     "dontAllow": "No permitir",
     "pairing": "Vinculando…",
@@ -712,6 +744,18 @@
       "documents_write": {
         "label": "Crear borradores de documentos",
         "detail": "Crear y editar borradores. La publicación sigue requiriendo tu aprobación: el agente puede solicitarla, pero no publicar por su cuenta."
+      },
+      "clients_read": {
+        "label": "Leer Clientes",
+        "detail": "Ver las conversaciones con clientes, contactos, listas de contactos, boletines y envíos de formularios que tú puedes ver."
+      },
+      "clients_write": {
+        "label": "Trabajar en Clientes",
+        "detail": "Añadir notas, tomar, asignar y cerrar conversaciones, mantener listas de contactos y preparar boletines. Cada boletín lo sigue enviando una persona."
+      },
+      "clients_send": {
+        "label": "Escribir a clientes",
+        "detail": "Responder a clientes y empezar conversaciones por correo o SMS en tu nombre. Los clientes los reciben. Desactivado hasta que lo actives."
       }
     },
     "revokedAt": "revocado el {{date}}",
@@ -723,7 +767,17 @@
     "orgListTitle": "Agentes vinculados a la organización",
     "userListTitle": "Tus agentes vinculados",
     "emptyOrganization": "No hay agentes vinculados en esta organización.",
-    "program": "Agente vinculado"
+    "program": "Agente vinculado",
+    "teamsTitle": "Equipos",
+    "currentTeam": "El equipo en el que estás ahora",
+    "teamsDetail": "Trabaja en un equipo cada vez y nunca mueve nada entre ellos. Añadir un equipo te cambia a él un momento.",
+    "addingTeams": "Añadiendo {{client}} a tus otros equipos",
+    "teamAdded": "añadido",
+    "teamWaiting": "pendiente",
+    "openingTeam": "Abriendo {{team}}…",
+    "teamBlocked": "No se pudo abrir {{team}} sin volver a iniciar sesión en él.",
+    "continueWithout": "Continuar sin {{team}}",
+    "cancelConnecting": "Cancelar"
   },
   "settingsGate": {
     "lockedAt": "Esta opción se configuró en el nivel {{scope}} y no se puede cambiar aquí.",

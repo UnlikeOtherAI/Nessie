@@ -69,12 +69,14 @@ Screen bars share the `@nessie/screen-bar` descriptor across web and native
 renderers; read [the native shell contract](docs/navigation/native-shell.md)
 before changing their data, publishers, actions or layout.
 
+Received file pills use the [shared attachment viewer](docs/testing/attachment-viewer.md); authenticated native file export follows the capability and byte-transfer contract in [native shell file export](docs/navigation/native-shell.md#file-export).
+
 ## Workflow
 
 - Worktrees are mandatory. The main project checkout always stays on `main`; never edit it directly. Every task — and every parallel agent/CLI — works in its own git worktree under `.worktrees/` (gitignored), on a task-specific branch. Never reset, clean, or discard another worktree's or agent's work.
 - **`main` is protected: every change lands through a pull request, and only a green one can merge.** Nothing pushes to `main` directly — the branch rejects it, for admins too. When a task is done, push the branch and open a PR (`gh pr create`). Twelve check names are required — Lint, Type Check, Build, Test, Upgrade Path, Mock-LLM Smoke, Multi-Instance Smoke and the three-leg `Production Image {app,admin,web}` matrix from the CI workflow, and Linux Desktop Bundle and Windows Native from the Desktop CI workflow (`desktop-ci.yml`, split out so a desktop build never holds a server deploy) — and both workflows run on the branch push, so the checks are already reporting by the time the PR exists. They run **in parallel** — the one `needs` is `Test`, the check that stands for its eight test legs (API in three shards, worker unit, worker database in two shards, the executor packages, every other package; `scripts/ci-tests.mjs`) — so a red Lint no longer hides whether the tests passed, and the merge gate is the required-check list rather than job ordering. **`Production Image` builds only changed image inputs on branches and `main`, without pushing them; main reuses verified unchanged images with updated revision metadata; every run that builds an image saves it (main for three days, a branch for one, and the hourly `Purge Artifacts` workflow deletes what Deploy can no longer use well before that), and Deploy publishes the exact images after the gate passes — an identical-tree branch run can promote immediately when it saved all three** (see [redeploying](docs/deployment/redeploying.md)), because every other check compiles the workspace on the runner with the whole repo on disk, while the images build from a partial context each Dockerfile assembles by hand — so anything a context omits used to surface only in Deploy, after merge. An import of `scripts/dev-ports.mjs` added to `admin/vite.config.ts` passed all nine checks, merged, and then broke production promotion. **Browser UI suites do not run in GitHub Actions.** Run relevant headless suites locally through the existing `@nessie/admin` `test:e2e:*` commands when UI verification is needed; see [the testing standard](docs/standards/testing.md). Each job resolves its own scope through `scripts/ci-scope.mjs`: on branches and main, Turbo tasks are narrowed with `--affected` (main compares against a successful ancestor run of the same workflow); test legs, smoke and upgrade suites, desktop bundles, and each production image build skip their expensive steps when their inputs did not change. Required check names still report. Shared workspace build inputs widen workspace checks only; unrelated root scripts and workflow files use their own checks. Native bundles and installers follow their own changed inputs, so a Turbo test configuration change never starts an MSI compiler. Automated nightly audits and an unavailable verified baseline retain the CI full-run policy; they do not require unrelated local builds by an agent. Main does not force a full run merely because it is main. Required checks still report explicit skips, and main saves all three built or reused image artifacts for Deploy; see [the testing standard](docs/standards/testing.md). Turbo's cache is shared per task across jobs and runs, and a test pass on unchanged inputs is replayed in CI only ([testing](docs/standards/testing.md#turbos-cache-in-ci)), which is what keeps the serial `^typecheck` chain cheap — do not remove that chain to parallelise it, as it is also what puts a package's dependencies into its typecheck cache hash. **No human approval is required: merge as soon as the checks are green** (`gh pr merge --merge`), in the same turn — do not leave finished work parked in a PR unless the user says otherwise or verification is blocked. Then in the main checkout run `git switch main && git pull --ff-only`, remove the worktree (`git worktree remove …`), and delete the merged branch. **Removing a worktree deletes everything inside it, so nothing durable may live there** — the local database once did, as a bind mount under `.nessie/docker/postgres`, and a routine removal destroyed the entire local install without one loud failure. The rule and the one-time migration are in [docs/standards/local-state.md](docs/standards/local-state.md); `pnpm lint` enforces it. Branches are not required to be up to date with `main` before merging: merge traffic is heavy and forcing a re-sync per merge would serialise everything. This gate exists because a stale test once kept `main`'s CI red for 25 consecutive merges while the separate Deploy workflow shipped every one of them.
 - **Verification follows the current task's changed components only.** Use the task/PR diff, including uncommitted edits, to select focused checks. Do not build, compile, install or visually test an unchanged component because it shares this monorepo or because another session changed it. Native bundles and MSI compilers require a change to that native component's own inputs; adding a Turbo test task does not qualify. Required CI check names still report successful explicit skips outside their scope. See [verification scope](docs/standards/testing.md#verification-scope).
-- A `pnpm-lock.yaml` change alone starts native packaging only when its changed importer or package records can affect the native dependency graph; server-only additions report native skips. See [verification scope](docs/standards/testing.md#verification-scope).
+- Native CI and automatic releases share the resolved dependency and build-input filter; unrelated lockfile records, test commands, docs, artwork generators and other platforms' packaging do not rebuild native apps. See [verification scope](docs/standards/testing.md#verification-scope).
 - Commit and push after every turn. No exceptions. If there is nothing to commit, skip.
 - Do not create a PR until every user-visible string has an accurate translation in every supported language and `pnpm lint:translations` passes; CI must reject missing translations.
 - **Production promotion is exact-SHA gated.** The serialized Deploy workflow
@@ -162,6 +164,7 @@ before changing their data, publishers, actions or layout.
 - `pnpm --filter @nessie/admin build` produces the static admin bundle
   (`dist/`); `pnpm --filter @nessie/admin preview` serves it. Prod/CI only —
   use `pnpm dev` for the local loop.
+- The backend image installs `libarchive-tools` for Documents archive browsing and extraction; see [knowledge-base requirements](docs/knowledge-base-requirements.md).
 - The Linux desktop workflow generates Prisma, builds `@nessie/executor` with
   its workspace dependencies, and prepares the packaged runtime before Tauri
   builds; keep that ordering aligned with the Windows desktop workflow.
@@ -280,6 +283,8 @@ focused gates and restricted-reply boundaries follow [Reply all](docs/testing/ma
 
 ## Architecture
 
+The Site agent script and Help/Chat pilot, selected-team inference billing, current-page WebMCP index and versioned reviewed procedures follow [Site Agent Toolbox](docs/site-agent-toolbox.md); shared control adapters and local function checks follow [capability verification](docs/testing/site-agent-capabilities.md), and the manual-only [live driver](docs/testing/site-agent-live.md) proves real sign-in and teaching; commercial subscription activation remains separate.
+
 **The codebase.**
 
 - **API** (`api/`, default port 5454) — multi-tenant REST control plane: auth (OIDC/session), channels, tasks, approvals, triggers, MCP connector management, token ledger, audit log
@@ -346,9 +351,14 @@ when one changes, the same turn updates it, not this section.
   than the work surface's.
   Read [`docs/standards/design-system.md`](docs/standards/design-system.md)
   before writing code here.
-- **Calling the Personal Assistant (Gemini Live voice).** The API is a
-  credential broker, not a media path: the client opens the constrained
-  Gemini Live socket itself and audio flows device↔Google.
+- **Agent voice and telephone call foundations.** Browser voice uses the API
+  as a credential broker; telephone media needs a separately admitted server
+  bridge. The focused `test:product-awareness` gate covers Twilio wire and
+  call-status ordering alongside agent voice settings; `test:voice-provider`
+  covers regional Twilio Call operations and team-visible telephone data;
+  `test:telephone` covers signed webhooks and UOA service assertions;
+  `test:voice-intent` covers the
+  prepaid outbound intent against an exclusive migrated database.
   Read [`docs/standards/voice-calling.md`](docs/standards/voice-calling.md)
   before writing code here.
 - Personal Kelpie account connectivity, outbound gateway authentication, canonical
@@ -427,9 +437,15 @@ when one changes, the same turn updates it, not this section.
 - **Paired agents (Nessie as an MCP server).** A paired credential names a
   human and can never reach more than they can; publishing is an approval, never
   a scope; and pairing itself is governed by the settings cascade and visible to
-  an owner.
+  an owner. ChatGPT, Claude and Claude Code connect through the OAuth 2.1
+  authorization server at `/mcp/oauth/*`, CLI agents through the device grant;
+  both reach one consent decision. Every tool declares its `effect` and a
+  `title`; `https://nessie.works/mcp` is a proxied alias the API names back as
+  the resource (`NESSIE_MCP_ALIAS_ORIGINS`), never a redirect.
   Read [`docs/standards/paired-agents.md`](docs/standards/paired-agents.md)
-  before writing code here.
+  before writing code here; connecting a client is
+  [connecting MCP clients](docs/connecting-mcp-clients.md), and the directory
+  listings are [MCP directory submissions](docs/mcp-directory-submissions.md).
 - **Agent communications and prior work.** Conversation history, attributed updates and readable specialist exchanges share existing surfaces and access gates; read [agent communications](docs/standards/agent-communications.md).
 - **Personal-assistant tools and route mirroring.** A PA tool that does what a
   person does by clicking calls the same function that person's button calls,
@@ -628,6 +644,8 @@ when one changes, the same turn updates it, not this section.
   before writing code here; its scope and verification section links the product contract and inbox journey.
 - **A connected mailbox is somebody else's store.** Read [connected mailboxes](docs/standards/connected-mailboxes.md)
   before writing code here for the separate access/effective-user decisions, pinned send authority and content-free review doorways.
+- **One company email signature, appended once where a send's body is fixed.** Read
+  [email signatures](docs/standards/email-signatures.md) before touching the template, merge fields, mailbox signature settings or any outbound send path.
 - **A Facebook Page or Instagram account is a Clients channel through Meta's
   official API only.** One sealed token per Page, one owning organisation per
   account (a database index), a webhook verified before it is queued, a send
@@ -640,8 +658,8 @@ when one changes, the same turn updates it, not this section.
   public run may touch.** The bubble a team puts on its own site is one more
   `web` endpoint designed on a page of its own; a visitor's wake holds only
   the Clients reply tools and reads only the folders the page names, whatever
-  the agent's own access says, and the key is public while Allowed websites
-  is the lock. Read [`docs/plans/2026-10-16-website-chat/overview.md`](docs/plans/2026-10-16-website-chat/overview.md)
+  the agent's own access says; the key is public, Allowed websites locks
+  browsers only, and the limits bound every other caller. Read [`docs/plans/2026-10-16-website-chat/overview.md`](docs/plans/2026-10-16-website-chat/overview.md)
   before writing code here.
 - **Clients sender identities use one typed assignment flow per address or number.**
   Read [contact identities](docs/standards/comms-contacts.md),
@@ -817,7 +835,9 @@ before writing code here.
 All blob file operations go through the one `@nessie/runtime` `FileService`,
 and storage accounting is part of the file op, never optional; uploads stream,
 previewable uploads own a thumbnail, and a run's context carries its messages'
-attachments through the same chokepoint.
+attachments through the same chokepoint; non-image content is read on demand
+through bounded `attachment_read` text ranges or PDF extraction. A chat file's
+viewer saves an accounted copy to Docs without moving its message attachment.
 Read [`docs/standards/file-storage.md`](docs/standards/file-storage.md)
 before writing code here.
 

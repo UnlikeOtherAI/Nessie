@@ -3,6 +3,7 @@ import toolFeedback from './toolFeedback.json'
 import kelpie from './kelpie.json'
 import sms from './sms.json'
 import websiteChat from './websiteChat.json'
+import siteAgents from './siteAgents.json'
 import type { TranslationNamespace } from '../../namespaces'
 import hubspotSync from './hubspotSync.json'
 import accountMenu from './accountMenu.json'
@@ -30,6 +31,7 @@ import billing from './billing.json'
 import triggers from './triggers.json'
 import emailTriggerReplies from './emailTriggerReplies.json'
 import mailConnections from './mailConnections.json'
+import emailSignatures from './emailSignatures.json'
 import comms from './comms.json'
 import workflows from './workflows.json'
 import taskSets from './taskSets.json'
@@ -81,6 +83,7 @@ export default {
   triggers,
   emailTriggerReplies,
   mailConnections,
+  emailSignatures,
   comms,
   workflows,
   taskSets,
@@ -108,4 +111,5 @@ export default {
   toolFeedback,
   platformSkills,
   websiteChat,
+  siteAgents,
 } satisfies Record<TranslationNamespace, unknown>

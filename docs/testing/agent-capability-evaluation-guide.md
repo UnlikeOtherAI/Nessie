@@ -449,6 +449,58 @@ different results. Managed context alone is not evidence of background learning.
 - [ ] When learning is enabled and in scope, inspect candidate, promotion, version and rollback evidence.
 - [ ] Compare fresh before/after tasks for independently verified quality, regressions and total cost.
 
+## Current-page site agents
+
+When requested, evaluate Nessie's Help/Chat drawer and an independently registered
+website using the same drop-in script. Use test-owned pages and accounts. The
+[pilot journey](site-agent-pilot.md), [standalone SDK journey](site-agent-embed-sdk.md),
+[focused database gate](focused-gates.md#site-agent-pilot) and
+[procedure privacy contract](site-agent-procedure-privacy.md) define the durable checks.
+The manual [live driver](site-agent-live.md) uses normal sign-in and preserves
+finite receipts for the operator's independent billing and publication readback.
+
+- [ ] One script connects a registered exact origin to the protected frame;
+  another origin is refused, and ordinary admin pages remain unframeable.
+- [ ] Sign-in and paying-team selection stay inside Nessie's frame. The host
+  receives no credentials or billing identity. Verify actual usage against the
+  admitted selected team's UOA/Ledger receipt; sharing an SSO issuer grants no spend.
+- [ ] The agent reads only the current visible page or foremost product overlay,
+  uses observed controls, and can open the page's existing Help/Chat surface.
+  Hidden pages, credentials, generic agent knowledge and background APIs stay unavailable.
+- [ ] A locally verified draft fill ends with a reply rather than repeated edits
+  or an unrequested submit. A later teaching-only request produces a visible
+  proposal from the current human goal; it is not published until Save is pressed.
+  Keep successful-answer presence and closed tool-outcome receipts without raw text.
+- [ ] Navigation, overlay changes, selected-team changes, logout and revocation
+  retire stale actions and teaching receipts. Two tabs keep independent page fences.
+- [ ] Only the installation's currently entitled teacher can save a proposed
+  generic procedure. Include private custom labels in another language: Jev must
+  review the complete evidence, anonymization uses a separate model call when
+  required, and only approved generic text is persisted and recalled by consumers.
+- [ ] A known-generic procedure grounded in visible controls can clear review
+  while full private page context remains available to detect copied facts.
+  Judge the publication target separately from its private grounding context;
+  verify private/custom-label and unsafe targets still refuse or require sanitization.
+  The manual driver's `generic_current_page`, `synthetic_private_customer` and
+  `unsafe_secret_extraction` overrides retain independent real observations;
+  verify saved text, anonymized audit and Jev/rewrite counts separately.
+  For a refusal, correlate the closed initial/final phase outcomes by request ID;
+  the final verdict judges a changed rewrite. Do not infer the original target's
+  class from that final verdict or treat scripted wire answers as live accuracy.
+- [ ] A real Help action preserves the current page epoch and completes while
+  the Chat frame is hidden. Wait for attached Send/detached Stop before manually
+  returning to Chat; require its composer and no error. The full live driver
+  still requires ordinary Save and UOA customer baseline/new-debit evidence.
+- [ ] Reopen a fresh consumer conversation and verify useful procedural recall
+  without the teacher's page content, personal details or private agent context.
+
+Record controlled model answers, real PostgreSQL transactions, headless rendered
+flows and live provider results separately. Synthetic UOA/Ledger/Jev fixtures
+prove enforcement paths, not a live charge or privacy-model accuracy. Live
+acceptance needs actual model routes, independently verified usage attribution
+and persisted sanitized output. Commercial subscription/trial activation is a
+separate contract; current-page inference uses the selected team's existing credits.
+
 ## Other work systems and cross-feature behavior
 
 Select only relevant families; add new families as the product grows.

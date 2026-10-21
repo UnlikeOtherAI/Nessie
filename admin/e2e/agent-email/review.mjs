@@ -72,18 +72,20 @@ try {
       assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'No page overflow')
       if (action === 'attachments') {
         const file = card.getByTestId('comms-attachment-file')
-        await file.getByRole('button', { name: 'review.txt', exact: true }).click()
+        await file.getByRole('button', { name: 'View review.txt', exact: true }).click()
         const viewer = page.getByTestId('attachment-viewer')
         await viewer.getByText('reviewed', { exact: true }).waitFor()
         await page.screenshot({ path: resolve(output, `hosted-review-preview-${width}.png`), fullPage: true })
         await viewer.getByRole('button', { name: 'Close preview', exact: true }).click()
         await viewer.waitFor({ state: 'detached' })
+        await file.getByRole('button', { name: 'View review.txt', exact: true }).click()
         const [download] = await Promise.all([page.waitForEvent('download'),
-          file.getByRole('button', { name: 'Download review.txt', exact: true }).click()])
+          viewer.getByRole('button', { name: 'Download review.txt', exact: true }).click()])
         assert.equal(download.suggestedFilename(), 'review.txt')
         const downloaded = resolve(output, `hosted-review-download-${width}.txt`)
         await download.saveAs(downloaded)
         assert.equal(await readFile(downloaded, 'utf8'), 'reviewed')
+        await viewer.getByRole('button', { name: 'Close preview', exact: true }).click()
       }
       await page.screenshot({ path: resolve(output, `hosted-review-${action.toLowerCase()}-${width}.png`), fullPage: true })
       const send = action === 'Send' || action === 'attachments'

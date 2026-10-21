@@ -4,6 +4,7 @@ import type { KnowledgePageRecord } from '../../../../facades/knowledge/hooks'
 import { isDesktopApp } from '../../../../lib/desktop'
 import { useKnowledge } from '../KnowledgeProvider'
 import { buildProjectDocumentsChildren } from './buildDocumentsTreeModel'
+import type { FinderMenus } from './finder-menu-types'
 import { usePublishProjectDocumentsMenu } from './project-documents-menu'
 import { useDocumentsTreeExpansion } from './useDocumentsTreeExpansion'
 
@@ -12,6 +13,7 @@ type ProjectDocumentsMenuPublisherProps = {
   browseTo: (path: string[]) => void
   createFolderColumnKey: string | null
   createFolderPending: boolean
+  menus?: Pick<FinderMenus, 'rowMenuButton' | 'rowProps'>
   onCancelFolder: () => void
   onOpenDocument: (page: KnowledgePageRecord, path: string[]) => void
   onSubmitFolder: (name: string) => void

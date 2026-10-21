@@ -5,6 +5,7 @@ import Placeholder from '@tiptap/extension-placeholder'
 import { Markdown } from '@tiptap/markdown'
 import { EditorContent, useEditor, type Editor } from '@tiptap/react'
 import StarterKit from '@tiptap/starter-kit'
+import { useSiteAgentEditable } from '../../../hooks/useSiteAgentEditable'
 import { Notice } from '../../primitives/Notice'
 import { AttachmentImage, UploadPlaceholder } from './AttachmentImageNode'
 import { RichTextToolbar } from './RichTextToolbar'
@@ -49,6 +50,12 @@ export type MarkdownEditorProps = {
   ariaLabel: string
   autoFocus?: boolean
   className?: string
+  /**
+   * Receives the live Tiptap instance (and `null` on unmount), for a caller
+   * whose own controls act on the selection — the signature editor's
+   * "Insert field" menu. Reading state in render still comes from props.
+   */
+  editorRef?: (editor: Editor | null) => void
   /** Two lines at rest, growing with the text — the comment composer. */
   compact?: boolean
   disabled?: boolean
@@ -81,6 +88,7 @@ export const MarkdownEditor = ({
   className,
   compact = false,
   disabled = false,
+  editorRef: exposeEditor,
   onChange,
   onSubmitShortcut,
   onUploadImage,
@@ -168,6 +176,19 @@ export const MarkdownEditor = ({
     },
   })
   editorRef.current = editor
+  useSiteAgentEditable(editor && !editor.isDestroyed ? editor.view.dom : null, {
+    format: 'markdown',
+    fill: (markdown, { signal }) => {
+      if (!editor || editor.isDestroyed || !editor.isEditable || disabled || signal?.aborted) return false
+      return editor.commands.setContent(markdown, { contentType: 'markdown', emitUpdate: true })
+    },
+  })
+
+  useEffect(() => {
+    if (!exposeEditor) return undefined
+    exposeEditor(editor && !editor.isDestroyed ? editor : null)
+    return () => exposeEditor(null)
+  }, [editor, exposeEditor])
 
   useEffect(() => {
     if (!editor || editor.isDestroyed) return

@@ -126,13 +126,28 @@
     "add": "Aggiungi una persona…",
     "search": "Cerca persone…"
   },
+  "identitySelect": {
+    "choose": "Scegli…",
+    "label": "Opzioni",
+    "search": "Cerca…"
+  },
   "attachment": {
     "closeNamedPreview": "Chiudi l’anteprima di {{name}}",
     "downloading": "Download in corso…",
     "download": "Scarica",
     "closePreview": "Chiudi anteprima",
     "downloadNamed": "Scarica {{name}}",
-    "downloadFailed": "Impossibile scaricare il file. Riprova."
+    "downloadFailed": "Impossibile scaricare il file. Riprova.",
+    "previewUnsupported": "L’anteprima non è disponibile per questo file. Scaricalo per aprirlo in un’altra app.",
+    "downloadUnsupported": "Aggiorna Nessie per scaricare file nell’app oppure apri Nessie nel browser.",
+    "downloadTooLarge": "Questo file è troppo grande per essere scaricato nell’app (massimo 64 MiB). Apri Nessie nel browser per scaricarlo.",
+    "saveToDocs": "Salva in Documenti",
+    "savedToDocs": "Salvato in Documenti",
+    "chooseDocsFolder": "Scegli una cartella in Documenti",
+    "noWritableDocsFolders": "Non ci sono cartelle in cui puoi salvare.",
+    "docsFoldersFailed": "Impossibile caricare le cartelle.",
+    "saveToDocsFailed": "Impossibile salvare questo file. Riprova.",
+    "saveHere": "Salva qui"
   },
   "open": "Apri",
   "visibility": {
@@ -144,7 +159,12 @@
     "previewFailed": "Impossibile visualizzare l’anteprima di questo PDF. Scaricalo per aprirlo in un’altra app.",
     "loading": "Caricamento PDF…",
     "namedPage": "{{title}}, pagina {{page}}",
-    "retry": "Riprova anteprima"
+    "retry": "Riprova anteprima",
+    "zoomIn": "Ingrandisci",
+    "zoomOut": "Riduci",
+    "fitWidth": "Adatta alla larghezza",
+    "pageCount_one": "{{count}} pagina",
+    "pageCount_other": "{{count}} pagine"
   },
   "screenshot": {
     "singular": "Schermata",
@@ -343,5 +363,38 @@
     "failed": "Impossibile salvare.",
     "retry": "Riprova",
     "conflict": "Aggiornato da qualcun altro proprio ora"
+  },
+  "siteAgent": {
+    "tabs": "Guida e chat",
+    "chat": "Chat",
+    "intro": "Chiedimi aiuto con questa pagina. Il tuo team paga l’utilizzo dell’IA.",
+    "teaching": "La modalità apprendimento è attiva. Prima di salvare le procedure, viene verificato che non contengano informazioni private.",
+    "you": "Tu",
+    "agent": "Nessie",
+    "working": "Al lavoro…",
+    "error": "Non ho potuto completare questo passaggio. Riprova.",
+    "reviewing": "Verifica…",
+    "saveProcedure": "Salva procedura",
+    "saved": "Procedura salvata.",
+    "refused": "Non è stato possibile salvare questa procedura. Rimuovi i dati privati e riprova.",
+    "placeholder": "Chiedi informazioni su questa pagina…",
+    "latestMessages": "Ultimi messaggi",
+    "message": "Messaggio",
+    "stop": "Interrompi",
+    "send": "Invia",
+    "noHelp": "Questa pagina non ha ancora una guida scritta. Scegli Chat per chiedere aiuto.",
+    "connectTitle": "Collega la chat di Nessie",
+    "teamBilling": "Scegli il team che pagherà l’utilizzo dell’IA in questa chat.",
+    "team": "Team",
+    "continue": "Continua",
+    "signInFailed": "Accesso o connessione non riusciti. Riprova in una nuova finestra.",
+    "changeTeam": "Cambia team",
+    "payingTeam": "{{team}} paga l’utilizzo dell’IA.",
+    "signInExplanation": "Accedi con UnlikeOtherAI per usare i crediti IA del tuo team. L’accesso si apre in una finestra separata.",
+    "signingIn": "Accesso in corso…",
+    "signIn": "Accedi",
+    "connectionRefused": "Questo sito non è autorizzato per questo agente oppure l’accesso è terminato.",
+    "connecting": "Connessione a questa pagina…",
+    "procedurePublished": "Procedura dell’agente web pubblicata"
   }
 }

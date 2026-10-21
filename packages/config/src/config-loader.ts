@@ -17,7 +17,9 @@ import { parseOriginAllowlist } from './origin-allowlist.js'
 
 export const ConfigEnvMap = {
   NESSIE_MODE: 'mode',
+  NESSIE_SITE_AGENT_PILOT_INSTALLATION_ID: 'integrations.siteAgentPilotInstallationId',
   NESSIE_DEEPCRM_MCP_URL: 'integrations.deepCrmMcpUrl',
+  NESSIE_OPENAI_APPS_CHALLENGE: 'integrations.openAiAppsChallenge',
   NESSIE_AUTH_AUTO_REDIRECT: 'auth.autoRedirectToSso',
   NESSIE_AUTH_SECRET: 'auth.secret',
   NESSIE_ENCRYPTION_ACTIVE_KEY_VERSION: 'encryption.activeKeyVersion',
@@ -114,6 +116,8 @@ export const ConfigEnvMap = {
   NESSIE_RATE_LIMIT_EXECUTOR_ATTACHMENT_IP_WINDOW_MS: 'api.rateLimit.executorAttachmentIp.windowMs',
   NESSIE_RATE_LIMIT_PUBLIC_ROUTE_IP_MAX: 'api.rateLimit.publicRouteIp.max',
   NESSIE_RATE_LIMIT_PUBLIC_ROUTE_IP_WINDOW_MS: 'api.rateLimit.publicRouteIp.windowMs',
+  NESSIE_RATE_LIMIT_AGENT_CLIENT_REGISTRATION_IP_MAX: 'api.rateLimit.agentClientRegistrationIp.max',
+  NESSIE_RATE_LIMIT_AGENT_CLIENT_REGISTRATION_IP_WINDOW_MS: 'api.rateLimit.agentClientRegistrationIp.windowMs',
   NESSIE_RATE_LIMIT_SUBSCRIPTION_DEVICE_IP_MAX: 'api.rateLimit.subscriptionDeviceIp.max',
   NESSIE_RATE_LIMIT_SUBSCRIPTION_DEVICE_IP_WINDOW_MS: 'api.rateLimit.subscriptionDeviceIp.windowMs',
   NESSIE_RATE_LIMIT_SUBSCRIPTION_DEVICE_ACCOUNT_MAX: 'api.rateLimit.subscriptionDeviceAccount.max',
@@ -122,6 +126,10 @@ export const ConfigEnvMap = {
   NESSIE_RATE_LIMIT_VOICE_TRANSCRIPTION_IP_WINDOW_MS: 'api.rateLimit.voiceTranscriptionIp.windowMs',
   NESSIE_RATE_LIMIT_VOICE_TRANSCRIPTION_ACCOUNT_MAX: 'api.rateLimit.voiceTranscriptionAccount.max',
   NESSIE_RATE_LIMIT_VOICE_TRANSCRIPTION_ACCOUNT_WINDOW_MS: 'api.rateLimit.voiceTranscriptionAccount.windowMs',
+  NESSIE_RATE_LIMIT_TELEPHONE_VERIFICATION_IP_MAX: 'api.rateLimit.telephoneVerificationIp.max',
+  NESSIE_RATE_LIMIT_TELEPHONE_VERIFICATION_IP_WINDOW_MS: 'api.rateLimit.telephoneVerificationIp.windowMs',
+  NESSIE_RATE_LIMIT_TELEPHONE_VERIFICATION_ACCOUNT_MAX: 'api.rateLimit.telephoneVerificationAccount.max',
+  NESSIE_RATE_LIMIT_TELEPHONE_VERIFICATION_ACCOUNT_WINDOW_MS: 'api.rateLimit.telephoneVerificationAccount.windowMs',
   NESSIE_RATE_LIMIT_NEWSLETTER_SUBSCRIBE_IP_MAX: 'api.rateLimit.newsletterSubscribeIp.max',
   NESSIE_RATE_LIMIT_NEWSLETTER_SUBSCRIBE_IP_WINDOW_MS: 'api.rateLimit.newsletterSubscribeIp.windowMs',
   NESSIE_RATE_LIMIT_NEWSLETTER_SUBSCRIBE_FORM_MAX: 'api.rateLimit.newsletterSubscribeForm.max',
@@ -262,10 +270,13 @@ const DEFAULT_CONFIG: NessieConfig = {
       executorDaemonIp: { max: 60, windowMs: 10 * 60_000 },
       stepUpIp: { max: 10, windowMs: 10 * 60_000 },
       stepUpAccount: { max: 5, windowMs: 10 * 60_000 },
+      agentClientRegistrationIp: { max: 60, windowMs: 10 * 60_000 },
       subscriptionDeviceIp: { max: 240, windowMs: 10 * 60_000 },
       subscriptionDeviceAccount: { max: 120, windowMs: 10 * 60_000 },
       voiceTranscriptionIp: { max: 30, windowMs: 10 * 60_000 },
       voiceTranscriptionAccount: { max: 20, windowMs: 10 * 60_000 },
+      telephoneVerificationIp: { max: 30, windowMs: 15 * 60_000 },
+      telephoneVerificationAccount: { max: 5, windowMs: 15 * 60_000 },
       newsletterSubscribeIp: { max: 20, windowMs: 60_000 },
       newsletterSubscribeForm: { max: 600, windowMs: 60 * 60_000 },
       newsletterSignupAddress: { max: 1, windowMs: 5 * 60_000 },
@@ -294,6 +305,7 @@ const DEFAULT_CONFIG: NessieConfig = {
       publicRouteIp: { max: 1_200, windowMs: 60_000 },
     },
     landingOrigins: [],
+    mcpAliasOrigins: [],
   },
   github: {
     owner: 'UnlikeOtherAI',
@@ -520,6 +532,10 @@ export const loadConfig = (options: LoadConfigOptions = {}): NessieConfig => {
   // malformed entry refuses to start rather than silently never matching.
   if (env.NESSIE_LANDING_ORIGIN !== undefined) {
     setByPath(merged, 'api.landingOrigins', parseOriginAllowlist(env.NESSIE_LANDING_ORIGIN, 'NESSIE_LANDING_ORIGIN'))
+  }
+  if (env.NESSIE_MCP_ALIAS_ORIGINS !== undefined) {
+    setByPath(merged, 'api.mcpAliasOrigins',
+      parseOriginAllowlist(env.NESSIE_MCP_ALIAS_ORIGINS, 'NESSIE_MCP_ALIAS_ORIGINS'))
   }
 
   const config = NessieConfigSchema.parse(merged)

@@ -1,6 +1,7 @@
 import { z } from 'zod'
 
 export const AuditActionSchema = z.enum([
+  'site_agent.procedure_published',
   'comms.crm.record_created', 'comms.crm.record_updated', 'comms.crm.field_defined',
   'comms.crm.field_updated', 'comms.crm.field_archived',
   'comms.crm.object_defined', 'comms.crm.model_installed', 'comms.crm.model_mapped',
@@ -16,6 +17,10 @@ export const AuditActionSchema = z.enum([
   'comms.contact_list.members_removed',
   'comms.translation.settings_updated',
   'comms.translation.contact_policy_updated',
+  // A message to a customer that a paired program sent as a person. The
+  // message itself is authored as that person; this entry carries the
+  // program's credential (docs/standards/paired-agents.md).
+  'comms.customer_message.sent',
   // Clients › Newsletter. A draft's email is written many times a minute and
   // is not recorded; what a team decided, sent or took off its skip list is.
   'comms.newsletter.campaign_created',

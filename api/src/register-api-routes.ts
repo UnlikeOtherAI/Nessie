@@ -1,4 +1,7 @@
 import { registerGoalRoutes } from './routes/goals.js'
+import { registerSiteAgentPilotRoutes } from './routes/site-agent-pilot.js'
+import { registerSiteAgentEmbedRoutes } from './routes/site-agent-embed.js'
+import { registerSiteAgentScriptRoute } from './routes/site-agent-script.js'
 import { registerPlatformSkillRoutes } from './routes/platform-skills.js'
 import { registerAgentSkillRoutes } from './routes/agent-skills.js'
 import { registerPlatformSkillImportRoutes } from './routes/platform-skill-import.js'
@@ -67,6 +70,7 @@ import { registerNewsletterPublicRoutes } from './routes/newsletter-public.js'
 import { registerNewsletterEmbedRoute } from './routes/newsletter-embed.js'
 import { registerWebsiteChatPublicRoutes } from './routes/website-chat-public.js'
 import { registerWebsiteChatScriptRoute } from './routes/website-chat-script.js'
+import { registerSiteAgentRoutes } from './routes/site-agents.js'
 import { registerHubSpotSyncRoutes } from './routes/hubspot-sync.js'
 import { registerCommsCustomerAuthorityRoutes } from './routes/comms/customer-authorities.js'
 import { registerCustomerCommsEndpointRoutes } from './routes/customer-comms-endpoints.js'
@@ -78,6 +82,9 @@ import { createUoaSmsRuntime } from '@nessie/team-admin'
 import type { CommsSmsRuntime } from './routes/comms/sms-runtime.js'
 import { registerSmsAdministrationRoutes } from './routes/sms-administration.js'
 import { registerCommsSmsWebhookRoutes } from './routes/comms-sms-webhooks.js'
+import { registerPhoneCallWebhookRoutes } from './routes/phone-call-webhooks.js'
+import { registerPhoneMediaRoute } from './routes/phone-media.js'
+import { registerTelephoneProfileRoutes } from './routes/telephone-profile.js'
 import { registerCommsMetaWebhookRoutes } from './routes/comms-meta-webhooks.js'
 import { registerCustomerCommsSenderRoutes } from './routes/customer-comms-senders.js'
 import { registerCustomerCommsConversationRoutes } from './routes/customer-comms-conversations.js'
@@ -95,6 +102,7 @@ import { registerAgentMailFolderRoutes } from './routes/agent-mail-folders.js'
 import { registerAgentMailboxRoutes } from './routes/agent-mailbox.js'
 import { registerMailboxConnectionRoutes } from './routes/mailbox-connections.js'
 import { registerAccountRoutes } from './routes/accounts.js'
+import { registerEmailSignatureRoutes } from './routes/email-signature.js'
 import { registerAccessCheckRoutes } from './routes/access-check.js'
 import { registerConnectedMailRoutes } from './routes/connected-mail.js'
 import { registerModelSubscriptionRoutes } from './routes/model-subscriptions.js'
@@ -119,7 +127,9 @@ import { registerHomepageRegionRoutes } from './routes/homepage-region.js'
 import { registerIntegrationRoutes } from './routes/integrations.js'
 import { registerIterationRoutes } from './routes/iterations.js'
 import { registerKnowledgeBaseRoutes } from './routes/knowledge-base.js'
+import { registerKnowledgeAttachmentSaveRoutes } from './routes/knowledge-attachment-save.js'
 import { registerKnowledgeBaseFileRoutes } from './routes/knowledge-base-files.js'
+import { registerKnowledgeArchiveRoutes } from './routes/knowledge-archives.js'
 import { registerKnowledgeCommentRoutes } from './routes/knowledge-comments.js'
 import { registerKnowledgeDocumentTriggerRoutes } from './routes/knowledge-document-triggers.js'
 import { registerKnowledgeFinderRoutes } from './routes/knowledge-finder.js'
@@ -162,7 +172,11 @@ import { registerThoughtRoutes } from './routes/thoughts.js'
 import { registerThreadRoutes } from './routes/threads.js'
 import { registerToolRoutes } from './routes/tools.js'
 import { registerMcpAgentAuthRoutes } from './routes/mcp-agent-auth.js'
+import { registerMcpAgentConsentRoutes } from './routes/mcp-agent-consent.js'
+import { registerMcpAgentOAuthRoutes } from './routes/mcp-agent-oauth.js'
 import { registerMcpEndpointRoutes } from './routes/mcp-endpoint.js'
+import { registerMcpDiscoveryRoutes } from './routes/mcp-discovery.js'
+import { createMcpClientsRuntime } from './mcp/clients-runtime.js'
 import { registerWellKnownMcpResourceRoutes } from './routes/well-known-mcp-resource.js'
 import { registerTriggerRoutes } from './routes/triggers.js'
 import { registerTriggerMachineAccessRoutes } from './routes/trigger-machine-access.js'
@@ -196,6 +210,9 @@ export const registerApiRoutes = (
   )
 
   registerHealthRoutes(app, deps)
+  registerSiteAgentPilotRoutes(app, deps)
+  registerSiteAgentEmbedRoutes(app, deps)
+  registerSiteAgentScriptRoute(app)
   registerHomepageRegionRoutes(app, deps.landingOrigins)
   registerAuthRoutes(app, deps)
   registerChannelRoutes(app, deps)
@@ -211,14 +228,16 @@ export const registerApiRoutes = (
   registerTriggerMachineAccessRoutes(app, deps)
   registerStandingPolicyViewRoutes(app, deps)
   registerMcpAgentAuthRoutes(app, deps)
+  registerMcpAgentOAuthRoutes(app, deps)
+  registerMcpAgentConsentRoutes(app, deps)
   // One spreadsheet service per process: the model cache and the presence
   // budget are its closure state, and the page routes' restore branch, the
   // spreadsheet routes, the live lane and the MCP endpoint all read the same
   // cache. Built here rather than beside the knowledge routes because the MCP
   // endpoint registers first and needs the same instance.
   const spreadsheetContext = createSpreadsheetRouteContext(deps)
-  registerMcpEndpointRoutes(app, deps, spreadsheetContext)
   registerWellKnownMcpResourceRoutes(app, deps)
+  registerMcpDiscoveryRoutes(app, deps)
   registerPlanRoutes(app, deps)
   registerWorkflowRoutes(app, deps)
   registerTaskSetRoutes(app, deps)
@@ -251,6 +270,7 @@ export const registerApiRoutes = (
   registerWebsiteChatPublicRoutes(app, { ...deps, modelConfig: deps.config.model })
   // The website chat's script: a missing build fails the start here, never a 404 on a website.
   registerWebsiteChatScriptRoute(app)
+  registerSiteAgentRoutes(app, deps)
   // Facebook and Instagram in Clients: the Meta app is read once, here, and its
   // one Graph client is shared by every route that talks to Meta.
   const commsMeta = resolveCommsMetaRuntime(process.env, {
@@ -267,6 +287,9 @@ export const registerApiRoutes = (
     warn: (message) => app.log.warn(message) })
   registerSmsAdministrationRoutes(app, deps, commsSms)
   registerCommsSmsWebhookRoutes(app, deps, commsSms)
+  registerPhoneCallWebhookRoutes(app, deps, commsSms)
+  registerPhoneMediaRoute(app, deps, commsSms)
+  registerTelephoneProfileRoutes(app, deps, commsSms)
   registerCustomerCommsEndpointRoutes(app, deps)
   const commsLifecycle = commsLifecycleReaderFor(deps)
   const commsStages = commsStagesReaderFor(deps)
@@ -278,6 +301,9 @@ export const registerApiRoutes = (
   registerCustomerCommsEndpointAgentRoutes(app, deps)
   registerCustomerCommsWebsiteChatRoutes(app, deps)
   registerCustomerCommsReplyRoutes(app, deps, commsMeta, commsSms)
+  // After the Clients runtimes, which its Clients tools share with the routes above.
+  registerMcpEndpointRoutes(app, deps, spreadsheetContext,
+    createMcpClientsRuntime(deps, { meta: commsMeta, sms: commsSms, stages: commsStages }))
   registerCommsMetaConnectRoutes(app, deps, commsMeta)
   registerCustomerCommsDispositionRoutes(app, deps)
   registerCustomerCommsMessageRoutes(app, deps)
@@ -294,6 +320,7 @@ export const registerApiRoutes = (
   registerAgentMailFolderRoutes(app, deps)
   registerMailboxConnectionRoutes(app, deps)
   registerAccountRoutes(app, deps)
+  registerEmailSignatureRoutes(app, deps)
   const resumeKelpie: KelpieTerminalHook = createKelpieResumeHook(deps.prisma, { humanAuthority: deps.humanAuthority })
   registerKelpieRoutes(app, deps, resumeKelpie, kelpieToolPolicyAllows)
   registerKelpieHousekeeping(app, deps, resumeKelpie)
@@ -380,7 +407,9 @@ export const registerApiRoutes = (
   registerCustomThemeRoutes(app, deps)
   registerLocalInferenceRoutes(app, deps)
   registerKnowledgeBaseRoutes(app, deps, spreadsheetContext)
+  registerKnowledgeAttachmentSaveRoutes(app, deps)
   registerKnowledgeBaseFileRoutes(app, deps)
+  registerKnowledgeArchiveRoutes(app, deps)
   registerKnowledgeCommentRoutes(app, deps)
   registerKnowledgeDocumentTriggerRoutes(app, deps)
   registerKnowledgeFinderRoutes(app, deps)

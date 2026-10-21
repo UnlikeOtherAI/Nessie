@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { isCurrentTeamContent, readTeamContentContext } from '../lib/team-content-context'
 import { getBaseUrl } from '../lib/api-client'
 import { blobCacheKey, peekBlobUrl, releaseBlobUrl, retainBlobUrl, storeBlobUrl } from '../lib/blob-cache'
+import { readTextPreview } from '../lib/bounded-text-preview'
 
 // Fetch a download path with the bearer token and expose it as an object URL so
 // authenticated previews work (a bare <img>/<iframe> src cannot send an auth
@@ -123,13 +124,15 @@ export const useAuthedTextFromPath = (
     const context = readTeamContentContext()
     let cancelled = false
     setState({ text: null, truncated: false, loading: true, error: false })
+    const request = new AbortController()
+    const abort = () => request.abort()
+    context.signal.addEventListener('abort', abort, { once: true })
+    if (context.signal.aborted) request.abort()
     const headers = new Headers()
     if (token) headers.set('authorization', `Bearer ${token}`)
-    fetch(`${getBaseUrl()}${path}`, { headers, signal: context.signal })
-      .then((res) => (res.ok ? res.blob() : Promise.reject(new Error(String(res.status)))))
-      .then(async (blob) => {
-        const truncated = blob.size > maxBytes
-        const text = await (truncated ? blob.slice(0, maxBytes) : blob).text()
+    fetch(`${getBaseUrl()}${path}`, { headers, signal: request.signal })
+      .then((res) => readTextPreview(res, maxBytes))
+      .then(({ text, truncated }) => {
         if (!cancelled && isCurrentTeamContent(context)) setState({ text, truncated, loading: false, error: false })
       })
       .catch(() => {
@@ -139,6 +142,8 @@ export const useAuthedTextFromPath = (
       })
     return () => {
       cancelled = true
+      context.signal.removeEventListener('abort', abort)
+      request.abort()
     }
   }, [path, token, maxBytes])
   return state

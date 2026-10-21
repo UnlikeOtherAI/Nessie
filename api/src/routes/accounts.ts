@@ -1,10 +1,13 @@
 import { isAdminActor } from '@nessie/schemas'
+import { mailConnectionSignatureSettings, MailboxSignatureSettingsError } from '@nessie/team-admin'
 import type { FastifyInstance, FastifyReply } from 'fastify'
 import { buildVisibleAgentWhere, selectedTeamIdOf } from '@nessie/db'
 import {
   MailAutomationSettingsInputSchema,
   MailAutomationSettingsSchema,
+  MailboxSignatureSettingsSchema,
   MailSyncSettingsSchema,
+  UpdateMailboxSignatureSettingsBodySchema,
   SetMailSyncSettingsSchema,
   AccountAgentGrantsSchema,
   AccountDetailSchema,
@@ -194,6 +197,35 @@ export const registerAccountRoutes = (app: FastifyInstance, deps: RouteDeps): vo
       }
       if (!result) return notFound(reply)
       return createApiResponse(MailSyncSettingsSchema.parse(result))
+    } })
+  }
+
+  // Readable by whoever may open the account (the composer defaults its switch from it); written by its manager.
+  for (const method of ['GET', 'PUT'] as const) {
+    app.route({ method, url: '/api/accounts/:accountId/signature', handler: async (request, reply) => {
+      const actor = requirePerson(request, reply)
+      if (!actor) return reply
+      reply.header('Cache-Control', 'private, no-store')
+      const target = parseListedAccountId((request.params as { accountId: string }).accountId)
+      if (!target) return notFound(reply)
+      const body = method === 'PUT'
+        ? parseInput(UpdateMailboxSignatureSettingsBodySchema, request.body, reply) : undefined
+      if (method === 'PUT' && !body) return reply
+      try {
+        const result = await mailConnectionSignatureSettings(prisma, accountViewer(actor), target,
+          body ?? undefined, actor)
+        if (result === 'forbidden') {
+          sendApiError(reply, 403, 'ACCOUNT_NOT_MANAGEABLE',
+            'Only the account owner or team manager can change this setting.')
+          return reply
+        }
+        if (!result) return notFound(reply)
+        return createApiResponse(MailboxSignatureSettingsSchema.parse(result))
+      } catch (error) {
+        if (!(error instanceof MailboxSignatureSettingsError)) throw error
+        sendApiError(reply, 400, error.code, error.message)
+        return reply
+      }
     } })
   }
 

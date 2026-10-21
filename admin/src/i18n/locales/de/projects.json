@@ -103,6 +103,7 @@
     "archiveCompleted": "Abgeschlossene Aufgaben archivieren",
     "archiveAllDone": "Alle erledigten archivieren",
     "archiveOlderThanWeek": "Älter als eine Woche archivieren",
+    "archiveDoneHelp": "Verschiebt erledigte Tickets aus Erledigt; sie bleiben erledigt und erscheinen wieder über Archivierte anzeigen",
     "noCancelledOrFailedWork": "Keine abgebrochenen oder fehlgeschlagenen Aufgaben.",
     "openExternal": "{{key}} in {{provider}} öffnen",
     "reorderNamed": "{{name}} neu anordnen",

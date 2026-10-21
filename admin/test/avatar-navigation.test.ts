@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url'
 
 import { teamAvatarPath } from '../src/lib/team-avatar.js'
 import { placePopover } from '../src/components/overlays/placePopover.js'
-import { teamSwitchFailureMessage } from '../src/layouts/admin-shell/team-switch-message.js'
+import { teamSwitchFailureMessage } from '../src/lib/team-switch-message.js'
 
 const sourceRoot = fileURLToPath(new URL('../src', import.meta.url))
 
@@ -141,8 +141,9 @@ test('session ownership wraps the app inside the shared tenant query cache', () 
       + '\\s*<ExternalAuthProvider>\\s*<ApiClientProvider>'),
   )
   const authProvider = readFileSync(`${sourceRoot}/providers/AuthSessionProvider.tsx`, 'utf8')
-  assert.match(authProvider, /await queryClient\.cancelQueries\(\)\.catch\(\(\) => undefined\)/)
-  assert.match(authProvider, /queryClient\.clear\(\)/)
+  // The shared reset owner preserves only public provider discovery. Its
+  // deferred-query regression exercises private query and mutation retirement.
+  assert.match(authProvider, /retireTeamContent\(\)[\s\S]*?await clearPrivateSessionQueries\(queryClient\)/)
 })
 
 test('every shared UserAvatar usage supplies the SSO user identity source', () => {

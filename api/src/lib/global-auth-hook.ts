@@ -13,7 +13,7 @@ import {
 } from '../services/mcp-agent/agent-credential.js'
 import { createGlobalRateLimitCheck } from '../routes/auth-rate-limit.js'
 import { sendApiError } from './api.js'
-import { resolvePublicOrigin } from './public-origin.js'
+import { resolveMcpResourceOrigin } from './public-origin.js'
 import type { ServerContext } from './server-context.js'
 import { retireRequestUoaRead } from '../services/request-uoa-read.js'
 
@@ -44,11 +44,13 @@ const bearerToken = (header: string | undefined): string | null => {
  * pointing nowhere is worse than none, because a client would follow it.
  */
 const agentResourceMetadataUrl = (
-  request: Parameters<typeof resolvePublicOrigin>[0],
-  config: Parameters<typeof resolvePublicOrigin>[1],
+  request: Parameters<typeof resolveMcpResourceOrigin>[0],
+  config: Parameters<typeof resolveMcpResourceOrigin>[1],
 ): string | null => {
   try {
-    return `${resolvePublicOrigin(request, config)}/.well-known/oauth-protected-resource`
+    // On the origin the client came through, whose document names that
+    // origin as the resource.
+    return `${resolveMcpResourceOrigin(request, config)}/.well-known/oauth-protected-resource`
   } catch {
     return null
   }
@@ -98,11 +100,11 @@ export const registerGlobalAuthHook = (
     // pointless: an unauthenticated request is rejected here and never reaches
     // one, which is exactly how it ends up an opaque 401 with nothing for a
     // client to act on.
-    if (request.routeOptions.config.agentCredential === true) {
-      const metadataUrl = agentResourceMetadataUrl(request, config)
-      if (metadataUrl) {
-        reply.header('www-authenticate', `Bearer resource_metadata="${metadataUrl}"`)
-      }
+    const metadataUrl = request.routeOptions.config.agentCredential === true
+      ? agentResourceMetadataUrl(request, config)
+      : null
+    if (metadataUrl) {
+      reply.header('www-authenticate', `Bearer resource_metadata="${metadataUrl}"`)
     }
 
     // The voice-scoped device credential, accepted only where a route opts in.
@@ -157,7 +159,18 @@ export const registerGlobalAuthHook = (
       }
       const verified = await verifyAgentAccessCredential(prisma, presented, authorizeUoaRequest)
       if (!verified.ok) {
-        sendApiError(reply, verified.code === 'UOA_AUTHORIZATION_UNAVAILABLE' ? 503 : 401, verified.code, verified.message)
+        const status = verified.code === 'UOA_AUTHORIZATION_UNAVAILABLE' ? 503 : 401
+        // RFC 6750 §3.1: a token that was presented and refused says so, which
+        // is what sends an OAuth client to its refresh token rather than back
+        // through sign-in.
+        if (metadataUrl && status === 401) {
+          reply.header(
+            'www-authenticate',
+            `Bearer error="invalid_token", error_description="${verified.message}", `
+            + `resource_metadata="${metadataUrl}"`,
+          )
+        }
+        sendApiError(reply, status, verified.code, verified.message)
         return
       }
       request.actorContext = verified.actorContext

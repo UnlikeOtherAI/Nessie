@@ -29,13 +29,14 @@ export const queueHostedEmailSend = async (prisma: PrismaClient, input: {
     actorContext: input.actorContext ?? input.attachmentContext?.actorContext }
   if (mailbox.id !== binding.mailboxId || !mailbox.canSend) throw new Error('Mailbox sending was revoked.')
   const existing = await prisma.emailMessage.findUnique({ where: { sendKey }, select: { id: true,
-    mailboxId: true, approvalId: true, conversationId: true, subject: true, textBody: true,
+    mailboxId: true, approvalId: true, conversationId: true, subject: true, textBody: true, htmlBody: true,
     toAddresses: true, ccAddresses: true, bccAddresses: true, sendContext: true,
     outboundAttachments: true, deliveryState: true } })
   const same = (a: unknown, b: unknown) => hashJsonValue(a) === hashJsonValue(b)
   if (existing && (existing.mailboxId !== binding.mailboxId || existing.approvalId !== (approval?.id ?? null)
     || (binding.conversationId !== null && existing.conversationId !== binding.conversationId)
     || existing.subject !== args.subject || existing.textBody !== args.text
+    || (existing.htmlBody ?? undefined) !== args.html
     || !same(existing.toAddresses, args.to) || !same(existing.ccAddresses, args.cc)
     || !same(existing.bccAddresses, args.bcc) || !same(existing.sendContext, hostedEmailSendContext(args)))) {
     throw new Error('The queued email differs from its frozen send.')
@@ -64,7 +65,7 @@ export const queueHostedEmailSend = async (prisma: PrismaClient, input: {
     config: mailbox.config, transport: mailbox.transport, files }, {
     mailboxId: mailbox.id, organizationId, sendKey, runId, uoaIdentity: input.uoaIdentity, approvalId: approval?.id,
     conversationId: binding.conversationId, to: args.to, cc: args.cc, bcc: args.bcc,
-    attachments, subject: args.subject, text: args.text, sendContext: hostedEmailSendContext(args),
+    attachments, subject: args.subject, text: args.text, html: args.html, sendContext: hostedEmailSendContext(args),
     beforePrepare: async () => { prepared = await prepareFrozenEmailAuthority(prisma, args, authority) },
     prepare: async (tx) => {
       if (prepared === undefined) throw new Error('Missing live email authority preparation.')

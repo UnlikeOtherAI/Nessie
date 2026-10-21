@@ -3,6 +3,7 @@ import { z } from 'zod'
 import {
   createSmsApplication, saveSmsApplicationDraft, refreshSmsApplicationStatus, uploadSmsApplicationDocument,
   SmsLegalAddress, createSmsLegalAddress, purchaseSmsNumber, allocateSmsNumber, pauseSmsNumber, releaseSmsNumber,
+  setPhoneVoiceAllowed,
   configureSmsNumberRouting, resumeSmsNumberRouting, reconcileSmsNumberRouting, reconcileSmsAcquisition,
   reconcileSmsRelease, reconcileSmsLegalAddress, SmsDomainError, createUoaSmsRuntime, cancelSmsNumberPayment,
   submitSmsApplication, resumeSmsApplicationSubmission, cancelSmsApplication,
@@ -134,7 +135,8 @@ export const registerSmsAdministrationActions = (app: FastifyInstance, context: 
   app.post('/api/sms/applications/:id/purchase', async (request, reply) => {
     const actor = await admit(request, reply, true), params = parseInput(Id, request.params, reply, 'params')
     const body = parseInput(z.object({ number: z.string(), name: z.string(), description: z.string(),
-      quoteId: z.string(), addressId: z.string().uuid().nullable(), idempotencyKey: z.string().uuid() }).strict(),
+      quoteId: z.string(), addressId: z.string().uuid().nullable(), idempotencyKey: z.string().uuid(),
+      allowCalls: z.boolean().optional() }).strict(),
     request.body, reply)
     if (!actor || !params || !body) return reply
     return operation(reply, (sms) => purchaseSmsNumber(sms, actor, { ...body, applicationId: params.id }))
@@ -146,6 +148,16 @@ export const registerSmsAdministrationActions = (app: FastifyInstance, context: 
     if (!actor || !params || !body) return reply
     return operation(reply, async (sms) => ({ id: (await allocateSmsNumber(sms, actor, { ...body,
       numberId: params.id })).id }))
+  })
+  app.post('/api/sms/numbers/:id/voice-service', async (request, reply) => {
+    const actor = await admit(request, reply, true), params = parseInput(Id, request.params, reply, 'params')
+    const body = parseInput(Revision.extend({ allowed: z.boolean() }).strict(), request.body, reply)
+    if (!actor || !params || !body) return reply
+    return operation(reply, async (sms) => {
+      await setPhoneVoiceAllowed(sms, actor, { numberId: params.id,
+        revision: body.revision, allowed: body.allowed })
+      return { id: params.id }
+    })
   })
   app.post('/api/sms/numbers/:id/pause', async (request, reply) => {
     const actor = await admit(request, reply, true), params = parseInput(Id, request.params, reply, 'params')

@@ -12,6 +12,7 @@ import {
 } from '@nessie/sign-in-surface'
 import { useRedirect } from '../navigation/redirect'
 import { useConsumedIntents } from '../navigation/intent'
+import { signInContinuationOf } from '../navigation/sign-in-continuation'
 import { Input } from '../components/shared/FormControls'
 import { LoginSessionImportButton } from '../components/shared/LoginSessionImportButton'
 import { useAuthProviders } from '../facades/auth/hooks'
@@ -70,6 +71,10 @@ export const LoginPage = () => {
   const redirect = useRedirect()
   const { addAccount, devLogin, login, me, sessionState, signedOutReason } = useAuthSession()
   const addingAccount = sessionState === 'authenticated' && hasAddAccountIntent(location.search)
+  // A program's sign-in link that sent a signed-out person here; signing in
+  // returns them to its decision rather than to the home screen.
+  const continuation = signInContinuationOf(location.state)
+  const afterSignIn = continuation ?? '/channels'
   // The API refused the session that just ended (useAdmissionRecovery.ts).
   const refused = signedOutReason !== null && signedOutReason !== 'device-signed-out'
   const { signInTheme } = useTheme()
@@ -105,18 +110,21 @@ export const LoginPage = () => {
   // different account" is one the person can actually pick.
   const beginSsoSignIn = useCallback(
     (providerId: string): Promise<void> => ssoIntent
-      ? startExternalSignIn(providerId, signInTheme, { ssoIntent, ...(addingAccount ? { addAccount: true } : {}) })
+      ? startExternalSignIn(providerId, signInTheme, {
+        ssoIntent, ...(addingAccount ? { addAccount: true } : {}),
+        ...(continuation ? { returnPath: continuation } : {}),
+      })
       : addingAccount || refused
       ? startAddAccount({ providerId, theme: signInTheme })
-      : startExternalSignIn(providerId, signInTheme),
-    [addingAccount, refused, signInTheme, ssoIntent],
+      : startExternalSignIn(providerId, signInTheme, continuation ? { returnPath: continuation } : {}),
+    [addingAccount, continuation, refused, signInTheme, ssoIntent],
   )
 
   useEffect(() => {
     if (sessionState === 'authenticated' && !addingAccount && !enterpriseEntry) {
-      redirect('/channels')
+      redirect(afterSignIn)
     }
-  }, [addingAccount, enterpriseEntry, redirect, sessionState])
+  }, [addingAccount, afterSignIn, enterpriseEntry, redirect, sessionState])
 
   // Native cancel/failure results settle this screen's submitting state; the
   // successful callback URL continues through the always-mounted external-auth
@@ -153,7 +161,7 @@ export const LoginPage = () => {
   }, [])
 
   if (sessionState === 'authenticated' && !addingAccount && !enterpriseEntry) {
-    return <Navigate to="/channels" replace />
+    return <Navigate to={afterSignIn} replace />
   }
 
   if (sessionState === 'bootstrap') {
@@ -168,7 +176,7 @@ export const LoginPage = () => {
     try {
       if (addingAccount) await addAccount({ email, password })
       else await login({ email, password })
-      void navigate('/channels', { replace: true })
+      void navigate(addingAccount ? '/channels' : afterSignIn, { replace: true })
     } catch (submitError) {
       setError(submitError instanceof ApiClientError && submitError.code === 'INVALID_CREDENTIALS'
         ? t('login.invalidCredentials') : t('login.loginFailed'))
@@ -183,7 +191,7 @@ export const LoginPage = () => {
 
     try {
       await devLogin()
-      void navigate('/channels', { replace: true })
+      void navigate(afterSignIn, { replace: true })
     } catch {
       setError(t('login.devLoginFailed'))
     } finally {

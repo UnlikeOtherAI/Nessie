@@ -17,6 +17,10 @@ const PORT = Number(process.env.WEB_E2E_PORT || 5476)
 const URL_BASE = `http://127.0.0.1:${PORT}`
 const shots = process.env.WEBSITE_CHAT_SHOTS_DIR || join(REPO_ROOT, 'e2e', 'screenshots', 'website-chat-landing')
 const STATES = ['closed', 'form', 'chat', 'handover', 'resolved', 'offline']
+// While Support answers, the panel says it is an AI assistant and that a person can take over; a person on the
+// conversation, or a panel taking a message for later, says neither.
+const DISCLOSED = new Set(['form', 'chat', 'resolved'])
+const DISCLOSURE = "You're chatting with an AI assistant. A person from the team can take over."
 const WIDTHS = [1280, 390]
 
 const waitForUrl = async (url, timeoutMs = 120_000) => {
@@ -78,6 +82,13 @@ const run = async () => {
         await page.evaluate(() => document.fonts.ready)
         await page.waitForTimeout(900)
         await page.screenshot({ path: join(shots, `landing-${width}-${state}.png`) })
+        if (state === 'closed') continue
+        const disclosure = await page.evaluate(() => {
+          const line = document.querySelector('[data-nessie-chat]')?.shadowRoot?.querySelector('.disclosure')
+          return line && !line.hidden && line.getBoundingClientRect().height > 0 ? line.textContent : null
+        })
+        const expected = DISCLOSED.has(state) ? DISCLOSURE : null
+        if (disclosure !== expected) throw new Error(`${width}px ${state}: AI disclosure ${JSON.stringify(disclosure)}`)
       }
       if (width === 1280) {
         await page.goto(`${URL_BASE}/?chat=demo`, { timeout: 120_000, waitUntil: 'domcontentloaded' })

@@ -124,6 +124,7 @@
   "answers": {
     "title": "Who answers",
     "lead": "Messages land in the Clients Inbox. Anyone with access can reply there.",
+    "aiDisclosure": "When an agent answers, the chat tells visitors they're talking to an AI assistant and that a person can take over.",
     "support": {
       "name": "Support",
       "providedBy": "Provided by Nessie",

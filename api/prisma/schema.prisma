@@ -1327,6 +1327,7 @@ enum ProductIntegrationRunStatus {
 }
 
 model User {
+  emailSignatureValues EmailSignatureValue[]
   kelpieJobs KelpieJob[]
   newsReadState                         PlatformNewsReadState?
   conversationSuggestions AgentConversationSuggestions[]
@@ -1689,11 +1690,18 @@ model UoaTeamSwitchIntent {
 }
 
 model Organization {
+  emailSignatureTemplate EmailSignatureTemplate?
+  emailSignatureFields EmailSignatureField[]
+  emailSignatureValues EmailSignatureValue[]
+  emailSignatureImages EmailSignatureImage[]
+  mailboxSignatureSettings MailboxSignatureSetting[]
+  siteAgentInstallations SiteAgentInstallation[]
   toolImageAttachments ToolImageAttachment[]
   kelpieJobs KelpieJob[]
   smsBusinesses SmsBusiness[]
   smsNumbers SmsNumber[]
   smsOperations SmsOperation[]
+  phoneCalls PhoneCall[]
   hubspotSyncConnections HubspotSyncConnection[]
   conversationSuggestions AgentConversationSuggestions[]
   websiteChatWidgets CommsWebsiteChatWidget[]
@@ -2982,6 +2990,8 @@ model ProjectMember {
 }
 
 model Team {
+  phoneCalls PhoneCall[]
+  siteAgentInstallations SiteAgentInstallation[]
   kelpieJobs KelpieJob[]
   hubspotSyncConnections HubspotSyncConnection[]
   executorAccess ExecutorTeamAccess[]
@@ -4019,6 +4029,7 @@ model Favorite {
 }
 
 model Agent {
+  siteAgentInstallation SiteAgentInstallation?
   skillPolicy AgentSkillPolicy?
   skillSelections AgentSkillSelection[]
   kelpieJobs KelpieJob[]
@@ -4185,6 +4196,8 @@ model Agent {
   sendAuthorizationGrants     SendAuthorizationGrant[]
   mailboxAccess               MailboxConnectionAgentAccess[]
   commsEndpointAccess         CommsEndpointAgentAccess[]
+  phoneVoiceBindings          PhoneVoiceBinding[]
+  phoneCalls                  PhoneCall[]
   boardSourceIdentityLinks    BoardSourceIdentityLink[]      @relation("BoardSourceIdentityLinkAgent")
   conversationThreads         Thread[]                       @relation("AgentConversationThreads")
   // "which agents does this person steward" — the first non-channel-derived
@@ -4208,6 +4221,84 @@ model Agent {
   @@index([organizationId, visibility, ownerUserId], map: "agents_org_visibility_owner_idx")
   @@map("agents")
   websiteChatSupportFor CommsWebsiteChatWidget[]
+}
+
+/// One draft product installation owns exactly one agent. It is deliberately
+/// separate from ordinary Agent lists and tools; activation requires an
+/// installation-bound UOA entitlement and authenticated browser grant.
+model SiteAgentInstallation {
+  id              String   @id @default(uuid()) @db.Uuid
+  organizationId  String   @map("organization_id") @db.Uuid
+  teamId          String   @map("team_id") @db.Uuid
+  agentId         String   @unique @map("agent_id") @db.Uuid
+  publicId        String   @unique @default(uuid()) @map("public_id") @db.Uuid
+  name            String
+  frontendOrigin  String   @map("frontend_origin")
+  instructions    String   @default("") @db.Text
+  state           String   @default("draft")
+  createdAt       DateTime @default(now()) @map("created_at")
+  updatedAt       DateTime @updatedAt @map("updated_at")
+  deletedAt       DateTime? @map("deleted_at")
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  team         Team         @relation(fields: [teamId], references: [id], onDelete: Cascade)
+  agent        Agent        @relation(fields: [organizationId, agentId], references: [organizationId, id], onDelete: Restrict)
+  procedures   SiteAgentProcedure[]
+  observations SiteAgentPageObservation[]
+  sessionQuotas SiteAgentSessionQuota[]
+
+  @@unique([organizationId, agentId])
+  @@index([organizationId, teamId, state])
+  @@map("site_agent_installations")
+}
+
+/// Published product procedures only. Raw pages, candidates and conversations never enter this table.
+model SiteAgentProcedure {
+  id             String   @id @default(uuid()) @db.Uuid
+  installationId String   @map("installation_id") @db.Uuid
+  sourceObservationId String @unique @map("source_observation_id") @db.Uuid
+  routeTemplate  String   @map("route_template")
+  /// Only procedures reviewed against the current WebMCP definition set may be reused.
+  capabilityFingerprint String? @map("capability_fingerprint") @db.VarChar(64)
+  text           String   @db.Text
+  createdAt      DateTime @default(now()) @map("created_at")
+  installation SiteAgentInstallation @relation(fields: [installationId], references: [id], onDelete: Cascade)
+  @@index([installationId, routeTemplate, createdAt], map: "site_agent_procedures_installation_id_route_template_created_id")
+  @@map("site_agent_procedures")
+}
+
+/// Short-lived content-free page fence and round quota for one admitted human session.
+model SiteAgentPageObservation {
+  id             String   @id @default(uuid()) @db.Uuid
+  installationId String   @map("installation_id") @db.Uuid
+  sessionId      String   @map("session_id")
+  instanceId     String   @map("instance_id") @db.Uuid
+  organizationId String   @map("organization_id") @db.Uuid
+  teamId         String   @map("team_id") @db.Uuid
+  userId         String   @map("user_id") @db.Uuid
+  tokenVersion   Int      @map("token_version")
+  pageEpoch      String   @map("page_epoch") @db.Uuid
+  routeTemplate  String   @map("route_template")
+  snapshotHash   String   @map("snapshot_hash")
+  /// Content-free version fence; raw tool definitions remain ephemeral.
+  capabilityFingerprint String? @map("capability_fingerprint") @db.VarChar(64)
+  toolNames      String[] @map("tool_names")
+  expiresAt      DateTime @map("expires_at")
+  installation SiteAgentInstallation @relation(fields: [installationId], references: [id], onDelete: Cascade)
+  @@unique([installationId, sessionId, instanceId], map: "site_agent_page_observations_session_instance_key")
+  @@index([expiresAt])
+  @@map("site_agent_page_observations")
+}
+
+/// All tabs share one paid-work quota for their authenticated session.
+model SiteAgentSessionQuota {
+  installationId String @map("installation_id") @db.Uuid
+  sessionId String @map("session_id")
+  turns Int @default(0)
+  expiresAt DateTime @map("expires_at")
+  installation SiteAgentInstallation @relation(fields: [installationId], references: [id], onDelete: Cascade)
+  @@id([installationId, sessionId])
+  @@map("site_agent_session_quotas")
 }
 
 /// Reusable colleague relationships. Never spawned-worker ancestry.
@@ -9264,6 +9355,7 @@ model McpOAuthClient {
 // message is a nullable scalar `messageId` set after upload when the message
 // is created; integrity is enforced at the application layer.
 model Attachment {
+  emailSignatureImages EmailSignatureImage[]
   smsDocuments SmsDocument[]
   id                 String   @id @default(uuid()) @db.Uuid
   organizationId     String   @map("organization_id") @db.Uuid
@@ -12159,6 +12251,11 @@ enum AgentAccessScope {
   boards_write
   documents_read
   documents_write
+  clients_read
+  clients_write
+  /// Messages a customer: replies and new email or SMS conversations. Never
+  /// granted unless the person ticks it (docs/standards/paired-agents.md).
+  clients_send
 }
 
 enum AgentAuthorizationStatus {
@@ -12168,23 +12265,82 @@ enum AgentAuthorizationStatus {
   expired
 }
 
-/// A pairing request from an agent that has no browser it controls (RFC 8628
-/// device authorization grant).
+/// How a pairing request reaches its human, and how its credential is fetched.
 ///
-/// The agent starts one, prints the short `userCode`, and polls. A signed-in
-/// human opens the verification URI, sees which agent is asking and for what,
-/// and approves — which is the only way a credential is ever minted. Nothing
-/// here creates access from nothing: the credential inherits the approving
-/// person's entitlements, so a person has to choose to lend them.
+/// `device_code` is RFC 8628: an agent with no browser prints a code and polls.
+/// `authorization_code` is OAuth 2.1 with PKCE: a client that can open a browser
+/// (ChatGPT, Claude, Claude Code) sends the person to the consent screen and
+/// receives a one-time code at its registered redirect URI. The decision the
+/// person makes is the same either way, which is why both are one table.
+enum AgentAuthorizationGrant {
+  device_code
+  authorization_code
+}
+
+/// A program registered through OAuth Dynamic Client Registration (RFC 7591).
+///
+/// Registration is open, because that is what lets ChatGPT or Claude connect
+/// without anybody pre-arranging a client: it grants nothing. What it records
+/// is the exact redirect URIs a later authorization may send a code to, so a
+/// code can only ever land where the registering program said it would.
+model AgentOAuthClient {
+  id                      String   @id @default(uuid()) @db.Uuid
+  /// What the program calls itself. Untrusted display text, shown on the
+  /// consent screen beside the redirect host, which is the part that is checked.
+  clientName              String   @map("client_name")
+  /// Exact-match only. Each is https, or http on a loopback host.
+  redirectUris            String[] @map("redirect_uris")
+  /// `none` for a public client proving itself with PKCE alone, or
+  /// `client_secret_post` / `client_secret_basic` for one that asked for a secret.
+  tokenEndpointAuthMethod String   @map("token_endpoint_auth_method")
+  /// SHA-256 of the client secret, when the client asked for one.
+  clientSecretHash        String?  @map("client_secret_hash")
+  clientUri               String?  @map("client_uri")
+  createdAt               DateTime @default(now()) @map("created_at")
+
+  authorizationRequests AgentAuthorizationRequest[]
+  credentials           AgentAccessCredential[]
+
+  @@map("agent_oauth_clients")
+}
+
+/// A request for a person to lend their account to a program.
+///
+/// Reached two ways (`grant`). Through the device grant the agent starts one,
+/// prints the short `userCode`, and polls. Through the authorization-code grant
+/// the program's browser lands on the consent screen with the request's id.
+/// Either way a signed-in human sees which program is asking and for what, and
+/// approves — which is the only way a credential is ever minted. Nothing here
+/// creates access from nothing: the credential inherits the approving person's
+/// entitlements, so a person has to choose to lend them.
 model AgentAuthorizationRequest {
   id String @id @default(uuid()) @db.Uuid
 
+  grant AgentAuthorizationGrant @default(device_code)
+
   /// SHA-256 of the device code. Like every credential in this schema the
-  /// plaintext exists only in the response that returned it.
-  deviceCodeHash String @unique @map("device_code_hash")
+  /// plaintext exists only in the response that returned it. Device grant only.
+  deviceCodeHash String? @unique @map("device_code_hash")
   /// Shown to the human and typed by them, so it comes from an alphabet with
   /// no O/0 or I/1 confusion. Unique while pending; short-lived either way.
-  userCode       String @unique @map("user_code")
+  /// Device grant only.
+  userCode       String? @unique @map("user_code")
+
+  /// The authorization-code grant's request, exactly as the client sent it.
+  /// `redirectUri` is one of the client's registered URIs, checked before the
+  /// row exists; `codeChallenge` is the PKCE S256 challenge the token exchange
+  /// must answer; `resource` is the RFC 8707 indicator, when one was sent.
+  oauthClientId              String?   @map("oauth_client_id") @db.Uuid
+  redirectUri                String?   @map("redirect_uri")
+  oauthState                 String?   @map("oauth_state")
+  codeChallenge              String?   @map("code_challenge")
+  resource                   String?
+  /// SHA-256 of the one-time authorization code, set on approval.
+  authorizationCodeHash      String?   @unique @map("authorization_code_hash")
+  authorizationCodeExpiresAt DateTime? @map("authorization_code_expires_at")
+  /// The credential the code was exchanged for. A code presented a second time
+  /// revokes it (OAuth 2.1 §4.1.3): somebody else holds a copy of that code.
+  credentialId               String?   @map("credential_id") @db.Uuid
 
   /// What the agent calls itself, for the approval screen. Untrusted display
   /// text — it is whatever the client sent.
@@ -12214,10 +12370,39 @@ model AgentAuthorizationRequest {
   lastPolledAt DateTime? @map("last_polled_at")
   createdAt    DateTime  @default(now()) @map("created_at")
 
-  approvedByUser User? @relation("AgentAuthorizationApprover", fields: [approvedByUserId], references: [id], onDelete: SetNull)
+  approvedByUser User?             @relation("AgentAuthorizationApprover", fields: [approvedByUserId], references: [id], onDelete: SetNull)
+  oauthClient    AgentOAuthClient? @relation(fields: [oauthClientId], references: [id], onDelete: Cascade)
+  teams          AgentAuthorizationTeam[]
+
+  /// Further teams the approver chose and the approval has not recorded yet,
+  /// as `[{ teamRef, label }]` — `teamRef` is the id the team picker showed
+  /// (a UOA team id for an UnlikeOtherAI team). Each is recorded only from a
+  /// real session in that team; see `AgentAuthorizationTeam`.
+  pendingTeams Json? @map("pending_teams")
 
   @@index([status, expiresAt])
   @@map("agent_authorization_requests")
+}
+
+/// A further team an approval in progress has recorded, beyond the one it was
+/// approved in.
+///
+/// Recorded only by the approver, from a session in that very team, because a
+/// team's UOA identity is "immutable external proof captured at the
+/// originating UOA login" (`LedgerAttribution.uoaIdentity`): it bills that
+/// team and signs its model calls, so it is never derived from another team's.
+/// Copied onto the credential as `AgentAccessCredentialTeam` when it is minted.
+model AgentAuthorizationTeam {
+  requestId   String   @map("request_id") @db.Uuid
+  teamId      String   @map("team_id") @db.Uuid
+  projectId   String   @map("project_id") @db.Uuid
+  uoaIdentity Json?    @map("uoa_identity")
+  createdAt   DateTime @default(now()) @map("created_at")
+
+  request AgentAuthorizationRequest @relation(fields: [requestId], references: [id], onDelete: Cascade)
+
+  @@id([requestId, teamId])
+  @@map("agent_authorization_teams")
 }
 
 /// A scoped, revocable credential an agent presents to the MCP endpoint.
@@ -12267,6 +12452,20 @@ model AgentAccessCredential {
   /// same reason, as a scheduled trigger's `launchOrigin.uoaIdentity`.
   uoaIdentity Json? @map("uoa_identity")
 
+  /// The OAuth client this was issued to, for a credential from the
+  /// authorization-code grant. A refresh is honoured only for the same client.
+  oauthClientId    String?   @map("oauth_client_id") @db.Uuid
+  /// When the current access token stops working. Null for a device-grant
+  /// credential, whose one token lives until `expiresAt`. An OAuth credential's
+  /// access token is short-lived and replaced through its refresh token, while
+  /// `expiresAt` stays the date the person agreed to.
+  accessExpiresAt  DateTime? @map("access_expires_at")
+  /// SHA-256 of the current refresh token. Rotated on every refresh, so a
+  /// refresh token works exactly once.
+  refreshTokenHash String?   @unique @map("refresh_token_hash")
+
+  /// The date the person agreed to: no token from this credential works after
+  /// it, refreshed or not.
   expiresAt  DateTime  @map("expires_at")
   lastUsedAt DateTime? @map("last_used_at")
   revokedAt  DateTime? @map("revoked_at")
@@ -12274,11 +12473,31 @@ model AgentAccessCredential {
 
   organization     Organization      @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   user             User              @relation("AgentAccessCredentialUser", fields: [userId], references: [id], onDelete: Cascade)
+  oauthClient      AgentOAuthClient? @relation(fields: [oauthClientId], references: [id], onDelete: SetNull)
   approvalRequests ApprovalRequest[]
+  teams            AgentAccessCredentialTeam[]
 
   @@index([userId, revokedAt])
   @@index([organizationId, revokedAt])
   @@map("agent_access_credentials")
+}
+
+/// A further team a credential works in, beyond `AgentAccessCredential.teamId`.
+///
+/// Each call names one team and runs entirely inside it, with that team's own
+/// project and UOA identity — the team stays the data boundary per call, and a
+/// connection is simply allowed into more than one.
+model AgentAccessCredentialTeam {
+  credentialId String   @map("credential_id") @db.Uuid
+  teamId       String   @map("team_id") @db.Uuid
+  projectId    String   @map("project_id") @db.Uuid
+  uoaIdentity  Json?    @map("uoa_identity")
+  createdAt    DateTime @default(now()) @map("created_at")
+
+  credential AgentAccessCredential @relation(fields: [credentialId], references: [id], onDelete: Cascade)
+
+  @@id([credentialId, teamId])
+  @@map("agent_access_credential_teams")
 }
 
 /// Shared local capacity is enrolled independently of Desktop/executor transport.
@@ -12712,6 +12931,8 @@ model CommsWebsiteChatVisitor {
   email             String?
   consentAcceptedAt DateTime? @map("consent_accepted_at")
   consentUrl        String?   @map("consent_url")
+  /// The sentence beside the tick box the visitor agreed to, as the widget showed it.
+  consentText       String?   @map("consent_text")
   firstPageUrl      String    @map("first_page_url")
   /// When the visitor's email was written to the team's CRM.
   crmCapturedAt     DateTime? @map("crm_captured_at")
@@ -12883,6 +13104,11 @@ model SmsNumber {
   serviceSid String? @unique @map("service_sid")
   routingReady Boolean @default(false) @map("routing_ready")
   registrationReady Boolean @default(false) @map("registration_ready")
+  /// Last direct IncomingPhoneNumbers capability read; null has never been verified.
+  voiceCapable Boolean? @map("voice_capable")
+  voiceCapabilityCheckedAt DateTime? @map("voice_capability_checked_at")
+  /// Owner permission for telephone service; legacy numbers require an explicit opt-in.
+  voiceAllowed Boolean @default(false) @map("voice_allowed")
   smartEncoding Boolean @default(false) @map("smart_encoding")
   validityPeriod Int @default(36000) @map("validity_period")
   destinations String[] @default([])
@@ -12903,13 +13129,103 @@ model SmsAllocation {
   id String @id @default(uuid()) @db.Uuid
   numberId String @map("number_id") @db.Uuid
   endpointId String @unique @map("endpoint_id") @db.Uuid
+  /// Product routing ownership. Null is a team number; a UOA subject claims a personal line.
+  /// The name and membership remain UOA-owned and are resolved live for display/admission.
+  personalOwnerSub String? @map("personal_owner_sub")
   startedAt DateTime @default(now()) @map("started_at")
   endedAt DateTime? @map("ended_at")
   number SmsNumber @relation(fields: [numberId], references: [id], onDelete: Restrict)
   endpoint CommsEndpoint @relation(fields: [endpointId], references: [id], onDelete: Restrict)
   receipts SmsReceipt[]
+  voiceBinding PhoneVoiceBinding?
+  phoneCalls PhoneCall[]
   @@index([numberId, endedAt])
   @@map("sms_allocations")
+}
+
+/// Voice assignment belongs to one number allocation. Reallocation never moves
+/// the old team's call identity or makes the new team inherit an agent.
+model PhoneVoiceBinding {
+  id String @id @default(uuid()) @db.Uuid
+  allocationId String @unique @map("allocation_id") @db.Uuid
+  agentId String @map("agent_id") @db.Uuid
+  revision Int @default(0)
+  inboundEnabled Boolean @default(false) @map("inbound_enabled")
+  outboundEnabled Boolean @default(false) @map("outbound_enabled")
+  transferNumber String? @map("transfer_number")
+  providerVerifiedAt DateTime @map("provider_verified_at")
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+  allocation SmsAllocation @relation(fields: [allocationId], references: [id], onDelete: Restrict)
+  agent Agent @relation(fields: [agentId], references: [id], onDelete: Restrict)
+  @@index([agentId])
+  @@map("phone_voice_bindings")
+}
+
+/// A telephone call keeps its selected-team and agent snapshot even if the
+/// number is later reassigned. Incoming callers have no UOA user identity.
+model PhoneCall {
+  id String @id @default(uuid()) @db.Uuid
+  organizationId String @map("organization_id") @db.Uuid
+  teamId String @map("team_id") @db.Uuid
+  allocationId String @map("allocation_id") @db.Uuid
+  agentId String? @map("agent_id") @db.Uuid
+  bindingRevision Int @map("binding_revision")
+  accountSid String @map("account_sid")
+  providerCallSid String? @unique @map("provider_call_sid")
+  idempotencyKey String? @unique @map("idempotency_key") @db.Uuid
+  direction String
+  fromNumber String @map("from_number")
+  toNumber String @map("to_number")
+  status String @default("queued")
+  /// pending -> claimed -> accepted/uncertain; a claimed dispatch is never blindly redialed.
+  dispatchState String @default("pending") @map("dispatch_state")
+  lastProviderSequence Int @default(-1) @map("last_provider_sequence")
+  modelProvider String? @map("model_provider")
+  modelId String? @map("model_id")
+  voiceId String? @map("voice_id")
+  billingReservationId String? @unique @map("billing_reservation_id")
+  billingState String @default("unreserved") @map("billing_state")
+  streamNonceHash String? @map("stream_nonce_hash")
+  streamExpiresAt DateTime? @map("stream_expires_at")
+  streamClaimedAt DateTime? @map("stream_claimed_at")
+  streamSid String? @unique @map("stream_sid")
+  /// A telephone SMS proof never becomes a browser login or durable UOA profile.
+  proofState String @default("unstarted") @map("proof_state")
+  proofChallengeId String? @unique @map("proof_challenge_id") @db.Uuid
+  callerSubject String? @map("caller_subject")
+  /// Responder selection does not grant authority. This frozen scope gates all spoken tools.
+  callerAccessScope String? @map("caller_access_scope")
+  callerTokenVersion Int? @map("caller_token_version")
+  callerProofExpiresAt DateTime? @map("caller_proof_expires_at")
+  answeredAt DateTime? @map("answered_at")
+  endedAt DateTime? @map("ended_at")
+  summary String? @db.Text
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  team Team @relation(fields: [teamId], references: [id], onDelete: Restrict)
+  allocation SmsAllocation @relation(fields: [allocationId], references: [id], onDelete: Restrict)
+  agent Agent? @relation(fields: [agentId], references: [id], onDelete: Restrict)
+  events PhoneCallEvent[]
+  @@index([teamId, createdAt])
+  @@index([organizationId, status])
+  @@map("phone_calls")
+}
+
+/// Provider callbacks can retry or arrive out of order; retain each sequence
+/// once and derive the visible state by transition order.
+model PhoneCallEvent {
+  id String @id @default(uuid()) @db.Uuid
+  callId String @map("call_id") @db.Uuid
+  sequenceNumber Int @map("sequence_number")
+  status String
+  errorCode String? @map("error_code")
+  receivedAt DateTime @default(now()) @map("received_at")
+  call PhoneCall @relation(fields: [callId], references: [id], onDelete: Restrict)
+  @@unique([callId, sequenceNumber])
+  @@index([callId, receivedAt])
+  @@map("phone_call_events")
 }
 
 /// Every mutation is claimed before its provider call. Uncertain calls are read/reconciled, never repeated.
@@ -12918,7 +13234,7 @@ model SmsOperation {
   organizationId String @map("organization_id") @db.Uuid
   applicationId String? @map("application_id") @db.Uuid
   numberId String? @map("number_id") @db.Uuid
-  actorUserId String @map("actor_user_id") @db.Uuid
+  actorUserId String? @map("actor_user_id") @db.Uuid
   key String @db.Uuid
   kind String
   state String @default("pending")
@@ -12942,6 +13258,13 @@ model SmsReceipt {
   kind String
   allocationId String? @map("allocation_id") @db.Uuid
   fields Json
+  /// UOA verified sender eligibility is bound to this MessageSid, not inferred from a Clients contact.
+  senderAdmissionStatus String? @map("sender_admission_status")
+  senderSubject String? @map("sender_subject")
+  senderTokenVersion Int? @map("sender_token_version")
+  senderAccessScope String? @map("sender_access_scope")
+  personalOwnerSub String? @map("personal_owner_sub")
+  denialReplyClaimedAt DateTime? @map("denial_reply_claimed_at")
   receivedAt DateTime @default(now()) @map("received_at")
   processedAt DateTime? @map("processed_at")
   allocation SmsAllocation? @relation(fields: [allocationId], references: [id], onDelete: Restrict)
@@ -14952,4 +15275,89 @@ model DashboardSourceAuthorityEpoch {
   datasets DashboardDataset[]
   @@index([sourceId, revision])
   @@map("dashboard_source_authority_epochs")
+/// The organisation's one company email signature: Markdown with `{KEY}` merge
+/// fields, rendered at send time (docs/standards/email-signatures.md).
+model EmailSignatureTemplate {
+  organizationId String   @id @map("organization_id") @db.Uuid
+  bodyMarkdown   String   @default("") @map("body_markdown")
+  updatedById    String?  @map("updated_by_id") @db.Uuid
+  createdAt      DateTime @default(now()) @map("created_at")
+  updatedAt      DateTime @updatedAt @map("updated_at")
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  @@map("email_signature_templates")
+}
+
+/// An admin-defined merge field. The key is what templates carry, so it never changes.
+model EmailSignatureField {
+  id             String   @id @default(uuid()) @db.Uuid
+  organizationId String   @map("organization_id") @db.Uuid
+  key            String
+  label          String
+  position       Int      @default(0)
+  createdAt      DateTime @default(now()) @map("created_at")
+  updatedAt      DateTime @updatedAt @map("updated_at")
+
+  organization Organization          @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  values       EmailSignatureValue[]
+
+  @@unique([organizationId, key])
+  @@index([organizationId, position])
+  @@map("email_signature_fields")
+}
+
+/// One person's value for one field: signature-only extension data, never a profile mirror.
+model EmailSignatureValue {
+  organizationId String   @map("organization_id") @db.Uuid
+  userId         String   @map("user_id") @db.Uuid
+  fieldId        String   @map("field_id") @db.Uuid
+  value          String
+  updatedAt      DateTime @updatedAt @map("updated_at")
+
+  organization Organization        @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  user         User                @relation(fields: [userId], references: [id], onDelete: Cascade)
+  field        EmailSignatureField @relation(fields: [fieldId], references: [id], onDelete: Cascade)
+
+  @@id([organizationId, userId, fieldId])
+  @@index([fieldId])
+  @@map("email_signature_values")
+}
+
+/// A picture the saved template shows, published under an unguessable id so a
+/// recipient's mail app can load it without a session. Rows follow the template.
+model EmailSignatureImage {
+  id             String   @id @default(uuid()) @db.Uuid
+  organizationId String   @map("organization_id") @db.Uuid
+  attachmentId   String   @map("attachment_id") @db.Uuid
+  createdAt      DateTime @default(now()) @map("created_at")
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  attachment   Attachment   @relation(fields: [attachmentId], references: [id], onDelete: Cascade)
+
+  @@unique([organizationId, attachmentId])
+  @@map("email_signature_images")
+}
+
+/// One mailbox's signature settings. `mailboxKind` is mailbox (MailboxConnection),
+/// comms (CommsConnection) or agent (AgentMailbox); an absent row means the defaults.
+model MailboxSignatureSetting {
+  id             String   @id @default(uuid()) @db.Uuid
+  organizationId String   @map("organization_id") @db.Uuid
+  mailboxKind    String   @map("mailbox_kind")
+  mailboxId      String   @map("mailbox_id") @db.Uuid
+  enabled        Boolean  @default(false)
+  /// person | agent — whose details an autonomous agent reply carries.
+  agentIdentity  String   @default("agent") @map("agent_identity")
+  contactUserId  String?  @map("contact_user_id") @db.Uuid
+  agentSubtitle  String?  @map("agent_subtitle")
+  updatedById    String?  @map("updated_by_id") @db.Uuid
+  createdAt      DateTime @default(now()) @map("created_at")
+  updatedAt      DateTime @updatedAt @map("updated_at")
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  @@unique([mailboxKind, mailboxId])
+  @@index([organizationId])
+  @@map("mailbox_signature_settings")
 }

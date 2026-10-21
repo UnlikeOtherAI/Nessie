@@ -30,6 +30,7 @@ const scriptBuilders: ReadonlyArray<{ name: string; script: () => string }> = [
       platform: 'ios',
       voiceCall: true,
       connectorAuthorizationAcknowledgement: true,
+      fileExport: true,
     }),
   },
   { name: 'nativePhoneTabBarClearanceScript', script: () => nativePhoneTabBarClearanceScript(0) },

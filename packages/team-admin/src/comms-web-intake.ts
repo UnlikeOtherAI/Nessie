@@ -36,8 +36,8 @@ export type CommsWebVisitorFacts = {
   name?: string | undefined
   /** Lower-cased and trimmed. */
   email?: string | undefined
-  /** Present when the widget asked for agreement and the visitor gave it: the terms it linked to. */
-  consent?: { url: string | null } | undefined
+  /** Present when the widget asked for agreement and the visitor gave it: the sentence and the terms it showed. */
+  consent?: { text: string; url: string | null } | undefined
   pageUrl: string
 }
 
@@ -138,7 +138,9 @@ const saveVisitor = async (tx: Tx, endpointId: string, input: Extract<CommsWebIn
   const given = {
     ...(visitor.name ? { name: visitor.name } : {}),
     ...(visitor.email && !known?.email ? { email: visitor.email } : {}),
-    ...(visitor.consent ? { consentAcceptedAt: now, consentUrl: visitor.consent.url } : {}),
+    ...(visitor.consent
+      ? { consentAcceptedAt: now, consentText: visitor.consent.text, consentUrl: visitor.consent.url }
+      : {}),
   }
   if (known) {
     return tx.commsWebsiteChatVisitor.update({ where, data: { tokenHash: input.tokenHash, ...given },

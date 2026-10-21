@@ -673,18 +673,39 @@ server rejects its pinned base. The run captures the conflict at
 
 **Type-aware file viewer.** Non-markdown file nodes keep the file-node path, with
 the viewer inferred from the filename (`previewKindForFilename`): **images** and
-**PDFs** preview via an authed object URL; **video** (mp4/webm/mov/…) and **audio**
-(mp3/wav/ogg/flac/…) play inline via `<video>`/`<audio>` (which, like `<img>`,
-can't execute scripts — only the PDF iframe needs a pinned MIME); **text/config**
-(yaml, json, csv, a broad set of code/markup extensions + common extension-less
-files like `Dockerfile`/`README`) render as a themed `<pre>` of the fetched bytes
-(never an iframe, so a text/HTML file can't run scripts), capped at 512 KiB; **zip**
-archives show a browsable entry list (`ZipContents.tsx`) where text entries can be
-peeked inline; everything else (Office documents, other binaries) shows a typed
-**Download to view** card. Zip listing reads the
-whole archive into memory (`adm-zip`, capped at `ZIP_LIST_MAX_BYTES` = 64 MiB —
-larger archives stay download-only); peeking decompresses only the requested
-entry (capped at `ZIP_ENTRY_PEEK_MAX_BYTES` = 256 KiB).
+**PDFs** preview from an authed object URL in the same canvas-based `PdfPreview`
+used by chat attachments. Its page, zoom and retry controls and its framed
+surface are shared; Documents gives it a page-sized region, while chat gives it
+the attachment dialog's available height. The PDF blob MIME is pinned to
+`application/pdf`. **Video** (mp4/webm/mov/…) and **audio**
+(mp3/wav/ogg/flac/…) play inline via `<video>`/`<audio>`; **text/config**
+(yaml, json, csv, code extensions + common extension-less files like
+`Dockerfile`/`README`) render as a themed `<pre>` of the fetched bytes, capped
+at 512 KiB. **HTML** (`.html`/`.htm`) renders in the file detail as an isolated
+iframe, with an eye action opening the same document in a full-size preview
+dialog. The detail offers a visual editor to writers; saving appends a file
+version against the opened base version. Relative CSS, image, font and other
+file references resolve against the HTML file's folder hierarchy, using only
+readable file nodes in the same space and authenticated version downloads.
+Linked files are bounded to 64 assets of 8 MiB each; unresolved references stay
+unavailable. The rendered document has scripts, event handlers, forms and
+embedded frames removed, and its iframe blocks scripts and external network
+requests. The local headless `test:e2e:knowledge-html` journey uploads an HTML
+file with a stylesheet in a subfolder, checks the rendered style and preview,
+edits the document, then checks that the new file version retains its stylesheet
+link and edited body. The `test:e2e:knowledge-html-visual` fixture exercises
+the same renderer without an API database and captures desktop, preview and
+phone states. **ZIP, RAR, TAR, TAR.GZ/TGZ, TAR.BZ2/TBZ/TBZ2, TAR.XZ/TXZ,
+GZ and 7z** open a contents dialog from the Documents row. The dialog keeps
+the archive distinct from a normal folder and offers Unarchive to editors;
+the file menu offers the same action. Unarchive retains the source and creates
+a sibling folder named after the archive, with its file and folder hierarchy.
+A conflicting sibling name is refused. Archive reads are limited to 64 MiB of
+compressed bytes, 1,000 entries, 64 MiB per member and 128 MiB expanded in
+total. Links, special files, unsafe paths and duplicate paths are refused. The
+server image includes `libarchive-tools` for the container formats; standalone
+GZ uses Node's gzip decoder. Text entries may be previewed in the dialog.
+Other binaries (including Office documents) show a typed **Download to view** card.
 - `GET /api/knowledge-base/storage-usage?scopeType=&scopeId=`
 
 Agent/MCP built-in tools for the new file surface are a follow-up (agent parity).

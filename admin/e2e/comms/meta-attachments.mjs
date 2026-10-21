@@ -36,7 +36,7 @@ export const walkAttachments = async (h) => {
   const card = files.getByTestId('comms-attachment-file')
   await card.getByText('Order 1182 receipt — Harbour Books.pdf').waitFor()
   await card.getByText('178 KB').waitFor()
-  await card.getByRole('button', { name: 'Download Order 1182 receipt — Harbour Books.pdf' }).waitFor()
+  await card.getByRole('button', { name: 'View Order 1182 receipt — Harbour Books.pdf' }).waitFor()
   await files.getByText("Couldn't get the file").waitFor()
   await h.shot('timeline-files', 'facebook')
 

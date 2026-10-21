@@ -4,7 +4,7 @@ import { adminContentFrame } from './admin-shell/admin-content-frame';
 import { TeamQueryProvider } from '../providers/TeamQueryProvider'
 import { useEffect, useMemo, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Navigate, useOutlet } from 'react-router-dom';
+import { Navigate, useLocation, useOutlet } from 'react-router-dom';
 import { AgentDetailDrawer } from '../components/features/agents/AgentDetailDrawer';
 import { DashboardRealtimeProvider } from '../components/features/dashboards/DashboardRealtimeProvider';
 import { KnowledgeProvider } from '../components/features/knowledge/KnowledgeProvider';
@@ -28,6 +28,7 @@ import { useTeamContentContext } from '../providers/useTeamContentContext';
 import { useAuthSession } from '../providers/AuthSessionProvider';
 import { MobileNavDrawer } from './admin-shell/MobileNavDrawer';
 import { LocalBackProvider } from '../navigation/LocalBackContext';
+import { signInContinuationState } from '../navigation/sign-in-continuation';
 import { MobileTabBar } from './admin-shell/MobileTabBar';
 import { ClientsIntroGate } from './admin-shell/ClientsIntroGate';
 import { PhoneNavigationViewport } from './admin-shell/PhoneNavigationViewport';
@@ -74,6 +75,9 @@ import { teamsFromMe } from '../lib/teams';
 import { buildShellItems } from './admin-shell/shell-items';
 import { useRecentChannels } from './admin-shell/useRecentChannels';
 import { ShellStateProvider, type ShellState } from '../providers/ShellStateContext';
+import { SiteAgentHostProvider } from '../providers/SiteAgentHostProvider';
+import { SiteAgentFallbackRail } from '../components/shared/SiteAgentFallbackRail';
+import { SiteAgentGlobalRail } from '../components/shared/SiteAgentGlobalRail';
 export type { ShellActions } from './admin-shell/types';
 
 // A phone has room for one primary decision at a time. Its tab root therefore
@@ -86,6 +90,7 @@ export const AdminShellLayout = () => {
   const { t } = useTranslation('shell');
   const { me, sessionState } = useAuthSession();
   const contentContext = useTeamContentContext();
+  const location = useLocation();
 
   if (sessionState === 'bootstrap') {
     return <Navigate to="/bootstrap" replace />;
@@ -105,7 +110,9 @@ export const AdminShellLayout = () => {
   }
 
   if (sessionState !== 'authenticated' || !me) {
-    return <Navigate to="/login" replace />;
+    // A program's sign-in link is carried through /login and back
+    // (navigation/sign-in-continuation.ts); every other arrival starts over.
+    return <Navigate to="/login" replace state={signInContinuationState(location)} />;
   }
 
   return (
@@ -118,7 +125,7 @@ export const AdminShellLayout = () => {
         {/* The shell owns the Admin menu, so it answers the shared page
             frame's questions about it (components/shared/AdminContentFrame). */}
         <AdminContentFrameProvider value={adminContentFrame}>
-          <AuthenticatedAdminShellLayout />
+          <SiteAgentHostProvider><AuthenticatedAdminShellLayout /></SiteAgentHostProvider>
         </AdminContentFrameProvider>
       </PhoneNavigationProvider>
     </LocalBackProvider>
@@ -365,6 +372,7 @@ const AuthenticatedAdminShellLayout = () => {
         <MessageNotificationBridge>
           <TransientMenuProvider>
             <ShellStateProvider value={shellState}>
+                <SiteAgentFallbackRail />
                 {nativeShell ? <NativeScreenBarMenu key={`${me?.user.id}:${me?.context.teamId}`} /> : null}
                 {nativePhoneApp ? <NativeTabMenu /> : null}
                 <SkipToContentLink />
@@ -392,11 +400,11 @@ const AuthenticatedAdminShellLayout = () => {
                       />
                     )}
 
-                    {shell.isKnowledgeRoute ? (
+                    <SiteAgentGlobalRail>{shell.isKnowledgeRoute ? (
                       <KnowledgeProvider>{contentRegion}</KnowledgeProvider>
                     ) : (
                       contentRegion
-                    )}
+                    )}</SiteAgentGlobalRail>
                   </div>
                 </div>
 

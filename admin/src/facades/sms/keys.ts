@@ -5,8 +5,10 @@ export const smsKeys = {
   country: (country: string) => ['sms', 'countries', country] as const,
   status: ['sms', 'status'] as const,
   candidates: (teamId: string, numberId: string) => ['sms', 'candidates', teamId, numberId] as const,
+  ownerCandidates: (teamId: string | null) => ['sms', 'owner-candidates', teamId] as const,
   /** Outside `all`: every read is a new sample of the provider's numbers, so it is read again only on request. */
-  inventory: (applicationId: string, digits = '') => ['sms-inventory', applicationId, digits] as const,
+  inventory: (applicationId: string, digits = '', allowCalls = true) =>
+    ['sms-inventory', applicationId, digits, allowCalls] as const,
   payment: (generation: string, operationId: string) => ['sms', 'payment', generation, operationId] as const,
   /** Outside `all`: a register's answer does not change when Nessie's SMS state does. */
   register: (country: string, number: string) => ['sms-register', country, number] as const,

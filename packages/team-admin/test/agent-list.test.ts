@@ -31,6 +31,7 @@ test('the ordinary agent list keeps the shared non-system visibility fragment in
     AND: [buildAgentVisibilityWhere({ organizationId, userId })],
     deletedAt: null,
     organizationId,
+    siteAgentInstallation: { is: null },
     OR: [buildVisibleAgentWhere({ organizationId, teamId, userId })],
   })
 })
@@ -45,6 +46,7 @@ test('scope=all adds the whole system tier without widening the ordinary tier', 
     AND: [buildAgentVisibilityWhere({ organizationId, userId })],
     deletedAt: null,
     organizationId,
+    siteAgentInstallation: { is: null },
     OR: [
       buildVisibleAgentWhere({ organizationId, teamId, userId }),
       { organizationId, systemManaged: true },

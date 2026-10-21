@@ -15,6 +15,7 @@ import { FormField } from '../../shared/FormField'
 import { Input } from '../../shared/FormControls'
 import { ComposerAttachments } from '../channels/ComposerAttachments'
 import { ComposerAttachButton } from '../channels/DraftComposerAttachments'
+import { MailComposeSignatureRow } from '../email-signatures/MailComposeSignatureRow'
 import {
   type ConnectedMailDraftResult,
   type MailAddress,
@@ -247,6 +248,7 @@ export const ConnectedMailCompose = ({
       ...(address.source === 'gmail' ? { retainedAttachmentFingerprints: files.staged
         .flatMap((file) => file.emailFileFingerprint ? [file.emailFileFingerprint] : []) } : {}),
       bcc: recipients(draft.draft.bcc), body: draft.draft.body, cc: recipients(draft.draft.cc),
+      ...(typeof current.includeSignature === 'boolean' ? { includeSignature: current.includeSignature } : {}),
       // The provider-facing reply header is its RFC Message-ID, not the
       // mailbox-local UID/Gmail message id used by this reader's route.
       ...mailComposeReplyHeaders(replyTo, replyReference),
@@ -467,6 +469,11 @@ export const ConnectedMailCompose = ({
       <label className="grid gap-1 text-sm text-[color:var(--tx2)]">{t('compose.message')}
         <textarea aria-label={t('compose.message')} className="admin-input min-h-44 resize-y" onChange={(event) => updateComposeDraft((value) => ({ ...value, body: event.target.value }))} value={draft.draft.body} />
       </label>
+      <MailComposeSignatureRow
+        accountId={`${address.source === 'mailbox' ? 'mailbox' : 'comms'}:${address.accountId}`}
+        onChange={(includeSignature) => updateComposeDraft((value) => ({ ...value, includeSignature }))}
+        value={draft.draft.includeSignature ?? null}
+      />
       {replyTo ? <p className="text-xs text-[color:var(--tx3)]">{t('compose.replyingTo', { sender: replyTo.from ?? t('compose.thisMessage') })}</p> : null}
       {gmailActionStatus.isError ? <p aria-live="polite" className="text-sm text-[color:var(--danger)]" data-testid="gmail-action-status-error">{t('compose.deliveryCheck')} <button className="font-semibold text-[color:var(--accent)]" onClick={() => void refetchGmailAction()} type="button">{t('compose.retry')}</button></p> : null}
       {mailboxAction.data?.state === 'delivery_unknown' ? <p aria-live="polite" className="text-sm text-[color:var(--danger)]" data-testid="mailbox-delivery-unknown">{t('compose.deliveryUnknown')}</p> : null}

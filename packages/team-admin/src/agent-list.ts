@@ -111,6 +111,7 @@ export const buildAgentEntitlementWhere = (
     AND: [buildAgentVisibilityWhere({ organizationId, userId, uoaMembershipVerified: canonicalScopes.has(scope) })],
     deletedAt: null,
     organizationId,
+    siteAgentInstallation: { is: null },
     OR: visibilityFilters,
   }
 }

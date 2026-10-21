@@ -70,6 +70,8 @@ export default defineConfig(({ command, mode }) => {
   const includeToolFeedbackFixture = env.NESSIE_TOOL_FEEDBACK_E2E_FIXTURE === '1'
   const includeWorkflowDesignerFixture = env.NESSIE_WORKFLOW_DESIGNER_E2E_FIXTURE === '1'
   const includeAgentEmailFixture = env.NESSIE_AGENT_EMAIL_E2E_FIXTURE === '1'
+  const includeEmailSignaturesFixture = env.NESSIE_EMAIL_SIGNATURES_E2E_FIXTURE === '1'
+  const includeAttachmentViewerFixture = env.NESSIE_ATTACHMENT_VIEWER_E2E_FIXTURE === '1'
   const includePlatformSkillsFixture = env.NESSIE_PLATFORM_SKILLS_E2E_FIXTURE === '1'
   const includeNewsletterFixture = env.NESSIE_NEWSLETTER_E2E_FIXTURE === '1'
 
@@ -84,6 +86,8 @@ export default defineConfig(({ command, mode }) => {
     } : {}),
   plugins: [react(), tailwindcss()],
   ...(includeAgentEmailFixture ? { optimizeDeps: { entries: ['e2e/agent-email/index.html'] } } : {}),
+  ...(includeEmailSignaturesFixture ? { optimizeDeps: { entries: ['e2e/email-signatures/index.html'] } } : {}),
+  ...(includeAttachmentViewerFixture ? { optimizeDeps: { entries: ['e2e/attachment-viewer/index.html'] } } : {}),
   // CI-only browser fixtures must be explicit preview inputs. Their flags keep
   // them out of ordinary production bundles.
   ...(includeMemberManagementFixture
@@ -108,6 +112,7 @@ export default defineConfig(({ command, mode }) => {
     || includeWorkflowDesignerFixture
     || includePlatformSkillsFixture
     || includeAgentEmailFixture
+    || includeEmailSignaturesFixture
     || includeExecutorLocalMcpFixture
     || includeExecutorPairingFixture
     || includeExecutorDetailFixture
@@ -194,6 +199,9 @@ export default defineConfig(({ command, mode }) => {
           ...(includeAgentEmailFixture ? {
             agentEmail: resolve(__dirname, 'e2e/agent-email/index.html'),
           } : {}),
+          ...(includeEmailSignaturesFixture ? {
+            emailSignatures: resolve(__dirname, 'e2e/email-signatures/index.html'),
+          } : {}),
           ...(includePlatformSkillsFixture ? {
             platformSkills: resolve(__dirname, 'e2e/platform-skills/index.html'),
           } : {}),
@@ -233,8 +241,8 @@ export default defineConfig(({ command, mode }) => {
     },
   } : {}),
   resolve: {
-    // The email fixture reads workspace sources so its dev preview never needs production builds.
-    ...(includeAgentEmailFixture ? { alias: {
+    // These isolated fixtures read workspace sources without production builds.
+    ...(includeAgentEmailFixture || includeAttachmentViewerFixture || includeEmailSignaturesFixture ? { alias: {
       '@nessie/client-core': resolve(__dirname, '../packages/client-core/src/index.ts'),
       '@nessie/schemas': resolve(__dirname, '../packages/schemas/src/index.ts'),
       '@unlikeotherai/billing-statement-protocol': resolve(__dirname, '../packages/billing-statement-protocol/src/index.ts'),

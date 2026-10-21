@@ -1,3 +1,6 @@
+import { PERSONAL_SMS_REPLY_TOPIC } from '@nessie/team-admin'
+import { isLedgerEndpoint } from '@nessie/runtime'
+import { executePersonalSmsReply } from './control/personal-sms-reply.js'
 import { createMetaGraphClient, readMetaAppConfig } from '@nessie/comms-meta'
 import { createDeepCrmSubjectToolCall } from '@nessie/mcp-manage'
 import {
@@ -49,7 +52,7 @@ export const CommsMetaVerifySweepJobPayloadSchema = z.object({ bucket: z.number(
 export const registerWorkerClientsSubscriptions = (
   deps: Pick<
     WorkerIntegrationSubscriptionDeps,
-    'humanAuthorityAdmission' | 'uoaAssuranceResolver' | 'abortSignal' | 'config' | 'encryptionKeyRing' | 'fileService' | 'prisma' | 'subscribe' | 'realtimeTransport'
+    'humanAuthorityAdmission' | 'uoaAssuranceResolver' | 'modelClient' | 'abortSignal' | 'config' | 'encryptionKeyRing' | 'fileService' | 'prisma' | 'subscribe' | 'realtimeTransport'
   > & { deepCrm: DeepCrmConnection },
 ): { metaConfigured: boolean } => {
   const { abortSignal, encryptionKeyRing, fileService, prisma, subscribe, realtimeTransport } = deps
@@ -79,6 +82,14 @@ export const registerWorkerClientsSubscriptions = (
   registerNewsletterConsentWriteSubscription({ ...deps, deepCrmSubjectCall })
   // Clients › Contacts › Contact forms: each submission's record, list and note to the team, and its marketing email.
   registerContactFormSubscriptions({ ...deps, deepCrmSubjectCall })
+  subscribe(PERSONAL_SMS_REPLY_TOPIC, async (job) => {
+    const payload = z.object({ receiptId: z.string().uuid() }).strict().parse(job.payload)
+    if (!deps.config.model.baseUrl || !isLedgerEndpoint(deps.config.model.baseUrl)) {
+      throw new Error('Personal SMS requires paid Ledger inference')
+    }
+    await executePersonalSmsReply({ prisma, modelClient: deps.modelClient,
+      modelProvider: deps.config.model.provider }, payload.receiptId)
+  }, { signal: abortSignal, concurrency: 1 })
   subscribe(SMS_RECEIPT_TOPIC, async (job) => {
     const payload = z.object({ receiptId: z.string().uuid() }).strict().parse(job.payload)
     const source = await prisma.smsReceipt.findUnique({ where: { id: payload.receiptId },

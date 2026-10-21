@@ -217,6 +217,8 @@ export const boardTools = (): McpToolDefinition[] => [
       'List the boards in a project. Covers boards whose tasks originate in '
       + 'Nessie and boards mirrored from Linear, Jira, GitHub or Trello alike.',
     inputSchema: { projectId: z.string().uuid() },
+    effect: 'read',
+    title: 'List boards',
     name: 'nessie_board_list',
     run: async (context, input) => {
       requireScope(context.scopes, 'boards_read')
@@ -239,6 +241,8 @@ export const boardTools = (): McpToolDefinition[] => [
       boardId: z.string().uuid(),
       projectId: z.string().uuid(),
     },
+    effect: 'read',
+    title: 'Read a board',
     name: 'nessie_board_get',
     run: async (context, input) => {
       requireScope(context.scopes, 'boards_read')
@@ -270,6 +274,8 @@ export const boardTools = (): McpToolDefinition[] => [
       + 'the epic it is in and, for an epic, `task.progress` counts its tasks done. '
       + `\`task.detail\` is the description. ${MARKDOWN_NOTE}`,
     inputSchema: { taskId: z.string().uuid() },
+    effect: 'read',
+    title: 'Read a ticket',
     name: 'nessie_task_get',
     run: async (context, input) => {
       requireScope(context.scopes, 'boards_read')
@@ -316,6 +322,8 @@ export const boardTools = (): McpToolDefinition[] => [
       typeId: z.string().uuid().optional(),
       parentTaskId: z.string().uuid().optional(),
     },
+    effect: 'write',
+    title: 'Create a ticket',
     name: 'nessie_task_create',
     run: async (context, input) => {
       requireScope(context.scopes, 'boards_write')
@@ -372,6 +380,8 @@ export const boardTools = (): McpToolDefinition[] => [
       typeId: z.string().uuid().nullable().optional(),
       parentTaskId: z.string().uuid().nullable().optional(),
     },
+    effect: 'write',
+    title: 'Update a ticket',
     name: 'nessie_task_update',
     run: async (context, input) => {
       requireScope(context.scopes, 'boards_write')
@@ -433,6 +443,8 @@ export const boardTools = (): McpToolDefinition[] => [
       position: z.number().int().optional(),
       taskId: z.string().uuid(),
     },
+    effect: 'write',
+    title: 'Move a ticket',
     name: 'nessie_task_move',
     run: async (context, input) => {
       requireScope(context.scopes, 'boards_write')

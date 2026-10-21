@@ -59,7 +59,11 @@
     "test:personal-inference": "node --test --test-concurrency=1 --import tsx test/personal-inference-original-proof-postgres.test.ts",
     "test:specialist-authority": "node --test --test-concurrency=1 --import tsx test/specialist-original-authority-postgres.test.ts test/agent-specialists-db.test.ts test/outcome-jobs-db.test.ts test/outcome-job-save-team-db.test.ts test/outcome-job-presenter-db.test.ts",
     "test:comms-source": "node --test --test-concurrency=1 --import tsx test/comms-saved-source-postgres.test.ts test/comms-agent-endpoint-authority.test.ts test/mail-event-authority.test.ts test/comms-endpoint-agents-db.test.ts test/private-mailbox-transfer-db.test.ts",
-    "test:sso-consumer-fixtures": "node --test --test-concurrency=1 --import tsx test/agent-conversation-summary.test.ts test/agent-model-private-local-db.test.ts test/board-source-search.test.ts test/channel-policy-authority.test.ts test/comms-meta-reply-db.test.ts test/designer-work-systems.test.ts test/email-trigger-authority.test.ts test/goal-lifecycle-db.test.ts test/kelpie-resume-db.test.ts test/project-structure-db.test.ts test/task-set-disclosure.test.ts"
+    "test:sso-consumer-fixtures": "node --test --test-concurrency=1 --import tsx test/agent-conversation-summary.test.ts test/agent-model-private-local-db.test.ts test/board-source-search.test.ts test/channel-policy-authority.test.ts test/comms-meta-reply-db.test.ts test/designer-work-systems.test.ts test/email-trigger-authority.test.ts test/goal-lifecycle-db.test.ts test/kelpie-resume-db.test.ts test/project-structure-db.test.ts test/task-set-disclosure.test.ts",
+    "test:site-agents": "node --test --test-concurrency=1 --import tsx test/site-agent-binding.test.ts test/agent-list.test.ts",
+    "test:voice-provider": "node --test --test-concurrency=1 --import tsx test/sms-voice-calls.test.ts test/uoa-team-phone-visibility.test.ts test/voice-dialing-permissions.test.ts test/phone-voice-binding-db.test.ts",
+    "test:voice-intent": "node --test --test-concurrency=1 --import tsx test/phone-call-intent-db.test.ts",
+    "test:personal-sms": "node --test --test-concurrency=1 --import tsx test/sms-personal-*.test.ts"
   },
   "dependencies": {
     "@unlikeotherai/billing-statement-protocol": "workspace:*",
@@ -82,12 +86,14 @@
     "@nessie/schemas": "workspace:*",
     "@prisma/client": "^6.17.1",
     "jmespath": "^0.16.0",
+    "markdown-it": "14.2.0",
     "tldts": "^7.4.11",
     "zod": "^3.25.76",
     "sanitize-html": "^2.17.7"
   },
   "devDependencies": {
     "@types/jmespath": "^0.15.2",
+    "@types/markdown-it": "14.1.2",
     "@types/node": "^20.19.24",
     "@types/sanitize-html": "^2.16.1"
   }

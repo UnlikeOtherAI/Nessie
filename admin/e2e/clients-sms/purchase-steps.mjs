@@ -4,9 +4,9 @@
  * their names.
  */
 export const purchaseNumbers = async (dialog, { numbers, names = {}, price = 'Add 1 number · €5.50/month' } = {}) => {
-  await dialog.getByRole('checkbox').first().waitFor({ state: 'attached' })
+  await dialog.getByRole('checkbox', { name: /^\+/ }).first().waitFor({ state: 'attached' })
   if (numbers) {
-    for (const box of await dialog.getByRole('checkbox').all()) {
+    for (const box of await dialog.getByRole('checkbox', { name: /^\+/ }).all()) {
       const label = await box.evaluate((node) => node.labels?.[0]?.textContent ?? '')
       if (numbers.includes(label) !== await box.isChecked()) await box.click()
     }

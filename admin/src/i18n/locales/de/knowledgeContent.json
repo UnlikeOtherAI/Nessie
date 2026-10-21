@@ -1,4 +1,5 @@
 {
+  "documentBody": "Dokumentinhalt",
   "agent": "Agent",
   "addThumbsUpReaction": "Daumen-hoch-Reaktion hinzufügen",
   "thumbsUp": "Daumen hoch",
@@ -64,6 +65,10 @@
   "uploadNewVersion": "Neue Version hochladen",
   "openAsSpreadsheet": "Als Tabelle öffnen",
   "editTextFile": "Textdatei bearbeiten",
+  "htmlPreview": "HTML-Vorschau",
+  "editHtml": "HTML bearbeiten",
+  "htmlLoadError": "Die HTML-Datei konnte nicht geladen werden. Laden Sie sie herunter, um sie vollständig anzusehen.",
+  "htmlSaveError": "HTML konnte nicht gespeichert werden.",
   "processWithTaskSet": "Mit Aufgabensatz verarbeiten",
   "moreFileActions": "Weitere Dateiaktionen",
   "download": "Herunterladen",
@@ -218,5 +223,11 @@
     "titleUnnamed": "Alle im Projekt diese Version lesen lassen?"
   },
   "spaceNameRequired": "Ein Bereich braucht einen Namen. Bis dahin behält er den bisherigen.",
-  "folderNameRequired": "Ein Ordner braucht einen Namen. Bis dahin behält er den bisherigen."
+  "folderNameRequired": "Ein Ordner braucht einen Namen. Bis dahin behält er den bisherigen.",
+  "viewArchiveContents": "Archivinhalt anzeigen",
+  "archiveStillCompressed": "Diese Datei ist noch archiviert. Beim Entpacken wird daneben ein Ordner erstellt.",
+  "unarchive": "Entpacken",
+  "unarchiving": "Wird entpackt…",
+  "unarchiveDone": "Nach „{{title}}“ entpackt",
+  "unarchiveFailed": "Die Datei konnte nicht entpackt werden."
 }

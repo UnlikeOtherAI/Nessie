@@ -23,6 +23,28 @@
     "autoRedirect": "Automatic redirect",
     "detailsGroup": "Account details"
   },
+  "telephone": {
+    "title": "Telephone number",
+    "number": "Number",
+    "verified": "Verified",
+    "pending": "Awaiting verification",
+    "pendingHint": "Your existing verified number stays active until this number is verified.",
+    "change": "Change number",
+    "add": "Add number",
+    "save": "Save number",
+    "colleagueVisibility": "Visible to colleagues",
+    "verification": "Verification",
+    "verifyButton": "Verify my number",
+    "noSender": "A team text number in the same country is needed to verify.",
+    "code": "Six-digit code",
+    "confirm": "Confirm code",
+    "loadFailed": "Could not load your telephone number.",
+    "saveFailed": "Could not save your number. Try again.",
+    "sendFailed": "Could not text the code. Try again.",
+    "visibilityFailed": "Could not change who sees your number. Try again.",
+    "removeFailed": "Could not remove your number. Try again.",
+    "codeRejected": "Could not verify the code. Check it or request a new one."
+  },
   "avatar": {
     "saveFailed": "Failed to save photo",
     "removeFailed": "Failed to remove photo",
@@ -652,6 +674,9 @@
       "boardsWrite": "Read and change boards",
       "documentsRead": "Read documents",
       "documentsWrite": "Draft documents",
+      "clientsRead": "Read Clients",
+      "clientsWrite": "Work in Clients",
+      "clientsSend": "Message customers",
       "separator": ", "
     },
     "pair": "Pair an agent",
@@ -685,6 +710,13 @@
     "wantsToWorkUntil": " wants to work as you until {{date}}.",
     "ableTo": "It will be able to",
     "verifyClient": "Only allow this if you just ran a tool that printed this code. The name above is whatever that tool calls itself, and nothing checks it.",
+    "authorizeTitle": "Connect a program",
+    "authorizeDescription": "A program wants to work in Nessie as you. It can reach only what you can, and you can disconnect it here at any time.",
+    "verifyRedirect": "Allow this only if you just connected Nessie at {{host}}. You go back there next.",
+    "worksInTeam": "Account: {{name}} · Team: {{team}}",
+    "invalidAuthorization": "This connection request has expired or was already answered. Go back to the program and connect Nessie again.",
+    "returning": "Taking you back to {{host}}…",
+    "connecting": "Connecting…",
     "done": "Done",
     "dontAllow": "Don’t allow",
     "pairing": "Pairing…",
@@ -712,6 +744,18 @@
       "documents_write": {
         "label": "Write documents as drafts",
         "detail": "Create and edit documents as drafts. Publishing one still comes to you as an approval — an agent can ask, but it cannot publish."
+      },
+      "clients_read": {
+        "label": "Read Clients",
+        "detail": "See the customer conversations, contacts, contact lists, newsletters and form submissions you can see."
+      },
+      "clients_write": {
+        "label": "Work in Clients",
+        "detail": "Add notes, take, assign and close conversations, keep contact lists and prepare newsletters. A person still sends every newsletter."
+      },
+      "clients_send": {
+        "label": "Message customers",
+        "detail": "Reply to customers and start email or SMS conversations as you. Customers receive these. Off unless you turn it on."
       }
     },
     "revokedAt": "revoked {{date}}",
@@ -723,7 +767,17 @@
     "orgListTitle": "Organization paired agents",
     "userListTitle": "Your paired agents",
     "emptyOrganization": "No paired agents in this organization.",
-    "program": "Paired agent"
+    "program": "Paired agent",
+    "teamsTitle": "Teams",
+    "currentTeam": "The team you are in now",
+    "teamsDetail": "It works in one team at a time and never moves anything between them. Adding a team switches you into it for a moment.",
+    "addingTeams": "Adding {{client}} to your other teams",
+    "teamAdded": "added",
+    "teamWaiting": "waiting",
+    "openingTeam": "Opening {{team}}…",
+    "teamBlocked": "{{team}} could not be opened without signing in to it again.",
+    "continueWithout": "Continue without {{team}}",
+    "cancelConnecting": "Cancel"
   },
   "settingsGate": {
     "lockedAt": "This has been set at the {{scope}} level and cannot be changed here.",

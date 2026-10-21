@@ -144,8 +144,8 @@ try {
       assert.equal(await body.locator('img').evaluate((element) => getComputedStyle(element).display), 'none')
       const loadImages = page.getByRole('button', { name: 'Load images', exact: true })
       assert.ok(await loadImages.evaluate((element) => element.getBoundingClientRect().height) >= 44)
-      const downloadButton = page.getByRole('button', { name: 'Download launch-photo.png', exact: true })
-      assert.ok(await downloadButton.evaluate((element) => element.getBoundingClientRect().height) >= 44)
+      const fileButton = page.getByRole('button', { name: 'View launch-photo.png', exact: true })
+      assert.ok(await fileButton.evaluate((element) => element.getBoundingClientRect().height) >= 44)
       await page.screenshot({ path: resolve(artifacts, `${source}-${width}-html.png`), fullPage: true })
       assert.equal(imageRequests.length, 0)
       const beforeImageHeight = await frame.evaluate((element) => element.clientHeight)
@@ -180,11 +180,13 @@ try {
       assert.equal(await viewer.locator('script').count(), 0, 'HTML attachment executed instead of displaying as text')
       await page.getByRole('button', { name: 'Close preview', exact: true }).click()
       for (const file of files) {
+        await page.getByRole('button', { name: `View ${file.filename}`, exact: true }).click()
         const completed = page.waitForEvent('download')
         await page.getByRole('button', { name: `Download ${file.filename}`, exact: true }).click()
         const download = await completed
         assert.equal(download.suggestedFilename(), file.filename)
         assert.deepEqual(await readFile(await download.path()), file.bytes)
+        await viewer.getByRole('button', { name: 'Close preview', exact: true }).click()
       }
       await page.goto(`${adminUrl}/mail/${source}/${fixture.accountId}/threads/thread-2`, { waitUntil: 'domcontentloaded' })
       const plain = page.locator('.email-body-text').last()

@@ -32,3 +32,17 @@ export const AttachmentRecordSchema = z.object({
   thumbnailHeight: z.number().int().nonnegative().optional(),
 })
 export type AttachmentRecord = z.infer<typeof AttachmentRecordSchema>
+
+export const SaveChatAttachmentToDocsBodySchema = z.object({
+  spaceId: z.string().uuid(),
+  parentPageId: z.string().uuid().nullable().default(null),
+  key: z.string().uuid(),
+})
+export type SaveChatAttachmentToDocsBody = z.infer<typeof SaveChatAttachmentToDocsBodySchema>
+
+export const SavedChatAttachmentDocumentSchema = z.object({
+  pageId: z.string().uuid(),
+  spaceId: z.string().uuid(),
+  path: z.string(),
+})
+export type SavedChatAttachmentDocument = z.infer<typeof SavedChatAttachmentDocumentSchema>

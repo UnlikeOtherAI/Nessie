@@ -297,6 +297,7 @@ export const startWorker = async (
     subscribe,
   })
   const clients = registerWorkerClientsSubscriptions({
+    modelClient,
     abortSignal: abortController.signal,
     config,
     deepCrm,

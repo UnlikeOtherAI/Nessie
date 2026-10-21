@@ -102,6 +102,32 @@ const ChangePasswordForm = ({ onClose }: { onClose: () => void }) => {
   )
 }
 
+type SelectTab = (next: 'devices' | 'programs') => void
+
+/**
+ * A program's own link into Programs: `?code=` (a device code the agent
+ * printed) or `?authorize=` (a sign-in ChatGPT or Claude sent here). Either
+ * opens Programs once the intent has left the address, and its value is offered
+ * to the section once, so a re-render never reopens a dialog already closed.
+ */
+const useProgramsArrival = (name: 'authorize' | 'code', tab: string, selectTab: SelectTab) => {
+  const location = useLocation()
+  const linked = useConsumedIntent(name)
+  const arrival = useRef(0)
+  const [offeredSerial, setOfferedSerial] = useState(0)
+  useEffect(() => {
+    if (!linked.value || linked.serial === arrival.current) return
+    // The intent's replacing strip settles before the tab writes its own URL state.
+    if (stripIntentParams(location.search, [name]) !== location.search) return
+    arrival.current = linked.serial
+    if (tab !== 'programs') selectTab('programs')
+  }, [linked.serial, linked.value, location.search, name, selectTab, tab])
+  return {
+    linked: offeredSerial === linked.serial ? { serial: linked.serial, value: null } : linked,
+    onOffered: setOfferedSerial,
+  }
+}
+
 /**
  * Everything that holds your login, on one page: the devices signed in as
  * you, the programs signed in as you, your password where Nessie keeps one,
@@ -114,32 +140,23 @@ export const SecurityPage = () => {
   const { me } = useAuthSession()
   const { data: sessions = [], isLoading } = useSessions()
 
-  const location = useLocation()
-  const linked = useConsumedIntent('code')
   const [tab, selectTab] = useTabParam('tab', ['devices', 'programs'] as const, 'devices')
+  const pairing = useProgramsArrival('code', tab, selectTab)
+  const authorizing = useProgramsArrival('authorize', tab, selectTab)
   const [passwordOpen, setPasswordOpen] = useState(false)
   const [page, setPage] = useState(0)
   const [pageSize, setPageSize] = usePageSizePreference('security-sessions')
   const pageCount = Math.max(1, Math.ceil(sessions.length / pageSize))
   const currentPage = Math.min(page, pageCount - 1)
-  const pairedArrival = useRef(0)
-  const [offeredPairSerial, setOfferedPairSerial] = useState(0)
-  useEffect(() => {
-    if (!linked.value || linked.serial === pairedArrival.current) return
-    // The intent's replacing strip settles before the tab writes its own URL state.
-    if (stripIntentParams(location.search, ['code']) !== location.search) return
-    pairedArrival.current = linked.serial
-    if (tab !== 'programs') selectTab('programs')
-  }, [linked.serial, linked.value, location.search, selectTab, tab])
   if (!me) return null
   const isLocalAccount = me.auth.providerType === 'local-bootstrap'
   const host = { title: t('security.title'), tabs: <TabBar
     ariaLabel={t('security.sections')} items={[{ value: 'devices' as const, label: t('security.activeSessions') },
       { value: 'programs' as const, label: tc('pairedAgents.programsSignedInAsYou') }]} onChange={selectTab} value={tab} /> }
   return <>
-    {tab === 'programs' ? <ProgramsSignedInAsYou host={host}
-      linked={offeredPairSerial === linked.serial ? { serial: linked.serial, value: null } : linked}
-      onLinkedOffered={setOfferedPairSerial} /> : (
+    {tab === 'programs' ? <ProgramsSignedInAsYou authorize={authorizing.linked} host={host}
+      linked={pairing.linked} onAuthorizeOffered={authorizing.onOffered}
+      onLinkedOffered={pairing.onOffered} /> : (
       <SettingsPanel host={host} title={t('security.title')} footer={(
         <PaginationFooter canNext={currentPage + 1 < pageCount} canPrevious={currentPage > 0}
           label={t('security.sessionRange', { start: sessions.length ? currentPage * pageSize + 1 : 0,

@@ -45,6 +45,7 @@ import { createAmbientRefreshGateHost } from './ambient-refresh-gate-host'
 import {
   createSessionQueryBoundary,
   createLiveMeResponseApplier,
+  clearPrivateSessionQueries,
 } from './auth-session-query-reset'
 import { readStartupSession } from './session-startup'
 import { useAccessTokenRenewal } from './useAccessTokenRenewal'
@@ -101,8 +102,7 @@ export const AuthSessionProvider = ({ children, onHandoffConsumed = () => undefi
     resetScreenTitles()
     document.title = 'Nessie'
     // Fence pending disk writes before awaiting cancellation of the old session.
-    await queryClient.cancelQueries().catch(() => undefined)
-    queryClient.clear()
+    await clearPrivateSessionQueries(queryClient)
     // Authed image bytes were fetched with the session that is ending; the
     // blob cache outlives React state, so it is cleared with the query cache
     // rather than left for the next person signing in on this tab.

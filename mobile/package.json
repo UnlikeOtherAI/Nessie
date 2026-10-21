@@ -15,6 +15,7 @@
     "test:deeplink-simulator": "node test/deeplink-simulator-harness.mjs",
     "test": "tsx --test src/**/*.test.ts",
     "test:custom-themes": "tsx --test src/lib/native-avatar-source.test.ts",
+    "test:file-download": "tsx --test src/lib/native-file-export.test.ts src/lib/native-shell.test.ts src/lib/native-webview-script.test.ts",
     "test:e2e:connection-recovery": "node test/connection-recovery/run.mjs"
   },
   "expo": {
@@ -37,9 +38,11 @@
     "expo-build-properties": "~55.0.18",
     "expo-constants": "~55.0.17",
     "expo-dev-client": "~55.0.40",
+    "expo-file-system": "~55.0.26",
     "expo-haptics": "~55.0.18",
     "expo-notifications": "~55.0.27",
     "expo-screen-orientation": "~55.0.20",
+    "expo-sharing": "~55.0.24",
     "expo-splash-screen": "~55.0.25",
     "expo-status-bar": "~55.0.6",
     "expo-web-browser": "~55.0.20",

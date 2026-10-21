@@ -115,6 +115,8 @@ clean source versions before reviewing `email_send`. Public model arguments
 cannot construct that binding. Approved continuations must present the original
 arguments and exact proof; the send row, proof consumption and idempotent send
 job commit together. `sendContext` stores only source/capability references.
+When the mailbox uses the company signature, the frozen body already carries
+it, with its HTML alternative ([email signatures](email-signatures.md)).
 
 Admitted external-agent mail uses the existing exact personal MCP connection
 and bounded untrusted email context. The product returns a proposed reply.

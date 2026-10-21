@@ -279,6 +279,7 @@
   "couldNotStartIndexing": "Couldn’t start indexing",
   "couldNotRenameThat": "Couldn’t rename that",
   "actions": "Actions",
+  "rowActions": "Actions for {{name}}",
   "couldNotDeleteThat": "Couldn’t delete that",
   "selectDocumentHint": "Select a document from the tree to read it here.",
   "moveHere": "Move here",
@@ -364,5 +365,8 @@
   "transferRefusalTaskBound": "A task-bound file cannot be moved.",
   "transferRefusalSpreadsheetCopy": "Copy spreadsheets one at a time.",
   "transferRefusalWiderAudience": "This move would make the content visible to more people.",
-  "transferProgress": "{{done}} of {{total}}"
+  "transferProgress": "{{done}} of {{total}}",
+  "unarchive": "Unarchive",
+  "unarchiveDone": "Unarchived to “{{title}}”",
+  "unarchiveFailed": "Could not unarchive this file."
 }

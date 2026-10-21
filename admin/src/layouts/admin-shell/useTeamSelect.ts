@@ -9,8 +9,8 @@ import { teamKey, type Team } from '../../lib/teams'
 import { useTeamSwitchNavigation } from '../../providers/useTeamSwitchNavigation'
 import { useAuthSession } from '../../providers/AuthSessionProvider'
 import { useTheme } from '../../providers/ThemeProvider'
-import { recoverTeamSwitchFailure } from './team-switch-recovery'
-import { teamSwitchFailureMessage } from './team-switch-message'
+import { recoverTeamSwitchFailure } from '../../lib/team-switch-recovery'
+import { teamSwitchFailureMessage } from '../../lib/team-switch-message'
 
 /**
  * Choosing a row in the team switcher.
