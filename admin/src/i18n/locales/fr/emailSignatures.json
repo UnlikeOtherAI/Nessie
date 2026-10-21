@@ -1,0 +1,98 @@
+{
+  "panel": {
+    "loading": "Chargement de la signature d'entreprise…",
+    "loadError": "Impossible de charger la signature d'entreprise.",
+    "title": "Signature d'entreprise",
+    "description": "La formule au bas de chaque e-mail — nom, poste, coordonnées, votre logo. Il n'y en a qu'une pour toute l'entreprise, et les modifications atteignent chaque adresse qui l'utilise, humaine comme agent, dès le prochain e-mail envoyé.",
+    "editorTitle": "Modèle",
+    "save": "Enregistrer la signature",
+    "saving": "Enregistrement…",
+    "discard": "Abandonner les modifications",
+    "saveError": "La signature n'a pas pu être enregistrée. Vos modifications sont toujours là — réessayez.",
+    "previewTitle": "À quoi elle ressemblera",
+    "previewDescription": "Affichée avec vos propres informations ; ce que vous n'avez pas rempli montre le nom du champ."
+  },
+  "editor": {
+    "modeLabel": "Vue de l'éditeur",
+    "visual": "Visuel",
+    "raw": "Texte brut",
+    "insertField": "Insérer un champ",
+    "insertAutomatic": "Rempli automatiquement",
+    "insertPersonal": "Rempli par chaque personne",
+    "ariaLabel": "Modèle de la signature d'entreprise",
+    "placeholder": "Rédigez votre formule ici. Avec « Insérer un champ », ajoutez les informations qui changent selon la personne, comme {FULL_NAME}.",
+    "hint": "Les codes entre accolades, comme {FULL_NAME}, sont remplacés par les informations de l'expéditeur au moment de l'envoi. Si quelqu'un laisse une information vide, la ligne entière est omise."
+  },
+  "fields": {
+    "title": "Champs de la signature",
+    "description": "Les informations que chacun remplit pour sa signature. Ajoutez-en une ici, placez-la dans la signature avec « Insérer un champ », et chacun sera invité à la remplir dans Vos réglages › Profil. Renommer un champ ne casse pas la signature.",
+    "builtin": {
+      "fullName": "Nom complet",
+      "email": "Adresse e-mail",
+      "description": "Rempli automatiquement depuis le profil de l'expéditeur.",
+      "emailDescription": "Rempli automatiquement avec l'adresse d'envoi de l'e-mail."
+    },
+    "renameLabel": "Renommer le champ {{label}}",
+    "addLabel": "Nom du nouveau champ",
+    "addPlaceholder": "p. ex. Téléphone mobile",
+    "addHint": "Nommez le champ comme la question à laquelle les gens répondront.",
+    "addPreview": "Le modèle utilisera {{key}}.",
+    "add": "Ajouter le champ",
+    "keyTaken": "Un champ avec le code {{key}} existe déjà.",
+    "remove": "Supprimer le champ {{label}}",
+    "removeTitle": "Supprimer le champ « {{label}} » ?",
+    "removeBody": "Il disparaît de la signature et les réponses de chacun sont supprimées. C'est irréversible.",
+    "removeConfirm": "Supprimer le champ",
+    "removeCancel": "Le garder",
+    "actionError": "Cette modification n'a pas pu être enregistrée. Réessayez."
+  },
+  "details": {
+    "noFields": "La signature d'entreprise n'a pas encore de champs à remplir.",
+    "loading": "Chargement des informations enregistrées…",
+    "loadError": "Impossible de charger ces informations.",
+    "save": "Enregistrer les informations",
+    "saving": "Enregistrement…",
+    "saved": "Enregistré.",
+    "saveError": "Les informations n'ont pas pu être enregistrées. Réessayez."
+  },
+  "mailbox": {
+    "loading": "Chargement des réglages de signature…",
+    "loadError": "Impossible de charger les réglages de signature.",
+    "title": "Signature des e-mails",
+    "description": "Choisissez si les e-mails de cette adresse se terminent par la signature d'entreprise, et quel nom portent les réponses qu'un agent envoie seul.",
+    "use": "Utiliser la signature d'entreprise",
+    "noTemplate": "Aucune signature d'entreprise n'a encore été rédigée.",
+    "editTemplate": "Modifier la signature d'entreprise",
+    "identityTitle": "Quand un agent répond seul",
+    "identityDescription": "Un agent peut répondre ici sans que personne ne vérifie. Choisissez quelles coordonnées la signature porte sur ces réponses.",
+    "identityPerson": "Signer comme une personne",
+    "identityAgent": "Signer comme l'agent",
+    "personLabel": "Les coordonnées de qui",
+    "personPlaceholder": "Choisir une personne",
+    "personMissing": "Choisissez la personne dont le nom et les coordonnées figureront sur les réponses de l'agent.",
+    "personDetailsHint": "Ce sont les informations de signature de {{name}} — les modifier ici les met à jour partout où la signature de {{name}} est utilisée.",
+    "subtitleLabel": "Ligne sous le nom de l'agent",
+    "subtitleDefault": "Votre collègue IA — oui, vraiment",
+    "subtitleHint": "Restez léger — certains sont surpris de recevoir une réponse d'une IA. Laissé vide, la ligne suggérée est utilisée.",
+    "subtitleSave": "Enregistrer la ligne",
+    "previewTitle": "Comment les réponses se signeront",
+    "previewAgent": "Réponse d'un agent — le nom de l'agent qui répond prend la place du nom",
+    "previewPerson": "Avec les coordonnées de {{name}}",
+    "agentFallbackName": "[Nom de l'agent]",
+    "saveError": "Les réglages de signature n'ont pas pu être enregistrés. Réessayez."
+  },
+  "mine": {
+    "title": "Vos informations de signature",
+    "description": "Ces informations apparaissent dans la signature d'entreprise des e-mails envoyés en votre nom. Votre nom et votre adresse e-mail viennent de votre compte.",
+    "formTitle": "Vos informations",
+    "previewTitle": "À quoi ressemble votre signature"
+  },
+  "compose": {
+    "toggle": "Signature d'entreprise",
+    "included": "Cet e-mail se termine par la signature d'entreprise.",
+    "excluded": "Cet e-mail partira sans la signature d'entreprise."
+  },
+  "preview": {
+    "empty": "Rien à montrer pour l'instant — rédigez la signature ci-dessus."
+  }
+}

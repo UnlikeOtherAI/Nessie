@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
+import { DEFAULT_MAILBOX_SIGNATURE_SETTINGS } from '@nessie/schemas'
 import { Notice } from '../../primitives/Notice'
 import { Input } from '../../shared/FormControls'
 import { QueryState } from '../../shared/QueryState'
@@ -8,7 +9,9 @@ import { SwitchRow } from '../../shared/SwitchRow'
 import {
   useAgentMailbox, useAgentMailboxOptions, useCreateMailbox, useUpdateMailbox,
 } from '../../../facades/agent-mailbox/hooks'
+import { useSignatureOverview } from '../../../facades/email-signature/hooks'
 import { formErrorMessage } from '../../../facades/forms/form-errors'
+import { MailboxSignatureSection } from '../email-signatures/MailboxSignatureSection'
 
 const localPartOf = (address: string | null | undefined) => address?.split('@')[0] ?? ''
 const domainOf = (address: string | null | undefined) => address?.split('@')[1] ?? ''
@@ -55,6 +58,7 @@ export const AgentEmailSection = ({ agentId, followsName = false }: {
   const [error, setError] = useState<string | null>(null)
   const mailbox = mailboxQuery.data
   const canManage = mailbox?.canManage ?? options.data?.canManage ?? false
+  const signatureOverview = useSignatureOverview(Boolean(mailbox))
   // The field starts from the proposed address and is the person's once they type.
   const typed = label ?? localPartOf(proposal)
   const naming = !mailbox && canManage && Boolean(options.data?.available) && !(followsName && proposal)
@@ -115,6 +119,19 @@ export const AgentEmailSection = ({ agentId, followsName = false }: {
               {!canManage ? <p className="text-xs text-[color:var(--tx3)]">{t('email.readOnly')}</p> : null}
               {mailbox?.status === 'suspended' ? <Notice tone="warning">{t('email.suspended')}</Notice> : null}
               {error ? <Notice tone="danger">{error}</Notice> : null}
+              {mailbox && canManage ? (
+                <MailboxSignatureSection
+                  address={mailbox.address}
+                  agentName={mailbox.displayName}
+                  onSave={(change) => {
+                    setError(null)
+                    updateMailbox.mutate({ signature: change }, { onError: reportError })
+                  }}
+                  overview={signatureOverview.data ?? null}
+                  saving={pending}
+                  settings={mailbox.signature ?? DEFAULT_MAILBOX_SIGNATURE_SETTINGS}
+                />
+              ) : null}
             </div>
           )}
         </QueryState>
