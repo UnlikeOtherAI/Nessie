@@ -384,7 +384,7 @@ try {
     activePage = documentPage
     const documentResponse = await documentPage.goto(`${ADMIN_URL}/documents/${documentSpaceId}/${documentPageId}`)
     assert.equal(documentResponse.status(), 200)
-    await documentPage.getByRole('heading', { level: 1, name: 'Window document', exact: true }).waitFor()
+    await documentPage.locator('.kb-document-title').filter({ hasText: 'Window document' }).waitFor()
     assert.equal(await documentPage.getByRole('navigation', { name: 'Primary navigation' }).count(), 0,
       'The standalone document window must not gain the admin sidebar')
     const showDocumentHelp = async () => {
