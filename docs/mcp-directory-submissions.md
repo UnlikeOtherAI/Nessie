@@ -95,6 +95,38 @@ rm key.pem
 Never commit the private key. Check the entry with
 `curl -s "https://registry.modelcontextprotocol.io/v0/servers?search=works.nessie"`.
 
+## Glama
+
+Glama lists every MCP Registry entry as a connector, so Nessie appeared at
+[glama.ai/mcp/connectors/works.nessie/nessie](https://glama.ai/mcp/connectors/works.nessie/nessie)
+within a day of publishing, with no submission. Its badge is what the punkpeye
+remote list requires on every entry.
+
+Glama checks each connector's health by signing in and listing its tools.
+Nessie needs a person's sign-in, so the listing reads **Unhealthy** until the
+owner gives Glama a test profile, and only a verified owner can:
+
+1. **Claim it.** Sign in at glama.ai, open the connector and choose **Claim
+   ownership**. Glama shows a token, `glama_claim_` and 32 more characters.
+   Publish it as `web/public/.well-known/glama.json`:
+
+   ```json
+   { "$schema": "https://glama.ai/mcp/schemas/connector.json", "claim": "glama_claim_…" }
+   ```
+
+   Then merge and deploy. It is served at `https://nessie.works/.well-known/glama.json`.
+   By [Glama's schema](https://glama.ai/mcp/schemas/connector.json),
+   verifying a domain covers every connector in the registry namespace named
+   after it, here `works.nessie`. The token is tied to the Glama account and
+   holds no personal information. Keep it published, or the claim lapses. A
+   second account's token goes in as an array.
+2. **Add a test profile** under the connector's Admin › Test Profile. Connect
+   it with the same dedicated reviewer account the directories use, never a
+   real person's, and allow the read permissions. A Nessie connection ends
+   after 90 days whatever its refreshes (`AGENT_CREDENTIAL_TTL_MS`), so
+   reconnect the test profile before then, or the listing turns unhealthy
+   again.
+
 ## ChatGPT (OpenAI plugin directory)
 
 The package is `infrastructure/mcp-listings/openai-plugin/`: `plugin.json`
@@ -211,10 +243,9 @@ The best fit, since it lists only hosted servers. `README.md`, under Project
 Management, goes in alphabetical order, between monday.com and Orbit. Before
 the PR:
 
-- Nessie must be a Glama connector at
-  `glama.ai/mcp/connectors/works.nessie/nessie`. It was a 404 on 2026-10-19,
-  and it is not established whether Glama adds it from the registry or needs
-  its "Add Server".
+- Nessie must be a Glama connector. It is, at
+  `glama.ai/mcp/connectors/works.nessie/nessie`, picked up from the registry
+  (see [Glama](#glama)).
 - The account opening the PR must have starred the repository.
 - The server must be "usable by anyone. Public sign-up is fine". nessie.works
   shows no sign-up link today, so confirm that first.
