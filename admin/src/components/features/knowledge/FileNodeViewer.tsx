@@ -56,7 +56,7 @@ export const FileNodeViewer = ({
   onUploadVersion,
 }: FileNodeViewerProps) => {
   const { t } = useTranslation('knowledgeContent')
-  const { pages } = useKnowledge()
+  const { openPageDeepLink, pages } = useKnowledge()
   const navigate = useOpenRoute()
   const { token } = useAuthSession()
   const version = page.latestVersion
@@ -342,6 +342,7 @@ export const FileNodeViewer = ({
       ) : null}
       {archiveOpen && version ? (
         <ArchiveContentsDialog canWrite={canWrite} onClose={() => setArchiveOpen(false)} open
+          onExtracted={(folderId) => openPageDeepLink({ pageId: folderId, spaceId: page.spaceId })}
           pageId={page.id} spaceId={page.spaceId} title={page.title} versionId={version.id} />
       ) : null}
     </KnowledgePane>
