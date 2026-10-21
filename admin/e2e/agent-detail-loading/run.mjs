@@ -15,9 +15,18 @@ try {
   assert.equal(fixtureResponse.status, 200)
   const fixtureHtml = await fixtureResponse.text()
   assert.ok(fixtureHtml.includes('/@vite/client'), 'fixture uses this worktree source')
+  const fixtureModule = await fetch(`${ADMIN_URL}/e2e/personal-todos/fixture.tsx`)
+  assert.equal(fixtureModule.status, 200, (await fixtureModule.text()).slice(0, 1200))
   const page = await browser.newPage({ viewport: { width: 589, height: 1280 } })
   const errors = []
   page.on('pageerror', (error) => errors.push(String(error)))
+  page.on('console', (message) => {
+    if (message.type() === 'error') errors.push(`console: ${message.text()}`)
+  })
+  page.on('response', (response) => {
+    if (response.status() >= 400) errors.push(`HTTP ${response.status()}: ${response.url()}`)
+  })
+  page.on('requestfailed', (request) => errors.push(`request failed: ${request.url()}`))
   await page.route('**/admin/agents/**', async (route) => {
     if (route.request().resourceType() !== 'document') return route.continue()
     return route.fulfill({ body: fixtureHtml, contentType: 'text/html; charset=utf-8', status: 200 })
