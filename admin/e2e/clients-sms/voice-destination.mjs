@@ -29,6 +29,7 @@ export const verifyVoiceDestination = async ({ page, origin, artifacts, control 
     await page.reload()
     await voice.getByText('Alex · client assistant', { exact: true }).waitFor()
     await sms.getByText('Clients inbox', { exact: true }).waitFor()
+    await page.goto(origin + '/admin/phone-numbers/' + numberId)
     const calls = page.getByRole('checkbox', { name: 'Allow calls' })
     assert.equal(await calls.isChecked(), false)
     await Promise.all([page.waitForResponse((response) => response.url().endsWith('/voice-service')
@@ -40,6 +41,8 @@ export const verifyVoiceDestination = async ({ page, origin, artifacts, control 
       && response.status() === 200), calls.click()])
     await page.reload()
     assert.equal(await calls.isChecked(), false, 'Voice permission can be disabled')
+    await page.goto(origin + '/admin/teams/' + teamId + '/phone-numbers/' + numberId)
+    await voice.getByText('Alex · client assistant', { exact: true }).waitFor()
     await sms.getByText('Clients inbox', { exact: true }).waitFor()
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
       'Number detail fits the viewport')
