@@ -75,10 +75,12 @@ test('Archive all done sits directly under Show archived, as one group, and says
   // Show archived near the top, so the pair that is one idea — tuck done
   // work away, see it again — read as two unrelated settings. The rows are
   // spread straight after the switch, then the separator, then Members.
-  assert.match(
-    view,
-    /id: 'show-archived',[\s\S]*?title: t\('boardView\.showArchivedHelp'\),\s*\},\s*\.\.\.archiveItems,\s*\{ id: 'archive-separator', kind: 'separator' \} as const,\s*\.\.\.\(project/,
-  )
+  assert.match(view, new RegExp([
+    "id: 'show-archived',[\\s\\S]*?title: t\\('boardView\\.showArchivedHelp'\\),\\s*\\},",
+    '\\s*\\.\\.\\.archiveItems,',
+    "\\s*\\{ id: 'archive-separator', kind: 'separator' \\} as const,",
+    '\\s*\\.\\.\\.\\(project',
+  ].join('')))
   // A ticket archived this way keeps its Done status; the help says so, so
   // nobody reads "Archive" as "delete".
   assert.match(view, /title: t\('board\.archiveDoneHelp'\)/)
