@@ -197,7 +197,7 @@ const isCandidate = (element: Element): boolean => CONTROL_TAGS.has(element.tagN
   || CONTROL_ROLES.has(element.getAttribute('role') ?? '')
   || (element instanceof HTMLElement && element.hasAttribute('tabindex') && element.tabIndex >= 0)
 
-const operationsOf = (element: Element, document: Document): ObservedControl['operations'] => {
+const operationsOf = (element: Element, document: Document): NonNullable<ObservedControl['operations']> => {
   let operations: NonNullable<ObservedControl['operations']>
   if (siteAgentEditableControl(element)) operations = ['click', 'fill']
   else if (element instanceof HTMLSelectElement) operations = ['click', 'select']
