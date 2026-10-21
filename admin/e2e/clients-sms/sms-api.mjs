@@ -248,10 +248,11 @@ export const createSmsApi = () => {
         }[application.country]
         if (!quote) throw error('No mobile number quote is available for this country.', 409)
         if (regionRequired && !billingRegion) return { numbers: [quote.number].map((number) => ({ number,
-          country: application.country, mobile: true, sms: true, addressRequirements: 'none' })),
+          country: application.country, mobile: true, sms: true, voice: true, addressRequirements: 'none' })),
         monthlyQuote: null, messageQuotes: [], quotation: 'unavailable', quotationIssue: 'BILLING_REGION_REQUIRED' }
         return { numbers: [quote.number, quote.number.replace(/789$/, '790'), quote.number.replace(/789$/, '791')]
-          .map((number) => ({ number, country: application.country, mobile: true, sms: true, addressRequirements: 'none' }))
+          .map((number) => ({ number, country: application.country, mobile: true, sms: true,
+            voice: true, addressRequirements: 'none' }))
           // As the provider's Contains: the digits anywhere in the number.
           .filter((candidate) => !query.get('digits')
             || candidate.number.replace(/\D/g, '').includes(query.get('digits')))
@@ -278,6 +279,7 @@ export const createSmsApi = () => {
         if (state.numbers.some((row) => row.number === body.number)) throw error('This number has already been added.', 409)
         if (!body.name?.trim() || !body.idempotencyKey) throw error('A name and purchase reference are required.')
         const number = makeNumber(randomUUID(), business, application, { number: body.number, name: body.name,
+          voiceAllowed: body.allowCalls === true,
           monthlyQuote: inventory.monthlyQuote,
           description: body.description, teamId: null, teamName: null, agentId: null, agentName: null,
           automaticReplies: false, status: 'setup', routingReady: false, registrationReady: false,
@@ -357,6 +359,9 @@ export const createSmsApi = () => {
         }
         Object.assign(number, { name: body.name, description: body.description, teamId: body.teamId,
           teamName: team?.name ?? null, status: number.status === 'paused' ? 'paused' : body.teamId ? 'active' : 'setup' })
+      } else if (operation === 'voice-service') {
+        if (body.allowed && number.voiceCapable !== true) throw error('This number cannot receive calls.', 409)
+        number.voiceAllowed = body.allowed
       } else if (operation === 'messaging') {
         if (!Number.isInteger(body.validityPeriod) || body.validityPeriod < 1 || body.validityPeriod > 36000) {
           throw error('Queue validity must be between 1 and 36,000 seconds.')
