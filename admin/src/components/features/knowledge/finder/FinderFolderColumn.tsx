@@ -22,7 +22,7 @@ import {
   type DocumentReviewRecord,
 } from '../../../../facades/knowledge/document-trigger-hooks'
 import { finderRowBadges } from './DocumentReviewBadge'
-import { FinderRow, type FinderRowUpload } from './FinderRow'
+import { FinderRow, type FinderRowProps, type FinderRowUpload } from './FinderRow'
 import { familyForRow } from './finder-sort'
 import { finderText } from './finder-text'
 import {
@@ -92,6 +92,7 @@ export type FinderFolderColumnProps = {
   // ── Wired in Wave 2 ──────────────────────────────────────────────────────
   /** A row's context menu, anchored at the pointer. */
   onContextMenu?: (page: KnowledgePageRecord, event: MouseEvent<HTMLElement>) => void
+  contextTriggerFor?: (page: KnowledgePageRecord) => FinderRowProps['contextTrigger']
   /** The column's background menu: New folder, New file, Paste. */
   onBackgroundContextMenu?: (event: MouseEvent<HTMLElement>) => void
   /** Placeholder rows for files being uploaded into this folder. */
@@ -130,6 +131,7 @@ export const FinderFolderColumn = ({
   onBackgroundContextMenu,
   onCancelFolder,
   onContextMenu,
+  contextTriggerFor,
   onDragEnd,
   onOpen,
   onRowKeyDown,
@@ -211,6 +213,7 @@ export const FinderFolderColumn = ({
                 indexing={page.indexing}
                 key={page.id}
                 kind={page.kind}
+                contextTrigger={contextTriggerFor?.(page)}
                 onContextMenu={onContextMenu
                   ? (event) => onContextMenu(page, event)
                   : undefined}
@@ -410,6 +413,8 @@ export const FinderFolderHost = ({
       onContextMenu={menus
         ? (page, event) => menus.rowProps({ kind: 'page', page }).onContextMenu?.(event)
         : undefined}
+      contextTriggerFor={menus
+        ? (page) => menus.rowProps({ kind: 'page', page }).contextTrigger : undefined}
       onDragEnd={drag.dragEnd}
       onOpen={onOpen}
       onRowKeyDown={onRowKeyDown}
