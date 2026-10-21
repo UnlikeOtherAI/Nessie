@@ -50,6 +50,30 @@ export type ContextMenuTrigger = {
 
 type PendingPress = { timer: number; x: number; y: number }
 
+// How long after a long press fires the finger's release is still that
+// press's. The compatibility mouse events a touch produces (mousedown,
+// mouseup, click) arrive at `touchend`, aimed at whatever is under the point
+// by then — the sheet's scrim, since the menu has just opened — and the scrim
+// reads a press-and-release on itself as "dismiss". So the release that ends
+// a long press is swallowed at the document, before anything can read it.
+const RELEASE_SWALLOW_MS = 1_500
+
+const swallowRelease = (doc: Document): void => {
+  const types = ['mousedown', 'mouseup', 'click'] as const
+  let left = types.length
+  const stop = (event: Event) => {
+    event.preventDefault()
+    event.stopPropagation()
+    if (--left === 0) detach()
+  }
+  const detach = () => {
+    for (const type of types) doc.removeEventListener(type, stop, true)
+    clearTimeout(timer)
+  }
+  for (const type of types) doc.addEventListener(type, stop, true)
+  const timer = setTimeout(detach, RELEASE_SWALLOW_MS)
+}
+
 // A row and the column it sits in can both be menu surfaces, and a touch on
 // the row reaches both. The row claims the press on the native event, so the
 // column's handler sees it and lets the row's menu be the one that opens.
@@ -133,6 +157,7 @@ export const useContextMenu = (): ContextMenuTrigger => {
         const timer = window.setTimeout(() => {
           press.current = null
           swallowClick.current = true
+          swallowRelease(element.ownerDocument)
           prepare(element)
           setAnchor({ kind: 'point', x, y })
         }, LONG_PRESS_MS)
