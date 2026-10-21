@@ -56,7 +56,8 @@ export const sendPrivateSms = async (input: {
     if (previous.kind !== input.kind || captured.fingerprint !== binding.fingerprint) {
       throw new SmsDomainError('OPERATION_KEY_REUSED')
     }
-    if (previous.state === 'succeeded' || previous.state === 'receipt_pending') return
+    if ((previous.state === 'succeeded' || previous.state === 'receipt_pending')
+      && typeof captured.providerMessageId === 'string') return
     // A durable dispatch claim must never be replayed after provider uncertainty.
     throw new SmsDomainError('DELIVERY_UNKNOWN', 503)
   }

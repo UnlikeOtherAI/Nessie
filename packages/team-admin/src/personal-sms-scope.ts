@@ -21,7 +21,7 @@ export const personalSmsOwnerHome = async (tx: Pick<Prisma.TransactionClient, 'u
 }
 
 export const personalSmsScope = (receipt: {
-  senderAdmissionStatus: string; senderSubject: string | null; senderTokenVersion: number | null;
+  senderAdmissionStatus: string | null; senderSubject: string | null; senderTokenVersion: number | null;
   senderAccessScope: string | null; personalOwnerSub: string | null
 }, allocation: { personalOwnerSub: string | null; endedAt: Date | null; endpoint: { status: string } }) => {
   if (receipt.senderAdmissionStatus !== 'admitted' || !receipt.senderSubject || receipt.senderTokenVersion === null
