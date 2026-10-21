@@ -2,10 +2,9 @@ import type { Prisma } from '@prisma/client'
 import { parseUserId, type RunBillingOriginContext } from '@nessie/schemas'
 
 /**
- * Each arrival spends under the manager's standing channel delegation. Capture
- * its stable subject/epoch in the selected team before enqueue, independently
- * of the agent actor. Ledger rechecks this exact tuple online at paid dispatch.
- * No person, profile or identity authority is created here.
+ * Capture the actual payer's stable UOA subject/epoch in the selected team.
+ * Ledger rechecks this tuple online at paid dispatch. Billing identity grants
+ * no caller context, tool authority, profile ownership or browser session.
  */
 export const captureRunBillingOrigin = async (
   client: Pick<Prisma.TransactionClient, 'organization' | 'team' | 'productAccountLink'>,
