@@ -3,6 +3,7 @@ import { randomUUID } from 'node:crypto'
 import { createServer, request as httpRequest, type Server } from 'node:http'
 
 import { Prisma, type PrismaClient } from '@prisma/client'
+import { captureRunAuthorityOrigin } from '@nessie/db'
 import type { MockScenario } from '@nessie/mock-llm'
 import { RunCompletionFollowupJobPayloadSchema, RunExecuteJobPayloadSchema } from '@nessie/schemas'
 
@@ -293,9 +294,7 @@ export const startRoomHarness = async (options: {
       const task = await prisma.task.create({
         data: { agentId, organizationId: room.organizationId, projectId: room.projectId, runId: run.id, title: 'ask' },
       })
-      await prisma.queueJob.create({
-        data: {
-          payload: RunExecuteJobPayloadSchema.parse({
+      const payload = RunExecuteJobPayloadSchema.parse({
             actorContext: {
               actor: { actorId: input.asUserId, actorType: 'user', roles: ['member'] },
               actionContext: {
@@ -321,10 +320,12 @@ export const startRoomHarness = async (options: {
             runId: run.id,
             taskId: task.id,
             threadId: room.roomThreadId,
-          }) as unknown as Prisma.InputJsonValue,
-          topic: 'run.execute',
-        },
-      })
+          })
+      await captureRunAuthorityOrigin(prisma, run.id, payload.actorContext)
+      await prisma.queueJob.create({ data: {
+        payload: payload as unknown as Prisma.InputJsonValue,
+        topic: 'run.execute',
+      } })
       return execute(run.id, input.text, input.expectedStatus, input.toolCalls, input.toolCallTurns)
     },
 
