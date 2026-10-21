@@ -1,6 +1,7 @@
 import type { FastifyInstance } from 'fastify'
 import { z } from 'zod'
 import { authorizePhoneCalls } from './phone-call-access.js'
+import { mayReadPhoneTranscript } from '../services/voice/telephony/phone-call-transcript.js'
 import { registerPhoneCallLifecycleRoutes } from './phone-call-lifecycle.js'
 import { recoverPhoneTransfers } from '../services/voice/telephony/phone-transfer-recovery.js'
 import { smsDestinationCountry, dispatchOutboundPhoneCall,
@@ -43,8 +44,16 @@ export const registerPhoneCallRoutes = (app: FastifyInstance, deps: RouteDeps, s
     const calls = await deps.prisma.phoneCall.findMany({ where: { organizationId: actor.tenant.organizationId,
       teamId: actor.tenant.teamId }, orderBy: { createdAt: 'desc' }, take: 50,
     select: { id: true, direction: true, fromNumber: true, toNumber: true, status: true,
-      billingState: true, dispatchState: true, createdAt: true, answeredAt: true, endedAt: true, agentId: true } })
-    return { calls }
+      billingState: true, dispatchState: true, createdAt: true, answeredAt: true, endedAt: true, agentId: true,
+      callerSubject: true, initiatedBySubject: true, transfer: { select: { id: true, toNumber: true,
+        state: true, providerStatus: true, billingState: true, deadline: true, createdAt: true } } } })
+    return { calls: calls.map(({ callerSubject, initiatedBySubject, transfer, ...call }) => ({ ...call,
+      historyAvailable: mayReadPhoneTranscript({ ...call, callerSubject, initiatedBySubject },
+        actor.actionContext.uoaIdentity?.subject ?? null),
+      transfer: transfer ? { id: transfer.id, to: transfer.toNumber, state: transfer.state,
+        status: transfer.providerStatus, billingState: transfer.billingState,
+        deadline: transfer.deadline, createdAt: transfer.createdAt } : null,
+    })) }
   })
   app.post('/api/voice/telephone/calls', async (request, reply) => {
     if (!requireMailMutationRequest(request, reply, deps)) return reply
