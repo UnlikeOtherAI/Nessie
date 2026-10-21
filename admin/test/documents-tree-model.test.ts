@@ -586,7 +586,7 @@ test('with the Finder’s menus a tree row carries the one menu behind a "⋯" a
   // The space row gets its own: Get Info, Sharing, New folder in it.
   assert.ok(mine.menu && 'onOpen' in mine.menu)
   mine.menu.onOpen(null as unknown as HTMLElement)
-  assert.deepEqual(pressed, ['button:contracts', 'button:space:mine'])
+  assert.deepEqual(pressed, ['button:contracts', 'button:mine'])
 
   // Without menus (a project's Docs row in the Projects menu) the row has none.
   const bare = named(rowsOf(listed(named(group(build(), 'top'), 'space:mine').children)), 'page:contracts')
