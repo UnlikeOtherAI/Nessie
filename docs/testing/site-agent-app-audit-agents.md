@@ -39,10 +39,13 @@ Observed:
 - Apps exposed Verified by Nessie and Public store, with integration links and
   account/company-connection entry points.
 
-The browser screenshot API timed out while capturing the live Site agents
-screen (`Page.captureScreenshot`, five-second wait). No production screenshot
-was saved, and this pass makes no screenshot claim. The local Site agents
-fixture already has an external screenshot runner described below.
+The browser's native screenshot path timed out while capturing the live Site
+agents screen (`Page.captureScreenshot`, five-second wait). The shared tab
+screenshot API later saved a 1920×889 production Agents view to the external
+evidence directory. This is a live-before reference, not a viewport-matched
+base screenshot; the integration run owns matched base/final captures. The
+local Site agents fixture also has an external screenshot runner described
+below.
 
 ## Reachability fix
 
@@ -58,10 +61,10 @@ visible on the bar. The fixture takes a doorway screenshot at desktop and phone
 widths; set `AGENT_SETUP_SCREENSHOTS` to an absolute directory outside the
 worktree to retain it.
 
-The production observation above predates this code change and remains the
-before evidence. The after screenshot and rendered fixture run are pending
-because this tranche was told not to start a server or test while Maxis is
-overloaded. The public product page remains a secondary doorway.
+The production observation above predates this code change. The after
+screenshot and rendered fixture run are pending because this tranche was told
+not to start a server or test while Maxis is overloaded. The public product
+page remains a secondary doorway.
 
 Help also has no authored page-specific content on the two live pages observed.
 The global Help/Chat owner is shared with the other audited surfaces; page
@@ -78,7 +81,7 @@ action. The audit integrator owns that reusable assertion.
 
 | Rendered owner | Enabled action controls to include in catalog/ref proof | Evidence so far |
 | --- | --- | --- |
-| Agents list header | Agent Store, Automations, Site agents, New agent; responsive More page actions menu | Existing rendered fixture covers Agent Store and Automations; new Site agents case is authored. Catalog/ref proof pending. |
+| Agents list header | Agent Store, Automations, Site agents, New agent; responsive More page actions menu | The fixture now inspects its rendered control inventory against observed refs and required operations, then uses `page_click` to open Site agents on desktop and through the phone More menu. The root integration run will record the result. |
 | Agents list rows and tabs | Mine, Shared, Built-in; open each permitted agent; delete and its confirmation | Existing `agent-setup` fixture covers tab and open navigation. Production source exposes Delete only when permitted. Do not treat this audit's row opening as a catalog pass. |
 | Agent detail | Identity fields, section navigation, open conversation, to-dos switch, ownership transfer, delete confirmation; tabs for instructions, knowledge, tools, email, communications and to-dos where available | Existing focused journeys cover individual owners; comprehensive current-page catalog/ref proof not observed. Destructive and access-changing actions need their normal confirmation/authorization boundary. |
 | Agent Store and publish flows | Search/view selection, listing/detail navigation, install configuration, publish/review/withdraw/remove actions | Existing store fixture journeys cover rendered behavior. No catalog/ref receipt from this pass. |
@@ -89,9 +92,8 @@ action. The audit integrator owns that reusable assertion.
 | Site agents | Add, row open, save setup, cancel, delete confirmation | Production list, blank form and Cancel were manually observed. Existing local journey exercises create/update/delete on synthetic data. Catalog/ref proof pending. |
 
 This inventory is a verification checklist, not a second per-page capability
-catalog. Apply the same rendered-owner assertion to each visible control when
-the shared evaluator lands; do not count a hidden control, an available route,
-or a manual click as proof.
+catalog. Apply the shared rendered-owner assertion to each visible control;
+do not count a hidden control, an available route, or a manual click as proof.
 
 ## Coverage and focused local gates
 
