@@ -116,7 +116,8 @@ export const createPageTools = (options: PageToolOptions) => {
       const selected = validRef(args.selectRef) ? observer.resolve(args.selectRef) : undefined
       if (args.selectRef !== undefined && !(selected instanceof HTMLSelectElement)) return failed('stale_target')
       return inspect(signal, args.limit === undefined ? 200 : Number(args.limit),
-        selected instanceof HTMLSelectElement ? { element: selected, offset: Number(args.optionOffset) || 0 } : undefined)
+        selected instanceof HTMLSelectElement
+          ? { element: selected, offset: Number(args.optionOffset) || 0 } : undefined)
     }
     const epoch = options.epoch()
     if (name === 'page_tool_execute') {
