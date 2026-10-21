@@ -194,14 +194,19 @@ export const queryFreeBusy = async (
     },
   )
   const calendars = (body as {
-    calendars?: Record<string, { busy?: { start?: unknown; end?: unknown }[] }>
+    calendars?: Record<string, { errors?: unknown[]; busy?: { start?: unknown; end?: unknown }[] }>
   }).calendars ?? {}
   const blocks: BusyBlock[] = []
-  for (const [email, entry] of Object.entries(calendars)) {
-    for (const slot of entry?.busy ?? []) {
-      if (typeof slot?.start === 'string' && typeof slot.end === 'string') {
-        blocks.push({ email, start: slot.start, end: slot.end })
-      }
+  for (const email of input.emails) {
+    const entry = calendars[email]
+    if (!entry || entry.errors?.length || !Array.isArray(entry.busy)) {
+      throw new Error('CALENDAR_AVAILABILITY_UNAVAILABLE')
+    }
+    for (const slot of entry.busy) {
+      if (typeof slot?.start !== 'string' || typeof slot.end !== 'string'
+        || !Number.isFinite(Date.parse(slot.start)) || !Number.isFinite(Date.parse(slot.end))
+        || Date.parse(slot.end) <= Date.parse(slot.start)) throw new Error('CALENDAR_AVAILABILITY_UNAVAILABLE')
+      blocks.push({ email, start: slot.start, end: slot.end })
     }
   }
   return blocks

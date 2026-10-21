@@ -7,7 +7,7 @@ import { SCREENSHOTS, createHarness } from './harness.mjs'
 import { listCases } from './list.mjs'
 import { levelsCases } from './levels.mjs'
 import { newAgentCases } from './new-agent.mjs'
-import { settingsCases } from './settings.mjs'
+import { settingsCases, telephoneVoice } from './settings.mjs'
 import { contextStrategyCases } from './context-strategy.mjs'
 import { personalCreationCases } from './personal-creation.mjs'
 
@@ -51,6 +51,8 @@ try {
     try {
       if (process.argv.includes('--list-only')) {
         await listCases(harness)
+      } else if (process.argv.includes('--telephone-only')) {
+        await telephoneVoice(harness)
       } else if (process.argv.includes('--personal-only')) {
         await personalCreationCases(harness)
       } else {

@@ -8,6 +8,7 @@ import { registerAgentDeleteRoutes } from './agent-delete.js'
 import { registerAgentSpecialistRoutes } from './agent-specialists.js'
 import { registerAgentCreationRoutes, registerAgentCloneRoutes } from './agent-creation-routes.js'
 import { registerAgentConfigurationRoutes } from './agent-configuration-routes.js'
+import { registerAgentTelephoneVoiceRoutes } from './agent-telephone-voice.js'
 import { registerAgentAppearanceRoutes } from './agent-appearance-routes.js'
 import { registerAgentBindingsRoutes } from './agent-bindings-routes.js'
 import { registerAgentPrivateCountRoutes, registerAgentActivityRoutes } from './agent-activity-routes.js'
@@ -23,6 +24,7 @@ export const registerAgentRoutes = (app: FastifyInstance, deps: RouteDeps): void
   registerAgentPrivateCountRoutes(app, deps)
   registerAgentCreationRoutes(app, deps, coreKnowledge)
   registerAgentConfigurationRoutes(app, deps, coreKnowledge)
+  registerAgentTelephoneVoiceRoutes(app, deps)
   registerAgentAppearanceRoutes(app, deps)
   registerAgentBindingsRoutes(app, deps)
   registerAgentCloneRoutes(app, deps, coreKnowledge)

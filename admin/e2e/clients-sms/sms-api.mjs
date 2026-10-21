@@ -378,9 +378,6 @@ export const createSmsApi = () => {
         }
         Object.assign(number, { name: body.name, description: body.description, teamId: body.teamId,
           teamName: team?.name ?? null, status: number.status === 'paused' ? 'paused' : body.teamId ? 'active' : 'setup' })
-      } else if (operation === 'voice-service') {
-        if (body.allowed && number.voiceCapable !== true) throw error('This number cannot receive calls.', 409)
-        number.voiceAllowed = body.allowed
       } else if (operation === 'messaging') {
         if (!Number.isInteger(body.validityPeriod) || body.validityPeriod < 1 || body.validityPeriod > 36000) {
           throw error('Queue validity must be between 1 and 36,000 seconds.')

@@ -1,0 +1,58 @@
+import assert from 'node:assert/strict'
+import { randomUUID } from 'node:crypto'
+import test from 'node:test'
+import { allocateSmsNumber } from '../../packages/team-admin/src/sms-number-allocation.js'
+import { withSmsNumber } from '../../packages/team-admin/test/sms-domain-support.js'
+import { recordPhoneAssistantText, phoneCallListWhere } from '../src/services/voice/telephony/phone-call-transcript.js'
+
+if (!process.env.DATABASE_URL) throw new Error('Telephone lifecycle tests require DATABASE_URL')
+
+test('concurrent transcript replay is one immutable row and a parent admits one transfer', async () =>
+  withSmsNumber(async f => {
+    const teamId = f.teams[0]!.id
+    await allocateSmsNumber(f.deps, f.actor, { numberId: f.number.id, revision: 0,
+      teamId, name: 'Telephone lifecycle', description: '' })
+    const allocation = await f.prisma.smsAllocation.findFirstOrThrow({
+      where: { numberId: f.number.id, endedAt: null },
+    })
+    const call = await f.prisma.phoneCall.create({ data: { organizationId: f.organizationId, teamId,
+      allocationId: allocation.id, bindingRevision: 0, accountSid: f.number.accountSid,
+      direction: 'outbound', fromNumber: f.number.number, toNumber: '+447700900456', initiatedBySubject: 'test-owner' } })
+    const historicalPrivate = await f.prisma.phoneCall.create({ data: { organizationId: f.organizationId, teamId,
+      allocationId: allocation.id, bindingRevision: 0, accountSid: f.number.accountSid,
+      direction: 'inbound', fromNumber: '+447700900789', toNumber: f.number.number,
+      callerSubject: 'previous-owner', callerAccessScope: 'personal_owner' } })
+    const shared = await f.prisma.phoneCall.create({ data: { organizationId: f.organizationId, teamId,
+      allocationId: allocation.id, bindingRevision: 0, accountSid: f.number.accountSid,
+      direction: 'inbound', fromNumber: '+447700900987', toNumber: f.number.number,
+      callerSubject: 'teammate', callerAccessScope: 'team_member' } })
+    try {
+      // Reassignment cannot relabel the historical personal call as shared.
+      await f.prisma.smsAllocation.update({ where: { id: allocation.id }, data: { personalOwnerSub: 'previous-owner' } })
+      await f.prisma.smsAllocation.update({ where: { id: allocation.id }, data: { personalOwnerSub: null } })
+      const visible = await f.prisma.phoneCall.findMany({ where: phoneCallListWhere({
+        organizationId: f.organizationId, teamId, subject: 'other-manager', canManageTeam: true,
+      }), select: { id: true } })
+      assert.deepEqual(visible.map(row => row.id), [shared.id])
+      const own = await f.prisma.phoneCall.findMany({ where: phoneCallListWhere({
+        organizationId: f.organizationId, teamId, subject: 'previous-owner', canManageTeam: false,
+      }), select: { id: true } })
+      assert.deepEqual(own.map(row => row.id), [historicalPrivate.id])
+      await Promise.all(Array.from({ length: 5 }, () => recordPhoneAssistantText(f.prisma, call.id,
+        { itemId: 'provider-item', contentIndex: 0, text: 'Generated answer' })))
+      assert.equal(await f.prisma.phoneCallTranscript.count({ where: { callId: call.id } }), 1)
+      await assert.rejects(recordPhoneAssistantText(f.prisma, call.id,
+        { itemId: 'provider-item', contentIndex: 0, text: 'Conflicting answer' }))
+      const requests = await Promise.allSettled(Array.from({ length: 2 }, () => f.prisma.phoneCallTransfer.create({
+        data: { id: randomUUID(), callId: call.id, requestedBySubject: 'test-owner', fromNumber: f.number.number,
+          toNumber: '+447700900456', deadline: new Date(Date.now() + 60_000), maxDurationSeconds: 60,
+          fingerprint: 'test-fingerprint' },
+      })))
+      assert.equal(requests.filter(result => result.status === 'fulfilled').length, 1)
+      assert.equal(await f.prisma.phoneCallTransfer.count({ where: { callId: call.id } }), 1)
+    } finally {
+      await f.prisma.phoneCallTranscript.deleteMany({ where: { callId: call.id } })
+      await f.prisma.phoneCallTransfer.deleteMany({ where: { callId: call.id } })
+      await f.prisma.phoneCall.deleteMany({ where: { id: { in: [call.id, historicalPrivate.id, shared.id] } } })
+    }
+  }))

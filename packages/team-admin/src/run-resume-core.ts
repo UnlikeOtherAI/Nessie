@@ -1,3 +1,4 @@
+import { isPersonalGuestBookingPurpose, personalGuestBookingKind } from './personal-guest-booking.js'
 import { resumeOrdinaryRootPause } from './goal-budget.js'
 import { inheritRunContextFields } from './run-continuation-context.js'
 import { admitGoalResume } from './goal-resume.js'
@@ -254,6 +255,9 @@ export const resumeSuspendedRun = async (
     where: { consumedByRunId: null, id: checkpoint.id },
   })
   if (claimed.count !== 1) throw new ResumeRollback('already_resumed')
+  await transferPersonalSmsRunBinding(tx, { organizationId: input.organizationId,
+    purpose: input.resumeActorContext.actionContext.purpose, agentId: run.agentId,
+    threadId: run.threadId, runId: input.runId, continuationId: continuation.id })
   // Transfer the owner atomically with the continuation. Expired sessions stay
   // on the parked run for the reaper to capture and release; they cannot be driven.
   await tx.cloudBrowserSession.updateMany({
@@ -404,4 +408,25 @@ export const resumeGoalPausedHelpers = async (prisma: PrismaClient, input: {
     }
   }
   return result
+}
+
+
+/** Called only inside the canonical one-use checkpoint transaction. */
+export const transferPersonalSmsRunBinding = async (tx: Prisma.TransactionClient, input: {
+  organizationId: string; purpose?: string; agentId: string; threadId: string
+  runId: string; continuationId: string
+}): Promise<void> => {
+  if (input.purpose !== 'personal_sms.owner' && !isPersonalGuestBookingPurpose(input.purpose)) return
+  const operation = await tx.smsOperation.findFirst({ where: {
+    organizationId: input.organizationId,
+    kind: input.purpose === 'personal_sms.owner' ? 'personal_inference' : personalGuestBookingKind(input.purpose),
+    input: { path: ['runId'], equals: input.runId },
+  } })
+  const binding = operation?.input as Record<string, Prisma.InputJsonValue> | undefined
+  if (!operation || !binding || binding.agentId !== input.agentId || binding.threadId !== input.threadId) {
+    throw new ResumeRollback('invalid_resume_state')
+  }
+  await tx.smsOperation.update({ where: { id: operation.id }, data: {
+    input: { ...binding, rootRunId: binding.rootRunId ?? input.runId, runId: input.continuationId },
+  } })
 }

@@ -4,6 +4,10 @@ const xml = (value: string): string => value.replace(/[<>&"']/g, (character) => 
   '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;', "'": '&apos;',
 })[character] ?? character)
 
+// Explicit Basic TTS prevents account-wide voice settings from adding an
+// unreserved per-character charge to a telephone call.
+const basicSay = (message: string): string => `<Say voice="woman" language="en-US">${xml(message)}</Say>`
+
 const streamUrl = (raw: string): string => {
   const url = new URL(raw)
   if (url.protocol !== 'wss:' || url.username || url.password || url.search || url.hash
@@ -15,21 +19,20 @@ export const twilioConnectVoice = (input: { mediaUrl: string; callId: string; no
   const callId = z.string().uuid().parse(input.callId)
   const nonce = z.string().regex(/^[A-Za-z0-9_-]{32,128}$/).parse(input.nonce)
   return '<?xml version="1.0" encoding="UTF-8"?>'
-    + '<Response><Say>You are speaking with an AI assistant.</Say>'
+    + `<Response>${basicSay('You are speaking with an AI assistant.')}`
     + `<Connect><Stream url="${xml(streamUrl(input.mediaUrl))}">`
     + `<Parameter name="CallId" value="${xml(callId)}"/>`
     + `<Parameter name="Nonce" value="${xml(nonce)}"/>`
     + '</Stream></Connect>'
-    + '<Say>The voice connection ended. Goodbye.</Say><Hangup/></Response>'
+    + `${basicSay('The voice connection ended. Goodbye.')}<Hangup/></Response>`
 }
 
 export const twilioUnavailableVoice = (): string => '<?xml version="1.0" encoding="UTF-8"?>'
-  + '<Response><Say>This number cannot take your call right now. Please try again later.</Say><Hangup/></Response>'
+  + `<Response>${basicSay('This number cannot take your call right now. Please try again later.')}<Hangup/></Response>`
 
 export const twilioUnverifiedNumber = (): string => '<?xml version="1.0" encoding="UTF-8"?>'
-  + '<Response><Say>Sorry, your number is not verified. In Nessie, open your profile and add'
-  + ' this number. Choose Verify my number and enter the texted code. Then call again.'
-  + '</Say><Hangup/></Response>'
+  + `<Response>${basicSay('Sorry, your number is not verified. In Nessie, open your profile and add'
+    + ' this number. Choose Verify my number and enter the texted code. Then call again.')}<Hangup/></Response>`
 
 export const twilioGatherProofCode = (input: { actionUrl: string; retry?: boolean }): string => {
   const action = new URL(input.actionUrl)
@@ -42,13 +45,26 @@ export const twilioGatherProofCode = (input: { actionUrl: string; retry?: boolea
     : 'We texted a six digit code to your verified number. Enter it now.'
   return '<?xml version="1.0" encoding="UTF-8"?>'
     + `<Response><Gather input="dtmf" numDigits="6" timeout="10" actionOnEmptyResult="true"`
-    + ` method="POST" action="${xml(action.toString())}"><Say>${xml(prompt)}</Say></Gather>`
-    + '<Say>We could not verify this call. Goodbye.</Say><Hangup/></Response>'
+    + ` method="POST" action="${xml(action.toString())}">${basicSay(prompt)}</Gather>`
+    + `${basicSay('We could not verify this call. Goodbye.')}<Hangup/></Response>`
 }
 
-export const twilioTransferVoice = (input: { to: string; callerId: string }): string => {
+/** A human leg is always independently reserved and bounded by the parent's remaining time. */
+export const twilioTransferVoice = (input: { to: string; callerId: string; maxDurationSeconds: number;
+  statusUrl: string; completeUrl: string }): string => {
   const to = z.string().regex(/^\+[1-9]\d{6,14}$/).parse(input.to)
   const callerId = z.string().regex(/^\+[1-9]\d{6,14}$/).parse(input.callerId)
+  const seconds = z.number().int().min(5).max(240).parse(input.maxDurationSeconds)
+  const status = new URL(input.statusUrl), complete = new URL(input.completeUrl)
+  for (const url of [status, complete]) {
+    if (url.protocol !== 'https:' || url.username || url.password || url.hash
+      || !url.searchParams.get('transferId')) throw new Error('Invalid transfer callback')
+  }
+  if (status.origin !== complete.origin || status.pathname !== '/api/voice/telephone/transfer-status'
+    || complete.pathname !== '/api/voice/telephone/transfer-complete') throw new Error('Invalid transfer callback')
   return '<?xml version="1.0" encoding="UTF-8"?>'
-    + `<Response><Dial callerId="${xml(callerId)}"><Number>${xml(to)}</Number></Dial><Hangup/></Response>`
+    + `<Response><Dial callerId="${xml(callerId)}" timeLimit="${seconds}" timeout="${Math.min(15, seconds)}"`
+    + ` record="do-not-record" action="${xml(complete.toString())}" method="POST">`
+    + `<Number statusCallback="${xml(status.toString())}" statusCallbackMethod="POST"`
+    + ` statusCallbackEvent="initiated ringing answered completed">${xml(to)}</Number></Dial><Hangup/></Response>`
 }
