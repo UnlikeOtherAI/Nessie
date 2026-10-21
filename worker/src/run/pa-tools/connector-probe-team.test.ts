@@ -41,16 +41,7 @@ const fixture = async (admittedTeamId: string) => {
       return null
     } },
   }
-  const tx = {
-    ...connectorModels,
-    $queryRaw: async (strings: TemplateStringsArray, ...values: unknown[]) => {
-      assert.equal(strings.join('?'), 'SELECT id FROM mcp_server_instances WHERE id = ?::uuid FOR UPDATE')
-      assert.deepEqual(values, [instanceId])
-      return [{ id: instanceId }]
-    },
-  }
-  const prisma = {
-    ...connectorModels,
+  const authorityModels = {
     organization: { findUnique: async () => ({ externalOrgId: null }) },
     organizationMember: {
       findFirst: async () => ({ id: 'active-local-membership' }),
@@ -62,6 +53,17 @@ const fixture = async (admittedTeamId: string) => {
     team: { findMany: async () => [{ id: admittedTeamId }],
       findFirst: async () => ({ externalOrgId: null, externalTeamId: null, systemManaged: false }) },
     channel: { findMany: async () => [] }, project: { findMany: async () => [] },
+  }
+  const tx = {
+    ...connectorModels, ...authorityModels,
+    $queryRaw: async (strings: TemplateStringsArray, ...values: unknown[]) => {
+      assert.equal(strings.join('?'), 'SELECT id FROM mcp_server_instances WHERE id = ?::uuid FOR UPDATE')
+      assert.deepEqual(values, [instanceId])
+      return [{ id: instanceId }]
+    },
+  }
+  const prisma = {
+    ...connectorModels, ...authorityModels,
     $transaction: async <T>(work: (client: typeof tx) => Promise<T>): Promise<T> => {
       transactions += 1
       return work(tx)
