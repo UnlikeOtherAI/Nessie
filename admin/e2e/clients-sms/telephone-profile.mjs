@@ -20,6 +20,7 @@ const control = async (body) => {
 await control({ reset: true, telephoneReview: true })
 const browser = await chromium.launch({ headless: true, executablePath: process.env.CHROMIUM_PATH || undefined })
 const errors = []
+const rejectedCodes = []
 let activePage
 try {
   for (const width of [390, 1280]) {
@@ -29,6 +30,12 @@ try {
     activePage = page
     page.on('pageerror', (error) => errors.push(String(error)))
     page.on('console', (message) => { if (message.type() === 'error') errors.push(message.text()) })
+    page.on('response', (response) => {
+      if (response.status() === 409
+        && new URL(response.url()).pathname === '/api/voice/telephone/profile/verify') {
+        rejectedCodes.push(response.url())
+      }
+    })
     page.setDefaultTimeout(20000)
     await page.goto(origin + '/settings/profile')
     await page.getByRole('heading', { name: 'Profile', exact: true }).waitFor()
@@ -78,7 +85,10 @@ try {
     assert.equal(calls.filter((call) => call.path.endsWith('/visibility')).length, 1)
     await page.close()
   }
-  assert.deepEqual(errors, [])
+  const expectedConflict = 'Failed to load resource: the server responded with a status of 409 (Conflict)'
+  assert.equal(rejectedCodes.length, 2, 'One rejected code per viewport')
+  assert.equal(errors.filter((error) => error === expectedConflict).length, rejectedCodes.length)
+  assert.deepEqual(errors.filter((error) => error !== expectedConflict), [])
   console.log('PASS personal telephone enrollment, verification, visibility and phone/desktop layout')
 } catch (error) {
   if (activePage) {
