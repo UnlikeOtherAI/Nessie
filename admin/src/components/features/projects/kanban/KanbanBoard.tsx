@@ -245,7 +245,8 @@ export const KanbanBoard = ({
     useSensor(KeyboardSensor, { coordinateGetter: keyboardCoordinates }),
   )
   const drag = useKanbanDrag({
-    tasks: taskById, orderedTasks, containers: items, onMoveTask, onSettled: settleNearestPage, canDrop, disabled: readOnly,
+    tasks: taskById, orderedTasks, containers: items, onMoveTask,
+    onSettled: settleNearestPage, canDrop, disabled: readOnly,
   })
   useKanbanSiteAgent(rootRef, { readOnly, tasks: taskById, columns: drawnColumns.filter((column) => !column.archived),
     drop: drag.performDrop })

@@ -89,6 +89,8 @@ test('continued navigation supplies only the current goal, new-page evidence and
   assert.match(messages[0]!.content, /Tool annotations describe behavior, not permission/)
   assert.match(messages[0]!.content, /do not claim to have scanned every function/)
   assert.match(messages[0]!.content, /procedure applies only to this route and capability version/)
+  assert.match(messages[0]!.content, /optionOffset set to optionsPage\.nextOffset/)
+  assert.match(messages[0]!.content, /Every inspection returns a fresh select reference/)
   assert.equal(SiteAgentChatInputSchema.safeParse(turn).success, true)
   const privateProgress = { ...turn, progress: [{ ...turn.progress[0], privatePageText: 'Private prior-page fact' }] }
   assert.equal(SiteAgentChatInputSchema.safeParse(privateProgress).success, false)

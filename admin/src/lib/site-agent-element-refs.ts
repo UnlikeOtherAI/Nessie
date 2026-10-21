@@ -1,7 +1,8 @@
 /** A semantic canvas may expose only the same clipped, rendered objects a person can currently see. */
 export const siteAgentElementInView = (root: HTMLElement, element: Element, retainOffscreen = false): boolean => {
   if (!root.isConnected || !element.isConnected || !root.contains(element)
-    || element.closest('[hidden], [inert], [aria-hidden="true"], [data-nessie-private], [data-nessie-site-agent-ignore]')) return false
+    || element.closest('[hidden], [inert], [aria-hidden="true"], '
+      + '[data-nessie-private], [data-nessie-site-agent-ignore]')) return false
   // A public canvas does not authorize an object's private nested label or content.
   if (element !== root && element.querySelector('[data-nessie-private]')) return false
   let rect = element.getBoundingClientRect()
@@ -9,11 +10,13 @@ export const siteAgentElementInView = (root: HTMLElement, element: Element, reta
     const path = element.matches('path') ? element : element.querySelector('path[stroke]')
     const stroke = path ? Number.parseFloat(getComputedStyle(path).strokeWidth) : 0
     const padding = Number.isFinite(stroke) ? Math.min(Math.max(stroke, 0), 20) / 2 : 0
-    if (padding) rect = new DOMRect(rect.x - padding, rect.y - padding, rect.width + padding * 2, rect.height + padding * 2)
+    if (padding) rect = new DOMRect(rect.x - padding, rect.y - padding,
+      rect.width + padding * 2, rect.height + padding * 2)
   }
   if (rect.width <= 0 || rect.height <= 0) return false
   let left = Math.max(0, rect.left), top = Math.max(0, rect.top)
-  let right = Math.min(window.innerWidth, rect.right), bottom = Math.min(window.innerHeight, rect.bottom)
+  const viewport = root.ownerDocument.documentElement
+  let right = Math.min(viewport.clientWidth, rect.right), bottom = Math.min(viewport.clientHeight, rect.bottom)
   for (let parent: Element | null = element; parent; parent = parent.parentElement) {
     const style = getComputedStyle(parent)
     if (style.display === 'none' || style.visibility === 'hidden' || Number(style.opacity) === 0) return false

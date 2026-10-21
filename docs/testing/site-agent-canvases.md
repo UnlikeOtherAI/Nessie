@@ -55,3 +55,5 @@ bounded rendered path/widget geometry. Dashboard screenshots wait for layout
 transitions and assert that the settled widgets do not overlap. The horizontal
 connection case aligns the actual rendered port coordinates through the ordinary
 move owner before testing a painted zero-height SVG path.
+Clipping uses the registered root's document client geometry, including when the
+component lives in an iframe; it does not create a separate responsive-layout store.

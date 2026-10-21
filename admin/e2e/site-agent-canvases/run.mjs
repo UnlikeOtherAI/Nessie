@@ -291,7 +291,8 @@ try {
     }),
   })).catch(() => null) : null
   await writeFile(resolve(evidence, 'failure.json'), JSON.stringify({ status: 'failed', stage, width: currentWidth,
-    error: { name: error.name, message: error.message.slice(0, 2000) }, completed: records, geometry, layout }, null, 2))
+    error: { name: error.name, message: error.message.slice(0, 2000) },
+    completed: records, geometry, layout }, null, 2))
   await activePage?.screenshot({ path: resolve(evidence, `failure-${currentWidth}.png`) }).catch(() => undefined)
   process.exitCode = 1
 } finally {
