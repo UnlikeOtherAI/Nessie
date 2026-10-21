@@ -483,6 +483,20 @@ test('on a single-column layout a long press opens the bottom sheet', async () =
   )
   assert.equal(harness.items().length, 5)
   assert.equal(harness.items().some((item) => /⌘|Ctrl/.test(item.textContent ?? '')), false)
+
+  // The finger lifts. A touch's release arrives as compatibility mouse events
+  // aimed at what is under the point now — the sheet's scrim — and the scrim
+  // reads a press-and-release on itself as "dismiss". The menu that a
+  // tester's phone opened and closed in one motion (2026-10-21) stays open.
+  const scrim = menu?.closest('[role="dialog"]')?.parentElement?.closest('[role="presentation"]')
+  assert.ok(scrim, 'the sheet has a scrim')
+  await harness.pointer('pointerup', { clientX: 40, clientY: 400, pointerType: 'touch' })
+  for (const type of ['mousedown', 'mouseup', 'click']) {
+    const event = new dom.window.MouseEvent(type, { bubbles: true, cancelable: true, clientX: 40, clientY: 400 })
+    await act(async () => { scrim?.dispatchEvent(event) })
+  }
+  await harness.flush()
+  assert.ok(harness.menu(), 'lifting the finger that opened the menu does not close it')
   await harness.unmount()
 })
 
