@@ -1,7 +1,7 @@
 import { useCallback, useRef, useState } from 'react'
 import type { Editor } from '@tiptap/react'
 import { useTranslation } from 'react-i18next'
-import type { SignatureField } from '@nessie/schemas'
+import { normalizeSignatureTokens, type SignatureField } from '@nessie/schemas'
 
 import { uploadAttachment } from '../../../lib/uploads'
 import { useAuthSession } from '../../../providers/AuthSessionProvider'
@@ -78,7 +78,15 @@ export const SignatureTemplateEditor = ({
             { label: t('editor.visual'), value: 'visual' },
             { label: t('editor.raw'), value: 'raw' },
           ]}
-          onChange={(next) => setMode(next as EditorMode)}
+          onChange={(next) => {
+            // The WYSIWYG serializer escapes Markdown punctuation inside
+            // tokens (`\{FULL\_NAME\}`); the raw view shows them canonical.
+            if (next === 'raw') {
+              const normalized = normalizeSignatureTokens(value)
+              if (normalized !== value) onChange(normalized)
+            }
+            setMode(next as EditorMode)
+          }}
           role="radiogroup"
           value={mode}
         />

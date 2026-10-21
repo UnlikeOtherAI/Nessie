@@ -1,4 +1,9 @@
-import { signatureTemplateKeys, type SignatureField } from '@nessie/schemas'
+import {
+  signatureTemplateKeys,
+  signatureTokenKey,
+  signatureTokenPattern,
+  type SignatureField,
+} from '@nessie/schemas'
 
 /**
  * Client-side mirror of the server renderer's substitution rules, so what the
@@ -28,11 +33,14 @@ export const substituteSignature = (bodyMarkdown: string, identity: SignatureIde
     .filter((line) => {
       const keys = signatureTemplateKeys(line)
       if (keys.length === 0) return true
-      // Keep the line while any token resolves, or it carries words of its own.
-      const stripped = line.replace(/\{[A-Z][A-Z0-9_]{0,63}\}/g, '').replace(/[^\p{L}\p{N}]+/gu, '')
-      return stripped.length > 0 || keys.some((key) => resolve(key).trim().length > 0)
+      // A line whose every field resolved empty goes whole, label and all:
+      // "Tel: {PHONE}" without a phone must not sign off as a dangling "Tel:".
+      return keys.some((key) => resolve(key).trim().length > 0)
     })
-    .map((line) => line.replace(/\{([A-Z][A-Z0-9_]{0,63})\}/g, (_match, key: string) => resolve(key)))
+    .map((line) => line.replace(signatureTokenPattern(), (match, raw: string) => {
+      const key = signatureTokenKey(raw)
+      return key ? resolve(key) : match
+    }))
     .join('\n')
 }
 
