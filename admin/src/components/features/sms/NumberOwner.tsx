@@ -1,11 +1,9 @@
 import { useRef, useState } from 'react'
-import { useQuery } from '@tanstack/react-query'
 import { ChevronDown } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
-import type { MemberRosterPage, TeamMemberRecord } from '@nessie/schemas'
 import type { SmsNumber } from '../../../facades/sms/contracts'
 import { useSmsAction } from '../../../facades/sms/hooks'
-import { useApiClient } from '../../../providers/ApiClientProvider'
+import { useFullTeamRoster } from '../../../facades/users/team-members'
 import { useAuthSession } from '../../../providers/AuthSessionProvider'
 import type { Recipient } from '../../../lib/channel-compose-recipients'
 import { ContextMenu, type ContextMenuItem } from '../../overlays/ContextMenu'
@@ -17,36 +15,12 @@ import { UserAvatar } from '../../shared/UserAvatar'
 import { SmsError } from './SmsPage'
 import { NumberScopePill } from './NumberScopePill'
 import { smsErrorMessage } from '../../../facades/sms/error-message'
-import { smsKeys } from '../../../facades/sms/keys'
-
-/** One live UOA roster; the picker never persists a second copy of people. */
-const useOwnerCandidates = (number: SmsNumber) => {
-  const api = useApiClient()
-  return useQuery({ queryKey: smsKeys.ownerCandidates(number.teamId),
-    enabled: number.canManage && Boolean(number.teamId), queryFn: async () => {
-      const people: TeamMemberRecord[] = []
-      const cursors = new Set<string>()
-      let cursor: string | undefined
-      for (let page = 0; page < 50; page += 1) {
-        const url = '/api/team/members?status=ACTIVE&limit=100'
-          + (cursor ? '&cursor=' + encodeURIComponent(cursor) : '')
-        const result = await api.getPage<MemberRosterPage<TeamMemberRecord>>(url)
-        people.push(...result.data.items)
-        if (!result.meta?.hasMore) return people
-        const next = result.meta.nextCursor
-        if (!next || cursors.has(next)) break
-        cursors.add(next)
-        cursor = next
-      }
-      throw new Error('Team roster is incomplete')
-    } })
-}
 
 /** Team or one exclusive personal owner; changing scope clears both responder choices. */
 export const NumberOwner = ({ number }: { number: SmsNumber }) => {
   const { t } = useTranslation('sms')
   const { me, token } = useAuthSession()
-  const roster = useOwnerCandidates(number)
+  const roster = useFullTeamRoster(number.teamId, 'ACTIVE', number.canManage)
   const action = useSmsAction()
   const menu = useContextMenu()
   const trigger = useRef<HTMLButtonElement>(null)
