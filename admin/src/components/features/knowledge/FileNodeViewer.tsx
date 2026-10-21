@@ -11,10 +11,10 @@ import { RetryableTextFilePreview } from '../../shared/TextFilePreview'
 import { PdfPreview } from '../../shared/PdfPreview'
 import { MessageMarkdown } from '../channels/MessageMarkdown'
 import { CommentsSection } from './comments/CommentsSection'
-import { isMarkdownFilename, isSpreadsheetSourceFilename, isZipFilename, previewKindForFilename } from '../../shared/file-icons'
+import { isArchiveFilename, isMarkdownFilename, isSpreadsheetSourceFilename, previewKindForFilename } from '../../shared/file-icons'
 import { KnowledgePane } from './KnowledgePane'
 import { MarkdownFileEditorDialog } from './MarkdownFileEditorDialog'
-import { ZipContents } from './ZipContents'
+import { ArchiveContentsDialog } from './ArchiveContentsDialog'
 import { AttachmentsDrawer } from './AttachmentsDrawer'
 import { HtmlFileViewer } from './HtmlFileViewer'
 import { useKnowledge } from './KnowledgeProvider'
@@ -73,6 +73,7 @@ export const FileNodeViewer = ({
   const htmlPreview = /\.html?$/i.test(page.title) && !version?.sourceContentHash
   const [htmlPreviewOpen, setHtmlPreviewOpen] = useState(false)
   const [markdownEditorOpen, setMarkdownEditorOpen] = useState(false)
+  const [archiveOpen, setArchiveOpen] = useState(() => isArchiveFilename(page.title))
   const attachmentPickerRef = useRef<HTMLInputElement>(null)
   const [markdownEditorBaseVersionId, setMarkdownEditorBaseVersionId] = useState<string | null>(null)
   // Pin the PDF preview blob's MIME to application/pdf so a file with an
@@ -275,8 +276,10 @@ export const FileNodeViewer = ({
               )}
               token={token}
             />
-          ) : isZipFilename(page.title) && version ? (
-            <ZipContents pageId={page.id} versionId={version.id} />
+          ) : isArchiveFilename(page.title) && version ? (
+            <button className="admin-button admin-button-secondary" onClick={() => setArchiveOpen(true)} type="button">
+              {t('viewArchiveContents')}
+            </button>
           ) : (previewKind === 'image' ||
               previewKind === 'pdf' ||
               previewKind === 'video' ||
@@ -331,6 +334,10 @@ export const FileNodeViewer = ({
           pageId={page.id}
           token={token}
         />
+      ) : null}
+      {archiveOpen && version ? (
+        <ArchiveContentsDialog canWrite={canWrite} onClose={() => setArchiveOpen(false)} open
+          pageId={page.id} spaceId={page.spaceId} title={page.title} versionId={version.id} />
       ) : null}
     </KnowledgePane>
   )

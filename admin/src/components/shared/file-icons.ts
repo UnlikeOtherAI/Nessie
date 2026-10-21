@@ -106,7 +106,8 @@ export const isMarkdownFilename = (filename: string): boolean => {
   return ext ? MARKDOWN_EXT.has(ext) : false
 }
 
-export const isZipFilename = (filename: string): boolean => fileExtension(filename) === 'zip'
+export const isArchiveFilename = (filename: string): boolean =>
+  /\.(zip|rar|tar|gz|tgz|tbz2?|txz|7z|tar\.(?:bz2|xz))$/i.test(filename)
 
 /**
  * Whether a file node's bytes can become a live spreadsheet, and — where they

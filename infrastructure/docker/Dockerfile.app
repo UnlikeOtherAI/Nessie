@@ -17,7 +17,7 @@ WORKDIR /app
 # git fetches the pinned private Deep.Agent package through a
 # BuildKit secret that never enters an image layer.
 RUN apt-get update \
-  && apt-get install -y --no-install-recommends openssl ca-certificates git \
+  && apt-get install -y --no-install-recommends openssl ca-certificates git libarchive-tools \
   && rm -rf /var/lib/apt/lists/*
 
 RUN corepack enable

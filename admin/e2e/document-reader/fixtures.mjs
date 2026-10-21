@@ -14,6 +14,9 @@ export const agentSpaceId = '00000000-0000-4000-8000-000000000098'
 export const agentPageId = '00000000-0000-4000-8000-000000000099'
 export const agentId = '00000000-0000-4000-8000-000000000100'
 export const htmlId = '00000000-0000-4000-8000-000000000101'
+export const archiveId = '00000000-0000-4000-8000-000000000102'
+export const extractedFolderId = '00000000-0000-4000-8000-000000000103'
+export const extractedFileId = '00000000-0000-4000-8000-000000000104'
 export const projectId = ids.project
 const stamp = '2026-10-08T12:00:00.000Z'
 export const markdown = `# Laundry options
@@ -82,8 +85,12 @@ export const documentListing = (rows) => rows.map(row => KnowledgePageSummarySch
   publishedVersion: row.publishedVersion
     ? { ...row.publishedVersion, body: null, bodyRef: null, changeComment: null } : null,
 }))
-export const installDocumentFixtures = async (context) => {
+export const installDocumentFixtures = async (context, { includeArchive = false } = {}) => {
   const shell = createMailFixtures()
+  const archive = { ...page(archiveId, 'Photos.tar.gz', 'file', nestedId), latestVersion: {
+    ...page(archiveId, '', 'file', nestedId).latestVersion, body: null, attachmentId: archiveId,
+  } }
+  const listedPages = includeArchive ? [...pages, archive] : [...pages]
   await context.addInitScript(() => {
     localStorage.setItem('nessie.admin.token', 'document-reader-fixture')
     class QuietWebSocket extends EventTarget {
@@ -98,6 +105,22 @@ export const installDocumentFixtures = async (context) => {
     const path = new URL(request.url()).pathname
     const json = (data, paging) => route.fulfill({ status: 200, contentType: 'application/json',
       body: JSON.stringify({ data, ...(paging ? { meta: paging } : {}) }) })
+    if (includeArchive && path === `/api/knowledge-base/pages/${archiveId}/versions/${archiveId}/archive`) {
+      return json({ tooLarge: false, entries: [
+        { name: 'Photos/', size: 0, compressedSize: 0, isDirectory: true, isText: false },
+        { name: 'Photos/notes.txt', size: 5, compressedSize: 5, isDirectory: false, isText: true },
+      ] })
+    }
+    if (includeArchive && path === `/api/knowledge-base/pages/${archiveId}/versions/${archiveId}/archive/entry`) {
+      return json({ text: 'hello', truncated: false })
+    }
+    if (includeArchive && path === `/api/knowledge-base/pages/${archiveId}/versions/${archiveId}/unarchive`
+      && request.method() === 'POST') {
+      listedPages.push(page(extractedFolderId, 'Photos', 'folder', nestedId))
+      listedPages.push(page(extractedFileId, 'notes.txt', 'file', extractedFolderId))
+      return route.fulfill({ status: 201, contentType: 'application/json',
+        body: JSON.stringify({ data: { folderId: extractedFolderId, title: 'Photos' } }) })
+    }
     if (path === '/api/themes') return json({ themes: [], organizationDefault: null, teamDefault: null,
       effectiveDefault: 'nessie', canManageOrganization: true, canManageTeam: true })
     if (path === '/api/knowledge-base/root') return json({
@@ -112,15 +135,18 @@ export const installDocumentFixtures = async (context) => {
     if (path === `/api/knowledge-base/projects/${projectId}/documents`) return json(space)
     const foundSpace = spaces.find((entry) => path === `/api/knowledge-base/spaces/${entry.id}`)
     if (foundSpace) return json(foundSpace)
-    if (path === `/api/knowledge-base/spaces/${spaceId}/pages`) return json(pages)
+    if (path === `/api/knowledge-base/spaces/${spaceId}/pages`) return json(listedPages)
     if (path === `/api/knowledge-base/spaces/${otherSpaceId}/pages`) return json([otherPage])
     if (path === `/api/knowledge-base/spaces/${agentSpaceId}/pages`) return json([agentPage])
-    if (path === `/api/knowledge-base/spaces/${spaceId}/page-summaries`) return json(documentListing(pages))
+    if (path === `/api/knowledge-base/spaces/${spaceId}/page-summaries`) return json(documentListing(listedPages))
     if (path === `/api/knowledge-base/spaces/${otherSpaceId}/page-summaries`) return json(documentListing([otherPage]))
     if (path === `/api/knowledge-base/spaces/${agentSpaceId}/page-summaries`) return json(documentListing([agentPage]))
     if (path === '/api/knowledge-base/storage-usage') return json({ usedBytes: '1000', limitBytes: null })
-    const found = [...pages, otherPage, agentPage].find((entry) => path === `/api/knowledge-base/pages/${entry.id}`)
+    const found = [...listedPages, otherPage, agentPage].find((entry) => path === `/api/knowledge-base/pages/${entry.id}`)
     if (found) return json(found)
+    if (path.endsWith('/document-triggers')) return json({
+      projectId, viewerCanCreateTriggers: false, reviews: [],
+    })
     if (path.startsWith('/api/knowledge-base/') && /annotations|attachments|backlinks|triggers/.test(path)) return json([])
     if (path === '/api/projects') return json([{ id: projectId, name: 'Hotel operations',
       organizationId: ids.organization, avatarEmoji: null, avatarAttachmentId: null,
