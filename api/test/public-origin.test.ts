@@ -15,6 +15,7 @@ import {
 } from '../src/lib/public-origin.js'
 import { registerMcpOAuthRoutes } from '../src/routes/mcp/oauth.js'
 import { RateLimiter } from '../src/services/rate-limit.js'
+import { createLocalHumanAuthorityFixture } from './fixtures/local-human-authority.js'
 
 /**
  * Security boundary hardening (docs/plans/2026-08-13-security-boundary-hardening.md,
@@ -37,6 +38,7 @@ import { RateLimiter } from '../src/services/rate-limit.js'
 
 const ORG_A = '00000000-0000-4000-8000-00000000000a'
 const USER_A = '00000000-0000-4000-8000-00000000000c'
+const TEAM_A = '00000000-0000-4000-8000-00000000000d'
 
 // A public DNS answer for every SSRF-checked host, so the static-config
 // start flow passes the egress guard without touching the network (the
@@ -45,8 +47,8 @@ const publicResolver = async (): Promise<string[]> => ['93.184.216.34']
 
 const actorContext = {
   actor: { actorType: 'user', actorId: USER_A },
-  tenant: { organizationId: ORG_A },
-  actionContext: { requestId: 'req-public-origin-test' },
+  tenant: { organizationId: ORG_A, teamId: TEAM_A },
+  actionContext: { requestId: 'req-public-origin-test', teamId: TEAM_A },
 } as unknown as AuthorizedActionContext
 
 const oauthInstance = {
@@ -97,7 +99,7 @@ type TestConfig = {
   api: { publicUrl?: string }
 }
 
-const makeApp = (
+const makeApp = async (
   config: TestConfig,
   fastifyOptions: Parameters<typeof Fastify>[0] = {},
 ) => {
@@ -108,7 +110,9 @@ const makeApp = (
   const prisma = {
     organization: { findUnique: async () => ({ externalOrgId: null }) },
     user: { findUnique: async () => ({ uoaSub: null }) },
-    organizationMember: { findUnique: async () => ({ role: 'member', deactivatedAt: null }) },
+    team: { findFirst: async () => ({ externalOrgId: null, externalTeamId: null, systemManaged: false }) },
+    organizationMember: { findFirst: async () => ({ id: 'membership-1' }),
+      findUnique: async () => ({ role: 'member', deactivatedAt: null }) },
     teamMember: { findMany: async () => [] },
     projectMember: { findMany: async () => [] },
     channelMember: { findMany: async () => [] },
@@ -124,6 +128,8 @@ const makeApp = (
       auditLog: { create: async () => ({}), findFirst: async () => null },
     }),
   }
+  const admittedActor = await createLocalHumanAuthorityFixture(prisma as unknown as PrismaClient)
+    .prepare(actorContext)
   const oauthSecretStore: SecretStore = { put: async () => 'secret_stub' }
   registerMcpOAuthRoutes(app, {
     prisma: prisma as unknown as PrismaClient,
@@ -138,7 +144,7 @@ const makeApp = (
       prisma as unknown as PrismaClient,
       { error: () => {} },
     ),
-    requireActorContext: () => actorContext,
+    requireActorContext: () => admittedActor,
     requireOrgAdmin: () => false,
     oauthSecretStore,
     // In-memory no-op state store — the minted token is never taken back.
@@ -152,7 +158,7 @@ const makeApp = (
 }
 
 const startOAuthWith = (
-  app: ReturnType<typeof makeApp>,
+  app: Awaited<ReturnType<typeof makeApp>>,
   headers: Record<string, string>,
 ) =>
   app.inject({
@@ -292,7 +298,7 @@ test('toPublicOrigin strips path, query, credentials, and default ports', () => 
 // ─── start route: configured publicUrl wins over every header ───────────────
 
 test('start with api.publicUrl configured ignores spoofed X-Forwarded-Proto/Host', async () => {
-  const app = makeApp({
+  const app = await makeApp({
     mode: 'hosted',
     api: { publicUrl: 'https://api.nessie.works' },
   })
@@ -312,7 +318,7 @@ test('start with api.publicUrl configured ignores spoofed X-Forwarded-Proto/Host
 // ─── start route: production modes fail closed without config ───────────────
 
 test('start in selfHosted mode without api.publicUrl fails with a config error', async () => {
-  const app = makeApp({ mode: 'selfHosted', api: {} })
+  const app = await makeApp({ mode: 'selfHosted', api: {} })
   const response = await startOAuthWith(app, {
     host: 'attacker.example',
     'x-forwarded-host': 'attacker.example',
@@ -324,7 +330,7 @@ test('start in selfHosted mode without api.publicUrl fails with a config error',
 })
 
 test('start in hosted mode without api.publicUrl fails with a config error', async () => {
-  const app = makeApp({ mode: 'hosted', api: {} })
+  const app = await makeApp({ mode: 'hosted', api: {} })
   const response = await startOAuthWith(app, { host: 'api.example.internal' })
   assert.equal(response.statusCode, 500, response.body)
   const body = response.json() as { error?: { code?: string } }
@@ -337,7 +343,7 @@ test('start in hosted mode without api.publicUrl fails with a config error', asy
 test('start in local mode ignores spoofed X-Forwarded-* on an untrusted peer', async () => {
   // trustedProxyHops 0 → Fastify({ trustProxy: false }): the forwarded
   // headers must NOT steer the minted origin.
-  const app = makeApp({ mode: 'local', api: {} }, { trustProxy: false })
+  const app = await makeApp({ mode: 'local', api: {} }, { trustProxy: false })
   const response = await startOAuthWith(app, {
     'x-forwarded-proto': 'https',
     'x-forwarded-host': 'attacker.example',
@@ -358,7 +364,7 @@ test('start in local mode behind a trusted proxy uses the forwarded values', asy
   // trustProxy: true — the reverse proxy is trusted, so the forwarded
   // proto/host are what browsers actually see and must win over the direct
   // Host header.
-  const app = makeApp({ mode: 'local', api: {} }, { trustProxy: true })
+  const app = await makeApp({ mode: 'local', api: {} }, { trustProxy: true })
   const response = await startOAuthWith(app, {
     'x-forwarded-proto': 'https',
     'x-forwarded-host': 'nessie.test',

@@ -6,7 +6,7 @@ import { createConsumedSourceSink } from '../../src/run/execute/disclosure-basis
 import { runAuthoredMessageSearchTool, runTeamSearchTool } from '../../src/run/pa-tools/conversation-search.js'
 import { runMessageSearchTool } from '../../src/run/pa-tools/agent-messages.js'
 import type { BuiltinToolRuntimeContext } from '../../src/run/tool-types.js'
-import { runDatabaseTest } from './support.js'
+import { admitLocalActor, runDatabaseTest } from './support.js'
 
 runDatabaseTest('PA conversation searches exclude internal system prompts even without basis rows', async (t) => {
   const prisma = new PrismaClient()
@@ -38,10 +38,10 @@ runDatabaseTest('PA conversation searches exclude internal system prompts even w
     threadId: thread.id, role: 'system', userId, content: 'reportneedle hidden internal instructions',
   } })
   const context = {
-    actorContext: {
+    actorContext: await admitLocalActor(prisma, {
       actor: { actorType: 'user', actorId: userId }, tenant: { organizationId, teamId: team.id },
       actionContext: { effectiveUserId: userId, requestId: randomUUID() },
-    },
+    }),
     agentKind: 'personal_assistant', agentId: randomUUID(),
     channel, consumedSources: createConsumedSourceSink(), memoryCaptureConfig: { pool }, prisma,
   } as unknown as BuiltinToolRuntimeContext

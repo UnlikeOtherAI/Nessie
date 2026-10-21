@@ -24,10 +24,11 @@ import type { DesignerChatInput } from '../src/services/designer-prompt.js'
 
 const organizationId = '00000000-0000-4000-8000-000000000001'
 const userId = '00000000-0000-4000-8000-000000000002'
+const teamId = '00000000-0000-4000-8000-000000000003'
 
 const actorContext: AuthorizedActionContext = {
   actor: { actorType: 'user', actorId: userId },
-  tenant: { organizationId },
+  tenant: { organizationId, teamId },
   actionContext: { requestId: 'req-designer-test' },
 }
 
@@ -116,6 +117,9 @@ const executorRow = {
  * service queries, and a delegate it does not model is a runtime TypeError.
  */
 const fakePrisma = (overrides: { failExecutors?: boolean; withExecutors?: boolean } = {}): PrismaClient => ({
+  organization: { findUnique: async () => ({ externalOrgId: null }) },
+  user: { findUnique: async () => ({ uoaSub: null }) },
+  team: { findFirst: async () => ({ externalTeamId: null }) },
   executor: {
     findFirst: async () => {
       if (overrides.failExecutors) throw new Error('executor read failed')

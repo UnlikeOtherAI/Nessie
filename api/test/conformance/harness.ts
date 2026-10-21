@@ -1,4 +1,5 @@
 import { isAdminActor } from '@nessie/schemas'
+import { createLivePersonDisplayResolver } from '@nessie/team-admin'
 import Fastify, { type FastifyInstance } from 'fastify'
 import {
   parseOrganizationId,
@@ -11,6 +12,7 @@ import { createRequestHelpers } from '../../src/lib/request-helpers.js'
 import { sendApiError } from '../../src/lib/api.js'
 import type { RouteDeps } from '../../src/routes/types.js'
 import { TenantStore } from './tenant-store.js'
+import { createLocalHumanAuthorityFixture } from '../fixtures/local-human-authority.js'
 
 /**
  * Two fully-separate tenants. Every conformance case seeds a resource under
@@ -174,6 +176,7 @@ export const buildDeps = (store: TenantStore): RouteDeps => {
     thoughtService: null,
     deepSignalMcpIdentity: null,
     fileService: {},
+    personDisplays: createLivePersonDisplayResolver(),
   } as unknown as RouteDeps
 }
 
@@ -186,12 +189,14 @@ export const makeApp = (
   register: (app: FastifyInstance, deps: RouteDeps) => void,
   store: TenantStore,
   actor: AuthorizedActionContext,
+  options: { prepareLocalHuman?: boolean } = {},
 ): FastifyInstance => {
   const app = Fastify({ logger: false })
   app.decorateRequest('actorContext', null)
-  app.addHook('onRequest', (request, _reply, done) => {
-    ;(request as { actorContext: AuthorizedActionContext }).actorContext = actor
-    done()
+  const fixture = options.prepareLocalHuman ? createLocalHumanAuthorityFixture(store.client) : null
+  app.addHook('onRequest', async (request) => {
+    ;(request as { actorContext: AuthorizedActionContext }).actorContext =
+      fixture ? await fixture.prepare(actor) : actor
   })
   register(app, buildDeps(store))
   return app

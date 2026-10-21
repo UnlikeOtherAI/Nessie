@@ -57,6 +57,9 @@ const seed = async (): Promise<Seed> => {
   })
   const project = await prisma.project.create({ data: { name: `dw-art-${suffix}`, organizationId: organization.id } })
   const team = await prisma.team.create({ data: { name: `dw-art-${suffix}`, projectId: project.id } })
+  await prisma.teamMember.createMany({ data: [requester.id, member.id].map((userId) => ({
+    teamId: team.id, userId, role: 'member',
+  })) })
   const base = { organizationId: organization.id, projectId: project.id, teamId: team.id, type: 'standard' as const }
   const publicChannel = await prisma.channel.create({
     data: { ...base, label: `research-${suffix}`, slug: `research-${suffix}`, visibility: 'public' },
@@ -138,6 +141,7 @@ const seedRun = async (s: Seed, shape: RunShape) => {
     channelId: privateOrigin ? s.privateChannelId : s.publicChannelId,
     threadId: privateOrigin ? s.privateThreadId : s.publicThreadId,
     identity: { subject: `uoa|${s.requesterId}`, organizationId: 'uoa-org', teamId: 'uoa-team', tokenVersion: 1 },
+    sourceActor: actorFor(s, s.requesterId),
     input: {
       schemaVersion: 1,
       topic: 'Heat pumps in older houses',
