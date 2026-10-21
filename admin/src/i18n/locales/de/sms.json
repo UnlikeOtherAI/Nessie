@@ -463,6 +463,7 @@
   "voicePersonalAssistant": "Persönlicher Assistent",
   "voiceServiceExplanation": "Das Einschalten ist kostenlos. Anrufe und Audio-Streaming kosten extra.",
   "callsTitle": "Anrufe",
+  "callSelectResponder": "Wählen Sie oben aus, wer Anrufe annimmt, um sie einzuschalten.",
   "callDestination": "Zielrufnummer",
   "placeCall": "Anrufen",
   "domesticCallsOnly": "Nur Inlandsnummern.",

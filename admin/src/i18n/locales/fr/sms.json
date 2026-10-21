@@ -463,6 +463,7 @@
   "voicePersonalAssistant": "Assistant personnel",
   "voiceServiceExplanation": "L'activation est gratuite. Les appels et la diffusion audio en direct sont facturés.",
   "callsTitle": "Appels",
+  "callSelectResponder": "Choisissez ci-dessus qui répond aux appels pour les activer.",
   "callDestination": "Numéro à appeler",
   "placeCall": "Appeler",
   "domesticCallsOnly": "Numéros nationaux uniquement.",
