@@ -34,3 +34,33 @@ export const inspectionFillAnswers = ({ target, value, reply, beforeFill, expect
     return { reply }
   },
 ]
+
+/** A blur commit is a separate model action against the newly inspected, still-focused field. */
+export const verifyFieldCommit = async ({ page, send, requests, finishObservedTurn }) => {
+  const first = requests.length
+  const field = page.getByRole('textbox', { name: 'Draft name', exact: true })
+  await send('Enter Observed draft in Draft name, then inspect and leave the field.', [
+    { reply: '', action: { name: 'page_inspect', arguments: {} } },
+    (input) => ({ reply: '', action: { name: 'page_fill', arguments: {
+      fields: [{ ref: inspectedControl(input, 'Draft name'), value: 'Observed draft' }],
+    } } }),
+    async (input) => {
+      assert.equal(input.result?.name, 'page_fill')
+      assert.equal(input.result.status, 'dispatched')
+      assert.equal(await field.evaluate((element) => element === document.activeElement), true)
+      return { reply: '', action: { name: 'page_inspect', arguments: {} } }
+    },
+    (input) => {
+      const ref = inspectedControl(input, 'Draft name')
+      assert.ok(input.result.value.controls.find((control) => control.ref === ref).operations.includes('blur'))
+      return { reply: '', action: { name: 'page_blur', arguments: { ref } } }
+    },
+    async (input) => {
+      assert.equal(input.result?.name, 'page_blur')
+      assert.equal(input.result.status, 'dispatched')
+      assert.equal(await field.evaluate((element) => element === document.activeElement), false)
+      return { reply: 'The inspected draft field was left.' }
+    },
+  ])
+  await finishObservedTurn('The inspected draft field was left.', first, 5)
+}
