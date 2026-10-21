@@ -34,6 +34,7 @@ export const createLedgerTelephoneBridge = (input: {
   let markSequence = 0
   let interrupted = false
   let pendingTurn: Buffer | null = null
+  let continuation = false
   let pendingTool: Array<{ name: string; args: unknown; callId: string }> = []
   const marks = new Map<string, number>()
   const toolIds = new Set<string>()
@@ -64,6 +65,17 @@ export const createLedgerTelephoneBridge = (input: {
     phase = 'response'
     send({ type: 'response.create' })
   }
+  const resume = () => {
+    if (phase !== 'idle') return
+    if (!remaining) {
+      if (interrupted || outputBytes <= playedBytes) void close().catch(fail)
+      return
+    }
+    if (!pendingTurn && !continuation) return
+    if (!interrupted && outputBytes > playedBytes) return
+    const next = pendingTurn; pendingTurn = null; continuation = false
+    requestResponse(next ?? undefined)
+  }
   const close = async () => {
     if (phase === 'closed' || phase === 'closing') return
     if (phase === 'idle') {
@@ -80,6 +92,7 @@ export const createLedgerTelephoneBridge = (input: {
         const cursor = marks.get(event.mark.name)
         if (cursor !== undefined && !interrupted) playedBytes = Math.max(playedBytes, cursor)
         marks.delete(event.mark.name)
+        resume()
       }
       if (!audio) return
       const result = turns.push(audio)
@@ -88,9 +101,9 @@ export const createLedgerTelephoneBridge = (input: {
         interrupted = true; marks.clear(); input.clearAudio()
       }
       if (!result.turn) return
-      if (phase === 'idle') requestResponse(result.turn)
-      else if (phase === 'response' && !pendingTurn) pendingTurn = result.turn
-      else throw new Error('Telephone input queue full')
+      if (pendingTurn) throw new Error('Telephone input queue full')
+      pendingTurn = result.turn
+      resume()
     },
   }
   const admissionTimer = setTimeout(fail, 15_000)
@@ -121,9 +134,8 @@ export const createLedgerTelephoneBridge = (input: {
           if (output.length > 60_000) throw new Error('Telephone tool result too large')
           send({ type: 'tool.result', callId: tool.callId, output })
         }
-        const next = pendingTurn; pendingTurn = null
-        if (!remaining) await close()
-        else if (next || tools.length) requestResponse(next ?? undefined)
+        continuation = tools.length > 0
+        resume()
       } else if (event.type === 'response.output_audio.delta') {
         if (phase !== 'response' || typeof event.item_id !== 'string' || typeof event.delta !== 'string'
           || event.delta.length > 512_000) throw new Error('Invalid Ledger audio')

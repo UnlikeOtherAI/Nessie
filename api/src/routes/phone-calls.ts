@@ -34,6 +34,9 @@ export const registerPhoneCallRoutes = (app: FastifyInstance, deps: RouteDeps, s
     reply: Parameters<typeof deps.requireActorContext>[1]) => {
     const actor = deps.requireActorContext(request, reply)
     if (!actor || !deps.requireUserActor(actor, reply)) return null
+    if (!actor.tenant.teamId) {
+      sendApiError(reply, 403, 'FORBIDDEN', 'Select a team'); return null
+    }
     const access = await resolveSelectedTeamManagement(deps.prisma, actor)
     if (!access.isTeamMember || !access.canManageTeam || access.teamId !== actor.tenant.teamId) {
       sendApiError(reply, 403, 'FORBIDDEN', 'Call management unavailable'); return null

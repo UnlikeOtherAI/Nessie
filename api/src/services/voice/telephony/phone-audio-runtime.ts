@@ -27,7 +27,8 @@ export const openPaidPhoneAudio = (input: {
   const saved = PhoneBillingOperation.parse(operation.input)
   if (saved.reservationId !== call.billingReservationId) throw new Error('Telephone reservation changed')
   await recordPhoneStreamEvidence(prisma, call.id, 'start')
-  const auth = await telephoneLedgerHeaders({ identity, attribution: phoneLedgerAttribution(call, grant.billing_origin!) })
+  const auth = await telephoneLedgerHeaders({ identity,
+    attribution: phoneLedgerAttribution(call, grant.billing_origin!) })
   const url = new URL('/v1/voice/openai/session', auth.origin); url.protocol = 'wss:'
   const socket = new WebSocket(url, { headers: auth.headers, maxPayload: 1_000_000,
     handshakeTimeout: 15_000, followRedirects: false })
@@ -43,7 +44,8 @@ export const openPaidPhoneAudio = (input: {
         'You have no private conversation history, calendar, memories or action tools in this call.',
         'Do not claim to have performed an action or accessed private information. Ask the person to use Nessie for those requests.',
         // Private PA instructions may themselves disclose personal information to a guest.
-        call.callerAccessScope !== 'personal_guest' ? agent.systemPrompt ?? '' : '',
+        agent.agentKind === 'shared' && call.callerAccessScope === 'team_member'
+          ? agent.systemPrompt ?? '' : '',
       ].join('\n'), history: [], tools: [], maxOutputTokens: 1024, maxDurationSeconds, maxResponses: 32 },
     sendAudio, clearAudio, markAudio,
     executeTool: async () => { throw new Error('Telephone tool authority unavailable') },
