@@ -20,6 +20,7 @@ import { AgentIdentityProvider } from '../../src/providers/AgentIdentityProvider
 import { AuthSessionProvider, useAuthSession } from '../../src/providers/AuthSessionProvider'
 import { ToastProvider } from '../../src/providers/ToastProvider'
 import { ModelChoicesEditor } from '../../src/pages/admin/ModelChoicesPage'
+import { SiteAgentsPage } from '../../src/pages/admin/SiteAgentsPage'
 import { AGENT_ID } from './fixture-data'
 import { client, installSession } from './fixture-server'
 import '../../src/styles.css'
@@ -101,6 +102,7 @@ const entry = (() => {
 
 const router = createMemoryRouter([
   { element: framed(<div className="h-screen"><AgentsList /></div>), path: '/admin/agents' },
+  { element: framed(<div className="h-screen"><SiteAgentsPage /></div>), path: '/admin/site-agents' },
   {
     element: framed(
       <div className="h-screen">
