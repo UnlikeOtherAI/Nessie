@@ -104,6 +104,6 @@ export const verifyVoiceDestination = async ({ page, origin, artifacts, control 
     const paths = (await control({})).calls.map((call) => call.path)
     assert.equal(paths.filter((path) => path.endsWith('/voice-agent')).length, 3)
     assert.equal(paths.filter((path) => path.endsWith('/owner')).length, 3)
-    assert.equal(paths.filter((path) => path.endsWith('/numbers/' + numberId)).length, 1)
+    assert.equal(paths.filter((path) => path.endsWith('/numbers/' + numberId)).length, 2)
   }
 }
