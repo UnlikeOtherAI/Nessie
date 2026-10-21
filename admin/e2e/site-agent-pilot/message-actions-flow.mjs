@@ -7,6 +7,7 @@ export const verifyMessageActionsFlow = async ({ browser, directory, width, orig
   const context = await browser.newContext({ viewport: { width, height: 1000 }, hasTouch: width === 390 })
   const page = await context.newPage()
   const errors = []
+  let stage = 'bootstrap'
   page.on('pageerror', (error) => { if (errors.length < 20) errors.push(error.message.slice(0, 500)) })
   page.on('console', (message) => {
     if (message.type() === 'error' && errors.length < 20) errors.push(message.text().slice(0, 500))
@@ -41,6 +42,7 @@ export const verifyMessageActionsFlow = async ({ browser, directory, width, orig
     const primary = await execute('page_click', { ref: control(inventory, 'Message from Taylor').ref })
     assert.notEqual(primary.status, 'dispatched', JSON.stringify(primary))
     assert.equal(await row().getAttribute('data-actions-open'), 'false')
+    stage = 'message_actions'
     await click('Message from Taylor', 'context')
     await row().getByRole('button', { name: 'Edit message', exact: true }).waitFor()
     assert.equal((await counts()).edit, 0)
@@ -50,6 +52,7 @@ export const verifyMessageActionsFlow = async ({ browser, directory, width, orig
     await click('Reply in thread')
     assert.equal((await counts()).reply, 1)
     await page.getByRole('button', { name: 'Close message actions', exact: true }).click()
+    stage = 'reaction_details'
     const beforeReaction = (await counts()).reaction
     inventory = await snapshot()
     assert.deepEqual(control(inventory, 'Add 👍 reaction').gestures, ['primary', 'context'])
@@ -66,16 +69,21 @@ export const verifyMessageActionsFlow = async ({ browser, directory, width, orig
     assert.equal((await counts()).reaction, beforeReaction + 1)
     await page.getByRole('button', { name: 'Remove 👍 reaction', exact: true }).waitFor()
     await page.keyboard.press('Escape')
+    stage = 'comment_actions'
     await click('Comment by Morgan — actions', 'context')
     await comment().getByRole('button', { name: 'Edit', exact: true }).waitFor()
     await click('Edit')
     await comment().locator('textarea').waitFor()
+    assert.equal(await comment().locator('.admin-msg-actions').count(), 0)
+    assert.equal(await comment().getAttribute('data-nessie-site-agent-gestures'), null)
     await screenshot('comment-edit')
+    stage = 'comment_fill'
     inventory = await snapshot()
     const field = inventory.value.controls.find((item) => item.role === 'textbox')
     assert.ok(field)
     const filled = await execute('page_fill', { fields: [{ ref: field.ref, value: 'Updated through the visible composer.' }] })
     assert.equal(filled.status, 'dispatched', JSON.stringify(filled))
+    stage = 'comment_save'
     await click('Save')
     await comment().getByText('Updated through the visible composer.', { exact: true }).waitFor()
     assert.equal((await counts()).commentEdit, 1)
@@ -83,6 +91,7 @@ export const verifyMessageActionsFlow = async ({ browser, directory, width, orig
     await click('Resolve')
     assert.equal((await counts()).resolve, 1)
     // Keyboard context keys reuse exactly the same row state, while primary touch remains a toggle.
+    stage = 'keyboard_and_touch'
     for (const key of ['Shift+F10', 'ContextMenu', 'Enter', 'Space']) {
       await page.getByRole('button', { name: 'Close message actions', exact: true }).click()
       await row().focus()
@@ -95,18 +104,21 @@ export const verifyMessageActionsFlow = async ({ browser, directory, width, orig
     await click('Close message actions')
     await row().dispatchEvent('pointerdown', { pointerType: 'touch', bubbles: true })
     assert.equal(await row().getAttribute('data-actions-open'), 'true')
+    stage = 'privacy_fence'
     const held = control(await snapshot(), 'Message from Taylor')
     await page.getByRole('button', { name: 'Hide feed from agent', exact: true }).click()
     const privateResult = await execute('page_click', { ref: held.ref, gesture: 'context' })
     assert.notEqual(privateResult.status, 'dispatched', JSON.stringify(privateResult))
     assert.equal((await snapshot()).value.controls.some((item) => item.name === 'Message from Taylor'), false)
     await page.getByRole('button', { name: 'Show feed', exact: true }).click()
+    stage = 'dialog_fence'
     const old = control(await snapshot(), 'Message from Taylor')
     await page.getByRole('button', { name: 'Open dialog', exact: true }).click()
     const covered = await execute('page_click', { ref: old.ref, gesture: 'context' })
     assert.notEqual(covered.status, 'dispatched', JSON.stringify(covered))
     await click('Close dialog')
     await page.locator('dialog').waitFor({ state: 'hidden' })
+    stage = 'readonly_fence'
     await click('Message from Taylor', 'context')
     const oldEdit = control(await snapshot(), 'Edit message')
     await page.getByRole('button', { name: 'Make Taylor read only', exact: true }).click()
@@ -126,7 +138,7 @@ export const verifyMessageActionsFlow = async ({ browser, directory, width, orig
     assert.deepEqual(errors, [])
   } catch (error) {
     await screenshot('failure').catch(() => undefined)
-    const diagnostics = { width, failure: error.message.slice(0, 1500), errors }
+    const diagnostics = { width, stage, failure: error.message.slice(0, 1500), errors }
     await writeFile(resolve(directory, `message-actions-diagnostics-${width}.json`), JSON.stringify(diagnostics, null, 2))
       .catch(() => undefined)
     console.error(`Message action fixture failed: ${JSON.stringify(diagnostics)}`)
