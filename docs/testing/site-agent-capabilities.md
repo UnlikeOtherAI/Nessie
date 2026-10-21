@@ -84,6 +84,10 @@ Its receipts record the browser version and native availability. The separate
 native-absent journey uses a synthetic producer to verify the draft contract;
 that fixture cannot establish installed-browser conformance. Neither establishes
 support in every browser or unflagged release.
+The newsletter semantic-capability journey inspects and dispatches a fresh
+capability in one browser evaluation, avoiding an artificial Playwright/CDP gap
+between its ref and execution; its callback still checks the supplied
+newsletter observation against current selected block and document state.
 Live model navigation and real reviewed publication require normal sign-in and
 separate finite receipts. Customer billing proof still requires UOA customer
 credit readback; Ledger attribution is a different observation.
