@@ -6,6 +6,7 @@ import { fileURLToPath } from 'node:url'
 import { createServer } from 'vite'
 import { chromium } from 'playwright-core'
 import { assertAdvertisedCoverage } from './assert-advertised-coverage.mjs'
+import { describeHitTestFailure, runHitTestRegressions } from './hit-test-regressions.mjs'
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '../..')
 const sourceSha = execFileSync('git', ['rev-parse', 'HEAD'], { cwd: root, encoding: 'utf8' }).trim()
@@ -58,21 +59,8 @@ try {
       assert.ok(control, `Visible control missing: ${name}`)
       const result = await execute('page_click', { ref: control.ref })
       let hitTest = ''
-      if (result.status !== 'dispatched' && name === 'Advanced options') {
-        const details = await page.evaluate(() => {
-          const target = [...document.querySelectorAll('summary')]
-            .find((element) => element.textContent?.trim() === 'Advanced options')
-          if (!target) return { target: null }
-          const rect = target.getBoundingClientRect()
-          const describe = (element) => element && ({ tag: element.tagName, id: element.id,
-            role: element.getAttribute('role'), ariaLabel: element.getAttribute('aria-label') })
-          const center = { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 }
-          return { target: describe(target), rect: { x: rect.x, y: rect.y, width: rect.width, height: rect.height },
-            center, hit: describe(document.elementFromPoint(center.x, center.y)),
-            scroll: { x: window.scrollX, y: window.scrollY },
-            openLayers: [...document.querySelectorAll('dialog[open], [popover]:popover-open')]
-              .slice(0, 8).map(describe) }
-        })
+      if (result.status !== 'dispatched' && ['Advanced options', 'Sample item'].includes(name)) {
+        const details = await describeHitTestFailure(page, name)
         hitTest = ` hit-test=${JSON.stringify(details)}`
       }
       assert.equal(result.status, 'dispatched', `${JSON.stringify(result)}${hitTest}`)
@@ -352,6 +340,7 @@ try {
     await page.evaluate(() => window.capabilitiesFixture.closeForegroundRoot())
     await page.waitForFunction((previous) => window.capabilitiesFixture.getEpoch() !== previous, beforeAmbiguousClose)
     assert.ok((await inspect()).value.text.includes('Items'), 'Closing ambiguity restores the route observation')
+    await runHitTestRegressions({ page, inspect, execute })
     await click('Advanced options')
     assert.equal(await page.locator('details').getAttribute('open'), '')
     await click('Sample item')

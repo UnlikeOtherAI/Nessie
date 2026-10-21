@@ -123,13 +123,21 @@ checks same-root clock updates, unmarked nested-record labels, table-row labels,
 row reparenting, ancestor privacy, disabled, root, page-context,
 human-interaction and new-inspection retirement. Same-root benign UI updates
 also retire refs; security takes precedence over keeping a lease across them.
+Click dispatch checks a bounded grid inside the clipped target rectangle and
+uses only a point that Chrome hit-tests to the target or a non-actionable
+descendant. The selected point is also attached to the dispatched mouse event,
+so a row with a gap at its center and a partially covered control can use an
+exposed point. A fully covered control remains refused.
 Leases also compare live checkbox/radio state,
 textarea/input values and native select selection so property-only updates
 without DOM mutations or input events cannot reuse stale refs. These form-state
 signatures stay private to the in-memory lease and are never added to snapshots
 or tool metadata. The browser journey changes checkbox checked/indeterminate,
 input value and select selection without dispatching events and confirms each
-old ref is refused, while unchanged controls remain usable after clock updates.
+old ref is refused, while fresh refs work after clock updates. It also checks a
+table row with a center gap, partial and full overlays over a button, and safe
+point coordinates for the dispatched click. A row that is hit-testable only
+through its nested button is refused as well.
 Known `page_changed`, `stale_capabilities` and
 `cancelled` scan races are returned as structured tool failures; unexpected
 inspection errors still surface.
