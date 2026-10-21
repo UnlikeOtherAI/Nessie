@@ -51,8 +51,9 @@ try {
         const touch = await context.newCDPSession(page)
         const point = { x: bounds.x + bounds.width / 2, y: bounds.y + bounds.height / 2 }
         await touch.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [point] })
-        await page.getByRole('menuitem', { name: 'Unarchive' }).waitFor()
+        await page.waitForTimeout(580)
         await touch.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
+        await page.getByRole('menuitem', { name: 'Unarchive' }).waitFor()
         await page.getByRole('menuitem', { name: 'Unarchive' }).click()
       }
       await row(extractedFileId).waitFor()
