@@ -16,6 +16,8 @@ await mkdir(evidence, { recursive: true })
 const server = await createServer({ configFile: resolve(root, 'vite.config.ts'), root,
   server: { host: '127.0.0.1', port: 0, strictPort: false, hmr: false }, logLevel: 'error' })
 let browser
+let activePage
+let activeErrors = []
 const receipts = []
 try {
   await server.listen()
@@ -23,7 +25,9 @@ try {
   browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH, headless: true })
   for (const width of [1280, 390]) {
     const page = await browser.newPage({ viewport: { width, height: 1000 }, reducedMotion: 'reduce' })
+    activePage = page
     const errors = []
+    activeErrors = errors
     page.on('pageerror', (error) => { errors.push(error.message); console.error(error.message) })
     await page.goto(`${origin}/e2e/site-agent-gestures/index.html`)
     await page.getByRole('option', { name: 'Plan', exact: true }).waitFor()
@@ -78,11 +82,11 @@ try {
     })
     assert.equal(aborted.status, 'failed')
     await click('Plan', { gesture: 'context' })
-    await page.getByRole('menuitem', { name: 'Rename', exact: true }).waitFor()
+    await page.getByRole('menuitem', { name: /^Rename/ }).waitFor()
     const menu = await inspect()
     assert.ok(!menu.value.controls.some(({ name }) => name === 'Notify'), 'Context menu is the foreground surface')
     await page.screenshot({ path: resolve(evidence, `finder-menu-${width}.png`), fullPage: true })
-    await click('Rename')
+    await click(menu.value.controls.find(({ role, name }) => role === 'menuitem' && name.startsWith('Rename')).name)
     await page.getByRole('textbox', { name: 'Name', exact: true }).waitFor()
     const field = await find('Name')
     const renamed = await execute('page_fill', { fields: [{ ref: field.ref, value: 'Renamed plan' }] })
@@ -141,7 +145,7 @@ try {
     await page.getByRole('listbox', { name: 'Choose a model', exact: true }).waitFor()
     await page.waitForFunction(() => document.getAnimations().every((animation) => animation.playState !== 'running'))
     suggestions = await inspect()
-    const link = suggestions.value.controls.find(({ role, name }) => role === 'option' && name.includes('Link a subscription'))
+    const link = suggestions.value.controls.find(({ role, name }) => role === 'option' && name.includes('Link a personal subscription'))
     assert.ok(link, JSON.stringify(suggestions))
     assert.equal((await execute('page_click', { ref: link.ref })).status, 'dispatched')
     await page.waitForFunction(() => document.querySelector('[data-testid="subscription-opened"]').textContent === '1')
@@ -157,4 +161,11 @@ try {
   await writeFile(resolve(evidence, 'verification.json'), JSON.stringify({ sourceSha, browser: browser.version(), receipts,
     note: 'Actual shared Finder rows, selection reducer, menu builder and overlay with synthetic owner state; no live server writes.' }, null, 2))
   console.log('Finder double/context/modifier gestures and observable state passed at 1280/390.')
+} catch (error) {
+  await activePage?.screenshot({ path: resolve(evidence, 'failure.png'), fullPage: true }).catch(() => undefined)
+  await writeFile(resolve(evidence, 'failure.json'), JSON.stringify({ sourceSha, error: String(error), errors: activeErrors,
+    text: await activePage?.locator('body').innerText().catch(() => ''),
+    snapshot: await activePage?.evaluate(() => window.siteAgentGestureFixture?.tools.inspect()).catch(() => null),
+  }, null, 2))
+  throw error
 } finally { await browser?.close(); await server.close() }
