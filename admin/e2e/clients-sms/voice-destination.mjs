@@ -41,7 +41,8 @@ export const verifyVoiceDestination = async ({ page, origin, artifacts, control 
     }
     await page.screenshot({ path: join(artifacts, `voice-team-list-${width}.png`),
       fullPage: true, animations: 'disabled' })
-    await personalRow.getByText('Alex Example’s Personal Assistant', { exact: true }).first().waitFor()
+    const responderLabels = await personalRow.getByText('Alex Example’s Personal Assistant', { exact: true }).all()
+    assert.ok((await Promise.all(responderLabels.map((label) => label.isVisible()))).some(Boolean))
     assert.equal(await personalRow.getByText('Clients inbox', { exact: true }).count(), 0)
     await page.goto(origin + '/admin/teams/' + teamId + '/phone-numbers/' + numberId)
     await sms.click()
