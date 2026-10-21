@@ -102,6 +102,7 @@ export const registerConnectedMailRoutes = (app: FastifyInstance, deps: RouteDep
   const { prisma, requireActorContext, requireUserActor } = deps
   const serviceDeps = {
     encryptionSecret: deps.encryptionKeyRing,
+    files: deps.fileService,
     threadTokenSecret: deps.authSecret,
   }
   const actor = (request: FastifyRequest, reply: Parameters<typeof sendApiError>[0]) => {

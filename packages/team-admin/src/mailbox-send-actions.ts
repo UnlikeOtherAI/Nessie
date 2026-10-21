@@ -7,9 +7,10 @@ import {
   sendFromMailbox,
   SmtpError,
   type OutboundAttachment,
+  type OutboundInlineImage,
 } from '@nessie/agent-mail'
 import { canonicalDraftFingerprintInput } from '@nessie/comms-google'
-import type { ConnectedMailboxSendInput, ClientsEmailReplyCoverage } from '@nessie/schemas'
+import type { ConnectedMailboxSendInput, ClientsEmailReplyCoverage, SignatureInlineImage } from '@nessie/schemas'
 import { commsEmailCoverageEqual, readCommsEmailCoverage } from './comms-email-coverage.js'
 
 import {
@@ -30,16 +31,20 @@ import { markMailboxNeedsReauthorization } from './mailbox-connection-access.js'
 import { isPrivateMailboxOwnershipCurrent } from './private-mailbox-transfer.js'
 import { mailboxConnectionTestFailure } from './mailbox-connections.js'
 import { signOutgoingMail } from './email-signature.js'
+import { loadSignatureInlineImages } from './email-signature-inline-images.js'
 
 /** The words, and — only when there are any — each attached file's name, type and bytes. */
 const mailboxSendFingerprint = (
   input: ConnectedMailboxSendInput,
   attachments: readonly OutboundAttachment[] = [],
   html?: string,
+  inlineImages: readonly SignatureInlineImage[] = [],
 ): string => {
   const hash = createHash('sha256').update(canonicalDraftFingerprintInput(input))
   // Only a signed send has an HTML part, so an unsigned send keeps its old fingerprint.
   if (html !== undefined) hash.update(`\0html\0${html}`)
+  // The HTML names each picture by cid; the attachment behind it is immutable, so its bytes need no hash.
+  if (inlineImages.length) hash.update(`\0inline\0${JSON.stringify(inlineImages)}`)
   for (const attachment of attachments) {
     hash.update(`\0${attachment.filename}\0${attachment.contentType}\0`)
       .update(createHash('sha256').update(attachment.content).digest('hex'))
@@ -70,6 +75,7 @@ const preflightMailboxMime = (
   mail: ConnectedMailboxSendInput,
   messageId: string,
   html?: string,
+  inlineImages: OutboundInlineImage[] = [],
 ): void => {
   try {
     buildOutboundMime({
@@ -77,6 +83,7 @@ const preflightMailboxMime = (
       inReplyTo: mail.inReplyTo, messageId,
       references: mail.inReplyTo ? [mail.inReplyTo] : undefined,
       subject: mail.subject, text: mail.body, to: mail.to, ...(html !== undefined ? { html } : {}),
+      ...(inlineImages.length ? { inlineImages } : {}),
     })
   } catch {
     throw new ConnectedMailError('INVALID_RECIPIENT')
@@ -125,6 +132,11 @@ export type MailboxSendActionInput = {
    * body when it appended the company signature — before the fingerprint.
    */
   html?: string
+  /**
+   * The signature pictures `html` shows by `cid:`, fixed with it. Their bytes
+   * are read from the attachments through `deps.files` before the claim.
+   */
+  inlineImages?: readonly SignatureInlineImage[]
   /** Files sent with a Clients reply, as MIME attachments. */
   attachments?: readonly OutboundAttachment[]
   /** Set only by the server's original-thread automatic reply dispatcher. */
@@ -266,11 +278,14 @@ export const dispatchMailboxSendAction = async (
   if (!await isPrivateMailboxOwnershipCurrent(prisma, input.connection)) throw new ConnectedMailError('NOT_FOUND')
   await requireCommsDispatchClaim(prisma, input)
   const mail = prepareMailboxSend(input.mail)
-  const fingerprint = mailboxSendFingerprint(mail, input.attachments, input.html)
+  const fingerprint = mailboxSendFingerprint(mail, input.attachments, input.html, input.inlineImages)
   const id = randomUUID()
   const domain = input.connection.address.split('@')[1]?.toLowerCase() ?? 'localhost'
   const messageId = `nessie-${id}@${domain}`
-  preflightMailboxMime(input.connection, mail, messageId, input.html)
+  // Read before anything is claimed: a picture that cannot be read refuses the send while it is still `ready`.
+  const inlineImages = await loadSignatureInlineImages(deps.files, { organizationId: input.organizationId,
+    html: input.html, images: input.inlineImages })
+  preflightMailboxMime(input.connection, mail, messageId, input.html, inlineImages)
   const action = await prisma.mailboxSendAction.upsert({
     where: {
       connectionId_clientRequestId: {
@@ -341,6 +356,7 @@ export const dispatchMailboxSendAction = async (
       references: mail.inReplyTo ? [mail.inReplyTo] : undefined,
       subject: mail.subject, text: mail.body, to: mail.to,
       ...(input.html !== undefined ? { html: input.html } : {}),
+      ...(inlineImages.length ? { inlineImages } : {}),
       ...(input.automaticReply || input.commsDispatch?.author?.kind === 'agent'
         ? { autoSubmitted: 'auto-replied' as const } : {}),
       ...(input.attachments?.length ? { attachments: [...input.attachments] } : {}),
@@ -427,7 +443,7 @@ export const sendConnectedMailboxMail = async (
     author: { kind: 'person', userId: actor.userId, include: input.includeSignature }, body: input.body })
   return dispatchMailboxSendAction(prisma, {
     clientRequestId: input.idempotencyKey, connection, mail: { ...input, body: signed.text }, html: signed.html,
-    organizationId: actor.organizationId, ownerUserId: actor.userId,
+    inlineImages: signed.inlineImages, organizationId: actor.organizationId, ownerUserId: actor.userId,
     commsDispatch, attachments,
   }, deps)
 }

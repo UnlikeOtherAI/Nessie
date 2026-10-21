@@ -4,6 +4,7 @@ import type { PrismaClient } from '@prisma/client'
 import { emailTriggerReplyConsent, replyToEmailTriggerArrival, EmailTriggerReplyError } from '@nessie/team-admin'
 import { sourcesBeyondOutsideRecipient } from '../execute/disclosure-basis.js'
 import { resolveWorkerAtRestKeyRing } from '../../at-rest-key-ring.js'
+import { fileServiceFor } from '../file-service.js'
 import { resolveLiveActingMember } from './access.js'
 import { runDelegatesToRequestingPerson } from '../delegated-identity.js'
 import { postAgentCard } from './agent-card-post.js'
@@ -56,6 +57,7 @@ export const runEmailTriggerReplyTool = async (
     interactive: context.run.interactive === true }, args, {
     encryptionSecret: context.atRestEncryptionKeyRing ?? resolveWorkerAtRestKeyRing(),
     sendMailbox: context.commsMailboxSend, readMailboxMessage: context.commsMailboxRead,
+    files: fileServiceFor(context.prisma),
   },
   async (permission, current) => {
     const sink = context.consumedSources
