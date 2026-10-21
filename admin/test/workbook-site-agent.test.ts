@@ -162,10 +162,11 @@ test('workbook drafts and cancellation refuse work, and the existing currency gu
     const stopped = new AbortController()
     stopped.abort()
     assert.equal((await fixture.invoke('inspect', {}, stopped.signal)).reason, 'cancelled')
+    const styleBefore = fixture.model.getCellStyle(0, 1, 1).style
     const result = await fixture.invoke('format', { observation, range: 'A1',
       style: { bold: true, numberFormat: '£#,##0.00' } })
     assert.deepEqual(result, { status: 'refused', reason: 'unsupported_workbook_number_format' })
-    assert.equal(fixture.model.getCellStyle(0, 1, 1).style.font.b, false)
+    assert.deepEqual(fixture.model.getCellStyle(0, 1, 1).style, styleBefore)
     assert.equal(fixture.flushes.length, 0)
   } finally { fixture.close() }
 })

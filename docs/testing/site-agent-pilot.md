@@ -214,3 +214,11 @@ updates cannot re-render the host page between inspection and dispatch. Its
 strict mutation/reference retirement stays enabled. Responsive frame checks
 also cover the existing overlay owner's motion gate: becoming a desktop rail
 must not leave the shared panel translated offscreen by a mobile exit animation.
+
+`test:e2e:site-agent-workbook` runs only the actual workbook component journey
+at 1280 and 390 px, using the same `workbook.html` source entry and compiled
+fixture server as the frame suite. It preserves the strict script/connect CSP;
+the binary workbook fixture is an explicit same-origin asset rather than an
+inlined data URL. Failures write a bounded `workbook-diagnostics-<width>.json`
+beside the screenshot, including browser errors and failed asset paths without
+asset contents. This is a manual-only browser command and never a CI task.

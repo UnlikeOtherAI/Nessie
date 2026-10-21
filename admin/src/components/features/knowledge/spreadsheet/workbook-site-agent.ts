@@ -146,7 +146,8 @@ export const createWorkbookSiteAgentCapabilities = (options: Options): SiteAgent
       const captured = new Map<string, string>()
       let truncated = false
       visible: for (const row of state.visible.rows) for (const column of state.visible.columns) {
-        if (selection && (row < selection.r0 || row > selection.r1 || column < selection.c0 || column > selection.c1)) continue
+        if (selection && (row < selection.r0 || row > selection.r1
+          || column < selection.c0 || column > selection.c1)) continue
         if (cells.length >= limit) { truncated = true; break visible }
         const value = model.getFormattedCellValue(state.view.sheet, row, column)
         const selectedInput = row === state.view.row && column === state.view.column
