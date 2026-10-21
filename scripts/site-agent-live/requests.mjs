@@ -5,14 +5,15 @@ const toolStatuses = new Set(['observed', 'dispatched', 'failed', 'outcome_unkno
 const toolErrors = new Set(['stale_target', 'stale_page', 'invalid_arguments', 'not_visible', 'covered',
   'value_reverted', 'cancelled', 'cancelled_after_dispatch', 'disabled', 'dispatch_threw', 'unsupported_field',
   'invalid_tool', 'unsupported_option', 'frame_hidden', 'busy', 'page_changed', 'page_unavailable',
-  'help_unavailable', 'result_too_large'])
+  'help_unavailable', 'result_too_large', 'stale_capability', 'unsupported_native_schema', 'native_execution_failed'])
 const authPosts = new Set(['/api/auth/refresh', '/api/auth/debug-login/redeem', '/api/auth/debug-login/issue'])
 const backgroundPosts = new Map([
   ['/api/presence/heartbeat', 'presence_heartbeat'],
   ['/api/push-surfaces/heartbeat', 'push_surface_heartbeat'],
 ])
 const refusalReasons = new Set(['invalid_input', 'oversized', 'review_unavailable', 'review_malformed',
-  'unsafe', 'anonymization_unavailable', 'anonymization_failed', 'privacy_not_cleared', 'invalid_route', 'procedure_conflict'])
+  'unsafe', 'anonymization_unavailable', 'anonymization_failed', 'privacy_not_cleared', 'invalid_route', 'procedure_conflict',
+  'capability_index_unavailable'])
 
 const toolOutcome = (value) => value && toolStatuses.has(value.status)
   ? { status: value.status, ...(toolErrors.has(value.error) ? { error: value.error } : {}) } : null

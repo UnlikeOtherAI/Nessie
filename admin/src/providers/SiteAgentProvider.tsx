@@ -117,6 +117,7 @@ export const SiteAgentProvider = ({ children, transport, endpoint, admission, si
     if (!enabled || !supported || transport) return
     const pageTools = createPageTools({ document, epoch: () => epoch.current,
       roots: () => siteAgentPageRoots(document), showHelp: show,
+      onCapabilitiesChanged: retire,
       back: () => latest.current.navigation?.performBack(),
       beforeAction: async () => {
         const rail = currentRail()

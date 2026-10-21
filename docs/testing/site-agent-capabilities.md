@@ -1,0 +1,49 @@
+# Site Agent capability verification
+
+The Site Agent index describes current-page functions. It is separate from
+published procedural learning: inspecting a tool does not publish its schema,
+labels, arguments or results. The owning product contract is
+[Site Agent Toolbox](../site-agent-toolbox.md).
+
+## Evidence boundaries
+
+Route totality proves that declared authenticated routes have generic procedure
+identities. It does not prove that a canvas, editor or custom control can be
+operated. Verify each changed shared control owner through its rendered UI and
+ordinary state/mutation callback. An observed or dispatched result alone does
+not prove business persistence.
+
+The local `@nessie/admin test:e2e:site-agent-frame` journey runs the actual
+protected frame, shared browser SDK and Help/Chat rail at 1280 and 390 px. Its
+model and upstream authentication responses are controlled. It checks speech
+bubbles, multiline entry, pending and error states, manual history scrolling,
+recovery, composer reachability and persistent drawer preferences. Its list and
+editor journey mounts the real Site agents pages, facades, shared DataTable and
+navigation controller: open a row, change its name, submit once, observe the
+save result and return through Back to the updated list. It checks that only
+the latest human goal and structural route/action receipts cross navigation.
+
+Browser journeys run locally and headless, never in CI. Evidence lives outside
+disposable worktrees. Native WebMCP fixtures test the documented API contract;
+they do not establish conformance of an installed browser's experimental API.
+Live model navigation and real reviewed publication require normal sign-in and
+separate finite receipts. Customer billing proof still requires UOA customer
+credit readback; Ledger attribution is a different observation.
+
+## Index freshness and privacy cases
+
+The SDK unit gate must cover registration/removal and definition changes,
+canonical schema order, unrelated record values, stale native references,
+unannounced definition replacement, unavailable/oversized discovery, argument
+validation, cancellation, cross-document exclusion and disposal. A failed or
+partial discovery may not be recorded as a complete page scan.
+
+The focused API `test:site-agents` gate uses a dedicated migrated PostgreSQL
+database. Versioned procedure tests establish exact route/fingerprint lookup,
+exclusion of legacy and obsolete guidance, incomplete-index refusal, native
+reference validation, retirement during review and absence of raw definitions
+from observations and procedures. Jev and anonymizer responses in this gate are
+synthetic; keep real-provider classification evidence separate.
+
+Use the changed-component gates in [focused gates](focused-gates.md). A green
+route inventory or source assertion does not replace a rendered function test.
