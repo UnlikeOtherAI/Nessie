@@ -1,4 +1,4 @@
-import { siteAgentInputOperations } from './control-support.js'
+import { SITE_AGENT_FILL_TYPES, siteAgentInputOperations } from './control-support.js'
 import { siteAgentEditableControl } from './editable-control.js'
 import { siteAgentControlGestures, siteAgentControlModifiers } from './control-gestures.js'
 import type { SiteAgentGesture, SiteAgentModifier } from './control-gestures.js'
@@ -9,7 +9,7 @@ export type ObservedControl = {
   name: string
   disabled: boolean
   type?: string
-  operations?: ('click' | 'fill' | 'select')[]
+  operations?: ('click' | 'fill' | 'select' | 'blur')[]
   gestures?: SiteAgentGesture[]
   modifiers?: SiteAgentModifier[]
   state?: { checked?: boolean | 'mixed'; indeterminate?: boolean; selected?: boolean;
@@ -117,6 +117,24 @@ export const isSiteAgentVisible = (element: Element): boolean => {
 const isSiteAgentDisabled = (element: Element): boolean => element.matches(':disabled')
   || element.closest('[aria-disabled="true"]') !== null
 
+/** Blur is advertised only for a visible, supported field that already owns focus. */
+export const siteAgentCanBlur = (element: Element, document: Document): boolean => {
+  if (!(element instanceof HTMLElement) || isSiteAgentPrivate(element) || !isSiteAgentVisible(element)
+    || isSiteAgentDisabled(element)) return false
+  const editable = siteAgentEditableControl(element)
+  const supportedInput = element instanceof HTMLInputElement && SITE_AGENT_FILL_TYPES.has(element.type)
+    && !element.readOnly
+  const supportedNative = supportedInput || element instanceof HTMLTextAreaElement && !element.readOnly
+    || element instanceof HTMLSelectElement
+  const active = document.activeElement
+  const privateActiveControl = active instanceof HTMLInputElement || active instanceof HTMLTextAreaElement
+    || active instanceof HTMLSelectElement ? isSiteAgentPrivate(active) : false
+  const privateActiveContent = active instanceof Element
+    && (active.matches(SKIP_SELECTOR) || active.closest(SKIP_SELECTOR) !== null)
+  const ownsFocus = active === element || Boolean(editable && active instanceof Element && element.contains(active))
+  return ownsFocus && !privateActiveControl && !privateActiveContent && (supportedNative || Boolean(editable))
+}
+
 /** Scrolling exposes new controls before offscreen controls exhaust the observation budget. */
 const inViewport = (element: Element): boolean => {
   const rect = element.getBoundingClientRect()
@@ -178,14 +196,16 @@ const isCandidate = (element: Element): boolean => CONTROL_TAGS.has(element.tagN
   || CONTROL_ROLES.has(element.getAttribute('role') ?? '')
   || (element instanceof HTMLElement && element.hasAttribute('tabindex') && element.tabIndex >= 0)
 
-const operationsOf = (element: Element): ObservedControl['operations'] => {
-  if (siteAgentEditableControl(element)) return ['click', 'fill']
-  if (element instanceof HTMLSelectElement) return ['click', 'select']
-  if (element instanceof HTMLInputElement) {
-    return siteAgentInputOperations(element.type).filter((operation) => operation !== 'fill' || !element.readOnly)
-  }
-  if (element instanceof HTMLTextAreaElement) return element.readOnly ? ['click'] : ['click', 'fill']
-  return ['click']
+const operationsOf = (element: Element, document: Document): ObservedControl['operations'] => {
+  let operations: NonNullable<ObservedControl['operations']>
+  if (siteAgentEditableControl(element)) operations = ['click', 'fill']
+  else if (element instanceof HTMLSelectElement) operations = ['click', 'select']
+  else if (element instanceof HTMLInputElement) {
+    operations = siteAgentInputOperations(element.type).filter((operation) => operation !== 'fill' || !element.readOnly)
+  } else if (element instanceof HTMLTextAreaElement) operations = element.readOnly ? ['click'] : ['click', 'fill']
+  else operations = ['click']
+  if (siteAgentCanBlur(element, document)) operations.push('blur')
+  return operations
 }
 
 const stateOf = (element: Element): ObservedControl['state'] => {
@@ -327,7 +347,7 @@ export class SiteObserver {
           ? [...element.options].filter((option) => !isSiteAgentPrivate(option)) : []
         const offset = element === selection?.element ? selection.offset : 0
         if (element instanceof HTMLInputElement && element.type === 'file') gaps.push('file_input')
-        controls.push({ ref, role: roleOf(element), name, operations: operationsOf(element),
+        controls.push({ ref, role: roleOf(element), name, operations: operationsOf(element, this.document),
           gestures: siteAgentControlGestures(element), modifiers: siteAgentControlModifiers(element),
           ...(stateOf(element) ? { state: stateOf(element) } : {}),
           ...(element instanceof HTMLInputElement ? { type: element.type }

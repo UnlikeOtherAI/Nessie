@@ -1,6 +1,6 @@
 import { createPageTools, registerPageWebMcp, registerSiteAgentCapabilities, registerSiteAgentControl,
   siteAgentHostRoots } from '../../src/index.js'
-import { isSiteAgentVisible, siteAgentControlName } from '../../src/observer.js'
+import { isSiteAgentVisible, siteAgentCanBlur, siteAgentControlName } from '../../src/observer.js'
 import { siteAgentEditableControl } from '../../src/editable-control.js'
 import { siteAgentInputOperations } from '../../src/control-support.js'
 import { createLeaseFixture, LEASE_FIXTURE_MARKUP } from './lease-fixture.js'
@@ -150,14 +150,16 @@ const coverageRole = (element: Element): string => {
   if (element instanceof HTMLSelectElement) return 'combobox'
   return 'control'
 }
-const coverageOperations = (element: Element): string[] => {
-  if (siteAgentEditableControl(element)) return ['click', 'fill']
-  if (element instanceof HTMLSelectElement) return ['click', 'select']
-  if (element instanceof HTMLInputElement) {
-    return siteAgentInputOperations(element.type).filter((operation) => operation !== 'fill' || !element.readOnly)
-  }
-  if (element instanceof HTMLTextAreaElement) return element.readOnly ? ['click'] : ['click', 'fill']
-  return ['click']
+const coverageOperations = (element: Element, document: Document): string[] => {
+  let operations: string[]
+  if (siteAgentEditableControl(element)) operations = ['click', 'fill']
+  else if (element instanceof HTMLSelectElement) operations = ['click', 'select']
+  else if (element instanceof HTMLInputElement) {
+    operations = siteAgentInputOperations(element.type).filter((operation) => operation !== 'fill' || !element.readOnly)
+  } else if (element instanceof HTMLTextAreaElement) operations = element.readOnly ? ['click'] : ['click', 'fill']
+  else operations = ['click']
+  if (siteAgentCanBlur(element, document)) operations.push('blur')
+  return operations
 }
 const coverageInventory = () => {
   const root = siteAgentHostRoots(document)[0] ?? document.body
@@ -194,7 +196,7 @@ const coverageInventory = () => {
       excluded.disabled++; continue
     }
     if (!root.contains(element)) { excluded.covered++; continue }
-    const operations = coverageOperations(element)
+    const operations = coverageOperations(element, document)
     if (!operations.length) continue
     const name = siteAgentControlName(element).replace(/\s+/g, ' ').trim().slice(0, 160)
     if (!name) { excluded.unnamed++; continue }

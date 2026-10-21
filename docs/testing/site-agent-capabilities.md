@@ -16,6 +16,15 @@ not prove business persistence.
 Canvas journeys activate menu items by their complete observed names, including
 visible explanatory detail, through the ordinary observed-reference dispatcher.
 
+Native `page_fill` is one field and one input event; it leaves focus in place and
+does not dispatch change or blur. The model reinspects before another field or
+before requesting `page_blur`. The observer advertises `blur` only on a visible,
+supported field/editor that currently owns focus; the action requires the same
+live ref and never moves focus. Registered editors use their existing fill
+callback. Native `page_select` retains its input-to-change safety fence and also
+leaves focus in place. Verify these event and catalog rules in the local native
+capability journey; dispatch receipts do not establish persistence.
+
 | Surface owner | Additional current-page functions |
 | --- | --- |
 | Shared Markdown, Knowledge, mention and posted-message editors | Observed draft replacement through the existing editor callback; current draft text stays out of snapshots |
@@ -131,13 +140,14 @@ The click, fill and select drivers drain pending mutation records after
 focusing and before dispatch, so a synchronous focus handler that reuses an
 action or field for another record is refused even before the browser delivers
 its mutation callback. Fill also checks inside the queued semantic-owner
-callback before invoking the editor, and rechecks page context between input,
-change and blur events. Select revalidates its observed option identities and
-properties before setting the selection. If an earlier event changes page
-context, later events stop and the result reports an uncertain outcome after
-the first side effect. A mutation caused by the final blur does not retroactively
-change a completed dispatch result; the driver still checks the field's final
-value before reporting completion.
+callback before invoking the editor. Native text fill ends after the input event
+and a local value check; it does not automatically dispatch change or blur.
+Select revalidates its observed option identities and properties before setting
+the selection, then fences between its input and change events. If selection's
+input event changes page context, the change event stops and the result reports
+an uncertain outcome after the first side effect. Explicit `page_blur` is a
+separate fresh-ref action and its final blur event cannot retroactively change a
+completed dispatch result.
 Click dispatch checks a bounded grid inside the clipped target rectangle and
 uses only a point that Chrome hit-tests to the target or a non-actionable
 descendant. The selected point is also attached to the dispatched mouse event,

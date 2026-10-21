@@ -233,12 +233,31 @@ try {
     assert.equal(editCoverage.excluded.unsupportedEditable, 1, 'unregistered contenteditable is reported separately')
     assert.ok(!edit.value.controls.find(({ name }) => name === 'Locked').operations.includes('fill'),
       'readonly fields do not advertise an operation the dispatcher must reject')
+    assert.ok(!edit.value.controls.find(({ name }) => name === 'Name').operations.includes('blur'),
+      'An unfocused editable field does not advertise blur')
+    assert.ok(!edit.value.controls.find(({ name }) => name === 'Save item').operations.includes('blur'),
+      'Buttons never advertise the focused-field blur operation')
     coverage.push({ surface: 'edit', ...editCoverage })
     assert.ok(edit.value.gaps.includes('file_input'))
     for (const sentinel of ['PRIVATE_RICH_DRAFT_SENTINEL', 'UNREGISTERED_DRAFT_SENTINEL', 'SECRET_SENTINEL', 'private current value']) {
       assert.ok(!JSON.stringify(edit).includes(sentinel), sentinel)
     }
     await fill('Name', 'Edited item')
+    assert.equal(await page.evaluate(() => document.activeElement?.id), 'name', 'page_fill leaves the field focused')
+    assert.equal(await page.locator('#blur-state').innerText(), '', 'page_fill does not dispatch blur')
+    const blurObservation = await inspect()
+    const focusedName = blurObservation.value.controls.find(({ name }) => name === 'Name')
+    const unfocusedDate = blurObservation.value.controls.find(({ name }) => name === 'Due date')
+    assert.ok(focusedName?.operations.includes('blur'), 'A fresh inspection advertises blur for the focused field')
+    assert.ok(unfocusedDate && !unfocusedDate.operations.includes('blur'),
+      'Blur is absent from an otherwise supported but unfocused field')
+    assert.equal((await execute('page_blur', { ref: unfocusedDate.ref })).error, 'stale_target',
+      'page_blur refuses an observed field that does not own focus')
+    assert.equal(await page.evaluate(() => document.activeElement?.id), 'name', 'A refused blur does not move focus')
+    const focusedAgain = await inspect()
+    const currentName = focusedAgain.value.controls.find(({ name }) => name === 'Name')
+    assert.ok(currentName?.operations.includes('blur'))
+    assert.equal((await execute('page_blur', { ref: currentName.ref })).status, 'dispatched')
     assert.equal(await page.locator('#blur-state').innerText(), 'Draft committed on blur')
     for (const [label, value] of [['Due date', '2026-10-21'], ['Time', '12:45'], ['Month', '2026-10'], ['Week', '2026-W43'],
       ['Moment', '2026-10-21T12:45'], ['Count', '7'], ['Colour', '#123456'], ['Scale', '23']]) await fill(label, value)

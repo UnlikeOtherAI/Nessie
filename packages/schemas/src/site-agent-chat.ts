@@ -1,7 +1,7 @@
 import { z } from 'zod'
 
 export const SiteAgentToolNameSchema = z.enum([
-  'page_inspect', 'page_click', 'page_fill', 'page_select', 'page_scroll', 'help_show', 'page_back', 'page_tool_execute',
+  'page_inspect', 'page_click', 'page_fill', 'page_blur', 'page_select', 'page_scroll', 'help_show', 'page_back', 'page_tool_execute',
   'page_screenshot',
 ])
 const Ref = z.string().min(1).max(80)
@@ -29,7 +29,8 @@ export const SiteAgentActionSchema = z.discriminatedUnion('name', [
   }).strict() }).strict(),
   z.object({ name: z.literal('page_fill'), arguments: z.object({ fields: z.array(z.object({
     ref: Ref, value: z.string().max(4_000),
-  }).strict()).min(1).max(10) }).strict() }).strict(),
+  }).strict()).min(1).max(1) }).strict() }).strict(),
+  z.object({ name: z.literal('page_blur'), arguments: z.object({ ref: Ref }).strict() }).strict(),
   z.object({ name: z.literal('page_select'), arguments: z.object({
     ref: Ref, value: z.string().max(4_000),
   }).strict() }).strict(),
@@ -51,7 +52,7 @@ export const SiteAgentPageSchema = z.object({
   routeTemplate: z.string().min(1).max(255).regex(/^\/[^?#]*$/),
   title: z.string().max(200),
   text: z.string().max(20_000),
-  tools: z.array(SiteAgentToolDescriptorSchema).max(9),
+  tools: z.array(SiteAgentToolDescriptorSchema).max(10),
   capabilityFingerprint: CapabilityFingerprint,
   capabilityStatus: z.enum(['ready', 'unavailable', 'truncated']),
   capabilities: z.array(SiteAgentCapabilitySchema).max(64),

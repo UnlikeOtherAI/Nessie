@@ -1,13 +1,13 @@
 import { executeSiteCommand, prepareSiteAgentTarget } from './driver.js'
 import { isRecord, type SiteAgentResult } from './contract.js'
-import { SiteObserver, isSiteAgentPrivate, isSiteAgentVisible } from './observer.js'
+import { SiteObserver, isSiteAgentPrivate, isSiteAgentVisible, siteAgentCanBlur } from './observer.js'
 import { WebMcpCapabilityIndex } from './capability-index.js'
 import { readSiteAgentClick, SITE_AGENT_GESTURES, SITE_AGENT_MODIFIERS } from './control-gestures.js'
 import { dispatchSiteAgentEvent, isSiteAgentEvent } from './control-events.js'
 import { captureSiteAgentScreenshot } from './screenshot.js'
 
 export const PAGE_TOOL_NAMES = [
-  'page_inspect', 'page_click', 'page_fill', 'page_select', 'page_scroll', 'help_show', 'page_back', 'page_tool_execute',
+  'page_inspect', 'page_click', 'page_fill', 'page_blur', 'page_select', 'page_scroll', 'help_show', 'page_back', 'page_tool_execute',
   'page_screenshot',
 ] as const
 export type PageToolName = typeof PAGE_TOOL_NAMES[number]
@@ -45,9 +45,11 @@ export const PAGE_TOOL_DESCRIPTORS: PageToolDescriptor[] = [
     inputSchema: input({ ref: string, gesture: { enum: SITE_AGENT_GESTURES },
       modifiers: input(Object.fromEntries(SITE_AGENT_MODIFIERS.map((key) => [key, { type: 'boolean' }])), []) },
     ['ref']) },
-  { name: 'page_fill', description: 'Fill one visible text field from the latest inspection. Passwords are unavailable.',
-    inputSchema: input({ fields: { type: 'array', minItems: 1, maxItems: 10,
+  { name: 'page_fill', description: 'Set one visible text field and dispatch one input event. It stays focused; inspect before later actions.',
+    inputSchema: input({ fields: { type: 'array', minItems: 1, maxItems: 1,
       items: input({ ref: string, value: { type: 'string', maxLength: 4000 } }, ['ref', 'value']) } }, ['fields']) },
+  { name: 'page_blur', description: 'Blur the currently focused inspected field or supported editor. It does not focus another control.',
+    inputSchema: input({ ref: string }, ['ref']) },
   { name: 'page_select', description: 'Choose an option in a visible native select from the latest inspection.',
     inputSchema: input({ ref: string, value: { type: 'string', maxLength: 4000 } }, ['ref', 'value']) },
   { name: 'page_scroll', description: 'Scroll the current rendered page.',
@@ -63,7 +65,7 @@ export const PAGE_TOOL_DESCRIPTORS: PageToolDescriptor[] = [
 for (const descriptor of PAGE_TOOL_DESCRIPTORS) descriptor.annotations = {
   readOnlyHint: descriptor.name === 'page_inspect',
   untrustedContentHint: true,
-  consequentialHint: ['page_click', 'page_fill', 'page_select', 'page_tool_execute'].includes(descriptor.name),
+  consequentialHint: ['page_click', 'page_fill', 'page_blur', 'page_select', 'page_tool_execute'].includes(descriptor.name),
 }
 
 const failed = (error: string): SiteAgentResult => ({ status: 'failed', error })
@@ -334,7 +336,7 @@ export const createPageTools = (options: PageToolOptions) => {
       return { status: 'dispatched' }
     }
     if (name === 'page_fill') {
-      if (!keysAre(args, ['fields']) || !Array.isArray(args.fields) || args.fields.length < 1 || args.fields.length > 10
+      if (!keysAre(args, ['fields']) || !Array.isArray(args.fields) || args.fields.length !== 1
         || !args.fields.every((field) => isRecord(field) && keysAre(field, ['ref', 'value']) && validRef(field.ref)
           && typeof field.value === 'string' && field.value.length <= 4000)) return failed('invalid_arguments')
       const fields = args.fields as { ref: string; value: string }[]
@@ -358,7 +360,8 @@ export const createPageTools = (options: PageToolOptions) => {
     }
     if (name === 'page_click' && !readSiteAgentClick(args)) return failed('invalid_arguments')
     if (!keysAre(args, name === 'page_scroll' ? ['direction', 'amount']
-      : name === 'page_click' ? ['ref', 'gesture', 'modifiers'] : ['ref', 'value'])) {
+      : name === 'page_click' ? ['ref', 'gesture', 'modifiers']
+        : name === 'page_blur' ? ['ref'] : ['ref', 'value'])) {
       return failed('invalid_arguments')
     }
     if (name !== 'page_scroll' && !validRef(args.ref)) return failed('invalid_arguments')
@@ -368,6 +371,7 @@ export const createPageTools = (options: PageToolOptions) => {
     if (name === 'page_select' && (typeof args.value !== 'string' || args.value.length > 4000)) {
       return failed('invalid_arguments')
     }
+    if (name === 'page_blur' && !keysAre(args, ['ref'])) return failed('invalid_arguments')
     // Keep the exact observed element across closing the assistant drawer. A new page/overlay still refuses it.
     const target = validRef(args.ref) ? observer.resolve(args.ref) : null
     const lease = validRef(args.ref) ? observer.retain(args.ref) : null
@@ -379,6 +383,15 @@ export const createPageTools = (options: PageToolOptions) => {
     if (target && (!target.isConnected || isSiteAgentPrivate(target)
       || !options.roots().some((root) => root.contains(target)))) return failed('stale_target')
     const isCurrent = dispatchFence(epoch)
+    if (name === 'page_blur') {
+      const active = options.document.activeElement
+      if (!(target instanceof HTMLElement) || !siteAgentCanBlur(target, options.document)) return failed('stale_target')
+      if (!isCurrent() || !lease?.() || options.document.activeElement !== active) return failed('stale_target')
+      if (!(active instanceof HTMLElement)) return failed('stale_target')
+      active.blur()
+      observer.invalidate(); index.invalidate()
+      return { status: 'dispatched' }
+    }
     if (name === 'page_scroll') {
       const root = options.roots()[0]
       const scroller = [...root?.querySelectorAll<HTMLElement>('.admin-page-body') ?? []]
@@ -409,10 +422,11 @@ export const createPageTools = (options: PageToolOptions) => {
       if (!setter) return failed('unsupported_option')
       const observedSelection = target.selectedIndex
       target.focus({ preventScroll: true })
-      if (!isCurrent()) return failed('stale_target')
+      if (!isCurrent() || options.document.activeElement !== target) return failed('stale_target')
       const focusedFailure = prepareSiteAgentTarget(target, options.document)
       if (focusedFailure) return failed(focusedFailure)
-      if (!isCurrent() || target.selectedIndex !== observedSelection || target.disabled
+      if (!isCurrent() || options.document.activeElement !== target
+        || target.selectedIndex !== observedSelection || target.disabled
         || [...target.options].some((option, index) => {
           const observed = optionSnapshot[index]
           return !observed || observed.option !== option || observed.value !== option.value
@@ -428,9 +442,6 @@ export const createPageTools = (options: PageToolOptions) => {
       dispatchSiteAgentEvent(target, new Event('input', { bubbles: true }))
       if (!isCurrent()) return uncertainSelection('target_changed_after_input')
       dispatchSiteAgentEvent(target, new Event('change', { bubbles: true }))
-      if (!isCurrent()) return uncertainSelection('target_changed_after_change')
-      target.blur()
-      await Promise.resolve()
       observer.invalidate(); index.invalidate()
       return target.selectedIndex === choice ? { status: 'dispatched' }
         : { status: 'outcome_unknown', error: 'value_reverted' }
