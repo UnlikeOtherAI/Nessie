@@ -197,3 +197,21 @@ export const signatureTemplateKeys = (bodyMarkdown: string): string[] => {
   }
   return keys
 }
+
+/**
+ * A signature picture that rides inside the email as a `cid:` inline part.
+ * Attachments are immutable, so where a send's body is fixed the snapshot is
+ * this mapping, never the bytes: the HTML carries `cid:` and the bytes are read
+ * from the attachment when the MIME is built (docs/standards/email-signatures.md).
+ */
+export const SignatureInlineImageSchema = z
+  .object({
+    /** The bare Content-ID the HTML names as `cid:<cid>`. */
+    cid: z.string().regex(/^sig-[0-9a-f-]{36}@nessie$/),
+    attachmentId: z.string().uuid(),
+    mime: z.string().min(1).max(100),
+    sizeBytes: z.number().int().positive(),
+  })
+  .strict()
+export type SignatureInlineImage = z.infer<typeof SignatureInlineImageSchema>
+export const SignatureInlineImagesSchema = z.array(SignatureInlineImageSchema).min(1).max(20)

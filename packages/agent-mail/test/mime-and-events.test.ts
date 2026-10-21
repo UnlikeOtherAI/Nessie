@@ -114,6 +114,58 @@ test('an HTML message with a file keeps both bodies and the file', async () => {
   assert.match(parsed.htmlBody ?? '', /See the file\./)
 })
 
+const PNG = Buffer.from('89504e470d0a1a0a0000000d49484452', 'hex')
+
+test('inline pictures ride as multipart/related around the alternative, referenced by cid', async () => {
+  const mime = buildOutboundMime({
+    fromAddress: 'hello@acme.test',
+    html: '<p>Hi</p><img src="cid:sig-1@nessie" alt="Logo">',
+    inlineImages: [{ content: PNG, contentId: 'sig-1@nessie', contentType: 'image/png', filename: 'logo.png' }],
+    messageId: 'inline-1@acme.test', subject: 'Hi', text: 'Hi', to: ['petra@example.com'],
+  })
+  assert.match(mime, /^Content-Type: multipart\/related; type="multipart\/alternative"; boundary="/m)
+  assert.match(mime, /Content-ID: <sig-1@nessie>/)
+  assert.doesNotMatch(mime, /data:image/)
+  const parsed = await parseInboundEmail(mime)
+  assert.equal(parsed.textBody, 'Hi')
+  assert.match(parsed.htmlBody ?? '', /<p>Hi<\/p>/)
+  assert.equal(parsed.attachments.length, 1)
+  assert.equal(parsed.attachments[0]?.contentId, 'sig-1@nessie')
+  assert.equal(parsed.attachments[0]?.inline, true)
+  assert.equal(parsed.attachments[0]?.contentType, 'image/png')
+  assert.deepEqual(parsed.attachments[0]?.content, PNG)
+})
+
+test('with ordinary files, mixed holds related, which holds the alternative and the pictures', async () => {
+  const mime = buildOutboundMime({
+    attachments: [{ content: Buffer.from('a,b\n'), contentType: 'text/csv', filename: 'numbers.csv' }],
+    fromAddress: 'hello@acme.test',
+    html: '<p>See the file.</p><img src="cid:sig-1@nessie">',
+    inlineImages: [{ content: PNG, contentId: 'sig-1@nessie', contentType: 'image/png', filename: 'logo.png' }],
+    messageId: 'inline-2@acme.test', subject: 'Numbers', text: 'See the file.', to: ['petra@example.com'],
+  })
+  assert.match(mime, /^Content-Type: multipart\/mixed; boundary="/m)
+  const mixed = mime.indexOf('multipart/mixed')
+  const related = mime.indexOf('Content-Type: multipart/related')
+  const alternative = mime.indexOf('Content-Type: multipart/alternative')
+  const picture = mime.indexOf('Content-ID: <sig-1@nessie>')
+  const file = mime.indexOf('Content-Disposition: attachment')
+  assert.ok(mixed < related && related < alternative && alternative < picture && picture < file)
+  const parsed = await parseInboundEmail(mime)
+  assert.equal(parsed.textBody, 'See the file.')
+  assert.deepEqual(parsed.attachments.map((part) => [part.filename, part.inline, part.contentId]),
+    [['logo.png', true, 'sig-1@nessie'], ['numbers.csv', false, null]])
+})
+
+test('inline pictures need an HTML part and a well-formed Content-ID', () => {
+  const base = { fromAddress: 'hello@acme.test', messageId: 'inline-3@acme.test', subject: 'Hi', text: 'Hi',
+    to: ['petra@example.com'] }
+  const image = { content: PNG, contentId: 'sig-1@nessie', contentType: 'image/png', filename: 'logo.png' }
+  assert.throws(() => buildOutboundMime({ ...base, inlineImages: [image] }), /HTML part/)
+  assert.throws(() => buildOutboundMime({ ...base, html: '<p>Hi</p>',
+    inlineImages: [{ ...image, contentId: 'sig>\r\nBcc: x@evil.test' }] }), /Content-ID|line break/)
+})
+
 test('an unsubscribe address that is not a web address is refused', () => {
   const base = { fromAddress: 'hello@acme.test', messageId: 'nl-3@acme.test', subject: 'Hi', text: 'Hi', to: ['a@example.com'] }
   assert.throws(() => buildOutboundMime({ ...base, listUnsubscribe: { url: 'javascript:alert(1)' } }), /http\(s\)/)

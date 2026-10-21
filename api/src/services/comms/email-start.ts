@@ -25,6 +25,6 @@ export const startHumanEmailConversation = async (deps: {
   return startCommsMailboxConversation(deps.prisma, { ...input, files,
     organizationId: actor.tenant.organizationId, author: { kind: 'person', userId: actor.actor.actorId },
     authorize: () => maySendFromCommsEndpoint(deps.prisma, actor, endpoint),
-  }, { encryptionSecret: deps.encryptionSecret, threadTokenSecret: deps.threadTokenSecret,
+  }, { encryptionSecret: deps.encryptionSecret, files: deps.fileService, threadTokenSecret: deps.threadTokenSecret,
     sendMailbox: deps.sendMailbox })
 }
