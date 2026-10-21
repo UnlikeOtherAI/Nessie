@@ -2,7 +2,7 @@ import type { FastifyInstance, FastifyReply } from 'fastify'
 import { z } from 'zod'
 import { canAccessAttachment } from '@nessie/dashboard'
 import { selectedTeamIdOf } from '@nessie/db'
-import { recordStorageTransferUsage } from '@nessie/runtime'
+import { attributionFromActorContext, recordStorageTransferUsage } from '@nessie/runtime'
 import {
   CreateSignatureFieldBodySchema,
   isAdminActor,
@@ -20,10 +20,14 @@ import {
   deleteSignatureField,
   EmailSignatureError,
   isSignatureImageMime,
+  publishSignaturePublicImages,
   readSignatureOverview,
+  readSignaturePublicKeys,
   readSignatureValues,
   saveSignatureTemplate,
+  SignaturePublicImageError,
   signatureTemplateAttachmentIds,
+  unpublishStaleSignaturePublicImages,
   updateSignatureField,
   writeSignatureValues,
 } from '@nessie/team-admin'
@@ -36,7 +40,8 @@ import type { RouteDeps } from './types.js'
  * member reads the template and fields, an organisation owner or admin edits
  * them, and a person fills their own values — or an owner/admin anyone's.
  * Pictures the saved template shows are served without a session, so a
- * recipient's mail app can load them.
+ * recipient's mail app can load them — from the API mirror below, and, when
+ * `storage.publicAssetUrl` is set, from their public copies in the store.
  */
 
 const IdParams = z.object({ fieldId: z.string().uuid() }).strict()
@@ -110,8 +115,31 @@ export const registerEmailSignatureRoutes = (app: FastifyInstance, deps: RouteDe
         'A picture in the signature is not an image you can share. Upload it again.', undefined, { unavailable })
       return reply
     }
-    return createApiResponse(SignatureTemplateSchema.parse(await saveSignatureTemplate(prisma, writer(actor),
-      { bodyMarkdown: body.bodyMarkdown, publishedAttachmentIds: ids })))
+    const organizationId = actor.tenant.organizationId
+    const attribution = attributionFromActorContext(actor)
+    const previousKeys = await readSignaturePublicKeys(prisma, organizationId)
+    // Public copies are made before the save, so a saved template never links
+    // a copy that is not there; a copy that fails refuses the save.
+    let publicKeys: Map<string, string> | undefined
+    if (deps.config.storage.publicAssetUrl && ids.length) {
+      try {
+        publicKeys = await publishSignaturePublicImages(fileService, { organizationId, attribution, previousKeys,
+          attachments: ids.map((id) => ({ id, mime: attachments.find((row) => row.id === id)!.mime })) })
+      } catch (error) {
+        if (!(error instanceof SignaturePublicImageError)) throw error
+        request.log.error({ err: error, attachmentIds: error.attachmentIds }, '[email-signature] publish failed')
+        sendApiError(reply, error.quotaExceeded ? 507 : 502, 'SIGNATURE_IMAGE_PUBLISH_FAILED',
+          'A picture in the signature could not be published. Try saving again.', undefined,
+          { unavailable: error.attachmentIds })
+        return reply
+      }
+    }
+    const saved = await saveSignatureTemplate(prisma, writer(actor),
+      { bodyMarkdown: body.bodyMarkdown, publishedAttachmentIds: ids, publicKeys })
+    await unpublishStaleSignaturePublicImages(prisma, fileService, { organizationId, attribution, previousKeys,
+      onError: (publicKey, error) => request.log.error({ err: error, publicKey },
+        '[email-signature] unpublish failed') })
+    return createApiResponse(SignatureTemplateSchema.parse(saved))
   })
 
   app.post('/api/email-signature/fields', async (request, reply) => {
