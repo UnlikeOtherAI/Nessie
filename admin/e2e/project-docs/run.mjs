@@ -156,6 +156,11 @@ try {
       await page.screenshot({ path: resolve(output, `new-menu-before-${view}-${width}.png`) })
       await click('New', 'button')
       await page.getByRole('menuitem', { name: 'Document', exact: true }).waitFor()
+      await page.waitForFunction(async () => {
+        const snapshot = await window.__projectDocsFixture.pageTools.inspect()
+        return snapshot.status === 'observed' && snapshot.value.controls.some(control =>
+          control.role === 'menuitem' && control.name === 'Folder' && control.operations?.includes('click'))
+      }, { timeout: 5000 })
       assert.equal(await page.getByRole('menuitem', { name: 'Space…', exact: true }).count(), 0)
       const newMenu = await inspect()
       await checked(newMenu, `${view}/${width}/new-menu-open`)
