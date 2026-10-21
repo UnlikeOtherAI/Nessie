@@ -118,6 +118,7 @@ const makeApp = (role: 'member' | 'owner' | 'admin') => {
       findFirst: async () => null,
     },
     organizationMember: {
+      count: async () => 1,
       findUnique: async () => ({ role, deactivatedAt: null }),
       findFirst: async ({ where }: { where: { organizationId: string; userId: string } }) =>
         where.organizationId === organizationId && where.userId === userId
