@@ -135,7 +135,8 @@ test('a saved verified caller is admitted without another six-digit prompt', asy
       }] }) },
       phoneCall: { findUnique: async () => null,
         create: async ({ data }: { data: Record<string, unknown> }) => ({
-          id: callId, ...data, proofState: 'unstarted', callerSubject: null, endedAt: null,
+          id: callId, ...data, proofState: 'unstarted', callerSubject: null,
+          callerTokenVersion: null, endedAt: null,
         }) },
     }) }
   const sms = { publicInboundUrl: 'https://api.example.test/api/comms/webhooks/sms/inbound',
