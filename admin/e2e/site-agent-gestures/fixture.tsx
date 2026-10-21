@@ -16,7 +16,8 @@ import { PickerOwners } from './PickerOwners'
 let beforeAction: (() => Promise<void>) | undefined
 let preparing = false
 let release: (() => void) | undefined
-const tools = createPageTools({ document, epoch: () => 'gesture-fixture', roots: () => siteAgentHostRoots(document),
+let pageEpoch = crypto.randomUUID()
+const tools = createPageTools({ document, epoch: () => pageEpoch, roots: () => siteAgentHostRoots(document),
   back: () => undefined, showHelp: () => false, beforeAction: () => beforeAction?.() ?? Promise.resolve() })
 const Fixture = () => {
   const [selection, dispatch] = useReducer(finderSelectionReducer, undefined, () => emptyFinderSelection('folder'))
@@ -84,6 +85,8 @@ const Fixture = () => {
     <button onClick={() => undefined}>Primary only</button>
     {unstable && <button data-nessie-site-agent-gestures="double" onClick={() => setUnstable(false)}
       onDoubleClick={() => setInfo('UNSAFE_DOUBLE_SENTINEL')}>Changing gesture owner</button>}
+    <button data-nessie-site-agent-gestures="double" onClick={() => { pageEpoch = crypto.randomUUID() }}
+      onDoubleClick={() => setInfo('UNSAFE_DOUBLE_SENTINEL')}>Retiring gesture page</button>
     <PickerOwners />
     <ContextMenu anchor={menu.anchor} items={items} label="Document actions" onClose={menu.close}
       returnFocusRef={returnFocusRef} />

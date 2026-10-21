@@ -40,11 +40,13 @@ export const executeSiteCommand = async (
   document: Document,
   command: SiteAgentCommand,
   signal?: AbortSignal,
+  current: () => boolean = () => true,
 ): Promise<SiteAgentResult> => {
   if (command.kind === 'inspect') {
     return { status: 'observed', value: await observer.inspect(command.limit, signal) }
   }
   if (signal?.aborted) return { status: 'failed', error: 'cancelled' }
+  if (!current()) return { status: 'failed', error: 'stale_page' }
   if (command.kind === 'click') {
     const element = observer.resolve(command.ref)
     if (!element || !(element instanceof HTMLElement)) return { status: 'failed', error: 'stale_target' }
@@ -63,7 +65,7 @@ export const executeSiteCommand = async (
       if (gesture === 'primary' && !Object.values(command.modifiers ?? {}).some(Boolean)) {
         if (element instanceof HTMLInputElement || element instanceof HTMLTextAreaElement) {
           element.focus({ preventScroll: true })
-          if (signal?.aborted || prepareSiteAgentTarget(element, document)) {
+          if (signal?.aborted || !current() || prepareSiteAgentTarget(element, document)) {
             return { status: 'failed', error: 'stale_target' }
           }
         }
@@ -80,8 +82,12 @@ export const executeSiteCommand = async (
           shiftKey: command.modifiers?.shift === true, ctrlKey: command.modifiers?.control === true,
           metaKey: command.modifiers?.meta === true,
         }))
+        const pointAvailable = () => {
+          const top = document.elementFromPoint(point.x, point.y)
+          return Boolean(top && (top === element || element.contains(top)))
+        }
         element.focus({ preventScroll: true })
-        if (signal?.aborted || prepareSiteAgentTarget(element, document)) {
+        if (signal?.aborted || !current() || prepareSiteAgentTarget(element, document) || !pointAvailable()) {
           return { status: 'failed', error: 'stale_target' }
         }
         if (gesture === 'context') dispatch('contextmenu', 0)
@@ -89,13 +95,15 @@ export const executeSiteCommand = async (
           dispatch('click', 1)
           if (gesture === 'double') {
             await Promise.resolve()
-            if (signal?.aborted || !observer.contains(element) || prepareSiteAgentTarget(element, document)
+            if (signal?.aborted || !current() || !observer.contains(element) || prepareSiteAgentTarget(element, document)
+              || !pointAvailable()
               || !siteAgentControlGestures(element).includes('double')) {
               return { status: 'outcome_unknown', error: 'target_changed_during_gesture' }
             }
             dispatch('click', 2)
             await Promise.resolve()
-            if (signal?.aborted || !observer.contains(element) || prepareSiteAgentTarget(element, document)) {
+            if (signal?.aborted || !current() || !observer.contains(element)
+              || prepareSiteAgentTarget(element, document) || !pointAvailable()) {
               return { status: 'outcome_unknown', error: 'target_changed_during_gesture' }
             }
             dispatch('dblclick', 2)

@@ -16,6 +16,8 @@ handles context activation adds `data-nessie-site-agent-context-only`.
 
 Double activation dispatches click counts one and two, then `dblclick`, checking
 the current document root, visibility, occlusion and cancellation between steps.
+A page-epoch change or a different owner under the original click point also
+stops the remaining gesture steps even when the original element stays mounted.
 A target replaced or covered after the first click stops with `outcome_unknown`.
 Context activation dispatches `contextmenu` at an observed visible target point;
 a background cannot target a nested row's menu. Declared support is part of the
