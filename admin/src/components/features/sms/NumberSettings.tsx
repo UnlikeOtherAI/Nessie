@@ -76,7 +76,6 @@ export const NumberSettings = ({ number }: { number: SmsNumber }) => {
         disabled={!number.canManage || busy || number.voiceCapable === false || voiceService.isPending}
         onChange={(allowed) => voiceService.mutate({ path: 'numbers/' + number.id + '/voice-service',
           body: { allowed, revision: number.revision } })} />
-      <p className="text-sm text-[color:var(--tx2)]">{t('callChargesExplanation')}</p>
       <SmsError error={voiceService.error ? smsErrorMessage(voiceService.error) : undefined} />
     </Section>
     <Section title={t('internationalSms')}><p><Trans ns="sms" i18nKey="internationalSupport"

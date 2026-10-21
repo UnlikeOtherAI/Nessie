@@ -25,7 +25,6 @@
   },
   "telephone": {
     "title": "Telefonní číslo",
-    "description": "Přidejte osobní číslo a zvolte, zda ho mohou vidět kolegové v tomto týmu.",
     "number": "Číslo",
     "verified": "Ověřeno",
     "pending": "Čeká na ověření",
@@ -34,15 +33,15 @@
     "add": "Přidat číslo",
     "save": "Uložit číslo",
     "colleagueVisibility": "Viditelné pro kolegy",
-    "colleagueVisibilityHint": "Po zapnutí uvidí vaše ověřené číslo jen kolegové v tomto týmu.",
+    "colleagueVisibilityHint": "Po ověření se zobrazí jen tomuto týmu.",
     "verification": "Ověření",
     "verifyButton": "Ověřit moje číslo",
-    "noSender": "Ověření je dostupné, až bude mít tým registrované číslo pro SMS ve stejné zemi.",
+    "noSender": "K ověření je potřeba týmové číslo pro SMS ve stejné zemi.",
     "code": "Šestimístný kód",
-    "codeHint": "Zadejte kód zaslaný na vaše číslo SMS zprávou.",
     "confirm": "Potvrdit kód",
     "loadFailed": "Telefonní číslo se nepodařilo načíst.",
-    "actionFailed": "Akci se nepodařilo dokončit. Zkontrolujte číslo a zkuste to znovu."
+    "actionFailed": "Změnu se nepodařilo uložit. Zkuste to znovu.",
+    "codeRejected": "Kód se nepodařilo ověřit. Zkontrolujte ho nebo si vyžádejte nový."
   },
   "avatar": {
     "saveFailed": "Fotku se nepodařilo uložit",

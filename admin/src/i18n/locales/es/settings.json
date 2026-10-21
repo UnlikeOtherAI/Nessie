@@ -25,7 +25,6 @@
   },
   "telephone": {
     "title": "Número de teléfono",
-    "description": "Añade un número personal y elige si tus compañeros de este equipo pueden verlo.",
     "number": "Número",
     "verified": "Verificado",
     "pending": "Verificación pendiente",
@@ -34,15 +33,15 @@
     "add": "Añadir número",
     "save": "Guardar número",
     "colleagueVisibility": "Visible para compañeros",
-    "colleagueVisibilityHint": "Solo los compañeros de este equipo podrán ver tu número verificado si activas esta opción.",
+    "colleagueVisibilityHint": "Solo se muestra a este equipo tras la verificación.",
     "verification": "Verificación",
     "verifyButton": "Verificar mi número",
-    "noSender": "La verificación estará disponible cuando este equipo tenga un número registrado para SMS en el mismo país.",
+    "noSender": "Para verificarlo, el equipo necesita un número de SMS del mismo país.",
     "code": "Código de seis dígitos",
-    "codeHint": "Introduce el código enviado por SMS a tu número.",
     "confirm": "Confirmar código",
     "loadFailed": "No se pudo cargar tu número de teléfono.",
-    "actionFailed": "No se pudo completar la acción. Comprueba el número e inténtalo de nuevo."
+    "actionFailed": "No se pudo guardar el cambio. Inténtalo de nuevo.",
+    "codeRejected": "No se pudo verificar el código. Revísalo o solicita uno nuevo."
   },
   "avatar": {
     "saveFailed": "No se pudo guardar la foto",

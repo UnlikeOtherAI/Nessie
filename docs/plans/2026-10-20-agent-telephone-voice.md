@@ -60,8 +60,8 @@ voice tests passed on Maxis. The personal profile's mock browser journey is
 Maxis, including same-country sender gating, code entry, the verified badge and
 colleague visibility after reload. The selected-team voice-agent assignment,
 independent SMS destination and organisation-owned Allow calls switch passed
-the focused `--voice-destination-only` browser journey, including the separate
-telephone, Ledger-token and speech-service charge explanation. The mock number
+the focused `--voice-destination-only` browser journey, including the concise
+note that enabling is free while calls cost extra. The mock number
 setup journey also passed. The People view and live UOA profile relay require
 separate verification. The UOA companion contract merged in
 [UnlikeOtherAuthenticator PR #118](https://github.com/UnlikeOtherAI/UnlikeOtherAuthenticator/pull/118)
