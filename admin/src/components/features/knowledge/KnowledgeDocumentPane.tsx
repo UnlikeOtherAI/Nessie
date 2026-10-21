@@ -26,6 +26,10 @@ type KnowledgeDocumentPaneProps = {
   bodyQuery: { isError: boolean; isLoading: boolean; refetch: () => unknown }
   breadcrumbPages: KnowledgePageRecord[]
   canWrite: boolean
+  /** This pane owns the route's screen header rather than an embedded panel. */
+  screen?: boolean
+  /** A standalone document window has no parent screen to navigate to. */
+  hideNavigation?: boolean
   // The on-demand full body, once it has arrived.
   fullPage?: KnowledgePageRecord
   onBack?: () => void
@@ -40,9 +44,11 @@ export const KnowledgeDocumentPane = ({
   bodyQuery,
   breadcrumbPages,
   canWrite,
+  hideNavigation = false,
   fullPage,
   onBack,
   page,
+  screen = false,
   selectedSpaceId,
   spaceName,
 }: KnowledgeDocumentPaneProps) => {
@@ -79,11 +85,18 @@ export const KnowledgeDocumentPane = ({
             </div>
           }
         >
-          <SpreadsheetPane canWrite={canWrite} onBack={onBack} page={page} />
+          <SpreadsheetPane
+            canWrite={canWrite}
+            hideNavigation={hideNavigation}
+            onBack={onBack}
+            page={page}
+            screen={screen}
+          />
         </Suspense>
       ) : page.kind === 'file' ? (
         <FileNodeViewer
           canWrite={canWrite}
+          hideNavigation={hideNavigation}
           onBack={onBack}
           onOpenAsSpreadsheet={() =>
             convertToSpreadsheet.mutate(page.id, {
@@ -103,6 +116,7 @@ export const KnowledgeDocumentPane = ({
           })}
           onUploadVersion={() => setVersionDialogOpen(true)}
           page={page}
+          screen={screen}
         />
       ) : (
         <PagePreview
@@ -110,6 +124,7 @@ export const KnowledgeDocumentPane = ({
           bodyQuery={bodyQuery}
           breadcrumbPages={breadcrumbPages}
           canWrite={canWrite}
+          hideNavigation={hideNavigation}
           onBack={onBack}
           onArchive={() => archivePage(page.id)}
           onBrowseRoot={() => browseTo([])}
@@ -121,6 +136,7 @@ export const KnowledgeDocumentPane = ({
           }}
           onPublish={() => { if (reviewedVersion) publishPage(page.id, reviewedVersion.id) }}
           page={fullPage ?? page}
+          screen={screen}
           projectBodySharingAvailable={isProjectPublishedBodySharingHome(fullPage ?? page, selectedSpace)}
           publishPending={publishPending || bodyQuery.isLoading || bodyQuery.isError
             || typeof reviewedVersion?.body !== 'string'}

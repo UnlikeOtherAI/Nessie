@@ -22,8 +22,10 @@ type KnowledgePaneProps = {
    */
   below?: ReactNode
   footer?: ReactNode
-  /** A standalone product Documents route owns its screen header and route Back. */
+  /** A standalone Documents route owns its screen-role header. */
   screen?: boolean
+  /** Standalone document windows have no section menu or route Back doorway. */
+  hideNavigation?: boolean
   children: ReactNode
   onBack?: () => void
   title: string
@@ -38,7 +40,8 @@ type KnowledgePaneProps = {
 // Android render the same action in this header. The route header underneath
 // the stage is retained off-screen and cannot be the visible doorway.
 export const KnowledgePane = ({
-  actions, below, bottomActionLabel, bottomActions, children, footer, leading, onBack,
+  actions, below, bottomActionLabel, bottomActions, children, footer, hideNavigation = false,
+  leading, onBack,
   screen = false, title, titleAside,
 }: KnowledgePaneProps) => {
   const navigate = useOpenRoute()
@@ -54,9 +57,12 @@ export const KnowledgePane = ({
   const { back, isStage } = useScreenBarLayer()
   return (
     <div className="relative flex h-full flex-col bg-[color:var(--main)]">
-      <ScreenHeader role={screen ? 'screen' : 'panel'} active={screen || isStage} actions={actions} below={below}
-        leading={leading} flowOwnsBack={!screen}
-        onBack={screen ? onBack ?? (() => void navigate('/knowledge-base')) : back?.onBack ?? onBack}
+      <ScreenHeader role={screen ? 'screen' : 'panel'} active={screen || isStage}
+        actions={actions} below={below}
+        hideNavigation={hideNavigation} leading={leading} flowOwnsBack={!screen}
+        onBack={hideNavigation ? onBack : screen
+          ? onBack ?? (() => void navigate('/knowledge-base'))
+          : back?.onBack ?? onBack}
         backLabel={screen ? undefined : back?.label}
         title={title} titleAside={titleAside} />
       <div className={bottomActions?.length ? 'admin-page-body min-h-0 flex-1 overflow-y-auto pb-24' : 'admin-page-body min-h-0 flex-1 overflow-y-auto'}>{children}</div>
