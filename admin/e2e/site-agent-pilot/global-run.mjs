@@ -217,6 +217,27 @@ try {
     assert.ok(screenshotUrl?.startsWith('data:image/jpeg;base64,'))
     await writeFile(resolve(directory, `global-capture-${width}.jpg`),
       Buffer.from(screenshotUrl.slice('data:image/jpeg;base64,'.length), 'base64'))
+    await page.screenshot({ path: resolve(directory, `global-screenshot-preview-${width}.png`),
+      animations: 'disabled' })
+    const decorativeHelpIcon = page.getByRole('button', { name: 'Help and chat', exact: true })
+      .locator('svg[data-icon="circleHelp"][aria-hidden="true"]')
+    const iconBounds = await decorativeHelpIcon.boundingBox()
+    assert.ok(iconBounds, 'the known decorative Help icon is visible on the underlying page')
+    const iconInk = await frame.evaluate(async ({ src, bounds }) => {
+      const image = new Image(); image.src = src; await image.decode()
+      const canvas = document.createElement('canvas'); canvas.width = image.width; canvas.height = image.height
+      const context = canvas.getContext('2d'); context.drawImage(image, 0, 0)
+      const left = Math.max(0, Math.floor(bounds.x)); const top = Math.max(0, Math.floor(bounds.y))
+      const right = Math.min(image.width, Math.ceil(bounds.x + bounds.width))
+      const bottom = Math.min(image.height, Math.ceil(bounds.y + bounds.height))
+      const pixels = context.getImageData(left, top, right - left, bottom - top).data
+      let darkPixels = 0
+      for (let index = 0; index < pixels.length; index += 4) {
+        if (pixels[index] < 120 && pixels[index + 1] < 120 && pixels[index + 2] < 120) darkPixels += 1
+      }
+      return darkPixels
+    }, { src: screenshotUrl, bounds: iconBounds })
+    assert.ok(iconInk > 5, 'the returned JPEG includes the visible decorative Help icon pixels')
     await frame.getByRole('button', { name: 'Save procedure', exact: true }).click()
     await frame.getByText('Procedure saved.', { exact: true }).waitFor()
     const screenshotReview = saves.at(-1)

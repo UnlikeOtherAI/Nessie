@@ -81,7 +81,9 @@ through the tool result. It
 produces a bounded DOM-rendered JPEG of the active visible root, excluding
 private controls and the assistant overlay. Ordinary visible form values remain
 visible in the screenshot; password, one-time-code, payment-card, username and
-passkey controls are excluded. The browser refuses unsupported pseudo-content
+passkey controls are excluded. Static decorative SVG marks remain visible as
+painted pixels when marked `aria-hidden`; other aria-hidden content stays
+excluded. The browser refuses unsupported pseudo-content
 and cross-origin visual resources instead of silently omitting them. The browser bridge carries the
 ephemeral image to the chat preview; the server receives capture dimensions
 only, so the assistant must not claim to have visually inspected it. The

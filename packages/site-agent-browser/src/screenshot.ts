@@ -6,6 +6,11 @@ export const SITE_AGENT_SCREENSHOT_MAX_HEIGHT = 900
 const MAX_CAPTURE_NODES = 20_000
 const MAX_CAPTURE_TEXT = 500_000
 const MAX_SVG_BYTES = 4 * 1024 * 1024
+const SCREENSHOT_PRIVATE = [
+  '[data-nessie-private]', '[data-nessie-site-agent-ignore]', '[hidden]', '[inert]', '[contenteditable]',
+].join(',')
+const STATIC_SVG_TAGS = new Set(['svg', 'g', 'path', 'rect', 'circle', 'ellipse', 'line', 'polyline',
+  'polygon', 'text', 'tspan', 'title', 'defs', 'use', 'clippath', 'mask', 'lineargradient', 'radialgradient', 'stop'])
 
 export type SiteAgentScreenshot = {
   mime: 'image/jpeg'
@@ -27,8 +32,34 @@ const hasExternalResource = (value: string): boolean => {
 
 const isScreenshotCredential = (element: Element): boolean => {
   const tokens = (element.getAttribute('autocomplete') ?? '').toLowerCase().split(/\s+/)
-  return tokens.some((token) => ['username', 'webauthn', 'current-password', 'new-password', 'one-time-code'].includes(token)
-    || token.startsWith('cc-'))
+  const privateAutocomplete = ['username', 'webauthn', 'current-password', 'new-password', 'one-time-code']
+  return tokens.some((token) => privateAutocomplete.includes(token) || token.startsWith('cc-'))
+}
+
+const isDecorativeSvg = (element: Element): boolean => {
+  const svg = element.closest('svg[aria-hidden="true"]')
+  if (!svg || element.closest('[aria-hidden="true"]') !== svg || element.closest(SCREENSHOT_PRIVATE)) return false
+  for (let current: Element | null = element; current && current !== svg; current = current.parentElement) {
+    if (!STATIC_SVG_TAGS.has(current.localName.toLowerCase())) return false
+  }
+  if ([svg, ...svg.querySelectorAll('*')].some((node) => ['animate', 'animatetransform', 'animatemotion', 'set',
+    'foreignobject'].includes(node.localName.toLowerCase()))) return false
+  const window = element.ownerDocument.defaultView
+  return Boolean(window && [svg, ...svg.querySelectorAll('*')]
+    .every((node) => window.getComputedStyle(node).animationName === 'none'))
+}
+
+const isScreenshotVisible = (element: Element): boolean => {
+  const decorativeSvg = isDecorativeSvg(element)
+  if (element.matches(SCREENSHOT_PRIVATE) || element.closest(SCREENSHOT_PRIVATE)) return false
+  if (isSiteAgentPrivate(element) && !decorativeSvg) return false
+  if (element.getClientRects().length === 0) return false
+  for (let current: Element | null = element; current; current = current.parentElement) {
+    const style = element.ownerDocument.defaultView?.getComputedStyle(current)
+    if (style?.visibility === 'hidden' || style?.visibility === 'collapse' || style?.display === 'none'
+      || style?.opacity === '0') return false
+  }
+  return true
 }
 
 const copyRenderedStyle = (source: Element, target: Element, window: Window) => {
@@ -92,7 +123,7 @@ const cloneVisibleRoot = async (root: Element, document: Document, signal?: Abor
     const target = cloneNodes[index]!
     const rect = source.getBoundingClientRect()
     const onScreen = rect.bottom > 0 && rect.top < viewport.height && rect.right > 0 && rect.left < viewport.width
-    if (!source.isConnected || !isSiteAgentVisible(source) || isSiteAgentPrivate(source) || isScreenshotCredential(source)
+    if (!source.isConnected || !isScreenshotVisible(source) || isScreenshotCredential(source)
       || (source !== root && !onScreen)
       || source.matches('script,style,link[rel="stylesheet"],template,[data-nessie-assistant-panel]')) {
       target.remove()
@@ -167,10 +198,11 @@ const cloneVisibleRoot = async (root: Element, document: Document, signal?: Abor
     // ForeignObject must not fetch page URLs again. Image pixels are decoded
     // and inlined above; CSS URL resources fail closed during style inspection.
     for (const attribute of [...target.attributes]) {
+      const safeVectorHref = source.matches('image,use') && ['href', 'xlink:href'].includes(attribute.name)
+        && (attribute.value.startsWith('#') || attribute.value.startsWith('data:'))
+      const inlinedImageSource = source instanceof HTMLImageElement && attribute.name === 'src'
       if (['src', 'srcset', 'sizes', 'href', 'xlink:href', 'poster', 'background'].includes(attribute.name)
-        && !(source instanceof HTMLImageElement && attribute.name === 'src')
-        && !(source.matches('image,use') && ['href', 'xlink:href'].includes(attribute.name)
-          && (attribute.value.startsWith('#') || attribute.value.startsWith('data:')))) target.removeAttribute(attribute.name)
+        && !inlinedImageSource && !safeVectorHref) target.removeAttribute(attribute.name)
     }
     if (index > 0 && index % 128 === 0) await new Promise<void>((resolve) => window.setTimeout(resolve, 0))
   }
