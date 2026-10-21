@@ -8,12 +8,13 @@ import {
 } from 'react'
 import { useTranslation } from 'react-i18next'
 import i18n from '../../i18n/i18n'
-import type { AgentRecord, UserRecord } from '../../lib/api-client'
+import type { AgentRecord } from '../../lib/api-client'
 import {
   buildRecipientOptions,
   recipientKey,
   type Recipient,
   type RecipientOption,
+  type RecipientUser,
 } from '../../lib/channel-compose-recipients'
 import { AgentVisibilityPill } from './AgentVisibilityPill'
 import { UserAvatar } from './UserAvatar'
@@ -22,7 +23,7 @@ import { AgentAvatar } from './AgentAvatar'
 type RecipientBarProps = {
   /** Agents offered by the autocomplete. Already filtered to what may be addressed. */
   agents: AgentRecord[]
-  users: UserRecord[]
+  users: RecipientUser[]
   recipients: Recipient[]
   onChange: (recipients: Recipient[]) => void
   token: string | null
@@ -51,7 +52,7 @@ type RecipientBarProps = {
 
 const nameOf = (
   recipient: Recipient,
-  usersById: Map<string, UserRecord>,
+  usersById: Map<string, RecipientUser>,
   agentsById: Map<string, AgentRecord>,
 ): string =>
   recipient.kind === 'user'
@@ -253,7 +254,8 @@ export const RecipientBar = ({
                   displayName={option.user.displayName}
                   size={24}
                   token={token}
-                  userId={option.user.id}
+                  userId={option.user.uoaSub ? undefined : option.user.id}
+                  uoaSub={option.user.uoaSub}
                 />
               ) : (
                 <AgentAvatar agentId={option.id} size={24} token={token} />

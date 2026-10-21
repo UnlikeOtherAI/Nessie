@@ -1,4 +1,4 @@
-# Calling the Personal Assistant (Gemini Live voice)
+# Calling agents with voice
 
 Authoritative standard, moved verbatim out of
 the former `CLAUDE.md` so it is read when the work touches this area
@@ -7,10 +7,83 @@ summary and points here; **this file is the rule**.
 
 
 The channel header's call button is **one control** whose behaviour follows the
-channel kind: in the `personal_assistant` DM it starts a live voice call with
-the assistant; everywhere else it keeps minting provider-linked meetings
-(below). Structural, never a reading of content, and never a second phone
-glyph. Spec and phasing:
+conversation target: in an agent conversation or agent DM it starts a live
+voice call with that agent; a shared room's General thread keeps its
+provider-linked meeting. The target is an agent and thread pair admitted
+through the selected team's conversation access rules and current binding;
+the client cannot name a different thread after minting. The Personal
+Assistant's existing no-target route remains valid, including native calls.
+Structural, never a reading of content, and never a second phone glyph.
+Web search, transcript compaction, stored files and realtime call-card scopes
+use the admitted agent kind and the channel's actual visibility; none may
+assume a Personal Assistant or private DM after admission.
+The selected team's number detail assigns a voice agent through
+`PhoneVoiceBinding`, keyed to the current `SmsAllocation`. It checks Twilio's
+owned-number voice flag before saving and has its own revision. This selection
+does not change the SMS responder or activate calling by itself; the voice
+webhook, Ledger session and UOA voice admission must be ready first.
+Telephone progress records use `PhoneCall` with its allocation, team and agent
+snapshot, plus sequenced `PhoneCallEvent` receipts. The signed status webhook
+only updates an existing call intent and never routes a call by caller ID or
+creates a customer session from a callback. A later callback sequence cannot
+move a terminal call back to ringing. Signed progress also has to match the
+intent's stored From and To, so a callback for another call leg cannot attach
+its CallSid by changing only the callback query.
+The Twilio Call adapter uses the configured Voice region and its regional API
+key; the IE1 path is `api.dublin.ie1.twilio.com`. It permits fixed callback
+URLs on the configured public API origin, sets finite ring/call limits and
+disables recording. An uncertain create is reconciled by the persisted intent
+and CallSid before any attempt to dial again.
+Enabling calls during number purchase or later in number settings verifies that
+the account permits low-risk dialing in that number's country. It updates
+the one domestic country through Twilio's Dialing Permissions API when needed
+without changing other account permissions,
+then reads the result back. The outbound dispatcher reads that permission again
+before its one-shot Calls.create claim. This account-level setting does not
+authorize an international destination: the per-number country check still
+rejects it, including shared E.164 country codes.
+Run `DATABASE_URL=… pnpm exec turbo run test:voice-provider --filter=@nessie/team-admin`
+for its regional endpoint, callback and uncertain-response contract; this
+gate uses an injected provider and makes no live call.
+`claimOutboundPhoneCall` requires a prepaid UOA reservation, selected-team
+authority, the current voice binding and a Ledger-verified model/voice before
+any Twilio request. It stores one immutable allocation and agent snapshot per
+idempotency key; a reused key with changed arguments or a reused reservation
+cannot create another call. `test:voice-intent` runs its database contract on
+an exclusive migrated `DATABASE_URL`. The caller must still verify the UOA and
+Ledger grants: this claim does not make either external authority available.
+Nessie's UOA Voice billing client sends quote, reservation, claim, receipt and
+release requests using only its `NESSIE_UOA_VOICE_RUNTIME_APP_KEY` machine key.
+Creating a grant uses a live selected-team billing manager and the customer
+lifecycle key. The client validates returned IDs and exact prepaid refusals;
+it is not itself a reservation or permission to place a call.
+Dispatch uses a separate durable `dispatchState` claim. After any uncertain
+Calls.create response it leaves the operation non-retryable; a signed Twilio
+status callback can prove acceptance and attach the CallSid. A duplicate
+dispatcher never issues another Calls.create. Reconciliation is required for
+an intent left claimed after process loss or with no provider CallSid.
+If the signed callback and Calls.create response disagree on CallSid, dispatch
+reports an identity conflict for investigation instead of treating either leg
+as a successful retry target.
+The signed outbound `/api/voice/telephone/answer` webhook checks the account,
+CallSid and immutable caller/destination against the existing paid intent. It
+can prove a previously uncertain dispatch. Until Ledger server media and UOA
+voice settlement are connected, its TwiML states the voice service is
+unavailable and hangs up; it never opens an AI media stream.
+The media lease helper can issue a 90-second nonce only for a paid call with a
+selected agent and model. A repeated signed answer gets the same nonce, while
+the first matching stream start claims it under the call row lock. A verified
+member's call-bound UOA admission must still be live at claim time. The
+`registered_caller_id` assurance comes from the saved verified number and
+Twilio's signed caller ID; it does not claim fresh SMS possession or create a
+browser login. The registered
+`/realtime/twilio/media/` WebSocket route validates Twilio's signature against
+its fixed public WSS URL and refuses connections until a paid model backend is
+installed. Its socket handler serialises frames, claims the call before opening
+the backend, bounds pending input/output and closes on malformed or congested
+media. The signed answer webhook still returns unavailable, so this route does
+not enable any number's VoiceUrl or establish a live AI conversation.
+Spec and phasing:
 [docs/plans/2026-09-02-gemini-voice-calling/overview.md](../plans/2026-09-02-gemini-voice-calling/overview.md).
 
 Browser installation references, usage queues and transcripts belong to their
@@ -113,8 +186,10 @@ focused gate, immutable migration and verification limits.
   because an unknown name fails Gemini's `setup`. The style reaches the typed
   system prompt and `setup.systemInstruction` through one
   `buildSpeakingStyleBlock`, at the same trust tier as the system prompt —
-  it is agent configuration, not conversation. Today's call target is always
-  the `systemManaged` PA, so its own call still uses the deployment voice.
+  it is agent configuration, not conversation. Browser calls use the agent
+  selected by the authorized conversation; the native handoff still calls the
+  Personal Assistant. Provider selection beyond the current Gemini Live
+  broker is tracked in the [telephone voice plan](../plans/2026-10-20-agent-telephone-voice.md).
 - **The call record is one message in the assistant's voice.** A `user`-role
   record would structurally wake the PA (`resolvePersonalAssistantDecisions`
   replies to every human turn in a PA DM) and one message role cannot carry two
@@ -165,6 +240,12 @@ focused gate, immutable migration and verification limits.
   Gemini's `parameters` use its supported Schema fields, so JSON Schema
   `additionalProperties` is removed at this transport boundary
   ([FunctionDeclaration and Schema](https://ai.google.dev/api/generate-content#FunctionDeclaration)).
+- **Claim a model tool call before its effect.** The provider call ID, tool
+  name and recursively canonical argument hash identify one invocation.
+  Catalog transitions and other tool claims serialize on the voice session
+  row. A retry replays a completed result; an unresolved claim reports that
+  its outcome is pending and never executes the effect a second time. This
+  remains true if the original process dies between the effect and receipt.
 - **The post-commit work of a message is one service, not one route's tail.**
   A message row on its own does nothing; `deliverCreatedMessage`
   (`api/src/services/message-delivery.ts`) is what wakes the agent, pushes to
@@ -179,6 +260,21 @@ focused gate, immutable migration and verification limits.
   `Idempotency-Key`, so replay is one message, one run and one accounted call.
 
 The billing screen requests UOA credits protocol 1.4.0 and displays UOA's pending-reconciliation status beside the confirmed balance. That status does not turn client-reported voice counts into paid provider evidence.
+
+Telephone Media Streams wire parsing and G.711/PCM conversion are bounded in
+`api/src/services/voice/telephony/`. Their presence does not enable a number
+or authorize a caller. A signed Twilio admission, one-use call binding, Ledger
+provider session and durable call lifecycle must all precede live routing;
+see [the telephone integration plan](../plans/2026-10-20-agent-telephone-voice.md).
+
+The personal number in Profile is UOA-owned. Nessie relays its pending,
+verified and colleague-visibility state through a subject-bound UOA request.
+The verification code is delivered by a dedicated prepaid SMS operation, with
+no Clients conversation or transcript. A verified caller ID can receive a
+five-minute UOA `registered_caller_id` admission for ordinary Personal
+Assistant conversation and context. That lower-assurance call principal is
+explicit; sensitive actions require stronger proof under their own policy.
+Unknown external callers have no member authority.
 
 Strict Ledger response and exact usage acknowledgements, including retained
 Admin outbox reports, follow [protocol boundary verification](../testing/boundary-protocol-delivery.md).

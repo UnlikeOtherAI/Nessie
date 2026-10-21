@@ -24,7 +24,8 @@ import { BillingRegionChoice } from '../billing/BillingRegionChoice'
 
 // `numbers` is null until the person ticks; the first offered number is ticked for them until then.
 const PurchaseDraft = z.object({ numbers: z.array(z.string()).nullable(), names: z.record(z.string()).default({}),
-  addressId: z.string(), settledOperationIds: z.array(z.string()).default([]),
+  addressId: z.string(),
+  settledOperationIds: z.array(z.string()).default([]),
   // One idempotency key per number, kept while its request is unchanged, so a retry replays rather than buys twice.
   attempts: z.record(z.object({ signature: z.string(), key: z.string().uuid() })).default({}) })
 type Draft = z.infer<typeof PurchaseDraft>
@@ -46,12 +47,13 @@ export const NumberPurchase = ({ application, business, onBack, active = true }:
   // The digits typed, and those the list was read with: typing searches nothing until the search is pressed.
   const [digits, setDigits] = useState('')
   const [searched, setSearched] = useState('')
-  const inventory = useSmsInventory(application.id, application.status === 'approved' && !operationParam.length,
-    searched)
   const recovery = useDraft<Draft>(draftKey('sms-purchase', application.id), {
-    initial: { numbers: null, names: {}, addressId: '', settledOperationIds: [], attempts: {} },
+    initial: { numbers: null, names: {}, addressId: '',
+      settledOperationIds: [], attempts: {} },
     revive: (value) => { const parsed = PurchaseDraft.safeParse(value); return parsed.success ? parsed.data : null },
   })
+  const inventory = useSmsInventory(application.id, application.status === 'approved' && !operationParam.length,
+    searched, true)
   const currentDraft = useRef(recovery.draft)
   currentDraft.current = recovery.draft
   const { numbers, names, addressId, attempts } = recovery.draft
@@ -100,7 +102,8 @@ export const NumberPurchase = ({ application, business, onBack, active = true }:
         : row.country !== application.country)))
   const expired = Boolean(monthly && Date.parse(monthly.expiresAt) <= clock)
   const quoted = monthly && inventory.data?.quotation === 'available'
-  const canChoose = ticked.length > 0 && addressReady
+  const canChoose = ticked.length > 0 && addressReady && !inventory.isFetching
+    && tickedRows.every((row) => row.voice === true)
   useEffect(() => {
     const interval = window.setInterval(() => setClock(Date.now()), 1000)
     return () => window.clearInterval(interval)
@@ -119,7 +122,8 @@ export const NumberPurchase = ({ application, business, onBack, active = true }:
     let failed: Failure | null = null
     for (const row of tickedRows) {
       const body = { number: row.number, name: names[row.number]?.trim() || row.number, description: '',
-        quoteId: monthly.id, addressId: row.addressRequirements !== 'none' ? addressId : null }
+        quoteId: monthly.id, addressId: row.addressRequirements !== 'none' ? addressId : null,
+        allowCalls: false }
       const signature = JSON.stringify(body)
       sent[row.number] = body.name
       const prior = currentDraft.current.attempts[row.number]
