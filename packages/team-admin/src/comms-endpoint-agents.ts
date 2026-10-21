@@ -1,3 +1,4 @@
+import { personalSmsOwnerHome } from './personal-sms-scope.js'
 import { Prisma, type PrismaClient } from '@prisma/client'
 import { buildVisibleAgentWhere } from '@nessie/db'
 import type {
@@ -179,10 +180,17 @@ export const setCommsEndpointAgentAccess = async (
           teamId: true,
         },
       })
-      if (!eligibleAgent(agent, input.organizationId)) {
+      const personalAllocation = endpoint.provider === 'sms' ? await tx.smsAllocation.findFirst({ where: {
+        endpointId: endpoint.id, endedAt: null, personalOwnerSub: { not: null },
+      } }) : null
+      const personalHome = personalAllocation?.personalOwnerSub ? await personalSmsOwnerHome(tx, {
+        organizationId: input.organizationId, teamId: endpoint.teamId, ownerSubject: personalAllocation.personalOwnerSub,
+      }) : null
+      const personalAssistant = personalHome?.agentId === input.agentId
+      if (!personalAssistant && !eligibleAgent(agent, input.organizationId)) {
         throw new CommsEndpointAgentError('AGENT_NOT_ELIGIBLE', 'This agent cannot answer a Clients channel')
       }
-      if ((endpoint.provider === 'sms' || endpoint.provider === 'email' || endpoint.provider === 'web')
+      if (!personalAssistant && (endpoint.provider === 'sms' || endpoint.provider === 'email' || endpoint.provider === 'web')
         && agent?.teamId !== endpoint.teamId) {
         throw new CommsEndpointAgentError('AGENT_NOT_ELIGIBLE', 'This agent cannot answer a Clients channel')
       }
@@ -200,7 +208,7 @@ export const setCommsEndpointAgentAccess = async (
           }
         }
       }
-      const room = await ensureCommsEndpointRoom(tx, endpoint)
+      const room = personalAllocation ? null : await ensureCommsEndpointRoom(tx, endpoint)
       if (input.questionChannelId && (endpoint.provider !== 'email'
         || !(await listCommsQuestionChannels(tx, { organizationId: input.organizationId, teamId: endpoint.teamId,
           agentId: input.agentId, userId: input.actorUserId })).some(row => row.id === input.questionChannelId))) {
@@ -218,7 +226,7 @@ export const setCommsEndpointAgentAccess = async (
         update: { mode: input.mode, grantedByUserId: input.actorUserId,
           questionRevision: { increment: 1 }, ...questionTarget },
       })
-      await bindCommsRoomAgent(tx, { channelId: room.id, agentId: input.agentId })
+      if (room) await bindCommsRoomAgent(tx, { channelId: room.id, agentId: input.agentId })
       await advanceCommsEndpointFences(tx, endpoint.id)
       await recordAccessChange(tx, change)
       return { agentId: input.agentId, mode: input.mode }

@@ -3,7 +3,7 @@ import { randomUUID } from 'node:crypto'
 import { z } from 'zod'
 import {
   resolveSelectedTeamManagement, setCommsEndpointAgentAccess, listCommsEndpointAgentCandidates,
-  SmsDomainError, lockSmsNumber,
+  SmsDomainError, lockSmsNumber, personalSmsOwnerHome,
   retireSmsPrepaidAuthority, createUoaSmsRuntime,
   recoverSmsInboundFinancialReceipt,
   setPhoneVoiceAgent,
@@ -176,8 +176,12 @@ export const registerSmsTeamAgentRoutes = (app: FastifyInstance, context: SmsAdm
       const { actor, allocation, params } = selected
       // Consent is what lets the agent spend the team's prepaid credits. Without UOA's SMS authorities
       // it cannot be recorded, so nothing is written: never an agent made responsible without it.
+      const personalHome = allocation.personalOwnerSub ? await personalSmsOwnerHome(deps.prisma, {
+        organizationId: actor.tenant.organizationId, teamId: params.teamId, ownerSubject: allocation.personalOwnerSub,
+      }) : null
+      const agentId = body.agentId ?? (body.prepaidConsent ? personalHome?.agentId ?? null : null)
       let prepaid: Parameters<typeof setSmsPrepaidConsent>[5] | null = null
-      if (body.agentId && body.prepaidConsent) {
+      if (agentId && body.prepaidConsent) {
         const machine = createUoaSmsRuntime()
         if (!machine) throw new SmsDomainError('PREPAID_UNAVAILABLE', 503)
         prepaid = { machine, billing: createUoaSmsBilling(await createUoaBillingClient(deps.prisma, actor),
@@ -202,7 +206,7 @@ export const registerSmsTeamAgentRoutes = (app: FastifyInstance, context: SmsAdm
       }
       await setCommsEndpointAgentAccess(deps.prisma, {
         organizationId: actor.tenant.organizationId, endpointId: allocation.endpointId,
-        agentId: body.agentId ?? actor.actor.actorId, mode: body.agentId ? body.mode : null,
+        agentId: agentId ?? actor.actor.actorId, mode: agentId ? body.mode : null,
         actorUserId: actor.actor.actorId, authorize, replaceResponder: true,
         beforeEndpointLock: async (tx) => { await lockSmsNumber(tx, params.id) },
       })
