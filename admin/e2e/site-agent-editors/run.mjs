@@ -93,6 +93,8 @@ try {
     })
     const structuredBody = await page.getByLabel('Document state', { exact: true }).inputValue()
     assert.ok(!structuredBody.includes('<script>'), 'Markdown input stays in the editor schema, never raw HTML')
+    const editorCodeText = await page.locator('.kb-editor pre > code').first().textContent()
+    assert.equal(editorCodeText, codeBlockText, 'live Tiptap code node keeps exact Markdown token text')
     const savedCodeText = await page.evaluate((html) => new DOMParser()
       .parseFromString(html, 'text/html').querySelector('pre > code')?.textContent ?? null, structuredBody)
     assert.equal(savedCodeText, codeBlockText, 'fenced code bytes and line breaks survive the shared editor fill')
