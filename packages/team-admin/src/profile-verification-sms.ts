@@ -76,11 +76,12 @@ export const sendProfileVerificationSms = async (input: {
       allocations: { where: { endedAt: null }, include: { endpoint: true } },
       optOuts: { where: { address: input.destination, optedOut: true }, take: 1 },
     } })
+    const activeAllocation = current?.allocations[0]
     return Boolean(current && current.revision === number.revision && current.status === 'active'
       && current.accountSid === number.accountSid && current.serviceSid === number.serviceSid
-      && current.allocations.length === 1 && current.allocations[0]?.id === allocation.id
-      && current.allocations[0].endpoint.status === 'active'
-      && current.allocations[0].endpoint.teamId === input.teamId && current.optOuts.length === 0)
+      && current.allocations.length === 1 && activeAllocation && activeAllocation.id === allocation.id
+      && activeAllocation.endpoint.status === 'active'
+      && activeAllocation.endpoint.teamId === input.teamId && current.optOuts.length === 0)
   })
   if (!admitted) {
     await prisma.smsOperation.update({ where: { organizationId_key: {

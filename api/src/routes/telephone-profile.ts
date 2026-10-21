@@ -68,6 +68,11 @@ export const registerTelephoneProfileRoutes = (
     if (!actor) return reply
     const body = parseInput(CodeBody, request.body, reply)
     if (!body) return reply
+    if (!await guardAuthRequest(deps.rateLimiter,
+      rateLimitFor(deps.config, 'telephoneVerificationIp'), request, reply, {
+        account: rateLimitFor(deps.config, 'telephoneVerificationAccount'),
+        accountIdentity: actor.actor.actorId, auditContext: actor,
+      })) return reply
     reply.header('cache-control', 'private, no-store')
     try { return createApiResponse(await changeTelephoneProfile(deps.prisma, actor,
       { action: 'verify', ...body })) }

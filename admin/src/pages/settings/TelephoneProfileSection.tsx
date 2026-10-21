@@ -33,7 +33,8 @@ export const TelephoneProfileSection = () => {
   const refresh = () => cache.invalidateQueries({ queryKey: key })
   const save = useMutation({ mutationFn: async (value: string) => {
     Profile.parse(await api.post(path, { number: value }))
-    return query.data?.canVerify ? Challenge.parse(await api.post(path + '/start', { number: value })) : null
+    const current = Read.parse(await api.get(path))
+    return current.canVerify ? Challenge.parse(await api.post(path + '/start', { number: value })) : null
   }, onSuccess: (challenge) => {
     setNumber('')
     setCode('')

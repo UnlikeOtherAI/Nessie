@@ -30,6 +30,10 @@ dispatch sends the UOA-issued six-digit code without creating a Clients message
 or persisting its text. The profile displays the verified badge, private/team
 visibility switch and code entry. These changes have not been exercised against
 the deployed UOA contract or a live Twilio sender; they do not yet admit calls.
+Nessie's telephone service client signs UOA lookup and per-call proof requests
+with a call-scoped assertion containing a number digest and no user principal.
+It strictly parses routing and proof responses. No incoming Twilio webhook
+invokes it yet; a verified routing match alone grants no private access.
 An internal outbound intent claim now requires a reservation reference,
 verified model snapshot, live team voice binding and matching provider account;
 its idempotency key and reservation are unique before any Twilio effect. No

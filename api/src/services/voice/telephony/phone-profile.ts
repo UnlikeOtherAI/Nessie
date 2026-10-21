@@ -29,8 +29,12 @@ export const readTelephoneProfile = async (prisma: PrismaClient, sms: CommsSmsRu
   actor: AuthorizedActionContext) => {
   const client = await createUoaBillingClient(prisma, actor)
   const phone = await uoaTelephoneProfile(client).read()
+  const candidate = phone.phone?.pendingNumber ?? phone.phone?.number
+  const country = candidate && sms
+    ? await smsDestinationCountry(sms.provider, candidate).catch(() => null) : null
+  if (!country) return { ...phone, canVerify: false }
   const senders = await activeSenders(prisma, sms, actor.tenant.organizationId,
-    actor.tenant.teamId ?? actor.actionContext.teamId ?? '')
+    actor.tenant.teamId ?? actor.actionContext.teamId ?? '', country)
   return { ...phone, canVerify: senders.length > 0 }
 }
 
