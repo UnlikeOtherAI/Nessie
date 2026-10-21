@@ -92,3 +92,37 @@ test('owner review can finish after hangup only while exact guest, owner, team a
     admission: async () => ({ ...await admission(), tokenVersion: 3 }), ownerAccess,
   }), null)
 })
+
+test('booking retries preserve original source and exact arguments without creating another owner run', async () => {
+  const { requestPersonalGuestBooking } = await import('../src/personal-guest-booking.js')
+  const ownerUserId = '11111111-1111-4111-8111-111111111111'
+  const booking = { title: 'Appointment', start: new Date(Date.now() + 3_600_000).toISOString(),
+    end: new Date(Date.now() + 7_200_000).toISOString() }
+  const origin = { ...binding, kind: 'voice' as const, toolCallId: 'tool' }
+  const saved = { ...binding, toolCallId: 'tool', agentId: 'pa', booking }
+  const db = {
+    organization: { findUnique: async () => ({ externalOrgId: 'org' }) },
+    team: { findFirst: async () => ({ externalOrgId: 'org', externalTeamId: 'team' }) },
+    productAccountLink: { findUnique: async () => ({ status: 'linked', uoaSub: 'owner', uoaTokenVersion: 1 }) },
+    smsOperation: { findUnique: async () => ({ kind: 'personal_voice_booking', input: saved }) },
+    $executeRaw: async (query: TemplateStringsArray) => {
+      assert.match(query.join(''), /pg_advisory_xact_lock/); return 1
+    },
+    $transaction: async (fn: (tx: unknown) => Promise<unknown>) => fn(db),
+  } as unknown as PrismaClient
+  const request = { organizationId: 'org', teamId: 'team', allocationId: 'allocation', numberId: 'number',
+    ownerUserId, agentId: 'pa', responderId: 'agent', grantorUserId: ownerUserId,
+    channelId: 'home', projectId: null, origin, booking, authorize: async () => true }
+  assert.deepEqual(await requestPersonalGuestBooking(db, request), {
+    status: 'awaiting_owner', requestId: personalGuestBookingKey(origin),
+  })
+  await assert.rejects(requestPersonalGuestBooking(db, { ...request,
+    booking: { ...booking, title: 'Changed' } }), { code: 'GUEST_BOOKING_BINDING_CHANGED' })
+  await assert.rejects(requestPersonalGuestBooking(db, { ...request,
+    origin: { ...origin, ownerSubject: 'other' } }), { code: 'GUEST_BOOKING_BINDING_CHANGED' })
+})
+
+test('shared booking preserves existing SMS idempotency keys', () => {
+  assert.equal(personalGuestBookingKey({ kind: 'sms', receiptId: 'receipt', delegateRevision: 'revision' }),
+    '73ec2826-c149-59c8-8199-21589ec614bc')
+})
