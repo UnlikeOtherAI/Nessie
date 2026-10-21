@@ -463,6 +463,9 @@ export const createCommsFixtures = ({ meta: withMeta = false } = {}) => {
     // A team with no lists, on a server that offers a file and nothing else to
     // import from: what every suite sees unless it mocks these itself.
     if (pathname === '/api/comms/contact-lists' && method === 'GET') return json(route, { lists: [] })
+    // Signup forms appear in the shared website-channel sidebar on Clients
+    // routes. This team has not installed a newsletter form on a website.
+    if (pathname === '/api/comms/newsletter/forms' && method === 'GET') return json(route, { forms: [] })
     if (pathname === '/api/comms/import-sources' && method === 'GET') return json(route, {
       mailchimp: { available: false }, linkedin: { available: false },
       hubspot: { state: 'not_connected', account: null }, text: { available: false },
