@@ -17,6 +17,25 @@ const reservation = { reservation_id: 'reservation-1', dispatch_id: dispatchId,
   state: 'reserved', dispatch_token: null, reserved_credits: '0.50',
   consumed_credits: null, call_sid: null, max_duration_seconds: 600,
   claim_expires_at: new Date(Date.now() + 60_000).toISOString() }
+const grant = { id: 'grant-1', number_id: 'number-1', allocation_id: 'allocation-1',
+  delegate_id: 'agent-1', direction: 'outbound', purpose: 'agent_call',
+  max_duration_seconds: 600, max_concurrent_calls: 1, destinations: ['+447700900222'],
+  state: 'active', billing_origin: { subject: 'user-1', token_version: 3,
+    organisation_id: 'org-1', team_id: 'team-1',
+    expires_at: new Date(Date.now() + 30_000).toISOString() } }
+
+test('Voice grant read pins current billing origin without treating it as caller identity', async () => {
+  const read = (value: object) => uoaVoiceBilling({ env: settings,
+    fetchImpl: async () => Response.json(value) }).grantRead({ product: 'nessie', grant_id: grant.id })
+  assert.deepEqual((await read(grant)).billing_origin, grant.billing_origin)
+  await assert.rejects(read({ ...grant, billing_origin: null }),
+    { code: 'UOA_BILLING_RESPONSE_INVALID' })
+  await assert.rejects(read({ ...grant, billing_origin: { ...grant.billing_origin,
+    expires_at: new Date(Date.now() - 1000).toISOString() } }),
+  { code: 'UOA_BILLING_RESPONSE_INVALID' })
+  await assert.rejects(read({ ...grant, state: 'revoked' }),
+    { code: 'UOA_BILLING_RESPONSE_INVALID' })
+})
 
 test('voice runtime uses only the machine key and pins quote and reservation identity', async () => {
   const calls: string[] = []
