@@ -189,6 +189,7 @@
     "modelAndLimits": "Modelo y límites",
     "telephoneTitle": "Voz para llamadas",
     "telephoneModel": "Modelo",
+    "telephoneOpenAi": "OpenAI",
     "telephoneVoice": "Voz",
     "telephoneLoading": "Cargando voz para llamadas…",
     "telephoneUnavailable": "La configuración de voz para llamadas no está disponible.",

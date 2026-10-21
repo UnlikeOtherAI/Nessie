@@ -189,6 +189,7 @@
     "modelAndLimits": "Model a limity",
     "telephoneTitle": "Hlas pro telefonní hovory",
     "telephoneModel": "Model",
+    "telephoneOpenAi": "OpenAI",
     "telephoneVoice": "Hlas",
     "telephoneLoading": "Načítání hlasu pro hovory…",
     "telephoneUnavailable": "Nastavení hlasu pro hovory není dostupné.",

@@ -189,6 +189,7 @@
     "modelAndLimits": "Modell und Grenzen",
     "telephoneTitle": "Telefonstimme",
     "telephoneModel": "Modell",
+    "telephoneOpenAi": "OpenAI",
     "telephoneVoice": "Stimme",
     "telephoneLoading": "Telefonstimme wird geladen…",
     "telephoneUnavailable": "Telefonstimme ist derzeit nicht verfügbar.",

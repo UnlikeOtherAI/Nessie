@@ -49,7 +49,7 @@ export const AgentTelephoneVoiceSettings = ({ agentId, readOnly }: Props) => {
             >
               {options.map(option => <option key={`${option.provider}/${option.model}`}
                 value={`${option.provider}/${option.model}`}>
-                {option.provider === 'openai' ? 'OpenAI' : option.provider} · {option.model}
+                {option.provider === 'openai' ? t('settings.telephoneOpenAi') : option.provider} · {option.model}
               </option>)}
             </Select>
           </FormField>
