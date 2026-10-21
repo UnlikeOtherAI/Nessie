@@ -152,7 +152,8 @@ export const authorizeToolExecution = async (
   if (confinement) {
     await auditDenial(emitAudit, toolActorContext, context, toolName,
       { source: confinement.source }, confinement.reason)
-    return { decision: 'deny', result: toolDeniedResult(toolName, args, confinement) }
+    return { decision: 'deny', result: toolDeniedResult(toolName,
+      confinement.source === 'email_reply_scope' ? {} : args, confinement) }
   }
 
   // Intrinsic procedural feedback uses no requester-owned capability and must
