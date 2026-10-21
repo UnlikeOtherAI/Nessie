@@ -41,8 +41,12 @@ matches use UOA's call-bound `registered_caller_id` admission without sending
 another SMS code. Nessie stores its short-lived subject, team and expiry on
 the call, distinctly from a signed-in session or fresh telephone SMS proof.
 After that admission, a number's assigned voice specialist stays the target;
-otherwise the call records the organisation's Personal Assistant. This target
-selection does not grant browser-session authority or start a paid model.
+otherwise the call records the organisation's Personal Assistant. For an
+unmatched external number, an assigned voice specialist stays the target;
+otherwise the call records the SMS channel's automatic responder, if there is
+one. Draft and on-request SMS routes leave the call with no agent for Clients.
+The external call is marked separately and receives no member authority. This
+target selection does not start a paid model or create a Clients conversation.
 The older signed call-proof callback remains available for a later step-up,
 but the normal incoming route does not invoke it. Admitted calls currently
 hear unavailable because paid model and external Clients voice runtimes are
