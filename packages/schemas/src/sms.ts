@@ -75,6 +75,8 @@ export const SmsNumberSchema = z.object({
   teamId: Id.nullable(), teamName: z.string().nullable(), agentId: z.string().nullable(),
   agentName: z.string().nullable(), automaticReplies: z.boolean(),
   voiceCapable: z.boolean().nullable().default(null), voiceAllowed: z.boolean().default(false),
+  personalOwnerSubject: z.string().nullable().default(null),
+  personalOwnerName: z.string().nullable().default(null),
   voiceAgentId: Id.nullable().default(null),
   voiceAgentName: z.string().nullable().default(null), voiceInboundEnabled: z.boolean().default(false),
   voiceOutboundEnabled: z.boolean().default(false),

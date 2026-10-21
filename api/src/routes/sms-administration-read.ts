@@ -9,6 +9,7 @@ import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
 import { createSmsActor } from '../services/comms/sms-authority.js'
 import { UoaBillingError } from '../services/uoa-billing-client.js'
 import type { SmsAdministrationContext } from './sms-administration-context.js'
+import { namePersonalNumbers } from './sms-number-owners.js'
 
 export const registerSmsAdministrationReads = (app: FastifyInstance, context: SmsAdministrationContext) => {
   const { admit, operation, deps, sms } = context
@@ -53,7 +54,10 @@ export const registerSmsAdministrationReads = (app: FastifyInstance, context: Sm
   app.get('/api/sms/directory', async (request, reply) => {
     const actor = await admit(request, reply)
     if (!actor) return reply
-    return operation(reply, async (runtime) => readSmsDirectory(runtime, actor, await teamNames(request, reply)))
+    const context = deps.requireActorContext(request, reply)
+    if (!context) return reply
+    return operation(reply, async (runtime) => namePersonalNumbers(deps.prisma, context,
+      await readSmsDirectory(runtime, actor, await teamNames(request, reply))))
   })
   app.get('/api/sms/teams/:teamId', async (request, reply) => {
     const actor = deps.requireActorContext(request, reply)
@@ -69,7 +73,8 @@ export const registerSmsAdministrationReads = (app: FastifyInstance, context: Sm
       }
       const directory = await readSmsDirectory(runtime, await createSmsActor(deps, actor),
         await teamNames(request, reply, params.teamId), params.teamId)
-      return { ...directory, numbers: directory.numbers.map((number) => ({ ...number,
+      const named = await namePersonalNumbers(deps.prisma, actor, directory, params.teamId)
+      return { ...named, numbers: named.numbers.map((number) => ({ ...number,
         canManage: permissions.canManageTeam && permissions.isTeamMember && permissions.teamId === params.teamId,
       })) }
     })

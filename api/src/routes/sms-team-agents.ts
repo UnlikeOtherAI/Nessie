@@ -7,6 +7,8 @@ import {
   retireSmsPrepaidAuthority, createUoaSmsRuntime,
   recoverSmsInboundFinancialReceipt,
   setPhoneVoiceAgent,
+  setPhoneNumberOwner, listTeamMembers, resolveUoaRosterTeam,
+  withUoaRosterSubjectAssertion,
 } from '@nessie/team-admin'
 import { parseInput, sendApiError } from '../lib/api.js'
 import { requireMailMutationRequest } from './connected-mail.js'
@@ -56,6 +58,47 @@ export const registerSmsTeamAgentRoutes = (app: FastifyInstance, context: SmsAdm
       await setPhoneVoiceAgent(sms, await createSmsActor(deps, selected.actor), {
         numberId: selected.params.id, teamId: selected.params.teamId,
         revision: body.revision, agentId: body.agentId, allowed: body.allowed,
+        authorizeTeamManagement: async () => {
+          const access = await resolveSelectedTeamManagement(deps.prisma, selected.actor)
+          return access.isTeamMember && access.canManageTeam && access.teamId === selected.params.teamId
+        },
+      })
+      return { id: selected.params.id }
+    })
+  })
+  app.post('/api/sms/teams/:teamId/numbers/:id/owner', async (request, reply) => {
+    if (!requireMailMutationRequest(request, reply, deps)) return reply
+    const selected = await managed(request, reply)
+    const body = parseInput(z.object({ revision: z.number().int().nonnegative(),
+      ownerSubject: z.string().min(1).max(160).nullable() }).strict(), request.body, reply)
+    if (!selected || !body) return reply
+    return operation(reply, async (sms) => {
+      const team = await resolveUoaRosterTeam(deps.prisma, {
+        organizationId: selected.actor.tenant.organizationId, teamId: selected.params.teamId,
+      })
+      if (!team || !selected.actor.actionContext.uoaIdentity) {
+        throw new SmsDomainError('PERSONAL_OWNER_UNAVAILABLE')
+      }
+      const authorizeOwner = async (subject: string): Promise<boolean> => {
+        const access = withUoaRosterSubjectAssertion(team,
+          selected.actor.actionContext.uoaIdentity, {})
+        const cursors = new Set<string>()
+        let cursor: string | undefined
+        for (let pageIndex = 0; pageIndex < 50; pageIndex += 1) {
+          const page = await listTeamMembers(team, { status: 'ACTIVE', limit: 100,
+            ...(cursor ? { cursor } : {}) }, access)
+          if (page.items.some((member) => member.uoaSub === subject)) return true
+          if (!page.meta.hasMore) return false
+          const next = page.meta.nextCursor
+          if (!next || cursors.has(next)) break
+          cursors.add(next)
+          cursor = next
+        }
+        throw new SmsDomainError('PERSONAL_OWNER_LOOKUP_UNAVAILABLE', 503)
+      }
+      await setPhoneNumberOwner(sms, await createSmsActor(deps, selected.actor), {
+        numberId: selected.params.id, teamId: selected.params.teamId,
+        revision: body.revision, ownerSubject: body.ownerSubject, authorizeOwner,
         authorizeTeamManagement: async () => {
           const access = await resolveSelectedTeamManagement(deps.prisma, selected.actor)
           return access.isTeamMember && access.canManageTeam && access.teamId === selected.params.teamId

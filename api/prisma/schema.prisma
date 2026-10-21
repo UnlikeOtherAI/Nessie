@@ -12923,6 +12923,9 @@ model SmsAllocation {
   id String @id @default(uuid()) @db.Uuid
   numberId String @map("number_id") @db.Uuid
   endpointId String @unique @map("endpoint_id") @db.Uuid
+  /// Product routing ownership. Null is a team number; a UOA subject claims a personal line.
+  /// The name and membership remain UOA-owned and are resolved live for display/admission.
+  personalOwnerSub String? @map("personal_owner_sub")
   startedAt DateTime @default(now()) @map("started_at")
   endedAt DateTime? @map("ended_at")
   number SmsNumber @relation(fields: [numberId], references: [id], onDelete: Restrict)

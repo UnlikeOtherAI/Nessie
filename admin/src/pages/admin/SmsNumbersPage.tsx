@@ -9,6 +9,7 @@ import { useSmsDirectory, useSmsStatus } from '../../facades/sms/hooks'
 import { useIsOrganizationAdmin } from '../../facades/auth/hooks'
 import { SmsPage, SmsQuery, SmsStatus } from '../../components/features/sms/SmsPage'
 import { SmsAvailability } from '../../components/features/sms/SmsAvailability'
+import { NumberScopePill } from '../../components/features/sms/NumberScopePill'
 import { ApplicationRowMenu } from '../../components/features/sms/ApplicationCancellation'
 import { useEffect } from 'react'
 import { useConsumedIntents } from '../../navigation/intent'
@@ -50,6 +51,7 @@ export const SmsNumbersPage = () => {
         rowActionLabel={(row) => row.name}
         onRowClick={(row) => void navigate('/admin/phone-numbers/' + row.id)} columns={[
           { key: 'number', header: t('number'), render: (row) => <div className="font-medium"><span>{row.name}</span>
+            <div className="mt-1"><NumberScopePill number={row} /></div>
             <p className="font-normal text-xs text-[color:var(--tx2)]">{row.name !== row.number ? row.number + ' · ' : ''}
               {smsCountryName(row.country, i18n.resolvedLanguage)}</p>
             <p className="font-normal text-xs">{row.businessName}</p>

@@ -2,6 +2,11 @@ import type { AgentVisibility } from '@nessie/schemas'
 
 import type { AgentRecord, UserRecord } from './api-client'
 
+/** A person from either Nessie's user list or the live UOA team roster. */
+export type RecipientUser = Pick<UserRecord, 'id' | 'displayName'>
+  & Partial<Pick<UserRecord, 'email' | 'avatarUrl' | 'avatarAttachmentId'>>
+  & { uoaSub?: string }
+
 /**
  * The "New message" address book.
  *
@@ -31,7 +36,7 @@ export type RecipientOption = Recipient & {
   category: 'person' | 'private agent' | 'shared agent'
   detail: string
   label: string
-  user?: UserRecord
+  user?: RecipientUser
 }
 
 export const recipientKey = (recipient: Recipient): string =>
@@ -81,11 +86,11 @@ export const buildRecipientOptions = (input: {
   selectedKeys: Set<string>
   /** The reader, when they are offered too, and the label that marks them. */
   self?: { label: string; userId: string } | null
-  users: UserRecord[]
+  users: RecipientUser[]
 }): RecipientOption[] => {
   const userOptions: RecipientOption[] = input.users.map((user) => ({
     category: 'person',
-    detail: user.email,
+    detail: user.email ?? '',
     id: user.id,
     kind: 'user',
     label: input.self?.userId === user.id ? input.self.label : user.displayName,
