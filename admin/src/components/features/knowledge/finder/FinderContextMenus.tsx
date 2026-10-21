@@ -9,7 +9,7 @@ import type { KnowledgePageRecord } from '../../../../facades/knowledge/hooks'
 import { useReindexPage, useRenamePage } from '../../../../facades/knowledge/finder-hooks'
 import { useUnarchive } from '../../../../facades/knowledge/file-hooks'
 import { useKnowledgePageLookup } from '../../../../facades/knowledge/hooks'
-import { isArchiveFilename } from '../../../shared/file-icons'
+import { openFinderMenuTarget } from './openFinderMenuTarget'
 import { useAuthSession } from '../../../../providers/AuthSessionProvider'
 import { useToasts } from '../../../../providers/ToastProvider'
 import { ConfirmDialog } from '../../../shared/ConfirmDialog'
@@ -261,33 +261,8 @@ export const useFinderMenus = ({
       // same place — a window of its own on the desktop shell. A folder is a
       // move inside the browser and never becomes a window.
       open: () => {
-        if (first) {
-          if (first.kind === 'file' && isArchiveFilename(first.title) && onOpenArchive) {
-            onOpenArchive(first.id, first.spaceId, first.title,
-              Boolean(space?.canWrite), first.latestVersion?.id)
-            return
-          }
-          const inPlace = () => knowledge.openPagePath([...knowledge.pagePath, first.id])
-          if (first.kind === 'folder') inPlace()
-          else openDocument(first, inPlace)
-          return
-        }
-        if (virtualRow) {
-          if (virtualRow.kind === 'file' && isArchiveFilename(virtualRow.title) && onOpenArchive) {
-            onOpenArchive(virtualRow.id, virtualRow.home.spaceId, virtualRow.title,
-              virtualRow.access === undefined ? Boolean(space?.canWrite) : virtualRow.access === 'edit')
-            return
-          }
-          const inPlace = () =>
-            knowledge.openPageDeepLink({ pageId: virtualRow.id, spaceId: virtualRow.home.spaceId })
-          if (virtualRow.kind === 'folder') inPlace()
-          else {
-            openDocument(
-              { id: virtualRow.id, spaceId: virtualRow.home.spaceId, title: virtualRow.title },
-              inPlace,
-            )
-          }
-        }
+        openFinderMenuTarget({ first, virtualRow, canWrite: Boolean(space?.canWrite),
+          knowledge, onOpenArchive, openDocument })
       },
       openAsSpreadsheet: onConvertToSpreadsheet
         ? () => {

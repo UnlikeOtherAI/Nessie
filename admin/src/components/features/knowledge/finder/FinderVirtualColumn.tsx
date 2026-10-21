@@ -13,6 +13,7 @@ import { QueryState } from '../../../shared/QueryState'
 import { RowList } from '../../../shared/RowList'
 import { knowledgeIconForFamily } from '../knowledge-icons'
 import { FinderRow } from './FinderRow'
+import { isArchiveFilename } from '../../../shared/file-icons'
 import type {
   FinderBackgroundMenuProps,
   FinderRowMenuProps,
@@ -117,7 +118,9 @@ export const FinderVirtualColumn = ({
                     ? (event) => onRowKeyDown(event, row.id)
                     : undefined}
                   onOpen={() => onOpen(row)}
-                  onSelect={(event) => onSelect(row, event)}
+                  onSelect={navigator.maxTouchPoints > 0 && row.kind === 'file'
+                    && isArchiveFilename(row.title)
+                    ? undefined : (event) => onSelect(row, event)}
                   selected={selectedIds.includes(row.id)}
                   subtitle={row.access && row.sharedByUserId
                     ? (
