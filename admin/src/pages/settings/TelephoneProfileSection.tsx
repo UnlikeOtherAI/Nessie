@@ -108,7 +108,10 @@ export const TelephoneProfileSection = () => {
     {needsVerification ? <SettingsRow title={t('telephone.verification')}>
       <div className="flex flex-wrap gap-2">
         {query.data?.canVerify ? <button className="admin-button admin-button-secondary" type="button"
-          disabled={busy} onClick={() => send.mutate(phone.pendingNumber ?? phone.number!)}>
+          disabled={busy} onClick={() => {
+            const target = phone?.pendingNumber ?? phone?.number
+            if (target) send.mutate(target)
+          }}>
           {t('telephone.verifyButton')}</button> : <span className="text-sm text-[color:var(--tx2)]">
             {t('telephone.noSender')}</span>}
       </div>
