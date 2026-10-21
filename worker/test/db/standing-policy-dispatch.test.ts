@@ -20,6 +20,7 @@ import { createTicketWorkSeam } from '../../src/control/ticket-work.js'
 import { bindTicketWorkMachine } from '../../src/run/execute/ticket-work-setup.js'
 import { runDatabaseTest } from './support.js'
 import { clearBindings } from '../../../packages/team-admin/test/standing-policy-binding-fixture.js'
+import { localFixtureAdmission } from '../../test-harness/local-human-authority.js'
 
 // Ticket dispatch starts work independently of historical machine policies.
 // Computers is resolved when the run begins, and session teardown stays scoped.
@@ -35,7 +36,6 @@ const withWorld = async (run: (world: World, prisma: PrismaClient) => Promise<vo
   const prisma = new PrismaClient({ datasourceUrl: url.toString() })
   const world = await seedStandingPolicyWorld(prisma)
   try {
-    await prisma.teamMember.create({ data: { role: 'member', teamId: world.teamId, userId: world.authorId } })
     const minis = await world.machine({ label: 'Minis' })
     const studio = await world.machine({ label: 'Studio' })
     const prepared = await world.prepare({ executorIds: [minis, studio] })
@@ -77,7 +77,8 @@ const drain = async (prisma: PrismaClient, world: World, seen: Set<string>, conc
   })).filter((job) => !seen.has(job.id))
   for (const job of jobs) seen.add(job.id)
   const run = (job: (typeof jobs)[number]) =>
-    dispatchTicketEvent(prisma, TriggerTicketDispatchJobPayloadSchema.parse(job.payload))
+    dispatchTicketEvent(prisma, TriggerTicketDispatchJobPayloadSchema.parse(job.payload),
+      { humanAuthorityAdmission: localFixtureAdmission(prisma) })
   if (concurrently) await Promise.all(jobs.map(run))
   else for (const job of jobs) await run(job)
 }
@@ -148,7 +149,8 @@ runDatabaseTest('an offline computer does not prevent a follow-up run', async ()
     const runs = await prisma.run.count({ where: { threadId: work.threadId } })
     await prisma.executor.update({ where: { id: world.minis }, data: { status: 'offline' } })
     const commented = await comment(prisma, world, taskId)
-    await dispatchTicketEvent(prisma, { organizationId: world.organizationId, taskEventId: commented.id })
+    await dispatchTicketEvent(prisma, { organizationId: world.organizationId, taskEventId: commented.id },
+      { humanAuthorityAdmission: localFixtureAdmission(prisma) })
     const waiting = await prisma.agentTicketWork.findUniqueOrThrow({ where: { id: work.id } })
     assert.deepEqual([waiting.status, waiting.stateReason, waiting.executorId], ['active', null, null])
     assert.equal(await prisma.run.count({ where: { threadId: work.threadId } }), runs + 1)
@@ -166,7 +168,8 @@ runDatabaseTest('a historical policy spend limit does not stop a follow-up', asy
     const work = await workOf(prisma, world, taskId)
     await prisma.agentTicketWork.update({ where: { id: work.id }, data: { costUsd: 21 } })
     const commented = await comment(prisma, world, taskId)
-    await dispatchTicketEvent(prisma, { organizationId: world.organizationId, taskEventId: commented.id })
+    await dispatchTicketEvent(prisma, { organizationId: world.organizationId, taskEventId: commented.id },
+      { humanAuthorityAdmission: localFixtureAdmission(prisma) })
     const stopped = await prisma.agentTicketWork.findUniqueOrThrow({ where: { id: work.id } })
     assert.deepEqual([stopped.status, stopped.stateReason], ['active', null])
     const delivery = await prisma.agentTriggerDelivery.findFirstOrThrow({
@@ -192,7 +195,8 @@ runDatabaseTest('a document edit reaching ticket work resolves its existing Comp
     const delivery = await prisma.agentTriggerDelivery.create({
       data: { dedupeKey: `document:${randomUUID()}`, payload: {}, source: 'follow', status: 'delivered', triggerId: trigger.id },
     })
-    const outcome = await prisma.$transaction((tx) => createTicketWorkSeam(prisma).wakeTicketWork(tx, {
+    const outcome = await prisma.$transaction((tx) => createTicketWorkSeam(prisma,
+      localFixtureAdmission(prisma)).wakeTicketWork(tx, {
       trigger: {
         agentId: world.agentId, config: TicketChangedStoredConfigSchema.parse(trigger.config), id: trigger.id,
         organizationId: world.organizationId, targetChannelId: trigger.targetChannelId,

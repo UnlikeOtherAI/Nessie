@@ -228,7 +228,7 @@ test('the avatar service finds no agent when the selected team differs', async (
 })
 
 test('the avatar service refuses a guessed installation-agent id even for its live owner', async () => {
-  const { app, getSavedAvatar } = makeApp([
+  const { app, getSavedAvatar } = await makeApp([
     { id: imageAttachmentId, organizationId, messageId: null, uploaderId: userId, kind: 'image' },
   ], teamId, true)
   try {

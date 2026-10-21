@@ -65,6 +65,11 @@ const buildApp = async (prisma: PrismaClient) => {
   })
   const deps = {
     prisma,
+    personDisplays: { resolve: async (_db: PrismaClient, input: { userIds: string[] }) =>
+      (await prisma.user.findMany({ where: { id: { in: input.userIds } },
+        select: { id: true, displayName: true, email: true } })).map((user) => ({
+        userId: user.id, displayName: user.displayName, email: user.email,
+      })) },
     MEMBERSHIP_ROLES,
     isProjectAccessibleToActor: helpers.isProjectAccessibleToActor,
     requireActorContext: (request: FastifyRequest, reply: FastifyReply) => {

@@ -89,6 +89,7 @@ const makeContext = (rows: ReturnType<typeof row>[]) => {
       messageDisclosureSource: { findMany: async () => [] },
       organization: { findUnique: async () => ({ externalOrgId: null }) },
       organizationMember: { findFirst: async () => ({ id: 'membership' }) },
+      user: { findUnique: async () => ({ uoaSub: null }) },
       productAccountLink: { findUnique: async () => null },
       projectMember: { findMany: async () => [] },
       teamMember: { findMany: async () => [] },

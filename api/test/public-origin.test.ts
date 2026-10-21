@@ -107,6 +107,7 @@ const makeApp = (
   // the rate limiter reads an always-under-the-limit row.
   const prisma = {
     organization: { findUnique: async () => ({ externalOrgId: null }) },
+    user: { findUnique: async () => ({ uoaSub: null }) },
     organizationMember: { findUnique: async () => ({ role: 'member', deactivatedAt: null }) },
     teamMember: { findMany: async () => [] },
     projectMember: { findMany: async () => [] },
