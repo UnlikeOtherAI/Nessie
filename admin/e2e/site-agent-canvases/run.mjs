@@ -241,7 +241,6 @@ try {
       dispatched(addition); assert.equal(addition.choiceRequired, true)
       await page.getByRole('menu').waitFor()
       await page.getByRole('menuitem', { name: /Transform/ }).click()
-      await page.getByRole('menuitem', { name: /Transform/ }).click()
       await page.getByRole('menu').waitFor({ state: 'hidden' })
       await page.getByRole('button', { name: 'Show every step', exact: true }).click()
       graph = await semantic(page, 'workflow_inspect')
