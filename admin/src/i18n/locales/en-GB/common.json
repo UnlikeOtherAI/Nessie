@@ -157,7 +157,9 @@
     "retry": "Retry preview",
     "zoomIn": "Zoom in",
     "zoomOut": "Zoom out",
-    "fitWidth": "Fit to width"
+    "fitWidth": "Fit to width",
+    "pageCount_one": "{{count}} page",
+    "pageCount_other": "{{count}} pages"
   },
   "screenshot": {
     "singular": "Screenshot",

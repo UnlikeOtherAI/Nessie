@@ -1,6 +1,6 @@
 import type { LucideIcon } from 'lucide-react'
 import { KNOWLEDGE_ICONS, KnowledgeGlyph } from '../knowledge-icons'
-import type { KeyboardEvent, MouseEvent, ReactNode, Ref } from 'react'
+import type { KeyboardEvent, MouseEvent, ReactNode, Ref, HTMLAttributes } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { KnowledgeIndexingState } from '@nessie/schemas'
 import { isDesktopApp } from '../../../../lib/desktop'
@@ -70,9 +70,14 @@ export type FinderRowProps = {
    */
   gridCells?: ReactNode
   gridTemplate?: string
+  /**
+   * The row's menu gestures — right-click, Shift+F10 and a finger held on the
+   * row — as `useContextMenu` hands them out, spread onto the control. Handed
+   * in by `useFinderMenus().rowProps(row)`.
+   */
+  gestures?: HTMLAttributes<HTMLElement>
   /** Right-aligned detail beside the status glyphs, in columns view. */
   meta?: ReactNode
-  onContextMenu?: (event: MouseEvent<HTMLElement>) => void
   /** The column's key table (`useFinderKeyboard`), already bound to this row. */
   onKeyDown?: (event: KeyboardEvent<HTMLElement>) => void
   onOpen?: () => void
@@ -92,7 +97,7 @@ export type FinderRowProps = {
   /**
    * Set while this row is being renamed: the name becomes a field in place,
    * and the row stops being a control until it commits or reverts. Handed in
-   * by `useFinderMenus().rowProps(row)` together with `onContextMenu`, so a
+   * by `useFinderMenus().rowProps(row)` together with `gestures`, so a
    * column spreads one bag rather than threading two unrelated props.
    */
   rename?: FinderRowRename
@@ -243,8 +248,8 @@ export const FinderRow = ({
   kind,
   leading,
   locked = false,
+  gestures,
   meta,
-  onContextMenu,
   onKeyDown,
   onOpen,
   onSelect,
@@ -311,7 +316,7 @@ export const FinderRow = ({
       data={{
         'data-finder-row': id,
         'data-finder-variant': variant,
-        'data-nessie-site-agent-gestures': [opensOn === 'double' ? 'double' : '', onContextMenu ? 'context' : '']
+        'data-nessie-site-agent-gestures': [opensOn === 'double' ? 'double' : '', gestures ? 'context' : '']
           .filter(Boolean).join(' '),
         ...(onSelect ? { 'data-nessie-site-agent-modifiers': 'shift control meta' } : {}),
         ...(kind ? { 'data-finder-kind': kind } : {}),
@@ -334,8 +339,12 @@ export const FinderRow = ({
         // or open the same thing twice within one double-click.
         if (onOpen && finderClickOpens(event, opensOn)) onOpen()
       }}
-      onContextMenu={onContextMenu}
-      onKeyDown={onKeyDown}
+      gestures={gestures}
+      onKeyDown={(event) => {
+        // The menu's keys first; the column's walk only when they passed.
+        gestures?.onKeyDown?.(event)
+        if (!event.defaultPrevented) onKeyDown?.(event)
+      }}
       prewarm={prewarm}
       role="option"
       selected={selected}

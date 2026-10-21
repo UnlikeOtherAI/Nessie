@@ -134,7 +134,12 @@ type Harness = {
 let takeDown: (() => Promise<void>) | null = null
 
 const mountMenu = async (
-  options: { items?: ContextMenuItem[]; narrow?: boolean } = {},
+  options: {
+    items?: ContextMenuItem[]
+    narrow?: boolean
+    /** Two surfaces sharing one menu: the row inside the column. */
+    prepare?: { inner: (element: HTMLElement) => void; outer: (element: HTMLElement) => void }
+  } = {},
 ): Promise<Harness> => {
   await takeDown?.()
   narrow = options.narrow === true
@@ -156,12 +161,18 @@ const mountMenu = async (
     const menu = useContextMenu()
     const rowRef = useRef<HTMLButtonElement>(null)
     anchored = menu.anchor !== null
+    const { prepare } = options
     return h(
       'div',
-      null,
+      prepare ? { ...menu.triggerPropsFor(prepare.outer), 'data-column': 'true' } : null,
       h(
         'button',
-        { ...menu.triggerProps, 'data-row': 'lease', ref: rowRef, type: 'button' },
+        {
+          ...(prepare ? menu.triggerPropsFor(prepare.inner) : menu.triggerProps),
+          'data-row': 'lease',
+          ref: rowRef,
+          type: 'button',
+        },
         'Lease.pdf',
       ),
       h(ContextMenu, {
@@ -494,4 +505,30 @@ test('a scroll and a held mouse button never become a menu', async () => {
   await mouse.flush(LONG_PRESS_MS + 80)
   assert.ok(mouse.menu() === null, 'holding a mouse button down is a drag, not a menu')
   await mouse.unmount()
+})
+
+// The Finder: a hundred rows and the column under them share one menu, and
+// the hook says which surface the gesture landed on just before it opens.
+test('with two surfaces on one menu, the row the gesture landed on is the one prepared', async () => {
+  const prepared: string[] = []
+  const harness = await mountMenu({
+    narrow: true,
+    prepare: {
+      inner: (element) => prepared.push(`row:${element.getAttribute('data-row')}`),
+      outer: () => prepared.push('column'),
+    },
+  })
+
+  await harness.rightClick(120, 300)
+  assert.deepEqual(prepared, ['row:lease'], 'a right-click on the row prepares the row, and stops there')
+  assert.ok(harness.menu(), 'and opens the menu')
+  await harness.press('Escape')
+  await harness.flush()
+
+  await harness.pointer('pointerdown', { clientX: 40, clientY: 400, pointerType: 'touch' })
+  await harness.flush(LONG_PRESS_MS + 80)
+  assert.deepEqual(prepared, ['row:lease', 'row:lease'],
+    'a finger held on the row prepares the row once; the column, which the touch also reached, stays out')
+  assert.ok(harness.menu(), 'the long press opened the menu')
+  await harness.unmount()
 })

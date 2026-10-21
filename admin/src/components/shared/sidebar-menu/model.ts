@@ -1,4 +1,4 @@
-import type { MouseEvent, ReactNode } from 'react'
+import type { HTMLAttributes, MouseEvent, ReactNode } from 'react'
 
 import type { IconName } from '../../primitives/icons'
 
@@ -136,6 +136,13 @@ export type SidebarMenuRow = {
   emphasis?: 'strong'
   /** Required with `children`. */
   expansion?: SidebarMenuExpansion
+  /**
+   * A context menu's gesture set (`useContextMenu`) on the row's press
+   * control: right-click, Shift+F10 and a finger held on the row open the
+   * host's own menu for it. Pair it with the `onOpen` form of `menu` so the
+   * same menu also has a visible "⋯".
+   */
+  gestures?: HTMLAttributes<HTMLElement>
   /** After the label in the quiet colour: "you". */
   hint?: string
   /** After the label and its hint, in the label's line: a status emoji. */
@@ -150,8 +157,14 @@ export type SidebarMenuRow = {
   labelNode?: ReactNode
   /** A picture, or the name of a mark. The component owns the box either way. */
   leading?: ReactNode | { icon: IconName }
-  /** The row's "⋯". */
-  menu?: { items: SidebarMenuAction[]; label: string }
+  /**
+   * The row's "⋯": a short list of its own, or — for a surface whose menu is
+   * built elsewhere, the Finder's — a press that hands over the button to
+   * anchor that menu on.
+   */
+  menu?:
+    | { items: SidebarMenuAction[]; label: string }
+    | { label: string; onOpen: (button: HTMLElement) => void }
   /** Exactly one of `to` and `onSelect`. `to` draws a link, `onSelect` a button. */
   onSelect?: (event: MouseEvent<HTMLElement>) => void
   /** The path to warm on pointer down, touch start and focus. */

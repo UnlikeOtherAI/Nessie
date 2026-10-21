@@ -17,6 +17,7 @@ import type {
   SidebarMenuRow,
 } from '../../../shared/sidebar-menu'
 import { agentDocumentsSpaceDisplayName } from './agent-space-name'
+import type { FinderMenus } from './finder-menu-types'
 import type { FinderRootRow } from './FinderRootColumn'
 import { finderClickOpens, finderRowOpenGesture, type FinderRowProps } from './FinderRow'
 import { NewFolderRow } from './NewFolderRow'
@@ -33,6 +34,13 @@ export type DocumentsTreeInput = {
   /** Inside the desktop shell, where a document opens on the second tap. */
   desktop: boolean
   expandedPageIds: ReadonlySet<string>
+  /**
+   * The Finder's one menu, on a document or folder row: the same items a
+   * column row gets, behind the row's "⋯" and its right-click, Shift+F10 and
+   * long press. Absent where the host has no menus (a project's Docs row in
+   * the Projects menu).
+   */
+  menus?: Pick<FinderMenus, 'rowMenuButton' | 'rowProps'>
   onCancelFolder: () => void
   /** Closes the open space by hand, or opens the one named. */
   onCloseSpace: (spaceId: string) => void
@@ -86,6 +94,7 @@ export type DocumentsTreePagesInput = Pick<
   | 'createFolderPending'
   | 'desktop'
   | 'expandedPageIds'
+  | 'menus'
   | 'onCancelFolder'
   | 'onOpenDocument'
   | 'onSubmitFolder'
@@ -152,7 +161,17 @@ export const documentsTreePages = (input: DocumentsTreePagesInput) => {
       const holds = input.createFolderColumnKey === `folder:${page.id}` || input.rowsIn(page.id).length > 0
       const open = holds && input.expandedPageIds.has(page.id)
       const draft = page.status === 'draft' && (page.kind === 'document' || page.kind === 'spreadsheet')
+      const rowMenu = input.menus
+        ? {
+          gestures: input.menus.rowProps(page).gestures,
+          menu: {
+            label: t('rowActions', { name: page.title }),
+            onOpen: (button: HTMLElement) => input.menus?.rowMenuButton(page).onPress(button),
+          },
+        }
+        : {}
       return {
+        ...rowMenu,
         data: found(page.id, kind, 'item'),
         emphasis: page.kind === 'folder' ? 'strong' : undefined,
         id: `page:${page.id}`,
@@ -269,7 +288,19 @@ export const buildDocumentsTreeModel = (input: DocumentsTreeInput): SidebarMenuM
       input.onReopenSpace()
       input.onOpenRoot(row)
     }
+    // A space's own menu — Get Info, Sharing, New folder in it — the same
+    // one its row gets in the Columns view's root column.
+    const rowMenu = input.menus
+      ? {
+        gestures: input.menus.rowProps({ kind: 'root', row }).gestures,
+        menu: {
+          label: t('rowActions', { name: label }),
+          onOpen: (button: HTMLElement) => input.menus?.rowMenuButton({ kind: 'root', row }).onPress(button),
+        },
+      }
+      : {}
     return {
+      ...rowMenu,
       children: documentsOf(spaceId, t('couldNotLoadYourDocuments')),
       data: found(row.id, 'space', 'root'),
       emphasis: 'strong',

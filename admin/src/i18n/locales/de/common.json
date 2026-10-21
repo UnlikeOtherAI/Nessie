@@ -157,7 +157,9 @@
     "retry": "Vorschau erneut versuchen",
     "zoomIn": "Vergrößern",
     "zoomOut": "Verkleinern",
-    "fitWidth": "An Breite anpassen"
+    "fitWidth": "An Breite anpassen",
+    "pageCount_one": "{{count}} Seite",
+    "pageCount_other": "{{count}} Seiten"
   },
   "screenshot": {
     "singular": "Screenshot",
