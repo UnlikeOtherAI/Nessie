@@ -19,7 +19,10 @@ const connectedTime = (seconds: number): string => {
 export const TeamCallUsage = () => {
   const { t, i18n } = useTranslation('sms')
   const { me } = useAuthSession()
-  const [month, setMonth] = useState(() => new Date().toISOString().slice(0, 7))
+  const [month, setMonth] = useState(() => {
+    const today = new Date()
+    return `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}`
+  })
   const usage = useTelephoneUsage(month, Boolean(me?.context.teamId))
   const roster = useFullTeamRoster(me?.context.teamId ?? null, 'all', Boolean(usage.data?.people.length))
   const people = new Map(roster.data?.map(person => [person.uoaSub, person.displayName ?? person.uoaSub]) ?? [])

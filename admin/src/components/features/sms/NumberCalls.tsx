@@ -17,7 +17,10 @@ const E164 = /^\+[1-9][0-9]{6,14}$/
 export const NumberCalls = ({ number }: { number: SmsNumber }) => {
   const { t, i18n } = useTranslation('sms')
   const calls = useTelephoneCalls(number.canManage)
-  const roster = useFullTeamRoster(number.teamId, 'all', number.canManage)
+  const forNumber = calls.data?.calls.filter(call => call.fromNumber === number.number
+    || call.toNumber === number.number) ?? []
+  const roster = useFullTeamRoster(number.teamId, 'all', number.canManage
+    && forNumber.some(call => Boolean(call.participantSubject)))
   const names = new Map(roster.data?.map(person => [person.uoaSub, person.displayName ?? person.uoaSub]) ?? [])
   const start = useStartTelephoneCall()
   const end = useEndTelephoneCall()
@@ -28,8 +31,6 @@ export const NumberCalls = ({ number }: { number: SmsNumber }) => {
   const [transferTo, setTransferTo] = useState('')
   const [transferKey, setTransferKey] = useState(() => crypto.randomUUID())
   const [historyCallId, setHistoryCallId] = useState<string | null>(null)
-  const forNumber = calls.data?.calls.filter(call => call.fromNumber === number.number
-    || call.toNumber === number.number) ?? []
   const date = (value: string) => new Intl.DateTimeFormat(i18n.resolvedLanguage || 'en-GB', {
     dateStyle: 'medium', timeStyle: 'short',
   }).format(new Date(value))
