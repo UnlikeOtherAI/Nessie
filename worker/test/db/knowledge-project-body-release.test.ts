@@ -9,6 +9,7 @@ import { emailReplyFixture, EMAIL_REPLY_TEST_KEY } from '../../../packages/team-
 import { runKbListTool, runKbPageReadTool, runKbSearchTool } from '../../src/run/pa-tools/knowledge.js'
 import { runEmailTriggerReplyTool } from '../../src/run/pa-tools/email-trigger-replies.js'
 import { PersonalInferenceInputAuthoritySchema, RunExecuteJobPayloadSchema } from '@nessie/schemas'
+import { captureRunAuthorityOrigin } from '@nessie/db'
 import { authorizeContextSources, currentContextSourceReceipt } from '../../src/run/execute/context-source-authority.js'
 import { claimRunForExecution, withRunExecutorFence } from '../../src/run/execute/lifecycle.js'
 import { prepareRunExecution } from '../../src/run/execute/run-setup.js'
@@ -21,6 +22,7 @@ import type { BuiltinToolRuntimeContext } from '../../src/run/tool-types.js'
 import type { ExecutionDependencies, RunContext } from '../../src/run/execute/types.js'
 import { withSmtp } from './clients-email-smtp-fixture.js'
 import { createUoaWorkerAuthorityFixture } from './uoa-worker-authority-fixture.js'
+import { prepareLocalFixtureActor } from '../../test-harness/local-human-authority.js'
 
 const dbTest = process.env.DATABASE_URL ? test : test.skip
 dbTest('existing published v4 requires exact human body release; confined read and SMTP retain current fences', async t => {
@@ -74,6 +76,8 @@ dbTest('existing published v4 requires exact human body release; confined read a
     actor: { actorType: 'agent', actorId: f.agent.id }, actionContext: { ...f.actor.actionContext,
       effectiveUserId: f.owner.id, purpose: 'email.trigger.reply' } }, runId: run.id,
     agentId: f.agent.id, taskId: task.id, threadId: f.thread.id, messageId: kickoff.id, interactive: false })
+  payload.actorContext = await prepareLocalFixtureActor(f.prisma, payload.actorContext)
+  await captureRunAuthorityOrigin(f.prisma, run.id, payload.actorContext)
   const forbid = () => { throw new Error('Unrelated recall or provider inference was attempted') }
   const deps = { prisma: f.prisma, modelClient: { embed: forbid }, searchConfig: { pool: { query: forbid } },
     queueProvider: {}, realtimeTransport: {} } as unknown as ExecutionDependencies
@@ -253,7 +257,6 @@ for (const state of ['active', 'revoked_team', 'revoked_issuer', 'unavailable', 
     const viewer = await resolveDisclosureViewer(f.prisma, f.org.id, f.owner.id, {
       sourceActor, teamId: f.team.id,
     })
-    const before = authority.requestCount()
     if (state === 'revoked_team') await f.prisma.team.update({ where: { id: f.team.id },
       data: { externalTeamId: `other-${randomUUID()}` } })
     if (state === 'revoked_issuer') await f.prisma.uoaAssuranceCredential.update({
@@ -266,6 +269,7 @@ for (const state of ['active', 'revoked_team', 'revoked_issuer', 'unavailable', 
     const prepared = await preparePublishedBodyDisclosureRead(f.prisma, {
       organizationId: f.org.id, versionId: review.versionId, viewer,
     })
+    const before = authority.requestCount()
     if (state === 'active') assert.equal((await f.prisma.$transaction(tx => prepared(tx, true)))?.versionId,
       review.versionId)
     else {
