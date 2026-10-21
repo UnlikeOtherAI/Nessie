@@ -147,3 +147,19 @@ Owner model selections use the canonical runtime's provider and funding
 admission. The bounded guest renderer still refuses unsupported provider,
 subscription, local-inference and routing-profile selections. Free/busy output
 is clipped to the requested bounded window before entering the guest model.
+
+### 2026-10-21 focused verification
+
+On the isolated Maxis checkout, revision `4f9fa75087`, the bounded Turbo command
+with worker, team-admin and comms-google filters passed all 35 tasks in 58 seconds:
+16 worker tests, eight team-admin tests and three Google Calendar tests passed.
+The two PostgreSQL scenarios were explicitly skipped because no exclusive
+migrated pgvector database was available. Scoped ESLint passed. Team-admin and
+Google production compilation passed as Turbo dependencies.
+
+The required worker rebuild and the API typecheck were attempted separately.
+Both stopped on unavailable `@deep/agent` type declarations and resulting
+implicit-any errors in existing worker context modules; neither reported errors
+in this tranche's changed files. No live SMS, calendar mutation, database-backed
+approval/resumption or rendered owner approval journey was exercised. These
+remain acceptance gates, not evidence supplied by the pure tests.

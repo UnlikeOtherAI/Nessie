@@ -30,4 +30,3 @@ export const calendarFetch = async (
     text: () => response.text(),
   }
 }
-
