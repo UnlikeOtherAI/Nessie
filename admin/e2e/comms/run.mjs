@@ -405,8 +405,9 @@ const run = async () => {
     assert((await page.locator('#saved-reply-body').inputValue())
       .includes('We will share the launch date when it is confirmed.'),
     'The staff response was not offered for review')
-    await siteAgentFill(page, 'Reply title', 'Approved launch guidance')
-    await siteAgentFill(page, 'Reply', 'Share the launch date after confirmation.')
+    // Required FormField labels include their visible, accessible `*` marker.
+    await siteAgentFill(page, 'Reply title *', 'Approved launch guidance')
+    await siteAgentFill(page, 'Reply *', 'Share the launch date after confirmation.')
     await shot(page, 'save-as-reply-draft-desktop')
     assert(errors.length === 0, `Desktop browser errors: ${errors.join('\n')}`)
     assert(fixture.shell.unhandled.length === 0, `Unexpected shell requests: ${JSON.stringify(fixture.shell.unhandled)}`)
