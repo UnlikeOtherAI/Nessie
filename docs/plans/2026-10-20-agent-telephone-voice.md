@@ -630,3 +630,10 @@ Monitoring is call state plus post-call artifacts; human handoff is PSTN
 transfer to a permitted destination. Live audio listening, warm consultation and
 browser takeover are outside the requested scope. No implementation, migration, build, purchase or
 live-call claim is made by this document.
+
+### Personal SMS runtime boundary
+
+The [private SMS runtime](../testing/personal-sms-runtime.md) provides isolated
+text turns and UOA-funded private dispatch. Public availability, owner-confirmed
+scheduling and the full PA tool context remain open acceptance work; basic SMS
+replies must not be presented as completion of those requirements.
