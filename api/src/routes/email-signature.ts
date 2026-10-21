@@ -27,7 +27,10 @@ import {
   saveSignatureTemplate,
   SignaturePublicImageError,
   signatureTemplateAttachmentIds,
+  anonymousPublicImageProbe,
   unpublishStaleSignaturePublicImages,
+  unreadableSignaturePublicImages,
+  type PublicImageProbe,
   updateSignatureField,
   writeSignatureValues,
 } from '@nessie/team-admin'
@@ -58,7 +61,12 @@ const IMAGE_CACHE = 'public, max-age=86400'
 /** A signature picture is a logo, not a photo archive; buffering stays bounded. */
 const SIGNATURE_IMAGE_MAX_BYTES = 5 * 1024 * 1024
 
-export const registerEmailSignatureRoutes = (app: FastifyInstance, deps: RouteDeps): void => {
+export const registerEmailSignatureRoutes = (
+  app: FastifyInstance,
+  deps: RouteDeps,
+  /** How a published picture is read back anonymously; a test hands in the store's own answer. */
+  probePublicImage: PublicImageProbe = anonymousPublicImageProbe,
+): void => {
   const { fileService, prisma } = deps
 
   const requirePerson = (request: Parameters<typeof deps.requireActorContext>[0], reply: FastifyReply) => {
@@ -118,20 +126,47 @@ export const registerEmailSignatureRoutes = (app: FastifyInstance, deps: RouteDe
     const organizationId = actor.tenant.organizationId
     const attribution = attributionFromActorContext(actor)
     const previousKeys = await readSignaturePublicKeys(prisma, organizationId)
-    // Public copies are made before the save, so a saved template never links
-    // a copy that is not there; a copy that fails refuses the save.
-    let publicKeys: Map<string, string> | undefined
-    if (deps.config.storage.publicAssetUrl && ids.length) {
+    // Public copies are made — and read back anonymously — before the save, so a
+    // saved template never links a copy a recipient cannot open. A store whose
+    // permissions refuse the write or the anonymous read (an S3 bucket behind
+    // Block Public Access, an IAM policy without `public/*`) does not block the
+    // save: every picture keeps the API's own link, which always works, and
+    // the misconfiguration is logged. Only a quota refusal refuses the save.
+    let publicKeys: Map<string, string | null> | undefined
+    const linkThroughApi = () => new Map<string, string | null>(ids.map((id) => [id, null]))
+    const publicAssetUrl = deps.config.storage.publicAssetUrl
+    if (publicAssetUrl && ids.length) {
       try {
         publicKeys = await publishSignaturePublicImages(fileService, { organizationId, attribution, previousKeys,
           attachments: ids.map((id) => ({ id, mime: attachments.find((row) => row.id === id)!.mime })) })
       } catch (error) {
         if (!(error instanceof SignaturePublicImageError)) throw error
-        request.log.error({ err: error, attachmentIds: error.attachmentIds }, '[email-signature] publish failed')
-        sendApiError(reply, error.quotaExceeded ? 507 : 502, 'SIGNATURE_IMAGE_PUBLISH_FAILED',
-          'A picture in the signature could not be published. Try saving again.', undefined,
-          { unavailable: error.attachmentIds })
-        return reply
+        if (error.quotaExceeded) {
+          sendApiError(reply, 507, 'SIGNATURE_IMAGE_PUBLISH_FAILED',
+            'A picture in the signature could not be published: storage is full.', undefined,
+            { unavailable: error.attachmentIds })
+          return reply
+        }
+        request.log.error({ err: error, attachmentIds: error.attachmentIds },
+          '[email-signature] public copy failed; pictures keep the API link — check the store allows writes under public/')
+        publicKeys = linkThroughApi()
+      }
+      const copied = [...(publicKeys ?? [])].flatMap(([attachmentId, publicKey]) => publicKey
+        ? [{ publicKey,
+          sizeBytes: Number(attachments.find((row) => row.id.toLowerCase() === attachmentId)!.sizeBytes) }]
+        : [])
+      if (copied.length) {
+        const unreadable = await unreadableSignaturePublicImages(probePublicImage, { publicAssetUrl, images: copied })
+        if (unreadable.length) {
+          request.log.error({ unreadable, publicAssetUrl }, '[email-signature] public copies are not anonymously '
+            + 'readable at NESSIE_STORAGE_PUBLIC_ASSET_URL; pictures keep the API link — check the bucket policy')
+          for (const { publicKey } of copied) {
+            if (!previousKeys.includes(publicKey)) {
+              await fileService.unpublishPublicObject(publicKey, organizationId, attribution).catch(() => undefined)
+            }
+          }
+          publicKeys = linkThroughApi()
+        }
       }
     }
     const saved = await saveSignatureTemplate(prisma, writer(actor),

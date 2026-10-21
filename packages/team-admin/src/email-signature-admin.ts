@@ -12,6 +12,9 @@ import {
 
 import { signaturePublicObjectKey } from './email-signature.js'
 
+// Exported through this module: the package index sits at its size cap.
+export * from './email-signature-public-check.js'
+
 /**
  * The company signature's template, merge fields and each person's values
  * (docs/standards/email-signatures.md). Authorization — any member reads, an
@@ -86,14 +89,16 @@ export const readSignatureOverview = async (
  * no longer names loses its public address in the same transaction. The route
  * passes only attachments the saving admin may open and that are pictures, and
  * `publicKeys` for those it has already copied to the store's `public/`
- * prefix; a kept picture absent from it keeps the key it had. Removing the
- * public copies of pictures dropped here is the caller's step after commit.
+ * prefix — or null for a picture that must fall back to the API link because
+ * the store would not serve its copy; a kept picture absent from it keeps the
+ * key it had. Removing the public copies no picture holds any more is the
+ * caller's step after commit.
  */
 export const saveSignatureTemplate = async (
   prisma: PrismaClient,
   writer: Writer,
   input: { bodyMarkdown: string; publishedAttachmentIds: readonly string[]
-    publicKeys?: ReadonlyMap<string, string> },
+    publicKeys?: ReadonlyMap<string, string | null> },
 ): Promise<SignatureOverview['template']> => {
   await ensureSignatureSeed(prisma, writer.organizationId)
   return prisma.$transaction(async (tx) => {
