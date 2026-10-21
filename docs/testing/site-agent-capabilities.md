@@ -131,6 +131,11 @@ uses only a point that Chrome hit-tests to the target or a non-actionable
 descendant. The selected point is also attached to the dispatched mouse event,
 so a row with a gap at its center and a partially covered control can use an
 exposed point. A fully covered control remains refused.
+Compound gestures stop if an earlier dispatched event changes the foreground
+business root; the result is `outcome_unknown`, and the caller must inspect the
+new page before deciding whether to continue. The browser journey verifies a
+Finder row opens on the second click exactly once before the changed root stops
+the remaining double-click sequence.
 Leases also compare live checkbox/radio state,
 textarea/input values and native select selection so property-only updates
 without DOM mutations or input events cannot reuse stale refs. These form-state

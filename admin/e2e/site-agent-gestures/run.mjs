@@ -55,8 +55,9 @@ try {
     assert.deepEqual((await find('Plan')).modifiers, ['shift', 'control', 'meta'])
     await click('Plan')
     assert.equal(await page.getByTestId('opened').innerText(), '0', 'A primary click selects without desktop opening')
-    await click('Plan', { gesture: 'double' })
-    assert.equal(await page.getByTestId('opened').innerText(), '1', 'Desktop opens exactly once at click detail 2')
+    await click('Plan', { gesture: 'double' }, 'outcome_unknown')
+    assert.equal(await page.getByTestId('opened').innerText(), '1',
+      'The detail-2 click opens once before the changed Finder root safely stops the remaining compound gesture')
     await click('Notes', { modifiers: { control: true } })
     assert.equal(await page.getByTestId('selection').innerText(), '0,1')
     await click('Outline', { modifiers: { shift: true } })
