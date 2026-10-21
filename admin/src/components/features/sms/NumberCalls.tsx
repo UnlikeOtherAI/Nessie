@@ -1,13 +1,14 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { SmsNumber } from '../../../facades/sms/contracts'
-import { useEndTelephoneCall, useStartTelephoneCall, useTelephoneCallHistory,
+import { useEndTelephoneCall, useStartTelephoneCall,
   useTelephoneCalls, useTransferTelephoneCall } from '../../../facades/voice/telephone-calls'
 import { formErrorMessage } from '../../../facades/forms/form-errors'
 import { DataTable } from '../../shared/DataTable'
 import { FormField } from '../../shared/FormField'
 import { Input } from '../../shared/FormControls'
 import { Section } from '../../shared/PageBody'
+import { TelephoneCallHistory } from '../voice/TelephoneCallHistory'
 
 const E164 = /^\+[1-9][0-9]{6,14}$/
 
@@ -24,7 +25,6 @@ export const NumberCalls = ({ number }: { number: SmsNumber }) => {
   const [transferTo, setTransferTo] = useState('')
   const [transferKey, setTransferKey] = useState(() => crypto.randomUUID())
   const [historyCallId, setHistoryCallId] = useState<string | null>(null)
-  const history = useTelephoneCallHistory(historyCallId)
   const forNumber = calls.data?.calls.filter(call => call.fromNumber === number.number
     || call.toNumber === number.number) ?? []
   const date = (value: string) => new Intl.DateTimeFormat(i18n.resolvedLanguage || 'en-GB', {
@@ -113,18 +113,6 @@ export const NumberCalls = ({ number }: { number: SmsNumber }) => {
       <button className="admin-button admin-button-secondary" onClick={() => setTransferCallId(null)}
         type="button">{t('cancelTransfer')}</button>
     </form> : null}
-    {historyCallId ? <div className="space-y-3" aria-label={t('callHistory')}>
-      <h3 className="text-sm font-semibold">{t('callHistory')}</h3>
-      <p className="text-xs text-[color:var(--tx2)]">{t('callHistoryScope')}</p>
-      {history.isError ? <p role="alert">{t('callHistoryFailed')}</p> : null}
-      {history.isPending ? <p>{t('callHistoryLoading')}</p> : null}
-      {history.data?.entries.length === 0 ? <p>{t('callHistoryEmpty')}</p> : null}
-      {history.data?.entries.map(entry => <p className="text-sm" key={entry.id}>
-        <span className="text-xs text-[color:var(--tx3)]">{date(entry.receivedAt)} · </span>
-        {entry.text}
-      </p>)}
-      {history.data?.truncated ? <p className="text-xs text-[color:var(--tx2)]">
-        {t('callHistoryTruncated')}</p> : null}
-    </div> : null}
+    <TelephoneCallHistory callId={historyCallId} />
   </Section>
 }

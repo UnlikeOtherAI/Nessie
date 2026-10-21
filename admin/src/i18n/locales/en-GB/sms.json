@@ -462,6 +462,7 @@
   "voicePersonalAssistant": "Personal Assistant",
   "voicePersonalAssistantNamed": "{{name}}’s Personal Assistant",
   "voiceServiceExplanation": "No charge to enable. Calls and live audio are billed per minute; model use is billed by tokens.",
+  "myCalls": "My calls",
   "callsTitle": "Calls",
   "callSelectResponder": "Choose who answers calls above to turn calling on.",
   "callDestination": "Number to call",

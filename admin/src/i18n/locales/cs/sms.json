@@ -465,6 +465,7 @@
   "voiceTextsOnly": "Pouze textové zprávy",
   "voicePersonalAssistant": "Osobní asistent",
   "voiceServiceExplanation": "Zapnutí je zdarma. Hovory a živý zvuk se účtují za minutu; použití modelu podle tokenů.",
+  "myCalls": "Moje hovory",
   "callsTitle": "Hovory",
   "callSelectResponder": "Chcete-li zapnout hovory, vyberte výše, kdo je bude přijímat.",
   "callDestination": "Volané číslo",

@@ -462,6 +462,7 @@
   "voiceTextsOnly": "SMS uniquement",
   "voicePersonalAssistant": "Assistant personnel",
   "voiceServiceExplanation": "L'activation est gratuite. Les appels et l'audio en direct sont facturés à la minute ; l'utilisation du modèle, par jetons.",
+  "myCalls": "Mes appels",
   "callsTitle": "Appels",
   "callSelectResponder": "Choisissez ci-dessus qui répond aux appels pour les activer.",
   "callDestination": "Numéro à appeler",

@@ -462,6 +462,7 @@
   "voiceTextsOnly": "Solo messaggi di testo",
   "voicePersonalAssistant": "Assistente personale",
   "voiceServiceExplanation": "L'attivazione è gratuita. Chiamate e audio in diretta si pagano al minuto; l'uso del modello, a token.",
+  "myCalls": "Le mie chiamate",
   "callsTitle": "Chiamate",
   "callSelectResponder": "Scegli sopra chi risponde alle chiamate per attivarle.",
   "callDestination": "Numero da chiamare",

@@ -84,6 +84,11 @@ export const startSmsMockServer = async ({ port, publicOrigin }) => {
           voiceCalls[0].status = 'in-progress'
           voiceCalls[0].answeredAt = new Date().toISOString()
         }
+        if (body.seedCall) voiceCalls.unshift({ id: crypto.randomUUID(), direction: 'inbound',
+          fromNumber: telephone?.number ?? '+447700900999', toNumber: sms.state.numbers[0].number,
+          status: 'completed', billingState: 'settled', dispatchState: 'accepted',
+          createdAt: new Date().toISOString(), answeredAt: new Date().toISOString(),
+          endedAt: new Date().toISOString(), agentId, historyAvailable: true, transfer: null })
         return json({ calls: sms.calls, telephoneCalls })
       }
       const request = { url: () => 'http://localhost' + req.url, method: () => req.method,
