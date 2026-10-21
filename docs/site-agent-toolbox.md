@@ -108,6 +108,11 @@ the pixels. The preview is cleared on a new request, navigation, cancellation or
 team retirement; it is never saved in a procedure or durable memory. Unsupported
 pseudo-content or cross-origin visual resources fail closed rather than producing
 a misleading partial image.
+Visible hosts with an open shadow root also fail closed because the renderer
+cannot reproduce that subtree. Closed shadow roots are not discoverable from
+page JavaScript, so their rendered pixels may be absent from an otherwise
+successful image. Incomplete images must load and decode within a bounded wait;
+cancellation aborts that wait and restores the chat drawer.
 
 ## Nessie's first-party current-page pilot
 

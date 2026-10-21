@@ -95,6 +95,10 @@ checks pixels beneath the overlapping drawer, ordinary form-value retention,
 private-field omission, bounds, cancellation and unsupported content at 1280
 and 390 px. It saves the exact returned JPEGs as `captured-page-1280.jpg` and
 `captured-page-390.jpg` in the configured external evidence directory.
+Visible open shadow roots fail closed rather than being omitted; closed roots
+are inaccessible to page JavaScript and their pixels may be absent. A stalled
+image load or decode is bounded and abortable, and cancellation restores the
+drawer before returning.
 
 Concrete URLs never cross the bridge. Generic installations use the fixed
 route identity `/`; first-party integrations may supply declared route
