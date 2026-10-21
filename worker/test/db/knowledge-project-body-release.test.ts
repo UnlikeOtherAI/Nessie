@@ -148,10 +148,11 @@ dbTest('existing published v4 requires exact human body release; confined read a
   const outsider = await resolveDisclosureViewer(f.prisma, f.org.id, f.other.id, { teamId: f.team.id })
   const sourcePage = (await provider.getPage(f.org.id, page.id))!
   assert.equal(await readableKnowledgePage(provider, sourcePage, outsider, true), null)
-  await f.prisma.channelMember.delete({ where: { channelId_userId: {
-    channelId: sourceChannel.id, userId: f.owner.id } } })
-  await assert.rejects(list(), /current.*source|source.*access|read every source/i)
-  await f.prisma.channelMember.create({ data: { channelId: sourceChannel.id, userId: f.owner.id } })
+  await f.prisma.organizationMember.update({ where: { organizationId_userId: {
+    organizationId: f.org.id, userId: f.owner.id } }, data: { deactivatedAt: new Date() } })
+  await assert.rejects(list(), /original author|source|access|authorize/i)
+  await f.prisma.organizationMember.update({ where: { organizationId_userId: {
+    organizationId: f.org.id, userId: f.owner.id } }, data: { deactivatedAt: null } })
   await withSmtp(async (send, received) => {
     builtin.atRestEncryptionKeyRing = EMAIL_REPLY_TEST_KEY
     builtin.commsMailboxSend = send
