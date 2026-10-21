@@ -272,6 +272,47 @@ try {
     await checkpoint()
   }
 
+  stage = 'live_help_return'
+  await verifyTeam()
+  const helpFirst = state.requests.length
+  const helpEpoch = state.requests.findLast((receipt) => receipt.operation === 'chat')?.pageEpoch
+  if (!uuid.test(helpEpoch)) fail('HELP_OBSERVATION_MISSING')
+  state.helpReturn = { helpSelected: false, frameHidden: false, completedWhileHidden: false,
+    dispatched: false, epochPreserved: false, chatReturned: false }
+  await send(frame, 'Open this page’s Help tab and briefly confirm when it is open. '
+    + 'Do not navigate, edit fields, save anything or switch back to Chat.')
+  const help = page.getByRole('tab', { name: labels('common', 'helpRail.title'), selected: true })
+  await help.waitFor()
+  state.helpReturn.helpSelected = true
+  await frame.getByRole('textbox', { name: labels('common', 'siteAgent.message') }).waitFor({ state: 'hidden' })
+  state.helpReturn.frameHidden = true
+  // A visible-composer wait would deadlock while Help owns the rail. Finish before manually selecting Chat.
+  await frame.getByRole('button', { name: labels('common', 'siteAgent.send'), includeHidden: true })
+    .waitFor({ state: 'attached', timeout: 5 * 60_000 })
+  await frame.getByRole('button', { name: labels('common', 'siteAgent.stop'), includeHidden: true })
+    .waitFor({ state: 'detached', timeout: 5 * 60_000 })
+  if (await frame.getByRole('alert', { includeHidden: true }).count()) fail('HELP_CHAT_REFUSED')
+  await help.waitFor()
+  await frame.getByRole('textbox', { name: labels('common', 'siteAgent.message') }).waitFor({ state: 'hidden' })
+  state.helpReturn.completedWhileHidden = true
+  await Promise.allSettled([...pending])
+  const helpReceipts = state.requests.slice(helpFirst).filter((receipt) => receipt.operation === 'chat'
+    && receipt.method === 'POST')
+  state.helpReturn.dispatched = helpReceipts.some((receipt) => receipt.previousTool?.name === 'help_show'
+    && receipt.previousTool.status === 'dispatched')
+  state.helpReturn.epochPreserved = helpReceipts.length > 0
+    && helpReceipts.every((receipt) => receipt.pageEpoch === helpEpoch)
+  if (!state.helpReturn.dispatched) fail('HELP_ACTION_NOT_OBSERVED')
+  if (!state.helpReturn.epochPreserved) fail('HELP_PAGE_CHANGED')
+  await page.getByRole('tablist', { name: labels('common', 'siteAgent.tabs') })
+    .screenshot({ path: resolve(evidence, 'help-selected.png') })
+  await page.getByRole('tab', { name: labels('common', 'siteAgent.chat') }).click()
+  if (frameOf() !== frame) fail('HELP_FRAME_REPLACED')
+  await frame.getByRole('textbox', { name: labels('common', 'siteAgent.message') }).waitFor()
+  await finishTurn(frame)
+  state.helpReturn.chatReturned = true
+  report('live_help_return_verified')
+
   stage = 'customer_billing_readback'
   const settlementDeadline = Date.now() + 10 * 60_000
   do {
