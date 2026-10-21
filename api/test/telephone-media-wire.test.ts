@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
-import { twilioConnectVoice, twilioTransferVoice } from '../src/services/voice/telephony/twilio-call-wire.js'
+import { twilioConnectVoice, twilioGatherProofCode, twilioTransferVoice,
+  twilioUnavailableVoice, twilioUnverifiedNumber } from '../src/services/voice/telephony/twilio-call-wire.js'
 import { createTwilioMediaSession } from '../src/services/voice/telephony/twilio-media-session.js'
 import { twilioOutputClear, twilioOutputMark, twilioOutputMedia } from '../src/services/voice/telephony/twilio-media-wire.js'
 
@@ -15,6 +16,12 @@ const frame = (value: unknown) => JSON.stringify(value)
 test('TwiML discloses AI before connecting to a fixed WSS stream', () => {
   const xml = twilioConnectVoice({ mediaUrl: 'wss://api.nessie.works/realtime/twilio/media/', callId, nonce })
   assert.ok(xml.indexOf('AI assistant') < xml.indexOf('<Connect>'))
+  for (const twiml of [xml, twilioUnavailableVoice(), twilioUnverifiedNumber(),
+    twilioGatherProofCode({ actionUrl:
+      `https://api.nessie.works/api/voice/telephone/proof?callId=${callId}&challengeId=${callId}` })]) {
+    assert.match(twiml, /<Say voice="woman" language="en-US">/)
+    assert.doesNotMatch(twiml, /<Say>/)
+  }
   assert.match(xml, /<Parameter name="CallId"/)
   assert.match(xml, /<Parameter name="Nonce"/)
   assert.doesNotMatch(xml, /Record|SmsUrl|SmsMethod/)
