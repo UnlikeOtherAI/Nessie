@@ -8,6 +8,7 @@ import { personalSmsOwnerHome, personalSmsScope, SmsInboundWebhook, SmsDomainErr
   smsReplyDependencies } from '@nessie/team-admin'
 import { buildAgentActorContext } from './agent-run-start.js'
 import { captureClientsReplyBillingOrigin } from './clients-reply-billing.js'
+import { personalSmsOwnerRunReply, PERSONAL_SMS_REPLY_LIFETIME_MS } from './personal-sms-owner-run.js'
 
 /** This surface has no tool executor, memory retrieval, attachment reader or delegation path. */
 export const personalSmsInstructions = (owner: boolean, agentName: string, systemPrompt: string | null): string => [
@@ -32,7 +33,8 @@ export const executePersonalSmsReply = async (deps: {
   if (!receipt || !allocation || !personalSmsScope(receipt, allocation)) return
   const event = SmsInboundWebhook.parse(receipt.fields)
   if (event.OptOutType || event.NumMedia !== '0' || event.Body.length > 1600
-    || Date.now() - receipt.receivedAt.getTime() > 5 * 60_000) return
+    || Date.now() - receipt.receivedAt.getTime() > (receipt.senderAccessScope === 'personal_owner'
+      ? PERSONAL_SMS_REPLY_LIFETIME_MS : 5 * 60_000)) return
   const endpoint = allocation.endpoint
   const home = await personalSmsOwnerHome(prisma, { organizationId: endpoint.organizationId,
     teamId: endpoint.teamId, ownerSubject: receipt.personalOwnerSub! })
@@ -100,6 +102,15 @@ export const executePersonalSmsReply = async (deps: {
   const answerKey = { threadId_clientMessageId: { threadId: thread.id,
     clientMessageId: `personal-sms:${receipt.id}:reply` } }
   let answer = await prisma.message.findUnique({ where: answerKey })
+  if (!answer && receipt.senderAccessScope === 'personal_owner') {
+    const inbound = await prisma.message.findUniqueOrThrow({ where: { threadId_clientMessageId: {
+      threadId: thread.id, clientMessageId: `personal-sms:${receipt.id}:inbound` } } })
+    answer = await personalSmsOwnerRunReply(prisma, { receiptId: receipt.id, receivedAt: receipt.receivedAt,
+      organizationId: endpoint.organizationId, teamId: endpoint.teamId, numberId: allocation.numberId,
+      allocationId: allocation.id, agentId: agent.id, channelId: home.id, threadId: thread.id,
+      messageId: inbound.id, ownerUserId: home.ownerUserId, grantorUserId: delegate.grantedByUserId,
+      projectId: home.projectId, delegateRevision: delegate.updatedAt.toISOString() })
+  }
   if (!answer) {
     const now = Date.now()
     const counts = await Promise.all([60 * 60_000, 24 * 60 * 60_000].map(window => prisma.message.count({ where: {

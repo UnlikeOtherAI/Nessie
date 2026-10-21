@@ -1,0 +1,50 @@
+import assert from 'node:assert/strict'
+import test from 'node:test'
+import type { PrismaClient } from '@prisma/client'
+import type { AuthorizedActionContext } from '@nessie/schemas'
+import { personalSmsOwnerRunReply, PERSONAL_SMS_OWNER_PURPOSE } from './personal-sms-owner-run.js'
+import { personalSmsRunAuthorized } from './personal-sms-run-authority.js'
+
+const input = { receiptId: 'receipt', receivedAt: new Date(), organizationId: 'org', teamId: 'team',
+  numberId: 'number', allocationId: 'allocation', agentId: 'agent', channelId: 'channel', threadId: 'thread',
+  messageId: 'message', ownerUserId: '11111111-1111-4111-8111-111111111111', grantorUserId: 'payer', projectId: null, delegateRevision: 'revision' }
+const fake = (saved: Record<string, unknown>, status = 'running') => {
+  let starts = 0
+  const db = {
+    organization: { findUnique: async () => ({ externalOrgId: 'external-org' }) },
+    team: { findFirst: async () => ({ externalOrgId: 'external-org', externalTeamId: 'external-team' }) },
+    productAccountLink: { findUnique: async () => ({ status: 'linked', uoaSub: 'subject', uoaTokenVersion: 2 }) },
+    smsOperation: { findUnique: async () => ({ input: saved }) },
+    run: { findUniqueOrThrow: async () => ({ status }), create: async () => { starts++; throw new Error('unexpected') } },
+    $executeRaw: async () => 1,
+    $transaction: async (fn: (tx: unknown) => Promise<unknown>) => fn(db),
+  }
+  return { prisma: db as unknown as PrismaClient, starts: () => starts }
+}
+
+test('owner SMS retry waits on its original run and never starts another paid run', async () => {
+  const db = fake({ ...input, runId: 'original-run' })
+  await assert.rejects(personalSmsOwnerRunReply(db.prisma, input), { name: 'QueueRetryAfterError' })
+  assert.equal(db.starts(), 0)
+})
+
+test('changing the responder or grant revision cannot adopt the original owner run', async () => {
+  for (const changed of [{ agentId: 'other-agent' }, { delegateRevision: 'new-revision' }]) {
+    const db = fake({ ...input, ...changed, runId: 'original-run' })
+    await assert.rejects(personalSmsOwnerRunReply(db.prisma, input), /PERSONAL_SMS_BINDING_CHANGED/)
+    assert.equal(db.starts(), 0)
+  }
+})
+
+test('expired owner SMS cannot restart inference or dispatch a delayed private reply', async () => {
+  await assert.rejects(personalSmsOwnerRunReply({} as PrismaClient,
+    { ...input, receivedAt: new Date(Date.now() - 25 * 60 * 60_000) }), /PERSONAL_SMS_REPLY_EXPIRED/)
+})
+
+test('SMS run authority never accepts a purpose stamp without its durable original receipt binding', async () => {
+  const actorContext = { tenant: { organizationId: 'org' },
+    actionContext: { purpose: PERSONAL_SMS_OWNER_PURPOSE } } as AuthorizedActionContext
+  const db = { smsOperation: { findFirst: async () => null } } as unknown as PrismaClient
+  assert.equal(await personalSmsRunAuthorized(db, { actorContext, runId: 'run', agentId: 'agent', threadId: 'thread' }),
+    false)
+})
