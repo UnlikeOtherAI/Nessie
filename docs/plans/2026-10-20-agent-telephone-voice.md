@@ -1,6 +1,6 @@
 # Agent voice and Twilio telephone calls
 
-Status: implementation in progress; no telephone route or live-call verification.
+Status: implementation in progress; no live-call verification.
 Audit date: 20 October 2026. Repository base: `4eec58f582c71ffee866029eec1af1d459bc459d`.
 
 Implemented foundations on the integration branch: independent Twilio voice
@@ -12,6 +12,8 @@ Assistant native call retains its route. These are not a callable telephone feat
 admission, provider, call-control and UI paths below are connected and verified.
 The branch also has separate `PhoneCall` and sequenced `PhoneCallEvent` storage
 and a signed Twilio status receipt at `/api/voice/telephone/status?callId=…`.
+Inbound admission records a call with no agent until its external destination or
+verified member's PA is selected; `agentId` is nullable only for that interval.
 No call intent or Twilio VoiceUrl points to this receipt yet. It cannot admit
 or charge for a call on its own.
 The Twilio Calls adapter now supports regional create/read/end/redirect
@@ -32,8 +34,16 @@ visibility switch and code entry. These changes have not been exercised against
 the deployed UOA contract or a live Twilio sender; they do not yet admit calls.
 Nessie's telephone service client signs UOA lookup and per-call proof requests
 with a call-scoped assertion containing a number digest and no user principal.
-It strictly parses routing and proof responses. No incoming Twilio webhook
-invokes it yet; a verified routing match alone grants no private access.
+It strictly parses routing and proof responses. The signed inbound webhook
+pins an owned number and current team allocation before UOA lookup. Pending
+and ambiguous member claims hear verification guidance and hang up. Verified
+matches and unknown callers currently hear an unavailable message while the
+paid proof, model and external Clients runtimes remain unfinished; a routing
+match alone grants no private access. No live VoiceUrl was changed.
+The selected-team People roster relays UOA's optional verified, opted-in
+`identity.telephoneNumber` to colleagues and labels it verified. The
+organisation-wide roster does not include this field. UOA decides disclosure
+on each roster read; Nessie keeps no colleague telephone profile copy.
 An internal outbound intent claim now requires a reservation reference,
 verified model snapshot, live team voice binding and matching provider account;
 its idempotency key and reservation are unique before any Twilio effect. No

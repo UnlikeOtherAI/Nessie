@@ -35,3 +35,15 @@ export const recordPhoneCallStatus = async (prisma: PrismaClient, input: {
     return 'recorded'
   })
 }
+
+/** Inbound number callbacks have a fixed URL; their CallSid locates the already admitted call. */
+export const recordIncomingPhoneCallStatus = async (prisma: PrismaClient, input: {
+  accountSid: string; fields: Record<string, string>
+}): Promise<'recorded' | 'unavailable'> => {
+  const callback = TwilioCallStatusCallback.parse(input.fields)
+  if (callback.AccountSid !== input.accountSid) return 'unavailable'
+  const call = await prisma.phoneCall.findUnique({ where: { providerCallSid: callback.CallSid },
+    select: { id: true, direction: true } })
+  if (!call || call.direction !== 'inbound') return 'unavailable'
+  return recordPhoneCallStatus(prisma, { ...input, callId: call.id })
+}
