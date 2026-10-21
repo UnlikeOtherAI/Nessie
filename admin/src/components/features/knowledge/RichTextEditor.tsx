@@ -1,6 +1,7 @@
 import { useEffect } from 'react'
 import { useTranslation } from 'react-i18next'
 import { EditorContent, useEditor } from '@tiptap/react'
+import type { Editor, JSONContent } from '@tiptap/core'
 import { Markdown } from '@tiptap/markdown'
 import Placeholder from '@tiptap/extension-placeholder'
 import StarterKit from '@tiptap/starter-kit'
@@ -12,11 +13,30 @@ import { WidgetEmbedEditing } from './widget-embed/WidgetEmbedView'
 import { WikilinkSuggestion } from './wikilink/wikilink-suggestion'
 import { WikilinkSuggestionMenu } from './wikilink/WikilinkSuggestionMenu'
 
-/** Tiptap's Markdown parser has lists and code blocks; render task markers as clear list glyphs. */
-export const knowledgeMarkdownInput = (markdown: string): string => markdown.replace(
-  /^(\s*[-*+]\s+)\[([ xX])\](\s+)/gm,
-  (_match, bullet: string, checked: string, after: string) => `${bullet}${checked.trim() ? '☑' : '☐'}${after}`,
-)
+/** Convert checkbox syntax only in parsed list-item nodes, never in code or raw HTML tokens. */
+export const knowledgeMarkdownDocument = (editor: Editor, markdown: string): JSONContent => {
+  const transform = (node: JSONContent): JSONContent => {
+    const content = node.content?.map(transform)
+    if (node.type === 'listItem' && content) {
+      const paragraphIndex = content.findIndex(child => child.type === 'paragraph' && child.content)
+      const paragraph = paragraphIndex < 0 ? undefined : content[paragraphIndex]
+      const textIndex = paragraph?.content?.findIndex(child =>
+        child.type === 'text' && child.text?.startsWith('[')) ?? -1
+      const text = textIndex < 0 ? undefined : paragraph?.content?.[textIndex]
+      const checkbox = text?.text?.match(/^\[([ xX])\]([ \t]+)/)
+      if (paragraph && text?.text && checkbox) {
+        const paragraphContent = [...(paragraph.content ?? [])]
+        paragraphContent[textIndex] = {
+          ...text,
+          text: `${checkbox[1]?.trim() ? '☑' : '☐'}${checkbox[2]}${text.text.slice(checkbox[0].length)}`,
+        }
+        content[paragraphIndex] = { ...paragraph, content: paragraphContent }
+      }
+    }
+    return { ...node, ...(content ? { content } : {}) }
+  }
+  return transform(editor.markdown.parse(markdown))
+}
 
 type RichTextEditorProps = {
   /** Leaving the body: an autosaving editor sends what was typed at once. */
@@ -51,7 +71,7 @@ export const RichTextEditor = ({ onBlur, onChange, placeholder, value }: RichTex
     format: 'markdown',
     fill: (markdown, { signal }) => {
       if (!editor || editor.isDestroyed || !editor.isEditable || signal?.aborted) return false
-      return editor.commands.setContent(knowledgeMarkdownInput(markdown), { contentType: 'markdown', emitUpdate: true })
+      return editor.commands.setContent(knowledgeMarkdownDocument(editor, markdown), { emitUpdate: true })
     },
   })
 

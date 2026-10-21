@@ -32,12 +32,14 @@ updated facade readback. The fixture checks all three Finder views at 1280 px
 and 390 px, along with pending, error/retry and read-only states. The evidence
 is synthetic and local; this runner has not yet been executed in this tranche.
 
-The shared `RichTextEditor` Site Agent fill contract is Markdown. It parses
-checklists and fenced code into the editor’s structured schema before its
-existing HTML mutation path runs; checkbox state is retained as visible checked
-or unchecked glyphs inside real list items. The test asserts the normal create
-mutation and facade readback contain those structured blocks, not literal
-Markdown fences. This does not establish live model discovery or persistence.
+The shared `RichTextEditor` Site Agent fill contract is Markdown. It parses into
+Tiptap’s document model first, then rewrites checkbox syntax only inside list
+item nodes; code blocks and raw HTML tokens are left to the existing safe
+parser. Checkbox state is retained as visible checked or unchecked glyphs
+inside real list items. The test asserts the normal create mutation and facade
+readback contain those structured blocks, preserves checkbox syntax in fenced
+and indented code, and keeps raw script text escaped. This does not establish
+live model discovery or persistence.
 
 Use synthetic records owned by the fixture team, and capture the rendered page
 before and after the action at the same viewport. A tool result or locally
