@@ -153,7 +153,11 @@ runDatabaseTest('explicit private assignment runs in owner home with exact board
   assert.ok(!labels.outputPreview.includes(otherBoard.id))
   assert.ok(!labels.outputPreview.includes('tickets='))
   await assert.rejects(runTicketLabelsReadTool(context, { boardId: otherBoard.id }))
-  context.consumedSources?.add({ scopeType: 'agent', scopeId: s.agentId })
+  const privateResearch = await prisma.agent.create({ data: {
+    organizationId: s.organizationId, teamId: s.teamId, ownerUserId: s.editorId,
+    name: 'Private research', visibility: 'private',
+  } })
+  context.consumedSources?.add({ scopeType: 'agent', scopeId: privateResearch.id })
   await assert.rejects(runTicketCommentAddTool(context, { ticketId: task.id, body: 'Private process text' }))
   assert.equal(await prisma.taskComment.count({ where: { taskId: task.id } }), 0)
   const authorityInput = { organizationId: s.organizationId, agentId: s.agentId, runId: run.id,
@@ -177,7 +181,7 @@ runDatabaseTest('explicit private assignment runs in owner home with exact board
   const source = RunExecuteJobPayloadSchema.parse(job.payload)
   const checkpoint = (runId: string, taskId: string) => persistRunCheckpoint(prisma, {
     agentId: s.agentId, organizationId: s.organizationId, runId, taskId, threadId: work.threadId,
-    basis: [{ scopeType: 'project', scopeId: s.projectId }, { scopeType: 'agent', scopeId: s.agentId }],
+    basis: [{ scopeType: 'project', scopeId: s.projectId }, { scopeType: 'agent', scopeId: privateResearch.id }],
     disclosureSources: [], generation: 1, note: 'Private working notes', reason: 'token_limit',
     rootMessageId: null, sources: [],
   })

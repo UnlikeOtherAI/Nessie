@@ -95,6 +95,7 @@ export const cleanup = async (prisma: PrismaClient, seed: Seed) => {
     where: { ownerAgentId: { in: [seed.fromAgentId, seed.toAgentId] } },
   })
   await prisma.agent.deleteMany({ where: { id: { in: [seed.fromAgentId, seed.toAgentId] } } })
+  await prisma.project.update({ where: { id: seed.projectId }, data: { teamId: null } })
   await prisma.team.deleteMany({ where: { id: seed.teamId } })
   await prisma.project.deleteMany({ where: { id: seed.projectId } })
   await prisma.organization.deleteMany({ where: { id: seed.organizationId } })

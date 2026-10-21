@@ -2,17 +2,17 @@ import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 
 import { PrismaClient } from '@prisma/client'
-import { localFixtureAdmission } from '../../test-harness/local-human-authority.js'
+import { localFixtureAdmission, prepareLocalFixtureActor } from '../../test-harness/local-human-authority.js'
 import type { NormalisedItem } from '@nessie/board-sources'
 import {
   TRIGGER_TICKET_DISPATCH_TOPIC,
   TriggerTicketDispatchJobPayloadSchema,
-  type AuthorizedActionContext,
   type TaskEventOrigin,
 } from '@nessie/schemas'
 import {
   applyInboundItem,
   assignProjectTask,
+  captureScheduledLaunchOrigin,
   createProjectTask,
   createTaskComment,
   moveProjectTaskToColumn,
@@ -65,6 +65,7 @@ const seed = async (
   // assigned to them, but cannot edit the board.
   await prisma.projectMember.create({ data: { projectId: project.id, userId: editor!.id } })
   const team = await prisma.team.create({ data: { name: `dispatch-${suffix}`, projectId: project.id } })
+  await prisma.teamMember.create({ data: { teamId: team.id, userId: editor!.id } })
   const board = await prisma.board.create({
     data: { projectId: project.id, organizationId: organization.id, name: 'Engineering', isDefault: true, position: 0 },
   })
@@ -114,6 +115,13 @@ const seed = async (
   const pickupColumnIds = options.pickup === 'backlog+inProgress'
     ? [columns.backlog, columns.inProgress]
     : [columns.inProgress]
+  const actorContext = await prepareLocalFixtureActor(prisma, {
+    actor: { actorId: editor!.id, actorType: 'user', roles: ['member'] },
+    actionContext: { requestId: randomUUID() },
+    tenant: { organizationId: organization.id, teamId: team.id },
+  })
+  const capture = captureScheduledLaunchOrigin({ actorContext, ledgerSigningConfigured: false })
+  if (capture.kind !== 'captured') throw new Error('The dispatch fixture needs its original editor')
   const trigger = await prisma.agentTrigger.create({
     data: {
       agentId: agent.id,
@@ -125,14 +133,11 @@ const seed = async (
         boardId: board.id,
         pickup: { columnIds: pickupColumnIds },
         follow: { includeSourceEvents: options.includeSourceEvents ?? false },
+        authorUserId: editor!.id,
+        authorizerOrigin: capture.launchOrigin,
       },
     },
   })
-  const actorContext = {
-    actor: { actorId: editor!.id, actorType: 'user', roles: ['member'] },
-    actionContext: { requestId: randomUUID() },
-    tenant: { organizationId: organization.id, teamId: team.id },
-  } as unknown as AuthorizedActionContext
   return {
     organizationId: organization.id,
     projectId: project.id,
@@ -198,7 +203,9 @@ const drain = async (prisma: PrismaClient, taskId: string, seam: TicketWorkSeam,
   for (const job of jobs) {
     if (seen.has(job.id)) continue
     seen.add(job.id)
-    await dispatchTicketEvent(prisma, TriggerTicketDispatchJobPayloadSchema.parse(job.payload), { seam })
+    await dispatchTicketEvent(prisma, TriggerTicketDispatchJobPayloadSchema.parse(job.payload), {
+      seam, humanAuthorityAdmission: localFixtureAdmission(prisma),
+    })
   }
 }
 
@@ -276,7 +283,9 @@ runDatabaseTest('a board editor\'s own move starts work once, however often the 
   await drain(prisma, task.id, seam, seen)
   const entered = await latestEvent(prisma, task.id, 'column_entered')
   // At-least-once: the same job again finds its delivery and starts nothing.
-  await dispatchTicketEvent(prisma, { organizationId: s.organizationId, taskEventId: entered.id }, { seam })
+  await dispatchTicketEvent(prisma, { organizationId: s.organizationId, taskEventId: entered.id }, {
+    seam, humanAuthorityAdmission: localFixtureAdmission(prisma),
+  })
 
   assert.equal(calls.length, 1)
   assert.equal(calls[0]?.op, 'start')
@@ -501,7 +510,9 @@ runDatabaseTest('a seam that throws is a failed delivery, and the retry poller s
     startTicketWork: async () => { throw new Error('the work record could not be written') },
     wakeTicketWork: async () => { throw new Error('unreachable') },
   }
-  await dispatchTicketEvent(prisma, { organizationId: s.organizationId, taskEventId: entered.id }, { seam: failing })
+  await dispatchTicketEvent(prisma, { organizationId: s.organizationId, taskEventId: entered.id }, {
+    seam: failing, humanAuthorityAdmission: localFixtureAdmission(prisma),
+  })
   const failed = await deliveryFor(prisma, s.triggerId, entered.id)
   assert.equal(failed?.status, 'failed')
   assert.match(failed?.errorMessage ?? '', /could not be written/)

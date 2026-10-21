@@ -14,6 +14,7 @@ import { dispatchMailTool } from '../../src/run/mail-tool-dispatch.js'
 import { resolveDelegatedRequesterUserId, resolveIdentityDelegatedToolIds } from '../../src/run/delegated-identity.js'
 import { authorizeToolCall, resolveAgentTools } from '../../src/run/tool-policy.js'
 import type { BuiltinToolRuntimeContext } from '../../src/run/tool-types.js'
+import { prepareLocalFixtureActor } from '../../test-harness/local-human-authority.js'
 
 const databaseTest = process.env.DATABASE_URL ? test : test.skip
 
@@ -40,9 +41,10 @@ databaseTest('shared incoming actions wake their granted agent once and recheck 
     imapHost: 'imap.example.test', imapPort: 993, smtpHost: 'smtp.example.test', smtpPort: 465, status: 'active' } })
   await prisma.mailboxConnectionAgentAccess.create({ data: { connectionId: mailbox.id, agentId: agent.id,
     organizationId: org.id, grantedByUserId: user.id } })
-  const actor = AuthorizedActionContextSchema.parse({ actor: { actorId: user.id, actorType: 'user', roles: ['admin'] },
+  const actor = await prepareLocalFixtureActor(prisma, AuthorizedActionContextSchema.parse({
+    actor: { actorId: user.id, actorType: 'user', roles: ['admin'] },
     tenant: { organizationId: org.id, teamId: team.id },
-    actionContext: { requestId: randomUUID(), effectiveUserId: user.id } })
+    actionContext: { requestId: randomUUID(), effectiveUserId: user.id } }))
   const saved = await mailAutomationSettings({ prisma, encryptionKeyRing: 'synthetic-mail-settings-test-key-32' },
     { organizationId: org.id, teamId: team.id, userId: user.id, isManager: true }, actor,
     { id: mailbox.id, kind: 'mailbox' }, { defaultAction: agent.id, folderActions: {} },

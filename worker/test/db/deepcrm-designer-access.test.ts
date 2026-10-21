@@ -84,13 +84,13 @@ runDatabaseTest('the Designer grants a DeepCRM group in one call and reads DeepC
     })), /exactly one of toolRegistryEntryId or toolRegistryEntryIds/)
 
     const inspected = (await runAgentToolAccessInspectTool(owner, { agentId: seed.agentId })).outputPreview
-    assert.match(inspected, /DeepCRM · Sales · Schema\n- crm_attribute_archive \| registryId=[0-9a-f-]+ \| explicit \| not granted/)
-    assert.match(inspected, /DeepCRM · Sales · Records\n- crm_record_delete \| registryId=[0-9a-f-]+ \| explicit \| granted\n- crm_record_get \| registryId=[0-9a-f-]+ \| standard \| on/)
-    assert.ok(inspected.indexOf('DeepCRM · Sales · Schema') < inspected.indexOf('DeepCRM · Sales · Records'),
+    assert.match(inspected, /DeepCRM · a team · Schema\n- crm_attribute_archive \| registryId=[0-9a-f-]+ \| explicit \| not granted/)
+    assert.match(inspected, /DeepCRM · a team · Records\n- crm_record_delete \| registryId=[0-9a-f-]+ \| explicit \| granted\n- crm_record_get \| registryId=[0-9a-f-]+ \| standard \| on/)
+    assert.ok(inspected.indexOf('DeepCRM · a team · Schema') < inspected.indexOf('DeepCRM · a team · Records'),
       'groups in DeepCRM\'s order')
 
     const catalogue = (await runAgentToolCatalogTool(owner, {})).outputPreview
-    assert.match(catalogue, /DeepCRM · Sales · Records \(2 tools\) \| 1 standard: on by default, set false by registry id to disable \| 1 explicit: off until an organisation owner grants them/)
+    assert.match(catalogue, /DeepCRM · a team · Records \(2 tools\) \| 1 standard: on by default, set false by registry id to disable \| 1 explicit: off until an organisation owner grants them/)
     assert.doesNotMatch(catalogue, /- crm_record_get \| key=/, 'DeepCRM rows are read by group, never one by one')
 
     // A member who cannot see the team's connector cannot grant it, as for any connector.

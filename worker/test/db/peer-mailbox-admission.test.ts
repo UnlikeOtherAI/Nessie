@@ -6,6 +6,7 @@ import {
   attributionFromActorContext,
   createLedgerIdentityService,
   LedgerIdentityError,
+  type UoaAssuranceResolver,
   viewerSatisfiesBasis,
 } from '@nessie/runtime'
 
@@ -44,6 +45,7 @@ const ledgerService = (input: {
   onTeamLookup?: (where: { id: string }) => void
   externalOrganizationId: string
   externalTeamId: string
+  assuranceResolver?: UoaAssuranceResolver
 }) => createLedgerIdentityService({
   prisma: {
     $queryRaw: input.prisma.$queryRaw.bind(input.prisma),
@@ -73,7 +75,8 @@ const ledgerService = (input: {
     kid: 'mailbox-test',
     ledgerAudience: 'https://ledger.unlikeotherai.com',
     privateKeyPem: ledgerPrivateKey,
-    sourceDomain: 'api.nessie.works',
+    sourceDomain: 'nessie.test',
+    assuranceResolver: input.assuranceResolver,
   },
   fetchImpl: (async () => {
     input.onExchange?.()
@@ -131,6 +134,7 @@ runDatabaseTest('peer delivery keeps a restricted research basis through the coo
   let linkedTeamId: string | undefined
   const valid = ledgerService({
     prisma,
+    assuranceResolver: seed.authority.resolver,
     link: { status: 'linked', uoaSub: peerIdentity(seed, 'requester-one').subject, uoaTokenVersion: 3 },
     externalOrganizationId: seed.externalOrganizationId, externalTeamId: seed.externalTeamId,
     onExchange: () => { exchanges += 1 },
