@@ -57,7 +57,8 @@ export const personalSmsOwnerRunReply = async (prisma: PrismaClient, input: {
     return run.runId
   })
   if (runId) {
-    const run = await prisma.run.findUniqueOrThrow({ where: { id: runId }, select: { status: true, checkpoint: { select: { consumedByRunId: true } } } })
+    const run = await prisma.run.findUniqueOrThrow({ where: { id: runId },
+      select: { status: true, checkpoint: { select: { consumedByRunId: true } } } })
     if (run.checkpoint?.consumedByRunId) {
       throw new QueueRetryAfterError('Waiting for the personal SMS continuation', 1000,
         { reason: 'personal_sms_run', expiresAt })
