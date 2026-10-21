@@ -42,7 +42,7 @@ import {
 } from './finder-view'
 import { buildAgentOpenAction } from './finder-toolbar-actions'
 import { useRememberFinderView } from './useFinderViewMemory'
-import { agentDocumentsSpaceDisplayName } from './agent-space-name'
+import { finderFolderLevels } from './finder-folder-levels'
 import { finderText } from './finder-text'
 import { FinderUploadInput, UploadLeaveGuard, useFinderUploads } from './UploadQueue'
 import { useFinderMenus } from './FinderContextMenus'
@@ -154,28 +154,14 @@ export const DocumentsFinder = ({
     [childrenOf, reviewVisibleIds, rootPages, sort],
   )
 
-  const levels: FinderFolderLevel[] = useMemo(() => {
-    if (!selectedSpaceId || virtualKind) return []
-    // An agent's Documents home is named `${agent} — Documents`; in the
-    // column's own header the suffix is furniture (agent-space-name.ts).
-    const spaceName = spaceDisplayName ?? selectedSpace?.name ?? finderText('documents', 'Documents')
-    return [
-      {
-        depth: 0,
-        key: `space:${selectedSpaceId}`,
-        parentPageId: null,
-        title: selectedSpace?.ownerAgentId
-          ? agentDocumentsSpaceDisplayName(spaceName)
-          : spaceName,
-      },
-      ...pathPages.map((folder, index) => ({
-        depth: index + 1,
-        key: `folder:${folder.id}`,
-        parentPageId: folder.id,
-        title: folder.title,
-      })),
-    ]
-  }, [selectedSpace?.name, selectedSpace?.ownerAgentId, pathPages, selectedSpaceId, spaceDisplayName, virtualKind])
+  const levels: FinderFolderLevel[] = useMemo(() => finderFolderLevels({
+    ownerAgentId: selectedSpace?.ownerAgentId,
+    pathPages,
+    spaceDisplayName,
+    spaceId: selectedSpaceId,
+    spaceName: selectedSpace?.name,
+    virtualKind,
+  }), [selectedSpace?.name, selectedSpace?.ownerAgentId, pathPages, selectedSpaceId, spaceDisplayName, virtualKind])
 
   const virtualColumnKey = virtualKind ? `virtual:${virtualKind}` : null
   const agentsDirectorySelected = knowledge.selectedRoot?.kind === 'agents'
