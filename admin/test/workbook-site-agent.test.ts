@@ -29,11 +29,11 @@ const setup = () => {
   model.flushSendQueue()
   const flushes: BridgeFlush[] = []
   const bridge = attachModelBridge(model, { onFlush: (flush) => flushes.push(flush) })
-  const state = { canEdit: true, available: true, editing: false, redraws: 0,
+  const state = { canEdit: true, available: true, editing: false, redraws: 0, paint: Promise.resolve(),
     viewport: { left: 0, top: 0, right: 500, bottom: 300 } }
   const definitions = createWorkbookSiteAgentCapabilities({ model, canEdit: () => state.canEdit,
     available: () => state.available, editing: () => state.editing, viewport: () => state.viewport,
-    flush: bridge.flushNow, redraw: () => { state.redraws += 1 } })
+    flush: bridge.flushNow, redraw: () => { state.redraws += 1; return state.paint } })
   const invoke = async (name: string, input: Record<string, unknown> = {}, signal = new AbortController().signal) => {
     const definition = definitions.find((item) => item.name === `workbook_${name}`)!
     return await definition.execute(input, { signal }) as Record<string, unknown>
@@ -217,4 +217,26 @@ test('a partial engine failure remains an unknown local outcome and still drains
     assert.equal(fixture.model.getCellContent(0, 1, 2), '')
     assert.equal(fixture.flushes.at(-1)?.intents.length, 1)
   } finally { fixture.close() }
+})
+
+test('workbook navigation and edits complete only after their owner has finished redrawing', async () => {
+  for (const action of ['select', 'write', 'format']) {
+    const fixture = setup()
+    let release!: () => void
+    try {
+      const observation = await fixture.observe()
+      fixture.state.paint = new Promise<void>((resolve) => { release = resolve })
+      let completed = false
+      const result = fixture.invoke(action, { observation, range: 'A1',
+        ...(action === 'write' ? { values: [['After paint']] } : {}),
+        ...(action === 'format' ? { style: { bold: true } } : {}),
+      }).then((value) => { completed = true; return value })
+      await Promise.resolve()
+      assert.equal(fixture.state.redraws, 1)
+      assert.equal(completed, false)
+      release()
+      assert.notEqual((await result).status, 'refused')
+      assert.equal(completed, true)
+    } finally { release?.(); fixture.close() }
+  }
 })

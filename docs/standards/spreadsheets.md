@@ -453,6 +453,9 @@ through the browser-safe `@nessie/spreadsheet/engine` export.
 
 Edits call the mounted model through `applyIntent`, with evaluation paused,
 then use its existing journal bridge, flush and repaint. A result says
+completion only after IronCalc's React render/effects and the next animation
+frame, so the next inspection observes the new viewport rather than racing its
+redraw. An edit result says
 `applied_locally` with `persisted: false`; the ordinary live lane still owns
 server admission, retry, conflict handling and durable completion. No new API
 or workbook cache is introduced. The local-only Site agent workbook fixture
