@@ -5,7 +5,7 @@ import { mayReadPhoneTranscript, phoneCallListWhere } from '../services/voice/te
 import { registerPhoneCallLifecycleRoutes } from './phone-call-lifecycle.js'
 import { recoverPhoneTransfers } from '../services/voice/telephony/phone-transfer-recovery.js'
 import { smsDestinationCountry, dispatchOutboundPhoneCall,
-  lockSmsNumber, personalSmsOwnerHome, SmsDomainError,
+  assertExternalPhoneDestination, lockSmsNumber, personalSmsOwnerHome, SmsDomainError,
   twilioControlVoiceCall, twilioReadVoiceCall } from '@nessie/team-admin'
 import { parseInput, sendApiError } from '../lib/api.js'
 import { requireMailMutationRequest } from './connected-mail.js'
@@ -93,6 +93,7 @@ export const registerPhoneCallRoutes = (app: FastifyInstance, deps: RouteDeps, s
             status: { in: ['setup', 'active'] } } }, include: { number: true, voiceBinding: { include: { agent: true } } } })
         if (!allocation) throw new SmsDomainError('VOICE_NUMBER_UNAVAILABLE', 404)
         if (allocation.number.country !== country) throw new SmsDomainError('VOICE_DOMESTIC_ONLY', 400)
+        await assertExternalPhoneDestination(tx, body.to)
         if (allocation.personalOwnerSub && actor.actionContext.uoaIdentity?.subject !== allocation.personalOwnerSub) {
           throw new SmsDomainError('VOICE_PERSONAL_OWNER_REQUIRED', 403)
         }
@@ -140,6 +141,7 @@ export const registerPhoneCallRoutes = (app: FastifyInstance, deps: RouteDeps, s
     } catch (error) {
       if (error instanceof SmsDomainError) return sendApiError(reply, error.status, error.code,
         error.code === 'VOICE_DOMESTIC_ONLY' ? 'Calls are limited to the number’s own country.'
+          : error.code === 'VOICE_AGENT_DESTINATION_BLOCKED' ? 'This destination cannot be called.'
           : error.code === 'VOICE_CALL_KEY_REUSED' ? 'This call request key belongs to a different call.'
             : 'The selected number or call responder is unavailable.')
       return sendApiError(reply, 503, 'VOICE_UNAVAILABLE', 'The call could not be admitted. No automatic redial was attempted.')

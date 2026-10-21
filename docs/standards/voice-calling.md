@@ -31,6 +31,11 @@ domestic call, see its state, end it, and transfer a connected call to a domesti
 human number. Its history control appears only when the caller is entitled to
 read the saved agent speech. The history labels this as generated agent text;
 it is not a recording, proof of playback, or a caller transcript.
+An outbound agent call or human transfer cannot target any Nessie-owned number,
+including a number in another team or organisation. This is checked before
+creating a call or transfer and again before Twilio dials. Released numbers are
+no longer managed and may be called. The refusal does not disclose who owns the
+destination.
 The member's Profile → My calls lists only calls that member joined. It reuses
 the same participant-scoped history view, so a member can reach saved speech
 without permission to manage the Twilio number.
