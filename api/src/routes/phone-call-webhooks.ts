@@ -155,13 +155,14 @@ export const registerPhoneCallWebhookRoutes = (
       }
       const twiml = (body: string) => reply.type('text/xml; charset=utf-8').send(body)
       if (fields.AccountSid !== sms.provider.config.accountSid) return twiml(twilioUnavailableVoice())
-      if (!/^[0-9]{6}$/.test(fields.Digits ?? '')) return twiml(twilioUnavailableVoice())
+      const code = fields.Digits
+      if (!code || !/^[0-9]{6}$/.test(code)) return twiml(twilioUnavailableVoice())
       try {
         const service = telephoneService ?? uoaTelephoneService()
         if (!service.verifyProof) return twiml(twilioUnavailableVoice())
         const result = await verifyInboundCallProof({ prisma: deps.prisma,
           service: { verifyProof: service.verifyProof }, callId: query.data.callId,
-          challengeId: query.data.challengeId, code: fields.Digits,
+          challengeId: query.data.challengeId, code,
           accountSid: sms.provider.config.accountSid, callSid: fields.CallSid ?? '',
           from: fields.From ?? '', to: fields.To ?? '' })
         if (result === 'invalid') return twiml(twilioGatherProofCode({
