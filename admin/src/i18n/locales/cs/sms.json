@@ -456,7 +456,7 @@
   "voiceService": "Hlasová služba",
   "voiceServiceExplanation": "Zapněte nebo vypněte hovory pro toto číslo. SMS zůstávají oddělené.",
   "voiceServiceOff": "Hovory jsou pro toto číslo vypnuté.",
-  "callChargesExplanation": "Zapnutí tohoto oprávnění je zdarma. Až budou hovory dostupné, účtují se zvlášť minuty a přenos zvuku; AI hlas spotřebovává tokeny. Pronájem čísla pokračuje. Odchozí hovory jsou pouze vnitrostátní.",
+  "callChargesExplanation": "Zapnutí tohoto oprávnění je zdarma. Pronájem čísla pokračuje. Hovory a přenos zvuku se účtují podle využití; modely AI používají tokeny Ledger a rozpoznávání či syntéza řeči mohou mít další poplatky. Odchozí hovory jsou pouze vnitrostátní.",
   "clientsInbox": "Schránka Klienti",
   "numberSetupTitle": "Připravujeme vaše číslo",
   "numberSetupExplanation": "Nessie automaticky nastaví příjem zpráv a připraví vaše číslo. Nastavení pokračuje i po opuštění stránky.",

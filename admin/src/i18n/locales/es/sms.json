@@ -453,7 +453,7 @@
   "voiceService": "Servicio de voz",
   "voiceServiceExplanation": "Activa o desactiva las llamadas de este número. Los SMS se gestionan por separado.",
   "voiceServiceOff": "Las llamadas están desactivadas para este número.",
-  "callChargesExplanation": "Activar este permiso no tiene coste. Cuando haya llamadas disponibles, los minutos y el audio en directo tendrán cargos adicionales; la voz de IA consume tokens. El alquiler del número continúa. Las llamadas salientes solo pueden ser nacionales.",
+  "callChargesExplanation": "Activar este permiso no tiene coste. El alquiler del número continúa. Las llamadas y el audio en directo se cobran según el uso; los modelos de IA usan tokens de Ledger, y el reconocimiento o la síntesis de voz pueden añadir cargos. Las llamadas salientes solo pueden ser nacionales.",
   "clientsInbox": "Bandeja de Clientes",
   "numberSetupTitle": "Preparando tu número",
   "numberSetupExplanation": "Nessie configura los mensajes entrantes y prepara tu número automáticamente. La configuración continúa si sales de esta página.",

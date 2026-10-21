@@ -453,7 +453,7 @@
   "voiceService": "Voice service",
   "voiceServiceExplanation": "Turn calling on or off for this number. Text messaging stays separate.",
   "voiceServiceOff": "Calling is off for this number.",
-  "callChargesExplanation": "Switching this permission on has no charge. When calls are available, phone minutes and live audio cost extra; AI voice uses tokens. Number rental continues. Outbound calls are domestic only.",
+  "callChargesExplanation": "Switching this permission on has no charge. Number rental continues. Calls and live audio incur usage charges; AI models use Ledger tokens, and speech recognition or synthesis may add charges. Outbound calls are domestic only.",
   "clientsInbox": "Clients inbox",
   "numberSetupTitle": "Getting your number ready",
   "numberSetupExplanation": "Nessie connects incoming messages and prepares your number automatically. Setup continues if you leave this page.",
