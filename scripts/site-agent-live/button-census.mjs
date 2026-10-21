@@ -1,0 +1,143 @@
+const ACTION_ROLES = new Set(['button', 'link', 'tab', 'menuitem', 'menuitemcheckbox', 'menuitemradio'])
+const SAFE_SKIP_PREFIXES = ['/channels', '/comms', '/mail', '/threads', '/unread-messages', '/feedback']
+const UUID = /^[\da-f]{8}-[\da-f]{4}-[\da-f]{4}-[\da-f]{4}-[\da-f]{12}$/i
+
+export const readRouteTemplates = (source) => {
+  const block = /SITE_AGENT_ROUTE_TEMPLATES\s*=\s*\[([\s\S]*?)\]/.exec(source)?.[1]
+  if (!block) throw Object.assign(new Error('ROUTE_TEMPLATES_UNAVAILABLE'), { code: 'ROUTE_TEMPLATES_UNAVAILABLE' })
+  return [...block.matchAll(/^\s*"([^"\r\n]+)"\s*,?\s*$/gm)].map((match) => match[1])
+}
+
+const escapeRegex = (value) => value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+export const routeTemplateForPath = (pathname, templates) => {
+  for (const template of templates) {
+    const pattern = template.split('/').map((segment) => segment === '*' ? '.+'
+      : segment.startsWith(':') ? '[^/]+' : escapeRegex(segment)).join('/')
+    if (new RegExp(`^${pattern}/?$`).test(pathname)) return template
+  }
+  return null
+}
+
+export const isButtonCensusRouteAllowed = (template) => Boolean(template && template !== '/'
+  && template.startsWith('/') && !SAFE_SKIP_PREFIXES.some((prefix) =>
+    template === prefix || template.startsWith(`${prefix}/`)))
+
+/** Read-only census allowlist: standard auth redemption, app heartbeats and the current-page receipt only. */
+export const classifyButtonCensusRequest = (method, pathname, installationPublicId, requestOrigin, expectedOrigin) => {
+  if (['GET', 'HEAD', 'OPTIONS'].includes(method)) return 'read'
+  if (requestOrigin && expectedOrigin && requestOrigin !== expectedOrigin) return 'blocked_write'
+  if (!pathname.startsWith('/api/')) return 'blocked_write'
+  if (method !== 'POST') return 'blocked_write'
+  if (pathname === '/api/auth/refresh' || pathname === '/api/auth/debug-login/redeem') return 'auth_session'
+  if (pathname === '/api/presence/heartbeat') return 'presence_heartbeat'
+  if (pathname === '/api/push-surfaces/heartbeat') return 'push_surface_heartbeat'
+  if (UUID.test(installationPublicId ?? '')
+    && pathname === `/api/site-agent/embed/${installationPublicId}/page`) return 'page_sync'
+  return 'blocked_write'
+}
+
+/** Independent, in-memory browser inventory of enabled visible actions in the foremost page root. */
+export const collectVisibleActionInventory = (page) => page.evaluate(() => {
+  const visible = (element) => {
+    if (!(element instanceof HTMLElement) || element.closest(
+      '[hidden], [inert], [aria-hidden="true"], [data-nessie-site-agent-ignore], [data-nessie-assistant-panel], [data-nessie-private]')) return false
+    for (let current = element; current; current = current.parentElement) {
+      const style = getComputedStyle(current)
+      if (style.display === 'none' || style.visibility === 'hidden' || style.visibility === 'collapse' || style.opacity === '0') return false
+    }
+    return element.getClientRects().length > 0
+  }
+  const overlays = [...document.querySelectorAll('dialog[open], [popover], [role="dialog"], [role="menu"], [role="listbox"]')]
+    .filter((element) => visible(element) && !element.querySelector('[data-nessie-assistant-panel]')
+      && (element.getAttribute('role') !== 'listbox'
+        || ['absolute', 'fixed'].includes(getComputedStyle(element).position)))
+  const z = (element) => {
+    let highest = 0
+    try { if (element.matches(':modal, :popover-open')) highest = 10_000_000_000 } catch { /* old Chrome */ }
+    for (let node = element; node instanceof HTMLElement; node = node.parentElement) {
+      highest = Math.max(highest, Number(getComputedStyle(node).zIndex) || 0)
+    }
+    return highest
+  }
+  overlays.sort((left, right) => z(left) - z(right))
+  const root = overlays.at(-1) ?? document.body
+  const inViewport = (element) => {
+    const rect = element.getBoundingClientRect()
+    let left = 0, top = 0, right = innerWidth, bottom = innerHeight
+    for (let parent = element.parentElement; parent; parent = parent.parentElement) {
+      const style = getComputedStyle(parent), clip = parent.getBoundingClientRect()
+      if (['auto', 'scroll', 'hidden', 'clip'].includes(style.overflowX)) {
+        left = Math.max(left, clip.left); right = Math.min(right, clip.right)
+      }
+      if (['auto', 'scroll', 'hidden', 'clip'].includes(style.overflowY)) {
+        top = Math.max(top, clip.top); bottom = Math.min(bottom, clip.bottom)
+      }
+    }
+    return rect.bottom > top && rect.top < bottom && rect.right > left && rect.left < right
+  }
+  const roleOf = (element) => element.getAttribute('role')
+    || (element instanceof HTMLAnchorElement ? 'link'
+      : element instanceof HTMLButtonElement || ['BUTTON', 'SUMMARY'].includes(element.tagName)
+        || (element instanceof HTMLInputElement && ['button', 'submit', 'reset'].includes(element.type)) ? 'button' : '')
+  const text = (element) => (element.innerText ?? element.textContent ?? '').replace(/\s+/g, ' ').trim()
+  const nameOf = (element) => {
+    const labelledBy = (element.getAttribute('aria-labelledby') ?? '').split(/\s+/).filter(Boolean)
+      .map((id) => document.getElementById(id)).filter((label) => label && visible(label)).map(text).join(' ')
+    if (element.getAttribute('aria-label')) return element.getAttribute('aria-label').trim()
+    if (labelledBy) return labelledBy.trim()
+    if (element instanceof HTMLInputElement && ['button', 'submit', 'reset'].includes(element.type)) return element.value.trim()
+    return text(element) || element.getAttribute('title')?.trim() || ''
+  }
+  const selector = 'button, a[href], input[type="button"], input[type="submit"], input[type="reset"],'
+    + '[role="tab"], [role="menuitem"], [role="menuitemcheckbox"], [role="menuitemradio"]'
+  const candidates = [...root.querySelectorAll(selector)].filter((element) => visible(element)
+    && ACTION_ROLES.has(roleOf(element)))
+  const enabled = (element) => !(element.matches(':disabled') || element.getAttribute('aria-disabled') === 'true')
+  const controls = candidates.filter(enabled).map((element) => ({ role: roleOf(element), name: nameOf(element), operations: ['click'],
+    menuTrigger: element.getAttribute('aria-haspopup') === 'menu', onscreen: inViewport(element) }))
+  const scrollables = [root, ...root.querySelectorAll('*')].filter((element) => element instanceof HTMLElement && visible(element)
+    && element.scrollHeight > element.clientHeight + 2 && ['auto', 'scroll'].includes(getComputedStyle(element).overflowY))
+    .map((element, index) => {
+      const rect = element.getBoundingClientRect()
+      return { index, top: element.scrollTop, max: Math.max(0, element.scrollHeight - element.clientHeight),
+        x: Math.max(1, Math.min(innerWidth - 1, rect.left + rect.width / 2)),
+        y: Math.max(1, Math.min(innerHeight - 1, rect.top + Math.min(rect.height / 2, innerHeight / 2))) }
+    })
+  const links = [...root.querySelectorAll('a[href]')].filter((element) => visible(element) && inViewport(element))
+    .map((element) => element.href)
+  return { controls, unnamed: controls.filter(({ name }) => !name).length,
+    disabled: candidates.length - controls.length, menuTriggers: controls.filter(({ menuTrigger }) => menuTrigger).length,
+    scrollables, links, rootRole: root.getAttribute('role') ?? (root.tagName === 'BODY' ? 'body' : 'dialog') }
+})
+
+/** Strict multiset comparison; returned receipts contain counts and status only. */
+export const compareAdvertisedActions = (snapshot, inventory) => {
+  if (snapshot?.status !== 'observed' || !snapshot.value || typeof snapshot.value !== 'object') {
+    return { status: 'failed', code: 'PAGE_INSPECT_FAILED', expected: inventory.controls.length, matched: 0 }
+  }
+  if (snapshot.value.truncated === true || snapshot.value.capabilityStatus !== 'ready') {
+    return { status: 'partial', code: 'OBSERVATION_TRUNCATED', expected: inventory.controls.length, matched: 0 }
+  }
+  if (inventory.unnamed > 0) {
+    return { status: 'failed', code: 'UNNAMED_VISIBLE_ACTION', expected: inventory.controls.length, matched: 0 }
+  }
+  const observed = Array.isArray(snapshot.value.controls) ? snapshot.value.controls : []
+  const refs = observed.map(({ ref }) => ref)
+  if (refs.some((ref) => typeof ref !== 'string' || !ref) || new Set(refs).size !== refs.length) {
+    return { status: 'failed', code: 'INVALID_CONTROL_REF', expected: inventory.controls.length, matched: 0 }
+  }
+  const used = new Set()
+  for (const expected of inventory.controls) {
+    const index = observed.findIndex((actual, actualIndex) => !used.has(actualIndex)
+      && actual.role === expected.role && actual.name === expected.name && actual.disabled !== true
+      && actual.operations?.includes('click'))
+    if (index < 0) return { status: 'failed', code: 'ACTION_NOT_ADVERTISED', expected: inventory.controls.length,
+      matched: used.size }
+    used.add(index)
+  }
+  const actionable = observed.filter((actual) => ACTION_ROLES.has(actual.role) && actual.disabled !== true
+    && actual.operations?.includes('click'))
+  if (actionable.length !== inventory.controls.length) return { status: 'failed', code: 'UNSCOPED_ADVERTISED_ACTION',
+    expected: inventory.controls.length, matched: used.size }
+  return { status: 'passed', expected: inventory.controls.length, matched: used.size }
+}
