@@ -53,8 +53,8 @@ export const agentKeys = {
   funding: (agentId: string, teamId?: string, contentScope: string | null = null) =>
     ['agents', agentId, 'model-funding', teamId ?? null, contentScope] as const,
   models: ['agents', 'models'] as const,
-  telephoneVoiceModels: (generation: number) => ['agents', 'telephone-voice', 'models', generation] as const,
-  telephoneVoiceChoice: (agentId: string, generation: number) =>
+  telephoneVoiceModels: (generation: string) => ['agents', 'telephone-voice', 'models', generation] as const,
+  telephoneVoiceChoice: (agentId: string, generation: string) =>
     ['agents', 'telephone-voice', 'choice', agentId, generation] as const,
   modelOptions: (agentId?: string, contentScope: string | null = null, privateCreate = false) =>
     ['agents', 'models', agentId ?? (privateCreate ? 'private-create' : 'create'), contentScope] as const,
