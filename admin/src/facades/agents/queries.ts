@@ -1,4 +1,5 @@
 import { useCallback, useMemo } from 'react'
+import { ApiClientError } from '@nessie/client-core'
 import { AgentAvailabilityProjectionSchema, AgentRecordSchema, AgentConversationSuggestionsSchema } from '@nessie/schemas'
 import {
   infiniteQueryOptions,
@@ -67,7 +68,9 @@ export const useAgentDetail = (agentId?: string) => {
     )),
     enabled: content.key !== null && Boolean(agentId),
     // A failed mobile read should repair itself while the page remains open.
-    refetchInterval: (query) => query.state.status === 'error' ? 15_000 : false,
+    refetchInterval: (query) => query.state.status === 'error'
+      && !(query.state.error instanceof ApiClientError && query.state.error.status === 404)
+      ? 15_000 : false,
     staleTime: 30_000,
   })
   return { ...query, data: content.key === null ? undefined : query.data }

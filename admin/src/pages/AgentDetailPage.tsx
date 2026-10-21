@@ -1,4 +1,5 @@
 import { useOpenRoute } from '../navigation/useOpenRoute'
+import { ApiClientError } from '@nessie/client-core'
 import { useMemo } from 'react'
 import { useLocation, useParams } from 'react-router-dom'
 import { AgentPage } from '../components/features/agents/page/AgentPage'
@@ -30,6 +31,7 @@ export const AgentDetailPage = () => {
   const { agentId } = useParams<{ agentId?: string }>()
   const agentQuery = useAgentDetail(agentId)
   const agent = agentQuery.data
+  const notFound = agentQuery.error instanceof ApiClientError && agentQuery.error.status === 404
   const onBack = () => {
     if (navigation) {
       navigation.performBack()
@@ -50,7 +52,7 @@ export const AgentDetailPage = () => {
           errorLabel={t('detail.loadFailed')}
           isEmpty
           loadingLabel={t('detail.loading')}
-          query={agentQuery}
+          query={{ ...agentQuery, isError: agentQuery.isError && !notFound }}
         >
           {() => null}
         </QueryState>
