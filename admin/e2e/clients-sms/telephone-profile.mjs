@@ -65,6 +65,10 @@ try {
     await page.getByRole('button', { name: 'Confirm code', exact: true }).click()
     await page.getByText('Verified', { exact: true }).waitFor()
     assert.equal(await section.getByText('Could not verify the code. Check it or request a new one.').count(), 0)
+    assert.equal(await section.getByRole('button', { name: 'Verify my number', exact: true }).count(), 0,
+      'Verified number does not offer another code')
+    assert.equal(await section.getByRole('button', { name: 'Remove', exact: true }).count(), 1,
+      'Verified number can still be removed')
     await Promise.all([page.waitForResponse((response) => response.url().endsWith('/visibility')
       && response.status() === 200), page.getByRole('switch', { name: 'Visible to colleagues' }).click()])
     await page.waitForFunction(() => document.querySelector('[role="switch"][aria-label="Visible to colleagues"]')
