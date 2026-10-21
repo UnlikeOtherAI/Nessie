@@ -213,7 +213,7 @@ test('system calls act for the requester as the component\'s stable agent on the
       tenant: { organizationId: ORG, teamId: '0b5f2f1e-6a1e-4c55-9d52-2a4b1e0c6b11' },
       actionContext: { requestId: '0b5f2f1e-6a1e-4c55-9d52-2a4b1e0c6b15', uoaIdentity: identity },
     },
-  } as DeepWaterBriefRun
+  } as unknown as DeepWaterBriefRun
   const watch = deepWaterSystemAttribution(run, { systemComponent: 'deep-water.delivery', identity })
   const again = deepWaterSystemAttribution(run, { systemComponent: 'deep-water.delivery', identity })
   assert.equal(watch.runId, run.id)
