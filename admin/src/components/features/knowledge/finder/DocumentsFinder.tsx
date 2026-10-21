@@ -217,10 +217,9 @@ export const DocumentsFinder = ({
 
   // Where an opened document goes: the pane beside the browser, or — on the
   // desktop shell — a window of its own. A folder never reaches it.
-  const { archiveDialog, openArchive, openDocument, openFileOrDocument, openVirtualArchive } =
-    useFinderArchive(Boolean(knowledge.selectedSpace?.canWrite), (folderId, spaceId) => {
-      knowledge.openPageDeepLink({ pageId: folderId, spaceId })
-    })
+  const { archiveDialog, openArchive, openDocument, openFileOrDocument, openVirtualArchive, unarchiveById } =
+    useFinderArchive(Boolean(knowledge.selectedSpace?.canWrite), (folderId, spaceId) =>
+      knowledge.openPageDeepLink({ pageId: folderId, spaceId }))
 
   const openPageIn = useCallback(
     (level: FinderFolderLevel, page: KnowledgePageRecord) => {
@@ -311,6 +310,7 @@ export const DocumentsFinder = ({
   const menus = useFinderMenus({
     onConvertToSpreadsheet: spaceCanWrite ? spreadsheets.convert : undefined,
     onOpenArchive: openArchive,
+    onUnarchive: unarchiveById,
     onCreateRootFolder,
     onCreateSpreadsheet: spaceCanWrite ? spreadsheets.openCreate : undefined,
     onImportSpreadsheet: spaceCanWrite ? spreadsheets.openImport : undefined,
