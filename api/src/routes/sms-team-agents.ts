@@ -80,7 +80,7 @@ export const registerSmsTeamAgentRoutes = (app: FastifyInstance, context: SmsAdm
         throw new SmsDomainError('PERSONAL_OWNER_UNAVAILABLE')
       }
       const authorizeOwner = async (subject: string): Promise<boolean> => {
-        const access = withUoaRosterSubjectAssertion(team,
+        const access = await withUoaRosterSubjectAssertion(team,
           selected.actor.actionContext.uoaIdentity, {})
         const cursors = new Set<string>()
         let cursor: string | undefined
