@@ -1,7 +1,8 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { SmsNumber } from '../../../facades/sms/contracts'
-import { useStartTelephoneCall, useTelephoneCalls } from '../../../facades/voice/telephone-calls'
+import { useEndTelephoneCall, useStartTelephoneCall,
+  useTelephoneCalls } from '../../../facades/voice/telephone-calls'
 import { formErrorMessage } from '../../../facades/forms/form-errors'
 import { DataTable } from '../../shared/DataTable'
 import { FormField } from '../../shared/FormField'
@@ -15,6 +16,7 @@ export const NumberCalls = ({ number }: { number: SmsNumber }) => {
   const { t, i18n } = useTranslation('sms')
   const calls = useTelephoneCalls(number.canManage)
   const start = useStartTelephoneCall()
+  const end = useEndTelephoneCall()
   const [destination, setDestination] = useState('')
   const [idempotencyKey, setIdempotencyKey] = useState(() => crypto.randomUUID())
   const forNumber = calls.data?.calls.filter(call => call.fromNumber === number.number
@@ -54,6 +56,9 @@ export const NumberCalls = ({ number }: { number: SmsNumber }) => {
     {start.isError ? <p role="alert" className="text-sm text-[color:var(--danger-text)]">
       {formErrorMessage(start.error, t('callStartFailed'))}
     </p> : null}
+    {end.isError ? <p role="alert" className="text-sm text-[color:var(--danger-text)]">
+      {formErrorMessage(end.error, t('callEndFailed'))}
+    </p> : null}
     {calls.isError ? <p role="alert" className="text-sm text-[color:var(--danger-text)]">
       {t('callsLoadFailed')}
     </p> : <DataTable label={t('callsTitle')} expandable={false} layout="fixed"
@@ -67,6 +72,11 @@ export const NumberCalls = ({ number }: { number: SmsNumber }) => {
           render: call => status(call.status) },
         { key: 'time', header: t('callTime'), secondary: true,
           render: call => date(call.createdAt) },
+        { key: 'action', header: t('callAction'), render: call =>
+          !call.endedAt && ['initiated', 'ringing', 'in-progress'].includes(call.status)
+            ? <button className="admin-button admin-button-secondary" disabled={end.isPending}
+              onClick={() => end.mutate(call.id)} type="button">{t('endCall')}</button>
+            : null },
       ]} />}
   </Section>
 }
