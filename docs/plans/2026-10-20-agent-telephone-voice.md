@@ -53,10 +53,19 @@ organisation-wide roster does not include this field. UOA decides disclosure
 on each roster read; Nessie keeps no colleague telephone profile copy.
 The focused server gates are `test:telephone` on API and
 `test:voice-provider` on team-admin, run through Turbo with `DATABASE_URL`
-exported. The personal profile's mock browser journey is
+exported. On 21 October, 16 focused telephone API tests and six team-admin
+voice tests passed on Maxis. The personal profile's mock browser journey is
 `pnpm --filter @nessie/admin test:e2e:telephone-profile` against
-`pnpm --filter @nessie/admin dev:sms-review`; the People view and live UOA
-profile relay require separate verification.
+`pnpm --filter @nessie/admin dev:sms-review`; it passed at 390 and 1280 px on
+Maxis, including same-country sender gating, code entry, the verified badge and
+colleague visibility after reload. The selected-team voice-agent assignment,
+independent SMS destination and organisation-owned Allow calls switch passed
+the focused `--voice-destination-only` browser journey. The mock number setup
+journey also passed. The People view and live UOA profile relay require
+separate verification. The UOA companion contract merged in
+[UnlikeOtherAuthenticator PR #118](https://github.com/UnlikeOtherAI/UnlikeOtherAuthenticator/pull/118)
+after its PostgreSQL integration suite and dependency audit passed; production
+deployment and live provider operation have not been verified.
 An internal outbound intent claim now requires a reservation reference,
 verified model snapshot, live team voice binding and matching provider account;
 its idempotency key and reservation are unique before any Twilio effect. No
