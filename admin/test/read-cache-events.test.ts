@@ -121,6 +121,38 @@ test('an availability 404 cannot erase a successful conversation summary read', 
   } finally { h.cache.stop(); h.client.clear() }
 })
 
+test('one agent\u2019s refused status read retires that agent, never the list or the menu', async () => {
+  // The server once answered 404 for `/api/agents/:id/status` while its
+  // authorization lookup was slow; `deniedReadFamilies` then retired every
+  // `['agents', …]` query, and the sidebar's agents vanished right after they
+  // had loaded. The agent's own reads go; the list and its menu projection
+  // stay, and so does another agent's.
+  for (const status of [403, 404]) {
+    const h = harness()
+    const gone = product.id
+    const other = '55555555-5555-4555-8555-555555555555'
+    const menuKey = agentKeys.menu('visible')
+    const rows = [
+      { id: gone, name: 'CTO', role: 'Assistant', channelIds: [] },
+      { id: other, name: 'CFO', role: 'Assistant', channelIds: [] },
+    ]
+    try {
+      h.client.setQueryData(agentKeys.all, rows, { updatedAt: NOW })
+      h.client.setQueryData(menuKey, rows, { updatedAt: NOW })
+      h.client.setQueryData(agentKeys.activity(gone), { items: [] }, { updatedAt: NOW })
+      h.client.setQueryData(agentKeys.activity(other), { items: [] }, { updatedAt: NOW })
+      h.cache.flush()
+      await assert.rejects(h.client.fetchQuery({ queryKey: agentKeys.status(gone),
+        queryFn: () => Promise.reject(Object.assign(new Error('Refused'), { status })) }))
+      assert.deepEqual(h.client.getQueryData(agentKeys.all), rows, 'the list keeps its rows')
+      assert.deepEqual(h.client.getQueryData(menuKey), rows, 'and the menu its projection')
+      assert(h.values.get(READ_CACHE_KEY)?.includes('CTO'), 'the saved menu is not discarded')
+      assert.equal(h.client.getQueryData(agentKeys.activity(gone)), undefined, 'the refused agent\u2019s own reads go')
+      assert.deepEqual(h.client.getQueryData(agentKeys.activity(other)), { items: [] }, 'another agent\u2019s stay')
+    } finally { h.cache.stop(); h.client.clear() }
+  }
+})
+
 test('scope replacement cancels old reads and cannot re-save the old generation', async () => {
   const h = harness()
   let release!: (value: typeof product[]) => void
