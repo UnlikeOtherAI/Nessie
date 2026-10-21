@@ -7,9 +7,8 @@ Audit date: 20 October 2026. Repository base: `4eec58f582c71ffee866029eec1af1d45
 selector backed by authenticated Ledger discovery. The selection is stored in
 `agent_telephone_voice`; a new agent uses OpenAI `gpt-realtime` with the
 `marin` voice until a different admitted choice is saved. Discovery exposes
-Gemini and Inception as unavailable, and the UI cannot select them. This is
-configuration only: it does not establish a connected live call, and the
-runtime must still enforce prepaid admission before starting media.
+Gemini and Inception as unavailable, and the UI cannot select them. The paid
+runtime below independently enforces entitlement before starting media.
 Organisation admins may choose the system Personal Assistant's telephone
 model and voice. Its shared agent configuration applies to that assistant
 throughout the organisation; ordinary agent edit controls remain read-only.
@@ -17,8 +16,14 @@ The selected-team number detail is the Calls doorway. Its list shows the
 number's current and past call states, and managers can enter a domestic
 destination once a call responder is selected. A call request uses one
 idempotency key; after an uncertain response, the UI tells the manager to
-check the list before trying again. Call controls and transfer remain separate
-runtime work.
+check the list before trying again. An active call has a hang-up control;
+transfer and post-call artifacts remain separate runtime work.
+
+## Foundation checkpoint (20–21 October, before protocol 2 wiring)
+
+The disconnected-runtime statements in this checkpoint describe the original
+foundation. The current implementation and remaining gaps are recorded under
+[Protocol 2 telephone runtime](#protocol-2-telephone-runtime-implementation-not-live-acceptance).
 
 Implemented foundations on the integration branch: independent Twilio voice
 capability parsing in number inventory, a claim-before-effect voice tool receipt,
@@ -675,3 +680,66 @@ separate owner review whose only effect is the exact approved calendar creation.
 Database approval/resumption, rendered private history and live delivery remain
 acceptance gates. Phone-factor eligibility is rechecked through shared UOA admission. Basic or unit
 fixture replies must not be presented as proof of those requirements.
+
+### Protocol 2 telephone runtime (implementation, not live acceptance)
+
+The API now has a server-owned PCMU bridge for Ledger's persistent OpenAI
+session contract. Acoustic energy detects turns; utterances, transport queues
+and PSTN playback are bounded. Twilio mark acknowledgements provide the played
+cursor for interruption, rather than treating sent audio as heard audio. The
+bridge waits for Ledger's durable response receipt before committing a new turn.
+No caller transcription is claimed: Ledger's separately paid ASR stage is absent.
+
+Selecting a call responder prepares scoped UOA Voice grants through the live
+human billing actor, retaining their references in `SmsOperation` records with
+kind `voice_grant`. Call admission requires current allocation, number revision,
+agent, direction, UOA billing origin, entitled model/voice and a quote containing
+the fixed streaming tariff. A `voice_call` operation freezes the dispatch
+fingerprint and reservation. The call freezes provider/model/voice separately.
+Neither operation kind changes SMS billing or delivery. Signed stream start/stop
+evidence is saved before UOA submission and replayed by the bounded API recovery
+loop. A disconnected stream without its signed stop retains financial uncertainty.
+
+Selected-team managers can list recent calls at `GET /api/voice/telephone/calls`
+and explicitly request a domestic outbound call with `POST` to that path using
+`numberId`, `to` and a UUID `idempotencyKey`. Provider country lookup, live number
+permission, entitled Ledger discovery and UOA prepaid admission precede the
+one-shot Twilio dispatch. An uncertain dispatch is never automatically redialed.
+The inbound registered caller path can issue a single-use media lease only after
+its paid admission. Call duration is bounded to at most four minutes and the
+remaining caller admission lifetime. Provider-enforced cutoff and UOA tariff
+configuration remain prerequisites enforced by the upstream paid contract.
+
+Substantive gaps remain: registered caller ID does not authorize private browser
+conversation context or privileged tools; the runtime therefore has no such
+context or tools. Personal guests never receive private PA instructions. Owner
+SMS step-up, useful authorized tools, owner-confirmed guest scheduling, caller
+transcripts and human transfer need their own implementation and acceptance.
+The new routes must be registered with the integrated telephone-model resolver.
+No live routing change, paid provider request or external telephone call was
+performed by this implementation. Deployed acceptance remains pending.
+
+The runtime now applies Twilio's documented `TimeLimit` Call update to the exact
+in-progress leg before opening Ledger. The regional mutation validates the
+account, CallSid, From, To and active status, without changing TwiML or SMS
+routing. The [Call resource reference](https://www.twilio.com/docs/voice/api/call-resource)
+documents this update parameter. A real-call cutoff observation is still required
+before configuring UOA's cutoff evidence as verified.
+
+Outbound PA calls resolve the personal owner's existing selected-team PA home,
+just as inbound routing does. Only that signed-in UOA owner may originate a call
+from a personally assigned number; the remote recipient still receives no owner
+identity or private tools. Shared-agent dispatch fences the live voice binding;
+PA dispatch fences the personal owner and absence of a specialist binding.
+Invalid international destinations return `VOICE_DOMESTIC_ONLY` (400), and an
+idempotency key bound to another call returns `VOICE_CALL_KEY_REUSED` (409).
+
+Runtime verification on Maxis (21 October 2026): frozen offline install, Prisma
+generation, scoped ESLint and the changed team-admin build passed. The API
+telephone command passed all 46 tests, including seven protocol 2 bridge tests.
+The Turbo provider gate passed ten unit tests and failed its required database
+case because no exclusive pgvector database was available; no database coverage
+is claimed. API typecheck reached the changed code without errors there but
+failed in worker context modules because the cached private `@deep/agent` package
+has no generated declarations. These checks do not establish real Twilio cutoff,
+UOA reservation concurrency, paid Ledger egress or invoice reconciliation.

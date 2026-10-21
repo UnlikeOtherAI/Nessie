@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { twilioControlVoiceCall, twilioCreateVoiceCall, twilioReadVoiceCall } from '../src/voice-provider-calls.js'
+import { twilioControlVoiceCall, twilioCreateVoiceCall, twilioReadVoiceCall,
+  twilioLimitVoiceCall } from '../src/voice-provider-calls.js'
 import { twilioSetVoiceWebhook } from '../src/voice-provider-number.js'
 import { SmsProviderError, type SmsProviderContext } from '../src/sms-provider-request.js'
 
@@ -98,4 +99,19 @@ test('voice webhook setup refuses foreign call routing', async () => {
     url: 'https://api.nessie.works/api/voice/telephone/incoming', enabled: true }),
   (error: unknown) => error instanceof SmsProviderError && error.code === 'VOICE_ROUTING_OWNED_ELSEWHERE')
   assert.equal(writes, 0)
+})
+
+
+test('active call duration update is bounded and never changes TwiML or SMS', async () => {
+  const context = provider(async (url, init) => {
+    assert.ok(String(url).endsWith(`/Calls/${callSid}.json`))
+    const fields = new URLSearchParams(String(init?.body))
+    assert.deepEqual([...fields], [['TimeLimit', '240']])
+    return new Response(JSON.stringify({ ...call, status: 'in-progress' }))
+  })
+  assert.equal((await twilioLimitVoiceCall(context, { sid: callSid, from, to,
+    maxDurationSeconds: 240 })).sid, callSid)
+  await assert.rejects(twilioLimitVoiceCall(context, { sid: callSid, from, to, maxDurationSeconds: 901 }))
+  await assert.rejects(twilioLimitVoiceCall(context, { sid: callSid, from, to: '+447700900999',
+    maxDurationSeconds: 240 }), (error: unknown) => error instanceof SmsProviderError && error.uncertain)
 })

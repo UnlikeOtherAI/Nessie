@@ -18,6 +18,8 @@ import { createUoaBillingClient } from '../services/uoa-billing-client.js'
 import { createUoaSmsBilling } from '../services/uoa-sms-billing.js'
 import { createSmsActor } from '../services/comms/sms-authority.js'
 
+import { configurePhoneVoiceGrants } from '../services/voice/telephony/phone-voice-grants.js'
+
 const Params = z.object({ teamId: z.string().uuid(), id: z.string().uuid() })
 export const registerSmsTeamAgentRoutes = (app: FastifyInstance, context: SmsAdministrationContext) => {
   const { deps, operation } = context
@@ -63,6 +65,8 @@ export const registerSmsTeamAgentRoutes = (app: FastifyInstance, context: SmsAdm
           return access.isTeamMember && access.canManageTeam && access.teamId === selected.params.teamId
         },
       })
+      await configurePhoneVoiceGrants({ prisma: deps.prisma, sms, actor: selected.actor,
+        numberId: selected.params.id, teamId: selected.params.teamId })
       return { id: selected.params.id }
     })
   })

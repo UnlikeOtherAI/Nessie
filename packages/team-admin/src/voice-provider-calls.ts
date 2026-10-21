@@ -69,3 +69,19 @@ export const twilioControlVoiceCall = async (context: SmsProviderContext, input:
   }
   return call
 }
+
+/** Install the provider's call duration bound before opening paid model audio.
+ * Twilio's Call update accepts TimeLimit for an active inbound or outbound leg.
+ */
+export const twilioLimitVoiceCall = async (context: SmsProviderContext, input: {
+  sid: string; from: string; to: string; maxDurationSeconds: number
+}) => {
+  const seconds = z.number().int().min(1).max(900).parse(input.maxDurationSeconds)
+  const call = parseSmsMutation(Call, await smsProviderRequest(context, 'api-voice',
+    callPath(context, input.sid), { method: 'POST', fields: { TimeLimit: String(seconds) } }))
+  if (call.account_sid !== context.config.accountSid || call.sid !== input.sid
+    || call.from !== input.from || call.to !== input.to || call.status !== 'in-progress') {
+    throw new SmsProviderError('INVALID_RESPONSE', true)
+  }
+  return call
+}
