@@ -774,6 +774,10 @@
   "emailAddresses": {
     "title": "E-mailové adresy",
     "subtitle": "Tým: {{team}}",
+    "tabs": {
+      "addresses": "Adresy",
+      "signature": "Firemní podpis"
+    },
     "add": "Přidat adresu",
     "back": "Zpět na e-mailové adresy",
     "empty": "Zatím žádné e-mailové adresy. Připojte schránku v nastavení nebo přidejte adresu svého týmu.",

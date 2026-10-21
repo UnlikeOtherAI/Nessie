@@ -13,6 +13,7 @@ import { loadAgentMailboxForRun, resolveOutboundRecipients } from '../pa-tools/a
 import { hashJsonValue } from '../tool-util.js'
 import type { RunContext } from './types.js'
 import { recordEmailSourceReceipt } from './email-source-receipt.js'
+import { signHostedEmailDraft } from '../../control/agent-email/hosted-signature.js'
 
 export type HostedEmailSendCapability = {
   args: FrozenHostedEmailArgs
@@ -78,8 +79,10 @@ export const resolveHostedEmailSend = async (prisma: PrismaClient, context: RunC
   if (recipients.source) recordEmailSourceReceipt(context.consumedSources, recipients.source)
   const sources = (context.consumedSources.admittedVersions?.() ?? []).filter((entry) => entry.kind === 'email_message')
     .map(({ id, version, hash }) => ({ id, version, hash }))
+  const signed = await signHostedEmailDraft(prisma, { organizationId: context.channel.organizationId,
+    agentId: context.agent.id, mailbox, text: originalArgs.text })
   return capability({ sendKey: `${context.run.id}:${toolCallId}`, args: FrozenHostedEmailArgsSchema.parse({
-    to: recipients.to, cc: recipients.cc, bcc: recipients.bcc, subject: recipients.subject, text: originalArgs.text,
+    to: recipients.to, cc: recipients.cc, bcc: recipients.bcc, subject: recipients.subject, ...signed,
     ...(originalArgs.attachmentIds ? { attachmentIds: originalArgs.attachmentIds } : {}),
     frozenEmailSend: { version: 1, scope: 'agent_send', originalArgs, mailboxId: mailbox.id,
       conversationId: recipients.conversationId, principalUserId: userId,

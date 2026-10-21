@@ -107,6 +107,7 @@
     "archiveCompleted": "Archivovat dokončené úkoly",
     "archiveAllDone": "Archivovat vše hotové",
     "archiveOlderThanWeek": "Archivovat starší než týden",
+    "archiveDoneHelp": "Přesune hotové úkoly pryč z Hotovo; zůstanou hotové a vrátí se přes Zobrazit archivované",
     "noCancelledOrFailedWork": "Žádné zrušené ani neúspěšné úkoly.",
     "openExternal": "Otevřít {{key}} v {{provider}}",
     "reorderNamed": "Změnit pořadí: {{name}}"

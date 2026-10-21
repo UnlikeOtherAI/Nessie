@@ -25,7 +25,9 @@ test('real auth and SMS routes expose provider management while UOA quotes are u
     assert.equal(teamData.businesses.length, 0)
     assert.equal(teamData.applications.length, 0)
     assert.equal(teamData.numbers[0]?.canManage, false)
-    const inventory = await fixture.app.inject({ url: `/api/sms/applications/${fixture.application.id}/inventory`, headers: owner })
+    const inventory = await fixture.app.inject({
+      url: `/api/sms/applications/${fixture.application.id}/inventory?allowCalls=false`, headers: owner,
+    })
     const quote = SmsInventorySchema.parse(inventory.json().data)
     assert.equal(quote.monthlyQuote, null)
     assert.equal(quote.quotation, 'unavailable')

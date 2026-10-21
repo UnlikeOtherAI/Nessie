@@ -81,6 +81,9 @@ import { createUoaSmsRuntime } from '@nessie/team-admin'
 import type { CommsSmsRuntime } from './routes/comms/sms-runtime.js'
 import { registerSmsAdministrationRoutes } from './routes/sms-administration.js'
 import { registerCommsSmsWebhookRoutes } from './routes/comms-sms-webhooks.js'
+import { registerPhoneCallWebhookRoutes } from './routes/phone-call-webhooks.js'
+import { registerPhoneMediaRoute } from './routes/phone-media.js'
+import { registerTelephoneProfileRoutes } from './routes/telephone-profile.js'
 import { registerCommsMetaWebhookRoutes } from './routes/comms-meta-webhooks.js'
 import { registerCustomerCommsSenderRoutes } from './routes/customer-comms-senders.js'
 import { registerCustomerCommsConversationRoutes } from './routes/customer-comms-conversations.js'
@@ -98,6 +101,7 @@ import { registerAgentMailFolderRoutes } from './routes/agent-mail-folders.js'
 import { registerAgentMailboxRoutes } from './routes/agent-mailbox.js'
 import { registerMailboxConnectionRoutes } from './routes/mailbox-connections.js'
 import { registerAccountRoutes } from './routes/accounts.js'
+import { registerEmailSignatureRoutes } from './routes/email-signature.js'
 import { registerAccessCheckRoutes } from './routes/access-check.js'
 import { registerConnectedMailRoutes } from './routes/connected-mail.js'
 import { registerModelSubscriptionRoutes } from './routes/model-subscriptions.js'
@@ -282,6 +286,9 @@ export const registerApiRoutes = (
     warn: (message) => app.log.warn(message) })
   registerSmsAdministrationRoutes(app, deps, commsSms)
   registerCommsSmsWebhookRoutes(app, deps, commsSms)
+  registerPhoneCallWebhookRoutes(app, deps, commsSms)
+  registerPhoneMediaRoute(app, deps, commsSms)
+  registerTelephoneProfileRoutes(app, deps, commsSms)
   registerCustomerCommsEndpointRoutes(app, deps)
   const commsLifecycle = commsLifecycleReaderFor(deps)
   const commsStages = commsStagesReaderFor(deps)
@@ -312,6 +319,7 @@ export const registerApiRoutes = (
   registerAgentMailFolderRoutes(app, deps)
   registerMailboxConnectionRoutes(app, deps)
   registerAccountRoutes(app, deps)
+  registerEmailSignatureRoutes(app, deps)
   const resumeKelpie: KelpieTerminalHook = (tx, job) => resumeKelpieJobInTransaction(tx, job.id)
   registerKelpieRoutes(app, deps, resumeKelpie, kelpieToolPolicyAllows)
   registerKelpieHousekeeping(app, deps, resumeKelpie)

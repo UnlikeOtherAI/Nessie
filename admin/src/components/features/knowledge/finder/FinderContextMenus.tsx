@@ -2,13 +2,10 @@ import { useOpenRoute } from '../../../../navigation/useOpenRoute'
 import { useCallback, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useQueryClient } from '@tanstack/react-query'
-import type { MouseEvent as ReactMouseEvent } from 'react'
 
 import type { KnowledgeAccessSummary } from '@nessie/schemas'
 import type { KnowledgePageRecord } from '../../../../facades/knowledge/hooks'
 import { useReindexPage, useRenamePage } from '../../../../facades/knowledge/finder-hooks'
-import { useUnarchive } from '../../../../facades/knowledge/file-hooks'
-import { useKnowledgePageLookup } from '../../../../facades/knowledge/hooks'
 import { openFinderMenuTarget } from './openFinderMenuTarget'
 import { useAuthSession } from '../../../../providers/AuthSessionProvider'
 import { useToasts } from '../../../../providers/ToastProvider'
@@ -40,6 +37,7 @@ import type {
   FinderBackgroundMenuProps,
   FinderDialogState,
   FinderMenus,
+  FinderRowMenuButton,
   FinderRowMenuProps,
   UseFinderMenusOptions,
 } from './finder-menu-types'
@@ -71,6 +69,7 @@ export type {
 
 export const useFinderMenus = ({
   onOpenArchive,
+  onUnarchive,
   onConvertToSpreadsheet,
   onCreateRootFolder,
   onCreateSpreadsheet,
@@ -91,8 +90,6 @@ export const useFinderMenus = ({
   const menu = useContextMenu()
   const rename = useRenamePage()
   const reindex = useReindexPage()
-  const unarchive = useUnarchive()
-  const lookupPage = useKnowledgePageLookup()
   const removeShare = useRemovePageShare()
 
   // Every write a menu starts says so when it fails: a row that silently
@@ -117,18 +114,27 @@ export const useFinderMenus = ({
   const { canCreate: offersDocumentTrigger, dialog: documentTriggerDialog, handlersFor: documentTriggerFor } =
     useFinderDocumentTrigger(space)
 
-  const openMenu = useCallback(
-    (next: FinderMenuActiveTarget, event: ReactMouseEvent<HTMLElement>) => {
-      const element = event.currentTarget
-      returnFocusRef.current = element
-      fallbackFocusRef.current = element.closest<HTMLElement>(
-        '[role="listbox"], .finder-drop-body',
-      )
-      setActive(next)
-      menu.openAt(event)
-    },
-    [menu],
+  // Which row or column the menu is for, said just before any of the three
+  // gestures opens it — a right-click, Shift+F10, or a finger held on the
+  // row, which is the only one a phone has.
+  const aim = useCallback((next: FinderMenuActiveTarget) => (element: HTMLElement) => {
+    returnFocusRef.current = element
+    fallbackFocusRef.current = element.closest<HTMLElement>(
+      '[role="listbox"], .finder-drop-body, .sidebar-menu',
+    )
+    setActive(next)
+  }, [])
+
+  const gesturesFor = useCallback(
+    (next: () => FinderMenuActiveTarget) => menu.triggerPropsFor((element) => aim(next())(element)),
+    [aim, menu],
   )
+
+  /** Opens the menu from a visible control — a tree row's "⋯" — anchored on it. */
+  const openFrom = useCallback((next: FinderMenuActiveTarget, element: HTMLElement) => {
+    aim(next)(element)
+    menu.openFor(element)
+  }, [aim, menu])
 
   const closeMenu = useCallback(() => {
     menu.close()
@@ -269,17 +275,11 @@ export const useFinderMenus = ({
           if (first) onConvertToSpreadsheet(first)
         }
         : undefined,
-      unarchive: () => {
+      unarchive: onUnarchive ? () => {
         const target = first ?? virtualRow
         if (!target || target.kind !== 'file') return
-        void lookupPage.mutateAsync(target.id).then((page) => {
-          const version = page.latestVersion
-          if (!version) throw new Error('Missing archive version')
-          return unarchive.mutateAsync({ pageId: page.id, versionId: version.id, spaceId: page.spaceId })
-        }).then((result) => {
-          pushToast({ body: '', title: t('unarchiveDone', { title: result.title }) })
-        }).catch(failed(t('unarchiveFailed')))
-      },
+        onUnarchive(target.id, target.title)
+      } : undefined,
       openAgent: () => {
         const agentId = rootRow?.kind === 'space' ? rootRow.space.ownerAgentId : null
         if (agentId) void navigate(`/admin/agents/${agentId}`)
@@ -358,7 +358,7 @@ export const useFinderMenus = ({
     onCreateRootFolder, onCreateSpreadsheet, onImportSpreadsheet, onNewFolderIn, onOpenArchive,
     onRefresh, onUploadFiles,
     openDocument, openSharing, pushToast, t,
-    queryClient, reindex, removeShare, renderMoveTo, space, targetPages, lookupPage, unarchive,
+    queryClient, reindex, removeShare, renderMoveTo, space, targetPages, onUnarchive,
   ])
 
   const items = useMemo(() => (menuTarget
@@ -399,43 +399,45 @@ export const useFinderMenus = ({
     }
   }, [failed, knowledge, rename, renamingId, space, t])
 
-  const rowProps = useCallback((input: FinderMenuRowRef): FinderRowMenuProps => {
+  const targetFor = useCallback((input: FinderMenuRowRef): FinderMenuActiveTarget => {
     const row = asRowRef(input)
     switch (row.kind) {
-      case 'page':
-        return {
-          onContextMenu: (event) => {
-                const pages = selectedIds.includes(row.page.id) && selectedIds.length > 1
-              ? selectedIds
-                .map((id) => knowledge.pageById(id))
-                .filter((page): page is KnowledgePageRecord => Boolean(page))
-              : [row.page]
-            openMenu({ kind: 'pages', pages }, event)
-          },
-          rename: renameProps(row.page.id),
-        }
+      case 'page': {
+        const pages = selectedIds.includes(row.page.id) && selectedIds.length > 1
+          ? selectedIds
+            .map((id) => knowledge.pageById(id))
+            .filter((page): page is KnowledgePageRecord => Boolean(page))
+          : [row.page]
+        return { kind: 'pages', pages }
+      }
       case 'virtual':
-        return {
-          onContextMenu: (event) => openMenu({ kind: 'virtual', row: row.row }, event),
-        }
+        return { kind: 'virtual', row: row.row }
       case 'root':
-        return {
-          onContextMenu: (event) => openMenu({ kind: 'root', row: row.row }, event),
-        }
+        return { kind: 'root', row: row.row }
     }
-  }, [knowledge, openMenu, renameProps, selectedIds])
+  }, [knowledge, selectedIds])
+
+  const rowProps = useCallback((input: FinderMenuRowRef): FinderRowMenuProps => {
+    const row = asRowRef(input)
+    return {
+      gestures: gesturesFor(() => targetFor(row)),
+      ...(row.kind === 'page' ? { rename: renameProps(row.page.id) } : {}),
+    }
+  }, [gesturesFor, renameProps, targetFor])
+
+  const rowMenuButton = useCallback((input: FinderMenuRowRef): FinderRowMenuButton => ({
+    label: t('actions'),
+    onPress: (element) => openFrom(targetFor(input), element),
+  }), [openFrom, t, targetFor])
 
   const backgroundProps = useCallback(
     (column: FinderMenuColumnRef): FinderBackgroundMenuProps => ({
       'aria-label': t('items'),
       'data-nessie-site-agent-gestures': 'context',
       'data-nessie-site-agent-context-only': '',
-      onContextMenu: (event) => openMenu(
-        { column: asColumnRef(column), kind: 'background' },
-        event,
-      ),
+      ...gesturesFor(() => ({ column: asColumnRef(column), kind: 'background' })),
     }),
-    [openMenu, t],
+    [gesturesFor, t],
   )
 
   const confirm = dialog?.kind === 'delete' ? deleteConfirmCopy(dialog.pages) : null
@@ -550,5 +552,5 @@ export const useFinderMenus = ({
     </>
   )
 
-  return { backgroundProps, dialogs, rowProps }
+  return { backgroundProps, dialogs, rowMenuButton, rowProps }
 }

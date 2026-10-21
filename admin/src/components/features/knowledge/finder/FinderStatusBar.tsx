@@ -94,7 +94,8 @@ export const FinderStatusBar = ({
  * On `split` it is the status bar, with the upload tray docked into it. Below
  * `split` there is no status bar — an item count is not worth 28px on a screen
  * showing one column — but a running upload is, so the tray gets that row to
- * itself for exactly as long as there is something in it.
+ * itself for exactly as long as there is something in it, and `DocumentsFinder`
+ * mounts it under the header there rather than at the foot.
  */
 export const FinderStatusStrip = ({
   single,
@@ -119,15 +120,25 @@ export const FinderStatusStrip = ({
       {/* The expanded rows are a band of their own: `.finder-status-bar` is a
           fixed 28px row, and a list that grew inside it was drawn off the
           bottom of the window. */}
-      <UploadQueueRows
-        expanded={uploads.expanded}
-        extraRows={transferRows}
-        queue={uploads.queue}
-      />
+      {single ? (
+        uploads.queue.entries.length > 0
+          ? <div className="finder-status-bar finder-status-bar-top text-xs" data-finder-status-bar>{tray}</div>
+          : null
+      ) : (
+        <UploadQueueRows
+          expanded={uploads.expanded}
+          extraRows={transferRows}
+          queue={uploads.queue}
+        />
+      )}
       {single
-        ? (uploads.queue.entries.length > 0
-          ? <div className="finder-status-bar text-xs" data-finder-status-bar>{tray}</div>
-          : null)
+        ? (
+          <UploadQueueRows
+            expanded={uploads.expanded}
+            extraRows={transferRows}
+            queue={uploads.queue}
+          />
+        )
         : <FinderStatusBar {...bar}>{tray}</FinderStatusBar>}
     </>
   )

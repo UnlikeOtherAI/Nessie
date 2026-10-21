@@ -81,44 +81,18 @@ export const useUploadFileVersion = (pageId?: string, spaceId?: string) => {
   })
 }
 
-export type ZipEntry = {
+export type ArchiveEntry = {
   name: string
   size: number
   compressedSize: number
   isDirectory: boolean
   isText: boolean
 }
-export type ZipListing = { entries: ZipEntry[]; tooLarge: boolean }
-
-// List a zip file node's contents (entries from its central directory).
-export const useZipEntries = (pageId?: string, versionId?: string) => {
-  const apiClient = useApiClient()
-  return useQuery<ZipListing>({
-    placeholderData: keepPreviousData,
-    queryKey: knowledgeKeys.zip(pageId, versionId),
-    queryFn: () =>
-      apiClient.get(`/api/knowledge-base/pages/${pageId}/versions/${versionId}/zip`),
-    enabled: Boolean(pageId && versionId),
-  })
-}
-
-// Peek a single text entry inside a zip (decompresses just that entry).
-export const useZipEntryText = (pageId?: string, versionId?: string, path?: string | null) => {
-  const apiClient = useApiClient()
-  return useQuery<{ text: string; truncated: boolean }>({
-    placeholderData: keepPreviousData,
-    queryKey: knowledgeKeys.zipEntry(pageId, versionId, path),
-    queryFn: () =>
-      apiClient.get(
-        `/api/knowledge-base/pages/${pageId}/versions/${versionId}/zip/entry?path=${encodeURIComponent(path ?? '')}`,
-      ),
-    enabled: Boolean(pageId && versionId && path),
-  })
-}
+export type ArchiveListing = { entries: ArchiveEntry[]; tooLarge: boolean }
 
 export const useArchiveEntries = (pageId?: string, versionId?: string) => {
   const apiClient = useApiClient()
-  return useQuery<ZipListing>({
+  return useQuery<ArchiveListing>({
     queryKey: knowledgeKeys.archive(pageId, versionId),
     queryFn: () => apiClient.get(`/api/knowledge-base/pages/${pageId}/versions/${versionId}/archive`),
     enabled: Boolean(pageId && versionId),

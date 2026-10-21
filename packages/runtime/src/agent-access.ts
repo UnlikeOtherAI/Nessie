@@ -5,7 +5,7 @@ import {
 } from '@nessie/db'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 
-import { resolveLiveEntitlements, type LiveEntitlements } from './uoa-live-entitlements.js'
+import { resolveLiveEntitlementDecision, type LiveEntitlements } from './uoa-live-entitlements.js'
 
 export type ChannelAccessRow = {
   systemChannelType: ChannelSystemType | null
@@ -80,9 +80,40 @@ export const isAgentVisibleToUser = async (
   })) > 0
 
 /**
+ * UOA could not answer whether this person still holds access. Neither a yes
+ * nor a no: the API answers 503 (`UOA_AUTHORIZATION_UNAVAILABLE`) and a
+ * worker tool call fails and may be retried.
+ */
+export class AgentAccessUnavailableError extends Error {
+  constructor() {
+    super('UOA_AUTHORIZATION_UNAVAILABLE')
+    this.name = 'AgentAccessUnavailableError'
+  }
+}
+
+/**
+ * Live entitlements for an agent read: an authoritative refusal is `denied`,
+ * and a UOA that could not answer throws `AgentAccessUnavailableError`.
+ */
+export const resolveAgentReadEntitlements = async (
+  prisma: Parameters<typeof resolveLiveEntitlementDecision>[0],
+  input: Parameters<typeof resolveLiveEntitlementDecision>[1],
+): Promise<LiveEntitlements> => {
+  const decision = await resolveLiveEntitlementDecision(prisma, input)
+  if (decision.status === 'unavailable') throw new AgentAccessUnavailableError()
+  return decision.status === 'allowed' ? decision.entitlements : { kind: 'denied' }
+}
+
+/**
  * The one agent reachability predicate shared by edit authority and surfaces.
  * The selected team (`tenant.teamId`) is checked first, for an organisation
  * owner or admin too: their reach is every agent of that team, never another.
+ *
+ * A UOA outage throws `AgentAccessUnavailableError` rather than answering
+ * false. Answering false turned every per-agent read into "agent not found"
+ * while the agent list (which needs no live UOA read) still listed the agent,
+ * and the client's read cache treats a 404 as a revocation and blanks the
+ * whole agent list with it.
  */
 export const isAgentAccessibleToActor = async (
   prisma: PrismaClient,
@@ -92,7 +123,7 @@ export const isAgentAccessibleToActor = async (
 ): Promise<boolean> => {
   const teamId = actorContext.tenant.teamId ?? null
   if (!teamId) return false
-  const entitlements = verifiedEntitlements ?? await resolveLiveEntitlements(prisma, {
+  const entitlements = verifiedEntitlements ?? await resolveAgentReadEntitlements(prisma, {
     organizationId: actorContext.tenant.organizationId,
     uoaIdentity: actorContext.actionContext.uoaIdentity,
     userId: actorContext.actor.actorId,

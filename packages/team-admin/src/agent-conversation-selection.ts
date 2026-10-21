@@ -10,7 +10,7 @@ import {
 } from './agent-conversation-projection.js'
 import { isAgentVisibleForConversations } from './agent-conversation-rooms.js'
 import { loadLastMessageAtByThread } from './channel-records.js'
-import { resolveLiveEntitlements, type LiveEntitlements, type UoaOrgMeRequestScope } from '@nessie/runtime'
+import { resolveAgentReadEntitlements, type LiveEntitlements, type UoaOrgMeRequestScope } from '@nessie/runtime'
 
 /** Shared selection: the sidebar and full browser use identical reachability, ordering and cursors. */
 export type AgentConversationListInput = {
@@ -63,7 +63,7 @@ export const selectAgentConversationPage = async (
     select: { id: true },
   })
   if (!agent) return null
-  const liveEntitlements = await resolveLiveEntitlements(prisma, input)
+  const liveEntitlements = await resolveAgentReadEntitlements(prisma, input)
   const viewer = { ...input, liveEntitlements }
   if (!await isAgentVisibleForConversations(prisma, viewer)) return null
 

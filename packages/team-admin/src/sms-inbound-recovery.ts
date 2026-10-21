@@ -39,7 +39,8 @@ export const recoverSmsInboundMessages = async (deps: SmsDomainDeps, numberId: s
         throw new SmsProviderError('RECEIPT_MISMATCH')
       }
       if (message.direction !== 'inbound' || Date.parse(message.date_created) < since.getTime()) continue
-      // History has no authoritative OptOutType. It is preserved in Clients without waking an agent on old texts.
+      // History has no UOA sender admission or authoritative OptOutType. Keep the receipt for
+      // reconciliation; processing cannot expose its content or wake an agent.
       const fields: Record<string, string> = { AccountSid: message.account_sid, MessageSid: message.sid,
         From: message.from, To: message.to, Body: message.body ?? '', NumMedia: message.num_media, nessieRecovered: 'true' }
       if (message.num_media !== '0') {

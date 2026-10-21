@@ -132,6 +132,24 @@ test('device disclosure keeps UOA unavailability distinct from an authoritative 
   assert.deepEqual(denied, { status: 'denied' })
 })
 
+test('a UOA rate limit, timeout or config-fetch failure is unavailable, never a denial', async () => {
+  const decide = (status: number, body = '') => resolveLiveEntitlementDecision(prisma(), {
+    organizationId: 'local-org', uoaIdentity: identity, userId: 'user-1',
+  }, deps(async () => new Response(body, { status })))
+
+  // The same reading request admission gives them (authorizeUoaRequest): a
+  // burst of reads on a slow connection must not revoke what the list shows.
+  assert.deepEqual(await decide(429), { status: 'unavailable' })
+  assert.deepEqual(await decide(408), { status: 'unavailable' })
+  assert.deepEqual(await decide(400, JSON.stringify({ code: 'CONFIG_FETCH_FAILED' })), { status: 'unavailable' })
+  assert.deepEqual(await decide(400, JSON.stringify({ code: 'SUBJECT_ASSERTION_INVALID' })), { status: 'denied' })
+  assert.deepEqual(await decide(401), { status: 'denied' })
+  // Ordinary readers keep their fail-closed shape.
+  assert.deepEqual(await resolveLiveEntitlements(prisma(), {
+    organizationId: 'local-org', uoaIdentity: identity, userId: 'user-1',
+  }, deps(async () => new Response('', { status: 429 }))), { kind: 'denied' })
+})
+
 test('prepared canonical reads bind subject, org, team and epoch and remap local references without HTTP', async () => {
   let calls = 0
   const transport = deps(async () => {
