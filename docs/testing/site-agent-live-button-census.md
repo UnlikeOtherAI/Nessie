@@ -14,6 +14,13 @@ team through the rendered team switcher before census work. Do not pass a code,
 token, storage file, or credential through an environment variable or command
 line.
 
+When the admin and API use separate origins, set
+`SITE_AGENT_LIVE_API_ORIGIN` to the exact HTTPS API origin. The default maps
+`https://app.nessie.works` to the production `https://api.nessie.works`; other
+admin origins default to same-origin API requests. The request guard only
+allows writes from the admin or this one resolved API origin, and blocks
+third-party writes.
+
 Set `SITE_AGENT_LIVE_BUTTONS_EVIDENCE_DIR` to a directory outside the checkout
 and all worktrees. Optionally set `SITE_AGENT_LIVE_ADMIN_ORIGIN`,
 `SITE_AGENT_LIVE_TEAM`, or `CHROMIUM_PATH`. For example in PowerShell:
@@ -33,7 +40,8 @@ excluded and unvisited template sets separately; any unvisited eligible route
 keeps the run partial. Dynamic detail templates need a visible link to a
 test-owned record to gain runtime evidence. Concrete paths, visible labels and
 URLs stay in memory; `buttons.json` contains only route templates, counts, safe
-failure codes, source SHA, browser version and the selected-team boolean. No
+failure codes, coarse blocked-request endpoint categories, a finite failure
+stage, source SHA, browser version and the selected-team boolean. No
 screenshot, trace, HAR, storage export, route identifier, page text, or
 credential is written.
 

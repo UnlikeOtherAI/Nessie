@@ -5,21 +5,25 @@ import { isAbsolute, relative, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { startGrantIntake } from './intake.mjs'
 import { liveResponseReceipt } from './requests.mjs'
-import { classifyButtonCensusRequest, collectVisibleActionInventory, compareAdvertisedActions,
-  isButtonCensusRouteAllowed, readRouteTemplates, routeSkipReason, routeTemplateForPath } from './button-census.mjs'
+import { buttonCensusRequestDiagnostic, classifyButtonCensusRequest, collectVisibleActionInventory,
+  compareAdvertisedActions, isButtonCensusRouteAllowed, readRouteTemplates, resolveButtonCensusApiOrigin,
+  routeSkipReason, routeTemplateForPath } from './button-census.mjs'
 
 const root = fileURLToPath(new URL('../../', import.meta.url))
 const origin = process.env.SITE_AGENT_LIVE_ADMIN_ORIGIN || 'https://app.nessie.works'
 const expectedTeam = process.env.SITE_AGENT_LIVE_TEAM || 'UnlikeOtherAI'
+const configuredApiOrigin = process.env.SITE_AGENT_LIVE_API_ORIGIN
 const evidence = process.env.SITE_AGENT_LIVE_BUTTONS_EVIDENCE_DIR
 const languages = ['en-GB', 'en-US', 'cs', 'de', 'es', 'fr', 'it']
 const safePath = (value) => resolve(value)
 const UUID = /^[\da-f]{8}-[\da-f]{4}-[\da-f]{4}-[\da-f]{4}-[\da-f]{12}$/i
 const toolNames = new Set(['page_inspect', 'page_click', 'page_scroll'])
 const state = { status: 'starting', selectedTeamVerified: false, browserErrors: 0, blockedWrites: 0,
+  blockedWriteCategories: {},
   requests: { read: 0, auth_session: 0, presence_heartbeat: 0, push_surface_heartbeat: 0, page_sync: 0 },
   routes: [], failures: [], routeLimitReached: false }
 let browser, intake, page, evidenceReady = false, installationPublicId = null
+let stage = 'configuration', apiOrigin = origin
 const copies = new Map()
 const routeReceipts = new Map()
 const pendingReceipts = new Set()
@@ -188,6 +192,8 @@ try {
   if (process.env.CI) fail('MANUAL_ONLY')
   const app = new URL(origin)
   if (app.origin !== origin || app.protocol !== 'https:') fail('ADMIN_ORIGIN_INVALID')
+  apiOrigin = resolveButtonCensusApiOrigin(origin, configuredApiOrigin)
+  state.apiOriginClass = apiOrigin === origin ? 'same_origin' : 'separate_origin'
   if (!evidence) fail('EVIDENCE_DIRECTORY_REQUIRED')
   const evidencePath = safePath(evidence)
   const relativeEvidence = relative(root, evidencePath)
@@ -206,6 +212,7 @@ try {
   await mkdir(evidencePath, { recursive: true, mode: 0o700 })
   evidenceReady = true
   const { chromium } = await import('playwright-core')
+  stage = 'browser_initialization'
   browser = await chromium.launch({ headless: true, args: ['--enable-features=WebMCP,WebMCPTesting'],
     ...(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : { channel: 'chrome' }) })
   const context = await browser.newContext({ viewport: { width: 1440, height: 1000 }, locale: 'en-GB', serviceWorkers: 'block' })
@@ -223,9 +230,11 @@ try {
     const request = route.request()
     const requestUrl = new URL(request.url())
     const category = classifyButtonCensusRequest(request.method(), requestUrl.pathname, installationPublicId,
-      requestUrl.origin, origin)
+      requestUrl.origin, origin, apiOrigin)
     if (category === 'blocked_write') {
       state.blockedWrites++
+      const diagnostic = buttonCensusRequestDiagnostic(request.method(), requestUrl.pathname, requestUrl.origin, origin, apiOrigin)
+      state.blockedWriteCategories[diagnostic] = (state.blockedWriteCategories[diagnostic] || 0) + 1
       await route.abort('blockedbyclient').catch(() => undefined)
       return
     }
@@ -236,23 +245,32 @@ try {
   page.setDefaultTimeout(45_000)
   page.on('pageerror', () => { state.browserErrors++ })
 
+  stage = 'login_page'
   await page.goto(`${origin}/login`, { waitUntil: 'domcontentloaded' })
+  stage = 'login_dialog'
   await page.getByRole('button', { name: translated('common', 'sessionDebug.importJson') }).click()
   const dialog = page.getByRole('dialog')
   await dialog.getByRole('textbox', { name: translated('common', 'sessionDebug.importJsonLabel') }).waitFor()
+  stage = 'grant_intake'
   intake = await startGrantIntake({ origin })
   console.log(JSON.stringify({ status: 'intake_ready', intakeUrl: intake.url }))
   let grant = await intake.grant
   await intake.close(); intake = null
   await dialog.getByRole('textbox', { name: translated('common', 'sessionDebug.importJsonLabel') }).fill(grant)
   grant = undefined
+  stage = 'grant_submission'
   await dialog.getByRole('button', { name: translated('common', 'sessionDebug.signInWithSession') }).click()
+  stage = 'login_redirect'
   await page.waitForURL((url) => url.origin === origin && url.pathname !== '/login', { timeout: 90_000 })
+  stage = 'team_verification'
   await verifyTeam()
+  stage = 'initial_route'
   await page.goto(`${origin}/admin/overview`, { waitUntil: 'domcontentloaded' })
   await verifyTeam()
+  stage = 'native_tool_initialization'
   await waitForNativeTools()
 
+  stage = 'route_census'
   const queue = []
   const queued = new Set()
   const addPath = (pathname) => {
@@ -304,6 +322,7 @@ try {
     && state.failures.length === 0 && !state.routeLimitReached && state.blockedWrites === 0
     && state.browserErrors === 0 && !(state.routeErrors > 0) && !(state.receiptErrors > 0)
   state.sourceSha = sourceSha
+  state.failureStage = null
   state.browserVersion = browser.version()
   state.nativeWebMcp = true
   state.routeTemplatesDeclared = allowedTemplates.length
@@ -317,9 +336,10 @@ try {
   if (!passed) process.exitCode = 1
 } catch (error) {
   const code = typeof error?.code === 'string' && /^[A-Z_]{1,80}$/.test(error.code) ? error.code : 'CENSUS_FAILED'
-  state.status = 'failed'; state.failureCode = code
+  state.status = 'failed'; state.failureCode = code; state.failureStage = stage
   if (evidenceReady) await checkpoint().catch(() => undefined)
-  console.log(JSON.stringify({ status: 'failed', failureCode: code }))
+  console.log(JSON.stringify({ status: 'failed', failureCode: code, failureStage: stage,
+    blockedWrites: state.blockedWrites, blockedWriteCategories: state.blockedWriteCategories }))
   process.exitCode = 1
 } finally {
   await intake?.close().catch(() => undefined)
