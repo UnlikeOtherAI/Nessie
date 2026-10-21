@@ -196,7 +196,8 @@ export const MentionInput = forwardRef<MentionInputHandle, Props>(
     useSiteAgentEditable(editorRef, {
       format: 'markdown', fill: (text, { signal }) => {
         const element = editorRef.current
-        if (!element || signal?.aborted || submitDisabled || (maxLength !== undefined && text.length > maxLength)) return false
+        if (!element || signal?.aborted || submitDisabled
+          || (maxLength !== undefined && text.length > maxLength)) return false
         decorateMarkdownEditor(element, text)
         onEdit(text)
         return true
