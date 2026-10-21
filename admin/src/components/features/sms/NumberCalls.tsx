@@ -79,6 +79,13 @@ export const NumberCalls = ({ number }: { number: SmsNumber }) => {
         { key: 'number', header: t('callOtherNumber'), render: call => <div>
           <p>{call.direction === 'inbound' ? call.fromNumber : call.toNumber}</p>
           <p className="text-xs text-[color:var(--tx3)] sm:hidden">{status(call.status)}</p>
+          <div className="text-xs text-[color:var(--tx2)] sm:hidden">
+            <p>{t('callParticipant')}: {call.participantSubject
+              ? names.get(call.participantSubject) ?? t('memberUnavailable') : t('callUsageOutside')}</p>
+            <p>{t('callDuration')}: {call.durationSeconds === null ? '—'
+              : `${Math.floor(call.durationSeconds / 60)}:${String(call.durationSeconds % 60).padStart(2, '0')}`}</p>
+            <p>{t('callCredits')}: {call.consumedCredits ?? '—'}</p>
+          </div>
         </div> },
         { key: 'status', header: t('callState'), secondary: true,
           render: call => status(call.status) },

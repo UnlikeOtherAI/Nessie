@@ -78,6 +78,9 @@ return numbers or generated speech. The UI resolves names from UOA's live
 roster; private call history remains participant-only. Verify the current and
 historical month, separate parent/transfer rounding, a missing duration,
 settlement retries, team isolation and personal history denial.
+The headless `@nessie/admin test:e2e:telephone-usage` journey runs against
+`dev:sms-review` and checks the monthly row and the in-context number detail
+at 390 and 1280 pixels.
 
 Focused API coverage is part of `test:telephone`; regional provider requests are
 in `test:voice-provider`. Run through Turbo with bounded concurrency and an

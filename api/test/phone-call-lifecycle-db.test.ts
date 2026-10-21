@@ -58,7 +58,7 @@ test('concurrent transcript replay is one immutable row and a parent admits one 
         month: new Date().toISOString().slice(0, 7) })
       assert.deepEqual(usage.people.find(row => row.subject === 'test-owner'), {
         subject: 'test-owner', calls: 1, connectedSeconds: 61, billedMinutes: 3,
-        phoneCredits: '1.500000', unsettledCalls: 0,
+        phoneCredits: '1.5', unsettledCalls: 0,
       })
       assert.equal(usage.people.find(row => row.subject === 'teammate')?.unsettledCalls, 1)
     } finally {
