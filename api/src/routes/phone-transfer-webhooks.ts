@@ -14,7 +14,8 @@ const hangup = '<Response><Hangup/></Response>'
 const sid = z.string().regex(/^CA[a-fA-F0-9]{32}$/)
 const statusFields = z.object({ AccountSid: z.string(), ParentCallSid: sid, CallSid: sid,
   From: z.string(), To: z.string(), CallStatus: z.string(),
-  SequenceNumber: z.string().regex(/^\d{1,9}$/).transform(Number) })
+  SequenceNumber: z.string().regex(/^\d{1,9}$/).transform(Number),
+  CallDuration: z.string().regex(/^(?:0|[1-9]\d{0,7})$/).transform(Number).optional() })
 
 export const registerPhoneTransferWebhooks = (app: FastifyInstance, deps: RouteDeps, sms: CommsSmsRuntime | null) => {
   app.register(async scope => {
@@ -51,7 +52,8 @@ export const registerPhoneTransferWebhooks = (app: FastifyInstance, deps: RouteD
             const event = statusFields.parse(fields)
             const accepted = await recordPhoneTransferStatus(deps.prisma, { id: transfer.id,
               accountSid: event.AccountSid, parentSid: event.ParentCallSid, childSid: event.CallSid,
-              from: event.From, to: event.To, status: event.CallStatus, sequence: event.SequenceNumber })
+              from: event.From, to: event.To, status: event.CallStatus,
+              sequence: event.SequenceNumber, durationSeconds: event.CallDuration })
             if (!accepted) return sendApiError(reply, 409, 'CALLBACK_SCOPE_CHANGED', 'Transfer leg does not match')
             await reconcilePhoneTransfer(deps.prisma, sms, transfer.id).catch(() => undefined)
             return reply.type('text/xml').send('<Response/>')

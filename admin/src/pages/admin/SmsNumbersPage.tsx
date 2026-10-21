@@ -11,12 +11,13 @@ import { SmsPage, SmsQuery, SmsStatus } from '../../components/features/sms/SmsP
 import { SmsAvailability } from '../../components/features/sms/SmsAvailability'
 import { NumberScopePill } from '../../components/features/sms/NumberScopePill'
 import { ApplicationRowMenu } from '../../components/features/sms/ApplicationCancellation'
+import { TeamCallUsage } from '../../components/features/voice/TeamCallUsage'
 import { useEffect } from 'react'
 import { useConsumedIntents } from '../../navigation/intent'
 import { parseUoaRecurringAddonReturn, UOA_BILLING_CHECKOUT_RETURN_PARAMETER } from '../../facades/billing/checkout-return'
 import { smsHeldPaymentPath } from '../../facades/sms/payment-return'
 
-const tabs = ['numbers', 'applications'] as const
+const tabs = ['numbers', 'applications', 'calls'] as const
 const checkoutIntent = [UOA_BILLING_CHECKOUT_RETURN_PARAMETER] as const
 
 export const SmsNumbersPage = () => {
@@ -60,7 +61,7 @@ export const SmsNumbersPage = () => {
           { key: 'team', header: t('team'), secondary: true, width: '9rem', render: (row) => <div className="grid gap-2">
             {row.teamName ?? t('unassigned')}<div><SmsStatus status={row.status} /></div></div> },
         ]} />
-      : <DataTable label={t('applications')} layout="fixed" expandable={false} rowKey={(row) => row.id}
+      : tab === 'applications' ? <DataTable label={t('applications')} layout="fixed" expandable={false} rowKey={(row) => row.id}
         rows={directory.data?.applications ?? []} empty={t('noApplications')}
         rowActionLabel={() => t('application')}
         onRowClick={(row) => void navigate('/admin/phone-numbers/applications/' + row.id)} columns={[
@@ -70,6 +71,6 @@ export const SmsNumbersPage = () => {
           { key: 'status', header: t('statusLabel'), render: (row) => <SmsStatus status={row.status} /> },
           { key: 'actions', header: t('applicationActions'), headerSrOnly: true, compact: true, width: '3rem',
             render: (row) => <ApplicationRowMenu application={row} /> },
-        ]} />}</SmsQuery>}</SmsAvailability>}
+        ]} /> : <TeamCallUsage />}</SmsQuery>}</SmsAvailability>}
   </SmsPage>
 }

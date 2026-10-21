@@ -185,6 +185,11 @@ export const NessieConfigSchema = z.object({
     // `/.well-known/openai-apps-challenge`, proving it runs this MCP host.
     // Public by nature; absent, that path answers 404.
     openAiAppsChallenge: z.string().trim().min(1).max(512).regex(/^[\x21-\x7e]+$/).optional(),
+    // Glama's ownership token for this API host, served in
+    // `/.well-known/glama.json`. Per deployment, because a token in the code
+    // would hand every self-hosted install to one Glama account. Public by
+    // nature; absent, that path answers 404.
+    glamaClaim: z.string().trim().regex(/^glama_claim_[A-Za-z0-9_-]{32}$/).optional(),
   }).default({}),
   // Hard ceiling on graceful shutdown. Every long-lived process (API, gateway)
   // arms a timer for this long when it starts draining and calls

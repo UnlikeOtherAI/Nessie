@@ -392,6 +392,11 @@ Agent/dashboard route responsibilities and the retained Documents owner follow [
 
 ## Apps and catalogues
 
+The shared `HelpRailLayout` and AI models catalogue's phone scrolling use the
+local headless `@nessie/admin` `test:e2e:models-scroll` gate. Its fixture enables
+the installed site agent's global rail, constrains the page to a 390 × 844
+viewport and swipes the catalogue; it needs no API or database.
+
 - Persisted connector descriptor names, fingerprints and grant compatibility use
   `test:registry-descriptor` on MCP-manage/API/worker through Turbo; scope and
   pending acceptance are recorded in [descriptor delivery](connector-descriptor-delivery.md).

@@ -69,8 +69,20 @@ the allocation is still shared. Historical personal calls do not become visible
 to other managers after number reassignment. Outbound calls without a frozen
 shared-ownership marker remain visible only to their initiating participant.
 
-The Calls list also supplies `historyAvailable` and the public `transfer` status
-on each row, without exposing caller subjects.
+The Calls list supplies `historyAvailable`, the public `transfer` status,
+participant subject, signed terminal duration and settled telephone credits.
+The manager-only `GET /api/voice/telephone/usage?month=YYYY-MM` returns one
+selected-team row per participant with call count, connected seconds, rounded
+billed minutes per leg, settled phone credits and pending count. It does not
+return numbers or generated speech. The UI resolves names from UOA's live
+roster; private call history remains participant-only. Verify the current and
+historical month, separate parent/transfer rounding, a missing duration,
+settlement retries, team isolation and personal history denial. A duplicate
+signed terminal callback can fill a previously missing duration for its same
+sequence; a conflicting duration is refused.
+The headless `@nessie/admin test:e2e:telephone-usage` journey runs against
+`dev:sms-review` and checks the monthly row and the in-context number detail
+at 390 and 1280 pixels.
 
 Focused API coverage is part of `test:telephone`; regional provider requests are
 in `test:voice-provider`. Run through Turbo with bounded concurrency and an

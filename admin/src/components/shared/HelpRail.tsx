@@ -164,15 +164,13 @@ type HelpRailLayoutProps = {
 export const HelpRailLayout = ({ children, onClose, open, rail, wide }: HelpRailLayoutProps) => {
   const { t } = useTranslation('common')
   const agent = useSiteAgentDrawer()
-  if (agent?.enabled && agent.globalRail) return <>
-    {children}<div data-nessie-site-agent-ignore hidden>{rail}</div>
-  </>
+  const globalRail = Boolean(agent?.enabled && agent.globalRail)
   return (
   <div className="flex h-full min-h-0 min-w-0">
-    {/* The page keeps its own header, body scroller and footer. The rail is its sibling,
-        so it reaches the same top edge and never takes width from a body's grid track. */}
+    {/* Keep this bounded column when Help moves to the shared site-agent rail:
+        the page body's own scrolling depends on it. */}
     <div className="flex min-h-0 min-w-0 flex-1 flex-col">{children}</div>
-    {wide ? (
+    {globalRail ? <div data-nessie-site-agent-ignore hidden>{rail}</div> : wide ? (
       <div
         aria-hidden={!open}
         inert={!open}
@@ -184,7 +182,7 @@ export const HelpRailLayout = ({ children, onClose, open, rail, wide }: HelpRail
           style={{ width: RAIL_WIDTH }}>{rail}</div>
       </div>
     ) : null}
-    {wide ? null : (
+    {globalRail || wide ? null : (
       <Sheet onClose={onClose} open={open} side="right" size="auto" title={t('siteAgent.tabs')}>
         <div className="h-full w-[min(22rem,85vw)] overflow-y-auto bg-[color:var(--panel)] p-5 shadow-xl">
           {rail}
