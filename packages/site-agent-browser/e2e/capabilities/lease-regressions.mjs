@@ -95,13 +95,13 @@ export const verifyFormFocusContextLeases = async ({ page, inspect, execute }) =
   const inputAfterFocus = snapshot.value.controls.find(({ name }) => name.startsWith('Input context'))
   assert.ok(inputAfterFocus)
   await page.evaluate(() => window.capabilitiesFixture.replaceFocusContextOnInput('input'))
-  const interruptedFill = await execute('page_fill', {
+  const filledInput = await execute('page_fill', {
     fields: [{ ref: inputAfterFocus.ref, value: 'first input dispatched' }],
   })
-  assert.ok(includesOutcomeUnknown(interruptedFill),
-    `A same-root input event reports an uncertain partial fill: ${JSON.stringify(interruptedFill)}`)
+  assert.equal(filledInput.status, 'dispatched',
+    `A completed input-only fill remains dispatched after its input handler changes context: ${JSON.stringify(filledInput)}`)
   assert.deepEqual(await page.evaluate(() => window.capabilitiesFixture.getFocusFieldEvents('input')),
-    { input: 1, change: 0, blur: 0 }, 'Context change after input stops the later change and blur events')
+    { input: 1, change: 0, blur: 0 }, 'Input-only fill dispatches no later change or blur event')
   assert.equal(await page.locator('#focus-input').inputValue(), 'first input dispatched')
 
   snapshot = await inspect()

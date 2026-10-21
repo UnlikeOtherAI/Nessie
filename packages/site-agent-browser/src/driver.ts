@@ -108,9 +108,18 @@ export const executeSiteCommand = async (
       const failure = prepareSiteAgentTarget(element, document)
       if (failure) { fields.push({ ref: field.ref, status: 'failed', error: failure }); break }
       try {
+        element.focus({ preventScroll: true })
+        const active = document.activeElement
+        if (!current() || !(active === element || active instanceof Element && element.contains(active))) {
+          fields.push({ ref: field.ref, status: 'failed', error: 'stale_target' }); break
+        }
+        const focusedFailure = prepareSiteAgentTarget(element, document)
+        if (focusedFailure || !current() || document.activeElement !== active) {
+          fields.push({ ref: field.ref, status: 'failed', error: focusedFailure ?? 'stale_target' }); break
+        }
         const bounded = AbortSignal.any([signal ?? new AbortController().signal, AbortSignal.timeout(15_000)])
         const changed = await executeSiteAgentCallback(bounded, () => {
-          if (!current()) throw new Error('stale_target')
+          if (!current() || document.activeElement !== active) throw new Error('stale_target')
           return semantic.fill(field.value, { signal: bounded })
         })
         fields.push(changed ? { ref: field.ref, status: 'dispatched' }
@@ -139,7 +148,7 @@ export const executeSiteCommand = async (
     try {
       const observedValue = element.value
       element.focus({ preventScroll: true })
-      if (!current() || element.value !== observedValue) {
+      if (!current() || document.activeElement !== element || element.value !== observedValue) {
         fields.push({ ref: field.ref, status: 'failed', error: 'stale_target' }); break
       }
       if (element.readOnly || (element instanceof HTMLInputElement && !SITE_AGENT_FILL_TYPES.has(element.type))) {
@@ -147,18 +156,10 @@ export const executeSiteCommand = async (
       }
       const focusedFailure = prepareSiteAgentTarget(element, document)
       if (focusedFailure) { fields.push({ ref: field.ref, status: 'failed', error: focusedFailure }); break }
-      if (!current() || element.value !== observedValue) {
+      if (!current() || document.activeElement !== element || element.value !== observedValue) {
         fields.push({ ref: field.ref, status: 'failed', error: 'stale_target' }); break
       }
       setNativeValue(element, field.value)
-      if (!current()) { fields.push({ ref: field.ref, status: 'outcome_unknown', error: 'target_changed_after_input' }); break }
-      dispatchSiteAgentEvent(element, new Event('change', { bubbles: true }))
-      if (!current()) { fields.push({ ref: field.ref, status: 'outcome_unknown', error: 'target_changed_after_change' }); break }
-      // Controlled fields commit through their latest rendered onBlur closure (including Finder rename).
-      await Promise.resolve()
-      if (!current()) { fields.push({ ref: field.ref, status: 'outcome_unknown', error: 'target_changed_before_blur' }); break }
-      element.blur()
-      await Promise.resolve()
       fields.push(element.value === field.value
         ? { ref: field.ref, status: 'dispatched' }
         : { ref: field.ref, status: 'outcome_unknown', error: 'value_reverted' })

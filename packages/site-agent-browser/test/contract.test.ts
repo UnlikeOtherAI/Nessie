@@ -23,6 +23,7 @@ describe('the authenticated-frame page bridge grammar', () => {
   it('allows bounded observed-reference actions and refuses selectors, script, API and credential keys', () => {
     for (const [name, args] of [
       ['page_click', { ref: 'r1-1' }], ['page_fill', { fields: [{ ref: 'r1', value: 'Draft' }] }],
+      ['page_blur', { ref: 'r1' }],
       ['page_click', { ref: 'r1-1', gesture: 'double' }],
       ['page_click', { ref: 'r1-1', gesture: 'context', modifiers: { shift: true, control: false, meta: true } }],
       ['page_select', { ref: 'r2', value: 'later' }], ['page_inspect', {}],
@@ -36,7 +37,8 @@ describe('the authenticated-frame page bridge grammar', () => {
       ['page_click', { ref: 'r1', gesture: 'hover' }], ['page_click', { ref: 'r1', modifiers: { alt: true } }],
       ['page_click', { ref: 'r1', modifiers: { shift: 'yes' } }], ['page_click', { ref: 'r1', modifiers: [] }],
       ['page_fill', { fields: [{ ref: 'r1', value: 'draft', secret: 'AUTH_SENTINEL' }] }],
-      ['page_fill', { fields: Array.from({ length: 11 }, () => ({ ref: 'r1', value: '' })) }],
+      ['page_fill', { fields: [{ ref: 'r1', value: '' }, { ref: 'r2', value: '' }] }],
+      ['page_blur', { selector: '#draft' }],
       ['page_inspect', { limit: 201 }], ['page_scroll', { direction: 'down', amount: 0 }],
       ['page_screenshot', { selector: '#secret' }],
       ['page_inspect', { optionOffset: 20 }], ['page_inspect', { selectRef: 'r2', optionOffset: -1 }],

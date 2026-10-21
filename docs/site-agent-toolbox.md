@@ -162,11 +162,15 @@ a business change committed.
 
 The model receives conversation messages with their actual human/assistant roles,
 plus an explicit latest human goal and the current page/tool outcome. Earlier
-requests and assistant plans do not expand that goal. A `page_fill` dispatch
-includes a local value check after native input/change events; successful nested
-field outcomes complete a fill-only task even though inspections omit field
-values. The assistant then replies without another action. A draft fill does not
-prove persistence, and failed or unknown outcomes do not prove completion.
+requests and assistant plans do not expand that goal. `page_fill` accepts one
+observed field at a time. Native fields receive one input event, retain focus,
+and get a local value check; registered editors use their existing edit callback.
+The model inspects again between fields. If a blur handler should commit the
+draft, the model reinspects and calls `page_blur` only when the currently focused
+field or registered editor advertises that operation. Blur never moves focus to
+another control. A fill-only request can finish after a dispatched fill without
+another action. Neither fill nor blur proves persistence, and failed or unknown
+outcomes do not prove completion.
 When an entitled teacher requests reusable current-page guidance, the JSON answer
 places generic steps in `procedureCandidate` and conversational explanation in
 `reply`. An optional `action` is a separate closed tool call. Proposals do not
@@ -237,7 +241,9 @@ labels and page text do not become an unreviewed shared store.
 
 Shared rich-text editors opt into `page_fill` through their existing edit
 callbacks. Current draft values and editor descendants remain absent from page
-snapshots. Workflow graph gestures, dashboard layout changes, Kanban movement
+snapshots. `page_blur` is advertised only for a visible supported field/editor
+that owns focus; private, credential, file and unrelated controls never advertise
+it. Workflow graph gestures, dashboard layout changes, Kanban movement
 and workbook canvas operations have scoped capability owners; they reuse the
 same graph validation, layout commit, board drop and workbook journal paths as
 the rendered UI. A tool cannot widen a read-only view or operate an underlying

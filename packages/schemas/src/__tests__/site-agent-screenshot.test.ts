@@ -11,6 +11,12 @@ const page = {
 }
 
 test('page_screenshot is a closed page action and chat accepts only screenshot metadata', () => {
+  assert.deepEqual(SiteAgentActionSchema.parse({ name: 'page_blur', arguments: { ref: 'r1-2' } }),
+    { name: 'page_blur', arguments: { ref: 'r1-2' } })
+  assert.equal(SiteAgentActionSchema.safeParse({ name: 'page_blur', arguments: { selector: '#name' } }).success, false)
+  assert.equal(SiteAgentActionSchema.safeParse({ name: 'page_fill', arguments: { fields: [
+    { ref: 'r1-1', value: 'one' }, { ref: 'r1-2', value: 'two' },
+  ] } }).success, false, 'One page_fill call can address only one inspected field')
   assert.deepEqual(SiteAgentActionSchema.parse({ name: 'page_screenshot', arguments: {} }),
     { name: 'page_screenshot', arguments: {} })
   assert.equal(SiteAgentActionSchema.safeParse({ name: 'page_screenshot', arguments: { selector: 'body' } }).success, false)
