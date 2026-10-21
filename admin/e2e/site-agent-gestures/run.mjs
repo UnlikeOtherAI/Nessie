@@ -27,7 +27,11 @@ try {
     page.on('pageerror', (error) => { errors.push(error.message); console.error(error.message) })
     await page.goto(`${origin}/e2e/site-agent-gestures/index.html`)
     await page.getByRole('option', { name: 'Plan', exact: true }).waitFor()
-    const inspect = () => page.evaluate(() => window.siteAgentGestureFixture.tools.inspect())
+    const inspect = async () => {
+      // Previous actions may scroll a control into view. Lease the painted viewport after its scroll events.
+      await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))))
+      return page.evaluate(() => window.siteAgentGestureFixture.tools.inspect())
+    }
     const execute = (name, args) => page.evaluate(({ name, args }) =>
       window.siteAgentGestureFixture.tools.execute(name, args), { name, args })
     const find = async (name) => {
