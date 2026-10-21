@@ -1,13 +1,33 @@
 import type { FastifyInstance } from 'fastify'
 import { z } from 'zod'
 import { selectedTeamIdOf } from '@nessie/db'
-import { listAgentsForUser, listAgentsPage } from '@nessie/team-admin'
+import { findEntitledAgent, listAgentsForUser, listAgentsPage } from '@nessie/team-admin'
 import { AgentRecordSchema, PaginationParamsSchema, isAdminActor } from '@nessie/schemas'
-import { createApiResponse, parseInput } from '../lib/api.js'
+import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
 import type { RouteDeps } from './types.js'
 
 export const registerAgentIndexRoutes = (app: FastifyInstance, deps: RouteDeps): void => {
   const { prisma, requireActorContext } = deps
+  // The detail page needs one record. Reading the entire entitled catalogue
+  // made a phone wait for every agent's bindings, latest run and message before
+  // it could show the selected agent, and one failed list read blanked the page.
+  // Use exactly the list's entitlement and projection for this id.
+  app.get('/api/agents/:agentId', async (request, reply) => {
+    const actorContext = requireActorContext(request, reply)
+    if (!actorContext) return reply
+    const params = parseInput(z.object({ agentId: z.string().uuid() }), request.params, reply, 'params')
+    if (!params) return reply
+    const agent = await findEntitledAgent(prisma, params.agentId, {
+      userId: actorContext.actor.actorId,
+      organizationId: actorContext.tenant.organizationId,
+      teamId: selectedTeamIdOf(actorContext.tenant),
+      includeUnbound: isAdminActor(actorContext),
+      includeSystemManaged: true,
+    })
+    if (!agent) return sendApiError(reply, 404, 'AGENT_NOT_FOUND', 'Agent not found')
+    return createApiResponse(AgentRecordSchema.parse(agent))
+  })
+
   app.get('/api/agents', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) {

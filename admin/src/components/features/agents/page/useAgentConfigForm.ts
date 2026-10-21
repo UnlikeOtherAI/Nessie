@@ -58,7 +58,7 @@ export const useAgentConfigForm = ({
   const isEdit = Boolean(agent)
   // A new agent's tools are part of this form; an edit keeps the catalogue so
   // the assistant is told the policy the agent actually has.
-  const toolCatalog = useDesignerToolCatalog(isOrganizationAdmin)
+  const toolCatalog = useDesignerToolCatalog(isOrganizationAdmin, false, !modelOnly)
   const initialState = useMemo<Partial<AgentFormState> | undefined>(() => {
     if (!agent) return initialVisibility ? { visibility: initialVisibility } : undefined
     return {
@@ -109,12 +109,12 @@ export const useAgentConfigForm = ({
   // The organisation's simple choices, when they are on. They only shape what
   // is offered and how it is named — availability stays the one authorization
   // — so a read that failed lists every model rather than blocking the picker.
-  const tiersQuery = useEffectiveModelTiers(agent?.id)
+  const tiersQuery = useEffectiveModelTiers(agent?.id, !modelOnly)
   const modelTiers = !modelOnly && tiersQuery.data?.enabled ? tiersQuery.data.tiers : null
   // The organisation's purpose profiles, offered by name beside the models.
   // Like the choices they only name what is already available, so a read
   // that failed lists the models without them.
-  const modelProfiles = useOfferedModelProfiles().data ?? null
+  const modelProfiles = useOfferedModelProfiles(!modelOnly).data ?? null
   const choosableModels = useMemo(
     () => choosableModelOptions(modelOptions, modelTiers, modelProfiles),
     [modelOptions, modelProfiles, modelTiers],

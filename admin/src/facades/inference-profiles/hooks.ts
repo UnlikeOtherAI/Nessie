@@ -65,9 +65,10 @@ export const useCuratedProfiles = (enabled: boolean) => {
 }
 
 /** The profiles every member's model pickers offer in their own section. */
-export const useOfferedModelProfiles = () => {
+export const useOfferedModelProfiles = (enabled = true) => {
   const api = useApiClient()
   return useQuery({
+    enabled,
     queryKey: inferenceProfileKeys.offered,
     queryFn: () => api.get<OfferedModelProfile[]>('/api/inference/routing-profiles/offered'),
     staleTime: 60_000,

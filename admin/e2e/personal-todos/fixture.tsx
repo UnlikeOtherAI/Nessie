@@ -10,6 +10,7 @@ import { AuthSessionContext, type AuthSessionContextValue } from '../../src/prov
 import { ToastProvider } from '../../src/providers/ToastProvider'
 import { ShellStateProvider } from '../../src/providers/ShellStateContext'
 import { initializeLocalization } from '../../src/i18n/i18n'
+import { activateTeamContent } from '../../src/lib/team-content-context'
 import type { AgentRecord } from '../../src/lib/api-client'
 import '../../src/styles.css'
 
@@ -204,6 +205,7 @@ const client = {
   get: async (path: string) => {
     requests.push(`GET ${path}`)
     if (path === '/api/agents?scope=all' || path === '/api/agents') return [agent]
+    if (path === `/api/agents/${agentId}`) return agent
     if (path.startsWith('/api/settings/scoped?')) return { settings: [] }
     if (path === '/api/channels') return [{ id: channelId, label: 'A very long rehearsal channel name that must wrap on a phone', systemChannelType: 'personal_assistant' }]
     if (path === `/api/agents/${agentId}/triggers`) return []
@@ -336,6 +338,7 @@ const session = { me: {
   session: { sessionId: 'todo-fixture-session', issuedAt: time },
   auth: { providerId: 'fixture', providerType: 'local', autoRedirectToSso: false },
 } } as unknown as AuthSessionContextValue
+activateTeamContent({ apiOrigin: location.origin, userId, organizationId, teamId: makeUuid(951) })
 await initializeLocalization()
 createRoot(document.getElementById('root')!).render(
   <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>

@@ -202,9 +202,10 @@ export const designerConnectorOptions = (
 export const useDesignerToolCatalog = (
   includeConnectors: boolean,
   includeProtectedExplicit = false,
+  enabled = true,
 ) => {
-  const builtinQuery = useTools()
-  const registryQuery = useMcpToolRegistry({}, includeConnectors)
+  const builtinQuery = useTools(enabled)
+  const registryQuery = useMcpToolRegistry({}, enabled && includeConnectors)
 
   const options = useMemo<DesignerToolOption[]>(() => {
     const explicitBuiltinRegistryIds = new Map(
