@@ -130,15 +130,13 @@ export const queueMail = async (
   })
 }
 
-// Dispatch and prove the seeded mail is the row that was claimed. The poller
-// picks the globally oldest queued message, so a foreign row appearing between
-// the preflight and here would otherwise surface as a confusing "0 pending
-// markers" further down instead of naming the real cause.
+// Claim the seeded row exactly. Several messages in this fixture may share a
+// millisecond-level visibleAt; their random IDs do not express arrival order.
 export const dispatchSeededMail = async (
   prisma: PrismaClient,
   mail: { id: string },
 ): Promise<void> => {
-  assert.equal(await dispatchNextMailboxMessage(prisma, realtime), true)
+  assert.equal(await dispatchNextMailboxMessage(prisma, realtime, undefined, mail.id), true)
   const dispatched = await prisma.agentMailboxMessage.findUnique({
     where: { id: mail.id },
     select: { status: true },

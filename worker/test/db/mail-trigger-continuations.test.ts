@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
-import { PrismaClient } from '@prisma/client'
+import { Prisma, PrismaClient } from '@prisma/client'
 import { resolveRunTriggerDelivery, resumeSuspendedRun } from '@nessie/team-admin'
+import { captureActorAuthorityReference } from '@nessie/schemas'
 import type { RunAutoContinuationJobPayload, RunExecuteJobPayload } from '@nessie/schemas'
 
 import { startAutoContinuation } from '../../src/run/execute/continuation.js'
@@ -52,6 +53,9 @@ for (const scope of ['private', 'team'] as const) for (const resume of ['approva
     const actorContext = await admitLocalActor(prisma, { actor: { actorId: user.id, actorType: 'user' as const },
       tenant: { organizationId: organization.id, teamId: team.id },
       actionContext: { requestId: randomUUID(), effectiveUserId: user.id, purpose: 'comms.sync' } })
+    await prisma.run.update({ where: { id: source.id },
+      data: { authorizationOrigin: captureActorAuthorityReference(actorContext) as Prisma.InputJsonValue,
+        authorityCapturePending: false } })
     let continuedId: string | null
     if (resume === 'approval') {
       const result = await prisma.$transaction(tx => resumeSuspendedRun(tx, {

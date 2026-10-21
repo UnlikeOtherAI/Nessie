@@ -11,7 +11,6 @@ import { runDatabaseTest } from './support.js'
 runDatabaseTest('CFO creates its register in the requesting person’s team-scoped My Docs', async (t) => {
   const fixture = await seedSpreadsheetRun('cfo-docs')
   t.after(fixture.cleanup)
-  await fixture.prisma.teamMember.create({ data: { teamId: fixture.teamId, userId: fixture.userId } })
   const home = await ensureGlobalAgentBootstrap(fixture.prisma, {
     blueprint: CFO_BLUEPRINT,
     organizationId: fixture.organizationId,

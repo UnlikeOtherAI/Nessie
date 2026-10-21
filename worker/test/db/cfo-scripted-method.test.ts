@@ -43,7 +43,6 @@ runDatabaseTest('C4: scripted CFO method persists evidence, a draft and its regi
   process.env.NESSIE_STORAGE_PROVIDER = 'filesystem'
   process.env.NESSIE_STORAGE_LOCAL_PATH = storage
   t.after(async () => { await f.cleanup(); await rm(storage, { recursive: true, force: true }) })
-  await f.prisma.teamMember.create({ data: { teamId: f.teamId, userId: f.userId } })
   await f.prisma.channelMember.create({ data: { channelId: f.context.channel.id, userId: f.userId } })
   const dmKey = globalAgentHomeKey({ organizationId: f.organizationId, teamId: f.teamId,
     userId: f.userId, slug: CFO_SLUG })

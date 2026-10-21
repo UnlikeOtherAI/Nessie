@@ -144,7 +144,6 @@ export const healthcheckInstance = async (
   id: string,
   options: ProbeOptions,
 ): Promise<HealthcheckResult> => {
-  await consumeProbeSource(prisma, organizationId, id, options)
   const instance = await getInstance(prisma, organizationId, id)
   if (!instance) {
     throw new McpInstanceError(
@@ -153,6 +152,7 @@ export const healthcheckInstance = async (
     )
   }
   await assertCatalogLifecycleIsUserManaged(prisma, instance.catalogEntryId)
+  await consumeProbeSource(prisma, organizationId, id, options)
   const catalogEntry = await getCatalogEntry(prisma, organizationId, instance.catalogEntryId)
   if (!catalogEntry) {
     throw new McpInstanceError(

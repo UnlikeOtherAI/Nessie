@@ -65,7 +65,8 @@ const makeApp = () => {
     teamMember: { findMany: async () => [{ teamId: TEAM_ID }] },
     channelMember: { findMany: async () => [] },
     projectMember: { findMany: async () => [] },
-    team: { findMany: async () => [{ id: TEAM_ID }] },
+    team: { findFirst: async () => null, findMany: async () => [{ id: TEAM_ID }] },
+    agent: { findMany: async () => [] },
     project: { findMany: async () => [] },
     channel: { findMany: async () => [] },
     $transaction: async <T>(callback: (tx: typeof auditTx) => Promise<T>) => callback(auditTx),
@@ -132,7 +133,7 @@ test('storing a credential override writes an audit row without the secret', asy
   })
   await app.close()
 
-  assert.equal(response.statusCode, 200)
+  assert.equal(response.statusCode, 200, response.body)
   assert.equal(audited.length, 1, 'a credential write is audited')
   const entry = audited[0]!
   assert.equal(entry.action, 'mcp.credential.written')
@@ -158,7 +159,7 @@ test('deleting a credential override is audited', async () => {
   })
   await app.close()
 
-  assert.equal(response.statusCode, 204)
+  assert.equal(response.statusCode, 204, response.body)
   assert.equal(audited.length, 1)
   assert.equal(audited[0]!.action, 'mcp.credential.deleted')
   assert.deepEqual(audited[0]!.metadata, {

@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import { PrismaClient } from '@prisma/client'
 import { createPgPool } from '@nessie/runtime'
+import { createLivePersonDisplayResolver } from '@nessie/team-admin'
 import { createConsumedSourceSink } from '../../src/run/execute/disclosure-basis.js'
 import { runAuthoredMessageSearchTool, runTeamSearchTool } from '../../src/run/pa-tools/conversation-search.js'
 import { runMessageSearchTool } from '../../src/run/pa-tools/agent-messages.js'
@@ -24,6 +25,7 @@ runDatabaseTest('PA conversation searches exclude internal system prompts even w
   await prisma.organizationMember.create({ data: { organizationId, userId, role: 'member' } })
   const project = await prisma.project.create({ data: { organizationId, name: 'Project' } })
   const team = await prisma.team.create({ data: { projectId: project.id, name: 'Team' } })
+  await prisma.teamMember.create({ data: { teamId: team.id, userId } })
   const channel = await prisma.channel.create({ data: {
     organizationId, projectId: project.id, teamId: team.id, label: 'Conversation', slug: 'conversation',
     visibility: 'protected', members: { create: { userId } },
@@ -43,7 +45,8 @@ runDatabaseTest('PA conversation searches exclude internal system prompts even w
       actionContext: { effectiveUserId: userId, requestId: randomUUID() },
     }),
     agentKind: 'personal_assistant', agentId: randomUUID(),
-    channel, consumedSources: createConsumedSourceSink(), memoryCaptureConfig: { pool }, prisma,
+    channel, consumedSources: createConsumedSourceSink(), memoryCaptureConfig: { pool },
+    personDisplays: createLivePersonDisplayResolver(), prisma,
   } as unknown as BuiltinToolRuntimeContext
   const results = await Promise.all([
     runTeamSearchTool(context, 'reportneedle'),
