@@ -127,9 +127,15 @@ Within one mutation delivery, repeated changes to the same attribute are
 coalesced. A batch whose first old value equals the target's final attribute
 value is a net no-op and does not retire refs; any net attribute change still
 does.
-The click driver drains pending mutation records after focusing and before
-dispatch, so a synchronous focus handler that reuses an action for another
-record is refused even before the browser delivers its mutation callback.
+The click, fill and select drivers drain pending mutation records after
+focusing and before dispatch, so a synchronous focus handler that reuses an
+action or field for another record is refused even before the browser delivers
+its mutation callback. Fill also checks inside the queued semantic-owner
+callback before invoking the editor, and rechecks page context between input,
+change and blur events. Select revalidates its observed option identities and
+properties before setting the selection. If an earlier event changes page
+context, later events stop and the result reports an uncertain outcome after
+the first side effect.
 Click dispatch checks a bounded grid inside the clipped target rectangle and
 uses only a point that Chrome hit-tests to the target or a non-actionable
 descendant. The selected point is also attached to the dispatched mouse event,

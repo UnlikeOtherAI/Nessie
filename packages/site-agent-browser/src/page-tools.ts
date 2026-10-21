@@ -172,6 +172,15 @@ export const createPageTools = (options: PageToolOptions) => {
   }, options.roots)
   let observedRoot = options.roots()[0]
   let businessRootRevision = 0
+  const dispatchFence = (expectedEpoch: string) => {
+    const root = options.roots()[0]
+    const revision = businessRootRevision
+    return () => {
+      flushPendingMutations()
+      return expectedEpoch === options.epoch() && root === options.roots()[0]
+        && revision === businessRootRevision
+    }
+  }
   const processMutations = (records: MutationRecord[]) => {
     const attributeRecords = new Map<Element,
       Map<string, { first: MutationRecord; records: MutationRecord[] }>>()
@@ -330,13 +339,16 @@ export const createPageTools = (options: PageToolOptions) => {
           && typeof field.value === 'string' && field.value.length <= 4000)) return failed('invalid_arguments')
       const fields = args.fields as { ref: string; value: string }[]
       const leases = fields.map((field) => observer.retain(field.ref))
-      if (leases.some((lease) => !lease)) return failed('stale_target')
+      const targets = fields.map((field) => observer.resolve(field.ref))
+      if (leases.some((lease) => !lease) || targets.some((target) => !target)) return failed('stale_target')
       await options.beforeAction?.()
       if (signal?.aborted || epoch !== options.epoch()) return failed('stale_page')
+      const isCurrent = dispatchFence(epoch)
       const results: SiteAgentResult[] = []
       for (let index = 0; index < fields.length; index += 1) {
-        if (epoch !== options.epoch() || !leases[index]?.()) { results.push(failed('stale_target')); break }
-        const result = await executeSiteCommand(observer, options.document, { kind: 'fill', fields: [fields[index]!] }, signal)
+        if (!isCurrent() || !leases[index]?.()) { results.push(failed('stale_target')); break }
+        const result = await executeSiteCommand(observer, options.document,
+          { kind: 'fill', fields: [fields[index]!] }, signal, isCurrent)
         results.push(result)
         if (result.status !== 'dispatched') break
       }
@@ -366,6 +378,7 @@ export const createPageTools = (options: PageToolOptions) => {
     if (target && !lease?.()) return failed('stale_target')
     if (target && (!target.isConnected || isSiteAgentPrivate(target)
       || !options.roots().some((root) => root.contains(target)))) return failed('stale_target')
+    const isCurrent = dispatchFence(epoch)
     if (name === 'page_scroll') {
       const root = options.roots()[0]
       const scroller = [...root?.querySelectorAll<HTMLElement>('.admin-page-body') ?? []]
@@ -387,30 +400,46 @@ export const createPageTools = (options: PageToolOptions) => {
       const choice = [...target.options].findIndex((option) => option.value === args.value && !option.disabled
         && !option.closest('optgroup[disabled]') && !isSiteAgentPrivate(option))
       if (choice < 0) return failed('unsupported_option')
+      const optionSnapshot = [...target.options].map((option) => ({ option, value: option.value,
+        disabled: option.disabled, groupDisabled: option.closest('optgroup')?.disabled === true,
+        private: isSiteAgentPrivate(option) }))
       const failure = prepareSiteAgentTarget(target, options.document)
       if (failure) return failed(failure)
       const setter = Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, 'selectedIndex')?.set
       if (!setter) return failed('unsupported_option')
+      const observedSelection = target.selectedIndex
       target.focus({ preventScroll: true })
+      if (!isCurrent()) return failed('stale_target')
+      const focusedFailure = prepareSiteAgentTarget(target, options.document)
+      if (focusedFailure) return failed(focusedFailure)
+      if (!isCurrent() || target.selectedIndex !== observedSelection || target.disabled
+        || [...target.options].some((option, index) => {
+          const observed = optionSnapshot[index]
+          return !observed || observed.option !== option || observed.value !== option.value
+            || observed.disabled !== option.disabled || observed.groupDisabled !== (option.closest('optgroup')?.disabled === true)
+            || observed.private !== isSiteAgentPrivate(option)
+        }) || target.options.length !== optionSnapshot.length) return failed('stale_target')
       setter.call(target, choice)
+      const uncertainSelection = (error: string): SiteAgentResult => {
+        observer.invalidate(); index.invalidate()
+        return { status: 'outcome_unknown', error }
+      }
+      if (!isCurrent()) return uncertainSelection('target_changed_after_selection')
       dispatchSiteAgentEvent(target, new Event('input', { bubbles: true }))
+      if (!isCurrent()) return uncertainSelection('target_changed_after_input')
       dispatchSiteAgentEvent(target, new Event('change', { bubbles: true }))
+      if (!isCurrent()) return uncertainSelection('target_changed_after_change')
       target.blur()
       await Promise.resolve()
-      observer.invalidate()
+      if (!isCurrent()) return uncertainSelection('target_changed_after_blur')
+      observer.invalidate(); index.invalidate()
       return target.selectedIndex === choice ? { status: 'dispatched' }
         : { status: 'outcome_unknown', error: 'value_reverted' }
     }
     // The low-level driver accepts only this just-inspected reference. It checks visibility and occlusion again.
     if (!validRef(args.ref)) return failed('invalid_arguments')
-    const dispatchRoot = options.roots()[0]
-    const dispatchRevision = businessRootRevision
     return executeSiteCommand(observer, options.document, { kind: 'click', ...readSiteAgentClick(args)! },
-      signal, () => {
-        flushPendingMutations()
-        return epoch === options.epoch() && options.roots()[0] === dispatchRoot
-          && businessRootRevision === dispatchRevision
-      })
+      signal, isCurrent)
   }
 
   return { descriptors: PAGE_TOOL_DESCRIPTORS, inspect, execute,

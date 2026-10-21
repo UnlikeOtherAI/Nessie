@@ -15,6 +15,10 @@ export const LEASE_FIXTURE_MARKUP = '<tr id="lease-record-row" data-record-id="r
   + '<label>Lease textarea<textarea id="lease-textarea">before</textarea></label>'
   + '<label>Lease select<select id="lease-select"><option value="first">First</option>'
   + '<option value="second">Second</option></select></label>'
+  + '<label>Input context <span id="focus-input-context">record one</span>'
+  + '<input id="focus-input" value="before"></label>'
+  + '<label>Select context <span id="focus-select-context">record one</span>'
+  + '<select id="focus-select"><option value="first">First</option><option value="second">Second</option></select></label>'
 
 export const createLeaseFixture = (main: HTMLElement) => {
   let beforeMutation: LeaseMutation = 'none'
@@ -26,7 +30,7 @@ export const createLeaseFixture = (main: HTMLElement) => {
         focusReplacementClicks++
       })
       main.querySelector<HTMLButtonElement>('#lease-action')!.onclick = () => main.setAttribute('data-lease-action', 'used')
-      main.querySelectorAll('#lease-checkbox, #lease-input, #lease-textarea, #lease-select').forEach((element) => {
+      main.querySelectorAll('#lease-checkbox, #lease-input, #lease-textarea, #lease-select, #focus-input, #focus-select').forEach((element) => {
         element.addEventListener('input', () => formStateEvents++)
         element.addEventListener('change', () => formStateEvents++)
       })
@@ -59,6 +63,11 @@ export const createLeaseFixture = (main: HTMLElement) => {
       }, { once: true })
     },
     getFocusReplacementClicks: () => focusReplacementClicks,
+    replaceFocusContextOnFocus: (kind: 'input' | 'select') => {
+      const target = main.querySelector<HTMLInputElement | HTMLSelectElement>(`#focus-${kind}`)!
+      const context = main.querySelector(`#focus-${kind}-context`)!
+      target.addEventListener('focus', () => { context.textContent = 'record two' }, { once: true })
+    },
     getFormStateEvents: () => formStateEvents,
     tickClock: () => {
       const clock = main.querySelector<HTMLElement>('#lease-clock')!

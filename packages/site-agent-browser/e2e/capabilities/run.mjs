@@ -7,7 +7,7 @@ import { createServer } from 'vite'
 import { chromium } from 'playwright-core'
 import { assertAdvertisedCoverage } from './assert-advertised-coverage.mjs'
 import { describeHitTestFailure, runHitTestRegressions } from './hit-test-regressions.mjs'
-import { verifyControlLeaseRegressions, verifyRecordContextLeases } from './lease-regressions.mjs'
+import { verifyControlLeaseRegressions, verifyFormFocusContextLeases, verifyRecordContextLeases } from './lease-regressions.mjs'
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '../..')
 const sourceSha = execFileSync('git', ['rev-parse', 'HEAD'], { cwd: root, encoding: 'utf8' }).trim()
@@ -82,6 +82,7 @@ try {
     assert.ok(listCoverage.excluded.disabled > 0, 'disabled controls are reported outside actionable coverage')
     coverage.push({ surface: 'list', ...listCoverage })
     await verifyRecordContextLeases({ page, inspect, execute })
+    await verifyFormFocusContextLeases({ page, inspect, execute })
     const indexedMutation = await page.evaluate(() => window.capabilitiesFixture.inspectDuringIndexMutation())
     assert.equal(indexedMutation.status, 'failed',
       `A page mutation during async capability indexing cannot return a complete old snapshot: ${JSON.stringify(indexedMutation)}`)
