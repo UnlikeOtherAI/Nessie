@@ -7,7 +7,6 @@ import {
   newsletterBandTextColor,
   newsletterButtonTextColor,
   newsletterColumnSides,
-  newsletterFontHref,
   newsletterFontStack,
   newsletterFooterColor,
   type NewsletterBlock,
@@ -85,7 +84,6 @@ const useCanvas = (): BuilderCanvas => {
 const EmailPage = ({ children, style }: { children: ReactNode; style: NewsletterEmailStyle }) => {
   const canvas = useCanvas()
   const surface = useNewsletterSurface(null)
-  const fontHref = newsletterFontHref(style.fontFamily)
   const footerColor = newsletterFooterColor(style)
   return (
     <div ref={surface} style={{
@@ -97,7 +95,9 @@ const EmailPage = ({ children, style }: { children: ReactNode; style: Newsletter
       minHeight: '100vh',
       padding: `${M.pagePadding}px 12px`,
     }}>
-      {fontHref ? <link href={fontHref} rel="stylesheet" /> : null}
+      {/* The admin CSP permits local fonts only. The selected family uses its
+          installed face or the shared category fallback; outbound email keeps
+          its own web-font stylesheet contract. */}
       <style>{canvasCss()}</style>
       {/* The card's padding is its rows' own (`canvasCss`), so a band can reach its edges. */}
       <div className="nl-card"
