@@ -235,7 +235,8 @@ export const createPageTools = (options: PageToolOptions) => {
     }
     // The low-level driver accepts only this just-inspected reference. It checks visibility and occlusion again.
     if (!validRef(args.ref)) return failed('invalid_arguments')
-    return executeSiteCommand(observer, options.document, { kind: 'click', ...readSiteAgentClick(args)! }, signal)
+    return executeSiteCommand(observer, options.document, { kind: 'click', ...readSiteAgentClick(args)! },
+      signal, () => epoch === options.epoch())
   }
 
   return { descriptors: PAGE_TOOL_DESCRIPTORS, inspect, execute,

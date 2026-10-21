@@ -117,6 +117,7 @@ try {
     assert.equal(await page.getByRole('checkbox', { name: 'Uncontrolled choice', exact: true }).evaluate((node) => node.outerHTML),
       beforeHuman, 'The stale-state negative must not rely on an attribute mutation')
     await click('Changing gesture owner', { gesture: 'double' }, 'outcome_unknown')
+    await click('Retiring gesture page', { gesture: 'double' }, 'outcome_unknown')
     assert.notEqual(await page.getByTestId('info').innerText(), 'UNSAFE_DOUBLE_SENTINEL')
     await click('Recipients')
     let suggestions = await inspect()
