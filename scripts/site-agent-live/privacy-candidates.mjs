@@ -27,16 +27,19 @@ export const createProcedureCandidateOverride = ({ publicId, observationId, case
         if (typeof raw !== 'string' || Buffer.byteLength(raw) > 192 * 1024) throw new Error()
         input = JSON.parse(raw)
       } catch { throw new Error('CONTROLLED_BODY_INVALID') }
-      if (!input || Object.keys(input).sort().join(',') !== 'candidate,observationId,page,pageEpoch'
+      if (!input || Object.keys(input).sort().join(',') !== 'candidate,context,observationId,page,pageEpoch'
         || input.observationId !== observationId || !uuid.test(input.pageEpoch)
         || typeof input.candidate !== 'string' || !input.page || Array.isArray(input.page)
+        || !input.context || Array.isArray(input.context)
+        || Object.keys(input.context).sort().join(',') !== 'messages,result'
+        || !Array.isArray(input.context.messages)
         || input.page.epoch !== input.pageEpoch || !uuid.test(input.page.instanceId)) {
         throw new Error('CONTROLLED_LEASE_INVALID')
       }
       return { postData: JSON.stringify({ ...input, candidate: fixture.candidate }), receipt: {
         case: fixture.id, mode: 'controlled_candidate_override', expected: fixture.expected,
         observationId, pageEpoch: input.pageEpoch, pageInstanceId: input.page.instanceId,
-        snapshotHash: createHash('sha256').update(JSON.stringify(input.page)).digest('hex'),
+        snapshotHash: createHash('sha256').update(JSON.stringify({ page: input.page, context: input.context })).digest('hex'),
         sinkValidation: 'required_separately',
       } }
     },
