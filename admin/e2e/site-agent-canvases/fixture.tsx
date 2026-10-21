@@ -3,7 +3,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import { MemoryRouter } from 'react-router-dom'
-import type { BoardCardDisplayRecord, BoardEpicDisplayRecord, DashboardLayout } from '@nessie/schemas'
+import type { BoardCardDisplayRecord, BoardEpicDisplayRecord, DashboardLayout, DashboardWidgetKind } from '@nessie/schemas'
 import { DashboardGrid } from '../../src/components/features/dashboards/DashboardGrid'
 import { KanbanBoard } from '../../src/components/features/projects/kanban/KanbanBoard'
 import { BoardEpicsProvider } from '../../src/components/features/projects/kanban/board-epics'
@@ -52,7 +52,7 @@ const Fixture = () => {
   } as unknown as BoardEpicDisplayRecord))
   return <ApiClientProvider client={client}><main className="h-screen p-4" data-ready="true">
     {params.get('surface') === 'dashboard' ? <DashboardGrid layout={layout}
-      widgetKinds={new Map([[id(20), 'stat'], [id(21), 'stat']])} editable={!readOnly}
+      widgetKinds={new Map<string, DashboardWidgetKind>([[id(20), 'stat'], [id(21), 'stat']])} editable={!readOnly}
       onLayoutChange={(next) => { calls.push({ kind: 'change', layout: next }); setLayout(next) }}
       onLayoutCommit={(next) => { calls.push({ kind: 'commit', layout: next }); setLayout(next) }}>
       {[20, 21].map((n) => <div key={id(n)} data-dashboard-widget-id={id(n)} className="admin-card p-4">
