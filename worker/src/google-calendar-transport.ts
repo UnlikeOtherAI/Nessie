@@ -1,1 +1,1 @@
-export { calendarFetch } from '@nessie/team-admin'
+export { calendarFetch } from '@nessie/team-admin/google-calendar-transport'

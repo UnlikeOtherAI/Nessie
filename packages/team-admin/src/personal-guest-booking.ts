@@ -54,7 +54,9 @@ export const requestPersonalGuestBooking = async (prisma: PrismaClient, input: {
     if (existing) {
       const saved = existing.input as Record<string, unknown>
       if (existing.kind !== personalGuestBookingKind(purpose) || saved.allocationId !== input.allocationId
-        || saved.responderId !== input.responderId || JSON.stringify(saved.booking) !== JSON.stringify(booking)) {
+        || saved.responderId !== input.responderId || saved.agentId !== input.agentId
+        || Object.entries(sourceBinding).some(([field, value]) => saved[field] !== value)
+        || JSON.stringify(saved.booking) !== JSON.stringify(booking)) {
         throw new SmsDomainError('GUEST_BOOKING_BINDING_CHANGED')
       }
       return
@@ -64,6 +66,14 @@ export const requestPersonalGuestBooking = async (prisma: PrismaClient, input: {
       const count = await tx.smsOperation.count({ where: { organizationId: input.organizationId,
         kind: 'personal_voice_booking', input: { path: ['callId'], equals: input.origin.callId } } })
       if (count >= 3) throw new SmsDomainError('GUEST_BOOKING_LIMIT')
+      const dailyKey = `voice-bookings:${input.allocationId}:${input.origin.callerSubject}`
+      await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${dailyKey}))`
+      const daily = await tx.smsOperation.count({ where: { organizationId: input.organizationId,
+        kind: 'personal_voice_booking', createdAt: { gte: new Date(Date.now() - 24 * 60 * 60_000) }, AND: [
+          { input: { path: ['allocationId'], equals: input.allocationId } },
+          { input: { path: ['callerSubject'], equals: input.origin.callerSubject } },
+        ] } })
+      if (daily >= 30) throw new SmsDomainError('GUEST_BOOKING_LIMIT')
     }
     // This isolated thread is reachable in the owner's PA Conversations list.
     // The guest's SMS renderer never reads it or any approval/run output.

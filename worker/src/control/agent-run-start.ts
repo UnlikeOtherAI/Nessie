@@ -1,1 +1,1 @@
-export { buildAgentActorContext, startAgentRun } from '@nessie/team-admin'
+export { buildAgentActorContext, startAgentRun } from '@nessie/team-admin/agent-run-start'

@@ -7,7 +7,7 @@ import type { ToolAuthorizationContext } from './tool-authorization-contract.js'
 import type { evaluateToolInvokePolicy } from './policy.js'
 import { postAllowedByRuleCard } from './tool-approval-requests.js'
 import { judgeSendBoundary } from './send-boundary-judge.js'
-import { isPersonalGuestBookingPurpose } from '@nessie/team-admin'
+import { isPersonalGuestBookingPurpose } from '@nessie/team-admin/personal-guest'
 
 /** Resolve family gates and standing consent without mixing them with tool dispatch. */
 export const applyToolStandingConsent = async (input: {

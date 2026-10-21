@@ -47,6 +47,6 @@ export const signBillingActor = (
   return `${signingInput}.${signature}`
 }
 
-export { signTelephoneServiceAssertion } from '@nessie/team-admin'
+export { signTelephoneServiceAssertion } from '@nessie/team-admin/telephone-call-admission'
 
 export { signTelephoneSmsServiceAssertion } from '@nessie/team-admin'
