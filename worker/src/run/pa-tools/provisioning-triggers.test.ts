@@ -12,13 +12,6 @@ const CHANNEL_ID = '90a00000-0000-4000-8000-000000000005'
 const THREAD_ID = '90a00000-0000-4000-8000-000000000006'
 const AGENT_ID = '90a00000-0000-4000-8000-000000000007'
 
-const UOA_IDENTITY = {
-  organizationId: 'uoa-org-1',
-  subject: 'uoa-subject-1',
-  teamId: 'uoa-team-1',
-  tokenVersion: 1,
-}
-
 type TriggerType = 'event' | 'interval' | 'manual' | 'scheduled' | 'webhook'
 
 const makeContext = (
@@ -69,13 +62,15 @@ const makeContext = (
     },
     organization: { findUnique: async () => ({ externalOrgId: null }) },
     productAccountLink: { findUnique: async () => null },
-    team: { findFirst: async () => ({ id: TEAM_ID }) },
+    team: { findFirst: async () => ({ id: TEAM_ID, externalOrgId: null,
+      externalTeamId: null, systemManaged: false }) },
+    user: { findUnique: async () => ({ uoaSub: null }) },
     thread: { findFirst: async () => ({ id: THREAD_ID }) },
   }
 
   return {
     actorContext: {
-      actionContext: { requestId: 'request-1', teamId: TEAM_ID, uoaIdentity: UOA_IDENTITY },
+      actionContext: { requestId: 'request-1', teamId: TEAM_ID },
       actor: { actorId: USER_ID, actorType: 'user', roles: ['owner'] },
       tenant: { organizationId: ORGANIZATION_ID, projectId: PROJECT_ID, teamId: TEAM_ID },
     },
@@ -159,7 +154,6 @@ test('agent_trigger_create creates every non-workflow trigger type with executab
       organizationId: ORGANIZATION_ID,
       projectId: PROJECT_ID,
       teamId: TEAM_ID,
-      uoaIdentity: UOA_IDENTITY,
       userId: USER_ID,
     })
   }
