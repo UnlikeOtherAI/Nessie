@@ -1,7 +1,7 @@
 import { isRecord, type SiteAgentResult } from './contract.js'
 import { isSiteAgentPrivate, isSiteAgentVisible, siteAgentControlName, type ObservedControl } from './observer.js'
 import type { PageToolDescriptor } from './page-tools.js'
-import { Validator } from '@cfworker/json-schema'
+import { validateSiteAgentCapabilityInput } from './capability-input.js'
 import { SITE_AGENT_CAPABILITIES_CHANGED, siteAgentCapabilities,
   type RegisteredSiteAgentCapabilities, type SiteAgentCapabilityDefinition } from './capability-registry.js'
 
@@ -21,8 +21,10 @@ export type RegisteredPageTool = {
 }
 export type PageModelContext = EventTarget & {
   getTools: () => Promise<RegisteredPageTool[]>
-  executeTool: (tool: RegisteredPageTool, input: Record<string, unknown>, options: { signal: AbortSignal }) => Promise<string>
+  executeTool: (tool: RegisteredPageTool, input: Record<string, unknown>,
+    options: { signal: AbortSignal }) => Promise<string>
 }
+type LocalCapability = { registration: RegisteredSiteAgentCapabilities; definition: SiteAgentCapabilityDefinition }
 const bytes = (value: string): number => new TextEncoder().encode(value).length
 
 /** Stable JSON without executing source, accepting cycles, or retaining page-owned objects. */
@@ -53,16 +55,18 @@ export class WebMcpCapabilityIndex {
   private definitions: Omit<ObservedCapability, 'ref'>[] = []
   private entries: { key: string; definition: Omit<ObservedCapability, 'ref' | 'scope'> }[] = []
   private native = new Map<string, RegisteredPageTool>()
-  private local = new Map<string, { registration: RegisteredSiteAgentCapabilities; definition: SiteAgentCapabilityDefinition }>()
+  private local = new Map<string, LocalCapability>()
   private leases = new Map<string, { key: string; definition: string }>()
   private status: CapabilitySnapshot['capabilityStatus'] = 'ready'
   private revision = 0
+  private registryRevision = 0
   private disposed = false
   private context: PageModelContext | undefined
   private current: CapabilitySnapshot | undefined
   private controls: unknown[] = []
   private descriptors: PageToolDescriptor[] = []
   private readonly changed = () => {
+    this.registryRevision += 1
     this.invalidate()
     this.onChange()
     void this.refresh().catch(() => undefined)
@@ -82,7 +86,7 @@ export class WebMcpCapabilityIndex {
     let definitions: Omit<ObservedCapability, 'ref'>[] = []
     let entries: typeof this.entries = []
     const native = new Map<string, RegisteredPageTool>()
-    const local = new Map<string, { registration: RegisteredSiteAgentCapabilities; definition: SiteAgentCapabilityDefinition }>()
+    const local = new Map<string, LocalCapability>()
     let status: CapabilitySnapshot['capabilityStatus'] = 'ready'
     try {
         const tools: { key: string; tool: RegisteredPageTool | SiteAgentCapabilityDefinition }[] = []
@@ -129,7 +133,8 @@ export class WebMcpCapabilityIndex {
         }
     } catch { status = 'unavailable'; definitions = []; entries = []; native.clear(); local.clear() }
     if (this.disposed || revision !== this.revision) throw new Error('stale_capabilities')
-    definitions = [...new Map(definitions.map((definition) => [canonicalCapabilityJson(definition), definition])).entries()]
+    definitions = [...new Map(definitions.map((definition) =>
+      [canonicalCapabilityJson(definition), definition])).entries()]
       .sort(([left], [right]) => left < right ? -1 : left > right ? 1 : 0).map(([, definition]) => definition)
     const before = canonicalCapabilityJson({ status: this.status, definitions: this.definitions })
     const after = canonicalCapabilityJson({ status, definitions })
@@ -137,7 +142,10 @@ export class WebMcpCapabilityIndex {
     this.local = local
     this.entries = entries
     this.status = status; this.definitions = definitions
-    if (this.current && before !== after) { this.invalidate(); this.onChange() }
+    if (before !== after) {
+      this.registryRevision += 1
+      if (this.current) { this.invalidate(); this.onChange() }
+    }
   }
 
   private localAvailable(registration: RegisteredSiteAgentCapabilities): boolean {
@@ -145,7 +153,8 @@ export class WebMcpCapabilityIndex {
       && isSiteAgentVisible(registration.root) && this.roots().some((root) => root.contains(registration.root))
   }
 
-  async inspect(controls: ObservedControl[], descriptors: PageToolDescriptor[], complete = true): Promise<CapabilitySnapshot> {
+  async inspect(controls: ObservedControl[], descriptors: PageToolDescriptor[],
+    complete = true): Promise<CapabilitySnapshot> {
     await this.refresh()
     const revision = this.revision
     // Private labels, option values and URL/record data do not become a durable catalog through this digest.
@@ -168,7 +177,35 @@ export class WebMcpCapabilityIndex {
     return this.current
   }
 
-  async execute(ref: string, expected: string, args: Record<string, unknown>, signal?: AbortSignal): Promise<SiteAgentResult> {
+  /** Retain only an unchanged application while its assistant closes; registry or business DOM changes still refuse. */
+  retain(ref: string, expected: string): (() => boolean) | null {
+    const lease = this.leases.get(ref)
+    const observed = this.current
+    if (!lease || !observed || observed.capabilityFingerprint !== expected) return null
+    const generation = this.registryRevision
+    const registration = this.local.get(lease.key)?.registration
+    const roots = registration ? [registration.root] : [...this.roots()]
+    const markup = (element: Element): string => {
+      const clone = element.cloneNode(true) as Element
+      for (const node of clone.querySelectorAll('[data-nessie-site-agent-ignore], [data-nessie-assistant-panel]')) {
+        (node.closest('.admin-overlay-slot') ?? node).remove()
+      }
+      return clone.innerHTML
+    }
+    const original = roots.map(markup)
+    return () => {
+      if (this.disposed || generation !== this.registryRevision || roots.some((root, index) =>
+        !root.isConnected || markup(root) !== original[index])
+        || (registration && !this.localAvailable(registration))) return false
+      if (!registration && (roots.length !== this.roots().length
+        || roots.some((root, index) => root !== this.roots()[index]))) return false
+      this.current = observed; this.leases.set(ref, lease)
+      return true
+    }
+  }
+
+  async execute(ref: string, expected: string, args: Record<string, unknown>,
+    signal?: AbortSignal): Promise<SiteAgentResult> {
     const lease = this.leases.get(ref)
     const observed = this.current
     const revision = this.revision
@@ -191,23 +228,24 @@ export class WebMcpCapabilityIndex {
     if (signal?.aborted || revision !== this.revision || (local && !this.localAvailable(local.registration))) {
       return { status: 'failed', error: 'stale_capability' }
     }
-    try {
-      const validator = new Validator(definition.inputSchema)
-      if (!validator.validate(args).valid) return { status: 'failed', error: 'invalid_arguments' }
-    } catch { return { status: 'unsupported', error: 'unsupported_native_schema' } }
+    if (!validateSiteAgentCapabilityInput(definition.inputSchema, args)) {
+      return { status: 'failed', error: 'invalid_arguments' }
+    }
     // The browser mediates the already registered callback. No eval, URL, hidden API, or remote registry is accepted.
     this.leases.clear()
     try {
       const options = { signal: AbortSignal.any([signal ?? new AbortController().signal,
         local?.registration.signal ?? new AbortController().signal, AbortSignal.timeout(15_000)]) }
-      const value = local ? await local.definition.execute(args, options) : await this.context!.executeTool(tool!, args, options)
+      const value = local ? await local.definition.execute(args, options)
+        : await this.context!.executeTool(tool!, args, options)
       return bytes(JSON.stringify(value) ?? '') <= 32_000 ? { status: 'dispatched', value }
         : { status: 'outcome_unknown', error: 'result_too_large' }
     } catch { return { status: 'outcome_unknown', error: 'native_execution_failed' } }
   }
 
   dispose(): void {
-    this.disposed = true; this.invalidate(); this.native.clear(); this.local.clear(); this.definitions = []; this.entries = []
+    this.disposed = true; this.invalidate(); this.native.clear(); this.local.clear()
+    this.definitions = []; this.entries = []
     this.context?.removeEventListener?.('toolchange', this.changed)
     this.document.removeEventListener?.(SITE_AGENT_CAPABILITIES_CHANGED, this.changed)
   }
