@@ -365,6 +365,10 @@ with that disclosure version, persist each signed start/stop event before
 sending it to UOA, and retry identical evidence after an uncertain response.
 The operator compares the fixed-rate totals with Twilio's account invoice;
 the invoice difference does not silently change a customer's settled charge.
+Every deterministic TwiML prompt pins Twilio Basic TTS (`woman`, `en-US`),
+which Twilio documents as free, so account-wide TTS defaults cannot add an
+unreserved character charge. The conversational voice still comes from Ledger's
+selected model and is billed by its reported tokens.
 Missing stop evidence retains the hold for reconciliation. Calls cannot be
 enabled in production until the tariff, cutoff and real-call evidence are ready.
 Twilio does not list a separate charge for switching a voice-capable number's
