@@ -126,6 +126,11 @@
     "add": "Add a person…",
     "search": "Search people…"
   },
+  "identitySelect": {
+    "choose": "Choose…",
+    "label": "Options",
+    "search": "Search…"
+  },
   "attachment": {
     "closeNamedPreview": "Close {{name}} preview",
     "downloading": "Downloading…",
@@ -157,7 +162,9 @@
     "retry": "Retry preview",
     "zoomIn": "Zoom in",
     "zoomOut": "Zoom out",
-    "fitWidth": "Fit to width"
+    "fitWidth": "Fit to width",
+    "pageCount_one": "{{count}} page",
+    "pageCount_other": "{{count}} pages"
   },
   "screenshot": {
     "singular": "Screenshot",

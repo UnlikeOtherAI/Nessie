@@ -351,9 +351,14 @@ when one changes, the same turn updates it, not this section.
   than the work surface's.
   Read [`docs/standards/design-system.md`](docs/standards/design-system.md)
   before writing code here.
-- **Calling the Personal Assistant (Gemini Live voice).** The API is a
-  credential broker, not a media path: the client opens the constrained
-  Gemini Live socket itself and audio flows device↔Google.
+- **Agent voice and telephone call foundations.** Browser voice uses the API
+  as a credential broker; telephone media needs a separately admitted server
+  bridge. The focused `test:product-awareness` gate covers Twilio wire and
+  call-status ordering alongside agent voice settings; `test:voice-provider`
+  covers regional Twilio Call operations and team-visible telephone data;
+  `test:telephone` covers signed webhooks and UOA service assertions;
+  `test:voice-intent` covers the
+  prepaid outbound intent against an exclusive migrated database.
   Read [`docs/standards/voice-calling.md`](docs/standards/voice-calling.md)
   before writing code here.
 - Personal Kelpie account connectivity, outbound gateway authentication, canonical
@@ -637,6 +642,8 @@ when one changes, the same turn updates it, not this section.
   before writing code here; its scope and verification section links the product contract and inbox journey.
 - **A connected mailbox is somebody else's store.** Read [connected mailboxes](docs/standards/connected-mailboxes.md)
   before writing code here for the separate access/effective-user decisions, pinned send authority and content-free review doorways.
+- **One company email signature, appended once where a send's body is fixed.** Read
+  [email signatures](docs/standards/email-signatures.md) before touching the template, merge fields, mailbox signature settings or any outbound send path.
 - **A Facebook Page or Instagram account is a Clients channel through Meta's
   official API only.** One sealed token per Page, one owning organisation per
   account (a database index), a webhook verified before it is queued, a send

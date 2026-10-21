@@ -1327,6 +1327,7 @@ enum ProductIntegrationRunStatus {
 }
 
 model User {
+  emailSignatureValues EmailSignatureValue[]
   kelpieJobs KelpieJob[]
   newsReadState                         PlatformNewsReadState?
   conversationSuggestions AgentConversationSuggestions[]
@@ -1642,12 +1643,18 @@ model UoaTeamSwitchIntent {
 }
 
 model Organization {
+  emailSignatureTemplate EmailSignatureTemplate?
+  emailSignatureFields EmailSignatureField[]
+  emailSignatureValues EmailSignatureValue[]
+  emailSignatureImages EmailSignatureImage[]
+  mailboxSignatureSettings MailboxSignatureSetting[]
   siteAgentInstallations SiteAgentInstallation[]
   toolImageAttachments ToolImageAttachment[]
   kelpieJobs KelpieJob[]
   smsBusinesses SmsBusiness[]
   smsNumbers SmsNumber[]
   smsOperations SmsOperation[]
+  phoneCalls PhoneCall[]
   hubspotSyncConnections HubspotSyncConnection[]
   conversationSuggestions AgentConversationSuggestions[]
   websiteChatWidgets CommsWebsiteChatWidget[]
@@ -2924,6 +2931,7 @@ model ProjectMember {
 }
 
 model Team {
+  phoneCalls PhoneCall[]
   siteAgentInstallations SiteAgentInstallation[]
   kelpieJobs KelpieJob[]
   hubspotSyncConnections HubspotSyncConnection[]
@@ -4128,6 +4136,8 @@ model Agent {
   sendAuthorizationGrants     SendAuthorizationGrant[]
   mailboxAccess               MailboxConnectionAgentAccess[]
   commsEndpointAccess         CommsEndpointAgentAccess[]
+  phoneVoiceBindings          PhoneVoiceBinding[]
+  phoneCalls                  PhoneCall[]
   boardSourceIdentityLinks    BoardSourceIdentityLink[]      @relation("BoardSourceIdentityLinkAgent")
   conversationThreads         Thread[]                       @relation("AgentConversationThreads")
   // "which agents does this person steward" — the first non-channel-derived
@@ -9250,6 +9260,7 @@ model McpOAuthClient {
 // message is a nullable scalar `messageId` set after upload when the message
 // is created; integrity is enforced at the application layer.
 model Attachment {
+  emailSignatureImages EmailSignatureImage[]
   smsDocuments SmsDocument[]
   id                 String   @id @default(uuid()) @db.Uuid
   organizationId     String   @map("organization_id") @db.Uuid
@@ -12975,6 +12986,11 @@ model SmsNumber {
   serviceSid String? @unique @map("service_sid")
   routingReady Boolean @default(false) @map("routing_ready")
   registrationReady Boolean @default(false) @map("registration_ready")
+  /// Last direct IncomingPhoneNumbers capability read; null has never been verified.
+  voiceCapable Boolean? @map("voice_capable")
+  voiceCapabilityCheckedAt DateTime? @map("voice_capability_checked_at")
+  /// Owner permission for telephone service; legacy numbers require an explicit opt-in.
+  voiceAllowed Boolean @default(false) @map("voice_allowed")
   smartEncoding Boolean @default(false) @map("smart_encoding")
   validityPeriod Int @default(36000) @map("validity_period")
   destinations String[] @default([])
@@ -12995,13 +13011,103 @@ model SmsAllocation {
   id String @id @default(uuid()) @db.Uuid
   numberId String @map("number_id") @db.Uuid
   endpointId String @unique @map("endpoint_id") @db.Uuid
+  /// Product routing ownership. Null is a team number; a UOA subject claims a personal line.
+  /// The name and membership remain UOA-owned and are resolved live for display/admission.
+  personalOwnerSub String? @map("personal_owner_sub")
   startedAt DateTime @default(now()) @map("started_at")
   endedAt DateTime? @map("ended_at")
   number SmsNumber @relation(fields: [numberId], references: [id], onDelete: Restrict)
   endpoint CommsEndpoint @relation(fields: [endpointId], references: [id], onDelete: Restrict)
   receipts SmsReceipt[]
+  voiceBinding PhoneVoiceBinding?
+  phoneCalls PhoneCall[]
   @@index([numberId, endedAt])
   @@map("sms_allocations")
+}
+
+/// Voice assignment belongs to one number allocation. Reallocation never moves
+/// the old team's call identity or makes the new team inherit an agent.
+model PhoneVoiceBinding {
+  id String @id @default(uuid()) @db.Uuid
+  allocationId String @unique @map("allocation_id") @db.Uuid
+  agentId String @map("agent_id") @db.Uuid
+  revision Int @default(0)
+  inboundEnabled Boolean @default(false) @map("inbound_enabled")
+  outboundEnabled Boolean @default(false) @map("outbound_enabled")
+  transferNumber String? @map("transfer_number")
+  providerVerifiedAt DateTime @map("provider_verified_at")
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+  allocation SmsAllocation @relation(fields: [allocationId], references: [id], onDelete: Restrict)
+  agent Agent @relation(fields: [agentId], references: [id], onDelete: Restrict)
+  @@index([agentId])
+  @@map("phone_voice_bindings")
+}
+
+/// A telephone call keeps its selected-team and agent snapshot even if the
+/// number is later reassigned. Incoming callers have no UOA user identity.
+model PhoneCall {
+  id String @id @default(uuid()) @db.Uuid
+  organizationId String @map("organization_id") @db.Uuid
+  teamId String @map("team_id") @db.Uuid
+  allocationId String @map("allocation_id") @db.Uuid
+  agentId String? @map("agent_id") @db.Uuid
+  bindingRevision Int @map("binding_revision")
+  accountSid String @map("account_sid")
+  providerCallSid String? @unique @map("provider_call_sid")
+  idempotencyKey String? @unique @map("idempotency_key") @db.Uuid
+  direction String
+  fromNumber String @map("from_number")
+  toNumber String @map("to_number")
+  status String @default("queued")
+  /// pending -> claimed -> accepted/uncertain; a claimed dispatch is never blindly redialed.
+  dispatchState String @default("pending") @map("dispatch_state")
+  lastProviderSequence Int @default(-1) @map("last_provider_sequence")
+  modelProvider String? @map("model_provider")
+  modelId String? @map("model_id")
+  voiceId String? @map("voice_id")
+  billingReservationId String? @unique @map("billing_reservation_id")
+  billingState String @default("unreserved") @map("billing_state")
+  streamNonceHash String? @map("stream_nonce_hash")
+  streamExpiresAt DateTime? @map("stream_expires_at")
+  streamClaimedAt DateTime? @map("stream_claimed_at")
+  streamSid String? @unique @map("stream_sid")
+  /// A telephone SMS proof never becomes a browser login or durable UOA profile.
+  proofState String @default("unstarted") @map("proof_state")
+  proofChallengeId String? @unique @map("proof_challenge_id") @db.Uuid
+  callerSubject String? @map("caller_subject")
+  /// Responder selection does not grant authority. This frozen scope gates all spoken tools.
+  callerAccessScope String? @map("caller_access_scope")
+  callerTokenVersion Int? @map("caller_token_version")
+  callerProofExpiresAt DateTime? @map("caller_proof_expires_at")
+  answeredAt DateTime? @map("answered_at")
+  endedAt DateTime? @map("ended_at")
+  summary String? @db.Text
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  team Team @relation(fields: [teamId], references: [id], onDelete: Restrict)
+  allocation SmsAllocation @relation(fields: [allocationId], references: [id], onDelete: Restrict)
+  agent Agent? @relation(fields: [agentId], references: [id], onDelete: Restrict)
+  events PhoneCallEvent[]
+  @@index([teamId, createdAt])
+  @@index([organizationId, status])
+  @@map("phone_calls")
+}
+
+/// Provider callbacks can retry or arrive out of order; retain each sequence
+/// once and derive the visible state by transition order.
+model PhoneCallEvent {
+  id String @id @default(uuid()) @db.Uuid
+  callId String @map("call_id") @db.Uuid
+  sequenceNumber Int @map("sequence_number")
+  status String
+  errorCode String? @map("error_code")
+  receivedAt DateTime @default(now()) @map("received_at")
+  call PhoneCall @relation(fields: [callId], references: [id], onDelete: Restrict)
+  @@unique([callId, sequenceNumber])
+  @@index([callId, receivedAt])
+  @@map("phone_call_events")
 }
 
 /// Every mutation is claimed before its provider call. Uncertain calls are read/reconciled, never repeated.
@@ -13010,7 +13116,7 @@ model SmsOperation {
   organizationId String @map("organization_id") @db.Uuid
   applicationId String? @map("application_id") @db.Uuid
   numberId String? @map("number_id") @db.Uuid
-  actorUserId String @map("actor_user_id") @db.Uuid
+  actorUserId String? @map("actor_user_id") @db.Uuid
   key String @db.Uuid
   kind String
   state String @default("pending")
@@ -13034,6 +13140,13 @@ model SmsReceipt {
   kind String
   allocationId String? @map("allocation_id") @db.Uuid
   fields Json
+  /// UOA verified sender eligibility is bound to this MessageSid, not inferred from a Clients contact.
+  senderAdmissionStatus String? @map("sender_admission_status")
+  senderSubject String? @map("sender_subject")
+  senderTokenVersion Int? @map("sender_token_version")
+  senderAccessScope String? @map("sender_access_scope")
+  personalOwnerSub String? @map("personal_owner_sub")
+  denialReplyClaimedAt DateTime? @map("denial_reply_claimed_at")
   receivedAt DateTime @default(now()) @map("received_at")
   processedAt DateTime? @map("processed_at")
   allocation SmsAllocation? @relation(fields: [allocationId], references: [id], onDelete: Restrict)
@@ -14946,4 +15059,91 @@ model ContactFormSubmission {
   @@index([marketing, createdAt])
   @@index([createdAt])
   @@map("contact_form_submissions")
+}
+
+/// The organisation's one company email signature: Markdown with `{KEY}` merge
+/// fields, rendered at send time (docs/standards/email-signatures.md).
+model EmailSignatureTemplate {
+  organizationId String   @id @map("organization_id") @db.Uuid
+  bodyMarkdown   String   @default("") @map("body_markdown")
+  updatedById    String?  @map("updated_by_id") @db.Uuid
+  createdAt      DateTime @default(now()) @map("created_at")
+  updatedAt      DateTime @updatedAt @map("updated_at")
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  @@map("email_signature_templates")
+}
+
+/// An admin-defined merge field. The key is what templates carry, so it never changes.
+model EmailSignatureField {
+  id             String   @id @default(uuid()) @db.Uuid
+  organizationId String   @map("organization_id") @db.Uuid
+  key            String
+  label          String
+  position       Int      @default(0)
+  createdAt      DateTime @default(now()) @map("created_at")
+  updatedAt      DateTime @updatedAt @map("updated_at")
+
+  organization Organization          @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  values       EmailSignatureValue[]
+
+  @@unique([organizationId, key])
+  @@index([organizationId, position])
+  @@map("email_signature_fields")
+}
+
+/// One person's value for one field: signature-only extension data, never a profile mirror.
+model EmailSignatureValue {
+  organizationId String   @map("organization_id") @db.Uuid
+  userId         String   @map("user_id") @db.Uuid
+  fieldId        String   @map("field_id") @db.Uuid
+  value          String
+  updatedAt      DateTime @updatedAt @map("updated_at")
+
+  organization Organization        @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  user         User                @relation(fields: [userId], references: [id], onDelete: Cascade)
+  field        EmailSignatureField @relation(fields: [fieldId], references: [id], onDelete: Cascade)
+
+  @@id([organizationId, userId, fieldId])
+  @@index([fieldId])
+  @@map("email_signature_values")
+}
+
+/// A picture the saved template shows, published under an unguessable id so a
+/// recipient's mail app can load it without a session. Rows follow the template.
+model EmailSignatureImage {
+  id             String   @id @default(uuid()) @db.Uuid
+  organizationId String   @map("organization_id") @db.Uuid
+  attachmentId   String   @map("attachment_id") @db.Uuid
+  createdAt      DateTime @default(now()) @map("created_at")
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  attachment   Attachment   @relation(fields: [attachmentId], references: [id], onDelete: Cascade)
+
+  @@unique([organizationId, attachmentId])
+  @@map("email_signature_images")
+}
+
+/// One mailbox's signature settings. `mailboxKind` is mailbox (MailboxConnection),
+/// comms (CommsConnection) or agent (AgentMailbox); an absent row means the defaults.
+model MailboxSignatureSetting {
+  id             String   @id @default(uuid()) @db.Uuid
+  organizationId String   @map("organization_id") @db.Uuid
+  mailboxKind    String   @map("mailbox_kind")
+  mailboxId      String   @map("mailbox_id") @db.Uuid
+  enabled        Boolean  @default(false)
+  /// person | agent — whose details an autonomous agent reply carries.
+  agentIdentity  String   @default("agent") @map("agent_identity")
+  contactUserId  String?  @map("contact_user_id") @db.Uuid
+  agentSubtitle  String?  @map("agent_subtitle")
+  updatedById    String?  @map("updated_by_id") @db.Uuid
+  createdAt      DateTime @default(now()) @map("created_at")
+  updatedAt      DateTime @updatedAt @map("updated_at")
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  @@unique([mailboxKind, mailboxId])
+  @@index([organizationId])
+  @@map("mailbox_signature_settings")
 }

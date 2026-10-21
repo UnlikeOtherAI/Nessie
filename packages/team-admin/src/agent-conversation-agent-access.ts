@@ -1,5 +1,7 @@
 import type { Prisma, PrismaClient } from '@prisma/client'
-import { isAgentAccessibleToActor, liveEntitlementsMatchReader, resolveLiveEntitlements, type LiveEntitlements } from '@nessie/runtime'
+import {
+  isAgentAccessibleToActor, liveEntitlementsMatchReader, resolveAgentReadEntitlements, type LiveEntitlements,
+} from '@nessie/runtime'
 import { AuthorizedActionContextSchema, type UoaSessionIdentity } from '@nessie/schemas'
 
 /** Conversation callers carry viewer fields; resolve their live role before the shared agent predicate. */
@@ -8,7 +10,7 @@ export const canReadOrdinaryConversationAgent = async (
   input: { agentId: string; organizationId: string; teamId: string; userId: string;
     liveEntitlements?: LiveEntitlements; uoaIdentity?: UoaSessionIdentity },
 ): Promise<boolean> => {
-  const entitlements = input.liveEntitlements ?? await resolveLiveEntitlements(prisma, input)
+  const entitlements = input.liveEntitlements ?? await resolveAgentReadEntitlements(prisma, input)
   if (!liveEntitlementsMatchReader(entitlements, input.organizationId, input.userId, input.teamId)) return false
   const membership = entitlements.kind === 'local' ? await prisma.organizationMember.findUnique({
     where: { organizationId_userId: { organizationId: input.organizationId, userId: input.userId } },

@@ -23,6 +23,28 @@
     "autoRedirect": "Redirección automática",
     "detailsGroup": "Datos de la cuenta"
   },
+  "telephone": {
+    "title": "Número de teléfono",
+    "number": "Número",
+    "verified": "Verificado",
+    "pending": "Verificación pendiente",
+    "pendingHint": "Tu número verificado actual seguirá activo hasta que verifiques este número.",
+    "change": "Cambiar número",
+    "add": "Añadir número",
+    "save": "Guardar número",
+    "colleagueVisibility": "Visible para compañeros",
+    "verification": "Verificación",
+    "verifyButton": "Verificar mi número",
+    "noSender": "Para verificarlo, el equipo necesita un número de SMS del mismo país.",
+    "code": "Código de seis dígitos",
+    "confirm": "Confirmar código",
+    "loadFailed": "No se pudo cargar tu número de teléfono.",
+    "saveFailed": "No se pudo guardar tu número. Inténtalo de nuevo.",
+    "sendFailed": "No se pudo enviar el código por SMS. Inténtalo de nuevo.",
+    "visibilityFailed": "No se pudo cambiar quién ve tu número. Inténtalo de nuevo.",
+    "removeFailed": "No se pudo eliminar tu número. Inténtalo de nuevo.",
+    "codeRejected": "No se pudo verificar el código. Revísalo o solicita uno nuevo."
+  },
   "avatar": {
     "saveFailed": "No se pudo guardar la foto",
     "removeFailed": "No se pudo quitar la foto",

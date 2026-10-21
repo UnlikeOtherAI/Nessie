@@ -126,6 +126,11 @@
     "add": "Ajouter une personne…",
     "search": "Rechercher des personnes…"
   },
+  "identitySelect": {
+    "choose": "Choisir…",
+    "label": "Options",
+    "search": "Rechercher…"
+  },
   "attachment": {
     "closeNamedPreview": "Fermer l’aperçu de {{name}}",
     "downloading": "Téléchargement…",
@@ -157,7 +162,9 @@
     "retry": "Réessayer l’aperçu",
     "zoomIn": "Zoom avant",
     "zoomOut": "Zoom arrière",
-    "fitWidth": "Ajuster à la largeur"
+    "fitWidth": "Ajuster à la largeur",
+    "pageCount_one": "{{count}} page",
+    "pageCount_other": "{{count}} pages"
   },
   "screenshot": {
     "singular": "Capture d’écran",

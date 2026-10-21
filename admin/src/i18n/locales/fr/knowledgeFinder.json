@@ -278,6 +278,7 @@
   "couldNotStartIndexing": "Impossible de lancer l’indexation",
   "couldNotRenameThat": "Impossible de renommer cet élément",
   "actions": "Actions",
+  "rowActions": "Actions pour {{name}}",
   "couldNotDeleteThat": "Impossible de supprimer cet élément",
   "selectDocumentHint": "Sélectionnez un document dans l’arborescence pour le lire ici.",
   "moveHere": "Déplacer ici",

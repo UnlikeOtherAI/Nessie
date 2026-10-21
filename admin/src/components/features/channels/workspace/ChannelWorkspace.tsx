@@ -227,15 +227,18 @@ export const ChannelWorkspace = ({ onRouteBack, scope }: {
     callEligible,
   })
 
-  // The Personal Assistant DM answers the same call button with a live voice
-  // call instead of a provider-linked meeting. The branch is structural — it
-  // follows from the channel being that DM — never a reading of its content.
+  // An agent conversation answers the existing call control with a live voice
+  // call. A shared room's General thread retains its provider-linked meeting.
   const voiceCall = usePersonalAssistantCall()
   const voiceCapability = useVoiceCapability()
-  // Both must hold: the conversation takes voice calls (structural — it is
-  // the assistant's DM) and this deployment is wired to place them.
-  const voiceCallSupported =
-    isPersonalAssistantConversation && voiceCapability.data?.available === true
+  const voiceTarget = isPersonalAssistantConversation || !activeThreadId
+    ? null : (inConversation && conversationThreadAgent
+      ? { agentId: conversationThreadAgent.id, threadId: activeThreadId }
+      : activeChannel?.type === 'dm' && conversationAgent
+        ? { agentId: conversationAgent.id, threadId: activeThreadId }
+        : null)
+  const voiceCallSupported = Boolean(isPersonalAssistantConversation || voiceTarget)
+    && voiceCapability.data?.available === true
   const [voiceDialogOpen, setVoiceDialogOpen] = useState(false)
   const onCallButton = () => {
     if (!voiceCallSupported) {
@@ -243,7 +246,7 @@ export const ChannelWorkspace = ({ onRouteBack, scope }: {
       return
     }
     setVoiceDialogOpen(true)
-    if (!voiceCall.isActive) void voiceCall.start()
+    if (!voiceCall.isActive) void voiceCall.start(voiceTarget ?? undefined)
   }
 
   const messageSurface = useChannelMessageSurface({
@@ -431,7 +434,7 @@ export const ChannelWorkspace = ({ onRouteBack, scope }: {
               void voiceCall.end().then(() => setVoiceDialogOpen(false))
             },
             onRetry: () => {
-              void voiceCall.start()
+              void voiceCall.start(voiceTarget ?? undefined)
             },
             onToggleMute: () => voiceCall.setMuted(!voiceCall.state.muted),
             open: voiceDialogOpen,

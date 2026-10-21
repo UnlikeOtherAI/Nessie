@@ -69,10 +69,6 @@ export const knowledgeKeys = {
   versions: (pageId?: string) => ['knowledge-versions', pageId ?? 'none'] as const,
   wikilinkSuggestions: (query: string) =>
     ['knowledge-wikilink-suggestions', query] as const,
-  zip: (pageId?: string, versionId?: string) =>
-    ['knowledge-zip', pageId ?? 'none', versionId ?? 'none'] as const,
-  zipEntry: (pageId?: string, versionId?: string, path?: string | null) =>
-    ['knowledge-zip-entry', pageId ?? 'none', versionId ?? 'none', path ?? 'none'] as const,
   archive: (pageId?: string, versionId?: string) =>
     ['knowledge-archive', pageId ?? 'none', versionId ?? 'none'] as const,
   archiveEntry: (pageId?: string, versionId?: string, path?: string | null) =>

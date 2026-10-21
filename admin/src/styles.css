@@ -6506,14 +6506,16 @@ select.admin-input.admin-input-compact {
      should ever enter text-selection or fire the iOS touch callout on long
      press. user-select inherits, so this one rule on the container covers every
      row type (section headers, channels, DMs, project tiles). */
-  .admin-sidebar-nav {
+  .admin-sidebar-nav,
+  .finder-rows {
     -webkit-touch-callout: none;
     -webkit-user-select: none;
     user-select: none;
   }
 
   .admin-chat-surface :is(input, textarea, [contenteditable='true']),
-  .admin-chat-feed :is(input, textarea, [contenteditable='true']) {
+  .admin-chat-feed :is(input, textarea, [contenteditable='true']),
+  .finder-rows :is(input, textarea, [contenteditable='true']) {
     -webkit-user-select: text;
     user-select: text;
   }
@@ -7033,7 +7035,7 @@ select.admin-input.admin-input-compact {
 /* Every hover and focus rule is guarded: the rules are unlayered, so a bare
    `:hover` would repaint the one cue that a row cannot be pressed exactly as
    the pointer arrives. */
-.finder-row:not([aria-disabled='true']):hover {
+.finder-row:is(button, a):not([aria-disabled='true']):hover {
   background: var(--overlay-weak);
 }
 
@@ -7126,6 +7128,15 @@ select.admin-input.admin-input-compact {
   border-top: 1px solid var(--sep);
   background: var(--main);
   color: var(--tx3);
+}
+/* The same strip mounted under the header on a single-column screen: the rule
+   goes below it, where the upload rows hang off it, not above. */
+.finder-status-bar-top {
+  height: auto;
+  min-height: 36px;
+  padding-block: 4px;
+  border-top: 0;
+  border-bottom: 1px solid var(--sep);
 }
 
 /* List view's rows share one grid with the sortable header above them, so the

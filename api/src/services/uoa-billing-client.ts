@@ -19,6 +19,7 @@ import {
   BILLING_REGION_PROTOCOL_HEADER,
   BILLING_REGION_PROTOCOL_VERSION,
   BILLING_SMS_PATHS,
+  BILLING_VOICE_PATHS,
   type BillingCustomerLocale,
 } from '@unlikeotherai/billing-statement-protocol'
 import {
@@ -212,6 +213,17 @@ const loadBillingSettings = (
   }
 }
 
+/** Service-to-service telephone routing has no signed-in user actor. */
+export const loadUoaTelephoneServiceSettings = (env: NodeJS.ProcessEnv = process.env) => {
+  const settings = loadBillingSettings(env)
+  const appKey = envValue(env, 'UOA_SMS_CUSTOMER_LIFECYCLE_APP_KEY_NESSIE')
+  if (!appKey || !/^uoa_app_[A-Za-z0-9_-]{16,}$/.test(appKey)) {
+    throw new UoaBillingError('UOA_BILLING_UNCONFIGURED',
+      'A Nessie customer lifecycle app key is required for telephone routing.', 503)
+  }
+  return { ...settings, appKey }
+}
+
 const mapTeamError = (error: BillingTeamError): never => {
   throw new UoaBillingError(
     error.code === 'BILLING_CONTEXT_MISMATCH'
@@ -227,6 +239,7 @@ const billingUrl = (settings: BillingSettings, path: string): URL => {
   const allowedPath =
     path.startsWith('/billing/v1/')
     || path === '/billing/v2/customer-statement'
+    || /^\/apps\/v1\/nessie\/phone-profile\/(read|set|start|verify|remove|visibility)$/.test(path)
   if (
     !allowedPath
     || url.origin !== settings.baseUrl
@@ -267,20 +280,34 @@ const requestBilling = async (
   // Validate the path first: the assertion's audience is exactly the
   // endpoint this request hits, and a rejected action must never be signed.
   const url = billingUrl(settings, path)
+  if (path.startsWith('/billing/v1/voice/') && path !== BILLING_VOICE_PATHS.grant) {
+    throw new UoaBillingError('UOA_BILLING_ACTION_INVALID',
+      'Voice runtime requests require the Voice machine key.', 502)
+  }
   let appKey = settings.appKey
   // The organisation-billing read and the billing-region choice are customer-lifecycle actions at UOA.
   const organisationLifecycle = ORGANISATION_LIFECYCLE_PATHS.includes(path)
-  if (path.startsWith('/billing/v1/sms/') || organisationLifecycle) {
+  if (path.startsWith('/billing/v1/sms/') || organisationLifecycle
+    || path === BILLING_VOICE_PATHS.grant) {
     const entitlement = [BILLING_SMS_PATHS.quote, BILLING_SMS_PATHS.verifyQuote,
       BILLING_SMS_PATHS.numberStatus, BILLING_SMS_PATHS.reserve].includes(path as never)
-    const lifecycle = organisationLifecycle || [BILLING_SMS_PATHS.numberBegin, BILLING_SMS_PATHS.standingHold,
-      BILLING_SMS_PATHS.grant].includes(path as never)
+    const lifecycle = organisationLifecycle || path === BILLING_VOICE_PATHS.grant
+      || [BILLING_SMS_PATHS.numberBegin, BILLING_SMS_PATHS.standingHold,
+        BILLING_SMS_PATHS.grant].includes(path as never)
     if (!entitlement && !lifecycle) throw new UoaBillingError('UOA_BILLING_ACTION_INVALID',
       'This SMS action requires its dedicated machine authority.', 502)
     const name = entitlement ? 'UOA_SMS_ENTITLEMENT_APP_KEY_NESSIE' : 'UOA_SMS_CUSTOMER_LIFECYCLE_APP_KEY_NESSIE'
     const key = envValue(deps.env ?? process.env, name)
     if (!key || !/^uoa_app_[A-Za-z0-9_-]{16,}$/.test(key)) {
       throw new UoaBillingError('UOA_BILLING_UNCONFIGURED', `${name} is required for this billing action.`, 503)
+    }
+    appKey = key
+  }
+  if (path.startsWith('/apps/v1/nessie/phone-profile/')) {
+    const key = envValue(deps.env ?? process.env, 'UOA_SMS_CUSTOMER_LIFECYCLE_APP_KEY_NESSIE')
+    if (!key || !/^uoa_app_[A-Za-z0-9_-]{16,}$/.test(key)) {
+      throw new UoaBillingError('UOA_BILLING_UNCONFIGURED',
+        'A Nessie customer lifecycle app key is required for the telephone profile.', 503)
     }
     appKey = key
   }

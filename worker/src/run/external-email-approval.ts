@@ -12,6 +12,7 @@ import { publishRunUpdated, publishTaskUpdated, publishAgentStatus } from './exe
 import { buildScopes } from './execute/scopes.js'
 import { recordEmailSourceReceipt } from './execute/email-source-receipt.js'
 import { postSuspensionNotice } from './execute/run-suspend.js'
+import { signHostedEmailDraft } from '../control/agent-email/hosted-signature.js'
 import type { ExecutionDependencies, RunContext } from './execute/types.js'
 import type { BuiltinToolRuntimeContext } from './tool-types.js'
 
@@ -48,8 +49,10 @@ export const parkExternalEmailDraft = async (
   const sources = (context.consumedSources.admittedVersions?.() ?? []).filter((source) =>
     source.kind === 'email_message')
     .map(({ id, version, hash }) => ({ id, version, hash }))
+  const signed = await signHostedEmailDraft(deps.prisma, { organizationId: context.channel.organizationId,
+    agentId: context.agent.id, mailbox, text })
   const args = FrozenHostedEmailArgsSchema.parse({ to: recipients.to, cc: recipients.cc, bcc: recipients.bcc,
-    subject: recipients.subject, text, frozenEmailSend: { version: 1, scope: 'external_draft',
+    subject: recipients.subject, ...signed, frozenEmailSend: { version: 1, scope: 'external_draft',
       requireAdmission: true, originalArgs: { text }, principalUserId,
       mailboxId: mailbox.id, conversationId: context.emailConversationId,
         sourceMessageId: reference.emailInbound.messageId,

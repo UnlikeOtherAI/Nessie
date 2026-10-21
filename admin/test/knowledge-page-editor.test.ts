@@ -127,9 +127,14 @@ test('the open folder expands into the next column of the Finder', () => {
   // The page hierarchy used to be a disclosure tree inside the navy sidebar.
   // With the sidebar gone, walking into a folder is what opens the next
   // column — one browser, not a tree beside it (browser-ui.md §4, Rejected).
+  // The level derivation lives in useFinderLevels.ts; opening stays in the Finder.
+  const levels = read('finder/useFinderLevels.ts')
+  assert.match(levels, /key: `folder:\$\{folder\.id\}`/)
+  assert.match(levels, /parentPageId: folder\.id/)
   const finder = read('finder/DocumentsFinder.tsx')
-  assert.match(finder, /key: `folder:\$\{folder\.id\}`/)
-  assert.match(finder, /parentPageId: folder\.id/)
-  assert.match(finder, /browseTo\(\[\.\.\.prefix, page\.id\]\)/)
-  assert.match(finder, /dispatch\(\{ columnKey: `folder:\$\{page\.id\}`, type: 'enterColumn' \}\)/)
+  const opening = read('finder/useFinderPageOpening.tsx')
+  assert.match(finder, /useFinderLevels/)
+  assert.match(finder, /useFinderPageOpening/)
+  assert.match(opening, /navigation\.browseTo\(\[\.\.\.prefix, page\.id\]\)/)
+  assert.match(opening, /dispatch\(\{ columnKey: `folder:\$\{page\.id\}`, type: 'enterColumn' \}\)/)
 })

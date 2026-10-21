@@ -54,6 +54,7 @@ export type {
   CoreDocumentRole,
 } from './agent-core-documents.js'
 export {
+  archivablePageIds,
   buildNativeSourceRef,
   buildSpaceSourceRef,
   createNativeKnowledgeProvider,

@@ -5,6 +5,7 @@ import { useState, type ReactNode } from 'react'
 import { getStoredJson, setStoredJson } from '../../../../lib/storage'
 import { BrowserColumnResizeHandle } from '../../../shared/column-browser/ColumnBrowserColumn'
 import { FinderTreeDetail } from './FinderTreeDetail'
+import type { FinderMenus } from './finder-menu-types'
 import { FinderTreeSidebar } from './FinderTreeSidebar'
 import { FinderTreeVirtualDetail } from './FinderTreeVirtualDetail'
 import { ProjectDocumentsMenuPublisher } from './ProjectDocumentsMenuPublisher'
@@ -15,6 +16,8 @@ type FinderTreePaneProps = {
   browseTo: (path: string[]) => void
   createFolderColumnKey: string | null
   createFolderPending: boolean
+  /** The Finder's one menu, for the tree's document and folder rows. */
+  menus?: Pick<FinderMenus, 'rowMenuButton' | 'rowProps'>
   onCancelFolder: () => void
   onCreateSpace?: () => void
   onSubmitFolder: (name: string) => void
@@ -68,6 +71,7 @@ export const FinderTreePane = ({
   browseTo,
   createFolderColumnKey,
   createFolderPending,
+  menus,
   onCancelFolder,
   onCreateSpace,
   onSubmitFolder,
@@ -97,6 +101,7 @@ export const FinderTreePane = ({
           browseTo={browseTo}
           createFolderColumnKey={createFolderColumnKey}
           createFolderPending={createFolderPending}
+          menus={menus}
           onCancelFolder={onCancelFolder}
           onOpenDocument={onOpenDocument}
           onSubmitFolder={onSubmitFolder}
@@ -114,6 +119,7 @@ export const FinderTreePane = ({
             browseTo={browseTo}
             createFolderColumnKey={createFolderColumnKey}
             createFolderPending={createFolderPending}
+            menus={menus}
             onCancelFolder={onCancelFolder}
             onCreateSpace={onCreateSpace}
             onSubmitFolder={onSubmitFolder}
