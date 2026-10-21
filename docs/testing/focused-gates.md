@@ -10,6 +10,20 @@ suites never in CI, Playwright headless) are in
 
 ## Site agent pilot
 
+The versioned capability index and semantic editor/canvas owners are catalogued
+in [capability verification](site-agent-capabilities.md). Run the SDK's ordinary
+`test` and `typecheck` through Turbo, the focused API/admin `test:site-agents`
+and typechecks with a dedicated migrated `DATABASE_URL`, and local-only
+`test:ui:site-agents` for chat rendering. The standalone SDK's headless
+`test:e2e:capabilities` exercises native definition changes, observed execution,
+generic list/detail/edit controls and registered editors at 1280 and 390 px.
+The admin's local-only `test:e2e:site-agent-canvases` uses actual workflow,
+dashboard and Kanban components and their normal state/mutation owners.
+The protected-frame `test:e2e:site-agent-frame` also covers the actual workbook
+and current-page read/edit/format/selection boundaries under the production
+script CSP. These journeys never run in CI. Record exact source revisions and
+whether model/authentication/native-browser behavior was controlled.
+
 The manual live driver uses the actual LoginPage one-off grant, installation form,
 paid Help/Chat turns and explicit reviewed save. See [live verification](site-agent-live.md)
 for its loopback-only intake and external, content-free receipts. Its focused intake
@@ -119,7 +133,7 @@ and synchronous team retirement with a delayed old-team answer. Upstream UOA
 admission and model HTTP answers are controlled; this is not live SSO or a charge.
 The same journey joins the built one-tag script on a distinct localhost origin
 to the actual protected frame, including its default launcher and sign-in popup.
-These two pilot/frame commands compile only their three source fixture entries
+These two pilot/frame commands compile only their four source fixture entries
 with a bounded 5 GiB heap and preview the external output; ordinary admin builds
 omit the entries. No development WebSocket is needed in the cross-origin frame.
 The existing `test:e2e:site-agents` doorway journey checks the exact copyable
