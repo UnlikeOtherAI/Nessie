@@ -165,6 +165,12 @@ const ColumnHeaderActions = ({ actions }: { actions: PageHeaderAction[] }) => (
 
 type ColumnBrowserColumnProps = {
   actions?: PageHeaderAction[]
+  /**
+   * A strip under the header, above the rows: the Finder's upload tray on a
+   * single-column screen, where the column *is* the screen and anything the
+   * browser draws outside it is on the underlay nobody is looking at.
+   */
+  banner?: ReactNode
   children: ReactNode
   footer?: ReactNode
   leading?: ReactNode
@@ -200,6 +206,7 @@ type ColumnBrowserColumnProps = {
 export const ColumnBrowserColumn = ({
   actions,
   children,
+  banner,
   footer,
   leading,
   onBack,
@@ -285,6 +292,7 @@ export const ColumnBrowserColumn = ({
           {actions && actions.length > 0 ? <ColumnHeaderActions actions={actions} /> : null}
         </div>
       )}
+      {banner}
       <div
         className="admin-page-body min-h-0 flex-1 overflow-y-auto px-[var(--page-gutter)] py-3"
         onScroll={scroll.onScroll}
