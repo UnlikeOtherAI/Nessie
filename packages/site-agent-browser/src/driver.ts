@@ -2,6 +2,7 @@ import type { SiteAgentCommand, SiteAgentResult } from './contract.js'
 import { isSiteAgentVisible, SiteObserver } from './observer.js'
 import { SITE_AGENT_FILL_TYPES } from './control-support.js'
 import { siteAgentEditableControl } from './editable-control.js'
+import { executeSiteAgentCallback } from './capability-execution.js'
 
 export const prepareSiteAgentTarget = (element: Element, document: Document): string | null => {
   if (!element.isConnected) return 'stale_target'
@@ -71,7 +72,8 @@ export const executeSiteCommand = async (
       const failure = prepareSiteAgentTarget(element, document)
       if (failure) { fields.push({ ref: field.ref, status: 'failed', error: failure }); break }
       try {
-        const changed = await semantic.fill(field.value, { signal })
+        const bounded = AbortSignal.any([signal ?? new AbortController().signal, AbortSignal.timeout(15_000)])
+        const changed = await executeSiteAgentCallback(bounded, () => semantic.fill(field.value, { signal: bounded }))
         fields.push(changed ? { ref: field.ref, status: 'dispatched' }
           : { ref: field.ref, status: 'failed', error: 'editor_refused' })
       } catch { fields.push({ ref: field.ref, status: 'outcome_unknown', error: 'dispatch_threw' }) }

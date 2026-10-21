@@ -2,6 +2,7 @@ import { isRecord, type SiteAgentResult } from './contract.js'
 import { isSiteAgentPrivate, isSiteAgentVisible, siteAgentControlName, type ObservedControl } from './observer.js'
 import type { PageToolDescriptor } from './page-tools.js'
 import { validateSiteAgentCapabilityInput } from './capability-input.js'
+import { executeSiteAgentCallback } from './capability-execution.js'
 import { SITE_AGENT_CAPABILITIES_CHANGED, siteAgentCapabilities,
   type RegisteredSiteAgentCapabilities, type SiteAgentCapabilityDefinition } from './capability-registry.js'
 
@@ -236,8 +237,8 @@ export class WebMcpCapabilityIndex {
     try {
       const options = { signal: AbortSignal.any([signal ?? new AbortController().signal,
         local?.registration.signal ?? new AbortController().signal, AbortSignal.timeout(15_000)]) }
-      const value = local ? await local.definition.execute(args, options)
-        : await this.context!.executeTool(tool!, args, options)
+      const value = await executeSiteAgentCallback(options.signal, () => local
+        ? local.definition.execute(args, options) : this.context!.executeTool(tool!, args, options))
       return bytes(JSON.stringify(value) ?? '') <= 32_000 ? { status: 'dispatched', value }
         : { status: 'outcome_unknown', error: 'result_too_large' }
     } catch { return { status: 'outcome_unknown', error: 'native_execution_failed' } }
