@@ -3,6 +3,14 @@
 Status: implementation in progress; no live-call verification.
 Audit date: 20 October 2026. Repository base: `4eec58f582c71ffee866029eec1af1d459bc459d`.
 
+21 October update: Agent Settings now has a separate telephone model and voice
+selector backed by authenticated Ledger discovery. The selection is stored in
+`agent_telephone_voice`; a new agent uses OpenAI `gpt-realtime` with the
+`marin` voice until a different admitted choice is saved. Discovery exposes
+Gemini and Inception as unavailable, and the UI cannot select them. This is
+configuration only: it does not establish a connected live call, and the
+runtime must still enforce prepaid admission before starting media.
+
 Implemented foundations on the integration branch: independent Twilio voice
 capability parsing in number inventory, a claim-before-effect voice tool receipt,
 bounded Media Streams wire/audio converters, browser voice admission for an
