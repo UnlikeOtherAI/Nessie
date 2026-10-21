@@ -103,6 +103,25 @@ export const isSiteAgentVisible = (element: Element): boolean => {
   return style?.visibility !== 'hidden' && style?.display !== 'none'
 }
 
+/** Layout-visible offscreen controls remain observable, but scrolling must expose new controls before the budget fills. */
+const inViewport = (element: Element): boolean => {
+  const rect = element.getBoundingClientRect()
+  let left = 0; let top = 0
+  let right = element.ownerDocument.documentElement.clientWidth
+  let bottom = element.ownerDocument.documentElement.clientHeight
+  for (let parent = element.parentElement; parent; parent = parent.parentElement) {
+    const style = element.ownerDocument.defaultView?.getComputedStyle(parent)
+    const clip = parent.getBoundingClientRect()
+    if (['auto', 'scroll', 'hidden', 'clip'].includes(style?.overflowX ?? '')) {
+      left = Math.max(left, clip.left); right = Math.min(right, clip.right)
+    }
+    if (['auto', 'scroll', 'hidden', 'clip'].includes(style?.overflowY ?? '')) {
+      top = Math.max(top, clip.top); bottom = Math.min(bottom, clip.bottom)
+    }
+  }
+  return rect.bottom > top && rect.top < bottom && rect.right > left && rect.left < right
+}
+
 export type SiteObserverOptions = {
   roots?: () => readonly Element[]
   includeText?: boolean
@@ -162,13 +181,14 @@ export class SiteObserver {
     this.invalidate()
     const revision = this.revision
     const controls: ObservedControl[] = []
+    const candidates: { element: Element; onscreen: boolean }[] = []
     const gaps: string[] = []
     const roots = this.roots()
     const walker = this.document.createTreeWalker(this.document.documentElement, NodeFilter.SHOW_ELEMENT)
     let visited = 0
     let node: Node | null = walker.currentNode
     let sliceStarted = performance.now()
-    while (node && visited < MAX_VISITED && controls.length < limit) {
+    while (node && visited < MAX_VISITED) {
       if (signal?.aborted) throw new Error('cancelled')
       visited += 1
       const element = node as Element
@@ -180,6 +200,17 @@ export class SiteObserver {
           && element.getClientRects().length > 0) gaps.push('contenteditable')
       }
       if (roots.some((root) => root.contains(element)) && isCandidate(element) && isSiteAgentVisible(element)) {
+        candidates.push({ element, onscreen: inViewport(element) })
+      }
+      node = walker.nextNode()
+      if (performance.now() - sliceStarted >= 5) {
+        await yieldToPage()
+        sliceStarted = performance.now()
+      }
+    }
+    candidates.sort((left, right) => Number(right.onscreen) - Number(left.onscreen))
+    for (const { element } of candidates.slice(0, limit)) {
+        if (signal?.aborted) throw new Error('cancelled')
         const ref = `r${this.revision}-${++this.nextRef}`
         this.refs.set(ref, element)
         const name = this.redact(siteAgentControlName(element).replace(/\s+/g, ' ').trim()).slice(0, 160)
@@ -197,14 +228,9 @@ export class SiteObserver {
         })
         if (new TextEncoder().encode(JSON.stringify(controls)).length > 24_000) {
           controls.pop()
+          this.refs.delete(ref)
           break
         }
-      }
-      node = walker.nextNode()
-      if (performance.now() - sliceStarted >= 5) {
-        await yieldToPage()
-        sliceStarted = performance.now()
-      }
     }
     // A pathname can contain a person's name, record key or a secret token.
     const origin = this.document.location.origin
@@ -213,7 +239,7 @@ export class SiteObserver {
       url: origin,
       controls,
       visited,
-      truncated: node !== null,
+      truncated: node !== null || candidates.length > controls.length,
       gaps: [...new Set(gaps)],
       ...(this.options.includeText ? { text: this.readText(roots) } : {}),
       webmcp: 'modelContext' in this.document

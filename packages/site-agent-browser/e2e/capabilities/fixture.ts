@@ -37,8 +37,20 @@ const context = (document as Document & { modelContext: {
 } }).modelContext
 let epoch = crypto.randomUUID()
 let retired = 0
+let beforeMutation: 'none' | 'assistant' | 'business' = 'none'
 const tools = createPageTools({ document, epoch: () => epoch, roots: () => siteAgentHostRoots(document),
-  showHelp: () => false, back: () => render('list'), onCapabilitiesChanged: () => { epoch = crypto.randomUUID(); retired++ } })
+  showHelp: () => false, back: () => render('list'), onCapabilitiesChanged: () => { epoch = crypto.randomUUID(); retired++ },
+  beforeAction: async () => {
+    const mutation = beforeMutation; beforeMutation = 'none'
+    if (mutation === 'assistant') {
+      const assistant = document.createElement('div'); assistant.setAttribute('data-nessie-site-agent-ignore', '')
+      assistant.textContent = 'Assistant presentation changed'; document.body.append(assistant)
+      document.body.setAttribute('data-assistant-state', 'closed')
+    }
+    if (mutation === 'business') main.querySelector('h1')!.textContent = 'Changed business page'
+    if (mutation !== 'none') await new Promise((resolve) => setTimeout(resolve, 0))
+  },
+})
 let draft = 'Original item'
 let cleanupEditor = () => undefined
 let recordController = new AbortController()
@@ -99,6 +111,7 @@ let unregisterLocal = registerSiteAgentCapabilities(localRoot, [{ name: 'canvas_
   annotations: { readOnlyHint: true, consequentialHint: false, untrustedContentHint: true },
   execute: async () => { localCalls++; return { selected: 'observed-selection' } },
 }])
+const duplicateCleanups: (() => void)[] = []
 render('list')
 await registerRecord(1)
 const disposeNative = await registerPageWebMcp(document, tools, () => siteAgentHostRoots(document))
@@ -106,10 +119,32 @@ fixtureWindow.capabilitiesFixture = {
   tools, nativeAvailable, getEpoch: () => epoch, getRetired: () => retired,
   registerRecord, removeRecord: () => recordController.abort(), getNativeCalls: () => nativeCalls,
   getLocalCalls: () => localCalls, removeLocal: () => unregisterLocal(),
+  beforeMutation: (mutation: typeof beforeMutation) => { beforeMutation = mutation },
+  duplicateOwners: () => {
+    for (const [index, hidden] of [false, false, true].entries()) {
+      const root = document.createElement('div'); root.hidden = hidden
+      root.setAttribute('aria-label', `Canvas owner ${index}`); root.textContent = `Canvas owner ${index}`
+      document.body.append(root)
+      duplicateCleanups.push(registerSiteAgentCapabilities(root, [{ name: 'dashboard_inspect',
+        description: 'Inspect a visible dashboard.', inputSchema: { type: 'object', additionalProperties: false },
+        execute: async () => ({ owner: index }),
+      }]))
+    }
+  },
+  longPage: () => {
+    main.innerHTML = '<h1>Long list</h1>' + Array.from({ length: 240 }, (_, index) =>
+      `<button style="display:block;height:30px">Row ${index}</button>`).join('')
+      + '<button id="footer-action">Distinct footer action</button>'
+    main.querySelector<HTMLElement>('#footer-action')!.onclick = () => main.setAttribute('data-footer-used', 'true')
+    window.scrollTo(0, 0)
+  },
   nativeNames: async () => (await context.getTools()).map(({ name }) => name),
   executePublished: async () => {
     const tool = (await context.getTools()).find(({ name }) => name.includes('canvas_selection'))!
     return JSON.parse(await context.executeTool(tool, {}, { signal: new AbortController().signal }))
   },
-  dispose: () => { unregisterLocal(); cleanupEditor(); recordController.abort(); disposeNative(); tools.dispose() },
+  dispose: () => {
+    duplicateCleanups.forEach((cleanup) => cleanup())
+    unregisterLocal(); cleanupEditor(); recordController.abort(); disposeNative(); tools.dispose()
+  },
 }

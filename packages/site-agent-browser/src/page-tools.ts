@@ -84,6 +84,12 @@ export const createPageTools = (options: PageToolOptions) => {
   mutations.observe(options.document.documentElement, {
     childList: true, subtree: true, characterData: true, attributes: true,
   })
+  const scrolled = (event: Event) => {
+    if (event.target instanceof Element
+      && event.target.closest('[data-nessie-site-agent-ignore], [data-nessie-assistant-panel]')) return
+    observer.invalidate(); index.invalidate()
+  }
+  options.document.addEventListener('scroll', scrolled, true)
 
   const inspect = async (signal?: AbortSignal, limit = 200): Promise<SiteAgentResult> => {
     if (options.available && !options.available()) return { status: 'unsupported', error: 'page_unavailable' }
@@ -168,8 +174,14 @@ export const createPageTools = (options: PageToolOptions) => {
     if (name === 'page_scroll') {
       const root = options.roots()[0]
       const scroller = [...root?.querySelectorAll<HTMLElement>('.admin-page-body') ?? []]
-        .find((element) => isSiteAgentVisible(element)) ?? root
-      scroller?.scrollBy({ top: (args.direction === 'up' ? -1 : 1) * (Number(args.amount) || 500) })
+        .find((element) => isSiteAgentVisible(element))
+        ?? (root === options.document.body || root === options.document.documentElement
+          ? options.document.scrollingElement : [root, ...root?.querySelectorAll<HTMLElement>('*') ?? []]
+            .find((element) => element instanceof HTMLElement && isSiteAgentVisible(element)
+              && element.scrollHeight > element.clientHeight
+              && ['auto', 'scroll'].includes(options.document.defaultView?.getComputedStyle(element).overflowY ?? '')))
+        ?? root
+      scroller?.scrollBy({ top: (args.direction === 'up' ? -1 : 1) * (Number(args.amount) || 500), behavior: 'instant' })
       observer.invalidate()
       return { status: 'dispatched' }
     }
@@ -194,7 +206,10 @@ export const createPageTools = (options: PageToolOptions) => {
 
   return { descriptors: PAGE_TOOL_DESCRIPTORS, inspect, execute,
     invalidate: () => { observer.invalidate(); index.invalidate() },
-    dispose: () => { mutations.disconnect(); observer.invalidate(); index.dispose() } }
+    dispose: () => {
+      mutations.disconnect(); options.document.removeEventListener('scroll', scrolled, true)
+      observer.invalidate(); index.dispose()
+    } }
 }
 
 export type PageTools = ReturnType<typeof createPageTools>
