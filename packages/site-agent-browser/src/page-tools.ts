@@ -65,6 +65,67 @@ const keysAre = (value: Record<string, unknown>, keys: readonly string[]) =>
   Object.keys(value).every((key) => keys.includes(key))
 const validRef = (value: unknown): value is string => typeof value === 'string' && value.length > 0 && value.length <= 80
 
+/** Wait for the foreground overlay's own entrance/exit animation before calling a page scan complete. */
+const settleForeground = async (document: Document, root: Element, signal?: AbortSignal): Promise<boolean> => {
+  const window = document.defaultView
+  if (!window || signal?.aborted) return false
+  const deadline = Date.now() + 1_500
+  const frame = () => new Promise<boolean>((resolve) => {
+    let finished = false
+    let frameId = 0
+    let timer: ReturnType<typeof setTimeout>
+    let abort: (() => void) | undefined
+    const cleanup = () => {
+      clearTimeout(timer)
+      window.cancelAnimationFrame(frameId)
+      if (abort) signal?.removeEventListener('abort', abort)
+    }
+    timer = setTimeout(() => {
+      if (finished) return
+      finished = true; cleanup(); resolve(false)
+    }, Math.max(1, deadline - Date.now()))
+    frameId = window.requestAnimationFrame(() => {
+      if (finished) return
+      finished = true; cleanup(); resolve(true)
+    })
+    abort = () => {
+      if (finished) return
+      finished = true; window.cancelAnimationFrame(frameId); cleanup(); resolve(false)
+    }
+    signal?.addEventListener('abort', abort, { once: true })
+  })
+  const overlays = 'dialog[open], [popover], [role="dialog"], [role="menu"], [role="listbox"]'
+  while (Date.now() < deadline) {
+    if (signal?.aborted || !root.isConnected) return false
+    // Let React and the browser attach transitions after the action's DOM commit.
+    if (!await frame() || !await frame()) return false
+    const animations = root.getAnimations({ subtree: true }).filter((animation) => {
+      const target = animation.effect?.target
+      return target instanceof Element && target.closest(overlays)
+        && !target.closest('[data-nessie-assistant-panel]')
+        && (animation.playState === 'running' || animation.playState === 'pending')
+    })
+    if (!animations.length) return true
+    const remaining = deadline - Date.now()
+    if (remaining <= 0) break
+    let timer: ReturnType<typeof setTimeout> | undefined
+    let abort: (() => void) | undefined
+    const completed = await Promise.race([
+      Promise.all(animations.map((animation) => animation.finished.catch(() => undefined)))
+        .then(() => 'finished' as const),
+      new Promise<'timeout' | 'cancelled'>((resolve) => {
+        timer = setTimeout(() => resolve('timeout'), remaining)
+        abort = () => resolve('cancelled')
+        signal?.addEventListener('abort', abort, { once: true })
+      }),
+    ])
+    if (timer !== undefined) clearTimeout(timer)
+    if (abort) signal?.removeEventListener('abort', abort)
+    if (completed !== 'finished') return false
+  }
+  return false
+}
+
 /** Closing the assistant changes its portalled shell, never the observed application controls. */
 const assistantMutation = (record: MutationRecord): boolean => {
   const element = record.target instanceof Element ? record.target : record.target.parentElement
@@ -110,6 +171,11 @@ export const createPageTools = (options: PageToolOptions) => {
     selection?: { element: HTMLSelectElement; offset: number }): Promise<SiteAgentResult> => {
     if (options.available && !options.available()) return { status: 'unsupported', error: 'page_unavailable' }
     const epoch = options.epoch()
+    const root = options.roots()[0]
+    if (!root || !await settleForeground(options.document, root, signal)) {
+      if (epoch !== options.epoch()) return failed('stale_page')
+      return failed(signal?.aborted ? 'cancelled' : 'page_transition_pending')
+    }
     const snapshot = await observer.inspect(limit, signal, selection)
     const capabilities = await index.inspect(snapshot.controls, PAGE_TOOL_DESCRIPTORS, !snapshot.truncated)
     if (epoch !== options.epoch()) return failed('stale_page')

@@ -162,6 +162,8 @@ try {
     await click('Details tab'); assert.equal(await page.locator('main').getAttribute('data-tab'), 'details')
     await click('Actions')
     const menu = await inspect()
+    assert.ok(menu.value.controls.some(({ name, role }) => name === 'Archive draft' && role === 'menuitem'),
+      'inspection waits for the foreground menu entrance animation before declaring the index complete')
     coverage.push({ surface: 'menu', ...(await assertAdvertisedCoverage(page, menu, 'menu')) })
     await click('Archive draft')
     await page.screenshot({ path: resolve(evidence, `edit-controls-${width}.png`) })
