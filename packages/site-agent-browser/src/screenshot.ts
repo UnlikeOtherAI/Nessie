@@ -40,7 +40,7 @@ const copyRenderedStyle = (source: Element, target: Element, window: Window) => 
     if (css.length > MAX_SVG_BYTES) throw unsupported()
   }
   target.setAttribute('style', css)
-  return { computed, bytes: css.length }
+  return { computed, css }
 }
 
 const styleHasUnsafeResource = (style: CSSStyleDeclaration): boolean => {
@@ -78,6 +78,8 @@ const cloneVisibleRoot = async (root: Element, document: Document, signal?: Abor
   const window = document.defaultView
   if (!window) throw unsupported()
   const clone = root.cloneNode(true) as Element
+  const renderedStyles = new Map<string, string>()
+  const renderedStyleRules: string[] = []
   const pseudoRules: string[] = []
   let serializedStyleBytes = 0
   const sourceNodes = [root, ...root.querySelectorAll('*')]
@@ -96,7 +98,7 @@ const cloneVisibleRoot = async (root: Element, document: Document, signal?: Abor
       target.remove()
       continue
     }
-    if (source.matches('iframe,canvas,video,object,embed')) throw unsupported()
+    if (source.matches('iframe,video,object,embed')) throw unsupported()
     if (source.matches('image')) {
       const href = source.getAttribute('href') ?? source.getAttribute('xlink:href')
       if (href && !href.startsWith('data:')) throw unsupported()
@@ -105,8 +107,16 @@ const cloneVisibleRoot = async (root: Element, document: Document, signal?: Abor
       if (href && !href.startsWith('#') && !href.startsWith('data:')) throw unsupported()
     }
     const rendered = copyRenderedStyle(source, target, window)
-    serializedStyleBytes += rendered.bytes
-    if (serializedStyleBytes > MAX_SVG_BYTES) throw unsupported()
+    let className = renderedStyles.get(rendered.css)
+    if (!className) {
+      className = `nessie-capture-${renderedStyles.size}`
+      renderedStyles.set(rendered.css, className)
+      renderedStyleRules.push(`.${className}{${rendered.css}}`)
+      serializedStyleBytes += rendered.css.length + className.length + 4
+      if (serializedStyleBytes > MAX_SVG_BYTES) throw unsupported()
+    }
+    target.setAttribute('class', className)
+    target.removeAttribute('style')
     if (source instanceof HTMLImageElement) {
       if (!source.complete || source.naturalWidth === 0) {
         try { await source.decode() } catch { throw unsupported() }
@@ -142,6 +152,18 @@ const cloneVisibleRoot = async (root: Element, document: Document, signal?: Abor
         else target.options[option]?.removeAttribute('selected')
       }
     }
+    if (source instanceof HTMLCanvasElement && target instanceof HTMLCanvasElement) {
+      if (source.width > 4096 || source.height > 4096 || source.width * source.height > 16_777_216) throw unsupported()
+      let dataUrl: string
+      try { dataUrl = source.toDataURL('image/png') } catch { throw unsupported() }
+      if (!dataUrl.startsWith('data:image/png;base64,') || dataUrl.length > MAX_SVG_BYTES / 2) throw unsupported()
+      const image = document.createElement('img')
+      image.src = dataUrl
+      image.width = source.width
+      image.height = source.height
+      image.setAttribute('class', target.getAttribute('class') ?? '')
+      target.replaceWith(image)
+    }
     // ForeignObject must not fetch page URLs again. Image pixels are decoded
     // and inlined above; CSS URL resources fail closed during style inspection.
     for (const attribute of [...target.attributes]) {
@@ -152,9 +174,9 @@ const cloneVisibleRoot = async (root: Element, document: Document, signal?: Abor
     }
     if (index > 0 && index % 128 === 0) await new Promise<void>((resolve) => window.setTimeout(resolve, 0))
   }
-  if (pseudoRules.length) {
+  if (renderedStyles.size || pseudoRules.length) {
     const stylesheet = document.createElement('style')
-    stylesheet.textContent = pseudoRules.join('\n')
+    stylesheet.textContent = [...renderedStyleRules, ...pseudoRules].join('\n')
     clone.prepend(stylesheet)
   }
   if (root !== document.body && root !== document.documentElement) {
@@ -214,14 +236,22 @@ export const captureSiteAgentScreenshot = async (
   const serialized = new XMLSerializer().serializeToString(wrapper)
   if (new TextEncoder().encode(serialized).byteLength > MAX_SVG_BYTES) throw unsupported()
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${window.innerWidth} ${window.innerHeight}"><foreignObject width="100%" height="100%">${serialized}</foreignObject></svg>`
-  const blobUrl = URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml;charset=utf-8' }))
   try {
+    const svgBytes = new TextEncoder().encode(svg)
+    let binary = ''
+    for (let offset = 0; offset < svgBytes.length; offset += 0x8000) {
+      binary += String.fromCharCode(...svgBytes.subarray(offset, Math.min(offset + 0x8000, svgBytes.length)))
+    }
+    const svgDataUrl = `data:image/svg+xml;charset=utf-8;base64,${window.btoa(binary)}`
     const image = new window.Image()
+    image.crossOrigin = 'anonymous'
     await new Promise<void>((resolve, reject) => {
       let settled = false
+      let renderTimer: number | undefined
       const finish = (error?: Error) => {
         if (settled) return
         settled = true
+        if (renderTimer !== undefined) window.clearTimeout(renderTimer)
         signal?.removeEventListener('abort', onAbort)
         error ? reject(error) : resolve()
       }
@@ -229,8 +259,9 @@ export const captureSiteAgentScreenshot = async (
       image.onload = () => finish()
       image.onerror = () => finish(unsupported())
       signal?.addEventListener('abort', onAbort, { once: true })
+      renderTimer = window.setTimeout(() => finish(unsupported()), 3_000)
       if (signal?.aborted) onAbort()
-      image.src = blobUrl
+      image.src = svgDataUrl
     })
     if (signal?.aborted || !root.isConnected) throw abortError()
     const maxDataUrlLength = Math.ceil(SITE_AGENT_SCREENSHOT_MAX_BYTES * 4 / 3) + 64
@@ -261,7 +292,5 @@ export const captureSiteAgentScreenshot = async (
       throw unsupported()
     }
     throw error
-  } finally {
-    URL.revokeObjectURL(blobUrl)
   }
 }
