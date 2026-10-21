@@ -68,6 +68,7 @@ try {
   if (activePage) {
     console.error('Profile URL:', activePage.url())
     console.error('Visible content:', (await activePage.locator('body').innerText().catch(() => '')).slice(0, 1800))
+    console.error('Browser errors:', errors)
     await activePage.screenshot({ path: join(artifacts, 'telephone-profile-failure.png'),
       fullPage: true }).catch(() => {})
   }
