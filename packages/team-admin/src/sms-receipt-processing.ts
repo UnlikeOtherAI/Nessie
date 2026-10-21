@@ -60,6 +60,13 @@ export const processSmsReceipt = async (prisma: PrismaClient, input: {
         && receipt.personalOwnerSub === null && allocation.personalOwnerSub === null
         && !allocation.endedAt && allocation.endpoint.status === 'active'
       if (!admissionReady) {
+        if (receipt.senderAdmissionStatus === 'denied' && allocation.personalOwnerSub
+          && receipt.personalOwnerSub === allocation.personalOwnerSub && !allocation.endedAt
+          && allocation.endpoint.status === 'active' && !event.OptOutType
+          && (receipt.fields as Record<string, unknown>).nessieRecovered !== 'true') {
+          await enqueueQueueJob(tx, { topic: PERSONAL_SMS_REPLY_TOPIC, payload: { receiptId: receipt.id },
+            idempotencyKey: `personal-sms:${receipt.id}`, maxAttempts: 5 })
+        }
         await enqueueQueueJob(tx, { topic: SMS_INBOUND_FINANCIAL_TOPIC,
           payload: { receiptId: receipt.id }, idempotencyKey: `sms-inbound-financial:${receipt.id}`,
           maxAttempts: 24 })

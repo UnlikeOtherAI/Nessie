@@ -37,3 +37,13 @@ test('concurrent attempts and a changed responder share one durable inference cl
   assert.equal(results.filter(result => result.status === 'fulfilled').length, 1)
   assert.equal(results.filter(result => result.status === 'rejected').length, 1)
 })
+
+
+test('unverified refusal key caps same sender and allocation to one private paid dispatch per UTC day', async () => {
+  const { personalSmsRefusalKey, PERSONAL_SMS_UNVERIFIED_REPLY } = await import('./personal-sms-refusal.js')
+  const first = personalSmsRefusalKey('allocation', '+447700900001', new Date('2026-10-21T00:01:00Z'))
+  assert.equal(first, personalSmsRefusalKey('allocation', '+447700900001', new Date('2026-10-21T23:59:00Z')))
+  assert.notEqual(first, personalSmsRefusalKey('allocation', '+447700900001', new Date('2026-10-22T00:00:00Z')))
+  assert.notEqual(first, personalSmsRefusalKey('other', '+447700900001', new Date('2026-10-21T00:01:00Z')))
+  assert.ok(!PERSONAL_SMS_UNVERIFIED_REPLY.includes('+447700'))
+})
