@@ -679,10 +679,23 @@ surface are shared; Documents gives it a page-sized region, while chat gives it
 the attachment dialog's available height. The PDF blob MIME is pinned to
 `application/pdf`. **Video** (mp4/webm/mov/…) and **audio**
 (mp3/wav/ogg/flac/…) play inline via `<video>`/`<audio>`; **text/config**
-(yaml, json, csv, a broad set of code/markup extensions + common extension-less
-files like `Dockerfile`/`README`) render as a themed `<pre>` of the fetched bytes
-(never an iframe, so a text/HTML file can't run scripts), capped at 512 KiB; **zip**
-archives show a browsable entry list (`ZipContents.tsx`) where text entries can be
+(yaml, json, csv, code extensions + common extension-less files like
+`Dockerfile`/`README`) render as a themed `<pre>` of the fetched bytes, capped
+at 512 KiB. **HTML** (`.html`/`.htm`) renders in the file detail as an isolated
+iframe, with an eye action opening the same document in a full-size preview
+dialog. The detail offers a visual editor to writers; saving appends a file
+version against the opened base version. Relative CSS, image, font and other
+file references resolve against the HTML file's folder hierarchy, using only
+readable file nodes in the same space and authenticated version downloads.
+Linked files are bounded to 64 assets of 8 MiB each; unresolved references stay
+unavailable. The rendered document has scripts, event handlers, forms and
+embedded frames removed, and its iframe blocks scripts and external network
+requests. The local headless `test:e2e:knowledge-html` journey uploads an HTML
+file with a stylesheet in a subfolder, checks the rendered style and preview,
+edits the document, then checks that the new file version retains its stylesheet
+link and edited body. The `test:e2e:knowledge-html-visual` fixture exercises
+the same renderer without an API database and captures desktop, preview and
+phone states. **Zip** archives show a browsable entry list (`ZipContents.tsx`) where text entries can be
 peeked inline; everything else (Office documents, other binaries) shows a typed
 **Download to view** card. Zip listing reads the
 whole archive into memory (`adm-zip`, capped at `ZIP_LIST_MAX_BYTES` = 64 MiB —
