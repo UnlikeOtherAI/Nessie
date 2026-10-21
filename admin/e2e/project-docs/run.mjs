@@ -96,8 +96,22 @@ try {
       }
       return { supported, excluded }
     })
-    const checked = async (snapshot, label) => ({ label,
-      ...(await assertAdvertisedCoverage(page, snapshot, label, inventory)) })
+    const checked = async (snapshot, label) => {
+      try {
+        return { label, ...(await assertAdvertisedCoverage(page, snapshot, label, inventory)) }
+      } catch (error) {
+        const current = await inventory()
+        console.error(JSON.stringify({
+          label,
+          observed: snapshot.value.controls.map(({ ref, role, name, operations, disabled }) =>
+            ({ ref, role, name, operations, disabled })),
+          supported: current.supported,
+          excluded: current.excluded,
+          error: String(error),
+        }).slice(0, 6000))
+        throw error
+      }
+    }
     let currentView = 'initial'
     const toolControl = async (name, role, operation, occurrence = -1) => {
       const snapshot = await inspect()
@@ -116,7 +130,7 @@ try {
       return result
     }
     const fill = async (snapshot, fields) => {
-      await checked(snapshot, `${view}/${width}/editor-before-fill`)
+      await checked(snapshot, `${currentView}/${width}/editor-before-fill`)
       const selected = fields.map(({ name, value }) => {
         const control = snapshot.value.controls.find((item) => item.name === name && item.operations?.includes('fill'))
         assert.ok(control, `No live fill ref for "${name}"`)
