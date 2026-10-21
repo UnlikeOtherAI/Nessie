@@ -1,4 +1,4 @@
-import type { PhoneCall, PrismaClient } from '@prisma/client'
+import type { PhoneCall, Prisma, PrismaClient } from '@prisma/client'
 import { z } from 'zod'
 
 export const AssistantTelephoneText = z.object({ itemId: z.string().min(1).max(200),
@@ -19,3 +19,19 @@ export const recordPhoneAssistantText = async (prisma: PrismaClient, callId: str
   } }, create: { callId, ...item }, update: {} })
   if (saved.text !== item.text) throw new Error('Telephone provider transcript changed')
 }
+
+/** Mutable allocation ownership cannot prove that an old outbound call was shared.
+ * The frozen inbound team-member scope is the only legacy evidence for wider metadata access.
+ */
+export const phoneCallListWhere = (input: { organizationId: string; teamId: string;
+  subject: string | null; canManageTeam: boolean }): Prisma.PhoneCallWhereInput => ({
+  organizationId: input.organizationId, teamId: input.teamId,
+  OR: [
+    ...(input.subject ? [
+      { direction: 'inbound', callerSubject: input.subject },
+      { direction: 'outbound', initiatedBySubject: input.subject },
+    ] : []),
+    ...(input.canManageTeam ? [{ direction: 'inbound', callerAccessScope: 'team_member',
+      allocation: { personalOwnerSub: null } }] : []),
+  ],
+})
