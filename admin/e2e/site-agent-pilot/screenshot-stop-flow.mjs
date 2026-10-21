@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict'
 
 /** Stop after page_screenshot returns but before its chat preview can publish. */
-export async function verifyScreenshotStopCancellation({ page, frame, send, requests }) {
-  await page.evaluate(() => {
+export async function verifyScreenshotStopCancellation({ frame, send, requests, queue }) {
+  await frame.evaluate(() => {
     const original = window.setTimeout
     const hold = { count: 0, held: false, release: undefined, original }
     window.__siteAgentPauseHold = hold
@@ -16,26 +16,34 @@ export async function verifyScreenshotStopCancellation({ page, frame, send, requ
     }
   })
   const first = requests.length
+  let unexpectedRound = false
+  const unexpectedAnswer = () => { unexpectedRound = true; return { reply: 'Unexpected post-stop round.' } }
   try {
     await send('Stop while the screenshot result settles.', [
       { reply: '', action: { name: 'page_screenshot', arguments: {} } },
+      unexpectedAnswer,
     ])
-    await page.waitForFunction(() => window.__siteAgentPauseHold?.held === true)
+    await frame.waitForFunction(() => window.__siteAgentPauseHold?.held === true)
     assert.equal(await frame.getByTestId('site-agent-screenshot').count(), 0)
     await frame.getByRole('button', { name: 'Stop', exact: true }).click()
     await frame.getByRole('button', { name: 'Send', exact: true }).waitFor({ state: 'visible' })
-    await page.evaluate(() => {
+    await frame.evaluate(() => {
       const hold = window.__siteAgentPauseHold
       hold?.release?.()
       if (hold) window.setTimeout = hold.original
       delete window.__siteAgentPauseHold
     })
-    await page.waitForTimeout(50)
+    await new Promise((resolve) => setTimeout(resolve, 500))
     assert.equal(requests.length - first, 1, 'stopping during settle prevents another model round')
+    assert.equal(unexpectedRound, false)
+    const unexpectedIndex = queue.indexOf(unexpectedAnswer)
+    if (unexpectedIndex >= 0) queue.splice(unexpectedIndex, 1)
     assert.equal(await frame.getByTestId('site-agent-screenshot').count(), 0,
       'a stopped post-capture action cannot restore its cleared preview')
   } finally {
-    await page.evaluate(() => {
+    const unexpectedIndex = queue.indexOf(unexpectedAnswer)
+    if (unexpectedIndex >= 0) queue.splice(unexpectedIndex, 1)
+    await frame.evaluate(() => {
       const hold = window.__siteAgentPauseHold
       hold?.release?.()
       if (hold) window.setTimeout = hold.original

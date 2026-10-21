@@ -249,7 +249,7 @@ try {
       ['height', 'mime', 'pixelsAvailableToAssistant', 'shownInChat', 'width'])
     assert.equal(JSON.stringify(screenshotReview).includes('data:image/jpeg'), false,
       'reviewed procedure context must not contain screenshot bytes')
-    if (width === 1280) await verifyScreenshotStopCancellation({ page, frame, send, requests })
+    if (width === 1280) await verifyScreenshotStopCancellation({ frame, send, requests, queue })
     first = requests.length
     await send('Use the inspected draft after it changes.', inspectionFillAnswers({ target: 'Draft name',
       value: 'Must not be filled', reply: 'The changed control was refused.', expectedStatus: 'failed',
