@@ -66,19 +66,28 @@ export const assertSiteAgentCoverage = async (page, label, expected) => {
   return { snapshot, coverage }
 }
 
+// Coverage has its own independent inventory round trip. Do not reuse its refs
+// after that round trip: a legitimate business update may have retired them.
+// Inspect and dispatch together; never retry an action or weaken the live fence.
+const executeObserved = (page, name, operation, value) => page.evaluate(async ({ name, operation, value }) => {
+  const { tools } = window.__siteAgentClientsFixture
+  const snapshot = await tools.inspect()
+  if (snapshot.status !== 'observed') return snapshot
+  const control = snapshot.value.controls.find((item) => item.name === name
+    && (operation === 'click' ? item.role === 'button' : item.operations?.includes('fill')))
+  if (!control?.ref) return { status: 'failed', error: 'observed_control_missing' }
+  return tools.execute(operation === 'click' ? 'page_click' : 'page_fill', operation === 'click'
+    ? { ref: control.ref } : { fields: [{ ref: control.ref, value }] })
+}, { name, operation, value })
+
 export const siteAgentClick = async (page, name) => {
-  const snapshot = (await assertSiteAgentCoverage(page, `before click ${name}`, { role: 'button', name })).snapshot
-  const control = snapshot.value.controls.find((item) => item.role === 'button' && item.name === name)
-  if (!control?.ref) throw new Error(`No live WebMCP ref for ${name}`)
-  const result = await page.evaluate((ref) => window.__siteAgentClientsFixture.tools.execute('page_click', { ref }), control.ref)
+  await assertSiteAgentCoverage(page, `before click ${name}`, { role: 'button', name })
+  const result = await executeObserved(page, name, 'click')
   if (result.status !== 'dispatched') throw new Error(`WebMCP click failed for ${name}: ${JSON.stringify(result)}`)
 }
 
 export const siteAgentFill = async (page, name, value) => {
-  const snapshot = (await assertSiteAgentCoverage(page, `before fill ${name}`, { name, operation: 'fill' })).snapshot
-  const control = snapshot.value.controls.find((item) => item.name === name && item.operations?.includes('fill'))
-  if (!control?.ref) throw new Error(`No live WebMCP fill ref for ${name}`)
-  const result = await page.evaluate(({ ref, value: nextValue }) => window.__siteAgentClientsFixture.tools.execute('page_fill',
-    { fields: [{ ref, value: nextValue }] }), { ref: control.ref, value })
+  await assertSiteAgentCoverage(page, `before fill ${name}`, { name, operation: 'fill' })
+  const result = await executeObserved(page, name, 'fill', value)
   if (result.status !== 'dispatched') throw new Error(`WebMCP fill failed for ${name}: ${JSON.stringify(result)}`)
 }

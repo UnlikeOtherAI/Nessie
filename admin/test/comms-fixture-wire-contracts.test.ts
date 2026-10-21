@@ -3,7 +3,9 @@ import test from 'node:test'
 
 import {
   ContactFormsResponseSchema,
+  MailboxSignatureSettingsSchema,
   NewsletterSignupFormsResponseSchema,
+  SignatureOverviewSchema,
   SiteAgentPilotSchema,
   TeamDirectoryRecordSchema,
 } from '@nessie/schemas'
@@ -40,6 +42,14 @@ test('Comms fixture reads satisfy the public team, website-form, and disabled-pi
   const mail = createMailFixtures()
   assert.deepEqual(SiteAgentPilotSchema.parse(await invokeGet(mail.respond, '/api/site-agent/pilot')),
     { enabled: false, canTeach: false })
+  const signature = SignatureOverviewSchema.parse(await invokeGet(mail.respond, '/api/email-signature'))
+  assert.equal(signature.template.bodyMarkdown, '')
+  assert.equal(signature.canManage, false)
+  for (const accountId of ['comms%3Agmail-1', 'mailbox%3Amailbox-1', 'mailbox%3Amailbox-2']) {
+    assert.deepEqual(MailboxSignatureSettingsSchema.parse(
+      await invokeGet(mail.respond, `/api/accounts/${accountId}/signature`)),
+    { enabled: false, agentIdentity: 'agent', contactUserId: null, agentSubtitle: null })
+  }
 
   await assert.rejects(invokeGet(comms.respond, '/api/comms/unlisted-route'), /Unhandled Comms fixture/)
 })
