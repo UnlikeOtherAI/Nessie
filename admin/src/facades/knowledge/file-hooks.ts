@@ -116,6 +116,41 @@ export const useZipEntryText = (pageId?: string, versionId?: string, path?: stri
   })
 }
 
+export const useArchiveEntries = (pageId?: string, versionId?: string) => {
+  const apiClient = useApiClient()
+  return useQuery<ZipListing>({
+    queryKey: knowledgeKeys.archive(pageId, versionId),
+    queryFn: () => apiClient.get(`/api/knowledge-base/pages/${pageId}/versions/${versionId}/archive`),
+    enabled: Boolean(pageId && versionId),
+  })
+}
+
+export const useArchiveEntryText = (pageId?: string, versionId?: string, path?: string | null) => {
+  const apiClient = useApiClient()
+  return useQuery<{ text: string; truncated: boolean }>({
+    queryKey: knowledgeKeys.archiveEntry(pageId, versionId, path),
+    queryFn: () => apiClient.get(
+      `/api/knowledge-base/pages/${pageId}/versions/${versionId}/archive/entry?path=${encodeURIComponent(path ?? '')}`,
+    ),
+    enabled: Boolean(pageId && versionId && path),
+  })
+}
+
+export const useUnarchive = () => {
+  const apiClient = useApiClient()
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: ({ pageId, versionId }: { pageId: string; versionId: string; spaceId: string }) =>
+      apiClient.post<{ folderId: string; title: string }>(
+        `/api/knowledge-base/pages/${pageId}/versions/${versionId}/unarchive`, {},
+      ),
+    onSuccess: (_result, input) => {
+      void queryClient.invalidateQueries({ queryKey: knowledgeKeys.pages(input.spaceId) })
+      void queryClient.invalidateQueries({ queryKey: knowledgeKeys.root })
+    },
+  })
+}
+
 export const usePageAttachments = (pageId?: string) => {
   const apiClient = useApiClient()
   return useQuery<AttachmentRecord[]>({

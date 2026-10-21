@@ -223,5 +223,11 @@
     "titleUnnamed": "Let everyone in the project read this version?"
   },
   "spaceNameRequired": "A space needs a name. Until it has one, it keeps the old name.",
-  "folderNameRequired": "A folder needs a name. Until it has one, it keeps the old name."
+  "folderNameRequired": "A folder needs a name. Until it has one, it keeps the old name.",
+  "viewArchiveContents": "View archive contents",
+  "archiveStillCompressed": "This file is still archived. Unarchive it to create a folder beside it.",
+  "unarchive": "Unarchive",
+  "unarchiving": "Unarchiving…",
+  "unarchiveDone": "Unarchived to “{{title}}”",
+  "unarchiveFailed": "Could not unarchive this file."
 }

@@ -73,4 +73,8 @@ export const knowledgeKeys = {
     ['knowledge-zip', pageId ?? 'none', versionId ?? 'none'] as const,
   zipEntry: (pageId?: string, versionId?: string, path?: string | null) =>
     ['knowledge-zip-entry', pageId ?? 'none', versionId ?? 'none', path ?? 'none'] as const,
+  archive: (pageId?: string, versionId?: string) =>
+    ['knowledge-archive', pageId ?? 'none', versionId ?? 'none'] as const,
+  archiveEntry: (pageId?: string, versionId?: string, path?: string | null) =>
+    ['knowledge-archive-entry', pageId ?? 'none', versionId ?? 'none', path ?? 'none'] as const,
 }
