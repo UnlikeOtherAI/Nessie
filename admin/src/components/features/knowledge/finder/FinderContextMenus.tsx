@@ -2,7 +2,6 @@ import { useOpenRoute } from '../../../../navigation/useOpenRoute'
 import { useCallback, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useQueryClient } from '@tanstack/react-query'
-import type { MouseEvent as ReactMouseEvent } from 'react'
 
 import type { KnowledgeAccessSummary } from '@nessie/schemas'
 import type { KnowledgePageRecord } from '../../../../facades/knowledge/hooks'
@@ -40,6 +39,7 @@ import type {
   FinderBackgroundMenuProps,
   FinderDialogState,
   FinderMenus,
+  FinderRowMenuButton,
   FinderRowMenuProps,
   UseFinderMenusOptions,
 } from './finder-menu-types'
@@ -117,18 +117,27 @@ export const useFinderMenus = ({
   const { canCreate: offersDocumentTrigger, dialog: documentTriggerDialog, handlersFor: documentTriggerFor } =
     useFinderDocumentTrigger(space)
 
-  const openMenu = useCallback(
-    (next: FinderMenuActiveTarget, event: ReactMouseEvent<HTMLElement>) => {
-      const element = event.currentTarget
-      returnFocusRef.current = element
-      fallbackFocusRef.current = element.closest<HTMLElement>(
-        '[role="listbox"], .finder-drop-body',
-      )
-      setActive(next)
-      menu.openAt(event)
-    },
-    [menu],
+  // Which row or column the menu is for, said just before any of the three
+  // gestures opens it — a right-click, Shift+F10, or a finger held on the
+  // row, which is the only one a phone has.
+  const aim = useCallback((next: FinderMenuActiveTarget) => (element: HTMLElement) => {
+    returnFocusRef.current = element
+    fallbackFocusRef.current = element.closest<HTMLElement>(
+      '[role="listbox"], .finder-drop-body, .sidebar-menu',
+    )
+    setActive(next)
+  }, [])
+
+  const gesturesFor = useCallback(
+    (next: () => FinderMenuActiveTarget) => menu.triggerPropsFor((element) => aim(next())(element)),
+    [aim, menu],
   )
+
+  /** Opens the menu from a visible control — a tree row's "⋯" — anchored on it. */
+  const openFrom = useCallback((next: FinderMenuActiveTarget, element: HTMLElement) => {
+    aim(next)(element)
+    menu.openFor(element)
+  }, [aim, menu])
 
   const closeMenu = useCallback(() => {
     menu.close()
@@ -399,43 +408,45 @@ export const useFinderMenus = ({
     }
   }, [failed, knowledge, rename, renamingId, space, t])
 
-  const rowProps = useCallback((input: FinderMenuRowRef): FinderRowMenuProps => {
+  const targetFor = useCallback((input: FinderMenuRowRef): FinderMenuActiveTarget => {
     const row = asRowRef(input)
     switch (row.kind) {
-      case 'page':
-        return {
-          onContextMenu: (event) => {
-                const pages = selectedIds.includes(row.page.id) && selectedIds.length > 1
-              ? selectedIds
-                .map((id) => knowledge.pageById(id))
-                .filter((page): page is KnowledgePageRecord => Boolean(page))
-              : [row.page]
-            openMenu({ kind: 'pages', pages }, event)
-          },
-          rename: renameProps(row.page.id),
-        }
+      case 'page': {
+        const pages = selectedIds.includes(row.page.id) && selectedIds.length > 1
+          ? selectedIds
+            .map((id) => knowledge.pageById(id))
+            .filter((page): page is KnowledgePageRecord => Boolean(page))
+          : [row.page]
+        return { kind: 'pages', pages }
+      }
       case 'virtual':
-        return {
-          onContextMenu: (event) => openMenu({ kind: 'virtual', row: row.row }, event),
-        }
+        return { kind: 'virtual', row: row.row }
       case 'root':
-        return {
-          onContextMenu: (event) => openMenu({ kind: 'root', row: row.row }, event),
-        }
+        return { kind: 'root', row: row.row }
     }
-  }, [knowledge, openMenu, renameProps, selectedIds])
+  }, [knowledge, selectedIds])
+
+  const rowProps = useCallback((input: FinderMenuRowRef): FinderRowMenuProps => {
+    const row = asRowRef(input)
+    return {
+      gestures: gesturesFor(() => targetFor(row)),
+      ...(row.kind === 'page' ? { rename: renameProps(row.page.id) } : {}),
+    }
+  }, [gesturesFor, renameProps, targetFor])
+
+  const rowMenuButton = useCallback((input: FinderMenuRowRef): FinderRowMenuButton => ({
+    label: t('actions'),
+    onPress: (element) => openFrom(targetFor(input), element),
+  }), [openFrom, t, targetFor])
 
   const backgroundProps = useCallback(
     (column: FinderMenuColumnRef): FinderBackgroundMenuProps => ({
       'aria-label': t('items'),
       'data-nessie-site-agent-gestures': 'context',
       'data-nessie-site-agent-context-only': '',
-      onContextMenu: (event) => openMenu(
-        { column: asColumnRef(column), kind: 'background' },
-        event,
-      ),
+      ...gesturesFor(() => ({ column: asColumnRef(column), kind: 'background' })),
     }),
-    [openMenu, t],
+    [gesturesFor, t],
   )
 
   const confirm = dialog?.kind === 'delete' ? deleteConfirmCopy(dialog.pages) : null
@@ -550,5 +561,5 @@ export const useFinderMenus = ({
     </>
   )
 
-  return { backgroundProps, dialogs, rowProps }
+  return { backgroundProps, dialogs, rowMenuButton, rowProps }
 }

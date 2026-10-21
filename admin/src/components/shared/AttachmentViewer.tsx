@@ -195,7 +195,7 @@ const MediaPreview = ({ attachment, path, kind, retry, token }: {
     <QueryState errorLabel={t('textPreview.unavailable')} loadingLabel={t('textPreview.loading')}
       query={{ isError: source.error || imageFailed, isLoading: source.loading, refetch: retry }}>
       {() => kind === 'pdf' ? (
-        <div className="h-[calc(100dvh-10rem)] w-full">
+        <div className="h-[calc(100dvh-7rem)] w-full sm:h-[calc(100dvh-9rem)]">
           <PdfPreview title={attachment.filename} url={source.url!} />
         </div>
       ) : kind === 'audio' || kind === 'video' ? (

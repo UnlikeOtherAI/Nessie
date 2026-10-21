@@ -317,6 +317,7 @@ export const runGmailDraftCreateTool = async (
         idempotencyKey: gmailDraftCreateIdempotencyKey(context, args),
         teamId: resolveRunTeamId(context),
         userId,
+        signatureAuthor: { kind: 'agent', agentId: context.agentId },
         message: { ...gmailReplyMessage(args), attachments },
         ...(args.replyToThreadId ? { providerThreadId: args.replyToThreadId } : {}),
       },

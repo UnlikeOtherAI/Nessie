@@ -53,9 +53,9 @@ const Fixture = () => {
     <h1>Documents Finder gestures</h1>
     <RowList label="Documents" role="listbox" variant="finder">
       {titles.map((title, index) => <FinderRow columnActive id={String(index)} key={index} kind="document"
-        onContextMenu={(event) => {
-          setActive(index); returnFocusRef.current = event.currentTarget; menu.openAt(event)
-        }}
+        gestures={menu.triggerPropsFor((element) => {
+          setActive(index); returnFocusRef.current = element
+        })}
         onOpen={() => setOpened((count) => count + 1)}
         onSelect={(event) => dispatch({ type: 'click', columnKey: 'folder', id: String(index), order,
           modifier: clickModifier(event) })}

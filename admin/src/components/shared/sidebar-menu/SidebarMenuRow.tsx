@@ -6,7 +6,7 @@ import { Icon, type IconName } from '../../primitives/icons'
 import { sidebarAriaCurrent } from '../row-a11y'
 import { rowHasDisclosure, rowHasStartDisclosure, type SidebarMenuListShape, useSidebarMenu } from './context'
 import type { SidebarMenuAction, SidebarMenuRow } from './model'
-import { SidebarRowMenu } from './SidebarRowMenu'
+import { SidebarRowMenu, SidebarRowMenuTrigger } from './SidebarRowMenu'
 
 type SidebarMenuRowShellProps = {
   /** The element the row's children are drawn in, when it has any. */
@@ -105,6 +105,7 @@ export const SidebarMenuRowShell = ({ childrenId, dragHandle, expanded, row, sha
   )
 
   const pressProps = {
+    ...row.gestures,
     ...row.data,
     'aria-current': sidebarAriaCurrent(current),
     'aria-label': row.ariaLabel,
@@ -167,7 +168,11 @@ export const SidebarMenuRowShell = ({ childrenId, dragHandle, expanded, row, sha
         </button>
       ) : null}
       {row.actions?.map((action) => <InlineAction action={action} key={action.id} />)}
-      {row.menu ? <SidebarRowMenu items={row.menu.items} label={row.menu.label} rowId={row.id} /> : null}
+      {row.menu ? (
+        'items' in row.menu
+          ? <SidebarRowMenu items={row.menu.items} label={row.menu.label} rowId={row.id} />
+          : <SidebarRowMenuTrigger label={row.menu.label} onOpen={row.menu.onOpen} />
+      ) : null}
       {dragHandle}
       {hasDisclosure && !startDisclosure ? disclosure : null}
     </div>
