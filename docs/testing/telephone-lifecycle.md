@@ -76,3 +76,19 @@ state ordering, signed callback admission and replay refusal.
 This implementation has not placed a real call. Live parent cutoff retention,
 child Dial timing, signed callbacks, missing-stop reconciliation, UOA invoice
 settlement and database migration/concurrency require integrated acceptance.
+
+### 21 October 2026 verification checkpoint
+
+Maxis passed frozen offline installation, Prisma generation, scoped ESLint,
+migration immutability lint and the changed team-admin build. The direct API
+`test:telephone` command passed 53 tests with no skips. The Turbo provider gate
+passed 12 unit tests but failed its required database test because no exclusive
+pgvector database was available. The new lifecycle database concurrency test is
+written but unexecuted for that same reason.
+
+Full API typecheck reported no errors in lifecycle changes, but failed in worker
+context modules because the cached private `@deep/agent` package lacks generated
+declarations. The API Turbo test gate stopped at that same worker-build
+prerequisite; the 53-test result is the direct package run, not a green Turbo
+gate. No live routing, human transfer, caller recording or paid provider call
+was performed. The migration was parsed/generated but not applied to a database.
