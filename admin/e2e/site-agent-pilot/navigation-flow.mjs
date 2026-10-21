@@ -2,6 +2,13 @@ import assert from 'node:assert/strict'
 import { resolve } from 'node:path'
 import { inspectedControl } from './observation-turn.mjs'
 
+const currentControl = (input, name) => {
+  const inventory = JSON.parse(input.page.text.split('\n\nPage:\n')[0].slice('Controls:\n'.length))
+  const matches = inventory.controls.filter((control) => control.name === name || control.name === `${name} *`)
+  assert.equal(matches.length, 1, `Expected one current visible control: ${name}`)
+  return matches[0].ref
+}
+
 /** Real list/editor/facades/navigation and SDK; upstream model answers remain controlled. */
 export const verifySiteAgentNavigation = async ({ page, queue, requests, frameForPage, directory, width }) => {
   const origin = new URL(page.url()).origin
@@ -24,12 +31,12 @@ export const verifySiteAgentNavigation = async ({ page, queue, requests, frameFo
       assert.ok(input.progress?.some((step) => step.fromRouteTemplate === '/admin/site-agents'
         && step.toRouteTemplate === '/admin/site-agents/:installationId'))
       return { reply: '', action: { name: 'page_fill', arguments: {
-        fields: [{ ref: inspectedControl(input, 'Product name'), value: 'Journey reviewed' }],
+        fields: [{ ref: currentControl(input, 'Product name'), value: 'Journey reviewed' }],
       } } }
     },
     (input) => {
       assert.equal(input.result?.status, 'dispatched')
-      return { reply: '', action: { name: 'page_click', arguments: { ref: inspectedControl(input, 'Save changes') } } }
+      return { reply: '', action: { name: 'page_click', arguments: { ref: currentControl(input, 'Save changes') } } }
     },
     (input) => {
       assert.ok(input.page.text.includes('Changes saved.'))
