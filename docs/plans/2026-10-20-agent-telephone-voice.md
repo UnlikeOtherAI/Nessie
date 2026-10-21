@@ -30,7 +30,8 @@ The signed outbound answer webhook now pins the provider CallSid to the paid
 intent and validates the stored From/To. It currently returns unavailable
 TwiML for every call, so no AI session or paid user-facing route is active.
 New number setup defaults to voice-capable inventory and an "Allow calls"
-choice. The number detail can change that permission independently of SMS.
+choice. Older API purchase callers that omit the choice remain SMS-only. The
+number detail can change that permission independently of SMS.
 Legacy numbers start with voice permission off. This permission is a stored
 customer choice, not proof that Twilio voice routing, account dialing permission,
 AI admission or telephone billing is ready. Outbound intent and dispatch both

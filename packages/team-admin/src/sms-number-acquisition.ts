@@ -11,7 +11,7 @@ import { smsReadAddress, SmsLegalAddress } from './sms-provider-addresses.js'
 const Input = z.object({ applicationId: z.string().uuid(), number: SmsE164,
   name: z.string().trim().min(1).max(120), description: z.string().max(1000),
   quoteId: z.string().min(1), addressId: z.string().uuid().nullable(), idempotencyKey: z.string().uuid(),
-  allowCalls: z.boolean().default(true) }).strict()
+  allowCalls: z.boolean().default(false) }).strict()
 export type SmsPurchaseInput = z.input<typeof Input>
 
 export const requireSmsAcquisitionApproval = async (deps: SmsDomainDeps, actor: SmsActor, applicationId: string) => {
