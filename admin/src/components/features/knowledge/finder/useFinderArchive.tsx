@@ -13,7 +13,8 @@ import type { FinderVirtualRow } from './FinderVirtualColumn'
 type OpenArchive = (pageId: string, spaceId: string, title: string,
   canWrite: boolean, versionId?: string) => void
 
-export const useFinderArchive = (canWrite: boolean, onExtracted: (folderId: string, spaceId: string) => void) => {
+export const useFinderArchive = (canWrite: boolean,
+  onExtracted: (target: { pageId: string; spaceId: string }) => void) => {
   const { t } = useTranslation('knowledgeContent')
   const { pushToast } = useToasts()
   const lookupPage = useKnowledgePageLookup()
@@ -46,8 +47,8 @@ export const useFinderArchive = (canWrite: boolean, onExtracted: (folderId: stri
         .then((result) => ({ result, spaceId: page.spaceId }))
     }).then(({ result, spaceId }) => {
       pushToast({ body: t('openFolder'), title: t('unarchiveDone', { title: result.title }),
-        onOpen: () => onExtracted(result.folderId, spaceId) })
-      onExtracted(result.folderId, spaceId)
+        onOpen: () => onExtracted({ pageId: result.folderId, spaceId }) })
+      onExtracted({ pageId: result.folderId, spaceId })
     }).catch((cause: unknown) => {
       pushToast({ body: '', title: cause instanceof ApiClientError && cause.code === 'ARCHIVE_FOLDER_EXISTS'
         ? t('unarchiveFolderExists', { title: archiveFolderTitle(title) }) : t('unarchiveFailed') })
@@ -55,6 +56,6 @@ export const useFinderArchive = (canWrite: boolean, onExtracted: (folderId: stri
   }, [lookupPage, onExtracted, pushToast, t, unarchive])
   const archiveDialog = archive
     ? <ArchiveContentsDialog {...archive} onClose={() => setArchive(null)}
-      onExtracted={(folderId) => onExtracted(folderId, archive.spaceId)} open /> : null
+      onExtracted={(folderId) => onExtracted({ pageId: folderId, spaceId: archive.spaceId })} open /> : null
   return { archiveDialog, openArchive, openDocument, openFileOrDocument, openVirtualArchive, unarchiveById }
 }
