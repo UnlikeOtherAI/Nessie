@@ -28,11 +28,13 @@ import { useContainerWidth } from 'react-grid-layout/react'
 import {
   DASHBOARD_GRID_COLUMNS,
   DASHBOARD_WIDGET_SIZES,
+  DashboardLayoutSchema,
   type DashboardBreakpoint,
   type DashboardLayout,
   type DashboardWidgetKind,
 } from '@nessie/schemas'
 import 'react-grid-layout/css/styles.css'
+import { useDashboardSiteAgent } from './useDashboardSiteAgent'
 
 export const ROW_HEIGHT = 32
 export const GRID_MARGIN: [number, number] = [12, 12]
@@ -97,6 +99,17 @@ export const DashboardGrid = ({
 }: DashboardGridProps) => {
   const layouts = useMemo(() => toGridLayouts(layout, widgetKinds), [layout, widgetKinds])
   const { width, containerRef } = useContainerWidth()
+  const breakpoint: DashboardBreakpoint = width >= BREAKPOINT_PX.lg ? 'lg' : width >= BREAKPOINT_PX.md ? 'md' : 'sm'
+  useDashboardSiteAgent(containerRef, { layout, widgetKinds, editable, breakpoint, commit: (rect) => {
+    const next = toGridLayouts({ ...layout,
+      [breakpoint]: layout[breakpoint].map((current) => current.widgetId === rect.widgetId ? rect : current),
+    }, widgetKinds)
+    next[breakpoint] = verticalCompactor.compact(next[breakpoint] ?? [], DASHBOARD_GRID_COLUMNS[breakpoint])
+    const committed = DashboardLayoutSchema.parse(fromGridLayouts(next))
+    // Calling change first would make the autosave owner see an unchanged commit and skip its write.
+    if (onLayoutCommit) onLayoutCommit(committed)
+    else onLayoutChange?.(committed)
+  } })
   // A drag or resize reports its final layout synchronously from its stop
   // handler, so the flag is cleared only after that report has been read.
   const interacting = useRef(false)

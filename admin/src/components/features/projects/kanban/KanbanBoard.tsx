@@ -28,6 +28,7 @@ import { useKanbanDrag, type KanbanMove } from './useKanbanDrag'
 import { kanbanDragContainers, kanbanDropSlot, projectKanbanGroups, type KanbanGroupNode } from './kanban-groups'
 import { useCollapsedEpics } from './useCollapsedEpics'
 import { canMoveToBoardColumn, kanbanTargetColumn } from './managed-board-moves'
+import { useKanbanSiteAgent } from './useKanbanSiteAgent'
 
 // Columns fill the viewport but never shrink below this. The board fits as many
 // columns as will sit at >= MIN_COLUMN_PX (plus the gap between them) into one
@@ -107,6 +108,7 @@ export const KanbanBoard = ({
   const [viewportWidth, setViewportWidth] = useState(0)
   const [page, setPage] = useState(0)
   const viewportRef = useRef<HTMLDivElement | null>(null)
+  const rootRef = useRef<HTMLDivElement | null>(null)
   const epics = useBoardEpics()
   const { collapsed, toggle } = useCollapsedEpics(boardId, filterKey)
 
@@ -242,8 +244,10 @@ export const KanbanBoard = ({
     useSensor(KeyboardSensor, { coordinateGetter: keyboardCoordinates }),
   )
   const drag = useKanbanDrag({
-    tasks: taskById, orderedTasks, containers: items, onMoveTask, onSettled: settleNearestPage, canDrop,
+    tasks: taskById, orderedTasks, containers: items, onMoveTask, onSettled: settleNearestPage, canDrop, disabled: readOnly,
   })
+  useKanbanSiteAgent(rootRef, { readOnly, tasks: taskById, columns: drawnColumns.filter((column) => !column.archived),
+    drop: drag.performDrop })
   const isDraggingCard = Boolean(drag.activeId)
   const detachedDrop = drag.activeId && taskById.get(drag.activeId)?.parentTaskId && drag.intent?.kind === 'edge'
     ? kanbanDropSlot(items, drag.activeId, drag.intent) : null
@@ -295,7 +299,7 @@ export const KanbanBoard = ({
   const countIn = (id: string) => (byColumn[id] ?? []).reduce((count, node) => count + (node.children.length || 1), 0)
 
   return (
-    <div className="flex h-full min-h-0 flex-col">
+    <div className="flex h-full min-h-0 flex-col" ref={rootRef}>
       {drag.error ? <p className="mb-2 text-sm text-[color:var(--danger-text)]" role="alert">{drag.error}</p> : null}
       {drag.intent?.kind === 'group' ? (
         <p className="sr-only" role="status">{t('ticketGrouping.ready')}</p>
