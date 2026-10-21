@@ -743,5 +743,7 @@ The Turbo provider gate passed ten unit tests and failed its required database
 case because no exclusive pgvector database was available; no database coverage
 is claimed. API typecheck reached the changed code without errors there but
 failed in worker context modules because the cached private `@deep/agent` package
-has no generated declarations. These checks do not establish real Twilio cutoff,
+has no generated declarations. The full API Turbo gate stops at that same
+worker build prerequisite; the 46-test result above is the direct package run,
+not a green Turbo gate. These checks do not establish real Twilio cutoff,
 UOA reservation concurrency, paid Ledger egress or invoice reconciliation.
