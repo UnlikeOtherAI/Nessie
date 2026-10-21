@@ -1,4 +1,5 @@
 import type { PageTools } from './page-tools.js'
+import { NATIVE_PAGE_TOOL_PREFIX } from './capability-index.js'
 
 type WebMcpTool = {
   name: string
@@ -18,7 +19,7 @@ export const registerPageWebMcp = async (document: Document, tools: PageTools): 
   const owner = new AbortController()
   try {
     for (const descriptor of tools.descriptors) {
-      await context.registerTool({ ...descriptor,
+      await context.registerTool({ ...descriptor, name: `${NATIVE_PAGE_TOOL_PREFIX}${descriptor.name}`,
         execute: (input, { signal }) => tools.execute(descriptor.name, input,
           AbortSignal.any([owner.signal, signal])),
       }, { signal: owner.signal })
