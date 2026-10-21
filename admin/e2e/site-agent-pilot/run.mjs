@@ -15,7 +15,7 @@ let browser
 let activePage
 const browserErrors = []
 const invoke = (page, name, args = {}) => page.evaluate(async ({ name, args }) => {
-  const tool = window.__siteAgentFixture.tools.get(name)
+  const tool = window.__siteAgentFixture.tools.get(`nessie_site_agent.${name}`)
   if (!tool) throw new Error(`Tool ${name} is not registered`)
   return tool.execute(args, { signal: new AbortController().signal })
 }, { name, args })
@@ -57,7 +57,7 @@ try {
     page.on('console', (message) => { if (message.type() === 'error') browserErrors.push(message.text()) })
     await page.goto(`${ADMIN_URL}/e2e/site-agent-pilot/index.html`)
     await page.getByRole('heading', { name: 'Site agents', exact: true }).waitFor()
-    await page.waitForFunction(() => window.__siteAgentFixture?.tools.size === 7)
+    await page.waitForFunction(() => window.__siteAgentFixture?.tools.size === 8)
     await openChat(page)
     const initial = await inspect(page)
     assert.ok(initial.controls.length > 0, `Chat must still inspect the current page at ${width}px`)
