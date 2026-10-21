@@ -116,11 +116,20 @@ history proof remain required integration checks.
 
 ## Unverified sender refusal
 
-A denied personal-number receipt never reaches a model, owner context or Clients.
-When that number has an active prepaid responder grant, the private dispatcher
+A denied receipt never reaches a model, owner context or Clients.
+When the team or personal number has an active prepaid responder grant, the private dispatcher
 sends one fixed verification-guidance SMS per sender/allocation/UTC day. The
 ordinary reserve, claim, opt-out, readiness and receipt lifecycle still applies;
 there is no unbilled TwiML reply. Missing funding or provider readiness means no
 outbound message. STOP/START/HELP and recovered historical receipts do not send
 this notice. The generic text reveals no owner identity or verification status
 beyond this number's admission policy.
+
+The webhook acknowledges denials with empty TwiML. Its former `<Message>`
+response bypassed prepaid admission; refusal delivery now uses the same durable
+financial path as every other SMS. The receipt's original UOA verified-number
+verdict is retained; delayed owner runs recheck live membership and token epoch,
+but do not yet reissue the API-owned phone-profile service assertion on every
+tool. A removed phone factor without an identity-epoch change therefore needs a
+shared UOA admission recheck before this transport can claim immediate factor
+revocation during an already admitted run.

@@ -19,7 +19,7 @@ export const sendPersonalSmsRefusal = async (prisma: PrismaClient, receiptId: st
     include: { allocation: { include: { endpoint: true } } } })
   const allocation = receipt?.allocation
   if (!receipt || receipt.kind !== 'inbound' || receipt.senderAdmissionStatus !== 'denied'
-    || !allocation?.personalOwnerSub || receipt.personalOwnerSub !== allocation.personalOwnerSub
+    || !allocation || receipt.personalOwnerSub !== allocation.personalOwnerSub
     || allocation.endedAt || allocation.endpoint.status !== 'active'
     || Date.now() - receipt.receivedAt.getTime() > 5 * 60_000) return
   const event = SmsInboundWebhook.parse(receipt.fields)
