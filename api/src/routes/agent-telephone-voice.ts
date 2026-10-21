@@ -1,6 +1,6 @@
 import type { FastifyInstance } from 'fastify'
 import { z } from 'zod'
-import { assertAgentFieldAuthority } from '@nessie/team-admin'
+import { AgentEditAuthorityError, assertAgentFieldAuthority } from '@nessie/team-admin'
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
 import { discoverTelephoneModels } from '../services/voice/telephony/ledger-telephone-models.js'
 import { requireMailMutationRequest } from './connected-mail.js'
@@ -18,6 +18,10 @@ export const registerAgentTelephoneVoiceRoutes = (app: FastifyInstance, deps: Ro
     reply: Parameters<typeof deps.requireActorContext>[1], agentId: string) => {
     const actor = deps.requireActorContext(request, reply)
     if (!actor || !deps.requireUserActor(actor, reply)) return null
+    if (!actor.tenant.teamId) {
+      sendApiError(reply, 403, 'TEAM_REQUIRED', 'Select a team first')
+      return null
+    }
     const agent = await prisma.agent.findFirst({ where: { id: agentId,
       organizationId: actor.tenant.organizationId,
       OR: [{ teamId: actor.tenant.teamId }, { systemManaged: true }],
@@ -33,6 +37,7 @@ export const registerAgentTelephoneVoiceRoutes = (app: FastifyInstance, deps: Ro
   app.get('/api/voice/telephone/models', async (request, reply) => {
     const actor = deps.requireActorContext(request, reply)
     if (!actor || !deps.requireUserActor(actor, reply)) return reply
+    if (!actor.tenant.teamId) return sendApiError(reply, 403, 'TEAM_REQUIRED', 'Select a team first')
     try {
       return createApiResponse(await discoverTelephoneModels({ actorContext: actor,
         ledgerIdentity: deps.ledgerIdentity }))
@@ -88,8 +93,10 @@ export const registerAgentTelephoneVoiceRoutes = (app: FastifyInstance, deps: Ro
       })
       return createApiResponse({ enabled: body.enabled,
         provider: body.provider, model: body.model, voice: body.voice })
-    } catch {
-      return sendApiError(reply, 403, 'VOICE_SETTINGS_FORBIDDEN', 'Telephone voice settings could not be saved')
+    } catch (error) {
+      return error instanceof AgentEditAuthorityError
+        ? sendApiError(reply, 403, 'VOICE_SETTINGS_FORBIDDEN', 'Telephone voice settings could not be saved')
+        : sendApiError(reply, 503, 'VOICE_SETTINGS_UNAVAILABLE', 'Telephone voice settings are unavailable')
     }
   })
 }

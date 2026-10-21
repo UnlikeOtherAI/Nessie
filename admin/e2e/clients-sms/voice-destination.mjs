@@ -56,6 +56,13 @@ export const verifyVoiceDestination = async ({ page, origin, artifacts, control 
     await page.reload()
     await voice.getByText('Alex · client assistant', { exact: true }).waitFor()
     await sms.getByText('Alex · client assistant', { exact: true }).waitFor()
+    await page.getByText('No calls yet.', { exact: true }).waitFor()
+    await page.getByLabel('Number to call').fill('+447700900123')
+    await page.getByRole('button', { name: 'Call', exact: true }).click()
+    await page.getByRole('row').filter({ hasText: '+447700900123' })
+      .getByText('Ringing', { exact: true }).waitFor()
+    await page.screenshot({ path: join(artifacts, `voice-calls-${width}.png`),
+      fullPage: true, animations: 'disabled' })
     await voice.click()
     await Promise.all([page.waitForResponse((response) => response.url().endsWith('/voice-agent')
       && response.status() === 200), voiceMenu.getByRole('menuitem', { name: 'Texts only', exact: true }).click()])
