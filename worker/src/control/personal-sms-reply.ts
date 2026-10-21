@@ -12,6 +12,7 @@ import { personalSmsOwnerRunReply, PERSONAL_SMS_REPLY_LIFETIME_MS } from './pers
 import { personalSmsGuestTurn } from './personal-sms-guest-turn.js'
 import { personalSmsGuestAvailability } from './personal-sms-guest-calendar.js'
 import { requestPersonalSmsBooking } from './personal-sms-booking.js'
+import { sendPersonalSmsRefusal } from './personal-sms-refusal.js'
 
 export const executePersonalSmsReply = async (deps: {
   prisma: PrismaClient; modelClient: Pick<ModelClient, 'chatResult'>; modelProvider: string
@@ -20,6 +21,10 @@ export const executePersonalSmsReply = async (deps: {
   const receipt = await prisma.smsReceipt.findUnique({ where: { id: receiptId }, include: {
     allocation: { include: { endpoint: true } },
   } })
+  if (receipt?.senderAdmissionStatus === 'denied') {
+    await sendPersonalSmsRefusal(prisma, receiptId)
+    return
+  }
   const allocation = receipt?.allocation
   if (!receipt || !allocation || !personalSmsScope(receipt, allocation)) return
   const event = SmsInboundWebhook.parse(receipt.fields)

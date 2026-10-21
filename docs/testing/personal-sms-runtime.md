@@ -113,3 +113,14 @@ No published owner-profile source has been configured for this SMS surface;
 the guest does not receive private system instructions or remembered facts as
 “public information”. Real Google account, owner approval/resumption and rendered
 history proof remain required integration checks.
+
+## Unverified sender refusal
+
+A denied personal-number receipt never reaches a model, owner context or Clients.
+When that number has an active prepaid responder grant, the private dispatcher
+sends one fixed verification-guidance SMS per sender/allocation/UTC day. The
+ordinary reserve, claim, opt-out, readiness and receipt lifecycle still applies;
+there is no unbilled TwiML reply. Missing funding or provider readiness means no
+outbound message. STOP/START/HELP and recovered historical receipts do not send
+this notice. The generic text reveals no owner identity or verification status
+beyond this number's admission policy.
