@@ -9,6 +9,7 @@ import { mkdir, rm } from 'node:fs/promises'
 import { dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { chromium } from 'playwright-core'
+import { assertAdvertisedCoverage } from '../../../packages/site-agent-browser/e2e/capabilities/assert-advertised-coverage.mjs'
 
 import { iCloudProvider } from './providers.mjs'
 import { attachmentSending } from './attachment-sending.mjs'
@@ -22,8 +23,8 @@ import { adminUrl, startAdmin, warmAdmin } from './servers.mjs'
 const here = dirname(fileURLToPath(import.meta.url))
 const reviewOnly = process.argv.includes('--review-only')
 const attachmentsOnly = process.argv.includes('--attachments-only')
-const screenshots = resolve(here, '..', '..', '..', 'e2e', 'screenshots',
-  reviewOnly ? 'connected-mail-review' : 'connected-mail')
+const screenshots = resolve(process.env.CONNECTED_MAIL_SHOTS_DIR
+  || resolve(here, '..', '..', '..', 'e2e', 'screenshots', reviewOnly ? 'connected-mail-review' : 'connected-mail'))
 const chromiumPath = process.env.CHROMIUM_PATH?.trim() || undefined
 
 const assert = (condition, message) => {
@@ -31,6 +32,31 @@ const assert = (condition, message) => {
 }
 
 const shot = (page, name) => page.screenshot({ path: resolve(screenshots, `${name}.png`), fullPage: true })
+const installSiteAgentFixture = async (page) => {
+  await page.addScriptTag({ type: 'module', url: '/e2e/site-agent-clients/bridge.ts' })
+  await page.waitForFunction(() => window.__siteAgentClientsFixture)
+}
+const inspectSiteAgent = (page) => page.evaluate(() => window.__siteAgentClientsFixture.tools.inspect())
+const assertSiteAgentCoverage = async (page, label) => {
+  const snapshot = await inspectSiteAgent(page)
+  return assertAdvertisedCoverage(page, snapshot, label,
+    () => page.evaluate(() => window.__siteAgentClientsFixture.coverageInventory()))
+}
+const siteAgentClick = async (page, name) => {
+  const snapshot = await inspectSiteAgent(page)
+  const control = snapshot.value.controls.find((item) => item.role === 'button' && item.name === name)
+  assert(control?.ref, `No live WebMCP ref for ${name}`)
+  const result = await page.evaluate((ref) => window.__siteAgentClientsFixture.tools.execute('page_click', { ref }), control.ref)
+  assert(result.status === 'dispatched', `WebMCP click failed for ${name}: ${JSON.stringify(result)}`)
+}
+const siteAgentFill = async (page, name, value) => {
+  const snapshot = await inspectSiteAgent(page)
+  const control = snapshot.value.controls.find((item) => item.name === name && item.operations?.includes('fill'))
+  assert(control?.ref, `No live WebMCP fill ref for ${name}`)
+  const result = await page.evaluate(({ ref, value }) => window.__siteAgentClientsFixture.tools.execute('page_fill',
+    { fields: [{ ref, value }] }), { ref: control.ref, value })
+  assert(result.status === 'dispatched', `WebMCP fill failed for ${name}: ${JSON.stringify(result)}`)
+}
 
 const newPage = async (browser, fixture, { height, name, width }) => {
   const context = await browser.newContext({
@@ -105,13 +131,16 @@ const desktopMail = async ({ browser, fixture }) => {
   try {
     await page.goto(`${adminUrl}/mail`)
     await page.getByRole('heading', { name: 'Mailboxes' }).waitFor({ timeout: 60_000 })
+    await installSiteAgentFixture(page)
+    await assertSiteAgentCoverage(page, 'mailbox-account-list')
     const main = page.locator('#admin-shell-main')
     await main.getByText('Alex work').waitFor()
     await shot(page, 'desktop-account-chooser')
 
     // Connect a mailbox asks which kind first, then hands over to that flow.
-    await main.getByRole('button', { name: 'Connect a mailbox' }).click()
+    await siteAgentClick(page, 'Connect a mailbox')
     const chooser = page.getByRole('dialog', { name: 'Connect a mailbox' })
+    await assertSiteAgentCoverage(page, 'mailbox-provider-picker')
     await chooser.getByRole('button', { name: /Gmail/ }).click()
     await page.getByRole('dialog', { name: 'Connect Gmail' }).getByRole('button', { name: 'Grant all permissions' }).waitFor()
     await shot(page, 'desktop-connect-gmail')
@@ -135,6 +164,7 @@ const desktopMail = async ({ browser, fixture }) => {
 
     await main.getByRole('link', { name: /Alex work/ }).click()
     await page.getByRole('listbox', { name: 'Mail conversations' }).waitFor()
+    await assertSiteAgentCoverage(page, 'mailbox-thread-list')
     await page.getByText('Launch checklist').first().waitFor()
     assert(await page.getByText('Select an email to read it.').count() === 1, 'a loaded list did not invite a choice')
     const first = page.locator('#mailbox-thread-thread-1')
@@ -197,10 +227,13 @@ const desktopMail = async ({ browser, fixture }) => {
 
     await page.getByRole('button', { name: 'Reply' }).click()
     await page.getByRole('heading', { name: 'Compose email' }).waitFor()
+    await assertSiteAgentCoverage(page, 'connected-mail-reply-compose')
     const from = page.getByRole('textbox', { name: 'From', exact: true })
     assert(await from.isDisabled(), 'From must be pinned by the account')
     assert(await from.inputValue() === 'alex@example.com', 'From must display the selected account')
-    await fillCompose(page, 'Re: Launch checklist')
+    await siteAgentFill(page, 'To', 'casey@acme.example')
+    await siteAgentFill(page, 'Subject', 'Re: Launch checklist')
+    await siteAgentFill(page, 'Message', 'Thanks — I will take this from here.')
     await page.getByRole('button', { name: 'Send email' }).click()
     await page.getByTestId('connected-mail-sent').waitFor()
     await page.getByText('Your email is queued to send.').waitFor()
