@@ -3,6 +3,7 @@ import { mkdir } from 'node:fs/promises'
 import { homedir } from 'node:os'
 import { join } from 'node:path'
 import { chromium } from 'playwright-core'
+import { assertAdvertisedCoverage } from '../../../packages/site-agent-browser/e2e/capabilities/assert-advertised-coverage.mjs'
 import { createCrmFixture } from './fixtures.mjs'
 import { adminUrl, startAdmin, warmAdmin } from '../connected-mail/servers.mjs'
 
@@ -25,6 +26,7 @@ const sectionNames = async (page) => {
   await page.getByRole('tab').first().or(menu).waitFor()
   if (!(await menu.isVisible())) return page.getByRole('tab').allInnerTexts()
   await menu.click()
+  await assertCoverage(page, 'contact-section-picker')
   const names = await page.locator(`#${await menu.getAttribute('aria-controls')}`).getByRole('option').allInnerTexts()
   await page.keyboard.press('Escape')
   return names
@@ -39,9 +41,18 @@ const openSection = async (page, name) => {
 // The person page (clients-people-list.md §2): the CRM record with the person's
 // emails and numbers, languages, conversations and history beside it.
 const walkPerson = async (page, fixture, provider, width) => {
+  await page.goto(`${adminUrl}/comms/customers?view=people`)
+  await page.getByRole('heading', { name: 'People', exact: true }).waitFor()
+  await assertCoverage(page, `${provider}-${width}-contacts-list`)
+  await webClick(page, 'Add contacts')
+  await page.getByRole('dialog', { name: 'Add contacts', exact: true }).waitFor()
+  await assertCoverage(page, `${provider}-${width}-add-contact-dialog`)
+  await webClick(page, 'Cancel')
+  await page.getByRole('dialog', { name: 'Add contacts', exact: true }).waitFor({ state: 'hidden' })
   const person = `${adminUrl}/comms/customers/${provider}/${fixture.ids.team}/record-1`
   await page.goto(person)
   await page.getByTestId('person-reach').getByText('Not reached yet', { exact: true }).waitFor()
+  await assertCoverage(page, `${provider}-${width}-contact-detail`)
   await page.getByText('No emails or numbers are linked to this person yet.', { exact: true }).waitFor()
   assert.deepEqual((await sectionNames(page)).map((name) => name.trim()), ['Details', 'Affiliations', 'Relationships'],
     'A person nobody has reached showed empty Conversations and History tabs')
@@ -61,6 +72,7 @@ const walkPerson = async (page, fixture, provider, width) => {
   await page.getByRole('button', { name: 'Review', exact: true }).click()
   const review = page.getByRole('dialog', { name: 'Merge contacts', exact: true })
   await review.getByText('Casey M.', { exact: true }).first().waitFor()
+  await assertCoverage(page, `${provider}-${width}-merge-review-dialog`)
   await page.screenshot({ path: join(shots, `${provider}-${width}-person-duplicate-review.png`), fullPage: true })
   await page.keyboard.press('Escape')
   await review.waitFor({ state: 'hidden' })
@@ -84,6 +96,27 @@ const saved = async (page, fixture, before) => {
 }
 /** A screen sliding in stays inert until it lands; what is typed into it before then goes nowhere. */
 const live = (page, locator) => locator.and(page.locator(':not([inert] *)'))
+const inspect = async (page) => page.evaluate(() => window.__siteAgentClientsFixture.tools.inspect())
+const execute = async (page, name, args) => page.evaluate(({ name, args }) =>
+  window.__siteAgentClientsFixture.tools.execute(name, args), { name, args })
+const assertCoverage = async (page, label) => {
+  const snapshot = await inspect(page)
+  const result = await assertAdvertisedCoverage(page, snapshot, label,
+    () => page.evaluate(() => window.__siteAgentClientsFixture.coverageInventory()))
+  return { snapshot, result }
+}
+const webClick = async (page, name) => {
+  const { snapshot } = await assertCoverage(page, `before click ${name}`)
+  const control = snapshot.value.controls.find((item) => item.role === 'button' && item.name === name)
+  assert.ok(control, `No fresh WebMCP button ref for ${name}`)
+  assert.equal((await execute(page, 'page_click', { ref: control.ref })).status, 'dispatched', name)
+}
+const webFill = async (page, name, value) => {
+  const { snapshot } = await assertCoverage(page, `before fill ${name}`)
+  const control = snapshot.value.controls.find((item) => item.name === name && item.operations?.includes('fill'))
+  assert.ok(control, `No fresh WebMCP fill ref for ${name}`)
+  assert.equal((await execute(page, 'page_fill', { fields: [{ ref: control.ref, value }] })).status, 'dispatched', name)
+}
 const more = async (page) => {
   const fold = page.getByText(/^More fields/)
   if (!(await fold.evaluate((summary) => summary.parentElement.open))) await fold.click()
@@ -93,13 +126,17 @@ const walk = async (browser, provider, width) => {
   const { context, page, errors } = await contextFor(browser, fixture, width)
   try {
     await page.goto(`${adminUrl}/comms/businesses`, { waitUntil: 'domcontentloaded' })
+    await page.addScriptTag({ type: 'module', url: '/e2e/site-agent-clients/bridge.ts' })
+    await page.waitForFunction(() => window.__siteAgentClientsFixture)
     await page.getByRole('heading', { name: 'Businesses', exact: true }).waitFor()
+    await assertCoverage(page, `${provider}-${width}-business-list`)
     await page.getByRole('link', { name: /^Harbour Workshop/ }).click()
     await page.getByRole('heading', { name: 'Harbour Workshop', exact: true }).waitFor()
+    await assertCoverage(page, `${provider}-${width}-business-detail`)
     assert.equal(await page.getByRole('button', { name: 'Save', exact: true }).count(), 0, 'The record form kept a Save button')
     const turnover = live(page, page.getByLabel('Turnover', { exact: true }))
     let before = fixture.calls.length
-    await turnover.fill('125.5')
+    await webFill(page, 'Turnover', '125.5')
     await turnover.press('Enter')
     await saved(page, fixture, before)
     assert.equal(fixture.calls.at(-1).method, 'PATCH')
@@ -201,7 +238,7 @@ const walk = async (browser, provider, width) => {
     await page.goto(`${adminUrl}/comms/customers/${provider}/${fixture.ids.team}/record-1`)
     await page.getByRole('heading', { name: 'Casey Morgan', exact: true }).waitFor()
     before = fixture.calls.length
-    await page.getByLabel('Loyalty', { exact: true }).fill('7')
+    await webFill(page, 'Loyalty', '7')
     await page.getByLabel('Loyalty', { exact: true }).press('Enter')
     await saved(page, fixture, before)
     assert.equal(fixture.records.contacts.values.loyalty, 7)
@@ -244,13 +281,16 @@ const walk = async (browser, provider, width) => {
     await page.goto(`${adminUrl}/comms/customers/${provider}/${fixture.ids.team}/record-1`)
     await page.getByRole('heading', { name: 'Casey Morgan', exact: true }).waitFor()
     await page.goto(`${adminUrl}/comms/businesses`)
-    await page.getByRole('button', { name: 'Add business', exact: true }).click()
+    await webClick(page, 'Add business')
     dialog = page.getByRole('dialog', { name: 'Add business', exact: true })
+    await assertCoverage(page, `${provider}-${width}-new-business-dialog`)
     assert.equal(await dialog.getByRole('combobox', { name: /Team/ }).count(), 0, 'Global creation had a redundant team selector')
-    await dialog.getByLabel(/^Name\s*\*?$/).fill('New Workshop')
-    await dialog.getByRole('button', { name: 'Create business', exact: true }).click()
+    await webFill(page, 'Name', 'New Workshop')
+    await webClick(page, 'Create business')
     await page.waitForURL('**/created-business')
     await page.getByRole('heading', { name: 'New Workshop', exact: true }).waitFor()
+    assert.equal(new URL(page.url()).pathname.endsWith('/created-business'), true,
+      'The regular create callback opened the created fixture record')
     if (provider === 'hubspot' && width === 1280) {
       await page.goto(`${adminUrl}/comms/businesses`)
       await page.getByRole('button', { name: 'Add business', exact: true }).click()
