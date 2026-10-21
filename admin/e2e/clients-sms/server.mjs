@@ -11,6 +11,10 @@ export const startSmsMockServer = async ({ port, publicOrigin }) => {
   let clients = createClientsFixture(sms)
   const sessions = new Map()
   const initialSession = { teamId, role: 'owner', superAdmin: false }
+  let telephoneReview = false
+  let telephoneSenderReady = false
+  let telephone = null
+  const telephoneCalls = []
   const server = http.createServer(async (req, res) => {
     const url = new URL(req.url, 'http://localhost')
     const path = url.pathname
@@ -49,6 +53,8 @@ export const startSmsMockServer = async ({ port, publicOrigin }) => {
         }
         if (body.reset) {
           sms.reset(body.scenario); clients = createClientsFixture(sms)
+          telephoneReview = false; telephoneSenderReady = false; telephone = null
+          telephoneCalls.length = 0
           Object.assign(initialSession, { teamId, role: 'owner', superAdmin: false })
           for (const value of sessions.values()) Object.assign(value, initialSession)
         }
@@ -70,7 +76,9 @@ export const startSmsMockServer = async ({ port, publicOrigin }) => {
         }
         if (body.role) initialSession.role = body.role
         if (body.teamId) initialSession.teamId = body.teamId
-        return json({ calls: sms.calls })
+        if (typeof body.telephoneReview === 'boolean') telephoneReview = body.telephoneReview
+        if (typeof body.telephoneSenderReady === 'boolean') telephoneSenderReady = body.telephoneSenderReady
+        return json({ calls: sms.calls, telephoneCalls })
       }
       const request = { url: () => 'http://localhost' + req.url, method: () => req.method,
         postData: () => raw || null, postDataJSON: () => body, headers: () => req.headers }
@@ -85,6 +93,7 @@ export const startSmsMockServer = async ({ port, publicOrigin }) => {
         me.context.teamId = session.teamId
         me.user.roleIds = [session.role]
         me.user.superAdmin = session.superAdmin
+        if (telephoneReview) me.auth = { ...me.auth, providerId: 'uoa', providerType: 'uoa' }
         return me
       }
       if (path === '/api/auth/refresh' || path === '/api/auth/switch-context') {
@@ -98,6 +107,37 @@ export const startSmsMockServer = async ({ port, publicOrigin }) => {
         return json({ token, me: await getMe() })
       }
       if (path === '/api/auth/me') return json(await getMe())
+      if (telephoneReview && path.startsWith('/api/voice/telephone/profile')) {
+        telephoneCalls.push({ path, method: req.method, body })
+        const profile = () => ({ phone: telephone })
+        if (path === '/api/voice/telephone/profile' && req.method === 'GET') {
+          return json({ ...profile(), canVerify: telephoneSenderReady })
+        }
+        if (path === '/api/voice/telephone/profile' && req.method === 'POST') {
+          telephone = { number: telephone?.number ?? null, pendingNumber: body.number,
+            verifiedAt: telephone?.verifiedAt ?? null, visibility: telephone?.visibility ?? 'private' }
+          return json(profile())
+        }
+        if (path.endsWith('/start') && req.method === 'POST' && telephoneSenderReady
+          && body.number === (telephone?.pendingNumber ?? telephone?.number)) {
+          return json({ challengeId: 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', expiresAt: '2036-10-21T12:00:00.000Z' })
+        }
+        if (path.endsWith('/verify') && req.method === 'POST' && body.code === '123456'
+          && telephone?.pendingNumber) {
+          telephone = { number: telephone.pendingNumber, pendingNumber: null,
+            verifiedAt: '2026-10-21T12:00:00.000Z', visibility: 'private' }
+          return json(profile())
+        }
+        if (path.endsWith('/visibility') && req.method === 'POST' && telephone?.verifiedAt) {
+          telephone = { ...telephone, visibility: body.visibility }
+          return json(profile())
+        }
+        if (path === '/api/voice/telephone/profile' && req.method === 'DELETE') {
+          telephone = null
+          return json(profile())
+        }
+        throw Object.assign(new Error('Telephone action unavailable.'), { status: 409 })
+      }
       if (path.startsWith('/api/sms/endpoints/') && path.endsWith('/inbox-access') && req.method === 'POST') {
         return json({ id: sms.state.numbers[0].id })
       }

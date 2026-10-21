@@ -53,7 +53,10 @@ organisation-wide roster does not include this field. UOA decides disclosure
 on each roster read; Nessie keeps no colleague telephone profile copy.
 The focused server gates are `test:telephone` on API and
 `test:voice-provider` on team-admin, run through Turbo with `DATABASE_URL`
-exported; browser verification of the profile and People views remains separate.
+exported. The personal profile's mock browser journey is
+`pnpm --filter @nessie/admin test:e2e:telephone-profile` against
+`pnpm --filter @nessie/admin dev:sms-review`; the People view and live UOA
+profile relay require separate verification.
 An internal outbound intent claim now requires a reservation reference,
 verified model snapshot, live team voice binding and matching provider account;
 its idempotency key and reservation are unique before any Twilio effect. No
