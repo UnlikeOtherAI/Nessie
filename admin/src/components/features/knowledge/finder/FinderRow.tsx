@@ -157,9 +157,12 @@ export const finderClickOpens = (
     shiftKey: boolean
   },
   gesture: FinderOpenGesture = 'single',
+  touch = false,
 ): boolean => {
   if (event.metaKey || event.ctrlKey || event.shiftKey) return false
-  return gesture === 'double' ? event.detail === 2 : event.detail <= 1
+  // Touch browsers can carry the click count across different rows tapped in
+  // quick succession. Each tap on a new file still has to open that file.
+  return gesture === 'double' ? event.detail === 2 : touch || event.detail <= 1
 }
 
 const glyph = (icon: LucideIcon, tone: string, title?: string) => (
@@ -332,7 +335,7 @@ export const FinderRow = ({
         // Every click selects; which click *opens* is the row's gesture. What
         // a click must never do is open while a selection is being extended,
         // or open the same thing twice within one double-click.
-        if (onOpen && finderClickOpens(event, opensOn)) onOpen()
+        if (onOpen && finderClickOpens(event, opensOn, navigator.maxTouchPoints > 0)) onOpen()
       }}
       onContextMenu={onContextMenu}
       onKeyDown={onKeyDown}
