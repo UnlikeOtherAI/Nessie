@@ -29,8 +29,10 @@ const input = (properties: Record<string, unknown>, required: string[]) => ({
   type: 'object', properties, required, additionalProperties: false,
 })
 export const PAGE_TOOL_DESCRIPTORS: PageToolDescriptor[] = [
-  { name: 'page_inspect', description: 'Read the current rendered page and its live control references.',
-    inputSchema: input({ limit: { type: 'integer', minimum: 1, maximum: 200 } }, []) },
+  { name: 'page_inspect', description: 'Read the page and live refs. Native selects expose 20 options; use the new select ref and optionsPage.nextOffset to read more.',
+    inputSchema: { ...input({ limit: { type: 'integer', minimum: 1, maximum: 200 }, selectRef: string,
+      optionOffset: { type: 'integer', minimum: 0, maximum: 20000 } }, []),
+    dependentRequired: { optionOffset: ['selectRef'] } } },
   { name: 'page_click', description: 'Press a visible control from the latest page inspection. Reinspect after pressing.',
     inputSchema: input({ ref: string }, ['ref']) },
   { name: 'page_fill', description: 'Fill one visible text field from the latest inspection. Passwords are unavailable.',
@@ -91,10 +93,11 @@ export const createPageTools = (options: PageToolOptions) => {
   }
   options.document.addEventListener('scroll', scrolled, true)
 
-  const inspect = async (signal?: AbortSignal, limit = 200): Promise<SiteAgentResult> => {
+  const inspect = async (signal?: AbortSignal, limit = 200,
+    selection?: { element: HTMLSelectElement; offset: number }): Promise<SiteAgentResult> => {
     if (options.available && !options.available()) return { status: 'unsupported', error: 'page_unavailable' }
     const epoch = options.epoch()
-    const snapshot = await observer.inspect(limit, signal)
+    const snapshot = await observer.inspect(limit, signal, selection)
     const capabilities = await index.inspect(snapshot.controls, PAGE_TOOL_DESCRIPTORS, !snapshot.truncated)
     if (epoch !== options.epoch()) return failed('stale_page')
     return { status: 'observed', value: { ...snapshot, ...capabilities, epoch } }
@@ -104,9 +107,17 @@ export const createPageTools = (options: PageToolOptions) => {
     if (options.available && !options.available()) return { status: 'unsupported', error: 'page_unavailable' }
     if (!isRecord(args) || !PAGE_TOOL_NAMES.some((item) => item === name)) return failed('invalid_tool')
     if (signal?.aborted) return failed('cancelled')
-    if (name === 'page_inspect') return keysAre(args, ['limit']) && (args.limit === undefined
-      || (Number.isInteger(args.limit) && Number(args.limit) >= 1 && Number(args.limit) <= 200))
-      ? inspect(signal, args.limit === undefined ? 200 : Number(args.limit)) : failed('invalid_arguments')
+    if (name === 'page_inspect') {
+      if (!keysAre(args, ['limit', 'selectRef', 'optionOffset']) || (args.limit !== undefined
+        && (!Number.isInteger(args.limit) || Number(args.limit) < 1 || Number(args.limit) > 200))
+        || (args.selectRef !== undefined && !validRef(args.selectRef))
+        || (args.optionOffset !== undefined && (args.selectRef === undefined || !Number.isInteger(args.optionOffset)
+          || Number(args.optionOffset) < 0 || Number(args.optionOffset) > 20000))) return failed('invalid_arguments')
+      const selected = validRef(args.selectRef) ? observer.resolve(args.selectRef) : undefined
+      if (args.selectRef !== undefined && !(selected instanceof HTMLSelectElement)) return failed('stale_target')
+      return inspect(signal, args.limit === undefined ? 200 : Number(args.limit),
+        selected instanceof HTMLSelectElement ? { element: selected, offset: Number(args.optionOffset) || 0 } : undefined)
+    }
     const epoch = options.epoch()
     if (name === 'page_tool_execute') {
       if (!keysAre(args, ['ref', 'capabilityFingerprint', 'arguments']) || !validRef(args.ref)
@@ -186,18 +197,25 @@ export const createPageTools = (options: PageToolOptions) => {
       return { status: 'dispatched' }
     }
     if (name === 'page_select') {
-      if (!(target instanceof HTMLSelectElement) || !isSiteAgentVisible(target) || target.disabled
-        || ![...target.options].some((option) => option.value === args.value && !option.disabled
-          && !isSiteAgentPrivate(option))) return failed('unsupported_option')
+      if (!(target instanceof HTMLSelectElement) || !isSiteAgentVisible(target) || target.disabled) {
+        return failed('unsupported_option')
+      }
+      const choice = [...target.options].findIndex((option) => option.value === args.value && !option.disabled
+        && !option.closest('optgroup[disabled]') && !isSiteAgentPrivate(option))
+      if (choice < 0) return failed('unsupported_option')
       const failure = prepareSiteAgentTarget(target, options.document)
       if (failure) return failed(failure)
-      const setter = Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, 'value')?.set
+      const setter = Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, 'selectedIndex')?.set
       if (!setter) return failed('unsupported_option')
-      setter.call(target, args.value as string)
+      target.focus({ preventScroll: true })
+      setter.call(target, choice)
       target.dispatchEvent(new Event('input', { bubbles: true }))
       target.dispatchEvent(new Event('change', { bubbles: true }))
+      target.blur()
+      await Promise.resolve()
       observer.invalidate()
-      return { status: 'dispatched' }
+      return target.selectedIndex === choice ? { status: 'dispatched' }
+        : { status: 'outcome_unknown', error: 'value_reverted' }
     }
     // The low-level driver accepts only this just-inspected reference. It checks visibility and occlusion again.
     if (!validRef(args.ref)) return failed('invalid_arguments')

@@ -57,8 +57,10 @@ export const readEmbedAction = (
 ): { name: PageToolName; args: Record<string, unknown> } | null => {
   if (!PAGE_TOOL_NAMES.some((item) => item === name) || !isRecord(args)) return null
   let valid = false
-  if (name === 'page_inspect') valid = keys(args, ['limit'])
+  if (name === 'page_inspect') valid = keys(args, ['limit', 'selectRef', 'optionOffset'])
     && (args.limit === undefined || integer(args.limit, 1, 200))
+    && (args.selectRef === undefined || ref(args.selectRef))
+    && (args.optionOffset === undefined || (ref(args.selectRef) && integer(args.optionOffset, 0, 20000)))
   if (name === 'page_click') valid = keys(args, ['ref']) && ref(args.ref)
   if (name === 'page_fill') valid = keys(args, ['fields']) && Array.isArray(args.fields)
     && args.fields.length >= 1 && args.fields.length <= 10 && args.fields.every((field) => isRecord(field)

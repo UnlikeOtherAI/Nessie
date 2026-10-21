@@ -80,7 +80,27 @@ try {
     assert.equal(await page.locator('[aria-label="Description"]').innerText(), '**Edited draft**')
     const selected = await inspect()
     assert.equal((await execute('page_select', { ref: selected.value.controls.find(({ name }) => name === 'Queue').ref, value: 'later' })).status, 'dispatched')
-    assert.equal(await page.locator('select').inputValue(), 'later')
+    assert.equal(await page.locator('select').first().inputValue(), 'later')
+    let optionSnapshot = await inspect()
+    let longSelect = optionSnapshot.value.controls.find(({ name }) => name === 'Long selector')
+    assert.deepEqual(longSelect.optionsPage, { offset: 0, total: 46, nextOffset: 20, truncated: true })
+    const selectFingerprint = optionSnapshot.value.capabilityFingerprint
+    for (const offset of [20, 40]) {
+      const previousRef = longSelect.ref
+      optionSnapshot = await execute('page_inspect', { selectRef: previousRef, optionOffset: offset })
+      assert.equal(optionSnapshot.status, 'observed')
+      assert.equal(optionSnapshot.value.capabilityFingerprint, selectFingerprint)
+      longSelect = optionSnapshot.value.controls.find(({ name }) => name === 'Long selector')
+      assert.notEqual(longSelect.ref, previousRef)
+      assert.equal(longSelect.optionsPage.offset, offset)
+      assert.ok(!JSON.stringify(optionSnapshot).includes('HIDDEN_OPTION_SENTINEL'))
+      assert.ok(!JSON.stringify(optionSnapshot).includes('PRIVATE_OPTION_SENTINEL'))
+    }
+    assert.ok(longSelect.options.some(({ name }) => name === 'Choice 44'))
+    assert.equal(longSelect.options.find(({ value }) => value === 'disabled-choice').disabled, true)
+    assert.equal((await execute('page_select', { ref: longSelect.ref, value: 'disabled-choice' })).status, 'failed')
+    assert.equal((await execute('page_select', { ref: longSelect.ref, value: 'choice-44' })).status, 'dispatched')
+    assert.equal(await page.locator('#long-select').inputValue(), 'choice-44')
     await click('Enabled'); assert.equal(await page.locator('[role="switch"]').getAttribute('aria-checked'), 'true')
     await click('Details tab'); assert.equal(await page.locator('main').getAttribute('data-tab'), 'details')
     await click('Actions'); await click('Archive draft')
@@ -161,7 +181,7 @@ try {
     receipts.push({ width, nativeAvailable: await page.evaluate(() => window.capabilitiesFixture.nativeAvailable),
       listDetailEditList: true, inputTypes: 8, richDraftPrivate: true, nativeSchemaChange: true, staleExecutionRefused: true,
       semanticNativePublication: true, repeatedScopes: true, assistantLeaseRetained: true, businessMutationRefused: true,
-      longListFooterReachedByPageScroll: true, errors })
+      longListFooterReachedByPageScroll: true, nativeSelectOptionPaging: true, errors })
     await page.evaluate(() => window.capabilitiesFixture.dispose())
     assert.deepEqual(errors, [])
     await page.close()
