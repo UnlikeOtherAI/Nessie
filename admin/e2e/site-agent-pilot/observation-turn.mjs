@@ -18,7 +18,14 @@ export const inspectionFillAnswers = ({ target, value, reply, beforeFill, expect
   },
   (input) => {
     assert.equal(input.result?.name, 'page_fill')
-    assert.equal(input.result.status, expectedStatus)
+    const outcomeSummary = {
+      status: input.result.status,
+      error: input.result.error,
+      outcomes: Array.isArray(input.result.value)
+        ? input.result.value.slice(0, 10).map(({ status, error }) => ({ status, error }))
+        : undefined,
+    }
+    assert.equal(input.result.status, expectedStatus, JSON.stringify(outcomeSummary))
     if (expectedStatus === 'failed') assert.equal(input.result.error, 'stale_target')
     return { reply }
   },

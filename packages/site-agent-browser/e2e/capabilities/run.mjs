@@ -93,6 +93,17 @@ try {
       document.querySelector('#unmarked-record-label').textContent = 'Unmarked record one'
     })
     contextSnapshot = await inspect()
+    unmarkedAction = contextSnapshot.value.controls.find(({ name }) => name === 'Delete unmarked record')
+    assert.ok(unmarkedAction, 'The unmarked record action has a fresh ref before focusing')
+    await page.evaluate(() => window.capabilitiesFixture.replaceUnmarkedLabelOnFocus())
+    assert.deepEqual(await execute('page_click', { ref: unmarkedAction.ref }),
+      { status: 'failed', error: 'stale_target' },
+      'A synchronous focus handler that replaces unmarked record context retires its click before dispatch')
+    assert.equal(await page.evaluate(() => window.capabilitiesFixture.getFocusReplacementClicks()), 0,
+      'The reused record action does not dispatch after its focus handler changes context')
+    assert.equal(await page.locator('#unmarked-record-label').textContent(), 'Unmarked record two')
+    await page.evaluate(() => { document.querySelector('#unmarked-record-label').textContent = 'Unmarked record one' })
+    contextSnapshot = await inspect()
     let rowAction = contextSnapshot.value.controls.find(({ name }) => name === 'Delete record')
     assert.ok(rowAction, 'The record action is indexed inside its row context')
     await page.evaluate(() => {
