@@ -111,7 +111,7 @@ const waitForNativeTools = async () => {
   fail('NATIVE_PAGE_TOOL_MISSING')
 }
 
-const inventorySignature = (inventory) => JSON.stringify({ controls: inventory.controls,
+const inventorySignature = (inventory) => JSON.stringify({ rootStatus: inventory.rootStatus, controls: inventory.controls,
   unnamed: inventory.unnamed, disabled: inventory.disabled, scrollables: inventory.scrollables.map(({ top, max }) => [top, max]),
   rootRole: inventory.rootRole })
 

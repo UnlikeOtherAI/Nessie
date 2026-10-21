@@ -53,7 +53,10 @@ observer's visible text-node naming boundaries, including visible
 `aria-labelledby` and native input labels; it does not use `innerText` or
 `title` as fallback names. A browser fixture runs the serialized inventory
 callback against accessible labels, hidden text, icon-only controls and custom
-roles. A before/after DOM inventory must remain stable around native inspection;
+roles. It independently identifies the foreground overlay with browser
+`elementsFromPoint` hit testing, including both native modal open orders and
+nested stacking contexts. An unresolved or ambiguous root remains partial. A
+before/after DOM inventory must remain stable around native inspection;
 a second attempt is made after a brief wait, then an
 unstable observation remains partial. Unnamed controls, missing or duplicate
 refs, missing operations, covered-page controls advertised through an overlay,
