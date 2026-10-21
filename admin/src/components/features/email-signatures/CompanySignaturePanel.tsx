@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { useSignatureOverview, useSignatureValues, useUpdateSignatureTemplate } from '../../../facades/email-signature/hooks'
+import { formErrorMessage } from '../../../facades/forms/form-errors'
 import { useAuthSession } from '../../../providers/AuthSessionProvider'
 import { FormError } from '../../shared/FormActions'
 import { QueryState } from '../../shared/QueryState'
@@ -24,6 +25,7 @@ export const CompanySignaturePanel = () => {
   const overview = useSignatureOverview()
   const save = useUpdateSignatureTemplate()
   const [draft, setDraft] = useState<string | null>(null)
+  const [saveError, setSaveError] = useState<string | null>(null)
   const myId = me?.user.id ?? null
   const myValues = useSignatureValues(myId)
 
@@ -51,12 +53,18 @@ export const CompanySignaturePanel = () => {
                     onChange={setDraft}
                     value={value}
                   />
-                  <FormError>{save.isError ? t('panel.saveError') : null}</FormError>
+                  <FormError>{saveError}</FormError>
                   <div className="flex items-center gap-3">
                     <button
                       className="admin-button admin-button-primary"
                       disabled={!dirty || !loaded.canManage || save.isPending}
-                      onClick={() => save.mutate(value, { onSuccess: () => setDraft(null) })}
+                      onClick={() => {
+                        setSaveError(null)
+                        save.mutate(value, {
+                          onError: (cause) => setSaveError(formErrorMessage(cause, t('panel.saveError'))),
+                          onSuccess: () => setDraft(null),
+                        })
+                      }}
                       type="button"
                     >
                       {save.isPending ? t('panel.saving') : t('panel.save')}

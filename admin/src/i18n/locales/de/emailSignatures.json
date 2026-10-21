@@ -43,7 +43,8 @@
     "removeTitle": "„{{label}}“ entfernen?",
     "removeBody": "E-Mails zeigen diese Zeile nicht mehr, {{key}} funktioniert in der Vorlage nicht mehr, und die gespeicherten Antworten aller Personen werden gelöscht.",
     "removeConfirm": "Feld entfernen",
-    "removeCancel": "Abbrechen"
+    "removeCancel": "Abbrechen",
+    "actionError": "Die Änderung konnte nicht gespeichert werden. Versuchen Sie es erneut."
   },
   "details": {
     "noFields": "Die Firmensignatur hat noch keine Felder zum Ausfüllen.",
@@ -77,7 +78,8 @@
     "previewTitle": "So unterschreiben die Antworten",
     "previewAgent": "Antwort eines Agenten",
     "previewPerson": "Mit den Angaben von {{name}}",
-    "agentFallbackName": "Der Agent"
+    "agentFallbackName": "Der Agent",
+    "saveError": "Die Signatureinstellungen konnten nicht gespeichert werden. Versuchen Sie es erneut."
   },
   "mine": {
     "title": "Ihre Angaben für die Signatur",

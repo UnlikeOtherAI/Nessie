@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import type { SignatureField } from '@nessie/schemas'
 
 import { useSignatureValues, useUpdateSignatureValues } from '../../../facades/email-signature/hooks'
+import { formErrorMessage } from '../../../facades/forms/form-errors'
 import { FieldLabel } from '../../primitives/FieldLabel'
 import { FormError } from '../../shared/FormActions'
 import { QueryState } from '../../shared/QueryState'
@@ -24,6 +25,7 @@ export const SignatureDetailsForm = ({
   const values = useSignatureValues(userId)
   const save = useUpdateSignatureValues(userId)
   const [draft, setDraft] = useState<Record<string, string> | null>(null)
+  const [saveError, setSaveError] = useState<string | null>(null)
 
   // Re-seed the draft when another person's values arrive.
   useEffect(() => {
@@ -51,7 +53,11 @@ export const SignatureDetailsForm = ({
                 const value = (current[field.key] ?? '').trim()
                 if (value) next[field.key] = value
               }
-              save.mutate(next, { onSuccess: () => setDraft(null) })
+              setSaveError(null)
+              save.mutate(next, {
+                onError: (cause) => setSaveError(formErrorMessage(cause, t('details.saveError'))),
+                onSuccess: () => setDraft(null),
+              })
             }}
           >
             <div className="grid gap-3 sm:grid-cols-2">
@@ -68,7 +74,7 @@ export const SignatureDetailsForm = ({
                 </div>
               ))}
             </div>
-            <FormError>{save.isError ? t('details.saveError') : null}</FormError>
+            <FormError>{saveError}</FormError>
             <div className="flex items-center gap-3">
               <button
                 className="admin-button admin-button-primary admin-button-compact"
