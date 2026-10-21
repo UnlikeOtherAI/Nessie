@@ -41,7 +41,7 @@ export type ContextMenuTrigger = {
   triggerProps: HTMLAttributes<HTMLElement>
 }
 
-type PendingPress = { timer: number; x: number; y: number }
+type PendingPress = { timer: number; x: number; y: number; ready: boolean }
 
 // `event.target` is the row the person actually acted on; `currentTarget` is
 // whatever element the handler was spread on, which for a column-level handler
@@ -81,6 +81,9 @@ export const useContextMenu = (): ContextMenuTrigger => {
     // A row's menu must not also open the column background's: two hosts on
     // one surface are the normal shape, and React events bubble.
     event.stopPropagation()
+    // Touch engines may emit a native contextmenu during the held press. Let
+    // pointerup finish that gesture before mounting a sheet above its click.
+    if (press.current || swallowClick.current) return
     setAnchor({ kind: 'point', x: event.clientX, y: event.clientY })
   }, [])
 
@@ -113,11 +116,9 @@ export const useContextMenu = (): ContextMenuTrigger => {
         cancelPress()
         const { clientX: x, clientY: y } = event
         const timer = window.setTimeout(() => {
-          press.current = null
-          swallowClick.current = true
-          setAnchor({ kind: 'point', x, y })
+          if (press.current) press.current.ready = true
         }, LONG_PRESS_MS)
-        press.current = { timer, x, y }
+        press.current = { timer, x, y, ready: false }
       },
       onPointerMove: (event) => {
         const pending = press.current
@@ -127,7 +128,15 @@ export const useContextMenu = (): ContextMenuTrigger => {
         const moved = Math.hypot(event.clientX - pending.x, event.clientY - pending.y)
         if (moved > LONG_PRESS_SLOP_PX) cancelPress()
       },
-      onPointerUp: cancelPress,
+      onPointerUp: () => {
+        const held = press.current
+        cancelPress()
+        if (!held?.ready) return
+        swallowClick.current = true
+        // The release's synthetic click is still queued. Mounting the sheet
+        // synchronously would put its scrim under that click and close it.
+        window.setTimeout(() => setAnchor({ kind: 'point', x: held.x, y: held.y }), 0)
+      },
     }),
     [cancelPress, openAt, openFor],
   )

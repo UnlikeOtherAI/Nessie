@@ -463,6 +463,9 @@ test('on a single-column layout a long press opens the bottom sheet', async () =
   await harness.pointer('pointerdown', { clientX: 40, clientY: 400, pointerType: 'touch' })
   assert.ok(harness.menu() === null, 'a press is not yet a long press')
   await harness.flush(LONG_PRESS_MS + 80)
+  assert.ok(harness.menu() === null, 'the menu waits for the finger to lift')
+  await harness.pointer('pointerup', { clientX: 40, clientY: 400, pointerType: 'touch' })
+  await harness.flush(1)
   const menu = harness.menu()
   assert.ok(menu, 'the long press opened the menu')
   assert.equal(
