@@ -557,3 +557,39 @@ test('a project’s documents say when they load, fail, or there are none', () =
   failedSpaces.onRetry()
   assert.deepEqual(calls, [['retryPages'], ['retrySpaces']])
 })
+
+test('with the Finder’s menus a tree row carries the one menu behind a "⋯" and the gestures', () => {
+  // Jakub, 2026-10-21: "nejde mazat složky v tree view (nefunguje right
+  // click)". The tree drew its rows with no menu at all, so nothing could be
+  // deleted from it; a phone, which has no right-click, had no way in either.
+  // The fix is one menu in three places: the row's "⋯", its right-click /
+  // Shift+F10 / long press (the gesture set), and the column rows it already
+  // had — never a second list of items.
+  const pressed: string[] = []
+  const gestures = { onContextMenu: () => pressed.push('context') }
+  const menus: NonNullable<DocumentsTreeInput['menus']> = {
+    rowMenuButton: (row) => ({
+      label: 'Actions',
+      onPress: () => pressed.push(`button:${'kind' in row && row.kind === 'root' ? row.row.id : (row as KnowledgePageRecord).id}`),
+    }),
+    rowProps: () => ({ gestures }),
+  }
+  const mine = named(group(build({ menus }), 'top'), 'space:mine')
+  const contracts = named(rowsOf(listed(mine.children)), 'page:contracts')
+
+  assert.equal(contracts.gestures, gestures)
+  assert.ok(contracts.menu && 'onOpen' in contracts.menu, 'the "⋯" hands its button to the Finder’s menu')
+  assert.equal(contracts.menu.label, 'Actions for contracts')
+  contracts.menu.onOpen(null as unknown as HTMLElement)
+  assert.deepEqual(pressed, ['button:contracts'])
+
+  // The space row gets its own: Get Info, Sharing, New folder in it.
+  assert.ok(mine.menu && 'onOpen' in mine.menu)
+  mine.menu.onOpen(null as unknown as HTMLElement)
+  assert.deepEqual(pressed, ['button:contracts', 'button:space:mine'])
+
+  // Without menus (a project's Docs row in the Projects menu) the row has none.
+  const bare = named(rowsOf(listed(named(group(build(), 'top'), 'space:mine').children)), 'page:contracts')
+  assert.equal(bare.menu, undefined)
+  assert.equal(bare.gestures, undefined)
+})

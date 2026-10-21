@@ -278,6 +278,7 @@
   "couldNotStartIndexing": "Indexování se nepodařilo spustit",
   "couldNotRenameThat": "Tuto položku se nepodařilo přejmenovat",
   "actions": "Akce",
+  "rowActions": "Akce pro {{name}}",
   "couldNotDeleteThat": "Tuto položku se nepodařilo smazat",
   "selectDocumentHint": "Vyberte dokument ze stromu a přečtěte si ho zde.",
   "moveHere": "Přesunout sem",

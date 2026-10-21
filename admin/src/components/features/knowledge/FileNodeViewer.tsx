@@ -185,6 +185,14 @@ export const FileNodeViewer = ({
       title={page.title}
     >
       <>
+        {/* A PDF is read, not glanced at: it takes the whole pane rather than
+            a 70vh box inside a scrolling page, so on a phone the document is
+            the screen and on a desktop it is the window's height. */}
+        {previewKind === 'pdf' && previewUrl && version?.attachmentId ? (
+          <div className="flex h-full min-h-0 flex-col px-[var(--page-gutter)] pb-2 pt-2">
+            <PdfPreview title={page.title} url={previewUrl} />
+          </div>
+        ) : (
         <div className="mx-auto my-8 w-full max-w-4xl px-4">
         {version ? (
           <p className="mb-4 text-xs text-[color:var(--tx3)]">{t('versionNumber', { number: version.versionNumber })}</p>
@@ -199,10 +207,6 @@ export const FileNodeViewer = ({
               className="mx-auto max-h-[70vh] rounded-lg border border-[color:var(--sep)] object-contain"
               src={previewUrl}
             />
-          ) : previewKind === 'pdf' && previewUrl ? (
-            <div className="h-[70vh] w-full">
-              <PdfPreview title={page.title} url={previewUrl} />
-            </div>
           ) : previewKind === 'video' && previewUrl ? (
             <video
               className="mx-auto max-h-[70vh] w-full rounded-lg border border-[color:var(--sep)] bg-[var(--scrim-strong)]"
@@ -278,6 +282,7 @@ export const FileNodeViewer = ({
         </div>
 
         </div>
+        )}
         <div className="mx-auto w-full max-w-4xl px-4">
         <AttachmentsDrawer
           canWrite={canWrite}

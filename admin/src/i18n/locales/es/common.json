@@ -157,7 +157,9 @@
     "retry": "Reintentar vista previa",
     "zoomIn": "Acercar",
     "zoomOut": "Alejar",
-    "fitWidth": "Ajustar al ancho"
+    "fitWidth": "Ajustar al ancho",
+    "pageCount_one": "{{count}} página",
+    "pageCount_other": "{{count}} páginas"
   },
   "screenshot": {
     "singular": "Captura de pantalla",
