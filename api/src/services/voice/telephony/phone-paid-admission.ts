@@ -156,8 +156,11 @@ export const admitPaidPhoneCall = async (input: {
   const reservation = await billing.reserve(request)
   if (!['reserved', 'dispatching'].includes(reservation.state)) throw new Error('Telephone hold unavailable')
   await prisma.$transaction(async tx => {
+    await tx.$queryRaw`SELECT id FROM phone_calls WHERE id = ${call.id}::uuid FOR UPDATE`
+    const current = await tx.smsOperation.findUniqueOrThrow({ where: { id: operation.id } })
+    const persisted = PhoneBillingOperation.parse(current.input)
     await tx.smsOperation.update({ where: { id: operation.id }, data: { state: 'active',
-      input: { ...saved, reservationRequest: request, reservationId: reservation.reservation_id } } })
+      input: { ...persisted, reservationRequest: request, reservationId: reservation.reservation_id } } })
     await tx.phoneCall.updateMany({ where: { id: call.id, endedAt: null, billingState: 'unreserved' }, data: {
       billingState: 'reserved', billingReservationId: reservation.reservation_id,
       modelProvider: model.provider, modelId: model.model, voiceId: model.voice,
