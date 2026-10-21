@@ -78,6 +78,7 @@ import type { CommsSmsRuntime } from './routes/comms/sms-runtime.js'
 import { registerSmsAdministrationRoutes } from './routes/sms-administration.js'
 import { registerCommsSmsWebhookRoutes } from './routes/comms-sms-webhooks.js'
 import { registerPhoneCallWebhookRoutes } from './routes/phone-call-webhooks.js'
+import { registerPhoneMediaRoute } from './routes/phone-media.js'
 import { registerTelephoneProfileRoutes } from './routes/telephone-profile.js'
 import { registerCommsMetaWebhookRoutes } from './routes/comms-meta-webhooks.js'
 import { registerCustomerCommsSenderRoutes } from './routes/customer-comms-senders.js'
@@ -276,6 +277,7 @@ export const registerApiRoutes = (
   registerSmsAdministrationRoutes(app, deps, commsSms)
   registerCommsSmsWebhookRoutes(app, deps, commsSms)
   registerPhoneCallWebhookRoutes(app, deps, commsSms)
+  registerPhoneMediaRoute(app, deps, commsSms)
   registerTelephoneProfileRoutes(app, deps, commsSms)
   registerCustomerCommsEndpointRoutes(app, deps)
   const commsLifecycle = commsLifecycleReaderFor(deps)

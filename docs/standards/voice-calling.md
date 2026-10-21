@@ -57,12 +57,16 @@ CallSid and immutable caller/destination against the existing paid intent. It
 can prove a previously uncertain dispatch. Until Ledger server media and UOA
 voice settlement are connected, its TwiML states the voice service is
 unavailable and hangs up; it never opens an AI media stream.
-The media lease helper is not connected to a webhook yet. Once admission is
-ready, it may issue a 90-second nonce only for a paid call with a selected
-agent and model. A repeated signed answer gets the same nonce, while the first
-matching stream start claims it under the call row lock. A verified member's
-per-call proof must still be live at claim time. This helper is not an audio
-gateway and does not enable any number's VoiceUrl.
+The media lease helper can issue a 90-second nonce only for a paid call with a
+selected agent and model. A repeated signed answer gets the same nonce, while
+the first matching stream start claims it under the call row lock. A verified
+member's per-call proof must still be live at claim time. The registered
+`/realtime/twilio/media/` WebSocket route validates Twilio's signature against
+its fixed public WSS URL and refuses connections until a paid model backend is
+installed. Its socket handler serialises frames, claims the call before opening
+the backend, bounds pending input/output and closes on malformed or congested
+media. The signed answer webhook still returns unavailable, so this route does
+not enable any number's VoiceUrl or establish a live AI conversation.
 Spec and phasing:
 [docs/plans/2026-09-02-gemini-voice-calling/overview.md](../plans/2026-09-02-gemini-voice-calling/overview.md).
 
