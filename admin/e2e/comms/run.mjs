@@ -14,7 +14,7 @@ import { walkClientCreation } from './client-creation.mjs'
 import { walkClientImport } from './client-import.mjs'
 import { walkPeopleList } from './people-list.mjs'
 import { createCommsPage as createPage } from './page.mjs'
-import { assertSiteAgentCoverage, installSiteAgentFixture, siteAgentClick } from '../site-agent-clients/browser.mjs'
+import { assertSiteAgentCoverage, installSiteAgentFixture } from '../site-agent-clients/browser.mjs'
 import { walkSavedReplyWebmcp, walkSavedRepliesPhone } from './saved-replies.mjs'
 import { adminUrl, startAdmin, warmAdmin } from '../connected-mail/servers.mjs'
 
