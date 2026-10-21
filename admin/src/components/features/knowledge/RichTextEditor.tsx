@@ -43,10 +43,9 @@ export const RichTextEditor = ({ onBlur, onChange, placeholder, value }: RichTex
     format: 'text',
     fill: (text, { signal }) => {
       if (!editor || editor.isDestroyed || !editor.isEditable || signal?.aborted) return false
-      editor.commands.setContent({ type: 'doc', content: text.split('\n').map((line) => ({
+      return editor.commands.setContent({ type: 'doc', content: text.split('\n').map((line) => ({
         type: 'paragraph', ...(line ? { content: [{ type: 'text', text: line }] } : {}),
       })) }, { emitUpdate: true })
-      return true
     },
   })
 
