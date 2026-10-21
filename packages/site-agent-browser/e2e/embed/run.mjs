@@ -191,6 +191,7 @@ try {
     assert.ok(blocked.every((result) => result.status === 'failed' && result.error === 'covered'))
     assert.equal(await page.locator('select').inputValue(), 'inbox')
     await page.evaluate(() => { document.getElementById('cover').remove(); window.scrollTo(0, 1200) })
+    await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))))
     await frame.evaluate(async () => {
       const f = window.__embedFixture; f.last = await f.transport.inspect()
     })
@@ -199,7 +200,7 @@ try {
       const control = f.last.value.controls.find((item) => item.name === 'Press counter')
       return f.transport.execute('page_click', { ref: control.ref })
     })
-    assert.equal(clicked.status, 'dispatched')
+    assert.equal(clicked.status, 'dispatched', JSON.stringify(clicked))
     assert.equal(await page.locator('#counter').getAttribute('data-count'), '1')
     const unavailableHelp = await frame.evaluate(() => window.__embedFixture.transport.execute('help_show', { mode: 'help' }))
     assert.deepEqual(unavailableHelp, { status: 'unsupported', error: 'help_unavailable' })
