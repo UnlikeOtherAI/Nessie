@@ -700,3 +700,11 @@ account, CallSid, From, To and active status, without changing TwiML or SMS
 routing. The [Call resource reference](https://www.twilio.com/docs/voice/api/call-resource)
 documents this update parameter. A real-call cutoff observation is still required
 before configuring UOA's cutoff evidence as verified.
+
+Outbound PA calls resolve the personal owner's existing selected-team PA home,
+just as inbound routing does. Only that signed-in UOA owner may originate a call
+from a personally assigned number; the remote recipient still receives no owner
+identity or private tools. Shared-agent dispatch fences the live voice binding;
+PA dispatch fences the personal owner and absence of a specialist binding.
+Invalid international destinations return `VOICE_DOMESTIC_ONLY` (400), and an
+idempotency key bound to another call returns `VOICE_CALL_KEY_REUSED` (409).
