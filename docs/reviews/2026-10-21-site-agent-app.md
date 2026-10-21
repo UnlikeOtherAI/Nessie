@@ -31,22 +31,30 @@ button on every production page has been verified.
 
 ## Rendered and server evidence
 
-All browser journeys run headless. Portable verification ran on Maxis, with
-Chrome 155. The dedicated migrated PostgreSQL database remained on Minis and
+All browser journeys run headless. Browser verification ran on Maxis and Minis,
+with Chrome 155. The full admin unit suite and final protected-frame journey ran locally on Minis while Maxis was
+overloaded by another workload. The dedicated migrated PostgreSQL database remained on Minis and
 was reached through a loopback SSH tunnel. Private dependency artifacts were
 built on Minis, then copied to Maxis and checked against their SHA-256 manifest.
 No native app was built, installed or released.
 
 | Gate | Result and scope |
 | --- | --- |
-| Native WebMCP capabilities, `7799e16581` | Passed at 1280 and 390 px: list/detail/edit/list controls, semantic field owners, changing tool definitions, actual native registration/execution, modal/popover ordering, target leases and refusal cases. |
-| Protected Help/Chat frame, `091e93b6f0` | Passed at both sizes with actual EmbedPage and browser SDK; upstream auth/model HTTP controlled. Includes capture/preview, metadata-only model/publication context, bubbles, busy/error recovery, reload persistence, standalone reader/editor/history Help, compose Help, workbook, newsletter, message actions and team retirement. |
+| Native WebMCP capabilities, `04564ecaa2` | Passed at 1280 and 390 px: list/detail/edit controls, semantic field owners, changing tool definitions, actual native registration/execution, modal/popover ordering, target leases, asynchronous index invalidation and refusal cases. |
+| Drop-in SDK, `868618f607` | Passed at both sizes through the actual built script and two-origin frame. Includes capture pixels, cancellation, unsupported-content refusal, focus/draft/scroll restoration, sign-in reconnect and disposal. |
+| Protected Help/Chat frame, `669971010b` | Passed at both sizes on Minis with actual EmbedPage and browser SDK; upstream auth/model HTTP controlled. Includes capture/preview, metadata-only model/publication context, bubbles, busy/error recovery, reload persistence, standalone reader/editor/history Help, compose Help, workbook, newsletter, message actions and team retirement. A held post-capture settle verifies Stop prevents a later preview or model round. |
 | Project Docs, `49e2792914` | Passed columns/tree/list at both sizes. Actual shared Finder/editor creates, saves, edits, autosaves, seals a version and reads the synthetic document back through the fixture API. Includes loading, errors and read-only state. |
 | Shared rich-text editor | Passed at both sizes: structured Markdown, code preservation, escaped HTML and the normal edit callback. |
+| Newsletter editor, `a08fce2119` | Passed at both sizes: current-page semantic inspection and execution through the actual newsletter owner. Inspection and dispatch share one browser evaluation; this does not establish a model's behavior after a delayed semantic action. |
+| CRM records, `04564ecaa2` | Passed HubSpot and DeepCRM flows at both sizes: independent visible-control inventory, WebMCP create/edit, conflict, refusal/retry, field definitions and person readback through the synthetic API. |
+| Agents list, `a08fce2119` | Passed at both sizes: shared/mine/built-in views and the Site agents doorway, including the phone action menu. |
+| Connected mail, `9ec5762b87` | Passed the complete existing mailbox journey on Maxis, including WebMCP account/thread/reader/composer coverage, remote-image consent and no duplicate read mutation on reopen. Provider sends and mutations use the synthetic API. |
 | API `test:site-agents`, `091e93b6f0` | 70 passed, zero skipped, against a dedicated database with all 637 migrations. UOA, Ledger and Jev responses are synthetic. Covers selected-team charging attribution and reviewed procedure privacy; it does not prove a real customer debit or real privacy-model classification. |
 | Focused unit gates, `7799e16581` | Browser SDK 21, schemas 692 and admin 60 passed. These unit gates used a deliberately unused database URL; they do not claim database coverage. |
+| Full admin unit suite, `9ec5762b87` | 2,781 passed, zero skipped, through Turbo on Minis (12 tasks). Includes public-schema checks for the Comms/mail fixture contracts. The deliberately unused database URL does not establish database coverage. |
 | Type checks and admin rendering, `7799e16581` | SDK/admin/API type checks passed through Turbo (42 tasks). The local-only admin rendering gate passed 17 cases. |
 | Navigation, translations and scope | 195 router paths classified by 138 surfaces, zero dead rows; all seven languages pass. Thirty-two scope/size regressions pass, including admin/API-only native build and release skips. |
+| Scoped lint, `04564ecaa2` | Root policy gates and SDK/admin/API/schema lint passed through Turbo (42 tasks). |
 
 The route-family inventories describe source ownership and planned flows;
 they are not additional rendered passes:
@@ -124,3 +132,21 @@ the drawer above was open. The draft field and page controls remain visible.
 ![Standalone document with its shared Help/Chat drawer](2026-10-21-site-agent-app/screenshots/document-window-help-1280.png)
 
 ![Saved and edited synthetic document on a phone](2026-10-21-site-agent-app/screenshots/edited-document-detail-columns-390.png)
+
+### CRM editing, connection dialog, reader and composer
+
+The CRM journey dispatches these edits through WebMCP. The confirmation state
+below precedes the synthetic provider's save; the phone capture shows the saved
+custom field. The mailbox journey opens the connection dialog through WebMCP
+and checks independent inventories in the reader and composer. Provider calls
+are controlled; no live mailbox was connected and no external email was sent.
+
+![CRM edit awaiting provider confirmation](2026-10-21-site-agent-app/screenshots/deepcrm-1280-business-confirmation.png)
+
+![Saved CRM custom field on a phone](2026-10-21-site-agent-app/screenshots/deepcrm-390-contact-custom-values.png)
+
+![Mailbox connection dialog](2026-10-21-site-agent-app/screenshots/desktop-connect-gmail.png)
+
+![Mail thread reader](2026-10-21-site-agent-app/screenshots/desktop-thread-reader.png)
+
+![Mail composer with a synthetic draft](2026-10-21-site-agent-app/screenshots/chat-doorway-compose-form.png)
