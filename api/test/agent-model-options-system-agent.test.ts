@@ -97,6 +97,7 @@ dbTest('the Personal Assistant\'s Settings can read the model list, for an owner
         actor: { actorId: caller.userId, actorType: 'user', roles: [caller.role] },
         tenant: { organizationId, teamId: team.id },
       }) as never,
+      requireUserActor: () => true,
     } as never)
 
     for (const next of [
