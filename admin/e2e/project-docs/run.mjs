@@ -1,11 +1,18 @@
 import assert from 'node:assert/strict'
 import { mkdir } from 'node:fs/promises'
-import { resolve } from 'node:path'
+import { isAbsolute, relative, resolve } from 'node:path'
+import { assertAdvertisedCoverage } from '../../../packages/site-agent-browser/e2e/capabilities/assert-advertised-coverage.mjs'
 import { launchBrowser } from '../navigation/lib/browser.mjs'
 import { ADMIN_URL } from '../navigation/lib/config.mjs'
 import { startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
 
-const output = resolve(process.env.PROJECT_DOCS_SCREENSHOT_DIRECTORY ?? 'e2e/screenshots/project-docs')
+const repo = resolve(import.meta.dirname, '../../..')
+const output = resolve(process.env.SITE_AGENT_KNOWLEDGE_EVIDENCE_DIR
+  ?? process.env.PROJECT_DOCS_SCREENSHOT_DIRECTORY
+  ?? resolve(repo, '..', 'Nessie-artifacts/site-agent-app-audit-20261021/knowledge'))
+const relativeEvidence = relative(repo, output)
+assert.ok(isAbsolute(relativeEvidence) || relativeEvidence.startsWith('..'),
+  'Knowledge Site Agent screenshots must live outside the worktree')
 const statusOnly = process.env.PROJECT_DOCS_CASES === 'status'
 assert.ok(!process.env.PROJECT_DOCS_CASES || statusOnly, 'Select status or leave PROJECT_DOCS_CASES unset')
 await mkdir(output, { recursive: true })
@@ -18,7 +25,89 @@ try {
     page.setDefaultNavigationTimeout(120_000)
     const errors = []
     page.on('pageerror', (error) => { errors.push(String(error)); console.error(String(error)) })
+    const inspect = () => page.evaluate(() => window.__projectDocsFixture.pageTools.inspect())
+    const execute = (name, args) => page.evaluate(({ name, args }) =>
+      window.__projectDocsFixture.pageTools.execute(name, args), { name, args })
+    const inventory = () => page.evaluate(() => {
+      const roots = window.__projectDocsFixture.inventoryRoots()
+      const selector = 'button, a[href], input:not([type="hidden"]), select, textarea, summary, '
+        + '[role="button"], [role="link"], [role="tab"], [role="menuitem"], [role="menuitemcheckbox"], '
+        + '[role="menuitemradio"], [role="checkbox"], [role="radio"], [role="option"], [role="combobox"], '
+        + '[role="textbox"], [role="searchbox"], [role="slider"], [role="spinbutton"], [role="switch"], '
+        + '[role="treeitem"], [contenteditable="true"]'
+      const candidates = roots.flatMap((root) => [
+        ...(root.matches(selector) ? [root] : []), ...root.querySelectorAll(selector),
+      ])
+      const supported = []
+      const excluded = { unnamed: 0, disabled: 0, private: 0, unsupported: 0 }
+      for (const element of [...new Set(candidates)]) {
+        if (element.closest('[hidden], [inert], [aria-hidden="true"], [data-nessie-private], [data-nessie-site-agent-ignore]')) {
+          excluded.private++; continue
+        }
+        const style = getComputedStyle(element)
+        if (!element.getClientRects().length || style.display === 'none' || style.visibility === 'hidden'
+          || style.visibility === 'collapse' || Number(style.opacity) === 0) continue
+        if (element.matches(':disabled') || element.getAttribute('aria-disabled') === 'true') {
+          excluded.disabled++; continue
+        }
+        const type = element instanceof HTMLInputElement ? element.type : ''
+        if (type === 'file' || type === 'password') { excluded.unsupported++; continue }
+        const role = element.getAttribute('role') || (element instanceof HTMLAnchorElement ? 'link'
+          : element instanceof HTMLButtonElement || element.tagName === 'SUMMARY' ? 'button'
+            : element instanceof HTMLInputElement && type === 'checkbox' ? 'checkbox'
+              : element instanceof HTMLInputElement && type === 'radio' ? 'radio'
+                : element instanceof HTMLInputElement && type === 'range' ? 'slider'
+                  : element instanceof HTMLInputElement && type === 'number' ? 'spinbutton'
+                    : element instanceof HTMLInputElement ? 'textbox'
+                      : element instanceof HTMLTextAreaElement ? 'textbox'
+                        : element instanceof HTMLSelectElement ? 'combobox' : 'control')
+        const labelled = element.getAttribute('aria-label')
+          || element.getAttribute('aria-labelledby')?.split(/\s+/).map((id) => document.getElementById(id)?.innerText ?? '').join(' ')
+        const label = element instanceof HTMLInputElement || element instanceof HTMLTextAreaElement
+          || element instanceof HTMLSelectElement ? [...(element.labels ?? [])].map((item) => item.innerText).join(' ')
+            : ''
+        const name = (labelled || label || element.innerText || element.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 160)
+        if (!name) { excluded.unnamed++; continue }
+        const operations = element instanceof HTMLSelectElement ? ['click', 'select']
+          : element instanceof HTMLTextAreaElement || element.isContentEditable ? ['click', 'fill']
+            : element instanceof HTMLInputElement && !['checkbox', 'radio', 'button', 'submit', 'reset'].includes(type)
+              ? ['fill'] : ['click']
+        supported.push({ role, name, operations })
+      }
+      return { supported, excluded }
+    })
+    const checked = async (snapshot, label) => ({ label,
+      ...(await assertAdvertisedCoverage(page, snapshot, label, inventory)) })
+    let currentView = 'initial'
+    const toolControl = async (name, role, operation, occurrence = -1) => {
+      const snapshot = await inspect()
+      assert.equal(snapshot.status, 'observed', `${name}: current page was inspected`)
+      await checked(snapshot, `${currentView}/${width}/${name}`)
+      const matching = snapshot.value.controls.filter((control) => control.name === name
+        && (!role || control.role === role) && control.operations?.includes(operation) && !control.disabled)
+      const control = matching.at(occurrence)
+      assert.ok(control, `No live ${operation} ref for ${role ?? 'control'} "${name}"`)
+      return { snapshot, control }
+    }
+    const click = async (name, role, occurrence = -1) => {
+      const { control } = await toolControl(name, role, 'click', occurrence)
+      const result = await execute('page_click', { ref: control.ref })
+      assert.equal(result.status, 'dispatched', `${name}: ${JSON.stringify(result)}`)
+      return result
+    }
+    const fill = async (snapshot, fields) => {
+      await checked(snapshot, `${view}/${width}/editor-before-fill`)
+      const selected = fields.map(({ name, value }) => {
+        const control = snapshot.value.controls.find((item) => item.name === name && item.operations?.includes('fill'))
+        assert.ok(control, `No live fill ref for "${name}"`)
+        return { ref: control.ref, value }
+      })
+      const result = await execute('page_fill', { fields: selected })
+      assert.equal(result.status, 'dispatched', `page_fill: ${JSON.stringify(result)}`)
+      return result
+    }
     for (const view of statusOnly ? [] : ['columns', 'tree', 'list']) {
+      currentView = view
       console.log(`Project Docs journey: ${view}, ${width}px`)
       await page.goto(`${ADMIN_URL}/e2e/project-docs/index.html?view=${view}`)
       assert.equal(await page.evaluate(() => window.__projectDocsFixture.contentAdmitted), true)
@@ -26,26 +115,34 @@ try {
       if (view === 'columns') {
         await page.getByText('Nothing here yet. Use New to add a document.', { exact: true }).waitFor()
         assert.equal(await page.getByText(/drop a file/).count(), 0)
-        await page.screenshot({ path: resolve(output, `writable-empty-${width}.png`) })
       }
-      await create.click().catch(async (error) => {
-        await page.screenshot({ path: resolve(output, `failed-${view}-${width}.png`) })
-        console.error(await page.locator('body').innerText())
-        throw error
-      })
+      await create.waitFor()
+      const beforeMenu = await inspect()
+      await checked(beforeMenu, `${view}/${width}/new-menu-before`)
+      await page.screenshot({ path: resolve(output, `new-menu-before-${view}-${width}.png`) })
+      await click('New', 'button')
       await page.getByRole('menuitem', { name: 'Document', exact: true }).waitFor()
       assert.equal(await page.getByRole('menuitem', { name: 'Space…', exact: true }).count(), 0)
-      await page.screenshot({ path: resolve(output, `new-${view}-${width}.png`) })
-      await page.getByRole('menuitem', { name: 'Document', exact: true }).click()
+      const newMenu = await inspect()
+      await checked(newMenu, `${view}/${width}/new-menu-open`)
+      await page.screenshot({ path: resolve(output, `new-menu-open-${view}-${width}.png`) })
+      await click('Document', 'menuitem')
       const title = page.getByLabel('Document title', { exact: true })
       await title.waitFor()
       await page.evaluate(() => window.__projectDocsFixture.settled())
       assert.equal(await title.evaluate((element) => element.closest('[inert]') === null), true,
         'settlement releases the editor only after its incoming layer becomes interactive')
-      await title.fill('Email approval decisions')
-      await page.screenshot({ path: resolve(output, `editor-${view}-${width}.png`) })
-      await page.getByRole('button', { name: 'Save as draft', exact: true }).click()
-      await page.getByRole('heading', { name: 'Email approval decisions', exact: true }).last().waitFor()
+      const titleValue = `Email approval decisions ${view} ${width}`
+      const markdown = '- [ ] Check the approval path\n- [x] Keep the receipt\n\n```javascript\nexport const approved = true\n```'
+      const editorBefore = await inspect()
+      await checked(editorBefore, `${view}/${width}/new-document-editor`)
+      await page.screenshot({ path: resolve(output, `new-document-before-fill-${view}-${width}.png`) })
+      await fill(editorBefore, [{ name: 'Document title', value: titleValue }, { name: 'Document body', value: markdown }])
+      const editorFilled = await inspect()
+      await checked(editorFilled, `${view}/${width}/new-document-filled`)
+      await page.screenshot({ path: resolve(output, `new-document-after-fill-${view}-${width}.png`) })
+      await click('Save as draft', 'button')
+      await page.getByRole('heading', { name: titleValue, exact: true }).last().waitFor()
         .catch(async (error) => {
           await page.screenshot({ path: resolve(output, `failed-saved-${view}-${width}.png`) })
           console.error(await page.locator('body').innerText())
@@ -58,11 +155,22 @@ try {
       const creates = state.writes.filter((write) => write.path.endsWith('/pages'))
       assert.equal(creates.length, 1)
       assert.equal(creates[0].path, `/api/knowledge-base/spaces/${state.spaceId}/pages`)
-      assert.equal(creates[0].body.title, 'Email approval decisions')
+      assert.equal(creates[0].body.title, titleValue)
+      assert.match(creates[0].body.body, /<ul>/, 'Markdown task items become a structured list')
+      assert.match(creates[0].body.body, /☐ Check the approval path/)
+      assert.match(creates[0].body.body, /☑ Keep the receipt/)
+      assert.match(creates[0].body.body, /<pre><code/, 'fenced Markdown becomes a structured code block')
+      assert.match(creates[0].body.body, /export const approved = true/)
+      assert.doesNotMatch(creates[0].body.body, /```javascript|\[ \] Check the approval path/)
       assert.equal(state.reads.filter(path => path.includes('/page-creations/')).length, 2)
       assert.equal(state.writes.some((write) => write.path === '/api/knowledge-base/spaces'), false)
       assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true)
-      await page.screenshot({ path: resolve(output, `saved-${view}-${width}.png`) })
+      const readBack = state.pages.find((item) => item.title === titleValue)
+      assert.ok(readBack, 'normal facade readback contains the new document')
+      assert.equal(readBack.latestVersion?.body, creates[0].body.body, 'rendered readback matches the saved document')
+      const saved = await inspect()
+      await checked(saved, `${view}/${width}/saved-document-detail`)
+      await page.screenshot({ path: resolve(output, `saved-document-detail-${view}-${width}.png`) })
     }
     const footer = page.locator('[data-finder-status-bar]:visible')
     await page.goto(`${ADMIN_URL}/e2e/project-docs/index.html?state=pending`)

@@ -11,13 +11,35 @@ identified; they do not establish that an action was performed or saved.
 | --- | --- | --- |
 | Knowledge Finder | `/knowledge-base`, `/latest`, `/shared-with-me`, `/agents`, `/agents/:agentId`, `/spaces/:spaceId`, item paths and `/views/:productView` | Shared DOM driver reads visible controls and activates their rendered actions. Finder rows declare double-click, context-menu and selection gestures only where those owners exist. Root, agent and space folders use the same Finder and selection state owner. |
 | Document detail and editing | Finder item paths and `/projects/:projectId/docs/spaces/:spaceId/items/*` | Shared `RichTextEditor` registers `page_fill` through its edit callback. Existing page form, autosave editor, publish/save, move, comments and dialogs remain the action owners. Draft fill is not a saved-page receipt. |
-| Standalone document window | `/documents/:spaceId/:pageId` | The document page reuses the document UI, but the route is deliberately outside `AdminShellLayout`; it does not mount `SiteAgentHostProvider`. This window currently lacks Help/Chat and is a shared-provider integration gap. |
+| Standalone document window | `/documents/:spaceId/:pageId` | The document page reuses the document UI. Shared route/provider integration now mounts the current-page Site Agent owner for this route; confirm it in the app-wide rendered evaluation. |
 | Workbook | Knowledge document containing a spreadsheet | `WorkbookHost` registers bounded inspect/select/write/format tools against the mounted workbook model and its journal. Editing permission, visible viewport, visible sheet/cells, pending cell editor, observation freshness and cell versions are checked. Local application is explicitly not persistence proof. |
 | Projects directory | `/projects/directory` | Shared DOM driver covers the visible directory controls and row actions; access is limited to the page’s rendered/project-entitled data. The route itself is in the authenticated route template allowlist. |
 | Project sections and settings | `/projects/:projectId`, `/board`, `/backlog`, `/insights`, `/docs`, `/settings`, plus board settings | Standard visible forms, buttons, tabs and dialogs use the shared DOM driver. Project Docs reuses the Knowledge Finder. No project-specific semantic tool is registered outside the Kanban owner. |
 | Kanban and tickets | `/projects/:projectId/board`; ticket create/detail are board-owned dialogs | `useKanbanSiteAgent` inspects currently visible ticket cards, columns and epic groups, then moves inspected items through the normal board drop owner. Ticket creation/editing and column/type/label controls remain their rendered form and mutation owners. Board visibility and read-only state gate the semantic tool. |
 
-## Focused action cases for the live/rendered evaluation
+## Rendered proof and remaining live cases
+
+`admin/e2e/project-docs/` now renders the real project Docs tab, Knowledge Finder,
+RichTextEditor, navigation layers and the shared page-tools owner over an
+isolated API fixture. Its journey checks observed-control coverage against an
+independent visible-DOM inventory in the initial screen, New menu, new-document
+editor and saved-document detail. It invokes the actual `page_click` and
+`page_fill` refs to open New → Document, fill title and body, save as draft, and
+read the created page back through the fixture facade. The fixture checks all
+three Finder views at 1280 px and 390 px, along with pending, error/retry and
+read-only states. The evidence is synthetic and local; this runner has not yet
+been executed in this tranche.
+
+The shared `RichTextEditor` Site Agent fill contract is Markdown. It parses
+checklists and fenced code into the editor’s structured schema before its
+existing HTML mutation path runs; checkbox state is retained as visible checked
+or unchecked glyphs inside real list items. The test asserts the normal create
+mutation and facade readback contain those structured blocks, not literal
+Markdown fences. This does not establish live model discovery or persistence.
+
+Use synthetic records owned by the fixture team, and capture the rendered page
+before and after the action at the same viewport. A tool result or locally
+applied draft is not enough to claim server persistence. Remaining live cases:
 
 Use synthetic records owned by the fixture team, and capture the rendered page
 before and after the action at the same viewport. A tool result or locally
@@ -42,18 +64,14 @@ applied draft is not enough to claim server persistence.
    control and verify the saved value after returning to the project. In the
    directory, open a visible project row and return using the normal Back
    action.
-6. Open a document in its standalone window and verify whether Help/Chat is
-   reachable. Current source shows it is not: the document window is outside
-   the authenticated shell provider boundary, so this case needs the shared
-   provider route integration before it can pass.
+6. Open a document in its standalone window and verify Help/Chat is reachable
+   through the shared route/provider owner.
 
 ## Evidence boundary
 
-The code review confirms registered Knowledge rich-text and workbook owners,
-the Kanban semantic owner, and the generic visible-DOM pathway used by the
-remaining standard controls. It does not establish that a live model can
-discover, choose or successfully complete those actions. The standalone
-document-window absence is directly explained by `admin/src/router.tsx` and
-`admin/src/navigation/surfaces.ts`; root owns the shared provider and route
-integration. No UI, translation or shared SDK/provider code was changed in
-this tranche.
+The source audit confirms the Knowledge rich-text and workbook owners, the
+Kanban semantic owner, and the generic visible-DOM pathway used by the remaining
+standard controls. The fixture journey provides a real rendered and mutation
+callback proof for project Docs once it is run. Neither source review nor this
+controlled fixture establishes that a live model can discover, choose or
+successfully complete those actions, or that a production write persisted.

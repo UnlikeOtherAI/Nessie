@@ -1,6 +1,7 @@
 import { useEffect } from 'react'
 import { useTranslation } from 'react-i18next'
 import { EditorContent, useEditor } from '@tiptap/react'
+import { Markdown } from '@tiptap/markdown'
 import Placeholder from '@tiptap/extension-placeholder'
 import StarterKit from '@tiptap/starter-kit'
 import { useSiteAgentEditable } from '../../../hooks/useSiteAgentEditable'
@@ -10,6 +11,12 @@ import { Wikilink } from './wikilink/wikilink-node'
 import { WidgetEmbedEditing } from './widget-embed/WidgetEmbedView'
 import { WikilinkSuggestion } from './wikilink/wikilink-suggestion'
 import { WikilinkSuggestionMenu } from './wikilink/WikilinkSuggestionMenu'
+
+/** Tiptap's Markdown parser has lists and code blocks; render task markers as clear list glyphs. */
+export const knowledgeMarkdownInput = (markdown: string): string => markdown.replace(
+  /^(\s*[-*+]\s+)\[([ xX])\](\s+)/gm,
+  (_match, bullet: string, checked: string, after: string) => `${bullet}${checked.trim() ? '☑' : '☐'}${after}`,
+)
 
 type RichTextEditorProps = {
   /** Leaving the body: an autosaving editor sends what was typed at once. */
@@ -29,6 +36,7 @@ export const RichTextEditor = ({ onBlur, onChange, placeholder, value }: RichTex
     extensions: [
       StarterKit.configure({ link: { openOnClick: false, autolink: true } }),
       knowledgeTableKit,
+      Markdown,
       Placeholder.configure({ placeholder: placeholder ?? 'Write something…' }),
       Wikilink,
       WikilinkSuggestion,
@@ -40,12 +48,10 @@ export const RichTextEditor = ({ onBlur, onChange, placeholder, value }: RichTex
     onUpdate: ({ editor: instance }) => onChange(instance.getHTML()),
   })
   useSiteAgentEditable(editor && !editor.isDestroyed ? editor.view.dom : null, {
-    format: 'text',
-    fill: (text, { signal }) => {
+    format: 'markdown',
+    fill: (markdown, { signal }) => {
       if (!editor || editor.isDestroyed || !editor.isEditable || signal?.aborted) return false
-      return editor.commands.setContent({ type: 'doc', content: text.split('\n').map((line) => ({
-        type: 'paragraph', ...(line ? { content: [{ type: 'text', text: line }] } : {}),
-      })) }, { emitUpdate: true })
+      return editor.commands.setContent(knowledgeMarkdownInput(markdown), { contentType: 'markdown', emitUpdate: true })
     },
   })
 
