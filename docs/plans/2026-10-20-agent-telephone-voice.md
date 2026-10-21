@@ -148,8 +148,8 @@ answer retries and claims one Twilio stream under a database lock. It refuses
 unpaid calls, missing agent/model snapshots and expired caller admissions.
 The fixed public media WebSocket endpoint validates Twilio's upgrade signature;
 its bounded, serial frame handler claims the lease before opening a model.
-No paid provider backend is connected, so the endpoint refuses connections and
-the answer webhook does not issue stream TwiML yet.
+The OpenAI Realtime backend is connected in the Protocol 2 implementation below;
+production still refuses paid calls until its UOA Voice admission gate is configured.
 New number setup offers voice-capable inventory, but starts each purchased
 number on Texts only. Older API purchase callers that omit the voice choice
 also remain SMS-only. The number's call selector changes the stored voice
@@ -160,6 +160,9 @@ allocation. A billing reservation and an
 explicit call request remain required before any outbound dial.
 The setup and enable actions now confirm Twilio's low-risk permission for that
 number's country, updating only that country when needed and reading it back.
+Twilio's BulkCountryUpdates endpoint requires string values for all three risk
+flags; the update enables low-risk calls and explicitly leaves both high-risk
+classes off.
 Outbound dispatch reads it again before dialing.
 Legacy numbers start with voice permission off. This permission is a stored
 customer choice, not proof that Twilio voice routing, account dialing permission,
@@ -186,9 +189,9 @@ thread. No phone-number purchase, live call or provider mutation was performed
 for this plan. A 20 October 2026 read-only Twilio `IncomingPhoneNumbers` query
 from the deployed API account confirmed that the existing UK number ending 4949
 has `capabilities.voice=true` and `capabilities.sms=true`; its `voice_url` is
-unset in both US1 and IE1 reads. A separate read-only Twilio Dialing Permissions read returned
-`low_risk_numbers_enabled=false` for GB; outbound UK calling is currently
-disabled at the account level. No geo permission was changed. These reads do
+unset in both US1 and IE1 reads. On 21 October 2026 the installed account's
+GB low-risk dialing permission was enabled through Twilio's global Voice API,
+then read back as true; both high-risk classes remained disabled. These reads do
 not prove Ledger entitlement, UOA telephone billing, or a functioning call.
 
 The browser voice path now resolves the caller's display name through the

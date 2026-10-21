@@ -26,7 +26,9 @@ export const ensureDomesticVoiceDialing = async (
   if (current.iso_code !== country) throw new SmsProviderError('VOICE_COUNTRY_CHANGED')
   if (current.low_risk_numbers_enabled) return
   const updateRequest = JSON.stringify([{ iso_code: country,
-    low_risk_numbers_enabled: true }])
+    low_risk_numbers_enabled: 'true',
+    high_risk_special_numbers_enabled: 'false',
+    high_risk_tollfraud_numbers_enabled: 'false' }])
   try {
     await smsProviderRequest(provider, 'voice', '/v1/DialingPermissions/BulkCountryUpdates', {
       method: 'POST', fields: { UpdateRequest: updateRequest },

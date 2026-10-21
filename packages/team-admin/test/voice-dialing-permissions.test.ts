@@ -31,7 +31,8 @@ test('voice setup enables domestic low-risk dialing and verifies the account res
   await ensureDomesticVoiceDialing(provider, 'GB')
   assert.equal(requests.length, 3)
   assert.equal(requests[1]?.url, 'https://voice.twilio.com/v1/DialingPermissions/BulkCountryUpdates')
-  assert.deepEqual(requests[1]?.update, [{ iso_code: 'GB', low_risk_numbers_enabled: true }])
+  assert.deepEqual(requests[1]?.update, [{ iso_code: 'GB', low_risk_numbers_enabled: 'true',
+    high_risk_special_numbers_enabled: 'false', high_risk_tollfraud_numbers_enabled: 'false' }])
   assert.equal(await domesticVoiceDialingReady(provider, 'GB'), true)
   await ensureDomesticVoiceDialing(provider, 'GB')
   assert.equal(requests.filter((request) => request.method === 'POST').length, 1)
