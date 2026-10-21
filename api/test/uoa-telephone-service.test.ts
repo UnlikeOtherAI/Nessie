@@ -52,6 +52,29 @@ test('telephone lookup refuses a subject in pending and unrecognised service res
   await assert.rejects(withResponse({ match: null, authentication: 'telephone_sms' }).lookup(input))
 })
 
+test('registered caller admission is call-scoped and never claims current SMS possession', async () => {
+  const now = Date.now()
+  const service = uoaTelephoneService({ env: settings, fetchImpl: async (url, init) => {
+    assert.equal(url.pathname, '/apps/v1/nessie/phone-profile/call-admission')
+    const headers = new Headers(init.headers)
+    assert.equal(headers.get('X-UOA-Actor'), null)
+    const token = headers.get('X-UOA-Service-Assertion') ?? ''
+    const claims = JSON.parse(Buffer.from(token.split('.')[1]!, 'base64url').toString()) as Record<string, unknown>
+    assert.equal(claims.aud, url.toString())
+    assert.equal(claims.purpose, 'telephone-routing')
+    assert.equal(claims.sub, undefined)
+    assert.deepEqual(JSON.parse(String(init.body)), { number })
+    return Response.json({ status: 'admitted', authentication: 'registered_caller_id',
+      assurance: 'registered_caller_id', possession_verified_this_call: false,
+      subject: 'uoa-member', tokenVersion: 3, organisationId: organizationId,
+      teamId, callId, issuedAt: new Date(now).toISOString(),
+      expiresAt: new Date(now + 300_000).toISOString() })
+  } })
+  const result = await service.callAdmission({ organizationId, teamId, callId, number })
+  assert.equal(result.status, 'admitted')
+  if (result.status === 'admitted') assert.equal(result.possession_verified_this_call, false)
+})
+
 test('call proof SMS reserve carries only the challenge-bound physical dispatch', async () => {
   const challengeId = '00000000-0000-4000-8000-000000000004'
   const binding = { dispatchId: challengeId, fingerprint: 'a'.repeat(64),

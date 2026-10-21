@@ -15,6 +15,15 @@ const Lookup = Base.extend({ match: z.discriminatedUnion('state', [
   z.object({ state: z.literal('verified'), subject: z.string().min(1),
     verifiedAt: z.string().datetime() }).strict(),
 ]).nullable() }).strict()
+const Admission = z.union([
+  z.object({ status: z.literal('admitted'), authentication: z.literal('registered_caller_id'),
+    assurance: z.literal('registered_caller_id'), possession_verified_this_call: z.literal(false),
+    subject: z.string().min(1), tokenVersion: z.number().int().nonnegative(),
+    organisationId: z.string().uuid(), teamId: z.string().uuid(), callId: z.string().uuid(),
+    issuedAt: z.string().datetime(), expiresAt: z.string().datetime() }).strict(),
+  z.object({ status: z.enum(['pending', 'ambiguous', 'no_match', 'invalid']),
+    authentication: z.literal('none') }).strict(),
+])
 const Challenge = z.object({ status: z.literal('challenge'), challengeId: z.string().uuid(),
   expiresAt: z.string().datetime(), delivery: z.object({ number: E164,
     code: z.string().regex(/^[0-9]{6}$/) }).strict() }).strict()
@@ -31,6 +40,7 @@ const Reservation = z.object({ dispatch_id: z.string().uuid(), reservation_id: z
   consumed_credits: z.null(), message_sid: z.null() }).strict()
 
 export type TelephoneLookup = z.infer<typeof Lookup>
+export type TelephoneAdmission = z.infer<typeof Admission>
 export type TelephoneProof = z.infer<typeof Proof>
 export type TelephoneChallenge = z.infer<typeof Challenge>
 
@@ -46,6 +56,7 @@ export type TelephoneServiceDeps = {
 export const uoaTelephoneService = (deps: TelephoneServiceDeps = {}) => {
   const settings = loadUoaTelephoneServiceSettings(deps.env)
   const post = async (input: { path: '/apps/v1/nessie/phone-profile/lookup'
+    | '/apps/v1/nessie/phone-profile/call-admission'
     | '/apps/v1/nessie/phone-profile/call-proof/start'
     | '/apps/v1/nessie/phone-profile/call-proof/verify'
     | '/apps/v1/nessie/phone-profile/call-proof/reserve'
@@ -61,7 +72,8 @@ export const uoaTelephoneService = (deps: TelephoneServiceDeps = {}) => {
     }
     const assertion = signTelephoneServiceAssertion(settings, {
       audience: url.toString(),
-      purpose: input.path.endsWith('/lookup') ? 'telephone-routing' : 'telephone-call-proof',
+      purpose: input.path.endsWith('/lookup') || input.path.endsWith('/call-admission')
+        ? 'telephone-routing' : 'telephone-call-proof',
       organizationId, teamId, callId, number,
       nowSeconds: deps.now?.() ?? Math.floor(Date.now() / 1000),
       jti: deps.randomId?.() ?? randomUUID(),
@@ -87,6 +99,20 @@ export const uoaTelephoneService = (deps: TelephoneServiceDeps = {}) => {
       const parsed = Lookup.safeParse(await post({ ...input,
         path: '/apps/v1/nessie/phone-profile/lookup' }))
       if (!parsed.success) return invalidUoaBillingResponse('an invalid telephone lookup')
+      return parsed.data
+    },
+    callAdmission: async (input: { organizationId: string; teamId: string; callId: string;
+      number: string }): Promise<TelephoneAdmission> => {
+      const parsed = Admission.safeParse(await post({ ...input,
+        path: '/apps/v1/nessie/phone-profile/call-admission' }))
+      if (!parsed.success) return invalidUoaBillingResponse('an invalid registered caller admission')
+      if (parsed.data.status === 'admitted' && (parsed.data.organisationId !== input.organizationId
+        || parsed.data.teamId !== input.teamId || parsed.data.callId !== input.callId
+        || Date.parse(parsed.data.issuedAt) > Date.now() + 30_000
+        || Date.parse(parsed.data.expiresAt) <= Date.now()
+        || Date.parse(parsed.data.expiresAt) > Date.now() + 5 * 60_000 + 30_000)) {
+        return invalidUoaBillingResponse('a mismatched registered caller admission')
+      }
       return parsed.data
     },
     startProof: async (input: { organizationId: string; teamId: string; callId: string;

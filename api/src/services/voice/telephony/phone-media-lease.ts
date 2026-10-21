@@ -28,7 +28,8 @@ const ready = (call: PhoneCall, accountSid: string, callSid: string, now: Date):
   && call.agentId !== null && call.modelProvider !== null && call.modelId !== null
   && call.billingState === 'reserved' && call.endedAt === null
   && (call.direction !== 'inbound' || call.callerSubject === null
-    || (call.proofState === 'verified' && call.callerProofExpiresAt !== null
+    || (['verified', 'registered_caller_id'].includes(call.proofState)
+      && call.callerProofExpiresAt !== null
       && call.callerProofExpiresAt > now))
 
 export const preparePhoneMediaLease = async (prisma: PrismaClient, input: {

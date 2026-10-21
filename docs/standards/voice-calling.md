@@ -68,7 +68,10 @@ unavailable and hangs up; it never opens an AI media stream.
 The media lease helper can issue a 90-second nonce only for a paid call with a
 selected agent and model. A repeated signed answer gets the same nonce, while
 the first matching stream start claims it under the call row lock. A verified
-member's per-call proof must still be live at claim time. The registered
+member's call-bound UOA admission must still be live at claim time. The
+`registered_caller_id` assurance comes from the saved verified number and
+Twilio's signed caller ID; it does not claim fresh SMS possession or create a
+browser login. The registered
 `/realtime/twilio/media/` WebSocket route validates Twilio's signature against
 its fixed public WSS URL and refuses connections until a paid model backend is
 installed. Its socket handler serialises frames, claims the call before opening
@@ -262,9 +265,11 @@ see [the telephone integration plan](../plans/2026-10-20-agent-telephone-voice.m
 The personal number in Profile is UOA-owned. Nessie relays its pending,
 verified and colleague-visibility state through a subject-bound UOA request.
 The verification code is delivered by a dedicated prepaid SMS operation, with
-no Clients conversation or transcript. A verified caller ID is only a route
-candidate: a fresh in-call proof is required before member context or tools
-can be used. Unknown external callers have no member authority.
+no Clients conversation or transcript. A verified caller ID can receive a
+five-minute UOA `registered_caller_id` admission for ordinary Personal
+Assistant conversation and context. That lower-assurance call principal is
+explicit; sensitive actions require stronger proof under their own policy.
+Unknown external callers have no member authority.
 
 Strict Ledger response and exact usage acknowledgements, including retained
 Admin outbox reports, follow [protocol boundary verification](../testing/boundary-protocol-delivery.md).
