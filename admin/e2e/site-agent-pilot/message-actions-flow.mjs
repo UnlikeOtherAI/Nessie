@@ -8,6 +8,9 @@ export const verifyMessageActionsFlow = async ({ browser, directory, width, orig
   const page = await context.newPage()
   const errors = []
   page.on('pageerror', (error) => { if (errors.length < 20) errors.push(error.message.slice(0, 500)) })
+  page.on('console', (message) => {
+    if (message.type() === 'error' && errors.length < 20) errors.push(message.text().slice(0, 500))
+  })
   const snapshot = () => page.evaluate(() => window.__messageActionsSiteAgentFixture.inspect())
   const execute = (name, args) => page.evaluate(({ name, args }) =>
     window.__messageActionsSiteAgentFixture.execute(name, args), { name, args })

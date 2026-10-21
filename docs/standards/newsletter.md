@@ -728,6 +728,9 @@ agent frame suite too. Set `SITE_AGENT_PILOT_EVIDENCE_DIR` outside the checkout;
 screenshots cover visible/edited/ordered/readonly/conflict states and failures
 retain bounded browser diagnostics. Ordinary selection, edits and autosave must
 keep registration stable; permissions and owner changes retire it.
+The composite capability fingerprint also covers DOM interaction shapes:
+selecting a block can reveal different settings controls and must refresh that
+fingerprint while the seven semantic definitions remain stable.
 
 ## Verification
 

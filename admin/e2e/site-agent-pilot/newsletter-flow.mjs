@@ -18,6 +18,12 @@ export const verifyNewsletterFlow = async ({ browser, directory, width, origin }
     if (message.type() === 'error' && errors.length < 20) errors.push(message.text().slice(0, 500))
   })
   const snapshot = () => page.evaluate(() => window.__newsletterSiteAgentFixture.inspect())
+  const manifest = (inventory) => inventory.value.capabilities.map(({ name, description, inputSchema, annotations }) =>
+    ({ name, description, inputSchema, annotations }))
+  const interactionShapes = (inventory) => [...new Set(inventory.value.controls.map((control) => JSON.stringify({
+    role: control.role, type: control.type ?? '', operations: control.operations ?? [],
+    gestures: control.gestures ?? [], modifiers: control.modifiers ?? [],
+  })))].sort()
   const execute = async (inventory, name, args) => {
     const tool = inventory.value.capabilities.find((item) => item.name === name)
     assert.ok(tool, `Missing newsletter capability ${name}`)
@@ -71,7 +77,7 @@ export const verifyNewsletterFlow = async ({ browser, directory, width, origin }
     assert.ok(partialBounds.top < partialBounds.viewport && partialBounds.bottom > partialBounds.viewport)
     assert.equal(observed.blocks.some((item) => item.props.markup?.includes('Partially visible paragraph.')), false)
     const baseline = await page.evaluate(() => window.__newsletterSiteAgentFixture.registrations())
-    const fingerprint = (await snapshot()).value.capabilityFingerprint
+    const initialCapabilities = await snapshot()
     await screenshot('visible')
     observed = await choose('Heading')
     let block = observed.blocks.find((item) => item.type === 'Heading')
@@ -82,7 +88,16 @@ export const verifyNewsletterFlow = async ({ browser, directory, width, origin }
       === 'October plans')
     await page.getByTestId('newsletter-save-state').filter({ hasText: /^saved$/ }).waitFor()
     assert.equal(await page.evaluate(() => window.__newsletterSiteAgentFixture.registrations()), baseline)
-    assert.equal((await snapshot()).value.capabilityFingerprint, fingerprint)
+    const editedCapabilities = await snapshot()
+    assert.deepEqual(manifest(editedCapabilities), manifest(initialCapabilities))
+    assert.equal(editedCapabilities.value.capabilityStatus, initialCapabilities.value.capabilityStatus)
+    // The composite index includes DOM interaction shapes. Selecting a block
+    // replaces root-style fields with its own controls on desktop, so that
+    // freshness fingerprint must change even though semantic registration is stable.
+    const sameInteractions = JSON.stringify(interactionShapes(editedCapabilities))
+      === JSON.stringify(interactionShapes(initialCapabilities))
+    assert.equal(editedCapabilities.value.capabilityFingerprint === initialCapabilities.value.capabilityFingerprint,
+      sameInteractions)
     observed = await choose('Text')
     const inline = page.frameLocator('iframe').locator('.nl-text [contenteditable="true"]').first()
     await inline.focus()
