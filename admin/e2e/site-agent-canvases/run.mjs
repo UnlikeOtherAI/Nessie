@@ -11,6 +11,28 @@ assert.ok(process.env.SITE_AGENT_CANVAS_EVIDENCE_DIR && fromRepo
   && (fromRepo.startsWith('..') || isAbsolute(fromRepo)), 'Set evidence outside the worktree')
 await mkdir(evidence, { recursive: true })
 const records = []
+let stage = 'startup'
+let currentWidth = null
+let activePage = null
+const workflowGeometry = (page) => page.evaluate(() => [...document.querySelectorAll('[data-workflow-connection]')]
+  .slice(0, 20).map((connection) => {
+    const path = connection.querySelector('path')
+    const length = path?.getTotalLength() ?? 0
+    const start = path?.getPointAtLength(0), end = path?.getPointAtLength(length)
+    const rect = connection.getBoundingClientRect()
+    return { start: start ? { x: start.x, y: start.y } : null, end: end ? { x: end.x, y: end.y } : null,
+      box: { x: rect.x, y: rect.y, width: rect.width, height: rect.height } }
+  }))
+const settledDashboard = async (page) => {
+  // react-grid-layout animates transforms and sizes; an in-flight screenshot is not the final arrangement.
+  await page.waitForTimeout(300)
+  await page.waitForFunction(() => {
+    const rects = [...document.querySelectorAll('[data-dashboard-widget-id]')].map((element) => element.getBoundingClientRect())
+    return rects.every((rect, index) => rects.slice(index + 1).every((other) =>
+      Math.min(rect.right, other.right) - Math.max(rect.left, other.left) <= 0.5
+      || Math.min(rect.bottom, other.bottom) - Math.max(rect.top, other.top) <= 0.5))
+  }, undefined, { timeout: 3000 })
+}
 const inspect = async (page) => {
   await page.locator('[data-ready], [data-testid="workflow-canvas"], [data-testid="workflow-designer-unavailable"]').first().waitFor()
   return page.evaluate(async () => {
@@ -45,11 +67,14 @@ let browser
 try {
   browser = await launchBrowser()
   for (const width of [1280, 390]) {
+    currentWidth = width
     const context = await browser.newContext({ viewport: { width, height: 900 } })
     const page = await context.newPage()
+    activePage = page
     const errors = []
     page.on('pageerror', (error) => errors.push(error.message))
     await page.goto(`${ADMIN_URL}/e2e/site-agent-canvases/index.html?surface=dashboard`)
+    stage = 'dashboard-private-observation'
     await page.locator('[data-dashboard-widget-id]').first().waitFor()
     let dashboard = await semantic(page, 'dashboard_inspect')
     assert.ok(dashboard.widgets.length >= 1)
@@ -65,6 +90,7 @@ try {
     assert.ok(nestedPrivate.widgets.some((widget) => widget.label === 'Second widget'))
     await page.locator('[data-dashboard-widget-title]').first().evaluate((element) => element.removeAttribute('data-nessie-private'))
     const before = (await fixtureState(page)).calls.filter((call) => call.kind === 'commit').length
+    stage = 'dashboard-resize'
     dispatched(await invoke(page, 'dashboard_resize', { ref: first.ref, w: 3, h: 4 }))
     let state = await fixtureState(page)
     assert.equal(state.calls.filter((call) => call.kind === 'commit').length, before + 1)
@@ -74,11 +100,14 @@ try {
     const resized = dashboard.widgets.find((widget) => widget.label === 'First widget')
     assert.equal(resized.w, 3); assert.equal(resized.h, 4)
     const commits = state.calls.filter((call) => call.kind === 'commit').length
+    stage = 'dashboard-size-constraints'
     assert.equal((await invoke(page, 'dashboard_resize', { ref: resized.ref, w: 1, h: 1 })).status, 'failed')
     assert.equal((await fixtureState(page)).calls.filter((call) => call.kind === 'commit').length, commits)
+    stage = 'dashboard-move-and-rendered-layout'
     dispatched(await invoke(page, 'dashboard_move', { ref: resized.ref, x: width === 1280 ? 8 : 0, y: 0 }))
     state = await fixtureState(page)
     assert.equal(state.calls.filter((call) => call.kind === 'commit').length, commits + 1)
+    await settledDashboard(page)
     await page.screenshot({ path: resolve(evidence, `dashboard-edited-${width}.png`) })
     await page.goto(`${ADMIN_URL}/e2e/site-agent-canvases/index.html?surface=dashboard&readonly=1`)
     const readOnly = await inspect(page)
@@ -86,6 +115,7 @@ try {
     assert.equal(readOnly.capabilities.some((capability) => capability.name === 'dashboard_move'), false)
 
     await page.goto(`${ADMIN_URL}/e2e/site-agent-canvases/index.html?surface=kanban`)
+    stage = 'kanban-private-observation'
     await page.locator('[data-kanban-card]').first().waitFor()
     let board = await semantic(page, 'kanban_inspect')
     const source = board.tickets.find((ticket) => ticket.label === 'First ticket')
@@ -95,6 +125,7 @@ try {
     assert.equal((await semantic(page, 'kanban_inspect')).tickets.some((ticket) => ticket.label === 'First ticket'), false)
     assert.equal((await invoke(page, 'kanban_move', { ref: source.ref, targetRef: second.ref, placement: 'after' })).status, 'failed')
     await page.locator('[data-kanban-card]').first().evaluate((element) => element.removeAttribute('data-nessie-private'))
+    stage = 'kanban-reorder'
     dispatched(await invoke(page, 'kanban_move', { ref: source.ref, targetRef: second.ref, placement: 'after' }))
     state = await fixtureState(page)
     assert.equal(state.calls.at(-1).kind, 'move')
@@ -105,6 +136,7 @@ try {
     const current = board.tickets.find((ticket) => ticket.label === 'First ticket')
     const group = board.groups[0]
     assert.ok(group)
+    stage = 'kanban-group'
     dispatched(await invoke(page, 'kanban_move', { ref: current.ref, targetRef: group.ref, placement: 'inside' }))
     state = await fixtureState(page)
     assert.ok(state.calls.some((call) => call.path?.endsWith('/group')))
@@ -120,6 +152,7 @@ try {
     }
     const destination = board.columns.find((column) => column.name === 'Doing')
     assert.ok(destination)
+    stage = 'kanban-detach-and-move-column'
     dispatched(await invoke(page, 'kanban_move', { ref: nested.ref, targetRef: destination.ref, placement: 'after' }))
     state = await fixtureState(page)
     assert.equal(state.tasks.find((task) => task.title === 'First ticket').parentTaskId, null)
@@ -128,6 +161,7 @@ try {
       placement: 'after' })).status, 'failed')
     await page.screenshot({ path: resolve(evidence, `kanban-edited-${width}.png`) })
     await page.goto(`${ADMIN_URL}/e2e/site-agent-canvases/index.html?surface=kanban&managed=1`)
+    stage = 'kanban-managed-refusal'
     board = await semantic(page, 'kanban_inspect')
     assert.equal((await invoke(page, 'kanban_move', { ref: board.tickets[0].ref, targetRef: board.tickets[1].ref,
       placement: 'after' })).status, 'failed')
@@ -137,22 +171,44 @@ try {
     records.push({ width, dashboard: true, kanbanReorderGroupUngroupMove: true, managedRefused: true, readOnly: true })
 
     await page.goto(`${ADMIN_URL}/e2e/workflow-designer/index.html?scenario=saved`)
+    stage = 'workflow-admission'
     if (width === 390) {
       await page.getByTestId('workflow-designer-unavailable').waitFor()
       assert.equal((await inspect(page)).capabilities.some((capability) => capability.name.startsWith('workflow_')), false)
     } else {
       await page.getByTestId('workflow-canvas').waitFor()
+      await page.waitForFunction(() => document.querySelectorAll(
+        '[data-workflow-node-id]:not([data-workflow-handle-kind])').length === 5)
+      await page.getByRole('button', { name: 'Show every step', exact: true }).click()
       let graph = await semantic(page, 'workflow_inspect')
-      assert.ok(graph.nodes.length >= 2)
-      assert.equal((await page.locator('[data-workflow-connection]').first().boundingBox()).height, 0,
-        'The fixture must exercise a painted horizontal SVG connection')
+      assert.equal(graph.nodes.length, 5)
+      stage = 'workflow-align-horizontal-ports'
+      const initialConnection = graph.connections[0]
+      assert.ok(initialConnection)
+      const initialTarget = graph.nodes.find((node) => node.ref === initialConnection.toRef)
+      assert.ok(initialTarget)
+      const initialGeometry = (await workflowGeometry(page))[0]
+      assert.ok(initialGeometry?.start && initialGeometry.end)
+      // Move through the normal graph owner using actual rendered world-port coordinates.
+      dispatched(await invoke(page, 'workflow_move', { ref: initialTarget.ref, x: initialTarget.x,
+        y: Math.round(initialTarget.y + initialGeometry.start.y - initialGeometry.end.y) }))
+      await page.getByRole('button', { name: 'Show every step', exact: true }).click()
+      graph = await semantic(page, 'workflow_inspect')
+      const alignedGeometry = (await workflowGeometry(page))[0]
+      stage = 'workflow-horizontal-painted-connection'
+      assert.ok(Math.abs(alignedGeometry.start.y - alignedGeometry.end.y) <= 0.01,
+        `Port centers are not aligned: ${JSON.stringify(alignedGeometry)}`)
+      assert.ok(alignedGeometry.box.height <= 0.5,
+        `A horizontal painted connection should have a subpixel geometric height: ${JSON.stringify(alignedGeometry)}`)
       assert.equal(graph.connections.length, 4, 'Horizontal painted strokes must remain inspectable')
       const horizontal = graph.connections[0]
       const fromLabel = graph.nodes.find((node) => node.ref === horizontal.fromRef).label
       const toLabel = graph.nodes.find((node) => node.ref === horizontal.toRef).label
+      stage = 'workflow-remove-horizontal-connection'
       dispatched(await invoke(page, 'workflow_remove_connection', { ref: horizontal.ref }))
       graph = await semantic(page, 'workflow_inspect')
       assert.equal(graph.connections.length, 3)
+      stage = 'workflow-reconnect'
       dispatched(await invoke(page, 'workflow_connect', {
         fromRef: graph.nodes.find((node) => node.label === fromLabel).ref,
         toRef: graph.nodes.find((node) => node.label === toLabel).ref,
@@ -160,6 +216,7 @@ try {
       graph = await semantic(page, 'workflow_inspect')
       assert.equal(graph.connections.length, 4)
       const selected = graph.nodes[1]
+      stage = 'workflow-select-and-move'
       dispatched(await invoke(page, 'workflow_select', { ref: selected.ref }))
       await page.locator('[data-workflow-node-id][data-selected="true"]').waitFor()
       graph = await semantic(page, 'workflow_inspect')
@@ -170,6 +227,7 @@ try {
       await page.getByRole('button', { name: 'Show every step', exact: true }).click()
       graph = await semantic(page, 'workflow_inspect')
       const remove = graph.nodes.find((node) => node.label === selected.label)
+      stage = 'workflow-confirm-removal'
       const removal = await invoke(page, 'workflow_remove', { ref: remove.ref })
       dispatched(removal); assert.equal(removal.confirmationRequired, true)
       await page.getByRole('dialog').waitFor()
@@ -179,6 +237,7 @@ try {
       graph = await semantic(page, 'workflow_inspect')
       assert.equal(graph.nodes.length, 4)
       const addition = await invoke(page, 'workflow_add')
+      stage = 'workflow-add-from-menu'
       dispatched(addition); assert.equal(addition.choiceRequired, true)
       await page.getByRole('menu').waitFor()
       await page.getByRole('menuitem', { name: /Transform/ }).click()
@@ -189,6 +248,7 @@ try {
       assert.equal(graph.nodes.length, 5)
       await page.screenshot({ path: resolve(evidence, `workflow-edited-${width}.png`) })
       await page.goto(`${ADMIN_URL}/e2e/site-agent-canvases/index.html?surface=ports`)
+      stage = 'workflow-classifier-port-ownership'
       await page.getByTestId('workflow-canvas').waitFor()
       graph = await semantic(page, 'workflow_inspect')
       const firstClassifier = graph.nodes.find((node) => node.label === 'First classifier')
@@ -203,6 +263,7 @@ try {
       assert.equal((await page.evaluate(() => window.__graphFixture)).calls.length, 0)
       await page.locator('[data-workflow-node-id="classifier-a"]').first()
         .evaluate((element) => element.setAttribute('data-nessie-private', ''))
+      stage = 'workflow-private-node'
       assert.equal((await semantic(page, 'workflow_inspect')).nodes.some((node) => node.label === 'First classifier'), false)
       assert.equal((await invoke(page, 'workflow_select', { ref: firstClassifier.ref })).status, 'failed')
       await page.locator('[data-workflow-node-id="classifier-a"]').first()
@@ -221,6 +282,17 @@ try {
 } catch (error) {
   console.error(error)
   console.error(admin.output().slice(-4000))
+  const geometry = activePage ? await workflowGeometry(activePage).catch(() => null) : null
+  const layout = activePage ? await activePage.evaluate(() => ({
+    layout: window.__canvasFixture?.layout ?? null,
+    widgets: [...document.querySelectorAll('[data-dashboard-widget-id]')].map((element) => {
+      const rect = element.getBoundingClientRect()
+      return { x: rect.x, y: rect.y, width: rect.width, height: rect.height }
+    }),
+  })).catch(() => null) : null
+  await writeFile(resolve(evidence, 'failure.json'), JSON.stringify({ status: 'failed', stage, width: currentWidth,
+    error: { name: error.name, message: error.message.slice(0, 2000) }, completed: records, geometry, layout }, null, 2))
+  await activePage?.screenshot({ path: resolve(evidence, `failure-${currentWidth}.png`) }).catch(() => undefined)
   process.exitCode = 1
 } finally {
   await browser?.close()
