@@ -1,5 +1,5 @@
 import type { PrismaClient } from '@prisma/client'
-import { signOutgoingMail } from '@nessie/team-admin'
+import { signOutgoingMail, type SignedOutgoingMail } from '@nessie/team-admin'
 
 /**
  * The company signature for a hosted agent mailbox's send, appended where the
@@ -11,7 +11,7 @@ export const signHostedEmailDraft = (
   prisma: PrismaClient,
   input: { organizationId: string; agentId: string; mailbox: { id: string; address: string;
     displayName: string | null }; text: string },
-): Promise<{ text: string; html?: string }> => signOutgoingMail(prisma, {
+): Promise<SignedOutgoingMail> => signOutgoingMail(prisma, {
   organizationId: input.organizationId, kind: 'agent', mailboxId: input.mailbox.id, address: input.mailbox.address,
   author: { kind: 'agent', agentId: input.agentId, displayName: input.mailbox.displayName ?? undefined },
   body: input.text,

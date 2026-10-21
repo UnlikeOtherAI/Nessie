@@ -82,6 +82,7 @@ export const replyToEmailTriggerArrival = async (
       author: { kind: 'agent', agentId: run.agentId }, body: args.text })
     return dispatchMailboxSendAction(prisma, { clientRequestId: key, connection: mailbox.connection,
       organizationId: owner.organizationId, ownerUserId: owner.userId, automaticReply: true, html: signed.html,
+      inlineImages: signed.inlineImages,
       mail: { idempotencyKey: key, to: [scope.senderAddress], subject: original.subject,
         body: signed.text, inReplyTo: original.messageId } }, { ...deps, authorizeDispatch: authorizeReplyDispatch })
   }
