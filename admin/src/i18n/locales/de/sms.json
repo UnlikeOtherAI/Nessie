@@ -462,6 +462,7 @@
   "voiceTextsOnly": "Nur Textnachrichten",
   "voicePersonalAssistant": "Persönlicher Assistent",
   "voiceServiceExplanation": "Die Aktivierung ist kostenlos. Anrufe und Live-Audio werden pro Minute abgerechnet, die Modellnutzung nach Tokens.",
+  "myCalls": "Meine Anrufe",
   "callsTitle": "Anrufe",
   "callSelectResponder": "Wählen Sie oben aus, wer Anrufe annimmt, um sie einzuschalten.",
   "callDestination": "Zielrufnummer",

@@ -192,8 +192,10 @@ with an unversioned generic inbound URL.
 Telephone call-progress callbacks use the same configured Twilio account and
 public API origin at `/api/voice/telephone/status?callId=<call UUID>`. The API
 validates Twilio's signature and account, then records only an existing call's
-sequenced status. This receipt is not yet configured on a Voice number or call
-request; telephone admission, media and voice billing remain disabled.
+sequenced status. The selected team's Calls responder configures the number's
+VoiceUrl separately from its SMS webhook. Outbound requests attach the status
+callback to the admitted call. Calling also requires a live UOA Voice grant,
+reservation and Ledger audio entitlement; an SMS number alone does not enable it.
 
 Only documented SMS-capable mobile inventory is supported. Live regulatory
 requirements and same-business legal addresses/evidence govern acquisition.
