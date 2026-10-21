@@ -31,9 +31,6 @@ export const archiveKind = (filename: string): 'gzip' | 'container' | null => {
   return /\.(zip|rar|tar|7z)$/.test(name) ? 'container' : null
 }
 
-export const archiveFolderName = (filename: string): string =>
-  filename.replace(/\.(tar\.(gz|bz2|xz)|tgz|tbz2?|txz|zip|rar|tar|7z|gz)$/i, '') || 'Archive'
-
 const validateName = (name: string): void => {
   const parts = name.replace(/\/$/, '').split('/')
   if (!name || name.startsWith('/') || name.includes('\\') || /[\x00-\x1f\x7f*?\[\]]/.test(name)

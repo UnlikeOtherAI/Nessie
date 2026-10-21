@@ -1,5 +1,7 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { ApiClientError } from '@nessie/client-core'
+import { archiveFolderName } from '@nessie/schemas'
 import { useUnarchive } from '../../../facades/knowledge/file-hooks'
 import { useKnowledgePage } from '../../../facades/knowledge/hooks'
 import { useToasts } from '../../../providers/ToastProvider'
@@ -26,15 +28,17 @@ export const ArchiveContentsDialog = ({
   const effectiveVersionId = versionId ?? page.data?.latestVersion?.id
   const unarchive = useUnarchive()
   const [error, setError] = useState<string | null>(null)
+  const folderTitle = archiveFolderName(title)
   const extract = () => {
     if (!effectiveVersionId) return
     unarchive.mutate({ pageId, versionId: effectiveVersionId, spaceId }, {
     onSuccess: (result) => {
       pushToast({ title: t('unarchiveDone', { title: result.title }), body: '' })
-      onExtracted?.(result.folderId)
       onClose()
+      onExtracted?.(result.folderId)
     },
-    onError: () => setError(t('unarchiveFailed')),
+    onError: (cause) => setError(cause instanceof ApiClientError && cause.code === 'ARCHIVE_FOLDER_EXISTS'
+      ? t('unarchiveFolderExists', { title: folderTitle }) : t('unarchiveFailed')),
     })
   }
 
@@ -43,9 +47,13 @@ export const ArchiveContentsDialog = ({
       dismissDisabled={unarchive.isPending}
       footer={canWrite ? (
         <div className="flex items-center justify-end">
-          <button className="admin-button admin-button-primary" disabled={unarchive.isPending || !effectiveVersionId}
-            onClick={extract} type="button">
-            {unarchive.isPending ? t('unarchiving') : t('unarchive')}
+          <button
+            className="admin-button admin-button-primary min-h-11"
+            disabled={unarchive.isPending || !effectiveVersionId}
+            onClick={extract}
+            type="button"
+          >
+            {unarchive.isPending ? t('unarchiving') : t('unarchiveToFolder', { title: folderTitle })}
           </button>
         </div>
       ) : undefined}
@@ -54,7 +62,9 @@ export const ArchiveContentsDialog = ({
       size="lg"
       title={title}
     >
-      <p className="mb-3 text-sm text-[color:var(--tx2)]">{t('archiveStillCompressed')}</p>
+      <p className="mb-3 text-sm text-[color:var(--tx2)]">
+        {canWrite ? t('archiveStillCompressed') : t('archiveReadOnly')}
+      </p>
       {error ? <p role="alert" className="mb-3 text-sm text-[color:var(--danger)]">{error}</p> : null}
       {effectiveVersionId ? <ArchiveContents pageId={pageId} versionId={effectiveVersionId} />
         : <p>{t('loading')}</p>}

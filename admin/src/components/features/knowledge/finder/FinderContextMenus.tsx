@@ -6,8 +6,6 @@ import { useQueryClient } from '@tanstack/react-query'
 import type { KnowledgeAccessSummary } from '@nessie/schemas'
 import type { KnowledgePageRecord } from '../../../../facades/knowledge/hooks'
 import { useReindexPage, useRenamePage } from '../../../../facades/knowledge/finder-hooks'
-import { useUnarchive } from '../../../../facades/knowledge/file-hooks'
-import { useKnowledgePageLookup } from '../../../../facades/knowledge/hooks'
 import { openFinderMenuTarget } from './openFinderMenuTarget'
 import { useAuthSession } from '../../../../providers/AuthSessionProvider'
 import { useToasts } from '../../../../providers/ToastProvider'
@@ -71,6 +69,7 @@ export type {
 
 export const useFinderMenus = ({
   onOpenArchive,
+  onUnarchive,
   onConvertToSpreadsheet,
   onCreateRootFolder,
   onCreateSpreadsheet,
@@ -91,8 +90,6 @@ export const useFinderMenus = ({
   const menu = useContextMenu()
   const rename = useRenamePage()
   const reindex = useReindexPage()
-  const unarchive = useUnarchive()
-  const lookupPage = useKnowledgePageLookup()
   const removeShare = useRemovePageShare()
 
   // Every write a menu starts says so when it fails: a row that silently
@@ -278,17 +275,11 @@ export const useFinderMenus = ({
           if (first) onConvertToSpreadsheet(first)
         }
         : undefined,
-      unarchive: () => {
+      unarchive: onUnarchive ? () => {
         const target = first ?? virtualRow
         if (!target || target.kind !== 'file') return
-        void lookupPage.mutateAsync(target.id).then((page) => {
-          const version = page.latestVersion
-          if (!version) throw new Error('Missing archive version')
-          return unarchive.mutateAsync({ pageId: page.id, versionId: version.id, spaceId: page.spaceId })
-        }).then((result) => {
-          pushToast({ body: '', title: t('unarchiveDone', { title: result.title }) })
-        }).catch(failed(t('unarchiveFailed')))
-      },
+        onUnarchive(target.id, target.title)
+      } : undefined,
       openAgent: () => {
         const agentId = rootRow?.kind === 'space' ? rootRow.space.ownerAgentId : null
         if (agentId) void navigate(`/admin/agents/${agentId}`)
@@ -367,7 +358,7 @@ export const useFinderMenus = ({
     onCreateRootFolder, onCreateSpreadsheet, onImportSpreadsheet, onNewFolderIn, onOpenArchive,
     onRefresh, onUploadFiles,
     openDocument, openSharing, pushToast, t,
-    queryClient, reindex, removeShare, renderMoveTo, space, targetPages, lookupPage, unarchive,
+    queryClient, reindex, removeShare, renderMoveTo, space, targetPages, onUnarchive,
   ])
 
   const items = useMemo(() => (menuTarget

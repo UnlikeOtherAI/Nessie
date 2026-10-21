@@ -56,6 +56,7 @@ export type FinderMenus = {
  */
 export type UseFinderMenusOptions = {
   onOpenArchive?: (pageId: string, spaceId: string, title: string, canWrite: boolean, versionId?: string) => void
+  onUnarchive?: (pageId: string, title: string) => void
   /** The rows selected in the active column; a menu on one of them acts on all. */
   selectedIds?: readonly string[]
   /** Starts the inline "new folder" row in a folder the browser owns. */
