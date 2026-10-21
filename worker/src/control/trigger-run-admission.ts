@@ -106,6 +106,15 @@ export const assertTriggerRunAdmission = async (
     config: input.config,
     triggerType: input.triggerType,
   })
+  // A local member who lost org or team access needs that access restored.
+  // Classify it before identity admission, which otherwise reports every
+  // local membership denial as a reauthorization problem.
+  const organization = await prisma.organization.findUnique({
+    where: { id: executionOrigin.organizationId }, select: { externalOrgId: true },
+  })
+  if (!organization) throw new TriggerLaunchOriginError('launch_origin_invalid',
+    'its saved organization no longer exists')
+  if (!organization.externalOrgId) await assertTriggerExecutionOriginTenant(prisma, executionOrigin)
   const authority = executionOrigin.userId && executionOrigin.teamId
     ? await (humanAuthorityAdmission ?? createUoaHumanAdmission(prisma))({
       organizationId: executionOrigin.organizationId, teamId: executionOrigin.teamId,
@@ -114,7 +123,7 @@ export const assertTriggerRunAdmission = async (
   if (executionOrigin.userId && authority?.status !== 'allowed') {
     throw new TriggerLaunchOriginError('uoa_identity_unverifiable', 'its original authorization is no longer valid')
   }
-  await assertTriggerExecutionOriginTenant(prisma, executionOrigin,
+  if (organization.externalOrgId) await assertTriggerExecutionOriginTenant(prisma, executionOrigin,
     authority?.status === 'allowed' ? authority.entitlements : undefined)
   if (thread.channel.dashboardId && !await prisma.dashboard.findFirst({
     where: { id: thread.channel.dashboardId, organizationId: executionOrigin.organizationId, archivedAt: null },
