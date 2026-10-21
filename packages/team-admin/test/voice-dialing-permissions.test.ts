@@ -3,7 +3,7 @@ import test from 'node:test'
 
 import { domesticVoiceDialingReady, ensureDomesticVoiceDialing } from
   '../src/voice-dialing-permissions.js'
-import type { SmsProviderContext } from '../src/sms-provider-request.js'
+import { smsProviderRequest, type SmsProviderContext } from '../src/sms-provider-request.js'
 
 const context = (options: { enabled?: boolean; lostPost?: boolean; apply?: boolean } = {}) => {
   let enabled = options.enabled ?? false
@@ -45,4 +45,13 @@ test('a lost provider response is reconciled by read; an unconfirmed update is r
   await assert.rejects(ensureDomesticVoiceDialing(refused.provider, 'GB'),
     /SMS provider operation unavailable/)
   assert.equal(await domesticVoiceDialingReady(refused.provider, 'GB'), false)
+})
+
+test('the global voice credential is restricted to dialing permission routes', async () => {
+  const { provider, requests } = context()
+  await assert.rejects(smsProviderRequest(provider, 'voice', '/v1/Calls'),
+    /SMS provider operation unavailable/)
+  await assert.rejects(smsProviderRequest(provider, 'voice', '/v1/DialingPermissions/Countries/US',
+    { method: 'POST' }), /SMS provider operation unavailable/)
+  assert.equal(requests.length, 0)
 })

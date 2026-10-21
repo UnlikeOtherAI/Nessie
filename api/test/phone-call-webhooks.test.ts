@@ -117,6 +117,57 @@ test('signed inbound call with a pending member number gets verification guidanc
   } finally { await app.close() }
 })
 
+test('a saved verified caller is admitted without another six-digit prompt', async () => {
+  const organizationId = randomUUID(), teamId = randomUUID(), allocationId = randomUUID()
+  const incoming = { AccountSid: accountSid, CallSid: callSid,
+    From: fields.From, To: fields.To }
+  let admitted = 0
+  let state = 'unstarted'
+  const prisma = { smsNumber: { findFirst: async () => ({ id: randomUUID() }) },
+    phoneCall: { updateMany: async ({ data }: { data: { proofState: string } }) => {
+      state = data.proofState
+      return { count: 1 }
+    } },
+    $transaction: async (run: (tx: unknown) => Promise<unknown>) => run({
+      $executeRaw: async () => undefined,
+      smsNumber: { findFirst: async () => ({ organizationId, allocations: [{
+        id: allocationId, endpoint: { teamId, status: 'active' }, voiceBinding: null,
+      }] }) },
+      phoneCall: { findUnique: async () => null,
+        create: async ({ data }: { data: Record<string, unknown> }) => ({
+          id: callId, ...data, proofState: 'unstarted', callerSubject: null, endedAt: null,
+        }) },
+    }) }
+  const sms = { publicInboundUrl: 'https://api.example.test/api/comms/webhooks/sms/inbound',
+    provider: { config: { accountSid, webhookAuthToken: 'test-voice-webhook-token' } } }
+  const app = Fastify()
+  registerPhoneCallWebhookRoutes(app, { prisma } as unknown as RouteDeps,
+    sms as unknown as CommsSmsRuntime, {
+      lookup: async () => ({ authentication: 'none', match: {
+        state: 'verified', subject: 'member-1', verifiedAt: new Date().toISOString(),
+      } }),
+      callAdmission: async (call) => {
+        admitted += 1
+        return { status: 'admitted', authentication: 'registered_caller_id',
+          assurance: 'registered_caller_id', possession_verified_this_call: false,
+          subject: 'member-1', tokenVersion: 2, organisationId: call.organizationId,
+          teamId: call.teamId, callId: call.callId, issuedAt: new Date().toISOString(),
+          expiresAt: new Date(Date.now() + 300_000).toISOString() }
+      },
+    })
+  try {
+    const valid = await app.inject({ method: 'POST', url: '/api/voice/telephone/incoming',
+      headers: { 'content-type': 'application/x-www-form-urlencoded',
+        'x-twilio-signature': signature('https://api.example.test/api/voice/telephone/incoming', incoming) },
+      payload: new URLSearchParams(incoming).toString() })
+    assert.equal(valid.statusCode, 200)
+    assert.equal(admitted, 1)
+    assert.equal(state, 'registered_caller_id')
+    assert.doesNotMatch(valid.body, /<Gather|six.digit|number is not verified/)
+    assert.match(valid.body, /cannot take your call right now/)
+  } finally { await app.close() }
+})
+
 test('signed call proof binds six DTMF digits to the original call and consumes them once', async () => {
   const challengeId = randomUUID()
   let proofState = 'sent'

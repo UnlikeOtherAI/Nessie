@@ -3,7 +3,8 @@ import { z } from 'zod'
 import { admitIncomingPhoneCall, admitOutboundPhoneAnswer, verifySmsWebhook } from '@nessie/team-admin'
 import { sendApiError } from '../lib/api.js'
 import { recordIncomingPhoneCallStatus, recordPhoneCallStatus } from '../services/voice/telephony/phone-call-status.js'
-import { startInboundCallProof, verifyInboundCallProof } from '../services/voice/telephony/phone-call-proof.js'
+import { verifyInboundCallProof } from '../services/voice/telephony/phone-call-proof.js'
+import { admitRegisteredCallerId } from '../services/voice/telephony/phone-caller-admission.js'
 import { twilioGatherProofCode, twilioUnavailableVoice,
   twilioUnverifiedNumber } from '../services/voice/telephony/twilio-call-wire.js'
 import { uoaTelephoneService } from '../services/voice/telephony/uoa-telephone-service.js'
@@ -14,7 +15,7 @@ const Query = z.object({ callId: z.string().uuid() }).strict()
 const ProofQuery = Query.extend({ challengeId: z.string().uuid() }).strict()
 type TelephoneService = Pick<ReturnType<typeof uoaTelephoneService>, 'lookup'>
   & Partial<Pick<ReturnType<typeof uoaTelephoneService>,
-    'startProof' | 'reserveProofSms' | 'verifyProof'>>
+    'callAdmission' | 'verifyProof'>>
 
 /** Signed Twilio progress receipt. A call intent must already exist; no callback may create one. */
 export const registerPhoneCallWebhookRoutes = (
@@ -116,20 +117,12 @@ export const registerPhoneCallWebhookRoutes = (
         if (lookup.match?.state === 'pending' || lookup.match?.state === 'ambiguous') {
           return twiml(twilioUnverifiedNumber())
         }
-        if (lookup.match?.state === 'verified' && service.startProof
-          && service.reserveProofSms) {
-          const challengeId = call.proofState === 'sent' ? call.proofChallengeId
-            : await startInboundCallProof({ prisma: deps.prisma, sms, call,
-              service: { startProof: service.startProof, reserveProofSms: service.reserveProofSms } })
-          if (challengeId) {
-            const action = new URL('/api/voice/telephone/proof', sms.publicInboundUrl)
-            action.searchParams.set('callId', call.id)
-            action.searchParams.set('challengeId', challengeId)
-            return twiml(twilioGatherProofCode({ actionUrl: action.toString() }))
-          }
+        if (lookup.match?.state === 'verified' && service.callAdmission) {
+          await admitRegisteredCallerId({ prisma: deps.prisma, call, lookup,
+            service: { callAdmission: service.callAdmission } })
         }
-        // Unknown callers wait for the external Clients runtime; verified callers
-        // cannot receive private context until both proof and the media runtime are ready.
+        // Unknown callers wait for the external Clients runtime. A registered
+        // caller cannot enter a paid model until billing and media are ready.
         return twiml(twilioUnavailableVoice())
       } catch (error) {
         request.log.error({ name: error instanceof Error ? error.name : 'unknown' },

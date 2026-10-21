@@ -32,21 +32,18 @@ dispatch sends the UOA-issued six-digit code without creating a Clients message
 or persisting its text. The profile displays the verified badge, private/team
 visibility switch and code entry. These changes have not been exercised against
 the deployed UOA contract or a live Twilio sender; they do not yet admit calls.
-Nessie's telephone service client signs UOA lookup and per-call proof requests
+Nessie's telephone service client signs UOA lookup and call admission requests
 with a call-scoped assertion containing a number digest and no user principal.
-It strictly parses routing and proof responses. The signed inbound webhook
+It strictly parses routing and admission responses. The signed inbound webhook
 pins an owned number and current team allocation before UOA lookup. Pending
 and ambiguous member claims hear verification guidance and hang up. Verified
-matches now begin a call-bound UOA proof after a live same-country sender check.
-The six-digit SMS uses the private prepaid dispatch and a UOA call-challenge
-reservation; no Clients message or human actor is fabricated. Twilio collects
-the digits through a signed callback, and Nessie stores only a short-lived
-telephone possession receipt bound to the original call and team. Retry of the
-incoming webhook cannot issue a second code for the same call. A signed proof
-callback cannot create a call or become a browser login. The proof currently
-ends with an unavailable message because the model and external Clients voice
-runtimes are unfinished. Unknown callers also hear unavailable. A routing
-match alone grants no private access. No live VoiceUrl was changed.
+matches use UOA's call-bound `registered_caller_id` admission without sending
+another SMS code. Nessie stores its short-lived subject, team and expiry on
+the call, distinctly from a signed-in session or fresh telephone SMS proof.
+The older signed call-proof callback remains available for a later step-up,
+but the normal incoming route does not invoke it. Admitted calls currently
+hear unavailable because paid model and external Clients voice runtimes are
+unfinished. Unknown callers also hear unavailable. No live VoiceUrl was changed.
 The selected-team People roster relays UOA's optional verified, opted-in
 `identity.telephoneNumber` to colleagues and labels it verified. The
 organisation-wide roster does not include this field. UOA decides disclosure
@@ -84,7 +81,7 @@ intent and validates the stored From/To. It currently returns unavailable
 TwiML for every call, so no AI session or paid user-facing route is active.
 The media lease helper creates a short-lived, deterministic nonce for signed
 answer retries and claims one Twilio stream under a database lock. It refuses
-unpaid calls, missing agent/model snapshots and expired member call proofs.
+unpaid calls, missing agent/model snapshots and expired caller admissions.
 The fixed public media WebSocket endpoint validates Twilio's upgrade signature;
 its bounded, serial frame handler claims the lease before opening a model.
 No paid provider backend is connected, so the endpoint refuses connections and
@@ -173,14 +170,12 @@ team receives no selected-team member authority.
 
 Enrollment proves control at that time, not every later call. Twilio's signed
 webhook authenticates its request but not the displayed caller ID; caller ID
-can be spoofed, and Twilio's SHAKEN/STIR verification currently covers only
-the US and France. Before granting inside-Nessie context and tools, send a
-fresh six-digit code to the verified number and collect it by DTMF in the
-live call. Failed, expired or missing challenges play the verification
-guidance and end the call. Challenges are single-use, short-lived and rate
-limited. The `From` header may select a potential route, never authorize a
-member session. This adds a step to each privileged call because PSTN caller
-ID alone cannot safely confer signed-in authority.
+can be spoofed. A saved verified number can receive a call-bound,
+`registered_caller_id` admission from UOA and speak to the Personal Assistant
+without another code. This lower assurance is distinct from a signed-in
+session. Sensitive actions require stronger proof or approval. An expired or
+revoked admission must stop access, and an unknown caller must never inherit
+member authority from the `From` header alone.
 
 ## What exists, and what must change
 
