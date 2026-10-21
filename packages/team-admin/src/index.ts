@@ -526,3 +526,6 @@ export * from './contact-form-fields.js'
 export * from './contact-forms.js'
 export * from './contact-form-intake.js'
 export * from './contact-form-submissions.js'
+
+export * from './private-sms-dispatch.js'
+export * from './personal-sms-scope.js'
