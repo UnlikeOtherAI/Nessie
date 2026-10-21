@@ -191,7 +191,7 @@ try {
       ['native-dialogs-open-reverse', 'Native dialog first', 'Native dialog second'],
       ['nested-stacking-context', 'Nested context foreground', 'Nested child with large z'],
       ['popover-on-dialog', 'Top-layer popover foreground', 'Top-layer dialog covered'],
-      ['popover-outside-modal', 'Modal dialog foreground', 'Inert sibling popover'],
+      ['popover-outside-modal', 'Modal dialog foreground', 'Sibling popover outside modal'],
       ['dialog-on-popover', 'Top-layer dialog foreground', 'Top-layer popover covered'],
     ]
     for (const [scenario, foregroundName, coveredName] of overlayScenarios) {
@@ -231,9 +231,11 @@ try {
         }
       }
       if (scenario === 'popover-outside-modal') {
-        assert.equal(await page.locator('[aria-label="Inert sibling popover"]')
-          .evaluate((element) => element.matches(':inert')), true,
-        'Chrome marks a popover outside the modal dialog subtree inert')
+        assert.equal(await page.evaluate(() => {
+          const dialog = document.querySelector('dialog[open]')
+          const modalPopover = document.querySelector('[aria-label="Sibling popover outside modal"]')
+          return Boolean(dialog?.matches(':modal') && modalPopover && !dialog.contains(modalPopover))
+        }), true, 'Chrome identifies an actual modal dialog and a sibling popover outside its subtree')
       }
       const beforeClose = await page.evaluate(() => window.capabilitiesFixture.getEpoch())
       await page.evaluate(() => window.capabilitiesFixture.closeForegroundRoot())

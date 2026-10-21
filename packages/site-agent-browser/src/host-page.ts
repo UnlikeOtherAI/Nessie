@@ -4,7 +4,6 @@ const OVERLAY_SELECTOR = 'dialog[open], [popover], [role="dialog"], [role="menu"
 
 const overlayCandidate = (element: HTMLElement, document: Document): boolean =>
   isSiteAgentVisible(element)
-  && !element.matches(':inert')
   && !element.matches('[data-nessie-assistant-panel]')
   && !element.querySelector('[data-nessie-assistant-panel]')
   // Inline selection lists (the Finder's columns) are page content, not a foreground overlay.
@@ -37,13 +36,8 @@ const overlayStackAt = (document: Document, candidates: Set<Element>, x: number,
   return stack
 }
 
-/** Only return a foreground business overlay when browser hit testing establishes one unambiguous owner. */
-export const siteAgentHostRoots = (document: Document): Element[] => {
-  const overlays = [...document.querySelectorAll<HTMLElement>(OVERLAY_SELECTOR)]
-    .filter((element) => overlayCandidate(element, document))
-  if (!overlays.length) return [document.body]
-  if (typeof document.elementsFromPoint !== 'function') return []
-
+const foremostOverlay = (document: Document, overlays: HTMLElement[]): HTMLElement | null => {
+  if (!overlays.length || typeof document.elementsFromPoint !== 'function') return null
   const candidates = new Set<Element>(overlays)
   const below = new Map<Element, Set<Element>>(overlays.map((element) => [element, new Set()]))
   const foregroundAtPoint = new Set<Element>()
@@ -62,8 +56,32 @@ export const siteAgentHostRoots = (document: Document): Element[] => {
 
   const foremost = overlays.filter((element) => foregroundAtPoint.has(element)
     && !overlays.some((other) => other !== element && below.get(other)?.has(element)))
+  return foremost.length === 1 ? foremost[0]! : null
+}
+
+/** Only return a foreground business overlay when browser hit testing establishes one unambiguous owner. */
+export const siteAgentHostRoots = (document: Document): Element[] => {
+  let overlays = [...document.querySelectorAll<HTMLElement>(OVERLAY_SELECTOR)]
+    .filter((element) => overlayCandidate(element, document))
+  if (!overlays.length) return [document.body]
+  if (typeof document.elementsFromPoint !== 'function') return []
+
+  const openDialogs = [...document.querySelectorAll<HTMLDialogElement>('dialog[open]')]
+  const supportsModalSelector = document.defaultView?.CSS?.supports('selector(:modal)') ?? false
+  if (openDialogs.length && !supportsModalSelector) return []
+  const modalDialogs = openDialogs.filter((dialog) => dialog.matches(':modal'))
+  if (modalDialogs.length) {
+    // A modal makes the rest of its document inert. Only its own subtree can
+    // contribute nested overlays; establish the active modal by real paint order.
+    const modal = foremostOverlay(document, modalDialogs)
+    if (!modal) return []
+    overlays = overlays.filter((element) => element === modal || modal.contains(element))
+    if (!overlays.includes(modal)) return []
+  }
+
   // Non-overlapping candidates, unavailable hit-testing, and contradictory paint evidence all fail closed.
-  return foremost.length === 1 ? foremost : []
+  const foreground = foremostOverlay(document, overlays)
+  return foreground ? [foreground] : []
 }
 
 /** URL values stay in this closure; only a new opaque epoch is emitted. */

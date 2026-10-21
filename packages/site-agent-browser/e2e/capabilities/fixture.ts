@@ -302,7 +302,7 @@ fixtureWindow.capabilitiesFixture = {
       const dialog = panel('Modal dialog foreground', stack,
         'position:fixed;inset:20px;margin:0;background:white;padding:24px', 'dialog') as HTMLDialogElement
       dialog.showModal()
-      const popover = panel('Inert sibling popover', stack,
+      const popover = panel('Sibling popover outside modal', stack,
         'position:fixed;inset:100px;background:white;padding:24px')
       popover.setAttribute('popover', 'manual')
       popover.showPopover()
