@@ -184,6 +184,7 @@ export const makeFixture = (options: FixtureOptions = {}) => {
 
   const prisma = {
     organization: { findUnique: async () => ({ externalOrgId: null }) },
+    user: { findUnique: async () => ({ uoaSub: null }) },
     message: { findUnique: async () => ({ metadata: null, role: 'user' }) },
     agent: {
       count: async () => options.entitledAgentName === null ? 0 : 1,
