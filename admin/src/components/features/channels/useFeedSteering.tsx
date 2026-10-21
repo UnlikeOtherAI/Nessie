@@ -1,11 +1,10 @@
 import { useTranslation } from 'react-i18next'
-import { Reply } from 'lucide-react'
 import type { AgentRecord, ChannelRecord, ThreadMessageRecord, UserRecord } from '../../../lib/api-client'
 import type { PendingStreamMessage } from '../../../facades/threads/thinking'
 import { useLocateThreadMessage } from '../../../facades/threads/hooks'
 import { notifyMutationError } from '../../../providers/ToastProvider'
 import type { FeedSteering, ThoughtSteerHandlers } from './feed-steering'
-import { isSharedRoom, steeringReach, steeringSubLineMessage, steersFromThoughtProcess } from './steering-reach'
+import { steeringReach, steeringSubLineMessage, steersFromThoughtProcess } from './steering-reach'
 import { ThoughtProcessComposer } from './ThoughtProcessComposer'
 import type { OpenThreadOptions } from './useReplyThread'
 
@@ -19,7 +18,6 @@ type FeedSteeringInput = {
   currentUserId: string | undefined
   /** The exchange this surface writes to: null for the main chat, its root for a reply thread. */
   exchangeRootId: string | null
-  focusComposer: () => void
   idlePlaceholder: string
   /** Scrolls this surface to a message it holds and flashes it. */
   jumpHere?: (messageId: string) => void
@@ -35,11 +33,11 @@ const inExchange = (message: ThreadMessageRecord, rootId: string | null): boolea
 
 /**
  * One message surface's steering, from the one predicate (`steering-reach.ts`):
- * what its composer promises, the quiet line under the viewer's own newest
- * message, the thinking bubble's reply control, and what the bubble's thought
- * process may do — take a thought steer from its requester, say who can read
- * it, and open a chat message the run read. The channel feed and a reply
- * thread differ only in the exchange they write to.
+ * what its composer promises, the slim row above it when the agent answers in
+ * a thread, the quiet line under the viewer's own newest message, and what the
+ * bubble's thought process may do — take a thought steer from its requester
+ * and open a chat message the run read. The channel feed and a reply thread
+ * differ only in the exchange they write to.
  */
 export const useFeedSteering = (input: FeedSteeringInput) => {
   const { t } = useTranslation('channels')
@@ -49,12 +47,13 @@ export const useFeedSteering = (input: FeedSteeringInput) => {
   const reach = steeringReach({ ...room, pending: input.pending, rootMessageId: exchangeRootId })
   const exchange = input.messages.filter((message) => inExchange(message, exchangeRootId))
   const marked = steeringSubLineMessage({ currentUserId, messages: exchange, reach })
-  // The run answers in a thread while this is the main chat: point there.
+  // The run answers in a thread while this is the main chat: the row above
+  // the composer says so and opens it, and the placeholder stays plain.
   const runThread = reach?.reach === 'after_finish' && exchangeRootId === null ? reach.runRoot : null
   const agent = reach?.agent.name ?? ''
   const placeholder = !reach ? input.idlePlaceholder
     : reach.reach === 'next_step' ? t('channels.messageWorkingAgent', { recipient: agent })
-      : t(runThread ? 'steering.composer.inThread' : 'steering.composer.afterFinish', { agent })
+      : runThread ? t('compose.messagePlaceholder') : t('steering.composer.afterFinish', { agent })
 
   const onJumpToMessage = (messageId: string) => {
     if (!activeThreadId) return
@@ -67,12 +66,6 @@ export const useFeedSteering = (input: FeedSteeringInput) => {
 
   const feed: FeedSteering = {
     onJumpToMessage,
-    // A compact bubble's run answers under another root: its thread opens
-    // with the caret in it. Otherwise the run answers here.
-    ...(input.canPost ? {
-      onReply: (entry: PendingStreamMessage) => entry.rootMessageId && entry.rootMessageId !== exchangeRootId
-        ? openThread(entry.rootMessageId, { focusComposer: true }) : input.focusComposer(),
-    } : {}),
     ...(activeChannel && activeThreadId && currentUserId ? {
       renderComposer: (entry: PendingStreamMessage, agentName: string, steers: ThoughtSteerHandlers) =>
         steersFromThoughtProcess(entry, currentUserId, true) ? (
@@ -80,7 +73,6 @@ export const useFeedSteering = (input: FeedSteeringInput) => {
             currentUserId={currentUserId} key={entry.runId} runId={entry.runId} steers={steers} />
         ) : null,
     } : {}),
-    sharedRoom: isSharedRoom(room),
     subLine: marked ? {
       messageId: marked.messageId,
       text: t(marked.reach.reach === 'next_step' ? 'steering.readsAtNextStep' : 'steering.seesAfterFinish', {
@@ -90,16 +82,20 @@ export const useFeedSteering = (input: FeedSteeringInput) => {
   }
 
   const threadLink = runThread && input.canPost ? (
-    <button
-      className="flex items-center gap-1.5 self-start px-5 pb-1 font-semibold text-[var(--accent)] hover:underline pointer-coarse:min-h-11 pointer-coarse:pb-0"
-      data-testid="steering-thread-link"
-      onClick={() => openThread(runThread, { focusComposer: true })}
-      type="button"
-    >
-      <Reply aria-hidden="true" className="h-3.5 w-3.5" />
-      {/* A button inherits the body font (styles.css), so the size sits on the label. */}
-      <span className="text-xs">{t('steering.composer.openThread', { agent })}</span>
-    </button>
+    <div className="flex flex-wrap items-center gap-x-1.5 px-5 pb-1 text-xs text-[color:var(--tx3)]"
+      data-testid="steering-thread-row">
+      <span>{t('steering.composer.inThread', { agent })}</span>
+      <span aria-hidden="true">·</span>
+      <button
+        className="text-[var(--accent)] hover:underline pointer-coarse:min-h-11"
+        data-testid="steering-thread-link"
+        onClick={() => openThread(runThread, { focusComposer: true })}
+        type="button"
+      >
+        {/* A button inherits the body font (styles.css), so the size sits on the label. */}
+        <span className="text-xs font-semibold">{t('steering.composer.openThread')}</span>
+      </button>
+    </div>
   ) : null
 
   return { feed, placeholder, threadLink }

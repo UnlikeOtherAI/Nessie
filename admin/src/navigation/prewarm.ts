@@ -184,7 +184,7 @@ export const PREWARM_REGISTRY: PrewarmEntry[] = [
     run: (spaceId, context) => {
       prefetch(context, knowledgeKeys.space(spaceId), () =>
         fetchKnowledgeSpace(context.apiClient, spaceId))
-      prefetch(context, knowledgeKeys.pages(spaceId), () =>
+      prefetch(context, knowledgeKeys.pageSummaries(spaceId), () =>
         fetchKnowledgeSpacePages(context.apiClient, spaceId))
     },
   },

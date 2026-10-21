@@ -111,6 +111,25 @@ export const createCorsOriginChecker = (input: {
   }
 
 /**
+ * The API's one `@fastify/cors` registration. A route may answer with CORS of
+ * its own (`config.cors`, which the plugin reads over these), and only the
+ * public newsletter signup routes do; every other route answers this
+ * allow-list.
+ */
+export const createApiCorsOptions = (input: {
+  allowedOrigins: Set<string>
+  mode: AppConfig['mode']
+  teamHostBaseDomain?: string | undefined
+}): FastifyCorsOptions => ({
+  credentials: true,
+  // @fastify/cors v11 defaults `methods` to the CORS-safelist (GET,HEAD,POST),
+  // which silently 405s every cross-origin PATCH/PUT/DELETE preflight. Pin the
+  // full verb set the API actually serves.
+  methods: ['GET', 'HEAD', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
+  origin: createCorsOriginChecker(input),
+})
+
+/**
  * CORS headers for a hijacked streaming response, which @fastify/cors never
  * sees. `teamHostBaseDomain` is required here (optional elsewhere) because
  * every stream route once omitted it: an admin served from a tenant host

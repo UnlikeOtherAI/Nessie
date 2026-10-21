@@ -33,7 +33,12 @@
     "openOutput": "Abrir salida guardada",
     "openReceiver": "Abrir conversación del receptor",
     "receiverDelivery": "Entrega del receptor: {{status}}",
-    "deliveryStatuses": { "none": "No enviado", "pending": "Pendiente", "delivered": "Entregado", "blocked": "Bloqueado" },
+    "deliveryStatuses": {
+      "none": "No enviado",
+      "pending": "Pendiente",
+      "delivered": "Entregado",
+      "blocked": "Bloqueado"
+    },
     "processor": "Processor · {{model}}",
     "order": "Un elemento a la vez, en el orden siguiente.",
     "processorUnavailable": "El procesador local no está disponible. Revise su configuración antes de continuar.",
@@ -48,7 +53,6 @@
     "openItem": "Abrir elemento {{sequence}}",
     "edit": "Editar conjunto de tareas",
     "configuration": "Configuración",
-    "saveConfiguration": "Guardar configuración",
     "noInstructions": "Sin instrucciones compartidas.",
     "addItemDialog": "Agregar artículo",
     "itemDialog": "Elemento del conjunto de tareas",
@@ -87,10 +91,11 @@
     "selectedPrerequisites": "Requisitos previos seleccionados",
     "removePrerequisite": "Eliminar el requisito previo {{id}}",
     "remove": "Quitar",
-    "saving": "Guardando…",
-    "save": "Guardar artículo",
     "add": "Agregar artículo",
-    "itemId": "Elemento {{id}}"
+    "itemId": "Elemento {{id}}",
+    "adding": "Añadiendo…",
+    "instructionsRequired": "Un elemento necesita instrucciones. Hasta entonces conserva las anteriores.",
+    "jsonInvalid": "Todavía no es un JSON válido. Se guardará en cuanto lo sea."
   },
   "form": {
     "work": "Trabajar",
@@ -127,7 +132,8 @@
     "receiverConversation": "Conversación del receptor",
     "chooseConversation": "Elige una conversación",
     "receiverInstructions": "Instrucciones del receptor",
-    "checkField": "Marque este campo."
+    "checkField": "Marque este campo.",
+    "creating": "Creando…"
   },
   "source": {
     "intro": "Agregue tareas individuales después de crear el conjunto o seleccione un archivo para procesar sus registros en orden.",

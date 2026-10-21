@@ -78,15 +78,17 @@ start and the poll through the existing limiter.
 `POST /mcp` carries a `WWW-Authenticate` challenge pointing at it — which is
 what turns an opaque refusal into something a client can act on.
 
-The document says plainly that **no authorization server runs here** and names
-the device-authorization endpoints instead. Advertising an `authorization_servers`
-list this deployment cannot honour would fail later and less legibly than
-telling the truth up front.
-
-Full OAuth 2.1 authorization-code + PKCE is a deliberate **later** step. It
-buys browser-based clients a nicer first run; it does not help the headless
-case, which is the one that blocks agents today, and it is a much larger
-surface to get right. The device grant is a standard, not a stopgap.
+**Superseded — the OAuth 2.1 authorization server is built.** This plan
+deferred authorization-code + PKCE as "a nicer first run" for browser clients.
+That undersold it: ChatGPT, Claude and Claude Code authenticate to a remote MCP
+server *only* through the MCP authorization profile, and none of them can be
+handed a pasted bearer token, so without it the endpoint was out of reach of
+every client people actually use. Discovery now names this origin under
+`authorization_servers`, and the registration, authorization, token and
+revocation endpoints, the consent screen and the token lifetimes are the
+standard's: [`docs/standards/paired-agents.md`](../standards/paired-agents.md)
+→ "Two ways in, one decision". The device grant below remains, for agents with
+no browser.
 
 ### Scopes
 
@@ -136,6 +138,7 @@ by the next sync. That refusal is the interesting part of the design.
 
 | Tool | Scope |
 | --- | --- |
+| `nessie_project_list` | `boards:read` |
 | `nessie_board_list` | `boards:read` |
 | `nessie_board_get` | `boards:read` |
 | `nessie_task_get` | `boards:read` |

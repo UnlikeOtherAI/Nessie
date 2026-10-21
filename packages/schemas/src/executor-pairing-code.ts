@@ -25,6 +25,8 @@ export const ExecutorPairingStartResponseSchema = z.object({
 }).strict()
 export const ExecutorPairingPollRequestSchema = z.object({
   pairingId: z.string().uuid(), timestamp: z.string().datetime(), signature: Signature,
+  // The original attempt key lets a current client recover after bounded code retention.
+  machinePublicKey: z.string().regex(/^[A-Za-z0-9_-]{43}$/).optional(),
 }).strict()
 export const ExecutorPairingDecisionRequestSchema = ExecutorPairingPollRequestSchema.extend({
   executorId: z.string().uuid(), claimDigest: Digest,

@@ -7,6 +7,7 @@ import {
   reconcileSmsRelease, reconcileSmsLegalAddress, SmsDomainError, createUoaSmsRuntime, cancelSmsNumberPayment,
   submitSmsApplication, resumeSmsApplicationSubmission, cancelSmsApplication,
   setSmsDestinationPermission,
+  ensureSmsInboxAccess,
 } from '@nessie/team-admin'
 import { parseInput } from '../lib/api.js'
 import type { SmsAdministrationContext } from './sms-administration-context.js'
@@ -18,6 +19,16 @@ const Key = Revision.extend({ idempotencyKey: z.string().uuid() })
 
 export const registerSmsAdministrationActions = (app: FastifyInstance, context: SmsAdministrationContext) => {
   const { admit, operation, deps } = context
+  app.post('/api/sms/endpoints/:id/inbox-access', async (request, reply) => {
+    const actor = await admit(request, reply, true, true), params = parseInput(Id, request.params, reply, 'params')
+    const selected = deps.requireActorContext(request, reply)
+    if (!actor || !params || !selected) return reply
+    const teamId = selected.tenant.teamId
+    return operation(reply, async (sms) => {
+      if (!teamId) throw new SmsDomainError('TEAM_REQUIRED')
+      return ensureSmsInboxAccess(sms, actor, { endpointId: params.id, teamId })
+    })
+  })
   for (const action of ['payment-status', 'continue', 'cancel-payment'] as const) app.post(`/api/sms/operations/:id/${action}`, async (request, reply) => {
     const actor = await admit(request, reply, true, true), params = parseInput(Id, request.params, reply, 'params')
     if (!actor || !params) return reply

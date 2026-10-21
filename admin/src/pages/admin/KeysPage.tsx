@@ -8,7 +8,7 @@ import type { SettingsTabHostProps } from '../../components/shared/SettingsPanel
 import { useIsOrganizationAdmin } from '../../facades/auth/hooks'
 import { useTeams } from '../../facades/projects/hooks'
 import { SecretsPanel } from '../settings/SecretsPanel'
-import { keyScopeOptions } from './scope-entitlements'
+import { keyScopeOptions } from '../../facades/admin-scope/entitlements'
 
 /**
  * Keys: the organisation's credentials, which every team and person inherits,

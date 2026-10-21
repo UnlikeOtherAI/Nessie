@@ -33,10 +33,11 @@
   "picker": {
     "open": "Gespeicherte Antworten",
     "empty": "Keine veröffentlichten Antworten gefunden.",
-    "unavailable": "Diese Antwort ist nicht mehr verfügbar. Aktualisieren Sie die Liste und wählen Sie eine andere."
+    "unavailable": "Diese Antwort ist nicht mehr verfügbar. Aktualisieren Sie die Liste und wählen Sie eine andere.",
+    "slashTip": "Tipp: Tippen Sie beim Schreiben /, um sie zu durchsuchen",
+    "saveDraft": "Ihren Text als Antwort speichern…"
   },
   "save": {
-    "open": "Als Antwort speichern",
     "title": "Antwortentwurf speichern",
     "name": "Titel der Antwort",
     "body": "Antwort",

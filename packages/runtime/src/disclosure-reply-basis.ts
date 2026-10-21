@@ -20,12 +20,13 @@ import type { BasisScopeRow } from './disclosure-predicate.js'
 
 /**
  * The scope chain a destination surface sits on. Every channel carries a
- * complete, non-nullable chain (organisation → project → team → channel);
+ * chain (organisation → optional project → team → channel);
+ * Clients activity rooms imply their own team and channel, without a project;
  * `@nessie/memory`'s `DestinationScopeChain` is the same shape.
  */
 export type DisclosureDestinationChain = {
   organizationId: string
-  projectId: string
+  projectId: string | null
   teamId: string
   channelId: string
   /**
@@ -115,7 +116,7 @@ export const disclosureDestinationOf = (channel: {
   id: string
   members: ReadonlyArray<{ userId: string }>
   organizationId: string
-  projectId: string
+  projectId: string | null
   systemChannelType?: string | null
   teamId: string
 }): DisclosureDestinationChain => ({
@@ -199,7 +200,7 @@ const impliedByDestination = (
   impliedEmailConversationId?: string | null,
 ): BasisScopeRow[] => [
   { scopeId: destination.organizationId, scopeType: 'organization' },
-  { scopeId: destination.projectId, scopeType: 'project' },
+  ...(destination.projectId ? [{ scopeId: destination.projectId, scopeType: 'project' }] : []),
   { scopeId: destination.teamId, scopeType: 'team' },
   { scopeId: destination.channelId, scopeType: 'channel' },
   ...(destination.soleReaderUserId

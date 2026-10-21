@@ -33,8 +33,6 @@
   "purposeHint": "Describe cuándo consultar a este especialista, qué debe devolver y cómo lo revisa el coordinador.",
   "enabled": "Disponible para delegar",
   "cancel": "Cancelar",
-  "save": "Guardar",
-  "saving": "Guardando…",
   "saveFailed": "No se pudo guardar la relación. Comprueba el acceso, evita ciclos e inténtalo de nuevo.",
   "edit": "Editar",
   "remove": "Quitar",
@@ -157,5 +155,8 @@
     "blocked": "Bloqueado",
     "waiting": "Esperando una respuesta",
     "needs_capability": "Necesita otra capacidad"
-  }
+  },
+  "close": "Cerrar",
+  "adding": "Añadiendo…",
+  "purposeRequired": "Un especialista necesita una responsabilidad. Hasta entonces conserva la anterior."
 }

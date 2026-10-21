@@ -94,7 +94,7 @@ const automationOff = {
   state: 'off', agent: null, mode: null, detail: null, activity: null, canResume: false,
 }
 const messageFields = (authorKind) => ({
-  authorKind, attachments: [], deletedByCustomer: false, deliveryErrorCode: null,
+  authorKind, attachments: [], deletedByCustomer: false, deliveryErrorCode: null, translationSource: null,
 })
 
 /**
@@ -267,6 +267,7 @@ export const createCommsFixtures = ({ meta: withMeta = false } = {}) => {
       return json(route, { activated: true })
     }
     // The Clients menu counts and the Dashboard's four reads.
+    if (pathname === '/api/comms/conversations/account-attention') return json(route, [{ endpointId: ids.endpoint, count: 2 }])
     if (pathname === '/api/comms/conversations/counts') {
       return json(route, { all: 3, mine: 1, assigned: 1, unassigned: 2 })
     }
@@ -300,6 +301,10 @@ export const createCommsFixtures = ({ meta: withMeta = false } = {}) => {
         totals: { opened: 12, closed: 9 }, previous: { opened: 10, closed: 12 },
       })
     }
+    if (pathname === '/api/comms/overview/stages') return json(route, {
+      state: 'ready', teamId: ids.team, provider: 'hubspot',
+      stages: [{ key: 'lead', label: 'Lead' }, { key: 'customer', label: 'Customer' }],
+    })
     if (pathname === '/api/comms/overview/lifecycle') return json(route, {
       state: 'ready', teamId: ids.team, provider: 'hubspot', total: 30,
       stages: [{ key: 'lead', label: 'Lead', count: 18 }, { key: 'customer', label: 'Customer', count: 12 }],
@@ -321,13 +326,18 @@ export const createCommsFixtures = ({ meta: withMeta = false } = {}) => {
           pictureUrl: null, customerSeed: 'jamie.chen',
           latestMessage: null, oldestNeedsReplyAt: null, latestMessageAt: '2026-09-25T08:00:00.000Z',
           unreadCount: 0, lifecycle: null,
-        }, ...(withMeta ? meta.conversations() : [])].filter((row) => !stage || row.lifecycle?.key === stage),
+        }, ...(withMeta ? meta.conversations() : [])].filter((row) => (!stage || row.lifecycle?.key === stage)
+          && (url.searchParams.get('onlyUnreplied') !== 'true' || row.oldestNeedsReplyAt !== null)),
         url.searchParams.get('sort') ?? 'waiting'),
       })
     }
     if (pathname === `/api/comms/conversations/${ids.conversation}` && method === 'GET') {
       // Opening the conversation reads it, as the API's read marker does.
       conversation = { ...conversation, unreadCount: 0 }
+    }
+    // Every conversation, email, Meta or SMS, has its CRM review done with nothing found.
+    if (/^\/api\/comms\/conversations\/[^/]+\/crm-suggestions$/.test(pathname) && method === 'GET') {
+      return json(route, { suggestions: [], reviewStatus: 'done' })
     }
     if (pathname === `/api/comms/conversations/${ids.conversation}` && method === 'GET') return json(route, {
       conversation: {
@@ -383,7 +393,8 @@ export const createCommsFixtures = ({ meta: withMeta = false } = {}) => {
       const body = JSON.parse(request.postData())
       messages = [...messages, { id: crypto.randomUUID(), streamId: body.streamId, kind: 'outbound',
         body: body.body, occurredAt: now, authorLabel: 'Alex Example', authorUserId: ids.user,
-        deliveryState: 'sent', replyDisposition: null, ...messageFields('person') }]
+        deliveryState: 'sent', replyDisposition: null, ...messageFields('person'),
+        translationSource: body.translationSource ?? null }]
       conversation = { ...conversation, revision: conversation.revision + 1,
         state: 'waiting_on_customer', oldestNeedsReplyAt: null }
       return json(route, { messageId: messages.at(-1).id, deliveryState: 'sent' })
@@ -428,22 +439,39 @@ export const createCommsFixtures = ({ meta: withMeta = false } = {}) => {
       nextCursor: null,
     })
     if (pathname.startsWith('/api/comms/customers/hubspot/')) return json(route, customer)
-    // Contacts: the list, its counts, the contact and its (empty) suggestions.
-    if (pathname === '/api/comms/contacts/counts') return json(route, { all: 1, suggestions: 0 })
+    // Contacts: People, its counts, the contact and its (empty) suggestions.
+    // People is the CRM's people: HubSpot's Casey Morgan, whom no contact is
+    // linked to yet. Nobody is waiting in Not in your CRM yet unless a walk
+    // asks for it (people-list.mjs does), so every other screen's menu is the
+    // menu it was.
+    if (pathname === '/api/comms/contacts/counts') return json(route, { all: 1, unlinked: 0, suggestions: 0 })
     if (pathname === '/api/comms/contacts' && method === 'GET') {
-      return json(route, { rows: [{ ...contact, kind: 'contact' }],
-        meta: { hasMore: false, nextCursor: null, prevCursor: null, total: 1 } })
+      const rows = url.searchParams.get('view') === 'unlinked' ? []
+        : [{ kind: 'record', record: { ...customer, emails: ['casey@acme.example'], phones: [] },
+          seed: 'hubspot:portal-123:contact-12' }]
+      return json(route, { rows, meta: { hasMore: false, nextCursor: null, prevCursor: null, total: rows.length } })
     }
     if (pathname === `/api/comms/contacts/${ids.contact}` && method === 'GET') {
       return json(route, { status: 'ready', contact: {
         ...contact, revision: 1, canAct: true, suggestions: [], merges: [],
         identities: [{ id: ids.identity, provider: 'email', providerScope: '', senderKey: 'casey@acme.example',
-          senderLabel: 'Casey Morgan', handle: null, endpoints: [{ id: ids.endpoint, label: 'Support' }],
+          senderLabel: 'Casey Morgan', handle: null, assignment: null,
+          endpoints: [{ id: ids.endpoint, label: 'Support' }],
           firstSeenAt: '2026-09-25T08:15:00.000Z', lastSeenAt: now }],
       } })
     }
+    // A team with no lists, on a server that offers a file and nothing else to
+    // import from: what every suite sees unless it mocks these itself.
+    if (pathname === '/api/comms/contact-lists' && method === 'GET') return json(route, { lists: [] })
+    if (pathname === '/api/comms/import-sources' && method === 'GET') return json(route, {
+      mailchimp: { available: false }, linkedin: { available: false },
+      hubspot: { state: 'not_connected', account: null }, text: { available: false },
+    })
     if (pathname === '/api/comms/contact-suggestions') {
       return json(route, { rows: [], page: 1, pageCount: 1, total: 0 })
+    }
+    if (pathname === '/api/comms/contact-assignments' && method === 'GET') {
+      return json(route, { identities: [] })
     }
     throw new Error(`Unhandled Comms fixture: ${method} ${pathname}`)
   }
@@ -459,8 +487,10 @@ export const createCommsFixtures = ({ meta: withMeta = false } = {}) => {
   /** `null` accepts the next CRM save; `{ status, code, message }` refuses it. */
   const setCrmSaveRefusal = (refusal) => { crmSaveRefusal = refusal }
   return {
-    calls, files, ids, meta, respond, savedDrafts, setCrmSaveRefusal, setEndpointHealth, setEnrolledHealth,
+    calls, files, ids, messageBody: (id) => messages.find((item) => item.id === id)?.body ?? null,
+    meta, respond, savedDrafts, setCrmSaveRefusal, setEndpointHealth, setEnrolledHealth,
     setMailboxesAvailable, shell,
     setEmailAgentManagement: (enabled) => { endpoint.canManageAgents = enabled },
+    setConversationAutomation: (automation) => { conversation = { ...conversation, automation } },
   }
 }

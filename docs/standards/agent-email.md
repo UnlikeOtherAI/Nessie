@@ -1,27 +1,34 @@
 # An agent's mailbox is its own store
 
+The expanded product contract for every persistent agent, PA address naming,
+separate receiving/sending controls, Jev reply admission, searchable mail and
+seven-day Spam retention is [emails.md](../emails.md). Its delivery section
+records the current verification and rollout status.
+
 Authoritative standard, moved verbatim out of [`AGENTS.md`](../../AGENTS.md)
 so it is read when the work touches this area rather than loaded into every
 session. `AGENTS.md` carries the one-line invariant and points here; **this
 file is the rule**.
 
 - **An agent's mailbox is its own store, and everything about it is
-  structural.** Hosted agent email (`support@nessie.works`, Amazon SES
+  structural.** Hosted agent email (`support@team.org.nessie.works`, Amazon SES
   integrated directly, off unless four `NESSIE_EMAIL_*` variables are set) keeps
-  mail in `email_messages` rather than `Message` rows, with one backing
-  `agent_email` channel per mailbox and one thread per conversation as the
+  mail in `email_messages` rather than `Message` rows, with a private backing
+  channel per mailbox and one thread per conversation as the
   operations room. Four invariants carry it, each closing a fail-open: inbound
   **routes on the SES receipt envelope**, never the sender-written MIME headers,
   which omit Bcc and can name another tenant; delivery is **claimed once on the
-  receipt id in the same transaction that wakes the run**, so an SNS retry
+  receipt id in the same transaction that queues indexing and admission**, so an SNS retry
   cannot double-send or double-spend, while the forgeable `Message-ID` stays a
-  threading index that degrades to a new conversation; **waking is a header
-  fact** (`bulk`/`dsn`, failed spam/virus/auth verdicts store without spending a
-  run) and never a keyword list; and **sending is gated structurally in
+  threading index that degrades to a new conversation; **receipt delivery queues work rather than waking a run**: SES spam, malware
+  and authentication failures enter Spam before provider calls; bulk/DSN mail
+  is indexed without replies; other mail crosses durable Jev admission against
+  current authorized instructions before any main-agent run; and **sending is gated structurally in
   `email-send-gate.ts` through `forceApproval`**, not in `PolicyRule` rows,
   because `evaluateToolInvokePolicy` defaults to allow and seeds no send rule —
-  a policy-only gate would be absent wherever nobody configured one. That gate
-  additionally forces an approval, naming the sources, whenever a run consumed
+  a policy-only gate would be absent wherever nobody configured one. Every
+  agent-authored email needs a human Send decision, including legacy automatic
+  policies. The gate also names the sources whenever a run consumed
   anything beyond the conversation it is replying in, the room it runs in and
   the agent itself — measured against the recipient, never the room. The
   room's organisation, project and team imply the room's readers, not somebody
@@ -49,11 +56,15 @@ file is the rule**.
   nothing in the room, so they carry no basis scope; the sink records them
   apart as organisation-wide reads, the gate reads that lane beside the basis,
   and they ask too ([disclosure-boundaries.md](disclosure-boundaries.md) →
-  "Organisation-wide reads"). The mailbox's own backing room is stored public
-  and is exempt, as the room above must be; the lane is not persisted, so a
-  checkpoint continuation does not inherit it. No agent path reads an
-  email attachment yet (`email_read` renders text bodies; `email_send` takes
-  no attachments); the first to do so stamps its message's conversation scope.
+  "Organisation-wide reads"). The mailbox's own backing room is private and
+  remains exempt as the room above must be; the lane is not persisted, so a
+  checkpoint continuation does not inherit it. `email_send` accepts stored
+  `attachmentIds` (10 files, 25 MiB total). File admission stamps provenance before
+  the send gate; pending exports may be read only by their generating agent in
+  the receipt's team. `email_read` lists admitted message files. Outbound files
+  are frozen with the exact draft and copied through FileService into accounted,
+  email-owned snapshots before the message is queued. Interrupted preparation
+  resumes missing copies without making the email dispatchable early.
   A send is `queued` → conditional `sending` → `sent`, with an
   ambiguous outcome parked at `delivery_unknown` and **never retried** — a retry
   is a duplicate in someone's inbox, and a sweep resolves a claim whose worker
@@ -74,13 +85,15 @@ file is the rule**.
 Moved verbatim out of the former `AGENTS.md` → "Agent email — an agent's own mailbox".
 
 
-Every agent can hold its own address (`support@nessie.works`): people CC it into
-a thread and it replies. **Amazon SES is integrated directly** — the
+Every persistent agent can opt into its own address
+(`support@team.org.nessie.works`). People can include it in a thread; replies
+require sending permission and current authorized instructions and explicit human approval of the frozen draft. **Amazon SES is integrated directly** — the
 deployment's own account sends and receives, an address is unique per
 deployment, and the feature is OFF unless four `NESSIE_EMAIL_*` variables are
 set (partial configuration is *named*, never degraded). Mail is **its own
-store**, not `Message` rows; each mailbox owns one backing channel
-(`ChannelSystemType.agent_email`) with one `Thread` per `EmailConversation` —
+store**, not `Message` rows; shared agents get a private operations channel,
+while PA/private/external inboxes reuse their existing personal home. Each
+mailbox uses one `Thread` per `EmailConversation` —
 the *operations room* for run reports and approval gates, while
 `/admin/agents/:agentId/mailbox` is the mail itself. Invariants:
 above (the plan's single `email:{mailboxId}` read scope is superseded by the
@@ -91,3 +104,75 @@ linking):
 operator guide: [docs/agent-email.md](../agent-email.md). Model A of that plan
 — an agent operating an *existing* mailbox over Gmail or SMTP/IMAP, with no
 interface — is deliberately not built.
+
+Hosted mail extraction, consent renewal, folder fences and rolling retention
+follow [the processing contract](agent-email-processing.md).
+
+## Frozen sends and external agents
+
+The server freezes exact recipients, subject, body, mailbox, conversation and
+clean source versions before reviewing `email_send`. Public model arguments
+cannot construct that binding. Approved continuations must present the original
+arguments and exact proof; the send row, proof consumption and idempotent send
+job commit together. `sendContext` stores only source/capability references.
+
+Admitted external-agent mail uses the existing exact personal MCP connection
+and bounded untrusted email context. The product returns a proposed reply.
+Nessie parks a frozen `email_send` draft for its personal owner's review; Jev
+admission never authorizes disclosure of private product data. Approval resumes
+that exact send without redispatching remote chat or entering Nessie inference.
+Setup, authentication and failure notices remain in the operations conversation.
+
+Source versions, Spam, admission and current selected-team/mailbox authority
+are fenced at drafting, queueing and before SES. Opaque UOA reads are prepared
+before row locks; consuming them rechecks local revocation without HTTP under
+locks. Temporary identity-service unavailability remains retryable.
+
+The focused server regression gate is `turbo run test:agent-email-external
+--filter=@nessie/worker` with `DATABASE_URL` exported for a dedicated migrated
+database. It checks recipient/source freezing after new clean and Spam mail,
+forged model bindings, exact proof consumption, one-row/one-job retries, source
+revocation before queue and SES, and external owner approval without inference.
+The existing external-chat suite checks its unchanged personal connection and
+provider-error boundaries. No browser suite is added to CI.
+
+Frozen ordinary-agent draft previews preserve the existing approver gate: a
+pinned steward alone can read them, or an unpinned request falls back to a live
+selected-team organisation owner/admin with mailbox access. The binding's
+requester identifies source authority and need not be the reviewer. External
+product drafts remain pinned to the exact personal mailbox principal.
+
+Attachment selection is frozen in the same server-only draft as recipients and body. Approval and replay compare exact IDs, filenames, MIME types and SHA-256 digests; SES checks the durable manifest and the accounted snapshot bytes. The original email source generations and current mailbox grant are checked before preparation and again immediately before sending. Disable or retirement also cancels known-unsubmitted preparation rows, so re-enabling cannot revive them. Snapshot storage interruptions retry the durable job without duplicating copies, proofs, or sends.
+
+## Every agent email is reviewed
+
+`email_send` always parks the exact server-frozen draft for human Send/Cancel,
+including older mailboxes whose persisted policy is `auto_reply` or `auto`.
+Jev admission and sending capability authorize preparing a useful reply, not
+submitting it. Queueing requires the consumed exact approval; SES rechecks that
+approval, source generations, access and attachment bytes. Agent-authored legacy
+rows without a frozen reviewed draft cannot reach the provider. Genuine direct
+human sends retain their existing provenance and need no second approval.
+
+The in-thread hosted draft reuses `MailApprovalForm` and its entitlement-scoped
+preview endpoint. Its bounded attachment selection is read through the ordinary
+selected-team file ACL and compared against frozen names, types and byte hashes.
+A missing, removed, unreadable or changed file makes the complete preview
+unavailable; the form cannot approve an incomplete email. Preview and Download
+reuse the existing authorized attachment viewer. Cancellation uses the existing
+terminal tool-approval rejection path, with no continuation, fresh inference or
+additional acknowledgement chat row. Pending and expired review messages use the existing versioned
+localized notice envelope. They name the email and the human decision, never
+tool identifiers or internal disclosure-scope IDs.
+
+Focused processing/external gates cover legacy-policy approval, zero unapproved outbound rows, provider refusal and
+reviewed replay. The local-only agent-email browser journey covers the canonical
+form at desktop and phone widths.
+
+## Scope and verification
+
+Hosted agent email keeps mail in its own tables with one backing channel per
+mailbox; routing, claiming, waking and the send gate are all structural.
+Read [the product contract](../emails.md) for identities, sending consent and Spam.
+Focused server gates and the local headless inbox journey are linked from
+[agent email UI verification](../testing/agent-email-ui.md).

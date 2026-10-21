@@ -13,8 +13,19 @@
 #[cfg(windows)]
 mod sid;
 
-pub mod runtime;
+pub mod custody;
 pub mod lease;
+#[cfg(windows)]
+pub mod process;
+#[cfg(windows)]
+pub mod installed;
+#[cfg(windows)]
+pub mod registry;
+#[cfg(windows)]
+pub mod release;
+pub mod runtime;
+#[cfg(windows)]
+pub mod service_channel;
 pub mod unpair;
 
 #[cfg(windows)]
@@ -62,8 +73,8 @@ pub fn is_sid_string(value: &str) -> bool {
 #[cfg(test)]
 mod tests {
     use super::{
-        is_sid_string, CONTROL_CLIENTS_DIRECTORY, CONTROL_PIPE_CLIENT_ACCESS, LOGS_DIRECTORY, SERVICE_ACCOUNT,
-        SERVICE_DIRECTORY_NAME, SERVICE_NAME,
+        is_sid_string, CONTROL_CLIENTS_DIRECTORY, CONTROL_PIPE_CLIENT_ACCESS, LOGS_DIRECTORY,
+        SERVICE_ACCOUNT, SERVICE_DIRECTORY_NAME, SERVICE_NAME,
     };
 
     /// Windows derives the virtual account from the service name; choosing them
@@ -83,14 +94,23 @@ mod tests {
         assert_eq!(SERVICE_DIRECTORY_NAME, "Nessie Executor");
         assert_eq!(CONTROL_CLIENTS_DIRECTORY, "control-clients");
         assert_eq!(LOGS_DIRECTORY, "logs");
-        for name in [SERVICE_DIRECTORY_NAME, CONTROL_CLIENTS_DIRECTORY, LOGS_DIRECTORY] {
-            assert!(!name.is_empty() && !name.contains(['\\', '/']), "{name:?} must be one segment");
+        for name in [
+            SERVICE_DIRECTORY_NAME,
+            CONTROL_CLIENTS_DIRECTORY,
+            LOGS_DIRECTORY,
+        ] {
+            assert!(
+                !name.is_empty() && !name.contains(['\\', '/']),
+                "{name:?} must be one segment"
+            );
         }
     }
 
     #[test]
     fn only_a_well_formed_sid_string_is_accepted() {
-        assert!(is_sid_string("S-1-5-21-1004336348-1177238915-682003330-1001"));
+        assert!(is_sid_string(
+            "S-1-5-21-1004336348-1177238915-682003330-1001"
+        ));
         assert!(is_sid_string("S-1-5-32-544"));
         for value in [
             "",

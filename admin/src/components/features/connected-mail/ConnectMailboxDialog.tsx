@@ -8,7 +8,7 @@ import { Icon } from '../../primitives/icons'
 import { Dialog } from '../../shared/Dialog'
 import { Row, RowList } from '../../shared/RowList'
 
-type Step = 'choose' | 'gmail' | 'other'
+type Step = 'choose' | 'gmail' | 'icloud' | 'other'
 
 /**
  * Connecting a mailbox from Mail: Gmail through Google's sign-in, any other
@@ -33,7 +33,7 @@ export const ConnectMailboxDialog = ({ onClose, open }: { onClose: () => void; o
       <Dialog
         description={gmail ? connections('googlePage.description') : t('connect.question')}
         onClose={onClose}
-        open={open && step !== 'other'}
+        open={open && step !== 'other' && step !== 'icloud'}
         size={gmail ? 'lg' : 'md'}
         title={gmail ? t('connect.gmailTitle') : t('mail.connectOwn')}
       >
@@ -59,6 +59,11 @@ export const ConnectMailboxDialog = ({ onClose, open }: { onClose: () => void; o
             >
               <span className="mt-0.5 block text-xs text-[color:var(--tx3)]">{t('connect.gmailHint')}</span>
             </Row>
+            <Row leading={<MailProviderMark address="example@icloud.com" size={28} source="mailbox" />}
+              onClick={() => setStep('icloud')} title={t('mail.provider.icloud')}
+              trailing={<Icon name="chevronRight" size="sm" />}>
+              <span className="mt-0.5 block text-xs text-[color:var(--tx3)]">{t('setup.icloudNotice')}</span>
+            </Row>
             <Row
               leading={<MailProviderMark address="" size={28} source="mailbox" />}
               onClick={() => setStep('other')}
@@ -70,7 +75,8 @@ export const ConnectMailboxDialog = ({ onClose, open }: { onClose: () => void; o
           </RowList>
         )}
       </Dialog>
-      {open && step === 'other' ? <MailboxConnectionForm onClose={onClose} scope="user" startOpen /> : null}
+      {open && (step === 'other' || step === 'icloud') ? <MailboxConnectionForm onClose={onClose}
+        scope="user" initialProvider={step === 'icloud' ? 'icloud' : undefined} startOpen /> : null}
     </>
   )
 }

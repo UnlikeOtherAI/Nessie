@@ -1,0 +1,73 @@
+{
+  "complete": false,
+  "results": [
+    {
+      "viewport": "desktop",
+      "scenario": "resume",
+      "passed": true,
+      "refreshCalls": 1,
+      "lateReceipt": "HTTP 200",
+      "unexpected": [],
+      "caughtErrors": []
+    },
+    {
+      "viewport": "desktop",
+      "scenario": "startup",
+      "passed": true,
+      "refreshCalls": 1,
+      "lateReceipt": null,
+      "unexpected": [],
+      "caughtErrors": []
+    },
+    {
+      "viewport": "desktop",
+      "scenario": "unavailable",
+      "passed": true,
+      "refreshCalls": 2,
+      "lateReceipt": "HTTP 200",
+      "unexpected": [],
+      "caughtErrors": []
+    },
+    {
+      "viewport": "desktop",
+      "scenario": "forbidden",
+      "passed": true,
+      "refreshCalls": 1,
+      "lateReceipt": "HTTP 200",
+      "unexpected": [],
+      "caughtErrors": []
+    },
+    {
+      "viewport": "desktop",
+      "scenario": "resource",
+      "passed": true,
+      "refreshCalls": 1,
+      "lateReceipt": null,
+      "unexpected": [],
+      "caughtErrors": []
+    },
+    {
+      "viewport": "desktop",
+      "scenario": "generic401",
+      "passed": true,
+      "refreshCalls": 1,
+      "lateReceipt": "HTTP 200",
+      "unexpected": [],
+      "caughtErrors": []
+    },
+    {
+      "viewport": "desktop",
+      "scenario": "doorways",
+      "passed": false,
+      "error": "AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:\n+ actual - expected\n\n+ [\n+   'GET /api/workflow-runs',\n+   'GET /api/workflow-runs',\n+   'GET /api/workflow-runs',\n+   'GET /api/hosts/address'\n+ ]\n- []\n",
+      "refreshCalls": 0,
+      "unexpected": [
+        "GET /api/workflow-runs",
+        "GET /api/workflow-runs",
+        "GET /api/workflow-runs",
+        "GET /api/hosts/address"
+      ],
+      "caughtErrors": []
+    }
+  ]
+}

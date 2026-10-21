@@ -7,6 +7,7 @@ export const deepCrmPayload = (result: McpToolResult): unknown => {
   if (result.isError) {
     const parsed = z.object({ code: z.string() }).safeParse(result.structuredContent)
     const code = parsed.success ? parsed.data.code : ''
+    if (code === 'DUPLICATE_FOUND') throw new CrmRecordError(409, 'CRM_DUPLICATE_FOUND')
     const status = ['NOT_FOUND', 'MERGED', 'UNKNOWN_OBJECT_TYPE'].includes(code) ? 404
       : ['POLICY_DENIED', 'ACCESS_DENIED', 'ROLE_REQUIRED'].includes(code) ? 403
         : ['VERSION_CONFLICT', 'SCHEMA_CONFLICT'].includes(code) ? 409

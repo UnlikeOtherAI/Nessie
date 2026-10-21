@@ -6,9 +6,6 @@
     "close": "Fermer",
     "done": "Terminé",
     "cancel": "Annuler",
-    "save": "Enregistrer",
-    "saving": "Enregistrement…",
-    "clear": "Effacer",
     "notAvailable": "Indisponible",
     "unknown": "Inconnu",
     "agent": "Agent"
@@ -117,10 +114,9 @@
     "label": "Page d’accueil",
     "help": "Page affichée par un navigateur ouvert avec ce compte avant toute navigation de l’agent. Laissez le champ vide pour reprendre l’adresse grisée : celle du niveau supérieur ou celle par défaut de Nessie si personne n’en a choisi.",
     "placeholderUrl": "https://example.com",
-    "cleared": "Page d’accueil effacée.",
-    "saved": "Page d’accueil enregistrée.",
     "invalidAddress": "Saisissez une adresse publique en http:// ou https://, sans nom d’utilisateur ni mot de passe.",
-    "saveFailed": "Impossible d’enregistrer."
+    "saveFailed": "Impossible d’enregistrer cette adresse.",
+    "clear": "Effacer la page d’accueil"
   },
   "navigation": {
     "back": "Précédent",

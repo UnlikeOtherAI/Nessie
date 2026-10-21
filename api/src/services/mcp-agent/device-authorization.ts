@@ -138,67 +138,6 @@ export const normalizeUserCode = (userCode: string): string => {
     : userCode.trim().toUpperCase()
 }
 
-export type ApprovalOutcome =
-  | { kind: 'approved' }
-  | { kind: 'not_pending' }
-
-/**
- * Record a human's decision.
- *
- * The approved scopes are intersected with what was requested: a screen that
- * offers fewer boxes than the agent asked for must not be able to grant more,
- * and a request cannot grow its own grant by racing the approval.
- */
-export const decideDeviceAuthorization = async (
-  prisma: PrismaClient,
-  input: {
-    approve: boolean
-    approvedScopes: AgentAccessScope[]
-    organizationId: string
-    projectId: string
-    requestId: string
-    teamId: string | null
-    /** The approving human's UOA workspace, replayed by the credential later. */
-    uoaIdentity?: unknown
-    userId: string
-  },
-): Promise<ApprovalOutcome> => {
-  const request = await prisma.agentAuthorizationRequest.findUnique({
-    select: { requestedScopes: true },
-    where: { id: input.requestId },
-  })
-  if (!request) return { kind: 'not_pending' }
-
-  const granted = input.approvedScopes.filter((scope) =>
-    request.requestedScopes.includes(scope))
-
-  const decided = await prisma.agentAuthorizationRequest.updateMany({
-    data: input.approve
-      ? {
-          approvedAt: new Date(),
-          approvedByUserId: input.userId,
-          approvedOrganizationId: input.organizationId,
-          approvedProjectId: input.projectId,
-          approvedScopes: granted,
-          approvedTeamId: input.teamId,
-          ...(input.uoaIdentity === undefined || input.uoaIdentity === null
-            ? {}
-            : { approvedUoaIdentity: input.uoaIdentity as never }),
-          status: 'approved',
-        }
-      : { status: 'denied' },
-    // Conditional, so a second approver — or a decision racing the expiry
-    // sweep — cannot overwrite a decision already made.
-    where: {
-      expiresAt: { gt: new Date() },
-      id: input.requestId,
-      status: 'pending',
-    },
-  })
-
-  return decided.count === 1 ? { kind: 'approved' } : { kind: 'not_pending' }
-}
-
 export type DeviceTokenResult =
   | { credential: MintedAgentCredential; kind: 'issued' }
   | { kind: 'authorization_pending' }

@@ -220,13 +220,15 @@ export const McpPage = () => (
 
     <hr />
 
-    <h2>Pairing an outside agent with Nessie</h2>
+    <h2>Connecting an outside agent to Nessie</h2>
     <p>
       The other direction. Nessie runs an MCP server of its own at{' '}
       <code>POST /mcp</code>, over streamable HTTP, and it is stateless: every call
       carries its own credential and resolves its own actor, so there is no session to
-      pin a client to one replica. An agent running on somebody&rsquo;s laptop can work
-      on your boards and documents from inside whatever tool that person already uses.
+      pin a client to one replica. ChatGPT, Claude, Claude Code, Codex or an agent on
+      somebody&rsquo;s laptop can work on your boards, documents and customers from
+      inside whatever tool that person already uses. The step-by-step for each app is{' '}
+      <a href="/docs/connect">Connect ChatGPT, Claude and other AI apps</a>.
     </p>
 
     <h3>What a paired credential actually is</h3>
@@ -256,10 +258,19 @@ export const McpPage = () => (
       &ldquo;I lent it my account&rdquo;.
     </p>
 
-    <h3>Pairing</h3>
+    <h3>Two ways to connect</h3>
     <p>
-      A command-line agent controls no browser and can host no callback URL, so the
-      handshake is the device authorization grant (RFC 8628) rather than a redirect.
+      An app that can open a browser &mdash; ChatGPT, Claude, Claude Code, Codex &mdash;
+      uses the MCP authorization profile: OAuth 2.1 with PKCE (S256), dynamic client
+      registration at <code>POST /mcp/oauth/register</code>, refresh tokens and resource
+      indicators. The app sends the person to <code>/settings/security</code>, they
+      choose what it may do and which of their teams it reaches, and the browser goes
+      back to the app with a code. Its access token lasts an hour and is refreshed; the
+      connection lives 90 days.
+    </p>
+    <p>
+      A command-line agent controls no browser and can host no callback URL, so it
+      pairs with the device authorization grant (RFC 8628) instead.
     </p>
     <ol>
       <li>
@@ -271,10 +282,10 @@ export const McpPage = () => (
         <code>expires_in</code>. It prints the URI.
       </li>
       <li>
-        A person opens that URI while signed in to the admin, at{' '}
-        <code>/settings/security</code>. They see which agent is asking, whose
-        account it would work as, until when, and exactly what it would be able to do —
-        and they choose <strong>Allow</strong> or <strong>Don&rsquo;t allow</strong>.
+        A person opens that URI while signed in, at <code>/settings/security</code>. They
+        see which agent is asking, whose account it would work as, until when, and
+        exactly what it would be able to do &mdash; and they choose{' '}
+        <strong>Allow</strong> or <strong>Don&rsquo;t allow</strong>.
       </li>
       <li>
         The agent polls <code>POST /mcp/auth/token</code> with the{' '}
@@ -285,64 +296,79 @@ export const McpPage = () => (
       </li>
     </ol>
     <p>
-      There is a human step because the credential inherits a person&rsquo;s
+      Either way there is a human step, because the credential inherits a person&rsquo;s
       entitlements, so a person has to choose to lend them. Nothing here mints access
-      from nothing. Pairing can also be switched off for a whole organisation at{' '}
+      from nothing. Connecting can also be switched off for a whole organisation at{' '}
       <code>/admin/security?tab=programs</code>, and that answer is checked when
-      somebody allows a pairing, not when an agent starts one — nobody is signed in at
-      that point.
+      somebody allows a connection, not when an agent starts one.
     </p>
 
     <h3>Discovery</h3>
     <p>
       An unauthenticated <code>POST /mcp</code> answers <code>401</code> with a{' '}
       <code>WWW-Authenticate</code> header pointing at{' '}
-      <code>/.well-known/oauth-protected-resource</code>, so a client gets something it
-      can act on rather than an opaque refusal. That document is RFC 9728, and it says
-      plainly that no authorisation server runs here, naming the two device endpoints
-      and the scopes this deployment supports instead. Advertising an authorisation
-      server that does not exist would fail later and less legibly.
+      <code>/.well-known/oauth-protected-resource</code> (RFC 9728), which names this
+      origin as the authorization server; its metadata at{' '}
+      <code>/.well-known/oauth-authorization-server</code> (RFC 8414) names the
+      registration, authorization, token and revocation endpoints. That chain is
+      everything a client needs once it has the address. To find the address from a
+      domain, an agent reads <code>/.well-known/ai-catalog.json</code>, which names the
+      Server Card at <code>/mcp/server-card</code> (MCP Server Cards, SEP-2127). The
+      device grant&rsquo;s endpoints are listed in the protected-resource document under{' '}
+      <code>x-nessie-device-authorization</code>.
+    </p>
+    <p>
+      A deployment can also answer at a second, shorter address: Nessie Cloud&rsquo;s{' '}
+      <code>https://nessie.works/mcp</code> is proxied to the API, and a client that came
+      in that way is given that address back as the resource, while signing in stays at the
+      API. A redirect would not do, because a client refuses metadata naming any address
+      but the one it was given. The operator lists these origins in{' '}
+      <code>NESSIE_MCP_ALIAS_ORIGINS</code>.
     </p>
 
     <h3>Scopes and tools</h3>
     <p>
-      There are four scopes, and they are coarse on purpose — a scope nobody can explain
-      is a scope nobody sets correctly.
+      Scopes are coarse on purpose &mdash; a scope nobody can explain is a scope nobody
+      sets correctly. A connection that reaches more than one team lists them with{' '}
+      <code>nessie_team_list</code>, and every other tool then names its{' '}
+      <code>teamId</code>.
     </p>
     <table>
       <thead>
         <tr>
           <th>Scope</th>
-          <th>Tools</th>
+          <th>Reaches</th>
         </tr>
       </thead>
       <tbody>
         <tr>
           <td><code>boards_read</code></td>
-          <td>
-            <code>nessie_board_list</code>, <code>nessie_board_get</code>,{' '}
-            <code>nessie_task_get</code>
-          </td>
+          <td>Projects, boards and tickets, with their comments, files, labels, types and checklists</td>
         </tr>
         <tr>
           <td><code>boards_write</code></td>
-          <td>
-            <code>nessie_task_create</code>, <code>nessie_task_update</code>,{' '}
-            <code>nessie_task_move</code>
-          </td>
+          <td>Creating, editing and moving tickets, and everything on them</td>
         </tr>
         <tr>
           <td><code>documents_read</code></td>
-          <td>
-            <code>nessie_space_list</code>, <code>nessie_doc_list</code>,{' '}
-            <code>nessie_doc_get</code>
-          </td>
+          <td>Knowledge spaces, documents and spreadsheets</td>
         </tr>
         <tr>
           <td><code>documents_write</code></td>
+          <td>Drafting and editing them, and asking to publish one</td>
+        </tr>
+        <tr>
+          <td><code>clients_read</code></td>
+          <td>The customer inbox, contacts, contact lists, newsletters and contact forms</td>
+        </tr>
+        <tr>
+          <td><code>clients_write</code></td>
+          <td>Notes, taking, assigning and closing conversations, contact lists and preparing newsletters</td>
+        </tr>
+        <tr>
+          <td><code>clients_send</code></td>
           <td>
-            <code>nessie_doc_create</code>, <code>nessie_doc_update</code>,{' '}
-            <code>nessie_doc_publish</code>
+            Anything a customer receives: a reply, a first email or a text. Never ticked unless the person ticks it
           </td>
         </tr>
       </tbody>
@@ -417,19 +443,18 @@ export const McpPage = () => (
     </p>
     <ul>
       <li>
-        Boards and documents are the whole surface. Chat, channels, runs and agent
-        management are not exposed over MCP.
+        Chat, channels, runs and agent management are not exposed over MCP.
       </li>
       <li>
-        Semantic document search, board and column administration, and task assignment
-        are not in this cut.
+        A program prepares a newsletter and a person sends it: nothing sends, schedules
+        or deletes a campaign, and the email itself is written in the designer.
       </li>
       <li>
-        The device grant is the only way to pair. Full OAuth 2.1 authorisation-code with
-        PKCE for browser-based clients is a later step.
+        Linking and merging contacts, CRM schema changes, imports and channel setup stay
+        with a person in the browser.
       </li>
       <li>
-        The pairing switch is an organisation-level setting. Team-level and personal
+        The connecting switch is an organisation-level setting. Team-level and personal
         overrides are not something a team or a person can set today.
       </li>
     </ul>

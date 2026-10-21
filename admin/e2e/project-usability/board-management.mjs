@@ -170,10 +170,9 @@ export const exerciseBoardManagement = async ({
   await recipients.fill(watcherEmail)
   await page.getByRole('button').filter({ hasText: watcherEmail }).click()
   await page.getByRole('button', { name: `Remove ${watcherName}` }).waitFor()
-  const saveWatchers = page.getByRole('button', { name: 'Save watchers' })
-  await saveWatchers.click()
+  // The pick is the save: there is no Save watchers button.
+  assert.equal(await page.getByRole('button', { name: 'Save watchers' }).count(), 0)
   await waitForWatcher(api, token, projectId, board.id, me.user.id)
-  await saveWatchers.waitFor({ state: 'hidden' })
 
   await gotoBoardList(page, adminUrl, projectId)
   await boardListRow(page, renamedBoardName).getByRole('link', { name: 'Settings' }).click()

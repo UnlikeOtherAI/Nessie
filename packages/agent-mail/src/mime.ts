@@ -1,3 +1,4 @@
+import { fileContentDisposition } from '@nessie/runtime'
 import { simpleParser, type AddressObject, type ParsedMail } from 'mailparser'
 
 import { normalizeAddress, normalizeMessageId, normalizeOutboundAddress, parseReferences } from './address.js'
@@ -7,8 +8,9 @@ import { buildSnippet, htmlToText, sanitizeEmailHtml } from './sanitize-html.js'
 /**
  * One MIME parser, shared by ingest and by the outbound builder's round-trip
  * assertions. Everything a message says about itself is untrusted display data:
- * the only value here that participates in a routing or authorization decision
- * is nothing at all — the SES receipt envelope decides that (see ses-events.ts).
+ * SES admission uses its verified receipt envelope (see ses-events.ts).
+ * Connected-provider reply scopes inspect these headers as correspondence facts;
+ * a From address never establishes a human identity or grants permission.
  */
 
 export type ParsedAttachment = {
@@ -25,6 +27,7 @@ export type ParsedEmail = {
   inReplyTo: string | null
   references: string[]
   fromAddress: string | null
+  fromAddressCount: number
   fromName: string | null
   replyToAddress: string | null
   toAddresses: string[]
@@ -74,15 +77,17 @@ export const parseInboundEmail = async (
 
   const header = (name: string): string | undefined => {
     const value: unknown = parsed.headers.get(name.toLowerCase())
-    if (value === undefined || value === null) return undefined
     if (typeof value === 'string') return value
     // Structured headers (Content-Type, Auto-Submitted with params) arrive as
     // `{ value, params }`; only the bare value participates in classification.
-    if (typeof value === 'object' && !Array.isArray(value) && 'value' in value) {
+    if (typeof value === 'object' && value !== null && !Array.isArray(value) && 'value' in value) {
       const inner = (value as { value: unknown }).value
-      return typeof inner === 'string' ? inner : undefined
+      if (typeof inner === 'string') return inner
     }
-    return undefined
+    // Mailparser gives list headers structured shapes too. Classification
+    // needs their header facts, rather than silently treating them as absent.
+    const line = parsed.headerLines.find(entry => entry.key === name.toLowerCase())?.line
+    return line === undefined ? undefined : line.slice(line.indexOf(':') + 1).trim()
   }
 
   const sanitized = sanitizeEmailHtml(parsed.html || null)
@@ -107,6 +112,8 @@ export const parseInboundEmail = async (
     }),
     date: parsed.date ?? null,
     fromAddress: normalizeAddress(parsed.from?.value?.[0]?.address ?? undefined),
+    fromAddressCount: parsed.headerLines.filter(line => line.key === 'from').length === 1
+      ? parsed.from?.value?.length ?? 0 : 0,
     fromName: firstAddressName(parsed.from),
     htmlBody: sanitized.html || null,
     inReplyTo: normalizeMessageId(parsed.inReplyTo ?? undefined),
@@ -145,6 +152,15 @@ export type OutboundEmail = {
   attachments?: OutboundAttachment[]
   /** RFC 3834 loop protection for an explicitly configured automatic responder. */
   autoSubmitted?: 'auto-replied'
+  /** The same message as HTML, sent beside `text` as its alternative. */
+  html?: string
+  replyTo?: string | null
+  /**
+   * RFC 2369 and RFC 8058: where a mail app's own "unsubscribe" leads. `url`
+   * must take a POST with no session, and `mailto` is the address a mail app
+   * without one-click writes to.
+   */
+  listUnsubscribe?: { url: string; mailto?: string | null }
 }
 
 const encodeHeaderValue = (value: string): string => {
@@ -219,29 +235,57 @@ export const buildOutboundMime = (email: OutboundEmail): string => {
     headers.push(`References: ${references.map((id) => `<${id}>`).join(' ')}`)
   }
 
+  if (email.replyTo) headers.push(`Reply-To: ${outboundAddress('Reply-To', email.replyTo)}`)
+  if (email.listUnsubscribe) {
+    const { mailto, url } = email.listUnsubscribe
+    assertHeaderSafe('List-Unsubscribe', url)
+    if (!/^https?:\/\/[^\s<>]+$/i.test(url)) throw new Error('List-Unsubscribe must be an http(s) address')
+    const targets = [`<${url}>`]
+    if (mailto) targets.push(`<mailto:${outboundAddress('List-Unsubscribe mailto', mailto)}?subject=unsubscribe>`)
+    headers.push(`List-Unsubscribe: ${targets.join(', ')}`)
+    headers.push('List-Unsubscribe-Post: List-Unsubscribe=One-Click')
+  }
+
+  const base64Part = (contentType: string, body: string): string[] => [
+    `Content-Type: ${contentType}; charset=UTF-8`,
+    'Content-Transfer-Encoding: base64',
+    '',
+    foldBase64(Buffer.from(body, 'utf8').toString('base64')),
+  ]
+  // A reader that shows HTML takes the last alternative it understands, so the text goes first.
+  const alternativeBoundary = `${boundary}-alt`
+  const alternative = email.html === undefined ? null : [
+    `--${alternativeBoundary}`,
+    ...base64Part('text/plain', email.text),
+    `--${alternativeBoundary}`,
+    ...base64Part('text/html', email.html),
+    `--${alternativeBoundary}--`,
+    '',
+  ]
+
   const attachments = email.attachments ?? []
   if (attachments.length === 0) {
+    if (alternative) {
+      headers.push(`Content-Type: multipart/alternative; boundary="${alternativeBoundary}"`)
+      return `${headers.join('\r\n')}\r\n\r\n${alternative.join('\r\n')}`
+    }
     headers.push('Content-Type: text/plain; charset=UTF-8')
     headers.push('Content-Transfer-Encoding: base64')
     return `${headers.join('\r\n')}\r\n\r\n${foldBase64(Buffer.from(email.text, 'utf8').toString('base64'))}\r\n`
   }
 
   headers.push(`Content-Type: multipart/mixed; boundary="${boundary}"`)
-  const parts: string[] = [
-    `--${boundary}`,
-    'Content-Type: text/plain; charset=UTF-8',
-    'Content-Transfer-Encoding: base64',
-    '',
-    foldBase64(Buffer.from(email.text, 'utf8').toString('base64')),
-  ]
+  const parts: string[] = alternative
+    ? [`--${boundary}`, `Content-Type: multipart/alternative; boundary="${alternativeBoundary}"`, '', ...alternative]
+    : [`--${boundary}`, ...base64Part('text/plain', email.text)]
   for (const attachment of attachments) {
     assertHeaderSafe('Attachment filename', attachment.filename)
     assertHeaderSafe('Attachment content type', attachment.contentType)
     parts.push(
       `--${boundary}`,
-      `Content-Type: ${attachment.contentType}; name="${attachment.filename}"`,
+      `Content-Type: ${attachment.contentType}`,
       'Content-Transfer-Encoding: base64',
-      `Content-Disposition: attachment; filename="${attachment.filename}"`,
+      `Content-Disposition: ${fileContentDisposition('attachment', attachment.filename)}`,
       '',
       foldBase64(attachment.content.toString('base64')),
     )

@@ -237,24 +237,40 @@ export const moveManagedLinearTask = async (
     const reconcileStartedAt = Date.now()
     for (let attempt = 0; attempt < LINEAR_SOURCE_RETRY_LIMIT; attempt += 1) {
       try {
-        const authority = await readOwner()
-        if (!authority) throw new ManagedMoveRefusal({ error: 'NOT_FOUND' })
+        // Structural discovery can wait on the database. Finish it before the
+        // fresh authority's one-second lock budget; recheck its pins under locks.
+        const snapshot = await pool(prisma)
+        const aggregate = await prisma.board.findUnique({ where: { id: config.aggregateBoardId },
+          select: { projectId: true } })
+        const projects = [...new Set([actorInput.projectId, target.board.projectId, first.source.projectId,
+          ...(aggregate ? [aggregate.projectId] : []), ...snapshot.flatMap(row => row.task.projectId
+            ? [row.task.projectId] : [])])].sort()
         const agent = input.agentId ? await prisma.agent.findUnique({ where: { id: input.agentId },
           select: { ownerUserId: true, visibility: true } }) : null
         const principal = input.actorId ?? (agent?.visibility === 'private' ? agent.ownerUserId : null)
+        const authority = await readOwner()
+        if (!authority) throw new ManagedMoveRefusal({ error: 'NOT_FOUND' })
         const preparedUoaRead = principal ? await prepareUoaEntitlementRead(prisma, {
           organizationId: input.organizationId, userId: principal,
           ...(input.actorId ? { uoaIdentity: input.actorContext?.actionContext.uoaIdentity }
             : { allowStoredIdentity: true }),
         }) : null
-        const snapshot = await pool(prisma)
-
         return await prisma.$transaction(async tx => {
           await tx.$queryRaw`SELECT set_config('lock_timeout', '750ms', true)`
           await lockTaskRows(tx, [input.taskId, ...(first.task.parentTaskId ? [first.task.parentTaskId] : []),
             ...snapshot.flatMap(row => [row.taskId, ...(row.task.parentTaskId ? [row.task.parentTaskId] : [])])])
+          await tx.$queryRaw(Prisma.sql`SELECT id FROM projects
+            WHERE id = ANY(${projects}::uuid[]) ORDER BY id FOR UPDATE`)
+          await tx.$queryRaw`SELECT id FROM board_sources WHERE id = ${first.sourceId}::uuid FOR UPDATE NOWAIT`
+          // Read the task/link/source together only after all canonical locks.
+          // A changed route or attempt still refuses before any local mutation.
           const link = await tx.taskExternalLink.findUniqueOrThrow({ where: { taskId: input.taskId },
             include: { source: { include: sourceInclude }, task: { include: taskInclude } } })
+          const source = link.source
+          assertSource(source)
+          const currentAggregate = await tx.board.findUnique({ where: { id: config.aggregateBoardId },
+            select: { projectId: true } })
+          if (currentAggregate?.projectId !== aggregate?.projectId) throw new MovePoolChanged()
           if (link.task.projectId !== first.task.projectId || link.task.boardId !== first.task.boardId
             || link.task.parentTaskId !== first.task.parentTaskId) throw new ManagedMoveRefusal({ error: 'NOT_FOUND' })
           const evidence = readManagedOutcome(link, link.source)
@@ -267,36 +283,26 @@ export const moveManagedLinearTask = async (
             throw new ManagedMoveRefusal(rejected('LINEAR_RECONCILIATION_SUPERSEDED',
               'This ticket changed after Linear accepted the update. Sync it before another change.'))
           }
-          const aggregate = await tx.board.findUnique({ where: { id: config.aggregateBoardId },
-            select: { projectId: true } })
-          const projects = [...new Set([actorInput.projectId, target.board.projectId, first.source.projectId,
-            ...(aggregate ? [aggregate.projectId] : []), ...snapshot.flatMap(row => row.task.projectId
-              ? [row.task.projectId] : [])])].sort()
-          await tx.$queryRaw(Prisma.sql`SELECT id FROM projects
-            WHERE id = ANY(${projects}::uuid[]) ORDER BY id FOR UPDATE`)
-          await tx.$queryRaw`SELECT id FROM board_sources WHERE id = ${first.sourceId}::uuid FOR UPDATE NOWAIT`
-          const source = await tx.boardSource.findUniqueOrThrow({ where: { id: first.sourceId },
-            include: sourceInclude })
-          assertSource(source)
           const currentPool = await pool(tx)
           const fingerprint = (rows: typeof snapshot) => rows.map(row =>
             `${row.taskId}:${row.task.projectId}:${row.task.parentTaskId ?? ''}`).sort().join(',')
           if (fingerprint(currentPool) !== fingerprint(snapshot)) throw new MovePoolChanged()
-          await assertLinearSourceAuthoritySnapshot(tx, source, authority)
-          const currentActor = await assertLive(tx, source, link, { preparedUoaRead }, Boolean(reconciled))
-          const currentReadable = currentActor.userId === null ? [actorInput.projectId]
-            : await linearReadableProjectIds(tx as PrismaClient, target.board.id, currentActor) ?? []
-          if (currentPool.some(row => !row.task.projectId || !currentReadable.includes(row.task.projectId))) {
-            throw new ManagedMoveRefusal({ error: 'NOT_FOUND' })
+          const beforeApply = async () => {
+            const currentActor = await assertLive(tx, source, link, { preparedUoaRead }, Boolean(reconciled))
+            const currentReadable = currentActor.userId === null ? [actorInput.projectId]
+              : await linearReadableProjectIds(tx as PrismaClient, target.board.id, currentActor) ?? []
+            if (currentPool.some(row => !row.task.projectId || !currentReadable.includes(row.task.projectId))) {
+              throw new ManagedMoveRefusal({ error: 'NOT_FOUND' })
+            }
+            const column = await tx.boardColumn.findFirst({ where: { id: input.columnId,
+              boardId: target.board.id, board: { managedSourceId: source.id, archivedAt: null } } })
+            const validStateIds = link.task.archivedAt ? [] : parseStateMapping(source.stateMapping)
+              .filter(row => !row.retired && row.category !== null).map(row => row.externalStateId)
+            if (!column || managedColumnTargetState({ sourceId: source.id, validStateIds },
+              { ...column, stateBindings: BoardColumnStateBindingsSchema.parse(column.stateBindings) }, source.id)
+              !== effect.stateId) throw new ManagedMoveRefusal(rejected('INVALID_MANAGED_STATE',
+                'Choose an available Linear workflow column for this ticket.'))
           }
-          const column = await tx.boardColumn.findFirst({ where: { id: input.columnId,
-            boardId: target.board.id, board: { managedSourceId: source.id, archivedAt: null } } })
-          const validStateIds = link.task.archivedAt ? [] : parseStateMapping(source.stateMapping)
-            .filter(row => !row.retired && row.category !== null).map(row => row.externalStateId)
-          if (!column || managedColumnTargetState({ sourceId: source.id, validStateIds },
-            { ...column, stateBindings: BoardColumnStateBindingsSchema.parse(column.stateBindings) }, source.id)
-            !== effect.stateId) throw new ManagedMoveRefusal(rejected('INVALID_MANAGED_STATE',
-              'Choose an available Linear workflow column for this ticket.'))
           if (!reconciled) {
             const outcome = await applyInboundItemInTransaction(prisma, tx, { ...source,
               stateMapping: parseStateMapping(source.stateMapping),
@@ -304,13 +310,16 @@ export const moveManagedLinearTask = async (
               identityByExternalUserId: await loadIdentityLinks(tx as PrismaClient, {
                 organizationId: source.organizationId,
                 provider: 'linear', externalTenantKey: externalTenantKeyFor(source) }) },
-            effect.echo, source, link, authority, true)
+            effect.echo, source, link, authority, true, beforeApply)
             if (!('taskId' in outcome) || outcome.taskId !== input.taskId) {
               throw new ManagedMoveRefusal(rejected('LINEAR_RECONCILIATION_REQUIRED',
                 'Linear accepted the change but Nessie needs to sync the ticket before another change.'))
             }
             if (!evidence) throw new ManagedMoveRefusal({ error: 'NOT_FOUND' })
             await reconcileManagedOutcome(tx, input.taskId, evidence)
+          } else {
+            await assertLinearSourceAuthoritySnapshot(tx, source, authority)
+            await beforeApply()
           }
           const task = await tx.task.findUniqueOrThrow({ where: { id: input.taskId }, include: projectTaskInclude })
           if (!input.change) {

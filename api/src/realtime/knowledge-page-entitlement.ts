@@ -1,4 +1,5 @@
 import type { PrismaClient } from '@prisma/client'
+import type { UoaSessionIdentity } from '@nessie/schemas'
 import { resolveKnowledgeSpaceTeamId } from '@nessie/db'
 import {
   canReadKnowledgePageVersion,
@@ -44,19 +45,19 @@ import { resolveDisclosureViewer, resolveLiveEntitlements } from '@nessie/runtim
  */
 export const canReadSpaceForDocumentLane = async (
   prisma: PrismaClient,
-  input: { pageId: string; organizationId: string; userId: string },
+  input: { pageId: string; organizationId: string; userId: string; teamId?: string; uoaIdentity?: UoaSessionIdentity },
 ): Promise<boolean> => {
   const page = await prisma.knowledgePage.findFirst({
     where: { id: input.pageId, organizationId: input.organizationId, deletedAt: null },
     select: { id: true, projectId: true, spaceId: true, status: true, deletedAt: true },
   })
   if (!page) return false
-  // A connection does not carry its selected team yet, so the page is judged
-  // in its own space's team (docs/standards/team-model.md).
+  // Page grants never widen beyond the connection's selected team.
   const teamId = await resolveKnowledgeSpaceTeamId(prisma, {
     organizationId: input.organizationId,
     spaceId: page.spaceId,
   })
+  if (!input.teamId || teamId !== input.teamId) return false
 
   // Through the mapper, and never a raw row cast past the type: a
   // `KnowledgeSpaceRecord` carries `memberUserIds`/`memberAgentIds` from the
@@ -78,13 +79,10 @@ export const canReadSpaceForDocumentLane = async (
   // this gate denied *every* document event to *every* connection, so the
   // lane connected, stayed open, and delivered nothing at all.
   //
-  // `allowStoredIdentity` is the arm this case is written for: a delivery-time
-  // recheck has no request session to carry a UOA assertion, and the stored
-  // link's subject and epoch still have to survive `/org/me`. On a local
-  // install with no identity provider it resolves the current active
-  // membership, which is the same authority the request path uses.
+  // The connection carries its original assertion. A newer account link may
+  // not replace its subject, team or epoch at delivery time.
   const liveEntitlements = await resolveLiveEntitlements(prisma, {
-    allowStoredIdentity: true,
+    uoaIdentity: input.uoaIdentity,
     organizationId: input.organizationId,
     userId: input.userId,
   })

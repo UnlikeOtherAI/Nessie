@@ -1,4 +1,4 @@
-import type { PrismaClient } from '@prisma/client'
+import type { PrismaClient, RunBillingOrigin } from '@prisma/client'
 import { selectedTeamIdOf } from '@nessie/db'
 import type { AuthorizedActionContext, UoaBillingCapability } from '@nessie/schemas'
 import {
@@ -19,18 +19,6 @@ type BudgetPrisma = Pick<PrismaClient, 'productAccountLink' | 'team' | 'project'
 type BudgetInput = Omit<BillingCreditBudgetWriteV1,
   'product' | 'organization_id' | 'team_id' | 'scope_id' | 'block_humans_when_over'> & {
   scope_id?: string
-}
-
-type NativeRunOrigin = {
-  admittedAt: Date
-  budgetRunId: string
-  organizationId: string
-  ownerSubject: string
-  projectId: string
-  runId: string
-  teamId: string
-  uoaOrgId: string
-  uoaTeamId: string
 }
 
 const subjectQuery = (subject: { organizationId: string; teamId: string }) => ({
@@ -60,7 +48,7 @@ const nativeScope = async (
   input: BudgetInput,
   subject: { organizationId: string; teamId: string },
   capability: UoaBillingCapability,
-): Promise<{ scopeId: string; runOrigin?: NativeRunOrigin }> => {
+): Promise<{ scopeId: string; runOrigin?: RunBillingOrigin }> => {
   if (input.scope_type === 'organization') return { scopeId: subject.organizationId }
   if (input.scope_type === 'team') return { scopeId: subject.teamId }
   const teamId = selectedTeamIdOf(actor.tenant)

@@ -181,7 +181,7 @@ export const appAgentsTab = async (browser, viewport) => {
   await close('app agents tab')
 }
 
-/** 44: Clients › CRM settings under a saved DeepCRM choice, and the line after a save. */
+/** 44: Clients › CRM settings under a saved DeepCRM choice, and a field name that saves when it is left. */
 export const crmSettings = async (browser, viewport) => {
   {
     const { close, page } = await openScenario(browser, viewport, 'scenario=crm-settings&state=ready&viewer=owner')
@@ -193,13 +193,14 @@ export const crmSettings = async (browser, viewport) => {
     assert.equal(await line.getByTestId('deep-crm-team-control').count(), 0, 'nothing to repair')
     await shoot(page, 'crm-settings-ready', viewport)
 
-    // Saving the choice again says agent access is on, and where tools are chosen.
+    // Nothing on the page asks for Save: a field name saves when the person leaves it.
     // The page names DeepCRM "Nessie records" to the people choosing it.
-    await page.getByRole('button', { exact: true, name: 'Save' }).click()
-    const success = page.getByText('Nessie records are ready for this team.', { exact: false })
-    await success.waitFor()
-    assert.ok((await success.innerText()).includes('Agents use it as the person they act for — choose which tools on each '
-      + 'agent\'s Access tab. Open agents'), 'the line says where tools are chosen')
+    assert.equal(await page.getByRole('button', { exact: true, name: 'Save' }).count(), 0)
+    // Sales keeps an email attribute, so the field names stand open without being asked for.
+    const phone = page.getByRole('textbox', { name: 'Phone attribute (optional)' })
+    await phone.fill('phone')
+    await phone.press('Tab')
+    await page.getByRole('status').filter({ hasText: 'Saved' }).waitFor()
     assert.equal((await writes(page)).at(-1).path, '/api/comms/crm-authorities/70000000-0000-4000-8000-000000000002')
     await shoot(page, 'crm-settings-saved', viewport)
     await close('crm settings ready')

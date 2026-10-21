@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { CatalogClassificationSchema } from './catalog-content-review.js'
 
 import { McpServerScopeTypeSchema } from './mcp.js'
 import { NonEmptyStringSchema, TimestampSchema } from './schema-primitives.js'
@@ -130,8 +131,17 @@ export type AppTrustLevel = z.infer<typeof AppTrustLevelSchema>
 export const AppDistributionSchema = z.enum(['remote', 'package', 'builtin'])
 export type AppDistribution = z.infer<typeof AppDistributionSchema>
 
-export const AppSourceSchema = z.enum(['nessie', 'mcp_registry', 'custom'])
+export const AppSourceSchema = z.enum(['nessie', 'mcp_registry', 'nessie_catalog', 'custom'])
 export type AppSource = z.infer<typeof AppSourceSchema>
+
+/** Public, bounded review evidence; no server configuration or reviewer profile. */
+export const AppNessieApprovalSchema = z.object({
+  testedAt: TimestampSchema,
+  expiresAt: TimestampSchema,
+  evidenceUrl: HttpUrlSchema,
+  limitations: z.array(z.string().max(4000)).max(20),
+})
+export type AppNessieApproval = z.infer<typeof AppNessieApprovalSchema>
 
 // ─── Card state ─────────────────────────────────────────────────────────────
 
@@ -190,6 +200,10 @@ export const AppSummaryRecordSchema = z.object({
    */
   aliases: z.array(z.string()),
   trustLevel: AppTrustLevelSchema,
+  nessieApproved: z.boolean().default(false),
+  madeByNessie: z.boolean().default(false),
+  nessieApproval: AppNessieApprovalSchema.nullable().default(null),
+  classification: CatalogClassificationSchema.optional(),
   distribution: AppDistributionSchema,
   /**
    * How connecting will authenticate, so the Connect dialog can say "this opens
@@ -312,6 +326,9 @@ export const AppAgentAccessRecordSchema = z.object({
 export type AppAgentAccessRecord = z.infer<typeof AppAgentAccessRecordSchema>
 
 export const AppDetailRecordSchema = AppSummaryRecordSchema.extend({
+  /** Catalog admission for new accounts; existing accounts remain manageable. */
+  availableForNewConnections: z.boolean().default(true),
+  canCurate: z.boolean().optional(),
   /** Owner/admin decision only; the member app record never carries an endpoint. */
   canEditTransport: z.boolean(),
   longDescription: z.string().nullable(),

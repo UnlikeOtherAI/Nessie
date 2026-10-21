@@ -2,7 +2,7 @@ import type { Theme } from '../lib/theme-storage'
 
 /**
  * Which theme is in force, and why
- * (docs/plans/2026-09-05-organisation-custom-theme.md §5.1).
+ * (docs/done/2026-09-05-organisation-custom-theme.md §5.1).
  *
  * Pure, and tested directly as a table in `admin/test/theme-resolution.test.ts`:
  * this is the whole meaning of "the organisation's theme is the default", and
@@ -50,10 +50,10 @@ export const resolveThemeChoice = (input: ThemeResolutionInput): ThemeResolution
   }
 
   if (choice === 'system') {
-    // Unchanged: System follows the OS between the two built-ins. It does not
+    // System follows the OS between the two built-ins. It does not
     // substitute the organisation palette when the OS mode happens to match its
     // appearance — that person asked for their OS's mode.
-    return { applied: input.systemDark ? 'nebula' : 'daylight', choice }
+    return { applied: input.systemDark ? 'midnight' : 'daylight', choice }
   }
   if (choice === 'organization') {
     // The stored choice is kept even where it cannot render — in an

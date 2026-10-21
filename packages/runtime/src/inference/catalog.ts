@@ -4,12 +4,12 @@ import type {
   ConnectorRegistry,
   ModelProviderConfig,
 } from './types.js'
+import { rejectServerCodex } from './connectors/codex.js'
 
-const DEFAULT_MODELS: Record<ModelProviderConfig['provider'], string> = {
+const DEFAULT_MODELS: Partial<Record<ModelProviderConfig['provider'], string>> = {
   kimi: 'kimi-for-coding',
   deepseek: 'deepseek-v4-flash',
   openai: 'gpt-5-mini',
-  'codex-subscription': 'gpt-5-codex',
   'grok-subscription': 'grok-4',
   'openai-compatible': 'gpt-5-mini',
 }
@@ -46,7 +46,9 @@ export const createCapabilityCatalog = (
       config: ModelProviderConfig,
       model = config.modelName,
     ): Promise<CapabilityResolution> {
+      if (config.provider === 'codex-subscription') rejectServerCodex()
       const resolvedModel = model ?? config.modelName ?? DEFAULT_MODELS[config.provider]
+      if (!resolvedModel) throw new Error('Choose a model before checking its capabilities.')
       const key = capabilityCacheKey(config, resolvedModel)
       const cached = cache.get(key)
       if (cached) {

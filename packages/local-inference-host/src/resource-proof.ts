@@ -1,16 +1,26 @@
 import { createHash, createPrivateKey, createPublicKey, sign, verify } from 'node:crypto'
+import { ExecutorInferenceSourceSchema, type ExecutorInferenceSource } from '@nessie/schemas'
 
 /** A resource key proves shared local custody; it grants no model or source access. */
 export type LocalInferenceResourceAttachment = {
+  inferenceSource?: ExecutorInferenceSource
   connectionEpoch: string
   hostId: string
   organizationId: string
   publicKey: string
 }
 
-const attachmentBytes = (input: LocalInferenceResourceAttachment): Buffer => Buffer.from(JSON.stringify([
-  'nessie.local-inference.resource.v1', input.connectionEpoch, input.hostId, input.organizationId, input.publicKey,
-]))
+const attachmentBytes = (input: LocalInferenceResourceAttachment): Buffer => {
+  const source = input.inferenceSource === undefined ? undefined
+    : ExecutorInferenceSourceSchema.parse(input.inferenceSource)
+  const identity = [input.connectionEpoch, input.hostId, input.organizationId, input.publicKey]
+  // Existing Desktop/default local proofs retain their byte contract. Cloud
+  // attachment cannot reuse a physical proof or change any profile fence.
+  return Buffer.from(JSON.stringify(source?.kind === 'chatgpt'
+    ? ['nessie.chatgpt.resource.v1', ...identity, source.kind, source.processing, source.billingSource,
+      source.profileId, source.accountGeneration, source.consentRevision]
+    : ['nessie.local-inference.resource.v1', ...identity]))
+}
 
 export const signLocalInferenceResourceAttachment = (
   input: LocalInferenceResourceAttachment,

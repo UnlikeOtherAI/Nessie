@@ -15,7 +15,8 @@ import {
   type CustomerProvider,
   type CustomerRecordMergeOutcome,
   type CustomerRecordUnmergeOutcome,
-} from '../src/services/comms/customer-provider.js'
+} from '@nessie/team-admin'
+import type { resolveCrmRecordProvider } from '../src/services/comms/crm-records/resolution.js'
 
 /**
  * One unbound organisation for the contact-identities suites
@@ -50,13 +51,21 @@ export const stubCrm = (): StubCrm => {
   }
   const visible = () => [...crm.records.values()].filter((row) => !crm.hidden.has(row.key.recordId))
   const provider: CustomerProvider = {
-    list: async () => ({ records: visible(), nextCursor: null }),
+    // A search matches the record's name, as a CRM's own search would find it.
+    list: async (input) => {
+      crm.calls.push({ method: 'list', args: input })
+      const query = input.query?.toLocaleLowerCase()
+      return {
+        records: visible().filter((row) => !query || row.displayName.toLocaleLowerCase().includes(query)),
+        nextCursor: null,
+      }
+    },
     get: async (recordId) => {
       crm.calls.push({ method: 'get', args: recordId })
       return crm.hidden.has(recordId) ? null : crm.records.get(recordId) ?? null
     },
     create: async () => { throw new Error('not used') },
-    lifecycleSummary: async () => ({ stages: [], total: 0 }),
+    lifecycleStages: async () => ({ stages: [] }), lifecycleSummary: async () => ({ stages: [], total: 0 }),
     findByIdentity: async (input) => {
       crm.calls.push({ method: 'findByIdentity', args: input })
       return visible().filter((record) => (input.email && record.emails.includes(input.email))
@@ -200,7 +209,8 @@ export const seedContacts = async (prisma: PrismaClient) => {
 export type ContactsSeed = Awaited<ReturnType<typeof seedContacts>>
 
 /** The contact and conversation routes over one stub CRM, acting as whoever `as` names. */
-export const contactsApp = (prisma: PrismaClient, seed: ContactsSeed, crm: StubCrm = stubCrm()) => {
+export const contactsApp = (prisma: PrismaClient, seed: ContactsSeed, crm: StubCrm = stubCrm(),
+  resolveRecordProvider?: typeof resolveCrmRecordProvider) => {
   const app = Fastify()
   let current = actorFor(seed.organizationId, seed.manager.id)
   const deps = {
@@ -215,7 +225,8 @@ export const contactsApp = (prisma: PrismaClient, seed: ContactsSeed, crm: StubC
     sharedModelClient: { embeddingModel: TEST_EMBEDDING_MODEL },
     mcpSecretStore: createPgSecretStore(prisma, 'isolated-test-encryption-key', { refPrefix: 'secret_mcp_' }),
   } as unknown as RouteDeps
-  registerCommsContactRoutes(app, deps, { resolveProvider: async () => crm.provider })
+  registerCommsContactRoutes(app, deps, { resolveProvider: async () => crm.provider,
+    ...(resolveRecordProvider ? { resolveRecordProvider } : {}) })
   registerCustomerCommsConversationRoutes(app, deps)
   return {
     app,

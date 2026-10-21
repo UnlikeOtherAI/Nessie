@@ -64,7 +64,7 @@ test('a workflow may be started only by the five general types', () => {
 test('createWorkflowTrigger refuses each agent-only type before touching the database', async () => {
   for (const type of AGENT_ONLY_TYPES) {
     const parsed = AgentTriggerTypeSchema.parse(type)
-    assert.equal(await createWorkflowTrigger(untouchable, randomUUID(), { type: parsed }), null, `${type} is refused`)
+    assert.equal(await createWorkflowTrigger(untouchable, randomUUID(), { type: parsed }, { actorContext: {} as never }), null, `${type} is refused`)
   }
 })
 

@@ -80,21 +80,22 @@ try {
   await page.goto(`${ADMIN_URL}/settings/usage`, { waitUntil: 'domcontentloaded' })
   await page.getByText('Platnost týmové platební karty skončila.', { exact: true }).waitFor()
   await page.getByText('Platbu týmu je potřeba zkontrolovat.', { exact: true }).waitFor()
-  await page.getByRole('button', {
-    name: 'Požádat správce fakturace o doplnění kreditů', exact: true,
-  }).click()
-  await page.getByText('Správce fakturace dostal upozornění.', { exact: true }).waitFor()
-  assert.deepEqual(fundingRequests, [{ locale: 'cs', body: {} }])
+  // One button in Nessie's words; undelivered it stays to ask again, delivered it becomes the sentence.
+  const ask = page.getByRole('button', { name: 'Požádat o kredity', exact: true })
+  delivered = false
+  await ask.click()
+  await page.getByText('Upozornění se nepodařilo doručit. Kontaktujte správce týmu.', { exact: true }).waitFor()
+  delivered = true
+  await ask.click()
+  await page.getByText('Dali jsme vědět správci fakturace.', { exact: true }).waitFor()
+  assert.equal(await ask.count(), 0, 'Asked: the button is gone')
+  assert.deepEqual(fundingRequests, [{ locale: 'cs', body: {} }, { locale: 'cs', body: {} }])
   assert.doesNotMatch(await page.getByTestId('uoa-billing-credits').innerText(), /\b(?:UOA|SSO|Team credits|Member view)\b/)
   assert.ok(await page.getByTestId('uoa-billing-credits').evaluate((element) => {
     const bounds = element.getBoundingClientRect()
     return bounds.right <= window.innerWidth + 1 && element.scrollWidth <= element.clientWidth + 1
   }), 'member billing content must fit the viewport, even when its shell clips overflow')
   await page.screenshot({ path: resolve(output, 'billing-member-attention-funding-phone.png'), fullPage: true })
-  delivered = false
-  await page.getByRole('button', { name: credits.funding_request.label, exact: true }).click()
-  await page.getByText('Upozornění se nepodařilo doručit. Kontaktujte správce týmu.', { exact: true }).waitFor()
-  assert.equal(await page.getByText('Správce fakturace dostal upozornění.', { exact: true }).count(), 0)
   console.log(JSON.stringify({
     case: 'member sees localized source attention and sends a funding request at 390px',
     fundingRequests: fundingRequests.length,

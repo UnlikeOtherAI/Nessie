@@ -4,13 +4,27 @@ import { randomUUID } from 'node:crypto'
 import { PrismaClient } from '@prisma/client'
 import { assertBundlePath, assertFolderHasNoContent, sliceDocumentRevision } from '../src/document-primitives.js'
 import { ensureInitialPlatformSkills } from '../src/platform-skill-seed.js'
-import { getPlatformSkill, getPlatformSkillPage, listPlatformSkillCategories, listPlatformSkillVersions } from '../src/platform-skill-library.js'
-import { authorizePublishedPlatformSkillVersion, listPlatformSkills, readPublishedPlatformSkill } from '../src/platform-skill-read.js'
+import { getPlatformSkill, getPlatformSkillPage, listPlatformSkillCategories,
+  listPlatformSkillVersions } from '../src/platform-skill-library.js'
+import { authorizePublishedPlatformSkillVersion, listPlatformSkills,
+  readPublishedPlatformSkill } from '../src/platform-skill-read.js'
 import {
   createPlatformSkill, createPlatformSkillPage, publishPlatformSkill, restorePlatformSkillVersion,
   unpublishPlatformSkill, updatePlatformSkill, updatePlatformSkillPage,
 } from '../src/platform-skill-write.js'
 import { platformSkillReferences, validatePlatformSkillReferences } from '../src/platform-skill-references.js'
+import { draftPlatformSkillSnapshot } from '../src/platform-skill-review.js'
+import { createPlatformSkillCategory, updatePlatformSkillCategory } from '../src/platform-skill-categories.js'
+import { catalogContentDigest } from '@nessie/runtime'
+
+const checkedPublish = async (prisma: PrismaClient, actorId: string, skillId: string, revision: number) => {
+  const { snapshot } = await draftPlatformSkillSnapshot(prisma, skillId)
+  const digest = catalogContentDigest(snapshot)
+  await prisma.catalogContentReview.create({ data: { subjectKind: 'skill_bundle', subjectId: skillId, digest,
+    snapshot, requestedBy: actorId, requestKey: randomUUID(), state: 'clean', completedAt: new Date(),
+      model: 'synthetic-review' } })
+  return publishPlatformSkill(prisma, actorId, skillId, revision)
+}
 
 test('scope-free document primitives bound content and reject filesystem and network references', () => {
   assert.deepEqual(sliceDocumentRevision('abcdef', { offset: 2, limit: 2 }),
@@ -26,31 +40,40 @@ test('scope-free document primitives bound content and reject filesystem and net
   assert.deepEqual(platformSkillReferences({ path: 'references/one.md',
     body: '[Sibling](two.md#section) [Citation](https://example.test/guide.md)' }), ['references/two.md'])
   assert.deepEqual(platformSkillReferences({ path: 'references/one.md',
-    body: '[Guide](<Práce s klienty.md#section>) [Encoded](Pr%C3%A1ce%20s%20klienty.md)' }), ['references/Práce s klienty.md'])
+    body: '[Guide](<Práce s klienty.md#section>) [Encoded](Pr%C3%A1ce%20s%20klienty.md)' }),
+      ['references/Práce s klienty.md'])
   for (const href of ['%2e%2e/outside.md', '%2Foutside.md', 'a%5Cb.md', 'a%00b.md',
     'a%3Ab.md', 'a%2520b.md', 'a%23b.md', 'a.md?query', '%2e%2e/a.md%23section', 'bad%ZZ.md']) {
     assert.throws(() => platformSkillReferences({ path: 'SKILL.md', body: `[Escape](${href})` }),
       /relative path|encoded skill reference/, href)
   }
-  assert.throws(() => validatePlatformSkillReferences([{ path: 'SKILL.md', body: '[Missing](references/a.md)' }]), /Missing/)
+  assert.throws(() => validatePlatformSkillReferences([{ path: 'SKILL.md',
+    body: '[Missing](references/a.md)' }]), /Missing/)
 })
 
 const dbTest = process.env.DATABASE_URL ? test : test.skip
 
-dbTest('distinct category pages and category-filtered skill pages preserve the complete hierarchy', async () => {
+dbTest('stable category records paginate and preserve empty categories while skill filters remain complete',
+  async () => {
   const prisma = new PrismaClient(), prefix = `category-${randomUUID()}`
   const ids = Array.from({ length: 4 }, () => randomUUID())
   const categories = ['A', 'B', 'C'].map((suffix) => `${prefix}-${suffix}`)
+  const categoryIds = ['ffffff00', 'ffffff01',
+    'ffffff02'].map(part => `${part}-0000-4000-8000-${randomUUID().slice(-12)}`)
   try {
+    await prisma.platformSkillCategory.createMany({ data: categories.map((name,
+      index) => ({ id: categoryIds[index], name, slug: name })) })
     await prisma.platformSkill.createMany({ data: ids.map((id, index) => ({
-      id, slug: `category-${id}`, name: id, description: 'Category fixture', category: categories[Math.max(0, index - 1)]!,
+      id, slug: `category-${id}`, name: id, description: 'Category fixture',
+        categoryId: categoryIds[Math.max(0, index - 1)]!,
     })) })
-    let cursor = prefix
-    for (const category of categories) {
+    let cursor = 'fffffeff-0000-4000-8000-000000000000'
+    for (let index = 0; index < categories.length; index++) {
+      const category = categories[index]!
       const page = await listPlatformSkillCategories(prisma, { cursor, limit: 1 })
-      assert.deepEqual(page.data, [category])
-      if (page.meta.hasMore) assert.equal(page.meta.nextCursor, category)
-      cursor = category
+      assert.deepEqual(page.data.map(row => row.name), [category])
+      if (page.meta.hasMore) assert.equal(page.meta.nextCursor, categoryIds[index])
+      cursor = categoryIds[index]!
     }
     const first = await listPlatformSkills(prisma, { category: categories[0]!, limit: 1 })
     assert.equal(first.data.length, 1); assert.equal(first.meta.hasMore, true)
@@ -59,11 +82,12 @@ dbTest('distinct category pages and category-filtered skill pages preserve the c
     assert.deepEqual(new Set([...first.data, ...second.data].map((row) => row.id)), new Set(ids.slice(0, 2)))
     assert.equal(second.meta.hasMore, false)
     assert.equal((await listPlatformSkills(prisma, { category: categories[1]!, limit: 50 })).data[0]!.id, ids[2])
-    await prisma.platformSkill.update({ where: { id: ids[2]! }, data: { category: categories[0]! } })
-    const movedCategoryPage = await listPlatformSkillCategories(prisma, { cursor: categories[0]!, limit: 1 })
-    assert.deepEqual(movedCategoryPage.data, [categories[2]])
+    await prisma.platformSkill.update({ where: { id: ids[2]! }, data: { categoryId: categoryIds[0]! } })
+    const movedCategoryPage = await listPlatformSkillCategories(prisma, { cursor: categoryIds[0]!, limit: 1 })
+    assert.deepEqual(movedCategoryPage.data.map(row => row.name), [categories[1]])
   } finally {
-    await prisma.platformSkill.deleteMany({ where: { id: { in: ids } } }); await prisma.$disconnect()
+    await prisma.platformSkill.deleteMany({ where: { id: { in: ids } } })
+    await prisma.platformSkillCategory.deleteMany({ where: { id: { in: categoryIds } } }); await prisma.$disconnect()
   }
 })
 
@@ -71,18 +95,20 @@ dbTest('moving and archiving a folder withdraws every previously published desce
   const prisma = new PrismaClient(), operatorId = randomUUID()
   let skillId: string | undefined
   try {
-    await prisma.user.create({ data: { id: operatorId, email: `${operatorId}@platform.test`, displayName: operatorId, superAdmin: true } })
+    await prisma.user.create({ data: { id: operatorId, email: `${operatorId}@platform.test`,
+      displayName: operatorId, superAdmin: true } })
     const skill = await createPlatformSkill(prisma, operatorId,
       { slug: `archive-${randomUUID()}`, name: 'Archive', description: 'Folder withdrawal', category: 'Authoring' })
     skillId = skill.id
     await createPlatformSkillPage(prisma, operatorId, skillId,
       { kind: 'document', title: 'SKILL.md', body: '[Guide](<references/nested/Práce s klienty.md>)' })
     const folder = await createPlatformSkillPage(prisma, operatorId, skillId, { kind: 'folder', title: 'references' })
-    const nested = await createPlatformSkillPage(prisma, operatorId, skillId, { kind: 'folder', title: 'nested', parentPageId: folder.id })
+    const nested = await createPlatformSkillPage(prisma, operatorId, skillId, { kind: 'folder',
+      title: 'nested', parentPageId: folder.id })
     const guide = await createPlatformSkillPage(prisma, operatorId, skillId,
       { kind: 'document', title: 'Práce s klienty.md', parentPageId: nested.id, body: 'Withdraw this guide' })
     const target = await createPlatformSkillPage(prisma, operatorId, skillId, { kind: 'folder', title: 'destination' })
-    await publishPlatformSkill(prisma, operatorId, skillId, (await getPlatformSkill(prisma, skillId)).revision)
+    await checkedPublish(prisma, operatorId, skillId, (await getPlatformSkill(prisma, skillId)).revision)
     const pinned = await readPublishedPlatformSkill(prisma, { skillId, path: 'references/nested/Práce s klienty.md' })
     assert.deepEqual((await readPublishedPlatformSkill(prisma, { skillId })).references, [pinned.path])
     await updatePlatformSkillPage(prisma, operatorId, skillId, folder.id,
@@ -112,14 +138,16 @@ dbTest('creation and folder moves share the eight-segment path depth bound', asy
   const prisma = new PrismaClient(), operatorId = randomUUID()
   let skillId: string | undefined
   try {
-    await prisma.user.create({ data: { id: operatorId, email: `${operatorId}@platform.test`, displayName: operatorId, superAdmin: true } })
+    await prisma.user.create({ data: { id: operatorId, email: `${operatorId}@platform.test`,
+      displayName: operatorId, superAdmin: true } })
     const skill = await createPlatformSkill(prisma, operatorId,
       { slug: `depth-${randomUUID()}`, name: 'Depth', description: 'Path bounds', category: 'Authoring' })
     skillId = skill.id
     let parentPageId: string | null = null
     const folders: string[] = []
     for (let depth = 1; depth <= 8; depth += 1) {
-      const folder = await createPlatformSkillPage(prisma, operatorId, skillId, { kind: 'folder', title: `level${depth}`, parentPageId })
+      const folder = await createPlatformSkillPage(prisma, operatorId, skillId, { kind: 'folder',
+        title: `level${depth}`, parentPageId })
       folders.push(folder.id); parentPageId = folder.id
     }
     const leaf = await createPlatformSkillPage(prisma, operatorId, skillId,
@@ -148,7 +176,8 @@ dbTest('creation and folder moves share the eight-segment path depth bound', asy
 dbTest('platform guides retain draft boundaries, immutable releases, safe ownership, revocation and truthful authorship', async () => {
   const prisma = new PrismaClient()
   const operatorId = randomUUID(), memberId = randomUUID(), owned: string[] = []
-  const skillInput = { slug: `guide-${randomUUID()}`, name: 'Published title', description: 'Published description', category: 'Browser' }
+  const skillInput = { slug: `guide-${randomUUID()}`, name: 'Published title',
+    description: 'Published description', category: 'Browser' }
   try {
     await prisma.user.createMany({ data: [operatorId, memberId].map((id) => ({
       id, email: `${id}@platform.test`, displayName: id, superAdmin: id === operatorId,
@@ -161,7 +190,7 @@ dbTest('platform guides retain draft boundaries, immutable releases, safe owners
     const ref = await createPlatformSkillPage(prisma, operatorId, skill.id,
       { kind: 'document', parentPageId: folder.id, title: 'guide.md', body: 'Published reference content' })
     await assert.rejects(readPublishedPlatformSkill(prisma, { skillId: skill.id }), /Published skill not found/)
-    const firstRelease = await publishPlatformSkill(prisma, operatorId, skill.id,
+    const firstRelease = await checkedPublish(prisma, operatorId, skill.id,
       (await getPlatformSkill(prisma, skill.id)).revision)
     const first = await readPublishedPlatformSkill(prisma, { skillId: skill.id, limit: 8 })
     assert.equal(first.body, 'Publishe'); assert.equal(first.nextOffset, 8)
@@ -188,7 +217,7 @@ dbTest('platform guides retain draft boundaries, immutable releases, safe owners
       skillId: skill.id, releaseId: first.releaseId, versionId: first.versionId, offset: 8,
     })
     assert.equal(continued.body, 'd entrypoint content')
-    const secondRelease = await publishPlatformSkill(prisma, operatorId, skill.id,
+    const secondRelease = await checkedPublish(prisma, operatorId, skill.id,
       (await getPlatformSkill(prisma, skill.id)).revision)
     assert.notEqual(firstRelease.releaseId, secondRelease.releaseId)
     assert.equal((await readPublishedPlatformSkill(prisma, { skillId: skill.id })).body,
@@ -205,7 +234,8 @@ dbTest('platform guides retain draft boundaries, immutable releases, safe owners
       { revision: ref.revision, body: 'Cross-skill write' }), /document not found/)
     await assert.rejects(createPlatformSkillPage(prisma, operatorId, foreign.id,
       { kind: 'document', title: 'foreign.md', parentPageId: folder.id, body: 'Cross-skill parent' }), /Parent must/)
-    const pinnedRef = await readPublishedPlatformSkill(prisma, { skillId: skill.id, path: 'references/guide.md', releaseId: first.releaseId })
+    const pinnedRef = await readPublishedPlatformSkill(prisma, { skillId: skill.id,
+      path: 'references/guide.md', releaseId: first.releaseId })
     assert.equal(pinnedRef.body, 'Published reference content')
     await updatePlatformSkillPage(prisma, operatorId, skill.id, ref.id,
       { revision: (await getPlatformSkillPage(prisma, skill.id, ref.id)).revision, title: 'renamed.md' })
@@ -235,7 +265,7 @@ dbTest('platform guides retain draft boundaries, immutable releases, safe owners
     await assert.rejects(authorizePublishedPlatformSkillVersion(prisma, receipt), /revoked/)
     await assert.rejects(readPublishedPlatformSkill(prisma,
       { skillId: skill.id, releaseId: first.releaseId }), /not found/)
-    await publishPlatformSkill(prisma, operatorId, skill.id, (await getPlatformSkill(prisma, skill.id)).revision)
+    await checkedPublish(prisma, operatorId, skill.id, (await getPlatformSkill(prisma, skill.id)).revision)
     await assert.rejects(readPublishedPlatformSkill(prisma,
       { skillId: skill.id, releaseId: first.releaseId }), /revoked/)
     await prisma.user.update({ where: { id: operatorId }, data: { superAdmin: false } })
@@ -251,7 +281,7 @@ dbTest('platform guides retain draft boundaries, immutable releases, safe owners
   }
 })
 
-dbTest('initial provisioning creates complete published bundles once and preserves edits and unpublication', async () => {
+dbTest('initial provisioning creates unpublished bundles once and preserves edits and unpublication', async () => {
   const prisma = new PrismaClient(), slug = `initial-${randomUUID()}`
   let skillId: string | undefined
   const seeds = [{ slug, name: 'Initial', description: 'Initial guide', category: 'Browser', documents: [
@@ -260,10 +290,11 @@ dbTest('initial provisioning creates complete published bundles once and preserv
   try {
     await ensureInitialPlatformSkills(prisma, seeds)
     const skill = await prisma.platformSkill.findUniqueOrThrow({ where: { slug } }); skillId = skill.id
-    assert.equal((await readPublishedPlatformSkill(prisma, { skillId })).body, 'Initial guide')
+    await assert.rejects(readPublishedPlatformSkill(prisma, { skillId }), /Published skill not found/)
     const version = await prisma.platformSkillVersion.findFirstOrThrow({ where: { page: { skillId } } })
     assert.equal(version.authorType, 'service')
-    await prisma.platformSkill.update({ where: { id: skillId }, data: { name: 'Operator edit', publishedReleaseId: null } })
+    await prisma.platformSkill.update({ where: { id: skillId }, data: { name: 'Operator edit',
+      publishedReleaseId: null } })
     await ensureInitialPlatformSkills(prisma, seeds)
     const retained = await prisma.platformSkill.findUniqueOrThrow({ where: { id: skillId } })
     assert.equal(retained.name, 'Operator edit'); assert.equal(retained.publishedReleaseId, null)
@@ -275,5 +306,73 @@ dbTest('initial provisioning creates complete published bundles once and preserv
       await prisma.platformSkill.delete({ where: { id: skillId } })
     }
     await prisma.$disconnect()
+  }
+})
+
+dbTest('publication binds complete review evidence; metadata edits and category changes need another check', async () => {
+  const prisma = new PrismaClient(), actorId = randomUUID(), suffix = randomUUID()
+  let skillId: string | undefined
+  const categoryIds: string[] = []
+  try {
+    await prisma.user.create({ data: { id: actorId, email: `${actorId}@skill.test`, displayName: 'Operator', superAdmin: true } })
+    const category = await createPlatformSkillCategory(prisma, actorId, { name: `First ${suffix}`, position: 30 })
+    const destination = await createPlatformSkillCategory(prisma, actorId, { name: `Second ${suffix}`, position: 31 })
+    categoryIds.push(category.id, destination.id)
+    const skill = await createPlatformSkill(prisma, actorId, { slug: `checked-${suffix}`, name: 'Checked skill',
+      description: 'Use for documentation', categoryId: category.id }); skillId = skill.id
+    await createPlatformSkillPage(prisma, actorId, skillId, { kind: 'document', title: 'SKILL.md', body: 'Keep the facts.' })
+    await assert.rejects(publishPlatformSkill(prisma, actorId, skillId,
+      (await getPlatformSkill(prisma, skillId)).revision), /successful check/)
+    await checkedPublish(prisma, actorId, skillId, (await getPlatformSkill(prisma, skillId)).revision)
+    const pinned = await readPublishedPlatformSkill(prisma, { skillId })
+    await updatePlatformSkillCategory(prisma, actorId, category.id, { revision: 0, name: `Renamed ${suffix}` })
+    assert.equal((await getPlatformSkill(prisma, skillId)).category, `Renamed ${suffix}`)
+    assert.equal((await listPlatformSkills(prisma, { limit: 20, category: category.name })).data[0]!.id, skillId)
+    await assert.rejects(createPlatformSkillCategory(prisma, actorId,
+      { name: category.name, position: 0 }), /already exists/)
+    await assert.rejects(updatePlatformSkillCategory(prisma, actorId, destination.id,
+      { revision: 0, name: category.name }), /historical category link/)
+    const releaseCategory = await prisma.platformSkillRelease.findUniqueOrThrow({ where: { id: pinned.releaseId } })
+    assert.equal(releaseCategory.category, category.name)
+    assert.equal((await readPublishedPlatformSkill(prisma, { skillId, releaseId: pinned.releaseId })).body, pinned.body)
+    await assert.rejects(updatePlatformSkillCategory(prisma, actorId, category.id,
+      { revision: 1, archive: true }), /another category/)
+    await updatePlatformSkillCategory(prisma, actorId, category.id,
+      { revision: 1, archive: true, moveToCategoryId: destination.id })
+    assert.equal((await getPlatformSkill(prisma, skillId)).categoryId, destination.id)
+    assert.equal((await listPlatformSkills(prisma, { limit: 20, category: category.name })).data[0]!.categoryId,
+      destination.id)
+    assert.equal((await listPlatformSkills(prisma, { limit: 20, category: `Renamed ${suffix}` })).data[0]!.categoryId,
+      destination.id)
+    await assert.rejects(publishPlatformSkill(prisma, actorId, skillId,
+      (await getPlatformSkill(prisma, skillId)).revision), /successful check/)
+    await checkedPublish(prisma, actorId, skillId, (await getPlatformSkill(prisma, skillId)).revision)
+    const approved = await updatePlatformSkill(prisma, actorId, skillId,
+      { revision: (await getPlatformSkill(prisma, skillId)).revision, endorsed: true })
+    assert.equal(approved.endorsed, true)
+    assert.equal('endorsedDigest' in approved, false)
+    await checkedPublish(prisma, actorId, skillId, approved.revision)
+    assert.equal((await readPublishedPlatformSkill(prisma, { skillId })).classification, 'nessie_approved')
+    const current = await getPlatformSkill(prisma, skillId)
+    await updatePlatformSkill(prisma, actorId, skillId,
+      { revision: current.revision, description: 'A changed description' })
+    assert.equal((await getPlatformSkill(prisma, skillId)).endorsed, false)
+    await assert.rejects(publishPlatformSkill(prisma, actorId, skillId,
+      (await getPlatformSkill(prisma, skillId)).revision), /successful check/)
+    // Exact prior evidence stays valid while a separate draft changes.
+    assert.equal((await readPublishedPlatformSkill(prisma, { skillId, releaseId: pinned.releaseId })).body, pinned.body)
+    const release = await prisma.platformSkillRelease.findUniqueOrThrow({ where: { id: pinned.releaseId } })
+    await prisma.catalogContentReview.update({ where: { id: release.reviewId! },
+      data: { state: 'blocked' } })
+    await assert.rejects(readPublishedPlatformSkill(prisma,
+      { skillId, releaseId: pinned.releaseId }), /successful check/)
+  } finally {
+    if (skillId) {
+      await prisma.platformSkillAudit.deleteMany({ where: { skillId } })
+      await prisma.catalogContentReview.deleteMany({ where: { subjectId: skillId } })
+      await prisma.platformSkill.delete({ where: { id: skillId } })
+    }
+    await prisma.platformSkillCategory.deleteMany({ where: { id: { in: categoryIds } } })
+    await prisma.user.deleteMany({ where: { id: actorId } }); await prisma.$disconnect()
   }
 })

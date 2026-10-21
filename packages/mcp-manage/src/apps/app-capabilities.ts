@@ -14,8 +14,10 @@ import type { McpInstanceRow } from '../mcp-instances.js'
 import { assertMcpTransportSafe } from '../mcp-security.js'
 import type { SecretResolver } from '../secret-resolver.js'
 import { firstPartyToolDescriptors } from '../first-party-providers.js'
+import { toJsonRecord } from '../mcp-catalog-guards.js'
 
 import { recordAppHealth } from './app-health.js'
+import { invalidateChangedAppCapabilities } from './app-curation-invalidation.js'
 
 /**
  * Capability discovery for the App Store — "what did I get?" as a member's
@@ -65,6 +67,7 @@ export type McpCapabilityListing = {
   advertised: AdvertisedCapabilities
   listResources: () => Promise<readonly unknown[]>
   listPrompts: () => Promise<readonly unknown[]>
+  listResourceTemplates?: () => Promise<readonly unknown[]>
 }
 
 /** Built per connection, from the connection's own two handles. */
@@ -91,10 +94,15 @@ export const defaultCapabilityListing: CapabilityListingFactory = (
     advertised: { resources: advertised.resources, prompts: advertised.prompts },
     listResources: () => manager.listResources(connectionId),
     listPrompts: () => manager.listPrompts(connectionId),
+    listResourceTemplates: () => manager.listResourceTemplates(connectionId),
   }
 }
 
 export type CapabilityDiscoveryOptions = {
+  /** Reserved for explicit platform content checks, not ordinary account discovery. */
+  completeMetadata?: boolean
+  /** Only an existing reviewed template collection needs this bounded ordinary-account metadata refresh. */
+  refreshResourceTemplates?: boolean
   managerFactory?: ManagerFactory
   /**
    * Defaults to the real listing adapter, so no production caller can silently
@@ -123,6 +131,12 @@ export type AppCapabilityDiscovery = {
   promptCount: number | null
   /** Present only on a clean `tools/list`; the caller projects these. */
   descriptors: McpToolDescriptor[] | null
+  /** Captured listings; counts alone cannot justify complete instruction review. */
+  resources?: readonly unknown[] | null
+  prompts?: readonly unknown[] | null
+  resourceTemplates?: readonly unknown[] | null
+  /** All advertised collection pages were read, not merely the first page. */
+  listingsComplete?: boolean
   error: string | null
 }
 
@@ -142,16 +156,16 @@ const stringifyError = (error: unknown): string =>
 const reachedServer = (error: unknown): boolean =>
   error instanceof McpError && (error.kind === 'PROTOCOL' || error.kind === 'AUTH')
 
-const countAdvertisedListing = async (
+const readAdvertisedListing = async (
   advertised: boolean,
   list: () => Promise<readonly unknown[]>,
-): Promise<number | null> => {
+): Promise<readonly unknown[] | null> => {
   // Not advertised is not "unknown" — the server itself said it has none.
   // Answered from the handshake, never by sending the request anyway.
-  if (!advertised) return 0
+  if (!advertised) return []
   try {
     const entries = await list()
-    return Array.isArray(entries) ? entries.length : null
+    return Array.isArray(entries) ? entries : null
   } catch {
     // The server advertised these and then would not list them. Tools already
     // succeeded, so this is recorded as undetermined rather than failing an
@@ -212,6 +226,7 @@ export const discoverAppCapabilities = async (
       resourceCount: 0,
       promptCount: 0,
       descriptors,
+      resources: [], prompts: [],
       error: null,
     }
   }
@@ -231,25 +246,36 @@ export const discoverAppCapabilities = async (
   // `manager.open()` resolving means the MCP `initialize` handshake completed,
   // so everything below is a failure of a specific read, not of the connection.
   try {
+    if (options.completeMetadata) {
+      const all = await manager.discoverCompleteMetadata(connectionId)
+      return { reachable: true, initializationSuccessful: true, latencyMs: elapsed(),
+        descriptors: all.tools, resources: all.resources, resourceTemplates: all.resourceTemplates,
+        prompts: all.prompts,
+        toolCount: all.complete ? all.tools.length : null, resourceCount: all.complete ? all.resources.length : null,
+        promptCount: all.complete ? all.prompts.length : null, listingsComplete: all.complete, error: all.error }
+    }
     const descriptors = await manager.listTools(connectionId)
     if (!Array.isArray(descriptors)) {
       return failedAfterHandshake('tools/list response was not an array', elapsed())
     }
     const buildListing = options.capabilityListing ?? defaultCapabilityListing
     const listing = buildListing(manager, connectionId)
-    const [resourceCount, promptCount] = listing
+    const [resources, prompts, resourceTemplates] = listing
       ? await Promise.all([
-        countAdvertisedListing(listing.advertised.resources, () => listing.listResources()),
-        countAdvertisedListing(listing.advertised.prompts, () => listing.listPrompts()),
+        readAdvertisedListing(listing.advertised.resources, () => listing.listResources()),
+        readAdvertisedListing(listing.advertised.prompts, () => listing.listPrompts()),
+        options.refreshResourceTemplates && listing.listResourceTemplates
+          ? readAdvertisedListing(listing.advertised.resources, listing.listResourceTemplates) : Promise.resolve(null),
       ])
-      : [null, null]
+      : [null, null, null]
     return {
       reachable: true,
       initializationSuccessful: true,
       latencyMs: elapsed(),
       toolCount: descriptors.length,
-      resourceCount,
-      promptCount,
+      resourceCount: resources?.length ?? null,
+      promptCount: prompts?.length ?? null,
+      resources, prompts, ...(options.refreshResourceTemplates ? { resourceTemplates } : {}),
       descriptors,
       error: null,
     }
@@ -283,6 +309,8 @@ export const persistAppCapabilities = async (
   // health row's whole job, and blanking here would empty the store's cards
   // every time an app had a bad minute.
   if (!discovery.initializationSuccessful || discovery.toolCount === null) return
+
+  await invalidateChangedAppCapabilities(prisma, catalogEntryId, discovery)
 
   await prisma.mcpCatalogEntry.update({
     where: { id: catalogEntryId },
@@ -348,6 +376,7 @@ export const captureConnectionCapabilities = async (
     )
     const discovery = await discoverAppCapabilities(transport, {
       managerFactory: ctx.managerFactory,
+      refreshResourceTemplates: Array.isArray(toJsonRecord(entry.contentCapabilitySnapshot).resourceTemplates),
     })
     await persistAppCapabilities(ctx.prisma, instance.catalogEntryId, discovery)
     return discovery

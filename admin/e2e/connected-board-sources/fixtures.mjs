@@ -153,6 +153,9 @@ export const createConnectedBoardSourceFixtures = () => {
       url.searchParams.get('boardId') === ids.localBoard ? [] : [source],
     )
     if (pathname === `/api/projects/${ids.project}/sources/${ids.source}`) return json(detail)
+    if (pathname === `/api/projects/${ids.project}/sources/${ids.source}/linear-boards`) {
+      return json({ sourceId: ids.source, configuration: null, boards: [], projects: [], states: detail.states })
+    }
     if (pathname === '/api/board-sources/providers') return json([])
     if (pathname === '/api/board-sources/connections') return json([])
     if (pathname === `/api/projects/${ids.project}/fields`) return json([])

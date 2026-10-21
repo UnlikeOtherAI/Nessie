@@ -4,6 +4,8 @@ import { enterOrganizationWideTeam, resolveTeamProject } from '@nessie/team-admi
 import type { SessionTokenClaims } from '../auth/session.js'
 import { rememberEnteredOrganizationWideTeam } from './auth-session-registry.js'
 import type { createSessionIssuers } from './session-issuers.js'
+import { assertUoaSessionAdmission } from './uoa-session-admission.js'
+import type { authorizeUoaRequest } from './uoa-request-authorization.js'
 
 /**
  * Switching the organisation / project / team a session acts in.
@@ -61,12 +63,14 @@ export const switchActorContext = async (
     projectId: string
     teamId: string
     userId: string
+    authorizeUoaRequest?: typeof authorizeUoaRequest
   },
 ): Promise<ActorContextSwitchResult> => {
   const { currentClaims, organizationId, projectId, teamId, userId } = input
 
   const orgMember = await prisma.organizationMember.findUnique({
     where: { organizationId_userId: { organizationId, userId } },
+    include: { organization: { select: { externalOrgId: true } } },
   })
   if (!orgMember) {
     throw new ActorContextSwitchError(
@@ -84,7 +88,9 @@ export const switchActorContext = async (
   // An organisation-wide team admits every active member of its organisation.
   // Entering projects this person into it, so the membership lookups below —
   // and every predicate after the switch — read it like any other team's.
-  const organizationWide = await enterOrganizationWideTeam(prisma, { organizationId, teamId, userId })
+  const boundOrganization = Boolean(orgMember.organization.externalOrgId)
+  const organizationWide = !boundOrganization && currentClaims.providerType !== 'uoa'
+    ? await enterOrganizationWideTeam(prisma, { organizationId, teamId, userId }) : null
 
   const [project, projectMember, team, teamMember, ownership] = await Promise.all([
     prisma.project.findUnique({ where: { id: projectId } }),
@@ -123,7 +129,7 @@ export const switchActorContext = async (
   //
   // A team with no external ids is a local-mode team and this does not apply,
   // which is what keeps installs with no identity provider working.
-  const targetIsUoaBound = Boolean(team.externalOrgId || team.externalTeamId)
+  const targetIsUoaBound = Boolean(boundOrganization || team.externalOrgId || team.externalTeamId)
   if (targetIsUoaBound || currentClaims.providerType === 'uoa') {
     // A team with no UOA identity at all is a different failure, and telling
     // somebody to sign in again for it sends them through SSO to land back
@@ -144,23 +150,19 @@ export const switchActorContext = async (
     // Reached by a non-UOA session against a UOA-bound team too: it holds no
     // `uoaIdentity`, so it is refused here rather than issued a local session.
     //
-    // An organisation-wide team is the one team a UOA session enters without
-    // UOA having issued its credential for it: the team admits everyone in the
-    // organisation, so the proof it needs is the organisation, which the
-    // session's credential carries. The credential itself stays on the
-    // person's own team — the provenance UOA re-checks on every request.
-    const enteredByOrganization = organizationWide !== null
-      && team.externalOrgId === currentClaims.uoaIdentity?.organizationId
     if (
       !currentClaims.uoaIdentity
       || team.externalOrgId !== currentClaims.uoaIdentity.organizationId
-      || (team.externalTeamId !== currentClaims.uoaIdentity.teamId && !enteredByOrganization)
+      || team.externalTeamId !== currentClaims.uoaIdentity.teamId
     ) {
       throw new ActorContextSwitchError(
         'SSO_TEAM_REAUTH_REQUIRED',
         'Sign in with UnlikeOtherAI to switch to this team.',
       )
     }
+    await assertUoaSessionAdmission(prisma, {
+      organizationId, teamId, providerType: 'uoa', uoaIdentity: currentClaims.uoaIdentity,
+    }, input.authorizeUoaRequest)
   }
 
   const user = await prisma.user.findUnique({ where: { id: userId } })

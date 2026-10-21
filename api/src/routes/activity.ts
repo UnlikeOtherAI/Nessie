@@ -26,6 +26,7 @@ export const registerActivityRoutes = (app: FastifyInstance, deps: RouteDeps): v
     const wsConnection = realtimeHub.registerWsConnection({
       organizationId: tenantOrganizationId,
       teamId,
+      uoaIdentity: actorContext.actionContext.uoaIdentity,
       userId,
       send: (message) => {
         sendJson(message)

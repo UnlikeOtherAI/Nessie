@@ -73,7 +73,8 @@ try {
     await current.dispatchEvent('mousedown')
     await field.press('Enter')
     assert.equal(await field.getAttribute('aria-expanded'), 'true')
-    assert.equal(await page.getByRole('button', { name: 'Save changes', exact: true }).isEnabled(), false)
+    // A disabled row is not a choice, so there is nothing to save and no Save to press.
+    assert.equal(await page.getByRole('button', { name: /^Save/ }).count(), 0)
     assert.equal(await page.getByText('PRIVATE ACCOUNT LABEL').count(), 0)
     await page.screenshot({ path: resolve(shots, `${name}-disabled-model.png`), fullPage: true })
     await field.press('Escape')
@@ -83,7 +84,7 @@ try {
     await privateField.waitFor()
     await page.waitForFunction(() => document.querySelector('#agent-model')?.value.includes('Kimi for Coding'))
     assert.equal(await privateField.isEnabled(), true, 'the private model uses the ordinary enabled field')
-    assert.equal(await page.getByRole('button', { name: 'Save changes', exact: true }).count(), 1)
+    assert.equal(await page.getByRole('button', { name: /^Save/ }).count(), 0, 'the private model saves when it is chosen')
     assert.equal(await page.getByRole('textbox', { name: 'Name', exact: true }).isEnabled(), false)
     await privateField.scrollIntoViewIfNeeded()
     await page.screenshot({ path: resolve(shots, `${name}-built-in-model.png`), fullPage: true })

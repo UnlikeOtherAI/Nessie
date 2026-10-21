@@ -3,12 +3,14 @@ import type { BuiltinToolDefinition } from './builtin-tools-types.js'
 export const PLATFORM_SKILL_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
   {
     id: 'skills_list', category: 'knowledge', label: 'Skills catalogue', safe: true,
-    summary: 'List published platform skill names, categories and descriptions.',
-    description: 'List a bounded page of published skill names, categories and descriptions. '
+    summary: 'Search skills this agent may use at the versions admitted to this run.',
+    description: 'Search a bounded page of eligible published skill names, categories and descriptions. '
       + 'Use skill_read to open the relevant SKILL.md; the catalogue contains no instructions or document bodies.',
     parameters: { type: 'object', properties: {
       cursor: { type: 'string', description: 'nextCursor from the preceding catalogue page' },
       limit: { type: 'integer', minimum: 1, maximum: 20, description: 'Maximum summaries, default 10' },
+      query: { type: 'string', maxLength: 200, description: 'Search the skill name or purpose' },
+      categoryId: { type: 'string', format: 'uuid', description: 'Category id from a preceding skills_list result' },
     } },
   },
   {

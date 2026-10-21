@@ -1,12 +1,27 @@
-import type { BoardTaskRecord } from '../../../../facades/boards/hooks'
+import type { BoardCardDisplayRecord } from '@nessie/schemas'
 import type { BoardListNode, BoardListTicket } from './board-list-tree'
 
-export type KanbanGroupNode<T extends BoardListTicket = BoardTaskRecord> =
+export type KanbanGroupNode<T extends BoardListTicket = BoardCardDisplayRecord> =
   BoardListNode<T> & { instanceId: string; columnId: string }
 export const groupContainerId = (columnId: string, epicId: string) => `group:${columnId}:${epicId}`
 export const parseGroupContainer = (id: string) => {
   const [prefix, columnId, epicId] = id.split(':')
   return prefix === 'group' && columnId && epicId ? { columnId, epicId } : null
+}
+
+/** Resolve the same visible insertion slot for the preview and the saved move. */
+export const kanbanDropSlot = (
+  containers: Record<string, string[]>, activeId: string, destination: { id: string; after: boolean },
+) => {
+  const targetGroup = parseGroupContainer(destination.id)
+  const containerId = targetGroup ? targetGroup.columnId : containers[destination.id] ? destination.id
+    : Object.keys(containers).find((key) => containers[key]?.includes(destination.id))
+  if (!containerId) return null
+  const siblings = containers[containerId]?.filter((id) => id !== activeId)
+  if (!siblings) return null
+  const targetIndex = siblings.indexOf(destination.id)
+  const index = targetIndex < 0 ? siblings.length : targetIndex + (destination.after ? 1 : 0)
+  return { containerId, beforeId: siblings[index] ?? null }
 }
 
 /** An epic is one record, projected into each column holding its visible children. */

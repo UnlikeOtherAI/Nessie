@@ -9,7 +9,7 @@ const DEFAULT_MODEL_BY_PROVIDER: Record<DeploymentProvider, string> = {
 }
 
 /** Provider selection is shared by execution and the read-only model presentation. */
-export const resolveRuntimeProvider = (providerKey: string): ModelProviderName | null => {
+export const resolveRuntimeProvider = (providerKey: string): Exclude<ModelProviderName, 'executor/chatgpt'> | null => {
   const normalized = providerKey.trim().toLowerCase()
   if (normalized === 'openai' || normalized === 'kimi' || normalized === 'deepseek'
     || normalized === 'openai-compatible' || normalized === 'codex-subscription'

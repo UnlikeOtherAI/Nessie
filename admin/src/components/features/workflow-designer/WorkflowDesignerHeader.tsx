@@ -12,12 +12,11 @@ type WorkflowDesignerHeaderProps = {
   saveError: string | null
   saveMessage: string | null
   workflowTemplateId?: string
-  autoSaveDraft: boolean
-  onToggleAutoSaveDraft: () => void
   hasWorkflowToSave: boolean
   isSavingWorkflow: boolean
   onBack: () => void
-  onSave: () => void
+  /** Creates a workflow that does not exist yet; an existing one saves itself as it changes. */
+  onCreate: () => void
   onTestRun: () => void
   testRunState: WorkflowTestRunState
   // A save the server refused as stale. The two answers replace Save in place —
@@ -29,9 +28,11 @@ type WorkflowDesignerHeaderProps = {
 
 /**
  * The designer's one header: the workflow's name, where its saving stands,
- * and the three things done to the whole workflow — saving automatically,
- * running it once, saving it. Adding a step is done on the canvas, where the
- * step goes (docs/standards/workflow-designer.md → "Adding a step").
+ * and what is done to the whole workflow — running it once, and creating it
+ * while it does not exist yet. A saved workflow saves itself as it changes
+ * (docs/standards/design-system.md → "Settings save as they change"), so it
+ * has no Save. Adding a step is done on the canvas, where the step goes
+ * (docs/standards/workflow-designer.md → "Adding a step").
  */
 export const WorkflowDesignerHeader = ({
   workflowName,
@@ -40,13 +41,11 @@ export const WorkflowDesignerHeader = ({
   saveError,
   saveMessage,
   workflowTemplateId,
-  autoSaveDraft,
-  onToggleAutoSaveDraft,
   hasWorkflowToSave,
   isSavingWorkflow,
   onBack,
+  onCreate,
   onKeepMine,
-  onSave,
   onTakeTheirs,
   onTestRun,
   testRunState,
@@ -62,14 +61,6 @@ export const WorkflowDesignerHeader = ({
         ? saveError
         : saveMessage ?? (workflowTemplateId ? t('savedWorkflow') : t('newWorkflow'))
   const actions: PageHeaderAction[] = [
-    {
-      checked: autoSaveDraft,
-      id: 'auto-save',
-      kind: 'toggle',
-      label: t('autoSave'),
-      onChange: onToggleAutoSaveDraft,
-      priority: 40,
-    },
     {
       disabled: !hasWorkflowToSave || isTestRunBusy || isSavingWorkflow,
       icon: 'play',
@@ -95,12 +86,12 @@ export const WorkflowDesignerHeader = ({
           priority: 100,
         },
       ]
-      : [
+      : workflowTemplateId ? [] : [
         {
           disabled: !hasWorkflowToSave || isSavingWorkflow,
-          id: 'save',
-          label: isSavingWorkflow ? t('saving') : t('save'),
-          onSelect: onSave,
+          id: 'create',
+          label: isSavingWorkflow ? t('creating') : t('createWorkflow'),
+          onSelect: onCreate,
           primary: true,
           priority: 100,
         },

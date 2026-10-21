@@ -23,7 +23,7 @@ type AudienceChannel = {
   project: {
     teamId: string | null
     team: { externalTeamId: string | null; organizationWide?: boolean } | null
-  }
+  } | null
   organization: { externalOrgId: string | null }
   team: { externalTeamId: string | null; organizationWide?: boolean }
 }
@@ -33,8 +33,9 @@ type AudienceChannel = {
  * room is in its team's channel root, whose `Channel.teamId` is a hidden
  * system team, so the project — not the channel — names it.
  */
-export const announcementAudienceTeam = (channel: Pick<AudienceChannel, 'project' | 'team' | 'teamId'>) =>
-  channel.project.teamId
+export const announcementAudienceTeam = (channel: Pick<AudienceChannel, 'project' | 'team' | 'teamId'>) => {
+  if (!channel.project) throw new AnnouncementAudienceIncompleteError('Announcements require a project-backed channel')
+  return channel.project.teamId
     ? {
         externalTeamId: channel.project.team?.externalTeamId ?? null,
         id: channel.project.teamId,
@@ -45,6 +46,8 @@ export const announcementAudienceTeam = (channel: Pick<AudienceChannel, 'project
         id: channel.teamId,
         organizationWide: channel.team.organizationWide ?? false,
       }
+
+}
 
 /** The select every reader of `announcementAudienceTeam` needs on a channel's project. */
 export const announcementAudienceProjectSelect = {

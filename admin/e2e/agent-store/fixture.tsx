@@ -14,6 +14,7 @@ import { AgentStoreSubmissionPage } from '../../src/pages/admin/AgentStoreSubmis
 import { AgentListingPage } from '../../src/pages/AgentListingPage'
 import { AgentPublishPage } from '../../src/pages/AgentPublishPage'
 import { AgentStorePage } from '../../src/pages/AgentStorePage'
+import { AppDetailPage } from '../../src/pages/AppDetailPage'
 import { AgentIdentityProvider } from '../../src/providers/AgentIdentityProvider'
 import { AuthSessionProvider } from '../../src/providers/AuthSessionProvider'
 import { ToastProvider } from '../../src/providers/ToastProvider'
@@ -42,6 +43,7 @@ const superAdmin = params.get('superAdmin') === '1'
 const role = params.get('role') ?? 'member'
 
 window.localStorage.setItem('nessie.admin.token', 'agent-store-e2e')
+window.localStorage.setItem('nessie.admin.token-mode', JSON.stringify({ token: 'agent-store-e2e', mode: 'imported' }))
 window.fetch = async (input) => {
   const url = new URL(requestUrl(input), window.location.origin)
   if (url.pathname === '/api/auth/me') {
@@ -87,9 +89,10 @@ const framed = (body: ReactNode) => (
 const WhenSignedIn = ({ children }: { children: ReactNode }) =>
   (useTeamContentContext().key === null ? null : <>{children}</>)
 
-const entry = scenario === 'apps' ? '/apps-fixture' : params.get('at') ?? '/admin/agent-store'
+const entry = params.get('at') ?? (scenario === 'apps' ? '/apps-fixture' : '/admin/agent-store')
 
 const router = createMemoryRouter([
+  { element: framed(<AppDetailPage />), path: '/admin/apps/:slug' },
   {
     // The same ancestors the baseline capture was taken under, so the
     // comparison measures the catalogue and nothing around it.

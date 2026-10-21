@@ -33,10 +33,10 @@ export const ImportSheetStep = ({ batch, busy, onBack, onPreview }: {
       </FormField>
       <FormActions>
         <button className="admin-button admin-button-secondary" disabled={busy} onClick={onBack} type="button">
-          {t('import.changeSource')}
+          {t('add.review.back')}
         </button>
         <button className="admin-button admin-button-primary" disabled={busy || !sheet} type="submit">
-          {t(busy ? 'import.previewing' : 'import.preview')}
+          {t('add.continue')}
         </button>
       </FormActions>
     </form>

@@ -1,0 +1,125 @@
+API disclosure/root repair/request proof
+Host: Maxis; source: f2ce5f12df5c95780fae63e14d63c1e29d29d2f0
+Command: pnpm exec turbo run test:document-links --filter=@nessie/api --concurrency=1
+Exit: 0
+@nessie/api:test:document-links:  tests 39
+@nessie/api:test:document-links:  pass 39
+@nessie/api:test:document-links:  fail 0
+@nessie/api:test:document-links:  cancelled 0
+@nessie/api:test:document-links:  skipped 0
+@nessie/api:test:document-links:  todo 0
+ Tasks:    36 successful, 36 total
+Cached:    34 cached, 36 total
+  Time:    2m7.883s 
+
+Knowledge root and summaries
+Host: Maxis; source: f2ce5f12df5c95780fae63e14d63c1e29d29d2f0
+Command: pnpm exec turbo run test:menu-loading --filter=@nessie/knowledge --concurrency=1
+Exit: 0
+@nessie/knowledge:test:menu-loading:  tests 2
+@nessie/knowledge:test:menu-loading:  pass 2
+@nessie/knowledge:test:menu-loading:  fail 0
+@nessie/knowledge:test:menu-loading:  cancelled 0
+@nessie/knowledge:test:menu-loading:  skipped 0
+@nessie/knowledge:test:menu-loading:  todo 0
+ Tasks:    7 successful, 7 total
+Cached:    0 cached, 7 total
+  Time:    43.575s 
+
+API typecheck
+Host: Maxis; source: ff668dc16678ac55d21cbd761d5884c350724f10
+Command: pnpm exec turbo run typecheck --filter=@nessie/api --concurrency=1
+Exit: 0
+ Tasks:    36 successful, 36 total
+Cached:    4 cached, 36 total
+  Time:    7m16.77s 
+
+Admin typecheck
+Host: Maxis; source: 4da117712505e854e52e52492b503af106bbc53c
+Command: pnpm exec turbo run typecheck --filter=@nessie/admin --concurrency=1
+Exit: 0
+ Tasks:    11 successful, 11 total
+Cached:    10 cached, 11 total
+  Time:    32.364s 
+
+test:documents-menu-loading
+Host: Maxis; source: 4da117712505e854e52e52492b503af106bbc53c
+Command: pnpm exec turbo run test:documents-menu-loading --filter=@nessie/admin --concurrency=1
+Exit: 0
+@nessie/admin:test:documents-menu-loading:  tests 8
+@nessie/admin:test:documents-menu-loading:  pass 8
+@nessie/admin:test:documents-menu-loading:  fail 0
+@nessie/admin:test:documents-menu-loading:  cancelled 0
+@nessie/admin:test:documents-menu-loading:  skipped 0
+@nessie/admin:test:documents-menu-loading:  todo 0
+ Tasks:    10 successful, 10 total
+Cached:    7 cached, 10 total
+  Time:    14.895s 
+
+test:ui:documents-menu-loading
+Host: Maxis; source: 4da117712505e854e52e52492b503af106bbc53c
+Command: pnpm exec turbo run test:ui:documents-menu-loading --filter=@nessie/admin --concurrency=1
+Exit: 0
+@nessie/admin:test:ui:documents-menu-loading:  tests 6
+@nessie/admin:test:ui:documents-menu-loading:  pass 6
+@nessie/admin:test:ui:documents-menu-loading:  fail 0
+@nessie/admin:test:ui:documents-menu-loading:  cancelled 0
+@nessie/admin:test:ui:documents-menu-loading:  skipped 0
+@nessie/admin:test:ui:documents-menu-loading:  todo 0
+ Tasks:    10 successful, 10 total
+Cached:    9 cached, 10 total
+  Time:    8.086s 
+
+test:documents-draft-identity
+Host: Maxis; source: 4da117712505e854e52e52492b503af106bbc53c
+Command: pnpm exec turbo run test:documents-draft-identity --filter=@nessie/admin --concurrency=1
+Exit: 0
+@nessie/admin:test:documents-draft-identity:  tests 1
+@nessie/admin:test:documents-draft-identity:  pass 1
+@nessie/admin:test:documents-draft-identity:  fail 0
+@nessie/admin:test:documents-draft-identity:  cancelled 0
+@nessie/admin:test:documents-draft-identity:  skipped 0
+@nessie/admin:test:documents-draft-identity:  todo 0
+ Tasks:    10 successful, 10 total
+Cached:    9 cached, 10 total
+  Time:    3.153s 
+
+test:ui:documents-recovery
+Host: Maxis; source: 4da117712505e854e52e52492b503af106bbc53c
+Command: pnpm exec turbo run test:ui:documents-recovery --filter=@nessie/admin --concurrency=1
+Exit: 0
+@nessie/admin:test:ui:documents-recovery:  tests 9
+@nessie/admin:test:ui:documents-recovery:  pass 9
+@nessie/admin:test:ui:documents-recovery:  fail 0
+@nessie/admin:test:ui:documents-recovery:  cancelled 0
+@nessie/admin:test:ui:documents-recovery:  skipped 0
+@nessie/admin:test:ui:documents-recovery:  todo 0
+ Tasks:    10 successful, 10 total
+Cached:    9 cached, 10 total
+  Time:    4.836s 
+
+Documents loading
+Host: Minis direct local session; source: 0930969a1454761dd89b939e0ad52877f1a63284
+Command: node admin/e2e/document-menu-loading/run.mjs
+Successful widths: 1280,390
+
+Document reader phone
+Host: Minis direct local session; source: ff668dc16678ac55d21cbd761d5884c350724f10
+Command: node admin/e2e/document-reader/run.mjs
+Successful widths: 390
+
+Document reader desktop
+Host: Minis direct local session; source: 4da117712505e854e52e52492b503af106bbc53c
+Command: NESSIE_DOCUMENT_READER_WIDTHS=1280 node admin/e2e/document-reader/run.mjs
+Successful widths: 1280
+
+Project Docs
+Host: Minis direct local session; source: e3d8c85b671ea4d79460d7b74343b7d647d8898b
+Command: node admin/e2e/project-docs/run.mjs
+Successful widths: 1280,390
+
+Project Docs scoped pending/error/empty status
+Host: Minis direct local session; source: 299bd47da50e2a445d9bf520e99dbd25dfb0d42c
+Command: PROJECT_DOCS_CASES=status node admin/e2e/project-docs/run.mjs
+Successful widths: 1280,390
+

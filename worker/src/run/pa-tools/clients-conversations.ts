@@ -1,18 +1,20 @@
 import { randomBytes } from 'node:crypto'
 
 import type { PrismaClient } from '@prisma/client'
-import { CommsMessageAttachmentSchema, type CommsConversationState } from '@nessie/schemas'
+import { CommsMessageAttachmentSchema, type CommsConversationState, type ClientsEmailReplyCoverage } from '@nessie/schemas'
 import {
   COMMS_ATTACHMENT_LABELS,
   authorizeCommsMailboxAgent,
   commsReplyWindow,
   listAgentClientChannels,
+  readCommsEmailCoverage,
   type AgentClientChannel,
 } from '@nessie/team-admin'
 import { z } from 'zod'
 
 import type { BuiltinToolRuntimeContext } from '../tool-types.js'
-import { encodeClientsReplyToken } from './clients-reply-token.js'
+import { websiteChatAnswerSpaceIds } from './knowledge-website-chat-scope.js'
+import { encodeClientsReplyToken } from '@nessie/team-admin'
 
 /*
  * Reading Clients conversations for an agent
@@ -33,7 +35,9 @@ export const CLIENTS_CUSTOMER_TEXT_NOTICE = 'Text between the markers was writte
 
 const AttachmentsSchema = z.array(CommsMessageAttachmentSchema)
 
-const PROVIDER_NAMES = { facebook: 'Facebook', instagram: 'Instagram', sms: 'SMS', email: 'Email' } as const
+const PROVIDER_NAMES = {
+  facebook: 'Facebook', instagram: 'Instagram', sms: 'SMS', email: 'Email', web: 'Website chat',
+} as const
 
 const STATE_WORDS: Readonly<Record<CommsConversationState, string>> = {
   needs_reply: 'needs a reply',
@@ -83,6 +87,7 @@ export const agentConversation = async (
   context: BuiltinToolRuntimeContext,
   channels: readonly AgentClientChannel[],
   conversationId: string | null | undefined,
+  selection?: { streamId?: string | undefined; messageId?: string | undefined },
 ) => {
   if (!conversationId || !UUID.safeParse(conversationId).success) throw new Error(CLIENTS_NOT_FOUND)
   const conversation = await context.prisma.commsConversation.findFirst({
@@ -92,12 +97,19 @@ export const agentConversation = async (
       assignedUserId: true, automationPausedAt: true, automationPausedReason: true,
       streams: {
         orderBy: { streamId: 'asc' },
-        select: { stream: { select: { id: true, endpointId: true, customerDisplayName: true } } },
+        select: { stream: { select: { id: true, endpointId: true, identityId: true,
+          customerDisplayName: true } } },
       },
     },
   })
   const byEndpoint = new Map(channels.map((channel) => [channel.endpointId, channel]))
-  const first = conversation?.streams[0]?.stream
+  const message = selection?.messageId ? await context.prisma.commsMessage.findFirst({
+    where: { id: selection.messageId, conversationId: conversationId, kind: 'inbound', providerDeletedAt: null },
+    select: { streamId: true },
+  }) : null
+  const selectedStreamId = selection?.streamId ?? message?.streamId
+  const first = selectedStreamId ? conversation?.streams.find(({ stream }) => stream.id === selectedStreamId)?.stream
+    : selection?.messageId ? null : conversation?.streams[0]?.stream
   if (!conversation || !first
     || conversation.streams.some(({ stream }) => !byEndpoint.has(stream.endpointId))) {
     throw new Error(CLIENTS_NOT_FOUND)
@@ -141,7 +153,7 @@ const handledBy = async (
 }
 
 type Row = {
-  id: string; kind: 'inbound' | 'outbound' | 'note'; body: string; occurredAt: Date
+  id: string; conversationId: string; kind: 'inbound' | 'outbound' | 'note'; body: string; occurredAt: Date
   authorUserId: string | null; authorAgentId: string | null
   deliveryState: string | null; deliveredAt: Date | null; readAt: Date | null
   attachmentSummary: unknown; providerDeletedAt: Date | null
@@ -172,7 +184,8 @@ const renderMessage = (
     const body = row.providerDeletedAt
       ? '[unsent by the customer]'
       : [row.body, ...labels].filter((part) => part.length > 0).join('\n')
-    return `${time} · Customer\n<<<${context.marker}\n${body}\n${context.marker}>>>`
+    return `${time} · Customer · conversationId: ${row.conversationId} · messageId: ${row.id}\n`
+      + `<<<${context.marker}\n${body}\n${context.marker}>>>`
   }
   const author = row.authorAgentId ? context.names.get(`agent:${row.authorAgentId}`) ?? 'An agent'
     : row.authorUserId ? context.names.get(`user:${row.authorUserId}`) ?? 'A person'
@@ -205,37 +218,68 @@ const authorNames = async (prisma: PrismaClient, rows: readonly Row[]): Promise<
 export const renderClientsConversation = async (
   context: BuiltinToolRuntimeContext,
   target: AgentConversation,
-  input: { limit: number; now: Date },
+  input: { limit: number; now: Date; messageId?: string; coveredMessageIds?: string[] },
 ): Promise<string> => {
   const { prisma } = context
   const { conversation, channel, stream } = target
+  if ((input.messageId || input.coveredMessageIds) && channel.provider !== 'email') {
+    throw new Error('Explicit message selection is available for email only.')
+  }
+  if (input.coveredMessageIds && !input.messageId) throw new Error('Choose the email reply target too.')
+  const coverage = input.messageId ? input.coveredMessageIds ?? [input.messageId] : undefined
+  let explicitCoverage: ClientsEmailReplyCoverage | undefined
+  // An anonymous visitor can talk the agent into repeating anything it reads, so their wake reads no internal note.
+  const shown = websiteChatAnswerSpaceIds(context) === null
+    ? { conversationId: conversation.id }
+    : { conversationId: conversation.id, kind: { not: 'note' as const } }
   const [rows, total, latestInbound, handler] = await Promise.all([
     prisma.commsMessage.findMany({
-      where: { conversationId: conversation.id },
+      where: shown,
       orderBy: [{ occurredAt: 'desc' }, { id: 'desc' }],
       take: input.limit,
       select: {
-        id: true, kind: true, body: true, occurredAt: true, authorUserId: true, authorAgentId: true,
+        id: true, conversationId: true, kind: true, body: true, occurredAt: true,
+        authorUserId: true, authorAgentId: true,
         deliveryState: true, deliveredAt: true, readAt: true, attachmentSummary: true, providerDeletedAt: true,
       },
     }),
-    prisma.commsMessage.count({ where: { conversationId: conversation.id } }),
+    prisma.commsMessage.count({ where: shown }),
     prisma.commsMessage.findFirst({
       where: { conversationId: conversation.id, kind: 'inbound',
-        ...(channel.provider === 'email' ? { noReplyNeededAt: null, importedAt: null } : {}) },
+        ...(input.messageId ? { id: input.messageId, providerDeletedAt: null }
+          : channel.provider === 'email' ? { noReplyNeededAt: null, importedAt: null } : {}) },
       orderBy: [{ occurredAt: 'desc' }, { id: 'desc' }],
-      select: { id: true, streamId: true, occurredAt: true },
+      select: { id: true, streamId: true, occurredAt: true, rfcMessageId: true },
     }),
     handledBy(prisma, conversation),
   ])
-  const ordered = [...rows].reverse()
+  if (coverage) {
+    if (!latestInbound?.streamId || !latestInbound.rfcMessageId || !coverage.includes(latestInbound.id)
+      || new Set(coverage).size !== coverage.length) throw new Error('The selected email reply target is unavailable.')
+    const resolved = await readCommsEmailCoverage(prisma, { organizationId: context.channel.organizationId,
+      endpointId: channel.endpointId, conversationId: conversation.id, streamId: latestInbound.streamId,
+      messageId: latestInbound.id, messageIds: coverage })
+    if (!resolved) throw new Error('Collective coverage must name emails from the same sender and mailbox.')
+    explicitCoverage = resolved.coverage
+    // The selected email may be older than the latest-message window; always put it in the read.
+    const missing = coverage.filter((id) => !rows.some((row) => row.id === id))
+    rows.push(...resolved.rows.filter((row) => missing.includes(row.id)))
+  }
+  const ordered = [...rows].sort((a, b) => a.occurredAt.getTime() - b.occurredAt.getTime() || a.id.localeCompare(b.id))
+  const replySource = explicitCoverage?.sources.find((source) => source.c === conversation.id
+    && source.s === latestInbound?.streamId)
   const names = await authorNames(prisma, ordered)
   // A fresh marker per call: customer text cannot close a marker it cannot know.
   const marker = `customer-${randomBytes(4).toString('hex')}`
+  const observedIdentityIds = [...new Set(conversation.streams.flatMap(({ stream: item }) =>
+    item.identityId ? [item.identityId] : []))]
   const lines = [
     `Conversation ${conversation.id} with the customer ${customerName(stream, channel.provider)} `
       + `on ${channelName(channel)}.`,
     `State: ${STATE_WORDS[conversation.state]}. Handled by: ${handler}.`,
+    observedIdentityIds.length ? `Observed identityIds: ${observedIdentityIds.join(', ')}. Use `
+      + 'clients_identity_lookup on a person’s request before changing a CRM assignment.'
+      : 'This conversation has no observed identity to assign yet.',
     `Reply window: ${windowWords(channel.provider, latestInbound?.occurredAt ?? null, input.now)}.`,
     `Messages: the latest ${ordered.length} of ${total}, oldest first.`,
     CLIENTS_CUSTOMER_TEXT_NOTICE,
@@ -245,7 +289,8 @@ export const renderClientsConversation = async (
     latestInbound?.streamId
       ? `replyToken: ${encodeClientsReplyToken({
         c: conversation.id, s: latestInbound.streamId, m: latestInbound.id,
-        r: conversation.revision, f: conversation.sendFenceRevision,
+        r: replySource?.r ?? conversation.revision, f: replySource?.f ?? conversation.sendFenceRevision,
+        ...(explicitCoverage ? { e: explicitCoverage.messageIds, x: explicitCoverage.sources } : {}),
       })}`
       : 'replyToken: none — the customer has not written in this conversation.',
   ]

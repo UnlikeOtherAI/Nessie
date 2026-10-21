@@ -77,6 +77,8 @@ const cleanUp = async (fixture: WorkerMetaFixture, agentId: string) => {
   await prisma.agentBinding.deleteMany({ where: { agentId } })
   await prisma.commsEndpoint.updateMany({ where: { organizationId }, data: { roomChannelId: null } })
   await prisma.channel.deleteMany({ where: { organizationId, systemChannelType: 'client_channel' } })
+  // Real run preparation may provision the agent's canonical Documents home.
+  await prisma.knowledgeSpace.deleteMany({ where: { organizationId, ownerAgentId: agentId } })
   await prisma.agent.delete({ where: { id: agentId } })
 }
 
@@ -98,6 +100,7 @@ export const withClients = (run: (fixture: ClientsFixture) => Promise<void>): Pr
       customerWrites: async (text, customerId = graphId()) => {
         await processCommsMetaWebhookJob({
           prisma, encryptionKeyRing: META_WORKER_ENCRYPTION, client: meta.client, fileService: NO_PICTURE_FILES,
+          realtimeTransport: { publishWs: async () => undefined },
         }, {
           rawBody: delivery(base.pageId, customerId, text), receivedAt: new Date().toISOString(),
         })

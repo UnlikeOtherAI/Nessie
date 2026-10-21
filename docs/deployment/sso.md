@@ -4,7 +4,7 @@ Chapter of [deployment.md](../deployment.md). How Nessie signs people in through
 
 ## SSO (UnlikeOtherAuthenticator)
 
-The admin login page shows a single **"Sign in with SSO"** button that takes the
+The admin login page shows a single **"Login / Register"** button that takes the
 user to **`https://authentication.unlikeotherai.com`** (UOA). UOA is **not**
 standard OIDC — Nessie integrates via UOA's config-JWT flow
 (`api/src/services/uoa-auth.ts`), implemented per the integration guide at
@@ -78,7 +78,7 @@ standard OIDC — Nessie integrates via UOA's config-JWT flow
    `curl -XPOST <uoa>/config/validate -d '{"config_url":"https://api.nessie.works/api/auth/sso/config"}'`
    — expect `schema_valid: true`, `domain_match: true`. The signature check
    stays `false` until UOA stores the JWKS at approval time.
-3. Click **Sign in with SSO** once. UOA captures an integration request
+3. Click **Login / Register** once. UOA captures an integration request
    ("Integration pending review") for `api.nessie.works`.
 4. A UOA **superuser approves** the integration; the contact email then receives
    a **one-time link to copy the `client_secret`**.

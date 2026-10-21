@@ -99,8 +99,6 @@
     "restrictDetail": "Activado: el selector de modelos completo muestra los niveles en lugar de todos los modelos. Desactivado: muestra todos los modelos, y la configuración sencilla sigue ofreciendo los niveles.",
     "lock": "Las organizaciones no pueden definir sus propios niveles",
     "lockDetail": "Todas las organizaciones y equipos usan estos. Si no, un propietario o administrador puede definir los suyos.",
-    "save": "Guardar niveles",
-    "saved": "Niveles de modelo predeterminados guardados.",
     "saveFailed": "No se pudieron guardar los niveles. No se ha cambiado nada.",
     "loading": "Cargando los niveles de modelo predeterminados…",
     "loadFailed": "No se pudieron cargar los niveles de modelo predeterminados.",

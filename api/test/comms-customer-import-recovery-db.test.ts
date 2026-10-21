@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { executeCustomerImportPage } from '../src/services/comms/customer-import/execution.js'
 import { readCustomerImport } from '../src/services/comms/customer-import/view.js'
-import { CustomerImportWriteError } from '../src/services/comms/customer-import/write-errors.js'
+import { CustomerImportWriteError } from '@nessie/team-admin'
 import { dbFixture, errorCode } from './comms-customer-import-db-fixture.js'
 
 const dbTest = process.env.DATABASE_URL ? test : test.skip

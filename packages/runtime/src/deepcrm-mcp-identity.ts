@@ -31,6 +31,14 @@ import { safeFetch } from './url-safety.js'
  * the canonical-JSON hash of the arguments — so each call gets its own
  * context; a listing, a resource or prompt read, or a Task follow-up carries
  * no tool binding.
+ *
+ * One more kind of call acts for nobody signed in: a data subject's own act —
+ * signing up, confirming, unsubscribing — whose marketing consent the worker
+ * writes at once (docs/standards/newsletter-signup-forms.md → "Consent"). It attests
+ * `actor: "subject"` with the UOA organisation and team, the tool and its
+ * argument hash, and no person and no delegation; DeepCRM takes it only for
+ * the tools Nessie's app is allowed to call that way, in a tenant that already
+ * exists.
  */
 
 /** The deployment variable holding Nessie's DeepCRM-issued app key. */
@@ -71,6 +79,19 @@ export type DeepCrmAgentToolCall = DeepCrmHumanToolCall & {
   provenance: { agentId: string; runId: string; toolCallId: string }
 }
 
+/** One DeepCRM tool call made on a data subject's own act, with no person signed in behind it. */
+export type DeepCrmSubjectToolCall = {
+  /** The UOA organisation and team whose existing DeepCRM tenant the call acts in. */
+  org: string
+  team: string
+  /** The DeepCRM origin, e.g. `https://api.deepcrm.live`. */
+  audience: string
+  tool: string
+  /** JSON arguments exactly as they will be sent (see `deepCrmToolArguments`). */
+  args: Record<string, unknown>
+  requestId: string
+}
+
 /**
  * A request with no tool binding: `tools/list`, `prompts/*`, `resources/read`,
  * `tasks/*`.
@@ -89,6 +110,12 @@ export type DeepCrmMcpIdentityService = {
   humanToolCallHeaders: (call: DeepCrmHumanToolCall) => Promise<Record<string, string>>
   /** An agent acting for a person: agentId/runId/toolCallId, sub = the person, bound to tool + args. */
   agentToolCallHeaders: (call: DeepCrmAgentToolCall) => Promise<Record<string, string>>
+  /**
+   * `X-Nessie-Context` for one tool call on a data subject's own act: `actor:
+   * "subject"`, the UOA `org` and `team`, bound to tool + args, no `sub` and
+   * no delegation to send beside it.
+   */
+  subjectToolCallHeaders: (call: DeepCrmSubjectToolCall) => Record<string, string>
   /** A human or sync context with no tool binding; an agent's names its provenance. */
   listCallHeaders: (
     call: DeepCrmListCall & {
@@ -304,8 +331,30 @@ export const createDeepCrmMcpIdentityService = (input: {
     args_sha256: deepCrmArgumentsSha256(call.args),
   })
 
+  const subjectToolCallHeaders = (call: DeepCrmSubjectToolCall): Record<string, string> => {
+    if (!call.org || !call.team) throw new Error('A subject’s DeepCRM call names its UOA organisation and team.')
+    const audience = new URL(call.audience).origin
+    const nowSeconds = Math.floor(now() / 1000)
+    return {
+      'X-Nessie-Context': signWithUoaConfigKey(settings, {
+        iss: `https://${settings.sourceDomain}`,
+        aud: audience,
+        actor: 'subject',
+        org: call.org,
+        team: call.team,
+        tool: call.tool,
+        args_sha256: deepCrmArgumentsSha256(call.args),
+        requestId: call.requestId,
+        iat: nowSeconds,
+        exp: nowSeconds + CONTEXT_TTL_SECONDS,
+        jti: randomUUID(),
+      }),
+    }
+  }
+
   return {
     appCredentialHeaders: () => ({ Authorization: `Bearer ${input.appKey}` }),
+    subjectToolCallHeaders,
     humanToolCallHeaders: (call) =>
       signedHeaders(call, { actor: 'human', ...toolBinding(call) }),
     // No `actor` claim: DeepCRM requires all three provenance ids exactly

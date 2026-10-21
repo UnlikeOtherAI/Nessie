@@ -13,7 +13,8 @@ import {
   useCommsEndpoints,
   useSyncCommsEndpoint,
 } from '../../../facades/comms/hooks'
-import { useCommsOverviewLifecycle, useCommsOverviewTeam } from '../../../facades/comms/overview'
+import { useCommsStages, useCommsOverviewTeam } from '../../../facades/comms/overview'
+import { retainCommsReadAfterError } from '../../../facades/comms/refresh'
 import { useCommsTeams } from '../../../facades/comms/teams'
 import { useNavigationLayout } from '../../../navigation/mobile-shell'
 import { useNow } from '../../../hooks/useNow'
@@ -29,11 +30,12 @@ import { loadInboxSort, storeInboxSort } from './inbox-sort'
 import { CommsInboxChips } from './CommsInboxChips'
 import { CommsQueueHeader } from './CommsQueueHeader'
 import { CommsQueueRow } from './CommsQueueRow'
-import { NewSmsConversation } from './NewSmsConversation'
+import { NewCommsConversation } from './NewCommsConversation'
+import { useSmsInboxAccess } from '../../../facades/sms/inbox-access'
 
 /**
  * The Inbox queue (docs/plans/2026-09-28-comms/inbox.md §2). Its criteria are
- * the URL — view, state, account, team, assignee, contact, stage and search — so a count
+ * the URL — view, state, unreplied, account, team, assignee, contact, stage and search — so a count
  * anywhere in Clients opens exactly the rows it counted, with every narrowing
  * on screen; its order is this browser's remembered preference. `resize` is
  * present when the page measured that a reader fits beside the queue: the
@@ -48,15 +50,16 @@ export const CommsQueue = ({ resize, selectedId }: { resize?: ColumnEdgeResize; 
   const view = readInboxView(criteria.view)
   const state = readInboxState(criteria.state)
   const [sort, setSort] = useState<CommsConversationSort>(loadInboxSort)
-  const filters = useMemo(() => commsInboxListFilters(commsInboxCriteria(queryString), sort), [queryString, sort])
+  const filters = useMemo(() => ({ ...commsInboxListFilters(commsInboxCriteria(queryString), sort), groupBy: 'sender' }), [queryString, sort])
   const conversations = useCommsConversations(filters)
   const rows = conversations.data?.pages.flatMap((page) => page.conversations) ?? []
+  const refreshFailed = retainCommsReadAfterError(conversations)
   const endpoints = useCommsEndpoints()
   const { teams } = useCommsTeams()
   const roster = useCommsOverviewTeam(criteria.team ?? '', Boolean(criteria.assignee))
   // A stage chip names its stage as the team's CRM lists it: off a row it
   // narrowed the queue to, else off the stage list the menu reads too.
-  const stageList = useCommsOverviewLifecycle(criteria.team ?? '', Boolean(criteria.stage))
+  const stageList = useCommsStages(criteria.team ?? '', Boolean(criteria.stage))
   const stageLabel = rows.find((row) => row.lifecycle?.key === criteria.stage)?.lifecycle?.label
     ?? (stageList.data?.state === 'ready'
       ? stageList.data.stages.find((stage) => stage.key === criteria.stage)?.label : undefined)
@@ -84,11 +87,16 @@ export const CommsQueue = ({ resize, selectedId }: { resize?: ColumnEdgeResize; 
   // moves: no channel exists yet, the narrowing excluded everything, or there
   // is simply nothing waiting (interface.md §4).
   const isAdmin = useIsOrganizationAdmin()
+  useSmsInboxAccess(selectedEndpoint?.provider === 'sms' ? selectedEndpoint.id : undefined,
+    isAdmin && !selectedEndpoint?.canReply)
+  const senders = selectedEndpoint ? ['sms', 'email'].includes(selectedEndpoint.provider) ? [selectedEndpoint] : []
+    : endpoints.data?.endpoints.filter((endpoint) => ['sms', 'email'].includes(endpoint.provider)
+      && endpoint.canReply) ?? []
   const [addingChannel, setAddingChannel] = useState(false)
   const noChannels = endpoints.isSuccess && endpoints.data.endpoints.length === 0
   const narrowed = Boolean(
     criteria.endpoint || criteria.team || criteria.assignee || criteria.contact || criteria.stage || criteria.search
-    || (criteria.state && criteria.state !== 'open') || view !== 'all',
+    || (criteria.state && criteria.state !== 'open') || criteria.unreplied === 'true' || view !== 'all',
   )
   const empty = noChannels ? (
     <EmptyState
@@ -112,15 +120,16 @@ export const CommsQueue = ({ resize, selectedId }: { resize?: ColumnEdgeResize; 
       style={resize ? { width: resize.width } : undefined}
     >
       <CommsQueueHeader
-        actions={<NewSmsConversation senders={endpoints.data?.endpoints.filter((endpoint) =>
-          endpoint.provider === 'sms' && endpoint.canReply) ?? []} />}
+        actions={<NewCommsConversation key={selectedEndpoint?.id ?? 'all'} senders={senders} />}
         onSearch={(value) => setFilter('search', value)}
         onSort={chooseSort}
         onState={chooseState}
+        onUnreplied={(on) => setFilter('unreplied', on ? 'true' : '')}
         search={criteria.search ?? ''}
         sort={sort}
         state={state}
         titleTag={layout === 'single' ? null : !selectedId ? 'h1' : 'div'}
+        unreplied={criteria.unreplied === 'true'}
         view={t(`views.${view}`)}
       />
       <CommsInboxChips
@@ -148,12 +157,14 @@ export const CommsQueue = ({ resize, selectedId }: { resize?: ColumnEdgeResize; 
         </div>
       ) : null}
       {sync.isError ? <p role="alert" className="px-3 py-1 text-xs text-[color:var(--danger-text)]">{t('sync.error')}</p> : null}
+      {refreshFailed ? <QueryState className="shrink-0 px-3 py-2" errorLabel={t('queue.refreshFailed')}
+        loadingLabel={t('queue.loading')} query={conversations}>{() => null}</QueryState> : null}
       <div className="relative min-h-0 flex-1 overflow-y-auto" data-phone-root-scroll>
         <QueryState
           // A stage is read from the CRM, so a failure under one is the CRM's.
           errorLabel={criteria.stage ? t('queue.stageError') : t('queue.error')}
           loadingLabel={t('queue.loading')}
-          query={conversations}
+          query={{ ...conversations, isError: conversations.isError && !refreshFailed }}
         >
           {() => rows.length === 0 ? empty : <>
             {rows.map((conversation) => (
@@ -162,7 +173,8 @@ export const CommsQueue = ({ resize, selectedId }: { resize?: ColumnEdgeResize; 
                 key={conversation.id}
                 now={now}
                 queryString={queryString}
-                selected={selectedId === conversation.id}
+                selected={selectedId === conversation.id || Boolean(conversation.senderIdentityId
+                  && params.get('sender') === conversation.senderIdentityId)}
               />
             ))}
             {conversations.hasNextPage ? (

@@ -17,6 +17,8 @@ const invitation: UserAlertRecord = {
   actorAgentId: null,
   actorDisplayName: null,
   actorUserId: null,
+  boardSourceId: null,
+  callId: null,
   channelId: null,
   channelLabel: null,
   createdAt: '2026-09-13T12:00:00.000Z',
@@ -37,6 +39,7 @@ const invitation: UserAlertRecord = {
   taskId: null,
   threadId: null,
   triggerId: null,
+  workflowRunId: null,
 }
 
 test('a known organisation is part of the invitation name', () => {
@@ -74,4 +77,32 @@ test('an invitation with no organisation name still renders its team', () => {
   }))
   assert.match(html, />You’re invited to Bravo Three</)
   assert.doesNotMatch(html, /·/)
+})
+
+test('a team with no name is a team in its organisation, in a sentence or as a row of its own', () => {
+  assert.equal(teamInvitationLabel({ teamName: null, orgName: 'Bravo Org' }), 'a team in Bravo Org')
+  assert.equal(teamInvitationLabel({ teamName: null, orgName: 'Bravo Org' }, { standalone: true }),
+    'A team in Bravo Org')
+  const html = renderToStaticMarkup(createElement(AlertRow, {
+    alert: { ...invitation, metadata: { ...invitation.metadata!, teamName: null } },
+  }))
+  assert.match(html, />You’re invited to a team in Bravo Org</)
+  assert.doesNotMatch(html, /Team ·/)
+})
+
+test('nullable target labels use existing neutral text while metadata still enables Accept', () => {
+  assert.equal(teamInvitationLabel({ teamName: null, orgName: null }), 'Team')
+  for (const names of [{ teamName: null, orgName: null, invitedBy: null },
+    { teamName: null, orgName: 'Bravo Org', invitedBy: null },
+    { teamName: 'General', orgName: null, invitedBy: null }]) {
+    const metadata = { ...invitation.metadata!, ...names }
+    const before = structuredClone(metadata)
+    const html = renderToStaticMarkup(createElement(AlertRow, {
+      alert: { ...invitation, metadata }, onAcceptInvitation: () => {},
+    }))
+    assert.match(html, />Accept</)
+    assert.doesNotMatch(html, /null|undefined|invited you/)
+    assert.deepEqual(metadata, before)
+    if (names.teamName === null && names.orgName === null) assert.match(html, /You’ve been invited to a team/)
+  }
 })

@@ -40,9 +40,11 @@ export const registerLocalInferenceBindingRoutes = (
   const loadAgent = (actor: AuthorizedActionContext, agentId: string) => prisma.agent.findFirst({
     where: {
       id: agentId,
-      organizationId: actor.tenant.organizationId,
       deletedAt: null,
-      AND: [agentWorkingInTeamWhere(selectedTeamIdOf(actor.tenant))],
+      OR: [{ organizationId: actor.tenant.organizationId,
+        AND: [agentWorkingInTeamWhere(selectedTeamIdOf(actor.tenant))] },
+      { organizationId: null, systemManaged: true, OR: [{ agentKind: 'personal_assistant' },
+        { agentKind: 'shared', systemSlug: 'agent-designer' }] }],
     },
     select: { id: true, organizationId: true, ownerUserId: true, systemManaged: true, visibility: true },
   })
@@ -74,7 +76,7 @@ export const registerLocalInferenceBindingRoutes = (
     try {
       await assertMayChooseLocalModel(actor, agent)
       const prepared = await prepareLocalInferenceBinding(prisma, {
-        agentId: agent.id,
+        agentId: agent.id, config: deps.config,
         ...(actor.actionContext.uoaIdentity
           ? {
             editorUoaIdentity: {

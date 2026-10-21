@@ -25,6 +25,8 @@
     "knowledgeRail": "Dok.",
     "parents": {
       "back": "Zpět",
+      "backAgentActivity": "Zpět k aktivitě agentů",
+      "backAccount": "Zpět k účtu",
       "backChannels": "Zpět na kanály",
       "backProjects": "Zpět na projekty",
       "backKnowledge": "Zpět do znalostní báze",
@@ -41,6 +43,7 @@
       "backCompanyConnections": "Zpět na firemní propojení",
       "backEmailAddresses": "Zpět na e-mailové adresy",
       "backPairedAgents": "Zpět na spárované agenty",
+      "backPeople": "Zpět na lidi",
       "backStatuses": "Zpět na stavy",
       "backMembers": "Zpět na členy",
       "backChannelInfo": "Zpět k informacím o kanálu",
@@ -60,6 +63,8 @@
       "backToolRegistry": "Zpět do registru nástrojů",
       "backYourSettings": "Zpět do nastavení",
       "backClients": "Zpět na klienty",
+      "backNewsletter": "Zpět na Newsletter",
+      "backCampaign": "Zpět na kampaň",
       "backInbox": "Zpět do doručených",
       "backContacts": "Zpět na kontakty",
       "backCustomers": "Zpět na zákazníky",
@@ -69,7 +74,8 @@
       "backConversations": "Zpět na konverzace",
       "backAiModels": "Zpět na AI modely",
       "skills": "Dovednosti",
-      "toolFeedback": "Zpětná vazba k systémovým nástrojům"
+      "toolFeedback": "Zpětná vazba k systémovým nástrojům",
+      "backContactForms": "Zpět na kontaktní formuláře"
     },
     "projectsRail": "Projekty",
     "helpAndFeedback": "Nápověda a zpětná vazba"
@@ -185,6 +191,7 @@
         "automationsDescription": "Spravujte plány, spouštěče, dávkové úlohy a pracovní postupy."
       },
       "items": {
+        "siteAgents": "Agenti webů",
         "agents": "Agenti",
         "apps": "Aplikace",
         "agentStore": "Obchod s agenty",
@@ -212,11 +219,12 @@
         "clientChannels": "Kanály",
         "savedReplies": "Uložené odpovědi",
         "customerRecords": "Záznamy zákazníků",
+        "clientTranslation": "Jazyky a překlad",
         "operationsUsage": "Provozní využití",
         "phoneNumbers": "Telefonní čísla",
         "emailAddresses": "E-mailové adresy",
         "skills": "Dovednosti",
-      "toolFeedback": "Zpětná vazba k systémovým nástrojům"
+        "toolFeedback": "Zpětná vazba k systémovým nástrojům"
       },
       "scopeLabel": "Rozsah",
       "moreInSection": "Další v této oblasti",

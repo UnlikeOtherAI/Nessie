@@ -1,7 +1,8 @@
+import { useOpenRoute } from '../navigation/useOpenRoute'
 import { useCallback, useEffect, useState, type FormEvent } from 'react'
 import { faLock } from '@fortawesome/free-solid-svg-icons'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
-import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom'
+import { Link, Navigate, useLocation } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { ApiClientError } from '@nessie/client-core'
 import {
@@ -9,6 +10,7 @@ import {
   type AppDownloadsCopy, type ShowcaseSlide,
 } from '@nessie/sign-in-surface'
 import { useRedirect } from '../navigation/redirect'
+import { signInContinuationOf } from '../navigation/sign-in-continuation'
 import { Input } from '../components/shared/FormControls'
 import { LoginSessionImportButton } from '../components/shared/LoginSessionImportButton'
 import { useAuthProviders } from '../facades/auth/hooks'
@@ -51,11 +53,15 @@ const hasAddAccountIntent = (search: string): boolean =>
 export const LoginPage = () => {
   const { t } = useTranslation('auth')
   const { language, setLanguage } = useLocalization()
-  const navigate = useNavigate()
+  const navigate = useOpenRoute()
   const location = useLocation()
   const redirect = useRedirect()
   const { addAccount, devLogin, login, me, sessionState, signedOutReason } = useAuthSession()
   const addingAccount = sessionState === 'authenticated' && hasAddAccountIntent(location.search)
+  // A program's sign-in link that sent a signed-out person here; signing in
+  // returns them to its decision rather than to the home screen.
+  const continuation = signInContinuationOf(location.state)
+  const afterSignIn = continuation ?? '/channels'
   // The API refused the session that just ended (useAdmissionRecovery.ts).
   const refused = signedOutReason !== null && signedOutReason !== 'device-signed-out'
   const { signInTheme } = useTheme()
@@ -94,15 +100,15 @@ export const LoginPage = () => {
   const beginSsoSignIn = useCallback(
     (providerId: string): Promise<void> => addingAccount || refused
       ? startAddAccount({ providerId, theme: signInTheme })
-      : startExternalSignIn(providerId, signInTheme),
-    [addingAccount, refused, signInTheme],
+      : startExternalSignIn(providerId, signInTheme, continuation ? { returnPath: continuation } : {}),
+    [addingAccount, continuation, refused, signInTheme],
   )
 
   useEffect(() => {
     if (sessionState === 'authenticated' && !addingAccount) {
-      redirect('/channels')
+      redirect(afterSignIn)
     }
-  }, [addingAccount, redirect, sessionState])
+  }, [addingAccount, afterSignIn, redirect, sessionState])
 
   useEffect(() => {
     if (launchRequested) {
@@ -145,7 +151,7 @@ export const LoginPage = () => {
   }, [])
 
   if (sessionState === 'authenticated' && !addingAccount) {
-    return <Navigate to="/channels" replace />
+    return <Navigate to={afterSignIn} replace />
   }
 
   if (sessionState === 'bootstrap') {
@@ -160,7 +166,7 @@ export const LoginPage = () => {
     try {
       if (addingAccount) await addAccount({ email, password })
       else await login({ email, password })
-      void navigate('/channels', { replace: true })
+      void navigate(addingAccount ? '/channels' : afterSignIn, { replace: true })
     } catch (submitError) {
       setError(submitError instanceof ApiClientError && submitError.code === 'INVALID_CREDENTIALS'
         ? t('login.invalidCredentials') : t('login.loginFailed'))
@@ -175,7 +181,7 @@ export const LoginPage = () => {
 
     try {
       await devLogin()
-      void navigate('/channels', { replace: true })
+      void navigate(afterSignIn, { replace: true })
     } catch {
       setError(t('login.devLoginFailed'))
     } finally {

@@ -188,8 +188,7 @@
     "offerOnlyOff": "Let people pick any model",
     "needsOne": "Choose a model for at least one choice to show only these.",
     "lock": "Every team uses these choices",
-    "lockDetail": "Otherwise an owner or admin can give a team its own.",
-    "discard": "Discard changes"
+    "lockDetail": "Otherwise an owner or admin can give a team its own."
   },
   "profiles": {
     "title": "Model profiles",
@@ -233,7 +232,9 @@
       "offerDetail": "Off: saved, but nobody can pick it.",
       "offerOn": "Offer this profile",
       "offerOff": "Stop offering this profile",
-      "create": "Create profile"
+      "create": "Create profile",
+      "nameRequired": "A profile needs a name.",
+      "creating": "Creating…"
     },
     "starters": {
       "discovery": "Quick discovery",
@@ -247,7 +248,6 @@
       "review": "Review and verification",
       "reviewGuidance": "Check results against the brief and the evidence."
     },
-    "saved": "Profile saved.",
     "saveFailed": "Could not save the profile.",
     "loading": "Loading profiles…",
     "loadFailed": "Profiles could not be loaded.",

@@ -33,7 +33,12 @@
     "openOutput": "Otevřete uložený výstup",
     "openReceiver": "Otevřete konverzaci s přijímačem",
     "receiverDelivery": "Doručení příjemce: {{status}}",
-    "deliveryStatuses": { "none": "Neodesláno", "pending": "Čeká na odeslání", "delivered": "Doručeno", "blocked": "Zablokováno" },
+    "deliveryStatuses": {
+      "none": "Neodesláno",
+      "pending": "Čeká na odeslání",
+      "delivered": "Doručeno",
+      "blocked": "Zablokováno"
+    },
     "processor": "Procesor · {{model}}",
     "order": "Jedna položka po druhé, v níže uvedeném pořadí.",
     "processorUnavailable": "Místní procesor je nedostupný. Před obnovením zkontrolujte jeho nastavení.",
@@ -48,7 +53,6 @@
     "openItem": "Otevřít položku {{sequence}}",
     "edit": "Upravit sadu úkolů",
     "configuration": "Konfigurace",
-    "saveConfiguration": "Uložit konfiguraci",
     "noInstructions": "Žádné sdílené pokyny.",
     "addItemDialog": "Přidat položku",
     "itemDialog": "Položka sady úkolů",
@@ -87,10 +91,11 @@
     "selectedPrerequisites": "Vybrané předpoklady",
     "removePrerequisite": "Odebrat předpoklad {{id}}",
     "remove": "Odebrat",
-    "saving": "Ukládání…",
-    "save": "Uložit položku",
     "add": "Přidat položku",
-    "itemId": "Položka {{id}}"
+    "itemId": "Položka {{id}}",
+    "adding": "Přidávání…",
+    "instructionsRequired": "Položka potřebuje pokyny. Do té doby si ponechá ty původní.",
+    "jsonInvalid": "Zatím to není platný JSON. Uloží se, jakmile bude."
   },
   "form": {
     "work": "Práce",
@@ -127,7 +132,8 @@
     "receiverConversation": "Konverzace s přijímačem",
     "chooseConversation": "Vyberte konverzaci",
     "receiverInstructions": "Pokyny k přijímači",
-    "checkField": "Zkontrolujte toto pole."
+    "checkField": "Zkontrolujte toto pole.",
+    "creating": "Vytváření…"
   },
   "source": {
     "intro": "Po vytvoření sady přidejte jednotlivé úkoly nebo vyberte soubor pro zpracování jeho záznamů v pořadí.",

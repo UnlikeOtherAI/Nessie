@@ -14,9 +14,9 @@ import { overlayHostIn } from './support/overlay-host'
  * A finished run's thought process, reopened from a message it posted
  * (`useThoughtProcessDialog` → `openPostedRun`): every row the live dialog
  * shows, read from the full log — the person who directed the run where it
- * read them, the viewer's steer it never read with "Send to the chat" — and
- * nothing to write into. A viewer the log answers 404 is told the record is
- * not theirs to read, and nothing else.
+ * read them, the viewer's steer it never read, saying only that — and nothing
+ * to write into. A viewer the log answers 404 is told the record is not theirs
+ * to read, and nothing else.
  */
 
 const ME = '00000000-0000-4000-8000-000000000022'
@@ -158,25 +158,17 @@ test('a finished record shows who directed the run, the steer it never read, and
     assert.match(read?.textContent ?? '', /Anna Novák/)
     assert.match(read?.textContent ?? '', /Makita je moje, tu vynech\./)
     assert.equal(read?.getAttribute('data-pending'), null)
-    // The viewer's own steer the run was paused before reading: why, and the chat.
+    // The viewer's own steer the run was paused before reading: not read, and nothing to press.
     assert.match(unread?.textContent ?? '', /Ondřej Rafaj/)
     assert.match(unread?.textContent ?? '', /Nech to v eurech, ne v korunách\./)
     assert.equal(unread?.querySelector('[data-testid="thought-steer-unread"]')?.textContent,
-      'Maxis was paused before reading this')
+      'Maxis didn’t read this')
+    assert.equal(unread?.querySelector('button'), null)
     assert.equal(dialog.querySelectorAll('[data-testid="thought-process-tool"]').length, 1)
     assert.equal(dialog.querySelector('[data-testid="steer-composer"]'), null, 'nothing to write into')
     assert.equal(dialog.querySelector('footer')?.textContent?.trim(),
       'Maxis is no longer working on this — this is the complete record.')
-
-    const send = unread?.querySelector('[data-testid="thought-steer-send-to-chat"]')
-    assert.ok(send, '"Send to the chat" is offered')
-    assert.equal(send.textContent, 'Send to the chat')
-    await view.click(send)
-    assert.deepEqual(view.calls.posts, [{
-      body: { clientMessageId: STEER, content: dropped.content },
-      path: `/api/threads/${THREAD}/messages`,
-    }], 'posted once, under the steer\'s own key, into the run\'s exchange')
-    assert.ok(view.dialog()?.querySelector('[data-testid="thought-steer-sent"]'))
+    assert.deepEqual(view.calls.posts, [], 'a thought steer never becomes a chat message')
   } finally {
     await view.unmount()
   }
@@ -199,17 +191,3 @@ test('a record the viewer may not read says so, and nothing else', async () => {
   }
 })
 
-test('a fresh dialog reads the sent receipt without offering another send', async () => {
-  const view = await mount(async () => ({
-    ...LOG, steeringInputs: [{ ...dropped, sentMessageId: READ_MESSAGE, sentToChatAt: T }],
-  }))
-  try {
-    const dialog = view.dialog()
-    assert.ok(dialog)
-    assert.equal(dialog.querySelector('[data-testid="thought-steer-sent"]')?.textContent?.trim(), 'Sent to the chat')
-    assert.equal(dialog.querySelector('[data-testid="thought-steer-send-to-chat"]'), null)
-    assert.deepEqual(view.calls.posts, [], 'reading a receipt never sends a message')
-  } finally {
-    await view.unmount()
-  }
-})

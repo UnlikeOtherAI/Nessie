@@ -20,6 +20,7 @@ export type UoaOrganizationRoleContext = {
   organizationId: string
   role: string
   teamRoles: Record<string, string>
+  teamIds?: string[]
 }
 
 const asRecord = (value: unknown): Record<string, unknown> | null =>
@@ -81,7 +82,7 @@ export const readUoaOrganizationRoleContext = async (
     payload = await readUoaOrgMe(delegatedSettings(), assertionIdentity, {
       fetchImpl: deps.fetchImpl,
       resolveHost: deps.resolveHost,
-    })
+    }, deps.uoaReadScope)
   } catch (error) {
     throw toRosterError(error)
   }
@@ -102,5 +103,9 @@ export const readUoaOrganizationRoleContext = async (
       return role ? [[teamId, role]] : []
     }),
   )
-  return { organizationId: resolvedOrganizationId, role, teamRoles }
+  const teams = org?.teams
+  return { organizationId: resolvedOrganizationId, role, teamRoles,
+    ...(Array.isArray(teams) && teams.every((team) => typeof team === 'string')
+      ? { teamIds: teams as string[] } : {}),
+  }
 }

@@ -187,20 +187,27 @@ try {
     assert.match(body, /Local apps[\s\S]*Install Kelpie on this computer to use it\./i)
     await page.screenshot({ animations: 'disabled', path: resolve(output, `overview-${width}.png`) })
 
-    // Rename: the name everyone sees in Nessie, written by someone who manages it.
-    await page.getByRole('button', { name: 'Rename', exact: true }).click()
-    const rename = page.getByRole('dialog', { name: 'Rename computer' })
-    await rename.getByLabel('Name').fill('Studio Mac mini')
-    await rename.getByRole('button', { name: 'Save', exact: true }).click()
-    await rename.waitFor({ state: 'detached' })
-    await page.getByRole('heading', { name: 'Studio Mac mini', exact: true }).waitFor()
+    // Rename: the name everyone sees in Nessie, written by someone who manages it,
+    // where it stands — press the name, type, Enter. Escape puts it back unsent.
+    const title = (name) => page.getByRole('heading', { level: 1, name, exact: true })
+    const field = page.getByRole('textbox', { name: 'Rename computer', exact: true })
+    await title('Studio Mac').getByRole('button').click()
+    await field.fill('Not this')
+    await field.press('Escape')
+    await title('Studio Mac').waitFor()
+    assert.deepEqual(state.renamed, [], 'Escape sent a rename')
+    await title('Studio Mac').getByRole('button').click()
+    await field.fill('Studio Mac mini')
+    await page.screenshot({ animations: 'disabled', path: resolve(output, `rename-${width}.png`) })
+    await field.press('Enter')
+    await title('Studio Mac mini').waitFor()
+    await page.getByRole('status').filter({ hasText: 'Saved' }).waitFor()
     assert.deepEqual(state.renamed, ['Studio Mac mini'])
     state.label = 'Studio Mac'
-    await page.getByRole('button', { name: 'Rename', exact: true }).click()
-    await rename.getByLabel('Name').fill('Studio Mac')
-    await rename.getByRole('button', { name: 'Save', exact: true }).click()
-    await rename.waitFor({ state: 'detached' })
-    await page.getByRole('heading', { name: 'Studio Mac', exact: true }).waitFor()
+    await title('Studio Mac mini').getByRole('button').click()
+    await field.fill('Studio Mac')
+    await field.blur()
+    await title('Studio Mac').waitFor()
 
     // Local AI models: the shared host controls, reached from Overview.
     await page.getByRole('button', { name: 'Turn them off or on' }).click()

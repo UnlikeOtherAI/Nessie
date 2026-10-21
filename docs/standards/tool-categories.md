@@ -38,6 +38,14 @@ file is the rule**.
   holds them only with reach — a customer's or a comment's wake of that
   channel, or a person who may handle it
   ([clients-meta-channels.md](clients-meta-channels.md)).
+- **`newsletter` is Clients › Newsletter's, and not a corner of `clients`.**
+  Its nine tools prepare a campaign and read what came of it; none sends
+  ([newsletter.md](newsletter.md#agents)). A customer's wake holds every
+  `clients` tool, so a tool that reaches a team's campaigns or the people they
+  went to cannot be one: a stranger's message would reach it. The category is
+  in `EFFECTFUL_TOOL_CATEGORY_IDS`, because a draft is something the team acts
+  on, and a run holds the tools only with somebody to act for — a person, or
+  a follow-up wake's reads of its own campaign.
 - **`spreadsheets` is its own category, not a corner of `knowledge`.**
   The twelve `sheet_*` builtins (`sheet_describe`, `sheet_read_range`,
   `sheet_find`, `sheet_replace`, `sheet_write_range`, `sheet_format_range`,

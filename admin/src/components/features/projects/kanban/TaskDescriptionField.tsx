@@ -13,6 +13,8 @@ type TaskDescriptionFieldProps = {
   /** Images picked before creation ride the eventual create request. */
   createMode: boolean
   onChange: (markdown: string) => void
+  /** Done: the editor closes, and an open ticket's waiting description is saved now. */
+  onDone?: () => void
   /**
    * Create mode only — an image uploaded before the ticket exists rides the
    * create call's `attachmentIds`, so the dialog keeps its id.
@@ -32,16 +34,17 @@ const readViewClass = [
 /**
  * A single-line description excerpt opens the rich editor, or Markdown for readers.
  *
- * The toggle is a view switch, not a save: *Done* goes back to the compact
- * draft and nothing reaches the server until *Save changes*, like every other
- * field in the dialog. Images are the exception by design — they upload as
- * they are dropped, because a file is not a keystroke — and in edit mode land
- * on the ticket straight away, so closing unsaved never strands one.
+ * The toggle is a view switch: *Done* goes back to the compact excerpt. On an
+ * open ticket the text saves when typing rests, and *Done* sends what is still
+ * waiting; a new ticket's description goes with Create task. Images upload as
+ * they are dropped, because a file is not a keystroke, and in edit mode land
+ * on the ticket straight away.
  */
 export const TaskDescriptionField = ({
   canEdit,
   createMode,
   onChange,
+  onDone,
   onPendingAttachment,
   taskId,
   value,
@@ -71,7 +74,10 @@ export const TaskDescriptionField = ({
         {open ? (
           <button
             className="admin-button admin-button-secondary admin-button-compact"
-            onClick={() => setEditing(false)}
+            onClick={() => {
+              setEditing(false)
+              onDone?.()
+            }}
             type="button"
           >
             {t('taskDescription.done')}

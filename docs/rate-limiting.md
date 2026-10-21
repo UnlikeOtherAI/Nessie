@@ -145,6 +145,18 @@ Applied by the handler:
 | `stepUpAccount` | same, per actor | `NESSIE_RATE_LIMIT_STEP_UP_ACCOUNT_` | 5 / 10 min |
 | `subscriptionDeviceIp` | personal model-subscription device-code start/poll/confirm/cancel | `NESSIE_RATE_LIMIT_SUBSCRIPTION_DEVICE_IP_` | 240 / 10 min |
 | `subscriptionDeviceAccount` | same, per actor | `NESSIE_RATE_LIMIT_SUBSCRIPTION_DEVICE_ACCOUNT_` | 120 / 10 min |
+| `newsletterSubscribeIp` | a signup form submit with a solved challenge, per place | `NESSIE_RATE_LIMIT_NEWSLETTER_SUBSCRIBE_IP_` | 20 / min |
+| `newsletterSubscribePlainIp` | a signup form submit without one (a plain form post) | `NESSIE_RATE_LIMIT_NEWSLETTER_SUBSCRIBE_PLAIN_IP_` | 5 / min |
+| `newsletterSubscribeForm` | same, per form | `NESSIE_RATE_LIMIT_NEWSLETTER_SUBSCRIBE_FORM_` | 600 / hour |
+| `newsletterSignupAddress` | a signup's confirmation email, per address | `NESSIE_RATE_LIMIT_NEWSLETTER_SIGNUP_ADDRESS_` | 1 / 5 min |
+| `newsletterSignupAddressDay` | same, per address per day | `NESSIE_RATE_LIMIT_NEWSLETTER_SIGNUP_ADDRESS_DAY_` | 5 / day |
+| `newsletterChallengeIp` | `GET /api/newsletter/forms/:id/challenge`, per place | `NESSIE_RATE_LIMIT_NEWSLETTER_CHALLENGE_IP_` | 60 / min |
+| `contactSubmitIp` | a contact form submit with a solved challenge, per place | `NESSIE_RATE_LIMIT_CONTACT_SUBMIT_IP_` | 20 / min |
+| `contactSubmitPlainIp` | a contact form submit without one (a plain form post) | `NESSIE_RATE_LIMIT_CONTACT_SUBMIT_PLAIN_IP_` | 5 / min |
+| `contactSubmitForm` | same, per form | `NESSIE_RATE_LIMIT_CONTACT_SUBMIT_FORM_` | 600 / hour |
+| `contactMarketingAddress` | a contact form's marketing confirmation email, per address | `NESSIE_RATE_LIMIT_CONTACT_MARKETING_ADDRESS_` | 1 / 5 min |
+| `contactMarketingAddressDay` | same, per address per day | `NESSIE_RATE_LIMIT_CONTACT_MARKETING_ADDRESS_DAY_` | 5 / day |
+| `contactChallengeIp` | `GET /api/contact/forms/:id/challenge`, per place | `NESSIE_RATE_LIMIT_CONTACT_CHALLENGE_IP_` | 60 / min |
 
 Applied by the global hook:
 
@@ -160,10 +172,11 @@ Applied by the global hook:
 | `commsWebhookIp` | `POST /api/comms/webhooks/slack`, `…/google` | `NESSIE_RATE_LIMIT_COMMS_WEBHOOK_IP_` | 600 / min |
 | `boardSourceWebhookIp` | `POST /api/board-sources/webhooks/:provider[/:token]` | `NESSIE_RATE_LIMIT_BOARD_SOURCE_WEBHOOK_IP_` | 600 / min |
 | `agentEmailInboundIp` | `POST /api/integrations/email/inbound` | `NESSIE_RATE_LIMIT_AGENT_EMAIL_INBOUND_IP_` | 600 / min |
+| `agentClientRegistrationIp` | `POST /mcp/oauth/register` (OAuth client registration for the MCP endpoint; ChatGPT registers from shared egress addresses, once per person connecting) | `NESSIE_RATE_LIMIT_AGENT_CLIENT_REGISTRATION_IP_` | 60 / 10 min |
 | `executorDaemonIp` | `POST /api/executor-daemon/challenge` (pairing) | `NESSIE_RATE_LIMIT_EXECUTOR_DAEMON_IP_` | 60 / 10 min |
 | `executorDaemonSessionIp` | daemon claim / heartbeat / descriptor / command poll + receipt, enrollment submit | `NESSIE_RATE_LIMIT_EXECUTOR_DAEMON_SESSION_IP_` | 6 000 / min |
 | `executorAttachmentIp` | `POST /api/executor-daemon/commands/attachment` (a daemon's image upload, body up to ~5.6 MB) | `NESSIE_RATE_LIMIT_EXECUTOR_ATTACHMENT_IP_` | 120 / min |
-| `publicRouteIp` | every other route declaring `config.public` | `NESSIE_RATE_LIMIT_PUBLIC_ROUTE_IP_` | 1 200 / min |
+| `publicRouteIp` | every other route declaring `config.public`, including the MCP OAuth authorize, token and revoke endpoints | `NESSIE_RATE_LIMIT_PUBLIC_ROUTE_IP_` | 1 200 / min |
 
 Every executor-daemon route pairs through this table for its per-IP limit. The
 image upload alone adds a limit of its own, in its handler: 60 signed attempts

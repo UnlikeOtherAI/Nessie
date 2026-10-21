@@ -1,15 +1,16 @@
+import { useOpenRoute } from '../../navigation/useOpenRoute'
 import { useCallback, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+
 import { useTranslation } from 'react-i18next'
 
 import { importedSessionScopeMessage } from '../../lib/imported-session-policy'
 import { startTeamSwitchReauthorization } from '../../lib/external-auth'
 import { teamKey, type Team } from '../../lib/teams'
-import { useTeamSwitchNavigation } from '../../facades/team/navigation'
+import { useTeamSwitchNavigation } from '../../providers/useTeamSwitchNavigation'
 import { useAuthSession } from '../../providers/AuthSessionProvider'
 import { useTheme } from '../../providers/ThemeProvider'
-import { recoverTeamSwitchFailure } from './team-switch-recovery'
-import { teamSwitchFailureMessage } from './team-switch-message'
+import { recoverTeamSwitchFailure } from '../../lib/team-switch-recovery'
+import { teamSwitchFailureMessage } from '../../lib/team-switch-message'
 
 /**
  * Choosing a row in the team switcher.
@@ -29,7 +30,7 @@ export const useTeamSelect = ({ activeTeamId, onDone }: {
     useAuthSession()
   const landInTeam = useTeamSwitchNavigation()
   const { signInTheme } = useTheme()
-  const navigate = useNavigate()
+  const navigate = useOpenRoute()
   const [busyTeamKey, setBusyTeamKey] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
 

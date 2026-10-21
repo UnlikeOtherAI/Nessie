@@ -1,4 +1,5 @@
 {
+  "documentBody": "Obsah dokumentu",
   "agent": "agent",
   "addThumbsUpReaction": "Přidat reakci palec nahoru",
   "thumbsUp": "Palec nahoru",
@@ -85,7 +86,12 @@
   "markdownTooLarge": "Soubor je příliš velký pro úpravu zde. Stáhněte ho a nahrajte novou verzi.",
   "markdownSource": "Zdrojový Markdown",
   "markdownSaveError": "Markdown se nepodařilo uložit.",
-  "saveNewVersion": "Uložit novou verzi",
+  "done": "Hotovo",
+  "nameVersion": "Pojmenovat tuto verzi…",
+  "nameVersionTitle": "Pojmenovat tuto verzi",
+  "nameVersionSubmit": "Pojmenovat verzi",
+  "versionCommentHelp": "Co tato verze obsahuje, aby byl seznam srozumitelný i za měsíc.",
+  "versionNameExample": "Před přepracováním prognózy Q4",
   "versions": "Verze",
   "versionCreatedBy": "{{date}} — autor: {{author}}",
   "downloadThisVersion": "Stáhnout tuto verzi",
@@ -202,5 +208,20 @@
   "backToParentPage": "Zpět na nadřazenou stránku",
   "backToSpace": "Zpět do prostoru",
   "versionUploadFailed": "Verzi se nepodařilo nahrát. Zkuste to znovu.",
-  "documentLocation": "Umístění dokumentu"
+  "documentLocation": "Umístění dokumentu",
+  "bodySharing": {
+    "review": "Zpřístupnit v projektu {{project}}",
+    "title": "Zpřístupnit verzi {{version}} všem v projektu {{project}}?",
+    "consequence": "Uvidí text níže a e-mailové odpovědi, které jste povolili, ho mohou citovat. Koncepty a soubory, ze kterých vznikl, zůstanou soukromé. Při publikování nové verze se zeptáme znovu.",
+    "shared": "Tuto verzi mohou číst všichni v projektu {{project}}.",
+    "share": "Sdílet",
+    "stop": "Ukončit sdílení",
+    "loadError": "Publikovaný text se nepodařilo načíst ke kontrole.",
+    "failed": "Sdílení se nepodařilo změnit. Zkontrolujte aktuální verzi a zkuste to znovu.",
+    "stale": "Tato kontrola již není aktuální. Zavřete ji a znovu zkontrolujte zveřejněný text.",
+    "reviewUnnamed": "Zpřístupnit v projektu",
+    "titleUnnamed": "Zpřístupnit tuto verzi všem v projektu?"
+  },
+  "spaceNameRequired": "Prostor potřebuje název. Do té doby si ponechá ten původní.",
+  "folderNameRequired": "Složka potřebuje název. Do té doby si ponechá ten původní."
 }

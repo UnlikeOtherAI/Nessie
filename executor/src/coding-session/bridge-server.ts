@@ -13,6 +13,7 @@ import {
   CODING_SESSION_OWNER_META,
 } from './meta-keys.js'
 import type { PathRewriter } from './path-rewrite.js'
+import { PersonalInferenceAuthoritySchema } from '@nessie/schemas'
 
 /**
  * `nessie-executor serve-coding-session-mcp --config <abs path>`: the
@@ -39,11 +40,13 @@ export const codingBridgeCallMeta = (meta: unknown): CodingBridgeCallMeta => {
   const owner = fields[CODING_SESSION_OWNER_META]
   const command = fields[CODING_SESSION_COMMAND_META]
   const commandRules = commandRulesOf(fields[CODING_SESSION_COMMAND_RULES_META])
+  const personalAuthority = PersonalInferenceAuthoritySchema.safeParse(fields['nessie/personal-authority'])
   return {
     ...(typeof owner === 'string' ? { ownerKey: owner } : {}),
     ...(typeof command === 'string' ? { commandId: command } : {}),
     daemonControl: fields[CODING_SESSION_DAEMON_CONTROL_META] === true,
     ...(commandRules ? { commandRules } : {}),
+    ...(personalAuthority.success ? { personalAuthority: personalAuthority.data } : {}),
   }
 }
 

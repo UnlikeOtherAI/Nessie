@@ -340,7 +340,6 @@
     "responseAgentDescription": "Usa queste istruzioni quando qualcuno ti contatta durante questo stato.",
     "agentInstructions": "Istruzioni agente",
     "agentInstructionsPlaceholder": "Istruzioni agente",
-    "saveStatus": "Salva stato",
     "deleteConfirmation": "Verranno eliminate anche le pianificazioni e le regole di contatto.",
     "deleteConfirmationTitle": "Eliminare “{{label}}”?",
     "deleteSchedulesConfirmation": "Verranno eliminati anche i relativi orari."
@@ -352,14 +351,12 @@
     "teams": "Team",
     "name": "Nome",
     "teamName": "Nome del team",
-    "renameHelp": "Questo nome appartiene al tuo team UnlikeOtherAI. Salvandolo lo rinomini lì e la modifica si applica anche agli altri prodotti UnlikeOtherAI.",
+    "renameHelp": "Questo nome appartiene al tuo team UnlikeOtherAI. Cambiandolo qui lo rinomini anche lì e la modifica si applica agli altri prodotti UnlikeOtherAI.",
     "renameInactiveHelp": "Questo nome appartiene al tuo team UnlikeOtherAI e può essere modificato solo dall’interno del team. Passa a questo team per rinominarlo.",
     "addressHelp": "Questo è l’indirizzo del team. Se lo cambi, cambia anche l’indirizzo web e quello precedente smette di funzionare — {{slug}}.{{domain}}.",
     "address": "Indirizzo team",
     "addressPlaceholder": "indirizzo-team",
     "saveFailed": "Impossibile salvare il team.",
-    "saved": "Team salvato.",
-    "save": "Salva",
     "avatarTypeError": "Scegli un’immagine PNG, JPEG o WebP.",
     "avatarSizeError": "L’immagine deve essere inferiore a 1 MB.",
     "avatarUpdated": "Avatar del team aggiornato.",
@@ -411,7 +408,11 @@
       "lockedKeys_many": "{{count}} chiavi bloccate a un livello superiore",
       "ownKeys_few": "{{count}} chiavi disponibili per questo team",
       "ownKeys_many": "{{count}} chiavi disponibili per questo team"
-    }
+    },
+    "inOrganization": "un team di {{organization}}",
+    "inOrganizationTitle": "Un team di {{organization}}",
+    "addressChange": "{{current}} smetterà di funzionare e il team sarà raggiungibile su {{next}}.",
+    "changeAddress": "Cambia indirizzo"
   },
   "organization": {
     "settingsSections": "Sezioni impostazioni organizzazione",
@@ -419,10 +420,8 @@
     "organisation": "Organizzazione",
     "name": "Nome",
     "organisationName": "Nome dell’organizzazione",
-    "managedNameHelp": "Questo nome appartiene alla tua organizzazione UnlikeOtherAI. Salvandolo lo rinomini lì e la modifica appare nella schermata di accesso e negli altri prodotti UnlikeOtherAI.",
+    "managedNameHelp": "Questo nome appartiene alla tua organizzazione UnlikeOtherAI. Cambiandolo qui lo rinomini anche lì e la modifica appare nella schermata di accesso e negli altri prodotti UnlikeOtherAI.",
     "nameSaveFailed": "Impossibile salvare il nome dell’organizzazione.",
-    "nameSaved": "Nome dell’organizzazione salvato.",
-    "saveName": "Salva nome",
     "logo": "Logo",
     "logoSaved": "Logo salvato.",
     "logoSaveFailed": "Impossibile salvare il logo",
@@ -436,14 +435,11 @@
     "logoCropDescription": "Trascina per riposizionare, scorri o usa il cursore per ingrandire. L’area incorniciata diventa il logo.",
     "saveLogo": "Salva logo",
     "editLogo": "Modifica logo",
-    "themeSaved": "Tema salvato. Ora è predefinito per tutte le persone di {{organization}} che non ne hanno scelto uno.",
     "themeSaveFailed": "Impossibile salvare il tema.",
-    "themeRemoved": "Tema rimosso.",
     "themeRemoveFailed": "Impossibile rimuovere il tema.",
-    "saveTheme": "Salva tema",
     "removeTheme": "Rimuovi tema",
     "themeDescription": "I colori di {{organization}} sono disponibili a tutti come tema predefinito per chi non ne sceglie uno. È comunque possibile scegliere qualsiasi tema, incluso Contrasto elevato.",
-    "noTheme": "Nessun tema. Inizia dai colori qui sotto e sostituisci l’accento con il colore del brand.",
+    "noTheme": "Nessun tema. Cambiando un colore qui sotto se ne crea uno: inizia sostituendo l’accento con il colore del brand.",
     "appearanceHelp": "Stabilisce se il testo è scuro su chiaro o chiaro su scuro. Sfondo e barra laterale devono essere coerenti.",
     "light": "Chiaro",
     "dark": "Scuro",
@@ -454,8 +450,7 @@
     "sidebar": "Barra laterale",
     "sidebarHelp": "La colonna di navigazione. Derivata dall’accento se non la imposti.",
     "deriveSidebar": "Deriva dall’accento",
-    "resetToSaved": "Ripristina i valori salvati",
-    "previewNotice": "Stai vedendo la bozza. Il tuo tema torna quando esci da questa pagina. Scegli {{organization}} in Account → Aspetto per mantenerlo.",
+    "previewNotice": "Stai vedendo il tema di {{organization}}. Il tuo torna quando esci da questa pagina. Scegli {{organization}} in Account → Aspetto per mantenerlo.",
     "removeThemeConfirmation": "Chi non ha scelto un tema tornerà ad Arenaria. Chi ha scelto {{organization}} vedrà Arenaria finché non verrà salvato un nuovo tema.",
     "removeThemeTitle": "Rimuovere il tema dell’organizzazione?",
     "calls": "Chiamate",
@@ -657,6 +652,9 @@
       "boardsWrite": "Leggere e modificare le bacheche",
       "documentsRead": "Leggere i documenti",
       "documentsWrite": "Creare bozze di documenti",
+      "clientsRead": "Leggere Clienti",
+      "clientsWrite": "Lavorare in Clienti",
+      "clientsSend": "Scrivere ai clienti",
       "separator": ", "
     },
     "pair": "Associa un agente",
@@ -690,6 +688,13 @@
     "wantsToWorkUntil": " vuole operare come te fino al {{date}}.",
     "ableTo": "Potrà",
     "verifyClient": "Consenti solo se hai appena avviato uno strumento che ha mostrato questo codice. Il nome sopra è scelto dallo strumento e non viene verificato.",
+    "authorizeTitle": "Collega un programma",
+    "authorizeDescription": "Un programma vuole lavorare in Nessie a tuo nome. Può raggiungere solo ciò che raggiungi tu, e puoi scollegarlo qui in qualsiasi momento.",
+    "verifyRedirect": "Consentilo solo se hai appena collegato Nessie su {{host}}. Poi tornerai lì.",
+    "worksInTeam": "Account: {{name}} · Team: {{team}}",
+    "invalidAuthorization": "Questa richiesta di collegamento è scaduta o ha già ricevuto risposta. Torna al programma e collega di nuovo Nessie.",
+    "returning": "Ti stiamo riportando su {{host}}…",
+    "connecting": "Collegamento in corso…",
     "done": "Fatto",
     "dontAllow": "Non consentire",
     "pairing": "Associazione…",
@@ -717,6 +722,18 @@
       "documents_write": {
         "label": "Creare bozze di documenti",
         "detail": "Creare e modificare bozze. La pubblicazione richiede comunque la tua approvazione: l’agente può chiederla, ma non pubblicare."
+      },
+      "clients_read": {
+        "label": "Leggere Clienti",
+        "detail": "Vedere le conversazioni con i clienti, i contatti, le liste di contatti, le newsletter e gli invii dei moduli che vedi tu."
+      },
+      "clients_write": {
+        "label": "Lavorare in Clienti",
+        "detail": "Aggiungere note, prendere, assegnare e chiudere conversazioni, gestire le liste di contatti e preparare le newsletter. Ogni newsletter la invia comunque una persona."
+      },
+      "clients_send": {
+        "label": "Scrivere ai clienti",
+        "detail": "Rispondere ai clienti e avviare conversazioni via email o SMS a tuo nome. I clienti le ricevono. Disattivato finché non lo attivi."
       }
     },
     "revokedAt": "revocato il {{date}}",
@@ -728,7 +745,17 @@
     "orgListTitle": "Agenti associati all’organizzazione",
     "userListTitle": "I tuoi agenti associati",
     "emptyOrganization": "Nessun agente associato in questa organizzazione.",
-    "program": "Agente associato"
+    "program": "Agente associato",
+    "teamsTitle": "Team",
+    "currentTeam": "Il team in cui ti trovi ora",
+    "teamsDetail": "Lavora in un team alla volta e non sposta mai nulla tra un team e l’altro. Aggiungere un team ti ci porta per un momento.",
+    "addingTeams": "Aggiunta di {{client}} agli altri tuoi team",
+    "teamAdded": "aggiunto",
+    "teamWaiting": "in attesa",
+    "openingTeam": "Apertura di {{team}}…",
+    "teamBlocked": "Non è stato possibile aprire {{team}} senza accedervi di nuovo.",
+    "continueWithout": "Continua senza {{team}}",
+    "cancelConnecting": "Annulla"
   },
   "settingsGate": {
     "lockedAt": "Questa impostazione è stata definita a livello {{scope}} e non può essere modificata qui.",
@@ -899,10 +926,10 @@
       "localOllamaHint": "Potrai impostare la policy Local Ollama personale dopo il primo accesso a Nessie. Fino ad allora si applica la policy del team.",
       "reactivateInOrganization": "Riattiva nell’organizzazione",
       "deactivateInOrganization": "Disattiva nell’organizzazione",
-      "saveChanges": "Salva modifiche",
       "removeBody": "Perderà l’accesso a questo team. Gli altri team non saranno interessati.",
       "deactivateBody": "Non potrà usare alcun team dell’organizzazione finché non verrà riattivato.",
-      "reactivateBody": "Potrà usare di nuovo l’organizzazione."
+      "reactivateBody": "Potrà usare di nuovo l’organizzazione.",
+      "close": "Chiudi"
     },
     "roles": {
       "admin": "Admin",

@@ -73,6 +73,10 @@ export type ConnectResult = {
  * retrieval, sync, normalization, and subscription lifecycle — no business
  * intelligence and no coupling to the Chief-of-Staff reasoning layer.
  */
+export type MailAutomationPlacement = {
+  folderIds: string[]; automationExcluded: boolean; excludedFolderIds?: string[]
+}
+
 export interface CommunicationsConnector {
   readonly provider: CommsProviderId
 
@@ -110,6 +114,11 @@ export interface CommunicationsConnector {
 
   /** Turn a raw webhook delivery into normalized events (idempotent). */
   processWebhook(request: WebhookRequest): Promise<NormalizedEvent[]>
+
+  /** Current structural Spam/Junk placement. No message body is fetched. */
+  readMailAutomationPlacement?(
+    connection: ConnectorConnectionContext, messageId: string,
+  ): Promise<MailAutomationPlacement | null>
 
   /** Renew this connection's watch subscriptions before they expire. */
   renewSubscriptions(

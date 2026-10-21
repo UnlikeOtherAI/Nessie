@@ -17,8 +17,35 @@ while and did not work: a routine hardware sweep still came back as ~400 words
 with a table. This is prompt guidance and never an output cap — depth has to
 stay one request away.
 
+Not every completed turn needs a written reply. A persistent card (including an
+email or Send card) is itself the reply: its message carries the explanation and
+next action. The shared behavior prompt and card instructions tell the model to
+omit announcements that the card is above, field recaps and separate summaries.
+Extra chat text is justified only by useful missing context or a necessary next
+action the card cannot convey. The model judges that need; no phrase detector or
+automatic suppression interprets authored text. Empty final output after a
+delivered card already completes normally through the existing output path.
+
+Saved scheduled watches also owe no routine chat reply when the model judges
+there is nothing new or actionable. The shared instructions explicitly allow
+quiet completion and honor standing silence instructions. A run with a saved
+trigger receives the existing internal wordless completion protocol used by
+channel policy work; its mark completes successfully without creating a message.
+The server checks the run's trigger provenance and non-interactive status, never
+searches the prose for phrases such as "no new mail". Written results and real
+failures still reach the person; empty provider output retains its recovery gate.
+An interactive restart of saved trigger work receives ordinary reply delivery;
+its prompt, streaming and completion all honor the captured human-turn status.
+
 All agents refer to resources by name and clickable link, withholding internal
-IDs/GUIDs unless asked. Existing lookup links are preferred; `nessie_link`
+IDs/GUIDs unless asked. The shared presentation instruction in
+`packages/schemas/src/agent-speech.ts` also names email UIDs, UIDVALIDITY,
+provider message/thread references, connection/run ids and correlation tokens.
+It reaches typed agents, disposable delegates, capability/history workers and
+live voice. An identifier arriving in an event, subject, tool result or old
+conversation is not a request to repeat it. Exact references remain in tool
+arguments and durable records; human output uses the useful name and context.
+Existing lookup links are preferred; `nessie_link`
 formats a named product link from identifiers a lookup already returned. It
 does not discover resources, read new data or grant access. Its argument schema
 is always available, and malformed arguments remain correctable. Knowledge
@@ -30,8 +57,21 @@ and content retained; titles are not repeated in a separate link field. A model 
 link without mistaking a `link=` field label for part of its destination.
 The shared prompt still distinguishes that field label in other tool results;
 this output correction does not add or change stable instructions.
-The focused non-DB gate is `test:document-links` through Turbo for
-`@nessie/worker`, with `DATABASE_URL` exported and concurrency two;
+Channel lookup and agent placement/read results qualify rooms by their actual
+`Channel.project` name and retain the exact channel ID in their links. The
+structural team's legacy project carrier never supplies that association.
+Synthetic `channelRoot` containers are standalone scope, never project prefixes
+or scoped project lookup matches, even when their names match a real project.
+Two rooms named General remain separate results; scoped lookup uses the owning
+project, and schedule targeting refuses ambiguous bare names. Agent summaries
+resolve only the binding IDs admitted by the shared agent reader, inside the
+selected team. They never infer a binding from a matching room name.
+The focused `test:channel-scope` worker gate covers duplicate General rooms,
+project-qualified references and the real PostgreSQL ownership projection.
+Its finder fake applies the captured visibility/search predicates and canonical
+project selection, refusing unmodelled operators instead of returning all rows.
+The focused gate is `test:document-links` through Turbo for knowledge, API and
+worker, with an exclusive migrated `DATABASE_URL` exported and concurrency one;
 the worker must then be rebuilt.
 Successful document composition settles its final filename and authorized target
 in the same claim-fenced update as the saved page/version. Partial streaming

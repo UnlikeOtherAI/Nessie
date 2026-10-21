@@ -1,6 +1,7 @@
+import { useOpenRoute } from '../navigation/useOpenRoute'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useNavigate, useSearchParams } from 'react-router-dom'
+import { useSearchParams } from 'react-router-dom'
 import { ExecutorDraftsDialog, type PreparedExecutorPromotion } from '../components/features/executors/ExecutorDraftsDialog'
 import { ExecutorAccessChangeDialog, ExecutorPromotionDialog } from '../components/features/executors/ExecutorReviewDialogs'
 import { AddComputer } from '../components/features/executors/home/AddComputer'
@@ -38,7 +39,7 @@ const parseConfirmationToken = parseHashParam('confirmationToken')
 const ComputersScreen = ({ personal }: { personal: boolean }) => {
   const { t } = useTranslation('computersHome')
   const { me } = useAuthSession()
-  const navigate = useNavigate()
+  const navigate = useOpenRoute()
   const prewarm = usePrewarm()
   const [searchParams, setSearchParams] = useSearchParams()
   const createIntent = useConsumedIntents(CREATE_INTENTS)

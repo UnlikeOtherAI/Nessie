@@ -1,27 +1,30 @@
+import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Section } from '../../shared/PageBody'
 import { smsPaymentPreparing, useSmsNumberPayment } from '../../../facades/sms/payment'
 import { Icon } from '../../primitives/icons'
 import { billingActionErrorMessage } from '../../../facades/billing/action-errors'
-import { SmsError, SmsQuery } from './SmsPage'
-import { WizardActions } from './WizardActions'
-import { smsPriceAmount } from '../../../facades/sms/display'
-import { useEffect, useRef, useState } from 'react'
+import { smsMoney } from '../../../facades/sms/display'
 import { ConfirmDialog } from '../../shared/ConfirmDialog'
+import { SmsError, SmsQuery } from './SmsPage'
 
 /**
- * One number's payment. `onSettled` makes it one row among several: its actions stay inside it, it offers no
- * Done or Choose number of its own, and it says when it has settled, acquired or ended.
+ * One number's payment, as one row: the number and its monthly price, a line only when something is happening,
+ * and the one press it needs — Pay, or Don't add this number. Its status refreshes by itself; once billing
+ * confirms the payment the number is added without another press, and the row reads "Added" (or "Not added").
+ * While nothing can have been paid, not adding the number needs no confirmation; once a payment is being
+ * processed it does, since that payment has to be refunded.
  */
-export const NumberPayment = ({ operationId, active = true, onDone, onCancelled, onSettled, begun = false }: {
-  operationId: string; active?: boolean; onDone?: (numberId: string) => void; onCancelled?: () => void
-  onSettled?: (operationId: string, numberId: string | null) => void
+export const NumberPayment = ({ operationId, active, begun, onSettled, onOpen }: {
+  operationId: string; active: boolean
   /** The purchase began in this session: a payment page not readable yet is being prepared, not interrupted. */
-  begun?: boolean
+  begun: boolean
+  /** It has settled: added (its number) or ended without one (null). */
+  onSettled: (operationId: string, numberId: string | null) => void
+  /** A lone number's page: opened once it is added by itself, and where an unfinished setup continues. */
+  onOpen?: (numberId: string) => void
 }) => {
   const { t, i18n } = useTranslation('sms')
-  const { query, refresh, openPayment, complete, cancel } = useSmsNumberPayment(operationId, active,
-    { preparing: begun })
+  const { query, openPayment, complete, cancel } = useSmsNumberPayment(operationId, active, { preparing: begun })
   const [confirmCancel, setConfirmCancel] = useState(false)
   const result = query.data
   const busy = openPayment.isPending || complete.isPending || cancel.isPending
@@ -36,76 +39,70 @@ export const NumberPayment = ({ operationId, active = true, onDone, onCancelled,
   const canContinue = result?.state === 'awaiting_payment' && result.paymentState === 'paid'
   const needsNumberRecovery = Boolean(result?.id && !acquired && !cancelled && !cancelling && result.state !== 'awaiting_payment'
     && result.state !== 'payment_not_started')
+  const unpaid = result?.state === 'payment_not_started'
+    || (result?.state === 'awaiting_payment' && result.paymentState === 'payment_required')
+  const canStop = (result?.state === 'awaiting_payment' || result?.state === 'payment_not_started')
+    || (cancelling && cancel.isError)
   const error = billingActionErrorMessage(openPayment.error ?? complete.error ?? cancel.error)
   // Once billing confirms the payment, the number is added without another press; a failure leaves the retry.
   // The request's own promise carries the result, so a remount while it runs cannot lose it.
   const finishing = useRef<string | null>(null)
   const finish = useRef(complete.mutateAsync)
   finish.current = complete.mutateAsync
-  const done = useRef(onDone)
-  done.current = onDone
+  const open = useRef(onOpen)
+  open.current = onOpen
   useEffect(() => {
     if (!active || !canContinue || finishing.current === operationId) return
     finishing.current = operationId
     void Promise.resolve().then(() => finish.current()).then((value) => {
-      if (value.id && value.state !== 'awaiting_payment' && value.state !== 'payment_not_started') done.current?.(value.id)
+      if (value.id && value.state !== 'awaiting_payment' && value.state !== 'payment_not_started') open.current?.(value.id)
     }).catch(() => undefined)
   }, [active, canContinue, operationId])
-  const settled = useRef(onSettled)
-  settled.current = onSettled
+  const settle = useRef(onSettled)
+  settle.current = onSettled
   useEffect(() => {
-    if (acquired || cancelled) settled.current?.(operationId, acquired ? result?.id ?? null : null)
+    if (acquired || cancelled) settle.current(operationId, acquired ? result?.id ?? null : null)
   }, [acquired, cancelled, operationId, result?.id])
-  const stacked = Boolean(onSettled)
-  const title = cancelling ? 'payment.cancellingTitle' : cancelled ? 'payment.cancelledTitle'
-    : acquired ? 'payment.completeTitle' : canContinue ? 'payment.paidTitle'
-    : result?.paymentState === 'payment_pending' ? 'payment.pendingTitle' : 'payment.title'
-  return <Section title={t(needsNumberRecovery ? 'continueSetup' : title)}>
+  const stop = () => cancel.mutate(undefined, { onSuccess: () => setConfirmCancel(false) })
+  // A line only when it carries news: nothing while the row waits for its Pay press.
+  const status = preparing ? 'payment.preparing' : cancelled ? null : cancelling
+    ? result?.paymentState === 'refund_required' ? 'payment.states.refund_required' : 'payment.states.ending'
+    : acquired || canPay ? null : needsPaymentStart ? 'operationReady'
+    : needsNumberRecovery ? result?.state === 'acquisition_billing_pending'
+      ? 'payment.states.refund_required' : 'operationPending'
+    : `payment.states.${result?.paymentState ?? 'unavailable'}`
+  return <li className="grid gap-2 px-3 py-3" data-sms-payment={operationId}>
     <SmsQuery query={query}>{() => <>
-      {result?.phoneNumber && <p className="font-medium">{result.phoneNumber}</p>}
-      {result?.paymentQuote && <p className="font-medium">{t('monthlyFinalPrice', {
-        currency: result.paymentQuote.currency,
-        price: smsPriceAmount(result.paymentQuote.amount, i18n.resolvedLanguage),
-      })}</p>}
-      {preparing ? <p role="status" className="flex items-center gap-2"><Icon name="loader" size="sm"
-        className="motion-safe:animate-spin" />{t('payment.preparing')}</p>
-        : <p role="status">{t(cancelled ? 'payment.states.ended' : cancelling
-        ? result?.paymentState === 'refund_required' ? 'payment.states.refund_required' : 'payment.states.ending'
-        : acquired ? 'payment.acquired' : needsPaymentStart ? 'operationReady'
-        : needsNumberRecovery ? result?.state === 'acquisition_billing_pending'
-          ? 'payment.states.refund_required' : 'operationPending'
-        : `payment.states.${result?.paymentState ?? 'unavailable'}`)}</p>}
-      {!cancelled && !cancelling && <p className="text-sm text-[color:var(--tx2)]">{t('payment.teamAfterPurchase')}</p>}
-      {(result?.state === 'awaiting_payment' || needsPaymentStart)
-        && <p className="text-sm text-[color:var(--tx2)]">{t('payment.cancelExplanation')}</p>}
+      <div className="flex min-w-0 flex-wrap items-center justify-between gap-x-3 gap-y-2">
+        <p className="min-w-0 break-words font-medium">
+          {result?.phoneNumber}{result?.paymentQuote && <span className="font-normal text-[color:var(--tx2)]">
+            {' · '}{t('payment.monthly', { price: smsMoney(result.paymentQuote.amount, result.paymentQuote.currency,
+              i18n.resolvedLanguage) })}</span>}
+        </p>
+        <div className="flex flex-wrap items-center gap-2">
+          {acquired && <span className="inline-flex items-center gap-1.5 text-sm font-medium
+            text-[color:var(--success-text)]"><Icon name="check" size="sm" />{t('payment.added')}</span>}
+          {cancelled && <span className="text-sm text-[color:var(--tx2)]">{t('payment.notAdded')}</span>}
+          {canStop && <button type="button" className="admin-button admin-button-secondary" disabled={busy}
+            onClick={() => { cancel.reset(); if (unpaid) stop(); else setConfirmCancel(true) }}>
+            {t('payment.cancel')}</button>}
+          {canPay && <button type="button" className="admin-button admin-button-primary" disabled={busy}
+            onClick={() => openPayment.mutate()}>{t('payment.pay')}</button>}
+          {(canContinue || needsPaymentStart) && <button type="button" className="admin-button admin-button-primary"
+            disabled={busy} onClick={() => complete.mutate(undefined, { onSuccess: (value) => {
+              if (value.id && value.state !== 'awaiting_payment' && value.state !== 'payment_not_started') onOpen?.(value.id)
+            } })}>{t(needsPaymentStart ? 'payment.next' : 'payment.continue')}</button>}
+          {needsNumberRecovery && result?.id && onOpen && <button type="button"
+            className="admin-button admin-button-primary" onClick={() => onOpen(result.id!)}>{t('numberDetails')}</button>}
+        </div>
+      </div>
+      {status && <p role="status" className="flex items-center gap-2 text-sm text-[color:var(--tx2)]">
+        {preparing && <Icon name="loader" size="sm" className="motion-safe:animate-spin" />}{t(status)}</p>}
       <SmsError error={error ?? undefined} />
-      <WizardActions busy={busy} active={active}>
-        {!canContinue && !canPay && !acquired && !cancelled && !cancelling && !preparing && <button type="button"
-          className="admin-button admin-button-secondary" disabled={busy || query.isFetching} onClick={refresh}>
-          {t('checkStatus')}</button>}
-        {cancelling && <button type="button" className="admin-button admin-button-secondary" disabled={busy}
-          onClick={() => cancel.mutate()}>{t('checkStatus')}</button>}
-        {(result?.state === 'awaiting_payment' || result?.state === 'payment_not_started')
-          && <button type="button" className="admin-button admin-button-secondary" disabled={busy}
-            onClick={() => { cancel.reset(); setConfirmCancel(true) }}>{t('payment.cancel')}</button>}
-        {canPay && <button type="button" className="admin-button admin-button-primary" disabled={busy}
-          onClick={() => openPayment.mutate()}>{t('payment.pay')}</button>}
-        {(canContinue || needsPaymentStart) && <button type="button" className="admin-button admin-button-primary" disabled={busy}
-          onClick={() => complete.mutate(undefined, { onSuccess: (value) => {
-            if (value.id && value.state !== 'awaiting_payment' && value.state !== 'payment_not_started') onDone?.(value.id)
-          } })}>{t(needsPaymentStart ? 'payment.next' : 'payment.continue')}</button>}
-        {needsNumberRecovery && result?.id && onDone && <button type="button"
-          className="admin-button admin-button-primary" onClick={() => onDone(result.id!)}>{t('numberDetails')}</button>}
-        {!stacked && acquired && result.id && onDone && <button type="button" className="admin-button admin-button-primary"
-          onClick={() => onDone(result.id!)}>{t('done')}</button>}
-        {!stacked && cancelled && onCancelled && <button type="button" className="admin-button admin-button-primary"
-          onClick={onCancelled}>{t('chooseNumber')}</button>}
-      </WizardActions>
     </>}</SmsQuery>
-    <ConfirmDialog blocking open={confirmCancel} title={t('payment.cancel')}
+    <ConfirmDialog blocking open={confirmCancel} title={t('payment.cancelTitle')}
       body={<><p>{t('payment.cancelConfirm')}</p><SmsError error={billingActionErrorMessage(cancel.error) ?? undefined} /></>}
       confirmLabel={t('payment.cancel')} cancelLabel={t('back')} pending={cancel.isPending}
-      onCancel={() => setConfirmCancel(false)} onConfirm={() => cancel.mutate(undefined,
-        { onSuccess: () => setConfirmCancel(false) })} />
-  </Section>
+      onCancel={() => setConfirmCancel(false)} onConfirm={stop} />
+  </li>
 }

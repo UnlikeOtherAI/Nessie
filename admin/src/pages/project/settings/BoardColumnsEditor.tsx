@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { BoardColumnRecord, ColumnCategory } from '../../../facades/boards/hooks'
 import { useCreateColumn, useDeleteColumn, useUpdateColumn } from '../../../facades/boards/hooks'
@@ -10,6 +10,7 @@ import { Icon } from '../../../components/primitives/icons'
 import { Pill } from '../../../components/primitives/Pill'
 import { formErrorMessage } from '../../../facades/forms/form-errors'
 import { projectBoardColumnName } from '../../../components/features/projects/board-name-presentation'
+import { usePatchQueue } from '../../../hooks/usePatchQueue'
 
 const CategorySelect = ({
   value,
@@ -82,6 +83,27 @@ const ColumnRow = ({
   const remove = useDeleteColumn(projectId, boardId)
   const [name, setName] = useState(column.name)
   const [deleteOpen, setDeleteOpen] = useState(false)
+  const [bindings, setBindings] = useState(column.stateBindings)
+  const currentBindings = useRef(bindings)
+  const confirmedBindings = useRef(column.stateBindings)
+  const bindingQueue = usePatchQueue<{ stateBindings: BoardColumnRecord['stateBindings'] }>(
+    async (patch) => {
+      const saved = await update.mutateAsync({ id: column.id, ...patch })
+      confirmedBindings.current = saved.stateBindings
+      onSaved()
+    },
+    (_patch, cause) => {
+      currentBindings.current = confirmedBindings.current
+      setBindings(confirmedBindings.current)
+      onSaveError(formErrorMessage(cause, t('boardSettings.bindingError')))
+    },
+  )
+  useEffect(() => {
+    if (bindingQueue.saving) return
+    currentBindings.current = column.stateBindings
+    confirmedBindings.current = column.stateBindings
+    setBindings(column.stateBindings)
+  }, [bindingQueue.saving, column.stateBindings])
 
   const commitName = () => {
     const trimmed = name.trim()
@@ -109,16 +131,14 @@ const ColumnRow = ({
   const matching = bindableStates.filter((state) => state.category === column.category)
 
   const toggleBinding = (state: BindableState) => {
-    const bound = column.stateBindings.some(
+    const previous = currentBindings.current
+    const bound = previous.some(
       (binding) =>
         binding.sourceId === state.sourceId &&
         binding.externalStateId === state.externalStateId,
     )
-    update.mutate(
-      {
-        id: column.id,
-        stateBindings: bound
-          ? column.stateBindings.filter(
+    const next = bound
+          ? previous.filter(
               (binding) =>
                 !(
                   binding.sourceId === state.sourceId &&
@@ -126,15 +146,12 @@ const ColumnRow = ({
                 ),
             )
           : [
-              ...column.stateBindings,
+              ...previous,
               { sourceId: state.sourceId, externalStateId: state.externalStateId },
-            ],
-      },
-      {
-        onError: (cause) => onSaveError(formErrorMessage(cause, t('boardSettings.bindingError'))),
-        onSuccess: onSaved,
-      },
-    )
+            ]
+    currentBindings.current = next
+    setBindings(next)
+    bindingQueue.save({ stateBindings: next })
   }
 
   // Reorder by swapping this column's position with its neighbour's.
@@ -209,7 +226,7 @@ const ColumnRow = ({
         <div className="flex flex-wrap items-center gap-1.5 pl-6">
           <span className="text-xs text-[color:var(--tx3)]">{t('boardSettings.shows')}</span>
           {matching.map((state) => {
-            const bound = column.stateBindings.some(
+            const bound = bindings.some(
               (binding) =>
                 binding.sourceId === state.sourceId &&
                 binding.externalStateId === state.externalStateId,
@@ -227,7 +244,7 @@ const ColumnRow = ({
               </button>
             )
           })}
-          {column.stateBindings.length === 0 ? (
+          {bindings.length === 0 ? (
             <span className="text-xs text-[color:var(--tx3)]">
               — {t('boardSettings.everythingInStage')}
             </span>

@@ -1,4 +1,4 @@
-import { useAuthedObjectUrlFromPath } from '../../../lib/uploads'
+import { useAuthedObjectUrlFromPath } from '../../../hooks/useAuthedFile'
 import { useOptionalAuthSession } from '../../../providers/AuthSessionProvider'
 import { IdentityTile } from '../../primitives/IdentityTile'
 import { CustomerAvatarFace } from './CustomerAvatarFace'

@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
+import { AGENT_IDENTIFIER_PRESENTATION_INSTRUCTION } from '@nessie/schemas'
 
 import {
   BUILTIN_TOOL_DEFINITIONS,
@@ -57,7 +58,9 @@ const makeContext = (script: InferenceResult[], overrides: Partial<HistoryLookup
       executed.push({ args, toolName })
       return { inputSummary: toolName, output: 'Messages in #random, newest first (0)', success: true }
     },
-    runInference: async (_messages, tools) => {
+    runInference: async (messages, tools) => {
+      assert.ok(messages.some((message) => message.role === 'system'
+        && message.content?.includes(AGENT_IDENTIFIER_PRESENTATION_INSTRUCTION)))
       offered.push(tools)
       if (!loaded) {
         loaded = true

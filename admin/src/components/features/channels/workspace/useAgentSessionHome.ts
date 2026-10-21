@@ -1,5 +1,6 @@
+import { useOpenRoute } from '../../../../navigation/useOpenRoute'
 import { useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+
 import { useTranslation } from 'react-i18next'
 import { conversationPath } from '../../agents/conversations/AgentConversationList'
 import type { AgentSessionHomeProps } from '../../agents/conversations/AgentSessionHome'
@@ -24,7 +25,7 @@ export const useAgentSessionHome = (input: {
 }): AgentSessionHomeProps | null => {
   const { t } = useTranslation('channels')
   const { t: homeT } = useTranslation('agentConversations')
-  const navigate = useNavigate()
+  const navigate = useOpenRoute()
   const start = useStartAgentConversation()
   const conversationStart = useSetConversationStart()
   const [error, setError] = useState<string | null>(null)

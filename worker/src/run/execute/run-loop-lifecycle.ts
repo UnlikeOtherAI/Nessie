@@ -51,7 +51,7 @@ export const createRunLoopLifecycle = (
     arrivals: createRunArrivals(deps, context, {
       crashCheckpoint: input.crashCheckpoint,
       reader: input.conversation.reader,
-      requesterUserId: input.steeringRequesterUserId,
+      requesterUserId: context.emailTriggerReply ? null : input.steeringRequesterUserId,
       thoughtLog: input.thinkingRecorder,
       watermark: input.conversation.watermark,
     }),
@@ -184,7 +184,12 @@ export const createRunLoopLifecycle = (
         connectorUsage,
         toolCallRecordId,
         providerCallId,
+        outcome,
       ) => {
+        if (context.mailAutomation && !success && !outcome?.correctable) {
+          context.mailAutomationNeedsAttention = true
+          context.mailAutomationToolFailed = true
+        }
         // A read tool may have just added source provenance to the live sink.
         // Tool summaries and previews are durable, so record that provenance
         // before making either one observable through the activity APIs.
@@ -198,6 +203,7 @@ export const createRunLoopLifecycle = (
           toolName,
           connectorUsage,
           toolCallRecordId,
+          ...(outcome?.correctable ? { correctable: true } : {}),
         })
         // The thought log's line for this call names its ToolCall, which is
         // how the thought-process dialog finds the call's screenshots.
@@ -209,7 +215,8 @@ export const createRunLoopLifecycle = (
         })
       },
       onTextDelta: async (delta) => {
-        if (input.inference.consumeStreamedFlag()) {
+        if (input.inference.consumeStreamedFlag() || context.mailAutomation
+          || (context.run.triggerId && payload.interactive !== true)) {
           return
         }
         // Same gate as the streaming path in `run-inference.ts`: the live lane

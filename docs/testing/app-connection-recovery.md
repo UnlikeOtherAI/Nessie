@@ -4,6 +4,14 @@ The Apps page owns connections; the card is the doorway in an ordinary agent's
 conversation. Sign-in repairs credentials. Resuming saved work is a separate
 explicit press.
 
+Recovery presentation requires the saved person's current authority and selected
+team, including the recovery thread and affected routines. Claim/grant callers
+prepare an opaque authority receipt before taking locks and consume it with
+current subject/binding/epoch checks. Probes carry the admitted selected team;
+the no-team credential chain and effective-user-only OAuth behavior are retained.
+The source-only N-42 delivery and its narrower, currently unrun acceptance are
+recorded in [recovery delivery](app-recovery-delivery.md).
+
 Export a dedicated migrated `DATABASE_URL`, then run through Turbo:
 
 ```sh

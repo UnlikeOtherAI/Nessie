@@ -87,7 +87,7 @@ export const createDelegation = async (
     return tx.agentDelegation.create({ data: {
       actorContext: delegationActor(context.actorContext, {
         agentId: context.agentId, channelId: context.channel.id, organizationId: context.channel.organizationId,
-        projectId: context.channel.projectId ?? context.actorContext.tenant.projectId,
+        projectId: context.channel.projectId,
         teamId: resolveRunTeamId(context), threadId: context.run.threadId,
       }) as Prisma.InputJsonValue,
       brief: input.brief,

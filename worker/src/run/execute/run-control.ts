@@ -18,9 +18,10 @@ export class RunInterruption extends Error {
   }
 }
 
-/** The interruption a run-scoped signal carries, or null while the run works on. */
-export const runInterruptionOf = (signal: AbortSignal | undefined): RunInterruption | null =>
-  signal?.aborted && signal.reason instanceof RunInterruption ? signal.reason : null
+/** A signal's interruption, or one proved by a command receipt and the run's durable control flags. */
+export const runInterruptionOf = (signal: AbortSignal | undefined, error?: unknown): RunInterruption | null =>
+  signal?.aborted && signal.reason instanceof RunInterruption ? signal.reason
+    : error instanceof RunInterruption ? error : null
 
 export type RunControlWatch = {
   /** Aborted, with a `RunInterruption`, once the person presses Stop or Pause. */

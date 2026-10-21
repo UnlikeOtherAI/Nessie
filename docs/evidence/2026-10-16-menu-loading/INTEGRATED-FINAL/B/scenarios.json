@@ -1,0 +1,132 @@
+[
+  {
+    "file": "menu-cold-loading-1280.png",
+    "width": 1280,
+    "route": "/comms/inbox?view=all"
+  },
+  {
+    "file": "menu-labels-counts-held-1280.png",
+    "width": 1280,
+    "route": "/comms/inbox?view=all"
+  },
+  {
+    "file": "records-labels-counts-held-1280.png",
+    "width": 1280,
+    "route": "/comms/inbox?view=all"
+  },
+  {
+    "file": "inbox-stage-filter-1280.png",
+    "width": 1280,
+    "route": "/comms/inbox?view=all&stage=lead"
+  },
+  {
+    "file": "inbox-refresh-held-1280.png",
+    "width": 1280,
+    "route": "/comms/inbox?view=all"
+  },
+  {
+    "file": "inbox-transient-refresh-failed-1280.png",
+    "width": 1280,
+    "route": "/comms/inbox?view=all"
+  },
+  {
+    "file": "conversation-open-1280.png",
+    "width": 1280,
+    "route": "/comms/conversations/11111111-1111-4111-8111-111111111111?view=all"
+  },
+  {
+    "file": "stage-http-refresh-failed-1280.png",
+    "width": 1280,
+    "route": "/comms/conversations/11111111-1111-4111-8111-111111111111?view=all"
+  },
+  {
+    "file": "stage-provider-refresh-unavailable-1280.png",
+    "width": 1280,
+    "route": "/comms/conversations/11111111-1111-4111-8111-111111111111?view=all"
+  },
+  {
+    "file": "stage-access-denied-1280.png",
+    "width": 1280,
+    "route": "/comms/conversations/11111111-1111-4111-8111-111111111111?view=all"
+  },
+  {
+    "file": "contacts-settled-1280.png",
+    "width": 1280,
+    "route": "/comms/customers?view=all"
+  },
+  {
+    "file": "contacts-transient-refresh-failed-1280.png",
+    "width": 1280,
+    "route": "/comms/customers?view=all"
+  },
+  {
+    "file": "stage-unavailable-1280.png",
+    "width": 1280,
+    "route": "/comms/inbox?view=all"
+  },
+  {
+    "file": "menu-cold-loading-390.png",
+    "width": 390,
+    "route": "/comms"
+  },
+  {
+    "file": "menu-labels-counts-held-390.png",
+    "width": 390,
+    "route": "/comms"
+  },
+  {
+    "file": "records-labels-counts-held-390.png",
+    "width": 390,
+    "route": "/comms"
+  },
+  {
+    "file": "inbox-stage-filter-390.png",
+    "width": 390,
+    "route": "/comms/inbox?view=all&stage=lead"
+  },
+  {
+    "file": "inbox-refresh-held-390.png",
+    "width": 390,
+    "route": "/comms/inbox?view=all"
+  },
+  {
+    "file": "inbox-transient-refresh-failed-390.png",
+    "width": 390,
+    "route": "/comms/inbox?view=all"
+  },
+  {
+    "file": "conversation-open-390.png",
+    "width": 390,
+    "route": "/comms/conversations/11111111-1111-4111-8111-111111111111?view=all"
+  },
+  {
+    "file": "stage-http-refresh-failed-390.png",
+    "width": 390,
+    "route": "/comms"
+  },
+  {
+    "file": "stage-provider-refresh-unavailable-390.png",
+    "width": 390,
+    "route": "/comms"
+  },
+  {
+    "file": "stage-access-denied-390.png",
+    "width": 390,
+    "route": "/comms"
+  },
+  {
+    "file": "contacts-settled-390.png",
+    "width": 390,
+    "route": "/comms/customers?view=all"
+  },
+  {
+    "file": "contacts-transient-refresh-failed-390.png",
+    "width": 390,
+    "route": "/comms/customers?view=all"
+  },
+  {
+    "file": "stage-unavailable-390.png",
+    "width": 390,
+    "route": "/comms"
+  }
+]

@@ -190,12 +190,16 @@ const reviewStep = async (context, viewport) => {
   await shoot(page, viewport, 'publish-diff')
   await panel.getByRole('radio', { name: 'To be published' }).click()
 
-  // Fixing is editing the text: the item is checked again and the finding is gone.
+  // Fixing is editing the text: it saves as it is typed, the item is checked again and the finding is gone.
   await link.getByTestId('publish-finding-edit').click()
   const editor = panel.getByTestId('publish-item-editor').getByRole('textbox')
   const text = await editor.inputValue()
+  assert.equal(await panel.getByTestId('publish-item-save').count(), 0, 'the draft text has no Save')
   await editor.fill(text.replace('\n4. Follow https://wiki.northwind.example/refunds.', ''))
-  await panel.getByTestId('publish-item-save').click()
+  await panel.getByTestId('publish-item-done').click()
+  for (let waited = 0; (await writesOf(page, 'PATCH', `/items/${item(3)}`)).length === 0 && waited < 5_000; waited += 50) {
+    await page.waitForTimeout(50)
+  }
   const edits = await writesOf(page, 'PATCH', `/items/${item(3)}`)
   assert.equal(edits.length, 1)
   assert.deepEqual(Object.keys(edits[0].body), ['preparedText'])

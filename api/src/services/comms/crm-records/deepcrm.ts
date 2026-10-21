@@ -24,6 +24,7 @@ const Attribute = z.object({
   config: z.record(z.unknown()).default({}),
   is_multi: z.boolean().default(false),
   is_required: z.boolean().default(false),
+  is_unique: z.boolean().default(false),
   is_system: z.boolean().default(false),
   group: z.string().nullable().optional(),
   value_source: z.string(),
@@ -118,7 +119,8 @@ export const createDeepCrmRecordProvider = (input: {
       const options = ['select', 'status'].includes(attribute.type)
         ? Options.parse(attribute.config.options ?? [])
             .filter((option) => !option.archived)
-            .map((option) => ({ value: option.id, label: option.label }))
+            .map((option) => ({ value: option.id, label: option.label,
+              ...(typeof option.color === 'string' && /^#[0-9a-fA-F]{6}$/.test(option.color) ? { color: option.color } : {}) }))
         : []
       return {
         key: attribute.slug,
@@ -146,6 +148,7 @@ export const createDeepCrmRecordProvider = (input: {
           ...attribute.config,
           nativeType: attribute.type,
           nativeWritable: attribute.value_source === 'stored',
+          nativeUnique: attribute.is_unique,
         },
         ...(attribute.group
           ? {
@@ -370,7 +373,7 @@ export const createDeepCrmRecordProvider = (input: {
           ...options.map((option) => ({
             ...option,
             label: field.options.find((item) => item.value === option.id)?.label ?? option.label,
-            archived: option.archived === true,
+            archived: option.archived === true || !field.options.some((item) => item.value === option.id),
           })),
           ...field.options
             .filter((option) => !options.some((item) => item.id === option.value))

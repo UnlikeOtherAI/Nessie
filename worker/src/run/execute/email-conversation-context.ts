@@ -1,4 +1,7 @@
+import { recordEmailSourceReceipt } from './email-source-receipt.js'
 import type { PrismaClient } from '@prisma/client'
+import { canReadAgentMailbox } from '@nessie/runtime'
+import type { UoaSessionIdentity } from '@nessie/schemas'
 
 import { emailConversationScope, type ConsumedSourceSink } from './disclosure-basis.js'
 
@@ -39,9 +42,18 @@ export const loadEmailConversationContext = async (
      * has no claim to.
      */
     agentId: string
+    organizationId: string
+    teamId: string | null
+    userId: string | null
+    uoaIdentity?: UoaSessionIdentity
+    responseMode?: 'tool' | 'external_draft'
     consumedSources: ConsumedSourceSink
   },
 ): Promise<EmailConversationContext | null> => {
+  if (!input.userId || !await canReadAgentMailbox(prisma, {
+    mailboxId: input.mailboxId, organizationId: input.organizationId,
+    teamId: input.teamId, userId: input.userId, uoaIdentity: input.uoaIdentity,
+  })) return null
   const conversation = await prisma.emailConversation.findFirst({
     select: {
       id: true,
@@ -50,7 +62,7 @@ export const loadEmailConversationContext = async (
     },
     where: {
       id: input.conversationId,
-      mailbox: { agentId: input.agentId, retiredAt: null },
+      mailbox: { agentId: input.agentId, retiredAt: null, deletedAt: null, enabled: true },
       mailboxId: input.mailboxId,
     },
   })
@@ -59,6 +71,8 @@ export const loadEmailConversationContext = async (
   const messages = await prisma.emailMessage.findMany({
     orderBy: { occurredAt: 'desc' },
     select: {
+      id: true,
+      processingVersion: true,
       ccAddresses: true,
       deliveryState: true,
       direction: true,
@@ -70,13 +84,14 @@ export const loadEmailConversationContext = async (
       toAddresses: true,
     },
     take: MAX_MESSAGES,
-    where: { conversationId: conversation.id },
+    where: { conversationId: conversation.id, folder: { not: 'spam' }, deletedAt: null },
   })
   if (messages.length === 0) return null
 
   // Feeding the sink is not optional and not deferred: this content is in the
   // model's window from here on.
   input.consumedSources.add(emailConversationScope(conversation.id))
+  for (const message of messages) recordEmailSourceReceipt(input.consumedSources, message)
 
   const list = (value: unknown): string =>
     Array.isArray(value) ? (value as string[]).join(', ') : ''
@@ -119,8 +134,11 @@ export const loadEmailConversationContext = async (
     '',
     rendered,
     '',
-    'To answer them, call `email_send` — replying to this conversation needs only '
-    + '`text`. Writing a chat message here does not send email.',
+    input.responseMode === 'external_draft'
+      ? 'Return only a proposed email reply under the authorized agent instructions. You cannot send email here. '
+        + 'Nessie will require the mailbox owner to review the exact recipients and draft before sending.'
+      : 'To answer them, call `email_send` — replying to this conversation needs only '
+        + '`text`. Writing a chat message here does not send email.',
   ].join('\n')
 
   return {

@@ -1,3 +1,5 @@
+import { recordPersonalInferenceResult } from './personal-inference-attempt-result.js'
+import type { PersonalReceiptScope } from './executor-personal-receipt-auth.js'
 import crypto from 'node:crypto'
 
 import type { Prisma } from '@prisma/client'
@@ -41,9 +43,15 @@ export const recordLocalInferenceResult = async (tx: Prisma.TransactionClient, i
   receipt: LocalInferenceAttemptResultReceipt
   resourceId: string | null
   stillAuthorized: () => Promise<boolean>
+  personalReceiptScope?: PersonalReceiptScope
 }): Promise<boolean> => {
   const { receipt } = input
   const digest = localInferenceResultDigest(receipt)
+  if (receipt.result.inferenceSource?.kind === 'chatgpt') {
+    return input.personalReceiptScope ? recordPersonalInferenceResult(tx, { scope: input.personalReceiptScope,
+      receipt, digest, encryptionKeyRing: input.encryptionKeyRing, stillAuthorized: input.stillAuthorized }) : false
+  }
+  if (input.personalReceiptScope) return false
   if (!await input.stillAuthorized()) return false
   const { state, attempt } = await inspectLocalInferenceAttemptLifecycle(tx, {
     attemptId: receipt.attemptId, hostId: input.hostId, dispatchFence: receipt.dispatchFence,

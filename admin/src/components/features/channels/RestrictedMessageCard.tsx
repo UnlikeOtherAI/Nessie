@@ -1,3 +1,4 @@
+import { useTranscriptRowState } from '../../primitives/transcript-row-state'
 import { useTranslation } from 'react-i18next'
 import { formErrorMessage } from '../../../facades/forms/form-errors'
 import { useState } from 'react'
@@ -54,7 +55,7 @@ export const RestrictedMessageCard = ({
     '10m': t('child.duration10m'), today: t('child.durationToday'),
     '30d': t('child.duration30d'), forever: t('child.durationForever'),
   }
-  const [duration, setDuration] = useState<DisclosureDuration>('10m')
+  const [duration, setDuration] = useTranscriptRowState<DisclosureDuration>('disclosure:duration', '10m')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
 

@@ -6,9 +6,19 @@ Add business creates a record in the authenticated current team's selected CRM
 and opens it. A directory filter never silently redirects creation to another
 team, and the creation dialog has no redundant team selector.
 Discovery failures show the shared retry state in creation and field management.
-Each record has Fields; Contacts has the same doorway, and a linked contact's
-Edit record action opens the shared editor. The contact group remains only a
-set of channel identities and handling history.
+Each record has Fields; Contacts has the same doorway. A CRM person's record
+is the one page about that person: its fields beside every email and number
+linked to it, the linked contact's languages, conversations and history, and
+a second linked contact named as a possible duplicate (see
+[the person page](#the-person-page)). The contact group remains only a set of
+channel identities and handling history.
+Addresses and numbers are assigned individually to a CRM person or business;
+business-only assignment is supported before a person's name is known. CRM
+Affiliations express employment or other person-business roles, separately
+from channel assignment. See [identity assignment](../plans/2026-10-15-clients-identity-assignment.md).
+For a DeepCRM team without a newer profile mapping, the link picker uses that
+team's configured customer object as its person target. A target without a
+mapping does not leave the search waiting indefinitely.
 The navigation registry composes the Clients route family from
 `admin/src/navigation/clients-surfaces.ts`, including each record's Back target.
 
@@ -23,7 +33,9 @@ Import result links open the same contact editor. If field/schema access is
 refused, the independent basic contact read remains visible beside inline Retry;
 no second read-only field view is maintained.
 
-One `CrmRecordForm` uses live `CrmObject` field metadata for every native object.
+One set of record fields (`CrmRecordFields`) uses live `CrmObject` field
+metadata for every native object, both where a record is added
+(`CreateCrmRecordForm`) and where it is edited (`CrmRecordForm`).
 Text, long text, numbers, booleans, dates/times, email, phone, URLs and choice
 fields have typed controls. Multiple values have individual typed controls or
 a multiple-choice selector. `personal_name` uses the CRM's full-name shape.
@@ -36,12 +48,32 @@ member retains unrelated native members. There is no raw JSON editor or remote
 schema fetch. Required profile fields cannot be cleared through a value edit
 or a relationship unlink.
 
+An existing record saves as it changes ([design system](design-system.md));
+the record page has no Save button and keeps no draft. A select, a yes/no or
+a linked record saves when it is picked; typed and multi-part fields (a name,
+an address, an amount, opening hours, a list of values) save once the person
+rests, leaves the field or presses Enter in it. Each write sends only the
+changed keys through the record PATCH with the record, authority and schema
+versions last read; the form reads them again after its own write moves them
+on. A value that breaks its field's rule — a required field emptied, a
+malformed email — is held, with the rule under that field, and sent once it
+holds. A refused write draws its fields back to what the CRM holds, except a
+long text, which keeps what was typed for Retry; a refusal because somebody
+else changed the record, the authority or the schema reloads the live record
+and the one status line says "Updated by someone else just now". A DeepCRM
+confirmation, a policy approval or a half-done replacement shows above the
+fields: Confirm sends the frozen write, Cancel sends nothing and puts the
+field back. Fields the person is not editing follow the live record, and a
+field stays where it was placed while the page is open. Adding a record keeps
+its draft and its create button.
+
 Custom fields are defined, relabelled, described, given additional/relabelled
 choices or archived from `/comms/fields/:kind`. Keys, types and multiplicity
 are immutable. System and mapped identity definitions are protected. Choice
 updates retain provider-specific metadata and hidden/archived options.
 An edit to a label or description leaves the choice configuration untouched;
-adding or relabelling choices also preserves existing choices absent from the form.
+adding or relabelling choices preserves historical option metadata; options
+removed from the form are archived or hidden rather than deleted.
 The type picker offers the provider's native types: HubSpot email and URL
 custom properties are native plain text, and DeepCRM has plain text without a
 separate textarea definition. HubSpot record detail uses a batch read so a
@@ -114,7 +146,28 @@ values. The selected CRM remains the sole schema/record authority. CRM people
 are customer records, separate from UOA's sign-in identities and memberships.
 Query keys, drafts and mutation results are fenced by signed-in identity, team,
 authority/revision, object and record. A newly selected identity cannot reuse an
-old private response or submit its old draft.
+old private response or submit its old draft. Two deliberate exceptions keep a
+record editable across the revisions its own saves create: while a record is
+read at a new revision, the same reader's read of the same record at the
+previous one stays on screen, and the record form's write results are fenced
+by everything except the revision.
+
+## The person page
+
+`/comms/customers/:provider/:teamId/:recordId` is a CRM person's record and
+who they are in Clients ([People list](../plans/2026-10-16-clients-people-list.md) §2,
+[surfaces](../plans/2026-09-28-comms/contact-identities/surfaces.md) §3a).
+Its title row carries the linked contact's tile (the record key's when none
+is linked); under the rule, "Reached through {n} channels · last active
+{time}" or "Not reached yet"; its tabs are Details · Conversations ·
+Affiliations · Relationships · History, Conversations and History only once a
+contact is linked. Details is the record form, then **Emails and numbers**
+(the addresses `GET /api/comms/contact-assignments` names, with Change and
+Unlink), then **Languages**, then the newsletter block. Creating a person —
+Add contacts, the Contacts plus, or Create a person on a contact not in the
+CRM yet — opens this page. The generic record address of the mapped person
+object draws the same parts. Business and location records keep their
+reverse **Linked emails and numbers** list with View contact.
 
 ## Structure, affiliations, hours and observations
 
@@ -135,8 +188,29 @@ replacement. Selected turnover uses the same replacement machinery.
 An affiliation is a native record with one person and a business or location,
 role/title, optional start/end dates and preference. Concurrent and repeated
 affiliations are allowed. End affiliation sets an end date, preserving its
-record and links. Unlink cannot clear a required person or the last business/
-location. Date ordering is validated.
+record and links. People lists open the position for correction and offer Add
+affiliation; they do not offer generic Link or Unlink controls for its required
+person, business or location relationships. The affiliation form shows the
+linked person, business or location, role, title and dates. Its editable record
+name starts with the selected person's name alone; changing that label does not
+rename the linked person. Agent creation accepts an optional affiliation name
+and uses the same default. Recording a past position does not require
+opening More fields. Unlink cannot clear a required
+person or the last business/location. Date ordering is validated.
+
+The CRM person's Affiliations tab reads every mapped person-affiliation relation
+in the selected team, then reads the linked native records with the viewer's CRM
+permissions. It shows the business and location, title, role and date range,
+grouped as current, upcoming and past. A past end date never removes the record
+or its link. The tab offers Add affiliation and each position opens its native
+record for correction. An inaccessible record's values are never rendered; a
+partial read is stated instead of presenting the visible subset as complete.
+The agent's affiliation create action accepts optional title, role, location
+and calendar start/end dates. It permits another period or role for the same
+person and business, while refusing an exact duplicate of the same position.
+The Clients agent affiliation tool checks the exact person-business pair and
+refuses a current duplicate; the manual CRM relationship surface still permits
+distinct concurrent roles when a person intentionally records them.
 
 Hours retain IANA zone, local weekday intervals, unknown/closed/24-hour states,
 overnight end-day offsets and dated full-local-day exceptions. An exception
@@ -181,3 +255,73 @@ JSON schema. Generic object definition retains native confirmation.
 Completed object definitions, model setup/mapping and relationship writes emit
 structural audit events without record values. Repeatable provider, PostgreSQL
 and browser coverage is in [the testing guide](../testing/clients-crm-records.md).
+
+## Lifecycle stages
+
+Contacts' Lifecycle stage dropdown filters the list and offers **Edit those
+lifecycle stages** to team CRM administrators. The same control is used for a
+record's lifecycle field. The shared dialog lists the live stages, one row
+each: its mark, its name, its colour swatch and Remove. Pressing a name starts
+inline text editing, pressing its mark opens the icon choices (the existing
+signpost remains the default), and the swatch opens the OS colour picker. The
+stages save as they change ([design system](design-system.md)): a rename when
+the name is left, on Enter or once typing rests, an icon or colour as it is
+picked, an added or removed stage at once. Each write sends the whole stage
+list with the authority and schema versions it was judged against, re-read
+after the dialog's own write; a refusal because the CRM changed meanwhile
+reloads the live stages and says "Updated by someone else just now". A list
+with no stage or an unnamed stage is held, with its rule shown, until it
+holds. A provider confirmation shows inline with Confirm. The dialog has only
+Close.
+Creating a record keeps schema administration on the directory's dropdown.
+
+Stage keys stay stable through renames. Removing an option archives it in
+DeepCRM or hides it in HubSpot; existing record values remain intact. Other
+provider option metadata and previously archived options are preserved.
+HubSpot's option permission is independent of its protected property definition;
+lifecycle writes send only options, and presentation-only changes need no CRM write.
+At least one stage remains and the lifecycle reader supports at most 30.
+Names and record assignments live only in the CRM. Nessie's existing
+`profileModel.optionStyles` stores only product presentation keyed by object,
+field and option, with validated icon identifiers and hexadecimal colours.
+These styles reach the sidebar and Inbox pills through the stage-definition read;
+completed saves advance the authority revision across replicas and invalidate
+CRM, Contacts, lifecycle, conversation and stage-count reads in the browser.
+The normal team schema-administration and revision gates also cover this editor.
+
+Contacts → People owns its lifecycle children directly, has the shared row's
+right-hand disclosure ("Show lifecycle stages") and starts collapsed. Its
+expansion choice is retained across reloads in the cookie Records' fold used,
+so a choice made before People replaced All and Records still holds. There is
+no nested Lifecycle subsection. A stage row opens People in that stage
+(`/comms/customers?view=people&stage=<key>&team=<team>`), as the Dashboard's
+lifecycle tiles do ([one People list](../plans/2026-10-16-clients-people-list.md)).
+
+Stage labels, links and dropdowns read `GET /api/comms/overview/stages`, whose
+explicit response contains definitions and styles without customer counts.
+Both provider adapters read their live stage metadata under the current viewer;
+this operation never queries or counts customer records. The Dashboard and
+expanded Contacts People branch separately read the counted lifecycle summary.
+Counts are supplementary: stage links appear while those counts are pending.
+Inbox stage counts remain open-conversation counts, not CRM totals. Folded
+Lifecycle and People branches keep their disclosure doorway but do not start
+hidden stage/count reads. A cold expanded branch uses the shared menu loading
+state; a cold provider failure offers Retry instead of an empty stage list.
+
+Definition and counted-summary readers have independent, bounded 60-second
+memory caches with concurrent-request coalescing. Keys include the viewer,
+selected team, organisation, authority and its revision. Every hit rechecks the
+current visible authority; no CRM data is added to the browser reload snapshot.
+Inbox list contact/stage enrichment runs beside independent database reads;
+selected-stage filtering still waits for the CRM's visible matching contacts,
+and delivery status still waits for the latest-message read. A normal background
+refresh keeps current rows; a transient refresh failure retains those rows with
+an explicit refresh notice and Retry. Inbox and Contacts place that notice
+outside their scrolling lists so it remains visible on long lists. Cold errors
+still say the list could not be loaded. A provider's typed `unavailable` answer
+is a failed stage read, so it
+does not overwrite the query's last valid definitions. Removed configuration
+or a team-choice requirement replaces old choices. An access refusal hides
+old choices in every consumer, including dropdowns. A metadata 401, 403 or 404
+shows an access-denied note without Retry, while preserving the disclosure
+doorway. Transient stage failures distinguish a failed refresh from a cold read.

@@ -67,8 +67,12 @@ export type ConnectedMailDeps = {
   fetchImpl?: typeof safeFetch
   /** Injectable only at the transport boundary; action claiming stays durable. */
   sendMailbox?: typeof sendFromMailbox
+  /** Testable live-provider read boundary; never supplied by a tool argument. */
+  readMailboxMessage?: typeof import('@nessie/agent-mail').readMailboxMessage
   /** Server-verified shared Comms read; never supplied by personal mail routes. */
   authorizeSharedMailboxRead?: () => Promise<boolean>
+  /** Trusted server permission boundary; never supplied by a model or HTTP send body. */
+  authorizeDispatch?: <T>(operation: () => Promise<T>) => Promise<T>
 }
 
 /**
@@ -96,7 +100,7 @@ const mapCredentialError = (error: unknown): never => {
   throw new ConnectedMailError('NOT_FOUND')
 }
 
-const gmailFetch = (deps: ConnectedMailDeps) => async (
+export const gmailFetch = (deps: ConnectedMailDeps) => async (
   url: string,
   init?: { method?: string; headers?: Record<string, string>; body?: string },
 ) => (deps.fetchImpl ?? safeFetch)(url, init ?? {})
@@ -129,7 +133,7 @@ export const mailboxForActor = async (
   return row
 }
 
-const gmailCredential = async (
+export const gmailCredential = async (
   prisma: PrismaClient,
   actor: Actor,
   connectionId: string,
@@ -246,6 +250,8 @@ export const listConnectedMailThreads = async (
   input: {
     source: ConnectedMailSource
     accountId: string
+    folder?: string
+    uidRange?: import('@nessie/agent-mail').MailboxUidRange
     cursor?: string
     pageSize: number
     query?: string
@@ -296,7 +302,8 @@ export const listConnectedMailThreads = async (
 export const readConnectedMailConversation = async (
   prisma: PrismaClient,
   actor: Actor,
-  input: { source: ConnectedMailSource; accountId: string; threadId: string },
+  input: { source: ConnectedMailSource; accountId: string; threadId: string; folder?: string;
+    uidRange?: import('@nessie/agent-mail').MailboxUidRange },
   deps: ConnectedMailDeps,
 ): Promise<ConnectedMailConversation> => {
   if (input.source === 'gmail') {
@@ -305,9 +312,7 @@ export const readConnectedMailConversation = async (
       const conversation = await readGmailMailThread(
         gmailFetch(deps), credential.credential.accessToken, input.threadId,
       )
-      return ConnectedMailConversationSchema.parse(
-        mapConversation(conversation, conversation.earlierMessagesMayExist),
-      )
+      return withAttachmentPaths(input, mapConversation(conversation, conversation.earlierMessagesMayExist))
     } catch (error) {
       if (error instanceof GmailApiError && error.status === 401) {
         await markCommsConnectionNeedsReauthorization(prisma, credential.id)
@@ -332,9 +337,7 @@ export const readConnectedMailConversation = async (
     if (!conversation || !await isPrivateMailboxOwnershipCurrent(prisma, connection)) {
       throw new ConnectedMailError('NOT_FOUND')
     }
-    return ConnectedMailConversationSchema.parse(
-      mapConversation(conversation, conversation.earlierMessagesMayExist),
-    )
+    return withAttachmentPaths(input, mapConversation(conversation, conversation.earlierMessagesMayExist))
   } catch (error) {
     if (error instanceof ConnectedMailError) throw error
     if (error instanceof MailboxCredentialMissingError || mailboxConnectionTestFailure(error) === 'credential_rejected') {
@@ -343,4 +346,23 @@ export const readConnectedMailConversation = async (
     }
     throw new ConnectedMailError('PROVIDER_FAILED')
   }
+}
+
+const withAttachmentPaths = (
+  input: { source: ConnectedMailSource; accountId: string; threadId: string; folder?: string },
+  conversation: ConnectedMailConversation,
+): ConnectedMailConversation => {
+  const base = `/api/mail/accounts/${input.source}/${encodeURIComponent(input.accountId)}`
+    + `/threads/${encodeURIComponent(input.threadId)}/messages/`
+  const query = input.folder ? `?folder=${encodeURIComponent(input.folder)}` : ''
+  return ConnectedMailConversationSchema.parse({
+    ...conversation,
+    messages: conversation.messages.map((message) => ({
+      ...message,
+      attachments: message.attachments.map((attachment, index) => ({
+        ...attachment,
+        downloadPath: `${base}${encodeURIComponent(message.id)}/attachments/${index}${query}`,
+      })),
+    })),
+  })
 }

@@ -173,7 +173,9 @@ test('the live lane allows a tenant-host origin, and still refuses a stranger', 
 })
 
 dbTest('the live route hands back the tenant-host CORS headers it was built with', async () => {
-  const fixture = await seedSpreadsheetRoutes('sheet-live-cors')
+  const identity = { subject: 'original-subject', organizationId: 'original-org',
+    teamId: 'original-team', tokenVersion: 7 }
+  const fixture = await seedSpreadsheetRoutes('sheet-live-cors', { uoaIdentity: identity })
   // A real socket, not `inject`: the route hijacks the reply and the response
   // never ends, so an injected request would simply never resolve. This is the
   // one test that has to open the stream for real.
@@ -192,6 +194,9 @@ dbTest('the live route hands back the tenant-host CORS headers it was built with
       },
     )
     assert.equal(response.status, 200)
+    assert.equal(fixture.documentConnections[0]?.teamId, fixture.teamId)
+    assert.deepEqual(fixture.documentConnections[0]?.uoaIdentity, identity,
+      'registration retains the request assertion rather than reloading an account profile')
     assert.equal(response.headers.get('content-type'), 'text/event-stream')
     assert.equal(
       response.headers.get('access-control-allow-origin'),

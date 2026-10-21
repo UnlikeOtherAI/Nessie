@@ -2,7 +2,7 @@ import type { CommsContact, CommsContactMerge as MergeRow, Prisma } from '@prism
 import type { AuthorizedActionContext, CommsContactUnmergeResult } from '@nessie/schemas'
 import { evaluateLocalContactEvidence, mergeSuggestionPairKey } from '@nessie/team-admin'
 
-import { CustomerProviderError } from '../customer-provider.js'
+import { CustomerProviderError } from '@nessie/team-admin'
 import { combinedStanding } from './access.js'
 import type { ContactServiceDeps } from './deps.js'
 import { ContactActionError, contactChanged, contactMerged, contactNotFound } from './errors.js'

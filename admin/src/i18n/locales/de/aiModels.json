@@ -188,8 +188,7 @@
     "offerOnlyOff": "Die Leute jedes Modell wählen lassen",
     "needsOne": "Wählen Sie für mindestens eine Stufe ein Modell, um nur diese zu zeigen.",
     "lock": "Jedes Team verwendet diese Stufen",
-    "lockDetail": "Andernfalls kann eine Eigentümerin oder ein Admin einem Team eigene geben.",
-    "discard": "Änderungen verwerfen"
+    "lockDetail": "Andernfalls kann eine Eigentümerin oder ein Admin einem Team eigene geben."
   },
   "profiles": {
     "title": "Modellprofile",
@@ -233,7 +232,9 @@
       "offerDetail": "Aus: gespeichert, aber niemand kann es wählen.",
       "offerOn": "Dieses Profil anbieten",
       "offerOff": "Dieses Profil nicht mehr anbieten",
-      "create": "Profil erstellen"
+      "create": "Profil erstellen",
+      "nameRequired": "Ein Profil braucht einen Namen.",
+      "creating": "Wird erstellt…"
     },
     "starters": {
       "discovery": "Schnelle Erkundung",
@@ -247,7 +248,6 @@
       "review": "Prüfung und Nachweis",
       "reviewGuidance": "Ergebnisse gegen den Auftrag und die Belege prüfen."
     },
-    "saved": "Profil gespeichert.",
     "saveFailed": "Das Profil konnte nicht gespeichert werden.",
     "loading": "Profile werden geladen…",
     "loadFailed": "Die Profile konnten nicht geladen werden.",

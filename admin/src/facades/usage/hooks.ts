@@ -68,6 +68,7 @@ export const useDeleteBudget = () => {
 
 /** Every active price: the owner's own, and the model service's published ones. */
 export const usePricingProfiles = (enabled: boolean) => usePagedList<PricingProfile>({
+    preferenceKey: 'pricing-profiles',
   enabled, path: '/api/ledger/tokens/pricing', queryKey: usageKeys.pricing,
 })
 

@@ -8,7 +8,7 @@ import {
 import { agentDisplayName } from '../../../components/features/agents/agent-display-name'
 import { IdentityTile } from '../../../components/primitives/IdentityTile'
 import { Icon } from '../../../components/primitives/icons'
-import { ProjectAvatar } from '../../../components/primitives/ProjectAvatar'
+import { ProjectAvatar } from '../../../components/shared/ProjectAvatar'
 import { UserStatusEmoji } from '../../../components/primitives/UserStatusEmoji'
 import { AgentAvatar } from '../../../components/shared/AgentAvatar'
 import { isProtectedRoom } from '../../../components/shared/RoomVisibilityGlyph'
@@ -83,7 +83,7 @@ export const channelsMenuRows = (input: ChannelsMenuInput) => {
     /** What the row is called, where that is not the agent's name. */
     label?: string
     labelNode?: ReactNode
-    localInference?: Pick<AgentRecord, 'provider' | 'localInferenceBindingId'>
+    localInference?: Pick<AgentRecord, 'provider' | 'localInferenceBindingId' | 'systemManaged'>
     leading: SidebarMenuRow['leading']
     name: string
     onSelect: () => void
@@ -107,10 +107,10 @@ export const channelsMenuRows = (input: ChannelsMenuInput) => {
       kind: 'row',
       label: options.label ?? name,
       labelNode: options.labelNode,
-      labelSuffix: agentId && options.localInference && (options.localInference.provider === 'local/ollama'
-        || options.localInference.localInferenceBindingId) ? <AgentAvailability
+      labelSuffix: agentId && options.localInference ? <AgentAvailability
         agentId={agentId} canRepair={false} compact
         provider={options.localInference.provider} localBindingId={options.localInference.localInferenceBindingId}
+        systemManaged={options.localInference.systemManaged}
       /> : undefined,
       leading: options.leading,
       onSelect: options.onSelect,
@@ -121,7 +121,7 @@ export const channelsMenuRows = (input: ChannelsMenuInput) => {
       unread: options.unread,
       ...(agentId && channelId && (input.navigationStyle === 'tree' || options.treeInClassic) ? {
         children: sidebarBranch(SidebarConversationsBranch, {
-          agentId, agentName: name, channelId, selected,
+          agentId, agentName: name, channelId, selected, openFromMenu: input.openFromMenu,
         }),
         childrenDomId: `sidebar-agent-sessions-${agentId}`,
         expansion: {

@@ -1,4 +1,5 @@
 import type { McpServerScopeType } from '@nessie/schemas'
+import { selectedTeamIdOf } from '@nessie/db'
 
 import { getCatalogEntry, type McpCatalogEntryRow } from '../mcp-catalog.js'
 import { McpCredentialError, resolveCredentialRef } from '../mcp-credentials.js'
@@ -6,6 +7,7 @@ import { MCP_INSTANCE_ERROR_CODES, McpInstanceError } from '../mcp-instance-erro
 import { refreshInstance, testInstance } from '../mcp-instance-testing.js'
 import {
   createInstance,
+  mcpRoleFromRoles,
   deleteInstance,
   getInstance,
   type McpInstanceRow,
@@ -162,7 +164,7 @@ const learnAuthFromServer = async (
     select: { appSource: true },
     where: { id: entry.id },
   })
-  if (row?.appSource !== 'mcp_registry') return null
+  if (row?.appSource !== 'mcp_registry' && row?.appSource !== 'nessie_catalog') return null
   const endpoint = instanceEndpointUrl(instance, entry)
   if (!endpoint) return null
 
@@ -253,6 +255,7 @@ export const runConnectHandshake = async (
       instance.id,
       {
         probeUserId: ctx.actorContext.actor.actorId,
+        probeTeamId: ctx.actorContext.tenant.teamId,
         secretResolver: ctx.secretResolver,
         managerFactory: ctx.managerFactory,
       },
@@ -323,6 +326,8 @@ export const resolveConnection = async (
       organizationId,
       ctx.actorContext.actor.actorId,
       existing,
+      selectedTeamIdOf(ctx.actorContext.tenant),
+      mcpRoleFromRoles(ctx.actorContext.actor.roles),
     )
     if (!allowed) forbidden('You do not have access to this connected account')
     return existing
@@ -408,6 +413,8 @@ export const reconnectAppConnection = async (
     ctx.actorContext.tenant.organizationId,
     ctx.actorContext.actor.actorId,
     instance,
+    selectedTeamIdOf(ctx.actorContext.tenant),
+    mcpRoleFromRoles(ctx.actorContext.actor.roles),
   )
   if (!allowed) forbidden('You do not have access to this connected account')
   return runConnectHandshake(ctx, entry, instance, { reauthorize: true })
@@ -438,6 +445,7 @@ export const refreshAppConnectionCapabilities = async (
     connectionId,
     {
       probeUserId: ctx.actorContext.actor.actorId,
+      probeTeamId: ctx.actorContext.tenant.teamId,
       secretResolver: ctx.secretResolver,
       managerFactory: ctx.managerFactory,
     },

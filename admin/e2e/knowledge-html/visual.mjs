@@ -65,7 +65,7 @@ try {
   await page.getByRole('dialog').waitFor({ state: 'hidden' })
   await page.getByRole('button', { name: 'Edit HTML' }).click()
   await detail.locator('p').fill('Edited visually')
-  await page.getByRole('button', { name: 'Save new version' }).click()
+  await page.getByRole('button', { name: 'Save version' }).click()
   const saved = await page.getByTestId('saved-html').textContent()
   assert.match(saved, /assets\/report\.css/)
   assert.match(saved, /Edited visually/)

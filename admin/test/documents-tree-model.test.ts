@@ -415,6 +415,12 @@ test('a new folder is named in place, where it will be made', () => {
   assert.equal(fieldIn(inSpace), 1)
   assert.equal(listed(contracts.children)[0]?.kind, 'field')
   assert.equal(fieldIn(listed(named(group(inFolder, 'top'), 'space:mine').children)), 0)
+
+  // A folder with nothing in it yet still holds the field a new one is named in.
+  const inEmpty = build({ createFolderColumnKey: 'folder:empty', expandedPageIds: new Set(['empty']) })
+  const empty = named(rowsOf(listed(named(group(inEmpty, 'top'), 'space:mine').children)), 'page:empty')
+  assert.equal(empty.expansion?.mode === 'toggle' && empty.expansion.id, 'page:empty')
+  assert.deepEqual(listed(empty.children).map((item) => item.kind), ['field'])
 })
 
 test('the tree says when it is loading and when a read failed, and offers it again', () => {
@@ -497,6 +503,11 @@ test('a project’s new folder is drawn where it will be made', () => {
   assert.equal(first?.kind, 'field')
   const contracts = named(rowsOf(listed(project({ createFolderColumnKey: 'folder:contracts' }))), 'page:contracts')
   assert.equal(listed(contracts.children)[0]?.kind, 'field')
+  const empty = named(rowsOf(listed(project({
+    createFolderColumnKey: 'folder:empty',
+    expandedPageIds: new Set(['empty']),
+  }))), 'page:empty')
+  assert.deepEqual(listed(empty.children).map((item) => item.kind), ['field'])
 })
 
 test('a project with several spaces lists them, the selected one open', () => {

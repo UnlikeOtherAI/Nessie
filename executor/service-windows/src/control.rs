@@ -53,26 +53,46 @@ impl Control {
             return Response::error("The Nessie Executor service is not available.");
         };
         match command {
-            Command::PairingStart { api_base_url, workspace_root, replace } => {
-                match supervisor.pairing_start(&api_base_url, &workspace_root, replace, client_sid) {
+            // The pipe owns this command and independently observes its process.
+            Command::ManagedCustody { .. } => Response::error("The control request is malformed."),
+            Command::PersonalAttestation {
+                executor_id,
+                operation,
+            } => match supervisor.personal_attestation(&executor_id, operation, client_sid) {
+                Ok(authority) => Response::PersonalAttestation { authority },
+                Err(reason) => Response::error(reason),
+            },
+            Command::PairingStart {
+                api_base_url,
+                workspace_root,
+                replace,
+            } => {
+                match supervisor.pairing_start(&api_base_url, &workspace_root, replace, client_sid)
+                {
                     Ok(pairing) => Response::Pairing { pairing },
                     Err(reason) => Response::error(reason),
                 }
             }
             Command::PairingStatus { executor_id } => match executor_id {
                 Some(id) => match supervisor.pairing_connection(&id) {
-                    Ok(pairing) => Response::Pairing { pairing }, Err(reason) => Response::error(reason),
+                    Ok(pairing) => Response::Pairing { pairing },
+                    Err(reason) => Response::error(reason),
                 },
                 None => match supervisor.pairing_action("status", None, client_sid) {
-                Ok(pairing) => Response::Pairing { pairing }, Err(reason) => Response::error(reason),
+                    Ok(pairing) => Response::Pairing { pairing },
+                    Err(reason) => Response::error(reason),
                 },
             },
             Command::PairingCancel => match supervisor.pairing_action("cancel", None, client_sid) {
-                Ok(pairing) => Response::Pairing { pairing }, Err(reason) => Response::error(reason),
+                Ok(pairing) => Response::Pairing { pairing },
+                Err(reason) => Response::error(reason),
             },
-            Command::PairingConfirm { claim_digest } => match supervisor.pairing_action("confirm", Some(&claim_digest), client_sid) {
-                Ok(pairing) => Response::Pairing { pairing }, Err(reason) => Response::error(reason),
-            },
+            Command::PairingConfirm { claim_digest } => {
+                match supervisor.pairing_action("confirm", Some(&claim_digest), client_sid) {
+                    Ok(pairing) => Response::Pairing { pairing },
+                    Err(reason) => Response::error(reason),
+                }
+            }
             // The pipe owns this command because it alone has the
             // impersonated Windows token needed to authenticate the SID.
             Command::EnrollControlClient => Response::error("The control request is malformed."),
@@ -80,23 +100,37 @@ impl Control {
                 executors => Response::Ok { executors },
             },
             Command::Start { executor_id } => match supervisor.start(&executor_id) {
-                Ok(_) => Response::Ok { executors: supervisor.statuses() },
+                Ok(_) => Response::Ok {
+                    executors: supervisor.statuses(),
+                },
                 Err(reason) => Response::error(reason),
             },
             Command::Stop { executor_id } => match supervisor.stop(&executor_id) {
-                Ok(_) => Response::Ok { executors: supervisor.statuses() },
+                Ok(_) => Response::Ok {
+                    executors: supervisor.statuses(),
+                },
                 Err(reason) => Response::error(reason),
             },
             Command::Remove { executor_id } => match supervisor.remove(&executor_id, client_sid) {
                 Ok(signed_off) => Response::Removed { signed_off },
                 Err(reason) => Response::error(reason),
             },
-            Command::Configure { executor_id, operation_keys } => match supervisor.configure(&executor_id, &operation_keys) {
-                Ok(_) => Response::Ok { executors: supervisor.statuses() },
+            Command::Configure {
+                executor_id,
+                operation_keys,
+            } => match supervisor.configure(&executor_id, &operation_keys) {
+                Ok(_) => Response::Ok {
+                    executors: supervisor.statuses(),
+                },
                 Err(reason) => Response::error(reason),
             },
-            Command::ConfigureInput { executor_id, configuration_input } => match supervisor.configure_input(&executor_id, configuration_input) {
-                Ok(_) => Response::Ok { executors: supervisor.statuses() },
+            Command::ConfigureInput {
+                executor_id,
+                configuration_input,
+            } => match supervisor.configure_input(&executor_id, configuration_input) {
+                Ok(_) => Response::Ok {
+                    executors: supervisor.statuses(),
+                },
                 Err(reason) => Response::error(reason),
             },
             Command::Describe { executor_id } => match supervisor.describe(&executor_id) {
@@ -105,8 +139,13 @@ impl Control {
             },
             Command::Pair(pair) => {
                 let helper: PathBuf = supervisor.runtime().native_helper.clone();
-                match supervisor.pair(&pair, client_sid, move |path| secure_directory(&helper, path)) {
-                    Ok((executor_id, fingerprint)) => Response::PairOk { executor_id, fingerprint },
+                match supervisor.pair(&pair, client_sid, move |path| {
+                    secure_directory(&helper, path)
+                }) {
+                    Ok((executor_id, fingerprint)) => Response::PairOk {
+                        executor_id,
+                        fingerprint,
+                    },
                     Err(reason) => Response::error(reason),
                 }
             }
@@ -117,7 +156,11 @@ impl Control {
 #[cfg(test)]
 mod tests {
     use super::Control;
-    use crate::{manifest::VerifiedRuntime, protocol::{Command, Response}, supervisor::Supervisor};
+    use crate::{
+        manifest::VerifiedRuntime,
+        protocol::{Command, Response},
+        supervisor::Supervisor,
+    };
 
     /// A runtime that names files which do not exist. Every test below refuses
     /// before anything would be executed, which is the point being asserted.
@@ -137,7 +180,9 @@ mod tests {
         let directory = tempfile::tempdir().expect("a temporary directory");
         assert_eq!(
             control(directory.path()).handle(Command::Status, None),
-            Response::Ok { executors: Vec::new() },
+            Response::Ok {
+                executors: Vec::new()
+            },
         );
     }
 
@@ -148,7 +193,9 @@ mod tests {
         let directory = tempfile::tempdir().expect("a temporary directory");
         assert_eq!(
             control(directory.path()).handle(
-                Command::Start { executor_id: "00000000-0000-4000-8000-000000000001".to_owned() },
+                Command::Start {
+                    executor_id: "00000000-0000-4000-8000-000000000001".to_owned()
+                },
                 None,
             ),
             Response::error("This executor has not been paired on this computer."),
@@ -162,7 +209,9 @@ mod tests {
         let directory = tempfile::tempdir().expect("a temporary directory");
         assert_eq!(
             control(directory.path()).handle(
-                Command::Remove { executor_id: "00000000-0000-4000-8000-000000000001".to_owned() },
+                Command::Remove {
+                    executor_id: "00000000-0000-4000-8000-000000000001".to_owned()
+                },
                 None,
             ),
             Response::error("This executor has not been paired on this computer."),
@@ -175,10 +224,14 @@ mod tests {
         let directory = tempfile::tempdir().expect("a temporary directory");
         assert_eq!(
             control(directory.path()).handle(
-                Command::Stop { executor_id: "00000000-0000-4000-8000-000000000001".to_owned() },
+                Command::Stop {
+                    executor_id: "00000000-0000-4000-8000-000000000001".to_owned()
+                },
                 None,
             ),
-            Response::Ok { executors: Vec::new() },
+            Response::Ok {
+                executors: Vec::new()
+            },
         );
     }
 
@@ -193,10 +246,18 @@ mod tests {
             Command::Status,
             Command::PairingStatus { executor_id: None },
             Command::PairingCancel,
-            Command::PairingConfirm { claim_digest: format!("sha256:{}", "0".repeat(64)) },
-            Command::Start { executor_id: "00000000-0000-4000-8000-000000000001".to_owned() },
-            Command::Stop { executor_id: "00000000-0000-4000-8000-000000000001".to_owned() },
-            Command::Remove { executor_id: "00000000-0000-4000-8000-000000000001".to_owned() },
+            Command::PairingConfirm {
+                claim_digest: format!("sha256:{}", "0".repeat(64)),
+            },
+            Command::Start {
+                executor_id: "00000000-0000-4000-8000-000000000001".to_owned(),
+            },
+            Command::Stop {
+                executor_id: "00000000-0000-4000-8000-000000000001".to_owned(),
+            },
+            Command::Remove {
+                executor_id: "00000000-0000-4000-8000-000000000001".to_owned(),
+            },
         ] {
             assert_eq!(control.handle(command, None), Response::error(refusal));
         }

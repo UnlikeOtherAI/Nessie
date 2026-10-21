@@ -351,7 +351,7 @@ export const assertDashboardAudienceForChannel = async (
       return (value.scopeType === 'organization' && value.scopeId === context.actor.organizationId)
         || (value.scopeType === 'channel' && value.scopeId === input.channelId)
         || (value.scopeType === 'team' && value.scopeId === context.membership.selectedTeamId
-          && (input.allowOwnerPersonalDm === true || (channel
+          && (input.allowOwnerPersonalDm === true || (channel?.projectId
             && await context.membership.isProjectInSelectedTeam(channel.projectId))))
         || (value.scopeType === 'project' && typeof value.scopeId === 'string'
           && (value.scopeId === channel?.projectId || await publicProjectInSelectedTeam(context, value.scopeId)))

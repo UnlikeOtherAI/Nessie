@@ -45,11 +45,11 @@ export const activateTeamContent = (identity: TeamContentIdentity): void => {
   if (key !== current.key) replaceContext(key)
 }
 /** Fence synchronously, before awaiting query cancellation or publishing the replacement session. */
-export const retireTeamContent = (): void => { if (current.key !== null) replaceContext(null) }
+export const retireTeamContent = (): void => { replaceContext(null) }
 
 export const scopedContentStorageKey = (
   key: string,
-  context: TeamContentContext = current,
+  context: Pick<TeamContentContext, 'key'> = current,
 ): string | null => context.key ? `nessie.content.v1:${encodeURIComponent(context.key)}:${key}` : null
 
 export const assertCurrentTeamContent = (context: TeamContentContext): void => {
@@ -71,3 +71,11 @@ export const runInTeamContent = async <T>(
     throw error
   }
 }
+
+/** Private reads require admission even when a disabled query is manually retried. */
+export const runInAdmittedTeamContent = <T>(
+  context: TeamContentContext,
+  operation: () => Promise<T>,
+): Promise<T> => context.key === null
+  ? Promise.reject(new DOMException('No team content is admitted.', 'AbortError'))
+  : runInTeamContent(context, operation)

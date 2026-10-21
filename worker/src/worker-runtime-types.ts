@@ -21,6 +21,7 @@ export type WorkerConfig = ReturnType<typeof loadConfig>
 type RunDependencies = Parameters<typeof executeRunJob>[0]
 
 export type WorkerCoreSubscriptionDeps = {
+  clientsIdentityOperation?: RunDependencies['clientsIdentityOperation']
   abortSignal: AbortSignal
   cloudBrowser: CloudBrowserDeps
   config: WorkerConfig
@@ -48,7 +49,7 @@ export type WorkerCoreSubscriptionDeps = {
 
 export type WorkerIntegrationSubscriptionDeps = Pick<
   WorkerCoreSubscriptionDeps,
-  'abortSignal' | 'config' | 'encryptionKeyRing' | 'fileService' | 'prisma' | 'realtimeTransport' | 'runnerLabelPrefix' | 'subscribe'
+  'abortSignal' | 'config' | 'encryptionKeyRing' | 'fileService' | 'modelClient' | 'ledgerIdentity' | 'pool' | 'prisma' | 'realtimeTransport' | 'runnerLabelPrefix' | 'subscribe'
 >
 
 export type WorkerSweepDeps = Pick<

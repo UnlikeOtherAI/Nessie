@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react'
+import { useMemo, useState, type ReactNode } from 'react'
 
 import { Icon } from '../../primitives/icons'
 import { listShape, type SidebarMenuListShape, useSidebarMenu } from './context'
@@ -12,6 +12,7 @@ import {
 } from './model'
 import { SidebarMenuCollapse } from './SidebarMenuCollapse'
 import { SidebarMenuRowShell } from './SidebarMenuRow'
+import { SidebarMenuReorder, SidebarMenuSortableRow } from './SidebarMenuReorder'
 
 const domId = (menuId: string, id: string): string =>
   `sidebar-menu-${menuId}-${id.replace(/[^a-zA-Z0-9_-]/gu, '-')}`
@@ -53,16 +54,27 @@ type ChildrenViewProps = {
  * them.
  */
 export const SidebarMenuChildrenView = ({ id, level, sectioned, state }: ChildrenViewProps) => {
+  // The reorder child's layout effect runs before this enclosing div's ref is
+  // attached. Publish the committed node so its registration runs with a root.
+  const [element, setElement] = useState<HTMLDivElement | null>(null)
+  const root = useMemo(() => ({ current: element }), [element])
+  const { menuLabel } = useSidebarMenu()
   if (state.status === 'loading') {
+    const items = state.items ?? []
+    const shape = listShape(items, { level, sectioned })
     return (
       <div className="sidebar-menu-list" data-level={level} id={id}>
+        {items.map((item) => <Item item={item} key={item.id} shape={shape} />)}
         <Note level={level} role="status" tone="quiet">{state.label}</Note>
       </div>
     )
   }
   if (state.status === 'error') {
+    const items = state.items ?? []
+    const shape = listShape(items, { level, sectioned })
     return (
       <div className="sidebar-menu-list" data-level={level} id={id}>
+        {items.map((item) => <Item item={item} key={item.id} shape={shape} />)}
         <Note level={level} role="alert" tone="error">
           <span className="min-w-0 flex-1">{state.message}</span>
           <button className="sidebar-menu-retry" onClick={state.onRetry} type="button">
@@ -75,15 +87,30 @@ export const SidebarMenuChildrenView = ({ id, level, sectioned, state }: Childre
 
   const shape = listShape(state.items, { level, sectioned })
   const more = state.more
+  const reorder = state.reorder
+  const rows = state.items.map((item) => item.kind === 'row' && reorder?.ids.includes(item.id) ? (
+    <SidebarMenuSortableRow key={item.id} reorder={reorder} row={item}>
+      {(dragHandle) => <Row dragHandle={dragHandle} row={item} shape={shape} />}
+    </SidebarMenuSortableRow>
+  ) : <Item item={item} key={item.id} shape={shape} />)
   return (
     <div
+      aria-label={reorder ? menuLabel : undefined}
       className="sidebar-menu-list"
       data-leading={shape.leading ? 'true' : undefined}
       data-level={level}
       data-slot={shape.slot ? 'true' : undefined}
       id={id}
+      ref={setElement}
     >
-      {state.items.map((item) => <Item item={item} key={item.id} shape={shape} />)}
+      {reorder ? (
+        <SidebarMenuReorder
+          labels={new Map(state.items.filter((item) => item.kind === 'row').map((row) => [row.id, row.label]))}
+          reorder={reorder}
+          root={root}
+          disabledIds={state.items.filter((item) => item.kind === 'row' && item.disabled).map((row) => row.id)}
+        >{rows}</SidebarMenuReorder>
+      ) : rows}
       {more ? (
         <div
           className="sidebar-menu-row"
@@ -142,13 +169,17 @@ const rowIsExpanded = (
   return isExpanded(row.expansion.id ?? row.id, row.expansion.startsExpanded ?? false)
 }
 
-const Row = ({ row, shape }: { row: SidebarMenuRow; shape: SidebarMenuListShape }) => {
+const Row = ({ dragHandle, row, shape }: {
+  dragHandle?: ReactNode; row: SidebarMenuRow; shape: SidebarMenuListShape
+}) => {
   const { expansion, menuId } = useSidebarMenu()
   const expanded = rowIsExpanded(row, expansion.isExpanded)
   const childrenId = row.childrenDomId ?? domId(menuId, `${row.id}-children`)
   return (
     <div className="sidebar-menu-node">
-      <SidebarMenuRowShell childrenId={childrenId} expanded={expanded} row={row} shape={shape} />
+      <SidebarMenuRowShell
+        childrenId={childrenId} dragHandle={dragHandle} expanded={expanded} row={row} shape={shape}
+      />
       {row.children ? (
         <SidebarMenuCollapse open={expanded}>
           {expanded ? (

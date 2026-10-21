@@ -3,10 +3,11 @@ import { randomUUID } from 'node:crypto'
 import test from 'node:test'
 
 import { PrismaClient } from '@prisma/client'
-import { CONVERSATION_TITLE_TOPIC, type AuthorizedActionContext } from '@nessie/schemas'
+import { AgentConversationSummarySchema, CONVERSATION_TITLE_TOPIC, type AuthorizedActionContext } from '@nessie/schemas'
 import {
   DEFAULT_CONVERSATION_TITLE,
   listAgentConversationsForUser,
+  listAgentConversationSummariesForUser,
   loadConversationForUser,
   renameThreadForUser,
   replaceInterimConversationTitle,
@@ -393,6 +394,13 @@ runDatabaseTest('the list is scoped to the room, and ordered by activity', async
     })
     assert.ok(forB)
     assert.deepEqual(forB.data.map((row) => row.title), ['public'])
+    for (const [userId, full] of [[s.userA, forA], [s.userB, forB]] as const) {
+      const summary = await listAgentConversationSummariesForUser(prisma, {
+        agentId: s.agentId, organizationId: s.organizationId, teamId: s.teamId, userId,
+      })
+      assert.deepEqual(summary?.data, full.data.map((row) => AgentConversationSummarySchema.parse(row)),
+        'summary preserves the real room audience, activity ordering and unread data')
+    }
 
     // The same refusal from the read behind the card.
     assert.equal(
@@ -410,6 +418,42 @@ runDatabaseTest('the list is scoped to the room, and ordered by activity', async
       threadId: started.thread.id,
       userId: s.userA,
     }))
+  })
+})
+
+runDatabaseTest('large history summary keeps cursor continuity and measures the existing broad selection', async (t) => {
+  await withSeed(async (prisma, s) => {
+    const threads = Array.from({ length: 990 }, (_, index) => ({
+      id: randomUUID(), channelId: s.privateChannelId, agentId: s.agentId,
+      startedByUserId: s.userA, title: `History ${index}`, createdAt: new Date(1_750_000_000_000 + index * 1000),
+    }))
+    await prisma.thread.createMany({ data: threads })
+    await prisma.message.createMany({ data: threads.map((row) => ({
+      id: randomUUID(), threadId: row.id, role: 'user' as const, userId: s.userA,
+      content: 'A synthetic history entry', createdAt: row.createdAt,
+    })) })
+    const input = { agentId: s.agentId, organizationId: s.organizationId,
+      teamId: s.teamId, userId: s.userA, channelId: s.privateChannelId, limit: 15 }
+    const elapsed = { full: [] as number[], summary: [] as number[] }
+    for (let sample = 0; sample < 5; sample += 1) {
+      const began = performance.now()
+      const full = await listAgentConversationsForUser(prisma, input)
+      elapsed.full.push(performance.now() - began)
+      const summaryBegan = performance.now()
+      const summary = await listAgentConversationSummariesForUser(prisma, input)
+      elapsed.summary.push(performance.now() - summaryBegan)
+      assert.ok(full && summary)
+      assert.deepEqual(summary.data, full.data.map((row) => AgentConversationSummarySchema.parse(row)))
+      assert.equal(summary.data[0]?.title, 'History 989')
+      const next = await listAgentConversationSummariesForUser(prisma, {
+        ...input, cursor: summary.meta.nextCursor ?? undefined,
+      })
+      assert.equal(next?.data[0]?.title, 'History 974')
+      assert.equal(new Set([...summary.data, ...(next?.data ?? [])].map((row) => row.id)).size, 30)
+    }
+    t.diagnostic(JSON.stringify({ fixture: '990 active threads, one message each, local no-IdP',
+      host: process.env.COMPUTERNAME ?? process.platform, samples: elapsed,
+      limits: 'Current rich reader versus summary on one host; no claim about production UOA latency.' }))
   })
 })
 

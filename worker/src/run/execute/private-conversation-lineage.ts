@@ -15,6 +15,18 @@ const ChannelDecisionLineageSchema = z.object({
   disclosureSources: z.array(PrivateConversationSourceSchema),
 })
 
+const FundingNoticeMetadataSchema = z.object({
+  postedByRunId: z.string().uuid(),
+  runRestart: z.object({ restartable: z.literal(true), runId: z.string().uuid() }).strict(),
+})
+
+/** Funding admission writes this fixed remedy before any prompt is consumed. */
+const isFundingAdmissionNotice = (message: RawHumanMessage): boolean => {
+  if (message.role !== 'assistant' || !message.agentId || originalHumanAuthorId(message)) return false
+  const metadata = FundingNoticeMetadataSchema.safeParse(message.metadata)
+  return metadata.success && metadata.data.postedByRunId === metadata.data.runRestart.runId
+}
+
 export type PrivateConversationLineage = {
   basisScopes: readonly BasisScope[]
   disclosureSources: readonly {
@@ -47,7 +59,7 @@ export const conversationTurnLineage = (
     const authorUserId = originalHumanAuthorId(message)
     if (authorUserId) {
       disclosureSources.push({ sourceAuthorUserId: authorUserId, sourceChannelId: channel.id })
-    } else if (message.disclosureSources.length === 0) {
+    } else if (message.disclosureSources.length === 0 && !isFundingAdmissionNotice(message)) {
       disclosureSources.push({ sourceAuthorUserId: null, sourceChannelId: channel.id })
     }
   }

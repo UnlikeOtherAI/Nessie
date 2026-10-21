@@ -26,6 +26,17 @@ pub fn secure_directory(path: &str) -> Result<(), NativeError> {
     imp::secure_directory(path)
 }
 
+pub fn verify_service_context() -> Result<(), NativeError> {
+    #[cfg(windows)]
+    {
+        nessie_windows_provenance::require_release_signature(option_env!("NESSIE_DESKTOP_WINDOWS_SIGNER_EKU"))
+            .map_err(|_| NativeError::new("EXECUTOR_SERVICE_PUBLISHER_REJECTED"))?;
+        imp::verify_service_context()
+    }
+    #[cfg(not(windows))]
+    { Err(NativeError::new(UNSUPPORTED)) }
+}
+
 /// Establish the standalone service state root with the service virtual
 /// account as owner. Windows Installer executes this as SYSTEM before the
 /// service starts, so using the current token here would permanently lock the

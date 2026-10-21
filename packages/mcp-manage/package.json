@@ -10,13 +10,21 @@
     }
   },
   "scripts": {
+    "test:app-recovery-delivery": "node --test --test-concurrency=1 --import tsx test/probe-selected-team.test.ts test/mcp-instances.test.ts",
+    "test:registry-descriptor": "node --test --test-concurrency=1 --import tsx test/mcp-registry-descriptor.test.ts test/app-agent-access-explicit-grant.test.ts",
+    "test:identity-readers-delivery": "node --test --test-concurrency=1 --import tsx test/auth-apply.test.ts test/instance-secret.test.ts test/instance-selected-team.test.ts test/app-connect.test.ts test/app-connection-recovery.test.ts test/mcp-credential-boundary.test.ts test/mcp-tool-access.test.ts",
+    "test:owned-catalog": "node --test --test-concurrency=1 --import tsx test/owned-catalog.test.ts test/owned-catalog-postgres.test.ts test/library.test.ts test/app-card-state.test.ts test/app-connect.test.ts",
     "build": "node --max-old-space-size=5120 ../../node_modules/typescript/bin/tsc -p tsconfig.build.json",
     "lint": "eslint src test --max-warnings 0",
+    "test:clients-ownership": "node --test --test-concurrency=1 --import tsx test/app-agent-access-explicit-grant.test.ts",
+    "test:app-curation": "node --test --test-concurrency=1 --import tsx test/app-curation-snapshot.test.ts test/app-curation-capture.test.ts test/app-curation-template-refresh.test.ts test/registry-import.test.ts test/app-capabilities.test.ts test/app-capability-health.test.ts",
     "test:finance-core": "node --test --test-concurrency=1 --import tsx test/mcp-oauth.test.ts test/mcp-oauth-dynamic.test.ts test/oauth-client-resolution.test.ts test/app-card-state.test.ts",
     "test": "node --test --test-concurrency=4 --import tsx test/**/*.test.ts",
+    "test:newsletter": "node --test --import tsx test/deepcrm-subject-call.test.ts",
     "typecheck": "node --max-old-space-size=5120 ../../node_modules/typescript/bin/tsc --noEmit -p tsconfig.json"
   },
   "dependencies": {
+    "@nessie/db": "workspace:*",
     "@nessie/mcp-client": "workspace:*",
     "@nessie/team-admin": "workspace:*",
     "@nessie/runtime": "workspace:*",

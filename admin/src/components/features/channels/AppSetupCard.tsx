@@ -1,3 +1,4 @@
+import { useTranscriptRowRetention } from '../../primitives/transcript-row-state'
 import { AppSetupCardSchema, isAppConnectionFailureCode, type AppSetupCardPresenter } from '@nessie/schemas'
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
@@ -136,6 +137,7 @@ export const AppSetupCardView = ({
 }) => {
   const { t } = useTranslation('channels')
   const [secret, setSecret] = useState('')
+  useTranscriptRowRetention(Boolean(secret) || Boolean(actionPending))
   if (!requestId) return null
   if (unavailable) {
     return (

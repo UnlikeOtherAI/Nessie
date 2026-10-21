@@ -7,12 +7,9 @@
   "linkOptional": "Odkaz (volitelný)",
   "linkHelp": "Použijte cestu Nessie, například /projects, nebo externí adresu. Otevře se klepnutím na celý pruh.",
   "showEveryone": "Zobrazit pruh všem",
-  "saving": "Ukládání…",
-  "saveStrip": "Uložit pruh",
-  "stripSaved": "Pruh je uložen pro tuto instalaci.",
   "stripSaveFailed": "Pruh se nepodařilo uložit.",
   "imageTooLarge": "Vyberte obrázek menší než 5 MB.",
-  "imageHelp": "Nebo nahrajte PNG, JPEG, WebP či GIF do 5 MB. Při uložení nahradí soubor adresu obrázku.",
+  "imageHelp": "Nebo nahrajte PNG, JPEG, WebP či GIF do 5 MB. Soubor nahradí adresu obrázku.",
   "editArticle": "Upravit článek",
   "newArticle": "Nový článek",
   "header": "Nadpis",
@@ -26,7 +23,6 @@
   "published": "Zveřejnit všem",
   "draft": "Koncept",
   "delete": "Smazat",
-  "saveArticle": "Uložit článek",
   "articleSaved": "Článek byl zveřejněn.",
   "draftSaved": "Koncept byl uložen.",
   "articleSaveFailed": "Článek se nepodařilo uložit.",
@@ -56,5 +52,9 @@
   "newsTitle": "Novinky",
   "notificationFallback": "Novinky otevřete z nabídky účtu.",
   "advanced": "Pokročilé",
-  "pageRange": "{{start}}–{{end}} z {{count}}"
+  "pageRange": "{{start}}–{{end}} z {{count}}",
+  "createArticle": "Vytvořit článek",
+  "creating": "Vytváření…",
+  "close": "Zavřít",
+  "stripTextRequired": "Pruh potřebuje text."
 }

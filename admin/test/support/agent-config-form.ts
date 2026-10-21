@@ -42,23 +42,39 @@ export const designerState = (overrides: Partial<AgentFormState> = {}): AgentFor
   ...overrides,
 })
 
+const fieldEdits = {
+  commitName: noop,
+  commitRole: noop,
+  commitText: noop,
+  contextStrategy: noop,
+  effort: noop,
+  model: noop,
+  name: noop,
+  role: noop,
+  speakingStyle: noop,
+  systemPrompt: noop,
+  voiceName: noop,
+}
+
 export const fakeAgentConfigForm = (
   overrides: { isEdit?: boolean; state?: Partial<AgentFormState> } = {},
 ): AgentConfigForm => ({
   actions: designerActions,
+  assistantActions: designerActions,
   avatarAttachmentId: undefined,
   blocker: null,
-  canSave: false,
-  isDirty: false,
+  create: async () => null,
+  edit: fieldEdits,
+  isCreating: false,
   isEdit: overrides.isEdit ?? true,
-  isSaving: false,
   modelOnly: false,
   modelOptions: [],
   modelOptionsError: undefined,
   modelsLoading: false,
   onModelSelect: noop,
-  save: async () => null,
+  proposal: { apply: noop, discard: noop, fields: [] },
   saveError: null,
+  saveStatus: { error: null, onRetry: noop, state: 'idle' },
   selectedModel: null,
   setAvatarAttachmentId: noop,
   state: designerState(overrides.state),

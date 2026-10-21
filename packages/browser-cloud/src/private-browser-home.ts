@@ -80,7 +80,7 @@ export const isPrivateBrowserHome = async (
   // A system home is this person's in the team its channel root is in.
   const home = parseSystemHomeKey(channel.dmKey)
   if (!home || home.organizationId !== input.organizationId || home.userId !== input.userId
-    || home.teamId !== channel.project.teamId) return false
+    || home.teamId !== channel.project?.teamId) return false
   if (identity.agentKind === 'personal_assistant') {
     return channel.systemChannelType === 'personal_assistant' && home.kind === 'personal_assistant'
   }

@@ -1,0 +1,38 @@
+{
+  "baseline": "17a89afadf6cbdd16ec669b307ffb4879c1b4bb5",
+  "productionUnchanged": "878e8dedafaa747978f3fdd5abaa70a2adb72029",
+  "command": "pnpm exec turbo run test:documents-menu-loading test:live-entitlements test:identity-ci-correction --filter=@nessie/admin --filter=@nessie/runtime --concurrency=1",
+  "passed": 37,
+  "failed": 0,
+  "cancelled": 0,
+  "skipped": 0,
+  "tasks": 12,
+  "cached": 9,
+  "elapsed": "15.5s",
+  "actualIsolatedDatabaseUrlExported": true,
+  "databaseCoverageClaimed": false,
+  "inputs": {
+    "admin/test/knowledge-finder-tree.test.ts": "ed7704309f1cce73966a98f5e2c00102ebfd5d9310de405e6484c03f6d4758b9",
+    "admin/test/live-entitlements.test.ts": "d8308f653a02839059f6cbbf0318eb905a7a4568e3ff1ac901c761c9c5ca5a15",
+    "packages/runtime/test/uoa-org-me-readers.test.ts": "2c7ce201477e2de2da5eda227a42bfb3caa0e31399480d946507cf9b7fdfebf6",
+    "admin/package.json": "da4b44bd9fcce82b62176a686085a9a649c11b825e192ed8822d7d9801132c24"
+  },
+  "artifacts": {
+    "attempt-1.log": {
+      "sha256": "dfd1589f6866ec1941f1fa317fb1222bc4dc78057dcb803301fb79db8c1b5550",
+      "bytes": 15668
+    },
+    "attempt-2.log": {
+      "sha256": "ea55a20e1b0569e80df8cfa0cc03ced49fa4df9f4f27b3333216ab004b8ae670",
+      "bytes": 15828
+    },
+    "ci-17a-failure-excerpts.log": {
+      "sha256": "e4d86577534d2027721dc562d6061fd9b0713827f22b7f8edc7059718cdf9197",
+      "bytes": 15688
+    },
+    "focused-final.log": {
+      "sha256": "b0fa55121ecdb74a760cd0188f6e5e44708d25703e53f7f1dbb35b9dd5362c75",
+      "bytes": 13051
+    }
+  }
+}

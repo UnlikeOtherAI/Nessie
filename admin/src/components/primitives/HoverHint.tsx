@@ -68,12 +68,16 @@ export const HoverHint = ({
       // by arriving rather than by pressing a button whose only effect is this
       // panel. The version this was extracted from closed on blur but never
       // opened on focus, which left the mark silent to that reader.
-      onFocus={() => setOpen(true)}
+      onFocus={(event) => {
+        // Pointer focus precedes click. Opening here would make a first touch
+        // immediately close the explanation when the click toggles it.
+        if (event.currentTarget.matches(':focus-visible')) setOpen(true)
+      }}
       onKeyDown={(event) => {
         if (event.key === 'Escape') setOpen(false)
       }}
-      onMouseEnter={() => setOpen(true)}
-      onMouseLeave={() => setOpen(false)}
+      onPointerEnter={(event) => { if (event.pointerType === 'mouse') setOpen(true) }}
+      onPointerLeave={(event) => { if (event.pointerType === 'mouse') setOpen(false) }}
       type="button"
     >
       {children}

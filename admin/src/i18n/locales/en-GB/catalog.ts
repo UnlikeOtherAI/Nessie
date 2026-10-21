@@ -2,6 +2,8 @@ import platformSkills from './platformSkills.json'
 import toolFeedback from './toolFeedback.json'
 import kelpie from './kelpie.json'
 import sms from './sms.json'
+import websiteChat from './websiteChat.json'
+import siteAgents from './siteAgents.json'
 import type { TranslationNamespace } from '../../namespaces'
 import hubspotSync from './hubspotSync.json'
 import accountMenu from './accountMenu.json'
@@ -27,6 +29,7 @@ import opsBudget from './opsBudget.json'
 import operations from './operations.json'
 import billing from './billing.json'
 import triggers from './triggers.json'
+import emailTriggerReplies from './emailTriggerReplies.json'
 import mailConnections from './mailConnections.json'
 import comms from './comms.json'
 import workflows from './workflows.json'
@@ -40,6 +43,8 @@ import workflowTools from './workflowTools.json'
 import settingsConnections from './settingsConnections.json'
 import commsCrm from './commsCrm.json'
 import commsSavedReplies from './commsSavedReplies.json'
+import commsNewsletter from './commsNewsletter.json'
+import contactForms from './contactForms.json'
 import modelTiers from './modelTiers.json'
 import agentSetup from './agentSetup.json'
 import agentStore from './agentStore.json'
@@ -75,6 +80,7 @@ export default {
   operations,
   billing,
   triggers,
+  emailTriggerReplies,
   mailConnections,
   comms,
   workflows,
@@ -88,6 +94,8 @@ export default {
   settingsConnections,
   commsCrm,
   commsSavedReplies,
+  commsNewsletter,
+  contactForms,
   modelTiers,
   agentSetup,
   agentStore,
@@ -100,4 +108,6 @@ export default {
   sms,
   toolFeedback,
   platformSkills,
+  websiteChat,
+  siteAgents,
 } satisfies Record<TranslationNamespace, unknown>

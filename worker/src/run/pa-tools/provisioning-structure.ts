@@ -10,6 +10,7 @@ import { recordChannelDirectoryRead, recordVisibleAgentRead } from './message-se
 import { resolveOperatorAwareMember } from './project-operator.js'
 import { PROJECT_OPERATOR_TOOL_RUNNERS } from './project-operator-tools.js'
 import { runProjectCreateTool, runProjectListTool, runTeamCreateTool } from './team-structure.js'
+import { runProjectDeleteTool } from './project-delete.js'
 import { recordProjectRead } from './ticket-context.js'
 import { withBoardTypes } from './ticket-hierarchy-lines.js'
 import {
@@ -123,7 +124,7 @@ const spaceLines = async (
     // Listing a space names it without reading it, as kb_list's catalogue
     // does; a folder's title is read out of its tree, and stamps like one.
     if (folders.length > 0) recordKnowledgeSpaceRead(context, [space])
-    for (const folder of folders) recordPageVersionRead(context, folder)
+    for (const folder of folders) await recordPageVersionRead(context, folder)
     return `- ${space.name} (spaceId=${space.id}, visibility=${space.visibility}) | top-level folders: `
       + (folders.length > 0
         ? folders.map((folder) => `${folder.title} (pageId=${folder.id})`).join(', ')
@@ -183,6 +184,7 @@ type ProjectStructureToolRunner = (
  */
 export const PROJECT_STRUCTURE_TOOL_RUNNERS: Readonly<Record<string, ProjectStructureToolRunner>> = {
   project_create: runProjectCreateTool,
+  project_delete: runProjectDeleteTool,
   project_list: runProjectListTool,
   project_structure_read: runProjectStructureReadTool,
   team_create: runTeamCreateTool,

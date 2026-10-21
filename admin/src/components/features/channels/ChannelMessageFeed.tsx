@@ -37,9 +37,12 @@ import {
 } from './personal-assistant-presence'
 import { useResolveReactorName } from './useResolveReactorName'
 import { useCollapsedFeedDates } from './useCollapsedFeedDates'
-import { useWatchedArrivals } from './useWatchedArrivals'
+
 import { FeedConversationContext } from './feed-conversation'
 import { buildFeedMessageRefs, FeedMessageRefsContext } from './feed-message-refs'
+import { useFeedDateFocus } from './useFeedDateFocus'
+import { FeedDateDivider } from './FeedDateDivider'
+import { VirtualTranscript } from '../../primitives/VirtualTranscript'
 import { Skeleton } from '../../primitives/Skeleton'
 import { QueryState } from '../../shared/QueryState'
 import { TicketWorkEventRow, ticketWorkEventOf } from '../ticket-work/TicketWorkEventRow'
@@ -68,6 +71,10 @@ const DeletedBubble = () => {
 }
 
 interface ChannelMessageFeedProps {
+  follow?: boolean
+  bounded?: boolean
+  initialPosition?: 'start' | 'end' | 'preserve'
+  scopeKey?: string
   /** A projected exchange can be copied, but has no message mutations. */
   readOnly?: boolean
   authorIdentities?: ReadonlyMap<string, AgentAvatarSource>
@@ -158,6 +165,10 @@ interface ChannelMessageFeedProps {
 }
 
 export const ChannelMessageFeed = ({
+  follow = true,
+  bounded = false,
+  initialPosition,
+  scopeKey,
   readOnly = false,
   revealMessageId,
   authorIdentities,
@@ -288,7 +299,6 @@ export const ChannelMessageFeed = ({
         token={token}
         variant="compact"
         onOpen={openThoughtProcess}
-        onReply={steering?.onReply ? () => steering.onReply?.(entry) : undefined}
       />
     )
   }
@@ -301,11 +311,14 @@ export const ChannelMessageFeed = ({
     meUserId,
     personalAssistantPresenceByIdentity,
   })
+  const conversationScope = scopeKey ?? `${channelId}:${threadId}:${thinkingSurface}`
+  const { dateFocusRef, focusedDateKey, onDateFocusCapture } = useFeedDateFocus(conversationScope)
   const { collapsedDateKeys, toggleDateKey, visibleFeedItems } = useCollapsedFeedDates(feedItems, revealMessageId)
-  const watchedArrival = useWatchedArrivals(feedItems, !historyStatus?.initialQuery?.isLoading, threadId)
+  const firstDate = visibleFeedItems[0]?.kind === 'date' ? visibleFeedItems[0] : null
+  const transcriptItems = firstDate ? visibleFeedItems.slice(1) : visibleFeedItems
   // Index of the last actual message; a deleted message only leaves a tombstone
   // bubble when something follows it (otherwise it just disappears).
-  const lastMessageIndex = visibleFeedItems.reduce(
+  const lastMessageIndex = transcriptItems.reduce(
     (acc, entry, index) => (entry.kind === 'message' ? index : acc),
     -1,
   )
@@ -313,7 +326,7 @@ export const ChannelMessageFeed = ({
   return (
     <FeedConversationContext.Provider value={conversation}>
       <FeedMessageRefsContext.Provider value={messageRefs}>
-        <div className="admin-chat-feed" data-message-feed>
+        <div ref={dateFocusRef} className="admin-chat-feed" data-message-feed onFocusCapture={onDateFocusCapture}>
           {historyStatus?.isLoadingOlder ? (
             <div
               aria-live="polite"
@@ -356,34 +369,16 @@ export const ChannelMessageFeed = ({
             )
           ) : null}
 
-          {visibleFeedItems.map((item, index) => {
-            if (item.kind === 'date') {
-              const collapsed = collapsedDateKeys.has(item.key)
-              return (
-                <div key={`date:${item.key}`} className="admin-date-sep">
-                  <button
-                    aria-expanded={!collapsed}
-                    className="admin-date-pill admin-date-pill-button"
-                    onClick={() => toggleDateKey(item.key)}
-                    type="button"
-                  >
-                    {item.label}
-                    <svg
-                      className={[
-                        'h-3 w-3 flex-shrink-0 transition-transform',
-                        collapsed ? '-rotate-90' : '',
-                      ].join(' ')}
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="2.5"
-                      viewBox="0 0 24 24"
-                    >
-                      <path d="M19 9l-7 7-7-7" strokeLinecap="round" strokeLinejoin="round" />
-                    </svg>
-                  </button>
-                </div>
-              )
-            }
+          {firstDate ? <FeedDateDivider key={firstDate.key} item={firstDate}
+            collapsed={collapsedDateKeys.has(firstDate.key)}
+            onToggle={toggleDateKey} /> : null}
+          <VirtualTranscript bounded={bounded} items={transcriptItems} follow={follow}
+            initialPosition={initialPosition} scopeKey={conversationScope}
+            itemKey={(item) => item.kind === 'date' ? `date:${item.key}` : item.message.id}
+            retainKeys={[editingMessageId, activeActionMessageId, revealMessageId, focusedDateKey]}
+            renderItem={(item, index) => {
+            if (item.kind === 'date') return <FeedDateDivider item={item}
+              collapsed={collapsedDateKeys.has(item.key)} onToggle={toggleDateKey} />
 
             if (item.message.deletedAt) {
               return index < lastMessageIndex ? <DeletedBubble key={item.message.id} /> : null
@@ -424,10 +419,9 @@ export const ChannelMessageFeed = ({
                   meUserId={meUserId}
                   message={item.message}
                   steeringNote={steering?.subLine?.messageId === item.message.id ? steering.subLine.text : undefined}
-                  // Long text folds unless the viewer watched it arrive and
-                  // nothing has been written after it yet.
-                  folded={!watchedArrival(item.message.id) || index < lastMessageIndex
-                    || optimisticMessages.length > 0}
+                  // The newest message never folds; an older one folds unless
+                  // it was drawn whole (`CollapsibleMessageText`).
+                  folded={index < lastMessageIndex}
                   personalAssistantPresence={personalAssistantPresence}
                   renderContent={renderContent}
                   resolveReactorName={resolveReactorName}
@@ -451,8 +445,7 @@ export const ChannelMessageFeed = ({
                 {anchoredThinking.map((entry) => renderThinkingBubble(entry))}
               </Fragment>
             )
-          })}
-
+          }} footer={<>
           {optimisticMessages.map((entry) => (
             <OptimisticMessageRow
               entry={entry}
@@ -469,26 +462,21 @@ export const ChannelMessageFeed = ({
           <ChannelLiveStreamTail
             isDedicatedAgentConversation={isDedicatedAgentConversation}
             onOpenThoughtProcess={openThoughtProcess}
-            onReply={steering?.onReply}
             pendingMessages={pendingMessages}
             renderContent={renderContent}
             resolveAgentIdentity={resolveAgentIdentity}
             thinkingSurface={thinkingSurface}
             token={token}
           />
-          {/*
-            The ambient line, last so it sits directly under the newest row. It is
-            anonymous by design — no avatar, no agent name — because no run exists
-            yet and the engagement decision may still decline.
-          */}
+          {/* No run exists yet; the anonymous line carries no agent identity. */}
           {showLivenessHint ? <AgentLivenessHint /> : null}
 
           {documentChips}
-
+          <div className="h-3" />
+          </>} />
           {attachmentViewer}
           {documentDialog}
           {thoughtProcessDialog}
-          <div className="h-3" />
         </div>
       </FeedMessageRefsContext.Provider>
     </FeedConversationContext.Provider>

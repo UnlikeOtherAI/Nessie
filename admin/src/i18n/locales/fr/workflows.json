@@ -23,14 +23,12 @@
   "loadingWorkflow": "Chargement du workflow",
   "staleWorkflow": "Une autre personne a enregistré ce workflow. Votre canevas est conservé.",
   "savedWorkflow": "Workflow enregistré",
-  "autoSave": "Enregistrement automatique",
   "testRun": "Test",
   "running": "En cours…",
   "starting": "Démarrage…",
   "takeTheirs": "Prendre leur version",
   "keepMine": "Garder la mienne",
   "saving": "Enregistrement…",
-  "save": "Enregistrer",
   "workflowDesignerAria": "Concepteur de workflow",
   "noFailedRuns": "Aucun échec — tout fonctionne.",
   "failedRunsError": "Impossible de charger les exécutions en échec.",
@@ -335,5 +333,7 @@
     "stopsOn": "S’arrête sur : {{outcomes}}",
     "bandUpTo": "jusqu’à {{value}}",
     "addStepAfterOutcome": "Ajouter une étape après « {{node}} » : {{outcome}}"
-  }
+  },
+  "createWorkflow": "Créer le workflow",
+  "creating": "Création…"
 }

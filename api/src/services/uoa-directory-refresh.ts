@@ -1,14 +1,14 @@
 import type { PrismaClient } from '@prisma/client'
 import type { UoaSessionIdentity } from '@nessie/schemas'
 import {
-  createUoaSubjectAssertion,
   loadUoaDelegatedIdentitySettings,
-  requestUoaOrganization,
+  readUoaOrgMe,
   UoaOrgRequestRejectedError,
   UoaOrgRequestUnavailableError,
   type PinnedFetch,
   type ResolveHost,
   type UoaDelegatedIdentitySettings,
+  type UoaOrgMeRequestScope,
 } from '@nessie/runtime'
 
 import { syncTeamInviteAlerts } from './team-invite-alerts.js'
@@ -64,6 +64,7 @@ export type UoaDirectoryRefreshDeps = {
   resolveHost?: ResolveHost
   /** Test seam / explicit injection; defaults to the process environment. */
   settings?: UoaDelegatedIdentitySettings | null
+  uoaReadScope?: UoaOrgMeRequestScope
 }
 
 export type UoaDirectoryRefreshInput = {
@@ -102,24 +103,14 @@ const readDirectoryFromUoa = async (
   deps: UoaDirectoryRefreshDeps,
 ): Promise<DirectoryReadResult> => {
   try {
-    const payload = await requestUoaOrganization(
+    const payload = await readUoaOrgMe(
       settings,
-      '/org/me',
-      { method: 'GET' },
+      identity,
       {
         ...(deps.fetchImpl ? { fetchImpl: deps.fetchImpl } : {}),
         ...(deps.resolveHost ? { resolveHost: deps.resolveHost } : {}),
-        subjectAssertion: createUoaSubjectAssertion(
-          settings,
-          {
-            organizationId: identity.organizationId,
-            subject: identity.subject,
-            teamId: identity.teamId,
-            tokenVersion: identity.tokenVersion,
-          },
-          `${settings.authBaseUrl}/org`,
-        ),
       },
+      deps.uoaReadScope,
     )
     const directory = parseUoaTeamDirectoryPayload(payload, settings.authBaseUrl)
     if (!directory) {

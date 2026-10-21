@@ -18,12 +18,15 @@ test('Sharing and settings targets the folder the Finder is standing in', () => 
   assert.doesNotMatch(dialog, /Project Documents|Space settings/)
 })
 
-test('space settings reset only when their actual initial values change', () => {
+test('space settings start from the space when opened, and save each change', () => {
   const settings = source('../src/components/features/knowledge/SpaceSettingsDialog.tsx')
 
   assert.match(settings, /const initialForm = useMemo/)
-  assert.match(settings, /\}, \[initialForm, open\]\)/)
-  assert.doesNotMatch(settings, /\}, \[open, space\]\)/)
+  // A refetch after a save never takes back what is being typed.
+  assert.match(settings, /\}, \[open, space\.id\]\)/)
+  assert.doesNotMatch(settings, /\}, \[open, space\]\)|\}, \[initialForm, open\]\)/)
+  assert.match(settings, /useAutosave<SpaceChange>/)
+  assert.doesNotMatch(settings, /type="submit"/)
 })
 
 test('a project root uses its project name throughout the document browser', () => {

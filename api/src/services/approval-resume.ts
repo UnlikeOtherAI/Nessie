@@ -4,6 +4,7 @@ import {
   APPROVAL_ACTIONS,
   ApprovalContextSchema,
   ApprovalResumeStateSchema,
+  CommsEndpointSchema,
   type ApprovalResumeState,
   type RunExecuteJobPayload,
   type UoaSessionIdentity,
@@ -205,6 +206,7 @@ const terminalNotice = (
   outcome: TerminalApprovalOutcome,
   reason?: 'team_off',
 ): string => {
+  if (approval.toolName === 'email_send') return 'The email review expired. No message was sent.'
   if (approval.action === APPROVAL_ACTIONS.deepCrmToolContinue) {
     const card = ApprovalContextSchema.safeParse(approval.context)
     const deepCrm = card.success ? card.data.deepCrm : undefined
@@ -260,48 +262,59 @@ export const terminalizeWaitingApprovalRunInTransaction = async (
     status: outcome,
   })
 
-  const content = terminalNotice({ ...approval, toolName: approval.toolName }, outcome, reason)
-  // Follower decision: nobody new. The notice answers a gate the run's own
-  // participants are already waiting on, and the server is not a participant
-  // — adding a follow here would put the agent's housekeeping in an inbox
-  // nobody asked for.
-  const noticeInput = {
-    agentId: run.agentId,
-    content,
-    followedByUserIds: [],
-    metadata: {
-      approvalGate: {
-        approvalId: approval.id,
-        runId: approval.runId,
-        status: outcome,
-        toolName: approval.toolName,
-      },
-    } as Prisma.InputJsonValue,
-    onBehalfOfUserId: run.principalUserId,
-    role: 'assistant' as const,
-    threadId: run.threadId,
-  }
-  const message = run.replyRootMessageId
-    ? (await createSystemAuthoredReply(tx, {
-      ...noticeInput,
-      authorId: run.agentId,
-      rootMessageId: run.replyRootMessageId,
-    })).message
-    : await createSystemAuthoredMessage(tx, noticeInput)
-  const basis = await tx.runBasisScope.findMany({
-    where: { runId: approval.runId },
-    select: { scopeId: true, scopeType: true },
-  })
-  if (basis.length > 0) {
-    await tx.messageBasisScope.createMany({
-      data: basis.map((scope) => ({
-        messageId: message.id,
-        organizationId: approval.organizationId,
-        scopeId: scope.scopeId,
-        scopeType: scope.scopeType,
-      })),
-      skipDuplicates: true,
+  // Cancel closes the existing frozen mail card; it does not add an acknowledgement.
+  const context = ApprovalContextSchema.safeParse(approval.context)
+  const endpoint = CommsEndpointSchema.shape.id.safeParse(context.success ? context.data['commsEndpointId'] : null)
+  const mail = ['email_send', 'gmail_draft_send', 'mailbox_send'].includes(approval.toolName)
+    || (approval.toolName === 'clients_reply' && endpoint.success && await tx.commsEndpoint.count({
+      where: { id: endpoint.data, organizationId: approval.organizationId, provider: 'email' } }) > 0)
+  if (!mail || outcome !== 'rejected') {
+    const content = terminalNotice({ ...approval, toolName: approval.toolName }, outcome, reason)
+    // Follower decision: nobody new. The notice answers a gate the run's own
+    // participants are already waiting on, and the server is not a participant
+    // — adding a follow here would put the agent's housekeeping in an inbox
+    // nobody asked for.
+    const noticeInput = {
+      agentId: run.agentId,
+      content,
+      followedByUserIds: [],
+      metadata: {
+        approvalGate: {
+          approvalId: approval.id,
+          runId: approval.runId,
+          status: outcome,
+          toolName: approval.toolName,
+          ...(approval.toolName === 'email_send' ? { notice: {
+            version: 1, key: 'email_review_closed', partial: false, outcome,
+          } } : {}),
+        },
+      } as Prisma.InputJsonValue,
+      onBehalfOfUserId: run.principalUserId,
+      role: 'assistant' as const,
+      threadId: run.threadId,
+    }
+    const message = run.replyRootMessageId
+      ? (await createSystemAuthoredReply(tx, {
+        ...noticeInput,
+        authorId: run.agentId,
+        rootMessageId: run.replyRootMessageId,
+      })).message
+      : await createSystemAuthoredMessage(tx, noticeInput)
+    const basis = await tx.runBasisScope.findMany({
+      where: { runId: approval.runId },
+      select: { scopeId: true, scopeType: true },
     })
+    if (basis.length > 0) {
+      await tx.messageBasisScope.createMany({
+        data: basis.map((scope) => ({
+          messageId: message.id,
+          organizationId: approval.organizationId,
+          scopeId: scope.scopeId,
+          scopeType: scope.scopeType,
+        })),
+        skipDuplicates: true,
+      })
+    }
   }
   await tx.task.updateMany({ where: { runId: approval.runId }, data: { status: taskStatus } })
   const task = await tx.task.findFirst({ where: { runId: approval.runId }, select: { id: true } })

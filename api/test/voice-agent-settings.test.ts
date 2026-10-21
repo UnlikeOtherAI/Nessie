@@ -3,6 +3,7 @@ import test from 'node:test'
 import { NESSIE_CONCEPTS } from '@nessie/runtime'
 
 import {
+  AGENT_IDENTIFIER_PRESENTATION_INSTRUCTION,
   AGENT_SPEAKING_STYLE_PRESETS,
   buildSpeakingStyleBlock,
   DEFAULT_VOICE_NAME,
@@ -33,6 +34,7 @@ test('voice receives product concepts and its own direct access, with an explici
   assert.match(instruction, /computers use=no, manage=no; browsers=no; apps use=no, setup=no/)
   assert.match(instruction, /Use pa_send for work in your typed conversation/)
   assert.doesNotMatch(instruction, /That is the complete list/)
+  assert.equal(instruction.split(AGENT_IDENTIFIER_PRESENTATION_INSTRUCTION).length - 1, 1)
 })
 
 test('an agent with no voice falls back to the deployment default', () => {

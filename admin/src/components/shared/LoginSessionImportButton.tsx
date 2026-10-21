@@ -1,5 +1,6 @@
+import { useOpenRoute } from '../../navigation/useOpenRoute'
 import { useCallback, useRef, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+
 import { useTranslation } from 'react-i18next'
 import { parseSessionDebugImport, SessionDebugImportError } from '../../lib/session-debug-import'
 import { useAuthSession } from '../../providers/AuthSessionProvider'
@@ -18,7 +19,7 @@ export const LoginSessionImportButton = ({
   variant = 'floating',
 }: LoginSessionImportButtonProps) => {
   const { t } = useTranslation('common')
-  const navigate = useNavigate()
+  const navigate = useOpenRoute()
   const { redeemLoginCode } = useAuthSession()
   const [open, setOpen] = useState(false)
   const [rawDump, setRawDump] = useState('')

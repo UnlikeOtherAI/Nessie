@@ -1,3 +1,4 @@
+import { isProjectOwnedChannelRecord } from '@nessie/schemas'
 import type {
   ChannelDirectoryEntry,
   ProjectDirectoryEntry,
@@ -117,6 +118,7 @@ export const buildSearchResultItems = (
   const items: SearchResultItem[] = []
 
   for (const entry of results.channels) {
+    if (entry.access === 'full' && !isProjectOwnedChannelRecord(entry.channel)) continue
     const channel = channelParts(entry)
     items.push({
       // The Channels surface reads its entitled channel list. A protected
@@ -128,7 +130,7 @@ export const buildSearchResultItems = (
       secondary: excerpt(channel.description, query)
         ?? (entry.access === 'limited'
           ? `${channel.projectName} · ${searchText('protected', 'Protected')}`
-          : channel.projectName),
+          : channel.projectName ?? undefined),
       section: 'Channels',
       subject: { kind: 'channel', visibility: channel.visibility },
     })

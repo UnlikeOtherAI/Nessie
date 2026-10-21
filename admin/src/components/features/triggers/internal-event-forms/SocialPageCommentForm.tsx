@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next'
-import { SocialCommentModeSchema, type SocialCommentMode } from '@nessie/schemas'
+import { SocialCommentProviderSchema, SocialCommentModeSchema, type SocialCommentMode } from '@nessie/schemas'
 
 import { useCommsEndpoints } from '../../../../facades/comms/hooks'
 import { fieldLabelClass } from '../trigger-config'
@@ -26,7 +26,8 @@ const modeOf = (values: Record<string, unknown>): SocialCommentMode => {
 export const SocialPageCommentForm = ({ errors, onChange, values }: InternalEventFormProps) => {
   const { t } = useTranslation('triggers')
   const endpoints = useCommsEndpoints()
-  const channels = (endpoints.data?.endpoints ?? []).filter((endpoint) => endpoint.canManageAgents)
+  const channels = (endpoints.data?.endpoints ?? []).filter((endpoint) => endpoint.canManageAgents
+    && SocialCommentProviderSchema.safeParse(endpoint.provider).success)
   const endpointId = typeof values['endpointId'] === 'string' ? values['endpointId'] : ''
   const mode = modeOf(values)
   // The mode is always posted: what the person sees chosen is what the trigger holds.

@@ -29,7 +29,7 @@ const AUTH_SECRET = 'revocation-cache-test-secret'
 const USER_ID = randomUUID()
 const SESSION_ID = randomUUID()
 
-const bearerFor = (sessionId: string): string => issueSessionToken({
+const bearerFor = async (sessionId: string): Promise<string> => (await issueSessionToken({
   org: randomUUID(),
   proj: randomUUID(),
   providerId: 'uoa',
@@ -38,7 +38,7 @@ const bearerFor = (sessionId: string): string => issueSessionToken({
   sub: USER_ID,
   team: randomUUID(),
   tv: 1,
-}, AUTH_SECRET, 3600, sessionId).token
+}, AUTH_SECRET, 3600, sessionId)).token
 
 /**
  * The shared `auth_sessions` table both replicas read. `revokedAt` starts null
@@ -100,7 +100,7 @@ test('logout drops the revoked sid from the handling replica and every listening
   const response = await app.inject({
     method: 'DELETE',
     url: '/api/auth/session',
-    headers: { authorization: `Bearer ${bearerFor(SESSION_ID)}` },
+    headers: { authorization: `Bearer ${(await bearerFor(SESSION_ID))}` },
   })
   assert.equal(response.statusCode, 204)
 
@@ -201,7 +201,7 @@ test('a broadcast failure never fails the logout', async () => {
   const response = await app.inject({
     method: 'DELETE',
     url: '/api/auth/session',
-    headers: { authorization: `Bearer ${bearerFor(SESSION_ID)}` },
+    headers: { authorization: `Bearer ${(await bearerFor(SESSION_ID))}` },
   })
 
   // The session is durably revoked either way; the notification only removes

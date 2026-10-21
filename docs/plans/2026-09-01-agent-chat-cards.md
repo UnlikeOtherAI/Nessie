@@ -17,7 +17,7 @@ card's agent. Phase 4 items remain deliberately unbuilt.
 (superseded; its "a model-invoked gate fails open" lesson still applies),
 [2026-08-11-disclosure-boundaries-build.md](2026-08-11-disclosure-boundaries-build.md)
 (why the card message goes through the one write chokepoint),
-[2026-08-07-images-in-agent-context.md](2026-08-07-images-in-agent-context.md)
+[2026-08-07-images-in-agent-context.md](../done/2026-08-07-images-in-agent-context.md)
 (the "beside content" note that carries card state into the model's context).
 
 ## The idea in one paragraph

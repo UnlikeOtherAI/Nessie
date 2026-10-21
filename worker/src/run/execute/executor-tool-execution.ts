@@ -44,7 +44,8 @@ export const createExecutorToolExecution = (
 ): Promise<AgenticToolResult> => collectToolOriginalOutputs(async () => {
   signal?.throwIfAborted()
   if (toolset.codingSessions && isCodingSessionToolName(toolName)) {
-    return toolset.codingSessions.execute(toolName, args, toolCallId, hooks)
+    const callSignal = signal && hooks.signal ? AbortSignal.any([signal, hooks.signal]) : signal ?? hooks.signal
+    return toolset.codingSessions.execute(toolName, args, toolCallId, { ...hooks, signal: callSignal })
   }
   const result = await toolset.dispatch(toolName, args, toolCallId, { signal, expiresBy })
   const common = toolName.endsWith(EXECUTOR_BROWSER_CONTROL_TOOL_NAME) ? commonBrowserRequest(args) : null

@@ -1,5 +1,5 @@
 import { useCallback, useMemo } from 'react'
-import type { NavigateFunction } from 'react-router-dom'
+import type { NavigateOptions, To } from 'react-router-dom'
 
 import type { AgentRecord, ChannelRecord } from '../../../../lib/api-client'
 import {
@@ -19,7 +19,7 @@ type ChannelChatToolsInput = {
   conversationAgent: AgentRecord | null
   conversationThreadAgent: AgentRecord | null
   inConversation: boolean
-  navigate: NavigateFunction
+  navigate: (to: To, options?: NavigateOptions) => void | Promise<void>
   onRouteBack: () => void
   phoneLayout: boolean
   /** The open DM is the viewer's conversation with themselves (`isSelfConversation`). */

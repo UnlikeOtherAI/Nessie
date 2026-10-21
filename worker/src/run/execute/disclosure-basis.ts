@@ -44,9 +44,11 @@ export const PrivateConversationSourceSchema = z.object({
  * the sink has already seen) correct without per-turn provenance.
  */
 export type AdmittedSourceVersion = {
+  /** Exact reviewed document-body grant; current publication/authority must still hold at external send. */
+  disclosureGrantId?: string
   sharedIntoChannelId?: string
   sharedByUserId?: string
-  kind: 'knowledge_version' | 'message' | 'platform_skill_version'
+  kind: 'knowledge_version' | 'message' | 'platform_skill_version' | 'email_message'
   id: string
   version: string
   hash: string
@@ -64,6 +66,10 @@ export type ConsumedSourceSink = {
   privateConversationSources: () => PrivateConversationSource[]
   /** Records one human turn from a non-public conversation. */
   addPrivateConversationSource: (source: PrivateConversationSource) => void
+  /** A chosen read of the asker's own orphan memory; retained lineage never becomes room access. */
+  addOwnedOrphanMemorySource: (source: PrivateConversationSource, userId: string) => void
+  /** Channel scopes attributable solely to a trusted owned-orphan memory chosen in this live turn. */
+  ownedRequestedMemoryScopes: () => BasisScope[]
   /**
    * Records a local program's output under the scope of the conversation
    * local apps were launched in (`executor-host-output.ts`). The scope enters
@@ -155,6 +161,8 @@ export const createConsumedSourceSink = (): ConsumedSourceSink => {
   // Scopes some read other than a room-shared turn brought in, and who shared
   // each scope a room-shared turn brought in.
   const direct = new Set<string>()
+  const ordinaryReads = new Set<string>()
+  const ownedMemoryReads = new Map<string, string>()
   const roomShared = new Map<string, Set<string>>()
   // Everything recorded before the asker's turn opened, and what came after.
   let asker: RequestedReadAsker | null = null
@@ -163,11 +171,13 @@ export const createConsumedSourceSink = (): ConsumedSourceSink => {
 
   // `chosen`: a read the run made itself, which counts as the asker's request
   // once their turn is open; assembled context never does.
-  const record = (scope: BasisScope, sharedBy: string | null, chosen: boolean): void => {
+  const record = (scope: BasisScope, sharedBy: string | null, chosen: boolean, ownedMemoryUserId?: string): void => {
     if (!scope.scopeType || !scope.scopeId) {
       return
     }
     const key = scopeKey(scope)
+    if (ownedMemoryUserId) ownedMemoryReads.set(key, ownedMemoryUserId)
+    else ordinaryReads.add(key)
     if (!seen.has(key)) {
       seen.set(key, { scopeId: scope.scopeId, scopeType: scope.scopeType })
     }
@@ -181,9 +191,11 @@ export const createConsumedSourceSink = (): ConsumedSourceSink => {
     sharers.add(sharedBy)
     roomShared.set(key, sharers)
   }
-  const recordPrivateSource = (source: PrivateConversationSource, sharedBy: string | null, chosen: boolean): void => {
+  const recordPrivateSource = (
+    source: PrivateConversationSource, sharedBy: string | null, chosen: boolean, ownedMemoryUserId?: string,
+  ): void => {
     if (!source.sourceChannelId) return
-    record({ scopeId: source.sourceChannelId, scopeType: 'channel' }, sharedBy, chosen)
+    record({ scopeId: source.sourceChannelId, scopeType: 'channel' }, sharedBy, chosen, ownedMemoryUserId)
     const key = `${source.sourceChannelId}:${source.sourceAuthorUserId ?? 'unknown'}`
     if (!privateConversationSources.has(key)) {
       privateConversationSources.set(key, {
@@ -207,6 +219,14 @@ export const createConsumedSourceSink = (): ConsumedSourceSink => {
       size: () => seen.size,
       privateConversationSources: () => [...privateConversationSources.values()],
       addPrivateConversationSource: (source) => recordPrivateSource(source, null, chosen),
+      addOwnedOrphanMemorySource: (source, userId) => {
+        const own = chosen && asker?.userId === userId && source.sourceAuthorUserId === userId
+          && asker.scopeKeys.has(`user:${userId}`)
+        recordPrivateSource(source, null, chosen, own ? userId : undefined)
+      },
+      ownedRequestedMemoryScopes: () => [...ownedMemoryReads.entries()]
+        .filter(([key, userId]) => !ordinaryReads.has(key) && asker?.userId === userId)
+        .flatMap(([key]) => { const scope = seen.get(key); return scope ? [scope] : [] }),
       addHostOutputScope: (scope) => {
         if (!scope.scopeType || !scope.scopeId) return
         add(scope)

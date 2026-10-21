@@ -105,7 +105,9 @@ test('voice reload waits for a fresh handle, drains an update during rotation, a
         functionDeclarations: declarations() }
     },
     endSession: async () => undefined,
-    reportUsage: async () => undefined,
+    reportUsage: async (report: { sequence: number; complete: boolean }) => ({
+      acceptedSequence: report.sequence, duplicate: false, complete: report.complete,
+    }),
   }
   const call = createVoiceCall({ api: api as never, onState: () => undefined })
   try {
@@ -174,7 +176,9 @@ test('an older catalog reply arriving last cannot roll back the selected voice t
       functionDeclarations: [{ name: 'tool_catalog' }, { name: 'web_search' },
         { name: 'conversation_history' }] }),
     endSession: async () => undefined,
-    reportUsage: async () => undefined,
+    reportUsage: async (report: { sequence: number; complete: boolean }) => ({
+      acceptedSequence: report.sequence, duplicate: false, complete: report.complete,
+    }),
   }
   const call = createVoiceCall({ api: api as never, onState: () => undefined })
   try {

@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { KnowledgePageRecord } from '../../../facades/knowledge/hooks'
-import { useAuthedTextFromPath } from '../../../lib/uploads'
+import { useAuthedTextFromPath } from '../../../hooks/useAuthedFile'
 import { Dialog } from '../../shared/Dialog'
 import { prepareHtmlFile, type PreparedHtml } from './html-file-document'
 
@@ -96,7 +96,7 @@ export const HtmlFileViewer = ({
               <button className="admin-button admin-button-secondary admin-button-compact" onClick={() => frame.current?.contentDocument?.execCommand('bold')} type="button"><strong>B</strong></button>
               <button className="admin-button admin-button-secondary admin-button-compact" onClick={() => frame.current?.contentDocument?.execCommand('italic')} type="button"><em>I</em></button>
               <button className="admin-button admin-button-secondary admin-button-compact" disabled={saving} onClick={cancel} type="button">{t('cancel')}</button>
-              <button className="admin-button admin-button-primary admin-button-compact" disabled={saving} onClick={() => void save()} type="button">{saving ? t('saving') : t('saveNewVersion')}</button>
+              <button className="admin-button admin-button-primary admin-button-compact" disabled={saving} onClick={() => void save()} type="button">{saving ? t('saving') : t('saveVersion')}</button>
             </>
           ) : (
             <button className="admin-button admin-button-secondary admin-button-compact" onClick={enableEditing} type="button">{t('editHtml')}</button>

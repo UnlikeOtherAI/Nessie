@@ -4,7 +4,11 @@ Task Sets live at **Admin › Automations › Batch jobs** (`/admin/automations?
 file version has a **Process with task set** entry. The same set detail owns
 configuration, its paginated Items table, progress, processor availability,
 Pause/Resume/Cancel/Retry/Skip and the saved output link. Health alerts link
-back to this detail. A receiver is optional.
+back to this detail. A receiver is optional. An unfinished set's configuration
+and its items save as they change — a choice at once, typed words and the
+field mappings when typing rests — sending only what differs, and a set or
+item that does not validate is held with its rules on their fields; creating
+a set or adding an item keeps its button.
 
 ## Execution contract
 

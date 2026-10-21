@@ -39,6 +39,10 @@ is not deprecated, marks it approved and publishes an immutable
 draft before approval was retired publishes on its next save. Publication and
 edits share a database lock, and an unchanged snapshot reuses the latest
 revision, so concurrent saves publish one revision of the same configuration.
+The editor of an existing profile has no Save: it writes the whole profile as
+each field is left, the note once it rests, the model and the offer switch as
+they are chosen, so each committed change publishes; a new profile exists
+only once **Create profile** is pressed.
 
 Running jobs retain their resolved revision; new jobs use the current one.
 New jobs require an enabled, approved current profile. Explicit disablement or

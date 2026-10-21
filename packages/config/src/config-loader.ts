@@ -17,7 +17,9 @@ import { parseOriginAllowlist } from './origin-allowlist.js'
 
 export const ConfigEnvMap = {
   NESSIE_MODE: 'mode',
+  NESSIE_SITE_AGENT_PILOT_INSTALLATION_ID: 'integrations.siteAgentPilotInstallationId',
   NESSIE_DEEPCRM_MCP_URL: 'integrations.deepCrmMcpUrl',
+  NESSIE_OPENAI_APPS_CHALLENGE: 'integrations.openAiAppsChallenge',
   NESSIE_AUTH_AUTO_REDIRECT: 'auth.autoRedirectToSso',
   NESSIE_AUTH_SECRET: 'auth.secret',
   NESSIE_ENCRYPTION_ACTIVE_KEY_VERSION: 'encryption.activeKeyVersion',
@@ -114,6 +116,8 @@ export const ConfigEnvMap = {
   NESSIE_RATE_LIMIT_EXECUTOR_ATTACHMENT_IP_WINDOW_MS: 'api.rateLimit.executorAttachmentIp.windowMs',
   NESSIE_RATE_LIMIT_PUBLIC_ROUTE_IP_MAX: 'api.rateLimit.publicRouteIp.max',
   NESSIE_RATE_LIMIT_PUBLIC_ROUTE_IP_WINDOW_MS: 'api.rateLimit.publicRouteIp.windowMs',
+  NESSIE_RATE_LIMIT_AGENT_CLIENT_REGISTRATION_IP_MAX: 'api.rateLimit.agentClientRegistrationIp.max',
+  NESSIE_RATE_LIMIT_AGENT_CLIENT_REGISTRATION_IP_WINDOW_MS: 'api.rateLimit.agentClientRegistrationIp.windowMs',
   NESSIE_RATE_LIMIT_SUBSCRIPTION_DEVICE_IP_MAX: 'api.rateLimit.subscriptionDeviceIp.max',
   NESSIE_RATE_LIMIT_SUBSCRIPTION_DEVICE_IP_WINDOW_MS: 'api.rateLimit.subscriptionDeviceIp.windowMs',
   NESSIE_RATE_LIMIT_SUBSCRIPTION_DEVICE_ACCOUNT_MAX: 'api.rateLimit.subscriptionDeviceAccount.max',
@@ -122,6 +126,30 @@ export const ConfigEnvMap = {
   NESSIE_RATE_LIMIT_VOICE_TRANSCRIPTION_IP_WINDOW_MS: 'api.rateLimit.voiceTranscriptionIp.windowMs',
   NESSIE_RATE_LIMIT_VOICE_TRANSCRIPTION_ACCOUNT_MAX: 'api.rateLimit.voiceTranscriptionAccount.max',
   NESSIE_RATE_LIMIT_VOICE_TRANSCRIPTION_ACCOUNT_WINDOW_MS: 'api.rateLimit.voiceTranscriptionAccount.windowMs',
+  NESSIE_RATE_LIMIT_NEWSLETTER_SUBSCRIBE_IP_MAX: 'api.rateLimit.newsletterSubscribeIp.max',
+  NESSIE_RATE_LIMIT_NEWSLETTER_SUBSCRIBE_IP_WINDOW_MS: 'api.rateLimit.newsletterSubscribeIp.windowMs',
+  NESSIE_RATE_LIMIT_NEWSLETTER_SUBSCRIBE_FORM_MAX: 'api.rateLimit.newsletterSubscribeForm.max',
+  NESSIE_RATE_LIMIT_NEWSLETTER_SUBSCRIBE_FORM_WINDOW_MS: 'api.rateLimit.newsletterSubscribeForm.windowMs',
+  NESSIE_RATE_LIMIT_NEWSLETTER_SIGNUP_ADDRESS_MAX: 'api.rateLimit.newsletterSignupAddress.max',
+  NESSIE_RATE_LIMIT_NEWSLETTER_SIGNUP_ADDRESS_WINDOW_MS: 'api.rateLimit.newsletterSignupAddress.windowMs',
+  NESSIE_RATE_LIMIT_NEWSLETTER_SUBSCRIBE_PLAIN_IP_MAX: 'api.rateLimit.newsletterSubscribePlainIp.max',
+  NESSIE_RATE_LIMIT_NEWSLETTER_SUBSCRIBE_PLAIN_IP_WINDOW_MS: 'api.rateLimit.newsletterSubscribePlainIp.windowMs',
+  NESSIE_RATE_LIMIT_NEWSLETTER_SIGNUP_ADDRESS_DAY_MAX: 'api.rateLimit.newsletterSignupAddressDay.max',
+  NESSIE_RATE_LIMIT_NEWSLETTER_SIGNUP_ADDRESS_DAY_WINDOW_MS: 'api.rateLimit.newsletterSignupAddressDay.windowMs',
+  NESSIE_RATE_LIMIT_NEWSLETTER_CHALLENGE_IP_MAX: 'api.rateLimit.newsletterChallengeIp.max',
+  NESSIE_RATE_LIMIT_NEWSLETTER_CHALLENGE_IP_WINDOW_MS: 'api.rateLimit.newsletterChallengeIp.windowMs',
+  NESSIE_RATE_LIMIT_CONTACT_SUBMIT_IP_MAX: 'api.rateLimit.contactSubmitIp.max',
+  NESSIE_RATE_LIMIT_CONTACT_SUBMIT_IP_WINDOW_MS: 'api.rateLimit.contactSubmitIp.windowMs',
+  NESSIE_RATE_LIMIT_CONTACT_SUBMIT_PLAIN_IP_MAX: 'api.rateLimit.contactSubmitPlainIp.max',
+  NESSIE_RATE_LIMIT_CONTACT_SUBMIT_PLAIN_IP_WINDOW_MS: 'api.rateLimit.contactSubmitPlainIp.windowMs',
+  NESSIE_RATE_LIMIT_CONTACT_SUBMIT_FORM_MAX: 'api.rateLimit.contactSubmitForm.max',
+  NESSIE_RATE_LIMIT_CONTACT_SUBMIT_FORM_WINDOW_MS: 'api.rateLimit.contactSubmitForm.windowMs',
+  NESSIE_RATE_LIMIT_CONTACT_MARKETING_ADDRESS_MAX: 'api.rateLimit.contactMarketingAddress.max',
+  NESSIE_RATE_LIMIT_CONTACT_MARKETING_ADDRESS_WINDOW_MS: 'api.rateLimit.contactMarketingAddress.windowMs',
+  NESSIE_RATE_LIMIT_CONTACT_MARKETING_ADDRESS_DAY_MAX: 'api.rateLimit.contactMarketingAddressDay.max',
+  NESSIE_RATE_LIMIT_CONTACT_MARKETING_ADDRESS_DAY_WINDOW_MS: 'api.rateLimit.contactMarketingAddressDay.windowMs',
+  NESSIE_RATE_LIMIT_CONTACT_CHALLENGE_IP_MAX: 'api.rateLimit.contactChallengeIp.max',
+  NESSIE_RATE_LIMIT_CONTACT_CHALLENGE_IP_WINDOW_MS: 'api.rateLimit.contactChallengeIp.windowMs',
   NESSIE_API_PUBLIC_URL: 'api.publicUrl',
   NESSIE_GITHUB_TOKEN: 'github.token',
   NESSIE_GITHUB_OWNER: 'github.owner',
@@ -238,10 +266,23 @@ const DEFAULT_CONFIG: NessieConfig = {
       executorDaemonIp: { max: 60, windowMs: 10 * 60_000 },
       stepUpIp: { max: 10, windowMs: 10 * 60_000 },
       stepUpAccount: { max: 5, windowMs: 10 * 60_000 },
+      agentClientRegistrationIp: { max: 60, windowMs: 10 * 60_000 },
       subscriptionDeviceIp: { max: 240, windowMs: 10 * 60_000 },
       subscriptionDeviceAccount: { max: 120, windowMs: 10 * 60_000 },
       voiceTranscriptionIp: { max: 30, windowMs: 10 * 60_000 },
       voiceTranscriptionAccount: { max: 20, windowMs: 10 * 60_000 },
+      newsletterSubscribeIp: { max: 20, windowMs: 60_000 },
+      newsletterSubscribeForm: { max: 600, windowMs: 60 * 60_000 },
+      newsletterSignupAddress: { max: 1, windowMs: 5 * 60_000 },
+      newsletterSubscribePlainIp: { max: 5, windowMs: 60_000 },
+      newsletterSignupAddressDay: { max: 5, windowMs: 24 * 60 * 60_000 },
+      newsletterChallengeIp: { max: 60, windowMs: 60_000 },
+      contactSubmitIp: { max: 20, windowMs: 60_000 },
+      contactSubmitPlainIp: { max: 5, windowMs: 60_000 },
+      contactSubmitForm: { max: 600, windowMs: 60 * 60_000 },
+      contactMarketingAddress: { max: 1, windowMs: 5 * 60_000 },
+      contactMarketingAddressDay: { max: 5, windowMs: 24 * 60 * 60_000 },
+      contactChallengeIp: { max: 60, windowMs: 60_000 },
       ssoAuthorizeIp: { max: 20, windowMs: 10 * 60_000 },
       threadMessageIp: { max: 60, windowMs: 60_000 },
       mailboxDiscoverIp: { max: 30, windowMs: 60_000 },
@@ -258,6 +299,7 @@ const DEFAULT_CONFIG: NessieConfig = {
       publicRouteIp: { max: 1_200, windowMs: 60_000 },
     },
     landingOrigins: [],
+    mcpAliasOrigins: [],
   },
   github: {
     owner: 'UnlikeOtherAI',
@@ -484,6 +526,10 @@ export const loadConfig = (options: LoadConfigOptions = {}): NessieConfig => {
   // malformed entry refuses to start rather than silently never matching.
   if (env.NESSIE_LANDING_ORIGIN !== undefined) {
     setByPath(merged, 'api.landingOrigins', parseOriginAllowlist(env.NESSIE_LANDING_ORIGIN, 'NESSIE_LANDING_ORIGIN'))
+  }
+  if (env.NESSIE_MCP_ALIAS_ORIGINS !== undefined) {
+    setByPath(merged, 'api.mcpAliasOrigins',
+      parseOriginAllowlist(env.NESSIE_MCP_ALIAS_ORIGINS, 'NESSIE_MCP_ALIAS_ORIGINS'))
   }
 
   const config = NessieConfigSchema.parse(merged)

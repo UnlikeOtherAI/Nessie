@@ -96,7 +96,10 @@ const Fixture = () => {
         <VersionHistory canRestore onDownload={() => undefined} onRestore={() => {
           setNotice('Earlier guidance restored as a new version. Publish the skill when ready.')
           go({ history: null })
-        }} page={selected} versions={[selected.latestVersion!, version(selected.id,
+        }} page={selected} versions={[{ ...selected.latestVersion!,
+          sourceRef: selected.sourceRef, visibilityReason: selected.visibilityReason,
+          policyChainTrace: selected.policyChainTrace,
+        }, version(selected.id,
           selected.latestVersion?.body?.replace('before interacting', 'before clicking') ?? '', 1)]} />
       </Dialog>
     </KnowledgePane>

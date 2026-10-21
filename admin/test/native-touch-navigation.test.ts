@@ -109,7 +109,7 @@ test('avatar tiles are rounded squares and touch navigation uses sidebar-coloure
   const personRow = readSource('../src/layouts/admin-shell/channels-menu/rows.tsx')
   const avatar = readSource('../src/components/shared/UserAvatar.tsx')
   const agentAvatar = readSource('../src/components/shared/AgentAvatar.tsx')
-  const teamAvatar = readSource('../src/components/primitives/TeamAvatar.tsx')
+  const teamAvatar = readSource('../src/components/shared/TeamAvatar.tsx')
   const badge = readSource('../src/components/primitives/PresenceBadge.tsx')
 
   // Direct messages and Starred build a person's row through one function.

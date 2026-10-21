@@ -1,5 +1,4 @@
 import assert from 'node:assert/strict'
-import { teamId } from './seed.mjs'
 
 const ukBusiness = '5cc81f55-3405-45e7-8685-112fe460ffff'
 const czBusiness = '51116d69-9e0e-4605-8f3d-8f2cdd417736'
@@ -206,7 +205,8 @@ export const verifyWizardJourneys = async ({ page, control, open, shot, flowShot
   assert.ok(await page.getByRole('button', { name: 'Next', exact: true }).isDisabled())
   pass('A pending application resumes; unverified requirements and unavailable inventory cannot start one')
 
-  // Choose number: ticks only, the first number ticked for the person; names come on their own step after Next.
+  // Choose number: the first number ticked for the person, a name field beside each ticked number, and the priced
+  // button on the same step.
   await page.evaluate(() => Object.keys(localStorage).filter((key) => key.includes(':sms-purchase:'))
     .forEach((key) => localStorage.removeItem(key)))
   await open('/admin/phone-numbers/new', 'Add number')
@@ -216,20 +216,22 @@ export const verifyWizardJourneys = async ({ page, control, open, shot, flowShot
   const box = (number) => dialog.getByRole('checkbox', { name: number, exact: true })
   assert.equal(await box('+44 7700 900789').isChecked(), true)
   assert.equal(await box('+44 7700 900790').isChecked(), false)
-  assert.equal(await dialog.getByLabel(/^Number name/).count(), 0, 'No name field while choosing')
+  const nameOf = (number) => dialog.getByLabel(`Name for ${number} (optional)`, { exact: true })
+  await nameOf('+44 7700 900789').waitFor()
+  assert.equal(await nameOf('+44 7700 900790').count(), 0, 'Only a ticked number has a name field')
   assert.equal(await dialog.getByLabel('Description', { exact: true }).count(), 0)
   await dialog.getByText('SMS is charged per message.', { exact: true }).waitFor()
-  const showOther = dialog.getByRole('button', { name: 'Show other numbers', exact: true })
+  const showOther = dialog.getByRole('button', { name: 'Show different numbers', exact: true })
   const [listTop, buttonBox] = [await box('+44 7700 900789').boundingBox(), await showOther.boundingBox()]
-  assert.ok(buttonBox && listTop && buttonBox.y < listTop.y, 'Show other numbers sits above the list')
+  assert.ok(buttonBox && listTop && buttonBox.y < listTop.y, 'Show different numbers sits above the list')
   await flowShot('09-choose-number')
-  // Digits to include search the provider for a memorable number; one digit is not a search.
+  // Digits to include search the provider for a memorable number, and the button says so; one digit is not a search.
   const digits = dialog.getByLabel('Digits to include', { exact: true })
   await digits.fill('7a')
   assert.equal(await digits.inputValue(), '7', 'Digits only')
-  assert.ok(await showOther.isDisabled())
+  assert.ok(await dialog.getByRole('button', { name: 'Find numbers with 7', exact: true }).isDisabled())
   await digits.fill('790')
-  await showOther.click()
+  await dialog.getByRole('button', { name: 'Find numbers with 790', exact: true }).click()
   await box('+44 7700 900789').waitFor({ state: 'detached' })
   assert.equal(await box('+44 7700 900790').isChecked(), true, 'The first number found is ticked')
   await digits.fill('12345')
@@ -256,14 +258,14 @@ export const verifyWizardJourneys = async ({ page, control, open, shot, flowShot
   await page.reload()
   assert.equal(await box('+44 7700 900790').isChecked(), true)
   assert.equal(await box('+44 7700 900789').isChecked(), false)
-  await wizardMove('Next')
-  await dialog.getByRole('heading', { name: 'Name your numbers', exact: true }).waitFor()
-  const name = dialog.getByLabel('+44 7700 900790', { exact: true })
-  assert.equal(await name.getAttribute('placeholder'), '+44 7700 900790')
+  // Naming is optional and sits beside the ticked number; left empty, the number is its own name.
+  const name = nameOf('+44 7700 900790')
+  assert.equal(await name.getAttribute('placeholder'), 'Name (optional)')
   await name.fill('Partnerships')
   await page.reload()
-  assert.equal(await dialog.getByLabel('+44 7700 900790', { exact: true }).inputValue(), 'Partnerships')
-  const buy = dialog.getByRole('button', { name: 'Add 1 number · EUR 5.50/month', exact: true })
+  assert.equal(await nameOf('+44 7700 900790').inputValue(), 'Partnerships')
+  assert.equal(await dialog.getByRole('button', { name: 'Next', exact: true }).count(), 0, 'No naming step')
+  const buy = dialog.getByRole('button', { name: 'Add 1 number · €5.50/month', exact: true })
   await buy.waitFor()
   await flowShot('09b-name-numbers')
   // Somebody else takes the chosen number: the refusal names it at the top, in view and focused, with its code,
@@ -278,26 +280,20 @@ export const verifyWizardJourneys = async ({ page, control, open, shot, flowShot
   assert.ok(await refusal.evaluate((node) => { const box = node.getBoundingClientRect()
     return box.top >= 0 && box.bottom <= innerHeight }), 'The refusal is in view')
   await flowShot('09a-number-taken')
-  await wizardMove('Back')
   await box('+44 7700 900790').waitFor({ state: 'detached' })
   assert.equal(await box('+44 7700 900789').isChecked(), true)
-  await wizardMove('Next')
-  await dialog.getByLabel('+44 7700 900789', { exact: true }).fill('Partnerships')
+  await nameOf('+44 7700 900789').fill('Partnerships')
   await buy.click()
   await page.getByRole('heading', { name: 'Partnerships', exact: true }).waitFor()
-  // Several teams: the number asks which team first; messaging then sets itself up.
-  await page.getByRole('heading', { name: 'Which team will use this number?', exact: true }).waitFor()
-  await flowShot('10-which-team')
-  await page.getByLabel('Assigned team', { exact: true }).selectOption(teamId)
-  await page.getByRole('button', { name: 'Use this team', exact: true }).click()
-  await page.getByRole('heading', { name: 'Which team will use this number?', exact: true }).waitFor({ state: 'detached' })
-  await page.getByRole('button', { name: 'Set up messaging', exact: true }).waitFor({ state: 'detached' })
+  // The selected team is carried through acquisition; there is no second team question.
+  await page.getByRole('button', { name: 'Where should incoming texts go?', exact: true }).waitFor()
+  await page.getByRole('button', { name: 'Continue setup', exact: true }).waitFor({ state: 'detached' })
   await page.reload()
-  assert.equal(await page.getByLabel('Assigned team', { exact: true }).inputValue(), teamId)
-  assert.equal(await page.getByText('Responsible agent', { exact: true }).count(), 0)
+  assert.equal(await page.getByLabel('Assigned team', { exact: true }).count(), 0)
+  assert.equal(await page.getByRole('heading', { name: 'Which team will use this number?', exact: true }).count(), 0)
   const { calls } = await control({})
   assert.equal(calls.filter((call) => call.path.endsWith('/routing')).length, 1, 'Messaging set up once, by itself')
   await flowShot('11-number-ready')
-  pass('Numbers ticked then named, other numbers on request, priced button, a taken number named in place, team asked once, messaging set up automatically')
+  pass('Numbers ticked and named in place, different numbers on request, priced button on the same step, a taken number named in place, selected team reused, messaging set up automatically')
   return new URL(page.url()).pathname
 }

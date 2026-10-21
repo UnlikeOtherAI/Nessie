@@ -33,7 +33,10 @@ import { KELPIE_TOOL_DEFINITIONS } from './builtin-kelpie-tools.js'
 import { COMMS_TOOL_DEFINITIONS } from './builtin-comms-tools.js'
 import { CLIENTS_TOOL_DEFINITIONS } from './builtin-clients-tools.js'
 import { SOCIAL_TOOL_DEFINITIONS } from './builtin-social-tools.js'
+import { NEWSLETTER_TOOL_DEFINITIONS } from './builtin-newsletter-tools.js'
 import { EMAIL_ACCOUNT_TOOL_DEFINITIONS } from './builtin-email-account-tools.js'
+import { EMAIL_TRIGGER_REPLY_TOOL_DEFINITIONS } from './builtin-email-trigger-tools.js'
+import { EMAIL_TRIGGER_SETUP_TOOL_DEFINITIONS } from './builtin-email-trigger-setup-tools.js'
 import { EMAIL_TOOL_DEFINITIONS } from './builtin-email-tools.js'
 import { GOOGLE_TOOL_DEFINITIONS } from './builtin-google-tools.js'
 import { MAILBOX_TOOL_DEFINITIONS } from './builtin-mailbox-tools.js'
@@ -51,6 +54,7 @@ import { TODO_TOOL_DEFINITIONS } from './builtin-todo-tools.js'
 import { WEB_FETCH_TOOL_DEFINITION, WEB_SEARCH_TOOL_DEFINITION } from './builtin-web-tools.js'
 
 export { KB_DOCUMENT_COMPOSE_TOOL_ID, KB_DOCUMENT_EDIT_TOOL_ID } from './builtin-kb-tools.js'
+export { ALWAYS_AVAILABLE_SCHEDULING_TOOL_IDS } from './builtin-schedule-tools.js'
 import { SCHEDULE_TOOL_DEFINITIONS } from './builtin-schedule-tools.js'
 import {
   FILE_GLOB_TOOL_DEFINITION,
@@ -450,11 +454,14 @@ export const BUILTIN_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
   ...INTEGRATION_TOOL_DEFINITIONS,
   ...COMMS_TOOL_DEFINITIONS,
   ...EMAIL_ACCOUNT_TOOL_DEFINITIONS,
+  ...EMAIL_TRIGGER_REPLY_TOOL_DEFINITIONS,
+  ...EMAIL_TRIGGER_SETUP_TOOL_DEFINITIONS,
   ...EMAIL_TOOL_DEFINITIONS,
   ...GOOGLE_TOOL_DEFINITIONS,
   ...MAILBOX_TOOL_DEFINITIONS,
   ...CLIENTS_TOOL_DEFINITIONS,
   ...SOCIAL_TOOL_DEFINITIONS,
+  ...NEWSLETTER_TOOL_DEFINITIONS,
   MAIL_PRESENT_TOOL_DEFINITION,
   ...APP_SETUP_TOOL_DEFINITIONS,
   ...TODO_TOOL_DEFINITIONS,

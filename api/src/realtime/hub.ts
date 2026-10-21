@@ -7,7 +7,7 @@ import {
   type ThreadStreamEvent,
   type WsEventMessage,
 } from '@nessie/runtime'
-import type { DocumentSseEventName, SseEvent, WsScope } from '@nessie/schemas'
+import type { DocumentSseEventName, SseEvent, UoaSessionIdentity, WsScope } from '@nessie/schemas'
 import { createConnectionHydration } from './connection-hydration.js'
 import { createRealtimeDeliveryEntitlements } from './delivery-entitlements.js'
 import { canReadSpaceForDocumentLane } from './knowledge-page-entitlement.js'
@@ -147,6 +147,7 @@ export const createRealtimeHub = async (input: {
       response,
       scopes: request.scopes,
       teamId: request.teamId,
+      uoaIdentity: request.uoaIdentity,
       userId: request.userId,
     }
 
@@ -177,6 +178,8 @@ export const createRealtimeHub = async (input: {
         spaceId: string
         organizationId: string
         userId: string
+        teamId?: string
+        uoaIdentity?: UoaSessionIdentity
         clientId: string
       },
       response: ServerResponse,
@@ -191,6 +194,8 @@ export const createRealtimeHub = async (input: {
         spaceId: request.spaceId,
         organizationId: request.organizationId,
         userId: request.userId,
+        teamId: request.teamId,
+        uoaIdentity: request.uoaIdentity,
         clientId: request.clientId,
         response,
         saturated: false,
@@ -289,6 +294,7 @@ export const createRealtimeHub = async (input: {
         organizationId: string
         send: (message: WsEventMessage) => void
         teamId?: string
+        uoaIdentity?: UoaSessionIdentity
         userId: string
       },
     ): WsConnection => {
@@ -298,6 +304,7 @@ export const createRealtimeHub = async (input: {
         scopes: [],
         send: input.send,
         teamId: input.teamId,
+        uoaIdentity: input.uoaIdentity,
         userId: input.userId,
       }
       wsConnections.add(connection)

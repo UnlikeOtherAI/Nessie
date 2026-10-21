@@ -28,7 +28,7 @@ import { createWsNotificationDelivery } from '../src/realtime/notification-deliv
  *    envelope to a fan-out that has never heard of `kind: 'document'`.
  */
 
-type Recorder = DocumentSseConnection & { written: string[] }
+type Recorder = DocumentSseConnection & { written: string[]; ended: number }
 
 const recorder = (input: {
   pageId: string
@@ -36,30 +36,36 @@ const recorder = (input: {
   organizationId?: string
 }): Recorder => {
   const written: string[] = []
-  return {
+  const connection = {
     kind: 'document',
     pageId: input.pageId,
     spaceId: 'space',
     organizationId: input.organizationId ?? 'org',
     userId: input.userId ?? 'user',
+    teamId: 'team',
     clientId: randomUUID(),
     saturated: false,
     written,
+    ended: 0,
     response: {
       once: () => undefined,
+      end: () => { connection.ended += 1 },
       write: (chunk: string) => {
         written.push(chunk)
         return true
       },
     },
   } as Recorder
+  return connection
 }
 
 const documentNotification = (pageId: string, event: string, data: unknown) =>
   buildDocumentEnvelope({ pageId, organizationId: 'org', event, data })
 
 test('a document event reaches its own page and nobody else', async () => {
-  const lane = createDocumentLane({ canAccessKnowledgePage: async () => true })
+  const lane = createDocumentLane({
+    canAccessOrganizationEvent: async () => true, canAccessKnowledgePage: async () => true,
+  })
   const mine = recorder({ pageId: 'page-a' })
   const theirs = recorder({ pageId: 'page-b' })
   lane.documentConnections.add(mine)
@@ -78,6 +84,7 @@ test('a reader who lost the page stops receiving within the entitlement window',
   let allowed = true
   let clock = 0
   const lane = createDocumentLane({
+    canAccessOrganizationEvent: async () => true,
     canAccessKnowledgePage: async () => allowed,
     now: () => clock,
   })
@@ -102,6 +109,72 @@ test('a reader who lost the page stops receiving within the entitlement window',
   assert.equal(connection.written.length, 2, 'a revoked reader is cut off, not left running')
 })
 
+test('document delivery retains the original proof and retries authority after revocation or outage', async () => {
+  let clock = 0, allowed = true, unavailable = false, pageReads = 0, authorityReads = 0
+  const identity = { subject: 'original-subject', organizationId: 'original-org',
+    teamId: 'original-team', tokenVersion: 7 }
+  const lane = createDocumentLane({ now: () => clock,
+    canAccessOrganizationEvent: async (actor) => {
+      authorityReads += 1
+      assert.deepEqual(actor, { organizationId: 'org', userId: 'user', teamId: 'team', uoaIdentity: identity })
+      if (unavailable) throw new Error('Controlled authority outage')
+      return allowed
+    },
+    canAccessKnowledgePage: async (page) => {
+      pageReads += 1
+      assert.equal(page.uoaIdentity, identity)
+      assert.equal(page.teamId, 'team')
+      return true
+    },
+  })
+  const connection = recorder({ pageId: 'page-a' })
+  connection.uoaIdentity = identity
+  lane.documentConnections.add(connection)
+  const send = () => lane.deliverDocumentNotification(documentNotification('page-a', 'sheet.presence.request', {}))
+  await send()
+  assert.equal(connection.written.length, 1)
+  allowed = false; clock += 5_001
+  await send()
+  assert.equal(connection.written.length, 1)
+  assert.equal(connection.ended, 1, 'a revoked stream ends before another protected event can be disclosed')
+  assert.equal(pageReads, 1, 'revoked authority is refused before consulting a stale page grant')
+  unavailable = true; clock += 5_001
+  const outageConnection = recorder({ pageId: 'page-a' })
+  outageConnection.uoaIdentity = identity
+  lane.documentConnections.add(outageConnection)
+  await send(); await send()
+  assert.equal(authorityReads, 3, 'an outage closes the transport rather than dropping later events silently')
+  assert.equal(outageConnection.ended, 1)
+  assert.equal(connection.written.length, 1)
+  unavailable = false; allowed = true
+  const reconnected = recorder({ pageId: 'page-a' })
+  reconnected.uoaIdentity = identity
+  lane.documentConnections.add(reconnected)
+  await send()
+  assert.equal(reconnected.written.length, 1, 'a new connection performs its own fresh authority read')
+  assert.equal(connection.written.length, 1)
+  clock += 5_001
+  await send()
+  assert.equal(connection.written.length, 1, 'the retired connection never resumes with stale authority')
+  assert.equal(reconnected.written.length, 2)
+})
+
+test('a page grant cannot deliver without organization authority or a selected team', async () => {
+  for (const missing of ['authority', 'team'] as const) {
+    let pageReads = 0
+    const lane = createDocumentLane({
+      ...(missing === 'team' ? { canAccessOrganizationEvent: async () => true } : {}),
+      canAccessKnowledgePage: async () => { pageReads += 1; return true },
+    })
+    const connection = recorder({ pageId: 'page-a' })
+    if (missing === 'team') delete connection.teamId
+    lane.documentConnections.add(connection)
+    await lane.deliverDocumentNotification(documentNotification('page-a', 'sheet.presence.request', {}))
+    assert.equal(connection.written.length, 0)
+    assert.equal(pageReads, 0)
+  }
+})
+
 test('a hub with no entitlement predicate delivers nothing at all', async () => {
   // Fails closed. Unlike the ws lanes there is no declared-scope match to fall
   // back on, and a `pageId` is an opaque id rather than a grant.
@@ -115,7 +188,9 @@ test('a hub with no entitlement predicate delivers nothing at all', async () => 
 })
 
 test('a saturated socket drops rather than queues', async () => {
-  const lane = createDocumentLane({ canAccessKnowledgePage: async () => true })
+  const lane = createDocumentLane({
+    canAccessOrganizationEvent: async () => true, canAccessKnowledgePage: async () => true,
+  })
   const connection = recorder({ pageId: 'page-a' })
   connection.saturated = true
   lane.documentConnections.add(connection)
@@ -130,7 +205,9 @@ test('a saturated socket drops rather than queues', async () => {
 })
 
 test('a malformed document envelope from another replica is dropped, not thrown on', async () => {
-  const lane = createDocumentLane({ canAccessKnowledgePage: async () => true })
+  const lane = createDocumentLane({
+    canAccessOrganizationEvent: async () => true, canAccessKnowledgePage: async () => true,
+  })
   const connection = recorder({ pageId: 'page-a' })
   lane.documentConnections.add(connection)
 
@@ -236,7 +313,8 @@ test('a replica on the previous build reads the document envelope and stays up',
 
 test('this build`s own fan-out answers the document branch before the message guard', async () => {
   const delivery = createWsNotificationDelivery({
-    entitlements: { canAccessKnowledgePage: async () => true },
+    entitlements: { canAccessOrganizationEvent: async () => true,
+      canAccessDocumentOrganization: async () => true, canAccessKnowledgePage: async () => true },
   })
   const connection = recorder({ pageId: 'page-a' })
   delivery.documentConnections.add(connection as never)

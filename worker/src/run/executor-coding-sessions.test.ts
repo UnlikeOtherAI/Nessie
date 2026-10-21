@@ -59,6 +59,7 @@ type Sent = {
   parentToolCallId?: string
   providerToolCallId: string
   toolName: string
+  signal?: AbortSignal
 }
 
 const answer = (body: Record<string, unknown>, toolCallRecordId: string): ExecutorCommandOutcome => ({
@@ -112,6 +113,21 @@ test('a start is the bridge’s session_start: task becomes prompt, and the agen
   // A session's title is the first line of its task: the coding agent's banner, not a program's.
   assert.match(result.output, /Output from the coding agent you supervise\./)
   assert.doesNotMatch(result.output, /Output of the program/)
+})
+
+test('every coding-session command, including a wait read, receives the call abort signal', async () => {
+  const { sessions, sent } = harness(() => answer({
+    agent: 'claude', sessionId: SESSION, status: 'waiting_for_input', turn: 1,
+  }, 'row-1'))
+  const control = new AbortController()
+  await sessions.execute(CODING_SESSION_TOOL_NAMES.start, { root: 'nessie', task: 'Fix it.' }, 'start', {
+    signal: control.signal,
+  })
+  await sessions.execute(CODING_SESSION_TOOL_NAMES.wait, { sessionId: SESSION }, 'wait', {
+    signal: control.signal,
+  })
+  assert(sent.length >= 2)
+  for (const call of sent) assert.equal(call.signal, control.signal)
 })
 
 test('a blank path or title is left out of a start and a blank agent gets the default, rather than sent to be refused', async () => {

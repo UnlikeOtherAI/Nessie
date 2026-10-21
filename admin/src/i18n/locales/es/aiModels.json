@@ -188,8 +188,7 @@
     "offerOnlyOff": "Dejar que la gente elija cualquier modelo",
     "needsOne": "Elige un modelo para al menos una opción para mostrar solo estas.",
     "lock": "Todos los equipos usan estas opciones",
-    "lockDetail": "Si no, un propietario o un administrador puede darle a un equipo las suyas.",
-    "discard": "Descartar los cambios"
+    "lockDetail": "Si no, un propietario o un administrador puede darle a un equipo las suyas."
   },
   "profiles": {
     "title": "Perfiles de modelos",
@@ -233,7 +232,9 @@
       "offerDetail": "Desactivado: guardado, pero nadie puede elegirlo.",
       "offerOn": "Ofrecer este perfil",
       "offerOff": "Dejar de ofrecer este perfil",
-      "create": "Crear perfil"
+      "create": "Crear perfil",
+      "nameRequired": "Un perfil necesita un nombre.",
+      "creating": "Creando…"
     },
     "starters": {
       "discovery": "Exploración rápida",
@@ -247,7 +248,6 @@
       "review": "Revisión y verificación",
       "reviewGuidance": "Comprobar los resultados frente al encargo y las pruebas."
     },
-    "saved": "Perfil guardado.",
     "saveFailed": "No se pudo guardar el perfil.",
     "loading": "Cargando perfiles…",
     "loadFailed": "No se pudieron cargar los perfiles.",

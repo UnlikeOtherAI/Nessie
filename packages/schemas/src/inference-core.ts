@@ -1,4 +1,6 @@
 import { z } from 'zod'
+import { ExecutorInferenceSourceSchema } from './personal-inference-authority.js'
+import { ResponsesContinuationSchema } from './responses-continuation.js'
 
 import { AuthorizedActionContextSchema } from './access-context.js'
 import { InferenceCredentialBindingIdSchema, InferenceRoutingProfileIdSchema } from './ids.js'
@@ -100,6 +102,7 @@ export const ProviderMessageSchema = z.discriminatedUnion('role', [
     // (DeepSeek's tool rounds). Optional here so a checkpoint written before
     // the field existed still parses.
     reasoning: z.string().optional(),
+    responsesContinuation: ResponsesContinuationSchema.optional(),
     historicalContext: z.enum(['assistant', 'application_notice']).optional(),
   }),
   z.object({
@@ -177,6 +180,7 @@ export type ModelCapabilityUsageReporting = z.infer<
 >
 
 export const ModelCapabilitySnapshotSchema = z.object({
+  inferenceSource: ExecutorInferenceSourceSchema.optional(),
   provider: NonEmptyStringSchema,
   model: NonEmptyStringSchema,
   displayName: NonEmptyStringSchema.optional(),

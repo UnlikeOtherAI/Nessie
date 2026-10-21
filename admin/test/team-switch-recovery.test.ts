@@ -7,7 +7,7 @@ import {
   createSessionMutationCoordinator,
   type SessionPayload,
 } from '@nessie/client-core'
-import { recoverTeamSwitchFailure } from '../src/layouts/admin-shell/team-switch-recovery.js'
+import { recoverTeamSwitchFailure } from '../src/lib/team-switch-recovery.js'
 import type { Team } from '../src/lib/teams.js'
 import { createSessionQueryBoundary } from '../src/providers/auth-session-query-reset.js'
 

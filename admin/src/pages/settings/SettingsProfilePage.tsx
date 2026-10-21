@@ -1,4 +1,5 @@
-import { useNavigate } from 'react-router-dom'
+import { useOpenRoute } from '../../navigation/useOpenRoute'
+
 import { useTranslation } from 'react-i18next'
 import i18n from '../../i18n/i18n'
 import { useAuthProviders } from '../../facades/auth/hooks'
@@ -15,7 +16,7 @@ import { SettingsPanel } from '../../components/shared/SettingsPanel'
 
 // Friendly names for the authenticator a user signed in through. Keyed by the
 // provider *type* so the brand shows even when the configured label is a login
-// call-to-action ("Sign in with SSO") rather than the product name.
+// call-to-action ("Login / Register") rather than the product name.
 const PROVIDER_DISPLAY_KEYS: Record<string, string> = {
   uoa: 'profileProvider.unlikeOtherAuthenticator',
   oidc: 'profileProvider.openIdConnect',
@@ -28,7 +29,7 @@ const PROVIDER_DISPLAY_KEYS: Record<string, string> = {
 // device), beside the other sessions and the programs signed in as you.
 export const SettingsProfilePage = () => {
   const { t } = useTranslation('settings')
-  const navigate = useNavigate()
+  const navigate = useOpenRoute()
   const { me, logout } = useAuthSession()
   const statusesQuery = useStatuses()
   const organizationQuery = useCurrentOrganization()

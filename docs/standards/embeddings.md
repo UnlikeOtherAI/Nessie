@@ -30,3 +30,11 @@ Spec: [docs/deployment/inference-and-embeddings.md](../deployment/inference-and-
 Operational system-tool feedback uses the same model client and canonical width,
 with source/model/attempt fences, durable retries and bounded model-change
 recovery; see [system tool feedback](system-tool-feedback.md).
+
+Hosted email uses `email_message_chunks` at the same canonical width, model and
+source-generation fence. MailParser decoded new text is chunked by the shared
+knowledge tokenizer; the worker persists at most eight chunk vectors per lease.
+Spam projection deletion cascades to every chunk. Both the mailbox UI and
+`email_search` use the shared live-entitled hybrid retrieval service; a tool read
+stamps every returned conversation in its disclosure sink. See
+[mail processing](agent-email-processing.md).

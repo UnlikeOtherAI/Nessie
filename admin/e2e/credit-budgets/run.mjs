@@ -24,6 +24,14 @@ const list = { schema_version: 1, product: 'nessie', organization_id: ids.org,
 const capability = { canManageBilling: true, canReadStatement: true,
   scope: { organisationId: ids.org, teamId: ids.team, tokenVersion: 7, userId: ids.user } }
 
+/** Wait until the route has recorded `count` budget writes. */
+const expectWrites = async (writes, count) => {
+  for (let waited = 0; writes.length < count && waited < 10_000; waited += 50) {
+    await new Promise((settle) => { setTimeout(settle, 50) })
+  }
+  assert.equal(writes.length, count)
+}
+
 const server = await startAdmin({ reuseExisting: false })
 let browser
 try {
@@ -68,8 +76,11 @@ try {
       page.on('pageerror', (error) => errors.push(error.message))
       await page.goto(`${ADMIN_URL}/admin/usage`)
       await page.getByRole('heading', { name: 'Credit budgets' }).waitFor()
-      await page.getByText('1000.25 credits').waitFor()
+      // A budget's rule and cap are edited in its row and save as they change.
+      const cap = page.getByRole('textbox', { name: 'Credit limit for Selected team · Monthly' })
+      assert.equal(await cap.inputValue(), '1000.25')
       await page.getByText('624.625 remaining').waitFor()
+      assert.equal(await page.getByRole('button', { name: /^Save/u }).count(), 0)
       await page.getByRole('heading', { name: 'Storage quotas' }).waitFor()
       await page.getByText('Draft the customer reply').waitFor()
       assert.match(await page.getByRole('link', { name: 'Open conversation' }).getAttribute('href'),
@@ -90,15 +101,24 @@ try {
       await page.screenshot({ path: resolve(proofDir,
         `${viewport.name}-${palette}-storage.png`) })
       if (viewport.name === 'desktop' && palette === 'light') {
+        // Leaving the cap writes the whole budget over the version it was read at.
+        await cap.fill('1200')
+        await cap.press('Tab')
+        await expectWrites(writes, 1)
+        assert.equal(writes[0].scope_type, 'team')
+        assert.equal(writes[0].limit_credits, '1200')
+        assert.equal(writes[0].expected_version, 2)
+        await page.screenshot({ path: resolve(proofDir, `${viewport.name}-${palette}-edited.png`) })
+        // A new budget does not exist until Add budget.
         await page.getByLabel('Scope', { exact: true }).selectOption('project')
         await page.getByLabel('Project', { exact: true }).selectOption(ids.delivery)
-        await page.getByLabel('Credit limit').fill('700.5')
-        await page.getByRole('button', { name: 'Save budget' }).click()
-        assert.equal(writes.length, 1)
-        assert.equal(writes[0].scope_type, 'project')
-        assert.equal(writes[0].scope_id, ids.delivery)
-        assert.equal(writes[0].limit_credits, '700.5')
-        assert.equal(Object.hasOwn(writes[0], 'block_humans_when_over'), false)
+        await page.getByLabel('Credit limit', { exact: true }).fill('700.5')
+        await page.getByRole('button', { name: 'Add budget' }).click()
+        await expectWrites(writes, 2)
+        assert.equal(writes[1].scope_type, 'project')
+        assert.equal(writes[1].scope_id, ids.delivery)
+        assert.equal(writes[1].limit_credits, '700.5')
+        assert.equal(Object.hasOwn(writes[1], 'block_humans_when_over'), false)
       }
       await context.close()
     }

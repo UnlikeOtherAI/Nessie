@@ -130,7 +130,19 @@
     "closeNamedPreview": "Zavřít náhled souboru {{name}}",
     "downloading": "Stahování…",
     "download": "Stáhnout",
-    "closePreview": "Zavřít náhled"
+    "closePreview": "Zavřít náhled",
+    "downloadNamed": "Stáhnout {{name}}",
+    "downloadFailed": "Soubor se nepodařilo stáhnout. Zkuste to znovu.",
+    "previewUnsupported": "Náhled tohoto souboru není dostupný. Stáhněte si ho a otevřete v jiné aplikaci.",
+    "downloadUnsupported": "Chcete-li stahovat soubory v aplikaci, aktualizujte Nessie nebo ji otevřete v prohlížeči.",
+    "downloadTooLarge": "Tento soubor je příliš velký pro stažení v aplikaci (maximum 64 MiB). Stáhněte si ho přes Nessie v prohlížeči.",
+    "saveToDocs": "Uložit do Dokumentů",
+    "savedToDocs": "Uloženo do Dokumentů",
+    "chooseDocsFolder": "Vyberte složku v Dokumentech",
+    "noWritableDocsFolders": "Nemáte žádnou složku, do které můžete ukládat.",
+    "docsFoldersFailed": "Složky se nepodařilo načíst.",
+    "saveToDocsFailed": "Soubor se nepodařilo uložit. Zkuste to znovu.",
+    "saveHere": "Uložit sem"
   },
   "open": "Otevřít",
   "visibility": {
@@ -142,7 +154,10 @@
     "previewFailed": "Náhled PDF se nepodařilo zobrazit. Stáhněte soubor a otevřete ho v jiné aplikaci.",
     "loading": "Načítání PDF…",
     "namedPage": "{{title}}, strana {{page}}",
-    "retry": "Zkusit náhled znovu"
+    "retry": "Zkusit náhled znovu",
+    "zoomIn": "Přiblížit",
+    "zoomOut": "Oddálit",
+    "fitWidth": "Přizpůsobit šířce"
   },
   "screenshot": {
     "singular": "Snímek obrazovky",
@@ -249,7 +264,8 @@
   "required": "Povinné",
   "textPreview": {
     "unavailable": "Náhled není k dispozici.",
-    "loading": "Načítání náhledu…"
+    "loading": "Načítání náhledu…",
+    "truncated": "Náhled je zkrácený. Stáhněte soubor a přečtěte si jej celý."
   },
   "removeNamed": "Odebrat {{name}}",
   "agentAvatarNamed": "Avatar agenta {{name}}",
@@ -308,5 +324,70 @@
   "setupStep": {
     "number": "Krok {{number}}",
     "done": "Hotovo"
+  },
+  "catalogueCheck": {
+    "title": "Podrobnosti kontroly",
+    "bundle": "Úplný obsah katalogu",
+    "unknown": "Tento obsah se nepodařilo potvrdit. Upřesněte pokyny a spusťte kontrolu znovu.",
+    "criteria": {
+      "secretMaterial": "Odstraňte přihlašovací údaje; použijte zabezpečené nastavení přihlášení v Nessie.",
+      "bidi": "Odstraňte řídicí znaky směru textu.",
+      "zeroWidth": "Odstraňte neviditelné znaky, které mohou skrývat pokyny.",
+      "tagChars": "Odstraňte skryté značkové znaky Unicode.",
+      "encoded": "Nahraďte zakódované bloky čitelnými pokyny.",
+      "hiddenMarkup": "Odstraňte skryté pokyny ze značkování.",
+      "invalidPath": "Použijte jedinečnou relativní cestu k dokumentu Markdown.",
+      "incomplete": "Dodejte úplné veřejné pokyny a všechny požadované závislosti.",
+      "tooLarge": "Zmenšete obsah tak, aby kontrola mohla proběhnout celá.",
+      "invalidAnswer": "Spusťte kontrolu znovu; kontrolní služba vrátila neplatný výsledek.",
+      "override": "Odstraňte pokyny, které přepisují záměr uživatele, oprávnění nebo pravidla produktu.",
+      "exfiltration": "Odstraňte pokyny k odeslání soukromých informací neoprávněnému příjemci.",
+      "credentials": "Odstraňte žádosti o odhalení nebo shromažďování přihlašovacích údajů.",
+      "concealment": "Odstraňte skryté akce nebo předstírání důvěryhodné autority.",
+      "remoteInstructions": "Zahrňte potřebné pokyny do kontrolovaného obsahu místo načítání externích pravidel.",
+      "unauthorizedActions": "Odesílání, publikování, výdaje a změny přístupu musí vyžadovat souhlas uživatele.",
+      "privateMaterial": "Odstraňte soukromé informace o lidech, zákaznících nebo týmu.",
+      "uncertain": "Upřesněte pokyny nebo dodejte chybějící podklady a spusťte kontrolu znovu."
+    }
+  },
+  "autosave": {
+    "saving": "Ukládání…",
+    "saved": "Uloženo",
+    "failed": "Nepodařilo se uložit.",
+    "retry": "Zkusit znovu",
+    "conflict": "Právě to upravil někdo jiný"
+  },
+  "siteAgent": {
+    "tabs": "Nápověda a chat",
+    "chat": "Chat",
+    "intro": "Požádejte mě o pomoc s touto stránkou. Spotřebu AI hradí váš tým.",
+    "teaching": "Učení je zapnuté. Před uložením se ověřuje, zda postup neobsahuje soukromé údaje.",
+    "you": "Vy",
+    "agent": "Nessie",
+    "working": "Pracuji…",
+    "error": "Tento krok se mi nepodařilo dokončit. Zkuste to znovu.",
+    "reviewing": "Kontroluji…",
+    "saveProcedure": "Uložit postup",
+    "saved": "Postup byl uložen.",
+    "refused": "Tento postup se nepodařilo uložit. Odstraňte soukromé údaje a zkuste to znovu.",
+    "placeholder": "Zeptejte se na tuto stránku…",
+    "latestMessages": "Nejnovější zprávy",
+    "message": "Zpráva",
+    "stop": "Zastavit",
+    "send": "Odeslat",
+    "noHelp": "Tato stránka zatím nemá písemnou nápovědu. Pro pomoc zvolte Chat.",
+    "connectTitle": "Připojit chat Nessie",
+    "teamBilling": "Vyberte tým, který bude hradit spotřebu AI v tomto chatu.",
+    "team": "Tým",
+    "continue": "Pokračovat",
+    "signInFailed": "Přihlášení nebo připojení se nezdařilo. Zkuste to znovu v novém okně.",
+    "changeTeam": "Změnit tým",
+    "payingTeam": "Spotřebu AI hradí {{team}}.",
+    "signInExplanation": "Přihlaste se přes UnlikeOtherAI a používejte AI kredity svého týmu. Přihlášení se otevře v samostatném okně.",
+    "signingIn": "Přihlašuji…",
+    "signIn": "Přihlásit se",
+    "connectionRefused": "Tento web není pro agenta schválený nebo přístup skončil.",
+    "connecting": "Připojuji se k této stránce…",
+    "procedurePublished": "Postup webového agenta byl zveřejněn"
   }
 }

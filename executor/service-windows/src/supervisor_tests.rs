@@ -1,10 +1,10 @@
+#[cfg(windows)]
+use crate::paths::{has_executor_state, PAIRED_BY_FILE};
 use crate::supervisor::{
     configure_arguments, configure_input_arguments, describe_arguments, pair_arguments,
     parse_fingerprint, serve_arguments,
 };
 use crate::{manifest::VerifiedRuntime, paths::EXECUTOR_STATE_FILE, supervisor::Supervisor};
-#[cfg(windows)]
-use crate::paths::{has_executor_state, PAIRED_BY_FILE};
 use std::{fs, path::Path};
 
 const EXECUTOR_ID: &str = "00000000-0000-4000-8000-000000000001";
@@ -26,6 +26,7 @@ fn paired_supervisor(root: &Path) -> Supervisor {
 #[cfg(windows)]
 fn scripted_supervisor(root: &Path) -> Supervisor {
     let mut supervisor = paired_supervisor(root);
+    supervisor.direct_runtime_fixture = true;
     let node = std::process::Command::new("node")
         .args(["-p", "process.execPath"])
         .output()
@@ -43,6 +44,24 @@ fn scripted_supervisor(root: &Path) -> Supervisor {
     supervisor.runtime.node_executable =
         std::path::PathBuf::from(String::from_utf8(node.stdout).expect("Node path").trim());
     supervisor
+}
+
+#[test]
+fn production_commands_use_the_native_creation_gate_before_the_fixed_cli() {
+    let root = tempfile::tempdir().unwrap();
+    let supervisor = paired_supervisor(root.path());
+    let command = supervisor.command();
+    assert_eq!(
+        command.get_program(),
+        supervisor.runtime.native_helper.as_os_str()
+    );
+    assert_eq!(
+        command.get_args().collect::<Vec<_>>(),
+        vec![
+            std::ffi::OsStr::new("managed-runtime"),
+            std::ffi::OsStr::new("--")
+        ]
+    );
 }
 
 #[test]
@@ -144,12 +163,12 @@ fn a_requested_start_is_visible_while_recovery_retries_and_stop_cancels_it() {
 }
 
 #[cfg(windows)]
-fn until(mut condition: impl FnMut() -> bool) {
+fn until(phase: &str, mut condition: impl FnMut() -> bool) {
     let deadline = std::time::Instant::now() + std::time::Duration::from_secs(5);
     while !condition() {
         assert!(
             std::time::Instant::now() < deadline,
-            "fixture phase did not arrive"
+            "fixture phase did not arrive: {phase}"
         );
         std::thread::sleep(std::time::Duration::from_millis(10));
     }
@@ -163,17 +182,17 @@ fn recovery_observes_connect_serve_crash_backoff_stop_and_shutdown() {
     let mut supervisor = scripted_supervisor(directory.path());
     supervisor.start(EXECUTOR_ID).expect("queue start");
     supervisor.recover_due();
-    until(|| {
+    until("initial connect starts", || {
         supervisor.recover_due();
         state.join("connect.marker").exists()
     });
-    until(|| {
+    until("initial connect reaches serve", || {
         supervisor.recover_due();
         state.join("serve.marker").exists()
     });
     assert_eq!(supervisor.status(EXECUTOR_ID), Ok("running".to_owned()));
     fs::write(state.join("crash.marker"), b"").expect("request crash");
-    until(|| {
+    until("crashed daemon schedules retry", || {
         supervisor.recover_due();
         supervisor.retry_after.contains_key(EXECUTOR_ID)
     });
@@ -198,15 +217,28 @@ fn recovery_retries_an_offline_connect_then_recovers_and_shutdown_cancels_a_pend
     fs::write(state.join("offline.marker"), b"").expect("offline fixture");
     supervisor.start(EXECUTOR_ID).expect("queue start");
     supervisor.recover_due();
-    until(|| {
+    until("offline connect exits and schedules retry", || {
         supervisor.recover_due();
-        supervisor.retry_after.contains_key(EXECUTOR_ID)
+        // Start already inserts retry_after. Wait until the failed child has
+        // been observed and recovery has scheduled its actual backoff.
+        !supervisor.connections.contains_key(EXECUTOR_ID)
+            && supervisor.retry_delay.contains_key(EXECUTOR_ID)
+            && supervisor.retry_after.contains_key(EXECUTOR_ID)
     });
+    assert!(state.join("connect.marker").exists(), "offline connect ran");
+    assert!(
+        !state.join("serve.marker").exists(),
+        "offline connect must not launch serve"
+    );
+    assert!(
+        supervisor.retry_after[EXECUTOR_ID] > std::time::Instant::now(),
+        "offline connect must schedule a future retry"
+    );
     fs::remove_file(state.join("offline.marker")).expect("restore network");
     supervisor
         .retry_after
         .insert(EXECUTOR_ID.to_owned(), std::time::Instant::now());
-    until(|| {
+    until("restored connection reaches serve", || {
         supervisor.recover_due();
         state.join("serve.marker").exists()
     });
@@ -221,7 +253,9 @@ fn recovery_retries_an_offline_connect_then_recovers_and_shutdown_cancels_a_pend
         .start(EXECUTOR_ID)
         .expect("queue blocked connect");
     blocked_supervisor.recover_due();
-    until(|| blocked_state.join("connect.marker").exists());
+    until("blocked connect starts before shutdown", || {
+        blocked_state.join("connect.marker").exists()
+    });
     blocked_supervisor.request_shutdown();
     fs::remove_file(blocked_state.join("connect-block.marker")).expect("unblock connect");
     std::thread::sleep(std::time::Duration::from_millis(50));
@@ -245,8 +279,11 @@ fn remove_signs_off_deletes_the_state_and_forgets_the_pairing_account() {
     assert_eq!(supervisor.remove(EXECUTOR_ID, Some(sid)), Ok(false));
     assert!(!state.exists(), "the emptied state directory is removed");
     assert!(supervisor.statuses().is_empty());
-    let log = fs::read_to_string(directory.path().join("logs").join("service.log")).expect("service log");
-    assert!(log.contains(&format!("executor {EXECUTOR_ID} removed from this computer by {sid}")));
+    let log =
+        fs::read_to_string(directory.path().join("logs").join("service.log")).expect("service log");
+    assert!(log.contains(&format!(
+        "executor {EXECUTOR_ID} removed from this computer by {sid}"
+    )));
 }
 
 #[cfg(windows)]
@@ -256,15 +293,21 @@ fn remove_stops_a_running_daemon_before_unpairing_and_leaves_unknown_files() {
     let state = directory.path().join("executors").join(EXECUTOR_ID);
     let mut supervisor = scripted_supervisor(directory.path());
     supervisor.start(EXECUTOR_ID).expect("queue start");
-    until(|| {
+    until("daemon starts before removal", || {
         supervisor.recover_due();
         state.join("serve.marker").exists()
     });
     assert_eq!(supervisor.status(EXECUTOR_ID), Ok("running".to_owned()));
     assert_eq!(supervisor.remove(EXECUTOR_ID, None), Ok(false));
     assert!(supervisor.children.is_empty() && supervisor.desired.is_empty());
-    assert!(!has_executor_state(&state), "the connection is no longer paired");
-    assert!(state.join("serve.marker").exists(), "files nobody named are left for a person to inspect");
+    assert!(
+        !has_executor_state(&state),
+        "the connection is no longer paired"
+    );
+    assert!(
+        state.join("serve.marker").exists(),
+        "files nobody named are left for a person to inspect"
+    );
     assert!(supervisor.statuses().is_empty());
 }
 

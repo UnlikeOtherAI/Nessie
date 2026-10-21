@@ -1,5 +1,6 @@
+import { useOpenRoute } from '../../../navigation/useOpenRoute'
 import { useState, type FormEvent, type ReactNode } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import type { CommsEndpointListResponse } from '@nessie/schemas'
 import { CommsProviderMark } from './CommsProviderMark'
@@ -11,6 +12,7 @@ import { useIsOrganizationAdmin } from '../../../facades/auth/hooks'
 import { useSmsStatus } from '../../../facades/sms/hooks'
 import { smsChannelDoorway } from '../../../facades/sms/display'
 import { ADD_EMAIL_ADDRESS_PATH } from '../email-addresses/email-address-paths'
+import { WebsiteChatCreateForm } from './website-chat/WebsiteChatCreateForm'
 
 const PHONE_NUMBERS_PATH = '/admin/phone-numbers'
 
@@ -47,7 +49,9 @@ const ChannelCard = ({ action, body, marks, note, testId, title }: {
  * connected and opens its new channel once it is added — or, with none yet,
  * starts Add email address, whose last step adds it here; SMS goes to the
  * organisation's phone numbers, for the people who can open them on a server
- * that has its SMS provider; WhatsApp says it is not here yet.
+ * that has its SMS provider; Website chat, first because it needs no other
+ * account, swaps the catalogue for its one-step form; WhatsApp says it is
+ * not here yet.
  */
 export const AddChannelDialog = ({
   availableMailboxes,
@@ -60,7 +64,7 @@ export const AddChannelDialog = ({
 }) => {
   const { t } = useTranslation('comms')
   const { t: smsT } = useTranslation('sms')
-  const navigate = useNavigate()
+  const navigate = useOpenRoute()
   const status = useCommsMetaStatus(open)
   const smsStatus = useSmsStatus(open)
   const canManageNumbers = useIsOrganizationAdmin()
@@ -68,6 +72,7 @@ export const AddChannelDialog = ({
   const connect = useMetaConnectFlow()
   const enroll = useEnrollCommsEndpoint()
   const [mailboxOpen, setMailboxOpen] = useState(false)
+  const [webOpen, setWebOpen] = useState(false)
   const [mailboxId, setMailboxId] = useState('')
   const selected = availableMailboxes.find((mailbox) => mailbox.id === mailboxId)
   const metaUnavailable = status.data?.configured === false || connect.error === 'not_configured'
@@ -89,7 +94,35 @@ export const AddChannelDialog = ({
 
   return (
     <Dialog description={t('accounts.add.lead')} onClose={onClose} open={open} size="lg" title={t('accounts.add.title')}>
+      {webOpen ? (
+        <WebsiteChatCreateForm
+          onBack={() => setWebOpen(false)}
+          onCreated={(endpointId) => {
+            setWebOpen(false)
+            onClose()
+            void navigate(`/comms/accounts/${encodeURIComponent(endpointId)}`)
+          }}
+        />
+      ) : (
       <div className="grid gap-3 py-1 sm:grid-cols-2">
+        <ChannelCard
+          action={canManageNumbers ? (
+            <button
+              aria-expanded={webOpen}
+              className="admin-button admin-button-primary admin-button-compact"
+              data-testid="add-channel-web"
+              onClick={() => setWebOpen((current) => !current)}
+              type="button"
+            >
+              {t('accounts.add.webAction')}
+            </button>
+          ) : undefined}
+          body={t('accounts.add.webDescription')}
+          marks={<CommsProviderMark provider="web" size={20} />}
+          note={canManageNumbers ? undefined : t('accounts.add.webAdminOnly')}
+          testId="add-channel-web-card"
+          title={t('accounts.add.web')}
+        />
         <ChannelCard
           body={t('accounts.add.whatsappDescription')}
           marks={<CommsProviderMark provider="whatsapp" size={20} />}
@@ -154,7 +187,8 @@ export const AddChannelDialog = ({
           title={t('accounts.add.sms')}
         />
       </div>
-      {mailboxOpen && hasMailboxes ? (
+      )}
+      {mailboxOpen && hasMailboxes && !webOpen ? (
         <form className="mt-3 space-y-2 rounded-lg border border-[color:var(--sep)] p-3" onSubmit={(event) => void enrollMailbox(event)}>
           <label className="block text-xs font-semibold text-[color:var(--tx3)]" htmlFor="comms-add-mailbox">
             {t('accounts.add.mailboxLabel')}

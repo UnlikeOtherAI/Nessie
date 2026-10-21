@@ -9,6 +9,7 @@ import {
   AgentCardResponseError,
   respondToAgentCard,
 } from "../services/agent-card-response.js";
+import { requireMailMutationRequest } from './connected-mail.js';
 import type { RouteDeps } from "./types.js";
 
 /**
@@ -69,6 +70,15 @@ export const registerAgentCardRoutes = (
     });
     if (!card) {
       sendApiError(reply, 404, "CARD_NOT_FOUND", "Card not found");
+      return reply;
+    }
+    if (card.mailCompose && body.actionKey === 'send' || card.clientsQuestionCard) {
+      if (!deps.requireUserActor(actorContext, reply)
+        || !requireMailMutationRequest(request, reply, deps)) return reply;
+    }
+    if (card.clientsQuestionCard
+      && (actorContext.actionContext.agentCredentialId || actorContext.actionContext.agentId)) {
+      sendApiError(reply, 403, 'CLIENTS_QUESTION_UNAVAILABLE', 'A colleague must share this answer themselves.');
       return reply;
     }
     try {

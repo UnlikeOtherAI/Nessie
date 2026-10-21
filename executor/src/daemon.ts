@@ -1,3 +1,4 @@
+import { pairedPersonalAuthority } from './personal-authority-origin.js'
 import { createHash } from 'node:crypto'
 import type { Readable } from 'node:stream'
 
@@ -19,6 +20,7 @@ import {
 } from '@nessie/schemas'
 
 import { executorApi, type ExecutorApiClient } from './api-client.js'
+import { executeWithCommandCancellation } from './command-cancellation.js'
 import { localCommandPolicyPermits } from './command-policy.js'
 import { signExecutorDaemonPayload } from './daemon-signature.js'
 import type { ExecutorBrowserSessionManager } from './browser-session-manager.js'
@@ -148,8 +150,10 @@ export const executeExecutorCommand = async (
     mcpSessions?: ExecutorMcpSessionManager
     /** Stamps who a call to the built-in coding-sessions bridge is for. */
     codingBridge?: Pick<CodingSessionsDaemon, 'callMeta'>
+    signal?: AbortSignal
   } = {},
 ): Promise<Record<string, unknown>> => {
+  dependencies.signal?.throwIfAborted()
   if (!ImplementedExecutorOperationKeySchema.safeParse(command.operationKey).success) {
     return { code: 'EXECUTOR_BACKEND_UNAVAILABLE', success: false }
   }
@@ -165,6 +169,8 @@ export const executeExecutorCommand = async (
   if (digest(command.payload) !== command.argumentDigest) {
     return { code: 'EXECUTOR_COMMAND_DIGEST_INVALID', success: false }
   }
+  try { pairedPersonalAuthority(command.payload.personalAuthority, state.apiBaseUrl) }
+  catch { return { code: 'EXECUTOR_PERSONAL_AUTHORITY_INVALID', success: false } }
   const runId = RunIdSchema.safeParse(command.payload.runId)
   if (!runId.success) {
     return { code: 'EXECUTOR_COMMAND_RUN_INVALID', success: false }
@@ -230,6 +236,7 @@ export const executeExecutorCommand = async (
       const folder = state.workspaceFolders.find((candidate) => candidate.name === only.name)
       if (!folder) return { code: 'EXECUTOR_PROMOTION_FOLDER_UNKNOWN', success: false }
       return await applyNativePromotion({
+        signal: dependencies.signal,
         approvedManifestDigest: manifest.manifestDigest,
         draftWorkspace: only.workspace,
         helperPath: state.nativeHelperPath,
@@ -352,7 +359,7 @@ export const executeExecutorCommand = async (
       codingBridge: dependencies.codingBridge,
       commandId: command.commandId,
       payload: command.payload,
-    }, attachments && ((images) => attachments.write(command.commandId, images)))
+    }, attachments && ((images) => attachments.write(command.commandId, images)), dependencies.signal)
   }
   // Other declared-only operations remain unavailable.
   return { code: 'EXECUTOR_BACKEND_UNAVAILABLE', success: false }
@@ -398,13 +405,21 @@ export const pollAndExecuteCommand = async (
       }),
       release: (commandId) => sidecars.remove(commandId),
     },
-    execute: (command) => executeExecutorCommand(stateDir, state, command, {
-      attachments: sidecars,
-      browserSessions,
-      codingSessions,
-      mcpSessions,
-      commandSessions,
-      ...(codingBridge ? { codingBridge } : {}),
+    execute: (command) => executeWithCommandCancellation({
+      command,
+      state,
+      cancel: async () => {
+        const runId = RunIdSchema.parse(command.payload.runId)
+        // Tear down only the backend this command owns; other sessions on the
+        // computer keep their own lifetimes. VM teardown ends every guest process.
+        if (command.operationKey.startsWith('browser.')) await browserSessions.stop(runId)
+        if (command.operationKey === 'command.run') await commandSessions.stop(runId)
+        if (command.operationKey.startsWith('coding.')) await codingSessions.stop(runId)
+      },
+      execute: (signal) => executeExecutorCommand(stateDir, state, command, {
+        attachments: sidecars, browserSessions, codingSessions, mcpSessions, commandSessions,
+        signal, ...(codingBridge ? { codingBridge } : {}),
+      }),
     }),
     // The result itself stays on this machine: it can quote program output.
     onResultRefused: (command) => {

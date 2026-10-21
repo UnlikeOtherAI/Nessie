@@ -5,7 +5,7 @@ import { setTimeout as delay } from 'node:timers/promises'
 import { performance } from 'node:perf_hooks'
 import { PrismaClient } from '@prisma/client'
 import { enqueueQueueJob } from '@nessie/db'
-import { Pool } from 'pg'
+import { Pool, type QueryResult } from 'pg'
 
 import { createPgListener, type PgListener } from '../src/pg-listener.js'
 import { PgQueueProvider, type QueueSubscription } from '../src/queue.js'
@@ -87,14 +87,26 @@ runIfDatabase('an announced job is claimed at once, with nothing polling', async
   })
 })
 
-runIfDatabase('an unannounced job waits for the reconciliation pass, which finds it', async () => {
+runIfDatabase('an unannounced job waits for the reconciliation pass, which finds it', { timeout: 10_000 }, async (t) => {
   await withQueue(async ({ listener, pool, topic }) => {
     const provider = new PgQueueProvider(pool, { listener })
-    const ready = listening(listener)
+    await listening(listener)
+    // LISTEN readiness and the initial claim are separate asynchronous reads.
+    // Subscribe after the handshake so no reconnect wake overlaps startup,
+    // then observe the real empty claim before inserting unannounced work.
+    const emptyStartupClaim = deferred()
+    const query = pool.query.bind(pool)
+    t.mock.method(pool, 'query', async (...args: unknown[]) => {
+      const result = await Reflect.apply(query, pool, args) as QueryResult
+      const parameters = args[1]
+      if (result.command === 'UPDATE' && result.rows.length === 0
+        && Array.isArray(parameters) && parameters[0] === topic) emptyStartupClaim.resolve()
+      return result
+    })
     const claimed = deferred<string>()
     const subscription = provider.subscribe(topic, async (job) => { claimed.resolve(job.id) })
     try {
-      await ready
+      await emptyStartupClaim.promise
       const id = await insertJob(pool, topic, { announce: false })
       const early = await Promise.race([claimed.promise, delay(1_500).then(() => null)])
       assert.equal(early, null, 'a job nobody announced was claimed without the reconciliation pass')
@@ -168,7 +180,7 @@ runIfDatabase('a job one process releases is claimed by another at once', async 
 })
 
 runIfDatabase('the enqueue door announces its topic when the transaction commits, and only then', async () => {
-  await withQueue(async ({ listener, pool, topic }) => {
+  await withQueue(async ({ listener, topic }) => {
     const prisma = new PrismaClient()
     const heard: number[] = []
     listener.subscribe('nessie_queue', (payload) => { if (payload === topic) heard.push(performance.now()) })

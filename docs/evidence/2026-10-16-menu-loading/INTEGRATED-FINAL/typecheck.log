@@ -1,0 +1,77 @@
+• turbo 2.9.5
+
+   • Packages in scope: @nessie/admin, @nessie/schemas
+   • Running typecheck in 2 packages
+   • Remote caching disabled, using shared worktree cache
+
+@nessie/sign-in-surface:typecheck: cache hit, replaying logs c17d1624029f2af0
+@nessie/sign-in-surface:typecheck:  WARN  Issue while reading "C:\Users\ondre\.npmrc". Failed to replace env in config: ${NPM_TOKEN}
+@nessie/sign-in-surface:typecheck: 
+@nessie/sign-in-surface:typecheck: > @nessie/sign-in-surface@0.0.0 typecheck C:\Users\ondre\Projects\Nessie\.claude\worktrees\ui-review-simplify-07e18d\packages\sign-in-surface
+@nessie/sign-in-surface:typecheck: > node --max-old-space-size=5120 ../../node_modules/typescript/bin/tsc --noEmit -p tsconfig.json
+@nessie/sign-in-surface:typecheck: 
+@nessie/screen-bar:typecheck: cache hit, replaying logs 5ce973ec4bdf6792
+@nessie/screen-bar:typecheck:  WARN  Issue while reading "C:\Users\ondre\.npmrc". Failed to replace env in config: ${NPM_TOKEN}
+@nessie/screen-bar:typecheck: 
+@nessie/screen-bar:typecheck: > @nessie/screen-bar@0.0.0 typecheck C:\Users\ondre\Projects\Nessie\.claude\worktrees\ui-review-simplify-07e18d\packages\screen-bar
+@nessie/screen-bar:typecheck: > node --max-old-space-size=5120 ../../node_modules/typescript/bin/tsc --noEmit
+@nessie/screen-bar:typecheck: 
+@nessie/schemas:typecheck: cache miss, executing 248b2db85983221e
+@nessie/schemas:typecheck:  WARN  Issue while reading "C:\Users\ondre\.npmrc". Failed to replace env in config: ${NPM_TOKEN}
+@nessie/schemas:typecheck: 
+@nessie/schemas:typecheck: > @nessie/schemas@0.0.0 typecheck C:\Users\ondre\Projects\Nessie\.worktrees\menu-integration-sol\packages\schemas
+@nessie/schemas:typecheck: > node --max-old-space-size=5120 ../../node_modules/typescript/bin/tsc --noEmit -p tsconfig.json
+@nessie/schemas:typecheck: 
+@nessie/config:typecheck: cache hit, replaying logs b568aea13bb1d2da
+@nessie/config:typecheck:  WARN  Issue while reading "C:\Users\ondre\.npmrc". Failed to replace env in config: ${NPM_TOKEN}
+@nessie/config:typecheck: 
+@nessie/config:typecheck: > @nessie/config@0.0.0 typecheck C:\Users\ondre\Projects\Nessie\.worktrees\nsf-server\packages\config
+@nessie/config:typecheck: > node --max-old-space-size=5120 ../../node_modules/typescript/bin/tsc --noEmit -p tsconfig.json
+@nessie/config:typecheck: 
+@unlikeotherai/billing-statement-protocol:typecheck: cache hit, replaying logs add419578493ae34
+@unlikeotherai/billing-statement-protocol:typecheck:  WARN  Issue while reading "C:\Users\ondre\.npmrc". Failed to replace env in config: ${NPM_TOKEN}
+@unlikeotherai/billing-statement-protocol:typecheck: 
+@unlikeotherai/billing-statement-protocol:typecheck: > @unlikeotherai/billing-statement-protocol@5.8.0 typecheck C:\Users\ondre\Projects\Nessie\.worktrees\nsf-server\packages\billing-statement-protocol
+@unlikeotherai/billing-statement-protocol:typecheck: > tsc -p tsconfig.json
+@unlikeotherai/billing-statement-protocol:typecheck: 
+@nessie/client-core:typecheck: cache miss, executing 8d97905c0f46d27d
+@nessie/client-core:typecheck:  WARN  Issue while reading "C:\Users\ondre\.npmrc". Failed to replace env in config: ${NPM_TOKEN}
+@nessie/client-core:typecheck: 
+@nessie/client-core:typecheck: > @nessie/client-core@0.0.0 typecheck C:\Users\ondre\Projects\Nessie\.worktrees\menu-integration-sol\packages\client-core
+@nessie/client-core:typecheck: > node --max-old-space-size=5120 ../../node_modules/typescript/bin/tsc --noEmit -p tsconfig.json
+@nessie/client-core:typecheck: 
+@nessie/db:typecheck: cache miss, executing c2241fcaed8dd75b
+@nessie/db:typecheck:  WARN  Issue while reading "C:\Users\ondre\.npmrc". Failed to replace env in config: ${NPM_TOKEN}
+@nessie/db:typecheck: 
+@nessie/db:typecheck: > @nessie/db@0.0.0 typecheck C:\Users\ondre\Projects\Nessie\.worktrees\menu-integration-sol\packages\db
+@nessie/db:typecheck: > node --max-old-space-size=5120 ../../node_modules/typescript/bin/tsc --noEmit -p tsconfig.json
+@nessie/db:typecheck: 
+@nessie/spreadsheet:typecheck: cache miss, executing 456f83f77f48be40
+@nessie/spreadsheet:typecheck:  WARN  Issue while reading "C:\Users\ondre\.npmrc". Failed to replace env in config: ${NPM_TOKEN}
+@nessie/spreadsheet:typecheck: 
+@nessie/spreadsheet:typecheck: > @nessie/spreadsheet@0.0.0 typecheck C:\Users\ondre\Projects\Nessie\.worktrees\menu-integration-sol\packages\spreadsheet
+@nessie/spreadsheet:typecheck: > node --max-old-space-size=5120 ../../node_modules/typescript/bin/tsc --noEmit -p tsconfig.json
+@nessie/spreadsheet:typecheck: 
+@nessie/runtime:typecheck: cache miss, executing 615dadf1737a9951
+@nessie/runtime:typecheck:  WARN  Issue while reading "C:\Users\ondre\.npmrc". Failed to replace env in config: ${NPM_TOKEN}
+@nessie/runtime:typecheck: 
+@nessie/runtime:typecheck: > @nessie/runtime@0.0.0 typecheck C:\Users\ondre\Projects\Nessie\.worktrees\menu-integration-sol\packages\runtime
+@nessie/runtime:typecheck: > node --max-old-space-size=5120 ../../node_modules/typescript/bin/tsc --noEmit -p tsconfig.json
+@nessie/runtime:typecheck: 
+@nessie/mock-llm:typecheck: cache miss, executing 4468fa406e313cb3
+@nessie/mock-llm:typecheck:  WARN  Issue while reading "C:\Users\ondre\.npmrc". Failed to replace env in config: ${NPM_TOKEN}
+@nessie/mock-llm:typecheck: 
+@nessie/mock-llm:typecheck: > @nessie/mock-llm@0.0.0 typecheck C:\Users\ondre\Projects\Nessie\.worktrees\menu-integration-sol\packages\mock-llm
+@nessie/mock-llm:typecheck: > node --max-old-space-size=5120 ../../node_modules/typescript/bin/tsc --noEmit -p tsconfig.json
+@nessie/mock-llm:typecheck: 
+@nessie/admin:typecheck: cache miss, executing f91900f853eec64f
+@nessie/admin:typecheck:  WARN  Issue while reading "C:\Users\ondre\.npmrc". Failed to replace env in config: ${NPM_TOKEN}
+@nessie/admin:typecheck: 
+@nessie/admin:typecheck: > @nessie/admin@0.0.0 typecheck C:\Users\ondre\Projects\Nessie\.worktrees\menu-integration-sol\admin
+@nessie/admin:typecheck: > node --max-old-space-size=5120 ../node_modules/typescript/bin/tsc --noEmit -p tsconfig.json
+@nessie/admin:typecheck: 
+
+ Tasks:    11 successful, 11 total
+Cached:    4 cached, 11 total
+  Time:    4m37.189s 
+

@@ -1,0 +1,81 @@
+import type { PrismaClient } from '@prisma/client'
+import {
+  captureSiteAgentPublicationContext, SiteAgentChatInputSchema, SiteAgentModelAnswerSchema,
+  type AuthorizedActionContext, type SiteAgentChatInput,
+} from '@nessie/schemas'
+import { checkBudget, isCreditsExhaustedError, isRequesterIdentityRefusal, LedgerIdentityError,
+  type LedgerIdentityService, type ModelClient } from '@nessie/runtime'
+
+import { loadSiteAgentAuthority, SiteAgentError } from './site-agent-authority.js'
+import { buildSiteAgentModelMessages } from './site-agent-model-contract.js'
+import { recordSiteAgentPage, requireSiteAgentObservation, requireSiteAgentRoute } from './site-agent-observations.js'
+import type { SiteAgentPilotConfig } from './site-agent-pilot-config.js'
+import type { authorizeUoaRequest } from './uoa-request-authorization.js'
+
+export type SiteAgentChatDeps = {
+  prisma: PrismaClient; modelClient: Pick<ModelClient, 'chatJson' | 'chatResult'> | null
+  ledgerIdentity: LedgerIdentityService | null
+  pilot: SiteAgentPilotConfig | null; ledgerRouted: boolean
+  authorize?: typeof authorizeUoaRequest
+}
+
+export const answerSiteAgent = async (
+  deps: SiteAgentChatDeps, actor: AuthorizedActionContext, received: SiteAgentChatInput,
+) => {
+  const parsedInput = SiteAgentChatInputSchema.safeParse(received)
+  if (!parsedInput.success) throw new SiteAgentError('SITE_AGENT_PAGE_CHANGED', 'Read the complete current page again.')
+  const input = structuredClone(parsedInput.data)
+  const context = captureSiteAgentPublicationContext(input)
+  requireSiteAgentRoute(input.page.routeTemplate)
+  for (const step of input.progress ?? []) {
+    requireSiteAgentRoute(step.fromRouteTemplate)
+    requireSiteAgentRoute(step.toRouteTemplate)
+  }
+  if (!deps.modelClient) throw new SiteAgentError('SITE_AGENT_UNAVAILABLE', 'Site assistance is unavailable.')
+  const authority = await loadSiteAgentAuthority({ ...deps, actor })
+  const budget = await checkBudget(deps.prisma, actor.tenant, { isHuman: true })
+  if (budget.action === 'block') throw new SiteAgentError('SITE_AGENT_RATE_LIMIT', budget.reason)
+  const observation = await recordSiteAgentPage(deps.prisma, {
+    installationId: authority.installation.id, scope: authority.scope, page: input.page, snapshot: input.page, context,
+  })
+  // This is the one explicitly published product store. Never read the installation
+  // agent's prompt, thoughts, documents, messages or customer's prior-page content.
+  const procedures = input.page.capabilityStatus === 'ready'
+    ? await deps.prisma.siteAgentProcedure.findMany({ where: {
+      installationId: authority.installation.id, routeTemplate: input.page.routeTemplate,
+      capabilityFingerprint: input.page.capabilityFingerprint,
+    }, orderBy: { createdAt: 'desc' }, take: 10, select: { text: true } }) : []
+  let raw: unknown
+  try {
+    raw = await deps.modelClient.chatJson(buildSiteAgentModelMessages(input,
+      procedures.map((procedure) => procedure.text), authority.canTeach), { usage: authority.usage, maxTokens: 2_000 })
+  } catch (error) {
+    if (isCreditsExhaustedError(error) || isRequesterIdentityRefusal(error)
+      || error instanceof LedgerIdentityError) throw error
+    // Provider/JSON errors can quote the ephemeral page. Never send them to the global logger.
+    throw new SiteAgentError('SITE_AGENT_MODEL_INVALID', 'The assistant could not prepare a valid page action.')
+  }
+  const parsed = SiteAgentModelAnswerSchema.safeParse(raw)
+  if (!parsed.success || (!parsed.data.reply.trim() && !parsed.data.action
+    && !(authority.canTeach && parsed.data.procedureCandidate)) || (parsed.data.action
+    && !input.page.tools.some((tool) => tool.name === parsed.data.action?.name))) {
+    throw new SiteAgentError('SITE_AGENT_MODEL_INVALID', 'The assistant could not prepare a valid page action.')
+  }
+  const action = parsed.data.action
+  if (action?.name === 'page_tool_execute' && (input.page.capabilityStatus !== 'ready'
+    || action.arguments.capabilityFingerprint !== input.page.capabilityFingerprint
+    || !input.page.capabilities.some((capability) => capability.ref === action.arguments.ref))) {
+    throw new SiteAgentError('SITE_AGENT_MODEL_INVALID', 'The assistant could not prepare a valid page action.')
+  }
+  const current = await loadSiteAgentAuthority({ ...deps, actor })
+  await requireSiteAgentObservation(deps.prisma, { installationId: authority.installation.id,
+    scope: authority.scope, observationId: observation.id, pageEpoch: input.page.epoch,
+    instanceId: input.page.instanceId })
+  const { procedureCandidate, ...answer } = parsed.data
+  if (!answer.reply.trim() && !answer.action && !(current.canTeach && procedureCandidate)) {
+    throw new SiteAgentError('SITE_AGENT_MODEL_INVALID', 'The assistant could not prepare a valid page action.')
+  }
+  return { ...answer, ...(current.canTeach && procedureCandidate ? { procedureCandidate } : {}),
+    pageEpoch: input.page.epoch, pageInstanceId: input.page.instanceId, observationId: observation.id,
+    canTeach: current.canTeach }
+}

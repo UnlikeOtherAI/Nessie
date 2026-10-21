@@ -11,7 +11,7 @@ test('query-time version gate withholds any page carrying an unreadable historic
     versions: {
       none: {
         OR: [
-          { disclosureSources: { some: { sourceAuthorUserId: null } } },
+          { disclosureSources: { some: { sourceChannelId: { notIn: ['channel-a'] } } } },
           {
             basisScopes: {
               some: {
@@ -25,13 +25,13 @@ test('query-time version gate withholds any page carrying an unreadable historic
   })
 })
 
-test('an autonomous reader receives only versions with no retained basis or unknown author', () => {
+test('an autonomous reader receives only versions with no retained basis or private sources', () => {
   assert.deepEqual(readableKnowledgePageVersionsWhere({ kind: 'autonomous' }), {
     versions: {
       none: {
         OR: [
           { basisScopes: { some: {} } },
-          { disclosureSources: { some: { sourceAuthorUserId: null } } },
+          { disclosureSources: { some: {} } },
         ],
       },
     },

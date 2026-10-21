@@ -1,0 +1,615 @@
+{
+  "runSource": "6ef79cc9eab68fe98b70eb759f65b151f3834099",
+  "productionSource": "878e8dedafaa747978f3fdd5abaa70a2adb72029",
+  "branch": "codex/menu-d-projects",
+  "phase": "all",
+  "complete": true,
+  "passedScenarios": 14,
+  "acceptedPngCount": 50,
+  "command": "pnpm --filter @nessie/admin test:e2e:selected-team-recovery",
+  "viewports": [
+    "1280x800",
+    "390x844"
+  ],
+  "ports": {
+    "api": 5924,
+    "admin": 5925
+  },
+  "resource": "Local Minis; one headless Chromium/Vite; no compiler",
+  "lateAuthorizedBHttp200Receipts": 8,
+  "unexpectedRoutes": [],
+  "caughtReactErrors": [],
+  "supportingPreflight": {
+    "source": "3bd75754d928bff32faa9ca45b23c02374deaa1a",
+    "directory": "../doorway-preflight",
+    "scenarios": 2,
+    "acceptedInventory": false
+  },
+  "diagnostics": "../rendered-attempts/manifest.json",
+  "limitations": [
+    "Synthetic HTTP; no live UOA/cookie/signing/production-latency proof",
+    "Source401 frame proves signout/no content, not external sign-in availability",
+    "Short cursor fixture can show Page2of1; not pagination evaluation",
+    "Expected resource/unload proxy errors; not zero all-console-errors"
+  ],
+  "artifacts": [
+    {
+      "path": "browser-results.json",
+      "source": "6ef79cc9eab68fe98b70eb759f65b151f3834099",
+      "status": "run-record",
+      "bytes": 49787,
+      "sha256": "39205104fee37309a0269828ad78ef32fa47f57657c82566007863b9afd7f333"
+    },
+    {
+      "path": "console.log",
+      "source": "6ef79cc9eab68fe98b70eb759f65b151f3834099",
+      "status": "run-record",
+      "bytes": 2801,
+      "sha256": "2313e54cabefca317379646ef55fd2d4cf8b4873a7850f1a6e61411a019e8289"
+    },
+    {
+      "path": "desktop-doorways-actual-external-UOA-switch.png",
+      "source": "6ef79cc9eab68fe98b70eb759f65b151f3834099",
+      "status": "accepted-current",
+      "bytes": 61318,
+      "sha256": "90c0753223974c5eeaa6ab871746c1eff2249653240fdca035ca13f72fefdf03",
+      "pixels": [
+        1280,
+        800
+      ]
+    },
+    {
+      "path": "desktop-doorways-actual-UOA-team-directory.png",
+      "source": "6ef79cc9eab68fe98b70eb759f65b151f3834099",
+      "status": "accepted-current",
+      "bytes": 73388,
+      "sha256": "dc0b4899254b60cdec969d123df9837229d5b7e1801a27023a1a6bb2450c07a5",
+      "pixels": [
+        1280,
+        800
+      ]
+    },
+    {
+      "path": "desktop-doorways-bound-team-membership-doorway.png",
+      "source": "6ef79cc9eab68fe98b70eb759f65b151f3834099",
+      "status": "accepted-current",
+      "bytes": 80530,
+      "sha256": "23cce48b786caf3dbd99970c95d34710c010002e8e6dce284ea1383b933d3501",
+      "pixels": [
+        1280,
+        800
+      ]
+    },
+    {
+      "path": "desktop-doorways-bound-team-no-auto-membership-marker.png",
+      "source": "6ef79cc9eab68fe98b70eb759f65b151f3834099",
+      "status": "accepted-current",
+      "bytes": 40791,
+      "sha256": "86bf904891bb0a6ebce7896efbf74f9e8494b0a83b1d88fded798bf285c1c192",
+      "pixels": [
+        1280,
+        800
+      ]
+    },
+    {
+      "path": "desktop-doorways-UOA-create-without-local-auto-membership.png",
+      "source": "6ef79cc9eab68fe98b70eb759f65b151f3834099",
+      "status": "accepted-current",
+      "bytes": 123409,
+      "sha256": "64c4826f205752fde2de5c08147d80e60927505d2167ea36d05bf1abe349c072",
+      "pixels": [
+        1280,
+        800
+      ]
+    },
+    {
+      "path": "desktop-doorways-valid-B.png",
+      "source": "6ef79cc9eab68fe98b70eb759f65b151f3834099",
+      "status": "accepted-current",
+      "bytes": 38828,
+      "sha256": "ff6b7a793c23a729dfbe974fa6905a39cb73daa73a544a1a22852eec93178ce8",
+      "pixels": [
+        1280,
+        800
+      ]
+    },
+    {
+      "path": "desktop-forbidden-refused-source-no-content.png",
+      "source": "6ef79cc9eab68fe98b70eb759f65b151f3834099",
+      "status": "accepted-current",
+      "bytes": 198949,
+      "sha256": "1c98302e23e0fae390fbcbc962c71b9724999448befcbb99f29c5866d3b04552",
+      "pixels": [
+        1280,
+        800
+      ]
+    },
+    {
+      "path": "desktop-forbidden-renewal-held-no-content.png",
+      "source": "6ef79cc9eab68fe98b70eb759f65b151f3834099",
+      "status": "accepted-current",
+      "bytes": 6537,
+      "sha256": "4fcc544533cb269c39195e30d8b00cb34c94b37c47407ca5e126123279e14880",
+      "pixels": [
+        1280,
+        800
+      ]
+    },
+    {
+      "path": "desktop-forbidden-valid-B.png",
+      "source": "6ef79cc9eab68fe98b70eb759f65b151f3834099",
+      "status": "accepted-current",
+      "bytes": 37888,
+      "sha256": "6d01399dcbc073edf9176e470fe8b7b1dc8963a9f72f9de48d1d27a3548a7794",
+      "pixels": [
+        1280,
+        800
+      ]
+    },
+    {
+      "path": "desktop-generic401-only-A-restored.png",
+      "source": "6ef79cc9eab68fe98b70eb759f65b151f3834099",
+      "status": "accepted-current",
+      "bytes": 38084,
+      "sha256": "a3327a6ca386c9826e9d0846b09844d43a4a247f999b79a7d152622020b85bba",
+      "pixels": [
+        1280,
+        800
+      ]
+    },
+    {
+      "path": "desktop-generic401-renewal-held-no-content.png",
+      "source": "6ef79cc9eab68fe98b70eb759f65b151f3834099",
+      "status": "accepted-current",
+      "bytes": 6537,
+      "sha256": "4fcc544533cb269c39195e30d8b00cb34c94b37c47407ca5e126123279e14880",
+      "pixels": [
+        1280,
+        800
+      ]
+    },
+    {
+      "path": "desktop-generic401-valid-B.png",
+      "source": "6ef79cc9eab68fe98b70eb759f65b151f3834099",
+      "status": "accepted-current",
+      "bytes": 37888,
+      "sha256": "6d01399dcbc073edf9176e470fe8b7b1dc8963a9f72f9de48d1d27a3548a7794",
+      "pixels": [
+        1280,
+        800
+      ]
+    },
+    {
+      "path": "desktop-resource-only-A-restored.png",
+      "source": "6ef79cc9eab68fe98b70eb759f65b151f3834099",
+      "status": "accepted-current",
+      "bytes": 38084,
+      "sha256": "a3327a6ca386c9826e9d0846b09844d43a4a247f999b79a7d152622020b85bba",
+      "pixels": [
+        1280,
+        800
+      ]
+    },
+    {
+      "path": "desktop-resource-renewal-held-no-content.png",
+      "source": "6ef79cc9eab68fe98b70eb759f65b151f3834099",
+      "status": "accepted-current",
+      "bytes": 6537,
+      "sha256": "4fcc544533cb269c39195e30d8b00cb34c94b37c47407ca5e126123279e14880",
+      "pixels": [
+        1280,
+        800
+      ]
+    },
+    {
+      "path": "desktop-resource-valid-B.png",
+      "source": "6ef79cc9eab68fe98b70eb759f65b151f3834099",
+      "status": "accepted-current",
+      "bytes": 37888,
+      "sha256": "6d01399dcbc073edf9176e470fe8b7b1dc8963a9f72f9de48d1d27a3548a7794",
+      "pixels": [
+        1280,
+        800
+      ]
+    },
+    {
+      "path": "desktop-resume-only-A-restored.png",
+      "source": "6ef79cc9eab68fe98b70eb759f65b151f3834099",
+      "status": "accepted-current",
+      "bytes": 38084,
+      "sha256": "a3327a6ca386c9826e9d0846b09844d43a4a247f999b79a7d152622020b85bba",
+      "pixels": [
+        1280,
+        800
+      ]
+    },
+    {
+      "path": "desktop-resume-renewal-held-no-content.png",
+      "source": "6ef79cc9eab68fe98b70eb759f65b151f3834099",
+      "status": "accepted-current",
+      "bytes": 6537,
+      "sha256": "4fcc544533cb269c39195e30d8b00cb34c94b37c47407ca5e126123279e14880",
+      "pixels": [
+        1280,
+        800
+      ]
+    },
+    {
+      "path": "desktop-resume-valid-B.png",
+      "source": "6ef79cc9eab68fe98b70eb759f65b151f3834099",
+      "status": "accepted-current",
+      "bytes": 37888,
+      "sha256": "6d01399dcbc073edf9176e470fe8b7b1dc8963a9f72f9de48d1d27a3548a7794",
+      "pixels": [
+        1280,
+        800
+      ]
+    },
+    {
+      "path": "desktop-startup-only-A-restored.png",
+      "source": "6ef79cc9eab68fe98b70eb759f65b151f3834099",
+      "status": "accepted-current",
+      "bytes": 37810,
+      "sha256": "e9416759b0d301666e08d7c7a643cae071ee0b88387fbdb51ced62c86ddfde53",
+      "pixels": [
+        1280,
+        800
+      ]
+    },
+    {
+      "path": "desktop-startup-renewal-held-no-content.png",
+      "source": "6ef79cc9eab68fe98b70eb759f65b151f3834099",
+      "status": "accepted-current",
+      "bytes": 6537,
+      "sha256": "4fcc544533cb269c39195e30d8b00cb34c94b37c47407ca5e126123279e14880",
+      "pixels": [
+        1280,
+        800
+      ]
+    },
+    {
+      "path": "desktop-startup-valid-B.png",
+      "source": "6ef79cc9eab68fe98b70eb759f65b151f3834099",
+      "status": "accepted-current",
+      "bytes": 37884,
+      "sha256": "3e9eb76e6b075b0bfb53bc8cd3dd9beb3df1d32cc1e1a42f98033bd34b456a93",
+      "pixels": [
+        1280,
+        800
+      ]
+    },
+    {
+      "path": "desktop-unavailable-only-A-restored.png",
+      "source": "6ef79cc9eab68fe98b70eb759f65b151f3834099",
+      "status": "accepted-current",
+      "bytes": 38082,
+      "sha256": "ffe0927034517880f9a7d6501f764dbbb05f107cf8bdc5fea3d1338871146276",
+      "pixels": [
+        1280,
+        800
+      ]
+    },
+    {
+      "path": "desktop-unavailable-renewal-held-no-content.png",
+      "source": "6ef79cc9eab68fe98b70eb759f65b151f3834099",
+      "status": "accepted-current",
+      "bytes": 6537,
+      "sha256": "4fcc544533cb269c39195e30d8b00cb34c94b37c47407ca5e126123279e14880",
+      "pixels": [
+        1280,
+        800
+      ]
+    },
+    {
+      "path": "desktop-unavailable-unavailable-source-no-content.png",
+      "source": "6ef79cc9eab68fe98b70eb759f65b151f3834099",
+      "status": "accepted-current",
+      "bytes": 6537,
+      "sha256": "4fcc544533cb269c39195e30d8b00cb34c94b37c47407ca5e126123279e14880",
+      "pixels": [
+        1280,
+        800
+      ]
+    },
+    {
+      "path": "desktop-unavailable-valid-B.png",
+      "source": "6ef79cc9eab68fe98b70eb759f65b151f3834099",
+      "status": "accepted-current",
+      "bytes": 37884,
+      "sha256": "3e9eb76e6b075b0bfb53bc8cd3dd9beb3df1d32cc1e1a42f98033bd34b456a93",
+      "pixels": [
+        1280,
+        800
+      ]
+    },
+    {
+      "path": "phone-doorways-actual-external-UOA-switch.png",
+      "source": "6ef79cc9eab68fe98b70eb759f65b151f3834099",
+      "status": "accepted-current",
+      "bytes": 30512,
+      "sha256": "3f892eb87585a2c1ca579f0b990e1cbf2a4314c2d859f18289f1dbb2af0d6274",
+      "pixels": [
+        390,
+        844
+      ]
+    },
+    {
+      "path": "phone-doorways-actual-UOA-team-directory.png",
+      "source": "6ef79cc9eab68fe98b70eb759f65b151f3834099",
+      "status": "accepted-current",
+      "bytes": 43418,
+      "sha256": "b8ecf666e5213179658365922f1e22ab27f1fcc18e753a4f17116e5ea1ec985e",
+      "pixels": [
+        390,
+        844
+      ]
+    },
+    {
+      "path": "phone-doorways-bound-team-membership-doorway.png",
+      "source": "6ef79cc9eab68fe98b70eb759f65b151f3834099",
+      "status": "accepted-current",
+      "bytes": 41613,
+      "sha256": "223b7ff8884d90ff79adf0a7f3b81cba87d2c3cda0947c122124c21017f2768c",
+      "pixels": [
+        390,
+        844
+      ]
+    },
+    {
+      "path": "phone-doorways-bound-team-no-auto-membership-marker.png",
+      "source": "6ef79cc9eab68fe98b70eb759f65b151f3834099",
+      "status": "accepted-current",
+      "bytes": 12783,
+      "sha256": "6c425a3eccb63c180821df3ff9fea4fa4f81fdc1379a16cca1cc3e0fca3a59f9",
+      "pixels": [
+        390,
+        844
+      ]
+    },
+    {
+      "path": "phone-doorways-UOA-create-without-local-auto-membership.png",
+      "source": "6ef79cc9eab68fe98b70eb759f65b151f3834099",
+      "status": "accepted-current",
+      "bytes": 49549,
+      "sha256": "485fd4ec3717d7c37d17880269c2f07464f0150b06f84693a54c3a89668b8cdf",
+      "pixels": [
+        390,
+        844
+      ]
+    },
+    {
+      "path": "phone-doorways-valid-B.png",
+      "source": "6ef79cc9eab68fe98b70eb759f65b151f3834099",
+      "status": "accepted-current",
+      "bytes": 22960,
+      "sha256": "40ac03a53e60f7f0bec7ecc0283e8432625e82ed0cadd6ccbd9e74e41ffdb6ee",
+      "pixels": [
+        390,
+        844
+      ]
+    },
+    {
+      "path": "phone-forbidden-refused-source-no-content.png",
+      "source": "6ef79cc9eab68fe98b70eb759f65b151f3834099",
+      "status": "accepted-current",
+      "bytes": 47635,
+      "sha256": "b2c72d5221beb10f85429677cc6d5ad5bbac56498a8f82ea93bd396458f9c013",
+      "pixels": [
+        390,
+        844
+      ]
+    },
+    {
+      "path": "phone-forbidden-renewal-held-no-content.png",
+      "source": "6ef79cc9eab68fe98b70eb759f65b151f3834099",
+      "status": "accepted-current",
+      "bytes": 4553,
+      "sha256": "6a2ecb1b87c42970f2aba8c13e9d16ec71ab6e445288b22be20be3346d216541",
+      "pixels": [
+        390,
+        844
+      ]
+    },
+    {
+      "path": "phone-forbidden-valid-B.png",
+      "source": "6ef79cc9eab68fe98b70eb759f65b151f3834099",
+      "status": "accepted-current",
+      "bytes": 22960,
+      "sha256": "40ac03a53e60f7f0bec7ecc0283e8432625e82ed0cadd6ccbd9e74e41ffdb6ee",
+      "pixels": [
+        390,
+        844
+      ]
+    },
+    {
+      "path": "phone-generic401-only-A-restored.png",
+      "source": "6ef79cc9eab68fe98b70eb759f65b151f3834099",
+      "status": "accepted-current",
+      "bytes": 23057,
+      "sha256": "a99e448a5c05fb25ef15f910a0540903fad19fc22e217293afd9e186ddd3f330",
+      "pixels": [
+        390,
+        844
+      ]
+    },
+    {
+      "path": "phone-generic401-renewal-held-no-content.png",
+      "source": "6ef79cc9eab68fe98b70eb759f65b151f3834099",
+      "status": "accepted-current",
+      "bytes": 4553,
+      "sha256": "6a2ecb1b87c42970f2aba8c13e9d16ec71ab6e445288b22be20be3346d216541",
+      "pixels": [
+        390,
+        844
+      ]
+    },
+    {
+      "path": "phone-generic401-valid-B.png",
+      "source": "6ef79cc9eab68fe98b70eb759f65b151f3834099",
+      "status": "accepted-current",
+      "bytes": 22960,
+      "sha256": "40ac03a53e60f7f0bec7ecc0283e8432625e82ed0cadd6ccbd9e74e41ffdb6ee",
+      "pixels": [
+        390,
+        844
+      ]
+    },
+    {
+      "path": "phone-resource-only-A-restored.png",
+      "source": "6ef79cc9eab68fe98b70eb759f65b151f3834099",
+      "status": "accepted-current",
+      "bytes": 23057,
+      "sha256": "a99e448a5c05fb25ef15f910a0540903fad19fc22e217293afd9e186ddd3f330",
+      "pixels": [
+        390,
+        844
+      ]
+    },
+    {
+      "path": "phone-resource-renewal-held-no-content.png",
+      "source": "6ef79cc9eab68fe98b70eb759f65b151f3834099",
+      "status": "accepted-current",
+      "bytes": 4553,
+      "sha256": "6a2ecb1b87c42970f2aba8c13e9d16ec71ab6e445288b22be20be3346d216541",
+      "pixels": [
+        390,
+        844
+      ]
+    },
+    {
+      "path": "phone-resource-valid-B.png",
+      "source": "6ef79cc9eab68fe98b70eb759f65b151f3834099",
+      "status": "accepted-current",
+      "bytes": 22960,
+      "sha256": "40ac03a53e60f7f0bec7ecc0283e8432625e82ed0cadd6ccbd9e74e41ffdb6ee",
+      "pixels": [
+        390,
+        844
+      ]
+    },
+    {
+      "path": "phone-resume-only-A-restored.png",
+      "source": "6ef79cc9eab68fe98b70eb759f65b151f3834099",
+      "status": "accepted-current",
+      "bytes": 23057,
+      "sha256": "a99e448a5c05fb25ef15f910a0540903fad19fc22e217293afd9e186ddd3f330",
+      "pixels": [
+        390,
+        844
+      ]
+    },
+    {
+      "path": "phone-resume-renewal-held-no-content.png",
+      "source": "6ef79cc9eab68fe98b70eb759f65b151f3834099",
+      "status": "accepted-current",
+      "bytes": 4553,
+      "sha256": "6a2ecb1b87c42970f2aba8c13e9d16ec71ab6e445288b22be20be3346d216541",
+      "pixels": [
+        390,
+        844
+      ]
+    },
+    {
+      "path": "phone-resume-valid-B.png",
+      "source": "6ef79cc9eab68fe98b70eb759f65b151f3834099",
+      "status": "accepted-current",
+      "bytes": 22960,
+      "sha256": "40ac03a53e60f7f0bec7ecc0283e8432625e82ed0cadd6ccbd9e74e41ffdb6ee",
+      "pixels": [
+        390,
+        844
+      ]
+    },
+    {
+      "path": "phone-startup-only-A-restored.png",
+      "source": "6ef79cc9eab68fe98b70eb759f65b151f3834099",
+      "status": "accepted-current",
+      "bytes": 22925,
+      "sha256": "e5e3cf4c969b1d51701a64786fa3c2dfea3caa01558faca15040bc2ff4b1f8a7",
+      "pixels": [
+        390,
+        844
+      ]
+    },
+    {
+      "path": "phone-startup-renewal-held-no-content.png",
+      "source": "6ef79cc9eab68fe98b70eb759f65b151f3834099",
+      "status": "accepted-current",
+      "bytes": 4553,
+      "sha256": "6a2ecb1b87c42970f2aba8c13e9d16ec71ab6e445288b22be20be3346d216541",
+      "pixels": [
+        390,
+        844
+      ]
+    },
+    {
+      "path": "phone-startup-valid-B.png",
+      "source": "6ef79cc9eab68fe98b70eb759f65b151f3834099",
+      "status": "accepted-current",
+      "bytes": 22960,
+      "sha256": "40ac03a53e60f7f0bec7ecc0283e8432625e82ed0cadd6ccbd9e74e41ffdb6ee",
+      "pixels": [
+        390,
+        844
+      ]
+    },
+    {
+      "path": "phone-unavailable-only-A-restored.png",
+      "source": "6ef79cc9eab68fe98b70eb759f65b151f3834099",
+      "status": "accepted-current",
+      "bytes": 23057,
+      "sha256": "a99e448a5c05fb25ef15f910a0540903fad19fc22e217293afd9e186ddd3f330",
+      "pixels": [
+        390,
+        844
+      ]
+    },
+    {
+      "path": "phone-unavailable-renewal-held-no-content.png",
+      "source": "6ef79cc9eab68fe98b70eb759f65b151f3834099",
+      "status": "accepted-current",
+      "bytes": 4553,
+      "sha256": "6a2ecb1b87c42970f2aba8c13e9d16ec71ab6e445288b22be20be3346d216541",
+      "pixels": [
+        390,
+        844
+      ]
+    },
+    {
+      "path": "phone-unavailable-unavailable-source-no-content.png",
+      "source": "6ef79cc9eab68fe98b70eb759f65b151f3834099",
+      "status": "accepted-current",
+      "bytes": 4553,
+      "sha256": "6a2ecb1b87c42970f2aba8c13e9d16ec71ab6e445288b22be20be3346d216541",
+      "pixels": [
+        390,
+        844
+      ]
+    },
+    {
+      "path": "phone-unavailable-valid-B.png",
+      "source": "6ef79cc9eab68fe98b70eb759f65b151f3834099",
+      "status": "accepted-current",
+      "bytes": 22960,
+      "sha256": "40ac03a53e60f7f0bec7ecc0283e8432625e82ed0cadd6ccbd9e74e41ffdb6ee",
+      "pixels": [
+        390,
+        844
+      ]
+    },
+    {
+      "path": "README.md",
+      "source": "6ef79cc9eab68fe98b70eb759f65b151f3834099",
+      "status": "run-record",
+      "bytes": 5836,
+      "sha256": "a1a0eadf78dc2f64049c85d68c071ece8e54ac6ffef126b467c30535dbd570c7"
+    },
+    {
+      "path": "shutdown.json",
+      "source": "6ef79cc9eab68fe98b70eb759f65b151f3834099",
+      "status": "run-record",
+      "bytes": 240,
+      "sha256": "d9f96415e6d34917330e36ad2efca11bd9b7250cdd59f031d0b01dcda01ae2f3"
+    }
+  ]
+}

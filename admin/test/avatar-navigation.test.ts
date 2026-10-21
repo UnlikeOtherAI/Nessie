@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url'
 
 import { teamAvatarPath } from '../src/lib/team-avatar.js'
 import { placePopover } from '../src/components/overlays/placePopover.js'
-import { teamSwitchFailureMessage } from '../src/layouts/admin-shell/team-switch-message.js'
+import { teamSwitchFailureMessage } from '../src/lib/team-switch-message.js'
 
 const sourceRoot = fileURLToPath(new URL('../src', import.meta.url))
 
@@ -65,13 +65,13 @@ test('team pictures prefer the team relay and accept the UOA public fallback', (
     '/api/teams/team%2Fwith%20spaces/avatar',
   )
 
-  const avatar = readFileSync(`${sourceRoot}/lib/team-avatar.ts`, 'utf8')
-  const tile = readFileSync(`${sourceRoot}/components/primitives/TeamAvatar.tsx`, 'utf8')
+  const avatar = readFileSync(`${sourceRoot}/hooks/useTeamAvatarUrl.ts`, 'utf8')
+  const tile = readFileSync(`${sourceRoot}/components/shared/TeamAvatar.tsx`, 'utf8')
   const menu = readFileSync(`${sourceRoot}/layouts/admin-shell/TeamMenu.tsx`, 'utf8')
   const switcher = readFileSync(`${sourceRoot}/layouts/admin-shell/TeamSwitcher.tsx`, 'utf8')
   // The public UOA URL is passed through unchanged; see team-avatar-shell.test.ts
   // for why a cache-buster on this lane breaks the image outright.
-  assert.match(avatar, /return useDirectoryImage \? imageUrl \?\? relayed : relayed \?\? imageUrl \?\? null/)
+  assert.match(avatar, /return read\.useDirectoryImage \? imageUrl \?\? relayed : relayed \?\? imageUrl \?\? null/)
   assert.match(tile, /const url = useTeamAvatarUrl\(/)
   assert.match(menu, /imageUrl=\{team\.avatarImageUrl\}/)
   assert.ok(
@@ -137,11 +137,13 @@ test('session ownership wraps the app inside the shared tenant query cache', () 
   const appProvider = readFileSync(`${sourceRoot}/providers/AppProvider.tsx`, 'utf8')
   assert.match(
     appProvider,
-    /<QueryProvider>\s*<AuthSessionProvider>\s*<ExternalAuthProvider>\s*<ApiClientProvider>/,
+    new RegExp('<QueryProvider>\\s*<AuthSessionProvider onHandoffConsumed=\\{consumeTenantHandoff\\}>'
+      + '\\s*<ExternalAuthProvider>\\s*<ApiClientProvider>'),
   )
   const authProvider = readFileSync(`${sourceRoot}/providers/AuthSessionProvider.tsx`, 'utf8')
-  assert.match(authProvider, /await queryClient\.cancelQueries\(\)\.catch\(\(\) => undefined\)/)
-  assert.match(authProvider, /queryClient\.clear\(\)/)
+  // The shared reset owner preserves only public provider discovery. Its
+  // deferred-query regression exercises private query and mutation retirement.
+  assert.match(authProvider, /retireTeamContent\(\)[\s\S]*?await clearPrivateSessionQueries\(queryClient\)/)
 })
 
 test('every shared UserAvatar usage supplies the SSO user identity source', () => {

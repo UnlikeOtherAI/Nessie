@@ -88,6 +88,7 @@ export const listSharedRootSubtree = async (
     viewer: SpaceViewer
     spaceId: string
     rootPageId: string
+    summaries?: boolean
   },
 ): Promise<{ pages: KnowledgePageRecord[]; truncated: boolean } | null> => {
   const { organizationId } = input.actorContext.tenant
@@ -108,6 +109,14 @@ export const listSharedRootSubtree = async (
     organizationId,
     rootPageId: input.rootPageId,
   })
+  if (input.summaries) {
+    return { pages: await provider.listPageSummaries({
+      organizationId,
+      pageIds,
+      disclosureViewer: input.viewer.disclosureViewer ?? undefined,
+      publishedProjection: false,
+    }), truncated }
+  }
   const rows = await prisma.knowledgePage.findMany({
     where: { id: { in: pageIds }, organizationId, deletedAt: null, status: { not: 'archived' } },
     orderBy: [{ position: 'asc' }, { createdAt: 'asc' }],

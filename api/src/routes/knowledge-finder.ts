@@ -11,8 +11,6 @@ import {
   knowledgeExtractRetryJobKey,
   latestKnowledgeExtractJob,
   listNativeLatestPages,
-  mapPage,
-  pageInclude,
   replaceKnowledgePageVersionChunks,
   type KnowledgePageRecord,
   ROOT_SHARED_SPACE_CAP,
@@ -83,10 +81,9 @@ export const registerKnowledgeFinderRoutes = (
     buildDisclosureViewer,
     accessSpace,
     accessPageSpace,
-    filterReadablePages,
   } = createKnowledgeAccess(deps)
 
-  app.get('/api/knowledge-base/root', async (request, reply) => {
+  app.get('/api/knowledge-base/root', { config: { reuseUoaRead: true } }, async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     // The root is a person's view of their own documents: My Documents, their
@@ -178,16 +175,14 @@ export const registerKnowledgeFinderRoutes = (
     // the shared one: space membership alone is not sufficient for a
     // private-derived version, and a virtual row names a page the viewer is
     // about to open.
-    const rows = await prisma.knowledgePage.findMany({
-      where: {
-        id: { in: result.data.map((row) => row.id) },
-        organizationId: actorContext.tenant.organizationId,
-      },
-      include: pageInclude,
+    const rows = await provider.listPageSummaries({
+      organizationId: actorContext.tenant.organizationId,
+      pageIds: result.data.map((row) => row.id),
+      disclosureViewer: buildDisclosureViewer(viewer) ?? undefined,
+      publishedProjection: false,
+      includeRowFacts: false,
     })
-    const readable = new Set(
-      (await filterReadablePages(viewer, rows.map(mapPage))).map((page) => page.id),
-    )
+    const readable = new Set(rows.map((page) => page.id))
     return createApiResponse(
       result.data.filter((row) => readable.has(row.id)),
       toKnowledgePaginationMeta(result.meta),

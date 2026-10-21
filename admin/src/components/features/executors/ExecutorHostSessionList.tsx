@@ -1,5 +1,6 @@
+import { useOpenRoute } from '../../../navigation/useOpenRoute'
 import { useTranslation } from 'react-i18next'
-import { useNavigate } from 'react-router-dom'
+
 import type { ReactNode } from 'react'
 import { useExecutorHostSessions } from '../../../facades/executors/session-sharing'
 import { sessionStatusSentence } from '../../../lib/status-sentences'
@@ -12,7 +13,7 @@ import { EXECUTOR_CODING_AGENT_LABELS } from './executor-presentation'
 /** One paged, entitled session index reused in both owning screen hosts. */
 export const ExecutorHostSessionList = ({ children, executorId }: { children?: ReactNode; executorId?: string }) => {
   const { t } = useTranslation('executors')
-  const navigate = useNavigate()
+  const navigate = useOpenRoute()
   const list = useExecutorHostSessions(executorId)
   return <div className="flex min-h-0 flex-1 flex-col">
     <PageBody className="gap-6">

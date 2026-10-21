@@ -1,4 +1,5 @@
-import { useNavigate } from 'react-router-dom'
+import { useOpenRoute } from '../../../navigation/useOpenRoute'
+
 import { useTranslation } from 'react-i18next'
 import { Sheet } from '../../overlays/Sheet'
 import type { AgentRecord } from '../../../lib/api-client'
@@ -21,7 +22,7 @@ type AgentDetailDrawerProps = {
  * stay out of the conversation's own `tab`).
  */
 export const AgentDetailDrawer = ({ agent, onClose }: AgentDetailDrawerProps) => {
-  const navigate = useNavigate()
+  const navigate = useOpenRoute()
   const { t } = useTranslation('agents')
   const canEdit = useCanEditAgent(agent)
   const viewer = useAgentEditViewer()

@@ -1,7 +1,7 @@
-import { createSubscriptionSecretStoreFromEnv } from '@nessie/model-subscriptions'
-import { existsSync, readFileSync } from 'node:fs'
+import { redactRequestLogUrl } from './lib/request-log-url.js'
+import { createSubscriptionSecretStoreFromEnv, reconcileRetiredServerCodex } from '@nessie/model-subscriptions'
+import { loadRootEnvFile } from './lib/api-environment.js'
 import { pathToFileURL } from 'node:url'
-import { resolve } from 'node:path'
 import cookie from '@fastify/cookie'
 import cors from '@fastify/cors'
 import multipart from '@fastify/multipart'
@@ -28,18 +28,20 @@ import { createRealtimeHub } from './realtime/hub.js'
 import { runReconcile } from './db/reconcile-cli.js'
 import { startApiMaintenance } from './services/api-maintenance.js'
 import { createMcpSecretResolver, createPgSecretStore } from '@nessie/mcp-manage'
+import { createCommsContactAgentOperation } from './services/comms/contacts/agent-operations.js'
 import { createThoughtService } from './services/thoughts.js'
 import { createLocalInferenceRelayHub } from './services/local-inference-wake.js'
 import { runKnowledgeInferenceRequestContext } from './services/knowledge-inference-origin.js'
 import { recordModelUsage } from './services/model-usage-recorder.js'
 import {
-  createCorsOriginChecker,
+  createApiCorsOptions,
   createFastifyTrustProxyConfig,
   createServerContext,
   ServerConfigurationError,
   type ServerContext,
 } from './lib/server-context.js'
 import { registerApiRoutes } from './register-api-routes.js'
+import { resolveSiteAgentPilotConfig, resolveSiteAgentAdminOrigin } from './services/site-agent-pilot-config.js'
 import type { RouteDeps } from './routes/types.js'
 import { registerCommsConnectorsFromEnv } from '@nessie/comms-providers'
 import { registerBoardSourceAdaptersFromEnv } from '@nessie/board-source-providers'
@@ -50,30 +52,6 @@ import { registerPlatformPushRoutes } from './routes/platform-push.js'
 import { registerToolBundleRoutes } from './routes/tools-bundles.js'
 
 export { createCorsOriginChecker } from './lib/server-context.js'
-
-/**
- * Fold the repo-root `.env` into `process.env` before any config is parsed.
- *
- * This used to run at module scope, which made importing this file — for
- * `createCorsOriginChecker`, or for a test that wanted `buildApp` — read the
- * filesystem and mutate the environment (2026-09-05 review, FO3-5). It now
- * runs only on the paths that are about to construct a server context. Keys
- * already present in the environment always win, so calling it twice is a
- * no-op.
- */
-const loadRootEnvFile = (): void => {
-  const envFile = resolve(import.meta.dirname, '../../.env')
-  if (!existsSync(envFile)) return
-  for (const line of readFileSync(envFile, 'utf8').split('\n')) {
-    const trimmed = line.trim()
-    if (!trimmed || trimmed.startsWith('#')) continue
-    const eq = trimmed.indexOf('=')
-    if (eq < 1) continue
-    const key = trimmed.slice(0, eq).trim()
-    const val = trimmed.slice(eq + 1).trim().replace(/^["']|["']$/g, '')
-    if (!(key in process.env)) process.env[key] = val
-  }
-}
 
 /**
  * The composition root: `.env`, then config, then the Prisma pool and every
@@ -119,7 +97,7 @@ export const buildApp = async (
         paths: ['req.url'],
         censor: (value: unknown) =>
           typeof value === 'string'
-            ? value.replace(/([?&])token=[^&]*/gi, '$1token=[REDACTED]')
+            ? redactRequestLogUrl(value)
             : value,
       },
     },
@@ -238,18 +216,11 @@ export const buildApp = async (
     app.log.warn('No CORS allowlist configured; browser cross-origin requests will be denied')
   }
 
-  await app.register(cors, {
-    credentials: true,
-    // @fastify/cors v11 defaults `methods` to the CORS-safelist (GET,HEAD,POST),
-    // which silently 405s every cross-origin PATCH/PUT/DELETE preflight. Pin the
-    // full verb set the API actually serves.
-    methods: ['GET', 'HEAD', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
-    origin: createCorsOriginChecker({
-      allowedOrigins: allowedCorsOrigins,
-      mode: config.mode,
-      teamHostBaseDomain,
-    }),
-  })
+  await app.register(cors, createApiCorsOptions({
+    allowedOrigins: allowedCorsOrigins,
+    mode: config.mode,
+    teamHostBaseDomain,
+  }))
   await app.register(cookie)
   await app.register(websocket, { options: { maxPayload: 1024 * 1024 } })
   // File uploads / attachments slice. The ceiling is the configured max upload
@@ -337,6 +308,11 @@ export const buildApp = async (
     lifecycle,
     realtimeHub,
     sharedModelClient,
+    decisionClient,
+    siteAgentPilot: resolveSiteAgentPilotConfig({
+      installationId: config.integrations.siteAgentPilotInstallationId, mode: config.mode,
+    }),
+    siteAgentFrameOrigin: resolveSiteAgentAdminOrigin({ mode: config.mode }),
     messageMemoryCaptureConfig,
     thoughtService,
     ledgerIdentity,
@@ -421,15 +397,16 @@ export const buildApp = async (
     buildChannelRealtimeScopes: deps.buildChannelRealtimeScopes,
     realtimeHub,
   }, fileService)
-  app.addHook('onClose', () => {
-    stopApiMaintenance()
+  app.addHook('onClose', async () => {
+    await stopApiMaintenance()
   })
 
   // The hub and the drain flag travel with the app because a drain has to reach
   // the live connections the hub tracks (Fastify's own close leaves in-flight
   // requests alone, and an open SSE stream is an in-flight request) and has to
   // flip the flag the health routes read (`src/lifecycle.ts`).
-  return { app, lifecycle, localInferenceFrames: localInferenceRelay.frames, realtimeHub }
+  return { app, lifecycle, localInferenceFrames: localInferenceRelay.frames,
+    clientsIdentityOperation: createCommsContactAgentOperation(deps), realtimeHub }
 }
 
 export const startApiServer = async () => {
@@ -448,7 +425,13 @@ export const startApiServer = async () => {
   }
   const { config, logBootstrapUrl, prisma, resolveBootstrapState } = serverContext
 
-  const { app, lifecycle, localInferenceFrames, realtimeHub } = await buildApp({ serverContext })
+  // Cleanup failure must keep every mode closed, including direct self-host
+  // starts that skipped the deploy reconciliation job. Never revive a grant.
+  await reconcileRetiredServerCodex({ prisma, secretStore: createSubscriptionSecretStoreFromEnv() })
+
+  const { app, lifecycle, localInferenceFrames, clientsIdentityOperation, realtimeHub } = await buildApp({
+    serverContext,
+  })
   const initialBootstrapState = await resolveBootstrapState()
   if (initialBootstrapState) {
     logBootstrapUrl(initialBootstrapState)
@@ -468,7 +451,7 @@ export const startApiServer = async () => {
       console.log(`[reconcile] ${message}`)
     })
     const { startWorker } = await import('@nessie/worker')
-    const embeddedWorker = await startWorker({ localInferenceFrames })
+    const embeddedWorker = await startWorker({ localInferenceFrames, clientsIdentityOperation })
     app.addHook('onClose', async () => {
       await embeddedWorker.stop()
     })

@@ -10,7 +10,6 @@ import type { ModelsScope } from '../../src/components/features/inference-models
 import { AgentModelChip } from '../../src/components/features/model-tiers/AgentModelChip'
 import { draftWrite, type TiersDraft } from '../../src/components/features/model-tiers/model-tiers-draft'
 import { ModelTierLabel } from '../../src/components/features/model-tiers/ModelTierLabel'
-import { Notice } from '../../src/components/primitives/Notice'
 import type {
   ModelTier,
   ModelTierChoice,
@@ -195,21 +194,14 @@ const LabelsScenario = () => (
 /** The Simple choices page as its route feeds it, over the fake transport. */
 const ChoicesScenario = () => {
   const [settings, setSettings] = useState(fixture.settings)
-  const [saved, setSaved] = useState(false)
   const team = settings.scope === 'team'
-  const onSave = (draft: TiersDraft) => {
-    void put('/api/inference/model-tiers/settings', draftWrite(draft, settings.scope, team ? TEAM_ID : undefined))
-      .then((next) => {
-        setSettings(next as Settings)
-        setSaved(true)
-      })
-  }
+  const onSave = (draft: TiersDraft) =>
+    put('/api/inference/model-tiers/settings', draftWrite(draft, settings.scope, team ? TEAM_ID : undefined))
+      .then((next) => setSettings(next as Settings))
   return (
     <div className="flex h-screen flex-col" data-testid={`model-tiers-${settings.scope}`}>
       <ModelChoicesScreen
-        key={JSON.stringify(settings.own)}
         initialHelpOpen={false}
-        notice={saved ? <Notice role="status" size="sm" tone="success">Simple model choices saved.</Notice> : null}
         onBack={() => undefined}
         onSave={onSave}
         scope={team ? TEAM : { kind: 'organisation' }}

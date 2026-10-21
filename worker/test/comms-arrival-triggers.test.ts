@@ -6,6 +6,7 @@ import { TriggerEventDispatchJobPayloadSchema } from '@nessie/schemas'
 import { dispatchEmailArrivals } from '../src/control/comms-arrival-triggers.js'
 import { loadEmailArrivalOwner } from '../src/control/comms-arrival-access.js'
 import { queueWorkflowTriggerRun } from '../src/control/workflow-trigger-run.js'
+import { mailArrivalRoutingAllowsTrigger } from '../src/control/mail-automation-routing.js'
 import { mailArrivalReceipt } from '../src/control/comms-mail-receipt.js'
 
 const connection = {
@@ -14,6 +15,10 @@ const connection = {
   ownerUserId: '33333333-3333-4333-8333-333333333333',
   provider: 'google',
   externalUserId: 'owner@example.test',
+  teamId: 'd81f20db-90db-477b-96bb-f11d757d49cb',
+  mailAutomationSettings: { version: 1, teams: { 'd81f20db-90db-477b-96bb-f11d757d49cb': {
+    defaultAction: 'ca961019-27ad-4ef3-9cb9-0b6838a8a881', folderActions: {}, routingTriggerIds: {},
+  } } },
 }
 
 const gmail = (id: string, from = 'Customer Name <customer@example.test>') => normalizeGmailMessage(
@@ -47,13 +52,20 @@ const queueRecorder = () => {
 test('real Gmail arrivals enqueue only structural owner-attributed references without sender or content', async () => {
   const { prisma, payloads } = queueRecorder()
   const event = gmail('message-1')
+  const beforeArrival = Date.now()
   assert.equal(await dispatchEmailArrivals(prisma, connection, [event]), 1)
+  const afterArrival = Date.now()
   const job = TriggerEventDispatchJobPayloadSchema.parse(payloads[0])
   assert.equal(job.eventType, 'comms.email.received')
   assert.equal(job.actorContext.actor.actorId, connection.ownerUserId)
+  assert.equal(typeof job.payload.observedAt, 'string')
+  const observedAt = new Date(job.payload.observedAt as string).getTime()
+  assert.ok(observedAt >= beforeArrival && observedAt <= afterArrival, 'the receiver stamps current arrival time')
   assert.deepEqual(job.payload, {
     connectionId: connection.id, provider: 'google', threadId: 'thread-1', messageId: event.messageId,
-    receivedAt: event.occurredAt, hasAttachments: false,
+    receivedAt: event.occurredAt, hasAttachments: false, folderIds: [],
+    automationExcluded: false, excludedFolderIds: [],
+    observedAt: job.payload.observedAt,
   })
   for (const content of ['Customer Name', 'customer@example.test', 'Printer question', 'Private customer message']) {
     assert.equal(JSON.stringify(job).includes(content), false, 'durable jobs contain no sender or message content')
@@ -97,6 +109,19 @@ test('edits, tombstones, own sends and another provider are not mail arrivals', 
   assert.deepEqual(payloads, [])
 })
 
+test('Gmail Spam and Trash placement excludes automation without changing explicit normalization or reads', async () => {
+  const { prisma, payloads } = queueRecorder()
+  for (const label of ['SPAM', 'TRASH']) {
+    const event = normalizeGmailMessage(connection.externalUserId, { id: label, threadId: 'thread-1',
+      labelIds: [label], payload: { headers: [{ name: 'Subject', value: 'User may inspect this mail' }] } })
+    assert.equal(event.subject, 'User may inspect this mail')
+    assert.equal(event.automationExcluded, true)
+    assert.equal(await dispatchEmailArrivals(prisma, connection, [event]), 0)
+  }
+  assert.equal(await dispatchEmailArrivals(prisma, connection, [gmail('genuine')]), 1)
+  assert.equal(payloads.length, 1)
+})
+
 test('every new arrival in a bounded provider page is dispatched', async () => {
   const { prisma, payloads } = queueRecorder()
   const events = Array.from({ length: 40 }, (_, index) => gmail(`message-${index}`))
@@ -132,4 +157,67 @@ test('a workflow delivery retry cannot bypass the personal-mail boundary', async
       },
     },
   })
+})
+
+test('native intake cannot use an Inbox route to bypass an unset Spam action', async () => {
+  const { prisma, payloads } = queueRecorder()
+  const team = 'd81f20db-90db-477b-96bb-f11d757d49cb'
+  const agent = 'ca961019-27ad-4ef3-9cb9-0b6838a8a881'
+  const event = normalizeGmailMessage(connection.externalUserId,
+    { id: 'spam-inbox', threadId: 'thread-1', labelIds: ['INBOX', 'SPAM'] })
+  const policy = (folderActions: Record<string, string>, defaultAction = agent) => ({
+    ...connection, teamId: team,
+    mailAutomationSettings: { version: 1, teams: { [team]: { defaultAction, folderActions, routingTriggerIds: {} } } },
+  })
+  assert.equal(await dispatchEmailArrivals(prisma, policy({ INBOX: agent }), [event]), 0)
+  assert.equal(await dispatchEmailArrivals(prisma, policy({ SPAM: 'inherit' }, 'inherit'), [event]), 0)
+  assert.equal(await dispatchEmailArrivals(prisma, policy({ SPAM: 'inherit' }), [event]), 1)
+  assert.deepEqual(TriggerEventDispatchJobPayloadSchema.parse(payloads[0]).payload.excludedFolderIds, ['SPAM'])
+})
+
+
+test('native mail routes never admit workflow-only triggers with no agent', () => {
+  const agentId = '8c5dab69-f6fa-4ac2-85c6-4bc1d73d603e'
+  const id = 'd9208435-f53a-49a1-93ce-fe0a5720aebf'
+  for (const config of [{ events: ['comms.email.received'] }, { mailboxRouting: {} }]) {
+    for (const route of [{ action: 'inherit' }, { action: 'none' }, { action: agentId, triggerId: id }]) {
+      assert.equal(mailArrivalRoutingAllowsTrigger(route, { id, agentId: null, config }), false)
+    }
+  }
+  assert.equal(mailArrivalRoutingAllowsTrigger({ action: 'inherit' }, { id, agentId, config: {} }), false)
+  assert.equal(mailArrivalRoutingAllowsTrigger({ action: agentId, triggerId: id },
+    { id, agentId, config: { mailboxRouting: {} } }), true)
+})
+
+
+test('Sent arrivals default to no action while an explicit Sent workflow may wake', async () => {
+  const { prisma, payloads } = queueRecorder()
+  const event = normalizeGmailMessage(connection.externalUserId, { id: 'sent-1', threadId: 'thread-1', labelIds: ['SENT'] })
+  assert.equal(await dispatchEmailArrivals(prisma, connection, [event]), 0)
+  const agent = connection.mailAutomationSettings.teams[connection.teamId]!.defaultAction
+  const selected = { ...connection, mailAutomationSettings: { version: 1, teams: { [connection.teamId]: {
+    defaultAction: agent, folderActions: { SENT: agent }, routingTriggerIds: {},
+  } } } }
+  assert.equal(await dispatchEmailArrivals(prisma, selected, [event]), 1)
+  assert.deepEqual(TriggerEventDispatchJobPayloadSchema.parse(payloads[0]).payload.excludedFolderIds, ['SENT'])
+})
+
+
+test('saved exact-account PA notification triggers remain independent of the generic reader default', () => {
+  const accountId = connection.id
+  const agentId = '8c5dab69-f6fa-4ac2-85c6-4bc1d73d603e'
+  const id = 'd9208435-f53a-49a1-93ce-fe0a5720aebf'
+  const config = { events: ['comms.email.received'], filter: { connectionId: accountId } }
+  const route = { action: 'none', ownerWatchers: { accountId, agentIds: [agentId],
+    payload: { connectionId: accountId } } }
+  assert.equal(mailArrivalRoutingAllowsTrigger(route, { id, agentId, config }), true)
+  assert.equal(mailArrivalRoutingAllowsTrigger({ ...route, action: agentId, triggerId: id },
+    { id, agentId, config }), false, 'a selected dedicated reader excludes the standalone notification wake')
+  assert.equal(mailArrivalRoutingAllowsTrigger(route,
+    { id, agentId, config: { events: config.events } }), false)
+  assert.equal(mailArrivalRoutingAllowsTrigger(route,
+    { id, agentId, config: { ...config, mailboxRouting: {} } }), false)
+  assert.equal(mailArrivalRoutingAllowsTrigger(route, { id, agentId: id, config }), false)
+  assert.equal(mailArrivalRoutingAllowsTrigger(route, { id, agentId, config: {
+    ...config, filter: { connectionId: accountId, folder: 'other' } } }), false)
 })

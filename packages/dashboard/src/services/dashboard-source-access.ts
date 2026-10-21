@@ -42,7 +42,7 @@ export const canReadDashboardSourceBasis = async (
         where: { id: scopeId, organizationId: context.actor.organizationId, deletedAt: null },
         select: { dashboardId: true, projectId: true },
       })
-      if (!channel) return false
+      if (!channel || !channel.projectId) return false
       // A room is in its project's team, a team's channel root included.
       if (await projectOwningTeamId(context.prisma, channel.projectId) !== context.membership.selectedTeamId) {
         return false
@@ -191,38 +191,46 @@ export const assertDashboardContentReadable = async (
   context: DashboardContext,
   dashboard: { id: string; projectId: string; organizationId: string; presentation: unknown },
 ): Promise<void> => {
-  const [widgets, versions] = await Promise.all([
-    context.prisma.dashboardWidget.findMany({
-      where: { dashboardId: dashboard.id, organizationId: dashboard.organizationId }, select: { sourceId: true },
-    }),
-    context.prisma.dashboardVersion.findMany({
-      where: { dashboardId: dashboard.id, organizationId: dashboard.organizationId },
-      select: { widgets: true, presentation: true },
-    }),
-  ])
+  const widgets = await context.prisma.dashboardWidget.findMany({
+    where: { dashboardId: dashboard.id, organizationId: dashboard.organizationId }, select: { sourceId: true },
+  })
   const presentation = DashboardPresentationSchema.parse(dashboard.presentation)
-  const sourceIds = new Set([
+  await assertDashboardSourcesReadableForViewer(context, dashboard, [...new Set([
     ...widgets.map((row) => row.sourceId), ...presentation.filters.map((row) => row.sourceId),
     ...presentation.attributions.map((row) => row.sourceId),
-  ])
+  ])])
   // The permanent shared conversation retains earlier derived data even when
-  // its widget is removed. Version source references remain part of its floor.
-  for (const version of versions) {
-    const previous = DashboardPresentationSchema.safeParse(version.presentation)
-    if (!Array.isArray(version.widgets) || !previous.success) {
-      throw new DashboardServiceError(409, 'DASHBOARD_HISTORY_INVALID', 'dashboard history needs review')
-    }
-    for (const widget of version.widgets) {
-      const definition = WidgetDefinitionSchema.safeParse(
-        widget && typeof widget === 'object' && !Array.isArray(widget) ? widget.spec : null,
-      )
-      if (!definition.success) {
+  // its widget is removed. Scan its entire source floor without retaining the
+  // growing history or a growing source-id set in memory.
+  const batchSize = 100
+  let beforeVersion: number | undefined
+  for (;;) {
+    const versions = await context.prisma.dashboardVersion.findMany({
+      where: { dashboardId: dashboard.id, organizationId: dashboard.organizationId,
+        ...(beforeVersion === undefined ? {} : { versionNumber: { lt: beforeVersion } }) },
+      select: { widgets: true, presentation: true, versionNumber: true },
+      orderBy: { versionNumber: 'desc' }, take: batchSize,
+    })
+    const sourceIds = new Set<string>()
+    for (const version of versions) {
+      const previous = DashboardPresentationSchema.safeParse(version.presentation)
+      if (!Array.isArray(version.widgets) || !previous.success) {
         throw new DashboardServiceError(409, 'DASHBOARD_HISTORY_INVALID', 'dashboard history needs review')
       }
-      sourceIds.add(definition.data.sourceId)
+      for (const widget of version.widgets) {
+        const definition = WidgetDefinitionSchema.safeParse(
+          widget && typeof widget === 'object' && !Array.isArray(widget) ? widget.spec : null,
+        )
+        if (!definition.success) {
+          throw new DashboardServiceError(409, 'DASHBOARD_HISTORY_INVALID', 'dashboard history needs review')
+        }
+        sourceIds.add(definition.data.sourceId)
+      }
+      for (const filter of previous.data.filters) sourceIds.add(filter.sourceId)
+      for (const attribution of previous.data.attributions) sourceIds.add(attribution.sourceId)
     }
-    for (const filter of previous.data.filters) sourceIds.add(filter.sourceId)
-    for (const attribution of previous.data.attributions) sourceIds.add(attribution.sourceId)
+    await assertDashboardSourcesReadableForViewer(context, dashboard, [...sourceIds])
+    if (versions.length < batchSize) break
+    beforeVersion = versions[versions.length - 1]!.versionNumber
   }
-  await assertDashboardSourcesReadableForViewer(context, dashboard, [...sourceIds])
 }

@@ -394,3 +394,33 @@ test('the source callback refuses a forged or stale proof, an unknown person and
     { ...stranger, requestHash: strangerHash })).statusCode, 403, 'nobody here signs in as that subject')
   assert.equal((await call(signAsRemember(claims), { binding })).statusCode, 400)
 })
+
+test('learned history passes a bounded limit and cursor to Remember without disclosing totals', async () => {
+  const h = harness()
+  for (let index = 0; index < 23; index++) h.stub.add(revisionOf({
+    cohort: shared(EXT_A), markdown: `Team lesson ${index}`, scopeKeys: [`channel:${chanA}`],
+  }))
+  h.stub.add(revisionOf({ cohort: shared(EXT_B), markdown: 'Foreign team lesson', scopeKeys: [`channel:${chanB}`] }))
+  const first = (await h.app.inject({ method: 'GET', url: `/api/agents/${agentId}/memories?scope=shared&limit=10` })).json()
+  assert.equal(first.data.records.length, 10)
+  assert.equal(first.meta.total, undefined)
+  assert.equal(first.meta.hasMore, true)
+  const cursor = encodeURIComponent(first.meta.nextCursor)
+  const second = (await h.app.inject({ method: 'GET',
+    url: `/api/agents/${agentId}/memories?scope=shared&limit=10&cursor=${cursor}` })).json()
+  assert.equal(second.data.records.length, 10)
+  assert.equal(second.data.records[0].text, 'Team lesson 10')
+  const last = (await h.app.inject({ method: 'GET',
+    url: `/api/agents/${agentId}/memories?scope=shared&limit=10&cursor=${encodeURIComponent(second.meta.nextCursor)}` })).json()
+  assert.equal(last.data.records.length, 3)
+  assert.equal(last.meta.hasMore, false)
+  assert.equal(h.stub.requests.filter(request => request.endpoint === 'discover').at(-1)!.body.limit, 10)
+  assert.equal(h.stub.requests.filter(request => request.endpoint === 'discover').at(-1)!.body.offset, 20)
+  for (const suffix of ['limit=101', 'limit=0', 'cursor=memory-offset:NaN', 'direction=backward']) {
+    assert.equal((await h.app.inject({ method: 'GET', url: `/api/agents/${agentId}/memories?${suffix}` })).statusCode, 400)
+  }
+  h.actor = actorIn(teamB, EXT_B)
+  const switched = (await h.app.inject({ method: 'GET',
+    url: `/api/agents/${agentId}/memories?scope=shared&limit=10&cursor=${cursor}` })).json()
+  assert.deepEqual(switched.data.records, [], 'the previous team cursor never admits its records')
+})

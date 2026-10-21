@@ -1,7 +1,8 @@
+import { useOpenRoute } from '../../../../navigation/useOpenRoute'
 import type { ComponentProps, ReactNode } from 'react'
 import { ChatToolDock } from '../tool-rail/ChatToolDock'
-import { useNavigate } from 'react-router-dom'
-import { CHAT_MESSAGE_MAX_CHARS, type AgentConversationRecord } from '@nessie/schemas'
+
+import { CHAT_MESSAGE_MAX_CHARS } from '@nessie/schemas'
 import type {
   AgentRecord,
   CallRecord,
@@ -18,7 +19,6 @@ import {
   StartCallFailureDialog,
 } from '../CallerCallDialog'
 import VoiceCallDialog from '../VoiceCallDialog'
-import { RenameConversationDialog } from '../RenameConversationDialog'
 import type { VoiceCallState } from '../../../../facades/voice/voice-call-client'
 import { DashboardWorkspacePanel } from '../../dashboards/DashboardWorkspacePanel'
 
@@ -63,16 +63,6 @@ interface ChannelOverlaysProps {
   mentionEntities: MentionEntity[]
   oversizePaste: string | null
   pendingMessages: PendingStreamMessage[]
-  /**
-   * Renaming the open conversation: the record the header is naming, and the
-   * open state of the dialog that edits it. Null record on a room's General
-   * thread, which has no conversation to rename.
-   */
-  renameConversation: {
-    conversation: AgentConversationRecord | null
-    onClose: () => void
-    open: boolean
-  }
   renderContent: (text: string) => ReactNode
   replyThread: ReturnType<typeof useReplyThread>
   selectedMessageAgent: ChannelAgentParticipant | null
@@ -130,7 +120,6 @@ export const ChannelOverlays = ({
   mentionEntities,
   oversizePaste,
   pendingMessages,
-  renameConversation,
   renderContent,
   replyThread,
   selectedMessageAgent,
@@ -151,7 +140,7 @@ export const ChannelOverlays = ({
   onOpenAgentActivity,
   onSendAsFile,
 }: ChannelOverlaysProps) => {
-  const navigate = useNavigate()
+  const navigate = useOpenRoute()
   const closeDashboard = () => {
     if (activeChannel) {
       // Only a conversation is named in the destination: closing a dashboard
@@ -195,12 +184,6 @@ export const ChannelOverlays = ({
     {dashboardId && activeChannel ? (
       <DashboardWorkspacePanel dashboardId={dashboardId} onClose={closeDashboard} />
     ) : null}
-
-    <RenameConversationDialog
-      conversation={renameConversation.conversation}
-      onClose={renameConversation.onClose}
-      open={renameConversation.open}
-    />
 
     <OversizePasteDialog
       limit={CHAT_MESSAGE_MAX_CHARS}

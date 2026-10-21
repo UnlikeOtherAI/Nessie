@@ -1,7 +1,8 @@
+import { useTranscriptRowState } from '../../primitives/transcript-row-state'
 import { useLayoutEffect, useRef, useState } from 'react'
 import { Ellipsis } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
-import type { CommsEndpointProvider, CommsMessage } from '@nessie/schemas'
+import type { CommsConversationDetail, CommsEndpointProvider, CommsMessage } from '@nessie/schemas'
 
 import { ContextMenu, type ContextMenuItem } from '../../overlays/ContextMenu'
 import { useContextMenu } from '../../overlays/useContextMenu'
@@ -9,6 +10,10 @@ import { CommsDeliveryTicks } from './CommsDeliveryTicks'
 import { CommsMessageAttachments } from './CommsMessageAttachments'
 import { fullDateLabel } from './inbox-format'
 import { providerName } from './provider-names'
+import { smsBillingFailure } from './sms-credit-recovery'
+import { BillingRecoveryNotice } from '../billing/BillingRecoveryNotice'
+import { useTranslateMessage } from '../../../facades/comms/translation'
+import { languageFlagEmoji, sharesBaseLanguage, translationSourceLanguageName } from './LanguagePicker'
 
 /** The Meta refusals a failed reply can carry, each with a sentence a person can act on. */
 const DELIVERY_ERROR_CODES = new Set([
@@ -22,7 +27,7 @@ const DELIVERY_ERROR_CODES = new Set([
 const MessageBody = ({ body }: { body: string }) => {
   const { t } = useTranslation('comms')
   const text = useRef<HTMLParagraphElement | null>(null)
-  const [expanded, setExpanded] = useState(false)
+  const [expanded, setExpanded] = useTranscriptRowState('comms:body-expanded', false)
   const [overflows, setOverflows] = useState(false)
   useLayoutEffect(() => {
     const element = text.current
@@ -46,6 +51,39 @@ const MessageBody = ({ body }: { body: string }) => {
   )
 }
 
+/** The other participant's language stays available without taking over the bubble. */
+const AlternateLanguageBody = ({ body, flag, label }: { body: string; flag: string | null; label: string }) => {
+  const { t } = useTranslation('comms')
+  const text = useRef<HTMLParagraphElement | null>(null)
+  const [expanded, setExpanded] = useTranscriptRowState('comms:alternate-expanded', false)
+  const [overflows, setOverflows] = useState(false)
+  useLayoutEffect(() => {
+    const element = text.current
+    if (!element || expanded) return undefined
+    const measure = () => setOverflows(element.scrollHeight > element.clientHeight + 1)
+    measure()
+    if (typeof ResizeObserver === 'undefined') return undefined
+    const observer = new ResizeObserver(measure)
+    observer.observe(element)
+    return () => observer.disconnect()
+  }, [body, expanded])
+  return (
+    <div className="comms-bubble-alternate">
+      <span className="comms-bubble-alternate-label">{label}</span>
+      <p className="comms-bubble-alternate-body" data-clamped={expanded ? undefined : 'true'} ref={text}>
+        {flag ? <span aria-hidden="true" className="comms-bubble-language-flag">{flag}</span> : null}
+        {body}
+      </p>
+      {overflows || expanded ? (
+        <button className="comms-text-button comms-bubble-alternate-toggle"
+          onClick={() => setExpanded((value) => !value)} type="button">
+          {expanded ? t('timeline.showLess') : t('timeline.showMore')}
+        </button>
+      ) : null}
+    </div>
+  )
+}
+
 /**
  * One message in a timeline group (docs/plans/2026-09-28-comms/inbox.md §4):
  * the bubble, its full time as a title, and a ⋯ menu that appears on hover
@@ -53,15 +91,62 @@ const MessageBody = ({ body }: { body: string }) => {
  * keeps its place and loses its words; a failed reply says why, when the
  * provider said.
  */
-export const CommsMessageBubble = ({ canUpdateState, message, onDisposition, provider }: {
+export const CommsMessageBubble = ({
+  canUpdateState,
+  conversationId,
+  message,
+  onDisposition,
+  provider,
+  translation,
+}: {
   canUpdateState: boolean
+  conversationId: string
   message: CommsMessage
   onDisposition: (message: CommsMessage) => void
   provider: CommsEndpointProvider
+  translation?: CommsConversationDetail['translation']
 }) => {
   const { t, i18n } = useTranslation('comms')
+  const { t: billingText } = useTranslation('billing')
   const menu = useContextMenu()
   const button = useRef<HTMLButtonElement | null>(null)
+  const [manualTranslation, setManualTranslation] = useTranscriptRowState('comms:manual-translation', false)
+  const [showOriginal, setShowOriginal] = useTranscriptRowState('comms:show-original', false)
+  const targetLanguage = translation?.targetLanguage ?? null
+  const retainedSource = message.kind === 'outbound' ? message.translationSource : null
+  const retainedSourceMatches = Boolean(translation?.active && targetLanguage && retainedSource
+    && sharesBaseLanguage(retainedSource.sourceLanguage, targetLanguage))
+  const automaticTranslation = Boolean(translation?.active && targetLanguage && message.body
+    && !message.deletedByCustomer && (message.kind === 'inbound'
+      || (message.kind === 'outbound' && retainedSource
+        && !sharesBaseLanguage(retainedSource.sourceLanguage, targetLanguage))))
+  const translated = useTranslateMessage(
+    conversationId,
+    message.id,
+    targetLanguage,
+    manualTranslation || automaticTranslation,
+  )
+  const currentTranslation = translated.data?.targetLanguage === targetLanguage ? translated.data : null
+  const retainedSourceVisible = retainedSourceMatches && !showOriginal
+  const translatedVisible = Boolean(currentTranslation && !showOriginal
+    && (manualTranslation || (translation?.active && message.kind !== 'note')))
+  const operatorLanguageVisible = translatedVisible || retainedSourceVisible
+  const displayedBody = translatedVisible
+    ? currentTranslation?.body ?? message.body
+    : retainedSourceVisible ? retainedSource?.body ?? message.body : message.body
+  const alternateBody = operatorLanguageVisible && displayedBody.trim() !== message.body.trim()
+    ? message.body : null
+  const alternateLanguage = translatedVisible && currentTranslation
+    ? currentTranslation.sourceLanguage : retainedSource?.targetLanguage ?? null
+  const alternateLanguageFlag = alternateLanguage ? languageFlagEmoji(alternateLanguage) : null
+  const alternateLabel = alternateLanguage ? t(message.kind === 'outbound'
+    ? 'translation.sentToClientIn' : 'translation.customerWroteIn', {
+    language: translationSourceLanguageName(
+      alternateLanguage,
+      i18n.language,
+      t('translation.unknownLanguage'),
+    ),
+  }) : null
   const items: ContextMenuItem[] = []
   const disposable = canUpdateState && message.kind === 'inbound'
     && (message.replyDisposition === 'needs_reply' || message.replyDisposition === 'no_reply_needed')
@@ -73,9 +158,26 @@ export const CommsMessageBubble = ({ canUpdateState, message, onDisposition, pro
     })
   }
   if (message.body && !message.deletedByCustomer) {
+    if (translation?.available && targetLanguage) {
+      items.push(currentTranslation || retainedSourceMatches ? {
+        kind: 'item', id: 'translation-toggle',
+        label: operatorLanguageVisible ? t('translation.showOriginal') : t('translation.showTranslation'),
+        onSelect: () => {
+          setManualTranslation(true)
+          setShowOriginal(operatorLanguageVisible)
+        },
+      } : {
+        kind: 'item', id: 'translate', label: t('translation.translateMessage'),
+        onSelect: () => {
+          setManualTranslation(true)
+          setShowOriginal(false)
+          void translated.refetch()
+        },
+      })
+    }
     items.push({
       kind: 'item', id: 'copy', label: t('timeline.copyText'),
-      onSelect: () => void navigator.clipboard?.writeText(message.body),
+      onSelect: () => void navigator.clipboard?.writeText(displayedBody),
     })
   }
   const failureSentence = message.deliveryState === 'failed' && message.deliveryErrorCode
@@ -84,14 +186,25 @@ export const CommsMessageBubble = ({ canUpdateState, message, onDisposition, pro
     : null
   const bubbleClass = message.kind === 'note' ? 'comms-note-body'
     : message.kind === 'outbound' ? 'comms-bubble comms-bubble-outbound' : 'comms-bubble comms-bubble-inbound'
+  const billingFailure = smsBillingFailure(message, provider)
   return (
     <div className={`comms-message flex min-w-0 items-center gap-1 ${message.kind === 'outbound' ? 'flex-row-reverse' : ''}`}>
+      <div className="grid min-w-0 gap-2">
       <article className={`min-w-0 ${bubbleClass}`} title={fullDateLabel(message.occurredAt, i18n.language)}>
         {message.deletedByCustomer ? (
           <p className="text-sm italic text-[color:var(--tx3)]" data-message-state="unsent">{t('messages.unsent')}</p>
         ) : (
           <>
-            {message.body ? <MessageBody body={message.body} /> : null}
+            {message.body ? <MessageBody body={displayedBody} /> : null}
+            {alternateBody && alternateLabel ? (
+              <AlternateLanguageBody body={alternateBody} flag={alternateLanguageFlag} label={alternateLabel} />
+            ) : null}
+            {translated.isFetching ? (
+              <div className="comms-bubble-footer text-[color:var(--tx3)]">{t('translation.translating')}</div>
+            ) : null}
+            {translated.isError ? (
+              <div className="comms-bubble-footer text-[color:var(--danger-text)]">{t('translation.translateFailed')}</div>
+            ) : null}
             <CommsMessageAttachments message={message} provider={provider} />
           </>
         )}
@@ -107,6 +220,11 @@ export const CommsMessageBubble = ({ canUpdateState, message, onDisposition, pro
           <div className="comms-bubble-footer text-[color:var(--danger-text)]">{failureSentence}</div>
         ) : null}
       </article>
+      {billingFailure && (
+        <BillingRecoveryNotice sms unconfirmedSms={billingFailure === 'smsBillingNotSent'}
+          message={billingText(`recovery.${billingFailure}`)} />
+      )}
+      </div>
       {items.length > 0 ? (
         <button
           aria-expanded={menu.anchor !== null}

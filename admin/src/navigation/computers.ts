@@ -10,6 +10,9 @@ export const COMPUTER_SESSIONS_PATH = '/admin/computers/sessions'
 export const computerPath = (executorId: string): string =>
   `${COMPUTERS_PATH}/${encodeURIComponent(executorId)}`
 
+/** A computer's People tab: who may use it, and the switch for the whole team. */
+export const computerPeoplePath = (executorId: string): string => `${computerPath(executorId)}?tab=people`
+
 /** One coding session on a computer, as its viewer. */
 export const computerSessionPath = (executorId: string, sessionId: string): string =>
   `${computerPath(executorId)}/sessions/${encodeURIComponent(sessionId)}`

@@ -98,7 +98,7 @@ const main = async () => {
     await page.getByRole('dialog').getByRole('button', { name: /Close/ }).click()
     await page.getByRole('button', { name: 'Edit HTML' }).click()
     await detail.locator('p').fill('Edited visually')
-    await page.getByRole('button', { name: 'Save new version' }).click()
+    await page.getByRole('button', { name: 'Save version' }).click()
     let saved
     for (let attempt = 0; attempt < 40; attempt += 1) {
       saved = await call(`/api/knowledge-base/pages/${html.id}`)

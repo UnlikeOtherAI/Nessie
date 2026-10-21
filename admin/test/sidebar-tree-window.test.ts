@@ -14,7 +14,7 @@ import {
 /**
  * The Channels menu's list of an agent DM's conversations, for a reader who
  * prefers Tree: what it opens with, and what Load more adds
- * (docs/plans/2026-09-29-navigation-style-preference.md).
+ * (docs/done/2026-09-29-navigation-style-preference.md).
  */
 
 const NOW = Date.parse('2026-09-29T12:00:00.000Z')

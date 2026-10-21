@@ -1,10 +1,14 @@
+import { knowledgePageSourcePolicyAgentIdsInTransaction, lockAttachmentOwnershipInTransaction,
+  lockKnowledgeSourcePolicyAgentIdsInTransaction } from '@nessie/db'
+import { admitVersionAttachmentInTransaction } from './version-attachment-ownership.js'
 import { createHash } from 'node:crypto'
 
 import { Prisma, type PrismaClient } from '@prisma/client'
 import { KnowledgeConflictError } from './errors.js'
-import { markdownProjectionForAttachment, indexVersionChunks, type NativeKnowledgeProviderOptions } from './native-version-writer.js'
+import { markdownProjectionForAttachment, indexVersionChunks, getMutablePage, type NativeKnowledgeProviderOptions } from './native-version-writer.js'
 import { mergeVersionDisclosure, persistVersionDisclosure } from './version-disclosure.js'
 import { CORE_DOCUMENT_ROLES, coreDocumentFilename } from './agent-core-contract.js'
+import { isCollapsibleVersion, releaseCollapsedVersion, supersededAttachment } from './version-collapse.js'
 import type {
   AgentCoreDocumentUpdateInput,
   AgentCoreDocumentUpdateResult,
@@ -33,11 +37,22 @@ const bindCoreAttachment = async (
   pageId: string,
   organizationId: string,
 ): Promise<void> => {
+  await admitVersionAttachmentInTransaction(tx, organizationId, attachmentId)
   const bound = await tx.attachment.updateMany({
     data: { knowledgePageId: pageId },
     where: { id: attachmentId, organizationId, OR: [{ knowledgePageId: null }, { knowledgePageId: pageId }] },
   })
   if (bound.count !== 1) throw new KnowledgeConflictError('Core attachment belongs to another document')
+}
+
+const lockCoreSourcePolicies = async (
+  tx: Prisma.TransactionClient, organizationId: string, pageIds: string[], agentIds: string[],
+): Promise<string[]> => {
+  const owners = await Promise.all(pageIds.map((pageId) =>
+    knowledgePageSourcePolicyAgentIdsInTransaction(tx, organizationId, pageId)))
+  const ids = [...new Set([...agentIds, ...owners.flat()])].sort()
+  await lockKnowledgeSourcePolicyAgentIdsInTransaction(tx, ids)
+  return ids
 }
 
 /**
@@ -118,9 +133,14 @@ export const migrateAgentCoreDocuments = async (
         projectId: input.projectId,
         deletedAt: null,
       },
-      select: { id: true, teamId: true, visibility: true, sensitivityTier: true },
+      select: { id: true, teamId: true, visibility: true, sensitivityTier: true, privateToAgentId: true },
     })
     if (!space) throw new KnowledgeConflictError('Agent document home is unavailable')
+    await lockCoreSourcePolicies(tx, input.organizationId, [],
+      [input.agentId, ...(space.privateToAgentId ? [space.privateToAgentId] : [])])
+    await lockAttachmentOwnershipInTransaction(
+      tx, input.organizationId, input.drafts.map((draft) => draft.attachmentId),
+    )
     const pageIds: string[] = []
     for (const draft of projections) {
       const page = await tx.knowledgePage.create({
@@ -212,6 +232,8 @@ export const migrateAgentCoreDocuments = async (
  * a new immutable version and advances the published pointer under a version
  * CAS.  It deliberately never touches Agent.systemPrompt/speakingStyle.
  */
+class CoreDocumentStaleRollback extends Error {}
+
 export const updateAgentCoreDocuments = async (
   prisma: PrismaClient,
   options: NativeKnowledgeProviderOptions,
@@ -225,7 +247,7 @@ export const updateAgentCoreDocuments = async (
     return { ...draft, projection }
   }))
 
-  return prisma.$transaction(async (tx) => {
+  return prisma.$transaction<AgentCoreDocumentUpdateResult>(async (tx) => {
     await tx.$executeRaw(Prisma.sql`
       SELECT pg_advisory_xact_lock(hashtext(${input.agentId}), hashtext('agent_core_migration'))
     `)
@@ -249,14 +271,32 @@ export const updateAgentCoreDocuments = async (
       where: { agentId: input.agentId }, select: { documentCount: true },
     })
     if (!marker) throw new KnowledgeConflictError('Agent core migration is not complete')
-    const mappings = await tx.agentCoreDocument.findMany({
+    const mappingsQuery = {
       where: { agentId: input.agentId },
       include: {
         page: {
-          include: { publishedVersion: { include: { basisScopes: true, disclosureSources: true } } },
+          include: {
+            publishedVersion: { include: { basisScopes: true, disclosureSources: true } },
+            versions: { orderBy: { versionNumber: 'desc' }, take: 1, select: { id: true } },
+          },
         },
       },
+    } satisfies Prisma.AgentCoreDocumentFindManyArgs
+    let mappings = await tx.agentCoreDocument.findMany(mappingsQuery)
+    const home = await tx.knowledgeSpace.findFirst({
+      where: { id: input.spaceId, organizationId: input.organizationId }, select: { privateToAgentId: true },
     })
+    const policyIds = await lockCoreSourcePolicies(tx, input.organizationId, mappings.map((mapping) => mapping.pageId),
+      [input.agentId, ...(home?.privateToAgentId ? [home.privateToAgentId] : [])])
+    // Native core edits lock the page before its attachment. Take every mapped
+    // page in UUID order, then reload the CAS basis after acquiring those locks.
+    for (const pageId of mappings.map((mapping) => mapping.pageId).sort()) {
+      await getMutablePage(tx, input.organizationId, pageId, policyIds)
+    }
+    mappings = await tx.agentCoreDocument.findMany(mappingsQuery)
+    await lockAttachmentOwnershipInTransaction(
+      tx, input.organizationId, input.drafts.map((draft) => draft.attachmentId),
+    )
     const mappedByRole = new Map(mappings.map((mapping) => [mapping.role, mapping]))
     if (mappings.length === 0) {
       if (marker.documentCount !== 0) throw new KnowledgeConflictError('Agent core instructions are incomplete')
@@ -269,7 +309,7 @@ export const updateAgentCoreDocuments = async (
           projectId: input.projectId,
           deletedAt: null,
         },
-        select: { id: true, teamId: true, visibility: true, sensitivityTier: true },
+        select: { id: true, teamId: true, visibility: true, sensitivityTier: true, privateToAgentId: true },
       })
       if (!space) throw new KnowledgeConflictError('Agent document home is unavailable')
       const pageIds: string[] = []
@@ -346,14 +386,31 @@ export const updateAgentCoreDocuments = async (
       const mapping = mappedByRole.get(draft.role)
       const previous = mapping?.page.publishedVersion
       if (!mapping || mapping.page.deletedAt || !previous || !draft.expectedPublishedVersionId
-        || previous.id !== draft.expectedPublishedVersionId) return null
+        || previous.id !== draft.expectedPublishedVersionId
+        || mapping.page.versions[0]?.id !== previous.id) return null
       return { draft, mapping, previous }
     })
     if (prepared.some((entry) => entry === null)) return { kind: 'stale' }
     const pageIds: string[] = []
+    const releasedAttachmentIds: string[] = []
     for (const entry of prepared) {
       if (!entry) continue
       const { draft, mapping, previous } = entry
+      // Claim the published pointer before anything moves under it.
+      const claimed = await tx.knowledgePage.updateMany({
+        where: { id: mapping.pageId, publishedVersionId: previous.id },
+        data: { revision: { increment: 1 } },
+      })
+      if (claimed.count !== 1) throw new CoreDocumentStaleRollback()
+      // Inside the quiet window a person's edits replace the published version
+      // they wrote last; a run that pinned it keeps it, so it is never replaced.
+      const collapses = input.versionIntent !== undefined && await isCollapsibleVersion(tx, {
+        author: { id: input.authorId, type: input.authorType },
+        latest: previous,
+        page: mapping.page,
+        republishes: true,
+      })
+      if (collapses) await releaseCollapsedVersion(tx, previous)
       await bindCoreAttachment(tx, draft.attachmentId, mapping.pageId, input.organizationId)
       const version = await tx.knowledgePageVersion.create({ data: {
         attachmentId: draft.attachmentId,
@@ -364,20 +421,28 @@ export const updateAgentCoreDocuments = async (
         pageId: mapping.pageId,
         sourceContentHash: draft.projection.sourceContentHash,
         trust: input.trust ?? (input.authorType === 'agent' ? 'inferred' : 'explicitly_confirmed'),
-        versionNumber: previous.versionNumber + 1,
+        versionNumber: collapses ? previous.versionNumber : previous.versionNumber + 1,
       } })
       await persistVersionDisclosure(tx, {
         disclosure: mergeVersionDisclosure(previous, undefined),
         organizationId: input.organizationId,
         versionId: version.id,
       })
-      const advanced = await tx.knowledgePage.updateMany({
-        where: { id: mapping.pageId, publishedVersionId: previous.id },
-        data: { publishedVersionId: version.id, revision: { increment: 1 }, status: 'published' },
+      await tx.knowledgePage.update({
+        where: { id: mapping.pageId },
+        data: {
+          openVersionId: input.versionIntent === 'autosave' ? version.id : null,
+          publishedVersionId: version.id,
+          status: 'published',
+        },
       })
-      if (advanced.count !== 1) return { kind: 'stale' }
       await indexVersionChunks(tx, options, mapping.page, version)
-      if (options.onPagePublished) {
+      if (collapses) {
+        const released = await supersededAttachment(tx, previous.attachmentId)
+        if (released) releasedAttachmentIds.push(released)
+      }
+      // A replacement continues the publication already announced for this sitting.
+      if (!collapses && options.onPagePublished) {
         await options.onPagePublished(tx, {
           actorUserId: input.authorType === 'user' ? input.authorId : null,
           organizationId: input.organizationId,
@@ -389,6 +454,9 @@ export const updateAgentCoreDocuments = async (
       }
       pageIds.push(mapping.pageId)
     }
-    return { kind: 'updated', pageIds }
+    return { kind: 'updated', pageIds, releasedAttachmentIds }
+  }).catch((error: unknown) => {
+    if (error instanceof CoreDocumentStaleRollback) return { kind: 'stale' } as const
+    throw error
   })
 }

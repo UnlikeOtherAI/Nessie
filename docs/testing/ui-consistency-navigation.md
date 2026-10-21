@@ -55,7 +55,10 @@ Connected-mail screenshots cover phone/tablet/desktop real-shell journeys.
 geometry and paging at 390, 820 and 1440 pixels, plus Dialog error retention and
 successful fixture writes. Saved replies checks deliberately list a foreign
 team first, assert only the selected team's space is searched and prove honest
-incremental loading. Screenshots are inspected from
+incremental loading. The focused `node e2e/navigation-forms/saved-reply.mjs`
+headless check creates an owner-written reply and verifies that publication pins
+exactly the returned version; it never rereads a newer version at click time.
+Screenshots are inspected from
 `admin/e2e/screenshots/navigation-forms`.
 `test:e2e:cold-clients` exercises an unavailable-provider nested CRM record
 cold link in the real shell at the same widths and verifies the declared

@@ -18,6 +18,7 @@
  */
 export const ADMISSION_REFUSAL_CODES = [
   'UOA_ACCESS_REVOKED',
+  'UOA_SELECTED_TEAM_REQUIRED',
   'ACCOUNT_DEACTIVATED',
   'ORGANIZATION_MEMBERSHIP_REQUIRED',
 ] as const
@@ -49,7 +50,7 @@ export const isAdmissionRefusal = (
 
 /** Only UnlikeOtherAI's live check is asked again by a renewal. */
 export const isRenewableAdmissionRefusal = (code: AdmissionRefusalCode): boolean =>
-  code === 'UOA_ACCESS_REVOKED'
+  code === 'UOA_ACCESS_REVOKED' || code === 'UOA_SELECTED_TEAM_REQUIRED'
 
 /**
  * The one rule every surface that meets a refusal follows — an API call, the

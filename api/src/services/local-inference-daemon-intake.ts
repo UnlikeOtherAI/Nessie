@@ -1,4 +1,6 @@
 import type { PrismaClient } from '@prisma/client'
+import type { NessieConfig } from '@nessie/config'
+import type { EncryptionKeyRingInput } from '@nessie/runtime'
 
 import { verifyLocalInferenceEnvelope } from '@nessie/local-inference-host'
 
@@ -16,13 +18,22 @@ type Envelope = {
 
 export const authenticateLocalInferenceDaemonEnvelope = async (
   prisma: PrismaClient,
-  input: { body: unknown; envelope: Envelope; purpose: 'control' | 'frames' | 'poll' | 'result' | 'goodbye' | 'resource' | 'termination' },
+  input: { config?: NessieConfig; encryptionKeyRing?: EncryptionKeyRingInput;
+    body: unknown; envelope: Envelope;
+    purpose: 'control' | 'frames' | 'poll' | 'result' | 'goodbye' | 'resource' | 'termination' },
 ): Promise<{
   authorization: NonNullable<Awaited<ReturnType<typeof authorizeLocalInferenceDaemon>>>
   hostId: string
   stillAuthorized: (tx: Parameters<typeof executorLocalInferenceDaemonStillAuthorized>[0]) => Promise<boolean>
 } | null> => {
-  const authorization = await authorizeLocalInferenceDaemon(prisma, input.envelope)
+  const receiptPurpose = input.purpose === 'result' || input.purpose === 'termination' ? input.purpose : undefined
+  const authorization = await authorizeLocalInferenceDaemon(prisma, input.envelope, input.config ? {
+    config: input.config, ...(receiptPurpose && input.encryptionKeyRing ? { receipt: {
+      purpose: receiptPurpose, body: input.body, encryptionKeyRing: input.encryptionKeyRing,
+    } } : {}),
+  } : undefined)
+  const stillAuthorized = (tx: Parameters<typeof executorLocalInferenceDaemonStillAuthorized>[0]) =>
+    executorLocalInferenceDaemonStillAuthorized(tx, authorization!, receiptPurpose)
   const host = authorization?.host
   const verified = authorization
     ? verifyLocalInferenceEnvelope({
@@ -34,9 +45,12 @@ export const authenticateLocalInferenceDaemonEnvelope = async (
   const sentAt = Date.parse(input.envelope.sentAt)
   if (!host || !authorization || !verified.ok || input.envelope.purpose !== input.purpose
     || !Number.isFinite(sentAt) || Math.abs(Date.now() - sentAt) > 30_000
-    || BigInt(input.envelope.connectionEpoch) !== BigInt(host.connectionEpoch)) return null
+    || BigInt(input.envelope.connectionEpoch) !== BigInt(authorization.personalAuthority?.kind === 'personal_receipt'
+      ? authorization.personalAuthority.scope.hostEpoch : host.connectionEpoch)) return null
   const accepted = await prisma.$transaction(async (tx) => {
-    if (!await executorLocalInferenceDaemonStillAuthorized(tx, authorization)) return false
+    if (!await stillAuthorized(tx)) return false
+    // Original receipts use their immutable attempt digest/fence, independent of a newer host's sequence.
+    if (authorization.personalAuthority?.kind === 'personal_receipt') return true
     await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${`local-inference-host:${host.id}:${input.purpose}`}::text, 0))`
     const prior = await tx.localInferenceHostSequence.findUnique({
       where: { hostId_purpose: { hostId: host.id, purpose: input.purpose } }, select: { lastSequence: true },
@@ -53,7 +67,7 @@ export const authenticateLocalInferenceDaemonEnvelope = async (
     ? {
       authorization,
       hostId: host.id,
-      stillAuthorized: (tx) => executorLocalInferenceDaemonStillAuthorized(tx, authorization),
+      stillAuthorized,
     }
     : null
 }

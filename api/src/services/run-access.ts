@@ -1,8 +1,10 @@
 import type { PrismaClient, RunReplyPlacement } from '@prisma/client'
 import { canReadDashboardConversation } from '@nessie/dashboard'
-import { agentWorkingInTeamWhere, channelInTeamWhere, NO_SELECTED_TEAM_ID } from '@nessie/db'
+import {
+  agentWorkingInTeamWhere, channelInTeamWhere, NO_SELECTED_TEAM_ID, resolveChannelOwningTeamId,
+} from '@nessie/db'
 import type { RunStatus } from '@nessie/schemas'
-import { buildAgentVisibilityWhere, projectOwningTeamId } from '@nessie/team-admin'
+import { buildAgentVisibilityWhere } from '@nessie/team-admin'
 
 // Statuses a run can be in while it is still live — the set the status surface
 // lists and the only set from which a run can be cancelled.
@@ -50,9 +52,11 @@ export type AccessibleRun = {
 export const runRoomTeamId = async (prisma: PrismaClient, runId: string): Promise<string> => {
   const run = await prisma.run.findUnique({
     where: { id: runId },
-    select: { thread: { select: { channel: { select: { projectId: true } } } } },
+    select: { thread: { select: { channel: { select: { id: true, organizationId: true } } } } },
   })
-  return (run && await projectOwningTeamId(prisma, run.thread.channel.projectId)) ?? NO_SELECTED_TEAM_ID
+  return (run && await resolveChannelOwningTeamId(prisma, {
+    channelId: run.thread.channel.id, organizationId: run.thread.channel.organizationId,
+  })) ?? NO_SELECTED_TEAM_ID
 }
 
 /**

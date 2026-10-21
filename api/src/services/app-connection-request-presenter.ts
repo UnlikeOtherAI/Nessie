@@ -1,8 +1,9 @@
 import type { PrismaClient } from '@prisma/client'
+import { prepareUoaEntitlementRead, type ResolveLiveEntitlementsDeps } from '@nessie/runtime'
 import {
-  fingerprintMcpToolDescriptor,
+  mcpRegistryDescriptorName,
+  mcpRegistryDescriptorFingerprint,
   isMcpOperationAllowed,
-  mcpToolDescriptorAnnotationsFromMetadata,
   storeCatalogWhere,
 } from '@nessie/mcp-manage'
 import {
@@ -19,6 +20,20 @@ const record = (value: unknown): Record<string, unknown> =>
     ? value as Record<string, unknown>
     : {}
 
+/** Prepare remote recovery authority before the caller takes claim/grant locks. */
+export const prepareAppConnectionPresenterRead = async (
+  prisma: PrismaClient, actor: AuthorizedActionContext, requestId: string,
+): Promise<ResolveLiveEntitlementsDeps> => {
+  const request = await prisma.agentAppConnectionRequest.findFirst({ where: { id: requestId,
+    organizationId: actor.tenant.organizationId, requestedByUserId: actor.actor.actorId },
+  select: { recoveryCredentialRef: true } })
+  if (!request?.recoveryCredentialRef) return {}
+  return { preparedUoaRead: await prepareUoaEntitlementRead(prisma, {
+    organizationId: actor.tenant.organizationId, userId: actor.actor.actorId,
+    uoaIdentity: actor.actionContext.uoaIdentity,
+  }) }
+}
+
 type ProjectedTool = {
   description: string
   id: string
@@ -29,15 +44,6 @@ type ProjectedTool = {
   transportConfig: unknown
 }
 
-const descriptorName = (entry: Pick<ProjectedTool, 'toolId' | 'transportConfig'>): string | null => {
-  const configured = record(entry.transportConfig).toolName
-  if (typeof configured === 'string' && configured.length > 0) return configured
-  const separator = entry.toolId.lastIndexOf(':')
-  return separator >= 0 && separator < entry.toolId.length - 1
-    ? entry.toolId.slice(separator + 1)
-    : null
-}
-
 const toolIsAvailableToAgent = (
   entry: ProjectedTool,
   toolPolicy: unknown,
@@ -45,15 +51,9 @@ const toolIsAvailableToAgent = (
   agentId: string,
   scopeType: string,
 ): boolean => {
-  const name = descriptorName(entry)
+  const name = mcpRegistryDescriptorName(entry)
   if (!name) return false
-  const fingerprint = fingerprintMcpToolDescriptor({
-    annotations: mcpToolDescriptorAnnotationsFromMetadata(entry.metadata),
-    description: entry.description,
-    inputSchema: entry.inputSchema,
-    name,
-    outputSchema: entry.outputSchema,
-  })
+  const fingerprint = mcpRegistryDescriptorFingerprint(entry, name)
   return isMcpOperationAllowed(record(toolPolicy) as Record<string, boolean>, entry.id, scopeType,
     entry.metadata, grants.filter((grant) => grant.toolId === entry.id).map((grant) => ({ ...grant, agentId })),
     agentId, fingerprint)
@@ -71,6 +71,7 @@ export const getAppConnectionRequestPresenter = async (
   prisma: PrismaClient,
   actorContext: AuthorizedActionContext,
   requestId: string,
+  entitlementDeps?: ResolveLiveEntitlementsDeps,
 ): Promise<AppSetupCardPresenter | null> => {
   if (actorContext.actor.actorType !== 'user') return null
 
@@ -187,7 +188,7 @@ export const getAppConnectionRequestPresenter = async (
   }))
 
   const recoveryState = request.recoveryCredentialRef
-    ? await getAppConnectionRecoveryState(prisma, actorContext, request) : null
+    ? await getAppConnectionRecoveryState(prisma, actorContext, request, entitlementDeps) : null
   if (request.recoveryCredentialRef && !recoveryState) return null
 
   const projectedTools = request.mcpInstance?.toolRegistryEntries ?? []

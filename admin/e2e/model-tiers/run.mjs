@@ -13,11 +13,13 @@ import { startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
  * What a settled screenshot alone cannot show, asserted here:
  * - the organisation's ladder is five levels, cheapest first, and a level
  *   whose model was switched off since says so on its own row, naming both;
- * - Save sends the whole ladder as one write, names trimmed, a blank name
- *   meaning the level's default;
- * - a team that uses the organisation's choices sees them read-only with no
- *   Save, and "Product's own" starts from them; a team the organisation
- *   locked cannot edit and is told why;
+ * - there is no Save: every change sends the whole ladder, a model at once
+ *   and a name once it rests or is left, names trimmed, a blank name meaning
+ *   the level's default; a ladder that would offer nothing is held, unsent,
+ *   with the rule shown;
+ * - a team that uses the organisation's choices sees them read-only, and
+ *   choosing "Product's own" writes its own ladder, started from them; a team
+ *   the organisation locked cannot edit and is told why;
  * - the agent picker offers the choices by name with the model in small type
  *   under each, leaves the switched-off one out, keeps a person's own plan,
  *   and keeps an agent's model that is not one of the choices;
@@ -61,22 +63,22 @@ try {
       .getByText(/kimi-k2 is switched off or no longer offered here, so people are not shown Expert/)
       .waitFor()
     await withdrawnRow.getByText(/Choose another model or remove it/).waitFor()
-    assert.equal(await org.getByRole('button', { name: 'Save' }).isDisabled(), true)
+    assert.equal(await org.getByRole('button', { name: 'Save' }).count(), 0, 'Simple choices save as they change')
     await shoot(org, `${viewport.name}-organisation`)
 
     if (viewport.name === 'desktop') {
-      // Rename level 1, move level 4 onto Gemini, and save as one write.
+      // Rename level 1 and move level 4 onto Gemini: each change sends the whole ladder.
       await section.getByLabel('Name people see for level 1').fill('  Everyday  ')
       await withdrawnRow.getByRole('combobox').click()
       const list = org.getByRole('listbox')
       await list.getByText('Gemini 3 Pro', { exact: true }).click()
       assert.equal(await withdrawnRow.getByText(/switched off or no longer offered here/).count(), 0)
+      await section.getByRole('status').filter({ hasText: 'Saved' }).waitFor()
       await shoot(org, `${viewport.name}-organisation-edited`)
-      await org.getByRole('button', { name: 'Save' }).click()
-      await section.getByText('Simple model choices saved.').waitFor()
       const writes = await org.evaluate(() => window.__modelTiersFixture.writes)
-      assert.equal(writes.length, 1)
-      assert.deepEqual(writes[0], {
+      // The resting name is merged into the model's write, or sent just before it.
+      assert.ok(writes.length >= 1 && writes.length <= 2, `${writes.length} writes`)
+      assert.deepEqual(writes.at(-1), {
         locked: false,
         scope: 'organization',
         value: {
@@ -98,7 +100,8 @@ try {
     const emptySection = empty.getByTestId('model-tiers-organization')
     await emptySection.getByRole('switch', { name: 'Show only these choices' }).click()
     await emptySection.getByText('Choose a model for at least one choice to show only these.').waitFor()
-    assert.equal(await empty.getByRole('button', { name: 'Save' }).isDisabled(), true)
+    assert.deepEqual(await empty.evaluate(() => window.__modelTiersFixture.writes), [],
+      'a ladder that would offer nothing is held, not sent')
     await shoot(empty, `${viewport.name}-organisation-empty`)
     await empty.close()
 
@@ -111,7 +114,9 @@ try {
     await shoot(team, `${viewport.name}-team-inherits`)
     await teamSection.getByRole('radio', { name: 'Product’s own' }).click()
     assert.equal(await teamSection.getByLabel('Name people see for level 3').inputValue(), 'Deep work')
-    await team.getByRole('button', { name: 'Save' }).waitFor()
+    // Choosing its own writes the team's own ladder, started from the organisation's.
+    await team.waitForFunction(() => window.__modelTiersFixture.writes.some((write) => write.scope === 'team'
+      && write.value?.tiers.some((tier) => tier.label === 'Deep work')))
     await shoot(team, `${viewport.name}-team-own`)
     await team.close()
 

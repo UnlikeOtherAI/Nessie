@@ -15,6 +15,7 @@ import {
 import { loadActiveAgentCoreDocuments, type ActiveCoreDocument } from './agent-core-documents.js'
 import { CORE_DOCUMENT_ROLES, coreDocumentFilename } from './agent-core-contract.js'
 import type { KnowledgeProvider } from './types.js'
+import type { VersionIntent } from './version-collapse.js'
 import type {
   KnowledgeAuthorType,
   KnowledgeDocumentOrigin,
@@ -315,6 +316,12 @@ export const writeCanonicalAgentCore = async (
     speakingStyle?: string | null
     systemPrompt?: string
     userId: string
+    /**
+     * The agent page saves each field as it is committed, so its edits are
+     * autosaves (`version-collapse.ts`); `version` also seals them, as leaving
+     * the Instructions tab does.
+     */
+    versionIntent?: VersionIntent
   },
 ): Promise<CanonicalAgentCore> => {
   if (!provider.updateAgentCoreDocuments) {
@@ -402,9 +409,26 @@ export const writeCanonicalAgentCore = async (
     })
     if (!existing) throw new Error('Agent core migration did not complete')
   }
-  if (input.systemPrompt === undefined && input.speakingStyle === undefined) return existing
   const systemPrompt = input.systemPrompt === undefined ? existing.systemPrompt : input.systemPrompt
   const speakingStyle = input.speakingStyle === undefined ? existing.speakingStyle : input.speakingStyle ?? ''
+  // An autosaving editor resends a field it did not change; that writes no version.
+  const autosave = input.versionIntent !== undefined
+  const changed = (role: 'identity' | 'working_rules'): boolean => role === 'identity'
+    ? input.systemPrompt !== undefined && (!autosave || systemPrompt !== existing.systemPrompt)
+    : input.speakingStyle !== undefined && (!autosave || speakingStyle !== existing.speakingStyle)
+  const sealOnly = input.systemPrompt === undefined && input.speakingStyle === undefined
+  const roles: ('identity' | 'working_rules')[] = sealOnly
+    ? []
+    : existing.documents.length === 0 ? ['identity', 'working_rules'] : CORE_DOCUMENT_ROLES.filter(changed)
+  if (roles.length === 0) {
+    if (input.versionIntent === 'version') {
+      await prisma.knowledgePage.updateMany({
+        where: { organizationId: input.organizationId, coreDocumentFor: { agentId: input.agentId } },
+        data: { openVersionId: null },
+      })
+    }
+    return existing
+  }
   const estimate = estimatedTokens(systemPrompt) + estimatedTokens(speakingStyle)
   if (estimate > agentCoreTokenBudget()) {
     throw new Error(
@@ -412,13 +436,8 @@ export const writeCanonicalAgentCore = async (
     )
   }
   const byRole = new Map(existing.documents.map((document) => [document.role, document]))
-  const roles: ('identity' | 'working_rules')[] = existing.documents.length === 0
-    ? ['identity', 'working_rules']
-    : [
-        ...(input.systemPrompt === undefined ? [] : ['identity' as const]),
-        ...(input.speakingStyle === undefined ? [] : ['working_rules' as const]),
-      ]
   const drafts: { attachmentId: string; expectedPublishedVersionId?: string; role: 'identity' | 'working_rules' }[] = []
+  let released: string[] = []
   try {
     for (const role of roles) {
       const text = role === 'identity' ? systemPrompt : speakingStyle
@@ -439,11 +458,15 @@ export const writeCanonicalAgentCore = async (
     const result = await provider.updateAgentCoreDocuments({
       agentId: input.agentId, authorId: input.userId, authorType: 'user', drafts, organizationId: input.organizationId,
       projectId, spaceId: home.spaceId,
+      ...(input.versionIntent ? { versionIntent: input.versionIntent } : {}),
     })
     if (result.kind === 'stale') throw new Error('Agent instructions changed while you were editing; reload and retry')
+    released = result.releasedAttachmentIds ?? []
   } catch (error) {
     await deleteStaged(files, drafts.map((draft) => draft.attachmentId), input.organizationId, input.attribution)
     throw error
   }
+  // Committed: the versions these edits replaced no longer name their bytes.
+  await deleteStaged(files, released, input.organizationId, input.attribution)
   return toCanonical(await readCore(prisma, files, input.agentId, input.organizationId))
 }

@@ -8,6 +8,7 @@ const ORGANIZATION_ID = '11111111-1111-4111-8111-111111111111'
 const USER_ID = '22222222-2222-4222-8222-222222222222'
 const INSTANCE_ID = '33333333-3333-4333-8333-333333333333'
 const CATALOG_ID = '44444444-4444-4444-8444-444444444444'
+const TEAM_ID = '55555555-5555-4555-8555-555555555555'
 
 const createContext = (managed: boolean) => {
   const mutations = {
@@ -16,6 +17,10 @@ const createContext = (managed: boolean) => {
     transaction: 0,
   }
   const prisma = {
+    organization: { findUnique: async () => ({ externalOrgId: null }) },
+    team: { findMany: async () => [{ id: TEAM_ID }] },
+    project: { findMany: async () => [] },
+    channel: { findMany: async () => [] },
     channelMember: { findMany: async () => [] },
     mcpServerInstance: {
       delete: async () => {
@@ -39,10 +44,11 @@ const createContext = (managed: boolean) => {
       }),
     },
     organizationMember: {
+      findFirst: async () => ({ id: 'current-local-membership' }),
       findUnique: async () => ({ deactivatedAt: null, role: 'owner' }),
     },
     projectMember: { findMany: async () => [] },
-    teamMember: { findMany: async () => [] },
+    teamMember: { findMany: async () => [{ teamId: TEAM_ID }] },
     toolRegistryEntry: {
       deleteMany: async () => {
         mutations.registryDelete += 1
@@ -58,11 +64,11 @@ const createContext = (managed: boolean) => {
     actorContext: {
       actionContext: { effectiveUserId: USER_ID, requestId: 'managed-uninstall' },
       actor: { actorId: 'assistant-agent', actorType: 'agent' },
-      tenant: { organizationId: ORGANIZATION_ID },
+      tenant: { organizationId: ORGANIZATION_ID, teamId: TEAM_ID },
     },
     agentId: 'assistant-agent',
     agentKind: 'personal_assistant',
-    channel: { id: 'channel-1', organizationId: ORGANIZATION_ID },
+    channel: { id: 'channel-1', organizationId: ORGANIZATION_ID, owningTeamId: TEAM_ID },
     prisma,
     realtimeTransport: {},
     run: {
@@ -103,4 +109,13 @@ test('connector_uninstall still removes an ordinary connector', async () => {
     registryDelete: 1,
     transaction: 1,
   })
+})
+
+test('connector_uninstall without a selected team refuses before any mutation', async () => {
+  const { context, mutations } = createContext(false)
+  const unselected = { ...context, actorContext: { ...context.actorContext,
+    tenant: { organizationId: context.actorContext.tenant.organizationId } },
+  channel: { ...context.channel, owningTeamId: null } }
+  await assert.rejects(runConnectorUninstallTool(unselected, { instanceId: INSTANCE_ID }), /no selected team/)
+  assert.deepEqual(mutations, { instanceDelete: 0, registryDelete: 0, transaction: 0 })
 })

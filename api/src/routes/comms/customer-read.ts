@@ -8,7 +8,7 @@ import { z } from 'zod'
 
 import { createApiResponse, parseInput, sendApiError } from '../../lib/api.js'
 import { listVisibleCustomerAuthorities } from '../../services/comms/customer-authority-access.js'
-import { CustomerProviderError } from '../../services/comms/customer-provider.js'
+import { CustomerProviderError } from '@nessie/team-admin'
 import {
   customerViewer, resolveCustomerProvider, type DeepCrmConnection,
 } from '../../services/comms/customer-provider-resolution.js'

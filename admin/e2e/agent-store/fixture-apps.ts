@@ -1,4 +1,6 @@
-import { APP_CATEGORY_LABELS, type AppCategory, type AppListResponse, type AppSummaryRecord } from '@nessie/schemas'
+import {
+  APP_CATEGORY_LABELS, type AppCategory, type AppListResponse, type AppSummaryRecord, type AppDetailRecord,
+} from '@nessie/schemas'
 
 /**
  * A small app catalogue for the one job this suite gives the Apps page: being
@@ -20,6 +22,9 @@ const app = (
   overrides: Partial<AppSummaryRecord> = {},
 ): AppSummaryRecord => ({
   aliases: [],
+  nessieApproved: false,
+  madeByNessie: false,
+  nessieApproval: null,
   appSource: 'mcp_registry',
   authMethod: 'oauth2',
   categories: [category],
@@ -53,7 +58,14 @@ const communication = named('communication', 'Chatter', 14, 1)
 const development = named('development', 'Forge', 9, 101)
 const productivity = named('productivity', 'Planner', 3, 201)
 
-communication[0] = { ...communication[0]!, featured: true, featuredOrder: 1, trustLevel: 'nessie' }
+communication[0] = {
+  ...communication[0]!, featured: true, featuredOrder: 1, trustLevel: 'nessie',
+  madeByNessie: true, appSource: 'nessie_catalog',
+}
+communication[1] = { ...communication[1]!, appSource: 'nessie_catalog', classification: 'nessie_approved' }
+communication[2] = { ...communication[2]!, nessieApproved: true, appSource: 'nessie_catalog' }
+communication[3] = { ...communication[3]!, nessieApproved: true, madeByNessie: true, appSource: 'nessie_catalog' }
+communication[4] = { ...communication[4]!, trustLevel: 'verified', appSource: 'nessie_catalog' }
 communication[1] = { ...communication[1]!, connectionCount: 1, state: 'connected' }
 development[0] = {
   ...development[0]!, connectionCount: 2, featured: true, featuredOrder: 2, state: 'multiple_accounts',
@@ -65,6 +77,45 @@ productivity[0] = {
 
 const ALL: AppSummaryRecord[] = [...communication, ...development, ...productivity]
 const ORDER: AppCategory[] = ['communication', 'development', 'productivity']
+let recoveredAccount = false
+
+export const answerAppReconnect = (path: string) => {
+  if (path !== `/api/app-connections/${id(999)}/reconnect`) return null
+  recoveredAccount = true
+  return { status: 'connected', connectionId: id(999) }
+}
+
+/** Synthetic response states for the public-catalog journey; no production approval is asserted. */
+export const answerAppDetail = (slug: string): AppDetailRecord | null => {
+  const found = ALL.find((entry) => entry.slug === slug || entry.id === slug)
+  if (!found) return null
+  const params = new URLSearchParams(location.search)
+  const expiredAccount = params.get('viewer') === 'expired' && !recoveredAccount
+  const returning = params.get('viewer') === 'returning' || params.get('viewer') === 'expired'
+  const expired = params.get('review') === 'expired'
+  const withdrawn = params.get('review') === 'withdrawn'
+  const approved = found.nessieApproved && !expired && !withdrawn
+  return {
+    ...found, connectionCount: returning ? 1 : 0,
+    state: expiredAccount ? 'auth_expired' : returning ? 'connected' : withdrawn ? 'disabled' : 'available',
+    nessieApproved: approved,
+    nessieApproval: approved ? {
+      testedAt: '2026-10-13T00:00:00.000Z', expiresAt: '2026-11-02T00:00:00.000Z',
+      evidenceUrl: 'https://github.com/UnlikeOtherAI/nessie-mcp-catalog/pull/1',
+      limitations: ['Synthetic fixture: the linked catalog PR is not a review of this fictional server.'],
+    } : null,
+    availableForNewConnections: !withdrawn, agentsWithAccess: [], canEditTransport: false, canLock: false,
+    capabilities: { tools: [] },
+    connections: returning ? [{
+      id: id(999), displayName: 'My fixture account', scopeType: 'user', scopeId: id(998),
+      status: expiredAccount ? 'expired' : 'connected',
+      lastConnectedAt: '2026-10-13T00:00:00.000Z', errorMessage: null,
+      canDisconnect: true, canReconnect: true, canRefreshCapabilities: true,
+    }] : [],
+    locks: [], lockScopes: [], longDescription: null, websiteUrl: null, documentationUrl: null,
+    repositoryUrl: null, setupSurface: null,
+  }
+}
 
 const counted = (apps: readonly AppSummaryRecord[]): AppListResponse['categories'] =>
   ORDER

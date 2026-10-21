@@ -1,0 +1,99 @@
+import { createHash } from 'node:crypto'
+
+import {
+  CommsContactAgentOperationSchema, CommsContactAssignInputSchema,
+  CommsCrmSuggestionDecisionInputSchema,
+  ClientCalendarDateSchema, type CommsContactAgentRequest,
+} from '@nessie/schemas'
+import { z } from 'zod'
+
+import type { BuiltinToolRuntimeContext } from '../tool-types.js'
+
+const Lookup = z.object({ identityId: z.string().uuid().optional(),
+  query: z.string().trim().min(1).max(200).optional() }).strict()
+const Search = z.object({ kind: z.enum(['person', 'business', 'location']),
+  query: z.string().trim().min(1).max(200) }).strict()
+const Assign = CommsContactAssignInputSchema.omit({ requestId: true }).extend({
+  contactId: z.string().uuid(), identityId: z.string().uuid(),
+}).strict()
+const AffiliationPair = z.object({ provider: z.enum(['deepcrm', 'hubspot']),
+  personId: z.string().min(1).max(200), businessId: z.string().min(1).max(200),
+  locationId: z.string().min(1).max(200).optional() }).strict()
+const AffiliationCreate = AffiliationPair.extend({ authorityVersion: z.string().min(1),
+  schemaVersion: z.string().min(1), title: z.string().trim().min(1).max(200).optional(),
+  role: z.string().trim().min(1).max(200).optional(),
+  startDate: ClientCalendarDateSchema.optional(), endDate: ClientCalendarDateSchema.optional() }).strict()
+const AffiliationConfirm = z.object({ provider: z.enum(['deepcrm', 'hubspot']),
+  continuation: z.string().min(1).max(100_000) }).strict()
+const SuggestionList = z.object({ conversationId: z.string().uuid() }).strict()
+const SuggestionDecision = z.object({ suggestionId: z.string().uuid(),
+  decision: CommsCrmSuggestionDecisionInputSchema }).strict()
+const SuggestionConfirm = z.object({ suggestionId: z.string().uuid(),
+  continuation: z.string().min(1).max(100_000) }).strict()
+
+const requestIdFor = (runId: string, toolCallId: string): string => {
+  const bytes = createHash('sha256').update('nessie:clients_identity_assign:v1\0')
+    .update(`${runId}:${toolCallId}`).digest()
+  bytes[6] = (bytes[6]! & 0x0f) | 0x50
+  bytes[8] = (bytes[8]! & 0x3f) | 0x80
+  const hex = bytes.subarray(0, 16).toString('hex')
+  return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20)}`
+}
+
+const operation = (toolName: string, args: Record<string, unknown>,
+  context: BuiltinToolRuntimeContext) => {
+  switch (toolName) {
+    case 'clients_identity_lookup': return CommsContactAgentOperationSchema.parse({
+      operation: 'identity_lookup', ...Lookup.parse(args),
+    })
+    case 'clients_identity_crm_search': return CommsContactAgentOperationSchema.parse({
+      operation: 'crm_search', ...Search.parse(args),
+    })
+    case 'clients_identity_assign': {
+      const parsed = Assign.parse(args)
+      if (!context.toolCallId) throw new Error('This assignment has no durable tool call id; read again.')
+      const assignment = { requestId: requestIdFor(context.run.id, context.toolCallId),
+        expectedRevision: parsed.expectedRevision,
+        expectedTarget: parsed.expectedTarget, target: parsed.target }
+      return CommsContactAgentOperationSchema.parse({ operation: 'assign',
+        contactId: parsed.contactId, identityId: parsed.identityId, assignment })
+    }
+    case 'clients_affiliation_prepare': return CommsContactAgentOperationSchema.parse({
+      operation: 'affiliation_prepare', ...AffiliationPair.parse(args),
+    })
+    case 'clients_affiliation_create': return CommsContactAgentOperationSchema.parse({
+      operation: 'affiliation_create', ...AffiliationCreate.parse(args),
+    })
+    case 'clients_affiliation_confirm': return CommsContactAgentOperationSchema.parse({
+      operation: 'affiliation_confirm', ...AffiliationConfirm.parse(args),
+    })
+    case 'clients_crm_suggestions': return CommsContactAgentOperationSchema.parse({
+      operation: 'suggestions_list', ...SuggestionList.parse(args),
+    })
+    case 'clients_crm_suggestion_decide': return CommsContactAgentOperationSchema.parse({
+      operation: 'suggestion_decide', ...SuggestionDecision.parse(args),
+    })
+    case 'clients_crm_suggestion_confirm': return CommsContactAgentOperationSchema.parse({
+      operation: 'suggestion_confirm', ...SuggestionConfirm.parse(args),
+    })
+    default: throw new Error('Unknown Clients identity operation.')
+  }
+}
+
+export const runClientsIdentityTool = async (toolName: string,
+  context: BuiltinToolRuntimeContext, args: Record<string, unknown>): Promise<{ outputPreview: string }> => {
+  const selectedTeamId = context.actorContext.tenant.teamId
+  const teamId = context.channel.owningTeamId ?? selectedTeamId
+  if (!context.run.interactive || !selectedTeamId || !teamId || selectedTeamId !== teamId
+    || context.actorContext.actionContext.purpose === 'clients.reply') {
+    throw new Error('A person must request this identity change in the selected Clients team.')
+  }
+  if (!context.clientsIdentityOperation) throw new Error('Clients identity tools are unavailable on this server.')
+  const action = operation(toolName, args, context)
+  const request: CommsContactAgentRequest = {
+    agentId: context.agentId, runId: context.run.id, actorContext: context.actorContext, action,
+  }
+  const result = await context.clientsIdentityOperation(request)
+  context.consumedSources?.add({ scopeType: 'team', scopeId: teamId })
+  return { outputPreview: JSON.stringify(result) }
+}

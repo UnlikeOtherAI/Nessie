@@ -24,6 +24,8 @@ export type ClientsSetupGuideProps = {
   channels: ReadonlyArray<Pick<CommsEndpoint, 'id' | 'label' | 'provider'>>
   /** A shared mailbox is connected and waiting to become a channel. */
   mailboxesAvailable: boolean
+  /** Website chats created and not yet seen on a website: set-up still to finish. */
+  waitingWebsiteChats?: ReadonlyArray<Pick<CommsEndpoint, 'id' | 'label'>>
   onAddChannel: () => void
   onUseNessieRecords: () => void
   records: ClientsRecordsState
@@ -40,6 +42,7 @@ const PROVIDER_LABELS = { deepcrm: 'nessie', hubspot: 'hubspot' } as const
  */
 export const ClientsSetupGuide = ({
   canAddChannel, canConfigureRecords, channels, mailboxesAvailable, onAddChannel, onUseNessieRecords, records,
+  waitingWebsiteChats = [],
 }: ClientsSetupGuideProps) => {
   const { t } = useTranslation('comms')
   const first = channels[0]
@@ -55,6 +58,19 @@ export const ClientsSetupGuide = ({
               <li className="flex items-center gap-2" key={channel.id}>
                 <CommsProviderMark labelled provider={channel.provider} size={16} />
                 <span className="truncate">{channel.label}</span>
+              </li>
+            ))}
+          </ul>
+        ) : null}
+        {waitingWebsiteChats.length > 0 ? (
+          <ul className="grid gap-1.5 text-sm text-[color:var(--tx2)]" data-testid="clients-setup-waiting-website-chats">
+            {waitingWebsiteChats.map((channel) => (
+              <li className="flex flex-wrap items-center gap-2" key={channel.id}>
+                <CommsProviderMark labelled provider="web" size={16} />
+                <span>{t('setup.guide.channel.webWaiting', { label: channel.label })}</span>
+                <Link className="text-[color:var(--lnk)] hover:underline" to={`/comms/accounts/${encodeURIComponent(channel.id)}`}>
+                  {t('setup.guide.channel.webFinish')}
+                </Link>
               </li>
             ))}
           </ul>

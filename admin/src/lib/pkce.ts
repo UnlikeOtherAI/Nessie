@@ -19,9 +19,19 @@ import { getBaseUrl } from './api-client'
 // the Vite-resolved API base URL. React Native would inject its own storage.
 // `typeof window` keeps the module importable from Node tests, which fall
 // back to a process-lifetime store.
-const storage: PkceStorage = typeof window === 'undefined'
-  ? createMemoryPkceStorage()
-  : window.sessionStorage
+const storage: PkceStorage = (() => {
+  try {
+    if (typeof window === 'undefined') return createMemoryPkceStorage()
+    const browser = window.sessionStorage
+    return { getItem: (key) => browser.getItem(key), removeItem: (key) => browser.removeItem(key),
+      setItem: (key, value) => {
+        browser.setItem(key, value)
+        // A top-level OAuth redirect must not begin with a silently lost verifier.
+        if (browser.getItem(key) !== value) throw new Error('Sign-in state could not be stored.')
+      } }
+  }
+  catch { return createMemoryPkceStorage() }
+})()
 
 export const completedExternalAuthCallbackCache =
   createCompletedExternalAuthCallbackCache(storage)

@@ -22,6 +22,8 @@ type KanbanColumnProps = {
    */
   droppable?: boolean
   previewSorting?: boolean
+  invalidTarget?: boolean
+  invalidTargetLabel?: string
 }
 
 export const KanbanColumn = ({
@@ -36,6 +38,8 @@ export const KanbanColumn = ({
   dense = false,
   droppable = true,
   previewSorting = true,
+  invalidTarget = false,
+  invalidTargetLabel,
 }: KanbanColumnProps) => {
   // The column is itself a drop target so cards can be dropped into an empty
   // column or below the last card. It is also the scroll container for its own
@@ -46,8 +50,11 @@ export const KanbanColumn = ({
 
   return (
     <div
-      className="flex min-h-0 min-w-[300px] flex-1 flex-col"
+      className={`flex min-h-0 min-w-[300px] flex-1 flex-col ${invalidTarget ? 'opacity-40' : ''}`}
       data-kanban-column={columnId}
+      data-kanban-invalid-target={invalidTarget ? '' : undefined}
+      aria-disabled={invalidTarget || undefined}
+      aria-label={invalidTarget ? `${label}: ${invalidTargetLabel}` : undefined}
     >
       {/* As tall as a header action (44px), so a column with a menu and one
           without start their tracks on the same line. */}
@@ -76,6 +83,7 @@ export const KanbanColumn = ({
         {/* At the head of the track rather than above it, so a column with the
             badge starts its track on the same line as its neighbours. */}
         {headerBadge ? <div className="shrink-0">{headerBadge}</div> : null}
+        {invalidTarget ? <p className="text-xs text-[color:var(--tx2)]">{invalidTargetLabel}</p> : null}
         <SortableContext items={itemIds} strategy={previewSorting ? verticalListSortingStrategy : () => null}>
           {children}
         </SortableContext>

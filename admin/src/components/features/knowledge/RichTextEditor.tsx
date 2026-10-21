@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { EditorContent, useEditor } from '@tiptap/react'
 import Placeholder from '@tiptap/extension-placeholder'
 import StarterKit from '@tiptap/starter-kit'
+import { useSiteAgentEditable } from '../../../hooks/useSiteAgentEditable'
 import { knowledgeTableKit } from './knowledge-table'
 import { RichTextToolbar, ToolbarButton } from '../../shared/markdown-editor/RichTextToolbar'
 import { Wikilink } from './wikilink/wikilink-node'
@@ -11,17 +12,19 @@ import { WikilinkSuggestion } from './wikilink/wikilink-suggestion'
 import { WikilinkSuggestionMenu } from './wikilink/WikilinkSuggestionMenu'
 
 type RichTextEditorProps = {
+  /** Leaving the body: an autosaving editor sends what was typed at once. */
+  onBlur?: () => void
   onChange: (html: string) => void
   placeholder?: string
   value: string
 }
 
-export const RichTextEditor = ({ onChange, placeholder, value }: RichTextEditorProps) => {
+export const RichTextEditor = ({ onBlur, onChange, placeholder, value }: RichTextEditorProps) => {
   const { t } = useTranslation('knowledgeContent')
   const editor = useEditor({
     content: value,
     editorProps: {
-      attributes: { class: 'kb-prose focus:outline-none' },
+      attributes: { class: 'kb-prose focus:outline-none', role: 'textbox', 'aria-label': t('documentBody') },
     },
     extensions: [
       StarterKit.configure({ link: { openOnClick: false, autolink: true } }),
@@ -33,7 +36,17 @@ export const RichTextEditor = ({ onChange, placeholder, value }: RichTextEditorP
       WidgetEmbedEditing,
     ],
     immediatelyRender: false,
+    onBlur: () => onBlur?.(),
     onUpdate: ({ editor: instance }) => onChange(instance.getHTML()),
+  })
+  useSiteAgentEditable(editor && !editor.isDestroyed ? editor.view.dom : null, {
+    format: 'text',
+    fill: (text, { signal }) => {
+      if (!editor || editor.isDestroyed || !editor.isEditable || signal?.aborted) return false
+      return editor.commands.setContent({ type: 'doc', content: text.split('\n').map((line) => ({
+        type: 'paragraph', ...(line ? { content: [{ type: 'text', text: line }] } : {}),
+      })) }, { emitUpdate: true })
+    },
   })
 
   // Reset content when the editor is pointed at a different page.

@@ -11,7 +11,8 @@ const samePair = (left: ModelPair, right: ModelPair) => left.provider === right.
 /** Whether choosing this option returns a built-in to its shared model, clearing the private choice. */
 export const isSharedDefaultChoice = (option: AgentModelOption, funding: Funding | undefined): boolean => {
   const sharedDefault = funding?.sharedDefault
-  return sharedDefault ? !option.modelSubscriptionId && samePair(option, sharedDefault) : false
+  return sharedDefault ? modelOptionSource(option) === 'ledger'
+    && !option.modelSubscriptionId && samePair(option, sharedDefault) : false
 }
 
 /**
@@ -30,7 +31,7 @@ export const modelFundingOptions = (
   agent: Pick<AgentRecord, 'model' | 'provider' | 'systemManaged'> | undefined,
   funding: Funding | undefined,
 ): AgentModelOption[] => {
-  const personal = options.filter((option) => option.source === 'subscription')
+  const personal = options.filter((option) => option.source === 'subscription' || option.source === 'personal_plan')
   if (agent?.systemManaged && funding?.sharedDefault) {
     const sharedDefault = funding.sharedDefault
     const resetDisabled = Boolean(funding.current) && !funding.canRevoke
@@ -41,7 +42,8 @@ export const modelFundingOptions = (
     const local = options.filter((option) => modelOptionSource(option) === 'local')
     return [...personal, ...local, ...ledger, ...shared]
   }
-  return [...personal, ...options.filter((option) => option.source !== 'subscription'
+  return [...personal, ...options.filter((option) =>
+    option.source !== 'subscription' && option.source !== 'personal_plan'
     && option.model === agent?.model && option.provider === agent?.provider)
     .map((option) => ({ ...option, selectionDisabled: true }))]
 }

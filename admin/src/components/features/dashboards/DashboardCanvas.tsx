@@ -105,6 +105,7 @@ export const DashboardCanvas = ({
   editable = false,
   layout,
   onLayoutChange,
+  onLayoutCommit,
   widgetKinds,
 }: {
   changedWidgetIds?: ReadonlySet<string>
@@ -114,6 +115,8 @@ export const DashboardCanvas = ({
   editable?: boolean
   layout: DashboardLayout
   onLayoutChange?: (layout: DashboardLayout) => void
+  /** The end of a person's drag or resize — what edit mode saves. */
+  onLayoutCommit?: (layout: DashboardLayout) => void
   widgetKinds: Map<string, DashboardWidgetKind>
 }) => {
   const { t } = useTranslation('dashboards')
@@ -143,6 +146,7 @@ export const DashboardCanvas = ({
         editable={editable}
         layout={completeLayout}
         onLayoutChange={onLayoutChange}
+        onLayoutCommit={onLayoutCommit}
         widgetKinds={widgetKinds}
       >
         {dashboard.widgets.map((widget) => (

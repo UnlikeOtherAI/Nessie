@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import type { PrismaClient } from '@prisma/client'
+import type { Prisma, PrismaClient } from '@prisma/client'
 import type { ModelClient } from '@nessie/runtime'
 import { EMBEDDING_DIMENSIONS } from '@nessie/schemas'
 import { executeKnowledgeEmbedJob } from '../src/control/knowledge-embed.js'
@@ -51,6 +51,11 @@ const buildPrismaStub = (opts: {
   queryRawCalls: CapturedCall[]
 }): PrismaClient =>
   ({
+    $transaction: async (run: (tx: Prisma.TransactionClient) => Promise<unknown>) => run({
+      $queryRaw: async (query: SqlLike) => query.sql.includes('RETURNING v.embedding_source')
+        ? [{ source: 'deployment' }] : [],
+      $executeRaw: async () => 1,
+    } as unknown as Prisma.TransactionClient),
     knowledgePage: {
       findFirst: async () => opts.page,
     },
@@ -327,4 +332,19 @@ test('executeKnowledgeEmbedJob skips vectors with the wrong dims without throwin
   assert.ok(updateCall)
   assert.ok(updateCall!.values.includes('good-chunk'))
   assert.ok(!updateCall!.values.includes('bad-chunk'))
+})
+
+
+test('retained private knowledge version never reads chunks or deployment client properties', async () => {
+  let metadata = 0
+  const prisma = { $transaction: async (run: (tx: Prisma.TransactionClient) => Promise<unknown>) => run({
+    $queryRaw: async (query: SqlLike) => { metadata++
+      return query.sql.includes('RETURNING v.embedding_source') ? [{ source: 'omitted_private_source' }] : []
+    }, $executeRaw: async () => 1,
+  } as unknown as Prisma.TransactionClient),
+    get knowledgePage() { throw new Error('Private page consumer reached') },
+  } as unknown as PrismaClient
+  const modelClient = new Proxy({}, { get() { throw new Error('Private deployment client reached') } }) as ModelClient
+  await executeKnowledgeEmbedJob({ prisma, modelClient }, PAYLOAD)
+  assert.equal(metadata, 2)
 })

@@ -44,7 +44,7 @@ export const channelRoomControls = (input: {
   activeChannel:
     | Pick<
       ChannelRecord,
-      'memberRole' | 'type' | 'viewerCanManage' | 'viewerIsMember' | 'visibility'
+      'scope' | 'memberRole' | 'type' | 'viewerCanManage' | 'viewerIsMember' | 'visibility'
       | 'adminOnlyPosting' | 'viewerCanConfigureAnnouncements' | 'viewerCanPost'
     >
     | null
@@ -68,7 +68,7 @@ export const channelRoomControls = (input: {
     // gate (`viewerCanConfigureAnnouncements`), which Details' General reads
     // directly: a team admin who may set them may not rename the room.
     canManageChannel: isRoom && activeChannel?.viewerCanManage === true,
-    canOpenDetails: Boolean(activeChannel) && !isPersonalAssistantConversation,
+    canOpenDetails: Boolean(activeChannel) && activeChannel?.scope !== 'clients' && !isPersonalAssistantConversation,
     canPost: Boolean(activeChannel) && viewerIsMember && activeChannel?.viewerCanPost !== false,
     postRefusal: activeChannel?.adminOnlyPosting && viewerIsMember
       && activeChannel.viewerCanPost === false

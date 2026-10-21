@@ -25,10 +25,11 @@ export const useTicketTriggerFacts = (
   const { t: tProjects } = useTranslation('projects')
   const channel = trigger.targetChannelId ? registry.channelsById.get(trigger.targetChannelId) : undefined
   const isTicket = trigger.type === 'ticket_changed'
-  const { data: boards = [] } = useProjectBoards(isTicket ? channel?.projectId : undefined)
+  const projectId = isTicket ? channel?.projectId ?? undefined : undefined
+  const { data: boards = [] } = useProjectBoards(projectId)
   const parsed = TicketChangedStoredConfigSchema.safeParse(trigger.config)
   const { data: types = [] } = useBoardTaskTypes(
-    isTicket ? channel?.projectId : undefined, isTicket && parsed.success ? parsed.data.boardId : undefined,
+    projectId, isTicket && parsed.success ? parsed.data.boardId : undefined,
   )
   if (!isTicket) return []
   if (!parsed.success) return [{ label: t('ticket.board'), value: t('ticket.facts.configNeedsAttention') }]

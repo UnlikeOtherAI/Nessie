@@ -8,7 +8,7 @@ import { useIsOrganizationAdmin } from '../../facades/auth/hooks'
 import { useTeams } from '../../facades/projects/hooks'
 import { adminScopeOf, type AdminScope } from '../../lib/admin-scope'
 import { useAuthSession } from '../../providers/AuthSessionProvider'
-import { currentTeamScopes, modelScopeOptions } from './scope-entitlements'
+import { currentTeamScopes, modelScopeOptions } from '../../facades/admin-scope/entitlements'
 
 // The catalogue's page belongs to the scope it was read at.
 export const CATALOGUE_PAGE_PARAMS = ['cursor', 'direction', 'page'] as const

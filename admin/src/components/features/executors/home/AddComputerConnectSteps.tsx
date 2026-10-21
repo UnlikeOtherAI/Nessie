@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react'
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { Recipient } from '../../../../lib/channel-compose-recipients'
 import type { UserRecord } from '../../../../lib/api-client'
@@ -6,6 +6,7 @@ import { Icon } from '../../../primitives/icons'
 import { Switch } from '../../../primitives/Switch'
 import { FormActions, FormError } from '../../../shared/FormActions'
 import { RecipientBar } from '../../../shared/RecipientBar'
+import { StepHeading } from '../../../shared/StepHeading'
 import { useComputerWords } from './computer-presentation'
 import type { ComputerOs } from './computers-home-model'
 
@@ -29,12 +30,8 @@ export type ShareChoice = { everyone: boolean; userIds: string[] }
 const primary = 'admin-button admin-button-primary'
 const secondary = 'admin-button admin-button-secondary'
 
-export const Heading = ({ text, title }: { text: ReactNode; title: string }) => (
-  <div className="grid gap-1">
-    <h3 className="text-base font-semibold text-[color:var(--tx)]">{title}</h3>
-    <p className="text-sm text-[color:var(--tx2)]">{text}</p>
-  </div>
-)
+/** The steps of this dialog use the shared step heading. */
+export const Heading = StepHeading
 
 /**
  * Testing the connection: the code was accepted, so the computer is added;

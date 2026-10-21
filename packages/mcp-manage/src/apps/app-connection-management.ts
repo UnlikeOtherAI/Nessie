@@ -1,9 +1,11 @@
 import type { PrismaClient } from '@prisma/client'
+import { selectedTeamIdOf } from '@nessie/db'
 import type { AuthorizedActionContext, McpServerScopeType } from '@nessie/schemas'
 
 import {
   canManageInstanceScope,
   resolveMcpUserAccess,
+  mcpRoleFromRoles,
   type McpUserAccess,
 } from '../mcp-instances.js'
 
@@ -16,8 +18,8 @@ type AppConnectionManagementContext = {
 
 /**
  * The one authorisation predicate for an account-management control on
- * `/admin/apps`. It reads the live membership row, matching the disconnect write, so
- * a row never offers an action the route will reject.
+ * `/admin/apps`. It resolves current local membership or the original admitted
+ * UOA role, matching the disconnect write, so the control and write agree.
  */
 export const canManageAppConnectionScope = async (
   context: AppConnectionManagementContext,
@@ -29,6 +31,8 @@ export const canManageAppConnectionScope = async (
     prisma,
     actorContext.tenant.organizationId,
     actorContext.actor.actorId,
+    selectedTeamIdOf(actorContext.tenant),
+    mcpRoleFromRoles(actorContext.actor.roles),
   )
   return canManageInstanceScope(access, actorContext.actor.actorId, scopeType, scopeId)
 }

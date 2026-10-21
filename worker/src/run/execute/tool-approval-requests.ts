@@ -107,6 +107,8 @@ export type CreateToolApprovalRequestInput = {
   toolCallId: string
   toolName: string
   boundaryReason?: string
+  /** Checkpoint and parked state commit with the frozen approval before alerts. */
+  prepare?: (tx: Prisma.TransactionClient) => Promise<void>
 }
 
 const stringList = (value: unknown): string[] =>
@@ -147,6 +149,11 @@ export const createToolApprovalRequest = async (
     ? { publicationPreview: true, toolName: input.toolName,
         headline: 'Post a comment to this ticket',
         audience: 'People who can read this ticket in Nessie or Linear will see the comment and screenshots.' }
+    : input.toolName === 'email_send'
+      ? { headline: 'Review an email before sending', audience: 'The recipients will receive it',
+          externalDisclosureSources: stringList(input.contextExtra?.externalDisclosureSources),
+          ...(typeof input.contextExtra?.emailConversationId === 'string'
+            ? { emailConversationId: input.contextExtra.emailConversationId } : {}) }
     : input.toolName === 'mailbox_send'
     ? {
         audience: mailboxSendAudience(input.args),
@@ -234,6 +241,7 @@ export const createToolApprovalRequest = async (
             ?? null
           : null,
       requester: { agentId: input.context.agent.id },
+      ...(input.prepare ? { prepare: input.prepare } : {}),
       resumeState: {
         actorContext: input.actorContext,
         args: input.args,

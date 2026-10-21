@@ -10,13 +10,11 @@ import {
 } from '@nessie/schemas'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 import { assertTicketPublicationApprovable, mapApprovalRequest } from '@nessie/team-admin'
-import { approvalResumeNote, deepCrmApprovalPresser, runApprovalEffect } from './approval-effects.js'
+import { deliverApprovalEffect } from './approval-effect-delivery.js'
 import {
   drainTerminalizedRun,
   PARKED_RUN_APPROVAL_ACTIONS,
-  resumeDeepCrmRunFromApproval,
   terminalizeExpiredToolApproval,
-  terminalizeRejectedToolApproval,
   terminalizeWaitingApprovalRunInTransaction,
   type TerminalizedApprovalRun,
 } from './approval-resume.js'
@@ -170,24 +168,6 @@ export const getApprovalRequest = async (
   return approval ? mapApprovalRequest(withTicketPublicationStatus(approval)) : null
 }
 
-/** A rejection's follow-up, appended to the resolution note — or its failure, where a person looks. */
-const recordRejectionEffect = async <T extends { id: string; resolutionNote: string | null }>(
-  prisma: PrismaClient,
-  approval: T,
-  effect: () => Promise<string>,
-) => {
-  let entry: string
-  try {
-    entry = `effect: ${await effect()}`
-  } catch (error) {
-    entry = `effect failed: ${error instanceof Error ? error.message : String(error)}`
-  }
-  return prisma.approvalRequest.update({
-    where: { id: approval.id },
-    data: { resolutionNote: approval.resolutionNote ? `${approval.resolutionNote} · ${entry}` : entry },
-  })
-}
-
 export const resolveApprovalRequest = async (
   prisma: PrismaClient,
   approvalId: string,
@@ -207,6 +187,11 @@ export const resolveApprovalRequest = async (
   })
 
   if (!approval) return null
+  if (resolution === 'approved' && approval.toolName === 'clients_reply'
+    && (actorContext.actor.actorType !== 'user' || actorContext.actionContext.agentCredentialId)) {
+    return { error: 'APPROVER_REQUIRED' as const, approval: mapApprovalRequest(withTicketPublicationStatus(approval)) }
+  }
+
   if (approval.status !== 'pending') {
     return { error: 'ALREADY_RESOLVED' as const, approval: mapApprovalRequest(withTicketPublicationStatus(approval)) }
   }
@@ -322,6 +307,8 @@ export const resolveApprovalRequest = async (
     where: resolutionWhere,
     data: {
       status: resolution,
+      effectActorContext: actorContext as Prisma.InputJsonValue,
+      effectRetryAt: new Date(),
       resolution,
       resolverId: actorContext.actor.actorId,
       resolvedAt: new Date(),
@@ -346,47 +333,10 @@ export const resolveApprovalRequest = async (
     where: { id: approvalId },
   })
 
-  // The effect (e.g. resuming a tool-gated run or publishing a knowledge page) runs after the
-  // atomic claim above, so a crash mid-effect never leaves the approval
-  // un-resolved or double-claimable. A failed effect does not un-approve the
-  // request — it stays approved and the failure is appended to the note, so
-  // a human can see what happened and re-trigger the follow-up manually.
-  if (resolution === 'approved') {
-    try {
-      const effect = await runApprovalEffect(
-        prisma,
-        { id: updated.id, action: updated.action, context: updated.context as Record<string, unknown> | null },
-        actorContext,
-      )
-      if (effect.note) {
-        const resolutionNote = updated.resolutionNote
-          ? `${updated.resolutionNote} · effect: ${effect.note}`
-          : `effect: ${effect.note}`
-        updated = await prisma.approvalRequest.update({
-          where: { id: approvalId },
-          data: { resolutionNote },
-        })
-      }
-    } catch (error) {
-      const message = error instanceof Error ? error.message : String(error)
-      const resolutionNote = updated.resolutionNote
-        ? `${updated.resolutionNote} · effect failed: ${message}`
-        : `effect failed: ${message}`
-      updated = await prisma.approvalRequest.update({
-        where: { id: approvalId },
-        data: { resolutionNote },
-      })
-    }
-  } else if (updated.action === APPROVAL_ACTIONS.toolInvoke) {
-    updated = await recordRejectionEffect(prisma, updated, async () =>
-      await terminalizeRejectedToolApproval(prisma, updated.id) ? 'run rejected' : 'run no longer waiting')
-  } else if (updated.action === APPROVAL_ACTIONS.deepCrmToolContinue) {
-    // A rejection resumes the run too: DeepCRM records it, and the model
-    // learns it in the context it was working in.
-    updated = await recordRejectionEffect(prisma, updated, async () => approvalResumeNote(
-      await resumeDeepCrmRunFromApproval(prisma, updated.id, deepCrmApprovalPresser(actorContext)),
-    ))
-  }
+  // The decision row itself is the durable effect intent. Inline delivery
+  // preserves immediate feedback; the maintenance sweep owns crash/retry recovery.
+  await deliverApprovalEffect(prisma, approvalId)
+  updated = await prisma.approvalRequest.findFirstOrThrow({ where: { id: approvalId } })
 
   const auditAction = resolution === 'approved' ? 'approval.approved' : 'approval.rejected'
   await emitAuditEvent(prisma, {

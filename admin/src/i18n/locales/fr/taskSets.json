@@ -33,7 +33,12 @@
     "openOutput": "Ouvrir la sortie enregistrée",
     "openReceiver": "Conversation avec le récepteur ouvert",
     "receiverDelivery": "Livraison au destinataire : {{status}}",
-    "deliveryStatuses": { "none": "Non envoyé", "pending": "En attente", "delivered": "Envoyé", "blocked": "Bloqué" },
+    "deliveryStatuses": {
+      "none": "Non envoyé",
+      "pending": "En attente",
+      "delivered": "Envoyé",
+      "blocked": "Bloqué"
+    },
     "processor": "Processor · {{model}}",
     "order": "Un article à la fois, dans l'ordre ci-dessous.",
     "processorUnavailable": "Le processeur local n'est pas disponible. Vérifiez sa configuration avant de reprendre.",
@@ -48,7 +53,6 @@
     "openItem": "Ouvrir l’élément {{sequence}}",
     "edit": "Modifier l'ensemble de tâches",
     "configuration": "Configuration",
-    "saveConfiguration": "Enregistrer la configuration",
     "noInstructions": "Aucune instruction partagée.",
     "addItemDialog": "Ajouter un article",
     "itemDialog": "Élément de l'ensemble de tâches",
@@ -87,10 +91,11 @@
     "selectedPrerequisites": "Conditions préalables sélectionnées",
     "removePrerequisite": "Supprimer le prérequis {{id}}",
     "remove": "Supprimer",
-    "saving": "Enregistrement…",
-    "save": "Enregistrer l'élément",
     "add": "Ajouter un article",
-    "itemId": "Élément {{id}}"
+    "itemId": "Élément {{id}}",
+    "adding": "Ajout…",
+    "instructionsRequired": "Un élément a besoin d’instructions. D’ici là, il garde les anciennes.",
+    "jsonInvalid": "Ce n’est pas encore du JSON valide. Il sera enregistré dès qu’il le sera."
   },
   "form": {
     "work": "Travail",
@@ -127,7 +132,8 @@
     "receiverConversation": "Conversation du récepteur",
     "chooseConversation": "Choisissez une conversation",
     "receiverInstructions": "Instructions du récepteur",
-    "checkField": "Vérifiez ce champ."
+    "checkField": "Vérifiez ce champ.",
+    "creating": "Création…"
   },
   "source": {
     "intro": "Ajoutez des tâches individuelles après avoir créé l'ensemble ou sélectionnez un fichier pour traiter ses enregistrements dans l'ordre.",

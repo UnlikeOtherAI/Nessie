@@ -35,7 +35,7 @@ import {
   teamDoorway,
   type ScopeDoorway,
   type ScopeViewer,
-} from '../../admin/scope-entitlements'
+} from '../../../facades/admin-scope/entitlements'
 
 const BROWSER_KEYS = [SETTING_KEYS.browserConnection, SETTING_KEYS.browserHomepage]
 const POLICY_KEYS = [SETTING_KEYS.localInferenceEnabled]

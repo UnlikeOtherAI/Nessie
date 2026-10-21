@@ -9,9 +9,9 @@ import { startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
 import { createSidebarMenuFixtures, ids } from '../sidebar-menus/fixtures.mjs'
 
 // Admin › Credits and billing › Buy credits and Automatic top-up against a mocked API (credits protocol 2.3.0): a
-// Europe organisation's offers and reload options in EUR, each reading as about what it buys at today's rate, with
-// a reload's threshold as UOA's own value, and a checkout refused while no rate can be read; a USD organisation's
-// exactly as before. Nothing reaches UOA.
+// Europe organisation's balance, offers and reload options in EUR with no dollar figure, each reading as about the
+// credits it buys, today's rate said once in Buy credits, a reload as one sentence with UOA's own threshold value,
+// and a checkout refused while no rate can be read; a USD organisation's in exact credits. Nothing reaches UOA.
 const proofDir = process.env.NESSIE_BILLING_REGION_PROOF_DIR ?? join(homedir(), '.nessie/testing/billing-region')
 const packageRoot = new URL('../../../packages/billing-statement-protocol/', import.meta.url)
 const creditsFixture = JSON.parse(await readFile(new URL('fixtures/billing-credits-v1.example.json', packageRoot)))
@@ -105,32 +105,38 @@ try {
       const name = `${viewport.name}-credits-${region.toLowerCase()}`
       const shot = (step) => page.screenshot({ path: resolve(proofDir, `${name}-${step}.png`), fullPage: true })
       try {
-        await page.goto(`${ADMIN_URL}/admin/billing`)
+        // A fresh Vite transforms every module on the first load; on a busy machine that outlasts 30 s.
+        await page.goto(`${ADMIN_URL}/admin/billing`, { timeout: 300_000 })
         await page.getByTestId('remaining-credits').waitFor()
         if (region === 'EUROPE') {
-          // The balance, each entry and the next credits' rate in euros, as UOA values them.
-          await page.getByTestId('remaining-credits-value').getByText('€29.77 left', { exact: true }).waitFor()
+          // The balance leads in euros, as UOA values it, its credits about what they are; entries keep their value.
+          assert.equal(await page.getByTestId('remaining-credits-value').innerText(), '€29.77 left')
+          await page.getByTestId('remaining-credits').getByText('(about 34,100 credits)', { exact: true }).waitFor()
           await page.getByText('· −€4.00', { exact: true }).waitFor()
           await page.getByText('· +€5.00', { exact: true }).waitFor()
-          await page.getByTestId('billing-region-rate').getByText('· 1 EUR ≈ 1,146 credits', { exact: true }).waitFor()
+          // No dollar figure beside a euro balance: neither UOA's credits-to-dollars line nor a rate line.
+          assert.equal(await page.getByText(usdCredits.conversion.description, { exact: false }).count(), 0)
+          assert.equal(await page.getByTestId('billing-region-rate').count(), 0)
           await shot('balance')
         } else {
           assert.equal(await page.getByTestId('remaining-credits-value').count(), 0, 'No dollar value line')
           assert.equal(await page.getByTestId('billing-region-rate').count(), 0, 'No dollar rate line')
           assert.equal(await page.getByText('US$4.00', { exact: false }).count(), 0, 'No dollar entry values')
+          await page.getByText(usdCredits.conversion.description, { exact: true }).waitFor()
           await shot('balance')
         }
         await page.getByRole('button', { name: 'Buy credits', exact: true }).click()
         const dialog = page.getByRole('dialog')
         if (region === 'EUROPE') {
-          for (const [price, credits, usd] of [['10', '11,464', '11.46'], ['50', '57,320', '57.32'],
-            ['1000', '1,146,400', '1146.40']]) {
-            await dialog.getByText(`€${price}.00 buys ≈${credits} credits (≈ US$${usd})`).waitFor()
+          // Each offer is its price, then about the credits it buys; today's rate is said once, in credits.
+          for (const [price, credits] of [['10', '11,500'], ['50', '57,300'], ['1000', '1,150,000']]) {
+            await dialog.getByText(`€${price}.00 — about ${credits} credits`, { exact: true }).waitFor()
           }
-          await dialog.getByText(rate.display, { exact: true }).waitFor()
-          assert.equal(await dialog.getByText('Price: ', { exact: false }).count(), 0)
+          await dialog.getByText('Today’s rate: €1 ≈ 1,146 credits', { exact: true }).waitFor()
+          assert.equal(await dialog.getByText('US$', { exact: false }).count(), 0, 'No dollar figure beside euros')
+          assert.equal(await dialog.getByText(rate.display, { exact: true }).count(), 0)
           await shot('offers')
-          await dialog.getByText('EUR 50', { exact: true }).click()
+          await dialog.getByText('€50.00 — about 57,300 credits', { exact: true }).click()
           await dialog.getByRole('button', { name: 'Pay €50.00', exact: true }).click()
           await dialog.getByText('Today’s exchange rate can’t be read right now, so this top-up can’t start. '
             + 'Try again in a few minutes.', { exact: true }).waitFor()
@@ -139,28 +145,32 @@ try {
           await page.waitForTimeout(500)
           assert.equal(await page.getByText('Something went wrong', { exact: false }).count(), 0)
           await shot('rate-unavailable')
-          await page.keyboard.press('Escape')
+          // The refused Pay button gave up focus while it was pending, so the dialog is closed with its own button.
+          await dialog.getByRole('button', { name: 'Close', exact: true }).click()
           await page.getByRole('button', { name: /^Automatic top-up · / }).click()
           const reload = page.getByRole('dialog', { name: 'Automatic top-up' })
-          // The consented reload, in its currency: UOA's threshold value, refill, cap and the rate.
-          for (const text of ['€10.00 (≈11,464 credits)', '€50.00', '≈57,320 credits', '€200.00', '€0.00',
-            reloadRate.display]) await reload.getByText(text, { exact: true }).first().waitFor()
+          // Each reload is one sentence in its currency, from UOA's figures; it is on, so this month's charge shows.
+          await reload.getByText('When credits fall below €10.00, add €50.00 (about 57,300 credits). At most '
+            + '€200.00 a month.', { exact: true }).waitFor()
+          await reload.getByText('Charged this month: €0.00', { exact: true }).waitFor()
+          assert.equal(await reload.getByText(reloadRate.display, { exact: true }).count(), 0, 'The rate is said once')
+          assert.equal(await reload.getByText('US$', { exact: false }).count(), 0)
           await shot('reload')
-          await reload.getByText('EUR 100 below EUR 20; EUR 400 monthly cap', { exact: true }).click()
-          for (const text of ['€20.00 (≈22,928 credits)', '€100.00', '≈114,640 credits', '€400.00']) {
-            await reload.getByText(text, { exact: true }).waitFor()
-          }
+          await reload.getByText('When credits fall below €20.00, add €100.00 (about 115,000 credits). At most '
+            + '€400.00 a month.', { exact: true }).click()
+          await reload.getByRole('button', { name: usdReload.update_action.label, exact: true }).waitFor()
           await shot('reload-chosen')
         } else {
-          await dialog.getByText('Price: US$20.00 · receive 20,000 credits', { exact: false }).waitFor()
+          await dialog.getByText('US$20.00 — 20,000 credits', { exact: true }).waitFor()
           assert.equal(await dialog.getByText('≈', { exact: false }).count(), 0, 'USD offers are exact')
-          assert.equal(await dialog.getByText('today’s rate', { exact: false }).count(), 0)
+          assert.equal(await dialog.getByText('Today’s rate', { exact: false }).count(), 0)
           await shot('offers')
           await page.keyboard.press('Escape')
           await page.getByRole('button', { name: /^Automatic top-up · / }).click()
           const reload = page.getByRole('dialog', { name: 'Automatic top-up' })
-          await reload.getByText(usdReload.threshold.display, { exact: true }).waitFor()
-          assert.equal(await reload.getByText('≈', { exact: false }).count(), 0, 'USD reloads are exact')
+          await reload.getByText('When credits fall below 5,000, add US$20.00 (20,000 credits). At most US$100.00 '
+            + 'a month.', { exact: true }).waitFor()
+          assert.equal(await reload.getByText('about', { exact: false }).count(), 0, 'USD reloads are exact')
           assert.equal(await reload.getByText('today’s rate', { exact: false }).count(), 0)
           await shot('reload')
         }

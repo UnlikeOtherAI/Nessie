@@ -1,7 +1,9 @@
 import { strict as assert } from 'node:assert';
 import test from 'node:test';
 
-import { isImageInput, isWindowsNative, scopesForFiles, verifiedBase } from './ci-scope.mjs';
+import { isImageInput, isWindowsNative,
+  scopesForFiles, verifiedBase } from './ci-scope.mjs';
+import { filterNativeInputs, nativeLockfileChanged } from './native-build-inputs.mjs';
 
 test('Windows-native scope includes every shipped Windows source tree', () => {
   for (const file of [
@@ -10,7 +12,7 @@ test('Windows-native scope includes every shipped Windows source tree', () => {
     'executor/packaging/windows/nessie-executor.wxs',
     'executor/guest/kernel/PIN',
     'packages/executor-console/main.js',
-    'assets/icon-1024.png',
+    'packages/runtime/src/index.ts',
   ]) {
     assert.equal(isWindowsNative(file), true, file);
   }
@@ -20,10 +22,21 @@ test('Windows-native scope leaves unrelated product code to its own checks', () 
   for (const file of [
     'admin/src/App.tsx',
     'api/src/routes/projects.ts',
-    'packages/runtime/src/index.ts',
+    'packages/runtime/test/budget.test.ts',
+    'executor/menubar-macos/Sources/App/main.swift',
+    'executor/packaging/macos/build-dmg.mjs',
+    'assets/logo/nessie-mark.svg',
     'docs/running-the-apps/windows-desktop.md',
   ]) {
     assert.equal(isWindowsNative(file), false, file);
+  }
+});
+
+test('Windows signing recipes trigger Windows verification without unrelated native or image builds', () => {
+  for (const file of ['scripts/prepare-windows-signing.ps1', 'scripts/sign-windows-artifact.ps1']) {
+    const scope = scopesForFiles([file]);
+    assert.equal(scope.windows_native, true);
+    for (const key of ['desktop', 'image_app', 'image_admin', 'image_web']) assert.equal(scope[key], false, key);
   }
 });
 
@@ -78,9 +91,11 @@ test('root and nightly full runs retain every check', () => {
 });
 
 test('adding a Turbo test task does not compile unrelated native installers', () => {
-  const scope = scopesForFiles(['turbo.json', 'worker/package.json',
-    'worker/src/run/loop-budget.ts', 'packages/runtime/src/budget.ts',
-    'mobile/modules/nessie-voice-call/ios/VoiceCallSession.swift', 'AGENTS.md']);
+  const files = ['turbo.json', 'worker/package.json',
+    'worker/src/run/loop-budget.ts', 'packages/runtime/test/budget.test.ts',
+    'mobile/modules/nessie-voice-call/ios/VoiceCallSession.swift', 'AGENTS.md'];
+  const nativeFiles = filterNativeInputs(files, () => '{}', () => '{"tasks":{"test:budget":{}}}');
+  const scope = scopesForFiles(files, false, { desktop: nativeFiles, windows_native: nativeFiles });
   assert.equal(scope.code, true);
   assert.equal(scope.test_worker, true);
   assert.equal(scope.desktop, false);
@@ -88,7 +103,7 @@ test('adding a Turbo test task does not compile unrelated native installers', ()
 });
 
 test('CI scope scripts run their regression checks without product compilers', () => {
-  const scope = scopesForFiles(['scripts/ci-scope.mjs', 'scripts/ci-scope.test.mjs']);
+  const scope = scopesForFiles(['scripts/ci-scope.mjs', 'scripts/ci-scope.test.mjs', '.github/workflows/ci.yml']);
   assert.equal(scope.test_other, true);
   for (const key of ['code', 'test_api', 'test_worker', 'test_executors', 'smoke', 'upgrade',
     'desktop', 'windows_native', 'image_app', 'image_admin', 'image_web']) {
@@ -106,6 +121,25 @@ test('native build recipes and dependencies keep their component gates', () => {
   const docs = scopesForFiles(['desktop/README.md', 'executor/README.md']);
   assert.equal(docs.desktop, false);
   assert.equal(docs.windows_native, false);
+});
+
+test('a server-only lockfile version addition does not build native installers', () => {
+  const before = `lockfileVersion: '9.0'\n\nimporters:\n\n  desktop:\n    dependencies:\n      tauri:\n        specifier: ^2.0.0\n        version: 2.0.0\n\n  api:\n    dependencies:\n      cron-parser:\n        specifier: ^5.5.0\n        version: 5.5.0\n\npackages:\n\n  cron-parser@5.5.0:\n    resolution: old\n\nsnapshots:\n\n  cron-parser@5.5.0:\n    dependencies:\n      luxon: 3.7.2\n`;
+  const after = before.replace('version: 5.5.0', 'version: 5.10.2')
+    .replace('  cron-parser@5.5.0:\n    resolution: old',
+      '  cron-parser@5.10.2:\n    resolution: new\n\n  cron-parser@5.5.0:\n    resolution: old')
+    .replace('  cron-parser@5.5.0:\n    dependencies:',
+      '  cron-parser@5.10.2:\n    dependencies:\n      luxon: 3.7.2\n\n  cron-parser@5.5.0:\n    dependencies:');
+  assert.equal(nativeLockfileChanged(before, after), false);
+  const scope = scopesForFiles(['pnpm-lock.yaml', 'worker/package.json'], false,
+    { desktop: ['worker/package.json'], windows_native: ['worker/package.json'] });
+  assert.equal(scope.desktop, false);
+  assert.equal(scope.windows_native, false);
+  assert.equal(scope.image_app, true);
+  assert.equal(nativeLockfileChanged(before, after.replace('version: 2.0.0', 'version: 2.1.0')), true);
+  assert.equal(nativeLockfileChanged(before, after.replace('resolution: old', 'resolution: changed')), false);
+  assert.equal(nativeLockfileChanged(before, after.replace('lockfileVersion: \'9.0\'', 'lockfileVersion: \'10.0\'')), true);
+  assert.equal(nativeLockfileChanged(before, after.replace('  cron-parser@5.5.0:\n    resolution: old\n', '')), false);
 });
 
 test('component build inputs select their own image instead of every component', () => {
@@ -133,7 +167,7 @@ test('main scope uses a successful ancestor of its own workflow, leaving failed 
 });
 
 test('docs-only and admin-only main diffs leave native jobs off', () => {
-  for (const files of [['AGENTS.md'], ['admin/src/pages/Home.tsx'], []]) {
+  for (const files of [['AGENTS.md'], ['admin/src/pages/Home.tsx'], ['api/src/index.ts'], []]) {
     const scope = scopesForFiles(files);
     assert.equal(scope.desktop, false);
     assert.equal(scope.windows_native, false);

@@ -36,6 +36,7 @@ export type FinderMenuKind = 'folder' | 'document' | 'file' | 'spreadsheet'
 
 /** The facts a row contributes; everything else comes from the column. */
 export type FinderMenuPage = {
+  publishedReadOnly?: boolean
   id: string
   title: string
   kind: FinderMenuKind
@@ -219,6 +220,9 @@ const pageItems = (
   caps: FinderMenuCapabilities,
   on: FinderMenuHandlers,
 ): ContextMenuItem[] => {
+  if (page.publishedReadOnly) return [
+    item('open', finderText('open', 'Open'), on.open, { icon: KNOWLEDGE_ICONS.fileText }),
+  ]
   // A row reached through somebody else's share: `access` is what the server
   // will actually allow, and it outranks the column's `canWrite`.
   const grantee = page.access !== undefined

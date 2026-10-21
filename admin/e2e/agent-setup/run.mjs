@@ -4,10 +4,12 @@ import { mkdir } from 'node:fs/promises'
 import { launchBrowser } from '../navigation/lib/browser.mjs'
 import { startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
 import { SCREENSHOTS, createHarness } from './harness.mjs'
+import { listCases } from './list.mjs'
 import { levelsCases } from './levels.mjs'
 import { newAgentCases } from './new-agent.mjs'
 import { settingsCases } from './settings.mjs'
 import { contextStrategyCases } from './context-strategy.mjs'
+import { personalCreationCases } from './personal-creation.mjs'
 
 /**
  * Agent setup: New agent's Create and Advanced, an agent's Settings tab and
@@ -47,18 +49,24 @@ try {
     context.setDefaultNavigationTimeout(180_000)
     const harness = createHarness(context, viewport)
     try {
-      if (!process.argv.includes('--context-only')) {
-        await newAgentCases(harness)
-        await settingsCases(harness)
-        await levelsCases(harness)
+      if (process.argv.includes('--list-only')) {
+        await listCases(harness)
+      } else if (process.argv.includes('--personal-only')) {
+        await personalCreationCases(harness)
+      } else {
+        if (!process.argv.includes('--context-only')) {
+          await newAgentCases(harness)
+          await settingsCases(harness)
+          await levelsCases(harness)
+        }
+        await contextStrategyCases(harness)
       }
-      await contextStrategyCases(harness)
     } finally {
       shots.push(...harness.shots)
       problems.push(...harness.problems.map((problem) => `${viewport.name} ${problem}`))
       await context.close()
     }
-    console.log(`agent setup at ${viewport.width} px: cases 1–10 passed`)
+    console.log(`agent setup at ${viewport.width} px: selected cases passed`)
   }
   assert.deepEqual([...new Set(problems)], [], 'no page error, console error or unanswered read')
   console.log(`Agent setup proofs passed:\n${shots.join('\n')}`)

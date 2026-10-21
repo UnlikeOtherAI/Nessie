@@ -1,4 +1,3 @@
-import type { KnowledgeRoot, KnowledgeRootSpace } from '@nessie/schemas'
 import i18n from '../../../../i18n/i18n'
 import { finderText } from './finder-text'
 
@@ -19,39 +18,8 @@ import { finderText } from './finder-text'
  * pins every arm.
  */
 
-/** A root folder a transfer can land in, as the root column already knows it. */
-export type TransferDestination = {
-  spaceId: string
-  name: string
-  visibility: KnowledgeRootSpace['visibility']
-  ownerAgentId: string | null
-  projectName: string | null
-  canWrite: boolean
-  /** Which group of the root column it came from. */
-  role: 'personal' | 'project' | 'shared'
-}
-
-export const destinationsFromRoot = (root: KnowledgeRoot | undefined): TransferDestination[] => {
-  if (!root) return []
-  const of = (
-    space: KnowledgeRootSpace,
-    role: TransferDestination['role'],
-  ): TransferDestination => ({
-    canWrite: space.canWrite,
-    name: space.name,
-    ownerAgentId: space.ownerAgentId,
-    projectName: space.projectName,
-    role,
-    spaceId: space.spaceId,
-    visibility: space.visibility,
-  })
-  return [
-    of(root.myDocuments, 'personal'),
-    ...root.projects.map((project) => of(project.space, 'project')),
-    ...root.agentHomes.map((space) => of(space, 'shared')),
-    ...root.shared.map((space) => of(space, 'shared')),
-  ]
-}
+import { type TransferDestination } from '../../../../facades/knowledge/folder-destinations'
+export { destinationsFromRoot, type TransferDestination } from '../../../../facades/knowledge/folder-destinations'
 
 const itOrThem = (count: number): string => finderText(count === 1 ? 'transferSubjectOne' : 'transferSubjectOther', count === 1 ? 'it' : 'them')
 

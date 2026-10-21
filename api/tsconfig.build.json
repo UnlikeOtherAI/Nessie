@@ -1,11 +1,18 @@
 {
   "extends": "./tsconfig.json",
   "compilerOptions": {
-    "composite": true,
-    "declaration": true,
-    "declarationMap": true,
     "noEmit": false,
     "outDir": "dist",
-    "rootDir": "src"
+    "rootDir": "src",
+    "paths": {
+      "@nessie/worker": ["../worker/dist/index.d.ts"],
+      "@nessie/worker/*": ["../worker/dist/*.d.ts"],
+      "@nessie/runtime/responses-input": ["../packages/runtime/dist/inference/responses-input.d.ts"],
+      "@nessie/runtime/*": ["../packages/runtime/dist/*.d.ts"],
+      "@nessie/schemas/*": ["../packages/schemas/dist/*.d.ts"],
+      "@nessie/spreadsheet/*": ["../packages/spreadsheet/dist/*.d.ts"],
+      "@nessie/team-admin/*": ["../packages/team-admin/dist/*.d.ts"],
+      "@nessie/*": ["../packages/*/dist/index.d.ts"]
+    }
   }
 }

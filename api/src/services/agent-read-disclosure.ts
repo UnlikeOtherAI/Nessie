@@ -96,6 +96,7 @@ export const filterReadableAgentMessages = async <TMessage extends AgentMessageD
   if (!visibility) return messages.filter((message) => message.basisScopes.length === 0)
 
   const viewer = await resolveDisclosureViewer(prisma, visibility.organizationId, visibility.userId, {
+    requiredScopes: messages.flatMap((message) => message.basisScopes),
     teamId: visibility.teamId ?? null,
     uoaIdentity: visibility.uoaIdentity,
   })

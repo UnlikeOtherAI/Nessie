@@ -131,7 +131,8 @@ try {
   })))
 
   await page.route('**/api/uploads', (route) => route.fulfill({ status: 201, json: { data: {
-    id: 'fixture-upload', filename: 'notes.txt', kind: 'file', mime: 'text/plain',
+    id: '80000000-0000-4000-8000-000000000001',
+    organizationId: '10000000-0000-4000-8000-000000000001', hasThumbnail: false, filename: 'notes.txt', kind: 'file', mime: 'text/plain',
     sizeBytes: '9', createdAt: '2026-10-05T08:00:00.000Z',
   } } }))
   await existingEditor.fill('@Goal')
@@ -160,7 +161,7 @@ try {
     principalUserId: '30000000-0000-4000-8000-000000000008',
   }])
   assert.equal(existingFirst.body.creditBudgetIntent, undefined)
-  assert.deepEqual(existingFirst.body.attachmentIds, ['fixture-upload'])
+  assert.deepEqual(existingFirst.body.attachmentIds, ['80000000-0000-4000-8000-000000000001'])
   await page.goto(`${fixtureUrl}?path=%2Fexisting`, { waitUntil: 'domcontentloaded' })
   await page.getByRole('alert').filter({ hasText: 'Retry the same message to check safely' }).waitFor()
   assert.equal(await page.getByRole('alert').count(), 1)
@@ -229,7 +230,7 @@ try {
   const newFirst = (await fixtureState()).messageRequests[0]
   assert.ok(newFirst?.body.clientMessageId)
   assert.equal(newFirst.body.creditBudgetIntent, undefined)
-  assert.deepEqual(newFirst.body.attachmentIds, ['fixture-upload'])
+  assert.deepEqual(newFirst.body.attachmentIds, ['80000000-0000-4000-8000-000000000001'])
   await page.getByText('notes.txt', { exact: true }).waitFor()
   await page.evaluate(() => window.__composerRecoveryFixture.holdHistory())
   await page.getByRole('button', { name: 'Retry sending this message' }).click()

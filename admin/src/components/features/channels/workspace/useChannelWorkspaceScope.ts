@@ -1,5 +1,6 @@
+import { useOpenRoute } from '../../../../navigation/useOpenRoute'
 import { useEffect, type ReactNode } from 'react'
-import { useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom'
+import { useLocation, useParams, useSearchParams } from 'react-router-dom'
 import type { ChannelRecord } from '../../../../lib/api-client'
 import { readChannelComposeReturnTo } from '../../../../lib/channel-compose-navigation'
 import { channelConversationPath, parseChannelIdFromPath } from '../../../../lib/channel-route'
@@ -11,7 +12,11 @@ import type { PageHeaderAction } from '../../../shared/ResponsivePageHeader'
 export type ChannelWorkspaceScope = {
   channel: ChannelRecord
   threadId: string
-  agentId: string
+  agentId?: string
+  /** An owning activity surface intentionally has no generic agent conversation record. */
+  activityOnly?: boolean
+  /** Owning read-only surfaces must not invite a person to send a first message. */
+  emptyState?: ReactNode
   header: (actions: PageHeaderAction[]) => ReactNode
 }
 
@@ -19,7 +24,7 @@ export type ChannelWorkspaceScope = {
 export const useChannelWorkspaceScope = (channels: ChannelRecord[], scope?: ChannelWorkspaceScope) => {
   const location = useLocation()
   const [searchParams] = useSearchParams()
-  const navigate = useNavigate()
+  const navigate = useOpenRoute()
   const redirect = useRedirect()
   const phoneLayout = usePhoneLayout()
   const params = useParams()

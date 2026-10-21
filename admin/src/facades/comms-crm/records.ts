@@ -12,7 +12,7 @@ import {
 import { useApiClient } from '../../providers/ApiClientProvider'
 import { useOptionalAuthSession } from '../../providers/AuthSessionProvider'
 import { usePagedList } from '../pagination/usePagedList'
-import { commsCrmKeys } from './keys'
+import { commsCrmKeys, sameRecordAtAnyRevision } from './keys'
 import { commsContactKeys } from '../comms-contacts/keys'
 import { customerCommsKeys } from '../comms/keys'
 
@@ -76,22 +76,33 @@ export const useCrmRecordSchemas = (scopes: CrmScope[]) => {
     })),
   })
 }
+/**
+ * One record and its fields, read at the CRM's current revision. A write
+ * moves the revision on; while the new revision is read, the same person's
+ * read of the same record at the previous one stays on screen, so a form that
+ * saves as it changes is not taken away under the person typing in it.
+ * Anything else that differs — who is reading, the team, the CRM, the
+ * record — starts from nothing.
+ */
 export const useCrmRecordDetail = (scope: CrmScope | null, id: string) => {
   const api = useApiClient()
   const identity = useCrmIdentity()
+  const queryKey = commsCrmKeys.recordDetail(
+    identity,
+    scope?.kind,
+    scope?.provider,
+    scope?.teamId,
+    id,
+    scope?.objectId,
+    scope?.authorityId,
+    scope?.authorityVersion,
+  )
   return useQuery({
-    queryKey: commsCrmKeys.recordDetail(
-      identity,
-      scope?.kind,
-      scope?.provider,
-      scope?.teamId,
-      id,
-      scope?.objectId,
-      scope?.authorityId,
-      scope?.authorityVersion,
-    ),
+    queryKey,
     enabled: Boolean(scope && id),
-    placeholderData: undefined,
+    placeholderData: (previous, previousQuery) =>
+      scope?.authorityId && previousQuery && sameRecordAtAnyRevision(previousQuery.queryKey, queryKey)
+        ? previous : undefined,
     queryFn: async () =>
       CrmRecordDetailSchema.parse(
         await api.get(`${crmScopeBase(scope!)}/records/${encodeURIComponent(id)}`),
@@ -106,7 +117,7 @@ export const useCrmDirectory = (
   options?: { prefix?: string; enabled?: boolean; scope?: string; role?: string },
 ) => {
   const identity = useCrmIdentity()
-  return usePagedList({
+  return usePagedList({ preferenceKey: `crm-directory:${kind}:${objectId ?? ''}:${options?.prefix ?? ''}`,
     backward: 'trail',
     enabled: options?.enabled ?? true,
     paramPrefix: options?.prefix,
@@ -164,8 +175,15 @@ export const useCrmAction = (
         ),
       ),
   })
-  const run = async (input: Parameters<typeof mutation.mutateAsync>[0]) => {
-    if (running.current) return
+  const refresh = () => Promise.all([
+    queryClient.invalidateQueries({ queryKey: commsCrmKeys.all }),
+    queryClient.invalidateQueries({ queryKey: commsContactKeys.all }),
+    queryClient.invalidateQueries({ queryKey: customerCommsKeys.overview }),
+    queryClient.invalidateQueries({ queryKey: customerCommsKeys.all }),
+  ])
+  /** The outcome, or null when the write was refused, skipped, or landed after its surface left. */
+  const run = async (input: Parameters<typeof mutation.mutateAsync>[0]): Promise<CrmMutationResult | null> => {
+    if (running.current) return null
     running.current = true
     resultFence.current = fence
     setProcessing(true)
@@ -173,21 +191,22 @@ export const useCrmAction = (
     setResult(null)
     try {
       const outcome = await mutation.mutateAsync(input)
-      if (!live.current.mounted || live.current.fence !== fence) return
+      const changed = outcome.state === 'done' || outcome.state === 'partial'
+      if (!live.current.mounted || live.current.fence !== fence) {
+        // A write that lands after its surface closed still refreshes what it changed.
+        if (changed) void refresh()
+        return null
+      }
       setResult(outcome)
       if (outcome.state === 'done') onDone(outcome)
-      if (outcome.state === 'done' || outcome.state === 'partial') {
-        await Promise.all([
-          queryClient.invalidateQueries({ queryKey: commsCrmKeys.all }),
-          queryClient.invalidateQueries({ queryKey: commsContactKeys.all }),
-          queryClient.invalidateQueries({ queryKey: customerCommsKeys.overview }),
-        ])
-      }
+      if (changed) await refresh()
+      return outcome
     } catch (failure) {
       if (live.current.mounted && live.current.fence === fence) {
         setError(failure instanceof ApiClientError ? (failure.code ?? 'failed') : 'failed')
         await queryClient.invalidateQueries({ queryKey: commsCrmKeys.all })
       }
+      return null
     } finally {
       running.current = false
       if (live.current.mounted && live.current.fence === fence) setProcessing(false)

@@ -4,7 +4,7 @@ import type { FetchLike } from './http.js'
 export const GMAIL_READONLY_SCOPE = 'https://www.googleapis.com/auth/gmail.readonly'
 
 /** Labels excluded from sync by default (still discoverable, just off). */
-export const DEFAULT_OFF_LABELS = new Set(['SPAM', 'TRASH'])
+export const DEFAULT_OFF_LABELS = new Set(['SPAM', 'TRASH', 'SENT'])
 
 const DEFAULT_PAGE_SIZE = 100
 

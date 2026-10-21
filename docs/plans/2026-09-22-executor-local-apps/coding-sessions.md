@@ -103,7 +103,7 @@ it received (so `NESSIE_EXECUTOR_PACKAGED_CLI` survives), detached, stdio to
 | Windows, desktop companion or hand-run daemon | detached; the agent runs under the packaged native helper's new `job-run` subcommand, which holds a Job Object with `KILL_ON_JOB_CLOSE` | yes | host death or close kills the whole job; `taskkill /F` per verified pid, by absolute `%SystemRoot%\System32` path, only as the dev fallback |
 | Windows service (virtual account) | **refused**: `unsupported_supervisor` — that account has no Claude login and no user profile | — | — |
 | macOS, menu-bar app / desktop / hand-run | `setsid`; own process group | yes | group kill, then a descendant sweep from a `ps -A -o pid=,ppid=,pgid=` snapshot taken before signalling (catches setsid'd grandchildren) |
-| Linux with a user manager (`systemctl --user` reachable; `XDG_RUNTIME_DIR` derived from `/run/user/<uid>`) | `systemd-run --user --collect --unit nessie-coding-<id> -p KillMode=control-group -p TimeoutStopSec=10 -- …` | yes, and it can never block the executor unit's stop/restart | `systemctl --user stop nessie-coding-<id>` |
+| Linux with a user manager (`systemctl --user` reachable; `XDG_RUNTIME_DIR` derived from `/run/user/<uid>`) | `systemd-run --user --collect --unit nessie-coding-<id>-<start> -p KillMode=control-group -p TimeoutStopSec=10 -- …` | yes, and it can never block the executor unit's stop/restart | `systemctl --user stop nessie-coding-<id>-<start>` |
 | Linux without a user manager | `setsid` fallback | no (documented) | as macOS |
 
 Every agent and tool spawn passes `windowsHide: true`. Before killing, the host

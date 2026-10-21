@@ -3,6 +3,7 @@ import { TOOL_CATALOG_NAME, capabilityPurposeBrief, type CatalogOperation, type 
 import type { ExecutorMcpTool } from '@nessie/schemas'
 import type { ExecutorToolset } from './executor-toolset.js'
 import type { LoopResumeState } from './loop-resume.js'
+import { runInterruptionOf } from './execute/run-control.js'
 
 export type LocalProgramSource = { server: string; executorId?: string }
 export type LocalProgramCall = LocalProgramSource & { tool: string; schemaRevision: string }
@@ -73,8 +74,10 @@ export const inspectLocalProgram = async (
   callId: string,
   cursor = 0,
   query?: unknown,
+  signal?: AbortSignal,
 ): Promise<{ output: string; success: boolean; toolCallRecordId?: string }> => {
-  const answer = await toolset.mcpCatalog(source.server, callId, source.executorId)
+  const answer = await toolset.mcpCatalog(source.server, callId, source.executorId, signal)
+  signal?.throwIfAborted()
   if ('failure' in answer) return answer.failure
   const entries = answer.tools.map((tool) => localProgramOperation(source, tool))
   const groupBrief = capabilityPurposeBrief(answer.purposeDescriptor, answer.catalogueRevision, answer.tools)
@@ -98,6 +101,7 @@ export const createLocalProgramRun = async (input: {
   toolset: ExecutorToolset
   resume?: LoopResumeState
   selectedOperationIds: ReadonlySet<string> | null
+  signal?: AbortSignal
 }) => {
   const calls = new Map<string, LocalProgramCall>()
   const sources: LocalProgramSource[] = []
@@ -109,8 +113,16 @@ export const createLocalProgramRun = async (input: {
       if (!servers.includes(source.server)) continue
       if (input.toolset.machines?.length && !input.toolset.machines.some((machine) =>
         machine.executorId === source.executorId && machine.toolNames.has('executor_mcp_call'))) continue
-      const result = await inspectLocalProgram(input.catalog, input.toolset, calls, source,
-        `catalog-restore-${index}`)
+      let result: Awaited<ReturnType<typeof inspectLocalProgram>>
+      try {
+        result = await inspectLocalProgram(input.catalog, input.toolset, calls, source,
+          `catalog-restore-${index}`, 0, undefined, input.signal)
+      } catch (error) {
+        // Restore runs before the loop's lifecycle boundary. An interrupted
+        // read must reach that Stop/Pause boundary, not the run-failure path.
+        if (input.signal?.aborted || runInterruptionOf(undefined, error)) break
+        throw error
+      }
       if (result.toolCallRecordId) await input.toolset.finishCatalogRead(
         result.toolCallRecordId, result.success, source.executorId)
       if (result.success) sources.push(source)
@@ -131,8 +143,9 @@ export const createLocalProgramRun = async (input: {
     }
     return { server, ...(executorId ? { executorId } : {}) }
   }
-  const inspect = async (source: LocalProgramSource, callId: string, cursor: number, query?: unknown) => {
-    const result = await inspectLocalProgram(input.catalog, input.toolset, calls, source, callId, cursor, query)
+  const inspect = async (source: LocalProgramSource, callId: string, cursor: number,
+    query?: unknown, signal?: AbortSignal) => {
+    const result = await inspectLocalProgram(input.catalog, input.toolset, calls, source, callId, cursor, query, signal)
     if (result.success && !sources.some((item) =>
       item.server === source.server && item.executorId === source.executorId)) sources.push(source)
     return result

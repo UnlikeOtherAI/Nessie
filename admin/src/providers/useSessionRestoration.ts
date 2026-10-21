@@ -10,6 +10,7 @@ type UseSessionRestorationInput = {
   ambientRefreshGate: AmbientRefreshGateHost
   readSessionCredential: () => SessionCredentialSnapshot
   refreshSessionFor: (expected: SessionCredentialSnapshot) => Promise<void>
+  startupRestore?: () => Promise<void>
 }
 
 /**
@@ -24,6 +25,7 @@ export const useSessionRestoration = ({
   ambientRefreshGate,
   readSessionCredential,
   refreshSessionFor,
+  startupRestore,
 }: UseSessionRestorationInput): void => {
   useEffect(() => {
     // Safari can revive a document from its back/forward cache while its
@@ -52,10 +54,11 @@ export const useSessionRestoration = ({
     let attempt = 0
 
     const restoreSession = async (): Promise<void> => {
-      if (cancelled || restoring || ambientRefreshGate.isBlocked()) return
+      if (cancelled || restoring || (!startupRestore && ambientRefreshGate.isBlocked())) return
       restoring = true
       try {
-        await refreshSessionFor(expected)
+        if (startupRestore) await startupRestore()
+        else await refreshSessionFor(expected)
         attempt = 0
       } catch {
         if (cancelled) return
@@ -83,5 +86,5 @@ export const useSessionRestoration = ({
       if (retryTimer) clearTimeout(retryTimer)
     }
     // `ambientRefreshGate` is a stable host for the life of the provider.
-  }, [ambientRefreshGate, readSessionCredential, refreshSessionFor])
+  }, [ambientRefreshGate, readSessionCredential, refreshSessionFor, startupRestore])
 }

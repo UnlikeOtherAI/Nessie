@@ -6,7 +6,7 @@ import { usePagedList } from '../pagination/usePagedList'
 import { FeedbackRecordSchema } from '@nessie/schemas'
 import { useApiClient } from '../../providers/ApiClientProvider'
 
-export const useFeedback = () => usePagedList<FeedbackRecord>({
+export const useFeedback = () => usePagedList<FeedbackRecord>({ preferenceKey: 'feedback',
   path: '/api/feedback', queryKey: feedbackKeys.all, schema: FeedbackRecordSchema.array(),
 })
 
