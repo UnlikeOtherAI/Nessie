@@ -1,28 +1,68 @@
 import { isSiteAgentVisible } from './observer.js'
 
-/** Only the foremost visible business overlay is read while it covers the route. */
-export const siteAgentHostRoots = (document: Document): Element[] => {
-  const dialogs = [...document.querySelectorAll<HTMLElement>(
-    'dialog[open], [popover], [role="dialog"], [role="menu"], [role="listbox"]',
-  )]
-    .filter((element) => isSiteAgentVisible(element)
-      && !element.matches('[data-nessie-assistant-panel]')
-      && !element.querySelector('[data-nessie-assistant-panel]')
-      // Inline selection lists (the Finder's columns) are page content, not a foreground overlay.
-      && (element.getAttribute('role') !== 'listbox'
-        || ['absolute', 'fixed'].includes(document.defaultView?.getComputedStyle(element).position ?? '')))
-  const layer = (element: HTMLElement) => {
-    let highest = 0
-    try {
-      if (element.matches(':modal, :popover-open')) highest = 10_000_000_000
-    } catch { /* Older engines still scope native open dialogs through their visible geometry. */ }
-    for (let node: HTMLElement | null = element; node; node = node.parentElement) {
-      highest = Math.max(highest, Number(document.defaultView?.getComputedStyle(node).zIndex) || 0)
+const OVERLAY_SELECTOR = 'dialog[open], [popover], [role="dialog"], [role="menu"], [role="listbox"]'
+
+const overlayCandidate = (element: HTMLElement, document: Document): boolean =>
+  isSiteAgentVisible(element)
+  && !element.matches('[data-nessie-assistant-panel]')
+  && !element.querySelector('[data-nessie-assistant-panel]')
+  // Inline selection lists (the Finder's columns) are page content, not a foreground overlay.
+  && (element.getAttribute('role') !== 'listbox'
+    || ['absolute', 'fixed'].includes(document.defaultView?.getComputedStyle(element).position ?? ''))
+
+const rectPoints = (element: Element, document: Document): { x: number; y: number }[] => {
+  const rect = element.getBoundingClientRect()
+  const width = document.documentElement.clientWidth
+  const height = document.documentElement.clientHeight
+  const left = Math.max(0, rect.left), right = Math.min(width, rect.right)
+  const top = Math.max(0, rect.top), bottom = Math.min(height, rect.bottom)
+  if (right <= left || bottom <= top) return []
+  const x = (fraction: number) => left + (right - left) * fraction
+  const y = (fraction: number) => top + (bottom - top) * fraction
+  return [[.5, .5], [.25, .25], [.75, .25], [.25, .75], [.75, .75]]
+    .map(([horizontal, vertical]) => ({ x: x(horizontal), y: y(vertical) }))
+}
+
+const overlayStackAt = (document: Document, candidates: Set<Element>, x: number, y: number): Element[] => {
+  const stack: Element[] = []
+  const seen = new Set<Element>()
+  for (const hit of document.elementsFromPoint(x, y)) {
+    // A nested menu belongs ahead of its dialog: walk from the painted node
+    // outward rather than comparing z-index values from unlike stacking roots.
+    for (let node: Element | null = hit; node; node = node.parentElement) {
+      if (candidates.has(node) && !seen.has(node)) { stack.push(node); seen.add(node) }
     }
-    return highest
   }
-  dialogs.sort((left, right) => layer(left) - layer(right))
-  return dialogs.length ? [dialogs.at(-1)!] : [document.body]
+  return stack
+}
+
+/** Only return a foreground business overlay when browser hit testing establishes one unambiguous owner. */
+export const siteAgentHostRoots = (document: Document): Element[] => {
+  const overlays = [...document.querySelectorAll<HTMLElement>(OVERLAY_SELECTOR)]
+    .filter((element) => overlayCandidate(element, document))
+  if (!overlays.length) return [document.body]
+  if (typeof document.elementsFromPoint !== 'function') return []
+
+  const candidates = new Set<Element>(overlays)
+  const below = new Map<Element, Set<Element>>(overlays.map((element) => [element, new Set()]))
+  const foregroundAtPoint = new Set<Element>()
+  for (const subject of overlays) {
+    for (const point of rectPoints(subject, document)) {
+      const stack = overlayStackAt(document, candidates, point.x, point.y)
+      const foreground = stack[0]
+      if (!foreground) continue
+      foregroundAtPoint.add(foreground)
+      if (foreground !== subject) below.get(foreground)!.add(subject)
+      for (let index = 0; index < stack.length; index++) {
+        for (const covered of stack.slice(index + 1)) below.get(stack[index])!.add(covered)
+      }
+    }
+  }
+
+  const foremost = overlays.filter((element) => foregroundAtPoint.has(element)
+    && !overlays.some((other) => other !== element && below.get(other)?.has(element)))
+  // Non-overlapping candidates, unavailable hit-testing, and contradictory paint evidence all fail closed.
+  return foremost.length === 1 ? foremost : []
 }
 
 /** URL values stay in this closure; only a new opaque epoch is emitted. */

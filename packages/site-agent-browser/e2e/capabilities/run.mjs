@@ -111,6 +111,62 @@ try {
       assert.ok(restored.value.capabilities.some(({ name }) => name === 'canvas_selection'),
         `${role} close restores current-page capabilities`)
     }
+    const overlayScenarios = [
+      ['dialog-dom-order', 'DOM-order foreground', 'DOM-order covered'],
+      ['nested-stacking-context', 'Nested context foreground', 'Nested child with large z'],
+      ['popover-on-dialog', 'Top-layer popover foreground', 'Top-layer dialog covered'],
+      ['dialog-on-popover', 'Top-layer dialog foreground', 'Top-layer popover covered'],
+    ]
+    for (const [scenario, foregroundName, coveredName] of overlayScenarios) {
+      const beforeOpen = await page.evaluate(() => window.capabilitiesFixture.getEpoch())
+      await page.evaluate((name) => window.capabilitiesFixture.openOverlayStack(name), scenario)
+      await page.waitForFunction((previous) => window.capabilitiesFixture.getEpoch() !== previous, beforeOpen)
+      const foreground = await inspect()
+      assert.equal(foreground.status, 'observed', `${scenario} has a single reliable foreground root`)
+      assert.ok(foreground.value.text.includes(foregroundName), `${scenario} chooses the browser-painted foreground`)
+      assert.ok(!foreground.value.text.includes(coveredName), `${scenario} never reads the covered overlay`)
+      assert.ok(!foreground.value.text.includes('Items'), `${scenario} never falls back to the covered route`)
+      assert.ok(foreground.value.controls.some(({ name }) => name === `${foregroundName} action`),
+        `${scenario} exposes only its foreground action`)
+      if (scenario === 'dialog-dom-order') {
+        const screenshot = await execute('page_screenshot', {})
+        assert.equal(screenshot.status, 'observed', 'Screenshot captures the same foreground owner as inspection')
+        const foregroundPixel = await page.evaluate(async (dataUrl) => {
+          const image = new Image()
+          image.src = dataUrl
+          await image.decode()
+          const canvas = document.createElement('canvas')
+          canvas.width = image.naturalWidth
+          canvas.height = image.naturalHeight
+          const context = canvas.getContext('2d')
+          context.drawImage(image, 0, 0)
+          return [...context.getImageData(35, 35, 1, 1).data]
+        }, screenshot.value.dataUrl)
+        assert.ok(foregroundPixel[1] > foregroundPixel[0] * 2,
+          'Screenshot pixels come from the foreground overlay, not the covered red overlay')
+      }
+      const beforeClose = await page.evaluate(() => window.capabilitiesFixture.getEpoch())
+      await page.evaluate(() => window.capabilitiesFixture.closeForegroundRoot())
+      await page.waitForFunction((previous) => window.capabilitiesFixture.getEpoch() !== previous, beforeClose)
+      const restored = await inspect()
+      assert.equal(restored.status, 'observed', `${scenario} closes to a reliable route root`)
+      assert.ok(restored.value.text.includes('Items'), `${scenario} restores the current route`)
+    }
+    const beforeAmbiguous = await page.evaluate(() => window.capabilitiesFixture.getEpoch())
+    await page.evaluate(() => window.capabilitiesFixture.openOverlayStack('ambiguous-overlays'))
+    await page.waitForFunction((previous) => window.capabilitiesFixture.getEpoch() !== previous, beforeAmbiguous)
+    assert.deepEqual(await page.evaluate(() => window.capabilitiesFixture.foregroundRoots()), [],
+      'Disjoint foreground overlays have no evidence-backed winner, so root selection fails closed')
+    const ambiguous = await inspect()
+    assert.deepEqual(ambiguous, { status: 'failed', error: 'page_transition_pending' },
+      'An ambiguous root never produces a page scan')
+    assert.deepEqual(await execute('page_screenshot', {}),
+      { status: 'unsupported', error: 'page_unavailable' },
+      'An ambiguous overlay set never produces a screenshot')
+    const beforeAmbiguousClose = await page.evaluate(() => window.capabilitiesFixture.getEpoch())
+    await page.evaluate(() => window.capabilitiesFixture.closeForegroundRoot())
+    await page.waitForFunction((previous) => window.capabilitiesFixture.getEpoch() !== previous, beforeAmbiguousClose)
+    assert.ok((await inspect()).value.text.includes('Items'), 'Closing ambiguity restores the route observation')
     await click('Advanced options')
     assert.equal(await page.locator('details').getAttribute('open'), '')
     await click('Sample item')
