@@ -34,8 +34,9 @@ is synthetic and local; this runner has not yet been executed in this tranche.
 
 The shared `RichTextEditor` Site Agent fill contract is Markdown. It parses into
 Tiptap’s document model first, then rewrites checkbox syntax only inside list
-item nodes; code blocks and raw HTML tokens are left to the existing safe
-parser. Checkbox state is retained as visible checked or unchecked glyphs
+item nodes. Code blocks are unchanged, and an explicit HTML-token handler keeps
+embedded HTML as escaped literal text instead of parsing it as markup. Checkbox
+state is retained as visible checked or unchecked glyphs
 inside real list items. The test asserts the normal create mutation and facade
 readback contain those structured blocks, preserves checkbox syntax in fenced
 and indented code, and keeps raw script text escaped. This does not establish
