@@ -1,16 +1,24 @@
 import type { Prisma, PrismaClient } from '@prisma/client'
 import { buildPage, decodeKeysetCursor, encodeKeysetCursor, type AgentMailboxRecord,
-  type EmailConversationRecord, type EmailMessageRecord, type PaginationMeta } from '@nessie/schemas'
-import { loadAgentMailbox, resolveMailboxDisplayName, type MailboxRecord } from '@nessie/team-admin'
+  type EmailConversationRecord, type EmailMessageRecord, type MailboxSignatureSettings,
+  type PaginationMeta } from '@nessie/schemas'
+import { loadAgentMailbox, readMailboxSignatureSettings, resolveMailboxDisplayName,
+  type MailboxRecord } from '@nessie/team-admin'
 import { queryAgentMailConversations, resolveAgentMailboxAuthority, type MailboxViewer } from '@nessie/runtime'
 
-export const presentMailbox = (mailbox: MailboxRecord): AgentMailboxRecord => ({
+export const presentMailbox = (mailbox: MailboxRecord, signature: MailboxSignatureSettings): AgentMailboxRecord => ({
   address: mailbox.address, agentId: mailbox.agentId, channelId: mailbox.channelId,
   createdAt: mailbox.createdAt.toISOString(), displayName: mailbox.displayName, domain: mailbox.domain,
   id: mailbox.id, enabled: mailbox.enabled, canSend: mailbox.canSend, canManage: mailbox.canManage ?? false,
   sendPolicy: mailbox.sendPolicy as AgentMailboxRecord['sendPolicy'],
-  status: mailbox.status as AgentMailboxRecord['status'], statusReason: mailbox.statusReason,
+  status: mailbox.status as AgentMailboxRecord['status'], statusReason: mailbox.statusReason, signature,
 })
+
+/** The agent-mailbox read, signature settings included (defaults when none are stored). */
+export const presentMailboxWithSignature = async (
+  prisma: PrismaClient, mailbox: MailboxRecord,
+): Promise<AgentMailboxRecord> =>
+  presentMailbox(mailbox, await readMailboxSignatureSettings(prisma, { kind: 'agent', mailboxId: mailbox.id }))
 
 export const readableMailboxForAgent = async (
   prisma: PrismaClient, input: MailboxViewer,
