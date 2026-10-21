@@ -66,6 +66,7 @@ export {
   parseInboundEmail,
   replySubject,
   type OutboundAttachment,
+  type OutboundInlineImage,
   type OutboundEmail,
   type ParsedAttachment,
   type ParsedEmail,

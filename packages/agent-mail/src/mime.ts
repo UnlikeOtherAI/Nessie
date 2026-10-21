@@ -137,6 +137,18 @@ export type OutboundAttachment = {
   content: Buffer
 }
 
+/**
+ * A picture the HTML part shows through a `cid:` reference. It travels inside
+ * `multipart/related` beside the HTML, never as a `data:` URI (Gmail strips those).
+ */
+export type OutboundInlineImage = {
+  /** The bare Content-ID, without angle brackets: what `cid:` names. */
+  contentId: string
+  filename: string
+  contentType: string
+  content: Buffer
+}
+
 export type OutboundEmail = {
   fromAddress: string
   fromName?: string | null
@@ -154,6 +166,8 @@ export type OutboundEmail = {
   autoSubmitted?: 'auto-replied'
   /** The same message as HTML, sent beside `text` as its alternative. */
   html?: string
+  /** Pictures `html` references by `cid:`; requires `html`. */
+  inlineImages?: OutboundInlineImage[]
   replyTo?: string | null
   /**
    * RFC 2369 and RFC 8058: where a mail app's own "unsubscribe" leads. `url`
@@ -254,6 +268,7 @@ export const buildOutboundMime = (email: OutboundEmail): string => {
   ]
   // A reader that shows HTML takes the last alternative it understands, so the text goes first.
   const alternativeBoundary = `${boundary}-alt`
+  const alternativeType = `multipart/alternative; boundary="${alternativeBoundary}"`
   const alternative = email.html === undefined ? null : [
     `--${alternativeBoundary}`,
     ...base64Part('text/plain', email.text),
@@ -262,12 +277,40 @@ export const buildOutboundMime = (email: OutboundEmail): string => {
     `--${alternativeBoundary}--`,
     '',
   ]
+  const inlineImages = email.inlineImages ?? []
+  if (inlineImages.length && !alternative) throw new Error('Inline images need an HTML part')
+  // RFC 2387: the HTML and the pictures it names by Content-ID are one related
+  // whole, so the alternative sits inside multipart/related with the pictures.
+  const relatedBoundary = `${boundary}-rel`
+  const content: { type: string; lines: string[] } | null = !alternative ? null
+    : inlineImages.length === 0 ? { type: alternativeType, lines: alternative }
+      : {
+        type: `multipart/related; type="multipart/alternative"; boundary="${relatedBoundary}"`,
+        lines: [
+          `--${relatedBoundary}`, `Content-Type: ${alternativeType}`, '', ...alternative,
+          ...inlineImages.flatMap((image) => {
+            assertHeaderSafe('Inline image filename', image.filename)
+            assertHeaderSafe('Inline image content type', image.contentType)
+            if (!/^[^\s<>"@]+@[^\s<>"@]+$/.test(image.contentId)) throw new Error('Inline image Content-ID is invalid')
+            return [
+              `--${relatedBoundary}`,
+              `Content-Type: ${image.contentType}`,
+              'Content-Transfer-Encoding: base64',
+              `Content-ID: <${image.contentId}>`,
+              `Content-Disposition: ${fileContentDisposition('inline', image.filename)}`,
+              '',
+              foldBase64(image.content.toString('base64')),
+            ]
+          }),
+          `--${relatedBoundary}--`, '',
+        ],
+      }
 
   const attachments = email.attachments ?? []
   if (attachments.length === 0) {
-    if (alternative) {
-      headers.push(`Content-Type: multipart/alternative; boundary="${alternativeBoundary}"`)
-      return `${headers.join('\r\n')}\r\n\r\n${alternative.join('\r\n')}`
+    if (content) {
+      headers.push(`Content-Type: ${content.type}`)
+      return `${headers.join('\r\n')}\r\n\r\n${content.lines.join('\r\n')}`
     }
     headers.push('Content-Type: text/plain; charset=UTF-8')
     headers.push('Content-Transfer-Encoding: base64')
@@ -275,8 +318,8 @@ export const buildOutboundMime = (email: OutboundEmail): string => {
   }
 
   headers.push(`Content-Type: multipart/mixed; boundary="${boundary}"`)
-  const parts: string[] = alternative
-    ? [`--${boundary}`, `Content-Type: multipart/alternative; boundary="${alternativeBoundary}"`, '', ...alternative]
+  const parts: string[] = content
+    ? [`--${boundary}`, `Content-Type: ${content.type}`, '', ...content.lines]
     : [`--${boundary}`, ...base64Part('text/plain', email.text)]
   for (const attachment of attachments) {
     assertHeaderSafe('Attachment filename', attachment.filename)
