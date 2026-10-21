@@ -9,7 +9,7 @@ export const inspectedControl = (input, name) => {
   return target.ref
 }
 
-export const inspectionFillAnswers = ({ target, value, reply, beforeFill, onOutcome, expectedStatus = 'dispatched' }) => [
+export const inspectionFillAnswers = ({ target, value, reply, beforeFill, expectedStatus = 'dispatched' }) => [
   { reply: '', action: { name: 'page_inspect', arguments: {} } },
   async (input) => {
     const ref = inspectedControl(input, target)
@@ -25,7 +25,6 @@ export const inspectionFillAnswers = ({ target, value, reply, beforeFill, onOutc
         ? input.result.value.slice(0, 10).map(({ status, error }) => ({ status, error }))
         : undefined,
     }
-    onOutcome?.(outcomeSummary)
     assert.equal(input.result.status, expectedStatus, JSON.stringify(outcomeSummary))
     if (expectedStatus === 'failed') assert.equal(outcomeSummary.error
       ?? outcomeSummary.outcomes?.find(({ status }) => status === 'failed')?.error, 'stale_target')
