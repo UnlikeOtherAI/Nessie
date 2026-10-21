@@ -85,7 +85,7 @@ export const uoaBillingRefusal = async (response: Response, path: string): Promi
       'UnlikeOtherAI billing can read no exchange rate for this top-up (BILLING_CREDIT_FX_RATE_UNAVAILABLE).', 503)
   }
   const forbidden = response.status === 403
-  const relayedStatus = [400, 404, 409, 410, 422, 503].includes(
+  const relayedStatus = [400, 404, 409, 410, 422, 429, 503].includes(
     response.status,
   )
   let safeStatus = relayedStatus ? response.status : 502

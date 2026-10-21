@@ -1,4 +1,4 @@
-import { sign as signBytes, type KeyObject } from 'node:crypto'
+import { createHash, sign as signBytes, type KeyObject } from 'node:crypto'
 import type { UoaBillingSubject } from './uoa-billing-client.js'
 
 export type BillingActorSettings = {
@@ -44,5 +44,35 @@ export const signBillingActor = (
     Buffer.from(signingInput),
     settings.actorKey,
   ).toString('base64url')
+  return `${signingInput}.${signature}`
+}
+
+/** Telephone assertions bind one provider-authenticated call without impersonating a member. */
+export const signTelephoneServiceAssertion = (
+  settings: BillingActorSettings,
+  input: {
+    audience: string
+    purpose: 'telephone-routing' | 'telephone-call-proof'
+    organizationId: string
+    teamId: string
+    callId: string
+    number: string
+    nowSeconds: number
+    jti: string
+  },
+): string => {
+  const header = encodeJson({ alg: 'RS256', kid: settings.actorKeyId,
+    typ: input.purpose === 'telephone-routing'
+      ? 'uoa-telephone-routing+jwt' : 'uoa-telephone-call-proof+jwt' })
+  const payload = encodeJson({
+    iss: settings.actorIssuer, aud: input.audience, purpose: input.purpose,
+    product: NESSIE_PRODUCT, organisation_id: input.organizationId,
+    team_id: input.teamId, call_id: input.callId,
+    number_digest: createHash('sha256').update(input.number).digest('hex'),
+    jti: input.jti, iat: input.nowSeconds, exp: input.nowSeconds + BILLING_ACTOR_TTL_SECONDS,
+  })
+  const signingInput = `${header}.${payload}`
+  const signature = signBytes('RSA-SHA256', Buffer.from(signingInput),
+    settings.actorKey).toString('base64url')
   return `${signingInput}.${signature}`
 }
