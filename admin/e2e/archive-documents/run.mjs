@@ -46,10 +46,13 @@ try {
         await page.getByRole('menuitem', { name: 'Unarchive' }).click()
       } else {
         await dialog.getByRole('button', { name: 'Close' }).last().click()
-        await row(archiveId).dispatchEvent('pointerdown', { pointerType: 'touch', clientX: 120, clientY: 230 })
+        const bounds = await row(archiveId).boundingBox()
+        assert.ok(bounds)
+        const touch = await context.newCDPSession(page)
+        const point = { x: bounds.x + bounds.width / 2, y: bounds.y + bounds.height / 2 }
+        await touch.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [point] })
         await page.getByRole('menuitem', { name: 'Unarchive' }).waitFor()
-        await row(archiveId).dispatchEvent('pointerup', { pointerType: 'touch', clientX: 120, clientY: 230 })
-        await row(archiveId).dispatchEvent('click', { pointerType: 'touch' })
+        await touch.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
         await page.keyboard.press('Escape')
         await row(archiveId).click()
         await dialog.getByRole('button', { name: 'Unarchive to “Photos”' }).click()
