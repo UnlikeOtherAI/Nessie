@@ -87,6 +87,10 @@ export const localOwner = (): AuthorizedActionContext =>
  * membership fallbacks would grant access, turning the conformance case red.
  */
 export const seedTenants = (store: TenantStore): void => {
+  store.seed('organization', [
+    { id: IDS.orgA, externalOrgId: null },
+    { id: IDS.orgB, externalOrgId: null },
+  ])
   store.seed('organizationMember', [
     { id: `${IDS.userA}-om`, organizationId: IDS.orgA, userId: IDS.userA, role: 'owner', deactivatedAt: null },
     { id: `${IDS.userB}-om`, organizationId: IDS.orgB, userId: IDS.userB, role: 'owner', deactivatedAt: null },
@@ -100,8 +104,8 @@ export const seedTenants = (store: TenantStore): void => {
     { id: `${IDS.userB}-pm`, projectId: IDS.projectB, userId: IDS.userB },
   ])
   store.seed('user', [
-    { id: IDS.userA, superAdmin: false },
-    { id: IDS.userB, superAdmin: false },
+    { id: IDS.userA, superAdmin: false, uoaSub: null },
+    { id: IDS.userB, superAdmin: false, uoaSub: null },
   ])
 }
 
