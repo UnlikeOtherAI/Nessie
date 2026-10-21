@@ -75,11 +75,14 @@ const render = (screen: 'list' | 'detail' | 'edit') => {
     main.innerHTML = '<h1>Items</h1><table><tbody><tr tabindex="0"><td>Sample item</td></tr></tbody></table>'
       + '<details><summary>Advanced options</summary><p>Additional page functionality</p></details>'
       + '<a href="#details">Item guide</a><button aria-label="Open item options"><svg aria-hidden="true"></svg></button>'
+      + '<p id="lease-clock">Tick 0</p><button id="lease-action">Lease action</button>'
+      + '<label id="lease-field-label">Lease field<input id="lease-field"></label>'
       + '<button disabled>Unavailable action</button>'
       + '<label>Uncontrolled choice<input aria-label="Uncontrolled choice" type="checkbox"></label>'
       + '<button style="opacity:0">TRANSPARENT_CONTROL_SENTINEL</button>'
       + '<div style="opacity:0"><button>TRANSPARENT_ANCESTOR_SENTINEL</button><p>TRANSPARENT_TEXT_SENTINEL</p></div>'
     main.querySelector('tr')!.addEventListener('click', () => render('detail'))
+    main.querySelector<HTMLButtonElement>('#lease-action')!.onclick = () => main.setAttribute('data-lease-action', 'used')
   } else if (screen === 'detail') {
     main.innerHTML = '<h1>Item details</h1><p></p><button>Edit item</button><button>Back to list</button>'
     main.querySelector('p')!.textContent = draft
@@ -304,6 +307,46 @@ fixtureWindow.capabilitiesFixture = {
     document.body.append(panel)
   },
   beforeMutation: (mutation: typeof beforeMutation) => { beforeMutation = mutation },
+  tickClock: () => {
+    const clock = main.querySelector<HTMLElement>('#lease-clock')!
+    const tick = Number(clock.textContent?.replace('Tick ', '') ?? 0) + 1
+    clock.textContent = `Tick ${tick}`
+  },
+  changeLeaseTarget: () => main.querySelector<HTMLButtonElement>('#lease-action')!
+    .setAttribute('aria-label', 'Changed lease action'),
+  disableLeaseTarget: () => { main.querySelector<HTMLButtonElement>('#lease-action')!.disabled = true },
+  privatizeLeaseAncestor: () => main.querySelector('#lease-field-label')!.setAttribute('data-nessie-private', ''),
+  coverPageWithDialog: () => {
+    const root = document.createElement('div')
+    root.id = 'foreground-root'
+    root.setAttribute('role', 'dialog')
+    root.setAttribute('aria-label', 'Lease test overlay')
+    root.style.cssText = 'position:fixed;inset:20px;z-index:10000;background:white;padding:24px'
+    root.innerHTML = '<h2>Lease test overlay</h2><button>Close lease test overlay</button>'
+    document.body.append(root)
+  },
+  advanceContext: () => { epoch = crypto.randomUUID() },
+  inspectDuringMutation: async () => {
+    const clock = main.querySelector<HTMLElement>('#lease-clock')!
+    const originalRects = Object.getOwnPropertyDescriptor(Element.prototype, 'getClientRects')!
+    const originalNow = Object.getOwnPropertyDescriptor(performance, 'now')
+    let tick = 0
+    let mutated = false
+    Object.defineProperty(performance, 'now', { configurable: true, value: () => tick += 1 })
+    Object.defineProperty(Element.prototype, 'getClientRects', { ...originalRects, value: function (this: Element) {
+      if (!mutated && this instanceof HTMLElement && this.id === 'lease-action') {
+        mutated = true
+        clock.textContent = 'Tick during inspection'
+      }
+      return originalRects.value!.call(this)
+    } })
+    try { return await tools.inspect() }
+    finally {
+      Object.defineProperty(Element.prototype, 'getClientRects', originalRects)
+      if (originalNow) Object.defineProperty(performance, 'now', originalNow)
+      else Reflect.deleteProperty(performance, 'now')
+    }
+  },
   duplicateOwners: () => {
     for (const [index, hidden] of [false, false, true].entries()) {
       const root = document.createElement('div'); root.hidden = hidden

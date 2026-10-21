@@ -114,6 +114,9 @@ export const isSiteAgentVisible = (element: Element): boolean => {
   return true
 }
 
+const isSiteAgentDisabled = (element: Element): boolean => element.matches(':disabled')
+  || element.closest('[aria-disabled="true"]') !== null
+
 /** Scrolling exposes new controls before offscreen controls exhaust the observation budget. */
 const inViewport = (element: Element): boolean => {
   const rect = element.getBoundingClientRect()
@@ -136,6 +139,16 @@ const inViewport = (element: Element): boolean => {
 export type SiteObserverOptions = {
   roots?: () => readonly Element[]
   includeText?: boolean
+  contextRevision?: () => string
+}
+
+type ControlLease = {
+  element: Element
+  markup: string
+  root: Element
+  contextRevision: string
+  interactionRevision: number
+  leaseGeneration: number
 }
 
 const isCandidate = (element: Element): boolean => CONTROL_TAGS.has(element.tagName)
@@ -169,11 +182,12 @@ const stateOf = (element: Element): ObservedControl['state'] => {
   return Object.keys(state).length ? state : undefined
 }
 
-/** One document's bounded, live references. They never survive a new snapshot or mutation. */
+/** One document's bounded, live refs; unrelated mutations revalidate targets lazily. */
 export class SiteObserver {
-  private refs = new Map<string, Element>()
+  private refs = new Map<string, ControlLease>()
   private nextRef = 0
   private revision = 0
+  private leaseGeneration = 0
   private interactionRevision = 0
 
   // A customer has to opt into sharing semantic labels. The default never
@@ -184,14 +198,27 @@ export class SiteObserver {
   invalidate(): void {
     this.refs.clear()
     this.revision += 1
+    this.leaseGeneration += 1
   }
+
+  /** A page mutation aborts a partial snapshot but leaves unchanged target leases live. */
+  invalidateSnapshot(): void { this.revision += 1 }
 
   interacted(): void { this.interactionRevision++; this.invalidate() }
 
   resolve(ref: string): Element | null {
-    const element = this.refs.get(ref)
-    return element?.isConnected && isSiteAgentVisible(element)
-      && this.roots().some((root) => root.contains(element)) ? element : null
+    const lease = this.refs.get(ref)
+    return lease && this.isCurrentLease(lease) ? lease.element : null
+  }
+
+  private isCurrentLease(lease: ControlLease): boolean {
+    const { element } = lease
+    return lease.leaseGeneration === this.leaseGeneration
+      && lease.interactionRevision === this.interactionRevision
+      && lease.contextRevision === (this.options.contextRevision?.() ?? '')
+      && element.isConnected && element.outerHTML === lease.markup && !isSiteAgentDisabled(element)
+      && !isSiteAgentPrivate(element) && isSiteAgentVisible(element)
+      && lease.root.isConnected && this.roots().includes(lease.root) && lease.root.contains(element)
   }
 
   contains(element: Element): boolean {
@@ -200,15 +227,11 @@ export class SiteObserver {
 
   /** A drawer may close before dispatch. Only the same unchanged observed control can be revalidated. */
   retain(ref: string): (() => boolean) | null {
-    const element = this.resolve(ref)
-    if (!element) return null
-    const markup = element.outerHTML
-    const interaction = this.interactionRevision
+    const lease = this.refs.get(ref)
+    if (!lease || !this.isCurrentLease(lease)) return null
     return () => {
-      if (interaction !== this.interactionRevision || !element.isConnected
-        || element.outerHTML !== markup || !isSiteAgentVisible(element)
-        || !this.roots().some((root) => root.contains(element))) return false
-      this.refs.set(ref, element)
+      if (!this.isCurrentLease(lease)) return false
+      this.refs.set(ref, lease)
       return true
     }
   }
@@ -219,6 +242,12 @@ export class SiteObserver {
     selection?: { element: HTMLSelectElement; offset: number }): Promise<SiteSnapshot> {
     this.invalidate()
     const revision = this.revision
+    const leaseGeneration = this.leaseGeneration
+    const contextRevision = this.options.contextRevision?.() ?? ''
+    const staleScan = (): never => {
+      if (this.leaseGeneration === leaseGeneration) this.invalidate()
+      throw new Error('page_changed')
+    }
     const controls: ObservedControl[] = []
     const candidates: { element: Element; onscreen: boolean }[] = []
     const gaps: string[] = []
@@ -228,7 +257,11 @@ export class SiteObserver {
     let node: Node | null = walker.currentNode
     let sliceStarted = performance.now()
     while (node && visited < MAX_VISITED) {
-      if (signal?.aborted) throw new Error('cancelled')
+      if (revision !== this.revision || leaseGeneration !== this.leaseGeneration) staleScan()
+      if (signal?.aborted) {
+        if (this.leaseGeneration === leaseGeneration) this.invalidate()
+        throw new Error('cancelled')
+      }
       visited += 1
       const element = node as Element
       if (roots.some((root) => root.contains(element))) {
@@ -251,9 +284,16 @@ export class SiteObserver {
       - Number(left.element === selection?.element)
       || Number(right.onscreen) - Number(left.onscreen))
     for (const { element } of candidates.slice(0, limit)) {
-        if (signal?.aborted) throw new Error('cancelled')
+        if (revision !== this.revision || leaseGeneration !== this.leaseGeneration) staleScan()
+        if (signal?.aborted) {
+          if (this.leaseGeneration === leaseGeneration) this.invalidate()
+          throw new Error('cancelled')
+        }
+        const root = roots.find((candidate) => candidate.contains(element))
+        if (!root) continue
         const ref = `r${this.revision}-${++this.nextRef}`
-        this.refs.set(ref, element)
+        this.refs.set(ref, { element, markup: element.outerHTML, root, contextRevision,
+          interactionRevision: this.interactionRevision, leaseGeneration })
         const name = this.redact(siteAgentControlName(element).replace(/\s+/g, ' ').trim()).slice(0, 160)
         const options = element instanceof HTMLSelectElement
           ? [...element.options].filter((option) => !isSiteAgentPrivate(option)) : []
@@ -264,7 +304,7 @@ export class SiteObserver {
           ...(stateOf(element) ? { state: stateOf(element) } : {}),
           ...(element instanceof HTMLInputElement ? { type: element.type }
             : siteAgentEditableControl(element) ? { type: siteAgentEditableControl(element)!.format } : {}),
-          disabled: element.matches(':disabled') || element.getAttribute('aria-disabled') === 'true',
+          disabled: isSiteAgentDisabled(element),
           ...(this.options.includeText && element instanceof HTMLSelectElement
             ? { options: options.slice(offset, offset + 20)
               .map((option) => ({
@@ -282,7 +322,9 @@ export class SiteObserver {
     }
     // A pathname can contain a person's name, record key or a secret token.
     const origin = this.document.location.origin
-    if (revision !== this.revision) throw new Error('page_changed')
+    if (revision !== this.revision || contextRevision !== (this.options.contextRevision?.() ?? '')) {
+      staleScan()
+    }
     return {
       url: origin,
       controls,

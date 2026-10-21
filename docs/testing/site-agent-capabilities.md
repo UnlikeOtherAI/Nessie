@@ -94,6 +94,17 @@ native Chrome capability journey covers DOM-order inversion, nested stacking
 contexts, each order of a native dialog and popover, and non-overlapping
 ambiguous dialogs; covered overlay and route text must never appear in the scan.
 
+Control refs bind the observed target markup, page context, foreground root and
+interaction generation. An unrelated DOM update invalidates an in-progress scan
+and the WebMCP index while preserving unchanged control leases. A fresh
+inspection or explicit retirement clears those leases; changed, disabled,
+private, covered, re-scoped or human-interacted targets are refused. The native
+journey checks clock updates between inspection and click/fill, then verifies
+target, ancestor privacy, disabled, root, page-context, human-interaction and
+new-inspection retirement. Known `page_changed`, `stale_capabilities` and
+`cancelled` scan races are returned as structured tool failures; unexpected
+inspection errors still surface.
+
 The focused API `test:site-agents` gate uses a dedicated migrated PostgreSQL
 database. Versioned procedure tests establish exact route/fingerprint lookup,
 exclusion of legacy and obsolete guidance, incomplete-index refusal, native

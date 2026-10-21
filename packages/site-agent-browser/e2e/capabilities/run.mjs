@@ -67,6 +67,64 @@ try {
     const listCoverage = await assertAdvertisedCoverage(page, list, 'list')
     assert.ok(listCoverage.excluded.disabled > 0, 'disabled controls are reported outside actionable coverage')
     coverage.push({ surface: 'list', ...listCoverage })
+    let leaseSnapshot = await inspect()
+    let leaseAction = leaseSnapshot.value.controls.find(({ name }) => name === 'Lease action')
+    await page.evaluate(() => window.capabilitiesFixture.tickClock())
+    const clockAction = await execute('page_click', { ref: leaseAction.ref })
+    assert.equal(clockAction.status, 'dispatched',
+      'An unrelated rendered clock update preserves an unchanged button lease')
+    assert.equal(await page.locator('main').getAttribute('data-lease-action'), 'used')
+    leaseSnapshot = await inspect()
+    const leaseField = leaseSnapshot.value.controls.find(({ name }) => name === 'Lease field')
+    await page.evaluate(() => window.capabilitiesFixture.tickClock())
+    const clockFill = await execute('page_fill', { fields: [{ ref: leaseField.ref, value: 'still current' }] })
+    assert.equal(clockFill.status, 'dispatched',
+      'An unrelated rendered clock update preserves an unchanged field lease')
+    assert.equal(await page.locator('#lease-field').inputValue(), 'still current')
+
+    leaseSnapshot = await inspect()
+    leaseAction = leaseSnapshot.value.controls.find(({ name }) => name === 'Lease action')
+    await page.evaluate(() => window.capabilitiesFixture.changeLeaseTarget())
+    assert.deepEqual(await execute('page_click', { ref: leaseAction.ref }),
+      { status: 'failed', error: 'stale_target' }, 'Changed target metadata retires its own lease')
+    leaseSnapshot = await inspect()
+    leaseAction = leaseSnapshot.value.controls.find(({ name }) => name === 'Changed lease action')
+    await page.evaluate(() => window.capabilitiesFixture.disableLeaseTarget())
+    assert.deepEqual(await execute('page_click', { ref: leaseAction.ref }),
+      { status: 'failed', error: 'stale_target' }, 'A newly disabled target cannot use its observed lease')
+
+    leaseSnapshot = await inspect()
+    const privateField = leaseSnapshot.value.controls.find(({ name }) => name === 'Lease field')
+    await page.evaluate(() => window.capabilitiesFixture.privatizeLeaseAncestor())
+    assert.deepEqual(await execute('page_fill', { fields: [{ ref: privateField.ref, value: 'must stay private' }] }),
+      { status: 'failed', error: 'stale_target' }, 'An ancestor becoming private retires its descendant lease')
+
+    leaseSnapshot = await inspect()
+    const interactionRef = leaseSnapshot.value.controls.find(({ name }) => name === 'Uncontrolled choice').ref
+    await page.locator('[aria-label="Uncontrolled choice"]').click()
+    assert.deepEqual(await execute('page_click', { ref: interactionRef }),
+      { status: 'failed', error: 'stale_target' }, 'Human input explicitly retires previously observed refs')
+
+    leaseSnapshot = await inspect()
+    const rootRef = leaseSnapshot.value.controls.find(({ name }) => name === 'Open item options').ref
+    await page.evaluate(() => window.capabilitiesFixture.coverPageWithDialog())
+    assert.deepEqual(await execute('page_click', { ref: rootRef }),
+      { status: 'failed', error: 'stale_target' }, 'A foreground-root change retires references to the covered page')
+    await page.evaluate(() => window.capabilitiesFixture.closeForegroundRoot())
+
+    leaseSnapshot = await inspect()
+    const contextRef = leaseSnapshot.value.controls.find(({ name }) => name === 'Open item options').ref
+    await page.evaluate(() => window.capabilitiesFixture.advanceContext())
+    assert.deepEqual(await execute('page_click', { ref: contextRef }),
+      { status: 'failed', error: 'stale_target' }, 'A page or auth context change retires prior control leases')
+
+    leaseSnapshot = await inspect()
+    const priorInspectRef = leaseSnapshot.value.controls.find(({ name }) => name === 'Open item options').ref
+    assert.equal((await inspect()).status, 'observed')
+    assert.deepEqual(await execute('page_click', { ref: priorInspectRef }),
+      { status: 'failed', error: 'stale_target' }, 'A new inspection retires references from the previous snapshot')
+    assert.deepEqual(await page.evaluate(() => window.capabilitiesFixture.inspectDuringMutation()),
+      { status: 'failed', error: 'page_changed' }, 'A mutation during inspection is a structured concurrency failure')
     const assistantEpoch = await page.evaluate(() => window.capabilitiesFixture.getEpoch())
     await page.evaluate(() => window.capabilitiesFixture.setAssistantPanel(true))
     const withAssistant = await inspect()
@@ -307,6 +365,7 @@ try {
       coverage,
       listDetailEditList: true, inputTypes: 8, richDraftPrivate: true, nativeSchemaChange: true, staleExecutionRefused: true,
       semanticNativePublication: true, repeatedScopes: true, assistantLeaseRetained: true, businessMutationRefused: true,
+      unrelatedMutationLeasePreserved: true, changedTargetRootInteractionRetired: true,
       longListFooterReachedByPageScroll: true, nativeSelectOptionPaging: true, errors })
     await page.evaluate(() => window.capabilitiesFixture.dispose())
     assert.deepEqual(errors, [])

@@ -147,12 +147,20 @@ const assistantMutation = (record: MutationRecord): boolean => {
 
 /** One registry serves native WebMCP and the in-page agent; neither can reach application APIs. */
 export const createPageTools = (options: PageToolOptions) => {
-  const observer = new SiteObserver(options.document, (text) => text, { roots: options.roots, includeText: true })
+  const observer = new SiteObserver(options.document, (text) => text,
+    { roots: options.roots, includeText: true, contextRevision: options.epoch })
   const index = new WebMcpCapabilityIndex(options.document, () => {
     observer.invalidate(); options.onCapabilitiesChanged?.()
   }, options.roots)
+  let observedRoot = options.roots()[0]
   const mutations = new MutationObserver((records) => {
-    if (records.some((record) => !assistantMutation(record))) { observer.invalidate(); index.invalidate() }
+    if (!records.some((record) => !assistantMutation(record))) return
+    const root = options.roots()[0]
+    if (root !== observedRoot) {
+      observedRoot = root
+      observer.invalidate()
+    } else observer.invalidateSnapshot()
+    index.invalidate()
   })
   mutations.observe(options.document.documentElement, {
     childList: true, subtree: true, characterData: true, attributes: true,
@@ -167,11 +175,14 @@ export const createPageTools = (options: PageToolOptions) => {
     if (!(event.target instanceof Element)
       || event.target.closest('[data-nessie-site-agent-ignore], [data-nessie-assistant-panel]')
       || !options.roots().some((root) => root.contains(event.target as Element))) return
-    if (isSiteAgentEvent(event)) { observer.invalidate(); index.invalidate() }
-    else { observer.interacted(); index.invalidateInteraction() }
+    if (isSiteAgentEvent(event)) { observer.invalidateSnapshot(); index.invalidate() }
+    else {
+      if (['click', 'keydown', 'pointerdown'].includes(event.type) && !event.isTrusted) return
+      observer.interacted(); index.invalidateInteraction()
+    }
   }
-  options.document.addEventListener('input', interacted, true)
-  options.document.addEventListener('change', interacted, true)
+  const interactionEvents = ['input', 'change', 'click', 'keydown', 'pointerdown'] as const
+  interactionEvents.forEach((type) => options.document.addEventListener(type, interacted, true))
 
   const inspect = async (signal?: AbortSignal, limit = 200,
     selection?: { element: HTMLSelectElement; offset: number }): Promise<SiteAgentResult> => {
@@ -182,12 +193,25 @@ export const createPageTools = (options: PageToolOptions) => {
       if (epoch !== options.epoch()) return failed('stale_page')
       return failed(signal?.aborted ? 'cancelled' : 'page_transition_pending')
     }
-    const snapshot = await observer.inspect(limit, signal, selection)
-    if (options.roots()[0] !== root) return failed('page_transition_pending')
-    const capabilities = await index.inspect(snapshot.controls, PAGE_TOOL_DESCRIPTORS, !snapshot.truncated)
-    if (epoch !== options.epoch()) return failed('stale_page')
-    if (options.roots()[0] !== root) return failed('page_transition_pending')
-    return { status: 'observed', value: { ...snapshot, ...capabilities, epoch } }
+    const retireChangedRoot = () => {
+      observer.invalidate()
+      index.invalidate()
+      return failed('page_transition_pending')
+    }
+    try {
+      const snapshot = await observer.inspect(limit, signal, selection)
+      if (options.roots()[0] !== root) return retireChangedRoot()
+      const capabilities = await index.inspect(snapshot.controls, PAGE_TOOL_DESCRIPTORS, !snapshot.truncated)
+      if (epoch !== options.epoch()) return failed('stale_page')
+      if (options.roots()[0] !== root) return retireChangedRoot()
+      return { status: 'observed', value: { ...snapshot, ...capabilities, epoch } }
+    } catch (error) {
+      observer.invalidate()
+      if (error instanceof Error && ['page_changed', 'stale_capabilities', 'cancelled'].includes(error.message)) {
+        return failed(error.message)
+      }
+      throw error
+    }
   }
 
   const execute = async (name: string, args: unknown, signal?: AbortSignal): Promise<SiteAgentResult> => {
@@ -267,6 +291,7 @@ export const createPageTools = (options: PageToolOptions) => {
         results.push(result)
         if (result.status !== 'dispatched') break
       }
+      observer.invalidate(); index.invalidate()
       return { status: results.every((result) => result.status === 'dispatched') ? 'dispatched'
         : results.some((result) => result.status === 'outcome_unknown') ? 'outcome_unknown' : 'failed', value: results }
     }
@@ -337,8 +362,7 @@ export const createPageTools = (options: PageToolOptions) => {
     invalidate: () => { observer.invalidate(); index.invalidate() },
     dispose: () => {
       mutations.disconnect(); options.document.removeEventListener('scroll', scrolled, true)
-      options.document.removeEventListener('input', interacted, true)
-      options.document.removeEventListener('change', interacted, true)
+      interactionEvents.forEach((type) => options.document.removeEventListener(type, interacted, true))
       observer.invalidate(); index.dispose()
     } }
 }
