@@ -8,6 +8,7 @@ import type { RouteDeps } from './types.js'
 import type { CommsSmsRuntime } from './comms/sms-runtime.js'
 import { admitPaidPhoneCall, PhoneBillingOperation, type TelephoneModel } from
   '../services/voice/telephony/phone-paid-admission.js'
+import { configurePhoneVoiceGrants } from '../services/voice/telephony/phone-voice-grants.js'
 import { uoaVoiceBilling } from '../services/voice/telephony/uoa-voice-billing.js'
 import { reconcilePhoneBilling } from '../services/voice/telephony/phone-billing-recovery.js'
 
@@ -85,6 +86,8 @@ export const registerPhoneCallRoutes = (app: FastifyInstance, deps: RouteDeps, s
           fromNumber: allocation.number.number, toNumber: body.to, callerAccessScope: 'external_recipient' } })
       })
       if (call.dispatchState !== 'pending') return { id: call.id, state: call.dispatchState }
+      await configurePhoneVoiceGrants({ prisma: deps.prisma, sms, actor, numberId: body.numberId,
+        teamId: actor.tenant.teamId!, outboundDestination: body.to })
       const paid = await admitPaidPhoneCall({ prisma: deps.prisma, call,
         identity: deps.ledgerIdentity, resolveModel })
       const operation = await deps.prisma.smsOperation.findUniqueOrThrow({ where: { organizationId_key: {

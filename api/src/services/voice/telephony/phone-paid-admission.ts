@@ -7,9 +7,14 @@ import { StoredVoiceGrant } from './phone-voice-grants.js'
 import { uoaVoiceBilling } from './uoa-voice-billing.js'
 
 export type TelephoneModel = { provider: 'openai'; model: string; voice: string }
+const ReservationRequest = z.object({ product: z.literal('nessie'), grant_id: z.string(),
+  delegate_id: z.string(), from: z.string(), to: z.string(), max_duration_seconds: z.number().int(),
+  media_stream: z.literal(true), quote_id: z.string(), dispatch_id: z.string(), request_fingerprint: z.string(),
+  conversation_id: z.string(), leg_id: z.string(), call_sid: z.string().nullable(),
+  parent_reservation_id: z.null(), stream_disclosure_version: z.string() })
 export const PhoneBillingOperation = z.object({ callId: z.string().uuid(), grantId: z.string(),
   fingerprint: z.string(), maxDurationSeconds: z.number().int().min(30).max(240),
-  reservationId: z.string().nullable(), streamStartedAt: z.string().datetime().nullable(),
+  reservationId: z.string().nullable(), reservationRequest: ReservationRequest.nullable(), streamStartedAt: z.string().datetime().nullable(),
   streamStoppedAt: z.string().datetime().nullable(), streamSid: z.string().nullable() })
 
 export const telephoneLedgerHeaders = async (input: {
@@ -53,7 +58,8 @@ export const phoneBillingGrant = async (prisma: PrismaClient, call: PhoneCall) =
   const stored = operations.map(item => StoredVoiceGrant.parse(item.input)).find(item =>
     item.allocationId === call.allocationId && item.agentId === call.agentId
     && item.bindingRevision === (allocation.voiceBinding?.revision ?? null)
-    && item.ownerSubject === allocation.personalOwnerSub && item.direction === call.direction && item.grantId)
+    && item.ownerSubject === allocation.personalOwnerSub && item.direction === call.direction
+    && (call.direction === 'inbound' || item.destinations.includes(call.toNumber)) && item.grantId)
   if (!stored?.grantId) throw new Error('Telephone grant unavailable')
   const grant = await uoaVoiceBilling().grantRead({ product: 'nessie', grant_id: stored.grantId })
   if (grant.state !== 'active' || !grant.billing_origin || grant.delegate_id !== call.agentId
@@ -105,31 +111,57 @@ export const admitPaidPhoneCall = async (input: {
     allocationId: call.allocationId, from: call.fromNumber, to: call.toNumber,
     model, maxDurationSeconds })).digest('hex')
   const frozen = { callId: call.id, grantId: grant.id, fingerprint, maxDurationSeconds,
-    reservationId: null, streamStartedAt: null, streamStoppedAt: null, streamSid: null }
+    reservationId: null, reservationRequest: null, streamStartedAt: null, streamStoppedAt: null, streamSid: null }
   const operation = await prisma.smsOperation.upsert({ where: { organizationId_key: {
     organizationId: call.organizationId, key: call.id,
   } }, create: { organizationId: call.organizationId, numberId: allocation.numberId,
     kind: 'voice_call', key: call.id, state: 'pending', input: frozen }, update: {} })
   const saved = PhoneBillingOperation.parse(operation.input)
   if (operation.kind !== 'voice_call' || saved.fingerprint !== fingerprint) throw new Error('Telephone intent changed')
-  if (call.billingState === 'reserved' && saved.reservationId === call.billingReservationId) return call
+  if (call.billingState === 'reserved' && saved.reservationId === call.billingReservationId) {
+    if (call.direction === 'inbound') {
+      const claim = await uoaVoiceBilling().claim({ product: 'nessie', dispatch_id: call.id,
+        request_fingerprint: fingerprint })
+      if (claim.state !== 'dispatching') throw new Error('Telephone inbound dispatch refused')
+    }
+    return call
+  }
   const billing = uoaVoiceBilling()
   const quoteInput = { product: 'nessie', grant_id: grant.id, delegate_id: call.agentId!,
     from: call.fromNumber, to: call.toNumber, max_duration_seconds: maxDurationSeconds, media_stream: true }
-  const quote = await billing.quote(quoteInput)
-  if (!quote.stream_tariff || quote.direction !== call.direction) throw new Error('Telephone tariff unavailable')
-  const reservation = await billing.reserve({ ...quoteInput, quote_id: quote.id, dispatch_id: call.id,
-    request_fingerprint: fingerprint, conversation_id: call.id, leg_id: call.id,
-    call_sid: call.providerCallSid, parent_reservation_id: null,
-    stream_disclosure_version: quote.stream_tariff.disclosure_version })
+  let request = saved.reservationRequest
+  if (!request) {
+    const quote = await billing.quote(quoteInput)
+    if (!quote.stream_tariff || quote.direction !== call.direction) throw new Error('Telephone tariff unavailable')
+    const proposed = ReservationRequest.parse({ ...quoteInput, quote_id: quote.id, dispatch_id: call.id,
+      request_fingerprint: fingerprint, conversation_id: call.id, leg_id: call.id,
+      call_sid: call.providerCallSid, parent_reservation_id: null,
+      stream_disclosure_version: quote.stream_tariff.disclosure_version })
+    // A database lock chooses one exact quote request before external reservation.
+    request = await prisma.$transaction(async tx => {
+      await tx.$queryRaw`SELECT id FROM phone_calls WHERE id = ${call.id}::uuid FOR UPDATE`
+      const current = await tx.smsOperation.findUniqueOrThrow({ where: { id: operation.id } })
+      const frozen = PhoneBillingOperation.parse(current.input)
+      if (frozen.reservationRequest) return frozen.reservationRequest
+      await tx.smsOperation.update({ where: { id: operation.id }, data: {
+        input: { ...frozen, reservationRequest: proposed },
+      } })
+      return proposed
+    })
+  }
+  const reservation = await billing.reserve(request)
   if (!['reserved', 'dispatching'].includes(reservation.state)) throw new Error('Telephone hold unavailable')
   await prisma.$transaction(async tx => {
     await tx.smsOperation.update({ where: { id: operation.id }, data: { state: 'active',
-      input: { ...saved, reservationId: reservation.reservation_id } } })
+      input: { ...saved, reservationRequest: request, reservationId: reservation.reservation_id } } })
     await tx.phoneCall.updateMany({ where: { id: call.id, endedAt: null, billingState: 'unreserved' }, data: {
       billingState: 'reserved', billingReservationId: reservation.reservation_id,
       modelProvider: model.provider, modelId: model.model, voiceId: model.voice,
     } })
   })
+  if (call.direction === 'inbound') {
+    const claim = await billing.claim({ product: 'nessie', dispatch_id: call.id, request_fingerprint: fingerprint })
+    if (claim.state !== 'dispatching') throw new Error('Telephone inbound dispatch refused')
+  }
   return prisma.phoneCall.findUniqueOrThrow({ where: { id: call.id } })
 }

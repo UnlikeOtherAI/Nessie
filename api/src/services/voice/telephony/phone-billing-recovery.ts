@@ -17,13 +17,13 @@ export const reconcilePhoneBilling = async (prisma: PrismaClient, callId: string
   const billing = uoaVoiceBilling()
   const receipt = { product: 'nessie', dispatch_id: call.id, request_fingerprint: saved.fingerprint,
     call_sid: call.providerCallSid }
-  await billing.receipt(receipt)
   if (saved.streamSid && saved.streamStartedAt) {
     await billing.stream({ ...receipt, stream_sid: saved.streamSid, event: 'start',
       started_at: saved.streamStartedAt, stopped_at: null })
     if (saved.streamStoppedAt) await billing.stream({ ...receipt, stream_sid: saved.streamSid, event: 'stop',
       started_at: saved.streamStartedAt, stopped_at: saved.streamStoppedAt })
   }
+  await billing.receipt(receipt)
   const state = await billing.read({ product: 'nessie', dispatch_id: call.id })
   if (state.reservation_id !== saved.reservationId || state.call_sid !== call.providerCallSid) {
     throw new Error('Telephone settlement scope changed')
@@ -46,6 +46,8 @@ export const recordPhoneStreamEvidence = async (prisma: PrismaClient,
     } } })
     if (operation.kind !== 'voice_call' || !call.streamSid) throw new Error('Telephone stream unbound')
     const saved = PhoneBillingOperation.parse(operation.input)
+    if (event === 'start') await tx.phoneCall.updateMany({ where: { id: callId, endedAt: null },
+      data: { status: 'in-progress', answeredAt: call.answeredAt ?? new Date() } })
     if (saved.streamSid && saved.streamSid !== call.streamSid) throw new Error('Telephone stream changed')
     if (event === 'stop' && !saved.streamStartedAt) throw new Error('Telephone stream start missing')
     await tx.smsOperation.update({ where: { id: operation.id }, data: { input: { ...saved,
