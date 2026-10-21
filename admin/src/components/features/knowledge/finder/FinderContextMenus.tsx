@@ -264,8 +264,7 @@ export const useFinderMenus = ({
         if (first) {
           if (first.kind === 'file' && isArchiveFilename(first.title) && onOpenArchive) {
             onOpenArchive(first.id, first.spaceId, first.title,
-              first.access === undefined ? Boolean(space?.canWrite) : first.access === 'edit',
-              first.latestVersion?.id)
+              Boolean(space?.canWrite), first.latestVersion?.id)
             return
           }
           const inPlace = () => knowledge.openPagePath([...knowledge.pagePath, first.id])

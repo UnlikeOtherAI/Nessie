@@ -35,7 +35,7 @@ export const archiveFolderName = (filename: string): string =>
 
 const validateName = (name: string): void => {
   const parts = name.replace(/\/$/, '').split('/')
-  if (!name || name.startsWith('/') || name.includes('\\') || /[\x00-\x1f\x7f]/.test(name)
+  if (!name || name.startsWith('/') || name.includes('\\') || /[\x00-\x1f\x7f*?\[\]]/.test(name)
     || parts.some((part) => !part || part === '.' || part === '..' || part.includes(':'))) {
     throw new Error('Unsafe archive entry')
   }
@@ -67,8 +67,10 @@ const listContainer = async (path: string): Promise<ArchiveEntry[]> => {
   const details = verbose.stdout.trimEnd().split('\n')
   if (paths.length !== details.length || paths.length > MAX_ENTRIES) throw new Error('Archive entry limit exceeded')
   const seen = new Set<string>()
+  const files = new Set<string>()
+  const folders = new Set<string>()
   let total = 0
-  return paths.map((name, index) => {
+  const entries = paths.map((name, index) => {
     validateName(name)
     const kind = details[index]?.[0]
     if (kind !== '-' && kind !== 'd') throw new Error('Archive contains a non-file entry')
@@ -76,6 +78,8 @@ const listContainer = async (path: string): Promise<ArchiveEntry[]> => {
     const key = name.replace(/\/$/, '')
     if (seen.has(key)) throw new Error('Archive contains duplicate entries')
     seen.add(key)
+    if (isDirectory) folders.add(key)
+    else files.add(key)
     // libarchive's verbose output places the byte size after owner/group.
     const match = details[index]?.match(/^\S+\s+\d+\s+\S+\s+\S+\s+(\d+)\s+/)
     if (!match) throw new Error('Archive entry metadata is unreadable')
@@ -85,6 +89,13 @@ const listContainer = async (path: string): Promise<ArchiveEntry[]> => {
     if (total > MAX_OUTPUT_BYTES) throw new Error('Archive expands beyond limit')
     return asEntry(name, size, isDirectory)
   })
+  for (const file of files) {
+    if (folders.has(file) || [...folders].some((folder) => folder.startsWith(`${file}/`))
+      || [...files].some((other) => other.startsWith(`${file}/`))) {
+      throw new Error('Archive has a file where a folder belongs')
+    }
+  }
+  return entries
 }
 
 const gzipEntry = (filename: string, bytes: Buffer): { entries: ArchiveEntry[]; files: Map<string, Buffer> } => {
