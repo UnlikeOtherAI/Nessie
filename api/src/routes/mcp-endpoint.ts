@@ -154,6 +154,7 @@ export const registerMcpEndpointRoutes = (
             await deps.taskVisibilityFor(teamActor),
             teamActor.actor.actorId,
             teamActor.actionContext.uoaIdentity,
+            deps.personDisplays,
           ) as never
         },
         isProjectAccessibleToActor,

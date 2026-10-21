@@ -56,6 +56,7 @@ export const registerTicketWorkRoutes = (app: FastifyInstance, deps: RouteDeps):
       await taskVisibilityFor(actorContext),
       actorContext.actor.actorId,
       actorContext.actionContext.uoaIdentity,
+      deps.personDisplays,
     )
     if (!task) {
       sendApiError(reply, 404, 'NOT_FOUND', 'Task not found')
@@ -94,6 +95,7 @@ export const registerTicketWorkRoutes = (app: FastifyInstance, deps: RouteDeps):
       await taskVisibilityFor(actorContext),
       actorContext.actor.actorId,
       actorContext.actionContext.uoaIdentity,
+      deps.personDisplays,
     )
     if (!task) {
       sendApiError(reply, 404, 'NOT_FOUND', 'Task not found')

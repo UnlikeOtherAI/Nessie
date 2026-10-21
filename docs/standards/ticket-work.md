@@ -202,6 +202,9 @@ Owners retain their detailed work view; shared agents retain their normal view.
 REST, MCP and worker ticket adapters use the same projection. The selected-team
 boundary also applies to historical private agent references. No attribution or signature
 is inserted into a provider comment body.
+Ticket read gates, including comment, file, grouping, reminder and MCP gates,
+pass the application's live person-display reader into `getTask`; projecting a
+private worker may need its owner's current name even during an access check.
 
 The canonical UOA directory resolves names without profile persistence or stale
 fallback. The existing legacy identity migration boundary and the focused privacy

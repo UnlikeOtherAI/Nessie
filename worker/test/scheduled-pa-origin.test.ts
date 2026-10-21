@@ -140,6 +140,8 @@ const createTriggerHarness = (
     },
   }
   const prisma = {
+    organization: { findUnique: async () => ({ externalOrgId: null }) },
+    user: { findUnique: async () => ({ uoaSub: null }) },
     agentBinding: {
       findFirst: async () => agentBound ? { id: 'binding' } : null,
     },
