@@ -31,8 +31,9 @@ test('a verified saved number admits one lower-assurance call without another co
   assert.equal(call.proofState, 'registered_caller_id')
   assert.equal(call.callerSubject, 'member-1')
   assert.equal(await admitRegisteredCallerId({ prisma, call, lookup, service }), true)
-  assert.equal(admissions, 1)
-  assert.equal(writes, 1)
+  assert.equal(admissions, 2)
+  assert.equal(writes, 2)
   assert.equal(await admitRegisteredCallerId({ prisma, call,
     lookup: { ...lookup, match: { ...lookup.match, subject: 'different-member' } }, service }), false)
+  assert.equal(admissions, 2)
 })
