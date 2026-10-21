@@ -4,7 +4,9 @@ import test from 'node:test'
 import Fastify from 'fastify'
 import type { PrismaClient } from '@prisma/client'
 import { mayReadPhoneTranscript, recordPhoneAssistantText } from '../src/services/voice/telephony/phone-call-transcript.js'
-import { phoneTransferRemaining } from '../src/services/voice/telephony/phone-transfer.js'
+import type { AuthorizedActionContext } from '@nessie/schemas'
+import type { PhoneCall } from '@prisma/client'
+import { phoneTransferRemaining, requestPhoneTransfer } from '../src/services/voice/telephony/phone-transfer.js'
 import { twilioTransferVoice } from '../src/services/voice/telephony/twilio-call-wire.js'
 import { recordPhoneTransferStatus } from '../src/services/voice/telephony/phone-transfer-recovery.js'
 import { registerPhoneTransferWebhooks } from '../src/routes/phone-transfer-webhooks.js'
@@ -95,4 +97,18 @@ test('forged transfer callback never reads state; an already consumed Dial never
     assert.equal(retry.statusCode, 200)
     assert.equal(retry.body, '<Response><Hangup/></Response>')
   } finally { await app.close() }
+})
+
+test('an uncertain transfer retry never obtains another provider or billing dispatch', async () => {
+  const transfer = { id, state: 'uncertain', toNumber: to, requestedBySubject: 'owner' }
+  const prisma = { smsAllocation: { findUniqueOrThrow: async () => ({ personalOwnerSub: 'owner' }) },
+    phoneCallTransfer: { findUnique: async () => transfer },
+  } as unknown as PrismaClient
+  const actor = { actionContext: { uoaIdentity: { subject: 'owner' } } } as unknown as AuthorizedActionContext
+  const input = { prisma, actor, sms: {} as CommsSmsRuntime,
+    call: { id, allocationId: id } as PhoneCall, to, idempotencyKey: id }
+  assert.equal(await requestPhoneTransfer(input), transfer)
+  await assert.rejects(requestPhoneTransfer({ ...input, to: '+447700900999' }),
+    (error: unknown) => typeof error === 'object' && error !== null && 'code' in error
+      && error.code === 'VOICE_TRANSFER_KEY_REUSED')
 })

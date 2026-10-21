@@ -63,9 +63,13 @@ Provider references: [Dial timeLimit and action](https://www.twilio.com/docs/voi
 
 ## Verification
 
+The Calls list also supplies `historyAvailable` and the public `transfer` status
+on each row, without exposing caller subjects.
+
 Focused API coverage is part of `test:telephone`; regional provider requests are
 in `test:voice-provider`. Run through Turbo with bounded concurrency and an
-exclusive migrated `DATABASE_URL`. Tests cover transcript privacy/deduplication,
+exclusive migrated `DATABASE_URL`. `test:telephone-lifecycle-db` checks real
+concurrent transcript replay and the one-transfer-per-parent constraint. Tests cover transcript privacy/deduplication,
 provider text provenance, remaining-time bounds, child receipt scoping, terminal
 state ordering, signed callback admission and replay refusal.
 
