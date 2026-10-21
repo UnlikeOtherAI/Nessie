@@ -1,9 +1,10 @@
 import { z } from 'zod'
 
 export const SiteAgentToolNameSchema = z.enum([
-  'page_inspect', 'page_click', 'page_fill', 'page_select', 'page_scroll', 'help_show', 'page_back',
+  'page_inspect', 'page_click', 'page_fill', 'page_select', 'page_scroll', 'help_show', 'page_back', 'page_tool_execute',
 ])
 const Ref = z.string().min(1).max(80)
+const CapabilityFingerprint = z.string().regex(/^[a-f0-9]{64}$/)
 export const SiteAgentActionSchema = z.discriminatedUnion('name', [
   z.object({ name: z.literal('page_inspect'), arguments: z.object({
     limit: z.number().int().min(1).max(200).optional(),
@@ -22,6 +23,9 @@ export const SiteAgentActionSchema = z.discriminatedUnion('name', [
     mode: z.enum(['help', 'chat']).optional(),
   }).strict() }).strict(),
   z.object({ name: z.literal('page_back'), arguments: z.object({}).strict() }).strict(),
+  z.object({ name: z.literal('page_tool_execute'), arguments: z.object({
+    ref: Ref, capabilityFingerprint: CapabilityFingerprint, arguments: z.record(z.unknown()),
+  }).strict() }).strict(),
 ])
 export const SiteAgentPageSchema = z.object({
   instanceId: z.string().uuid(),
@@ -31,7 +35,15 @@ export const SiteAgentPageSchema = z.object({
   text: z.string().max(20_000),
   tools: z.array(z.object({
     name: SiteAgentToolNameSchema, description: z.string().max(500), inputSchema: z.record(z.unknown()),
-  }).strict()).max(7),
+  }).strict()).max(8),
+  capabilityFingerprint: CapabilityFingerprint,
+  capabilityStatus: z.enum(['ready', 'unavailable', 'truncated']),
+  capabilities: z.array(z.object({
+    ref: Ref, name: z.string().min(1).max(128), description: z.string().min(1).max(500),
+    inputSchema: z.record(z.unknown()), annotations: z.object({
+      readOnlyHint: z.boolean(), untrustedContentHint: z.boolean(), consequentialHint: z.boolean(),
+    }).strict().optional(),
+  }).strict()).max(64),
 }).strict().refine((page) => new Set(page.tools.map((tool) => tool.name)).size === page.tools.length,
   'Page tools must have distinct names')
 export const SiteAgentChatInputSchema = z.object({
@@ -45,6 +57,12 @@ export const SiteAgentChatInputSchema = z.object({
     status: z.enum(['observed', 'dispatched', 'failed', 'outcome_unknown', 'unsupported']),
     value: z.unknown().optional(), error: z.string().max(255).optional(),
   }).strict().optional(),
+  progress: z.array(z.object({
+    fromRouteTemplate: z.string().min(1).max(255).regex(/^\/[^?#]*$/),
+    toRouteTemplate: z.string().min(1).max(255).regex(/^\/[^?#]*$/),
+    action: SiteAgentToolNameSchema,
+    status: z.enum(['observed', 'dispatched', 'failed', 'outcome_unknown', 'unsupported']),
+  }).strict()).max(24).optional(),
 }).strict()
 export const SiteAgentModelAnswerSchema = z.object({
   reply: z.string().max(8_000), action: SiteAgentActionSchema.optional(),
