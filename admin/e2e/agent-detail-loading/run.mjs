@@ -41,7 +41,15 @@ try {
     throw error
   }
   // The one failed detail read recovers on the page's 15-second interval.
-  await page.getByTestId('agent-tab-settings').waitFor({ timeout: 30_000 })
+  try {
+    await page.getByTestId('agent-tab-settings').waitFor({ timeout: 30_000 })
+  } catch (error) {
+    process.stderr.write(`Recovery page text: ${(await page.locator('body').innerText()).slice(0, 1200)}\n`)
+    process.stderr.write(`Recovery page errors: ${JSON.stringify(errors)}\n`)
+    process.stderr.write(`Recovery requests: ${JSON.stringify(await page.evaluate(() => window.__todoFixture?.requests))}\n`)
+    await page.screenshot({ path: resolve(output, 'agent-detail-recovery-failure.png') })
+    throw error
+  }
   await page.screenshot({ path: resolve(output, 'agent-detail-after-589x1280.png') })
   const requests = await page.evaluate(() => window.__todoFixture.requests)
   assert.equal(requests.filter((request) => request === `GET /api/agents/${agentId}`).length, 2)
