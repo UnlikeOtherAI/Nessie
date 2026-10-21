@@ -16,6 +16,8 @@ test('inbound replay and allocation change keep each team’s SMS identity separ
     const firstAllocation = await fixture.prisma.smsAllocation.findFirstOrThrow({
       where: { numberId: fixture.number.id, endedAt: null },
     })
+    await fixture.prisma.commsEndpoint.update({ where: { id: firstAllocation.endpointId },
+      data: { status: 'active' } })
     const receipt = async (allocationId: string) => {
       const messageSid = `SM${randomUUID().replaceAll('-', '')}`
       return fixture.prisma.smsReceipt.create({ data: {
@@ -35,6 +37,8 @@ test('inbound replay and allocation change keep each team’s SMS identity separ
     const nextAllocation = await fixture.prisma.smsAllocation.findFirstOrThrow({
       where: { numberId: fixture.number.id, endedAt: null },
     })
+    await fixture.prisma.commsEndpoint.update({ where: { id: nextAllocation.endpointId },
+      data: { status: 'active' } })
     const newReceipt = await receipt(nextAllocation.id)
     await processSmsReceipt(fixture.prisma, { receiptId: oldReceipt.id })
     await processSmsReceipt(fixture.prisma, { receiptId: newReceipt.id })

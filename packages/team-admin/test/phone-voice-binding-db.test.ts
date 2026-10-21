@@ -15,6 +15,11 @@ test('the selected call destination controls permission and binding in one revis
     const agent = await f.prisma.agent.create({ data: {
       name: 'Telephone agent', organizationId: f.organizationId, teamId, visibility: 'team',
     } })
+    const channel = await f.prisma.channel.create({ data: {
+      label: 'Telephone test', organizationId: f.organizationId, teamId,
+      projectId: f.teams[0]!.projectId, visibility: 'public',
+    } })
+    await f.prisma.agentBinding.create({ data: { agentId: agent.id, channelId: channel.id } })
     let dialingEnabled = false
     let permissionWrites = 0
     const provider = { ...f.deps.provider, fetchImpl: async (url: string | URL | Request,
@@ -78,6 +83,7 @@ test('the selected call destination controls permission and binding in one revis
     } finally {
       await f.prisma.phoneVoiceBinding.deleteMany({ where: { agentId: agent.id } })
       await f.prisma.agent.delete({ where: { id: agent.id } })
+      await f.prisma.channel.delete({ where: { id: channel.id } })
     }
   }))
 
