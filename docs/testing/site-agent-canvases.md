@@ -50,3 +50,8 @@ stale/guessed references, horizontal SVG connection removal, graph reconnection,
 the ordinary step-removal confirmation and Add menu, and classifier port ownership.
 Screenshots and finite receipts are written outside the worktree. This UI suite
 is manual/local only and never runs in GitHub Actions.
+Failure receipts identify the exact stage and viewport, completed cases and
+bounded rendered path/widget geometry. Dashboard screenshots wait for layout
+transitions and assert that the settled widgets do not overlap. The horizontal
+connection case aligns the actual rendered port coordinates through the ordinary
+move owner before testing a painted zero-height SVG path.
