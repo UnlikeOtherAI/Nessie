@@ -76,11 +76,11 @@ export const replyFromPublishedDecision = async (
     const job = await prisma.queueJob.findFirstOrThrow({ where: { topic: 'run.execute',
       payload: { path: ['runId'], equals: run.id } } })
     const payload = RunExecuteJobPayloadSchema.parse(job.payload)
+    await createWorkerHumanAuthority(pipeline.deps, payload.actorContext)()
     const context = await loadRunContext(prisma, payload)
     assert(context)
     assert.equal(context.run.principalUserId, null)
     const kickoff = await prisma.message.findUniqueOrThrow({ where: { id: payload.messageId } })
-    await createWorkerHumanAuthority(pipeline.deps, payload.actorContext)()
     await admitRunSkills(prisma, context)
     const setup = await prepareRunExecution(pipeline.deps, payload, context, {
       isHandoffTurn: false, deepWaterHandoffGuard: {} as DeepWaterHandoffGuard,

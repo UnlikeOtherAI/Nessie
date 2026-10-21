@@ -87,6 +87,7 @@ export const prepareScheduledKnowledgeReview = async (
   const job = await prisma.queueJob.findFirstOrThrow({ where: { topic: 'run.execute',
     payload: { path: ['runId'], equals: launched.id } } })
   const payload = RunExecuteJobPayloadSchema.parse(job.payload)
+  await createWorkerHumanAuthority(pipeline.deps, payload.actorContext)()
   assert.equal(payload.interactive, false)
   assert.equal(payload.actorContext.actionContext.effectiveUserId, scope.userId)
   const context = await loadRunContext(prisma, payload)
@@ -103,7 +104,6 @@ export const prepareScheduledKnowledgeReview = async (
     return typeof value === 'function' ? value.bind(target) : value
   } })
   const deps = { ...pipeline.deps, modelClient, searchConfig: { ...pipeline.deps.searchConfig, modelClient } }
-  await createWorkerHumanAuthority(deps, payload.actorContext)()
   await admitRunSkills(prisma, context)
   const setup = await prepareRunExecution(deps, payload, context, {
     isHandoffTurn: false, deepWaterHandoffGuard: {} as DeepWaterHandoffGuard,
