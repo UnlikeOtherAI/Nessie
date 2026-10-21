@@ -27,6 +27,10 @@ const pdf = () => {
 const longText = Buffer.from(Array.from({ length: 4500 }, (_, index) => `line ${index}: <script>window.evil=true</script>`).join('\n'))
 const bytes = [longText, Buffer.from('{"answer":42}'), Buffer.from('const element = <h1>Safe source</h1>'), pdf(), Buffer.from('PK archive')]
 const types = ['text/plain', 'application/json', 'application/octet-stream', 'application/pdf', 'application/zip']
+const pdfAppearance = (locator) => locator.evaluate((element) => {
+  const style = getComputedStyle(element)
+  return { background: style.backgroundColor, border: style.borderTop, radius: style.borderRadius }
+})
 
 process.env.NESSIE_ATTACHMENT_VIEWER_E2E_FIXTURE = '1'
 const server = await startAdmin({ reuseExisting: false })
@@ -111,6 +115,7 @@ try {
     await viewer.getByText('Page 2 of 2', { exact: true }).waitFor()
     for (const button of await viewer.getByRole('button').all()) assert.ok((await button.boundingBox()).height >= 44)
     await page.screenshot({ path: resolve(evidence, `${width}-pdf.png`) })
+    const chatPdfAppearance = await pdfAppearance(viewer.getByTestId('pdf-preview'))
     await viewer.getByRole('button', { name: 'Close preview', exact: true }).click()
     await files.nth(4).click()
     await viewer.getByText('Preview is not available for this file.', { exact: false }).waitFor()
@@ -166,6 +171,8 @@ try {
     await documentPreview.getByRole('button', { name: 'Next', exact: true }).click()
     await documentPreview.getByText('Page 2 of 2', { exact: true }).waitFor()
     await page.screenshot({ path: resolve(evidence, `${width}-documents-pdf.png`) })
+    assert.deepEqual(await pdfAppearance(documentPreview), chatPdfAppearance,
+      'Documents and chat use the same PDF frame')
     assert.deepEqual(errors, [])
     await context.close()
     console.log(`PASS attachment viewer ${width}: tap, lazy text/code, PDF zoom/pages, downloads, mail shell${
