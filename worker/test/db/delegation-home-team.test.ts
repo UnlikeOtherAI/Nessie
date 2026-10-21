@@ -66,7 +66,7 @@ runDatabaseTest('a design assignment opens in the requester’s home in the dele
     const parent = await prisma.run.create({ data: { agentId: lead.id, threadId: origin.id } })
     const job = await prisma.outcomeJob.create({ data: {
       organizationId: organization.id, requesterUserId: person.id, originThreadId: origin.id,
-      rootRunId: parent.id, leadAgentId: lead.id,
+      rootRunId: parent.id, leadAgentId: homeA.agentId,
       title: 'Operating design', outcome: 'A bounded operating design',
     } })
     const record = await prisma.agentDelegation.create({

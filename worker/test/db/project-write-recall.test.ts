@@ -3,6 +3,7 @@ import { randomUUID } from 'node:crypto'
 
 import { PrismaClient } from '@prisma/client'
 import { EMBEDDING_DIMENSIONS, type AuthorizedActionContext } from '@nessie/schemas'
+import { createLivePersonDisplayResolver } from '@nessie/team-admin'
 import { Pool } from 'pg'
 
 import { createConsumedSourceSink, type ConsumedSourceSink } from '../../src/run/execute/disclosure-basis.js'
@@ -201,6 +202,7 @@ const toolContext = (
   consumedSources: sink,
   ledgerIdentity: null,
   memoryCaptureConfig: { pool },
+  personDisplays: createLivePersonDisplayResolver(),
   prisma,
   realtimeTransport: { publishWs: async () => undefined },
   run: { id: randomUUID(), interactive: true, messageId: randomUUID(), threadId: randomUUID() },

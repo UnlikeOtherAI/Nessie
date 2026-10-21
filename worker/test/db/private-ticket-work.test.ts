@@ -142,6 +142,7 @@ runDatabaseTest('explicit private assignment runs in owner home with exact board
   assert.match((await runTicketMoveTool(context, { ticketId: task.id, columnId: s.columns.inProgress })).outputPreview,
     /Moved ticket/)
   await prisma.projectMember.create({ data: { projectId: s.projectId, userId: s.outsiderId } })
+  await prisma.teamMember.create({ data: { teamId: s.teamId, userId: s.outsiderId } })
   const ownLabel = await prisma.taskLabel.create({ data: { organizationId: s.organizationId,
     projectId: s.projectId, boardId: s.boardId, name: 'Assigned-board label', normalizedName: 'assigned-board label' } })
   const siblingLabel = await prisma.taskLabel.create({ data: { organizationId: s.organizationId,
