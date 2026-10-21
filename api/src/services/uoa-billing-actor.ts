@@ -1,5 +1,5 @@
 import { resolveUoaAssuranceReference, UoaAssuranceUnavailableError, type UoaAssuranceResolver } from '@nessie/runtime'
-import { createHash, sign as signBytes, type KeyObject } from 'node:crypto'
+import { sign as signBytes, type KeyObject } from 'node:crypto'
 import type { UoaBillingSubject } from './uoa-billing-client.js'
 
 export type BillingActorSettings = {
