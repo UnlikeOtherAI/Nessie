@@ -673,9 +673,12 @@ server rejects its pinned base. The run captures the conflict at
 
 **Type-aware file viewer.** Non-markdown file nodes keep the file-node path, with
 the viewer inferred from the filename (`previewKindForFilename`): **images** and
-**PDFs** preview via an authed object URL; **video** (mp4/webm/mov/…) and **audio**
-(mp3/wav/ogg/flac/…) play inline via `<video>`/`<audio>` (which, like `<img>`,
-can't execute scripts — only the PDF iframe needs a pinned MIME); **text/config**
+**PDFs** preview from an authed object URL in the same canvas-based `PdfPreview`
+used by chat attachments. Its page, zoom and retry controls and its framed
+surface are shared; Documents gives it a page-sized region, while chat gives it
+the attachment dialog's available height. The PDF blob MIME is pinned to
+`application/pdf`. **Video** (mp4/webm/mov/…) and **audio**
+(mp3/wav/ogg/flac/…) play inline via `<video>`/`<audio>`; **text/config**
 (yaml, json, csv, a broad set of code/markup extensions + common extension-less
 files like `Dockerfile`/`README`) render as a themed `<pre>` of the fetched bytes
 (never an iframe, so a text/HTML file can't run scripts), capped at 512 KiB; **zip**

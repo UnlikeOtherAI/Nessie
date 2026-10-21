@@ -200,7 +200,7 @@ export const FileNodeViewer = ({
               src={previewUrl}
             />
           ) : previewKind === 'pdf' && previewUrl ? (
-            <div className="h-[70vh] w-full overflow-hidden rounded-lg border border-[color:var(--sep)] bg-[var(--surface-inverse)]">
+            <div className="h-[70vh] w-full">
               <PdfPreview title={page.title} url={previewUrl} />
             </div>
           ) : previewKind === 'video' && previewUrl ? (
