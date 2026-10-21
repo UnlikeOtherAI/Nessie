@@ -32,7 +32,6 @@ import {
   FINDER_SORTS,
   FINDER_SORT_COOKIE,
   isFinderSort,
-  sortFinderRows,
 } from './finder-sort'
 import {
   finderBarTitle,
@@ -42,7 +41,6 @@ import {
 } from './finder-view'
 import { buildAgentOpenAction } from './finder-toolbar-actions'
 import { useRememberFinderView } from './useFinderViewMemory'
-import { agentDocumentsSpaceDisplayName } from './agent-space-name'
 import { finderText } from './finder-text'
 import { FinderUploadInput, UploadLeaveGuard, useFinderUploads } from './UploadQueue'
 import { useFinderMenus } from './FinderContextMenus'
@@ -52,6 +50,7 @@ import { useFinderMove } from './useFinderMove'
 import { useFinderToolbar } from './useFinderToolbar'
 import { useFinderTransfers } from './useFinderTransfers'
 import { useFinderSpreadsheets } from './useFinderSpreadsheets'
+import { useFinderLevels } from './useFinderLevels'
 import { useFinderRootNavigation } from './useFinderRootNavigation'
 import { finderRouteColumns, isKnowledgeAgentsRoute } from './finder-route-columns'
 import type { DocumentsFinderProps } from './documents-finder-types'
@@ -68,7 +67,6 @@ export const DocumentsFinder = ({
   scope,
 }: DocumentsFinderProps) => {
   const knowledge = useKnowledge()
-  const selectedSpace = knowledge.selectedSpace
   const { pathname, search } = useLocation()
   const navigate = useOpenRoute()
   const single = useNavigationLayout() === 'single'
@@ -101,7 +99,7 @@ export const DocumentsFinder = ({
     setCookie(FINDER_SORT_COOKIE, next)
   }, [selectSort])
 
-  const { browseTo, childrenOf, pagePath, pageById, rootPages, selectedSpaceId } = knowledge
+  const { browseTo, pagePath, pageById, selectedSpaceId } = knowledge
   const scopedReadUnresolved = !orgScope && !knowledge.selectedSpace && !knowledge.spacesLoaded
   // A failed read must reach the column, or an empty folder and a dead server
   // look identical on screen. In project and agent scope the spaces read is
@@ -130,52 +128,10 @@ export const DocumentsFinder = ({
     [knowledge.pages, needsReviewOnly, pageById],
   )
 
-  // ── The columns, as data ──────────────────────────────────────────────────
-  // The browse path, as pages — minus the open page on the end of it. A
-  // document is *in* a folder, never a folder itself, so a path ending in one
-  // must not grow a column: the Finder drew an empty column named after the
-  // open document, said "Nothing here yet" inside it, and on `single` that
-  // column was the whole screen.
-  const pathPages = useMemo(
-    () => {
-      const pages = pagePath
-        .map((id) => pageById(id))
-        .filter((page): page is KnowledgePageRecord => Boolean(page))
-      return pages.at(-1) && pages.at(-1)?.kind !== 'folder' ? pages.slice(0, -1) : pages
-    },
-    [pageById, pagePath],
-  )
-  const rowsIn = useCallback(
-    (parentPageId: string | null): KnowledgePageRecord[] => {
-      const all = parentPageId === null ? rootPages : childrenOf(parentPageId)
-      const filtered = reviewVisibleIds ? all.filter((page) => reviewVisibleIds.has(page.id)) : all
-      return sortFinderRows(filtered, sort)
-    },
-    [childrenOf, reviewVisibleIds, rootPages, sort],
-  )
-
-  const levels: FinderFolderLevel[] = useMemo(() => {
-    if (!selectedSpaceId || virtualKind) return []
-    // An agent's Documents home is named `${agent} — Documents`; in the
-    // column's own header the suffix is furniture (agent-space-name.ts).
-    const spaceName = spaceDisplayName ?? selectedSpace?.name ?? finderText('documents', 'Documents')
-    return [
-      {
-        depth: 0,
-        key: `space:${selectedSpaceId}`,
-        parentPageId: null,
-        title: selectedSpace?.ownerAgentId
-          ? agentDocumentsSpaceDisplayName(spaceName)
-          : spaceName,
-      },
-      ...pathPages.map((folder, index) => ({
-        depth: index + 1,
-        key: `folder:${folder.id}`,
-        parentPageId: folder.id,
-        title: folder.title,
-      })),
-    ]
-  }, [selectedSpace?.name, selectedSpace?.ownerAgentId, pathPages, selectedSpaceId, spaceDisplayName, virtualKind])
+  // ── The columns, as data (useFinderLevels.ts) ─────────────────────────────
+  const { levels, pathPages, rowsIn } = useFinderLevels({
+    knowledge, reviewVisibleIds, sort, spaceDisplayName, virtualKind,
+  })
 
   const virtualColumnKey = virtualKind ? `virtual:${virtualKind}` : null
   const agentsDirectorySelected = knowledge.selectedRoot?.kind === 'agents'
