@@ -1,3 +1,4 @@
+import { executePersonalGuestTelephoneTool, personalGuestTelephoneTools } from './telephone-guest-calendar.js'
 import type { PhoneCall, PrismaClient } from '@prisma/client'
 import { runWebSearch, type LedgerIdentityService } from '@nessie/runtime'
 import { z } from 'zod'
@@ -9,11 +10,13 @@ import { uoaTelephoneService } from './uoa-telephone-service.js'
 const Search = z.object({ query: z.string().trim().min(1).max(300) }).strict()
 const History = z.object({ contains: z.string().trim().max(120).optional() }).strict()
 
-export const telephoneToolDeclarations = (context: TelephoneCallerContext) => [
+export const telephoneToolDeclarations = (context: TelephoneCallerContext,
+  call?: Pick<PhoneCall, 'direction' | 'callerAccessScope'>) => [
   { type: 'function' as const, name: 'web_search',
     description: 'Search the web for current public information.',
     parameters: { type: 'object', properties: { query: { type: 'string' } },
       required: ['query'], additionalProperties: false } },
+  ...(call?.direction === 'inbound' && call.callerAccessScope === 'personal_guest' ? personalGuestTelephoneTools : []),
   ...(context.threadId ? [{ type: 'function' as const, name: 'conversation_history',
     description: 'Read older messages in this caller\'s own conversation with you.',
     parameters: { type: 'object', properties: { contains: { type: 'string' } },
@@ -42,6 +45,9 @@ export const executeTelephoneTool = async (input: {
       || admission.tokenVersion !== call.callerTokenVersion) {
       return JSON.stringify({ ok: false, error: 'The caller is no longer verified.' })
     }
+  }
+  if (['owner_availability', 'request_owner_booking'].includes(input.name)) {
+    return executePersonalGuestTelephoneTool(input)
   }
   if (input.name === 'web_search') {
     const parsed = Search.safeParse(input.args)

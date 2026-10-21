@@ -11,6 +11,26 @@
     ".": {
       "types": "./src/index.ts",
       "default": "./dist/index.js"
+    },
+    "./personal-guest": {
+      "types": "./src/personal-guest.ts",
+      "default": "./dist/personal-guest.js"
+    },
+    "./agent-run-start": {
+      "types": "./src/agent-run-start.ts",
+      "default": "./dist/agent-run-start.js"
+    },
+    "./run-billing-origin": {
+      "types": "./src/run-billing-origin.ts",
+      "default": "./dist/run-billing-origin.js"
+    },
+    "./google-calendar-transport": {
+      "types": "./src/google-calendar-transport.ts",
+      "default": "./dist/google-calendar-transport.js"
+    },
+    "./telephone-call-admission": {
+      "types": "./src/telephone-call-admission.ts",
+      "default": "./dist/telephone-call-admission.js"
     }
   },
   "scripts": {
@@ -53,7 +73,8 @@
     "test:contact-forms": "node --test --import tsx test/contact-form-fields.test.ts",
     "test:gmail-send-authorization": "node --test --test-concurrency=1 --import tsx test/send-authorization.test.ts test/gmail-drafts.test.ts test/gmail-draft-validation.test.ts test/gmail-draft-stale-resolution.test.ts test/gmail-human-send.test.ts",
     "test:chatgpt-backend": "node --test --test-concurrency=1 --import tsx test/conversation-title-source.test.ts",
-    "test:personal-sms": "node --test --test-concurrency=1 --import tsx test/sms-personal-*.test.ts"
+    "test:personal-sms": "node --test --test-concurrency=1 --import tsx test/sms-personal-*.test.ts",
+    "test:telephone": "node --test --test-concurrency=1 --import tsx test/personal-voice-guest.test.ts test/sms-personal-resume.test.ts"
   },
   "dependencies": {
     "@unlikeotherai/billing-statement-protocol": "workspace:*",

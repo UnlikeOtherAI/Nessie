@@ -754,5 +754,16 @@ The [lifecycle implementation](../testing/telephone-lifecycle.md) adds separatel
 reserved domestic human transfer within the original call deadline and durable
 provider-authored assistant text. History is participant-scoped, including for
 team managers. Caller ASR and human-leg recording remain absent; generated text
-is not presented as a complete transcript or verified playback. The Calls UI
-must expose the new history and transfer routes before this capability is done.
+is not presented as a complete transcript or verified playback. The number's
+Calls view exposes the history and transfer controls.
+
+### Personal guest calendar tools
+
+The telephone runtime now reuses the SMS guest calendar/owner-review services
+through team-admin. Verified personal guests can request bounded free/busy or
+queue an exact appointment for owner approval. The caller receives no private
+calendar details or review transcript. Public search retains its Ledger tool
+billing; audio and tool-result continuations retain prepaid voice metering.
+Owner review uses ordinary owner inference. The existing PA Conversations list
+and approval card own review; persisted approval and live provider proof remain
+acceptance gates. See [personal transport verification](../testing/personal-sms-runtime.md#personal-telephone-guests).

@@ -1,3 +1,4 @@
+import { isPersonalGuestBookingPurpose, personalGuestBookingKind } from './personal-guest-booking.js'
 import { resumeOrdinaryRootPause } from './goal-budget.js'
 import { inheritRunContextFields } from './run-continuation-context.js'
 import { admitGoalResume } from './goal-resume.js'
@@ -415,10 +416,10 @@ export const transferPersonalSmsRunBinding = async (tx: Prisma.TransactionClient
   organizationId: string; purpose?: string; agentId: string; threadId: string
   runId: string; continuationId: string
 }): Promise<void> => {
-  if (input.purpose !== 'personal_sms.owner' && input.purpose !== 'personal_sms.booking_request') return
+  if (input.purpose !== 'personal_sms.owner' && !isPersonalGuestBookingPurpose(input.purpose)) return
   const operation = await tx.smsOperation.findFirst({ where: {
     organizationId: input.organizationId,
-    kind: input.purpose === 'personal_sms.owner' ? 'personal_inference' : 'personal_booking',
+    kind: input.purpose === 'personal_sms.owner' ? 'personal_inference' : personalGuestBookingKind(input.purpose),
     input: { path: ['runId'], equals: input.runId },
   } })
   const binding = operation?.input as Record<string, Prisma.InputJsonValue> | undefined
