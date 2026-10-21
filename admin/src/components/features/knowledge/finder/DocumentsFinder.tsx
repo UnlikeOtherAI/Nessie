@@ -1,5 +1,5 @@
 import { useOpenRoute } from '../../../../navigation/useOpenRoute'
-import { useCallback, useEffect, useMemo, useReducer, useState } from 'react'
+import { Fragment, useCallback, useEffect, useMemo, useReducer, useState } from 'react'
 import { useLocation } from 'react-router-dom'
 import type { KnowledgePageRecord } from '../../../../facades/knowledge/hooks'
 import {
@@ -46,7 +46,6 @@ import { agentDocumentsSpaceDisplayName } from './agent-space-name'
 import { finderText } from './finder-text'
 import { FinderUploadInput, UploadLeaveGuard, useFinderUploads } from './UploadQueue'
 import { useFinderMenus } from './FinderContextMenus'
-import { isArchiveFilename } from '../../../shared/file-icons'
 import { useFinderArchive } from './useFinderArchive'
 import { MoveToDialog } from './MoveToDialog'
 import { useFinderMove } from './useFinderMove'
@@ -218,7 +217,7 @@ export const DocumentsFinder = ({
 
   // Where an opened document goes: the pane beside the browser, or — on the
   // desktop shell — a window of its own. A folder never reaches it.
-  const { archiveDialog, openArchive, openDocument, openFileOrDocument } =
+  const { archiveDialog, openArchive, openDocument, openFileOrDocument, openVirtualArchive } =
     useFinderArchive(Boolean(knowledge.selectedSpace?.canWrite))
 
   const openPageIn = useCallback(
@@ -394,11 +393,7 @@ export const DocumentsFinder = ({
             // Latest and Shared with me list folders too, and a folder is a
             // place to browse to, never a window.
             if (row.kind === 'folder') return inPlace()
-            if (row.kind === 'file' && isArchiveFilename(row.title)) {
-              openArchive(row.id, row.home.spaceId, row.title,
-                row.access === undefined ? Boolean(knowledge.selectedSpace?.canWrite) : row.access === 'edit')
-              return
-            }
+            if (openVirtualArchive(row)) return
             openDocument({ id: row.id, spaceId: row.home.spaceId, title: row.title }, inPlace)
           }}
           query={virtualQuery}
@@ -572,7 +567,8 @@ export const DocumentsFinder = ({
           <div className="min-w-0 flex-1">
             <ColumnBrowserViewport
               activeColumn={displayedColumns.length - 1}
-              columns={displayedColumns}
+              columns={displayedColumns.map((column, index) => index === displayedColumns.length - 1
+                ? <Fragment key="archive-dialog">{column}{archiveDialog}</Fragment> : column)}
               columnWidths={displayedColumnSlots.map(widthFor)}
               stageScope="knowledge"
             />
@@ -591,7 +587,7 @@ export const DocumentsFinder = ({
       <UploadLeaveGuard queue={uploads.queue} />
       {spreadsheets.dialogs}
       {menus.dialogs}
-      {archiveDialog}
+      {treeView || view === 'list' ? archiveDialog : null}
       {transfers.prompt}
     </div>
   )

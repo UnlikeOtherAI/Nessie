@@ -3,6 +3,7 @@ import type { KnowledgePageRecord } from '../../../../facades/knowledge/hooks'
 import { isArchiveFilename } from '../../../shared/file-icons'
 import { ArchiveContentsDialog } from '../ArchiveContentsDialog'
 import { useOpenDocument } from '../useOpenDocument'
+import type { FinderVirtualRow } from './FinderVirtualColumn'
 
 type OpenArchive = (pageId: string, spaceId: string, title: string,
   canWrite: boolean, versionId?: string) => void
@@ -22,7 +23,13 @@ export const useFinderArchive = (canWrite: boolean) => {
     }
     openDocument(page, openInPlace)
   }, [canWrite, openArchive, openDocument])
+  const openVirtualArchive = useCallback((row: FinderVirtualRow): boolean => {
+    if (row.kind !== 'file' || !isArchiveFilename(row.title)) return false
+    openArchive(row.id, row.home.spaceId, row.title,
+      row.access === undefined ? canWrite : row.access === 'edit')
+    return true
+  }, [canWrite, openArchive])
   const archiveDialog = archive
     ? <ArchiveContentsDialog {...archive} onClose={() => setArchive(null)} open /> : null
-  return { archiveDialog, openArchive, openDocument, openFileOrDocument }
+  return { archiveDialog, openArchive, openDocument, openFileOrDocument, openVirtualArchive }
 }

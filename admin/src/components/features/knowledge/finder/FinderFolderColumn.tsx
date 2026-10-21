@@ -23,7 +23,6 @@ import {
 } from '../../../../facades/knowledge/document-trigger-hooks'
 import { finderRowBadges } from './DocumentReviewBadge'
 import { FinderRow, type FinderRowUpload } from './FinderRow'
-import { isArchiveFilename } from '../../../shared/file-icons'
 import { familyForRow } from './finder-sort'
 import { finderText } from './finder-text'
 import {
@@ -216,9 +215,7 @@ export const FinderFolderColumn = ({
                   ? (event) => onContextMenu(page, event)
                   : undefined}
                 onOpen={() => onOpen(page)}
-                onSelect={navigator.maxTouchPoints > 0 && page.kind === 'file'
-                  && isArchiveFilename(page.title)
-                  ? undefined : (event) => onSelect(page, event)}
+                onSelect={(event) => onSelect(page, event)}
                 selected={selected}
                 shareCount={page.shareCount}
                 status={page.status}

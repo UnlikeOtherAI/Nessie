@@ -54,3 +54,18 @@ test('archive links cannot become document files', { skip: !hasLibarchive }, asy
     await rm(dir, { recursive: true, force: true })
   }
 })
+
+test('tar archives with a dot root show ordinary member paths', { skip: !hasLibarchive }, async () => {
+  const dir = await mkdtemp(join(tmpdir(), 'nessie-archive-dot-test-'))
+  try {
+    await mkdir(join(dir, 'contents'))
+    await writeFile(join(dir, 'contents', 'note.txt'), 'note')
+    const archive = join(dir, 'dot.tar')
+    execFileSync(archiveCommand, ['-cf', archive, '-C', join(dir, 'contents'), '.'])
+    const result = await readArchive('dot.tar', await readFile(archive), true)
+    assert.deepEqual(result.entries.map((entry) => entry.name), ['note.txt'])
+    assert.equal(result.files.get('note.txt')?.toString(), 'note')
+  } finally {
+    await rm(dir, { recursive: true, force: true })
+  }
+})

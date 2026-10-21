@@ -58,7 +58,9 @@ const withArchiveFile = async <T>(bytes: Buffer, task: (path: string) => Promise
   }
 }
 
-const listContainer = async (path: string): Promise<ArchiveEntry[]> => {
+const listContainer = async (path: string): Promise<{
+  entries: ArchiveEntry[]; sourceNames: Map<string, string>
+}> => {
   const options = { encoding: 'utf8' as const, maxBuffer: 4 * 1024 * 1024, timeout: 30_000 }
   const [names, verbose] = await Promise.all([
     run(archiveCommand, ['-tf', path], options),
@@ -71,8 +73,12 @@ const listContainer = async (path: string): Promise<ArchiveEntry[]> => {
   const seen = new Set<string>()
   const files = new Set<string>()
   const folders = new Set<string>()
+  const sourceNames = new Map<string, string>()
   let total = 0
-  const entries = paths.map((name, index) => {
+  const entries = paths.flatMap((sourceName, index) => {
+    // Common tar writers prefix every member with ./ and include that root.
+    const name = sourceName.replace(/^(?:\.\/)+/, '')
+    if (!name && sourceName === './' && details[index]?.[0] === 'd') return []
     validateName(name)
     const kind = details[index]?.[0]
     if (kind !== '-' && kind !== 'd') throw new Error('Archive contains a non-file entry')
@@ -80,6 +86,7 @@ const listContainer = async (path: string): Promise<ArchiveEntry[]> => {
     const key = name.replace(/\/$/, '')
     if (seen.has(key)) throw new Error('Archive contains duplicate entries')
     seen.add(key)
+    sourceNames.set(name, sourceName)
     if (isDirectory) folders.add(key)
     else files.add(key)
     // libarchive's verbose output places the byte size after owner/group.
@@ -89,7 +96,7 @@ const listContainer = async (path: string): Promise<ArchiveEntry[]> => {
     if (!Number.isSafeInteger(size) || size > MAX_FILE_BYTES) throw new Error('Archive file is too large')
     total += size
     if (total > MAX_OUTPUT_BYTES) throw new Error('Archive expands beyond limit')
-    return asEntry(name, size, isDirectory)
+    return [asEntry(name, size, isDirectory)]
   })
   for (const file of files) {
     if (folders.has(file) || [...folders].some((folder) => folder.startsWith(`${file}/`))
@@ -97,7 +104,7 @@ const listContainer = async (path: string): Promise<ArchiveEntry[]> => {
       throw new Error('Archive has a file where a folder belongs')
     }
   }
-  return entries
+  return { entries, sourceNames }
 }
 
 const gzipEntry = (filename: string, bytes: Buffer): { entries: ArchiveEntry[]; files: Map<string, Buffer> } => {
@@ -117,12 +124,12 @@ export const readArchive = async (
   if (!kind || bytes.length > ARCHIVE_MAX_BYTES) throw new Error('Unsupported or oversized archive')
   if (kind === 'gzip') return gzipEntry(filename, bytes)
   return withArchiveFile(bytes, async (path) => {
-    const entries = await listContainer(path)
+    const { entries, sourceNames } = await listContainer(path)
     const files = new Map<string, Buffer>()
     if (includeFiles) {
       for (const entry of entries) {
         if (entry.isDirectory) continue
-        const { stdout } = await run(archiveCommand, ['-xOf', path, '--', entry.name], {
+        const { stdout } = await run(archiveCommand, ['-xOf', path, '--', sourceNames.get(entry.name) ?? entry.name], {
           encoding: 'buffer', maxBuffer: MAX_FILE_BYTES + 1, timeout: 30_000,
         })
         if (stdout.length !== entry.size) throw new Error('Archive entry size changed')
