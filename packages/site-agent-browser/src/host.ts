@@ -205,7 +205,7 @@ export const loadSiteAgentHost = (options: SiteAgentHostOptions): SiteAgentHostH
     shell.mountFrame(frame)
     if (opened) shell.open()
     options.onState?.('waiting')
-    const stopNative = await registerPageWebMcp(document, tools)
+    const stopNative = await registerPageWebMcp(document, tools, roots)
     if (disposed) stopNative(); else nativeDispose = stopNative
   }).catch(() => {
     if (disposed) return
