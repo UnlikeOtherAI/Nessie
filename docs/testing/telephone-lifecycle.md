@@ -77,7 +77,9 @@ billed minutes per leg, settled phone credits and pending count. It does not
 return numbers or generated speech. The UI resolves names from UOA's live
 roster; private call history remains participant-only. Verify the current and
 historical month, separate parent/transfer rounding, a missing duration,
-settlement retries, team isolation and personal history denial.
+settlement retries, team isolation and personal history denial. A duplicate
+signed terminal callback can fill a previously missing duration for its same
+sequence; a conflicting duration is refused.
 The headless `@nessie/admin test:e2e:telephone-usage` journey runs against
 `dev:sms-review` and checks the monthly row and the in-context number detail
 at 390 and 1280 pixels.
