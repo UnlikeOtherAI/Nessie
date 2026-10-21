@@ -133,7 +133,20 @@ try {
       assert.equal(await title.evaluate((element) => element.closest('[inert]') === null), true,
         'settlement releases the editor only after its incoming layer becomes interactive')
       const titleValue = `Email approval decisions ${view} ${width}`
-      const markdown = '- [ ] Check the approval path\n- [x] Keep the receipt\n\n```javascript\nexport const approved = true\n```'
+      const markdown = [
+        '- [ ] Check the approval path',
+        '- [x] Keep the receipt',
+        '',
+        '```javascript',
+        'export const approved = true',
+        'const checklistLiteral = "- [ ] remains code";',
+        'const htmlLiteral = "<script>literal</script>";',
+        '```',
+        '',
+        '    - [ ] remains indented code',
+        '',
+        '<script>literal</script>',
+      ].join('\n')
       const editorBefore = await inspect()
       await checked(editorBefore, `${view}/${width}/new-document-editor`)
       await page.screenshot({ path: resolve(output, `new-document-before-fill-${view}-${width}.png`) })
@@ -161,7 +174,10 @@ try {
       assert.match(creates[0].body.body, /☑ Keep the receipt/)
       assert.match(creates[0].body.body, /<pre><code/, 'fenced Markdown becomes a structured code block')
       assert.match(creates[0].body.body, /export const approved = true/)
-      assert.doesNotMatch(creates[0].body.body, /```javascript|\[ \] Check the approval path/)
+      assert.match(creates[0].body.body, /- \[ \] remains code/)
+      assert.match(creates[0].body.body, /- \[ \] remains indented code/)
+      assert.match(creates[0].body.body, /&lt;script&gt;literal&lt;\/script&gt;/)
+      assert.doesNotMatch(creates[0].body.body, /<script(?:\s|>)|```javascript|\[ \] Check the approval path/)
       assert.equal(state.reads.filter(path => path.includes('/page-creations/')).length, 2)
       assert.equal(state.writes.some((write) => write.path === '/api/knowledge-base/spaces'), false)
       assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true)

@@ -58,7 +58,20 @@ try {
     assert.equal(await page.evaluate(() => window.siteAgentEditorFixture.retirements()), retired,
       'Draft updates must not replace stable editor registrations')
     await page.screenshot({ path: resolve(evidence, `document-before-markdown-${width}.png`), fullPage: true })
-    const markdownBody = '- [ ] Check the approval path\n- [x] Keep the receipt\n\n```javascript\nexport const approved = true\n```'
+    const markdownBody = [
+      '- [ ] Check the approval path',
+      '- [x] Keep the receipt',
+      '',
+      '```javascript',
+      'export const approved = true',
+      'const checklistLiteral = "- [ ] remains code";',
+      'const htmlLiteral = "<script>literal</script>";',
+      '```',
+      '',
+      '    - [ ] remains indented code',
+      '',
+      '<script>literal</script>',
+    ].join('\n')
     const structured = await page.evaluate(async (value) => {
       const tools = window.siteAgentEditorFixture.tools
       const snapshot = await tools.inspect()
@@ -71,7 +84,9 @@ try {
       const body = document.querySelector('[aria-label="Document state"]').value
       return body.includes('<ul>') && body.includes('☐ Check the approval path')
         && body.includes('☑ Keep the receipt') && body.includes('<pre><code')
-        && body.includes('export const approved = true') && !body.includes('```javascript')
+        && body.includes('export const approved = true') && body.includes('- [ ] remains code')
+        && body.includes('- [ ] remains indented code') && body.includes('&lt;script&gt;literal&lt;/script&gt;')
+        && !body.includes('```javascript') && !body.includes('<script>')
     })
     const structuredBody = await page.getByLabel('Document state', { exact: true }).inputValue()
     assert.ok(!structuredBody.includes('<script>'), 'Markdown input stays in the editor schema, never raw HTML')
