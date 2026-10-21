@@ -140,8 +140,9 @@ The click, fill and select drivers drain pending mutation records after
 focusing and before dispatch, so a synchronous focus handler that reuses an
 action or field for another record is refused even before the browser delivers
 its mutation callback. Fill also checks inside the queued semantic-owner
-callback before invoking the editor. Native text fill ends after the input event
-and a local value check; it does not automatically dispatch change or blur.
+callback before invoking the editor. Native text fill waits one microtask after
+the input event for framework validation, then performs a local value check; it
+does not automatically dispatch change or blur.
 Select revalidates its observed option identities and properties before setting
 the selection, then fences between its input and change events. If selection's
 input event changes page context, the change event stops and the result reports
