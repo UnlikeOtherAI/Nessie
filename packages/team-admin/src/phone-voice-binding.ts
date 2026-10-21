@@ -1,8 +1,39 @@
 import { buildVisibleAgentWhere } from '@nessie/db'
 
-import { lockSmsNumber, SmsDomainError, smsAudit } from './sms-domain.js'
+import { lockSmsNumber, requireSmsAdmin, SmsDomainError, smsAudit } from './sms-domain.js'
 import type { SmsActor, SmsDomainDeps } from './sms-domain.js'
 import { smsReadOwnedNumber } from './sms-provider-numbers.js'
+
+/** Number-level permission can be switched without changing SMS routing or the assigned agent. */
+export const setPhoneVoiceAllowed = async (deps: SmsDomainDeps, actor: SmsActor, input: {
+  numberId: string; revision: number; allowed: boolean
+}): Promise<void> => {
+  await requireSmsAdmin(deps.prisma, actor)
+  const number = await deps.prisma.smsNumber.findFirst({ where: {
+    id: input.numberId, organizationId: actor.organizationId,
+  }, select: { id: true, accountSid: true, providerSid: true, number: true } })
+  if (!number?.providerSid || number.accountSid !== deps.provider.config.accountSid) {
+    throw new SmsDomainError('NUMBER_UNAVAILABLE')
+  }
+  const owned = input.allowed ? await smsReadOwnedNumber(deps.provider, number.providerSid) : null
+  if (input.allowed && (!owned || owned.phone_number !== number.number
+    || owned.capabilities.voice !== true)) throw new SmsDomainError('VOICE_CAPABILITY_UNAVAILABLE')
+  await deps.prisma.$transaction(async (tx) => {
+    await lockSmsNumber(tx, number.id)
+    await requireSmsAdmin(tx, actor)
+    const current = await tx.smsNumber.findFirst({ where: {
+      id: number.id, organizationId: actor.organizationId, providerSid: number.providerSid,
+      revision: input.revision, status: { notIn: ['released', 'suspended', 'unacquired'] },
+    } })
+    if (!current) throw new SmsDomainError('REVISION_CHANGED')
+    await tx.smsNumber.update({ where: { id: number.id }, data: {
+      voiceAllowed: input.allowed,
+      ...(owned ? { voiceCapable: true, voiceCapabilityCheckedAt: new Date() } : {}),
+      revision: { increment: 1 },
+    } })
+    await smsAudit(tx, actor, 'number.voice_allowed', number.id)
+  })
+}
 
 /** Assign voice independently of the SMS responder on the same allocation. */
 export const setPhoneVoiceAgent = async (deps: SmsDomainDeps, actor: SmsActor, input: {

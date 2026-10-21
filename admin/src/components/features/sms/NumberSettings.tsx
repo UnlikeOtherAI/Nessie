@@ -16,6 +16,7 @@ import { ConfirmDialog } from '../../shared/ConfirmDialog'
 import { SaveStatus } from '../../shared/SaveStatus'
 import { SmsError } from './SmsPage'
 import { smsReviewEnabled } from '../../../lib/sms-review'
+import { Checkbox } from '../../primitives/Checkbox'
 
 type Details = { name?: string; description?: string }
 
@@ -35,6 +36,7 @@ export const NumberSettings = ({ number }: { number: SmsNumber }) => {
   const [conflict, setConflict] = useState(false)
   const action = useSmsAction()
   const settings = useSmsAction()
+  const voiceService = useSmsAction()
   const cache = useQueryClient()
   // The number as the server last answered: a save waits for the read its own save prompted, so the next one
   // carries the revision that save made.
@@ -68,6 +70,14 @@ export const NumberSettings = ({ number }: { number: SmsNumber }) => {
         onClick={() => {
           setName(shown(number)); setDescription(number.description); setConflict(false); setEditing(true)
         }}>{t('editNumber')}</button></div>
+    </Section>
+    <Section title={t('voiceService')} description={t('voiceServiceExplanation')}>
+      <Checkbox target="touch" label={t('allowCalls')} checked={number.voiceAllowed}
+        disabled={!number.canManage || busy || number.voiceCapable === false || voiceService.isPending}
+        onChange={(allowed) => voiceService.mutate({ path: 'numbers/' + number.id + '/voice-service',
+          body: { allowed, revision: number.revision } })} />
+      <p className="text-sm text-[color:var(--tx2)]">{t('callChargesExplanation')}</p>
+      <SmsError error={voiceService.error ? smsErrorMessage(voiceService.error) : undefined} />
     </Section>
     <Section title={t('internationalSms')}><p><Trans ns="sms" i18nKey="internationalSupport"
       components={{ support: <a href="mailto:support@nessie.works" className="text-[color:var(--lnk)] hover:underline" /> }} />

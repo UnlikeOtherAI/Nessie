@@ -59,15 +59,15 @@ export const useSmsCountry = (country: string) => {
 }
 
 /** What the provider offers now: a random sample, or numbers containing `digits` when the person asked for them. */
-export const useSmsInventory = (applicationId: string, enabled: boolean, digits = '') => {
+export const useSmsInventory = (applicationId: string, enabled: boolean, digits = '', allowCalls = true) => {
   const api = useApiClient()
   const configured = useSmsConfigured()
   return useQuery({
     enabled: configured && enabled,
-    queryKey: smsKeys.inventory(applicationId, digits),
+    queryKey: smsKeys.inventory(applicationId, digits, allowCalls),
     queryFn: async () => InventorySchema.parse(await api.get(
       '/api/sms/applications/' + encodeURIComponent(applicationId) + '/inventory'
-        + (digits ? '?' + new URLSearchParams({ digits }) : ''),
+        + '?' + new URLSearchParams({ ...(digits ? { digits } : {}), allowCalls: String(allowCalls) }),
     )),
     // A re-read replaces the offered numbers, so it happens only when the person asks or a purchase needs it;
     // while a search reads, the last list holds its place.

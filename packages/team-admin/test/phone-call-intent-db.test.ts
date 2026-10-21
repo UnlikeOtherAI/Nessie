@@ -21,7 +21,8 @@ test('outbound voice intent requires the current team binding and one paid reser
       const allocation = await f.prisma.smsAllocation.findFirstOrThrow({
         where: { numberId: f.number.id, endedAt: null },
       })
-      await f.prisma.smsNumber.update({ where: { id: f.number.id }, data: { voiceCapable: true } })
+      await f.prisma.smsNumber.update({ where: { id: f.number.id },
+        data: { voiceCapable: true, voiceAllowed: true } })
       const binding = await f.prisma.phoneVoiceBinding.create({ data: { allocationId: allocation.id,
         agentId: agent.id, outboundEnabled: true, providerVerifiedAt: new Date() } })
       const key = randomUUID(), reservation = randomUUID()
@@ -31,13 +32,21 @@ test('outbound voice intent requires the current team binding and one paid reser
         billingReservationId: reservation, modelProvider: 'gemini' as const,
         modelId: 'gemini-3.1-flash-live-preview', voiceId: 'Charon',
         authorizeTeamCall: async () => true }
-      const first = await claimOutboundPhoneCall(f.prisma, input)
+      const lookup = async (url: string | URL | Request) => {
+        const destination = decodeURIComponent(String(url).split('/').pop()!)
+        return new Response(JSON.stringify({ phone_number: destination,
+          country_code: destination.startsWith('+44') ? 'GB' : 'US' }))
+      }
+      const lookupProvider = { config: f.deps.provider.config, fetchImpl: lookup }
+      const claim = (raw: typeof input) => claimOutboundPhoneCall(f.prisma, lookupProvider, raw)
+      const first = await claim(input)
       assert.equal(first.agentId, agent.id)
       assert.equal(first.allocationId, allocation.id)
       assert.equal(first.billingState, 'reserved')
-      assert.equal((await claimOutboundPhoneCall(f.prisma, input)).id, first.id)
+      assert.equal((await claim(input)).id, first.id)
       let placed = 0
-      const provider = { config: f.deps.provider.config, fetchImpl: async () => {
+      const provider = { config: f.deps.provider.config, fetchImpl: async (url: string | URL | Request) => {
+        if (String(url).includes('/v2/PhoneNumbers/')) return lookup(url)
         placed += 1
         return new Response(JSON.stringify({ sid: 'CA' + randomUUID().replaceAll('-', ''),
           account_sid: f.number.accountSid, from: first.fromNumber,
@@ -55,11 +64,12 @@ test('outbound voice intent requires the current team binding and one paid reser
         accountSid: f.number.accountSid, fields: { ...answerFields, To: '+447700900999' } }), false)
       assert.equal(await admitOutboundPhoneAnswer(f.prisma, { callId: first.id,
         accountSid: f.number.accountSid, fields: answerFields }), true)
-      const uncertainIntent = await claimOutboundPhoneCall(f.prisma, { ...input,
+      const uncertainIntent = await claim({ ...input,
         idempotencyKey: randomUUID(), billingReservationId: randomUUID() })
       let attempts = 0
       const uncertainInput = { ...dispatchInput, callId: uncertainIntent.id,
-        provider: { config: f.deps.provider.config, fetchImpl: async () => {
+        provider: { config: f.deps.provider.config, fetchImpl: async (url: string | URL | Request) => {
+          if (String(url).includes('/v2/PhoneNumbers/')) return lookup(url)
           attempts += 1
           throw new Error('Response lost after dispatch')
         } } }
@@ -71,12 +81,13 @@ test('outbound voice intent requires the current team binding and one paid reser
         accountSid: f.number.accountSid, fields: { ...answerFields, CallSid: provenSid } }), true)
       assert.equal((await f.prisma.phoneCall.findUniqueOrThrow({ where: { id: uncertainIntent.id } }))
         .dispatchState, 'accepted')
-      const conflictIntent = await claimOutboundPhoneCall(f.prisma, { ...input,
+      const conflictIntent = await claim({ ...input,
         idempotencyKey: randomUUID(), billingReservationId: randomUUID() })
       const callbackSid = 'CA' + randomUUID().replaceAll('-', '')
       const replySid = 'CA' + randomUUID().replaceAll('-', '')
       const conflict = await dispatchOutboundPhoneCall({ ...dispatchInput, callId: conflictIntent.id,
-        provider: { config: f.deps.provider.config, fetchImpl: async () => {
+        provider: { config: f.deps.provider.config, fetchImpl: async (url: string | URL | Request) => {
+          if (String(url).includes('/v2/PhoneNumbers/')) return lookup(url)
           await f.prisma.phoneCall.update({ where: { id: conflictIntent.id }, data: {
             providerCallSid: callbackSid, dispatchState: 'accepted',
           } })
@@ -86,17 +97,35 @@ test('outbound voice intent requires the current team binding and one paid reser
         } } })
       assert.equal(conflict.state, 'identity_conflict')
       assert.equal(conflict.call?.providerCallSid, callbackSid)
-      await assert.rejects(claimOutboundPhoneCall(f.prisma, { ...input,
+      await assert.rejects(claim({ ...input,
         destination: '+447700900999' }), (error: unknown) =>
         error instanceof SmsDomainError && error.code === 'VOICE_CALL_KEY_REUSED')
-      await assert.rejects(claimOutboundPhoneCall(f.prisma, { ...input,
+      await assert.rejects(claim({ ...input,
         idempotencyKey: randomUUID() }), (error: unknown) => error instanceof SmsDomainError)
-      await assert.rejects(claimOutboundPhoneCall(f.prisma, { ...input,
+      await assert.rejects(claim({ ...input,
         authorizeTeamCall: async () => false }), (error: unknown) =>
         error instanceof SmsDomainError && error.code === 'VOICE_CALL_FORBIDDEN')
+      await assert.rejects(claim({ ...input, idempotencyKey: randomUUID(),
+        billingReservationId: randomUUID(), destination: '+12025550123' }),
+      (error: unknown) => error instanceof SmsDomainError && error.code === 'VOICE_CALL_UNAVAILABLE')
+      const domesticIntent = await claim({ ...input, idempotencyKey: randomUUID(),
+        billingReservationId: randomUUID() })
+      const beforeDomesticCheck = placed
+      await f.prisma.phoneCall.update({ where: { id: domesticIntent.id },
+        data: { toNumber: '+12025550123' } })
+      assert.equal((await dispatchOutboundPhoneCall({ ...dispatchInput,
+        callId: domesticIntent.id })).state, 'unavailable')
+      assert.equal(placed, beforeDomesticCheck)
+      assert.equal((await f.prisma.phoneCall.findUniqueOrThrow({ where: { id: domesticIntent.id } }))
+        .dispatchState, 'pending')
+      await f.prisma.smsNumber.update({ where: { id: f.number.id }, data: { voiceAllowed: false } })
+      await assert.rejects(claim({ ...input, idempotencyKey: randomUUID(),
+        billingReservationId: randomUUID() }),
+      (error: unknown) => error instanceof SmsDomainError && error.code === 'VOICE_CALL_UNAVAILABLE')
+      await f.prisma.smsNumber.update({ where: { id: f.number.id }, data: { voiceAllowed: true } })
       await f.prisma.phoneVoiceBinding.update({ where: { id: binding.id },
         data: { outboundEnabled: false } })
-      await assert.rejects(claimOutboundPhoneCall(f.prisma, { ...input,
+      await assert.rejects(claim({ ...input,
         idempotencyKey: randomUUID(), billingReservationId: randomUUID() }),
       (error: unknown) => error instanceof SmsDomainError && error.code === 'VOICE_CALL_UNAVAILABLE')
     } finally {

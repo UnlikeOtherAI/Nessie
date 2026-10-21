@@ -2,7 +2,8 @@ import type { PhoneCall, PrismaClient } from '@prisma/client'
 import { z } from 'zod'
 
 import { lockSmsNumber, SmsDomainError } from './sms-domain.js'
-import { SmsE164 } from './sms-provider-request.js'
+import { smsDestinationCountry } from './sms-provider-lookup.js'
+import { SmsE164, type SmsProviderContext } from './sms-provider-request.js'
 
 const Input = z.object({
   organizationId: z.string().uuid(), teamId: z.string().uuid(), numberId: z.string().uuid(),
@@ -32,11 +33,18 @@ const sameIntent = (call: StoredIntent, input: OutboundIntent): boolean =>
  * model/voice; AI token usage is metered through Ledger's paid receipts.
  * Neither authority is inferred from a phone number or this database row.
  */
-export const claimOutboundPhoneCall = async (prisma: PrismaClient, raw: OutboundIntent & {
+export const claimOutboundPhoneCall = async (prisma: PrismaClient, provider: SmsProviderContext,
+  raw: OutboundIntent & {
   authorizeTeamCall: () => Promise<boolean>
 }): Promise<PhoneCall> => {
   const input = Input.parse(raw)
   if (!await raw.authorizeTeamCall()) throw new SmsDomainError('VOICE_CALL_FORBIDDEN', 403)
+  if (provider.config.accountSid !== input.providerAccountSid) {
+    throw new SmsDomainError('VOICE_CALL_UNAVAILABLE')
+  }
+  // Lookup resolves the actual country of shared calling codes such as +1.
+  // Fail closed if Twilio cannot establish it; E.164 prefix matching is insufficient.
+  const destinationCountry = await smsDestinationCountry(provider, input.destination)
   const claim = async (): Promise<PhoneCall> => prisma.$transaction(async (tx) => {
     await lockSmsNumber(tx, input.numberId)
     if (!await raw.authorizeTeamCall()) throw new SmsDomainError('VOICE_CALL_FORBIDDEN', 403)
@@ -49,9 +57,10 @@ export const claimOutboundPhoneCall = async (prisma: PrismaClient, raw: Outbound
       return existing
     }
     const number = await tx.smsNumber.findFirst({
-      where: { id: input.numberId, organizationId: input.organizationId, voiceCapable: true,
+      where: { id: input.numberId, organizationId: input.organizationId,
+        voiceCapable: true, voiceAllowed: true,
         status: { notIn: ['released', 'suspended', 'unacquired'] } },
-      select: { accountSid: true, number: true, allocations: {
+      select: { accountSid: true, number: true, country: true, allocations: {
         where: { endedAt: null, endpoint: {
           organizationId: input.organizationId, teamId: input.teamId,
         } },
@@ -66,6 +75,7 @@ export const claimOutboundPhoneCall = async (prisma: PrismaClient, raw: Outbound
     const binding = allocation?.voiceBinding
     const agent = binding?.agent
     if (!number || number.accountSid !== input.providerAccountSid
+      || number.country !== destinationCountry
       || !allocation || !binding?.outboundEnabled || !agent
       || agent.organizationId !== input.organizationId || agent.teamId !== input.teamId
       || agent.deletedAt || agent.visibility !== 'team' || agent.agentKind !== 'shared'

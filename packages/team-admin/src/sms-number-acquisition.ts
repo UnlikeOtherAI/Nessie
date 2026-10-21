@@ -10,8 +10,9 @@ import { smsReadAddress, SmsLegalAddress } from './sms-provider-addresses.js'
 
 const Input = z.object({ applicationId: z.string().uuid(), number: SmsE164,
   name: z.string().trim().min(1).max(120), description: z.string().max(1000),
-  quoteId: z.string().min(1), addressId: z.string().uuid().nullable(), idempotencyKey: z.string().uuid() }).strict()
-export type SmsPurchaseInput = z.infer<typeof Input>
+  quoteId: z.string().min(1), addressId: z.string().uuid().nullable(), idempotencyKey: z.string().uuid(),
+  allowCalls: z.boolean().default(true) }).strict()
+export type SmsPurchaseInput = z.input<typeof Input>
 
 export const requireSmsAcquisitionApproval = async (deps: SmsDomainDeps, actor: SmsActor, applicationId: string) => {
   const application = await ownSmsApplication(deps.prisma, actor, applicationId)
@@ -80,7 +81,8 @@ export const purchaseSmsNumber = async (deps: SmsDomainDeps, actor: SmsActor, ra
     quote.country !== application.country
     || quote.direction !== 'monthly' || quote.carrier !== null || quote.mcc !== null || quote.mnc !== null
     || new Date(quote.expiresAt) <= (deps.now?.() ?? new Date()))) throw new SmsDomainError('QUOTE_CHANGED')
-  const selected = await smsFindAvailableNumber(deps.provider, application.country, input.number)
+  const selected = await smsFindAvailableNumber(deps.provider, application.country, input.number,
+    input.allowCalls)
   if (!selected) {
     if (previous && payment?.acquisition_authorized) {
       const fenced = await deps.prisma.$transaction(async (tx) => {
@@ -153,6 +155,7 @@ export const purchaseSmsNumber = async (deps: SmsDomainDeps, actor: SmsActor, ra
       organizationId: actor.organizationId, businessId: current.businessId, applicationId: current.id,
       country: current.country, accountSid: deps.provider.config.accountSid, number: input.number,
       name: input.name, description: input.description, registrationReady: false,
+      voiceAllowed: input.allowCalls, voiceCapable: selected.voice,
     } })
     const created = await tx.smsOperation.create({ data: {
       organizationId: actor.organizationId, actorUserId: actor.userId, applicationId: current.id,
