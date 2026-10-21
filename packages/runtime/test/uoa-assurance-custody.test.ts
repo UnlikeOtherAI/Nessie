@@ -24,7 +24,8 @@ test('custody requires exact immutable scope and never borrows another proof', a
     await assert.rejects(resolveUoaAssuranceReference({ ...identity, ...change }, assuranceResolver),
       /UOA_ASSURANCE_REQUIRED/)
   }
-  for (const row of [null, { ...record, revokedAt: new Date() }, { ...record, expiresAt: new Date(0) }]) {
+  for (const row of [null, { ...record, id: randomUUID() }, { ...record, revokedAt: new Date() },
+    { ...record, expiresAt: new Date(0) }]) {
     await assert.rejects(resolveUoaAssuranceReference(identity, resolverFor(row)), /UOA_ASSURANCE_REQUIRED/)
   }
 })

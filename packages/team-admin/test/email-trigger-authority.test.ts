@@ -22,7 +22,8 @@ const fixture = async () => {
   let locked = false, requests = 0, revokedAt: Date | null = null, now = Date.now(), outage = false
   let custodyExpiresAt = new Date(now + 600_000)
   let teams = ['uoa-team']
-  const row = () => ({ ...identity, clientDomain: settings.sourceDomain, revokedAt,
+  const row = () => ({ ...identity, id: identity.assuranceCredentialId,
+    clientDomain: settings.sourceDomain, revokedAt,
     expiresAt: custodyExpiresAt,
     ...encryptWithKeyRing(toEncryptionKeyRing('email-original-proof'), 'uoa.assurance', 'original-ref') })
   const prisma = {

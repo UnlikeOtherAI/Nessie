@@ -37,7 +37,7 @@ const copyAllowed = (value: Allowed): Allowed => ({ status: 'allowed',
     teamIds: [...value.entitlements.teamIds], teamRoles: { ...value.entitlements.teamRoles } }
     : { ...value.entitlements },
 })
-type LockedCustody = { subject: string; organizationId: string; teamId: string; tokenVersion: number;
+type LockedCustody = { id: string; subject: string; organizationId: string; teamId: string; tokenVersion: number;
   clientDomain: string | null; revokedAt: Date | null; expiresAt: Date }
 
 
@@ -167,13 +167,14 @@ export const createUoaHumanAdmission = (
     const settings = deps.settings === undefined ? loadUoaDelegatedIdentitySettings() : deps.settings
     if (!settings) return { status: 'unavailable' }
     const rows = await db.$queryRaw<LockedCustody[]>(Prisma.sql`
-      SELECT subject, organization_id AS "organizationId", team_id AS "teamId",
+      SELECT id, subject, organization_id AS "organizationId", team_id AS "teamId",
         token_version AS "tokenVersion", client_domain AS "clientDomain",
         revoked_at AS "revokedAt", expires_at AS "expiresAt"
       FROM uoa_assurance_credentials WHERE id = ${identity.assuranceCredentialId}::uuid FOR SHARE
     `)
     const custody = rows[0]
-    if (!custody || custody.subject !== identity.subject || custody.organizationId !== identity.organizationId
+    if (!custody || custody.id !== identity.assuranceCredentialId
+      || custody.subject !== identity.subject || custody.organizationId !== identity.organizationId
       || custody.teamId !== identity.teamId || custody.tokenVersion !== identity.tokenVersion
       || custody.clientDomain !== settings.sourceDomain || custody.revokedAt
       || custody.expiresAt.getTime() <= clock()) {

@@ -21,7 +21,7 @@ export const createUoaAssuranceResolver = (
   const row = await (custody ?? prisma).uoaAssuranceCredential.findUnique({
     where: { id: scope.assuranceCredentialId },
   })
-  if (!row || row.revokedAt || row.expiresAt.getTime() <= Date.now()
+  if (!row || row.id !== scope.assuranceCredentialId || row.revokedAt || row.expiresAt.getTime() <= Date.now()
     || row.subject !== scope.subject || row.organizationId !== scope.organizationId
     || row.teamId !== scope.teamId || row.tokenVersion !== scope.tokenVersion
     || (scope.clientDomain !== undefined && row.clientDomain !== scope.clientDomain)) {
