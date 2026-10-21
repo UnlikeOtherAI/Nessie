@@ -24,7 +24,7 @@ try {
   for (const width of [1280, 390]) {
     const page = await browser.newPage({ viewport: { width, height: 1000 }, reducedMotion: 'reduce' })
     const errors = []
-    page.on('pageerror', (error) => errors.push(error.message))
+    page.on('pageerror', (error) => { errors.push(error.message); console.error(error.message) })
     await page.goto(`${origin}/e2e/site-agent-gestures/index.html`)
     await page.getByRole('option', { name: 'Plan', exact: true }).waitFor()
     const inspect = () => page.evaluate(() => window.siteAgentGestureFixture.tools.inspect())
