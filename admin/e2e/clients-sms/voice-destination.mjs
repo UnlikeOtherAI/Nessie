@@ -32,6 +32,8 @@ export const verifyVoiceDestination = async ({ page, origin, artifacts, control 
       .getByRole('menuitem', { name: 'Alex Example’s Personal Assistant', exact: true }).click()
     await sms.getByText('Alex Example’s Personal Assistant', { exact: true }).waitFor()
     await page.goto(origin + '/admin/teams/' + teamId + '?tab=phoneNumbers')
+    await page.screenshot({ path: join(artifacts, `voice-team-list-${width}.png`),
+      fullPage: true, animations: 'disabled' })
     const personalRow = page.getByRole('row', { name: /Sales/ })
     await personalRow.getByText('Personal · Alex Example', { exact: true }).waitFor()
     await personalRow.getByText('Alex Example’s Personal Assistant', { exact: true }).first().waitFor()
