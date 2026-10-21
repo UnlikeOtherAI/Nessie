@@ -63,12 +63,11 @@ interface ChannelHeaderProps {
   onToggleSearch: () => void
   searchOpen: boolean
   titleFavorite: ChannelTitleFavorite | null
-  /** A Gemini voice call is up in this conversation. */
+  /** A live voice call is up in this conversation. */
   voiceCallActive: boolean
   /**
-   * This conversation takes voice calls rather than provider-linked ones.
-   * Structural — it follows from the channel being the Personal Assistant DM,
-   * never from anything said in it.
+   * This agent conversation takes voice calls rather than provider-linked ones.
+   * The selected agent and thread determine the target structurally.
    */
   voiceCallSupported: boolean
 }
@@ -120,9 +119,8 @@ export const ChannelHeader = ({
     isPersonalAssistantConversation,
   })
   // One call button for every conversation; what it starts is decided by the
-  // kind of conversation, not by a second control. In the Personal Assistant
-  // DM it opens a live voice call with the assistant; everywhere else it mints
-  // a provider-linked meeting and rings people.
+  // kind of conversation, not by a second control. An agent conversation opens
+  // a live voice call; a shared room starts a provider-linked meeting.
   const callLabel = voiceCallSupported
     ? voiceCallActive
       ? t('header.callInProgress')

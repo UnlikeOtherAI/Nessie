@@ -28,6 +28,8 @@ export type TeamMemberRecord = {
   userId?: string
   displayName?: string
   email?: string
+  /** UOA discloses only a verified number opted into this exact team's roster. */
+  telephoneNumber?: string
   /** Role inside this team (UOA team role). */
   teamRole?: string
   /** Role in the owning UOA organisation. */

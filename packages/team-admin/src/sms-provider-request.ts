@@ -22,7 +22,8 @@ export type SmsProviderContext = {
   config: SmsProviderConfig
   fetchImpl: SmsProviderTransport
 }
-export type SmsProviderHost = 'api' | 'api-messaging' | 'routes' | 'numbers' | 'numbers-upload' | 'pricing' | 'messaging' | 'lookups'
+export type SmsProviderHost = 'api' | 'api-messaging' | 'api-voice' | 'routes' | 'numbers'
+  | 'numbers-upload' | 'pricing' | 'messaging' | 'lookups' | 'voice'
 
 /** Fixed provider origins; redirects must never carry the account credential elsewhere. */
 export const smsProviderRequest = async (
@@ -33,7 +34,8 @@ export const smsProviderRequest = async (
     expectedStatus?: number } = {},
 ): Promise<unknown> => {
   const method = input.method ?? 'GET'
-  const regional = host === 'api-messaging' || host === 'messaging' || host === 'lookups'
+  const regional = host === 'api-messaging' || host === 'api-voice'
+    || host === 'messaging' || host === 'lookups'
   const region = context.config.region ?? 'us1'
   if (region !== 'us1' && region !== 'ie1') throw new SmsProviderError('REGION_UNSUPPORTED')
   const credentials = region === 'ie1' && !regional ? context.config.us1 : context.config
@@ -41,7 +43,17 @@ export const smsProviderRequest = async (
   if (region === 'ie1' && !regional && credentials.apiKeySid === context.config.apiKeySid) {
     throw new SmsProviderError('REGIONAL_CREDENTIALS_REUSED')
   }
-  const service = host === 'api-messaging' ? 'api' : host
+  const service = host === 'api-messaging' || host === 'api-voice' ? 'api' : host
+  if (host === 'api-voice' && !(
+    /^\/2010-04-01\/Accounts\/AC[a-fA-F0-9]{32}\/Calls(?:\/CA[a-fA-F0-9]{32})?\.json$/.test(path)
+    || /^\/2010-04-01\/Accounts\/AC[a-fA-F0-9]{32}\/IncomingPhoneNumbers\/PN[a-fA-F0-9]{32}\.json$/.test(path)
+  )) {
+    throw new SmsProviderError('REGION_ROUTE_INVALID')
+  }
+  if (host === 'voice' && !(
+    (method === 'GET' && /^\/v1\/DialingPermissions\/Countries\/[A-Z]{2}$/.test(path))
+    || (method === 'POST' && path === '/v1/DialingPermissions/BulkCountryUpdates')
+  )) throw new SmsProviderError('REGION_ROUTE_INVALID')
   const origin = regional && region === 'ie1' ? `https://${service}.dublin.ie1.twilio.com`
     : `https://${service}.twilio.com`
   // A global operation must never accidentally send an SMS payload to US1.

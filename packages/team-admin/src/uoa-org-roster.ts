@@ -309,6 +309,8 @@ export const parseTeamRosterMembers = (payload: unknown): TeamMemberRecord[] =>
       ...optional([
         ['displayName', trimString(identity?.displayName) ?? trimString(row.displayName)],
         ['email', trimString(identity?.email) ?? trimString(row.email)],
+        ['telephoneNumber', /^\+[1-9][0-9]{6,14}$/.test(trimString(identity?.telephoneNumber) ?? '')
+          ? trimString(identity?.telephoneNumber) : undefined],
         ['teamRole', trimString(row.teamRole) ?? trimString(row.role)],
         ['status', trimString(row.status)],
         ['avatarImageUrl', trimString(row.avatarImageUrl) ?? trimString(identity?.avatarImageUrl)],

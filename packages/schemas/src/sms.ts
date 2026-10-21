@@ -74,6 +74,13 @@ export const SmsNumberSchema = z.object({
   country: Country, businessId: Id, businessName: z.string(), applicationId: Id,
   teamId: Id.nullable(), teamName: z.string().nullable(), agentId: z.string().nullable(),
   agentName: z.string().nullable(), automaticReplies: z.boolean(),
+  voiceCapable: z.boolean().nullable().default(null), voiceAllowed: z.boolean().default(false),
+  personalOwnerSubject: z.string().nullable().default(null),
+  personalOwnerName: z.string().nullable().default(null),
+  voiceAgentId: Id.nullable().default(null),
+  voiceAgentName: z.string().nullable().default(null), voiceInboundEnabled: z.boolean().default(false),
+  voiceOutboundEnabled: z.boolean().default(false),
+  voiceRevision: z.number().int().nonnegative().nullable().default(null),
   status: z.enum(['active', 'setup', 'paused', 'suspended', 'released', 'unacquired']),
   monthlyQuote: SmsFinalQuoteSchema.nullable(), routingReady: z.boolean(), registrationReady: z.boolean(),
   serviceName: z.string(), serviceNumbers: z.array(z.string()), smartEncoding: z.boolean(),
@@ -88,6 +95,8 @@ export const SmsNumberSchema = z.object({
 export const SmsInventorySchema = z.object({
   numbers: z.array(z.object({
     number: z.string(), country: Country, mobile: z.literal(true), sms: z.literal(true),
+    /** Twilio's voice capability is independent of SMS; null means the inventory did not say. */
+    voice: z.boolean().nullable(),
     addressRequirements: z.enum(['none', 'any', 'local', 'foreign']),
   })), monthlyQuote: SmsFinalQuoteSchema.nullable(), messageQuotes: z.array(SmsFinalQuoteSchema),
   quotation: z.enum(['available', 'unavailable']),
