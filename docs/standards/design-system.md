@@ -416,6 +416,9 @@ and browser verification follow [specialist team diagrams](../testing/specialist
   the normal controls, with no second menu or arbitrary keyboard bridge.
   A readonly projected message keeps Copy and suppresses the thread shortcut
   together with the hidden Reply action.
+  While a comment editor is open its floating actions and row context gesture
+  are hidden, so Save and Cancel remain unobstructed on narrow screens. Editing
+  closes the old reveal state; actions can be revealed again after completion.
 - **One composer, and at rest it is one line.** Every message composer is
   `components/features/channels/ChannelComposer.tsx` (six call sites, the New
   message page's first message among them — so it pastes, attaches and
