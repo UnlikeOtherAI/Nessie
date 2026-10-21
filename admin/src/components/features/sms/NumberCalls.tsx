@@ -1,8 +1,8 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { SmsNumber } from '../../../facades/sms/contracts'
-import { useEndTelephoneCall, useStartTelephoneCall,
-  useTelephoneCalls } from '../../../facades/voice/telephone-calls'
+import { useEndTelephoneCall, useStartTelephoneCall, useTelephoneCallHistory,
+  useTelephoneCalls, useTransferTelephoneCall } from '../../../facades/voice/telephone-calls'
 import { formErrorMessage } from '../../../facades/forms/form-errors'
 import { DataTable } from '../../shared/DataTable'
 import { FormField } from '../../shared/FormField'
@@ -17,8 +17,14 @@ export const NumberCalls = ({ number }: { number: SmsNumber }) => {
   const calls = useTelephoneCalls(number.canManage)
   const start = useStartTelephoneCall()
   const end = useEndTelephoneCall()
+  const transfer = useTransferTelephoneCall()
   const [destination, setDestination] = useState('')
   const [idempotencyKey, setIdempotencyKey] = useState(() => crypto.randomUUID())
+  const [transferCallId, setTransferCallId] = useState<string | null>(null)
+  const [transferTo, setTransferTo] = useState('')
+  const [transferKey, setTransferKey] = useState(() => crypto.randomUUID())
+  const [historyCallId, setHistoryCallId] = useState<string | null>(null)
+  const history = useTelephoneCallHistory(historyCallId)
   const forNumber = calls.data?.calls.filter(call => call.fromNumber === number.number
     || call.toNumber === number.number) ?? []
   const date = (value: string) => new Intl.DateTimeFormat(i18n.resolvedLanguage || 'en-GB', {
@@ -59,6 +65,9 @@ export const NumberCalls = ({ number }: { number: SmsNumber }) => {
     {end.isError ? <p role="alert" className="text-sm text-[color:var(--danger-text)]">
       {formErrorMessage(end.error, t('callEndFailed'))}
     </p> : null}
+    {transfer.isError ? <p role="alert" className="text-sm text-[color:var(--danger-text)]">
+      {formErrorMessage(transfer.error, t('callTransferFailed'))}
+    </p> : null}
     {calls.isError ? <p role="alert" className="text-sm text-[color:var(--danger-text)]">
       {t('callsLoadFailed')}
     </p> : <DataTable label={t('callsTitle')} expandable={false} layout="fixed"
@@ -72,11 +81,50 @@ export const NumberCalls = ({ number }: { number: SmsNumber }) => {
           render: call => status(call.status) },
         { key: 'time', header: t('callTime'), secondary: true,
           render: call => date(call.createdAt) },
-        { key: 'action', header: t('callAction'), render: call =>
-          !call.endedAt && ['initiated', 'ringing', 'in-progress'].includes(call.status)
+        { key: 'action', header: t('callAction'), render: call => <div className="flex flex-wrap gap-2">
+          {!call.endedAt && ['initiated', 'ringing', 'in-progress'].includes(call.status)
             ? <button className="admin-button admin-button-secondary" disabled={end.isPending}
-              onClick={() => end.mutate(call.id)} type="button">{t('endCall')}</button>
-            : null },
+              onClick={() => end.mutate(call.id)} type="button">{t('endCall')}</button> : null}
+          {!call.endedAt && call.status === 'in-progress' && !call.transfer
+            ? <button className="admin-button admin-button-secondary"
+              onClick={() => { setTransferCallId(call.id); setTransferTo('') }}
+              type="button">{t('transferCall')}</button> : null}
+          {call.transfer ? <span className="text-xs text-[color:var(--tx2)]">
+            {t('callTransferredTo', { number: call.transfer.to })}</span> : null}
+          {call.historyAvailable ? <button className="admin-button admin-button-secondary"
+            onClick={() => setHistoryCallId(historyCallId === call.id ? null : call.id)}
+            type="button">{t('callHistory')}</button> : null}
+        </div> },
       ]} />}
+    {transferCallId ? <form className="flex flex-wrap items-end gap-3" onSubmit={(event) => {
+      event.preventDefault()
+      const to = transferTo.trim()
+      if (!E164.test(to)) return
+      transfer.mutate({ callId: transferCallId, to, idempotencyKey: transferKey }, {
+        onSuccess: () => { setTransferCallId(null); setTransferTo(''); setTransferKey(crypto.randomUUID()) },
+      })
+    }}>
+      <FormField id="call-transfer-to" label={t('callTransferDestination')}>
+        <Input autoComplete="tel" onChange={event => setTransferTo(event.target.value)}
+          placeholder="+44…" type="tel" value={transferTo} />
+      </FormField>
+      <button className="admin-button admin-button-primary" disabled={!E164.test(transferTo.trim())
+        || transfer.isPending} type="submit">{t('transferCall')}</button>
+      <button className="admin-button admin-button-secondary" onClick={() => setTransferCallId(null)}
+        type="button">{t('cancelTransfer')}</button>
+    </form> : null}
+    {historyCallId ? <div className="space-y-3" aria-label={t('callHistory')}>
+      <h3 className="text-sm font-semibold">{t('callHistory')}</h3>
+      <p className="text-xs text-[color:var(--tx2)]">{t('callHistoryScope')}</p>
+      {history.isError ? <p role="alert">{t('callHistoryFailed')}</p> : null}
+      {history.isPending ? <p>{t('callHistoryLoading')}</p> : null}
+      {history.data?.entries.length === 0 ? <p>{t('callHistoryEmpty')}</p> : null}
+      {history.data?.entries.map(entry => <p className="text-sm" key={entry.id}>
+        <span className="text-xs text-[color:var(--tx3)]">{date(entry.receivedAt)} · </span>
+        {entry.text}
+      </p>)}
+      {history.data?.truncated ? <p className="text-xs text-[color:var(--tx2)]">
+        {t('callHistoryTruncated')}</p> : null}
+    </div> : null}
   </Section>
 }

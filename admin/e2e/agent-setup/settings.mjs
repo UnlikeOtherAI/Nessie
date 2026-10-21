@@ -130,7 +130,7 @@ export const settingsCases = async (harness) => {
   await telephoneVoice(harness)
 }
 
-const telephoneVoice = async (harness) => {
+export const telephoneVoice = async (harness) => {
   const page = await harness.open('scenario=settings')
   const model = page.locator('#agent-telephone-model')
   const voice = page.locator('#agent-telephone-voice')

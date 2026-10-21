@@ -26,6 +26,11 @@ choice changes the SMS responder. Reassigning a personal number turns calls
 off, retires its prior grant and removes the VoiceUrl. An incomplete provider
 change is retryable with the current number revision; a saved database choice
 alone never admits a paid call.
+The same number detail owns the Calls view: an authorised manager can place a
+domestic call, see its state, end it, and transfer a connected call to a domestic
+human number. Its history control appears only when the caller is entitled to
+read the saved agent speech. The history labels this as generated agent text;
+it is not a recording, proof of playback, or a caller transcript.
 Telephone progress records use `PhoneCall` with its allocation, team and agent
 snapshot, plus sequenced `PhoneCallEvent` receipts. The signed status webhook
 only updates an existing call intent and never routes a call by caller ID or
