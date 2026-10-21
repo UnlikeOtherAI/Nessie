@@ -4,7 +4,7 @@ import { getGoogleCapability } from '@nessie/schemas'
 import { loadUserGoogleCommsCredential } from '@nessie/team-admin'
 import { queryFreeBusy } from '@nessie/comms-google'
 import { resolveWorkerAtRestKeyRing } from '../at-rest-key-ring.js'
-import { calendarFetch } from '../run/pa-tools/calendar-tools.js'
+import { calendarFetch } from '../google-calendar-transport.js'
 
 export const PersonalSmsWindow = z.object({ start: z.string().datetime({ offset: true }),
   end: z.string().datetime({ offset: true }) }).strict()

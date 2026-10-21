@@ -13,6 +13,7 @@ import { personalSmsGuestTurn } from './personal-sms-guest-turn.js'
 import { personalSmsGuestAvailability } from './personal-sms-guest-calendar.js'
 import { requestPersonalSmsBooking } from './personal-sms-booking.js'
 import { sendPersonalSmsRefusal } from './personal-sms-refusal.js'
+import { personalSmsAdmissionCurrent } from './personal-sms-admission.js'
 
 export const executePersonalSmsReply = async (deps: {
   prisma: PrismaClient; modelClient: Pick<ModelClient, 'chatResult'>; modelProvider: string
@@ -56,6 +57,9 @@ export const executePersonalSmsReply = async (deps: {
     if (!current || !personalSmsScope(receipt, current)
       || currentDelegate?.updatedAt.getTime() !== delegate.updatedAt.getTime()
       || currentDelegate.mode !== 'auto') return false
+    if (!await personalSmsAdmissionCurrent({ organizationId: endpoint.organizationId,
+      teamId: endpoint.teamId, ownerSubject: receipt.personalOwnerSub, subject: receipt.senderSubject!,
+      tokenVersion: receipt.senderTokenVersion!, fields: receipt.fields })) return false
     const [ownerAccess, senderAccess] = await Promise.all([home.ownerUserId, sender.id].map(userId =>
       resolveLiveEntitlementDecision(prisma, { organizationId: endpoint.organizationId,
         userId, allowStoredIdentity: true })))

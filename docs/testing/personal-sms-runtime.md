@@ -127,9 +127,8 @@ beyond this number's admission policy.
 
 The webhook acknowledges denials with empty TwiML. Its former `<Message>`
 response bypassed prepaid admission; refusal delivery now uses the same durable
-financial path as every other SMS. The receipt's original UOA verified-number
-verdict is retained; delayed owner runs recheck live membership and token epoch,
-but do not yet reissue the API-owned phone-profile service assertion on every
-tool. A removed phone factor without an identity-epoch change therefore needs a
-shared UOA admission recheck before this transport can claim immediate factor
-revocation during an already admitted run.
+financial path as every other SMS. Worker kickoff, tools, calendar reads and delivery reissue the exact MessageSid,
+number, owner and selected-team service assertion through the shared team-admin
+SMS admission client. UOA can refuse a removed phone factor independently of
+membership/token-epoch checks. No new human session is minted. API and worker
+use the same service-key/private-JWK configuration and response validation.
