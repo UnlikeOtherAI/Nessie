@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import { mkdir } from 'node:fs/promises'
+import { mkdir, writeFile } from 'node:fs/promises'
 import { resolve, relative, isAbsolute } from 'node:path'
 import { launchBrowser } from '../navigation/lib/browser.mjs'
 import { ADMIN_URL, REPO_ROOT } from '../navigation/lib/config.mjs'
@@ -196,6 +196,36 @@ try {
     assert.equal(await page.getByTestId('global-draft').innerText(), 'Observed draft',
       'The visible field must update through its real React onChange handler')
     first = requests.length
+    await send('Show me a screenshot of this page.', [
+      { reply: '', action: { name: 'page_screenshot', arguments: {} } },
+      (input) => {
+        assert.equal(input.result?.name, 'page_screenshot')
+        assert.equal(input.result.status, 'observed')
+        assert.deepEqual(Object.keys(input.result.value).sort(),
+          ['height', 'mime', 'pixelsAvailableToAssistant', 'shownInChat', 'width'])
+        assert.equal(input.result.value.pixelsAvailableToAssistant, false)
+        assert.equal(JSON.stringify(input).includes('data:image/jpeg'), false,
+          'the model request must not contain screenshot bytes')
+        return { reply: 'The screenshot preview is attached.',
+          procedureCandidate: 'The screenshot preview is local to the current chat.' }
+      },
+    ])
+    await finishObservedTurn('The screenshot preview is attached.', first, 2)
+    const preview = frame.getByTestId('site-agent-screenshot').locator('img')
+    await preview.waitFor({ state: 'visible' })
+    const screenshotUrl = await preview.getAttribute('src')
+    assert.ok(screenshotUrl?.startsWith('data:image/jpeg;base64,'))
+    await writeFile(resolve(directory, `global-capture-${width}.jpg`),
+      Buffer.from(screenshotUrl.slice('data:image/jpeg;base64,'.length), 'base64'))
+    await frame.getByRole('button', { name: 'Save procedure', exact: true }).click()
+    await frame.getByText('Procedure saved.', { exact: true }).waitFor()
+    const screenshotReview = saves.at(-1)
+    assert.equal(screenshotReview.context.result.name, 'page_screenshot')
+    assert.deepEqual(Object.keys(screenshotReview.context.result.value).sort(),
+      ['height', 'mime', 'pixelsAvailableToAssistant', 'shownInChat', 'width'])
+    assert.equal(JSON.stringify(screenshotReview).includes('data:image/jpeg'), false,
+      'reviewed procedure context must not contain screenshot bytes')
+    first = requests.length
     await send('Use the inspected draft after it changes.', inspectionFillAnswers({ target: 'Draft name',
       value: 'Must not be filled', reply: 'The changed control was refused.', expectedStatus: 'failed',
       beforeFill: async () => {
@@ -203,6 +233,8 @@ try {
           .evaluate((field) => field.setAttribute('data-revision', 'changed-after-inspection'))
       } }))
     await finishObservedTurn('The changed control was refused.', first, 3)
+    assert.equal(await frame.getByTestId('site-agent-screenshot').count(), 0,
+      'a new user request clears the ephemeral screenshot preview')
     assert.equal(await page.getByTestId('global-draft').innerText(), 'Observed draft')
     first = requests.length
     await send('Try an unobserved control.', [
@@ -216,10 +248,11 @@ try {
       procedureCandidate: 'On Site agents, copy the installation script to the registered site.' }])
     await frame.getByRole('button', { name: 'Save procedure', exact: true }).click()
     await frame.getByText('Procedure saved.', { exact: true }).waitFor()
-    assert.equal(saves.length, 1)
-    assert.deepEqual(saves[0].context, { messages: requests.at(-1).messages, result: requests.at(-1).result ?? null })
-    assert.equal(saves[0].context.messages.at(-1).content.includes('Copy the installation script.'), false)
-    assert.ok(!saves[0].page.text.includes('Remember how to install'))
+    assert.equal(saves.length, 2)
+    const procedureSave = saves.at(-1)
+    assert.deepEqual(procedureSave.context, { messages: requests.at(-1).messages, result: requests.at(-1).result ?? null })
+    assert.equal(procedureSave.context.messages.at(-1).content.includes('Copy the installation script.'), false)
+    assert.ok(!procedureSave.page.text.includes('Remember how to install'))
     if (width === 390) {
       await page.getByRole('tab', { name: 'Chat', exact: true }).focus()
       await page.keyboard.press('Tab')
@@ -250,6 +283,8 @@ try {
     await page.getByRole('button', { name: 'Help and chat', exact: true }).click()
     await page.getByRole('tab', { name: 'Chat', exact: true }).click()
     await frame.getByText('Projects is open.', { exact: true }).waitFor()
+    assert.equal(await frame.getByTestId('site-agent-screenshot').count(), 0,
+      'navigation clears the screenshot preview')
     assert.equal(requests.length - first, 3)
     assert.equal(await frame.evaluate(() => window.__frameFixtureId), frameId)
     const current = requests.findLast((request) => request.page.routeTemplate === '/projects')
@@ -390,6 +425,8 @@ try {
     assert.notEqual(await frame.evaluate(() => window.__frameFixtureId), frameId)
     assert.equal(await frame.evaluate(() => window.__frameFixtureTeamId), teamId)
     assert.equal(await frame.getByRole('log').innerText(), '')
+    assert.equal(await frame.getByTestId('site-agent-screenshot').count(), 0,
+      'team retirement clears the screenshot preview')
     assert.equal(await page.getByTestId('global-counter').innerText(), '0')
     await send('Help my selected team.', [{ reply: 'The new team is ready.' }])
     await frame.getByText('The new team is ready.', { exact: true }).waitFor()

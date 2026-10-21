@@ -6,14 +6,22 @@ type Message = SiteAgentChatInput['messages'][number]
 type Progress = NonNullable<SiteAgentChatInput['progress']>
 
 export type SiteAgentScreenshotPreview = { dataUrl: string; width: number; height: number }
+const screenshotErrors = new Set([
+  'screenshot_unsupported_content', 'screenshot_unavailable', 'page_unavailable', 'cancelled',
+  'stale_page', 'page_transition_pending', 'invalid_arguments',
+])
 
 /** Keep screenshot bytes in the browser UI; only truthful bounded metadata enters chat inference. */
 export const splitSiteAgentScreenshotResult = (
   input: NonNullable<SiteAgentChatInput['result']>,
 ): { result: NonNullable<SiteAgentChatInput['result']>; preview: SiteAgentScreenshotPreview | null } => {
   if (input.name !== 'page_screenshot') return { result: input, preview: null }
-  if (input.status !== 'observed' || typeof input.value !== 'object' || input.value === null) {
-    return { result: input, preview: null }
+  if (input.status !== 'observed') {
+    return { result: { name: input.name, status: input.status,
+      ...(input.error && screenshotErrors.has(input.error) ? { error: input.error } : {}) }, preview: null }
+  }
+  if (typeof input.value !== 'object' || input.value === null) {
+    return { result: { name: input.name, status: 'unsupported', error: 'screenshot_unavailable' }, preview: null }
   }
   const captured = input.value as Record<string, unknown>
   const maxDataUrlLength = Math.ceil(SITE_AGENT_SCREENSHOT_MAX_BYTES * 4 / 3) + 64

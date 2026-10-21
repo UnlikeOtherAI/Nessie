@@ -85,16 +85,23 @@ pathname, query string or record URL. Product procedures rely on reviewed visibl
 page evidence. A site's own CSP must permit the script and Nessie frame origin;
 the integration cannot bypass the site's policy.
 
-The shared page-tool registry also exposes `page_screenshot`. It renders a
+The in-page chat tool registry also exposes `page_screenshot`; it is deliberately
+not registered as a native WebMCP tool. Native tool callbacks cannot deliver the
+ephemeral preview while keeping its image bytes out of model/tool results. The
+chat tool renders a
 bounded JPEG of the current viewport from the active page root, removes the
 assistant and its scrim from the captured clone, and excludes hidden, private
-and credential controls. Canvas, video, object and iframe content is refused
+and credential controls. Ordinary visible form values remain in the image, while
+password, one-time-code, payment-card, username and passkey controls are omitted.
+Canvas, video, object and iframe content is refused
 because this browser-only capture cannot faithfully render it. The image bytes
 cross only the ephemeral browser bridge and appear as a preview in the chat.
 Inference, observation digests and reviewed-procedure context receive only the
 format and dimensions, with an explicit marker that the assistant cannot inspect
 the pixels. The preview is cleared on a new request, navigation, cancellation or
-team retirement; it is never saved in a procedure or durable memory.
+team retirement; it is never saved in a procedure or durable memory. Unsupported
+pseudo-content or cross-origin visual resources fail closed rather than producing
+a misleading partial image.
 
 ## Nessie's first-party current-page pilot
 

@@ -21,4 +21,10 @@ test('page_screenshot is a closed page action and chat accepts only screenshot m
   assert.equal(SiteAgentChatInputSchema.safeParse(request).success, true)
   assert.equal(SiteAgentChatInputSchema.safeParse({ ...request, result: { ...request.result,
     value: { ...request.result.value, dataUrl: 'data:image/jpeg;base64,PRIVATE_IMAGE_BYTES' } } }).success, false)
+  assert.equal(SiteAgentChatInputSchema.safeParse({ ...request, result: {
+    name: 'page_screenshot', status: 'failed', value: { dataUrl: 'data:image/jpeg;base64,PRIVATE_IMAGE_BYTES' },
+  } }).success, false, 'failed screenshot results may not carry unvalidated image bytes')
+  assert.equal(SiteAgentChatInputSchema.safeParse({ ...request, result: {
+    name: 'page_screenshot', status: 'failed', error: 'data:image/jpeg;base64,PRIVATE_IMAGE_BYTES',
+  } }).success, false, 'screenshot errors are closed codes, never a byte channel')
 })
