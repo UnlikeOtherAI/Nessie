@@ -48,10 +48,22 @@ The selected-team People roster relays UOA's optional verified, opted-in
 `identity.telephoneNumber` to colleagues and labels it verified. The
 organisation-wide roster does not include this field. UOA decides disclosure
 on each roster read; Nessie keeps no colleague telephone profile copy.
+Nessie now pins the Voice billing protocol to UOA commit
+`20244b9ce639b312c6154b76ad859e43b455b718`. Its Voice runtime client
+uses the dedicated machine key for grant reads, quotes and reservation
+lifecycle operations; a human grant write uses the separate customer-lifecycle
+actor path. Neither client is connected to a live call coordinator yet. UOA's
+companion branch keeps live Voice closed because Twilio's Call price omits
+Media Streams and other ancillary charges. Per-call billable-unit attribution
+and a provider-enforced cutoff through process loss need live evidence before
+activation. Ledger's branch parses OpenAI Realtime audio/text token usage but
+has no paid realtime gateway or Gemini/Inception telephone session contract.
 The focused server gates are `test:telephone` on API and
 `test:voice-provider` on team-admin, run through Turbo with `DATABASE_URL`
-exported. On 21 October, 16 focused telephone API tests and six team-admin
-voice tests passed on Maxis. The personal profile's mock browser journey is
+exported. On 21 October, 32 focused telephone API tests passed on Maxis in the
+dependency-bypassed pure-test run; the database intent gate still needs an
+exclusive migrated `DATABASE_URL` and the private worker dependency on that
+host. Six team-admin voice tests passed earlier. The personal profile's mock browser journey is
 `pnpm --filter @nessie/admin test:e2e:telephone-profile` against
 `pnpm --filter @nessie/admin dev:sms-review`; it passed at 390 and 1280 px on
 Maxis, including same-country sender gating, code entry, the verified badge and
@@ -122,10 +134,16 @@ unset in both US1 and IE1 reads. A separate read-only Twilio Dialing Permissions
 disabled at the account level. No geo permission was changed. These reads do
 not prove Ledger entitlement, UOA telephone billing, or a functioning call.
 
-The existing browser call-record path reads `User.displayName` from Nessie's
-database. That separate UOA identity cleanup is outside this telephone task.
-Do not create a telephone-caller `User` row or copy caller name, email or avatar
-into SSO profile fields. Telephone caller identity remains Clients contact data.
+The existing browser voice path reads Nessie's durable `User.displayName`
+mirror, which duplicates a UOA-owned profile field. Shared voice context must
+remove that dependency before telephone admission can reuse it. Resolve names
+and current membership through UOA's API with a bounded in-memory cache;
+keep only the stable UOA subject and Nessie-specific references. Migrate UOA
+profile reads away from the mirror and remove its UOA data from durable local
+storage. Local installs without an identity provider retain their own profile
+store. Do not create a telephone-caller `User` row or copy caller name, email
+or avatar into SSO profile fields. External caller identity remains Clients
+contact data.
 
 ### Personal telephone numbers and caller authority
 
@@ -141,12 +159,11 @@ unconfirmed code never marks the number verified.
 
 UOA owns the personal number and verification state as profile and identity
 data. Nessie must not add `User.phoneNumber`, a local verification flag, or a
-parallel profile. UOA currently has no dedicated verified-phone API or lookup
-by number. Version a UOA API for self-managed number enrollment and visibility,
-plus an audited, team-scoped lookup that rechecks current membership and
-revocation. Nessie may retain only stable UOA subjects and product-specific
-call/routing references. The existing Nessie `User.displayName` duplication
-requires an API-backed migration; do not extend that pattern.
+parallel profile. The UOA companion API now has self-managed enrollment,
+visibility and an audited team-scoped lookup that rechecks current membership
+and revocation. Nessie may retain only stable UOA subjects and product-specific
+call/routing references. The `User.displayName` migration above is required
+before telephone calls share the browser voice context.
 
 The UOA companion contract uses actor-bound `read`, `set`, `start`, `verify`,
 `visibility` and `remove` actions under `/apps/v1/nessie/phone-profile/`.
