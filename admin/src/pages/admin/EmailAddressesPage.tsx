@@ -7,7 +7,9 @@ import {
   ADD_EMAIL_ADDRESS_PATH,
   emailAddressPath,
 } from '../../components/features/email-addresses/email-address-paths'
+import { CompanySignaturePanel } from '../../components/features/email-signatures/CompanySignaturePanel'
 import { Icon } from '../../components/primitives/icons'
+import { TabBar } from '../../components/primitives/TabBar'
 import { EmptyState } from '../../components/shared/EmptyState'
 import { HelpButton, HelpRail, HelpRailLayout, HelpRailSection, useHelpRail } from '../../components/shared/HelpRail'
 import { PageBody } from '../../components/shared/PageBody'
@@ -17,7 +19,10 @@ import { useAccounts } from '../../facades/accounts/hooks'
 import { useIsOrganizationAdmin } from '../../facades/auth/hooks'
 import { useTeams } from '../../facades/projects/hooks'
 import { teamScopeValue } from '../../lib/admin-scope'
+import { useTabParam } from '../../navigation/useTabParam'
 import { useAuthSession } from '../../providers/AuthSessionProvider'
+
+const EMAIL_TABS = ['addresses', 'signature'] as const
 
 /**
  * Admin › Email addresses: the selected team's shared addresses, beside its
@@ -46,6 +51,7 @@ export const EmailAddressesPage = () => {
   }
   const rail = useHelpRail('email-addresses')
   const ready = canManage && Boolean(teamId)
+  const [tab, selectTab] = useTabParam('tab', EMAIL_TABS, 'addresses')
 
   return (
     <HelpRailLayout
@@ -59,7 +65,7 @@ export const EmailAddressesPage = () => {
       wide={rail.wide}
     >
       <ScreenHeader
-        actions={ready ? [{
+        actions={ready && tab === 'addresses' ? [{
           id: 'add-email-address',
           label: t('emailAddresses.add'),
           onSelect: () => void navigate(ADD_EMAIL_ADDRESS_PATH),
@@ -71,11 +77,21 @@ export const EmailAddressesPage = () => {
         title={t('emailAddresses.title')}
       />
       <PageBody>
-        <div className="flex min-w-0 items-center justify-end gap-3">
+        <div className="flex min-w-0 items-center justify-between gap-3">
+          <TabBar
+            ariaLabel={t('emailAddresses.title')}
+            items={[
+              { label: t('emailAddresses.tabs.addresses'), value: 'addresses' },
+              { label: t('emailAddresses.tabs.signature'), value: 'signature' },
+            ]}
+            onChange={selectTab}
+            value={tab}
+          />
           <HelpButton onClick={() => rail.setOpen(!rail.open)} />
         </div>
         {!canManage ? <p>{t('emailAddresses.adminRequired')}</p>
           : !teamId ? <p>{t('emailAddresses.chooseTeam')}</p>
+          : tab === 'signature' ? <CompanySignaturePanel />
           : (
             <QueryState
               errorLabel={t('emailAddresses.loadError')}

@@ -1,0 +1,95 @@
+{
+  "panel": {
+    "loading": "Firmensignatur wird geladen…",
+    "loadError": "Die Firmensignatur konnte nicht geladen werden.",
+    "title": "Firmensignatur",
+    "description": "Der Block am Ende ausgehender E-Mails — Name, Position, Kontaktdaten, Ihr Logo. Es gibt eine für die ganze Firma: Ändern Sie sie hier, und jedes Postfach, das sie verwendet — von Menschen wie von Agenten —, sendet ab der nächsten E-Mail die neue Fassung.",
+    "editorTitle": "Vorlage",
+    "save": "Signatur speichern",
+    "saving": "Wird gespeichert…",
+    "discard": "Änderungen verwerfen",
+    "saveError": "Die Signatur konnte nicht gespeichert werden. Ihre Änderungen bleiben erhalten — versuchen Sie es erneut.",
+    "previewTitle": "So wird sie aussehen",
+    "previewDescription": "Ihre eigenen Angaben füllen die Vorlage; ein noch leeres Feld zeigt stattdessen seinen Namen."
+  },
+  "editor": {
+    "modeLabel": "Editoransicht",
+    "visual": "Visuell",
+    "raw": "Rohtext",
+    "insertField": "Feld einfügen",
+    "insertAutomatic": "Wird automatisch gefüllt",
+    "insertPersonal": "Füllt jede Person selbst aus",
+    "ariaLabel": "Vorlage der Firmensignatur",
+    "placeholder": "Schreiben Sie die Signatur — fügen Sie Felder wie {FULL_NAME} ein, wo persönliche Angaben stehen sollen.",
+    "hint": "Felder in geschweiften Klammern werden je Absender ersetzt: {FULL_NAME} und {EMAIL} füllen sich selbst, der Rest kommt aus den Antworten der jeweiligen Person. Eine Zeile, deren Felder alle leer sind, entfällt."
+  },
+  "fields": {
+    "title": "Signaturfelder",
+    "description": "Was die Signatur über eine Person sagen kann. Fügen Sie hier ein Feld hinzu, setzen Sie es in die Vorlage, und alle bekommen ein Formular, um es einmal zu beantworten.",
+    "builtin": {
+      "fullName": "Vollständiger Name",
+      "email": "E-Mail-Adresse",
+      "description": "Wird automatisch aus dem Profil des Absenders gefüllt.",
+      "emailDescription": "Wird automatisch mit der Absenderadresse der E-Mail gefüllt."
+    },
+    "renameLabel": "Feld {{label}} umbenennen",
+    "addLabel": "Name des neuen Felds",
+    "addPlaceholder": "z. B. Mobiltelefon",
+    "addHint": "Benennen Sie das Feld wie die Frage, die die Leute beantworten.",
+    "addPreview": "Die Vorlage verwendet {{key}}.",
+    "add": "Feld hinzufügen",
+    "keyTaken": "Ein Feld mit dem Code {{key}} existiert bereits.",
+    "remove": "Feld {{label}} entfernen",
+    "removeTitle": "„{{label}}“ entfernen?",
+    "removeBody": "E-Mails zeigen diese Zeile nicht mehr, {{key}} funktioniert in der Vorlage nicht mehr, und die gespeicherten Antworten aller Personen werden gelöscht.",
+    "removeConfirm": "Feld entfernen",
+    "removeCancel": "Abbrechen"
+  },
+  "details": {
+    "noFields": "Die Firmensignatur hat noch keine Felder zum Ausfüllen.",
+    "loading": "Gespeicherte Angaben werden geladen…",
+    "loadError": "Diese Angaben konnten nicht geladen werden.",
+    "save": "Angaben speichern",
+    "saving": "Wird gespeichert…",
+    "saved": "Gespeichert.",
+    "saveError": "Die Angaben konnten nicht gespeichert werden. Versuchen Sie es erneut."
+  },
+  "mailbox": {
+    "loading": "Signatureinstellungen werden geladen…",
+    "loadError": "Die Signatureinstellungen konnten nicht geladen werden.",
+    "title": "E-Mail-Signatur",
+    "description": "Ob E-Mails von dieser Adresse mit der Firmensignatur enden und wessen Name darauf steht, wenn ein Agent selbstständig antwortet.",
+    "use": "Firmensignatur verwenden",
+    "noTemplate": "Es wurde noch keine Firmensignatur geschrieben.",
+    "editTemplate": "Firmensignatur bearbeiten",
+    "identityTitle": "Wenn ein Agent selbstständig antwortet",
+    "identityDescription": "Ein Agent kann hier E-Mails beantworten, ohne dass jemand auf Senden drückt. Wählen Sie, wessen Angaben die Signatur auf diesen Antworten zeigt.",
+    "identityPerson": "Angaben einer Person",
+    "identityAgent": "Der Agent selbst",
+    "personLabel": "Wessen Kontaktdaten",
+    "personPlaceholder": "Person wählen",
+    "personMissing": "Wählen Sie, wessen Name und Angaben die Antworten des Agenten tragen.",
+    "personDetailsHint": "Die Angaben von {{name}}, wie die Signatur sie zeigen wird. Sie können sie hier ausfüllen.",
+    "subtitleLabel": "Zeile unter dem Namen des Agenten",
+    "subtitleDefault": "Ihr KI-Kollege — ja, wirklich",
+    "subtitleHint": "Ein Augenzwinkern hilft — manche überrascht eine Antwort von einer KI.",
+    "subtitleSave": "Zeile speichern",
+    "previewTitle": "So unterschreiben die Antworten",
+    "previewAgent": "Antwort eines Agenten",
+    "previewPerson": "Mit den Angaben von {{name}}",
+    "agentFallbackName": "Der Agent"
+  },
+  "mine": {
+    "title": "Ihre Angaben für die Signatur",
+    "description": "Die Firmensignatur trägt sie überall ein, wo Ihr Name auf einer E-Mail steht.",
+    "formTitle": "Ihre Antworten"
+  },
+  "compose": {
+    "toggle": "Firmensignatur",
+    "included": "Diese E-Mail endet mit der Firmensignatur.",
+    "excluded": "Diese E-Mail geht ohne die Firmensignatur hinaus."
+  },
+  "preview": {
+    "empty": "Noch nichts zu zeigen — schreiben Sie oben die Signatur."
+  }
+}

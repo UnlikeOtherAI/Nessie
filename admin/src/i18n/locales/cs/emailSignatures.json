@@ -1,0 +1,95 @@
+{
+  "panel": {
+    "loading": "Načítám firemní podpis…",
+    "loadError": "Firemní podpis se nepodařilo načíst.",
+    "title": "Firemní podpis",
+    "description": "Blok na konci odchozích e-mailů — jméno, pozice, kontakty, logo. Je jeden pro celou firmu: změníte ho tady a každá schránka, která ho používá, lidská i agentní, posílá od dalšího e-mailu novou verzi.",
+    "editorTitle": "Šablona",
+    "save": "Uložit podpis",
+    "saving": "Ukládám…",
+    "discard": "Zahodit změny",
+    "saveError": "Podpis se nepodařilo uložit. Změny tu zůstávají — zkuste to znovu.",
+    "previewTitle": "Jak bude vypadat",
+    "previewDescription": "Šablonu vyplní vaše vlastní údaje; nevyplněné pole ukáže místo hodnoty svůj název."
+  },
+  "editor": {
+    "modeLabel": "Zobrazení editoru",
+    "visual": "Vizuální",
+    "raw": "Zdrojový text",
+    "insertField": "Vložit pole",
+    "insertAutomatic": "Vyplní se automaticky",
+    "insertPersonal": "Vyplňuje každý sám",
+    "ariaLabel": "Šablona firemního podpisu",
+    "placeholder": "Napište podpis — tam, kam patří osobní údaje, vložte pole jako {FULL_NAME}.",
+    "hint": "Pole ve složených závorkách se doplní podle odesílatele: {FULL_NAME} a {EMAIL} se vyplní samy, ostatní z odpovědí každého člověka. Řádek, jehož všechna pole zůstala prázdná, se vynechá."
+  },
+  "fields": {
+    "title": "Pole podpisu",
+    "description": "Co může podpis o člověku říct. Přidejte pole, vložte ho do šablony a každý dostane formulář, kde ho jednou vyplní.",
+    "builtin": {
+      "fullName": "Celé jméno",
+      "email": "E-mailová adresa",
+      "description": "Vyplní se automaticky z profilu odesílatele.",
+      "emailDescription": "Vyplní se automaticky adresou, ze které e-mail odchází."
+    },
+    "renameLabel": "Přejmenovat pole {{label}}",
+    "addLabel": "Název nového pole",
+    "addPlaceholder": "např. Mobilní telefon",
+    "addHint": "Pojmenujte pole jako otázku, na kterou lidé odpoví.",
+    "addPreview": "Šablona použije {{key}}.",
+    "add": "Přidat pole",
+    "keyTaken": "Pole s kódem {{key}} už existuje.",
+    "remove": "Odebrat pole {{label}}",
+    "removeTitle": "Odebrat „{{label}}“?",
+    "removeBody": "E-maily přestanou tento řádek ukazovat, {{key}} přestane v šabloně fungovat a uložené odpovědi všech lidí se smažou.",
+    "removeConfirm": "Odebrat pole",
+    "removeCancel": "Zrušit"
+  },
+  "details": {
+    "noFields": "Firemní podpis zatím nemá žádná pole k vyplnění.",
+    "loading": "Načítám uložené údaje…",
+    "loadError": "Údaje se nepodařilo načíst.",
+    "save": "Uložit údaje",
+    "saving": "Ukládám…",
+    "saved": "Uloženo.",
+    "saveError": "Údaje se nepodařilo uložit. Zkuste to znovu."
+  },
+  "mailbox": {
+    "loading": "Načítám nastavení podpisu…",
+    "loadError": "Nastavení podpisu se nepodařilo načíst.",
+    "title": "Podpis e-mailů",
+    "description": "Jestli e-maily z této adresy končí firemním podpisem a čí jméno ponesou, když agent odpoví sám.",
+    "use": "Používat firemní podpis",
+    "noTemplate": "Firemní podpis zatím nikdo nenapsal.",
+    "editTemplate": "Upravit firemní podpis",
+    "identityTitle": "Když agent odpovídá sám",
+    "identityDescription": "Agent tu může odpovědět na e-mail, aniž by kdokoli stiskl Odeslat. Vyberte, čí údaje podpis na takových odpovědích ukáže.",
+    "identityPerson": "Údaje člověka",
+    "identityAgent": "Agent sám",
+    "personLabel": "Čí kontaktní údaje",
+    "personPlaceholder": "Vyberte osobu",
+    "personMissing": "Vyberte, čí jméno a údaje ponesou agentovy odpovědi.",
+    "personDetailsHint": "Údaje, které podpis ukáže za {{name}}. Můžete je vyplnit rovnou tady.",
+    "subtitleLabel": "Řádek pod jménem agenta",
+    "subtitleDefault": "Váš AI kolega — ano, opravdu",
+    "subtitleHint": "Trocha nadsázky pomáhá — někoho odpověď od AI zaskočí.",
+    "subtitleSave": "Uložit řádek",
+    "previewTitle": "Jak se odpovědi podepíšou",
+    "previewAgent": "Odpověď agenta",
+    "previewPerson": "S údaji: {{name}}",
+    "agentFallbackName": "Agent"
+  },
+  "mine": {
+    "title": "Vaše údaje do podpisu",
+    "description": "Firemní e-mailový podpis je doplní všude, kde je na e-mailu vaše jméno.",
+    "formTitle": "Vaše odpovědi"
+  },
+  "compose": {
+    "toggle": "Firemní podpis",
+    "included": "Tento e-mail končí firemním podpisem.",
+    "excluded": "Tento e-mail odejde bez firemního podpisu."
+  },
+  "preview": {
+    "empty": "Zatím není co ukázat — napište podpis výše."
+  }
+}

@@ -5,6 +5,7 @@ import type {
   AgentMailboxRecord,
   EmailConversationRecord,
   EmailMessageRecord,
+  UpdateAgentMailboxBody,
 } from '@nessie/schemas'
 
 import { useApiClient } from '../../providers/ApiClientProvider'
@@ -94,7 +95,7 @@ export const useUpdateMailbox = (agentId: string | undefined) => {
   const apiClient = useApiClient()
   const queryClient = useQueryClient()
   return useMutation({
-    mutationFn: (body: { enabled?: boolean; canSend?: boolean }) =>
+    mutationFn: (body: UpdateAgentMailboxBody) =>
       apiClient.patch<AgentMailboxRecord>(`/api/agents/${agentId}/mailbox`, body),
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: agentMailboxKeys.mailbox(agentId) })

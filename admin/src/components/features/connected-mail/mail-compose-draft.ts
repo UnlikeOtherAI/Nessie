@@ -25,6 +25,8 @@ export type MailComposeDraft = {
   mailboxSendNeedsCheck?: boolean
   /** Gmail's held-send identity survives reloads until Undo or dispatch. */
   gmailHeldSend?: { draftId: string; sendAfter: string }
+  /** This email's company-signature choice; absent means the mailbox's setting. */
+  includeSignature?: boolean
   subject: string
   to: string
 }
@@ -99,6 +101,7 @@ export const reviveMailComposeDraft = (stored: unknown): MailComposeDraft | null
       ...(isUuid(record.mailboxSendActionId) ? { mailboxSendActionId: record.mailboxSendActionId } : {}),
       ...(record.mailboxSendNeedsCheck === true ? { mailboxSendNeedsCheck: true } : {}),
       ...(isUuid(record.requestId) ? { requestId: record.requestId } : {}),
+      ...(typeof record.includeSignature === 'boolean' ? { includeSignature: record.includeSignature } : {}),
       subject: String(record.subject), to: String(record.to),
     }
     : null

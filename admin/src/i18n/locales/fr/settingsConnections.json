@@ -774,6 +774,10 @@
   "emailAddresses": {
     "title": "Adresses e-mail",
     "subtitle": "Équipe : {{team}}",
+    "tabs": {
+      "addresses": "Adresses",
+      "signature": "Signature d'entreprise"
+    },
     "add": "Ajouter une adresse",
     "back": "Retour aux adresses e-mail",
     "empty": "Aucune adresse e-mail. Connectez une boîte dans vos paramètres ou ajoutez une adresse de votre équipe.",

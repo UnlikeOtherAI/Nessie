@@ -774,6 +774,10 @@
   "emailAddresses": {
     "title": "Direcciones de correo",
     "subtitle": "Equipo: {{team}}",
+    "tabs": {
+      "addresses": "Direcciones",
+      "signature": "Firma de la empresa"
+    },
     "add": "Añadir dirección",
     "back": "Volver a direcciones de correo",
     "empty": "Todavía no hay direcciones. Conecta un buzón en tus ajustes o añade una dirección de tu equipo.",
