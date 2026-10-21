@@ -335,7 +335,7 @@ const buildFakePrisma = (options: FakePrismaOptions = {}) => {
     // Wikilink title-resolution (resolveLinksToPage) issues a raw UPDATE on
     // title changes; these fixtures carry no pending links.
     $executeRaw: async () => 0,
-    $transaction: async (fn: (tx: unknown) => Promise<unknown>) =>
+    $transaction: async (fn: (tx: unknown) => Promise<unknown>): Promise<unknown> =>
       fn(Object.fromEntries(Object.entries(prisma).filter(([key]) => key !== '$transaction'))),
   }
   return {
