@@ -248,7 +248,8 @@ try {
       stage = 'workflow-add-from-menu'
       dispatched(addition); assert.equal(addition.choiceRequired, true)
       await page.getByRole('menu').waitFor()
-      await clickObserved(page, 'menuitem', 'Transform')
+      // The ordinary menu name includes its visible explanatory detail.
+      await clickObserved(page, 'menuitem', 'Transform Reshape an earlier step output (JMESPath)')
       await page.getByRole('menu').waitFor({ state: 'hidden' })
       await page.getByRole('button', { name: 'Show every step', exact: true }).click()
       graph = await semantic(page, 'workflow_inspect')
