@@ -73,3 +73,7 @@ infrastructure/terraform/*.tfstate.*
 infrastructure/terraform/*.tfplan
 
 __pycache__/
+
+# Built from the Markdown beside them (docs/sales/digiteq/build.mjs).
+docs/sales/digiteq/*.html
+docs/sales/digiteq/*.pdf
