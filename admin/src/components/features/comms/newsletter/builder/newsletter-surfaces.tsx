@@ -37,7 +37,8 @@ const visibleRect = (element: HTMLElement): Rect | null => {
     return null
   }
   let rect = intersect(element.getBoundingClientRect(), { left: 0, top: 0,
-    right: window.innerWidth, bottom: window.innerHeight })
+    right: element.ownerDocument.documentElement.clientWidth,
+    bottom: element.ownerDocument.documentElement.clientHeight })
   for (let node: HTMLElement | null = element; node; node = node.parentElement) {
     const style = window.getComputedStyle(node)
     if (style.display === 'none' || style.visibility !== 'visible' || Number(style.opacity) === 0) return null
