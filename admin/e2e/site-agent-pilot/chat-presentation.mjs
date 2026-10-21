@@ -2,7 +2,8 @@ import assert from 'node:assert/strict'
 import { resolve } from 'node:path'
 
 /** Real protected-frame presentation; upstream responses are controlled by the existing fixture. */
-export const verifyChatPresentation = async ({ page, frame, width, directory, send, requests, queue, waitForPending, release }) => {
+export const verifyChatPresentation = async ({ page, frame, width, directory, send, requests, queue,
+  waitForPending, release }) => {
   const field = frame.getByRole('textbox', { name: 'Message', exact: true })
   const log = frame.getByRole('log')
   const screenshot = (state) => page.screenshot({
