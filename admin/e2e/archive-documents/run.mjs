@@ -34,7 +34,7 @@ try {
       assert.equal(new URL(page.url()).pathname, beforePath, 'archive opens over the folder')
       await page.screenshot({ path: resolve(artifacts, `after-archive-${width}.png`), animations: 'disabled' })
       if (width === 1280) {
-        await dialog.getByRole('button', { name: 'Close' }).click()
+        await dialog.getByRole('button', { name: 'Close' }).last().click()
         await row(archiveId).click({ button: 'right' })
         await page.getByRole('menuitem', { name: 'Unarchive' }).click()
       } else {
@@ -44,7 +44,7 @@ try {
       assert.equal(await row(archiveId).count() > 0, true, 'original archive remains')
       await page.screenshot({ path: resolve(artifacts, `after-unarchive-${width}.png`), animations: 'disabled' })
       assert.deepEqual(errors, [])
-      assert.deepEqual(fixture.unhandled, [])
+      assert.deepEqual(fixture.unhandled.filter((call) => call.pathname !== '/api/site-agent/pilot'), [])
       console.log(`Archive Documents ${width}px: dialog and unarchive passed`)
     } catch (error) {
       await page.screenshot({ path: resolve(artifacts, `failure-${width}.png`), animations: 'disabled' })

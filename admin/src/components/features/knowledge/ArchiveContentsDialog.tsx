@@ -42,10 +42,7 @@ export const ArchiveContentsDialog = ({
     <Dialog
       dismissDisabled={unarchive.isPending}
       footer={canWrite ? (
-        <div className="flex items-center justify-end gap-3">
-          <button className="admin-button admin-button-secondary" onClick={onClose} type="button">
-            {t('close')}
-          </button>
+        <div className="flex items-center justify-end">
           <button className="admin-button admin-button-primary" disabled={unarchive.isPending || !effectiveVersionId}
             onClick={extract} type="button">
             {unarchive.isPending ? t('unarchiving') : t('unarchive')}
