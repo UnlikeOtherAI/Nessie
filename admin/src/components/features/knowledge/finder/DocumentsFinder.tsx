@@ -217,12 +217,8 @@ export const DocumentsFinder = ({
 
   // Where an opened document goes: the pane beside the browser, or — on the
   // desktop shell — a window of its own. A folder never reaches it.
-  const onExtracted = useCallback((target: { pageId: string; spaceId: string }) => {
-    dispatch({ columnKey: `folder:${target.pageId}`, type: 'enterColumn' })
-    knowledge.openPageDeepLink(target)
-  }, [knowledge])
   const { archiveDialog, openArchive, openDocument, openFileOrDocument, openVirtualArchive, unarchiveById } =
-    useFinderArchive(Boolean(knowledge.selectedSpace?.canWrite), onExtracted)
+    useFinderArchive(Boolean(knowledge.selectedSpace?.canWrite), knowledge.openPageDeepLink, dispatch)
 
   const openPageIn = useCallback(
     (level: FinderFolderLevel, page: KnowledgePageRecord) => {

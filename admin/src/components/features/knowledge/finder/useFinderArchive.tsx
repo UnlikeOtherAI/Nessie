@@ -10,17 +10,23 @@ import { isArchiveFilename } from '../../../shared/file-icons'
 import { ArchiveContentsDialog } from '../ArchiveContentsDialog'
 import { useOpenDocument } from '../useOpenDocument'
 import type { FinderVirtualRow } from './FinderVirtualColumn'
+import type { FinderSelectionEvent } from './finder-selection'
 
 type OpenArchive = (pageId: string, spaceId: string, title: string,
   canWrite: boolean, versionId?: string) => void
 
 export const useFinderArchive = (canWrite: boolean,
-  onExtracted: (target: { pageId: string; spaceId: string }) => void) => {
+  openExtracted: (target: { pageId: string; spaceId: string }) => void,
+  dispatch: (event: FinderSelectionEvent) => void) => {
   const { t } = useTranslation('knowledgeContent')
   const { pushToast } = useToasts()
   const lookupPage = useKnowledgePageLookup()
   const unarchive = useUnarchive()
   const openDocument = useOpenDocument()
+  const onExtracted = useCallback((target: { pageId: string; spaceId: string }) => {
+    dispatch({ columnKey: `folder:${target.pageId}`, type: 'enterColumn' })
+    openExtracted(target)
+  }, [dispatch, openExtracted])
   const [archive, setArchive] = useState<{
     pageId: string; spaceId: string; title: string; canWrite: boolean; versionId?: string
   } | null>(null)
