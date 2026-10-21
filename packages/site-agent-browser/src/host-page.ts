@@ -19,7 +19,7 @@ const rectPoints = (element: Element, document: Document): { x: number; y: numbe
   if (right <= left || bottom <= top) return []
   const x = (fraction: number) => left + (right - left) * fraction
   const y = (fraction: number) => top + (bottom - top) * fraction
-  return [[.5, .5], [.25, .25], [.75, .25], [.25, .75], [.75, .75]]
+  return ([[.5, .5], [.25, .25], [.75, .25], [.25, .75], [.75, .75]] as const)
     .map(([horizontal, vertical]) => ({ x: x(horizontal), y: y(vertical) }))
 }
 
@@ -54,7 +54,7 @@ export const siteAgentHostRoots = (document: Document): Element[] => {
       foregroundAtPoint.add(foreground)
       if (foreground !== subject) below.get(foreground)!.add(subject)
       for (let index = 0; index < stack.length; index++) {
-        for (const covered of stack.slice(index + 1)) below.get(stack[index])!.add(covered)
+        for (const covered of stack.slice(index + 1)) below.get(stack[index]!)!.add(covered)
       }
     }
   }
