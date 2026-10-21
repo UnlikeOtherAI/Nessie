@@ -10,6 +10,9 @@ selector backed by authenticated Ledger discovery. The selection is stored in
 Gemini and Inception as unavailable, and the UI cannot select them. This is
 configuration only: it does not establish a connected live call, and the
 runtime must still enforce prepaid admission before starting media.
+Organisation admins may choose the system Personal Assistant's telephone
+model and voice. Its shared agent configuration applies to that assistant
+throughout the organisation; ordinary agent edit controls remain read-only.
 The selected-team number detail is the Calls doorway. Its list shows the
 number's current and past call states, and managers can enter a domestic
 destination once a call responder is selected. A call request uses one
