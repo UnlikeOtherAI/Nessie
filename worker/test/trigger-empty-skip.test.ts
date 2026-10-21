@@ -187,6 +187,7 @@ const makeSweepPrisma = (opts: {
     threadLookups: 0,
   }
   let existingDelivery: { id: string; status: string } | null = null
+  let authorizationOrigin: unknown = null
 
   const tx = {
     agentTicketWork: { findMany: async () => [] },
@@ -206,13 +207,23 @@ const makeSweepPrisma = (opts: {
       findFirst: async () => null,
     },
     task: { create: async () => ({ id: TASK_ID }) },
-    $queryRaw: async (query: { values?: unknown[] }) => {
+    $queryRaw: async (query: { strings?: string[]; values?: unknown[] }) => {
+      if (query.strings?.join('').includes('SELECT r.authorization_origin')) {
+        return [{ authorization_origin: authorizationOrigin, external_org_id: null,
+          organization_id: ORGANIZATION_ID }]
+      }
       const healthReason = query.values?.find((value) =>
         value === 'agent_channel_access_lost' || value === 'channel_access_lost')
       if (typeof healthReason === 'string') calls.healthReasons.push(healthReason)
       return [{ healthRevision: 1 }]
     },
     $executeRaw: async (query: { strings?: string[]; values?: unknown[] }) => {
+      if (query.strings?.join('').includes('SET authorization_origin')) {
+        const encoded = query.values?.find((value): value is string =>
+          typeof value === 'string' && value.includes('"captured-authority"'))
+        authorizationOrigin = encoded ? JSON.parse(encoded) : null
+        return 1
+      }
       if (query.strings?.some((sql) => sql.includes('pg_advisory_xact_lock'))) return 0
       const encoded = query.values?.find(
         (value): value is string =>
