@@ -3,6 +3,7 @@ import { ColumnResizeHandle } from '../../components/primitives/ColumnResizeHand
 import { useResizeHandleReveal } from '../../hooks/useResizeHandleReveal'
 import { useFullScreenSidePanelOpen } from '../../hooks/useSidePanelGeometry'
 import { useViewport } from '../../hooks/useViewport'
+import { useSiteAgentSeparator } from '../../hooks/useSiteAgentSeparator'
 import { getCookie, setCookie } from '../../lib/storage'
 import { useNativeListColumnBridge } from './native-list-column'
 import { useTranslation } from 'react-i18next'
@@ -94,6 +95,7 @@ const SectionResizableSidebar = ({
 }: ResizableSidebarProps) => {
   const { t } = useTranslation('shell')
   const sidebarRef = useRef<HTMLDivElement>(null)
+  const separator = useRef<HTMLDivElement | null>(null)
   // The native shells draw their own chrome over this column, and only the
   // document knows where a resizable, per-section width ended up.
   useNativeListColumnBridge(sidebarRef, section)
@@ -213,6 +215,14 @@ const SectionResizableSidebar = ({
     [hideHandle, revealHandle, scheduleHandleHide, setSidebarWidthFromClientX],
   )
 
+  const commitWidth = useCallback((nextWidth: number) => {
+    const nextWidthPercent = clampSidebarWidthPercent(nextWidth, viewportWidth)
+    setWidthPercent(nextWidthPercent)
+    setCookie(sidebarWidthCookieName(section), String(nextWidthPercent))
+  }, [section, viewportWidth])
+  useSiteAgentSeparator(separator, { value: widthPercent, min: minimumSidebarWidthPercent(viewportWidth),
+    max: MAX_SIDEBAR_WIDTH_PERCENT, unit: 'percent', enabled: !fixed && !sidePanelCoversShell && !isResizing,
+    resize: commitWidth })
   const resizeWithKeyboard = useCallback(
     (event: React.KeyboardEvent<HTMLDivElement>) => {
       const minimum = minimumSidebarWidthPercent(viewportWidth)
@@ -225,11 +235,9 @@ const SectionResizableSidebar = ({
       if (nextWidth === null) return
 
       event.preventDefault()
-      const nextWidthPercent = clampSidebarWidthPercent(nextWidth, viewportWidth)
-      setWidthPercent(nextWidthPercent)
-      setCookie(sidebarWidthCookieName(section), String(nextWidthPercent))
+      commitWidth(nextWidth)
     },
-    [section, viewportWidth, widthPercent],
+    [commitWidth, viewportWidth, widthPercent],
   )
 
   return (
@@ -271,6 +279,7 @@ const SectionResizableSidebar = ({
           onPointerEnter={revealHandle}
           onPointerLeave={() => !isResizing && !coarsePointer && hideHandle()}
           role="separator"
+          ref={separator}
           tabIndex={0}
         >
           <ColumnResizeHandle />

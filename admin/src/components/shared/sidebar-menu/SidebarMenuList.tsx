@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react'
+import { useRef, type ReactNode } from 'react'
 
 import { Icon } from '../../primitives/icons'
 import { listShape, type SidebarMenuListShape, useSidebarMenu } from './context'
@@ -54,6 +54,8 @@ type ChildrenViewProps = {
  * them.
  */
 export const SidebarMenuChildrenView = ({ id, level, sectioned, state }: ChildrenViewProps) => {
+  const root = useRef<HTMLDivElement | null>(null)
+  const { menuLabel } = useSidebarMenu()
   if (state.status === 'loading') {
     const items = state.items ?? []
     const shape = listShape(items, { level, sectioned })
@@ -90,16 +92,20 @@ export const SidebarMenuChildrenView = ({ id, level, sectioned, state }: Childre
   ) : <Item item={item} key={item.id} shape={shape} />)
   return (
     <div
+      aria-label={reorder ? menuLabel : undefined}
       className="sidebar-menu-list"
       data-leading={shape.leading ? 'true' : undefined}
       data-level={level}
       data-slot={shape.slot ? 'true' : undefined}
       id={id}
+      ref={root}
     >
       {reorder ? (
         <SidebarMenuReorder
           labels={new Map(state.items.filter((item) => item.kind === 'row').map((row) => [row.id, row.label]))}
           reorder={reorder}
+          root={root}
+          disabledIds={state.items.filter((item) => item.kind === 'row' && item.disabled).map((row) => row.id)}
         >{rows}</SidebarMenuReorder>
       ) : rows}
       {more ? (

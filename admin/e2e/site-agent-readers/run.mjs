@@ -1,0 +1,217 @@
+import assert from 'node:assert/strict'
+import { mkdir, writeFile } from 'node:fs/promises'
+import { isAbsolute, relative, resolve } from 'node:path'
+import { launchBrowser } from '../navigation/lib/browser.mjs'
+import { ADMIN_URL, REPO_ROOT } from '../navigation/lib/config.mjs'
+import { startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
+
+const evidence = resolve(process.env.SITE_AGENT_READER_EVIDENCE_DIR ?? '')
+const fromRepo = relative(REPO_ROOT, evidence)
+assert.ok(process.env.SITE_AGENT_READER_EVIDENCE_DIR && fromRepo
+  && (fromRepo.startsWith('..') || isAbsolute(fromRepo)), 'Set evidence outside the worktree')
+await mkdir(evidence, { recursive: true })
+let stage = 'startup', width = null, page = null, browser
+const completed = []
+const inspect = async () => page.evaluate(async () => {
+  for (let attempt = 0; attempt < 10; attempt++) {
+    const result = await window.__siteAgentCanvasTools.inspect()
+    if (result.status === 'observed' && result.value.capabilityStatus === 'ready') return result.value
+    await new Promise((done) => setTimeout(done, 50))
+  }
+  throw new Error('current_index_not_ready')
+})
+const invoke = async (name, args = {}) => {
+  const snapshot = await inspect()
+  const capability = snapshot.capabilities.find((candidate) => candidate.name === name)
+  assert.ok(capability, `Missing ${name}`)
+  const result = await page.evaluate(([ref, capabilityFingerprint, arguments_]) =>
+    window.__siteAgentCanvasTools.execute('page_tool_execute', { ref, capabilityFingerprint, arguments: arguments_ }),
+  [capability.ref, snapshot.capabilityFingerprint, args])
+  assert.equal(result.status, 'dispatched', JSON.stringify(result))
+  await page.waitForTimeout(75)
+  return result.value
+}
+const observed = async (name, args) => {
+  const value = await invoke(name, args)
+  assert.equal(value.status, 'observed', JSON.stringify(value))
+  return value
+}
+const click = async (name) => {
+  const matches = (await inspect()).controls.filter((control) => control.name === name && !control.disabled)
+  assert.equal(matches.length, 1, `One observed control: ${name}`)
+  const result = await page.evaluate((ref) => window.__siteAgentCanvasTools.execute('page_click', { ref }),
+    matches[0].ref)
+  assert.equal(result.status, 'dispatched', JSON.stringify(result))
+}
+const state = () => page.evaluate(() => window.__readerFixture)
+const fixture = async (surface, suffix = '') => {
+  await page.goto(`${ADMIN_URL}/e2e/site-agent-readers/index.html?surface=${surface}${suffix}`)
+  await page.locator('[data-ready]').waitFor()
+}
+const admin = await startAdmin({ reuseExisting: false })
+try {
+  browser = await launchBrowser()
+  for (width of [1280, 390]) {
+    const context = await browser.newContext({ viewport: { width, height: 900 } })
+    page = await context.newPage()
+    const errors = []
+    page.on('pageerror', (error) => errors.push(error.message))
+    stage = 'mail-painted-text'
+    await fixture('mail')
+    await page.frameLocator('iframe[title="Current email"]').getByText('Painted email introduction.').waitFor()
+    await page.waitForFunction(() => document.querySelector('iframe[title="Current email"]').offsetHeight > 1000)
+    let mail = await observed('mail_html_read')
+    assert.match(mail.text, /Painted email introduction/)
+    for (const hidden of ['Private child sentinel', 'Hidden attribute sentinel', 'Hidden CSS sentinel',
+      'Transparent text sentinel', 'Clipped child sentinel', 'Offscreen footer sentinel', 'Unrelated frame sentinel']) {
+      assert.equal(mail.text.includes(hidden), false, hidden)
+    }
+    assert.equal(mail.links.length, 1)
+    stage = 'mail-existing-link-owner'
+    const anchor = page.frameLocator('iframe[title="Current email"]').getByRole('link', { name: 'Observed link' })
+    await anchor.evaluate((element) => element.addEventListener('click', (event) => {
+      event.preventDefault(); element.dataset.clicked = 'yes'
+    }))
+    assert.equal((await invoke('mail_html_open_link', { ref: mail.links[0].ref })).status, 'dispatched')
+    assert.equal(await anchor.getAttribute('data-clicked'), 'yes')
+    assert.equal((await invoke('mail_html_open_link', { ref: mail.links[0].ref })).status, 'failed')
+    mail = await observed('mail_html_read')
+    const oldLink = mail.links[0].ref
+    await anchor.evaluate((element) => { element.href = 'https://example.com/changed' })
+    assert.equal((await invoke('mail_html_open_link', { ref: oldLink })).status, 'failed')
+    stage = 'mail-scroll-current-portion'
+    await page.locator('[data-reader-scroll]').evaluate((element) => { element.scrollTop = element.scrollHeight })
+    mail = await observed('mail_html_read')
+    assert.match(mail.text, /Offscreen footer sentinel/)
+    assert.equal(mail.text.includes('Painted email introduction'), false)
+    await page.screenshot({ path: resolve(evidence, `mail-scrolled-${width}.png`) })
+    await click('Replace message')
+    await page.frameLocator('iframe[title="Current email"]').getByText('Replacement message only.').waitFor()
+    mail = await observed('mail_html_read')
+    assert.match(mail.text, /Replacement message only/)
+    assert.equal((await invoke('mail_html_open_link', { ref: oldLink })).status, 'failed')
+    await page.locator('iframe[title="Current email"]')
+      .evaluate((element) => element.setAttribute('data-nessie-private', ''))
+    assert.equal((await inspect()).capabilities.some((capability) => capability.name === 'mail_html_read'), false)
+    completed.push({ width, mail: true, privateHiddenClippedOtherFrameExcluded: true })
+
+    stage = 'crop-observe-clamp-stale'
+    await fixture('crop')
+    await page.getByRole('dialog').waitFor()
+    await page.waitForFunction(() => document.querySelector('[role="dialog"] img')?.naturalWidth === 640)
+    let crop = await observed('image_crop_inspect')
+    assert.equal(crop.maxX, 160); assert.equal(crop.maxY, 0)
+    assert.equal((await invoke('image_crop_pan', { ref: 'guessed', x: 0, y: 0 })).status, 'failed')
+    assert.equal((await invoke('image_crop_pan', { ref: crop.ref, x: 999, y: 999 })).status, 'dispatched')
+    assert.equal((await invoke('image_crop_pan', { ref: crop.ref, x: 0, y: 0 })).status, 'failed')
+    crop = await observed('image_crop_inspect')
+    assert.equal(crop.x, 160); assert.equal(crop.y, 0)
+    const zoom = (await inspect()).controls.find((control) => control.type === 'range')
+    assert.ok(zoom)
+    const fill = await page.evaluate((ref) => window.__siteAgentCanvasTools.execute('page_fill',
+      { fields: [{ ref, value: '2' }] }), zoom.ref)
+    assert.equal(fill.status, 'dispatched', JSON.stringify(fill))
+    assert.equal((await invoke('image_crop_pan', { ref: crop.ref, x: 0, y: 0 })).status, 'failed')
+    crop = await observed('image_crop_inspect')
+    assert.equal(crop.zoom, 2); assert.equal(crop.maxX, 480); assert.equal(crop.maxY, 160)
+    assert.equal((await invoke('image_crop_pan', { ref: crop.ref, x: 480, y: 160 })).status, 'dispatched')
+    await page.screenshot({ path: resolve(evidence, `crop-edited-${width}.png`) })
+    stage = 'crop-busy-and-normal-save'
+    await page.evaluate(() => window.__cropBusy(true))
+    assert.equal((await inspect()).capabilities.some((capability) => capability.name === 'image_crop_pan'), false)
+    assert.equal((await observed('image_crop_inspect')).readOnly, true)
+    await page.evaluate(() => window.__cropBusy(false))
+    await click('Save')
+    await page.getByText('Crop closed', { exact: true }).waitFor()
+    const saved = (await state()).calls.find((call) => call.kind === 'save')
+    assert.equal(saved.width, 512); assert.equal(saved.height, 512)
+    assert.deepEqual(saved.center, [255, 0, 0, 255])
+    assert.equal((await inspect()).capabilities.some((capability) => capability.name === 'image_crop_inspect'), false)
+    completed.push({ width, crop: true, busyRefused: true, normalPngSave: true })
+
+    stage = 'sidebar-current-order'
+    await fixture('sidebar')
+    let order = await observed('sidebar_order_inspect')
+    assert.equal(order.rows.length, 3)
+    const first = order.rows.find((row) => row.label === 'first mailbox')
+    const third = order.rows.find((row) => row.label === 'third mailbox')
+    assert.equal((await invoke('sidebar_order_move', { ref: first.ref, toRef: 'disabled' })).status, 'failed')
+    assert.equal((await invoke('sidebar_order_move', { ref: first.ref, toRef: third.ref })).status, 'dispatched')
+    assert.deepEqual((await state()).ids, ['second', 'third', 'first', 'disabled'])
+    assert.equal((await state()).calls.length, 1)
+    assert.equal((await invoke('sidebar_order_move', { ref: first.ref, toRef: third.ref })).status, 'failed')
+    stage = 'sidebar-private-and-navigation-retirement'
+    order = await observed('sidebar_order_inspect')
+    const second = order.rows.find((row) => row.label === 'second mailbox')
+    await page.locator('[data-sidebar-reorder-id="second"] [data-menu-part="label"]')
+      .evaluate((element) => element.setAttribute('data-nessie-private', ''))
+    assert.equal((await observed('sidebar_order_inspect')).rows
+      .some((row) => row.label === 'second mailbox'), false)
+    assert.equal((await invoke('sidebar_order_move', { ref: second.ref, toRef: third.ref })).status, 'failed')
+    await page.locator('[data-sidebar-reorder-id="second"] [data-menu-part="label"]')
+      .evaluate((element) => element.removeAttribute('data-nessie-private'))
+    order = await observed('sidebar_order_inspect')
+    await page.evaluate(() => window.__readerRouter.navigate('/next'))
+    assert.equal((await invoke('sidebar_order_move', {
+      ref: order.rows[0].ref, toRef: order.rows[1].ref,
+    })).status, 'failed')
+    await page.screenshot({ path: resolve(evidence, `sidebar-reordered-${width}.png`) })
+    await fixture('sidebar', '&readonly=1')
+    assert.equal((await inspect()).capabilities
+      .some((capability) => capability.name.startsWith('sidebar_order_')), false)
+    completed.push({ width, sidebarOrder: true, disabledPrivateStaleReadOnlyRefused: true })
+
+    for (const kind of ['column', 'browser', 'sidebar', 'panel']) {
+      stage = `separator-${kind}`
+      await fixture('separator', `&kind=${kind}`)
+      await page.getByRole('separator').waitFor({ state: width === 390 && kind === 'panel' ? 'hidden' : 'visible' })
+      const supported = !(width === 390 && (kind === 'sidebar' || kind === 'panel'))
+      assert.equal((await inspect()).capabilities
+        .some((capability) => capability.name === 'separator_inspect'), supported)
+      if (supported) {
+        let separator = await observed('separator_inspect')
+        assert.ok(separator.max >= separator.min)
+        assert.equal(separator.unit, kind === 'sidebar' ? 'percent' : 'pixels')
+        const requested = kind === 'sidebar' ? 30 : 340
+        assert.equal((await invoke('separator_resize', { ref: separator.ref, value: requested })).status, 'dispatched')
+        assert.equal((await invoke('separator_resize', { ref: separator.ref, value: separator.min })).status, 'failed')
+        separator = await observed('separator_inspect')
+        assert.ok(Math.abs(separator.value - requested) < 0.01)
+        assert.equal(Number(await page.getByRole('separator').getAttribute('aria-valuenow')), requested)
+        if (kind === 'sidebar') {
+          assert.match(await page.evaluate(() => document.cookie), /sidebarWidthPercent-comms=30/)
+        } else {
+          assert.equal((await state()).calls.length, 1)
+          assert.equal((await state()).calls[0].commit, true)
+        }
+        assert.equal((await invoke('separator_resize', { ref: separator.ref, value: -999 })).status, 'dispatched')
+        separator = await observed('separator_inspect')
+        assert.equal(separator.value, separator.min)
+        const stale = separator.ref
+        await page.screenshot({ path: resolve(evidence, `separator-${kind}-${width}.png`) })
+        await page.evaluate(() => window.__readerRouter.navigate('/next'))
+        assert.equal((await invoke('separator_resize', { ref: stale, value: separator.max })).status, 'failed')
+        await page.getByRole('separator').evaluate((element) => element.setAttribute('data-nessie-private', ''))
+        assert.equal((await inspect()).capabilities
+          .some((capability) => capability.name === 'separator_inspect'), false)
+      }
+      await fixture('separator', `&kind=${kind}&readonly=1`)
+      assert.equal((await inspect()).capabilities.some((capability) => capability.name === 'separator_resize'), false)
+      completed.push({ width, separator: kind, supported, currentOwnerCommit: supported, readOnlyExcluded: true })
+    }
+    assert.deepEqual(errors, [])
+    await context.close()
+  }
+  await writeFile(resolve(evidence, 'verification.json'), JSON.stringify({ status: 'passed', completed }, null, 2))
+  console.log(JSON.stringify({ status: 'passed', completed, evidence }))
+} catch (error) {
+  console.error(error)
+  console.error(admin.output().slice(-4000))
+  await writeFile(resolve(evidence, 'failure.json'), JSON.stringify({ stage, width,
+    error: { name: error.name, message: error.message }, completed }, null, 2))
+  await page?.screenshot({ path: resolve(evidence, `failure-${width}.png`) }).catch(() => undefined)
+  process.exitCode = 1
+} finally {
+  await browser?.close()
+  await stopProcess(admin)
+}

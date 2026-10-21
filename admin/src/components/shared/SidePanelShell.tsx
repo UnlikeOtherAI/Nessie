@@ -11,6 +11,7 @@ import { useTranslation } from 'react-i18next'
 
 import { useResizeHandleReveal } from '../../hooks/useResizeHandleReveal'
 import { useViewport } from '../../hooks/useViewport'
+import { useSiteAgentSeparator } from '../../hooks/useSiteAgentSeparator'
 import { ColumnResizeHandle } from '../primitives/ColumnResizeHandle'
 import {
   registerFullScreenSidePanel,
@@ -75,6 +76,10 @@ export const SidePanelShell = ({
     scheduleHandleHide,
   } = useResizeHandleReveal(coarsePointer)
   const resizeCleanup = useRef<(() => void) | null>(null)
+  const separator = useRef<HTMLDivElement | null>(null)
+  useSiteAgentSeparator(separator, { value: panelWidth, min: SIDE_PANEL_MIN_WIDTH,
+    max: Math.floor(Math.max(viewportWidth / 2, SIDE_PANEL_MIN_WIDTH)), unit: 'pixels',
+    enabled: !fill && !isResizing, resize: resizePanelWithKeyboard })
   useEffect(() => () => resizeCleanup.current?.(), [])
 
   // Below 900px this frame is `inset-0`: it is not beside the shell, it is over
@@ -219,6 +224,7 @@ export const SidePanelShell = ({
           onPointerEnter={revealHandle}
           onPointerLeave={() => !isResizing && !coarsePointer && hideHandle()}
           role="separator"
+          ref={separator}
           tabIndex={0}
         >
           <ColumnResizeHandle />
