@@ -22,7 +22,7 @@ export const registerPageWebMcp = async (document: Document, tools: PageTools,
   const context = (document as Document & { modelContext?: ModelContext }).modelContext
   if (!context?.registerTool) return () => undefined
   const owner = new AbortController()
-  const published = new Map<SiteAgentCapabilityDefinition, { controller: AbortController; metadata: string }>()
+  const published = new Map<string, { controller: AbortController; metadata: string }>()
   let sequence = 0
   let pending = Promise.resolve()
   const available = (registration: RegisteredSiteAgentCapabilities) => !registration.signal.aborted
@@ -32,14 +32,16 @@ export const registerPageWebMcp = async (document: Document, tools: PageTools,
     canonicalCapabilityJson({ name, description, inputSchema, annotations: annotations ?? {} })
   const publish = async () => {
     const registrations = siteAgentCapabilities(document).filter(available)
-    const definitions = registrations.flatMap((registration) => registration.definitions)
-    for (const [definition, entry] of published) {
-      if (!definitions.includes(definition) || entry.metadata !== metadata(definition)) {
-        entry.controller.abort(); published.delete(definition)
+    const definitions = registrations.flatMap((registration) => registration.definitions.map((definition, index) =>
+      ({ key: `${registration.id}:${index}`, definition, registration })))
+    for (const [key, entry] of published) {
+      const current = definitions.find((item) => item.key === key)
+      if (!current || entry.metadata !== metadata(current.definition)) {
+        entry.controller.abort(); published.delete(key)
       }
     }
-    for (const definition of definitions) {
-      if (owner.signal.aborted || published.has(definition)) continue
+    for (const { key, definition, registration } of definitions) {
+      if (owner.signal.aborted || published.has(key)) continue
       const controller = new AbortController()
       const stamp = metadata(definition)
       await context.registerTool({ ...definition,
@@ -47,19 +49,20 @@ export const registerPageWebMcp = async (document: Document, tools: PageTools,
         execute: async (input, { signal }) => {
           const combined = AbortSignal.any([owner.signal, controller.signal, signal])
           if (combined.aborted || metadata(definition) !== stamp
-            || !siteAgentCapabilities(document).some((registration) =>
-              registration.definitions.includes(definition) && available(registration))) {
+            || !siteAgentCapabilities(document).includes(registration) || !available(registration)) {
             return { status: 'failed', error: 'stale_capability' }
           }
           const observation = await tools.inspect(combined)
-          const value = observation.value as { capabilityFingerprint?: string; capabilities?: { name: string; ref: string }[] } | undefined
-          const capability = value?.capabilities?.find((item) => item.name === definition.name)
+          const value = observation.value as { capabilityFingerprint?: string;
+            capabilities?: { name: string; ref: string; scope?: { ref: string } }[] } | undefined
+          const capability = value?.capabilities?.find((item) => item.name === definition.name
+            && item.scope?.ref === `s-${registration.id}`)
           return capability && value?.capabilityFingerprint ? tools.execute('page_tool_execute', {
             ref: capability.ref, capabilityFingerprint: value.capabilityFingerprint, arguments: input,
           }, combined) : { status: 'failed', error: 'stale_capability' }
         },
       }, { signal: AbortSignal.any([owner.signal, controller.signal]) })
-      published.set(definition, { controller, metadata: stamp })
+      published.set(key, { controller, metadata: stamp })
     }
   }
   const reconcile = () => { pending = pending.then(publish).catch(() => {

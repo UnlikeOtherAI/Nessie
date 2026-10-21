@@ -66,7 +66,7 @@ const visibleLabelText = (element: Element): string => {
   return parts.join(' ')
 }
 
-const nameOf = (element: Element): string => {
+export const siteAgentControlName = (element: Element): string => {
   const labelled = element.getAttribute('aria-label')
   if (labelled) return labelled
   const references = (element.getAttribute('aria-labelledby') ?? '').split(/\s+/).filter(Boolean)
@@ -182,7 +182,7 @@ export class SiteObserver {
       if (roots.some((root) => root.contains(element)) && isCandidate(element) && isSiteAgentVisible(element)) {
         const ref = `r${this.revision}-${++this.nextRef}`
         this.refs.set(ref, element)
-        const name = this.redact(nameOf(element).replace(/\s+/g, ' ').trim()).slice(0, 160)
+        const name = this.redact(siteAgentControlName(element).replace(/\s+/g, ' ').trim()).slice(0, 160)
         if (element instanceof HTMLInputElement && element.type === 'file') gaps.push('file_input')
         controls.push({ ref, role: roleOf(element), name, operations: operationsOf(element),
           ...(element instanceof HTMLInputElement ? { type: element.type }

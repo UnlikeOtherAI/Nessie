@@ -5,7 +5,7 @@ export type SiteAgentCapabilityDefinition = {
   execute: (input: Record<string, unknown>, options: { signal: AbortSignal }) => unknown | Promise<unknown>
 }
 export type RegisteredSiteAgentCapabilities = {
-  root: HTMLElement; definitions: readonly SiteAgentCapabilityDefinition[]; signal: AbortSignal
+  id: string; root: HTMLElement; definitions: readonly SiteAgentCapabilityDefinition[]; signal: AbortSignal
 }
 const registrations = new WeakMap<Document, Set<RegisteredSiteAgentCapabilities>>()
 
@@ -19,7 +19,7 @@ export const registerSiteAgentCapabilities = (
 ): (() => void) => {
   const document = rootElement.ownerDocument
   const controller = new AbortController()
-  const registration = { root: rootElement, definitions, signal: controller.signal }
+  const registration = { id: crypto.randomUUID(), root: rootElement, definitions, signal: controller.signal }
   const owned = registrations.get(document) ?? new Set<RegisteredSiteAgentCapabilities>()
   registrations.set(document, owned); owned.add(registration)
   notifySiteAgentCapabilities(document)
