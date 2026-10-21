@@ -49,6 +49,12 @@ try {
       assert.equal(route.request().headers().authorization, 'Bearer attachment-viewer-fixture')
       return route.fulfill({ contentType: types[index], body: bytes[index] })
     })
+    await context.route('**/api/knowledge-base/pages/*/versions/*/download', (route) => route.fulfill({
+      contentType: 'application/pdf', body: bytes[3],
+    }))
+    await context.route('**/api/knowledge-base/pages/*/attachments', (route) => route.fulfill({
+      contentType: 'application/json', body: JSON.stringify({ data: [] }),
+    }))
     await context.route('**/api/messages/*/attachments', (route) => route.fulfill({
       contentType: 'application/json', body: JSON.stringify({ data: types.map((mime, index) => ({
         id: `10000000-0000-4000-8000-${String(index + 1).padStart(12, '0')}`,
@@ -151,6 +157,14 @@ try {
       assert.equal(await rowFile.evaluate((element) => element === document.activeElement), true)
       assert.equal(await toolbar.isVisible(), false)
     }
+    assert.deepEqual(errors, [])
+    await page.goto(`${ADMIN_URL}/e2e/attachment-viewer/index.html?documents=1`, { waitUntil: 'domcontentloaded' })
+    const documentPreview = page.getByTestId('pdf-preview')
+    await documentPreview.locator('canvas').waitFor()
+    await page.waitForFunction(() => document.querySelector('[data-testid="pdf-preview"] canvas')?.width > 0)
+    await documentPreview.getByRole('button', { name: 'Next', exact: true }).click()
+    await documentPreview.getByText('Page 2 of 2', { exact: true }).waitFor()
+    await page.screenshot({ path: resolve(evidence, `${width}-documents-pdf.png`) })
     assert.deepEqual(errors, [])
     await context.close()
     console.log(`PASS attachment viewer ${width}: tap, lazy text/code, PDF zoom/pages, downloads, mail shell${
