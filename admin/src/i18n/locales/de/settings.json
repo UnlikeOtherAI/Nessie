@@ -33,14 +33,16 @@
     "add": "Nummer hinzufügen",
     "save": "Nummer speichern",
     "colleagueVisibility": "Für Kollegen sichtbar",
-    "colleagueVisibilityHint": "Nach der Verifizierung nur für dieses Team sichtbar.",
     "verification": "Verifizierung",
     "verifyButton": "Meine Nummer verifizieren",
     "noSender": "Zur Verifizierung braucht dieses Team eine SMS-Nummer im selben Land.",
     "code": "Sechsstelliger Code",
     "confirm": "Code bestätigen",
     "loadFailed": "Ihre Telefonnummer konnte nicht geladen werden.",
-    "actionFailed": "Änderung konnte nicht gespeichert werden. Versuchen Sie es erneut.",
+    "saveFailed": "Nummer konnte nicht gespeichert werden. Versuchen Sie es erneut.",
+    "sendFailed": "Code konnte nicht per SMS gesendet werden. Versuchen Sie es erneut.",
+    "visibilityFailed": "Sichtbarkeit der Nummer konnte nicht geändert werden. Versuchen Sie es erneut.",
+    "removeFailed": "Nummer konnte nicht entfernt werden. Versuchen Sie es erneut.",
     "codeRejected": "Der Code konnte nicht verifiziert werden. Prüfen Sie ihn oder fordern Sie einen neuen an."
   },
   "avatar": {

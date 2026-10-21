@@ -33,14 +33,16 @@
     "add": "Přidat číslo",
     "save": "Uložit číslo",
     "colleagueVisibility": "Viditelné pro kolegy",
-    "colleagueVisibilityHint": "Po ověření se zobrazí jen tomuto týmu.",
     "verification": "Ověření",
     "verifyButton": "Ověřit moje číslo",
     "noSender": "K ověření je potřeba týmové číslo pro SMS ve stejné zemi.",
     "code": "Šestimístný kód",
     "confirm": "Potvrdit kód",
     "loadFailed": "Telefonní číslo se nepodařilo načíst.",
-    "actionFailed": "Změnu se nepodařilo uložit. Zkuste to znovu.",
+    "saveFailed": "Číslo se nepodařilo uložit. Zkuste to znovu.",
+    "sendFailed": "Nepodařilo se poslat ověřovací kód. Zkuste to znovu.",
+    "visibilityFailed": "Nepodařilo se změnit viditelnost čísla. Zkuste to znovu.",
+    "removeFailed": "Číslo se nepodařilo odebrat. Zkuste to znovu.",
     "codeRejected": "Kód se nepodařilo ověřit. Zkontrolujte ho nebo si vyžádejte nový."
   },
   "avatar": {
