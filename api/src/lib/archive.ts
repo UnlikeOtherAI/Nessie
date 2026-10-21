@@ -1,0 +1,121 @@
+import { execFile } from 'node:child_process'
+import { mkdtemp, rm, writeFile } from 'node:fs/promises'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { promisify } from 'node:util'
+import { gunzipSync } from 'node:zlib'
+
+const run = promisify(execFile)
+export const ARCHIVE_MAX_BYTES = 64 * 1024 * 1024
+const MAX_ENTRIES = 1000
+const MAX_FILE_BYTES = 64 * 1024 * 1024
+const MAX_OUTPUT_BYTES = 128 * 1024 * 1024
+
+export type ArchiveEntry = {
+  name: string
+  size: number
+  compressedSize: number
+  isDirectory: boolean
+  isText: boolean
+}
+
+const textExtensions = new Set([
+  'txt', 'md', 'csv', 'tsv', 'json', 'xml', 'yml', 'yaml', 'log', 'js', 'ts', 'py', 'html', 'css', 'sql',
+])
+
+export const archiveKind = (filename: string): 'gzip' | 'container' | null => {
+  const name = filename.toLowerCase()
+  if (name.endsWith('.tar.gz') || name.endsWith('.tgz')) return 'container'
+  if (name.endsWith('.gz')) return 'gzip'
+  return /\.(zip|rar|tar|7z)$/.test(name) ? 'container' : null
+}
+
+export const archiveFolderName = (filename: string): string =>
+  filename.replace(/\.(tar\.gz|tgz|zip|rar|tar|7z|gz)$/i, '') || 'Archive'
+
+const validateName = (name: string): void => {
+  const parts = name.replace(/\/$/, '').split('/')
+  if (!name || name.startsWith('/') || name.includes('\\') || /[\x00-\x1f\x7f]/.test(name)
+    || parts.some((part) => !part || part === '.' || part === '..' || part.includes(':'))) {
+    throw new Error('Unsafe archive entry')
+  }
+}
+
+const asEntry = (name: string, size: number, isDirectory: boolean): ArchiveEntry => ({
+  name, size, compressedSize: 0, isDirectory,
+  isText: !isDirectory && textExtensions.has(name.split('.').pop()?.toLowerCase() ?? ''),
+})
+
+const withArchiveFile = async <T>(bytes: Buffer, task: (path: string) => Promise<T>): Promise<T> => {
+  const directory = await mkdtemp(join(tmpdir(), 'nessie-archive-'))
+  try {
+    const path = join(directory, 'upload')
+    await writeFile(path, bytes, { mode: 0o600 })
+    return await task(path)
+  } finally {
+    await rm(directory, { recursive: true, force: true })
+  }
+}
+
+const listContainer = async (path: string): Promise<ArchiveEntry[]> => {
+  const options = { encoding: 'utf8' as const, maxBuffer: 4 * 1024 * 1024, timeout: 30_000 }
+  const [names, verbose] = await Promise.all([
+    run('bsdtar', ['-tf', path], options),
+    run('bsdtar', ['-tvf', path], options),
+  ])
+  const paths = names.stdout.trimEnd().split('\n')
+  const details = verbose.stdout.trimEnd().split('\n')
+  if (paths.length !== details.length || paths.length > MAX_ENTRIES) throw new Error('Archive entry limit exceeded')
+  const seen = new Set<string>()
+  let total = 0
+  return paths.map((name, index) => {
+    validateName(name)
+    const kind = details[index]?.[0]
+    if (kind !== '-' && kind !== 'd') throw new Error('Archive contains a non-file entry')
+    const isDirectory = kind === 'd'
+    const key = name.replace(/\/$/, '')
+    if (seen.has(key)) throw new Error('Archive contains duplicate entries')
+    seen.add(key)
+    // libarchive's verbose output places the byte size after owner/group.
+    const match = details[index]?.match(/^\S+\s+\d+\s+\S+\s+\S+\s+(\d+)\s+/)
+    if (!match) throw new Error('Archive entry metadata is unreadable')
+    const size = Number(match[1])
+    if (!Number.isSafeInteger(size) || size > MAX_FILE_BYTES) throw new Error('Archive file is too large')
+    total += size
+    if (total > MAX_OUTPUT_BYTES) throw new Error('Archive expands beyond limit')
+    return asEntry(name, size, isDirectory)
+  })
+}
+
+const gzipEntry = (filename: string, bytes: Buffer): { entries: ArchiveEntry[]; files: Map<string, Buffer> } => {
+  const output = gunzipSync(bytes, { maxOutputLength: MAX_FILE_BYTES + 1 })
+  if (output.length > MAX_FILE_BYTES) throw new Error('Archive file is too large')
+  const name = filename.replace(/\.gz$/i, '') || 'file'
+  validateName(name)
+  return { entries: [asEntry(name, output.length, false)], files: new Map([[name, output]]) }
+}
+
+export const readArchive = async (
+  filename: string,
+  bytes: Buffer,
+  includeFiles = false,
+): Promise<{ entries: ArchiveEntry[]; files: Map<string, Buffer> }> => {
+  const kind = archiveKind(filename)
+  if (!kind || bytes.length > ARCHIVE_MAX_BYTES) throw new Error('Unsupported or oversized archive')
+  if (kind === 'gzip') return gzipEntry(filename, bytes)
+  return withArchiveFile(bytes, async (path) => {
+    const entries = await listContainer(path)
+    const files = new Map<string, Buffer>()
+    if (includeFiles) {
+      for (const entry of entries) {
+        if (entry.isDirectory) continue
+        const { stdout } = await run('bsdtar', ['-xOf', path, '--', entry.name], {
+          encoding: 'buffer', maxBuffer: MAX_FILE_BYTES + 1, timeout: 30_000,
+        })
+        if (stdout.length !== entry.size) throw new Error('Archive entry size changed')
+        files.set(entry.name, stdout)
+      }
+    }
+    return { entries, files }
+  })
+}

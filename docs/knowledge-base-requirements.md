@@ -678,13 +678,18 @@ the viewer inferred from the filename (`previewKindForFilename`): **images** and
 can't execute scripts — only the PDF iframe needs a pinned MIME); **text/config**
 (yaml, json, csv, a broad set of code/markup extensions + common extension-less
 files like `Dockerfile`/`README`) render as a themed `<pre>` of the fetched bytes
-(never an iframe, so a text/HTML file can't run scripts), capped at 512 KiB; **zip**
-archives show a browsable entry list (`ZipContents.tsx`) where text entries can be
-peeked inline; everything else (Office documents, other binaries) shows a typed
-**Download to view** card. Zip listing reads the
-whole archive into memory (`adm-zip`, capped at `ZIP_LIST_MAX_BYTES` = 64 MiB —
-larger archives stay download-only); peeking decompresses only the requested
-entry (capped at `ZIP_ENTRY_PEEK_MAX_BYTES` = 256 KiB).
+(never an iframe, so a text/HTML file can't run scripts), capped at 512 KiB;
+**ZIP, RAR, TAR, TAR.GZ/TGZ, GZ and 7z** open a contents dialog from the
+Documents row. The dialog keeps the archive distinct from a normal folder and
+offers Unarchive to editors; the file menu offers the same action. Unarchive
+retains the source and creates a sibling folder named after the archive, with
+its file and folder hierarchy. A conflicting sibling name is refused. Archive
+reads are limited to 64 MiB of compressed bytes, 1,000 entries, 64 MiB per
+member and 128 MiB expanded in total. Links, special files, unsafe paths and
+duplicate paths are refused. The server image includes `libarchive-tools` for
+the container formats; standalone GZ uses Node's gzip decoder. Text entries
+may be previewed in the dialog. Other binaries (including Office documents)
+show a typed **Download to view** card.
 - `GET /api/knowledge-base/storage-usage?scopeType=&scopeId=`
 
 Agent/MCP built-in tools for the new file surface are a follow-up (agent parity).

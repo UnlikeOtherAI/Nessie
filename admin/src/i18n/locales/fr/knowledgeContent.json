@@ -219,5 +219,11 @@
     "titleUnnamed": "Laisser tout le monde dans le projet lire cette version ?"
   },
   "spaceNameRequired": "Un espace a besoin d’un nom. D’ici là, il garde l’ancien.",
-  "folderNameRequired": "Un dossier a besoin d’un nom. D’ici là, il garde l’ancien."
+  "folderNameRequired": "Un dossier a besoin d’un nom. D’ici là, il garde l’ancien.",
+  "viewArchiveContents": "Voir le contenu de l’archive",
+  "archiveStillCompressed": "Ce fichier est toujours archivé. L’extraction crée un dossier à côté.",
+  "unarchive": "Extraire",
+  "unarchiving": "Extraction…",
+  "unarchiveDone": "Extrait dans « {{title}} »",
+  "unarchiveFailed": "Impossible d’extraire ce fichier."
 }

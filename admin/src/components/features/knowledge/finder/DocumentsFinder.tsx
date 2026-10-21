@@ -47,6 +47,8 @@ import { agentDocumentsSpaceDisplayName } from './agent-space-name'
 import { finderText } from './finder-text'
 import { FinderUploadInput, UploadLeaveGuard, useFinderUploads } from './UploadQueue'
 import { useFinderMenus } from './FinderContextMenus'
+import { ArchiveContentsDialog } from '../ArchiveContentsDialog'
+import { isArchiveFilename } from '../../../shared/file-icons'
 import { MoveToDialog } from './MoveToDialog'
 import { useFinderMove } from './useFinderMove'
 import { useFinderToolbar } from './useFinderToolbar'
@@ -218,6 +220,21 @@ export const DocumentsFinder = ({
   // Where an opened document goes: the pane beside the browser, or — on the
   // desktop shell — a window of its own. A folder never reaches it.
   const openDocument = useOpenDocument()
+  const [archive, setArchive] = useState<{
+    pageId: string; spaceId: string; title: string; canWrite: boolean; versionId?: string
+  } | null>(null)
+  const openArchive = useCallback((pageId: string, spaceId: string, title: string,
+    canWrite: boolean, versionId?: string) => {
+    setArchive({ pageId, spaceId, title, canWrite, versionId })
+  }, [])
+  const openFileOrDocument = useCallback((page: KnowledgePageRecord, openInPlace: () => void) => {
+    if (page.kind === 'file' && isArchiveFilename(page.title)) {
+      openArchive(page.id, page.spaceId, page.title, Boolean(knowledge.selectedSpace?.canWrite),
+        page.latestVersion?.id)
+      return
+    }
+    openDocument(page, openInPlace)
+  }, [knowledge.selectedSpace?.canWrite, openArchive, openDocument])
 
   const openPageIn = useCallback(
     (level: FinderFolderLevel, page: KnowledgePageRecord) => {
@@ -227,9 +244,9 @@ export const DocumentsFinder = ({
         dispatch({ columnKey: `folder:${page.id}`, type: 'enterColumn' })
         return
       }
-      openDocument(page, () => knowledge.openPagePath([...prefix, page.id]))
+      openFileOrDocument(page, () => knowledge.openPagePath([...prefix, page.id]))
     },
-    [browseTo, knowledge, openDocument, pagePath],
+    [browseTo, knowledge, openFileOrDocument, pagePath],
   )
 
   // ── Spreadsheets ──────────────────────────────────────────────────────────
@@ -307,6 +324,7 @@ export const DocumentsFinder = ({
 
   const menus = useFinderMenus({
     onConvertToSpreadsheet: spaceCanWrite ? spreadsheets.convert : undefined,
+    onOpenArchive: openArchive,
     onCreateRootFolder,
     onCreateSpreadsheet: spaceCanWrite ? spreadsheets.openCreate : undefined,
     onImportSpreadsheet: spaceCanWrite ? spreadsheets.openImport : undefined,
@@ -391,6 +409,11 @@ export const DocumentsFinder = ({
             // Latest and Shared with me list folders too, and a folder is a
             // place to browse to, never a window.
             if (row.kind === 'folder') return inPlace()
+            if (row.kind === 'file' && isArchiveFilename(row.title)) {
+              openArchive(row.id, row.home.spaceId, row.title,
+                row.access === undefined ? Boolean(knowledge.selectedSpace?.canWrite) : row.access === 'edit')
+              return
+            }
             openDocument({ id: row.id, spaceId: row.home.spaceId, title: row.title }, inPlace)
           }}
           query={virtualQuery}
@@ -524,7 +547,7 @@ export const DocumentsFinder = ({
           <FinderTreePane activePageId={knowledge.openPageId} activeRootRowId={selectedRootRowId} browseTo={browseTo}
             createFolderColumnKey={creatingFolderIn} createFolderPending={knowledge.createFolderPending}
             onCancelFolder={closeNewFolder} onSubmitFolder={(name) => submitFolder(activeParentPageId, name)}
-            onOpenDocument={(page, path) => openDocument(page, () => knowledge.openPagePath(path))}
+            onOpenDocument={(page, path) => openFileOrDocument(page, () => knowledge.openPagePath(path))}
             onOpenRoot={openRootRow} onCreateSpace={onCreateRootFolder} pagePath={pagePath} pagesQuery={pagesQuery}
             root={rootQuery.data} rootQuery={rootQuery} rowsIn={rowsIn} selectedSpaceId={selectedSpaceId}
             scopedSpaceId={scope.kind === 'agent' ? selectedSpaceId : undefined}
@@ -583,6 +606,7 @@ export const DocumentsFinder = ({
       <UploadLeaveGuard queue={uploads.queue} />
       {spreadsheets.dialogs}
       {menus.dialogs}
+      {archive ? <ArchiveContentsDialog {...archive} onClose={() => setArchive(null)} open /> : null}
       {transfers.prompt}
     </div>
   )

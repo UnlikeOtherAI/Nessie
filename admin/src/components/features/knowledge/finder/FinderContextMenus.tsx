@@ -7,6 +7,9 @@ import type { MouseEvent as ReactMouseEvent } from 'react'
 import type { KnowledgeAccessSummary } from '@nessie/schemas'
 import type { KnowledgePageRecord } from '../../../../facades/knowledge/hooks'
 import { useReindexPage, useRenamePage } from '../../../../facades/knowledge/finder-hooks'
+import { useUnarchive } from '../../../../facades/knowledge/file-hooks'
+import { useKnowledgePageLookup } from '../../../../facades/knowledge/hooks'
+import { isArchiveFilename } from '../../../shared/file-icons'
 import { useAuthSession } from '../../../../providers/AuthSessionProvider'
 import { useToasts } from '../../../../providers/ToastProvider'
 import { ConfirmDialog } from '../../../shared/ConfirmDialog'
@@ -67,6 +70,7 @@ export type {
 } from './finder-menu-types'
 
 export const useFinderMenus = ({
+  onOpenArchive,
   onConvertToSpreadsheet,
   onCreateRootFolder,
   onCreateSpreadsheet,
@@ -87,6 +91,8 @@ export const useFinderMenus = ({
   const menu = useContextMenu()
   const rename = useRenamePage()
   const reindex = useReindexPage()
+  const unarchive = useUnarchive()
+  const lookupPage = useKnowledgePageLookup()
   const removeShare = useRemovePageShare()
 
   // Every write a menu starts says so when it fails: a row that silently
@@ -256,12 +262,23 @@ export const useFinderMenus = ({
       // move inside the browser and never becomes a window.
       open: () => {
         if (first) {
+          if (first.kind === 'file' && isArchiveFilename(first.title) && onOpenArchive) {
+            onOpenArchive(first.id, first.spaceId, first.title,
+              first.access === undefined ? Boolean(space?.canWrite) : first.access === 'edit',
+              first.latestVersion?.id)
+            return
+          }
           const inPlace = () => knowledge.openPagePath([...knowledge.pagePath, first.id])
           if (first.kind === 'folder') inPlace()
           else openDocument(first, inPlace)
           return
         }
         if (virtualRow) {
+          if (virtualRow.kind === 'file' && isArchiveFilename(virtualRow.title) && onOpenArchive) {
+            onOpenArchive(virtualRow.id, virtualRow.home.spaceId, virtualRow.title,
+              virtualRow.access === undefined ? Boolean(space?.canWrite) : virtualRow.access === 'edit')
+            return
+          }
           const inPlace = () =>
             knowledge.openPageDeepLink({ pageId: virtualRow.id, spaceId: virtualRow.home.spaceId })
           if (virtualRow.kind === 'folder') inPlace()
@@ -278,6 +295,17 @@ export const useFinderMenus = ({
           if (first) onConvertToSpreadsheet(first)
         }
         : undefined,
+      unarchive: () => {
+        const target = first ?? virtualRow
+        if (!target || target.kind !== 'file') return
+        void lookupPage.mutateAsync(target.id).then((page) => {
+          const version = page.latestVersion
+          if (!version) throw new Error('Missing archive version')
+          return unarchive.mutateAsync({ pageId: page.id, versionId: version.id, spaceId: page.spaceId })
+        }).then((result) => {
+          pushToast({ body: '', title: t('unarchiveDone', { title: result.title }) })
+        }).catch(failed(t('unarchiveFailed')))
+      },
       openAgent: () => {
         const agentId = rootRow?.kind === 'space' ? rootRow.space.ownerAgentId : null
         if (agentId) void navigate(`/admin/agents/${agentId}`)
@@ -353,9 +381,10 @@ export const useFinderMenus = ({
     }
   }, [
     active, documentTriggerFor, failed, knowledge, me?.user.id, navigate, onConvertToSpreadsheet,
-    onCreateRootFolder, onCreateSpreadsheet, onImportSpreadsheet, onNewFolderIn, onRefresh, onUploadFiles,
+    onCreateRootFolder, onCreateSpreadsheet, onImportSpreadsheet, onNewFolderIn, onOpenArchive,
+    onRefresh, onUploadFiles,
     openDocument, openSharing, pushToast, t,
-    queryClient, reindex, removeShare, renderMoveTo, space, targetPages,
+    queryClient, reindex, removeShare, renderMoveTo, space, targetPages, lookupPage, unarchive,
   ])
 
   const items = useMemo(() => (menuTarget

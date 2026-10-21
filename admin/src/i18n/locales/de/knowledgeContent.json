@@ -219,5 +219,11 @@
     "titleUnnamed": "Alle im Projekt diese Version lesen lassen?"
   },
   "spaceNameRequired": "Ein Bereich braucht einen Namen. Bis dahin behält er den bisherigen.",
-  "folderNameRequired": "Ein Ordner braucht einen Namen. Bis dahin behält er den bisherigen."
+  "folderNameRequired": "Ein Ordner braucht einen Namen. Bis dahin behält er den bisherigen.",
+  "viewArchiveContents": "Archivinhalt anzeigen",
+  "archiveStillCompressed": "Diese Datei ist noch archiviert. Beim Entpacken wird daneben ein Ordner erstellt.",
+  "unarchive": "Entpacken",
+  "unarchiving": "Wird entpackt…",
+  "unarchiveDone": "Nach „{{title}}“ entpackt",
+  "unarchiveFailed": "Die Datei konnte nicht entpackt werden."
 }
