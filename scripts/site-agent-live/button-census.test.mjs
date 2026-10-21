@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { ACTION_ROLES, buttonCensusRequestDiagnostic, classifyButtonCensusRequest, compareAdvertisedActions,
   isActionElement, isButtonCensusRouteAllowed, readRouteTemplates, resolveButtonCensusApiOrigin,
-  routeSkipReason, routeTemplateForPath } from './button-census.mjs'
+  routeSkipReason, routeTemplateForPath, collectVisibleActionInventory } from './button-census.mjs'
 
 const templates = ['/admin', '/admin/teams/:teamId', '/knowledge-base/spaces/:spaceId/items/*', '/channels/:channelId']
 
@@ -40,7 +40,31 @@ test('button census includes native buttons with changed roles and custom action
   }
   for (const role of ['button', 'link', 'tab', 'menuitem']) assert.equal(isActionElement('div', role), true)
   assert.equal(isActionElement('a', 'generic', true), true)
+  assert.equal(isActionElement('input', 'checkbox'), true)
   assert.equal(isActionElement('div', 'generic'), false)
+})
+
+test('browser inventory uses the page observer visible-text naming boundaries', async () => {
+  const { chromium } = await import('playwright-core')
+  const browser = await chromium.launch({ headless: true, channel: 'chrome' })
+  try {
+    const page = await browser.newPage()
+    await page.setContent(`<!doctype html><style>.gone{display:none}</style>
+      <button><span>  Save </span><span> row </span><span class="gone">hidden</span></button>
+      <button aria-label="Dismiss" title="different"><svg aria-hidden="true"></svg></button>
+      <span id="label"><span>Open</span><span> item</span><span hidden>hidden</span></span>
+      <button aria-labelledby="label"></button>
+      <input id="check" type="checkbox"><label for="check"><span>Enabled</span></label>
+      <input id="radio" type="radio"><label for="radio">Selected</label>
+      <button title="tooltip only"><svg aria-hidden="true"></svg></button>
+      <div role="button">Manual action</div><a href="/profile">Profile link</a>`)
+    const inventory = await collectVisibleActionInventory(page)
+    assert.deepEqual(inventory.controls.map(({ role, name }) => [role, name]), [
+      ['button', 'Save row'], ['button', 'Dismiss'], ['button', 'Open item'], ['checkbox', 'Enabled'],
+      ['radio', 'Selected'], ['button', ''], ['button', 'Manual action'], ['link', 'Profile link'],
+    ])
+    assert.equal(inventory.unnamed, 1)
+  } finally { await browser.close() }
 })
 
 test('the live request guard allows reads and narrow session/page owners while blocking business writes', () => {
@@ -71,6 +95,8 @@ test('the live request guard allows reads and narrow session/page owners while b
   }
   assert.equal(buttonCensusRequestDiagnostic('POST', `/api/site-agent/embed/${id}/page`, apiOrigin, adminOrigin, apiOrigin),
     'api:POST:site_agent')
+  assert.equal(buttonCensusRequestDiagnostic('POST', `/api/admin/records/${id}/refresh`, apiOrigin, adminOrigin, apiOrigin),
+    'api:POST:api_admin')
   assert.equal(buttonCensusRequestDiagnostic('POST', `/api/${id}/secret`, 'https://third-party.example', adminOrigin, apiOrigin),
     'third_party:POST:api_other')
 })

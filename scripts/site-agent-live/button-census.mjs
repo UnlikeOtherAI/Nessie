@@ -70,6 +70,11 @@ export const classifyButtonCensusRequest = (method, pathname, installationPublic
 export const buttonCensusRequestDiagnostic = (method, pathname, requestOrigin, adminOrigin, apiOrigin) => {
   const originClass = requestOrigin === apiOrigin ? 'api' : requestOrigin === adminOrigin ? 'admin'
     : requestOrigin ? 'third_party' : 'unknown'
+  const knownApiFamilies = new Set(['admin', 'agents', 'apps', 'auth', 'billing', 'channels', 'comms', 'computers',
+    'documents', 'email-addresses', 'integrations', 'knowledge-base', 'mail', 'models', 'notifications', 'organisation',
+    'people', 'phone-numbers', 'presence', 'projects', 'push-surfaces', 'search', 'sessions', 'site-agent',
+    'site-agents', 'teams', 'telemetry', 'tools', 'usage', 'users'])
+  const root = pathname.startsWith('/api/') ? pathname.split('/')[2] : ''
   const family = pathname === '/api/auth/refresh' ? 'auth_refresh'
     : pathname === '/api/auth/debug-login/redeem' ? 'auth_redeem'
       : pathname === '/api/presence/heartbeat' ? 'presence'
@@ -77,7 +82,8 @@ export const buttonCensusRequestDiagnostic = (method, pathname, requestOrigin, a
           : pathname.startsWith('/api/site-agent/') ? 'site_agent'
           : pathname.startsWith('/api/auth/') ? 'auth_other'
               : ['/api/presence/', '/api/push-surfaces/', '/api/site-agent/'].some((prefix) => pathname.startsWith(prefix))
-                ? `api_${pathname.split('/')[2]}` : pathname.startsWith('/api/') ? 'api_other' : 'non_api'
+                ? `api_${root}` : pathname.startsWith('/api/') && knownApiFamilies.has(root) ? `api_${root}`
+                  : pathname.startsWith('/api/') ? 'api_other' : 'non_api'
   return `${originClass}:${method}:${family}`
 }
 
@@ -124,23 +130,41 @@ export const collectVisibleActionInventory = (page) => page.evaluate((actionRole
   const roleOf = (element) => element.getAttribute('role')
     || (element instanceof HTMLAnchorElement ? 'link'
       : element instanceof HTMLButtonElement || ['BUTTON', 'SUMMARY'].includes(element.tagName)
-        || (element instanceof HTMLInputElement && ['button', 'submit', 'reset'].includes(element.type)) ? 'button' : '')
-  const text = (element) => (element.innerText ?? element.textContent ?? '').replace(/\s+/g, ' ').trim()
-  const nameOf = (element) => {
-    const labelledBy = (element.getAttribute('aria-labelledby') ?? '').split(/\s+/).filter(Boolean)
-      .map((id) => document.getElementById(id)).filter((label) => label && visible(label)).map(text).join(' ')
-    if (element.getAttribute('aria-label')) return element.getAttribute('aria-label').trim()
-    if (labelledBy) return labelledBy.trim()
-    if (element instanceof HTMLInputElement && ['button', 'submit', 'reset'].includes(element.type)) return element.value.trim()
-    return text(element) || element.getAttribute('title')?.trim() || ''
+        || (element instanceof HTMLInputElement && ['button', 'submit', 'reset'].includes(element.type)) ? 'button'
+        : element instanceof HTMLInputElement && ['checkbox', 'radio'].includes(element.type) ? element.type : '')
+  const visibleLabelText = (element) => {
+    const walker = document.createTreeWalker(element, NodeFilter.SHOW_TEXT)
+    const parts = []
+    let node
+    while ((node = walker.nextNode()) && parts.length < 100) {
+      const parent = node.parentElement
+      if (parent && !parent.closest('script, style, template, input, textarea, select, option, [contenteditable]')
+        && visible(parent)) parts.push(node.textContent ?? '')
+    }
+    return parts.join(' ')
   }
-  const selector = 'button, a[href], input[type="button"], input[type="submit"], input[type="reset"], summary,'
+  const normalizedName = (value) => value.replace(/\s+/g, ' ').trim().slice(0, 160)
+  const nameOf = (element) => {
+    const labelled = element.getAttribute('aria-label')
+    if (labelled) return normalizedName(labelled)
+    const references = (element.getAttribute('aria-labelledby') ?? '').split(/\s+/).filter(Boolean)
+      .map((id) => document.getElementById(id)).filter((label) => label && visible(label))
+    if (references.length) return normalizedName(references.map(visibleLabelText).join(' '))
+    if (element instanceof HTMLInputElement || element instanceof HTMLTextAreaElement || element instanceof HTMLSelectElement) {
+      const labels = [...(element.labels ?? [])].filter(visible).map(visibleLabelText).join(' ')
+      if (labels) return normalizedName(labels)
+    }
+    if (element.isContentEditable || element instanceof HTMLInputElement || element instanceof HTMLTextAreaElement) return ''
+    return normalizedName(visibleLabelText(element))
+  }
+  const selector = 'button, a[href], input[type="button"], input[type="submit"], input[type="reset"],'
+    + ' input[type="checkbox"], input[type="radio"], summary,'
     + ' [role="button"], [role="link"], [role="tab"], [role="menuitem"], [role="menuitemcheckbox"],'
     + ' [role="menuitemradio"], [role="checkbox"], [role="radio"], [role="switch"], [role="option"]'
   const candidates = [...root.querySelectorAll(selector)].filter((element) => visible(element)
     && (element instanceof HTMLButtonElement || actionRoleSet.has(roleOf(element))
       || (element instanceof HTMLAnchorElement && element.hasAttribute('href'))
-      || element instanceof HTMLInputElement && ['button', 'submit', 'reset'].includes(element.type)
+      || element instanceof HTMLInputElement && ['button', 'submit', 'reset', 'checkbox', 'radio'].includes(element.type)
       || element.tagName === 'SUMMARY'))
   const enabled = (element) => !(element.matches(':disabled') || element.getAttribute('aria-disabled') === 'true')
   const controls = candidates.filter(enabled).map((element) => ({ role: roleOf(element), name: nameOf(element), operations: ['click'],

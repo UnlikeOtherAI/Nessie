@@ -31,6 +31,15 @@ const discoveredHrefs = new Set()
 let routeLimitReached = false
 const fail = (code) => { throw Object.assign(new Error(code), { code }) }
 const pause = (ms) => new Promise((done) => setTimeout(done, ms))
+const safeErrorNames = new Set(['AbortError', 'Error', 'RangeError', 'ReferenceError', 'SyntaxError', 'TimeoutError', 'TypeError', 'URIError'])
+const errorName = (error) => safeErrorNames.has(error?.name) ? error.name : 'OtherError'
+const safeToolErrors = new Set(['busy', 'cancelled', 'covered', 'dispatch_threw', 'frame_hidden', 'help_unavailable',
+  'invalid_arguments', 'invalid_tool', 'native_execution_failed', 'native_result_invalid', 'page_changed', 'page_unavailable',
+  'result_too_large', 'stale_capability', 'stale_page', 'stale_target', 'target_changed_during_gesture',
+  'unsupported_field', 'unsupported_option', 'value_reverted'])
+const toolErrorCategory = (result) => safeToolErrors.has(result?.error) ? result.error : 'other'
+const recordFailure = (template, code, failureStage, error) => state.failures.push({ routeTemplate: template, code,
+  stage: failureStage, ...(error ? { errorName: errorName(error) } : {}) })
 const escape = (value) => value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
 const translated = (namespace, key, values = {}) => new RegExp(`^(?:${languages.map((language) => {
   let text = key.split('.').reduce((current, part) => current?.[part], copies.get(`${language}:${namespace}`))
@@ -61,18 +70,29 @@ const verifyTeam = async () => {
 
 const nativeCall = async (name, args = {}) => {
   if (!toolNames.has(name)) fail('UNAPPROVED_WEBMCP_TOOL')
-  const result = await page.evaluate(async ({ name, args }) => {
-    const context = document.modelContext
-    if (!context?.getTools || !context?.executeTool) return { status: 'unsupported', error: 'native_unavailable' }
-    const registered = await context.getTools()
-    const tool = registered.find((item) => item.name === `nessie_site_agent.${name}`)
-    if (!tool) return { status: 'unsupported', error: 'native_tool_missing' }
-    const raw = await context.executeTool(tool, args, { signal: new AbortController().signal })
-    try { return typeof raw === 'string' ? JSON.parse(raw) : raw }
-    catch { return { status: 'failed', error: 'native_result_invalid' } }
-  }, { name, args })
+  let result
+  try {
+    result = await page.evaluate(async ({ name, args }) => {
+      const context = document.modelContext
+      if (!context?.getTools || !context?.executeTool) return { status: 'unsupported', error: 'native_unavailable' }
+      const registered = await context.getTools()
+      const tool = registered.find((item) => item.name === `nessie_site_agent.${name}`)
+      if (!tool) return { status: 'unsupported', error: 'native_tool_missing' }
+      const raw = await context.executeTool(tool, args, { signal: new AbortController().signal })
+      try { return typeof raw === 'string' ? JSON.parse(raw) : raw }
+      catch { return { status: 'failed', error: 'native_result_invalid' } }
+    }, { name, args })
+  } catch (error) {
+    throw Object.assign(new Error('NATIVE_TOOL_EXECUTION_FAILED'), { code: 'NATIVE_TOOL_EXECUTION_FAILED',
+      name: errorName(error) })
+  }
   if (result?.status === 'unsupported') fail(result.error === 'native_unavailable'
     ? 'NATIVE_WEBMCP_UNAVAILABLE' : 'NATIVE_PAGE_TOOL_MISSING')
+  if (result?.status !== 'observed' && result?.status !== 'dispatched') {
+    const key = `${name}:${typeof result?.status === 'string' ? result.status : 'invalid'}:${toolErrorCategory(result)}`
+    state.nativeToolFailures ??= {}
+    state.nativeToolFailures[key] = (state.nativeToolFailures[key] || 0) + 1
+  }
   return result
 }
 
@@ -125,7 +145,7 @@ const checkViewport = async (template) => {
   receipt.matchedActions += check.matched
   if (check.status !== 'passed') {
     receipt.status = check.status
-    state.failures.push({ routeTemplate: template, code: check.code })
+    recordFailure(template, check.code, 'page_inspection')
   }
   routeReceipts.set(routeKey, receipt)
   return { inventory, snapshot, check }
@@ -139,22 +159,28 @@ const inspectMenus = async (template) => {
       && candidate.name && !seen.has(candidate.name))
     if (!trigger) return
     seen.add(trigger.name)
-    const control = snapshot.value.controls.find((item) => item.role === trigger.role && item.name === trigger.name
+    const observedControls = snapshot?.status === 'observed' && Array.isArray(snapshot.value?.controls)
+      ? snapshot.value.controls : null
+    if (!observedControls) {
+      recordFailure(template, 'MENU_INSPECT_UNAVAILABLE', 'menu_inspection')
+      return
+    }
+    const control = observedControls.find((item) => item.role === trigger.role && item.name === trigger.name
       && item.disabled !== true && item.operations?.includes('click'))
     if (!control) {
-      state.failures.push({ routeTemplate: template, code: 'MENU_TRIGGER_NOT_ADVERTISED' })
+      recordFailure(template, 'MENU_TRIGGER_NOT_ADVERTISED', 'menu_inspection')
       return
     }
     const opened = await nativeCall('page_click', { ref: control.ref })
     if (opened.status !== 'dispatched') {
-      state.failures.push({ routeTemplate: template, code: 'MENU_OPEN_FAILED' })
+      recordFailure(template, 'MENU_OPEN_FAILED', 'menu_inspection')
       return
     }
     await page.waitForTimeout(80)
     const menu = await checkViewport(template)
     const receipt = routeReceipts.get(new URL(page.url()).pathname)
     if (receipt) receipt.menusOpened++
-    if (!menu.inventory.rootRole.includes('menu')) state.failures.push({ routeTemplate: template, code: 'MENU_NOT_FOREGROUND' })
+    if (!menu.inventory.rootRole.includes('menu')) recordFailure(template, 'MENU_NOT_FOREGROUND', 'menu_inspection')
     await page.keyboard.press('Escape')
     await page.waitForTimeout(50)
   }
@@ -168,7 +194,7 @@ const scrollPage = async (template) => {
     if (current === previous || !inventory.scrollables.some(({ top, max }) => max - top > 2)) return
     previous = current
     const native = await nativeCall('page_scroll', { direction: 'down', amount: 1400 })
-    if (native.status !== 'dispatched') state.failures.push({ routeTemplate: template, code: 'PAGE_SCROLL_FAILED' })
+    if (native.status !== 'dispatched') recordFailure(template, 'PAGE_SCROLL_FAILED', 'scrolling')
     await page.waitForTimeout(35)
     let after = await collectVisibleActionInventory(page)
     if (JSON.stringify(after.scrollables.map(({ top, max }) => [top, max])) === current) {
@@ -285,9 +311,12 @@ try {
   let index = 0
   while (index < queue.length && index < 250) {
     const { path, template } = queue[index++]
+    let routeStage = 'navigation'
     try {
       await page.goto(`${origin}${path}`, { waitUntil: 'domcontentloaded', timeout: 60_000 })
+      routeStage = 'team_verification'
       await verifyTeam()
+      routeStage = 'native_tool_initialization'
       await waitForNativeTools()
       const currentTemplate = routeTemplateForPath(new URL(page.url()).pathname, templates)
       if (!isButtonCensusRouteAllowed(currentTemplate)) {
@@ -296,9 +325,13 @@ try {
       }
       // `/admin` and `/settings` are declared entry routes that can redirect to their list/detail home.
       const renderedTemplate = currentTemplate
+      routeStage = 'page_inspection'
       await checkViewport(renderedTemplate)
+      routeStage = 'menu_inspection'
       await inspectMenus(renderedTemplate)
+      routeStage = 'scrolling'
       await scrollPage(renderedTemplate)
+      routeStage = 'link_discovery'
       for (const href of discoveredHrefs) {
         try {
           const url = new URL(href)
@@ -308,8 +341,9 @@ try {
       }
     } catch (error) {
       const code = typeof error?.code === 'string' && /^[A-Z_]{1,80}$/.test(error.code) ? error.code : 'ROUTE_CENSUS_FAILED'
-      state.failures.push({ routeTemplate: template, code })
-      routeReceipts.set(path, { template, scans: 0, expectedActions: 0, matchedActions: 0, menusOpened: 0, status: 'partial' })
+      recordFailure(template, code, routeStage, error)
+      routeReceipts.set(path, { template, scans: 0, expectedActions: 0, matchedActions: 0, menusOpened: 0,
+        status: 'partial', failureStage: routeStage, failureName: errorName(error) })
     }
     await checkpoint()
   }
