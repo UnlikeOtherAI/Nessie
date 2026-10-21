@@ -186,7 +186,7 @@
   "releaseNumber": "Uvolnit číslo",
   "changeTeam": "Změnit přiřazený tým",
   "releaseConfirm": "Uvolnit vzorové číslo? Jeho přiřazení bude odstraněno. Ve skutečném účtu se číslo nemusí podařit získat zpět.",
-  "changeTeamConfirm": "Změna týmu odstraní odpovědného agenta a pozastaví automatické odpovědi. Stávající konverzace zůstanou soukromé pro původní tým.",
+  "changeTeamConfirm": "Změna týmu odebere agenty pro zprávy i hovory. Dosavadní konverzace zůstanou původnímu týmu.",
   "serviceScope": "Nastavení služby Messaging Service platí pro všechna její čísla: {{numbers}}.",
   "smartEncoding": "Chytré kódování",
   "smartEncodingExplanation": "Nahrazuje vybrané znaky Unicode znaky kompatibilními s GSM. Nepřevádí všechen text Unicode.",
@@ -202,10 +202,10 @@
     "optOut": "Odhlášení zpráv",
     "optOutDetail": "Twilio vynucuje podporované odhlašovací zprávy. Klíčová slova a jazykové výjimky Advanced Opt-Out se nastavují v Twilio Console pro službu Messaging Service.",
     "voice": "Hlas, tísňová volání a identita volajícího",
-    "voiceDetail": "Samostatné funkce Twilia. Toto nastavení SMS je nezapíná."
+    "voiceDetail": "Čísla podporující hovory mohou přijímat hovory po výběru cíle. Tísňové volání a identifikace volajícího se nastavují zvlášť u Twilia."
   },
   "providerSettingsGuide": "Nastavení služby Twilio Messaging Service",
-  "releasedExplanation": "Číslo bylo uvolněno. Nemůže odesílat ani přijímat zprávy.",
+  "releasedExplanation": "Toto číslo bylo uvolněno. Nelze na něj volat ani z něj odesílat či přijímat zprávy.",
   "destination": "Cílová země",
   "destinationExplanation": "Povolte cílové země pro toto číslo v Nessie. Země musí být povolena i poskytovatelem telefonních čísel a splňovat pravidla odesílatele a registrace.",
   "providerStatus": "Stav v Twiliu",

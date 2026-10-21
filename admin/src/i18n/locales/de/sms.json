@@ -185,7 +185,7 @@
   "releaseNumber": "Nummer freigeben",
   "changeTeam": "Zugewiesenes Team ändern",
   "releaseConfirm": "Diese Beispielnummer freigeben? Ihre Zuweisung wird entfernt. In einem echten Konto lässt sich die Nummer möglicherweise nicht zurückholen.",
-  "changeTeamConfirm": "Ein Teamwechsel entfernt den zuständigen Agenten und pausiert automatische Antworten. Bisherige Gespräche bleiben für das ursprüngliche Team privat.",
+  "changeTeamConfirm": "Beim Teamwechsel werden die Agenten für Nachrichten und Anrufe entfernt. Bestehende Unterhaltungen bleiben beim bisherigen Team.",
   "serviceScope": "Die Einstellungen des Messaging Service gelten für alle zugehörigen Nummern: {{numbers}}.",
   "smartEncoding": "Smart Encoding",
   "smartEncodingExplanation": "Ersetzt bestimmte Unicode-Satzzeichen durch GSM-kompatible Zeichen. Nicht alle Unicode-Zeichen werden umgewandelt.",
@@ -201,10 +201,10 @@
     "optOut": "Abmeldungen",
     "optOutDetail": "Twilio setzt unterstützte Abmeldenachrichten durch. Schlüsselwörter und Sprachregeln für Advanced Opt-Out werden im Twilio Console für den Messaging Service verwaltet.",
     "voice": "Sprache, Notrufe und Anruferidentität",
-    "voiceDetail": "Separate Twilio-Funktionen. Diese SMS-Einrichtung aktiviert sie nicht."
+    "voiceDetail": "Sprachfähige Nummern können Anrufe annehmen, sobald ein Anrufziel gewählt ist. Notrufe und Anruferkennung sind separate Twilio-Einstellungen."
   },
   "providerSettingsGuide": "Einstellungen des Twilio Messaging Service",
-  "releasedExplanation": "Diese Nummer wurde freigegeben. Sie kann keine Nachrichten senden oder empfangen.",
+  "releasedExplanation": "Diese Nummer wurde freigegeben. Sie kann keine Anrufe oder Nachrichten mehr empfangen und keine Nachrichten senden.",
   "destination": "Zielland",
   "destinationExplanation": "Erlauben Sie in Nessie die Zielländer für diese Nummer. Ein Land muss außerdem vom Telefonnummern-Anbieter zugelassen sein und dessen Absender- und Registrierungsregeln erfüllen.",
   "providerStatus": "Twilio-Status",
