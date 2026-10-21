@@ -97,9 +97,11 @@ const newPage = async (browser, fixture, { height, name, width }) => {
     window.WebSocket = QuietWebSocket
   })
   await context.route('**/api/**', (route, request) => fixture.respond(route, request))
-  await context.route('https://tracker.example/**', (route) => route.fulfill({
-    body: 'fixture-image', contentType: 'image/png', status: 200,
-  }))
+  const trackerRequests = []
+  await context.route('https://tracker.example/**', (route) => {
+    trackerRequests.push(route.request().url())
+    return route.fulfill({ body: 'fixture-image', contentType: 'image/png', status: 200 })
+  })
   const page = await context.newPage()
   page.setDefaultTimeout(20_000)
   // Keep selector failures fast; a navigation gets longer. The dev server's
@@ -110,7 +112,7 @@ const newPage = async (browser, fixture, { height, name, width }) => {
   page.on('console', (message) => {
     if (message.type() === 'error') errors.push(`console: ${message.text()} (${message.location().url})`)
   })
-  return { close: () => context.close(), errors, page }
+  return { close: () => context.close(), errors, page, trackerRequests }
 }
 
 const expectNoErrors = (errors, fixture) => {
@@ -143,7 +145,7 @@ const fillCompose = async (page, subject) => {
 
 const desktopMail = async ({ browser, fixture }) => {
   const target = await newPage(browser, fixture, { height: 800, name: 'desktop', width: 1280 })
-  const { page } = target
+  const { page, trackerRequests } = target
   try {
     await page.goto(`${adminUrl}/mail`)
     await page.getByRole('heading', { name: 'Mailboxes' }).waitFor({ timeout: 60_000 })
@@ -231,9 +233,21 @@ const desktopMail = async ({ browser, fixture }) => {
     assert(readBefore === 1, `the earlier phone open must have marked thread 1 read exactly once: ${readBefore}`)
     await page.locator('#mailbox-thread-thread-1').click()
     await page.getByText('Remote images are blocked so the sender cannot tell you opened this.').waitFor()
-    assert(await page.locator('.email-body img').getAttribute('data-blocked-src') === 'https://tracker.example/pixel.png', 'remote image was not held behind the sanitizer affordance')
+    const emailBody = page.frameLocator('.email-html-frame').locator('#nessie-email-content')
+    assert(await emailBody.locator('img').getAttribute('data-blocked-src') === 'https://tracker.example/pixel.png',
+      'remote image was not held behind the sanitizer affordance')
+    assert(trackerRequests.length === 0, 'opening the email fetched remote tracking content without consent')
     await page.getByRole('button', { name: 'Load images' }).click()
-    assert(await page.locator('.email-body img').getAttribute('src') === 'https://tracker.example/pixel.png', 'remote image did not reveal after explicit consent')
+    await page.waitForFunction(() => {
+      const image = document.querySelector('.email-html-frame')?.contentDocument
+        ?.querySelector('#nessie-email-content img')
+      return image?.getAttribute('src') === 'https://tracker.example/pixel.png'
+        && image.complete && image.naturalWidth > 0
+    })
+    assert(await emailBody.locator('img').getAttribute('src') === 'https://tracker.example/pixel.png',
+      'remote image did not reveal after explicit consent')
+    assert(trackerRequests.length === 1 && trackerRequests[0] === 'https://tracker.example/pixel.png',
+      `explicit consent should fetch only the displayed remote image: ${JSON.stringify(trackerRequests)}`)
     const readCalls = fixture.calls.filter((call) => call.method === 'POST' && call.pathname.endsWith('/threads/thread-1/read'))
     assert(readCalls.length === readBefore, `reopening already-read mail must not mark it read again: ${JSON.stringify(readCalls)}`)
     assert(JSON.parse(readCalls[0].postData).messageIds.join(',') === 'message-1',
