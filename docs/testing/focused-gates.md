@@ -8,6 +8,17 @@ before verifying; the general rules (Turbo only, `DATABASE_URL` exported, UI
 suites never in CI, Playwright headless) are in
 [the testing standard](../standards/testing.md) and `AGENTS.md`.
 
+## Native build and release scope
+
+Run `node --test scripts/native-build-inputs.test.mjs scripts/ci-scope.test.mjs
+scripts/ci-scope-integration.test.mjs scripts/release-components.test.mjs` for
+native CI or automatic-release input changes. These are Node/Git regression
+checks; they do not compile native apps or need a database. They cover unrelated
+lockfile edits/removals, native workspace and transitive dependencies, build
+configuration, API/admin task diffs and edge publication. The main-CLI fixture
+uses a POSIX shell and also runs on a POSIX host. See
+[verification scope](../standards/testing.md#verification-scope).
+
 ## Site agent pilot
 
 The versioned capability index and semantic editor/canvas owners are catalogued
