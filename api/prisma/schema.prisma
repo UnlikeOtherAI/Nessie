@@ -15116,6 +15116,8 @@ model PhoneCallTransfer {
   call PhoneCall @relation(fields: [callId], references: [id], onDelete: Restrict)
   @@index([billingState, updatedAt])
   @@map("phone_call_transfers")
+}
+
 /// The organisation's one company email signature: Markdown with `{KEY}` merge
 /// fields, rendered at send time (docs/standards/email-signatures.md).
 model EmailSignatureTemplate {
