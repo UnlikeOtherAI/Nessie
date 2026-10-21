@@ -1,5 +1,6 @@
 import type { WebSocket } from '@fastify/websocket'
 import type { PhoneAudioConversation } from './twilio-media-socket.js'
+import { AssistantTelephoneText } from './phone-call-transcript.js'
 import { createTelephoneAudioTurns } from './telephone-audio-turns.js'
 
 const object = (value: unknown): value is Record<string, unknown> =>
@@ -21,7 +22,7 @@ export const createLedgerTelephoneBridge = (input: {
   socket: WebSocket; session: TelephoneSession
   sendAudio: (audio: Buffer) => void; clearAudio: () => void; markAudio: (name: string) => void
   executeTool: (name: string, args: unknown, callId: string) => Promise<string>
-  onAssistantText?: (text: string) => Promise<void>
+  onAssistantText?: (text: AssistantTelephoneText) => Promise<void>
   onClosed: (receipt: 'recorded' | 'held') => Promise<void>
 }): Promise<PhoneAudioConversation> => new Promise((resolve, reject) => {
   const { socket, session } = input
@@ -161,10 +162,9 @@ export const createLedgerTelephoneBridge = (input: {
         toolIds.add(event.call_id)
         pendingTool.push({ name: event.name, callId: event.call_id, args: JSON.parse(event.arguments) as unknown })
       } else if (event.type === 'response.output_audio_transcript.done') {
-        if (typeof event.transcript !== 'string' || event.transcript.length > 60_000) {
-          throw new Error('Invalid assistant transcript')
-        }
-        await input.onAssistantText?.(event.transcript)
+        const text = AssistantTelephoneText.parse({ itemId: event.item_id,
+          contentIndex: event.content_index, text: event.transcript })
+        await input.onAssistantText?.(text)
       } else if (event.type === 'ledger.session.finished') {
         if (event.receipt !== 'recorded' && event.receipt !== 'held') throw new Error('Invalid final receipt')
         await finish(event.receipt)

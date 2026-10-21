@@ -1,4 +1,5 @@
 import WebSocket from 'ws'
+import { recordPhoneAssistantText } from './phone-call-transcript.js'
 import type { PrismaClient } from '@prisma/client'
 import type { LedgerIdentityService } from '@nessie/runtime'
 import { twilioControlVoiceCall, twilioLimitVoiceCall, type CommsSmsRuntime } from '@nessie/team-admin'
@@ -73,9 +74,13 @@ export const openPaidPhoneAudio = (input: {
     sendAudio, clearAudio, markAudio,
     executeTool: (name, args, providerCallId) => executeTelephoneTool({ prisma, identity, call,
       context, name, args, toolCallId: providerCallId }),
+    onAssistantText: text => recordPhoneAssistantText(prisma, call.id, text),
     onClosed: async () => {
       ended = true
       clearInterval(authorityTimer)
+      const transfer = await prisma.phoneCallTransfer.findUnique({ where: { callId: call.id } })
+      // A claimed redirect owns this parent leg; closing model audio must not hang up its human leg.
+      if (transfer && ['redirecting', 'dialing', 'uncertain', 'completed'].includes(transfer.state)) return
       const endedCall = await twilioControlVoiceCall(sms.provider, { sid: call.providerCallSid!, action: 'end',
         publicOrigin: new URL(sms.publicInboundUrl).origin }).catch(() => null)
       if (endedCall?.status === 'completed') await prisma.phoneCall.updateMany({ where: {

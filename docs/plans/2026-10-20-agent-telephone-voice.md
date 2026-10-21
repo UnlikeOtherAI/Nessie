@@ -747,3 +747,12 @@ has no generated declarations. The full API Turbo gate stops at that same
 worker build prerequisite; the 46-test result above is the direct package run,
 not a green Turbo gate. These checks do not establish real Twilio cutoff,
 UOA reservation concurrency, paid Ledger egress or invoice reconciliation.
+
+### Human transfer and generated text history
+
+The [lifecycle implementation](../testing/telephone-lifecycle.md) adds separately
+reserved domestic human transfer within the original call deadline and durable
+provider-authored assistant text. History is participant-scoped, including for
+team managers. Caller ASR and human-leg recording remain absent; generated text
+is not presented as a complete transcript or verified playback. The Calls UI
+must expose the new history and transfer routes before this capability is done.
