@@ -15116,6 +15116,9 @@ model EmailSignatureImage {
   id             String   @id @default(uuid()) @db.Uuid
   organizationId String   @map("organization_id") @db.Uuid
   attachmentId   String   @map("attachment_id") @db.Uuid
+  /// The store key of this picture's public copy (`public/email-signature/<org>/<attachment>.<ext>`),
+  /// set when the template was saved with `storage.publicAssetUrl` configured; null keeps the API mirror.
+  publicKey      String?  @map("public_key")
   createdAt      DateTime @default(now()) @map("created_at")
 
   organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)

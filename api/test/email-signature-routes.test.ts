@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import { mkdtemp, rm } from 'node:fs/promises'
+import { mkdtemp, readFile, rm, stat } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { Readable } from 'node:stream'
@@ -9,6 +9,8 @@ import { createFileService, getStorage } from '@nessie/runtime'
 import { MailboxSignatureSettingsSchema, SignatureOverviewSchema } from '@nessie/schemas'
 
 import { registerEmailSignatureRoutes } from '../src/routes/email-signature.js'
+import { registerUploadRoutes } from '../src/routes/uploads.js'
+import type { RouteDeps } from '../src/routes/types.js'
 import { createAccountsHarness } from './accounts-harness.js'
 
 /*
@@ -27,7 +29,7 @@ databaseTest('signature template, fields, values and published pictures', async 
   const fileService = createFileService({ prisma, maxUploadBytes: 1024 * 1024,
     storage: getStorage({ provider: 'filesystem', localPath: directory }) })
   const h = await createAccountsHarness(prisma, (app, deps) =>
-    registerEmailSignatureRoutes(app, { ...deps, fileService }))
+    registerEmailSignatureRoutes(app, { ...deps, fileService, config: { storage: {} } as RouteDeps['config'] }))
   const foreign = await prisma.organization.create({ data: { name: `signature-foreign-${Date.now()}` } })
   t.after(async () => {
     await prisma.organization.delete({ where: { id: foreign.id } }).catch(() => undefined)
@@ -135,3 +137,59 @@ databaseTest('account signature settings: readers read, managers write, validate
   assert.equal(await prisma.auditLog.count({ where: { organizationId: h.ids.organizationId,
     action: 'mail.signature.settings.updated' } }), 3)
 })
+
+databaseTest('with a public asset URL, saving copies every picture to the store first and removes dropped ones after',
+  async (t) => {
+    const prisma = new PrismaClient()
+    const directory = await mkdtemp(join(tmpdir(), 'nessie-signature-public-'))
+    const real = createFileService({ prisma, maxUploadBytes: 1024 * 1024,
+      storage: getStorage({ provider: 'filesystem', localPath: directory }) })
+    // One switch to make the store refuse a copy, so the refused save is observable.
+    let refuse = false
+    const fileService = { ...real, publishPublicObject: (...args: Parameters<typeof real.publishPublicObject>) =>
+      refuse ? Promise.reject(new Error('store down')) : real.publishPublicObject(...args) }
+    const h = await createAccountsHarness(prisma, (app, deps) => {
+      const config = { storage: { publicAssetUrl: 'https://assets.nessie.test/nessie' } } as RouteDeps['config']
+      registerEmailSignatureRoutes(app, { ...deps, fileService, config })
+      registerUploadRoutes(app, { ...deps, fileService: real, config })
+    })
+    t.after(async () => {
+      await h.close(); await prisma.$disconnect(); await rm(directory, { recursive: true, force: true })
+    })
+    h.as('admin')
+    const organizationId = h.ids.organizationId
+    const store = async (filename: string) => (await real.store({ organizationId, uploaderId: h.ids.users.admin,
+      filename, mime: 'image/gif', body: Readable.from(Buffer.from(`GIF89a-${filename}`)),
+      attribution: { organizationId, actorId: 'test', actorType: 'service', systemComponent: 'test' } })).attachment
+    const [logo, banner] = [await store('logo.gif'), await store('banner.gif')]
+    const keyOf = (id: string) => `public/email-signature/${organizationId}/${id}.gif`
+    const save = (bodyMarkdown: string) => h.app.inject({ method: 'PUT', url: '/api/email-signature/template',
+      payload: { bodyMarkdown } })
+    const publicKeys = async () => (await prisma.emailSignatureImage.findMany({ where: { organizationId },
+      orderBy: { attachmentId: 'asc' } })).map((row) => [row.attachmentId, row.publicKey])
+
+    assert.equal((await save(`![L](/api/attachments/${logo.id}) ![B](/api/attachments/${banner.id})`)).statusCode, 200)
+    assert.deepEqual(await publicKeys(), [[logo.id, keyOf(logo.id)], [banner.id, keyOf(banner.id)]]
+      .sort((a, b) => a[0]!.localeCompare(b[0]!)))
+    assert.deepEqual(await readFile(join(directory, keyOf(banner.id))), Buffer.from('GIF89a-banner.gif'))
+    // A published picture is not a pending upload its uploader can discard.
+    assert.equal((await h.app.inject({ method: 'DELETE', url: `/api/attachments/${banner.id}` })).statusCode, 404)
+
+    // A copy that fails refuses the save: the template and its published set stay as they were.
+    refuse = true
+    const refused = await save(`![L](/api/attachments/${logo.id})`)
+    assert.equal(refused.statusCode, 502)
+    assert.equal(refused.json().error.code, 'SIGNATURE_IMAGE_PUBLISH_FAILED')
+    assert.equal(await prisma.emailSignatureImage.count({ where: { organizationId } }), 2)
+    await stat(join(directory, keyOf(banner.id)))
+
+    // Dropping the banner removes its public copy after the save, and its usage with it.
+    refuse = false
+    assert.equal((await save(`![L](/api/attachments/${logo.id})`)).statusCode, 200)
+    assert.deepEqual(await publicKeys(), [[logo.id, keyOf(logo.id)]])
+    await assert.rejects(stat(join(directory, keyOf(banner.id))), { code: 'ENOENT' })
+    await stat(join(directory, keyOf(logo.id)))
+    const publicUsage = await prisma.storageUsageEvent.aggregate({ _sum: { deltaBytes: true },
+      where: { organizationId, operation: { in: ['store.public', 'delete.public'] } } })
+    assert.equal(publicUsage._sum.deltaBytes, BigInt('GIF89a-logo.gif'.length))
+  })
