@@ -57,3 +57,37 @@ docker compose -f infrastructure/compose/docker-compose.prod.yml \
 Self-hosted instances should point at `https://push.unlikeotherai.com` once
 their worker/API relay client wiring is enabled. This step only hosts the relay;
 it does not make the Nessie API or worker call it yet.
+
+## Static sites on the shared host
+
+A static site on `178.105.82.46` is a directory under `/srv/static` that the
+shared Caddy serves itself. There is no container, no nginx and no port: a
+per-site container costs memory for something `file_server` already does, on a
+box shared with roughly forty other apps.
+
+`/srv/static` is bind-mounted read-only into the `caddy` service
+(`/srv/infra/docker-compose.yml`), so adding a site is one directory plus one
+site block, applied with `caddy reload` — no restart and no new process:
+
+```caddyfile
+example.nessie.works {
+	tls force_automate {
+		key_type p256
+	}
+	encode zstd gzip
+	root * /srv/static/example
+	file_server
+}
+```
+
+`tls force_automate` is mandatory for a one-label `*.nessie.works` host, for
+the reason the Caddyfile's "Nessie tenant hosts" comment gives: the wildcard
+tenant block otherwise swallows the name and its handshake fails. It also
+means an explicit block **takes that label out of the organisation tenant
+namespace** — no organisation can then be reached at it — so pick a label no
+tenant will want, or accept that trade deliberately.
+
+`/srv/static/README.md` on the host carries the same instructions and the list
+of what is there. The per-site nginx containers that predate this convention
+(`presentations-web`, `qr-web`, `kelpie-web`, …) are left alone; move one here
+only on purpose.

@@ -77,3 +77,4 @@ __pycache__/
 # Built from the Markdown beside them (docs/sales/digiteq/build.mjs).
 docs/sales/digiteq/*.html
 docs/sales/digiteq/*.pdf
+docs/sales/digiteq/site/
