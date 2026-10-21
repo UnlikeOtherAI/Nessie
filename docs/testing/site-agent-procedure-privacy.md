@@ -32,6 +32,12 @@ The observation and submitted page must also agree on their capability
 fingerprint. An unavailable or incomplete index refuses publication. Approved
 guidance is recalled only for the same route and complete capability version;
 changed definitions require a fresh observation and reviewed publication.
+The observation digest binds both the page and the exact role-preserved messages
+and last tool result sent to that model request. Save carries an immutable copy
+of that context. Jev and the separate anonymizer receive it as private grounding,
+including semantic reader output and human-provided values absent from DOM text.
+It is never persisted. Non-JSON, overdeep or oversized context is refused before
+admission; complete review evidence is never shortened to obtain approval.
 
 Every procedure follows this sequence:
 

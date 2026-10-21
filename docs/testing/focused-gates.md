@@ -23,6 +23,12 @@ The protected-frame `test:e2e:site-agent-frame` also covers the actual workbook
 and current-page read/edit/format/selection boundaries under the production
 script CSP. These journeys never run in CI. Record exact source revisions and
 whether model/authentication/native-browser behavior was controlled.
+Run `test:e2e:site-agent-editors`, `test:e2e:site-agent-gestures`,
+`test:e2e:site-agent-newsletter`, `test:e2e:site-agent-readers` and
+`test:e2e:site-agent-message-actions` locally for their changed shared owners.
+The combined frame journey includes workbook, newsletter and message-action
+cases; standalone commands isolate failures without recompiling unrelated flows.
+The schema package's ordinary test covers publication-context protocol bounds.
 
 The manual live driver uses the actual LoginPage one-off grant, installation form,
 paid Help/Chat turns and explicit reviewed save. See [live verification](site-agent-live.md)
