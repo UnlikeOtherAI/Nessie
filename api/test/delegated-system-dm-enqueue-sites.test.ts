@@ -55,7 +55,7 @@ const ENQUEUE_RUN_EXECUTION_SITES: Record<string, 'stamps' | 'inherits' | 'unatt
   // the queue through it. Both are automation — the kickoff is a `system`
   // message and nobody is at the keyboard — so `interactive` is never set and
   // `resolveDelegatedRequesterUserId` refuses either way.
-  'worker/src/control/agent-run-start.ts': 'unattended',
+  'packages/team-admin/src/agent-run-start.ts': 'unattended',
   // Both reusable specialists and temporary workers start from the saved
   // authorizer context through delegationActor. An assignment may use a private
   // agent home, but it never manufactures a live turn for that home's owner.
