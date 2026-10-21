@@ -26,7 +26,14 @@ const installSiteAgentFixture = async (page) => {
   await page.addScriptTag({ type: 'module', url: '/e2e/site-agent-clients/bridge.ts' })
   await page.waitForFunction(() => window.__siteAgentClientsFixture)
 }
-const inspectSiteAgent = (page) => page.evaluate(() => window.__siteAgentClientsFixture.tools.inspect())
+const inspectSiteAgent = async (page) => {
+  const installed = await page.evaluate(() => Boolean(window.__siteAgentClientsFixture)).catch(() => false)
+  if (!installed) {
+    await page.addScriptTag({ type: 'module', url: '/e2e/site-agent-clients/bridge.ts' })
+    await page.waitForFunction(() => window.__siteAgentClientsFixture)
+  }
+  return page.evaluate(() => window.__siteAgentClientsFixture.tools.inspect())
+}
 const assertSiteAgentCoverage = async (page, label) => {
   const snapshot = await inspectSiteAgent(page)
   return assertAdvertisedCoverage(page, snapshot, label,
