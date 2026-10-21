@@ -7,10 +7,13 @@ import { phoneBillingGrant, phoneLedgerAttribution, telephoneLedgerHeaders,
   PhoneBillingOperation } from './phone-paid-admission.js'
 import { recordPhoneStreamEvidence, reconcilePhoneBilling } from './phone-billing-recovery.js'
 import { uoaTelephoneService } from './uoa-telephone-service.js'
+import { buildVoiceSystemInstruction } from '../voice-context.js'
+import { loadTelephoneCallerContext } from './telephone-caller-context.js'
+import { executeTelephoneTool, telephoneToolDeclarations } from './telephone-caller-tools.js'
 import type { OpenPhoneAudioConversation } from './twilio-media-socket.js'
 
-/** A caller-ID admission deliberately gets no private thread, memories or
- * privileged tools. Broader capabilities require a separate caller-policy port.
+/** The admitted member may read their own agent conversation. Public tools
+ * remain available to verified guests; no telephone caller receives a browser session.
  */
 export const openPaidPhoneAudio = (input: {
   prisma: PrismaClient; sms: CommsSmsRuntime; identity: LedgerIdentityService
@@ -18,10 +21,20 @@ export const openPaidPhoneAudio = (input: {
   const { prisma, sms, identity } = input
   if (!call.providerCallSid || call.modelProvider !== 'openai' || !call.modelId || !call.voiceId
     || call.billingState !== 'reserved') throw new Error('Telephone model admission missing')
-  const { grant } = await phoneBillingGrant(prisma, call)
+  const { grant, allocation } = await phoneBillingGrant(prisma, call)
   const agent = await prisma.agent.findFirst({ where: { id: call.agentId!, organizationId: call.organizationId,
-    deletedAt: null }, select: { name: true, systemPrompt: true, agentKind: true } })
+    deletedAt: null }, select: { name: true, systemPrompt: true, agentKind: true,
+      visibility: true, systemManaged: true, speakingStyle: true } })
   if (!agent) throw new Error('Telephone agent unavailable')
+  if (call.direction === 'inbound') {
+    const admission = await uoaTelephoneService().callAdmission({ organizationId: call.organizationId,
+      teamId: call.teamId, callId: call.id, number: call.fromNumber,
+      ownerSubject: allocation.personalOwnerSub })
+    if (admission.status !== 'admitted' || admission.subject !== call.callerSubject
+      || admission.tokenVersion !== call.callerTokenVersion) throw new Error('Telephone caller revoked')
+  }
+  const context = await loadTelephoneCallerContext(prisma, call)
+  const tools = telephoneToolDeclarations(context)
   const operation = await prisma.smsOperation.findUniqueOrThrow({ where: { organizationId_key: {
     organizationId: call.organizationId, key: call.id,
   } } })
@@ -44,17 +57,22 @@ export const openPaidPhoneAudio = (input: {
   let authorityTimer: ReturnType<typeof setInterval> | undefined
   const bridge = await createLedgerTelephoneBridge({ socket,
     session: { sessionId: call.id, callId: call.id, model: call.modelId, voice: call.voiceId,
-      instructions: [
-        `You are ${agent.name}, speaking with a person on a telephone. Introduce yourself briefly.`,
-        'Speak naturally in the caller\'s language. This is a registered caller-ID session with limited assurance.',
-        'You have no private conversation history, calendar, memories or action tools in this call.',
-        'Do not claim to have performed an action or accessed private information. Ask the person to use Nessie for those requests.',
-        // Private PA instructions may themselves disclose personal information to a guest.
-        agent.agentKind === 'shared' && call.callerAccessScope === 'team_member'
-          ? agent.systemPrompt ?? '' : '',
-      ].join('\n'), history: [], tools: [], maxOutputTokens: 1024, maxDurationSeconds, maxResponses: 32 },
+      instructions: context.viewerUserId && call.direction === 'inbound'
+        ? buildVoiceSystemInstruction({ agentName: agent.name, agentSystemPrompt: agent.systemPrompt,
+          agentKind: agent.agentKind, agentVisibility: agent.visibility,
+          agentSystemManaged: agent.systemManaged, agentSpeakingStyle: agent.speakingStyle,
+          toolNames: tools.map(tool => tool.name), userDisplayName: null,
+          conversationType: 'dm', conversationVisibility: 'private' })
+        : [
+          `You are ${agent.name}, speaking with a person on a telephone. Introduce yourself briefly.`,
+          'Speak naturally in the caller\'s language.',
+          'This call has public web search. You have no private history, calendar or action authority.',
+          'Do not claim to have performed an action or accessed private information.',
+        ].join('\n'), history: context.history, tools,
+      maxOutputTokens: 1024, maxDurationSeconds, maxResponses: 32 },
     sendAudio, clearAudio, markAudio,
-    executeTool: async () => { throw new Error('Telephone tool authority unavailable') },
+    executeTool: (name, args, providerCallId) => executeTelephoneTool({ prisma, identity, call,
+      context, name, args, toolCallId: providerCallId }),
     onClosed: async () => {
       ended = true
       clearInterval(authorityTimer)

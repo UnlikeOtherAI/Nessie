@@ -25,7 +25,7 @@ export const telephoneToolDeclarations = (context: TelephoneCallerContext) => [
  */
 export const executeTelephoneTool = async (input: {
   prisma: PrismaClient; identity: LedgerIdentityService; call: PhoneCall
-  context: TelephoneCallerContext; name: string; args: unknown
+  context: TelephoneCallerContext; name: string; args: unknown; toolCallId: string
 }): Promise<string> => {
   const { prisma, call, context } = input
   const current = await prisma.phoneCall.findUnique({ where: { id: call.id } })
@@ -47,7 +47,7 @@ export const executeTelephoneTool = async (input: {
     const parsed = Search.safeParse(input.args)
     if (!parsed.success) return JSON.stringify({ ok: false, error: 'Invalid search query.' })
     const output = await runWebSearch(parsed.data.query, { count: 4,
-      ledgerIdentity: input.identity, toolCallId: `telephone:${call.id}`,
+      ledgerIdentity: input.identity, toolCallId: `telephone:${call.id}:${input.toolCallId}`,
       attribution: phoneLedgerAttribution(current, grant.billing_origin!) })
     return JSON.stringify({ ok: true, results: (output.results ?? []).slice(0, 4).map(result => ({
       title: result.title, snippet: (result.snippet ?? '').slice(0, 800), url: result.url,
