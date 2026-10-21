@@ -10,6 +10,7 @@ import { BoardEpicsProvider } from '../../src/components/features/projects/kanba
 import { initializeLocalization } from '../../src/i18n/i18n'
 import { activateTeamContent } from '../../src/lib/team-content-context'
 import { installCanvasBridge } from './bridge'
+import { WorkflowPortsFixture } from './workflow-fixture'
 import '../../src/styles.css'
 
 const id = (n: number) => `17000000-0000-4000-8000-${String(n).padStart(12, '0')}`
@@ -79,5 +80,5 @@ activateTeamContent({ apiOrigin: location.origin, userId: id(50), organizationId
 installCanvasBridge()
 await initializeLocalization()
 createRoot(document.getElementById('root')!).render(<QueryClientProvider client={new QueryClient()}>
-  <MemoryRouter><Fixture /></MemoryRouter>
+  <MemoryRouter>{params.get('surface') === 'ports' ? <WorkflowPortsFixture /> : <Fixture />}</MemoryRouter>
 </QueryClientProvider>)

@@ -171,7 +171,7 @@ export const useKanbanDrag = ({ tasks, orderedTasks, containers, onMoveTask, onS
           const fullColumn = orderedTasks.filter((ticket) => ticket.columnId === container && ticket.id !== id)
           const beforeGroup = beforeTaskId ? parseGroupContainer(beforeTaskId) : null
           const position = beforeTaskId ? fullColumn.findIndex((ticket) => ticket.id === beforeTaskId
-            || (beforeGroup && ticket.parentTaskId === beforeGroup.epicId)) : fullColumn.length
+            || (beforeGroup && (ticket.id === beforeGroup.epicId || ticket.parentTaskId === beforeGroup.epicId))) : fullColumn.length
           await onMoveTask(id, target?.columnId ?? container, Math.max(position, 0))
         }
         setPulseId(id)

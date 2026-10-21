@@ -1,8 +1,14 @@
 /** A semantic canvas may expose only the same clipped, rendered objects a person can currently see. */
 export const siteAgentElementInView = (root: HTMLElement, element: Element, retainOffscreen = false): boolean => {
   if (!root.isConnected || !element.isConnected || !root.contains(element)
-    || element.closest('[hidden], [inert], [aria-hidden="true"], [data-nessie-site-agent-private]')) return false
+    || element.closest('[hidden], [inert], [aria-hidden="true"], [data-nessie-private], [data-nessie-site-agent-ignore]')) return false
   let rect = element.getBoundingClientRect()
+  if (element instanceof SVGElement && (rect.width === 0 || rect.height === 0)) {
+    const path = element.matches('path') ? element : element.querySelector('path[stroke]')
+    const stroke = path ? Number.parseFloat(getComputedStyle(path).strokeWidth) : 0
+    const padding = Number.isFinite(stroke) ? Math.min(Math.max(stroke, 0), 20) / 2 : 0
+    if (padding) rect = new DOMRect(rect.x - padding, rect.y - padding, rect.width + padding * 2, rect.height + padding * 2)
+  }
   if (rect.width <= 0 || rect.height <= 0) return false
   let left = Math.max(0, rect.left), top = Math.max(0, rect.top)
   let right = Math.min(window.innerWidth, rect.right), bottom = Math.min(window.innerHeight, rect.bottom)
@@ -34,9 +40,11 @@ export const createSiteAgentElementRefs = () => {
       refs.set(ref, { element, attribute, id })
       return ref
     },
-    resolve: (root: HTMLElement | null, ref: unknown, attribute?: string): string | null => {
+    resolve: (root: HTMLElement | null, ref: unknown, attribute?: string,
+      owner?: { attribute: string; id: string }): string | null => {
       const target = typeof ref === 'string' ? refs.get(ref) : undefined
       return root && target && (!attribute || attribute === target.attribute)
+        && (!owner || target.element.getAttribute(owner.attribute) === owner.id)
         && target.element.getAttribute(target.attribute) === target.id
         && siteAgentElementInView(root, target.element, true) ? target.id : null
     },

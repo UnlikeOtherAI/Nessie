@@ -33,6 +33,7 @@ export const useWorkflowSiteAgent = (root: RefObject<HTMLDivElement | null>, inp
       + 'Returns temporary references; inspect again after a change.', schema({}, []), () => {
       const element = root.current
       if (!element) return failed()
+      const nodeRefs = new Map<string, string>()
       const nodes = [...element.querySelectorAll<HTMLElement>('[data-workflow-node-id]:not([data-workflow-handle-kind])')]
         .filter((node) => siteAgentElementInView(element, node)).flatMap((node) => {
           const record = input.nodes.find((candidate) => candidate.id === node.dataset.workflowNodeId)
@@ -42,12 +43,19 @@ export const useWorkflowSiteAgent = (root: RefObject<HTMLDivElement | null>, inp
               ref: refs.current.observe(port, 'data-workflow-port'),
               name: port.parentElement?.textContent?.trim().slice(0, 200) ?? '',
             }))
-          return [{ ref: refs.current.observe(node, 'data-workflow-node-id'), label: record.label.slice(0, 200),
+          const nodeRef = refs.current.observe(node, 'data-workflow-node-id')
+          nodeRefs.set(record.id, nodeRef)
+          return [{ ref: nodeRef, label: record.label.slice(0, 200),
             kind: record.type, x: record.x, y: record.y, selected: record.id === input.selectedNodeId, ports }]
         })
       const connections = [...element.querySelectorAll('[data-workflow-connection]')]
         .filter((connection) => siteAgentElementInView(element, connection))
-        .map((connection) => ({ ref: refs.current.observe(connection, 'data-workflow-connection') }))
+        .flatMap((connection) => {
+          const record = input.connections.find((candidate) => candidate.id === connection.getAttribute('data-workflow-connection'))
+          const fromRef = record ? nodeRefs.get(record.fromNodeId) : null
+          const toRef = record ? nodeRefs.get(record.toNodeId) : null
+          return fromRef && toRef ? [{ ref: refs.current.observe(connection, 'data-workflow-connection'), fromRef, toRef }] : []
+        })
       return { status: 'observed', nodes, connections }
     }, true),
     definition('workflow_select', 'Select an inspected visible step and show its existing settings.',
@@ -72,7 +80,8 @@ export const useWorkflowSiteAgent = (root: RefObject<HTMLDivElement | null>, inp
       + 'as drawing a connection. A classifier requires an inspected output port.',
     schema({ fromRef: ref, toRef: ref, portRef: ref }, ['fromRef', 'toRef']), (args) => {
       const fromNodeId = resolve(args.fromRef), toNodeId = resolve(args.toRef)
-      const fromPort = args.portRef ? resolve(args.portRef, 'data-workflow-port') : null
+      const fromPort = args.portRef && fromNodeId ? refs.current.resolve(root.current, args.portRef,
+        'data-workflow-port', { attribute: 'data-workflow-node-id', id: fromNodeId }) : null
       if (!fromNodeId || !toNodeId || (args.portRef && !fromPort)) return failed()
       if (!input.connect({ fromNodeId, toNodeId, ...(fromPort ? { fromPort } : {}) })) {
         return { status: 'failed', error: 'invalid_workflow_connection' }
@@ -100,7 +109,8 @@ export const useWorkflowSiteAgent = (root: RefObject<HTMLDivElement | null>, inp
       + 'step and output port. Choose the step from the rendered menu to add it.',
     schema({ afterRef: ref, portRef: ref }, []), (args) => {
       const after = args.afterRef ? resolve(args.afterRef) : undefined
-      const port = args.portRef ? resolve(args.portRef, 'data-workflow-port') : undefined
+      const port = args.portRef && after ? refs.current.resolve(root.current, args.portRef,
+        'data-workflow-port', { attribute: 'data-workflow-node-id', id: after }) : undefined
       if ((args.afterRef && !after) || (args.portRef && (!after || !port))) return failed()
       input.add(after ?? undefined, port ?? undefined)
       refs.current.clear()
