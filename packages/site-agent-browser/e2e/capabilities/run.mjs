@@ -42,6 +42,8 @@ try {
     page.on('pageerror', (error) => errors.push(error.message))
     await page.goto(origin)
     await page.waitForFunction(() => window.capabilitiesFixture)
+    assert.equal(await page.evaluate(() => window.capabilitiesFixture.rootTag()), 'BODY',
+      'Lease mutation coverage uses the default foreground host root')
     if (requireNative) assert.equal(await page.evaluate(() => window.capabilitiesFixture.nativeAvailable), true,
       'Native-only verification must never substitute the synthetic document API')
     const inspect = () => page.evaluate(() => window.capabilitiesFixture.tools.inspect())
@@ -73,6 +75,18 @@ try {
     assert.ok(listCoverage.excluded.disabled > 0, 'disabled controls are reported outside actionable coverage')
     coverage.push({ surface: 'list', ...listCoverage })
     let contextSnapshot = await inspect()
+    let unmarkedAction = contextSnapshot.value.controls.find(({ name }) => name === 'Delete unmarked record')
+    assert.ok(unmarkedAction, 'An unmarked nested record action is indexed')
+    await page.evaluate(() => {
+      document.querySelector('#unmarked-record-label').textContent = 'Unmarked record two'
+    })
+    assert.deepEqual(await execute('page_click', { ref: unmarkedAction.ref }),
+      { status: 'failed', error: 'stale_target' },
+      'An unmarked nested record label change retires the same button node ref')
+    await page.evaluate(() => {
+      document.querySelector('#unmarked-record-label').textContent = 'Unmarked record one'
+    })
+    contextSnapshot = await inspect()
     let rowAction = contextSnapshot.value.controls.find(({ name }) => name === 'Delete record')
     assert.ok(rowAction, 'The record action is indexed inside its row context')
     await page.evaluate(() => {
@@ -112,19 +126,32 @@ try {
       'A fresh inspection sees the control added while the earlier capability index was pending')
     coverage.push({ surface: 'index-mutation',
       ...(await assertAdvertisedCoverage(page, afterIndexedMutation, 'index-mutation', indexedEvidence.inventory)) })
+    const assistantMutationSnapshot = await inspect()
+    const assistantMutationRef = assistantMutationSnapshot.value.controls.find(({ name }) => name === 'Lease action').ref
+    await page.evaluate(() => window.capabilitiesFixture.beforeMutation('assistant'))
+    assert.equal((await execute('page_click', { ref: assistantMutationRef })).status, 'dispatched',
+      'Ignored assistant-shell insertion and attribute changes preserve a normal page-control ref')
     let leaseSnapshot = await inspect()
     let leaseAction = leaseSnapshot.value.controls.find(({ name }) => name === 'Lease action')
     await page.evaluate(() => window.capabilitiesFixture.tickClock())
+    assert.deepEqual(await execute('page_click', { ref: leaseAction.ref }),
+      { status: 'failed', error: 'stale_target' },
+      'A same-root clock update conservatively retires the unchanged button ref')
+    leaseSnapshot = await inspect()
+    leaseAction = leaseSnapshot.value.controls.find(({ name }) => name === 'Lease action')
     const clockAction = await execute('page_click', { ref: leaseAction.ref })
-    assert.equal(clockAction.status, 'dispatched',
-      'An unrelated rendered clock update preserves an unchanged button lease')
+    assert.equal(clockAction.status, 'dispatched', 'A fresh button ref dispatches normally after the clock update')
     assert.equal(await page.locator('main').getAttribute('data-lease-action'), 'used')
     leaseSnapshot = await inspect()
     const leaseField = leaseSnapshot.value.controls.find(({ name }) => name === 'Lease field')
     await page.evaluate(() => window.capabilitiesFixture.tickClock())
-    const clockFill = await execute('page_fill', { fields: [{ ref: leaseField.ref, value: 'still current' }] })
-    assert.equal(clockFill.status, 'dispatched',
-      'An unrelated rendered clock update preserves an unchanged field lease')
+    assert.deepEqual(await execute('page_fill', { fields: [{ ref: leaseField.ref, value: 'must stay stale' }] }),
+      { status: 'failed', error: 'stale_target' },
+      'A same-root clock update also retires an unchanged field ref')
+    leaseSnapshot = await inspect()
+    const freshLeaseField = leaseSnapshot.value.controls.find(({ name }) => name === 'Lease field')
+    const clockFill = await execute('page_fill', { fields: [{ ref: freshLeaseField.ref, value: 'still current' }] })
+    assert.equal(clockFill.status, 'dispatched', 'A fresh field ref dispatches normally after the clock update')
     assert.equal(await page.locator('#lease-field').inputValue(), 'still current')
 
     leaseSnapshot = await inspect()

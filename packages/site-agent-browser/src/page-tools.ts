@@ -154,6 +154,15 @@ const assistantMutation = (record: MutationRecord): boolean => {
       || node.querySelector('[data-nessie-assistant-panel]')))
 }
 
+/** A business-root mutation retires every control lease because sibling DOM may identify its record. */
+const mutationTouchesRoot = (record: MutationRecord, root: Element | undefined): boolean => {
+  if (!root) return false
+  const target = record.target instanceof Element ? record.target : record.target.parentElement
+  if (target && root.contains(target)) return true
+  return [...record.addedNodes, ...record.removedNodes].some((node) =>
+    root.contains(node) || (node instanceof Element && node.contains(root)))
+}
+
 /** One registry serves native WebMCP and the in-page agent; neither can reach application APIs. */
 export const createPageTools = (options: PageToolOptions) => {
   const observer = new SiteObserver(options.document, (text) => text,
@@ -163,12 +172,14 @@ export const createPageTools = (options: PageToolOptions) => {
   }, options.roots)
   let observedRoot = options.roots()[0]
   const mutations = new MutationObserver((records) => {
-    if (!records.some((record) => !assistantMutation(record))) return
+    const businessMutations = records.filter((record) => !assistantMutation(record))
+    if (!businessMutations.length) return
     const root = options.roots()[0]
     if (root !== observedRoot) {
       observedRoot = root
       observer.invalidate()
-    } else observer.invalidateSnapshot()
+    } else if (businessMutations.some((record) => mutationTouchesRoot(record, root))) observer.invalidate()
+    else observer.invalidateSnapshot()
     index.invalidate()
   })
   mutations.observe(options.document.documentElement, {
