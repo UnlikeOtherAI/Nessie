@@ -774,6 +774,10 @@
   "emailAddresses": {
     "title": "Indirizzi email",
     "subtitle": "Team: {{team}}",
+    "tabs": {
+      "addresses": "Indirizzi",
+      "signature": "Firma aziendale"
+    },
     "add": "Aggiungi indirizzo",
     "back": "Torna agli indirizzi email",
     "empty": "Nessun indirizzo email. Collega una casella nelle impostazioni o aggiungi un indirizzo del tuo team.",

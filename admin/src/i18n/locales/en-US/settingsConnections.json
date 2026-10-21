@@ -774,6 +774,10 @@
   "emailAddresses": {
     "title": "Email addresses",
     "subtitle": "Team: {{team}}",
+    "tabs": {
+      "addresses": "Addresses",
+      "signature": "Company signature"
+    },
     "add": "Add address",
     "back": "Back to Email addresses",
     "empty": "No email addresses yet. Connect a mailbox in your settings or add an address your team uses.",

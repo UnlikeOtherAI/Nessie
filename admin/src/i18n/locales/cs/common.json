@@ -126,6 +126,11 @@
     "add": "Přidat osobu…",
     "search": "Hledat lidi…"
   },
+  "identitySelect": {
+    "choose": "Vybrat…",
+    "label": "Možnosti",
+    "search": "Hledat…"
+  },
   "attachment": {
     "closeNamedPreview": "Zavřít náhled souboru {{name}}",
     "downloading": "Stahování…",
@@ -157,7 +162,10 @@
     "retry": "Zkusit náhled znovu",
     "zoomIn": "Přiblížit",
     "zoomOut": "Oddálit",
-    "fitWidth": "Přizpůsobit šířce"
+    "fitWidth": "Přizpůsobit šířce",
+    "pageCount_one": "{{count}} strana",
+    "pageCount_few": "{{count}} strany",
+    "pageCount_other": "{{count}} stran"
   },
   "screenshot": {
     "singular": "Snímek obrazovky",

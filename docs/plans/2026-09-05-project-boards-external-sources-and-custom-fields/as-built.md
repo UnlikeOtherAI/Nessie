@@ -32,8 +32,12 @@ fact. Read this before treating any section above as a description of the code.
 - **Board administration now has its own project flow.**
   `/projects/:projectId/boards` is the table of every board, and its one
   primary action opens the shared New board dialog. A new board lands on
-  `/projects/:projectId/boards/:boardId/settings`, where General, Columns and
-  Watchers are URL-backed tabs. The old all-in-one Boards settings section was
+  the board itself (`/projects/:projectId/board?board=…`), from the directory
+  and from the sidebar's "+" alike — a person makes a board to put work on
+  it, and its settings are one press away in the board's Configure menu
+  (changed 2026-10-21; it used to land on the settings page). The settings
+  page, `/projects/:projectId/boards/:boardId/settings`, keeps General,
+  Columns and Watchers as URL-backed tabs. The old all-in-one Boards settings section was
   removed; legacy `/settings?section=boards` links replace to the directory or
   selected board, preserving `board` and `create=board`. The directory returns
   to the working board and an individual board settings page returns to the

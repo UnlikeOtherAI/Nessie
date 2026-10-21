@@ -1,6 +1,7 @@
 import {
   Fragment,
   type KeyboardEvent,
+  type HTMLAttributes,
   type MouseEvent,
   type ReactNode,
 } from 'react'
@@ -22,7 +23,7 @@ import {
   type DocumentReviewRecord,
 } from '../../../../facades/knowledge/document-trigger-hooks'
 import { finderRowBadges } from './DocumentReviewBadge'
-import { FinderRow, type FinderRowProps, type FinderRowUpload } from './FinderRow'
+import { FinderRow, type FinderRowUpload } from './FinderRow'
 import { familyForRow } from './finder-sort'
 import { finderText } from './finder-text'
 import {
@@ -90,11 +91,10 @@ export type FinderFolderColumnProps = {
   bodyDropActive?: boolean
 
   // ── Wired in Wave 2 ──────────────────────────────────────────────────────
-  /** A row's context menu, anchored at the pointer. */
-  onContextMenu?: (page: KnowledgePageRecord, event: MouseEvent<HTMLElement>) => void
-  contextTriggerFor?: (page: KnowledgePageRecord) => FinderRowProps['contextTrigger']
+  /** A row's menu gestures — right-click, Shift+F10, long press. */
+  rowGestures?: (page: KnowledgePageRecord) => HTMLAttributes<HTMLElement>
   /** The column's background menu: New folder, New file, Paste. */
-  onBackgroundContextMenu?: (event: MouseEvent<HTMLElement>) => void
+  backgroundMenu?: HTMLAttributes<HTMLElement>
   /** Placeholder rows for files being uploaded into this folder. */
   uploadEntries?: FinderUploadEntry[]
   /**
@@ -128,10 +128,9 @@ export const FinderFolderColumn = ({
   query,
   focusedRowId,
   leadingRows,
-  onBackgroundContextMenu,
+  backgroundMenu,
   onCancelFolder,
-  onContextMenu,
-  contextTriggerFor,
+  rowGestures,
   onDragEnd,
   onOpen,
   onRowKeyDown,
@@ -153,12 +152,12 @@ export const FinderFolderColumn = ({
 
   return (
     <div
-      aria-label={onBackgroundContextMenu ? t('items') : undefined}
+      aria-label={backgroundMenu ? t('items') : undefined}
       className="finder-drop-body relative h-full"
-      data-nessie-site-agent-context-only={onBackgroundContextMenu ? '' : undefined}
-      data-nessie-site-agent-gestures={onBackgroundContextMenu ? 'context' : undefined}
+      data-nessie-site-agent-context-only={backgroundMenu ? '' : undefined}
+      data-nessie-site-agent-gestures={backgroundMenu ? 'context' : undefined}
       data-drop-target={bodyDropActive ? 'true' : undefined}
-      onContextMenu={onBackgroundContextMenu}
+      {...backgroundMenu}
       {...bodyDropHandlers}
       {...dropHandlers}
     >
@@ -213,10 +212,7 @@ export const FinderFolderColumn = ({
                 indexing={page.indexing}
                 key={page.id}
                 kind={page.kind}
-                contextTrigger={contextTriggerFor?.(page)}
-                onContextMenu={onContextMenu
-                  ? (event) => onContextMenu(page, event)
-                  : undefined}
+                gestures={rowGestures?.(page)}
                 onOpen={() => onOpen(page)}
                 onSelect={(event) => onSelect(page, event)}
                 selected={selected}
@@ -405,16 +401,14 @@ export const FinderFolderHost = ({
           </RowList>
         )
         : undefined}
-      onBackgroundContextMenu={menus?.backgroundProps({
+      backgroundMenu={menus?.backgroundProps({
         kind: 'folder',
         parentPageId: level.parentPageId,
-      }).onContextMenu}
+      })}
       onCancelFolder={onCancelFolder}
-      onContextMenu={menus
-        ? (page, event) => menus.rowProps({ kind: 'page', page }).onContextMenu?.(event)
+      rowGestures={menus
+        ? (page) => menus.rowProps({ kind: 'page', page }).gestures
         : undefined}
-      contextTriggerFor={menus
-        ? (page) => menus.rowProps({ kind: 'page', page }).contextTrigger : undefined}
       onDragEnd={drag.dragEnd}
       onOpen={onOpen}
       onRowKeyDown={onRowKeyDown}

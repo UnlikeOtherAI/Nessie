@@ -31,6 +31,7 @@ import billing from './billing.json'
 import triggers from './triggers.json'
 import emailTriggerReplies from './emailTriggerReplies.json'
 import mailConnections from './mailConnections.json'
+import emailSignatures from './emailSignatures.json'
 import comms from './comms.json'
 import workflows from './workflows.json'
 import taskSets from './taskSets.json'
@@ -82,6 +83,7 @@ export default {
   triggers,
   emailTriggerReplies,
   mailConnections,
+  emailSignatures,
   comms,
   workflows,
   taskSets,

@@ -7129,6 +7129,15 @@ select.admin-input.admin-input-compact {
   background: var(--main);
   color: var(--tx3);
 }
+/* The same strip mounted under the header on a single-column screen: the rule
+   goes below it, where the upload rows hang off it, not above. */
+.finder-status-bar-top {
+  height: auto;
+  min-height: 36px;
+  padding-block: 4px;
+  border-top: 0;
+  border-bottom: 1px solid var(--sep);
+}
 
 /* List view's rows share one grid with the sortable header above them, so the
    list takes its side padding from the scroller rather than insetting itself
