@@ -10,8 +10,8 @@ export const siteAgentRoundObservation = (
 ): Promise<SiteAgentResult> => result?.name === 'page_inspect' && result.status === 'observed'
   ? Promise.resolve(result) : registry.inspect(signal)
 
-export const siteAgentPageText = (snapshot: unknown): string => {
-  if (typeof snapshot !== 'object' || !snapshot) return ''
+export const siteAgentPageEvidence = (snapshot: unknown): { text: string; controlsTruncated: boolean } => {
+  if (typeof snapshot !== 'object' || !snapshot) return { text: '', controlsTruncated: true }
   const value = snapshot as { text?: unknown; controls?: unknown }
   const text = typeof value.text === 'string' ? value.text : ''
   const controls: unknown[] = []
@@ -20,6 +20,9 @@ export const siteAgentPageText = (snapshot: unknown): string => {
     if (JSON.stringify([...controls, control]).length > 12_000) break
     controls.push(control)
   }
-  const inventory = `Controls:\n${JSON.stringify({ controls, truncated: controls.length < source.length })}\n\nPage:\n`
-  return inventory + text.slice(0, Math.max(0, 20_000 - inventory.length))
+  const controlsTruncated = controls.length < source.length
+  const inventory = `Controls:\n${JSON.stringify({ controls, truncated: controlsTruncated })}\n\nPage:\n`
+  return { text: inventory + text.slice(0, Math.max(0, 20_000 - inventory.length)), controlsTruncated }
 }
+
+export const siteAgentPageText = (snapshot: unknown): string => siteAgentPageEvidence(snapshot).text

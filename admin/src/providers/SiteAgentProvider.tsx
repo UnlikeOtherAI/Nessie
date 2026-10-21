@@ -3,7 +3,7 @@ import { SiteAgentPageSchema, type SiteAgentChatInput, type SiteAgentPage } from
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { useLocation } from 'react-router-dom'
 import { useSiteAgentChatApi, useSiteAgentPilot } from '../facades/site-agents/chat'
-import { siteAgentPageRoots, siteAgentPageText, siteAgentRoundObservation } from '../lib/site-agent-page'
+import { siteAgentPageEvidence, siteAgentPageRoots, siteAgentRoundObservation } from '../lib/site-agent-page'
 import { appendSiteAgentProgress, appendSiteAgentReply, retireSiteAgentConversation } from '../lib/site-agent-turn'
 import { useViewport } from '../hooks/useViewport'
 import { siteAgentPageAddress, siteAgentRouteTemplate } from '../navigation/site-agent-route'
@@ -176,12 +176,15 @@ export const SiteAgentProvider = ({ children, transport, endpoint, admission, si
         if (snapshot.status !== 'observed' || pageEpoch !== epoch.current) continue
         const snapshotValue = typeof snapshot.value === 'object' && snapshot.value !== null
           ? snapshot.value as Record<string, unknown> : {}
+        const evidence = siteAgentPageEvidence(snapshot.value)
         const page = SiteAgentPageSchema.parse({ epoch: pageEpoch, instanceId: instance.current,
           routeTemplate: template,
-          title: (remote?.title ?? document.title).slice(0, 200), text: siteAgentPageText(snapshot.value),
+          title: (remote?.title ?? document.title).slice(0, 200), text: evidence.text,
           tools: registry.descriptors.map(({ name, description, inputSchema }) => ({ name, description, inputSchema })),
           capabilityFingerprint: snapshotValue.capabilityFingerprint,
-          capabilityStatus: snapshotValue.capabilityStatus, capabilities: snapshotValue.capabilities,
+          capabilityStatus: evidence.controlsTruncated && snapshotValue.capabilityStatus === 'ready'
+            ? 'truncated' : snapshotValue.capabilityStatus,
+          capabilities: snapshotValue.capabilities,
         })
         await pageSync.current
         if (controller.signal.aborted || pageEpoch !== epoch.current

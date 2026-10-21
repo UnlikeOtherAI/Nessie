@@ -6,7 +6,7 @@ import { SITE_AGENT_ROUTE_TEMPLATES } from '../../packages/schemas/src/site-agen
 import { collectDeclaredRouterPaths, toSamplePathname } from '../../scripts/lint-navigation-surfaces.mjs'
 import { OUTSIDE_STACK_PATHS, matchSurface } from '../src/navigation/surfaces'
 import { siteAgentPageAddress, siteAgentRouteTemplate } from '../src/navigation/site-agent-route'
-import { siteAgentPageText, siteAgentRoundObservation } from '../src/lib/site-agent-page'
+import { siteAgentPageEvidence, siteAgentPageText, siteAgentRoundObservation } from '../src/lib/site-agent-page'
 import { appendSiteAgentProgress, appendSiteAgentReply, retireSiteAgentConversation } from '../src/lib/site-agent-turn'
 
 test('every authenticated declared route has one approved procedure template and current-page adapter', () => {
@@ -22,6 +22,20 @@ test('every authenticated declared route has one approved procedure template and
   for (const path of ['/login', '/bootstrap', '/documents/secret-team/secret-page', '/unknown']) {
     assert.equal(siteAgentRouteTemplate(path), null)
   }
+})
+
+test('transport evidence reports omitted controls instead of advertising a complete scan', () => {
+  const controls = Array.from({ length: 200 }, (_, index) => ({ ref: `r-${index}`, role: 'button',
+    name: `Visible control ${index} ${'detail '.repeat(20)}`, disabled: false }))
+  const full = { controls, text: 'Current page text. '.repeat(2000) }
+  const evidence = siteAgentPageEvidence(full)
+  assert.equal(evidence.controlsTruncated, true)
+  assert.ok(evidence.text.length <= 20_000)
+  const inventory = JSON.parse(evidence.text.split('\n\nPage:\n')[0].slice('Controls:\n'.length))
+  assert.equal(inventory.truncated, true)
+  assert.ok(inventory.controls.length > 0 && inventory.controls.length < controls.length)
+  assert.equal(full.controls.length, 200, 'Projection must not mutate the browser observation')
+  assert.equal(siteAgentPageEvidence({ controls: controls.slice(0, 2), text: 'Short page.' }).controlsTruncated, false)
 })
 
 test('long page text retains complete actionable controls within the HTTP page budget', () => {
