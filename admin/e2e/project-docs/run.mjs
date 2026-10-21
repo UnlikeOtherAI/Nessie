@@ -30,6 +30,25 @@ try {
       window.__projectDocsFixture.pageTools.execute(name, args), { name, args })
     const inventory = () => page.evaluate(() => {
       const roots = window.__projectDocsFixture.inventoryRoots()
+      const visible = (element) => {
+        const style = getComputedStyle(element)
+        return element.isConnected
+          && !element.closest('[hidden], [inert], [aria-hidden="true"], [data-nessie-private], [data-nessie-site-agent-ignore]')
+          && element.getClientRects().length > 0
+          && style.display !== 'none' && style.visibility !== 'hidden' && style.visibility !== 'collapse'
+          && Number(style.opacity) !== 0
+      }
+      const visibleText = (element) => {
+        const walker = document.createTreeWalker(element, NodeFilter.SHOW_TEXT)
+        const parts = []
+        let node
+        while ((node = walker.nextNode()) && parts.length < 100) {
+          const parent = node.parentElement
+          if (parent && !parent.closest('script, style, template, input, textarea, select, option')
+            && visible(parent)) parts.push(node.textContent ?? '')
+        }
+        return parts.join(' ')
+      }
       const selector = 'button, a[href], input:not([type="hidden"]), select, textarea, summary, '
         + '[role="button"], [role="link"], [role="tab"], [role="menuitem"], [role="menuitemcheckbox"], '
         + '[role="menuitemradio"], [role="checkbox"], [role="radio"], [role="option"], [role="combobox"], '
@@ -44,9 +63,7 @@ try {
         if (element.closest('[hidden], [inert], [aria-hidden="true"], [data-nessie-private], [data-nessie-site-agent-ignore]')) {
           excluded.private++; continue
         }
-        const style = getComputedStyle(element)
-        if (!element.getClientRects().length || style.display === 'none' || style.visibility === 'hidden'
-          || style.visibility === 'collapse' || Number(style.opacity) === 0) continue
+        if (!visible(element)) continue
         if (element.matches(':disabled') || element.getAttribute('aria-disabled') === 'true') {
           excluded.disabled++; continue
         }
@@ -62,11 +79,14 @@ try {
                       : element instanceof HTMLTextAreaElement ? 'textbox'
                         : element instanceof HTMLSelectElement ? 'combobox' : 'control')
         const labelled = element.getAttribute('aria-label')
-          || element.getAttribute('aria-labelledby')?.split(/\s+/).map((id) => document.getElementById(id)?.innerText ?? '').join(' ')
+          || element.getAttribute('aria-labelledby')?.split(/\s+/)
+            .map((id) => document.getElementById(id)).filter((label) => label && visible(label))
+            .map((label) => visibleText(label)).join(' ')
         const label = element instanceof HTMLInputElement || element instanceof HTMLTextAreaElement
-          || element instanceof HTMLSelectElement ? [...(element.labels ?? [])].map((item) => item.innerText).join(' ')
+          || element instanceof HTMLSelectElement ? [...(element.labels ?? [])]
+            .filter((item) => visible(item)).map((item) => visibleText(item)).join(' ')
             : ''
-        const name = (labelled || label || element.innerText || element.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 160)
+        const name = (labelled || label || visibleText(element)).replace(/\s+/g, ' ').trim().slice(0, 160)
         if (!name) { excluded.unnamed++; continue }
         const operations = element instanceof HTMLSelectElement ? ['click', 'select']
           : element instanceof HTMLTextAreaElement || element.isContentEditable ? ['click', 'fill']
