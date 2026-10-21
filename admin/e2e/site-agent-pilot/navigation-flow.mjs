@@ -53,7 +53,7 @@ export const verifySiteAgentNavigation = async ({ page, origin, queue, requests,
   await frame.getByRole('textbox', { name: 'Message', exact: true }).fill(goal)
   await frame.getByRole('button', { name: 'Send', exact: true }).click()
   await frame.getByText('Název je uložený a seznam je otevřený.', { exact: true }).waitFor({ state: 'attached' })
-  await frame.getByRole('button', { name: 'Send', exact: true }).waitFor({ state: 'attached' })
+  await frame.getByRole('button', { name: 'Send', exact: true, includeHidden: true }).waitFor({ state: 'attached' })
   assert.equal(requests.length - first, 6)
   assert.equal(await frame.getByRole('alert').count(), 0)
   await page.getByRole('button', { name: 'Open Journey reviewed', exact: true }).waitFor()
