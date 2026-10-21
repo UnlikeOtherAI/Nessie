@@ -1,0 +1,91 @@
+import { useEffect, useMemo, useRef, type ReactNode } from 'react'
+import { flushSync } from 'react-dom'
+import { Puck, useGetPuck, type Data, type Dictionary } from '@puckeditor/core'
+import { NewsletterEmailDocumentSchema, type NewsletterEmailDocument } from '@nessie/schemas'
+import { registerSiteAgentCapabilities } from '@nessie/site-agent-browser'
+import '@puckeditor/core/no-external.css'
+import { BuilderActionBar } from './BuilderActionBar'
+import { createBuilderConfig, type BuilderWords } from './builder-config'
+import { createNewsletterSiteAgentCapabilities } from './newsletter-site-agent'
+import {
+  NewsletterSurfacesProvider, newsletterEditing, newsletterSurfaceGeometry,
+  useNewsletterSurfaces, visibleNewsletterBlocks, type NewsletterSurfaces,
+} from './newsletter-surfaces'
+import type { BuilderSaveState } from './useBuilderSave'
+import './builder.css'
+
+const Capabilities = ({ canEdit, root, saveState, surfaces, words }: {
+  canEdit: boolean; root: { current: HTMLDivElement | null }; saveState: BuilderSaveState
+  surfaces: NewsletterSurfaces; words: BuilderWords
+}) => {
+  const getPuck = useGetPuck()
+  const latest = useRef({ canEdit, saveState, words })
+  latest.current = { canEdit, saveState, words }
+  useEffect(() => {
+    const element = root.current
+    if (!element) return
+    let active = true
+    const definitions = createNewsletterSiteAgentCapabilities({
+      available: () => active && element.isConnected && !!surfaces.page
+        && newsletterSurfaceGeometry(surfaces.page, element) !== null,
+      canEdit: () => latest.current.canEdit && latest.current.saveState !== 'conflict',
+      editing: () => newsletterEditing(surfaces, element),
+      read: () => NewsletterEmailDocumentSchema.parse(getPuck().appState.data),
+      visible: () => visibleNewsletterBlocks(surfaces, element),
+      selected: () => getPuck().selectedItem?.props.id ?? null,
+      select: async (id) => {
+        const itemSelector = id ? getPuck().getSelectorForId(id) : null
+        if (id && !itemSelector) return false
+        flushSync(() => getPuck().dispatch({ type: 'setUi', ui: { itemSelector } }))
+        await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()))
+        return true
+      },
+      permitted: (action, block) => getPuck().getPermissions(block ? { item: block } : { root: true })[action],
+      apply: async (document) => {
+        flushSync(() => getPuck().dispatch({ type: 'setData', data: document as Data }))
+        await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()))
+      },
+      placeholders: words.placeholders,
+      saveState: () => latest.current.saveState,
+    })
+    const unregister = registerSiteAgentCapabilities(element,
+      definitions.filter((definition) => canEdit || definition.annotations?.readOnlyHint))
+    return () => { active = false; unregister() }
+  }, [canEdit, getPuck, root, surfaces, words.placeholders])
+  return null
+}
+
+/** The single Puck document owner shared by the campaign builder and its headless fixture. */
+export const NewsletterEditor = ({ canEdit, children, content, dictionary, onChange, saveState, words }: {
+  canEdit: boolean
+  children: ReactNode
+  content: NewsletterEmailDocument
+  dictionary?: Partial<Dictionary>
+  onChange: (next: NewsletterEmailDocument) => void
+  saveState: BuilderSaveState
+  words: BuilderWords
+}) => {
+  const initial = useRef(content as Data)
+  const lastSeen = useRef(JSON.stringify(NewsletterEmailDocumentSchema.parse(content)))
+  const root = useRef<HTMLDivElement>(null)
+  const surfaces = useNewsletterSurfaces()
+  const config = useMemo(() => createBuilderConfig(words), [words])
+  return <NewsletterSurfacesProvider value={surfaces}>
+    <div className="nl-builder" ref={root}>
+      <Puck config={config} data={initial.current} dictionary={dictionary}
+        iframe={{ enabled: true, syncHostStyles: false }} overrides={{ actionBar: BuilderActionBar }}
+        permissions={{ edit: canEdit, drag: canEdit, delete: canEdit, duplicate: canEdit, insert: canEdit }}
+        onChange={(data) => {
+          const parsed = NewsletterEmailDocumentSchema.safeParse(data)
+          if (!parsed.success) return
+          const seen = JSON.stringify(parsed.data)
+          if (seen === lastSeen.current) return
+          lastSeen.current = seen
+          onChange(parsed.data)
+        }}>
+        <Capabilities canEdit={canEdit} root={root} saveState={saveState} surfaces={surfaces} words={words} />
+        {children}
+      </Puck>
+    </div>
+  </NewsletterSurfacesProvider>
+}

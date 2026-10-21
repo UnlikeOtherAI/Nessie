@@ -263,6 +263,9 @@ export default [
       'admin/src/components/overlays/placePopover.ts',
       'admin/src/hooks/usePopoverPlacement.ts',
       'admin/src/layouts/admin-shell/GroupDmSidebarLabel.tsx',
+      // Preview block clipping measures pixel bounds in its own frame viewport;
+      // it never chooses a device class or changes responsive layout.
+      'admin/src/components/features/comms/newsletter/builder/newsletter-surfaces.tsx',
     ],
     rules: {
       'no-restricted-imports': [

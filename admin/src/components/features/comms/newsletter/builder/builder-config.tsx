@@ -32,6 +32,7 @@ import { ColorField } from './fields/ColorField'
 import { FontField } from './fields/FontField'
 import { PictureField } from './fields/PictureField'
 import { renderInlineTextMenu, renderTextMenu } from './rich-text-menu'
+import { NewsletterBlockSurface, useNewsletterSurface } from './newsletter-surfaces'
 
 /**
  * The builder's configuration for Puck: which blocks exist, what each one's
@@ -83,10 +84,11 @@ const useCanvas = (): BuilderCanvas => {
 /** The page and the white card, in the email's own font and colours, and the footer every email carries. */
 const EmailPage = ({ children, style }: { children: ReactNode; style: NewsletterEmailStyle }) => {
   const canvas = useCanvas()
+  const surface = useNewsletterSurface(null)
   const fontHref = newsletterFontHref(style.fontFamily)
   const footerColor = newsletterFooterColor(style)
   return (
-    <div style={{
+    <div ref={surface} style={{
       ['--nl-accent' as string]: style.accentColor,
       ['--nl-accent-text' as string]: newsletterButtonTextColor(style.accentColor),
       background: style.backgroundColor,
@@ -180,7 +182,9 @@ export const createBuilderConfig = (words: BuilderWords): BuilderConfig => {
           align,
         },
         label: words.blocks.Button,
-        render: ({ align: at, label }) => <ButtonBlock align={at} label={label} />,
+        render: ({ align: at, id, label }) => <NewsletterBlockSurface id={id}>
+          <ButtonBlock align={at} label={label} />
+        </NewsletterBlockSurface>,
       },
       Columns: {
         defaultProps: { layout: 'equal', left: [], middle: [], right: [] },
@@ -201,16 +205,16 @@ export const createBuilderConfig = (words: BuilderWords): BuilderConfig => {
           right: { disallow: ['Columns', 'Section'], type: 'slot' },
         },
         label: words.blocks.Columns,
-        render: ({ layout, left, middle, right }) => {
+        render: ({ id, layout, left, middle, right }) => {
           const zones = { left, middle, right }
           return (
-            <ColumnsBlock
+            <NewsletterBlockSurface id={id}><ColumnsBlock
               columns={newsletterColumnSides(layout).map((side) => {
                 const Zone = zones[side]
                 return <Zone key={side} minEmptyHeight={72} />
               })}
               layout={layout}
-            />
+            /></NewsletterBlockSurface>
           )
         },
         // Three columns falling to two keep the middle's blocks, after the left's (`updateNewsletterBlock`).
@@ -225,11 +229,14 @@ export const createBuilderConfig = (words: BuilderWords): BuilderConfig => {
           blocks: { disallow: ['Section'], type: 'slot' },
         },
         label: words.blocks.Section,
-        render: ({ background, blocks: Blocks }) => (
-          <Section background={background}><Blocks minEmptyHeight={72} /></Section>
+        render: ({ background, blocks: Blocks, id }) => (
+          <NewsletterBlockSurface id={id}>
+            <Section background={background}><Blocks minEmptyHeight={72} /></Section>
+          </NewsletterBlockSurface>
         ),
       },
-      Divider: { fields: {}, label: words.blocks.Divider, render: () => <DividerBlock /> },
+      Divider: { fields: {}, label: words.blocks.Divider, render: ({ id }) =>
+        <NewsletterBlockSurface id={id}><DividerBlock /></NewsletterBlockSurface> },
       Heading: {
         defaultProps: { align: 'left', level: 'h1', text: words.placeholders.heading },
         fields: {
@@ -242,13 +249,17 @@ export const createBuilderConfig = (words: BuilderWords): BuilderConfig => {
           align,
         },
         label: words.blocks.Heading,
-        render: ({ align: at, level, text }) => <HeadingBlock align={at} level={level} text={text} />,
+        render: ({ align: at, id, level, text }) => <NewsletterBlockSurface id={id}>
+          <HeadingBlock align={at} level={level} text={text} />
+        </NewsletterBlockSurface>,
       },
       Logo: {
         defaultProps: { align: 'left', size: 'md' },
         fields: { size: size(words.logo.size), align },
         label: words.blocks.Logo,
-        render: ({ align: at, size: logoSize }) => <Logo align={at} size={logoSize} />,
+        render: ({ align: at, id, size: logoSize }) => <NewsletterBlockSurface id={id}>
+          <Logo align={at} size={logoSize} />
+        </NewsletterBlockSurface>,
       },
       Picture: {
         defaultProps: { align: 'center', alt: '', link: '', pictureId: null, width: 'full' },
@@ -264,15 +275,19 @@ export const createBuilderConfig = (words: BuilderWords): BuilderConfig => {
           align,
         },
         label: words.blocks.Picture,
-        render: ({ align: at, alt, pictureId, width }) => (
-          <Picture align={at} alt={alt} pictureId={pictureId} width={width} />
+        render: ({ align: at, alt, id, pictureId, width }) => (
+          <NewsletterBlockSurface id={id}>
+            <Picture align={at} alt={alt} pictureId={pictureId} width={width} />
+          </NewsletterBlockSurface>
         ),
       },
       Spacer: {
         defaultProps: { height: 'md' },
         fields: { height: size(words.spacer.height) },
         label: words.blocks.Spacer,
-        render: ({ height }) => <SpacerBlock height={height} />,
+        render: ({ height, id }) => <NewsletterBlockSurface id={id}>
+          <SpacerBlock height={height} />
+        </NewsletterBlockSurface>,
       },
       Text: {
         defaultProps: { html: `<p>${words.placeholders.text}</p>` },
@@ -288,7 +303,9 @@ export const createBuilderConfig = (words: BuilderWords): BuilderConfig => {
           },
         },
         label: words.blocks.Text,
-        render: ({ html }) => <TextBlock html={html} />,
+        render: ({ html, id }) => <NewsletterBlockSurface id={id}>
+          <TextBlock html={html} />
+        </NewsletterBlockSurface>,
       },
     },
     root: {

@@ -1,0 +1,76 @@
+import { createContext, useCallback, useContext, useRef, type ReactNode } from 'react'
+import type { NewsletterVisibleBlock } from './newsletter-site-agent'
+
+/** Elements are published by their renderer, never discovered by walking the preview frame. */
+export type NewsletterSurfaces = { page: HTMLElement | null; blocks: Map<string, HTMLElement> }
+const Context = createContext<NewsletterSurfaces | null>(null)
+export const NewsletterSurfacesProvider = Context.Provider
+export const useNewsletterSurfaces = (): NewsletterSurfaces => useRef<NewsletterSurfaces>({
+  page: null, blocks: new Map(),
+}).current
+export const useNewsletterSurface = (id: string | null) => {
+  const surfaces = useContext(Context)
+  const previous = useRef<HTMLElement | null>(null)
+  return useCallback((element: HTMLDivElement | null) => {
+    if (!surfaces) return
+    if (id === null) { surfaces.page = element; return }
+    if (element) surfaces.blocks.set(id, element)
+    else if (surfaces.blocks.get(id) === previous.current) surfaces.blocks.delete(id)
+    previous.current = element
+  }, [id, surfaces])
+}
+export const NewsletterBlockSurface = ({ children, id }: { children: ReactNode; id: string }) =>
+  <div className="nl-agent-block" ref={useNewsletterSurface(id)}>{children}</div>
+
+type Rect = { left: number; top: number; right: number; bottom: number }
+const intersect = (a: Rect, b: Rect): Rect => ({
+  left: Math.max(a.left, b.left), top: Math.max(a.top, b.top),
+  right: Math.min(a.right, b.right), bottom: Math.min(a.bottom, b.bottom),
+})
+const positive = (rect: Rect) => rect.right > rect.left && rect.bottom > rect.top
+
+/** Pixel clipping in the element's own viewport, never responsive/device classification. */
+const visibleRect = (element: HTMLElement): Rect | null => {
+  const window = element.ownerDocument.defaultView
+  if (!window || !element.isConnected || element.closest('[hidden], [inert], [aria-hidden="true"], [data-nessie-private]')) {
+    return null
+  }
+  let rect = intersect(element.getBoundingClientRect(), { left: 0, top: 0,
+    right: window.innerWidth, bottom: window.innerHeight })
+  for (let node: HTMLElement | null = element; node; node = node.parentElement) {
+    const style = window.getComputedStyle(node)
+    if (style.display === 'none' || style.visibility !== 'visible' || Number(style.opacity) === 0) return null
+    if (node !== element && /(auto|scroll|hidden|clip)/.test(`${style.overflowX} ${style.overflowY}`)) {
+      rect = intersect(rect, node.getBoundingClientRect())
+    }
+  }
+  return positive(rect) ? rect : null
+}
+
+/** Return geometry only for a renderer-owned element through its visible owning preview frame. */
+export const newsletterSurfaceGeometry = (element: HTMLElement, root: HTMLElement): string | null => {
+  const local = visibleRect(element)
+  const parent = visibleRect(root)
+  if (!local || !parent) return null
+  const frame = element.ownerDocument.defaultView?.frameElement
+  if (!(frame instanceof root.ownerDocument.defaultView!.HTMLElement) || !root.contains(frame)) return null
+  const frameRect = visibleRect(frame)
+  if (!frameRect || !frame.clientWidth || !frame.clientHeight) return null
+  const bounds = frame.getBoundingClientRect()
+  const x = bounds.width / frame.clientWidth
+  const y = bounds.height / frame.clientHeight
+  const mapped = intersect(intersect({ left: bounds.left + local.left * x, top: bounds.top + local.top * y,
+    right: bounds.left + local.right * x, bottom: bounds.top + local.bottom * y }, frameRect), parent)
+  return positive(mapped) ? JSON.stringify([local, mapped]) : null
+}
+export const visibleNewsletterBlocks = (surfaces: NewsletterSurfaces, root: HTMLElement): NewsletterVisibleBlock[] =>
+  [...surfaces.blocks].flatMap(([id, element]) => {
+    const geometry = newsletterSurfaceGeometry(element, root)
+    return geometry ? [{ id, geometry }] : []
+  })
+
+export const newsletterEditing = (surfaces: NewsletterSurfaces, root: HTMLElement): boolean => {
+  const active = [root.ownerDocument.activeElement, surfaces.page?.ownerDocument.activeElement]
+  return active.some((element) => element && (element.closest('[contenteditable="true"]')
+    || (element.matches('input, textarea, select') && element.closest('.nl-builder-fields'))))
+}

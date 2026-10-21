@@ -679,6 +679,37 @@ element is there is in
 - **The public page reads back what it wrote**: after it unsubscribes or
   resubscribes, it reads the address's standing again and shows that.
 
+## Current-page Site agent
+
+The campaign builder's `NewsletterEditor` owns Puck's document, schema-checked
+`onChange`, and the shared Site agent registration. Config-owned block renderers
+publish their own element refs. Inspection clips those elements against their
+frame viewport, visible parent preview and scroll ancestors. It never walks a
+frame document or exposes unrendered blocks, held child arrays, stored block IDs
+or picture IDs. Each result has bounded text and transient block references;
+capability names and schemas contain no campaign or team data.
+
+`newsletter_inspect`, `newsletter_select`, `newsletter_edit`, `newsletter_order`,
+`newsletter_insert`, `newsletter_remove` and `newsletter_style` use Puck's public
+selection and `setData` API plus the shared document operations. Rich text is
+authored as the designer's safe markup, never raw HTML. Picture selection stays
+in the authorized picture picker. Carried children must all be visible before
+moving or deleting a container, or changing its column layout. The fixed footer
+is outside the editable block inventory.
+
+Writes require a fresh observation and the selected block where applicable.
+Document, selection, preview geometry, save-state, permissions, active editor,
+readonly and lifetime checks fence every callback. Completion waits for the
+owner's rendered update; it says `applied_locally`, `persisted: false`. The
+existing `useBuilderSave` hook alone writes content with its base revision, and
+its conflict state disables further agent writes. No save route, identity
+store, sending tool or persistent content index is added.
+
+The focused admin `test:site-agents` gate covers visible inventory, safe edits,
+ordering, schema refusals, stale observations, readonly, draft and disposal
+guards. Rendered verification is manual and headless; browser suites stay out
+of CI.
+
 ## Verification
 
 - `pnpm exec turbo run test:newsletter-overlap --filter=@nessie/worker --concurrency=1`
