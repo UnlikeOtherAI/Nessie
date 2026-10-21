@@ -17,7 +17,8 @@ const scope = { organizationId: randomUUID(), teamId: randomUUID(), userId: rand
 const fixture = () => {
   let revoked = false, unavailable = false, now = Date.now(), network = 0
   const prisma = { uoaAssuranceCredential: {},
-    $queryRaw: async () => [{ id: identity.assuranceCredentialId, subject: identity.subject, organizationId: identity.organizationId,
+    $queryRaw: async () => [{ id: identity.assuranceCredentialId, subject: identity.subject,
+      organizationId: identity.organizationId,
       teamId: identity.teamId, tokenVersion: identity.tokenVersion, clientDomain: settings.sourceDomain,
       revokedAt: revoked ? new Date() : null, expiresAt: new Date(now + 600_000) }],
     organization: { findUnique: async () => ({ externalOrgId: identity.organizationId }) },
