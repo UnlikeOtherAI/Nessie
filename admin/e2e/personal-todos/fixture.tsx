@@ -24,6 +24,8 @@ const channelId = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa'
 const activeRunId = '77777777-7777-4777-8777-777777777777'
 const time = '2026-10-01T12:00:00.000Z'
 const persona = new URLSearchParams(location.search).get('persona') ?? 'personal-assistant'
+const detailFailsOnce = new URLSearchParams(location.search).get('detail') === 'fails-once'
+let detailReadFailures = 0
 const storageKey = `todo-table-evaluation:${persona}`
 
 type TodoStep = {
@@ -205,7 +207,10 @@ const client = {
   get: async (path: string) => {
     requests.push(`GET ${path}`)
     if (path === '/api/agents?scope=all' || path === '/api/agents') return [agent]
-    if (path === `/api/agents/${agentId}`) return agent
+    if (path === `/api/agents/${agentId}`) {
+      if (detailFailsOnce && detailReadFailures++ === 0) throw new Error('Fixture detail read failed once')
+      return agent
+    }
     if (path.startsWith('/api/settings/scoped?')) return { settings: [] }
     if (path === '/api/channels') return [{ id: channelId, label: 'A very long rehearsal channel name that must wrap on a phone', systemChannelType: 'personal_assistant' }]
     if (path === `/api/agents/${agentId}/triggers`) return []
