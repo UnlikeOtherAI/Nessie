@@ -44,6 +44,23 @@ const click = async (name) => {
   assert.equal(result.status, 'dispatched', JSON.stringify(result))
 }
 const state = () => page.evaluate(() => window.__readerFixture)
+const scrollReader = async (end) => page.locator('[data-reader-scroll]').evaluate(async (element, toEnd) => {
+  element.scrollTo({ top: toEnd ? element.scrollHeight : 0, behavior: 'instant' })
+  let previous = '', stable = 0, geometry
+  // Scroll events invalidate SDK leases on the render cycle, and the reader
+  // measures its iframe in rAF. Finish browser preparation before minting refs.
+  for (let frame = 0; frame < 10; frame++) {
+    await new Promise((done) => requestAnimationFrame(done))
+    geometry = { top: element.scrollTop, height: element.scrollHeight, viewport: element.clientHeight,
+      frameHeight: element.querySelector('iframe')?.getBoundingClientRect().height ?? 0 }
+    const current = JSON.stringify(geometry)
+    const expected = toEnd ? Math.max(0, geometry.height - geometry.viewport) : 0
+    stable = current === previous && Math.abs(geometry.top - expected) < 1 ? stable + 1 : 0
+    if (stable >= 2) return
+    previous = current
+  }
+  throw new Error(`reader_scroll_not_settled: ${JSON.stringify(geometry)}`)
+}, end)
 const fixture = async (surface, suffix = '') => {
   await page.goto(`${ADMIN_URL}/e2e/site-agent-readers/index.html?surface=${surface}${suffix}`)
   await page.locator('[data-ready]').waitFor()
@@ -90,14 +107,14 @@ try {
     assert.equal(followed, 1, 'A retired link reference must not navigate again')
     mail = await observed('mail_html_read')
     const oldLink = mail.links[0].ref
-    await page.locator('[data-reader-scroll]').evaluate((element) => { element.scrollTop = element.scrollHeight })
+    await scrollReader(true)
     assert.equal((await invoke('mail_html_open_link', { ref: oldLink })).status, 'failed')
-    await page.locator('[data-reader-scroll]').evaluate((element) => { element.scrollTop = 0 })
+    await scrollReader(false)
     mail = await observed('mail_html_read')
     await anchor.evaluate((element) => { element.href = 'https://example.com/changed' })
     assert.equal((await invoke('mail_html_open_link', { ref: mail.links[0].ref })).status, 'failed')
     stage = 'mail-scroll-current-portion'
-    await page.locator('[data-reader-scroll]').evaluate((element) => { element.scrollTop = element.scrollHeight })
+    await scrollReader(true)
     mail = await observed('mail_html_read')
     assert.match(mail.text, /Offscreen footer sentinel/)
     assert.equal(mail.text.includes('Painted email introduction'), false)
