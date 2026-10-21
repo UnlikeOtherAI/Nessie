@@ -24,13 +24,17 @@ export const verifyVoiceDestination = async ({ page, origin, artifacts, control 
     await page.reload()
     await voice.getByText('Alex · client assistant', { exact: true }).waitFor()
     await voice.click()
-    await page.getByRole('menu', { name: 'Which agent should answer calls?', exact: true })
-      .getByRole('menuitem', { name: 'Texts only', exact: true }).click()
+    await Promise.all([page.waitForResponse((response) => response.url().endsWith('/voice-agent')
+      && response.status() === 200), page.getByRole('menu', {
+      name: 'Which agent should answer calls?', exact: true,
+    }).getByRole('menuitem', { name: 'Texts only', exact: true }).click()])
     await page.reload()
     await voice.getByText('Texts only', { exact: true }).waitFor()
     await voice.click()
-    await page.getByRole('menu', { name: 'Which agent should answer calls?', exact: true })
-      .getByRole('menuitem', { name: 'Personal Assistant', exact: true }).click()
+    await Promise.all([page.waitForResponse((response) => response.url().endsWith('/voice-agent')
+      && response.status() === 200), page.getByRole('menu', {
+      name: 'Which agent should answer calls?', exact: true,
+    }).getByRole('menuitem', { name: 'Personal Assistant', exact: true }).click()])
     await page.reload()
     await voice.getByText('Personal Assistant', { exact: true }).waitFor()
     await sms.click()
