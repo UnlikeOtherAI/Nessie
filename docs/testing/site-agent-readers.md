@@ -45,7 +45,10 @@ edits only the preview. Sidebar references are bounded, current-list-only and
 retire on data/order/navigation changes. Previously observed rows may remain
 usable after ordinary scrolling, with fresh disabled/private and owner checks.
 Disabled rows cannot be moved or targeted. A list without its existing reorder
-permission has no reorder registration. Hidden or absent resize separators have
+permission has no reorder registration. The list publishes its committed DOM root
+through its ref callback before its descendant reorder owner registers; initial
+registration does not depend on a later scrollbar render or pointer interaction.
+Hidden or absent resize separators have
 no callable capability; fixed/full-screen layouts retain their existing behavior.
 No synthetic keyboard API is used.
 
@@ -62,7 +65,8 @@ server and closes it in `finally`. At 1280 and 390 px it drives the actual share
 components through the SDK dispatcher and active overlay roots. It checks painted
 mail reading, clipping/privacy/other-frame exclusion, scrolling, link activation
 through its real default popup navigation and changed destinations; crop bounds, stale references, busy refusal and a real
-512 px PNG save; mailbox order commits and disabled/private/navigation/read-only
+512 px PNG save; initial mailbox registration without preparatory interaction,
+order commits and disabled/private/navigation/read-only
 refusals; and all four separator owners' units, bounds, commit callbacks, stale
 references and unavailable layouts. Screenshots and stage-specific failure
 receipts stay outside the worktree. This is controlled component evidence, not

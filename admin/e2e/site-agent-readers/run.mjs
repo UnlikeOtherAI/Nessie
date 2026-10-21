@@ -199,10 +199,13 @@ try {
     assert.equal((await inspect()).capabilities.some((capability) => capability.name === 'image_crop_inspect'), false)
     completed.push({ width, crop: true, busyRefused: true, normalPngSave: true })
 
-    stage = 'sidebar-current-order'
+    stage = 'sidebar-initial-mount-registration'
     await fixture('sidebar')
+    // No pointer interaction, delayed scrollbar rerender or capability retry:
+    // the initially committed ready list must already own its registration.
     let order = await observed('sidebar_order_inspect')
     assert.equal(order.rows.length, 3)
+    stage = 'sidebar-current-order'
     const first = order.rows.find((row) => row.label === 'first mailbox')
     const third = order.rows.find((row) => row.label === 'third mailbox')
     assert.equal((await invoke('sidebar_order_move', { ref: first.ref, toRef: 'disabled' })).status, 'failed')
@@ -281,8 +284,21 @@ try {
 } catch (error) {
   console.error(error)
   console.error(admin.output().slice(-4000))
+  const current = await page?.evaluate(async () => {
+    const snapshot = await window.__siteAgentCanvasTools?.inspect()
+    return { indexStatus: snapshot?.status,
+      capabilities: snapshot?.status === 'observed'
+        ? snapshot.value.capabilities.map(({ name }) => name) : [],
+      sidebarLists: [...document.querySelectorAll('.sidebar-menu-list')].slice(0, 20).map((element) => {
+        const bounds = element.getBoundingClientRect(), style = getComputedStyle(element)
+        return { connected: element.isConnected, bounds: bounds.toJSON(), display: style.display,
+          visibility: style.visibility, private: Boolean(element.closest('[data-nessie-private]')),
+          rows: element.querySelectorAll('[data-sidebar-reorder-id]').length }
+      }),
+    }
+  }).catch(() => undefined)
   await writeFile(resolve(evidence, 'failure.json'), JSON.stringify({ stage, width,
-    error: { name: error.name, message: error.message }, completed }, null, 2))
+    error: { name: error.name, message: error.message }, current, completed }, null, 2))
   await page?.screenshot({ path: resolve(evidence, `failure-${width}.png`) }).catch(() => undefined)
   process.exitCode = 1
 } finally {
