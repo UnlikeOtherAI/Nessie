@@ -67,6 +67,57 @@ test('browser inventory uses the page observer visible-text naming boundaries', 
   } finally { await browser.close() }
 })
 
+test('browser inventory uses painted modal and stacking-context order and fails closed on ambiguity', async () => {
+  const { chromium } = await import('playwright-core')
+  const browser = await chromium.launch({ headless: true, channel: 'chrome' })
+  try {
+    const page = await browser.newPage({ viewport: { width: 800, height: 600 } })
+    await page.setContent(`<!doctype html><style>
+      body { margin: 0 }
+      dialog { width: 240px; height: 160px; margin: auto; padding: 0; border: 0 }
+      #stacking, #ambiguous { display: none }
+      #stacking { position: fixed; inset: 0 }
+      #low-context { position: fixed; inset: 0; z-index: 1; pointer-events: none }
+      #nested-dialog { position: absolute; inset: 0; z-index: 99999; background: #c00; pointer-events: auto }
+      #top-dialog { position: fixed; inset: 0; z-index: 2; background: #0c0 }
+      #ambiguous { position: fixed; inset: 0 }
+      #left-dialog { position: fixed; left: 0; top: 0; width: 180px; height: 180px }
+      #right-dialog { position: fixed; right: 0; top: 0; width: 180px; height: 180px }
+    </style>
+    <dialog id="first"><button>First modal action</button></dialog>
+    <dialog id="second"><button>Second modal action</button></dialog>
+    <div id="stacking"><div id="low-context"><section id="nested-dialog" role="dialog" aria-label="Nested covered">
+      <button>Nested covered action</button></section></div>
+      <section id="top-dialog" role="dialog" aria-label="Top painted"><button>Top painted action</button></section>
+    </div>
+    <div id="ambiguous"><section id="left-dialog" role="dialog" aria-label="Left dialog"><button>Left action</button></section>
+      <section id="right-dialog" role="dialog" aria-label="Right dialog"><button>Right action</button></section></div>`)
+    const names = (inventory) => inventory.controls.map(({ name }) => name)
+
+    for (const order of [['first', 'second'], ['second', 'first']]) {
+      await page.evaluate((ids) => { for (const id of ids) document.getElementById(id).showModal() }, order)
+      const inventory = await collectVisibleActionInventory(page)
+      assert.equal(inventory.rootStatus, 'resolved')
+      assert.deepEqual(names(inventory), [`${order[1] === 'first' ? 'First' : 'Second'} modal action`],
+        `top-layer owner follows showModal order ${order.join(' then ')}`)
+      await page.evaluate((ids) => { for (const id of ids) document.getElementById(id).close() }, [...order].reverse())
+    }
+
+    await page.locator('#stacking').evaluate((node) => { node.style.display = 'block' })
+    const nested = await collectVisibleActionInventory(page)
+    assert.equal(nested.rootStatus, 'resolved')
+    assert.deepEqual(names(nested), ['Top painted action'],
+      'hit testing beats a larger z-index nested in a lower stacking context')
+
+    await page.locator('#stacking').evaluate((node) => { node.style.display = 'none' })
+    await page.locator('#ambiguous').evaluate((node) => { node.style.display = 'block' })
+    const ambiguous = await collectVisibleActionInventory(page)
+    assert.equal(ambiguous.rootStatus, 'ambiguous')
+    assert.deepEqual(compareAdvertisedActions({ status: 'observed', value: { capabilityStatus: 'ready', controls: [] } },
+      ambiguous), { status: 'partial', code: 'FOREGROUND_ROOT_UNRESOLVED', expected: 0, matched: 0 })
+  } finally { await browser.close() }
+})
+
 test('the live request guard allows reads and narrow session/page owners while blocking business writes', () => {
   const id = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa'
   const adminOrigin = 'https://app.nessie.works', apiOrigin = 'https://api.nessie.works'

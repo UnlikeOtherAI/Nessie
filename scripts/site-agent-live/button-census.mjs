@@ -103,16 +103,61 @@ export const collectVisibleActionInventory = (page) => page.evaluate((actionRole
     .filter((element) => visible(element) && !element.querySelector('[data-nessie-assistant-panel]')
       && (element.getAttribute('role') !== 'listbox'
         || ['absolute', 'fixed'].includes(getComputedStyle(element).position)))
-  const z = (element) => {
-    let highest = 0
-    try { if (element.matches(':modal, :popover-open')) highest = 10_000_000_000 } catch { /* old Chrome */ }
-    for (let node = element; node instanceof HTMLElement; node = node.parentElement) {
-      highest = Math.max(highest, Number(getComputedStyle(node).zIndex) || 0)
-    }
-    return highest
+  const points = (element) => {
+    const rect = element.getBoundingClientRect()
+    const left = Math.max(0, rect.left), right = Math.min(document.documentElement.clientWidth, rect.right)
+    const top = Math.max(0, rect.top), bottom = Math.min(document.documentElement.clientHeight, rect.bottom)
+    if (right <= left || bottom <= top) return []
+    const x = (fraction) => left + (right - left) * fraction
+    const y = (fraction) => top + (bottom - top) * fraction
+    return [[.5, .5], [.25, .25], [.75, .25], [.25, .75], [.75, .75]]
+      .map(([horizontal, vertical]) => ({ x: x(horizontal), y: y(vertical) }))
   }
-  overlays.sort((left, right) => z(left) - z(right))
-  const root = overlays.at(-1) ?? document.body
+  const foremostOverlay = (candidates) => {
+    if (!candidates.length || typeof document.elementsFromPoint !== 'function') return null
+    const candidateSet = new Set(candidates)
+    const coveredBy = new Map(candidates.map((element) => [element, new Set()]))
+    const foregroundAtPoint = new Set()
+    for (const subject of candidates) {
+      for (const point of points(subject)) {
+        const stack = [], seen = new Set()
+        for (const hit of document.elementsFromPoint(point.x, point.y)) {
+          for (let node = hit; node; node = node.parentElement) {
+            if (candidateSet.has(node) && !seen.has(node)) { stack.push(node); seen.add(node) }
+          }
+        }
+        const foreground = stack[0]
+        if (!foreground) continue
+        foregroundAtPoint.add(foreground)
+        if (foreground !== subject) coveredBy.get(foreground).add(subject)
+        for (let index = 0; index < stack.length; index++) {
+          for (const covered of stack.slice(index + 1)) coveredBy.get(stack[index]).add(covered)
+        }
+      }
+    }
+    const winners = candidates.filter((element) => foregroundAtPoint.has(element)
+      && !candidates.some((other) => other !== element && coveredBy.get(other).has(element)))
+    return winners.length === 1 ? winners[0] : null
+  }
+  let root = document.body
+  let rootStatus = 'resolved'
+  if (overlays.length) {
+    const openDialogs = [...document.querySelectorAll('dialog[open]')]
+    const supportsModalSelector = globalThis.CSS?.supports('selector(:modal)') ?? false
+    if (openDialogs.length && !supportsModalSelector) rootStatus = 'unavailable'
+    else {
+      const modalDialogs = openDialogs.filter((dialog) => dialog.matches(':modal'))
+      if (modalDialogs.length) {
+        const modal = foremostOverlay(modalDialogs)
+        if (!modal) rootStatus = 'ambiguous'
+        else overlays.splice(0, overlays.length, ...overlays.filter((element) => element === modal || modal.contains(element)))
+      }
+      if (rootStatus === 'resolved') root = foremostOverlay(overlays) ?? (overlays.length ? null : document.body)
+      if (!root) rootStatus = 'ambiguous'
+    }
+  }
+  if (rootStatus !== 'resolved') return { rootStatus, controls: [], unnamed: 0, disabled: 0,
+    menuTriggers: 0, scrollables: [], links: [], rootRole: null }
   const inViewport = (element) => {
     const rect = element.getBoundingClientRect()
     let left = 0, top = 0, right = innerWidth, bottom = innerHeight
@@ -179,13 +224,16 @@ export const collectVisibleActionInventory = (page) => page.evaluate((actionRole
     })
   const links = [...root.querySelectorAll('a[href]')].filter((element) => visible(element) && inViewport(element))
     .map((element) => element.href)
-  return { controls, unnamed: controls.filter(({ name }) => !name).length,
+  return { rootStatus, controls, unnamed: controls.filter(({ name }) => !name).length,
     disabled: candidates.length - controls.length, menuTriggers: controls.filter(({ menuTrigger }) => menuTrigger).length,
     scrollables, links, rootRole: root.getAttribute('role') ?? (root.tagName === 'BODY' ? 'body' : 'dialog') }
 }, [...ACTION_ROLES])
 
 /** Strict multiset comparison; returned receipts contain counts and status only. */
 export const compareAdvertisedActions = (snapshot, inventory) => {
+  if (inventory?.rootStatus && inventory.rootStatus !== 'resolved') {
+    return { status: 'partial', code: 'FOREGROUND_ROOT_UNRESOLVED', expected: inventory.controls.length, matched: 0 }
+  }
   if (snapshot?.status !== 'observed' || !snapshot.value || typeof snapshot.value !== 'object') {
     return { status: 'failed', code: 'PAGE_INSPECT_FAILED', expected: inventory.controls.length, matched: 0 }
   }
