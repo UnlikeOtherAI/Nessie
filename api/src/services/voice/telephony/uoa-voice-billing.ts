@@ -37,7 +37,12 @@ export const uoaVoiceBilling = (deps: Deps = {}) => {
     throw new UoaBillingError('UOA_BILLING_UNCONFIGURED',
       'A Nessie voice runtime app key is required.', 503)
   }
-  const base = new URL(env.UOA_BASE_URL?.trim() || 'https://authentication.unlikeotherai.com')
+  let base: URL
+  try {
+    base = new URL(env.UOA_BASE_URL?.trim() || 'https://authentication.unlikeotherai.com')
+  } catch {
+    throw new UoaBillingError('UOA_BILLING_UNCONFIGURED', 'Invalid UOA origin.', 503)
+  }
   if (base.username || base.password || base.pathname !== '/' || base.search || base.hash
     || (env.NODE_ENV === 'production' && base.protocol !== 'https:')
     || !['http:', 'https:'].includes(base.protocol)) {
