@@ -99,14 +99,15 @@ runDatabaseTest('the share affordance is offered to a direct reader, not a grant
       threadId: s.threadId,
     },
   })
-  // A team scope, so a standing rule is permitted in principle — that keeps the
-  // assertion about *who* may share, not about the kind of material.
+  // The outsider is a member of the same selected team. A team basis would
+  // make them a direct reader, so use the insider's personal basis to prove
+  // the grant recipient cannot share onward.
   await prisma.messageBasisScope.create({
     data: {
       messageId: message.id,
       organizationId: s.organizationId,
-      scopeId: s.teamId,
-      scopeType: 'team',
+      scopeId: s.insiderId,
+      scopeType: 'user',
     },
   })
 
@@ -122,7 +123,7 @@ runDatabaseTest('the share affordance is offered to a direct reader, not a grant
     userId: s.insiderId,
   })
   assert.equal(forInsider.restrictedSources, true, 'a direct reader is the one who can share')
-  assert.equal(forInsider.canShareStanding, true)
+  assert.equal(forInsider.canShareStanding, false)
 
   // Now let the outsider in by grant rather than by entitlement.
   await prisma.disclosureGrant.create({
