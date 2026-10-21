@@ -35,5 +35,9 @@ export const personalSmsGuestAvailability = async (prisma: PrismaClient, input: 
   const blocks = await queryFreeBusy(calendarFetch, credential.credential.accessToken,
     { timeMin: window.start, timeMax: window.end, emails: [credential.externalUserId] })
   if (!await input.authorize()) throw new Error('SMS_CALENDAR_AUTHORITY_UNAVAILABLE')
-  return { ...window, busy: blocks.map(({ start, end }) => ({ start, end })) }
+  return { ...window, busy: blocks.flatMap(({ start, end }) => {
+    const lower = Math.max(Date.parse(start), Date.parse(window.start))
+    const upper = Math.min(Date.parse(end), Date.parse(window.end))
+    return lower < upper ? [{ start: new Date(lower).toISOString(), end: new Date(upper).toISOString() }] : []
+  }) }
 }
