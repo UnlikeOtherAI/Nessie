@@ -207,3 +207,26 @@ worker and team-admin filters and bounded concurrency. A dedicated migrated
 pgvector database is still required for persisted approval/resumption proof;
 fixture tests do not establish live call, Google mutation or rendered approval
 success. This change adds no UI surface and does not activate live calling.
+
+### 2026-10-21 telephone guest verification
+
+On the isolated Maxis checkout at `10395e5fdb`, scoped ESLint passed. The bounded
+Turbo run of `test:telephone test:personal-sms`, filtered to worker and team-admin
+with concurrency one, passed all 36 tasks. Team-admin reported 12 telephone and
+nine SMS passes; worker reported four telephone and 17 SMS passes. These are 42
+test executions with overlap between suites, not 42 distinct cases. Two
+database-dependent SMS cases explicitly skipped; no migrated database coverage
+is claimed. Team-admin production compilation passed as a Turbo dependency.
+
+Self-review and focused tests caught and repaired booking replay comparison
+that depended on JSON property order, and a shared availability export typo.
+The final run covers both fixes, exact-team authority fixtures, unchanged SMS
+operation identity, and voice approval-continuation binding transfer.
+
+The combined API gate and required worker rebuild were attempted, but the
+worker prerequisite stopped on unavailable private `@deep/agent` declarations
+and resulting type errors. API telephone tests therefore did not execute.
+Full worker compilation, persisted approval/resumption against an exclusive
+migrated pgvector database, the rendered owner approval journey, real Google
+mutation and live telephone proof remain outstanding. No provider calls or
+shared database mutations were performed for this verification.
