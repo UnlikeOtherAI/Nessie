@@ -693,3 +693,10 @@ transcripts and human transfer need their own implementation and acceptance.
 The new routes must be registered with the integrated telephone-model resolver.
 No live routing change, paid provider request or external telephone call was
 performed by this implementation. Tests and deployed acceptance are pending.
+
+The runtime now applies Twilio's documented `TimeLimit` Call update to the exact
+in-progress leg before opening Ledger. The regional mutation validates the
+account, CallSid, From, To and active status, without changing TwiML or SMS
+routing. The [Call resource reference](https://www.twilio.com/docs/voice/api/call-resource)
+documents this update parameter. A real-call cutoff observation is still required
+before configuring UOA's cutoff evidence as verified.

@@ -1,7 +1,7 @@
 import WebSocket from 'ws'
 import type { PrismaClient } from '@prisma/client'
 import type { LedgerIdentityService } from '@nessie/runtime'
-import { twilioControlVoiceCall, type CommsSmsRuntime } from '@nessie/team-admin'
+import { twilioControlVoiceCall, twilioLimitVoiceCall, type CommsSmsRuntime } from '@nessie/team-admin'
 import { createLedgerTelephoneBridge } from './ledger-telephone-bridge.js'
 import { phoneBillingGrant, phoneLedgerAttribution, telephoneLedgerHeaders,
   PhoneBillingOperation } from './phone-paid-admission.js'
@@ -26,6 +26,8 @@ export const openPaidPhoneAudio = (input: {
   } } })
   const saved = PhoneBillingOperation.parse(operation.input)
   if (saved.reservationId !== call.billingReservationId) throw new Error('Telephone reservation changed')
+  await twilioLimitVoiceCall(sms.provider, { sid: call.providerCallSid, from: call.fromNumber,
+    to: call.toNumber, maxDurationSeconds: saved.maxDurationSeconds })
   await recordPhoneStreamEvidence(prisma, call.id, 'start')
   const auth = await telephoneLedgerHeaders({ identity,
     attribution: phoneLedgerAttribution(call, grant.billing_origin!) })
