@@ -15,7 +15,8 @@ export const mcpOriginalAuthorityFixture = async (answer: () => Promise<Response
   const identity = { organizationId: 'uoa-org', subject: 'subject-1', teamId: 'uoa-team-a',
     tokenVersion: 4, assuranceCredentialId: randomUUID() }
   let revokedAt: Date | null = null
-  const custody = () => ({ ...identity, assuranceId: identity.assuranceCredentialId,
+  const custody = () => ({ ...identity, id: identity.assuranceCredentialId,
+    assuranceId: identity.assuranceCredentialId,
     clientDomain: settings.sourceDomain, revokedAt, expiresAt: new Date(Date.now() + 600_000),
     ...encryptWithKeyRing(toEncryptionKeyRing('mcp-original-proof-fixture'), 'uoa.assurance', 'opaque-ref') })
   const prisma = {
