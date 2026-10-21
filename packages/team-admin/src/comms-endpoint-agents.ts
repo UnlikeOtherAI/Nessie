@@ -187,7 +187,8 @@ export const setCommsEndpointAgentAccess = async (
         organizationId: input.organizationId, teamId: endpoint.teamId, ownerSubject: personalAllocation.personalOwnerSub,
       }) : null
       if (personalAllocation && !personalHome) {
-        throw new CommsEndpointAgentError('AGENT_ACCESS_UNAVAILABLE', 'The owner must have a private PA home in this team')
+        throw new CommsEndpointAgentError('AGENT_ACCESS_UNAVAILABLE',
+          'The owner must have a private PA home in this team')
       }
       const personalAssistant = personalHome?.agentId === input.agentId
       if (!personalAssistant && !eligibleAgent(agent, input.organizationId)) {
