@@ -1,5 +1,5 @@
 import { isRecord, type SiteAgentResult } from './contract.js'
-import { isSiteAgentPrivate, isSiteAgentVisible, type ObservedControl } from './observer.js'
+import { isSiteAgentPrivate, isSiteAgentVisible, siteAgentControlName, type ObservedControl } from './observer.js'
 import type { PageToolDescriptor } from './page-tools.js'
 import { Validator } from '@cfworker/json-schema'
 import { SITE_AGENT_CAPABILITIES_CHANGED, siteAgentCapabilities,
@@ -9,6 +9,7 @@ export const NATIVE_PAGE_TOOL_PREFIX = 'nessie_site_agent.'
 type Annotations = { readOnlyHint: boolean; untrustedContentHint: boolean; consequentialHint: boolean }
 export type ObservedCapability = {
   ref: string; name: string; description: string; inputSchema: Record<string, unknown>; annotations?: Annotations
+  scope?: { ref: string; name: string }
 }
 export type CapabilitySnapshot = {
   capabilityFingerprint: string; capabilityStatus: 'ready' | 'unavailable' | 'truncated'
@@ -50,9 +51,10 @@ const bounded = async <T>(promise: Promise<T>): Promise<T> => {
 /** Ephemeral current-document index. Native metadata is untrusted and never a durable procedure. */
 export class WebMcpCapabilityIndex {
   private definitions: Omit<ObservedCapability, 'ref'>[] = []
+  private entries: { key: string; definition: Omit<ObservedCapability, 'ref' | 'scope'> }[] = []
   private native = new Map<string, RegisteredPageTool>()
   private local = new Map<string, { registration: RegisteredSiteAgentCapabilities; definition: SiteAgentCapabilityDefinition }>()
-  private leases = new Map<string, { name: string; definition: string }>()
+  private leases = new Map<string, { key: string; definition: string }>()
   private status: CapabilitySnapshot['capabilityStatus'] = 'ready'
   private revision = 0
   private disposed = false
@@ -78,16 +80,17 @@ export class WebMcpCapabilityIndex {
   private async refresh(): Promise<void> {
     const revision = this.revision
     let definitions: Omit<ObservedCapability, 'ref'>[] = []
+    let entries: typeof this.entries = []
     const native = new Map<string, RegisteredPageTool>()
     const local = new Map<string, { registration: RegisteredSiteAgentCapabilities; definition: SiteAgentCapabilityDefinition }>()
     let status: CapabilitySnapshot['capabilityStatus'] = 'ready'
     try {
-        const tools: (RegisteredPageTool | SiteAgentCapabilityDefinition)[] = []
+        const tools: { key: string; tool: RegisteredPageTool | SiteAgentCapabilityDefinition }[] = []
         for (const registration of siteAgentCapabilities(this.document)) {
           if (!this.localAvailable(registration)) continue
-          for (const definition of registration.definitions) {
-            if (local.has(definition.name)) throw new Error('duplicate_native_tool')
-            local.set(definition.name, { registration, definition }); tools.push(definition)
+          for (const [index, definition] of registration.definitions.entries()) {
+            const key = `local:${registration.id}:${index}`
+            local.set(key, { registration, definition }); tools.push({ key, tool: definition })
           }
         }
         if (this.context) {
@@ -98,20 +101,20 @@ export class WebMcpCapabilityIndex {
           if (tool.window !== this.document.defaultView || tool.origin !== this.document.location.origin) continue
           if (typeof tool.name !== 'string') throw new Error('invalid_native_tool')
           if (tool.name.startsWith(NATIVE_PAGE_TOOL_PREFIX)) continue
-          if (local.has(tool.name)) throw new Error('duplicate_native_tool')
-          native.set(tool.name, tool); tools.push(tool)
+          const key = `native:${tool.name}`
+          if (native.has(key)) throw new Error('duplicate_native_tool')
+          native.set(key, tool); tools.push({ key, tool })
         }
         }
-        for (const tool of tools) {
+        for (const { key, tool } of tools) {
           if (!/^[a-zA-Z0-9_.-]{1,128}$/.test(tool.name) || typeof tool.description !== 'string'
-            || !tool.description.length || tool.description.length > 500
-            || definitions.some((definition) => definition.name === tool.name)) {
+            || !tool.description.length || tool.description.length > 500) {
             throw new Error('invalid_native_tool')
           }
           const schema = tool.inputSchema ?? { type: 'object' }
           if (!isRecord(schema)) throw new Error('invalid_native_schema')
           if (bytes(JSON.stringify(schema)) > 8_000) {
-            status = 'truncated'; definitions = []; native.clear(); local.clear(); break
+            status = 'truncated'; definitions = []; entries = []; native.clear(); local.clear(); break
           }
           const definition = { name: tool.name, description: tool.description,
             inputSchema: JSON.parse(canonicalCapabilityJson(schema)) as Record<string, unknown>, annotations: {
@@ -119,17 +122,20 @@ export class WebMcpCapabilityIndex {
               untrustedContentHint: true, consequentialHint: tool.annotations?.consequentialHint !== false,
             } }
           definitions.push(definition)
+          entries.push({ key, definition })
           if (definitions.length > 64 || bytes(canonicalCapabilityJson(definitions)) > 32_000) {
-            status = 'truncated'; definitions = []; native.clear(); local.clear(); break
+            status = 'truncated'; definitions = []; entries = []; native.clear(); local.clear(); break
           }
         }
-    } catch { status = 'unavailable'; definitions = []; native.clear(); local.clear() }
+    } catch { status = 'unavailable'; definitions = []; entries = []; native.clear(); local.clear() }
     if (this.disposed || revision !== this.revision) throw new Error('stale_capabilities')
-    definitions.sort((left, right) => left.name < right.name ? -1 : left.name > right.name ? 1 : 0)
+    definitions = [...new Map(definitions.map((definition) => [canonicalCapabilityJson(definition), definition])).entries()]
+      .sort(([left], [right]) => left < right ? -1 : left > right ? 1 : 0).map(([, definition]) => definition)
     const before = canonicalCapabilityJson({ status: this.status, definitions: this.definitions })
     const after = canonicalCapabilityJson({ status, definitions })
     this.native = native
     this.local = local
+    this.entries = entries
     this.status = status; this.definitions = definitions
     if (this.current && before !== after) { this.invalidate(); this.onChange() }
   }
@@ -151,10 +157,12 @@ export class WebMcpCapabilityIndex {
       native: this.definitions, controls: this.controls })
     if (this.disposed || revision !== this.revision) throw new Error('stale_capabilities')
     this.leases.clear()
-    const capabilities = this.definitions.map((definition) => {
+    const capabilities = this.entries.map(({ key, definition }) => {
       const ref = `t-${crypto.randomUUID()}`
-      this.leases.set(ref, { name: definition.name, definition: canonicalCapabilityJson(definition) })
-      return { ref, ...definition }
+      this.leases.set(ref, { key, definition: canonicalCapabilityJson(definition) })
+      const registration = this.local.get(key)?.registration
+      return { ref, ...definition, ...(registration ? { scope: { ref: `s-${registration.id}`,
+        name: siteAgentControlName(registration.root).replace(/\s+/g, ' ').trim().slice(0, 160) } } : {}) }
     })
     this.current = { capabilityFingerprint, capabilityStatus, capabilities }
     return this.current
@@ -172,9 +180,9 @@ export class WebMcpCapabilityIndex {
     if (signal?.aborted || revision !== this.revision || this.current !== observed || this.status !== 'ready') {
       return { status: 'failed', error: 'stale_capability' }
     }
-    const definition = this.definitions.find((tool) => tool.name === lease.name)
-    const tool = this.native.get(lease.name)
-    const local = this.local.get(lease.name)
+    const definition = this.entries.find((tool) => tool.key === lease.key)?.definition
+    const tool = this.native.get(lease.key)
+    const local = this.local.get(lease.key)
     if ((!tool && !local) || !definition || canonicalCapabilityJson(definition) !== lease.definition
       || await fingerprint({ version: 1, status: this.status, tools: this.descriptors,
         native: this.definitions, controls: this.controls }) !== expected) {
@@ -199,7 +207,7 @@ export class WebMcpCapabilityIndex {
   }
 
   dispose(): void {
-    this.disposed = true; this.invalidate(); this.native.clear(); this.local.clear(); this.definitions = []
+    this.disposed = true; this.invalidate(); this.native.clear(); this.local.clear(); this.definitions = []; this.entries = []
     this.context?.removeEventListener?.('toolchange', this.changed)
     this.document.removeEventListener?.(SITE_AGENT_CAPABILITIES_CHANGED, this.changed)
   }

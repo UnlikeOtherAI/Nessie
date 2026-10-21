@@ -10,6 +10,7 @@ export const SiteAgentToolDescriptorSchema = z.object({
 }).strict()
 export const SiteAgentCapabilitySchema = z.object({
   ref: Ref, name: z.string().min(1).max(128), description: z.string().min(1).max(500),
+  scope: z.object({ ref: Ref, name: z.string().max(160) }).strict().optional(),
   inputSchema: z.record(z.unknown()), annotations: z.object({
     readOnlyHint: z.boolean(), untrustedContentHint: z.boolean(), consequentialHint: z.boolean(),
   }).strict().optional(),
