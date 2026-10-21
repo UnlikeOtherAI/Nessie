@@ -96,7 +96,16 @@ const saved = async (page, fixture, before) => {
 }
 /** A screen sliding in stays inert until it lands; what is typed into it before then goes nowhere. */
 const live = (page, locator) => locator.and(page.locator(':not([inert] *)'))
-const inspect = async (page) => page.evaluate(() => window.__siteAgentClientsFixture.tools.inspect())
+const ensureSiteAgentFixture = async (page) => {
+  const installed = await page.evaluate(() => Boolean(window.__siteAgentClientsFixture)).catch(() => false)
+  if (installed) return
+  await page.addScriptTag({ type: 'module', url: '/e2e/site-agent-clients/bridge.ts' })
+  await page.waitForFunction(() => window.__siteAgentClientsFixture)
+}
+const inspect = async (page) => {
+  await ensureSiteAgentFixture(page)
+  return page.evaluate(() => window.__siteAgentClientsFixture.tools.inspect())
+}
 const execute = async (page, name, args) => page.evaluate(({ name, args }) =>
   window.__siteAgentClientsFixture.tools.execute(name, args), { name, args })
 const assertCoverage = async (page, label) => {
