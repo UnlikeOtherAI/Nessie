@@ -62,6 +62,7 @@ export const readEmbedAction = (
     && (args.limit === undefined || integer(args.limit, 1, 200))
     && (args.selectRef === undefined || ref(args.selectRef))
     && (args.optionOffset === undefined || (ref(args.selectRef) && integer(args.optionOffset, 0, 20000)))
+  if (name === 'page_screenshot') valid = keys(args, [])
   if (name === 'page_click') valid = readSiteAgentClick(args) !== null
   if (name === 'page_fill') valid = keys(args, ['fields']) && Array.isArray(args.fields)
     && args.fields.length >= 1 && args.fields.length <= 10 && args.fields.every((field) => isRecord(field)

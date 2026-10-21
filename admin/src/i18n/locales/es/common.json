@@ -364,6 +364,7 @@
     "teaching": "El modo de aprendizaje está activo. Se comprueba que los procedimientos no contengan información privada antes de guardarlos.",
     "you": "Tú",
     "agent": "Nessie",
+    "screenshot": "Captura de la página actual",
     "working": "Trabajando…",
     "error": "No he podido completar este paso. Inténtalo de nuevo.",
     "reviewing": "Revisando…",

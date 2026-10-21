@@ -74,6 +74,16 @@ signal with the registration owner's lifetime. Cancelling one invocation
 leaves sibling work registered; disposal cancels all remaining work, including
 captured callbacks. This follows Chrome's [imperative execution contract](https://developer.chrome.com/docs/ai/webmcp/imperative-api#handle-tool-cancellation).
 
+`page_screenshot` is also available to the current-page conversation. It
+produces a bounded DOM-rendered JPEG of the active visible root, excluding
+private controls and the assistant overlay. The browser bridge carries the
+ephemeral image to the chat preview; the server receives capture dimensions
+only, so the assistant must not claim to have visually inspected it. The
+capture refuses visible canvas, video, object or iframe elements and fails
+closed if the browser cannot render or encode the result. The embed journey
+checks pixels beneath the overlapping drawer, private-field omission, bounds,
+cancellation and unsupported content at 1280 and 390 px.
+
 Concrete URLs never cross the bridge. Generic installations use the fixed
 route identity `/`; first-party integrations may supply declared route
 templates. Every content URL or active-overlay change replaces the opaque page

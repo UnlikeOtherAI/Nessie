@@ -85,6 +85,17 @@ pathname, query string or record URL. Product procedures rely on reviewed visibl
 page evidence. A site's own CSP must permit the script and Nessie frame origin;
 the integration cannot bypass the site's policy.
 
+The shared page-tool registry also exposes `page_screenshot`. It renders a
+bounded JPEG of the current viewport from the active page root, removes the
+assistant and its scrim from the captured clone, and excludes hidden, private
+and credential controls. Canvas, video, object and iframe content is refused
+because this browser-only capture cannot faithfully render it. The image bytes
+cross only the ephemeral browser bridge and appear as a preview in the chat.
+Inference, observation digests and reviewed-procedure context receive only the
+format and dimensions, with an explicit marker that the assistant cannot inspect
+the pixels. The preview is cleared on a new request, navigation, cancellation or
+team retirement; it is never saved in a procedure or durable memory.
+
 ## Nessie's first-party current-page pilot
 
 The existing right-hand Help drawer owns the pilot's Help/Chat doorway. Its
