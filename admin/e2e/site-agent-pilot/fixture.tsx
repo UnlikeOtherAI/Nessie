@@ -13,20 +13,33 @@ import { ScreenHeader } from '../../src/components/shared/ScreenHeader'
 import { Dialog } from '../../src/components/shared/Dialog'
 
 type QueuedAnswer = Partial<SiteAgentChatResponse> & { target?: string; hold?: boolean }
-const nativeTools = new Map<string, { execute: (input: unknown) => Promise<unknown> }>()
+type NativeFixtureTool = { name: string; description: string; inputSchema: Record<string, unknown>
+  execute: (input: unknown, options: { signal: AbortSignal }) => Promise<unknown> }
+const nativeTools = new Map<string, NativeFixtureTool>()
 const state = { requests: [] as SiteAgentChatInput[], pages: [] as unknown[], saves: [] as unknown[],
   answers: [] as QueuedAnswer[], tools: nativeTools, release: null as (() => void) | null,
   team: () => undefined as void }
 Object.assign(window, { __siteAgentFixture: state })
 if (new URLSearchParams(location.search).get('native') !== 'absent') {
-  Object.defineProperty(document, 'modelContext', { value: {
+  const context = Object.assign(new EventTarget(), {
     registerTool: async (
-      tool: { name: string; execute: (input: unknown) => Promise<unknown> }, owner: { signal: AbortSignal },
+      tool: NativeFixtureTool, owner: { signal: AbortSignal },
     ) => {
       nativeTools.set(tool.name, tool)
-      owner.signal.addEventListener('abort', () => { nativeTools.delete(tool.name) }, { once: true })
+      context.dispatchEvent(new Event('toolchange'))
+      owner.signal.addEventListener('abort', () => {
+        nativeTools.delete(tool.name)
+        context.dispatchEvent(new Event('toolchange'))
+      }, { once: true })
     },
-  } })
+    getTools: async () => [...nativeTools.values()].map((tool) => ({ ...tool, window, origin: location.origin })),
+    executeTool: async (tool: NativeFixtureTool, input: unknown, options: { signal: AbortSignal }) => {
+      const current = nativeTools.get(tool.name)
+      if (!current) throw new Error('Fixture native tool is unavailable')
+      return JSON.stringify(await current.execute(input, options))
+    },
+  })
+  Object.defineProperty(document, 'modelContext', { value: context })
 }
 
 const client = {
