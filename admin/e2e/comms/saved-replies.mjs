@@ -21,7 +21,6 @@ export const waitForSavedReplyRow = async (page, label, errors, consoleErrors) =
 }
 
 export const walkSavedReplyWebmcp = async ({ adminUrl, errors, fixture, page, shot, consoleErrors }) => {
-  await page.goto(`${adminUrl}/comms/saved-replies`, { waitUntil: 'domcontentloaded' })
   await page.getByRole('heading', { name: 'Saved replies' }).waitFor()
   await waitForSavedReplyRow(page, 'desktop', errors, consoleErrors)
   await assertSiteAgentCoverage(page, 'saved-replies-list')
@@ -85,6 +84,7 @@ export const walkSavedReplyWebmcp = async ({ adminUrl, errors, fixture, page, sh
 
 export const walkSavedRepliesPhone = async ({ adminUrl, errors, page, shot, consoleErrors }) => {
   await page.goto(`${adminUrl}/comms/saved-replies`, { waitUntil: 'domcontentloaded' })
+  await page.getByRole('heading', { name: 'Saved replies' }).waitFor()
   await waitForSavedReplyRow(page, 'phone', errors, consoleErrors)
   await shot(page, 'saved-replies-phone-320')
   assert(!await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth),
