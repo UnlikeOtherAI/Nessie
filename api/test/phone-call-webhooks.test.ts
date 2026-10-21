@@ -117,6 +117,55 @@ test('signed inbound call with a pending member number gets verification guidanc
   } finally { await app.close() }
 })
 
+test('signed inbound call from an unknown number keeps external Clients authority', async () => {
+  const organizationId = randomUUID(), teamId = randomUUID(), allocationId = randomUUID()
+  const incoming = { AccountSid: accountSid, CallSid: callSid,
+    From: fields.From, To: fields.To }
+  const responderId = randomUUID()
+  let savedCall: Record<string, unknown> | null = null
+  const prisma = { smsNumber: { findFirst: async () => ({ id: randomUUID() }) },
+    smsAllocation: { findFirst: async () => ({ endpointId: randomUUID() }) },
+    commsEndpointAgentAccess: { findFirst: async ({ where }: { where: { mode: string } }) => {
+      assert.equal(where.mode, 'auto')
+      return { agentId: responderId }
+    } },
+    phoneCall: { updateMany: async ({ data }: { data: Record<string, unknown> }) => {
+      savedCall = { ...savedCall, ...data }
+      return { count: 1 }
+    }, findUnique: async () => savedCall },
+    $transaction: async (run: (tx: unknown) => Promise<unknown>) => run({
+      $executeRaw: async () => undefined,
+      smsNumber: { findFirst: async () => ({ organizationId, allocations: [{
+        id: allocationId, endpoint: { teamId, status: 'active' }, voiceBinding: null,
+      }] }) },
+      phoneCall: { findUnique: async () => null,
+        create: async ({ data }: { data: Record<string, unknown> }) => {
+          savedCall = { id: callId, ...data, agentId: null,
+            proofState: 'unstarted', callerSubject: null, endedAt: null }
+          return savedCall
+        } },
+    }) }
+  const sms = { publicInboundUrl: 'https://api.example.test/api/comms/webhooks/sms/inbound',
+    provider: { config: { accountSid, webhookAuthToken: 'test-voice-webhook-token' } } }
+  const app = Fastify()
+  registerPhoneCallWebhookRoutes(app, { prisma } as unknown as RouteDeps,
+    sms as unknown as CommsSmsRuntime, {
+      lookup: async () => ({ authentication: 'none', match: null }),
+    })
+  try {
+    const response = await app.inject({ method: 'POST', url: '/api/voice/telephone/incoming',
+      headers: { 'content-type': 'application/x-www-form-urlencoded',
+        'x-twilio-signature': signature('https://api.example.test/api/voice/telephone/incoming', incoming) },
+      payload: new URLSearchParams(incoming).toString() })
+    assert.equal(response.statusCode, 200)
+    assert.equal(savedCall?.['proofState'], 'external')
+    assert.equal(savedCall?.['agentId'], responderId)
+    assert.equal(savedCall?.['callerSubject'], null)
+    assert.match(response.body, /cannot take your call right now/)
+    assert.doesNotMatch(response.body, /<Connect>/)
+  } finally { await app.close() }
+})
+
 test('a saved verified caller is admitted without another six-digit prompt', async () => {
   const organizationId = randomUUID(), teamId = randomUUID(), allocationId = randomUUID()
   const incoming = { AccountSid: accountSid, CallSid: callSid,
