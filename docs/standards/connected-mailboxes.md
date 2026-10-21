@@ -713,12 +713,6 @@ as a name or omitting a real routing row. Native account ownership uses the
 connection table's nonnullable personal owner; shared/private IMAP ownership uses
 its separate selected-team/person predicate and captured ownership revision.
 
-## Company signature
-
-Each mailbox and Gmail account has its own company-signature switch and agent
-identity; the signature is appended before a send is fingerprinted, and at
-Gmail draft creation ([email signatures](email-signatures.md)).
-
 ## Sending attachments
 
 The Mail composer keeps finished uploads through reload. Existing Gmail drafts
