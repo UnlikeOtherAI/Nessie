@@ -40,8 +40,8 @@ const seedAlerts = (store: TenantStore) =>
       { id: 'org-member-1', organizationId: 'org-1', userId: 'user-1', role: 'owner', deactivatedAt: null },
     ])
     store.seed('channel', [
-      { id: 'channel-1', organizationId: 'org-1' },
-      { id: 'channel-2', organizationId: 'org-1' },
+      { id: 'channel-1', organizationId: 'org-1', projectId: ALERT_PROJECT },
+      { id: 'channel-2', organizationId: 'org-1', projectId: ALERT_PROJECT },
     ])
     store.seed('channelMember', [
       { id: 'channel-member-1', channelId: 'channel-1', userId: 'user-1' },
