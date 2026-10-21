@@ -1,3 +1,4 @@
+import { personalGuestTelephoneInstructions } from './telephone-guest-calendar.js'
 import WebSocket from 'ws'
 import { recordPhoneAssistantText } from './phone-call-transcript.js'
 import type { PrismaClient } from '@prisma/client'
@@ -35,7 +36,7 @@ export const openPaidPhoneAudio = (input: {
       || admission.tokenVersion !== call.callerTokenVersion) throw new Error('Telephone caller revoked')
   }
   const context = await loadTelephoneCallerContext(prisma, call)
-  const tools = telephoneToolDeclarations(context)
+  const tools = telephoneToolDeclarations(context, call)
   const operation = await prisma.smsOperation.findUniqueOrThrow({ where: { organizationId_key: {
     organizationId: call.organizationId, key: call.id,
   } } })
@@ -67,7 +68,9 @@ export const openPaidPhoneAudio = (input: {
         : [
           `You are ${agent.name}, speaking with a person on a telephone. Introduce yourself briefly.`,
           'Speak naturally in the caller\'s language.',
-          'This call has public web search. You have no private history, calendar or action authority.',
+          call.direction === 'inbound' && call.callerAccessScope === 'personal_guest'
+            ? personalGuestTelephoneInstructions
+            : 'This call has public web search. You have no private history, calendar or action authority.',
           'Do not claim to have performed an action or accessed private information.',
         ].join('\n'), history: context.history, tools,
       maxOutputTokens: 1024, maxDurationSeconds, maxResponses: 32 },

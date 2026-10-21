@@ -163,3 +163,70 @@ implicit-any errors in existing worker context modules; neither reported errors
 in this tranche's changed files. No live SMS, calendar mutation, database-backed
 approval/resumption or rendered owner approval journey was exercised. These
 remain acceptance gates, not evidence supplied by the pure tests.
+
+## Personal telephone guests
+
+The API and worker now share the bounded guest calendar and booking services in
+`@nessie/team-admin`. Existing SMS operation keys and purpose stamps remain
+valid. The transport-neutral agent-run starter and billing identity capture
+also live there; the worker entry points re-export them.
+
+An inbound `personal_guest` call exposes `owner_availability({start,end})` and
+`request_owner_booking({title,start,end})`. The first returns only busy ranges
+clipped to the requested window. The second returns `awaiting_owner` and an
+opaque request ID. It creates no calendar event on the telephone tool path.
+Neither tool reads event titles, attendees, descriptions, owner instructions,
+private conversation history or the owner review result. Owner, team-member,
+unknown and outbound scopes do not receive these guest tools.
+
+Every tool rechecks the active paid call, its original grant, selected-team
+allocation and responder revision, UOA caller/owner admission, and the owner's
+live selected-team entitlement. Model speech and tool-result continuations keep
+the existing prepaid Ledger voice session; public web search keeps its existing
+Ledger tool charge and attribution. Google free/busy has no invented Ledger
+price. The private review uses the owner's ordinary metered inference identity,
+never the guest or the voice grant payer as the owner.
+
+Booking requests use the call ID plus provider tool-call ID as a durable key,
+reject changed arguments on replay, and admit at most three requests per call and 30 per caller/allocation in 24 hours.
+They appear as **Telephone scheduling request** in the owner's existing private
+PA Conversations list. The ordinary approval card is the confirmation doorway.
+Only the exact title/start/end may reach `calendar_event_create`; standing
+consent and family exemptions cannot bypass owner approval. Approval checkpoint
+resumption transfers the voice booking operation atomically.
+
+An ended call does not erase its review request. For up to 24 hours from call
+creation, review execution rechecks UOA caller and owner, the original owner,
+allocation and selected responder binding. It does not require a still-open
+media lease or spend under the ended voice reservation. Changed ownership,
+removed membership or revoked phone eligibility refuses the request. No review
+transcript or private result is returned to the caller.
+
+Focused verification is `turbo run test:telephone test:personal-sms` with API,
+worker and team-admin filters and bounded concurrency. A dedicated migrated
+pgvector database is still required for persisted approval/resumption proof;
+fixture tests do not establish live call, Google mutation or rendered approval
+success. This change adds no UI surface and does not activate live calling.
+
+### 2026-10-21 telephone guest verification
+
+On the isolated Maxis checkout at `10395e5fdb`, scoped ESLint passed. The bounded
+Turbo run of `test:telephone test:personal-sms`, filtered to worker and team-admin
+with concurrency one, passed all 36 tasks. Team-admin reported 12 telephone and
+nine SMS passes; worker reported four telephone and 17 SMS passes. These are 42
+test executions with overlap between suites, not 42 distinct cases. Two
+database-dependent SMS cases explicitly skipped; no migrated database coverage
+is claimed. Team-admin production compilation passed as a Turbo dependency.
+
+Self-review and focused tests caught and repaired booking replay comparison
+that depended on JSON property order, and a shared availability export typo.
+The final run covers both fixes, exact-team authority fixtures, unchanged SMS
+operation identity, and voice approval-continuation binding transfer.
+
+The combined API gate and required worker rebuild were attempted, but the
+worker prerequisite stopped on unavailable private `@deep/agent` declarations
+and resulting type errors. API telephone tests therefore did not execute.
+Full worker compilation, persisted approval/resumption against an exclusive
+migrated pgvector database, the rendered owner approval journey, real Google
+mutation and live telephone proof remain outstanding. No provider calls or
+shared database mutations were performed for this verification.
