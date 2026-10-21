@@ -165,6 +165,11 @@ split two ways, each pinned by `admin/test/dialog-adopters.test.ts`:
   `useOverlay` only on `split`, where it visually is a centred dialog over
   the channel list.
 
+The shared Help and chat sheet is the dialog-owned exception: a person can
+open it from a dialog's own header, so `SiteAgentGlobalRail` gives its sheet
+the modal-owned layer and Back priority. That keeps the doorway visible above
+the dialog while preserving the shared rail and its current-page scope.
+
 `EditProjectDialog`, `ChannelSettingsDialog` and `MemberManagementPopup` were
 three of the fourteen; they have since gone, replaced by a project's Settings
 page and a conversation's Details rather than by other dialogs.

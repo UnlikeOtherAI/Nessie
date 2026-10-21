@@ -1,5 +1,8 @@
 import { createPageTools, registerPageWebMcp, registerSiteAgentCapabilities, registerSiteAgentControl,
   siteAgentHostRoots } from '../../src/index.js'
+import { isSiteAgentVisible, siteAgentControlName } from '../../src/observer.js'
+import { siteAgentEditableControl } from '../../src/editable-control.js'
+import { siteAgentInputOperations } from '../../src/control-support.js'
 
 // The fixture models the current document-first draft when this Chrome lacks its experimental native API.
 // Production never installs or intercepts document.modelContext.
@@ -71,6 +74,8 @@ const render = (screen: 'list' | 'detail' | 'edit') => {
   if (screen === 'list') {
     main.innerHTML = '<h1>Items</h1><table><tbody><tr tabindex="0"><td>Sample item</td></tr></tbody></table>'
       + '<details><summary>Advanced options</summary><p>Additional page functionality</p></details>'
+      + '<a href="#details">Item guide</a><button aria-label="Open item options"><svg aria-hidden="true"></svg></button>'
+      + '<button disabled>Unavailable action</button>'
       + '<label>Uncontrolled choice<input aria-label="Uncontrolled choice" type="checkbox"></label>'
       + '<button style="opacity:0">TRANSPARENT_CONTROL_SENTINEL</button>'
       + '<div style="opacity:0"><button>TRANSPARENT_ANCESTOR_SENTINEL</button><p>TRANSPARENT_TEXT_SENTINEL</p></div>'
@@ -124,10 +129,111 @@ const duplicateCleanups: (() => void)[] = []
 render('list')
 await registerRecord(1)
 const disposeNative = await registerPageWebMcp(document, tools, () => siteAgentHostRoots(document))
+const coverageRole = (element: Element): string => {
+  const explicit = element.getAttribute('role')
+  if (explicit) return explicit
+  if (element instanceof HTMLAnchorElement) return 'link'
+  if (element instanceof HTMLButtonElement || element.tagName === 'SUMMARY') return 'button'
+  if (element instanceof HTMLInputElement) {
+    if (element.type === 'checkbox') return 'checkbox'
+    if (element.type === 'radio') return 'radio'
+    if (element.type === 'range') return 'slider'
+    if (element.type === 'number') return 'spinbutton'
+    if (['button', 'submit', 'reset'].includes(element.type)) return 'button'
+    return 'textbox'
+  }
+  if (element instanceof HTMLTextAreaElement) return 'textbox'
+  if (element instanceof HTMLSelectElement) return 'combobox'
+  return 'control'
+}
+const coverageOperations = (element: Element): string[] => {
+  if (siteAgentEditableControl(element)) return ['click', 'fill']
+  if (element instanceof HTMLSelectElement) return ['click', 'select']
+  if (element instanceof HTMLInputElement) {
+    return siteAgentInputOperations(element.type).filter((operation) => operation !== 'fill' || !element.readOnly)
+  }
+  if (element instanceof HTMLTextAreaElement) return element.readOnly ? ['click'] : ['click', 'fill']
+  return ['click']
+}
+const coverageInventory = () => {
+  const root = siteAgentHostRoots(document)[0] ?? document.body
+  const selector = 'button,a[href],input,select,textarea,summary,[role="button"],[role="link"],[role="tab"],'
+    + '[role="menuitem"],[role="menuitemcheckbox"],[role="menuitemradio"],[role="checkbox"],[role="radio"],'
+    + '[role="option"],[role="combobox"],[role="textbox"],[role="searchbox"],[role="slider"],'
+    + '[role="spinbutton"],[role="switch"],[role="treeitem"],[tabindex],[data-nessie-site-agent-gestures],'
+    + '[contenteditable]'
+  const candidates = [...document.querySelectorAll<HTMLElement>(selector)]
+  const supported: { role: string; name: string; operations: string[] }[] = []
+  const excluded = { covered: 0, disabled: 0, fileInputs: 0, hidden: 0, private: 0,
+    unsupportedEditable: 0, unnamed: 0 }
+  for (const element of candidates) {
+    const role = element.getAttribute('role') ?? ''
+    const nativeCandidate = ['BUTTON', 'A', 'INPUT', 'SELECT', 'TEXTAREA', 'SUMMARY'].includes(element.tagName)
+    const roleCandidate = ['button', 'link', 'tab', 'menuitem', 'menuitemcheckbox', 'menuitemradio', 'checkbox',
+      'radio', 'option', 'combobox', 'textbox', 'searchbox', 'slider', 'spinbutton', 'switch', 'treeitem'].includes(role)
+    if (!nativeCandidate && !roleCandidate && !element.hasAttribute('data-nessie-site-agent-gestures')
+      && !(element instanceof HTMLElement && element.tabIndex >= 0) && !siteAgentEditableControl(element)) continue
+    if (!root.contains(element)) { excluded.covered++; continue }
+    if (element instanceof HTMLInputElement && element.type === 'file') { excluded.fileInputs++; continue }
+    if (element.hasAttribute('contenteditable') && !siteAgentEditableControl(element)) {
+      if (element.getClientRects().length > 0) excluded.unsupportedEditable++
+      else excluded.hidden++
+      continue
+    }
+    if (element.matches('[data-nessie-private], [data-nessie-site-agent-ignore], [hidden], [inert], [aria-hidden="true"]')
+      || element.closest('[data-nessie-private], [data-nessie-site-agent-ignore], [hidden], [inert], [aria-hidden="true"]')
+      || (element instanceof HTMLInputElement && ['password', 'hidden'].includes(element.type))) {
+      excluded.private++; continue
+    }
+    if (!isSiteAgentVisible(element)) { excluded.hidden++; continue }
+    if (element.matches(':disabled') || element.getAttribute('aria-disabled') === 'true') {
+      excluded.disabled++; continue
+    }
+    const operations = coverageOperations(element)
+    if (!operations.length) continue
+    const name = siteAgentControlName(element).replace(/\s+/g, ' ').trim().slice(0, 160)
+    if (!name) { excluded.unnamed++; continue }
+    supported.push({ role: coverageRole(element), name, operations })
+  }
+  return { supported, excluded }
+}
 fixtureWindow.capabilitiesFixture = {
   tools, nativeAvailable, getEpoch: () => epoch, getRetired: () => retired,
   registerRecord, removeRecord: () => recordController.abort(), getNativeCalls: () => nativeCalls,
   getLocalCalls: () => localCalls, removeLocal: () => unregisterLocal(),
+  coverageInventory,
+  openForegroundRoot: (role: 'dialog' | 'native-dialog' | 'menu' | 'listbox', zIndex = 10_000) => {
+    document.getElementById('foreground-root')?.remove()
+    const root = document.createElement(role === 'native-dialog' ? 'dialog' : 'div')
+    root.id = 'foreground-root'
+    if (role !== 'native-dialog') root.setAttribute('role', role)
+    root.setAttribute('aria-label', `Foreground ${role}`)
+    root.style.cssText = `position:fixed;inset:20px;z-index:${zIndex};background:white;padding:24px`
+    root.innerHTML = role === 'listbox'
+      ? '<div role="option">Foreground list option</div><button>Foreground action</button>'
+      : '<h2>Foreground overlay</h2><label>Overlay name<input aria-label="Overlay name"></label>'
+        + '<button>Foreground action</button>'
+    document.body.append(root)
+    if (role === 'native-dialog') (root as HTMLDialogElement).showModal()
+  },
+  closeForegroundRoot: () => {
+    const root = document.getElementById('foreground-root')
+    if (root instanceof HTMLDialogElement && root.open) root.close()
+    root?.remove()
+  },
+  setAssistantPanel: (open: boolean) => {
+    document.getElementById('assistant-panel-fixture')?.remove()
+    if (!open) return
+    const panel = document.createElement('div')
+    panel.id = 'assistant-panel-fixture'
+    panel.setAttribute('role', 'dialog')
+    panel.setAttribute('aria-label', 'Help and chat')
+    panel.setAttribute('data-nessie-assistant-panel', '')
+    panel.setAttribute('data-nessie-site-agent-ignore', '')
+    panel.style.cssText = 'position:fixed;inset:24px;z-index:20000;background:white;padding:24px'
+    panel.innerHTML = '<button>Assistant private control</button>'
+    document.body.append(panel)
+  },
   beforeMutation: (mutation: typeof beforeMutation) => { beforeMutation = mutation },
   duplicateOwners: () => {
     for (const [index, hidden] of [false, false, true].entries()) {

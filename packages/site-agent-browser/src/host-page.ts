@@ -5,7 +5,9 @@ export const siteAgentHostRoots = (document: Document): Element[] => {
   const dialogs = [...document.querySelectorAll<HTMLElement>(
     'dialog[open], [popover], [role="dialog"], [role="menu"], [role="listbox"]',
   )]
-    .filter((element) => isSiteAgentVisible(element) && !element.querySelector('[data-nessie-assistant-panel]')
+    .filter((element) => isSiteAgentVisible(element)
+      && !element.matches('[data-nessie-assistant-panel]')
+      && !element.querySelector('[data-nessie-assistant-panel]')
       // Inline selection lists (the Finder's columns) are page content, not a foreground overlay.
       && (element.getAttribute('role') !== 'listbox'
         || ['absolute', 'fixed'].includes(document.defaultView?.getComputedStyle(element).position ?? '')))

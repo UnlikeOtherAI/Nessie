@@ -13,15 +13,18 @@ test('every authenticated declared route has one approved procedure template and
   const paths: string[] = collectDeclaredRouterPaths()
   const authenticated = paths.filter((path) => path.startsWith('/') && !OUTSIDE_STACK_PATHS.includes(path))
   assert.ok(authenticated.length > 150)
-  assert.deepEqual([...SITE_AGENT_ROUTE_TEMPLATES].sort(), [...authenticated].sort())
-  for (const template of authenticated) {
+  const standaloneAuthenticated = ['/documents/:spaceId/:pageId']
+  assert.deepEqual([...SITE_AGENT_ROUTE_TEMPLATES].sort(), [...authenticated, ...standaloneAuthenticated].sort())
+  for (const template of [...authenticated, ...standaloneAuthenticated]) {
     const sample = toSamplePathname(template)
-    assert.ok(matchSurface(sample), template)
+    if (!standaloneAuthenticated.includes(template)) assert.ok(matchSurface(sample), template)
     assert.equal(siteAgentRouteTemplate(sample), template, template)
   }
-  for (const path of ['/login', '/bootstrap', '/documents/secret-team/secret-page', '/unknown']) {
+  for (const path of ['/login', '/bootstrap', '/newsletter/subscribe/public-form', '/unknown']) {
     assert.equal(siteAgentRouteTemplate(path), null)
   }
+  assert.equal(siteAgentRouteTemplate('/documents/secret-team/secret-page'), '/documents/:spaceId/:pageId',
+    'A standalone window gets only its parameter-free route identity')
 })
 
 test('transport evidence reports omitted controls instead of advertising a complete scan', () => {

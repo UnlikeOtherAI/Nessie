@@ -34,6 +34,16 @@ invalidate them. The workbook additionally rechecks selection, viewport, cell
 versions and pending in-cell edits. Hidden worksheets/rows/columns are excluded.
 Local workbook application is not a server-save receipt.
 
+The local browser SDK capability fixture also checks foreground-root ownership:
+the route, a native dialog, a dialog, a menu and a positioned listbox each get a
+fresh index, while covered controls, disabled controls and file inputs are
+reported in separate buckets. `assert-advertised-coverage.mjs` maps every
+supported visible enabled fixture control to a distinct observed WebMCP ref and
+checks its advertised operations. Its inventory callback is injectable for
+rendered product journeys. The fixture additionally opens an assistant panel
+above the page and verifies that Help neither becomes the inspected root nor
+stales business-page references.
+
 The local `@nessie/admin test:e2e:site-agent-frame` journey runs the actual
 protected frame, shared browser SDK and Help/Chat rail at 1280 and 390 px. Its
 model and upstream authentication responses are controlled. It checks speech

@@ -147,8 +147,10 @@ const isCandidate = (element: Element): boolean => CONTROL_TAGS.has(element.tagN
 const operationsOf = (element: Element): ObservedControl['operations'] => {
   if (siteAgentEditableControl(element)) return ['click', 'fill']
   if (element instanceof HTMLSelectElement) return ['click', 'select']
-  if (element instanceof HTMLInputElement) return siteAgentInputOperations(element.type)
-  if (element instanceof HTMLTextAreaElement) return ['click', 'fill']
+  if (element instanceof HTMLInputElement) {
+    return siteAgentInputOperations(element.type).filter((operation) => operation !== 'fill' || !element.readOnly)
+  }
+  if (element instanceof HTMLTextAreaElement) return element.readOnly ? ['click'] : ['click', 'fill']
   return ['click']
 }
 

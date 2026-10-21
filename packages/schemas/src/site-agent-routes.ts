@@ -1,6 +1,7 @@
 // Wire allowlist generated from the authenticated declared routes. A totality test rejects drift.
 export const SITE_AGENT_ROUTE_TEMPLATES = [
   "/",
+  "/documents/:spaceId/:pageId",
   "/knowledge-base/pages/:pageId",
   "/threads",
   "/unread-messages",

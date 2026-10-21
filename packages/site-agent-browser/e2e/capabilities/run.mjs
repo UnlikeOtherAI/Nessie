@@ -5,6 +5,7 @@ import { dirname, isAbsolute, relative, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { createServer } from 'vite'
 import { chromium } from 'playwright-core'
+import { assertAdvertisedCoverage } from './assert-advertised-coverage.mjs'
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '../..')
 const sourceSha = execFileSync('git', ['rev-parse', 'HEAD'], { cwd: root, encoding: 'utf8' }).trim()
@@ -37,6 +38,7 @@ try {
   for (const width of [1280, 390]) {
     const page = await browser.newPage({ viewport: { width, height: 1100 } })
     const errors = []
+    const coverage = []
     page.on('pageerror', (error) => errors.push(error.message))
     await page.goto(origin)
     await page.waitForFunction(() => window.capabilitiesFixture)
@@ -62,14 +64,67 @@ try {
     assert.equal(list.value.capabilityStatus, 'ready')
     assert.ok(list.value.capabilities.some(({ name }) => name === 'record_patch'))
     assert.ok(list.value.capabilities.some(({ name }) => name === 'canvas_selection'))
+    const listCoverage = await assertAdvertisedCoverage(page, list, 'list')
+    assert.ok(listCoverage.excluded.disabled > 0, 'disabled controls are reported outside actionable coverage')
+    coverage.push({ surface: 'list', ...listCoverage })
+    const assistantEpoch = await page.evaluate(() => window.capabilitiesFixture.getEpoch())
+    await page.evaluate(() => window.capabilitiesFixture.setAssistantPanel(true))
+    const withAssistant = await inspect()
+    assert.equal(await page.evaluate(() => window.capabilitiesFixture.getEpoch()), assistantEpoch,
+      'opening Help does not change the business-page lease')
+    assert.ok(withAssistant.value.text.includes('Items'), 'Help does not replace the current-page root')
+    assert.ok(!withAssistant.value.controls.some(({ name }) => name === 'Assistant private control'),
+      'Help controls stay outside page inspection')
+    coverage.push({ surface: 'assistant-open', ...(await assertAdvertisedCoverage(page, withAssistant, 'assistant-open')) })
+    await page.evaluate(() => window.capabilitiesFixture.setAssistantPanel(false))
     for (const marker of ['TRANSPARENT_CONTROL_SENTINEL', 'TRANSPARENT_ANCESTOR_SENTINEL', 'TRANSPARENT_TEXT_SENTINEL']) {
       assert.ok(!JSON.stringify(list).includes(marker), marker)
+    }
+    for (const role of ['dialog', 'native-dialog', 'menu', 'listbox']) {
+      const background = await inspect()
+      const backgroundCapability = background.value.capabilities.find(({ name }) => name === 'record_patch')
+      const beforeOpen = await page.evaluate(() => window.capabilitiesFixture.getEpoch())
+      await page.evaluate((nextRole) => window.capabilitiesFixture.openForegroundRoot(nextRole), role)
+      await page.waitForFunction((previous) => window.capabilitiesFixture.getEpoch() !== previous, beforeOpen)
+      assert.equal((await execute('page_tool_execute', { ref: backgroundCapability.ref,
+        capabilityFingerprint: background.value.capabilityFingerprint, arguments: { name: 'Background write' } })).status,
+      'failed', `${role} opening retires page refs`)
+      const foreground = await inspect()
+      const foregroundCoverage = await assertAdvertisedCoverage(page, foreground, role)
+      assert.ok(foregroundCoverage.excluded.covered > 0, `${role} reports covered controls separately`)
+      coverage.push({ surface: role, ...foregroundCoverage })
+      assert.ok(foreground.value.text.includes('Foreground'), `${role} is the inspected root`)
+      assert.ok(!foreground.value.text.includes('Items'), `${role} hides the covered list`)
+      assert.ok(!foreground.value.capabilities.some(({ name }) => name === 'canvas_selection'),
+        `${role} excludes a WebMCP owner outside its root`)
+      assert.ok(foreground.value.controls.some(({ name }) => name === 'Foreground action'))
+      const foregroundCapability = foreground.value.capabilities.find(({ name }) => name === 'record_patch')
+      const beforeClose = await page.evaluate(() => window.capabilitiesFixture.getEpoch())
+      await page.evaluate(() => window.capabilitiesFixture.closeForegroundRoot())
+      await page.waitForFunction((previous) => window.capabilitiesFixture.getEpoch() !== previous, beforeClose)
+      assert.equal((await execute('page_tool_execute', { ref: foregroundCapability.ref,
+        capabilityFingerprint: foreground.value.capabilityFingerprint, arguments: { name: 'Closed overlay write' } })).status,
+      'failed', `${role} closing retires overlay refs`)
+      const restored = await inspect()
+      coverage.push({ surface: `${role}-closed`, ...(await assertAdvertisedCoverage(page, restored, `${role}-closed`)) })
+      assert.ok(restored.value.text.includes('Items'), `${role} close restores the page root`)
+      assert.ok(restored.value.capabilities.some(({ name }) => name === 'canvas_selection'),
+        `${role} close restores current-page capabilities`)
     }
     await click('Advanced options')
     assert.equal(await page.locator('details').getAttribute('open'), '')
     await click('Sample item')
+    const detail = await inspect()
+    coverage.push({ surface: 'detail', ...(await assertAdvertisedCoverage(page, detail, 'detail')) })
     await click('Edit item')
     const edit = await inspect()
+    const editCoverage = await assertAdvertisedCoverage(page, edit, 'edit')
+    assert.equal(editCoverage.excluded.fileInputs, 1, 'file input limitation is reported outside actionable coverage')
+    assert.equal(editCoverage.excluded.unsupportedEditable, 1, 'unregistered contenteditable is reported separately')
+    assert.ok(!edit.value.controls.find(({ name }) => name === 'Locked').operations.includes('fill'),
+      'readonly fields do not advertise an operation the dispatcher must reject')
+    coverage.push({ surface: 'edit', ...editCoverage })
+    assert.ok(edit.value.gaps.includes('file_input'))
     for (const sentinel of ['PRIVATE_RICH_DRAFT_SENTINEL', 'UNREGISTERED_DRAFT_SENTINEL', 'SECRET_SENTINEL', 'private current value']) {
       assert.ok(!JSON.stringify(edit).includes(sentinel), sentinel)
     }
@@ -105,7 +160,10 @@ try {
     assert.equal(await page.locator('#long-select').inputValue(), 'choice-44')
     await click('Enabled'); assert.equal(await page.locator('[role="switch"]').getAttribute('aria-checked'), 'true')
     await click('Details tab'); assert.equal(await page.locator('main').getAttribute('data-tab'), 'details')
-    await click('Actions'); await click('Archive draft')
+    await click('Actions')
+    const menu = await inspect()
+    coverage.push({ surface: 'menu', ...(await assertAdvertisedCoverage(page, menu, 'menu')) })
+    await click('Archive draft')
     await page.screenshot({ path: resolve(evidence, `edit-controls-${width}.png`) })
     await click('Save item'); assert.equal(await page.locator('main p').innerText(), 'Edited item')
     await click('Back to list')
@@ -188,6 +246,7 @@ try {
     assert.equal(await page.locator('main').getAttribute('data-footer-used'), 'true')
     await page.screenshot({ path: resolve(evidence, `long-list-footer-${width}.png`) })
     receipts.push({ width, nativeAvailable: await page.evaluate(() => window.capabilitiesFixture.nativeAvailable),
+      coverage,
       listDetailEditList: true, inputTypes: 8, richDraftPrivate: true, nativeSchemaChange: true, staleExecutionRefused: true,
       semanticNativePublication: true, repeatedScopes: true, assistantLeaseRetained: true, businessMutationRefused: true,
       longListFooterReachedByPageScroll: true, nativeSelectOptionPaging: true, errors })
