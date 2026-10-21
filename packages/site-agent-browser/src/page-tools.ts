@@ -106,8 +106,11 @@ export const createPageTools = (options: PageToolOptions) => {
       if (!keysAre(args, ['ref', 'capabilityFingerprint', 'arguments']) || !validRef(args.ref)
         || typeof args.capabilityFingerprint !== 'string' || !/^[a-f0-9]{64}$/.test(args.capabilityFingerprint)
         || !isRecord(args.arguments)) return failed('invalid_arguments')
+      const retained = index.retain(args.ref, args.capabilityFingerprint)
+      if (!retained) return failed('stale_capability')
       await options.beforeAction?.()
       if (signal?.aborted || epoch !== options.epoch()) return failed('stale_page')
+      if (!retained()) return failed('stale_capability')
       try { return await index.execute(args.ref, args.capabilityFingerprint, args.arguments, signal) }
       finally { observer.invalidate(); index.invalidate() }
     }
