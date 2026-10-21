@@ -278,6 +278,15 @@ export const captureSiteAgentScreenshot = async (
       canvas.height = outputHeight
       const context = canvas.getContext('2d')
       if (!context) throw unsupported()
+      context.fillStyle = '#fff'
+      context.fillRect(0, 0, outputWidth, outputHeight)
+      for (const backgroundElement of [document.documentElement, document.body]) {
+        const background = window.getComputedStyle(backgroundElement).backgroundColor
+        if (background && background !== 'transparent' && !/rgba\([^)]*,\s*0(?:\.0+)?\s*\)$/i.test(background)) {
+          context.fillStyle = background
+          context.fillRect(0, 0, outputWidth, outputHeight)
+        }
+      }
       context.drawImage(image, 0, 0, outputWidth, outputHeight)
       dataUrl = canvas.toDataURL('image/jpeg', Math.max(0.38, 0.78 - Math.min(attempt, 5) * 0.08))
       if (dataUrl.length <= maxDataUrlLength) break
