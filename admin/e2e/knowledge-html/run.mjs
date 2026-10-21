@@ -6,8 +6,8 @@ import { resolve } from 'node:path'
 import { chromium } from 'playwright-core'
 
 const root = resolve(import.meta.dirname, '..', '..', '..')
-const apiUrl = 'http://localhost:5454'
-const adminUrl = 'http://localhost:5455'
+const apiUrl = `http://localhost:${process.env.NESSIE_API_PORT ?? '5454'}`
+const adminUrl = `http://localhost:${process.env.NESSIE_ADMIN_PORT ?? '5455'}`
 const screenshot = resolve(root, 'e2e', 'screenshots', 'knowledge-html', 'after.png')
 const databaseUrl = process.env.DATABASE_URL
 if (!databaseUrl) throw new Error('DATABASE_URL is required')

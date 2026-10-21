@@ -117,6 +117,18 @@ export const prepareHtmlFile = async (
           if (url) node.setAttribute(name, url)
         }))
       }
+      const srcset = node.getAttribute('srcset')
+      if (srcset && !srcset.includes('data:')) {
+        node.removeAttribute('srcset')
+        linked.push(Promise.all(srcset.split(',').map(async (entry) => {
+          const [raw, descriptor] = entry.trim().split(/\s+/, 2)
+          const url = raw ? await asset(raw, root) : null
+          return url ? `${url}${descriptor ? ` ${descriptor}` : ''}` : null
+        })).then((candidates) => {
+          const available = candidates.filter(Boolean)
+          if (available.length) node.setAttribute('srcset', available.join(', '))
+        }))
+      }
     })
     for (const style of [...doc.querySelectorAll('style')]) {
       linked.push(rewriteCss(style.textContent ?? '', root).then((value) => { style.textContent = value }))
