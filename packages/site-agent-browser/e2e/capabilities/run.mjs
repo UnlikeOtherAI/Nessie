@@ -242,6 +242,12 @@ try {
     for (const sentinel of ['PRIVATE_RICH_DRAFT_SENTINEL', 'UNREGISTERED_DRAFT_SENTINEL', 'SECRET_SENTINEL', 'private current value']) {
       assert.ok(!JSON.stringify(edit).includes(sentinel), sentinel)
     }
+    const previouslyUnfocusedName = edit.value.controls.find(({ name }) => name === 'Name')
+    await page.evaluate(() => document.getElementById('name').focus())
+    assert.deepEqual(await execute('page_blur', { ref: previouslyUnfocusedName.ref }),
+      { status: 'failed', error: 'stale_target' },
+      'A ref inspected before focus does not gain blur authority when focus changes without a DOM event')
+    assert.equal(await page.locator('#blur-state').innerText(), '', 'An unadvertised stale blur does not commit the field')
     await fill('Name', 'Edited item')
     assert.equal(await page.evaluate(() => document.activeElement?.id), 'name', 'page_fill leaves the field focused')
     assert.equal(await page.locator('#blur-state').innerText(), '', 'page_fill does not dispatch blur')

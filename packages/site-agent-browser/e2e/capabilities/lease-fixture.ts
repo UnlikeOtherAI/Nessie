@@ -78,6 +78,10 @@ export const createLeaseFixture = (main: HTMLElement) => {
       const context = main.querySelector(`#focus-${kind}-context`)!
       target.addEventListener('focus', () => { context.textContent = 'record two' }, { once: true })
     },
+    abortOnFocus: (kind: 'input' | 'select', abort: () => void) => {
+      main.querySelector<HTMLInputElement | HTMLSelectElement>(`#focus-${kind}`)!
+        .addEventListener('focus', abort, { once: true })
+    },
     replaceFocusContextOnInput: (kind: 'input' | 'select') => {
       const target = main.querySelector<HTMLInputElement | HTMLSelectElement>(`#focus-${kind}`)!
       const context = main.querySelector(`#focus-${kind}-context`)!

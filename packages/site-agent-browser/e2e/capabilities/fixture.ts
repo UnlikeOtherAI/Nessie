@@ -240,6 +240,11 @@ fixtureWindow.capabilitiesFixture = {
   getHitTargetClickPoint: () => main.getAttribute('data-hit-test-click'),
   replaceUnmarkedLabelOnFocus: leaseFixture.replaceUnmarkedLabelOnFocus,
   replaceFocusContextOnFocus: leaseFixture.replaceFocusContextOnFocus,
+  executeAbortOnFocus: (kind: 'input' | 'select', name: string, args: Record<string, unknown>) => {
+    const controller = new AbortController()
+    leaseFixture.abortOnFocus(kind, () => controller.abort())
+    return tools.execute(name, args, controller.signal)
+  },
   replaceFocusContextOnInput: leaseFixture.replaceFocusContextOnInput,
   revertInputValueOnMicrotask: leaseFixture.revertInputValueOnMicrotask,
   getFocusFieldEvents: leaseFixture.getFocusFieldEvents,
