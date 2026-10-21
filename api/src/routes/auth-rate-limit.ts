@@ -60,6 +60,8 @@ export const RATE_LIMIT_BUCKETS = {
   // authenticated, so it is limited per account as well as per IP.
   voiceTranscriptionIp: 'voice.transcription.ip',
   voiceTranscriptionAccount: 'voice.transcription.account',
+  telephoneVerificationIp: 'telephone.verification.ip',
+  telephoneVerificationAccount: 'telephone.verification.account',
   // Newsletter signup forms are handler-applied: the submit answers a refusal
   // in the form's own words, with 200, as the embed script expects.
   newsletterSubscribeIp: 'newsletter.subscribe.ip',

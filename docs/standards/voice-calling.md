@@ -241,5 +241,12 @@ or authorize a caller. A signed Twilio admission, one-use call binding, Ledger
 provider session and durable call lifecycle must all precede live routing;
 see [the telephone integration plan](../plans/2026-10-20-agent-telephone-voice.md).
 
+The personal number in Profile is UOA-owned. Nessie relays its pending,
+verified and colleague-visibility state through a subject-bound UOA request.
+The verification code is delivered by a dedicated prepaid SMS operation, with
+no Clients conversation or transcript. A verified caller ID is only a route
+candidate: a fresh in-call proof is required before member context or tools
+can be used. Unknown external callers have no member authority.
+
 Strict Ledger response and exact usage acknowledgements, including retained
 Admin outbox reports, follow [protocol boundary verification](../testing/boundary-protocol-delivery.md).

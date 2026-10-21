@@ -22,6 +22,14 @@ VoiceMethod, preserving the SMS webhook. It refuses existing foreign VoiceUrl,
 voice-application or trunk ownership and checks the provider's mutation receipt.
 It is not wired to the product switch until the inbound admission route and
 paid call contract are ready, so the existing number's live routing is intact.
+Profile now relays personal telephone state to UOA through the existing
+customer-lifecycle actor credential. A person can save an unverified pending
+number without an SMS sender, while an existing verified number remains active.
+When an authorized same-country sender is ready, a dedicated prepaid SMS
+dispatch sends the UOA-issued six-digit code without creating a Clients message
+or persisting its text. The profile displays the verified badge, private/team
+visibility switch and code entry. These changes have not been exercised against
+the deployed UOA contract or a live Twilio sender; they do not yet admit calls.
 An internal outbound intent claim now requires a reservation reference,
 verified model snapshot, live team voice binding and matching provider account;
 its idempotency key and reservation are unique before any Twilio effect. No
@@ -92,6 +100,16 @@ plus an audited, team-scoped lookup that rechecks current membership and
 revocation. Nessie may retain only stable UOA subjects and product-specific
 call/routing references. The existing Nessie `User.displayName` duplication
 requires an API-backed migration; do not extend that pattern.
+
+The UOA companion contract uses actor-bound `read`, `set`, `start`, `verify`,
+`visibility` and `remove` actions under `/apps/v1/nessie/phone-profile/`.
+`set` stores a pending number without sending. `start` issues a five-minute
+challenge and returns the six digits only to Nessie's backend for a prepaid
+Twilio SMS dispatch. A failed or ambiguous send leaves the number unverified.
+The verified number and colleague visibility survive a pending replacement;
+successful replacement resets visibility to private. Nessie never copies this
+profile into its database. UOA's separate signed service lookup yields only a
+routing hint, and cannot authenticate the caller.
 
 On an incoming call, resolve the dialled Twilio number to its active team
 allocation, then query UOA. A caller number claimed by a member but not

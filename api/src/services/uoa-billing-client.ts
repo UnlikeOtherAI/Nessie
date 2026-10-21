@@ -227,6 +227,7 @@ const billingUrl = (settings: BillingSettings, path: string): URL => {
   const allowedPath =
     path.startsWith('/billing/v1/')
     || path === '/billing/v2/customer-statement'
+    || /^\/apps\/v1\/nessie\/phone-profile\/(read|set|start|verify|remove|visibility)$/.test(path)
   if (
     !allowedPath
     || url.origin !== settings.baseUrl
@@ -281,6 +282,14 @@ const requestBilling = async (
     const key = envValue(deps.env ?? process.env, name)
     if (!key || !/^uoa_app_[A-Za-z0-9_-]{16,}$/.test(key)) {
       throw new UoaBillingError('UOA_BILLING_UNCONFIGURED', `${name} is required for this billing action.`, 503)
+    }
+    appKey = key
+  }
+  if (path.startsWith('/apps/v1/nessie/phone-profile/')) {
+    const key = envValue(deps.env ?? process.env, 'UOA_SMS_CUSTOMER_LIFECYCLE_APP_KEY_NESSIE')
+    if (!key || !/^uoa_app_[A-Za-z0-9_-]{16,}$/.test(key)) {
+      throw new UoaBillingError('UOA_BILLING_UNCONFIGURED',
+        'A Nessie customer lifecycle app key is required for the telephone profile.', 503)
     }
     appKey = key
   }
