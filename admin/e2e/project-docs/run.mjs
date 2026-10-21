@@ -129,7 +129,9 @@ try {
       assert.equal(result.status, 'dispatched', `${name}: ${JSON.stringify(result)}`)
       return result
     }
-    const fill = async (snapshot, fields) => {
+    const fill = async (fields) => {
+      // Evidence capture and React settlement can retire earlier refs.
+      const snapshot = await inspect()
       await checked(snapshot, `${currentView}/${width}/editor-before-fill`)
       const selected = fields.map(({ name, value }) => {
         const control = snapshot.value.controls.find((item) => item.name === name && item.operations?.includes('fill'))
@@ -192,7 +194,7 @@ try {
       const editorBefore = await inspect()
       await checked(editorBefore, `${view}/${width}/new-document-editor`)
       await page.screenshot({ path: resolve(output, `new-document-before-fill-${view}-${width}.png`) })
-      await fill(editorBefore, [{ name: 'Document title', value: titleValue }, { name: 'Document body', value: markdown }])
+      await fill([{ name: 'Document title', value: titleValue }, { name: 'Document body', value: markdown }])
       const editorFilled = await inspect()
       await checked(editorFilled, `${view}/${width}/new-document-filled`)
       const editorCodeText = await page.locator('.kb-editor pre > code').first().textContent()
@@ -241,7 +243,7 @@ try {
       await checked(editBefore, `${view}/${width}/existing-document-editor`)
       await page.screenshot({ path: resolve(output, `existing-document-before-edit-${view}-${width}.png`) })
       const revisedMarkdown = `${markdown}\n\nEdited through the shared page editor.`
-      await fill(editBefore, [{ name: 'Document body', value: revisedMarkdown }])
+      await fill([{ name: 'Document body', value: revisedMarkdown }])
       await page.waitForFunction((pageId) => window.__projectDocsFixture.writes.some(write =>
         write.path === `/api/knowledge-base/pages/${pageId}` && write.body.body?.includes('Edited through the shared page editor.')),
       readBack.id, { timeout: 15_000 })
