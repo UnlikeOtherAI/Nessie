@@ -454,7 +454,9 @@ then use its existing journal bridge, flush and repaint. A result says
 server admission, retry, conflict handling and durable completion. No new API
 or workbook cache is introduced. The local-only Site agent workbook fixture
 checks the actual IronCalc host and this shared registry at 1280 and 390 px;
-focused unit tests use the real wasm engine and journal bridge.
+focused unit tests use the real wasm engine and journal bridge. The browser
+fixture applies a CSP permitting WebAssembly while forbidding JavaScript code
+generation; argument validation uses the SDK's shared interpreted validator.
 
 ## Honest feature gaps
 
