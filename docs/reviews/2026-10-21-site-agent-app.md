@@ -34,36 +34,42 @@ button on every production page has been verified.
 - Check independent visible-control inventories against observed WebMCP refs
   across list, detail, editor and dialog fixture states. Keep incomplete
   observations and unresolved overlay ownership as partial results.
+- Fill one native field with one input event, leaving focus in the field.
+  A fresh inspection advertises `page_blur` only for the eligible focused field;
+  leaving it is a separate action. Fence focus, setters and intermediate events
+  against cancellation and record changes. Registered editors retain their own
+  edit callbacks. Dispatch alone never proves that a business save committed.
 
 ## Rendered and server evidence
 
 All browser journeys run headless. Browser verification ran on Maxis and Minis,
 with Chrome 155. The full admin unit suite, Comms and final protected-frame
 journey ran locally on Minis while Maxis was overloaded by another workload.
-The dedicated migrated PostgreSQL database remained on Minis and was reached
-through a loopback SSH tunnel. Private dependency artifacts were
+The dedicated migrated PostgreSQL database remained on Minis; earlier remote
+checks reached it through a loopback SSH tunnel. Private dependency artifacts were
 built on Minis, then copied to Maxis and checked against their SHA-256 manifest.
 No native app was built, installed or released.
 
 | Gate | Result and scope |
 | --- | --- |
-| Native WebMCP capabilities, `d6038ef88b` | Passed at 1280 and 390 px: list/detail/edit controls, semantic field owners, changing tool definitions, actual native registration/execution, modal/popover ordering, target leases, asynchronous index invalidation and refusal cases. Includes record replacement during focus, no-effect attribute batches and partially covered controls. |
-| Drop-in SDK, `d6038ef88b` | Passed at both sizes through the actual built script and two-origin frame. Includes capture pixels, cancellation, unsupported-content refusal, focus/draft/scroll restoration, sign-in reconnect and disposal. |
-| Protected Help/Chat frame, `bf55b1430e` | Passed at both sizes on Minis with actual EmbedPage and browser SDK; upstream auth/model HTTP controlled. Includes capture/preview, metadata-only model/publication context, bubbles, busy/error recovery, reload persistence, standalone reader/editor/history Help, compose Help, workbook, newsletter, message actions and team retirement. A held post-capture settle verifies Stop prevents a later preview or model round. |
-| Finder gestures, `d6038ef88b` | Passed at both sizes after integrating the current shared Finder: double-click, context and modifier gestures, synchronous context retirement and independent readback of the opened document. |
-| Project Docs, `82240be1bc` | Passed columns/tree/list at both sizes after integrating the current shared Finder. Actual shared Finder/editor creates, saves, edits, autosaves, seals a version and reads the synthetic document back through the fixture API. Each field edit uses a fresh inspection. Includes loading, errors and read-only state. |
+| Native WebMCP capabilities, `8fc483c934` | Passed at 1280 and 390 px against the built SDK from `8f736949f8`: list/detail/edit, semantic owners, native registration/execution, modal/popover ordering, asynchronous index invalidation and refusal cases. Includes input-only fill, explicit inspected blur, cancellation during dispatch, record replacement during focus, no-effect attribute batches and partially covered controls. |
+| Drop-in SDK, `8fc483c934` | Passed at both sizes through the actual built script and two-origin frame. Includes capture pixels, cancellation, unsupported-content refusal, focus/draft/scroll restoration, sign-in reconnect and disposal. |
+| Protected Help/Chat frame, `8f736949f8` | Passed at both sizes on Minis with actual EmbedPage and browser SDK; upstream auth/model HTTP controlled. Includes capture/preview, metadata-only model/publication context, bubbles, busy/error recovery, reload persistence, standalone reader/editor/history Help, compose Help, workbook, newsletter, message actions and team retirement. A held post-capture settle verifies Stop prevents a later preview or model round. A five-round model-driven flow inspects, fills, reinspects and explicitly leaves the focused field. |
+| Finder gestures, `2f46ea3f53` | Passed at both sizes after integrating the current shared Finder: double-click, context and modifier gestures, synchronous context retirement, focused blur capability indexing and independent document readback. Rename uses fill, fresh inspection and explicit blur. |
+| Project Docs, `2f46ea3f53` | Passed columns/tree/list at both sizes after integrating the current shared Finder. Actual shared Finder/editor creates, saves, edits, autosaves, seals a version and reads the synthetic document back through the fixture API. Each field edit uses a fresh inspection. Includes loading, errors and read-only state. |
 | Shared rich-text editor | Passed at both sizes: structured Markdown, code preservation, escaped HTML and the normal edit callback. |
 | Newsletter editor, `a08fce2119` | Passed at both sizes: current-page semantic inspection and execution through the actual newsletter owner. Inspection and dispatch share one browser evaluation; this does not establish a model's behavior after a delayed semantic action. |
 | CRM records, `04564ecaa2` | Passed HubSpot and DeepCRM flows at both sizes: independent visible-control inventory, WebMCP create/edit, conflict, refusal/retry, field definitions and person readback through the synthetic API. |
 | Agents list, `a08fce2119` | Passed at both sizes: shared/mine/built-in views and the Site agents doorway, including the phone action menu. |
 | Connected mail, `9ec5762b87` | Passed the complete existing mailbox journey on Maxis, including WebMCP account/thread/reader/composer coverage, remote-image consent and no duplicate read mutation on reopen. Provider sends and mutations use the synthetic API. |
 | Comms and saved replies | The full Clients journey passed on Minis, including imports, recovery, layouts and seven locales. Its run began at `f11bbde57e`; later SDK changes have separate focused gates. The extracted saved-reply gate passed again at `d6038ef88b`, at 1440 and 320 px: WebMCP list/new/import/picker/save-as actions, Knowledge draft readback and phone layout. |
-| API `test:site-agents`, `091e93b6f0` | 70 passed, zero skipped, against a dedicated database with all 637 migrations. UOA, Ledger and Jev responses are synthetic. Covers selected-team charging attribution and reviewed procedure privacy; it does not prove a real customer debit or real privacy-model classification. |
-| Focused unit gates, `7799e16581` | Browser SDK 21, schemas 692 and admin 60 passed. These unit gates used a deliberately unused database URL; they do not claim database coverage. |
-| Full admin unit suite and type check, `4c9624528e` | 2,786 passed, zero skipped, through Turbo on Minis (25 tasks), after integrating the current main branch. Includes public-schema checks for the Comms/mail fixture contracts. The deliberately unused database URL does not establish database coverage. |
-| Type checks and admin rendering, `7799e16581` | SDK/admin/API type checks passed through Turbo (42 tasks). The local-only admin rendering gate passed 17 cases. |
+| API/admin `test:site-agents` and type checks, `c9295b9cb2` | API 70 and admin 60 passed, zero skipped, through Turbo on Minis (83 tasks), against a dedicated database with all 649 migrations. UOA, Ledger and Jev responses are synthetic. Covers selected-team charging attribution and reviewed procedure privacy; it does not prove a real customer debit or real privacy-model classification. |
+| SDK/schema focused gates, `c9295b9cb2` | SDK 21 and schemas 692 passed with builds and type checks through Turbo (six tasks). Final SDK build/test/typecheck passed again at `8f736949f8` (three tasks). These are unit gates, not database coverage. |
+| Full admin unit suite, `c9295b9cb2` | 2,786 passed, zero skipped, through Turbo on Minis (12 tasks). Includes public-schema checks for the Comms/mail fixture contracts. |
+| Admin rendering, `7799e16581` | The local-only admin rendering gate passed 17 cases. |
+| Canvas and reader gates, `798683eeb4` | Passed at both sizes: dashboard/Kanban mutations, mailbox reading, image crop/save, sidebar ordering and supported separator owners, including responsive refusal states. |
 | Navigation, translations and scope | 195 router paths classified by 138 surfaces, zero dead rows; all seven languages pass. Thirty-six scope/census regressions pass, including admin/API-only native build and release skips and nine actual-browser census cases. |
-| Scoped lint, `d6038ef88b` | Root policy gates and SDK/admin/API/schema lint passed through Turbo (42 tasks). |
+| Scoped lint, `2f46ea3f53` | SDK/admin/API/schema lint passed through Turbo (42 tasks); root policy gates passed at `8fc483c934`. |
 
 The route-family inventories describe source ownership and planned flows;
 they are not additional rendered passes:

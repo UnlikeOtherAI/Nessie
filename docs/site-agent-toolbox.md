@@ -148,6 +148,11 @@ that consumer's exact organisation/team/person provenance through the existing
 Ledger client. UOA remains the only payer, credit and tariff authority. A missing
 signer, direct provider, unbound team, revoked session or unavailable authority
 fails closed. No payer id, local billing balance or copied identity store exists.
+An ordinary team member keeps their own caller identity; UOA resolves the team's
+responsible billing account under its current billing responsibility rules.
+The installation owner's account is never substituted for the consumer team.
+Initial Jev review, any anonymization and the final Jev review are separate paid
+inference calls, including when the procedure is ultimately refused.
 
 `GET /api/site-agent/pilot` returns availability and teaching permission.
 `POST /api/site-agent/page` retires the previous page observation on navigation.
