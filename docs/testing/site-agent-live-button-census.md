@@ -64,11 +64,15 @@ and truncated scans fail or leave the census partial. Page and scrollable
 control containers are traversed. The driver walks each distinct menu trigger
 in the current page inventory, including duplicate accessible names, using a
 stable in-memory DOM structural identity and one-to-one advertised-ref
-matching. The walk has a 40-trigger per-route bound; an unnamed or unstable
+matching in the observer's onscreen-first order. Refs are used only after a
+complete, non-truncated inspection passes the independent parity check. A menu
+failure also downgrades that route's receipt to partial. The walk has a
+40-trigger per-route bound; an unnamed or unstable
 trigger, an offscreen trigger, a failed or unverified menu, or any trigger left
 beyond the bound is recorded as a partial failure. These identities and refs
 are never persisted. Native initialization failures may include only booleans
-for WebMCP host availability, pilot admission, and required-tool presence; no
+for WebMCP host availability, presence of a Site Agent tool prefix, and
+required-tool presence; no
 tool names, page labels, URLs, identifiers, auth state, or page contents are
 saved. The driver closes inspected menus with Escape and never activates menu
 items. It does not open arbitrary business dialogs or activate business
