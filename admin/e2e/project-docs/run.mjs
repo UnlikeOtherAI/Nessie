@@ -221,7 +221,7 @@ try {
       const savedCodeText = await page.evaluate((html) => new DOMParser()
         .parseFromString(html, 'text/html').querySelector('pre > code')?.textContent ?? null,
       creates[0].body.body)
-      assert.equal(savedCodeText, codeBlockText, 'saved fenced code keeps its exact bytes and line breaks')
+      assert.equal(savedCodeText, codeBlockText, 'saved fenced code keeps exact bytes and line breaks')
       assert.match(creates[0].body.body, /- \[ \] remains code/)
       assert.match(creates[0].body.body, /- \[ \] remains indented code/)
       assert.match(creates[0].body.body, /&lt;script&gt;literal&lt;\/script&gt;/)
