@@ -3,6 +3,12 @@
 Status: implementation in progress; no live-call verification.
 Audit date: 20 October 2026. Repository base: `4eec58f582c71ffee866029eec1af1d459bc459d`.
 
+## Foundation checkpoint (20–21 October, before protocol 2 wiring)
+
+The disconnected-runtime statements in this checkpoint describe the original
+foundation. The current implementation and remaining gaps are recorded under
+[Protocol 2 telephone runtime](#protocol-2-telephone-runtime-implementation-not-live-acceptance).
+
 Implemented foundations on the integration branch: independent Twilio voice
 capability parsing in number inventory, a claim-before-effect voice tool receipt,
 bounded Media Streams wire/audio converters, browser voice admission for an
@@ -692,7 +698,7 @@ SMS step-up, useful authorized tools, owner-confirmed guest scheduling, caller
 transcripts and human transfer need their own implementation and acceptance.
 The new routes must be registered with the integrated telephone-model resolver.
 No live routing change, paid provider request or external telephone call was
-performed by this implementation. Tests and deployed acceptance are pending.
+performed by this implementation. Deployed acceptance remains pending.
 
 The runtime now applies Twilio's documented `TimeLimit` Call update to the exact
 in-progress leg before opening Ledger. The regional mutation validates the
@@ -708,3 +714,13 @@ identity or private tools. Shared-agent dispatch fences the live voice binding;
 PA dispatch fences the personal owner and absence of a specialist binding.
 Invalid international destinations return `VOICE_DOMESTIC_ONLY` (400), and an
 idempotency key bound to another call returns `VOICE_CALL_KEY_REUSED` (409).
+
+Runtime verification on Maxis (21 October 2026): frozen offline install, Prisma
+generation, scoped ESLint and the changed team-admin build passed. The API
+telephone command passed all 46 tests, including seven protocol 2 bridge tests.
+The Turbo provider gate passed ten unit tests and failed its required database
+case because no exclusive pgvector database was available; no database coverage
+is claimed. API typecheck reached the changed code without errors there but
+failed in worker context modules because the cached private `@deep/agent` package
+has no generated declarations. These checks do not establish real Twilio cutoff,
+UOA reservation concurrency, paid Ledger egress or invoice reconciliation.
