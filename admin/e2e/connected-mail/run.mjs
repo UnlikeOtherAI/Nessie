@@ -44,20 +44,29 @@ const inspectSiteAgent = async (page) => {
   }
   return page.evaluate(() => window.__siteAgentClientsFixture.tools.inspect())
 }
-const assertSiteAgentCoverage = async (page, label) => {
+const assertSiteAgentCoverage = async (page, label, expected) => {
+  await inspectSiteAgent(page)
+  await page.waitForFunction((target) => {
+    const controls = window.__siteAgentClientsFixture.coverageInventory().supported
+    return target
+      ? controls.some((control) => (!target.role || control.role === target.role)
+        && control.name === target.name && (!target.operation || control.operations.includes(target.operation)))
+      : controls.length > 0
+  }, expected ?? null, { timeout: 25_000 })
   const snapshot = await inspectSiteAgent(page)
-  return assertAdvertisedCoverage(page, snapshot, label,
+  const coverage = await assertAdvertisedCoverage(page, snapshot, label,
     () => page.evaluate(() => window.__siteAgentClientsFixture.coverageInventory()))
+  return { snapshot, coverage }
 }
 const siteAgentClick = async (page, name) => {
-  const snapshot = await inspectSiteAgent(page)
+  const snapshot = (await assertSiteAgentCoverage(page, `before click ${name}`, { role: 'button', name })).snapshot
   const control = snapshot.value.controls.find((item) => item.role === 'button' && item.name === name)
   assert(control?.ref, `No live WebMCP ref for ${name}`)
   const result = await page.evaluate((ref) => window.__siteAgentClientsFixture.tools.execute('page_click', { ref }), control.ref)
   assert(result.status === 'dispatched', `WebMCP click failed for ${name}: ${JSON.stringify(result)}`)
 }
 const siteAgentFill = async (page, name, value) => {
-  const snapshot = await inspectSiteAgent(page)
+  const snapshot = (await assertSiteAgentCoverage(page, `before fill ${name}`, { name, operation: 'fill' })).snapshot
   const control = snapshot.value.controls.find((item) => item.name === name && item.operations?.includes('fill'))
   assert(control?.ref, `No live WebMCP fill ref for ${name}`)
   const result = await page.evaluate(({ ref, value }) => window.__siteAgentClientsFixture.tools.execute('page_fill',
