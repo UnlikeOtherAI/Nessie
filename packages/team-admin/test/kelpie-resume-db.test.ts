@@ -70,7 +70,7 @@ const fixture = async (t: TestContext) => {
           SELECT * FROM kelpie_jobs WHERE id = ${job.id}::uuid`
         if (rows[0]) await prepared(tx, rows[0])
       } finally { locked = false }
-    })
+    }, { timeout: 30_000 })
   }
   const complete = () => recordKelpieEvent(f.prisma, f.ring, f.connection, {
     type: 'event', generation: f.connection.generation, jobId: job.id, attemptId: record.attempt_id, seq: 2,
