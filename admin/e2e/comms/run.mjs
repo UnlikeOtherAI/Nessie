@@ -45,8 +45,25 @@ const assertSiteAgentCoverage = async (page, label, expected) => {
       : controls.length > 0
   }, expected ?? null, { timeout: 25_000 })
   const snapshot = await inspectSiteAgent(page)
-  const coverage = await assertAdvertisedCoverage(page, snapshot, label,
-    () => page.evaluate(() => window.__siteAgentClientsFixture.coverageInventory()))
+  const inventory = await page.evaluate(() => window.__siteAgentClientsFixture.coverageInventory())
+  let coverage
+  try {
+    coverage = await assertAdvertisedCoverage(page, snapshot, label, () => inventory)
+  } catch (error) {
+    // Keep a mismatch useful without dumping message bodies or editable values.
+    // The synthetic route fixture makes visible accessible names safe evidence.
+    const observed = snapshot.value?.controls ?? []
+    const unmatched = inventory.supported.filter((candidate) => !observed.some((control) =>
+      control.role === candidate.role && control.name === candidate.name))
+    const diagnostic = { label, status: snapshot.status, error: snapshot.error,
+      truncated: snapshot.value?.truncated, supportedCount: inventory.supported.length,
+      unmatched: unmatched.slice(0, 30).map(({ role, name }) => ({ role, name: String(name).slice(0, 160) })),
+      observed: observed.slice(0, 80).map(({ role, name }) => ({ role, name: String(name).slice(0, 160) })),
+      omittedObserved: Math.max(0, observed.length - 80),
+    }
+    console.error(`WebMCP coverage diagnostic: ${JSON.stringify(diagnostic)}`)
+    throw error
+  }
   return { snapshot, coverage }
 }
 const siteAgentClick = async (page, name) => {
