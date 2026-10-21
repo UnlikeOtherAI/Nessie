@@ -48,9 +48,21 @@ try {
         await dialog.getByRole('button', { name: 'Close' }).last().click()
         const bounds = await row(archiveId).boundingBox()
         assert.ok(bounds)
+        await page.evaluate((id) => {
+          window.archiveTouchEvents = []
+          const node = document.querySelector(`[data-finder-row="${id}"]`)
+          for (const type of ['pointerdown', 'pointerup', 'contextmenu']) {
+            node.addEventListener(type, (event) => window.archiveTouchEvents.push({
+              type, pointerType: event.pointerType, target: event.target.tagName,
+            }))
+          }
+        }, archiveId)
         const touch = await context.newCDPSession(page)
         const point = { x: bounds.x + bounds.width / 2, y: bounds.y + bounds.height / 2 }
         await touch.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [point] })
+        await page.waitForTimeout(800)
+        console.log('Archive long press', await page.evaluate(() => window.archiveTouchEvents),
+          'menus', await page.locator('[role="menu"]').count())
         await page.getByRole('menuitem', { name: 'Unarchive' }).waitFor()
         await touch.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
         await page.keyboard.press('Escape')
