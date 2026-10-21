@@ -62,7 +62,8 @@ export const COMPONENTS = {
 const MSI_LIMITS = [255, 255, 65_535];
 
 function git(args, cwd) {
-  return execFileSync('git', args, { cwd, encoding: 'utf8', maxBuffer: 32 * 1024 * 1024 }).trim();
+  return execFileSync('git', args, { cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'],
+    maxBuffer: 32 * 1024 * 1024 }).trim();
 }
 
 function tryGit(args, cwd) {
@@ -113,21 +114,21 @@ export function edgeChanges(cwd = repositoryDirectory) {
   const head = git(['rev-parse', 'HEAD'], cwd);
   return Object.fromEntries(Object.entries(COMPONENTS).map(([name, { edgeTag, inputs }]) => {
     const published = tryGit(['rev-parse', '--verify', '--quiet', `refs/tags/${edgeTag}^{commit}`], cwd);
-    if (!published) {
-      return [name, { changed: true, reason: `${edgeTag} has never been published` }];
-    }
-    if (tryGit(['merge-base', '--is-ancestor', published, head], cwd) === null) {
+    if (published && tryGit(['merge-base', '--is-ancestor', published, head], cwd) === null) {
       return [name, { changed: false, reason: `${edgeTag} is at ${published}, which is not behind HEAD` }];
     }
-    const candidates = git(['diff', '--name-only', published, head, '--', ...inputs], cwd)
+    // An absent edge tag must not turn an API-only push into a first release.
+    const baseline = published || tryGit(['rev-parse', '--verify', '--quiet', 'HEAD^'], cwd);
+    const candidates = git(baseline ? ['diff', '--name-only', baseline, head, '--', ...inputs]
+      : ['ls-tree', '-r', '--name-only', head, '--', ...inputs], cwd)
       .split('\n')
       .filter(Boolean);
     const changed = filterNativeInputs(candidates,
-      (file) => tryGit(['show', `${published}:${file}`], cwd),
+      (file) => baseline ? tryGit(['show', `${baseline}:${file}`], cwd) : null,
       (file) => tryGit(['show', `${head}:${file}`], cwd), 'windows', true);
     return [name, changed.length > 0
-      ? { changed: true, reason: `${changed.length} input file(s) changed since ${published}: ${changed.slice(0, 5).join(', ')}` }
-      : { changed: false, reason: `no input changed since ${published}` }];
+      ? { changed: true, reason: `${changed.length} input file(s) changed since ${baseline ?? 'repository creation'}: ${changed.slice(0, 5).join(', ')}` }
+      : { changed: false, reason: `no input changed since ${baseline}` }];
   }));
 }
 

@@ -91,6 +91,12 @@ test('a build is numbered by main, keeping the manifest major and minor', (t) =>
   assert.equal(buildVersion('executor', directory), '0.0.3');
 });
 
+test('an API-only push does not bootstrap an unpublished native release', (t) => {
+  const { directory, commit } = repository(t);
+  commit('api/src/index.ts', 'API change');
+  for (const { changed } of Object.values(edgeChanges(directory))) assert.equal(changed, false);
+});
+
 test('a merged branch counts once, so a build number never depends on how a branch was cut', (t) => {
   const { directory, run, commit } = repository(t);
   run('switch', '--quiet', '-c', 'feature');
