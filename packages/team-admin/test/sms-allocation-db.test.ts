@@ -34,8 +34,11 @@ test('queued, replayed and delayed-first inbound receipts remain in the original
   for (const receiptId of [queued, late]) await processSmsReceipt(f.prisma, { receiptId,
     onEligibleInbound: async () => { wakes += 1 } })
   assert.equal(wakes, 0)
+  for (const receiptId of [queued, late]) assert.equal((await f.prisma.smsReceipt.findUniqueOrThrow({
+    where: { id: receiptId }, select: { allocationId: true },
+  })).allocationId, original.id)
   const old = await f.prisma.commsMessage.findMany({ where: { stream: { endpointId: original.endpointId } } })
-  assert.equal(old.length, 2)
+  assert.equal(old.length, 0, 'retired allocations retain receipts without exposing old content')
   assert.equal(await f.prisma.commsMessage.count({ where: { stream: { endpointId: current.endpointId } } }), 0)
   await assert.rejects(captureSmsReceipt(f.prisma, { kind: 'inbound', fields: {
     ...fields, MessageSid: 'SM' + randomUUID().replaceAll('-', '') }, accountSid: f.number.accountSid,

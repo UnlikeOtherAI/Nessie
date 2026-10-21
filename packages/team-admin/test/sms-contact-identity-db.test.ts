@@ -28,14 +28,15 @@ test('inbound replay and allocation change keep each team’s SMS identity separ
       } })
     }
     const oldReceipt = await receipt(firstAllocation.id)
+    await Promise.all([processSmsReceipt(fixture.prisma, { receiptId: oldReceipt.id }),
+      processSmsReceipt(fixture.prisma, { receiptId: oldReceipt.id })])
     await allocateSmsNumber(fixture.deps, fixture.actor, { numberId: fixture.number.id,
       revision: 1, teamId: fixture.teams[1]!.id, name: 'Second team', description: '' })
     const nextAllocation = await fixture.prisma.smsAllocation.findFirstOrThrow({
       where: { numberId: fixture.number.id, endedAt: null },
     })
     const newReceipt = await receipt(nextAllocation.id)
-    await Promise.all([processSmsReceipt(fixture.prisma, { receiptId: oldReceipt.id }),
-      processSmsReceipt(fixture.prisma, { receiptId: oldReceipt.id })])
+    await processSmsReceipt(fixture.prisma, { receiptId: oldReceipt.id })
     await processSmsReceipt(fixture.prisma, { receiptId: newReceipt.id })
     await processSmsReceipt(fixture.prisma, { receiptId: newReceipt.id })
     const streams = await fixture.prisma.commsStream.findMany({ where: { customerAddress: sender,
