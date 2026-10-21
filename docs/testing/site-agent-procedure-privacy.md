@@ -14,7 +14,8 @@ lease, publication transaction and approved-only reads.
 
 The server supplies the candidate, an active page epoch, a trusted route
 template, tool names and bounded ephemeral evidence: the current page's title,
-visible text and tool names/descriptions. Tool names alone cannot establish
+visible text, tool names/descriptions and the indexed current-page capability
+schemas. Tool names alone cannot establish
 that a proposed button or action was observed. The original snapshot must
 match the content-free observation lease's digest before this evidence is used;
 the review service refuses missing evidence. The route template comes from
@@ -27,6 +28,16 @@ selected team and installation before review, then verify the same live epoch
 again inside the publication transaction. Navigation, team changes, session
 changes and observation expiry invalidate publication. A successful privacy
 review never grants teaching permission or revives an expired page lease.
+The observation and submitted page must also agree on their capability
+fingerprint. An unavailable or incomplete index refuses publication. Approved
+guidance is recalled only for the same route and complete capability version;
+changed definitions require a fresh observation and reviewed publication.
+The observation digest binds both the page and the exact role-preserved messages
+and last tool result sent to that model request. Save carries an immutable copy
+of that context. Jev and the separate anonymizer receive it as private grounding,
+including semantic reader output and human-provided values absent from DOM text.
+It is never persisted. Non-JSON, overdeep or oversized context is refused before
+admission; complete review evidence is never shortened to obtain approval.
 
 Every procedure follows this sequence:
 
@@ -68,7 +79,9 @@ Its successful result contains only the approved route template and text,
 plus whether anonymization occurred. Its refusals contain a finite reason
 code, never the candidate, page content, removed details, reviewer prose or
 provider error. The publication service persists only the successful
-`procedure` after its final authority and lease check.
+`procedure` and its capability fingerprint after its final authority and lease
+check. Capability definitions, schemas, scope references and private control
+labels remain ephemeral; the fingerprint does not turn them into shared memory.
 
 An optional typed observer emits content-free `initial`, `anonymization` and
 `final` operational outcomes. The HTTP adapter records these as structured

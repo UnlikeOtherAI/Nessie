@@ -13,6 +13,7 @@ import { useTabParam } from '../navigation/useTabParam'
 import { SiteAgentDrawerContext, type SiteAgentMode, type SiteAgentRail } from './site-agent-context'
 import { createSiteAgentRailStore } from './site-agent-rail-store'
 import { useTeamContentContext } from './useTeamContentContext'
+import { prepareSiteAgentPageAction } from './site-agent-presentation'
 
 const MODES = ['help', 'chat'] as const
 
@@ -37,8 +38,8 @@ export const SiteAgentHostProvider = ({ children }: { children: ReactNode }) => 
   })
   const handle = useRef<ReturnType<typeof loadSiteAgentHost> | null>(null)
   const [store] = useState(createSiteAgentRailStore)
-  const latest = useRef({ location, navigation, wide, setMode, setFallbackOpen })
-  latest.current = { location, navigation, wide, setMode, setFallbackOpen }
+  const latest = useRef({ location, navigation, wide, setMode, setFallbackOpen, fallbackOpen })
+  latest.current = { location, navigation, wide, setMode, setFallbackOpen, fallbackOpen }
   const currentRail = useCallback(() => store.rail(latest.current.location.pathname), [store])
   const show = useCallback((next: SiteAgentMode) => {
     handle.current?.open()
@@ -68,13 +69,8 @@ export const SiteAgentHostProvider = ({ children }: { children: ReactNode }) => 
         if (rail) rail.close()
         else latest.current.setFallbackOpen(false)
       },
-      beforeAction: async () => {
-        const rail = currentRail()
-        if (rail && !rail.wide) rail.close()
-        else if (!rail && !latest.current.wide) latest.current.setFallbackOpen(false)
-        else return
-        await new Promise<void>((resolve) => setTimeout(resolve, 350))
-      },
+      beforeAction: () => prepareSiteAgentPageAction({ rail: currentRail(), wide: latest.current.wide,
+        fallbackOpen: latest.current.fallbackOpen, closeFallback: () => latest.current.setFallbackOpen(false) }),
     })
     handle.current = current
     const dispose = () => { current.dispose(); if (handle.current === current) handle.current = null }

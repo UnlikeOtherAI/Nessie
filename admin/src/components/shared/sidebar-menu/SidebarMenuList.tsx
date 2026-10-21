@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react'
+import { useMemo, useState, type ReactNode } from 'react'
 
 import { Icon } from '../../primitives/icons'
 import { listShape, type SidebarMenuListShape, useSidebarMenu } from './context'
@@ -54,6 +54,11 @@ type ChildrenViewProps = {
  * them.
  */
 export const SidebarMenuChildrenView = ({ id, level, sectioned, state }: ChildrenViewProps) => {
+  // The reorder child's layout effect runs before this enclosing div's ref is
+  // attached. Publish the committed node so its registration runs with a root.
+  const [element, setElement] = useState<HTMLDivElement | null>(null)
+  const root = useMemo(() => ({ current: element }), [element])
+  const { menuLabel } = useSidebarMenu()
   if (state.status === 'loading') {
     const items = state.items ?? []
     const shape = listShape(items, { level, sectioned })
@@ -90,16 +95,20 @@ export const SidebarMenuChildrenView = ({ id, level, sectioned, state }: Childre
   ) : <Item item={item} key={item.id} shape={shape} />)
   return (
     <div
+      aria-label={reorder ? menuLabel : undefined}
       className="sidebar-menu-list"
       data-leading={shape.leading ? 'true' : undefined}
       data-level={level}
       data-slot={shape.slot ? 'true' : undefined}
       id={id}
+      ref={setElement}
     >
       {reorder ? (
         <SidebarMenuReorder
           labels={new Map(state.items.filter((item) => item.kind === 'row').map((row) => [row.id, row.label]))}
           reorder={reorder}
+          root={root}
+          disabledIds={state.items.filter((item) => item.kind === 'row' && item.disabled).map((row) => row.id)}
         >{rows}</SidebarMenuReorder>
       ) : rows}
       {more ? (

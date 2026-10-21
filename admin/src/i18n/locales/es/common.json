@@ -370,6 +370,8 @@
     "saveProcedure": "Guardar procedimiento",
     "saved": "Procedimiento guardado.",
     "refused": "No se ha podido guardar este procedimiento. Elimina los datos privados e inténtalo de nuevo.",
+    "placeholder": "Pregunta sobre esta página…",
+    "latestMessages": "Últimos mensajes",
     "message": "Mensaje",
     "stop": "Detener",
     "send": "Enviar",

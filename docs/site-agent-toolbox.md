@@ -1,6 +1,6 @@
 # Site Agent Toolbox integration map
 
-Status: current-page browser integration, 20 October 2026. One standalone script
+Status: current-page browser integration, 21 October 2026. One standalone script
 connects a registered website to a protected Nessie conversation frame. The
 Nessie Help drawer uses that same browser SDK. Signed consumer-team inference
 and reviewed product procedures are available; commercial subscription
@@ -87,8 +87,14 @@ the integration cannot bypass the site's policy.
 
 ## Nessie's first-party current-page pilot
 
-The existing right-hand Help drawer owns the pilot's Help/Chat doorway. The
-deployment chooses one existing installation through
+The existing right-hand Help drawer owns the pilot's Help/Chat doorway. Its
+protected conversation uses left/right speech bubbles and a growing composer.
+Enter sends; Shift+Enter inserts a line break. New messages follow the latest
+reply unless the person is reading older messages, when **Latest messages**
+returns to the end. The same component renders the external product's frame.
+The compact Help/Chat choice and the drawer's open state survive a page reload.
+
+The deployment chooses one existing installation through
 `NESSIE_SITE_AGENT_PILOT_INSTALLATION_ID`. Its exact `frontendOrigin` must
 match the configured canonical admin origin (`NESSIE_ADMIN_ORIGIN`, otherwise
 `NESSIE_ADMIN_PUBLIC_URL` or `ADMIN_ORIGIN`; local mode may use its resolved
@@ -154,19 +160,78 @@ Private or uncertain output needs a separate anonymization call and a fresh Jev
 review. Refusal, outage or ambiguity saves nothing. Session/role and page fences
 are checked again before an atomic publication and content-free audit event.
 
-Only approved generic text and its approved static route template reach
+Only approved generic text, its approved static route template and a capability
+fingerprint reach
 `SiteAgentProcedure`. That explicit publication makes the procedure readable by
 other consumers of this configured product; it grants no access to its owner's
 team data. The page fence stores a digest, route template, tool names, opaque
 scope references and quota only. No raw page, candidate, tool result or transcript
 is persisted by the pilot. On navigation, the browser clears page-specific
-conversation and refuses responses and save attempts from an earlier epoch.
+inference conversation and refuses responses and save attempts from an earlier
+epoch. An active request keeps its latest human goal and at most 24 structural
+action receipts: generic route templates, tool name and outcome only. It never
+carries previous-page prose, field values, results or control references into
+the next page. One request runs for at most 24 model rounds; session quotas
+still apply. Navigation uses observed controls and the existing Back resolver.
 
 Live verification additionally requires the existing Ledger base URL/app bearer,
 UOA config signing key id/private key, UOA client secret/domain/config URL and
 an active linked human session in the source team. Jev uses Ledger's existing
 `vercel/evaluate` route. The focused synthetic gate proves contract and database
 behavior; it is not evidence of a real UOA charge or Jev classification.
+
+## Current WebMCP index and reviewed guidance
+
+Every inspection rebuilds a bounded current-page capability index. It combines
+the SDK's closed page tools, root-scoped UI owner registrations, and same-document
+native WebMCP definitions when the browser implements discovery. The first-party
+UI registrations work without an experimental browser API and are also exposed
+through native WebMCP when available. Native child-frame and other-origin tools are
+excluded. The SDK never installs a fake browser `modelContext` or evaluates
+JavaScript from a tool schema. Native calls use `page_tool_execute` with a live
+observed capability reference and its exact SHA-256 fingerprint, and validate
+arguments against the indexed schema before dispatch.
+Execution deadlines and cancellation release the host queue even when a page
+callback ignores its signal. The result remains unknown after dispatch; a
+timeout cannot prove that the callback stopped or that a change was saved.
+
+Registration, removal, schema changes and page retirement invalidate references.
+Native execution also reconciles the registry immediately before dispatch, so
+a missed change event cannot authorize an old definition. The index contains
+at most 64 definitions and 32,000 bytes of metadata; unavailable or truncated
+discovery is explicit and cannot publish supposedly complete guidance.
+Metadata and results stay ephemeral. Only the fingerprint accompanies an
+observation or approved procedure in the database; tool definitions, record
+labels and page text do not become an unreviewed shared store.
+
+Shared rich-text editors opt into `page_fill` through their existing edit
+callbacks. Current draft values and editor descendants remain absent from page
+snapshots. Workflow graph gestures, dashboard layout changes, Kanban movement
+and workbook canvas operations have scoped capability owners; they reuse the
+same graph validation, layout commit, board drop and workbook journal paths as
+the rendered UI. A tool cannot widen a read-only view or operate an underlying
+page while a business dialog covers it. These functions are read from the
+current page and never become a general server API catalogue.
+The same owner registration covers newsletter blocks, the sanitized mail reader,
+crop previews, mailbox ordering and resize separators. Declared context gestures
+reveal existing message actions and reaction details. The DOM inventory includes
+current checked/selected/pressed/expanded states and owner-declared double/context
+activation and selection modifiers. Those states and record values do not enter
+the capability fingerprint.
+
+Reviewed publication binds the exact current model messages and last tool result
+to the observation digest alongside its page. Jev and anonymization receive that
+complete private grounding; only the digest, capability version and approved
+generic procedure reach durable storage. This includes evidence produced by
+semantic readers rather than DOM text. Navigation discards prior-page context.
+
+Guidance is retrieved only for the exact route and complete current capability
+fingerprint. A changed definition excludes the previous version immediately;
+relearning requires a fresh observation, proposal and explicit reviewed save.
+Existing procedures without a version are preserved for provenance and excluded
+from inference. Jev's 0.99 safe-probability threshold and separate rewrite plus
+fresh review remain unchanged. See [capability verification](testing/site-agent-capabilities.md)
+for the supported surfaces, local journeys and verification limits.
 
 ## Billing contract needed before commercial subscription activation
 

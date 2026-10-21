@@ -370,6 +370,8 @@
     "saveProcedure": "Salva procedura",
     "saved": "Procedura salvata.",
     "refused": "Non è stato possibile salvare questa procedura. Rimuovi i dati privati e riprova.",
+    "placeholder": "Chiedi informazioni su questa pagina…",
+    "latestMessages": "Ultimi messaggi",
     "message": "Messaggio",
     "stop": "Interrompi",
     "send": "Invia",

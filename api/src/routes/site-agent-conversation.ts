@@ -88,6 +88,10 @@ export const registerSiteAgentConversationRoutes = (app: FastifyInstance, deps: 
       const body = parseInput(SiteAgentChatInputSchema, request.body, reply)
       if (!body) return reply
       checkExternalRoute(ctx.surface.external, body.page.routeTemplate)
+      for (const step of body.progress ?? []) {
+        checkExternalRoute(ctx.surface.external, step.fromRouteTemplate)
+        checkExternalRoute(ctx.surface.external, step.toRouteTemplate)
+      }
       return createApiResponse(await answerSiteAgent(ctx.service, ctx.actor, body))
     } catch (error) { return sendSiteAgentFailure(reply, error) }
   })

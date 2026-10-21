@@ -1,5 +1,6 @@
 import { isRecord } from './contract.js'
 import { PAGE_TOOL_NAMES, type PageToolName } from './page-tools.js'
+import { readSiteAgentClick } from './control-gestures.js'
 
 export const SITE_AGENT_EMBED_PROTOCOL = 'nessie.embed.v1' as const
 export const MAX_EMBED_BYTES = 96 * 1024
@@ -57,9 +58,11 @@ export const readEmbedAction = (
 ): { name: PageToolName; args: Record<string, unknown> } | null => {
   if (!PAGE_TOOL_NAMES.some((item) => item === name) || !isRecord(args)) return null
   let valid = false
-  if (name === 'page_inspect') valid = keys(args, ['limit'])
+  if (name === 'page_inspect') valid = keys(args, ['limit', 'selectRef', 'optionOffset'])
     && (args.limit === undefined || integer(args.limit, 1, 200))
-  if (name === 'page_click') valid = keys(args, ['ref']) && ref(args.ref)
+    && (args.selectRef === undefined || ref(args.selectRef))
+    && (args.optionOffset === undefined || (ref(args.selectRef) && integer(args.optionOffset, 0, 20000)))
+  if (name === 'page_click') valid = readSiteAgentClick(args) !== null
   if (name === 'page_fill') valid = keys(args, ['fields']) && Array.isArray(args.fields)
     && args.fields.length >= 1 && args.fields.length <= 10 && args.fields.every((field) => isRecord(field)
       && keys(field, ['ref', 'value']) && ref(field.ref) && text(field.value, 4_000))
@@ -70,6 +73,9 @@ export const readEmbedAction = (
   if (name === 'help_show') valid = keys(args, ['mode'])
     && (args.mode === undefined || args.mode === 'help' || args.mode === 'chat')
   if (name === 'page_back') valid = keys(args, [])
+  if (name === 'page_tool_execute') valid = keys(args, ['ref', 'capabilityFingerprint', 'arguments'])
+    && ref(args.ref) && typeof args.capabilityFingerprint === 'string' && /^[a-f0-9]{64}$/.test(args.capabilityFingerprint)
+    && isRecord(args.arguments) && new TextEncoder().encode(JSON.stringify(args.arguments)).length <= 16_000
   return valid && embedBytesFit(args) ? { name: name as PageToolName, args } : null
 }
 

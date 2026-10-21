@@ -1,5 +1,21 @@
 # Site agent first-party pilot
 
+The manual `test:e2e:site-agent-message-actions` journey renders actual
+`ChannelMessageRow`, `CommentThread` and `ReactionPills` owners at 1280/390 px.
+It uses SDK observations and explicit context gestures to reveal their existing
+controls, then ordinary SDK clicks/fill to reach actions and the comment edit
+composer. Inspection/context must leave reactions unchanged. Keyboard/touch
+parity, private markers, covered-page refs and revoked write permission are
+included. Screenshots and bounded failure diagnostics use the same external
+evidence directory; the combined frame journey includes this case. It is
+manual-only and never runs in CI.
+
+The manual `test:e2e:site-agent-newsletter` command verifies the actual Puck
+editor, renderer-published block visibility, privacy markers, safe markup,
+selection/order, readonly and revision autosave conflicts at desktop and phone
+widths. It uses the same source-fixture compiler and outside-checkout evidence
+directory as the frame/workbook journeys; ordinary bundles and CI omit it.
+
 The pilot lives in each authenticated page's existing Help rail. Help and Chat
 use the shared `TabBar`; switching them retains the conversation. The screen
 header opens the same drawer on pages without written help. The fallback Help
@@ -33,9 +49,9 @@ admission checks. The ordinary admin unit suite holds
 the full navigation catalogs, isolated-window route list and lazy route bindings
 alongside the shared query-key invariants.
 
-The browser registry in `@nessie/site-agent-browser` owns seven operations:
+The browser registry in `@nessie/site-agent-browser` owns eight operations:
 `page_inspect`, `page_click`, `page_fill`, `page_select`, `page_scroll`,
-`help_show` and `page_back`. The same descriptors serve the in-page pilot and
+`help_show`, `page_back` and `page_tool_execute`. The same descriptors serve the in-page pilot and
 the document-first WebMCP producer API. Native registration is optional;
 unsupported browsers use the registry directly without a fake native API.
 Registration uses an AbortSignal and is removed on team retirement.
@@ -46,7 +62,12 @@ screens, private/ignored nodes, passwords, payment/authentication fields,
 contenteditable surfaces and the assistant's conversation. It reads only the
 top visible product overlay when one is open. It does not read application
 stores, query caches, other routes, frames or background APIs. Selects disclose
-their bounded option list only in the explicit first-party inspection mode.
+their bounded, filtered option window during explicit inspection. When another
+window is available, `optionsPage.nextOffset` supplies its offset. Call
+`page_inspect` with the latest observed `selectRef` and that `optionOffset` to
+continue. The response is a fresh complete page observation with a new select
+reference; use that new reference for further paging and `page_select`.
+Omitted choices are never inferred, and disabled options remain unavailable.
 Clicks use observed references and the existing control handlers. Text fields
 dispatch native input/change events. Navigation therefore uses each control's
 existing framework path rather than accepting arbitrary destinations.
@@ -66,7 +87,7 @@ The server receives only a declared route template, never resource identifiers
 in that field. `SITE_AGENT_ROUTE_TEMPLATES` is a wire allowlist generated from
 the existing authenticated route declarations, with a totality regression test.
 
-Each user turn runs at most eight stateless rounds through the installation-bound
+Each user turn runs at most 24 stateless rounds through the installation-bound
 `/api/site-agent/embed/:publicId/chat` endpoint. The local adapter fixture also
 exercises `/api/site-agent/chat`.
 The browser checks the response page epoch before dispatch. A stopped or retired
@@ -186,7 +207,7 @@ not establish production SSO or payment-provider availability.
 An authenticated `/login` continuation in that fixture must return to the
 popup's team-choice screen, preserving the exact allowed route and attempt.
 Protected URL fixtures reuse the actual Vite production transform of `frame.html`
-and its compiled module assets. Each command builds only the three explicit
+and its compiled module assets. Each command builds only its explicit
 source-fixture HTML entries into a unique directory under the external evidence
 path, then starts Vite preview on the worktree's resolved ports. Ordinary admin
 production bundles omit these entries. The compiler heap is bounded at 5 GiB.
@@ -214,3 +235,11 @@ updates cannot re-render the host page between inspection and dispatch. Its
 strict mutation/reference retirement stays enabled. Responsive frame checks
 also cover the existing overlay owner's motion gate: becoming a desktop rail
 must not leave the shared panel translated offscreen by a mobile exit animation.
+
+`test:e2e:site-agent-workbook` runs only the actual workbook component journey
+at 1280 and 390 px, using the same `workbook.html` source entry and compiled
+fixture server as the frame suite. It preserves the strict script/connect CSP;
+the binary workbook fixture is an explicit same-origin asset rather than an
+inlined data URL. Failures write a bounded `workbook-diagnostics-<width>.json`
+beside the screenshot, including browser errors and failed asset paths without
+asset contents. This is a manual-only browser command and never a CI task.
