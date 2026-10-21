@@ -1,54 +1,110 @@
-import { useState, type FormEvent } from 'react'
+import { useId, useLayoutEffect, useRef, useState, type FormEvent, type KeyboardEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useSiteAgent } from '../../providers/site-agent-context'
 
-/** The first-party pilot chat shares its lifetime with the selected team, inside the page's Help rail. */
+/** One transcript and composer for the protected embed and Nessie's own drawer. */
 export const SiteAgentChat = () => {
   const { t } = useTranslation('common')
   const agent = useSiteAgent()
+  const messageId = useId()
+  const transcript = useRef<HTMLDivElement>(null)
+  const composer = useRef<HTMLTextAreaElement>(null)
+  const following = useRef(true)
   const [draft, setDraft] = useState('')
-  if (!agent?.enabled) return null
-  const submit = (event: FormEvent) => {
-    event.preventDefault()
-    if (!draft.trim() || agent.busy) return
-    const message = draft
-    setDraft('')
-    void agent.send(message)
+  const [hasNewMessages, setHasNewMessages] = useState(false)
+  const messages = agent?.messages
+  const busy = agent?.busy
+  const candidate = agent?.procedureCandidate
+  const saving = agent?.saving
+  const saved = agent?.saved
+
+  const latest = () => {
+    const node = transcript.current
+    if (node) node.scrollTop = node.scrollHeight
+    following.current = true
+    setHasNewMessages(false)
   }
-  return <div className="flex min-h-0 flex-1 flex-col gap-4" data-nessie-site-agent-ignore>
-    <p className="text-sm text-[color:var(--tx2)]">{t('siteAgent.intro')}</p>
-    {agent.canTeach ? <p className="text-xs text-[color:var(--tx2)]" data-testid="site-agent-teaching">
-      {t('siteAgent.teaching')}
+  useLayoutEffect(() => {
+    if (following.current) latest()
+    else setHasNewMessages(true)
+  }, [messages, busy, candidate, saving, saved])
+  useLayoutEffect(() => {
+    const field = composer.current
+    if (!field) return
+    field.style.height = 'auto'
+    field.style.height = `${Math.min(field.scrollHeight, 144)}px`
+  }, [draft])
+
+  if (!agent?.enabled) return null
+  const send = () => {
+    if (!draft.trim() || agent.busy) return
+    following.current = true
+    setDraft('')
+    void agent.send(draft)
+  }
+  const submit = (event: FormEvent) => { event.preventDefault(); send() }
+  const keyDown = (event: KeyboardEvent<HTMLTextAreaElement>) => {
+    if (event.key !== 'Enter' || event.shiftKey || event.nativeEvent.isComposing) return
+    event.preventDefault()
+    send()
+  }
+
+  return <div className="flex min-h-0 flex-1 flex-col gap-3" data-nessie-site-agent-ignore>
+    {agent.canTeach ? <p className="shrink-0 text-xs leading-relaxed text-[color:var(--tx2)]"
+      data-testid="site-agent-teaching">{t('siteAgent.teaching')}</p> : null}
+    {agent.messages.length === 0 ? <p className="text-sm leading-relaxed text-[color:var(--tx2)]">
+      {t('siteAgent.intro')}
     </p> : null}
-    <div aria-live="polite" className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto" role="log">
-      {agent.messages.map((message, index) => <div key={index} className="grid gap-1">
-        <span className="text-xs font-semibold text-[color:var(--tx2)]">
+    <div aria-live="polite" aria-relevant="additions text"
+      className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto overscroll-contain pr-1"
+      onScroll={() => {
+        const node = transcript.current
+        if (!node) return
+        following.current = node.scrollHeight - node.scrollTop - node.clientHeight <= 48
+        if (following.current) setHasNewMessages(false)
+      }} ref={transcript} role="log">
+      {agent.messages.map((message, index) => <article aria-label={t(message.role === 'user' ? 'siteAgent.you' : 'siteAgent.agent')}
+        className={`flex max-w-[92%] shrink-0 flex-col gap-1 ${message.role === 'user' ? 'self-end items-end' : 'self-start items-start'}`}
+        data-site-agent-message={message.role} key={index}>
+        <span className="px-1 text-[11px] font-medium text-[color:var(--tx2)]">
           {t(message.role === 'user' ? 'siteAgent.you' : 'siteAgent.agent')}
         </span>
-        <p className="whitespace-pre-wrap break-words text-sm text-[color:var(--tx)]">{message.content}</p>
-      </div>)}
-      {agent.busy ? <p className="text-sm text-[color:var(--tx2)]" role="status">{t('siteAgent.working')}</p> : null}
+        <p className={`min-w-0 whitespace-pre-wrap break-words rounded-2xl px-3 py-2.5 text-sm leading-relaxed [overflow-wrap:anywhere] ${message.role === 'user'
+          ? 'rounded-br-sm bg-[var(--accent)] text-[color:var(--on-accent)]'
+          : 'rounded-bl-sm bg-[var(--panel-soft)] text-[color:var(--tx)]'}`}>{message.content}</p>
+      </article>)}
+      {agent.busy ? <p className="flex w-fit shrink-0 items-center gap-2 rounded-2xl rounded-bl-sm bg-[var(--panel-soft)] px-3 py-2.5 text-sm text-[color:var(--tx2)]"
+        role="status"><span aria-hidden className="h-1.5 w-1.5 rounded-full bg-current motion-safe:animate-pulse" />
+        {t('siteAgent.working')}</p> : null}
+      {agent.canTeach && agent.procedureCandidate ? <section aria-label={t('siteAgent.saveProcedure')}
+        className="grid shrink-0 gap-3 border-t border-[var(--sep)] pt-3" data-testid="site-agent-procedure">
+        <p className="whitespace-pre-wrap break-words text-sm leading-relaxed text-[color:var(--tx2)] [overflow-wrap:anywhere]">
+          {agent.procedureCandidate}
+        </p>
+        <button className="admin-button admin-button-secondary min-h-11" disabled={agent.saving || agent.busy}
+          onClick={() => { void agent.saveProcedure(agent.procedureCandidate ?? '') }} type="button">
+          {t(agent.saving ? 'siteAgent.reviewing' : 'siteAgent.saveProcedure')}
+        </button>
+      </section> : null}
+      {agent.saved ? <p className="shrink-0 text-sm leading-relaxed text-[color:var(--tx2)]" role="status">
+        {t(agent.saved === 'saved' ? 'siteAgent.saved' : 'siteAgent.refused')}
+      </p> : null}
     </div>
-    {agent.error ? <p className="text-sm text-[color:var(--danger)]" role="alert">{t('siteAgent.error')}</p> : null}
-    {agent.canTeach && agent.procedureCandidate ? <div className="grid gap-2" data-testid="site-agent-procedure">
-      <p className="whitespace-pre-wrap break-words text-sm text-[color:var(--tx2)]">{agent.procedureCandidate}</p>
-      <button className="admin-button admin-button-secondary min-h-11" disabled={agent.saving || agent.busy}
-        onClick={() => { void agent.saveProcedure(agent.procedureCandidate ?? '') }} type="button">
-        {t(agent.saving ? 'siteAgent.reviewing' : 'siteAgent.saveProcedure')}
-      </button>
-    </div> : null}
-    {agent.saved ? <p className="text-sm text-[color:var(--tx2)]" role="status">
-      {t(agent.saved === 'saved' ? 'siteAgent.saved' : 'siteAgent.refused')}
-    </p> : null}
-    <form className="grid gap-2" onSubmit={submit}>
-      <label className="text-sm font-medium" htmlFor="site-agent-message">{t('siteAgent.message')}</label>
-      <textarea className="admin-input min-h-24 w-full resize-y" id="site-agent-message" maxLength={4000}
-        onChange={(event) => setDraft(event.target.value)} rows={3} value={draft} />
-      {agent.busy ? <button className="admin-button admin-button-secondary min-h-11" onClick={agent.stop} type="button">
-        {t('siteAgent.stop')}
-      </button> : <button className="admin-button admin-button-primary min-h-11" disabled={!draft.trim()} type="submit">
-        {t('siteAgent.send')}
-      </button>}
+    {hasNewMessages ? <button className="admin-button admin-button-secondary min-h-11 shrink-0 self-center"
+      onClick={latest} type="button">{t('siteAgent.latestMessages')}</button> : null}
+    {agent.error ? <p className="shrink-0 text-sm text-[color:var(--danger)]" role="alert">{t('siteAgent.error')}</p> : null}
+    <form className="grid shrink-0 gap-2 border-t border-[var(--sep)] pt-3" onSubmit={submit}>
+      <label className="sr-only" htmlFor={messageId}>{t('siteAgent.message')}</label>
+      <textarea className="admin-input min-h-11 max-h-36 w-full resize-none text-sm leading-relaxed" id={messageId}
+        maxLength={4000} onChange={(event) => setDraft(event.target.value)} onKeyDown={keyDown}
+        placeholder={t('siteAgent.placeholder')} ref={composer} rows={2} value={draft} />
+      <div className="flex justify-end">
+        {agent.busy ? <button className="admin-button admin-button-secondary min-h-11 min-w-20" onClick={agent.stop} type="button">
+          {t('siteAgent.stop')}
+        </button> : <button className="admin-button admin-button-primary min-h-11 min-w-20" disabled={!draft.trim()} type="submit">
+          {t('siteAgent.send')}
+        </button>}
+      </div>
     </form>
   </div>
 }

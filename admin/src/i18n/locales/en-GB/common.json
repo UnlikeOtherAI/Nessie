@@ -370,6 +370,8 @@
     "saveProcedure": "Save procedure",
     "saved": "Procedure saved.",
     "refused": "This procedure could not be saved. Remove private details and try again.",
+    "placeholder": "Ask about this page…",
+    "latestMessages": "Latest messages",
     "message": "Message",
     "stop": "Stop",
     "send": "Send",

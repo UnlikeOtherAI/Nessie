@@ -370,6 +370,8 @@
     "saveProcedure": "Uložit postup",
     "saved": "Postup byl uložen.",
     "refused": "Tento postup se nepodařilo uložit. Odstraňte soukromé údaje a zkuste to znovu.",
+    "placeholder": "Zeptejte se na tuto stránku…",
+    "latestMessages": "Nejnovější zprávy",
     "message": "Zpráva",
     "stop": "Zastavit",
     "send": "Odeslat",

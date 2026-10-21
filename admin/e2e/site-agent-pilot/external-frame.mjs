@@ -106,6 +106,7 @@ export const verifyExternalFrame = async ({ browser, directory, frameDocument, o
     await popup.getByRole('button', { name: 'Continue', exact: true }).click()
     await frame.getByRole('textbox', { name: 'Message', exact: true }).waitFor()
     assert.equal(await page.evaluate(() => window.NessieSiteAgent.ready), true)
+    await page.screenshot({ path: resolve(directory, `external-chat-empty-${width}.png`), animations: 'disabled' })
     const frameId = await frame.evaluate(() => window.__frameFixtureId)
     const send = async (message, answers) => {
       queue.push(...answers)
@@ -118,6 +119,9 @@ export const verifyExternalFrame = async ({ browser, directory, frameDocument, o
     await frame.getByText('The visible draft is filled.', { exact: true }).waitFor()
     assert.equal(requests.length - first, 3, 'The independent one-tag frame must preserve explicit inspection refs')
     assert.equal(await frame.getByRole('alert').count(), 0)
+    assert.ok(await frame.locator('[data-site-agent-message="user"]').count() > 0)
+    assert.ok(await frame.locator('[data-site-agent-message="assistant"]').count() > 0)
+    assert.equal(await frame.evaluate(() => document.documentElement.scrollWidth > innerWidth), false)
     assert.equal(await page.getByRole('textbox', { name: 'Draft name', exact: true }).inputValue(), 'Reviewed draft')
     await page.screenshot({ path: resolve(directory, `external-chat-${width}.png`), animations: 'disabled' })
     await send('Open projects.', [{ reply: 'An old external page fact.', target: 'Open projects' },

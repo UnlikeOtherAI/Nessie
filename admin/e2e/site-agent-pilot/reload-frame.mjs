@@ -27,7 +27,7 @@ export const verifyRailReload = async ({ page, width, directory, frameForPage })
     const frame = await frameForPage(page)
     // Hidden frames stop animation-frame polling. Wait for the actual admitted
     // chat to initialize before proving that the remembered drawer stays shut.
-    await frame.waitForFunction(() => Boolean(document.getElementById('site-agent-message')), undefined, { polling: 50 })
+    await frame.waitForFunction(() => Boolean(document.querySelector('textarea')), undefined, { polling: 50 })
     await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))))
     assert.equal(await page.getByRole('tablist', { name: 'Help and chat', exact: true }).isVisible(), false)
     assert.equal(new URL(page.url()).searchParams.get('assistant'), mode === 'Chat' ? 'chat' : null)
