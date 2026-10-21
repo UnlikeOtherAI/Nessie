@@ -15,6 +15,7 @@ export const TwilioCallStatusCallback = z.object({
   SequenceNumber: z.string().regex(/^(?:0|[1-9]\d{0,8})$/).transform(Number),
   CallbackSource: z.literal('call-progress-events').optional(),
   ErrorCode: z.string().regex(/^\d+$/).optional(),
+  CallDuration: z.string().regex(/^(?:0|[1-9]\d{0,7})$/).transform(Number).optional(),
 }).passthrough()
 
 export type PhoneCallProgress = z.infer<typeof TwilioCallStatus>

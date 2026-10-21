@@ -13,6 +13,10 @@ test('Twilio status callback accepts the signed form fields and refuses bad sequ
     SequenceNumber: '-1' }).success, false)
   assert.equal(TwilioCallStatusCallback.safeParse({ ...callback, To: '+447700900999',
     CallStatus: 'ringing', SequenceNumber: '0' }).success, true)
+  assert.equal(TwilioCallStatusCallback.parse({ ...callback, CallStatus: 'completed',
+    SequenceNumber: '3', CallDuration: '61' }).CallDuration, 61)
+  assert.equal(TwilioCallStatusCallback.safeParse({ ...callback, CallStatus: 'completed',
+    SequenceNumber: '3', CallDuration: '-1' }).success, false)
 })
 
 test('late callback and retry cannot move the visible call backwards', () => {

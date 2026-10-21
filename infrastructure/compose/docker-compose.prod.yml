@@ -225,6 +225,10 @@ services:
       # proxies it here, and the API names it back as the resource
       # (infrastructure/docker/web-nginx.conf).
       NESSIE_MCP_ALIAS_ORIGINS: https://nessie.works
+      # Glama's ownership token for api.nessie.works, served at
+      # /.well-known/glama.json. Public by design and bound to the Glama
+      # account that claimed Nessie's listing; it must stay published.
+      NESSIE_GLAMA_CLAIM: glama_claim_jZgaB_hfFytXVsDgh_nqllSAN3_J3_mq
       # Object storage (MinIO).
       NESSIE_STORAGE_PROVIDER: s3
       NESSIE_STORAGE_ENDPOINT: http://nessie-minio:9000
