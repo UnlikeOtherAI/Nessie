@@ -4,6 +4,7 @@ const OVERLAY_SELECTOR = 'dialog[open], [popover], [role="dialog"], [role="menu"
 
 const overlayCandidate = (element: HTMLElement, document: Document): boolean =>
   isSiteAgentVisible(element)
+  && !element.matches(':inert')
   && !element.matches('[data-nessie-assistant-panel]')
   && !element.querySelector('[data-nessie-assistant-panel]')
   // Inline selection lists (the Finder's columns) are page content, not a foreground overlay.

@@ -88,11 +88,14 @@ validation, cancellation, cross-document exclusion and disposal. A failed or
 partial discovery may not be recorded as a complete page scan.
 
 Foreground business overlays are selected from browser hit-test order, not by
-adding numeric `z-index` values across stacking contexts. If visible overlays
-do not produce one evidence-backed foremost root, inspection fails closed. The
-native Chrome capability journey covers DOM-order inversion, nested stacking
-contexts, each order of a native dialog and popover, and non-overlapping
-ambiguous dialogs; covered overlay and route text must never appear in the scan.
+adding numeric `z-index` values across stacking contexts. Inert overlays are
+excluded before hit testing; if visible interactive overlays do not produce one
+evidence-backed foremost root, inspection fails closed. The native Chrome
+capability journey covers both open orders for actual `showModal()` dialogs,
+with hit-test and screenshot-pixel assertions; nested stacking contexts; a
+popover inside a modal dialog; an inert sibling popover outside it; each valid
+order of a native dialog and popover; and non-overlapping ambiguous dialogs.
+Covered overlay and route text must never appear in the scan.
 
 Control refs bind the observed target markup, page context, foreground root and
 interaction generation. An unrelated DOM update invalidates an in-progress scan

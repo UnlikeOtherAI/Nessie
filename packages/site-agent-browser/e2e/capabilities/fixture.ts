@@ -241,7 +241,8 @@ fixtureWindow.capabilitiesFixture = {
     document.body.append(root)
     if (role === 'native-dialog') (root as HTMLDialogElement).showModal()
   },
-  openOverlayStack: (scenario: 'dialog-dom-order' | 'nested-stacking-context' | 'popover-on-dialog'
+  openOverlayStack: (scenario: 'nested-stacking-context' | 'native-dialogs-open-forward'
+    | 'native-dialogs-open-reverse' | 'popover-on-dialog' | 'popover-outside-modal'
     | 'dialog-on-popover' | 'ambiguous-overlays') => {
     closeForegroundRoot()
     const stack = document.createElement('div')
@@ -257,11 +258,15 @@ fixtureWindow.capabilitiesFixture = {
       parent.append(element)
       return element
     }
-    if (scenario === 'dialog-dom-order') {
-      panel('DOM-order foreground', stack,
-        'position:fixed;inset:30px;z-index:40;background:rgb(0,160,80);padding:24px')
-      panel('DOM-order covered', stack,
-        'position:fixed;inset:30px;z-index:10;background:rgb(200,40,40);padding:24px')
+    if (scenario === 'native-dialogs-open-forward' || scenario === 'native-dialogs-open-reverse') {
+      const first = panel('Native dialog first', stack,
+        'position:fixed;inset:30px;margin:0;max-width:none;max-height:none;z-index:999999;'
+          + 'background:rgb(0,160,80);padding:24px', 'dialog') as HTMLDialogElement
+      const second = panel('Native dialog second', stack,
+        'position:fixed;inset:30px;margin:0;max-width:none;max-height:none;z-index:0;'
+          + 'background:rgb(200,40,40);padding:24px', 'dialog') as HTMLDialogElement
+      if (scenario === 'native-dialogs-open-forward') { first.showModal(); second.showModal() }
+      else { second.showModal(); first.showModal() }
       return
     }
     if (scenario === 'nested-stacking-context') {
@@ -287,7 +292,17 @@ fixtureWindow.capabilitiesFixture = {
       const dialog = panel('Top-layer dialog covered', stack,
         'position:fixed;inset:20px;margin:0;background:white;padding:24px', 'dialog') as HTMLDialogElement
       dialog.showModal()
-      const popover = panel('Top-layer popover foreground', stack,
+      const popover = panel('Top-layer popover foreground', dialog,
+        'position:fixed;inset:100px;background:white;padding:24px')
+      popover.setAttribute('popover', 'manual')
+      popover.showPopover()
+      return
+    }
+    if (scenario === 'popover-outside-modal') {
+      const dialog = panel('Modal dialog foreground', stack,
+        'position:fixed;inset:20px;margin:0;background:white;padding:24px', 'dialog') as HTMLDialogElement
+      dialog.showModal()
+      const popover = panel('Inert sibling popover', stack,
         'position:fixed;inset:100px;background:white;padding:24px')
       popover.setAttribute('popover', 'manual')
       popover.showPopover()

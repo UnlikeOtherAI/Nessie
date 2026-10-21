@@ -187,9 +187,11 @@ try {
         `${role} close restores current-page capabilities`)
     }
     const overlayScenarios = [
-      ['dialog-dom-order', 'DOM-order foreground', 'DOM-order covered'],
+      ['native-dialogs-open-forward', 'Native dialog second', 'Native dialog first'],
+      ['native-dialogs-open-reverse', 'Native dialog first', 'Native dialog second'],
       ['nested-stacking-context', 'Nested context foreground', 'Nested child with large z'],
       ['popover-on-dialog', 'Top-layer popover foreground', 'Top-layer dialog covered'],
+      ['popover-outside-modal', 'Modal dialog foreground', 'Inert sibling popover'],
       ['dialog-on-popover', 'Top-layer dialog foreground', 'Top-layer popover covered'],
     ]
     for (const [scenario, foregroundName, coveredName] of overlayScenarios) {
@@ -203,9 +205,12 @@ try {
       assert.ok(!foreground.value.text.includes('Items'), `${scenario} never falls back to the covered route`)
       assert.ok(foreground.value.controls.some(({ name }) => name === `${foregroundName} action`),
         `${scenario} exposes only its foreground action`)
-      if (scenario === 'dialog-dom-order') {
+      if (scenario.startsWith('native-dialogs-open-')) {
+        assert.equal(await page.evaluate(() => document.elementFromPoint(35, 35)
+          ?.closest('dialog[open]')?.getAttribute('aria-label')), foregroundName,
+        `${scenario} agrees with Chrome's actual top-layer hit test`)
         const screenshot = await execute('page_screenshot', {})
-        assert.equal(screenshot.status, 'observed', 'Screenshot captures the same foreground owner as inspection')
+        assert.equal(screenshot.status, 'observed', `${scenario} screenshot captures its foreground owner`)
         const foregroundPixel = await page.evaluate(async (dataUrl) => {
           const image = new Image()
           image.src = dataUrl
@@ -217,8 +222,18 @@ try {
           context.drawImage(image, 0, 0)
           return [...context.getImageData(35, 35, 1, 1).data]
         }, screenshot.value.dataUrl)
-        assert.ok(foregroundPixel[1] > foregroundPixel[0] * 2,
-          'Screenshot pixels come from the foreground overlay, not the covered red overlay')
+        if (foregroundName === 'Native dialog first') {
+          assert.ok(foregroundPixel[1] > foregroundPixel[0] * 2,
+            `${scenario} screenshot pixels come from the green first dialog`)
+        } else {
+          assert.ok(foregroundPixel[0] > foregroundPixel[1] * 2,
+            `${scenario} screenshot pixels come from the red second dialog`)
+        }
+      }
+      if (scenario === 'popover-outside-modal') {
+        assert.equal(await page.locator('[aria-label="Inert sibling popover"]')
+          .evaluate((element) => element.matches(':inert')), true,
+        'Chrome marks a popover outside the modal dialog subtree inert')
       }
       const beforeClose = await page.evaluate(() => window.capabilitiesFixture.getEpoch())
       await page.evaluate(() => window.capabilitiesFixture.closeForegroundRoot())
