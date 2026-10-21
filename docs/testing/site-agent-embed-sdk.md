@@ -85,8 +85,9 @@ passkey controls are excluded. The browser refuses unsupported pseudo-content
 and cross-origin visual resources instead of silently omitting them. The browser bridge carries the
 ephemeral image to the chat preview; the server receives capture dimensions
 only, so the assistant must not claim to have visually inspected it. The
-capture refuses visible canvas, video, object or iframe elements and fails
-closed if the browser cannot render or encode the result. The embed journey
+capture copies origin-clean canvas pixels without redrawing them and refuses
+tainted canvases, video, object or iframe elements. It fails closed if the
+browser cannot render or encode the result. The embed journey
 checks pixels beneath the overlapping drawer, ordinary form-value retention,
 private-field omission, bounds, cancellation and unsupported content at 1280
 and 390 px. It saves the exact returned JPEGs as `captured-page-1280.jpg` and

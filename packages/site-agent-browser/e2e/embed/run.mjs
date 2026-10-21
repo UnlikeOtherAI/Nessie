@@ -30,6 +30,11 @@ frameServer.middlewares.use((request, response, next) => {
   if (url.pathname === '/api/site-agent/script.js') {
     response.setHeader('content-type', 'text/javascript'); response.end(script); return
   }
+  if (url.pathname === '/taint.png') {
+    response.setHeader('content-type', 'image/png')
+    response.end(Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/Wl8AAAAASUVORK5CYII=', 'base64'))
+    return
+  }
   if (url.pathname.endsWith('/bootstrap')) {
     bootstraps += 1
     assert.equal(request.headers.authorization, undefined)
@@ -202,7 +207,11 @@ try {
       credential.style.cssText = 'position:fixed;right:0;top:40px;width:80px;height:24px;background:rgb(240,20,20);color:#000'
       const asset = document.createElement('img'); asset.id = 'same-origin-capture-asset'
       asset.src = '/capture-resource.png'; asset.style.cssText = 'position:fixed;left:300px;top:120px;width:12px;height:12px'
-      document.body.append(marker, card, credential, markerStyle, asset)
+      const canvas = document.createElement('canvas'); canvas.id = 'clean-canvas'; canvas.width = 20; canvas.height = 20
+      canvas.style.cssText = 'position:fixed;left:200px;top:160px;width:20px;height:20px'
+      const canvasContext = canvas.getContext('2d'); canvasContext.fillStyle = 'rgb(245,170,10)'
+      canvasContext.fillRect(0, 0, 20, 20)
+      document.body.append(marker, card, credential, markerStyle, asset, canvas)
     })
     await page.waitForFunction(() => document.getElementById('same-origin-capture-asset')?.complete === true)
     const resourceRequestsBeforeCapture = captureResourceRequests
@@ -226,9 +235,10 @@ try {
         }
       }
       const assistant = [...context.getImageData(image.width - 100, image.height - 100, 1, 1).data]
+      const cleanCanvas = [...context.getImageData(205, 165, 1, 1).data]
       return { result: { status: result.status, value: { mime: result.value.mime,
         width: result.value.width, height: result.value.height, bytes: result.value.dataUrl.length } },
-        dataUrl: result.value.dataUrl, marker, pseudo, privateField, credentialField, visibleValuePixels, assistant }
+        dataUrl: result.value.dataUrl, marker, pseudo, privateField, credentialField, visibleValuePixels, assistant, cleanCanvas }
     })
     assert.equal(captured.result.status, 'observed', 'the current page must return a real rendered image')
     assert.equal(captureResourceRequests, resourceRequestsBeforeCapture,
@@ -249,6 +259,8 @@ try {
     assert.ok(captured.credentialField[0] > 180 && captured.credentialField[1] < 100,
       'ordinary form values retain their visible field')
     assert.ok(captured.visibleValuePixels > 3, 'ordinary visible work remains in the screenshot')
+    assert.ok(captured.cleanCanvas[0] > 180 && captured.cleanCanvas[1] > 110 && captured.cleanCanvas[2] < 80,
+      'an origin-clean canvas is captured from its already-rendered pixels')
     assert.ok(!(captured.assistant[0] > 170 && captured.assistant[2] > 140 && captured.assistant[1] < 100),
       'the protected assistant iframe is not part of the host-page screenshot')
     assert.equal(captured.result.value.width, width)
@@ -286,11 +298,19 @@ try {
       'cancelled capture restores focus')
     assert.equal(await frame.locator('#chat-draft').inputValue(), 'Unsent draft stays in the existing frame')
     assert.equal(await page.evaluate(() => window.scrollY), 0)
-    await page.evaluate(() => {
-      const canvas = document.createElement('canvas')
-      canvas.style.cssText = 'position:fixed;left:0;top:0;width:10px;height:10px'
-      document.body.append(canvas)
-    })
+    await page.evaluate((origin) => {
+      const image = document.createElement('img')
+      image.id = 'taint-image'; image.src = `${origin}/taint.png`
+      image.onload = () => {
+        const canvas = document.createElement('canvas'); canvas.id = 'tainted-canvas'
+        canvas.style.cssText = 'position:fixed;left:0;top:0;width:10px;height:10px'
+        canvas.getContext('2d').drawImage(image, 0, 0)
+        document.body.append(canvas)
+        image.remove()
+      }
+      document.body.append(image)
+    }, frameOrigin)
+    await page.waitForSelector('#tainted-canvas')
     const unsupportedScreenshot = await frame.evaluate(() =>
       window.__embedFixture.transport.execute('page_screenshot', {}))
     assert.deepEqual(unsupportedScreenshot, { status: 'unsupported', error: 'screenshot_unsupported_content' })
@@ -300,7 +320,9 @@ try {
       'failed capture restores focus')
     assert.equal(await frame.locator('#chat-draft').inputValue(), 'Unsent draft stays in the existing frame')
     await page.evaluate(() => {
-      document.querySelector('canvas')?.remove()
+      document.querySelectorAll('canvas').forEach((canvas) => canvas.remove())
+      document.getElementById('taint-image')?.remove()
+      document.getElementById('clean-canvas')?.remove()
       document.getElementById('screenshot-marker')?.remove()
       document.getElementById('private-card')?.remove()
       document.getElementById('credential')?.remove()
