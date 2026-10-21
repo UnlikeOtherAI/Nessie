@@ -7,6 +7,7 @@ import { registerBoardSourceAdapter, clearBoardSourceAdapters, type BoardSourceA
   type NormalisedItem } from '@nessie/board-sources'
 import { seedLocalBoardSourceAuthority } from '../../packages/team-admin/test/board-source-local-authority-fixture.js'
 import { AuthorizedActionContextSchema } from '@nessie/schemas'
+import { createLivePersonDisplayResolver } from '@nessie/team-admin'
 import { managedFixture } from '../../packages/team-admin/test/linear-route-lifecycle-fixture.js'
 import { buildNessieMcpServer } from '../src/mcp/server.js'
 import type { McpToolContext } from '../src/mcp/tool-context.js'
@@ -51,7 +52,8 @@ dbTest('paired MCP managed edits/moves forward canonical identity, keep real aud
     scopes: ['boards_write'], taskEventOrigin: { kind: 'token', keyId: 'paired-agent-access' },
     checkPolicy: async () => ({ allowed: true, reasonCode: 'ALLOWED' }),
     getTask: taskId => getTask(s.prisma, taskId, s.org.id, { accessibleProjectIds: [s.project.id],
-      actorUserId: s.user.id, teamId: context.actorContext.tenant.teamId! }, s.user.id, undefined),
+      actorUserId: s.user.id, teamId: context.actorContext.tenant.teamId! }, s.user.id, undefined,
+    createLivePersonDisplayResolver()),
     isProjectAccessibleToActor: async () => true, knowledge: null, spreadsheet: null }
   const server = buildNessieMcpServer({ contextIn: async () => ({ context }), teams: [] })
   const client = new Client({ name: 'managed-paired-agent', version: '1' })

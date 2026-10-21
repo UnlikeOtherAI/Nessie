@@ -224,6 +224,7 @@ const makeSweepPrisma = (opts: {
   }
 
   const prisma = {
+    organization: { findUnique: async () => ({ externalOrgId: null }) },
     $queryRaw: async () => [
       {
         agentId: AGENT_ID,

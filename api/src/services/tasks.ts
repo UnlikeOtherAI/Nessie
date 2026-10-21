@@ -174,7 +174,7 @@ export const getTask = async (
   visibility: TaskVisibility | undefined,
   userId: string,
   uoaIdentity: UoaSessionIdentity | undefined,
-  personDisplays?: LivePersonDisplayResolver,
+  personDisplays: LivePersonDisplayResolver,
 ) => {
   const task = await getProjectTask(prisma, taskId, organizationId, visibility)
   const viewer = { personDisplays, organizationId, sourceActor: visibility?.sourceActor,
@@ -218,7 +218,7 @@ export const getTaskDetail = async (
   visibility: TaskVisibility | undefined,
   userId: string,
   uoaIdentity: UoaSessionIdentity | undefined,
-  personDisplays?: LivePersonDisplayResolver,
+  personDisplays: LivePersonDisplayResolver,
 ) => {
   const task = await getTask(prisma, taskId, organizationId, visibility, userId, uoaIdentity, personDisplays)
   if (!task) return null

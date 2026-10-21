@@ -54,7 +54,8 @@ type FakeState = {
   teamMembers: ScopeMember[]
   projectMembers: ScopeMember[]
   users: Array<{ id: string; preferences: unknown; uoaSub?: string | null }>
-  tokens: Array<{ id: string; userId: string; token: string; platform: 'ios' | 'android' }>
+  tokens: Array<{ id: string; userId: string; token: string; platform: 'ios' | 'android';
+    organizationId: string; inactiveAt: Date | null; uoaIdentity: null; apnsEnvironment: null }>
 }
 
 const makeFakePrisma = (state: FakeState): BudgetAlertDispatchPrisma =>
@@ -118,12 +119,23 @@ const makeFakePrisma = (state: FakeState): BudgetAlertDispatchPrisma =>
         state.orgMembers
           .filter((m) => m.deactivatedAt === null && where.role.in.includes(m.role))
           .map((m) => ({ userId: m.userId })),
+      findFirst: async ({ where }: { where: { userId: string } }) => {
+        const member = state.orgMembers.find((m) => m.userId === where.userId && m.deactivatedAt === null)
+        return member ? { id: `member-${member.userId}`, role: member.role } : null
+      },
+    },
+    team: {
+      findFirst: async ({ where }: { where: { id: string } }) =>
+        where.id === 'team-1' ? { id: 'team-1' } : null,
     },
     teamMember: {
       findMany: async ({ where }: { where: { role: { in: string[] } } }) =>
         state.teamMembers
           .filter((m) => where.role.in.includes(m.role))
           .map((m) => ({ userId: m.userId })),
+      findFirst: async ({ where }: { where: { userId: string } }) =>
+        state.teamMembers.some((m) => m.userId === where.userId)
+          ? { id: `team-member-${where.userId}` } : null,
     },
     projectMember: {
       findMany: async ({ where }: { where: { role: { in: string[] } } }) =>
@@ -134,6 +146,10 @@ const makeFakePrisma = (state: FakeState): BudgetAlertDispatchPrisma =>
     user: {
       findMany: async ({ where }: { where: { id: { in: string[] } } }) =>
         state.users.filter((u) => where.id.in.includes(u.id)),
+      findUnique: async ({ where }: { where: { id: string } }) => {
+        const user = state.users.find((u) => u.id === where.id)
+        return user ? { uoaSub: user.uoaSub ?? null } : null
+      },
     },
     deviceToken: {
       findMany: async ({
@@ -142,6 +158,8 @@ const makeFakePrisma = (state: FakeState): BudgetAlertDispatchPrisma =>
         where: { organizationId: string; userId: { in: string[] } }
       }) =>
         state.tokens.filter((t) => where.userId.in.includes(t.userId)),
+      findUnique: async ({ where }: { where: { id: string } }) =>
+        state.tokens.find((t) => t.id === where.id) ?? null,
       deleteMany: async () => ({ count: 0 }),
     },
     pushDelivery: {
@@ -196,6 +214,10 @@ const tok = (userId: string): FakeState['tokens'][number] => ({
   userId,
   token: `device-${userId}`,
   platform: 'ios',
+  organizationId: 'org-1',
+  inactiveAt: null,
+  uoaIdentity: null,
+  apnsEnvironment: null,
 })
 
 test('notifies active organisation owners and admins for a team budget', async () => {
@@ -208,6 +230,7 @@ test('notifies active organisation owners and admins for a team budget', async (
     ],
     teamMembers: [
       { userId: 'owner-1', role: 'admin' }, // also an org owner — must dedupe
+      { userId: 'admin-1', role: 'admin' },
       { userId: 'team-mgr', role: 'admin' },
       { userId: 'team-plain', role: 'member' },
     ],
@@ -302,7 +325,10 @@ test('budget push copy follows local-account language and never reads a UOA pref
       { userId: 'uoa-owner', role: 'owner', deactivatedAt: null },
       { userId: 'invalid-owner', role: 'owner', deactivatedAt: null },
     ],
-    teamMembers: [],
+    teamMembers: [
+      { userId: 'local-owner', role: 'admin' },
+      { userId: 'invalid-owner', role: 'admin' },
+    ],
     projectMembers: [],
     users: [
       { id: 'local-owner', preferences: { language: 'cs' } },
@@ -320,10 +346,9 @@ test('budget push copy follows local-account language and never reads a UOA pref
 
   assert.match(apnsPayloads[0]?.title ?? '', /Upozornění na rozpočet/u)
   assert.match(apnsPayloads[0]?.body ?? '', /tento měsíc/u)
+  assert.equal(apnsPayloads.length, 2, 'a UOA identity cannot borrow a local organisation membership')
   assert.match(apnsPayloads[1]?.title ?? '', /^Budget alert — Team Squad/u)
   assert.match(apnsPayloads[1]?.body ?? '', /this month/u)
-  assert.equal(apnsPayloads[2]?.title, apnsPayloads[1]?.title)
-  assert.equal(apnsPayloads[2]?.body, apnsPayloads[1]?.body)
 })
 
 // Plan §10.9: budget alerts reach the bell. The row is written for every active
@@ -347,7 +372,7 @@ const ownersState = (over: Partial<FakeState> = {}): FakeState => ({
     { userId: 'owner-gone', role: 'owner', deactivatedAt: new Date() },
     { userId: 'admin-1', role: 'admin', deactivatedAt: null },
   ],
-  teamMembers: [],
+  teamMembers: [{ userId: 'owner-2', role: 'admin' }],
   projectMembers: [],
   users: [
     { id: 'owner-1', preferences: { pushEnabled: false } },

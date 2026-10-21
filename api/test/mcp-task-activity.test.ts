@@ -125,7 +125,8 @@ const contextFor = (
     maxUploadBytes: 25 * 1024 * 1024,
   }),
   getTask: async (taskId) =>
-    getTask(prisma, taskId, s.organizationId, undefined, userId, undefined) as never,
+    getTask(prisma, taskId, s.organizationId, undefined, userId, undefined,
+      createLivePersonDisplayResolver()) as never,
   isProjectAccessibleToActor: async () => true,
   knowledge: null,
   prisma,

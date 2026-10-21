@@ -37,6 +37,7 @@ export const createTaskActivityGate = (deps: RouteDeps) => async (
         await deps.taskVisibilityFor(actorContext),
         actorContext.actor.actorId,
         actorContext.actionContext.uoaIdentity,
+        deps.personDisplays,
       )
     : null
   if (!task) {

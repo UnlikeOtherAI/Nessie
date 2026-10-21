@@ -3,6 +3,7 @@ import { randomUUID } from 'node:crypto'
 import test from 'node:test'
 
 import { PrismaClient } from '@prisma/client'
+import { createLivePersonDisplayResolver } from '@nessie/team-admin'
 import {
   parseOrganizationId,
   parseTeamId,
@@ -131,6 +132,7 @@ runDatabaseTest('with Team B selected, Team A’s project, room, message and tic
     }), [])
     assert.equal(await getTask(
       prisma, s.taskAId, s.organizationId, await helpers.taskVisibilityFor(reader.actor), reader.userId, undefined,
+      createLivePersonDisplayResolver(),
     ), null)
   }
 
@@ -158,6 +160,7 @@ runDatabaseTest('with Team B selected, Team A’s project, room, message and tic
     assert.ok(found.some((row) => row.channelId === s.channelAId))
     assert.ok(await getTask(
       prisma, s.taskAId, s.organizationId, await helpers.taskVisibilityFor(reader.actor), reader.userId, undefined,
+      createLivePersonDisplayResolver(),
     ))
   }
 })
