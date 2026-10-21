@@ -5,7 +5,7 @@ import { twilioControlVoiceCall, twilioLimitVoiceCall, type CommsSmsRuntime } fr
 import { createLedgerTelephoneBridge } from './ledger-telephone-bridge.js'
 import { phoneBillingGrant, phoneLedgerAttribution, telephoneLedgerHeaders,
   PhoneBillingOperation } from './phone-paid-admission.js'
-import { recordPhoneStreamEvidence } from './phone-billing-recovery.js'
+import { recordPhoneStreamEvidence, reconcilePhoneBilling } from './phone-billing-recovery.js'
 import { uoaTelephoneService } from './uoa-telephone-service.js'
 import type { OpenPhoneAudioConversation } from './twilio-media-socket.js'
 
@@ -27,9 +27,10 @@ export const openPaidPhoneAudio = (input: {
   } } })
   const saved = PhoneBillingOperation.parse(operation.input)
   if (saved.reservationId !== call.billingReservationId) throw new Error('Telephone reservation changed')
+  await recordPhoneStreamEvidence(prisma, call.id, 'start', false)
   await twilioLimitVoiceCall(sms.provider, { sid: call.providerCallSid, from: call.fromNumber,
     to: call.toNumber, maxDurationSeconds: saved.maxDurationSeconds })
-  await recordPhoneStreamEvidence(prisma, call.id, 'start')
+  await reconcilePhoneBilling(prisma, call.id)
   const auth = await telephoneLedgerHeaders({ identity,
     attribution: phoneLedgerAttribution(call, grant.billing_origin!) })
   const url = new URL('/v1/voice/openai/session', auth.origin); url.protocol = 'wss:'

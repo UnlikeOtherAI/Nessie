@@ -37,14 +37,14 @@ export const reconcilePhoneBilling = async (prisma: PrismaClient, callId: string
 }
 
 export const recordPhoneStreamEvidence = async (prisma: PrismaClient,
-  callId: string, event: 'start' | 'stop') => {
+  callId: string, event: 'start' | 'stop', submit = true) => {
   await prisma.$transaction(async tx => {
     await tx.$queryRaw`SELECT id FROM phone_calls WHERE id = ${callId}::uuid FOR UPDATE`
     const call = await tx.phoneCall.findUniqueOrThrow({ where: { id: callId } })
     const operation = await tx.smsOperation.findUniqueOrThrow({ where: { organizationId_key: {
       organizationId: call.organizationId, key: callId,
     } } })
-    if (operation.kind !== 'voice_call' || !call.streamSid) throw new Error('Telephone stream unbound')
+    if (operation.kind !== 'voice_call' || !call.streamSid || !call.streamClaimedAt) throw new Error('Telephone stream unbound')
     const saved = PhoneBillingOperation.parse(operation.input)
     if (event === 'start') await tx.phoneCall.updateMany({ where: { id: callId, endedAt: null },
       data: { status: 'in-progress', answeredAt: call.answeredAt ?? new Date() } })
@@ -52,9 +52,9 @@ export const recordPhoneStreamEvidence = async (prisma: PrismaClient,
     if (event === 'stop' && !saved.streamStartedAt) throw new Error('Telephone stream start missing')
     await tx.smsOperation.update({ where: { id: operation.id }, data: { input: { ...saved,
       streamSid: call.streamSid,
-      streamStartedAt: saved.streamStartedAt ?? new Date().toISOString(),
+      streamStartedAt: saved.streamStartedAt ?? call.streamClaimedAt.toISOString(),
       streamStoppedAt: event === 'stop' ? saved.streamStoppedAt ?? new Date().toISOString() : saved.streamStoppedAt,
     } } })
   })
-  await reconcilePhoneBilling(prisma, callId)
+  if (submit) await reconcilePhoneBilling(prisma, callId)
 }
