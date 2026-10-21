@@ -35,7 +35,6 @@ runDatabaseTest('explicit private assignment runs in owner home with exact board
   })
   await prisma.agentBinding.deleteMany({ where: { agentId: s.agentId } })
   await prisma.agent.update({ where: { id: s.agentId }, data: { visibility: 'private', ownerUserId: s.editorId } })
-  await prisma.teamMember.create({ data: { teamId: s.teamId, userId: s.editorId } })
   await prisma.project.update({ where: { id: s.projectId }, data: { teamId: s.teamId } })
   const home = await prisma.project.create({ data: { organizationId: s.organizationId, teamId: s.teamId, name: 'Home' } })
   await prisma.team.update({ where: { id: s.teamId }, data: { projectId: home.id } })

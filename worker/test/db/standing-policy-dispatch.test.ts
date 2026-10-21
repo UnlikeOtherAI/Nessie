@@ -195,12 +195,13 @@ runDatabaseTest('a document edit reaching ticket work resolves its existing Comp
     const delivery = await prisma.agentTriggerDelivery.create({
       data: { dedupeKey: `document:${randomUUID()}`, payload: {}, source: 'follow', status: 'delivered', triggerId: trigger.id },
     })
-    const outcome = await prisma.$transaction((tx) => createTicketWorkSeam(prisma,
-      localFixtureAdmission(prisma)).wakeTicketWork(tx, {
-      trigger: {
-        agentId: world.agentId, config: TicketChangedStoredConfigSchema.parse(trigger.config), id: trigger.id,
-        organizationId: world.organizationId, targetChannelId: trigger.targetChannelId,
-      },
+    const seam = createTicketWorkSeam(prisma, localFixtureAdmission(prisma))
+    const preparedTrigger = await seam.prepare({ workId: work.id, trigger: {
+      agentId: world.agentId, config: TicketChangedStoredConfigSchema.parse(trigger.config), id: trigger.id,
+      organizationId: world.organizationId, targetChannelId: trigger.targetChannelId,
+    } })
+    const outcome = await prisma.$transaction((tx) => seam.wakeTicketWork(tx, {
+      trigger: preparedTrigger,
       task: { id: taskId, projectId: world.projectId },
       event: {
         createdAt: new Date(), described: { summary: 'a person edited a watched document', text: 'Login spec v3.' },
