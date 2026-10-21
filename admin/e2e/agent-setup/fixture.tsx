@@ -148,6 +148,18 @@ const coverageInventory = () => {
   const candidates = siteAgentHostRoots(document).flatMap((root) =>
     [...root.querySelectorAll<HTMLElement>('button, a[href], input, textarea, select, summary, [role], [tabindex], [contenteditable]')])
   const seen = new Set<Element>()
+  const visibleText = (element: Element) => {
+    const walker = document.createTreeWalker(element, NodeFilter.SHOW_TEXT)
+    const parts: string[] = []
+    for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+      const parent = node.parentElement
+      if (!parent || parent.closest('script, style, template, input, textarea, select, option, [hidden], [aria-hidden="true"]')) continue
+      const style = getComputedStyle(parent)
+      if (parent.getClientRects().length && style.visibility !== 'hidden' && style.display !== 'none'
+        && style.opacity !== '0') parts.push(node.textContent ?? '')
+    }
+    return parts.join(' ')
+  }
   for (const element of candidates) {
     if (seen.has(element)) continue
     seen.add(element)
@@ -173,10 +185,10 @@ const coverageInventory = () => {
       excluded.disabled += 1; continue
     }
     const labelledBy = (element.getAttribute('aria-labelledby') ?? '').split(/\s+/).filter(Boolean)
-      .map((id) => document.getElementById(id)?.textContent ?? '').filter(Boolean).join(' ')
+      .map((id) => { const label = document.getElementById(id); return label ? visibleText(label) : '' }).filter(Boolean).join(' ')
     const associatedLabel = element instanceof HTMLInputElement || element instanceof HTMLTextAreaElement
-      || element instanceof HTMLSelectElement ? [...(element.labels ?? [])].map((label) => label.textContent ?? '').join(' ') : ''
-    const name = (element.getAttribute('aria-label') ?? (labelledBy || associatedLabel || element.textContent || ''))
+      || element instanceof HTMLSelectElement ? [...(element.labels ?? [])].map(visibleText).join(' ') : ''
+    const name = (element.getAttribute('aria-label') ?? (labelledBy || associatedLabel || visibleText(element)))
       .trim().replace(/\s+/g, ' ').slice(0, 160)
     if (!name) { excluded.unnamed += 1; continue }
     const operations = element instanceof HTMLSelectElement ? ['click', 'select']
