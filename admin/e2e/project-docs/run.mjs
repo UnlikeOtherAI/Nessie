@@ -195,6 +195,8 @@ try {
       await fill(editorBefore, [{ name: 'Document title', value: titleValue }, { name: 'Document body', value: markdown }])
       const editorFilled = await inspect()
       await checked(editorFilled, `${view}/${width}/new-document-filled`)
+      const editorCodeText = await page.locator('.kb-editor pre > code').first().textContent()
+      assert.equal(editorCodeText, codeBlockText, 'live Tiptap code node keeps exact Markdown token text')
       await page.screenshot({ path: resolve(output, `new-document-after-fill-${view}-${width}.png`) })
       await click('Save as draft', 'button')
       await page.getByRole('heading', { name: titleValue, exact: true }).last().waitFor()
