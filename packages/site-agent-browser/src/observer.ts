@@ -172,6 +172,7 @@ export class SiteObserver {
   private refs = new Map<string, Element>()
   private nextRef = 0
   private revision = 0
+  private interactionRevision = 0
 
   // A customer has to opt into sharing semantic labels. The default never
   // exports page text, including names embedded in buttons or links.
@@ -182,6 +183,8 @@ export class SiteObserver {
     this.refs.clear()
     this.revision += 1
   }
+
+  interacted(): void { this.interactionRevision++; this.invalidate() }
 
   resolve(ref: string): Element | null {
     const element = this.refs.get(ref)
@@ -198,8 +201,10 @@ export class SiteObserver {
     const element = this.resolve(ref)
     if (!element) return null
     const markup = element.outerHTML
+    const interaction = this.interactionRevision
     return () => {
-      if (!element.isConnected || element.outerHTML !== markup || !isSiteAgentVisible(element)
+      if (interaction !== this.interactionRevision || !element.isConnected
+        || element.outerHTML !== markup || !isSiteAgentVisible(element)
         || !this.roots().some((root) => root.contains(element))) return false
       this.refs.set(ref, element)
       return true
@@ -306,4 +311,3 @@ export class SiteObserver {
     return parts.join('\n').slice(0, 20_000)
   }
 }
-

@@ -82,6 +82,8 @@ export class WebMcpCapabilityIndex {
 
   invalidate(): void { this.leases.clear(); this.current = undefined; this.revision += 1 }
 
+  invalidateInteraction(): void { this.registryRevision++; this.invalidate() }
+
   private async refresh(): Promise<void> {
     const revision = this.revision
     let definitions: Omit<ObservedCapability, 'ref'>[] = []

@@ -193,7 +193,7 @@ export const ModelCombobox = ({
           setOpen(true)
         }}
         onKeyDown={onKeyDown}
-        onMouseDown={() => {
+        onClick={() => {
           if (!open) openList()
         }}
         placeholder={placeholder}
@@ -245,21 +245,22 @@ export const ModelCombobox = ({
               // whole catalogue rather than the filtered rows — a search that
               // happens to exclude a person's own models is not a person with
               // no plan linked.
-              <div
+              <button
                 className={[
-                  'mt-1 cursor-pointer border-t border-[color:var(--sep)]',
+                  'mt-1 w-full cursor-pointer border-t border-[color:var(--sep)] text-left',
                   'px-3 py-2 text-xs text-[color:var(--tx2)]',
                 ].join(' ')}
-                onMouseDown={(event) => {
-                  event.preventDefault()
+                onClick={() => {
                   closeList()
                   onLinkSubscription()
                 }}
+                onMouseDown={(event) => event.preventDefault()}
                 role="option"
+                type="button"
                 aria-selected={false}
               >
                 {t('designer.linkSubscription')}
-              </div>
+              </button>
             )
             : null}
           {filtered.map((row, index) => {
@@ -310,10 +311,8 @@ export const ModelCombobox = ({
                   ].join(' ')}
                   data-active={isActive}
                   id={`${id}-option-${index}`}
-                  onMouseDown={(event) => {
-                    event.preventDefault()
-                    pick(option)
-                  }}
+                  onClick={() => pick(option)}
+                  onMouseDown={(event) => event.preventDefault()}
                   onMouseEnter={() => setActiveIndex(index)}
                   role="option"
                 >

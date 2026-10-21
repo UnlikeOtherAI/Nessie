@@ -199,6 +199,13 @@ export const MentionInput = forwardRef<MentionInputHandle, Props>(
         if (!element || signal?.aborted || submitDisabled
           || (maxLength !== undefined && text.length > maxLength)) return false
         decorateMarkdownEditor(element, text)
+        element.focus({ preventScroll: true })
+        const cursor = document.createRange()
+        cursor.selectNodeContents(element)
+        cursor.collapse(false)
+        const selection = window.getSelection()
+        selection?.removeAllRanges()
+        selection?.addRange(cursor)
         onEdit(text)
         return true
       },

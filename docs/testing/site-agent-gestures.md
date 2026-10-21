@@ -27,6 +27,10 @@ Snapshots include bounded native/ARIA state (`checked`, `indeterminate`,
 select option. They never include text-field or rich-editor draft values.
 Inline selection lists are page content; floating listboxes and active business
 overlays retain the existing foreground fence.
+Captured page `input`/`change` events also retire DOM and native leases, including
+uncontrolled checkbox changes that do not alter HTML attributes. Only the SDK's
+own explicitly marked setter events can preserve sibling leases in a bounded
+multi-field fill. Human events during a pending callback remain independent.
 
 Both host providers prepare a page action through the same presentation owner.
 An already closed assistant causes no state update or wait, preserving an
@@ -41,3 +45,11 @@ shared menu overlay with synthetic owner state at 1280/390. It covers desktop
 opening, Ctrl/Cmd/Shift selection, context Rename through the ordinary blur
 callback, observable checkbox/tab/select state, and unsupported/private/stale/
 disabled/cancelled references. It performs no live API mutation or inference.
+
+The same rendered gate exercises the actual RecipientBar, MentionInput/
+MentionSuggestionList and ModelCombobox. Their existing selection callbacks run
+from ordinary `onClick`; `onMouseDown` only preserves the input's focus. It
+checks a recipient chip, a structured mention, model selection and the Link
+subscription doorway. An SDK replacement in MentionInput places its caret at
+the end of the supplied draft before asking the normal mention controller for
+suggestions.

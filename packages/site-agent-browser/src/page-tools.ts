@@ -3,6 +3,7 @@ import { isRecord, type SiteAgentResult } from './contract.js'
 import { SiteObserver, isSiteAgentPrivate, isSiteAgentVisible } from './observer.js'
 import { WebMcpCapabilityIndex } from './capability-index.js'
 import { readSiteAgentClick, SITE_AGENT_GESTURES, SITE_AGENT_MODIFIERS } from './control-gestures.js'
+import { dispatchSiteAgentEvent, isSiteAgentEvent } from './control-events.js'
 
 export const PAGE_TOOL_NAMES = [
   'page_inspect', 'page_click', 'page_fill', 'page_select', 'page_scroll', 'help_show', 'page_back', 'page_tool_execute',
@@ -95,6 +96,15 @@ export const createPageTools = (options: PageToolOptions) => {
     observer.invalidate(); index.invalidate()
   }
   options.document.addEventListener('scroll', scrolled, true)
+  const interacted = (event: Event) => {
+    if (!(event.target instanceof Element)
+      || event.target.closest('[data-nessie-site-agent-ignore], [data-nessie-assistant-panel]')
+      || !options.roots().some((root) => root.contains(event.target as Element))) return
+    if (isSiteAgentEvent(event)) { observer.invalidate(); index.invalidate() }
+    else { observer.interacted(); index.invalidateInteraction() }
+  }
+  options.document.addEventListener('input', interacted, true)
+  options.document.addEventListener('change', interacted, true)
 
   const inspect = async (signal?: AbortSignal, limit = 200,
     selection?: { element: HTMLSelectElement; offset: number }): Promise<SiteAgentResult> => {
@@ -215,8 +225,8 @@ export const createPageTools = (options: PageToolOptions) => {
       if (!setter) return failed('unsupported_option')
       target.focus({ preventScroll: true })
       setter.call(target, choice)
-      target.dispatchEvent(new Event('input', { bubbles: true }))
-      target.dispatchEvent(new Event('change', { bubbles: true }))
+      dispatchSiteAgentEvent(target, new Event('input', { bubbles: true }))
+      dispatchSiteAgentEvent(target, new Event('change', { bubbles: true }))
       target.blur()
       await Promise.resolve()
       observer.invalidate()
@@ -232,6 +242,8 @@ export const createPageTools = (options: PageToolOptions) => {
     invalidate: () => { observer.invalidate(); index.invalidate() },
     dispose: () => {
       mutations.disconnect(); options.document.removeEventListener('scroll', scrolled, true)
+      options.document.removeEventListener('input', interacted, true)
+      options.document.removeEventListener('change', interacted, true)
       observer.invalidate(); index.dispose()
     } }
 }

@@ -241,10 +241,8 @@ export const RecipientBar = ({
                   ? 'bg-[color:var(--accent)] text-[color:var(--on-accent)]'
                   : 'text-[color:var(--tx)] hover:bg-[color:var(--overlay-weak)]',
               ].join(' ')}
-              onMouseDown={(event) => {
-                event.preventDefault()
-                add(option)
-              }}
+              onClick={() => add(option)}
+              onMouseDown={(event) => event.preventDefault()}
               onMouseEnter={() => setHighlightedIndex(index)}
               type="button"
             >
