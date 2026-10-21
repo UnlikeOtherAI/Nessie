@@ -188,7 +188,7 @@
   "previewUnavailable": "Náhled není dostupný.",
   "truncated": "…zkráceno.",
   "backFromPageEditor": "Zpět z editoru stránky",
-  "openFolder": "Otevřít složku",
+  "openFolder": "Otevřít složku {{title}}",
   "moveOrCopy": "Přesunout nebo kopírovat",
   "collapseNamed": "Sbalit {{name}}",
   "expandNamed": "Rozbalit {{name}}",

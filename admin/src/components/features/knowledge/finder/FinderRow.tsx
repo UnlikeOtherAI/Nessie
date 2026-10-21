@@ -333,7 +333,7 @@ export const FinderRow = ({
       gridCells={gridCells}
       gridTemplate={gridTemplate}
       leading={leadingNode}
-      interaction={{ ...contextTrigger, onPointerDown: (event) => {
+      interaction={{ ...prewarm, ...contextTrigger, onPointerDown: (event) => {
         lastPointerType.current = event.pointerType
         prewarm?.onPointerDown?.(event)
         contextTrigger?.onPointerDown?.(event)

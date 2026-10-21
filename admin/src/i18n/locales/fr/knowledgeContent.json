@@ -188,7 +188,7 @@
   "previewUnavailable": "Aperçu indisponible.",
   "truncated": "…tronqué.",
   "backFromPageEditor": "Retour à l’éditeur de page",
-  "openFolder": "Ouvrir le dossier",
+  "openFolder": "Ouvrir le dossier {{title}}",
   "moveOrCopy": "Déplacer ou copier",
   "collapseNamed": "Réduire {{name}}",
   "expandNamed": "Développer {{name}}",

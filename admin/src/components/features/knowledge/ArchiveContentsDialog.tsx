@@ -1,11 +1,11 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { ApiClientError } from '@nessie/client-core'
+import { archiveFolderName } from '@nessie/schemas'
 import { useUnarchive } from '../../../facades/knowledge/file-hooks'
 import { useKnowledgePage } from '../../../facades/knowledge/hooks'
 import { useToasts } from '../../../providers/ToastProvider'
 import { Dialog } from '../../shared/Dialog'
-import { archiveFolderTitle } from '../../shared/file-icons'
 import { ArchiveContents } from './ArchiveContents'
 
 type Props = {
@@ -28,13 +28,12 @@ export const ArchiveContentsDialog = ({
   const effectiveVersionId = versionId ?? page.data?.latestVersion?.id
   const unarchive = useUnarchive()
   const [error, setError] = useState<string | null>(null)
-  const folderTitle = archiveFolderTitle(title)
+  const folderTitle = archiveFolderName(title)
   const extract = () => {
     if (!effectiveVersionId) return
     unarchive.mutate({ pageId, versionId: effectiveVersionId, spaceId }, {
     onSuccess: (result) => {
-      pushToast({ title: t('unarchiveDone', { title: result.title }), body: t('openFolder'),
-        onOpen: onExtracted ? () => onExtracted(result.folderId) : undefined })
+      pushToast({ title: t('unarchiveDone', { title: result.title }), body: '' })
       onClose()
       onExtracted?.(result.folderId)
     },

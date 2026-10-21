@@ -702,7 +702,7 @@ the file menu offers the same action by right click or touch long press. The
 dialog names the destination folder and explains read-only access. Text entries
 show a Preview action. Unarchive retains the source and creates a sibling folder
 named after the archive, with its file and folder hierarchy. The new folder
-opens after extraction and its toast can reopen it. A conflicting sibling name
+opens after extraction and the toast confirms its name. A conflicting sibling name
 is refused with a message naming the existing folder. Archive reads are limited
 to 64 MiB of compressed bytes, 1,000 entries, 64 MiB per member and 128 MiB expanded in
 total. Links, special files, unsafe paths and duplicate paths are refused. The

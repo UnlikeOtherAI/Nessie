@@ -1,8 +1,9 @@
 import { Readable } from 'node:stream'
 import type { FastifyInstance } from 'fastify'
 import { attributionFromActorContext } from '@nessie/runtime'
+import { archiveFolderName } from '@nessie/schemas'
 import { z } from 'zod'
-import { ARCHIVE_MAX_BYTES, archiveFolderName, archiveKind, readArchive } from '../lib/archive.js'
+import { ARCHIVE_MAX_BYTES, archiveKind, readArchive } from '../lib/archive.js'
 import { readStreamCapped } from '../lib/markdown.js'
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
 import { actorAuthorType, createKnowledgeAccess, requireKnowledgePolicy,

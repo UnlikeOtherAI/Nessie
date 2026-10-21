@@ -188,7 +188,7 @@
   "previewUnavailable": "Vista previa no disponible.",
   "truncated": "…truncado.",
   "backFromPageEditor": "Volver desde el editor de páginas",
-  "openFolder": "Abrir carpeta",
+  "openFolder": "Abrir la carpeta {{title}}",
   "moveOrCopy": "Mover o copiar",
   "collapseNamed": "Contraer {{name}}",
   "expandNamed": "Expandir {{name}}",
