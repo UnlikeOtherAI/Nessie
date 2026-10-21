@@ -77,7 +77,7 @@ export const createPageTools = (options: PageToolOptions) => {
   const observer = new SiteObserver(options.document, (text) => text, { roots: options.roots, includeText: true })
   const index = new WebMcpCapabilityIndex(options.document, () => {
     observer.invalidate(); options.onCapabilitiesChanged?.()
-  })
+  }, options.roots)
   const mutations = new MutationObserver((records) => {
     if (records.some((record) => !assistantMutation(record))) { observer.invalidate(); index.invalidate() }
   })
