@@ -5,6 +5,15 @@ export const SiteAgentToolNameSchema = z.enum([
 ])
 const Ref = z.string().min(1).max(80)
 const CapabilityFingerprint = z.string().regex(/^[a-f0-9]{64}$/)
+export const SiteAgentToolDescriptorSchema = z.object({
+  name: SiteAgentToolNameSchema, description: z.string().max(500), inputSchema: z.record(z.unknown()),
+}).strict()
+export const SiteAgentCapabilitySchema = z.object({
+  ref: Ref, name: z.string().min(1).max(128), description: z.string().min(1).max(500),
+  inputSchema: z.record(z.unknown()), annotations: z.object({
+    readOnlyHint: z.boolean(), untrustedContentHint: z.boolean(), consequentialHint: z.boolean(),
+  }).strict().optional(),
+}).strict()
 export const SiteAgentActionSchema = z.discriminatedUnion('name', [
   z.object({ name: z.literal('page_inspect'), arguments: z.object({
     limit: z.number().int().min(1).max(200).optional(),
@@ -33,17 +42,10 @@ export const SiteAgentPageSchema = z.object({
   routeTemplate: z.string().min(1).max(255).regex(/^\/[^?#]*$/),
   title: z.string().max(200),
   text: z.string().max(20_000),
-  tools: z.array(z.object({
-    name: SiteAgentToolNameSchema, description: z.string().max(500), inputSchema: z.record(z.unknown()),
-  }).strict()).max(8),
+  tools: z.array(SiteAgentToolDescriptorSchema).max(8),
   capabilityFingerprint: CapabilityFingerprint,
   capabilityStatus: z.enum(['ready', 'unavailable', 'truncated']),
-  capabilities: z.array(z.object({
-    ref: Ref, name: z.string().min(1).max(128), description: z.string().min(1).max(500),
-    inputSchema: z.record(z.unknown()), annotations: z.object({
-      readOnlyHint: z.boolean(), untrustedContentHint: z.boolean(), consequentialHint: z.boolean(),
-    }).strict().optional(),
-  }).strict()).max(64),
+  capabilities: z.array(SiteAgentCapabilitySchema).max(64),
 }).strict().refine((page) => new Set(page.tools.map((tool) => tool.name)).size === page.tools.length,
   'Page tools must have distinct names')
 export const SiteAgentChatInputSchema = z.object({
