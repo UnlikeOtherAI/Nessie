@@ -5,6 +5,7 @@ import { useIsOrganizationAdmin } from '../../facades/auth/hooks'
 import { SmsPage, SmsQuery, SmsStatus } from '../../components/features/sms/SmsPage'
 import { NumberSettings } from '../../components/features/sms/NumberSettings'
 import { NumberDestination } from '../../components/features/sms/NumberDestination'
+import { NumberOwner } from '../../components/features/sms/NumberOwner'
 import { NumberSetup } from '../../components/features/sms/NumberSetup'
 import { SmsOperation } from '../../components/features/sms/SmsOperation'
 import { SmsAvailability } from '../../components/features/sms/SmsAvailability'
@@ -28,6 +29,7 @@ export const SmsNumberPage = () => {
         {number.operation && <SmsOperation operation={number.operation} />}
       </> : <>
         <NumberSetup key={number.id + ':' + (number.teamId ?? '')} number={number} teams={directory.data?.teams ?? []} />
+        {teamNumber && <NumberOwner number={teamNumber} />}
         {teamNumber && <NumberDestination key={teamNumber.id + ':' + (teamNumber.agentId ?? '')} number={teamNumber} />}
         <NumberSettings key={number.id} number={number} />
       </>}

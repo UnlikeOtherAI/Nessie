@@ -23,6 +23,12 @@ export type Words = {
   optional: string
   readThem: string
   statusAgent: string
+  /**
+   * Shown under the header whenever an agent is answering. Fixed: no team
+   * setting changes or hides it, because a visitor is owed the fact that
+   * they are talking to an AI and that a person can step in.
+   */
+  aiDisclosure: string
   statusPeople: string
   statusPerson: string
   statusLeaveMessage: string
@@ -41,6 +47,8 @@ export type Words = {
   emailRequired: string
   emailInvalid: string
   consentRequired: string
+  /** The team rewrote the agreement sentence after the page loaded; the widget shows the new one, unticked. */
+  consentChanged: string
 }
 
 export const WORDS: Record<WordsLanguage, Words> = {
@@ -54,6 +62,7 @@ export const WORDS: Record<WordsLanguage, Words> = {
     optional: 'optional',
     readThem: 'Read them',
     statusAgent: 'Answers right away',
+    aiDisclosure: "You're chatting with an AI assistant. A person from the team can take over.",
     statusPeople: 'Usually replies within a few minutes',
     statusPerson: 'A person will continue here',
     statusLeaveMessage: "Leave a message and we'll get back to you",
@@ -71,6 +80,7 @@ export const WORDS: Record<WordsLanguage, Words> = {
     emailRequired: 'Please give us your email address.',
     emailInvalid: "That email address doesn't look right.",
     consentRequired: 'Please agree to the terms before sending.',
+    consentChanged: 'The terms have changed. Please read them and agree again.',
   },
   'en-US': {
     placeholder: 'Write a message…',
@@ -82,6 +92,7 @@ export const WORDS: Record<WordsLanguage, Words> = {
     optional: 'optional',
     readThem: 'Read them',
     statusAgent: 'Answers right away',
+    aiDisclosure: "You're talking with an AI assistant. A team member can take over.",
     statusPeople: 'Usually replies in a few minutes',
     statusPerson: 'A team member will continue here',
     statusLeaveMessage: "Leave a message and we'll follow up with you",
@@ -99,6 +110,7 @@ export const WORDS: Record<WordsLanguage, Words> = {
     emailRequired: 'Please enter your email address.',
     emailInvalid: "That email address isn't valid.",
     consentRequired: 'Please accept the terms before sending.',
+    consentChanged: 'The terms were updated. Please review them and accept again.',
   },
   cs: {
     placeholder: 'Napište zprávu…',
@@ -110,6 +122,7 @@ export const WORDS: Record<WordsLanguage, Words> = {
     optional: 'nepovinné',
     readThem: 'Přečíst',
     statusAgent: 'Odpovídá okamžitě',
+    aiDisclosure: 'Píšete si s AI asistentem. Konverzaci může převzít člověk z týmu.',
     statusPeople: 'Obvykle odpovídáme do několika minut',
     statusPerson: 'Dál bude pokračovat člověk',
     statusLeaveMessage: 'Zanechte nám zprávu a ozveme se vám',
@@ -127,6 +140,7 @@ export const WORDS: Record<WordsLanguage, Words> = {
     emailRequired: 'Zadejte prosím svou e-mailovou adresu.',
     emailInvalid: 'Tahle e-mailová adresa nevypadá správně.',
     consentRequired: 'Před odesláním prosím odsouhlaste podmínky.',
+    consentChanged: 'Podmínky se změnily. Přečtěte si je prosím a odsouhlaste znovu.',
   },
   de: {
     placeholder: 'Nachricht schreiben…',
@@ -138,6 +152,7 @@ export const WORDS: Record<WordsLanguage, Words> = {
     optional: 'optional',
     readThem: 'Lesen',
     statusAgent: 'Antwortet sofort',
+    aiDisclosure: 'Sie schreiben mit einem KI-Assistenten. Eine Person aus dem Team kann übernehmen.',
     statusPeople: 'Antwortet meist innerhalb weniger Minuten',
     statusPerson: 'Eine Person macht hier weiter',
     statusLeaveMessage: 'Hinterlassen Sie eine Nachricht, wir melden uns',
@@ -155,6 +170,7 @@ export const WORDS: Record<WordsLanguage, Words> = {
     emailRequired: 'Bitte geben Sie Ihre E-Mail-Adresse an.',
     emailInvalid: 'Diese E-Mail-Adresse sieht nicht richtig aus.',
     consentRequired: 'Bitte stimmen Sie vor dem Senden den Bedingungen zu.',
+    consentChanged: 'Die Bedingungen haben sich geändert. Bitte lesen Sie sie und stimmen Sie erneut zu.',
   },
   fr: {
     placeholder: 'Écrivez un message…',
@@ -166,6 +182,7 @@ export const WORDS: Record<WordsLanguage, Words> = {
     optional: 'facultatif',
     readThem: 'Les lire',
     statusAgent: 'Répond immédiatement',
+    aiDisclosure: "Vous échangez avec un assistant IA. Une personne de l'équipe peut prendre le relais.",
     statusPeople: 'Répond généralement en quelques minutes',
     statusPerson: 'Une personne prend le relais ici',
     statusLeaveMessage: 'Laissez un message, nous vous répondrons',
@@ -183,6 +200,7 @@ export const WORDS: Record<WordsLanguage, Words> = {
     emailRequired: 'Veuillez indiquer votre adresse e-mail.',
     emailInvalid: 'Cette adresse e-mail ne semble pas valide.',
     consentRequired: "Veuillez accepter les conditions avant d'envoyer.",
+    consentChanged: 'Les conditions ont changé. Veuillez les relire et les accepter à nouveau.',
   },
   it: {
     placeholder: 'Scrivi un messaggio…',
@@ -194,6 +212,7 @@ export const WORDS: Record<WordsLanguage, Words> = {
     optional: 'facoltativo',
     readThem: 'Leggili',
     statusAgent: 'Risponde subito',
+    aiDisclosure: 'Stai chattando con un assistente IA. Una persona del team può subentrare.',
     statusPeople: 'Di solito risponde entro pochi minuti',
     statusPerson: 'Una persona continuerà da qui',
     statusLeaveMessage: 'Lascia un messaggio e ti ricontatteremo',
@@ -211,6 +230,7 @@ export const WORDS: Record<WordsLanguage, Words> = {
     emailRequired: 'Indica il tuo indirizzo e-mail, per favore.',
     emailInvalid: 'Questo indirizzo e-mail non sembra corretto.',
     consentRequired: 'Accetta le condizioni prima di inviare.',
+    consentChanged: 'Le condizioni sono cambiate. Leggile e accettale di nuovo.',
   },
   es: {
     placeholder: 'Escribe un mensaje…',
@@ -222,6 +242,7 @@ export const WORDS: Record<WordsLanguage, Words> = {
     optional: 'opcional',
     readThem: 'Leerlos',
     statusAgent: 'Responde al instante',
+    aiDisclosure: 'Estás hablando con un asistente de IA. Una persona del equipo puede tomar el relevo.',
     statusPeople: 'Suele responder en unos minutos',
     statusPerson: 'Una persona seguirá por aquí',
     statusLeaveMessage: 'Déjanos un mensaje y te responderemos',
@@ -239,6 +260,7 @@ export const WORDS: Record<WordsLanguage, Words> = {
     emailRequired: 'Indica tu correo electrónico, por favor.',
     emailInvalid: 'Ese correo electrónico no parece válido.',
     consentRequired: 'Acepta las condiciones antes de enviar.',
+    consentChanged: 'Las condiciones han cambiado. Léelas y acéptalas de nuevo.',
   },
 }
 

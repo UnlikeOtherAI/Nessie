@@ -1,6 +1,7 @@
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify'
 import { Prisma } from '@prisma/client'
 import { ZodError } from 'zod'
+import { AgentAccessUnavailableError } from '@nessie/runtime'
 
 import { sendPersonDisplayError } from './person-display-errors.js'
 import { sendApiError } from './api.js'
@@ -40,6 +41,12 @@ export const registerApiErrorHandler = (app: FastifyInstance): void => {
     if (error instanceof UoaSessionAdmissionError) {
       sendApiError(reply, error.reason === 'unavailable' ? 503 : 401,
         error.reason === 'unavailable' ? 'UOA_AUTHORIZATION_UNAVAILABLE' : 'REFRESH_REAUTH_REQUIRED', error.message)
+      return
+    }
+    // An agent read whose live UOA check could not complete: retry, never
+    // "not found" — a 404 tells the client the agent is gone.
+    if (error instanceof AgentAccessUnavailableError) {
+      sendApiError(reply, 503, 'UOA_AUTHORIZATION_UNAVAILABLE', 'UnlikeOtherAI could not verify your access. Please retry.')
       return
     }
     if (error instanceof InvitationAlertDisplayError) {

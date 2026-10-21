@@ -278,6 +278,7 @@
   "couldNotStartIndexing": "Indexování se nepodařilo spustit",
   "couldNotRenameThat": "Tuto položku se nepodařilo přejmenovat",
   "actions": "Akce",
+  "rowActions": "Akce pro {{name}}",
   "couldNotDeleteThat": "Tuto položku se nepodařilo smazat",
   "selectDocumentHint": "Vyberte dokument ze stromu a přečtěte si ho zde.",
   "moveHere": "Přesunout sem",
@@ -364,5 +365,8 @@
   "transferRefusalSpreadsheetCopy": "Tabulky kopírujte po jedné.",
   "transferRefusalWiderAudience": "Tímto přesunem by obsah získalo více lidí.",
   "transferProgressUnknownReason": " — došlo k chybě",
-  "transferProgress": "{{done}} z {{total}}"
+  "transferProgress": "{{done}} z {{total}}",
+  "unarchive": "Rozbalit",
+  "unarchiveDone": "Rozbaleno do „{{title}}“",
+  "unarchiveFailed": "Soubor se nepodařilo rozbalit."
 }

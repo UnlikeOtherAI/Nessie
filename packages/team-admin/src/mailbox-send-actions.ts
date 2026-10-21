@@ -29,13 +29,17 @@ import type { CommsReplyAuthor } from './comms-reply-admission.js'
 import { markMailboxNeedsReauthorization } from './mailbox-connection-access.js'
 import { isPrivateMailboxOwnershipCurrent } from './private-mailbox-transfer.js'
 import { mailboxConnectionTestFailure } from './mailbox-connections.js'
+import { signOutgoingMail } from './email-signature.js'
 
 /** The words, and — only when there are any — each attached file's name, type and bytes. */
 const mailboxSendFingerprint = (
   input: ConnectedMailboxSendInput,
   attachments: readonly OutboundAttachment[] = [],
+  html?: string,
 ): string => {
   const hash = createHash('sha256').update(canonicalDraftFingerprintInput(input))
+  // Only a signed send has an HTML part, so an unsigned send keeps its old fingerprint.
+  if (html !== undefined) hash.update(`\0html\0${html}`)
   for (const attachment of attachments) {
     hash.update(`\0${attachment.filename}\0${attachment.contentType}\0`)
       .update(createHash('sha256').update(attachment.content).digest('hex'))
@@ -65,13 +69,14 @@ const preflightMailboxMime = (
   connection: MailboxConnectionRow,
   mail: ConnectedMailboxSendInput,
   messageId: string,
+  html?: string,
 ): void => {
   try {
     buildOutboundMime({
       bcc: mail.bcc, cc: mail.cc, fromAddress: connection.address,
       inReplyTo: mail.inReplyTo, messageId,
       references: mail.inReplyTo ? [mail.inReplyTo] : undefined,
-      subject: mail.subject, text: mail.body, to: mail.to,
+      subject: mail.subject, text: mail.body, to: mail.to, ...(html !== undefined ? { html } : {}),
     })
   } catch {
     throw new ConnectedMailError('INVALID_RECIPIENT')
@@ -115,6 +120,11 @@ export type MailboxSendActionInput = {
   organizationId: string
   ownerUserId: string
   mail: ConnectedMailboxSendInput
+  /**
+   * The HTML alternative of `mail.body`, fixed by the caller together with the
+   * body when it appended the company signature — before the fingerprint.
+   */
+  html?: string
   /** Files sent with a Clients reply, as MIME attachments. */
   attachments?: readonly OutboundAttachment[]
   /** Set only by the server's original-thread automatic reply dispatcher. */
@@ -259,11 +269,11 @@ export const dispatchMailboxSendAction = async (
   if (!await isPrivateMailboxOwnershipCurrent(prisma, input.connection)) throw new ConnectedMailError('NOT_FOUND')
   await requireCommsDispatchClaim(prisma, input)
   const mail = prepareMailboxSend(input.mail)
-  const fingerprint = mailboxSendFingerprint(mail, input.attachments)
+  const fingerprint = mailboxSendFingerprint(mail, input.attachments, input.html)
   const id = randomUUID()
   const domain = input.connection.address.split('@')[1]?.toLowerCase() ?? 'localhost'
   const messageId = `nessie-${id}@${domain}`
-  preflightMailboxMime(input.connection, mail, messageId)
+  preflightMailboxMime(input.connection, mail, messageId, input.html)
   const action = await prisma.mailboxSendAction.upsert({
     where: {
       connectionId_clientRequestId: {
@@ -333,6 +343,7 @@ export const dispatchMailboxSendAction = async (
       bcc: mail.bcc, cc: mail.cc, inReplyTo: mail.inReplyTo, messageId: action.messageId,
       references: mail.inReplyTo ? [mail.inReplyTo] : undefined,
       subject: mail.subject, text: mail.body, to: mail.to,
+      ...(input.html !== undefined ? { html: input.html } : {}),
       ...(input.automaticReply || input.commsDispatch?.author?.kind === 'agent'
         ? { autoSubmitted: 'auto-replied' as const } : {}),
       ...(input.attachments?.length ? { attachments: [...input.attachments] } : {}),
@@ -413,8 +424,12 @@ export const sendConnectedMailboxMail = async (
   attachments?: readonly OutboundAttachment[],
 ): Promise<MailboxSendActionResult> => {
   const connection = await mailboxForActor(prisma, actor, accountId)
+  // A person's send: the mailbox's signature switch, or this email's own choice.
+  const signed = await signOutgoingMail(prisma, { organizationId: actor.organizationId, kind: 'mailbox',
+    mailboxId: connection.id, address: connection.address,
+    author: { kind: 'person', userId: actor.userId, include: input.includeSignature }, body: input.body })
   return dispatchMailboxSendAction(prisma, {
-    clientRequestId: input.idempotencyKey, connection, mail: input,
+    clientRequestId: input.idempotencyKey, connection, mail: { ...input, body: signed.text }, html: signed.html,
     organizationId: actor.organizationId, ownerUserId: actor.userId,
     commsDispatch, attachments,
   }, deps)

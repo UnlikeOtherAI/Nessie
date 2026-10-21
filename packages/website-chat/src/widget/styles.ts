@@ -1,6 +1,7 @@
 /*
- * The whole stylesheet, injected into the shadow root as a string so the
- * widget ships as one script. The colours are the accent, white, the two
+ * The whole stylesheet, adopted by the shadow root as a constructed sheet
+ * (render-shell.ts) so the widget ships as one script and draws on a page whose
+ * Content-Security-Policy forbids inline styles. The colours are the accent, white, the two
  * greys and the near-black; everything per-widget (accent, text on it, the
  * ring, the bubble size, the offset) arrives as a custom property on `.nc`,
  * and the corner, shape, theme and open state as data attributes. The root
@@ -83,6 +84,9 @@ export const WIDGET_STYLES = `
   color: inherit; cursor: pointer; align-items: center; justify-content: center; }
 .close:hover { background: rgba(255, 255, 255, 0.14); }
 .close:focus-visible { outline: none; box-shadow: 0 0 0 2px currentColor; }
+
+.disclosure { flex: none; margin: 0; padding: 8px 16px; font-size: 12px; line-height: 1.4; text-align: center;
+  background: var(--team); color: var(--text); border-bottom: 1px solid var(--line); }
 
 .body { flex: 1; overflow-y: auto; overscroll-behavior: contain; padding: 16px; display: flex; flex-direction: column;
   gap: 12px; }

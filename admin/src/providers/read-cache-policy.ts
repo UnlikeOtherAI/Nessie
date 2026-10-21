@@ -18,9 +18,32 @@ import { paginationKeys } from '../lib/query-keys'
 
 const same = (a: QueryKey, b: QueryKey) => hashKey(a) === hashKey(b)
 
+/** `agentKeys.<member>(agentId)` — the third segment of every per-agent key. */
+const PER_AGENT_READS: ReadonlySet<unknown> = new Set([
+  'activity', 'children', 'communication', 'communications', 'conversations', 'documents',
+  'email-trigger-options', 'messages', 'model-funding', 'run-failures', 'runs', 'skills', 'status',
+  'trigger-sources', 'triggers',
+])
+
 /** A canonical refusal must retire derived records before React effects run. */
 export const deniedReadFamilies = (key: QueryKey): QueryKey[] => {
-  if (key[0] === agentKeys.all[0]) return [agentKeys.all]
+  if (key[0] === agentKeys.all[0]) {
+    // Availability is a separate, polled projection. Its 404 cannot revoke
+    // conversations that the same reader just fetched successfully.
+    if (key[2] === 'availability') return [key]
+    // One agent's own reads — its status, prewarmed on a row's pointer-down,
+    // its conversations, runs, documents — are that agent's family, never the
+    // list's. Jakub, 2026-10-21: "agents disappear right after loading" was
+    // one refused per-agent read (the server answered 404 while its
+    // authorization lookup was unavailable; it says 503 now) retiring every
+    // `['agents', …]` query at once, list and menu included, so the sidebar
+    // and Settings › Agents blanked for a lookup that had nothing to do with
+    // the list. A refusal on `/api/agents/:id/*` says that agent is gone for
+    // this reader; the list is re-read on its own schedule and drops the row
+    // itself if so.
+    if (typeof key[1] === 'string' && PER_AGENT_READS.has(key[2])) return [[agentKeys.all[0], key[1]]]
+    return [agentKeys.all]
+  }
   if (key[0] === channelKeys.all[0]) return [channelKeys.all, agentKeys.all]
   if (key[0] === projectKeys.all[0]) return [projectKeys.all, taskKeys.all]
   if (key[0] === taskKeys.presentedAll[0]) return [taskKeys.presentedAll, taskKeys.all]

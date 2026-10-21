@@ -78,12 +78,12 @@ export const clientsConversationReview = async ({ adminUrl, assert, browser, sho
       const selected = await form.locator('details li').allTextContents()
       assert(selected.length === 2 && selected[0].includes('Printer support') && selected[1].includes('Follow-up subject'),
         'the complete frozen preview lost selected source subjects or order')
-      await form.getByTestId('comms-attachment-file').getByRole('button', { name: 'support-note.txt', exact: true }).click()
+      await form.getByTestId('comms-attachment-file').getByRole('button', { name: 'View support-note.txt', exact: true }).click()
       const viewer = page.getByTestId('attachment-viewer')
       await viewer.getByText('Controlled approval attachment', { exact: true }).waitFor()
       await shot(page, `${width}-clients-conversation-file-preview-${resolution}`)
       const [download] = await Promise.all([page.waitForEvent('download'),
-        viewer.getByRole('button', { name: 'Download', exact: true }).click()])
+        viewer.getByRole('button', { name: 'Download support-note.txt', exact: true }).click()])
       assert(download.suggestedFilename() === 'support-note.txt', 'review downloaded another file')
       await viewer.getByRole('button', { name: 'Close preview', exact: true }).click()
       await viewer.waitFor({ state: 'detached' })

@@ -23,6 +23,28 @@
     "autoRedirect": "Automatické přesměrování",
     "detailsGroup": "Podrobnosti účtu"
   },
+  "telephone": {
+    "title": "Telefonní číslo",
+    "number": "Číslo",
+    "verified": "Ověřeno",
+    "pending": "Čeká na ověření",
+    "pendingHint": "Dosavadní ověřené číslo zůstane aktivní, dokud nové neověříte.",
+    "change": "Změnit číslo",
+    "add": "Přidat číslo",
+    "save": "Uložit číslo",
+    "colleagueVisibility": "Viditelné pro kolegy",
+    "verification": "Ověření",
+    "verifyButton": "Ověřit moje číslo",
+    "noSender": "K ověření je potřeba týmové číslo pro SMS ve stejné zemi.",
+    "code": "Šestimístný kód",
+    "confirm": "Potvrdit kód",
+    "loadFailed": "Telefonní číslo se nepodařilo načíst.",
+    "saveFailed": "Číslo se nepodařilo uložit. Zkuste to znovu.",
+    "sendFailed": "Nepodařilo se poslat ověřovací kód. Zkuste to znovu.",
+    "visibilityFailed": "Nepodařilo se změnit viditelnost čísla. Zkuste to znovu.",
+    "removeFailed": "Číslo se nepodařilo odebrat. Zkuste to znovu.",
+    "codeRejected": "Kód se nepodařilo ověřit. Zkontrolujte ho nebo si vyžádejte nový."
+  },
   "avatar": {
     "saveFailed": "Fotku se nepodařilo uložit",
     "removeFailed": "Fotku se nepodařilo odebrat",
@@ -652,6 +674,9 @@
       "boardsWrite": "Čtení a úprava nástěnek",
       "documentsRead": "Čtení dokumentů",
       "documentsWrite": "Příprava návrhů dokumentů",
+      "clientsRead": "Číst Klienty",
+      "clientsWrite": "Pracovat v Klientech",
+      "clientsSend": "Psát zákazníkům",
       "separator": ", "
     },
     "pair": "Spárovat agenta",
@@ -685,6 +710,13 @@
     "wantsToWorkUntil": " chce pracovat jako vy do {{date}}.",
     "ableTo": "Bude mít možnost",
     "verifyClient": "Povolte to pouze tehdy, pokud jste právě spustili nástroj, který tento kód zobrazil. Název výše si nástroj zvolil sám a není ověřený.",
+    "authorizeTitle": "Připojit program",
+    "authorizeDescription": "Program chce v Nessie pracovat vaším jménem. Dostane se jen k tomu, k čemu vy, a kdykoli ho tu můžete odpojit.",
+    "verifyRedirect": "Povolte to jen tehdy, pokud jste právě připojovali Nessie na {{host}}. Potom se tam vrátíte.",
+    "worksInTeam": "Účet: {{name}} · Tým: {{team}}",
+    "invalidAuthorization": "Platnost této žádosti o připojení vypršela, nebo už byla vyřízena. Vraťte se do programu a připojte Nessie znovu.",
+    "returning": "Vracíme vás na {{host}}…",
+    "connecting": "Připojování…",
     "done": "Hotovo",
     "dontAllow": "Nepovolit",
     "pairing": "Párování…",
@@ -712,6 +744,18 @@
       "documents_write": {
         "label": "Vytvářet koncepty dokumentů",
         "detail": "Vytvářet a upravovat koncepty. Publikování stále vyžaduje vaše schválení — agent o něj může požádat, ale sám publikovat nemůže."
+      },
+      "clients_read": {
+        "label": "Číst Klienty",
+        "detail": "Vidět konverzace se zákazníky, kontakty, seznamy kontaktů, newslettery a odeslané formuláře, které vidíte vy."
+      },
+      "clients_write": {
+        "label": "Pracovat v Klientech",
+        "detail": "Přidávat poznámky, přebírat, přiřazovat a uzavírat konverzace, spravovat seznamy kontaktů a připravovat newslettery. Každý newsletter ale odesílá člověk."
+      },
+      "clients_send": {
+        "label": "Psát zákazníkům",
+        "detail": "Odpovídat zákazníkům a začínat konverzace e-mailem nebo SMS vaším jménem. Zákazníci tyto zprávy dostanou. Vypnuto, dokud to nezapnete."
       }
     },
     "revokedAt": "odvoláno {{date}}",
@@ -723,7 +767,17 @@
     "orgListTitle": "Agenti spárovaní s organizací",
     "userListTitle": "Vaši spárovaní agenti",
     "emptyOrganization": "V této organizaci nejsou žádní spárovaní agenti.",
-    "program": "Spárovaný agent"
+    "program": "Spárovaný agent",
+    "teamsTitle": "Týmy",
+    "currentTeam": "Tým, ve kterém právě jste",
+    "teamsDetail": "Pracuje vždy v jednom týmu a nikdy mezi nimi nic nepřenáší. Přidání týmu vás do něj na chvíli přepne.",
+    "addingTeams": "{{client}} se přidává do vašich dalších týmů",
+    "teamAdded": "přidáno",
+    "teamWaiting": "čeká",
+    "openingTeam": "Otevírá se tým {{team}}…",
+    "teamBlocked": "Tým {{team}} nešlo otevřít bez nového přihlášení do něj.",
+    "continueWithout": "Pokračovat bez týmu {{team}}",
+    "cancelConnecting": "Zrušit"
   },
   "settingsGate": {
     "lockedAt": "Toto nastavení bylo určeno na úrovni {{scope}} a zde jej nelze změnit.",

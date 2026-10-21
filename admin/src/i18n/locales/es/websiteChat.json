@@ -124,6 +124,7 @@
   "answers": {
     "title": "Quién responde",
     "lead": "Los mensajes llegan a la Bandeja de Clientes. Cualquiera con acceso puede responder desde allí.",
+    "aiDisclosure": "Cuando responde un agente, el chat avisa a los visitantes de que hablan con un asistente de IA y de que una persona puede tomar el relevo.",
     "support": {
       "name": "Support",
       "providedBy": "Proporcionado por Nessie",

@@ -48,15 +48,29 @@ try {
       await page.getByRole('alert').filter({ hasText: 'Couldn’t load these conversations.' }).first().waitFor()
       await screenshot('error-retry')
       fixture.recover()
-      for (const retry of await page.getByRole('button', { name: 'Try again', exact: true }).elementHandles()) {
-        await retry.click()
+      if (name === 'desktop') {
+        for (const retry of await page.getByRole('button', { name: 'Try again', exact: true }).elementHandles()) {
+          await retry.click()
+        }
       }
-      await page.getByText('CTO conversation 1', { exact: true }).waitFor()
+      // On the phone, recovery must happen without a tap after the server
+      // resumes. The explicit desktop retry remains covered too.
+      await page.getByText('CTO conversation 1', { exact: true }).waitFor({ timeout: 45_000 })
       await page.getByTestId('agent-conversation-tickets').first().getByRole('button').first().click()
       await page.getByText('CTO conversation 2', { exact: true }).waitFor()
       await page.getByTestId('agent-conversation-documents').first().getByRole('button').first().click()
       await page.getByText('CTO conversation 3', { exact: true }).waitFor()
       await page.getByText('Colleague 5 conversation 1', { exact: true }).waitFor()
+      assert.ok(fixture.availabilityRequests.length > 0,
+        'the local agent polled its separate availability projection')
+      const deniedAvailability = page.waitForResponse((response) =>
+        new URL(response.url()).pathname === `/api/agents/${agents[0].id}/availability`
+          && response.status() === 404)
+      fixture.releaseAvailability()
+      await deniedAvailability
+      await page.getByText('CTO conversation 1', { exact: true }).waitFor()
+      assert.equal(await page.getByText('Couldn’t load these conversations.', { exact: true }).count(), 0,
+        'availability refusal must not turn a successful list into an error')
       await page.getByText('CTO conversation 1', { exact: true }).scrollIntoViewIfNeeded()
       // The existing fold/scroll transitions take 300ms; compare after they settle.
       await page.waitForTimeout(500)
@@ -89,7 +103,6 @@ try {
       await page.getByText('CTO conversation 20', { exact: true }).waitFor()
       assert.ok(fixture.requests.some((read) => read.cursor === '15'))
       await screenshot('more')
-      const menuUrl = page.url()
       await page.getByText('CTO updated conversation', { exact: true }).click()
       await page.waitForURL(`**/channels/${agents[0].channelIds[0]}/threads/${conversation(agents[0], 0).id}`)
       await page.getByRole('heading', { name: 'CTO updated conversation', exact: true }).waitFor()
@@ -99,7 +112,6 @@ try {
         'keyboard focus is in the active navigation layer')
       await screenshot('conversation-open')
       await page.goBack()
-      await page.waitForURL(menuUrl)
       await page.getByTestId('agent-session-sidebar-row').filter({ hasText: 'CTO updated conversation' }).waitFor()
       await page.waitForTimeout(500)
       await screenshot('back-to-menu')
@@ -108,6 +120,7 @@ try {
         requests: fixture.requests, limits: 'Synthetic HTTP boundary; saved summary restoration is owned by MENU-D.' })
     } catch (error) {
       fixture.release()
+      fixture.releaseAvailability()
       await screenshot('failure').catch(() => {})
       throw error
     } finally { await context.close() }

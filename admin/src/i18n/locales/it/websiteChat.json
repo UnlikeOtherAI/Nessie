@@ -124,6 +124,7 @@
   "answers": {
     "title": "Chi risponde",
     "lead": "I messaggi arrivano nella Posta di Clienti. Chiunque abbia accesso può rispondere da lì.",
+    "aiDisclosure": "Quando risponde un agente, la chat dice ai visitatori che stanno parlando con un assistente IA e che una persona può subentrare.",
     "support": {
       "name": "Support",
       "providedBy": "Fornito da Nessie",

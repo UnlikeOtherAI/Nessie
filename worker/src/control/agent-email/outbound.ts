@@ -54,6 +54,8 @@ export type QueueOutboundInput = {
   bcc?: string[]
   subject?: string | null
   text: string
+  /** The HTML alternative, frozen with `text` when the company signature was appended. */
+  html?: string | null
   runId?: string | null
   sendContext?: Prisma.InputJsonValue
   approvalId?: string | null
@@ -196,6 +198,7 @@ export const queueOutboundEmail = async (
         snippet: input.text.replace(/\s+/g, ' ').trim().slice(0, 240),
         subject,
         textBody: input.text,
+        htmlBody: input.html ?? null,
         toAddresses: input.to,
       },
       select: { id: true },
@@ -360,6 +363,7 @@ export const dispatchQueuedEmail = async (
       sentByRunId: true,
       subject: true,
       textBody: true,
+      htmlBody: true,
       toAddresses: true,
     },
     where: { id: emailMessageId },
@@ -399,6 +403,7 @@ export const dispatchQueuedEmail = async (
       references: asList(message.referencesIds),
       subject: message.subject,
       text: message.textBody,
+      ...(message.htmlBody ? { html: message.htmlBody } : {}),
       to,
     })
     await assertExternalReplyDelivery(deps.prisma, message, deps)

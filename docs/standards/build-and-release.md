@@ -1,5 +1,10 @@
 # Builds & releases — desktop bundles, signing, lint gates, migrations
 
+Native CI and automatic Windows publication use the same component input filter;
+API/admin-only changes, unrelated lockfile records, test commands, documentation
+and other platforms' packaging keep existing native artifacts. Dependency and
+configuration comparison follows [verification scope](testing.md#verification-scope).
+
 Authoritative standard, moved verbatim out of [`AGENTS.md`](../../AGENTS.md) so
 it is read when the work touches builds, packaging, or migrations rather than
 loaded into every session. `AGENTS.md` → "Workflow" carries the one-line

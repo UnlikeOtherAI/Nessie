@@ -278,6 +278,7 @@
   "couldNotStartIndexing": "No se pudo iniciar la indexación",
   "couldNotRenameThat": "No se pudo cambiar el nombre",
   "actions": "Acciones",
+  "rowActions": "Acciones para {{name}}",
   "couldNotDeleteThat": "No se pudo eliminar",
   "selectDocumentHint": "Selecciona un documento del árbol para leerlo aquí.",
   "moveHere": "Mover aquí",
@@ -364,5 +365,8 @@
   "transferRefusalSpreadsheetCopy": "Copia las hojas de cálculo de una en una.",
   "transferRefusalWiderAudience": "Este traslado permitiría que más personas vieran el contenido.",
   "transferProgressUnknownReason": " — se ha producido un error",
-  "transferProgress": "{{done}} de {{total}}"
+  "transferProgress": "{{done}} de {{total}}",
+  "unarchive": "Descomprimir",
+  "unarchiveDone": "Descomprimido en «{{title}}»",
+  "unarchiveFailed": "No se pudo descomprimir el archivo."
 }

@@ -187,7 +187,9 @@ export const useOverlay = ({
   useLayoutEffect(() => {
     const closedNow = wasOpen.current && !open
     wasOpen.current = open
-    if (!closedNow) return undefined
+    // A persistent panel becoming an ordinary wide-screen rail has no overlay
+    // exit. A closing transform here would move that still-visible rail away.
+    if (!closedNow || !motionReady) return undefined
     const element = panelRef.current
     if (!element) return undefined
     setClosing(true)
@@ -204,7 +206,7 @@ export const useOverlay = ({
       run.cancel()
       setClosing(false)
     }
-  }, [effectiveKind, open, reducedMotion, side])
+  }, [effectiveKind, motionReady, open, reducedMotion, side])
 
   return {
     closing,

@@ -5,6 +5,13 @@
 
 export const agentAccessKeys = {
   all: ['agent-access'] as const,
+  // A program's sign-in request (OAuth), looked up by its id from the consent
+  // link. Under the family root for the same reason the pairing code is.
+  authorization: (requestId: string) => ['agent-access', 'authorization', requestId] as const,
+  authorizationAll: ['agent-access', 'authorization'] as const,
+  // An approval this person left part-way. Under the authorization root, so
+  // every step that changes it refreshes it too.
+  authorizationInProgress: ['agent-access', 'authorization', 'in-progress'] as const,
   credentials: ['agent-access', 'credentials'] as const,
   // The organisation-wide list is a different question with a different
   // audience, so it is its own member rather than a parameter on the personal

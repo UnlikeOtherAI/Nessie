@@ -191,6 +191,7 @@
         "automationsDescription": "Gestiona horarios, activadores, tareas por lotes y flujos de trabajo."
       },
       "items": {
+        "siteAgents": "Agentes de sitio",
         "agents": "Agentes",
         "apps": "Aplicaciones",
         "agentStore": "Tienda de agentes",

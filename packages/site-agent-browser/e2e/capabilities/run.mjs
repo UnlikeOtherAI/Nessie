@@ -1,0 +1,203 @@
+import assert from 'node:assert/strict'
+import { execFileSync } from 'node:child_process'
+import { mkdir, writeFile } from 'node:fs/promises'
+import { dirname, isAbsolute, relative, resolve } from 'node:path'
+import { fileURLToPath } from 'node:url'
+import { createServer } from 'vite'
+import { chromium } from 'playwright-core'
+
+const root = resolve(dirname(fileURLToPath(import.meta.url)), '../..')
+const sourceSha = execFileSync('git', ['rev-parse', 'HEAD'], { cwd: root, encoding: 'utf8' }).trim()
+const evidence = process.env.SITE_AGENT_CAPABILITIES_EVIDENCE_DIR
+const requireNative = process.env.SITE_AGENT_NATIVE_WEBMCP === '1'
+if (!evidence || !process.env.CHROMIUM_PATH) throw new Error('Set SITE_AGENT_CAPABILITIES_EVIDENCE_DIR and CHROMIUM_PATH.')
+const where = relative(resolve(root, '../..'), resolve(evidence))
+if (!where || (!where.startsWith('..') && !isAbsolute(where))) throw new Error('Evidence must be outside the worktree.')
+await mkdir(evidence, { recursive: true })
+const server = await createServer({ configFile: false, root, appType: 'custom', logLevel: 'error',
+  server: { host: '127.0.0.1', port: 0, hmr: false } })
+server.middlewares.use((request, response, next) => {
+  if (!request.url.startsWith('/src/') && !request.url.startsWith('/e2e/') && !request.url.startsWith('/@')) {
+    response.setHeader('content-type', 'text/html')
+    response.end('<!doctype html><html lang="en"><title>SDK capability evaluation</title><style>'
+      + 'body{font:16px system-ui;margin:24px}label{display:block;margin:8px 0}button{margin:6px;padding:8px}'
+      + 'input,select,[contenteditable]{padding:6px;border:1px solid #aaa}tr{cursor:pointer}main{max-width:700px}'
+      + '</style><main></main><div id="semantic-owner">Canvas selection owner</div>'
+      + '<script type="module" src="/e2e/capabilities/fixture.ts"></script></html>'); return
+  }
+  next()
+})
+let browser
+const receipts = []
+try {
+  await server.listen()
+  const origin = `http://127.0.0.1:${server.httpServer.address().port}`
+  browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH, headless: true,
+    args: requireNative ? ['--enable-features=WebMCP,WebMCPTesting'] : [] })
+  for (const width of [1280, 390]) {
+    const page = await browser.newPage({ viewport: { width, height: 1100 } })
+    const errors = []
+    page.on('pageerror', (error) => errors.push(error.message))
+    await page.goto(origin)
+    await page.waitForFunction(() => window.capabilitiesFixture)
+    if (requireNative) assert.equal(await page.evaluate(() => window.capabilitiesFixture.nativeAvailable), true,
+      'Native-only verification must never substitute the synthetic document API')
+    const inspect = () => page.evaluate(() => window.capabilitiesFixture.tools.inspect())
+    const execute = (name, args) => page.evaluate(({ name, args }) => window.capabilitiesFixture.tools.execute(name, args), { name, args })
+    const click = async (name) => {
+      const snapshot = await inspect()
+      const control = snapshot.value.controls.find((item) => item.name === name)
+      assert.ok(control, `Visible control missing: ${name}`)
+      const result = await execute('page_click', { ref: control.ref })
+      assert.equal(result.status, 'dispatched', JSON.stringify(result))
+    }
+    const fill = async (name, value, expected = 'dispatched') => {
+      const snapshot = await inspect()
+      const control = snapshot.value.controls.find((item) => item.name === name)
+      assert.ok(control, `Visible field missing: ${name}`)
+      const result = await execute('page_fill', { fields: [{ ref: control.ref, value }] })
+      assert.equal(result.status, expected, JSON.stringify(result))
+    }
+    const list = await inspect()
+    assert.equal(list.value.capabilityStatus, 'ready')
+    assert.ok(list.value.capabilities.some(({ name }) => name === 'record_patch'))
+    assert.ok(list.value.capabilities.some(({ name }) => name === 'canvas_selection'))
+    for (const marker of ['TRANSPARENT_CONTROL_SENTINEL', 'TRANSPARENT_ANCESTOR_SENTINEL', 'TRANSPARENT_TEXT_SENTINEL']) {
+      assert.ok(!JSON.stringify(list).includes(marker), marker)
+    }
+    await click('Advanced options')
+    assert.equal(await page.locator('details').getAttribute('open'), '')
+    await click('Sample item')
+    await click('Edit item')
+    const edit = await inspect()
+    for (const sentinel of ['PRIVATE_RICH_DRAFT_SENTINEL', 'UNREGISTERED_DRAFT_SENTINEL', 'SECRET_SENTINEL', 'private current value']) {
+      assert.ok(!JSON.stringify(edit).includes(sentinel), sentinel)
+    }
+    await fill('Name', 'Edited item')
+    assert.equal(await page.locator('#blur-state').innerText(), 'Draft committed on blur')
+    for (const [label, value] of [['Due date', '2026-10-21'], ['Time', '12:45'], ['Month', '2026-10'], ['Week', '2026-W43'],
+      ['Moment', '2026-10-21T12:45'], ['Count', '7'], ['Colour', '#123456'], ['Scale', '23']]) await fill(label, value)
+    await fill('Locked', 'Cannot replace', 'failed')
+    await fill('Description', '**Edited draft**')
+    assert.equal(await page.locator('[aria-label="Description"]').innerText(), '**Edited draft**')
+    const selected = await inspect()
+    assert.equal((await execute('page_select', { ref: selected.value.controls.find(({ name }) => name === 'Queue').ref, value: 'later' })).status, 'dispatched')
+    assert.equal(await page.locator('select').first().inputValue(), 'later')
+    let optionSnapshot = await inspect()
+    let longSelect = optionSnapshot.value.controls.find(({ name }) => name === 'Long selector')
+    assert.deepEqual(longSelect.optionsPage, { offset: 0, total: 46, nextOffset: 20, truncated: true })
+    const selectFingerprint = optionSnapshot.value.capabilityFingerprint
+    for (const offset of [20, 40]) {
+      const previousRef = longSelect.ref
+      optionSnapshot = await execute('page_inspect', { selectRef: previousRef, optionOffset: offset })
+      assert.equal(optionSnapshot.status, 'observed')
+      assert.equal(optionSnapshot.value.capabilityFingerprint, selectFingerprint)
+      longSelect = optionSnapshot.value.controls.find(({ name }) => name === 'Long selector')
+      assert.notEqual(longSelect.ref, previousRef)
+      assert.equal(longSelect.optionsPage.offset, offset)
+      assert.ok(!JSON.stringify(optionSnapshot).includes('HIDDEN_OPTION_SENTINEL'))
+      assert.ok(!JSON.stringify(optionSnapshot).includes('PRIVATE_OPTION_SENTINEL'))
+    }
+    assert.ok(longSelect.options.some(({ name }) => name === 'Choice 44'))
+    assert.equal(longSelect.options.find(({ value }) => value === 'disabled-choice').disabled, true)
+    assert.equal((await execute('page_select', { ref: longSelect.ref, value: 'disabled-choice' })).status, 'failed')
+    assert.equal((await execute('page_select', { ref: longSelect.ref, value: 'choice-44' })).status, 'dispatched')
+    assert.equal(await page.locator('#long-select').inputValue(), 'choice-44')
+    await click('Enabled'); assert.equal(await page.locator('[role="switch"]').getAttribute('aria-checked'), 'true')
+    await click('Details tab'); assert.equal(await page.locator('main').getAttribute('data-tab'), 'details')
+    await click('Actions'); await click('Archive draft')
+    await page.screenshot({ path: resolve(evidence, `edit-controls-${width}.png`) })
+    await click('Save item'); assert.equal(await page.locator('main p').innerText(), 'Edited item')
+    await click('Back to list')
+    const first = await inspect()
+    const native = first.value.capabilities.find(({ name }) => name === 'record_patch')
+    const oldEpoch = await page.evaluate(() => window.capabilitiesFixture.getEpoch())
+    await page.evaluate(() => window.capabilitiesFixture.registerRecord(2))
+    assert.notEqual(await page.evaluate(() => window.capabilitiesFixture.getEpoch()), oldEpoch)
+    assert.equal((await execute('page_tool_execute', {
+      ref: native.ref, capabilityFingerprint: first.value.capabilityFingerprint, arguments: { name: 'Stale write' },
+    })).status, 'failed')
+    assert.equal(await page.evaluate(() => window.capabilitiesFixture.getNativeCalls()), 0)
+    const changed = await inspect()
+    assert.notEqual(changed.value.capabilityFingerprint, first.value.capabilityFingerprint)
+    const current = changed.value.capabilities.find(({ name }) => name === 'record_patch')
+    assert.equal((await execute('page_tool_execute', {
+      ref: current.ref, capabilityFingerprint: changed.value.capabilityFingerprint, arguments: { name: 7 },
+    })).status, 'failed')
+    const fresh = await inspect()
+    assert.equal((await execute('page_tool_execute', { ref: fresh.value.capabilities.find(({ name }) => name === 'record_patch').ref,
+      capabilityFingerprint: fresh.value.capabilityFingerprint, arguments: { name: 'Native edited item' } })).status, 'dispatched')
+    assert.equal(await page.evaluate(() => window.capabilitiesFixture.getNativeCalls()), 1)
+    const assistantLease = await inspect()
+    await page.evaluate(() => window.capabilitiesFixture.beforeMutation('assistant'))
+    assert.equal((await execute('page_tool_execute', {
+      ref: assistantLease.value.capabilities.find(({ name }) => name === 'record_patch').ref,
+      capabilityFingerprint: assistantLease.value.capabilityFingerprint, arguments: { name: 'Assistant did not stale action' },
+    })).status, 'dispatched')
+    const businessLease = await inspect()
+    await page.evaluate(() => window.capabilitiesFixture.beforeMutation('business'))
+    assert.equal((await execute('page_tool_execute', {
+      ref: businessLease.value.capabilities.find(({ name }) => name === 'record_patch').ref,
+      capabilityFingerprint: businessLease.value.capabilityFingerprint, arguments: { name: 'Must not change' },
+    })).status, 'failed')
+    assert.equal(await page.evaluate(() => window.capabilitiesFixture.getNativeCalls()), 2)
+    const interactionLease = await inspect()
+    await page.evaluate(() => window.capabilitiesFixture.beforeMutation('interaction'))
+    assert.equal((await execute('page_tool_execute', {
+      ref: interactionLease.value.capabilities.find(({ name }) => name === 'record_patch').ref,
+      capabilityFingerprint: interactionLease.value.capabilityFingerprint, arguments: { name: 'Must not change after input' },
+    })).status, 'failed')
+    assert.equal(await page.evaluate(() => window.capabilitiesFixture.getNativeCalls()), 2)
+    assert.ok((await page.evaluate(() => window.capabilitiesFixture.nativeNames())).some((name) => name.includes('canvas_selection')))
+    assert.equal((await page.evaluate(() => window.capabilitiesFixture.executePublished())).status, 'dispatched')
+    assert.equal(await page.evaluate(() => window.capabilitiesFixture.getLocalCalls()), 1)
+    await page.evaluate(() => window.capabilitiesFixture.duplicateOwners())
+    await page.waitForFunction(async () => {
+      const fixture = window.capabilitiesFixture
+      if ((await fixture.nativeNames()).filter((name) => name.includes('dashboard_inspect')).length !== 2) return false
+      const epoch = fixture.getEpoch()
+      await new Promise((resolve) => setTimeout(resolve, 50))
+      return epoch === fixture.getEpoch()
+    })
+    const repeated = await inspect()
+    const dashboards = repeated.value.capabilities.filter(({ name }) => name === 'dashboard_inspect')
+    assert.equal(repeated.value.capabilityStatus, 'ready')
+    assert.equal(dashboards.length, 2, 'The hidden third owner is excluded')
+    assert.notEqual(dashboards[0].scope.ref, dashboards[1].scope.ref)
+    for (const owner of [0, 1]) {
+      const snapshot = await inspect()
+      const tool = snapshot.value.capabilities.find((item) => item.name === 'dashboard_inspect' && item.scope.name === `Canvas owner ${owner}`)
+      const result = await execute('page_tool_execute', { ref: tool.ref,
+        capabilityFingerprint: snapshot.value.capabilityFingerprint, arguments: {} })
+      assert.equal(result.status, 'dispatched'); assert.equal(result.value.owner, owner)
+    }
+    const oldLocal = await inspect()
+    await page.evaluate(() => window.capabilitiesFixture.removeLocal())
+    assert.equal((await execute('page_tool_execute', { ref: oldLocal.value.capabilities.find(({ name }) => name === 'canvas_selection').ref,
+      capabilityFingerprint: oldLocal.value.capabilityFingerprint, arguments: {} })).status, 'failed')
+    await page.screenshot({ path: resolve(evidence, `list-after-roundtrip-${width}.png`) })
+    await page.evaluate(() => window.capabilitiesFixture.longPage())
+    const longTop = await inspect()
+    assert.equal(longTop.value.capabilityStatus, 'truncated')
+    assert.ok(!longTop.value.controls.some(({ name }) => name === 'Distinct footer action'))
+    for (let index = 0; index < 6; index++) {
+      assert.equal((await execute('page_scroll', { direction: 'down', amount: 2000 })).status, 'dispatched')
+      await page.waitForTimeout(20)
+    }
+    await click('Distinct footer action')
+    assert.equal(await page.locator('main').getAttribute('data-footer-used'), 'true')
+    await page.screenshot({ path: resolve(evidence, `long-list-footer-${width}.png`) })
+    receipts.push({ width, nativeAvailable: await page.evaluate(() => window.capabilitiesFixture.nativeAvailable),
+      listDetailEditList: true, inputTypes: 8, richDraftPrivate: true, nativeSchemaChange: true, staleExecutionRefused: true,
+      semanticNativePublication: true, repeatedScopes: true, assistantLeaseRetained: true, businessMutationRefused: true,
+      longListFooterReachedByPageScroll: true, nativeSelectOptionPaging: true, errors })
+    await page.evaluate(() => window.capabilitiesFixture.dispose())
+    assert.deepEqual(errors, [])
+    await page.close()
+  }
+  await writeFile(resolve(evidence, 'verification.json'), JSON.stringify({ sourceSha, browser: browser.version(), requireNative,
+    note: requireNative ? 'Installed Chrome native WebMCP with testing flags; native getTools/executeTool/toolchange required, no substitute API.'
+      : 'Synthetic current-draft WebMCP producer only if native API is absent; contract fallback fixture.',
+    data: 'Synthetic page data; no model, login, billing, or customer data.', receipts }, null, 2))
+  console.log('SDK capabilities: list/detail/edit/list, field owners, WebMCP refresh and native publication passed at 1280/390.')
+} finally { await browser?.close(); await server.close() }

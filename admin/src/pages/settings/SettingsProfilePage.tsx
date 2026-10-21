@@ -10,9 +10,11 @@ import { useAuthSession } from '../../providers/AuthSessionProvider'
 import { AvatarPanel } from '../../components/features/settings/AvatarPanel'
 import { NotificationsSection } from './NotificationsPage'
 import { StatusesSection } from './StatusesPage'
+import { MySignatureDetails } from '../../components/features/email-signatures/MySignatureDetails'
 import { Notice } from '../../components/primitives/Notice'
 import { SettingsGroup, SettingsRow } from '../../components/shared/SettingsRows'
 import { SettingsPanel } from '../../components/shared/SettingsPanel'
+import { TelephoneProfileSection } from './TelephoneProfileSection'
 
 // Friendly names for the authenticator a user signed in through. Keyed by the
 // provider *type* so the brand shows even when the configured label is a login
@@ -115,6 +117,9 @@ export const SettingsProfilePage = () => {
             </button>
           </SettingsRow>
         </SettingsGroup>
+        <TelephoneProfileSection />
+        {/* The company signature's questions, only once admins defined some. */}
+        <MySignatureDetails />
         {/* Notifications are part of this page, each group under its own
             heading, rather than a page to open from here. */}
         <NotificationsSection />

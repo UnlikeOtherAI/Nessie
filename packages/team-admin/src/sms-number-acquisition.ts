@@ -7,11 +7,13 @@ import { SmsE164, SmsProviderError } from './sms-provider-request.js'
 import { smsAcquireNumber, smsFindAvailableNumber, smsFindOwnedNumber } from './sms-provider-numbers.js'
 import { smsReadBundle } from './sms-provider-regulatory.js'
 import { smsReadAddress, SmsLegalAddress } from './sms-provider-addresses.js'
+import { ensureDomesticVoiceDialing } from './voice-dialing-permissions.js'
 
 const Input = z.object({ applicationId: z.string().uuid(), number: SmsE164,
   name: z.string().trim().min(1).max(120), description: z.string().max(1000),
-  quoteId: z.string().min(1), addressId: z.string().uuid().nullable(), idempotencyKey: z.string().uuid() }).strict()
-export type SmsPurchaseInput = z.infer<typeof Input>
+  quoteId: z.string().min(1), addressId: z.string().uuid().nullable(), idempotencyKey: z.string().uuid(),
+  allowCalls: z.boolean().default(false) }).strict()
+export type SmsPurchaseInput = z.input<typeof Input>
 
 export const requireSmsAcquisitionApproval = async (deps: SmsDomainDeps, actor: SmsActor, applicationId: string) => {
   const application = await ownSmsApplication(deps.prisma, actor, applicationId)
@@ -36,7 +38,9 @@ export const purchaseSmsNumber = async (deps: SmsDomainDeps, actor: SmsActor, ra
     where: { organizationId_key: { organizationId: actor.organizationId, key: input.idempotencyKey } },
   })
   if (previous) {
-    if (previous.kind !== 'acquire' || stableStringify(previous.input) !== stableStringify(input)) {
+    const stored = Input.safeParse(previous.input)
+    if (previous.kind !== 'acquire' || !stored.success
+      || stableStringify(stored.data) !== stableStringify(input)) {
       throw new SmsDomainError('OPERATION_KEY_REUSED')
     }
     if (previous.state === 'acquisition_billing_pending') {
@@ -80,7 +84,8 @@ export const purchaseSmsNumber = async (deps: SmsDomainDeps, actor: SmsActor, ra
     quote.country !== application.country
     || quote.direction !== 'monthly' || quote.carrier !== null || quote.mcc !== null || quote.mnc !== null
     || new Date(quote.expiresAt) <= (deps.now?.() ?? new Date()))) throw new SmsDomainError('QUOTE_CHANGED')
-  const selected = await smsFindAvailableNumber(deps.provider, application.country, input.number)
+  const selected = await smsFindAvailableNumber(deps.provider, application.country, input.number,
+    input.allowCalls)
   if (!selected) {
     if (previous && payment?.acquisition_authorized) {
       const fenced = await deps.prisma.$transaction(async (tx) => {
@@ -106,6 +111,7 @@ export const purchaseSmsNumber = async (deps: SmsDomainDeps, actor: SmsActor, ra
     }
     throw new SmsDomainError('NUMBER_UNAVAILABLE')
   }
+  if (input.allowCalls) await ensureDomesticVoiceDialing(deps.provider, application.country)
   let addressSid: string | null = null
   if (selected.addressRequirements !== 'none') {
     const address = input.addressId ? await deps.prisma.smsAddress.findFirst({ where: {
@@ -131,7 +137,9 @@ export const purchaseSmsNumber = async (deps: SmsDomainDeps, actor: SmsActor, ra
       where: { organizationId_key: { organizationId: actor.organizationId, key: input.idempotencyKey } },
     })
     if (existing) {
-      if (existing.kind !== 'acquire' || stableStringify(existing.input) !== stableStringify(input)) {
+      const stored = Input.safeParse(existing.input)
+      if (existing.kind !== 'acquire' || !stored.success
+        || stableStringify(stored.data) !== stableStringify(input)) {
         throw new SmsDomainError('OPERATION_KEY_REUSED')
       }
       if (existing.state === 'awaiting_payment' && payment?.acquisition_authorized) {
@@ -153,6 +161,7 @@ export const purchaseSmsNumber = async (deps: SmsDomainDeps, actor: SmsActor, ra
       organizationId: actor.organizationId, businessId: current.businessId, applicationId: current.id,
       country: current.country, accountSid: deps.provider.config.accountSid, number: input.number,
       name: input.name, description: input.description, registrationReady: false,
+      voiceAllowed: input.allowCalls, voiceCapable: selected.voice,
     } })
     const created = await tx.smsOperation.create({ data: {
       organizationId: actor.organizationId, actorUserId: actor.userId, applicationId: current.id,

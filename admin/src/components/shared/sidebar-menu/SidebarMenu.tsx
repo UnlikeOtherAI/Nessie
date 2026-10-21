@@ -136,8 +136,8 @@ export const SidebarMenu = forwardRef<SidebarMenuHandle, SidebarMenuProps>(
 
     const touch = isReactNativeWebView()
     const context = useMemo<SidebarMenuContextValue>(
-      () => ({ expansion, menuId: model.id, openMenuRowId, prewarm, setOpenMenuRowId, touch }),
-      [expansion, model.id, openMenuRowId, prewarm, touch],
+      () => ({ expansion, menuId: model.id, menuLabel: model.label, openMenuRowId, prewarm, setOpenMenuRowId, touch }),
+      [expansion, model.id, model.label, openMenuRowId, prewarm, touch],
     )
 
     return (

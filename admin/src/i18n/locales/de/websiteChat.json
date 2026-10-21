@@ -124,6 +124,7 @@
   "answers": {
     "title": "Wer antwortet",
     "lead": "Nachrichten landen im Posteingang von Klienten. Jeder mit Zugang kann dort antworten.",
+    "aiDisclosure": "Wenn ein Agent antwortet, sagt der Chat den Besuchern, dass sie mit einem KI-Assistenten schreiben und eine Person übernehmen kann.",
     "support": {
       "name": "Support",
       "providedBy": "Bereitgestellt von Nessie",

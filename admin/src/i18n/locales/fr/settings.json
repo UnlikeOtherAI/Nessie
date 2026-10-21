@@ -23,6 +23,28 @@
     "autoRedirect": "Redirection automatique",
     "detailsGroup": "Détails du compte"
   },
+  "telephone": {
+    "title": "Numéro de téléphone",
+    "number": "Numéro",
+    "verified": "Vérifié",
+    "pending": "Vérification en attente",
+    "pendingHint": "Votre numéro vérifié actuel reste actif jusqu’à ce que vous vérifiiez celui-ci.",
+    "change": "Modifier le numéro",
+    "add": "Ajouter un numéro",
+    "save": "Enregistrer le numéro",
+    "colleagueVisibility": "Visible par les collègues",
+    "verification": "Vérification",
+    "verifyButton": "Vérifier mon numéro",
+    "noSender": "Pour vérifier, cette équipe a besoin d'un numéro SMS dans le même pays.",
+    "code": "Code à six chiffres",
+    "confirm": "Confirmer le code",
+    "loadFailed": "Impossible de charger votre numéro de téléphone.",
+    "saveFailed": "Impossible d'enregistrer votre numéro. Réessayez.",
+    "sendFailed": "Impossible d'envoyer le code par SMS. Réessayez.",
+    "visibilityFailed": "Impossible de modifier la visibilité de votre numéro. Réessayez.",
+    "removeFailed": "Impossible de supprimer votre numéro. Réessayez.",
+    "codeRejected": "Impossible de vérifier le code. Vérifiez-le ou demandez-en un nouveau."
+  },
   "avatar": {
     "saveFailed": "Impossible d’enregistrer la photo",
     "removeFailed": "Impossible de supprimer la photo",
@@ -652,6 +674,9 @@
       "boardsWrite": "Lire et modifier les tableaux",
       "documentsRead": "Lire les documents",
       "documentsWrite": "Rédiger des brouillons de documents",
+      "clientsRead": "Lire Clients",
+      "clientsWrite": "Travailler dans Clients",
+      "clientsSend": "Écrire aux clients",
       "separator": ", "
     },
     "pair": "Associer un agent",
@@ -685,6 +710,13 @@
     "wantsToWorkUntil": " souhaite agir en votre nom jusqu’au {{date}}.",
     "ableTo": "Il pourra",
     "verifyClient": "N’autorisez ceci que si vous venez d’exécuter un outil qui a affiché ce code. Le nom ci-dessus est fourni par l’outil et n’est pas vérifié.",
+    "authorizeTitle": "Connecter un programme",
+    "authorizeDescription": "Un programme souhaite travailler dans Nessie en votre nom. Il n’accède qu’à ce à quoi vous accédez, et vous pouvez le déconnecter ici à tout moment.",
+    "verifyRedirect": "N’autorisez ceci que si vous venez de connecter Nessie sur {{host}}. Vous y retournerez ensuite.",
+    "worksInTeam": "Compte : {{name}} · Équipe : {{team}}",
+    "invalidAuthorization": "Cette demande de connexion a expiré ou a déjà reçu une réponse. Retournez dans le programme et connectez Nessie à nouveau.",
+    "returning": "Retour vers {{host}}…",
+    "connecting": "Connexion…",
     "done": "Terminé",
     "dontAllow": "Ne pas autoriser",
     "pairing": "Association…",
@@ -712,6 +744,18 @@
       "documents_write": {
         "label": "Rédiger des documents",
         "detail": "Créer et modifier des brouillons. Toute publication nécessite votre approbation : l’agent peut la demander, mais ne peut pas publier lui-même."
+      },
+      "clients_read": {
+        "label": "Lire Clients",
+        "detail": "Voir les conversations avec les clients, les contacts, les listes de contacts, les newsletters et les envois de formulaires que vous voyez."
+      },
+      "clients_write": {
+        "label": "Travailler dans Clients",
+        "detail": "Ajouter des notes, prendre, attribuer et clore des conversations, tenir les listes de contacts et préparer les newsletters. Chaque newsletter reste envoyée par une personne."
+      },
+      "clients_send": {
+        "label": "Écrire aux clients",
+        "detail": "Répondre aux clients et commencer des conversations par e-mail ou SMS en votre nom. Les clients les reçoivent. Désactivé tant que vous ne l’activez pas."
       }
     },
     "revokedAt": "révoqué le {{date}}",
@@ -723,7 +767,17 @@
     "orgListTitle": "Agents associés à l’organisation",
     "userListTitle": "Vos agents associés",
     "emptyOrganization": "Aucun agent associé dans cette organisation.",
-    "program": "Agent associé"
+    "program": "Agent associé",
+    "teamsTitle": "Équipes",
+    "currentTeam": "L’équipe dans laquelle vous êtes",
+    "teamsDetail": "Il travaille dans une équipe à la fois et ne déplace jamais rien de l’une à l’autre. Ajouter une équipe vous y fait passer un instant.",
+    "addingTeams": "Ajout de {{client}} à vos autres équipes",
+    "teamAdded": "ajoutée",
+    "teamWaiting": "en attente",
+    "openingTeam": "Ouverture de {{team}}…",
+    "teamBlocked": "Impossible d’ouvrir {{team}} sans vous y reconnecter.",
+    "continueWithout": "Continuer sans {{team}}",
+    "cancelConnecting": "Annuler"
   },
   "settingsGate": {
     "lockedAt": "Ce paramètre a été défini au niveau {{scope}} et ne peut pas être modifié ici.",

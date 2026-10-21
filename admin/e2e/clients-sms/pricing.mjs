@@ -13,7 +13,8 @@ export const verifyRegionalPrices = async ({ page, origin, artifacts, control })
     for (const width of [390, 1280]) {
       await page.setViewportSize({ width, height: width === 390 ? 844 : 900 })
       const [response] = await Promise.all([
-        page.waitForResponse((item) => item.url().endsWith('/applications/' + application + '/inventory')
+        page.waitForResponse((item) => new URL(item.url()).pathname.endsWith(
+          '/applications/' + application + '/inventory')
           && item.status() === 200, { timeout: 90000 }),
         page.goto(origin + '/admin/phone-numbers/new?country=' + country
           + '&application=' + application + '&step=chooseNumber'),
@@ -36,7 +37,10 @@ export const verifyRegionalPrices = async ({ page, origin, artifacts, control })
       await dialog.getByRole('button', { name: 'Add 1 number · €' + monthly + '/month', exact: true }).waitFor()
       const copy = await dialog.innerText()
       assert.doesNotMatch(copy, /15\s*%|€\s*3\b|EUR\s*3\b|markup|provider cost|Twilio cost|segment/i)
-      const boxes = await dialog.getByRole('checkbox').evaluateAll((inputs) => inputs.map((input) =>
+      assert.equal(await dialog.getByRole('checkbox', { name: 'Allow calls' }).count(), 0)
+      assert.ok(inventory.numbers.every((number) => number.voice === true),
+        'The offered numbers support later call assignment')
+      const boxes = await dialog.getByRole('checkbox', { name: /^\+/ }).evaluateAll((inputs) => inputs.map((input) =>
         ({ label: input.labels?.[0]?.textContent ?? '', checked: input.checked })))
       assert.ok(boxes.length > 1)
       assert.ok(boxes.every((box) => box.label.startsWith(prefix)))

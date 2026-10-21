@@ -49,6 +49,8 @@ export type WidgetAction =
   | { type: 'sending' }
   | { type: 'sent'; message: WebsiteChatMessage }
   | { type: 'sendFailed' }
+  /** The server sent the form back to be answered again: nothing failed, and the composer keeps the text. */
+  | { type: 'askAgain' }
   | { type: 'event'; event: WebsiteChatEvent }
   /** "Start a new conversation": back to the form, the panel stays open. */
   | { type: 'reset' }
@@ -152,6 +154,8 @@ export const reduce = (state: WidgetState, action: WidgetAction): WidgetState =>
       return { ...state, timeline: appendMessage(state.timeline, action.message), sending: false, failed: false }
     case 'sendFailed':
       return { ...state, sending: false, failed: true }
+    case 'askAgain':
+      return { ...state, sending: false, failed: false }
     case 'event':
       return applyEvent(state, action.event)
     case 'reset':

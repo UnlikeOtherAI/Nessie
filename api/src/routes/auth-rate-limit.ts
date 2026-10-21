@@ -25,6 +25,8 @@ export const RATE_LIMIT_BUCKETS = {
   bootstrapIp: 'auth.bootstrap.ip',
   ssoAuthorizeIp: 'auth.sso_authorize.ip',
   mcpOauthIp: 'mcp.oauth.ip',
+  // Inbound: a program registering itself to sign in to the MCP endpoint.
+  agentClientRegistrationIp: 'mcp.agent_client_registration.ip',
   mcpSecretWriteIp: 'mcp.secret_write.ip',
   mcpSecretWriteAccount: 'mcp.secret_write.account',
   executorDaemonIp: 'executor.daemon.ip',
@@ -58,6 +60,8 @@ export const RATE_LIMIT_BUCKETS = {
   // authenticated, so it is limited per account as well as per IP.
   voiceTranscriptionIp: 'voice.transcription.ip',
   voiceTranscriptionAccount: 'voice.transcription.account',
+  telephoneVerificationIp: 'telephone.verification.ip',
+  telephoneVerificationAccount: 'telephone.verification.account',
   // Newsletter signup forms are handler-applied: the submit answers a refusal
   // in the form's own words, with 200, as the embed script expects.
   newsletterSubscribeIp: 'newsletter.subscribe.ip',
@@ -208,6 +212,8 @@ const EXECUTOR_DAEMON_SESSION_ROUTES = new Set([
 ])
 
 const POST_ROUTE_BUCKETS: ReadonlyMap<string, RateLimitBucketName> = new Map([
+  // Open OAuth client registration writes a row per call.
+  ['/mcp/oauth/register', 'agentClientRegistrationIp'],
   // The daemon pairing challenge. It used to guard itself in its handler, the
   // one of the seven daemon routes that did, so the pairing surface was split
   // between this table and a hand-written call (2026-09-05 review, FO3-3).
@@ -232,6 +238,8 @@ const POST_ROUTE_BUCKETS: ReadonlyMap<string, RateLimitBucketName> = new Map([
   ['/api/comms/webhooks/sms/inbound', 'commsWebhookIp'],
   ['/api/comms/webhooks/sms/status', 'commsWebhookIp'],
   ['/api/comms/webhooks/sms/regulatory', 'commsWebhookIp'],
+  ['/api/voice/telephone/status', 'commsWebhookIp'],
+  ['/api/voice/telephone/answer', 'commsWebhookIp'],
   ['/api/board-sources/webhooks/:provider', 'boardSourceWebhookIp'],
   ['/api/board-sources/webhooks/:provider/:token', 'boardSourceWebhookIp'],
   ['/api/integrations/email/inbound', 'agentEmailInboundIp'],

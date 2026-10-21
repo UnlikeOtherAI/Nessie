@@ -456,6 +456,8 @@ export const OUTSIDE_STACK_PATHS = [
   '/contact/:formId/:outcome',
   '/login',
   '/login/completing',
+  '/site-agent/embed/:publicId',
+  '/site-agent/sign-in/:publicId',
   '*',
 ]
 

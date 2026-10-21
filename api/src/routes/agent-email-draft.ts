@@ -1,6 +1,7 @@
 import { createHash } from 'node:crypto'
 import { FrozenHostedEmailArgsSchema, isAdminActor, type CommsMessageAttachment } from '@nessie/schemas'
 import { hashJsonValue } from '@nessie/runtime'
+import { signOutgoingMail } from '@nessie/team-admin'
 import { readableMailboxForAgent } from '../services/agent-mailbox.js'
 import { loadMailSendFiles } from '../services/mail-send-files.js'
 
@@ -186,6 +187,7 @@ export const registerAgentEmailDraftRoutes = (app: FastifyInstance, deps: RouteD
 
     const approval = await prisma.approvalRequest.findFirst({
       select: {
+        agentId: true,
         context: true,
         expiresAt: true,
         id: true,
@@ -230,11 +232,16 @@ export const registerAgentEmailDraftRoutes = (app: FastifyInstance, deps: RouteD
           (source): source is string => typeof source === 'string',
         )
       : []
+    // The tool signs at send with the mailbox's agent identity; the approver reads the same signature.
+    const text = approval.agentId ? (await signOutgoingMail(prisma, {
+      organizationId: actorContext.tenant.organizationId, kind: 'mailbox', mailboxId: connectionId,
+      address: mailbox.address, author: { kind: 'agent', agentId: approval.agentId },
+      body: parsed.data.args.text })).text : parsed.data.args.text
     return sendDraftPreview(reply, {
       approvalId: approval.id, bcc: parsed.data.args.bcc ?? [], cc: parsed.data.args.cc ?? [],
       expiresAt: approval.expiresAt, externalDisclosureSources: externalSources,
       mailboxAddress: mailbox.address, status: approval.status, subject: parsed.data.args.subject ?? '',
-      text: parsed.data.args.text, to: parsed.data.args.to ?? [],
+      text, to: parsed.data.args.to ?? [],
     })
   })
 

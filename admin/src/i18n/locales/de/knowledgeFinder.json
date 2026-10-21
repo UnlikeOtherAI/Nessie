@@ -278,6 +278,7 @@
   "couldNotStartIndexing": "Die Indizierung konnte nicht gestartet werden",
   "couldNotRenameThat": "Das konnte nicht umbenannt werden",
   "actions": "Aktionen",
+  "rowActions": "Aktionen für {{name}}",
   "couldNotDeleteThat": "Das konnte nicht gelöscht werden",
   "selectDocumentHint": "Wählen Sie ein Dokument aus der Baumansicht aus, um es hier zu lesen.",
   "moveHere": "Hierher verschieben",
@@ -364,5 +365,8 @@
   "transferRefusalSpreadsheetCopy": "Kopieren Sie Tabellen einzeln.",
   "transferRefusalWiderAudience": "Durch diese Verschiebung könnten mehr Personen den Inhalt sehen.",
   "transferProgressUnknownReason": " — etwas ist schiefgelaufen",
-  "transferProgress": "{{done}} von {{total}}"
+  "transferProgress": "{{done}} von {{total}}",
+  "unarchive": "Entpacken",
+  "unarchiveDone": "Nach „{{title}}“ entpackt",
+  "unarchiveFailed": "Die Datei konnte nicht entpackt werden."
 }

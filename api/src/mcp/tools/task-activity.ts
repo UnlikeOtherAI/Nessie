@@ -135,6 +135,8 @@ export const taskActivityTools = (): McpToolDefinition[] => [
       limit: z.number().int().min(1).max(100).optional(),
       taskId: TaskIdSchema,
     },
+    effect: 'read',
+    title: 'List ticket comments',
     name: 'nessie_task_comment_list',
     run: async (context, input) => {
       requireScope(context.scopes, 'boards_read')
@@ -160,6 +162,8 @@ export const taskActivityTools = (): McpToolDefinition[] => [
       body: CommentBodySchema,
       taskId: TaskIdSchema,
     },
+    effect: 'write',
+    title: 'Comment on a ticket',
     name: 'nessie_task_comment_add',
     run: async (context, input) => {
       requireScope(context.scopes, 'boards_write')
@@ -192,6 +196,8 @@ export const taskActivityTools = (): McpToolDefinition[] => [
       commentId: z.string().uuid(),
       taskId: TaskIdSchema,
     },
+    effect: 'write',
+    title: 'Edit a ticket comment',
     name: 'nessie_task_comment_update',
     run: async (context, input) => {
       requireScope(context.scopes, 'boards_write')
@@ -216,6 +222,8 @@ export const taskActivityTools = (): McpToolDefinition[] => [
       commentId: z.string().uuid(),
       taskId: TaskIdSchema,
     },
+    effect: 'delete',
+    title: 'Delete a ticket comment',
     name: 'nessie_task_comment_delete',
     run: async (context, input) => {
       requireScope(context.scopes, 'boards_write')
@@ -240,6 +248,8 @@ export const taskActivityTools = (): McpToolDefinition[] => [
       + 'file stays readable) and links to files an external system keeps. '
       + 'Read one with nessie_task_attachment_get.',
     inputSchema: { taskId: TaskIdSchema },
+    effect: 'read',
+    title: 'List ticket files',
     name: 'nessie_task_attachment_list',
     run: async (context, input) => {
       requireScope(context.scopes, 'boards_read')
@@ -267,6 +277,8 @@ export const taskActivityTools = (): McpToolDefinition[] => [
       mime: z.string().trim().min(1).max(255),
       taskId: TaskIdSchema,
     },
+    effect: 'write',
+    title: 'Attach a file to a ticket',
     name: 'nessie_task_attachment_add',
     run: async (context, input) => {
       requireScope(context.scopes, 'boards_write')
@@ -343,6 +355,8 @@ export const taskActivityTools = (): McpToolDefinition[] => [
       attachmentId: z.string().uuid(),
       taskId: TaskIdSchema,
     },
+    effect: 'read',
+    title: 'Read a ticket file',
     name: 'nessie_task_attachment_get',
     run: async (context, input) => {
       requireScope(context.scopes, 'boards_read')
@@ -394,6 +408,8 @@ export const taskActivityTools = (): McpToolDefinition[] => [
       reason: z.string().trim().max(TASK_ATTACHMENT_REMOVE_REASON_MAX_CHARS).optional(),
       taskId: TaskIdSchema,
     },
+    effect: 'delete',
+    title: 'Remove a ticket file',
     name: 'nessie_task_attachment_remove',
     run: async (context, input) => {
       requireScope(context.scopes, 'boards_write')

@@ -4,12 +4,16 @@ import { useAuthSession } from '../../providers/AuthSessionProvider'
 import { SmsPage } from '../../components/features/sms/SmsPage'
 import { SelectedTeamNumber } from '../../components/features/sms/TeamNumbers'
 import { SmsAvailability } from '../../components/features/sms/SmsAvailability'
+import { useSmsDirectory } from '../../facades/sms/hooks'
 
 export const SmsTeamNumberPage = () => {
   const { t } = useTranslation('sms')
   const { teamId = '', numberId = '' } = useParams()
   const { me } = useAuthSession()
-  return <SmsPage title={t('teamNumber')} back={'/admin/teams/' + teamId + '?tab=phoneNumbers'} help="help.team">
+  const directory = useSmsDirectory(teamId)
+  const personal = directory.data?.numbers.some((number) => number.id === numberId && number.personalOwnerSubject)
+  return <SmsPage title={t('number')} back={'/admin/teams/' + teamId + '?tab=phoneNumbers'}
+    help={personal ? 'help.personal' : 'help.team'}>
     {me?.context.teamId === teamId ? <SmsAvailability audience="team">{() =>
       <SelectedTeamNumber teamId={teamId} numberId={numberId} />}</SmsAvailability>
       : <p>{t('selectTeamFirst')}</p>}

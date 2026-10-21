@@ -1,4 +1,4 @@
-import type { MouseEvent as ReactMouseEvent, ReactNode } from 'react'
+import type { HTMLAttributes, ReactNode } from 'react'
 import type {
   KnowledgeAccessSummary,
   KnowledgeIndexingState,
@@ -18,19 +18,33 @@ import type { FinderMenuColumnRef, FinderMenuRowRef } from './finder-menu-target
  * to change by accident, when it is not buried in the wiring that satisfies it.
  */
 
-/** Spread straight onto a `FinderRow`. Both props are ones no column computes. */
+/**
+ * Spread straight onto a `FinderRow`. `gestures` is `useContextMenu`'s one
+ * set — right-click, Shift+F10 and a long press — so the same menu opens on a
+ * mouse, a keyboard and a finger. Neither prop is one a column computes.
+ */
 export type FinderRowMenuProps = {
-  onContextMenu: (event: ReactMouseEvent<HTMLElement>) => void
+  gestures: HTMLAttributes<HTMLElement>
   rename?: FinderRowRename
 }
 
-export type FinderBackgroundMenuProps = {
-  onContextMenu: (event: ReactMouseEvent<HTMLElement>) => void
+/** A visible "⋯" that opens the row's menu, for a surface without a right-click. */
+export type FinderRowMenuButton = {
+  label: string
+  onPress: (element: HTMLElement) => void
+}
+
+export type FinderBackgroundMenuProps = HTMLAttributes<HTMLElement> & {
+  'aria-label'?: string
+  'data-nessie-site-agent-gestures'?: string
+  'data-nessie-site-agent-context-only'?: string
 }
 
 /** The whole hook, as a type a column can take as one prop. */
 export type FinderMenus = {
   rowProps: (row: FinderMenuRowRef) => FinderRowMenuProps
+  /** The same menu behind a row's "⋯", where a row has one (the tree). */
+  rowMenuButton: (row: FinderMenuRowRef) => FinderRowMenuButton
   backgroundProps: (column: FinderMenuColumnRef) => FinderBackgroundMenuProps
   dialogs: ReactNode
 }
@@ -41,6 +55,7 @@ export type FinderMenus = {
  * that mounts the hook bare still gets a correct menu, just a shorter one.
  */
 export type UseFinderMenusOptions = {
+  onOpenArchive?: (pageId: string, spaceId: string, title: string, canWrite: boolean, versionId?: string) => void
   /** The rows selected in the active column; a menu on one of them acts on all. */
   selectedIds?: readonly string[]
   /** Starts the inline "new folder" row in a folder the browser owns. */

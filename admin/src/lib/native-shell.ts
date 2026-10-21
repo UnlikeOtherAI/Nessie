@@ -16,6 +16,8 @@ export type NativeShellInfo = {
   screenSections?: string[]
   /** Whether this shell reports OS acceptance for hosted authorization URLs. */
   connectorAuthorizationAcknowledgement?: boolean
+  /** Bounded byte export to the operating system save/share sheet. */
+  fileExport?: boolean
 }
 
 type NativeShellWindow = Window & {

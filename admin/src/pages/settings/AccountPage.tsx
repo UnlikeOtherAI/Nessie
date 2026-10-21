@@ -7,6 +7,7 @@ import { useTranslation } from 'react-i18next'
 
 import { MailAutomationSettings } from '../../components/features/accounts/MailAutomationSettings'
 import { MailSyncSettings } from '../../components/features/accounts/MailSyncSettings'
+import { AccountSignatureSettings } from '../../components/features/email-signatures/AccountSignatureSettings'
 import { AccountStatusPill } from '../../components/features/accounts/AccountStatusPill'
 import { AccountUsedIn } from '../../components/features/accounts/AccountUsedIn'
 import { AllowAgents } from '../../components/features/accounts/AllowAgents'
@@ -143,7 +144,13 @@ const AccountBody = ({ detail, onGone }: { detail: AccountDetail; onGone: () => 
       )}
       <KindSections account={account} onGone={onGone} />
       {account.purpose === 'mail' && (account.kind === 'comms' || account.kind === 'mailbox')
-        ? <><MailAutomationSettings accountId={account.id} /><MailSyncSettings accountId={account.id} /></> : null}
+        ? (
+          <>
+            <MailAutomationSettings accountId={account.id} />
+            <MailSyncSettings accountId={account.id} />
+            <AccountSignatureSettings accountId={account.id} address={account.label} />
+          </>
+        ) : null}
       {/* The component's own first line states the account's rule. */}
       <Section title={t('accountPage.agents')}>
         <AllowAgents accountId={account.id} />

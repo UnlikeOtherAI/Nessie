@@ -23,6 +23,28 @@
     "autoRedirect": "Automatische Weiterleitung",
     "detailsGroup": "Kontodetails"
   },
+  "telephone": {
+    "title": "Telefonnummer",
+    "number": "Nummer",
+    "verified": "Verifiziert",
+    "pending": "Verifizierung ausstehend",
+    "pendingHint": "Ihre bisherige verifizierte Nummer bleibt aktiv, bis Sie diese Nummer verifizieren.",
+    "change": "Nummer ändern",
+    "add": "Nummer hinzufügen",
+    "save": "Nummer speichern",
+    "colleagueVisibility": "Für Kollegen sichtbar",
+    "verification": "Verifizierung",
+    "verifyButton": "Meine Nummer verifizieren",
+    "noSender": "Zur Verifizierung braucht dieses Team eine SMS-Nummer im selben Land.",
+    "code": "Sechsstelliger Code",
+    "confirm": "Code bestätigen",
+    "loadFailed": "Ihre Telefonnummer konnte nicht geladen werden.",
+    "saveFailed": "Nummer konnte nicht gespeichert werden. Versuchen Sie es erneut.",
+    "sendFailed": "Code konnte nicht per SMS gesendet werden. Versuchen Sie es erneut.",
+    "visibilityFailed": "Sichtbarkeit der Nummer konnte nicht geändert werden. Versuchen Sie es erneut.",
+    "removeFailed": "Nummer konnte nicht entfernt werden. Versuchen Sie es erneut.",
+    "codeRejected": "Der Code konnte nicht verifiziert werden. Prüfen Sie ihn oder fordern Sie einen neuen an."
+  },
   "avatar": {
     "saveFailed": "Foto konnte nicht gespeichert werden",
     "removeFailed": "Foto konnte nicht entfernt werden",
@@ -652,6 +674,9 @@
       "boardsWrite": "Boards lesen und ändern",
       "documentsRead": "Dokumente lesen",
       "documentsWrite": "Dokumententwürfe erstellen",
+      "clientsRead": "Klienten lesen",
+      "clientsWrite": "In Klienten arbeiten",
+      "clientsSend": "Kunden schreiben",
       "separator": ", "
     },
     "pair": "Agent koppeln",
@@ -685,6 +710,13 @@
     "wantsToWorkUntil": " möchte bis {{date}} für Sie arbeiten.",
     "ableTo": "Folgendes kann er",
     "verifyClient": "Erlauben Sie dies nur, wenn Sie gerade ein Tool ausgeführt haben, das diesen Code ausgegeben hat. Der Name oben stammt vom Tool und wird nicht überprüft.",
+    "authorizeTitle": "Programm verbinden",
+    "authorizeDescription": "Ein Programm möchte in Nessie in Ihrem Namen arbeiten. Es erreicht nur, was Sie erreichen, und Sie können es hier jederzeit trennen.",
+    "verifyRedirect": "Erlauben Sie dies nur, wenn Sie Nessie gerade auf {{host}} verbunden haben. Danach kehren Sie dorthin zurück.",
+    "worksInTeam": "Konto: {{name}} · Team: {{team}}",
+    "invalidAuthorization": "Diese Verbindungsanfrage ist abgelaufen oder wurde bereits beantwortet. Kehren Sie zum Programm zurück und verbinden Sie Nessie erneut.",
+    "returning": "Sie werden zu {{host}} zurückgeleitet…",
+    "connecting": "Wird verbunden…",
     "done": "Fertig",
     "dontAllow": "Nicht erlauben",
     "pairing": "Wird gekoppelt…",
@@ -712,6 +744,18 @@
       "documents_write": {
         "label": "Dokumententwürfe erstellen",
         "detail": "Dokumente als Entwurf erstellen und bearbeiten. Zum Veröffentlichen ist weiterhin Ihre Freigabe erforderlich. Der Agent kann sie anfragen, aber nicht selbst veröffentlichen."
+      },
+      "clients_read": {
+        "label": "Klienten lesen",
+        "detail": "Die Kundengespräche, Kontakte, Kontaktlisten, Newsletter und Formulareinsendungen sehen, die Sie sehen."
+      },
+      "clients_write": {
+        "label": "In Klienten arbeiten",
+        "detail": "Notizen hinzufügen, Gespräche übernehmen, zuweisen und abschließen, Kontaktlisten pflegen und Newsletter vorbereiten. Jeden Newsletter versendet weiterhin ein Mensch."
+      },
+      "clients_send": {
+        "label": "Kunden schreiben",
+        "detail": "Kunden in Ihrem Namen antworten und Gespräche per E-Mail oder SMS beginnen. Kunden erhalten diese Nachrichten. Aus, bis Sie es einschalten."
       }
     },
     "revokedAt": "widerrufen {{date}}",
@@ -723,7 +767,17 @@
     "orgListTitle": "Für die Organisation gekoppelte Agenten",
     "userListTitle": "Deine gekoppelten Agenten",
     "emptyOrganization": "In dieser Organisation sind keine Agenten gekoppelt.",
-    "program": "Gekoppelter Agent"
+    "program": "Gekoppelter Agent",
+    "teamsTitle": "Teams",
+    "currentTeam": "Das Team, in dem Sie gerade sind",
+    "teamsDetail": "Es arbeitet jeweils in einem Team und überträgt nie etwas zwischen ihnen. Beim Hinzufügen eines Teams wechseln Sie kurz hinein.",
+    "addingTeams": "{{client}} wird zu Ihren weiteren Teams hinzugefügt",
+    "teamAdded": "hinzugefügt",
+    "teamWaiting": "ausstehend",
+    "openingTeam": "{{team}} wird geöffnet…",
+    "teamBlocked": "{{team}} ließ sich nicht öffnen, ohne sich dort erneut anzumelden.",
+    "continueWithout": "Ohne {{team}} fortfahren",
+    "cancelConnecting": "Abbrechen"
   },
   "settingsGate": {
     "lockedAt": "Diese Einstellung wurde auf der Ebene {{scope}} festgelegt und kann hier nicht geändert werden.",

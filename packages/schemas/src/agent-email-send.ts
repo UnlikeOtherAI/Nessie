@@ -27,6 +27,8 @@ export const FrozenHostedEmailBindingSchema = HostedEmailSourceBindingSchema.ext
 export const FrozenHostedEmailArgsSchema = z.object({
   to: z.array(z.string().email()).min(1), cc: z.array(z.string().email()), bcc: z.array(z.string().email()),
   subject: z.string().min(1), text: EmailTextSchema, attachmentIds: EmailAttachmentIdsSchema.optional(),
+  /** The same message as HTML, present when the company signature was appended at freeze time. */
+  html: z.string().min(1).max(400_000).optional(),
   frozenEmailSend: FrozenHostedEmailBindingSchema,
 }).strict()
 export type FrozenHostedEmailArgs = z.infer<typeof FrozenHostedEmailArgsSchema>

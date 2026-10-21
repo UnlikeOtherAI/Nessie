@@ -1,0 +1,242 @@
+import type { Prisma, PrismaClient } from '@prisma/client'
+import MarkdownIt from 'markdown-it'
+import { htmlToText, sanitizeEmailHtml } from '@nessie/agent-mail'
+import { signatureTemplateKeys, signatureTokenKey, signatureTokenPattern,
+  type MailboxSignatureSettings } from '@nessie/schemas'
+import { readMailboxSignatureSettings, type SignatureMailboxKind } from './mailbox-signature-settings.js'
+
+/**
+ * The company email signature, rendered for one send
+ * (docs/standards/email-signatures.md). The stored template is Markdown with
+ * `{KEY}` merge fields; this turns it into sanitized HTML plus a plain-text
+ * fallback for one sender. Callers snapshot the result once, where the body of
+ * the message is fixed, so a preview, a fingerprint and a retry all carry the
+ * same bytes.
+ */
+
+type Db = PrismaClient | Prisma.TransactionClient
+
+/** The line under an agent's name when its mailbox names none. Recipient-agnostic English. */
+export const DEFAULT_AGENT_SIGNATURE_SUBTITLE = 'Your AI colleague — yes, really'
+
+export type EmailSignatureSender =
+  | { kind: 'user'; userId: string; address: string }
+  | { kind: 'agent'; agentId: string; displayName: string; address: string; settings: MailboxSignatureSettings }
+
+export type RenderedEmailSignature = { text: string; html: string }
+
+const markdown = new MarkdownIt({ html: false, linkify: true, breaks: true })
+
+const ATTACHMENT_PATH = /\/api\/attachments\/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})/gi
+
+/** Every uploaded picture a template shows, by attachment id. */
+export const signatureTemplateAttachmentIds = (bodyMarkdown: string): string[] =>
+  [...new Set([...bodyMarkdown.matchAll(ATTACHMENT_PATH)].map((match) => match[1]!.toLowerCase()))]
+
+/** The picture types a signature may publish: what every mail app shows, nothing scriptable. */
+export const SIGNATURE_IMAGE_MIMES = ['image/png', 'image/jpeg', 'image/gif', 'image/webp'] as const
+export const isSignatureImageMime = (mime: string): boolean =>
+  (SIGNATURE_IMAGE_MIMES as readonly string[]).includes(mime.split(';')[0]?.trim().toLowerCase() ?? '')
+
+/** Where a published signature picture is served without a session. */
+export const signaturePublicImagePath = (imageId: string): string => `/api/email-signature/images/${imageId}`
+
+/** The API's public origin, the only address a recipient's mail app can reach. */
+export const signaturePublicApiOrigin = (env: NodeJS.ProcessEnv = process.env): string => {
+  const configured = env.NESSIE_API_PUBLIC_URL?.trim()
+  if (configured) return configured.replace(/\/+$/, '')
+  const port = Number(env.NESSIE_API_PORT)
+  return `http://localhost:${Number.isInteger(port) && port > 0 ? port : 5454}`
+}
+
+// Values are plain text: every ASCII punctuation mark is escaped so a value can
+// never become Markdown — a phone number cannot turn into a list or a link.
+const escapeMarkdown = (value: string): string =>
+  value.replace(/\r?\n/g, ' ').replace(/[!-/:-@[-`{-~]/g, '\\$&')
+
+/**
+ * Substitute merge fields line by line. A line naming at least one field whose
+ * every field came back empty is dropped whole, so nobody signs off with a
+ * dangling "Tel:".
+ */
+export const substituteSignatureFields = (
+  bodyMarkdown: string,
+  values: Readonly<Record<string, string>>,
+): string => bodyMarkdown
+  .split(/\r?\n/)
+  .flatMap((line) => {
+    const keys = signatureTemplateKeys(line)
+    if (keys.length > 0 && keys.every((key) => !values[key]?.trim())) return []
+    return [line.replace(signatureTokenPattern(), (match, raw: string) => {
+      const key = signatureTokenKey(raw)
+      return key ? escapeMarkdown(values[key]?.trim() ?? '') : match
+    })]
+  })
+  .join('\n')
+  .trim()
+
+// Markup newlines are insignificant; every visible break is a <br> or a block end.
+const textFromSignatureHtml = (html: string): string => htmlToText(html
+  .replace(/\r?\n/g, '')
+  // A paragraph break stays a blank line in the text part.
+  .replace(/<\/p>/gi, '</p><br>')
+  .replace(/<img\b[^>]*\balt="([^"]*)"[^>]*>/gi, '$1')
+  .replace(/<img\b[^>]*>/gi, '')
+  .replace(/<a\b[^>]*\bhref="([^"]*)"[^>]*>([\s\S]*?)<\/a>/gi, (_match, href: string, label: string) => {
+    const text = label.replace(/<[^>]+>/g, '').trim()
+    const target = href.replace(/^mailto:|^tel:/i, '')
+    return text && text !== target ? `${text} &lt;${target}&gt;` : text || target
+  }))
+
+/**
+ * Render a template for one set of values. Pictures are rewritten to their
+ * published public address; a picture the saved template did not publish is
+ * left out rather than sent as a link nobody outside can open.
+ */
+export const renderEmailSignature = (input: {
+  bodyMarkdown: string
+  values: Readonly<Record<string, string>>
+  publishedImages: ReadonlyMap<string, string>
+  publicApiOrigin: string
+}): RenderedEmailSignature | null => {
+  const substituted = substituteSignatureFields(input.bodyMarkdown, input.values)
+  if (!substituted) return null
+  const origin = input.publicApiOrigin.replace(/\/+$/, '')
+  const rendered = markdown.render(substituted)
+    .replace(/<img\b[^>]*>/gi, (tag) => {
+      const id = /src="(?:https?:\/\/[^"/]+)?\/api\/attachments\/([0-9a-f-]{36})"/i.exec(tag)?.[1]?.toLowerCase()
+      if (!id) return tag
+      const imageId = input.publishedImages.get(id)
+      return imageId ? tag.replace(/src="[^"]*"/i, `src="${origin}${signaturePublicImagePath(imageId)}"`) : ''
+    })
+  const html = sanitizeEmailHtml(rendered, { keepRemoteImages: true }).html.trim()
+  const text = textFromSignatureHtml(html)
+  if (!html && !text) return null
+  return { html, text }
+}
+
+const escapeHtml = (value: string): string => value
+  .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+  .replace(/"/g, '&quot;').replace(/'/g, '&#39;')
+
+/**
+ * The message as it leaves: the body, then the signature — a `-- ` delimiter
+ * line in the text part, and the body as escaped HTML beside it. Without a
+ * signature the message stays plain text.
+ */
+export const appendEmailSignature = (
+  body: string,
+  signature: RenderedEmailSignature | null,
+): { text: string; html?: string } => {
+  if (!signature) return { text: body }
+  const bodyHtml = escapeHtml(body).replace(/\r?\n/g, '<br>\n')
+  return {
+    html: `<div>${bodyHtml}</div>\n<br>\n<div class="nessie-email-signature">${signature.html}</div>`,
+    text: `${body.replace(/\s+$/, '')}\n\n-- \n${signature.text}`,
+  }
+}
+
+/**
+ * Whether a stored outgoing body is this request's body — as written, or with
+ * the signature that was appended when it was first fixed. A retry of the
+ * same send therefore matches even after the template has since changed.
+ */
+export const isStoredBodyOf = (stored: string, body: string): boolean =>
+  stored === body || stored.startsWith(`${body.replace(/\s+$/, '')}\n\n-- \n`)
+
+const userSignatureValues = async (
+  db: Db, organizationId: string, userId: string,
+): Promise<{ fullName: string; values: Record<string, string> } | null> => {
+  const member = await db.organizationMember.findFirst({
+    where: { organizationId, userId, deactivatedAt: null },
+    select: { user: { select: { displayName: true } } },
+  })
+  if (!member) return null
+  const rows = await db.emailSignatureValue.findMany({
+    where: { organizationId, userId }, select: { value: true, field: { select: { key: true } } },
+  })
+  return {
+    fullName: member.user.displayName,
+    values: Object.fromEntries(rows.map((row) => [row.field.key, row.value])),
+  }
+}
+
+/** The values a sender signs with: their own, a chosen contact's, or the agent's. */
+const senderValues = async (
+  db: Db, organizationId: string, sender: EmailSignatureSender,
+): Promise<Record<string, string> | null> => {
+  if (sender.kind === 'user') {
+    const own = await userSignatureValues(db, organizationId, sender.userId)
+    return own && { ...own.values, EMAIL: sender.address, FULL_NAME: own.fullName }
+  }
+  if (!sender.settings.enabled) return null
+  if (sender.settings.agentIdentity === 'person' && sender.settings.contactUserId) {
+    const contact = await userSignatureValues(db, organizationId, sender.settings.contactUserId)
+    if (contact) return { ...contact.values, EMAIL: sender.address, FULL_NAME: contact.fullName }
+  }
+  return {
+    EMAIL: sender.address,
+    FULL_NAME: sender.displayName,
+    POSITION: sender.settings.agentSubtitle?.trim() || DEFAULT_AGENT_SIGNATURE_SUBTITLE,
+  }
+}
+
+/**
+ * The company signature for one send, or null when the organisation has none
+ * (or the agent's mailbox turned it off). Whether a human send carries it is
+ * the caller's decision: the mailbox switch, or the compose override.
+ */
+export const resolveEmailSignature = async (
+  db: Db,
+  input: { organizationId: string; sender: EmailSignatureSender; publicApiOrigin?: string },
+): Promise<RenderedEmailSignature | null> => {
+  const template = await db.emailSignatureTemplate.findUnique({
+    where: { organizationId: input.organizationId }, select: { bodyMarkdown: true },
+  })
+  if (!template?.bodyMarkdown.trim()) return null
+  const values = await senderValues(db, input.organizationId, input.sender)
+  if (!values) return null
+  const attachmentIds = signatureTemplateAttachmentIds(template.bodyMarkdown)
+  const images = attachmentIds.length ? await db.emailSignatureImage.findMany({
+    where: { organizationId: input.organizationId, attachmentId: { in: attachmentIds } },
+    select: { id: true, attachmentId: true },
+  }) : []
+  return renderEmailSignature({
+    bodyMarkdown: template.bodyMarkdown,
+    publicApiOrigin: input.publicApiOrigin ?? signaturePublicApiOrigin(),
+    publishedImages: new Map(images.map((image) => [image.attachmentId.toLowerCase(), image.id])),
+    values,
+  })
+}
+
+/**
+ * The signature one send through one mailbox carries, decided once where the
+ * caller fixes the body. A person's send follows the mailbox switch unless the
+ * compose form overrode it; an agent's follows the mailbox's agent identity.
+ */
+export const resolveMailboxSendSignature = async (
+  db: Db,
+  input: { organizationId: string; kind: SignatureMailboxKind; mailboxId: string; address: string;
+    author: { kind: 'person'; userId: string; include?: boolean }
+      | { kind: 'agent'; agentId: string; displayName?: string } },
+): Promise<RenderedEmailSignature | null> => {
+  const settings = await readMailboxSignatureSettings(db, { kind: input.kind, mailboxId: input.mailboxId })
+  if (input.author.kind === 'person') {
+    if (!(input.author.include ?? settings.enabled)) return null
+    return resolveEmailSignature(db, { organizationId: input.organizationId,
+      sender: { kind: 'user', userId: input.author.userId, address: input.address } })
+  }
+  if (!settings.enabled) return null
+  const displayName = input.author.displayName ?? (await db.agent.findFirst({
+    where: { id: input.author.agentId, organizationId: input.organizationId }, select: { name: true } }))?.name
+  if (!displayName) return null
+  return resolveEmailSignature(db, { organizationId: input.organizationId, sender: { kind: 'agent',
+    agentId: input.author.agentId, displayName, address: input.address, settings } })
+}
+
+/** The body as it will leave through one mailbox: signed when that send carries the signature. */
+export const signOutgoingMail = async (
+  db: Db,
+  input: Parameters<typeof resolveMailboxSendSignature>[1] & { body: string },
+): Promise<{ text: string; html?: string }> =>
+  appendEmailSignature(input.body, await resolveMailboxSendSignature(db, input))

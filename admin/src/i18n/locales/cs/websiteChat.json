@@ -124,6 +124,7 @@
   "answers": {
     "title": "Kdo odpovídá",
     "lead": "Zprávy přistávají ve Schránce Klientů. Odpovědět tam může kdokoli s přístupem.",
+    "aiDisclosure": "Když odpovídá agent, chat návštěvníkům řekne, že píší s AI asistentem a že konverzaci může převzít člověk.",
     "support": {
       "name": "Support",
       "providedBy": "Poskytuje Nessie",

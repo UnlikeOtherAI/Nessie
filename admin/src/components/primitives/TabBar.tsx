@@ -61,7 +61,8 @@ type TabBarProps<T extends string> = {
    * screen reader announces differs.
    */
   role?: 'tablist' | 'radiogroup'
-  size?: 'sm' | 'md'
+  /** `xs` keeps an explicitly compact visual height on touch screens as well. */
+  size?: 'xs' | 'sm' | 'md'
   /** Use a 44px target where a compact strip controls a scrollable work surface. */
   touchTarget?: boolean
   value: T

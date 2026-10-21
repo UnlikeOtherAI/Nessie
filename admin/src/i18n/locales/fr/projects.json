@@ -103,6 +103,7 @@
     "archiveCompleted": "Archiver les tâches terminées",
     "archiveAllDone": "Archiver toutes les tâches terminées",
     "archiveOlderThanWeek": "Archiver les tâches de plus d’une semaine",
+    "archiveDoneHelp": "Retire les tâches terminées de Terminé ; elles restent terminées et reviennent avec Afficher les archives",
     "noCancelledOrFailedWork": "Aucune tâche annulée ou échouée.",
     "openExternal": "Ouvrir {{key}} dans {{provider}}",
     "reorderNamed": "Réorganiser {{name}}",

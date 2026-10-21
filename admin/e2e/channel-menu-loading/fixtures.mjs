@@ -5,6 +5,7 @@ const at = new Date(Date.now() - 60_000).toISOString()
 export const agents = Array.from({ length: 5 }, (_, i) => ({
   id: uuid(i + 1), name: i === 0 ? 'CTO' : `Colleague ${i + 1}`, role: 'Assistant',
   status: 'idle', visibility: 'team', lastActivityAt: at, todosEnabled: false,
+  ...(i === 0 ? { provider: 'local/ollama' } : {}),
   createdAt: at, updatedAt: at, channelIds: [uuid(i + 11)],
 }))
 const rooms = agents.map((agent) => ({
@@ -29,6 +30,9 @@ export const channelMenuFixture = (options) => {
   let failed = false
   let revision = 0
   const requests = []
+  let releaseAvailability
+  let availabilityHeld = new Promise((done) => { releaseAvailability = done })
+  const availabilityRequests = []
   const respond = async (route) => {
     const url = new URL(route.request().url())
     const path = url.pathname
@@ -36,6 +40,13 @@ export const channelMenuFixture = (options) => {
     if (path === '/api/agents' || path === '/api/agents/all') return json(agents)
     if (path === '/api/channels') return json([...channels, ...rooms])
     if (path === '/api/favorites') return json([])
+    if (path === `/api/agents/${agents[0].id}/availability`) {
+      availabilityRequests.push(path)
+      if (availabilityHeld) await availabilityHeld
+      return route.fulfill({ status: 404, json: {
+        error: { code: 'AGENT_NOT_FOUND', message: 'Agent not found' },
+      } })
+    }
     const summary = /^\/api\/agents\/([^/]+)\/conversation-summaries$/u.exec(path)
     if (summary) {
       const record = { agentId: summary[1], cursor: url.searchParams.get('cursor'), settled: false }
@@ -71,7 +82,8 @@ export const channelMenuFixture = (options) => {
     return base.respond(route)
   }
   return {
-    requests, respond,
+    availabilityRequests, requests, respond,
+    releaseAvailability: () => { const open = releaseAvailability; availabilityHeld = null; open?.() },
     release: () => { const open = release; held = null; open?.() },
     fail: () => { failed = true }, recover: () => { failed = false },
     refresh: () => { revision += 1; held = new Promise((done) => { release = done }) },
