@@ -99,8 +99,12 @@ export const isSiteAgentPrivate = (element: Element): boolean => {
 
 export const isSiteAgentVisible = (element: Element): boolean => {
   if (isSiteAgentPrivate(element) || element.getClientRects().length === 0) return false
-  const style = element.ownerDocument.defaultView?.getComputedStyle(element)
-  return style?.visibility !== 'hidden' && style?.display !== 'none'
+  for (let current: Element | null = element; current; current = current.parentElement) {
+    const style = element.ownerDocument.defaultView?.getComputedStyle(current)
+    if (style?.visibility === 'hidden' || style?.visibility === 'collapse' || style?.display === 'none'
+      || style?.opacity === '0') return false
+  }
+  return true
 }
 
 /** Scrolling exposes new controls before offscreen controls exhaust the observation budget. */

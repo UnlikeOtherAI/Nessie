@@ -70,6 +70,8 @@ const render = (screen: 'list' | 'detail' | 'edit') => {
   if (screen === 'list') {
     main.innerHTML = '<h1>Items</h1><table><tbody><tr tabindex="0"><td>Sample item</td></tr></tbody></table>'
       + '<details><summary>Advanced options</summary><p>Additional page functionality</p></details>'
+      + '<button style="opacity:0">TRANSPARENT_CONTROL_SENTINEL</button>'
+      + '<div style="opacity:0"><button>TRANSPARENT_ANCESTOR_SENTINEL</button><p>TRANSPARENT_TEXT_SENTINEL</p></div>'
     main.querySelector('tr')!.addEventListener('click', () => render('detail'))
   } else if (screen === 'detail') {
     main.innerHTML = '<h1>Item details</h1><p></p><button>Edit item</button><button>Back to list</button>'

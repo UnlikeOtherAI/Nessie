@@ -56,6 +56,9 @@ try {
     assert.equal(list.value.capabilityStatus, 'ready')
     assert.ok(list.value.capabilities.some(({ name }) => name === 'record_patch'))
     assert.ok(list.value.capabilities.some(({ name }) => name === 'canvas_selection'))
+    for (const marker of ['TRANSPARENT_CONTROL_SENTINEL', 'TRANSPARENT_ANCESTOR_SENTINEL', 'TRANSPARENT_TEXT_SENTINEL']) {
+      assert.ok(!JSON.stringify(list).includes(marker), marker)
+    }
     await click('Advanced options')
     assert.equal(await page.locator('details').getAttribute('open'), '')
     await click('Sample item')
