@@ -173,7 +173,6 @@ const coverageInventory = () => {
       'radio', 'option', 'combobox', 'textbox', 'searchbox', 'slider', 'spinbutton', 'switch', 'treeitem'].includes(role)
     if (!nativeCandidate && !roleCandidate && !element.hasAttribute('data-nessie-site-agent-gestures')
       && !(element instanceof HTMLElement && element.tabIndex >= 0) && !siteAgentEditableControl(element)) continue
-    if (!root.contains(element)) { excluded.covered++; continue }
     if (element instanceof HTMLInputElement && element.type === 'file') { excluded.fileInputs++; continue }
     if (element.hasAttribute('contenteditable') && !siteAgentEditableControl(element)) {
       if (element.getClientRects().length > 0) excluded.unsupportedEditable++
@@ -189,6 +188,7 @@ const coverageInventory = () => {
     if (element.matches(':disabled') || element.getAttribute('aria-disabled') === 'true') {
       excluded.disabled++; continue
     }
+    if (!root.contains(element)) { excluded.covered++; continue }
     const operations = coverageOperations(element)
     if (!operations.length) continue
     const name = siteAgentControlName(element).replace(/\s+/g, ' ').trim().slice(0, 160)
