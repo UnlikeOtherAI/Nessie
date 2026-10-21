@@ -1,13 +1,10 @@
-import { useCallback, useMemo, useRef, useState } from 'react'
+import { useCallback, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Puck, type Data } from '@puckeditor/core'
 import {
-  NewsletterEmailDocumentSchema,
   newsletterPictureIds,
   type NewsletterCampaign,
   type NewsletterEmailDocument,
 } from '@nessie/schemas'
-import '@puckeditor/core/no-external.css'
 
 import {
   useNewsletterSettings,
@@ -16,10 +13,10 @@ import {
 import { SaveTemplateDialog } from '../CampaignDialogs'
 import { EmailPreviewDialog } from '../email/EmailPreviewDialog'
 import { useNewsletterTeam } from '../email/useNewsletterTeam'
-import { BuilderCanvasProvider, createBuilderConfig, type BuilderCanvas } from './builder-config'
-import { BuilderActionBar } from './BuilderActionBar'
+import { BuilderCanvasProvider, type BuilderCanvas } from './builder-config'
 import { BuilderDesigner, type BuilderMeta } from './BuilderDesigner'
 import { BuilderLayout } from './BuilderLayout'
+import { NewsletterEditor } from './NewsletterEditor'
 import { NewsletterPicturesProvider, useNewsletterPictures } from './pictures'
 import { useBuilderSave } from './useBuilderSave'
 import { useBuilderWords } from './useBuilderWords'
@@ -45,7 +42,6 @@ const Editor = ({ campaign, document, initialDesignerOpen, onChange, onDone, onR
   const settings = useNewsletterSettings()
   const pictures = useNewsletterPictures()
   const { dictionary, words } = useBuilderWords(team.name)
-  const config = useMemo(() => createBuilderConfig(words), [words])
   const [dialog, setDialog] = useState<'preview' | 'template' | null>(null)
   // The subject and preview text as the designer may have rewritten them here; the campaign page owns their fields.
   const updateCampaign = useUpdateNewsletterCampaign()
@@ -55,11 +51,6 @@ const Editor = ({ campaign, document, initialDesignerOpen, onChange, onDone, onR
     setMeta((current) => ({ ...current, ...patch }))
     writeMeta({ id: campaign.id, patch })
   }, [campaign.id, writeMeta])
-  // Puck takes its data once; what is on the canvas afterwards is Puck's own.
-  const initial = useRef(campaign.content as Data)
-  // Puck reports the email it was given once on opening; that is not a change to write. Both sides
-  // go through the schema, so the comparison is of the email and not of the order its keys came in.
-  const lastSeen = useRef(JSON.stringify(NewsletterEmailDocumentSchema.parse(campaign.content)))
 
   const canvas = useMemo<BuilderCanvas>(() => ({
     empty: document.content.length === 0,
@@ -77,22 +68,13 @@ const Editor = ({ campaign, document, initialDesignerOpen, onChange, onDone, onR
 
   return (
     <BuilderCanvasProvider value={canvas}>
-      <div className="nl-builder">
-      <Puck
-        config={config}
-        data={initial.current}
+      <NewsletterEditor
+        canEdit={campaign.status === 'draft' && save.state !== 'conflict'}
+        content={campaign.content}
         dictionary={dictionary}
-        // The frame is the email: none of the admin's styles belong in it.
-        iframe={{ enabled: true, syncHostStyles: false }}
-        overrides={{ actionBar: BuilderActionBar }}
-        onChange={(data) => {
-          const parsed = NewsletterEmailDocumentSchema.safeParse(data)
-          if (!parsed.success) return
-          const seen = JSON.stringify(parsed.data)
-          if (seen === lastSeen.current) return
-          lastSeen.current = seen
-          onChange(parsed.data)
-        }}
+        onChange={onChange}
+        saveState={save.state}
+        words={words}
       >
         <BuilderLayout
           campaignName={campaign.name}
@@ -108,8 +90,7 @@ const Editor = ({ campaign, document, initialDesignerOpen, onChange, onDone, onR
           saveState={save.state}
           subject={meta.subject}
         />
-      </Puck>
-      </div>
+      </NewsletterEditor>
       <EmailPreviewDialog
         email={{
           content: document, fromName: campaign.fromName, previewText: meta.previewText,
