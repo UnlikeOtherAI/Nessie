@@ -92,6 +92,6 @@ const Fixture = () => {
   </main>
 }
 const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false }, mutations: { retry: false } } })
-createRoot(document.getElementById('root')!).render(<ApiClientProvider value={api}>
+createRoot(document.getElementById('root')!).render(<ApiClientProvider client={api}>
   <QueryClientProvider client={queryClient}><Fixture /></QueryClientProvider>
 </ApiClientProvider>)
