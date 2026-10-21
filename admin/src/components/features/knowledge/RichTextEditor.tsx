@@ -107,11 +107,13 @@ type RichTextEditorProps = {
   /** Leaving the body: an autosaving editor sends what was typed at once. */
   onBlur?: () => void
   onChange: (html: string) => void
+  /** Test-only tap for isolating Markdown conversion from later HTML serialization. */
+  onEditorDiagnostic?: (editor: Editor | null) => void
   placeholder?: string
   value: string
 }
 
-export const RichTextEditor = ({ onBlur, onChange, placeholder, value }: RichTextEditorProps) => {
+export const RichTextEditor = ({ onBlur, onChange, onEditorDiagnostic, placeholder, value }: RichTextEditorProps) => {
   const { t } = useTranslation('knowledgeContent')
   const editor = useEditor({
     content: value,
@@ -147,6 +149,10 @@ export const RichTextEditor = ({ onBlur, onChange, placeholder, value }: RichTex
       editor.commands.setContent(value, { emitUpdate: false })
     }
   }, [editor, value])
+
+  useEffect(() => {
+    onEditorDiagnostic?.(editor && !editor.isDestroyed ? editor : null)
+  }, [editor, onEditorDiagnostic])
 
   return (
     <div className="kb-editor flex min-h-0 flex-1 flex-col">

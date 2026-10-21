@@ -93,6 +93,11 @@ try {
     })
     const structuredBody = await page.getByLabel('Document state', { exact: true }).inputValue()
     assert.ok(!structuredBody.includes('<script>'), 'Markdown input stays in the editor schema, never raw HTML')
+    const diagnostic = await page.evaluate((value) => window.siteAgentEditorFixture.editorDiagnostic(value), markdownBody)
+    const codeTextIn = (document) => document?.content?.find(({ type }) => type === 'codeBlock')?.content
+      ?.map(({ text }) => text ?? '').join('') ?? null
+    assert.equal(codeTextIn(diagnostic?.parsed), codeBlockText, 'token parsing preserves code text before setContent')
+    assert.equal(codeTextIn(diagnostic?.current), codeBlockText, 'editor state preserves code text after setContent')
     const editorCodeText = await page.locator('.kb-editor pre > code').first().textContent()
     assert.equal(editorCodeText, codeBlockText, 'live Tiptap code node keeps exact Markdown token text')
     const savedCodeText = await page.evaluate((html) => new DOMParser()
