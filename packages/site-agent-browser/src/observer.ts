@@ -350,7 +350,8 @@ export class SiteObserver {
         const ref = `r${this.revision}-${++this.nextRef}`
         const operations = operationsOf(element, this.document)
         const blurFocus = operations.includes('blur') ? this.document.activeElement : null
-        this.refs.set(ref, { element, markup: element.outerHTML, formState: formStateOf(element), blurFocus, root, contextRevision,
+        this.refs.set(ref, { element, markup: element.outerHTML, formState: formStateOf(element),
+          blurFocus, root, contextRevision,
           interactionRevision: this.interactionRevision, leaseGeneration })
         const name = this.redact(siteAgentControlName(element).replace(/\s+/g, ' ').trim()).slice(0, 160)
         const options = element instanceof HTMLSelectElement
