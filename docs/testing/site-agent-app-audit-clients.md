@@ -46,7 +46,21 @@ worktree.
 
 This focused journey does not establish compose or saved-reply-picker
 coverage, connected mailbox navigation, account/channel dialogs, or contact
-forms/newsletter routes. Those still require the root-owned browser slot and
-their own real fixture journeys. No browser, server, build, or UI suite was run
-in this turn because the assigned host is overloaded; the updated journey is
-prepared for the root agent to execute and is not recorded as passed.
+forms/newsletter routes. The real Comms fixture journey now also checks
+advertised refs against visible controls on inbox/conversation views, saved
+reply list/create/import dialogs, the reply composer, the saved-reply picker,
+and its review dialog. It uses fresh WebMCP refs for safe fixture-only actions
+and never sends a customer reply. Run it with
+`pnpm --filter @nessie/admin test:e2e:comms`; set `COMMS_SHOTS_DIR` to an
+external evidence directory. The connected-mail fixture journey similarly
+checks account list, provider picker, thread list, and reply compose, with
+fresh refs for opening the provider picker and filling synthetic draft fields;
+it does not use the inspected Send button. Run it with
+`pnpm --filter @nessie/admin test:e2e:connected-mail` and set its screenshot
+directory outside the worktree.
+
+These changes have not been browser-run in this turn because the assigned host
+is overloaded. They are prepared for the root agent to execute and are not
+recorded as passed. The accessible-control assertion is expected to fail when
+a visible enabled control lacks a current advertised ref or one of its
+supported operations.
