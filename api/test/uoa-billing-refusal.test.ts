@@ -31,6 +31,14 @@ test('anything else stays a generic rejection, and session and permission keep t
     'UOA_BILLING_REAUTH_REQUIRED')
 })
 
+test('UOA telephone challenge rate limits retain HTTP 429 without relaying untrusted details', async () => {
+  const error = await uoaBillingRefusal(respond(429, { code: 'INTERNAL_RATE_BUCKET' }),
+    '/apps/v1/nessie/phone-profile/start')
+  assert.equal(error.statusCode, 429)
+  assert.equal(error.code, 'UOA_BILLING_UPSTREAM_REJECTED')
+  assert.doesNotMatch(error.message, /INTERNAL_RATE_BUCKET/)
+})
+
 test('a prepaid refusal must be exactly UOA\'s own', async () => {
   const exact = { code: 'BILLING_SMS_INSUFFICIENT_CREDITS', reason: 'insufficient_prepaid_credits', can_dispatch: false }
   assert.equal((await uoaBillingRefusal(respond(402, exact), BILLING_SMS_PATHS.reserve)).code,

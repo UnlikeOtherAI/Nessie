@@ -351,9 +351,14 @@ when one changes, the same turn updates it, not this section.
   than the work surface's.
   Read [`docs/standards/design-system.md`](docs/standards/design-system.md)
   before writing code here.
-- **Calling the Personal Assistant (Gemini Live voice).** The API is a
-  credential broker, not a media path: the client opens the constrained
-  Gemini Live socket itself and audio flows device↔Google.
+- **Agent voice and telephone call foundations.** Browser voice uses the API
+  as a credential broker; telephone media needs a separately admitted server
+  bridge. The focused `test:product-awareness` gate covers Twilio wire and
+  call-status ordering alongside agent voice settings; `test:voice-provider`
+  covers regional Twilio Call operations and team-visible telephone data;
+  `test:telephone` covers signed webhooks and UOA service assertions;
+  `test:voice-intent` covers the
+  prepaid outbound intent against an exclusive migrated database.
   Read [`docs/standards/voice-calling.md`](docs/standards/voice-calling.md)
   before writing code here.
 - Personal Kelpie account connectivity, outbound gateway authentication, canonical

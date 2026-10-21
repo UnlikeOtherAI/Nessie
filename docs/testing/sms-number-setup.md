@@ -70,11 +70,12 @@ API reads and bounded pagination. Provider account, destination and timestamp
 are checked before using the same historical allocation attribution, receipt
 deduplication and queue as signed webhooks. An incomplete read never advances
 the cursor. MMS metadata is recovered through the fixed provider media resource.
-Recovered history appears once in its original Clients inbox and never wakes an
-agent to answer stale texts; live verified webhooks retain the normal wake path.
+Recovered history has no UOA sender admission. Its receipts are deduplicated and
+retained for reconciliation, but processing withholds the content from Clients
+and never wakes an agent. Live verified webhooks retain the normal wake path.
 
 After receipt processing commits, the worker publishes a content-free,
-idempotent `comms.updated` event scoped to the allocation's team. Clients uses
+idempotent `comms.updated` event for an admitted message, scoped to the allocation's team. Clients uses
 the tab's existing authenticated activity socket to invalidate inbox, reader and
 count queries immediately. A publication failure retries the receipt job without
 reimporting the message. Reconnection refreshes the same queries; ordinary

@@ -11,11 +11,19 @@ import { SmsQuery, SmsStatus } from './SmsPage'
 import { TeamNumberPrepaid } from './TeamNumberPrepaid'
 import { NumberDestination } from './NumberDestination'
 import { SmsAvailability } from './SmsAvailability'
+import { NumberScopePill } from './NumberScopePill'
+import { NumberOwner } from './NumberOwner'
 
 const TeamNumberList = ({ teamId }: { teamId: string }) => {
   const { t } = useTranslation('sms')
   const directory = useSmsDirectory(teamId)
   const navigate = useOpenRoute()
+  const textResponder = (number: NonNullable<typeof directory.data>['numbers'][number]) => number.agentName
+    ?? (number.personalOwnerSubject
+      ? number.automaticReplies
+        ? t('voicePersonalAssistantNamed', { name: number.personalOwnerName ?? t('memberUnavailable') })
+        : t('numberChooseTextResponder')
+      : t('clientsInbox'))
   return <SmsQuery query={directory}>{() => <>
     <p className="text-sm text-[color:var(--tx2)]">{t('teamAssignmentExplanation')}</p>
     <DataTable label={t('phoneNumbers')} layout="fixed" expandable={false} rows={directory.data?.numbers ?? []}
@@ -23,10 +31,11 @@ const TeamNumberList = ({ teamId }: { teamId: string }) => {
       rowActionLabel={(row) => row.name}
       onRowClick={(row) => void navigate('/admin/teams/' + teamId + '/phone-numbers/' + row.id)} columns={[
         { key: 'name', header: t('number'), render: (row) => <div><span>{row.name}</span>
+          <div className="mt-1"><NumberScopePill number={row} /></div>
           {row.name !== row.number && <p className="text-xs text-[color:var(--tx2)]">{row.number}</p>}
-          <div className="grid gap-2 sm:hidden"><p>{row.agentName ?? t('clientsInbox')}</p>
+          <div className="grid gap-2 sm:hidden"><p>{textResponder(row)}</p>
             <SmsStatus status={row.status} /></div></div> },
-        { key: 'agent', header: t('destination'), secondary: true, render: (row) => row.agentName ?? t('clientsInbox') },
+        { key: 'agent', header: t('destination'), secondary: true, render: textResponder },
         { key: 'status', header: t('statusLabel'), secondary: true, render: (row) => <SmsStatus status={row.status} /> },
       ]} />
   </>}</SmsQuery>
@@ -47,12 +56,14 @@ export const SelectedTeamNumber = ({ teamId, numberId }: { teamId: string; numbe
   const number = directory.data?.numbers.find((row) => row.id === numberId)
   return <SmsQuery query={directory} empty={!number}>{() => number && <>
     <Section title={number.name} description={number.description}>
+      <NumberScopePill number={number} />
       {number.name !== number.number && <p>{number.number}</p>}
       <p>{smsCountryName(number.country, i18n.resolvedLanguage)}</p>
       <p>{t('legalBusiness')}: {number.businessName}</p>
       <p>{t('team')}: {number.teamName}</p><div><SmsStatus status={number.status} /></div>
       {number.status === 'setup' && <p>{t('teamSetupNeeded')}</p>}
     </Section>
+    {number.canManage && <NumberOwner number={number} />}
     <NumberDestination key={number.id} number={number} />
     {number.canManage && number.teamId && <TeamNumberPrepaid key={number.id + '-prepaid'} number={number} />}
   </>}</SmsQuery>

@@ -9,7 +9,7 @@ const Message = z.object({
   status: z.string(), error_code: z.number().int().nullable(),
 })
 export const smsSendText = async (context: SmsProviderContext, input: {
-  from: string; to: string; text: string; statusCallback: string; serviceSid: string
+  from: string; to: string; text: string; statusCallback?: string; serviceSid: string
 }) => {
   assertSmsRegionNumber(context, input.from)
   assertSmsRegionNumber(context, input.to)
@@ -18,7 +18,7 @@ export const smsSendText = async (context: SmsProviderContext, input: {
     method: 'POST', fields: {
       From: SmsE164.parse(input.from), To: SmsE164.parse(input.to), Body: input.text,
       MessagingServiceSid: smsSid('MG').parse(input.serviceSid),
-      StatusCallback: z.string().url().parse(input.statusCallback),
+      ...(input.statusCallback ? { StatusCallback: z.string().url().parse(input.statusCallback) } : {}),
     },
   }))
   if (result.account_sid !== context.config.accountSid || result.from !== input.from || result.to !== input.to) {
