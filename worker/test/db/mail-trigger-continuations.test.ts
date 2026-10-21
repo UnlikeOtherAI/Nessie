@@ -67,7 +67,7 @@ for (const scope of ['private', 'team'] as const) for (const resume of ['approva
     } else {
       continuedId = await startAutoContinuation(prisma, {
         checkpointId: checkpoint.id, attempt: 1,
-        source: { actorContext, agentId: agent.id, messageId: message.id, threadId: thread.id },
+        source: { actorContext, agentId: agent.id, messageId: message.id, runId: source.id, threadId: thread.id },
         stoppedRun: { id: source.id, agentId: agent.id, channelId: channel.id,
           organizationId: organization.id, threadId: thread.id, principalUserId: source.principalUserId,
           replyPlacement: null },
