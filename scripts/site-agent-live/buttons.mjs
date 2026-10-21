@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url'
 import { startGrantIntake } from './intake.mjs'
 import { liveResponseReceipt } from './requests.mjs'
 import { classifyButtonCensusRequest, collectVisibleActionInventory, compareAdvertisedActions,
-  isButtonCensusRouteAllowed, readRouteTemplates, routeTemplateForPath } from './button-census.mjs'
+  isButtonCensusRouteAllowed, readRouteTemplates, routeSkipReason, routeTemplateForPath } from './button-census.mjs'
 
 const root = fileURLToPath(new URL('../../', import.meta.url))
 const origin = process.env.SITE_AGENT_LIVE_ADMIN_ORIGIN || 'https://app.nessie.works'
@@ -87,15 +87,36 @@ const waitForNativeTools = async () => {
   fail('NATIVE_PAGE_TOOL_MISSING')
 }
 
+const inventorySignature = (inventory) => JSON.stringify({ controls: inventory.controls,
+  unnamed: inventory.unnamed, disabled: inventory.disabled, scrollables: inventory.scrollables.map(({ top, max }) => [top, max]),
+  rootRole: inventory.rootRole })
+
 const checkViewport = async (template) => {
-  const inventory = await collectVisibleActionInventory(page)
+  let inventory, snapshot, check, stable = false, attempts = 0
+  while (attempts < 2) {
+    attempts++
+    const before = await collectVisibleActionInventory(page)
+    const observed = await nativeCall('page_inspect')
+    const after = await collectVisibleActionInventory(page)
+    const firstCheck = compareAdvertisedActions(observed, before)
+    const secondCheck = compareAdvertisedActions(observed, after)
+    if (inventorySignature(before) === inventorySignature(after)
+      && firstCheck.status === secondCheck.status && firstCheck.code === secondCheck.code) {
+      inventory = after; snapshot = observed; check = secondCheck; stable = true; break
+    }
+    if (attempts < 2) await page.waitForTimeout(150)
+  }
+  if (!stable) {
+    inventory = await collectVisibleActionInventory(page)
+    snapshot = { status: 'failed' }
+    check = { status: 'partial', code: 'UNSTABLE_PAGE_OBSERVATION', expected: inventory.controls.length, matched: 0 }
+  }
   for (const href of inventory.links) discoveredHrefs.add(href)
-  const snapshot = await nativeCall('page_inspect')
-  const check = compareAdvertisedActions(snapshot, inventory)
   const routeKey = new URL(page.url()).pathname
   const receipt = routeReceipts.get(routeKey)
     ?? { template, scans: 0, expectedActions: 0, matchedActions: 0, menusOpened: 0, status: 'passed' }
   receipt.scans++
+  receipt.stableRechecks = (receipt.stableRechecks || 0) + attempts - 1
   receipt.expectedActions += check.expected
   receipt.matchedActions += check.matched
   if (check.status !== 'passed') {
@@ -179,6 +200,8 @@ try {
   }
   const sourceSha = execFileSync('git', ['rev-parse', 'HEAD'], { cwd: root, encoding: 'utf8' }).trim()
   const templates = readRouteTemplates(await readFile(resolve(root, 'packages/schemas/src/site-agent-routes.ts'), 'utf8'))
+  const excludedTemplates = templates.filter((template) => routeSkipReason(template))
+    .map((routeTemplate) => ({ routeTemplate, reason: routeSkipReason(routeTemplate) }))
   const allowedTemplates = templates.filter(isButtonCensusRouteAllowed)
   await mkdir(evidencePath, { recursive: true, mode: 0o700 })
   evidenceReady = true
@@ -249,13 +272,15 @@ try {
       await verifyTeam()
       await waitForNativeTools()
       const currentTemplate = routeTemplateForPath(new URL(page.url()).pathname, templates)
-      if (currentTemplate !== template) {
+      if (!isButtonCensusRouteAllowed(currentTemplate)) {
         state.failures.push({ routeTemplate: template, code: 'ROUTE_TEMPLATE_MISMATCH' })
         continue
       }
-      await checkViewport(template)
-      await inspectMenus(template)
-      await scrollPage(template)
+      // `/admin` and `/settings` are declared entry routes that can redirect to their list/detail home.
+      const renderedTemplate = currentTemplate
+      await checkViewport(renderedTemplate)
+      await inspectMenus(renderedTemplate)
+      await scrollPage(renderedTemplate)
       for (const href of discoveredHrefs) {
         try {
           const url = new URL(href)
@@ -272,12 +297,20 @@ try {
   }
   state.routeLimitReached = routeLimitReached
   const routes = [...routeReceipts.values()]
+  const visitedTemplates = new Set(routes.map(({ template }) => template))
+  const unvisitedTemplates = allowedTemplates.filter((template) => !visitedTemplates.has(template))
+  for (const template of unvisitedTemplates) state.failures.push({ routeTemplate: template, code: 'DECLARED_ROUTE_UNVISITED' })
   const passed = routes.length > 0 && routes.every(({ status }) => status === 'passed')
     && state.failures.length === 0 && !state.routeLimitReached && state.blockedWrites === 0
+    && state.browserErrors === 0 && !(state.routeErrors > 0) && !(state.receiptErrors > 0)
   state.sourceSha = sourceSha
   state.browserVersion = browser.version()
   state.nativeWebMcp = true
   state.routeTemplatesDeclared = allowedTemplates.length
+  state.routeTemplatesExcluded = excludedTemplates.length
+  state.excludedTemplates = excludedTemplates
+  state.routeTemplatesUnvisited = unvisitedTemplates.length
+  state.unvisitedTemplates = unvisitedTemplates
   state.routesVisited = routes.length
   state.actionViewsChecked = routes.reduce((total, item) => total + item.scans, 0)
   await report(passed ? 'complete' : 'partial', { routeCount: routes.length })

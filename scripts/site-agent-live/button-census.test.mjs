@@ -1,27 +1,45 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { classifyButtonCensusRequest, compareAdvertisedActions, isButtonCensusRouteAllowed,
-  readRouteTemplates, routeTemplateForPath } from './button-census.mjs'
+import { ACTION_ROLES, classifyButtonCensusRequest, compareAdvertisedActions, isActionElement,
+  isButtonCensusRouteAllowed, readRouteTemplates, routeSkipReason, routeTemplateForPath } from './button-census.mjs'
 
 const templates = ['/admin', '/admin/teams/:teamId', '/knowledge-base/spaces/:spaceId/items/*', '/channels/:channelId']
 
-test('route census parses the declared route block and resolves static, parameter and wildcard paths', () => {
+test('route census parses templates and resolves the most specific matching route', () => {
   const source = `export const SITE_AGENT_ROUTE_TEMPLATES = [\n  "/admin",\n  "/admin/teams/:teamId",\n  "/knowledge-base/spaces/:spaceId/items/*",\n] as const`
   assert.deepEqual(readRouteTemplates(source), templates.slice(0, 3))
   assert.equal(routeTemplateForPath('/admin/teams/team-private-value', templates), '/admin/teams/:teamId')
   assert.equal(routeTemplateForPath('/knowledge-base/spaces/space-private-value/items/folder/page', templates),
     '/knowledge-base/spaces/:spaceId/items/*')
+  assert.equal(routeTemplateForPath('/channels/new', ['/channels/:channelId', '/channels/new']), '/channels/new')
+  assert.equal(routeTemplateForPath('/channels/a/threads/b', ['/channels/:channelId', '/channels/:channelId/threads/:threadId']),
+    '/channels/:channelId/threads/:threadId')
   assert.equal(routeTemplateForPath('/not-approved', templates), null)
   assert.throws(() => readRouteTemplates(source.replace('SITE_AGENT_ROUTE_TEMPLATES', 'OTHER')),
     (error) => error.code === 'ROUTE_TEMPLATES_UNAVAILABLE')
 })
 
-test('the route allowlist skips root, call and conversation surfaces', () => {
-  for (const route of ['/', '/channels', '/channels/:channelId', '/comms/inbox', '/mail/:source/:accountId',
-    '/threads', '/unread-messages', '/feedback']) assert.equal(isButtonCensusRouteAllowed(route), false, route)
-  for (const route of ['/admin', '/admin/teams/:teamId', '/settings/profile', '/knowledge-base']) {
+test('ordinary read-only routes remain in scope and only sensitive flows are explicitly excluded', () => {
+  for (const route of ['/', '/admin/security', '/admin/security/programs/:credentialId', '/settings/security',
+    '/admin/advanced/debug', '/admin/personal/google/:accountId', '/comms/accounts/connect', '/mail/:source/:accountId/compose']) {
+    assert.equal(isButtonCensusRouteAllowed(route), false, route)
+    assert.ok(routeSkipReason(route))
+  }
+  for (const route of ['/admin', '/admin/teams/:teamId', '/settings/profile', '/knowledge-base', '/channels',
+    '/channels/:channelId', '/comms/inbox', '/mail/:source/:accountId', '/threads', '/unread-messages', '/feedback',
+    '/admin/security/audit/:entryId']) {
     assert.equal(isButtonCensusRouteAllowed(route), true, route)
   }
+})
+
+test('button census includes native buttons with changed roles and custom actionable roles', () => {
+  for (const role of ['checkbox', 'radio', 'switch']) {
+    assert.ok(ACTION_ROLES.has(role))
+    assert.equal(isActionElement('button', role), true)
+  }
+  for (const role of ['button', 'link', 'tab', 'menuitem']) assert.equal(isActionElement('div', role), true)
+  assert.equal(isActionElement('a', 'generic', true), true)
+  assert.equal(isActionElement('div', 'generic'), false)
 })
 
 test('the live request guard allows reads and narrow session/page owners while blocking business writes', () => {
