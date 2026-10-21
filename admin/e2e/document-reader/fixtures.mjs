@@ -144,6 +144,9 @@ export const installDocumentFixtures = async (context, { includeArchive = false 
     if (path === '/api/knowledge-base/storage-usage') return json({ usedBytes: '1000', limitBytes: null })
     const found = [...listedPages, otherPage, agentPage].find((entry) => path === `/api/knowledge-base/pages/${entry.id}`)
     if (found) return json(found)
+    if (path.endsWith('/document-triggers')) return json({
+      projectId, viewerCanCreateTriggers: false, reviews: [],
+    })
     if (path.startsWith('/api/knowledge-base/') && /annotations|attachments|backlinks|triggers/.test(path)) return json([])
     if (path === '/api/projects') return json([{ id: projectId, name: 'Hotel operations',
       organizationId: ids.organization, avatarEmoji: null, avatarAttachmentId: null,
