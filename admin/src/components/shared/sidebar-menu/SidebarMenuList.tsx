@@ -1,4 +1,4 @@
-import { useRef, type ReactNode } from 'react'
+import { useMemo, useState, type ReactNode } from 'react'
 
 import { Icon } from '../../primitives/icons'
 import { listShape, type SidebarMenuListShape, useSidebarMenu } from './context'
@@ -54,7 +54,10 @@ type ChildrenViewProps = {
  * them.
  */
 export const SidebarMenuChildrenView = ({ id, level, sectioned, state }: ChildrenViewProps) => {
-  const root = useRef<HTMLDivElement | null>(null)
+  // The reorder child's layout effect runs before this enclosing div's ref is
+  // attached. Publish the committed node so its registration runs with a root.
+  const [element, setElement] = useState<HTMLDivElement | null>(null)
+  const root = useMemo(() => ({ current: element }), [element])
   const { menuLabel } = useSidebarMenu()
   if (state.status === 'loading') {
     const items = state.items ?? []
@@ -98,7 +101,7 @@ export const SidebarMenuChildrenView = ({ id, level, sectioned, state }: Childre
       data-level={level}
       data-slot={shape.slot ? 'true' : undefined}
       id={id}
-      ref={root}
+      ref={setElement}
     >
       {reorder ? (
         <SidebarMenuReorder
