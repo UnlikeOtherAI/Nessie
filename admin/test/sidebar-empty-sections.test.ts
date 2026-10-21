@@ -61,6 +61,7 @@ const renderChannelsMenu = (shown: Partial<ChannelsMenuInput>): string =>
               attentionCountByProjectId: new Map(),
               collapsedProjectIds: new Set(),
               getPresence: () => null,
+              openFromMenu: nothing,
               onNavigateAgent: nothing,
               onNavigateChannel: nothing,
               onNavigateDm: nothing,

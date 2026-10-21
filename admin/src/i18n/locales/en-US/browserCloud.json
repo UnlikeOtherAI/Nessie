@@ -6,9 +6,6 @@
     "close": "Close",
     "done": "Done",
     "cancel": "Cancel",
-    "save": "Save",
-    "saving": "Saving…",
-    "clear": "Clear",
     "notAvailable": "Not available",
     "unknown": "Unknown",
     "agent": "Agent"
@@ -117,10 +114,9 @@
     "label": "Home page",
     "help": "Where a browser opened with this account lands before an agent navigates anywhere. Leave it empty to follow the grayed-out address instead — the level above, or Nessie’s default when nobody has chosen one.",
     "placeholderUrl": "https://example.com",
-    "cleared": "Home page cleared.",
-    "saved": "Home page saved.",
     "invalidAddress": "Enter a public http:// or https:// address, with no username or password in it.",
-    "saveFailed": "Could not save that."
+    "saveFailed": "That address couldn’t be saved.",
+    "clear": "Clear the home page"
   },
   "navigation": {
     "back": "Back",

@@ -1,5 +1,6 @@
+import { useOpenRoute } from '../navigation/useOpenRoute'
 import { useMemo, useState, type ReactNode } from 'react'
-import { useNavigate, useSearchParams } from 'react-router-dom'
+import { useSearchParams } from 'react-router-dom'
 
 import { HighlightedText } from '../components/features/search/HighlightedText'
 import { SearchModeToggle } from '../components/features/search/SearchModeToggle'
@@ -81,7 +82,7 @@ const SearchSectionContent = ({ children, title }: { children: ReactNode; title:
 
 export const SearchPage = () => {
   const { t } = useTranslation('search')
-  const navigate = useNavigate()
+  const navigate = useOpenRoute()
   const [searchParams, setSearchParams] = useSearchParams()
   // `?mode=` is state of this Search surface. A legacy `text` value becomes
   // full-text search; a missing value uses the stored choice.

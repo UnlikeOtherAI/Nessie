@@ -7,9 +7,9 @@ import {
 } from '@modelcontextprotocol/sdk/types.js'
 import { Backoff, sleep } from './backoff.js'
 import { DiscoveryCache, normaliseTools } from './discovery.js'
+import { boundedResourceTemplates, collectionPage, completeMcpMetadata } from './listings.js'
 import {
   McpNotConnectedError,
-  McpProtocolError,
   McpTimeoutError,
   McpTransportError,
   classifyError,
@@ -26,6 +26,7 @@ import { createSseTransport } from './transport/sse.js'
 import { createStdioTransport } from './transport/stdio.js'
 import type {
   McpConnectionId,
+  McpContentDiscovery,
   McpConnectionSpec,
   McpConnectionState,
   McpHealth,
@@ -181,27 +182,35 @@ export class McpConnection {
    * Uncached on purpose: these are read once per capability discovery, so a
    * cache would only ever serve a stale count.
    */
-  async listResources(
-    opts: { timeoutMs?: number; abort?: AbortSignal } = {},
-  ): Promise<unknown[]> {
-    return this.listCollection(
+  async listResources(opts: CallOptions = {}): Promise<unknown[]> {
+    return collectionPage(await this.sendRequest(
       'resources/list',
       (client, signal, timeout) => client.listResources(undefined, { signal, timeout }),
-      (page) => page.resources,
-      opts,
-    )
+      { ...opts, timeoutMs: opts.timeoutMs ?? DEFAULT_LIST_TIMEOUT_MS },
+    ), 'resources', 'resources/list')
   }
 
   /** `prompts/list`, one page. See `listResources`. */
-  async listPrompts(
-    opts: { timeoutMs?: number; abort?: AbortSignal } = {},
-  ): Promise<unknown[]> {
-    return this.listCollection(
+  async listPrompts(opts: CallOptions = {}): Promise<unknown[]> {
+    return collectionPage(await this.sendRequest(
       'prompts/list',
       (client, signal, timeout) => client.listPrompts(undefined, { signal, timeout }),
-      (page) => page.prompts,
-      opts,
-    )
+      { ...opts, timeoutMs: opts.timeoutMs ?? DEFAULT_LIST_TIMEOUT_MS },
+    ), 'prompts', 'prompts/list')
+  }
+
+  /** All resource-template metadata pages, never resource contents. */
+  async listResourceTemplates(opts: CallOptions = {}): Promise<unknown[]> {
+    if (opts.abort?.aborted) throw classifyError(opts.abort.reason ?? new Error('aborted'))
+    return boundedResourceTemplates(this.requireClient(), (operation, send, timeout) =>
+      this.withTimeoutAndAbort((signal) => send(signal, timeout), timeout, opts.abort, operation), opts)
+  }
+
+  /** Explicit bounded whole-list metadata discovery, for exact content review only. */
+  async discoverCompleteMetadata(opts: CallOptions = {}): Promise<McpContentDiscovery> {
+    if (opts.abort?.aborted) throw classifyError(opts.abort.reason ?? new Error('aborted'))
+    return completeMcpMetadata(this.requireClient(), (operation, send, timeout) =>
+      this.withTimeoutAndAbort((signal) => send(signal, timeout), timeout, opts.abort, operation), opts)
   }
 
   refresh(): void {
@@ -437,48 +446,6 @@ export class McpConnection {
         return _exhaustive
       }
     }
-  }
-
-  /**
-   * The shared body of `resources/list` and `prompts/list`: the same timeout,
-   * abort and error classification `listTools` gets, so a caller branching on
-   * `McpError.kind` reads all three listings the same way.
-   */
-  private async listCollection(
-    operation: string,
-    send: (
-      client: Client,
-      signal: AbortSignal,
-      timeoutMs: number,
-    ) => Promise<Record<string, unknown>>,
-    pick: (page: Record<string, unknown>) => unknown,
-    opts: { timeoutMs?: number; abort?: AbortSignal },
-  ): Promise<unknown[]> {
-    const client = this.requireClient()
-    const timeoutMs = opts.timeoutMs ?? DEFAULT_LIST_TIMEOUT_MS
-    const abort = opts.abort
-
-    if (abort?.aborted) throw classifyError(abort.reason ?? new Error('aborted'))
-
-    let entries: unknown
-    try {
-      entries = pick(
-        await this.withTimeoutAndAbort(
-          (signal) => send(client, signal, timeoutMs),
-          timeoutMs,
-          abort,
-          operation,
-        ),
-      )
-    } catch (err) {
-      throw classifyError(err)
-    }
-    // A malformed page is not an empty one: answering `[]` here would turn "the
-    // server did not answer the question" into a confident zero.
-    if (!Array.isArray(entries)) {
-      throw new McpProtocolError(`${operation} response was not an array`)
-    }
-    return entries
   }
 
   /**

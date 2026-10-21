@@ -1,3 +1,4 @@
+import { isProjectPublishedBodySharingHome } from '@nessie/schemas'
 import { lazy, Suspense, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useUploadFileVersion } from '../../../facades/knowledge/file-hooks'
@@ -55,6 +56,7 @@ export const KnowledgeDocumentPane = ({
     openPagePath,
     publishPage,
     publishPending,
+    selectedSpace,
   } = useKnowledge()
   const [versionDialogOpen, setVersionDialogOpen] = useState(false)
   const [versionProgress, setVersionProgress] = useState<UploadProgress | null>(null)
@@ -62,6 +64,7 @@ export const KnowledgeDocumentPane = ({
 
   const convertToSpreadsheet = useConvertToSpreadsheet(selectedSpaceId)
   const fileVersionUpload = useUploadFileVersion(page.id, selectedSpaceId)
+  const reviewedVersion = (fullPage ?? page).latestVersion
 
   return (
     <div className="relative h-full w-full">
@@ -87,18 +90,17 @@ export const KnowledgeDocumentPane = ({
               onSuccess: (result) => openPagePath([result.page.id]),
             })}
           onOpenHistory={() => openHistory(page.id)}
-          onSaveMarkdown={async (markdown, baseVersionId) => {
-            await fileVersionUpload.mutateAsync({
-              baseVersionId,
-              file: new File([markdown], page.title, { type: 'text/markdown' }),
-            })
-          }}
           onSaveHtml={async (html, baseVersionId) => {
             await fileVersionUpload.mutateAsync({
               baseVersionId,
               file: new File([html], page.title, { type: 'text/html' }),
             })
           }}
+          onSaveMarkdown={(markdown, baseVersionId, version) => fileVersionUpload.mutateAsync({
+            baseVersionId,
+            file: new File([markdown], page.title, { type: 'text/markdown' }),
+            version,
+          })}
           onUploadVersion={() => setVersionDialogOpen(true)}
           page={page}
         />
@@ -117,9 +119,11 @@ export const KnowledgeDocumentPane = ({
             const index = breadcrumbPages.findIndex((breadcrumb) => breadcrumb.id === pageId)
             if (index >= 0) openPagePath(breadcrumbPages.slice(0, index + 1).map((item) => item.id))
           }}
-          onPublish={() => publishPage(page.id)}
+          onPublish={() => { if (reviewedVersion) publishPage(page.id, reviewedVersion.id) }}
           page={fullPage ?? page}
-          publishPending={publishPending}
+          projectBodySharingAvailable={isProjectPublishedBodySharingHome(fullPage ?? page, selectedSpace)}
+          publishPending={publishPending || bodyQuery.isLoading || bodyQuery.isError
+            || typeof reviewedVersion?.body !== 'string'}
           spaceName={spaceName}
         />
       )}

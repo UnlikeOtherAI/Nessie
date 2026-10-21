@@ -1,9 +1,11 @@
+import { useOpenRoute } from '../../../navigation/useOpenRoute'
+import { usePageSizePreference } from '../../../facades/pagination/usePageSizePreference'
 import { usePersonalSettingsPath } from '../../../navigation/usePersonalSettingsPath'
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { faPlus } from '@fortawesome/free-solid-svg-icons'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
-import { useNavigate } from 'react-router-dom'
+
 
 import { FormError } from '../../shared/FormActions'
 import { formErrorMessage } from '../../../facades/forms/form-errors'
@@ -14,9 +16,12 @@ import { PaginationFooter } from '../../shared/PaginationFooter'
 import { createListPageStore } from '../../shared/list-page-state'
 import {
   useAgentAccessCredentials,
+  useAgentAuthorizationInProgress,
   useRevokeAgentAccessCredential,
 } from '../../../facades/agent-access/hooks'
 import type { IntentValue } from '../../../navigation/intent'
+import { AuthorizeProgramDialog } from './AuthorizeProgramDialog'
+import { ConnectAiApps } from './ConnectAiApps'
 import { PairAgentDialog } from './PairAgentDialog'
 import { PairedAgentsTable } from './PairedAgentsTable'
 
@@ -37,12 +42,20 @@ const pairedAgentsListStore = createListPageStore()
  * The list leads and pairing is the dialog behind its one action: most arrivals
  * never type anything, because the program prints a link that carries the code.
  */
-export const ProgramsSignedInAsYou = ({ host, actions, linked, onLinkedOffered }: {
-  host: SettingsTabHostProps; actions?: PageHeaderAction[]; linked: IntentValue
+export const ProgramsSignedInAsYou = ({
+  actions, authorize, host, linked, onAuthorizeOffered, onLinkedOffered,
+}: {
+  actions?: PageHeaderAction[]
+  /** `?authorize=`, a program signing in through OAuth (ChatGPT, Claude). */
+  authorize: IntentValue
+  host: SettingsTabHostProps
+  /** `?code=`, an agent's device-code verification link. */
+  linked: IntentValue
+  onAuthorizeOffered: (serial: number) => void
   onLinkedOffered: (serial: number) => void
 }) => {
   const { t } = useTranslation('settingsConnections')
-  const navigate = useNavigate()
+  const navigate = useOpenRoute()
   const settingsPath = usePersonalSettingsPath()
   const credentials = useAgentAccessCredentials()
   const revoke = useRevokeAgentAccessCredential()
@@ -62,10 +75,32 @@ export const ProgramsSignedInAsYou = ({ host, actions, linked, onLinkedOffered }
     onLinkedOffered(linked.serial)
   }, [linked.serial, linked.value, onLinkedOffered])
 
+  // `?authorize=` is the same kind of arrival from a program that can open a
+  // browser: it opens that program's sign-in decision, offered once.
+  const [authorizeRequest, setAuthorizeRequest] = useState<string | null>(null)
+  useEffect(() => {
+    if (!authorize.value) return
+    setAuthorizeRequest(authorize.value)
+    onAuthorizeOffered(authorize.serial)
+  }, [authorize.serial, authorize.value, onAuthorizeOffered])
+
+  // An approval adding further teams switches into each, which remounts the
+  // admin; the server's record of it is what reopens the screen, once.
+  const inProgress = useAgentAuthorizationInProgress(true)
+  const resumed = useRef(false)
+  useEffect(() => {
+    // Only this mount's own answer: a cached one from the team just left can
+    // name an approval that has since finished.
+    const requestId = inProgress.isFetchedAfterMount ? inProgress.data?.requestId : null
+    if (!requestId || resumed.current || authorize.value) return
+    resumed.current = true
+    setAuthorizeRequest(requestId)
+  }, [authorize.value, inProgress.data?.requestId, inProgress.isFetchedAfterMount])
+
   const rows = credentials.data?.credentials ?? []
 
   const [initialState] = useState(pairedAgentsListStore.load)
-  const [pageSize, setPageSize] = useState(initialState.pageSize)
+  const [pageSize, setPageSize] = usePageSizePreference('personal-programs')
   const [requestedPage, setRequestedPage] = useState(initialState.page)
 
   const totalPages = Math.max(1, Math.ceil(rows.length / pageSize))
@@ -75,8 +110,8 @@ export const ProgramsSignedInAsYou = ({ host, actions, linked, onLinkedOffered }
   const rangeEnd = Math.min((page + 1) * pageSize, rows.length)
 
   useEffect(() => {
-    pairedAgentsListStore.save({ page, pageSize })
-  }, [page, pageSize])
+    pairedAgentsListStore.save({ page })
+  }, [page])
 
   return (
     <SettingsPanel
@@ -130,6 +165,13 @@ export const ProgramsSignedInAsYou = ({ host, actions, linked, onLinkedOffered }
           showOwner={false}
         />
 
+        {authorizeRequest ? (
+          <AuthorizeProgramDialog
+            onClose={() => setAuthorizeRequest(null)}
+            requestId={authorizeRequest}
+          />
+        ) : null}
+
         <PairAgentDialog
           {...(offeredCode ? { initialCode: offeredCode } : {})}
           onClose={() => {
@@ -139,6 +181,8 @@ export const ProgramsSignedInAsYou = ({ host, actions, linked, onLinkedOffered }
           open={pairOpen}
         />
       </Section>
+
+      <ConnectAiApps />
     </SettingsPanel>
   )
 }

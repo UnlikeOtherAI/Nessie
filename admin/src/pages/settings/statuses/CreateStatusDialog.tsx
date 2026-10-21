@@ -1,7 +1,8 @@
+import { useOpenRoute } from '../../../navigation/useOpenRoute'
 import { usePersonalSettingsPath } from '../../../navigation/usePersonalSettingsPath'
 import { useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useNavigate } from 'react-router-dom'
+
 import { useCreateStatus } from '../../../facades/statuses/hooks'
 import { toFormErrors } from '../../../facades/forms/form-errors'
 import { Dialog } from '../../../components/shared/Dialog'
@@ -23,7 +24,7 @@ type CreateStatusDialogProps = {
  */
 export const CreateStatusDialog = ({ onClose, open }: CreateStatusDialogProps) => {
   const { t } = useTranslation('settings')
-  const navigate = useNavigate()
+  const navigate = useOpenRoute()
   const settingsPath = usePersonalSettingsPath()
   const createStatus = useCreateStatus()
   const [label, setLabel] = useState('')

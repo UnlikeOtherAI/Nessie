@@ -214,6 +214,21 @@ export class GmailClient {
     return body as GmailMessage
   }
 
+  async readMailAutomationPlacement(
+    accessToken: string, id: string,
+  ): Promise<import('@nessie/comms-connect').MailAutomationPlacement | null> {
+    const { status, body } = await requestJson(this.fetchImpl, 'users.messages.placement',
+      withQuery(`${GMAIL_API_BASE}/messages/${encodeURIComponent(id)}`, {
+        format: 'minimal', fields: 'id,labelIds',
+      }), { headers: bearer(accessToken), notFoundOk: true })
+    if (status === 404) return null
+    const message = body as { id?: string; labelIds?: string[] }
+    if (message.id !== id) return null
+    const folderIds = message.labelIds ?? []
+    const excludedFolderIds = folderIds.filter((label) => label === 'SPAM' || label === 'TRASH')
+    return { folderIds, automationExcluded: excludedFolderIds.length > 0, excludedFolderIds }
+  }
+
   /** List history since `startHistoryId`; a 404 (expired) returns `null`. */
   async listHistory(
     accessToken: string,

@@ -1,9 +1,10 @@
 import assert from 'node:assert/strict'
-import { randomUUID } from 'node:crypto'
 import test from 'node:test'
 
 import Fastify from 'fastify'
-import { PrismaClient } from '@prisma/client'
+import type { PrismaClient } from '@prisma/client'
+
+import { bindVoiceCredentialSeed, withVoiceCredentialSeed as withSeed } from './support/voice-credential-fixture.js'
 
 import { registerGlobalAuthHook } from '../src/lib/global-auth-hook.js'
 import {
@@ -44,94 +45,35 @@ test('the token is never recoverable from what is stored', () => {
   assert.ok(!digest.includes('secret'))
 })
 
-type Seeded = {
-  installationId: string
-  organizationId: string
-  projectId: string
-  sessionId: string
-  teamId: string
-  userId: string
-}
-
-const seed = async (prisma: PrismaClient): Promise<Seeded> => {
-  const organizationId = randomUUID()
-  const userId = randomUUID()
-  const sessionId = randomUUID()
-
-  await prisma.organization.create({
-    data: { id: organizationId, name: `voice-cred ${organizationId}` },
-  })
-  await prisma.user.create({
-    data: { displayName: 'Ondrej', email: `caller-${userId}@voice.test`, id: userId },
-  })
-  await prisma.organizationMember.create({ data: { organizationId, role: 'owner', userId } })
-  const project = await prisma.project.create({ data: { name: 'P', organizationId } })
-  const team = await prisma.team.create({ data: { name: 'T', projectId: project.id } })
-  const installation = await prisma.voiceInstallation.create({
-    data: { organizationId, platform: 'ios', userId },
-  })
-  // The sign-in the credential derives from. Without a live refresh row the
-  // session reads as logged out, which is exactly one of the cases below.
-  await prisma.refreshToken.create({
-    data: {
-      expiresAt: new Date(Date.now() + 86_400_000),
-      familyId: randomUUID(),
-      providerId: 'local',
-      providerType: 'password',
-      sessionId,
-      tokenHash: `hash-${sessionId}`,
-      userId,
-    },
-  })
-
-  return {
-    installationId: installation.id,
-    organizationId,
-    projectId: project.id,
-    sessionId,
-    teamId: team.id,
-    userId,
-  }
-}
-
-const cleanup = async (prisma: PrismaClient, seeded: Seeded): Promise<void> => {
-  await prisma.refreshToken.deleteMany({ where: { userId: seeded.userId } })
-  await prisma.voiceDeviceCredential.deleteMany({
-    where: { organizationId: seeded.organizationId },
-  })
-  await prisma.voiceInstallation.deleteMany({ where: { organizationId: seeded.organizationId } })
-  await prisma.organizationMember.deleteMany({ where: { organizationId: seeded.organizationId } })
-  await prisma.organization.delete({ where: { id: seeded.organizationId } }).catch(() => undefined)
-  await prisma.user.delete({ where: { id: seeded.userId } }).catch(() => undefined)
-}
-
-const withSeed = async (run: (prisma: PrismaClient, seeded: Seeded) => Promise<void>) => {
-  const prisma = new PrismaClient()
-  const seeded = await seed(prisma)
-  try {
-    await run(prisma, seeded)
-  } finally {
-    await cleanup(prisma, seeded)
-    await prisma.$disconnect()
-  }
-}
-
-dbTest('a native credential resolves live UOA identity and refuses a revoked link', async () => {
+dbTest('a native credential retains original UOA provenance and checks live access on every call', async () => {
   await withSeed(async (prisma, seeded) => {
-    await prisma.organization.update({ where: { id: seeded.organizationId },
-      data: { externalOrgId: 'uoa-voice-org' } })
-    await prisma.productAccountLink.create({ data: {
-      organizationId: seeded.organizationId, userId: seeded.userId,
-      productSlug: 'nessie', status: 'linked', uoaSub: 'subject-a',
-      uoaTokenVersion: 4, activeOrgId: 'uoa-voice-org', activeTeamId: 'uoa-team-a',
-    } })
-    const { token } = await mintVoiceDeviceCredential(prisma, { ...seeded, tokenVersion: 0 })
-    const first = await verifyVoiceDeviceCredential(prisma, token)
+    const uoaIdentity = await bindVoiceCredentialSeed(prisma, seeded)
+    const { token } = await mintVoiceDeviceCredential(prisma, { ...seeded, tokenVersion: 0, uoaIdentity })
+    let standing: 'allowed' | 'forbidden' | 'unavailable' = 'allowed'
+    const authorize = async (_org: string, identity: unknown) => {
+      assert.deepEqual(identity, uoaIdentity, 'account-link changes cannot rewrite the approving subject/team/epoch')
+      return standing === 'allowed'
+      ? { status: 'allowed' as const, role: 'member', externalTeamIds: ['uoa-team-a'] }
+      : { status: standing }
+    }
+    const first = await verifyVoiceDeviceCredential(prisma, token, authorize)
     assert.ok(first.ok)
-    assert.deepEqual(first.actorContext.actionContext.uoaIdentity, {
-      subject: 'subject-a', organizationId: 'uoa-voice-org',
-      teamId: 'uoa-team-a', tokenVersion: 4,
+    assert.deepEqual(first.actorContext.actionContext.uoaIdentity, uoaIdentity)
+    assert.deepEqual(first.actorContext.actor.roles, ['member'])
+    await prisma.productAccountLink.update({
+      where: { organizationId_userId_productSlug: {
+        organizationId: seeded.organizationId, userId: seeded.userId, productSlug: 'nessie',
+      } }, data: { activeTeamId: 'uoa-team-b', uoaTokenVersion: 5 },
     })
+    assert.equal((await verifyVoiceDeviceCredential(prisma, token, authorize)).ok, true)
+    standing = 'forbidden'
+    assert.equal((await verifyVoiceDeviceCredential(prisma, token, authorize)).ok, false)
+    standing = 'unavailable'
+    const outage = await verifyVoiceDeviceCredential(prisma, token, authorize)
+    assert.equal(outage.ok, false)
+    if (!outage.ok) assert.equal(outage.code, 'UOA_AUTHORIZATION_UNAVAILABLE')
+    standing = 'allowed'
+    assert.equal((await verifyVoiceDeviceCredential(prisma, token, authorize)).ok, true)
     await prisma.productAccountLink.update({
       where: { organizationId_userId_productSlug: {
         organizationId: seeded.organizationId, userId: seeded.userId, productSlug: 'nessie',

@@ -147,6 +147,8 @@ export const FinderTreePane = ({
         <div className="min-h-0 flex-1">
           <FinderTreeDetail
             documentPane={documentPane}
+            empty={Boolean(selectedSpaceId) && !pagesQuery.isLoading && !pagesQuery.isError
+              && rowsIn(null).length === 0}
             virtualContent={virtualListing ? <FinderTreeVirtualDetail {...virtualListing} /> : undefined}
           />
         </div>

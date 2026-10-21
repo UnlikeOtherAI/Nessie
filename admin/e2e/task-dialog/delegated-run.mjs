@@ -54,7 +54,8 @@ try {
     await page.screenshot({ path: resolve(output, `delegated-comment-${width}.png`), fullPage: true })
     const title = dialog.getByRole('textbox', { name: 'Title' })
     await title.fill('A colleague clarified the public ticket title')
-    await dialog.getByRole('button', { name: 'Save changes', exact: true }).click()
+    // Enter saves the title: an open ticket has no Save button.
+    await title.press('Enter')
     await page.waitForFunction(() => window.taskDialogCalls.some((call) => call.method === 'PATCH'))
     const calls = await page.evaluate(() => window.taskDialogCalls)
     assert.ok(!calls.some((call) => call.path.endsWith('/assign')), 'saving other fields preserves the private assignment')

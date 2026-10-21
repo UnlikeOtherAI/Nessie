@@ -20,8 +20,8 @@ type ComputersTableProps = {
 
 /**
  * One table for every computer the reader may use, in the Computers home and
- * a project's Settings › Computers alike. Access offers Private / Team to
- * computer administrators; other readers see how it was shared with them. Status
+ * a project's Settings › Computers alike. Access says who can use it and is a
+ * menu for computer administrators; other readers see how it was shared with them. Status
  * and what is running sit beside the name so "can it be used now?" is
  * answered without opening the row.
  */
@@ -40,7 +40,7 @@ export const ComputersTable = ({
               text-[color:var(--tx2)]">
               <OsGlyph className="h-4 w-4" os={computer.os} />
             </span>
-            <div className="grid min-w-0 gap-0.5">
+            <div className="grid min-w-0 flex-1 gap-0.5">
               <span className="flex items-center gap-2">
                 <span className="truncate font-medium text-[color:var(--tx)]">{computer.name}</span>
                 <Pill height="control" title={presence.title} tone={presence.tone} uppercase={false}>{presence.label}</Pill>
@@ -60,7 +60,7 @@ export const ComputersTable = ({
           </div>
         )
       } },
-      { key: 'access', header: t('table.access'), hideWhenNarrow: true, width: '12rem',
+      { key: 'access', header: t('table.access'), hideWhenNarrow: true, width: '13rem',
         render: (computer) => <ComputerAccessControl computer={computer} key={`${teamId}:${computer.id}`}
           teamId={teamId} teamName={teamName} /> },
       { key: 'running', header: t('table.sessions'), hideWhenNarrow: true, width: '6.5rem', align: 'right',

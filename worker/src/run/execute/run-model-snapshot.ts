@@ -24,7 +24,8 @@ export const admitRunModelSnapshot = (
   const workerModelSnapshot: WorkerModelSnapshot = {
     version: 1, effort: context.agent.effort,
     temperature: local ? null : input.temperature,
-    provider: local ? 'local/ollama' : subscription?.fundingPin.provider ?? cloudRoute!.provider,
+    provider: local ? local.binding.personalInference ? 'executor/chatgpt' : 'local/ollama'
+      : subscription?.fundingPin.provider ?? cloudRoute!.provider,
     model: local?.binding.modelName ?? subscription?.fundingPin.model ?? cloudRoute!.model,
     lane: local ? 'local' : subscription ? 'subscription' : 'cloud',
     contextStrategy: (context.run as { contextStrategy?: WorkerModelSnapshot['contextStrategy'] }).contextStrategy ?? 'standard',
@@ -34,6 +35,7 @@ export const admitRunModelSnapshot = (
       fundingVersion: subscription.fundingPin.version,
     } : {}),
     ...(local ? {
+      ...(local.binding.personalInference ? { personalInference: local.binding.personalInference } : {}),
       localBindingId: local.binding.bindingId, localBindingRevision: local.binding.revision,
       localHostEpoch: local.binding.hostEpoch, localManifestDigest: local.binding.manifestDigest,
       localHostId: local.binding.hostId, localContextWindowTokens: local.binding.numCtx,
@@ -49,7 +51,9 @@ export const admitRunModelSnapshot = (
     if (JSON.stringify(workerModelSnapshot) !== JSON.stringify(inherited)) {
       // Object order is not authority; compare all admitted settings explicitly.
       for (const key of Object.keys(inherited) as Array<keyof WorkerModelSnapshot>) {
-        if (workerModelSnapshot[key] !== inherited[key]) throw new Error(`Worker model binding changed: ${key}. No alternate route is allowed.`)
+        if (JSON.stringify(workerModelSnapshot[key]) !== JSON.stringify(inherited[key])) {
+          throw new Error(`Worker model binding changed: ${key}. No alternate route is allowed.`)
+        }
       }
     }
   }

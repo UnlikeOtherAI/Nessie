@@ -73,3 +73,12 @@ test('config-file landing origins must already be bare origins', () => {
   writeFileSync(`${dir}/nessie.config.json`, JSON.stringify({ api: { landingOrigins: ['https://nessie.works/x'] } }))
   assert.throws(() => load({}, dir), /bare http\(s\) origin/)
 })
+
+test('NESSIE_MCP_ALIAS_ORIGINS is parsed as strictly', () => {
+  assert.deepEqual(load({}).api.mcpAliasOrigins, [])
+  assert.deepEqual(load({ NESSIE_MCP_ALIAS_ORIGINS: 'https://nessie.works/' }).api.mcpAliasOrigins, ['https://nessie.works'])
+  assert.throws(
+    () => load({ NESSIE_MCP_ALIAS_ORIGINS: 'https://nessie.works/mcp' }),
+    (error: unknown) => error instanceof OriginAllowlistError && error.message.includes('NESSIE_MCP_ALIAS_ORIGINS'),
+  )
+})

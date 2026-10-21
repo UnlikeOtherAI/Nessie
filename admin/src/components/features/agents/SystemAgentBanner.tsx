@@ -11,8 +11,6 @@ const systemAgentPills = (t: TFunction<'agents'>, agent: AgentRecord): string[] 
       ? t('systemAgent.actsAsUser')
       : t('systemAgent.noDelegation'),
   ]
-  const providerModel = [agent.provider, agent.model].filter(Boolean).join(' / ')
-  if (providerModel) pills.push(providerModel)
   return pills
 }
 

@@ -45,6 +45,7 @@ type Props = PropsWithChildren<{
   lastKnownScreen: LastKnownScreen
   nativeActions: ReturnType<typeof createNativeWebviewActions>
   nativeCopy: NativeCopy
+  connectionRecoveryVisible: boolean
   onIndexChange: (index: number) => void
   onScreenBarTransitionEnd: () => void
   presentation: NativeShellPresentation
@@ -55,7 +56,8 @@ type Props = PropsWithChildren<{
 /** Owns native chrome, unsafe edges and clearance around the persistent WebView. */
 export const NativeShellFrame = ({
   blurTargetRef, children, currentPath, dismissCreationMenuVersion, display, index, lastKnownScreen,
-  nativeActions, nativeCopy, onIndexChange, onScreenBarTransitionEnd, presentation, runScript, screenBarState,
+  nativeActions, nativeCopy, connectionRecoveryVisible, onIndexChange, onScreenBarTransitionEnd,
+  presentation, runScript, screenBarState,
 }: Props): React.JSX.Element => {
   const { androidKeyboardOpen, androidLandscape, insets, keyboardOpen, keyboardOverlap,
     largePhoneLandscape, screenDimensions, windowHeight, windowWidth } = display
@@ -87,7 +89,7 @@ export const NativeShellFrame = ({
   }, [insets.bottom, keyboardOpen, runScript])
 
   // Hide the tab bar until we know the user is past the login/bootstrap gate.
-  const pastAuthGate = currentPath != null && !isAuthGateRoute(currentPath)
+  const pastAuthGate = !connectionRecoveryVisible && currentPath != null && !isAuthGateRoute(currentPath)
   const showBar = pastAuthGate && !isFullScreenTaskRoute(currentPath)
   const isTabRoot = lastKnownScreen.type === 'root'
   const showNativeScreenBar = shouldShowNativeScreenBar({ isIpad: IS_IPAD, pastAuthGate })

@@ -25,6 +25,8 @@
     "knowledgeRail": "Docs",
     "parents": {
       "back": "Volver",
+      "backAgentActivity": "Volver a la actividad de los agentes",
+      "backAccount": "Volver a la cuenta",
       "backChannels": "Volver a los canales",
       "backProjects": "Volver a los proyectos",
       "backKnowledge": "Volver a la base de conocimiento",
@@ -41,6 +43,7 @@
       "backCompanyConnections": "Volver a las conexiones de la empresa",
       "backEmailAddresses": "Volver a direcciones de correo",
       "backPairedAgents": "Volver a los agentes vinculados",
+      "backPeople": "Volver a personas",
       "backStatuses": "Volver a los estados",
       "backMembers": "Volver a los miembros",
       "backChannelInfo": "Volver a la información del canal",
@@ -60,6 +63,8 @@
       "backToolRegistry": "Volver al registro de herramientas",
       "backYourSettings": "Volver a tus ajustes",
       "backClients": "Volver a clientes",
+      "backNewsletter": "Volver a Boletín",
+      "backCampaign": "Volver a la campaña",
       "backInbox": "Volver a la bandeja de entrada",
       "backContacts": "Volver a contactos",
       "backCustomers": "Volver a los clientes",
@@ -69,7 +74,8 @@
       "backConversations": "Volver a las conversaciones",
       "backAiModels": "Volver a Modelos de IA",
       "skills": "Habilidades",
-      "toolFeedback": "Comentarios sobre herramientas del sistema"
+      "toolFeedback": "Comentarios sobre herramientas del sistema",
+      "backContactForms": "Volver a formularios de contacto"
     },
     "projectsRail": "Proy.",
     "helpAndFeedback": "Ayuda y comentarios"
@@ -185,6 +191,7 @@
         "automationsDescription": "Gestiona horarios, activadores, tareas por lotes y flujos de trabajo."
       },
       "items": {
+        "siteAgents": "Agentes de sitio",
         "agents": "Agentes",
         "apps": "Aplicaciones",
         "agentStore": "Tienda de agentes",
@@ -212,11 +219,12 @@
         "clientChannels": "Canales",
         "savedReplies": "Respuestas guardadas",
         "customerRecords": "Fichas de clientes",
+        "clientTranslation": "Idiomas y traducción",
         "operationsUsage": "Uso operativo",
         "phoneNumbers": "Números de teléfono",
         "emailAddresses": "Direcciones de correo",
         "skills": "Habilidades",
-      "toolFeedback": "Comentarios sobre herramientas del sistema"
+        "toolFeedback": "Comentarios sobre herramientas del sistema"
       },
       "scopeLabel": "Ámbito",
       "moreInSection": "Más en esta sección",

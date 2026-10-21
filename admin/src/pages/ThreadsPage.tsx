@@ -1,10 +1,13 @@
-import { useNavigate } from 'react-router-dom'
+import { useOpenRoute } from '../navigation/useOpenRoute'
+
 import { useTranslation } from 'react-i18next'
 import type { PageHeaderAction } from '../components/shared/ResponsivePageHeader'
 import { useAgents } from '../facades/agents/hooks'
 import { useChannels } from '../facades/channels/hooks'
 import { ScreenHeader } from '../components/shared/ScreenHeader'
-import { useThreadActivity } from '../facades/threads/activity-hooks'
+import { useThreadActivityPage } from '../facades/threads/activity-hooks'
+import { PaginationFooter } from '../components/shared/PaginationFooter'
+import { PageFooter } from '../components/shared/PageBody'
 import { useUsers } from '../facades/users/hooks'
 import { useAuthSession } from '../providers/AuthSessionProvider'
 import { ResearchBriefHost } from '../components/features/deep-water/ResearchBriefHost'
@@ -13,14 +16,15 @@ import { useThreadInboxUnreadOnly } from './thread-inbox-filter'
 
 export const ThreadsPage = () => {
   const { t } = useTranslation('inbox')
-  const navigate = useNavigate()
+  const navigate = useOpenRoute()
   const { me, token } = useAuthSession()
   const { toggleUnreadOnly, unreadOnly } = useThreadInboxUnreadOnly()
-  const activity = useThreadActivity({ unreadOnly })
+  const list = useThreadActivityPage(unreadOnly)
+  const activity = list.query
   const { data: agents = [] } = useAgents()
   const { data: channels = [] } = useChannels()
   const { data: users = [] } = useUsers()
-  const items = activity.data?.items ?? []
+  const items = list.items
   const headerActions: PageHeaderAction[] = [{
     checked: unreadOnly,
     id: 'unread-only',
@@ -64,19 +68,8 @@ export const ThreadsPage = () => {
               />
             )) : null}
           </div>
-          {activity.hasNextPage ? (
-            <div className="flex justify-center py-5">
-              <button
-                className="admin-button-secondary"
-                disabled={activity.isFetchingNextPage}
-                onClick={() => void activity.fetchNextPage()}
-                type="button"
-              >
-                {activity.isFetchingNextPage ? t('threads.loading') : t('threads.loadMore')}
-              </button>
-            </div>
-          ) : null}
         </div>
+        <PageFooter><PaginationFooter {...list} /></PageFooter>
       </section>
     </ResearchBriefHost>
   )

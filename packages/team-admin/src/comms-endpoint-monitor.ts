@@ -1,10 +1,10 @@
-import type { PrismaClient } from '@prisma/client'
+import type { Prisma, PrismaClient } from '@prisma/client'
 import { resolveLiveEntitlementDecision } from '@nessie/runtime'
 import { isAdminRole } from '@nessie/schemas'
 
 /** A shared-mail reader needs their own manager grant and live team authority. */
 export const authorizeCommsEndpointReader = async (
-  prisma: PrismaClient,
+  prisma: PrismaClient | Prisma.TransactionClient,
   endpointId: string,
   userId: string,
   resolveEntitlements: typeof resolveLiveEntitlementDecision = resolveLiveEntitlementDecision,
@@ -60,7 +60,7 @@ export const authorizeCommsEndpointReader = async (
 
 /** Automated intake must use exactly the configured manager monitor. */
 export const authorizeCommsEndpointMonitor = async (
-  prisma: PrismaClient,
+  prisma: PrismaClient | Prisma.TransactionClient,
   endpointId: string,
   monitorUserId: string,
   resolveEntitlements: typeof resolveLiveEntitlementDecision = resolveLiveEntitlementDecision,

@@ -285,6 +285,17 @@ test('a member installs their own connection at their own user scope', async () 
   assert.equal(created[0]?.scopeId, MEMBER)
 })
 
+test('a withdrawn catalog entry refuses new accounts but preserves an existing account', async () => {
+  const entry = catalogEntry({ ownedCatalogId: 'registry:example/withdrawn', ownedCatalogLifecycle: 'withdrawn' })
+  const fresh = makeAppConnectStub({ entry, instanceAtScope: null })
+  await assert.rejects(resolveConnection(fresh.ctx, entry.id, 'user', MEMBER), /no longer available/)
+  assert.equal(fresh.created.length, 0)
+  const existing = instanceRow()
+  const returning = makeAppConnectStub({ entry, instanceAtScope: existing, instance: existing })
+  assert.equal((await resolveConnection(returning.ctx, entry.id, 'user', MEMBER)).id, existing.id)
+  assert.equal(returning.created.length, 0)
+})
+
 test('a failed registry probe discovers OAuth through its catalog endpoint', async () => {
   const endpoint = 'https://mcp.linear.app/mcp'
   const authorizationServer = 'https://auth.linear.test'

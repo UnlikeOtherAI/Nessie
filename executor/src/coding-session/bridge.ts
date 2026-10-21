@@ -11,6 +11,7 @@ import { readSessionMeta } from './session-requests.js'
 import type { LoadedCodingSessionsConfig } from './config.js'
 import { createCodingBridge as createManagedBridge, type CodingBridge } from './managed-bridge.js'
 import { openFirst } from './session-report.js'
+import { assertPersonalHostExecution } from '../personal-host-execution.js'
 
 export type { CodingBridge, CodingBridgeCallMeta } from './managed-bridge.js'
 
@@ -55,6 +56,7 @@ export const createCodingBridge = async (loaded: LoadedCodingSessionsConfig): Pr
       return { ...result, ...page, sessions: [...sessions, ...(cursor ? [] : result.sessions as unknown[])] }
     }
     if (tool === 'session_queue' || tool === 'session_push' || tool === 'session_steer') {
+      await assertPersonalHostExecution(meta.personalAuthority)
       const args = argumentsFor(value, ['sessionId', 'message', 'expectedTurnId'])
       if (!meta.commandId) throw new CodingBridgeError('coding_session_command_missing', 'Nessie must supply a command ID.')
       return project(await existing.send(tool.slice(8), sessionIdArgument(args.sessionId),

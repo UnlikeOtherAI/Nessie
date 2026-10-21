@@ -242,13 +242,15 @@ export const createRememberStub = (input: {
           && (input.leak || readableIn(revision, keys))
           && (!body.query || revision.markdown.toLowerCase().includes(String(body.query).toLowerCase())))
         return ok({
-          descriptors: found.map((revision) => ({
+          descriptors: found.slice(Number(body.offset ?? 0), Number(body.offset ?? 0) + Number(body.limit ?? 25))
+            .map((revision) => ({
             applicability: revision.applicability, bundleHash: sha256('bundle'), canonicalHash: revision.canonicalHash,
             cohort: revision.cohort, descriptor: revision.descriptor, estimatedTokens: 10, execution: 'not_required',
             recordId: revision.recordId, revisionId: revision.revisionId, risk: revision.risk, role: revision.role,
             state: revision.state, support: revision.support, teamId: revision.teamId,
           })),
-          nextOffset: null,
+          nextOffset: Number(body.offset ?? 0) + Number(body.limit ?? 25) < found.length
+            ? Number(body.offset ?? 0) + Number(body.limit ?? 25) : null,
           retrieval: { mode: body.query ? 'lexical' : 'list', queryProfile: null, queryVector: 'not_requested' },
         })
       }

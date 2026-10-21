@@ -8,7 +8,7 @@ import {
   requireSubscriptionAdapter,
   looksLikeSubscriptionProviderColumn,
 } from '@nessie/model-subscriptions'
-import { isHostingRegionAllowed } from '@nessie/schemas'
+import { isHostingRegionAllowed, ExecutorInferenceSourceSchema } from '@nessie/schemas'
 import {
   isModelPairDisabled,
   loadAllowedHostingRegions,
@@ -41,6 +41,7 @@ import {
 
 export type AgentModelSelectionInput = {
   agentId?: string
+  localInferenceBindingId?: string | null
   subscriptionSecrets?: SubscriptionSecretStore | null
   /** The resulting pair after the write, not the patch. */
   model: string | null | undefined
@@ -154,6 +155,23 @@ export const assertAgentModelSelection = async (
   const provider = input.provider?.trim() || null
   const model = input.model?.trim() || null
 
+  if (provider === 'executor/chatgpt') {
+    if (!input.agentId || !input.localInferenceBindingId || !input.actingUserId
+      || input.ownerUserId !== input.actingUserId || input.modelSubscriptionId) {
+      throw new AgentModelSelectionError(AGENT_MODEL_SELECTION_ERROR_CODES.NOT_OWNER,
+        'Select your exact private ChatGPT connection before saving this model.')
+    }
+    const binding = await prisma.agentLocalInferenceBinding.findFirst({ where: {
+      id: input.localInferenceBindingId, agentId: input.agentId, organizationId: input.organizationId,
+      preparedEditorUserId: input.actingUserId, status: { in: ['pending', 'active'] },
+    }, select: { modelName: true, inferenceSource: true } })
+    const source = ExecutorInferenceSourceSchema.safeParse(binding?.inferenceSource)
+    if (!binding || !source.success || source.data.kind !== 'chatgpt' || binding.modelName !== model) {
+      throw new AgentModelSelectionError(AGENT_MODEL_SELECTION_ERROR_CODES.UNKNOWN_MODEL,
+        'The selected ChatGPT model connection needs repair.')
+    }
+    return { modelSubscriptionId: null }
+  }
   if (!looksLikeSubscriptionProviderColumn(provider)) {
     if (provider !== null || model !== null) {
       await assertLedgerAgentModelSelection({

@@ -5,7 +5,10 @@ mappings and reviewed sync runs. **Clients › Settings › CRM** links to the
 same page for its active team. `/settings/hubspot?team=<team-id>` is the
 direct doorway. Teams come from the viewer's live entitlement, not the
 session's ambient team. A team owner or administrator configures and runs
-sync; ordinary members see redacted status.
+sync; ordinary members see redacted status. Directions and field mappings
+save as they change — a direction at once, a mapping once it rests — as one
+whole configuration, and **Preview sync** waits until the last change has
+been saved, since it reads the saved state.
 
 The Clients CRM directory accepts the shared pager's optional
 `direction=forward`. Provider cursors require an explicitly selected team;

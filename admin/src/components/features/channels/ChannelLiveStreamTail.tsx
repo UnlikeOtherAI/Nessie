@@ -7,8 +7,6 @@ import { ThinkingBubble } from './ThinkingBubble'
 type ChannelLiveStreamTailProps = {
   isDedicatedAgentConversation: boolean
   onOpenThoughtProcess: (runId: string) => void
-  /** The bubbles' reply control (`ThinkingBubble`); absent where there is no composer. */
-  onReply?: (entry: PendingStreamMessage) => void
   pendingMessages: PendingStreamMessage[]
   renderContent: (text: string) => ReactNode
   resolveAgentIdentity: (agentId: string) => { agent: AgentIdentity | null; name: string }
@@ -25,7 +23,6 @@ type ChannelLiveStreamTailProps = {
 export const ChannelLiveStreamTail = ({
   isDedicatedAgentConversation,
   onOpenThoughtProcess,
-  onReply,
   pendingMessages,
   renderContent,
   resolveAgentIdentity,
@@ -71,7 +68,6 @@ export const ChannelLiveStreamTail = ({
             token={token}
             variant="full"
             onOpen={onOpenThoughtProcess}
-            onReply={onReply ? () => onReply(entry) : undefined}
           />
         )
       })}

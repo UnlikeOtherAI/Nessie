@@ -1,12 +1,17 @@
 import type { PrismaClient } from '@prisma/client'
-import { BUILTIN_TOOL_DEFINITIONS, CLIENTS_TEXT_TOOL_ID, CLIENTS_TOOL_IDS, TOOL_CATALOG_NAME } from '@nessie/runtime'
+import { BUILTIN_TOOL_DEFINITIONS, CLIENTS_AFFILIATION_CONFIRM_TOOL_ID,
+  CLIENTS_AFFILIATION_CREATE_TOOL_ID, CLIENTS_AFFILIATION_PREPARE_TOOL_ID, CLIENTS_HANDOVER_TOOL_ID,
+  CLIENTS_IDENTITY_ASSIGN_TOOL_ID, CLIENTS_IDENTITY_CRM_SEARCH_TOOL_ID, CLIENTS_IDENTITY_LOOKUP_TOOL_ID,
+  CLIENTS_READ_TOOL_ID, CLIENTS_REPLY_TOOL_ID, CLIENTS_TEXT_TOOL_ID, CLIENTS_TOOL_IDS,
+  TOOL_CATALOG_NAME } from '@nessie/runtime'
+import { CLIENTS_CRM_SUGGESTIONS_TOOL_ID, CLIENTS_CRM_SUGGESTION_DECIDE_TOOL_ID,
+  CLIENTS_CRM_SUGGESTION_CONFIRM_TOOL_ID } from '@nessie/runtime'
 import { CLIENTS_REPLY_PURPOSE, type ToolCategoryId } from '@nessie/schemas'
 import { agentHasClientChannel } from '@nessie/team-admin'
 
-import { executorToolTimeouts } from '../executor-command-timing.js'
 import type { ExecutorToolset } from '../executor-toolset.js'
 import type { McpToolset } from '../mcp-toolset.js'
-import { summarizeToolInput } from '../tool-util.js'
+import { confinedRunToolsets } from './confined-run-toolsets.js'
 
 /*
  * What a run woken by a customer may hold
@@ -36,7 +41,13 @@ const DEFINITIONS = new Map(BUILTIN_TOOL_DEFINITIONS.map((tool) => [tool.id, too
 export const clientsReplyRunHolds = (toolName: string): boolean => {
   if (toolName === TOOL_CATALOG_NAME || toolName === 'system_tool_feedback') return true
   // Texting someone first acts on another conversation: a customer's message never reaches it.
-  if (toolName === CLIENTS_TEXT_TOOL_ID) return false
+  if (toolName === CLIENTS_TEXT_TOOL_ID || toolName === CLIENTS_IDENTITY_ASSIGN_TOOL_ID
+    || toolName === CLIENTS_IDENTITY_CRM_SEARCH_TOOL_ID || toolName === CLIENTS_IDENTITY_LOOKUP_TOOL_ID
+    || toolName === CLIENTS_AFFILIATION_PREPARE_TOOL_ID || toolName === CLIENTS_AFFILIATION_CREATE_TOOL_ID
+    || toolName === CLIENTS_AFFILIATION_CONFIRM_TOOL_ID
+    || toolName === CLIENTS_CRM_SUGGESTIONS_TOOL_ID
+    || toolName === CLIENTS_CRM_SUGGESTION_DECIDE_TOOL_ID
+    || toolName === CLIENTS_CRM_SUGGESTION_CONFIRM_TOOL_ID) return false
   const tool = DEFINITIONS.get(toolName)
   if (!tool) return false
   const rule = CLIENTS_REPLY_RUN_TOOL_CATEGORIES[tool.category]
@@ -54,16 +65,50 @@ export const CLIENTS_TOOL_ID_SET: ReadonlySet<string> = new Set(CLIENTS_TOOL_IDS
 export const CLIENTS_REPLY_RUN_REFUSAL = 'A customer\'s message woke this run, so it holds only the Clients '
   + 'tools and knowledge reads: it cannot use this tool.'
 
+/*
+ * A website visitor's wake is narrower still
+ * (docs/plans/2026-10-16-website-chat/api.md → "The public-run boundary"): a
+ * stranger on the internet woke it, so instead of weighing what the agent could
+ * reveal, the channel decides what the run may touch. It reads and answers its
+ * own conversation, hands it over, and reads the folders the channel names —
+ * whatever the agent's own policy grants or a project lends. Not the other
+ * conversations `clients_list` would show, not memory, not the team's other
+ * documents, no connector, machine, browser, mailbox or CRM. The knowledge
+ * reads are fenced to the folders by `RunContext.websiteChatAnswerSpaceIds`.
+ */
+export const WEBSITE_CHAT_RUN_TOOL_IDS: ReadonlySet<string> = new Set([
+  CLIENTS_READ_TOOL_ID, CLIENTS_REPLY_TOOL_ID, CLIENTS_HANDOVER_TOOL_ID, 'kb_search', 'kb_page_read', 'kb_list',
+])
+
+/** Whether a website visitor's wake may hold a tool of this name: the six, and the catalogue that offers them. */
+export const websiteChatRunHolds = (toolName: string): boolean =>
+  toolName === TOOL_CATALOG_NAME || WEBSITE_CHAT_RUN_TOOL_IDS.has(toolName)
+
+/** Every builtin a website visitor's wake is not offered. */
+export const WEBSITE_CHAT_WITHHELD_TOOL_IDS: ReadonlySet<string> = new Set(
+  BUILTIN_TOOL_DEFINITIONS.filter((tool) => !websiteChatRunHolds(tool.id)).map((tool) => tool.id),
+)
+
+export const WEBSITE_CHAT_RUN_REFUSAL = 'A website visitor\'s message woke this run, so it holds only the tools '
+  + 'that read and answer this conversation and the folders this chat answers from: it cannot use this tool.'
+
 export const isClientsReplyRun = (actorContext: { actionContext: { purpose?: string | null } }): boolean =>
   actorContext.actionContext.purpose === CLIENTS_REPLY_PURPOSE
 
-/** Why `authorizeToolExecution` refuses a tool on a `clients.reply` run, or null. */
+/**
+ * Why `authorizeToolExecution` refuses a tool on a `clients.reply` run, or
+ * null. `websiteChat` says the run is a website visitor's wake — its context
+ * holds the channel's folders — which narrows it to the six.
+ */
 export const clientsReplyRunRefusal = (
   toolName: string,
   actorContext: { actionContext: { purpose?: string | null } },
-): string | null => isClientsReplyRun(actorContext) && !clientsReplyRunHolds(toolName)
-  ? CLIENTS_REPLY_RUN_REFUSAL
-  : null
+  websiteChat = false,
+): string | null => {
+  if (!isClientsReplyRun(actorContext)) return null
+  if (websiteChat) return websiteChatRunHolds(toolName) ? null : WEBSITE_CHAT_RUN_REFUSAL
+  return clientsReplyRunHolds(toolName) ? null : CLIENTS_REPLY_RUN_REFUSAL
+}
 
 /**
  * Whether the agent was added to a connected Clients channel. One count;
@@ -74,28 +119,6 @@ export const agentHoldsClientsChannel = (
   input: { organizationId: string; agentId: string },
 ): Promise<boolean> => agentHasClientChannel(prisma, input)
 
-const refused = async (_name: string, args: Record<string, unknown>) => ({
-  inputSummary: summarizeToolInput(args), output: CLIENTS_REPLY_RUN_REFUSAL, success: false,
-})
-
-const confinedMcpToolset = (): McpToolset => ({
-  dispatch: refused,
-  entries: [],
-  managedResearchToolNames: new Set(),
-  timeoutErrorFor: () => null,
-})
-
-const confinedExecutorToolset = (): ExecutorToolset => ({
-  codingSessions: null,
-  descriptors: [],
-  dispatch: refused,
-  handledNames: new Set(),
-  machines: [],
-  mcpCatalog: async () => ({ failure: { inputSummary: '', output: CLIENTS_REPLY_RUN_REFUSAL, success: false } }),
-  finishCatalogRead: async () => undefined,
-  ...executorToolTimeouts(() => undefined),
-})
-
 /**
  * The run's connector and machine toolsets. A customer's wake is never built
  * either — no connector is listed and no machine is bound for it — and holds
@@ -105,7 +128,7 @@ export const runForeignToolsets = async (
   clientsReply: boolean,
   build: { mcp: () => Promise<McpToolset>; executor: () => Promise<ExecutorToolset> },
 ): Promise<{ mcpToolset: McpToolset; executorToolset: ExecutorToolset }> => {
-  if (clientsReply) return { mcpToolset: confinedMcpToolset(), executorToolset: confinedExecutorToolset() }
+  if (clientsReply) return confinedRunToolsets(CLIENTS_REPLY_RUN_REFUSAL)
   const [mcpToolset, executorToolset] = await Promise.all([build.mcp(), build.executor()])
   return { mcpToolset, executorToolset }
 }

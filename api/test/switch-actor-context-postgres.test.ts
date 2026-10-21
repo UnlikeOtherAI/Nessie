@@ -83,12 +83,12 @@ const seed = async (
   }
 }
 
-const claimsFor = (
+const claimsFor = async (
   fixture: Fixture,
   providerType: 'local-bootstrap' | 'uoa',
   uoaIdentity?: { organizationId: string; subject: string; teamId: string; tokenVersion: number },
 ) =>
-  issueSessionToken(
+  (await issueSessionToken(
     {
       org: fixture.organizationId,
       proj: fixture.projectId,
@@ -102,7 +102,7 @@ const claimsFor = (
     },
     AUTH_SECRET,
     3600,
-  ).claims
+  )).claims
 
 const withPrisma = async (run: (prisma: PrismaClient) => Promise<void>) => {
   const prisma = new PrismaClient()
@@ -113,7 +113,7 @@ const withPrisma = async (run: (prisma: PrismaClient) => Promise<void>) => {
   }
 }
 
-const switchTo = (
+const switchTo = async (
   prisma: PrismaClient,
   fixture: Fixture,
   overrides: Partial<{
@@ -128,12 +128,16 @@ const switchTo = (
     defaultProviderType: 'local-bootstrap',
     prisma,
     tokenTtlSeconds: 3600,
+    authorizeUoaRequest: async () => ({ status: 'allowed', role: 'admin',
+      externalTeamIds: overrides.uoaIdentity ? [overrides.uoaIdentity.teamId] : [] }),
   }).buildSessionForUser,
-  currentClaims: claimsFor(
+  authorizeUoaRequest: async () => ({ status: 'allowed', role: 'admin',
+    externalTeamIds: overrides.uoaIdentity ? [overrides.uoaIdentity.teamId] : [] }),
+  currentClaims: (await claimsFor(
     fixture,
     overrides.providerType ?? 'local-bootstrap',
     overrides.uoaIdentity,
-  ),
+  )),
   organizationId: overrides.organizationId ?? fixture.organizationId,
   projectId: overrides.projectId ?? fixture.projectId,
   teamId: fixture.teamId,
@@ -263,6 +267,8 @@ dbTest('a UOA session opens the team its credential was issued for', async () =>
       data: { externalOrgId, externalTeamId },
       where: { id: fixture.teamId },
     })
+
+    await prisma.organization.update({ where: { id: fixture.organizationId }, data: { externalOrgId } })
 
     // The positive case, so the two refusals above cannot both be satisfied by
     // a check that simply never lets a UOA session through.

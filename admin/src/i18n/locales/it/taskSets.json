@@ -33,7 +33,12 @@
     "openOutput": "Apri l'output salvato",
     "openReceiver": "Apri la conversazione del destinatario",
     "receiverDelivery": "Consegna del destinatario: {{status}}",
-    "deliveryStatuses": { "none": "Non inviato", "pending": "In attesa", "delivered": "Consegnato", "blocked": "Bloccato" },
+    "deliveryStatuses": {
+      "none": "Non inviato",
+      "pending": "In attesa",
+      "delivered": "Consegnato",
+      "blocked": "Bloccato"
+    },
     "processor": "Processor · {{model}}",
     "order": "Un elemento alla volta, nell'ordine seguente.",
     "processorUnavailable": "Il processore locale non è disponibile. Rivedi la sua configurazione prima di riprendere.",
@@ -48,7 +53,6 @@
     "openItem": "Apri elemento {{sequence}}",
     "edit": "Modifica set di attività",
     "configuration": "Configurazione",
-    "saveConfiguration": "Salva configurazione",
     "noInstructions": "Nessuna istruzione condivisa.",
     "addItemDialog": "Aggiungi elemento",
     "itemDialog": "Elemento del set di attività",
@@ -87,10 +91,11 @@
     "selectedPrerequisites": "Prerequisiti selezionati",
     "removePrerequisite": "Rimuovi prerequisito {{id}}",
     "remove": "Rimuovi",
-    "saving": "Salvataggio…",
-    "save": "Salva oggetto",
     "add": "Aggiungi elemento",
-    "itemId": "Elemento {{id}}"
+    "itemId": "Elemento {{id}}",
+    "adding": "Aggiunta…",
+    "instructionsRequired": "Un elemento ha bisogno di istruzioni. Fino ad allora mantiene quelle precedenti.",
+    "jsonInvalid": "Non è ancora un JSON valido. Verrà salvato appena lo sarà."
   },
   "form": {
     "work": "Lavoro",
@@ -127,7 +132,8 @@
     "receiverConversation": "Conversazione del ricevente",
     "chooseConversation": "Scegli una conversazione",
     "receiverInstructions": "Istruzioni del ricevitore",
-    "checkField": "Controlla questo campo."
+    "checkField": "Controlla questo campo.",
+    "creating": "Creazione…"
   },
   "source": {
     "intro": "Aggiungi singole attività dopo aver creato il set o seleziona un file per elaborarne i record in ordine.",

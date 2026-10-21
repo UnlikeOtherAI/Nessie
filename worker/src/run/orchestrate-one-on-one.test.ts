@@ -96,10 +96,11 @@ const trigger = (overrides: { channelDecision?: unknown; rootMessageId?: string 
   rootMessageId: overrides.rootMessageId ?? null,
 })
 
-const windowPrisma = (options: { claimed?: boolean; pinnedByOther?: unknown } = {}) => {
+const windowPrisma = (options: { claimed?: boolean; pinnedByOther?: unknown; personal?: boolean } = {}) => {
   const reads: unknown[] = []
   const pinned: unknown[] = []
   const prisma = {
+    run: { findFirst: async () => options.personal ? { id: 'captured-run' } : null },
     attachment: { findMany: async () => [] },
     message: {
       // Prisma hands the window back newest first.
@@ -116,7 +117,8 @@ const windowPrisma = (options: { claimed?: boolean; pinnedByOther?: unknown } = 
     // The person's live visibility in a local organisation with no IdP: an
     // active member of this DM and nothing else. A denied viewer would see no
     // turn at all, which is a different test.
-    agent: { findMany: async () => [] },
+    agent: { findMany: async () => [], findFirst: async () => ({ id: AGENT_ID, provider: 'deepseek',
+      localInferenceBindingId: null, systemManaged: false }) },
     channel: { findFirst: async () => null, findMany: async () => [] },
     channelMember: { findMany: async () => [{ channelId: DM_ID }] },
     organization: { findUnique: async () => ({ externalOrgId: null }) },
@@ -633,4 +635,12 @@ test('a typed answer claimed while it was judged still gets its card\u2019s run'
 
   assert.equal(judge.calls.length, 1)
   assert.deepEqual(fixture.runs, [{ replyPlacement: 'channel' }])
+})
+
+
+test('personal source omits optional judge before private window loading', async () => {
+  const room = windowPrisma({ personal: true })
+  const judge = { judge: async () => { throw new Error('Deployment judgement must remain unused') } } as never
+  assert.equal(await decide({ decisionClient: judge, prisma: room.prisma }, 'pokračuj pls'), null)
+  assert.deepEqual(room.reads, [])
 })

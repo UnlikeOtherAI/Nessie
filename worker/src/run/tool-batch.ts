@@ -61,6 +61,7 @@ export type ToolBatchCallbacks = {
     connectorUsage: ConnectorUsage | undefined,
     toolCallRecordId: string | undefined,
     toolCallId: string,
+    outcome?: { correctable?: true },
   ) => Promise<void>
 }
 
@@ -314,12 +315,13 @@ export const executeToolBatch = async (input: {
         result.connectorUsage,
         result.toolCallRecordId,
         toolCall.toolCallId,
+        { ...(result.correctable ? { correctable: true } : {}) },
       )
       return { ...result, toolCallId: toolCall.toolCallId, toolName: toolCall.toolName }
     } catch (error) {
       // The person's Stop or Pause, whatever the call threw on its way out: an
       // answer that says so, never an error, a timeout or a breaker count.
-      const interruption = runInterruptionOf(input.runSignal)
+      const interruption = runInterruptionOf(input.runSignal, error)
       const idle = !interruption && error instanceof WorkIdleError
       const fatal = !interruption && isFatalToolExecutionError(error)
       const rootAllowanceExhausted = !interruption && isRootAllowanceExhausted(error)

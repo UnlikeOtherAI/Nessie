@@ -2,6 +2,7 @@ import type { PrismaClient } from '@prisma/client'
 import { agentBoundProjectWhere, channelInTeamWhere, listVisibleAgentIdsForUser, projectInTeamWhere } from '@nessie/db'
 import type { UoaSessionIdentity } from '@nessie/schemas'
 import type { BasisScopeRow, DisclosureViewer } from './disclosure-predicate.js'
+import { resolveMailboxDisclosureScopes } from './mailbox-disclosure-scopes.js'
 import {
   resolveLiveEntitlements,
   type LiveEntitlements,
@@ -23,6 +24,8 @@ export type DisclosureAccessPrisma = Pick<PrismaClient,
   | 'teamMember'>
 
 export type DisclosureViewerAuthority = {
+  /** Material being read: resolve its exact mail audiences without listing whole inboxes. */
+  requiredScopes?: readonly BasisScopeRow[]
   agentId?: string
   allowStoredUoaIdentity?: boolean
   /**
@@ -67,7 +70,7 @@ const agentScopes = async (
       projectId: true,
       teamId: true,
       bindings: teamId
-        ? { where: { channel: channelInTeamWhere(teamId) }, select: { channelId: true } }
+        ? { where: { channel: { ...channelInTeamWhere(teamId), deletedAt: null } }, select: { channelId: true } }
         : { where: { channelId: { in: [] } }, select: { channelId: true } },
     },
   })
@@ -96,6 +99,7 @@ const userScopes = async (
   userId: string,
   entitlements: LiveEntitlements,
   teamId: string | null,
+  requiredScopes: readonly BasisScopeRow[],
 ): Promise<DisclosureViewer> => {
   if (entitlements.kind === 'denied') return { kind: 'denied' }
   const uoa = entitlements.kind === 'uoa'
@@ -108,7 +112,7 @@ const userScopes = async (
       prisma.channelMember.findMany({
         where: {
           userId,
-          channel: { organizationId, ...channelInTeamWhere(teamId) },
+          channel: { organizationId, ...channelInTeamWhere(teamId), deletedAt: null },
         },
         select: { channelId: true },
       }),
@@ -132,11 +136,18 @@ const userScopes = async (
         ...(uoa ? { uoaMembershipVerified: true } : {}),
       }),
     ])
+  const knownChannelIds = new Set(channels.map((row) => row.channelId))
+  const mailScopes = teamId && teams.length > 0 ? await resolveMailboxDisclosureScopes(prisma, {
+    organizationId, userId, teamId, entitlements,
+    requiredScopes: requiredScopes.filter((scope) => scope.scopeType !== 'channel'
+      || !knownChannelIds.has(scope.scopeId)),
+  }) : []
   return {
     kind: 'user',
     teamId,
     scopes: [
       { scopeId: userId, scopeType: 'user' },
+      ...mailScopes,
       ...channels.map((row) => ({ scopeId: row.channelId, scopeType: 'channel' })),
       ...teams.map((row) => ({ scopeId: row.teamId, scopeType: 'team' })),
       ...projects.map((row) => ({ scopeId: row.projectId, scopeType: 'project' })),
@@ -169,7 +180,7 @@ export const resolveDisclosureViewer = async (
       uoaIdentity: authority.uoaIdentity,
       userId,
     })
-  return userScopes(prisma, organizationId, userId, entitlements, authority.teamId)
+  return userScopes(prisma, organizationId, userId, entitlements, authority.teamId, authority.requiredScopes ?? [])
 }
 
 /**

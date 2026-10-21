@@ -128,7 +128,7 @@ dbTest('inbound waits over one second refresh standing outside locks and complet
   assert.deepEqual(s.effects, [])
 })
 
-dbTest('one page reuses its bounded roster but still refuses revoked owner standing on the next item', async t => {
+dbTest('one page refreshes its expired roster and refuses revoked owner standing on the next item', async t => {
   const s = await fixture()
   t.after(s.cleanup)
   const context = await sourceContext(s)
@@ -139,8 +139,10 @@ dbTest('one page reuses its bounded roster but still refuses revoked owner stand
   } } } }) as unknown as PrismaClient
   const apply = createInboundItemApplier(observed, context)
   await apply(s.fresh())
-  await apply(s.fresh())
   assert.equal(rosters, 1)
+  await delay(1_100)
+  await apply(s.fresh())
+  assert.equal(rosters, 2)
   await s.prisma.organizationMember.update({ where: { organizationId_userId: {
     organizationId: s.org.id, userId: s.user.id } }, data: { deactivatedAt: new Date() } })
   await assert.rejects(apply(s.fresh()), /LINEAR_OWNER_ACCESS_REVOKED/)

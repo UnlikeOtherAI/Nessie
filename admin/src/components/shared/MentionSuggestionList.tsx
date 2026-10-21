@@ -32,10 +32,8 @@ export const MentionSuggestionList = ({ filtered, listRef, onHover, onPick, sele
             ? 'bg-[color:var(--accent)] text-[color:var(--on-accent)]'
             : 'text-[color:var(--tx)] hover:bg-[color:var(--overlay-weak)]',
         ].join(' ')}
-        onMouseDown={(e) => {
-          e.preventDefault()
-          onPick(entity)
-        }}
+        onClick={() => onPick(entity)}
+        onMouseDown={(event) => event.preventDefault()}
         onMouseEnter={() => onHover(i)}
         type="button"
       >

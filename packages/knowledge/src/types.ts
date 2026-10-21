@@ -11,6 +11,7 @@ import type {
   AgentCoreDocumentUpdateInput,
   AgentCoreDocumentUpdateResult,
 } from './agent-core-types.js'
+import type { VersionIntent } from './version-collapse.js'
 
 export type {
   AgentCoreMigrationDraft,
@@ -108,6 +109,8 @@ export type KnowledgeScopeInput = {
 }
 
 export type KnowledgePageVersionRecord = {
+  /** Server-verified derived-body projection; never a writer argument or raw-history permission. */
+  projectBodyDisclosureId?: string
   id: string
   pageId: string
   versionNumber: number
@@ -148,6 +151,8 @@ export type KnowledgeSpaceRecord = KnowledgeScopeInput & {
 }
 
 export type KnowledgePageRecord = KnowledgeScopeInput & {
+  /** Readable published content only; newer metadata/history and mutations are not admitted. */
+  publishedReadOnly?: boolean
   id: string
   spaceId: string
   title: string
@@ -274,6 +279,7 @@ export type ListRecentPagesInput = {
 }
 
 export type SearchPagesInput = {
+  publishedOnly?: boolean
   disclosureViewer?: import('@nessie/runtime').DisclosureViewer
   cursor?: string
   labels?: string[]
@@ -290,6 +296,7 @@ export type SearchPagesInput = {
 }
 
 export type HybridSearchPagesInput = {
+  publishedOnly?: boolean
   disclosureViewer?: import('@nessie/runtime').DisclosureViewer
   organizationId: string
   query: string
@@ -298,6 +305,11 @@ export type HybridSearchPagesInput = {
   viewer?: SpaceViewer
   projectId?: string
   spaceId?: string
+  // When set, results come only from these spaces; an empty list matches
+  // nothing. A fence a run holds whatever the viewer may read (a website
+  // chat's answer folders), applied in the candidate queries so the limit is
+  // spent inside it.
+  spaceIds?: readonly string[]
   // When set, results are restricted to chunks whose page is bound to this
   // ticket.
   taskId?: string
@@ -370,6 +382,8 @@ export type AddFileVersionInput = KnowledgePageVersionDisclosureInput & {
   // A downloaded Markdown editor pins the file version it edited. Ordinary
   // upload remains append-only without this optional compare-and-swap fence.
   expectedLatestVersionId?: string
+  /** An autosaving editor's save (`version-collapse.ts`); absent = its own sealed version. */
+  versionIntent?: VersionIntent
   /**
    * The searchable projection of the attachment, and its content identity.
    *
@@ -386,6 +400,14 @@ export type AddFileVersionInput = KnowledgePageVersionDisclosureInput & {
   body?: string | null
   sourceContentHash?: string | null
 }
+
+/**
+ * The page's file version after the save, and bytes no version names any
+ * more — the open version's when an autosave replaced it, or the upload's own
+ * when it matched what the page already held. The caller deletes those
+ * through `FileService` after the save has committed.
+ */
+export type AddedFileVersion = KnowledgePageVersionRecord & { releasedAttachmentId: string | null }
 
 /**
  * The caller's `If-Match` revision is not the page's current one: somebody
@@ -417,21 +439,29 @@ export type UpdatePageInput = KnowledgePageVersionDisclosureInput & Partial<{
   organizationId: string
   // The revision the caller edited, from `If-Match`. Undefined = no opinion.
   expectedRevision?: number
+  /** Explicit body-only amendment from this page's still-current published pointer; history remains retained. */
+  baseVersionId?: string
   // Authorized human edits to an already published document publish the new version atomically.
+  // An autosave never publishes; the save that seals it does (`version-collapse.ts`).
   publishOnSave?: boolean
+  /** An autosaving editor's save (`version-collapse.ts`); absent = its own sealed version. */
+  versionIntent?: VersionIntent
 }
 
 export type MovePageInput = {
   organizationId: string
   pageId: string
   parentPageId?: string | null
-  position: number
+  position?: number
   // A move is a page edit too. When supplied from If-Match it prevents a
   // stale tree drag from overwriting a colleague's later change.
   expectedRevision?: number
 }
 
 export type PublishPageInput = {
+  expectedRevision?: number
+  /** Publish only this approved draft; a newer version causes a conflict. */
+  expectedVersionId?: string
   // The authenticated human that made publication happen. Optional for
   // service-level callers; when present, they are excluded from their own
   // publication attention item.
@@ -453,9 +483,10 @@ export type RestorePageVersionInput = KnowledgePageVersionDisclosureInput & {
 
 export type KnowledgeProvider = {
   capabilities: KnowledgeProviderCapabilities
+  releasedPublishedPage?: <T extends KnowledgePageRecord>(page: T, viewer: import('@nessie/runtime').DisclosureViewer) => Promise<T | null>
   id: string
   kind: KnowledgeProviderKind
-  addFileVersion: (input: AddFileVersionInput) => Promise<KnowledgePageVersionRecord | null>
+  addFileVersion: (input: AddFileVersionInput) => Promise<AddedFileVersion | null>
   archivePage: (organizationId: string, pageId: string) => Promise<KnowledgePageRecord | null>
   archiveSpace: (organizationId: string, spaceId: string) => Promise<KnowledgeSpaceRecord | null>
   createPage: (input: CreatePageInput) => Promise<KnowledgePageRecord>
@@ -465,6 +496,9 @@ export type KnowledgeProvider = {
   getPage: (organizationId: string, pageId: string) => Promise<KnowledgePageRecord | null>
   getSpace: (organizationId: string, spaceId: string) => Promise<KnowledgeSpaceRecord | null>
   listPages: (input: ListPagesInput) => Promise<KnowledgePageTreeNode[]>
+  listPageSummaries: (
+    input: import('./native-page-summaries.js').ListPageSummariesInput,
+  ) => Promise<KnowledgePageTreeNode[]>
   listRecentPages: (input: ListRecentPagesInput) => Promise<KnowledgeRecentPageRecord[]>
   listSpaces: (input: ListSpacesInput) => Promise<KnowledgePageCursorPage<KnowledgeSpaceRecord>>
   listVersions: (

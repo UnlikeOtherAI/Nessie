@@ -1,3 +1,5 @@
+import { runEmailSearchTool } from './pa-tools/agent-email-search.js'
+import { runMailboxMarkReadTool } from './pa-tools/mailbox-mark-read.js'
 import type { AgenticToolResult, BuiltinToolRuntimeContext } from './tool-types.js'
 import { runGmailDraftSendTool } from './pa-tools/gmail-send-tool.js'
 import {
@@ -40,6 +42,11 @@ import {
   runEmailSendTool,
 } from './pa-tools.js'
 import { wrapTool } from './tool-util.js'
+import { runEmailAccountClientsAccessTool } from './pa-tools/email-account-clients-access.js'
+import { runEmailAccountSyncSettingsTool } from './pa-tools/email-account-sync-settings.js'
+import { runEmailAccountActionsTool } from './pa-tools/email-account-actions.js'
+import { runEmailTriggerReplyPermissionTool, runEmailTriggerReplyTool } from './pa-tools/email-trigger-replies.js'
+import { runEmailTriggerSetupTool } from './pa-tools/email-trigger-setup.js'
 
 // The connected-mail, Gmail and calendar families share a user-controlled
 // account boundary. Keep their dispatch together so the generic run dispatcher
@@ -50,7 +57,40 @@ export const dispatchMailTool = (
   context: BuiltinToolRuntimeContext,
   inputSummary: string,
 ): Promise<AgenticToolResult | null> => {
+  // Arrival-driven suggestions are local review forms, not provider drafts.
+  // Refuse the route before credentials, identity lookup or provider mutation;
+  // the model can correct its call, with the existing exact-call audit intact.
+  if (context.runContext?.mailAutomation
+    && (toolName === 'gmail_draft_create' || toolName === 'gmail_draft_update')) return Promise.resolve({
+    inputSummary,
+    output: 'Unattended mail suggestions use mailbox_compose with source:"gmail", accountId and the read thread '
+      + 'reference. Post the unsent Send/Edit/Cancel form directly; do not create or update a provider Gmail draft.',
+    success: false,
+    correctable: true,
+  })
   switch (toolName) {
+    case 'email_trigger_setup_read':
+      return wrapTool(inputSummary, () => runEmailTriggerSetupTool(context, args, false))
+    case 'email_trigger_setup':
+      return wrapTool(inputSummary, () => runEmailTriggerSetupTool(context, args, true))
+    case 'email_trigger_reply_permission_read':
+      return wrapTool(inputSummary, () => runEmailTriggerReplyPermissionTool(context, args, 'read'))
+    case 'email_trigger_reply_permission_request':
+      return wrapTool(inputSummary, () => runEmailTriggerReplyPermissionTool(context, args, 'request'))
+    case 'email_trigger_reply_permission_revoke':
+      return wrapTool(inputSummary, () => runEmailTriggerReplyPermissionTool(context, args, 'revoke'))
+    case 'email_trigger_reply':
+      return wrapTool(inputSummary, () => runEmailTriggerReplyTool(context, args))
+    case 'email_account_sync_settings':
+      return wrapTool(inputSummary, () => runEmailAccountSyncSettingsTool(context, args))
+    case 'email_account_clients_access':
+      return wrapTool(inputSummary, () => runEmailAccountClientsAccessTool(context, args))
+    case 'email_account_actions_read':
+      return wrapTool(inputSummary, () => runEmailAccountActionsTool(context, args, false))
+    case 'email_account_actions_set':
+      return wrapTool(inputSummary, () => runEmailAccountActionsTool(context, args, true))
+    case 'email_search':
+      return wrapTool(inputSummary, () => runEmailSearchTool(context, args))
     case 'email_list':
       return wrapTool(inputSummary, () => runEmailListTool(context, args))
     case 'email_read':
@@ -105,6 +145,8 @@ export const dispatchMailTool = (
       return wrapTool(inputSummary, () => runContactsSearchTool(context, args))
     case 'mailbox_search':
       return wrapTool(inputSummary, () => runMailboxSearchTool(context, args))
+    case 'mailbox_mark_read':
+      return wrapTool(inputSummary, () => runMailboxMarkReadTool(context, args))
     case 'mailbox_read':
       return wrapTool(inputSummary, () => runMailboxReadTool(context, args))
     case 'mailbox_compose':

@@ -12,9 +12,21 @@ They run locally on request, never in GitHub Actions; the rules are in
   Every UI change is screenshotted and confirmed rendering before the work is
   considered done — see [`AGENTS.md`](../../AGENTS.md) → "Verification". Do not ask a
   person to check a screen you can open yourself.
+- **Received file previews:** `pnpm --filter @nessie/admin test:e2e:attachment-viewer`
+  covers the shared chat/mail file pill, lazy safe text/code, touch PDF zoom and
+  paging, exact downloads and errors at desktop, tablet and phone widths. See
+  [received file viewers](attachment-viewer.md).
 - **Project usability browser coverage:** run
   `DATABASE_URL=… pnpm --filter @nessie/admin test:e2e:project-usability`.
   This is a manual local suite using its fixed-port lifecycle harness.
+- **Project Docs creation:** run `pnpm --filter @nessie/admin test:e2e:project-docs`.
+  The real shared provider, Finder, editor and nested navigation run over an
+  isolated API fixture whose paginated spaces list omits the canonical folder.
+  At 1280 and 390 px it checks Columns, Tree and List creation, the exact
+  canonical-space write, failed-read Retry and read-only permissions. Set
+  `PROJECT_DOCS_SCREENSHOT_DIRECTORY` outside the worktree to preserve evidence.
+  This checks the UI contract; existing API knowledge tests own server access
+  and canonical provisioning.
 - **Mailbox onboarding browser coverage:** run
   `pnpm --filter @nessie/admin test:e2e:mailbox-onboarding` manually. It uses
   the managed admin lifecycle. It walks the connect ladder — password, one mail server, the one
@@ -29,6 +41,9 @@ They run locally on request, never in GitHub Actions; the rules are in
   superuser doorway, pagination, authoring, history and publication at desktop
   and phone sizes. Server authority is covered separately by the focused
   `test:platform-skills` gate with a dedicated migrated database.
+- **Remembered list sizes:** [pagination proof](list-pagination.md) uses
+  `test:e2e:pagination-preferences` to verify independent 100/50 display choices,
+  reloads, fresh visits and account isolation at desktop and phone widths.
 - **Clients SMS Admin review:** [journeys and acceptance cases](clients-sms-ui-evaluation.md)
   cover organisation businesses and numbers, team agent assignment and SMS in
   the existing Clients inbox. Start `pnpm --filter @nessie/admin dev:sms-review`
@@ -40,6 +55,18 @@ They run locally on request, never in GitHub Actions; the rules are in
   real Admin with an isolated HTTP mock, never a standalone product template.
   Activation, artifacts and documented Twilio boundaries are in the
   [provider contract](clients-sms-provider-contract.md#running-the-review).
+- **Website chat in Clients browser coverage:** run
+  `pnpm --filter @nessie/admin test:e2e:website-chat` manually. It walks the
+  Channels list with a website chat, the Add channel card and its form, and the
+  widget's page in every state — first time, live, a refused origin, automatic
+  replies paused, no folders, removed — with the real widget in its preview, the
+  help rail and the phone's preview sheet, at 1280 and 390 px. The first-time
+  flow checks the authored welcome save, its preview, and the Team AI translation
+  settings doorway. `node packages/website-chat/e2e/shots.mjs` also renders the
+  translated welcome with `fr-CA` as the browser's first language and English
+  second, checking the real transport query and both viewport sizes. The design is
+  [`docs/plans/2026-10-16-website-chat/admin.md`](../plans/2026-10-16-website-chat/admin.md).
+  `node web/e2e/website-chat.mjs` pictures the bubble on the landing page in every state.
 - **Facebook and Instagram in Clients browser coverage:** run
   `pnpm --filter @nessie/admin test:e2e:comms-meta` manually. It walks Add
   channel, the connect page in every state, a Meta channel's page, the Inbox,
@@ -47,6 +74,20 @@ They run locally on request, never in GitHub Actions; the rules are in
   in German and Czech, and asserts the posted connect completion body — the
   ticked accounts exactly — as well as the screen. The rules are in
   [`docs/standards/clients-meta-channels.md`](../standards/clients-meta-channels.md).
+- **Newsletter signup forms browser coverage:** run
+  `NESSIE_NEWSLETTER_E2E_FIXTURE=1 pnpm --filter @nessie/admin test:e2e:newsletter-signup`
+  on this worktree's own ports. It drives Clients › Newsletter › Signup
+  forms over the newsletter fixture's mocked API at 1280 and 390 px: the
+  forms tab in each state (first time, listed, failed), a form's Form,
+  Add to your site and Signups tabs, the hosted page and its three landings,
+  a record's consent in each state, every dialog, and the journeys — a first
+  form into a new list, a field added with the preview following, the look
+  changed, the embed code copied, the brief read, signups searched and one
+  sent the confirmation again, a person marked as declined, and a list's
+  own door arriving with the list chosen. Shots land under
+  `e2e/screenshots/newsletter-signup/`; `NEWSLETTER_SHOTS_DIR` moves them.
+  The design is in
+  [`docs/plans/2026-10-16-newsletter-signup-forms.md`](../plans/2026-10-16-newsletter-signup-forms.md).
 - **Workflow classifier browser coverage:** run
   `pnpm --filter @nessie/admin test:e2e:workflow-classifier` manually. It drives
   the real workflow designer over a stubbed API — the three answer types, a
@@ -306,22 +347,21 @@ They run locally on request, never in GitHub Actions; the rules are in
   `admin/e2e/thought-steering/mock-api.mjs` answering `/api/**` and the runs
   driven as the thread stream drives them. At 1280 and 390 px it pins the
   composer shapes (the next step in a one-on-one room's main chat and in the
-  viewer's own run's thread, "answering in a thread" with its link, the plain
-  room placeholder in a shared room); a thought steer's waiting row, then its
-  row where the run read it and nothing in the feed; a chat steer's feed row,
-  the line under it until 👀 lands, the bubble under it and its dialog row whose
-  jump finds it; a steer the run ended before reading — its reason, "Send to
-  the chat" posting once with the steer's key, the row still there after a
-  reload with "Sent to the chat" and no send button, reopened from the pause
-  notice the run left; an agent-authored context row with its own name and
-  picture; a finished run reopened
-  from its reply through the message's "View Maxis's thought process" — only
-  what a run posted carries it — with the person's row where it was read, the
-  steer it never read and one "Send to the chat", no composer, and a jump back
-  to the chat message; a record the viewer may not read saying so and nothing
-  else; the readers' line in a shared room and not in a DM; and the bubble's
-  reply control putting the caret in the composer that reaches the run, with
-  no sideways scroll. `NESSIE_THOUGHT_STEERING_SCREENS` moves its screenshots.
+  viewer's own run's thread, the slim "answering in a thread · Open thread"
+  row over a plain "Message", the plain room placeholder in a shared room,
+  and the thought composer's "Message Maxis" with its one line); a thought
+  steer's waiting row, then its row where the run read it and nothing in the
+  feed; a chat steer's feed row, the line under it until 👀 lands, the bubble
+  under it and its dialog row whose jump finds it; a steer the run ended
+  before reading — "Maxis didn't read this" and nothing to press, the row
+  still there after a reload, reopened from the pause notice the run left; an
+  agent-authored context row with its own name and picture; a finished run
+  reopened from its reply through the message's "View Maxis's thought
+  process" — only what a run posted carries it — with the person's row where
+  it was read, the steer it never read, no composer, and a jump back to the
+  chat message; a record the viewer may not read saying so and nothing else;
+  and every bubble carrying Pause and Stop only, with no sideways scroll.
+  `NESSIE_THOUGHT_STEERING_SCREENS` moves its screenshots.
   It proves presentation; the worker and route suites prove consumption. The
   rule is in [`docs/standards/tech-and-run-budgets.md`](../standards/tech-and-run-budgets.md)
   → "A message reaches a working run".
@@ -399,6 +439,10 @@ They run locally on request, never in GitHub Actions; the rules are in
   one `PUT`, and an organisation inheriting with `value: null` or locked out.
   The contract is
   [`docs/plans/2026-10-05-agent-setup-modes.md`](../plans/2026-10-05-agent-setup-modes.md).
+  Add `--list-only` to verify the Admin directory at both widths: Mine, Shared
+  and Built-in stay separate, rows open Settings, Back restores the list tab,
+  Message is absent, empty Built-in stays selected, and Agent Store and
+  Automations open from the header (the shared More menu on narrow screens).
 - **DeepWater research coverage:** run
   `pnpm --filter @nessie/admin test:e2e:research-brief`. A pure fixture suite
   (`NESSIE_RESEARCH_BRIEF_E2E_FIXTURE`) over the real brief dialog, research
@@ -537,6 +581,15 @@ They run locally on request, never in GitHub Actions; the rules are in
   at ports of its own with `NAV_E2E_API_PORT` / `NAV_E2E_ADMIN_PORT`. The invariants it
   defends are in
   [`docs/standards/spreadsheets.md`](../standards/spreadsheets.md).
+- **Team switcher avatar coverage:** run
+  `pnpm --filter @nessie/admin test:e2e:team-avatar-switcher`. A pure fixture
+  suite over the sidebar-menus organisation with a UnlikeOtherAI sign-in, so it
+  needs the admin server only. UOA's public team URL keeps answering the
+  generated picture a browser cached before an upload; the suite pins that the
+  selected team's trigger and menu row draw the relay's uploaded picture in its
+  place, that a generated relay answer leaves the public picture alone, and that
+  another team's row keeps its public URL. Pictures land in
+  `e2e/screenshots/team-avatar-switcher`.
 - **Organisation address coverage:** run
   `pnpm --filter @nessie/admin test:e2e:tenant-org-address`. A pure fixture
   suite — the real admin on `acme.localhost` over answered HTTP, the
@@ -636,3 +689,13 @@ homes, cards, browser grants and Xero connection. See
 [global agents](../standards/global-agents.md#cfo).
 
 Finance core regression checks use `DATABASE_URL=… pnpm exec turbo run test:finance-core --concurrency=2`; see [finance verification](../plans/2026-10-05-finance-agent/waves-and-verification.md#integrated-core-regression-command).
+
+Hosted agent email’s canonical human Send/Cancel and failed-preview refusal use
+local headless `test:e2e:agent-email-review`; see
+[agent email UI](agent-email-ui.md). Its screenshots stay outside the worktree.
+
+- **Chat virtualization:** `test:e2e:chat-virtualization` checks a 2,000-message
+  transcript at 1280 and 390 px, including reading anchors, loaded offscreen
+  jumps, keyboard movement, stream and viewport growth, reset and mail arrival.
+  See [the transcript contract](../standards/chat-virtualization.md) for the
+  complete surface map, evidence location and limits.

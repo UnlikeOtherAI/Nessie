@@ -23,7 +23,7 @@ const ENFORCED_ROOTS = ['components/primitives/', 'components/shared/', 'layouts
 const DRAWS_ITS_OWN: Record<string, string> = {
   'components/primitives/LabelPill.tsx': 'the link and remove marks',
   'components/primitives/PresenceBadge.tsx': 'not a mark: presence is drawn as a status shape',
-  'components/primitives/ProjectAvatar.tsx': 'not a mark: the picture a project without one gets',
+  'components/shared/ProjectAvatar.tsx': 'not a mark: the picture a project without one gets',
   'components/primitives/TabBar.tsx': 'the overflow chevron',
   'layouts/admin-shell/AlertsBell.tsx': 'the bell',
   'layouts/admin-shell/CreateMenuTrigger.tsx': 'the create menu',

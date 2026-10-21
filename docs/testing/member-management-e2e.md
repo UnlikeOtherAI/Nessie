@@ -11,6 +11,10 @@ organisation invitation to several teams chosen by checkbox, with Select all /
 Deselect all and a refused empty selection, and a same-email, same-team
 resubmission sent through to UOA), explicit resend and cancellation, team
 access, live permission withdrawal, request refusal and list refreshes.
+Member details save as they change: choosing a role writes it at once,
+pressing a team's switch writes the member's teams, a refusal draws the
+control back to what UOA holds and is said on the dialog's one status line,
+and the dialog has only Close.
 
 A team roster is a named team: every team-scoped write carries it, and the
 confirmations name it ("Ondřej Novák is now in Design."). `?otherTeam=1` shows

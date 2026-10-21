@@ -5,6 +5,9 @@ import { TicketCommentPublicationPreviewSchema } from '@nessie/schemas'
 
 import { approvalKeys } from './keys'
 import { useApiClient } from '../../providers/ApiClientProvider'
+import type { ApprovalGateMetadata } from '@nessie/schemas'
+import { useCommsEndpoints } from '../comms/hooks'
+import { clientsApprovalPresentation } from './presentation'
 
 // The server-enforced shape (`ApprovalRequestRecordSchema`, parsed on every
 // response in `api/src/routes/approvals.ts`) rather than a hand-copied type,
@@ -34,7 +37,16 @@ export const useApprovalRequest = (approvalId: string | undefined) => {
   })
 }
 
-type MailSendToolName = 'gmail_draft_send' | 'mailbox_send'
+/** Selected-team endpoint facts classify the card even after its frozen preview is gone. */
+export const useApprovalPresentation = (gate: ApprovalGateMetadata | null) => {
+  const approval = useApprovalRequest(gate?.approvalId)
+  const exact = !approval.isError && approval.data?.id === gate?.approvalId ? approval.data : undefined
+  const endpoints = useCommsEndpoints(gate?.toolName === 'clients_reply' && Boolean(exact))
+  return { approval: { ...approval, data: exact },
+    clients: clientsApprovalPresentation(gate, exact, endpoints.data?.endpoints) }
+}
+
+type MailSendToolName = 'email_send' | 'gmail_draft_send' | 'mailbox_send' | 'clients_reply'
 
 /** The exact frozen send, visible only to its pinned approver. */
 export const useMailSendApprovalDraft = (
@@ -48,7 +60,9 @@ export const useMailSendApprovalDraft = (
     queryKey: approvalKeys.mailSendDraft(toolName ?? 'mailbox_send', approvalId),
     queryFn: () => apiClient.get(toolName === 'gmail_draft_send'
       ? `/api/gmail/drafts/approvals/${approvalId}/draft`
-      : `/api/mailbox-connections/approvals/${approvalId}/draft`),
+      : toolName === 'email_send' ? `/api/agent-email/approvals/${approvalId}/draft`
+        : toolName === 'clients_reply' ? `/api/comms/approvals/${approvalId}/draft`
+        : `/api/mailbox-connections/approvals/${approvalId}/draft`),
     // A different approval can contain somebody else's complete private email.
     // Never paint the previous approval while this exact identity resolves.
     placeholderData: undefined,
@@ -91,6 +105,8 @@ export const useResolveApproval = () => {
       void queryClient.invalidateQueries({ queryKey: approvalKeys.all })
       queryClient.removeQueries({ queryKey: approvalKeys.mailSendDraft('mailbox_send', input.id) })
       queryClient.removeQueries({ queryKey: approvalKeys.mailSendDraft('gmail_draft_send', input.id) })
+      queryClient.removeQueries({ queryKey: approvalKeys.mailSendDraft('clients_reply', input.id) })
+      queryClient.removeQueries({ queryKey: approvalKeys.mailSendDraft('email_send', input.id) })
     },
   })
 }

@@ -8,6 +8,7 @@ import {
 import type { SpaceViewerPrincipal } from '@nessie/knowledge'
 import { TICKET_WORK_PURPOSE, type AuthorizedActionContext } from '@nessie/schemas'
 import { resolveRunLiveEntitlements } from '../run-live-authority.js'
+import type { ResolveLiveEntitlementsDeps } from '@nessie/runtime'
 import type { BuiltinToolRuntimeContext } from '../tool-types.js'
 
 export type ChannelAgent = {
@@ -167,6 +168,33 @@ export const resolveActingMember = async (
   }
 }
 
+/** Current UOA authority for new identity-delegated mutations; local rows only in local mode. */
+export const resolveLiveActingMember = async (
+  context: Pick<BuiltinToolRuntimeContext, 'prisma' | 'actorContext' | 'channel'>,
+  deps?: ResolveLiveEntitlementsDeps,
+): Promise<ActingMember> => {
+  const userId = requireActingUserId(context)
+  const organizationId = context.channel.organizationId
+  const teamId = resolveRunTeamId(context)
+  if (context.actorContext.tenant.organizationId !== organizationId || !isSelectedTeam(teamId)) {
+    throw new Error('The requesting person has no selected team in this organisation.')
+  }
+  const live = await resolveRunLiveEntitlements(context.prisma, {
+    organizationId, userId, uoaIdentity: context.actorContext.actionContext.uoaIdentity,
+  }, deps)
+  if (live.kind === 'local') return resolveActingMember(context)
+  if (live.kind === 'denied' || !live.teamIds.includes(teamId)) {
+    throw new Error('Your current organisation or team access does not allow this action.')
+  }
+  return {
+    actorContext: actorContextInTeam({ ...context.actorContext,
+      actor: { ...context.actorContext.actor, actorType: 'user', actorId: userId,
+        roles: [live.organizationRole] } }, teamId),
+    isOrganizationAdmin: isAdminRole(live.organizationRole),
+    organizationId, role: live.organizationRole, teamId, userId,
+  }
+}
+
 /**
  * Owner-gated tools stay visible to everyone and explain themselves, the same
  * way the connector tools do: a member who asks gets told who can do it and
@@ -189,7 +217,7 @@ export const requireOrganizationAdminMember = (
 // space grants. Shared by every knowledge-base builtin tool (comments, notes,
 // search, page read, listing) so the two never drift apart.
 export const buildSpaceViewerPrincipal = (
-  context: BuiltinToolRuntimeContext,
+  context: Pick<BuiltinToolRuntimeContext, 'actorContext' | 'agentId'>,
 ): SpaceViewerPrincipal => {
   const effectiveUserId = resolveEffectiveUserId(context)
   return effectiveUserId
@@ -218,7 +246,9 @@ export const buildVisibleChannelWhere = (
 ): Prisma.ChannelWhereInput => ({
   organizationId,
   deletedAt: null,
-  ...channelInTeamWhere(teamId),
+  AND: [channelInTeamWhere(teamId), { OR: [
+    { systemChannelType: null }, { systemChannelType: { not: 'client_channel' } },
+  ] }],
   OR: [{ visibility: 'public' }, { members: { some: { userId } } }],
 })
 
@@ -283,7 +313,9 @@ export const resolveAccessibleChannelIds = async (
   // The memory scopes span every team the person or agent reaches; search stays
   // inside the run's own team (docs/standards/team-model.md).
   const inTeam = await context.prisma.channel.findMany({
-    where: { id: { in: scopes.channelIds }, ...channelInTeamWhere(resolveRunTeamId(context)) },
+    where: { id: { in: scopes.channelIds }, AND: [channelInTeamWhere(resolveRunTeamId(context)), { OR: [
+      { systemChannelType: null }, { systemChannelType: { not: 'client_channel' } },
+    ] }] },
     select: { id: true },
   })
   return inTeam.map((channel) => channel.id)

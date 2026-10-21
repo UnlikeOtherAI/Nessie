@@ -99,8 +99,6 @@
     "restrictDetail": "On: the full model picker lists the levels in place of every model. Off: it lists every model, and Simple setup still offers the levels.",
     "lock": "Organizations can't set their own levels",
     "lockDetail": "Every organization and team uses these. Otherwise an owner or admin can set their own.",
-    "save": "Save levels",
-    "saved": "Default model levels saved.",
     "saveFailed": "The levels couldn't be saved. Nothing was changed.",
     "loading": "Loading the default model levels…",
     "loadFailed": "The default model levels couldn't be loaded.",

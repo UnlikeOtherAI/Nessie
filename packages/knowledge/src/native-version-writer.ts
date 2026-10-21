@@ -1,20 +1,31 @@
+import { admitVersionAttachmentInTransaction } from './version-attachment-ownership.js'
 import { Prisma, type PrismaClient } from '@prisma/client'
 import { KnowledgeConflictError } from './errors.js'
-import { assertFolderHasNoContent } from './document-primitives.js'
 import { replaceLabels } from './native-labels.js'
-import { mapPage, mapVersion, pageInclude, versionInclude } from './native-mappers.js'
+import { mapVersion, versionInclude } from './native-mappers.js'
 import { resolveLinksToPage } from './native-links.js'
 import { markdownProjectionForAttachment, indexVersionChunks } from './native-version-content.js'
 export { markdownProjectionForAttachment, indexVersionChunks } from './native-version-content.js'
 import { KnowledgePageRevisionConflictError } from './types.js'
 import { mergeVersionDisclosure, persistVersionDisclosure } from './version-disclosure.js'
 import { announceVersionCreated, type NativeKnowledgeProviderOptions } from './version-events.js'
+import { fetchPage } from './native-page-read.js'
+export { fetchPage } from './native-page-read.js'
+export { createPage } from './native-page-create.js'
 import { coreDocumentFilename } from './agent-core-contract.js'
+import { loadAmendmentBase } from './native-amendment-base.js'
+import { getMutablePage } from './page-write-admission.js'
+export { getMutablePage } from './page-write-admission.js'
+import {
+  autosaveChangesContent,
+  isCollapsibleVersion,
+  isOwnOpenVersion,
+  releaseCollapsedVersion,
+  supersededAttachment,
+} from './version-collapse.js'
 import type {
   AddFileVersionInput,
-  CreatePageInput,
-  KnowledgePageRecord,
-  KnowledgePageVersionRecord,
+  AddedFileVersion,
   RestorePageVersionInput,
   UpdatePageInput,
 } from './types.js'
@@ -26,145 +37,7 @@ export type {
   NativeKnowledgeProviderOptions,
 } from './version-events.js'
 
-const assertTaskBelongsToSpaceProject = async (
-  client: Prisma.TransactionClient,
-  organizationId: string,
-  projectId: string,
-  taskId: string | null | undefined,
-): Promise<void> => {
-  if (!taskId) return
-  const task = await client.task.findFirst({
-    where: { id: taskId, organizationId, projectId },
-    select: { id: true },
-  })
-  if (!task) throw new KnowledgeConflictError('Ticket not found in this knowledge space project')
-}
-
 const VERSION_CREATE_MAX_ATTEMPTS = 3
-const ARCHIVED_PAGE_MESSAGE = 'Archived pages are read-only'
-
-export const fetchPage = async (
-  client: PrismaClient | Prisma.TransactionClient,
-  organizationId: string,
-  pageId: string,
-): Promise<KnowledgePageRecord | null> => {
-  const page = await client.knowledgePage.findFirst({
-    where: { id: pageId, organizationId, deletedAt: null },
-    include: pageInclude,
-  })
-  return page ? mapPage(page) : null
-}
-
-/** Create a page and its initial version through the canonical writer path. */
-export const createPage = async (
-  prisma: PrismaClient,
-  options: NativeKnowledgeProviderOptions,
-  input: CreatePageInput,
-): Promise<KnowledgePageRecord> => {
-  // A folder has no content, so it has no version: no body, no attachment, no
-  // chunks, and no draft state to publish out of. Refusing content here rather
-  // than dropping it keeps the caller honest — a folder that silently swallowed
-  // a body would lose it with no way to notice.
-  const isFolder = input.kind === 'folder'
-  try { assertFolderHasNoContent(input.kind ?? 'document', input) } catch (error) {
-    throw new KnowledgeConflictError((error as Error).message)
-  }
-  const projection = !isFolder && input.attachmentId
-    ? await markdownProjectionForAttachment(
-        prisma, options, input.organizationId, input.attachmentId,
-      )
-    : null
-  if (projection && (input.body !== undefined || input.bodyRef !== undefined)) {
-    throw new KnowledgeConflictError(
-      'Markdown attachment versions cannot supply an independent body',
-    )
-  }
-  return prisma.$transaction(async (tx) => {
-    const space = await tx.knowledgeSpace.findFirst({
-      where: { id: input.spaceId, organizationId: input.organizationId, deletedAt: null },
-    })
-    if (!space) throw new Error('Knowledge space not found')
-    await assertTaskBelongsToSpaceProject(tx, input.organizationId, space.projectId, input.taskId)
-    if (input.parentPageId) {
-      const parent = await tx.knowledgePage.findFirst({
-        where: {
-          id: input.parentPageId, organizationId: input.organizationId, spaceId: input.spaceId,
-          deletedAt: null, status: { not: 'archived' }, kind: 'folder',
-        },
-        select: { id: true },
-      })
-      if (!parent) throw new KnowledgeConflictError('Parent must be a folder')
-    }
-    const position = input.position ?? await tx.knowledgePage.count({
-      where: { parentPageId: input.parentPageId ?? null, spaceId: input.spaceId },
-    })
-    const page = await tx.knowledgePage.create({
-      data: {
-        ...(input.id ? { id: input.id } : {}),
-        title: input.title,
-        summary: input.summary ?? null,
-        metadata: input.metadata as Prisma.InputJsonValue,
-        documentRole: input.documentRole ?? 'knowledge',
-        kind: input.kind ?? 'document',
-        // A folder is never a draft: there is nothing to publish, so `draft`
-        // would put every folder in the "unpublished" bucket of any status
-        // read for the rest of its life.
-        ...(isFolder ? { status: 'published' as const } : {}),
-        spaceId: input.spaceId,
-        parentPageId: input.parentPageId ?? null,
-        position,
-        organizationId: input.organizationId,
-        projectId: space.projectId,
-        teamId: input.teamId ?? space.teamId,
-        channelId: input.channelId ?? space.channelId,
-        threadId: input.threadId ?? space.threadId,
-        userId: input.userId ?? space.userId,
-        visibility: input.visibility ?? space.visibility,
-        sensitivityTier: input.sensitivityTier ?? space.sensitivityTier,
-        privateToAgentId: input.privateToAgentId ?? space.privateToAgentId,
-        taskId: input.taskId ?? null,
-        createdBy: input.createdBy,
-      },
-    })
-    await resolveLinksToPage(tx, {
-      organizationId: input.organizationId,
-      pageId: page.id,
-      title: page.title,
-    })
-    // Labels before the version is announced: a label-filtered watcher reads
-    // the page as this save leaves it.
-    await replaceLabels(tx, { labels: input.labels, organizationId: input.organizationId, pageId: page.id })
-    if (!isFolder) {
-      const version = await tx.knowledgePageVersion.create({
-        data: {
-          pageId: page.id,
-          versionNumber: 1,
-          body: projection?.body ?? input.body ?? null,
-          bodyRef: projection ? null : input.bodyRef ?? null,
-          attachmentId: input.attachmentId ?? null,
-          sourceContentHash: projection?.sourceContentHash ?? null,
-          authorType: input.authorType,
-          authorId: input.authorId,
-          changeComment: input.changeComment ?? null,
-          origin: input.origin ?? 'user_authored',
-          trust: input.trust ?? 'unverified_import',
-        },
-        include: versionInclude,
-      })
-      await persistVersionDisclosure(tx, {
-        disclosure: input,
-        organizationId: input.organizationId,
-        versionId: version.id,
-      })
-      await indexVersionChunks(tx, options, page, version)
-      await announceVersionCreated(tx, options, page, version)
-    }
-    const created = await fetchPage(tx, input.organizationId, page.id)
-    if (!created) throw new Error('Created page could not be loaded')
-    return created
-  })
-}
-
 export const nextVersionNumber = async (
   tx: Prisma.TransactionClient,
   pageId: string,
@@ -212,41 +85,6 @@ export const withVersionNumberRetry = async <T>(operation: () => Promise<T>): Pr
   throw new KnowledgeConflictError('Knowledge page version conflict')
 }
 
-export const getMutablePage = async (
-  tx: Prisma.TransactionClient,
-  organizationId: string,
-  pageId: string,
-) => {
-  const page = await tx.knowledgePage.findFirst({
-    where: { id: pageId, organizationId, deletedAt: null },
-    select: {
-      id: true,
-      spaceId: true,
-      status: true,
-      organizationId: true,
-      projectId: true,
-      teamId: true,
-      channelId: true,
-      threadId: true,
-      userId: true,
-      visibility: true,
-      sensitivityTier: true,
-      privateToAgentId: true,
-      publishedVersionId: true,
-      revision: true,
-      kind: true,
-      taskId: true,
-      title: true,
-      parentPageId: true,
-      documentRole: true,
-      coreDocumentFor: { select: { role: true } },
-    },
-  })
-  if (!page) return null
-  if (page.status === 'archived') throw new KnowledgeConflictError(ARCHIVED_PAGE_MESSAGE)
-  return page
-}
-
 export const restoreVersion = async (
   prisma: PrismaClient,
   options: NativeKnowledgeProviderOptions,
@@ -269,6 +107,7 @@ export const restoreVersion = async (
     const projection = version.attachmentId
       ? await markdownProjectionForAttachment(tx, options, input.organizationId, version.attachmentId)
       : null
+    await admitVersionAttachmentInTransaction(tx, input.organizationId, version.attachmentId)
     const restored = await tx.knowledgePageVersion.create({
       data: {
         pageId: input.pageId,
@@ -290,7 +129,7 @@ export const restoreVersion = async (
     })
     await indexVersionChunks(tx, options, page, restored)
     await announceVersionCreated(tx, options, page, restored)
-    await tx.knowledgePage.update({ where: { id: input.pageId }, data: { status: 'draft' } })
+    await tx.knowledgePage.update({ where: { id: input.pageId }, data: { openVersionId: null, status: 'draft' } })
     return fetchPage(tx, input.organizationId, input.pageId)
   }))
 
@@ -298,7 +137,7 @@ export const addFileVersion = async (
   prisma: PrismaClient,
   options: NativeKnowledgeProviderOptions,
   input: AddFileVersionInput,
-): Promise<KnowledgePageVersionRecord | null> =>
+): Promise<AddedFileVersion | null> =>
   withVersionNumberRetry(async () => {
     const projection = await markdownProjectionForAttachment(
       prisma,
@@ -344,10 +183,27 @@ export const addFileVersion = async (
       if (input.expectedLatestVersionId && latest?.id !== input.expectedLatestVersionId) {
         throw new KnowledgeConflictError('The file changed after this Markdown editor opened')
       }
+      const intent = input.versionIntent
+      const author = { id: input.authorId, type: input.authorType }
+      const contentHash = projection?.sourceContentHash ?? input.sourceContentHash ?? null
+      // An autosaving editor resends the whole file; the same bytes write no version.
+      if (intent !== undefined && latest && contentHash !== null && latest.sourceContentHash === contentHash
+        && !(intent === 'version' && input.changeComment)) {
+        if (intent === 'version' && page.openVersionId) {
+          await tx.knowledgePage.update({ where: { id: input.pageId }, data: { openVersionId: null } })
+        }
+        return { ...mapVersion(latest)!, releasedAttachmentId: input.attachmentId }
+      }
+      const collapses = intent !== undefined
+        && await isCollapsibleVersion(tx, { author, latest, page })
+      await admitVersionAttachmentInTransaction(tx, input.organizationId, input.attachmentId)
+      const versionNumber = collapses && latest
+        ? await releaseCollapsedVersion(tx, latest)
+        : await nextVersionNumber(tx, input.pageId)
       const version = await tx.knowledgePageVersion.create({
         data: {
           pageId: input.pageId,
-          versionNumber: await nextVersionNumber(tx, input.pageId),
+          versionNumber,
           body: projection?.body ?? input.body ?? null,
           attachmentId: input.attachmentId,
           sourceContentHash: projection?.sourceContentHash ?? input.sourceContentHash ?? null,
@@ -363,10 +219,16 @@ export const addFileVersion = async (
         disclosure: mergeVersionDisclosure(latest ?? undefined, input),
         organizationId: input.organizationId, versionId: version.id,
       })
-      await tx.knowledgePage.update({ where: { id: input.pageId }, data: {} })
+      await tx.knowledgePage.update({
+        where: { id: input.pageId },
+        data: { openVersionId: intent === 'autosave' ? version.id : null },
+      })
       await indexVersionChunks(tx, options, page, version, input.inferenceOrigin)
       await announceVersionCreated(tx, options, page, version)
-      return mapVersion(version)
+      const releasedAttachmentId = collapses && latest
+        ? await supersededAttachment(tx, latest.attachmentId)
+        : null
+      return { ...mapVersion(version)!, releasedAttachmentId }
     })
   })
 
@@ -415,6 +277,7 @@ export const updatePage = async (
     // has refused content on a folder since folders became a kind; this is the
     // same rule on the update path, which it was missing.
     const contentChanged = input.body !== undefined || input.bodyRef !== undefined
+      || input.baseVersionId !== undefined
       || input.basisScopes !== undefined || input.disclosureSources !== undefined
       || input.title !== undefined || input.summary !== undefined || input.labels !== undefined
     if (existing.kind === 'folder'
@@ -424,15 +287,29 @@ export const updatePage = async (
     const createsVersion = existing.kind !== 'folder' && contentChanged
     const publishOnSave = input.publishOnSave && existing.status === 'published'
       && existing.kind === 'document' && input.authorType === 'user'
+    const intent = input.versionIntent
+    const author = { id: input.authorId, type: input.authorType }
     let written: Parameters<typeof announceVersionCreated>[3] | null = null
-    if (createsVersion) {
-      const previous = await tx.knowledgePageVersion.findFirst({
-        where: { pageId }, orderBy: { versionNumber: 'desc' }, include: versionInclude,
-      })
+    // The person's own open version a `version` save closes without rewriting.
+    let sealed: { id: string } | null = null
+    const previous = createsVersion ? await loadAmendmentBase(tx, existing, input) : null
+    // An autosaving editor sends the whole object, so presence is not change.
+    const differs = intent === undefined
+      || await autosaveChangesContent(tx, { latest: previous, page: existing, update: input })
+    if (createsVersion && !differs && intent === 'version' && isOwnOpenVersion(existing, previous, author)) {
+      sealed = previous
+    }
+    if (createsVersion && differs) {
+      const collapses = intent !== undefined && input.baseVersionId === undefined
+        && await isCollapsibleVersion(tx, { author, latest: previous, page: existing })
+      await admitVersionAttachmentInTransaction(tx, input.organizationId, previous?.attachmentId)
+      const versionNumber = collapses && previous
+        ? await releaseCollapsedVersion(tx, previous)
+        : await nextVersionNumber(tx, pageId)
       const version = await tx.knowledgePageVersion.create({
         data: {
           pageId,
-          versionNumber: await nextVersionNumber(tx, pageId),
+          versionNumber,
           body: input.body ?? previous?.body ?? null,
           bodyRef: input.bodyRef ?? previous?.bodyRef ?? null,
           attachmentId: previous?.attachmentId ?? null,
@@ -451,6 +328,20 @@ export const updatePage = async (
       await indexVersionChunks(tx, options, existing, version)
       written = version
     }
+    // An autosave never publishes: the save that seals it does, so readers of
+    // an owner's published document keep the published text while they type.
+    const publishes = Boolean(publishOnSave && intent !== 'autosave' && (written ?? sealed))
+    const settledVersionId = written?.id ?? sealed?.id ?? null
+    const rowFieldsChange = input.metadata !== undefined || input.visibility !== undefined
+      || input.sensitivityTier !== undefined
+    if (intent !== undefined && !differs && !publishes && !rowFieldsChange) {
+      // Nothing the page shows changed, so its revision stays where every
+      // open editor read it; a `version` save only closes the open version.
+      if (intent === 'version' && existing.openVersionId) {
+        await tx.knowledgePage.update({ where: { id: pageId }, data: { openVersionId: null } })
+      }
+      return fetchPage(tx, input.organizationId, pageId)
+    }
     const updated = await tx.knowledgePage.updateMany({
       where: {
         id: pageId,
@@ -463,10 +354,14 @@ export const updatePage = async (
         ...(input.metadata !== undefined ? { metadata: input.metadata as Prisma.InputJsonValue } : {}),
         ...(input.visibility !== undefined ? { visibility: input.visibility } : {}),
         ...(input.sensitivityTier !== undefined ? { sensitivityTier: input.sensitivityTier } : {}),
-        ...(createsVersion ? {
-          status: publishOnSave ? 'published' as const : 'draft' as const,
-          ...(publishOnSave && written ? { publishedVersionId: written.id } : {}),
+        ...(written || publishes ? {
+          // An owner's autosave keeps a published page published; its newer
+          // head waits for the sealing save to publish it.
+          status: publishes || (publishOnSave && intent === 'autosave') ? 'published' as const : 'draft' as const,
+          ...(publishes ? { publishedVersionId: settledVersionId } : {}),
         } : {}),
+        ...(intent === 'autosave' && written ? { openVersionId: written.id } : {}),
+        ...(intent === 'version' || (intent === undefined && written) ? { openVersionId: null } : {}),
         revision: { increment: 1 },
       },
     })
@@ -481,11 +376,11 @@ export const updatePage = async (
     await replaceLabels(tx, { labels: input.labels, organizationId: input.organizationId, pageId })
     // Announced last, so a watcher reads the page's labels as this save leaves them.
     if (written) await announceVersionCreated(tx, options, existing, written)
-    if (written && publishOnSave && options.onPagePublished) {
+    if (publishes && settledVersionId && options.onPagePublished) {
       await options.onPagePublished(tx, {
         actorUserId: input.authorId, organizationId: input.organizationId,
         pageId, projectId: existing.projectId, spaceId: existing.spaceId,
-        versionId: written.id,
+        versionId: settledVersionId,
       })
     }
     return fetchPage(tx, input.organizationId, pageId)

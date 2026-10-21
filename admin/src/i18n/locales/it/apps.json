@@ -1,4 +1,10 @@
 {
+  "catalog": {
+    "reviewDates": "Verificata il {{tested}} · approvazione valida fino al {{expires}}",
+    "reviewEvidence": "Leggi la verifica",
+    "unavailableForNewConnections": "Questa app non è disponibile per nuove connessioni. Puoi continuare a gestire gli account esistenti.",
+    "capabilitiesUnavailable": "Le funzionalità di questa app non sono disponibili."
+  },
   "category": {
     "communication": "Comunicazione",
     "development": "Sviluppo",
@@ -252,16 +258,14 @@
     "save": "Salva chiave"
   },
   "trust": {
-    "nessie": "Nessie",
-    "nessieHelp": "Creato e verificato da Nessie.",
-    "verified": "Verificato",
-    "verifiedHelp": "Verificato da Nessie e confermato con l’editore.",
-    "community": "Community",
-    "communityHelp": "Pubblicato da un membro della community e non verificato da Nessie.",
-    "unknown": "Sconosciuto",
-    "unknownHelp": "Aggiunto tramite indirizzo; l’editore non è noto.",
     "blocked": "Bloccato",
-    "blockedHelp": "Disattivato per questa organizzazione."
+    "blockedHelp": "Disattivato per questa organizzazione.",
+    "reviewed": "Verificata da Nessie",
+    "reviewedHelp": "Nessie ha verificato questa versione dell’app.",
+    "made": "Creata da Nessie",
+    "madeHelp": "Nessie ha creato questa app.",
+    "notReviewed": "Non verificata",
+    "notReviewedHelp": "Nessie non ha verificato questa app. Collegala solo se ti fidi di chi l’ha creata."
   },
   "agentAccess": {
     "assistant": "Assistente",
@@ -339,8 +343,6 @@
     "transportLabel": "Metodo di connessione",
     "transportHttp": "HTTP streaming",
     "transportSse": "SSE precedente",
-    "transportSave": "Salva metodo",
-    "transportSaving": "Salvataggio…",
     "transportLoading": "Caricamento connessione…",
     "transportLoadFailed": "Impossibile caricare questa connessione.",
     "transportSaveFailed": "Impossibile salvare il metodo di connessione.",
@@ -486,5 +488,59 @@
       "empty": "Nessuna app è bloccata per la tua organizzazione. Puoi bloccare un’app dalla relativa pagina in App."
     },
     "you": "tu"
+  },
+  "curation": {
+    "edit": "Modifica",
+    "title": "Modifica {{name}}",
+    "name": "Nome",
+    "shortDescription": "Descrizione breve",
+    "description": "Descrizione",
+    "classificationLabel": "Classificazione",
+    "moreDetails": "Altri dettagli",
+    "category": "Categoria",
+    "tags": "Tag",
+    "aliases": "Nomi di ricerca",
+    "commaSeparated": "Separa i nomi con virgole.",
+    "vendor": "Editore",
+    "websiteUrl": "Sito web",
+    "documentationUrl": "Documentazione",
+    "repositoryUrl": "Repository sorgente",
+    "agentSummary": "Riepilogo per gli agenti",
+    "save": "Salva modifiche",
+    "saveAndCheck": "Salva e verifica",
+    "saving": "Salvataggio…",
+    "apply": "Applica modifiche",
+    "applying": "Applicazione…",
+    "denied": "Non hai accesso alla modifica di questa app.",
+    "loadError": "Impossibile caricare questa app per modificarla.",
+    "conflict": "Qualcuno ha modificato i dati dopo l’apertura.",
+    "reload": "Carica la versione più recente",
+    "unsavedCopy": "Copia delle modifiche non salvate",
+    "checkHelpTitle": "Cosa comprende questa verifica",
+    "checkHelp": "Le verifiche riguardano il testo del catalogo e le istruzioni acquisite. Devono essere disponibili informazioni complete su strumenti, risorse e prompt. I contenuti degli account autenticati e i modelli di prompt non disponibili non possono essere verificati qui. Le app remote possono cambiare dopo una verifica. Le autorizzazioni e le approvazioni degli strumenti restano applicabili.",
+    "classification": {
+      "nessie_made": "Creato da Nessie",
+      "nessie_approved": "Approvato da Nessie",
+      "checked": "Verificato contro la prompt injection",
+      "public_unverified": "Pubblico non verificato"
+    },
+    "help": {
+      "nessie_made": "Nessie ha creato o adattato questo contenuto del catalogo. Lo stato della verifica è riportato sotto.",
+      "nessie_approved": "Nessie consiglia questa versione del catalogo. Lo stato della verifica è riportato sotto.",
+      "checked": "Richiedi una verifica di questa versione. L’etichetta appare dopo una verifica completa riuscita.",
+      "public_unverified": "Contenuto della community senza una verifica riuscita attuale."
+    },
+    "check": {
+      "notChecked": "Verifica: Non verificato",
+      "checking": "Verifica: In corso…",
+      "checked": "Verifica: Verificato",
+      "changed": "Verifica: Modifiche da verificare",
+      "needsChanges": "Verifica: Modifiche necessarie",
+      "tooLarge": "Verifica: Troppo grande per una verifica completa",
+      "uncertain": "Verifica: Contenuto non confermato",
+      "unavailable": "Verifica: Non disponibile"
+    },
+    "incompleteHelp": "Questo editor richiede metadati pubblici completi di strumenti e risorse, senza accesso a un account o modelli di prompt irrisolti. Chiedi all’editore un endpoint pubblico supportato nelle impostazioni di trasporto, poi verifica di nuovo. Le modifiche salvate restano disponibili; la classificazione può cambiare se il testo resta invariato.",
+    "unavailableHelp": "La verifica non è partita. Ripristina l’endpoint pubblico dei metadati o il servizio di verifica, poi salva e verifica di nuovo. Le modifiche salvate restano disponibili."
   }
 }

@@ -7,7 +7,7 @@ import { assertStateSecurityHelperResponse, type StateSecurityHelper } from '../
 const execute = promisify(execFile)
 export const nativeInferenceSecurityHelper = process.env.NESSIE_TEST_NATIVE_SECURITY_HELPER
 
-/** Windows focused runs use their signed helper; portable runs stage the same wire verdict. */
+/** An explicit native-helper path runs that artifact; otherwise the portable fixture supplies the wire verdict. */
 export const verifyInferenceTestState: StateSecurityHelper = async (command, path) => {
   if (nativeInferenceSecurityHelper) {
     let answer: string

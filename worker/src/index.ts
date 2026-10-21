@@ -32,12 +32,15 @@ import {
   startQueueReconcileSweep,
 } from './lifecycle.js'
 import { createLocalInferenceChannelClient } from './local-inference-channel-client.js'
+import { createClientsIdentityTransport } from './run/clients-identity-transport.js'
 import { createMcpSecretResolver, createPgSecretStore } from '@nessie/mcp-manage'
 import { registerWorkerCoreSubscriptions } from './worker-subscriptions-core.js'
 import { registerWorkerIntegrationSubscriptions } from './worker-subscriptions-integrations.js'
 import { registerWorkerClientsSubscriptions } from './worker-subscriptions-clients.js'
 import { registerWorkerClientsAlertSubscriptions } from './worker-subscriptions-clients-alerts.js'
+import { registerWebsiteChatCrmCaptureSubscription } from './control/website-chat-crm-capture.js'
 import { registerWorkerAgentStoreSubscriptions } from './worker-subscriptions-agent-store.js'
+import { registerWorkerCatalogContentSubscriptions } from './worker-subscriptions-catalog-content.js'
 import { startWorkerSweeps } from './worker-sweeps.js'
 import { startClientsSweeps } from './worker-sweeps-clients.js'
 import { startDeepWaterWorker } from './control/deepwater-worker.js'
@@ -83,6 +86,8 @@ export const startWorker = async (
      * API replica named by `NESSIE_API_INTERNAL_ORIGINS`.
      */
     localInferenceFrames?: LocalInferenceFrameChannel
+    /** Embedded API executor; standalone workers use the authenticated internal route. */
+    clientsIdentityOperation?: import('./run/execute/types.js').ExecutionDependencies['clientsIdentityOperation']
   } = {},
 ): Promise<{ stop: () => Promise<void> }> => {
   // Only a standalone worker process owns the OS signals. When the api embeds
@@ -112,6 +117,9 @@ export const startWorker = async (
     : createLocalInferenceChannelClient({ origins: internalService.apiOrigins, secret: internalService.serviceSecret })
   const localInferenceFrames = options.localInferenceFrames ?? frameChannelClient
   if (!localInferenceFrames) throw new Error('NESSIE_INTERNAL_SERVICE_SECRET is required with NESSIE_API_INTERNAL_ORIGINS.')
+  const clientsIdentityOperation = options.clientsIdentityOperation ?? (internalService.serviceSecret
+    ? createClientsIdentityTransport({ origins: internalService.apiOrigins, secret: internalService.serviceSecret })
+    : undefined)
 
   // Postgres is the queue, by decision, not by fallback (docs/standards/
   // horizontal-scaling/overview.md; audit 5.14). Its claim loops wake on
@@ -243,6 +251,7 @@ export const startWorker = async (
   const automaticMembershipEnabled = registerWorkerCoreSubscriptions({
     abortSignal: abortController.signal,
     cloudBrowser,
+    clientsIdentityOperation,
     config,
     deepCrm,
     deepSignalMcpIdentity,
@@ -267,6 +276,9 @@ export const startWorker = async (
     config,
     encryptionKeyRing,
     fileService,
+    modelClient,
+    ledgerIdentity,
+    pool,
     prisma,
     realtimeTransport,
     runnerLabelPrefix,
@@ -275,21 +287,31 @@ export const startWorker = async (
   const clients = registerWorkerClientsSubscriptions({
     abortSignal: abortController.signal,
     config,
+    deepCrm,
     encryptionKeyRing,
     fileService,
     prisma,
+    realtimeTransport,
     subscribe,
   })
   registerWorkerClientsAlertSubscriptions({
     abortSignal: abortController.signal, config, encryptionKeyRing, prisma, subscribe,
   })
+  // A website visitor who gave an email, into the team's CRM as the widget's CRM identity.
+  registerWebsiteChatCrmCaptureSubscription({
+    abortSignal: abortController.signal, deepCrm, prisma, secretResolver: mcpSecrets.resolver, subscribe,
+  })
   registerWorkerAgentStoreSubscriptions({
+    abortSignal: abortController.signal, config, ledgerIdentity, prisma, subscribe,
+  })
+  registerWorkerCatalogContentSubscriptions({
     abortSignal: abortController.signal, config, ledgerIdentity, prisma, subscribe,
   })
   const clientsSweeps = startClientsSweeps({
     abortSignal: abortController.signal,
+    encryptionSecret: encryptionKeyRing,
     metaConfigured: clients.metaConfigured,
-    prisma,
+    prisma, realtimeTransport,
   })
   const sweeps = startWorkerSweeps({
     abortSignal: abortController.signal,

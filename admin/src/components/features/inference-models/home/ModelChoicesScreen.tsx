@@ -1,14 +1,16 @@
-import { useEffect, useState, type ReactNode } from 'react'
+import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
+import { formErrorMessage } from '../../../../facades/forms/form-errors'
 import type { ModelTierChoice } from '../../../../facades/inference-models/model-tiers'
+import { useAutosave } from '../../../../hooks/useAutosave'
 import { Notice } from '../../../primitives/Notice'
 import { Switch } from '../../../primitives/Switch'
 import { ChoiceGroup } from '../../../shared/ChoiceGroup'
 import {
   HelpButton, HelpRail, HelpRailGuideLink, HelpRailLayout, HelpRailSection, HelpRailTerms, useHelpRail,
 } from '../../../shared/HelpRail'
-import type { PageHeaderAction } from '../../../shared/page-header-action-types'
+import { SaveStatus } from '../../../shared/SaveStatus'
 import { ScreenHeader } from '../../../shared/ScreenHeader'
 import { SwitchRow } from '../../../shared/SwitchRow'
 import { draftProblem, sameDraft, type LevelDraft, type TiersDraft } from '../../model-tiers/model-tiers-draft'
@@ -36,11 +38,9 @@ export type ChoicesSettings = {
 
 export type ModelChoicesScreenProps = {
   initialHelpOpen?: boolean
-  /** What the last save said, above the form. */
-  notice?: ReactNode
   onBack: () => void
-  onSave: (draft: TiersDraft) => void
-  saving?: boolean
+  /** Writes the whole ladder; rejects with the server's refusal. */
+  onSave: (draft: TiersDraft) => Promise<unknown>
   scope: ModelsScope
   settings: ChoicesSettings
 }
@@ -88,52 +88,48 @@ const inheritedSentence = (
  * Admin › AI models › Simple choices: up to five plain choices, cheapest
  * first, that people pick instead of model names. One page per scope: a team
  * uses the organisation's or sets its own; the organisation uses the
- * installation's defaults or sets its own. The ladder is five decisions that
- * only make sense together, so Save writes it as one — and Save appears only
- * once there is something of this scope's own to save. Its two switches save
- * as they are pressed, once the scope has a ladder of its own: the saved
- * ladder with that switch moved, whatever else is mid-edit.
+ * installation's defaults or sets its own. It saves as it changes
+ * (docs/standards/design-system.md → "Settings save as they change"): the
+ * ladder's five decisions only make sense together, so every change sends the
+ * whole ladder — a choice, a model, a switch at once, a name once it has
+ * rested or is left. A ladder that would offer nothing is held, with the rule
+ * said under it, and sent once a level has a model.
  */
 export const ModelChoicesScreen = ({
-  initialHelpOpen, notice, onBack, onSave, saving = false, scope, settings,
+  initialHelpOpen, onBack, onSave, scope, settings,
 }: ModelChoicesScreenProps) => {
   const { t } = useTranslation('aiModels')
-  const { t: commonT } = useTranslation('common')
   const { t: tiersT } = useTranslation('modelTiers')
   const help = useHelpRail('admin-models-choices', initialHelpOpen)
   const [edited, setEdited] = useState<TiersDraft | null>(null)
+  const [refusal, setRefusal] = useState<string | null>(null)
   const draft = edited ?? settings.draft
-  const dirty = edited !== null && !sameDraft(edited, settings.draft)
   const needsOne = draftProblem(draft) === 'needsOne'
   const team = scope.kind === 'team'
   const locked = settings.lockedAbove !== null
-  const update = (next: Partial<TiersDraft>) => setEdited({ ...draft, ...next })
-  // Once what is stored says what the draft says — a Save, or a switch with
-  // nothing else edited — there is no draft left.
+  // Once what is stored says what the draft says, there is no draft left.
   useEffect(() => {
     setEdited((current) => current && sameDraft(current, settings.draft) ? null : current)
   }, [settings.draft])
-  const press = (next: Pick<TiersDraft, 'enabled'> | Pick<TiersDraft, 'locked'>) => {
-    update(next)
-    const write = { ...settings.draft, ...next }
-    // A ladder this scope does not have yet is saved whole, with Save; one
-    // that would offer nothing is not saved at all.
-    if (settings.draft.source !== 'own' || draft.source !== 'own' || draftProblem(write) !== null) return
-    onSave(write)
+  const autosave = useAutosave<{ draft: TiersDraft }>((patch) => onSave(patch.draft), (_patch, cause) => {
+    setRefusal(formErrorMessage(cause, tiersT('settings.saveFailed')))
+    // Refused: the ladder goes back to what this scope holds.
+    setEdited(null)
+  })
+  const { flush, saveAfterRest } = autosave
+  /**
+   * Every change is the whole ladder, merged into the one pending write, so a
+   * name still resting is never sent behind the model chosen after it. `now`
+   * sends at once; a typed name waits for its rest or its blur.
+   */
+  const change = (next: Partial<TiersDraft>, now = true) => {
+    const ladder = { ...draft, ...next }
+    setEdited(ladder)
+    setRefusal(null)
+    if (draftProblem(ladder) !== null) return
+    saveAfterRest({ draft: ladder })
+    if (now) flush()
   }
-
-  // A scope reading what it inherits has nothing to save until it chooses its own, or back again.
-  const actions: PageHeaderAction[] = locked || (!dirty && draft.source === 'inherit') ? [] : [
-    ...(dirty ? [{ id: 'discard', label: t('choices.discard'), onSelect: () => setEdited(null), priority: 50 }] : []),
-    {
-      disabled: !dirty || needsOne || saving,
-      id: 'save',
-      label: saving ? commonT('saving') : commonT('save'),
-      onSelect: () => onSave(draft),
-      primary: true,
-      priority: 100,
-    },
-  ]
 
   return (
     <HelpRailLayout
@@ -143,7 +139,6 @@ export const ModelChoicesScreen = ({
       wide={help.wide}
     >
       <ScreenHeader
-        actions={actions}
         backLabel={t('choices.back')}
         flowOwnsBack
         leading={<PageIcon name="sliders" />}
@@ -155,12 +150,12 @@ export const ModelChoicesScreen = ({
           <p className="max-w-3xl text-sm text-[color:var(--tx3)]">
             {team ? t('choices.intro.team', { team: scope.teamName }) : t('choices.intro.organisation')}
           </p>
-          <div className="flex items-center justify-end gap-3">
+          <div className="flex items-center justify-between gap-3">
+            {locked ? <span /> : <SaveStatus error={refusal} onRetry={autosave.retry} state={autosave.state} />}
             {help.open ? null : <HelpButton onClick={() => help.setOpen(true)} />}
           </div>
         </div>
         <div className="grid min-w-0 grid-cols-1 content-start gap-6">
-          {notice}
           {locked ? (
             <Notice size="sm" tone="warning">
               {t(settings.lockedAbove === 'installation' ? 'choices.locked.installation' : 'choices.locked.organisation')}
@@ -168,7 +163,7 @@ export const ModelChoicesScreen = ({
           ) : settings.above ? (
             <ChoiceGroup
               label={team ? t('choices.source.labelTeam', { team: scope.teamName }) : t('choices.source.labelOrganisation')}
-              onChange={(source) => update({ source })}
+              onChange={(source) => change({ source })}
               options={team ? [
                 { label: t('choices.source.organisation'), value: 'inherit' },
                 { label: t('choices.source.ownTeam', { team: scope.teamName }), value: 'own' },
@@ -197,7 +192,7 @@ export const ModelChoicesScreen = ({
                 <Switch
                   checked={draft.enabled}
                   label={t(draft.enabled ? 'choices.offerOnlyOff' : 'choices.offerOnlyOn')}
-                  onChange={(enabled) => press({ enabled })}
+                  onChange={(enabled) => change({ enabled })}
                 />
               </div>
               {settings.choices === null ? (
@@ -207,9 +202,11 @@ export const ModelChoicesScreen = ({
                 choices={settings.choices}
                 idPrefix={`choices-${scope.kind}`}
                 levels={draft.levels}
-                onChange={(index, next) => update({
+                onChange={(index, next) => change({
                   levels: draft.levels.map((level, at) => at === index ? next : level),
-                })}
+                  // A typed name rests before it is sent; a model chosen or removed goes at once.
+                }, next.label === draft.levels[index]?.label)}
+                onNameBlur={flush}
               />
               {needsOne ? (
                 <p className="text-xs text-[color:var(--tx3)]" role="status">{t('choices.needsOne')}</p>
@@ -219,7 +216,7 @@ export const ModelChoicesScreen = ({
                   checked={draft.locked}
                   description={t('choices.lockDetail')}
                   label={t('choices.lock')}
-                  onChange={(lockedForTeams) => press({ locked: lockedForTeams })}
+                  onChange={(lockedForTeams) => change({ locked: lockedForTeams })}
                 />
               )}
             </>

@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next'
-import { usePhoneNavigation } from '../layouts/admin-shell/PhoneNavigationProvider'
+import { usePhoneNavigation } from '../navigation/PhoneNavigationContext'
 import { ExecutorHostSessionList } from '../components/features/executors/ExecutorHostSessionList'
 import { ScreenHeader } from '../components/shared/ScreenHeader'
 

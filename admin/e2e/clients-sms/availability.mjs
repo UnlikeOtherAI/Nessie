@@ -101,7 +101,7 @@ export const verifyUnconfigured = async ({ page, origin, artifacts, control }) =
   await control({ reset: true, role: 'owner', teamId })
 }
 
-/** Ordinary organisation owners manage numbers without being sent to the provider's console. */
+/** Provider setup is automatic; people choose only where incoming texts go. */
 export const verifyOperatorBoundary = async ({ page, origin, artifacts, control }) => {
   await control({ reset: true, role: 'owner', teamId })
   const number = '/admin/phone-numbers/fabd48a1-edf1-4c02-8d96-149f39809735'
@@ -110,32 +110,36 @@ export const verifyOperatorBoundary = async ({ page, origin, artifacts, control 
     for (const superAdmin of [false, true]) {
       await control({ superAdmin })
       await page.goto(origin + number + '?tab=destinations')
-      await page.getByText('Allow outbound destinations for this number', { exact: false }).waitFor()
-      assert.equal(await page.getByText('SMS geo permissions affect', { exact: false }).count(), superAdmin ? 1 : 0)
-      if (!superAdmin) {
-        const country = page.getByLabel('Allow sending to United Kingdom', { exact: true })
-        const saved = page.waitForResponse((response) => response.url().endsWith('/destinations') && response.request().method() === 'POST')
-        await country.click()
-        await saved
-        await page.reload()
-        await country.waitFor()
-        assert.equal(await country.isChecked(), false)
-        assert.equal(await country.isDisabled(), false, 'A verified candidate can be enabled before a permission exists')
-        const enabled = page.waitForResponse((response) => response.url().endsWith('/destinations') && response.request().method() === 'POST')
-        await country.click()
-        await enabled
-        await page.reload()
-        await country.waitFor()
-        assert.equal(await country.isChecked(), true)
+      await page.getByRole('heading', { name: 'International texts', exact: true }).waitFor()
+      const support = page.getByRole('link', { name: 'support@nessie.works', exact: true })
+      assert.equal(await support.getAttribute('href'), 'mailto:support@nessie.works')
+      for (const name of ['Destinations', 'Messaging']) {
+        assert.equal(await page.getByRole('tab', { name, exact: true }).count(), 0)
       }
+      assert.equal(await page.getByLabel('Assigned team', { exact: true }).count(), 0)
+      assert.equal(await page.getByLabel('Queue validity (seconds)', { exact: true }).count(), 0)
+      assert.equal(await page.getByText('Messaging registration', { exact: true }).count(), 0)
+      assert.equal(await page.getByRole('link', { name: /Twilio|geo permissions/i }).count(), 0)
+      const destination = page.getByRole('button', { name: 'Where should incoming texts go?', exact: true })
+      await destination.click()
+      const menu = page.getByRole('menu', { name: 'Where should incoming texts go?', exact: true })
+      const items = menu.getByRole('menuitem')
+      assert.equal(await items.first().innerText(), 'Clients inbox')
+      assert.equal(await items.first().locator('svg').count(), 1)
+      assert.equal(await menu.getByRole('menuitem', { name: 'Alex · client assistant', exact: true })
+        .locator('span[aria-hidden="true"]').count(), 1, 'The agent uses the shared identity tile')
+      await page.screenshot({ path: join(artifacts, `incoming-destination-${superAdmin ? 'operator' : 'client'}-${width}.png`), fullPage: true })
+      await items.first().click()
+      await destination.getByText('Clients inbox', { exact: true }).waitFor()
+      await page.reload()
+      await destination.getByText('Clients inbox', { exact: true }).waitFor()
+      await destination.click()
+      await page.getByRole('menuitem', { name: 'Alex · client assistant', exact: true }).click()
+      await destination.getByText('Alex · client assistant', { exact: true }).waitFor()
+      await page.reload()
+      await destination.getByText('Alex · client assistant', { exact: true }).waitFor()
       await noOverflow(page)
-      await page.screenshot({ path: join(artifacts, `destinations-${superAdmin ? 'operator' : 'client'}-${width}.png`), fullPage: true })
-      await page.goto(origin + number + '?tab=messaging')
-      await page.getByLabel('Queue validity (seconds)', { exact: true }).waitFor()
-      assert.equal(await page.getByText('Advanced Opt-Out keywords', { exact: false }).count(), superAdmin ? 1 : 0)
-      assert.equal(await page.getByRole('link', { name: 'Twilio Messaging Service settings', exact: true }).count(), superAdmin ? 1 : 0)
-      await noOverflow(page)
-      await page.screenshot({ path: join(artifacts, `messaging-${superAdmin ? 'operator' : 'client'}-${width}.png`), fullPage: true })
+      await page.screenshot({ path: join(artifacts, `number-settings-${superAdmin ? 'operator' : 'client'}-${width}.png`), fullPage: true })
     }
   }
   await control({ reset: true, role: 'owner', teamId })

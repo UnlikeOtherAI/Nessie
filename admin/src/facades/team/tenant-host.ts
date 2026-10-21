@@ -35,7 +35,7 @@ export type TenantOrganisation = {
    * colours before anybody signs in.
    *
    * The deliberate exception to "the sign-in screen is instance state, not
-   * tenant state" (docs/plans/2026-09-05-organisation-custom-theme.md §4.3):
+   * tenant state" (docs/done/2026-09-05-organisation-custom-theme.md §4.3):
    * that rule holds because the shared login cannot know whose visitor it has,
    * and one tenant must not choose it for the rest. A tenant hostname knows,
    * and reaches only itself.

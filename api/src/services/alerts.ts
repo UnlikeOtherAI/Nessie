@@ -52,12 +52,20 @@ const alertInclude = {
 
 type AlertWithRelations = Prisma.UserAlertGetPayload<{ include: typeof alertInclude }>
 
+const invitationReferences = TeamInvitationAlertMetadataSchema.omit({
+  teamName: true, orgName: true, invitedBy: true,
+}).strip()
+
 const alertMetadata = (
   alert: AlertWithRelations,
 ): UserAlertRecord['metadata'] => {
   if (alert.kind !== 'team_invitation') return null
   const parsed = TeamInvitationAlertMetadataSchema.safeParse(alert.metadata)
-  return parsed.success ? parsed.data : null
+  if (parsed.success) return parsed.data
+  const references = invitationReferences.safeParse(alert.metadata)
+  return references.success
+    ? { ...references.data, teamName: null, orgName: null, invitedBy: null }
+    : null
 }
 
 const billingAttentionKind = (alert: AlertWithRelations): UserAlertRecord['billingAttention'] => {

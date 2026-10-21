@@ -20,7 +20,7 @@ export type AuthSessionContextValue = {
    * screen says why. Every API client of this session reports through it.
    */
   admission: AdmissionRecovery
-  applyMeResponse: (nextMe: MeResponse) => void
+  applyMeResponse: (nextMe: MeResponse) => Promise<void>
   bootstrap: (input: BootstrapInput) => Promise<void>
   bootstrapState: BootstrapModeResponse | null
   devLogin: () => Promise<void>

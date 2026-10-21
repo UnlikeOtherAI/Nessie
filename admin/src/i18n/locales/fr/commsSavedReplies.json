@@ -33,10 +33,11 @@
   "picker": {
     "open": "Réponses enregistrées",
     "empty": "Aucune réponse publiée trouvée.",
-    "unavailable": "Cette réponse n’est plus disponible. Actualisez la liste et choisissez-en une autre."
+    "unavailable": "Cette réponse n’est plus disponible. Actualisez la liste et choisissez-en une autre.",
+    "slashTip": "Astuce : tapez / pendant la rédaction pour les rechercher",
+    "saveDraft": "Enregistrer votre texte comme réponse…"
   },
   "save": {
-    "open": "Enregistrer comme réponse",
     "title": "Enregistrer un brouillon",
     "name": "Titre de la réponse",
     "body": "Réponse",

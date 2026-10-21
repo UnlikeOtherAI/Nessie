@@ -137,6 +137,7 @@ export const withSocial = (run: (fixture: SocialFixture) => Promise<void>): Prom
     const meta = fakeWorkerMetaClient()
     const deps = {
       prisma, encryptionKeyRing: META_WORKER_ENCRYPTION, client: meta.client, fileService: NO_PICTURE_FILES,
+      realtimeTransport: { publishWs: async () => undefined },
     }
     const receivedAt = () => new Date().toISOString()
     const actorContext: SocialFixture['actorContext'] = (input) => ({

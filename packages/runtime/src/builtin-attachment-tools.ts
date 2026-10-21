@@ -54,13 +54,18 @@ export const ATTACHMENT_READ_TOOL_DEFINITION: BuiltinToolDefinition = {
     'Read a stored file the person you act for may open: one sent in a ' +
     'conversation, a ticket\'s file, a download from browser_download or a ' +
     'mail attachment saved with gmail_attachment_save. Returns its details; ' +
-    'the text of a small text file; and a PDF\'s text page by page, up to 40 ' +
+    'a bounded text-file range (8,000 characters by default, at most 12,000; ' +
+    'continue with the returned offset); and a PDF\'s text page by page, up to 40 ' +
     'pages, saying where it stopped — or that the PDF has no text layer (a ' +
     'scan), which a person must read. Images and other files return details only.',
   parameters: {
     type: 'object',
     properties: {
       id: { type: 'string', description: 'The attachment id to read' },
+      offset: { type: 'integer', minimum: 0,
+        description: 'Text files only: zero-based Unicode character offset (default 0)' },
+      limit: { type: 'integer', minimum: 1, maximum: 12000,
+        description: 'Text files only: maximum characters returned (default 8000)' },
     },
     required: ['id'],
   },

@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 
 import {
-  creditOfferRate, creditOfferTerms, regionCurrencyValue, reloadOptionTerms,
+  aboutCredits, creditOfferRate, creditOfferTerms, creditsFigure, regionCurrencyValue, reloadOptionSentence,
 } from '../src/facades/billing/credit-offers.js'
 
 const usd = {
@@ -19,37 +19,65 @@ const eur = {
   credit_rate: rate,
 }
 
-test('a USD offer reads exactly as it always has', () => {
-  assert.deepEqual(creditOfferTerms(usd),
-    { key: 'buy.offerTerms', values: { price: 'US$20.00', credits: '20,000 credits' } })
-  assert.equal(creditOfferRate([usd, usd]), null)
+/** The catalogue's English, so the figures each helper hands it can be read in place. */
+const english: Record<string, string> = {
+  'credits.about': 'about {{credits}} credits',
+  'buy.offerTerms': '{{price}} — {{credits}}',
+  'buy.rate': 'Today’s rate: {{unit}} ≈ {{credits}} credits',
+  'autoTopUp.option': 'When credits fall below {{threshold}}, add {{price}} ({{credits}}). At most {{cap}} a month.',
+}
+const t = (key: string, values: Record<string, string>) =>
+  english[key]!.replace(/{{(\w+)}}/g, (_, name: string) => values[name] ?? '')
+
+test('an about figure keeps three significant figures, whatever its size or sign', () => {
+  assert.equal(aboutCredits('57320'), 57300)
+  assert.equal(aboutCredits('48312'), 48300)
+  assert.equal(aboutCredits('1146400'), 1150000)
+  assert.equal(aboutCredits('573'), 573)
+  assert.equal(aboutCredits('41.6'), 42)
+  assert.equal(aboutCredits('-1046'), -1050)
+  assert.equal(aboutCredits('0'), 0)
 })
 
-test('a region-currency offer reads as about what the payment buys, from UOA\'s own figures', () => {
-  assert.deepEqual(creditOfferTerms(eur),
-    { key: 'buy.regionOfferTerms', values: { price: '€50.00', credits: '57,320 credits', usd: 'US$57.32' } })
-  assert.equal(creditOfferRate([usd, eur]), rate.display)
+test('UOA\'s credits read exactly; only rate-following credits read as about, in the reader\'s numbers', () => {
+  assert.equal(creditsFigure(usd.credits_received, false, t, 'en-GB'), '20,000 credits')
+  assert.equal(creditsFigure(eur.credits_received, true, t, 'en-GB'), 'about 57,300 credits')
+  assert.equal(creditsFigure({ credits: '-1046', display: '-1,046 credits' }, true, t, 'en-GB'),
+    'about 1,050 credits', 'A debt\'s size; its label already says it is owed')
 })
 
-const translate = (key: string, values: Record<string, string>) =>
-  key === 'autoTopUp.regionThreshold' ? `${values.value} (≈${values.credits})` : `≈${values.credits}`
-
-test('a USD reload option reads in exact credits, with no rate', () => {
-  assert.deepEqual(reloadOptionTerms({
-    threshold: { credits: '5000', display: '5,000 credits',
-      usd_equivalent: { amount: '5', currency: 'USD', display: 'US$5.00' } },
-    refill_credits_received: usd.credits_received,
-  }, translate), { threshold: '5,000 credits', credits: '20,000 credits', rate: null })
+test('an offer reads as its price, then its credits, with no dollar figure beside a region currency', () => {
+  assert.equal(creditOfferTerms(usd, t, 'en-GB'), 'US$20.00 — 20,000 credits')
+  assert.equal(creditOfferTerms(eur, t, 'en-GB'), '€50.00 — about 57,300 credits')
 })
 
-test('a region-currency reload reads its threshold as UOA\'s value, its credits as about, from UOA\'s figures', () => {
-  assert.deepEqual(reloadOptionTerms({
+test('today\'s rate is stated in credits per unit of the region currency, or not at all for USD', () => {
+  assert.equal(creditOfferRate([usd, usd], '1000', t, 'en-GB'), null)
+  assert.equal(creditOfferRate([usd, eur], '1000', t, 'en-GB'), 'Today’s rate: €1 ≈ 1,146 credits')
+  assert.equal(creditOfferRate([{ credit_rate: { ...rate, currency: 'GBP', usd_per_unit: '1.3381' } }], '1000', t,
+    'en-GB'), 'Today’s rate: £1 ≈ 1,338 credits')
+})
+
+const usdOption = {
+  threshold: { credits: '5000', display: '5,000 credits',
+    usd_equivalent: { amount: '5', currency: 'USD' as const, display: 'US$5.00' } },
+  refill_payment_amount: usd.payment_amount, refill_credits_received: usd.credits_received,
+  monthly_cap: { amount: '100', amount_minor: '10000', currency: 'USD' as const, display: 'US$100.00' },
+}
+
+test('a USD reload option is one sentence in exact credits', () => {
+  assert.equal(reloadOptionSentence(usdOption, t, 'en-GB'),
+    'When credits fall below 5,000, add US$20.00 (20,000 credits). At most US$100.00 a month.')
+})
+
+test('a region-currency reload option is one sentence in its currency, its credits about, from UOA\'s figures', () => {
+  assert.equal(reloadOptionSentence({
     threshold: { credits: '11464', display: '11,464 credits',
       usd_equivalent: { amount: '11.464', currency: 'USD', display: 'US$11.46' } },
     threshold_value: { amount: '10', amount_minor: '1000', currency: 'EUR', display: '€10.00' },
-    refill_credits_received: eur.credits_received,
-    credit_rate: rate,
-  }, translate), { threshold: '€10.00 (≈11,464 credits)', credits: '≈57,320 credits', rate: rate.display })
+    refill_payment_amount: eur.payment_amount, refill_credits_received: eur.credits_received, credit_rate: rate,
+    monthly_cap: { amount: '200', amount_minor: '20000', currency: 'EUR', display: '€200.00' },
+  }, t, 'en-GB'), 'When credits fall below €10.00, add €50.00 (about 57,300 credits). At most €200.00 a month.')
 })
 
 test('only a GBP or EUR value is shown; a USD region\'s, or none, stays as it was', () => {

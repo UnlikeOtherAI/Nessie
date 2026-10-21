@@ -216,6 +216,25 @@ dbTest('source ownership contains registry, credentials, bindings and material p
       organizationId, teamId: a.team.id, userId: colleagueId, dashboardId: legacy.id,
       isOrganizationAdmin: false,
     }), false)
+    // A retained restriction beyond the first bounded scan still protects every page.
+    await prisma.dashboardVersion.createMany({ data: Array.from({ length: 101 }, (_, index) => ({
+      organizationId, dashboardId: legacy.id, versionNumber: index + 3,
+      widgets: [], layout: { lg: [], md: [], sm: [] }, authorType: 'user', authorId: userId, summary: 'Later change',
+    })) })
+    const scanSizes: number[] = []
+    const observedPrisma = prisma.$extends({ query: { dashboardVersion: {
+      findMany: ({ args, query }) => {
+        if (args.select?.widgets && args.select?.versionNumber) scanSizes.push(args.take ?? 0)
+        return query(args)
+      },
+    } } }) as unknown as PrismaClient
+    const history = await listDashboardVersions({ ...context, prisma: observedPrisma }, legacy.id, { limit: 10 })
+    assert.equal(history.meta.total, 103)
+    assert.equal(history.data[0]!.versionNumber, 103)
+    assert.deepEqual(scanSizes, [100, 100], 'the full retained floor is read in bounded batches')
+    scanSizes.length = 0
+    await assert.rejects(() => listDashboardVersions({ ...granted, prisma: observedPrisma }, legacy.id, { limit: 10 }))
+    assert.deepEqual(scanSizes, [100, 100], 'a private source in the second batch still denies the first page')
   } finally {
     await prisma.dashboardWidget.deleteMany({ where: { organizationId } })
     await prisma.organization.deleteMany({ where: { id: organizationId } })

@@ -31,7 +31,7 @@ export { isUniqueViolation }
  * Apps catalogue service.
  *
  * Spec: `docs/external-tool-integration.md` §2,
- * `docs/plans/2026-05-30-mcp-store-publishing-approval.md`.
+ * `docs/done/2026-05-30-mcp-store-publishing-approval.md`.
  *
  * `McpCatalogEntry` rows are installable MCP-server definitions. Every entry is
  * created `private` + `draft`, owned by its author (`ownerUserId`):
@@ -48,12 +48,22 @@ export { isUniqueViolation }
  */
 
 export type McpCatalogEntryRow = {
+  ownedCatalogId?: string | null
+  ownedCatalogLifecycle?: string | null
+  ownedCatalogSequence?: bigint | null
+  ownedCatalogMaterialDigest?: string | null
+  ownedCatalogEvidence?: unknown
+  nessieApproved?: boolean
+  madeByNessie?: boolean
+  trustLevel?: string
+  moderationState?: string
   id: string
   organizationId: string | null
   name: string
   label: string
   description: string
   purposeDescriptor?: unknown
+  contentCapabilitySnapshot?: unknown
   protocol: McpCatalogProtocol
   authMethod: McpCatalogAuthMethod
   authConfig: unknown
@@ -308,6 +318,13 @@ export const updateCatalogEntry = async (
       ...(input.vendor !== undefined ? { vendor: input.vendor } : {}),
       ...(input.sourceUrl !== undefined ? { sourceUrl: input.sourceUrl } : {}),
       ...(input.signature !== undefined ? { signature: input.signature } : {}),
+      // Management edits use the same optimistic fence as curation, including secret/config changes
+      // whose values are deliberately excluded from the public review snapshot.
+      ...(['label', 'description', 'purposeDescriptor', 'protocol', 'authMethod', 'authConfig',
+        'defaultTransportConfig', 'vendor', 'sourceUrl'].some((key) => key in input) ? {
+          contentCapabilitySnapshot: Prisma.DbNull, activeContentReviewId: null, endorsedDigest: null,
+          curationRevision: { increment: 1 },
+        } : {}),
     },
   })
 }

@@ -3,6 +3,7 @@ import {
   CardPostToolOutputSchema,
   type AgentCardSpec,
   type CardPostToolInput,
+  type MailComposeCardRecord,
 } from '@nessie/schemas'
 
 import type { BuiltinToolRuntimeContext, ToolExecutionResult } from '../tool-types.js'
@@ -148,6 +149,7 @@ const assertPreparedActions = (input: CardPostToolInput): void => {
 export const runCardPostTool = async (
   context: BuiltinToolRuntimeContext,
   input: Record<string, unknown>,
+  trusted?: { mailCompose: MailComposeCardRecord },
 ): Promise<ToolExecutionResult> => {
   const parsed = CardPostToolInputSchema.safeParse(input)
   if (!parsed.success) {
@@ -175,6 +177,7 @@ export const runCardPostTool = async (
     expiresAt,
     ...(args.prepared && Object.keys(args.prepared).length > 0 ? { preparedActions: args.prepared } : {}),
     respondentUserIds,
+    ...(trusted ? { mailCompose: trusted.mailCompose } : {}),
   })
 
   const output = CardPostToolOutputSchema.parse({

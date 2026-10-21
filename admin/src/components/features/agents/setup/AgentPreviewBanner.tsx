@@ -1,6 +1,7 @@
+import { useOpenRoute } from '../../../../navigation/useOpenRoute'
 import { useTranslation } from 'react-i18next'
-import { useLocation, useNavigate } from 'react-router-dom'
-import { readAgentPreview } from '../../../../facades/channels/dm-navigation'
+import { useLocation } from 'react-router-dom'
+import { readAgentPreview } from '../../../../providers/useDirectConversationNavigation'
 import { Icon } from '../../../primitives/icons'
 
 /**
@@ -11,7 +12,7 @@ import { Icon } from '../../../primitives/icons'
 export const AgentPreviewBanner = () => {
   const { t } = useTranslation('agentSetup')
   const location = useLocation()
-  const navigate = useNavigate()
+  const navigate = useOpenRoute()
   const preview = readAgentPreview(location.state)
   if (!preview) return null
   return (

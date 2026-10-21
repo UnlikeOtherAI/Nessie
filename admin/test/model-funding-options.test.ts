@@ -51,3 +51,12 @@ test('the shared model is listed once when the team also allows it, and choosing
   assert.equal(isSharedDefaultChoice({ ...ledgerShared, model: 'glm-5.2' }, funding), false)
   assert.equal(isSharedDefaultChoice({ ...ledgerShared, modelSubscriptionId: 'plan' }, funding), false)
 })
+
+test('a built-in can use the owner’s ChatGPT computer binding without treating it as a shared reset', () => {
+  const chatgpt = { model: 'chatgpt:opaque-profile:gpt-6.1-sol', provider: 'executor/chatgpt',
+    displayName: 'GPT-6.1 Sol', providerDisplayName: 'ChatGPT', source: 'personal_plan' as const,
+    localInferenceHostId: '11111111-1111-4111-8111-111111111111', localManifestDigest: 'a'.repeat(64) }
+  const options = modelFundingOptions([chatgpt], builtIn, funding)
+  assert.equal(options[0], chatgpt)
+  assert.equal(isSharedDefaultChoice(chatgpt, { ...funding, sharedDefault: chatgpt }), false)
+})

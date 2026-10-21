@@ -124,7 +124,7 @@ test('the registry maps each destination to its screen\'s own keys and fetchers'
     'GET /api/agents/agent-docs-1/docs',
     'GET /api/dashboards/dash-1',
     'GET /api/knowledge-base/spaces/space-1',
-    'GET /api/knowledge-base/spaces/space-1/pages',
+    'GET /api/knowledge-base/spaces/space-1/page-summaries',
     'GET /api/apps/linear',
   ])
 
@@ -137,7 +137,7 @@ test('the registry maps each destination to its screen\'s own keys and fetchers'
     agentKeys.documents('agent-docs-1'),
     dashboardKeys.detail('dash-1'),
     knowledgeKeys.space('space-1'),
-    knowledgeKeys.pages('space-1'),
+    knowledgeKeys.pageSummaries('space-1'),
     appKeys.detail('linear'),
   ]) {
     assert.notEqual(

@@ -2,7 +2,7 @@ import { ApiClientError } from '@nessie/client-core'
 import { useEffect } from 'react'
 import { useLocation } from 'react-router-dom'
 
-import { TriggerDetail } from '../../src/components/features/triggers/TriggerDetail'
+import { TriggerDetailFixture as TriggerDetail } from './TriggerDetailFixture'
 import type { AgentRecord, AgentTriggerRecord, ChannelRecord } from '../../src/lib/api-client'
 import { ProjectDocsTab } from '../../src/pages/project/ProjectDocsTab'
 import { ToastProvider } from '../../src/providers/ToastProvider'

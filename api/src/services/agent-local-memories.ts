@@ -1,5 +1,6 @@
 import { computeFingerprint } from '@nessie/memory'
 import { z } from 'zod'
+import { resolvePageLimit } from '@nessie/schemas'
 import { Prisma } from '@prisma/client'
 import { resolveExplicitPersonalThoughtAuthority, personalThoughtWhere, findExplicitPersonalThoughtCandidates,
   type PersonalThoughtScope,
@@ -51,16 +52,17 @@ const itemOf = (thought: ExplicitPersonalThought): AgentMemoryItem => ({
 })
 
 export const listLocalMemories = async (deps: AgentMemoriesDeps, actor: AuthorizedActionContext,
-  agentId: string, input: { offset?: number; query?: string; scope: 'personal' | 'shared' }): Promise<AgentMemoryList> => {
+  agentId: string, input: { offset?: number; query?: string; limit?: number; scope: 'personal' | 'shared' }): Promise<AgentMemoryList> => {
   const scope = await scopeOf(deps, actor, agentId)
   if (input.scope !== 'personal') return { card: null, nextOffset: null, records: [], retrieval: 'list', scope: input.scope }
   const offset = input.offset ?? 0
-  const rows = await findExplicitPersonalThoughtCandidates(deps.prisma, scope, { offset, query: input.query })
+  const limit = resolvePageLimit(input.limit)
+  const rows = await findExplicitPersonalThoughtCandidates(deps.prisma, scope, { offset, query: input.query, limit })
   const records: AgentMemoryItem[] = []
   for (const row of rows) {
     if (await resolveExplicitPersonalThoughtAuthority(deps.prisma, scope, row)) records.push(itemOf(row))
   }
-  return { card: null, nextOffset: rows.length === 25 ? offset + 25 : null, records, retrieval: 'list', scope: input.scope }
+  return { card: null, nextOffset: rows.length === limit ? offset + limit : null, records, retrieval: 'list', scope: input.scope }
 }
 
 export const readLocalMemory = async (deps: AgentMemoriesDeps, actor: AuthorizedActionContext,

@@ -32,7 +32,7 @@ const list = { ...fixture.list, subject, cycles: [summary] }
 const olderList = { ...list,
   cycles: [{ ...summary, cycle_id: 'bcy_older',
     period: { ...summary.period, month: '2026-06' } }], next_cursor: null }
-list.next_cursor = 'cursor_older'
+list.next_cursor = '2026-06:team'
 const credits = { ...creditsFixture,
   storefront: { ...creditsFixture.storefront, identifier: 'nessie' },
   subject: { ...creditsFixture.subject,

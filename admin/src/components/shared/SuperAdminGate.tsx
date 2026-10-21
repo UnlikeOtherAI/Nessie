@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import type { MeResponse } from '@nessie/schemas'
-import { useAuthSession } from '../../providers/AuthSessionProvider'
+import { useIsSuperAdmin } from '../../facades/auth/hooks'
+export { isSuperAdminSession, useIsSuperAdmin } from '../../facades/auth/hooks'
 
 /**
  * "Instance super-admin access required" — one sentence, one derivation,
@@ -20,12 +20,6 @@ import { useAuthSession } from '../../providers/AuthSessionProvider'
  * page that gates its queries with `enabled: isSuperAdmin` keeps doing so
  * through `useIsSuperAdmin()`, and the server re-checks either way.
  */
-
-export const isSuperAdminSession = (me: MeResponse | null): boolean =>
-  me?.user.superAdmin ?? false
-
-/** The same question, asked from a component or a hook. */
-export const useIsSuperAdmin = (): boolean => isSuperAdminSession(useAuthSession().me)
 
 type SuperAdminGateProps = {
   children?: ReactNode

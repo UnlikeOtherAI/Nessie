@@ -208,13 +208,14 @@ test('TenantHostGate sends a native shell off a tenant host through the shared p
 const assertUsesTeamSwitchDestination = (source: string) => {
   assert.match(source, /resolveTeamSwitchDestination\(\{/)
   assert.match(source, /inNativeShell: isNativeShell\(\)/)
-  assert.match(source, /window\.location\.assign\(destination\.href\)/)
+  assert.match(source,
+    /window\.location\.assign\(await prepareTenantDocumentNavigation\(destination\.href, readCurrentToken\(\)\)\)/)
   // The guarded navigation is the only document navigation.
   assert.equal(source.match(/window\.location\.assign\(/g)?.length, 1)
 }
 
 test('every in-app switch lands through the one hook', () => {
-  const hook = readSource('../src/facades/team/navigation.ts')
+  const hook = readSource('../src/providers/useTeamSwitchNavigation.ts')
   assertUsesTeamSwitchDestination(hook)
   assert.match(hook, /currentHostServesApp: true/)
   assert.match(hook, /currentHostIsTenant: Boolean\(tenantHost\?\.kind\)/)
@@ -260,7 +261,8 @@ test('OrgPortal leaves the portal host through the shared policy', () => {
 test('TenantReturnHandoff never follows a tenant return in a native shell', () => {
   const handoff = readSource('../src/layouts/tenant/TenantReturnHandoff.tsx')
   assert.match(handoff, /tenantReturnDestination\(\{\s*inNativeShell: isNativeShell\(\)/)
-  assert.match(handoff, /if \(target\) window\.location\.assign\(target\)/)
+  assert.match(handoff, /if \(!target\) return/)
+  assert.match(handoff, /prepareTenantDocumentNavigation\(target, readCurrentToken\(\)\)/)
   assert.equal(handoff.match(/window\.location\.assign\(/g)?.length, 1)
 })
 

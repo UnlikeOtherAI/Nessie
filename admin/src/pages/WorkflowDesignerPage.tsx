@@ -1,3 +1,4 @@
+import { useOpenRoute } from '../navigation/useOpenRoute'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type {
   HTMLAttributes,
@@ -6,7 +7,7 @@ import type {
   PointerEvent as ReactPointerEvent,
 } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useLocation, useNavigate } from 'react-router-dom'
+import { useLocation } from 'react-router-dom'
 import { useWorkflowDesignerAvailable } from '../components/features/workflow-designer/designer-availability'
 import { WorkflowCanvas } from '../components/features/workflow-designer/WorkflowCanvas'
 import { WorkflowCanvasEmptyState } from '../components/features/workflow-designer/WorkflowCanvasEmptyState'
@@ -38,6 +39,7 @@ import { useWorkflowCanvasInteractions } from './workflow-designer/useWorkflowCa
 import { useWorkflowDesignerState } from './workflow-designer/useWorkflowDesignerState'
 import { useWorkflowGraphIo } from './workflow-designer/useWorkflowGraphIO'
 import { useWorkflowViewport } from './workflow-designer/useWorkflowViewport'
+import { useWorkflowSiteAgent } from './workflow-designer/useWorkflowSiteAgent'
 
 const normalizeReturnTo = (pathname: string, search: string, hash: string) =>
   `${pathname}${search}${hash}`
@@ -64,7 +66,7 @@ const nodeIdUnder = (target: EventTarget | null): string | undefined =>
  */
 export const WorkflowDesignerPage = () => {
   const { t } = useTranslation('workflows')
-  const navigate = useNavigate()
+  const navigate = useOpenRoute()
   const location = useLocation()
   const designerAvailable = useWorkflowDesignerAvailable()
 
@@ -269,6 +271,17 @@ export const WorkflowDesignerPage = () => {
     // eslint-disable-next-line react-hooks/exhaustive-deps -- selectedNode identity changes on every drag frame.
   }, [ensureNodeVisible, selectedNode?.id])
 
+  useWorkflowSiteAgent(canvasRef, {
+    enabled: designerAvailable && !graphIo.isWorkflowTemplateLoading,
+    nodes, connections: state.connections, selectedNodeId,
+    select: canvas.selectNode, move: canvas.moveNode, connect: canvas.connectNodes,
+    remove: setPendingRemoval, removeConnection: canvas.handleConnectionDelete,
+    add: (afterNodeId, port) => {
+      if (canvasRef.current) openMenuFor(canvasRef.current,
+        afterNodeId ? { kind: 'after', nodeId: afterNodeId, port } : { kind: 'center' })
+    },
+  })
+
   if (!designerAvailable) {
     return (
       <div
@@ -296,14 +309,10 @@ export const WorkflowDesignerPage = () => {
         saveError={graphIo.saveError ?? testRun.error}
         saveMessage={graphIo.saveMessage}
         workflowTemplateId={graphIo.workflowTemplateId}
-        autoSaveDraft={graphIo.autoSaveDraft}
-        onToggleAutoSaveDraft={() =>
-          graphIo.setAutoSaveDraft((currentValue) => !currentValue)
-        }
         hasWorkflowToSave={graphIo.hasWorkflowToSave}
         isSavingWorkflow={graphIo.isSavingWorkflow}
         onBack={graphIo.handleBack}
-        onSave={() => {
+        onCreate={() => {
           void graphIo.persistWorkflow('manual').catch(() => undefined)
         }}
         onTestRun={() => {

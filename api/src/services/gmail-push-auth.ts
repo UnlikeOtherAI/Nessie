@@ -1,12 +1,13 @@
 import { pinnedFetch } from '@nessie/runtime'
-import { createPublicKey, verify, type JsonWebKey } from 'node:crypto'
+import { decodeProtectedHeader, importJWK, jwtVerify, type JWK } from 'jose'
 
-type Key = JsonWebKey & { kid: string }
+type Key = JWK & { kid: string }
+type ImportedKey = { kid: string; key: Awaited<ReturnType<typeof importJWK>> }
 type Deps = { audience: string; serviceAccount: string; fetch?: typeof pinnedFetch; now?: () => number }
 
 /** Fixed Google JWKS, bounded cache, and an exact Pub/Sub push identity. */
 export const createGmailPushVerifier = (deps: Deps) => {
-  let keys: Key[] = []
+  let keys: ImportedKey[] = []
   let expiresAt = 0
   let lastFetchedAt = -Infinity
   let fetching: Promise<void> | null = null
@@ -19,7 +20,11 @@ export const createGmailPushVerifier = (deps: Deps) => {
       if (!response.ok) throw new Error('Google signing keys unavailable')
       const body = await response.json() as { keys?: Key[] }
       if (!Array.isArray(body.keys) || body.keys.length > 20) throw new Error('Invalid Google signing keys')
-      keys = body.keys.filter((key) => key.kty === 'RSA' && typeof key.kid === 'string')
+      const imported = await Promise.allSettled(body.keys
+        .filter((key) => key.kty === 'RSA' && typeof key.kid === 'string'
+          && (key.alg === undefined || key.alg === 'RS256') && (key.use === undefined || key.use === 'sig'))
+        .map(async (key) => ({ kid: key.kid, key: await importJWK(key, 'RS256') })))
+      keys = imported.flatMap((result) => result.status === 'fulfilled' ? [result.value] : [])
       lastFetchedAt = (deps.now ?? Date.now)()
       expiresAt = lastFetchedAt + 5 * 60_000
     })().finally(() => { fetching = null })
@@ -32,9 +37,10 @@ export const createGmailPushVerifier = (deps: Deps) => {
     try {
       const parts = token.split('.')
       if (parts.length !== 3) return false
-      const [head, payload, signature] = parts as [string, string, string]
-      const header = JSON.parse(Buffer.from(head, 'base64url').toString()) as { alg?: string; kid?: string }
-      if (header.alg !== 'RS256' || typeof header.kid !== 'string') return false
+      const header = decodeProtectedHeader(token)
+      if (header.alg !== 'RS256' || typeof header.kid !== 'string'
+        || header.b64 !== undefined || header.crit !== undefined
+        || (header.typ !== undefined && header.typ !== 'JWT')) return false
       const now = (deps.now ?? Date.now)()
       if (now >= expiresAt) {
         if (fetching) await fetching
@@ -45,15 +51,19 @@ export const createGmailPushVerifier = (deps: Deps) => {
       if (!key && now - lastFetchedAt >= 60_000) {
         await fetchKeys(); key = keys.find((value) => value.kid === header.kid)
       }
-      if (!key || !verify('RSA-SHA256', Buffer.from(`${head}.${payload}`),
-        createPublicKey({ key, format: 'jwk' }), Buffer.from(signature, 'base64url'))) return false
-      const claims = JSON.parse(Buffer.from(payload, 'base64url').toString()) as Record<string, unknown>
-      return (claims.iss === 'https://accounts.google.com' || claims.iss === 'accounts.google.com')
-        && claims.aud === deps.audience
+      if (!key) return false
+      const { payload: claims } = await jwtVerify(token, key.key, {
+        algorithms: ['RS256'],
+        audience: deps.audience,
+        issuer: ['https://accounts.google.com', 'accounts.google.com'],
+        requiredClaims: ['exp', 'iat'],
+        currentDate: new Date(now),
+      })
+      return claims.aud === deps.audience
         && claims.email === deps.serviceAccount
         && claims.email_verified === true
-        && typeof claims.exp === 'number' && claims.exp * 1000 > now
-        && typeof claims.iat === 'number' && claims.iat * 1000 <= now + 60_000
+        && typeof claims.exp === 'number' && Number.isFinite(claims.exp) && claims.exp * 1000 > now
+        && typeof claims.iat === 'number' && Number.isFinite(claims.iat) && claims.iat * 1000 <= now + 60_000
     } catch { return false }
   }
 }

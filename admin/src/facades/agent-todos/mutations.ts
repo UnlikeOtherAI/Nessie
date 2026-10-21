@@ -58,6 +58,8 @@ export const useUpdateAgentTodoTemplate = () => {
       )
     },
     onSuccess: (_data, input) => invalidateTemplates(queryClient, input.agentId),
+    // A refused revision is read again, so the editor can take the newer one.
+    onError: (_error, input) => invalidateTemplates(queryClient, input.agentId),
   })
 }
 

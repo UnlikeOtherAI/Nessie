@@ -1,5 +1,6 @@
 import type { FastifyInstance, FastifyRequest } from 'fastify'
 import {
+  confirmAgentMailSubscription,
   resolveAgentMailReadiness,
   verifySnsMessage,
   type SnsVerificationFailure,
@@ -26,9 +27,9 @@ import type { RouteDeps } from './types.js'
  *     alone proves nothing about who sent it;
  *  3. a recognised SES payload shape, decided in the worker.
  *
- * `SubscriptionConfirmation` is refused outright: the API subscribes itself to
- * the configured topic at startup, so a confirmation arriving here is either
- * unnecessary or a stranger probing for a live endpoint.
+ * Operators create the HTTPS subscription during deployment. Its confirmation
+ * must be signed by the configured topic before the API confirms its token
+ * through the AWS SDK. The sender-supplied SubscribeURL is never fetched.
  *
  * Verification happens synchronously and the request is *not* acked when it
  * fails — an unverified caller learns nothing about whether this deployment
@@ -79,7 +80,7 @@ export const registerAgentEmailInboundRoutes = (
       }
 
       const rawBody = readRawBody(request)
-      if (rawBody.length > MAX_BODY_BYTES) {
+      if (Buffer.byteLength(rawBody, 'utf8') > MAX_BODY_BYTES) {
         sendApiError(
           reply,
           413,
@@ -102,6 +103,18 @@ export const registerAgentEmailInboundRoutes = (
           'agent email inbound: SNS verification failed',
         )
         return reply.code(statusForFailure(verified.reason)).send({ error: verified.reason })
+      }
+
+      if (verified.envelope.Type === 'SubscriptionConfirmation') {
+        try {
+          await confirmAgentMailSubscription(readiness.config, verified.envelope.Token as string)
+          return reply.code(200).send({ ok: true })
+        } catch {
+          // Do not log the envelope/token. A non-2xx keeps SNS recovery visible.
+          request.log.error('agent email inbound: SNS subscription confirmation failed')
+          sendApiError(reply, 502, 'SUBSCRIPTION_CONFIRMATION_FAILED', 'Could not confirm mail delivery.')
+          return reply
+        }
       }
 
       try {

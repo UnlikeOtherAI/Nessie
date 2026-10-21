@@ -8,6 +8,7 @@ import { PageBody, Section } from '../../../shared/PageBody'
 import { SettingsGroup, SettingsLinkRow } from '../../../shared/SettingsRows'
 import { AgentDocumentsTab } from '../AgentDocumentsTab'
 import { AgentInstructionsField, AgentMannerFields } from './AgentConfigFields'
+import { AgentSaveLine } from './AgentSaveLine'
 import { BuiltInAgentNote } from './BuiltInAgentNote'
 import type { AgentConfigForm } from './useAgentConfigForm'
 
@@ -22,8 +23,9 @@ type AgentInstructionsTabProps = {
 
 /**
  * Instructions: what the agent is told. Its `AGENTS.md` and its manner
- * (`personality.md`) are fields of the page's form, saved with Settings; its
- * other documents are the same Knowledge workspace the Finder opens.
+ * (`personality.md`) are fields of the page's form, each saved when typing
+ * rests or the field is left; its other documents are the same Knowledge
+ * workspace the Finder opens.
  */
 export const AgentInstructionsTab = ({
   agent,
@@ -52,6 +54,7 @@ export const AgentInstructionsTab = ({
   return (
     <PageBody>
       <div className="agent-form-terse settings-content-stack">
+        {readOnly ? null : <AgentSaveLine form={form} />}
         {builtIn ? <BuiltInAgentNote /> : null}
         {core?.state === 'oversized' ? (
           <Notice tone="warning">

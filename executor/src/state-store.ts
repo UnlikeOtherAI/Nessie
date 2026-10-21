@@ -1,6 +1,6 @@
 import { randomBytes } from 'node:crypto'
 import { open, readFile, readdir, unlink } from 'node:fs/promises'
-import { basename, dirname, isAbsolute, resolve } from 'node:path'
+import { basename, dirname, isAbsolute, join, resolve } from 'node:path'
 
 import {
   canonicalExecutorJson,
@@ -354,7 +354,7 @@ const removeOwnerOnlyFile = async (path: string): Promise<void> => {
   }
 }
 
-const withStateMutationLock = async <T>(stateDir: string, mutate: () => Promise<T>): Promise<T> => {
+export const withStateMutationLock = async <T>(stateDir: string, mutate: () => Promise<T>): Promise<T> => {
   const lockPath = resolve(stateDir, STATE_MUTATION_LOCK_FILE)
   let handle: Awaited<ReturnType<typeof open>>
   try {
@@ -686,6 +686,9 @@ export const saveExecutorState = async (
       throw new Error('Executor state changed before this update could be saved.')
     }
     const grantPath = deepTestSourceGrantPath(stateDir)
+    if (currentState === null || currentState.executorId !== state.executorId) {
+      await removeOwnerOnlyFile(join(stateDir, 'deeptest-inference-grant.json'))
+    }
     const executionGrantPath = deepTestExecutionGrantPath(stateDir)
     const nextGrant = sourceGrantFor(state)
     const currentGrant = await loadExecutorDeepTestSourceGrant(grantPath).catch(() => null)
@@ -756,6 +759,7 @@ export const revokeExecutorDeepTestExecutionGrant = async (stateDir: string): Pr
 export const clearExecutorState = async (stateDir: string): Promise<void> => {
   await assertSecureDirectory(stateDir)
   await withStateMutationLock(stateDir, async () => {
+    await removeOwnerOnlyFile(join(stateDir, 'deeptest-inference-grant.json'))
     await removeOwnerOnlyFile(deepTestExecutionGrantPath(stateDir))
     await removeOwnerOnlyFile(deepTestSourceGrantPath(stateDir))
     await removeOwnerOnlyFile(statePath(stateDir))

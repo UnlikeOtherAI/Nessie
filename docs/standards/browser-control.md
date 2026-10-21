@@ -128,3 +128,22 @@ projection retains public labels and omits those values. The captured Chromium
 fixture is shared by TypeScript and guest Go regression tests; the worker verifies
 filtered reference-to-node mapping, private metadata omission, and older-guest
 refusal. This fixture uses no Browserbase session or user browser profile.
+
+## Cloud and private browser transport invariants
+
+Agents drive a real Chromium in the cloud (Browserbase) as well as the one the executor runs on a person's machine (phase 1 shipped 2026-09-02). The browser verbs are the executor's own closed grammar reused verbatim under their own `requiresExplicitGrant` key; connection scope follows the surface that accepted the key; and because browser-hours are money, release is fused to `updateRunStatus` while a reaper stops strays by calling Browserbase. Those invariants, their rationale and the as-built deltas (§5a) live in [docs/plans/2026-09-02-browserbase-cloud-browsers.md](../plans/2026-09-02-browserbase-cloud-browsers.md) — read it before touching this.
+
+Private browser access, human control, selected-site Chrome import, and their
+explicit grants are a separate contract: read
+[docs/plans/2026-09-07-private-browser-access-and-import.md](../plans/2026-09-07-private-browser-access-and-import.md)
+before touching those surfaces.
+
+Every login store belongs to one team; a team's agents share its one team
+session, a person's personal session opens only in their private
+conversation with their personal agents or the global agents, every agent
+and person keeps its own tabs, and a store of another team or person answers
+as a missing one. One grant covers every browser verb. A person drives the
+browser themselves only from their conversation with themselves, and a team
+sign-in needs their "shared with the whole team" confirmation. Read
+[docs/plans/2026-10-01-personal-browser-grants-and-shared-profile.md](../plans/2026-10-01-personal-browser-grants-and-shared-profile.md)
+before touching login stores, saved tabs or the Browser column's resting face.

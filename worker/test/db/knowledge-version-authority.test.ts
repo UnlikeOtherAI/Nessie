@@ -155,3 +155,51 @@ runDatabaseTest('listing legacy drafts retains their real body hashes without sh
     finally { await pipeline.stop() }
   }
 })
+
+runDatabaseTest('a requested private document read keeps its human principal at the next provider boundary', async () => {
+  const pipeline = await startMockPipeline({ workers: 0 })
+  const { prisma } = pipeline
+  const scope = await seedScope(prisma, 'requester-document-authority')
+  const seeded = await seedRun(prisma, scope, 'Use my project decisions to prepare the email update.')
+  try {
+    const provider = createNativeKnowledgeProvider(prisma)
+    const space = await provider.createSpace({ createdBy: scope.userId, memberUserIds: [scope.userId],
+      name: 'My project decisions', organizationId: scope.organizationId, projectId: scope.projectId,
+      userId: scope.userId, visibility: 'private' })
+    const page = await provider.createPage({ authorId: scope.userId, authorType: 'user',
+      body: '<p>We agreed to send the release update on Friday.</p>', createdBy: scope.userId,
+      organizationId: scope.organizationId, projectId: scope.projectId, spaceId: space.id,
+      title: 'Project decisions' })
+    const channel = { ...await prisma.channel.findUniqueOrThrow({ where: { id: scope.channelId } }),
+      owningTeamId: scope.teamId }
+    for (const agentKind of ['personal_assistant', 'shared'] as const) {
+      const consumedSources = createConsumedSourceSink()
+      const context = { agent: { id: scope.agentId, agentKind }, channel, consumedSources,
+        run: { id: seeded.runId } } as unknown as RunContext
+      const toolContext = { actorContext: seeded.payload.actorContext, agentId: scope.agentId, agentKind,
+        channel, consumedSources, prisma, run: { id: seeded.runId } } as unknown as BuiltinToolRuntimeContext
+      const result = await runKbPageReadTool(toolContext, { pageId: page.id })
+      assert.match(result.outputPreview, /send the release update on Friday/)
+      const receipt = currentContextSourceReceipt(context)
+      const authorize = () => authorizeContextSources(pipeline.deps, seeded.payload, context, [receipt])
+      await authorize()
+
+      const autonomous = { ...seeded.payload, interactive: false, actorContext: {
+        ...seeded.payload.actorContext, actor: { actorId: scope.agentId, actorType: 'agent' as const, roles: [] },
+        actionContext: { ...seeded.payload.actorContext.actionContext, effectiveUserId: undefined },
+      } }
+      await assert.rejects(authorizeContextSources(pipeline.deps, autonomous, context, [receipt]), /revoked/)
+      await prisma.organizationMember.update({ where: {
+        organizationId_userId: { organizationId: scope.organizationId, userId: scope.userId },
+      }, data: { deactivatedAt: new Date() } })
+      await assert.rejects(authorize(), /revoked|access|identity|authority/i)
+      await prisma.organizationMember.update({ where: {
+        organizationId_userId: { organizationId: scope.organizationId, userId: scope.userId },
+      }, data: { deactivatedAt: null } })
+      await authorize()
+    }
+  } finally {
+    try { await cleanupScope(prisma, pipeline.pool, scope, [seeded.runId]) }
+    finally { await pipeline.stop() }
+  }
+})

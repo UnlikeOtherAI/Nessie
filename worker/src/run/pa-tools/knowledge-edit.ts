@@ -87,7 +87,7 @@ export const runKbDocumentEditTool = async (
   if (!(await canReadPageVersions(context, page, disclosureViewer))) {
     throw new Error('You do not have access to this knowledge page.')
   }
-  recordPageVersionRead(context, page)
+  await recordPageVersionRead(context, page)
 
   const document = await (dependencies.readDocument ?? readMarkdownDocument)(
     context.prisma,

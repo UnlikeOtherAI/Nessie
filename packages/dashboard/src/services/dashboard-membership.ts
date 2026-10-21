@@ -47,7 +47,7 @@ export const createDashboardMembership = (
         where: { id: channelId, deletedAt: null },
         select: { dashboardId: true, organizationId: true, projectId: true },
       })
-      if (!channel || !options.authority.teamId) return false
+      if (!channel || !channel.projectId || !options.authority.teamId) return false
       const team = await prisma.team.count({ where: { id: options.authority.teamId,
         OR: [{ project: { organizationId: channel.organizationId } },
           { projects: { some: { organizationId: channel.organizationId } } }],

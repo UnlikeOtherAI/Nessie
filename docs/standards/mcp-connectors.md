@@ -5,6 +5,25 @@ so it is read when the work touches this area rather than loaded into every
 session. `AGENTS.md` carries the one-line invariant and points here; **this
 file is the rule**.
 
+Platform catalogue content editing uses the existing Apps detail's Edit dialog,
+not a second administration catalogue. Its API rechecks live platform-superuser
+authority and only reaches public instance-global user-managed rows. Credential
+and transport fields never enter the member-safe presenter or the curation form.
+Explicit checks can capture public unauthenticated advertised metadata; ordinary
+account discovery can invalidate global evidence but never copy personalized
+metadata into it. Missing prompt templates or discovery coverage cannot earn a
+checked badge. See [the App Store](app-store.md) and
+[app curation verification](../testing/app-curation.md).
+The explicit reviewer uses bounded complete metadata discovery through the
+existing MCP connection and egress guards. It covers all tools, resources,
+resource templates and prompt listing pages under one deadline and size budget.
+Repeated cursors, duplicate identifiers, inconsistent counts or any missing
+listing leave coverage incomplete. It never reads a resource's contents or
+invokes a prompt. A canonical opaque configuration fingerprint binds evidence
+to every configuration value without storing credential contents in snapshots.
+Every candidate save rejects structurally detected credential material before
+persisting evidence, including saves that do not request a model check.
+
 - MCP connector management logic (catalog, instances, probe, projection,
   credentials, secret store, library, discovery, OAuth) lives in
   `@nessie/mcp-manage` and is shared by the API routes and the worker's
@@ -236,3 +255,39 @@ selection and waiting-run continuation use the same connector lifecycle and
 explicit tool-grant writers; see [Xero](xero.md). Connection-card changes publish
 `app.connection.updated` after commit on the requesting person's WebSocket
 lane, and its presenter rechecks current access before exposing any action.
+
+## Selected-team management boundary
+
+Low-level instance, OAuth and credential writes share `resolveMcpUserAccess`
+with the Apps surface. Callers pass the selected team; a missing team grants no
+team, project or channel reach. Organisation administrators manage resources
+inside that team only. Their role never bypasses scope containment. Personal
+connections stay with their owning person; organisation/system connector
+configuration retains its organisation control-plane reach.
+
+`canStartOAuthForInstance` takes the selected team as its fifth argument.
+Interactive callers also pass the admitted role as its sixth argument, through
+`mcpRoleFromRoles`. `resolveMcpUserAccess` first reads the organisation binding.
+In genuine unbound local mode it always reads current active membership, even
+when an actor carries an owner role or null/omitted standing; missing or
+deactivated local membership grants no reach. In a bound organisation it uses
+the admitted live role before deriving scope IDs and never reads a local role
+mirror: assigning a role after a stale local admin expanded the IDs is too late.
+Delegated PA connector tools use `resolveLiveActingMember` before this read.
+A bound delegated caller without a current role has no connector reach, including
+personal or organisation scopes. Autonomous catalogue metadata retains its
+existing restricted entries, but requires an active selected-team channel; its
+product-owned scope never becomes a human administrator role.
+`storeInstanceSecret` takes the complete resolved access and refuses an
+unreachable instance before writing to the vault. Narrow credential placement
+does not substitute for instance reach.
+
+The Designer's existing protected-access grant and inspect verbs resolve the
+original run person's live authority before any grant transaction. Bound
+selected-team admission comes from UOA; genuine local mode additionally checks
+current membership in the selected team. Their instance list receives that
+exact team and normalized current role, with project/channel reach intersected
+with product membership. Managing a team's connectors never lets the Designer
+grant another person's private connection or an unjoined private room's tools.
+The focused CI correction and retained failure evidence are described in
+[identity CI verification](../testing/identity-ci-correction.md).

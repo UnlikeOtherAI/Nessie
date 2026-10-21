@@ -10,11 +10,13 @@
     }
   },
   "scripts": {
+    "test:mail-reply": "node --test --import tsx test/mail-surface.test.ts test/gmail-read-reply.test.ts test/mime-build.test.ts",
     "test:soft-budgets": "node --test --import tsx test/**/*.test.ts",
     "build": "node --max-old-space-size=5120 ../../node_modules/typescript/bin/tsc -p tsconfig.build.json",
     "lint": "eslint src test --max-warnings 0",
     "test": "node --test --import tsx test/**/*.test.ts",
-    "typecheck": "node --max-old-space-size=5120 ../../node_modules/typescript/bin/tsc --noEmit -p tsconfig.json"
+    "typecheck": "node --max-old-space-size=5120 ../../node_modules/typescript/bin/tsc --noEmit -p tsconfig.json",
+    "test:email-attachments": "node --test --import tsx test/gmail-drafts.test.ts test/gmail-read-reply.test.ts test/mime-build.test.ts"
   },
   "dependencies": {
     "@nessie/agent-mail": "workspace:*",

@@ -179,7 +179,12 @@ const RateLimitRuleSchema = z.object({
 export const NessieConfigSchema = z.object({
   mode: NessieModeSchema,
   integrations: z.object({
+    siteAgentPilotInstallationId: z.string().uuid().optional(),
     deepCrmMcpUrl: DeepCrmMcpUrlSchema.default(DEFAULT_DEEPCRM_MCP_URL),
+    // The one-line token OpenAI's plugin portal asks a publisher to serve at
+    // `/.well-known/openai-apps-challenge`, proving it runs this MCP host.
+    // Public by nature; absent, that path answers 404.
+    openAiAppsChallenge: z.string().trim().min(1).max(512).regex(/^[\x21-\x7e]+$/).optional(),
   }).default({}),
   // Hard ceiling on graceful shutdown. Every long-lived process (API, gateway)
   // arms a timer for this long when it starts draining and calls
@@ -269,6 +274,11 @@ export const NessieConfigSchema = z.object({
       // Polling is legitimately repetitive — a person may sit on the code
       // screen for a minute or two — so the account allowance is generous
       // while still bounding what one member can aim at the provider.
+      // OAuth Dynamic Client Registration for the MCP endpoint. Public and
+      // writes a row per call, so it has its own ceiling; generous because
+      // ChatGPT registers from a handful of shared egress addresses, one
+      // registration per person who connects it.
+      agentClientRegistrationIp: RateLimitRuleSchema.default({ max: 60, windowMs: 10 * 60_000 }),
       subscriptionDeviceIp: RateLimitRuleSchema.default({ max: 240, windowMs: 10 * 60_000 }),
       subscriptionDeviceAccount: RateLimitRuleSchema.default({ max: 120, windowMs: 10 * 60_000 }),
       // Dictation posts an audio clip per utterance. The IP ceiling bounds an
@@ -276,6 +286,32 @@ export const NessieConfigSchema = z.object({
       // person can aim at the speech provider, which is billed per second.
       voiceTranscriptionIp: RateLimitRuleSchema.default({ max: 30, windowMs: 10 * 60_000 }),
       voiceTranscriptionAccount: RateLimitRuleSchema.default({ max: 20, windowMs: 10 * 60_000 }),
+      // A newsletter signup form is public by design (docs/standards/newsletter.md
+      // → "Keeping the forms clean"). One place may submit twenty a minute with
+      // a solved challenge and five without one (a plain form post), one form
+      // takes six hundred an hour, and one address is sent one confirmation
+      // email in five minutes and five in a day, so nobody can be mail-bombed
+      // through a team's mailbox.
+      newsletterSubscribeIp: RateLimitRuleSchema.default({ max: 20, windowMs: 60_000 }),
+      newsletterSubscribePlainIp: RateLimitRuleSchema.default({ max: 5, windowMs: 60_000 }),
+      newsletterSubscribeForm: RateLimitRuleSchema.default({ max: 600, windowMs: 60 * 60_000 }),
+      newsletterSignupAddress: RateLimitRuleSchema.default({ max: 1, windowMs: 5 * 60_000 }),
+      newsletterSignupAddressDay: RateLimitRuleSchema.default({ max: 5, windowMs: 24 * 60 * 60_000 }),
+      // Every page with a form asks for one challenge as it loads, and the
+      // answer notes where the form is live, so a place gets a page view a
+      // second: generous for people, a ceiling for a script.
+      newsletterChallengeIp: RateLimitRuleSchema.default({ max: 60, windowMs: 60_000 }),
+      // A contact form is public by design too (docs/standards/contact-forms.md),
+      // and keeps buckets of its own so a flood of one kind of form never spends
+      // the other's: the same place, form and challenge limits as a signup form,
+      // and one marketing confirmation email per address in five minutes and five
+      // in a day, counted only when the marketing box was ticked.
+      contactSubmitIp: RateLimitRuleSchema.default({ max: 20, windowMs: 60_000 }),
+      contactSubmitPlainIp: RateLimitRuleSchema.default({ max: 5, windowMs: 60_000 }),
+      contactSubmitForm: RateLimitRuleSchema.default({ max: 600, windowMs: 60 * 60_000 }),
+      contactMarketingAddress: RateLimitRuleSchema.default({ max: 1, windowMs: 5 * 60_000 }),
+      contactMarketingAddressDay: RateLimitRuleSchema.default({ max: 5, windowMs: 24 * 60 * 60_000 }),
+      contactChallengeIp: RateLimitRuleSchema.default({ max: 60, windowMs: 60_000 }),
       // SSO authorize-URL minting used to borrow `mcpOauthIp`'s thresholds
       // because it had no rule of its own; it is a different surface and now
       // carries one (2026-09-05 review, FO3-7). Same starting numbers.
@@ -342,6 +378,14 @@ export const NessieConfigSchema = z.object({
     // `GET /api/auth/landing-teams` only — never part of the API-wide CORS
     // allowlist (docs/standards/team-hosts.md). Empty: no landing is admitted.
     landingOrigins: z
+      .array(z.string().refine(isBareOrigin, 'must be a bare http(s) origin, e.g. https://example.com'))
+      .default([]),
+    // `NESSIE_MCP_ALIAS_ORIGINS`: other origins that serve this API's MCP
+    // endpoint at `/mcp` by proxying it, e.g. `https://nessie.works`. A
+    // request arriving through one is described with that origin as its
+    // resource, and sign-in accepts it as a `resource`
+    // (api/src/lib/public-origin.ts). Empty: the API's own origin only.
+    mcpAliasOrigins: z
       .array(z.string().refine(isBareOrigin, 'must be a bare http(s) origin, e.g. https://example.com'))
       .default([]),
   }),

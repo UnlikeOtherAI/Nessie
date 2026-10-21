@@ -43,6 +43,34 @@ file is the rule**.
   agent arm cannot name an ordinary agent from another team. System Personal
   Assistant semantics remain unchanged. The PostgreSQL regression is
   `packages/mcp-manage/test/app-selected-team-postgres.test.ts`.
+- **Catalogue curation lives in the app's existing detail page.** Only a live
+  platform superuser sees Edit. The shared dialog edits catalogue text and links,
+  with a classification dropdown for Nessie made, Nessie approved, Checked for
+  prompt injection and Public unverified. Management transport and credential
+  settings retain their existing surface and permissions. A classification is
+  separate from legacy trust/moderation gates; blocked remains blocked, and a
+  historical verified badge is never proof that a content scan ran.
+  People see one trust chip, decided once in
+  `admin/src/components/features/apps/app-trust.ts`: **Reviewed by Nessie** (a
+  current Nessie approval, endorsement or passed content check; the hero adds
+  the test date and a link to the review), **Made by Nessie**, **Not reviewed**
+  (help: “Nessie hasn't checked this app. Connect it only if you trust who made
+  it.”) or **Blocked**. A card shows the chip only when it is news, so
+  Not reviewed appears on the detail page and not on every registry card.
+  Draft saves leave live content intact. Changing content requires a complete,
+  successful check of that exact immutable candidate before Apply. Authorship
+  and endorsement changes for unchanged content remain separate decisions.
+  Registry sync respects the explicit curated-field mask, including intentional
+  clears and text saved equal to upstream. Metadata/configuration/capability
+  changes revoke old review evidence and fence stale candidates through the
+  curation revision. Reviewed resource-template metadata is refreshed with
+  bounded pagination, including changes that leave capability counts unchanged.
+  Account metadata may revoke evidence but never replace global review content.
+  A failed explicit public discovery clears the old complete advertisement and
+  check/endorsement evidence before creating the saved candidate; retained
+  edits cannot be checked or applied against stale advertised content.
+  The UI and focused gates are described in
+  [app curation verification](../testing/app-curation.md).
 - **App Store connect orchestrates the existing OAuth/instance machinery; it is
   never a second stack.** `POST /api/apps/:slug/connect` sequences
   `createInstance` → probe → `startOAuth`. PKCE must be present on BOTH legs —
@@ -84,7 +112,8 @@ file is the rule**.
   unavailable until someone grants them.
 - **A custom app's saved transport can be corrected in Manage.** Its author
   or an organisation administrator may switch a custom entry between
-  streamable HTTP and legacy SSE at the existing endpoint. The endpoint is
+  streamable HTTP and legacy SSE at the existing endpoint; choosing the method
+  saves it, and a refusal puts the one in use back. The endpoint is
   read-only in this flow: changing it could send an already connected
   account's credential to a different server. The server merges only the
   transport discriminator into the saved configuration, preserves headers and
@@ -181,7 +210,7 @@ Facts not restated there:
   `/admin/apps/integrations/<slug>` (the slugs are
   `admin/src/components/features/apps/integrations-shelf.ts`). All apps is the
   registry this file describes — search, the Installed filter (`?filter=`,
-  All apps only; a tier change clears it), categories, the Community badge and
+  All apps only; a tier change clears it), categories, the trust chip and
   **Add a custom app**. An app's page is
   `/admin/apps/:slug?tab=about|connect|accounts|agents|manage`, About by
   default: About (the hero, capabilities and links); Connect (who it is

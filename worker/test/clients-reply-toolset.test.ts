@@ -4,6 +4,15 @@ import test from 'node:test'
 import {
   BUILTIN_TOOL_DEFINITIONS,
   BUILTIN_TOOL_IDS,
+  CLIENTS_AFFILIATION_CONFIRM_TOOL_ID,
+  CLIENTS_AFFILIATION_CREATE_TOOL_ID,
+  CLIENTS_AFFILIATION_PREPARE_TOOL_ID,
+  CLIENTS_CRM_SUGGESTIONS_TOOL_ID,
+  CLIENTS_CRM_SUGGESTION_DECIDE_TOOL_ID,
+  CLIENTS_CRM_SUGGESTION_CONFIRM_TOOL_ID,
+  CLIENTS_IDENTITY_ASSIGN_TOOL_ID,
+  CLIENTS_IDENTITY_CRM_SEARCH_TOOL_ID,
+  CLIENTS_IDENTITY_LOOKUP_TOOL_ID,
   CLIENTS_TEXT_TOOL_ID,
   CLIENTS_TOOL_IDS,
   TOOL_CATALOG_NAME,
@@ -29,6 +38,11 @@ import { resolveAgentTools } from '../src/run/tool-policy.js'
 
 const definitions = new Map(BUILTIN_TOOL_DEFINITIONS.map((tool) => [tool.id, tool]))
 const allowEverything = Object.fromEntries(BUILTIN_TOOL_DEFINITIONS.map((tool) => [tool.id, true]))
+const personOnlyClients = new Set([CLIENTS_TEXT_TOOL_ID, CLIENTS_IDENTITY_LOOKUP_TOOL_ID,
+  CLIENTS_IDENTITY_CRM_SEARCH_TOOL_ID, CLIENTS_IDENTITY_ASSIGN_TOOL_ID,
+  CLIENTS_AFFILIATION_PREPARE_TOOL_ID, CLIENTS_AFFILIATION_CREATE_TOOL_ID,
+  CLIENTS_AFFILIATION_CONFIRM_TOOL_ID, CLIENTS_CRM_SUGGESTIONS_TOOL_ID,
+  CLIENTS_CRM_SUGGESTION_DECIDE_TOOL_ID, CLIENTS_CRM_SUGGESTION_CONFIRM_TOOL_ID])
 
 /** What the agent could reach on any other run: a CRM connector and a paired machine. */
 const connector = (): McpToolset => ({
@@ -83,7 +97,7 @@ const assemble = async (input: { clientsReply: boolean; clientsChannels: boolean
     isHandoffTurn: false, todosEnabled: true, clientsChannels: input.clientsChannels, clientsReply: input.clientsReply,
   })
   const { allowedIds } = resolveAgentTools(new Set(BUILTIN_TOOL_IDS), BUILTIN_TOOL_DEFINITIONS, allowEverything,
-    null, 'shared', { withheldToolIds: withheld })
+    null, 'shared', { withheldToolIds: withheld, liveRequester: !input.clientsReply })
   const { mcpToolset, executorToolset } = await runForeignToolsets(input.clientsReply, {
     mcp: async () => { built.mcp += 1; return connector() },
     executor: async () => { built.executor += 1; return machine() },
@@ -109,11 +123,11 @@ test('a clients.reply run holds the Clients tools, tool_catalog and knowledge re
     return !(tool.category === 'knowledge' && tool.safe)
   })
   assert.deepEqual(outside, [], 'no connector, machine, browser, mail, delegation, schedule or write tool')
-  for (const id of CLIENTS_TOOL_IDS.filter((tool) => tool !== CLIENTS_TEXT_TOOL_ID)) {
+  for (const id of CLIENTS_TOOL_IDS.filter((tool) => !personOnlyClients.has(tool))) {
     assert.ok(names.includes(id), `${id} is offered`)
   }
   // A customer's message never reaches the tool that texts someone else first.
-  assert.ok(!names.includes(CLIENTS_TEXT_TOOL_ID))
+  for (const id of personOnlyClients) assert.ok(!names.includes(id), `${id} is withheld`)
   assert.ok(!names.includes('crm_delete_contact'))
   assert.ok(!names.includes('executor_run_command'))
   assert.ok(names.some((name) => definitions.get(name)?.category === 'knowledge'), 'knowledge reads stay')
@@ -147,10 +161,12 @@ test('authorization refuses by name on a customer\'s wake, whatever view offered
     assert.ok(clientsReplyRunRefusal(name, wake), name)
     assert.equal(clientsReplyRunRefusal(name, person), null, `${name} is not confined outside a wake`)
   }
-  for (const name of [...CLIENTS_TOOL_IDS.filter((tool) => tool !== CLIENTS_TEXT_TOOL_ID), TOOL_CATALOG_NAME,
+  for (const name of [...CLIENTS_TOOL_IDS.filter((tool) => !personOnlyClients.has(tool)), TOOL_CATALOG_NAME,
     'kb_search']) {
     assert.equal(clientsReplyRunRefusal(name, wake), null, name)
   }
-  assert.ok(clientsReplyRunRefusal(CLIENTS_TEXT_TOOL_ID, wake))
-  assert.equal(clientsReplyRunRefusal(CLIENTS_TEXT_TOOL_ID, person), null)
+  for (const id of personOnlyClients) {
+    assert.ok(clientsReplyRunRefusal(id, wake))
+    assert.equal(clientsReplyRunRefusal(id, person), null)
+  }
 })

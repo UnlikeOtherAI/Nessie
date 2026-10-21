@@ -14,7 +14,7 @@
   "currentFolder": "Aktuální složka",
   "items": "Položky",
   "empty": "Zatím tu nic není.",
-  "emptyWritable": "Zatím tu nic není — použijte Nový soubor nebo sem přetáhněte soubor.",
+  "emptyWritable": "Zatím tu nic není. Dokument přidáte pomocí volby {{newAction}}.",
   "otherProjectFolders": "Ostatní složky v tomto projektu",
   "canEdit": "Může upravovat",
   "canView": "Může zobrazit",

@@ -3,8 +3,8 @@ import test from 'node:test'
 import Fastify from 'fastify'
 import { createMcpSecretResolver } from '@nessie/mcp-manage'
 import { HubSpotSyncConnectSchema } from '@nessie/schemas'
-import { CustomerProviderError } from '../src/services/comms/customer-provider.js'
-import { HubSpotHttpError } from '../src/services/comms/hubspot-request.js'
+import { CustomerProviderError } from '@nessie/team-admin'
+import { HubSpotHttpError } from '@nessie/team-admin'
 import { connectSync, disconnectSync, syncProviders, syncSettings } from '../src/services/hubspot-sync/configuration.js'
 import { HubSpotSyncError } from '../src/services/hubspot-sync/protocol.js'
 import { resolveSyncScope } from '../src/services/hubspot-sync/scope.js'
@@ -26,6 +26,7 @@ dbTest('a personal connection probes the derived bearer and resolves its encrypt
     const deps = { ...f.deps, deepCrm: { ...f.deps.deepCrm, identity: {
       appCredentialHeaders: () => ({}), humanToolCallHeaders: noDelegation,
       agentToolCallHeaders: noDelegation, listCallHeaders: noDelegation,
+      subjectToolCallHeaders: () => { throw new Error('Provider construction must not sign a tool call.') },
     } }, resolvePersonalKey: async (input: string) => {
       assert.equal(input, key)
       return access

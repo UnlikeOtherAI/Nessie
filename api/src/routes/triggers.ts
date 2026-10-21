@@ -1,10 +1,12 @@
+import { EmailTriggerSetupError } from '@nessie/team-admin'
+import { registerTriggerReadRoutes } from './trigger-reads.js'
 import { registerTriggerIndexRoutes } from './trigger-index.js'
+import { registerEmailTriggerSetupRoutes } from './trigger-email-setup.js'
+import { registerEmailTriggerReplyRoutes } from './trigger-email-replies.js'
 import type { FastifyInstance, FastifyReply } from 'fastify'
-import { selectedTeamIdOf } from '@nessie/db'
 import { AgentTriggerMachineAccessEffectSchema } from '@nessie/schemas'
 
 import {
-  AgentTriggerActivityRecordSchema,
   AgentTriggerDeliveryRecordSchema,
   AgentTriggerRecordSchema,
   CreateAgentTriggerBodySchema,
@@ -18,13 +20,9 @@ import {
   createAgentTrigger,
   dispatchAgentTrigger,
   getAgentTrigger,
-  listAgentTriggerActivity,
-  listAgentTriggerDeliveries,
-  listScheduledTriggers,
 } from '../services/triggers.js'
 import { registerTriggerIntakeRoutes } from './trigger-intake.js'
 import { registerTriggerLifecycleRoutes } from './trigger-lifecycle.js'
-import { createTriggerReader } from './trigger-readable.js'
 import type { RouteDeps } from './types.js'
 import { loadLedgerIdentitySettings } from '@nessie/runtime'
 import {
@@ -36,7 +34,6 @@ import {
 import {
   deleteAgentTrigger as deleteSharedAgentTrigger,
   getAgentTrigger as getSharedAgentTrigger,
-  listAgentTriggers as listSharedAgentTriggers,
   updateAgentTrigger as updateSharedAgentTrigger,
 } from '@nessie/team-admin'
 
@@ -76,6 +73,8 @@ const sendTriggerConfigRefusal = (reply: FastifyReply, error: unknown): boolean 
 
 export const registerTriggerRoutes = (app: FastifyInstance, deps: RouteDeps): void => {
   registerTriggerIndexRoutes(app, deps)
+  registerEmailTriggerSetupRoutes(app, deps)
+  registerEmailTriggerReplyRoutes(app, deps)
   const {
     prisma,
     requireActorContext,
@@ -87,54 +86,7 @@ export const registerTriggerRoutes = (app: FastifyInstance, deps: RouteDeps): vo
     resolveAgentTriggerHolder,
   } = deps
 
-  /** An owner, or a ticket trigger's author who can still edit its board (`trigger-readable.ts`). */
-  const readableTrigger = createTriggerReader({ isTriggerAccessibleToActor, prisma })
-
-  app.get('/api/agents/:agentId/triggers', async (request, reply) => {
-    const actorContext = requireActorContext(request, reply)
-    if (!actorContext) {
-      return reply
-    }
-
-    if (!requireOrgAdmin(actorContext, reply)) {
-      return reply
-    }
-
-    const { agentId } = request.params as { agentId: string }
-    const holder = await resolveAgentTriggerHolder(actorContext, agentId)
-    if (!holder) {
-      sendApiError(reply, 404, 'AGENT_NOT_FOUND', 'Agent not found')
-      return reply
-    }
-
-    const triggers = await listSharedAgentTriggers(prisma, agentId, holder)
-    return createApiResponse(AgentTriggerRecordSchema.array().parse(triggers))
-  })
-
-  // What those triggers are doing right now, read separately from the records
-  // themselves: configuration and run state have different lifetimes, and a
-  // client refetches this one on a live cadence without re-reading the config.
-  // Same gates as the list above, no weaker.
-  app.get('/api/agents/:agentId/triggers/activity', async (request, reply) => {
-    const actorContext = requireActorContext(request, reply)
-    if (!actorContext) {
-      return reply
-    }
-
-    if (!requireOrgAdmin(actorContext, reply)) {
-      return reply
-    }
-
-    const { agentId } = request.params as { agentId: string }
-    const holder = await resolveAgentTriggerHolder(actorContext, agentId)
-    if (!holder) {
-      sendApiError(reply, 404, 'AGENT_NOT_FOUND', 'Agent not found')
-      return reply
-    }
-
-    const activity = await listAgentTriggerActivity(prisma, agentId, holder)
-    return createApiResponse(AgentTriggerActivityRecordSchema.array().parse(activity))
-  })
+  registerTriggerReadRoutes(app, deps)
 
   app.post('/api/agents/:agentId/triggers', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
@@ -229,6 +181,10 @@ export const registerTriggerRoutes = (app: FastifyInstance, deps: RouteDeps): vo
         ...(launchOrigin ? { launchOrigin } : {}),
       })
     } catch (error) {
+      if (error instanceof EmailTriggerSetupError) {
+        sendApiError(reply, error.status, error.code, error.message)
+        return reply
+      }
       if (sendTriggerConfigRefusal(reply, error)) return reply
       throw error
     }
@@ -290,6 +246,7 @@ export const registerTriggerRoutes = (app: FastifyInstance, deps: RouteDeps): vo
       // transitions an edit can cause.
       const uoaIdentity = actorContext.actionContext.uoaIdentity
       updated = await updateSharedAgentTrigger(prisma, scope, body, {
+        actorContext,
         actor: { requestId: actorContext.actionContext.requestId, userId: actorContext.actor.actorId },
         ...(actorContext.actor.actorType === 'user'
           ? { editor: { userId: actorContext.actor.actorId, ...(uoaIdentity ? { uoaIdentity } : {}) } }
@@ -322,21 +279,6 @@ export const registerTriggerRoutes = (app: FastifyInstance, deps: RouteDeps): vo
         ? { machineAccess: AgentTriggerMachineAccessEffectSchema.parse(updated.machineAccess) }
         : {}),
     })
-  })
-
-  app.get('/api/triggers/:triggerId', async (request, reply) => {
-    const actorContext = requireActorContext(request, reply)
-    if (!actorContext) {
-      return reply
-    }
-
-    const { triggerId } = request.params as { triggerId: string }
-    const readable = await readableTrigger(actorContext, triggerId)
-    if (!readable) {
-      sendApiError(reply, 404, 'TRIGGER_NOT_FOUND', 'Trigger not found')
-      return reply
-    }
-    return createApiResponse(AgentTriggerRecordSchema.parse(readable.record))
   })
 
   app.delete('/api/triggers/:triggerId', async (request, reply) => {
@@ -503,60 +445,6 @@ export const registerTriggerRoutes = (app: FastifyInstance, deps: RouteDeps): vo
         workflowRunId: dispatched.workflowRunId,
       }),
     )
-  })
-
-  // The same readers as the trigger's own page: an owner, or a ticket
-  // trigger's author.
-  app.get('/api/triggers/:triggerId/history', async (request, reply) => {
-    const actorContext = requireActorContext(request, reply)
-    if (!actorContext) {
-      return reply
-    }
-
-    const { triggerId } = request.params as { triggerId: string }
-    const readable = await readableTrigger(actorContext, triggerId)
-    if (!readable) {
-      sendApiError(reply, 404, 'TRIGGER_NOT_FOUND', 'Trigger not found')
-      return reply
-    }
-    const { scope } = readable
-
-    const rawLimit = (request.query as { limit?: string }).limit
-    const parsedLimit = rawLimit === undefined ? 20 : Number.parseInt(rawLimit, 10)
-    if (Number.isNaN(parsedLimit)) {
-      sendApiError(reply, 400, 'INVALID_LIMIT', 'limit must be an integer')
-      return reply
-    }
-    const limit = Math.min(Math.max(parsedLimit, 1), 100)
-
-    const deliveries = await listAgentTriggerDeliveries(prisma, scope, limit)
-    return createApiResponse(AgentTriggerDeliveryRecordSchema.array().parse(deliveries))
-  })
-
-  app.get('/api/triggers/scheduled', async (request, reply) => {
-    const actorContext = requireActorContext(request, reply)
-    if (!actorContext) {
-      return reply
-    }
-
-    if (!requireOrgAdmin(actorContext, reply)) {
-      return reply
-    }
-
-    const rawLimit = (request.query as { limit?: string }).limit
-    const parsedLimit = rawLimit === undefined ? 50 : Number.parseInt(rawLimit, 10)
-    if (Number.isNaN(parsedLimit)) {
-      sendApiError(reply, 400, 'INVALID_LIMIT', 'limit must be an integer')
-      return reply
-    }
-
-    const triggers = await listScheduledTriggers(prisma, {
-      organizationId: actorContext.tenant.organizationId,
-      limit: Math.min(Math.max(parsedLimit, 1), 200),
-      teamId: selectedTeamIdOf(actorContext.tenant),
-      userId: actorContext.actor.actorId,
-    })
-    return createApiResponse(AgentTriggerRecordSchema.array().parse(triggers))
   })
 
   // Inbound intake (public webhook + authenticated event publish) is split into

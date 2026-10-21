@@ -51,5 +51,7 @@ test('any real change is a change', () => {
 
 test('applyMeResponse bails on an unchanged response', () => {
   const provider = read('../src/providers/AuthSessionProvider.tsx')
-  assert.match(provider, /if \(isSameMeResponse\(meRef\.current, nextMe\)\) return/)
+  assert.match(provider, /createLiveMeResponseApplier/)
+  const applier = read('../src/providers/auth-session-query-reset.ts')
+  assert.match(applier, /if \(!pendingBoundary && isSameMeResponse\(current, nextMe\)\) return/)
 })

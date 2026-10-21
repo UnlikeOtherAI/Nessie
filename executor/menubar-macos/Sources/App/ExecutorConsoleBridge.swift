@@ -195,6 +195,8 @@ final class ExecutorConsoleBridge: NSObject, WKScriptMessageHandlerWithReply {
         switch command {
         case "executor_set_running": return try await setRunning(args)
         case "executor_notify": try await notify(args)
+        case "executor_chatgpt_usage":
+            if let url = URL(string: "https://chatgpt.com/settings/usage") { NSWorkspace.shared.open(url) }
         case "executor_choose_folder": return chooseFolder()
         case "executor_copy_code": try copyCode(args)
         case "executor_autostart", "executor_set_autostart": return try autostart(command, args: args)
@@ -215,6 +217,20 @@ final class ExecutorConsoleBridge: NSObject, WKScriptMessageHandlerWithReply {
                 ExecutorCLI.describe(stateDirectory: controller.stateDirectory), controller: controller
             )
         case "executor_configure": return try await configure(args, controller: controller)
+        case "executor_personal_chatgpt":
+            guard args["executorId"] as? String == controller.model.description?.executorId,
+                  let operation = args["operation"] as? [String: Any] else {
+                throw ExecutorRefusal("Choose a paired team and local account action.")
+            }
+            let invocation = try PersonalChatgptControl.invocation(
+                operation: operation, stateDirectory: controller.stateDirectory
+            )
+            let runtime = try PackagedRuntime.locate(in: Bundle.main.resourceURL).get()
+            let runner = ExecutorProcessRunner(runtime: runtime, isDevelopmentBuild: controller.isDevelopmentBuild)
+            let data = try await PersonalChatgptProcess().run(
+                process: runner.process(for: invocation), invocation: invocation
+            )
+            return try JSONSerialization.jsonObject(with: data)
         case "executor_remove": return try await remove(controller)
         case "executor_open_nessie": try await openNessie(args, controller: controller)
         case "executor_reconnect":

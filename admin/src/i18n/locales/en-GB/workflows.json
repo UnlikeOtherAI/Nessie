@@ -23,14 +23,12 @@
   "loadingWorkflow": "Loading workflow",
   "staleWorkflow": "Somebody else saved this workflow — your canvas is kept",
   "savedWorkflow": "Saved workflow",
-  "autoSave": "Auto save",
   "testRun": "Test run",
   "running": "Running…",
   "starting": "Starting…",
   "takeTheirs": "Take theirs",
   "keepMine": "Keep mine",
   "saving": "Saving…",
-  "save": "Save",
   "workflowDesignerAria": "Workflow designer",
   "noFailedRuns": "No failed runs — nothing broke.",
   "failedRunsError": "Failed runs could not be loaded.",
@@ -335,5 +333,7 @@
     "stopsOn": "Stops on: {{outcomes}}",
     "bandUpTo": "up to {{value}}",
     "addStepAfterOutcome": "Add a step after “{{node}}”: {{outcome}}"
-  }
+  },
+  "createWorkflow": "Create workflow",
+  "creating": "Creating…"
 }

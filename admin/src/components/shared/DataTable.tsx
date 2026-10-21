@@ -106,6 +106,14 @@ type DataTableProps<T> = {
   rows: T[]
   skeletonRows?: number
   sort?: SortState
+  /**
+   * Below `sm`, each row becomes a block of its cells, one under another,
+   * each under its column's heading, so a phone never scrolls sideways. The
+   * first column names the row and carries no heading of its own there. For
+   * a table whose rows are each one thing to read and decide, with a control
+   * in a cell; a table to scan across keeps its columns and scrolls.
+   */
+  stackBelowSm?: boolean
 }
 
 const headCellClass = 'px-4 py-2 text-left'
@@ -126,12 +134,12 @@ const cellClass = 'px-4 py-3 align-middle text-sm text-[color:var(--tx)]'
 const compactCellClass = 'px-2 py-3 align-middle text-sm text-[color:var(--tx)]'
 
 /**
- * The trailing Open column's width in a fixed table: the 2rem chevron button
+ * The trailing Open column's width in a fixed table: the pointer-sized chevron button
  * and the cell's own 1rem of padding either side. Without one, a fixed table
  * gives it an equal share of what the other columns leave, like any column
  * with no width — half the row on a phone.
  */
-const ROW_ACTION_COLUMN_WIDTH = '4rem'
+const ROW_ACTION_COLUMN_WIDTH = 'calc(2rem + var(--table-row-open-target, 2rem))'
 
 const SortIndicator = ({ order }: { order: SortOrder }) => (
   <span aria-hidden="true" className="ml-1 text-[color:var(--tx3)]">
@@ -158,12 +166,14 @@ export const DataTable = <T,>({
   rows,
   skeletonRows = 5,
   sort,
+  stackBelowSm = false,
 }: DataTableProps<T>) => {
   const { t } = useTranslation('common')
   const body = (
     <table
       className="admin-table w-full border-collapse"
       data-layout={layout === 'fixed' ? 'fixed' : undefined}
+      data-stack={stackBelowSm ? 'sm' : undefined}
       style={
         layout === 'fixed'
           ? {
@@ -269,7 +279,7 @@ export const DataTable = <T,>({
                   : undefined}
                 tabIndex={canOpen ? 0 : undefined}
               >
-                {columns.map((column) => (
+                {columns.map((column, index) => (
                   <td
                     className={[
                       column.compact ? compactCellClass : cellClass,
@@ -280,6 +290,9 @@ export const DataTable = <T,>({
                       .join(' ')}
                     key={column.key}
                   >
+                    {stackBelowSm && index > 0 && !column.headerSrOnly ? (
+                      <span className="mb-1 block text-xs font-medium text-[color:var(--tx3)] sm:hidden">{column.header}</span>
+                    ) : null}
                     {column.render(row)}
                   </td>
                 ))}
@@ -287,7 +300,7 @@ export const DataTable = <T,>({
                   <td className={`${cellClass} text-right`}>
                     {canOpen ? <button
                       aria-label={rowActionLabel(row)}
-                      className="inline-flex h-8 w-8 items-center justify-center rounded text-[color:var(--tx3)] hover:bg-[color:var(--main-hover)] hover:text-[color:var(--tx)]"
+                      className="admin-table-row-open inline-flex h-8 w-8 items-center justify-center rounded text-[color:var(--tx3)] hover:bg-[color:var(--main-hover)] hover:text-[color:var(--tx)]"
                       onClick={(event) => {
                         event.stopPropagation()
                         onRowClick(row)

@@ -340,7 +340,6 @@
     "responseAgentDescription": "Use these instructions when someone contacts you during this status.",
     "agentInstructions": "Agent instructions",
     "agentInstructionsPlaceholder": "Agent instructions",
-    "saveStatus": "Save status",
     "deleteConfirmation": "This also removes its schedules and contact rules.",
     "deleteConfirmationTitle": "Delete “{{label}}”?",
     "deleteSchedulesConfirmation": "This also removes its schedules."
@@ -352,14 +351,12 @@
     "teams": "Teams",
     "name": "Name",
     "teamName": "Team name",
-    "renameHelp": "This name belongs to your UnlikeOtherAI team. Saving renames it there, so it changes in every other UnlikeOtherAI product too.",
+    "renameHelp": "This name belongs to your UnlikeOtherAI team. Changing it here renames it there, so it changes in every other UnlikeOtherAI product too.",
     "renameInactiveHelp": "This name belongs to your UnlikeOtherAI team, and UnlikeOtherAI only accepts the change from inside it. Switch to this team to rename it.",
     "addressHelp": "This is your team’s address. Changing it changes the web address people use to reach it, and the old one stops working — {{slug}}.{{domain}}.",
     "address": "Team address",
     "addressPlaceholder": "team-address",
     "saveFailed": "Could not save this team.",
-    "saved": "Team saved.",
-    "save": "Save",
     "avatarTypeError": "Choose a PNG, JPEG or WebP image.",
     "avatarSizeError": "The image must be under 1 MB.",
     "avatarUpdated": "Team avatar updated.",
@@ -411,7 +408,11 @@
       "lockedKeys_many": "{{count}} keys locked above",
       "ownKeys_few": "{{count}} keys available to this team",
       "ownKeys_many": "{{count}} keys available to this team"
-    }
+    },
+    "inOrganization": "a team in {{organization}}",
+    "inOrganizationTitle": "A team in {{organization}}",
+    "addressChange": "{{current}} stops working and people reach the team at {{next}}.",
+    "changeAddress": "Change address"
   },
   "organization": {
     "settingsSections": "Organisation settings sections",
@@ -419,10 +420,8 @@
     "organisation": "Organisation",
     "name": "Name",
     "organisationName": "Organisation name",
-    "managedNameHelp": "This name belongs to your UnlikeOtherAI organisation. Saving renames it there, so it changes on the sign-in screen and in every other UnlikeOtherAI product too.",
+    "managedNameHelp": "This name belongs to your UnlikeOtherAI organisation. Changing it here renames it there, so it changes on the sign-in screen and in every other UnlikeOtherAI product too.",
     "nameSaveFailed": "Failed to save organisation name.",
-    "nameSaved": "Organisation name saved.",
-    "saveName": "Save name",
     "logo": "Logo",
     "logoSaved": "Logo saved.",
     "logoSaveFailed": "Failed to save logo",
@@ -436,14 +435,11 @@
     "logoCropDescription": "Drag to reposition, scroll or use the slider to zoom. The framed area becomes your logo.",
     "saveLogo": "Save logo",
     "editLogo": "Edit logo",
-    "themeSaved": "Theme saved. It's now the default for everyone in {{organization}} who hasn't chosen one.",
     "themeSaveFailed": "Could not save the theme.",
-    "themeRemoved": "Theme removed.",
     "themeRemoveFailed": "Could not remove the theme.",
-    "saveTheme": "Save theme",
     "removeTheme": "Remove theme",
     "themeDescription": "Your organisation’s own colours, offered to everyone in {{organization}} as a theme and used by default for anyone who hasn’t chosen one. People can still pick any theme, including High Contrast.",
-    "noTheme": "No theme yet. Start from the colours below and replace the accent with your brand colour.",
+    "noTheme": "No theme yet. Changing a colour below makes one — start by replacing the accent with your brand colour.",
     "appearanceHelp": "Whether text is dark on light, or light on dark. The background and sidebar must match this.",
     "light": "Light",
     "dark": "Dark",
@@ -454,8 +450,7 @@
     "sidebar": "Sidebar",
     "sidebarHelp": "The navigation column. Derived from your accent unless you set it.",
     "deriveSidebar": "Derive from the accent",
-    "resetToSaved": "Reset to saved",
-    "previewNotice": "You’re seeing the draft. Your own theme comes back when you leave this page — choose {{organization}} under Account → Appearance to keep it.",
+    "previewNotice": "You’re seeing {{organization}}’s theme. Your own comes back when you leave this page — choose {{organization}} under Account → Appearance to keep it.",
     "removeThemeConfirmation": "Everyone who hasn’t chosen a theme goes back to Sandstone. People who chose {{organization}} will see Sandstone until a theme is saved again.",
     "removeThemeTitle": "Remove the organisation theme?",
     "calls": "Calls",
@@ -657,6 +652,9 @@
       "boardsWrite": "Read and change boards",
       "documentsRead": "Read documents",
       "documentsWrite": "Draft documents",
+      "clientsRead": "Read Clients",
+      "clientsWrite": "Work in Clients",
+      "clientsSend": "Message customers",
       "separator": ", "
     },
     "pair": "Pair an agent",
@@ -690,6 +688,13 @@
     "wantsToWorkUntil": " wants to work as you until {{date}}.",
     "ableTo": "It will be able to",
     "verifyClient": "Only allow this if you just ran a tool that printed this code. The name above is whatever that tool calls itself, and nothing checks it.",
+    "authorizeTitle": "Connect a program",
+    "authorizeDescription": "A program wants to work in Nessie as you. It can reach only what you can, and you can disconnect it here at any time.",
+    "verifyRedirect": "Allow this only if you just connected Nessie at {{host}}. You go back there next.",
+    "worksInTeam": "Account: {{name}} · Team: {{team}}",
+    "invalidAuthorization": "This connection request has expired or was already answered. Go back to the program and connect Nessie again.",
+    "returning": "Taking you back to {{host}}…",
+    "connecting": "Connecting…",
     "done": "Done",
     "dontAllow": "Don’t allow",
     "pairing": "Pairing…",
@@ -717,6 +722,18 @@
       "documents_write": {
         "label": "Write documents as drafts",
         "detail": "Create and edit documents as drafts. Publishing one still comes to you as an approval — an agent can ask, but it cannot publish."
+      },
+      "clients_read": {
+        "label": "Read Clients",
+        "detail": "See the customer conversations, contacts, contact lists, newsletters and form submissions you can see."
+      },
+      "clients_write": {
+        "label": "Work in Clients",
+        "detail": "Add notes, take, assign and close conversations, keep contact lists and prepare newsletters. A person still sends every newsletter."
+      },
+      "clients_send": {
+        "label": "Message customers",
+        "detail": "Reply to customers and start email or SMS conversations as you. Customers receive these. Off unless you turn it on."
       }
     },
     "revokedAt": "revoked {{date}}",
@@ -728,7 +745,17 @@
     "orgListTitle": "Organisation paired agents",
     "userListTitle": "Your paired agents",
     "emptyOrganization": "No paired agents in this organisation.",
-    "program": "Paired agent"
+    "program": "Paired agent",
+    "teamsTitle": "Teams",
+    "currentTeam": "The team you are in now",
+    "teamsDetail": "It works in one team at a time and never moves anything between them. Adding a team switches you into it for a moment.",
+    "addingTeams": "Adding {{client}} to your other teams",
+    "teamAdded": "added",
+    "teamWaiting": "waiting",
+    "openingTeam": "Opening {{team}}…",
+    "teamBlocked": "{{team}} could not be opened without signing in to it again.",
+    "continueWithout": "Continue without {{team}}",
+    "cancelConnecting": "Cancel"
   },
   "settingsGate": {
     "lockedAt": "This has been set at the {{scope}} level and cannot be changed here.",
@@ -899,10 +926,10 @@
       "localOllamaHint": "You can set their own Local Ollama policy after they first sign in to Nessie. Until then, any team policy applies.",
       "reactivateInOrganization": "Reactivate in organisation",
       "deactivateInOrganization": "Deactivate in organisation",
-      "saveChanges": "Save changes",
       "removeBody": "They’ll lose access to this team. Their other teams aren’t affected.",
       "deactivateBody": "They won’t be able to use any team in your organisation until you reactivate them.",
-      "reactivateBody": "They’ll be able to use your organisation again."
+      "reactivateBody": "They’ll be able to use your organisation again.",
+      "close": "Close"
     },
     "roles": {
       "admin": "Admin",

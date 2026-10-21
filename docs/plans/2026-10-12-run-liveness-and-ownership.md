@@ -167,6 +167,13 @@ claim CAS (conditions evaluated on the locked `runs` row: `FOR UPDATE` in the CT
 
 ### D5 Invocation receipts (R3, I6)
 
+Implemented recovery boundary: worker inference, finite decisions and tool admission now
+reserve owned rows atomically with aggregate JSON. An independent two-minute invocation
+lease refreshes every thirty seconds for the actual call promise, including graceful drain.
+Takeover waits while that lease is live; expiry closes unknown without replay. Late
+authoritative usage preserves unknown state and the greater reserved/observed liability.
+The evidence adoption and per-invocation isolation below remain planned work.
+
 - New table `run_invocations`: `id` (the existing reservation/invocation id), `root_run_id`,
   `run_id`, `executor_token`, `kind` (`inference` | `tool`), `state`, reserved amounts (nullable for
   unbounded work), `evidence_key` (cloud provider invocation id, local deterministic attempt id, or

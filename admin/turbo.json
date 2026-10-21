@@ -1,0 +1,6 @@
+{
+  "extends": ["//"],
+  "tasks": {
+    "test:mail-reply": { "dependsOn": ["^build"], "env": ["DATABASE_URL", "TZ"], "cache": false }
+  }
+}

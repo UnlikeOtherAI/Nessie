@@ -1,6 +1,7 @@
+import { useOpenRoute } from '../navigation/useOpenRoute'
 import { useEffect, useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Navigate, useNavigate } from 'react-router-dom'
+import { Navigate } from 'react-router-dom'
 import { useRedirect } from '../navigation/redirect'
 import { useAuthSession } from '../providers/AuthSessionProvider'
 
@@ -29,7 +30,7 @@ const errorBoxClass = [
 
 export const BootstrapPage = () => {
   const { t } = useTranslation('auth')
-  const navigate = useNavigate()
+  const navigate = useOpenRoute()
   const redirect = useRedirect()
   const { bootstrap, bootstrapState, sessionState } = useAuthSession()
   const [email, setEmail] = useState(LOCAL_BOOTSTRAP_EMAIL)

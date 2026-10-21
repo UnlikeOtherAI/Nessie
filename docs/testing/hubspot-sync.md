@@ -57,7 +57,8 @@ router, settings navigation, facade and components; no CRM credential or
 customer account is touched. The fixture never claims a live provider pass.
 
 The desktop flow opens Clients' CRM doorway, connects a masked token,
-saves directions, edits stage/currency/custom mappings, reviews similar
+chooses directions (each saved as it is chosen, with no Save button), edits
+stage/currency/custom mappings, reviews similar
 names with distinct companies, resolves a field conflict, imports historical
 email and reaches completed progress. Recovery cases cover pause/reload,
 stale preview, unknown delivery, exact-ID search, adoption and stop, bounded

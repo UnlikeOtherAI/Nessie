@@ -20,7 +20,7 @@ import {
   appKindPill,
   type AppCardStatusTone,
 } from './app-card-presentation'
-import { showsTrustBadgeOnCard } from './app-trust'
+import { appTrustState, showsTrustBadgeOnCard } from './app-trust'
 import { appText } from '../../../i18n/apps'
 import { CatalogueHighlight } from '../../shared/catalogue/CatalogueHighlight'
 import {
@@ -124,6 +124,7 @@ export const AppCard = ({ app, layout = 'grid', provenance = null, query = '' }:
   const status = appCardStatus(app)
   const action = appCardAction(app)
   const kindPill = appKindPill(app)
+  const trust = appTrustState(app)
   const kindBadge = !app.featured && (app.distribution === 'builtin' || app.distribution === 'remote')
     ? KIND_BADGES[app.distribution]
     : null
@@ -185,9 +186,7 @@ export const AppCard = ({ app, layout = 'grid', provenance = null, query = '' }:
                 {kindPill.label}
               </Pill>
             ) : null}
-            {showsTrustBadgeOnCard(app.trustLevel) ? (
-              <AppTrustBadge iconOnly trustLevel={app.trustLevel} />
-            ) : null}
+            {showsTrustBadgeOnCard(trust) ? <AppTrustBadge iconOnly state={trust} /> : null}
           </div>
         </div>
       </div>

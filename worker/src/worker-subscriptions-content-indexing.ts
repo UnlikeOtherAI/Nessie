@@ -13,6 +13,7 @@ import {
   COMMS_CONTACT_NAME_EMBED_TOPIC,
   CommsContactNameEmbedJobPayloadSchema,
   COMMS_CONTACT_JUDGE_TOPIC,
+  COMMS_CRM_SUGGESTION_REVIEW_TOPIC,
   CommsContactJudgeJobPayloadSchema,
   TASK_EMBED_TOPIC,
   TaskEmbedJobPayloadSchema,
@@ -26,6 +27,7 @@ import { executeKnowledgeTransferJob } from './control/knowledge-transfer.js'
 import { executeMessageEmbedJob } from './control/message-embed.js'
 import { executeConversationTitleJob } from './control/conversation-title.js'
 import { executeCommsContactJudgeJob } from './control/comms-contact-judge.js'
+import { executeCommsCrmSuggestionReview } from './control/comms-crm-suggestion-review.js'
 import { executeCommsContactNameEmbedJob } from './control/comms-contact-name-embed.js'
 import { executeTaskEmbedJob } from './control/task-embed.js'
 import { executeSystemToolFeedbackEmbed, sweepSystemToolFeedbackEmbeddings } from './control/system-tool-feedback-embed.js'
@@ -57,10 +59,12 @@ import {
   resolvePersistedKnowledgeOrigin,
 } from '@nessie/knowledge'
 import type { WorkerCoreSubscriptionDeps } from './worker-runtime-types.js'
+import type { DecisionModelClient } from '@nessie/runtime'
 
 /** Content indexing and workbook housekeeping share one process-local cache. */
 export const registerContentIndexingSubscriptions = (
   deps: WorkerCoreSubscriptionDeps, ledgerSigningConfigured: boolean,
+  decisionClient?: DecisionModelClient,
 ): void => {
   const { abortSignal, fileService, ledgerIdentity, modelClient, pool, prisma, realtimeTransport, subscribe } = deps
   subscribe(SYSTEM_TOOL_FEEDBACK_EMBED_TOPIC, async (job) => {
@@ -244,6 +248,12 @@ export const registerContentIndexingSubscriptions = (
       const payload = CommsContactJudgeJobPayloadSchema.parse(job.payload)
       await executeCommsContactJudgeJob({ ledgerIdentity, ledgerSigningConfigured, prisma }, payload)
     },
+    { signal: abortSignal },
+  )
+  subscribe(
+    COMMS_CRM_SUGGESTION_REVIEW_TOPIC,
+    async (job) => executeCommsCrmSuggestionReview({ prisma, decisionClient,
+      ledgerIdentity, ledgerSigningConfigured, realtime: realtimeTransport }, job.payload),
     { signal: abortSignal },
   )
   subscribe(

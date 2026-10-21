@@ -7,7 +7,7 @@ import type {
   ToolCatalog,
 } from '@nessie/runtime'
 import { TOOL_CATALOG_NAME } from '@nessie/runtime'
-import { SYSTEM_TOOL_FEEDBACK_INSTRUCTION } from '@nessie/schemas'
+import { AGENT_IDENTIFIER_PRESENTATION_INSTRUCTION, SYSTEM_TOOL_FEEDBACK_INSTRUCTION } from '@nessie/schemas'
 import { runAgenticLoop } from './agentic-loop.js'
 import { buildContextPlan } from './context-window.js'
 import type { BudgetLimits } from './loop-budget.js'
@@ -32,6 +32,7 @@ import type { RefreshProductAccess } from './execute/product-access-context.js'
 /** The rules every disposable worker follows, `delegate` and capability workers alike. */
 export const SUB_AGENT_RULES = [
   SYSTEM_TOOL_FEEDBACK_INSTRUCTION,
+  AGENT_IDENTIFIER_PRESENTATION_INSTRUCTION,
   'Use the available tools to gather facts. Do not invent results.',
   'Be concise. Return a short, direct answer the parent can paste into a conversation.',
   'If a tool fails, try at most one alternative; otherwise report the failure plainly.',
@@ -96,8 +97,8 @@ export type DelegateExecuteContext = {
     toolCallId: string,
     toolActorContext: ToolActorContext,
     gmailDraftSendApproved?: true,
-    gmailDraftSendStandingAuthorized?: true,
     signal?: AbortSignal, expiresBy?: Date,
+    hostedEmailSend?: import('./execute/hosted-email-send.js').HostedEmailSendCapability,
   ) => Promise<AgenticToolResult>
   builtinNames: ReadonlySet<string>
   recordMcpGuidePage?: (output: string) => Promise<void>
@@ -213,7 +214,7 @@ export const runInlineWorkerLoop = async (ctx: DelegateExecuteContext, run: {
             output: typeof source === 'string' ? source : 'Local program discovery is unavailable.',
           }
           const answer = await ctx.localPrograms!.inspect(source, toolCallId,
-            Number(toolArgs.cursor) || 0, toolArgs.query)
+            Number(toolArgs.cursor) || 0, toolArgs.query, effectSignal)
           if (answer.toolCallRecordId) await ctx.executorToolset?.finishCatalogRead(
             answer.toolCallRecordId, answer.success, source.executorId,
           )
@@ -271,8 +272,7 @@ export const runInlineWorkerLoop = async (ctx: DelegateExecuteContext, run: {
           toolCallId,
           authorization.toolActorContext,
           authorization.gmailDraftSendApproved,
-          authorization.gmailDraftSendStandingAuthorized,
-          effectSignal, expiresBy,
+          effectSignal, expiresBy, authorization.hostedEmailSend,
         )
         return dispatch()
       }

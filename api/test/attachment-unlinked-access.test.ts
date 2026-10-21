@@ -48,6 +48,9 @@ const makePrisma = (published: Published = {}): PrismaClient =>
     },
     user: { count: async () => (published.userAvatar ? 1 : 0) },
     agent: {
+      findFirst: async () => ({ id: '00000000-0000-4000-8000-0000000000ee', organizationId,
+        visibility: 'team', ownerUserId: uploaderId, systemManaged: false, parentAgentId: null,
+        agentKind: 'shared', executionMode: 'inference' }),
       count: async (args?: { where?: { id?: string } }) => {
         // `isAgentVisibleToUser` counts by agent id; `isPublishedOrgAsset`
         // counts by avatar reference. One delegate, two callers.
@@ -67,18 +70,24 @@ const makePrisma = (published: Published = {}): PrismaClient =>
     organization: { count: async () => (published.orgLogo ? 1 : 0),
       findUnique: async () => ({ externalOrgId: published.boundOrganization ? 'uoa-bound-org' : null }) },
     feedback: { count: async () => (published.feedback ? 1 : 0) },
-    // The email arm resolves the mailbox's AGENT and then asks the shared
-    // agent-visibility predicate, so both delegates are modelled: the message
-    // exists, and `agent.count` is what decides whether the viewer may read it.
+    // A mail attachment resolves its exact live mailbox, selected team,
+    // membership and agent visibility. This fixture is one shared team inbox.
     emailMessage: {
-      findFirst: async () => ({
-        mailbox: { agentId: '00000000-0000-4000-8000-0000000000ee', agent: { teamId: 'team-1' } },
-      }),
+      findFirst: async () => ({ mailboxId: '00000000-0000-4000-8000-0000000000ef' }),
     },
+    agentMailbox: {
+      findFirst: async ({ where }: { where: { id: string; organizationId: string; teamId: string } }) => {
+        assert.equal(where.id, '00000000-0000-4000-8000-0000000000ef')
+        return where.organizationId === organizationId && where.teamId === 'team-1'
+          ? { agentId: '00000000-0000-4000-8000-0000000000ee', principalUserId: null } : null
+      },
+    },
+    teamMember: { count: async () => 1 },
     // The task arm asks the shared `isTaskAccessibleToUser`: the viewer's
     // role (when not passed), their project memberships, then whether the
     // task is inside that visibility. The count stands in for the last query.
     organizationMember: {
+      findFirst: async () => ({ id: 'active-local-membership' }),
       findUnique: async () => ({ role: published.role ?? 'member', deactivatedAt: null }),
     },
     task: {

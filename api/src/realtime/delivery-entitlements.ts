@@ -1,6 +1,13 @@
 import { canReadExecutorStatus } from '@nessie/executor-manage'
 import type { PrismaClient } from '@prisma/client'
 import { isAgentVisibleToUser } from '@nessie/team-admin'
+import { isSelectedTeam } from '@nessie/db'
+import { resolveLiveEntitlements } from '@nessie/runtime'
+import { isAdminRole, type UoaSessionIdentity } from '@nessie/schemas'
+
+export type DocumentDeliveryIdentity = {
+  organizationId: string; userId: string; teamId?: string; uoaIdentity?: UoaSessionIdentity
+}
 
 /**
  * The entitlement questions the realtime hub asks again at delivery time.
@@ -17,6 +24,8 @@ import { isAgentVisibleToUser } from '@nessie/team-admin'
  * stream, until they happened to disconnect.
  */
 export type RealtimeDeliveryEntitlements = {
+  /** Document delivery retains its original session proof independently of other lanes. */
+  canAccessDocumentOrganization?: (input: DocumentDeliveryIdentity) => Promise<boolean>
   canAccessExecutorEvent?: (input: {
     executorId: string; organizationId: string; teamId?: string; userId: string
   }) => Promise<boolean>
@@ -40,10 +49,16 @@ export type RealtimeDeliveryEntitlements = {
     pageId: string
     organizationId: string
     userId: string
+    teamId?: string
+    uoaIdentity?: UoaSessionIdentity
   }) => Promise<boolean>
   canAccessOrganizationEvent: (input: {
     organizationId: string
     userId: string
+  }) => Promise<boolean>
+  canAccessTeamEvent?: (input: {
+    organizationId: string; teamId: string; selectedTeamId?: string;
+    userId: string; uoaIdentity?: UoaSessionIdentity
   }) => Promise<boolean>
   resolveThreadChannelId: (threadId: string) => Promise<string | null>
 }
@@ -80,6 +95,20 @@ export const createEntitlementGate = <TKey extends string>(
   }
 }
 
+const canAccessLocalTeam = async (prisma: PrismaClient, input: {
+  organizationId: string; teamId: string; userId: string
+}): Promise<boolean> => {
+  const team = await prisma.team.findFirst({ where: { id: input.teamId, systemManaged: false,
+    project: { organizationId: input.organizationId } }, select: { id: true } })
+  if (!team) return false
+  const member = await prisma.organizationMember.findUnique({ where: {
+    organizationId_userId: { organizationId: input.organizationId, userId: input.userId },
+  }, select: { role: true } })
+  if (isAdminRole(member?.role)) return true
+  return await prisma.teamMember.count({ where: { teamId: input.teamId,
+    userId: input.userId } }) > 0
+}
+
 /**
  * The production predicates, read live from Postgres.
  *
@@ -91,6 +120,11 @@ export const createEntitlementGate = <TKey extends string>(
 export const createRealtimeDeliveryEntitlements = (
   prisma: PrismaClient,
 ): RealtimeDeliveryEntitlements => ({
+  canAccessDocumentOrganization: async (input) => {
+    if (!isSelectedTeam(input.teamId)) return false
+    const live = await resolveLiveEntitlements(prisma, input)
+    return live.kind === 'local' || live.kind === 'uoa' && live.teamIds.includes(input.teamId)
+  },
   canAccessExecutorEvent: (input) => canReadExecutorStatus(prisma, input),
   // A connection does not carry its selected team yet, so an agent's events
   // are judged in that agent's own team (docs/standards/team-model.md).
@@ -109,6 +143,16 @@ export const createRealtimeDeliveryEntitlements = (
         userId: input.userId,
       },
     })) > 0,
+  canAccessTeamEvent: async (input) => {
+    if (!input.selectedTeamId || input.teamId !== input.selectedTeamId) return false
+    const live = await resolveLiveEntitlements(prisma, {
+      organizationId: input.organizationId, userId: input.userId,
+      ...(input.uoaIdentity ? { uoaIdentity: input.uoaIdentity } : { allowStoredIdentity: true }),
+    })
+    if (live.kind === 'uoa') return live.teamIds.includes(input.teamId)
+    if (live.kind !== 'local') return false
+    return canAccessLocalTeam(prisma, input)
+  },
   // A thread never moves between channels, so the owning channel is resolved
   // once per connection; it is the entitlement on that channel that is re-asked.
   resolveThreadChannelId: async (threadId) =>

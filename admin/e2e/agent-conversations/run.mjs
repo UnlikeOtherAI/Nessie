@@ -45,6 +45,7 @@ import { exerciseMessageRef } from './message-ref.mjs'
 import { startMockModelServer } from './mock-server.mjs'
 import { exercisePhoneColumn } from './phone-column.mjs'
 import { openGallery, shot } from './viewports.mjs'
+import { exerciseTreeMenuReturn } from './tree-menu-return.mjs'
 
 const SCREENSHOTS = process.env.NESSIE_COMMUNICATION_ARTIFACTS ?? resolve(
   import.meta.dirname, '..', '..', '..', 'e2e', 'screenshots', 'agent-conversations',
@@ -381,13 +382,14 @@ const selectStripAgent = async (page, agent) => {
 }
 
 /**
- * Open the rename dialog from the header action a person can actually press.
+ * Start renaming from the header action a person can actually press: the
+ * title becomes a field holding the name.
  *
  * The action is deliberately not `primary` (`rename-conversation.ts`), so a
  * narrow header sweeps it into "More" rather than dropping it — which is the
- * behaviour worth pinning: both routes reach the same dialog.
+ * behaviour worth pinning: both routes reach the same field.
  */
-const openRenameDialog = async (page) => {
+const startRename = async (page) => {
   const direct = page.locator('[data-page-header-action="rename-conversation"]:visible')
   if (await direct.count() > 0) {
     await direct.last().click()
@@ -395,9 +397,9 @@ const openRenameDialog = async (page) => {
     await page.getByRole('button', { name: 'More page actions' }).last().click()
     await page.getByRole('menuitem', { name: 'Rename' }).click()
   }
-  const dialog = page.getByRole('dialog').filter({ hasText: 'Rename conversation' }).last()
-  await dialog.waitFor({ timeout: 30_000 })
-  return dialog
+  const field = page.getByRole('textbox', { name: 'Rename this conversation' }).last()
+  await field.waitFor({ timeout: 30_000 })
+  return field
 }
 
 const main = async () => {
@@ -438,8 +440,8 @@ const main = async () => {
     ? async () => null : ensurePersonalAssistantBootstrap)
   agentDmChannelId = fixture.dmRoom.id
   plan.targetAgentName = fixture.agent.name
-  const ownerToken = tokenFor(issueSessionToken, fixture.owner, fixture.scope)
-  const outsiderToken = tokenFor(issueSessionToken, fixture.outsider, fixture.scope)
+  const ownerToken = await tokenFor(issueSessionToken, fixture.owner, fixture.scope)
+  const outsiderToken = await tokenFor(issueSessionToken, fixture.outsider, fixture.scope)
   const runIds = []
   // The reader starts on Classic, the default, which is what the first case
   // judges: a DM nobody has talked in draws no column or section. From the
@@ -472,6 +474,24 @@ const main = async () => {
     outsiderContext = await openViewportContext(browser, { name: 'desktop', token: outsiderToken })
     outsiderPage = (await outsiderContext.newPage()).page
     const desktop = gallery.pages.desktop
+    if (process.env.NESSIE_TREE_RETURN_ONLY === '1') {
+      await setNavigationStyle('tree')
+      const title = 'Tree menu return fixture'
+      const conversation = await pipeline.prisma.thread.create({
+        data: {
+          agentId: fixture.agent.id,
+          channelId: fixture.dmRoom.id,
+          startedByUserId: fixture.owner.id,
+          title,
+          messages: { create: { content: title, role: 'user', userId: fixture.owner.id } },
+        },
+      })
+      await exerciseTreeMenuReturn({
+        fixture, gallery, goto, screenshots: SCREENSHOTS, threadId: conversation.id, title,
+      })
+      console.log('[agent-conversations e2e] PASS: tree menu return at three widths and latest toggle')
+      return
+    }
     const exerciseCommunications = async () => {
       const seeded = await seedCommunicationHistory(pipeline.prisma, fixture)
       const listed = await apiOk(`/api/agents/${fixture.agent.id}/communications`, ownerToken)
@@ -741,6 +761,10 @@ const main = async () => {
     assert.equal(betaFeed.includes(ALPHA_QUESTION), false,
       'the second conversation holds nothing the first was told')
 
+    await exerciseTreeMenuReturn({
+      fixture, gallery, goto, screenshots: SCREENSHOTS, threadId: betaThreadId, title: BETA_QUESTION,
+    })
+
     await gallery.capture('start-two', async (page, viewport) => {
       await goto(page, `${room}/threads/${betaThreadId}`)
       await page.waitForFunction((needle) => document.body.innerText.includes(needle),
@@ -840,27 +864,23 @@ const main = async () => {
     await gallery.capture('rename', async (page, viewport) => {
       await goto(page, `${room}/threads/${alphaThreadId}`)
       await expectTopHeading(page, ALPHA_QUESTION, `the header shows the current name (${viewport})`)
-      const dialog = await openRenameDialog(page)
-      const field = dialog.locator('input').first()
+      const field = await startRename(page)
       assert.equal(await field.inputValue(), ALPHA_QUESTION,
-        `the field arrives holding the name being changed (${viewport})`)
+        `the title becomes a field holding the name being changed (${viewport})`)
       assert.equal(await field.getAttribute('maxlength'), '80',
         'and holds the server’s own bound rather than letting a refusal be typed')
-      assert.equal(
-        await dialog.getByRole('button', { name: 'Save' }).isDisabled(), true,
-        'Save commits nothing until something has changed',
-      )
+      assert.equal(await page.getByRole('button', { name: /^Save/ }).count(), 0, 'there is no Save to press')
     })
-    // Cancel closes the desktop copy; the rename itself is done once, there.
-    await desktop.getByRole('dialog').last().getByRole('button', { name: 'Cancel' }).click()
-    const renameDialog = await openRenameDialog(desktop)
-    const renameField = renameDialog.locator('input').first()
+    // Escape keeps the name on the desktop copy; the rename itself is done once, there.
+    const leftAlone = desktop.getByRole('textbox', { name: 'Rename this conversation' }).last()
+    await leftAlone.press('Escape')
+    await expectTopHeading(desktop, ALPHA_QUESTION, 'Escape keeps the name it had')
+    const renameField = await startRename(desktop)
     await renameField.press('ControlOrMeta+A')
     await renameField.pressSequentially(RENAMED_TITLE)
-    const save = renameDialog.getByRole('button', { name: 'Save' })
-    assert.equal(await save.isDisabled(), false, 'a changed title enables Save')
-    await save.click()
-    await renameDialog.waitFor({ state: 'detached', timeout: 30_000 })
+    // Enter is the save.
+    await renameField.press('Enter')
+    await renameField.waitFor({ state: 'detached', timeout: 30_000 })
     await expectTopHeading(desktop, RENAMED_TITLE, 'the header takes the new name')
     await openConversationsColumn(desktop, 'desktop', fixture.agent.name)
     await desktop.waitForFunction((needle) => [...document.querySelectorAll(
@@ -1262,7 +1282,7 @@ const main = async () => {
 
     // Someone in the room who cannot edit the board reads it, and is pointed at the ticket.
     const visitorContext = await openViewportContext(browser, {
-      name: 'desktop', token: tokenFor(issueSessionToken, ticketSeed.visitor, fixture.scope),
+      name: 'desktop', token: await tokenFor(issueSessionToken, ticketSeed.visitor, fixture.scope),
     })
     try {
       const visitorPage = (await visitorContext.newPage()).page

@@ -51,7 +51,7 @@ dbTest('paired MCP managed edits/moves forward canonical identity, keep real aud
     getTask: taskId => getTask(s.prisma, taskId, s.org.id, { accessibleProjectIds: [s.project.id],
       actorUserId: s.user.id, teamId: context.actorContext.tenant.teamId! }, s.user.id, undefined),
     isProjectAccessibleToActor: async () => true, knowledge: null, spreadsheet: null }
-  const server = buildNessieMcpServer(context)
+  const server = buildNessieMcpServer({ contextIn: async () => ({ context }), teams: [] })
   const client = new Client({ name: 'managed-paired-agent', version: '1' })
   const [caller, service] = InMemoryTransport.createLinkedPair()
   t.after(async () => { await client.close(); await server.close() })

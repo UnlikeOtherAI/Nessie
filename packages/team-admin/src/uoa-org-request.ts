@@ -4,6 +4,7 @@ import {
   UoaOrgRequestUnavailableError,
   type PinnedFetch,
   type ResolveHost,
+  type UoaOrgMeRequestScope,
 } from '@nessie/runtime'
 
 import { isUoaConfigured, loadUoaSettings, type UoaSettings } from './uoa-settings.js'
@@ -31,6 +32,7 @@ export class UoaRosterRejectedError extends Error {
 export type UoaRosterDeps = {
   fetchImpl?: PinnedFetch
   resolveHost?: ResolveHost
+  uoaReadScope?: UoaOrgMeRequestScope
   /**
    * A short-lived product-signed assertion of the current UOA user. The
    * credential is intentionally distinct from UOA's own access token: UOA

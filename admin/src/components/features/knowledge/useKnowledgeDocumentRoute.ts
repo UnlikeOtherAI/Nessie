@@ -1,5 +1,6 @@
+import { useOpenRoute } from '../../../navigation/useOpenRoute'
 import { useCallback, useEffect, useRef } from 'react'
-import { useLocation, useNavigate } from 'react-router-dom'
+import { useLocation } from 'react-router-dom'
 import type { KnowledgePageRecord } from '../../../facades/knowledge/hooks'
 import {
   isKnowledgeAncestorPath,
@@ -15,7 +16,7 @@ export const useKnowledgeDocumentRoute = (
   refreshPages: () => Promise<unknown>,
 ) => {
   const location = useLocation()
-  const navigate = useNavigate()
+  const navigate = useOpenRoute()
   const live = useRef({ location, navigate, navigation, pages })
   live.current = { location, navigate, navigation, pages }
   const restored = useRef<string | null>(null)

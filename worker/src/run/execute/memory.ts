@@ -172,6 +172,11 @@ export const recallMemories = async (
   options: RecallMemoriesOptions = {},
 ): Promise<RecalledMemories> => {
   const nothing: RecalledMemories = { learned: null, lineages: [], memories: [] }
+  if (context.run.personalInferenceSnapshot != null) {
+    if (options.requestedBy) throw new Error(
+      'Requested memory search requires source-aware inference that this ChatGPT route does not support.')
+    return nothing // Automatic embeddings/learned recall are optional and omitted before source/input reads.
+  }
   const limit = Math.max(1, Math.trunc(options.limit ?? MAX_MEMORY_RESULTS))
   const effectiveUserId =
     payload.actorContext.actionContext.effectiveUserId

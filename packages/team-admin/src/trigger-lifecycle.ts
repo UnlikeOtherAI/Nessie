@@ -1,3 +1,4 @@
+import { withMailRoutingDestination } from './mail-automation-destination.js'
 import { Prisma, type PrismaClient } from '@prisma/client'
 import { resolveChannelOwningTeamId } from '@nessie/db'
 import { extractTriggerEffectiveUserId, parseIntervalMinutes, parseScheduledCronConfig } from '@nessie/runtime'
@@ -6,6 +7,7 @@ import {
   type AgentTriggerRecord,
   type AgentTriggerStatus,
   type UoaSessionIdentity,
+  type AuthorizedActionContext,
 } from '@nessie/schemas'
 import { updateInternalEventTrigger } from './trigger-internal-event-write.js'
 import { mergeTriggerConfigPreservingIdentity, stripServerOwnedTriggerConfig } from './trigger-config-identity.js'
@@ -99,7 +101,8 @@ export type AgentTriggerUpdateResult = AgentTriggerRecord & { machineAccess?: St
  * cause, and the editor, for the checks that ask what that person may read (a
  * document trigger's space).
  */
-export type AgentTriggerWriteOptions = { actor?: StandingPolicyActor; editor?: AgentTriggerEditor }
+export type AgentTriggerWriteOptions = { actor?: StandingPolicyActor; editor?: AgentTriggerEditor;
+  actorContext?: AuthorizedActionContext }
 
 type AgentTriggerUpdateInput = {
   config?: Record<string, unknown>
@@ -274,14 +277,17 @@ export const updateAgentTrigger = async (
   }
   const agentId = existing.agentId
   const targetChanged = input.targetChannelId !== undefined || input.targetThreadId !== undefined
-  const target = agentId
+  const sharedMailDestination = targetChanged && existing.agent?.agentKind !== 'personal_assistant'
+    && isJsonRecord(existing.config) && isJsonRecord(existing.config['mailboxRouting'])
+  const destination = { targetChannelId: input.targetChannelId === undefined
+    ? existing.targetChannelId : input.targetChannelId,
+  targetThreadId: input.targetThreadId === undefined
+    ? input.targetChannelId && input.targetChannelId !== existing.targetChannelId
+      ? undefined : existing.targetThreadId : input.targetThreadId }
+  const target = sharedMailDestination ? { channelId: existing.targetChannelId, threadId: existing.targetThreadId }
+    : agentId
     ? targetChanged
-      ? await resolveExecutionTarget(prisma, agentId, {
-          targetChannelId: input.targetChannelId === undefined
-            ? existing.targetChannelId : input.targetChannelId,
-          targetThreadId: input.targetThreadId === undefined
-            ? existing.targetThreadId : input.targetThreadId,
-        })
+      ? await resolveExecutionTarget(prisma, agentId, destination)
       : { channelId: existing.targetChannelId, threadId: existing.targetThreadId }
     : targetChanged ? null : { channelId: null, threadId: null }
   if (!target || (agentId && (!target.channelId || !target.threadId))) return null
@@ -301,10 +307,19 @@ export const updateAgentTrigger = async (
   if (existing.type === 'scheduled' && input.config !== undefined && !parseScheduledCronConfig(normalizedConfig)) return null
   if (existing.type === 'interval' && input.config !== undefined && !parseIntervalMinutes(normalizedConfig)) return null
   const shouldPersistConfig = existing.type === 'webhook' ? input.config !== undefined || !extractWebhookApiKey(existing.config) : input.config !== undefined
-  const recompute = input.nextRunAt === undefined && input.config !== undefined
-  const nextRunAt = existing.type === 'scheduled' || existing.type === 'interval' ? input.nextRunAt === undefined ? recompute ? normalizeNextRunAt({ config: isJsonRecord(normalizedConfig) ? normalizedConfig : undefined, type: existing.type }) : undefined : input.nextRunAt === null ? null : normalizeNextRunAt({ config: isJsonRecord(normalizedConfig) ? normalizedConfig : undefined, nextRunAt: input.nextRunAt, type: existing.type }) : input.nextRunAt === undefined ? undefined : input.nextRunAt === null ? null : new Date(input.nextRunAt)
-  const write = (tx: PrismaClient | Prisma.TransactionClient) => tx.agentTrigger.update({ where: { id: existing.id }, data: { name: input.name === undefined ? undefined : input.name, description: input.description === undefined ? undefined : input.description, enabled: status === 'paused' ? false : input.enabled, status, config: shouldPersistConfig ? normalizedConfig as Prisma.InputJsonValue : undefined, ...(targetChanged ? { targetChannelId: target.channelId, targetThreadId: target.threadId } : {}), nextRunAt } })
+  const timingKeys = existing.type === 'interval' ? ['interval_minutes', 'until'] : ['cron', 'timezone', 'until']
+  const previousConfig = isJsonRecord(existing.config) ? existing.config : {}
   const configRecord = isJsonRecord(normalizedConfig) ? normalizedConfig : {}
+  const recompute = input.nextRunAt === undefined && input.config !== undefined
+    && timingKeys.some(key => previousConfig[key] !== configRecord[key])
+  const nextRunAt = existing.type === 'scheduled' || existing.type === 'interval' ? input.nextRunAt === undefined ? recompute ? normalizeNextRunAt({ config: isJsonRecord(normalizedConfig) ? normalizedConfig : undefined, type: existing.type }) : undefined : input.nextRunAt === null ? null : normalizeNextRunAt({ config: isJsonRecord(normalizedConfig) ? normalizedConfig : undefined, nextRunAt: input.nextRunAt, type: existing.type }) : input.nextRunAt === undefined ? undefined : input.nextRunAt === null ? null : new Date(input.nextRunAt)
+  const write = (tx: PrismaClient | Prisma.TransactionClient, destination = target) => tx.agentTrigger.update({ where: { id: existing.id }, data: { name: input.name === undefined ? undefined : input.name, description: input.description === undefined ? undefined : input.description, enabled: status === 'paused' ? false : input.enabled, status, config: shouldPersistConfig ? normalizedConfig as Prisma.InputJsonValue : undefined, ...(targetChanged ? { targetChannelId: destination.channelId, targetThreadId: destination.threadId } : {}), nextRunAt } })
+  if (sharedMailDestination && agentId) {
+    const updated = await withMailRoutingDestination(prisma, { triggerId: existing.id, agentId,
+      organizationId: scope.organizationId, config: existing.config, actorContext: options.actorContext,
+      destination }, async (tx, destination) => write(tx, destination))
+    return mapTriggerRecord(updated, TRIGGER_ADMIN_AUDIENCE)
+  }
   const trigger = Object.hasOwn(configRecord, 'todoTemplateId') && (input.config !== undefined || input.enabled === true)
     ? agentId
       ? await prisma.$transaction(async (tx) => {

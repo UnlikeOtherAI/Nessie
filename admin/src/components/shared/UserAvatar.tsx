@@ -1,4 +1,4 @@
-import { useAuthedObjectUrl, useAuthedObjectUrlFromPath } from '../../lib/uploads'
+import { useAuthedObjectUrl, useAuthedObjectUrlFromPath } from '../../hooks/useAuthedFile'
 import { AvatarBadges } from './AvatarBadges'
 import { IdentityTile } from '../primitives/IdentityTile'
 import { identityInitials } from '../../lib/identity-shape'

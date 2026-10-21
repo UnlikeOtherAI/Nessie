@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 
 import { globalAgentHomeKey } from '@nessie/schemas'
-import { BUILTIN_TOOL_DEFINITIONS } from '@nessie/runtime'
+import { BUILTIN_TOOL_DEFINITIONS, parseEmailAccountToolArgs } from '@nessie/runtime'
 import {
   AGENT_DESIGNER_BLUEPRINT,
   AGENT_DESIGNER_SLUG,
@@ -399,4 +399,46 @@ test('the Designer holds the full connector surface on its home DM', () => {
   assert.deepEqual(authorize('connector_uninstall', 'shared', admitted), { allowed: true })
   assert.equal(authorize('connector_uninstall', 'shared').allowed, false)
   assert.equal(authorize('connector_uninstall', 'personal_assistant').allowed, true)
+})
+
+
+test('incoming-mail settings and Clients helper tools are callable only on the Designer requester surface', () => {
+  const tools = ['email_account_sync_settings', 'email_account_actions_read', 'email_account_actions_set',
+    'email_account_clients_access', 'email_trigger_setup_read', 'email_trigger_setup']
+  const delegated = resolveIdentityDelegatedToolIds(designerHome, USER)
+  const resolved = resolveAgentTools(enabled, BUILTIN_TOOL_DEFINITIONS, AGENT_DESIGNER_BLUEPRINT.toolPolicy,
+    null, 'shared', { identityToolIds: delegated, liveRequester: true })
+  for (const tool of tools) {
+    if (tool === 'email_account_clients_access') for (const mode of ['on_request', 'draft', null]) {
+      const input = { accountId: ORG, agentId: USER, mode }
+      assert.deepEqual(parseEmailAccountToolArgs(tool, input), input, 'the delegated tool exposes all explicit UI roles')
+    }
+    if (tool === 'email_account_clients_access') {
+      assert.throws(() => parseEmailAccountToolArgs(tool, { accountId: ORG, agentId: USER, mode: 'auto' }),
+        /Invalid enum value/, 'the assembled Designer tool cannot request unrestricted automatic email')
+      const target = { accountId: ORG, agentId: USER, questionChannelId: ORG }
+      assert.deepEqual(parseEmailAccountToolArgs(tool, target), target)
+      assert.throws(() => parseEmailAccountToolArgs(tool, { accountId: ORG, questionChannelId: ORG }))
+      assert.throws(() => parseEmailAccountToolArgs(tool, { ...target, allowed: true }))
+      assert.throws(() => parseEmailAccountToolArgs(tool, { ...target, mode: null }))
+    }
+    assert.equal(AGENT_DESIGNER_BLUEPRINT.toolPolicy[tool], true)
+    assert.ok(resolved.allowedIds.has(tool), `${tool} must be discoverable in the assembled toolset`)
+    assert.deepEqual(authorize(tool, 'shared', delegated, true), { allowed: true }, tool)
+    assert.deepEqual(authorize(tool, 'personal_assistant', undefined, true), { allowed: true }, tool)
+    assert.equal(authorize(tool, 'shared', resolveIdentityDelegatedToolIds(designerHome, null)).allowed, false,
+      `${tool} must be denied unattended`)
+    assert.equal(authorize(tool, 'shared', resolveIdentityDelegatedToolIds(
+      { ...designerHome, systemChannelType: null }, USER)).allowed, false, `${tool} must be denied outside its home`)
+    if (tool !== 'email_account_actions_read') {
+      assert.deepEqual(authorize(tool, 'personal_assistant', undefined, false),
+        { allowed: false, reason: 'live_requester_required' }, `${tool} must be denied to an unattended PA`)
+      const unattended = resolveAgentTools(enabled, BUILTIN_TOOL_DEFINITIONS, { [tool]: true }, null,
+        'personal_assistant', { liveRequester: false })
+      assert.equal(unattended.allowedIds.has(tool), false, `${tool} must be absent from an unattended PA toolset`)
+      const interactive = resolveAgentTools(enabled, BUILTIN_TOOL_DEFINITIONS, { [tool]: true }, null,
+        'personal_assistant', { liveRequester: true })
+      assert.equal(interactive.allowedIds.has(tool), true, `${tool} must remain discoverable by a live PA`)
+    }
+  }
 })

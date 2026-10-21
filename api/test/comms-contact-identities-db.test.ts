@@ -4,8 +4,10 @@ import test from 'node:test'
 import { Prisma, PrismaClient } from '@prisma/client'
 import {
   COMMS_CONTACT_NAME_EMBED_TOPIC,
+  CommsContactCountsSchema,
   CommsContactListResponseSchema,
   type CommsContactEvidence,
+  type CommsContactListRow,
 } from '@nessie/schemas'
 import {
   contactNameContentHash,
@@ -15,13 +17,14 @@ import {
   type readConnectedMailConversation,
 } from '@nessie/team-admin'
 
-import { contactsApp, seedContacts, UOA_IDENTITY } from './comms-contacts-fixture.js'
+import { contactsApp, crmRecord, seedContacts, stubCrm, UOA_IDENTITY } from './comms-contacts-fixture.js'
 import { enableCommsMonitor, withFixture } from './comms-fixture.js'
 
 /**
  * Channel identities and the contacts that group them
  * (docs/plans/2026-09-28-comms/contact-identities/delivery.md §4, cases 1, 2,
- * 5, 22 and the intake half of 23).
+ * 5, 22 and the intake half of 23), and the People list that joins them to
+ * the CRM's people (docs/plans/2026-10-16-clients-people-list.md §1, §5).
  */
 
 const dbTest = process.env.DATABASE_URL ? test : test.skip
@@ -181,6 +184,138 @@ dbTest('an exact name pairs identities of different contacts in one team, and no
     assert.equal(rows.length, 1)
     assert.deepEqual((rows[0]!.evidence as CommsContactEvidence[]).map((entry) => entry.kind).sort(),
       ['exact_name', 'exact_name'])
+  } finally {
+    await seed.cleanup()
+  }
+})
+
+/** A list page's rows as `kind:id`, so a contact and a record read alike. */
+const rowKeys = (rows: CommsContactListRow[]): string[] => rows.map((row) => row.kind === 'contact'
+  ? `contact:${row.id}` : row.kind === 'record' ? `record:${row.record.key.recordId}` : `missing:${row.key.recordId}`)
+
+dbTest('People is the team’s CRM people in its order, a linked one shown as its contact, searched in the CRM', async () => {
+  const seed = await seedContacts(prisma)
+  const crm = stubCrm()
+  for (const [id, name] of [['r1', 'Jana Nováková'], ['r2', 'Marek Horák'], ['r3', '山田 太郎']] as const) {
+    crm.records.set(id, crmRecord('hubspot', id, { displayName: name, lifecycle: 'lead' }))
+  }
+  const api = contactsApp(prisma, seed, crm)
+  try {
+    const authority = await seed.authority(seed.teamA, 'hubspot')
+    const elsewhere = await seed.authority(seed.teamB, 'hubspot')
+    const jana = await seed.hear(seed.endpoints.mail, { provider: 'email', from: '"Jana N." <jana@example.cz>' })
+    const petr = await seed.hear(seed.endpoints.chat, { provider: 'whatsapp', waId: '420777000009', profileName: 'Petr Svoboda' })
+    await seed.link(jana.contactId, authority.id, 'r1')
+    // Another team's contacts never stand for this team's people, whichever CRM their link names.
+    const sales = await seed.hear(seed.endpoints.sales, { provider: 'email', from: 'marek@sales.cz' })
+    await seed.link(sales.contactId, elsewhere.id, 'r2')
+    const stray = await seed.hear(seed.endpoints.sales, { provider: 'email', from: 'yamada@sales.cz' })
+    await seed.link(stray.contactId, authority.id, 'r3')
+    const page = async (url: string) => {
+      const response = await api.get(url)
+      assert.equal(response.statusCode, 200, response.body)
+      return CommsContactListResponseSchema.parse(response.json().data)
+    }
+
+    const people = await page('/api/comms/contacts')
+    assert.deepEqual(rowKeys(people.rows), [`contact:${jana.contactId}`, 'record:r2', 'record:r3'])
+    const [linked] = people.rows
+    assert.ok(linked?.kind === 'contact' && linked.recordLink?.status === 'ready')
+    assert.equal(linked.label, 'Jana Nováková', 'a linked person is named by the CRM, not the channel')
+    assert.equal(linked.lifecycle, 'lead')
+    assert.deepEqual(people.meta, { hasMore: false, nextCursor: null, prevCursor: null },
+      'a provider page carries no total and pages forwards only')
+    assert.deepEqual(rowKeys((await page('/api/comms/contacts?view=all')).rows), rowKeys(people.rows),
+      'the older name of the view still answers People')
+
+    // A search goes to the CRM as the viewer's query; the channels' strings are not searched.
+    const found = await page('/api/comms/contacts?view=people&q=%20marek%20')
+    assert.deepEqual(rowKeys(found.rows), ['record:r2'])
+    assert.deepEqual(crm.calls.filter((call) => call.method === 'list').at(-1)?.args, { query: 'marek', limit: 25 })
+    assert.deepEqual((await page('/api/comms/contacts?q=petr')).rows, [])
+
+    // The provider's cursor is passed through as it came.
+    const list = crm.provider.list
+    crm.provider.list = async (input) => ({ ...await list(input), nextCursor: input.cursor ? null : 'after-r3' })
+    const first = await page('/api/comms/contacts?limit=3')
+    assert.equal(first.meta.nextCursor, 'after-r3'); assert.equal(first.meta.hasMore, true)
+    await page('/api/comms/contacts?limit=3&cursor=after-r3')
+    assert.deepEqual(crm.calls.filter((call) => call.method === 'list').at(-1)?.args, { cursor: 'after-r3', limit: 3 })
+    crm.provider.list = list
+
+    // A lifecycle stage narrows the same join.
+    const stage = await page(`/api/comms/contacts?teamId=${seed.teamA}&stage=lead`)
+    assert.deepEqual(rowKeys(stage.rows), rowKeys(people.rows)); assert.equal(stage.meta.total, 3)
+
+    // One account's people are the contacts it reached: the local read, narrowed.
+    const reached = await page(`/api/comms/contacts?endpointId=${seed.endpoints.chat.id}`)
+    assert.deepEqual(rowKeys(reached.rows), [`contact:${petr.contactId}`]); assert.equal(reached.meta.total, 1)
+    assert.equal((await api.get('/api/comms/contacts?view=suggestions')).statusCode, 400)
+  } finally {
+    await seed.cleanup()
+  }
+})
+
+dbTest('Not in your CRM yet is the contacts with no active person link, searched and counted locally', async () => {
+  const seed = await seedContacts(prisma)
+  const crm = stubCrm()
+  crm.records.set('r1', crmRecord('deepcrm', 'r1', { displayName: 'Jana Nováková' }))
+  const api = contactsApp(prisma, seed, crm)
+  try {
+    const authority = await seed.authority(seed.teamA, 'deepcrm')
+    const jana = await seed.hear(seed.endpoints.mail, { provider: 'email', from: '"Jana N." <jana@example.cz>' })
+    const petr = await seed.hear(seed.endpoints.chat, { provider: 'whatsapp', waId: '420777000009', profileName: 'Adam Svoboda' })
+    const ola = await seed.hear(seed.endpoints.brandOne, {
+      provider: 'instagram', igsid: '1784-ola', username: 'ola.k', profileName: 'Ola Kowalska',
+    })
+    const link = await seed.link(jana.contactId, authority.id, 'r1')
+    await seed.hear(seed.endpoints.sales, { provider: 'email', from: 'elsewhere@sales.cz' })
+    const unlinked = async (query = '') => {
+      const response = await api.get(`/api/comms/contacts?view=unlinked${query}`)
+      assert.equal(response.statusCode, 200, response.body)
+      return CommsContactListResponseSchema.parse(response.json().data)
+    }
+    const counts = async () => CommsContactCountsSchema.parse((await api.get('/api/comms/contacts/counts')).json().data)
+
+    const newest = await unlinked()
+    assert.deepEqual(rowKeys(newest.rows), [`contact:${ola.contactId}`, `contact:${petr.contactId}`], 'newest seen first')
+    assert.equal(newest.meta.total, 2)
+    assert.deepEqual(rowKeys((await unlinked('&sort=name')).rows), [`contact:${petr.contactId}`, `contact:${ola.contactId}`])
+    assert.deepEqual(rowKeys((await unlinked('&q=svoboda')).rows), [`contact:${petr.contactId}`], 'a search is local')
+    const paged = await unlinked('&limit=1')
+    assert.equal(paged.meta.hasMore, true)
+    assert.deepEqual(rowKeys((await unlinked(`&limit=1&cursor=${paged.meta.nextCursor}`)).rows), [`contact:${petr.contactId}`])
+    assert.equal(crm.calls.filter((call) => call.method === 'list').length, 0, 'the CRM is not asked')
+    assert.deepEqual(await counts(), { all: 3, unlinked: 2, suggestions: 0 })
+
+    // A revoked link leaves the contact needing a decision again.
+    await prisma.commsContactRecordLink.update({ where: { id: link.id }, data: { revokedAt: new Date() } })
+    assert.equal((await unlinked()).meta.total, 3)
+    assert.equal((await counts()).unlinked, 3)
+
+    // A stage and a list belong to CRM records, which these contacts are not.
+    assert.equal((await api.get(`/api/comms/contacts?view=unlinked&teamId=${seed.teamA}&stage=lead`)).statusCode, 400)
+    assert.equal((await api.get(`/api/comms/contacts?view=unlinked&listId=${link.id}`)).statusCode, 400)
+  } finally {
+    await seed.cleanup()
+  }
+})
+
+dbTest('without a CRM, People is the team’s contacts and nobody waits for one', async () => {
+  const seed = await seedContacts(prisma)
+  const api = contactsApp(prisma, seed)
+  try {
+    const jana = await seed.hear(seed.endpoints.mail, { provider: 'email', from: '"Jana N." <jana@example.cz>' })
+    const petr = await seed.hear(seed.endpoints.chat, { provider: 'whatsapp', waId: '420777000009', profileName: 'Petr Svoboda' })
+    const people = CommsContactListResponseSchema.parse((await api.get('/api/comms/contacts?view=people')).json().data)
+    assert.deepEqual(rowKeys(people.rows), [`contact:${petr.contactId}`, `contact:${jana.contactId}`])
+    assert.equal(people.meta.total, 2)
+    const searched = CommsContactListResponseSchema.parse((await api.get('/api/comms/contacts?q=jana')).json().data)
+    assert.deepEqual(rowKeys(searched.rows), [`contact:${jana.contactId}`], 'a search is local without a CRM')
+    const unlinked = CommsContactListResponseSchema.parse((await api.get('/api/comms/contacts?view=unlinked')).json().data)
+    assert.deepEqual(unlinked, { rows: [], meta: { hasMore: false, nextCursor: null, prevCursor: null, total: 0 } })
+    assert.deepEqual(CommsContactCountsSchema.parse((await api.get('/api/comms/contacts/counts')).json().data),
+      { all: 2, unlinked: 0, suggestions: 0 })
   } finally {
     await seed.cleanup()
   }

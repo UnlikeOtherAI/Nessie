@@ -41,7 +41,7 @@ const KNOWLEDGE_INTENT: SurfaceIntent = {
   Someone who has never chosen a style keeps the cookie's view, Tree included.
   The strip writes the style back (Tree → Tree, Columns or List → Classic) and
   the cookie keeps only the classic view, so choosing Tree forgets neither
-  ([2026-09-29-navigation-style-preference.md](../2026-09-29-navigation-style-preference.md)).
+  ([2026-09-29-navigation-style-preference.md](../../done/2026-09-29-navigation-style-preference.md)).
 - `?sort=` — one of the ten sort keys (§6), `useTabParam('sort', FINDER_SORTS, cookieDefault)`.
 - `?folder=<pageId>` — the deepest open folder. Read with `useSearchParams`,
   written with `replace` on every browse, deleted at a root. On load the
@@ -631,13 +631,22 @@ useLatestPages(projectId?)                   // useInfiniteQuery over GET /lates
 useSharedWithMe()                            // useInfiniteQuery over GET /shared-with-me
 usePageInfo(pageId?) / useSpaceInfo(spaceId?)
 usePageShares(pageId?) / useSharePage() / useUpdateShare() / useUnsharePage()
-useEnsureProjectDocuments()                  // POST /projects/:id/documents
+useEnsureProjectDocumentsSpace(projectId?)    // POST /projects/:id/documents
 useReindexPage()
 useRenamePage()                              // PATCH with If-Match, optimistic
 useMovePages()                               // sequential in-space moves, optimistic
 useTransferPages()                           // POST /transfers (move | copy), not optimistic: the prompt already waited
 useTransferStatus(transferId?)               // GET /transfers/:id, refetchInterval 2s while queued|running
 ```
+
+The project Docs tab resolves its canonical Documents folder through
+`useEnsureProjectDocumentsSpace` on entry, using the existing idempotent
+`POST /knowledge-base/projects/:projectId/documents` route. The returned folder
+is included even when the paginated spaces list omits it, and is the default
+destination for New → Folder, Document, Spreadsheet and Upload. Explicit
+document links still select their own authorized space. A failed canonical
+read offers Retry; read-only folders have no creation menu. No ad-hoc space is
+created to compensate for a missing list result.
 
 Every mutation invalidates `knowledgeKeys.pages(spaceId)`, `knowledgeKeys.root`
 and, for shares, `knowledgeKeys.sharedWithMe` and `knowledgeKeys.pageInfo`.

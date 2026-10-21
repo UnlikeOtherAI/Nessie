@@ -137,6 +137,26 @@ test('two own hosts with the same Ollama tag remain distinct selections', () => 
     desktop,
   )
   assert.deepEqual(orderModelOptionsForPicker([option({}), desktop, laptop]), [desktop, laptop, option({})])
+  assert.equal(findModelOption([laptop], laptop.model, laptop.provider,
+    undefined, desktop.localInferenceHostId, desktop.localManifestDigest), undefined)
+  assert.equal(findModelOption([laptop], laptop.model, laptop.provider,
+    undefined, laptop.localInferenceHostId, desktop.localManifestDigest), undefined)
+})
+
+test('a personal ChatGPT selection leads its own plans and saves only its exact computer binding', () => {
+  const personal = option({ source: 'personal_plan', provider: 'executor/chatgpt', providerDisplayName: 'ChatGPT',
+    displayName: 'GPT-6.1 Sol', model: 'chatgpt:opaque-profile:gpt-6.1-sol',
+    localInferenceHostId: '11111111-1111-4111-8111-111111111111', localManifestDigest: 'a'.repeat(64),
+    inferenceSource: { kind: 'chatgpt', processing: 'openai_cloud', billingSource: 'personal_plan',
+      profileId: '22222222-2222-4222-8222-222222222222', accountGeneration: 1, consentRevision: 1 } })
+  const ledger = option({})
+  assert.deepEqual(orderModelOptionsForPicker([ledger, personal]), [personal, ledger])
+  assert.equal(modelOptionLabel(personal), 'GPT-6.1 Sol')
+  assert.equal(modelOptionSubtitle(personal), 'ChatGPT')
+  assert.deepEqual(modelSelectionUpdate(personal, 'new-personal-binding', 'old-binding'), {
+    localInferenceBindingId: 'new-personal-binding',
+  })
+  assert.deepEqual(modelSelectionUpdate(personal, 'same-binding', 'same-binding'), {})
 })
 
 test('the field label repeats the model id only when it differs from the name', () => {

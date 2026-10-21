@@ -1,4 +1,5 @@
 import { createMetaGraphClient, readMetaAppConfig } from '@nessie/comms-meta'
+import { createDeepCrmSubjectToolCall } from '@nessie/mcp-manage'
 import {
   COMMS_AGENT_WAKE_TOPIC,
   COMMS_ATTACHMENT_SYNC_TOPIC,
@@ -11,9 +12,11 @@ import {
   CommsMetaHistoryJobPayloadSchema,
   CommsMetaVerifyJobPayloadSchema,
   CommsMetaWebhookJobPayloadSchema,
+  NEWSLETTER_FOLLOW_UP_TOPIC,
+  NewsletterFollowUpJobSchema,
 } from '@nessie/schemas'
 import { z } from 'zod'
-import { SMS_RECEIPT_TOPIC, processSmsReceipt } from '@nessie/team-admin'
+import { SMS_RECEIPT_TOPIC, processSmsReceipt, publishSmsReceiptRealtime } from '@nessie/team-admin'
 import { SMS_FINANCIAL_RECOVERY_TOPIC, recoverSmsFinancialOperation } from '@nessie/team-admin'
 import { SMS_INBOUND_FINANCIAL_TOPIC, recoverSmsInboundFinancialReceipt } from '@nessie/team-admin'
 import { SMS_PREPAID_RETIRE_TOPIC, recoverSmsPrepaidRetirement } from '@nessie/team-admin'
@@ -24,6 +27,14 @@ import { importCommsMetaHistoryJob } from './control/comms-meta-history.js'
 import { sweepCommsMetaConnections, verifyCommsMetaConnection } from './control/comms-meta-verify.js'
 import { processCommsMetaWebhookJob, type CommsMetaJobDeps } from './control/comms-meta-webhook.js'
 import { syncCommsMessageAttachments } from './control/comms-attachments/sync.js'
+import { registerContactFormSubscriptions } from './control/contact/register.js'
+import { tellNewsletterFollowUp } from './control/newsletter/follow-up.js'
+import {
+  registerNewsletterConsentWriteSubscription,
+  registerNewsletterSendSubscription,
+  registerNewsletterSignupConfirmationSubscription,
+} from './control/newsletter/register.js'
+import type { DeepCrmConnection } from './run/deepcrm-transport.js'
 import type { WorkerIntegrationSubscriptionDeps } from './worker-runtime-types.js'
 
 /** The verify sweep's payload: the 15-minute bucket its interval tick belongs to. */
@@ -38,10 +49,10 @@ export const CommsMetaVerifySweepJobPayloadSchema = z.object({ bucket: z.number(
 export const registerWorkerClientsSubscriptions = (
   deps: Pick<
     WorkerIntegrationSubscriptionDeps,
-    'abortSignal' | 'config' | 'encryptionKeyRing' | 'fileService' | 'prisma' | 'subscribe'
-  >,
+    'abortSignal' | 'config' | 'encryptionKeyRing' | 'fileService' | 'prisma' | 'subscribe' | 'realtimeTransport'
+  > & { deepCrm: DeepCrmConnection },
 ): { metaConfigured: boolean } => {
-  const { abortSignal, encryptionKeyRing, fileService, prisma, subscribe } = deps
+  const { abortSignal, encryptionKeyRing, fileService, prisma, subscribe, realtimeTransport } = deps
   const state = readMetaAppConfig(process.env)
   if (state.status === 'partial') {
     console.warn(
@@ -50,15 +61,29 @@ export const registerWorkerClientsSubscriptions = (
   }
   const jobDeps: CommsMetaJobDeps = {
     prisma,
+    realtimeTransport,
     encryptionKeyRing,
     fileService,
     client: state.status === 'configured' ? createMetaGraphClient({ config: state.config }) : null,
   }
+  // Clients › Newsletter: a campaign's batches through the team's own mailbox,
+  // and a signup form's confirmation emails through the form's.
+  registerNewsletterSendSubscription(deps)
+  registerNewsletterSignupConfirmationSubscription(deps)
+  // A person's marketing consent, on their own act: DeepCRM through a subject-attested
+  // call for the team, which a deployment without DeepCRM's app key cannot sign.
+  const deepCrmSubjectCall = (team: { externalOrgId: string; externalTeamId: string }) => deps.deepCrm.identity
+    ? createDeepCrmSubjectToolCall({ connection: deps.deepCrm, team })
+    : null
+  registerNewsletterConsentWriteSubscription({ ...deps, deepCrmSubjectCall })
+  // Clients › Contacts › Contact forms: each submission's record, list and note to the team, and its marketing email.
+  registerContactFormSubscriptions({ ...deps, deepCrmSubjectCall })
   subscribe(SMS_RECEIPT_TOPIC, async (job) => {
     const payload = z.object({ receiptId: z.string().uuid() }).strict().parse(job.payload)
     await processSmsReceipt(prisma, { ...payload, onEligibleInbound: async (tx, arrival) => {
       await queueClientsReplyRun(tx, arrival)
     } })
+    await publishSmsReceiptRealtime(prisma, realtimeTransport, payload.receiptId)
   }, { signal: abortSignal })
   subscribe(SMS_FINANCIAL_RECOVERY_TOPIC, async (job) => {
     const payload = z.object({ operationId: z.string().uuid() }).strict().parse(job.payload)
@@ -136,6 +161,12 @@ export const registerWorkerClientsSubscriptions = (
     },
     { signal: abortSignal },
   )
+
+  // What a campaign's recipients did since its follow-up agent was last told
+  // (docs/standards/newsletter.md → "Follow-up").
+  subscribe(NEWSLETTER_FOLLOW_UP_TOPIC, async (job) => {
+    await tellNewsletterFollowUp(prisma, { ...NewsletterFollowUpJobSchema.parse(job.payload), jobId: job.id })
+  }, { signal: abortSignal })
 
   return { metaConfigured: jobDeps.client !== null }
 }

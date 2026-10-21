@@ -14,7 +14,10 @@ export const knowledgeKeys = {
   // that page: editing a page invalidates them along with its body.
   backlinks: (pageId?: string) =>
     ['knowledge-page', pageId ?? 'none', 'backlinks'] as const,
+  bodyDisclosure: (pageId: string) => ['knowledge-body-disclosure', pageId] as const,
   myDocs: ['knowledge-my-docs'] as const,
+  projectDocuments: (projectId?: string) =>
+    ['knowledge-spaces', 'project-documents', projectId ?? 'none'] as const,
   // The Finder's virtual folders. Each is its own corpus computed by the
   // server across every readable space, so neither nests under a space's
   // pages: there is no space id to nest them by.
@@ -26,6 +29,7 @@ export const knowledgeKeys = {
   pageInfo: (pageId?: string) => ['knowledge-page', pageId ?? 'none', 'info'] as const,
   pageShares: (pageId?: string) => ['knowledge-page', pageId ?? 'none', 'shares'] as const,
   pages: (spaceId?: string) => ['knowledge-pages', spaceId ?? 'none'] as const,
+  pageSummaries: (spaceId?: string) => ['knowledge-pages', spaceId ?? 'none', 'summaries'] as const,
   // A listed folder's review badges and whether the viewer may set up a
   // document trigger: views of the space's pages, so a page write (a save, a
   // move) that invalidates the listing re-reads its badges with it.

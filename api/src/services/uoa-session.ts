@@ -20,6 +20,7 @@ import {
   type UoaSessionHttpDeps,
   type UoaTeamDirectory,
 } from './uoa-team-directory.js'
+import { requestUoaRefreshTokens } from './uoa-session-refresh-request.js'
 
 export type {
   UoaSessionHttpDeps,
@@ -395,9 +396,9 @@ export const refreshUoaSession = async (input: {
   const tokenUrl = new URL(`${settings.baseUrl}/auth/token`)
   tokenUrl.searchParams.set('config_url', configUrl)
   let response: Response
+  let payload: unknown
   try {
-    response = await safeFetch(tokenUrl, {
-      method: 'POST',
+    const result = await requestUoaRefreshTokens(tokenUrl, {
       headers: {
         Accept: 'application/json',
         Authorization: `Bearer ${clientHash(settings)}`,
@@ -414,12 +415,9 @@ export const refreshUoaSession = async (input: {
             grant_type: 'refresh_token',
             refresh_token: input.refreshToken,
           }),
-      signal: AbortSignal.timeout(10_000),
-    }, {
-      fetchImpl: input.fetchImpl,
-      maxRedirects: 0,
-      resolveHost: input.resolveHost,
-    })
+    }, input)
+    response = result.response
+    payload = result.payload
   } catch {
     throw new UoaSessionRefreshError(
       '[uoa] refresh endpoint is temporarily unavailable',
@@ -434,7 +432,7 @@ export const refreshUoaSession = async (input: {
     throw new UoaSessionRefreshError(
       `[uoa] refresh endpoint returned ${response.status}`,
       code === 'INVALID_REFRESH_TOKEN'
-        || (!input.teamSwitch && [400, 401, 403].includes(response.status)),
+        || (!input.teamSwitch && [401, 403].includes(response.status)),
       code,
       safeSwitchFailure,
     )
@@ -443,7 +441,7 @@ export const refreshUoaSession = async (input: {
   let parsedRefresh: ReturnType<typeof parseUoaSessionExchange>
   try {
     parsedRefresh = parseUoaSessionExchange(
-      await response.json() as UoaTokenResponse,
+      payload as UoaTokenResponse,
       settings,
       configUrl,
     )

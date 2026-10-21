@@ -2,8 +2,15 @@ import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 
 import { PrismaClient } from '@prisma/client'
+import { createPgPool } from '@nessie/runtime'
 
 import { runChannelFindTool, runChannelListTool } from '../../src/run/pa-tools/channels.js'
+import {
+  describeBoundChannelIds, resolveBoundChannelReferences,
+} from '../../src/run/pa-tools/bound-channel-references.js'
+import { runAgentListTool } from '../../src/run/pa-tools/agent-placement.js'
+import { runAgentReadTool } from '../../src/run/pa-tools/agent-config.js'
+import { runTeamSearchTool } from '../../src/run/pa-tools/conversation-search.js'
 import type { BuiltinToolRuntimeContext } from '../../src/run/tool-types.js'
 import { runDatabaseTest } from './support.js'
 
@@ -20,6 +27,7 @@ type Seed = {
   outsiderChannelId: string
   projectId: string
   publicChannelId: string
+  teamId: string
   userIds: string[]
   viewerId: string
 }
@@ -102,6 +110,74 @@ const contextFor = (prisma: PrismaClient, s: Seed): BuiltinToolRuntimeContext =>
   realtimeTransport: {} as BuiltinToolRuntimeContext['realtimeTransport'],
   run: { id: randomUUID(), messageId: randomUUID(), threadId: randomUUID() },
   toolCallId: randomUUID(),
+})
+
+runDatabaseTest('project General references use Channel.project rather than the team anchor', async (t) => {
+  const prisma = new PrismaClient()
+  const pool = createPgPool(process.env.DATABASE_URL!, { max: 2, min: 0 })
+  const s = await seed(prisma)
+  t.after(async () => {
+    await prisma.project.updateMany({ where: { organizationId: s.organizationId }, data: { teamId: null } })
+    await prisma.organization.deleteMany({ where: { id: s.organizationId } })
+    await prisma.user.deleteMany({ where: { id: { in: s.userIds } } })
+    await prisma.$disconnect()
+    await pool.end()
+  })
+  const projectName = `Decisions ${randomUUID()}`
+  const project = await prisma.project.create({
+    data: { name: projectName, organizationId: s.organizationId, teamId: s.teamId },
+  })
+  const root = await prisma.project.create({
+    data: { name: projectName, organizationId: s.organizationId, teamId: s.teamId, channelRoot: true },
+  })
+  const general = (projectId: string) => prisma.channel.create({ data: {
+    label: 'general', slug: 'general', organizationId: s.organizationId,
+    projectId, teamId: s.teamId, type: 'standard', visibility: 'public',
+  } })
+  const [projectGeneral, standaloneGeneral] = await Promise.all([general(project.id), general(root.id)])
+  const foreignTeam = await prisma.team.create({ data: { name: 'Other selected team', projectId: s.projectId } })
+  const foreignProject = await prisma.project.create({ data: {
+    name: 'Foreign decisions', organizationId: s.organizationId, teamId: foreignTeam.id,
+  } })
+  // A matching structural pointer cannot admit another team's owning project.
+  const foreignGeneral = await general(foreignProject.id)
+  const context = contextFor(prisma, s)
+  context.memoryCaptureConfig = { pool }
+  const bare = await runChannelFindTool(context, { query: 'general' })
+  assert.match(bare.outputPreview, new RegExp(projectGeneral.id))
+  assert.match(bare.outputPreview, new RegExp(standaloneGeneral.id))
+  assert.doesNotMatch(bare.outputPreview, new RegExp(foreignGeneral.id))
+  assert.ok(bare.outputPreview.includes(`#${projectName}/general`))
+  assert.ok(bare.outputPreview.includes('#general (Standalone channels /'))
+  const scoped = await runChannelFindTool(context, {
+    query: `${projectName.toLowerCase().replace(/ /g, '-')}/general`,
+  })
+  assert.match(scoped.outputPreview, new RegExp(projectGeneral.id))
+  assert.doesNotMatch(scoped.outputPreview, new RegExp(standaloneGeneral.id))
+  assert.ok(scoped.outputPreview.includes(`projectId=${project.id}`))
+  const references = await resolveBoundChannelReferences(context, [projectGeneral.id])
+  assert.equal(
+    describeBoundChannelIds([projectGeneral.id], references),
+    `[#${projectName}/general](/channels/${projectGeneral.id})`,
+  )
+  assert.equal(describeBoundChannelIds([standaloneGeneral.id], references), 'not in any visible channel')
+  const foreignReferences = await resolveBoundChannelReferences(context, [foreignGeneral.id])
+  assert.equal(foreignReferences.size, 0)
+  const agent = await prisma.agent.create({ data: {
+    name: 'Decision scribe', organizationId: s.organizationId, projectId: project.id, teamId: s.teamId,
+  } })
+  await prisma.agentBinding.create({ data: { agentId: agent.id, channelId: projectGeneral.id } })
+  const expectedLink = `[#${projectName}/general](/channels/${projectGeneral.id})`
+  const listed = await runAgentListTool(context, { query: 'Decision scribe' })
+  assert.ok(listed.outputPreview.includes(expectedLink))
+  assert.doesNotMatch(listed.outputPreview, new RegExp(standaloneGeneral.id))
+  const read = await runAgentReadTool(context, { agentId: agent.id })
+  assert.ok(read.outputPreview.includes(`channels: ${expectedLink}`))
+  assert.doesNotMatch(read.outputPreview, new RegExp(standaloneGeneral.id))
+  const search = await runTeamSearchTool(context, 'general')
+  assert.ok(search.outputPreview.includes(`#${projectName}/general`))
+  assert.match(search.outputPreview, new RegExp(projectGeneral.id))
+  assert.ok(search.outputPreview.includes('#general (Standalone channels /'))
 })
 
 runDatabaseTest('channel_find never names a private channel the person has not joined', async (t) => {

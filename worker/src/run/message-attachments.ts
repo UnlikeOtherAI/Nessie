@@ -80,7 +80,9 @@ export const describeAttachments = (attachments: MessageAttachment[]): string | 
         + `id=${attachment.id})`,
     )
     .join('; ')
-  return `[attached: ${listed}]`
+  return `[attached: ${listed}]` + (attachments.some((attachment) => !attachment.mime.startsWith('image/'))
+    ? '\nNon-image file contents are not loaded. Use attachment_read when needed; text supports offset/limit ranges.'
+    : '')
 }
 
 export const loadMessageAttachments = async (

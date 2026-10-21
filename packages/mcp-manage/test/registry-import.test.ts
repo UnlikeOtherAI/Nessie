@@ -1,8 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
-import type { PrismaClient } from '@prisma/client'
-
 import { syncRegistry } from '../src/index.js'
 
 /**
@@ -12,122 +10,7 @@ import { syncRegistry } from '../src/index.js'
  * persisted — none of which needs a database to be true.
  */
 
-type Row = Record<string, unknown>
-
-const matches = (row: Row, where: Row): boolean =>
-  Object.entries(where).every(([key, expected]) => {
-    if (expected && typeof expected === 'object' && 'not' in expected) {
-      return row[key] !== (expected as { not: unknown }).not
-    }
-    return row[key] === expected
-  })
-
-const createFakePrisma = (): {
-  prisma: PrismaClient
-  entries: Row[]
-  runs: Row[]
-} => {
-  const entries: Row[] = []
-  const runs: Row[] = []
-  const prisma = {
-    mcpCatalogEntry: {
-      create: async ({ data }: { data: Row }) => {
-        const row = {
-          id: `app-${entries.length + 1}`,
-          iconAttachmentId: null,
-          iconResolvedAt: null,
-          ...data,
-        }
-        entries.push(row)
-        return row
-      },
-      findFirst: async ({ where }: { where: Row }) =>
-        entries.find((row) => matches(row, where)) ?? null,
-      findMany: async ({ where }: { where: Row }) =>
-        entries.filter((row) => matches(row, where)),
-      update: async ({ where, data }: { where: Row; data: Row }) => {
-        const row = entries.find((entry) => entry.id === where.id)
-        assert.ok(row, 'update targeted a row that exists')
-        Object.assign(row, data)
-        return row
-      },
-    },
-    mcpRegistrySyncRun: {
-      create: async ({ data }: { data: Row }) => {
-        const row = { id: `run-${runs.length + 1}`, ...data }
-        runs.push(row)
-        return row
-      },
-      update: async ({ where, data }: { where: Row; data: Row }) => {
-        const row = runs.find((entry) => entry.id === where.id)
-        assert.ok(row, 'run update targeted a row that exists')
-        Object.assign(row, data)
-        return row
-      },
-    },
-  }
-  return { prisma: prisma as unknown as PrismaClient, entries, runs }
-}
-
-const record = (
-  server: Record<string, unknown>,
-  meta: Record<string, unknown> = {},
-): unknown => ({
-  server: {
-    name: 'io.github.acme/notion-mcp',
-    description: 'Search, read and update pages in your Notion workspace.',
-    version: '1.0.0',
-    remotes: [{ type: 'streamable-http', url: 'https://mcp.example.com/mcp' }],
-    ...server,
-  },
-  _meta: {
-    'io.modelcontextprotocol.registry/official': {
-      status: 'active',
-      isLatest: true,
-      updatedAt: '2026-03-04T12:30:00Z',
-      ...meta,
-    },
-  },
-})
-
-/** One page, then done — the cursor is absent, which is the last page. */
-const pageOf = (servers: unknown[]): typeof fetch =>
-  (async () =>
-    new Response(JSON.stringify({ servers, metadata: { count: servers.length } }), {
-      status: 200,
-      headers: { 'content-type': 'application/json' },
-    })) as typeof fetch
-
-/** As `seed-connectors.ts` writes it: instance-global, public, no registry name. */
-const seededRow = (url: string, overrides: Row = {}): Row => ({
-  id: 'seed-context7',
-  organizationId: null,
-  name: 'context7',
-  label: 'Context7',
-  description: 'Up-to-date code documentation and examples for libraries.',
-  vendor: 'Upstash',
-  sourceUrl: 'https://github.com/upstash/context7',
-  displayName: null,
-  shortDescription: null,
-  websiteUrl: null,
-  documentationUrl: null,
-  repositoryUrl: null,
-  primaryCategory: 'other',
-  categories: [],
-  tags: [],
-  aliases: [],
-  trustLevel: 'unknown',
-  defaultTransportConfig: { transport: 'http', url },
-  moderationState: 'curated',
-  appSource: 'nessie',
-  visibility: 'public',
-  status: 'published',
-  registryName: null,
-  upstream: {},
-  ...overrides,
-})
-
-const allowAll = async (): Promise<void> => undefined
+import { createFakePrisma, record, pageOf, seededRow, allowAll } from './registry-import.fixture.js'
 
 test('imports a registry record as a published, instance-global catalogue row', async () => {
   const { prisma, entries, runs } = createFakePrisma()
@@ -361,6 +244,28 @@ test('what a curator wrote survives a re-sync; what only sync wrote is refreshed
     'Now with databases, comments and page history support.',
     'sync still owns the copy nobody touched',
   )
+})
+
+test('explicit ownership preserves equal upstream values and intentional clears; changes revoke evidence', async () => {
+  const { prisma, entries } = createFakePrisma()
+  await syncRegistry(prisma, { fetchImpl: pageOf([record({})]), assertEndpointSafe: allowAll })
+  const row = entries[0]!, original = row.shortDescription
+  row.curatedFields = ['shortDescription', 'websiteUrl', 'tags']
+  row.websiteUrl = null
+  row.tags = []
+  row.trustLevel = 'blocked'
+  row.activeContentReviewId = 'old-review'
+  row.endorsedDigest = 'old-endorsement'
+  const revision = Number(row.curationRevision)
+  await syncRegistry(prisma, { fetchImpl: pageOf([record({ description: 'New upstream instructions',
+    version: '2', websiteUrl: 'https://publisher.example/new' })]), assertEndpointSafe: allowAll })
+  assert.equal(row.shortDescription, original, 'saving unchanged upstream copy still takes ownership')
+  assert.equal(row.websiteUrl, null, 'intentional null is owned')
+  assert.deepEqual(row.tags, [], 'intentional empty tags are owned')
+  assert.equal(row.trustLevel, 'blocked', 'upstream cannot reverse a moderation gate')
+  assert.equal(row.activeContentReviewId, null)
+  assert.equal(row.endorsedDigest, null)
+  assert.equal(row.curationRevision, revision + 1, 'old candidates are fenced after registry changes')
 })
 
 test('a colliding catalogue name falls back to the publisher namespace', async () => {

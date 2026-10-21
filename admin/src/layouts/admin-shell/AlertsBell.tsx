@@ -1,8 +1,10 @@
+import { useOpenRoute } from '../../navigation/useOpenRoute'
 import { useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useNavigate } from 'react-router-dom'
+
 import { Popover } from '../../components/overlays/Popover'
 import { AlertRow } from '../../components/shared/AlertRow'
+import { QueryState } from '../../components/shared/QueryState'
 import { SectionLabel } from '../../components/primitives/SectionLabel'
 import { UnreadBadge } from '../../components/primitives/UnreadBadge'
 import { useFocusMode } from '../../providers/FocusModeProvider'
@@ -45,16 +47,16 @@ type AlertsBellProps = {
 export const AlertsBell = ({ buttonClassName = 'admin-topbar-btn' }: AlertsBellProps) => {
   const { t } = useTranslation('inbox')
   const { focusModeEnabled } = useFocusMode()
-  const navigate = useNavigate()
+  const navigate = useOpenRoute()
   const [open, setOpen] = useState(false)
   const triggerRef = useRef<HTMLButtonElement>(null)
-  const { data } = useAlerts({ limit: DROPDOWN_ALERT_COUNT })
+  const rows = useAlerts({ limit: DROPDOWN_ALERT_COUNT })
   const summary = useAttentionSummary()
   const markRead = useMarkAlertsRead()
   const acceptInvitation = useAcceptTeamInvitation()
   useAlertEvents()
 
-  const alerts = data ?? []
+  const alerts = rows.data ?? []
   // The badge counts unread alerts, which is the attention summary's fact —
   // the list route answers the paged-list contract and carries only its page.
   const unreadCount = summary.data?.unreadCount ?? 0
@@ -114,9 +116,10 @@ export const AlertsBell = ({ buttonClassName = 'admin-topbar-btn' }: AlertsBellP
             {t('alerts.markAllRead')}
           </button>
         </div>
-        {alerts.length === 0 ? (
-          <p className="px-3 py-2 text-xs text-[color:var(--tx3)]">{t('alerts.empty')}</p>
-        ) : (
+        <QueryState className="px-3 py-2" emptyLabel={t('alerts.empty')}
+          errorLabel={t('alerts.loadError')} isEmpty={alerts.length === 0}
+          loadingLabel={t('alerts.loading')} query={rows}>
+          {() => (
           alerts.map((alert) => {
             const invite = alert.metadata
             const accepting = acceptInvitation.isPending
@@ -139,7 +142,8 @@ export const AlertsBell = ({ buttonClassName = 'admin-topbar-btn' }: AlertsBellP
               />
             )
           })
-        )}
+          )}
+        </QueryState>
         <button
           className="admin-topbar-menu-item justify-center text-[color:var(--accent)]"
           onClick={() => {

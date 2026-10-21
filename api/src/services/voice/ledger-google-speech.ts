@@ -19,7 +19,7 @@ export const transcribeVoiceDictation = async (input: {
   fetchImpl?: typeof safeFetch
   timeoutSignalFactory?: (timeoutMs: number) => AbortSignal
 }): Promise<string> => {
-  const body = await postLedgerJson<Record<string, unknown>>({
+  const payload = await postLedgerJson({
     actorContext: input.actorContext,
     ledgerIdentity: input.ledgerIdentity,
     env: input.env,
@@ -32,6 +32,8 @@ export const transcribeVoiceDictation = async (input: {
     acceptedStatuses: [402, 403, 409, 429],
     timeoutMs: VOICE_DICTATION_LEDGER_TIMEOUT_MS,
   })
+  const body = payload && typeof payload === 'object' && !Array.isArray(payload)
+    ? payload as Record<string, unknown> : {}
   if (typeof body['transcript'] !== 'string') {
     throw new LedgerVoiceError('VOICE_LEDGER_RESPONSE_INVALID', 'Ledger returned an invalid transcription.')
   }

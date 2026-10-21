@@ -103,12 +103,13 @@ export const exerciseTicketActivity = async ({
   await dialog.getByRole('button', { name: 'Edit description' }).waitFor()
 
   await createLabelThroughField(page, dialog, labelName)
-  await dialog.getByRole('button', { name: 'Save changes' }).click()
+  // The label saves as it is added; the dialog only closes.
+  await dialog.getByRole('button', { name: 'Close', exact: true }).last().click()
   await dialog.waitFor({ state: 'hidden' })
   await cardShowsLabel(page, title, labelName)
   await shot(page, 'desktop-ticket-activity-card-label')
 
-  // Comments and attachments save on their own, without Save changes.
+  // Comments and attachments save on their own, as every field does.
   dialog = await openTaskDetails(page, title)
   // Reopened straight after the save, the dialog shows the label it saved —
   // not the record it cached on the first open.
@@ -224,7 +225,7 @@ export const exerciseTicketActivityPhone = async ({ adminUrl, board, page, proje
   await dialog.locator('.admin-token-input-token').filter({ hasText: task.labelName }).waitFor()
   await createLabelThroughField(page, dialog, phoneLabel)
   await shot(page, 'phone-ticket-activity-labels')
-  await dialog.getByRole('button', { name: 'Save changes' }).click()
+  await dialog.getByRole('button', { name: 'Close', exact: true }).last().click()
   await dialog.waitFor({ state: 'hidden' })
   await cardShowsLabel(page, task.title, phoneLabel)
   await cardShowsLabel(page, task.title, task.labelName)

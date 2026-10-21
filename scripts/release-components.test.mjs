@@ -91,6 +91,12 @@ test('a build is numbered by main, keeping the manifest major and minor', (t) =>
   assert.equal(buildVersion('executor', directory), '0.0.3');
 });
 
+test('an API-only push does not bootstrap an unpublished native release', (t) => {
+  const { directory, commit } = repository(t);
+  commit('api/src/index.ts', 'API change');
+  for (const { changed } of Object.values(edgeChanges(directory))) assert.equal(changed, false);
+});
+
 test('a merged branch counts once, so a build number never depends on how a branch was cut', (t) => {
   const { directory, run, commit } = repository(t);
   run('switch', '--quiet', '-c', 'feature');
@@ -146,6 +152,60 @@ test('only a component whose inputs changed since its edge build is rebuilt', (t
   const executorInput = edgeChanges(directory);
   assert.equal(executorInput.desktop.changed, true);
   assert.equal(executorInput.executor.changed, true);
+});
+
+test('a signing-tool recipe change rebuilds both signed Windows downloads', (t) => {
+  const { directory, run, commit } = repository(t);
+  for (const path of ['scripts/prepare-windows-signing.ps1', 'scripts/sign-windows-artifact.ps1']) {
+    run('tag', '--force', 'executor-edge');
+    run('tag', '--force', 'desktop-edge');
+    commit(path, 'updated signing recipe');
+    const changed = edgeChanges(directory);
+    assert.equal(changed.desktop.changed, true, path);
+    assert.equal(changed.executor.changed, true, path);
+  }
+});
+
+test('automatic releases keep native artifacts for unrelated files and resolved dependencies', (t) => {
+  const { directory, run, commit } = repository(t);
+  const before = `lockfileVersion: '9.0'
+importers:
+  desktop:
+    devDependencies:
+      tauri:
+        specifier: ^2.0.0
+        version: 2.0.0
+packages:
+  tauri@2.0.0:
+    resolution: {integrity: native}
+  server-only@1.0.0:
+    resolution: {integrity: server}
+snapshots:
+  tauri@2.0.0: {}
+  server-only@1.0.0: {}
+`;
+  commit('pnpm-lock.yaml', before);
+  run('tag', 'desktop-edge');
+  run('tag', 'executor-edge');
+  for (const [path, body] of [
+    ['desktop/README.md', 'updated documentation'],
+    ['executor/test/pairing.test.ts', 'updated test'],
+    ['executor/packaging/macos/build-dmg.mjs', 'updated macOS recipe'],
+    ['assets/logo/nessie-mark.svg', 'updated artwork source'],
+    ['executor/package.json', JSON.stringify({ name: '@nessie/executor', version: '0.0.0',
+      scripts: { 'test:focused': 'node --test focused.test.ts' } })],
+    ['turbo.json', JSON.stringify({ tasks: { 'test:focused': {} } })],
+    ['pnpm-lock.yaml', before.replace('integrity: server', 'integrity: different-server')],
+  ]) {
+    commit(path, body);
+    const changes = edgeChanges(directory);
+    assert.equal(changes.desktop.changed, false, path);
+    assert.equal(changes.executor.changed, false, path);
+  }
+  commit('pnpm-lock.yaml', before.replace('integrity: native', 'integrity: different-native'));
+  const native = edgeChanges(directory);
+  assert.equal(native.desktop.changed, true);
+  assert.equal(native.executor.changed, true);
 });
 
 test('an edge release already ahead of HEAD is never replaced by an older build', (t) => {

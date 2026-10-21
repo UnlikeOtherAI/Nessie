@@ -4,6 +4,7 @@ import { useProjectBoards } from '../../../../facades/boards/hooks'
 import { FormField } from '../../../shared/FormField'
 import { Select } from '../../../shared/FormControls'
 import { projectBoardColumnName } from '../board-name-presentation'
+import { canMoveToBoardColumn } from './managed-board-moves'
 
 type TaskPlacementFieldProps = {
   boardId?: string
@@ -33,10 +34,15 @@ export const TaskPlacementField = ({
   if (!taskColumnId || !taskBoard) return null
 
   return (
-    <FormField help={t('taskFields.columnHelp')} label={t('taskFields.column')}>
-      <Select disabled={disabled} onChange={(event) => onChange(event.target.value)} value={columnId ?? ''}>
+    <FormField help={taskBoard.managedSourceId ? t('linearBoards.moveHelp') : t('taskFields.columnHelp')}
+      label={t('taskFields.column')}>
+      <Select disabled={disabled} onChange={(event) => {
+        const target = taskBoard.columns.find(column => column.id === event.target.value)
+        if (target && canMoveToBoardColumn(task, target, taskBoard.managedSourceId)) onChange(target.id)
+      }} value={columnId ?? ''}>
         {taskBoard.columns.map((column) => (
-          <option key={column.id} value={column.id}>
+          <option disabled={!canMoveToBoardColumn(task, column, taskBoard.managedSourceId)}
+            key={column.id} value={column.id}>
             {projectBoardColumnName(column, t)}
           </option>
         ))}

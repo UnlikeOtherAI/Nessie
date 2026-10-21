@@ -22,7 +22,8 @@ import { basename, dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { promisify } from 'node:util'
 
-import { prepareExecutorRuntime } from '../../scripts/prepare-runtime.mjs'
+import { prepareMacExecutorRuntime } from './prepare-runtime.mjs'
+import { finishMacManagedManifest } from './managed-release.mjs'
 import { signMacApp, notarizeAndStaple } from './sign-app.mjs'
 import {
   APPLICATIONS_SYMLINK_NAME,
@@ -114,10 +115,8 @@ const plistValue = async (appPath, key) => {
  * here: the desktop bundle, the Linux package and this installer are three
  * callers of one preparation.
  */
-const embedExecutorRuntime = async (appPath) => prepareExecutorRuntime({
-  entryPoint: join(executorDirectory, 'src/index.ts'),
-  outputDirectory: join(appPath, EXECUTOR_RUNTIME_DIRECTORY),
-})
+const embedExecutorRuntime = async (appPath) => prepareMacExecutorRuntime(repositoryDirectory,
+  join(appPath, EXECUTOR_RUNTIME_DIRECTORY))
 
 const sha256File = async (path) => createHash('sha256').update(await readFile(path)).digest('hex')
 
@@ -167,6 +166,10 @@ if (mode.kind === 'release') {
   await signMacApp(appPath, mode, runtime)
   await notarizeAndStaple(appPath, mode.notary)
   await run('spctl', gatekeeperAssessArguments(appPath, 'exec'))
+} else {
+  // Exercise the complete custody layout; native publisher checks still reject
+  // these unsigned development bytes, so this never establishes eligibility.
+  await finishMacManagedManifest(runtime)
 }
 
 await stageImage(appPath)

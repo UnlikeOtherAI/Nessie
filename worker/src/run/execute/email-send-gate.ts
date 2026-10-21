@@ -1,3 +1,4 @@
+import { FrozenHostedEmailArgsSchema } from '@nessie/schemas'
 import type { PrismaClient } from '@prisma/client'
 import { EMAIL_SEND_TOOL_ID } from '@nessie/runtime'
 
@@ -18,7 +19,8 @@ import type { RunContext } from './types.js'
  * gate would therefore be absent in every organisation that never configured
  * one, which is the fail-open this whole feature cannot afford.
  *
- * Four independent reasons to require approval, in the order they are checked:
+ * Every send needs explicit human approval. More specific reasons remain
+ * visible when legacy mailbox policies encounter these boundaries:
  *
  *  1. the mailbox's own `sendPolicy` says so (the default);
  *  2. an unattended run is opening a *new* conversation — nobody asked for it
@@ -64,10 +66,7 @@ const gateReason = (decision: EmailSendGateDecision): string => {
     case 'rate_limited':
       return 'This mailbox has already sent its hourly allowance.'
     case 'external_disclosure':
-      return (
-        'This reply was built from material the recipient cannot reach: '
-        + decision.externalSources.map((scope) => `${scope.scopeType}:${scope.scopeId}`).join(', ')
-      )
+      return 'This reply uses information the recipient cannot access. Review it before sending.'
     default:
       return 'This message needs your approval before it leaves.'
   }
@@ -85,7 +84,14 @@ export const evaluateEmailSendGate = async (
     select: { id: true, sendPolicy: true },
     where: {
       agentId: context.agent.id,
+      teamId: context.channel.owningTeamId ?? context.channel.teamId,
+      OR: [{ principalUserId: null }, {
+        principalUserId: context.run.principalUserId ?? context.soleReaderUserId ?? null,
+      }],
       organizationId: context.channel.organizationId,
+      enabled: true,
+      canSend: true,
+      deletedAt: null,
       retiredAt: null,
       status: 'active',
     },
@@ -93,8 +99,10 @@ export const evaluateEmailSendGate = async (
   // No mailbox: the tool itself will refuse. Nothing to gate.
   if (!mailbox) return { externalSources: [], reason: null, required: false }
 
-  const startsNewConversation =
-    Array.isArray(input.args.to) && (input.args.to as unknown[]).length > 0
+  // The authorizer rejects reserved model fields before constructing this private binding.
+  const frozen = FrozenHostedEmailArgsSchema.safeParse(input.args)
+  const startsNewConversation = frozen.success ? frozen.data.frozenEmailSend.conversationId === null
+    : Array.isArray(input.args.to) && (input.args.to as unknown[]).length > 0
   // A reply goes to the correspondents of the conversation this run is
   // answering, so that conversation is already theirs. Nothing else in the
   // mailbox is: not another correspondent's conversation, not the listing that
@@ -116,8 +124,8 @@ export const evaluateEmailSendGate = async (
     return { externalSources, reason: 'policy_approval', required: true }
   }
 
-  // An unattended run may reply under auto_reply/auto, but opening new
-  // correspondence with the outside world is never automatic.
+  // Legacy auto_reply/auto policies cannot authorize sending. Preserve the
+  // useful reason when an unattended run proposes new correspondence.
   if (!input.interactive && startsNewConversation) {
     return { externalSources, reason: 'unattended_new_conversation', required: true }
   }
@@ -138,7 +146,7 @@ export const evaluateEmailSendGate = async (
     return { externalSources, reason: 'rate_limited', required: true }
   }
 
-  return { externalSources, reason: null, required: false }
+  return { externalSources, reason: 'policy_approval', required: true }
 }
 
 const emailSendRateLimit = (): number => {
@@ -187,7 +195,7 @@ export const buildEmailSendApprovalHook = (
       // owner role when the agent is unowned or its steward is deactivated.
       requiredApproverUserId: await liveApproverOrNull(prisma, {
         organizationId: context.channel.organizationId,
-        userId: context.agent.ownerUserId,
+        userId: context.run.principalUserId ?? context.agent.ownerUserId,
       }),
     }
   }

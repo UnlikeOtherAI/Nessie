@@ -6,17 +6,17 @@ import {
   type AuthorizedActionContext,
   type CommsContactEvidence,
   type CommsContactJobOrigin,
-  type CommsCustomerSummary,
 } from '@nessie/schemas'
 import {
   claimContactNameEmbeddingInTransaction,
   contactNameContentHash,
+  CustomerProviderError,
   evaluateLocalContactEvidence,
   upsertContactSuggestion,
+  type CustomerProvider,
 } from '@nessie/team-admin'
 
 import { listVisibleCustomerAuthorities } from '../customer-authority-access.js'
-import { CustomerProviderError, type CustomerProvider } from '../customer-provider.js'
 import type { CustomerViewer } from '../customer-provider-resolution.js'
 import type { ContactServiceDeps } from './deps.js'
 import { contactCrmProvider, contactViewer } from './record-reader.js'
@@ -205,65 +205,6 @@ export const evaluateSuggestionsForNewIdentities = async (
     } catch (error) {
       if (!(error instanceof CustomerProviderError)) throw error
     }
-  }
-}
-
-/**
- * A record link was created or changed: the record's own emails and phones
- * against every other contact's identities in the team. A link claim other
- * contacts had on this record becomes a merge claim with the linked contact,
- * since one fact never makes both.
- */
-export const evaluateSuggestionsForRecord = async (
-  prisma: PrismaClient,
-  input: {
-    authority: CommsCrmAuthority
-    record: CommsCustomerSummary
-    contact: { id: string; organizationId: string; teamId: string }
-  },
-): Promise<void> => {
-  const { authority, record, contact } = input
-  const providerRecordId = record.key.recordId
-  const keys = [
-    ...(record.emails.length ? [{ provider: 'email' as const, senderKey: { in: record.emails } }] : []),
-    ...(record.phones.length ? [{ provider: 'whatsapp' as const, senderKey: { in: record.phones } }] : []),
-  ]
-  const matches = keys.length === 0 ? [] : await prisma.commsContactIdentity.findMany({
-    where: {
-      organizationId: contact.organizationId,
-      teamId: contact.teamId,
-      contactId: { not: contact.id },
-      contact: { mergedIntoId: null },
-      OR: keys,
-    },
-    select: { id: true, contactId: true, provider: true },
-  })
-  for (const match of matches) {
-    await upsertContactSuggestion(prisma, {
-      kind: 'merge', organizationId: contact.organizationId, teamId: contact.teamId,
-      contactId: contact.id, otherContactId: match.contactId,
-      evidence: [{
-        kind: match.provider === 'email' ? 'crm_email' : 'crm_phone',
-        identityId: match.id, authorityId: authority.id, providerRecordId,
-      }],
-    })
-  }
-  const claims = await prisma.commsContactSuggestion.findMany({
-    where: {
-      kind: 'link', status: 'open', authorityId: authority.id, providerRecordId,
-      contactId: { not: contact.id }, teamId: contact.teamId,
-    },
-  })
-  for (const claim of claims) {
-    await upsertContactSuggestion(prisma, {
-      kind: 'merge', organizationId: contact.organizationId, teamId: contact.teamId,
-      contactId: contact.id, otherContactId: claim.contactId,
-      evidence: claim.evidence as CommsContactEvidence[],
-    })
-    await prisma.commsContactSuggestion.updateMany({
-      where: { id: claim.id, status: 'open' },
-      data: { status: 'stale', resolution: 'stale', resolvedAt: new Date() },
-    })
   }
 }
 

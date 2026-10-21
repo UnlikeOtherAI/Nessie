@@ -8,6 +8,7 @@ import {
 
 import { useResizeHandleReveal } from '../../hooks/useResizeHandleReveal'
 import { useViewport } from '../../hooks/useViewport'
+import { useSiteAgentSeparator } from '../../hooks/useSiteAgentSeparator'
 import { ColumnResizeHandle } from '../primitives/ColumnResizeHandle'
 
 const KEYBOARD_RESIZE_STEP = 16
@@ -43,10 +44,13 @@ export const ColumnEdgeResizer = ({ edge, label, max, min, onResize, width }: Co
   const { hideHandle, isHandleRevealed, revealHandle, scheduleHandleHide } = useResizeHandleReveal(coarsePointer)
   // Tears down an in-progress drag if the column unmounts mid-drag.
   const cleanup = useRef<(() => void) | null>(null)
+  const separator = useRef<HTMLDivElement | null>(null)
   useEffect(() => () => cleanup.current?.(), [])
 
   const direction = edge === 'end' ? 1 : -1
   const clamp = (value: number): number => Math.round(Math.min(max, Math.max(min, value)))
+  useSiteAgentSeparator(separator, { value: width, min, max, unit: 'pixels', enabled: !isResizing,
+    resize: (next) => onResize(clamp(next), true) })
 
   const startResize = (event: PointerEvent<HTMLDivElement>) => {
     if (event.button !== 0) return
@@ -134,6 +138,7 @@ export const ColumnEdgeResizer = ({ edge, label, max, min, onResize, width }: Co
       onPointerEnter={revealHandle}
       onPointerLeave={() => !isResizing && !coarsePointer && hideHandle()}
       role="separator"
+      ref={separator}
       tabIndex={0}
     >
       <ColumnResizeHandle />

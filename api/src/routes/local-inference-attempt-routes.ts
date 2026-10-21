@@ -6,6 +6,7 @@ import { sendApiError } from '../lib/api.js'
 import { attachLocalInferenceDaemonSocket } from '../services/local-inference-daemon-socket.js'
 import { attachLocalInferenceWorkerChannel } from '../services/local-inference-worker-channel.js'
 import type { RouteDeps } from './types.js'
+import { registerLocalInferenceReceiptRoutes } from './local-inference-receipt-routes.js'
 
 /**
  * The local-inference transport: one socket per host and one internal channel
@@ -14,10 +15,13 @@ import type { RouteDeps } from './types.js'
  * secret before the upgrade.
  */
 export const registerLocalInferenceAttemptRoutes = (app: FastifyInstance, deps: RouteDeps): void => {
+  registerLocalInferenceReceiptRoutes(app, deps)
   const hub = deps.localInferenceRelay
 
   app.get(LOCAL_INFERENCE_SOCKET_PATH, { websocket: true, config: { public: true } }, (socket) => {
-    attachLocalInferenceDaemonSocket(socket, { encryptionKeyRing: deps.encryptionKeyRing, hub, prisma: deps.prisma })
+    attachLocalInferenceDaemonSocket(socket, {
+      config: deps.config, encryptionKeyRing: deps.encryptionKeyRing, hub, prisma: deps.prisma,
+    })
   })
 
   app.get(LOCAL_INFERENCE_CHANNEL_PATH, {

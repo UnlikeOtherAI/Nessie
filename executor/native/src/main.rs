@@ -1,5 +1,41 @@
 mod command;
+mod chatgpt_browser;
 mod job_run;
+mod kernel_context;
+#[cfg(target_os = "macos")]
+mod macos_provenance;
+#[cfg(target_os = "macos")]
+mod macos_processes;
+#[cfg(target_os = "macos")]
+mod managed_macos_installed;
+#[cfg(any(target_os = "linux", target_os = "macos"))]
+mod unix_kernel;
+#[cfg(any(target_os = "linux", target_os = "macos"))]
+mod managed_release;
+#[cfg(any(target_os = "linux", target_os = "macos"))]
+mod managed_runtime_context;
+#[cfg(target_os = "linux")]
+mod managed_runtime;
+#[cfg(target_os = "macos")]
+#[path = "managed_macos_runtime.rs"]
+mod managed_runtime;
+#[cfg(target_os = "linux")]
+mod managed_inventory;
+#[cfg(target_os = "macos")]
+#[path = "managed_macos_inventory.rs"]
+mod managed_inventory;
+#[cfg(any(target_os = "linux", target_os = "macos"))]
+mod managed_machine_barrier;
+#[cfg(any(target_os = "linux", target_os = "macos"))]
+mod managed_transition;
+#[cfg(target_os = "linux")]
+mod managed_installed;
+#[cfg(any(target_os = "linux", target_os = "macos"))]
+mod managed_socket;
+#[cfg(windows)]
+mod managed_windows;
+mod personal_state;
+mod personal_state_context;
 mod terminal_run;
 // The workspace commands act on inherited directory descriptors with `openat`
 // and friends, which have no Windows equivalent: the Windows helper exists for
@@ -74,12 +110,163 @@ fn run_promotion() -> Result<(), NativeError> {
     Err(NativeError::new("EXECUTOR_NATIVE_UNSUPPORTED_PLATFORM"))
 }
 
+fn run_managed(arguments: &[String]) -> Result<i32, NativeError> {
+    #[cfg(any(target_os = "linux", target_os = "macos"))]
+    {
+        managed_runtime::run(arguments)
+    }
+    #[cfg(windows)]
+    {
+        managed_windows::run(arguments)
+    }
+    #[cfg(not(any(target_os = "linux", target_os = "macos", windows)))]
+    {
+        let _ = arguments;
+        Err(NativeError::new("EXECUTOR_NATIVE_UNSUPPORTED_PLATFORM"))
+    }
+}
+
+fn install_managed_custody() -> Result<(), NativeError> {
+    #[cfg(any(target_os = "linux", target_os = "macos"))]
+    {
+        let _release = managed_release::load()?;
+        managed_machine_barrier::install()
+    }
+    #[cfg(not(any(target_os = "linux", target_os = "macos")))]
+    {
+        Err(NativeError::new("EXECUTOR_NATIVE_UNSUPPORTED_PLATFORM"))
+    }
+}
+
+fn managed_barrier(nonce: &str) -> Result<(), NativeError> {
+    #[cfg(any(target_os = "linux", target_os = "macos"))]
+    {
+        managed_inventory::barrier(nonce)
+    }
+    #[cfg(windows)]
+    {
+        managed_windows::inventory(nonce)
+    }
+    #[cfg(not(any(target_os = "linux", target_os = "macos", windows)))]
+    {
+        let _ = nonce;
+        Err(NativeError::new("EXECUTOR_NATIVE_UNSUPPORTED_PLATFORM"))
+    }
+}
+
 fn run(command: &Command) -> Result<(), NativeError> {
     match command {
+        Command::PersonalChatgptBrowser => chatgpt_browser::open(),
+        Command::KernelProcessContext(pid) => kernel_context::respond(*pid),
+        Command::VerifyServiceContext => {
+            state_security::verify_service_context()?;
+            respond_state_security(&StateSecurityResponse {
+                code: None,
+                status: StateSecurityStatus::Verified,
+            });
+            Ok(())
+        }
         // The program owns stdout and the exit code from here on, so the
         // helper says nothing on success and leaves with the program's code.
+        Command::ManagedCustodyInstall => install_managed_custody(),
+        Command::ManagedRuntime(argv) => std::process::exit(run_managed(argv)?),
+        Command::ManagedInventoryBarrier(nonce) => managed_barrier(nonce),
+        Command::ManagedHostBarrier(nonce) => {
+            #[cfg(windows)]
+            {
+                managed_windows::host_barrier(nonce)
+            }
+            #[cfg(not(windows))]
+            {
+                let _ = nonce;
+                Err(NativeError::new("EXECUTOR_NATIVE_UNSUPPORTED_PLATFORM"))
+            }
+        }
+        Command::ManagedHostCheck
+        | Command::ManagedProtectionStatus
+        | Command::ManagedProtectionCleanup => {
+            #[cfg(windows)]
+            {
+                match command {
+                    Command::ManagedHostCheck => managed_windows::host_check(),
+                    Command::ManagedProtectionStatus => managed_windows::status(),
+                    _ => managed_windows::cleanup(),
+                }
+            }
+            #[cfg(not(windows))]
+            {
+                Err(NativeError::new("EXECUTOR_NATIVE_UNSUPPORTED_PLATFORM"))
+            }
+        }
+        Command::ManagedProtectionRevoke(epoch) | Command::ManagedProtectionClear(epoch) => {
+            #[cfg(windows)]
+            {
+                managed_windows::protection(
+                    epoch,
+                    matches!(command, Command::ManagedProtectionClear(_)),
+                )
+            }
+            #[cfg(not(windows))]
+            {
+                let _ = epoch;
+                Err(NativeError::new("EXECUTOR_NATIVE_UNSUPPORTED_PLATFORM"))
+            }
+        }
         Command::JobRun(argv) => std::process::exit(job_run::run(argv)?),
         Command::TerminalRun(argv) => std::process::exit(terminal_run::run(argv)?),
+        Command::PersonalStateContext => {
+            personal_state_context::require_release()?;
+            let root = personal_state_context::protected_root()?;
+            println!(
+                "{}",
+                serde_json::json!({"status":"verified", "protocolVersion":1,
+                "root":root, "durability":"process_crash", "kernelLock":true, "digestCas":true})
+            );
+            Ok(())
+        }
+        Command::PersonalStateBarrier(path) => {
+            personal_state_context::require_release()?;
+            personal_state::read_gate()?;
+            personal_state::barrier(path)?;
+            respond_state_security(&StateSecurityResponse {
+                code: None,
+                status: StateSecurityStatus::Verified,
+            });
+            Ok(())
+        }
+        Command::PersonalStateDirectory(path) => {
+            personal_state_context::require_release()?;
+            personal_state::read_gate()?;
+            personal_state::ensure_directory(path)?;
+            respond_state_security(&StateSecurityResponse {
+                code: None,
+                status: StateSecurityStatus::Secured,
+            });
+            Ok(())
+        }
+        Command::PersonalStateReplace(path, expected) => {
+            personal_state_context::require_release()?;
+            personal_state::mutate(
+                path,
+                expected.as_deref(),
+                Some(&personal_state::read_bytes()?),
+            )?;
+            respond_state_security(&StateSecurityResponse {
+                code: None,
+                status: StateSecurityStatus::Secured,
+            });
+            Ok(())
+        }
+        Command::PersonalStateDelete(path, expected) => {
+            personal_state_context::require_release()?;
+            personal_state::read_gate()?;
+            personal_state::mutate(path, Some(expected), None)?;
+            respond_state_security(&StateSecurityResponse {
+                code: None,
+                status: StateSecurityStatus::Secured,
+            });
+            Ok(())
+        }
         Command::WorkspacePreflight => run_preflight(),
         Command::WorkspaceApply => run_promotion(),
         Command::SecureDirectory(path) => {
@@ -116,7 +303,10 @@ fn run(command: &Command) -> Result<(), NativeError> {
         }
         Command::SecureOwnerOnlyFile(path) => {
             state_security::secure_owner_only_file(path)?;
-            respond_state_security(&StateSecurityResponse { code: None, status: StateSecurityStatus::Secured });
+            respond_state_security(&StateSecurityResponse {
+                code: None,
+                status: StateSecurityStatus::Secured,
+            });
             Ok(())
         }
     }
@@ -127,7 +317,15 @@ fn run(command: &Command) -> Result<(), NativeError> {
 /// unparsable argv keeps answering in the promotion shape, as it always has.
 fn reject(command: Option<&Command>, error: &NativeError) {
     match command {
-        Some(Command::JobRun(_)) | Some(Command::TerminalRun(_)) => {
+        Some(Command::KernelProcessContext(_)) => {
+            println!(
+                "{}",
+                serde_json::json!({"version":1,"status":"rejected","code":error.code})
+            );
+        }
+        Some(Command::ManagedRuntime(_))
+        | Some(Command::JobRun(_))
+        | Some(Command::TerminalRun(_)) => {
             let encoded = serde_json::to_string(&JobRunResponse {
                 code: Some(error.code.to_owned()),
                 status: JobRunStatus::Rejected,
@@ -141,16 +339,29 @@ fn reject(command: Option<&Command>, error: &NativeError) {
             run_id: String::new(),
             status: PreflightStatus::Rejected,
         }),
-        Some(Command::SecureDirectory(_))
+        Some(Command::PersonalChatgptBrowser)
+        | Some(Command::ManagedCustodyInstall)
+        | Some(Command::VerifyServiceContext)
+        | Some(Command::ManagedInventoryBarrier(_))
+        | Some(Command::ManagedHostBarrier(_))
+        | Some(Command::ManagedHostCheck)
+        | Some(Command::ManagedProtectionStatus)
+        | Some(Command::ManagedProtectionCleanup)
+        | Some(Command::ManagedProtectionRevoke(_))
+        | Some(Command::ManagedProtectionClear(_))
+        | Some(Command::PersonalStateContext)
+        | Some(Command::PersonalStateDirectory(_))
+        | Some(Command::PersonalStateBarrier(_))
+        | Some(Command::PersonalStateReplace(_, _))
+        | Some(Command::PersonalStateDelete(_, _))
+        | Some(Command::SecureDirectory(_))
         | Some(Command::SecureServiceDirectory(_))
         | Some(Command::VerifyOwnerOnly(_))
         | Some(Command::VerifyOwnerOnlyFile(_))
-        | Some(Command::SecureOwnerOnlyFile(_)) => {
-            respond_state_security(&StateSecurityResponse {
-                code: Some(error.code.to_owned()),
-                status: StateSecurityStatus::Rejected,
-            })
-        }
+        | Some(Command::SecureOwnerOnlyFile(_)) => respond_state_security(&StateSecurityResponse {
+            code: Some(error.code.to_owned()),
+            status: StateSecurityStatus::Rejected,
+        }),
         Some(Command::WorkspaceApply) | None => respond_promotion(&PromotionResponse {
             code: Some(error.code.to_owned()),
             manifest_digest: String::new(),
@@ -170,6 +381,10 @@ fn main() {
     if let Err((command, error)) = outcome {
         reject(command.as_ref(), &error);
         let refused = matches!(command, Some(Command::JobRun(_)));
-        std::process::exit(if refused { JOB_RUN_REFUSED_EXIT_CODE } else { 1 });
+        std::process::exit(if refused {
+            JOB_RUN_REFUSED_EXIT_CODE
+        } else {
+            1
+        });
     }
 }

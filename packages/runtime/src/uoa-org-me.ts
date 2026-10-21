@@ -7,6 +7,29 @@ import { requestUoaOrganization, type UoaOrgRequestDeps } from './uoa-org-reques
 
 type InFlightReads = Map<string, Promise<unknown>>
 
+declare const requestScopeBrand: unique symbol
+/** Opaque, explicitly retired scope for the reads of one admitted HTTP request. */
+export type UoaOrgMeRequestScope = { readonly [requestScopeBrand]: true }
+type ScopedRead = {
+  key: string
+  transport: Omit<UoaOrgRequestDeps, 'subjectAssertion'>
+  read: Promise<unknown>
+}
+const requestReads = new WeakMap<UoaOrgMeRequestScope, { value?: ScopedRead }>()
+
+export const createUoaOrgMeRequestScope = (): UoaOrgMeRequestScope => {
+  const scope = Object.freeze(Object.create(null)) as UoaOrgMeRequestScope
+  requestReads.set(scope, {})
+  return scope
+}
+
+/** Retired scopes refuse use, including callbacks which escaped the request. */
+export const retireUoaOrgMeRequestScope = (scope: UoaOrgMeRequestScope): void => {
+  requestReads.delete(scope)
+}
+
+export class UoaOrgMeRequestScopeError extends Error {}
+
 const productionReads: InFlightReads = new Map()
 // Injected transports (tests) each get their own table, so two fakes asked
 // about the same subject never answer for each other.
@@ -31,8 +54,9 @@ const readsFor = (deps: Omit<UoaOrgRequestDeps, 'subjectAssertion'>): InFlightRe
  * times in the same instant. Reads for the same subject, organisation, team and
  * credential epoch that start while one is already in flight share that read:
  * its answer (or refusal, or outage) is what each of them would have received.
- * Nothing outlives the read — a caller that arrives after it settles asks UOA
- * again, and a changed epoch is a different key. A caller that joins a read
+ * Without an explicit request scope nothing outlives the read. An authenticated
+ * GET may retain that exact answer until its HTTP response ends; all subsequent
+ * requests still recheck UOA. A caller that joins a read
  * already in flight receives the answer UOA gave when that read began, which
  * can be up to one UOA round trip older than its own arrival (bounded by the
  * request timeout in `uoa-org-request.ts`): revocation freshness degrades by
@@ -42,6 +66,7 @@ export const readUoaOrgMe = (
   settings: UoaDelegatedIdentitySettings,
   identity: UoaSubjectAssertionIdentity,
   deps: Omit<UoaOrgRequestDeps, 'subjectAssertion'> = {},
+  scope?: UoaOrgMeRequestScope,
 ): Promise<unknown> => {
   const reads = readsFor(deps)
   const key = JSON.stringify([
@@ -53,8 +78,21 @@ export const readUoaOrgMe = (
     identity.teamId,
     identity.tokenVersion,
   ])
+  const scoped = scope ? requestReads.get(scope) : undefined
+  if (scope && !scoped) throw new UoaOrgMeRequestScopeError('UOA_REQUEST_SCOPE_RETIRED')
+  if (scoped?.value) {
+    const previous = scoped.value
+    if (previous.key !== key || previous.transport.fetchImpl !== deps.fetchImpl
+      || previous.transport.resolveHost !== deps.resolveHost) {
+      throw new UoaOrgMeRequestScopeError('UOA_REQUEST_SCOPE_IDENTITY_MISMATCH')
+    }
+    return previous.read
+  }
   const inFlight = reads.get(key)
-  if (inFlight) return inFlight
+  if (inFlight) {
+    if (scoped) scoped.value = { key, transport: deps, read: inFlight }
+    return inFlight
+  }
 
   const read = requestUoaOrganization(settings, '/org/me', { method: 'GET' }, {
     ...deps,
@@ -63,5 +101,6 @@ export const readUoaOrgMe = (
     reads.delete(key)
   })
   reads.set(key, read)
+  if (scoped) scoped.value = { key, transport: deps, read }
   return read
 }

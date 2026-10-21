@@ -79,7 +79,7 @@ test('snapshots exclude private content, membership decisions and malformed reco
   queryClient.clear()
 })
 
-test('an agent DM\'s conversations restore by name only, as the first page of the same list', () => {
+test('an agent DM\'s summary restores by name only, as the first page of the same list', () => {
   const agentId = '33333333-3333-4333-8333-333333333333'
   const channelId = '44444444-4444-4444-8444-444444444444'
   const conversation = {
@@ -93,7 +93,7 @@ test('an agent DM\'s conversations restore by name only, as the first page of th
     },
     lastRunOutcome: null, ticket: null, document: null, createdAt: '2026-09-26T00:00:00.000Z',
   }
-  const sidebarKey = agentKeys.roomConversations(agentId, channelId, SIDEBAR_TREE_PAGE_SIZE)
+  const sidebarKey = agentKeys.sidebarConversations(agentId, channelId, SIDEBAR_TREE_PAGE_SIZE)
   const pages = (page: number) => ({
     data: [conversation], meta: { hasMore: page === 0, nextCursor: page === 0 ? 'next' : null, prevCursor: null },
   })
@@ -121,8 +121,8 @@ test('an agent DM\'s conversations restore by name only, as the first page of th
   assert.deepEqual(restored.pageParams, [undefined])
   assert.equal(restored.pages[0]?.data[0]?.title, 'Quarterly numbers')
   assert.equal(restored.pages[0]?.data[0]?.unreadCount, 2)
-  assert.equal(restored.pages[0]?.data[0]?.lastMessagePreview, null)
-  assert.equal(restored.pages[0]?.data[0]?.activeRun, null)
+  assert.equal(restored.pages[0]?.data[0]?.lastMessagePreview, undefined)
+  assert.equal(restored.pages[0]?.data[0]?.activeRun, undefined)
   assert.deepEqual(reloaded.queryClient.getQueryData(favoriteKeys.all),
     [{ targetId: agentId, targetType: 'agent', createdAt: '2026-09-26T00:00:00.000Z' }])
   reloaded.cache.stop()
@@ -165,7 +165,8 @@ test('server denial removes stale content and its disk copy; a network failure p
     }))
     assert.equal(queryClient.getQueryData(projectKeys.all) !== undefined, status === 500)
     cache.stop()
-    assert.equal(JSON.parse(storage.getItem(READ_CACHE_KEY)!).entries.length, status === 500 ? 1 : 0)
+    const raw = storage.getItem(READ_CACHE_KEY)
+    assert.equal(raw ? JSON.parse(raw).entries.length : 0, status === 500 ? 1 : 0)
     queryClient.clear()
   }
 })
@@ -205,9 +206,10 @@ test('quota failure removes the old snapshot while memory remains usable', () =>
     storage: () => ({ ...storage, setItem: () => { throw new Error('quota exceeded') } }),
   })
   cache.activate('account-a')
+  queryClient.setQueryData(projectKeys.all, [{ ...project, name: 'Changed before quota failure' }], { updatedAt: NOW })
   cache.flush()
   assert.equal(storage.getItem(READ_CACHE_KEY), null)
-  assert.deepEqual(queryClient.getQueryData(projectKeys.all), [project])
+  assert.equal((queryClient.getQueryData(projectKeys.all) as typeof project[])[0]?.name, 'Changed before quota failure')
   cache.stop()
   queryClient.clear()
 })

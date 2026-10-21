@@ -4,7 +4,7 @@ import type {
   ModelProviderName,
   ProviderConnector,
 } from '../types.js'
-import { createCodexConnector } from './codex.js'
+import { rejectServerCodex } from './codex.js'
 import { createGrokConnector } from './grok.js'
 import { createKimiConnector } from './kimi.js'
 import { createOpenAiLikeConnector } from './openai.js'
@@ -14,7 +14,6 @@ export const createConnectorRegistry = (): ConnectorRegistry => {
     ModelProviderName,
     (config: ModelProviderConfig) => ProviderConnector
   >([
-    ['codex-subscription', createCodexConnector],
     ['grok-subscription', createGrokConnector],
     ['kimi', createKimiConnector],
     ['deepseek', (config) => createOpenAiLikeConnector('deepseek', {
@@ -30,6 +29,7 @@ export const createConnectorRegistry = (): ConnectorRegistry => {
 
   return {
     getConfigured(config: ModelProviderConfig): ProviderConnector {
+      if (config.provider === 'codex-subscription') rejectServerCodex()
       const factory = factories.get(config.provider)
       if (!factory) {
         throw new Error(`No provider connector is registered for ${config.provider}`)

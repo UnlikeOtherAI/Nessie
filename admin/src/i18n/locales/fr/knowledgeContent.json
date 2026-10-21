@@ -1,4 +1,5 @@
 {
+  "documentBody": "Contenu du document",
   "agent": "agent",
   "addThumbsUpReaction": "Ajouter une réaction pouce levé",
   "thumbsUp": "Pouce levé",
@@ -85,7 +86,12 @@
   "markdownTooLarge": "Ce fichier est trop volumineux pour être modifié ici. Téléchargez-le, puis importez une nouvelle version.",
   "markdownSource": "Source Markdown",
   "markdownSaveError": "Impossible d’enregistrer Markdown.",
-  "saveNewVersion": "Enregistrer une nouvelle version",
+  "done": "Terminé",
+  "nameVersion": "Nommer cette version…",
+  "nameVersionTitle": "Nommer cette version",
+  "nameVersionSubmit": "Nommer la version",
+  "versionCommentHelp": "Ce que contient cette version, pour que la liste reste claire dans un mois.",
+  "versionNameExample": "Avant la nouvelle prévision du T4",
   "versions": "Versions",
   "versionCreatedBy": "{{date}} par {{author}}",
   "downloadThisVersion": "Télécharger cette version",
@@ -202,5 +208,20 @@
   "backToParentPage": "Retour à la page parente",
   "backToSpace": "Retour à l’espace",
   "versionUploadFailed": "Impossible de téléverser la version. Réessayez.",
-  "documentLocation": "Emplacement du document"
+  "documentLocation": "Emplacement du document",
+  "bodySharing": {
+    "review": "Laisser {{project}} lire ceci",
+    "title": "Laisser tout le monde dans {{project}} lire la version {{version}} ?",
+    "consequence": "Ils verront le texte ci-dessous, et les réponses par e-mail que vous avez autorisées pourront le citer. Les brouillons et les fichiers d’origine restent privés. On vous redemandera quand vous publierez une nouvelle version.",
+    "shared": "Tout le monde dans {{project}} peut lire cette version.",
+    "share": "Partager",
+    "stop": "Arrêter le partage",
+    "loadError": "Le texte publié n’a pas pu être chargé.",
+    "failed": "Le partage n’a pas pu être modifié. Vérifiez la version actuelle et réessayez.",
+    "stale": "Cette vérification n’est plus à jour. Fermez-la et vérifiez à nouveau le texte publié.",
+    "reviewUnnamed": "Laisser le projet lire ceci",
+    "titleUnnamed": "Laisser tout le monde dans le projet lire cette version ?"
+  },
+  "spaceNameRequired": "Un espace a besoin d’un nom. D’ici là, il garde l’ancien.",
+  "folderNameRequired": "Un dossier a besoin d’un nom. D’ici là, il garde l’ancien."
 }

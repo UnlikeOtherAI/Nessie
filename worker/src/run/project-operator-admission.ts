@@ -245,7 +245,7 @@ type FactsChannel = NonNullable<ProjectOperatorFacts['channel']>
 const isProjectRoom = (channel: FactsChannel): boolean =>
   channel.type === 'standard' && !channel.archivedAt && !channel.deletedAt
   && !channel.systemChannelType && !channel.dmKey
-  && !channel.project.channelRoot && !channel.project.deletedAt
+  && Boolean(channel.project) && !channel.project?.channelRoot && !channel.project?.deletedAt
 
 /** A live direct conversation that is no system one — the person's own with the agent, once bound. */
 const isDirectConversation = (channel: FactsChannel): boolean =>

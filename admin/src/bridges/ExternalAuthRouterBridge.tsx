@@ -1,5 +1,6 @@
+import { useOpenRoute } from '../navigation/useOpenRoute'
 import { useEffect } from 'react'
-import { useLocation, useNavigate } from 'react-router-dom'
+import { useLocation } from 'react-router-dom'
 import { WEB_EXTERNAL_AUTH_COMPLETION_PATH } from '../lib/external-auth-callback'
 import { useExternalAuthNavigation } from '../providers/external-auth-navigation'
 
@@ -10,7 +11,7 @@ import { useExternalAuthNavigation } from '../providers/external-auth-navigation
  * this point a cold-start completion can navigate in-app.
  */
 export const ExternalAuthRouterBridge = () => {
-  const navigate = useNavigate()
+  const navigate = useOpenRoute()
   const location = useLocation()
   const externalAuth = useExternalAuthNavigation()
 

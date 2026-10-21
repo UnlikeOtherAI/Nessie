@@ -1,5 +1,6 @@
+import { selectedTeamIdOf, workflowInstallationInTeamWhere } from '@nessie/db'
 import { Prisma, type PrismaClient } from '@prisma/client'
-import { releaseNextQueuedWorkflowRun, withWorkflowOverlapLock } from '@nessie/team-admin'
+import { loadWorkflowExecutionActorContext, releaseNextQueuedWorkflowRun, withWorkflowOverlapLock } from '@nessie/team-admin'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 import type {
   ExecutionEnvironmentTerminateJobPayload,
@@ -42,6 +43,7 @@ export const cancelWorkflowRun = async (
     where: {
       id: workflowRunId,
       organizationId: actorContext.tenant.organizationId,
+      installation: workflowInstallationInTeamWhere(selectedTeamIdOf(actorContext.tenant)),
     },
     select: { installationId: true },
   })
@@ -54,6 +56,7 @@ export const cancelWorkflowRun = async (
       where: {
         id: workflowRunId,
         organizationId: actorContext.tenant.organizationId,
+        installation: workflowInstallationInTeamWhere(selectedTeamIdOf(actorContext.tenant)),
       },
       select: { id: true, status: true },
     })
@@ -178,7 +181,8 @@ export const cancelWorkflowRun = async (
       if (released) {
         await enqueueQueueJob(tx, {
           idempotencyKey: `workflow-run:start:${released.id}`,
-          payload: { workflowRunId: released.id },
+          payload: { actorContext: released.actorContext,
+            workflowRunId: released.id },
           topic: 'workflow.run.execute',
         })
       }
@@ -209,13 +213,14 @@ type StepRunSelection = {
 
 const loadWorkflowStepRunForAction = async (
   tx: Prisma.TransactionClient,
-  organizationId: string,
+  actorContext: AuthorizedActionContext,
   workflowStepRunId: string,
 ): Promise<StepRunSelection | null> => {
   const row = await tx.workflowStepRun.findFirst({
     where: {
       id: workflowStepRunId,
-      workflowRun: { organizationId },
+      workflowRun: { organizationId: actorContext.tenant.organizationId,
+        installation: workflowInstallationInTeamWhere(selectedTeamIdOf(actorContext.tenant)) },
     },
     select: {
       id: true,
@@ -234,12 +239,11 @@ const loadWorkflowStepRunForAction = async (
 
 const enqueueWorkflowExecute = async (
   tx: Prisma.TransactionClient,
-  actorContext: AuthorizedActionContext,
   workflowRunId: string,
   suffix: string,
 ): Promise<void> => {
   const payload: WorkflowRunExecuteJobPayload = {
-    actorContext,
+    actorContext: await loadWorkflowExecutionActorContext(tx, workflowRunId),
     workflowRunId,
   }
   await enqueueQueueJob(tx, {
@@ -255,7 +259,7 @@ export const skipWorkflowStepRun = async (
   const result = await ctx.prisma.$transaction(async (tx) => {
     const existing = await loadWorkflowStepRunForAction(
       tx,
-      ctx.actorContext.tenant.organizationId,
+      ctx.actorContext,
       ctx.workflowStepRunId,
     )
     if (!existing) {
@@ -300,7 +304,7 @@ export const skipWorkflowStepRun = async (
     })
 
     if (count > 0) {
-      await enqueueWorkflowExecute(tx, ctx.actorContext, existing.workflowRun.id, 'step-skip')
+      await enqueueWorkflowExecute(tx, existing.workflowRun.id, 'step-skip')
     }
 
     return updated
@@ -315,7 +319,7 @@ export const blockWorkflowStepRun = async (
   const result = await ctx.prisma.$transaction(async (tx) => {
     const existing = await loadWorkflowStepRunForAction(
       tx,
-      ctx.actorContext.tenant.organizationId,
+      ctx.actorContext,
       ctx.workflowStepRunId,
     )
     if (!existing) {
@@ -368,7 +372,7 @@ export const unblockWorkflowStepRun = async (
   const result = await ctx.prisma.$transaction(async (tx) => {
     const existing = await loadWorkflowStepRunForAction(
       tx,
-      ctx.actorContext.tenant.organizationId,
+      ctx.actorContext,
       ctx.workflowStepRunId,
     )
     if (!existing) {
@@ -411,7 +415,7 @@ export const unblockWorkflowStepRun = async (
     })
 
     if (count > 0) {
-      await enqueueWorkflowExecute(tx, ctx.actorContext, existing.workflowRun.id, 'step-unblock')
+      await enqueueWorkflowExecute(tx, existing.workflowRun.id, 'step-unblock')
     }
 
     return updated

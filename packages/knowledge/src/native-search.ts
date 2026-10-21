@@ -1,9 +1,12 @@
+import { releasedSearchVersions, releasedProjectBodyProjection } from './project-body-projection.js'
 import { Prisma, type PrismaClient } from '@prisma/client'
+import { htmlToPlainText } from '@nessie/schemas'
 import { clampLimit, parseCursor, trimPage } from './pagination.js'
 import { normalizeLabels } from './native-labels.js'
 import { mapPage, pageInclude } from './native-mappers.js'
 import { readableSpaceIdsSqlForViewer } from './native-search-access.js'
-import { readableKnowledgePageVersionsWhere } from './version-disclosure-where.js'
+import { readableSearchVersionJoin } from './readable-search-version.js'
+import { readableKnowledgePageFromVersions } from './readable-page.js'
 import type {
   KnowledgePageCursorPage,
   KnowledgeSearchHit,
@@ -20,6 +23,7 @@ export const searchNativePages = async (
   prisma: PrismaClient,
   input: SearchPagesInput,
 ): Promise<KnowledgePageCursorPage<KnowledgeSearchHit>> => {
+  const releases = await releasedSearchVersions(prisma, input)
   const limit = clampLimit(input.limit)
   const cursor = parseCursor(input.cursor)
   const query = input.query?.trim()
@@ -29,11 +33,13 @@ export const searchNativePages = async (
     ? readableSpaceIdsSqlForViewer(input.organizationId, input.viewer)
     : null
   const rows = await prisma.$queryRaw<SearchRow[]>(Prisma.sql`
-    SELECT p.id, p.updated_at AS "updatedAt",
-           COALESCE(p.summary, p.title) AS snippet
+    SELECT p.id, CASE WHEN access.full_access THEN p.updated_at ELSE visible_version.created_at END AS "updatedAt",
+           CASE WHEN access.full_access THEN COALESCE(p.summary, p.title) ELSE visible_version.body END AS snippet
     FROM knowledge_pages p
     JOIN knowledge_spaces s ON s.id = p.space_id
+    ${readableSearchVersionJoin(input.disclosureViewer, input.publishedOnly, [...releases.keys()])}
     WHERE p.organization_id = ${input.organizationId}::uuid
+      AND (access.full_access OR visible_version.id IS NOT NULL)
       AND p.deleted_at IS NULL
       AND p.status <> 'archived'::"KnowledgePageStatus"
       AND s.deleted_at IS NULL
@@ -44,25 +50,27 @@ export const searchNativePages = async (
       ${cursor
         ? Prisma.sql`
           AND (
-            p.updated_at < ${cursor.cursorDate}
-            OR (p.updated_at = ${cursor.cursorDate} AND p.id < ${cursor.cursorId}::uuid)
+            (CASE WHEN access.full_access THEN p.updated_at ELSE visible_version.created_at END) < ${cursor.cursorDate}
+            OR ((CASE WHEN access.full_access THEN p.updated_at ELSE visible_version.created_at END) = ${cursor.cursorDate}
+              AND p.id < ${cursor.cursorId}::uuid)
           )`
         : Prisma.empty}
       ${likeQuery
         ? Prisma.sql`
           AND (
-            p.title ILIKE ${likeQuery}
+            visible_version.body ILIKE ${likeQuery}
+            OR (access.full_access AND (p.title ILIKE ${likeQuery}
             OR p.summary ILIKE ${likeQuery}
             OR EXISTS (
               SELECT 1 FROM page_labels pl
               WHERE pl.page_id = p.id
                 AND pl.normalized_name ILIKE ${likeQuery.toLowerCase()}
-            )
+            )))
           )`
         : Prisma.empty}
       ${labels.length > 0
         ? Prisma.sql`
-          AND p.id IN (
+          AND access.full_access AND p.id IN (
             SELECT pl.page_id
             FROM page_labels pl
             WHERE pl.normalized_name IN (${Prisma.join(labels)})
@@ -70,7 +78,7 @@ export const searchNativePages = async (
             HAVING COUNT(DISTINCT pl.normalized_name) = ${labels.length}
           )`
         : Prisma.empty}
-    ORDER BY p.updated_at DESC, p.id DESC
+    ORDER BY "updatedAt" DESC, p.id DESC
     LIMIT ${limit + 1}
   `)
   const pageIds = rows.map((row) => row.id)
@@ -80,11 +88,18 @@ export const searchNativePages = async (
       organizationId: input.organizationId,
       deletedAt: null,
       status: { not: 'archived' },
-      ...readableKnowledgePageVersionsWhere(input.disclosureViewer),
     },
-    include: pageInclude,
+    include: { ...pageInclude, versions: { ...pageInclude.versions, take: undefined } },
   })
-  const pagesById = new Map(pages.map((page) => [page.id, mapPage(page)]))
+  const readable = pages.map(page => {
+    const release = page.publishedVersionId ? releases.get(page.publishedVersionId) : null
+    const ordinary = readableKnowledgePageFromVersions(
+      mapPage(page), page.versions, input.disclosureViewer ?? null, input.publishedOnly,
+    )
+    return release && (input.publishedOnly || !ordinary)
+      ? releasedProjectBodyProjection(mapPage(page), release) : ordinary
+  })
+  const pagesById = new Map(readable.filter(page => page !== null).map(page => [page.id, page]))
   const hits: Array<KnowledgeSearchHit & { id: string; updatedAt: string }> = rows
     .map((row) => {
       const page = pagesById.get(row.id)
@@ -93,7 +108,7 @@ export const searchNativePages = async (
             id: row.id,
             updatedAt: row.updatedAt.toISOString(),
             page,
-            snippet: row.snippet ?? page.title,
+            snippet: page.publishedReadOnly ? htmlToPlainText(page.publishedVersion?.body ?? '') : row.snippet ?? page.title,
           }
         : null
     })

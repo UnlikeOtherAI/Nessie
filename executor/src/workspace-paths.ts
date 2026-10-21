@@ -1,5 +1,6 @@
 import { lstat, realpath } from 'node:fs/promises'
 import { isAbsolute, relative, resolve, sep } from 'node:path'
+import { assertPersonalInferenceFilePath, assertPersonalInferenceWorkspace } from './personal-inference-paths.js'
 
 export const EXECUTOR_PROMOTION_JOURNAL_DIRECTORY = '.nessie-executor-promotions'
 
@@ -71,6 +72,7 @@ export const resolveExistingWorkspacePath = async (
   requestedPath: string,
 ): Promise<string> => {
   const root = await configureOrdinaryDirectory(folderRoot, 'The workspace folder')
+  await assertPersonalInferenceWorkspace(root)
   const unresolved = resolve(root, safeRelativeWorkspacePath(requestedPath))
   if (!isInsideDirectory(root, unresolved)) {
     throw new WorkspacePathError('Workspace path escapes its folder.')
@@ -83,6 +85,7 @@ export const resolveExistingWorkspacePath = async (
     }
   }
   const canonical = await realpath(unresolved)
+  await assertPersonalInferenceFilePath(canonical)
   if (!isInsideDirectory(root, canonical)) {
     throw new WorkspacePathError('Workspace path resolves outside its folder.')
   }
@@ -95,9 +98,11 @@ export const resolveWorkspaceWritePath = async (
   requestedPath: string,
 ): Promise<{ path: string; relativePath: string; root: string }> => {
   const root = await configureOrdinaryDirectory(folderRoot, 'The workspace folder')
+  await assertPersonalInferenceWorkspace(root)
   const relativePath = safeRelativeWorkspacePath(requestedPath)
   if (relativePath === '.') throw new WorkspacePathError('A workspace file path is required.')
   const destination = resolve(root, relativePath)
+  await assertPersonalInferenceFilePath(destination)
   if (!isInsideDirectory(root, destination)) {
     throw new WorkspacePathError('Workspace path escapes its folder.')
   }

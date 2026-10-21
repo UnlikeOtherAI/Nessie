@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useAgentModelFunding } from '../../../../facades/agents/model-funding'
 import { useAgentDocuments } from '../../../../facades/agents/hooks'
@@ -14,11 +14,11 @@ import { DesignerAssistantPanelProvider } from '../designer/DesignerAssistantPan
 import { DesignerChat } from '../designer/DesignerChat'
 import { AgentAboutTab } from './AgentAboutTab'
 import { AgentAccessTab } from './AgentAccessTab'
+import { AgentSkillsTab } from './AgentSkillsTab'
 import { AgentActivityTab } from './AgentActivityTab'
 import { AgentInstructionsTab } from './AgentInstructionsTab'
-import { AgentLeaveGuard } from './AgentLeaveGuard'
 import { AgentPageHeader } from './AgentPageHeader'
-import { AgentSaveBar } from './AgentSaveBar'
+
 import { AgentSettingsTab } from './AgentSettingsTab'
 import { AgentSubAgentsTab } from './AgentSubAgentsTab'
 import { AgentTodosTab } from '../todos/AgentTodosTab'
@@ -53,15 +53,18 @@ const AgentPageReady = ({ agent, builtIn, canEdit, coreDocuments, documents, fun
   const [tab, selectTab] = useTabParam('tab', tabs, 'about')
   const modelOnly = builtIn || !canEdit
   const form = useAgentConfigForm({ agent, coreDocuments, modelOnly, funding })
+  // Leaving the Instructions tab, or the page, seals the version this sitting wrote into.
+  const sealInstructions = useRef(form.edit.sealInstructions)
+  sealInstructions.current = form.edit.sealInstructions
+  useEffect(() => () => sealInstructions.current(), [tab])
   const assistant = useAgentDesignAssistant({
     agentId: agent.id,
     form,
     pageContext: agentPageAssistantContext(tab, t),
     showTab: selectTab,
   })
-  const [dockOpen, setDockOpen] = useState(true)
+  const [dockOpen, setDockOpen] = useState(tab !== 'skills')
   const manages = canEdit && !builtIn
-  const formTab = tab === 'instructions' || tab === 'settings'
 
   const body = (() => {
     switch (tab) {
@@ -77,6 +80,8 @@ const AgentPageReady = ({ agent, builtIn, canEdit, coreDocuments, documents, fun
         )
       case 'access':
         return <AgentAccessTab agent={agent} builtIn={builtIn} canEdit={canEdit} />
+      case 'skills':
+        return <AgentSkillsTab agentId={agent.id} agentName={agent.name} />
       case 'todos':
         return <AgentTodosTab agent={agent} />
       case 'sub-agents':
@@ -106,6 +111,7 @@ const AgentPageReady = ({ agent, builtIn, canEdit, coreDocuments, documents, fun
           }}
           builtIn={builtIn}
           canEdit={canEdit}
+          focused={tab === 'skills'}
           onBack={onBack}
           tabs={
             <TabBar
@@ -117,10 +123,9 @@ const AgentPageReady = ({ agent, builtIn, canEdit, coreDocuments, documents, fun
           }
         />
         <div className="flex min-h-0 flex-1 flex-col" data-testid={`agent-tab-${tab}`}>{body}</div>
-        {(manages && formTab) || (modelOnly && tab === 'settings') ? <AgentSaveBar form={form} onSave={() => void form.save()} /> : null}
-        <AgentLeaveGuard active={form.isDirty} onDiscard={form.discardDraft} />
+        {/* The agent's own fields save as they change; nothing on this page holds unsaved work. */}
       </div>
-      {manages ? (
+      {manages && tab !== 'skills' ? (
         <DesignerAssistantDock onOpen={() => setDockOpen(true)} open={dockOpen}>
           <DesignerChat
             continuingInChat={assistant.continuingInChat}
@@ -144,9 +149,9 @@ const AgentPageReady = ({ agent, builtIn, canEdit, coreDocuments, documents, fun
 }
 
 /**
- * One agent: About · Instructions · Access · Schedule · Activity · Settings
+ * One agent: About · Instructions · Skills · Access · Schedule · Activity · Settings
  * (docs/plans/2026-09-26-admin-ux-overhaul.md §6.3). Whoever manages the
- * agent edits it in place, with the Design Assistant docked beside every tab;
+ * agent edits it in place, with the Design Assistant beside the configuration tabs;
  * anybody else reads the same tabs with nothing to change and the way to a
  * copy of their own; a built-in agent shows only the tabs that work for it.
  */

@@ -28,7 +28,8 @@ const seed = async (prisma: PrismaClient, role: 'admin' | 'owner') => {
   await prisma.organizationMember.create({ data: { organizationId, role, userId } })
   const makeTeam = async (name: string) => {
     const project = await prisma.project.create({ data: { name: `${name} anchor`, organizationId } })
-    const team = await prisma.team.create({ data: { name, projectId: project.id } })
+    const team = await prisma.team.create({ data: { name, projectId: project.id, externalTeamId: randomUUID() } })
+    await prisma.teamMember.create({ data: { teamId: team.id, userId } })
     return { project, team }
   }
   const a = await makeTeam('Team A')
@@ -79,7 +80,10 @@ for (const role of ['admin', 'owner'] as const) {
       prisma,
       requireActorContext: () => state.actor,
       requireOrgAdmin: () => true,
-    } as never)
+    } as never, { resolveTeamAddress: async ({ teamId }) => ({
+      teamSlug: teamId === fixture.a.team.externalTeamId ? 'team-a' : 'team-b',
+      orgSlug: 'mailbox-org', teamName: 'Team', orgName: 'Mailbox Org',
+    }) })
     const call = (method: 'DELETE' | 'PATCH' | 'POST', agentId: string, payload?: object) =>
       app.inject({ method, payload, url: `/api/agents/${agentId}/mailbox` })
     const sameAsMissing = (refused: LightMyRequestResponse, missing: LightMyRequestResponse, what: string) => {
@@ -100,7 +104,9 @@ for (const role of ['admin', 'owner'] as const) {
       const change = { sendPolicy: 'auto' }
       sameAsMissing(await call('PATCH', fixture.agent.id, change), await call('PATCH', randomUUID(), change), 'change')
       sameAsMissing(await call('DELETE', fixture.agent.id), await call('DELETE', randomUUID()), 'retire')
-      const mailbox = await prisma.agentMailbox.findUniqueOrThrow({ where: { agentId: fixture.agent.id } })
+      const mailbox = await prisma.agentMailbox.findFirstOrThrow({ where: {
+        agentId: fixture.agent.id, teamId: fixture.a.team.id, principalUserId: null,
+      } })
       assert.equal(await updateAgentMailbox(prisma, {
         mailboxId: mailbox.id, organizationId: fixture.organizationId,
         sendPolicy: 'auto', teamId: fixture.b.team.id,
@@ -108,9 +114,9 @@ for (const role of ['admin', 'owner'] as const) {
       assert.equal(await retireAgentMailbox(prisma, {
         mailboxId: mailbox.id, organizationId: fixture.organizationId, teamId: fixture.b.team.id,
       }), false, 'the shared service cannot retire a sibling team mailbox')
-      const untouched = await prisma.agentMailbox.findUniqueOrThrow({
+      const untouched = await prisma.agentMailbox.findFirstOrThrow({
         select: { retiredAt: true, sendPolicy: true },
-        where: { agentId: fixture.agent.id },
+        where: { agentId: fixture.agent.id, teamId: fixture.a.team.id, principalUserId: null },
       })
       assert.deepEqual(untouched, { retiredAt: null, sendPolicy: 'approval' })
 

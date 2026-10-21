@@ -81,7 +81,25 @@ const client = {
         startDate: null, endDate: null, capacity: null, position: 0, completedAt: null,
         taskCount: 0, pointsTotal: 0, pointsDone: 0 }; iterations.push(row); return row
     }
+    if (path === `/api/knowledge-base/spaces/${id(502)}/pages`) return {
+      id: id(610), spaceId: id(502), title: body.title,
+      latestVersion: { id: id(611), body: body.body },
+    }
+    if (path === `/api/knowledge-base/pages/${id(610)}/publish`) {
+      if (body.expectedVersionId !== id(611)) throw new Error('Publish must pin the owner-written version')
+      return { id: id(610), spaceId: id(502), status: 'published', latestVersion: { id: id(611) } }
+    }
     if (path === '/api/auth/password') return { ok: true }
+    throw new Error(`Unhandled ${path}`)
+  },
+  // The banner and an existing article save as they change, each write the whole record.
+  put: async (path: string, body: Record<string, unknown>) => {
+    calls.push({ path, body })
+    if (path === '/api/platform/announcements/banner') {
+      return { id: id(950), active: false, linkUrl: null, text: '', ...body, revision: '1', updatedAt: stamp }
+    }
+    const article = articles.find((row) => path === `/api/platform/announcements/news/${row.id}`)
+    if (article) return Object.assign(article, body, { publishedAt: body.published ? stamp : null })
     throw new Error(`Unhandled ${path}`)
   },
 } as unknown as ApiClient

@@ -42,6 +42,8 @@ export const createDashboardFixture = () => {
   let deleted = false
   let failDeletion = false
   const deletions = []
+  const layoutSaves = []
+  const seals = []
   const sent = []
   const requests = []
   const creations = []
@@ -80,6 +82,22 @@ export const createDashboardFixture = () => {
       const rows = new URL(request.url()).searchParams.has('rootMessageId') ? [] : messages
       return route.fulfill({ json: { data: rows, meta: { hasMore: false, nextCursor: null, prevCursor: null } } })
     }
+    // Edit mode saves each drag with the revision it read; leaving edit mode seals the sitting.
+    if (path === `/api/dashboards/${ids.dashboard}/layout` && request.method() === 'PUT') {
+      const ifMatch = request.headers()['if-match']
+      layoutSaves.push({ ifMatch, layout: request.postDataJSON() })
+      if (ifMatch !== undefined && Number(ifMatch) !== dashboard.revision) {
+        return route.fulfill({ status: 409, json: { error: { code: 'DASHBOARD_REVISION_CONFLICT',
+          message: 'This dashboard changed; reload before applying another edit.',
+          details: { currentRevision: dashboard.revision } } } })
+      }
+      dashboard = { ...dashboard, layout: request.postDataJSON(), revision: dashboard.revision + 1 }
+      return json(dashboard)
+    }
+    if (path === `/api/dashboards/${ids.dashboard}/versions` && request.method() === 'POST') {
+      seals.push(dashboard.revision)
+      return json({ sealed: true })
+    }
     if (path === `/api/dashboards/${ids.dashboard}`) {
       if (denied || deleted) return route.fulfill({ status: 404, json: { error: { code: 'NOT_FOUND', message: 'Not available' } } })
       if (request.method() === 'DELETE') {
@@ -117,7 +135,7 @@ export const createDashboardFixture = () => {
     return fallback.respond(route)
   }
   return {
-    respond, sent, requests, creations, deletions,
+    respond, sent, requests, creations, deletions, layoutSaves, seals, revision: () => dashboard.revision,
     allow: () => { denied = false },
     failNextDeletion: () => { failDeletion = true },
     failNextCreation: () => { failCreation = true },

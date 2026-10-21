@@ -1,6 +1,7 @@
+import { useOpenRoute } from '../../../../navigation/useOpenRoute'
 import { useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useNavigate } from 'react-router-dom'
+
 import { CrmObjectDefinitionSchema, type CrmCatalog } from '@nessie/schemas'
 import { useCrmAction } from '../../../../facades/comms-crm/records'
 import { crmObjectsPath, crmProfilesBase } from '../../../../facades/comms-crm/profiles'
@@ -18,7 +19,7 @@ export const CrmObjectDefinitionDialog = ({
   onClose: () => void
 }) => {
   const { t } = useTranslation('commsCrm')
-  const navigate = useNavigate()
+  const navigate = useOpenRoute()
   const [definition, setDefinition] = useState({
     key: '',
     singular: '',

@@ -32,7 +32,9 @@ export const ArchivedBoardSection = ({ board, boards, canModify, projectId }: {
               boardId={board.id}
               columns={board.columns}
               tasks={tasks.data?.tasks ?? []} showProject={false} projectNameById={{}}
-              onMoveTask={() => undefined} onOpenTask={setSelected} showArchived readOnly
+              onMoveTask={() => undefined}
+              onOpenTask={({ id }) => setSelected(tasks.data?.tasks.find((task) => task.id === id) ?? null)}
+              showArchived readOnly
             />
             </BoardEpicsProvider>
           </div>

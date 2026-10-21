@@ -163,6 +163,7 @@ export const registerVoiceEnrolmentRoutes = (app: FastifyInstance, deps: RouteDe
         teamId,
         tokenVersion: user.tokenVersion,
         userId: actorContext.actor.actorId,
+        uoaIdentity: actorContext.actionContext.uoaIdentity,
       })
       return reply.code(201).send(createApiResponse(tokenResponse(minted)))
     } catch (error) {

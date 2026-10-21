@@ -59,6 +59,8 @@ export const AgentVoiceField = ({ disabled = false, onVoiceNameChange, voiceName
 
 type AgentMannerFieldProps = {
   disabled?: boolean
+  /** The wording is finished — a preset picked, or the field left — so a waiting save goes now. */
+  onCommit?: () => void
   onSpeakingStyleChange: (style: string) => void
   speakingStyle: string
 }
@@ -71,6 +73,7 @@ type AgentMannerFieldProps = {
  */
 export const AgentMannerField = ({
   disabled = false,
+  onCommit,
   onSpeakingStyleChange,
   speakingStyle,
 }: AgentMannerFieldProps) => {
@@ -93,7 +96,9 @@ export const AgentMannerField = ({
             // "Custom" describes text that already exists — selecting it must
             // not wipe the wording it is describing, so it seeds nothing.
             const text = presetTextById(event.target.value)
-            if (text !== null) onSpeakingStyleChange(text)
+            if (text === null) return
+            onSpeakingStyleChange(text)
+            onCommit?.()
           }}
           value={selectedPreset}
         >
@@ -112,6 +117,7 @@ export const AgentMannerField = ({
         autoComplete="off"
         className="resize-none"
         maxLength={AGENT_SPEAKING_STYLE_MAX_CHARS}
+        onBlur={onCommit}
         onChange={(event) => onSpeakingStyleChange(event.target.value)}
         placeholder={t('designer.speech.placeholder')}
         rows={4}

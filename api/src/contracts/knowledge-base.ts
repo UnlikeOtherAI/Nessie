@@ -1,4 +1,6 @@
 import { z } from 'zod'
+
+export const PublishKnowledgePageBodySchema = z.object({ expectedVersionId: z.string().uuid() }).strict()
 import {
   KnowledgeIndexingStateSchema,
   KnowledgePageKindSchema,
@@ -64,6 +66,7 @@ export type {
 
 const NonEmptyStringSchema = z.string().trim().min(1)
 const UuidSchema = z.string().uuid()
+export const KnowledgePageCreationKeySchema = UuidSchema
 const JsonRecordSchema = z.record(z.string(), z.unknown())
 
 export const KnowledgeVisibilitySchema = z.enum([
@@ -238,11 +241,19 @@ export const UpdateKnowledgePageBodySchema = z.object({
   visibility: KnowledgeVisibilitySchema.optional(),
   sensitivityTier: KnowledgeSensitivityTierSchema.optional(),
   changeComment: z.string().max(1000).nullable().optional(),
+  /**
+   * Sent by an autosaving editor. `false`: an autosave, which collapses into
+   * the same person's open version inside ten quiet minutes. `true`: Publish,
+   * "Name this version…" or leaving the editor, which also seals that
+   * version. Absent: every save is its own version, as for agents and renames
+   * (packages/knowledge/src/version-collapse.ts).
+   */
+  version: z.boolean().optional(),
 })
 
 export const MoveKnowledgePageBodySchema = z.object({
   parentPageId: UuidSchema.nullable().optional(),
-  position: z.number().int().nonnegative(),
+  position: z.number().int().nonnegative().optional(),
 })
 
 export const RestoreKnowledgePageVersionBodySchema = z.object({

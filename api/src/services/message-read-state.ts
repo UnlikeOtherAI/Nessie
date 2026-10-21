@@ -5,9 +5,13 @@ import {
   resolveDisclosureViewer,
   resolveGrantedScopeKeysForMessages,
   viewerSatisfiesBasis,
+  commsActivityChannelWhere,
+  resolveCommsActivityRoomAccess,
+  canReadAgentMailbox,
 } from '@nessie/runtime'
 import type { UoaSessionIdentity } from '@nessie/schemas'
 import { buildViewerThreadWhere } from '@nessie/team-admin'
+import { channelInTeamWhere } from '@nessie/db'
 import { canReadDashboardConversation } from '@nessie/dashboard'
 
 /**
@@ -33,6 +37,8 @@ export const findThreadForUser = async (
   organizationId: string,
   /** The selected team: a thread of another team's room is not found. */
   teamId: string,
+  uoaIdentity?: UoaSessionIdentity,
+  uoaTeamRoles?: Record<string, string>,
 ): Promise<
   (Thread & {
     channel: {
@@ -47,12 +53,17 @@ export const findThreadForUser = async (
   const thread = await prisma.thread.findFirst({
     // The predicate itself lives in `@nessie/team-admin` now that the agent
     // conversation list, the start door and the `conversation_reference` tool
-    // all have to answer "may this person open this thread" the same way. This
-    // read is unchanged; it just no longer states the rule a second time.
+    // all have to answer "may this person open this thread" the same way.
+    // Integrated surfaces add candidates, then ask their owning resource's
+    // live authority below; a stale channel membership cannot admit them.
     where: {
       id: threadId,
-      OR: [buildViewerThreadWhere(userId, organizationId, teamId), {
+      OR: [buildViewerThreadWhere(userId, organizationId, teamId),
+        { channel: commsActivityChannelWhere({ organizationId, teamId }) }, {
         channel: { dashboardId: { not: null }, organizationId, deletedAt: null },
+      }, {
+        channel: { organizationId, deletedAt: null, ...channelInTeamWhere(teamId),
+          systemChannelType: 'agent_email', agentMailbox: { isNot: null } },
       }],
     },
     include: {
@@ -64,10 +75,18 @@ export const findThreadForUser = async (
           type: true,
           visibility: true,
           systemChannelType: true,
+          agentMailbox: { select: { id: true } },
         },
       },
+      emailConversation: { select: { mailboxId: true } },
     },
   })
+  if (thread?.channel.systemChannelType === 'client_channel' && !(await resolveCommsActivityRoomAccess(prisma, {
+    channelId: thread.channel.id, organizationId, teamId, userId, uoaIdentity, uoaTeamRoles,
+  }))) return null
+  const mailboxId = thread?.emailConversation?.mailboxId
+    ?? (thread?.channel.systemChannelType === 'agent_email' ? thread.channel.agentMailbox?.id : null)
+  if (mailboxId && !await canReadAgentMailbox(prisma, { mailboxId, organizationId, teamId, userId })) return null
   if (thread?.channel.dashboardId && !(await canReadDashboardConversation(prisma, {
     dashboardId: thread.channel.dashboardId, userId, organizationId, teamId,
   }))) return null
@@ -167,6 +186,7 @@ export const markThreadRead = async (
       || candidates.some((message) => message.basisScopes.length > 0)
     const viewer = disclosureMayApply
       ? await resolveDisclosureViewer(prisma, input.organizationId, input.userId, {
+        requiredScopes: [root, ...candidates].flatMap((message) => message.basisScopes),
         teamId: input.teamId ?? null,
         uoaIdentity: input.uoaIdentity,
       })

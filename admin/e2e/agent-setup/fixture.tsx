@@ -4,8 +4,10 @@ import type { ReactNode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { createMemoryRouter, RouterProvider } from 'react-router-dom'
 
-import { AgentSaveBar } from '../../src/components/features/agents/page/AgentSaveBar'
+import { AgentsList } from '../../src/components/features/agents/AgentsList'
+
 import { AgentSettingsTab } from '../../src/components/features/agents/page/AgentSettingsTab'
+import { AgentAboutTab } from '../../src/components/features/agents/page/AgentAboutTab'
 import { NewAgentFlow } from '../../src/components/features/agents/page/NewAgentFlow'
 import { useAgentConfigForm } from '../../src/components/features/agents/page/useAgentConfigForm'
 import { agentKeys } from '../../src/facades/agents/keys'
@@ -55,9 +57,12 @@ const SettingsForm = ({ agent, funding }: { agent: AgentRecord;
   const form = useAgentConfigForm({ agent, coreDocuments: [], modelOnly, funding })
   return (
     <div className="flex h-screen min-h-0 flex-col">
-      <AgentSaveBar form={form} onSave={() => void form.save()} />
+
       <div className="flex min-h-0 flex-1 flex-col" data-testid="agent-tab-settings">
-        <AgentSettingsTab agent={agent} builtIn={builtIn} canEdit={!reader} form={form} />
+        {params.get('tab') === 'about'
+          ? <AgentAboutTab agent={agent} builtIn={builtIn} canEdit={!reader} form={form}
+            onSelectTab={() => undefined} />
+          : <AgentSettingsTab agent={agent} builtIn={builtIn} canEdit={!reader} form={form} />}
       </div>
     </div>
   )
@@ -86,6 +91,7 @@ const framed = (body: ReactNode) => (
 
 const entry = (() => {
   switch (scenario) {
+    case 'list': return `/admin/agents?scope=${params.get('scope') ?? 'shared'}`
     case 'settings': return `/admin/agents/${AGENT_ID}?tab=settings`
     case 'installation': return '/admin/advanced/model-levels'
     case 'organisation': return '/admin/models'
@@ -94,6 +100,7 @@ const entry = (() => {
 })()
 
 const router = createMemoryRouter([
+  { element: framed(<div className="h-screen"><AgentsList /></div>), path: '/admin/agents' },
   {
     element: framed(
       <div className="h-screen">

@@ -144,6 +144,7 @@ export const useUpdateColumn = (projectId: string, boardId: string) => {
   const apiClient = useApiClient()
   const queryClient = useQueryClient()
   return useMutation({
+    scope: { id: `board-column-update:${projectId}:${boardId}` },
     mutationFn: (input: {
       id: string
       name?: string
@@ -159,7 +160,15 @@ export const useUpdateColumn = (projectId: string, boardId: string) => {
       )
     },
     onError: (error) => refreshProjectAdministrationAfterForbidden(queryClient, projectId, error),
-    onSuccess: () => invalidateBoards(queryClient, projectId),
+    onSuccess: async (updated) => {
+      queryClient.setQueryData<BoardRecord[]>(projectKeys.boards(projectId), (boards) =>
+        boards?.map((board) => board.id === boardId ? {
+          ...board, columns: board.columns.map((column) => column.id === updated.id ? updated : column),
+        } : board),
+      )
+      void queryClient.invalidateQueries({ queryKey: taskKeys.all })
+      await queryClient.invalidateQueries({ queryKey: projectKeys.boards(projectId) })
+    },
   })
 }
 

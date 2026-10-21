@@ -1,5 +1,6 @@
+import { useOpenRoute } from '../../navigation/useOpenRoute'
 import { useEffect, useId, useMemo, useRef, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+
 import { useTranslation } from 'react-i18next'
 
 import { HighlightedText } from '../../components/features/search/HighlightedText'
@@ -37,7 +38,7 @@ export const TopBarSearch = ({
 }: TopBarSearchProps) => {
   const { t: shellT } = useTranslation('shell')
   const { t: searchT } = useTranslation('search')
-  const navigate = useNavigate()
+  const navigate = useOpenRoute()
   const { data: organization } = useCurrentOrganization()
   const [query, setQuery] = useState('')
   const [open, setOpen] = useState(false)

@@ -1,5 +1,6 @@
 // Shared real admin shell context for the Clients browser evaluations.
-export const createCommsPage = async (browser, fixture, width, height, nativeTablet = false) => {
+export const createCommsPage = async (browser, fixture, width, height, nativeTablet = false,
+  liveSocket = false) => {
   const context = await browser.newContext({ viewport: { width, height }, deviceScaleFactor: 1,
     hasTouch: nativeTablet })
   if (nativeTablet) {
@@ -8,16 +9,18 @@ export const createCommsPage = async (browser, fixture, width, height, nativeTab
       window.ReactNativeWebView = { postMessage: () => {} }
     })
   }
-  await context.addInitScript(() => {
+  await context.addInitScript((liveSocketEnabled) => {
     localStorage.setItem('nessie.admin.token', 'connected-mail-e2e-token')
-    class QuietWebSocket extends EventTarget {
-      static OPEN = 1
-      readyState = 1
-      close() {}
-      send() {}
+    if (!liveSocketEnabled) {
+      class QuietWebSocket extends EventTarget {
+        static OPEN = 1
+        readyState = 1
+        close() {}
+        send() {}
+      }
+      window.WebSocket = QuietWebSocket
     }
-    window.WebSocket = QuietWebSocket
-  })
+  }, liveSocket)
   await context.route('**/api/**', (route, request) => fixture.respond(route, request))
   const page = await context.newPage()
   page.setDefaultTimeout(20_000)

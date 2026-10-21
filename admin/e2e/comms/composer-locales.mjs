@@ -2,7 +2,7 @@
 // → "One composer"). Send here is a word as wide as its label in the reader's
 // language and the mode — "Notiz hinzufügen" against "Send" — and a textarea
 // paints its placeholder through its own padding. So at 320, 390 and 1280 px,
-// in Reply and Internal note, at rest and open, the hint ends in an ellipsis
+// in Reply and Note, at rest and open, the hint ends in an ellipsis
 // clear of Send and the toolbar keeps clear of it too.
 import { readFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
@@ -42,7 +42,8 @@ const readBottomLine = (page) => page.evaluate(() => {
     // At rest the editor is the line beside Send; open, the toolbar is.
     editorBeside: editor.getBoundingClientRect().bottom > sendBox.top,
     editorEnd: end(editor),
-    barEnd: bar.getBoundingClientRect().height > 0 ? end(bar) : null,
+    barEnd: bar.getBoundingClientRect().height > 0
+      && bar.getBoundingClientRect().bottom > sendBox.top ? end(bar) : null,
     ellipsis: getComputedStyle(editor, '::placeholder').textOverflow === 'ellipsis',
   }
 })

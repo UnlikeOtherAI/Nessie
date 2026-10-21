@@ -33,7 +33,12 @@
     "openOutput": "Open saved output",
     "openReceiver": "Open receiver conversation",
     "receiverDelivery": "Receiver delivery: {{status}}",
-    "deliveryStatuses": { "none": "Not sent", "pending": "Pending", "delivered": "Delivered", "blocked": "Blocked" },
+    "deliveryStatuses": {
+      "none": "Not sent",
+      "pending": "Pending",
+      "delivered": "Delivered",
+      "blocked": "Blocked"
+    },
     "processor": "Processor · {{model}}",
     "order": "One item at a time, in the order below.",
     "processorUnavailable": "The local processor is unavailable. Review its setup before resuming.",
@@ -48,7 +53,6 @@
     "openItem": "Open item {{sequence}}",
     "edit": "Edit task set",
     "configuration": "Configuration",
-    "saveConfiguration": "Save configuration",
     "noInstructions": "No shared instructions.",
     "addItemDialog": "Add item",
     "itemDialog": "Task set item",
@@ -87,10 +91,11 @@
     "selectedPrerequisites": "Selected prerequisites",
     "removePrerequisite": "Remove prerequisite {{id}}",
     "remove": "Remove",
-    "saving": "Saving…",
-    "save": "Save item",
     "add": "Add item",
-    "itemId": "Item {{id}}"
+    "itemId": "Item {{id}}",
+    "adding": "Adding…",
+    "instructionsRequired": "An item needs instructions. Until it has them, it keeps the old ones.",
+    "jsonInvalid": "This is not valid JSON yet. It is saved once it is."
   },
   "form": {
     "work": "Work",
@@ -127,7 +132,8 @@
     "receiverConversation": "Receiver conversation",
     "chooseConversation": "Choose a conversation",
     "receiverInstructions": "Receiver instructions",
-    "checkField": "Check this field."
+    "checkField": "Check this field.",
+    "creating": "Creating…"
   },
   "source": {
     "intro": "Add individual tasks after creating the set, or select a file to process its records in order.",

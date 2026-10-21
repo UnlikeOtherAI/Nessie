@@ -2,6 +2,7 @@ import { createMcpSecretResolver } from '@nessie/mcp-manage'
 import type { PrismaClient } from '@prisma/client'
 
 import type { DeepCrmConnection, resolveCustomerProvider } from '../customer-provider-resolution.js'
+import type { resolveCrmRecordProvider } from '../crm-records/resolution.js'
 import { createContactRecordReader, type ContactCrmDeps, type ContactRecordReader } from './record-reader.js'
 
 /**
@@ -13,6 +14,7 @@ export type ContactServiceDeps = ContactCrmDeps & {
   records: ContactRecordReader
   /** The API's own embedding model, for a viewer's re-claim of a sender name; null when it has none. */
   embeddingModel: string | null
+  resolveRecordProvider?: typeof resolveCrmRecordProvider
   /**
    * True the first time in a minute a viewer opens a contact
    * (suggestions.md §2: once per 60 s per contact and viewer).
@@ -29,6 +31,7 @@ export const createContactServiceDeps = (input: {
   deepCrm: DeepCrmConnection
   embeddingModel: string | null
   resolveProvider?: typeof resolveCustomerProvider
+  resolveRecordProvider?: typeof resolveCrmRecordProvider
   now?: () => number
 }): ContactServiceDeps => {
   const now = input.now ?? Date.now
@@ -41,6 +44,7 @@ export const createContactServiceDeps = (input: {
   const evaluated = new Map<string, number>()
   return {
     ...crm,
+    ...(input.resolveRecordProvider ? { resolveRecordProvider: input.resolveRecordProvider } : {}),
     records: createContactRecordReader({ ...crm, now }),
     embeddingModel: input.embeddingModel,
     shouldEvaluate: (contactId, viewerId) => {

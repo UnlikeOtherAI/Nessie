@@ -8,8 +8,9 @@ import { ADMIN_URL } from '../navigation/lib/config.mjs'
 import { startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
 import { createSidebarMenuFixtures, ids } from '../sidebar-menus/fixtures.mjs'
 
-// Admin › Credits and billing › Billing region against a mocked API: unset → choose → confirm → set (read-only),
-// and the person who cannot choose. Nothing reaches UOA.
+// Admin › Credits and billing › Billing region against a mocked API: unset → one press of "Bill in euros (EUR)" →
+// set, the section gone and the currency beside the balance; and the person who cannot choose. Nothing reaches
+// UOA.
 const proofDir = process.env.NESSIE_BILLING_REGION_PROOF_DIR ?? join(homedir(), '.nessie/testing/billing-region')
 const packageRoot = new URL('../../../packages/billing-statement-protocol/', import.meta.url)
 const creditsFixture = JSON.parse(await readFile(new URL('fixtures/billing-credits-v1.example.json', packageRoot)))
@@ -57,30 +58,30 @@ try {
       page.on('pageerror', (error) => errors.push(error.stack ?? String(error)))
       const shot = (name) => page.screenshot({ path: resolve(proofDir, `${viewport.name}-${name}.png`), fullPage: true })
       try {
-        await page.goto(`${ADMIN_URL}/admin/billing`)
-        await page.getByRole('heading', { name: 'Billing region' }).waitFor({ timeout: 20_000 })
+        // A fresh Vite transforms every module on the first load; on a busy machine that outlasts 30 s.
+        await page.goto(`${ADMIN_URL}/admin/billing`, { timeout: 300_000 })
+        await page.getByRole('heading', { name: 'Billing region' }).waitFor({ timeout: 60_000 })
         if (!manager) {
           await page.getByText('An organisation owner or admin chooses the billing region.', { exact: true }).waitFor()
-          assert.equal(await page.getByRole('radio').filter({ hasText: 'Europe · EUR' }).count(), 0)
-          assert.equal(await page.getByRole('button', { name: 'Save', exact: true }).count(), 0)
+          assert.equal(await page.getByRole('button', { name: /^Bill in / }).count(), 0)
+          await page.getByRole('heading', { name: 'Billing region' }).scrollIntoViewIfNeeded()
           await shot('member')
         } else {
-          const uk = page.getByRole('radio', { name: 'United Kingdom · GBP' })
-          assert.equal(await uk.isChecked(), true, 'The suggested region is chosen for the person')
+          const pounds = page.getByRole('button', { name: 'Bill in pounds (GBP)', exact: true })
+          assert.match(await pounds.getAttribute('class'), /admin-button-primary/, 'The suggested region leads')
+          await page.getByText('This can’t be changed later.', { exact: true }).waitFor()
+          await page.getByText('Credits, phone numbers and texts are charged in this currency.', { exact: true })
+            .waitFor()
+          assert.equal(await page.getByRole('button', { name: 'Save', exact: true }).count(), 0, 'No Save')
+          await pounds.scrollIntoViewIfNeeded()
           await shot('unset')
-          await page.getByText('Europe · EUR', { exact: true }).click()
-          await page.getByRole('button', { name: 'Save', exact: true }).click()
-          const dialog = page.getByRole('dialog', { name: 'Set the billing region' })
-          await dialog.getByText('Billing region can’t be changed later. Prices and charges for this organisation '
-            + 'will be in EUR.', { exact: true }).waitFor()
-          await shot('confirm')
-          assert.equal(posted.length, 0, 'Nothing is set before the confirmation')
-          await dialog.getByRole('button', { name: 'Set to Europe', exact: true }).click()
-          await page.getByText('Europe · EUR', { exact: true }).waitFor()
-          await page.getByText('The billing region can’t be changed.', { exact: true }).waitFor()
+          await page.getByRole('button', { name: 'Bill in euros (EUR)', exact: true }).click()
+          // One press sets it: no confirmation, the section goes, and the currency sits beside the balance.
+          await page.getByTestId('billing-region-currency').getByText('Billed in EUR', { exact: true }).waitFor()
           assert.deepEqual(posted, [{ region: 'EUROPE' }])
-          assert.equal(await page.getByRole('radio').filter({ hasText: '· GBP' }).count(), 0, 'No edit control')
-          assert.equal(await page.getByRole('button', { name: 'Save', exact: true }).count(), 0)
+          assert.equal(await page.getByRole('dialog').count(), 0, 'No confirmation dialog')
+          assert.equal(await page.getByRole('heading', { name: 'Billing region' }).count(), 0, 'No permanent section')
+          assert.equal(await page.getByRole('button', { name: /^Bill in / }).count(), 0, 'No edit control')
           await shot('set')
         }
         assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true)

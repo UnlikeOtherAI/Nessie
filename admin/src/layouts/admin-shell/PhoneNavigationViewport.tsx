@@ -1,3 +1,4 @@
+import { useOpenRoute } from '../../navigation/useOpenRoute'
 import {
   useCallback,
   useContext,
@@ -8,7 +9,7 @@ import {
   useState,
   type ReactNode,
 } from 'react'
-import { UNSAFE_LocationContext, useLocation, useNavigate } from 'react-router-dom'
+import { UNSAFE_LocationContext, useLocation } from 'react-router-dom'
 import {
   getPhoneNavigationDirection,
   type PhoneNavigationDirection,
@@ -29,16 +30,17 @@ import {
 } from './phone-navigation-stack'
 import { NAV_MOTION, runStackTransition, type StackTransitionRun } from '../../navigation/motion'
 import { publishCurrentLayerKey, publishScreenTransition } from '../../navigation/screen-bar'
-import { beginStackTransition } from '../../navigation/transition-state'
+import { useStackTransitionGuard } from '../../navigation/useStackSettled'
 import { useReducedMotion } from '../../navigation/reduced-motion'
 import type { NavigationLayout } from '../../navigation/layout'
 import { NestedStageHostContext, type NestedStageHost } from '../../navigation/NestedStage'
 import { haptic } from '../../lib/haptics'
 import { announceScreen, blurBeforePush, layerHoldsFocus, settleFocus } from '../../navigation/settle'
 import { resolveBack } from '../../navigation/back'
+import { readMenuReturnTo } from '../../navigation/menu-return'
 import { usePhoneBackSwipeGesture } from './usePhoneBackSwipe'
 import { useLocalBackSnapshot } from '../../navigation/LocalBackContext'
-import { usePhoneNavigation } from './PhoneNavigationProvider'
+import { usePhoneNavigation } from '../../navigation/PhoneNavigationContext'
 import {
   PhoneNavigationLayer,
   type LayerPayload,
@@ -89,8 +91,9 @@ export const PhoneNavigationViewport = ({
   pathname,
   seed,
 }: PhoneNavigationViewportProps) => {
-  const navigate = useNavigate()
-  const { key: locationKey } = useLocation()
+  const navigate = useOpenRoute()
+  const { key: locationKey, state: locationState } = useLocation()
+  const menuReturnTo = readMenuReturnTo(pathname, locationState)
   const navigation = usePhoneNavigation()
   // Subscribing here re-arms the gesture when an owner registers or leaves.
   useLocalBackSnapshot()
@@ -113,11 +116,12 @@ export const PhoneNavigationViewport = ({
       kind: 'screen',
       locationContext,
       screen: children,
-    }, layout, seedEntries)
+    }, layout, seedEntries, undefined, menuReturnTo ?? undefined)
   }
   const [stack, setStack] = useState<Stack>(initialStack.current)
   const stackRef = useRef(stack)
   const [transition, setTransition] = useState<ActiveTransition | null>(null)
+  useStackTransitionGuard(transition !== null)
   const transitionRef = useRef<ActiveTransition | null>(null)
   const transitionId = useRef(0)
   // A committed interactive swipe has already animated one exact target into
@@ -198,7 +202,9 @@ export const PhoneNavigationViewport = ({
     const committed = committedPhoneNavigationRoute(current)
     const payload: LayerPayload = { kind: 'screen', locationContext, screen: children }
     if (committed.pathname === pathname) {
-      commitStack(refreshPhoneNavigationRoute(current, payload))
+      commitStack(menuReturnTo
+        ? advancePhoneNavigationStack(current, pathname, payload, layout, seedEntries, menuReturnTo)
+        : refreshPhoneNavigationRoute(current, payload))
       return
     }
 
@@ -210,7 +216,7 @@ export const PhoneNavigationViewport = ({
     if (running) finishTransition(running.id)
     const base = stackRef.current
     const direction = getPhoneNavigationDirection(committed.pathname, pathname, layout)
-    let next = advancePhoneNavigationStack(base, pathname, payload, layout, seedEntries)
+    let next = advancePhoneNavigationStack(base, pathname, payload, layout, seedEntries, menuReturnTo ?? undefined)
     const suppressed = suppressNextRouteAnimation.current === pathname
     suppressNextRouteAnimation.current = null
 
@@ -241,6 +247,7 @@ export const PhoneNavigationViewport = ({
     finishTransition,
     layout,
     locationContext,
+    menuReturnTo,
     pathname,
     seedEntries,
     startTransition,
@@ -369,9 +376,6 @@ export const PhoneNavigationViewport = ({
       if (document.visibilityState === 'hidden') finishTransition(id)
     }
     document.addEventListener('visibilitychange', onVisibilityChange)
-    // Anything that must not run mid-slide (a data-arrival redirect, focus
-    // after settle) waits on this signal; it ends with the transition.
-    const endTransition = beginStackTransition()
     let closed = false
     void run.finished.then(() => {
       if (!closed) finishTransition(id)
@@ -385,7 +389,6 @@ export const PhoneNavigationViewport = ({
       document.removeEventListener('visibilitychange', onVisibilityChange)
       window.clearTimeout(timer)
       run.cancel()
-      endTransition()
     }
   }, [finishTransition, reducedMotion, transition])
 

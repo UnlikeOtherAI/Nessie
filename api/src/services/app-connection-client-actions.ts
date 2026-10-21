@@ -2,7 +2,7 @@ import { settleAppConnectionRequest } from './app-connection-continuation.js'
 import type { PrismaClient } from '@prisma/client'
 import { reconnectAppConnection, testInstance, writeFirstPartyTenant, type AppConnectContext } from '@nessie/mcp-manage'
 import { AppConnectionRequestActionError, APP_CONNECTION_REQUEST_ACTION_ERROR_CODES } from './app-connection-request-actions.js'
-import { getAppConnectionRequestPresenter } from './app-connection-request-presenter.js'
+import { getAppConnectionRequestPresenter, prepareAppConnectionPresenterRead } from './app-connection-request-presenter.js'
 
 const refuse: () => never = () => {
   throw new AppConnectionRequestActionError(APP_CONNECTION_REQUEST_ACTION_ERROR_CODES.NOT_READY,
@@ -12,9 +12,11 @@ const refuse: () => never = () => {
 export const submitAppConnectionClient = async (prisma: PrismaClient, context: AppConnectContext,
   requestId: string, client: { clientId: string; clientSecret: string },
 ) => {
+  const presenterRead = await prepareAppConnectionPresenterRead(prisma, context.actorContext, requestId)
   const attempt = await prisma.$transaction(async (tx) => {
     await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${`app-connect:${context.actorContext.actor.actorId}:${requestId}`}, 0))`
-    const card = await getAppConnectionRequestPresenter(tx as unknown as PrismaClient, context.actorContext, requestId)
+    const card = await getAppConnectionRequestPresenter(tx as unknown as PrismaClient,
+      context.actorContext, requestId, presenterRead)
     if (!card || new Date(card.expiresAt) <= new Date()
       || card.status !== 'needs_client' && !(card.status === 'failed' && card.failureCode === 'oauth_invalid_client')) refuse()
     const row = await tx.agentAppConnectionRequest.findUniqueOrThrow({ where: { id: requestId } })
@@ -41,9 +43,11 @@ export const submitAppConnectionClient = async (prisma: PrismaClient, context: A
 export const selectAppConnectionResource = async (prisma: PrismaClient, context: AppConnectContext,
   requestId: string, resourceId: string,
 ): Promise<void> => {
+  const presenterRead = await prepareAppConnectionPresenterRead(prisma, context.actorContext, requestId)
   const instanceId = await prisma.$transaction(async (tx) => {
     await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${`app-connect:${context.actorContext.actor.actorId}:${requestId}`}, 0))`
-    const card = await getAppConnectionRequestPresenter(tx as unknown as PrismaClient, context.actorContext, requestId)
+    const card = await getAppConnectionRequestPresenter(tx as unknown as PrismaClient,
+      context.actorContext, requestId, presenterRead)
     if (!card || new Date(card.expiresAt) <= new Date() || card.status !== 'selecting_resources') refuse()
     const row = await tx.agentAppConnectionRequest.findUniqueOrThrow({ where: { id: requestId } })
     if (!row.mcpInstanceId) refuse()
@@ -56,7 +60,8 @@ export const selectAppConnectionResource = async (prisma: PrismaClient, context:
     return instance.id
   })
   await testInstance(prisma, context.actorContext.tenant.organizationId, instanceId, {
-    probeUserId: context.actorContext.actor.actorId, secretResolver: context.secretResolver,
+    probeUserId: context.actorContext.actor.actorId, probeTeamId: context.actorContext.tenant.teamId,
+    secretResolver: context.secretResolver,
     managerFactory: context.managerFactory,
   })
   await prisma.agentAppConnectionRequest.updateMany({ where: { id: requestId, status: 'connecting' },

@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import { createHash, generateKeyPairSync, randomUUID } from 'node:crypto'
+import { createHash, generateKeyPairSync, randomUUID, verify } from 'node:crypto'
 import { register } from 'node:module'
 import { afterEach, beforeEach } from 'node:test'
 
@@ -55,9 +55,13 @@ const dbStubUrl = `data:text/javascript,${encodeURIComponent(dbStub)}`
 // export-star, so only the two egress helpers are swapped for the fetch stub.
 const runtimeDistUrl = new URL('../../packages/runtime/dist/index.js', import.meta.url).href
 const runtimeStub = [
+  `import { readUoaOrgMe as realReadUoaOrgMe } from ${JSON.stringify(runtimeDistUrl)}`,
   `export * from ${JSON.stringify(runtimeDistUrl)}`,
   'export const safeFetch = async (url, init) => globalThis.fetch(url, init)',
   'export const pinnedFetch = async (url, init) => globalThis.fetch(url, init)',
+  'export const readUoaOrgMe = (settings, identity, deps = {}, scope) => realReadUoaOrgMe(',
+  '  settings, identity, { ...deps, resolveHost: async () => ["93.184.216.34"],',
+  '    fetchImpl: (url, init) => globalThis.fetch(url, init) }, scope)',
 ].join('\n')
 const runtimeStubUrl = `data:text/javascript,${encodeURIComponent(runtimeStub)}`
 const moduleLoader = `
@@ -87,6 +91,9 @@ export type UpstreamSpy = {
   billingConfirms: number
   localeWrites: string[]
   localeWriteStatus?: number
+  orgMeReads?: number
+  directoryReads?: number
+  readModes?: string[]
 }
 
 // --- UOA upstream environment -------------------------------------------------
@@ -96,8 +103,9 @@ const UOA_CLIENT_SECRET = 'test-uoa-client-secret'
 const CLIENT_HASH = createHash('sha256')
   .update(UOA_DOMAIN + UOA_CLIENT_SECRET)
   .digest('hex')
+const { privateKey: testPrivateKey } = generateKeyPairSync('rsa', { modulusLength: 2048 })
 const TEST_JWK = (() => {
-  const { privateKey } = generateKeyPairSync('rsa', { modulusLength: 2048 })
+  const privateKey = testPrivateKey
   const jwk = privateKey.export({ format: 'jwk' }) as { kid?: string }
   jwk.kid = 'test-kid'
   return JSON.stringify(jwk)
@@ -118,12 +126,14 @@ const savedEnv = new Map<string, string | undefined>()
 const realFetch = globalThis.fetch
 
 beforeEach(() => {
+  clearUoaTeamDirectoryCache()
+  clearUoaDirectoryRefreshState()
   for (const key of SAVED_ENV) savedEnv.set(key, process.env[key])
   process.env.UOA_DOMAIN = UOA_DOMAIN
   process.env.UOA_CONFIG_URL = 'https://nessie.example.com/.well-known/uoa-config'
   process.env.UOA_JWKS_URL = 'https://nessie.example.com/.well-known/jwks.json'
   process.env.UOA_REDIRECT_URL = 'nessie://auth/callback'
-  process.env.UOA_CONFIG_JWT_PRIVATE_KEY_B64 = Buffer.from('unused-in-tests').toString('base64')
+  process.env.UOA_CONFIG_JWT_PRIVATE_KEY_B64 = Buffer.from(testPrivateKey.export({ format: 'pem', type: 'pkcs8' })).toString('base64')
   process.env.UOA_CONFIG_JWT_KID = 'test-kid'
   process.env.UOA_CLIENT_SECRET = UOA_CLIENT_SECRET
   process.env.UOA_BILLING_APP_KEY_NESSIE = `uoa_app_${'n'.repeat(32)}`
@@ -151,13 +161,46 @@ const json = (body: unknown, status = 200): Response =>
     headers: { 'content-type': 'application/json' },
   })
 
-/** Script the two UOA calls the exchange makes: token exchange + billing confirm. */
+/** Script exchange, billing, directory and signed freshness HTTP boundaries. */
 export const stubUoaUpstream = (
   spy: UpstreamSpy,
   token: string,
 ): void => {
   globalThis.fetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
     const url = typeof input === 'string' ? input : input.toString()
+    if (url.includes('/org/me')) {
+      const headers = new Headers(init?.headers)
+      const claims = JSON.parse(Buffer.from(token.split('.')[1]!, 'base64url').toString()) as {
+        active: { orgId: string; teamId: string }; sub: string; tv: number
+        org: { org_id: string; teams: string[] }
+      }
+      assert.equal(new URL(url).pathname, '/org/me')
+      assert.equal(headers.get('Authorization'), `Bearer ${CLIENT_HASH}`)
+      const assertion = headers.get('X-UOA-Subject-Assertion')
+      if (assertion) {
+        spy.orgMeReads = (spy.orgMeReads ?? 0) + 1
+        assert.match(assertion, /^[^.]+\.[^.]+\.[^.]+$/)
+        assert.equal(init?.method, 'GET')
+        const [head, body, signature] = assertion.split('.')
+        assert.equal(verify('RSA-SHA256', Buffer.from(`${head}.${body}`), testPrivateKey,
+          Buffer.from(signature!, 'base64url')), true)
+        const subject = JSON.parse(Buffer.from(body!, 'base64url').toString())
+        assert.deepEqual(subject.active, claims.active)
+        assert.equal(subject.sub, claims.sub)
+        assert.equal(subject.tv, claims.tv)
+        ;(spy.readModes ??= []).push('subject')
+      } else {
+        // Login's existing directory read uses the freshly exchanged token.
+        spy.directoryReads = (spy.directoryReads ?? 0) + 1
+        ;(spy.readModes ??= []).push('directory')
+        assert.equal(headers.get('X-UOA-Access-Token'), `Bearer ${token}`)
+      }
+      return json({ org: { ...claims.org, org_role: 'owner', pending_invites: [],
+        team_directory: claims.org.teams.map((teamId) => ({
+          orgId: claims.org.org_id, teamId, name: 'Verified UOA team', orgName: 'Verified UOA organization',
+        })),
+      } })
+    }
     if (url.startsWith(`${UOA_BASE_URL}/auth/token`)) {
       return json({
         access_token: token,
@@ -199,16 +242,18 @@ const { default: Fastify } = await import('fastify')
 const { issueSessionToken } = await import('../src/auth/session.js')
 const { registerAuthLoginRoute } = await import('../src/routes/auth-login.js')
 const { createSessionIssuers } = await import('../src/services/session-issuers.js')
+const { clearUoaTeamDirectoryCache } = await import('../src/services/uoa-directory-cache.js')
+const { clearUoaDirectoryRefreshState } = await import('../src/services/uoa-directory-refresh.js')
 
 /** Mint the current Nessie bearer Alice holds while switching teams. */
-export const aliceBearer = (overrides?: {
+export const aliceBearer = async (overrides?: {
   org?: string
   providerId?: string
   providerType?: string
   subject?: string
   tv?: number
   uoaIdentity?: Record<string, unknown> | false
-}): string => issueSessionToken(
+}): Promise<string> => (await issueSessionToken(
   {
     org: overrides?.org ?? randomUUID(),
     proj: randomUUID(),
@@ -234,7 +279,7 @@ export const aliceBearer = (overrides?: {
   },
   AUTH_SECRET,
   3600,
-).token
+)).token
 
 /** UOA's exchange response for a subject returning to the expected team. */
 export const stubAliceExchange = (overrides?: {

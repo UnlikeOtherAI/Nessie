@@ -1,9 +1,20 @@
+import type { FastifyCorsOptions } from '@fastify/cors'
 import type { AgentAccessCredential, VoiceDeviceCredential } from '@prisma/client'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 
 declare module 'fastify' {
   interface FastifyContextConfig {
+    /**
+     * This route's own CORS, read by the API's one `@fastify/cors`
+     * registration over its allow-list. Only the public newsletter signup
+     * routes set it, to answer the sites a form's snippet is pasted into.
+     */
+    cors?: FastifyCorsOptions
     public?: boolean
+    /** Identity/organisation operations cannot carry selected product scope or read receipts. */
+    sessionAuthority?: 'organization' | 'selected-team'
+    /** Finite read only: reuse admission's exact UOA response until onResponse. */
+    reuseUoaRead?: boolean
     /**
      * This route also accepts the voice-scoped device credential.
      *
@@ -23,6 +34,13 @@ declare module 'fastify' {
      * so lending an agent a foothold never quietly lends it the whole API.
      */
     agentCredential?: boolean
+    /**
+     * `false` leaves the route to answer CORS itself: `@fastify/cors` skips a
+     * route whose config says so (its per-route override). The website chat's
+     * public family (`/api/widget/v1/*`) admits a page by the widget's own
+     * Allowed websites, which the API-wide admin-origin policy cannot know.
+     */
+    cors?: false
   }
 
   interface FastifyRequest {

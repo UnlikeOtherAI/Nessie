@@ -164,14 +164,13 @@ const childProofs = async ({ context, settled, shot, width }) => {
   await page.getByRole('dialog', { name: 'Task details' }).locator('[data-task-epic-field]').waitFor()
   assert.ok((await page.evaluate(() => window.epicsFixture.address())).includes(CHILD), 'Back returned to the ticket')
 
-  // An epic that moved board meanwhile: the save is refused, beside the field.
+  // An epic that moved board meanwhile: the pick is saved as it is made, and
+  // the refusal is said beside the field, which goes back to the stored epic.
   const again = page.getByRole('dialog', { name: 'Task details' }).locator('[data-task-epic-field]')
   await again.getByRole('button', { name: 'Epic' }).click()
   await page.getByRole('listbox', { name: 'Epic' }).locator(`[data-ticket-option="${MOVED_EPIC}"]`).click()
-  await again.locator('[data-task-epic-value]').getByText('Onboarding revamp').waitFor()
-  await page.getByRole('dialog', { name: 'Task details' }).getByRole('button', { name: 'Save changes' }).click()
   const saved = await waitForWrite(page, 'PATCH', `/api/tasks/${CHILD}`)
-  assert.equal(saved.body.parentTaskId, MOVED_EPIC, 'Save posts the chosen epic')
+  assert.equal(saved.body.parentTaskId, MOVED_EPIC, 'the pick posts the chosen epic')
   assert.ok(!('typeId' in saved.body) && !('labelIds' in saved.body), 'and no type or labels it did not change')
   await again.getByRole('alert')
     .getByText('That epic is on another board. A ticket can only be in an epic on its own board.').waitFor()

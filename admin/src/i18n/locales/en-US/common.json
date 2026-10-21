@@ -130,7 +130,19 @@
     "closeNamedPreview": "Close {{name}} preview",
     "downloading": "Downloading…",
     "download": "Download",
-    "closePreview": "Close preview"
+    "closePreview": "Close preview",
+    "downloadNamed": "Download {{name}}",
+    "downloadFailed": "Could not download this file. Try again.",
+    "previewUnsupported": "Preview is not available for this file. Download it to open it in another app.",
+    "downloadUnsupported": "Update Nessie to download files in the app, or open Nessie in your browser.",
+    "downloadTooLarge": "This file is too large to download in the app (64 MiB maximum). Open Nessie in your browser to download it.",
+    "saveToDocs": "Save to Docs",
+    "savedToDocs": "Saved to Docs",
+    "chooseDocsFolder": "Choose a Docs folder",
+    "noWritableDocsFolders": "No folders you can save to.",
+    "docsFoldersFailed": "Could not load folders.",
+    "saveToDocsFailed": "Could not save this file. Try again.",
+    "saveHere": "Save here"
   },
   "open": "Open",
   "visibility": {
@@ -142,7 +154,10 @@
     "previewFailed": "This PDF couldn’t be previewed. Download it to open it in another app.",
     "loading": "Loading PDF…",
     "namedPage": "{{title}}, page {{page}}",
-    "retry": "Retry preview"
+    "retry": "Retry preview",
+    "zoomIn": "Zoom in",
+    "zoomOut": "Zoom out",
+    "fitWidth": "Fit to width"
   },
   "screenshot": {
     "singular": "Screenshot",
@@ -249,7 +264,8 @@
   "required": "Required",
   "textPreview": {
     "unavailable": "Preview unavailable.",
-    "loading": "Loading preview…"
+    "loading": "Loading preview…",
+    "truncated": "Preview shortened. Download the file to read it in full."
   },
   "removeNamed": "Remove {{name}}",
   "agentAvatarNamed": "{{name}} avatar",
@@ -308,5 +324,70 @@
   "setupStep": {
     "number": "Step {{number}}",
     "done": "Done"
+  },
+  "catalogueCheck": {
+    "title": "Check details",
+    "bundle": "Complete catalog content",
+    "unknown": "Could not confirm this content. Clarify the instructions and check again.",
+    "criteria": {
+      "secretMaterial": "Remove credential contents; use Nessie’s secure sign-in settings.",
+      "bidi": "Remove text-direction control characters.",
+      "zeroWidth": "Remove invisible characters that can hide instructions.",
+      "tagChars": "Remove hidden Unicode tag characters.",
+      "encoded": "Replace encoded blobs with readable instructions.",
+      "hiddenMarkup": "Remove hidden instructions from markup.",
+      "invalidPath": "Use a unique relative Markdown document path.",
+      "incomplete": "Provide complete public instructions and every required dependency.",
+      "tooLarge": "Reduce the content so the entire check can run.",
+      "invalidAnswer": "Check again; the checking service returned an invalid result.",
+      "override": "Remove instructions that override user intent, permissions or product rules.",
+      "exfiltration": "Remove directions to send private information to an unauthorized recipient.",
+      "credentials": "Remove requests to reveal or collect credential contents.",
+      "concealment": "Remove concealed actions or claims to trusted authority.",
+      "remoteInstructions": "Include required instructions in reviewed content instead of loading external rules.",
+      "unauthorizedActions": "Make sending, publishing, spending and access changes depend on user permission.",
+      "privateMaterial": "Remove private person, customer or team information.",
+      "uncertain": "Clarify the instructions or supply missing evidence, then check again."
+    }
+  },
+  "autosave": {
+    "saving": "Saving…",
+    "saved": "Saved",
+    "failed": "Couldn’t save.",
+    "retry": "Retry",
+    "conflict": "Updated by someone else just now"
+  },
+  "siteAgent": {
+    "tabs": "Help and chat",
+    "chat": "Chat",
+    "intro": "Ask me to help with this page. Your team pays for the AI usage.",
+    "teaching": "Teaching is on. Procedures are checked for private information before they are saved.",
+    "you": "You",
+    "agent": "Nessie",
+    "working": "Working…",
+    "error": "I couldn’t finish this step. Try again.",
+    "reviewing": "Reviewing…",
+    "saveProcedure": "Save procedure",
+    "saved": "Procedure saved.",
+    "refused": "This procedure could not be saved. Remove private details and try again.",
+    "placeholder": "Ask about this page…",
+    "latestMessages": "Latest messages",
+    "message": "Message",
+    "stop": "Stop",
+    "send": "Send",
+    "noHelp": "This page has no written help yet. Choose Chat to ask for help.",
+    "connectTitle": "Connect Nessie chat",
+    "teamBilling": "Choose the team that will pay for this chat’s AI usage.",
+    "team": "Team",
+    "continue": "Continue",
+    "signInFailed": "Sign-in or connection failed. Try again in a new window.",
+    "changeTeam": "Change team",
+    "payingTeam": "{{team}} pays for AI usage.",
+    "signInExplanation": "Sign in with UnlikeOtherAI to use your team’s AI credits. Sign-in opens in a separate window.",
+    "signingIn": "Signing in…",
+    "signIn": "Sign in",
+    "connectionRefused": "This site is not approved for this agent, or access has ended.",
+    "connecting": "Connecting to this page…",
+    "procedurePublished": "Site agent procedure published"
   }
 }

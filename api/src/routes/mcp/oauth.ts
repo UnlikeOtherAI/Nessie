@@ -1,9 +1,11 @@
 import { announceAppConnectionRequest } from '../../services/app-connection-announce.js'
 import { settleAppConnectionRequest } from '../../services/app-connection-continuation.js'
 import { createHash } from 'node:crypto'
+import { selectedTeamIdOf } from '@nessie/db'
 
 import {
   canStartOAuthForInstance,
+  mcpRoleFromRoles,
   completeOAuth,
   connectingOAuthRequestWhere,
   createPgOAuthStateStore,
@@ -133,7 +135,7 @@ export const resolveAdminOrigin = (
   return origin && ADMIN_ORIGIN_PATTERN.test(origin) ? origin : null
 }
 
-const CALLBACK_PAGE_STYLE = `
+export const CALLBACK_PAGE_STYLE = `
   body { font-family: system-ui, sans-serif; display: grid; place-items: center; min-height: 90vh; color: #333; background: #faf9f7; }
   .card { text-align: center; padding: 2rem 3rem; border: 1px solid #e5e1da; border-radius: 12px; background: #fff; }
   h1 { font-size: 1.2rem; margin: 0 0 .5rem; }
@@ -141,7 +143,7 @@ const CALLBACK_PAGE_STYLE = `
 `
 
 /** CSP source expression pinning one inline `<script>`/`<style>` by content. */
-const cspHash = (source: string): string =>
+export const cspHash = (source: string): string =>
   `'sha256-${createHash('sha256').update(source, 'utf8').digest('base64')}'`
 
 /**
@@ -272,6 +274,8 @@ export const registerMcpOAuthRoutes = (
       actorContext.tenant.organizationId,
       actorContext.actor.actorId,
       instance,
+      selectedTeamIdOf(actorContext.tenant),
+      mcpRoleFromRoles(actorContext.actor.roles),
     )
     if (!allowed) {
       sendApiError(

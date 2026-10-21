@@ -1,8 +1,9 @@
+import { useOpenRoute } from '../../../../navigation/useOpenRoute'
 import { useCallback, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useQueryClient } from '@tanstack/react-query'
 import type { MouseEvent as ReactMouseEvent } from 'react'
-import { useNavigate } from 'react-router-dom'
+
 import type { KnowledgeAccessSummary } from '@nessie/schemas'
 import type { KnowledgePageRecord } from '../../../../facades/knowledge/hooks'
 import { useReindexPage, useRenamePage } from '../../../../facades/knowledge/finder-hooks'
@@ -78,7 +79,7 @@ export const useFinderMenus = ({
 }: UseFinderMenusOptions = {}): FinderMenus => {
   const knowledge = useKnowledge()
   const queryClient = useQueryClient()
-  const navigate = useNavigate()
+  const navigate = useOpenRoute()
   const { me } = useAuthSession()
   const { pushToast } = useToasts()
   const { t } = useTranslation('knowledgeFinder')
@@ -296,7 +297,7 @@ export const useFinderMenus = ({
         }
       },
       publish: () => {
-        if (first) knowledge.publishPage(first.id)
+        if (first?.latestVersion) knowledge.publishPage(first.id, first.latestVersion.id)
       },
       refresh: () => {
         // Refresh is never absent: a virtual folder has no other way to be
@@ -423,12 +424,15 @@ export const useFinderMenus = ({
 
   const backgroundProps = useCallback(
     (column: FinderMenuColumnRef): FinderBackgroundMenuProps => ({
+      'aria-label': t('items'),
+      'data-nessie-site-agent-gestures': 'context',
+      'data-nessie-site-agent-context-only': '',
       onContextMenu: (event) => openMenu(
         { column: asColumnRef(column), kind: 'background' },
         event,
       ),
     }),
-    [openMenu],
+    [openMenu, t],
   )
 
   const confirm = dialog?.kind === 'delete' ? deleteConfirmCopy(dialog.pages) : null

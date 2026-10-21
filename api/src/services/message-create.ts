@@ -22,7 +22,9 @@ import {
 } from '@nessie/team-admin'
 
 import { messageInclude, type MessageWithReactions } from './message-read-model.js'
-import { canAdminPostInChannel, ChannelPostForbiddenError, prepareChannelMessageInsert } from './channel-posting-policy.js'
+import {
+  assertCommsActivityPost, canAdminPostInChannel, ChannelPostForbiddenError, prepareChannelMessageInsert,
+} from './channel-posting-policy.js'
 import {
   announcementAudienceProjectSelect,
   listAnnouncementRecipients,
@@ -131,6 +133,7 @@ export const createThreadMessage = async (
   if (!thread) {
     return { kind: 'thread_not_found' }
   }
+  await assertCommsActivityPost(prisma, thread.channel, input.userId, input.actorContext)
   const isVerifiedAdmin = await canAdminPostInChannel(
     prisma, thread.channel, input.userId, input.actorContext,
   )
@@ -193,6 +196,7 @@ export const createThreadMessage = async (
   const messageMetadata = {
     mentions: mergedMentions,
     ...authorship,
+    ...(input.clientsEmailRequest ? { clientsEmailRequest: input.clientsEmailRequest } : {}),
     ...(input.authorship === PERSON_MESSAGE_AUTHORSHIP && input.explicitGoalIntent
       ? { explicitGoalIntent: true } : {}),
     ...(input.authorship === PERSON_MESSAGE_AUTHORSHIP && input.kelpieDeviceId
@@ -279,6 +283,7 @@ export const createThreadMessage = async (
               mentions: mergedMentions,
               replyBroadcast: { rootMessageId },
               ...authorship,
+    ...(input.clientsEmailRequest ? { clientsEmailRequest: input.clientsEmailRequest } : {}),
             } as Prisma.InputJsonValue,
           },
           include: messageInclude,
@@ -429,6 +434,7 @@ export const createThreadMessage = async (
         messageId: created.id,
         organizationId: thread.channel.organizationId,
         origin: conversationTitleOrigin(input.actorContext),
+        requestingUserId: input.userId,
         thread: { agentId: thread.agentId, title: thread.title },
         threadId: input.threadId,
       })

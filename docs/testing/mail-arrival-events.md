@@ -3,7 +3,40 @@
 Mail arrivals use IMAP IDLE, Gmail Pub/Sub or Graph change notifications. Every
 account also retains a separate reconciliation poll, default ten minutes. Its
 existing account page owns the optional 1–1440 minute interval; personal owners
-and selected-team managers can edit it. No new agent access is implied.
+and selected-team managers can edit it. The PA and Agent Designer mirror this
+control through `email_account_sync_settings` on a live requesting person's
+turn: omit `pollIntervalMinutes` to inspect, set integer 1–1440 to change, or
+set `null` to restore ten minutes. The output includes the saved, default and
+effective cadence plus the canonical account URL. UI and tool use one
+`@nessie/team-admin` writer, rechecking current ownership and live selected-team
+membership under the connection lock. It updates only the interval and its
+audit entry; credentials, cursors, incoming actions and approvals retain their
+existing state. No new agent access is implied.
+
+Unattended automation excludes Gmail's SPAM/TRASH labels and Graph's Junk folder
+ID, resolved through its well-known `junkemail` endpoint rather than a localized
+folder name. Connector placement reads return real provider folder IDs and a
+default exclusion flag, without message content. Intake folder IDs remain
+transient rather than being copied into receipts; routing uses this same seam.
+Fan-out, delivery retry and queued run admission re-read current provider
+placement after checking the mailbox's owner and private destination authority;
+mail moved to Spam while queued cannot start inference or an agent read under
+the default policy. Temporary provider placement failures retain the durable
+wake for retry, and disabled triggers cannot start queued inference. Private
+IMAP arrivals use IDLE for INBOX and bounded reconciliation for other folders.
+Each folder establishes its own ownership- and UIDVALIDITY-scoped baseline;
+history before that baseline never becomes an arrival. Explicit user mailbox reads and searches keep
+their existing scope. This is provider metadata, not a meaning or marketing
+classifier; relevance and proposed drafts remain model-judged. Provider contracts:
+[Gmail message labels](https://developers.google.com/workspace/gmail/api/reference/rest/v1/users.messages)
+and [Graph well-known folders](https://learn.microsoft.com/en-us/graph/api/resources/mailfolder?view=graph-rest-1.0).
+
+Shared-folder arrival import uses a machine-only, exclusive UID allocation:
+`{folder, uidFrom, uidUntil, uidValidity}`. Listing and body reads clip every
+provider request to that allocation; continuation cursors bind the same folder
+and bounds. A changed UIDVALIDITY stops the old allocation rather than falling
+back to mailbox history. This is the transport seam for the existing mailbox
+folder settings and Clients responder, not a separate agent wake path.
 
 ## Deployment
 
@@ -96,6 +129,14 @@ Gmail multi-page recovery preserves its baseline and list token through retry,
 then switches to history pagination; RFC Date never admits a recovery arrival. Graph checks prove a
 fresh received-time cutoff survives paging and admits mail during discovery.
 
+Gmail messages can be deleted after a list/history reference was issued but
+before its body is read. A message-read 404 advances that same page: incremental
+history emits one tombstone per missing message, while historical and bounded
+recovery lists skip it. Authentication, rate limits, transport failures and an
+expired history cursor retain their normal failure/recovery behavior. This lets
+a blocked sync job resume from its saved checkpoint without deleting the job or
+discarding later arrivals. Connector regressions exercise all three page paths.
+
 For the account UI, run the existing Vite dev loop with this worktree's ports,
 then the local-only headless journey:
 
@@ -147,3 +188,26 @@ Sources: [IMAP IDLE](https://www.rfc-editor.org/rfc/rfc2177),
 [authenticated Pub/Sub push](https://cloud.google.com/pubsub/docs/authenticate-push-subscriptions),
 [Graph lifecycle recovery](https://learn.microsoft.com/en-us/graph/change-notifications-lifecycle-events),
 [Graph message delta filters](https://learn.microsoft.com/en-us/graph/api/message-delta?view=graph-rest-1.0).
+
+Folder policy, private/team account admission and compose cancellation have a
+focused server gate: `DATABASE_URL=… pnpm exec turbo run test:mail-product
+--filter=@nessie/api --filter=@nessie/team-admin --concurrency=1`. The API gate
+uses a migrated exclusive database and checks that Cancel writes no response
+message or run, Send dispatches the exact human form once, identical retries
+reuse the durable action, changed retries fail and revoked accounts cannot send. Provider protocol suites cover additive IMAP Seen and Gmail
+UNREAD removal; ordinary agent read paths remain PEEK/GET.
+
+Run `@nessie/admin test:e2e:mail-sync-settings`, `test:e2e:connected-mail` and
+`test:e2e:email-addresses` locally and headless. The account journey checks
+folder-action defaults and persistence at 1280 and 390 pixels. The compose
+journey renders the same canonical mail form, verifies one explicit Send
+preserves the edited message without a second approval, and checks Cancel closes
+it without posting a message or creating a continuation.
+
+Shared Review destinations use the existing event engine and current selected
+reader. The focused worker `test:mail-product` setup regression creates a real
+queued arrival after editing the same trigger into a readable, already-bound
+project channel, then proves one canonical run and repeated receipt admission.
+Revoked binding or No action refuses the queued run. This adds no private PA
+consent, source disclosure grant or second incoming subscription; see
+[email trigger setup](../standards/email-triggers.md).

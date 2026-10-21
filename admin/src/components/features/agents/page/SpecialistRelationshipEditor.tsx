@@ -1,12 +1,22 @@
-import { useState, type FormEvent } from 'react'
+import { useRef, useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { AgentSpecialistEdge, AgentSpecialistNode } from '@nessie/schemas'
 import { useSaveSpecialist, useSpecialistCandidates } from '../../../../facades/specialist-teams/hooks'
 import { formErrorMessage } from '../../../../facades/forms/form-errors'
+import { useAutosave } from '../../../../hooks/useAutosave'
 import { Dialog } from '../../../shared/Dialog'
 import { QueryState } from '../../../shared/QueryState'
+import { SaveStatus } from '../../../shared/SaveStatus'
 import { SwitchRow } from '../../../shared/SwitchRow'
 
+/**
+ * A coordinator's relationship with one specialist. Adding one is a button,
+ * because it makes the relationship; an existing one saves as it changes —
+ * its responsibility when typing rests or the field is left, the delegation
+ * switch when it is pressed — always as the whole relationship, which is
+ * what the writer takes. An emptied responsibility is held, with its rule
+ * shown, until it has words again. Close is the only other button.
+ */
 export const SpecialistRelationshipEditor = ({ coordinatorAgentId, edge, target, onClose }: {
   coordinatorAgentId: string
   edge?: AgentSpecialistEdge
@@ -19,14 +29,36 @@ export const SpecialistRelationshipEditor = ({ coordinatorAgentId, edge, target,
   const [specialistAgentId, setSpecialistAgentId] = useState(edge?.specialistAgentId ?? '')
   const [purpose, setPurpose] = useState(edge?.purpose ?? '')
   const [enabled, setEnabled] = useState(edge?.enabled ?? true)
-  const submit = (event: FormEvent) => {
+  const [error, setError] = useState<string | null>(null)
+  // Whether delegation is on, as stored: the relationship as opened, then each save that landed.
+  const storedEnabled = useRef(edge?.enabled ?? true)
+  const autosave = useAutosave<{ enabled: boolean; purpose: string }>(
+    async (relationship) => {
+      await save.mutateAsync({ coordinatorAgentId, specialistAgentId, ...relationship })
+      storedEnabled.current = relationship.enabled
+    },
+    (_relationship, cause) => {
+      setError(formErrorMessage(cause, t('saveFailed')))
+      // A refused switch goes back to what the relationship holds; the words stay for Retry.
+      setEnabled(storedEnabled.current)
+    },
+  )
+  const create = (event: FormEvent) => {
     event.preventDefault()
-    if (!specialistAgentId || !purpose.trim()) return
+    if (edge || !specialistAgentId || !purpose.trim()) return
     save.mutate({ coordinatorAgentId, specialistAgentId, purpose: purpose.trim(), enabled }, { onSuccess: onClose })
   }
+  const write = (next: { enabled: boolean; purpose: string }, typed: boolean) => {
+    if (!edge || !next.purpose.trim()) return
+    setError(null)
+    const relationship = { enabled: next.enabled, purpose: next.purpose.trim() }
+    if (typed) autosave.saveAfterRest(relationship)
+    else autosave.save(relationship)
+  }
   return (
-    <Dialog open onClose={onClose} dismissDisabled={save.isPending} title={edge ? t('editRelationship') : t('addSpecialist')}>
-      <form className="grid gap-4" onSubmit={submit}>
+    <Dialog open onClose={onClose} dismissDisabled={!edge && save.isPending}
+      title={edge ? t('editRelationship') : t('addSpecialist')}>
+      <form className="grid gap-4" onSubmit={create}>
         {edge ? <p className="font-medium text-[color:var(--tx)]">{target?.name}</p> : (
           <QueryState query={candidates} loadingLabel={t('loading')} errorLabel={t('candidatesUnavailable')}>
             {() => (
@@ -49,18 +81,32 @@ export const SpecialistRelationshipEditor = ({ coordinatorAgentId, edge, target,
         <label className="grid gap-1 text-sm">
           <span>{t('purpose')}</span>
           <textarea aria-label={t('purpose')} className="admin-input" value={purpose} maxLength={1000} required rows={3}
-            onChange={(event) => setPurpose(event.target.value)} />
-          <span className="text-xs text-[color:var(--tx2)]">{t('purposeHint')}</span>
+            onBlur={autosave.flush}
+            onChange={(event) => {
+              setPurpose(event.target.value)
+              write({ enabled, purpose: event.target.value }, true)
+            }} />
+          {edge && !purpose.trim()
+            ? <span className="text-xs text-[color:var(--danger-text)]" role="alert">{t('purposeRequired')}</span>
+            : <span className="text-xs text-[color:var(--tx2)]">{t('purposeHint')}</span>}
         </label>
-        <SwitchRow checked={enabled} label={t('enabled')} onChange={setEnabled} />
-        {save.isError ? <p className="text-sm text-[color:var(--danger-text)]" role="alert">
+        <SwitchRow checked={enabled} label={t('enabled')} onChange={(next) => {
+          setEnabled(next)
+          write({ enabled: next, purpose }, false)
+        }} />
+        {!edge && save.isError ? <p className="text-sm text-[color:var(--danger-text)]" role="alert">
           {formErrorMessage(save.error, t('saveFailed'))}
         </p> : null}
-        <div className="flex justify-end gap-2">
-          <button className="admin-button admin-button-secondary" disabled={save.isPending}
-            onClick={onClose} type="button">{t('cancel')}</button>
-          <button className="admin-button admin-button-primary" disabled={save.isPending || !purpose.trim() || !specialistAgentId}
-            type="submit">{save.isPending ? t('saving') : t('save')}</button>
+        <div className="flex flex-wrap items-center justify-end gap-2">
+          {/* Retry sends the relationship as it now reads: a refused switch was put back. */}
+          {edge ? <SaveStatus error={error} onRetry={() => write({ enabled, purpose }, false)}
+            state={autosave.state} /> : null}
+          <button className="admin-button admin-button-secondary" disabled={!edge && save.isPending}
+            onClick={onClose} type="button">{edge ? t('close') : t('cancel')}</button>
+          {edge ? null : (
+            <button className="admin-button admin-button-primary" disabled={save.isPending || !purpose.trim() || !specialistAgentId}
+              type="submit">{save.isPending ? t('adding') : t('addSpecialist')}</button>
+          )}
         </div>
       </form>
     </Dialog>

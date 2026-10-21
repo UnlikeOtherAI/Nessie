@@ -1,5 +1,5 @@
 import type { HubSpotSyncGroup } from '@nessie/schemas'
-import { CustomerProviderError } from '../comms/customer-provider.js'
+import { CustomerProviderError } from '@nessie/team-admin'
 import { HubSpotSyncError, type SyncProvider } from './protocol.js'
 
 /** A damaged/unreadable history item remains reviewable and can be skipped. */

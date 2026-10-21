@@ -84,6 +84,7 @@ databaseTest('a team outside the caller\'s entitlement answers 404 on every read
       `/api/comms/overview/team?teamId=${teamB.id}`,
       `/api/comms/overview/trend?days=7&tz=UTC&teamId=${teamB.id}`,
       `/api/comms/overview/lifecycle?teamId=${teamB.id}`,
+      `/api/comms/overview/stages?teamId=${teamB.id}`,
     ]
     for (const url of paths) {
       assert.equal((await app.inject({ method: 'GET', url })).statusCode, 404, url)

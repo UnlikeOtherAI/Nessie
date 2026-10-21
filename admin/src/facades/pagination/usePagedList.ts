@@ -4,7 +4,6 @@ import { useSearchParams } from 'react-router-dom'
 import { useQuery, type UseQueryResult } from '@tanstack/react-query'
 import {
   DEFAULT_PAGE_LIMIT,
-  resolvePageSize,
   type PaginationMeta,
 } from '@nessie/schemas'
 import type { ApiResponseDataSchema } from '@nessie/client-core'
@@ -16,6 +15,8 @@ import {
   trailBackwardParams,
   trailForwardParams,
 } from './cursor-trail'
+import { usePageSizePreference } from './usePageSizePreference'
+import { validPageSize } from './page-size-preference'
 
 /**
  * One way to read a paged list, for every list in the admin.
@@ -74,6 +75,8 @@ type UsePagedListOptions<TData, TItem> = {
   limit?: number
   /** A narrower server contract also bounds restored URL page sizes. */
   maxPageSize?: number
+  /** Stable owning list name; separate lists never inherit one another's display choice. */
+  preferenceKey: string
   /**
    * Filters, search and sort, already resolved by the caller. Changing any of
    * them returns to the first page — a cursor names a row in the previous
@@ -143,6 +146,7 @@ export const usePagedList = <TItem, TData = TItem[]>({
   items: selectItems,
   limit: configuredLimit = DEFAULT_PAGE_LIMIT,
   maxPageSize,
+  preferenceKey,
   meta: selectMeta,
   params = {},
   paramPrefix = '',
@@ -165,8 +169,9 @@ export const usePagedList = <TItem, TData = TItem[]>({
   // An absent parameter is `Number(null)`, i.e. 0, which is finite: reading it
   // as a saved size silently replaced every caller's configured limit with 25.
   const savedLimit = searchParams.get(limitKey)
-  const limit = Math.min(resolvePageSize(savedLimit === null ? configuredLimit : Number(savedLimit)),
-    maxPageSize ?? Infinity)
+  const [preferredLimit, saveLimit] = usePageSizePreference(preferenceKey,
+    { defaultSize: configuredLimit, maxPageSize })
+  const limit = validPageSize(savedLimit, maxPageSize) ?? preferredLimit
   const trailed = backward === 'trail'
   const direction = !trailed && scopeMatches && searchParams.get(directionKey) === 'backward' ? 'backward' : 'forward'
   const page = scopeMatches ? Number(searchParams.get(pageKey) ?? '0') || 0 : 0
@@ -260,7 +265,9 @@ export const usePagedList = <TItem, TData = TItem[]>({
 
   const onPageSizeChange = useCallback(
     (nextPageSize: number) => {
-      const next = resolvePageSize(nextPageSize)
+      const next = validPageSize(nextPageSize, maxPageSize)
+      if (next === undefined) return
+      saveLimit(next)
       if (next === limit) return
 
       setSearchParams(
@@ -273,7 +280,7 @@ export const usePagedList = <TItem, TData = TItem[]>({
         { replace: false },
       )
     },
-    [paramNames, limit, limitKey, scope, scopeKey, setSearchParams],
+    [paramNames, limit, limitKey, maxPageSize, saveLimit, scope, scopeKey, setSearchParams],
   )
 
   const total = meta?.total

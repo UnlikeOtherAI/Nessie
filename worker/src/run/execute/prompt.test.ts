@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
+import { AGENT_IDENTIFIER_PRESENTATION_INSTRUCTION } from '@nessie/schemas'
 
 import { buildModelPrompt } from './prompt.js'
 import { finalizeProvenancedProviderInput } from './provenanced-provider-input.js'
@@ -83,6 +84,21 @@ test('the system prompt tells the agent to link to tool-sourced locations, not d
   assert.match(systemContent(messages), /Use names and clickable links, not IDs or GUIDs, unless the person asks/)
 })
 
+test('human reference guidance covers shared, personal and delegated agents without stripping tool references', () => {
+  for (const variant of ['shared', 'personal_assistant', 'delegated'] as const) {
+    const context = makeContext('Aria')
+    if (variant === 'personal_assistant') context.agent.agentKind = 'personal_assistant'
+    if (variant === 'delegated') context.agent.parentAgentId = 'parent-agent'
+    const event = 'Mailbox arrival: connectionId=opaque-connection; uidValidity=718484503; uid=173'
+    const messages = buildModelPrompt([], context, 'Vyřiď nové zprávy', null, { emailConversation: event })
+    const instruction = systemContent(messages)
+    assert.equal(instruction.split(AGENT_IDENTIFIER_PRESENTATION_INSTRUCTION).length - 1, 1)
+    assert.match(instruction, /email UIDs.*provider message or thread IDs/)
+    assert.match(instruction, /subject or earlier chat is not a request to show it/)
+    assert.ok(messages.some((message) => message.content === event), 'tools still need exact machine references')
+  }
+})
+
 test('an agent with card_post receives the compact secret-form instruction', () => {
   const system = systemContent(buildModelPrompt([], makeContext('Aria'), 'hi', null, {
     hasCardTool: true,
@@ -92,6 +108,36 @@ test('an agent with card_post receives the compact secret-form instruction', () 
   // prohibition and no secret ever reaches Secrets.
   assert.match(system, /call card_post with a secret block/)
   assert.match(system, /vault_secret/)
+})
+
+test('card-only replies are supported for shared and personal agents without requiring card_post', () => {
+  for (const agentKind of ['shared', 'personal_assistant'] as const) {
+    const context = makeContext('Assistant')
+    context.agent.agentKind = agentKind
+    for (const hasCardTool of [true, false]) {
+      const system = systemContent(buildModelPrompt([], context, 'ukaž mail', null, { hasCardTool }))
+      assert.match(system, /a self-contained card can deliver that result without another written reply/)
+      assert.match(system, /A posted card is already a reply/)
+      assert.match(system, /Add chat text only when it supplies missing context or a necessary next action/)
+    }
+  }
+})
+
+test('saved watches receive a silent completion protocol without forcing routine replies', () => {
+  const context = makeContext('Assistant')
+  context.agent.agentKind = 'personal_assistant'
+  context.run.triggerId = 'saved-mail-watch'
+  const messages = buildModelPrompt([], context, 'Zkontroluj mail, když nic není tak nepiš.', null)
+  const allSystem = messages.filter(message => message.role === 'system').map(message => message.content).join('\n')
+  assert.match(allSystem, /system does not require a written reply/)
+  assert.match(allSystem, /finish with just ✅: Nessie completes the run without posting that mark or a chat message/)
+  assert.match(allSystem, /Report real failures or necessary next actions in words/)
+  assert.doesNotMatch(allSystem, /say so in a line/)
+  assert.doesNotMatch(buildModelPrompt([], makeContext('Assistant'), 'any new mail?', null)
+    .map(message => message.content).join('\n'), /This run is saved trigger work/)
+  const restarted = buildModelPrompt([], context, 'Try that saved check again.', null, { interactive: true })
+  assert.doesNotMatch(restarted.map(message => message.content).join('\n'), /This run is saved trigger work/,
+    'an interactive restart must not be told its completion mark will be suppressed')
 })
 
 // Where the setup prompt sent people before the admin moved: a personal

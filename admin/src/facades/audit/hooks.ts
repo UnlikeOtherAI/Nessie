@@ -47,6 +47,7 @@ export const useAuditLog = (params: Record<string, string | undefined>, enabled:
     enabled,
     params,
     path: '/api/audit-log',
+    preferenceKey: 'audit-log',
     queryKey: auditLogKeys.entries,
   })
 

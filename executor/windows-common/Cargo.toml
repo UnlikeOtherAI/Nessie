@@ -16,9 +16,17 @@ tempfile = "3.24.0"
 # Only the Win32 surface the SID rendering needs. Everything else in this crate
 # is portable, so it is tested on any host.
 [target."cfg(windows)".dependencies]
+nessie-windows-provenance = { path = "../windows-provenance" }
 windows-sys = { version = "0.61.2", features = [
   "Win32_Foundation",
   "Win32_Security",
   "Win32_Security_Authorization",
+  "Win32_Storage_FileSystem",
+  "Win32_System_Diagnostics_ToolHelp",
+  "Win32_System_JobObjects",
+  "Win32_System_Pipes",
+  "Win32_System_RemoteDesktop",
+  "Win32_System_Registry",
+  "Win32_System_SystemInformation",
   "Win32_System_Threading",
 ] }

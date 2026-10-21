@@ -6,7 +6,7 @@ import { useTranslation } from 'react-i18next'
  *
  * Free text, judged by a model on every action — never parsed. A rule builder
  * with keyword fields could not honour a boundary written in one language about
- * mail written in another, and that is the project's standing rule on intent.
+ * calendar instructions in another, and that is the project's standing rule on intent.
  * The presets below are starter *text*, editable in place: they fill the box,
  * they are not rules.
  */
@@ -20,10 +20,13 @@ export const BOUNDARY_PRESETS = [
 export const SendBoundaryEditor = ({
   value,
   onChange,
+  onCommit,
   disabled = false,
 }: {
   value: string
   onChange: (next: string) => void
+  /** The note is final: the person left the box or picked a starter. */
+  onCommit?: () => void
   disabled?: boolean
 }) => {
   const { t } = useTranslation('settingsConnections')
@@ -40,6 +43,7 @@ export const SendBoundaryEditor = ({
             onClick={() => {
               setTouched(true)
               onChange(t(`boundary.${preset.textKey}`))
+              onCommit?.()
             }}
             type="button"
           >
@@ -51,6 +55,7 @@ export const SendBoundaryEditor = ({
         aria-label={t('boundary.ariaLabel')}
         className="admin-input mt-2 min-h-24 w-full"
         disabled={disabled}
+        onBlur={onCommit}
         onChange={(event) => {
           setTouched(true)
           onChange(event.target.value)

@@ -1,0 +1,140 @@
+import { useRef, useState } from 'react'
+import { useTranslation } from 'react-i18next'
+import { newsletterSignupPageUrl, type CommsContactList, type NewsletterSignupForm } from '@nessie/schemas'
+
+import { ContextMenu } from '../../../../overlays/ContextMenu'
+import { Icon } from '../../../../primitives/icons'
+import { Pill } from '../../../../primitives/Pill'
+import { DataTable } from '../../../../shared/DataTable'
+import { formatMoment } from '../newsletter-format'
+import { signupOrigins } from './signup-model'
+
+/** Whether the form takes signups, as one word; the sentence beside it says why not. */
+export const FormStatusPill = ({ form }: { form: Pick<NewsletterSignupForm, 'blocked'> }) => {
+  const { t } = useTranslation('commsNewsletter')
+  return form.blocked
+    ? <Pill height="control" radius="chip" tone="warning">{t('forms.status.blocked')}</Pill>
+    : <Pill height="control" radius="chip" tone="success">{t('forms.status.open')}</Pill>
+}
+
+const RowMenu = ({ form, onDelete }: { form: NewsletterSignupForm; onDelete: (id: string) => void }) => {
+  const { t } = useTranslation('commsNewsletter')
+  const button = useRef<HTMLButtonElement | null>(null)
+  const [open, setOpen] = useState(false)
+  return (
+    <>
+      <button
+        aria-haspopup="menu"
+        aria-label={t('table.actionsFor', { name: form.name })}
+        className="inline-flex h-8 w-8 items-center justify-center rounded text-[color:var(--tx3)] hover:bg-[color:var(--main-hover)] hover:text-[color:var(--tx)]"
+        onClick={(event) => { event.stopPropagation(); setOpen(true) }}
+        ref={button}
+        type="button"
+      >
+        <Icon name="ellipsis" size="sm" />
+      </button>
+      <ContextMenu
+        anchor={open ? { kind: 'element', ref: button } : null}
+        items={[
+          { id: 'open-page', iconName: 'link', kind: 'item', label: t('forms.openPage'),
+            onSelect: () => window.open(newsletterSignupPageUrl(signupOrigins(), form.id), '_blank', 'noopener') },
+          { kind: 'separator' },
+          { destructive: true, id: 'delete', iconName: 'trash', kind: 'item', label: t('actions.delete'),
+            onSelect: () => onDelete(form.id) },
+        ]}
+        label={t('table.actionsFor', { name: form.name })}
+        onClose={() => setOpen(false)}
+        returnFocusRef={button}
+      />
+    </>
+  )
+}
+
+/**
+ * The team's signup forms, newest first. The name is the team's handle and
+ * the title is what visitors read; the list is where people land; the
+ * signups say how many are in, how many are still to confirm, and how many
+ * are confirmed and waiting to be added; the status says whether the form
+ * takes signups at all. A row opens the form.
+ */
+export const SignupFormsTable = ({ forms, lists, loading = false, onDelete, onOpen }: {
+  forms: NewsletterSignupForm[]
+  lists: readonly CommsContactList[]
+  loading?: boolean
+  onDelete: (id: string) => void
+  onOpen: (id: string) => void
+}) => {
+  const { i18n, t } = useTranslation('commsNewsletter')
+  const locale = i18n.language
+  const listName = (id: string | null) => lists.find((list) => list.id === id)?.name ?? null
+  const signups = (form: NewsletterSignupForm) => (
+    <div className="grid gap-0.5">
+      <div>{t('forms.table.inList', { count: form.counts.added })}</div>
+      {form.counts.confirmed > 0 ? (
+        <div className="text-xs text-[color:var(--info-text)]">{t('forms.table.toAdd', { count: form.counts.confirmed })}</div>
+      ) : null}
+      {form.counts.pending > 0 ? (
+        <div className="text-xs text-[color:var(--tx3)]">{t('forms.table.pending', { count: form.counts.pending })}</div>
+      ) : null}
+      {form.counts.blocked > 0 ? (
+        <div className="text-xs text-[color:var(--danger-text)]">{t('forms.table.blocked', { count: form.counts.blocked })}</div>
+      ) : null}
+    </div>
+  )
+  const status = (form: NewsletterSignupForm) => (
+    <div className="flex flex-wrap items-center gap-2">
+      <FormStatusPill form={form} />
+      {form.blocked ? <span className="text-xs text-[color:var(--tx3)]">{t(`forms.blocked.${form.blocked}`)}</span> : null}
+    </div>
+  )
+  return (
+    <DataTable
+      columns={[
+        {
+          header: t('forms.table.form'),
+          key: 'name',
+          render: (form) => (
+            <div className="min-w-0">
+              <div className="truncate font-medium">{form.name}</div>
+              <div className="truncate text-xs text-[color:var(--tx2)]">{form.title}</div>
+              <div className="mt-1 grid gap-1 text-xs text-[color:var(--tx3)] @3xl:hidden">
+                {status(form)}
+                <div>{listName(form.listId) ?? t('forms.table.noList')} · {t('forms.table.inList', { count: form.counts.added })}</div>
+              </div>
+            </div>
+          ),
+        },
+        {
+          header: t('forms.table.list'),
+          hideWhenNarrow: true,
+          key: 'list',
+          render: (form) => listName(form.listId)
+            ?? <span className="text-[color:var(--danger-text)]">{t('forms.table.noList')}</span>,
+        },
+        { header: t('forms.table.signups'), hideWhenNarrow: true, key: 'signups', render: signups },
+        { header: t('forms.table.status'), hideWhenNarrow: true, key: 'status', render: status },
+        {
+          header: t('forms.table.created'),
+          hideWhenNarrow: true,
+          key: 'created',
+          render: (form) => <span className="text-[color:var(--tx2)]">{formatMoment(form.createdAt, locale)}</span>,
+        },
+        {
+          compact: true,
+          header: t('table.actions'),
+          headerSrOnly: true,
+          key: 'actions',
+          render: (form) => <RowMenu form={form} onDelete={onDelete} />,
+          width: '1px',
+        },
+      ]}
+      expandable={false}
+      label={t('forms.table.label')}
+      loading={loading}
+      onRowClick={(form) => onOpen(form.id)}
+      rowActionLabel={(form) => t('table.open', { name: form.name })}
+      rowKey={(form) => form.id}
+      rows={forms}
+    />
+  )
+}

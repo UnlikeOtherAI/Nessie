@@ -4,19 +4,24 @@ import { useTranslation } from 'react-i18next'
 import { useCurrentOrganization } from '../../../../facades/organization/hooks'
 
 /**
- * The doorway from "this agent's model is gone" to the page that decides it.
- *
- * The designer is where somebody is standing when a model turns out to be
- * unavailable, so this is where the organisation's Models page has to be
- * reachable from (AGENTS.md → Rule zero, check 1). The picker offers only
- * models the organisation allows, which means a selection that is missing from
- * it has exactly two causes — the model service retired the pair, or an
- * organisation owner switched it off — and the two are indistinguishable from
- * here by construction: a filtered list cannot say why something is not in it.
- * So the notice names both, and the link is shown only to somebody who can act
- * on the second, matching the nav item's own `organizationAdminOnly` gate.
+ * A missing executor model is repaired through the owner's accounts/computer.
+ * Ordinary hosted models are managed in the organisation's AI models surface.
+ * Opaque executor model identifiers are never used as public display labels.
  */
-export const ModelUnavailableNotice = ({ model }: { model: string }) => {
+export const ModelUnavailableNotice = ({ model, provider }: { model: string; provider?: string }) => {
+  const { t } = useTranslation('agents')
+  const { t: connectionsT } = useTranslation('settingsConnections')
+  if (provider === 'executor/chatgpt' || provider === 'local/ollama') return (
+    <p className="text-xs text-[color:var(--tx3)]">
+      {connectionsT(provider === 'executor/chatgpt'
+        ? 'localInference.personalPlanUnavailable' : 'localInference.binding.modelUnavailable')}{' '}
+      <Link className="underline" to="/settings/accounts?tab=ai">{t('overhaul.connectedAccounts')}</Link>
+    </p>
+  )
+  return <HostedModelUnavailableNotice model={model} />
+}
+
+const HostedModelUnavailableNotice = ({ model }: { model: string }) => {
   const { t } = useTranslation('agents')
   const organization = useCurrentOrganization()
   const canManageOrganization = organization.data?.administration.status === 'allowed'

@@ -1,3 +1,5 @@
+import type { PersonalInferenceAuthority } from '@nessie/schemas'
+
 /**
  * The shapes the coding-sessions bridge and its session hosts share on disk.
  *
@@ -39,6 +41,7 @@ export const codingSessionIsLive = (status: CodingSessionStatus): boolean => (
 
 /** Written once by the bridge; the owner and the reach of a session never change. */
 export type CodingSessionMeta = {
+  personalAuthority?: PersonalInferenceAuthority
   version: 1
   sessionId: string
   ownerKey: string
@@ -75,7 +78,7 @@ export type CodingSessionResult = {
  * never signalled. `startedAt` is a decimal start time in the OS's own unit;
  * an identity without one is unknown, and nothing ever signals it.
  */
-export type CodingProcessIdentity = { pid: number; startedAt?: string }
+export type CodingProcessIdentity = { pid: number; startedAt?: string; containment?: 'windows_job' | 'posix_group' }
 
 /** Host-written, debounced; never carries raw agent output. */
 export type CodingSessionState = {

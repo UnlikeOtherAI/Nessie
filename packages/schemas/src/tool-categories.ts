@@ -166,6 +166,32 @@ export const TOOL_CATEGORIES = [
     label: 'Public comments',
   },
   {
+    // Clients › Newsletter (docs/standards/newsletter.md → "Agents"). Its own
+    // place rather than a corner of `clients`: a customer's wake holds every
+    // `clients` tool, and a stranger's message must never reach the team's
+    // campaigns or the people they went to. Letting an agent prepare
+    // newsletters is also a different decision from letting it answer customers.
+    description: 'Preparing newsletter campaigns and their emails, and reading what their recipients did.',
+    discoveryBrief: 'Clients › Newsletter: list and read campaigns, start a draft, set its list, sender and subject, '
+      + 'write its email, save a design as a template, and read a sent campaign’s report and recipients. A person '
+      + 'sends: no tool sends, schedules, tests or deletes.',
+    operatingGuide: [
+      'Every tool acts as the person you act for, in the selected team, with exactly their rights.',
+      '`newsletter_campaign_list` names the campaigns and what one can be addressed with: the team’s contact '
+        + 'lists, the mailboxes the person may send from and the agents that may follow up. Use those ids.',
+      'Read a campaign before writing its email. `newsletter_campaign_read` gives the email as blocks, its '
+        + '`contentRevision` and the pictures it may show; `newsletter_content_set` replaces the whole email over '
+        + 'that revision. When the email changed meanwhile, read it again and write over the new revision.',
+      'Only a draft’s list, sender, subject, preview text and email change. A sent campaign is the record of what '
+        + 'went out.',
+      'When a draft is ready, say so and link it. The person opens it, sees who it goes to and presses Send.',
+      'A follow-up wake reads its own campaign’s report and recipients; `newsletter_recipients_read` pages past '
+        + 'the people the wake names.',
+    ],
+    id: 'newsletter',
+    label: 'Newsletter',
+  },
+  {
     description: 'Creating meeting links and ringing a channel.',
     discoveryBrief: 'Create meeting links or initiate a channel call when the requester asks. Provider consent and the intended audience must be established before inviting or ringing people.',
     operatingGuide: [
@@ -302,8 +328,8 @@ export type ToolCategoryId = ToolCategory['id']
  *
  * The line is not "does this write something" — nearly every non-`safe` tool
  * writes something. It is **whose** artefact a duplicate becomes: mail at a
- * provider, a meeting somebody is rung for, a ticket or channel a team acts on,
- * a schedule that fires again unattended, an app authorised at a third party, a
+ * provider, a meeting somebody is rung for, a ticket, channel or newsletter draft
+ * a team acts on, a schedule that fires again unattended, an app authorised at a third party, a
  * click on a real page. Those are the duplicates a person sees and cannot undo
  * from inside the agent's turn.
  *
@@ -330,6 +356,7 @@ export const EFFECTFUL_TOOL_CATEGORY_IDS: ReadonlySet<ToolCategoryId> = new Set(
   'conversation',
   'email-calendar',
   'executors',
+  'newsletter',
   'projects',
   'scheduling',
   'social',

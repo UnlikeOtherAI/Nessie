@@ -71,7 +71,8 @@ shots under `e2e/screenshots/deepcrm-tools/<state>-<width>.png`:
   `ready` line after it; the Agents tab's row per agent with **Choose tools**,
   which pushes that agent's Access tab at `#agent-tool-deep-crm`;
 - **44** Clients › CRM settings under a saved DeepCRM choice (`ready`,
-  `not_synced` with Sync as me) and the line after a save;
+  `not_synced` with Sync as me), no Save button, and a field name that
+  saves when it is left;
 - **45** every approval card: may press, the person who asked, a member,
   signed out, the owner-only erase, the confirmation (Confirm / Don't, no
   note), every decided line (approved, rejected with its note, expired after

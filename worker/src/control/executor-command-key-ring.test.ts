@@ -21,7 +21,7 @@ const apiDaemonRoutes = readFileSync(
 test('API daemon receipts and the worker command job use the dedicated key ring', async () => {
   assert.match(
     apiDaemonRoutes,
-    /pollAuthorizedExecutorCommand\(prisma, deps\.encryptionKeyRing, body\)/,
+    /pollAuthorizedExecutorControl\(prisma, deps\.encryptionKeyRing, body\)/,
   )
   assert.match(
     apiDaemonRoutes,

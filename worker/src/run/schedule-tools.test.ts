@@ -8,6 +8,7 @@ import {
   runListScheduledTasksTool,
   runScheduleTaskTool,
 } from './schedule-tools.js'
+import { assertDirectoryScope } from './channel-scope.test-support.js'
 import { makeContext, makeFakePrisma } from './schedule-tools.fixture.js'
 
 const FUTURE_ISO = '2999-01-01T09:00:00.000Z'
@@ -189,9 +190,12 @@ test('schedule_task: personal assistant reaches the owner\'s channels without a 
   assert.deepEqual(lookup.where.AND[0], {
     organizationId: 'org-1',
     // The run's team bounds the owner's reach before visibility does.
-    ...channelInTeamWhere('team-1'),
+    AND: [channelInTeamWhere('team-1'), { OR: [
+      { systemChannelType: null }, { systemChannelType: { not: 'client_channel' } },
+    ] }],
     OR: [{ visibility: 'public' }, { members: { some: { userId: 'user-1' } } }],
   })
+  assertDirectoryScope(lookup.where.AND[0], { organizationId: 'org-1', teamId: 'team-1', userId: 'user-1' })
 })
 
 test('schedule_task rejects ambiguous bare channel names', async () => {
@@ -201,13 +205,15 @@ test('schedule_task rejects ambiguous bare channel names', async () => {
         id: 'channel-2',
         label: 'general',
         slug: 'general',
-        team: { name: 'Default Team', project: { name: 'Default Project' } },
+        project: { id: 'Default-project', name: 'Default Project', channelRoot: false },
+        team: { name: 'Default Team', project: { name: 'Legacy anchor' } },
       },
       {
         id: 'channel-3',
         label: 'General',
         slug: 'general',
-        team: { name: 'Ops Team', project: { name: 'Ops Project' } },
+        project: { id: 'Ops-project', name: 'Ops Project', channelRoot: false },
+        team: { name: 'Ops Team', project: { name: 'Legacy anchor' } },
       },
     ],
     thread: { id: 'thread-2' },
@@ -233,13 +239,15 @@ test('schedule_task resolves scoped channel slugs', async () => {
         id: 'channel-2',
         label: 'general',
         slug: 'general',
-        team: { name: 'Default Team', project: { name: 'Default Project' } },
+        project: { id: 'Default-project', name: 'Default Project', channelRoot: false },
+        team: { name: 'Default Team', project: { name: 'Legacy anchor' } },
       },
       {
         id: 'channel-3',
         label: 'General',
         slug: 'general',
-        team: { name: 'Ops Team', project: { name: 'Ops Project' } },
+        project: { id: 'Ops-project', name: 'Ops Project', channelRoot: false },
+        team: { name: 'Ops Team', project: { name: 'Legacy anchor' } },
       },
     ],
     thread: { id: 'thread-3' },

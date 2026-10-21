@@ -1,6 +1,7 @@
+import { useOpenRoute } from '../../../../navigation/useOpenRoute'
 import type { AgentStoreReviewStatus, AgentStoreSubmissionRow } from '@nessie/schemas'
 import { useTranslation } from 'react-i18next'
-import { useNavigate } from 'react-router-dom'
+
 import { useAgentStoreReviewQueue } from '../../../../facades/agent-store/review-hooks'
 import { Notice } from '../../../primitives/Notice'
 import { Pill, type PillTone } from '../../../primitives/Pill'
@@ -24,7 +25,7 @@ const DECISION_TONE: Record<NonNullable<AgentStoreSubmissionRow['decision']>, Pi
 export const ReviewQueue = ({ status }: { status: AgentStoreReviewStatus }) => {
   const { t } = useTranslation('agentStore')
   const dates = useStoreDates()
-  const navigate = useNavigate()
+  const navigate = useOpenRoute()
   const { data, isError, isPending } = useAgentStoreReviewQueue(status, true)
   const decisionLabel: Record<NonNullable<AgentStoreSubmissionRow['decision']>, string> = {
     approve: t('review.decisionApprove'),

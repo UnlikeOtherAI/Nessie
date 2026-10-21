@@ -3,7 +3,7 @@
 The mechanics behind `AGENTS.md` → "Live document streaming". The
 invariants themselves are in [standards/live-document-streaming.md](standards/live-document-streaming.md),
 and the spec is
-[plans/2026-08-13-live-document-streaming/overview.md](plans/2026-08-13-live-document-streaming/overview.md).
+[done/2026-08-13-live-document-streaming/overview.md](done/2026-08-13-live-document-streaming/overview.md).
 Split out of the former `CLAUDE.md` when that file passed its structure-lint cap; no
 content changed in the move.
 
@@ -18,7 +18,7 @@ identity `(runId, invocationId, toolCallId)`, partial-JSON scanner, byte-match
 save, interruption saves nothing, edits are deltas with independent
 preview/save implementations):
 [standards/live-document-streaming.md](standards/live-document-streaming.md). Spec:
-[docs/plans/2026-08-13-live-document-streaming/overview.md](plans/2026-08-13-live-document-streaming/overview.md).
+[docs/done/2026-08-13-live-document-streaming/overview.md](done/2026-08-13-live-document-streaming/overview.md).
 
 Mechanics beyond those invariants:
 

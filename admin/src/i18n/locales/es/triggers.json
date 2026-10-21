@@ -109,7 +109,7 @@
   },
   "target": {
     "workflow": "Flujo de trabajo {{id}}",
-    "agentInChannel": "{{agent}} en #{{channel}}",
+    "agentInChannel": "{{agent}} en {{channel}}",
     "agent": "agente {{id}}",
     "workflowLower": "flujo de trabajo {{id}}",
     "unassigned": "sin asignar"
@@ -213,7 +213,9 @@
     "pended": "Despertó al agente en su hilo; se ejecuta después de la ejecución que ya trabaja allí.",
     "folded": "Añadido a una activación que ya esperaba.",
     "wakeLimit": "Despertado demasiadas veces para este asunto ({{subject}}); la próxima activación tras el límite cubre lo que llegó mientras tanto.",
-    "subject": "asunto"
+    "subject": "asunto",
+    "result": "Resultado",
+    "when": "Cuándo"
   },
   "fields": {
     "scheduleMode": "Modo de programación",
@@ -320,9 +322,7 @@
     "enableTrigger": "Activar activador",
     "enabled": "Activado",
     "cancel": "Cancelar",
-    "saving": "Guardando…",
     "creating": "Creando…",
-    "saveChanges": "Guardar cambios",
     "createTrigger": "Crear activador"
   },
   "machineAccess": {
@@ -938,6 +938,70 @@
           "limit_reached": "El agente ya respondió tantas veces como permite una publicación en este periodo, así que no se activó."
         }
       }
+    },
+    "newsletter": {
+      "activity": {
+        "label": "Los destinatarios abren un boletín, hacen clic o se dan de baja",
+        "description": "Activa al agente con lo que hicieron los destinatarios de un boletín del que hace seguimiento desde la última vez: quién hizo clic en qué enlace, quién lo abrió, quién se dio de baja y por qué. Cada campaña tiene su propio hilo.",
+        "subject": "campaña",
+        "listensTo": "Los boletines de los que este agente hace seguimiento, elegidos en Clientes › Boletín"
+      }
     }
+  },
+  "emailReceived": {
+    "readAccessRequired": "Este agente necesita acceso de lectura al buzón y herramientas de correo activadas antes de revisar los mensajes nuevos.",
+    "openAccountAccess": "Abrir acceso a la cuenta",
+    "label": "Correo recibido",
+    "intro": "Elige un buzón y lo que hace {{name}} cuando llega correo.",
+    "mailbox": "Buzón",
+    "chooseMailbox": "Elige un buzón",
+    "action": "Qué sucede después",
+    "review": "Revisar correo",
+    "draft": "Preparar respuesta",
+    "automatic": "Responder automáticamente",
+    "correspondent": "Responder solo a correos de",
+    "chooseCorrespondent": "Elige la dirección que recibe las respuestas.",
+    "correspondentHelp": "Las respuestas se envían desde {{address}}.",
+    "sourceUnavailable": "El buzón ya no está disponible",
+    "sourceError": "No se pudo comprobar la fuente de correo actual.",
+    "retry": "Reintentar",
+    "routingConflict": "El correo nuevo de la bandeja de entrada de este buzón ya va a otro sitio.",
+    "clientsRoles": "Funciones de Clientes",
+    "clientsInstructions": "Las respuestas de Clientes usan las instrucciones guardadas del agente.",
+    "instructionsLink": "Abrir Instrucciones",
+    "legacy": "Notificación existente. Se conservan el filtro del buzón y las instrucciones; no se añade aprobación para respuestas automáticas.",
+    "sourceLocked": "Este disparador mantiene el buzón y la dirección guardados.",
+    "sourceActive": "Recibe correo de la bandeja de entrada",
+    "sourceInactive": "No recibe correo de la bandeja de entrada",
+    "sourceDraft": "Clientes prepara respuestas a clientes para revisión.",
+    "sourceAutomatic": "Clientes responde automáticamente a correos de clientes.",
+    "readOnly": "Esta cuenta de Clientes es de solo lectura. No puede enviar respuestas.",
+    "sourceBlocked": "Un lector general gestiona las llegadas a la bandeja de entrada. Revisa las acciones de correo entrante de esta cuenta.",
+    "managedInClients": "Gestionar esta fuente en Clientes",
+    "anotherAgent": "Otro agente",
+    "destinationConflict": "Esta vigilancia ya publica en otra conversación privada. Abre su disparador para cambiarla.",
+    "automaticUnavailable": "Las respuestas automáticas no están disponibles para este proveedor.",
+    "loading": "Cargando disparadores…",
+    "loadError": "No se pudieron cargar los disparadores.",
+    "destinationUnavailable": "Elija un canal accesible de este equipo en el que el agente ya esté presente.",
+    "destinationJoinRequired": "La persona que configuró este activador de correo debe unirse a este canal. Abre el canal e inténtalo de nuevo.",
+    "openChannelToJoin": "Abrir el canal para unirse",
+    "chooseAddress": "Elige una dirección",
+    "answeredBy": "{{name}} ya responde al correo nuevo de la bandeja de entrada.",
+    "inboxOff": "El correo nuevo de la bandeja de entrada está en Sin acción.",
+    "answerInstead": "Dejar que responda {{name}}"
+  },
+  "personal": {
+    "description": "Tu ordenador envía las solicitudes de IA de esta tarea a OpenAI con tu plan de ChatGPT. Nessie no cobra ninguna tarifa de inferencia.",
+    "error": "No se pudo cambiar este permiso. Comprueba la cuenta actual e inténtalo de nuevo.",
+    "status": {
+      "source_unavailable": "Tu ordenador de ChatGPT, tu cuenta o tus permisos necesitan atención.",
+      "not_connected": "Este agente ya no tiene seleccionada tu conexión de ChatGPT."
+    },
+    "label": "Permitir que {{name}} use tu plan de ChatGPT para esta tarea programada mientras tu ordenador esté encendido",
+    "labelNoName": "Usar tu plan de ChatGPT para esta tarea programada mientras tu ordenador esté encendido",
+    "waiting": "Esperando a que lo permitas en {{computer}}",
+    "waitingNoName": "Esperando a que lo permitas en tu ordenador",
+    "openComputer": "Abrir ordenador"
   }
 }

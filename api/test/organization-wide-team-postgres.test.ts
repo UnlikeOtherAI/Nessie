@@ -92,13 +92,13 @@ const seedOrganization = async (prisma: PrismaClient) => {
   }
 }
 
-const claimsFor = (input: {
+const claimsFor = async (input: {
   organizationId: string
   projectId: string
   teamId: string
   userId: string
   uoaIdentity?: UoaIdentity
-}) => issueSessionToken({
+}) => (await issueSessionToken({
   org: input.organizationId,
   proj: input.projectId,
   providerId: input.uoaIdentity ? 'uoa' : 'local-bootstrap',
@@ -108,9 +108,9 @@ const claimsFor = (input: {
   team: input.teamId,
   tv: 0,
   ...(input.uoaIdentity ? { uoaIdentity: input.uoaIdentity } : {}),
-}, AUTH_SECRET, 3600).claims
+}, AUTH_SECRET, 3600)).claims
 
-const switchTo = (
+const switchTo = async (
   prisma: PrismaClient,
   input: {
     from: { projectId: string; teamId: string }
@@ -126,13 +126,13 @@ const switchTo = (
     prisma,
     tokenTtlSeconds: 3600,
   }).buildSessionForUser,
-  currentClaims: claimsFor({
+  currentClaims: (await claimsFor({
     organizationId: input.organizationId,
     projectId: input.from.projectId,
     teamId: input.from.teamId,
     userId: input.userId,
     ...(input.uoaIdentity ? { uoaIdentity: input.uoaIdentity } : {}),
-  }),
+  })),
   organizationId: input.organizationId,
   projectId: input.to.projectId,
   teamId: input.to.teamId,
@@ -383,23 +383,17 @@ const seedBoundOrganization = async (prisma: PrismaClient) => {
   }
 }
 
-dbTest('a UOA session enters its organisation\'s organisation-wide team on the organisation its credential proves, and no other team that way', async () => {
+dbTest('a local organisation-wide projection never lets a UOA session enter a team its credential does not prove', async () => {
   await withPrisma(async (prisma) => {
     const fixture = await seedBoundOrganization(prisma)
     // Made with the organisation projected into it.
     assert.equal(await prisma.teamMember.count({
       where: { teamId: fixture.wide.teamId, userId: fixture.person.id },
     }), 1)
-    const entered = await switchTo(prisma, {
-      from: fixture.own,
-      organizationId: fixture.organizationId,
-      to: fixture.wide,
-      uoaIdentity: fixture.identity,
-      userId: fixture.person.id,
-    })
-    assert.equal(entered.session.claims.team, fixture.wide.teamId)
-    // The credential stays on the person's own team.
-    assert.equal(entered.session.claims.uoaIdentity?.teamId, fixture.identity.teamId)
+    await assert.rejects(switchTo(prisma, {
+      from: fixture.own, organizationId: fixture.organizationId, to: fixture.wide,
+      uoaIdentity: fixture.identity, userId: fixture.person.id,
+    }), (error) => refusalCode(error) === 'SSO_TEAM_REAUTH_REQUIRED')
 
     await prisma.teamMember.create({ data: { teamId: fixture.other.teamId, userId: fixture.person.id } })
     await prisma.projectMember.create({ data: { projectId: fixture.other.projectId, userId: fixture.person.id } })

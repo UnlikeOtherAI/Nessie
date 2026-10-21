@@ -42,14 +42,19 @@ const editWarning = async (browser, { name, options }) => {
   const warning = dialog.getByTestId('machine-access-edit-warning')
   assert.equal(await warning.count(), 0, `${name}: nothing changed yet, nothing to warn about`)
 
-  await dialog.locator('#ticket-instructions-general').fill('Triage every ticket, then comment a plan and a test.')
+  const general = dialog.locator('#ticket-instructions-general')
+  await general.fill('Triage every ticket, then comment a plan and a test.')
   assert.equal(await warning.count(), 0, 'editing workflow instructions does not reauthorize Computers')
   assert.equal(await dialog.locator('#ticket-trigger-wakes').count(), 0)
   await assertNoSidewaysScroll(page, `${name} workflow editor`)
   await settled(page)
   await page.screenshot({ path: shot('workflow-edit', width) })
 
-  await dialog.getByRole('button', { name: 'Save changes' }).click()
+  // The field saves once, when it is left — not per keystroke — and Close keeps it.
+  await general.blur()
+  await page.waitForFunction((path) => window.__agentTriggersFixture.posted.some((entry) => entry.path === path),
+    `/api/triggers/${TRIGGER}`)
+  await dialog.getByRole('button', { name: 'Close', exact: true }).last().click()
   await dialog.waitFor({ state: 'detached' })
   const saves = (await posted(page)).filter((entry) => entry.path === `/api/triggers/${TRIGGER}`)
   assert.equal(saves.length, 1, `${name}: one PUT`)

@@ -2,7 +2,8 @@ import assert from 'node:assert/strict'
 import { createPrivateKey, createPublicKey, verify } from 'node:crypto'
 import test from 'node:test'
 
-import { canonicalExecutorPayload, ExecutorScopeSchema, type ExecutorPairingClaim } from '@nessie/schemas'
+import { canonicalExecutorPayload, EXECUTOR_WORKSPACE_ONLY_OPERATION_KEYS,
+  ExecutorScopeSchema, type ExecutorPairingClaim } from '@nessie/schemas'
 
 import { createPairingCodeClient } from '../src/pairing-code.js'
 import type { PendingPairingCode } from '../src/pairing-code-store.js'
@@ -30,6 +31,8 @@ const fixture = () => {
   let workspaceHasArtifacts = false
   const events: string[] = []
   const requests: Record<string, unknown>[] = []
+  const starts = new Map<string, { pairingId: string; code: string; fingerprint: string;
+    expiresAt: string; pollIntervalSeconds: number }>()
   const client = createPairingCodeClient({
     assertWorkspaceMayChange: async () => {
       if (workspaceHasArtifacts) throw new Error('Resolve local drafts first')
@@ -71,8 +74,15 @@ const fixture = () => {
       }
       if (action === 'start') {
         if (mintGate) await mintGate
+        const requestId = request.requestId as string
+        if (!starts.has(requestId)) {
+          stage = 'waiting'
+          starts.set(requestId, { pairingId: `00000000-0000-4000-8000-${String(starts.size + 2).padStart(12, '0')}`,
+            code: starts.size === 0 ? '01234567' : String(starts.size + 1).padStart(8, '0'),
+            fingerprint, expiresAt: '2099-01-01T00:00:00.000Z', pollIntervalSeconds: 3 })
+        }
         if (loseStart) { loseStart = false; throw new Error('response lost') }
-        return { pairingId, code: '01234567', fingerprint, expiresAt: '2099-01-01T00:00:00.000Z', pollIntervalSeconds: 3 }
+        return starts.get(requestId)!
       }
       if (action === 'connection') return claim
       if (action === 'poll' && losePoll) { losePoll = false; throw new Error('poll response lost') }
@@ -118,11 +128,59 @@ test('pairing preserves the key through response loss and saves the pairing on t
   assert.equal(view.teamName, 'Platform')
   assert.ok(!f.events.includes('confirm'), 'the computer never asks for or sends a second consent')
   assert.equal(f.state()?.executorId, executorId)
+  assert.deepEqual(f.state()?.descriptor.operationKeys, EXECUTOR_WORKSPACE_ONLY_OPERATION_KEYS)
   assert.deepEqual(f.state()?.commandPolicy, { mode: 'all', allowlist: [], denylist: [] })
   assert.equal(Object.hasOwn(f.state()!.descriptor, 'commandPolicy'), false)
   assert.ok(f.requests.every((request) => !JSON.stringify(request).includes('"commandPolicy"')))
   assert.equal(f.pending(), null)
   assert.equal(Object.hasOwn(f.state()!, 'organizationName'), false)
+})
+
+test('read-only pairing binds and retains the exact operations across response loss and browser claim', async () => {
+  const f = fixture()
+  const operationKeys = ['file.list', 'file.read']
+  f.loseResponse()
+  await assert.rejects(f.client.startPairingCode({ ...input, operationKeys }), /response lost/)
+  const pending = f.pending()!
+  assert.deepEqual(pending.request.descriptor.descriptor.operationKeys, operationKeys)
+  const publicKey = createPublicKey(createPrivateKey({
+    key: Buffer.from(pending.machinePrivateKey, 'base64url'), format: 'der', type: 'pkcs8',
+  }))
+  assert.ok(verify(null, Buffer.from(canonicalExecutorPayload(
+    'nessie.executor.descriptor.v1', pending.request.descriptor.descriptor,
+  )), publicKey, Buffer.from(pending.request.descriptor.signature, 'base64url')))
+  const request = structuredClone(pending.request)
+  await f.client.startPairingCode({ ...input, operationKeys: [...operationKeys].reverse() })
+  assert.deepEqual(f.pending()?.request.descriptor, request.descriptor)
+  assert.equal(f.pending()?.request.requestId, request.requestId)
+  assert.equal(f.pending()?.request.machinePublicKey, request.machinePublicKey)
+  f.claim()
+  await f.client.pairingCodeStatus(input.stateDir)
+  assert.deepEqual(f.state()?.descriptor.operationKeys, operationKeys)
+  assert.deepEqual(f.state()?.descriptor.workspaceFolders, ['work'])
+  assert.equal(f.pending(), null)
+})
+
+test('a selected operation policy cannot replace an unfinished or existing pairing implicitly', async () => {
+  const f = fixture()
+  await f.client.startPairingCode(input)
+  const requestCount = f.requests.length
+  await assert.rejects(f.client.startPairingCode({ ...input, operationKeys: ['file.list', 'file.read'] }),
+    /already uses different operations/)
+  assert.equal(f.requests.length, requestCount)
+  f.claim()
+  await f.client.pairingCodeStatus(input.stateDir)
+  await assert.rejects(f.client.startPairingCode({ ...input, operationKeys: ['file.list', 'file.read'] }),
+    /already paired with different operations/)
+})
+
+test('initial pairing rejects empty, duplicate, unknown and host-execution operations before network', async () => {
+  for (const operationKeys of [[], ['file.read', 'file.read'], ['command.run'], ['mcp.call'], ['unknown']]) {
+    const f = fixture()
+    await assert.rejects(f.client.startPairingCode({ ...input, operationKeys }), /distinct workspace operations/)
+    assert.equal(f.requests.length, 0)
+    assert.equal(f.pending(), null)
+  }
 })
 
 test('replacement signs with both keys and retains the old key until retirement is acknowledged', async () => {
@@ -159,6 +217,73 @@ test('pairing cancellation recovers a lost mint response and expired attempts ca
   await f.client.cancelPairingCode(input.stateDir)
   f.wait()
   assert.equal((await f.client.startPairingCode(input)).status, 'waiting')
+})
+
+test('starting pairing again replaces a server-confirmed expired attempt without cancelling it', async () => {
+  const f = fixture()
+  const first = await f.client.startPairingCode(input)
+  const old = structuredClone(f.pending())!
+  f.expire()
+  const fresh = await f.client.startPairingCode(input)
+  assert.equal(fresh.status, 'waiting')
+  assert.notEqual(fresh.code, first.code)
+  assert.notEqual(f.pending()?.response?.pairingId, old.response?.pairingId)
+  assert.notEqual(f.pending()?.request.requestId, old.request.requestId)
+  assert.notEqual(f.pending()?.machinePrivateKey, old.machinePrivateKey)
+  assert.equal(f.events.filter(event => event === 'start').length, 2)
+  assert.equal(f.events.includes('cancel'), false)
+  assert.equal((await f.client.pairingCodeStatus(input.stateDir)).status, 'waiting')
+})
+
+test('retry preserves a pending attempt when expiry cannot be confirmed and recovers a lost fresh start', async () => {
+  const f = fixture()
+  await f.client.startPairingCode(input)
+  const old = structuredClone(f.pending())!
+  f.expire()
+  f.losePoll()
+  await assert.rejects(f.client.startPairingCode(input), /poll response lost/)
+  assert.deepEqual(f.pending(), old)
+  assert.equal(f.events.filter(event => event === 'start').length, 1)
+  f.loseResponse()
+  await assert.rejects(f.client.startPairingCode(input), /response lost/)
+  const fresh = structuredClone(f.pending())!
+  assert.notEqual(fresh.machinePrivateKey, old.machinePrivateKey)
+  assert.notEqual(fresh.request.requestId, old.request.requestId)
+  assert.equal(fresh.response, undefined)
+  assert.equal((await f.client.startPairingCode(input)).status, 'waiting')
+  assert.equal(f.pending()?.machinePrivateKey, fresh.machinePrivateKey)
+  assert.equal(f.pending()?.request.requestId, fresh.request.requestId)
+})
+
+test('retry resumes waiting or claimed pairing before considering another destination or key', async () => {
+  const f = fixture()
+  await f.client.startPairingCode(input)
+  const old = structuredClone(f.pending())!
+  const changed = { ...input, apiBaseUrl: 'https://api.deeptest.live', workspaceFolders: [], replace: true }
+  assert.equal((await f.client.startPairingCode(changed)).status, 'waiting')
+  assert.deepEqual(f.pending(), old)
+  f.claim()
+  const paired = await f.client.startPairingCode(changed)
+  assert.equal(paired.status, 'paired')
+  assert.equal(paired.apiBaseUrl, input.apiBaseUrl)
+  assert.equal(f.state()?.machinePrivateKey, old.machinePrivateKey)
+  assert.equal(f.events.filter(event => event === 'start').length, 1)
+  assert.equal(f.events.includes('cancel'), false)
+})
+
+test('retry of an expired replacement preserves the acknowledged retirement and starts without another replacement', async () => {
+  const f = fixture()
+  await f.client.startPairingCode(input)
+  f.claim()
+  await f.client.pairingCodeStatus(input.stateDir)
+  await f.client.startPairingCode({ ...input, replace: true })
+  assert.equal(f.pending()?.request.replacesExecutorId, executorId)
+  assert.equal(f.state(), null)
+  f.expire()
+  assert.equal((await f.client.startPairingCode({ ...input, replace: true })).status, 'waiting')
+  assert.equal(f.pending()?.request.replacesExecutorId, undefined)
+  assert.equal(f.events.filter(event => event === 'clear-old').length, 1)
+  assert.equal(f.events.includes('cancel'), false)
 })
 
 test('replacement recovers a persisted mint before old state cleanup and a lost poll answer', async () => {

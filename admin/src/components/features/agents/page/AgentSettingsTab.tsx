@@ -1,6 +1,7 @@
+import { useOpenRoute } from '../../../../navigation/useOpenRoute'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link } from 'react-router-dom'
 import { useDeleteAgent } from '../../../../facades/agents/mutations'
 import { useIsOrganizationAdmin } from '../../../../facades/auth/hooks'
 import { formErrorMessage } from '../../../../facades/forms/form-errors'
@@ -18,6 +19,7 @@ import {
   AgentNameRoleFields,
   AgentTodosSetting,
 } from './AgentConfigFields'
+import { AgentSaveLine } from './AgentSaveLine'
 import { BuiltInAgentNote } from './BuiltInAgentNote'
 import type { AgentConfigForm } from './useAgentConfigForm'
 
@@ -50,7 +52,7 @@ const ModelDoorways = () => {
 
 const DeleteAgent = ({ agent }: { agent: AgentRecord }) => {
   const { t } = useTranslation('agentPage')
-  const navigate = useNavigate()
+  const navigate = useOpenRoute()
   const deleteAgent = useDeleteAgent()
   const [open, setOpen] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -99,8 +101,8 @@ const DeleteAgent = ({ agent }: { agent: AgentRecord }) => {
 /**
  * Settings: how the agent is set up, in the groups New agent's Advanced uses —
  * who it is, what runs it, who may use it — then who owns it and deleting it.
- * The form fields save with Instructions through the page's one Save; a switch
- * saves as it is pressed.
+ * Everything saves as it changes: a choice when it is made, a name when it is
+ * left, a switch when it is pressed.
  *
  * Whoever may change the agent chooses a level, with the exact model, effort
  * folded under More options; a built-in agent, or one a person may
@@ -116,6 +118,7 @@ export const AgentSettingsTab = ({ agent, builtIn, canEdit, form }: AgentSetting
   return (
     <PageBody>
       <div className="agent-form-terse settings-content-stack">
+        <AgentSaveLine form={form} />
         {builtIn ? <BuiltInAgentNote /> : null}
         <SettingsGroup title={setupT('advancedForm.identity')}>
           <div className="settings-group-inset">
@@ -149,7 +152,8 @@ export const AgentSettingsTab = ({ agent, builtIn, canEdit, form }: AgentSetting
                 </Disclosure>
               </>
             )}
-            <ModelDoorways />
+            {form.state.provider === 'executor/chatgpt' || form.state.provider === 'local/ollama'
+              ? null : <ModelDoorways />}
           </div>
         </SettingsGroup>
 

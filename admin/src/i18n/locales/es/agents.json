@@ -1,5 +1,10 @@
 {
   "availability": {
+    "chatgpt": {
+      "online": "ChatGPT listo",
+      "offline": "Ordenador de ChatGPT sin conexión",
+      "unknown": "Disponibilidad de ChatGPT desconocida"
+    },
     "online": "Modelo local en línea",
     "offline": "Modelo local sin conexión",
     "unknown": "Disponibilidad del modelo local desconocida",
@@ -58,7 +63,7 @@
       "ariaLabel": "Grupos de agentes",
       "built-in": {
         "label": "Integrados",
-        "description": "Proporcionados por Nessie. Son iguales en todos los equipos y solo cambian cuando se actualiza Nessie, así que nadie los edita aquí; abre uno para ver qué hace y hablar con él.",
+        "description": "Agentes proporcionados por Nessie, disponibles en todos los equipos.",
         "empty": "No hay agentes integrados disponibles en este equipo."
       },
       "mine": {
@@ -192,7 +197,8 @@
     "tools": "Herramientas",
     "messages": "Mensajes",
     "documents": "Documentos",
-    "email": "Correo"
+    "email": "Correo",
+    "schedule": "Disparadores"
   },
   "activity": {
     "conversations": "Conversaciones",
@@ -359,7 +365,7 @@
     "linkSubscription": "Vincular una suscripción personal…",
     "modelSources": {
       "computers": "Tus computadoras",
-      "subscriptions": "Tus suscripciones",
+      "subscriptions": "Tus planes de IA",
       "ledger": "Modelos de Ledger",
       "profiles": "Perfiles por propósito"
     },
@@ -454,7 +460,6 @@
     "cancel": "Cancelar",
     "saving": "Guardando…",
     "creating": "Creando…",
-    "saveChanges": "Guardar cambios",
     "createAgent": "Crear agente",
     "editTitle": "Editar agente",
     "createTitle": "Diseñador de agentes",
@@ -463,49 +468,30 @@
         "nameAndModel": "Añade un nombre y elige un modelo para crear este agente.",
         "name": "Añade un nombre para crear este agente.",
         "model": "Elige un modelo para crear este agente."
-      },
-      "save": {
-        "nameAndModel": "Añade un nombre y elige un modelo para guardar los cambios.",
-        "name": "Añade un nombre para guardar los cambios.",
-        "model": "Elige un modelo para guardar los cambios."
       }
     },
     "localOllamaPrefix": "Para ejecutar este agente en local, conecta Ollama en tu ordenador en"
   },
   "email": {
     "loading": "Cargando correo…",
-    "unavailable": "El correo alojado no está disponible en este despliegue.",
-    "missingPrefix": "Falta:",
-    "createIntro": "Asigna al agente su propia dirección de correo. Así podrán escribirle directamente y podrá responder, con tu aprobación de forma predeterminada.",
-    "ownerCanCreate": "Un propietario o administrador de la organización puede asignar una dirección a este agente.",
-    "claimFailed": "No se pudo reservar esa dirección.",
-    "addressPlaceholder": "soporte",
-    "claiming": "Reservando…",
-    "claimAddress": "Reservar dirección",
-    "availableSuggestions": "Disponibles: {{suggestions}}",
-    "openMailbox": "Abrir buzón",
+    "unavailable": "El correo aún no está disponible aquí.",
+    "openMailbox": "Abrir bandeja de entrada",
     "sending": "Envío",
-    "policy": {
-      "approval": {
-        "label": "Aprobar cada envío",
-        "detail": "Todos los mensajes esperan tu aprobación antes de enviarse. Recomendado."
-      },
-      "auto_reply": {
-        "label": "Enviar respuestas automáticamente",
-        "detail": "Las respuestas de una conversación existente se envían de inmediato. Una conversación nueva sigue esperando tu aprobación."
-      },
-      "auto": {
-        "label": "Enviar todo automáticamente",
-        "detail": "Todos los mensajes se envían de inmediato, incluso a personas que nunca han escrito a esta dirección."
-      }
-    },
-    "sendPolicyHelpPrefix": "Para enviar, también hay que conceder al agente la herramienta",
-    "sendPolicyHelpSuffix": "en la página Herramientas. Los mensajes basados en contenido al que el agente sí puede acceder, pero su destinatario no, siempre esperan tu aprobación, sea cual sea este ajuste.",
-    "deleteMailbox": "Eliminar buzón",
-    "deleteBody": "{{address}} dejará de recibir correo y se retirará permanentemente. Nadie podrá volver a reservarla y heredar los contactos del agente. El historial de conversaciones se conservará en modo de solo lectura.",
-    "deleteTitle": "¿Eliminar este buzón?",
-    "sendPolicyHelp": "Este agente también debe tener habilitada la herramienta {{tool}} en la página Herramientas. Sea cual sea la política, los mensajes que incluyan información a la que el agente pueda acceder pero su destinatario no siempre esperan tu aprobación.",
-    "deleteBodyRetired": "{{address}} dejará de recibir correo y la dirección se retirará de forma permanente: nunca podrá volver a reclamarse, para que nadie herede los contactos de este agente. El historial de conversaciones se conserva en modo de solo lectura."
+    "canSend": "Puede escribir correos para que tú los envíes",
+    "canSendHelp": "Tú pulsas Enviar en cada uno.",
+    "disabledHelp": "El correo está desactivado. Se detienen la recepción y el envío; se conservan la dirección y el historial.",
+    "readOnly": "Puedes leer este buzón. Su responsable puede cambiar los permisos de correo.",
+    "loadFailed": "No se pudo cargar la configuración de correo.",
+    "updateFailed": "No se pudo actualizar la configuración de correo.",
+    "suspended": "El correo está suspendido temporalmente. Contacta con tu administrador.",
+    "address": "Dirección de correo electrónico",
+    "addressName": "Nombre antes de la @",
+    "labelState": {
+      "available": "Disponible",
+      "taken": "Ocupada",
+      "invalid": "Usa letras, números, puntos o guiones.",
+      "failed": "No se pudo comprobar esta dirección. Inténtalo de nuevo."
+    }
   },
   "settings": {
     "userAgentsTitle": "Agentes"
@@ -597,7 +583,10 @@
       "saveAsTemplate": "Guardar como plantilla",
       "todoTitle": "Título de la tarea",
       "saveTemplate": "Crear plantilla",
-      "createTodo": "Crear tarea"
+      "createTodo": "Crear tarea",
+      "close": "Cerrar",
+      "held": "Aún no se ha guardado: la plantilla necesita un nombre, y cada paso un título e instrucciones.",
+      "saveFailed": "No se pudo guardar la plantilla."
     },
     "status": {
       "open": "Abierta",
@@ -660,14 +649,9 @@
     "createSchedule": "Crear programación"
   },
   "mailbox": {
-    "title": "{{name}} — buzón",
-    "policy": {
-      "approval": "las respuestas requieren aprobación",
-      "autoReply": "las respuestas se envían automáticamente",
-      "auto": "los mensajes se envían automáticamente"
-    },
+    "title": "Bandeja de entrada de {{name}}",
     "noAddress": "Todavía no hay dirección",
-    "noAddressHelp": "Este agente no tiene dirección de correo. Un propietario o administrador de la organización puede asignarle una desde la sección Correo del agente.",
+    "noAddressHelp": "Este agente no tiene dirección de correo. Se puede activar el correo en Acceso.",
     "filter": "Filtrar conversaciones",
     "all": "Todas",
     "inbox": "Recibidos",
@@ -677,7 +661,21 @@
     "loadingConversations": "Cargando conversaciones…",
     "selectConversation": "Selecciona una conversación para leerla.",
     "conversationFailed": "No se pudo cargar esta conversación.",
-    "loadingMessages": "Cargando mensajes…"
+    "loadingMessages": "Cargando mensajes…",
+    "spam": "Spam",
+    "spamRetention": "El correo en Spam se elimina permanentemente siete días después de moverlo aquí. Restaurar en la bandeja de entrada: el correo futuro de este remitente no irá a Spam.",
+    "spamExpires": "Se elimina permanentemente el {{date}}",
+    "restore": "Restaurar en la bandeja de entrada",
+    "markSpam": "Marcar como Spam",
+    "restored": "Restaurado en la bandeja de entrada. El correo futuro de este remitente no irá a Spam.",
+    "markedSpam": "Movido a Spam.",
+    "actionFailed": "No se pudo cambiar este mensaje.",
+    "search": "Buscar correo",
+    "searchButton": "Buscar",
+    "noResults": "No hay correos coincidentes.",
+    "searchFailed": "No se pudo buscar en este buzón.",
+    "searching": "Buscando correo…",
+    "openAccess": "Abrir Acceso"
   },
   "personalAssistant": {
     "title": "Asistente personal"
@@ -794,6 +792,10 @@
         "label": "Comentarios públicos",
         "description": "Leer y responder comentarios públicos en las páginas de Facebook y cuentas de Instagram a las que responde este agente."
       },
+      "newsletter": {
+        "label": "Boletín",
+        "description": "Preparar campañas de boletín y sus correos, y consultar lo que hicieron con ellos sus destinatarios."
+      },
       "calls": {
         "label": "Llamadas",
         "description": "Crear enlaces de reunión y llamar a un canal."
@@ -897,7 +899,6 @@
     "editTitle": "Corregir este recuerdo",
     "editGuidance": "Tu corrección se guarda como borrador. La versión en uso sigue en uso.",
     "editLabel": "Texto del recuerdo",
-    "save": "Guardar borrador",
     "cancel": "Cancelar",
     "saved": "Guardado como borrador.",
     "forgetTitle": "¿Olvidar este recuerdo?",
@@ -952,8 +953,9 @@
     },
     "savedPreferences": "Preferencias guardadas",
     "localAvailable": "Las preferencias que pides guardar a este agente siguen disponibles aunque la memoria aprendida esté desactivada o desconectada.",
-    "savePreference": "Guardar preferencia",
     "personalEditGuidance": "Actualiza lo que el agente debe recordar para ti. La versión anterior dejará de utilizarse.",
-    "corrected": "Tu preferencia guardada se ha actualizado."
+    "corrected": "Tu preferencia guardada se ha actualizado.",
+    "proposeCorrection": "Proponer corrección",
+    "updatePreference": "Actualizar preferencia"
   }
 }

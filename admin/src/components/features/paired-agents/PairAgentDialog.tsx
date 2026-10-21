@@ -3,14 +3,11 @@ import { useTranslation } from 'react-i18next'
 import {
   useDecideAgentAuthorization,
   usePendingAgentAuthorization,
-  type AgentAccessScope,
 } from '../../../facades/agent-access/hooks'
-import { useAuthSession } from '../../../providers/AuthSessionProvider'
-import { Checkbox } from '../../primitives/Checkbox'
 import { CodeInput } from '../../primitives/CodeInput'
 import { Dialog } from '../../shared/Dialog'
 import { FormActions, FormError, FormSuccess } from '../../shared/FormActions'
-import { SCOPE_ORDER, formatCredentialDate } from './paired-agent-presentation'
+import { PairingDecision, useGrantedScopes, usePairingTenantReady } from './PairingDecision'
 
 type PairAgentDialogProps = {
   /** From `?code=`, the agent's own `verification_uri_complete`. */
@@ -28,11 +25,10 @@ type PairAgentDialogProps = {
  * and the decision is the whole point of typing one.
  */
 export const PairAgentDialog = ({ initialCode, onClose, open }: PairAgentDialogProps) => {
-  const { i18n, t } = useTranslation('settings')
+  const { t } = useTranslation('settings')
   // Held compact (no dash): the input renders the grouping, and the server
   // normalises either shape.
   const [code, setCode] = useState('')
-  const [granted, setGranted] = useState<AgentAccessScope[]>([])
   const [decided, setDecided] = useState<'allowed' | 'refused' | null>(null)
   // A failed decision has to be visible: silently leaving a credential live is
   // the one outcome a person must never be left guessing at.
@@ -40,12 +36,12 @@ export const PairAgentDialog = ({ initialCode, onClose, open }: PairAgentDialogP
 
   const pending = usePendingAgentAuthorization(open ? code : '')
   const decide = useDecideAgentAuthorization()
-  const { me } = useAuthSession()
 
   const requested = useMemo(
     () => pending.data?.requestedScopes ?? [],
     [pending.data?.requestedScopes],
   )
+  const [granted, setGranted] = useGrantedScopes(requested)
 
   // The agent prints a `verification_uri_complete` carrying the code, so
   // arriving from it should land on the decision, not on a form to retype it.
@@ -55,21 +51,10 @@ export const PairAgentDialog = ({ initialCode, onClose, open }: PairAgentDialogP
     }
   }, [initialCode, open])
 
-  // Everything asked for starts ticked. Granting *less* is the deliberate act,
-  // and there is no longer a scope that inverts that: publishing left this
-  // screen entirely and became an approval per document.
-  useEffect(() => {
-    setGranted(requested)
-  }, [requested])
-
-  // The server refuses a pairing with no active project and team, and it used
-  // to do so only after the click. Saying it up front costs a person nothing;
-  // finding out by pressing Allow costs them the guess about what went wrong.
-  const tenantReady = Boolean(me?.context.projectId && me?.context.teamId)
+  const tenantReady = usePairingTenantReady()
 
   const close = () => {
     setCode('')
-    setGranted([])
     setDecided(null)
     setActionError(null)
     onClose()
@@ -129,36 +114,17 @@ export const PairAgentDialog = ({ initialCode, onClose, open }: PairAgentDialogP
         </FormError>
 
         {pending.data && !decided ? (
-          <div className="grid gap-3 rounded-lg border border-[var(--bd)] p-3">
-            <div className="text-sm font-medium text-[var(--tx)]">
-              <span className="font-semibold">{pending.data.clientName}</span>
-              {t('pairedAgents.wantsToWorkUntil', { date: formatCredentialDate(pending.data.credentialExpiresAt, i18n.language) })}
-            </div>
-
-            <p className="text-xs uppercase tracking-wide text-[color:var(--tx3)]">
-              {t('pairedAgents.ableTo')}
-            </p>
-            <div className="grid gap-2">
-              {SCOPE_ORDER.filter((scope) => requested.includes(scope)).map((scope) => (
-                <Checkbox
-                  checked={granted.includes(scope)}
-                  description={t(`pairedAgents.scopes.${scope}.detail`)}
-                  key={scope}
-                  label={t(`pairedAgents.scopes.${scope}.label`)}
-                  onChange={(checked) =>
-                    setGranted((current) =>
-                      checked ? [...current, scope] : current.filter((held) => held !== scope))}
-                />
-              ))}
-            </div>
-
-            {/* The old copy said "Untrusted — this name is whatever the agent
-                calls itself", which is exactly right and reads as jargon. The
-                fact survives; the word does not. */}
-            <p className="text-xs text-[color:var(--tx3)]">
-              {t('pairedAgents.verifyClient')}
-            </p>
-          </div>
+          <PairingDecision
+            clientName={pending.data.clientName}
+            credentialExpiresAt={pending.data.credentialExpiresAt}
+            granted={granted}
+            // The old copy said "Untrusted — this name is whatever the agent
+            // calls itself", which is exactly right and reads as jargon. The
+            // fact survives; the word does not.
+            note={t('pairedAgents.verifyClient')}
+            onGrantedChange={setGranted}
+            requested={requested}
+          />
         ) : null}
 
         <FormActions>

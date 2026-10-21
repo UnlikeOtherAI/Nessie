@@ -14,6 +14,7 @@ import { ToastProvider } from '../../src/providers/ToastProvider'
 import { savedTemplate, TEMPLATE_IDS } from './fixture-data'
 import { client, installSession } from './fixture-server'
 import '../../src/styles.css'
+import { installCanvasBridge } from '../site-agent-canvases/bridge'
 
 /**
  * The workflow designer in the real page over a stubbed API
@@ -32,6 +33,7 @@ const params = new URLSearchParams(location.search)
 const scenario = params.get('scenario') ?? 'empty'
 
 installSession()
+installCanvasBridge()
 
 const framed = (body: ReactNode) => (
   <LocalBackProvider>

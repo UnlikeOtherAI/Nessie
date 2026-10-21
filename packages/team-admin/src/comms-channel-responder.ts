@@ -100,7 +100,7 @@ export type AgentClientChannel = {
   endpointId: string
   organizationId: string
   teamId: string
-  provider: 'facebook' | 'instagram' | 'sms' | 'email'
+  provider: 'facebook' | 'instagram' | 'sms' | 'email' | 'web'
   label: string
   status: 'active' | 'read_only'
   mode: CommsAgentMode
@@ -111,11 +111,11 @@ export type AgentClientChannel = {
 
 const connectedChannel = (organizationId: string) => ({
   organizationId,
-  provider: { in: ['facebook' as const, 'instagram' as const, 'sms' as const, 'email' as const] },
+  provider: { in: ['facebook' as const, 'instagram' as const, 'sms' as const, 'email' as const, 'web' as const] },
   status: { not: 'disconnected' as const },
 })
 
-/** The agent's connected Clients channels: a Facebook or Instagram endpoint not disconnected. */
+/** The agent's connected Clients channels: every endpoint it was added to that is not disconnected. */
 export const listAgentClientChannels = async (
   client: Reader,
   input: { organizationId: string; agentId: string },
@@ -134,7 +134,8 @@ export const listAgentClientChannels = async (
     },
   })
   return rows.flatMap(({ endpoint, mode, grantedByUserId }) => {
-    if ((endpoint.provider !== 'facebook' && endpoint.provider !== 'instagram' && endpoint.provider !== 'sms' && endpoint.provider !== 'email')
+    if ((endpoint.provider !== 'facebook' && endpoint.provider !== 'instagram' && endpoint.provider !== 'sms'
+      && endpoint.provider !== 'email' && endpoint.provider !== 'web')
       || endpoint.status === 'disconnected') return []
     return [{
       endpointId: endpoint.id,

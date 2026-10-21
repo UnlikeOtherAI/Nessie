@@ -1,9 +1,9 @@
+import { useOpenRoute } from '../../../navigation/useOpenRoute'
 import { useRef, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
-
 import { useTranslation } from 'react-i18next'
 import { useAuthSession } from '../../../providers/AuthSessionProvider'
-import { downloadAuthedPath, useAuthedObjectUrlFromPath } from '../../../lib/uploads'
+import { downloadAuthedPath } from '../../../lib/uploads'
+import { useAuthedObjectUrlFromPath } from '../../../hooks/useAuthedFile'
 import { versionDownloadPath } from '../../../facades/knowledge/file-hooks'
 import type { KnowledgePageRecord } from '../../../facades/knowledge/hooks'
 import { EmptyState } from '../../shared/EmptyState'
@@ -39,8 +39,9 @@ type FileNodeViewerProps = {
    * still download the bytes they uploaded.
    */
   onOpenAsSpreadsheet?: () => void
-  onSaveMarkdown?: (markdown: string, baseVersionId: string) => Promise<void>
   onSaveHtml?: (html: string, baseVersionId: string) => Promise<void>
+  /** One autosave of the Markdown editor; `version` seals the sitting. Resolves to the version written. */
+  onSaveMarkdown?: (markdown: string, baseVersionId: string, version: boolean) => Promise<{ id: string }>
   onUploadVersion: () => void
 }
 
@@ -56,7 +57,7 @@ export const FileNodeViewer = ({
 }: FileNodeViewerProps) => {
   const { t } = useTranslation('knowledgeContent')
   const { pages } = useKnowledge()
-  const navigate = useNavigate()
+  const navigate = useOpenRoute()
   const { token } = useAuthSession()
   const version = page.latestVersion
   const titlePreviewKind = previewKindForFilename(page.title)
@@ -215,7 +216,7 @@ export const FileNodeViewer = ({
               src={previewUrl}
             />
           ) : previewKind === 'pdf' && previewUrl ? (
-            <div className="h-[70vh] w-full overflow-hidden rounded-lg border border-[color:var(--sep)] bg-[var(--surface-inverse)]">
+            <div className="h-[70vh] w-full">
               <PdfPreview title={page.title} url={previewUrl} />
             </div>
           ) : previewKind === 'video' && previewUrl ? (
@@ -321,13 +322,13 @@ export const FileNodeViewer = ({
       {markdownEditorOpen && markdownEditorBaseVersionId && onSaveMarkdown ? (
         <MarkdownFileEditorDialog
           baseVersionId={markdownEditorBaseVersionId}
-          downloadPath={versionDownloadPath(page.id, markdownEditorBaseVersionId)}
           filename={page.title}
           onClose={() => {
             setMarkdownEditorOpen(false)
             setMarkdownEditorBaseVersionId(null)
           }}
           onSave={onSaveMarkdown}
+          pageId={page.id}
           token={token}
         />
       ) : null}

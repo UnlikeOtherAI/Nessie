@@ -6,11 +6,13 @@ import type { PrismaClient } from '@prisma/client'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 
 import { registerAgentRoutes } from '../src/routes/agents.js'
+import { matchesVisibilityWhere } from './visibility-scope.fixture.js'
 
 const organizationId = '00000000-0000-4000-8000-000000000001'
 const otherOrganizationId = '00000000-0000-4000-8000-000000000099'
 const projectId = '00000000-0000-4000-8000-000000000002'
 const teamId = '00000000-0000-4000-8000-000000000003'
+const channelId = '00000000-0000-4000-8000-000000000004'
 const userId = '00000000-0000-4000-8000-00000000000a'
 const agentId = '00000000-0000-4000-8000-000000000020'
 const imageAttachmentId = '00000000-0000-4000-8000-0000000000f1'
@@ -32,10 +34,12 @@ const actorContext: AuthorizedActionContext = {
   actionContext: { requestId: 'req-agent-avatar' },
 }
 
-const makeAgent = (avatarAttachmentId: string | null) => ({
+const makeAgent = (avatarAttachmentId: string | null, installationOwned = false) => ({
   agentKind: 'shared' as const,
   avatarAttachmentId,
-  bindings: [],
+  bindings: [{ channelId, channel: { id: channelId, organizationId, projectId, teamId,
+    project: { id: projectId, organizationId, teamId, teams: [] }, visibility: 'public',
+    systemChannelType: null, deletedAt: null, members: [] } }],
   createdAt: new Date('2026-01-01T00:00:00.000Z'),
   delegationMode: 'none' as const,
   deletedAt: null,
@@ -44,8 +48,9 @@ const makeAgent = (avatarAttachmentId: string | null) => ({
   model: null,
   name: 'QA Agent',
   organizationId,
-  // Team-owned: no steward, so any member entitled to the agent may edit it.
-  ownerUserId: null,
+  // The ordinary fixture is team-owned; the installation fixture also has the acting human as its steward.
+  ownerUserId: installationOwned ? userId : null,
+  ownerMembership: installationOwned ? { deactivatedAt: null } : null,
   parentAgentId: null,
   provider: null,
   role: 'assistant',
@@ -54,6 +59,7 @@ const makeAgent = (avatarAttachmentId: string | null) => ({
   surfacePolicy: 'shared' as const,
   systemManaged: false,
   systemPrompt: null,
+  siteAgentInstallation: installationOwned ? { id: 'installation-1' } : null,
   teamId,
   todosEnabled: false,
   updatedAt: new Date('2026-01-01T00:00:00.000Z'),
@@ -61,24 +67,18 @@ const makeAgent = (avatarAttachmentId: string | null) => ({
   visibility: 'team' as const,
 })
 
-type AvatarWhere = { AND?: AvatarWhere[]; OR?: AvatarWhere[]; [key: string]: unknown }
+type AvatarWhere = Record<string, unknown>
 
-const matchesAgent = (where: AvatarWhere, row: ReturnType<typeof makeAgent>): boolean =>
-  Object.entries(where).every(([key, value]) => {
-    if (key === 'AND') return (value as AvatarWhere[]).every((part) => matchesAgent(part, row))
-    if (key === 'OR') return (value as AvatarWhere[]).some((part) => matchesAgent(part, row))
-    return row[key as keyof typeof row] === value
-  })
-
-const makeApp = (attachments: AttachmentRow[], selectedTeamId = teamId) => {
+const makeApp = (attachments: AttachmentRow[], selectedTeamId = teamId, installationOwned = false) => {
   let savedAvatarAttachmentId: string | null = null
+  const currentAgent = () => makeAgent(savedAvatarAttachmentId, installationOwned)
   const prisma = {
     dashboardDataset: { findMany: async () => [] },
     dashboardSourceMaterial: { findMany: async () => [] },
     agent: {
       findUnique: async ({ where, select }: { where: AvatarWhere; select?: Record<string, true> }) => {
-        const row = makeAgent(savedAvatarAttachmentId)
-        if (!matchesAgent(where, row)) return null
+        const row = currentAgent()
+        if (!matchesVisibilityWhere(row, where)) return null
         // A `select` is honoured field by field. The avatar service reads the
         // whole edit-authority shape (organization, steward, visibility), not
         // just `systemManaged`, and a fake that answered the old narrow select
@@ -89,18 +89,13 @@ const makeApp = (attachments: AttachmentRow[], selectedTeamId = teamId) => {
         )
       },
       update: async ({ data, where }: { data: { avatarAttachmentId: string | null }; where: AvatarWhere }) => {
-        assert.ok(matchesAgent(where, makeAgent(savedAvatarAttachmentId)), 'the fake honours the mutation predicate')
+        assert.ok(matchesVisibilityWhere(currentAgent(), where), 'the fake honours the mutation predicate')
         savedAvatarAttachmentId = data.avatarAttachmentId
-        return makeAgent(savedAvatarAttachmentId)
+        return currentAgent()
       },
       // Two callers: the attachment-reference check (keyed by attachment), and
       // the entitlement probe `canEditAgent` composes for a team-owned agent.
-      count: async ({ where }: { where: { avatarAttachmentId?: string; id?: string } }) => {
-        if (where.avatarAttachmentId !== undefined) {
-          return savedAvatarAttachmentId === where.avatarAttachmentId ? 1 : 0
-        }
-        return where.id === agentId ? 1 : 0
-      },
+      count: async ({ where }: { where: AvatarWhere }) => matchesVisibilityWhere(currentAgent(), where) ? 1 : 0,
     },
     attachment: {
       findUnique: async ({ where }: { where: { id: string } }) =>
@@ -220,4 +215,31 @@ test('the avatar service finds no agent when the selected team differs', async (
   } finally {
     await app.close()
   }
+})
+
+test('the avatar service refuses a guessed installation-agent id even for its live owner', async () => {
+  const { app, getSavedAvatar } = makeApp([
+    { id: imageAttachmentId, organizationId, messageId: null, uploaderId: userId, kind: 'image' },
+  ], teamId, true)
+  try {
+    const response = await app.inject({ method: 'PATCH', url: `/api/agents/${agentId}/avatar`,
+      payload: { avatarAttachmentId: imageAttachmentId } })
+    assert.equal(response.statusCode, 404, response.body)
+    assert.equal(response.json().error.code, 'AGENT_NOT_FOUND')
+    assert.equal(getSavedAvatar(), null)
+  } finally { await app.close() }
+})
+
+test('the avatar fake distinguishes absent and present nullable installation relations', () => {
+  const ordinary = makeAgent(null)
+  const installed = makeAgent(null, true)
+  const uninstalledWhere = { AND: [
+    { siteAgentInstallation: { is: null } }, { OR: [{ teamId }, { systemManaged: true }] },
+  ] }
+  assert.equal(matchesVisibilityWhere(ordinary, uninstalledWhere), true)
+  assert.equal(matchesVisibilityWhere(installed, uninstalledWhere), false)
+  assert.equal(matchesVisibilityWhere(ordinary, { siteAgentInstallation: { isNot: null } }), false)
+  assert.equal(matchesVisibilityWhere(installed, { siteAgentInstallation: { isNot: null } }), true)
+  assert.throws(() => matchesVisibilityWhere(installed, { siteAgentInstallation: { isNot: { id: 'installation-1' } } }),
+    /model non-null inverse relation/)
 })

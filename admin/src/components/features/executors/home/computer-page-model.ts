@@ -112,7 +112,8 @@ export type ComputerPageActions = {
   onEndUse: (leaseId: string) => void
   onLifecycle: (action: ComputerLifecycleAction) => void
   onOpenSession: (sessionId: string) => void
-  onRename: () => void
+  /** The new name everyone sees in Nessie, from pressing the name and typing; absent for a reader who cannot. */
+  onRename?: (name: string) => void
   onReviewDraft: (draftId: string) => void
   onSetAgent: (agentId: string, allowed: boolean) => void
   onShare: (change: ComputerSharingChange) => void

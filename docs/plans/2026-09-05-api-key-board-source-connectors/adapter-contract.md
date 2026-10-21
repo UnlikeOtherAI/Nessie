@@ -175,6 +175,11 @@ The notes are adapter-authored strings with a stable `code` — the same shape
 `TOOL_CATEGORIES` uses for `{ id, label, description }` — so a test can assert
 on the code and the UI shows the sentence without a per-provider copy table.
 
+Callback intake preserves raw JSON bytes, explicitly opts into public admission
+and retains global rate limits; provider verification remains in the worker.
+Request URL redaction and rollout limits follow
+[protocol boundary verification](../../testing/boundary-protocol-delivery.md).
+
 ### 3.5 Files
 
 `packages/board-sources/src/adapter.ts` grows the types above and stays under

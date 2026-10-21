@@ -56,7 +56,6 @@
     "setHereDescription": "Puedes cambiarlo aquí.",
     "setHereReadOnly": "Solo sus administradores pueden cambiarlo.",
     "name": "Nombre:",
-    "rename": "Cambiar nombre",
     "agents": "Agentes que pueden usarlo:",
     "agentsNone": "ninguno todavía",
     "chooseAgents": "Elegir agentes",
@@ -78,7 +77,8 @@
     "appsNone": "Ninguna aplicación todavía",
     "models": "IA que se ejecuta en este ordenador",
     "modelsNone": "Todavía no hay ningún modelo listo en él",
-    "manageModels": "Apagarlos o encenderlos"
+    "manageModels": "Apagarlos o encenderlos",
+    "renameHint": "Pulsa el nombre en la parte superior para cambiarlo."
   },
   "agents": {
     "title": "Agentes que pueden usarlo",
@@ -183,11 +183,7 @@
     }
   },
   "rename": {
-    "title": "Cambiar el nombre del ordenador",
-    "description": "El nombre que todos ven en Nessie. El ordenador conserva su propio nombre.",
-    "label": "Nombre",
-    "cancel": "Cancelar",
-    "save": "Guardar"
+    "label": "Cambiar el nombre del ordenador"
   },
   "errors": {
     "agent": "No se ha podido cambiar el acceso de este agente. Inténtalo de nuevo.",

@@ -10,7 +10,11 @@ import {
 } from '@nessie/runtime'
 
 import { runAgenticLoop } from './agentic-loop.js'
-import { SYSTEM_TOOL_FEEDBACK_INSTRUCTION, SYSTEM_TOOL_FEEDBACK_TOOL_ID } from '@nessie/schemas'
+import {
+  AGENT_IDENTIFIER_PRESENTATION_INSTRUCTION,
+  SYSTEM_TOOL_FEEDBACK_INSTRUCTION,
+  SYSTEM_TOOL_FEEDBACK_TOOL_ID,
+} from '@nessie/schemas'
 import { buildContextPlan } from './context-window.js'
 import { builtinCatalogOperations } from './tool-catalog-adapter.js'
 import type { DelegateExecuteContext, DelegateRunner } from './delegate.js'
@@ -32,6 +36,7 @@ const HISTORY_LOOKUP_SYSTEM_PROMPT = `You are a focused sub-agent. Another agent
 
 Rules:
 - ${SYSTEM_TOOL_FEEDBACK_INSTRUCTION}
+- ${AGENT_IDENTIFIER_PRESENTATION_INSTRUCTION}
 - Read with message_history. Pass the returned nextBefore as before to go further back, until you can answer or the history ends.
 - Use message_search only to check whether one specific phrase was said.
 - Answer only from what the messages say. Quote exact wording when the question is about what was said.

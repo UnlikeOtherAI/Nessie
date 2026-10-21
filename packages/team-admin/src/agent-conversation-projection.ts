@@ -1,0 +1,84 @@
+import { Prisma } from '@prisma/client'
+import {
+  parseAgentId, parseChannelId, parseThreadId, type AgentConversationSummary,
+} from '@nessie/schemas'
+
+/**
+ * What an *unnamed* conversation is called when it is read.
+ *
+ * A projection, never a stored value: `threads.title IS NULL` is the one
+ * marker of "nobody has named this yet", so a person who deliberately types
+ * "New conversation" owns that name and the first-message rule leaves it
+ * alone. Writing the sentinel would make the two indistinguishable, which is
+ * exactly the bug this constant used to carry.
+ */
+export const DEFAULT_CONVERSATION_TITLE = 'New conversation'
+
+/** The fields both the single read and the paginated list hydrate. */
+export const conversationThreadSelect = {
+  id: true,
+  agentId: true,
+  title: true,
+  startedByUserId: true,
+  createdAt: true,
+  channel: {
+    select: {
+      id: true,
+      label: true,
+      type: true,
+      systemChannelType: true,
+      team: { select: { project: { select: { channelRoot: true, name: true } } } },
+      agentBindings: {
+        orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
+        select: { agentId: true, principalUserId: true },
+      },
+    },
+  },
+} satisfies Prisma.ThreadSelect
+
+export type ConversationThreadRow = Prisma.ThreadGetPayload<{ select: typeof conversationThreadSelect }>
+
+/**
+ * The agent a General thread is listed under when nobody asked for one.
+ *
+ * A conversation names its agent; a General row borrows one from the room's
+ * bindings, oldest first so the answer is the same on every read. A presence
+ * binding placed by somebody else is not this viewer's. Inside an agent's own
+ * list the requested agent wins over this — see `buildConversationRecords`.
+ */
+export const resolveGeneralThreadAgentId = (
+  row: ConversationThreadRow,
+  userId: string,
+): string | null =>
+  row.channel.agentBindings.find(
+    (binding) => binding.principalUserId === null || binding.principalUserId === userId,
+  )?.agentId ?? null
+
+/** Product metadata shared by the menu summary and the full conversation record. */
+export const projectConversationSummary = (input: {
+  agentId: string
+  row: ConversationThreadRow
+  lastActivityAt: string | null
+  unreadCount: number
+}): AgentConversationSummary => {
+  const { row } = input
+  const isGeneral = row.agentId === null
+  const project = row.channel.team.project
+  return {
+    id: parseThreadId(row.id),
+    agentId: parseAgentId(input.agentId),
+    title: isGeneral ? row.channel.label : row.title?.trim() || DEFAULT_CONVERSATION_TITLE,
+    titleIsDefault: !isGeneral && !row.title?.trim(),
+    isGeneral,
+    channel: {
+      id: parseChannelId(row.channel.id),
+      label: row.channel.label,
+      type: row.channel.type,
+      systemChannelType: row.channel.systemChannelType ?? null,
+      projectName: row.channel.type === 'dm' || project.channelRoot ? null : project.name,
+    },
+    lastActivityAt: input.lastActivityAt,
+    unreadCount: input.unreadCount,
+    createdAt: row.createdAt.toISOString(),
+  }
+}

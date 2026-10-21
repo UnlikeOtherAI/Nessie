@@ -6,9 +6,6 @@
     "close": "Schließen",
     "done": "Fertig",
     "cancel": "Abbrechen",
-    "save": "Speichern",
-    "saving": "Wird gespeichert…",
-    "clear": "Leeren",
     "notAvailable": "Nicht verfügbar",
     "unknown": "Unbekannt",
     "agent": "Agent"
@@ -117,10 +114,9 @@
     "label": "Startseite",
     "help": "Die Seite, die ein mit diesem Konto geöffneter Browser anzeigt, bevor der Agent navigiert. Lass das Feld leer, um der ausgegrauten Adresse zu folgen: der übergeordneten Ebene oder Nessies Standard, falls niemand eine festgelegt hat.",
     "placeholderUrl": "https://example.com",
-    "cleared": "Startseite gelöscht.",
-    "saved": "Startseite gespeichert.",
     "invalidAddress": "Gib eine öffentliche http://- oder https://-Adresse ohne Benutzername oder Passwort ein.",
-    "saveFailed": "Speichern fehlgeschlagen."
+    "saveFailed": "Diese Adresse konnte nicht gespeichert werden.",
+    "clear": "Startseite entfernen"
   },
   "navigation": {
     "back": "Zurück",

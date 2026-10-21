@@ -1,8 +1,8 @@
 import {
-  fingerprintMcpToolDescriptor,
+  mcpRegistryDescriptorName,
+  mcpRegistryDescriptorFingerprint,
   isMcpRegistryRowExposed,
   loadMcpRunScopeContext,
-  mcpToolDescriptorAnnotationsFromMetadata,
 } from '@nessie/mcp-manage'
 import type { PrismaClient } from '@prisma/client'
 import type { AuthorizedActionContext, McpCatalogAuthMethod } from '@nessie/schemas'
@@ -62,25 +62,11 @@ export const isManagedDeepWaterRow = (row: RegistryRow): boolean =>
 export const isManagedDeepCrmRow = (row: RegistryRow): boolean =>
   Boolean(row.mcpInstance && isManagedDeepCrmCatalog(row.mcpInstance.catalogEntry))
 
-export const extractOriginalToolName = (row: RegistryRow): string | null => {
-  const tc = stringRecord(row.transportConfig)
-  if (typeof tc.toolName === 'string' && tc.toolName.length > 0) {
-    return tc.toolName
-  }
-  // Fallback: toolId is `mcp:${instanceId}:${toolName}` — take everything after the last `:`.
-  const idx = row.toolId.lastIndexOf(':')
-  if (idx >= 0 && idx < row.toolId.length - 1) {
-    return row.toolId.slice(idx + 1)
-  }
-  return null
-}
+// Fallback: toolId is `mcp:${instanceId}:${toolName}` — take everything after the last `:`.
+export const extractOriginalToolName = mcpRegistryDescriptorName
 
 export const descriptorFingerprint = (row: RegistryRow, originalToolName: string): string =>
-  fingerprintMcpToolDescriptor({
-    annotations: mcpToolDescriptorAnnotationsFromMetadata(row.metadata),
-    description: row.description, inputSchema: row.inputSchema,
-    name: originalToolName, outputSchema: row.outputSchema,
-  })
+  mcpRegistryDescriptorFingerprint(row, originalToolName)
 
 export const selectedCredentialScope = (instance: { scopeType: string; scopeId: string }) => ({
   expectedInstanceScope: { scopeType: instance.scopeType, scopeId: instance.scopeId },
