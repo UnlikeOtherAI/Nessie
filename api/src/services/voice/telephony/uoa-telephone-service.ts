@@ -1,8 +1,10 @@
+import { createTelephoneCallAdmission } from '@nessie/team-admin/telephone-call-admission'
 import { randomUUID } from 'node:crypto'
 import { z } from 'zod'
 import { safeFetch, type PinnedFetch, type ResolveHost } from '@nessie/runtime'
-import type { SmsDispatchBinding } from '@nessie/team-admin'
-import { signTelephoneServiceAssertion, signTelephoneSmsServiceAssertion } from '../../uoa-billing-actor.js'
+import { createTelephoneSmsAdmission, type SmsDispatchBinding } from '@nessie/team-admin'
+export type { TelephoneSmsAdmission } from '@nessie/team-admin'
+import { signTelephoneServiceAssertion } from '../../uoa-billing-actor.js'
 import { loadUoaTelephoneServiceSettings, invalidUoaBillingResponse,
   UoaBillingError } from '../../uoa-billing-client.js'
 import { readUoaBillingJson, uoaBillingRefusal } from '../../uoa-billing-errors.js'
@@ -15,26 +17,6 @@ const Lookup = Base.extend({ match: z.discriminatedUnion('state', [
   z.object({ state: z.literal('verified'), subject: z.string().min(1),
     verifiedAt: z.string().datetime() }).strict(),
 ]).nullable() }).strict()
-const Admission = z.union([
-  z.object({ status: z.literal('admitted'), authentication: z.literal('registered_caller_id'),
-    assurance: z.literal('registered_caller_id'), possession_verified_this_call: z.literal(false),
-    subject: z.string().min(1), tokenVersion: z.number().int().nonnegative(),
-    organisationId: z.string().uuid(), teamId: z.string().uuid(), callId: z.string().uuid(),
-    issuedAt: z.string().datetime(), expiresAt: z.string().datetime(),
-    ownerActive: z.literal(true).optional() }).strict(),
-  z.object({ status: z.enum(['pending', 'ambiguous', 'no_match', 'invalid', 'owner_inactive']),
-    authentication: z.literal('none'), ownerActive: z.literal(true).optional() }).strict(),
-])
-const SmsAdmission = z.union([
-  z.object({ status: z.literal('admitted'), authentication: z.literal('none'),
-    eligibility: z.literal('verified_team_number'), subject: z.string().min(1),
-    tokenVersion: z.number().int().nonnegative(), organisationId: z.string().uuid(),
-    teamId: z.string().uuid(), accountSid: z.string().regex(/^AC[a-fA-F0-9]{32}$/),
-    messageSid: z.string().regex(/^SM[a-fA-F0-9]{32}$/), issuedAt: z.string().datetime(),
-    expiresAt: z.string().datetime(), ownerActive: z.literal(true).optional() }).strict(),
-  z.object({ status: z.enum(['pending', 'ambiguous', 'no_match', 'invalid', 'owner_inactive']),
-    authentication: z.literal('none'), ownerActive: z.literal(true).optional() }).strict(),
-])
 const Challenge = z.object({ status: z.literal('challenge'), challengeId: z.string().uuid(),
   expiresAt: z.string().datetime(), delivery: z.object({ number: E164,
     code: z.string().regex(/^[0-9]{6}$/) }).strict() }).strict()
@@ -51,8 +33,7 @@ const Reservation = z.object({ dispatch_id: z.string().uuid(), reservation_id: z
   consumed_credits: z.null(), message_sid: z.null() }).strict()
 
 export type TelephoneLookup = z.infer<typeof Lookup>
-export type TelephoneAdmission = z.infer<typeof Admission>
-export type TelephoneSmsAdmission = z.infer<typeof SmsAdmission>
+export type { TelephoneAdmission } from '@nessie/team-admin/telephone-call-admission'
 export type TelephoneProof = z.infer<typeof Proof>
 export type TelephoneChallenge = z.infer<typeof Challenge>
 
@@ -115,67 +96,8 @@ export const uoaTelephoneService = (deps: TelephoneServiceDeps = {}) => {
       if (!parsed.success) return invalidUoaBillingResponse('an invalid telephone lookup')
       return parsed.data
     },
-    callAdmission: async (input: { organizationId: string; teamId: string; callId: string;
-      number: string; ownerSubject?: string | null }): Promise<TelephoneAdmission> => {
-      const parsed = Admission.safeParse(await post({ ...input,
-        path: '/apps/v1/nessie/phone-profile/call-admission' }))
-      if (!parsed.success) return invalidUoaBillingResponse('an invalid registered caller admission')
-      if (parsed.data.status === 'admitted' && (parsed.data.organisationId !== input.organizationId
-        || parsed.data.teamId !== input.teamId || parsed.data.callId !== input.callId
-        || (input.ownerSubject && parsed.data.ownerActive !== true)
-        || Date.parse(parsed.data.issuedAt) > Date.now() + 30_000
-        || Date.parse(parsed.data.expiresAt) <= Date.now()
-        || Date.parse(parsed.data.expiresAt) > Date.now() + 5 * 60_000 + 30_000)) {
-        return invalidUoaBillingResponse('a mismatched registered caller admission')
-      }
-      return parsed.data
-    },
-    smsAdmission: async (input: { organizationId: string; teamId: string;
-      accountSid: string; messageSid: string; number: string;
-      ownerSubject?: string | null }): Promise<TelephoneSmsAdmission> => {
-      const number = E164.parse(input.number)
-      const accountSid = z.string().regex(/^AC[a-fA-F0-9]{32}$/).parse(input.accountSid)
-      const messageSid = z.string().regex(/^SM[a-fA-F0-9]{32}$/).parse(input.messageSid)
-      const organizationId = z.string().uuid().parse(input.organizationId)
-      const teamId = z.string().uuid().parse(input.teamId)
-      const path = '/apps/v1/nessie/phone-profile/sms-admission'
-      const url = new URL(path, `${settings.baseUrl}/`)
-      if (url.origin !== settings.baseUrl || url.pathname !== path || url.search || url.hash) {
-        throw new UoaBillingError('UOA_BILLING_ACTION_INVALID', 'Invalid telephone SMS path.', 502)
-      }
-      const assertion = signTelephoneSmsServiceAssertion(settings, {
-        audience: url.toString(), organizationId, teamId, accountSid, messageSid, number,
-        ownerSubject: input.ownerSubject, nowSeconds: deps.now?.() ?? Math.floor(Date.now() / 1000),
-        jti: deps.randomId?.() ?? randomUUID(),
-      })
-      let response: Response
-      try {
-        response = await safeFetch(url, { method: 'POST',
-          headers: { Accept: 'application/json', 'Cache-Control': 'no-store',
-            'Content-Type': 'application/json', 'X-UOA-App-Key': settings.appKey,
-            'X-UOA-Service-Assertion': assertion },
-          body: JSON.stringify({ number }), signal: AbortSignal.timeout(10_000),
-        }, { fetchImpl: deps.fetchImpl, maxRedirects: 0, resolveHost: deps.resolveHost })
-      } catch {
-        throw new UoaBillingError('UOA_BILLING_UPSTREAM_REJECTED',
-          'Telephone SMS admission is temporarily unavailable.', 503)
-      }
-      if (!response.ok) throw await uoaBillingRefusal(response, path)
-      const parsed = SmsAdmission.safeParse(await readUoaBillingJson(response))
-      if (!parsed.success) return invalidUoaBillingResponse('an invalid SMS admission')
-      const result = parsed.data
-      if (result.status === 'admitted' && (result.organisationId !== organizationId
-        || result.teamId !== teamId
-        || result.accountSid.toLowerCase() !== accountSid.toLowerCase()
-        || result.messageSid.toLowerCase() !== messageSid.toLowerCase()
-        || (input.ownerSubject && result.ownerActive !== true)
-        || Date.parse(result.issuedAt) > Date.now() + 30_000
-        || Date.parse(result.expiresAt) <= Date.now()
-        || Date.parse(result.expiresAt) > Date.now() + 60_000)) {
-        return invalidUoaBillingResponse('a mismatched SMS admission')
-      }
-      return result
-    },
+    callAdmission: createTelephoneCallAdmission(settings, deps),
+    smsAdmission: createTelephoneSmsAdmission(settings, deps),
     startProof: async (input: { organizationId: string; teamId: string; callId: string;
       number: string }): Promise<TelephoneChallenge | z.infer<typeof NoProof>> => {
       const value = await post({ ...input, path: '/apps/v1/nessie/phone-profile/call-proof/start' })

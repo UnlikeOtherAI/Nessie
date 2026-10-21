@@ -7,7 +7,7 @@ import { smsReadServiceMembership } from './sms-provider-messaging.js'
 
 /** Operator-observed provider entitlement, separate from the team's narrower destination choices.
  * Twilio geo permissions have no supported write/read API in this integration. Each call rechecks
- * the evidence's lifetime and the live regional service/number binding; never infer entitlement
+ * the observed account/route and live regional service/number binding; never infer entitlement
  * from pricing, a successful inbound message or the customer's own permission setting.
  */
 export const configuredSmsDestinationReadiness = (input: {
@@ -22,12 +22,12 @@ export const configuredSmsDestinationReadiness = (input: {
     return async () => false
   }
   const evidence = parsed.data, config = input.provider.config
-  const observed = Date.parse(evidence.observedAt), expires = Date.parse(evidence.expiresAt)
+  const observed = Date.parse(evidence.observedAt)
   return async ({ numberId, country, serviceSid }) => {
     if (!smsRegionSupportsCountry(input.provider, country)) return false
     const now = (input.now?.() ?? new Date()).getTime()
     if (evidence.accountSid !== config.accountSid || evidence.region !== (config.region ?? 'us1')
-      || observed > now || expires <= now || expires <= observed) return false
+      || observed > now) return false
     const number = await input.prisma.smsNumber.findUnique({ where: { id: numberId }, select: {
       accountSid: true, providerSid: true, serviceSid: true, number: true, country: true,
     } })

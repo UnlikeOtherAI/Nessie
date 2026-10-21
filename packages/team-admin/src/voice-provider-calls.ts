@@ -58,14 +58,42 @@ export const twilioReadVoiceCall = async (context: SmsProviderContext, sid: stri
 
 /** Termination and transfer are both POST updates to the already-owned call leg. */
 export const twilioControlVoiceCall = async (context: SmsProviderContext, input: {
-  sid: string; action: 'end' | 'transfer'; publicOrigin: string; transferUrl?: string
+  sid: string; action: 'end' | 'transfer'; publicOrigin: string; transferUrl?: string; maxDurationSeconds?: number
 }) => {
   const fields: Record<string, string> = input.action === 'end' ? { Status: 'completed' }
-    : { Url: signedCallbackUrl(input.transferUrl ?? '', input.publicOrigin), Method: 'POST' }
+    : { Url: signedCallbackUrl(input.transferUrl ?? '', input.publicOrigin), Method: 'POST',
+      TimeLimit: String(z.number().int().min(1).max(900).parse(input.maxDurationSeconds)) }
   const call = parseSmsMutation(Call, await smsProviderRequest(context, 'api-voice',
     callPath(context, input.sid), { method: 'POST', fields }))
   if (call.account_sid !== context.config.accountSid || call.sid !== input.sid) {
     throw new SmsProviderError('INVALID_RESPONSE', true)
   }
   return call
+}
+
+/** Install the provider's call duration bound before opening paid model audio.
+ * Twilio's Call update accepts TimeLimit for an active inbound or outbound leg.
+ */
+export const twilioLimitVoiceCall = async (context: SmsProviderContext, input: {
+  sid: string; from: string; to: string; maxDurationSeconds: number
+}) => {
+  const seconds = z.number().int().min(1).max(900).parse(input.maxDurationSeconds)
+  const call = parseSmsMutation(Call, await smsProviderRequest(context, 'api-voice',
+    callPath(context, input.sid), { method: 'POST', fields: { TimeLimit: String(seconds) } }))
+  if (call.account_sid !== context.config.accountSid || call.sid !== input.sid
+    || call.from !== input.from || call.to !== input.to || call.status !== 'in-progress') {
+    throw new SmsProviderError('INVALID_RESPONSE', true)
+  }
+  return call
+}
+
+/** Read-only reconciliation of the one admitted child; never follow provider pagination URLs. */
+export const twilioReadVoiceChildren = async (context: SmsProviderContext, parentSid: string) => {
+  const parent = CallSid.parse(parentSid)
+  const Child = Call.extend({ parent_call_sid: CallSid })
+  const result = z.object({ calls: z.array(Child).max(20), next_page_uri: z.string().nullable() }).parse(
+    await smsProviderRequest(context, 'api-voice', `${callPath(context)}?ParentCallSid=${parent}&PageSize=20`))
+  if (result.next_page_uri || result.calls.some(call => call.account_sid !== context.config.accountSid
+    || call.parent_call_sid !== parent)) throw new SmsProviderError('INVALID_RESPONSE')
+  return result.calls
 }

@@ -83,6 +83,14 @@ try {
       'Telephone settings fit the viewport')
     await section.screenshot({ path: join(artifacts, `telephone-verified-${width}.png`),
       animations: 'disabled' })
+    await control({ seedCall: true })
+    await page.reload()
+    await page.getByRole('heading', { name: 'My calls', exact: true }).waitFor()
+    await page.getByRole('button', { name: 'Call history', exact: true }).click()
+    await page.getByText('Hello, this is your assistant.', { exact: false }).waitFor()
+    await section.evaluate((element) => element.scrollIntoView({ block: 'start' }))
+    await page.screenshot({ path: join(artifacts, `telephone-profile-history-${width}.png`),
+      fullPage: true, animations: 'disabled' })
     const calls = (await control({})).telephoneCalls
     assert.equal(calls.filter((call) => call.path.endsWith('/start')).length, 1)
     assert.equal(calls.filter((call) => call.path.endsWith('/verify')).length, 2)

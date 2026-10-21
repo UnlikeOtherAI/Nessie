@@ -8,10 +8,6 @@ import type { CommsSmsRuntime } from './comms/sms-runtime.js'
 import { uoaTelephoneService } from '../services/voice/telephony/uoa-telephone-service.js'
 import type { SmsSenderAdmission } from '@nessie/team-admin'
 
-const unverifiedSms = '<?xml version="1.0" encoding="UTF-8"?>'
-  + '<Response><Message>Sorry, this phone number is not verified for this team.'
-  + ' Add and verify it in your Nessie profile, then text us again.</Message></Response>'
-
 /** Form parser is encapsulated to these webhook routes, never added to unrelated API inputs. */
 export const registerCommsSmsWebhookRoutes = (app: FastifyInstance, deps: RouteDeps, sms: CommsSmsRuntime | null,
   telephoneService: Pick<ReturnType<typeof uoaTelephoneService>, 'smsAdmission'> | null = null) => {
@@ -79,17 +75,10 @@ export const registerCommsSmsWebhookRoutes = (app: FastifyInstance, deps: RouteD
                   : 'team_member' as const,
               } : {}) }
           }
-          const receiptId = await captureSmsReceipt(deps.prisma, { kind: kind === 'inbound' ? 'inbound' : 'delivery',
+          await captureSmsReceipt(deps.prisma, { kind: kind === 'inbound' ? 'inbound' : 'delivery',
             fields, accountSid: sms.provider.config.accountSid, allocationId, sendKey,
             senderAdmission,
             readInboundCreation: (input) => smsReadInboundCreation(sms.provider, input) })
-          if (kind === 'inbound' && senderAdmission?.status !== 'admitted'
-            && !SmsInboundWebhook.parse(fields).OptOutType) {
-            const claimed = await deps.prisma.smsReceipt.updateMany({ where: {
-              id: receiptId, denialReplyClaimedAt: null,
-            }, data: { denialReplyClaimedAt: new Date() } })
-            if (claimed.count === 1) return reply.type('text/xml; charset=utf-8').send(unverifiedSms)
-          }
         } catch (error) {
           if (error instanceof z.ZodError) return sendApiError(reply, 400, 'CALLBACK_INVALID', 'Invalid callback')
           if (error instanceof SmsDomainError) return sendApiError(reply, error.status, error.code, error.message)

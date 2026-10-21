@@ -36,7 +36,8 @@ test('the selected call destination controls permission and binding in one revis
       assert.ok(path.endsWith('/DialingPermissions/BulkCountryUpdates'))
       assert.equal(init?.method, 'POST')
       assert.deepEqual(JSON.parse(new URLSearchParams(String(init?.body)).get('UpdateRequest')!),
-        [{ iso_code: 'GB', low_risk_numbers_enabled: true }])
+        [{ iso_code: 'GB', low_risk_numbers_enabled: 'true',
+          high_risk_special_numbers_enabled: 'false', high_risk_tollfraud_numbers_enabled: 'false' }])
       permissionWrites += 1
       dialingEnabled = true
       return new Response(JSON.stringify({ update_count: 1 }), { status: 201 })

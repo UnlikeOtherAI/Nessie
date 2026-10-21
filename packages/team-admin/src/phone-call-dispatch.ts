@@ -3,6 +3,7 @@ import type { PhoneCall, PrismaClient } from '@prisma/client'
 import { twilioCreateVoiceCall } from './voice-provider-calls.js'
 import { smsDestinationCountry } from './sms-provider-lookup.js'
 import type { SmsProviderContext } from './sms-provider-request.js'
+import { personalSmsOwnerHome } from './personal-sms-scope.js'
 import { domesticVoiceDialingReady } from './voice-dialing-permissions.js'
 
 export type PhoneCallDispatchResult = {
@@ -15,7 +16,7 @@ const readCall = (prisma: PrismaClient, callId: string) =>
 
 /** One durable claimant may issue Calls.create. Any unclear result remains non-retryable. */
 export const dispatchOutboundPhoneCall = async (input: {
-  prisma: PrismaClient; provider: SmsProviderContext; callId: string; publicOrigin: string
+  prisma: PrismaClient; provider: SmsProviderContext; callId: string; publicOrigin: string; maxDurationSeconds?: number
 }): Promise<PhoneCallDispatchResult> => {
   const { prisma, provider, callId } = input
   const origin = new URL(input.publicOrigin)
@@ -24,7 +25,8 @@ export const dispatchOutboundPhoneCall = async (input: {
   const beforeClaim = await prisma.phoneCall.findFirst({ where: {
     id: callId, direction: 'outbound', accountSid: provider.config.accountSid,
     billingState: 'reserved', dispatchState: 'pending', providerCallSid: null,
-  }, select: { toNumber: true, allocation: { select: { number: { select: {
+  }, select: { toNumber: true, agentId: true, bindingRevision: true, organizationId: true, teamId: true,
+    allocation: { select: { personalOwnerSub: true, voiceBinding: { select: { id: true } }, number: { select: {
     country: true, voiceAllowed: true,
   } } } } } })
   if (!beforeClaim) {
@@ -37,14 +39,24 @@ export const dispatchOutboundPhoneCall = async (input: {
   const destinationCountry = await smsDestinationCountry(provider, beforeClaim.toNumber)
   const dialingReady = destinationCountry === beforeClaim.allocation.number.country
     && await domesticVoiceDialingReady(provider, destinationCountry).catch(() => false)
-  if (!beforeClaim.allocation.number.voiceAllowed
+  if (!beforeClaim.agentId || !beforeClaim.allocation.number.voiceAllowed
     || !dialingReady) {
+    return { state: 'unavailable', call: await readCall(prisma, callId) }
+  }
+  const personal = beforeClaim.allocation.personalOwnerSub && !beforeClaim.allocation.voiceBinding
+    ? await personalSmsOwnerHome(prisma, { organizationId: beforeClaim.organizationId,
+      teamId: beforeClaim.teamId, ownerSubject: beforeClaim.allocation.personalOwnerSub }) : null
+  if (!beforeClaim.allocation.voiceBinding && personal?.agentId !== beforeClaim.agentId) {
     return { state: 'unavailable', call: await readCall(prisma, callId) }
   }
   const claimed = await prisma.phoneCall.updateMany({ where: {
     id: callId, direction: 'outbound', accountSid: provider.config.accountSid,
     billingState: 'reserved', dispatchState: 'pending', providerCallSid: null,
-    allocation: { number: { voiceAllowed: true, country: destinationCountry } },
+    allocation: { endedAt: null,
+      ...(personal ? { personalOwnerSub: beforeClaim.allocation.personalOwnerSub, voiceBinding: { is: null } }
+        : { voiceBinding: { is: { agentId: beforeClaim.agentId, revision: beforeClaim.bindingRevision,
+          outboundEnabled: true } } }),
+      number: { voiceAllowed: true, country: destinationCountry, status: { in: ['setup', 'active'] } } },
   }, data: { dispatchState: 'claimed' } })
   if (claimed.count !== 1) {
     const call = await readCall(prisma, callId)
@@ -63,7 +75,7 @@ export const dispatchOutboundPhoneCall = async (input: {
     const created = await twilioCreateVoiceCall(provider, {
       from: call.fromNumber, to: call.toNumber, publicOrigin: input.publicOrigin,
       answerUrl: answer.toString(), statusUrl: status.toString(),
-      timeoutSeconds: 20, maxDurationSeconds: 900,
+      timeoutSeconds: 20, maxDurationSeconds: input.maxDurationSeconds ?? 900,
     })
     // The signed progress callback can win the race with Calls.create's reply.
     // It is already authoritative when it reports this same CallSid.

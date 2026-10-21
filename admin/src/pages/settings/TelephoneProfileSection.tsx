@@ -11,6 +11,7 @@ import { SettingsGroup, SettingsRow } from '../../components/shared/SettingsRows
 import { Notice } from '../../components/primitives/Notice'
 import { Pill } from '../../components/primitives/Pill'
 import { Switch } from '../../components/primitives/Switch'
+import { TelephoneProfileCalls } from './TelephoneProfileCalls'
 
 const Profile = z.object({ phone: z.object({ number: z.string().nullable(), pendingNumber: z.string().nullable(),
   verifiedAt: z.string().nullable(), visibility: z.enum(['private', 'team']) }).nullable() }).strict()
@@ -76,7 +77,7 @@ export const TelephoneProfileSection = () => {
       <button className="underline" onClick={() => void query.refetch()} type="button">{t('common.retry')}</button>
     </Notice></SettingsRow>
   </SettingsGroup>
-  return <SettingsGroup title={t('telephone.title')}>
+  return <><SettingsGroup title={t('telephone.title')}>
     {phone?.number ? <SettingsRow title={t('telephone.number')}>
       <span className="flex flex-wrap items-center gap-2"><span>{phone.number}</span>
         {phone.verifiedAt ? <Pill tone="success" uppercase={false}>{t('telephone.verified')}</Pill> : null}</span>
@@ -128,5 +129,5 @@ export const TelephoneProfileSection = () => {
     {latest.isError ? <SettingsRow title={t('telephone.verification')}>
       <Notice role="alert" tone="danger">{t(errorKey)}</Notice>
     </SettingsRow> : null}
-  </SettingsGroup>
+  </SettingsGroup><TelephoneProfileCalls /></>
 }

@@ -192,8 +192,10 @@ with an unversioned generic inbound URL.
 Telephone call-progress callbacks use the same configured Twilio account and
 public API origin at `/api/voice/telephone/status?callId=<call UUID>`. The API
 validates Twilio's signature and account, then records only an existing call's
-sequenced status. This receipt is not yet configured on a Voice number or call
-request; telephone admission, media and voice billing remain disabled.
+sequenced status. The selected team's Calls responder configures the number's
+VoiceUrl separately from its SMS webhook. Outbound requests attach the status
+callback to the admitted call. Calling also requires a live UOA Voice grant,
+reservation and Ledger audio entitlement; an SMS number alone does not enable it.
 
 Only documented SMS-capable mobile inventory is supported. Live regulatory
 requirements and same-business legal addresses/evidence govern acquisition.
@@ -621,7 +623,6 @@ Only confirmed countries belong in `NESSIE_SMS_DESTINATION_EVIDENCE` (JSON):
   "region": "ie1",
   "source": "twilio-console-and-country-guidelines",
   "observedAt": "<UTC timestamp of actual inspection>",
-  "expiresAt": "<UTC expiry chosen from the underlying evidence>",
   "routes": [{ "senderCountry": "<confirmed sender ISO country code>",
     "destinationCountries": ["<confirmed destination ISO country code>"] }]
 }
@@ -630,11 +631,13 @@ Only confirmed countries belong in `NESSIE_SMS_DESTINATION_EVIDENCE` (JSON):
 This example deliberately contains no usable evidence. Never replace the
 placeholders with assumed entitlement. Record the Console/account and country
 source evidence in the operator's private deployment record. Install the JSON in
-both API and worker environments and redeploy. Reinspect and renew before expiry;
-remove evidence and redeploy immediately when changing provider permissions or
-learning that a route is unavailable. Each destination check verifies account,
-region, observation/expiry time, exact sender/destination country pair and current provider service
-membership. Missing, future-dated, expired or malformed evidence refuses sending
+both API and worker environments and redeploy. A calendar deadline must not disable
+a standing customer number. Older JSON may contain `expiresAt`, which is ignored.
+Review Twilio Monitor Events for SMS geographic-permission changes and remove affected
+routes promptly when permissions change or a route becomes unavailable. Twilio rejects
+sends to disabled destinations. Each destination check verifies account, region,
+observation time, exact sender/destination country pair and current provider service
+membership. Missing, future-dated or malformed evidence refuses sending
 and destination enablement. The number's operator-managed destination allowlist remains the narrower
 permission layer; customers request international texts through support. This is a bounded operator attestation, not continuous automatic
 monitoring of Console permissions or a carrier-delivery guarantee.

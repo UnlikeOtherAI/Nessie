@@ -6,11 +6,15 @@ import { recordIncomingPhoneCallStatus, recordPhoneCallStatus } from '../service
 import { verifyInboundCallProof } from '../services/voice/telephony/phone-call-proof.js'
 import { admitRegisteredCallerId } from '../services/voice/telephony/phone-caller-admission.js'
 import { assignRegisteredCallerAgent } from '../services/voice/telephony/phone-agent-target.js'
-import { twilioGatherProofCode, twilioUnavailableVoice,
+import { twilioGatherProofCode, twilioUnavailableVoice, twilioConnectVoice,
   twilioUnverifiedNumber } from '../services/voice/telephony/twilio-call-wire.js'
 import { uoaTelephoneService } from '../services/voice/telephony/uoa-telephone-service.js'
 import type { CommsSmsRuntime } from './comms/sms-runtime.js'
 import type { RouteDeps } from './types.js'
+
+import { preparePhoneMediaLease } from '../services/voice/telephony/phone-media-lease.js'
+import { twilioMediaUrl } from '../services/voice/telephony/twilio-media-upgrade.js'
+import { admitPaidPhoneCall, type TelephoneModel } from '../services/voice/telephony/phone-paid-admission.js'
 
 const Query = z.object({ callId: z.string().uuid() }).strict()
 const ProofQuery = Query.extend({ challengeId: z.string().uuid() }).strict()
@@ -22,6 +26,7 @@ type TelephoneService = Pick<ReturnType<typeof uoaTelephoneService>, 'lookup'>
 export const registerPhoneCallWebhookRoutes = (
   app: FastifyInstance, deps: RouteDeps, sms: CommsSmsRuntime | null,
   telephoneService: TelephoneService | null = null,
+  resolveModel?: (agentId: string) => Promise<TelephoneModel | null>,
 ): void => {
   app.register(async (scope) => {
     scope.addContentTypeParser('application/x-www-form-urlencoded', { parseAs: 'string', bodyLimit: 65536 },
@@ -112,7 +117,7 @@ export const registerPhoneCallWebhookRoutes = (
         }
         const allocation = await deps.prisma.smsAllocation.findFirst({ where: {
           id: call.allocationId, endedAt: null,
-          endpoint: { organizationId: call.organizationId, teamId: call.teamId, status: 'active' },
+          endpoint: { organizationId: call.organizationId, teamId: call.teamId },
         }, select: { personalOwnerSub: true } })
         if (!allocation) return twiml(twilioUnavailableVoice())
         const service = telephoneService ?? uoaTelephoneService()
@@ -129,7 +134,18 @@ export const registerPhoneCallWebhookRoutes = (
             service: { callAdmission: service.callAdmission } })
           if (admitted) {
             const current = await deps.prisma.phoneCall.findUnique({ where: { id: call.id } })
-            if (current) await assignRegisteredCallerAgent(deps.prisma, current)
+            const selected = current ? await assignRegisteredCallerAgent(deps.prisma, current) : null
+            if (selected && resolveModel && deps.ledgerIdentity) {
+              const paid = await admitPaidPhoneCall({ prisma: deps.prisma, call: selected,
+                identity: deps.ledgerIdentity, resolveModel })
+              if (paid.providerCallSid) {
+                const nonce = await preparePhoneMediaLease(deps.prisma, { callId: paid.id,
+                  accountSid: paid.accountSid, callSid: paid.providerCallSid,
+                  authToken: sms.provider.config.webhookAuthToken })
+                if (nonce) return twiml(twilioConnectVoice({ callId: paid.id, nonce,
+                  mediaUrl: twilioMediaUrl(sms.publicInboundUrl) }))
+              }
+            }
           }
         }
         // Only a verified member of this selected team can reach the voice
@@ -196,8 +212,18 @@ export const registerPhoneCallWebhookRoutes = (
         return sendApiError(reply, 403, 'SIGNATURE_INVALID', 'Invalid callback signature')
       }
       try {
-        await admitOutboundPhoneAnswer(deps.prisma, { callId: query.data.callId,
+        const admitted = await admitOutboundPhoneAnswer(deps.prisma, { callId: query.data.callId,
           accountSid: sms.provider.config.accountSid, fields })
+        if (admitted && resolveModel && deps.ledgerIdentity) {
+          const call = await deps.prisma.phoneCall.findUnique({ where: { id: query.data.callId } })
+          if (call?.providerCallSid) {
+            const nonce = await preparePhoneMediaLease(deps.prisma, { callId: call.id,
+              accountSid: call.accountSid, callSid: call.providerCallSid,
+              authToken: sms.provider.config.webhookAuthToken })
+            if (nonce) return reply.type('text/xml; charset=utf-8').send(twilioConnectVoice({
+              callId: call.id, nonce, mediaUrl: twilioMediaUrl(sms.publicInboundUrl) }))
+          }
+        }
       } catch (error) {
         if (!(error instanceof z.ZodError)) {
           request.log.error({ name: error instanceof Error ? error.name : 'unknown' },

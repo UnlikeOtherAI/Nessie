@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
-import { twilioConnectVoice, twilioTransferVoice } from '../src/services/voice/telephony/twilio-call-wire.js'
+import { twilioConnectVoice, twilioGatherProofCode, twilioTransferVoice,
+  twilioUnavailableVoice, twilioUnverifiedNumber } from '../src/services/voice/telephony/twilio-call-wire.js'
 import { createTwilioMediaSession } from '../src/services/voice/telephony/twilio-media-session.js'
 import { twilioOutputClear, twilioOutputMark, twilioOutputMedia } from '../src/services/voice/telephony/twilio-media-wire.js'
 
@@ -15,6 +16,12 @@ const frame = (value: unknown) => JSON.stringify(value)
 test('TwiML discloses AI before connecting to a fixed WSS stream', () => {
   const xml = twilioConnectVoice({ mediaUrl: 'wss://api.nessie.works/realtime/twilio/media/', callId, nonce })
   assert.ok(xml.indexOf('AI assistant') < xml.indexOf('<Connect>'))
+  for (const twiml of [xml, twilioUnavailableVoice(), twilioUnverifiedNumber(),
+    twilioGatherProofCode({ actionUrl:
+      `https://api.nessie.works/api/voice/telephone/proof?callId=${callId}&challengeId=${callId}` })]) {
+    assert.match(twiml, /<Say voice="woman" language="en-US">/)
+    assert.doesNotMatch(twiml, /<Say>/)
+  }
   assert.match(xml, /<Parameter name="CallId"/)
   assert.match(xml, /<Parameter name="Nonce"/)
   assert.doesNotMatch(xml, /Record|SmsUrl|SmsMethod/)
@@ -22,8 +29,10 @@ test('TwiML discloses AI before connecting to a fixed WSS stream', () => {
     /fixed WSS URL/)
   assert.throws(() => twilioConnectVoice({ mediaUrl: 'wss://api.nessie.works/media/?token=secret',
     callId, nonce }), /fixed WSS URL/)
-  assert.match(twilioTransferVoice({ to: '+447700900123', callerId: '+447700900456' }),
-    /<Dial callerId="\+447700900456"><Number>\+447700900123<\/Number><\/Dial>/)
+  assert.match(twilioTransferVoice({ to: '+447700900123', callerId: '+447700900456', maxDurationSeconds: 60,
+    statusUrl: `https://api.example.test/api/voice/telephone/transfer-status?transferId=${callId}`,
+    completeUrl: `https://api.example.test/api/voice/telephone/transfer-complete?transferId=${callId}` }),
+    /<Dial callerId="\+447700900456" timeLimit="60"/)
 })
 
 test('media session binds the nonce, account, call, stream, order and codec before audio', () => {

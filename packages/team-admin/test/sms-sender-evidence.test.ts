@@ -33,7 +33,7 @@ test('explicit registered sender evidence admits a country outside the legacy li
   assert.equal(await f.verify({ ...request, country: 'AU' }), false)
   assert.equal(f.calls(), 1)
   f.time(evidence.expiresAt)
-  assert.equal(await f.verify(request), false)
+  assert.equal(await f.verify(request), true)
 })
 
 test('country evidence must explicitly establish sender registration and exact account/region freshness', async () => {

@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { twilioControlVoiceCall, twilioCreateVoiceCall, twilioReadVoiceCall } from '../src/voice-provider-calls.js'
+import { twilioControlVoiceCall, twilioCreateVoiceCall, twilioReadVoiceCall,
+  twilioLimitVoiceCall, twilioReadVoiceChildren } from '../src/voice-provider-calls.js'
 import { twilioSetVoiceWebhook } from '../src/voice-provider-number.js'
 import { SmsProviderError, type SmsProviderContext } from '../src/sms-provider-request.js'
 
@@ -98,4 +99,49 @@ test('voice webhook setup refuses foreign call routing', async () => {
     url: 'https://api.nessie.works/api/voice/telephone/incoming', enabled: true }),
   (error: unknown) => error instanceof SmsProviderError && error.code === 'VOICE_ROUTING_OWNED_ELSEWHERE')
   assert.equal(writes, 0)
+})
+
+
+test('active call duration update is bounded and never changes TwiML or SMS', async () => {
+  const context = provider(async (url, init) => {
+    assert.ok(String(url).endsWith(`/Calls/${callSid}.json`))
+    const fields = new URLSearchParams(String(init?.body))
+    assert.deepEqual([...fields], [['TimeLimit', '240']])
+    return new Response(JSON.stringify({ ...call, status: 'in-progress' }))
+  })
+  assert.equal((await twilioLimitVoiceCall(context, { sid: callSid, from, to,
+    maxDurationSeconds: 240 })).sid, callSid)
+  await assert.rejects(twilioLimitVoiceCall(context, { sid: callSid, from, to, maxDurationSeconds: 901 }))
+  await assert.rejects(twilioLimitVoiceCall(context, { sid: callSid, from, to: '+447700900999',
+    maxDurationSeconds: 240 }), (error: unknown) => error instanceof SmsProviderError && error.uncertain)
+})
+
+test('transfer redirects only the existing parent with its original duration bound', async () => {
+  const context = provider(async (_url, init) => {
+    const fields = new URLSearchParams(String(init?.body))
+    assert.equal(fields.get('TimeLimit'), '240')
+    assert.equal(fields.get('Method'), 'POST')
+    assert.equal(fields.get('To'), null)
+    assert.equal(fields.get('Status'), null)
+    return new Response(JSON.stringify({ ...call, status: 'in-progress' }))
+  })
+  await twilioControlVoiceCall(context, { sid: callSid, action: 'transfer', publicOrigin: request.publicOrigin,
+    transferUrl: `${request.publicOrigin}/api/voice/telephone/transfer-connect?transferId=123e4567-e89b-12d3-a456-426614174000`,
+    maxDurationSeconds: 240 })
+  await assert.rejects(twilioControlVoiceCall(context, { sid: callSid, action: 'transfer',
+    publicOrigin: request.publicOrigin, transferUrl: request.answerUrl }))
+})
+
+test('child reconciliation stays parent scoped and refuses pagination or another account', async () => {
+  let response = { calls: [{ ...call, parent_call_sid: callSid }], next_page_uri: null as string | null }
+  const context = provider(async (url, init) => {
+    assert.ok(String(url).endsWith(`/Calls.json?ParentCallSid=${callSid}&PageSize=20`))
+    assert.equal(init?.method, 'GET')
+    return new Response(JSON.stringify(response))
+  })
+  assert.equal((await twilioReadVoiceChildren(context, callSid)).length, 1)
+  response = { ...response, next_page_uri: '/another-page' }
+  await assert.rejects(twilioReadVoiceChildren(context, callSid))
+  response = { calls: [{ ...call, account_sid: 'AC' + 'f'.repeat(32), parent_call_sid: callSid }], next_page_uri: null }
+  await assert.rejects(twilioReadVoiceChildren(context, callSid))
 })
