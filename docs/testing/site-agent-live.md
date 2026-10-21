@@ -120,7 +120,8 @@ The ordinary model-generated UI action and generic save run first and are record
 as `ordinaryUiPassed`. Each additional case asks the real agent for a fresh generic
 proposal and observation. The driver changes only `candidate` on exactly the next
 POST to this installation's procedure endpoint. It preserves the complete original
-page, observation ID, page epoch and snapshot digest; it never reads or changes
+page, exact current conversation/tool-result context, observation ID, page epoch
+and combined snapshot digest; it never reads or changes
 authentication headers. There are no UOA or model response fixtures.
 
 `CONTROLLED_PRIVACY_CASES` contains three labelled cases:
