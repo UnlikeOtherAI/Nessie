@@ -29,6 +29,9 @@ profile. In a UOA-bound organisation, the current renderer leaves `FULL_NAME`
 empty: live UOA roster resolution is still needed for that field. It never
 reads a stale local profile mirror. A line containing only the empty field is
 omitted.
+The person selector reads the current team roster in UOA mode and shows a
+translated unnamed-member label when the provider has no display name or
+address. The signature previews apply the same empty-name rule as the sender.
 
 ## Rendering (`packages/team-admin/src/email-signature.ts`)
 

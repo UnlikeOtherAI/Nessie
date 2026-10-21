@@ -101,6 +101,10 @@ const open = async (browser, width, mode = 'filled', locale = 'en-GB') => {
       return respond(state.mailbox)
     }
     if (path === '/api/users') return respond(users)
+    if (path === '/api/team/members') return respond({ items: users.map((user, index) => ({
+      userId: user.id, uoaSub: `subject-${index}`, displayName: index === 0 ? null : user.displayName,
+      email: null, status: 'ACTIVE', orgRole: 'member', teams: [],
+    })), permissions: {} })
     // Avatars fall back to initials; the picture bytes are not this suite's subject.
     if (/^\/api\/users\/[^/]+\/avatar/.test(path)) return errorResponse(route, 404)
     if (path.startsWith('/api/auth/')) return errorResponse(route, 401)
@@ -211,6 +215,26 @@ try {
     assert.deepEqual(mine.errors, [])
     assert.deepEqual(mine.unexpected, [])
     await mine.context.close()
+
+    // A UOA-bound person with no asserted profile still appears in the picker.
+    // Previewing their signature never borrows a stale local profile name.
+    const uoa = await open(browser, width, 'uoa')
+    await uoa.page.goto(`${ADMIN_URL}/mailbox?uoa=1`)
+    await uoa.page.getByRole('button', { name: /Unnamed member/ }).waitFor()
+    await screenshot(uoa.page, `mailbox-uoa-unnamed-${width}`)
+    assert.equal(await uoa.page.getByText('Ada Lovelace').count(), 0)
+    assert.deepEqual(uoa.errors, [])
+    assert.deepEqual(uoa.unexpected, [])
+    await uoa.context.close()
+
+    const uoaMine = await open(browser, width, 'uoa')
+    await uoaMine.page.goto(`${ADMIN_URL}/mine?uoa=1`)
+    await uoaMine.page.getByRole('textbox', { name: 'Position', exact: true }).waitFor()
+    await screenshot(uoaMine.page, `mine-uoa-unnamed-${width}`)
+    assert.equal(await uoaMine.page.getByText('Ada Lovelace').count(), 0)
+    assert.deepEqual(uoaMine.errors, [])
+    assert.deepEqual(uoaMine.unexpected, [])
+    await uoaMine.context.close()
 
     // An empty install explains itself instead of showing a blank editor.
     const empty = await open(browser, width, 'empty')
