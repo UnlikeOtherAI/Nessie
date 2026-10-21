@@ -1,8 +1,7 @@
 import type { Model } from '@ironcalc/wasm'
 import { formatA1Range, parseA1Range, selectionCellCount, type SpreadsheetIntent } from '@nessie/schemas'
-import type { SiteAgentCapabilityDefinition } from '@nessie/site-agent-browser'
+import { validateSiteAgentCapabilityInput, type SiteAgentCapabilityDefinition } from '@nessie/site-agent-browser'
 import { assertSupportedNumberFormatLiterals } from '@nessie/spreadsheet/engine'
-import Ajv from 'ajv'
 import { applyIntent } from './live/apply-intent'
 import { visibleWorkbookCells, type WorkbookViewport } from './workbook-visible-cells'
 
@@ -31,9 +30,6 @@ const schemas = {
   format: object({ observation, range, style: { ...styleSchema, minProperties: 1 } },
     ['observation', 'range', 'style']),
 }
-const validator = new Ajv({ strict: true })
-const validators = { inspect: validator.compile(schemas.inspect), select: validator.compile(schemas.select),
-  write: validator.compile(schemas.write), format: validator.compile(schemas.format) }
 class WorkbookRefusal extends Error {
   constructor(readonly code: string) { super(code) }
 }
@@ -121,7 +117,7 @@ export const createWorkbookSiteAgentCapabilities = (options: Options): SiteAgent
     execute: (input, { signal }) => {
       try {
         if (signal.aborted) return fail('cancelled')
-        if (!validators[kind](input)) return fail('invalid_arguments')
+        if (!validateSiteAgentCapabilityInput(schemas[kind], input)) return fail('invalid_arguments')
         return run(input)
       } catch (error) {
         if (error instanceof WorkbookRefusal) return { status: 'refused', reason: error.code }
@@ -176,7 +172,7 @@ export const createWorkbookSiteAgentCapabilities = (options: Options): SiteAgent
       if (state.sheets[sheet]?.state !== 'visible') return fail('workbook_sheet_not_visible')
       const firstVisible = (size: (index: number) => number) => {
         for (let index = 1; index <= 16_384; index++) if (size(index) > 0) return index
-        return fail('workbook_no_visible_cell')
+        return fail('workbook_visible_cell_required')
       }
       const selected = input.range === undefined && input.sheet !== undefined ? {
         r0: firstVisible((row) => model.getRowHeight(sheet, row)),

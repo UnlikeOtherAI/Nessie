@@ -182,3 +182,36 @@ test('visible workbook geometry includes frozen bands and excludes clipped and h
     assert.ok(!cells.rows.includes(3) && !cells.columns.includes(3))
   } finally { fixture.close() }
 })
+
+test('workbook inspection stops reading cells at its limit even on a densely packed viewport', async () => {
+  const fixture = setup()
+  try {
+    const read = fixture.model.getFormattedCellValue.bind(fixture.model)
+    let reads = 0
+    fixture.model.getRowHeight = () => 1
+    fixture.model.getColumnWidth = () => 1
+    fixture.model.getFormattedCellValue = (sheet, row, column) => { reads += 1; return read(sheet, row, column) }
+    const result = await fixture.invoke('inspect', { limit: 1 })
+    assert.equal((result.cells as unknown[]).length, 1)
+    assert.equal(result.truncated, true)
+    assert.equal(reads, 1)
+  } finally { fixture.close() }
+})
+
+test('a partial engine failure remains an unknown local outcome and still drains the existing journal', async () => {
+  const fixture = setup()
+  try {
+    const observation = await fixture.observe()
+    const write = fixture.model.setUserInput.bind(fixture.model)
+    fixture.model.setUserInput = (sheet, row, column, value) => {
+      if (column === 2) throw new Error('Synthetic engine refusal')
+      write(sheet, row, column, value)
+    }
+    const result = await fixture.invoke('write', { observation, range: 'A1:B1', values: [['First local edit', 'Second']] })
+    assert.equal(result.status, 'outcome_unknown')
+    assert.equal(result.persisted, false)
+    assert.equal(fixture.model.getCellContent(0, 1, 1), 'First local edit')
+    assert.equal(fixture.model.getCellContent(0, 1, 2), '')
+    assert.equal(fixture.flushes.at(-1)?.intents.length, 1)
+  } finally { fixture.close() }
+})

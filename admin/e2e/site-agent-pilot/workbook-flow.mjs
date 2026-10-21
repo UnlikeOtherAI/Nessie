@@ -4,6 +4,12 @@ import { resolve } from 'node:path'
 /** Actual IronCalc + journal bridge, exercised through the SDK's native-absent capability index. */
 export const verifyWorkbookFlow = async ({ browser, directory, width, origin }) => {
   const context = await browser.newContext({ viewport: { width, height: 900 }, hasTouch: width === 390 })
+  await context.route('**/e2e/site-agent-pilot/workbook.html', async (route) => {
+    const response = await route.fetch()
+    await route.fulfill({ response, headers: { ...response.headers(), 'content-security-policy':
+      "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; "
+      + "connect-src 'self'; img-src 'self' data:; font-src 'self'; worker-src 'self' blob:" } })
+  })
   const page = await context.newPage()
   const errors = []
   page.on('pageerror', (error) => errors.push(error.message))
