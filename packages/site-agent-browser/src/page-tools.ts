@@ -72,10 +72,12 @@ const keysAre = (value: Record<string, unknown>, keys: readonly string[]) =>
 const validRef = (value: unknown): value is string => typeof value === 'string' && value.length > 0 && value.length <= 80
 
 /** Wait for the foreground overlay's own entrance/exit animation before calling a page scan complete. */
-const settleForeground = async (document: Document, root: Element, signal?: AbortSignal): Promise<boolean> => {
+const settleForeground = async (document: Document, roots: () => readonly Element[],
+  signal?: AbortSignal): Promise<Element | null> => {
   const window = document.defaultView
-  if (!window || signal?.aborted) return false
+  if (!window || signal?.aborted) return null
   const deadline = Date.now() + 1_500
+  let root = roots()[0] ?? null
   const frame = () => new Promise<boolean>((resolve) => {
     let finished = false
     let frameId = 0
@@ -101,17 +103,24 @@ const settleForeground = async (document: Document, root: Element, signal?: Abor
     signal?.addEventListener('abort', abort, { once: true })
   })
   const overlays = 'dialog[open], [popover], [role="dialog"], [role="menu"], [role="listbox"]'
-  while (Date.now() < deadline) {
-    if (signal?.aborted || !root.isConnected) return false
+  while (Date.now() < deadline && root) {
+    if (signal?.aborted || !root.isConnected) return null
     // Let React and the browser attach transitions after the action's DOM commit.
-    if (!await frame() || !await frame()) return false
+    if (!await frame() || !await frame()) return null
+    const currentRoot = roots()[0] ?? null
+    if (currentRoot !== root) { root = currentRoot; continue }
     const animations = root.getAnimations({ subtree: true }).filter((animation) => {
       const target = animation.effect instanceof KeyframeEffect ? animation.effect.target : null
       return target instanceof Element && target.closest(overlays)
         && !target.closest('[data-nessie-assistant-panel]')
         && (animation.playState === 'running' || animation.pending)
     })
-    if (!animations.length) return true
+    if (!animations.length) {
+      const nextRoot = roots()[0] ?? null
+      if (nextRoot === root) return root
+      root = nextRoot
+      continue
+    }
     const remaining = deadline - Date.now()
     if (remaining <= 0) break
     let timer: ReturnType<typeof setTimeout> | undefined
@@ -127,9 +136,9 @@ const settleForeground = async (document: Document, root: Element, signal?: Abor
     ])
     if (timer !== undefined) clearTimeout(timer)
     if (abort) signal?.removeEventListener('abort', abort)
-    if (completed !== 'finished') return false
+    if (completed !== 'finished') return null
   }
-  return false
+  return null
 }
 
 /** Closing the assistant changes its portalled shell, never the observed application controls. */
@@ -188,8 +197,8 @@ export const createPageTools = (options: PageToolOptions) => {
     selection?: { element: HTMLSelectElement; offset: number }): Promise<SiteAgentResult> => {
     if (options.available && !options.available()) return { status: 'unsupported', error: 'page_unavailable' }
     const epoch = options.epoch()
-    const root = options.roots()[0]
-    if (!root || !await settleForeground(options.document, root, signal)) {
+    const root = await settleForeground(options.document, options.roots, signal)
+    if (!root) {
       if (epoch !== options.epoch()) return failed('stale_page')
       return failed(signal?.aborted ? 'cancelled' : 'page_transition_pending')
     }
@@ -233,9 +242,9 @@ export const createPageTools = (options: PageToolOptions) => {
     if (name === 'page_screenshot') {
       if (!keysAre(args, [])) return failed('invalid_arguments')
       const epoch = options.epoch()
-      const root = options.roots()[0]
-      if (!root) return { status: 'unsupported', error: 'page_unavailable' }
-      if (!await settleForeground(options.document, root, signal)) {
+      if (!options.roots()[0]) return { status: 'unsupported', error: 'page_unavailable' }
+      const root = await settleForeground(options.document, options.roots, signal)
+      if (!root) {
         if (epoch !== options.epoch()) return failed('stale_page')
         return failed(signal?.aborted ? 'cancelled' : 'page_transition_pending')
       }
