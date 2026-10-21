@@ -26,11 +26,12 @@ delegate. A selected specialist receives the same private transport. Neither
 kind of responder is bound to the public Clients room for a personal number.
 The grant payer remains separate from the sender and owner.
 
-An immutable `personal_inference` operation claims each original receipt before
-model invocation. Concurrent workers and retries cannot invoke the model again,
-even if the responder changes. A lost model result remains uncertain; this
-tranche has no provider-result recovery endpoint, so it cannot safely regenerate
-that response. It is not silently billed again. A new SMS is a new turn.
+A `personal_inference` operation claims each original receipt before paid work.
+Owner retries reuse the canonical durable run and its checkpoint continuations.
+Guest retries never invoke their bounded model turn again, even if the responder
+changes. A lost guest model result remains uncertain; there is no provider-result
+recovery endpoint, so it cannot safely regenerate that response. A new SMS is a
+new turn.
 
 Every reply reserves and claims its exact body/number/allocation/segment bound
 before Twilio. A crash or lost provider result never sends again. Its financial
