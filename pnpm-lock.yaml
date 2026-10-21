@@ -105,15 +105,15 @@ importers:
       '@nessie/schemas':
         specifier: workspace:*
         version: link:../packages/schemas
-      '@nessie/site-agent-browser':
-        specifier: workspace:*
-        version: link:../packages/site-agent-browser
       '@nessie/screen-bar':
         specifier: workspace:*
         version: link:../packages/screen-bar
       '@nessie/sign-in-surface':
         specifier: workspace:*
         version: link:../packages/sign-in-surface
+      '@nessie/site-agent-browser':
+        specifier: workspace:*
+        version: link:../packages/site-agent-browser
       '@nessie/spreadsheet':
         specifier: workspace:*
         version: link:../packages/spreadsheet
@@ -282,7 +282,7 @@ importers:
         version: 11.2.0
       '@modelcontextprotocol/sdk':
         specifier: ^1.29.0
-        version: 1.29.0(zod@3.25.76)
+        version: 1.29.0(@cfworker/json-schema@4.1.1)(zod@3.25.76)
       '@nessie/agent-mail':
         specifier: workspace:*
         version: link:../packages/agent-mail
@@ -473,7 +473,7 @@ importers:
     dependencies:
       '@modelcontextprotocol/sdk':
         specifier: ^1.29.0
-        version: 1.29.0(zod@3.25.76)
+        version: 1.29.0(@cfworker/json-schema@4.1.1)(zod@3.25.76)
       '@nessie/local-inference-host':
         specifier: workspace:*
         version: link:../packages/local-inference-host
@@ -1028,7 +1028,7 @@ importers:
     dependencies:
       '@modelcontextprotocol/sdk':
         specifier: ^1.29.0
-        version: 1.29.0(zod@3.25.76)
+        version: 1.29.0(@cfworker/json-schema@4.1.1)(zod@3.25.76)
       '@nessie/runtime':
         specifier: workspace:*
         version: link:../runtime
@@ -1251,6 +1251,10 @@ importers:
         version: 19.2.4
 
   packages/site-agent-browser:
+    dependencies:
+      '@cfworker/json-schema':
+        specifier: 4.1.1
+        version: 4.1.1
     devDependencies:
       tsx:
         specifier: ^4.20.6
@@ -2319,6 +2323,9 @@ packages:
   '@bramus/specificity@2.4.2':
     resolution: {integrity: sha512-ctxtJ/eA+t+6q2++vj5j7FYX3nRu311q1wfYH3xjlLOsczhlhxAg2FWNUXhpGvAw3BWo1xBcvOV6/YLc2r5FJw==}
     hasBin: true
+
+  '@cfworker/json-schema@4.1.1':
+    resolution: {integrity: sha512-gAmrUZSGtKc3AiBL71iNWxDsyUC5uMaKKGdvzYsBoTW/xi42JQHl7eKV2OYzCUqvc+D2RCcf7EXY2iCyFIk6og==}
 
   '@chevrotain/cst-dts-gen@11.1.2':
     resolution: {integrity: sha512-XTsjvDVB5nDZBQB8o0o/0ozNelQtn2KrUVteIHSlPd2VAV2utEb6JzyCJaJ8tGxACR4RiBNWy5uYUHX2eji88Q==}
@@ -11000,6 +11007,8 @@ snapshots:
     dependencies:
       css-tree: 3.2.1
 
+  '@cfworker/json-schema@4.1.1': {}
+
   '@chevrotain/cst-dts-gen@11.1.2':
     dependencies:
       '@chevrotain/gast': 11.1.2
@@ -12447,7 +12456,7 @@ snapshots:
     dependencies:
       '@chevrotain/types': 11.1.2
 
-  '@modelcontextprotocol/sdk@1.29.0(zod@3.25.76)':
+  '@modelcontextprotocol/sdk@1.29.0(@cfworker/json-schema@4.1.1)(zod@3.25.76)':
     dependencies:
       '@hono/node-server': 1.19.14(hono@4.12.19)
       ajv: 8.18.0
@@ -12466,6 +12475,8 @@ snapshots:
       raw-body: 3.0.2
       zod: 3.25.76
       zod-to-json-schema: 3.25.2(zod@3.25.76)
+    optionalDependencies:
+      '@cfworker/json-schema': 4.1.1
     transitivePeerDependencies:
       - supports-color
 

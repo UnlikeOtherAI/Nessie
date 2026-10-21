@@ -70,6 +70,9 @@ export const readEmbedAction = (
   if (name === 'help_show') valid = keys(args, ['mode'])
     && (args.mode === undefined || args.mode === 'help' || args.mode === 'chat')
   if (name === 'page_back') valid = keys(args, [])
+  if (name === 'page_tool_execute') valid = keys(args, ['ref', 'capabilityFingerprint', 'arguments'])
+    && ref(args.ref) && typeof args.capabilityFingerprint === 'string' && /^[a-f0-9]{64}$/.test(args.capabilityFingerprint)
+    && isRecord(args.arguments) && new TextEncoder().encode(JSON.stringify(args.arguments)).length <= 16_000
   return valid && embedBytesFit(args) ? { name: name as PageToolName, args } : null
 }
 

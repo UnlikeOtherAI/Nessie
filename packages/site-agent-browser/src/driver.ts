@@ -1,5 +1,6 @@
 import type { SiteAgentCommand, SiteAgentResult } from './contract.js'
 import { isSiteAgentVisible, SiteObserver } from './observer.js'
+import { SITE_AGENT_FILL_TYPES } from './control-support.js'
 
 export const prepareSiteAgentTarget = (element: Element, document: Document): string | null => {
   if (!element.isConnected) return 'stale_target'
@@ -43,6 +44,9 @@ export const executeSiteCommand = async (
   if (command.kind === 'click') {
     const element = observer.resolve(command.ref)
     if (!element || !(element instanceof HTMLElement)) return { status: 'failed', error: 'stale_target' }
+    if (element instanceof HTMLInputElement && element.type === 'file') {
+      return { status: 'unsupported', error: 'file_input' }
+    }
     const failure = prepareSiteAgentTarget(element, document)
     if (failure) return { status: 'failed', error: failure }
     observer.invalidate()
@@ -65,8 +69,7 @@ export const executeSiteCommand = async (
       fields.push({ ref: field.ref, status: 'failed', error: 'stale_target' })
       break
     }
-    if (element instanceof HTMLInputElement && !['text', 'search', 'email', 'url', 'tel', 'number']
-      .includes(element.type)) {
+    if (element.readOnly || (element instanceof HTMLInputElement && !SITE_AGENT_FILL_TYPES.has(element.type))) {
       fields.push({ ref: field.ref, status: 'failed', error: 'unsupported_field' })
       break
     }

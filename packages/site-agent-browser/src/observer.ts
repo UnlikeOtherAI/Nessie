@@ -1,8 +1,12 @@
+import { siteAgentInputOperations } from './control-support.js'
+
 export type ObservedControl = {
   ref: string
   role: string
   name: string
   disabled: boolean
+  type?: string
+  operations?: ('click' | 'fill' | 'select')[]
   options?: { value: string; name: string; disabled: boolean }[]
 }
 
@@ -16,7 +20,9 @@ export type SiteSnapshot = {
   webmcp: 'absent' | 'present_unverified'
 }
 
-const CONTROL_TAGS = new Set(['BUTTON', 'A', 'INPUT', 'SELECT', 'TEXTAREA'])
+const CONTROL_TAGS = new Set(['BUTTON', 'A', 'INPUT', 'SELECT', 'TEXTAREA', 'SUMMARY'])
+const CONTROL_ROLES = new Set(['button', 'link', 'tab', 'menuitem', 'menuitemcheckbox', 'menuitemradio',
+  'checkbox', 'radio', 'option', 'combobox', 'textbox', 'searchbox', 'slider', 'spinbutton', 'switch', 'treeitem'])
 const SKIP_SELECTOR = '[data-nessie-private], [data-nessie-site-agent-ignore], [hidden], [inert], [aria-hidden="true"]'
 const MAX_VISITED = 20_000
 
@@ -33,9 +39,13 @@ const roleOf = (element: Element): string => {
   if (explicit) return explicit
   if (element instanceof HTMLAnchorElement) return 'link'
   if (element instanceof HTMLButtonElement) return 'button'
+  if (element.tagName === 'SUMMARY') return 'button'
   if (element instanceof HTMLInputElement) {
     if (element.type === 'checkbox') return 'checkbox'
     if (element.type === 'radio') return 'radio'
+    if (element.type === 'range') return 'slider'
+    if (element.type === 'number') return 'spinbutton'
+    if (['button', 'submit', 'reset'].includes(element.type)) return 'button'
     return 'textbox'
   }
   if (element instanceof HTMLTextAreaElement) return 'textbox'
@@ -95,8 +105,16 @@ export type SiteObserverOptions = {
   includeText?: boolean
 }
 
-const isCandidate = (element: Element): boolean =>
-  CONTROL_TAGS.has(element.tagName) || Boolean(element.getAttribute('role'))
+const isCandidate = (element: Element): boolean => CONTROL_TAGS.has(element.tagName)
+  || CONTROL_ROLES.has(element.getAttribute('role') ?? '')
+  || (element instanceof HTMLElement && element.hasAttribute('tabindex') && element.tabIndex >= 0)
+
+const operationsOf = (element: Element): ObservedControl['operations'] => {
+  if (element instanceof HTMLSelectElement) return ['click', 'select']
+  if (element instanceof HTMLInputElement) return siteAgentInputOperations(element.type)
+  if (element instanceof HTMLTextAreaElement) return ['click', 'fill']
+  return ['click']
+}
 
 /** One document's bounded, live references. They never survive a new snapshot or mutation. */
 export class SiteObserver {
@@ -149,13 +167,19 @@ export class SiteObserver {
       if (signal?.aborted) throw new Error('cancelled')
       visited += 1
       const element = node as Element
-      if (element.shadowRoot) gaps.push('open_shadow_root')
-      if (element.tagName === 'IFRAME') gaps.push('frame')
+      if (roots.some((root) => root.contains(element))) {
+        if (element.shadowRoot && isSiteAgentVisible(element)) gaps.push('open_shadow_root')
+        if (element.tagName === 'IFRAME' && isSiteAgentVisible(element)) gaps.push('frame')
+        if (element.tagName === 'CANVAS' && isSiteAgentVisible(element)) gaps.push('canvas')
+        if (element.hasAttribute('contenteditable') && element.getClientRects().length > 0) gaps.push('contenteditable')
+      }
       if (roots.some((root) => root.contains(element)) && isCandidate(element) && isSiteAgentVisible(element)) {
         const ref = `r${this.revision}-${++this.nextRef}`
         this.refs.set(ref, element)
         const name = this.redact(nameOf(element).replace(/\s+/g, ' ').trim()).slice(0, 160)
-        controls.push({ ref, role: roleOf(element), name,
+        if (element instanceof HTMLInputElement && element.type === 'file') gaps.push('file_input')
+        controls.push({ ref, role: roleOf(element), name, operations: operationsOf(element),
+          ...(element instanceof HTMLInputElement ? { type: element.type } : {}),
           disabled: element.matches(':disabled') || element.getAttribute('aria-disabled') === 'true',
           ...(this.options.includeText && element instanceof HTMLSelectElement
             ? { options: [...element.options].filter((option) => !isSiteAgentPrivate(option)).slice(0, 20)
@@ -208,3 +232,4 @@ export class SiteObserver {
     return parts.join('\n').slice(0, 20_000)
   }
 }
+

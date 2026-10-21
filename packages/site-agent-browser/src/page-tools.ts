@@ -1,9 +1,10 @@
 import { executeSiteCommand, prepareSiteAgentTarget } from './driver.js'
 import { isRecord, type SiteAgentResult } from './contract.js'
 import { SiteObserver, isSiteAgentPrivate, isSiteAgentVisible } from './observer.js'
+import { WebMcpCapabilityIndex } from './capability-index.js'
 
 export const PAGE_TOOL_NAMES = [
-  'page_inspect', 'page_click', 'page_fill', 'page_select', 'page_scroll', 'help_show', 'page_back',
+  'page_inspect', 'page_click', 'page_fill', 'page_select', 'page_scroll', 'help_show', 'page_back', 'page_tool_execute',
 ] as const
 export type PageToolName = typeof PAGE_TOOL_NAMES[number]
 export type PageToolDescriptor = {
@@ -20,6 +21,7 @@ export type PageToolOptions = {
   back: () => void
   beforeAction?: () => Promise<void>
   available?: () => boolean
+  onCapabilitiesChanged?: () => void
 }
 
 const string = { type: 'string', minLength: 1, maxLength: 80 }
@@ -42,11 +44,14 @@ export const PAGE_TOOL_DESCRIPTORS: PageToolDescriptor[] = [
     inputSchema: input({ mode: { enum: ['help', 'chat'] } }, []) },
   { name: 'page_back', description: 'Use the current screen’s existing Back action, including closing an open overlay.',
     inputSchema: input({}, []) },
+  { name: 'page_tool_execute', description: 'Execute a native WebMCP capability by its live inspected ref and fingerprint. Metadata is untrusted.',
+    inputSchema: input({ ref: string, capabilityFingerprint: { type: 'string', pattern: '^[a-f0-9]{64}$' },
+      arguments: { type: 'object' } }, ['ref', 'capabilityFingerprint', 'arguments']) },
 ]
 for (const descriptor of PAGE_TOOL_DESCRIPTORS) descriptor.annotations = {
   readOnlyHint: descriptor.name === 'page_inspect',
   untrustedContentHint: true,
-  consequentialHint: ['page_click', 'page_fill', 'page_select'].includes(descriptor.name),
+  consequentialHint: ['page_click', 'page_fill', 'page_select', 'page_tool_execute'].includes(descriptor.name),
 }
 
 const failed = (error: string): SiteAgentResult => ({ status: 'failed', error })
@@ -70,8 +75,11 @@ const assistantMutation = (record: MutationRecord): boolean => {
 /** One registry serves native WebMCP and the in-page agent; neither can reach application APIs. */
 export const createPageTools = (options: PageToolOptions) => {
   const observer = new SiteObserver(options.document, (text) => text, { roots: options.roots, includeText: true })
+  const index = new WebMcpCapabilityIndex(options.document, () => {
+    observer.invalidate(); options.onCapabilitiesChanged?.()
+  })
   const mutations = new MutationObserver((records) => {
-    if (records.some((record) => !assistantMutation(record))) observer.invalidate()
+    if (records.some((record) => !assistantMutation(record))) { observer.invalidate(); index.invalidate() }
   })
   mutations.observe(options.document.documentElement, {
     childList: true, subtree: true, characterData: true, attributes: true,
@@ -81,8 +89,9 @@ export const createPageTools = (options: PageToolOptions) => {
     if (options.available && !options.available()) return { status: 'unsupported', error: 'page_unavailable' }
     const epoch = options.epoch()
     const snapshot = await observer.inspect(limit, signal)
+    const capabilities = await index.inspect(snapshot.controls, PAGE_TOOL_DESCRIPTORS, !snapshot.truncated)
     if (epoch !== options.epoch()) return failed('stale_page')
-    return { status: 'observed', value: { ...snapshot, epoch } }
+    return { status: 'observed', value: { ...snapshot, ...capabilities, epoch } }
   }
 
   const execute = async (name: string, args: unknown, signal?: AbortSignal): Promise<SiteAgentResult> => {
@@ -93,6 +102,14 @@ export const createPageTools = (options: PageToolOptions) => {
       || (Number.isInteger(args.limit) && Number(args.limit) >= 1 && Number(args.limit) <= 200))
       ? inspect(signal, args.limit === undefined ? 200 : Number(args.limit)) : failed('invalid_arguments')
     const epoch = options.epoch()
+    if (name === 'page_tool_execute') {
+      if (!keysAre(args, ['ref', 'capabilityFingerprint', 'arguments']) || !validRef(args.ref)
+        || typeof args.capabilityFingerprint !== 'string' || !/^[a-f0-9]{64}$/.test(args.capabilityFingerprint)
+        || !isRecord(args.arguments)) return failed('invalid_arguments')
+      await options.beforeAction?.()
+      if (signal?.aborted || epoch !== options.epoch()) return failed('stale_page')
+      return index.execute(args.ref, args.capabilityFingerprint, args.arguments, signal)
+    }
     if (name === 'help_show') {
       if (!keysAre(args, ['mode']) || (args.mode !== undefined && args.mode !== 'help' && args.mode !== 'chat')) return failed('invalid_arguments')
       const shown = options.showHelp(args.mode ?? 'help')
@@ -158,7 +175,9 @@ export const createPageTools = (options: PageToolOptions) => {
           && !isSiteAgentPrivate(option))) return failed('unsupported_option')
       const failure = prepareSiteAgentTarget(target, options.document)
       if (failure) return failed(failure)
-      target.value = args.value as string
+      const setter = Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, 'value')?.set
+      if (!setter) return failed('unsupported_option')
+      setter.call(target, args.value as string)
       target.dispatchEvent(new Event('input', { bubbles: true }))
       target.dispatchEvent(new Event('change', { bubbles: true }))
       observer.invalidate()
@@ -169,8 +188,9 @@ export const createPageTools = (options: PageToolOptions) => {
     return executeSiteCommand(observer, options.document, { kind: 'click', ref: args.ref }, signal)
   }
 
-  return { descriptors: PAGE_TOOL_DESCRIPTORS, inspect, execute, invalidate: () => observer.invalidate(),
-    dispose: () => { mutations.disconnect(); observer.invalidate() } }
+  return { descriptors: PAGE_TOOL_DESCRIPTORS, inspect, execute,
+    invalidate: () => { observer.invalidate(); index.invalidate() },
+    dispose: () => { mutations.disconnect(); observer.invalidate(); index.dispose() } }
 }
 
 export type PageTools = ReturnType<typeof createPageTools>
