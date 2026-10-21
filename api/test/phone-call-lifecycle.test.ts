@@ -3,7 +3,7 @@ import { createHmac } from 'node:crypto'
 import test from 'node:test'
 import Fastify from 'fastify'
 import type { PrismaClient } from '@prisma/client'
-import { mayReadPhoneTranscript, recordPhoneAssistantText } from '../src/services/voice/telephony/phone-call-transcript.js'
+import { mayReadPhoneTranscript, recordPhoneAssistantText, phoneCallListWhere } from '../src/services/voice/telephony/phone-call-transcript.js'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 import type { PhoneCall } from '@prisma/client'
 import { phoneTransferRemaining, requestPhoneTransfer } from '../src/services/voice/telephony/phone-transfer.js'
@@ -111,4 +111,18 @@ test('an uncertain transfer retry never obtains another provider or billing disp
   await assert.rejects(requestPhoneTransfer({ ...input, to: '+447700900999' }),
     (error: unknown) => typeof error === 'object' && error !== null && 'code' in error
       && error.code === 'VOICE_TRANSFER_KEY_REUSED')
+})
+
+test('member lists are participant-scoped and manager metadata requires frozen shared-call evidence', () => {
+  const scope = { organizationId: 'org', teamId: 'selected-team', subject: 'member' }
+  const own = [{ direction: 'inbound', callerSubject: 'member' },
+    { direction: 'outbound', initiatedBySubject: 'member' }]
+  assert.deepEqual(phoneCallListWhere({ ...scope, canManageTeam: false }), {
+    organizationId: 'org', teamId: 'selected-team', OR: own,
+  })
+  assert.deepEqual(phoneCallListWhere({ ...scope, canManageTeam: true }), {
+    organizationId: 'org', teamId: 'selected-team', OR: [...own,
+      { direction: 'inbound', callerAccessScope: 'team_member', allocation: { personalOwnerSub: null } }],
+  })
+  assert.deepEqual(phoneCallListWhere({ ...scope, subject: null, canManageTeam: false }).OR, [])
 })

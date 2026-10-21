@@ -63,6 +63,12 @@ Provider references: [Dial timeLimit and action](https://www.twilio.com/docs/voi
 
 ## Verification
 
+Members can list their own inbound/outbound calls in the selected team. Managers
+may additionally see metadata for inbound calls frozen as `team_member` while
+the allocation is still shared. Historical personal calls do not become visible
+to other managers after number reassignment. Outbound calls without a frozen
+shared-ownership marker remain visible only to their initiating participant.
+
 The Calls list also supplies `historyAvailable` and the public `transfer` status
 on each row, without exposing caller subjects.
 
