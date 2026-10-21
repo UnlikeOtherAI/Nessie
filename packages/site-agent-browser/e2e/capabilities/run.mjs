@@ -83,6 +83,23 @@ try {
     assert.equal(await page.locator('#lease-field').inputValue(), 'still current')
 
     leaseSnapshot = await inspect()
+    const checkboxRef = leaseSnapshot.value.controls.find(({ name }) => name === 'Lease checkbox').ref
+    const inputRef = leaseSnapshot.value.controls.find(({ name }) => name === 'Lease input').ref
+    const textareaRef = leaseSnapshot.value.controls.find(({ name }) => name === 'Lease textarea').ref
+    const selectRef = leaseSnapshot.value.controls.find(({ name }) => name === 'Lease select').ref
+    await page.evaluate(() => window.capabilitiesFixture.changeFormStateWithoutEvents())
+    assert.equal(await page.evaluate(() => window.capabilitiesFixture.getFormStateEvents()), 0,
+      'The fixture changes live form properties without dispatching input/change events')
+    assert.deepEqual(await execute('page_click', { ref: checkboxRef }),
+      { status: 'failed', error: 'stale_target' }, 'Property-only checked/indeterminate changes retire the checkbox lease')
+    assert.deepEqual(await execute('page_fill', { fields: [{ ref: inputRef, value: 'must remain stale' }] }),
+      { status: 'failed', error: 'stale_target' }, 'A property-only input value change retires its lease')
+    assert.deepEqual(await execute('page_fill', { fields: [{ ref: textareaRef, value: 'must remain stale' }] }),
+      { status: 'failed', error: 'stale_target' }, 'A property-only textarea value change retires its lease')
+    assert.deepEqual(await execute('page_select', { ref: selectRef, value: 'first' }),
+      { status: 'failed', error: 'stale_target' }, 'A property-only select change retires its lease')
+
+    leaseSnapshot = await inspect()
     leaseAction = leaseSnapshot.value.controls.find(({ name }) => name === 'Lease action')
     await page.evaluate(() => window.capabilitiesFixture.changeLeaseTarget())
     assert.deepEqual(await execute('page_click', { ref: leaseAction.ref }),
