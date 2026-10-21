@@ -231,7 +231,7 @@ const optionalRecipients = z.array(EmailRecipientSchema).max(50).optional()
 
 /** `from` is intentionally absent: the server derives it from the account. */
 export const ConnectedMailComposeInputSchema = z.object({
-  /** Company signature for this one email; absent follows the mailbox setting (docs/plans/2026-10-21-email-signatures). */
+  /** Company signature for this one email; absent follows the mailbox (docs/plans/2026-10-21-email-signatures). */
   includeSignature: z.boolean().optional(),
   attachmentIds: EmailAttachmentIdsSchema.optional(),
   retainedAttachmentFingerprints: z.array(z.string().min(1).max(1000)).max(10).optional(),

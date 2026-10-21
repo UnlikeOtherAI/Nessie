@@ -29,6 +29,15 @@ test('substitutes merge fields and drops a line whose every field is empty', () 
   assert.equal(out, '**Ada Lovelace**\nMobile:  / \\+44 1\nAcme Ltd')
 })
 
+test('the editor\'s escaped merge fields substitute like plain ones', () => {
+  const tiptap = 'Kind regards,\n\n**\\{FULL\\_NAME\\}**\n\\{POSITION\\}\nTel: \\{PHONE\\}'
+  const rendered = render(tiptap, { FULL_NAME: 'Ada Lovelace', POSITION: 'Analyst' })
+  assert.ok(rendered)
+  assert.equal(rendered.text, 'Kind regards,\n\nAda Lovelace\nAnalyst')
+  assert.match(rendered.html, /<strong>Ada Lovelace<\/strong>/)
+  assert.doesNotMatch(rendered.html, /FULL|Tel:/)
+})
+
 test('values never become Markdown', () => {
   const rendered = render('{POSITION}', { POSITION: '[click](javascript:alert(1)) *bold* <b>x</b>' })
   assert.ok(rendered)
@@ -115,4 +124,19 @@ test('no template, or a sender outside the organisation, signs nothing', async (
   const sender = { kind: 'user' as const, userId: 'u1', address: 'a@acme.test' }
   assert.equal(await resolveEmailSignature(fakeDb({ template: '' }), { organizationId: 'o', sender }), null)
   assert.equal(await resolveEmailSignature(fakeDb({ template: TEMPLATE }), { organizationId: 'o', sender }), null)
+})
+
+test('a signed message round-trips as multipart/alternative inside multipart/mixed', async () => {
+  const { buildOutboundMime, parseInboundEmail } = await import('@nessie/agent-mail')
+  const signature = render(`![Logo](/api/attachments/${IMAGE})\n**{FULL_NAME}**`, { FULL_NAME: 'Ada' },
+    new Map([[IMAGE, 'public-id']]))
+  const signed = appendEmailSignature('Hello Petra', signature)
+  const raw = buildOutboundMime({ fromAddress: 'ada@acme.test', to: ['petra@example.test'], subject: 'Hi',
+    messageId: 'sig@acme.test', text: signed.text, html: signed.html,
+    attachments: [{ filename: 'a.txt', contentType: 'text/plain', content: Buffer.from('file') }] })
+  assert.match(raw, /multipart\/mixed[\s\S]*multipart\/alternative/)
+  const parsed = await parseInboundEmail(Buffer.from(raw))
+  assert.equal(parsed.textBody.trim(), 'Hello Petra\n\n-- \nLogo\nAda')
+  assert.match(parsed.htmlBody ?? '', /<strong>Ada<\/strong>/)
+  assert.equal(parsed.attachments.length, 1)
 })
