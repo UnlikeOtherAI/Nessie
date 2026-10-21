@@ -1327,6 +1327,7 @@ enum ProductIntegrationRunStatus {
 }
 
 model User {
+  emailSignatureValues EmailSignatureValue[]
   kelpieJobs KelpieJob[]
   newsReadState                         PlatformNewsReadState?
   conversationSuggestions AgentConversationSuggestions[]
@@ -1642,6 +1643,11 @@ model UoaTeamSwitchIntent {
 }
 
 model Organization {
+  emailSignatureTemplate EmailSignatureTemplate?
+  emailSignatureFields EmailSignatureField[]
+  emailSignatureValues EmailSignatureValue[]
+  emailSignatureImages EmailSignatureImage[]
+  mailboxSignatureSettings MailboxSignatureSetting[]
   siteAgentInstallations SiteAgentInstallation[]
   toolImageAttachments ToolImageAttachment[]
   kelpieJobs KelpieJob[]
@@ -9268,6 +9274,7 @@ model McpOAuthClient {
 // message is a nullable scalar `messageId` set after upload when the message
 // is created; integrity is enforced at the application layer.
 model Attachment {
+  emailSignatureImages EmailSignatureImage[]
   smsDocuments SmsDocument[]
   id                 String   @id @default(uuid()) @db.Uuid
   organizationId     String   @map("organization_id") @db.Uuid
@@ -15109,4 +15116,89 @@ model PhoneCallTransfer {
   call PhoneCall @relation(fields: [callId], references: [id], onDelete: Restrict)
   @@index([billingState, updatedAt])
   @@map("phone_call_transfers")
+/// The organisation's one company email signature: Markdown with `{KEY}` merge
+/// fields, rendered at send time (docs/standards/email-signatures.md).
+model EmailSignatureTemplate {
+  organizationId String   @id @map("organization_id") @db.Uuid
+  bodyMarkdown   String   @default("") @map("body_markdown")
+  updatedById    String?  @map("updated_by_id") @db.Uuid
+  createdAt      DateTime @default(now()) @map("created_at")
+  updatedAt      DateTime @updatedAt @map("updated_at")
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  @@map("email_signature_templates")
+}
+
+/// An admin-defined merge field. The key is what templates carry, so it never changes.
+model EmailSignatureField {
+  id             String   @id @default(uuid()) @db.Uuid
+  organizationId String   @map("organization_id") @db.Uuid
+  key            String
+  label          String
+  position       Int      @default(0)
+  createdAt      DateTime @default(now()) @map("created_at")
+  updatedAt      DateTime @updatedAt @map("updated_at")
+
+  organization Organization          @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  values       EmailSignatureValue[]
+
+  @@unique([organizationId, key])
+  @@index([organizationId, position])
+  @@map("email_signature_fields")
+}
+
+/// One person's value for one field: signature-only extension data, never a profile mirror.
+model EmailSignatureValue {
+  organizationId String   @map("organization_id") @db.Uuid
+  userId         String   @map("user_id") @db.Uuid
+  fieldId        String   @map("field_id") @db.Uuid
+  value          String
+  updatedAt      DateTime @updatedAt @map("updated_at")
+
+  organization Organization        @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  user         User                @relation(fields: [userId], references: [id], onDelete: Cascade)
+  field        EmailSignatureField @relation(fields: [fieldId], references: [id], onDelete: Cascade)
+
+  @@id([organizationId, userId, fieldId])
+  @@index([fieldId])
+  @@map("email_signature_values")
+}
+
+/// A picture the saved template shows, published under an unguessable id so a
+/// recipient's mail app can load it without a session. Rows follow the template.
+model EmailSignatureImage {
+  id             String   @id @default(uuid()) @db.Uuid
+  organizationId String   @map("organization_id") @db.Uuid
+  attachmentId   String   @map("attachment_id") @db.Uuid
+  createdAt      DateTime @default(now()) @map("created_at")
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  attachment   Attachment   @relation(fields: [attachmentId], references: [id], onDelete: Cascade)
+
+  @@unique([organizationId, attachmentId])
+  @@map("email_signature_images")
+}
+
+/// One mailbox's signature settings. `mailboxKind` is mailbox (MailboxConnection),
+/// comms (CommsConnection) or agent (AgentMailbox); an absent row means the defaults.
+model MailboxSignatureSetting {
+  id             String   @id @default(uuid()) @db.Uuid
+  organizationId String   @map("organization_id") @db.Uuid
+  mailboxKind    String   @map("mailbox_kind")
+  mailboxId      String   @map("mailbox_id") @db.Uuid
+  enabled        Boolean  @default(false)
+  /// person | agent — whose details an autonomous agent reply carries.
+  agentIdentity  String   @default("agent") @map("agent_identity")
+  contactUserId  String?  @map("contact_user_id") @db.Uuid
+  agentSubtitle  String?  @map("agent_subtitle")
+  updatedById    String?  @map("updated_by_id") @db.Uuid
+  createdAt      DateTime @default(now()) @map("created_at")
+  updatedAt      DateTime @updatedAt @map("updated_at")
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  @@unique([mailboxKind, mailboxId])
+  @@index([organizationId])
+  @@map("mailbox_signature_settings")
 }

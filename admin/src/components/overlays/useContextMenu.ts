@@ -39,9 +39,46 @@ export type ContextMenuTrigger = {
   openFor: (element: HTMLElement) => void
   // Spread on the trigger surface — the row, or the column's background.
   triggerProps: HTMLAttributes<HTMLElement>
+  /**
+   * The same gestures for a host with many surfaces sharing one menu — a
+   * Finder with a hundred rows: `prepare` runs with the surface the gesture
+   * landed on, just before the menu opens, so the host can say which row the
+   * menu is for. Right-click, Shift+F10 and a long press all go through it.
+   */
+  triggerPropsFor: (prepare: (element: HTMLElement) => void) => HTMLAttributes<HTMLElement>
 }
 
 type PendingPress = { timer: number; x: number; y: number }
+
+// How long after a long press fires the finger's release is still that
+// press's. The compatibility mouse events a touch produces (mousedown,
+// mouseup, click) arrive at `touchend`, aimed at whatever is under the point
+// by then — the sheet's scrim, since the menu has just opened — and the scrim
+// reads a press-and-release on itself as "dismiss". So the release that ends
+// a long press is swallowed at the document, before anything can read it.
+const RELEASE_SWALLOW_MS = 1_500
+
+const swallowRelease = (doc: Document): void => {
+  const types = ['mousedown', 'mouseup', 'click'] as const
+  let left = types.length
+  const stop = (event: Event) => {
+    event.preventDefault()
+    event.stopPropagation()
+    if (--left === 0) detach()
+  }
+  const detach = () => {
+    for (const type of types) doc.removeEventListener(type, stop, true)
+    clearTimeout(timer)
+  }
+  for (const type of types) doc.addEventListener(type, stop, true)
+  const timer = setTimeout(detach, RELEASE_SWALLOW_MS)
+}
+
+// A row and the column it sits in can both be menu surfaces, and a touch on
+// the row reaches both. The row claims the press on the native event, so the
+// column's handler sees it and lets the row's menu be the one that opens.
+const CLAIMED = Symbol('nessie-context-menu-press')
+type ClaimablePress = Event & { [CLAIMED]?: true }
 
 // `event.target` is the row the person actually acted on; `currentTarget` is
 // whatever element the handler was spread on, which for a column-level handler
@@ -88,30 +125,40 @@ export const useContextMenu = (): ContextMenuTrigger => {
     setAnchor({ kind: 'element', ref: { current: element } })
   }, [])
 
-  const triggerProps = useMemo<HTMLAttributes<HTMLElement>>(
-    () => ({
+  const triggerPropsFor = useCallback(
+    (prepare: (element: HTMLElement) => void): HTMLAttributes<HTMLElement> => ({
       onClickCapture: (event) => {
         if (!swallowClick.current) return
         swallowClick.current = false
         event.preventDefault()
         event.stopPropagation()
       },
-      onContextMenu: openAt,
+      onContextMenu: (event) => {
+        prepare(event.currentTarget)
+        openAt(event)
+      },
       onKeyDown: (event) => {
         const wanted = event.key === 'ContextMenu' || (event.shiftKey && event.key === 'F10')
         if (!wanted) return
         event.preventDefault()
         event.stopPropagation()
+        prepare(event.currentTarget)
         openFor(eventElement(event))
       },
       onPointerCancel: cancelPress,
       onPointerDown: (event) => {
         if (event.pointerType !== 'touch') return
+        const native = event.nativeEvent as ClaimablePress
+        if (native[CLAIMED]) return
+        native[CLAIMED] = true
         cancelPress()
         const { clientX: x, clientY: y } = event
+        const element = event.currentTarget
         const timer = window.setTimeout(() => {
           press.current = null
           swallowClick.current = true
+          swallowRelease(element.ownerDocument)
+          prepare(element)
           setAnchor({ kind: 'point', x, y })
         }, LONG_PRESS_MS)
         press.current = { timer, x, y }
@@ -129,5 +176,7 @@ export const useContextMenu = (): ContextMenuTrigger => {
     [cancelPress, openAt, openFor],
   )
 
-  return { anchor, close, openAt, openFor, triggerProps }
+  const triggerProps = useMemo(() => triggerPropsFor(() => undefined), [triggerPropsFor])
+
+  return { anchor, close, openAt, openFor, triggerProps, triggerPropsFor }
 }

@@ -103,6 +103,7 @@
     "archiveCompleted": "Archivar tareas completadas",
     "archiveAllDone": "Archivar todas las completadas",
     "archiveOlderThanWeek": "Archivar las de hace más de una semana",
+    "archiveDoneHelp": "Saca las tareas terminadas de Hecho; siguen hechas y vuelven con Mostrar archivadas",
     "noCancelledOrFailedWork": "No hay tareas canceladas ni fallidas.",
     "openExternal": "Abrir {{key}} en {{provider}}",
     "reorderNamed": "Reordenar {{name}}",

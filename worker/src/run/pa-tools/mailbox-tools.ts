@@ -4,6 +4,7 @@ import {
   MailboxAccessError,
   openMailboxEndpoints,
   mailboxDialOptions,
+  signOutgoingMail,
   type ReachableMailbox,
 } from '@nessie/team-admin'
 import {
@@ -233,6 +234,10 @@ export const runMailboxSendTool = async (
   }
   const executionId = mailboxSendExecutionId(context.run.id, context.toolCallId)
   const files = await loadRunEmailAttachments(context, args.attachmentIds)
+  // An agent's send signs with the mailbox's agent identity; the compose override is a person's alone.
+  const signed = await signOutgoingMail(context.prisma, { organizationId: context.channel.organizationId,
+    kind: 'mailbox', mailboxId: mailbox.connection.id, address: mailbox.connection.address,
+    author: { kind: 'agent', agentId: context.agentId }, body: args.text })
   const result = await runAgainstMailbox(context, mailbox, () => dispatchMailboxSendAction(context.prisma, {
     attachments: files.map((file) => ({ filename: file.filename, contentType: file.mime, content: file.bytes })),
     clientRequestId: executionId,
@@ -241,11 +246,12 @@ export const runMailboxSendTool = async (
       ...(args.bcc ? { bcc: args.bcc } : {}),
       ...(args.cc ? { cc: args.cc } : {}),
       ...(inReplyTo ? { inReplyTo } : {}),
-      body: args.text,
+      body: signed.text,
       idempotencyKey: executionId,
       subject: args.subject,
       to: args.to,
     },
+    html: signed.html,
     organizationId: context.channel.organizationId,
     ownerUserId: actionOwnerUserId,
   }, { encryptionSecret: encryptionSecret() }))

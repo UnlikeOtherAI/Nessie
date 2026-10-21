@@ -77,7 +77,19 @@ export type SanitizeResult = {
   blockedRemoteContent: boolean
 }
 
-export const sanitizeEmailHtml = (input: string | null | undefined): SanitizeResult => {
+export type SanitizeEmailHtmlOptions = {
+  /**
+   * Outbound HTML Nessie authored itself (the company signature) keeps its
+   * http(s) pictures: withholding them protects a reader from a sender's
+   * tracking pixels, and here Nessie is the sender.
+   */
+  keepRemoteImages?: boolean
+}
+
+export const sanitizeEmailHtml = (
+  input: string | null | undefined,
+  options: SanitizeEmailHtmlOptions = {},
+): SanitizeResult => {
   if (!input) return { blockedRemoteContent: false, html: '' }
 
   let blockedRemoteContent = false
@@ -140,7 +152,7 @@ export const sanitizeEmailHtml = (input: string | null | undefined): SanitizeRes
         const src = attribs.src?.trim()
         if (src && !SAFE_URL.test(src)) {
           delete next.src
-        } else if (src && /^https?:/i.test(src)) {
+        } else if (src && /^https?:/i.test(src) && !options.keepRemoteImages) {
           // Remote images are withheld until the reader asks for them; `cid:`
           // parts are attachments we already stored and are safe to render.
           delete next.src

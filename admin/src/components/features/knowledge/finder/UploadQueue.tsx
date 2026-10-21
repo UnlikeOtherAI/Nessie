@@ -28,9 +28,9 @@ import {
  * It docks into the status bar rather than floating as a card, because a card
  * is `role="status"` with nothing to press and this strip has a Retry and a
  * Cancel on every row. On `single` there is no status bar to dock into, so the
- * Finder gives the same strip its own row at the foot of the screen for as
- * long as the queue is non-empty — a bar that is worth 28px only while
- * something is actually happening.
+ * Finder gives the same strip its own row directly under the header — where a
+ * person is looking, not at the foot of a scrolled phone screen — for as long
+ * as the queue is non-empty.
  *
  * `aria-live` is on the summary line and nowhere else: a screen reader
  * announcing "41%… 43%… 46%" for five files at once is not progress, it is
@@ -56,30 +56,39 @@ const EntryRow = ({
 
   return (
     <li
-      className="flex min-w-0 items-center gap-2 py-1"
+      className="flex min-w-0 items-center gap-2 py-1.5"
       data-upload-entry={entry.id}
       data-upload-state={entry.state.kind}
     >
       <KnowledgeGlyph
-        className="h-3 w-3 shrink-0"
+        className="h-3.5 w-3.5 shrink-0"
         fixedWidth
         icon={knowledgeIconForFamily(family)}
         style={{ color: 'var(--tx3)' }}
       />
-      <span className="min-w-0 flex-1 truncate text-xs text-[color:var(--tx)]">{entry.title}</span>
+      <span className="min-w-0 flex-1 truncate text-sm text-[color:var(--tx)]">{entry.title}</span>
       {error ? (
         <span className="shrink-0 text-xs text-[color:var(--danger-text)]">{error}</span>
       ) : entry.state.kind === 'queued' ? (
         <span className="shrink-0 text-xs text-[color:var(--tx3)]">{t('waiting')}</span>
       ) : (
-        <span className="flex shrink-0 items-center gap-2">
-          <span className="block h-1 w-16 overflow-hidden rounded-full bg-[color:var(--overlay)]">
+        // The bar is the row's whole point, so it takes a third of the row
+        // rather than 64px: a finger-width strip a person can read at a
+        // glance on a phone, not a hairline at the foot of a desktop window.
+        <span className="flex w-[36%] shrink-0 items-center gap-2">
+          <span
+            aria-valuemax={100}
+            aria-valuemin={0}
+            aria-valuenow={pct}
+            className="block h-2 min-w-0 flex-1 overflow-hidden rounded-full bg-[color:var(--overlay)]"
+            role="progressbar"
+          >
             <span
-              className="block h-full rounded-full bg-[color:var(--accent)]"
+              className="block h-full rounded-full bg-[color:var(--accent)] transition-[width]"
               style={{ width: barWidth(pct) }}
             />
           </span>
-          <span className="w-8 text-right text-xs text-[color:var(--tx3)]">
+          <span className="w-9 shrink-0 text-right text-xs tabular-nums text-[color:var(--tx3)]">
             {pct === undefined ? '' : `${pct}%`}
           </span>
         </span>
@@ -121,7 +130,7 @@ export const UploadQueueRows = ({
   if (!rows && !extraRows) return null
   return (
     <div
-      className="max-h-[180px] min-w-0 flex-shrink-0 overflow-y-auto border-t border-[color:var(--sep)] bg-[color:var(--main)] px-[var(--page-gutter)] py-1 text-xs"
+      className="max-h-[40vh] min-w-0 flex-shrink-0 overflow-y-auto border-t border-[color:var(--sep)] bg-[color:var(--main)] px-[var(--page-gutter)] py-1 text-xs sm:max-h-[180px]"
       data-upload-list
     >
       {extraRows}
@@ -192,9 +201,12 @@ export const UploadQueueTray = ({
           {queueHeadline(queue.entries)}
         </span>
         <>
-            <span className="hidden h-1 w-24 shrink-0 overflow-hidden rounded-full bg-[color:var(--overlay)] sm:block">
+            <span
+              className="block h-2 w-16 shrink-0 overflow-hidden rounded-full bg-[color:var(--overlay)] sm:w-24 md:w-40"
+              data-upload-bar
+            >
               <span
-                className="block h-full rounded-full bg-[color:var(--accent)]"
+                className="block h-full rounded-full bg-[color:var(--accent)] transition-[width]"
                 style={{
                   width: `${queue.summary.total === 0
                     ? 0
@@ -313,11 +325,18 @@ export const useFinderUploads = ({
   useIndexingRefresh(spaceId, hasPendingIndexing(pages))
 
   const [expanded, setExpanded] = useState(false)
-  // A fresh drop after a settled one should not open into yesterday's list.
+  // The rows open themselves while files are moving: a person who just
+  // dropped five files wants to see five bars, not a one-line summary with a
+  // chevron to find. The chevron still closes them, and a fresh drop after a
+  // settled one should not open into yesterday's list.
   const empty = queue.entries.length === 0
   useEffect(() => {
     if (empty) setExpanded(false)
   }, [empty])
+  const busy = queue.busy
+  useEffect(() => {
+    if (busy) setExpanded(true)
+  }, [busy])
 
   const pickerRef = useRef<HTMLInputElement>(null)
   const openPicker = useCallback(() => pickerRef.current?.click(), [])
