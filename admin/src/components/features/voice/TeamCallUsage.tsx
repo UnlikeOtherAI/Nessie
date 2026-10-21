@@ -32,9 +32,17 @@ export const TeamCallUsage = () => {
       label={t('callUsageTitle')} layout="fixed" expandable={false}
       loading={usage.isPending} rows={usage.data?.people ?? []}
       rowKey={row => row.subject ?? 'outside'} empty={t('callUsageEmpty')} columns={[
-        { key: 'person', header: t('callUsagePerson'), render: row => row.subject
-          ? people.get(row.subject) ?? t('memberUnavailable') + ' · ' + row.subject.slice(-6)
-          : t('callUsageOutside') },
+        { key: 'person', header: t('callUsagePerson'), render: row => <div>
+          <p>{row.subject ? people.get(row.subject) ?? t('memberUnavailable') + ' · ' + row.subject.slice(-6)
+            : t('callUsageOutside')}</p>
+          <div className="mt-1 text-xs text-[color:var(--tx2)] sm:hidden">
+            <p>{t('callUsageCount')}: {format.format(row.calls)}</p>
+            <p>{t('callUsageDuration')}: {connectedTime(row.connectedSeconds)}</p>
+            <p>{t('callUsageBilledMinutes', { minutes: format.format(row.billedMinutes) })}</p>
+            <p>{t('callUsageCredits')}: {row.phoneCredits}</p>
+            {row.unsettledCalls ? <p>{t('callUsagePending', { count: row.unsettledCalls })}</p> : null}
+          </div>
+        </div> },
         { key: 'calls', header: t('callUsageCount'), secondary: true,
           render: row => format.format(row.calls) },
         { key: 'time', header: t('callUsageDuration'), secondary: true,
