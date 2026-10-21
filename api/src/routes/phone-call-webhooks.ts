@@ -5,7 +5,8 @@ import { sendApiError } from '../lib/api.js'
 import { recordIncomingPhoneCallStatus, recordPhoneCallStatus } from '../services/voice/telephony/phone-call-status.js'
 import { verifyInboundCallProof } from '../services/voice/telephony/phone-call-proof.js'
 import { admitRegisteredCallerId } from '../services/voice/telephony/phone-caller-admission.js'
-import { assignRegisteredCallerAgent } from '../services/voice/telephony/phone-agent-target.js'
+import { assignExternalCallerAgent,
+  assignRegisteredCallerAgent } from '../services/voice/telephony/phone-agent-target.js'
 import { twilioGatherProofCode, twilioUnavailableVoice,
   twilioUnverifiedNumber } from '../services/voice/telephony/twilio-call-wire.js'
 import { uoaTelephoneService } from '../services/voice/telephony/uoa-telephone-service.js'
@@ -126,8 +127,10 @@ export const registerPhoneCallWebhookRoutes = (
             if (current) await assignRegisteredCallerAgent(deps.prisma, current)
           }
         }
-        // Unknown callers wait for the external Clients runtime. A registered
-        // caller cannot enter a paid model until billing and media are ready.
+        if (lookup.match === null) await assignExternalCallerAgent(deps.prisma, call)
+        // The selected route is now frozen on the call. Neither an external
+        // caller nor a registered member enters a model until billing and media
+        // admission are ready.
         return twiml(twilioUnavailableVoice())
       } catch (error) {
         request.log.error({ name: error instanceof Error ? error.name : 'unknown' },
