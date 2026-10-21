@@ -132,3 +132,17 @@ number, owner and selected-team service assertion through the shared team-admin
 SMS admission client. UOA can refuse a removed phone factor independently of
 membership/token-epoch checks. No new human session is minted. API and worker
 use the same service-key/private-JWK configuration and response validation.
+
+
+Approval resumption transfers the SMS operation's current run binding in the
+same transaction that consumes the canonical checkpoint. The immutable receipt,
+responder and thread remain bound; `rootRunId` records the first run. An owner
+SMS poll that races this transfer waits instead of sending the parked run's
+reply. Booking continuations retain their exact event-field restriction and
+fresh UOA checks. Database-backed approval/resumption proof remains unavailable
+until an isolated migrated pgvector database is provided.
+
+Owner model selections use the canonical runtime's provider and funding
+admission. The bounded guest renderer still refuses unsupported provider,
+subscription, local-inference and routing-profile selections. Free/busy output
+is clipped to the requested bounded window before entering the guest model.

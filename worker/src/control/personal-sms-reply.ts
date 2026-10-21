@@ -45,8 +45,9 @@ export const executePersonalSmsReply = async (deps: {
   if (agent.id !== home.agentId && (agent.organizationId !== endpoint.organizationId
     || agent.teamId !== endpoint.teamId || agent.agentKind !== 'shared' || agent.visibility !== 'team')) return
   // Explicit model selections must never silently route through a different provider/funding source.
-  if (agent.modelSubscriptionId || agent.localInferenceBindingId || agent.routingProfileId
-    || agent.provider && agent.provider !== deps.modelProvider) {
+  if (receipt.senderAccessScope !== 'personal_owner' && (agent.modelSubscriptionId
+    || agent.localInferenceBindingId || agent.routingProfileId
+    || agent.provider && agent.provider !== deps.modelProvider)) {
     throw new SmsDomainError('PERSONAL_SMS_MODEL_UNAVAILABLE')
   }
   const runtime = resolveCommsSmsRuntime({ prisma, env: process.env, warn: () => undefined })

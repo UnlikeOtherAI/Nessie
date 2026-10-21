@@ -254,6 +254,22 @@ export const resumeSuspendedRun = async (
     where: { consumedByRunId: null, id: checkpoint.id },
   })
   if (claimed.count !== 1) throw new ResumeRollback('already_resumed')
+  // SMS delivery and booking authority follow only this one-use checkpoint continuation.
+  const smsPurpose = input.resumeActorContext.actionContext.purpose
+  if (smsPurpose === 'personal_sms.owner' || smsPurpose === 'personal_sms.booking_request') {
+    const operation = await tx.smsOperation.findFirst({ where: {
+      organizationId: input.organizationId,
+      kind: smsPurpose === 'personal_sms.owner' ? 'personal_inference' : 'personal_booking',
+      input: { path: ['runId'], equals: input.runId },
+    } })
+    const binding = operation?.input as Record<string, Prisma.InputJsonValue> | undefined
+    if (!operation || !binding || binding.agentId !== run.agentId || binding.threadId !== run.threadId) {
+      throw new ResumeRollback('invalid_resume_state')
+    }
+    await tx.smsOperation.update({ where: { id: operation.id }, data: {
+      input: { ...binding, rootRunId: binding.rootRunId ?? input.runId, runId: continuation.id },
+    } })
+  }
   // Transfer the owner atomically with the continuation. Expired sessions stay
   // on the parked run for the reaper to capture and release; they cannot be driven.
   await tx.cloudBrowserSession.updateMany({
