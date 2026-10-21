@@ -58,6 +58,7 @@ test('team invitation visibility relies on the outer active membership gate', ()
     { kind: 'team_invitation' },
   )
   assert.deepEqual(where.user, {
+    uoaSub: null,
     organizationMembers: {
       some: { deactivatedAt: null, organizationId },
     },
