@@ -2,6 +2,7 @@ import type { PhoneCall, PrismaClient } from '@prisma/client'
 import { z } from 'zod'
 
 import { lockSmsNumber, SmsDomainError } from './sms-domain.js'
+import { assertExternalPhoneDestination } from './phone-call-destination.js'
 import { smsDestinationCountry } from './sms-provider-lookup.js'
 import { SmsE164, type SmsProviderContext } from './sms-provider-request.js'
 
@@ -48,6 +49,7 @@ export const claimOutboundPhoneCall = async (prisma: PrismaClient, provider: Sms
   const claim = async (): Promise<PhoneCall> => prisma.$transaction(async (tx) => {
     await lockSmsNumber(tx, input.numberId)
     if (!await raw.authorizeTeamCall()) throw new SmsDomainError('VOICE_CALL_FORBIDDEN', 403)
+    await assertExternalPhoneDestination(tx, input.destination)
     const existing = await tx.phoneCall.findUnique({ where: { idempotencyKey: input.idempotencyKey },
       include: { allocation: { select: { numberId: true } } } })
     if (existing) {
