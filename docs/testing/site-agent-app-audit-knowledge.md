@@ -42,7 +42,9 @@ untouched. Tiptap parses the resulting Markdown into its document model, so
 task state remains visible as checked or unchecked glyphs inside real list
 items, while raw tags remain literal text. The rendered tests compare fenced
 code text including its line breaks and check normal create mutation and facade
-readback. This does not establish live model discovery or persistence.
+readback. The editor fixture mirrors its HTML state in a private textarea so
+single-line input sanitization cannot strip the line breaks being checked. This
+does not establish live model discovery or persistence.
 
 Use synthetic records owned by the fixture team, and capture the rendered page
 before and after the action at the same viewport. A tool result or locally

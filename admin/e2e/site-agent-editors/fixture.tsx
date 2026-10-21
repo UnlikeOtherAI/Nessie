@@ -5,9 +5,8 @@ import { useEffect, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import i18next from 'i18next'
 import { I18nextProvider, initReactI18next } from 'react-i18next'
-import type { Editor } from '@tiptap/core'
 import { MarkdownEditor } from '../../src/components/shared/markdown-editor/MarkdownEditor'
-import { knowledgeMarkdownDocument, RichTextEditor } from '../../src/components/features/knowledge/RichTextEditor'
+import { RichTextEditor } from '../../src/components/features/knowledge/RichTextEditor'
 import { MentionInput, type MentionInputHandle } from '../../src/components/shared/MentionInput'
 import { MarkdownEditInput } from '../../src/components/features/channels/MarkdownEditInput'
 import common from '../../src/i18n/locales/en-GB/common.json'
@@ -20,7 +19,6 @@ await localization.use(initReactI18next).init({ lng: 'en-GB', fallbackLng: 'en-G
   resources: { 'en-GB': { common, channels, knowledgeContent } }, interpolation: { escapeValue: false } })
 let epoch = crypto.randomUUID()
 let retirements = 0
-let documentEditor: Editor | null = null
 const tools = createPageTools({ document, epoch: () => epoch, roots: () => [document.querySelector('main')!],
   back: () => undefined, showHelp: () => false,
   onCapabilitiesChanged: () => { epoch = crypto.randomUUID(); retirements++ },
@@ -38,9 +36,8 @@ const Fixture = () => {
       <MarkdownEditor ariaLabel="Markdown description" onChange={setMarkdown} value={markdown} />
       <input aria-label="Markdown state" data-nessie-private readOnly value={markdown} />
     </section>
-    <section><h2>Document body</h2><RichTextEditor onChange={setDocumentBody}
-      onEditorDiagnostic={(editor) => { documentEditor = editor }} value={documentBody} />
-      <input aria-label="Document state" data-nessie-private readOnly value={documentBody} />
+    <section><h2>Document body</h2><RichTextEditor onChange={setDocumentBody} value={documentBody} />
+      <textarea aria-label="Document state" data-nessie-private readOnly value={documentBody} />
     </section>
     <section><h2>Message draft</h2><MarkdownEditInput onCancel={() => undefined}
       onChange={setMessage} onSubmit={() => undefined} value={message} />
@@ -61,8 +58,4 @@ root.render(<I18nextProvider i18n={localization}>
   </QueryClientProvider>
 </I18nextProvider>)
 Object.assign(window, { siteAgentEditorFixture: { tools, retirements: () => retirements,
-  editorDiagnostic: (markdown?: string) => documentEditor && !documentEditor.isDestroyed ? {
-    parsed: markdown ? knowledgeMarkdownDocument(documentEditor, markdown) : null,
-    current: documentEditor.getJSON(),
-  } : null,
   unmount: () => root.unmount(), dispose: () => tools.dispose() } })
