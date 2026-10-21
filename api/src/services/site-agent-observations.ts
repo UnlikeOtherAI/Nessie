@@ -76,6 +76,7 @@ export const recordSiteAgentPage = async (prisma: PrismaClient, input: {
       id: randomUUID(), ...key, ...input.scope, pageEpoch: input.page.epoch,
       routeTemplate: input.page.routeTemplate, toolNames: input.snapshot?.tools.map((tool) => tool.name) ?? [],
       snapshotHash: input.snapshot ? siteAgentSnapshotHash(input.snapshot) : '',
+      capabilityFingerprint: input.snapshot?.capabilityFingerprint ?? null,
       expiresAt: new Date(now.getTime() + WINDOW_MS),
     }
     return tx.siteAgentPageObservation.upsert({

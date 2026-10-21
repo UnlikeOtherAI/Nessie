@@ -7,6 +7,7 @@ import { collectDeclaredRouterPaths, toSamplePathname } from '../../scripts/lint
 import { OUTSIDE_STACK_PATHS, matchSurface } from '../src/navigation/surfaces'
 import { siteAgentPageAddress, siteAgentRouteTemplate } from '../src/navigation/site-agent-route'
 import { siteAgentPageText, siteAgentRoundObservation } from '../src/lib/site-agent-page'
+import { appendSiteAgentProgress, appendSiteAgentReply, retireSiteAgentConversation } from '../src/lib/site-agent-turn'
 
 test('every authenticated declared route has one approved procedure template and current-page adapter', () => {
   const paths: string[] = collectDeclaredRouterPaths()
@@ -101,4 +102,51 @@ test('observation reuse has no retained cache when the turn owner retires an epo
   const next = await siteAgentRoundObservation(registry, undefined, signal)
   assert.equal(calls, 1)
   assert.deepEqual(next.value, { controls: [{ ref: 'new-page-ref' }] })
+})
+
+test('English, Czech and misspelled same-goal requests survive navigation without prior-page facts', () => {
+  for (const content of ['Open its details, change the draft, and return to the list.',
+    'otevři detail, změň návrh a pak zpátky na seznam pls', 'opn detials, edit draft n bak to list']) {
+    const goal = { role: 'user' as const, content }
+    const messages: SiteAgentChatInput['messages'] = [
+      { role: 'user', content: 'An earlier, unrelated task.' }, goal,
+      { role: 'assistant', content: 'PRIVATE customer page fact and stale ref r-old.' },
+    ]
+    retireSiteAgentConversation(messages, goal)
+    assert.deepEqual(messages, [goal])
+    assert.notEqual(messages[0], goal, 'Keep a value copy, not a mutable caller object')
+    assert.equal(JSON.stringify(messages).includes('PRIVATE'), false)
+    assert.equal(JSON.stringify(messages).includes('r-old'), false)
+  }
+})
+
+test('same-goal progress keeps bounded structural receipts and excludes private tool payloads', () => {
+  const action = { fromRouteTemplate: '/admin/site-agents',
+    toRouteTemplate: '/admin/site-agents/:installationId', action: 'page_click' as const,
+    status: 'dispatched' as const, ref: 'private-record-ref', value: 'Private field value',
+    url: '/admin/site-agents/concrete-private-id', reply: 'Private page-derived plan.' }
+  let progress = appendSiteAgentProgress([], action)
+  assert.deepEqual(progress, [{ fromRouteTemplate: action.fromRouteTemplate, toRouteTemplate: action.toRouteTemplate,
+    action: 'page_click', status: 'dispatched' }])
+  action.toRouteTemplate = '/admin/agents'
+  assert.equal(progress[0]!.toRouteTemplate, '/admin/site-agents/:installationId')
+  for (let index = 0; index < 30; index++) progress = appendSiteAgentProgress(progress, {
+    fromRouteTemplate: '/admin/site-agents/:installationId', toRouteTemplate: '/admin/site-agents',
+    action: 'page_back', status: 'outcome_unknown',
+  })
+  assert.equal(progress.length, 24)
+  assert.ok(progress.every((step) => step.status === 'outcome_unknown'))
+  assert.equal(JSON.stringify(progress).includes('private'), false)
+})
+
+test('a long navigation journey retains the newest human goal within the wire message limit', () => {
+  const goal = { role: 'user' as const, content: 'Review the current forms and return to the list.' }
+  const messages: SiteAgentChatInput['messages'] = [{ role: 'user', content: 'An older request.' }, goal]
+  for (let index = 0; index < 30; index++) appendSiteAgentReply(messages, {
+    role: 'assistant', content: `Current-page reply ${index}`,
+  })
+  assert.equal(messages.length, 20)
+  assert.equal(messages[0], goal)
+  assert.equal(messages.at(-1)!.content, 'Current-page reply 29')
+  assert.equal(messages.some((message) => message.content === 'An older request.'), false)
 })
