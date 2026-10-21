@@ -130,16 +130,16 @@ try {
       return result
     }
     const fill = async (fields) => {
-      // Evidence capture and React settlement can retire earlier refs.
-      const snapshot = await inspect()
-      await checked(snapshot, `${currentView}/${width}/editor-before-fill`)
-      const selected = fields.map(({ name, value }) => {
+      let result
+      for (const { name, value } of fields) {
+        // Each edit can mutate the page root and retire refs for later fields.
+        const snapshot = await inspect()
+        await checked(snapshot, `${currentView}/${width}/editor-before-fill/${name}`)
         const control = snapshot.value.controls.find((item) => item.name === name && item.operations?.includes('fill'))
         assert.ok(control, `No live fill ref for "${name}"`)
-        return { ref: control.ref, value }
-      })
-      const result = await execute('page_fill', { fields: selected })
-      assert.equal(result.status, 'dispatched', `page_fill: ${JSON.stringify(result)}`)
+        result = await execute('page_fill', { fields: [{ ref: control.ref, value }] })
+        assert.equal(result.status, 'dispatched', `page_fill ${name}: ${JSON.stringify(result)}`)
+      }
       return result
     }
     for (const view of statusOnly ? [] : ['columns', 'tree', 'list']) {

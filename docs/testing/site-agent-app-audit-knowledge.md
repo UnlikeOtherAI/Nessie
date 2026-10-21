@@ -35,8 +35,10 @@ updated facade readback. The fixture checks all three Finder views at 1280 px
 and 390 px, along with pending, error/retry and read-only states. The first
 allocated browser run exposed a coverage mismatch on the New menu; the runner
 now records the observed control set and independent visible-DOM inventory on
-failure so the owner can be fixed without weakening the check. The evidence is
-synthetic and local.
+failure so the owner can be fixed without weakening the check. Every mutating
+field fill gets a fresh inspection and independent coverage check, then
+dispatches one field; an edit may retire other refs from the same page. The
+evidence is synthetic and local.
 
 The shared `RichTextEditor` Site Agent fill contract is Markdown. Marked's
 token tree scopes checkbox conversion to task-list checkbox tokens and HTML
