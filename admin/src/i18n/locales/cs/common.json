@@ -126,6 +126,11 @@
     "add": "Přidat osobu…",
     "search": "Hledat lidi…"
   },
+  "identitySelect": {
+    "choose": "Vybrat…",
+    "label": "Možnosti",
+    "search": "Hledat…"
+  },
   "attachment": {
     "closeNamedPreview": "Zavřít náhled souboru {{name}}",
     "downloading": "Stahování…",

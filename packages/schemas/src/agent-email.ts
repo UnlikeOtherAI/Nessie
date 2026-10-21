@@ -1,5 +1,6 @@
 import { z } from 'zod'
 import { CommsMessageAttachmentSchema } from './customer-comms.js'
+import { MailboxSignatureSettingsSchema, UpdateMailboxSignatureSettingsBodySchema } from './email-signature.js'
 import { MESSAGE_ATTACHMENT_LIMIT } from './messaging.js'
 
 /**
@@ -54,6 +55,8 @@ export const AgentMailboxRecordSchema = z.object({
   statusReason: z.string().nullable(),
   sendPolicy: AgentMailboxSendPolicySchema,
   displayName: z.string().nullable(),
+  /** Company email signature settings (docs/plans/2026-10-21-email-signatures/overview.md). */
+  signature: MailboxSignatureSettingsSchema,
   createdAt: z.string(),
 })
 export type AgentMailboxRecord = z.infer<typeof AgentMailboxRecordSchema>
@@ -71,6 +74,7 @@ export const UpdateAgentMailboxBodySchema = z
     canSend: z.boolean().optional(),
     sendPolicy: AgentMailboxSendPolicySchema.optional(),
     displayName: z.string().min(1).max(120).nullable().optional(),
+    signature: UpdateMailboxSignatureSettingsBodySchema.optional(),
   })
   .refine((value) => Object.keys(value).length > 0, {
     message: 'Provide at least one field to update.',

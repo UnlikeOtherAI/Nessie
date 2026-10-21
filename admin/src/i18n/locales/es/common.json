@@ -126,6 +126,11 @@
     "add": "Añadir una persona…",
     "search": "Buscar personas…"
   },
+  "identitySelect": {
+    "choose": "Elegir…",
+    "label": "Opciones",
+    "search": "Buscar…"
+  },
   "attachment": {
     "closeNamedPreview": "Cerrar vista previa de {{name}}",
     "downloading": "Descargando…",

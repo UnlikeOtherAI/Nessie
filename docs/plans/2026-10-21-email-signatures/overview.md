@@ -78,9 +78,17 @@ and headless screenshots.
    displayName, address, settings }` → `{ text, html } | null`. Markdown →
    HTML with a pinned library (match repo conventions; sanitize with
    `sanitizeEmailHtml`), line-dropping per the rules above, `{KEY}`
-   substitution via `signatureTemplateKeys`. Template images are
-   `/api/attachments/<id>` URLs — rewrite to absolute URLs on the configured
-   public origin.
+   substitution via `signatureTemplateKeys`. **Template images:** the editor
+   stores ordinary `/api/attachments/<id>` references (auth-gated — a
+   recipient's mail client could never load them). Saving the template
+   publishes each referenced attachment through a mirror table
+   (`EmailSignatureImage`: random uuid → attachmentId, org-scoped; rows whose
+   attachment the template no longer references are removed), served without
+   authentication at `GET /api/email-signature/images/:imageId` via the one
+   `FileService` chokepoint. The renderer rewrites each
+   `/api/attachments/<id>` to `<public API origin>/api/email-signature/images/<uuid>`
+   in the outgoing HTML; publishing is the admin's deliberate act of saving
+   the template, so only what the company signature shows becomes public.
 4. **MIME.** `packages/agent-mail/src/mime.ts` `buildOutboundMime`: optional
    `html`, emitting `multipart/alternative`, nested inside `multipart/mixed`
    when attachments exist. Gmail's builder already accepts `bodyHtml`.

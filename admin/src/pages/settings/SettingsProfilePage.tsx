@@ -10,6 +10,7 @@ import { useAuthSession } from '../../providers/AuthSessionProvider'
 import { AvatarPanel } from '../../components/features/settings/AvatarPanel'
 import { NotificationsSection } from './NotificationsPage'
 import { StatusesSection } from './StatusesPage'
+import { MySignatureDetails } from '../../components/features/email-signatures/MySignatureDetails'
 import { Notice } from '../../components/primitives/Notice'
 import { SettingsGroup, SettingsRow } from '../../components/shared/SettingsRows'
 import { SettingsPanel } from '../../components/shared/SettingsPanel'
@@ -115,6 +116,8 @@ export const SettingsProfilePage = () => {
             </button>
           </SettingsRow>
         </SettingsGroup>
+        {/* The company signature's questions, only once admins defined some. */}
+        <MySignatureDetails />
         {/* Notifications are part of this page, each group under its own
             heading, rather than a page to open from here. */}
         <NotificationsSection />

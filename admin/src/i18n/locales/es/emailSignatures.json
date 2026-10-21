@@ -1,0 +1,95 @@
+{
+  "panel": {
+    "loading": "Cargando la firma de la empresa…",
+    "loadError": "No se pudo cargar la firma de la empresa.",
+    "title": "Firma de la empresa",
+    "description": "El bloque al final de los correos salientes — nombre, cargo, datos de contacto, su logotipo. Hay una para toda la empresa: cámbiela aquí y cada buzón que la use, de personas y de agentes, enviará la nueva versión desde el próximo correo.",
+    "editorTitle": "Plantilla",
+    "save": "Guardar firma",
+    "saving": "Guardando…",
+    "discard": "Descartar cambios",
+    "saveError": "No se pudo guardar la firma. Sus cambios siguen aquí — inténtelo de nuevo.",
+    "previewTitle": "Cómo se verá",
+    "previewDescription": "Sus propios datos rellenan la plantilla; un campo sin rellenar muestra su nombre en su lugar."
+  },
+  "editor": {
+    "modeLabel": "Vista del editor",
+    "visual": "Visual",
+    "raw": "Texto sin formato",
+    "insertField": "Insertar campo",
+    "insertAutomatic": "Se rellena automáticamente",
+    "insertPersonal": "Lo rellena cada persona",
+    "ariaLabel": "Plantilla de la firma de la empresa",
+    "placeholder": "Escriba la firma — inserte campos como {FULL_NAME} donde van los datos personales.",
+    "hint": "Los campos entre llaves se sustituyen según el remitente: {FULL_NAME} y {EMAIL} se rellenan solos, el resto sale de las respuestas de cada persona. Una línea con todos sus campos vacíos se omite."
+  },
+  "fields": {
+    "title": "Campos de la firma",
+    "description": "Lo que la firma puede decir de una persona. Añada un campo aquí, insértelo en la plantilla y todos reciben un formulario para responderlo una vez.",
+    "builtin": {
+      "fullName": "Nombre completo",
+      "email": "Dirección de correo",
+      "description": "Se rellena automáticamente desde el perfil del remitente.",
+      "emailDescription": "Se rellena automáticamente con la dirección desde la que sale el correo."
+    },
+    "renameLabel": "Renombrar el campo {{label}}",
+    "addLabel": "Nombre del nuevo campo",
+    "addPlaceholder": "p. ej. Teléfono móvil",
+    "addHint": "Nombre el campo como la pregunta que la gente responderá.",
+    "addPreview": "La plantilla usará {{key}}.",
+    "add": "Añadir campo",
+    "keyTaken": "Ya existe un campo con el código {{key}}.",
+    "remove": "Quitar el campo {{label}}",
+    "removeTitle": "¿Quitar «{{label}}»?",
+    "removeBody": "Los correos dejarán de mostrar esta línea, {{key}} dejará de funcionar en la plantilla y se borrarán las respuestas guardadas de todos.",
+    "removeConfirm": "Quitar campo",
+    "removeCancel": "Cancelar"
+  },
+  "details": {
+    "noFields": "La firma de la empresa aún no tiene campos que rellenar.",
+    "loading": "Cargando los datos guardados…",
+    "loadError": "No se pudieron cargar estos datos.",
+    "save": "Guardar datos",
+    "saving": "Guardando…",
+    "saved": "Guardado.",
+    "saveError": "No se pudieron guardar los datos. Inténtelo de nuevo."
+  },
+  "mailbox": {
+    "loading": "Cargando los ajustes de la firma…",
+    "loadError": "No se pudieron cargar los ajustes de la firma.",
+    "title": "Firma de los correos",
+    "description": "Si los correos de esta dirección terminan con la firma de la empresa y qué nombre llevan cuando un agente responde solo.",
+    "use": "Usar la firma de la empresa",
+    "noTemplate": "Todavía nadie ha escrito la firma de la empresa.",
+    "editTemplate": "Editar la firma de la empresa",
+    "identityTitle": "Cuando un agente responde solo",
+    "identityDescription": "Un agente puede responder correo aquí sin que nadie pulse Enviar. Elija qué datos muestra la firma en esas respuestas.",
+    "identityPerson": "Los datos de una persona",
+    "identityAgent": "El propio agente",
+    "personLabel": "De quién son los datos de contacto",
+    "personPlaceholder": "Elegir una persona",
+    "personMissing": "Elija a la persona cuyo nombre y datos llevarán las respuestas del agente.",
+    "personDetailsHint": "Los datos de {{name}}, tal como los mostrará la firma. Puede rellenarlos aquí.",
+    "subtitleLabel": "Línea bajo el nombre del agente",
+    "subtitleDefault": "Su colega de IA — sí, de verdad",
+    "subtitleHint": "Un toque ligero ayuda — a algunos les sorprende recibir respuesta de una IA.",
+    "subtitleSave": "Guardar línea",
+    "previewTitle": "Cómo se despedirán las respuestas",
+    "previewAgent": "Respuesta de un agente",
+    "previewPerson": "Con los datos de {{name}}",
+    "agentFallbackName": "El agente"
+  },
+  "mine": {
+    "title": "Sus datos para la firma",
+    "description": "La firma de la empresa los añade allí donde su nombre figura en un correo.",
+    "formTitle": "Sus respuestas"
+  },
+  "compose": {
+    "toggle": "Firma de la empresa",
+    "included": "Este correo termina con la firma de la empresa.",
+    "excluded": "Este correo saldrá sin la firma de la empresa."
+  },
+  "preview": {
+    "empty": "Nada que mostrar todavía — escriba la firma arriba."
+  }
+}
