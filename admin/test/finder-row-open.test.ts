@@ -48,6 +48,11 @@ test('the second click of a double-click does not open again', () => {
   assert.equal(finderClickOpens(click({ detail: 2 })), false)
 })
 
+test('rapid touch taps on different rows open the tapped row', () => {
+  assert.equal(finderClickOpens(click({ detail: 2 }), 'single', true), true)
+  assert.equal(finderClickOpens(click({ detail: 2, shiftKey: true }), 'single', true), false)
+})
+
 test('on the double-tap gesture the first click only selects', () => {
   assert.equal(finderClickOpens(click({ detail: 1 }), 'double'), false)
   assert.equal(finderClickOpens(click({ detail: 2 }), 'double'), true)
@@ -83,7 +88,7 @@ test('the gate is the modifier rule and the gesture, not the row kind', () => {
   const row = readSource('../src/components/features/knowledge/finder/FinderRow.tsx')
   // The original gate opened on single click only for root rows and folders.
   assert.doesNotMatch(row, /variant === 'root' \|\| kind === 'folder'/)
-  assert.match(row, /if \(onOpen && finderClickOpens\(event, opensOn\)\) onOpen\(\)/)
+  assert.match(row, /if \(onOpen && finderClickOpens\(event, opensOn, navigator.maxTouchPoints > 0\)\) onOpen\(\)/)
   // The gesture is still decided by one click handler reading `detail`. A
   // `dblclick` listener beside it would fire *after* that handler has already
   // seen detail 2, so the same double-tap would open twice.
