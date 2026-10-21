@@ -3,6 +3,7 @@ import { randomUUID } from 'node:crypto'
 import test from 'node:test'
 import { withSmsNumber } from './sms-domain-support.js'
 import { allocateSmsNumber } from '../src/sms-number-allocation.js'
+import { SmsDomainError } from '../src/sms-domain.js'
 import { sendPrivateSms } from '../src/private-sms-dispatch.js'
 import { processSmsReceipt } from '../src/sms-receipt-processing.js'
 import type { SmsPrepaidAuthority } from '../src/sms-prepaid.js'
@@ -38,6 +39,7 @@ dbTest('private dispatcher requires a financial claim and never replays an uncer
       teamId: f.teams[0]!.id, name: 'Personal', description: '' })
     const allocation = await f.prisma.smsAllocation.findFirstOrThrow({ where: { numberId: f.number.id, endedAt: null } })
     await f.prisma.commsEndpoint.update({ where: { id: allocation.endpointId }, data: { status: 'active' } })
+    await f.prisma.smsNumber.update({ where: { id: f.number.id }, data: { status: 'active', routingReady: true } })
     let sends = 0
     const order: string[] = []
     const dispatchId = randomUUID()
@@ -56,7 +58,7 @@ dbTest('private dispatcher requires a financial claim and never replays an uncer
     await assert.rejects(sendPrivateSms(input))
     assert.deepEqual(order, ['reserve', 'claim', 'provider'])
     await assert.rejects(sendPrivateSms(input))
-    await assert.rejects(sendPrivateSms({ ...input, body: 'Changed body' }), /OPERATION_KEY_REUSED/)
+    await assert.rejects(sendPrivateSms({ ...input, body: 'Changed body' }), error => error instanceof SmsDomainError && error.code === 'OPERATION_KEY_REUSED')
     assert.equal(sends, 1)
     assert.equal(await f.prisma.commsMessage.count({ where: { conversation: { organizationId: f.organizationId } } }), 0)
   }))

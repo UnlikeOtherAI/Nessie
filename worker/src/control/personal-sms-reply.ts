@@ -28,7 +28,7 @@ export const executePersonalSmsReply = async (deps: {
   const allocation = receipt?.allocation
   if (!receipt || !allocation || !personalSmsScope(receipt, allocation)) return
   const event = SmsInboundWebhook.parse(receipt.fields)
-  if (event.OptOutType || Date.now() - receipt.receivedAt.getTime() > 5 * 60_000) return
+  if (event.OptOutType || event.NumMedia !== '0' || event.Body.length > 1600 || Date.now() - receipt.receivedAt.getTime() > 5 * 60_000) return
   const endpoint = allocation.endpoint
   const home = await personalSmsOwnerHome(prisma, { organizationId: endpoint.organizationId,
     teamId: endpoint.teamId, ownerSubject: receipt.personalOwnerSub! })
@@ -102,6 +102,8 @@ export const executePersonalSmsReply = async (deps: {
     const actor = withActionContext(buildAgentActorContext({ agentId: agent.id, channelId: home.id,
       organizationId: endpoint.organizationId, teamId: endpoint.teamId, threadId: thread.id,
       source: 'personal_sms' }), { billingOrigin })
+    if ((agent.systemPrompt?.length ?? 0) + history.reduce((size, message) => size + message.content.length, 0)
+      > 32_000) throw new SmsDomainError('PERSONAL_SMS_CONTEXT_TOO_LARGE')
     const result = await deps.modelClient.chatResult([
       { role: 'system', content: personalSmsInstructions(receipt.senderAccessScope === 'personal_owner',
         agent.name, agent.systemPrompt) },
