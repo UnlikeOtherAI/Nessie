@@ -280,7 +280,9 @@ export const captureSiteAgentScreenshot = async (
       if (!context) throw unsupported()
       context.fillStyle = '#fff'
       context.fillRect(0, 0, outputWidth, outputHeight)
-      for (const backgroundElement of [document.documentElement, document.body]) {
+      const backgroundElements: Element[] = [document.documentElement]
+      if (document.body) backgroundElements.push(document.body)
+      for (const backgroundElement of backgroundElements) {
         const background = window.getComputedStyle(backgroundElement).backgroundColor
         if (background && background !== 'transparent' && !/rgba\([^)]*,\s*0(?:\.0+)?\s*\)$/i.test(background)) {
           context.fillStyle = background
