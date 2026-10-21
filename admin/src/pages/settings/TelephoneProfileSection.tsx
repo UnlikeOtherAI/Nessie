@@ -17,6 +17,7 @@ const Profile = z.object({ phone: z.object({ number: z.string().nullable(), pend
 const Read = Profile.extend({ canVerify: z.boolean() }).strict()
 const Challenge = z.object({ challengeId: z.string().uuid(), expiresAt: z.string() }).strict()
 const path = '/api/voice/telephone/profile'
+class CodeSendAfterSaveError extends Error {}
 
 /** UOA is the only profile store; verification digits stay in this form and are never placed in Clients. */
 export const TelephoneProfileSection = () => {
@@ -34,7 +35,9 @@ export const TelephoneProfileSection = () => {
   const save = useMutation({ mutationFn: async (value: string) => {
     Profile.parse(await api.post(path, { number: value }))
     const current = Read.parse(await api.get(path))
-    return current.canVerify ? Challenge.parse(await api.post(path + '/start', { number: value })) : null
+    if (!current.canVerify) return null
+    try { return Challenge.parse(await api.post(path + '/start', { number: value })) }
+    catch { throw new CodeSendAfterSaveError() }
   }, onSuccess: (challenge) => {
     setNumber('')
     setCode('')
@@ -55,6 +58,12 @@ export const TelephoneProfileSection = () => {
   const busy = save.isPending || send.isPending || verify.isPending || visibility.isPending || remove.isPending
   const latest = [save, send, verify, visibility, remove].reduce((left, right) =>
     right.submittedAt > left.submittedAt ? right : left)
+  let errorKey = 'telephone.removeFailed'
+  if (latest === save) errorKey = save.error instanceof CodeSendAfterSaveError
+    ? 'telephone.sendFailed' : 'telephone.saveFailed'
+  else if (latest === send) errorKey = 'telephone.sendFailed'
+  else if (latest === verify) errorKey = 'telephone.codeRejected'
+  else if (latest === visibility) errorKey = 'telephone.visibilityFailed'
   if (me?.auth.providerType !== 'uoa') return null
   if (query.isPending) return <SettingsGroup title={t('telephone.title')}>
     <SettingsRow title={t('telephone.number')}>{t('common.loading')}</SettingsRow>
@@ -88,8 +97,7 @@ export const TelephoneProfileSection = () => {
           disabled={busy || !/^\+[1-9][0-9]{6,14}$/.test(number)}>{t('telephone.save')}</button>
       </form>
     </SettingsRow>
-    {phone?.number ? <SettingsRow title={t('telephone.colleagueVisibility')}
-      description={t('telephone.colleagueVisibilityHint')}>
+    {phone?.number ? <SettingsRow title={t('telephone.colleagueVisibility')}>
       <Switch checked={phone.visibility === 'team'} disabled={busy}
         label={t('telephone.colleagueVisibility')} onChange={(shown) => visibility.mutate(shown)} />
     </SettingsRow> : null}
@@ -113,8 +121,7 @@ export const TelephoneProfileSection = () => {
       <button className="admin-button admin-button-primary" disabled={busy || !/^[0-9]{6}$/.test(code)}
         type="submit">{t('telephone.confirm')}</button></form></SettingsRow> : null}
     {latest.isError ? <SettingsRow title={t('telephone.verification')}>
-      <Notice role="alert" tone="danger">{t(latest === verify
-        ? 'telephone.codeRejected' : 'telephone.actionFailed')}</Notice>
+      <Notice role="alert" tone="danger">{t(errorKey)}</Notice>
     </SettingsRow> : null}
   </SettingsGroup>
 }

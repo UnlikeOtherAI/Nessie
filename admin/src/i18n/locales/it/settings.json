@@ -33,14 +33,16 @@
     "add": "Aggiungi numero",
     "save": "Salva numero",
     "colleagueVisibility": "Visibile ai colleghi",
-    "colleagueVisibilityHint": "Visibile solo a questo team dopo la verifica.",
     "verification": "Verifica",
     "verifyButton": "Verifica il mio numero",
     "noSender": "Per la verifica serve un numero SMS del team nello stesso Paese.",
     "code": "Codice a sei cifre",
     "confirm": "Conferma codice",
     "loadFailed": "Impossibile caricare il tuo numero di telefono.",
-    "actionFailed": "Impossibile salvare la modifica. Riprova.",
+    "saveFailed": "Impossibile salvare il tuo numero. Riprova.",
+    "sendFailed": "Impossibile inviare il codice via SMS. Riprova.",
+    "visibilityFailed": "Impossibile cambiare chi vede il tuo numero. Riprova.",
+    "removeFailed": "Impossibile rimuovere il tuo numero. Riprova.",
     "codeRejected": "Impossibile verificare il codice. Controllalo o richiedine uno nuovo."
   },
   "avatar": {
