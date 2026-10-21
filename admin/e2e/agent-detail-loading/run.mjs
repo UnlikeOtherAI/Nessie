@@ -23,7 +23,14 @@ try {
     return route.fulfill({ body: fixtureHtml, contentType: 'text/html; charset=utf-8', status: 200 })
   })
   await page.goto(`${ADMIN_URL}/admin/agents/${agentId}?tab=settings&detail=fails-once`)
-  await page.getByText('Agents could not be loaded.', { exact: false }).waitFor()
+  try {
+    await page.getByText('Agents could not be loaded.', { exact: false }).waitFor()
+  } catch (error) {
+    process.stderr.write(`Page text: ${(await page.locator('body').innerText()).slice(0, 1200)}\n`)
+    process.stderr.write(`Page errors: ${JSON.stringify(errors)}\n`)
+    process.stderr.write(`Fixture requests: ${JSON.stringify(await page.evaluate(() => window.__todoFixture?.requests))}\n`)
+    throw error
+  }
   // The one failed detail read recovers on the page's 15-second interval.
   await page.getByTestId('agent-tab-settings').waitFor({ timeout: 30_000 })
   await page.getByText('Personal Assistant', { exact: false }).first().waitFor()
