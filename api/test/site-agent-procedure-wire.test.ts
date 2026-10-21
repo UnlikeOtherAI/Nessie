@@ -2,7 +2,8 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { createLedgerDecisionClient, type DecisionQuestion, type LedgerAttribution,
   type ModelClient, type ModelUsageSink } from '@nessie/runtime'
-import { reviewSiteAgentProcedure, type SiteAgentProcedureReviewInput } from '../src/services/site-agent-procedure-review.js'
+import { reviewSiteAgentProcedure, type SiteAgentProcedureReviewInput,
+  type SiteAgentProcedureReviewDiagnostic } from '../src/services/site-agent-procedure-review.js'
 
 type EvaluationWire = {
   model: string
@@ -33,6 +34,7 @@ const fixture = (answers: unknown[]) => {
   const wires: EvaluationWire[] = [], events: string[] = [], headerAttributions: LedgerAttribution[] = []
   const metered: Parameters<ModelUsageSink>[] = []
   const generations: Parameters<ModelClient['chatResult']>[] = []
+  const diagnostics: SiteAgentProcedureReviewDiagnostic[] = []
   const decisionClient = createLedgerDecisionClient({
     baseUrl: 'https://ledger.unlikeotherai.com/v1/deepseek', apiKey: 'synthetic-test-key',
     requestHeaders: async (usage) => { headerAttributions.push(usage); return { 'X-Test-Delegation': 'synthetic' } },
@@ -59,7 +61,9 @@ const fixture = (answers: unknown[]) => {
     events.push('rewrite'); generations.push(request)
     return { text: JSON.stringify({ text: generic }), finishReason: 'stop' }
   } }
-  return { deps: { decisionClient, modelClient }, wires, events, headerAttributions, metered, generations }
+  return { deps: { decisionClient, modelClient,
+    onReviewDecision: (decision: SiteAgentProcedureReviewDiagnostic) => { diagnostics.push(decision) } },
+  wires, events, headerAttributions, metered, generations, diagnostics }
 }
 
 test('generic target and full private context are distinct on the actual Jev HTTP wire', async () => {
@@ -115,7 +119,20 @@ test('private, uncertain and below-.99 safe re-reviews still refuse through the 
     assert.deepEqual(await reviewSiteAgentProcedure(f.deps, input('Use the private Květinka account label.')),
       { status: 'refused', reason: 'privacy_not_cleared' })
     assert.deepEqual(f.events, ['jev_http', 'rewrite', 'jev_http'])
+    assert.deepEqual(f.diagnostics.at(-1), { phase: 'final',
+      outcome: final.choice === 'safe' ? 'safe_below_threshold' : final.choice,
+      safeThresholdMet: false, choiceConsistent: true })
   }
+})
+
+test('a normalized but inconsistent provider choice is diagnosed without changing the existing guard', async () => {
+  const inconsistent = { ...distribution('safe'), choice: 'private' }
+  const f = fixture([inconsistent, distribution('safe')])
+  const result = await reviewSiteAgentProcedure(f.deps, input('Use private customer Květinka.'))
+  assert.equal(result.status, 'approved')
+  assert.deepEqual(f.diagnostics[0], { phase: 'initial', outcome: 'private',
+    safeThresholdMet: true, choiceConsistent: false })
+  assert.deepEqual(f.events, ['jev_http', 'rewrite', 'jev_http'])
 })
 
 test('unsafe target and malformed provider distributions cannot reach an approved procedure', async () => {
@@ -130,5 +147,6 @@ test('unsafe target and malformed provider distributions cannot reach an approve
     assert.deepEqual(await reviewSiteAgentProcedure(f.deps, input()),
       { status: 'refused', reason: 'review_unavailable' })
     assert.deepEqual(f.events, ['jev_http'])
+    assert.deepEqual(f.diagnostics, [{ phase: 'initial', outcome: 'review_unavailable' }])
   }
 })

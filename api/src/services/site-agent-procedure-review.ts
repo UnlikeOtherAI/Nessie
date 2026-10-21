@@ -40,11 +40,24 @@ export type SiteAgentProcedureReviewResult =
   | { status: 'refused'; reason: 'invalid_input' | 'oversized' | 'review_unavailable' | 'review_malformed'
     | 'unsafe' | 'anonymization_unavailable' | 'anonymization_failed' | 'privacy_not_cleared' }
 
+type Review = 'safe' | 'safe_below_threshold' | 'private' | 'unsafe' | 'uncertain'
+  | 'oversized' | 'review_unavailable' | 'review_malformed'
+export type SiteAgentProcedureReviewDiagnostic =
+  | { phase: 'initial' | 'final'; outcome: Review; safeThresholdMet?: boolean; choiceConsistent?: boolean }
+  | { phase: 'anonymization'; outcome: 'completed' | 'unavailable' | 'invalid'
+    reason?: 'incomplete' | 'malformed_json' | 'invalid_text' | 'unchanged' }
+
 export type SiteAgentProcedureReviewDeps = {
   decisionClient: DecisionModelClient
   modelClient: Pick<ModelClient, 'chatResult'>
   /** Each inference gets a bounded wait; a late answer can never authorize a save. */
   timeoutMs?: number
+  /** Content-free operational decisions only; observer failure cannot change privacy admission. */
+  onReviewDecision?: (decision: SiteAgentProcedureReviewDiagnostic) => void
+}
+
+const observe = (deps: SiteAgentProcedureReviewDeps, decision: SiteAgentProcedureReviewDiagnostic): void => {
+  try { deps.onReviewDecision?.(decision) } catch { /* Diagnostics never authorize or prevent publication. */ }
 }
 
 const QUESTION: DecisionQuestion = {
@@ -121,38 +134,45 @@ const validAnswer = (answer: DecisionAnswer | undefined): answer is DecisionAnsw
     && Math.abs(values.reduce((sum, value) => sum + value, 0) - 1) <= 0.02
 }
 
-type Review = 'safe' | 'private' | 'unsafe' | 'uncertain' | 'oversized' | 'review_unavailable' | 'review_malformed'
-
 const review = async (
   deps: SiteAgentProcedureReviewDeps,
   input: SiteAgentProcedureReviewInput,
   text: string,
   timeoutMs: number,
+  phase: 'initial' | 'final',
 ): Promise<Review> => {
+  let answer: DecisionAnswer | undefined
+  const finish = (outcome: Review): Review => {
+    observe(deps, { phase, outcome, ...(validAnswer(answer) ? {
+      safeThresholdMet: answer.probabilities.safe! >= SITE_AGENT_PROCEDURE_SAFE_PROBABILITY,
+      choiceConsistent: answer.probabilities[answer.choice] === Math.max(...Object.values(answer.probabilities)),
+    } : {}) })
+    return outcome
+  }
   const state = publicationState(input, text)
   const questions = { privacy: QUESTION }
   // Never truncate evidence: an omitted tail might contain exactly what must not be published.
-  try { serializeDecisionRequest(REVIEW_MODEL, state, questions) } catch { return 'oversized' }
-  let answer: DecisionAnswer | undefined
+  try { serializeDecisionRequest(REVIEW_MODEL, state, questions) } catch { return finish('oversized') }
   try {
     const answers = await bounded(
       deps.decisionClient.evaluate({ state, questions, usage: input.usage, timeoutMs }), timeoutMs,
     )
     answer = answers.privacy
   } catch {
-    return 'review_unavailable'
+    return finish('review_unavailable')
   }
-  if (!validAnswer(answer)) return 'review_malformed'
-  if (answer.choice === 'unsafe') return 'unsafe'
-  if (answer.choice === 'safe' && answer.probabilities.safe! >= SITE_AGENT_PROCEDURE_SAFE_PROBABILITY) return 'safe'
-  return answer.choice === 'private' ? 'private' : 'uncertain'
+  if (!validAnswer(answer)) return finish('review_malformed')
+  if (answer.choice === 'unsafe') return finish('unsafe')
+  if (answer.choice === 'safe') return finish(answer.probabilities.safe! >= SITE_AGENT_PROCEDURE_SAFE_PROBABILITY
+    ? 'safe' : 'safe_below_threshold')
+  return finish(answer.choice === 'private' ? 'private' : 'uncertain')
 }
 
 /**
  * Ephemeral privacy admission for an installation's product procedures, not personal learned memory.
  * The caller supplies digest-verified current-page evidence, its lease/template and selected-team attribution,
- * then rechecks that lease inside its publication transaction. This service has no persistence or
- * logging seam; only approved text can reach the installation's publication sink.
+ * then rechecks that lease inside its publication transaction. This service has no persistence dependency;
+ * its optional observer receives closed operational decisions only. Only approved text reaches the sink.
  */
 export const reviewSiteAgentProcedure = async (
   deps: SiteAgentProcedureReviewDeps,
@@ -166,12 +186,14 @@ export const reviewSiteAgentProcedure = async (
   }
   // Copy validated input before any await, so a mutated caller object cannot change reviewed content.
   const captured = { ...parsed.data, usage: structuredClone(input.usage) }
-  const initial = await review(deps, captured, captured.candidate, timeoutMs)
+  const initial = await review(deps, captured, captured.candidate, timeoutMs, 'initial')
   if (initial === 'safe') return {
     status: 'approved', anonymized: false,
     procedure: { routeTemplate: captured.page.routeTemplate, text: captured.candidate },
   }
-  if (initial !== 'private' && initial !== 'uncertain') return { status: 'refused', reason: initial }
+  if (initial !== 'private' && initial !== 'uncertain' && initial !== 'safe_below_threshold') {
+    return { status: 'refused', reason: initial }
+  }
 
   let response: Awaited<ReturnType<ModelClient['chatResult']>>
   try {
@@ -181,23 +203,30 @@ export const reviewSiteAgentProcedure = async (
       { role: 'user', content: JSON.stringify(publicationState(captured, captured.candidate)) },
     ], { usage: captured.usage, maxTokens: 1_600, temperature: 0, responseFormat: { type: 'json_object' } }), timeoutMs)
   } catch {
+    observe(deps, { phase: 'anonymization', outcome: 'unavailable' })
     return { status: 'refused', reason: 'anonymization_unavailable' }
   }
-  let rewrite: z.infer<typeof RewriteSchema>
-  try {
-    if (response.finishReason !== 'stop') return { status: 'refused', reason: 'anonymization_failed' }
-    const rewritten = RewriteSchema.safeParse(JSON.parse(response.text) as unknown)
-    if (!rewritten.success || rewritten.data.text === captured.candidate) {
-      return { status: 'refused', reason: 'anonymization_failed' }
-    }
-    rewrite = rewritten.data
-  } catch {
-    return { status: 'refused', reason: 'anonymization_failed' }
+  const invalidRewrite = (reason: 'incomplete' | 'malformed_json' | 'invalid_text' | 'unchanged') => {
+    observe(deps, { phase: 'anonymization', outcome: 'invalid', reason })
+    return { status: 'refused' as const, reason: 'anonymization_failed' as const }
   }
-  const final = await review(deps, captured, rewrite.text, timeoutMs)
+  if (response.finishReason !== 'stop') return invalidRewrite('incomplete')
+  let body: unknown
+  try {
+    body = JSON.parse(response.text) as unknown
+  } catch {
+    return invalidRewrite('malformed_json')
+  }
+  const rewritten = RewriteSchema.safeParse(body)
+  if (!rewritten.success) return invalidRewrite('invalid_text')
+  if (rewritten.data.text === captured.candidate) return invalidRewrite('unchanged')
+  const rewrite = rewritten.data
+  observe(deps, { phase: 'anonymization', outcome: 'completed' })
+  const final = await review(deps, captured, rewrite.text, timeoutMs, 'final')
   if (final !== 'safe') return {
     status: 'refused',
-    reason: final === 'private' || final === 'uncertain' ? 'privacy_not_cleared' : final,
+    reason: final === 'private' || final === 'uncertain' || final === 'safe_below_threshold'
+      ? 'privacy_not_cleared' : final,
   }
   return {
     status: 'approved', anonymized: true,

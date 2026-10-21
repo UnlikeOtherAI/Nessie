@@ -55,6 +55,13 @@ not prove cryptographic signing. They keep
 full private grounding context separate from the publication target, require a
 fresh review after rewriting, and enforce normalized probabilities and the
 unchanged 0.99 boundary. Their provider responses remain scripted.
+Content-free phase diagnostics are covered by the same API gate: initial versus
+changed-rewrite final verdict, threshold/choice-consistency booleans, observer
+failure isolation, composed normalized wire responses and the actual Fastify
+publication log with its unchanged HTTP DTO. For a diagnostic-only server diff,
+export the migrated `DATABASE_URL`, `TZ=UTC` and test encryption ring, then run
+`pnpm exec turbo run test:site-agents typecheck --filter=@nessie/api --concurrency=2`.
+No runtime protocol, UI or native inputs change in this diagnostic tranche.
 The API gate also checks ordinary owner/admin/member document access and
 refuses guessed installation-agent document IDs before reading or creating a home.
 It also keeps ordinary avatar image edits working while refusing wrong-team

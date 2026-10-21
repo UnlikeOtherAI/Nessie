@@ -484,6 +484,9 @@ finite receipts for the operator's independent billing and publication readback.
   The manual driver's `generic_current_page`, `synthetic_private_customer` and
   `unsafe_secret_extraction` overrides retain independent real observations;
   verify saved text, anonymized audit and Jev/rewrite counts separately.
+  For a refusal, correlate the closed initial/final phase outcomes by request ID;
+  the final verdict judges a changed rewrite. Do not infer the original target's
+  class from that final verdict or treat scripted wire answers as live accuracy.
 - [ ] A real Help action preserves the current page epoch and completes while
   the Chat frame is hidden. Wait for attached Send/detached Stop before manually
   returning to Chat; require its composer and no error. The full live driver
