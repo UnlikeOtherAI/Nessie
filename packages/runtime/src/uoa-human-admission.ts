@@ -181,7 +181,7 @@ export const createUoaHumanAdmission = (
     }
     try {
       await resolveUoaAssuranceReference({ ...identity, tokenVersion: identity.tokenVersion,
-        clientDomain: settings.sourceDomain }, deps.assuranceResolver ?? settings.assuranceResolver)
+        clientDomain: settings.sourceDomain }, deps.assuranceResolver ?? settings.assuranceResolver, db)
     } catch (error) {
       if (error instanceof UoaOrgRequestRejectedError) return { status: 'denied', interactionRequired: true }
       if (error instanceof UoaOrgRequestUnavailableError) return { status: 'unavailable' }

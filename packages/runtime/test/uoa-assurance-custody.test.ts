@@ -34,6 +34,16 @@ test('corrupt confidential proof is unavailable, never a proofless downgrade', a
   await assert.rejects(resolveUoaAssuranceReference(identity, assuranceResolver), /UOA_ASSURANCE_CUSTODY_INVALID/)
 })
 
+test('custody resolves through the supplied transaction instead of the app pool', async () => {
+  const app = { uoaAssuranceCredential: { findUnique: async () => {
+    throw new Error('app pool must not be used inside a transaction')
+  } } } as unknown as Pick<PrismaClient, 'uoaAssuranceCredential'>
+  const transaction = { uoaAssuranceCredential: { findUnique: async () => record } }
+    as unknown as Pick<PrismaClient, 'uoaAssuranceCredential'>
+  assert.equal(await resolveUoaAssuranceReference(identity, createUoaAssuranceResolver(app, key), transaction),
+    'confidential-upstream-reference')
+})
+
 test('product assertion resolves confidential proof at signing and excludes local custody id', async () => {
   const assuranceResolver = resolverFor(record)
   const keys = generateKeyPairSync('rsa', { modulusLength: 2048 })

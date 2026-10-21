@@ -9,16 +9,16 @@ export type UoaAssuranceScope = {
 }
 
 type CustodyStore = Pick<PrismaClient, 'uoaAssuranceCredential'>
-export type UoaAssuranceResolver = (scope: UoaAssuranceScope) => Promise<string>
+export type UoaAssuranceResolver = (scope: UoaAssuranceScope, custody?: CustodyStore) => Promise<string>
 
 export class UoaAssuranceUnavailableError extends UoaOrgRequestUnavailableError {}
 
 /** Resolve only exact immutable provenance; never borrow another family's current proof. */
 export const createUoaAssuranceResolver = (
   prisma: CustodyStore, encryption: EncryptionKeyRingInput,
-): UoaAssuranceResolver => async (scope) => {
+): UoaAssuranceResolver => async (scope, custody) => {
   if (!scope.assuranceCredentialId) throw new UoaOrgRequestRejectedError('UOA_ASSURANCE_REQUIRED', 403)
-  const row = await prisma.uoaAssuranceCredential.findUnique({
+  const row = await (custody ?? prisma).uoaAssuranceCredential.findUnique({
     where: { id: scope.assuranceCredentialId },
   })
   if (!row || row.revokedAt || row.expiresAt.getTime() <= Date.now()
@@ -37,9 +37,9 @@ export const createUoaAssuranceResolver = (
 
 /** Callers must supply the resolver owned by their app/worker instance. */
 export const resolveUoaAssuranceReference = async (
-  scope: UoaAssuranceScope, resolver?: UoaAssuranceResolver,
+  scope: UoaAssuranceScope, resolver?: UoaAssuranceResolver, custody?: CustodyStore,
 ): Promise<string | undefined> => {
   if (!scope.assuranceCredentialId) return undefined // UOA's server minimum controls legacy admission.
   if (!resolver) throw new UoaAssuranceUnavailableError('UOA_ASSURANCE_CUSTODY_UNAVAILABLE')
-  return resolver(scope)
+  return resolver(scope, custody)
 }
