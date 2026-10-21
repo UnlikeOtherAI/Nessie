@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { EditorContent, useEditor } from '@tiptap/react'
 import Placeholder from '@tiptap/extension-placeholder'
 import StarterKit from '@tiptap/starter-kit'
+import { useSiteAgentEditable } from '../../../hooks/useSiteAgentEditable'
 import { knowledgeTableKit } from './knowledge-table'
 import { RichTextToolbar, ToolbarButton } from '../../shared/markdown-editor/RichTextToolbar'
 import { Wikilink } from './wikilink/wikilink-node'
@@ -23,7 +24,7 @@ export const RichTextEditor = ({ onBlur, onChange, placeholder, value }: RichTex
   const editor = useEditor({
     content: value,
     editorProps: {
-      attributes: { class: 'kb-prose focus:outline-none' },
+      attributes: { class: 'kb-prose focus:outline-none', role: 'textbox', 'aria-label': t('documentBody') },
     },
     extensions: [
       StarterKit.configure({ link: { openOnClick: false, autolink: true } }),
@@ -37,6 +38,16 @@ export const RichTextEditor = ({ onBlur, onChange, placeholder, value }: RichTex
     immediatelyRender: false,
     onBlur: () => onBlur?.(),
     onUpdate: ({ editor: instance }) => onChange(instance.getHTML()),
+  })
+  useSiteAgentEditable(editor && !editor.isDestroyed ? editor.view.dom : null, {
+    format: 'text',
+    fill: (text, { signal }) => {
+      if (!editor || editor.isDestroyed || !editor.isEditable || signal?.aborted) return false
+      editor.commands.setContent({ type: 'doc', content: text.split('\n').map((line) => ({
+        type: 'paragraph', ...(line ? { content: [{ type: 'text', text: line }] } : {}),
+      })) }, { emitUpdate: true })
+      return true
+    },
   })
 
   // Reset content when the editor is pointed at a different page.

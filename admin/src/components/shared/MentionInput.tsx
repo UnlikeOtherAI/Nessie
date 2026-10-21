@@ -17,6 +17,7 @@ import {
 } from '../../lib/markdown-editor'
 import { formatDictationInsertion } from '../../lib/dictation-text'
 import { useConcealedFenceInput } from '../../hooks/useConcealedFenceInput'
+import { useSiteAgentEditable } from '../../hooks/useSiteAgentEditable'
 import { readAgentMentions } from './mention-input-agents'
 import { clearChildren, getMentionContext, matchesEntityQuery } from './mention-input-dom'
 import { MentionSuggestionList } from './MentionSuggestionList'
@@ -192,6 +193,15 @@ export const MentionInput = forwardRef<MentionInputHandle, Props>(
     )
 
     useConcealedFenceInput(editorRef, onEdit)
+    useSiteAgentEditable(editorRef, {
+      format: 'markdown', fill: (text, { signal }) => {
+        const element = editorRef.current
+        if (!element || signal?.aborted || submitDisabled || (maxLength !== undefined && text.length > maxLength)) return false
+        decorateMarkdownEditor(element, text)
+        onEdit(text)
+        return true
+      },
+    })
 
     // Everything the component inserts on the author's behalf — toolbar
     // triggers, pastes, suggestions — goes through the same splice as typing,
@@ -352,6 +362,7 @@ export const MentionInput = forwardRef<MentionInputHandle, Props>(
             !hasContent ? 'is-empty' : '',
           ].join(' ')}
           contentEditable
+          aria-label={placeholder}
           data-placeholder={placeholder}
           enterKeyHint="send"
           onCompositionEnd={() => {

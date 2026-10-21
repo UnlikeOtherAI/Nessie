@@ -1,4 +1,5 @@
 import { siteAgentInputOperations } from './control-support.js'
+import { siteAgentEditableControl } from './editable-control.js'
 
 export type ObservedControl = {
   ref: string
@@ -78,20 +79,22 @@ const nameOf = (element: Element): string => {
     if (label) return label
   }
   // Values, placeholders, nested select options and contenteditable text are deliberately absent.
+  if (element instanceof HTMLElement && element.isContentEditable) return ''
   if (element instanceof HTMLInputElement || element instanceof HTMLTextAreaElement) return ''
   return visibleLabelText(element)
 }
 
 export const isSiteAgentPrivate = (element: Element): boolean => {
   if (element.matches(SKIP_SELECTOR) || element.closest(SKIP_SELECTOR)) return true
-  if (element.closest('[contenteditable]')) return true
+  const editable = element.closest('[contenteditable]')
+  if (editable && (editable !== element || !siteAgentEditableControl(element))) return true
   if (element instanceof HTMLInputElement) {
     if (element.type === 'password' || element.type === 'hidden') return true
     const tokens = element.autocomplete.toLowerCase().split(/\s+/)
     if (tokens.some((token) => ['current-password', 'new-password', 'one-time-code'].includes(token)
       || token.startsWith('cc-'))) return true
   }
-  return element instanceof HTMLElement && element.isContentEditable
+  return element instanceof HTMLElement && element.isContentEditable && !siteAgentEditableControl(element)
 }
 
 export const isSiteAgentVisible = (element: Element): boolean => {
@@ -106,10 +109,12 @@ export type SiteObserverOptions = {
 }
 
 const isCandidate = (element: Element): boolean => CONTROL_TAGS.has(element.tagName)
+  || Boolean(siteAgentEditableControl(element))
   || CONTROL_ROLES.has(element.getAttribute('role') ?? '')
   || (element instanceof HTMLElement && element.hasAttribute('tabindex') && element.tabIndex >= 0)
 
 const operationsOf = (element: Element): ObservedControl['operations'] => {
+  if (siteAgentEditableControl(element)) return ['click', 'fill']
   if (element instanceof HTMLSelectElement) return ['click', 'select']
   if (element instanceof HTMLInputElement) return siteAgentInputOperations(element.type)
   if (element instanceof HTMLTextAreaElement) return ['click', 'fill']
@@ -171,7 +176,8 @@ export class SiteObserver {
         if (element.shadowRoot && isSiteAgentVisible(element)) gaps.push('open_shadow_root')
         if (element.tagName === 'IFRAME' && isSiteAgentVisible(element)) gaps.push('frame')
         if (element.tagName === 'CANVAS' && isSiteAgentVisible(element)) gaps.push('canvas')
-        if (element.hasAttribute('contenteditable') && element.getClientRects().length > 0) gaps.push('contenteditable')
+        if (element.hasAttribute('contenteditable') && !siteAgentEditableControl(element)
+          && element.getClientRects().length > 0) gaps.push('contenteditable')
       }
       if (roots.some((root) => root.contains(element)) && isCandidate(element) && isSiteAgentVisible(element)) {
         const ref = `r${this.revision}-${++this.nextRef}`
@@ -179,7 +185,8 @@ export class SiteObserver {
         const name = this.redact(nameOf(element).replace(/\s+/g, ' ').trim()).slice(0, 160)
         if (element instanceof HTMLInputElement && element.type === 'file') gaps.push('file_input')
         controls.push({ ref, role: roleOf(element), name, operations: operationsOf(element),
-          ...(element instanceof HTMLInputElement ? { type: element.type } : {}),
+          ...(element instanceof HTMLInputElement ? { type: element.type }
+            : siteAgentEditableControl(element) ? { type: siteAgentEditableControl(element)!.format } : {}),
           disabled: element.matches(':disabled') || element.getAttribute('aria-disabled') === 'true',
           ...(this.options.includeText && element instanceof HTMLSelectElement
             ? { options: [...element.options].filter((option) => !isSiteAgentPrivate(option)).slice(0, 20)
@@ -223,7 +230,7 @@ export class SiteObserver {
       let node: Node | null
       while ((node = walker.nextNode()) && visited++ < MAX_VISITED && length < 20_000) {
         const parent = node.parentElement
-        if (!parent || parent.closest('script, style, template, input, textarea, select')
+        if (!parent || parent.closest('script, style, template, input, textarea, select, [contenteditable]')
           || !isSiteAgentVisible(parent)) continue
         const text = this.redact(node.textContent?.replace(/\s+/g, ' ').trim() ?? '')
         if (text) { parts.push(text); length += text.length + 1 }

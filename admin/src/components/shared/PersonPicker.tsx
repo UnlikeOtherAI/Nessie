@@ -126,6 +126,7 @@ export const PersonPicker = ({
       >
         <div className="border-b border-[color:var(--sep)] p-2">
           <input
+            aria-label={t('person.search')}
             className="admin-input"
             onChange={(event) => {
               setQuery(event.target.value)
