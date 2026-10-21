@@ -183,7 +183,9 @@ try {
       assert.equal(await frame.getByRole('alert').count(), 0)
       assert.equal(requests.length - first, expectedRounds, 'The inspected action must finish before the eight-round limit')
     }
-    await verifyChatPresentation({ page, frame, width, directory, send, requests, queue, release: async () => {
+    await verifyChatPresentation({ page, frame, width, directory, send, requests, queue,
+      waitForPending: () => until(() => releasePending, 'The chat presentation model request did not start'),
+      release: async () => {
       await until(() => releasePending, 'The chat presentation model request did not start')
       releasePending()
       releasePending = undefined

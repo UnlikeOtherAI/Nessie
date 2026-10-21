@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { resolve } from 'node:path'
 
 /** Real protected-frame presentation; upstream responses are controlled by the existing fixture. */
-export const verifyChatPresentation = async ({ page, frame, width, directory, send, requests, queue, release }) => {
+export const verifyChatPresentation = async ({ page, frame, width, directory, send, requests, queue, waitForPending, release }) => {
   const field = frame.getByRole('textbox', { name: 'Message', exact: true })
   const log = frame.getByRole('log')
   const screenshot = (state) => page.screenshot({
@@ -41,6 +41,7 @@ export const verifyChatPresentation = async ({ page, frame, width, directory, se
   }
   assert.equal(await log.evaluate((node) => node.scrollHeight > node.clientHeight), true)
   await send('What happens next?', [{ reply: 'The page is ready. You can choose a visible item to continue.', defer: true }])
+  await waitForPending()
   await frame.getByRole('button', { name: 'Stop', exact: true }).waitFor()
   await screenshot('pending')
   await field.fill('I am preparing my next question.')
