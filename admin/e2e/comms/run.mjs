@@ -5,9 +5,6 @@ import { mkdir } from 'node:fs/promises'
 import { homedir } from 'node:os'
 import { join } from 'node:path'
 import { chromium } from 'playwright-core'
-import { assertAdvertisedCoverage } from '../../../packages/site-agent-browser/e2e/capabilities/assert-advertised-coverage.mjs'
-import { inspectWithTransientRetry } from '../site-agent-clients/inspect.mjs'
-
 import { assertCustomerPictures, createCommsFixtures } from './fixtures.mjs'
 import { walkComposerLocales } from './composer-locales.mjs'
 import { walkInboxLayout, walkIpadInboxLayout } from './inbox-layout.mjs'
@@ -17,107 +14,14 @@ import { walkClientCreation } from './client-creation.mjs'
 import { walkClientImport } from './client-import.mjs'
 import { walkPeopleList } from './people-list.mjs'
 import { createCommsPage as createPage } from './page.mjs'
+import { assertSiteAgentCoverage, installSiteAgentFixture, siteAgentClick } from '../site-agent-clients/browser.mjs'
+import { walkSavedReplyWebmcp, walkSavedRepliesPhone } from './saved-replies.mjs'
 import { adminUrl, startAdmin, warmAdmin } from '../connected-mail/servers.mjs'
 
 const shots = process.env.COMMS_SHOTS_DIR || join(homedir(), '.nessie', 'testing', 'comms-20260928', 'screenshots')
 const assert = (value, message) => { if (!value) throw new Error(message) }
 
 const shot = (page, name) => page.screenshot({ path: join(shots, `${name}.png`), fullPage: true })
-const waitForSavedReplyRow = async (page, label, errors, consoleErrors) => {
-  try {
-    await page.getByRole('table').getByText('Launch update', { exact: true }).waitFor({ timeout: 12_000 })
-  } catch (error) {
-    const rendered = await page.evaluate(() => ({
-      headings: [...document.querySelectorAll('h1,h2,h3')]
-        .filter((element) => element.getBoundingClientRect().width > 0)
-        .map((element) => element.innerText.trim()).filter(Boolean).slice(0, 20),
-      visibleText: document.body.innerText.slice(0, 2_000),
-    })).catch(() => ({ headings: [], visibleText: '<document unavailable>' }))
-    console.error(`Saved replies ${label} diagnostic: ${JSON.stringify({ rendered,
-      browserErrors: errors.slice(-20).map((entry) => entry.slice(0, 500)),
-      consoleErrors: consoleErrors.slice(-20).map((entry) => entry.slice(0, 500)),
-    })}`)
-    throw error
-  }
-}
-const installSiteAgentFixture = async (page) => {
-  await page.addScriptTag({ type: 'module', url: '/e2e/site-agent-clients/bridge.ts' })
-  await page.waitForFunction(() => window.__siteAgentClientsFixture)
-}
-const inspectSiteAgent = async (page) => {
-  const installed = await page.evaluate(() => Boolean(window.__siteAgentClientsFixture)).catch(() => false)
-  if (!installed) {
-    await page.addScriptTag({ type: 'module', url: '/e2e/site-agent-clients/bridge.ts' })
-    await page.waitForFunction(() => window.__siteAgentClientsFixture)
-  }
-  return inspectWithTransientRetry(() => page.evaluate(() => window.__siteAgentClientsFixture.inspectWithInventory()))
-}
-const assertSiteAgentCoverage = async (page, label, expected) => {
-  await inspectSiteAgent(page)
-  try {
-    await page.waitForFunction((target) => {
-      const controls = window.__siteAgentClientsFixture.coverageInventory().supported
-      return target
-        ? controls.some((control) => (!target.role || control.role === target.role)
-          && control.name === target.name && (!target.operation || control.operations.includes(target.operation)))
-        : controls.length > 0
-    }, expected ?? null, { timeout: 25_000 })
-  } catch (error) {
-    // Report the live inventory at the failed gate too; the strict exact-name
-    // check below must not hide whether the control was absent or differently named.
-    const receipt = await inspectSiteAgent(page).catch((inspectionError) => ({
-      snapshot: { status: 'unavailable', error: String(inspectionError) }, inventory: { supported: [] },
-    }))
-    const diagnostic = {
-      label,
-      expected,
-      status: receipt.snapshot?.status,
-      inspectionError: receipt.snapshot?.error,
-      supported: receipt.inventory?.supported?.slice(0, 80).map(({ role, name, operations }) => ({
-        role, name: String(name).slice(0, 160), operations,
-      })),
-      omittedSupported: Math.max(0, (receipt.inventory?.supported?.length ?? 0) - 80),
-    }
-    console.error(`WebMCP readiness diagnostic: ${JSON.stringify(diagnostic)}`)
-    throw error
-  }
-  const { snapshot, inventory } = await inspectSiteAgent(page)
-  let coverage
-  try {
-    coverage = await assertAdvertisedCoverage(page, snapshot, label, () => inventory)
-  } catch (error) {
-    // Keep a mismatch useful without dumping message bodies or editable values.
-    // The synthetic route fixture makes visible accessible names safe evidence.
-    const observed = snapshot.value?.controls ?? []
-    const unmatched = inventory.supported.filter((candidate) => !observed.some((control) =>
-      control.role === candidate.role && control.name === candidate.name))
-    const diagnostic = { label, status: snapshot.status, error: snapshot.error,
-      truncated: snapshot.value?.truncated, supportedCount: inventory.supported.length,
-      unmatched: unmatched.slice(0, 30).map(({ role, name }) => ({ role, name: String(name).slice(0, 160) })),
-      observed: observed.slice(0, 80).map(({ role, name }) => ({ role, name: String(name).slice(0, 160) })),
-      omittedObserved: Math.max(0, observed.length - 80),
-    }
-    console.error(`WebMCP coverage diagnostic: ${JSON.stringify(diagnostic)}`)
-    throw error
-  }
-  return { snapshot, coverage }
-}
-const siteAgentClick = async (page, name) => {
-  const snapshot = (await assertSiteAgentCoverage(page, `before click ${name}`, { role: 'button', name })).snapshot
-  const control = snapshot.value.controls.find((item) => item.role === 'button' && item.name === name)
-  assert(control?.ref, `No live WebMCP ref for ${name}`)
-  const result = await page.evaluate((ref) => window.__siteAgentClientsFixture.tools.execute('page_click', { ref }), control.ref)
-  assert(result.status === 'dispatched', `WebMCP click failed for ${name}: ${JSON.stringify(result)}`)
-}
-const siteAgentFill = async (page, name, value) => {
-  const snapshot = (await assertSiteAgentCoverage(page, `before fill ${name}`, { name, operation: 'fill' })).snapshot
-  const control = snapshot.value.controls.find((item) => item.name === name && item.operations?.includes('fill'))
-  assert(control?.ref, `No live WebMCP fill ref for ${name}`)
-  const result = await page.evaluate(({ ref, value }) => window.__siteAgentClientsFixture.tools.execute('page_fill',
-    { fields: [{ ref, value }] }), { ref: control.ref, value })
-  assert(result.status === 'dispatched', `WebMCP fill failed for ${name}: ${JSON.stringify(result)}`)
-}
-
 /** Nothing may scroll the page itself: the conversation header stays above the timeline. */
 const assertHeaderOnScreen = async (page, step) => {
   const scrolled = await page.evaluate(() => {
@@ -358,66 +262,7 @@ const run = async () => {
     assert(await page.getByRole('button', { name: /Connect my account/ }).count() === 0,
       'DeepCRM still offers a per-person account connection')
     await shot(page, 'crm-settings-deepcrm-desktop')
-    await page.goto(`${adminUrl}/comms/saved-replies`, { waitUntil: 'domcontentloaded' })
-    await page.getByRole('heading', { name: 'Saved replies' }).waitFor()
-    await waitForSavedReplyRow(page, 'desktop', errors, consoleErrors)
-    await assertSiteAgentCoverage(page, 'saved-replies-list')
-    await shot(page, 'saved-replies-desktop')
-    await siteAgentClick(page, 'New reply')
-    await page.getByRole('dialog', { name: 'Save reply' }).waitFor()
-    await assertSiteAgentCoverage(page, 'saved-reply-create-dialog')
-    await shot(page, 'saved-reply-new-dialog-desktop')
-    await siteAgentClick(page, 'Cancel')
-    await siteAgentClick(page, 'Import')
-    await page.getByRole('dialog', { name: 'Import source export' }).waitFor()
-    await assertSiteAgentCoverage(page, 'saved-reply-import-dialog')
-    await shot(page, 'saved-reply-import-dialog-desktop')
-    await page.keyboard.press('Escape')
-    // The page follows the shell's active team and offers no team select of
-    // its own, so another team's replies are never on it.
-    assert(await page.getByRole('combobox', { name: 'Team' }).count() === 0,
-      'Saved replies grew a team select beside the shell\'s own')
-    await page.goto(`${adminUrl}/comms/conversations/${fixture.ids.conversation}`, { waitUntil: 'domcontentloaded' })
-    // At rest the composer is one line; its toolbar unfolds once it has focus.
-    await assertSiteAgentCoverage(page, 'conversation-composer-rest')
-    await page.getByRole('textbox', { name: 'Reply' }).click()
-    await assertSiteAgentCoverage(page, 'conversation-composer-editing')
-    await siteAgentClick(page, 'Saved replies')
-    await assertSiteAgentCoverage(page, 'saved-reply-picker')
-    // The picker button's accessible name includes its visible summary span.
-    await siteAgentClick(page, 'Launch update A reviewed reply about launch dates.')
-    await page.waitForFunction(() => document.querySelector('textarea[aria-label="Reply"]')?.value
-      .includes('We will share the launch date when it is confirmed.'))
-    assert((await page.getByRole('textbox', { name: 'Reply' }).inputValue())
-      .includes('We will share the launch date when it is confirmed.'),
-    'The selected published Knowledge reply did not enter the composer')
-    await shot(page, 'saved-reply-in-composer-desktop')
-    // Saving what was written as a reply of its own is the picker's last row.
-    await siteAgentClick(page, 'Saved replies')
-    await assertSiteAgentCoverage(page, 'saved-reply-picker-with-draft')
-    const saveDraft = page.getByRole('button', { name: 'Save what you wrote as a reply…', exact: true })
-    await page.getByText('Tip: type / while writing to search these', { exact: true }).waitFor()
-    assert(await saveDraft.isEnabled(), 'Save what you wrote is unavailable for an editable reply draft')
-    await shot(page, 'saved-replies-picker-desktop')
-    await siteAgentClick(page, 'Save what you wrote as a reply…')
-    await page.getByText('Review and edit the reply for this team').waitFor()
-    await assertSiteAgentCoverage(page, 'save-as-reply-dialog')
-    assert((await page.locator('#saved-reply-body').inputValue())
-      .includes('We will share the launch date when it is confirmed.'),
-    'The staff response was not offered for review')
-    // Required FormField labels include their visible, accessible `*` marker.
-    await siteAgentFill(page, 'Reply title *', 'Approved launch guidance')
-    await siteAgentFill(page, 'Reply *', 'Share the launch date after confirmation.')
-    await shot(page, 'save-as-reply-draft-desktop')
-    assert(errors.length === 0, `Desktop browser errors: ${errors.join('\n')}`)
-    assert(fixture.shell.unhandled.length === 0, `Unexpected shell requests: ${JSON.stringify(fixture.shell.unhandled)}`)
-    await siteAgentClick(page, 'Save draft')
-    await page.waitForFunction(() => window.location.pathname.startsWith('/knowledge-base/spaces/'))
-    assert(fixture.savedDrafts.length === 1, 'Reviewed reply did not create a Knowledge draft')
-    assert(fixture.savedDrafts[0].body === 'Share the launch date after confirmation.',
-      `Saved reply body differs from the reviewed text: ${JSON.stringify(fixture.savedDrafts[0])}`)
-    assert(fixture.savedDrafts[0].labels.includes('comms-saved-reply'),
-      'Saved reply draft is missing the canonical Knowledge label')
+    await walkSavedReplyWebmcp({ adminUrl, errors, fixture, page, shot, consoleErrors })
     await context.close()
 
     const phoneFixture = createCommsFixtures()
@@ -456,11 +301,7 @@ const run = async () => {
     await phone.page.getByRole('textbox', { name: 'Reply' }).waitFor()
     assert(await phone.page.getByRole('textbox', { name: 'Reply' }).inputValue() ===
       'Phone draft stays with this conversation.', 'Reply draft was lost after Back')
-    await phone.page.goto(`${adminUrl}/comms/saved-replies`, { waitUntil: 'domcontentloaded' })
-    await waitForSavedReplyRow(phone.page, 'phone', errors, consoleErrors)
-    await shot(phone.page, 'saved-replies-phone-320')
-    assert(!await phone.page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth),
-      '320px Saved replies directory overflows horizontally')
+    await walkSavedRepliesPhone({ adminUrl, errors, page: phone.page, shot, consoleErrors })
     phoneFixture.setEndpointHealth('catching_up')
     await phone.page.goto(`${adminUrl}/comms/accounts`, { waitUntil: 'domcontentloaded' })
     await phone.page.locator(`a[href="/comms/accounts/${phoneFixture.ids.endpoint}"]`).click()
