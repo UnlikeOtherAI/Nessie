@@ -86,6 +86,7 @@ file is the rule**.
   and removed by migration, so they cannot shadow the product-bound app API key.
   Generic instance test, refresh, healthcheck, and delete operations reject the
   integration-managed instance with `MCP_INSTANCE_MANAGED_BY_INTEGRATION`;
+  healthcheck rejects it before admitting a probe caller or contacting the provider.
   generic secret writes are also rejected, and PA probe/uninstall tools tell
   callers the connector is managed by its product; team enablement is its sole
   lifecycle path. Ledger
