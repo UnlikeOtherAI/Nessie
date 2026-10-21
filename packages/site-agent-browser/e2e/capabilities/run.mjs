@@ -67,6 +67,17 @@ try {
     const listCoverage = await assertAdvertisedCoverage(page, list, 'list')
     assert.ok(listCoverage.excluded.disabled > 0, 'disabled controls are reported outside actionable coverage')
     coverage.push({ surface: 'list', ...listCoverage })
+    const indexedMutation = await page.evaluate(() => window.capabilitiesFixture.inspectDuringIndexMutation())
+    assert.equal(indexedMutation.status, 'failed',
+      `A page mutation during async capability indexing cannot return a complete old snapshot: ${JSON.stringify(indexedMutation)}`)
+    assert.ok(['page_changed', 'stale_capabilities'].includes(indexedMutation.error),
+      `The concurrent scan reports a structured stale result: ${JSON.stringify(indexedMutation)}`)
+    const afterIndexedMutation = await inspect()
+    assert.equal(afterIndexedMutation.status, 'observed')
+    assert.ok(afterIndexedMutation.value.controls.some(({ name }) => name === 'Added during capability indexing'),
+      'A fresh inspection sees the control added while the earlier capability index was pending')
+    coverage.push({ surface: 'index-mutation',
+      ...(await assertAdvertisedCoverage(page, afterIndexedMutation, 'index-mutation')) })
     let leaseSnapshot = await inspect()
     let leaseAction = leaseSnapshot.value.controls.find(({ name }) => name === 'Lease action')
     await page.evaluate(() => window.capabilitiesFixture.tickClock())

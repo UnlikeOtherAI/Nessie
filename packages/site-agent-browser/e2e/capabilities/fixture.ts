@@ -380,6 +380,36 @@ fixtureWindow.capabilitiesFixture = {
       else Reflect.deleteProperty(performance, 'now')
     }
   },
+  inspectDuringIndexMutation: async () => {
+    const subtle = crypto.subtle
+    const previous = Object.getOwnPropertyDescriptor(subtle, 'digest')
+    const digest = subtle.digest.bind(subtle)
+    let startedResolve!: () => void
+    let releaseResolve!: () => void
+    const started = new Promise<void>((resolve) => { startedResolve = resolve })
+    const released = new Promise<void>((resolve) => { releaseResolve = resolve })
+    let paused = false
+    Object.defineProperty(subtle, 'digest', { configurable: true,
+      value: async (algorithm: AlgorithmIdentifier, data: BufferSource) => {
+        if (!paused) { paused = true; startedResolve(); await released }
+        return digest(algorithm, data)
+      },
+    })
+    try {
+      const pending = tools.inspect()
+      await started
+      const lateControl = document.createElement('button')
+      lateControl.id = 'late-index-control'
+      lateControl.textContent = 'Added during capability indexing'
+      main.append(lateControl)
+      await new Promise((resolve) => setTimeout(resolve, 0))
+      releaseResolve()
+      return await pending
+    } finally {
+      if (previous) Object.defineProperty(subtle, 'digest', previous)
+      else Reflect.deleteProperty(subtle, 'digest')
+    }
+  },
   duplicateOwners: () => {
     for (const [index, hidden] of [false, false, true].entries()) {
       const root = document.createElement('div'); root.hidden = hidden

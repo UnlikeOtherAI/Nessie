@@ -69,7 +69,11 @@ waits for foreground overlay animations to finish (within a bounded timeout),
 then re-resolves the foreground root until it stays stable. This handles menus
 that begin at zero opacity as page content and become the inspected root after
 their entrance animation, instead of returning a page-transition failure for a
-successful open.
+successful open. The completed control-scan revision is also checked after
+asynchronous capability indexing so a DOM update during fingerprinting cannot
+be returned as a complete stale snapshot. The rendered fixture delays
+fingerprinting, adds a visible control, requires a structured stale result, and
+confirms the next inspection includes the new control.
 
 Browser journeys run locally and headless, never in CI. Evidence lives outside
 disposable worktrees. The native-required journey refuses a missing browser API
