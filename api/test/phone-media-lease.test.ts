@@ -14,7 +14,7 @@ const fixture = (overrides: Partial<PhoneCall> = {}) => {
   let row = { id: randomUUID(), accountSid, providerCallSid: callSid,
     agentId: randomUUID(), modelProvider: 'openai', modelId: 'gpt-realtime-2.1',
     billingState: 'reserved', endedAt: null, direction: 'outbound',
-    callerSubject: null, proofState: 'unstarted', callerProofExpiresAt: null,
+    callerSubject: null, callerAccessScope: null, proofState: 'unstarted', callerProofExpiresAt: null,
     streamNonceHash: null, streamExpiresAt: null, streamClaimedAt: null,
     streamSid: null, createdAt: now, ...overrides } as PhoneCall
   let writes = 0
@@ -51,7 +51,8 @@ test('expired, unauthorised, and unproved member calls never open a media sessio
   const memberRequest = { ...request, callId: member.row().id }
   assert.equal(await preparePhoneMediaLease(member.prisma, memberRequest), null)
   const proved = fixture({ direction: 'inbound', callerSubject: 'uoa-subject',
-    proofState: 'verified', callerProofExpiresAt: new Date(now.getTime() + 5000) })
+    callerAccessScope: 'team_member', proofState: 'verified',
+    callerProofExpiresAt: new Date(now.getTime() + 5000) })
   const provedRequest = { ...request, callId: proved.row().id }
   const nonce = await preparePhoneMediaLease(proved.prisma, provedRequest)
   assert.ok(nonce)

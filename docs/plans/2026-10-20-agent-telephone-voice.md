@@ -12,8 +12,8 @@ Assistant native call retains its route. These are not a callable telephone feat
 admission, provider, call-control and UI paths below are connected and verified.
 The branch also has separate `PhoneCall` and sequenced `PhoneCallEvent` storage
 and a signed Twilio status receipt at `/api/voice/telephone/status?callId=…`.
-Inbound admission records a call with no agent until its external destination or
-verified member's PA is selected; `agentId` is nullable only for that interval.
+Inbound admission records a call with no agent until a verified teammate's
+configured responder is selected; `agentId` is nullable only for that interval.
 No call intent or Twilio VoiceUrl points to this receipt yet. It cannot admit
 or charge for a call on its own.
 The Twilio Calls adapter now supports regional create/read/end/redirect
@@ -40,20 +40,16 @@ and ambiguous member claims hear verification guidance and hang up. Verified
 matches use UOA's call-bound `registered_caller_id` admission without sending
 another SMS code. Nessie stores its short-lived subject, team and expiry on
 the call, distinctly from a signed-in session or fresh telephone SMS proof.
-After that admission, a number's assigned voice specialist stays the target;
-otherwise the call resolves the verified UOA subject to its stable Nessie user
-reference and the person's private PA home in the selected team. It records
-that home's bound PA only when the membership, binding and default thread are
-present. For an
-unmatched external number, an assigned voice specialist stays the target;
-otherwise the call records the SMS channel's automatic responder, if there is
-one. Draft and on-request SMS routes leave the call with no agent for Clients.
-The external call is marked separately and receives no member authority. This
-target selection does not start a paid model or create a Clients conversation.
+After that admission, a team number uses its chosen team specialist. A
+personal number uses its chosen specialist or resolves the owner's PA home in
+the selected team. The caller's scope is frozen separately as team member,
+personal owner, or personal guest. Unknown and unverified callers receive a
+fixed verification explanation and no agent is assigned. Target selection
+does not start a paid model or create a Clients conversation.
 The older signed call-proof callback remains available for a later step-up,
 but the normal incoming route does not invoke it. Admitted calls currently
-hear unavailable because paid model and external Clients voice runtimes are
-unfinished. Unknown callers also hear unavailable. No live VoiceUrl was changed.
+hear unavailable because the paid telephone model runtime is unfinished.
+No live VoiceUrl was changed.
 The selected-team People roster relays UOA's optional verified, opted-in
 `identity.telephoneNumber` to colleagues and labels it verified. The
 organisation-wide roster does not include this field. UOA decides disclosure
@@ -92,9 +88,9 @@ profile's mock browser journey is
 `pnpm --filter @nessie/admin dev:sms-review`; it passed at 390 and 1280 px on
 Maxis, including same-country sender gating, code entry, the verified badge,
 the removal action after verification, and colleague visibility after reload.
-The selected-team voice-agent assignment and independent SMS destination passed
-the focused `--voice-destination-only` browser journey again at 390 and 1280 px
-on Maxis after the selector change. The number's
+The selected-team number ownership, voice-agent assignment and independent SMS
+destination passed the focused `--voice-destination-only` browser journey at
+390 and 1280 px on Maxis after rebuilding the local schema bundle. The number's
 call selector now puts Texts only first, followed by Personal Assistant and
 eligible agents. It enables domestic calling when a call destination is chosen
 and turns calling off when Texts only is chosen. The separate Allow calls
@@ -511,10 +507,12 @@ logs or realtime event payloads. No copied UOA profiles or memberships are added
 
 ## Authority, disclosure and human handoff
 
-An inbound caller is an external Clients participant. Caller ID is useful for
-contact matching only; spoofing, shared numbers and withheld caller ID prevent
-it from authenticating a member. Start unknown callers in an external context.
-Never resolve a phone number into UOA authority or create a local SSO identity.
+An inbound caller is admitted only when UOA attests a verified profile number
+of an active selected-team member for that signed Twilio call or message.
+Unknown callers receive a fixed verification reply and no model access. Caller
+ID alone is lower assurance than a signed-in session: spoofing, shared numbers
+and withheld caller ID still require sensitive actions to step up or receive
+owner approval. Never create a local SSO identity from a telephone number.
 
 Adapt existing endpoint manager/responder grants and live authorizer checks
 (`sms-agent-authority.ts` is a concrete precedent) to voice, with independent
