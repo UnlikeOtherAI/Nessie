@@ -9,6 +9,9 @@ export const NATIVE_CONFIG_FILES = ['package.json', 'pnpm-workspace.yaml',
 const OTHER_PLATFORM_INPUTS = ['executor/menubar-macos/', 'executor/packaging/macos/',
   'executor/packaging/linux/'];
 const ROOT_BUILD_TOOLS = ['@types/node', 'typescript', 'tsx', 'turbo'];
+// This web route allowlist is consumed by the admin and API, never by the
+// executor or desktop runtime. The regression gate checks that boundary.
+const SERVER_ADMIN_SCHEMA_FILES = ['packages/schemas/src/site-agent-routes.ts'];
 
 const scalar = (value) => value.startsWith("'") ? value.slice(1, -1).replaceAll("''", "'")
   : value.startsWith('"') ? JSON.parse(value) : value;
@@ -178,6 +181,7 @@ export function nativeConfigurationChanged(file, before, after, platform = 'wind
 export function filterNativeInputs(files, readBefore, readAfter, platform = 'windows', release = false) {
   return files.filter((file) => {
     if (isNativeDocumentation(file) || isOtherPlatformInput(file)) return false;
+    if (SERVER_ADMIN_SCHEMA_FILES.includes(file)) return false;
     if (isTestInput(file) && (release || EXECUTOR_PACKAGE_INPUTS.some((prefix) => file.startsWith(prefix)))) return false;
     if (file === 'pnpm-lock.yaml') return nativeLockfileChanged(readBefore(file), readAfter(file), platform);
     if (file.endsWith('package.json') || NATIVE_CONFIG_FILES.includes(file)
