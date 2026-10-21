@@ -1,3 +1,4 @@
+import { personalVoiceBookingAuthorized } from './personal-voice-booking-authority.js'
 import type { PrismaClient } from '@prisma/client'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 import { resolveLiveEntitlementDecision } from '@nessie/runtime'
@@ -10,6 +11,7 @@ import { PERSONAL_SMS_BOOKING_PURPOSE } from './personal-sms-booking.js'
 export const personalSmsRunAuthorized = async (prisma: PrismaClient, input: {
   actorContext: AuthorizedActionContext; runId: string; agentId: string; threadId: string
 }): Promise<boolean> => {
+  if (!await personalVoiceBookingAuthorized(prisma, input)) return false
   const booking = input.actorContext.actionContext.purpose === PERSONAL_SMS_BOOKING_PURPOSE
   if (!booking && input.actorContext.actionContext.purpose !== PERSONAL_SMS_OWNER_PURPOSE) return true
   const operation = await prisma.smsOperation.findFirst({ where: { kind: booking ? 'personal_booking' : 'personal_inference',

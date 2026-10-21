@@ -1,0 +1,99 @@
+import type { PrismaClient } from '@prisma/client'
+import { SmsDomainError } from './sms-domain.js'
+import { buildAgentActorContext, startAgentRun } from './agent-run-start.js'
+import { captureRunBillingOrigin } from './run-billing-origin.js'
+import { createHash } from 'node:crypto'
+import { PersonalGuestBooking, validatePersonalGuestWindow, type PersonalGuestBookingInput } from './personal-guest-calendar.js'
+
+export const PERSONAL_SMS_BOOKING_PURPOSE = 'personal_sms.booking_request'
+export const PERSONAL_VOICE_BOOKING_PURPOSE = 'personal_voice.booking_request'
+export const isPersonalGuestBookingPurpose = (purpose: string | undefined) =>
+  purpose === PERSONAL_SMS_BOOKING_PURPOSE || purpose === PERSONAL_VOICE_BOOKING_PURPOSE
+export const personalGuestBookingKind = (purpose: string | undefined) =>
+  purpose === PERSONAL_VOICE_BOOKING_PURPOSE ? 'personal_voice_booking' : 'personal_booking'
+export type PersonalGuestBookingOrigin =
+  | { kind: 'sms'; receiptId: string; delegateRevision: string }
+  | { kind: 'voice'; callId: string; toolCallId: string; callerSubject: string; callerTokenVersion: number
+    ownerSubject: string; bindingRevision: number }
+
+export const personalGuestBookingKey = (origin: PersonalGuestBookingOrigin): string => {
+  const source = origin.kind === 'sms' ? `personal-sms-inference:booking:${origin.receiptId}`
+    : JSON.stringify(['personal-voice-booking', origin.callId, origin.toolCallId])
+  const hex = createHash('sha256').update(source).digest('hex').slice(0, 32)
+  return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-5${hex.slice(13, 16)}-8${hex.slice(17, 20)}-${hex.slice(20)}`
+}
+
+/** The request creates private owner review, never a calendar event or a guest-owned run. */
+export const requestPersonalGuestBooking = async (prisma: PrismaClient, input: {
+  origin: PersonalGuestBookingOrigin; organizationId: string; teamId: string; allocationId: string; numberId: string
+  ownerUserId: string; agentId: string; responderId: string; grantorUserId: string
+  channelId: string; projectId: string | null; booking: PersonalGuestBookingInput
+  authorize: () => Promise<boolean>
+}): Promise<{ status: 'awaiting_owner'; requestId: string }> => {
+  const booking = PersonalGuestBooking.parse(input.booking)
+  validatePersonalGuestWindow({ start: booking.start, end: booking.end })
+  if (Date.parse(booking.end) - Date.parse(booking.start) > 8 * 60 * 60_000) {
+    throw new SmsDomainError('SMS_BOOKING_TOO_LONG')
+  }
+  if (!await input.authorize()) throw new SmsDomainError('SMS_BOOKING_AUTHORITY_UNAVAILABLE')
+  const owner = await captureRunBillingOrigin(prisma, { organizationId: input.organizationId,
+    teamId: input.teamId, grantorUserId: input.ownerUserId })
+  if (!owner?.uoaIdentity) throw new SmsDomainError('SMS_BOOKING_OWNER_UNAVAILABLE')
+  const key = personalGuestBookingKey(input.origin)
+  const purpose = input.origin.kind === 'sms' ? PERSONAL_SMS_BOOKING_PURPOSE : PERSONAL_VOICE_BOOKING_PURPOSE
+  const source = input.origin.kind === 'sms' ? 'SMS' : 'telephone'
+  const sourceBinding = input.origin.kind === 'sms'
+    ? { receiptId: input.origin.receiptId, delegateRevision: input.origin.delegateRevision }
+    : { callId: input.origin.callId, toolCallId: input.origin.toolCallId, callerSubject: input.origin.callerSubject,
+      callerTokenVersion: input.origin.callerTokenVersion, ownerSubject: input.origin.ownerSubject,
+      bindingRevision: input.origin.bindingRevision }
+  await prisma.$transaction(async tx => {
+    await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${key}))`
+    const existing = await tx.smsOperation.findUnique({ where: { organizationId_key: {
+      organizationId: input.organizationId, key } } })
+    if (existing) {
+      const saved = existing.input as Record<string, unknown>
+      if (existing.kind !== personalGuestBookingKind(purpose) || saved.allocationId !== input.allocationId
+        || saved.responderId !== input.responderId || JSON.stringify(saved.booking) !== JSON.stringify(booking)) {
+        throw new SmsDomainError('GUEST_BOOKING_BINDING_CHANGED')
+      }
+      return
+    }
+    if (input.origin.kind === 'voice') {
+      await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${`voice-bookings:${input.origin.callId}`}))`
+      const count = await tx.smsOperation.count({ where: { organizationId: input.organizationId,
+        kind: 'personal_voice_booking', input: { path: ['callId'], equals: input.origin.callId } } })
+      if (count >= 3) throw new SmsDomainError('GUEST_BOOKING_LIMIT')
+    }
+    // This isolated thread is reachable in the owner's PA Conversations list.
+    // The guest's SMS renderer never reads it or any approval/run output.
+    const thread = await tx.thread.create({ data: { channelId: input.channelId, agentId: input.agentId,
+      startedByUserId: input.ownerUserId, title: `${source === 'SMS' ? source : 'Telephone'} scheduling request`,
+      metadata: { personalGuestBookingRequestId: key } } })
+    const kickoff = await tx.message.create({ data: { threadId: thread.id, role: 'system',
+      content: `A verified teammate requested this calendar booking by personal ${source}. `
+        + 'Call calendar_event_create with exactly the following JSON. The owner must approve it in Nessie. '
+        + 'Do not read private events, contact anyone, change these fields, or claim booking before approval.\n'
+        + JSON.stringify(booking), metadata: { personalGuestBookingRequestId: key } } })
+    const actorContext = buildAgentActorContext({ ...input, threadId: thread.id,
+      effectiveUserId: input.ownerUserId, uoaIdentity: owner.uoaIdentity, source: purpose })
+    const run = await startAgentRun(tx, { ...input, threadId: thread.id, messageId: kickoff.id, actorContext,
+      purpose: `Ask the owner to confirm a teammate’s ${source} scheduling request` })
+    await tx.smsOperation.create({ data: { organizationId: input.organizationId, key,
+      numberId: input.numberId, actorUserId: input.grantorUserId, kind: personalGuestBookingKind(purpose), state: 'claimed',
+      input: { ...sourceBinding, allocationId: input.allocationId, agentId: input.agentId,
+        responderId: input.responderId, threadId: thread.id, runId: run.runId,
+        booking } } })
+  })
+  return { status: 'awaiting_owner', requestId: key }
+}
+
+/** Even a valid approval cannot expand this request into other owner tools or changed event fields. */
+export const personalGuestBookingToolAllowed = (toolName: string, args: Record<string, unknown>, booking: unknown) => {
+  if (toolName === 'tool_catalog') return true
+  if (toolName !== 'calendar_event_create') return false
+  const expected = PersonalGuestBooking.safeParse(booking)
+  const actual = PersonalGuestBooking.safeParse(args)
+  return expected.success && actual.success && expected.data.title === actual.data.title
+    && expected.data.start === actual.data.start && expected.data.end === actual.data.end
+}

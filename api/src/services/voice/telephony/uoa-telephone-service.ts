@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto'
 import { z } from 'zod'
 import { safeFetch, type PinnedFetch, type ResolveHost } from '@nessie/runtime'
-import { createTelephoneSmsAdmission, type SmsDispatchBinding } from '@nessie/team-admin'
+import { createTelephoneSmsAdmission, createTelephoneCallAdmission, type SmsDispatchBinding } from '@nessie/team-admin'
 export type { TelephoneSmsAdmission } from '@nessie/team-admin'
 import { signTelephoneServiceAssertion } from '../../uoa-billing-actor.js'
 import { loadUoaTelephoneServiceSettings, invalidUoaBillingResponse,
@@ -16,16 +16,6 @@ const Lookup = Base.extend({ match: z.discriminatedUnion('state', [
   z.object({ state: z.literal('verified'), subject: z.string().min(1),
     verifiedAt: z.string().datetime() }).strict(),
 ]).nullable() }).strict()
-const Admission = z.union([
-  z.object({ status: z.literal('admitted'), authentication: z.literal('registered_caller_id'),
-    assurance: z.literal('registered_caller_id'), possession_verified_this_call: z.literal(false),
-    subject: z.string().min(1), tokenVersion: z.number().int().nonnegative(),
-    organisationId: z.string().uuid(), teamId: z.string().uuid(), callId: z.string().uuid(),
-    issuedAt: z.string().datetime(), expiresAt: z.string().datetime(),
-    ownerActive: z.literal(true).optional() }).strict(),
-  z.object({ status: z.enum(['pending', 'ambiguous', 'no_match', 'invalid', 'owner_inactive']),
-    authentication: z.literal('none'), ownerActive: z.literal(true).optional() }).strict(),
-])
 const Challenge = z.object({ status: z.literal('challenge'), challengeId: z.string().uuid(),
   expiresAt: z.string().datetime(), delivery: z.object({ number: E164,
     code: z.string().regex(/^[0-9]{6}$/) }).strict() }).strict()
@@ -42,7 +32,7 @@ const Reservation = z.object({ dispatch_id: z.string().uuid(), reservation_id: z
   consumed_credits: z.null(), message_sid: z.null() }).strict()
 
 export type TelephoneLookup = z.infer<typeof Lookup>
-export type TelephoneAdmission = z.infer<typeof Admission>
+export type { TelephoneAdmission } from '@nessie/team-admin'
 export type TelephoneProof = z.infer<typeof Proof>
 export type TelephoneChallenge = z.infer<typeof Challenge>
 
@@ -105,21 +95,7 @@ export const uoaTelephoneService = (deps: TelephoneServiceDeps = {}) => {
       if (!parsed.success) return invalidUoaBillingResponse('an invalid telephone lookup')
       return parsed.data
     },
-    callAdmission: async (input: { organizationId: string; teamId: string; callId: string;
-      number: string; ownerSubject?: string | null }): Promise<TelephoneAdmission> => {
-      const parsed = Admission.safeParse(await post({ ...input,
-        path: '/apps/v1/nessie/phone-profile/call-admission' }))
-      if (!parsed.success) return invalidUoaBillingResponse('an invalid registered caller admission')
-      if (parsed.data.status === 'admitted' && (parsed.data.organisationId !== input.organizationId
-        || parsed.data.teamId !== input.teamId || parsed.data.callId !== input.callId
-        || (input.ownerSubject && parsed.data.ownerActive !== true)
-        || Date.parse(parsed.data.issuedAt) > Date.now() + 30_000
-        || Date.parse(parsed.data.expiresAt) <= Date.now()
-        || Date.parse(parsed.data.expiresAt) > Date.now() + 5 * 60_000 + 30_000)) {
-        return invalidUoaBillingResponse('a mismatched registered caller admission')
-      }
-      return parsed.data
-    },
+    callAdmission: createTelephoneCallAdmission(settings, deps),
     smsAdmission: createTelephoneSmsAdmission(settings, deps),
     startProof: async (input: { organizationId: string; teamId: string; callId: string;
       number: string }): Promise<TelephoneChallenge | z.infer<typeof NoProof>> => {
