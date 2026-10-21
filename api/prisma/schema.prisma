@@ -15275,6 +15275,8 @@ model DashboardSourceAuthorityEpoch {
   datasets DashboardDataset[]
   @@index([sourceId, revision])
   @@map("dashboard_source_authority_epochs")
+}
+
 /// The organisation's one company email signature: Markdown with `{KEY}` merge
 /// fields, rendered at send time (docs/standards/email-signatures.md).
 model EmailSignatureTemplate {
