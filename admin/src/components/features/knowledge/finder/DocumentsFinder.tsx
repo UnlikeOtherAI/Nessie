@@ -517,6 +517,11 @@ export const DocumentsFinder = ({
   return (
     <div className="relative flex h-full min-h-0 flex-col bg-[color:var(--main)] text-[color:var(--tx)]">
       {treeView ? null : toolbar}
+      {/* On `single` the strip only exists while something is uploading, and
+          it sits under the header: the foot of a phone screen is behind the
+          keyboard or below the fold, and a progress bar nobody sees is no
+          progress bar. */}
+      {single ? statusBar : null}
       <div className="flex min-h-0 flex-1">
         {scopeReadUnavailable ? (
           <FinderScopeReadState query={pagesQuery} />
@@ -571,7 +576,7 @@ export const DocumentsFinder = ({
           </div>
         )}
       </div>
-      {treeView ? null : statusBar}
+      {treeView || single ? null : statusBar}
       {documentPane && view !== 'tree' ? (
         <div className="absolute inset-0 z-[var(--layer-stack)] bg-[color:var(--main)]">{documentPane}</div>
       ) : null}

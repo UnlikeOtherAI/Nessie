@@ -77,10 +77,12 @@ export const ProjectsSidebarNav = ({
 
   const handleBoardCreated = (board: BoardRecord) => {
     if (!boardCreateProjectId) return
-    // A board nobody can configure is not a board that was created: open the
-    // list if it was closed, then land on the new board's own settings.
+    // Open the list if it was closed, then land on the board itself — the
+    // place a person made it for. Its settings stay one press away in the
+    // board's Configure menu, so creating is not a detour through them.
     expandBoards(boardCreateProjectId)
-    void navigate(`/projects/${boardCreateProjectId}/boards/${board.id}/settings`, {
+    const boardQuery = board.isDefault ? '' : `?board=${encodeURIComponent(board.id)}`
+    void navigate(`/projects/${boardCreateProjectId}/board${boardQuery}`, {
       replace: currentProjectId === boardCreateProjectId,
     })
   }
