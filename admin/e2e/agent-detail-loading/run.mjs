@@ -15,7 +15,7 @@ try {
   assert.equal(fixtureResponse.status, 200)
   const fixtureHtml = await fixtureResponse.text()
   assert.ok(fixtureHtml.includes('/@vite/client'), 'fixture uses this worktree source')
-  const page = await browser.newPage({ viewport: { width: 590, height: 1280 } })
+  const page = await browser.newPage({ viewport: { width: 589, height: 1280 } })
   const errors = []
   page.on('pageerror', (error) => errors.push(String(error)))
   await page.route('**/admin/agents/**', async (route) => {
@@ -36,7 +36,7 @@ try {
   assert.ok(!requests.some((request) => request.includes('/api/tools')),
     'Personal Assistant does not fetch the designer tool catalogue')
   assert.deepEqual(errors, [])
-  await page.screenshot({ path: resolve(output, 'agent-detail-after-590x1280.png') })
+  await page.screenshot({ path: resolve(output, 'agent-detail-after-589x1280.png') })
   await page.close()
   process.stdout.write(`Agent detail recovered after one failed read; screenshot: ${output}\n`)
 } finally {
