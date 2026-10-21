@@ -27,7 +27,7 @@ const Reservation = z.object({ reservation_id: Id, dispatch_id: Id,
   claim_expires_at: z.string().datetime() }).strict()
 const BillingOrigin = z.object({ subject: Id, token_version: z.number().int().min(0),
   organisation_id: Id, team_id: Id, expires_at: z.string().datetime() }).strict()
-const Grant = z.object({ id: Id, number_id: Id, allocation_id: Id, delegate_id: Id,
+export const VoiceGrantSchema = z.object({ id: Id, number_id: Id, allocation_id: Id, delegate_id: Id,
   direction: z.enum(['inbound', 'outbound']), purpose: z.enum(['agent_call', 'human_transfer']),
   max_duration_seconds: z.number().int().min(1).max(14400),
   max_concurrent_calls: z.number().int().min(1).max(20),
@@ -86,7 +86,7 @@ export const uoaVoiceBilling = (deps: Deps = {}) => {
   }
   return {
     grantRead: async (body: { product: string; grant_id: string }) => {
-      const parsed = Grant.safeParse(await post(BILLING_VOICE_PATHS.grantRead, body))
+      const parsed = VoiceGrantSchema.safeParse(await post(BILLING_VOICE_PATHS.grantRead, body))
       if (!parsed.success || parsed.data.id !== body.grant_id) {
         return invalidUoaBillingResponse('a mismatched Voice grant')
       }
@@ -101,7 +101,7 @@ export const uoaVoiceBilling = (deps: Deps = {}) => {
       return parsed.data
     },
     grantRevoke: async (body: { product: string; grant_id: string }) => {
-      const parsed = Grant.safeParse(await post(BILLING_VOICE_PATHS.grantRevoke, body))
+      const parsed = VoiceGrantSchema.safeParse(await post(BILLING_VOICE_PATHS.grantRevoke, body))
       if (!parsed.success || parsed.data.id !== body.grant_id || parsed.data.state !== 'revoked'
         || parsed.data.billing_origin) {
         return invalidUoaBillingResponse('an invalid Voice grant revocation')
