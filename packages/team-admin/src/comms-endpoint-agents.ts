@@ -186,6 +186,9 @@ export const setCommsEndpointAgentAccess = async (
       const personalHome = personalAllocation?.personalOwnerSub ? await personalSmsOwnerHome(tx, {
         organizationId: input.organizationId, teamId: endpoint.teamId, ownerSubject: personalAllocation.personalOwnerSub,
       }) : null
+      if (personalAllocation && !personalHome) {
+        throw new CommsEndpointAgentError('AGENT_ACCESS_UNAVAILABLE', 'The owner must have a private PA home in this team')
+      }
       const personalAssistant = personalHome?.agentId === input.agentId
       if (!personalAssistant && !eligibleAgent(agent, input.organizationId)) {
         throw new CommsEndpointAgentError('AGENT_NOT_ELIGIBLE', 'This agent cannot answer a Clients channel')
