@@ -1,4 +1,4 @@
-import type { PrismaClient } from '@prisma/client'
+import { Prisma, type PrismaClient } from '@prisma/client'
 import { PhoneBillingOperation } from './phone-paid-admission.js'
 import { uoaVoiceBilling } from './uoa-voice-billing.js'
 
@@ -29,10 +29,19 @@ export const reconcilePhoneBilling = async (prisma: PrismaClient, callId: string
     throw new Error('Telephone settlement scope changed')
   }
   if (state.state === 'settled') {
-    await prisma.$transaction([
-      prisma.smsOperation.update({ where: { id: operation.id }, data: { state: 'succeeded' } }),
-      prisma.phoneCall.update({ where: { id: call.id }, data: { billingState: 'settled' } }),
-    ])
+    if (state.consumed_credits === null) throw new Error('Telephone settled without a charge')
+    const consumed = new Prisma.Decimal(state.consumed_credits)
+    await prisma.$transaction(async tx => {
+      await tx.$queryRaw`SELECT id FROM phone_calls WHERE id = ${call.id}::uuid FOR UPDATE`
+      const current = await tx.phoneCall.findUniqueOrThrow({ where: { id: call.id } })
+      if (current.consumedCredits && !current.consumedCredits.equals(consumed)) {
+        throw new Error('Telephone settled charge changed')
+      }
+      await tx.smsOperation.update({ where: { id: operation.id }, data: { state: 'succeeded' } })
+      await tx.phoneCall.update({ where: { id: call.id }, data: {
+        billingState: 'settled', consumedCredits: consumed,
+      } })
+    })
   }
 }
 

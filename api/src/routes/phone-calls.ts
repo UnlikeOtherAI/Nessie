@@ -16,6 +16,7 @@ import { admitPaidPhoneCall, PhoneBillingOperation, type TelephoneModel } from
 import { configurePhoneVoiceGrants } from '../services/voice/telephony/phone-voice-grants.js'
 import { uoaVoiceBilling } from '../services/voice/telephony/uoa-voice-billing.js'
 import { reconcilePhoneBilling } from '../services/voice/telephony/phone-billing-recovery.js'
+import { readPhoneCallUsage } from '../services/voice/telephony/phone-call-usage.js'
 
 export const registerPhoneCallRoutes = (app: FastifyInstance, deps: RouteDeps, sms: CommsSmsRuntime | null,
   resolveModel: (agentId: string) => Promise<TelephoneModel | null>) => {
@@ -48,15 +49,31 @@ export const registerPhoneCallRoutes = (app: FastifyInstance, deps: RouteDeps, s
     }), orderBy: { createdAt: 'desc' }, take: 50,
     select: { id: true, direction: true, fromNumber: true, toNumber: true, status: true,
       billingState: true, dispatchState: true, createdAt: true, answeredAt: true, endedAt: true, agentId: true,
-      callerSubject: true, initiatedBySubject: true, transfer: { select: { id: true, toNumber: true,
-        state: true, providerStatus: true, billingState: true, deadline: true, createdAt: true } } } })
-    return { calls: calls.map(({ callerSubject, initiatedBySubject, transfer, ...call }) => ({ ...call,
+      callerSubject: true, initiatedBySubject: true, durationSeconds: true, consumedCredits: true,
+      transfer: { select: { id: true, toNumber: true, state: true, providerStatus: true,
+        billingState: true, deadline: true, createdAt: true, durationSeconds: true,
+        consumedCredits: true } } } })
+    return { calls: calls.map(({ callerSubject, initiatedBySubject, transfer, consumedCredits, ...call }) => ({ ...call,
+      participantSubject: call.direction === 'inbound' ? callerSubject : initiatedBySubject,
+      consumedCredits: consumedCredits?.toString() ?? null,
       historyAvailable: mayReadPhoneTranscript({ ...call, callerSubject, initiatedBySubject },
         actor.actionContext.uoaIdentity?.subject ?? null),
       transfer: transfer ? { id: transfer.id, to: transfer.toNumber, state: transfer.state,
         status: transfer.providerStatus, billingState: transfer.billingState,
-        deadline: transfer.deadline, createdAt: transfer.createdAt } : null,
+        deadline: transfer.deadline, createdAt: transfer.createdAt,
+        durationSeconds: transfer.durationSeconds,
+        consumedCredits: transfer.consumedCredits?.toString() ?? null } : null,
     })) }
+  })
+  app.get('/api/voice/telephone/usage', async (request, reply) => {
+    const access = await resolvePhoneCallAccess(deps, request, reply)
+    if (!access) return reply
+    const query = parseInput(z.object({ month: z.string().regex(/^\d{4}-(?:0[1-9]|1[0-2])$/).optional() })
+      .strict(), request.query, reply, 'query')
+    if (!query) return reply
+    const month = query.month ?? new Date().toISOString().slice(0, 7)
+    return readPhoneCallUsage(deps.prisma, { organizationId: access.actor.tenant.organizationId,
+      teamId: access.actor.tenant.teamId!, month })
   })
   app.post('/api/voice/telephone/calls', async (request, reply) => {
     if (!requireMailMutationRequest(request, reply, deps)) return reply

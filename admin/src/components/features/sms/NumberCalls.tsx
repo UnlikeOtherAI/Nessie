@@ -9,6 +9,7 @@ import { FormField } from '../../shared/FormField'
 import { Input } from '../../shared/FormControls'
 import { Section } from '../../shared/PageBody'
 import { TelephoneCallHistory } from '../voice/TelephoneCallHistory'
+import { useFullTeamRoster } from '../../../facades/users/team-members'
 
 const E164 = /^\+[1-9][0-9]{6,14}$/
 
@@ -16,6 +17,8 @@ const E164 = /^\+[1-9][0-9]{6,14}$/
 export const NumberCalls = ({ number }: { number: SmsNumber }) => {
   const { t, i18n } = useTranslation('sms')
   const calls = useTelephoneCalls(number.canManage)
+  const roster = useFullTeamRoster(number.teamId, 'all', number.canManage)
+  const names = new Map(roster.data?.map(person => [person.uoaSub, person.displayName ?? person.uoaSub]) ?? [])
   const start = useStartTelephoneCall()
   const end = useEndTelephoneCall()
   const transfer = useTransferTelephoneCall()
@@ -81,6 +84,15 @@ export const NumberCalls = ({ number }: { number: SmsNumber }) => {
           render: call => status(call.status) },
         { key: 'time', header: t('callTime'), secondary: true,
           render: call => date(call.createdAt) },
+        { key: 'participant', header: t('callParticipant'), secondary: true,
+          render: call => call.participantSubject
+            ? names.get(call.participantSubject) ?? t('memberUnavailable')
+            : t('callUsageOutside') },
+        { key: 'duration', header: t('callDuration'), secondary: true,
+          render: call => call.durationSeconds === null ? '—'
+            : `${Math.floor(call.durationSeconds / 60)}:${String(call.durationSeconds % 60).padStart(2, '0')}` },
+        { key: 'credits', header: t('callCredits'), secondary: true,
+          render: call => call.consumedCredits === null ? '—' : call.consumedCredits },
         { key: 'action', header: t('callAction'), render: call => <div className="flex flex-wrap gap-2">
           {!call.endedAt && ['initiated', 'ringing', 'in-progress'].includes(call.status)
             ? <button className="admin-button admin-button-secondary" disabled={end.isPending}

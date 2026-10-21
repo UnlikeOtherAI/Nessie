@@ -1,5 +1,6 @@
 import type { PrismaClient } from '@prisma/client'
-import { TwilioCallStatusCallback, nextPhoneCallStatus, type PhoneCallProgress } from './twilio-call-status.js'
+import { TwilioCallStatusCallback, nextPhoneCallStatus, terminalPhoneCallStatus,
+  type PhoneCallProgress } from './twilio-call-status.js'
 
 /** Serialize callbacks on the durable call row; Twilio fires in order but delivery is unordered. */
 export const recordPhoneCallStatus = async (prisma: PrismaClient, input: {
@@ -18,6 +19,7 @@ export const recordPhoneCallStatus = async (prisma: PrismaClient, input: {
     const inserted = await tx.phoneCallEvent.createMany({ data: [{
       callId: call.id, sequenceNumber: callback.SequenceNumber,
       status: callback.CallStatus, errorCode: callback.ErrorCode,
+      durationSeconds: terminalPhoneCallStatus(callback.CallStatus) ? callback.CallDuration ?? null : null,
     }], skipDuplicates: true })
     if (inserted.count === 0) return 'recorded'
     const next = nextPhoneCallStatus({ status: call.status as PhoneCallProgress,
@@ -31,6 +33,9 @@ export const recordPhoneCallStatus = async (prisma: PrismaClient, input: {
       ...(callback.CallStatus === 'completed' || callback.CallStatus === 'busy'
         || callback.CallStatus === 'failed' || callback.CallStatus === 'no-answer'
         || callback.CallStatus === 'canceled' ? { endedAt: call.endedAt ?? new Date() } : {}),
+      ...(terminalPhoneCallStatus(callback.CallStatus) && callback.CallDuration !== undefined
+        && call.durationSeconds === null
+        ? { durationSeconds: callback.CallDuration } : {}),
     } })
     return 'recorded'
   })
