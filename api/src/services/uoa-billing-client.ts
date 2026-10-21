@@ -280,6 +280,10 @@ const requestBilling = async (
   // Validate the path first: the assertion's audience is exactly the
   // endpoint this request hits, and a rejected action must never be signed.
   const url = billingUrl(settings, path)
+  if (path.startsWith('/billing/v1/voice/') && path !== BILLING_VOICE_PATHS.grant) {
+    throw new UoaBillingError('UOA_BILLING_ACTION_INVALID',
+      'Voice runtime requests require the Voice machine key.', 502)
+  }
   let appKey = settings.appKey
   // The organisation-billing read and the billing-region choice are customer-lifecycle actions at UOA.
   const organisationLifecycle = ORGANISATION_LIFECYCLE_PATHS.includes(path)
