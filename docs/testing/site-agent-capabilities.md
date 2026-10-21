@@ -58,6 +58,16 @@ Help from its header, operates the Chat tab above the composer, and verifies the
 draft remains intact. The wide rail must leave focus free to return to the
 composer; the phone sheet remains a focus-trapping dialog.
 
+The rendered pilot also opens the real standalone document-window route with an
+authenticated selected-team session and team-scoped space/page responses. It
+checks the shared Help and Chat doorway on the reader, editor and version-history
+dialog, confirms the window has no admin navigation sidebar, and retires the
+selected-team content context to verify the old document and doorway disappear.
+These controlled fixture callbacks establish the rendered host integration, not
+live authentication or production data isolation. Browser capability inspection
+waits for foreground overlay animations to finish (within a bounded timeout) so
+an opening menu is not reported as a complete stale page scan.
+
 Browser journeys run locally and headless, never in CI. Evidence lives outside
 disposable worktrees. The native-required journey refuses a missing browser API
 and exercises the installed Chrome implementation with its WebMCP testing flag.

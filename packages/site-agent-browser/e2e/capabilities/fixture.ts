@@ -109,7 +109,12 @@ const render = (screen: 'list' | 'detail' | 'edit') => {
       (event.currentTarget as HTMLElement).setAttribute('aria-checked', 'true')
     }
     main.querySelector<HTMLElement>('[role="tab"]')!.onclick = () => main.setAttribute('data-tab', 'details')
-    main.querySelector<HTMLElement>('#menu-open')!.onclick = () => { main.querySelector<HTMLElement>('#menu')!.hidden = false }
+    main.querySelector<HTMLElement>('#menu-open')!.onclick = () => {
+      const menu = main.querySelector<HTMLElement>('#menu')!
+      menu.hidden = false
+      menu.animate([{ opacity: 0, transform: 'translateY(-4px)' }, { opacity: 1, transform: 'translateY(0)' }],
+        { duration: 140, easing: 'ease-out' })
+    }
     main.querySelector<HTMLElement>('[role="menuitem"]')!.onclick = () => { main.querySelector<HTMLElement>('#menu')!.hidden = true }
     const editor = main.querySelector<HTMLElement>('[aria-label="Description"]')!
     cleanupEditor = registerSiteAgentControl(editor, { format: 'markdown', fill: async (value) => {
