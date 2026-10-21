@@ -7,6 +7,7 @@ import { SmsE164, SmsProviderError } from './sms-provider-request.js'
 import { smsAcquireNumber, smsFindAvailableNumber, smsFindOwnedNumber } from './sms-provider-numbers.js'
 import { smsReadBundle } from './sms-provider-regulatory.js'
 import { smsReadAddress, SmsLegalAddress } from './sms-provider-addresses.js'
+import { ensureDomesticVoiceDialing } from './voice-dialing-permissions.js'
 
 const Input = z.object({ applicationId: z.string().uuid(), number: SmsE164,
   name: z.string().trim().min(1).max(120), description: z.string().max(1000),
@@ -110,6 +111,7 @@ export const purchaseSmsNumber = async (deps: SmsDomainDeps, actor: SmsActor, ra
     }
     throw new SmsDomainError('NUMBER_UNAVAILABLE')
   }
+  if (input.allowCalls) await ensureDomesticVoiceDialing(deps.provider, application.country)
   let addressSid: string | null = null
   if (selected.addressRequirements !== 'none') {
     const address = input.addressId ? await deps.prisma.smsAddress.findFirst({ where: {

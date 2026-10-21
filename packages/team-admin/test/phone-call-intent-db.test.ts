@@ -37,6 +37,11 @@ test('outbound voice intent requires the current team binding and one paid reser
         return new Response(JSON.stringify({ phone_number: destination,
           country_code: destination.startsWith('+44') ? 'GB' : 'US' }))
       }
+      let geoReady = true
+      const dialing = () => new Response(JSON.stringify({ iso_code: 'GB',
+        low_risk_numbers_enabled: geoReady,
+        high_risk_special_numbers_enabled: false,
+        high_risk_tollfraud_numbers_enabled: false }))
       const lookupProvider = { config: f.deps.provider.config, fetchImpl: lookup }
       const claim = (raw: typeof input) => claimOutboundPhoneCall(f.prisma, lookupProvider, raw)
       const first = await claim(input)
@@ -47,6 +52,7 @@ test('outbound voice intent requires the current team binding and one paid reser
       let placed = 0
       const provider = { config: f.deps.provider.config, fetchImpl: async (url: string | URL | Request) => {
         if (String(url).includes('/v2/PhoneNumbers/')) return lookup(url)
+        if (String(url).includes('/DialingPermissions/Countries/')) return dialing()
         placed += 1
         return new Response(JSON.stringify({ sid: 'CA' + randomUUID().replaceAll('-', ''),
           account_sid: f.number.accountSid, from: first.fromNumber,
@@ -70,6 +76,7 @@ test('outbound voice intent requires the current team binding and one paid reser
       const uncertainInput = { ...dispatchInput, callId: uncertainIntent.id,
         provider: { config: f.deps.provider.config, fetchImpl: async (url: string | URL | Request) => {
           if (String(url).includes('/v2/PhoneNumbers/')) return lookup(url)
+          if (String(url).includes('/DialingPermissions/Countries/')) return dialing()
           attempts += 1
           throw new Error('Response lost after dispatch')
         } } }
@@ -88,6 +95,7 @@ test('outbound voice intent requires the current team binding and one paid reser
       const conflict = await dispatchOutboundPhoneCall({ ...dispatchInput, callId: conflictIntent.id,
         provider: { config: f.deps.provider.config, fetchImpl: async (url: string | URL | Request) => {
           if (String(url).includes('/v2/PhoneNumbers/')) return lookup(url)
+          if (String(url).includes('/DialingPermissions/Countries/')) return dialing()
           await f.prisma.phoneCall.update({ where: { id: conflictIntent.id }, data: {
             providerCallSid: callbackSid, dispatchState: 'accepted',
           } })
@@ -118,6 +126,13 @@ test('outbound voice intent requires the current team binding and one paid reser
       assert.equal(placed, beforeDomesticCheck)
       assert.equal((await f.prisma.phoneCall.findUniqueOrThrow({ where: { id: domesticIntent.id } }))
         .dispatchState, 'pending')
+      const blockedGeoIntent = await claim({ ...input, idempotencyKey: randomUUID(),
+        billingReservationId: randomUUID() })
+      geoReady = false
+      assert.equal((await dispatchOutboundPhoneCall({ ...dispatchInput,
+        callId: blockedGeoIntent.id })).state, 'unavailable')
+      assert.equal(placed, beforeDomesticCheck)
+      geoReady = true
       await f.prisma.smsNumber.update({ where: { id: f.number.id }, data: { voiceAllowed: false } })
       await assert.rejects(claim({ ...input, idempotencyKey: randomUUID(),
         billingReservationId: randomUUID() }),
