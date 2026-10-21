@@ -24,6 +24,21 @@ const activeSenders = async (prisma: PrismaClient, sms: CommsSmsRuntime | null,
   }, orderBy: { createdAt: 'asc' }, select: { id: true } })
 }
 
+/** Choose a sender only after the same live provider and destination checks used for normal SMS. */
+export const telephoneVerificationSender = async (prisma: PrismaClient, sms: CommsSmsRuntime,
+  organizationId: string, teamId: string, number: string) => {
+  const country = await smsDestinationCountry(sms.provider, number)
+  const senders = await activeSenders(prisma, sms, organizationId, teamId, country)
+  const readiness = smsReplyDependencies(sms, { organizationId })
+  for (const sender of senders) {
+    const authorizeDestination = () => readiness.authorizeDestination({
+      numberId: sender.id, address: number, countries: [country],
+    })
+    if (await authorizeDestination()) return { numberId: sender.id, authorizeDestination }
+  }
+  throw new TelephoneProfileError('TELEPHONE_SENDER_UNAVAILABLE', 409)
+}
+
 /** The profile belongs to UOA; the availability bit is selected-team Nessie telephony state. */
 export const readTelephoneProfile = async (prisma: PrismaClient, sms: CommsSmsRuntime | null,
   actor: AuthorizedActionContext) => {
@@ -43,29 +58,17 @@ export const startTelephoneVerification = async (prisma: PrismaClient, sms: Comm
   actor: AuthorizedActionContext, number: string) => {
   const teamId = actor.tenant.teamId ?? actor.actionContext.teamId
   if (!sms || !teamId) throw new TelephoneProfileError('TELEPHONE_SENDER_UNAVAILABLE', 409)
-  const country = await smsDestinationCountry(sms.provider, number)
-  const senders = await activeSenders(prisma, sms, actor.tenant.organizationId, teamId, country)
-  const readiness = smsReplyDependencies(sms, { organizationId: actor.tenant.organizationId })
-  let senderId: string | null = null
-  for (const sender of senders) {
-    if (await readiness.authorizeDestination({ numberId: sender.id, address: number, countries: [country] })) {
-      senderId = sender.id
-      break
-    }
-  }
-  if (!senderId) throw new TelephoneProfileError('TELEPHONE_SENDER_UNAVAILABLE', 409)
-  const verifiedSenderId = senderId
+  const sender = await telephoneVerificationSender(prisma, sms,
+    actor.tenant.organizationId, teamId, number)
   const prepaid = await humanSmsPrepaid(prisma, sms, actor, teamId)
   const profile = uoaTelephoneProfile(await createUoaBillingClient(prisma, actor))
   const challenge = await profile.start(number)
   await sendProfileVerificationSms({ prisma, provider: sms.provider, prepaid,
     organizationId: actor.tenant.organizationId, teamId,
-    actorUserId: actor.actor.actorId, numberId: verifiedSenderId,
+    actorUserId: actor.actor.actorId, numberId: sender.numberId,
     destination: challenge.delivery.number, code: challenge.delivery.code,
     challengeId: challenge.challengeId,
-    authorizeDestination: () => readiness.authorizeDestination({
-      numberId: verifiedSenderId, address: challenge.delivery.number, countries: [country],
-    }),
+    authorizeDestination: sender.authorizeDestination,
   })
   return { challengeId: challenge.challengeId, expiresAt: challenge.expiresAt }
 }

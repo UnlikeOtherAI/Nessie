@@ -42,7 +42,8 @@ export const admitIncomingPhoneCall = async (prisma: PrismaClient, raw: {
     const binding = allocation.voiceBinding
     return tx.phoneCall.create({ data: {
       organizationId: current.organizationId, teamId: allocation.endpoint.teamId,
-      allocationId: allocation.id, agentId: binding?.inboundEnabled ? binding.agentId : null,
+      allocationId: allocation.id,
+      ...(binding?.inboundEnabled ? { agentId: binding.agentId } : {}),
       bindingRevision: binding?.inboundEnabled ? binding.revision : 0,
       accountSid: input.AccountSid, providerCallSid: input.CallSid,
       direction: 'inbound', fromNumber: input.From, toNumber: input.To,

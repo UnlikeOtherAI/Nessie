@@ -51,3 +51,29 @@ test('telephone lookup refuses a subject in pending and unrecognised service res
     authentication: 'none' }).lookup(input))
   await assert.rejects(withResponse({ match: null, authentication: 'telephone_sms' }).lookup(input))
 })
+
+test('call proof SMS reserve carries only the challenge-bound physical dispatch', async () => {
+  const challengeId = '00000000-0000-4000-8000-000000000004'
+  const binding = { dispatchId: challengeId, fingerprint: 'a'.repeat(64),
+    resourceId: 'number-resource', allocationId: 'allocation-resource',
+    accountSid: `AC${'b'.repeat(32)}`, from: '+447700900456', to: number,
+    teamId, maxSegments: 1, grantId: null, delegateId: null }
+  let body: Record<string, unknown> | null = null
+  const service = uoaTelephoneService({ env: settings, fetchImpl: async (url, init) => {
+    assert.equal(url.pathname, '/apps/v1/nessie/phone-profile/call-proof/reserve')
+    const token = new Headers(init.headers).get('X-UOA-Service-Assertion') ?? ''
+    const claims = JSON.parse(Buffer.from(token.split('.')[1]!, 'base64url').toString()) as Record<string, unknown>
+    assert.equal(claims.aud, url.toString())
+    assert.equal(claims.purpose, 'telephone-call-proof')
+    assert.equal(claims.sub, undefined)
+    body = JSON.parse(String(init.body)) as Record<string, unknown>
+    return Response.json({ dispatch_id: challengeId, reservation_id: 'prepaid-reservation',
+      state: 'reserved', dispatch_token: null, reserved_credits: '1.00',
+      consumed_credits: null, message_sid: null })
+  } })
+  await service.reserveProofSms({ organizationId, teamId, callId, number, challengeId, binding })
+  assert.deepEqual(body, { number, challengeId, dispatch_id: challengeId,
+    request_fingerprint: binding.fingerprint, number_id: binding.resourceId,
+    allocation_id: binding.allocationId, account_sid: binding.accountSid,
+    from: binding.from, max_segments: 1 })
+})

@@ -116,3 +116,61 @@ test('signed inbound call with a pending member number gets verification guidanc
     assert.doesNotMatch(valid.body, /<Connect>/)
   } finally { await app.close() }
 })
+
+test('signed call proof binds six DTMF digits to the original call and consumes them once', async () => {
+  const challengeId = randomUUID()
+  let proofState = 'sent'
+  let verified = 0
+  const call = { id: callId, organizationId: randomUUID(), teamId: randomUUID(),
+    direction: 'inbound', accountSid, providerCallSid: callSid,
+    fromNumber: fields.From, toNumber: fields.To, endedAt: null,
+    get proofState() { return proofState }, proofChallengeId: challengeId }
+  const prisma = { phoneCall: {
+    findUnique: async () => call,
+    updateMany: async ({ data }: { data: { proofState: string } }) => {
+      proofState = data.proofState
+      return { count: 1 }
+    },
+  } }
+  const sms = { publicInboundUrl: 'https://api.example.test/api/comms/webhooks/sms/inbound',
+    provider: { config: { accountSid, webhookAuthToken: 'test-voice-webhook-token' } } }
+  const app = Fastify()
+  registerPhoneCallWebhookRoutes(app, { prisma } as unknown as RouteDeps,
+    sms as unknown as CommsSmsRuntime, {
+      lookup: async () => ({ match: null, authentication: 'none' }),
+      verifyProof: async (input) => {
+        verified += 1
+        assert.equal(input.callId, callId)
+        assert.equal(input.challengeId, challengeId)
+        assert.equal(input.number, fields.From)
+        return { status: 'verified', authentication: 'telephone_sms',
+          subject: 'uoa-member', tokenVersion: 3, organisationId: call.organizationId,
+          teamId: call.teamId, callId, verifiedAt: new Date().toISOString(),
+          expiresAt: new Date(Date.now() + 5 * 60_000).toISOString() }
+      },
+    })
+  try {
+    const url = `https://api.example.test/api/voice/telephone/proof?callId=${callId}&challengeId=${challengeId}`
+    const proofFields = { ...fields, Digits: '123456' }
+    const invalid = await app.inject({ method: 'POST', url: new URL(url).pathname + new URL(url).search,
+      headers: { 'content-type': 'application/x-www-form-urlencoded',
+        'x-twilio-signature': signature(url + '&tampered=1', proofFields) },
+      payload: new URLSearchParams(proofFields).toString() })
+    assert.equal(invalid.statusCode, 403)
+    assert.equal(verified, 0)
+    const valid = await app.inject({ method: 'POST', url: new URL(url).pathname + new URL(url).search,
+      headers: { 'content-type': 'application/x-www-form-urlencoded',
+        'x-twilio-signature': signature(url, proofFields) },
+      payload: new URLSearchParams(proofFields).toString() })
+    assert.equal(valid.statusCode, 200)
+    assert.equal(proofState, 'verified')
+    assert.equal(verified, 1)
+    assert.doesNotMatch(valid.body, /<Connect>/)
+    const replay = await app.inject({ method: 'POST', url: new URL(url).pathname + new URL(url).search,
+      headers: { 'content-type': 'application/x-www-form-urlencoded',
+        'x-twilio-signature': signature(url, proofFields) },
+      payload: new URLSearchParams(proofFields).toString() })
+    assert.equal(replay.statusCode, 200)
+    assert.equal(verified, 1)
+  } finally { await app.close() }
+})

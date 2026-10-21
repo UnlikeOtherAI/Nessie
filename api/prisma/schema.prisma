@@ -12981,6 +12981,12 @@ model PhoneCall {
   streamExpiresAt DateTime? @map("stream_expires_at")
   streamClaimedAt DateTime? @map("stream_claimed_at")
   streamSid String? @unique @map("stream_sid")
+  /// A telephone SMS proof never becomes a browser login or durable UOA profile.
+  proofState String @default("unstarted") @map("proof_state")
+  proofChallengeId String? @unique @map("proof_challenge_id") @db.Uuid
+  callerSubject String? @map("caller_subject")
+  callerTokenVersion Int? @map("caller_token_version")
+  callerProofExpiresAt DateTime? @map("caller_proof_expires_at")
   answeredAt DateTime? @map("answered_at")
   endedAt DateTime? @map("ended_at")
   summary String? @db.Text
@@ -13017,7 +13023,7 @@ model SmsOperation {
   organizationId String @map("organization_id") @db.Uuid
   applicationId String? @map("application_id") @db.Uuid
   numberId String? @map("number_id") @db.Uuid
-  actorUserId String @map("actor_user_id") @db.Uuid
+  actorUserId String? @map("actor_user_id") @db.Uuid
   key String @db.Uuid
   kind String
   state String @default("pending")

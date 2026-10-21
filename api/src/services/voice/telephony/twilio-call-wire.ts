@@ -31,6 +31,21 @@ export const twilioUnverifiedNumber = (): string => '<?xml version="1.0" encodin
   + ' telephone number, and select Verify my number. Enter the six digit code we text you,'
   + ' then call again. Goodbye.</Say><Hangup/></Response>'
 
+export const twilioGatherProofCode = (input: { actionUrl: string; retry?: boolean }): string => {
+  const action = new URL(input.actionUrl)
+  if (action.protocol !== 'https:' || action.username || action.password
+    || action.pathname !== '/api/voice/telephone/proof'
+    || !action.searchParams.get('callId') || !action.searchParams.get('challengeId') || action.hash) {
+    throw new Error('Invalid telephone proof callback')
+  }
+  const prompt = input.retry ? 'That code was incorrect. Please enter the six digit code again.'
+    : 'To speak with your Nessie assistant, enter the six digit code we just texted you.'
+  return '<?xml version="1.0" encoding="UTF-8"?>'
+    + `<Response><Gather input="dtmf" numDigits="6" timeout="10" actionOnEmptyResult="true"`
+    + ` method="POST" action="${xml(action.toString())}"><Say>${xml(prompt)}</Say></Gather>`
+    + '<Say>We could not verify this call. Goodbye.</Say><Hangup/></Response>'
+}
+
 export const twilioTransferVoice = (input: { to: string; callerId: string }): string => {
   const to = z.string().regex(/^\+[1-9]\d{6,14}$/).parse(input.to)
   const callerId = z.string().regex(/^\+[1-9]\d{6,14}$/).parse(input.callerId)
