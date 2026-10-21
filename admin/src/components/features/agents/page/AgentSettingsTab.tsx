@@ -159,7 +159,9 @@ export const AgentSettingsTab = ({ agent, builtIn, canEdit, form }: AgentSetting
         </SettingsGroup>
 
         <SettingsGroup title={t('settings.telephoneTitle')}>
-          <AgentTelephoneVoiceSettings agentId={agent.id} readOnly={readOnly} />
+          <AgentTelephoneVoiceSettings agentId={agent.id}
+            readOnly={readOnly && !(builtIn && agent.agentKind === 'personal_assistant'
+              && isOrganizationAdmin)} />
         </SettingsGroup>
 
         <SettingsGroup title={setupT('advancedForm.access')}>

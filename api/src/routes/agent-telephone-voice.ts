@@ -1,6 +1,7 @@
 import type { FastifyInstance } from 'fastify'
 import { z } from 'zod'
-import { AgentEditAuthorityError, assertAgentFieldAuthority } from '@nessie/team-admin'
+import { AGENT_EDIT_AUTHORITY_ERROR_CODES, AgentEditAuthorityError, assertAgentFieldAuthority,
+  resolveSelectedTeamManagement } from '@nessie/team-admin'
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
 import { discoverTelephoneModels } from '../services/voice/telephony/ledger-telephone-models.js'
 import { requireMailMutationRequest } from './connected-mail.js'
@@ -27,7 +28,7 @@ export const registerAgentTelephoneVoiceRoutes = (app: FastifyInstance, deps: Ro
       OR: [{ teamId: actor.tenant.teamId }, { systemManaged: true }],
       deletedAt: null },
     select: { id: true, organizationId: true, teamId: true, ownerUserId: true,
-      visibility: true, systemManaged: true, todosEnabled: true } })
+      visibility: true, systemManaged: true, agentKind: true, todosEnabled: true } })
     if (!agent || !await deps.isAgentAccessibleToActor(actor, agentId)) {
       sendApiError(reply, 404, 'AGENT_NOT_FOUND', 'Agent not found')
       return null
@@ -62,8 +63,18 @@ export const registerAgentTelephoneVoiceRoutes = (app: FastifyInstance, deps: Ro
     const editor = { organizationId: selected.actor.tenant.organizationId,
       uoaIdentity: selected.actor.actionContext.uoaIdentity,
       userId: selected.actor.actor.actorId, teamId: selected.actor.tenant.teamId }
+    const assertCanChooseVoice = async (agent: typeof selected.agent) => {
+      if (agent.systemManaged && agent.agentKind === 'personal_assistant') {
+        const access = await resolveSelectedTeamManagement(prisma, selected.actor)
+        if (!access.canManageOrganization) throw new AgentEditAuthorityError(
+          AGENT_EDIT_AUTHORITY_ERROR_CODES.SYSTEM_IMMUTABLE,
+          'Only an organisation admin can choose the Personal Assistant telephone voice')
+        return
+      }
+      await assertAgentFieldAuthority(prisma, editor, agent, {})
+    }
     try {
-      await assertAgentFieldAuthority(prisma, editor, selected.agent, {})
+      await assertCanChooseVoice(selected.agent)
       if (body.enabled) {
         const discovery = await discoverTelephoneModels({ actorContext: selected.actor,
           ledgerIdentity: deps.ledgerIdentity })
@@ -78,9 +89,9 @@ export const registerAgentTelephoneVoiceRoutes = (app: FastifyInstance, deps: Ro
           organizationId: selected.actor.tenant.organizationId,
           teamId: selected.actor.tenant.teamId },
         select: { id: true, organizationId: true, teamId: true, ownerUserId: true,
-          visibility: true, systemManaged: true, todosEnabled: true } })
+          visibility: true, systemManaged: true, agentKind: true, todosEnabled: true } })
         if (!current) throw new Error('Agent changed')
-        await assertAgentFieldAuthority(tx, editor, current, {})
+        await assertCanChooseVoice(current)
         if (body.enabled) {
           await tx.agentTelephoneVoice.upsert({ where: { agentId: current.id },
             create: { agentId: current.id, provider: body.provider!, model: body.model!,
