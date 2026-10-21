@@ -33,7 +33,7 @@ const inspectSiteAgent = async (page) => {
     await page.addScriptTag({ type: 'module', url: '/e2e/site-agent-clients/bridge.ts' })
     await page.waitForFunction(() => window.__siteAgentClientsFixture)
   }
-  return inspectWithTransientRetry(() => page.evaluate(() => window.__siteAgentClientsFixture.tools.inspect()))
+  return inspectWithTransientRetry(() => page.evaluate(() => window.__siteAgentClientsFixture.inspectWithInventory()))
 }
 const assertSiteAgentCoverage = async (page, label, expected) => {
   await inspectSiteAgent(page)
@@ -44,8 +44,7 @@ const assertSiteAgentCoverage = async (page, label, expected) => {
         && control.name === target.name && (!target.operation || control.operations.includes(target.operation)))
       : controls.length > 0
   }, expected ?? null, { timeout: 25_000 })
-  const snapshot = await inspectSiteAgent(page)
-  const inventory = await page.evaluate(() => window.__siteAgentClientsFixture.coverageInventory())
+  const { snapshot, inventory } = await inspectSiteAgent(page)
   let coverage
   try {
     coverage = await assertAdvertisedCoverage(page, snapshot, label, () => inventory)

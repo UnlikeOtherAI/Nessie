@@ -14,6 +14,18 @@ test('retries a known transient inspection error until the page settles', async 
   assert.equal(result.status, 'ok')
 })
 
+test('retries transient errors inside an inspection receipt', async () => {
+  let calls = 0
+  const receipt = await inspectWithTransientRetry(async () => {
+    calls += 1
+    return { snapshot: calls < 2 ? { status: 'failed', error: 'stale_capabilities' }
+      : { status: 'observed', value: { controls: [] } }, inventory: { supported: [] } }
+  })
+  assert.equal(calls, 2)
+  assert.equal(receipt.snapshot.status, 'observed')
+  assert.deepEqual(receipt.inventory.supported, [])
+})
+
 test('does not retry cancellation or an unknown inspection error', async () => {
   for (const error of ['cancelled', 'unexpected']) {
     let calls = 0

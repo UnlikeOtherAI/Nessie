@@ -105,7 +105,7 @@ const ensureSiteAgentFixture = async (page) => {
 }
 const inspect = async (page) => {
   await ensureSiteAgentFixture(page)
-  return inspectWithTransientRetry(() => page.evaluate(() => window.__siteAgentClientsFixture.tools.inspect()))
+  return inspectWithTransientRetry(() => page.evaluate(() => window.__siteAgentClientsFixture.inspectWithInventory()))
 }
 const execute = async (page, name, args) => page.evaluate(({ name, args }) =>
   window.__siteAgentClientsFixture.tools.execute(name, args), { name, args })
@@ -134,8 +134,7 @@ const assertCoverage = async (page, label, expected) => {
       controls, omitted: Math.max(0, inventory.supported.length - controls.length) })}`)
     throw error
   }
-  const snapshot = await inspect(page)
-  const inventory = await page.evaluate(() => window.__siteAgentClientsFixture.coverageInventory())
+  const { snapshot, inventory } = await inspect(page)
   let result
   try {
     result = await assertAdvertisedCoverage(page, snapshot, label, () => inventory)

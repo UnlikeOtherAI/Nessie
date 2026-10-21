@@ -53,5 +53,9 @@ const coverageInventory = () => {
   }
   return { supported, excluded }
 }
-Object.assign(window, { __siteAgentClientsFixture: { tools, coverageInventory,
+const inspectWithInventory = async () => {
+  const snapshot = await tools.inspect()
+  return { snapshot, inventory: coverageInventory() }
+}
+Object.assign(window, { __siteAgentClientsFixture: { tools, coverageInventory, inspectWithInventory,
   getEpoch: () => epoch, advanceEpoch: () => { epoch += 1 } } })
