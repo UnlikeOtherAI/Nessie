@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import { execFileSync } from 'node:child_process'
 import { mkdir, writeFile } from 'node:fs/promises'
 import { dirname, isAbsolute, relative, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -6,6 +7,7 @@ import { createServer } from 'vite'
 import { chromium } from 'playwright-core'
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '../..')
+const sourceSha = execFileSync('git', ['rev-parse', 'HEAD'], { cwd: root, encoding: 'utf8' }).trim()
 const evidence = process.env.SITE_AGENT_CAPABILITIES_EVIDENCE_DIR
 const requireNative = process.env.SITE_AGENT_NATIVE_WEBMCP === '1'
 if (!evidence || !process.env.CHROMIUM_PATH) throw new Error('Set SITE_AGENT_CAPABILITIES_EVIDENCE_DIR and CHROMIUM_PATH.')
@@ -186,7 +188,9 @@ try {
     assert.deepEqual(errors, [])
     await page.close()
   }
-  await writeFile(resolve(evidence, 'verification.json'), JSON.stringify({ browser: browser.version(), requireNative,
-    note: 'Synthetic current-draft WebMCP producer when native API is absent; no model, login, billing, or customer data.', receipts }, null, 2))
+  await writeFile(resolve(evidence, 'verification.json'), JSON.stringify({ sourceSha, browser: browser.version(), requireNative,
+    note: requireNative ? 'Installed Chrome native WebMCP with testing flags; native getTools/executeTool/toolchange required, no substitute API.'
+      : 'Synthetic current-draft WebMCP producer only if native API is absent; contract fallback fixture.',
+    data: 'Synthetic page data; no model, login, billing, or customer data.', receipts }, null, 2))
   console.log('SDK capabilities: list/detail/edit/list, field owners, WebMCP refresh and native publication passed at 1280/390.')
 } finally { await browser?.close(); await server.close() }

@@ -21,7 +21,11 @@ export const SiteAgentActionSchema = z.discriminatedUnion('name', [
     selectRef: Ref.optional(), optionOffset: z.number().int().min(0).max(20_000).optional(),
   }).strict().refine((value) => value.optionOffset === undefined || value.selectRef !== undefined,
     'Option paging requires an observed select reference') }).strict(),
-  z.object({ name: z.literal('page_click'), arguments: z.object({ ref: Ref }).strict() }).strict(),
+  z.object({ name: z.literal('page_click'), arguments: z.object({ ref: Ref,
+    gesture: z.enum(['primary', 'double', 'context']).optional(),
+    modifiers: z.object({ shift: z.boolean().optional(), control: z.boolean().optional(),
+      meta: z.boolean().optional() }).strict().optional(),
+  }).strict() }).strict(),
   z.object({ name: z.literal('page_fill'), arguments: z.object({ fields: z.array(z.object({
     ref: Ref, value: z.string().max(4_000),
   }).strict()).min(1).max(10) }).strict() }).strict(),
