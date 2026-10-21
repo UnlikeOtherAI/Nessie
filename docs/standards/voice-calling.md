@@ -34,6 +34,14 @@ key; the IE1 path is `api.dublin.ie1.twilio.com`. It permits fixed callback
 URLs on the configured public API origin, sets finite ring/call limits and
 disables recording. An uncertain create is reconciled by the persisted intent
 and CallSid before any attempt to dial again.
+Enabling calls during number purchase or later in number settings verifies that
+the account permits low-risk dialing in that number's country. It updates
+the one domestic country through Twilio's Dialing Permissions API when needed
+without changing other account permissions,
+then reads the result back. The outbound dispatcher reads that permission again
+before its one-shot Calls.create claim. This account-level setting does not
+authorize an international destination: the per-number country check still
+rejects it, including shared E.164 country codes.
 Run `DATABASE_URL=… pnpm exec turbo run test:voice-provider --filter=@nessie/team-admin`
 for its regional endpoint, callback and uncertain-response contract; this
 gate uses an injected provider and makes no live call.

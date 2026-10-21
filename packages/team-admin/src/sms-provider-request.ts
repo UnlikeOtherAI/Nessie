@@ -22,7 +22,8 @@ export type SmsProviderContext = {
   config: SmsProviderConfig
   fetchImpl: SmsProviderTransport
 }
-export type SmsProviderHost = 'api' | 'api-messaging' | 'api-voice' | 'routes' | 'numbers' | 'numbers-upload' | 'pricing' | 'messaging' | 'lookups'
+export type SmsProviderHost = 'api' | 'api-messaging' | 'api-voice' | 'routes' | 'numbers'
+  | 'numbers-upload' | 'pricing' | 'messaging' | 'lookups' | 'voice'
 
 /** Fixed provider origins; redirects must never carry the account credential elsewhere. */
 export const smsProviderRequest = async (
@@ -49,6 +50,10 @@ export const smsProviderRequest = async (
   )) {
     throw new SmsProviderError('REGION_ROUTE_INVALID')
   }
+  if (host === 'voice' && !(
+    (method === 'GET' && /^\/v1\/DialingPermissions\/Countries\/[A-Z]{2}$/.test(path))
+    || (method === 'POST' && path === '/v1/DialingPermissions/BulkCountryUpdates')
+  )) throw new SmsProviderError('REGION_ROUTE_INVALID')
   const origin = regional && region === 'ie1' ? `https://${service}.dublin.ie1.twilio.com`
     : `https://${service}.twilio.com`
   // A global operation must never accidentally send an SMS payload to US1.

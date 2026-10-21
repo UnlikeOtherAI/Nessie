@@ -3,6 +3,7 @@ import { buildVisibleAgentWhere } from '@nessie/db'
 import { lockSmsNumber, requireSmsAdmin, SmsDomainError, smsAudit } from './sms-domain.js'
 import type { SmsActor, SmsDomainDeps } from './sms-domain.js'
 import { smsReadOwnedNumber } from './sms-provider-numbers.js'
+import { ensureDomesticVoiceDialing } from './voice-dialing-permissions.js'
 
 /** Number-level permission can be switched without changing SMS routing or the assigned agent. */
 export const setPhoneVoiceAllowed = async (deps: SmsDomainDeps, actor: SmsActor, input: {
@@ -11,13 +12,14 @@ export const setPhoneVoiceAllowed = async (deps: SmsDomainDeps, actor: SmsActor,
   await requireSmsAdmin(deps.prisma, actor)
   const number = await deps.prisma.smsNumber.findFirst({ where: {
     id: input.numberId, organizationId: actor.organizationId,
-  }, select: { id: true, accountSid: true, providerSid: true, number: true } })
+  }, select: { id: true, accountSid: true, providerSid: true, number: true, country: true } })
   if (!number?.providerSid || number.accountSid !== deps.provider.config.accountSid) {
     throw new SmsDomainError('NUMBER_UNAVAILABLE')
   }
   const owned = input.allowed ? await smsReadOwnedNumber(deps.provider, number.providerSid) : null
   if (input.allowed && (!owned || owned.phone_number !== number.number
     || owned.capabilities.voice !== true)) throw new SmsDomainError('VOICE_CAPABILITY_UNAVAILABLE')
+  if (input.allowed) await ensureDomesticVoiceDialing(deps.provider, number.country)
   await deps.prisma.$transaction(async (tx) => {
     await lockSmsNumber(tx, number.id)
     await requireSmsAdmin(tx, actor)

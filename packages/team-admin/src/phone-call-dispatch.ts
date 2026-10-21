@@ -3,6 +3,7 @@ import type { PhoneCall, PrismaClient } from '@prisma/client'
 import { twilioCreateVoiceCall } from './voice-provider-calls.js'
 import { smsDestinationCountry } from './sms-provider-lookup.js'
 import type { SmsProviderContext } from './sms-provider-request.js'
+import { domesticVoiceDialingReady } from './voice-dialing-permissions.js'
 
 export type PhoneCallDispatchResult = {
   state: 'accepted' | 'uncertain' | 'identity_conflict' | 'already_claimed' | 'unavailable'
@@ -34,8 +35,10 @@ export const dispatchOutboundPhoneCall = async (input: {
   // The number's country is the only permitted outbound country. Perform this
   // provider-backed check before claiming the one-shot paid side effect.
   const destinationCountry = await smsDestinationCountry(provider, beforeClaim.toNumber)
+  const dialingReady = destinationCountry === beforeClaim.allocation.number.country
+    && await domesticVoiceDialingReady(provider, destinationCountry).catch(() => false)
   if (!beforeClaim.allocation.number.voiceAllowed
-    || destinationCountry !== beforeClaim.allocation.number.country) {
+    || !dialingReady) {
     return { state: 'unavailable', call: await readCall(prisma, callId) }
   }
   const claimed = await prisma.phoneCall.updateMany({ where: {

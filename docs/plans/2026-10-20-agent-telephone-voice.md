@@ -92,12 +92,15 @@ the answer webhook does not issue stream TwiML yet.
 New number setup defaults to voice-capable inventory and an "Allow calls"
 choice. Older API purchase callers that omit the choice remain SMS-only. The
 number detail can change that permission independently of SMS.
+The setup and enable actions now confirm Twilio's low-risk permission for that
+number's country, updating only that country when needed and reading it back.
+Outbound dispatch reads it again before dialing.
 Legacy numbers start with voice permission off. This permission is a stored
 customer choice, not proof that Twilio voice routing, account dialing permission,
 AI admission or telephone billing is ready. Outbound intent and dispatch both
 resolve the destination country through Twilio Basic Lookup and allow only the
-provisioned number's country; a lookup failure refuses the call. The Twilio
-account's low-risk domestic dialing permission remains a separate setup gate.
+provisioned number's country; a lookup failure refuses the call. Other countries
+enabled on the shared Twilio account never override this per-number rule.
 
 ## Outcome and boundary
 
