@@ -1,7 +1,7 @@
 import { Fragment, useState } from 'react'
 import { KNOWLEDGE_ICONS, KnowledgeGlyph } from './knowledge-icons'
 import { useTranslation } from 'react-i18next'
-import { useZipEntries, useZipEntryText } from '../../../facades/knowledge/file-hooks'
+import { useArchiveEntries, useArchiveEntryText } from '../../../facades/knowledge/file-hooks'
 import { SectionLabel } from '../../primitives/SectionLabel'
 import { QueryState } from '../../shared/QueryState'
 import { Row, RowList } from '../../shared/RowList'
@@ -22,9 +22,9 @@ type ZipContentsProps = { pageId: string; versionId: string }
 // extraction). Text entries can be peeked inline.
 export const ZipContents = ({ pageId, versionId }: ZipContentsProps) => {
   const { t } = useTranslation('knowledgeContent')
-  const listing = useZipEntries(pageId, versionId)
+  const listing = useArchiveEntries(pageId, versionId)
   const [openPath, setOpenPath] = useState<string | null>(null)
-  const entryText = useZipEntryText(pageId, versionId, openPath)
+  const entryText = useArchiveEntryText(pageId, versionId, openPath)
 
   return (
     <div className="overflow-hidden rounded-lg border border-[color:var(--sep)]">

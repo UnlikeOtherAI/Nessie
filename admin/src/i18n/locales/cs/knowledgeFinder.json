@@ -364,5 +364,8 @@
   "transferRefusalSpreadsheetCopy": "Tabulky kopírujte po jedné.",
   "transferRefusalWiderAudience": "Tímto přesunem by obsah získalo více lidí.",
   "transferProgressUnknownReason": " — došlo k chybě",
-  "transferProgress": "{{done}} z {{total}}"
+  "transferProgress": "{{done}} z {{total}}",
+  "unarchive": "Rozbalit",
+  "unarchiveDone": "Rozbaleno do „{{title}}“",
+  "unarchiveFailed": "Soubor se nepodařilo rozbalit."
 }

@@ -6,7 +6,7 @@ import type {
   KnowledgeIndexingState,
   KnowledgePageShareAccess,
 } from '@nessie/schemas'
-import { spreadsheetSourceFor } from '../../../shared/file-icons'
+import { isArchiveFilename, spreadsheetSourceFor } from '../../../shared/file-icons'
 import type { ContextMenuItem } from '../../../overlays/ContextMenu'
 import { newFileTypeItems, type NewFileTypeContext } from './new-file-types'
 import { finderText } from './finder-text'
@@ -100,6 +100,7 @@ export type FinderMenuHandlers = {
   remove: () => void
   download: () => void
   uploadVersion: () => void
+  unarchive?: () => void
   newFolderInside: () => void
   newDocumentInside: () => void
   /**
@@ -244,6 +245,10 @@ const pageItems = (
       icon: KNOWLEDGE_ICONS.download,
       shortcut: 'Mod+Shift+S',
     })] : []),
+    ...(file && isArchiveFilename(page.title) && mayEdit && on.unarchive
+      ? [item('unarchive', finderText('unarchive', 'Unarchive'), on.unarchive, {
+        icon: KNOWLEDGE_ICONS.folderOpen,
+      })] : []),
     // Building a workbook from an upload is additive — the file node stays,
     // so a person who wanted the bytes can still download exactly what they
     // uploaded — which is why it sits beside Download rather than replacing

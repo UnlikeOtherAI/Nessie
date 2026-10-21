@@ -219,5 +219,11 @@
     "titleUnnamed": "¿Dejar que todos en el proyecto lean esta versión?"
   },
   "spaceNameRequired": "Un espacio necesita un nombre. Hasta entonces conserva el anterior.",
-  "folderNameRequired": "Una carpeta necesita un nombre. Hasta entonces conserva el anterior."
+  "folderNameRequired": "Una carpeta necesita un nombre. Hasta entonces conserva el anterior.",
+  "viewArchiveContents": "Ver contenido del archivo",
+  "archiveStillCompressed": "Este archivo sigue comprimido. Al descomprimirlo se crea una carpeta junto a él.",
+  "unarchive": "Descomprimir",
+  "unarchiving": "Descomprimiendo…",
+  "unarchiveDone": "Descomprimido en «{{title}}»",
+  "unarchiveFailed": "No se pudo descomprimir el archivo."
 }
