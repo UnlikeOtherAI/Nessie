@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
 import { registerPageWebMcp } from '../src/webmcp.js'
 import type { PageTools } from '../src/page-tools.js'
+import { NATIVE_PAGE_TOOL_PREFIX } from '../src/capability-index.js'
 
 const tools = (): PageTools => ({
   descriptors: [{ name: 'page_inspect', description: 'Current page only', inputSchema: { type: 'object' } }],
@@ -81,7 +82,7 @@ describe('document-first WebMCP registration', () => {
       : { name } })
 
     const dispose = await registerPageWebMcp(document, registry)
-    assert.deepEqual(registered.map(({ name }) => name), ['nessie_page_inspect'])
+    assert.deepEqual(registered.map(({ name }) => name), [`${NATIVE_PAGE_TOOL_PREFIX}page_inspect`])
     assert.equal(registered.some(({ name }) => name.includes('screenshot')), false)
     dispose()
   })
