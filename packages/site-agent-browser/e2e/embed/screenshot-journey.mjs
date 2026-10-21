@@ -146,7 +146,7 @@ export async function runScreenshotJourney({ page, frame, width, evidence, frame
     document.body.append(image)
   })
   await stalledRequest
-  const drawerVisibility = await page.locator('[data-nessie-assistant-panel]')
+  const drawerVisibility = await page.locator('[data-nessie-embed-host]')
     .evaluate((element) => element.style.visibility)
   const cancelled = await frame.evaluate(async () => {
     const controller = new AbortController()
@@ -156,7 +156,7 @@ export async function runScreenshotJourney({ page, frame, width, evidence, frame
     return pending
   })
   assert.equal(cancelled.error, 'cancelled')
-  assert.equal(await page.locator('[data-nessie-assistant-panel]').evaluate((element) => element.style.visibility),
+  assert.equal(await page.locator('[data-nessie-embed-host]').evaluate((element) => element.style.visibility),
     drawerVisibility, 'cancelling a stalled image restores the chat drawer')
   releaseStalledRequest?.()
   await page.unroute('**/stalled.png')
