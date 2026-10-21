@@ -22,7 +22,7 @@ export const validatePersonalGuestWindow = (input: unknown, now = Date.now()) =>
 }
 
 /** Only busy times leave this service. No event reader, attendee lookup or arbitrary calendar selector exists. */
-export const personalGuestGuestAvailability = async (prisma: PrismaClient, input: {
+export const personalGuestAvailability = async (prisma: PrismaClient, input: {
   organizationId: string; teamId: string; ownerUserId: string; window: unknown
   authorize: () => Promise<boolean>
 }) => {
