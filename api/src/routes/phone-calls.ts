@@ -1,7 +1,7 @@
 import type { FastifyInstance } from 'fastify'
 import { z } from 'zod'
 import { resolveSelectedTeamManagement, smsDestinationCountry, dispatchOutboundPhoneCall,
-  lockSmsNumber } from '@nessie/team-admin'
+  lockSmsNumber, personalSmsOwnerHome, SmsDomainError } from '@nessie/team-admin'
 import { parseInput, sendApiError } from '../lib/api.js'
 import { requireMailMutationRequest } from './connected-mail.js'
 import type { RouteDeps } from './types.js'
@@ -67,21 +67,33 @@ export const registerPhoneCallRoutes = (app: FastifyInstance, deps: RouteDeps, s
         const prior = await tx.phoneCall.findUnique({ where: { idempotencyKey: body.idempotencyKey } })
         const allocation = await tx.smsAllocation.findFirst({ where: { numberId: body.numberId, endedAt: null,
           endpoint: { organizationId: actor.tenant.organizationId, teamId: actor.tenant.teamId, status: 'active' },
-          number: { voiceAllowed: true, voiceCapable: true, country, accountSid: sms.provider.config.accountSid,
+          number: { voiceAllowed: true, voiceCapable: true, accountSid: sms.provider.config.accountSid,
             status: 'active' } }, include: { number: true, voiceBinding: { include: { agent: true } } } })
-        if (!allocation?.voiceBinding?.outboundEnabled || allocation.voiceBinding.agent.deletedAt
-          || allocation.voiceBinding.agent.organizationId !== actor.tenant.organizationId
-          || allocation.voiceBinding.agent.teamId !== actor.tenant.teamId
-          || allocation.voiceBinding.agent.visibility !== 'team') throw new Error('Telephone binding unavailable')
+        if (!allocation) throw new SmsDomainError('VOICE_NUMBER_UNAVAILABLE', 404)
+        if (allocation.number.country !== country) throw new SmsDomainError('VOICE_DOMESTIC_ONLY', 400)
+        if (allocation.personalOwnerSub && actor.actionContext.uoaIdentity?.subject !== allocation.personalOwnerSub) {
+          throw new SmsDomainError('VOICE_PERSONAL_OWNER_REQUIRED', 403)
+        }
+        const binding = allocation.voiceBinding
+        const home = !binding && allocation.personalOwnerSub ? await personalSmsOwnerHome(tx, {
+          organizationId: actor.tenant.organizationId, teamId: actor.tenant.teamId!,
+          ownerSubject: allocation.personalOwnerSub,
+        }) : null
+        if (binding && (!binding.outboundEnabled || binding.agent.deletedAt
+          || binding.agent.organizationId !== actor.tenant.organizationId
+          || binding.agent.teamId !== actor.tenant.teamId || binding.agent.visibility !== 'team'
+          || binding.agent.executionMode === 'external_mcp')) throw new SmsDomainError('VOICE_AGENT_UNAVAILABLE', 409)
+        const agentId = binding?.agentId ?? home?.agentId
+        if (!agentId) throw new SmsDomainError('VOICE_AGENT_UNAVAILABLE', 409)
         if (prior) {
           if (prior.organizationId !== actor.tenant.organizationId || prior.teamId !== actor.tenant.teamId
             || prior.allocationId !== allocation.id || prior.toNumber !== body.to
-            || prior.direction !== 'outbound') throw new Error('Telephone key reused')
+            || prior.direction !== 'outbound') throw new SmsDomainError('VOICE_CALL_KEY_REUSED', 409)
           return prior
         }
         return tx.phoneCall.create({ data: { id: body.idempotencyKey, idempotencyKey: body.idempotencyKey,
           organizationId: actor.tenant.organizationId, teamId: actor.tenant.teamId!, allocationId: allocation.id,
-          agentId: allocation.voiceBinding.agentId, bindingRevision: allocation.voiceBinding.revision,
+          agentId, bindingRevision: binding?.revision ?? 0,
           accountSid: sms.provider.config.accountSid, direction: 'outbound',
           fromNumber: allocation.number.number, toNumber: body.to, callerAccessScope: 'external_recipient' } })
       })
@@ -102,7 +114,11 @@ export const registerPhoneCallRoutes = (app: FastifyInstance, deps: RouteDeps, s
         maxDurationSeconds: saved.maxDurationSeconds })
       if (result.call?.providerCallSid) await reconcilePhoneBilling(deps.prisma, paid.id).catch(() => undefined)
       return { id: paid.id, state: result.state }
-    } catch {
+    } catch (error) {
+      if (error instanceof SmsDomainError) return sendApiError(reply, error.status, error.code,
+        error.code === 'VOICE_DOMESTIC_ONLY' ? 'Calls are limited to the number’s own country.'
+          : error.code === 'VOICE_CALL_KEY_REUSED' ? 'This call request key belongs to a different call.'
+            : 'The selected number or call responder is unavailable.')
       return sendApiError(reply, 503, 'VOICE_UNAVAILABLE', 'The call could not be admitted. No automatic redial was attempted.')
     }
   })

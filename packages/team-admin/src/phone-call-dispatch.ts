@@ -3,6 +3,7 @@ import type { PhoneCall, PrismaClient } from '@prisma/client'
 import { twilioCreateVoiceCall } from './voice-provider-calls.js'
 import { smsDestinationCountry } from './sms-provider-lookup.js'
 import type { SmsProviderContext } from './sms-provider-request.js'
+import { personalSmsOwnerHome } from './personal-sms-scope.js'
 import { domesticVoiceDialingReady } from './voice-dialing-permissions.js'
 
 export type PhoneCallDispatchResult = {
@@ -24,7 +25,8 @@ export const dispatchOutboundPhoneCall = async (input: {
   const beforeClaim = await prisma.phoneCall.findFirst({ where: {
     id: callId, direction: 'outbound', accountSid: provider.config.accountSid,
     billingState: 'reserved', dispatchState: 'pending', providerCallSid: null,
-  }, select: { toNumber: true, agentId: true, bindingRevision: true, allocation: { select: { number: { select: {
+  }, select: { toNumber: true, agentId: true, bindingRevision: true, organizationId: true, teamId: true,
+    allocation: { select: { personalOwnerSub: true, voiceBinding: { select: { id: true } }, number: { select: {
     country: true, voiceAllowed: true,
   } } } } } })
   if (!beforeClaim) {
@@ -41,12 +43,19 @@ export const dispatchOutboundPhoneCall = async (input: {
     || !dialingReady) {
     return { state: 'unavailable', call: await readCall(prisma, callId) }
   }
+  const personal = beforeClaim.allocation.personalOwnerSub && !beforeClaim.allocation.voiceBinding
+    ? await personalSmsOwnerHome(prisma, { organizationId: beforeClaim.organizationId,
+      teamId: beforeClaim.teamId, ownerSubject: beforeClaim.allocation.personalOwnerSub }) : null
+  if (!beforeClaim.allocation.voiceBinding && personal?.agentId !== beforeClaim.agentId) {
+    return { state: 'unavailable', call: await readCall(prisma, callId) }
+  }
   const claimed = await prisma.phoneCall.updateMany({ where: {
     id: callId, direction: 'outbound', accountSid: provider.config.accountSid,
     billingState: 'reserved', dispatchState: 'pending', providerCallSid: null,
     allocation: { endedAt: null, endpoint: { status: 'active' },
-      voiceBinding: { is: { agentId: beforeClaim.agentId, revision: beforeClaim.bindingRevision,
-        outboundEnabled: true } },
+      ...(personal ? { personalOwnerSub: beforeClaim.allocation.personalOwnerSub, voiceBinding: { is: null } }
+        : { voiceBinding: { is: { agentId: beforeClaim.agentId, revision: beforeClaim.bindingRevision,
+          outboundEnabled: true } } }),
       number: { voiceAllowed: true, country: destinationCountry, status: 'active' } },
   }, data: { dispatchState: 'claimed' } })
   if (claimed.count !== 1) {
