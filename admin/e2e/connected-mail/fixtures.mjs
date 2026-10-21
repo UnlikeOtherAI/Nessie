@@ -218,6 +218,13 @@ export const createMailFixtures = ({ superAdmin = false } = {}) => {
     if (pathname === '/api/auth/me') return json(me)
     if (pathname === '/api/auth/providers') return json([])
     if (pathname === '/api/site-agent/pilot' && method === 'GET') return json({ enabled: false, canTeach: false })
+    if (pathname === '/api/email-signature' && method === 'GET') return json({
+      template: { bodyMarkdown: '', updatedAt: null }, fields: [], canManage: false,
+    })
+    if (method === 'GET' && ['comms%3Agmail-1', 'mailbox%3Amailbox-1', 'mailbox%3Amailbox-2']
+      .some((account) => pathname === `/api/accounts/${account}/signature`)) return json({
+      enabled: false, agentIdentity: 'agent', contactUserId: null, agentSubtitle: null,
+    })
     if (pathname === '/api/team/avatar' && method === 'GET') return route.fulfill({
       status: 404, contentType: 'application/json',
       body: JSON.stringify({ error: { code: 'AVATAR_NOT_FOUND', message: 'This team has no avatar' } }),

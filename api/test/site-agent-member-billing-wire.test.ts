@@ -79,7 +79,7 @@ dbTest('member chat and authorised privacy calls carry real signed selected-team
     wires.push({ endpoint, context, delegation })
   }
   try {
-    await f.prisma.user.create({ data: { id: memberId, email: `${memberId}@test.local` } })
+    await f.prisma.user.create({ data: { id: memberId, email: `${memberId}@test.local`, displayName: 'Member fixture' } })
     const sessionId = member.actionContext.sessionId!
     await f.prisma.authSession.create({ data: { id: sessionId, userId: memberId } })
     await f.prisma.refreshToken.create({ data: { id: randomUUID(), familyId: randomUUID(), sessionId,
