@@ -15,7 +15,8 @@ try {
   assert.ok((await (await fetch(ADMIN_URL)).text()).includes('@vite/client'))
   browser = await launchBrowser()
   for (const width of [1280, 390]) {
-    const context = await browser.newContext({ hasTouch: width === 390, viewport: { width, height: 900 } })
+    const context = await browser.newContext({ hasTouch: width === 390, isMobile: width === 390,
+      viewport: { width, height: 900 } })
     const fixture = await installDocumentFixtures(context, { includeArchive: true })
     const page = await context.newPage()
     const errors = []
@@ -51,6 +52,7 @@ try {
     } catch (error) {
       await page.screenshot({ path: resolve(artifacts, `failure-${width}.png`), animations: 'disabled' })
       console.error({ url: page.url(), errors, consoleErrors, unhandled: fixture.unhandled,
+        maxTouchPoints: await page.evaluate(() => navigator.maxTouchPoints),
         body: (await page.locator('body').innerText()).slice(0, 1200) })
       throw error
     } finally {
