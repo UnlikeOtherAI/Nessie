@@ -60,6 +60,7 @@ export const verifyNewsletterFlow = async ({ browser, directory, width, origin }
       return inventory.status === 'observed' && inventory.value.capabilities?.length === 7
     })
     await page.frameLocator('iframe').getByRole('heading', { name: 'Newsletter practice', exact: true }).waitFor()
+    assert.equal(await page.frameLocator('iframe').locator('link[href^="https://fonts.googleapis.com/"]').count(), 0)
     assert.equal(await page.evaluate(() => 'modelContext' in document), false)
     let observed = await observe()
     assert.ok(observed.blocks.some((block) => block.type === 'Heading'))

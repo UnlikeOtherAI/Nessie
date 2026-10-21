@@ -116,6 +116,12 @@ key, nothing asked of Google at runtime). The style holds only the family's
 name; the stack, the fallback and the stylesheet address come from the
 catalogue (`newsletter-fonts.ts`). Bold is requested only where the family
 has it.
+The admin canvas does not fetch that external stylesheet: its CSP permits
+local font sources only. It retains the selected family's CSS stack and uses
+an installed matching font or the existing category fallback, as production
+already did when CSP blocked the request. Outbound email keeps the catalogue's
+Google stylesheet for mail clients that support it; its renderer and stored
+font choice are unchanged.
 The generator only adds: a stored email names its font and is refused when
 the font is not in the catalogue, so a family Google stops serving stays,
 listed after the ones it serves.
