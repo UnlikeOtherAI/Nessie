@@ -105,6 +105,20 @@ export const verifyFormFocusContextLeases = async ({ page, inspect, execute }) =
   assert.equal(await page.locator('#focus-input').inputValue(), 'first input dispatched')
 
   snapshot = await inspect()
+  const inputAfterContextChange = snapshot.value.controls.find(({ name }) => name.startsWith('Input context'))
+  assert.ok(inputAfterContextChange)
+  await page.evaluate(() => window.capabilitiesFixture.revertInputValueOnMicrotask())
+  const revertedFill = await execute('page_fill', {
+    fields: [{ ref: inputAfterContextChange.ref, value: 'will revert' }],
+  })
+  assert.ok(includesOutcomeUnknown(revertedFill),
+    `A microtask-reverted input value reports uncertainty: ${JSON.stringify(revertedFill)}`)
+  assert.match(JSON.stringify(revertedFill), /value_reverted/)
+  assert.equal(await page.locator('#focus-input').inputValue(), 'reverted after input')
+  assert.deepEqual(await page.evaluate(() => window.capabilitiesFixture.getFocusFieldEvents('input')),
+    { input: 2, change: 0, blur: 0 }, 'A reverted input fill still dispatches no later change or blur event')
+
+  snapshot = await inspect()
   const selectAfterFocus = snapshot.value.controls.find(({ name }) => name.startsWith('Select context'))
   assert.ok(selectAfterFocus)
   await page.evaluate(() => window.capabilitiesFixture.replaceFocusContextOnInput('select'))

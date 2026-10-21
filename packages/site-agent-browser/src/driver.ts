@@ -108,18 +108,9 @@ export const executeSiteCommand = async (
       const failure = prepareSiteAgentTarget(element, document)
       if (failure) { fields.push({ ref: field.ref, status: 'failed', error: failure }); break }
       try {
-        element.focus({ preventScroll: true })
-        const active = document.activeElement
-        if (!current() || !(active === element || active instanceof Element && element.contains(active))) {
-          fields.push({ ref: field.ref, status: 'failed', error: 'stale_target' }); break
-        }
-        const focusedFailure = prepareSiteAgentTarget(element, document)
-        if (focusedFailure || !current() || document.activeElement !== active) {
-          fields.push({ ref: field.ref, status: 'failed', error: focusedFailure ?? 'stale_target' }); break
-        }
         const bounded = AbortSignal.any([signal ?? new AbortController().signal, AbortSignal.timeout(15_000)])
         const changed = await executeSiteAgentCallback(bounded, () => {
-          if (!current() || document.activeElement !== active) throw new Error('stale_target')
+          if (!current()) throw new Error('stale_target')
           return semantic.fill(field.value, { signal: bounded })
         })
         fields.push(changed ? { ref: field.ref, status: 'dispatched' }
@@ -160,6 +151,7 @@ export const executeSiteCommand = async (
         fields.push({ ref: field.ref, status: 'failed', error: 'stale_target' }); break
       }
       setNativeValue(element, field.value)
+      await Promise.resolve()
       fields.push(element.value === field.value
         ? { ref: field.ref, status: 'dispatched' }
         : { ref: field.ref, status: 'outcome_unknown', error: 'value_reverted' })

@@ -83,6 +83,10 @@ export const createLeaseFixture = (main: HTMLElement) => {
       const context = main.querySelector(`#focus-${kind}-context`)!
       target.addEventListener('input', () => { context.textContent = 'record three' }, { once: true })
     },
+    revertInputValueOnMicrotask: () => {
+      const target = main.querySelector<HTMLInputElement>('#focus-input')!
+      target.addEventListener('input', () => queueMicrotask(() => { target.value = 'reverted after input' }), { once: true })
+    },
     getFocusFieldEvents: (kind: 'input' | 'select') => ({ ...focusFieldEvents[kind] }),
     getFormStateEvents: () => formStateEvents,
     tickClock: () => {

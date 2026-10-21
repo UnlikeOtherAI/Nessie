@@ -241,6 +241,7 @@ fixtureWindow.capabilitiesFixture = {
   replaceUnmarkedLabelOnFocus: leaseFixture.replaceUnmarkedLabelOnFocus,
   replaceFocusContextOnFocus: leaseFixture.replaceFocusContextOnFocus,
   replaceFocusContextOnInput: leaseFixture.replaceFocusContextOnInput,
+  revertInputValueOnMicrotask: leaseFixture.revertInputValueOnMicrotask,
   getFocusFieldEvents: leaseFixture.getFocusFieldEvents,
   getFocusReplacementClicks: leaseFixture.getFocusReplacementClicks,
   openForegroundRoot: (role: 'dialog' | 'native-dialog' | 'menu' | 'listbox', zIndex = 10_000) => {
