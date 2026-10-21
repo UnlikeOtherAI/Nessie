@@ -19,11 +19,14 @@ const Reservation = z.object({ reservation_id: Id, dispatch_id: Id,
   call_sid: z.string().regex(/^CA[a-fA-F0-9]{32}$/).nullable(),
   max_duration_seconds: z.number().int().min(1).max(14400),
   claim_expires_at: z.string().datetime() }).strict()
+const BillingOrigin = z.object({ subject: Id, token_version: z.number().int().min(0),
+  organisation_id: Id, team_id: Id, expires_at: z.string().datetime() }).strict()
 const Grant = z.object({ id: Id, number_id: Id, allocation_id: Id, delegate_id: Id,
   direction: z.enum(['inbound', 'outbound']), purpose: z.enum(['agent_call', 'human_transfer']),
   max_duration_seconds: z.number().int().min(1).max(14400),
   max_concurrent_calls: z.number().int().min(1).max(20),
-  destinations: z.array(E164).max(100), state: z.enum(['active', 'revoked']) }).strict()
+  destinations: z.array(E164).max(100), state: z.enum(['active', 'revoked']),
+  billing_origin: BillingOrigin.nullable() }).strict()
 
 type RuntimePath = Exclude<typeof BILLING_VOICE_PATHS[keyof typeof BILLING_VOICE_PATHS],
   typeof BILLING_VOICE_PATHS.grant>
@@ -81,11 +84,20 @@ export const uoaVoiceBilling = (deps: Deps = {}) => {
       if (!parsed.success || parsed.data.id !== body.grant_id) {
         return invalidUoaBillingResponse('a mismatched Voice grant')
       }
+      const origin = parsed.data.billing_origin
+      if (parsed.data.state === 'active' && (!origin || Date.parse(origin.expires_at) <= Date.now()
+        || Date.parse(origin.expires_at) > Date.now() + 60_000)) {
+        return invalidUoaBillingResponse('an expired or missing Voice billing origin')
+      }
+      if (parsed.data.state === 'revoked' && origin) {
+        return invalidUoaBillingResponse('a revoked Voice grant with billing authority')
+      }
       return parsed.data
     },
     grantRevoke: async (body: { product: string; grant_id: string }) => {
       const parsed = Grant.safeParse(await post(BILLING_VOICE_PATHS.grantRevoke, body))
-      if (!parsed.success || parsed.data.id !== body.grant_id || parsed.data.state !== 'revoked') {
+      if (!parsed.success || parsed.data.id !== body.grant_id || parsed.data.state !== 'revoked'
+        || parsed.data.billing_origin) {
         return invalidUoaBillingResponse('an invalid Voice grant revocation')
       }
       return parsed.data

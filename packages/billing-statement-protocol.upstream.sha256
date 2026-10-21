@@ -1,4 +1,4 @@
-# Source: UnlikeOtherAI/UnlikeOtherAuthenticator commit 20244b9ce639b312c6154b76ad859e43b455b718
+# Source: UnlikeOtherAI/UnlikeOtherAuthenticator commit 9f78e4532d31bbbe1059636b4ea96c6b0824b137
 # Package: @unlikeotherai/billing-statement-protocol 5.8.0
 fb75c4d3203db49b55bde57f5720cd6bfa3d81a61baa97abb9f95578b57567d2  LICENSE
 6f2e051d99f52c4d85b0246f0b2fbdf2c09b265412ad557ad5fcd9950289927c  README.md
@@ -79,8 +79,8 @@ ef30eafc4a08e1a224173d9788f60e1c178ded122f553e80790528e3e58071e2  src/sms-schema
 650be7c1257ec75f2f1d03764c377b21f5b04c293772ab4161d5d7d2e0743a7f  src/v2-openapi.ts
 ce8d75af2ed6a73ae59a3552cec5d78e455d0ef12fff9967af72785043374b3d  src/v2-schema.ts
 c6020be57103655f7512593907cb96d40cee789c332e348d8599520d88c215ef  src/v2-types.ts
-a86607d162cf5a12cdedbc600d24acbc459dbc9e8af6afe6810749e4743b2387  src/voice-schema.ts
-10544d561f4ae7d2546146bd55b360aa1cb3cfbbc8fc0c85b600ba1d94ed9270  src/voice-types.ts
+8b27c721cd7470c239669f5cdaaa147d4b018a2f711926bcfb1e890329ca47f2  src/voice-schema.ts
+bc29c034ec277cc9513d43b2ff9ecdf907fd2dee47aa35bba4cfa56705bfc617  src/voice-types.ts
 ec467d67d06300fb969b3276e0e679b9bef9b44072dc8d156acc8ff002f4ccd1  tests/artifact-line-endings.test.mjs
 042e44eb0dba9c6ce6854a6d8f24556223055a7d107f325d25f8dbf3be4234a2  tests/budget-protocol.test.ts
 e2883035d16d90608550fc118d11771a0e880088ad841636ecc73ca1291a18d4  tests/credits-attention.test.ts

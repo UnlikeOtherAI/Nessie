@@ -59,26 +59,32 @@ The selected-team People roster relays UOA's optional verified, opted-in
 organisation-wide roster does not include this field. UOA decides disclosure
 on each roster read; Nessie keeps no colleague telephone profile copy.
 Nessie now pins the Voice billing protocol to UOA commit
-`20244b9ce639b312c6154b76ad859e43b455b718`. Its Voice runtime client
+`9f78e4532d31bbbe1059636b4ea96c6b0824b137`. Its Voice runtime client
 uses the dedicated machine key for grant reads, quotes and reservation
 lifecycle operations; a human grant write uses the separate customer-lifecycle
-actor path. Neither client is connected to a live call coordinator yet. UOA's
+actor path. Active grant reads now carry a fresh billing-only UOA subject,
+token version, organisation and team. Nessie refuses a missing, expired or
+revoked billing origin; it does not treat that tuple as caller or tool authority.
+Neither client is connected to a live call coordinator yet. UOA's
 companion branch keeps live Voice closed because Twilio's Call price omits
 Media Streams and other ancillary charges. Per-call billable-unit attribution
 and a provider-enforced cutoff through process loss need live evidence before
-activation. Ledger's branch parses OpenAI Realtime audio/text token usage but
-has no paid realtime gateway or Gemini/Inception telephone session contract.
+activation. Ledger's branch now has one bounded, prepaid, server-owned OpenAI
+PCMU turn with provider usage receipts. Its model and audio/text/cache price
+dimensions must be enabled in Ledger's verified catalogue before egress.
+Nessie has not connected a telephone call to that turn. Gemini and Inception
+telephone transports are unavailable.
 The focused server gates are `test:telephone` on API and
 `test:voice-provider` on team-admin, run through Turbo with `DATABASE_URL`
-exported. On 21 October, 32 focused telephone API tests passed on Maxis in the
-dependency-bypassed pure-test run; the database intent gate still needs an
-exclusive migrated `DATABASE_URL` and the private worker dependency on that
-host. The newer PA-target tests still need a rerun. Six team-admin voice tests
-passed earlier. The personal profile's mock browser journey is
+exported. On 21 October, the focused telephone API and team-admin voice gates
+passed on Maxis; the database intent gate still needs an exclusive migrated
+`DATABASE_URL` and the private worker dependency on that host. The personal
+profile's mock browser journey is
 `pnpm --filter @nessie/admin test:e2e:telephone-profile` against
 `pnpm --filter @nessie/admin dev:sms-review`; it passed at 390 and 1280 px on
-Maxis, including same-country sender gating, code entry, the verified badge and
-colleague visibility after reload. The selected-team voice-agent assignment,
+Maxis, including same-country sender gating, code entry, the verified badge,
+the removal action after verification, and colleague visibility after reload.
+The selected-team voice-agent assignment,
 independent SMS destination and organisation-owned Allow calls switch passed
 the focused `--voice-destination-only` browser journey, including the concise
 note that enabling is free while calls cost extra. The mock number
