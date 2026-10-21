@@ -24,7 +24,7 @@ export const dispatchOutboundPhoneCall = async (input: {
   const beforeClaim = await prisma.phoneCall.findFirst({ where: {
     id: callId, direction: 'outbound', accountSid: provider.config.accountSid,
     billingState: 'reserved', dispatchState: 'pending', providerCallSid: null,
-  }, select: { toNumber: true, allocation: { select: { number: { select: {
+  }, select: { toNumber: true, agentId: true, bindingRevision: true, allocation: { select: { number: { select: {
     country: true, voiceAllowed: true,
   } } } } } })
   if (!beforeClaim) {
@@ -37,14 +37,16 @@ export const dispatchOutboundPhoneCall = async (input: {
   const destinationCountry = await smsDestinationCountry(provider, beforeClaim.toNumber)
   const dialingReady = destinationCountry === beforeClaim.allocation.number.country
     && await domesticVoiceDialingReady(provider, destinationCountry).catch(() => false)
-  if (!beforeClaim.allocation.number.voiceAllowed
+  if (!beforeClaim.agentId || !beforeClaim.allocation.number.voiceAllowed
     || !dialingReady) {
     return { state: 'unavailable', call: await readCall(prisma, callId) }
   }
   const claimed = await prisma.phoneCall.updateMany({ where: {
     id: callId, direction: 'outbound', accountSid: provider.config.accountSid,
     billingState: 'reserved', dispatchState: 'pending', providerCallSid: null,
-    allocation: { number: { voiceAllowed: true, country: destinationCountry } },
+    allocation: { endedAt: null, endpoint: { status: 'active' },
+      voiceBinding: { is: { agentId: beforeClaim.agentId, revision: beforeClaim.bindingRevision, outboundEnabled: true } },
+      number: { voiceAllowed: true, country: destinationCountry, status: 'active' } },
   }, data: { dispatchState: 'claimed' } })
   if (claimed.count !== 1) {
     const call = await readCall(prisma, callId)

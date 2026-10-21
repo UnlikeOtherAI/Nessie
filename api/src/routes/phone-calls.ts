@@ -22,6 +22,8 @@ export const registerPhoneCallRoutes = (app: FastifyInstance, deps: RouteDeps, s
         state: 'active' }, orderBy: { updatedAt: 'asc' }, take: 20 })
       for (const operation of operations) {
         await reconcilePhoneBilling(deps.prisma, operation.key).catch(() => undefined)
+        await deps.prisma.smsOperation.updateMany({ where: { id: operation.id, state: 'active' },
+          data: { updatedAt: new Date() } })
       }
     } finally { recovering = false }
   }

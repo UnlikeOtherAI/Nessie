@@ -10,6 +10,7 @@ import { z } from 'zod'
 
 export const StoredVoiceGrant = z.object({ allocationId: z.string().uuid(), numberId: z.string().uuid(),
   resourceId: z.string(), agentId: z.string().uuid(), revision: z.number().int(),
+  bindingRevision: z.number().int().nullable(), ownerSubject: z.string().nullable(),
   direction: z.enum(['inbound', 'outbound']), grantId: z.string().nullable() })
 
 const grantKey = (allocation: string, revision: number, direction: string) => {
@@ -44,7 +45,8 @@ export const configurePhoneVoiceGrants = async (input: {
   for (const operation of existing) {
     const frozen = StoredVoiceGrant.parse(operation.input)
     if (number.voiceAllowed && frozen.allocationId === allocation.id
-      && frozen.revision === revision && frozen.agentId === agentId) continue
+      && frozen.bindingRevision === (allocation.voiceBinding?.revision ?? null)
+      && frozen.ownerSubject === allocation.personalOwnerSub && frozen.agentId === agentId) continue
     await prisma.smsOperation.update({ where: { id: operation.id }, data: { state: 'retiring' } })
     if (frozen.grantId) await machine.grantRevoke({ product: 'nessie', grant_id: frozen.grantId })
     await prisma.smsOperation.update({ where: { id: operation.id }, data: { state: 'retired' } })
@@ -62,7 +64,8 @@ export const configurePhoneVoiceGrants = async (input: {
   for (const direction of ['inbound', 'outbound'] as const) {
     const key = grantKey(allocation.id, revision, direction)
     const frozen = { allocationId: allocation.id, numberId, resourceId: acquired.id,
-      agentId, revision, direction, grantId: null }
+      agentId, revision, bindingRevision: allocation.voiceBinding?.revision ?? null,
+      ownerSubject: allocation.personalOwnerSub, direction, grantId: null }
     const operation = await prisma.smsOperation.upsert({ where: { organizationId_key: {
       organizationId: actor.tenant.organizationId, key,
     } }, create: { organizationId: actor.tenant.organizationId, actorUserId: actor.actor.actorId,
