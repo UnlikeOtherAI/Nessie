@@ -28,6 +28,7 @@ try {
       locale: 'en-GB' })
     activePage = page
     page.on('pageerror', (error) => errors.push(String(error)))
+    page.on('console', (message) => { if (message.type() === 'error') errors.push(message.text()) })
     page.setDefaultTimeout(20000)
     await page.goto(origin + '/settings/profile')
     await page.getByRole('heading', { name: 'Profile', exact: true }).waitFor()
