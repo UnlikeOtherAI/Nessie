@@ -11,14 +11,17 @@ assert.ok(process.env.SITE_AGENT_CANVAS_EVIDENCE_DIR && fromRepo
   && (fromRepo.startsWith('..') || isAbsolute(fromRepo)), 'Set evidence outside the worktree')
 await mkdir(evidence, { recursive: true })
 const records = []
-const inspect = (page) => page.evaluate(async () => {
+const inspect = async (page) => {
+  await page.locator('[data-ready], [data-testid="workflow-canvas"], [data-testid="workflow-designer-unavailable"]').first().waitFor()
+  return page.evaluate(async () => {
   for (let attempt = 0; attempt < 8; attempt++) {
     const snapshot = await window.__siteAgentCanvasTools.inspect()
     if (snapshot.status === 'observed' && snapshot.value.capabilityStatus === 'ready') return snapshot.value
     await new Promise((done) => setTimeout(done, 50))
   }
   throw new Error('current_capability_index_not_ready')
-})
+  })
+}
 const invoke = async (page, name, args = {}) => {
   const snapshot = await inspect(page)
   const capability = snapshot.capabilities.find((candidate) => candidate.name === name)

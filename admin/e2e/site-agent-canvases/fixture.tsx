@@ -25,7 +25,7 @@ const ticket = (n: number, title: string, epic = false): BoardCardDisplayRecord 
   id: id(n), title, purpose: null, detail: null, status: 'inbox', columnId: columns[0]!.id, boardId: id(30),
   projectId: id(31), parentTaskId: null, archivedAt: null, priority: 'medium', labels: [], fieldValues: {},
   attachmentCount: 0, commentCount: 0, assigneeUserId: null, assigneeAgentId: null, externalLink: null,
-  type: epic ? { id: id(40), name: 'Epic', systemNameKey: null, role: 'epic', color: '#666666', icon: 'flag' } : null,
+  type: epic ? { id: id(40), name: 'Epic', systemNameKey: null, role: 'epic', color: '#666666', icon: 'epic' } : null,
 } as unknown as BoardCardDisplayRecord)
 const initialTasks = [ticket(10, 'First ticket'), ticket(11, 'Second ticket'), ticket(12, 'Visible epic', true)]
 const initialLayout: DashboardLayout = {
