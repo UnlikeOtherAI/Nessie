@@ -63,12 +63,23 @@ the account charged by a subsequent call.
 
 ## Persistence and diagnostics
 
-The review service has no database, queue, transcript or logging dependency.
+The review service has no database, queue, transcript or logger dependency.
 Its successful result contains only the approved route template and text,
 plus whether anonymization occurred. Its refusals contain a finite reason
 code, never the candidate, page content, removed details, reviewer prose or
 provider error. The publication service persists only the successful
 `procedure` after its final authority and lease check.
+
+An optional typed observer emits content-free `initial`, `anonymization` and
+`final` operational outcomes. The HTTP adapter records these as structured
+`site_agent.procedure_review` events with the authoritative request ID. Valid
+formal decisions distinguish safe, private, unsafe, uncertain and
+`safe_below_threshold`; they retain only booleans for whether safe reaches 0.99
+and whether the selected choice is a maximum-probability option. Neither
+probabilities nor raw answers, candidate/page text, removed facts or provider
+errors enter the event. Anonymization records completion or a finite failure
+category. Observer failures cannot authorize or prevent publication. No new
+database record, response field or UI behavior is introduced.
 
 Raw candidates and page evidence remain ephemeral. Do not add them to generic
 chat consolidation, audit payloads, request logs, learning queues or inference
@@ -99,6 +110,9 @@ the rewritten target against the unchanged context. Tests retain the 0.99
 boundary and refuse unsafe targets, doubtful re-reviews and malformed provider
 distributions. The HTTP answers are scripted; these tests establish protocol
 composition, not real-model privacy accuracy.
+Phase tests preserve the distinction between an initial low-safe verdict and
+the final classification of its changed rewrite. The real Fastify publication
+case checks the request-correlated closed log and unchanged response DTO.
 
 Run the focused API site-agent gate through Turbo with `DATABASE_URL` exported,
 as required by [the testing standard](../standards/testing.md). Scripted Jev
@@ -110,7 +124,12 @@ limitation when reporting the evaluation.
 
 A live `privacy_not_cleared` refusal means a completed rewrite still received
 a private, uncertain or below-threshold final verdict. It does not establish
-a transport failure or prove the proposal was private. Use a fresh observation
+a transport failure or prove the original proposal was private. The final review
+judges different text: an unchanged rewrite is refused before that review. Read
+the initial and final phase events separately rather than treating them as two
+votes on the same candidate. The threshold uses `probabilities.safe`, not a
+separate provider confidence field; choice consistency is diagnostic only and
+does not change the existing guard. Use a fresh observation
 and an explicit known-generic candidate grounded in the visible controls to
 distinguish publication-target/context confusion from a genuinely private
 proposal; never lower the threshold to obtain a saved result.

@@ -98,7 +98,10 @@ export const registerSiteAgentConversationRoutes = (app: FastifyInstance, deps: 
       const body = parseInput(SiteAgentProcedureInputSchema, request.body, reply)
       if (!body) return reply
       checkExternalRoute(ctx.surface.external, body.page.routeTemplate)
-      return createApiResponse(await publishSiteAgentProcedure(ctx.service, ctx.actor, body))
+      return createApiResponse(await publishSiteAgentProcedure({ ...ctx.service,
+        onReviewDecision: (decision) => request.log.info({ requestId: ctx.actor.actionContext.requestId,
+          siteAgentReview: decision }, 'site_agent.procedure_review'),
+      }, ctx.actor, body))
     } catch (error) { return sendSiteAgentFailure(reply, error) }
   })
 }
