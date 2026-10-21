@@ -1,6 +1,7 @@
 import type { LucideIcon } from 'lucide-react'
 import { KNOWLEDGE_ICONS, KnowledgeGlyph } from '../knowledge-icons'
 import type { KeyboardEvent, MouseEvent, ReactNode, Ref } from 'react'
+import { useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { KnowledgeIndexingState } from '@nessie/schemas'
 import { isDesktopApp } from '../../../../lib/desktop'
@@ -73,6 +74,7 @@ export type FinderRowProps = {
   /** Right-aligned detail beside the status glyphs, in columns view. */
   meta?: ReactNode
   onContextMenu?: (event: MouseEvent<HTMLElement>) => void
+  contextTrigger?: RowProps['interaction']
   /** The column's key table (`useFinderKeyboard`), already bound to this row. */
   onKeyDown?: (event: KeyboardEvent<HTMLElement>) => void
   onOpen?: () => void
@@ -209,6 +211,7 @@ const IndexingGlyph = ({
 
 const UploadLine = ({ upload }: { upload: FinderRowUpload }) => {
   const { t } = useTranslation('knowledgeFinder')
+  const lastPointerType = useRef<string | null>(null)
   return upload.error ? (
     <span className="text-xs text-[color:var(--danger-text)]">{upload.error}</span>
   ) : (
@@ -248,6 +251,7 @@ export const FinderRow = ({
   locked = false,
   meta,
   onContextMenu,
+  contextTrigger,
   onKeyDown,
   onOpen,
   onSelect,
@@ -329,17 +333,23 @@ export const FinderRow = ({
       gridCells={gridCells}
       gridTemplate={gridTemplate}
       leading={leadingNode}
+      interaction={{ ...contextTrigger, onPointerDown: (event) => {
+        lastPointerType.current = event.pointerType
+        prewarm?.onPointerDown?.(event)
+        contextTrigger?.onPointerDown?.(event)
+      } }}
       onClick={(event) => {
         if (disabled) return
         if (onSelect) onSelect(event)
         // Every click selects; which click *opens* is the row's gesture. What
         // a click must never do is open while a selection is being extended,
         // or open the same thing twice within one double-click.
-        if (onOpen && finderClickOpens(event, opensOn, navigator.maxTouchPoints > 0)) onOpen()
+        const touch = lastPointerType.current === 'touch'
+        lastPointerType.current = null
+        if (onOpen && finderClickOpens(event, opensOn, touch)) onOpen()
       }}
       onContextMenu={onContextMenu}
       onKeyDown={onKeyDown}
-      prewarm={prewarm}
       role="option"
       selected={selected}
       selectionStyle="pill"

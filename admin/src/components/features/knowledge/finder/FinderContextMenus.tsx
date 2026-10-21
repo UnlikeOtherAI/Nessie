@@ -1,6 +1,7 @@
 import { useOpenRoute } from '../../../../navigation/useOpenRoute'
 import { useCallback, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { ApiClientError } from '@nessie/client-core'
 import { useQueryClient } from '@tanstack/react-query'
 import type { MouseEvent as ReactMouseEvent } from 'react'
 
@@ -8,6 +9,7 @@ import type { KnowledgeAccessSummary } from '@nessie/schemas'
 import type { KnowledgePageRecord } from '../../../../facades/knowledge/hooks'
 import { useReindexPage, useRenamePage } from '../../../../facades/knowledge/finder-hooks'
 import { useUnarchive } from '../../../../facades/knowledge/file-hooks'
+import { archiveFolderTitle } from '../../../shared/file-icons'
 import { useKnowledgePageLookup } from '../../../../facades/knowledge/hooks'
 import { openFinderMenuTarget } from './openFinderMenuTarget'
 import { useAuthSession } from '../../../../providers/AuthSessionProvider'
@@ -87,6 +89,7 @@ export const useFinderMenus = ({
   const { me } = useAuthSession()
   const { pushToast } = useToasts()
   const { t } = useTranslation('knowledgeFinder')
+  const { t: tContent } = useTranslation('knowledgeContent')
   const openDocument = useOpenDocument()
   const menu = useContextMenu()
   const rename = useRenamePage()
@@ -277,8 +280,16 @@ export const useFinderMenus = ({
           if (!version) throw new Error('Missing archive version')
           return unarchive.mutateAsync({ pageId: page.id, versionId: version.id, spaceId: page.spaceId })
         }).then((result) => {
-          pushToast({ body: '', title: t('unarchiveDone', { title: result.title }) })
-        }).catch(failed(t('unarchiveFailed')))
+          const targetSpaceId = first?.spaceId ?? virtualRow?.home.spaceId ?? space?.id
+          pushToast({ body: tContent('openFolder'), title: tContent('unarchiveDone', { title: result.title }),
+            onOpen: targetSpaceId ? () => knowledge.openPageDeepLink({ pageId: result.folderId,
+              spaceId: targetSpaceId }) : undefined })
+          if (targetSpaceId) knowledge.openPageDeepLink({ pageId: result.folderId, spaceId: targetSpaceId })
+        }).catch((cause: unknown) => {
+          const title = archiveFolderTitle(target.title)
+          pushToast({ body: '', title: cause instanceof ApiClientError && cause.code === 'ARCHIVE_FOLDER_EXISTS'
+            ? tContent('unarchiveFolderExists', { title }) : tContent('unarchiveFailed') })
+        })
       },
       openAgent: () => {
         const agentId = rootRow?.kind === 'space' ? rootRow.space.ownerAgentId : null
@@ -401,9 +412,25 @@ export const useFinderMenus = ({
 
   const rowProps = useCallback((input: FinderMenuRowRef): FinderRowMenuProps => {
     const row = asRowRef(input)
+    const longPress = (target: FinderMenuActiveTarget): FinderRowMenuProps['contextTrigger'] => ({
+      onClickCapture: menu.triggerProps.onClickCapture,
+      onPointerCancel: menu.triggerProps.onPointerCancel,
+      onPointerMove: menu.triggerProps.onPointerMove,
+      onPointerUp: menu.triggerProps.onPointerUp,
+      onPointerDown: (event) => {
+        if (event.pointerType !== 'touch') return
+        returnFocusRef.current = event.currentTarget
+        fallbackFocusRef.current = event.currentTarget.closest<HTMLElement>(
+          '[role="listbox"], .finder-drop-body',
+        )
+        setActive(target)
+        menu.triggerProps.onPointerDown?.(event)
+      },
+    })
     switch (row.kind) {
       case 'page':
         return {
+          contextTrigger: longPress({ kind: 'pages', pages: [row.page] }),
           onContextMenu: (event) => {
                 const pages = selectedIds.includes(row.page.id) && selectedIds.length > 1
               ? selectedIds
@@ -416,14 +443,16 @@ export const useFinderMenus = ({
         }
       case 'virtual':
         return {
+          contextTrigger: longPress({ kind: 'virtual', row: row.row }),
           onContextMenu: (event) => openMenu({ kind: 'virtual', row: row.row }, event),
         }
       case 'root':
         return {
+          contextTrigger: longPress({ kind: 'root', row: row.row }),
           onContextMenu: (event) => openMenu({ kind: 'root', row: row.row }, event),
         }
     }
-  }, [knowledge, openMenu, renameProps, selectedIds])
+  }, [knowledge, menu.triggerProps, openMenu, renameProps, selectedIds])
 
   const backgroundProps = useCallback(
     (column: FinderMenuColumnRef): FinderBackgroundMenuProps => ({

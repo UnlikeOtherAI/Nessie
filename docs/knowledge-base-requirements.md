@@ -698,10 +698,13 @@ the same renderer without an API database and captures desktop, preview and
 phone states. **ZIP, RAR, TAR, TAR.GZ/TGZ, TAR.BZ2/TBZ/TBZ2, TAR.XZ/TXZ,
 GZ and 7z** open a contents dialog from the Documents row. The dialog keeps
 the archive distinct from a normal folder and offers Unarchive to editors;
-the file menu offers the same action. Unarchive retains the source and creates
-a sibling folder named after the archive, with its file and folder hierarchy.
-A conflicting sibling name is refused. Archive reads are limited to 64 MiB of
-compressed bytes, 1,000 entries, 64 MiB per member and 128 MiB expanded in
+the file menu offers the same action by right click or touch long press. The
+dialog names the destination folder and explains read-only access. Text entries
+show a Preview action. Unarchive retains the source and creates a sibling folder
+named after the archive, with its file and folder hierarchy. The new folder
+opens after extraction and its toast can reopen it. A conflicting sibling name
+is refused with a message naming the existing folder. Archive reads are limited
+to 64 MiB of compressed bytes, 1,000 entries, 64 MiB per member and 128 MiB expanded in
 total. Links, special files, unsafe paths and duplicate paths are refused. The
 server image includes `libarchive-tools` for the container formats; standalone
 GZ uses Node's gzip decoder. Text entries may be previewed in the dialog.

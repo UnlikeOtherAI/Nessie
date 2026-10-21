@@ -6,6 +6,7 @@ import type {
 import type { KnowledgePageRecord } from '../../../../facades/knowledge/hooks'
 import type { GetInfoTarget } from './GetInfoDialog'
 import type { FinderRowRename } from './RenameRow'
+import type { RowProps } from '../../../shared/RowList'
 import type { FinderMenuColumnRef, FinderMenuRowRef } from './finder-menu-target'
 
 /**
@@ -20,6 +21,7 @@ import type { FinderMenuColumnRef, FinderMenuRowRef } from './finder-menu-target
 
 /** Spread straight onto a `FinderRow`. Both props are ones no column computes. */
 export type FinderRowMenuProps = {
+  contextTrigger?: RowProps['interaction']
   onContextMenu: (event: ReactMouseEvent<HTMLElement>) => void
   rename?: FinderRowRename
 }
