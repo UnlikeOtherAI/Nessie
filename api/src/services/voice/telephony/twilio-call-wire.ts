@@ -27,9 +27,9 @@ export const twilioUnavailableVoice = (): string => '<?xml version="1.0" encodin
   + '<Response><Say>This number cannot take your call right now. Please try again later.</Say><Hangup/></Response>'
 
 export const twilioUnverifiedNumber = (): string => '<?xml version="1.0" encoding="UTF-8"?>'
-  + '<Response><Say>Sorry, your number is not verified. Open your Nessie profile, add your'
-  + ' telephone number, and select Verify my number. Enter the six digit code we text you,'
-  + ' then call again. Goodbye.</Say><Hangup/></Response>'
+  + '<Response><Say>Sorry, your number is not verified. In Nessie, open your profile and add'
+  + ' this number. Choose Verify my number and enter the texted code. Then call again.'
+  + '</Say><Hangup/></Response>'
 
 export const twilioGatherProofCode = (input: { actionUrl: string; retry?: boolean }): string => {
   const action = new URL(input.actionUrl)
@@ -38,8 +38,8 @@ export const twilioGatherProofCode = (input: { actionUrl: string; retry?: boolea
     || !action.searchParams.get('callId') || !action.searchParams.get('challengeId') || action.hash) {
     throw new Error('Invalid telephone proof callback')
   }
-  const prompt = input.retry ? 'That code was incorrect. Please enter the six digit code again.'
-    : 'To speak with your Nessie assistant, enter the six digit code we just texted you.'
+  const prompt = input.retry ? 'Incorrect code. Try the six digit code again.'
+    : 'We texted a six digit code to your verified number. Enter it now.'
   return '<?xml version="1.0" encoding="UTF-8"?>'
     + `<Response><Gather input="dtmf" numDigits="6" timeout="10" actionOnEmptyResult="true"`
     + ` method="POST" action="${xml(action.toString())}"><Say>${xml(prompt)}</Say></Gather>`

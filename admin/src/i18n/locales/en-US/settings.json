@@ -25,7 +25,6 @@
   },
   "telephone": {
     "title": "Telephone number",
-    "description": "Add a personal number and choose whether colleagues in this team can see it.",
     "number": "Number",
     "verified": "Verified",
     "pending": "Awaiting verification",
@@ -34,15 +33,15 @@
     "add": "Add number",
     "save": "Save number",
     "colleagueVisibility": "Visible to colleagues",
-    "colleagueVisibilityHint": "Only colleagues in this team can see your verified number when this is on.",
+    "colleagueVisibilityHint": "Shown only to this team after verification.",
     "verification": "Verification",
     "verifyButton": "Verify my number",
-    "noSender": "Verification is available when this team has a registered text number in the same country.",
+    "noSender": "A team text number in the same country is needed to verify.",
     "code": "Six-digit code",
-    "codeHint": "Enter the code sent to your number by text.",
     "confirm": "Confirm code",
     "loadFailed": "Could not load your telephone number.",
-    "actionFailed": "Could not finish this action. Check the number and try again."
+    "actionFailed": "Could not save this change. Try again.",
+    "codeRejected": "Could not verify the code. Check it or request a new one."
   },
   "avatar": {
     "saveFailed": "Failed to save photo",

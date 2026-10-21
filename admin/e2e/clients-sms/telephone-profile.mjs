@@ -41,7 +41,7 @@ try {
     await page.getByText('+447700900999', { exact: true }).waitFor()
     assert.equal(await page.getByRole('button', { name: 'Verify my number', exact: true }).count(), 0,
       'No verification action without a same-country sender')
-    await section.getByText('Verification is available when this team has a registered text number in the same country.')
+    await section.getByText('A team text number in the same country is needed to verify.')
       .waitFor()
     assert.equal(await section.getByText('Your existing verified number stays active until this number is verified.')
       .count(), 0, 'A first number has no older verified number to preserve')
@@ -51,9 +51,13 @@ try {
     await control({ telephoneSenderReady: true })
     await page.reload()
     await page.getByRole('button', { name: 'Verify my number', exact: true }).click()
+    await page.getByRole('textbox', { name: 'Six-digit code', exact: true }).fill('000000')
+    await page.getByRole('button', { name: 'Confirm code', exact: true }).click()
+    await section.getByText('Could not verify the code. Check it or request a new one.').waitFor()
     await page.getByRole('textbox', { name: 'Six-digit code', exact: true }).fill('123456')
     await page.getByRole('button', { name: 'Confirm code', exact: true }).click()
     await page.getByText('Verified', { exact: true }).waitFor()
+    assert.equal(await section.getByText('Could not verify the code. Check it or request a new one.').count(), 0)
     await Promise.all([page.waitForResponse((response) => response.url().endsWith('/visibility')
       && response.status() === 200), page.getByRole('switch', { name: 'Visible to colleagues' }).click()])
     await page.waitForFunction(() => document.querySelector('[role="switch"][aria-label="Visible to colleagues"]')
@@ -70,7 +74,7 @@ try {
       animations: 'disabled' })
     const calls = (await control({})).telephoneCalls
     assert.equal(calls.filter((call) => call.path.endsWith('/start')).length, 1)
-    assert.equal(calls.filter((call) => call.path.endsWith('/verify')).length, 1)
+    assert.equal(calls.filter((call) => call.path.endsWith('/verify')).length, 2)
     assert.equal(calls.filter((call) => call.path.endsWith('/visibility')).length, 1)
     await page.close()
   }

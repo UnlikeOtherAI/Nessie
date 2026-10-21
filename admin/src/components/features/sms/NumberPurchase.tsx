@@ -192,12 +192,9 @@ export const NumberPurchase = ({ application, business, onBack, active = true }:
   return <Section title={t('chooseNumber')}>
     <SmsQuery query={inventory}>{() => <div className="grid min-w-0 gap-5">
       {failureNotice}
-      <div className="grid gap-1">
-        <Checkbox target="touch" label={t('allowCalls')} checked={allowCalls}
-          onChange={(checked) => change((current) => ({ ...current, allowCalls: checked,
-            numbers: null, attempts: {} }))} />
-        <p className="text-sm text-[color:var(--tx2)]">{t('callChargesExplanation')}</p>
-      </div>
+      <Checkbox target="touch" label={t('allowCalls')} checked={allowCalls}
+        onChange={(checked) => change((current) => ({ ...current, allowCalls: checked,
+          numbers: null, attempts: {} }))} />
       <NumberChoice available={available} ticked={ticked} reading={inventory.isFetching} onShowOther={showOther}
         digits={digits} searched={searched} onDigits={setDigits} names={names}
         onTick={(next) => change((current) => ({ ...current, numbers: next }))}

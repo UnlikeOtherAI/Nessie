@@ -25,7 +25,6 @@
   },
   "telephone": {
     "title": "Telefonnummer",
-    "description": "Fügen Sie eine persönliche Nummer hinzu und legen Sie fest, ob Kollegen in diesem Team sie sehen können.",
     "number": "Nummer",
     "verified": "Verifiziert",
     "pending": "Verifizierung ausstehend",
@@ -34,15 +33,15 @@
     "add": "Nummer hinzufügen",
     "save": "Nummer speichern",
     "colleagueVisibility": "Für Kollegen sichtbar",
-    "colleagueVisibilityHint": "Nur Kollegen in diesem Team können Ihre verifizierte Nummer sehen, wenn dies aktiviert ist.",
+    "colleagueVisibilityHint": "Nach der Verifizierung nur für dieses Team sichtbar.",
     "verification": "Verifizierung",
     "verifyButton": "Meine Nummer verifizieren",
-    "noSender": "Die Verifizierung ist verfügbar, sobald dieses Team eine registrierte SMS-Nummer im selben Land hat.",
+    "noSender": "Zur Verifizierung braucht dieses Team eine SMS-Nummer im selben Land.",
     "code": "Sechsstelliger Code",
-    "codeHint": "Geben Sie den per SMS an Ihre Nummer gesendeten Code ein.",
     "confirm": "Code bestätigen",
     "loadFailed": "Ihre Telefonnummer konnte nicht geladen werden.",
-    "actionFailed": "Die Aktion konnte nicht abgeschlossen werden. Prüfen Sie die Nummer und versuchen Sie es erneut."
+    "actionFailed": "Änderung konnte nicht gespeichert werden. Versuchen Sie es erneut.",
+    "codeRejected": "Der Code konnte nicht verifiziert werden. Prüfen Sie ihn oder fordern Sie einen neuen an."
   },
   "avatar": {
     "saveFailed": "Foto konnte nicht gespeichert werden",

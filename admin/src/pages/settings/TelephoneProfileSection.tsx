@@ -53,7 +53,8 @@ export const TelephoneProfileSection = () => {
     onSuccess: () => { setChallengeId(null); setCode('') }, onSettled: refresh })
   const phone = query.data?.phone
   const busy = save.isPending || send.isPending || verify.isPending || visibility.isPending || remove.isPending
-  const failed = save.isError || send.isError || verify.isError || visibility.isError || remove.isError
+  const latest = [save, send, verify, visibility, remove].reduce((left, right) =>
+    right.submittedAt > left.submittedAt ? right : left)
   if (me?.auth.providerType !== 'uoa') return null
   if (query.isPending) return <SettingsGroup title={t('telephone.title')}>
     <SettingsRow title={t('telephone.number')}>{t('common.loading')}</SettingsRow>
@@ -64,7 +65,7 @@ export const TelephoneProfileSection = () => {
       <button className="underline" onClick={() => void query.refetch()} type="button">{t('common.retry')}</button>
     </Notice></SettingsRow>
   </SettingsGroup>
-  return <SettingsGroup title={t('telephone.title')} description={t('telephone.description')}>
+  return <SettingsGroup title={t('telephone.title')}>
     {phone?.number ? <SettingsRow title={t('telephone.number')}>
       <span className="flex flex-wrap items-center gap-2"><span>{phone.number}</span>
         {phone.verifiedAt ? <Pill tone="success" uppercase={false}>{t('telephone.verified')}</Pill> : null}</span>
@@ -102,7 +103,7 @@ export const TelephoneProfileSection = () => {
           onClick={() => remove.mutate()}>{t('common.remove')}</button>
       </div>
     </SettingsRow> : null}
-    {challengeId ? <SettingsRow title={t('telephone.code')} description={t('telephone.codeHint')}
+    {challengeId ? <SettingsRow title={t('telephone.code')}
       layout="stacked"><form className="flex flex-wrap items-end gap-2" onSubmit={(event) => {
         event.preventDefault()
         if (/^[0-9]{6}$/.test(code)) verify.mutate()
@@ -111,8 +112,9 @@ export const TelephoneProfileSection = () => {
         onChange={(event) => setCode(event.target.value.replace(/[^0-9]/g, ''))} /></FormField>
       <button className="admin-button admin-button-primary" disabled={busy || !/^[0-9]{6}$/.test(code)}
         type="submit">{t('telephone.confirm')}</button></form></SettingsRow> : null}
-    {failed ? <SettingsRow title={t('telephone.verification')}>
-      <Notice role="alert" tone="danger">{t('telephone.actionFailed')}</Notice>
+    {latest.isError ? <SettingsRow title={t('telephone.verification')}>
+      <Notice role="alert" tone="danger">{t(latest === verify
+        ? 'telephone.codeRejected' : 'telephone.actionFailed')}</Notice>
     </SettingsRow> : null}
   </SettingsGroup>
 }

@@ -38,10 +38,10 @@ export const verifyVoiceDestination = async ({ page, origin, artifacts, control 
     assert.equal(await calls.isChecked(), true, 'Voice permission can be enabled')
     await sms.getByText('Clients inbox', { exact: true }).waitFor()
     const service = page.locator('section').filter({
-      has: page.getByRole('heading', { name: 'Voice service', exact: true }),
+      has: page.getByRole('heading', { name: 'Calls', exact: true }),
     }).first()
-    await service.getByText('Outbound calls are domestic only.', { exact: false }).waitFor()
-    await service.getByText('speech recognition or synthesis may add charges.', { exact: false }).waitFor()
+    await service.getByText('No charge to enable. Calls cost extra.', { exact: true }).waitFor()
+    assert.equal(await service.getByText(/Ledger/).count(), 0)
     await service.screenshot({ path: join(artifacts, `voice-service-${width}.png`),
       animations: 'disabled' })
     await Promise.all([page.waitForResponse((response) => response.url().endsWith('/voice-service')
