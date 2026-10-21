@@ -95,7 +95,8 @@ export const executeSiteCommand = async (
           dispatch('click', 1)
           if (gesture === 'double') {
             await Promise.resolve()
-            if (signal?.aborted || !current() || !observer.contains(element) || prepareSiteAgentTarget(element, document)
+            if (signal?.aborted || !current() || !observer.contains(element)
+              || prepareSiteAgentTarget(element, document)
               || !pointAvailable()
               || !siteAgentControlGestures(element).includes('double')) {
               return { status: 'outcome_unknown', error: 'target_changed_during_gesture' }
