@@ -58,14 +58,17 @@ try {
     assert.equal(await page.evaluate(() => window.siteAgentEditorFixture.retirements()), retired,
       'Draft updates must not replace stable editor registrations')
     await page.screenshot({ path: resolve(evidence, `document-before-markdown-${width}.png`), fullPage: true })
+    const codeBlockText = [
+      'export const approved = true',
+      'const checklistLiteral = "- [ ] remains code";',
+      'const htmlLiteral = "<script>literal</script>";',
+    ].join('\n')
     const markdownBody = [
       '- [ ] Check the approval path',
       '- [x] Keep the receipt',
       '',
       '```javascript',
-      'export const approved = true',
-      'const checklistLiteral = "- [ ] remains code";',
-      'const htmlLiteral = "<script>literal</script>";',
+      ...codeBlockText.split('\n'),
       '```',
       '',
       '    - [ ] remains indented code',
@@ -90,6 +93,9 @@ try {
     })
     const structuredBody = await page.getByLabel('Document state', { exact: true }).inputValue()
     assert.ok(!structuredBody.includes('<script>'), 'Markdown input stays in the editor schema, never raw HTML')
+    const savedCodeText = await page.evaluate((html) => new DOMParser()
+      .parseFromString(html, 'text/html').querySelector('pre > code')?.textContent ?? null, structuredBody)
+    assert.equal(savedCodeText, codeBlockText, 'fenced code bytes and line breaks survive the shared editor fill')
     await page.screenshot({ path: resolve(evidence, `document-markdown-structured-${width}.png`), fullPage: true })
     const filled = await page.evaluate(() => window.siteAgentEditorFixture.tools.inspect())
     assert.ok(!JSON.stringify(filled).includes('Prepared channel draft.'), 'Current draft values remain private after edits')

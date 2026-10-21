@@ -29,18 +29,20 @@ read the created page back through the fixture facade. It then opens Edit,
 changes the body through its live editor ref, waits for the normal autosave,
 leaves the editor through Done, and verifies the version-seal callback and
 updated facade readback. The fixture checks all three Finder views at 1280 px
-and 390 px, along with pending, error/retry and read-only states. The evidence
-is synthetic and local; this runner has not yet been executed in this tranche.
+and 390 px, along with pending, error/retry and read-only states. The first
+allocated browser run exposed a coverage mismatch on the New menu; the runner
+now records the observed control set and independent visible-DOM inventory on
+failure so the owner can be fixed without weakening the check. The evidence is
+synthetic and local.
 
-The shared `RichTextEditor` Site Agent fill contract is Markdown. It parses into
-Tiptap’s document model first, then rewrites checkbox syntax only inside list
-item nodes. Code blocks are unchanged, and HTML tokens are escaped at their
-Marked source ranges before Tiptap parses them, preserving embedded tags as
-literal text. Checkbox state is retained as visible checked or unchecked glyphs
-inside real list items. The test asserts the normal create mutation and facade
-readback contain those structured blocks, preserves checkbox syntax in fenced
-and indented code, and keeps raw script text escaped. This does not establish
-live model discovery or persistence.
+The shared `RichTextEditor` Site Agent fill contract is Markdown. Marked's
+token tree scopes checkbox conversion to task-list checkbox tokens and HTML
+escaping to HTML-token source ranges; fenced and indented code bytes are left
+untouched. Tiptap parses the resulting Markdown into its document model, so
+task state remains visible as checked or unchecked glyphs inside real list
+items, while raw tags remain literal text. The rendered tests compare fenced
+code text including its line breaks and check normal create mutation and facade
+readback. This does not establish live model discovery or persistence.
 
 Use synthetic records owned by the fixture team, and capture the rendered page
 before and after the action at the same viewport. A tool result or locally

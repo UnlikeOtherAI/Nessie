@@ -13,8 +13,12 @@ import { WidgetEmbedEditing } from './widget-embed/WidgetEmbedView'
 import { WikilinkSuggestion } from './wikilink/wikilink-suggestion'
 import { WikilinkSuggestionMenu } from './wikilink/WikilinkSuggestionMenu'
 
-type MarkdownToken = { type?: string; raw?: string; tokens?: MarkdownToken[]; items?: MarkdownToken[] }
+type MarkdownToken = {
+  type?: string; raw?: string; checked?: boolean | null; task?: boolean
+  tokens?: MarkdownToken[]; items?: MarkdownToken[]
+}
 type SourceRange = { start: number; end: number }
+type SourceRewrite = { start: number; end: number; replacement: string }
 
 const htmlTokenRanges = (
   tokens: MarkdownToken[],
@@ -37,43 +41,66 @@ const htmlTokenRanges = (
   return ranges
 }
 
-/** Escape raw HTML token source before Tiptap's schema-aware HTML handling runs. */
-const literalMarkdownHtml = (editor: Editor, markdown: string): string => {
+const taskCheckboxRewrites = (tokens: MarkdownToken[], source: string): SourceRewrite[] => {
+  const rewrites: SourceRewrite[] = []
+  const visit = (items: MarkdownToken[], parentStart: number, parentEnd: number) => {
+    let cursor = parentStart
+    for (const token of items) {
+      const raw = token.raw ?? ''
+      const start = raw ? source.indexOf(raw, cursor) : -1
+      if (start < 0 || start + raw.length > parentEnd) continue
+      if (token.type === 'list' && token.items) {
+        let itemCursor = start
+        for (const item of token.items) {
+          const itemRaw = item.raw ?? ''
+          const itemStart = itemRaw ? source.indexOf(itemRaw, itemCursor) : -1
+          if (itemStart < 0 || itemStart + itemRaw.length > start + raw.length) continue
+          if (item.task) {
+            const checkbox = item.tokens?.find(child => child.type === 'checkbox')
+            const checkboxRaw = checkbox?.raw ?? ''
+            const checkboxStart = checkboxRaw ? source.indexOf(checkboxRaw, itemStart) : -1
+            const checkboxEnd = checkboxStart + checkboxRaw.length
+            if (checkboxStart >= itemStart && checkboxEnd <= itemStart + itemRaw.length) {
+              const whitespace = checkboxRaw.match(/^\[[ xX]\]([ \t]*)$/)?.[1] ?? ''
+              rewrites.push({ start: checkboxStart, end: checkboxEnd,
+                replacement: `${item.checked ? '☑' : '☐'}${whitespace}` })
+            }
+          }
+          if (item.tokens) visit(item.tokens, itemStart, itemStart + itemRaw.length)
+          itemCursor = itemStart + itemRaw.length
+        }
+      } else if (token.type !== 'html' && token.tokens) {
+        visit(token.tokens, start, start + raw.length)
+      }
+      cursor = start + raw.length
+    }
+  }
+  visit(tokens, 0, source.length)
+  return rewrites
+}
+
+/** Escape HTML-token source and replace task markers using Marked's actual tokens. */
+const prepareKnowledgeMarkdown = (editor: Editor, markdown: string): string => {
   const tokens = editor.markdown.instance.lexer(markdown) as MarkdownToken[]
-  const ranges = htmlTokenRanges(tokens, markdown)
+  const rewrites: SourceRewrite[] = [
+    ...htmlTokenRanges(tokens, markdown).map(({ start, end }) => ({
+      start, end, replacement: markdown.slice(start, end).replace(/[<>]/g, '\\$&'),
+    })),
+    ...taskCheckboxRewrites(tokens, markdown),
+  ].sort((left, right) => left.start - right.start)
   let cursor = 0
   let result = ''
-  for (const range of ranges) {
-    result += markdown.slice(cursor, range.start)
-      + markdown.slice(range.start, range.end).replace(/[<>]/g, '\\$&')
-    cursor = range.end
+  for (const rewrite of rewrites) {
+    if (rewrite.start < cursor) continue
+    result += markdown.slice(cursor, rewrite.start) + rewrite.replacement
+    cursor = rewrite.end
   }
   return result + markdown.slice(cursor)
 }
 
-/** Convert checkbox syntax only in parsed list-item nodes, never in code or raw HTML tokens. */
+/** Parse Markdown after token-scoped safety and task-state handling, without altering code tokens. */
 export const knowledgeMarkdownDocument = (editor: Editor, markdown: string): JSONContent => {
-  const transform = (node: JSONContent): JSONContent => {
-    const content = node.content?.map(transform)
-    if (node.type === 'listItem' && content) {
-      const paragraphIndex = content.findIndex(child => child.type === 'paragraph' && child.content)
-      const paragraph = paragraphIndex < 0 ? undefined : content[paragraphIndex]
-      const textIndex = paragraph?.content?.findIndex(child =>
-        child.type === 'text' && child.text?.startsWith('[')) ?? -1
-      const text = textIndex < 0 ? undefined : paragraph?.content?.[textIndex]
-      const checkbox = text?.text?.match(/^\[([ xX])\]([ \t]+)/)
-      if (paragraph && text?.text && checkbox) {
-        const paragraphContent = [...(paragraph.content ?? [])]
-        paragraphContent[textIndex] = {
-          ...text,
-          text: `${checkbox[1]?.trim() ? '☑' : '☐'}${checkbox[2]}${text.text.slice(checkbox[0].length)}`,
-        }
-        content[paragraphIndex] = { ...paragraph, content: paragraphContent }
-      }
-    }
-    return { ...node, ...(content ? { content } : {}) }
-  }
-  return transform(editor.markdown.parse(literalMarkdownHtml(editor, markdown)))
+  return editor.markdown.parse(prepareKnowledgeMarkdown(editor, markdown))
 }
 
 type RichTextEditorProps = {
