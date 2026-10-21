@@ -71,7 +71,10 @@ describe('document-first WebMCP registration', () => {
   })
 
   it('keeps the chat-only screenshot out of native WebMCP registrations and callbacks', async () => {
-    const registered: { name: string; execute: (input: unknown, options: { signal: AbortSignal }) => Promise<unknown> }[] = []
+    const registered: {
+      name: string
+      execute: (input: unknown, options: { signal: AbortSignal }) => Promise<unknown>
+    }[] = []
     const document = { modelContext: { registerTool: async (tool: typeof registered[number]) => {
       registered.push(tool)
     } } } as unknown as Document
