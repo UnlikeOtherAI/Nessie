@@ -48,7 +48,7 @@ const tools = createPageTools({ document, epoch: () => epoch, roots: () => siteA
     if (mutation === 'assistant') {
       const assistant = document.createElement('div'); assistant.setAttribute('data-nessie-site-agent-ignore', '')
       assistant.textContent = 'Assistant presentation changed'; document.body.append(assistant)
-      document.body.setAttribute('data-assistant-state', 'closed')
+      assistant.setAttribute('data-assistant-state', 'closed')
     }
     if (mutation === 'business') main.querySelector('h1')!.textContent = 'Changed business page'
     if (mutation === 'interaction') main.querySelector<HTMLInputElement>('[aria-label="Uncontrolled choice"]')!.click()
@@ -77,6 +77,8 @@ const render = (screen: 'list' | 'detail' | 'edit') => {
       + '<tr id="lease-record-row" data-record-id="record-one"><td id="lease-record-label">Lease context</td>'
       + '<td><button id="lease-record-action">Delete record</button></td></tr>'
       + '<tr id="lease-other-row" data-record-id="record-two"><td>Other record</td></tr></tbody></table>'
+      + '<div id="lease-unmarked-row"><span id="unmarked-record-label">Unmarked record one</span>'
+      + '<button id="unmarked-record-action">Delete unmarked record</button></div>'
       + '<details><summary>Advanced options</summary><p>Additional page functionality</p></details>'
       + '<a href="#details">Item guide</a><button aria-label="Open item options"><svg aria-hidden="true"></svg></button>'
       + '<p id="lease-clock">Tick 0</p><button id="lease-action">Lease action</button>'
@@ -226,7 +228,8 @@ const closeForegroundRoot = () => {
   root?.remove()
 }
 fixtureWindow.capabilitiesFixture = {
-  tools, nativeAvailable, getEpoch: () => epoch, getRetired: () => retired,
+  tools, nativeAvailable, rootTag: () => siteAgentHostRoots(document)[0]?.tagName,
+  getEpoch: () => epoch, getRetired: () => retired,
   registerRecord, removeRecord: () => recordController.abort(), getNativeCalls: () => nativeCalls,
   getLocalCalls: () => localCalls, removeLocal: () => unregisterLocal(),
   coverageInventory,

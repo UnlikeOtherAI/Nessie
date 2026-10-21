@@ -146,42 +146,10 @@ type ControlLease = {
   element: Element
   markup: string
   formState: string
-  ancestry: Element[]
-  context?: Element
-  contextMarkup?: string
   root: Element
   contextRevision: string
   interactionRevision: number
   leaseGeneration: number
-}
-
-// Record-like ancestors give a control its surrounding business context. A
-// row action must not survive when the row's label/identity changes, even if
-// React reuses the same button node. Generic route siblings remain independent.
-const CONTROL_CONTEXT = 'tr, [role="row"], li, [role="listitem"], article, '
-  + '[data-nessie-site-agent-context], [data-record-id], [data-row-key]'
-
-const ancestryOf = (element: Element, root: Element): Element[] | null => {
-  const ancestry: Element[] = []
-  let current = element.parentElement
-  while (current && current !== root) {
-    ancestry.push(current)
-    current = current.parentElement
-  }
-  return current === root ? ancestry : null
-}
-
-const contextOf = (element: Element, root: Element): Element | undefined => {
-  const context = element.closest(CONTROL_CONTEXT)
-  return context && context !== element && root.contains(context) ? context : undefined
-}
-
-const ancestryMatches = (lease: ControlLease): boolean => {
-  const ancestry = ancestryOf(lease.element, lease.root)
-  if (!ancestry || ancestry.length !== lease.ancestry.length
-    || ancestry.some((ancestor, index) => ancestor !== lease.ancestry[index])) return false
-  const context = contextOf(lease.element, lease.root)
-  return context === lease.context && (!context || context.outerHTML === lease.contextMarkup)
 }
 
 /** Live form properties are not reflected in outerHTML. Keep this signature private to a lease. */
@@ -254,7 +222,7 @@ export class SiteObserver {
     this.leaseGeneration += 1
   }
 
-  /** A page mutation aborts a partial snapshot but leaves unchanged target leases live. */
+  /** Abort a partial scan; the caller decides whether the mutation also retires target leases. */
   invalidateSnapshot(): void { this.revision += 1 }
 
   interacted(): void { this.interactionRevision++; this.invalidate() }
@@ -270,18 +238,9 @@ export class SiteObserver {
       && lease.interactionRevision === this.interactionRevision
       && lease.contextRevision === (this.options.contextRevision?.() ?? '')
       && element.isConnected && element.outerHTML === lease.markup && formStateOf(element) === lease.formState
-      && ancestryMatches(lease)
       && !isSiteAgentDisabled(element)
       && !isSiteAgentPrivate(element) && isSiteAgentVisible(element)
       && lease.root.isConnected && this.roots().includes(lease.root) && lease.root.contains(element)
-  }
-
-  private captureContext(element: Element, root: Element):
-    Pick<ControlLease, 'ancestry' | 'context' | 'contextMarkup'> | null {
-    const ancestry = ancestryOf(element, root)
-    if (!ancestry) return null
-    const context = contextOf(element, root)
-    return { ancestry, ...(context ? { context, contextMarkup: context.outerHTML } : {}) }
   }
 
   contains(element: Element): boolean {
@@ -360,11 +319,8 @@ export class SiteObserver {
         }
         const root = roots.find((candidate) => candidate.contains(element))
         if (!root) continue
-        const context = this.captureContext(element, root)
-        if (!context) continue
         const ref = `r${this.revision}-${++this.nextRef}`
-        this.refs.set(ref, { element, markup: element.outerHTML, formState: formStateOf(element), ...context,
-          root, contextRevision,
+        this.refs.set(ref, { element, markup: element.outerHTML, formState: formStateOf(element), root, contextRevision,
           interactionRevision: this.interactionRevision, leaseGeneration })
         const name = this.redact(siteAgentControlName(element).replace(/\s+/g, ' ').trim()).slice(0, 160)
         const options = element instanceof HTMLSelectElement
