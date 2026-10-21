@@ -224,7 +224,7 @@
   "spaceNameRequired": "Ein Bereich braucht einen Namen. Bis dahin behält er den bisherigen.",
   "folderNameRequired": "Ein Ordner braucht einen Namen. Bis dahin behält er den bisherigen.",
   "viewArchiveContents": "Archivinhalt anzeigen",
-  "archiveStillCompressed": "Komprimierte Datei. Ihr Inhalt ist noch nicht unter Dokumente zu finden. Beim Entpacken wird daneben ein Ordner erstellt.",
+  "archiveStillCompressed": "Komprimierte Datei. Die enthaltenen Dateien sind noch nicht in „Dokumente“ verfügbar. Beim Entpacken wird daneben ein Ordner erstellt.",
   "unarchive": "Entpacken",
   "unarchiving": "Wird entpackt…",
   "unarchiveDone": "„{{title}}“ ist neben dem Archiv bereit.",
