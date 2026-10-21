@@ -129,6 +129,7 @@ export const WidgetFrame = ({
       <header className="mb-1.5 min-w-0">
         {/* Author-supplied strings are React text nodes. Never markup. */}
         <h3
+          data-dashboard-widget-title
           className={[
             'truncate font-semibold text-[color:var(--tx)]',
             emphasis ? 'text-base' : 'text-sm',

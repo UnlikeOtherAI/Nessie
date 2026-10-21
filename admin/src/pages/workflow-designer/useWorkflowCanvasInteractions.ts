@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { listWorkflowClassifierOutcomes } from '@nessie/schemas'
 import type {
   Dispatch,
   MutableRefObject,
@@ -16,6 +17,7 @@ import {
 import type {
   WorkflowCanvasNode,
   WorkflowConnection,
+  WorkflowConnectionCandidate,
   WorkflowConnectionLayout,
   WorkflowDraftConnection,
   WorkflowHoveredHandle,
@@ -70,6 +72,26 @@ export const useWorkflowCanvasInteractions = ({
   const [hoveredHandle, setHoveredHandle] = useState<WorkflowHoveredHandle | null>(null)
   const [hoveredConnectionId, setHoveredConnectionId] = useState<string | null>(null)
   const [isDraggingNode, setIsDraggingNode] = useState(false)
+  const selectNode = (nodeId: string) => {
+    if (!nodes.some((node) => node.id === nodeId)) return false
+    setSelectedNodeId(nodeId)
+    return true
+  }
+  const moveNode = useCallback((nodeId: string, x: number, y: number) => {
+    if (!Number.isFinite(x) || !Number.isFinite(y)) return
+    setNodes((current) => current.map((node) => node.id === nodeId ? { ...node, x: Math.round(x), y: Math.round(y) } : node))
+  }, [setNodes])
+  const connectNodes = useCallback((candidate: WorkflowConnectionCandidate) => {
+    const source = nodes.find((node) => node.id === candidate.fromNodeId)
+    const target = nodes.find((node) => node.id === candidate.toNodeId)
+    if (!source || !target || target.type === 'trigger'
+      || (source.type === 'classifier' ? !listWorkflowClassifierOutcomes(source.config)
+        .some((outcome) => !outcome.stops && outcome.id === candidate.fromPort) : Boolean(candidate.fromPort))
+      || isInvalidWorkflowConnection(candidate, connections)) return false
+    setConnections((current) => isInvalidWorkflowConnection(candidate, current) ? current
+      : [...current, { ...candidate, id: crypto.randomUUID() }])
+    return true
+  }, [connections, nodes, setConnections])
 
   const connectionLayouts = useMemo<WorkflowConnectionLayout[]>(
     () => getWorkflowConnectionLayouts(nodes, connections),
@@ -114,31 +136,12 @@ export const useWorkflowCanvasInteractions = ({
         currentHoveredHandle,
       )
 
-      if (
-        candidateConnection &&
-        !isInvalidWorkflowConnection(candidateConnection, connections)
-      ) {
-        setConnections((currentConnections) => {
-          if (isInvalidWorkflowConnection(candidateConnection, currentConnections)) {
-            return currentConnections
-          }
-
-          return [
-            ...currentConnections,
-            {
-              fromNodeId: candidateConnection.fromNodeId,
-              ...(candidateConnection.fromPort ? { fromPort: candidateConnection.fromPort } : {}),
-              id: crypto.randomUUID(),
-              toNodeId: candidateConnection.toNodeId,
-            },
-          ]
-        })
-      }
+      if (candidateConnection) connectNodes(candidateConnection)
 
       setDraftConnection(null)
       setHoveredHandle(null)
     },
-    [connections, setConnections],
+    [connectNodes],
   )
 
   useEffect(() => {
@@ -209,17 +212,7 @@ export const useWorkflowCanvasInteractions = ({
         }
         if (dragState.moved) {
           const zoom = viewportRef.current.zoom
-          setNodes((currentNodes) =>
-            currentNodes.map((node) =>
-              node.id === dragState.nodeId
-                ? {
-                    ...node,
-                    x: Math.round(dragState.originX + dx / zoom),
-                    y: Math.round(dragState.originY + dy / zoom),
-                  }
-                : node,
-            ),
-          )
+          moveNode(dragState.nodeId, dragState.originX + dx / zoom, dragState.originY + dy / zoom)
         }
       }
 
@@ -287,7 +280,7 @@ export const useWorkflowCanvasInteractions = ({
       document.removeEventListener('pointercancel', handlePointerCancel)
       window.removeEventListener('blur', handleWindowBlur)
     }
-  }, [draftConnection, hoveredHandle, finishDraftConnection, setNodes, toWorld, viewportRef])
+  }, [draftConnection, hoveredHandle, finishDraftConnection, moveNode, toWorld, viewportRef])
 
   const handleNodePointerDown = (
     event: ReactPointerEvent<HTMLDivElement>,
@@ -315,7 +308,7 @@ export const useWorkflowCanvasInteractions = ({
       // A synthetic pointer has no capture to take.
     }
 
-    setSelectedNodeId(nodeId)
+    selectNode(nodeId)
     setIsDraggingNode(true)
 
     dragStateRef.current = {
@@ -384,5 +377,6 @@ export const useWorkflowCanvasInteractions = ({
     handleNodePointerDown,
     handleConnectionStart,
     handleConnectionDelete,
+    selectNode, moveNode, connectNodes,
   }
 }
