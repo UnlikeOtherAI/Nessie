@@ -10,11 +10,15 @@ const stylesheet = {
   id: 'css', title: 'report.css', kind: 'file', parentPageId: 'folder',
   latestVersion: { id: 'css-version', attachmentId: 'css-attachment' },
 } as KnowledgePageRecord
+const image = {
+  id: 'image', title: 'logo.svg', kind: 'file', parentPageId: null,
+  latestVersion: { id: 'image-version', attachmentId: 'image-attachment' },
+} as KnowledgePageRecord
 const report = {
   id: 'report', title: 'report.html', kind: 'file', parentPageId: null,
   latestVersion: { id: 'html-version', attachmentId: 'html-attachment' },
 } as KnowledgePageRecord
-const pages = [folder, stylesheet, report]
+const pages = [folder, stylesheet, image, report]
 const source = '<!DOCTYPE html><html><head><title>Report</title><link rel="stylesheet" href="assets/report.css"><script>parent.document.body.dataset.injected="yes"</script></head><body><h1>Report title</h1><p>Original text</p></body></html>'
 const baseline = new URLSearchParams(window.location.search).has('baseline')
 
