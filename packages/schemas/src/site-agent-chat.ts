@@ -55,24 +55,55 @@ export const SiteAgentPageSchema = z.object({
   capabilities: z.array(SiteAgentCapabilitySchema).max(64),
 }).strict().refine((page) => new Set(page.tools.map((tool) => tool.name)).size === page.tools.length,
   'Page tools must have distinct names')
+const Messages = z.array(z.object({
+  role: z.enum(['user', 'assistant']), content: z.string().min(1).max(4_000),
+}).strict()).min(1).max(20).refine((messages) => messages.some((message) => message.role === 'user'),
+  'A current human goal is required')
+const ToolResult = z.object({
+  name: SiteAgentToolNameSchema,
+  status: z.enum(['observed', 'dispatched', 'failed', 'outcome_unknown', 'unsupported']),
+  value: z.unknown().optional(), error: z.string().max(255).optional(),
+}).strict().transform(({ value, error, ...result }) => ({ ...result,
+  ...(value !== undefined ? { value } : {}), ...(error !== undefined ? { error } : {}),
+}))
+
+export const SITE_AGENT_PUBLICATION_CONTEXT_MAX_BYTES = 128_000
+/** Refuse non-JSON/overdeep data rather than silently dropping evidence during serialization. */
+const boundedPublicationJson = (value: unknown): boolean => {
+  let visited = 0
+  const ancestors = new Set<object>()
+  const json = (part: unknown, depth: number): boolean => {
+    if (++visited > 20_000 || depth > 16) return false
+    if (part === null || typeof part === 'string' || typeof part === 'boolean') return true
+    if (typeof part === 'number') return Number.isFinite(part)
+    if (typeof part !== 'object' || ancestors.has(part)) return false
+    if (!Array.isArray(part) && Object.getPrototypeOf(part) !== Object.prototype
+      && Object.getPrototypeOf(part) !== null) return false
+    if (Array.isArray(part) && Object.keys(part).length !== part.length) return false
+    ancestors.add(part)
+    const valid = Object.values(part).every((child) => json(child, depth + 1))
+    ancestors.delete(part)
+    return valid
+  }
+  try {
+    return json(value, 0)
+      && new TextEncoder().encode(JSON.stringify(value)).byteLength <= SITE_AGENT_PUBLICATION_CONTEXT_MAX_BYTES
+  } catch { return false }
+}
+export const SiteAgentPublicationContextSchema = z.object({
+  messages: Messages, result: ToolResult.nullable(),
+}).strict().refine(boundedPublicationJson, 'Publication context must be complete bounded JSON')
 export const SiteAgentChatInputSchema = z.object({
-  page: SiteAgentPageSchema,
-  messages: z.array(z.object({
-    role: z.enum(['user', 'assistant']), content: z.string().min(1).max(4_000),
-  }).strict()).min(1).max(20).refine((messages) => messages.some((message) => message.role === 'user'),
-    'A current human goal is required'),
-  result: z.object({
-    name: SiteAgentToolNameSchema,
-    status: z.enum(['observed', 'dispatched', 'failed', 'outcome_unknown', 'unsupported']),
-    value: z.unknown().optional(), error: z.string().max(255).optional(),
-  }).strict().optional(),
+  page: SiteAgentPageSchema, messages: Messages, result: ToolResult.optional(),
   progress: z.array(z.object({
     fromRouteTemplate: z.string().min(1).max(255).regex(/^\/[^?#]*$/),
     toRouteTemplate: z.string().min(1).max(255).regex(/^\/[^?#]*$/),
     action: SiteAgentToolNameSchema,
     status: z.enum(['observed', 'dispatched', 'failed', 'outcome_unknown', 'unsupported']),
   }).strict()).max(24).optional(),
-}).strict()
+}).strict().refine((input) => SiteAgentPublicationContextSchema.safeParse({
+  messages: input.messages, result: input.result ?? null,
+}).success, 'Current model context must be complete bounded JSON')
 export const SiteAgentModelAnswerSchema = z.object({
   reply: z.string().max(8_000), action: SiteAgentActionSchema.optional(),
   procedureCandidate: z.string().min(1).max(4_000).optional(),
@@ -94,9 +125,18 @@ export const SiteAgentEmbedConfigSchema = SiteAgentEmbedBootstrapSchema.extend({
 })
 export const SiteAgentProcedureInputSchema = z.object({
   observationId: z.string().uuid(), pageEpoch: z.string().uuid(), candidate: z.string().min(1).max(4_000),
-  page: SiteAgentPageSchema,
+  page: SiteAgentPageSchema, context: SiteAgentPublicationContextSchema,
 }).strict()
 export type SiteAgentChatInput = z.infer<typeof SiteAgentChatInputSchema>
 export type SiteAgentChatResponse = z.infer<typeof SiteAgentChatResponseSchema>
 export type SiteAgentAction = z.infer<typeof SiteAgentActionSchema>
 export type SiteAgentPage = z.infer<typeof SiteAgentPageSchema>
+export type SiteAgentPublicationContext = z.infer<typeof SiteAgentPublicationContextSchema>
+export type SiteAgentProcedureInput = z.infer<typeof SiteAgentProcedureInputSchema>
+
+/** Value copy of exactly one current-page model request, never a cross-page accumulator. */
+export const captureSiteAgentPublicationContext = (
+  input: Pick<SiteAgentChatInput, 'messages' | 'result'>,
+): SiteAgentPublicationContext => structuredClone(SiteAgentPublicationContextSchema.parse({
+  messages: input.messages, result: input.result ?? null,
+}))

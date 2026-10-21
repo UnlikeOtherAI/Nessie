@@ -49,6 +49,7 @@ export const fixture = async () => {
   const modelCalls: { usage: LedgerAttribution | undefined; messages: ModelMessage[] }[] = []
   const signed: LedgerAttribution[] = []
   const rewrites: LedgerAttribution[] = []
+  const rewriteMessages: ModelMessage[][] = []
   const reviewInputs: Parameters<DecisionModelClient['evaluate']>[0][] = []
   const deps: SiteAgentChatDeps = {
     prisma, pilot: { installationId: installation.id, origin: ORIGIN }, ledgerRouted: true,
@@ -66,8 +67,9 @@ export const fixture = async () => {
         if (modelAnswer instanceof Error) throw modelAnswer
         return modelAnswer as T
       },
-      chatResult: async (_messages, options) => {
+      chatResult: async (messages, options) => {
         rewrites.push(options!.usage!)
+        rewriteMessages.push(messages)
         return { text: '{"text":"Use the New agent control."}', finishReason: 'stop' }
       },
     },
@@ -86,7 +88,8 @@ export const fixture = async () => {
     title: 'Agents', text: 'New agent', tools: [{ name: 'page_click', description: 'Click a visible page control',
       inputSchema: { type: 'object', properties: { ref: { type: 'string' } }, required: ['ref'] } }] },
   messages: [{ role: 'user', content: 'Ukaž mi, jak přidat agenta.' }] })
-  return { prisma, deps, actors, input, installation, modelCalls, signed, decisionClient, rewrites, reviewInputs,
+  return { prisma, deps, actors, input, installation, modelCalls, signed, decisionClient, rewrites,
+    rewriteMessages, reviewInputs,
     privacy: (choices: typeof privacyChoices) => { privacyChoices = choices },
     setRole: (role: string) => { liveRole = role }, revoke: () => { revoked = true },
     onReview: (callback: () => Promise<void>) => { onReview = callback },

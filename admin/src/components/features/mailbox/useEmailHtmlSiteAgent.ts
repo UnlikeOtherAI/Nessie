@@ -56,6 +56,7 @@ export const useEmailHtmlSiteAgent = (root: RefObject<HTMLIFrameElement | null>,
       if (!reader || !target || target.link.ownerDocument !== reader.content.ownerDocument
         || target.href !== target.link.href || !allowedLink(target.link)
         || !emailElementReadable(target.link, reader.content)
+        || !visibleEmailDocument(reader.frame, reader.content).labels.has(target.link)
         || target.link.querySelector('[data-nessie-private]')) {
         return { status: 'failed', error: 'current_email_link_required' }
       }

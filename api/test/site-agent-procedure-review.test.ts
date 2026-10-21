@@ -18,6 +18,7 @@ const input = (candidate = 'Use the New task button to open the task form.'): Si
   candidate,
   page: { epoch: 'page-7', routeTemplate: '/projects/:projectId/tasks', toolNames: ['task_create', 'page_help'],
     evidence: { title: 'Project tasks', text: 'Tasks. New task. Open a task to view its details.',
+      context: { messages: [{ role: 'user', content: 'Show generic current-page steps.' }], result: null },
       tools: [{ name: 'task_create', description: 'Open the New task form on the current page.' },
         { name: 'page_help', description: 'Show help for the current page.' }] } },
   usage: { organizationId: 'authorized-org', teamId: 'selected-team', actorId: 'teacher', userId: 'teacher',

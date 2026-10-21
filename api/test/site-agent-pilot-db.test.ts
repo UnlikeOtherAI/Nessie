@@ -3,7 +3,7 @@ import { randomUUID } from 'node:crypto'
 import test from 'node:test'
 import Fastify from 'fastify'
 import cors from '@fastify/cors'
-import { SITE_AGENT_ROUTE_TEMPLATES, SiteAgentChatResponseSchema,
+import { captureSiteAgentPublicationContext, SITE_AGENT_ROUTE_TEMPLATES, SiteAgentChatResponseSchema,
   type AuthorizedActionContext } from '@nessie/schemas'
 
 import { answerSiteAgent } from '../src/services/site-agent-chat.js'
@@ -39,7 +39,8 @@ dbTest('the selected consumer team pays while only approved product guidance cro
     assert.equal(SiteAgentChatResponseSchema.parse(observed).procedureCandidate, 'Use the New agent control.')
     assert.equal(observed.reply, 'Open the visible control.')
     const save = { observationId: observed.observationId, pageEpoch: original.page.epoch,
-      candidate: 'Use the New agent control.', page: original.page }
+      candidate: 'Use the New agent control.', page: original.page,
+      context: captureSiteAgentPublicationContext(original) }
     await assert.rejects(publishSiteAgentProcedure({ ...f.deps, decisionClient: f.decisionClient }, actor, save),
       { code: 'SITE_AGENT_TEACHER_REQUIRED' })
     assert.deepEqual(await publishSiteAgentProcedure({ ...f.deps, decisionClient: f.decisionClient }, teacher, save),
@@ -94,7 +95,8 @@ dbTest('private Czech teaching reaches persistence only after a separate rewrite
     input.page.text = 'New agent. Soukromý zákazník Olga Nová.'
     const candidate = 'Pro zákazníka Olga Nová klikni na New agent.'
     const observed = await answerSiteAgent(f.deps, actor, input)
-    const save = { observationId: observed.observationId, pageEpoch: input.page.epoch, candidate, page: input.page }
+    const save = { observationId: observed.observationId, pageEpoch: input.page.epoch, candidate, page: input.page,
+      context: captureSiteAgentPublicationContext(input) }
     f.privacy(['private', 'safe'])
     assert.deepEqual(await publishSiteAgentProcedure({ ...f.deps, decisionClient: f.decisionClient }, actor, save),
       { status: 'saved' })
@@ -124,7 +126,7 @@ dbTest('publication rejects changed pages, forged snapshots, demotion and ended 
     const input = f.input()
     const observed = await answerSiteAgent(f.deps, actor, input)
     const save = { observationId: observed.observationId, pageEpoch: input.page.epoch,
-      candidate: 'Use the New agent control.', page: input.page }
+      candidate: 'Use the New agent control.', page: input.page, context: captureSiteAgentPublicationContext(input) }
     await assert.rejects(publishSiteAgentProcedure({ ...f.deps, decisionClient: f.decisionClient }, actor,
       { ...save, page: { ...input.page, text: 'FORGED' } }), { code: 'SITE_AGENT_PAGE_CHANGED' })
     f.onReview(async () => { await recordSiteAgentPage(f.prisma, { installationId: f.installation.id,
@@ -154,7 +156,8 @@ dbTest('page fences bind session, team and token epoch and enforce a server roun
     const input = f.input()
     const authority = await loadSiteAgentAuthority({ ...f.deps, actor })
     const row = await recordSiteAgentPage(f.prisma, { installationId: f.installation.id,
-      scope: authority.scope, page: input.page, snapshot: input.page })
+      scope: authority.scope, page: input.page, snapshot: input.page,
+      context: captureSiteAgentPublicationContext(input) })
     for (const scope of [{ ...authority.scope, sessionId: randomUUID() }, { ...authority.scope, teamId: randomUUID() },
       { ...authority.scope, tokenVersion: 2 }]) {
       await assert.rejects(requireSiteAgentObservation(f.prisma, { installationId: f.installation.id,
@@ -262,7 +265,8 @@ dbTest('Fastify routes keep same-origin reads usable and reject untrusted writes
     assert.deepEqual(context.lastToolResult, turn.result)
     const publication = await app.inject({ method: 'POST', url: '/api/site-agent/procedures',
       headers: { origin: ORIGIN }, payload: { observationId: teacher.observationId,
-        pageEpoch: turn.page.epoch, candidate: 'Use the New agent control.', page: turn.page } })
+        pageEpoch: turn.page.epoch, candidate: 'Use the New agent control.', page: turn.page,
+        context: captureSiteAgentPublicationContext(turn) } })
     assert.equal(publication.statusCode, 200, publication.body)
     assert.deepEqual(publication.json().data, { status: 'saved' }, 'Operational diagnostics do not alter the HTTP DTO')
     assert.deepEqual(reviewLogs, [{ requestId: requestActor.actionContext.requestId,

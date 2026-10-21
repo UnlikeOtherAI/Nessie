@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import test from 'node:test'
-import type { SiteAgentChatInput } from '@nessie/schemas'
+import { captureSiteAgentPublicationContext, type SiteAgentChatInput } from '@nessie/schemas'
 import { answerSiteAgent } from '../src/services/site-agent-chat.js'
 import { recordSiteAgentPage } from '../src/services/site-agent-observations.js'
 import { publishSiteAgentProcedure } from '../src/services/site-agent-procedures.js'
@@ -31,11 +31,13 @@ dbTest('reviewed guidance is tied to the complete current capability version wit
     const observed = await answerSiteAgent(f.deps, teacher, input)
     assert.deepEqual(await publishSiteAgentProcedure({ ...f.deps, decisionClient: f.decisionClient }, teacher, {
       observationId: observed.observationId, pageEpoch: input.page.epoch, page: input.page,
+      context: captureSiteAgentPublicationContext(input),
       candidate: 'Use the visible New agent control.',
     }), { status: 'saved' })
     const state = f.reviewInputs[0]!.state as { groundingContext: { evidence: unknown } }
     assert.deepEqual(state.groundingContext.evidence, { title: input.page.title,
-      text: input.page.text, tools: input.page.tools, capabilities: input.page.capabilities })
+      text: input.page.text, tools: input.page.tools, capabilities: input.page.capabilities,
+      context: captureSiteAgentPublicationContext(input) })
     const procedures = await f.prisma.siteAgentProcedure.findMany({ where: { installationId: f.installation.id } })
     assert.equal(procedures[0]!.capabilityFingerprint, fingerprint)
     const observations = await f.prisma.siteAgentPageObservation.findMany({
@@ -73,6 +75,7 @@ dbTest('unversioned, stale, other-route and incomplete-index procedures never re
       assert.deepEqual(context(f).publishedProcedures, [])
       assert.deepEqual(await publishSiteAgentProcedure({ ...f.deps, decisionClient: f.decisionClient }, f.actors[0]!, {
         observationId: observed.observationId, pageEpoch: input.page.epoch, page: input.page, candidate: 'Use New agent.',
+        context: captureSiteAgentPublicationContext(input),
       }), { status: 'refused', reason: 'capability_index_unavailable' })
     }
     assert.equal(f.reviewInputs.length, 0, 'An incomplete index cannot produce paid publication review')
@@ -91,6 +94,7 @@ dbTest('definition changes retire publication during review while retaining its 
     })
     await assert.rejects(publishSiteAgentProcedure({ ...f.deps, decisionClient: f.decisionClient }, actor, {
       observationId: observed.observationId, pageEpoch: input.page.epoch, page: input.page,
+      context: captureSiteAgentPublicationContext(input),
       candidate: 'Use the visible New agent control.',
     }), { code: 'SITE_AGENT_PAGE_CHANGED' })
     assert.equal(await f.prisma.siteAgentProcedure.count({ where: { installationId: f.installation.id } }), 0)

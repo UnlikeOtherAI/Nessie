@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import type { SiteAgentChatInput } from '@nessie/schemas'
+import { captureSiteAgentPublicationContext, type SiteAgentChatInput } from '@nessie/schemas'
 import type { SiteAgentResult } from '@nessie/site-agent-browser'
 import { SITE_AGENT_ROUTE_TEMPLATES } from '../../packages/schemas/src/site-agent-routes'
 import { collectDeclaredRouterPaths, toSamplePathname } from '../../scripts/lint-navigation-surfaces.mjs'
@@ -163,4 +163,25 @@ test('a long navigation journey retains the newest human goal within the wire me
   assert.equal(messages[0], goal)
   assert.equal(messages.at(-1)!.content, 'Current-page reply 29')
   assert.equal(messages.some((message) => message.content === 'An older request.'), false)
+})
+
+test('publication retains exactly the sent current-page context, independent of later replies and navigation', () => {
+  const goal = { role: 'user' as const, content: 'navrhni postup pro soukromou hodnotu Květinka pls' }
+  const messages: SiteAgentChatInput['messages'] = [goal,
+    { role: 'assistant', content: 'Private current-page assistant observation.' }]
+  const result = { name: 'page_tool_execute' as const, status: 'dispatched' as const,
+    value: { text: 'Private semantic reader value.', labels: ['Customer-specific label'] } }
+  const sent = captureSiteAgentPublicationContext({ messages, result })
+  appendSiteAgentReply(messages, { role: 'assistant', content: 'Proposal generated after this request.' })
+  result.value.labels.push('Later unrelated value')
+  assert.equal(sent.messages.length, 2)
+  assert.equal(sent.messages[0]!.role, 'user')
+  assert.equal(sent.messages[1]!.role, 'assistant')
+  assert.deepEqual((sent.result!.value as { labels: string[] }).labels, ['Customer-specific label'])
+  assert.equal(JSON.stringify(sent).includes('Proposal generated'), false)
+  retireSiteAgentConversation(messages, goal)
+  const next = captureSiteAgentPublicationContext({ messages })
+  assert.deepEqual(next, { messages: [goal], result: null })
+  assert.equal(JSON.stringify(next).includes('Private current-page'), false)
+  assert.equal(JSON.stringify(next).includes('Private semantic'), false)
 })
