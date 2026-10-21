@@ -463,6 +463,7 @@
   "voicePersonalAssistantNamed": "{{name}}’s Personal Assistant",
   "voiceServiceExplanation": "No charge to enable. Calls and live audio cost extra.",
   "callsTitle": "Calls",
+  "callSelectResponder": "Choose who answers calls above to turn calling on.",
   "callDestination": "Number to call",
   "placeCall": "Call",
   "domesticCallsOnly": "Domestic numbers only.",

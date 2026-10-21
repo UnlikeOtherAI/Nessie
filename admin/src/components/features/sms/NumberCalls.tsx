@@ -28,6 +28,9 @@ export const NumberCalls = ({ number }: { number: SmsNumber }) => {
     return known.includes(value) ? t(`callStatus.${value}`) : value
   }
   return <Section title={t('callsTitle')}>
+    {!number.voiceAllowed ? <p className="text-sm text-[color:var(--tx2)]">
+      {t('callSelectResponder')}
+    </p> : null}
     {number.canManage && number.voiceAllowed ? (
       <form className="flex flex-wrap items-end gap-3" onSubmit={(event) => {
         event.preventDefault()

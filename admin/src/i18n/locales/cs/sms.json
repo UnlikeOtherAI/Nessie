@@ -466,6 +466,7 @@
   "voicePersonalAssistant": "Osobní asistent",
   "voiceServiceExplanation": "Zapnutí je zdarma. Hovory a živý přenos zvuku se účtují zvlášť.",
   "callsTitle": "Hovory",
+  "callSelectResponder": "Chcete-li zapnout hovory, vyberte výše, kdo je bude přijímat.",
   "callDestination": "Volané číslo",
   "placeCall": "Volat",
   "domesticCallsOnly": "Pouze vnitrostátní čísla.",
