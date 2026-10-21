@@ -127,7 +127,13 @@ test('a saved verified caller is admitted without another six-digit prompt', asy
   const assistantId = randomUUID()
   let savedCall: Record<string, unknown> | null = null
   const prisma = { smsNumber: { findFirst: async () => ({ id: randomUUID() }) },
-    agent: { findFirst: async () => ({ id: assistantId }) },
+    user: { findUnique: async () => ({ id: randomUUID(),
+      organizationMembers: [{ id: randomUUID() }] }) },
+    channel: { findUnique: async () => ({ id: randomUUID(), organizationId, deletedAt: null,
+      type: 'dm', systemChannelType: 'personal_assistant', members: [{ id: randomUUID() }],
+      agentBindings: [{ agent: { id: assistantId, organizationId, deletedAt: null,
+        agentKind: 'personal_assistant', systemManaged: true } }] }) },
+    thread: { findFirst: async () => ({ id: randomUUID() }) },
     phoneCall: { findUnique: async () => savedCall,
       updateMany: async ({ data }: { data: { proofState?: string; agentId?: string } }) => {
       if (data.proofState) state = data.proofState
