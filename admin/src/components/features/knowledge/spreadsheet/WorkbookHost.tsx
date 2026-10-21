@@ -15,7 +15,6 @@ import { spreadsheetThemeVariables, type SpreadsheetThemeVariables } from './spr
 import { buildWorkbook, initSpreadsheetEngine } from './workbook-engine'
 import { createWorkbookSiteAgentCapabilities } from './workbook-site-agent'
 import { workbookViewport } from './workbook-visible-cells'
-import { CELL_EDITOR_SELECTOR } from './live/useDraftObserver'
 
 /** What the live layer (Phase 3b) is handed once the model is on screen. */
 export type WorkbookSession = {
@@ -174,8 +173,12 @@ export const WorkbookHost = ({
       canEdit: () => editPermission.current,
       available: () => active && host.isConnected && currentSnapshot.current === snapshotKey
         && !host.closest('[hidden], [inert], [aria-hidden="true"], [data-nessie-private]'),
-      editing: () => [...host.querySelectorAll<HTMLElement>(CELL_EDITOR_SELECTOR)]
-        .some((field) => field.getClientRects().length > 0 && getComputedStyle(field).visibility !== 'hidden'),
+      // IronCalc keeps the formula-bar textarea visible even while idle. The
+      // cell editor's hidden class reflects getEditingCell() for both editors,
+      // so it distinguishes a pending draft without depending on focus.
+      editing: () => host.querySelector(
+        '.ic-worksheet-editor-wrapper .ic-editor-container:not(.ic-editor-container--hidden)',
+      ) !== null,
       viewport: () => workbookViewport(host),
       flush: () => { bridgeRef.current?.flushNow() },
       redraw: () => repaintGrid(host),
