@@ -5,6 +5,8 @@ import {
   agentWrites,
   checkedLevel,
   expectEventually,
+  fixtureState,
+  writesTo,
 } from './harness.mjs'
 
 /**
@@ -139,9 +141,10 @@ const telephoneVoice = async (harness) => {
     'unavailable providers cannot be selected')
   await harness.shoot(page, 'settings-telephone-voice')
   await voice.selectOption('alloy')
-  await expectEventually(async () => (await agentWrites(page)).length, 1, 'voice choice saved')
-  const [write] = await agentWrites(page)
-  assert.equal(write.path, `/api/agents/${AGENT_ID}/telephone-voice`)
+  const path = `/api/agents/${(await fixtureState(page)).agent.id}/telephone-voice`
+  await expectEventually(async () => (await writesTo(page, path)).length, 1, 'voice choice saved')
+  const [write] = await writesTo(page, path)
+  assert.equal(write.path, path)
   assert.deepEqual(write.body, { enabled: true, provider: 'openai', model: 'gpt-realtime',
     voice: 'alloy' })
   await harness.shoot(page, 'settings-telephone-voice-selected')
