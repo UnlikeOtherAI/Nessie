@@ -17,6 +17,7 @@ const flush = async () => { await new Promise(resolve => setImmediate(resolve)) 
 const setup = async () => {
   const socket = new Socket()
   const audio: Buffer[] = [], marks: string[] = [], receipts: string[] = []
+  const text: unknown[] = []
   let clears = 0
   const promise = createLedgerTelephoneBridge({ socket: socket as unknown as WebSocket,
     session: { sessionId: 'session', callId: 'call', model: 'gpt-realtime', voice: 'marin',
@@ -24,12 +25,13 @@ const setup = async () => {
       maxDurationSeconds: 60, maxResponses: 4 },
     sendAudio: frame => audio.push(frame), markAudio: mark => marks.push(mark), clearAudio: () => { clears++ },
     executeTool: async () => { throw new Error('No tools authorized') },
+    onAssistantText: async entry => { text.push(entry) },
     onClosed: async receipt => { receipts.push(receipt) },
   })
   socket.emit('open')
   socket.message({ type: 'ledger.session.ready', format: 'audio/pcmu', maxResponses: 4 })
   const bridge = await promise
-  return { socket, bridge, audio, marks, receipts, clears: () => clears }
+  return { socket, bridge, audio, marks, receipts, text, clears: () => clears }
 }
 const media = (audio: Buffer) => ({ event: { event: 'media' as const, streamSid: 'stream', sequenceNumber: '2',
   media: { track: 'inbound' as const, chunk: '1', timestamp: '0', payload: audio.toString('base64') } },
@@ -113,4 +115,15 @@ test('an overlong telephone utterance is refused before sending it to Ledger', (
   const turns = createTelephoneAudioTurns()
   for (let n = 0; n < 75; n++) turns.push(Buffer.alloc(3200, 0))
   assert.throws(() => turns.push(Buffer.alloc(160, 0)), /30 seconds/)
+})
+
+test('only provider assistant text is retained with its immutable item identity', async () => {
+  const f = await setup()
+  try {
+    f.socket.message({ type: 'conversation.item.input_audio_transcription.completed', transcript: 'caller speech' })
+    f.socket.message({ type: 'response.output_audio_transcript.done', item_id: 'item-1', content_index: 0,
+      transcript: 'Generated answer' })
+    await flush()
+    assert.deepEqual(f.text, [{ itemId: 'item-1', contentIndex: 0, text: 'Generated answer' }])
+  } finally { await f.bridge.close() }
 })

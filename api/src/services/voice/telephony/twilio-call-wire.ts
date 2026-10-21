@@ -46,9 +46,22 @@ export const twilioGatherProofCode = (input: { actionUrl: string; retry?: boolea
     + '<Say>We could not verify this call. Goodbye.</Say><Hangup/></Response>'
 }
 
-export const twilioTransferVoice = (input: { to: string; callerId: string }): string => {
+/** A human leg is always independently reserved and bounded by the parent's remaining time. */
+export const twilioTransferVoice = (input: { to: string; callerId: string; maxDurationSeconds: number;
+  statusUrl: string; completeUrl: string }): string => {
   const to = z.string().regex(/^\+[1-9]\d{6,14}$/).parse(input.to)
   const callerId = z.string().regex(/^\+[1-9]\d{6,14}$/).parse(input.callerId)
+  const seconds = z.number().int().min(5).max(240).parse(input.maxDurationSeconds)
+  const status = new URL(input.statusUrl), complete = new URL(input.completeUrl)
+  for (const url of [status, complete]) {
+    if (url.protocol !== 'https:' || url.username || url.password || url.hash
+      || !url.searchParams.get('transferId')) throw new Error('Invalid transfer callback')
+  }
+  if (status.origin !== complete.origin || status.pathname !== '/api/voice/telephone/transfer-status'
+    || complete.pathname !== '/api/voice/telephone/transfer-complete') throw new Error('Invalid transfer callback')
   return '<?xml version="1.0" encoding="UTF-8"?>'
-    + `<Response><Dial callerId="${xml(callerId)}"><Number>${xml(to)}</Number></Dial><Hangup/></Response>`
+    + `<Response><Dial callerId="${xml(callerId)}" timeLimit="${seconds}" timeout="${Math.min(15, seconds)}"`
+    + ` record="do-not-record" action="${xml(complete.toString())}" method="POST">`
+    + `<Number statusCallback="${xml(status.toString())}" statusCallbackMethod="POST"`
+    + ` statusCallbackEvent="initiated ringing answered completed">${xml(to)}</Number></Dial><Hangup/></Response>`
 }
