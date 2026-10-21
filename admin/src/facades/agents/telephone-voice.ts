@@ -4,6 +4,7 @@ import { useApiClient } from '../../providers/ApiClientProvider'
 import { useMutation } from '../../providers/useContentMutation'
 import { useTeamContentContext } from '../../providers/useTeamContentContext'
 import { runInAdmittedTeamContent } from '../../lib/team-content-context'
+import { agentKeys } from './keys'
 
 const VoiceChoice = z.object({ enabled: z.boolean(), provider: z.string().nullable(),
   model: z.string().nullable(), voice: z.string().nullable() })
@@ -27,11 +28,11 @@ export const useTelephoneVoice = (agentId: string) => {
   const content = useTeamContentContext()
   const enabled = content.key !== null
   const models = useQuery({ enabled,
-    queryKey: ['telephone-voice-models', content.generation],
+    queryKey: agentKeys.telephoneVoiceModels(content.generation),
     queryFn: () => runInAdmittedTeamContent(content,
       () => client.get('/api/voice/telephone/models', Discovery)) })
   const choice = useQuery({ enabled,
-    queryKey: ['telephone-voice-choice', agentId, content.generation],
+    queryKey: agentKeys.telephoneVoiceChoice(agentId, content.generation),
     queryFn: () => runInAdmittedTeamContent(content,
       () => client.get(choicePath(agentId), VoiceChoice)) })
   return { models, choice }
@@ -45,7 +46,7 @@ export const useSetTelephoneVoice = (agentId: string) => {
     mutationFn: (choice: TelephoneVoiceChoice) =>
       client.put(choicePath(agentId), choice, undefined, VoiceChoice),
     onSuccess: () => cache.invalidateQueries({
-      queryKey: ['telephone-voice-choice', agentId, content.generation],
+      queryKey: agentKeys.telephoneVoiceChoice(agentId, content.generation),
     }),
   })
 }

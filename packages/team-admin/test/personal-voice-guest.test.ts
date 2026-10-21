@@ -20,7 +20,7 @@ const fixture = (changedCall = {}, changedAllocation = {}) => ({
   } },
   smsAllocation: { findFirst: async (query: { where: unknown }) => {
     assert.deepEqual(query.where, { id: 'allocation', endedAt: null,
-      endpoint: { organizationId: 'org', teamId: 'team', status: 'active' } })
+      endpoint: { organizationId: 'org', teamId: 'team' } })
     return { ...allocation, ...changedAllocation }
   } },
 }) as unknown as PrismaClient
