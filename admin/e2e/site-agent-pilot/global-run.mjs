@@ -68,9 +68,10 @@ try {
     const queue = []
     const requests = []
     const saves = []
-    for (const path of ['/admin/site-agents', '/projects']) await context.route(`${ADMIN_URL}${path}**`, (route) =>
-      route.request().resourceType() === 'document'
+    for (const path of ['/admin/site-agents', '/projects', '/channels/new']) {
+      await context.route(`${ADMIN_URL}${path}**`, (route) => route.request().resourceType() === 'document'
         ? route.fulfill({ contentType: 'text/html', body: globalDocument }) : route.fallback())
+    }
     await context.route('**/api/auth/providers', (route) => route.fulfill({ json: { data: [
       { providerId: 'uoa', type: 'uoa', enabled: true, autoRedirect: false, label: 'UnlikeOtherAI' },
     ] } }))
@@ -278,6 +279,43 @@ try {
       await journeyPage.screenshot({ path: resolve(directory, `navigation-failure-${width}.png`), animations: 'disabled' })
       throw error
     } finally { await journeyPage.close() }
+    const composePage = await context.newPage()
+    try {
+      const composeResponse = await composePage.goto(`${ADMIN_URL}/channels/new`)
+      assert.equal(composeResponse.status(), 200)
+      await composePage.getByRole('heading', { name: 'New message', exact: true }).waitFor()
+      const composeEditor = composePage.locator('form.admin-compose [contenteditable="true"]').last()
+      await composeEditor.fill('Keep this draft while Help is open.')
+      await composePage.getByRole('button', { name: 'Help and chat', exact: true }).click()
+      const chatTab = composePage.getByRole('tab', { name: 'Chat', exact: true })
+      await chatTab.click()
+      const composeFrame = await frameForPage(composePage)
+      await composeFrame.getByRole('textbox', { name: 'Message', exact: true }).waitFor()
+      await until(() => composeEditor.innerText().then((value) => value.trim()
+        === 'Keep this draft while Help is open.'), 'Help opening replaced the new-message draft')
+      if (width === 1280) {
+        assert.equal(await composeEditor.evaluate((element) => {
+          element.focus()
+          return document.activeElement === element
+        }), true, 'The docked Help rail does not trap focus away from the composer')
+        await chatTab.evaluate((element) => element.focus())
+      } else {
+        await composePage.getByRole('dialog', { name: 'Help and chat', exact: true }).waitFor()
+      }
+      await composePage.screenshot({ path: resolve(directory, `compose-help-${width}.png`), animations: 'disabled' })
+      await composePage.getByRole('button', { name: 'Hide help', exact: true }).click()
+      await composePage.getByRole('button', { name: 'Help and chat', exact: true }).waitFor({ state: 'visible' })
+      if (width === 390) await composePage.getByRole('dialog', { name: 'Help and chat', exact: true })
+        .waitFor({ state: 'hidden' })
+      await until(() => composeEditor.innerText().then((value) => value.trim()
+        === 'Keep this draft while Help is open.'), 'Closing Help lost the new-message draft')
+      await composePage.getByRole('heading', { name: 'New message', exact: true }).waitFor()
+    } catch (error) {
+      await composePage.screenshot({
+        path: resolve(directory, `compose-help-failure-${width}.png`), animations: 'disabled',
+      })
+      throw error
+    } finally { await composePage.close() }
     await send('This old team result must be retired.', [{ reply: 'Late old-team reply.', target: 'Press counter', defer: true }])
     await until(() => releasePending, 'The old-team model request did not start')
     teamId = '78000000-0000-4000-8000-000000000013'

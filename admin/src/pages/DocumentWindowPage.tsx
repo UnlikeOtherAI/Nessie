@@ -27,11 +27,11 @@ import { SiteAgentGlobalRail } from '../components/shared/SiteAgentGlobalRail'
  * shell-only: it is an ordinary admin route, so the same URL opens in a
  * browser tab, which is where it is verified.
  *
- * There is no sidebar, no rail and no tab bar — a window holding one document
- * has nowhere else to go. What it does keep is the *same* pane the work
- * surface uses, so the document's attachments, versions, comments and editor
- * doorways are the ones the reader already knows, rather than a second
- * rendering of a document that would drift from the first.
+ * There is no navigation sidebar or tab bar — a window holding one document
+ * has nowhere else to go. It keeps the shared Help doorway and the *same*
+ * pane the work surface uses, so the document's attachments, versions,
+ * comments and editor doorways are the ones the reader already knows, rather
+ * than a second rendering of a document that would drift from the first.
  */
 
 const DocumentWindowView = ({ pageId }: { pageId: string }) => {
