@@ -61,13 +61,16 @@ The suite starts the existing Vite source server, refuses another checkout's
 server and closes it in `finally`. At 1280 and 390 px it drives the actual shared
 components through the SDK dispatcher and active overlay roots. It checks painted
 mail reading, clipping/privacy/other-frame exclusion, scrolling, link activation
-and changed destinations; crop bounds, stale references, busy refusal and a real
+through its real default popup navigation and changed destinations; crop bounds, stale references, busy refusal and a real
 512 px PNG save; mailbox order commits and disabled/private/navigation/read-only
 refusals; and all four separator owners' units, bounds, commit callbacks, stale
 references and unavailable layouts. Screenshots and stage-specific failure
 receipts stay outside the worktree. This is controlled component evidence, not
 live mailbox/provider, UOA billing or privacy-model classification proof. It never
 runs in GitHub Actions.
+The email sandbox cannot execute sender or injected child-realm callbacks. Link
+verification intercepts only its expected external destination, observes the
+ordinary new page and closes it; it does not enable scripts or change popup policy.
 
 ## Current functional coverage boundary
 

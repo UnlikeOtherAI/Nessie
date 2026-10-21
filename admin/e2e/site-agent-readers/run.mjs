@@ -69,12 +69,25 @@ try {
     assert.equal(mail.links.length, 1)
     stage = 'mail-existing-link-owner'
     const anchor = page.frameLocator('iframe[title="Current email"]').getByRole('link', { name: 'Observed link' })
-    await anchor.evaluate((element) => element.addEventListener('click', (event) => {
-      event.preventDefault(); element.dataset.clicked = 'yes'
-    }))
-    assert.equal((await invoke('mail_html_open_link', { ref: mail.links[0].ref })).status, 'dispatched')
-    assert.equal(await anchor.getAttribute('data-clicked'), 'yes')
+    let followed = 0
+    await context.route('https://example.com/observed', async (route) => {
+      followed++
+      await route.fulfill({ contentType: 'text/plain', body: 'Observed email link destination.' })
+    })
+    // The email realm deliberately cannot run scripts. Verify the anchor's real
+    // default navigation instead of injecting a child-realm event callback.
+    const [destination, activation] = await Promise.all([
+      context.waitForEvent('page', { timeout: 5000 }),
+      invoke('mail_html_open_link', { ref: mail.links[0].ref }),
+    ])
+    assert.equal(activation.status, 'dispatched')
+    await destination.waitForLoadState('domcontentloaded')
+    assert.equal(destination.url(), 'https://example.com/observed')
+    assert.equal(await destination.locator('body').innerText(), 'Observed email link destination.')
+    assert.equal(followed, 1)
+    await destination.close()
     assert.equal((await invoke('mail_html_open_link', { ref: mail.links[0].ref })).status, 'failed')
+    assert.equal(followed, 1, 'A retired link reference must not navigate again')
     mail = await observed('mail_html_read')
     const oldLink = mail.links[0].ref
     await page.locator('[data-reader-scroll]').evaluate((element) => { element.scrollTop = element.scrollHeight })
