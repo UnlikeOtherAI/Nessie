@@ -1,7 +1,7 @@
 import { useEffect } from 'react'
 import { useTranslation } from 'react-i18next'
 import { EditorContent, useEditor } from '@tiptap/react'
-import { Extension, type Editor, type JSONContent } from '@tiptap/core'
+import type { Editor, JSONContent } from '@tiptap/core'
 import { Markdown } from '@tiptap/markdown'
 import Placeholder from '@tiptap/extension-placeholder'
 import StarterKit from '@tiptap/starter-kit'
@@ -13,16 +13,43 @@ import { WidgetEmbedEditing } from './widget-embed/WidgetEmbedView'
 import { WikilinkSuggestion } from './wikilink/wikilink-suggestion'
 import { WikilinkSuggestionMenu } from './wikilink/WikilinkSuggestionMenu'
 
-const LiteralMarkdownHtml = Extension.create({
-  name: 'knowledgeLiteralMarkdownHtml',
-  markdownTokenName: 'html',
-  parseMarkdown: (token) => {
-    const text = typeof token.raw === 'string' ? token.raw : typeof token.text === 'string' ? token.text : ''
-    return token.block === true
-      ? { type: 'paragraph', content: [{ type: 'text', text }] }
-      : { type: 'text', text }
-  },
-})
+type MarkdownToken = { type?: string; raw?: string; tokens?: MarkdownToken[]; items?: MarkdownToken[] }
+type SourceRange = { start: number; end: number }
+
+const htmlTokenRanges = (
+  tokens: MarkdownToken[],
+  source: string,
+  parentStart = 0,
+  parentEnd = source.length,
+): SourceRange[] => {
+  const ranges: SourceRange[] = []
+  let cursor = parentStart
+  for (const token of tokens) {
+    const raw = token.raw ?? ''
+    const start = raw ? source.indexOf(raw, cursor) : -1
+    if (start < 0 || start + raw.length > parentEnd) continue
+    if (token.type === 'html') ranges.push({ start, end: start + raw.length })
+    else if (token.items || token.tokens) {
+      ranges.push(...htmlTokenRanges(token.items ?? token.tokens ?? [], source, start, start + raw.length))
+    }
+    cursor = start + raw.length
+  }
+  return ranges
+}
+
+/** Escape raw HTML token source before Tiptap's schema-aware HTML handling runs. */
+const literalMarkdownHtml = (editor: Editor, markdown: string): string => {
+  const tokens = editor.markdown.instance.lexer(markdown) as MarkdownToken[]
+  const ranges = htmlTokenRanges(tokens, markdown)
+  let cursor = 0
+  let result = ''
+  for (const range of ranges) {
+    result += markdown.slice(cursor, range.start)
+      + markdown.slice(range.start, range.end).replace(/[<>]/g, '\\$&')
+    cursor = range.end
+  }
+  return result + markdown.slice(cursor)
+}
 
 /** Convert checkbox syntax only in parsed list-item nodes, never in code or raw HTML tokens. */
 export const knowledgeMarkdownDocument = (editor: Editor, markdown: string): JSONContent => {
@@ -46,7 +73,7 @@ export const knowledgeMarkdownDocument = (editor: Editor, markdown: string): JSO
     }
     return { ...node, ...(content ? { content } : {}) }
   }
-  return transform(editor.markdown.parse(markdown))
+  return transform(editor.markdown.parse(literalMarkdownHtml(editor, markdown)))
 }
 
 type RichTextEditorProps = {
@@ -68,7 +95,6 @@ export const RichTextEditor = ({ onBlur, onChange, placeholder, value }: RichTex
       StarterKit.configure({ link: { openOnClick: false, autolink: true } }),
       knowledgeTableKit,
       Markdown,
-      LiteralMarkdownHtml,
       Placeholder.configure({ placeholder: placeholder ?? 'Write something…' }),
       Wikilink,
       WikilinkSuggestion,
