@@ -22,7 +22,8 @@ const fixture = () => {
   let custodyReads = 0
   const prisma = {
     uoaAssuranceCredential: {},
-    $queryRaw: async () => [{ subject: identity.subject, organizationId: identity.organizationId,
+    $queryRaw: async () => [{ id: identity.assuranceCredentialId,
+      subject: identity.subject, organizationId: identity.organizationId,
       teamId: identity.teamId, tokenVersion: identity.tokenVersion, clientDomain: settings.sourceDomain,
       revokedAt: revoked ? new Date() : null, expiresAt: new Date(now + 600_000) }],
     organization: { findUnique: async () => ({ externalOrgId: identity.organizationId }) },
