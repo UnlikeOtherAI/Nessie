@@ -13,7 +13,8 @@ export const verifyRegionalPrices = async ({ page, origin, artifacts, control })
     for (const width of [390, 1280]) {
       await page.setViewportSize({ width, height: width === 390 ? 844 : 900 })
       const [response] = await Promise.all([
-        page.waitForResponse((item) => item.url().endsWith('/applications/' + application + '/inventory')
+        page.waitForResponse((item) => new URL(item.url()).pathname.endsWith(
+          '/applications/' + application + '/inventory')
           && item.status() === 200, { timeout: 90000 }),
         page.goto(origin + '/admin/phone-numbers/new?country=' + country
           + '&application=' + application + '&step=chooseNumber'),
@@ -36,7 +37,8 @@ export const verifyRegionalPrices = async ({ page, origin, artifacts, control })
       await dialog.getByRole('button', { name: 'Add 1 number · €' + monthly + '/month', exact: true }).waitFor()
       const copy = await dialog.innerText()
       assert.doesNotMatch(copy, /15\s*%|€\s*3\b|EUR\s*3\b|markup|provider cost|Twilio cost|segment/i)
-      const boxes = await dialog.getByRole('checkbox').evaluateAll((inputs) => inputs.map((input) =>
+      assert.equal(await dialog.getByRole('checkbox', { name: 'Allow calls' }).isChecked(), true)
+      const boxes = await dialog.getByRole('checkbox', { name: /^\+/ }).evaluateAll((inputs) => inputs.map((input) =>
         ({ label: input.labels?.[0]?.textContent ?? '', checked: input.checked })))
       assert.ok(boxes.length > 1)
       assert.ok(boxes.every((box) => box.label.startsWith(prefix)))
@@ -49,6 +51,18 @@ export const verifyRegionalPrices = async ({ page, origin, artifacts, control })
       assert.ok(close && close.width >= 44 && close.height >= 44, 'Close remains a touch target')
       await page.screenshot({ path: join(artifacts, 'pricing-' + country + '-' + width + '.png'),
         fullPage: true, animations: 'disabled' })
+      if (country === 'GB' && width === 1280) {
+        const allowCalls = dialog.getByRole('checkbox', { name: 'Allow calls' })
+        const [withoutVoice] = await Promise.all([
+          page.waitForResponse((item) => new URL(item.url()).searchParams.get('allowCalls') === 'false'
+            && item.status() === 200),
+          allowCalls.click(),
+        ])
+        assert.equal((await withoutVoice.json()).data.numbers.length > 0, true)
+        assert.equal(await allowCalls.isChecked(), false)
+        await allowCalls.click()
+        assert.equal(await allowCalls.isChecked(), true)
+      }
     }
   }
   await control({ reset: true })
