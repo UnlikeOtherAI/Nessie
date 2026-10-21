@@ -149,14 +149,16 @@ const userSignatureValues = async (
 ): Promise<{ fullName: string; values: Record<string, string> } | null> => {
   const member = await db.organizationMember.findFirst({
     where: { organizationId, userId, deactivatedAt: null },
-    select: { user: { select: { displayName: true } } },
+    select: { organization: { select: { externalOrgId: true } },
+      user: { select: { displayName: true } } },
   })
   if (!member) return null
   const rows = await db.emailSignatureValue.findMany({
     where: { organizationId, userId }, select: { value: true, field: { select: { key: true } } },
   })
   return {
-    fullName: member.user.displayName ?? '',
+    // Hosted profile fields belong to UOA. Never read a legacy local mirror for a signature.
+    fullName: member.organization.externalOrgId ? '' : member.user.displayName ?? '',
     values: Object.fromEntries(rows.map((row) => [row.field.key, row.value])),
   }
 }
