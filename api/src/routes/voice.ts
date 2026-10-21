@@ -37,6 +37,7 @@ import { registerVoiceConversationRoutes } from './voice-conversation.js'
 import { registerVoiceEnrolmentRoutes } from './voice-enrolment.js'
 import { sendVoiceError } from './voice-route-errors.js'
 import { guardAuthRequest, RATE_LIMIT_BUCKETS } from './auth-rate-limit.js'
+import { organizationPersonNames } from '../services/organization-person-names.js'
 
 import type { RouteDeps } from './types.js'
 
@@ -193,16 +194,16 @@ export const registerVoiceRoutes = (app: FastifyInstance, deps: RouteDeps): void
         threadId: target.thread.id,
       })
 
-      const [seedTurns, user] = await Promise.all([
+      const [seedTurns, names] = await Promise.all([
         loadVoiceSeedTurns(prisma, {
           organizationId: actorContext.tenant.organizationId,
           threadId: target.thread.id,
           viewerUserId: actorContext.actor.actorId,
         }),
-        prisma.user.findUnique({
-          where: { id: actorContext.actor.actorId },
-          select: { displayName: true },
-        }),
+        organizationPersonNames(prisma, {
+          organizationId: actorContext.tenant.organizationId,
+          uoaIdentity: actorContext.actionContext.uoaIdentity,
+        })([actorContext.actor.actorId]),
       ])
 
       const catalog = await voiceSessionCatalog(prisma, started.session.id)
@@ -228,7 +229,7 @@ export const registerVoiceRoutes = (app: FastifyInstance, deps: RouteDeps): void
               agentSpeakingStyle: target.agent.speakingStyle ?? null,
               agentSystemPrompt: target.agent.systemPrompt ?? null,
               toolNames: voiceToolNames(),
-              userDisplayName: user?.displayName ?? null,
+              userDisplayName: names.get(actorContext.actor.actorId) ?? null,
             }),
             seedTurns,
             functionDeclarations: catalog.functionDeclarations,

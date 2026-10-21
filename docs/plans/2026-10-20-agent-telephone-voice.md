@@ -134,16 +134,14 @@ unset in both US1 and IE1 reads. A separate read-only Twilio Dialing Permissions
 disabled at the account level. No geo permission was changed. These reads do
 not prove Ledger entitlement, UOA telephone billing, or a functioning call.
 
-The existing browser voice path reads Nessie's durable `User.displayName`
-mirror, which duplicates a UOA-owned profile field. Shared voice context must
-remove that dependency before telephone admission can reuse it. Resolve names
-and current membership through UOA's API with a bounded in-memory cache;
-keep only the stable UOA subject and Nessie-specific references. Migrate UOA
-profile reads away from the mirror and remove its UOA data from durable local
-storage. Local installs without an identity provider retain their own profile
-store. Do not create a telephone-caller `User` row or copy caller name, email
-or avatar into SSO profile fields. External caller identity remains Clients
-contact data.
+The browser voice path now resolves the caller's display name through the
+current UOA organisation directory (or the local profile for installs without
+an identity provider), instead of reading Nessie's durable `User.displayName`
+mirror. The wider UOA identity migration is still required: remove the
+duplicate SSO profile fields from durable local storage and retain only stable
+subjects and Nessie-specific references. Do not create a telephone-caller
+`User` row or copy caller name, email or avatar into SSO profile fields.
+External caller identity remains Clients contact data.
 
 ### Personal telephone numbers and caller authority
 
@@ -201,7 +199,7 @@ member authority from the `From` header alone.
 | Number ownership | `SmsNumber`, `SmsAllocation`, `SmsOperation` in `api/prisma/schema.prisma`; allocation owns a Clients endpoint, and reallocation creates a new endpoint | Retain this single number inventory and allocation history; add independent voice configuration and immutable call allocation references |
 | Provider setup | `packages/team-admin/src/sms-provider-numbers.ts` searches SMS-capable Mobile inventory and changes SMS fields; `sms-provider-region.ts` selects messaging region | Read voice capability and voice routing separately. SMS-ready is not voice-ready; do not change messaging region or invent dual capability |
 | Destination UI | `admin/src/components/features/sms/NumberDestination.tsx` edits one agent plus SMS mode | Reuse destination presentation with explicit SMS and Voice fields; selecting one must not change the other |
-| Admin voice | `api/src/routes/voice.ts` resolves only `loadPersonalAssistantState`; clients in `admin/src/facades/voice/` and native iOS module speak Gemini | Admit a requested agent/conversation through existing selected-team access services; remove PA assumptions from shared context and execution |
+| Admin voice | `api/src/routes/voice.ts` resolves an authorised agent/conversation or `loadPersonalAssistantState`; it now reads the caller's current UOA display name through the organisation directory. Clients in `admin/src/facades/voice/` and native iOS module speak Gemini | Extract transport-neutral context and execution without creating a browser session for a telephone caller |
 | Voice configuration | `Agent.voiceName`, `Agent.speakingStyle`; `packages/schemas/src/voice.ts` defines curated Gemini voices | Add provider/model/mode selection and provider-qualified voice IDs; preserve existing explicit Gemini settings |
 | Ledger | `api/src/services/voice/ledger-gemini-live.ts` mints `/v1/gemini/live-token` using only deviceId; returned credential chooses model | Define and verify model-selectable, server-owned realtime sessions in Ledger. Existing Nessie code proves neither OpenAI nor Inception voice support |
 | Context/tools | `voice-context.ts` builds PA/DM product access and role-preserving history; `voice-tools.ts` offers feedback, conversation history, web search and `pa_send` through tool_catalog | Extract transport-neutral agent conversation admission/context/tool dispatch. The current small voice catalog is not full agent-tool parity |
