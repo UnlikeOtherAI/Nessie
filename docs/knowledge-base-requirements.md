@@ -676,8 +676,9 @@ embedded frames removed, and its iframe blocks scripts and external network
 requests. The local headless `test:e2e:knowledge-html` journey uploads an HTML
 file with a stylesheet in a subfolder, checks the rendered style and preview,
 edits the document, then checks that the new file version retains its stylesheet
-link and edited body. **Zip**
-archives show a browsable entry list (`ZipContents.tsx`) where text entries can be
+link and edited body. The `test:e2e:knowledge-html-visual` fixture exercises
+the same renderer without an API database and captures desktop, preview and
+phone states. **Zip** archives show a browsable entry list (`ZipContents.tsx`) where text entries can be
 peeked inline; everything else (Office documents, other binaries) shows a typed
 **Download to view** card. Zip listing reads the
 whole archive into memory (`adm-zip`, capped at `ZIP_LIST_MAX_BYTES` = 64 MiB —
