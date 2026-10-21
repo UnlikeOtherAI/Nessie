@@ -15,7 +15,7 @@ const Call = z.object({ id: z.string(), direction: z.string(), fromNumber: z.str
 const Calls = z.object({ calls: z.array(Call) })
 const Created = z.object({ id: z.string(), state: z.string() })
 const Ended = z.object({ id: z.string(), status: z.string() })
-const History = z.object({ id: z.string(), status: z.string(), startedAt: z.string(),
+const History = z.object({ id: z.string(), status: z.string(), startedAt: z.string().nullable(),
   endedAt: z.string().nullable(), callerTranscriptAvailable: z.literal(false),
   transcriptKind: z.literal('assistant_generated_text'), playbackVerified: z.literal(false),
   truncated: z.boolean(), entries: z.array(z.object({ id: z.string(), text: z.string(),
