@@ -1,3 +1,4 @@
+import { claimPersonalSmsInference } from './personal-sms-inference.js'
 import { createHash } from 'node:crypto'
 import type { PrismaClient } from '@prisma/client'
 import { attributionFromActorContext, resolveLiveEntitlementDecision, type ModelClient } from '@nessie/runtime'
@@ -116,18 +117,33 @@ export const executePersonalSmsReply = async (deps: {
       source: 'personal_sms' }), { billingOrigin })
     if ((agent.systemPrompt?.length ?? 0) + history.reduce((size, message) => size + message.content.length, 0)
       > 32_000) throw new SmsDomainError('PERSONAL_SMS_CONTEXT_TOO_LARGE')
-    const result = await deps.modelClient.chatResult([
-      { role: 'system', content: personalSmsInstructions(receipt.senderAccessScope === 'personal_owner',
-        agent.name, agent.systemPrompt) },
-      ...history.reverse().map(message => ({ role: message.role as 'user' | 'assistant', content: message.content })),
-    ], { maxTokens: 600, ...(agent.model ? { model: agent.model } : {}),
-      usage: attributionFromActorContext(actor, { agentKind: agent.agentKind, systemComponent: 'personal-sms' }) })
-    if (!result.text.trim() || [...result.text].length > 1600 || result.finishReason === 'length') {
-      throw new SmsDomainError('PERSONAL_SMS_RESPONSE_UNAVAILABLE')
+    const inferenceKey = await claimPersonalSmsInference(prisma, { receiptId: receipt.id,
+      organizationId: endpoint.organizationId, numberId: allocation.numberId, actorUserId: delegate.grantedByUserId,
+      allocationId: allocation.id, agentId: agent.id, threadId: thread.id })
+    try {
+      const result = await deps.modelClient.chatResult([
+        { role: 'system', content: personalSmsInstructions(receipt.senderAccessScope === 'personal_owner',
+          agent.name, agent.systemPrompt) },
+        ...history.reverse().map(message => ({ role: message.role as 'user' | 'assistant', content: message.content })),
+      ], { maxTokens: 600, ...(agent.model ? { model: agent.model } : {}),
+        usage: attributionFromActorContext(actor, { agentKind: agent.agentKind, systemComponent: 'personal-sms' }) })
+      if (!result.text.trim() || [...result.text].length > 1600 || result.finishReason === 'length') {
+        throw new SmsDomainError('PERSONAL_SMS_RESPONSE_UNAVAILABLE')
+      }
+      answer = await prisma.$transaction(async tx => {
+        const saved = await tx.message.upsert({ where: answerKey, update: {},
+          create: { threadId: thread.id, role: 'assistant', agentId: agent.id, content: result.text,
+            clientMessageId: `personal-sms:${receipt.id}:reply`, metadata: { personalSmsReceiptId: receipt.id } } })
+        await tx.smsOperation.update({ where: { organizationId_key: {
+          organizationId: endpoint.organizationId, key: inferenceKey,
+        } }, data: { state: 'succeeded' } })
+        return saved
+      })
+    } catch (error) {
+      await prisma.smsOperation.updateMany({ where: { organizationId: endpoint.organizationId,
+        key: inferenceKey, state: 'claimed' }, data: { state: 'uncertain' } })
+      throw error
     }
-    answer = await prisma.message.upsert({ where: answerKey, update: {},
-      create: { threadId: thread.id, role: 'assistant', agentId: agent.id, content: result.text,
-        clientMessageId: `personal-sms:${receipt.id}:reply`, metadata: { personalSmsReceiptId: receipt.id } } })
   }
   if (!await authorize()) return
   await sendPrivateSms({ prisma, provider: runtime.provider, prepaid, organizationId: endpoint.organizationId,

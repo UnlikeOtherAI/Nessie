@@ -184,7 +184,8 @@ export const setCommsEndpointAgentAccess = async (
         endpointId: endpoint.id, endedAt: null, personalOwnerSub: { not: null },
       } }) : null
       const personalHome = personalAllocation?.personalOwnerSub ? await personalSmsOwnerHome(tx, {
-        organizationId: input.organizationId, teamId: endpoint.teamId, ownerSubject: personalAllocation.personalOwnerSub,
+        organizationId: input.organizationId, teamId: endpoint.teamId,
+        ownerSubject: personalAllocation.personalOwnerSub,
       }) : null
       if (personalAllocation && !personalHome) {
         throw new CommsEndpointAgentError('AGENT_ACCESS_UNAVAILABLE',
