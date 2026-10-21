@@ -337,6 +337,8 @@ export const startRoomHarness = async (options: {
         where: { topic: 'run.execute', payload: { path: ['runId'], equals: runId } },
       })
       const payload = RunExecuteJobPayloadSchema.parse(job.payload)
+      const { createWorkerHumanAuthority } = await import('../../src/run/human-authority.js')
+      await createWorkerHumanAuthority(pipeline.deps, payload.actorContext)()
       const context = await loadRunContext(prisma, payload)
       assert(context)
       return readInheritedContextEvidence({ prisma, runId, evidenceId, contextKey: 'root',
