@@ -75,7 +75,7 @@ withDeepCrmSeed('choosing DeepCRM provisions, projects and enables in one save; 
     method: 'PUT', url: `/api/comms/crm-authorities/${s.teamId}`, headers: { origin: ORIGIN }, payload: deepCrmBody,
   })
   assert.equal(saved.statusCode, 200, saved.body)
-  assert.deepEqual(probe.calls[0]?.person, { subject: `uoa-${s.owner.id}`, tokenVersion: 3 })
+  assert.deepEqual(probe.calls[0]?.person, owner.actionContext.uoaIdentity)
   assert.deepEqual(probe.calls[0]?.team, { externalOrgId: s.externalOrgId, externalTeamId: s.externalTeamId })
   assert.equal(probe.calls[0]?.knownEtag, undefined, 'the first read is always the whole list')
 

@@ -63,6 +63,7 @@ const makeFakePrisma = (state: FakeState): BudgetAlertDispatchPrisma =>
     // the losing side is proved against the real unique index in
     // `test/db/push-dispatch-idempotency.test.ts`.
     $executeRaw: async () => 1,
+    organization: { findUnique: async () => ({ externalOrgId: null }) },
     budgetAlert: {
       findUnique: async ({
         where,
