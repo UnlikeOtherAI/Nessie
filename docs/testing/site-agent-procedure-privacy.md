@@ -71,6 +71,10 @@ attribution for the authorized selected team. Procedure review does not select
 a different billing account. Input and attribution are captured before the
 first await so later caller mutation cannot change the reviewed content or
 the account charged by a subsequent call.
+Each Jev review and the separate anonymizer use ordinary metered Ledger inference.
+Refusing publication does not make completed inference free. UOA resolves the
+responsible team or organisation billing account; Nessie preserves the actual
+caller rather than impersonating an owner or choosing a payer locally.
 
 ## Persistence and diagnostics
 
