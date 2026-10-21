@@ -55,7 +55,7 @@ export const AgentMailboxRecordSchema = z.object({
   statusReason: z.string().nullable(),
   sendPolicy: AgentMailboxSendPolicySchema,
   displayName: z.string().nullable(),
-  /** Company email signature settings (docs/plans/2026-10-21-email-signatures/overview.md). */
+  /** Company email signature settings (docs/plans/2026-10-21-email-signatures.md). */
   signature: MailboxSignatureSettingsSchema,
   createdAt: z.string(),
 })

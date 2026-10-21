@@ -4,7 +4,7 @@ One organisation-wide signature, written by an organisation owner or admin and
 appended to outgoing email by every mailbox that turned it on — a person's
 send and an agent's alike. The wire contract is
 `packages/schemas/src/email-signature.ts`; the plan that introduced it is
-[docs/plans/2026-10-21-email-signatures/overview.md](../plans/2026-10-21-email-signatures/overview.md).
+[docs/plans/2026-10-21-email-signatures.md](../plans/2026-10-21-email-signatures.md).
 
 ## Where things live
 

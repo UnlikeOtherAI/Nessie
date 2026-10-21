@@ -15,7 +15,7 @@ import { useMutation } from '../../providers/useContentMutation'
 import { emailSignatureKeys } from './keys'
 
 /**
- * Company email signature (docs/plans/2026-10-21-email-signatures/overview.md):
+ * Company email signature (docs/plans/2026-10-21-email-signatures.md):
  * one organisation-wide template with admin-defined merge fields, the values a
  * person fills for them, and each mailbox's signature settings.
  */
