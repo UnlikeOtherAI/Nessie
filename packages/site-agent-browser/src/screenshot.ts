@@ -7,7 +7,7 @@ const MAX_CAPTURE_NODES = 20_000
 const MAX_CAPTURE_TEXT = 500_000
 const MAX_SVG_BYTES = 4 * 1024 * 1024
 const SCREENSHOT_PRIVATE = [
-  '[data-nessie-private]', '[data-nessie-site-agent-ignore]', '[hidden]', '[inert]', '[contenteditable]',
+  '[data-nessie-private]', '[data-nessie-site-agent-ignore]', '[hidden]', '[inert]',
 ].join(',')
 const STATIC_SVG_TAGS = new Set(['svg', 'g', 'path', 'rect', 'circle', 'ellipse', 'line', 'polyline',
   'polygon', 'text', 'tspan', 'title', 'defs', 'use', 'clippath', 'mask', 'lineargradient', 'radialgradient', 'stop'])
@@ -52,7 +52,11 @@ const isDecorativeSvg = (element: Element): boolean => {
 const isScreenshotVisible = (element: Element): boolean => {
   const decorativeSvg = isDecorativeSvg(element)
   if (element.matches(SCREENSHOT_PRIVATE) || element.closest(SCREENSHOT_PRIVATE)) return false
-  if (isSiteAgentPrivate(element) && !decorativeSvg) return false
+  const ariaHidden = element.closest('[aria-hidden="true"]')
+  if (ariaHidden && !decorativeSvg) return false
+  if (element instanceof HTMLInputElement && ['password', 'hidden'].includes(element.type)) return false
+  const editableContent = Boolean(element.closest('[contenteditable]'))
+  if (isSiteAgentPrivate(element) && !decorativeSvg && !editableContent) return false
   if (element.getClientRects().length === 0) return false
   for (let current: Element | null = element; current; current = current.parentElement) {
     const style = element.ownerDocument.defaultView?.getComputedStyle(current)

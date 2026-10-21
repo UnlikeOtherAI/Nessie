@@ -93,6 +93,9 @@ bounded JPEG of the current viewport from the active page root, removes the
 assistant and its scrim from the captured clone, and excludes hidden, private
 and credential controls. Ordinary visible form values remain in the image, while
 password, one-time-code, payment-card, username and passkey controls are omitted.
+Visible contenteditable work is included in the browser-local preview, with
+explicitly private editors still omitted; neither editor text nor pixels enter
+inference context.
 Static painted SVG decorations remain visible as pixels when marked
 `aria-hidden`; other aria-hidden content is excluded.
 Origin-clean canvas pixels are copied from their existing rendered bitmap;
