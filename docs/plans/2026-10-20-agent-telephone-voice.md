@@ -59,17 +59,23 @@ The selected-team People roster relays UOA's optional verified, opted-in
 organisation-wide roster does not include this field. UOA decides disclosure
 on each roster read; Nessie keeps no colleague telephone profile copy.
 Nessie now pins the Voice billing protocol to UOA commit
-`9f78e4532d31bbbe1059636b4ea96c6b0824b137`. Its Voice runtime client
+`c905303c89e49754bdd203aae7f9cd98bb0cd405` (Voice contract 2.0.0).
+Its Voice runtime client
 uses the dedicated machine key for grant reads, quotes and reservation
 lifecycle operations; a human grant write uses the separate customer-lifecycle
 actor path. Active grant reads now carry a fresh billing-only UOA subject,
 token version, organisation and team. Nessie refuses a missing, expired or
 revoked billing origin; it does not treat that tuple as caller or tool authority.
+The strict quote parser requires a nullable fixed Media Streams tariff. A
+request for streaming refuses a missing tariff; stream events must return the
+same dispatch and Twilio CallSid. The customer rate is frozen at reservation
+and disclosed separately from Twilio connectivity and model token charges.
 Neither client is connected to a live call coordinator yet. UOA's
-companion branch keeps live Voice closed because Twilio's Call price omits
-Media Streams and other ancillary charges. Per-call billable-unit attribution
-and a provider-enforced cutoff through process loss need live evidence before
-activation. Ledger's branch now has one bounded, prepaid, server-owned OpenAI
+companion [fixed-rate branch](https://github.com/UnlikeOtherAI/UnlikeOtherAuthenticator/pull/119)
+keeps live Voice closed until Nessie durably reports signed stream start/stop,
+the fixed tariff and provider cutoff are configured and verified, and a real
+call is reconciled against Twilio's invoice. It never infers a per-call stream
+charge from the Call resource. Ledger's branch now has one bounded, prepaid, server-owned OpenAI
 PCMU turn with provider usage receipts. Its model and audio/text/cache price
 dimensions must be enabled in Ledger's verified catalogue before egress.
 Nessie has not connected a telephone call to that turn. Gemini and Inception
@@ -87,12 +93,13 @@ profile's mock browser journey is
 Maxis, including same-country sender gating, code entry, the verified badge,
 the removal action after verification, and colleague visibility after reload.
 The selected-team voice-agent assignment and independent SMS destination passed
-the earlier focused `--voice-destination-only` browser journey. The number's
+the focused `--voice-destination-only` browser journey again at 390 and 1280 px
+on Maxis after the selector change. The number's
 call selector now puts Texts only first, followed by Personal Assistant and
 eligible agents. It enables domestic calling when a call destination is chosen
 and turns calling off when Texts only is chosen. The separate Allow calls
 checkbox has been removed from both number screens; the concise charge note
-appears beside the call selector. The revised journey needs browser verification.
+appears beside the call selector.
 The mock number setup journey passed before this selector change and needs a
 repeat. The People view and live UOA profile relay require
 separate verification. The UOA companion contract merged in
@@ -297,6 +304,14 @@ contract with UOA, including call legs, uncertain outcomes, rounding and funds
 exhaustion. Nessie stores operation and settlement references, never a second
 balance or tariff. A standing number grant records its real issuer for billing,
 without lending that issuer's personal tool authority to an external caller.
+For bidirectional Media Streams, UOA's Voice 2.0.0 quote returns a disclosed
+fixed USD rate per billed minute, rounded to 60 seconds. Nessie must reserve
+with that disclosure version, persist each signed start/stop event before
+sending it to UOA, and retry identical evidence after an uncertain response.
+The operator compares the fixed-rate totals with Twilio's account invoice;
+the invoice difference does not silently change a customer's settled charge.
+Missing stop evidence retains the hold for reconciliation. Calls cannot be
+enabled in production until the tariff, cutoff and real-call evidence are ready.
 Twilio does not list a separate charge for switching a voice-capable number's
 voice permission on. The product says that switching the stored permission is
 free, while number rental continues and live call minutes, media transport and
