@@ -1,9 +1,10 @@
 import { createPageTools, registerPageWebMcp, type PageTools } from '@nessie/site-agent-browser'
-import type { SiteAgentChatInput, SiteAgentPage } from '@nessie/schemas'
+import { SiteAgentPageSchema, type SiteAgentChatInput, type SiteAgentPage } from '@nessie/schemas'
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { useLocation } from 'react-router-dom'
 import { useSiteAgentChatApi, useSiteAgentPilot } from '../facades/site-agents/chat'
 import { siteAgentPageRoots, siteAgentPageText, siteAgentRoundObservation } from '../lib/site-agent-page'
+import { appendSiteAgentProgress, appendSiteAgentReply, retireSiteAgentConversation } from '../lib/site-agent-turn'
 import { useViewport } from '../hooks/useViewport'
 import { siteAgentPageAddress, siteAgentRouteTemplate } from '../navigation/site-agent-route'
 import { usePhoneNavigation } from '../navigation/PhoneNavigationContext'
@@ -13,7 +14,7 @@ import { SiteAgentContext, SiteAgentDrawerContext,
 import type { SiteAgentPageTransport } from './site-agent-page-transport'
 
 const MODES = ['help', 'chat'] as const
-const MAX_ROUNDS = 8
+const MAX_ROUNDS = 24
 const pause = () => new Promise<void>((resolve) => setTimeout(resolve, 350))
 
 /** Remounted by TeamQueryProvider: no conversation, observation or command can survive team admission. */
@@ -157,10 +158,11 @@ export const SiteAgentProvider = ({ children, transport, endpoint, admission, si
     let conversationEpoch = epoch.current
     setMessages((current) => [...current, goal].slice(-20))
     let result: SiteAgentChatInput['result']
+    let progress: NonNullable<SiteAgentChatInput['progress']> = []
     try {
       for (let round = 0; round < MAX_ROUNDS && !controller.signal.aborted; round += 1) {
         if (conversationEpoch !== epoch.current) {
-          conversation.splice(0, conversation.length, goal)
+          retireSiteAgentConversation(conversation, goal)
           result = undefined
           conversationEpoch = epoch.current
         }
@@ -171,16 +173,21 @@ export const SiteAgentProvider = ({ children, transport, endpoint, admission, si
         const pageEpoch = epoch.current
         const snapshot = await siteAgentRoundObservation(registry, result, controller.signal)
         if (snapshot.status !== 'observed' || pageEpoch !== epoch.current) continue
-        const page: SiteAgentPage & { instanceId: string } = { epoch: pageEpoch, instanceId: instance.current,
+        const snapshotValue = typeof snapshot.value === 'object' && snapshot.value !== null
+          ? snapshot.value as Record<string, unknown> : {}
+        const page = SiteAgentPageSchema.parse({ epoch: pageEpoch, instanceId: instance.current,
           routeTemplate: template,
           title: (remote?.title ?? document.title).slice(0, 200), text: siteAgentPageText(snapshot.value),
           tools: registry.descriptors.map(({ name, description, inputSchema }) => ({ name, description, inputSchema })),
-        }
+          capabilityFingerprint: snapshotValue.capabilityFingerprint,
+          capabilityStatus: snapshotValue.capabilityStatus, capabilities: snapshotValue.capabilities,
+        })
         await pageSync.current
         if (controller.signal.aborted || pageEpoch !== epoch.current
           || latest.current.transport?.isVisible() === false) { result = undefined; continue }
         const answer = await latest.current.api.chat(
-          { page, messages: conversation, ...(result ? { result } : {}) }, controller.signal,
+          { page, messages: conversation, ...(progress.length ? { progress } : {}), ...(result ? { result } : {}) },
+          controller.signal,
         )
         if (controller.signal.aborted || !mounted.current) return
         if (answer.pageEpoch !== epoch.current || !('pageInstanceId' in answer)
@@ -190,8 +197,7 @@ export const SiteAgentProvider = ({ children, transport, endpoint, admission, si
           && typeof answer.procedureCandidate === 'string' ? answer.procedureCandidate : null)
         if (answer.reply) {
           const reply = { role: 'assistant' as const, content: answer.reply.slice(0, 4000) }
-          conversation.push(reply)
-          if (conversation.length > 20) conversation.shift()
+          appendSiteAgentReply(conversation, reply)
           setMessages((current) => [...current, reply].slice(-20))
         }
         inference.current = [...conversation]
@@ -200,6 +206,12 @@ export const SiteAgentProvider = ({ children, transport, endpoint, admission, si
         try {
           const outcome = await registry.execute(answer.action.name, answer.action.arguments, controller.signal)
           await pause()
+          const nextTemplate = latest.current.transport?.getPage().routeTemplate
+            ?? siteAgentRouteTemplate(latest.current.location.pathname)
+          if (nextTemplate) progress = appendSiteAgentProgress(progress, {
+            fromRouteTemplate: template, toRouteTemplate: nextTemplate, action: answer.action.name,
+            status: outcome.status,
+          })
           result = pageEpoch === epoch.current ? { name: answer.action.name, ...outcome } : undefined
         } finally { executing.current = false }
       }

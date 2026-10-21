@@ -7,6 +7,7 @@ import { buildSiteAgentModelMessages } from '../src/services/site-agent-model-co
 
 const input = (): SiteAgentChatInput => ({
   page: { instanceId: randomUUID(), epoch: randomUUID(), routeTemplate: '/admin/site-agents/new',
+    capabilityFingerprint: 'a'.repeat(64), capabilityStatus: 'ready', capabilities: [],
     title: 'New site agent', text: 'Product name [r1]. Site address [r2]. Save setup [r3].', tools: [
       { name: 'page_fill', description: 'Fill visible fields', inputSchema: { type: 'object' } },
     ] },
@@ -71,4 +72,26 @@ test('the closed model and HTTP schemas preserve a distinct proposal and reject 
   turn.messages = [{ role: 'assistant', content: 'No human request.' }]
   assert.equal(SiteAgentChatInputSchema.safeParse(turn).success, false)
   assert.throws(() => buildSiteAgentModelMessages(turn, [], true), { message: 'SITE_AGENT_HUMAN_GOAL_REQUIRED' })
+})
+
+test('continued navigation supplies only the current goal, new-page evidence and structural progress', () => {
+  const turn = input()
+  turn.messages = [{ role: 'user', content: 'opn detials n go bak when done pls' }]
+  turn.progress = [{ fromRouteTemplate: '/admin/site-agents', toRouteTemplate: '/admin/site-agents/:installationId',
+    action: 'page_click', status: 'dispatched' }]
+  delete turn.result
+  const messages = buildSiteAgentModelMessages(turn, [], true)
+  const context = JSON.parse(messages.at(-1)!.content)
+  assert.deepEqual(context.progress, turn.progress)
+  assert.equal(context.lastToolResult, null)
+  assert.equal(context.latestHumanGoal, turn.messages[0]!.content)
+  assert.match(messages[0]!.content, /current human goal continues after navigation/)
+  assert.match(messages[0]!.content, /Tool annotations describe behavior, not permission/)
+  assert.match(messages[0]!.content, /do not claim to have scanned every function/)
+  assert.match(messages[0]!.content, /procedure applies only to this route and capability version/)
+  assert.equal(SiteAgentChatInputSchema.safeParse(turn).success, true)
+  const privateProgress = { ...turn, progress: [{ ...turn.progress[0], privatePageText: 'Private prior-page fact' }] }
+  assert.equal(SiteAgentChatInputSchema.safeParse(privateProgress).success, false)
+  const tooLong = { ...turn, progress: Array(25).fill(turn.progress[0]) }
+  assert.equal(SiteAgentChatInputSchema.safeParse(tooLong).success, false)
 })

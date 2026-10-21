@@ -36,6 +36,10 @@ export const publishSiteAgentProcedure = async (
   if (input.page.epoch !== input.pageEpoch || siteAgentSnapshotHash(input.page) !== observation.snapshotHash) {
     throw new SiteAgentError('SITE_AGENT_PAGE_CHANGED', 'Read the current page again before teaching.')
   }
+  if (input.page.capabilityStatus !== 'ready'
+    || observation.capabilityFingerprint !== input.page.capabilityFingerprint) {
+    return { status: 'refused' as const, reason: 'capability_index_unavailable' }
+  }
   await deps.prisma.$transaction(async (tx) => {
     await lockSiteAgentSession(tx, authority.scope.sessionId)
     await requireSiteAgentObservation(tx, fence)
@@ -47,7 +51,7 @@ export const publishSiteAgentProcedure = async (
     candidate: input.candidate,
     page: { epoch: observation.pageEpoch, routeTemplate: observation.routeTemplate,
       toolNames: observation.toolNames, evidence: { title: input.page.title, text: input.page.text,
-        tools: input.page.tools.map(({ name, description }) => ({ name, description })) } }, usage: authority.usage,
+        tools: input.page.tools, capabilities: input.page.capabilities } }, usage: authority.usage,
   })
   if (review.status !== 'approved') return review
   requireSiteAgentRoute(review.procedure.routeTemplate)
@@ -71,11 +75,13 @@ export const publishSiteAgentProcedure = async (
     if (!installation) throw new SiteAgentError('SITE_AGENT_TEACHER_REQUIRED', 'Teaching permission changed.')
     const existing = await tx.siteAgentProcedure.findUnique({ where: { sourceObservationId: observation.id } })
     if (existing) return existing.routeTemplate === review.procedure.routeTemplate
+      && existing.capabilityFingerprint === observation.capabilityFingerprint
       && existing.text === review.procedure.text
       ? { status: 'saved' as const } : { status: 'refused' as const, reason: 'procedure_conflict' }
     const procedure = await tx.siteAgentProcedure.create({ data: {
       id: randomUUID(), installationId: installation.id, sourceObservationId: observation.id,
       routeTemplate: review.procedure.routeTemplate, text: review.procedure.text,
+      capabilityFingerprint: observation.capabilityFingerprint,
     } })
     await writeAuditEntryInTransaction(tx, {
       organizationId: authority.scope.organizationId, teamId: authority.scope.teamId,
