@@ -39,7 +39,6 @@
   "noApplications": "Noch keine Nummernanträge vorhanden.",
   "numberCountry": "Land der Nummer",
   "numberType": "Nummerntyp",
-  "mobileSms": "Mobil · SMS",
   "statusLabel": "Status",
   "fields": {
     "country": "Registrierungsland",
