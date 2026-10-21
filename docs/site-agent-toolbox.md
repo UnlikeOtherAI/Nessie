@@ -212,6 +212,18 @@ same graph validation, layout commit, board drop and workbook journal paths as
 the rendered UI. A tool cannot widen a read-only view or operate an underlying
 page while a business dialog covers it. These functions are read from the
 current page and never become a general server API catalogue.
+The same owner registration covers newsletter blocks, the sanitized mail reader,
+crop previews, mailbox ordering and resize separators. Declared context gestures
+reveal existing message actions and reaction details. The DOM inventory includes
+current checked/selected/pressed/expanded states and owner-declared double/context
+activation and selection modifiers. Those states and record values do not enter
+the capability fingerprint.
+
+Reviewed publication binds the exact current model messages and last tool result
+to the observation digest alongside its page. Jev and anonymization receive that
+complete private grounding; only the digest, capability version and approved
+generic procedure reach durable storage. This includes evidence produced by
+semantic readers rather than DOM text. Navigation discards prior-page context.
 
 Guidance is retrieved only for the exact route and complete current capability
 fingerprint. A changed definition excludes the previous version immediately;

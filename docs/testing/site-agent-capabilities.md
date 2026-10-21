@@ -20,6 +20,9 @@ not prove business persistence.
 | Dashboard grid | Inspect widgets, move/resize within kind and breakpoint constraints, one existing layout commit |
 | Kanban board | Inspect visible tickets/columns/groups, validated reorder/group/column moves through the shared drop owner |
 | Workbook host | Bounded visible-cell inspection, worksheet/range selection, explicit observed-range writes and formatting through the live journal |
+| Newsletter builder | Fully visible preview blocks, selection, edits, ordering, insertion, removal and styles through Puck and its existing autosave |
+| Mail, crop, mailbox order and separators | Explicit rendered-owner readers and existing mutation callbacks; see [reader boundaries](site-agent-readers.md) |
+| Finder, pickers and message actions | Declared gestures/modifiers, actual selection owners and context reveal; see [gestures](site-agent-gestures.md) |
 
 Canvas references are ephemeral and opaque. Previously observed same-page
 objects may be used after ordinary scrolling while their owner and version
