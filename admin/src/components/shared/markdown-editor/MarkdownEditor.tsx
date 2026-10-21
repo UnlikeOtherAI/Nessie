@@ -173,8 +173,7 @@ export const MarkdownEditor = ({
     format: 'markdown',
     fill: (markdown, { signal }) => {
       if (!editor || editor.isDestroyed || !editor.isEditable || disabled || signal?.aborted) return false
-      editor.commands.setContent(markdown, { contentType: 'markdown', emitUpdate: true })
-      return true
+      return editor.commands.setContent(markdown, { contentType: 'markdown', emitUpdate: true })
     },
   })
 
