@@ -56,7 +56,7 @@ export const requestPersonalGuestBooking = async (prisma: PrismaClient, input: {
       if (existing.kind !== personalGuestBookingKind(purpose) || saved.allocationId !== input.allocationId
         || saved.responderId !== input.responderId || saved.agentId !== input.agentId
         || Object.entries(sourceBinding).some(([field, value]) => saved[field] !== value)
-        || JSON.stringify(saved.booking) !== JSON.stringify(booking)) {
+        || !personalGuestBookingToolAllowed('calendar_event_create', booking, saved.booking)) {
         throw new SmsDomainError('GUEST_BOOKING_BINDING_CHANGED')
       }
       return
