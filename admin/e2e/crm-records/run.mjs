@@ -114,13 +114,26 @@ const assertCoverage = async (page, label, expected) => {
   // Some routed pages paint a loading shell before their list or record form.
   // Wait for an actual enabled foreground control, and for the named control
   // when this step is about to use one; an empty observation is never a pass.
-  await page.waitForFunction((target) => {
-    const controls = window.__siteAgentClientsFixture.coverageInventory().supported
-    return target
-      ? controls.some((control) => (!target.role || control.role === target.role)
-        && control.name === target.name && (!target.operation || control.operations.includes(target.operation)))
-      : controls.length > 0
-  }, expected ?? null, { timeout: 25_000 })
+  try {
+    await page.waitForFunction((target) => {
+      const controls = window.__siteAgentClientsFixture.coverageInventory().supported
+      return target
+        ? controls.some((control) => (!target.role || control.role === target.role)
+          && control.name === target.name && (!target.operation || control.operations.includes(target.operation)))
+        : controls.length > 0
+    }, expected ?? null, { timeout: 25_000 })
+  } catch (error) {
+    // A readiness timeout is distinct from a later coverage mismatch. Keep its
+    // diagnostic bounded and limited to visible semantic roles and names.
+    const inventory = await page.evaluate(() => window.__siteAgentClientsFixture.coverageInventory())
+      .catch(() => ({ supported: [] }))
+    const controls = inventory.supported.slice(0, 80).map(({ role, name }) => ({ role,
+      name: String(name).slice(0, 120) }))
+    console.error(`WebMCP readiness timeout: ${JSON.stringify({ label,
+      expected: expected ? { role: expected.role, name: expected.name } : null,
+      controls, omitted: Math.max(0, inventory.supported.length - controls.length) })}`)
+    throw error
+  }
   const snapshot = await inspect(page)
   const inventory = await page.evaluate(() => window.__siteAgentClientsFixture.coverageInventory())
   let result
@@ -319,9 +332,9 @@ const walk = async (browser, provider, width) => {
     await page.goto(`${adminUrl}/comms/businesses`)
     await webClick(page, 'Add business')
     dialog = page.getByRole('dialog', { name: 'Add business', exact: true })
-    await assertCoverage(page, `${provider}-${width}-new-business-dialog`, { name: 'Name', operation: 'fill' })
+    await assertCoverage(page, `${provider}-${width}-new-business-dialog`, { name: 'Name *', operation: 'fill' })
     assert.equal(await dialog.getByRole('combobox', { name: /Team/ }).count(), 0, 'Global creation had a redundant team selector')
-    await webFill(page, 'Name', 'New Workshop')
+    await webFill(page, 'Name *', 'New Workshop')
     await webClick(page, 'Create business')
     await page.waitForURL('**/created-business')
     await page.getByRole('heading', { name: 'New Workshop', exact: true }).waitFor()
