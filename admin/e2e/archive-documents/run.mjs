@@ -34,6 +34,16 @@ try {
       const dialog = page.getByRole('dialog', { name: 'Photos.tar.gz' })
       await dialog.getByText(/Compressed file\. Its contents/).waitFor()
       await dialog.getByText('notes.txt').waitFor()
+      const listFrames = await dialog.locator('.record-list-frame').evaluate((list) => {
+        let count = 0
+        for (let element = list; element && element.getAttribute('role') !== 'dialog';
+          element = element.parentElement) {
+          const style = getComputedStyle(element)
+          if (style.borderTopStyle !== 'none' && parseFloat(style.borderTopWidth) > 0) count += 1
+        }
+        return count
+      })
+      assert.equal(listFrames, 1, 'archive entries have one surrounding frame')
       assert.equal(await dialog.getByText('Files in archive: 1').count(), 0)
       await dialog.getByRole('button', { name: 'Preview notes.txt' }).click()
       await dialog.getByText('hello').waitFor()
