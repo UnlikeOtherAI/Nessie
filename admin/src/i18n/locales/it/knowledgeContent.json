@@ -65,6 +65,10 @@
   "uploadNewVersion": "Carica nuova versione",
   "openAsSpreadsheet": "Apri come foglio di calcolo",
   "editTextFile": "Modifica file di testo",
+  "htmlPreview": "Anteprima HTML",
+  "editHtml": "Modifica HTML",
+  "htmlLoadError": "Impossibile caricare il file HTML. Scaricalo per visualizzarlo per intero.",
+  "htmlSaveError": "Impossibile salvare l’HTML.",
   "processWithTaskSet": "Elabora con un set di attività",
   "moreFileActions": "Altre azioni file",
   "download": "Scarica",
@@ -219,5 +223,11 @@
     "titleUnnamed": "Consentire a tutti nel progetto di leggere questa versione?"
   },
   "spaceNameRequired": "Uno spazio ha bisogno di un nome. Fino ad allora mantiene quello precedente.",
-  "folderNameRequired": "Una cartella ha bisogno di un nome. Fino ad allora mantiene quello precedente."
+  "folderNameRequired": "Una cartella ha bisogno di un nome. Fino ad allora mantiene quello precedente.",
+  "viewArchiveContents": "Mostra il contenuto dell’archivio",
+  "archiveStillCompressed": "Questo file è ancora compresso. L’estrazione crea una cartella accanto.",
+  "unarchive": "Estrai",
+  "unarchiving": "Estrazione…",
+  "unarchiveDone": "Estratto in «{{title}}»",
+  "unarchiveFailed": "Impossibile estrarre il file."
 }

@@ -23,6 +23,28 @@
     "autoRedirect": "Automatic redirect",
     "detailsGroup": "Account details"
   },
+  "telephone": {
+    "title": "Telephone number",
+    "number": "Number",
+    "verified": "Verified",
+    "pending": "Awaiting verification",
+    "pendingHint": "Your existing verified number stays active until this number is verified.",
+    "change": "Change number",
+    "add": "Add number",
+    "save": "Save number",
+    "colleagueVisibility": "Visible to colleagues",
+    "verification": "Verification",
+    "verifyButton": "Verify my number",
+    "noSender": "A team text number in the same country is needed to verify.",
+    "code": "Six-digit code",
+    "confirm": "Confirm code",
+    "loadFailed": "Could not load your telephone number.",
+    "saveFailed": "Could not save your number. Try again.",
+    "sendFailed": "Could not text the code. Try again.",
+    "visibilityFailed": "Could not change who sees your number. Try again.",
+    "removeFailed": "Could not remove your number. Try again.",
+    "codeRejected": "Could not verify the code. Check it or request a new one."
+  },
   "avatar": {
     "saveFailed": "Failed to save photo",
     "removeFailed": "Failed to remove photo",

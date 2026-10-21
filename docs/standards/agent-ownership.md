@@ -91,7 +91,12 @@ file is the rule**.
   `updateAgentAvatar`, the mailbox writers, the local-model prepare route) —
   so another team's agent answers as a missing one, to an admin and its
   steward alike
-  ([team model](team-model.md#the-team-is-the-data-boundary)). A **private** agent is its live owner's
+  ([team model](team-model.md#the-team-is-the-data-boundary)). When the live
+  UOA check behind that predicate cannot answer (transport failure, 5xx, 408,
+  429, config fetch failure), it throws `AgentAccessUnavailableError` and the
+  route answers 503 `UOA_AUTHORIZATION_UNAVAILABLE`, never 404: the agent list
+  needs no live read, so a "not found" for an agent it still lists made the
+  admin's read cache revoke the whole agent family. A **private** agent is its live owner's
   alone (an org owner *or admin* cannot see it, so cannot edit it); a
   **person-owned** team agent takes its live owner plus organisation owners
   **and admins** (without that override a deactivated steward leaves an agent

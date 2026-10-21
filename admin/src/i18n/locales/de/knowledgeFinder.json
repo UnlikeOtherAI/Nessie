@@ -364,5 +364,8 @@
   "transferRefusalSpreadsheetCopy": "Kopieren Sie Tabellen einzeln.",
   "transferRefusalWiderAudience": "Durch diese Verschiebung könnten mehr Personen den Inhalt sehen.",
   "transferProgressUnknownReason": " — etwas ist schiefgelaufen",
-  "transferProgress": "{{done}} von {{total}}"
+  "transferProgress": "{{done}} von {{total}}",
+  "unarchive": "Entpacken",
+  "unarchiveDone": "Nach „{{title}}“ entpackt",
+  "unarchiveFailed": "Die Datei konnte nicht entpackt werden."
 }

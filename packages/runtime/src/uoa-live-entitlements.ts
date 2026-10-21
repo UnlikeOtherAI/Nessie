@@ -7,6 +7,7 @@ import {
 } from './uoa-delegated-identity.js'
 import { readUoaOrgMe, type UoaOrgMeRequestScope } from './uoa-org-me.js'
 import {
+  isUoaAuthorizationUnavailableRejection,
   UoaOrgRequestRejectedError,
   UoaOrgRequestUnavailableError,
   type UoaOrgRequestDeps,
@@ -267,7 +268,14 @@ const resolveLiveEntitlementsInternal = async (
       userId: input.userId,
     }
   } catch (error) {
-    if (error instanceof UoaOrgRequestRejectedError) return { kind: 'denied' }
+    // A rate limit, a timeout or UOA failing to fetch our config proves nothing
+    // about this person's access — request admission (`authorizeUoaRequest`)
+    // already reads them as unavailable. Reading them as a denial here made a
+    // burst of per-agent reads answer "agent not found" for agents the list
+    // had just returned.
+    if (error instanceof UoaOrgRequestRejectedError) {
+      return isUoaAuthorizationUnavailableRejection(error) ? { kind: 'unavailable' } : { kind: 'denied' }
+    }
     if (error instanceof UoaOrgRequestUnavailableError) return { kind: 'unavailable' }
     throw error
   }

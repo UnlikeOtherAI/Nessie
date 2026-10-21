@@ -22,6 +22,7 @@ import { verifyApplicationCancellation } from './cancellation.mjs'
 import { verifyEvaluationFeedback } from './evaluation-feedback.mjs'
 import { verifySmsRealtime } from './realtime.mjs'
 import { verifyFirstMessages } from './first-messages.mjs'
+import { verifyVoiceDestination } from './voice-destination.mjs'
 
 const ports = resolveDevPorts()
 const origin = 'http://localhost:' + ports.admin
@@ -90,7 +91,12 @@ const chooseTab = async (label, name) => {
 }
 const availabilityOnly = process.argv.includes('--availability-only')
 const numberSetupOnly = process.argv.includes('--number-setup-only')
+const voiceDestinationOnly = process.argv.includes('--voice-destination-only')
 try {
+  if (voiceDestinationOnly) {
+    await verifyVoiceDestination({ page, origin, artifacts, control })
+    pass('Voice and SMS agent choices persist independently on selected-team number detail')
+  } else {
   if (!numberSetupOnly && !process.argv.includes('--recovery-only')) {
     await verifyAdminDoorway({ page, origin, artifacts, control })
     pass('NAV-01: Phone numbers is its own Admin menu row at desktop and phone widths; a member has none')
@@ -101,6 +107,8 @@ try {
   }
   if (numberSetupOnly) {
     await verifyOperatorBoundary({ page, origin, artifacts, control })
+    await verifyVoiceDestination({ page, origin, artifacts, control })
+    pass('Voice and SMS agent choices persist independently on selected-team number detail')
     await verifyNumberPayments({ page, origin, artifacts, control })
     await verifyFirstMessages({ page, origin, artifacts, control })
     await verifySmsRealtime({ page, origin, artifacts, control })
@@ -270,6 +278,10 @@ try {
   await open('/admin/phone-numbers', 'Phone numbers')
   await shot('13-numbers-desktop')
   await open(purchasedNumberPath, 'Partnerships')
+  assert.equal(await page.getByRole('checkbox', { name: 'Allow calls' }).count(), 0)
+  await page.getByRole('button', { name: 'Which agent should answer calls?', exact: true })
+    .getByText('Texts only', { exact: true }).waitFor()
+  pass('A purchased voice-capable number starts with texts only until a call destination is chosen')
   await page.getByRole('button', { name: 'Pause sending', exact: true }).click()
   await page.getByRole('button', { name: 'Resume sending', exact: true }).waitFor()
   await page.getByRole('button', { name: 'Edit number', exact: true }).click()
@@ -334,6 +346,7 @@ try {
   pass('Interrupted submissions survive reload, prevent duplicate submission and resume through the application')
   await verifyApplicationCancellation({ page, origin, artifacts, control })
   pass('An application under review is cancelled in Nessie, kept read-only, and started again prefilled')
+  }
   }
   await control({ reset: true, role: 'owner', teamId })
   assert.deepEqual(errors, [], 'No browser runtime errors')

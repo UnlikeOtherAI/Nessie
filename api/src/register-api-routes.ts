@@ -81,6 +81,9 @@ import { createUoaSmsRuntime } from '@nessie/team-admin'
 import type { CommsSmsRuntime } from './routes/comms/sms-runtime.js'
 import { registerSmsAdministrationRoutes } from './routes/sms-administration.js'
 import { registerCommsSmsWebhookRoutes } from './routes/comms-sms-webhooks.js'
+import { registerPhoneCallWebhookRoutes } from './routes/phone-call-webhooks.js'
+import { registerPhoneMediaRoute } from './routes/phone-media.js'
+import { registerTelephoneProfileRoutes } from './routes/telephone-profile.js'
 import { registerCommsMetaWebhookRoutes } from './routes/comms-meta-webhooks.js'
 import { registerCustomerCommsSenderRoutes } from './routes/customer-comms-senders.js'
 import { registerCustomerCommsConversationRoutes } from './routes/customer-comms-conversations.js'
@@ -125,6 +128,7 @@ import { registerIterationRoutes } from './routes/iterations.js'
 import { registerKnowledgeBaseRoutes } from './routes/knowledge-base.js'
 import { registerKnowledgeAttachmentSaveRoutes } from './routes/knowledge-attachment-save.js'
 import { registerKnowledgeBaseFileRoutes } from './routes/knowledge-base-files.js'
+import { registerKnowledgeArchiveRoutes } from './routes/knowledge-archives.js'
 import { registerKnowledgeCommentRoutes } from './routes/knowledge-comments.js'
 import { registerKnowledgeDocumentTriggerRoutes } from './routes/knowledge-document-triggers.js'
 import { registerKnowledgeFinderRoutes } from './routes/knowledge-finder.js'
@@ -282,6 +286,9 @@ export const registerApiRoutes = (
     warn: (message) => app.log.warn(message) })
   registerSmsAdministrationRoutes(app, deps, commsSms)
   registerCommsSmsWebhookRoutes(app, deps, commsSms)
+  registerPhoneCallWebhookRoutes(app, deps, commsSms)
+  registerPhoneMediaRoute(app, deps, commsSms)
+  registerTelephoneProfileRoutes(app, deps, commsSms)
   registerCustomerCommsEndpointRoutes(app, deps)
   const commsLifecycle = commsLifecycleReaderFor(deps)
   const commsStages = commsStagesReaderFor(deps)
@@ -401,6 +408,7 @@ export const registerApiRoutes = (
   registerKnowledgeBaseRoutes(app, deps, spreadsheetContext)
   registerKnowledgeAttachmentSaveRoutes(app, deps)
   registerKnowledgeBaseFileRoutes(app, deps)
+  registerKnowledgeArchiveRoutes(app, deps)
   registerKnowledgeCommentRoutes(app, deps)
   registerKnowledgeDocumentTriggerRoutes(app, deps)
   registerKnowledgeFinderRoutes(app, deps)

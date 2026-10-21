@@ -49,7 +49,7 @@ Three further conventions matter here:
 
 | Component | Tag and release | What it publishes | Built from |
 | --- | --- | --- | --- |
-| Desktop | `desktop-v<version>` | Windows setup and MSI, macOS DMGs and updater archives, Linux AppImage and deb, `latest.json` | `desktop/`, `assets/`, and everything the executor is built from — the desktop carries the executor runtime |
+| Desktop | `desktop-v<version>` | Windows setup and MSI, macOS DMGs and updater archives, Linux AppImage and deb, `latest.json` | `desktop/` and everything the executor is built from — the desktop carries the executor runtime; generated component icons are inputs, their artwork sources are not |
 | Executor | `executor-v<version>` | Windows MSI, macOS menu bar DMGs, Linux deb | `executor/`, the workspace packages its runtime bundles, the lockfile, the Windows build workflow |
 | Android | `android-v<version>` | the APK | `mobile/` and what it bundles |
 | iOS | App Store | — | `mobile/` |
@@ -83,6 +83,11 @@ the desktop changes.
   rebuilds, signs and replaces that component's rolling pre-release
   (`desktop-edge`, `executor-edge`) under stable asset names. Unchanged
   components keep their build. Windows is the first platform on it.
+  The same resolved native dependency/build-input filter used by CI excludes
+  unrelated lockfile records, docs, test fixtures, test commands and other
+  platforms' packaging before deciding to build or publish. See
+  [verification scope](../standards/testing.md#verification-scope).
+  An absent edge tag does not turn an API-only push into a first native release.
 - **Stable** (proposed). A person cuts a release — a manual `Promote` workflow
   choosing the components, defaulting to every component that changed since its
   last stable release. For each, it takes the signed edge artifacts of the

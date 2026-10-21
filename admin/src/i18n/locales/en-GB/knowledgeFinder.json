@@ -364,5 +364,8 @@
   "transferRefusalTaskBound": "A task-bound file cannot be moved.",
   "transferRefusalSpreadsheetCopy": "Copy spreadsheets one at a time.",
   "transferRefusalWiderAudience": "This move would make the content visible to more people.",
-  "transferProgress": "{{done}} of {{total}}"
+  "transferProgress": "{{done}} of {{total}}",
+  "unarchive": "Unarchive",
+  "unarchiveDone": "Unarchived to “{{title}}”",
+  "unarchiveFailed": "Could not unarchive this file."
 }

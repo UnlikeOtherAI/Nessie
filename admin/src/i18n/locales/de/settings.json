@@ -23,6 +23,28 @@
     "autoRedirect": "Automatische Weiterleitung",
     "detailsGroup": "Kontodetails"
   },
+  "telephone": {
+    "title": "Telefonnummer",
+    "number": "Nummer",
+    "verified": "Verifiziert",
+    "pending": "Verifizierung ausstehend",
+    "pendingHint": "Ihre bisherige verifizierte Nummer bleibt aktiv, bis Sie diese Nummer verifizieren.",
+    "change": "Nummer ändern",
+    "add": "Nummer hinzufügen",
+    "save": "Nummer speichern",
+    "colleagueVisibility": "Für Kollegen sichtbar",
+    "verification": "Verifizierung",
+    "verifyButton": "Meine Nummer verifizieren",
+    "noSender": "Zur Verifizierung braucht dieses Team eine SMS-Nummer im selben Land.",
+    "code": "Sechsstelliger Code",
+    "confirm": "Code bestätigen",
+    "loadFailed": "Ihre Telefonnummer konnte nicht geladen werden.",
+    "saveFailed": "Nummer konnte nicht gespeichert werden. Versuchen Sie es erneut.",
+    "sendFailed": "Code konnte nicht per SMS gesendet werden. Versuchen Sie es erneut.",
+    "visibilityFailed": "Sichtbarkeit der Nummer konnte nicht geändert werden. Versuchen Sie es erneut.",
+    "removeFailed": "Nummer konnte nicht entfernt werden. Versuchen Sie es erneut.",
+    "codeRejected": "Der Code konnte nicht verifiziert werden. Prüfen Sie ihn oder fordern Sie einen neuen an."
+  },
   "avatar": {
     "saveFailed": "Foto konnte nicht gespeichert werden",
     "removeFailed": "Foto konnte nicht entfernt werden",
