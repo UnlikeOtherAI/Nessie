@@ -14,8 +14,15 @@ const call = { id: 'call', direction: 'inbound', callerAccessScope: 'personal_gu
   fromNumber: '+447700900123' }
 const allocation = { personalOwnerSub: 'owner', voiceBinding: { agentId: 'agent', revision: 3, inboundEnabled: true } }
 const fixture = (changedCall = {}, changedAllocation = {}) => ({
-  phoneCall: { findFirst: async () => ({ ...call, ...changedCall }) },
-  smsAllocation: { findFirst: async () => ({ ...allocation, ...changedAllocation }) },
+  phoneCall: { findFirst: async (query: { where: unknown }) => {
+    assert.deepEqual(query.where, { id: 'call', organizationId: 'org', teamId: 'team' })
+    return { ...call, ...changedCall }
+  } },
+  smsAllocation: { findFirst: async (query: { where: unknown }) => {
+    assert.deepEqual(query.where, { id: 'allocation', endedAt: null,
+      endpoint: { organizationId: 'org', teamId: 'team', status: 'active' } })
+    return { ...allocation, ...changedAllocation }
+  } },
 }) as unknown as PrismaClient
 
 test('voice guest authority refuses owner scope, changed subject/revision, expired or ended live calls', async () => {
