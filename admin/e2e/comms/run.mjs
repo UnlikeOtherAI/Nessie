@@ -23,6 +23,23 @@ const shots = process.env.COMMS_SHOTS_DIR || join(homedir(), '.nessie', 'testing
 const assert = (value, message) => { if (!value) throw new Error(message) }
 
 const shot = (page, name) => page.screenshot({ path: join(shots, `${name}.png`), fullPage: true })
+const waitForSavedReplyRow = async (page, label, errors, consoleErrors) => {
+  try {
+    await page.getByRole('table').getByText('Launch update', { exact: true }).waitFor({ timeout: 12_000 })
+  } catch (error) {
+    const rendered = await page.evaluate(() => ({
+      headings: [...document.querySelectorAll('h1,h2,h3')]
+        .filter((element) => element.getBoundingClientRect().width > 0)
+        .map((element) => element.innerText.trim()).filter(Boolean).slice(0, 20),
+      visibleText: document.body.innerText.slice(0, 2_000),
+    })).catch(() => ({ headings: [], visibleText: '<document unavailable>' }))
+    console.error(`Saved replies ${label} diagnostic: ${JSON.stringify({ rendered,
+      browserErrors: errors.slice(-20).map((entry) => entry.slice(0, 500)),
+      consoleErrors: consoleErrors.slice(-20).map((entry) => entry.slice(0, 500)),
+    })}`)
+    throw error
+  }
+}
 const installSiteAgentFixture = async (page) => {
   await page.addScriptTag({ type: 'module', url: '/e2e/site-agent-clients/bridge.ts' })
   await page.waitForFunction(() => window.__siteAgentClientsFixture)
@@ -323,7 +340,7 @@ const run = async () => {
     await shot(page, 'crm-settings-deepcrm-desktop')
     await page.goto(`${adminUrl}/comms/saved-replies`, { waitUntil: 'domcontentloaded' })
     await page.getByRole('heading', { name: 'Saved replies' }).waitFor()
-    await page.getByRole('table').getByText('Launch update', { exact: true }).waitFor()
+    await waitForSavedReplyRow(page, 'desktop', errors, consoleErrors)
     await assertSiteAgentCoverage(page, 'saved-replies-list')
     await shot(page, 'saved-replies-desktop')
     await siteAgentClick(page, 'New reply')
@@ -418,7 +435,7 @@ const run = async () => {
     assert(await phone.page.getByRole('textbox', { name: 'Reply' }).inputValue() ===
       'Phone draft stays with this conversation.', 'Reply draft was lost after Back')
     await phone.page.goto(`${adminUrl}/comms/saved-replies`, { waitUntil: 'domcontentloaded' })
-    await phone.page.getByRole('table').getByText('Launch update', { exact: true }).waitFor()
+    await waitForSavedReplyRow(phone.page, 'phone', errors, consoleErrors)
     await shot(phone.page, 'saved-replies-phone-320')
     assert(!await phone.page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth),
       '320px Saved replies directory overflows horizontally')

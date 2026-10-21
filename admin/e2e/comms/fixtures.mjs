@@ -176,10 +176,15 @@ export const createCommsFixtures = ({ meta: withMeta = false } = {}) => {
     if (pathname === '/api/auth/accounts' && method === 'GET') {
       return json(route, { accounts: [] })
     }
+    // Saved replies reads the decorated directory contract, not bare TeamRecord rows.
     if (pathname === '/api/teams' && method === 'GET') return json(route, [{
       id: ids.team, name: 'Support', projectId: ids.mailbox, callProvider: 'jitsi', createdAt: now,
+      memberCount: 3, externallyManaged: false,
+      callProviderAvailability: { google_meet: false, jitsi: false, microsoft_teams: false },
     }, {
       id: ids.otherTeam, name: 'Billing', projectId: ids.mailbox, callProvider: 'jitsi', createdAt: now,
+      memberCount: 1, externallyManaged: false,
+      callProviderAvailability: { google_meet: false, jitsi: false, microsoft_teams: false },
     }])
     if (pathname === '/api/knowledge-base/spaces' && method === 'GET') {
       return route.fulfill({ body: JSON.stringify({ data: [replySpace], meta: {
