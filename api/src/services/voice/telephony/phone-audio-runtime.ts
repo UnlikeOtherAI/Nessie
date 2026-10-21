@@ -50,8 +50,11 @@ export const openPaidPhoneAudio = (input: {
     sendAudio, clearAudio, markAudio,
     executeTool: async () => { throw new Error('Telephone tool authority unavailable') },
     onClosed: async () => {
-      await twilioControlVoiceCall(sms.provider, { sid: call.providerCallSid!, action: 'end',
-        publicOrigin: new URL(sms.publicInboundUrl).origin }).catch(() => undefined)
+      const ended = await twilioControlVoiceCall(sms.provider, { sid: call.providerCallSid!, action: 'end',
+        publicOrigin: new URL(sms.publicInboundUrl).origin }).catch(() => null)
+      if (ended?.status === 'completed') await prisma.phoneCall.updateMany({ where: {
+        id: call.id, providerCallSid: ended.sid, endedAt: null,
+      }, data: { status: 'completed', endedAt: new Date() } })
     },
   })
   return { receive: bridge.receive, close: async signedStop => {

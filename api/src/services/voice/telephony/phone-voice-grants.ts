@@ -11,7 +11,7 @@ import { z } from 'zod'
 export const StoredVoiceGrant = z.object({ allocationId: z.string().uuid(), numberId: z.string().uuid(),
   resourceId: z.string(), agentId: z.string().uuid(), revision: z.number().int(),
   bindingRevision: z.number().int().nullable(), ownerSubject: z.string().nullable(),
-  direction: z.enum(['inbound', 'outbound']), grantId: z.string().nullable() })
+  direction: z.enum(['inbound', 'outbound']), destinations: z.array(z.string()), grantId: z.string().nullable() })
 
 const grantKey = (allocation: string, revision: number, direction: string) => {
   const hex = createHash('sha256').update(`voice-grant:${allocation}:${revision}:${direction}`).digest('hex')
@@ -23,6 +23,7 @@ const grantKey = (allocation: string, revision: number, direction: string) => {
  */
 export const configurePhoneVoiceGrants = async (input: {
   prisma: PrismaClient; sms: CommsSmsRuntime; actor: AuthorizedActionContext; numberId: string; teamId: string
+  outboundDestination?: string
 }) => {
   const { prisma, sms, actor, numberId, teamId } = input
   const machine = uoaVoiceBilling()
@@ -61,11 +62,13 @@ export const configurePhoneVoiceGrants = async (input: {
   const acquired = await prisma.smsOperation.findFirst({ where: { numberId, kind: 'acquire', state: 'succeeded' } })
   if (!acquired) throw new SmsDomainError('VOICE_BILLING_UNAVAILABLE', 503)
   const billing = await createUoaBillingClient(prisma, actor)
-  for (const direction of ['inbound', 'outbound'] as const) {
-    const key = grantKey(allocation.id, revision, direction)
+  const directions: Array<'inbound' | 'outbound'> = input.outboundDestination ? ['outbound'] : ['inbound']
+  for (const direction of directions) {
+    const key = grantKey(allocation.id, revision, `${direction}:${input.outboundDestination ?? ''}`)
     const frozen = { allocationId: allocation.id, numberId, resourceId: acquired.id,
       agentId, revision, bindingRevision: allocation.voiceBinding?.revision ?? null,
-      ownerSubject: allocation.personalOwnerSub, direction, grantId: null }
+      ownerSubject: allocation.personalOwnerSub, direction,
+      destinations: input.outboundDestination ? [input.outboundDestination] : [], grantId: null }
     const operation = await prisma.smsOperation.upsert({ where: { organizationId_key: {
       organizationId: actor.tenant.organizationId, key,
     } }, create: { organizationId: actor.tenant.organizationId, actorUserId: actor.actor.actorId,
@@ -76,7 +79,7 @@ export const configurePhoneVoiceGrants = async (input: {
     const grant = VoiceGrantSchema.parse(await billing.post(BILLING_VOICE_PATHS.grant, {
       ...createUoaBillingSubjectBody(billing.subject), idempotency_key: operation.id,
       number_id: acquired.id, allocation_id: allocation.id, delegate_id: agentId, direction,
-      purpose: 'agent_call', max_duration_seconds: 240, max_concurrent_calls: 1, destinations: [],
+      purpose: 'agent_call', max_duration_seconds: 240, max_concurrent_calls: 1, destinations: frozen.destinations,
     }))
     if (grant.number_id !== acquired.id || grant.allocation_id !== allocation.id
       || grant.delegate_id !== agentId || grant.direction !== direction

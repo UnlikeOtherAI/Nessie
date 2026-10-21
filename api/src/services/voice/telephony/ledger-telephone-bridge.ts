@@ -26,7 +26,7 @@ export const createLedgerTelephoneBridge = (input: {
 }): Promise<PhoneAudioConversation> => new Promise((resolve, reject) => {
   const { socket, session } = input
   const turns = createTelephoneAudioTurns()
-  let phase: 'opening' | 'idle' | 'response' | 'closing' | 'closed' = 'opening'
+  let phase: 'opening' | 'idle' | 'response' | 'tools' | 'closing' | 'closed' = 'opening'
   let remaining = session.maxResponses
   let audioItem = ''
   let outputBytes = 0
@@ -127,13 +127,14 @@ export const createLedgerTelephoneBridge = (input: {
       } else if (event.type === 'ledger.response.finished') {
         if (phase !== 'response' || !Number.isInteger(event.remainingResponses)
           || Number(event.remainingResponses) !== remaining - 1) throw new Error('Invalid Ledger response receipt')
-        remaining = Number(event.remainingResponses); phase = 'idle'
+        remaining = Number(event.remainingResponses); phase = 'tools'
         const tools = pendingTool; pendingTool = []
         for (const tool of tools) {
           const output = await input.executeTool(tool.name, tool.args, tool.callId)
           if (output.length > 60_000) throw new Error('Telephone tool result too large')
           send({ type: 'tool.result', callId: tool.callId, output })
         }
+        phase = 'idle'
         continuation = tools.length > 0
         resume()
       } else if (event.type === 'response.output_audio.delta') {
