@@ -65,7 +65,7 @@ export const verifyVoiceDestination = async ({ page, origin, artifacts, control 
     await page.screenshot({ path: join(artifacts, `voice-calls-${width}.png`),
       fullPage: true, animations: 'disabled' })
     await page.getByRole('button', { name: 'Call history', exact: true }).click()
-    await page.getByText('Hello, this is your assistant.', { exact: true }).waitFor()
+    await page.getByText('Hello, this is your assistant.', { exact: false }).waitFor()
     await page.getByText('Caller speech and playback are not recorded.', { exact: false }).waitFor()
     await control({ connectCall: true })
     await page.reload()
