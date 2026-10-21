@@ -212,7 +212,16 @@ export const collectVisibleActionInventory = (page) => page.evaluate((actionRole
       || element instanceof HTMLInputElement && ['button', 'submit', 'reset', 'checkbox', 'radio'].includes(element.type)
       || element.tagName === 'SUMMARY'))
   const enabled = (element) => !(element.matches(':disabled') || element.getAttribute('aria-disabled') === 'true')
+  const structuralPath = (element) => {
+    const parts = []
+    for (let node = element; node && node !== document.documentElement; node = node.parentElement) {
+      const siblings = node.parentElement ? [...node.parentElement.children] : []
+      parts.push(`${node.tagName.toLowerCase()}:${siblings.indexOf(node)}`)
+    }
+    return parts.reverse().join('/')
+  }
   const controls = candidates.filter(enabled).map((element) => ({ role: roleOf(element), name: nameOf(element), operations: ['click'],
+    identity: `${structuralPath(element)}|${roleOf(element)}|${nameOf(element)}`,
     menuTrigger: element.getAttribute('aria-haspopup') === 'menu', onscreen: inViewport(element) }))
   const scrollables = [root, ...root.querySelectorAll('*')].filter((element) => element instanceof HTMLElement && visible(element)
     && element.scrollHeight > element.clientHeight + 2 && ['auto', 'scroll'].includes(getComputedStyle(element).overflowY))
@@ -262,4 +271,34 @@ export const compareAdvertisedActions = (snapshot, inventory) => {
   if (actionable.length !== inventory.controls.length) return { status: 'failed', code: 'UNSCOPED_ADVERTISED_ACTION',
     expected: inventory.controls.length, matched: used.size }
   return { status: 'passed', expected: inventory.controls.length, matched: used.size }
+}
+
+/** Match by the same role/name multiset ordering as the independent parity check. Identities stay in memory. */
+export const mapObservedActionRefs = (snapshot, inventory) => {
+  const observed = snapshot?.status === 'observed' && Array.isArray(snapshot.value?.controls)
+    ? snapshot.value.controls : []
+  const used = new Set()
+  const mapping = new Map()
+  for (const expected of inventory.controls) {
+    const index = observed.findIndex((actual, actualIndex) => !used.has(actualIndex)
+      && actual.role === expected.role && actual.name === expected.name && actual.disabled !== true
+      && actual.operations?.includes('click') && typeof actual.ref === 'string' && actual.ref.length > 0)
+    if (index < 0) continue
+    used.add(index)
+    if (expected.identity) mapping.set(expected.identity, observed[index].ref)
+  }
+  return mapping
+}
+
+/** Keep duplicate accessible names distinct, and make any finite-bound remainder explicit. */
+export const planMenuTriggerWalk = (controls, attempted, maximum) => {
+  const triggers = controls.filter((control) => control.menuTrigger)
+  const identityCounts = new Map()
+  for (const { identity } of triggers) if (identity) identityCounts.set(identity, (identityCounts.get(identity) || 0) + 1)
+  const unresolvedIdentity = triggers.filter((control) => !control.identity || !control.name
+    || identityCounts.get(control.identity) !== 1).map(({ identity }) => identity ?? '')
+  const pending = triggers.filter((control) => control.identity && control.name
+    && identityCounts.get(control.identity) === 1 && !attempted.has(control.identity))
+  const selected = pending.slice(0, maximum)
+  return { selected, unresolved: unresolvedIdentity.length, remaining: Math.max(0, pending.length - selected.length) }
 }
