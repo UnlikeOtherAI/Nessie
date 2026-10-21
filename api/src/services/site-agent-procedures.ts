@@ -9,14 +9,15 @@ import {
   consumeSiteAgentQuota, lockSiteAgentSession, requireSiteAgentObservation,
   requireSiteAgentRoute, siteAgentSnapshotHash,
 } from './site-agent-observations.js'
-import { reviewSiteAgentProcedure } from './site-agent-procedure-review.js'
+import { reviewSiteAgentProcedure, type SiteAgentProcedureReviewDeps } from './site-agent-procedure-review.js'
 import { hasActiveUserSession } from './refresh-session-management.js'
 import { isAuthSessionRevoked } from './auth-session-registry.js'
 import { lockUserSessions } from './user-session-lock.js'
 
 /** Privacy review is mandatory, and neither its raw candidate nor page text is durable. */
 export const publishSiteAgentProcedure = async (
-  deps: SiteAgentChatDeps & { decisionClient?: DecisionModelClient },
+  deps: SiteAgentChatDeps & Pick<SiteAgentProcedureReviewDeps, 'onReviewDecision'>
+    & { decisionClient?: DecisionModelClient },
   actor: AuthorizedActionContext,
   input: { observationId: string; pageEpoch: string; candidate: string; page: SiteAgentPage },
 ) => {
@@ -41,7 +42,7 @@ export const publishSiteAgentProcedure = async (
     await consumeSiteAgentQuota(tx, { installationId: authority.installation.id, sessionId: authority.scope.sessionId })
   })
   const review = await reviewSiteAgentProcedure({
-    decisionClient: deps.decisionClient, modelClient: deps.modelClient,
+    decisionClient: deps.decisionClient, modelClient: deps.modelClient, onReviewDecision: deps.onReviewDecision,
   }, {
     candidate: input.candidate,
     page: { epoch: observation.pageEpoch, routeTemplate: observation.routeTemplate,
