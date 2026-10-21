@@ -1,5 +1,6 @@
 import { ApiClientError, ApiClientProvider, type ApiClient } from '@nessie/client-core'
 import { KnowledgePageSummarySchema } from '@nessie/schemas'
+import { createPageTools } from '@nessie/site-agent-browser'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { createRoot } from 'react-dom/client'
 import { createMemoryRouter, RouterProvider, useLocation } from 'react-router-dom'
@@ -14,6 +15,7 @@ import { whenStackSettled } from '../../src/navigation/transition-state'
 import { initializeLocalization } from '../../src/i18n/i18n'
 import type { KnowledgePageRecord, KnowledgeSpaceRecord, SavePageInput } from '../../src/facades/knowledge/hooks'
 import { pageCreationContentHash } from '../../src/facades/knowledge/page-creation-recovery-state'
+import { siteAgentPageRoots } from '../../src/lib/site-agent-page'
 import { activateTeamContent, readTeamContentContext } from '../../src/lib/team-content-context'
 import '../../src/styles.css'
 
@@ -110,8 +112,12 @@ const client = {
   delete: unexpected, patch: unexpected, put: unexpected,
 } as unknown as ApiClient
 activateTeamContent({ apiOrigin: location.origin, userId: 'fixture-user', organizationId: projectId, teamId: projectId })
+let pageEpoch = crypto.randomUUID()
+const pageTools = createPageTools({ document, epoch: () => pageEpoch,
+  roots: () => siteAgentPageRoots(document), showHelp: () => false, back: () => undefined })
 Object.assign(window, { __projectDocsFixture: {
-  writes, reads, pages, spaceId, projectId, settled: whenStackSettled,
+  writes, reads, pages, spaceId, projectId, pageTools, inventoryRoots: () => siteAgentPageRoots(document),
+  settled: whenStackSettled,
   contentAdmitted: readTeamContentContext().key !== null,
   releaseEnsure: () => releaseEnsure?.(),
 } })

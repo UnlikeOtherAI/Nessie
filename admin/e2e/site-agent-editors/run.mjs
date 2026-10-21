@@ -57,6 +57,25 @@ try {
     }
     assert.equal(await page.evaluate(() => window.siteAgentEditorFixture.retirements()), retired,
       'Draft updates must not replace stable editor registrations')
+    await page.screenshot({ path: resolve(evidence, `document-before-markdown-${width}.png`), fullPage: true })
+    const markdownBody = '- [ ] Check the approval path\n- [x] Keep the receipt\n\n```javascript\nexport const approved = true\n```'
+    const structured = await page.evaluate(async (value) => {
+      const tools = window.siteAgentEditorFixture.tools
+      const snapshot = await tools.inspect()
+      const field = snapshot.value.controls.find(({ name }) => name === 'Document body')
+      if (!field) throw new Error('Missing editable document body')
+      return tools.execute('page_fill', { fields: [{ ref: field.ref, value }] })
+    }, markdownBody)
+    assert.equal(structured.status, 'dispatched', JSON.stringify(structured))
+    await page.waitForFunction(() => {
+      const body = document.querySelector('[aria-label="Document state"]').value
+      return body.includes('<ul>') && body.includes('☐ Check the approval path')
+        && body.includes('☑ Keep the receipt') && body.includes('<pre><code')
+        && body.includes('export const approved = true') && !body.includes('```javascript')
+    })
+    const structuredBody = await page.getByLabel('Document state', { exact: true }).inputValue()
+    assert.ok(!structuredBody.includes('<script>'), 'Markdown input stays in the editor schema, never raw HTML')
+    await page.screenshot({ path: resolve(evidence, `document-markdown-structured-${width}.png`), fullPage: true })
     const filled = await page.evaluate(() => window.siteAgentEditorFixture.tools.inspect())
     assert.ok(!JSON.stringify(filled).includes('Prepared channel draft.'), 'Current draft values remain private after edits')
     await page.screenshot({ path: resolve(evidence, `editor-owners-${width}.png`), fullPage: true })
