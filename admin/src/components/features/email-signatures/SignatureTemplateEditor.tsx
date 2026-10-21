@@ -53,13 +53,17 @@ export const SignatureTemplateEditor = ({
     }
     const area = rawRef.current
     if (!area) return
-    const start = area.selectionStart ?? value.length
-    const end = area.selectionEnd ?? start
-    const next = value.slice(0, start) + tokenText + value.slice(end)
+    // At the caret while the area has focus; otherwise on a line of its own at
+    // the end — inserting at position 0 glued {PHONE} to the greeting.
+    const focused = document.activeElement === area
+    const start = focused ? area.selectionStart ?? value.length : value.length
+    const end = focused ? area.selectionEnd ?? start : start
+    const lead = !focused && value.length > 0 && !value.endsWith('\n') ? '\n' : ''
+    const next = value.slice(0, start) + lead + tokenText + value.slice(end)
     onChange(next)
     requestAnimationFrame(() => {
       area.focus()
-      const caret = start + tokenText.length
+      const caret = start + lead.length + tokenText.length
       area.setSelectionRange(caret, caret)
     })
   }

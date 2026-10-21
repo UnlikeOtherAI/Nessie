@@ -134,7 +134,7 @@ try {
     await page.getByText('Ada Lovelace Head of Research', { exact: false }).first().waitFor()
     await screenshot(page, `template-${width}`)
     // Raw mode shows the Markdown source; inserting a field drops a {KEY} token.
-    await page.getByRole('radio', { name: 'Raw', exact: true }).click()
+    await page.getByRole('radio', { name: 'Raw text', exact: true }).click()
     const raw = page.getByRole('textbox', { name: 'Company signature template' })
     assert.ok((await raw.inputValue()).includes('{FULL_NAME}'))
     await page.getByRole('button', { name: 'Insert field', exact: true }).click()
@@ -153,7 +153,7 @@ try {
     await page.getByText('{MOBILE_PHONE}', { exact: true }).waitFor()
     // Removing a field asks first and says what is lost.
     await page.getByRole('button', { name: 'Remove the field Mobile phone' }).click()
-    await page.getByText(/everyone's saved answer for it is deleted/).waitFor()
+    await page.getByText(/everyone's answers to it are deleted/).waitFor()
     await screenshot(page, `field-remove-confirm-${width}`)
     await page.getByRole('button', { name: 'Remove field', exact: true }).click()
     await page.getByText('{MOBILE_PHONE}', { exact: true }).waitFor({ state: 'detached' })
@@ -168,7 +168,7 @@ try {
     await use.waitFor()
     assert.equal(await use.isChecked(), true)
     await mailbox.page.getByRole('button', { name: /Ada Lovelace/ }).waitFor()
-    await mailbox.page.getByText("Ada Lovelace's details, as the signature will show them.").waitFor()
+    await mailbox.page.getByText(/Ada Lovelace's own signature details/).waitFor()
     await mailbox.page.getByText('Head of Research', { exact: false }).first().waitFor()
     await screenshot(mailbox.page, `mailbox-person-${width}`)
     // The avatar dropdown lists people with faces and picks one.
@@ -178,7 +178,7 @@ try {
     await mailbox.page.getByRole('option', { name: /Grace Hopper/ }).click()
     assert.deepEqual(mailbox.state.writes.at(-1).body, { contactUserId: 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb' })
     // Switching to the agent identity offers the subtitle with its default.
-    await mailbox.page.getByRole('radio', { name: 'The agent itself' }).click()
+    await mailbox.page.getByRole('radio', { name: 'Sign as the agent' }).click()
     assert.deepEqual(mailbox.state.writes.at(-1).body, { agentIdentity: 'agent' })
     const subtitle = mailbox.page.getByRole('textbox', { name: "Line under the agent's name" })
     await subtitle.waitFor()
@@ -191,7 +191,7 @@ try {
     await use.click()
     await use.and(mailbox.page.locator('[aria-checked="false"]')).waitFor()
     assert.deepEqual(mailbox.state.writes.at(-1).body, { enabled: false })
-    await mailbox.page.getByRole('radio', { name: 'The agent itself' }).waitFor({ state: 'detached' })
+    await mailbox.page.getByRole('radio', { name: 'Sign as the agent' }).waitFor({ state: 'detached' })
     await screenshot(mailbox.page, `mailbox-off-${width}`)
     assert.deepEqual(mailbox.errors, [])
     assert.deepEqual(mailbox.unexpected, [])

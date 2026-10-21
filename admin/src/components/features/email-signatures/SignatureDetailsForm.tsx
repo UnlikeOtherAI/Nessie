@@ -65,7 +65,7 @@ export const SignatureDetailsForm = ({
                 <div className="grid min-w-0 gap-1" key={field.id}>
                   <FieldLabel htmlFor={`signature-value-${field.id}`}>{field.label}</FieldLabel>
                   <input
-                    className="admin-input"
+                    className="admin-input w-full"
                     id={`signature-value-${field.id}`}
                     onChange={(event) =>
                       setDraft({ ...current, [field.key]: event.target.value })}
