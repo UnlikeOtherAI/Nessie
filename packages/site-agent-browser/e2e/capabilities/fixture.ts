@@ -60,6 +60,7 @@ let cleanupEditor = () => undefined
 let recordController = new AbortController()
 let nativeCalls = 0
 let formStateEvents = 0
+let focusReplacementClicks = 0
 const registerRecord = async (version: number) => {
   recordController.abort(); recordController = new AbortController()
   await context.registerTool({ name: 'record_patch', description: 'Update a currently visible record.',
@@ -98,6 +99,9 @@ const render = (screen: 'list' | 'detail' | 'edit') => {
       + '<button style="opacity:0">TRANSPARENT_CONTROL_SENTINEL</button>'
       + '<div style="opacity:0"><button>TRANSPARENT_ANCESTOR_SENTINEL</button><p>TRANSPARENT_TEXT_SENTINEL</p></div>'
     main.querySelector('tr')!.addEventListener('click', () => render('detail'))
+    main.querySelector<HTMLButtonElement>('#unmarked-record-action')!.addEventListener('click', () => {
+      focusReplacementClicks++
+    })
     main.querySelector<HTMLButtonElement>('#hit-test-action')!.addEventListener('click', (event) => {
       const click = event as MouseEvent
       main.setAttribute('data-hit-test-click', `${click.clientX},${click.clientY}`)
@@ -264,6 +268,13 @@ fixtureWindow.capabilitiesFixture = {
   },
   clearHitTargetCover: () => document.getElementById('site-agent-hit-cover')?.remove(),
   getHitTargetClickPoint: () => main.getAttribute('data-hit-test-click'),
+  replaceUnmarkedLabelOnFocus: () => {
+    const button = main.querySelector<HTMLButtonElement>('#unmarked-record-action')!
+    button.addEventListener('focus', () => {
+      main.querySelector('#unmarked-record-label')!.textContent = 'Unmarked record two'
+    }, { once: true })
+  },
+  getFocusReplacementClicks: () => focusReplacementClicks,
   openForegroundRoot: (role: 'dialog' | 'native-dialog' | 'menu' | 'listbox', zIndex = 10_000) => {
     document.getElementById('foreground-root')?.remove()
     const root = document.createElement(role === 'native-dialog' ? 'dialog' : 'div')

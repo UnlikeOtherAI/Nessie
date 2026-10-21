@@ -171,17 +171,23 @@ export const createPageTools = (options: PageToolOptions) => {
     observer.invalidate(); options.onCapabilitiesChanged?.()
   }, options.roots)
   let observedRoot = options.roots()[0]
-  const mutations = new MutationObserver((records) => {
+  let businessRootRevision = 0
+  const processMutations = (records: MutationRecord[]) => {
     const businessMutations = records.filter((record) => !assistantMutation(record))
     if (!businessMutations.length) return
     const root = options.roots()[0]
     if (root !== observedRoot) {
       observedRoot = root
+      businessRootRevision++
       observer.invalidate()
-    } else if (businessMutations.some((record) => mutationTouchesRoot(record, root))) observer.invalidate()
-    else observer.invalidateSnapshot()
+    } else if (businessMutations.some((record) => mutationTouchesRoot(record, root))) {
+      businessRootRevision++
+      observer.invalidate()
+    } else observer.invalidateSnapshot()
     index.invalidate()
-  })
+  }
+  const mutations = new MutationObserver(processMutations)
+  const flushPendingMutations = () => processMutations(mutations.takeRecords())
   mutations.observe(options.document.documentElement, {
     childList: true, subtree: true, characterData: true, attributes: true,
   })
@@ -377,8 +383,14 @@ export const createPageTools = (options: PageToolOptions) => {
     }
     // The low-level driver accepts only this just-inspected reference. It checks visibility and occlusion again.
     if (!validRef(args.ref)) return failed('invalid_arguments')
+    const dispatchRoot = options.roots()[0]
+    const dispatchRevision = businessRootRevision
     return executeSiteCommand(observer, options.document, { kind: 'click', ...readSiteAgentClick(args)! },
-      signal, () => epoch === options.epoch())
+      signal, () => {
+        flushPendingMutations()
+        return epoch === options.epoch() && options.roots()[0] === dispatchRoot
+          && businessRootRevision === dispatchRevision
+      })
   }
 
   return { descriptors: PAGE_TOOL_DESCRIPTORS, inspect, execute,

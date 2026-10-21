@@ -123,6 +123,9 @@ checks same-root clock updates, unmarked nested-record labels, table-row labels,
 row reparenting, ancestor privacy, disabled, root, page-context,
 human-interaction and new-inspection retirement. Same-root benign UI updates
 also retire refs; security takes precedence over keeping a lease across them.
+The click driver drains pending mutation records after focusing and before
+dispatch, so a synchronous focus handler that reuses an action for another
+record is refused even before the browser delivers its mutation callback.
 Click dispatch checks a bounded grid inside the clipped target rectangle and
 uses only a point that Chrome hit-tests to the target or a non-actionable
 descendant. The selected point is also attached to the dispatched mouse event,
