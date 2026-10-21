@@ -1,5 +1,4 @@
 import type {
-  HTMLAttributes,
   DragEventHandler,
   FocusEventHandler,
   HTMLAttributes,
