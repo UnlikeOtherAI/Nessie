@@ -3,7 +3,7 @@ import { isSiteAgentVisible, SiteObserver } from './observer.js'
 import { SITE_AGENT_FILL_TYPES } from './control-support.js'
 import { siteAgentEditableControl } from './editable-control.js'
 import { executeSiteAgentCallback } from './capability-execution.js'
-import { siteAgentControlGestures, siteAgentControlModifiers, siteAgentContextPoint } from './control-gestures.js'
+import { siteAgentControlGestures, siteAgentControlModifiers, siteAgentTargetPoint } from './control-gestures.js'
 import { dispatchSiteAgentEvent } from './control-events.js'
 
 export const prepareSiteAgentTarget = (element: Element, document: Document): string | null => {
@@ -14,14 +14,7 @@ export const prepareSiteAgentTarget = (element: Element, document: Document): st
   if (!element.isConnected || !isSiteAgentVisible(element)) return 'stale_target'
   const rect = element.getBoundingClientRect()
   if (rect.width <= 0 || rect.height <= 0) return 'not_visible'
-  const x = rect.left + rect.width / 2
-  const y = rect.top + rect.height / 2
-  if (x < 0 || y < 0 || x >= document.documentElement.clientWidth || y >= document.documentElement.clientHeight) {
-    return 'not_visible'
-  }
-  const top = document.elementFromPoint(x, y)
-  if (!top || (top !== element && !element.contains(top))) return 'covered'
-  return null
+  return siteAgentTargetPoint(element as HTMLElement, document) ? null : 'covered'
 }
 
 const setNativeValue = (element: HTMLInputElement | HTMLTextAreaElement, value: string): void => {
@@ -31,7 +24,6 @@ const setNativeValue = (element: HTMLInputElement | HTMLTextAreaElement, value: 
   if (!descriptor?.set) throw new Error('value_setter_unavailable')
   descriptor.set.call(element, value)
   dispatchSiteAgentEvent(element, new Event('input', { bubbles: true }))
-  dispatchSiteAgentEvent(element, new Event('change', { bubbles: true }))
 }
 
 /** Only observed refs and closed operations are accepted. Dispatch is never business success. */
@@ -60,55 +52,42 @@ export const executeSiteCommand = async (
     if (!siteAgentControlGestures(element).includes(gesture)
       || Object.entries(command.modifiers ?? {}).some(([key, value]) => value && !supported.includes(
         key as typeof supported[number]))) return { status: 'unsupported', error: 'unsupported_gesture' }
+    const point = siteAgentTargetPoint(element, document)
+    if (!point) return { status: 'failed', error: 'covered' }
     observer.invalidate()
     try {
-      if (gesture === 'primary' && !Object.values(command.modifiers ?? {}).some(Boolean)) {
-        if (element instanceof HTMLInputElement || element instanceof HTMLTextAreaElement) {
-          element.focus({ preventScroll: true })
-          if (signal?.aborted || !current() || prepareSiteAgentTarget(element, document)) {
-            return { status: 'failed', error: 'stale_target' }
-          }
-        }
-        element.click()
+      const dispatch = (type: string, detail: number) => element.dispatchEvent(new MouseEvent(type, {
+        bubbles: true, cancelable: true, composed: true, view: document.defaultView,
+        clientX: point.x, clientY: point.y, button: gesture === 'context' ? 2 : 0, detail,
+        shiftKey: command.modifiers?.shift === true, ctrlKey: command.modifiers?.control === true,
+        metaKey: command.modifiers?.meta === true,
+      }))
+      const pointAvailable = () => {
+        const available = siteAgentTargetPoint(element, document)
+        return Boolean(available && available.x === point.x && available.y === point.y)
       }
+      element.focus({ preventScroll: true })
+      if (signal?.aborted || !current() || prepareSiteAgentTarget(element, document) || !pointAvailable()) {
+        return { status: 'failed', error: 'stale_target' }
+      }
+      if (gesture === 'context') dispatch('contextmenu', 0)
       else {
-        const rect = element.getBoundingClientRect()
-        const point = element.hasAttribute('data-nessie-site-agent-context-only')
-          ? siteAgentContextPoint(element, document) : { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 }
-        if (!point) return { status: 'failed', error: 'covered' }
-        const dispatch = (type: string, detail: number) => element.dispatchEvent(new MouseEvent(type, {
-          bubbles: true, cancelable: true, composed: true, view: document.defaultView,
-          clientX: point.x, clientY: point.y, button: gesture === 'context' ? 2 : 0, detail,
-          shiftKey: command.modifiers?.shift === true, ctrlKey: command.modifiers?.control === true,
-          metaKey: command.modifiers?.meta === true,
-        }))
-        const pointAvailable = () => {
-          const top = document.elementFromPoint(point.x, point.y)
-          return Boolean(top && (top === element || element.contains(top)))
-        }
-        element.focus({ preventScroll: true })
-        if (signal?.aborted || !current() || prepareSiteAgentTarget(element, document) || !pointAvailable()) {
-          return { status: 'failed', error: 'stale_target' }
-        }
-        if (gesture === 'context') dispatch('contextmenu', 0)
-        else {
-          dispatch('click', 1)
-          if (gesture === 'double') {
-            await Promise.resolve()
-            if (signal?.aborted || !current() || !observer.contains(element)
-              || prepareSiteAgentTarget(element, document)
-              || !pointAvailable()
-              || !siteAgentControlGestures(element).includes('double')) {
-              return { status: 'outcome_unknown', error: 'target_changed_during_gesture' }
-            }
-            dispatch('click', 2)
-            await Promise.resolve()
-            if (signal?.aborted || !current() || !observer.contains(element)
-              || prepareSiteAgentTarget(element, document) || !pointAvailable()) {
-              return { status: 'outcome_unknown', error: 'target_changed_during_gesture' }
-            }
-            dispatch('dblclick', 2)
+        dispatch('click', 1)
+        if (gesture === 'double') {
+          await Promise.resolve()
+          if (signal?.aborted || !current() || !observer.contains(element)
+            || prepareSiteAgentTarget(element, document)
+            || !pointAvailable()
+            || !siteAgentControlGestures(element).includes('double')) {
+            return { status: 'outcome_unknown', error: 'target_changed_during_gesture' }
           }
+          dispatch('click', 2)
+          await Promise.resolve()
+          if (signal?.aborted || !current() || !observer.contains(element)
+            || prepareSiteAgentTarget(element, document) || !pointAvailable()) {
+            return { status: 'outcome_unknown', error: 'target_changed_during_gesture' }
+          }
+          dispatch('dblclick', 2)
         }
       }
       return { status: 'dispatched' }
@@ -130,10 +109,17 @@ export const executeSiteCommand = async (
       if (failure) { fields.push({ ref: field.ref, status: 'failed', error: failure }); break }
       try {
         const bounded = AbortSignal.any([signal ?? new AbortController().signal, AbortSignal.timeout(15_000)])
-        const changed = await executeSiteAgentCallback(bounded, () => semantic.fill(field.value, { signal: bounded }))
+        const changed = await executeSiteAgentCallback(bounded, () => {
+          if (!current()) throw new Error('stale_target')
+          return semantic.fill(field.value, { signal: bounded })
+        })
         fields.push(changed ? { ref: field.ref, status: 'dispatched' }
           : { ref: field.ref, status: 'failed', error: 'editor_refused' })
-      } catch { fields.push({ ref: field.ref, status: 'outcome_unknown', error: 'dispatch_threw' }) }
+      } catch (error) {
+        fields.push(error instanceof Error && error.message === 'stale_target'
+          ? { ref: field.ref, status: 'failed', error: 'stale_target' }
+          : { ref: field.ref, status: 'outcome_unknown', error: 'dispatch_threw' })
+      }
       if (fields.at(-1)?.status !== 'dispatched') break
       continue
     }
@@ -151,13 +137,20 @@ export const executeSiteCommand = async (
       break
     }
     try {
+      const observedValue = element.value
       element.focus({ preventScroll: true })
+      if (!current() || document.activeElement !== element || element.value !== observedValue) {
+        fields.push({ ref: field.ref, status: 'failed', error: 'stale_target' }); break
+      }
+      if (element.readOnly || (element instanceof HTMLInputElement && !SITE_AGENT_FILL_TYPES.has(element.type))) {
+        fields.push({ ref: field.ref, status: 'failed', error: 'unsupported_field' }); break
+      }
       const focusedFailure = prepareSiteAgentTarget(element, document)
       if (focusedFailure) { fields.push({ ref: field.ref, status: 'failed', error: focusedFailure }); break }
+      if (!current() || document.activeElement !== element || element.value !== observedValue) {
+        fields.push({ ref: field.ref, status: 'failed', error: 'stale_target' }); break
+      }
       setNativeValue(element, field.value)
-      // Controlled fields commit through their latest rendered onBlur closure (including Finder rename).
-      await Promise.resolve()
-      element.blur()
       await Promise.resolve()
       fields.push(element.value === field.value
         ? { ref: field.ref, status: 'dispatched' }

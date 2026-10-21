@@ -1,4 +1,4 @@
-import { siteAgentInputOperations } from './control-support.js'
+import { SITE_AGENT_FILL_TYPES, siteAgentInputOperations } from './control-support.js'
 import { siteAgentEditableControl } from './editable-control.js'
 import { siteAgentControlGestures, siteAgentControlModifiers } from './control-gestures.js'
 import type { SiteAgentGesture, SiteAgentModifier } from './control-gestures.js'
@@ -9,7 +9,7 @@ export type ObservedControl = {
   name: string
   disabled: boolean
   type?: string
-  operations?: ('click' | 'fill' | 'select')[]
+  operations?: ('click' | 'fill' | 'select' | 'blur')[]
   gestures?: SiteAgentGesture[]
   modifiers?: SiteAgentModifier[]
   state?: { checked?: boolean | 'mixed'; indeterminate?: boolean; selected?: boolean;
@@ -114,6 +114,27 @@ export const isSiteAgentVisible = (element: Element): boolean => {
   return true
 }
 
+const isSiteAgentDisabled = (element: Element): boolean => element.matches(':disabled')
+  || element.closest('[aria-disabled="true"]') !== null
+
+/** Blur is advertised only for a visible, supported field that already owns focus. */
+export const siteAgentCanBlur = (element: Element, document: Document): boolean => {
+  if (!(element instanceof HTMLElement) || isSiteAgentPrivate(element) || !isSiteAgentVisible(element)
+    || isSiteAgentDisabled(element)) return false
+  const editable = siteAgentEditableControl(element)
+  const supportedInput = element instanceof HTMLInputElement && SITE_AGENT_FILL_TYPES.has(element.type)
+    && !element.readOnly
+  const supportedNative = supportedInput || element instanceof HTMLTextAreaElement && !element.readOnly
+    || element instanceof HTMLSelectElement
+  const active = document.activeElement
+  const privateActiveControl = active instanceof HTMLInputElement || active instanceof HTMLTextAreaElement
+    || active instanceof HTMLSelectElement ? isSiteAgentPrivate(active) : false
+  const privateActiveContent = active instanceof Element
+    && (active.matches(SKIP_SELECTOR) || active.closest(SKIP_SELECTOR) !== null)
+  const ownsFocus = active === element || Boolean(editable && active instanceof Element && element.contains(active))
+  return ownsFocus && !privateActiveControl && !privateActiveContent && (supportedNative || Boolean(editable))
+}
+
 /** Scrolling exposes new controls before offscreen controls exhaust the observation budget. */
 const inViewport = (element: Element): boolean => {
   const rect = element.getBoundingClientRect()
@@ -136,6 +157,38 @@ const inViewport = (element: Element): boolean => {
 export type SiteObserverOptions = {
   roots?: () => readonly Element[]
   includeText?: boolean
+  contextRevision?: () => string
+}
+
+type ControlLease = {
+  element: Element
+  markup: string
+  formState: string
+  blurFocus: Element | null
+  root: Element
+  contextRevision: string
+  interactionRevision: number
+  leaseGeneration: number
+}
+
+/** Live form properties are not reflected in outerHTML. Keep this signature private to a lease. */
+const formStateOf = (element: Element): string => {
+  if (element instanceof HTMLInputElement) {
+    if (element.type === 'file' || element.type === 'password' || element.type === 'hidden') return ''
+    const state: { checked?: boolean; indeterminate?: boolean; value?: string } = {}
+    if (element.type === 'checkbox' || element.type === 'radio') state.checked = element.checked
+    if (element.type === 'checkbox') state.indeterminate = element.indeterminate
+    if (!['checkbox', 'radio', 'button', 'submit', 'reset', 'image'].includes(element.type)) {
+      state.value = element.value
+    }
+    return JSON.stringify(state)
+  }
+  if (element instanceof HTMLTextAreaElement) return JSON.stringify({ value: element.value })
+  if (element instanceof HTMLSelectElement) return JSON.stringify({
+    selectedIndex: element.selectedIndex,
+    selected: [...element.options].map((option) => option.selected),
+  })
+  return ''
 }
 
 const isCandidate = (element: Element): boolean => CONTROL_TAGS.has(element.tagName)
@@ -144,12 +197,16 @@ const isCandidate = (element: Element): boolean => CONTROL_TAGS.has(element.tagN
   || CONTROL_ROLES.has(element.getAttribute('role') ?? '')
   || (element instanceof HTMLElement && element.hasAttribute('tabindex') && element.tabIndex >= 0)
 
-const operationsOf = (element: Element): ObservedControl['operations'] => {
-  if (siteAgentEditableControl(element)) return ['click', 'fill']
-  if (element instanceof HTMLSelectElement) return ['click', 'select']
-  if (element instanceof HTMLInputElement) return siteAgentInputOperations(element.type)
-  if (element instanceof HTMLTextAreaElement) return ['click', 'fill']
-  return ['click']
+const operationsOf = (element: Element, document: Document): NonNullable<ObservedControl['operations']> => {
+  let operations: NonNullable<ObservedControl['operations']>
+  if (siteAgentEditableControl(element)) operations = ['click', 'fill']
+  else if (element instanceof HTMLSelectElement) operations = ['click', 'select']
+  else if (element instanceof HTMLInputElement) {
+    operations = siteAgentInputOperations(element.type).filter((operation) => operation !== 'fill' || !element.readOnly)
+  } else if (element instanceof HTMLTextAreaElement) operations = element.readOnly ? ['click'] : ['click', 'fill']
+  else operations = ['click']
+  if (siteAgentCanBlur(element, document)) operations.push('blur')
+  return operations
 }
 
 const stateOf = (element: Element): ObservedControl['state'] => {
@@ -167,11 +224,12 @@ const stateOf = (element: Element): ObservedControl['state'] => {
   return Object.keys(state).length ? state : undefined
 }
 
-/** One document's bounded, live references. They never survive a new snapshot or mutation. */
+/** One document's bounded refs, retired by the caller when their observed root changes. */
 export class SiteObserver {
-  private refs = new Map<string, Element>()
+  private refs = new Map<string, ControlLease>()
   private nextRef = 0
   private revision = 0
+  private leaseGeneration = 0
   private interactionRevision = 0
 
   // A customer has to opt into sharing semantic labels. The default never
@@ -182,14 +240,28 @@ export class SiteObserver {
   invalidate(): void {
     this.refs.clear()
     this.revision += 1
+    this.leaseGeneration += 1
   }
+
+  /** Abort a partial scan; the caller decides whether the mutation also retires target leases. */
+  invalidateSnapshot(): void { this.revision += 1 }
 
   interacted(): void { this.interactionRevision++; this.invalidate() }
 
   resolve(ref: string): Element | null {
-    const element = this.refs.get(ref)
-    return element?.isConnected && isSiteAgentVisible(element)
-      && this.roots().some((root) => root.contains(element)) ? element : null
+    const lease = this.refs.get(ref)
+    return lease && this.isCurrentLease(lease) ? lease.element : null
+  }
+
+  private isCurrentLease(lease: ControlLease): boolean {
+    const { element } = lease
+    return lease.leaseGeneration === this.leaseGeneration
+      && lease.interactionRevision === this.interactionRevision
+      && lease.contextRevision === (this.options.contextRevision?.() ?? '')
+      && element.isConnected && element.outerHTML === lease.markup && formStateOf(element) === lease.formState
+      && !isSiteAgentDisabled(element)
+      && !isSiteAgentPrivate(element) && isSiteAgentVisible(element)
+      && lease.root.isConnected && this.roots().includes(lease.root) && lease.root.contains(element)
   }
 
   contains(element: Element): boolean {
@@ -198,25 +270,40 @@ export class SiteObserver {
 
   /** A drawer may close before dispatch. Only the same unchanged observed control can be revalidated. */
   retain(ref: string): (() => boolean) | null {
-    const element = this.resolve(ref)
-    if (!element) return null
-    const markup = element.outerHTML
-    const interaction = this.interactionRevision
+    const lease = this.refs.get(ref)
+    if (!lease || !this.isCurrentLease(lease)) return null
     return () => {
-      if (interaction !== this.interactionRevision || !element.isConnected
-        || element.outerHTML !== markup || !isSiteAgentVisible(element)
-        || !this.roots().some((root) => root.contains(element))) return false
-      this.refs.set(ref, element)
+      if (!this.isCurrentLease(lease)) return false
+      this.refs.set(ref, lease)
       return true
     }
+  }
+
+  /** Blur authority belongs to this exact observation and focused element, not its mutable public operations list. */
+  canBlur(ref: string): boolean {
+    const lease = this.refs.get(ref)
+    return Boolean(lease?.blurFocus && this.document.activeElement === lease.blurFocus
+      && this.isCurrentLease(lease) && siteAgentCanBlur(lease.element, this.document))
   }
 
   private roots(): readonly Element[] { return this.options.roots?.() ?? [this.document.documentElement] }
 
   async inspect(limit = 100, signal?: AbortSignal,
     selection?: { element: HTMLSelectElement; offset: number }): Promise<SiteSnapshot> {
+    return (await this.inspectWithRevision(limit, signal, selection)).snapshot
+  }
+
+  /** The revision stays private to the host so async indexing can reject an obsolete scan. */
+  async inspectWithRevision(limit = 100, signal?: AbortSignal,
+    selection?: { element: HTMLSelectElement; offset: number }): Promise<{ snapshot: SiteSnapshot; revision: number }> {
     this.invalidate()
     const revision = this.revision
+    const leaseGeneration = this.leaseGeneration
+    const contextRevision = this.options.contextRevision?.() ?? ''
+    const staleScan = (): never => {
+      if (this.leaseGeneration === leaseGeneration) this.invalidate()
+      throw new Error('page_changed')
+    }
     const controls: ObservedControl[] = []
     const candidates: { element: Element; onscreen: boolean }[] = []
     const gaps: string[] = []
@@ -226,7 +313,11 @@ export class SiteObserver {
     let node: Node | null = walker.currentNode
     let sliceStarted = performance.now()
     while (node && visited < MAX_VISITED) {
-      if (signal?.aborted) throw new Error('cancelled')
+      if (revision !== this.revision || leaseGeneration !== this.leaseGeneration) staleScan()
+      if (signal?.aborted) {
+        if (this.leaseGeneration === leaseGeneration) this.invalidate()
+        throw new Error('cancelled')
+      }
       visited += 1
       const element = node as Element
       if (roots.some((root) => root.contains(element))) {
@@ -249,20 +340,30 @@ export class SiteObserver {
       - Number(left.element === selection?.element)
       || Number(right.onscreen) - Number(left.onscreen))
     for (const { element } of candidates.slice(0, limit)) {
-        if (signal?.aborted) throw new Error('cancelled')
+        if (revision !== this.revision || leaseGeneration !== this.leaseGeneration) staleScan()
+        if (signal?.aborted) {
+          if (this.leaseGeneration === leaseGeneration) this.invalidate()
+          throw new Error('cancelled')
+        }
+        const root = roots.find((candidate) => candidate.contains(element))
+        if (!root) continue
         const ref = `r${this.revision}-${++this.nextRef}`
-        this.refs.set(ref, element)
+        const operations = operationsOf(element, this.document)
+        const blurFocus = operations.includes('blur') ? this.document.activeElement : null
+        this.refs.set(ref, { element, markup: element.outerHTML, formState: formStateOf(element),
+          blurFocus, root, contextRevision,
+          interactionRevision: this.interactionRevision, leaseGeneration })
         const name = this.redact(siteAgentControlName(element).replace(/\s+/g, ' ').trim()).slice(0, 160)
         const options = element instanceof HTMLSelectElement
           ? [...element.options].filter((option) => !isSiteAgentPrivate(option)) : []
         const offset = element === selection?.element ? selection.offset : 0
         if (element instanceof HTMLInputElement && element.type === 'file') gaps.push('file_input')
-        controls.push({ ref, role: roleOf(element), name, operations: operationsOf(element),
+        controls.push({ ref, role: roleOf(element), name, operations,
           gestures: siteAgentControlGestures(element), modifiers: siteAgentControlModifiers(element),
           ...(stateOf(element) ? { state: stateOf(element) } : {}),
           ...(element instanceof HTMLInputElement ? { type: element.type }
             : siteAgentEditableControl(element) ? { type: siteAgentEditableControl(element)!.format } : {}),
-          disabled: element.matches(':disabled') || element.getAttribute('aria-disabled') === 'true',
+          disabled: isSiteAgentDisabled(element),
           ...(this.options.includeText && element instanceof HTMLSelectElement
             ? { options: options.slice(offset, offset + 20)
               .map((option) => ({
@@ -280,8 +381,10 @@ export class SiteObserver {
     }
     // A pathname can contain a person's name, record key or a secret token.
     const origin = this.document.location.origin
-    if (revision !== this.revision) throw new Error('page_changed')
-    return {
+    if (revision !== this.revision || contextRevision !== (this.options.contextRevision?.() ?? '')) {
+      staleScan()
+    }
+    const snapshot: SiteSnapshot = {
       url: origin,
       controls,
       visited,
@@ -291,7 +394,10 @@ export class SiteObserver {
       webmcp: 'modelContext' in this.document
         ? 'present_unverified' : 'absent',
     }
+    return { snapshot, revision }
   }
+
+  isCurrentRevision(revision: number): boolean { return this.revision === revision }
 
   private readText(roots: readonly Element[]): string {
     const parts: string[] = []

@@ -144,6 +144,7 @@ const get = async (path: string): Promise<unknown> => {
       }
       return [listedAgent]
     }
+    case '/api/site-agents': return []
     case '/api/personal-assistant': return null
     default:
       if (url.pathname.includes('/deep-crm/')) return { teams: [] }

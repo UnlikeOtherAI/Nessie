@@ -37,7 +37,7 @@ const Fixture = () => {
       <input aria-label="Markdown state" data-nessie-private readOnly value={markdown} />
     </section>
     <section><h2>Document body</h2><RichTextEditor onChange={setDocumentBody} value={documentBody} />
-      <input aria-label="Document state" data-nessie-private readOnly value={documentBody} />
+      <textarea aria-label="Document state" data-nessie-private readOnly value={documentBody} />
     </section>
     <section><h2>Message draft</h2><MarkdownEditInput onCancel={() => undefined}
       onChange={setMessage} onSubmit={() => undefined} value={message} />

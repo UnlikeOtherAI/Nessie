@@ -32,6 +32,8 @@ type PageEditorProps = {
    * page, and a scope whose writer takes whole submissions, keep the submit.
    */
   autosave?: boolean
+  screen?: boolean
+  hideNavigation?: boolean
   /** The owning document scope may require literal Markdown and have no labels. */
   bodyFormat?: 'markdown'
   createAction?: 'publish' | 'save'
@@ -62,9 +64,10 @@ export const PageEditor = (props: PageEditorProps) => {
   const newDraftIdentity = spaceId ? JSON.stringify(['new', spaceId, parentPageId ?? null]) : undefined
   const storageKey = draftKey('kb-page', draftIdentity ?? page?.id ?? newDraftIdentity)
   if (props.autosave && mode === 'edit' && page && page.kind !== 'spreadsheet') {
-    return <PageAutosaveEditor bodyFormat={props.bodyFormat} editorTitle={props.editorTitle} key={page.id}
+    return <PageAutosaveEditor bodyFormat={props.bodyFormat} editorTitle={props.editorTitle}
+      hideNavigation={props.hideNavigation} key={page.id}
       labelsEditable={props.labelsEditable ?? true} onBack={props.onBack} onDone={props.onCancel}
-      page={page} pages={props.pages} spaceName={props.spaceName} />
+      page={page} pages={props.pages} screen={props.screen} spaceName={props.spaceName} />
   }
   return <PageEditorSession {...props} key={`${mode}:${storageKey ?? 'none'}`} storageKey={storageKey} />
 }
@@ -79,6 +82,7 @@ const PageEditorSession = ({
   locationEditable = false,
   editorTitle,
   mode,
+  hideNavigation = false,
   onBack,
   onCancel,
   onSubmit,
@@ -87,6 +91,7 @@ const PageEditorSession = ({
   parentPageId,
   pending,
   spaceName,
+  screen = false,
   spaceId,
   storageKey,
 }: PageEditorProps & { storageKey: string | null }) => {
@@ -234,7 +239,7 @@ const PageEditorSession = ({
   // workbook behind it untouched and disagreeing with it.
   if (page?.kind === 'spreadsheet') {
     return (
-      <KnowledgePane onBack={onBack} title={page.title}>
+      <KnowledgePane hideNavigation={hideNavigation} onBack={onBack} screen={screen} title={page.title}>
         <div className="p-6">
           <FormError>{t('spreadsheetEditorNotice')}</FormError>
         </div>
@@ -246,7 +251,9 @@ const PageEditorSession = ({
     <form className="h-full" id={formId} onSubmit={submit}>
       <KnowledgePane
         bottomActions={actions}
+        hideNavigation={hideNavigation}
         onBack={onBack}
+        screen={screen}
         title={editorTitle ?? (mode === 'create' ? t('newDocument') : t('editDocument'))}
         titleAside={mode === 'edit' ? (
           <nav aria-label={t('documentLocation')} className="truncate text-sm text-[color:var(--tx3)]" title={location}>

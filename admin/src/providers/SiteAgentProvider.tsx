@@ -5,13 +5,14 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, typ
 import { useLocation } from 'react-router-dom'
 import { useSiteAgentChatApi, useSiteAgentPilot } from '../facades/site-agents/chat'
 import { siteAgentPageEvidence, siteAgentPageRoots, siteAgentRoundObservation } from '../lib/site-agent-page'
-import { appendSiteAgentProgress, appendSiteAgentReply, retireSiteAgentConversation } from '../lib/site-agent-turn'
+import { appendSiteAgentProgress, appendSiteAgentReply, retireSiteAgentConversation,
+  splitSiteAgentScreenshotResult } from '../lib/site-agent-turn'
 import { useViewport } from '../hooks/useViewport'
 import { siteAgentPageAddress, siteAgentRouteTemplate } from '../navigation/site-agent-route'
 import { usePhoneNavigation } from '../navigation/PhoneNavigationContext'
 import { useTabParam } from '../navigation/useTabParam'
 import { SiteAgentContext, SiteAgentDrawerContext,
-  type SiteAgentChatMessage, type SiteAgentMode, type SiteAgentRail } from './site-agent-context'
+  type SiteAgentChatMessage, type SiteAgentMode, type SiteAgentRail, type SiteAgentScreenshotPreview } from './site-agent-context'
 import type { SiteAgentPageTransport } from './site-agent-page-transport'
 import { prepareSiteAgentPageAction } from './site-agent-presentation'
 
@@ -37,6 +38,7 @@ export const SiteAgentProvider = ({ children, transport, endpoint, admission, si
   const supported = Boolean(transport) || siteAgentRouteTemplate(location.pathname) !== null
   const [fallbackOpen, setFallbackOpen] = useState(false)
   const [messages, setMessages] = useState<SiteAgentChatMessage[]>([])
+  const [screenshot, setScreenshot] = useState<SiteAgentScreenshotPreview | null>(null)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState(false)
   const [saving, setSaving] = useState(false)
@@ -74,7 +76,12 @@ export const SiteAgentProvider = ({ children, transport, endpoint, admission, si
   // dispatch. The iframe uses this same isolation through its document boundary.
   const drawer = useMemo(() => ({ enabled, mode, setMode, show, fallbackOpen, closeFallback, registerRail }),
     [closeFallback, enabled, fallbackOpen, mode, registerRail, setMode, show])
-  const stop = useCallback(() => { active.current?.abort(); active.current = null; setBusy(false) }, [])
+  const stop = useCallback(() => {
+    active.current?.abort()
+    active.current = null
+    setBusy(false)
+    setScreenshot(null)
+  }, [])
   const retire = useCallback(() => {
     const remote = latest.current.transport?.getPage()
     epoch.current = remote?.epoch ?? crypto.randomUUID()
@@ -83,6 +90,7 @@ export const SiteAgentProvider = ({ children, transport, endpoint, admission, si
     setObservation(null)
     setProcedureCandidate(null)
     setSaved(null)
+    setScreenshot(null)
     inference.current = []
     const template = remote?.routeTemplate ?? siteAgentRouteTemplate(latest.current.location.pathname)
     if (latest.current.enabled && template) {
@@ -154,6 +162,7 @@ export const SiteAgentProvider = ({ children, transport, endpoint, admission, si
     active.current = controller
     setBusy(true)
     setError(false)
+    setScreenshot(null)
     setSaved(null)
     const goal = { role: 'user' as const, content: message.trim().slice(0, 4000) }
     const conversation = [...inference.current, goal].slice(-20)
@@ -212,14 +221,21 @@ export const SiteAgentProvider = ({ children, transport, endpoint, admission, si
         executing.current = true
         try {
           const outcome = await registry.execute(answer.action.name, answer.action.arguments, controller.signal)
+          if (controller.signal.aborted || active.current !== controller || !mounted.current) return
           await pause()
+          if (controller.signal.aborted || active.current !== controller || !mounted.current) return
           const nextTemplate = latest.current.transport?.getPage().routeTemplate
             ?? siteAgentRouteTemplate(latest.current.location.pathname)
           if (nextTemplate) progress = appendSiteAgentProgress(progress, {
             fromRouteTemplate: template, toRouteTemplate: nextTemplate, action: answer.action.name,
             status: outcome.status,
           })
-          result = pageEpoch === epoch.current ? { name: answer.action.name, ...outcome } : undefined
+          const toolResult = pageEpoch === epoch.current ? { name: answer.action.name, ...outcome } : undefined
+          if (toolResult?.name === 'page_screenshot') {
+            const split = splitSiteAgentScreenshotResult(toolResult)
+            result = split.result
+            if (pageEpoch === epoch.current && split.preview) setScreenshot(split.preview)
+          } else result = toolResult
         } finally { executing.current = false }
       }
       if (!controller.signal.aborted) setError(true)
@@ -244,7 +260,7 @@ export const SiteAgentProvider = ({ children, transport, endpoint, admission, si
   const value = { enabled, canTeach: (admission ?? pilot.data)?.canTeach === true,
     procedureCandidate, mode, setMode, show,
     fallbackOpen, closeFallback, registerRail, messages, busy, error, send, stop,
-    saveProcedure, saving, saved }
+    screenshot, saveProcedure, saving, saved }
   return <SiteAgentContext.Provider value={value}>
     <SiteAgentDrawerContext.Provider value={transport ? null : drawer}>{children}</SiteAgentDrawerContext.Provider>
   </SiteAgentContext.Provider>

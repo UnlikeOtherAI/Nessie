@@ -7,6 +7,12 @@ export type SiteAgentClick = {
   gesture?: SiteAgentGesture
   modifiers?: Partial<Record<SiteAgentModifier, boolean>>
 }
+const NESTED_CONTROL = 'button, a, input, select, textarea, summary, label, [contenteditable], '
+  + '[tabindex]:not([tabindex="-1"]), [role="button"], [role="link"], [role="tab"], '
+  + '[role="menuitem"], [role="menuitemcheckbox"], [role="menuitemradio"], [role="checkbox"], '
+  + '[role="radio"], [role="option"], [role="combobox"], [role="textbox"], [role="searchbox"], '
+  + '[role="slider"], [role="spinbutton"], [role="switch"], [role="treeitem"], '
+  + '[data-nessie-site-agent-gestures]'
 
 export const readSiteAgentClick = (args: Record<string, unknown>): ({ ref: string } & SiteAgentClick) | null => {
   if (Object.keys(args).some((key) => !['ref', 'gesture', 'modifiers'].includes(key))
@@ -30,17 +36,18 @@ export const siteAgentControlModifiers = (element: Element): SiteAgentModifier[]
   return SITE_AGENT_MODIFIERS.filter((modifier) => declared.includes(modifier))
 }
 
-/** Find a real point in a context-only background without targeting a descendant row's menu. */
-export const siteAgentContextPoint = (element: HTMLElement, document: Document): { x: number; y: number } | null => {
+/** Return a browser-hit-tested point on the target, avoiding nested controls with their own actions. */
+export const siteAgentTargetPoint = (element: HTMLElement, document: Document): { x: number; y: number } | null => {
   const rect = element.getBoundingClientRect()
   const left = Math.max(0, rect.left); const top = Math.max(0, rect.top)
   const right = Math.min(document.documentElement.clientWidth, rect.right)
   const bottom = Math.min(document.documentElement.clientHeight, rect.bottom)
+  if (right <= left || bottom <= top) return null
   for (const fy of [0.5, 0.1, 0.9]) for (const fx of [0.5, 0.1, 0.9]) {
     const x = left + (right - left) * fx; const y = top + (bottom - top) * fy
     const hit = document.elementFromPoint(x, y)
     if (!hit || (hit !== element && !element.contains(hit))) continue
-    const owner = hit.closest('button, a, input, select, textarea, [role="option"], [data-nessie-site-agent-gestures]')
+    const owner = hit.closest(NESTED_CONTROL)
     if (!owner || owner === element || !element.contains(owner)) return { x, y }
   }
   return null

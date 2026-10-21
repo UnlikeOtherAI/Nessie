@@ -49,10 +49,12 @@ admission checks. The ordinary admin unit suite holds
 the full navigation catalogs, isolated-window route list and lazy route bindings
 alongside the shared query-key invariants.
 
-The browser registry in `@nessie/site-agent-browser` owns eight operations:
-`page_inspect`, `page_click`, `page_fill`, `page_select`, `page_scroll`,
-`help_show`, `page_back` and `page_tool_execute`. The same descriptors serve the in-page pilot and
-the document-first WebMCP producer API. Native registration is optional;
+The browser registry in `@nessie/site-agent-browser` owns ten operations. Nine
+are also published through native WebMCP:
+`page_inspect`, `page_click`, `page_fill`, `page_blur`, `page_select`, `page_scroll`,
+`help_show`, `page_back` and `page_tool_execute`. The browser-local
+`page_screenshot` preview is the tenth operation; its pixels stay out of native
+tool results. Native registration is optional;
 unsupported browsers use the registry directly without a fake native API.
 Registration uses an AbortSignal and is removed on team retirement.
 The WebMCP API follows the [October 2026 draft](https://webmachinelearning.github.io/webmcp/).
@@ -68,8 +70,12 @@ window is available, `optionsPage.nextOffset` supplies its offset. Call
 continue. The response is a fresh complete page observation with a new select
 reference; use that new reference for further paging and `page_select`.
 Omitted choices are never inferred, and disabled options remain unavailable.
-Clicks use observed references and the existing control handlers. Text fields
-dispatch native input/change events. Navigation therefore uses each control's
+Clicks use observed references and the existing control handlers. `page_fill`
+sets one field, dispatches one native input event and leaves it focused; registered
+editors use their existing edit callback. Inspect again before another field or
+blur. `page_blur` is advertised only for a visible supported field/editor that
+currently owns focus, and never transfers focus. `page_select` dispatches its
+native input and change events and leaves the select focused. Navigation therefore uses each control's
 existing framework path rather than accepting arbitrary destinations.
 
 Nessie's `SiteAgentHostProvider` loads the same drop-in SDK as an independent

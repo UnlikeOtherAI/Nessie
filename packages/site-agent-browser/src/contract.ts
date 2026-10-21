@@ -4,7 +4,7 @@ import type { SiteAgentClick } from './control-gestures.js'
 export type SiteAgentCommand =
   | { kind: 'inspect'; limit?: number }
   | ({ kind: 'click'; ref: string } & SiteAgentClick)
-  | { kind: 'fill'; fields: { ref: string; value: string }[] }
+  | { kind: 'fill'; fields: [{ ref: string; value: string }] }
 
 export type SiteAgentResult = {
   status: 'observed' | 'dispatched' | 'failed' | 'outcome_unknown' | 'unsupported'
