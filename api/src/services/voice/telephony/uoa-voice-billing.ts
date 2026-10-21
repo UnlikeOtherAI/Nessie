@@ -2,7 +2,8 @@ import { z } from 'zod'
 import { BILLING_VOICE_PATHS, type BillingVoiceClaimRequestV1,
   type BillingVoiceQuoteRequestV1, type BillingVoiceReadRequestV1,
   type BillingVoiceReceiptRequestV1, type BillingVoiceReleaseRequestV1,
-  type BillingVoiceReserveRequestV1 } from '@unlikeotherai/billing-statement-protocol'
+  type BillingVoiceReserveRequestV1, type BillingVoiceStreamRequestV1 }
+  from '@unlikeotherai/billing-statement-protocol'
 import { safeFetch, type PinnedFetch, type ResolveHost } from '@nessie/runtime'
 import { invalidUoaBillingResponse, readUoaBillingJson, UoaBillingError,
   uoaBillingRefusal } from '../../uoa-billing-errors.js'
@@ -10,9 +11,14 @@ import { invalidUoaBillingResponse, readUoaBillingJson, UoaBillingError,
 const Id = z.string().min(1).max(160)
 const E164 = z.string().regex(/^\+[1-9][0-9]{6,14}$/)
 const Credits = z.string().regex(/^\d+(?:\.\d+)?$/)
+const StreamTariff = z.object({ currency: z.literal('USD'), price_per_minute: Credits,
+  customer_price_per_minute: Credits, rounding_seconds: z.literal(60),
+  max_streams: z.literal(1), disclosure_version: Id,
+  basis: z.literal('nessie_duration_rounded_minute') }).strict()
 const Quote = z.object({ id: Id, grant_id: Id, from: E164, to: E164,
   direction: z.enum(['inbound', 'outbound']), max_duration_seconds: z.number().int().min(1).max(14400),
-  reserved_credits: Credits, expires_at: z.string().datetime() }).strict()
+  reserved_credits: Credits, expires_at: z.string().datetime(),
+  stream_tariff: StreamTariff.nullable() }).strict()
 const Reservation = z.object({ reservation_id: Id, dispatch_id: Id,
   state: z.enum(['reserved', 'dispatching', 'uncertain', 'settled', 'released', 'reconciliation']),
   dispatch_token: Id.nullable(), reserved_credits: Credits, consumed_credits: Credits.nullable(),
@@ -107,6 +113,8 @@ export const uoaVoiceBilling = (deps: Deps = {}) => {
       if (!parsed.success || parsed.data.grant_id !== body.grant_id
         || parsed.data.from !== body.from || parsed.data.to !== body.to
         || parsed.data.max_duration_seconds !== body.max_duration_seconds
+        || (body.media_stream === true && !parsed.data.stream_tariff)
+        || (body.media_stream !== true && parsed.data.stream_tariff !== null)
         || Date.parse(parsed.data.expires_at) <= Date.now()) {
         return invalidUoaBillingResponse('a mismatched Voice quote')
       }
@@ -120,6 +128,14 @@ export const uoaVoiceBilling = (deps: Deps = {}) => {
       reservation(BILLING_VOICE_PATHS.claim, body),
     receipt: async (body: BillingVoiceReceiptRequestV1) =>
       reservation(BILLING_VOICE_PATHS.receipt, body),
+    stream: async (body: BillingVoiceStreamRequestV1) => {
+      const parsed = Reservation.safeParse(await post(BILLING_VOICE_PATHS.stream, body))
+      if (!parsed.success || parsed.data.dispatch_id !== body.dispatch_id
+        || parsed.data.call_sid !== body.call_sid) {
+        return invalidUoaBillingResponse('a mismatched Voice stream reservation')
+      }
+      return parsed.data
+    },
     release: async (body: BillingVoiceReleaseRequestV1) =>
       reservation(BILLING_VOICE_PATHS.release, body),
   }

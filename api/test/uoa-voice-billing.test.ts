@@ -17,6 +17,9 @@ const reservation = { reservation_id: 'reservation-1', dispatch_id: dispatchId,
   state: 'reserved', dispatch_token: null, reserved_credits: '0.50',
   consumed_credits: null, call_sid: null, max_duration_seconds: 600,
   claim_expires_at: new Date(Date.now() + 60_000).toISOString() }
+const streamTariff = { currency: 'USD', price_per_minute: '0.0044',
+  customer_price_per_minute: '0.005588', rounding_seconds: 60, max_streams: 1,
+  disclosure_version: 'stream-rate-1', basis: 'nessie_duration_rounded_minute' }
 const grant = { id: 'grant-1', number_id: 'number-1', allocation_id: 'allocation-1',
   delegate_id: 'agent-1', direction: 'outbound', purpose: 'agent_call',
   max_duration_seconds: 600, max_concurrent_calls: 1, destinations: ['+447700900222'],
@@ -51,6 +54,7 @@ test('voice runtime uses only the machine key and pins quote and reservation ide
       return Response.json({ id: 'quote-1', grant_id: quoteRequest.grant_id,
         from: quoteRequest.from, to: quoteRequest.to, direction: 'outbound',
         max_duration_seconds: 600, reserved_credits: '0.50',
+        stream_tariff: null,
         expires_at: new Date(Date.now() + 60_000).toISOString() })
     }
     assert.equal(url.pathname, BILLING_VOICE_PATHS.reserve)
@@ -60,6 +64,41 @@ test('voice runtime uses only the machine key and pins quote and reservation ide
   assert.equal((await service.quote(quoteRequest)).id, 'quote-1')
   assert.equal((await service.reserve(reservationRequest)).reservation_id, 'reservation-1')
   assert.deepEqual(calls, [BILLING_VOICE_PATHS.quote, BILLING_VOICE_PATHS.reserve])
+})
+
+test('Voice stream quote requires a disclosed tariff and stream events pin the call', async () => {
+  const streamQuote = { ...quoteRequest, media_stream: true }
+  const streamRequest = { product: 'nessie', dispatch_id: dispatchId,
+    request_fingerprint: 'a'.repeat(64), call_sid: `CA${'1'.repeat(32)}`,
+    stream_sid: `MZ${'2'.repeat(32)}`, event: 'start' as const,
+    started_at: new Date().toISOString(), stopped_at: null }
+  const paths: string[] = []
+  const service = uoaVoiceBilling({ env: settings, fetchImpl: async (url, init) => {
+    paths.push(url.pathname)
+    const body = JSON.parse(String(init.body)) as Record<string, unknown>
+    if (url.pathname === BILLING_VOICE_PATHS.quote) {
+      assert.deepEqual(body, streamQuote)
+      return Response.json({ id: 'quote-1', grant_id: quoteRequest.grant_id,
+        from: quoteRequest.from, to: quoteRequest.to, direction: 'outbound',
+        max_duration_seconds: 600, reserved_credits: '0.50', stream_tariff: streamTariff,
+        expires_at: new Date(Date.now() + 60_000).toISOString() })
+    }
+    assert.deepEqual(body, streamRequest)
+    return Response.json({ ...reservation, call_sid: streamRequest.call_sid })
+  } })
+  assert.deepEqual((await service.quote(streamQuote)).stream_tariff, streamTariff)
+  assert.equal((await service.stream(streamRequest)).call_sid, streamRequest.call_sid)
+  assert.deepEqual(paths, [BILLING_VOICE_PATHS.quote, BILLING_VOICE_PATHS.stream])
+
+  const noTariff = uoaVoiceBilling({ env: settings, fetchImpl: async () =>
+    Response.json({ id: 'quote-1', grant_id: quoteRequest.grant_id,
+      from: quoteRequest.from, to: quoteRequest.to, direction: 'outbound',
+      max_duration_seconds: 600, reserved_credits: '0.50', stream_tariff: null,
+      expires_at: new Date(Date.now() + 60_000).toISOString() }) })
+  await assert.rejects(noTariff.quote(streamQuote), { code: 'UOA_BILLING_RESPONSE_INVALID' })
+  const wrongCall = uoaVoiceBilling({ env: settings, fetchImpl: async () =>
+    Response.json({ ...reservation, call_sid: `CA${'3'.repeat(32)}` }) })
+  await assert.rejects(wrongCall.stream(streamRequest), { code: 'UOA_BILLING_RESPONSE_INVALID' })
 })
 
 test('mismatched Voice reservations and malformed prepaid refusals fail closed', async () => {
