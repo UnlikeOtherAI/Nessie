@@ -100,10 +100,10 @@ const settleForeground = async (document: Document, root: Element, signal?: Abor
     // Let React and the browser attach transitions after the action's DOM commit.
     if (!await frame() || !await frame()) return false
     const animations = root.getAnimations({ subtree: true }).filter((animation) => {
-      const target = animation.effect?.target
+      const target = animation.effect instanceof KeyframeEffect ? animation.effect.target : null
       return target instanceof Element && target.closest(overlays)
         && !target.closest('[data-nessie-assistant-panel]')
-        && (animation.playState === 'running' || animation.playState === 'pending')
+        && (animation.playState === 'running' || animation.pending)
     })
     if (!animations.length) return true
     const remaining = deadline - Date.now()
