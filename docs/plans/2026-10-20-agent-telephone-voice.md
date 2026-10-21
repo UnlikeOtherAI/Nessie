@@ -54,12 +54,9 @@ disabled at the account level. No geo permission was changed. These reads do
 not prove Ledger entitlement, UOA voice billing, or a functioning call.
 
 The existing browser call-record path reads `User.displayName` from Nessie's
-database. That profile field belongs to UOA under the repository identity
-standard. The shared call-record refactor must read current UOA profile data
-through a bounded, revocation-aware API cache, then migrate away the duplicate
-local profile column as part of the UOA identity cleanup. Do not create a
-telephone-caller `User` row or copy caller name, email or avatar into SSO
-profile fields. Telephone caller identity remains Clients contact data.
+database. That separate UOA identity cleanup is outside this telephone task.
+Do not create a telephone-caller `User` row or copy caller name, email or avatar
+into SSO profile fields. Telephone caller identity remains Clients contact data.
 
 ## What exists, and what must change
 
@@ -91,9 +88,12 @@ found Gemini live-token brokerage and Inception chat/completions with
 endpoint/session broker. This establishes the cross-repository prerequisite;
 it does not establish deployed account grants or live provider success.
 Ledger's current `issueGeminiLiveToken` refuses a `billingProduct` token with
-`live_billing_unavailable`. Telephone sessions need a server-owned Ledger
-metering path and UOA admission contract; a device token cannot serve as a
-telephone call credential.
+`live_billing_unavailable`. Its audio/text modality token prices and device
+usage reports are operational telemetry only: those reports have
+`meteringBasis=telemetry`, `realCost=0` and `billingStatus=telemetry_only`.
+Telephone sessions need a server-owned Ledger path that turns verified provider
+usage into the ordinary paid token receipts UOA already rates. A device token
+or client-reported usage cannot serve as a telephone billing receipt.
 
 These are public protocol findings, not evidence that our accounts or Ledger
 have the corresponding grants. Revalidate exact model IDs against Ledger at
@@ -101,14 +101,18 @@ implementation time; never offer a model because a provider marketing page names
 
 | Provider | Supported design | Admission gate |
 | --- | --- | --- |
-| Gemini Live | Native audio session; bridge decodes Twilio mu-law and resamples into PCM; output converts back | Ledger must accept selected model/voice and server call identity, constrain credential scope and meter server sessions |
-| OpenAI Realtime | Native audio over a server connection; use supported PCMU format where available | Add/verify Ledger realtime brokerage, credentials, usage reconciliation, tool events and interruption contract before exposing choice |
-| Inception Mercury | Text reasoning/tool model in a streaming STT → LLM → TTS pipeline; voice belongs to the selected TTS engine | Ledger must expose entitled Mercury plus streaming STT/TTS. Enterprise Mercury Voice availability does not establish native audio transport or a voice catalogue |
+| Gemini Live | Native audio session; bridge decodes Twilio mu-law and resamples into PCM; output converts back. Google bills audio and text tokens. | Ledger must accept selected model/voice and server call identity, constrain credential scope and produce verified paid token receipts |
+| OpenAI Realtime | Native audio over a server connection; use supported PCMU format where available. Select a Realtime model with audio/text token pricing. | Add/verify Ledger realtime brokerage, credentials, provider-reported token usage, tool events and interruption contract before exposing choice |
+| Inception Mercury | Text reasoning/tool model in a streaming STT → LLM → TTS pipeline; Mercury bills text tokens and the voice belongs to the selected TTS engine | Ledger must expose entitled Mercury plus metered streaming STT/TTS. Enterprise Mercury Voice availability does not establish native audio transport or a voice catalogue |
 
 Google documents PCM16 input (native 16 kHz) and 24 kHz output in its
 [Live capabilities](https://ai.google.dev/gemini-api/docs/live-api/capabilities).
+Its [Live billing guide](https://ai.google.dev/gemini-api/docs/live-api/best-practices#pricing-and-billing)
+states that Live is billed by tokens, including accumulated audio context.
 OpenAI documents realtime audio, tools and PCMU output in
-[Realtime conversations](https://developers.openai.com/api/docs/guides/realtime-conversations).
+[Realtime conversations](https://developers.openai.com/api/docs/guides/realtime-conversations),
+and [Realtime cost guidance](https://developers.openai.com/api/docs/guides/voice-latency-cost)
+describes per-response audio and text token usage.
 Inception's [voice cookbook](https://docs.inceptionlabs.ai/cookbooks/realtime-voice-assistant)
 combines Mercury with separate speech recognition and synthesis; its
 [Mercury Voice announcement](https://www.inceptionlabs.ai/blog/introducing-mercury-voice)
@@ -116,9 +120,17 @@ describes an enterprise LLM endpoint. Do not advertise a Mercury-owned synthetic
 voice without a separate verified speech contract.
 
 Ledger owns provider credentials, capability discovery and provider usage/cost.
-UOA owns customer voice entitlement, tariffs, prepaid admission and settlement.
+Gemini Live and the selected OpenAI Realtime path produce audio/text tokens;
+Mercury produces text tokens, with separate STT/TTS usage. Ledger must emit
+verified paid receipts for each billable service and UOA rates them through its
+existing raw-usage path. Do not add a second Nessie AI token tariff or treat
+client-reported Gemini usage as a paid receipt. OpenAI GPT-Live's per-second
+session price is a different product and is outside the selected Realtime path.
+
+Twilio telephone legs, Media Streams and number rental have non-token charges.
+UOA owns their customer entitlement, tariff, prepaid admission and settlement.
 The existing SMS protocol cannot be reused by labelling voice seconds as SMS
-segments. Before paid telephone admission, version and test a voice commercial
+segments. Before paid telephone admission, version and test the PSTN commercial
 contract with UOA, including call legs, uncertain outcomes, rounding and funds
 exhaustion. Nessie stores operation and settlement references, never a second
 balance or tariff. A standing number grant records its real issuer for billing,

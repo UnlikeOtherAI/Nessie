@@ -28,8 +28,9 @@ const sameIntent = (call: StoredIntent, input: OutboundIntent): boolean =>
 
 /**
  * Claim the paid operation before contacting Twilio. A caller must supply a
- * UOA reservation and a Ledger-verified model/voice; neither authority is
- * inferred from a phone number or from this database row.
+ * UOA reservation for the Twilio telephone leg and a Ledger-verified
+ * model/voice; AI token usage is metered through Ledger's paid receipts.
+ * Neither authority is inferred from a phone number or this database row.
  */
 export const claimOutboundPhoneCall = async (prisma: PrismaClient, raw: OutboundIntent & {
   authorizeTeamCall: () => Promise<boolean>
