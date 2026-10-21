@@ -196,19 +196,19 @@ export const createWorkbookSiteAgentCapabilities = (options: Options): SiteAgent
     }),
     definition('write', 'Replace an explicit, freshly observed visible A1 range with a rectangular matrix of text or '
       + 'formula inputs (at most 100 cells). Refuses hidden/offscreen cells and pending user edits. '
-      + 'Uses the current editor journal; applied_locally is not a durable-save receipt.', false, (input) => {
+      + 'Uses the current editor journal; applied_locally is not a durable-save receipt.', false, async (input) => {
       const state = cellsInRange(input)
       const values = input.values as string[][]
       if (values.length !== state.selection.r1 - state.selection.r0 + 1
         || values.some((row) => row.length !== state.selection.c1 - state.selection.c0 + 1)
         || bytes(values) > 12_000) return fail('invalid_workbook_values')
-      return { ...mutate(state.cells.map(({ row, column }) => ({ kind: 'setUserInput', sheet: state.view.sheet,
+      return { ...await mutate(state.cells.map(({ row, column }) => ({ kind: 'setUserInput', sheet: state.view.sheet,
         row, column, value: values[row - state.selection.r0]![column - state.selection.c0]! }))),
       cells: state.cells.length, range: formatA1Range(state.selection) }
     }),
     definition('format', 'Format a freshly observed visible A1 range with the same font, alignment, colour, wrapping '
       + 'and number-format operations as the workbook toolbar. Refuses hidden/offscreen cells and pending user edits. '
-      + 'Uses the current editor journal; applied_locally is not a durable-save receipt.', false, (input) => {
+      + 'Uses the current editor journal; applied_locally is not a durable-save receipt.', false, async (input) => {
       const state = cellsInRange(input)
       const style = input.style as Record<string, string | number | boolean>
       if (style.numberFormat !== undefined) {
@@ -218,7 +218,7 @@ export const createWorkbookSiteAgentCapabilities = (options: Options): SiteAgent
       const paths: Record<string, string> = { bold: 'font.b', italic: 'font.i', underline: 'font.u',
         strike: 'font.strike', wrap: 'alignment.wrap_text', fontColor: 'font.color', background: 'fill.color',
         fontSize: 'font.size', hAlign: 'alignment.horizontal', vAlign: 'alignment.vertical', numberFormat: 'num_fmt' }
-      return { ...mutate(Object.entries(style).map(([name, value]) => ({ kind: 'updateRangeStyle',
+      return { ...await mutate(Object.entries(style).map(([name, value]) => ({ kind: 'updateRangeStyle',
         sheet: state.view.sheet, range: state.selection, stylePath: paths[name]!, value: String(value) }))),
       cells: state.cells.length, range: formatA1Range(state.selection) }
     }),
