@@ -237,6 +237,7 @@ fixtureWindow.capabilitiesFixture = {
   clearHitTargetCover: () => document.getElementById('site-agent-hit-cover')?.remove(),
   getHitTargetClickPoint: () => main.getAttribute('data-hit-test-click'),
   replaceUnmarkedLabelOnFocus: leaseFixture.replaceUnmarkedLabelOnFocus,
+  replaceFocusContextOnFocus: leaseFixture.replaceFocusContextOnFocus,
   getFocusReplacementClicks: leaseFixture.getFocusReplacementClicks,
   openForegroundRoot: (role: 'dialog' | 'native-dialog' | 'menu' | 'listbox', zIndex = 10_000) => {
     document.getElementById('foreground-root')?.remove()

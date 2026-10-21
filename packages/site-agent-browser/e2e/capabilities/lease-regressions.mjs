@@ -1,5 +1,11 @@
 import assert from 'node:assert/strict'
 
+const includesStaleTarget = (result) => {
+  if (!result || typeof result !== 'object') return false
+  if (result.status === 'failed' && result.error === 'stale_target') return true
+  return Object.values(result).some(includesStaleTarget)
+}
+
 export const verifyRecordContextLeases = async ({ page, inspect, execute }) => {
   let contextSnapshot = await inspect()
   let unmarkedAction = contextSnapshot.value.controls.find(({ name }) => name === 'Delete unmarked record')
@@ -52,6 +58,33 @@ export const verifyRecordContextLeases = async ({ page, inspect, execute }) => {
     const destination = document.querySelector('#lease-record-row td:last-child')
     destination.append(action)
   })
+}
+
+export const verifyFormFocusContextLeases = async ({ page, inspect, execute }) => {
+  let snapshot = await inspect()
+  const input = snapshot.value.controls.find(({ name }) => name === 'Input context record one')
+  assert.ok(input, 'The input with record context is indexed')
+  const inputValue = await page.locator('#focus-input').inputValue()
+  const inputEvents = await page.evaluate(() => window.capabilitiesFixture.getFormStateEvents())
+  await page.evaluate(() => window.capabilitiesFixture.replaceFocusContextOnFocus('input'))
+  const inputResult = await execute('page_fill', { fields: [{ ref: input.ref, value: 'must not write' }] })
+  assert.ok(includesStaleTarget(inputResult), `The reused input is refused before dispatch: ${JSON.stringify(inputResult)}`)
+  assert.equal(await page.locator('#focus-input').inputValue(), inputValue, 'The reused input value stays unchanged')
+  assert.equal(await page.evaluate(() => window.capabilitiesFixture.getFormStateEvents()), inputEvents,
+    'The stale input dispatches neither input nor change')
+
+  snapshot = await inspect()
+  const select = snapshot.value.controls.find(({ name }) => name === 'Select context record one')
+  assert.ok(select, 'The select with record context is indexed')
+  const selectedValue = await page.locator('#focus-select').inputValue()
+  const selectEvents = await page.evaluate(() => window.capabilitiesFixture.getFormStateEvents())
+  await page.evaluate(() => window.capabilitiesFixture.replaceFocusContextOnFocus('select'))
+  const selectResult = await execute('page_select', { ref: select.ref, value: 'second' })
+  assert.deepEqual(selectResult, { status: 'failed', error: 'stale_target' },
+    'A focus handler that changes an unmarked sibling record label blocks select before its setter')
+  assert.equal(await page.locator('#focus-select').inputValue(), selectedValue, 'The reused select value stays unchanged')
+  assert.equal(await page.evaluate(() => window.capabilitiesFixture.getFormStateEvents()), selectEvents,
+    'The stale select dispatches neither input nor change')
 }
 
 export const verifyControlLeaseRegressions = async ({ page, inspect, execute }) => {
