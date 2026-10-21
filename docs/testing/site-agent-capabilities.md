@@ -13,6 +13,9 @@ operated. Verify each changed shared control owner through its rendered UI and
 ordinary state/mutation callback. An observed or dispatched result alone does
 not prove business persistence.
 
+Canvas journeys activate menu items by their complete observed names, including
+visible explanatory detail, through the ordinary observed-reference dispatcher.
+
 | Surface owner | Additional current-page functions |
 | --- | --- |
 | Shared Markdown, Knowledge, mention and posted-message editors | Observed draft replacement through the existing editor callback; current draft text stays out of snapshots |
