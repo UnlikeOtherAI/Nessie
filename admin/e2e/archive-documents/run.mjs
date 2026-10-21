@@ -58,6 +58,11 @@ try {
       }
       await row(extractedFileId).waitFor()
       await page.getByText('“Photos” is ready beside the archive.').waitFor()
+      assert.equal(await page.getByText('Open folder', { exact: true }).count(), 0)
+      if (width === 1280) {
+        assert.equal(await row(archiveId).getAttribute('aria-selected'), 'false')
+        assert.equal(await row(extractedFolderId).getAttribute('aria-selected'), 'true')
+      }
       await page.screenshot({ path: resolve(artifacts, `after-unarchive-${width}.png`), animations: 'disabled' })
       await page.goto(`${ADMIN_URL}/knowledge-base/spaces/${spaceId}?view=columns`)
       await row(folderId).click()

@@ -1,11 +1,12 @@
 import { useCallback, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { ApiClientError } from '@nessie/client-core'
+import { archiveFolderName } from '@nessie/schemas'
 import type { KnowledgePageRecord } from '../../../../facades/knowledge/hooks'
 import { useKnowledgePageLookup } from '../../../../facades/knowledge/hooks'
 import { useUnarchive } from '../../../../facades/knowledge/file-hooks'
 import { useToasts } from '../../../../providers/ToastProvider'
-import { archiveFolderTitle, isArchiveFilename } from '../../../shared/file-icons'
+import { isArchiveFilename } from '../../../shared/file-icons'
 import { ArchiveContentsDialog } from '../ArchiveContentsDialog'
 import { useOpenDocument } from '../useOpenDocument'
 import type { FinderVirtualRow } from './FinderVirtualColumn'
@@ -46,12 +47,11 @@ export const useFinderArchive = (canWrite: boolean,
       return unarchive.mutateAsync({ pageId, versionId: version.id, spaceId: page.spaceId })
         .then((result) => ({ result, spaceId: page.spaceId }))
     }).then(({ result, spaceId }) => {
-      pushToast({ body: t('openFolder'), title: t('unarchiveDone', { title: result.title }),
-        onOpen: () => onExtracted({ pageId: result.folderId, spaceId }) })
+      pushToast({ body: '', title: t('unarchiveDone', { title: result.title }) })
       onExtracted({ pageId: result.folderId, spaceId })
     }).catch((cause: unknown) => {
       pushToast({ body: '', title: cause instanceof ApiClientError && cause.code === 'ARCHIVE_FOLDER_EXISTS'
-        ? t('unarchiveFolderExists', { title: archiveFolderTitle(title) }) : t('unarchiveFailed') })
+        ? t('unarchiveFolderExists', { title: archiveFolderName(title) }) : t('unarchiveFailed') })
     })
   }, [lookupPage, onExtracted, pushToast, t, unarchive])
   const archiveDialog = archive

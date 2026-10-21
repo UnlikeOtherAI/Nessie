@@ -5,7 +5,8 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { test } from 'node:test'
 import { gzipSync } from 'node:zlib'
-import { archiveFolderName, archiveKind, readArchive } from '../src/lib/archive.js'
+import { archiveFolderName } from '@nessie/schemas'
+import { archiveKind, readArchive } from '../src/lib/archive.js'
 
 test('archive extensions and standalone gzip', async () => {
   for (const name of ['a.zip', 'a.rar', 'a.tar', 'a.tar.gz', 'a.tgz', 'a.tar.bz2',

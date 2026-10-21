@@ -109,10 +109,6 @@ export const isMarkdownFilename = (filename: string): boolean => {
 export const isArchiveFilename = (filename: string): boolean =>
   /\.(zip|rar|tar|gz|tgz|tbz2?|txz|7z|tar\.(?:bz2|xz))$/i.test(filename)
 
-/** The sibling folder created by the archive endpoint. Keep its suffix list aligned with archiveFolderName there. */
-export const archiveFolderTitle = (filename: string): string =>
-  filename.replace(/\.(tar\.(gz|bz2|xz)|tgz|tbz2?|txz|zip|rar|tar|7z|gz)$/i, '') || 'Archive'
-
 /**
  * Whether a file node's bytes can become a live spreadsheet, and — where they
  * cannot — whether that is worth saying out loud.

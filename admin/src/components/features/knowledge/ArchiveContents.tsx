@@ -102,16 +102,17 @@ export const ArchiveContents = ({ pageId, versionId }: ArchiveContentsProps) => 
                               loadingLabel={t('loading')}
                               query={entryText}
                             >
-                              {() => (
-                                <pre className={[
+                              {() => {
+                                const lines = entryText.data?.text.split('\n') ?? []
+                                return <pre className={[
                                   'whitespace-pre-wrap break-words rounded-md border border-[color:var(--sep)]',
                                   'bg-[color:var(--sb)] p-3 font-mono text-xs leading-relaxed text-[color:var(--tx)]',
                                 ].join(' ')}>
-                                  {entryText.data?.text.split('\n').slice(0, 80).join('\n')}
-                                  {entryText.data?.truncated || (entryText.data?.text.split('\n').length ?? 0) > 80
-                                    ? `\n\n${t('truncated')}` : ''}
+                                  {lines.slice(0, 80).join('\n')}
+                                  {entryText.data?.truncated || lines.length > 80
+                                    ? `\n\n${t('previewTruncated')}` : ''}
                                 </pre>
-                              )}
+                              }}
                             </QueryState>
                           </li>
                         ) : null}

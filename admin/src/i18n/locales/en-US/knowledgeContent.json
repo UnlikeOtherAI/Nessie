@@ -188,7 +188,7 @@
   "previewUnavailable": "Preview unavailable.",
   "truncated": "…truncated.",
   "backFromPageEditor": "Back from page editor",
-  "openFolder": "Open folder",
+  "openFolder": "Open folder {{title}}",
   "moveOrCopy": "Move or copy",
   "collapseNamed": "Collapse {{name}}",
   "expandNamed": "Expand {{name}}",
