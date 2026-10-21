@@ -80,8 +80,8 @@ const taskCheckboxRewrites = (tokens: MarkdownToken[], source: string): SourceRe
 }
 
 /** Escape HTML-token source and replace task markers using Marked's actual tokens. */
-const prepareKnowledgeMarkdown = (editor: Editor, markdown: string): string => {
-  const tokens = editor.markdown.instance.lexer(markdown) as MarkdownToken[]
+const prepareKnowledgeMarkdown = (manager: NonNullable<Editor['markdown']>, markdown: string): string => {
+  const tokens = manager.instance.lexer(markdown) as MarkdownToken[]
   const rewrites: SourceRewrite[] = [
     ...htmlTokenRanges(tokens, markdown).map(({ start, end }) => ({
       start, end, replacement: markdown.slice(start, end).replace(/[<>]/g, '\\$&'),
@@ -100,7 +100,9 @@ const prepareKnowledgeMarkdown = (editor: Editor, markdown: string): string => {
 
 /** Parse Markdown after token-scoped safety and task-state handling, without altering code tokens. */
 export const knowledgeMarkdownDocument = (editor: Editor, markdown: string): JSONContent => {
-  return editor.markdown.parse(prepareKnowledgeMarkdown(editor, markdown))
+  const manager = editor.markdown
+  if (!manager) throw new Error('Markdown extension is required for document fills')
+  return manager.parse(prepareKnowledgeMarkdown(manager, markdown))
 }
 
 type RichTextEditorProps = {

@@ -40,6 +40,7 @@ const receipts = new Map<string, { page: KnowledgePageRecord; creation: {
   createdRevision: number; createdVersionId: string | null
 } }>()
 const writes: { path: string; body: unknown }[] = []
+type FixturePagePatch = Partial<SavePageInput> & { version?: boolean }
 const unexpected = (path: string): never => { throw new Error(`Unexpected fixture request: ${path}`) }
 const get = async (path: string) => {
   reads.push(path)
@@ -102,14 +103,14 @@ const client = {
       pages.push(page)
       receipts.set(key, { page, creation: {
         key, contentHash: await pageCreationContentHash(body), parentPageId: page.parentPageId,
-        createdRevision: page.revision, createdVersionId: page.latestVersion.id,
+        createdRevision: page.revision ?? 0, createdVersionId: page.latestVersion?.id ?? null,
       } })
       return page
     }
     if (path === '/api/alerts/clear') return { count: 0 }
     return unexpected(path)
   },
-  patch: async (path: string, body: Partial<SavePageInput>) => {
+  patch: async (path: string, body: FixturePagePatch) => {
     writes.push({ path, body })
     const page = pages.find(item => path === `/api/knowledge-base/pages/${item.id}`)
     if (!page) return unexpected(path)
@@ -117,7 +118,7 @@ const client = {
     const updated = {
       ...page,
       ...body,
-      revision: page.revision + 1,
+      revision: (page.revision ?? 0) + 1,
       latestVersion: latestVersion ? {
         ...latestVersion,
         body: body.body ?? latestVersion.body,

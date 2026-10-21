@@ -50,10 +50,6 @@ Use synthetic records owned by the fixture team, and capture the rendered page
 before and after the action at the same viewport. A tool result or locally
 applied draft is not enough to claim server persistence. Remaining live cases:
 
-Use synthetic records owned by the fixture team, and capture the rendered page
-before and after the action at the same viewport. A tool result or locally
-applied draft is not enough to claim server persistence.
-
 1. In Knowledge Finder, open a visible document, edit its body through the
    shared editor, leave the editor, and verify the normal saved state. Include
    one create or rename action from a visible Finder menu and verify the
