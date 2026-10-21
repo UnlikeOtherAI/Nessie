@@ -114,7 +114,11 @@ export const PdfPreview = ({ title, url }: { title: string; url: string }) => {
   }, [pageNumber, state.document, width, zoom])
 
   return (
-    <div className="flex h-full min-h-0 w-full flex-col" ref={containerRef}>
+    <div
+      className="flex h-full min-h-0 w-full flex-col overflow-hidden rounded-lg border border-[color:var(--sep)] bg-[var(--panel)]"
+      data-testid="pdf-preview"
+      ref={containerRef}
+    >
       {state.error || renderError ? (
         <div className="flex flex-col items-center gap-3 p-8 text-center text-sm text-[color:var(--tx3)]">
           <p>{t('pdf.previewFailed')}</p>

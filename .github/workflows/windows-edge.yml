@@ -16,16 +16,22 @@ on:
       - ".github/workflows/windows-edge.yml"
       - ".github/workflows/desktop-windows.yml"
       - "scripts/release-components.mjs"
+      - "scripts/native-build-inputs.mjs"
       - "scripts/prepare-windows-signing.ps1"
       - "scripts/sign-windows-artifact.ps1"
       - "desktop/**"
       - "executor/**"
-      - "assets/**"
+      - "packages/executor-console/**"
       - "packages/db/**"
       - "packages/local-inference-host/**"
       - "packages/runtime/**"
       - "packages/schemas/**"
       - "pnpm-lock.yaml"
+      - "package.json"
+      - "pnpm-workspace.yaml"
+      - "turbo.json"
+      - "tsconfig.json"
+      - "tsconfig.base.json"
   workflow_dispatch:
 
 # One edge build at a time and never cancelled: under merge traffic a

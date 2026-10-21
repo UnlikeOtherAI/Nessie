@@ -8,6 +8,8 @@ import { MessageAttachments } from '../../src/components/shared/MessageAttachmen
 import { EmailMessageAttachments } from '../../src/components/features/mailbox/EmailMessageAttachments'
 import { useAttachmentViewer } from '../../src/components/shared/AttachmentViewer'
 import { ChannelMessageRow } from '../../src/components/features/channels/ChannelMessageRow'
+import { FileNodeViewer } from '../../src/components/features/knowledge/FileNodeViewer'
+import type { KnowledgePageRecord } from '../../src/facades/knowledge/hooks'
 import type { ThreadMessageRecord } from '../../src/lib/api-client'
 import { AuthSessionContext, type AuthSessionContextValue } from '../../src/providers/auth-session-context'
 import { ToastProvider } from '../../src/providers/ToastProvider'
@@ -38,9 +40,27 @@ const rowMessage: ThreadMessageRecord = {
 }
 activateTeamContent({ apiOrigin: location.origin, userId: 'viewer', organizationId: 'org', teamId: 'team' })
 
+const documentPage: KnowledgePageRecord = {
+  id: '10000000-0000-4000-8000-000000000020', spaceId: '10000000-0000-4000-8000-000000000021',
+  title: 'report.pdf', summary: null, kind: 'file', metadata: null, parentPageId: null,
+  position: 0, status: 'published', labels: [], publishedVersionId: '10000000-0000-4000-8000-000000000022',
+  latestVersion: {
+    id: '10000000-0000-4000-8000-000000000022', pageId: '10000000-0000-4000-8000-000000000020',
+    versionNumber: 1, body: null, bodyRef: null, attachmentId: '10000000-0000-4000-8000-000000000004',
+    sourceContentHash: null, authorType: 'user', authorId: 'viewer', changeComment: null,
+    createdAt: '2026-10-20T12:00:00Z',
+  },
+  publishedVersion: null, sourceRef: 'fixture', visibilityReason: 'fixture', policyChainTrace: [],
+  createdAt: '2026-10-20T12:00:00Z', updatedAt: '2026-10-20T12:00:00Z',
+}
+
 const Fixture = () => {
   const { attachmentViewer, openAttachment } = useAttachmentViewer(token)
   const [activeActions, setActiveActions] = useState<string | null>(null)
+  if (new URLSearchParams(location.search).has('documents')) return (
+    <div className="h-screen"><FileNodeViewer canWrite={false} onOpenHistory={() => undefined}
+      onUploadVersion={() => undefined} page={documentPage} /></div>
+  )
   return (
     <main className="min-h-screen bg-[color:var(--main)] p-4 text-[color:var(--tx)]">
       <h1 className="text-xl">Chat files</h1>
