@@ -58,8 +58,8 @@ const open = async (browser, width, mode = 'filled', locale = 'en-GB') => {
       const body = route.request().postDataJSON()
       state.writes.push({ method, path, body })
       state.template = body.bodyMarkdown
-      return respond({ template: { bodyMarkdown: state.template, updatedAt: stamp },
-        fields: state.fields, canManage: true })
+      // The live route answers with the template alone.
+      return respond({ bodyMarkdown: state.template, updatedAt: stamp })
     }
     if (path === '/api/email-signature/fields' && method === 'POST') {
       const body = route.request().postDataJSON()
