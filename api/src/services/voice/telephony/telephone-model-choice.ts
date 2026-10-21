@@ -2,7 +2,7 @@ import type { PrismaClient } from '@prisma/client'
 
 export type TelephoneModelChoice = { provider: 'openai'; model: string; voice: string }
 
-const DEFAULT: TelephoneModelChoice = { provider: 'openai', model: 'gpt-realtime', voice: 'marin' }
+const DEFAULT: TelephoneModelChoice = { provider: 'openai', model: 'gpt-realtime-2.1', voice: 'marin' }
 
 /** Model choice is pinned before call admission; Ledger independently checks paid entitlement. */
 export const resolveTelephoneModel = async (

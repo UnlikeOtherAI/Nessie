@@ -293,7 +293,7 @@ its text model and the existing device-call voice. The API reads Ledger's
 authenticated `/v1/voice/models` discovery and accepts only an available
 model/voice pair. Gemini and Inception are displayed as unavailable while
 Ledger has no paid telephone transport for them. An unconfigured agent uses
-the OpenAI `gpt-realtime`/`marin` default; Ledger still checks the model and
+the OpenAI `gpt-realtime-2.1`/`marin` default; Ledger still checks the model and
 prepaid entitlement before a call may connect. Disabling a configured choice
 blocks calls for that agent. Number call routing is controlled separately on
 the number's page.
