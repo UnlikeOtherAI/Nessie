@@ -52,6 +52,3 @@ export const siteAgentTargetPoint = (element: HTMLElement, document: Document): 
   }
   return null
 }
-
-/** Find a real point in a context-only background without targeting a descendant row's menu. */
-export const siteAgentContextPoint = siteAgentTargetPoint
