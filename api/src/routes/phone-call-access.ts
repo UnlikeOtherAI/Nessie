@@ -2,7 +2,7 @@ import { resolveSelectedTeamManagement } from '@nessie/team-admin'
 import { sendApiError } from '../lib/api.js'
 import type { RouteDeps } from './types.js'
 
-export const authorizePhoneCalls = async (deps: RouteDeps,
+export const resolvePhoneCallAccess = async (deps: RouteDeps,
   request: Parameters<typeof deps.requireActorContext>[0],
   reply: Parameters<typeof deps.requireActorContext>[1], manage = true) => {
   const actor = deps.requireActorContext(request, reply)
@@ -12,5 +12,10 @@ export const authorizePhoneCalls = async (deps: RouteDeps,
   if (!access.isTeamMember || (manage && !access.canManageTeam) || access.teamId !== actor.tenant.teamId) {
     sendApiError(reply, 403, 'FORBIDDEN', 'Call access unavailable'); return null
   }
-  return actor
+  return { actor, canManageTeam: access.canManageTeam }
 }
+
+export const authorizePhoneCalls = async (deps: RouteDeps,
+  request: Parameters<typeof deps.requireActorContext>[0],
+  reply: Parameters<typeof deps.requireActorContext>[1], manage = true) =>
+  (await resolvePhoneCallAccess(deps, request, reply, manage))?.actor ?? null

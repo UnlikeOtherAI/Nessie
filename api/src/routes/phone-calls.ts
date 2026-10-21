@@ -1,7 +1,7 @@
 import type { FastifyInstance } from 'fastify'
 import { z } from 'zod'
-import { authorizePhoneCalls } from './phone-call-access.js'
-import { mayReadPhoneTranscript } from '../services/voice/telephony/phone-call-transcript.js'
+import { authorizePhoneCalls, resolvePhoneCallAccess } from './phone-call-access.js'
+import { mayReadPhoneTranscript, phoneCallListWhere } from '../services/voice/telephony/phone-call-transcript.js'
 import { registerPhoneCallLifecycleRoutes } from './phone-call-lifecycle.js'
 import { recoverPhoneTransfers } from '../services/voice/telephony/phone-transfer-recovery.js'
 import { smsDestinationCountry, dispatchOutboundPhoneCall,
@@ -39,10 +39,13 @@ export const registerPhoneCallRoutes = (app: FastifyInstance, deps: RouteDeps, s
   timer.unref()
   app.addHook('onClose', async () => { clearInterval(timer) })
   app.get('/api/voice/telephone/calls', async (request, reply) => {
-    const actor = await authorizePhoneCalls(deps, request, reply)
-    if (!actor) return reply
-    const calls = await deps.prisma.phoneCall.findMany({ where: { organizationId: actor.tenant.organizationId,
-      teamId: actor.tenant.teamId }, orderBy: { createdAt: 'desc' }, take: 50,
+    const access = await resolvePhoneCallAccess(deps, request, reply, false)
+    if (!access) return reply
+    const { actor } = access
+    const calls = await deps.prisma.phoneCall.findMany({ where: phoneCallListWhere({
+      organizationId: actor.tenant.organizationId, teamId: actor.tenant.teamId!,
+      subject: actor.actionContext.uoaIdentity?.subject ?? null, canManageTeam: access.canManageTeam,
+    }), orderBy: { createdAt: 'desc' }, take: 50,
     select: { id: true, direction: true, fromNumber: true, toNumber: true, status: true,
       billingState: true, dispatchState: true, createdAt: true, answeredAt: true, endedAt: true, agentId: true,
       callerSubject: true, initiatedBySubject: true, transfer: { select: { id: true, toNumber: true,
