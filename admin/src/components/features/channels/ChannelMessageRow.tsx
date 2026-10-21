@@ -195,6 +195,16 @@ export const ChannelMessageRow = ({
     if (personalAssistantPresence) onSelectAgent?.(personalAssistantPresence)
   }
   const openThreadOnKey = (event: KeyboardEvent<HTMLElement>) => {
+    if (event.target === event.currentTarget) {
+      const context = event.key === 'ContextMenu' || (event.key === 'F10' && event.shiftKey)
+      if (context || event.key === 'Enter' || event.key === ' ') {
+        event.preventDefault()
+        setActionsFading(false)
+        setActionInteraction((current) => current + 1)
+        setActiveActionMessageId((current) => context || current !== message.id ? message.id : null)
+        return
+      }
+    }
     if ((event.key !== 't' && event.key !== 'T') || !onOpenThread || message.requiresConfirmation) return
     if ((event.target as HTMLElement).closest('input, textarea, [contenteditable="true"]')) return
     event.preventDefault()
@@ -210,7 +220,19 @@ export const ChannelMessageRow = ({
       data-actions-fading={touchActionsOpen && actionsFading}
       data-actions-open={touchActionsOpen}
       data-message-id={message.id}
+      data-nessie-site-agent-context-only=""
+      data-nessie-site-agent-gestures="context"
       onClickCapture={recordActionInteraction}
+      onContextMenu={(event) => {
+        if ((event.target as Element).closest(
+          'button, a, input, textarea, select, [role="button"], [contenteditable="true"]',
+        )) return
+        event.preventDefault()
+        event.stopPropagation()
+        setActionsFading(false)
+        setActionInteraction((current) => current + 1)
+        setActiveActionMessageId(message.id)
+      }}
       onKeyDown={openThreadOnKey}
       onPointerDownCapture={recordActionInteraction}
       onPointerDown={(event) => {

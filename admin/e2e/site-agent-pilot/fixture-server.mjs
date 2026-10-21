@@ -4,7 +4,8 @@ import { build, createLogger, preview } from 'vite'
 import { ADMIN_PORT, ADMIN_ROOT, ADMIN_URL, API_URL, REPO_ROOT } from '../navigation/lib/config.mjs'
 
 /** Build only the explicit source fixture entries; ordinary admin bundles never include them. */
-export const startSiteAgentFixture = async ({ entries = ['pilot', 'global', 'frame', 'workbook', 'newsletter'] } = {}) => {
+const FIXTURE_ENTRIES = ['pilot', 'global', 'frame', 'workbook', 'newsletter', 'message-actions']
+export const startSiteAgentFixture = async ({ entries = FIXTURE_ENTRIES } = {}) => {
   const running = await fetch(ADMIN_URL, { signal: AbortSignal.timeout(1000) }).catch(() => null)
   if (running) throw new Error(`Site agent fixture refuses to adopt the server at ${ADMIN_URL}`)
   const directory = process.env.SITE_AGENT_PILOT_EVIDENCE_DIR
@@ -30,7 +31,7 @@ export const startSiteAgentFixture = async ({ entries = ['pilot', 'global', 'fra
   }
   let vite
   try {
-    if (!entries.length || entries.some((entry) => !['pilot', 'global', 'frame', 'workbook', 'newsletter'].includes(entry))) {
+    if (!entries.length || entries.some((entry) => !FIXTURE_ENTRIES.includes(entry))) {
       throw new Error('Unknown site agent source fixture entry')
     }
     await build(config)
