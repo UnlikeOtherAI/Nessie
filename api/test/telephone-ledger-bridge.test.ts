@@ -84,3 +84,33 @@ test('idle close requests settlement and preserves recorded result', async () =>
   await flush()
   assert.deepEqual(f.receipts, ['recorded'])
 })
+
+test('a response cannot start while the previous speech is still queued for playback', async () => {
+  const f = await setup()
+  try {
+    f.socket.message({ type: 'response.output_audio.delta', item_id: 'item',
+      delta: Buffer.alloc(1600, 0xff).toString('base64') })
+    f.socket.message({ type: 'ledger.response.finished', ordinal: 1, remainingResponses: 3 })
+    await flush()
+    assert.equal(f.socket.sent.filter(e => e.type === 'response.create').length, 1)
+    await f.bridge.receive({ event: { event: 'mark', streamSid: 'stream', sequenceNumber: '3',
+      mark: { name: f.marks[0]! } }, sequenceGap: 0 })
+    await f.bridge.receive(media(Buffer.alloc(960, 0)))
+    await f.bridge.receive(media(Buffer.alloc(4800, 0xff)))
+    assert.equal(f.clears(), 0)
+    assert.equal(f.socket.sent.filter(e => e.type === 'response.create').length, 2)
+  } finally { await f.bridge.close() }
+})
+
+test('an incomplete response retains the hold when the caller disconnects', async () => {
+  const f = await setup()
+  await f.bridge.close()
+  assert.deepEqual(f.receipts, ['held'])
+  assert.equal(f.socket.sent.some(e => e.type === 'session.end'), false)
+})
+
+test('an overlong telephone utterance is refused before sending it to Ledger', () => {
+  const turns = createTelephoneAudioTurns()
+  for (let n = 0; n < 75; n++) turns.push(Buffer.alloc(3200, 0))
+  assert.throws(() => turns.push(Buffer.alloc(160, 0)), /30 seconds/)
+})
