@@ -62,7 +62,8 @@ const semantic = async (page, name) => {
 }
 const clickObserved = async (page, role, name) => {
   const snapshot = await inspect(page)
-  const matches = snapshot.controls.filter((control) => control.role === role && control.name === name && !control.disabled)
+  const matches = snapshot.controls.filter((control) =>
+    control.role === role && control.name === name && !control.disabled)
   assert.equal(matches.length, 1, `Expected one observed ${role}: ${name}`)
   const result = await page.evaluate((ref) => window.__siteAgentCanvasTools.execute('page_click', { ref }), matches[0].ref)
   assert.equal(result.status, 'dispatched', JSON.stringify(result))
