@@ -15,7 +15,7 @@ const readCall = (prisma: PrismaClient, callId: string) =>
 
 /** One durable claimant may issue Calls.create. Any unclear result remains non-retryable. */
 export const dispatchOutboundPhoneCall = async (input: {
-  prisma: PrismaClient; provider: SmsProviderContext; callId: string; publicOrigin: string
+  prisma: PrismaClient; provider: SmsProviderContext; callId: string; publicOrigin: string; maxDurationSeconds?: number
 }): Promise<PhoneCallDispatchResult> => {
   const { prisma, provider, callId } = input
   const origin = new URL(input.publicOrigin)
@@ -63,7 +63,7 @@ export const dispatchOutboundPhoneCall = async (input: {
     const created = await twilioCreateVoiceCall(provider, {
       from: call.fromNumber, to: call.toNumber, publicOrigin: input.publicOrigin,
       answerUrl: answer.toString(), statusUrl: status.toString(),
-      timeoutSeconds: 20, maxDurationSeconds: 900,
+      timeoutSeconds: 20, maxDurationSeconds: input.maxDurationSeconds ?? 900,
     })
     // The signed progress callback can win the race with Calls.create's reply.
     // It is already authoritative when it reports this same CallSid.
