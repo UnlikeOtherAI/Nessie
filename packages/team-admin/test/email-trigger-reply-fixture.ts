@@ -2,6 +2,7 @@ import { randomUUID } from 'node:crypto'
 import type { TestContext } from 'node:test'
 import { Prisma, PrismaClient } from '@prisma/client'
 import { AuthorizedActionContextSchema } from '@nessie/schemas'
+import { createUoaHumanAdmission, prepareActorHumanAuthority } from '@nessie/runtime'
 import { AT_REST_SECRET_PURPOSE, sealSecret } from '@nessie/comms-connect'
 import { ensurePersonalAssistantHome } from '../src/personal-assistant-home.js'
 
@@ -37,9 +38,14 @@ export const emailReplyFixture = async (t: TestContext, options: { retainOnFailu
   })) })
   await prisma.teamMember.create({ data: { teamId: team.id, userId: owner.id } })
   await prisma.projectMember.create({ data: { projectId: project.id, userId: owner.id } })
-  const actor = AuthorizedActionContextSchema.parse({ actor: { actorType: 'user', actorId: owner.id },
+  const actorInput = AuthorizedActionContextSchema.parse({ actor: { actorType: 'user', actorId: owner.id },
     tenant: { organizationId: org.id, teamId: team.id },
     actionContext: { requestId: randomUUID(), effectiveUserId: owner.id } })
+  const admitted = await prepareActorHumanAuthority(createUoaHumanAdmission(prisma), actorInput)
+  if (admitted.decision.status !== 'allowed' || !admitted.actorContext) {
+    throw new Error('Email reply fixture must admit its local owner')
+  }
+  const actor = admitted.actorContext
   const agent = await prisma.agent.create({ data: { name: 'Personal Assistant', organizationId: org.id,
     agentKind: 'personal_assistant', systemManaged: true,
     delegationMode: 'act_as_requesting_user', surfacePolicy: 'dm_only' } })

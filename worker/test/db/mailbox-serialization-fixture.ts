@@ -6,9 +6,12 @@ import type { PgRealtimeTransport } from '@nessie/runtime'
 
 import { dispatchNextMailboxMessage } from '../../src/control/mailbox.js'
 import { deleteThreadQueueJobs } from './support.js'
+import { createUoaWorkerAuthorityFixture } from './uoa-worker-authority-fixture.js'
 
 export type Seed = {
   organizationId: string
+  externalOrganizationId: string
+  externalTeamId: string
   projectId: string
   requesterId: string
   secondRequesterId: string
@@ -17,22 +20,29 @@ export type Seed = {
   threadId: string
   fromAgentId: string
   toAgentId: string
+  authority: Awaited<ReturnType<typeof createUoaWorkerAuthorityFixture>>
 }
 
-export const peerIdentity = (subject: string) => ({
-  organizationId: 'uoa-org', subject, teamId: 'uoa-team', tokenVersion: 7,
-})
+export const peerIdentity = (seed: Seed, subject: 'requester-one' | 'requester-two') =>
+  seed.authority.identity(subject === 'requester-one' ? seed.requesterId : seed.secondRequesterId)
 
 export const seedTeam = async (prisma: PrismaClient): Promise<Seed> => {
-  const org = await prisma.organization.create({ data: { name: `mbx-ser ${randomUUID()}` } })
-  const requester = await prisma.user.create({ data: { displayName: 'Requester', email: `mbx-${randomUUID()}@example.test` } })
-  const secondRequester = await prisma.user.create({ data: { displayName: 'Second requester', email: `mbx-${randomUUID()}@example.test` } })
-  await prisma.organizationMember.create({ data: { organizationId: org.id, role: 'owner', userId: requester.id } })
-  await prisma.organizationMember.create({ data: { organizationId: org.id, role: 'member', userId: secondRequester.id } })
+  const suffix = randomUUID()
+  const externalOrganizationId = `uoa-mbx-org-${suffix}`
+  const externalTeamId = `uoa-mbx-team-${suffix}`
+  const org = await prisma.organization.create({ data: { name: null, externalOrgId: externalOrganizationId } })
+  const requester = await prisma.user.create({ data: { uoaSub: `requester-one-${suffix}` } })
+  const secondRequester = await prisma.user.create({ data: { uoaSub: `requester-two-${suffix}` } })
   const project = await prisma.project.create({
     data: { name: 'p', organizationId: org.id },
   })
-  const team = await prisma.team.create({ data: { name: 't', projectId: project.id } })
+  const team = await prisma.team.create({ data: { name: null, projectId: project.id,
+    externalOrgId: externalOrganizationId, externalTeamId } })
+  await prisma.project.update({ where: { id: project.id }, data: { teamId: team.id } })
+  const authority = await createUoaWorkerAuthorityFixture(prisma, { organizationId: org.id,
+    teamId: team.id, externalOrganizationId, externalTeamId,
+    users: [{ id: requester.id, uoaSub: requester.uoaSub },
+      { id: secondRequester.id, uoaSub: secondRequester.uoaSub }] })
   const channel = await prisma.channel.create({
     data: {
       label: 'c',
@@ -44,14 +54,17 @@ export const seedTeam = async (prisma: PrismaClient): Promise<Seed> => {
   })
   const thread = await prisma.thread.create({ data: { channelId: channel.id } })
   const fromAgent = await prisma.agent.create({
-    data: { name: 'From', organizationId: org.id },
+    data: { name: 'From', organizationId: org.id, projectId: project.id, teamId: team.id },
   })
-  const toAgent = await prisma.agent.create({ data: { name: 'To', organizationId: org.id } })
+  const toAgent = await prisma.agent.create({ data: { name: 'To', organizationId: org.id,
+    projectId: project.id, teamId: team.id } })
   await prisma.agentBinding.create({
     data: { agentId: toAgent.id, channelId: channel.id },
   })
   return {
     organizationId: org.id,
+    externalOrganizationId,
+    externalTeamId,
     projectId: project.id,
     requesterId: requester.id,
     secondRequesterId: secondRequester.id,
@@ -60,10 +73,12 @@ export const seedTeam = async (prisma: PrismaClient): Promise<Seed> => {
     threadId: thread.id,
     fromAgentId: fromAgent.id,
     toAgentId: toAgent.id,
+    authority,
   }
 }
 
 export const cleanup = async (prisma: PrismaClient, seed: Seed) => {
+  await seed.authority.cleanup()
   await deleteThreadQueueJobs(prisma, seed.threadId)
   await prisma.runThreadPendingMessage.deleteMany({ where: { threadId: seed.threadId } })
   await prisma.agentMailboxMessage.deleteMany({ where: { organizationId: seed.organizationId } })
@@ -135,8 +150,9 @@ export const queueMail = async (
 export const dispatchSeededMail = async (
   prisma: PrismaClient,
   mail: { id: string },
+  seed: Seed,
 ): Promise<void> => {
-  assert.equal(await dispatchNextMailboxMessage(prisma, realtime, undefined, mail.id), true)
+  assert.equal(await dispatchNextMailboxMessage(prisma, realtime, seed.authority.admission, mail.id), true)
   const dispatched = await prisma.agentMailboxMessage.findUnique({
     where: { id: mail.id },
     select: { status: true },
@@ -144,6 +160,6 @@ export const dispatchSeededMail = async (
   assert.equal(
     dispatched?.status,
     'delivered',
-    'the poller claimed a different mailbox row — the database is not exclusive to this suite',
+    'the named mailbox row must be delivered',
   )
 }

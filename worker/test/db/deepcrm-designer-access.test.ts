@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 
 import type { PrismaClient } from '@prisma/client'
+import { AuthorizedActionContextSchema } from '@nessie/schemas'
 
 import {
   runAgentToolAccessInspectTool,
@@ -19,20 +20,25 @@ import { runDatabaseTest } from './support.js'
  * and the inspect and catalogue verbs read DeepCRM by team and group.
  */
 
-const contextFor = (prisma: PrismaClient, seed: DeepCrmSeed, userId: string): BuiltinToolRuntimeContext => ({
-  actorContext: {
-    actionContext: { requestId: randomUUID() },
+const contextFor = async (prisma: PrismaClient, seed: DeepCrmSeed, userId: string): Promise<BuiltinToolRuntimeContext> => {
+  const known = [seed.personId, seed.adminId, seed.ownerId].includes(userId)
+  const actorContext = AuthorizedActionContextSchema.parse({
+    actionContext: { requestId: randomUUID(), ...(known ? { uoaIdentity: seed.authority.identity(userId) } : {}) },
     actor: { actorId: userId, actorType: 'user', roles: ['owner'] },
     tenant: { organizationId: seed.organizationId, teamId: seed.teamId },
-  },
-  agentId: seed.agentId,
-  agentKind: 'personal_assistant',
-  channel: { id: seed.channelId, organizationId: seed.organizationId },
-  prisma,
-  realtimeTransport: { publishWs: async () => undefined },
-  run: { id: seed.runId, interactive: true, messageId: randomUUID(), threadId: seed.threadId },
-  toolCallId: randomUUID(),
-} as unknown as BuiltinToolRuntimeContext)
+  })
+  const admitted = known ? await seed.authority.prepare(actorContext) : null
+  return {
+    actorContext: admitted ?? actorContext,
+    agentId: seed.agentId,
+    agentKind: 'personal_assistant',
+    channel: { id: seed.channelId, organizationId: seed.organizationId },
+    prisma,
+    realtimeTransport: { publishWs: async () => undefined },
+    run: { id: seed.runId, interactive: true, messageId: randomUUID(), threadId: seed.threadId },
+    toolCallId: randomUUID(),
+  } as unknown as BuiltinToolRuntimeContext
+}
 
 const refusal = async (promise: Promise<unknown>): Promise<string> => {
   try {
@@ -49,7 +55,7 @@ runDatabaseTest('the Designer grants a DeepCRM group in one call and reads DeepC
   let outsiderId: string | null = null
   try {
     const { prisma } = seed
-    const owner = contextFor(prisma, seed, seed.ownerId)
+    const owner = await contextFor(prisma, seed, seed.ownerId)
     const rows = await prisma.toolRegistryEntry.findMany({
       where: { mcpInstanceId: seed.instanceId }, select: { id: true, label: true },
     })
@@ -92,10 +98,10 @@ runDatabaseTest('the Designer grants a DeepCRM group in one call and reads DeepC
     outsiderId = outsider.id
     await prisma.organizationMember.create({ data: { organizationId: seed.organizationId, userId: outsider.id, role: 'owner' } })
     try {
-      const refused = await refusal(runAgentToolAccessSetTool(contextFor(prisma, seed, outsider.id), {
+      const refused = await refusal(runAgentToolAccessSetTool(await contextFor(prisma, seed, outsider.id), {
         agentId: seed.agentId, enabled: true, toolRegistryEntryIds: [id('crm_record_delete')],
       }))
-      assert.equal(refused, 'This connection is outside your accessible scope.')
+      assert.equal(refused, 'This work needs its original author to sign in and authorize it again.')
       passed = true
     } finally {
       if (passed) {
