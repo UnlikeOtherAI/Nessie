@@ -106,6 +106,9 @@ export const useContextMenu = (): ContextMenuTrigger => {
       },
       onPointerCancel: cancelPress,
       onPointerDown: (event) => {
+        // A new press is a new action. Keep swallowing only the click generated
+        // by the long press itself, which has no second pointerdown.
+        swallowClick.current = false
         if (event.pointerType !== 'touch') return
         cancelPress()
         const { clientX: x, clientY: y } = event
