@@ -67,6 +67,48 @@ database. That separate UOA identity cleanup is outside this telephone task.
 Do not create a telephone-caller `User` row or copy caller name, email or avatar
 into SSO profile fields. Telephone caller identity remains Clients contact data.
 
+### Personal telephone numbers and caller authority
+
+Profile lets a signed-in member add or remove an E.164 telephone number and
+choose whether colleagues in the selected team can see it. Visibility defaults
+to private. A verified number carries a badge in the owner's profile and, only
+when visibility is enabled, in that team's colleague view. **Verify my number**
+appears only when the team owns at least one active SMS-capable Twilio number
+in the personal number's country. It sends a fresh six-digit code from an owned
+number and accepts that code in Nessie. Creation, paid SMS admission, delivery,
+expiry, attempts and replay protection are server-owned. An ambiguous send or
+unconfirmed code never marks the number verified.
+
+UOA owns the personal number and verification state as profile and identity
+data. Nessie must not add `User.phoneNumber`, a local verification flag, or a
+parallel profile. UOA currently has no dedicated verified-phone API or lookup
+by number. Version a UOA API for self-managed number enrollment and visibility,
+plus an audited, team-scoped lookup that rechecks current membership and
+revocation. Nessie may retain only stable UOA subjects and product-specific
+call/routing references. The existing Nessie `User.displayName` duplication
+requires an API-backed migration; do not extend that pattern.
+
+On an incoming call, resolve the dialled Twilio number to its active team
+allocation, then query UOA. A caller number claimed by a member but not
+verified hears how to verify it in **Profile → Telephone number**, then the
+call ends. A verified member of this team routes to the number's explicitly
+assigned specialist if one exists, otherwise to that member's Personal
+Assistant. A caller with no member-number match routes to the configured
+Clients/agent inbound destination as an external caller, like an unknown SMS
+sender, with no member context or privileged tools. A verified user of another
+team receives no selected-team member authority.
+
+Enrollment proves control at that time, not every later call. Twilio's signed
+webhook authenticates its request but not the displayed caller ID; caller ID
+can be spoofed, and Twilio's SHAKEN/STIR verification currently covers only
+the US and France. Before granting inside-Nessie context and tools, send a
+fresh six-digit code to the verified number and collect it by DTMF in the
+live call. Failed, expired or missing challenges play the verification
+guidance and end the call. Challenges are single-use, short-lived and rate
+limited. The `From` header may select a potential route, never authorize a
+member session. This adds a step to each privileged call because PSTN caller
+ID alone cannot safely confer signed-in authority.
+
 ## What exists, and what must change
 
 | Area | Evidence in this checkout | Required change |
@@ -155,6 +197,11 @@ and premium ranges disabled.
 
 ## Owning surfaces and doorways
 
+0. **Profile → Telephone number** owns a member's personal number, colleague
+   visibility and the verification action/code entry. The member roster/profile
+   shows a verified badge and the number only under that person's visibility
+   choice and the selected team's boundary. The action is unavailable until
+   an owned same-country sender exists; it explains why when absent.
 1. **Agent page → Settings → Model and limits** owns Voice mode, voice model and
    voice. Reuse the existing speaking-style control under Instructions → Manner.
    Every agent can be configured; invocation still respects protected-agent and
