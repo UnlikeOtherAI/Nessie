@@ -1,6 +1,9 @@
 # Agent voice and Twilio telephone calls
 
-Status: implementation in progress; no live-call verification.
+Status: OpenAI telephone runtime, guest scheduling, transfer and private agent
+speech history implemented; no live-call verification. Gemini and Inception
+telephone transports remain unavailable until Ledger provides bounded paid
+contracts for their audio paths.
 Audit date: 20 October 2026. Repository base: `4eec58f582c71ffee866029eec1af1d459bc459d`.
 
 21 October update: Agent Settings now has a separate telephone model and voice
@@ -16,8 +19,9 @@ The selected-team number detail is the Calls doorway. Its list shows the
 number's current and past call states, and managers can enter a domestic
 destination once a call responder is selected. A call request uses one
 idempotency key; after an uncertain response, the UI tells the manager to
-check the list before trying again. An active call has a hang-up control;
-transfer and post-call artifacts remain separate runtime work.
+check the list before trying again. An active call has hang-up and domestic
+transfer controls. Participants can read saved agent speech where entitled;
+it does not claim caller transcription or verified audio playback.
 
 ## Foundation checkpoint (20–21 October, before protocol 2 wiring)
 
@@ -700,8 +704,10 @@ Neither operation kind changes SMS billing or delivery. Signed stream start/stop
 evidence is saved before UOA submission and replayed by the bounded API recovery
 loop. A disconnected stream without its signed stop retains financial uncertainty.
 
-Selected-team managers can list recent calls at `GET /api/voice/telephone/calls`
-and explicitly request a domestic outbound call with `POST` to that path using
+Selected-team members can list their own recent calls at
+`GET /api/voice/telephone/calls`. Managers can additionally see current
+shared-number calls without another person's private history. Managers can
+explicitly request a domestic outbound call with `POST` to that path using
 `numberId`, `to` and a UUID `idempotencyKey`. Provider country lookup, live number
 permission, entitled Ledger discovery and UOA prepaid admission precede the
 one-shot Twilio dispatch. An uncertain dispatch is never automatically redialed.
@@ -712,14 +718,15 @@ configuration remain prerequisites enforced by the upstream paid contract.
 
 An admitted owner or team member can seed their own recent private conversation
 with the selected agent and request older messages through the same disclosure
-reader as the browser call. Public web search is the only paid telephone tool;
+reader as the browser call. Public web search is available to verified callers;
 each call rechecks the live grant and UOA caller admission. Personal guests and
 outbound recipients receive no private history or PA instructions. This does
-not create a browser session or permit private mutation tools. Guest voice
-scheduling, caller transcripts and human transfer still need implementation.
+not create a browser session or permit private mutation tools. Personal guests
+can check bounded free/busy and request an owner-approved booking. Caller
+transcription is unavailable. Human transfer uses a separately reserved leg.
 The routes use the saved agent telephone-model resolver.
-No live routing change, paid provider request or external telephone call was
-performed by this implementation. Deployed acceptance remains pending.
+Verification did not change a live VoiceUrl, request a paid provider session,
+or place an external telephone call. Deployed acceptance remains pending.
 
 The runtime now applies Twilio's documented `TimeLimit` Call update to the exact
 in-progress leg before opening Ledger. The regional mutation validates the
