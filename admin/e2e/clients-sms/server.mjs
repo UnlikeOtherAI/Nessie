@@ -115,7 +115,7 @@ export const startSmsMockServer = async ({ port, publicOrigin }) => {
             email: 'alex@example.com', status: 'ACTIVE' },
           { uoaSub: 'sofia-uoa-subject', displayName: 'Sofia Rossi',
             email: 'sofia@example.com', status: 'ACTIVE' },
-        ], permissions: {} }, meta: { hasMore: false, nextCursor: null } }))
+        ], permissions: {} }, meta: { hasMore: false, nextCursor: null, prevCursor: null } }))
         return
       }
       if (telephoneReview && path === '/api/statuses' && req.method === 'GET') return json([])
