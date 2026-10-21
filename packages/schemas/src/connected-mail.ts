@@ -233,7 +233,7 @@ const optionalRecipients = z.array(EmailRecipientSchema).max(50).optional()
 export const ConnectedMailComposeInputSchema = z.object({
   /**
    * Whether this email carries the company signature
-   * (docs/plans/2026-10-21-email-signatures/overview.md). Absent means the
+   * (docs/plans/2026-10-21-email-signatures.md). Absent means the
    * mailbox's own setting; the server appends at the point the body is fixed
    * (draft compose for Gmail, before the fingerprint for SMTP).
    */
