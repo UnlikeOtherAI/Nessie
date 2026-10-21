@@ -174,11 +174,13 @@ export const createWorkbookSiteAgentCapabilities = (options: Options): SiteAgent
         for (let index = 1; index <= 16_384; index++) if (size(index) > 0) return index
         return fail('workbook_visible_cell_required')
       }
-      const selected = input.range === undefined && input.sheet !== undefined ? {
-        r0: firstVisible((row) => model.getRowHeight(sheet, row)),
-        c0: firstVisible((column) => model.getColumnWidth(sheet, column)), r1: 0, c1: 0,
-      } : input.range === undefined ? null : parseA1Range(input.range as string)
-      if (selected && selected.r1 === 0) { selected.r1 = selected.r0; selected.c1 = selected.c0 }
+      const firstCell = () => {
+        const row = firstVisible((index) => model.getRowHeight(sheet, index))
+        const column = firstVisible((index) => model.getColumnWidth(sheet, index))
+        return { r0: row, c0: column, r1: row, c1: column }
+      }
+      const selected = input.range !== undefined ? parseA1Range(input.range as string)
+        : input.sheet !== undefined ? firstCell() : null
       if (selected && (model.getRowHeight(sheet, selected.r0) <= 0
         || model.getColumnWidth(sheet, selected.c0) <= 0)) return fail('workbook_cell_not_visible')
       lease = null

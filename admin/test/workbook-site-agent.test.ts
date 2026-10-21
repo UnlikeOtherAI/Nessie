@@ -59,6 +59,8 @@ test('workbook capabilities expose only visible cells and visible tabs; metadata
       { status: 'refused', reason: 'workbook_cell_not_visible' })
     assert.deepEqual(await fixture.invoke('select', { observation: result.observation, sheet: 2 }),
       { status: 'refused', reason: 'workbook_sheet_not_visible' })
+    assert.deepEqual(await fixture.invoke('select', { observation: result.observation, range: 'A3' }),
+      { status: 'refused', reason: 'workbook_cell_not_visible' })
   } finally { fixture.close() }
 })
 
