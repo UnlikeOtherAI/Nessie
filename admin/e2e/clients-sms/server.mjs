@@ -108,6 +108,11 @@ export const startSmsMockServer = async ({ port, publicOrigin }) => {
       }
       if (path === '/api/auth/me') return json(await getMe())
       if (telephoneReview && path === '/api/statuses' && req.method === 'GET') return json([])
+      if (telephoneReview && path === '/api/organizations/current' && req.method === 'GET') {
+        return json({ id: '22222222-2222-4222-8222-222222222222', name: 'Sample organisation',
+          logoAttachmentId: null, nameManagedExternally: true, theme: null,
+          administration: { status: 'allowed' } })
+      }
       if (telephoneReview && path.startsWith('/api/voice/telephone/profile')) {
         telephoneCalls.push({ path, method: req.method, body })
         const profile = () => ({ phone: telephone })
