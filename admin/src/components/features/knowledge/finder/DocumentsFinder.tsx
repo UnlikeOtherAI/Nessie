@@ -15,7 +15,6 @@ import { ColumnBrowserColumn } from '../../../shared/column-browser/ColumnBrowse
 import { ScreenHeader } from '../../../shared/ScreenHeader'
 import { ColumnBrowserViewport } from '../../../shared/column-browser/ColumnBrowserViewport'
 import { useKnowledge } from '../KnowledgeProvider'
-import { useOpenDocument } from '../useOpenDocument'
 import { isAgentDraft } from '../page-status'
 import { FinderListHost } from './FinderListView'
 import { FinderRootBrowserColumn } from './FinderRootBrowserColumn'
@@ -47,8 +46,8 @@ import { agentDocumentsSpaceDisplayName } from './agent-space-name'
 import { finderText } from './finder-text'
 import { FinderUploadInput, UploadLeaveGuard, useFinderUploads } from './UploadQueue'
 import { useFinderMenus } from './FinderContextMenus'
-import { ArchiveContentsDialog } from '../ArchiveContentsDialog'
 import { isArchiveFilename } from '../../../shared/file-icons'
+import { useFinderArchive } from './useFinderArchive'
 import { MoveToDialog } from './MoveToDialog'
 import { useFinderMove } from './useFinderMove'
 import { useFinderToolbar } from './useFinderToolbar'
@@ -219,22 +218,8 @@ export const DocumentsFinder = ({
 
   // Where an opened document goes: the pane beside the browser, or — on the
   // desktop shell — a window of its own. A folder never reaches it.
-  const openDocument = useOpenDocument()
-  const [archive, setArchive] = useState<{
-    pageId: string; spaceId: string; title: string; canWrite: boolean; versionId?: string
-  } | null>(null)
-  const openArchive = useCallback((pageId: string, spaceId: string, title: string,
-    canWrite: boolean, versionId?: string) => {
-    setArchive({ pageId, spaceId, title, canWrite, versionId })
-  }, [])
-  const openFileOrDocument = useCallback((page: KnowledgePageRecord, openInPlace: () => void) => {
-    if (page.kind === 'file' && isArchiveFilename(page.title)) {
-      openArchive(page.id, page.spaceId, page.title, Boolean(knowledge.selectedSpace?.canWrite),
-        page.latestVersion?.id)
-      return
-    }
-    openDocument(page, openInPlace)
-  }, [knowledge.selectedSpace?.canWrite, openArchive, openDocument])
+  const { archiveDialog, openArchive, openDocument, openFileOrDocument } =
+    useFinderArchive(Boolean(knowledge.selectedSpace?.canWrite))
 
   const openPageIn = useCallback(
     (level: FinderFolderLevel, page: KnowledgePageRecord) => {
@@ -606,7 +591,7 @@ export const DocumentsFinder = ({
       <UploadLeaveGuard queue={uploads.queue} />
       {spreadsheets.dialogs}
       {menus.dialogs}
-      {archive ? <ArchiveContentsDialog {...archive} onClose={() => setArchive(null)} open /> : null}
+      {archiveDialog}
       {transfers.prompt}
     </div>
   )
