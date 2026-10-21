@@ -38,9 +38,9 @@ export const verifyWorkbookFlow = async ({ browser, directory, width, origin }) 
   }
   const observe = async (args = {}) => {
     const inventory = await snapshot()
-    assert.equal(inventory.status, 'observed')
+    assert.equal(inventory.status, 'observed', JSON.stringify(inventory))
     const result = await execute(inventory, 'workbook_inspect', args)
-    assert.equal(result.status, 'dispatched')
+    assert.equal(result.status, 'dispatched', JSON.stringify(result))
     assert.ok(result.value.observation, JSON.stringify(result))
     return result.value
   }

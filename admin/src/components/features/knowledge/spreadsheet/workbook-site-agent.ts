@@ -44,7 +44,7 @@ type Options = {
   editing: () => boolean
   viewport: () => WorkbookViewport | null
   flush: () => void
-  redraw: () => void
+  redraw: () => void | Promise<void>
 }
 type Lease = {
   id: string
@@ -94,7 +94,7 @@ export const createWorkbookSiteAgentCapabilities = (options: Options): SiteAgent
     }
     return { ...state, selection, cells }
   }
-  const mutate = (intents: SpreadsheetIntent[]) => {
+  const mutate = async (intents: SpreadsheetIntent[]) => {
     if (!options.canEdit()) return fail('workbook_read_only')
     options.flush()
     lease = null
@@ -105,7 +105,7 @@ export const createWorkbookSiteAgentCapabilities = (options: Options): SiteAgent
     } catch {
       status = 'outcome_unknown'
     } finally {
-      try { model.resumeEvaluation(); model.evaluate(); options.flush(); options.redraw() }
+      try { model.resumeEvaluation(); model.evaluate(); options.flush(); await options.redraw() }
       catch { status = 'outcome_unknown' }
     }
     return { status, persisted: false }
@@ -114,11 +114,11 @@ export const createWorkbookSiteAgentCapabilities = (options: Options): SiteAgent
     run: (input: Record<string, unknown>) => unknown): SiteAgentCapabilityDefinition => ({
     name: `workbook_${kind}`, description, inputSchema: schemas[kind],
     annotations: { readOnlyHint: readOnly, untrustedContentHint: true, consequentialHint: !readOnly },
-    execute: (input, { signal }) => {
+    execute: async (input, { signal }) => {
       try {
         if (signal.aborted) return fail('cancelled')
         if (!validateSiteAgentCapabilityInput(schemas[kind], input)) return fail('invalid_arguments')
-        return run(input)
+        return await run(input)
       } catch (error) {
         if (error instanceof WorkbookRefusal) return { status: 'refused', reason: error.code }
         throw error
@@ -166,7 +166,7 @@ export const createWorkbookSiteAgentCapabilities = (options: Options): SiteAgent
           .filter((sheet) => sheet.visible).map(({ index, name }) => ({ index, name })), cells, truncated }
     }),
     definition('select', 'Select a visible worksheet tab by its inspected index and/or navigate to an explicit A1 range. '
-      + 'Does not read offscreen cells. Inspect again after navigation before editing or formatting.', true, (input) => {
+      + 'Does not read offscreen cells. Inspect again after navigation before editing or formatting.', true, async (input) => {
       const state = revalidate(input)
       if (input.sheet === undefined && input.range === undefined) return fail('invalid_arguments')
       const sheet = input.sheet === undefined ? state.view.sheet : Number(input.sheet)
@@ -191,7 +191,7 @@ export const createWorkbookSiteAgentCapabilities = (options: Options): SiteAgent
         model.setSelectedRange(selected.r0, selected.c0, selected.r1, selected.c1)
         model.setTopLeftVisibleCell(selected.r0, selected.c0)
       }
-      options.redraw()
+      await options.redraw()
       return { status: 'selected', sheet, selection: model.getSelectedView().range }
     }),
     definition('write', 'Replace an explicit, freshly observed visible A1 range with a rectangular matrix of text or '

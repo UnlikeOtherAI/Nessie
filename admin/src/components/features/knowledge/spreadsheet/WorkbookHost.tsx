@@ -1,5 +1,6 @@
 import { IronCalc, type IronCalcHandle, type Model } from '@ironcalc/workbook'
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { flushSync } from 'react-dom'
 import { useTranslation } from 'react-i18next'
 import type { SpreadsheetBootstrap } from '@nessie/schemas'
 import { registerSiteAgentCapabilities } from '@nessie/site-agent-browser'
@@ -181,7 +182,12 @@ export const WorkbookHost = ({
       ) !== null,
       viewport: () => workbookViewport(host),
       flush: () => { bridgeRef.current?.flushNow() },
-      redraw: () => repaintGrid(host),
+      redraw: async () => {
+        // Model navigation can move the canvas without changing its metadata.
+        // Finish IronCalc's React render/effects before leasing another view.
+        flushSync(() => repaintGrid(host))
+        await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()))
+      },
     })
     const unregister = registerSiteAgentCapabilities(host,
       capabilities.filter((capability) => mayEdit || capability.annotations?.readOnlyHint))
