@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import test from 'node:test'
-import { withSmsNumber } from './sms-domain-support.js'
+import { admittedTeamSender, withSmsNumber } from './sms-domain-support.js'
 import { allocateSmsNumber } from '../src/sms-number-allocation.js'
 import { captureSmsReceipt } from '../src/sms-receipt-intake.js'
 import { processSmsReceipt } from '../src/sms-receipt-processing.js'
@@ -18,7 +18,8 @@ test('queued, replayed and delayed-first inbound receipts remain in the original
   const fields = { AccountSid: f.number.accountSid, MessageSid: 'SM' + randomUUID().replaceAll('-', ''),
     From: '+447700900456', To: f.number.number, Body: 'Dobrý den, máme dotaz 🙂', NumMedia: '0' }
   const queued = await captureSmsReceipt(f.prisma, { kind: 'inbound', fields,
-    readInboundCreation, accountSid: f.number.accountSid, allocationId: original.id })
+    readInboundCreation, accountSid: f.number.accountSid, allocationId: original.id,
+    senderAdmission: admittedTeamSender(f.teams[0]!.id) })
   await allocateSmsNumber(f.deps, f.actor, { numberId: f.number.id, revision: 1,
     teamId: f.teams[1]!.id, name: 'Reallocated', description: '' })
   const current = await f.prisma.smsAllocation.findFirstOrThrow({ where: { numberId: f.number.id, endedAt: null } })
@@ -27,7 +28,8 @@ test('queued, replayed and delayed-first inbound receipts remain in the original
     accountSid: f.number.accountSid, allocationId: current.id }), queued)
   const lateFields = { ...fields, MessageSid: 'SM' + randomUUID().replaceAll('-', ''), Body: 'hey, cn u help?' }
   const late = await captureSmsReceipt(f.prisma, { kind: 'inbound', fields: lateFields,
-    readInboundCreation, accountSid: f.number.accountSid, allocationId: current.id })
+    readInboundCreation, accountSid: f.number.accountSid, allocationId: current.id,
+    senderAdmission: admittedTeamSender(f.teams[0]!.id) })
   let wakes = 0
   for (const receiptId of [queued, late]) await processSmsReceipt(f.prisma, { receiptId,
     onEligibleInbound: async () => { wakes += 1 } })

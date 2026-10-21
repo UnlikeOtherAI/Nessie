@@ -5,6 +5,7 @@ export const smsKeys = {
   country: (country: string) => ['sms', 'countries', country] as const,
   status: ['sms', 'status'] as const,
   candidates: (teamId: string, numberId: string) => ['sms', 'candidates', teamId, numberId] as const,
+  ownerCandidates: (teamId: string | null) => ['sms', 'owner-candidates', teamId] as const,
   /** Outside `all`: every read is a new sample of the provider's numbers, so it is read again only on request. */
   inventory: (applicationId: string, digits = '', allowCalls = true) =>
     ['sms-inventory', applicationId, digits, allowCalls] as const,

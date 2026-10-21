@@ -17,11 +17,12 @@ import { UserAvatar } from '../../shared/UserAvatar'
 import { SmsError } from './SmsPage'
 import { NumberScopePill } from './NumberScopePill'
 import { smsErrorMessage } from '../../../facades/sms/error-message'
+import { smsKeys } from '../../../facades/sms/keys'
 
 /** One live UOA roster; the picker never persists a second copy of people. */
 const useOwnerCandidates = (number: SmsNumber) => {
   const api = useApiClient()
-  return useQuery({ queryKey: ['sms-number-owner-candidates', number.teamId],
+  return useQuery({ queryKey: smsKeys.ownerCandidates(number.teamId),
     enabled: number.canManage && Boolean(number.teamId), queryFn: async () => {
       const people: TeamMemberRecord[] = []
       const cursors = new Set<string>()

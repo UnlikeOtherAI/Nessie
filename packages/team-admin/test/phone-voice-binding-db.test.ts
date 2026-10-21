@@ -50,7 +50,7 @@ test('the selected call destination controls permission and binding in one revis
         numberId: f.number.id, endedAt: null,
       } })
       await assert.rejects(choose(null, true), (error: unknown) =>
-        error instanceof SmsDomainError && error.code === 'PERSONAL_OWNER_REQUIRED')
+        error instanceof SmsDomainError && error.code === 'VOICE_DESTINATION_REQUIRED')
       assert.equal((await f.prisma.smsNumber.findUniqueOrThrow({ where: { id: f.number.id } }))
         .voiceAllowed, false)
       assert.equal(await f.prisma.phoneVoiceBinding.count({ where: { allocationId: allocation.id } }), 0)
