@@ -41,6 +41,7 @@ export const verifyVoiceDestination = async ({ page, origin, artifacts, control 
       has: page.getByRole('heading', { name: 'Voice service', exact: true }),
     }).first()
     await service.getByText('Outbound calls are domestic only.', { exact: false }).waitFor()
+    await service.getByText('speech recognition or synthesis may add charges.', { exact: false }).waitFor()
     await service.screenshot({ path: join(artifacts, `voice-service-${width}.png`),
       animations: 'disabled' })
     await Promise.all([page.waitForResponse((response) => response.url().endsWith('/voice-service')

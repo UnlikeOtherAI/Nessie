@@ -453,7 +453,7 @@
   "voiceService": "Sprachdienst",
   "voiceServiceExplanation": "Anrufe für diese Nummer ein- oder ausschalten. SMS bleiben getrennt.",
   "voiceServiceOff": "Anrufe sind für diese Nummer ausgeschaltet.",
-  "callChargesExplanation": "Das Einschalten dieser Berechtigung kostet nichts. Sobald Anrufe verfügbar sind, fallen zusätzliche Kosten für Gesprächsminuten und Live-Audio an; KI-Stimme verbraucht Token. Die Nummernmiete läuft weiter. Ausgehende Anrufe sind nur im Inland möglich.",
+  "callChargesExplanation": "Das Einschalten dieser Berechtigung kostet nichts. Die Nummernmiete läuft weiter. Anrufe und Live-Audio werden nach Nutzung berechnet; KI-Modelle verwenden Ledger-Token, und Spracherkennung oder Sprachsynthese können weitere Kosten verursachen. Ausgehende Anrufe sind nur im Inland möglich.",
   "clientsInbox": "Kundenposteingang",
   "numberSetupTitle": "Ihre Nummer wird vorbereitet",
   "numberSetupExplanation": "Nessie richtet eingehende Nachrichten automatisch ein und bereitet Ihre Nummer vor. Die Einrichtung läuft weiter, wenn Sie diese Seite verlassen.",
