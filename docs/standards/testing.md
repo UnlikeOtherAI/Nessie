@@ -24,11 +24,11 @@ change does not by itself require a Windows MSI compiler or another app build.
 Root JavaScript checks run with `node --test`; the Turbo requirement below
 applies to package tests and their workspace dependencies.
 
-The Site Agent route catalog in `packages/schemas/src/site-agent-routes.ts`
-belongs to the API and admin. Its changes skip native packaging and edge
-publication. The native-input regression gate checks that no desktop or
-executor source consumes that catalog; adding such a consumer requires
-removing this exclusion.
+The Site Agent route catalog and chat contract in
+`packages/schemas/src/site-agent-{routes,chat}.ts` belong to the API and admin.
+Their changes skip native packaging and edge publication. The native-input
+regression gate checks that no desktop or executor source consumes these
+contracts; adding such a consumer requires removing its exclusion.
 
 Native CI and automatic Windows releases share `scripts/native-build-inputs.mjs`.
 For `pnpm-lock.yaml`, it compares the resolved dependency closure of each build,

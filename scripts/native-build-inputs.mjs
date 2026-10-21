@@ -9,9 +9,10 @@ export const NATIVE_CONFIG_FILES = ['package.json', 'pnpm-workspace.yaml',
 const OTHER_PLATFORM_INPUTS = ['executor/menubar-macos/', 'executor/packaging/macos/',
   'executor/packaging/linux/'];
 const ROOT_BUILD_TOOLS = ['@types/node', 'typescript', 'tsx', 'turbo'];
-// This web route allowlist is consumed by the admin and API, never by the
+// These Site Agent contracts are consumed by the admin and API, never by the
 // executor or desktop runtime. The regression gate checks that boundary.
-const SERVER_ADMIN_SCHEMA_FILES = ['packages/schemas/src/site-agent-routes.ts'];
+const SERVER_ADMIN_SCHEMA_FILES = ['packages/schemas/src/site-agent-routes.ts',
+  'packages/schemas/src/site-agent-chat.ts'];
 
 const scalar = (value) => value.startsWith("'") ? value.slice(1, -1).replaceAll("''", "'")
   : value.startsWith('"') ? JSON.parse(value) : value;
