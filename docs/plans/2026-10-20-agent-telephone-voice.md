@@ -8,7 +8,7 @@ Audit date: 20 October 2026. Repository base: `4eec58f582c71ffee866029eec1af1d45
 
 21 October update: Agent Settings now has a separate telephone model and voice
 selector backed by authenticated Ledger discovery. The selection is stored in
-`agent_telephone_voice`; a new agent uses OpenAI `gpt-realtime` with the
+`agent_telephone_voice`; a new agent uses OpenAI `gpt-realtime-2.1` with the
 `marin` voice until a different admitted choice is saved. Discovery exposes
 Gemini and Inception as unavailable, and the UI cannot select them. The paid
 runtime below independently enforces entitlement before starting media.
