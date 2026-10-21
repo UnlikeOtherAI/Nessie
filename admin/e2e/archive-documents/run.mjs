@@ -65,6 +65,14 @@ try {
           'menus', await page.locator('[role="menu"]').count(),
           'visible', await page.locator('[role="menu"]:visible').count(),
           'items', await page.locator('[role="menuitem"]').allTextContents())
+        console.log('Archive menu ancestors', await page.evaluate(() => {
+          const rows = []
+          for (let node = document.querySelector('[role="menu"]'); node && rows.length < 7; node = node.parentElement) {
+            rows.push({ tag: node.tagName, className: node.className, hidden: node.hidden,
+              inert: node.inert, display: getComputedStyle(node).display })
+          }
+          return rows
+        }))
         await page.getByRole('menuitem', { name: 'Unarchive' }).waitFor()
         await touch.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
         await page.keyboard.press('Escape')
