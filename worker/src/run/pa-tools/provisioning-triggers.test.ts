@@ -63,7 +63,9 @@ const makeContext = (
     organization: { findUnique: async () => ({ externalOrgId: null }) },
     productAccountLink: { findUnique: async () => null },
     team: { findFirst: async () => ({ id: TEAM_ID, externalOrgId: null,
-      externalTeamId: null, systemManaged: false }) },
+      externalTeamId: null, systemManaged: false,
+      project: { organization: { externalOrgId: null } } }) },
+    teamMember: { count: async () => 1 },
     user: { findUnique: async () => ({ uoaSub: null }) },
     thread: { findFirst: async () => ({ id: THREAD_ID }) },
   }

@@ -54,7 +54,9 @@ test('agent_trigger_create preserves a local admin creator and selected team in 
       },
       // The room the trigger posts into, named in the output.
       channel: { findFirst: async () => ({ id: TARGET_CHANNEL_ID, label: 'ops', type: 'standard', visibility: 'public' }) },
-      team: { findFirst: async () => ({ id: TEAM_ID }) },
+      team: { findFirst: async () => ({ id: TEAM_ID, externalOrgId: null, externalTeamId: null,
+        project: { organization: { externalOrgId: null } } }) },
+      teamMember: { count: async () => 1 },
       agentBinding: { findFirst: async () => ({ id: 'binding-1' }) },
       thread: { findFirst: async () => ({ id: THREAD_ID }) },
       agentTrigger: {
