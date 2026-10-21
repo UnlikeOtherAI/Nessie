@@ -211,6 +211,10 @@ const client = {
       if (detailFailsOnce && detailReadFailures++ === 0) throw new Error('Fixture detail read failed once')
       return agent
     }
+    if (path === '/api/voice/telephone/models') return { protocolVersion: 'fixture', models: [], unavailable: [] }
+    if (path === `/api/agents/${agentId}/telephone-voice`) return {
+      enabled: false, provider: null, model: null, voice: null,
+    }
     if (path.startsWith('/api/settings/scoped?')) return { settings: [] }
     if (path === '/api/channels') return [{ id: channelId, label: 'A very long rehearsal channel name that must wrap on a phone', systemChannelType: 'personal_assistant' }]
     if (path === `/api/agents/${agentId}/triggers`) return []

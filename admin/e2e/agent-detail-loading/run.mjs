@@ -19,14 +19,15 @@ try {
   assert.equal(fixtureModule.status, 200, (await fixtureModule.text()).slice(0, 1200))
   const page = await browser.newPage({ viewport: { width: 589, height: 1280 } })
   const errors = []
-  page.on('pageerror', (error) => errors.push(String(error)))
+  const diagnostics = []
+  page.on('pageerror', (error) => errors.push(error.stack ?? String(error)))
   page.on('console', (message) => {
-    if (message.type() === 'error') errors.push(`console: ${message.text()}`)
+    if (message.type() === 'error') diagnostics.push(`console: ${message.text()}`)
   })
   page.on('response', (response) => {
-    if (response.status() >= 400) errors.push(`HTTP ${response.status()}: ${response.url()}`)
+    if (response.status() >= 400) diagnostics.push(`HTTP ${response.status()}: ${response.url()}`)
   })
-  page.on('requestfailed', (request) => errors.push(`request failed: ${request.url()}`))
+  page.on('requestfailed', (request) => diagnostics.push(`request failed: ${request.url()}`))
   await page.route('**/admin/agents/**', async (route) => {
     if (route.request().resourceType() !== 'document') return route.continue()
     return route.fulfill({ body: fixtureHtml, contentType: 'text/html; charset=utf-8', status: 200 })
@@ -37,6 +38,7 @@ try {
   } catch (error) {
     process.stderr.write(`Page text: ${(await page.locator('body').innerText()).slice(0, 1200)}\n`)
     process.stderr.write(`Page errors: ${JSON.stringify(errors)}\n`)
+    process.stderr.write(`Network diagnostics: ${JSON.stringify(diagnostics)}\n`)
     process.stderr.write(`Fixture requests: ${JSON.stringify(await page.evaluate(() => window.__todoFixture?.requests))}\n`)
     throw error
   }
@@ -46,6 +48,7 @@ try {
   } catch (error) {
     process.stderr.write(`Recovery page text: ${(await page.locator('body').innerText()).slice(0, 1200)}\n`)
     process.stderr.write(`Recovery page errors: ${JSON.stringify(errors)}\n`)
+    process.stderr.write(`Network diagnostics: ${JSON.stringify(diagnostics)}\n`)
     process.stderr.write(`Recovery requests: ${JSON.stringify(await page.evaluate(() => window.__todoFixture?.requests))}\n`)
     await page.screenshot({ path: resolve(output, 'agent-detail-recovery-failure.png') })
     throw error
