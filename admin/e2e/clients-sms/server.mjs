@@ -156,7 +156,9 @@ export const startSmsMockServer = async ({ port, publicOrigin }) => {
         path, method: req.method, body, ...session, origin: publicOrigin, query: url.searchParams,
       }))
       if (path === '/api/teams') return json(sms.state.teams.map((team) => ({ ...team,
-        projectId: clients.base.ids.mailbox, callProvider: 'jitsi', createdAt: now })))
+        projectId: clients.base.ids.mailbox, callProvider: 'jitsi', createdAt: now,
+        ...(telephoneReview ? { memberCount: 1, externallyManaged: true,
+          callProviderAvailability: { google_meet: false, jitsi: true, microsoft_teams: false } } : {}) })))
       await clients.respond(route, request, session.teamId)
     } catch (error) {
       res.writeHead(error.status ?? 400, { 'content-type': 'application/json', 'cache-control': 'no-store' })

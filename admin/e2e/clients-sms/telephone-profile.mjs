@@ -47,8 +47,10 @@ try {
     await page.getByRole('textbox', { name: 'Six-digit code', exact: true }).fill('123456')
     await page.getByRole('button', { name: 'Confirm code', exact: true }).click()
     await page.getByText('Verified', { exact: true }).waitFor()
-    await page.getByRole('switch', { name: 'Visible to colleagues' }).click()
-    await page.getByRole('switch', { name: 'Visible to colleagues' }).waitFor({ state: 'visible' })
+    await Promise.all([page.waitForResponse((response) => response.url().endsWith('/visibility')
+      && response.status() === 200), page.getByRole('switch', { name: 'Visible to colleagues' }).click()])
+    await page.waitForFunction(() => document.querySelector('[role="switch"][aria-label="Visible to colleagues"]')
+      ?.getAttribute('aria-checked') === 'true')
     assert.equal(await page.getByRole('switch', { name: 'Visible to colleagues' }).getAttribute('aria-checked'), 'true')
     await page.reload()
     assert.equal(await page.getByRole('switch', { name: 'Visible to colleagues' }).getAttribute('aria-checked'), 'true',
