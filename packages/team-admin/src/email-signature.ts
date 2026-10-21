@@ -32,6 +32,11 @@ const ATTACHMENT_PATH = /\/api\/attachments\/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4
 export const signatureTemplateAttachmentIds = (bodyMarkdown: string): string[] =>
   [...new Set([...bodyMarkdown.matchAll(ATTACHMENT_PATH)].map((match) => match[1]!.toLowerCase()))]
 
+/** The picture types a signature may publish: what every mail app shows, nothing scriptable. */
+export const SIGNATURE_IMAGE_MIMES = ['image/png', 'image/jpeg', 'image/gif', 'image/webp'] as const
+export const isSignatureImageMime = (mime: string): boolean =>
+  (SIGNATURE_IMAGE_MIMES as readonly string[]).includes(mime.split(';')[0]?.trim().toLowerCase() ?? '')
+
 /** Where a published signature picture is served without a session. */
 export const signaturePublicImagePath = (imageId: string): string => `/api/email-signature/images/${imageId}`
 
@@ -126,6 +131,14 @@ export const appendEmailSignature = (
   }
 }
 
+/**
+ * Whether a stored outgoing body is this request's body — as written, or with
+ * the signature that was appended when it was first fixed. A retry of the
+ * same send therefore matches even after the template has since changed.
+ */
+export const isStoredBodyOf = (stored: string, body: string): boolean =>
+  stored === body || stored.startsWith(`${body.replace(/\s+$/, '')}\n\n-- \n`)
+
 const userSignatureValues = async (
   db: Db, organizationId: string, userId: string,
 ): Promise<{ fullName: string; values: Record<string, string> } | null> => {
@@ -215,3 +228,10 @@ export const resolveMailboxSendSignature = async (
   return resolveEmailSignature(db, { organizationId: input.organizationId, sender: { kind: 'agent',
     agentId: input.author.agentId, displayName, address: input.address, settings } })
 }
+
+/** The body as it will leave through one mailbox: signed when that send carries the signature. */
+export const signOutgoingMail = async (
+  db: Db,
+  input: Parameters<typeof resolveMailboxSendSignature>[1] & { body: string },
+): Promise<{ text: string; html?: string }> =>
+  appendEmailSignature(input.body, await resolveMailboxSendSignature(db, input))
