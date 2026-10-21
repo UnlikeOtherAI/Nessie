@@ -21,6 +21,7 @@ import { TabBar } from '../../src/components/primitives/TabBar'
 import type { ModelTierChoice } from '../../src/facades/inference-models/model-tiers'
 import { initializeLocalization } from '../../src/i18n/i18n'
 import { AdminSidebarNav } from '../../src/layouts/admin-shell/AdminSidebarNav'
+import { SiteAgentDrawerContext, type SiteAgentDrawerContextValue } from '../../src/providers/site-agent-context'
 import '../../src/styles.css'
 
 /**
@@ -300,13 +301,29 @@ const Fixture = () => {
     />
   )
 
+  // The installed site agent moves Help into the shell's shared rail. Exercise
+  // that layout inside a bounded phone viewport, as in the native shell.
+  const globalRail = params.get('globalRail') === '1'
+  const drawer: SiteAgentDrawerContextValue = {
+    enabled: true,
+    mode: 'help',
+    setMode: () => undefined,
+    show: () => undefined,
+    fallbackOpen: false,
+    closeFallback: () => undefined,
+    registerRail: () => () => undefined,
+    globalRail: true,
+  }
+
   return (
-    <div className="flex min-h-screen flex-col bg-[color:var(--bg)] text-[color:var(--tx)] md:flex-row">
+    <div className={`flex flex-col bg-[color:var(--bg)] text-[color:var(--tx)] md:flex-row ${globalRail ? 'h-screen overflow-hidden' : 'min-h-screen'}`}>
       <div className="hidden w-64 shrink-0 md:block md:min-h-screen md:self-stretch">
         <AdminSidebarNav canManageOrganization isAdmin isOwner={false} isSuperAdmin={false} isUoaSession
           pathname="/admin/models" />
       </div>
-      <main className="flex min-h-screen min-w-0 flex-1 flex-col">{main}</main>
+      <main className={`flex min-w-0 flex-1 flex-col ${globalRail ? 'min-h-0 overflow-hidden' : 'min-h-screen'}`}>
+        {globalRail ? <SiteAgentDrawerContext.Provider value={drawer}>{main}</SiteAgentDrawerContext.Provider> : main}
+      </main>
     </div>
   )
 }
