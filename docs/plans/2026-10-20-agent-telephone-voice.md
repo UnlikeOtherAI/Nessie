@@ -44,6 +44,9 @@ The selected-team People roster relays UOA's optional verified, opted-in
 `identity.telephoneNumber` to colleagues and labels it verified. The
 organisation-wide roster does not include this field. UOA decides disclosure
 on each roster read; Nessie keeps no colleague telephone profile copy.
+The focused server gates are `test:telephone` on API and
+`test:voice-provider` on team-admin, run through Turbo with `DATABASE_URL`
+exported; browser verification of the profile and People views remains separate.
 An internal outbound intent claim now requires a reservation reference,
 verified model snapshot, live team voice binding and matching provider account;
 its idempotency key and reservation are unique before any Twilio effect. No
