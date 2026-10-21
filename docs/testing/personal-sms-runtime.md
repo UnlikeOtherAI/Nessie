@@ -4,7 +4,11 @@ Personal SMS belongs to a separate SMS thread in the owner's selected-team PA
 home. Each allocation, owner, verified sender and selected responder gets its
 own thread. Replies use a private prepaid dispatcher; no Clients conversation,
 contact, CRM suggestion or media-import job is created. The PA home is the
-owner's history surface. The SMS recipient sees only the SMS exchange.
+owner's history surface: its existing Conversations list (Classic) or expanded
+PA sidebar row (Tree) opens `/channels/:homeId/threads/:threadId`. The owning
+thread remains in the PA list even when a specialist authors the SMS reply;
+`personalSmsResponderId` records that separate responder. The SMS recipient sees
+only the SMS exchange. Web messages in this thread are not forwarded as SMS.
 
 ## Authority and payment
 
