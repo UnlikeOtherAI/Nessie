@@ -2,7 +2,6 @@ import { createHash, randomBytes, randomUUID, timingSafeEqual } from 'node:crypt
 import type {
   AgentAccessCredential,
   AgentAccessScope,
-  MemberRole,
   PrismaClient,
 } from '@prisma/client'
 import {
@@ -172,55 +171,6 @@ export type AgentCredentialVerification =
       scopes: AgentAccessScope[]
     }
   | { code: AgentCredentialRejection; message: string; ok: false }
-
-/**
- * The person a credential acts as, if they are still someone it may act as —
- * with their live organisation role — or null.
- *
- * Shared by every presentation of the credential: the bearer check on each MCP
- * call and the refresh that replaces an OAuth client's access token. A refresh
- * that skipped it would let a revoked person's client keep minting tokens that
- * then failed one by one.
- */
-export const liveCredentialHolder = async (
-  prisma: PrismaClient,
-  credential: Pick<AgentAccessCredential, 'organizationId' | 'tokenVersion' | 'userId'>,
-): Promise<{ role: MemberRole } | null> => {
-  const [user, membership] = await Promise.all([
-    prisma.user.findUnique({
-      select: { tokenVersion: true },
-      where: { id: credential.userId },
-    }),
-    prisma.organizationMember.findUnique({
-      select: { deactivatedAt: true, role: true },
-      where: {
-        organizationId_userId: {
-          organizationId: credential.organizationId,
-          userId: credential.userId,
-        },
-      },
-    }),
-  ])
-
-  // A forced sign-out or password change bumps the user generation, and a
-  // credential minted before it is as dead as that person's access tokens.
-  // Without this, "sign me out everywhere" would quietly mean "everywhere
-  // except the agents I lent my account to".
-  //
-  // This is deliberately NOT bound to the browser session that approved the
-  // pairing, which is the one place this credential diverges from
-  // `VoiceDeviceCredential` — that one stores a `sessionId` and dies with it,
-  // because a phone on a call is an extension of that particular sign-in. An
-  // agent is not: it runs for weeks on a machine the approver has walked away
-  // from, and closing the laptop tab that approved it must not stop it. The
-  // user-wide generation above is what covers the case that matters — "sign me
-  // out everywhere" — while an ordinary single-device logout leaves the agent
-  // running, which is what a person who paired it would expect. Revoking it
-  // deliberately is the Agent access page.
-  if (!user || user.tokenVersion !== credential.tokenVersion) return null
-  if (!membership || membership.deactivatedAt) return null
-  return { role: membership.role }
-}
 
 /**
  * Verify a presented credential and resolve who it acts as.

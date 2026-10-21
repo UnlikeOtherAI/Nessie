@@ -22,8 +22,8 @@ export const namePersonalNumbers = async (
     organizationId: actor.tenant.organizationId, teamId,
   }) : null
   if (teamId && !team) throw new Error('PERSONAL_OWNER_TEAM_UNAVAILABLE')
-  const access = team ? withUoaRosterSubjectAssertion(team,
-    actor.actionContext.uoaIdentity, {}) : withUoaOrgRosterSubjectAssertion(
+  const access = team ? await withUoaRosterSubjectAssertion(team,
+    actor.actionContext.uoaIdentity, {}) : await withUoaOrgRosterSubjectAssertion(
     org.externalOrgId, actor.actionContext.uoaIdentity, {})
   const names = new Map<string, string>()
   const cursors = new Set<string>()
