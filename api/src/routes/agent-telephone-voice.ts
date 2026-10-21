@@ -1,7 +1,9 @@
 import type { FastifyInstance } from 'fastify'
 import { z } from 'zod'
+import { selectedTeamIdOf } from '@nessie/db'
+import { isAdminActor } from '@nessie/schemas'
 import { AGENT_EDIT_AUTHORITY_ERROR_CODES, AgentEditAuthorityError, assertAgentFieldAuthority,
-  resolveSelectedTeamManagement } from '@nessie/team-admin'
+  findEntitledAgent, resolveSelectedTeamManagement } from '@nessie/team-admin'
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
 import { discoverTelephoneModels } from '../services/voice/telephony/ledger-telephone-models.js'
 import { requireMailMutationRequest } from './connected-mail.js'
@@ -29,7 +31,16 @@ export const registerAgentTelephoneVoiceRoutes = (app: FastifyInstance, deps: Ro
       deletedAt: null },
     select: { id: true, organizationId: true, teamId: true, ownerUserId: true,
       visibility: true, systemManaged: true, agentKind: true, todosEnabled: true } })
-    if (!agent || !await deps.isAgentAccessibleToActor(actor, agentId)) {
+    const visible = agent?.systemManaged
+      ? await findEntitledAgent(prisma, agentId, {
+        userId: actor.actor.actorId,
+        organizationId: actor.tenant.organizationId,
+        teamId: selectedTeamIdOf(actor.tenant),
+        includeUnbound: isAdminActor(actor),
+        includeSystemManaged: true,
+      }) !== null
+      : agent && await deps.isAgentAccessibleToActor(actor, agentId)
+    if (!agent || !visible) {
       sendApiError(reply, 404, 'AGENT_NOT_FOUND', 'Agent not found')
       return null
     }

@@ -106,7 +106,7 @@ const AttentionItems = ({
 }: Pick<AgentAboutTabProps, 'agent' | 'builtIn' | 'form' | 'onSelectTab'>) => {
   const { t } = useTranslation('agentPage')
   const isOrganizationAdmin = useIsOrganizationAdmin()
-  const mailbox = useAgentMailbox(agent.id)
+  const mailbox = useAgentMailbox(builtIn ? undefined : agent.id)
   const triggers = useAgentTriggers(agent.id, isOrganizationAdmin && !builtIn)
   const stopped = (triggers.data ?? []).filter((trigger) =>
     trigger.status === 'error' || trigger.status === 'needs_reauthorization')
@@ -164,12 +164,12 @@ const AttentionItems = ({
 export const AgentAboutTab = ({ agent, builtIn, canEdit, form, onSelectTab }: AgentAboutTabProps) => {
   const { t } = useTranslation('agentPage')
   const { t: te } = useTranslation('agents')
-  const mailbox = useAgentMailbox(agent.id)
+  const mailbox = useAgentMailbox(builtIn ? undefined : agent.id)
   const viewer = useAgentEditViewer()
   // A built-in agent's live status read is closed (it 404s); the record alone
   // says what state it was last in.
   const { data: status } = useAgentStatus(builtIn ? undefined : agent.id)
-  const { data: agents = [] } = useAgents({ scope: 'all' })
+  const { data: agents = [] } = useAgents({ scope: 'all', enabled: Boolean(agent.parentAgentId) })
   const parent = agent.parentAgentId ? agents.find((candidate) => candidate.id === agent.parentAgentId) : undefined
   // The Personal Assistant's count is its own list's (Access), not the
   // shared-agent catalogue read through a policy that decides nothing for it.

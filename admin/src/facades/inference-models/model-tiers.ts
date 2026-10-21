@@ -54,9 +54,10 @@ export {
  * when editing one, else the session's. Switched off is `{ enabled: false,
  * tiers: [] }`.
  */
-export const useEffectiveModelTiers = (agentId?: string) => {
+export const useEffectiveModelTiers = (agentId?: string, enabled = true) => {
   const apiClient = useApiClient()
   return useQuery<EffectiveModelTiers>({
+    enabled,
     placeholderData: keepPreviousData,
     queryFn: () => apiClient.get(
       agentId

@@ -1,4 +1,5 @@
 import { useCallback, useMemo } from 'react'
+import { ApiClientError } from '@nessie/client-core'
 import { AgentAvailabilityProjectionSchema, AgentRecordSchema, AgentConversationSuggestionsSchema } from '@nessie/schemas'
 import {
   infiniteQueryOptions,
@@ -53,6 +54,26 @@ export const useAgents = (options?: { enabled?: boolean; scope?: AgentListScope 
       ),
     enabled: options?.enabled ?? true,
   })
+}
+
+/** One entitled agent for its detail page, scoped to the selected team. */
+export const useAgentDetail = (agentId?: string) => {
+  const apiClient = useApiClient()
+  const content = useTeamContentContext()
+  const query = useQuery<AgentRecord>({
+    queryKey: agentKeys.detail(agentId, content.generation),
+    queryFn: () => runInAdmittedTeamContent(content, () => apiClient.get(
+      `/api/agents/${encodeURIComponent(agentId ?? '')}`,
+      AgentRecordSchema,
+    )),
+    enabled: content.key !== null && Boolean(agentId),
+    // A failed mobile read should repair itself while the page remains open.
+    refetchInterval: (query) => query.state.status === 'error'
+      && !(query.state.error instanceof ApiClientError && query.state.error.status === 404)
+      ? 15_000 : false,
+    staleTime: 30_000,
+  })
+  return { ...query, data: content.key === null ? undefined : query.data }
 }
 
 /**

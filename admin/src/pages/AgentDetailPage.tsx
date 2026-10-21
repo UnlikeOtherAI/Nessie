@@ -1,11 +1,12 @@
 import { useOpenRoute } from '../navigation/useOpenRoute'
+import { ApiClientError } from '@nessie/client-core'
 import { useMemo } from 'react'
 import { useLocation, useParams } from 'react-router-dom'
 import { AgentPage } from '../components/features/agents/page/AgentPage'
 import { NewAgentFlow } from '../components/features/agents/page/NewAgentFlow'
 import { QueryState } from '../components/shared/QueryState'
 import { ScreenHeader } from '../components/shared/ScreenHeader'
-import { useAgents } from '../facades/agents/hooks'
+import { useAgentDetail } from '../facades/agents/hooks'
 import { useAgentPreviewDoorway } from '../providers/useDirectConversationNavigation'
 import { usePhoneNavigation } from '../navigation/PhoneNavigationContext'
 import { useTranslation } from 'react-i18next'
@@ -28,10 +29,9 @@ export const AgentDetailPage = () => {
   const navigate = useOpenRoute()
   const navigation = usePhoneNavigation()
   const { agentId } = useParams<{ agentId?: string }>()
-  // `scope: 'all'` so a built-in agent (or a helper another agent started)
-  // resolves too — the same list the Agents page renders.
-  const agentsQuery = useAgents({ scope: 'all' })
-  const agent = agentId ? agentsQuery.data?.find((candidate) => candidate.id === agentId) : undefined
+  const agentQuery = useAgentDetail(agentId)
+  const agent = agentQuery.data
+  const notFound = agentQuery.error instanceof ApiClientError && agentQuery.error.status === 404
   const onBack = () => {
     if (navigation) {
       navigation.performBack()
@@ -52,7 +52,7 @@ export const AgentDetailPage = () => {
           errorLabel={t('detail.loadFailed')}
           isEmpty
           loadingLabel={t('detail.loading')}
-          query={agentsQuery}
+          query={{ ...agentQuery, isError: agentQuery.isError && !notFound }}
         >
           {() => null}
         </QueryState>
