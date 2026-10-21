@@ -6,7 +6,8 @@ import { ticketWorkStandingRefusal } from './ticket-work-standing-gate.js'
 import { clientsReplyRunRefusal } from './clients-reply-setup.js'
 import { internalEventRunRefusal } from './internal-event-run-setup.js'
 import { emailReplyReadRefusal } from './email-trigger-reply-confinement.js'
-import { PERSONAL_SMS_BOOKING_PURPOSE, personalSmsBookingToolAllowed } from '../../control/personal-sms-booking.js'
+import { isPersonalGuestBookingPurpose, personalGuestBookingKind, personalGuestBookingToolAllowed }
+  from '@nessie/team-admin'
 
 /** Transport/work-purpose confinement precedes tool grants and human approvals. */
 export const runToolConfinement = async (prisma: PrismaClient, input: {
@@ -19,11 +20,11 @@ export const runToolConfinement = async (prisma: PrismaClient, input: {
     return { message: 'Personal SMS authority is no longer available.',
       source: 'personal_sms_authority', reason: 'tool_not_granted' as const }
   }
-  if (actorContext.actionContext.purpose === PERSONAL_SMS_BOOKING_PURPOSE) {
-    const operation = await prisma.smsOperation.findFirst({ where: { kind: 'personal_booking',
+  if (isPersonalGuestBookingPurpose(actorContext.actionContext.purpose)) {
+    const operation = await prisma.smsOperation.findFirst({ where: { kind: personalGuestBookingKind(actorContext.actionContext.purpose),
       organizationId: context.channel.organizationId, input: { path: ['runId'], equals: context.run.id } } })
     const booking = (operation?.input as Record<string, unknown> | undefined)?.booking
-    if (!personalSmsBookingToolAllowed(toolName, args, booking)) {
+    if (!personalGuestBookingToolAllowed(toolName, args, booking)) {
       return { message: 'This scheduling request permits only its exact owner-approved calendar creation.',
         source: 'personal_sms_booking', reason: 'tool_not_granted' as const }
     }

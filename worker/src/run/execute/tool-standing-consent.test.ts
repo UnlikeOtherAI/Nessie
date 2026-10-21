@@ -15,11 +15,12 @@ test('Gmail requires exact human approval before a standing lookup or family exe
   assert.equal(familyCalls, 0)
 })
 
-test('guest SMS booking always pins owner approval even without attendees or with a family exemption', async () => {
+for (const purpose of ['personal_sms.booking_request', 'personal_voice.booking_request']) {
+test(`${purpose} pins owner approval even without attendees or with a family exemption`, async () => {
   let standingCalls = 0
   const result = await applyToolStandingConsent({
     prisma: {} as never, context: {} as never,
-    toolActorContext: { actionContext: { purpose: 'personal_sms.booking_request', effectiveUserId: 'owner' } } as never,
+    toolActorContext: { actionContext: { purpose, effectiveUserId: 'owner' } } as never,
     auth: { structuralGate: async () => { standingCalls++; return { escalate: false } } } as never,
     toolName: 'calendar_event_create', args: { title: 'Lunch' }, verifiedApprovalId: undefined,
     rawPolicyDecision: { allowed: true, policySource: 'default' },
@@ -28,6 +29,8 @@ test('guest SMS booking always pins owner approval even without attendees or wit
   assert.equal(result.structuralApprover, 'owner')
   assert.equal(standingCalls, 0)
 })
+
+}
 
 test('the exact verified owner proof permits the frozen scheduling call without another approval', async () => {
   const result = await applyToolStandingConsent({

@@ -747,3 +747,14 @@ has no generated declarations. The full API Turbo gate stops at that same
 worker build prerequisite; the 46-test result above is the direct package run,
 not a green Turbo gate. These checks do not establish real Twilio cutoff,
 UOA reservation concurrency, paid Ledger egress or invoice reconciliation.
+
+### Personal guest calendar tools
+
+The telephone runtime now reuses the SMS guest calendar/owner-review services
+through team-admin. Verified personal guests can request bounded free/busy or
+queue an exact appointment for owner approval. The caller receives no private
+calendar details or review transcript. Public search retains its Ledger tool
+billing; audio and tool-result continuations retain prepaid voice metering.
+Owner review uses ordinary owner inference. The existing PA Conversations list
+and approval card own review; persisted approval and live provider proof remain
+acceptance gates. See [personal transport verification](../testing/personal-sms-runtime.md#personal-telephone-guests).

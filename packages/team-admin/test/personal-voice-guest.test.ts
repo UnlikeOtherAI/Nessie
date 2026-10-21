@@ -1,0 +1,68 @@
+import assert from 'node:assert/strict'
+import test from 'node:test'
+import type { PrismaClient } from '@prisma/client'
+import { personalGuestBookingKey, personalGuestBookingToolAllowed } from '../src/personal-guest-booking.js'
+import { resolvePersonalVoiceGuest } from '../src/personal-voice-guest-authority.js'
+
+const binding = { callId: 'call', callerSubject: 'guest', callerTokenVersion: 2,
+  ownerSubject: 'owner', bindingRevision: 3, responderId: 'agent', allocationId: 'allocation' }
+const input = { organizationId: 'org', teamId: 'team', binding, active: true }
+const call = { id: 'call', direction: 'inbound', callerAccessScope: 'personal_guest', callerSubject: 'guest',
+  callerTokenVersion: 2, agentId: 'agent', allocationId: 'allocation', bindingRevision: 3,
+  billingReservationId: 'reservation', billingState: 'reserved', proofState: 'registered_caller_id',
+  createdAt: new Date(), endedAt: null, streamSid: 'stream', callerProofExpiresAt: new Date(Date.now() + 60_000),
+  fromNumber: '+447700900123' }
+const allocation = { personalOwnerSub: 'owner', voiceBinding: { agentId: 'agent', revision: 3, inboundEnabled: true } }
+const fixture = (changedCall = {}, changedAllocation = {}) => ({
+  phoneCall: { findFirst: async () => ({ ...call, ...changedCall }) },
+  smsAllocation: { findFirst: async () => ({ ...allocation, ...changedAllocation }) },
+}) as unknown as PrismaClient
+
+test('voice guest authority refuses owner scope, changed subject/revision, expired or ended live calls', async () => {
+  for (const changed of [{ callerAccessScope: 'personal_owner' }, { callerSubject: 'other' },
+    { callerTokenVersion: 4 }, { bindingRevision: 4 }, { endedAt: new Date() },
+    { callerProofExpiresAt: new Date(0) }, { billingReservationId: null }]) {
+    assert.equal(await resolvePersonalVoiceGuest(fixture(changed), input, {
+      admission: async () => { assert.fail('must not consult or expose owner data') },
+    }), null)
+  }
+})
+
+test('voice guest authority rechecks UOA and never accepts revoked guest or removed owner', async () => {
+  for (const status of ['no_match', 'pending', 'ambiguous', 'owner_inactive'] as const) {
+    let checked = false
+    assert.equal(await resolvePersonalVoiceGuest(fixture(), input, { admission: async request => {
+      checked = true
+      assert.deepEqual(request, { organizationId: 'org', teamId: 'team', callId: 'call',
+        number: '+447700900123', ownerSubject: 'owner' })
+      return { status, authentication: 'none' }
+    } }), null)
+    assert.equal(checked, true)
+  }
+})
+
+test('ended call review still requires fresh UOA rather than inheriting its old admission', async () => {
+  let checked = false
+  assert.equal(await resolvePersonalVoiceGuest(fixture({ endedAt: new Date(), billingState: 'settled',
+    callerProofExpiresAt: new Date(0) }), { ...input, active: false }, { admission: async () => {
+    checked = true; return { status: 'no_match', authentication: 'none' }
+  } }), null)
+  assert.equal(checked, true)
+})
+
+test('voice booking keys bind the provider tool call and cannot collide with SMS booking keys', () => {
+  const origin = { ...binding, kind: 'voice' as const, toolCallId: 'provider-call' }
+  assert.equal(personalGuestBookingKey(origin), personalGuestBookingKey(origin))
+  assert.notEqual(personalGuestBookingKey(origin), personalGuestBookingKey({ ...origin, callId: 'other-call' }))
+  assert.notEqual(personalGuestBookingKey(origin), personalGuestBookingKey({ ...origin, toolCallId: 'other-tool' }))
+  assert.notEqual(personalGuestBookingKey(origin), personalGuestBookingKey({ kind: 'sms',
+    receiptId: 'call', delegateRevision: 'revision' }))
+})
+
+test('voice and SMS share exact booking confinement and reject private event access or attendee additions', () => {
+  const booking = { title: 'Appointment', start: '2026-10-22T12:00:00Z', end: '2026-10-22T12:30:00Z' }
+  assert.equal(personalGuestBookingToolAllowed('calendar_event_create', booking, booking), true)
+  assert.equal(personalGuestBookingToolAllowed('calendar_event_create', { ...booking, attendees: ['private'] }, booking), false)
+  assert.equal(personalGuestBookingToolAllowed('calendar_event_list', {}, booking), false)
+  assert.equal(personalGuestBookingToolAllowed('calendar_event_create', { ...booking, title: 'Changed' }, booking), false)
+})
