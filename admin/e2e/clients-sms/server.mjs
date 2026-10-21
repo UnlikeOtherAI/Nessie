@@ -107,6 +107,7 @@ export const startSmsMockServer = async ({ port, publicOrigin }) => {
         return json({ token, me: await getMe() })
       }
       if (path === '/api/auth/me') return json(await getMe())
+      if (telephoneReview && path === '/api/statuses' && req.method === 'GET') return json([])
       if (telephoneReview && path.startsWith('/api/voice/telephone/profile')) {
         telephoneCalls.push({ path, method: req.method, body })
         const profile = () => ({ phone: telephone })
