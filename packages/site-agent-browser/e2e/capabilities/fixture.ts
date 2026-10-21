@@ -37,7 +37,7 @@ const context = (document as Document & { modelContext: {
 } }).modelContext
 let epoch = crypto.randomUUID()
 let retired = 0
-let beforeMutation: 'none' | 'assistant' | 'business' = 'none'
+let beforeMutation: 'none' | 'assistant' | 'business' | 'interaction' = 'none'
 const tools = createPageTools({ document, epoch: () => epoch, roots: () => siteAgentHostRoots(document),
   showHelp: () => false, back: () => render('list'), onCapabilitiesChanged: () => { epoch = crypto.randomUUID(); retired++ },
   beforeAction: async () => {
@@ -48,6 +48,7 @@ const tools = createPageTools({ document, epoch: () => epoch, roots: () => siteA
       document.body.setAttribute('data-assistant-state', 'closed')
     }
     if (mutation === 'business') main.querySelector('h1')!.textContent = 'Changed business page'
+    if (mutation === 'interaction') main.querySelector<HTMLInputElement>('[aria-label="Uncontrolled choice"]')!.click()
     if (mutation !== 'none') await new Promise((resolve) => setTimeout(resolve, 0))
   },
 })
@@ -70,6 +71,7 @@ const render = (screen: 'list' | 'detail' | 'edit') => {
   if (screen === 'list') {
     main.innerHTML = '<h1>Items</h1><table><tbody><tr tabindex="0"><td>Sample item</td></tr></tbody></table>'
       + '<details><summary>Advanced options</summary><p>Additional page functionality</p></details>'
+      + '<label>Uncontrolled choice<input aria-label="Uncontrolled choice" type="checkbox"></label>'
       + '<button style="opacity:0">TRANSPARENT_CONTROL_SENTINEL</button>'
       + '<div style="opacity:0"><button>TRANSPARENT_ANCESTOR_SENTINEL</button><p>TRANSPARENT_TEXT_SENTINEL</p></div>'
     main.querySelector('tr')!.addEventListener('click', () => render('detail'))

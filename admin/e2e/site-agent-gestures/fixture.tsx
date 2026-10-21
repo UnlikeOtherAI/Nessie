@@ -11,9 +11,13 @@ import { buildFinderMenu, type FinderMenuHandlers } from '../../src/components/f
 import { clickModifier, emptyFinderSelection, finderSelectionReducer } from
   '../../src/components/features/knowledge/finder/finder-selection'
 import '../../src/styles.css'
+import { PickerOwners } from './PickerOwners'
 
+let beforeAction: (() => Promise<void>) | undefined
+let preparing = false
+let release: (() => void) | undefined
 const tools = createPageTools({ document, epoch: () => 'gesture-fixture', roots: () => siteAgentHostRoots(document),
-  back: () => undefined, showHelp: () => false })
+  back: () => undefined, showHelp: () => false, beforeAction: () => beforeAction?.() ?? Promise.resolve() })
 const Fixture = () => {
   const [selection, dispatch] = useReducer(finderSelectionReducer, undefined, () => emptyFinderSelection('folder'))
   const [titles, setTitles] = useState(['Plan', 'Notes', 'Outline'])
@@ -70,6 +74,7 @@ const Fixture = () => {
     <label><input aria-label="Notify" checked={checked} onChange={(event) => setChecked(event.target.checked)}
       type="checkbox" />Notify</label>
     <input aria-label="Partial choice" ref={(element) => { if (element) element.indeterminate = true }} type="checkbox" />
+    <label><input aria-label="Uncontrolled choice" type="checkbox" />Uncontrolled choice</label>
     <button aria-selected={tab} onClick={() => setTab((value) => !value)} role="tab">Details tab</button>
     <button aria-expanded="false" aria-pressed="mixed">Stateful action</button>
     <label>Queue<select aria-label="Queue" onChange={(event) => setQueue(event.target.value)} value={queue}>
@@ -79,10 +84,14 @@ const Fixture = () => {
     <button onClick={() => undefined}>Primary only</button>
     {unstable && <button data-nessie-site-agent-gestures="double" onClick={() => setUnstable(false)}
       onDoubleClick={() => setInfo('UNSAFE_DOUBLE_SENTINEL')}>Changing gesture owner</button>}
+    <PickerOwners />
     <ContextMenu anchor={menu.anchor} items={items} label="Document actions" onClose={menu.close}
       returnFocusRef={returnFocusRef} />
   </main>
 }
 await initializeLocalization()
 createRoot(document.getElementById('root')!).render(<LocalBackProvider><Fixture /></LocalBackProvider>)
-Object.assign(window, { siteAgentGestureFixture: { tools, dispose: () => tools.dispose() } })
+Object.assign(window, { siteAgentGestureFixture: { tools, dispose: () => tools.dispose(),
+  holdAction: () => { beforeAction = () => new Promise<void>((resolve) => { preparing = true; release = resolve }) },
+  preparing: () => preparing, releaseAction: () => { beforeAction = undefined; preparing = false; release?.() },
+} })

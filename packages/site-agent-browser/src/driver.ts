@@ -4,6 +4,7 @@ import { SITE_AGENT_FILL_TYPES } from './control-support.js'
 import { siteAgentEditableControl } from './editable-control.js'
 import { executeSiteAgentCallback } from './capability-execution.js'
 import { siteAgentControlGestures, siteAgentControlModifiers, siteAgentContextPoint } from './control-gestures.js'
+import { dispatchSiteAgentEvent } from './control-events.js'
 
 export const prepareSiteAgentTarget = (element: Element, document: Document): string | null => {
   if (!element.isConnected) return 'stale_target'
@@ -29,8 +30,8 @@ const setNativeValue = (element: HTMLInputElement | HTMLTextAreaElement, value: 
   const descriptor = Object.getOwnPropertyDescriptor(prototype, 'value')
   if (!descriptor?.set) throw new Error('value_setter_unavailable')
   descriptor.set.call(element, value)
-  element.dispatchEvent(new Event('input', { bubbles: true }))
-  element.dispatchEvent(new Event('change', { bubbles: true }))
+  dispatchSiteAgentEvent(element, new Event('input', { bubbles: true }))
+  dispatchSiteAgentEvent(element, new Event('change', { bubbles: true }))
 }
 
 /** Only observed refs and closed operations are accepted. Dispatch is never business success. */
@@ -59,7 +60,15 @@ export const executeSiteCommand = async (
         key as typeof supported[number]))) return { status: 'unsupported', error: 'unsupported_gesture' }
     observer.invalidate()
     try {
-      if (gesture === 'primary' && !Object.values(command.modifiers ?? {}).some(Boolean)) element.click()
+      if (gesture === 'primary' && !Object.values(command.modifiers ?? {}).some(Boolean)) {
+        if (element instanceof HTMLInputElement || element instanceof HTMLTextAreaElement) {
+          element.focus({ preventScroll: true })
+          if (signal?.aborted || prepareSiteAgentTarget(element, document)) {
+            return { status: 'failed', error: 'stale_target' }
+          }
+        }
+        element.click()
+      }
       else {
         const rect = element.getBoundingClientRect()
         const point = element.hasAttribute('data-nessie-site-agent-context-only')

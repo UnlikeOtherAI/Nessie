@@ -141,6 +141,13 @@ try {
       capabilityFingerprint: businessLease.value.capabilityFingerprint, arguments: { name: 'Must not change' },
     })).status, 'failed')
     assert.equal(await page.evaluate(() => window.capabilitiesFixture.getNativeCalls()), 2)
+    const interactionLease = await inspect()
+    await page.evaluate(() => window.capabilitiesFixture.beforeMutation('interaction'))
+    assert.equal((await execute('page_tool_execute', {
+      ref: interactionLease.value.capabilities.find(({ name }) => name === 'record_patch').ref,
+      capabilityFingerprint: interactionLease.value.capabilityFingerprint, arguments: { name: 'Must not change after input' },
+    })).status, 'failed')
+    assert.equal(await page.evaluate(() => window.capabilitiesFixture.getNativeCalls()), 2)
     assert.ok((await page.evaluate(() => window.capabilitiesFixture.nativeNames())).some((name) => name.includes('canvas_selection')))
     assert.equal((await page.evaluate(() => window.capabilitiesFixture.executePublished())).status, 'dispatched')
     assert.equal(await page.evaluate(() => window.capabilitiesFixture.getLocalCalls()), 1)
