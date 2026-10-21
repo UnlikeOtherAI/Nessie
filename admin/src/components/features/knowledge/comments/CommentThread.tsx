@@ -49,16 +49,30 @@ const CommentRow = ({
       aria-label={t('commentByActions', { name: author.displayName })}
       className="admin-comment-row admin-msg-row relative"
       data-actions-open={open}
+      data-nessie-site-agent-context-only=""
+      data-nessie-site-agent-gestures="context"
+      onContextMenu={(event) => {
+        if ((event.target as Element).closest(
+          'button, a, input, textarea, select, [role="button"], [contenteditable="true"]',
+        )) return
+        event.preventDefault()
+        event.stopPropagation()
+        setOpen(true)
+      }}
       onKeyDown={(event) => {
         // Keyboard parity with the touch toggle makes the action bar reachable
         // without turning an ordinary fine-pointer click into sticky state.
         // Only respond when the row itself is focused, never a child control.
-        if ((event.key === 'Enter' || event.key === ' ') && event.target === event.currentTarget) {
+        const context = event.key === 'ContextMenu' || (event.key === 'F10' && event.shiftKey)
+        if ((context || event.key === 'Enter' || event.key === ' ') && event.target === event.currentTarget) {
           event.preventDefault()
-          setOpen((value) => !value)
+          setOpen((value) => context || !value)
         }
       }}
       onPointerDown={(event) => {
+        if ((event.target as Element).closest(
+          'button, a, input, textarea, select, [role="button"], [contenteditable="true"]',
+        )) return
         if (event.pointerType !== 'mouse') setOpen((value) => !value)
       }}
       role="group"

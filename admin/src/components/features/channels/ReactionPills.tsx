@@ -135,6 +135,13 @@ const ReactionPill = ({ summary, onToggle }: ReactionPillProps) => {
   }
 
   const handleKeyDown = (event: KeyboardEvent<HTMLButtonElement>) => {
+    if (event.key === 'ContextMenu' || (event.key === 'F10' && event.shiftKey)) {
+      event.preventDefault()
+      event.stopPropagation()
+      clearPressTimer()
+      setOpen(true)
+      return
+    }
     if (event.key === 'Escape' && open) {
       event.stopPropagation()
       setOpen(false)
@@ -142,10 +149,12 @@ const ReactionPill = ({ summary, onToggle }: ReactionPillProps) => {
   }
 
   const handleContextMenu = (event: MouseEvent<HTMLButtonElement>) => {
-    // Long-press on touch devices must open the popover, not the browser menu.
-    if (open || suppressClick.current) {
-      event.preventDefault()
-    }
+    // Context activation reveals names without running the pill's primary
+    // reaction toggle. A completed touch long-press still suppresses its click.
+    event.preventDefault()
+    event.stopPropagation()
+    clearPressTimer()
+    setOpen(true)
   }
 
   return (
@@ -159,6 +168,7 @@ const ReactionPill = ({ summary, onToggle }: ReactionPillProps) => {
         aria-label={toggleLabel}
         aria-pressed={reactedByMe}
         className={reactedByMe ? 'reaction-pill reaction-pill-active' : 'reaction-pill'}
+        data-nessie-site-agent-gestures="context"
         type="button"
         onBlur={() => setOpen(false)}
         onClick={handleClick}

@@ -1,5 +1,15 @@
 # Site agent first-party pilot
 
+The manual `test:e2e:site-agent-message-actions` journey renders actual
+`ChannelMessageRow`, `CommentThread` and `ReactionPills` owners at 1280/390 px.
+It uses SDK observations and explicit context gestures to reveal their existing
+controls, then ordinary SDK clicks/fill to reach actions and the comment edit
+composer. Inspection/context must leave reactions unchanged. Keyboard/touch
+parity, private markers, covered-page refs and revoked write permission are
+included. Screenshots and bounded failure diagnostics use the same external
+evidence directory; the combined frame journey includes this case. It is
+manual-only and never runs in CI.
+
 The manual `test:e2e:site-agent-newsletter` command verifies the actual Puck
 editor, renderer-published block visibility, privacy markers, safe markup,
 selection/order, readonly and revision autosave conflicts at desktop and phone

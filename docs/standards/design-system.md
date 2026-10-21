@@ -405,6 +405,15 @@ and browser verification follow [specialist team diagrams](../testing/specialist
   The toolbar fades for 200ms before dismissal; reduced motion dismisses it
   immediately. Dismissal also closes its reaction picker. Mouse hover and
   keyboard focus keep their existing reveal behavior.
+- **Context activation reveals the existing message controls.** Channel and
+  comment rows accept ContextMenu/Shift+F10; Enter/Space and touch toggle the
+  same row state. Child controls retain their own gestures. A reaction pill's
+  context activation shows who reacted without toggling the reaction; its
+  ordinary click and touch long-press keep their existing behavior. These
+  owners explicitly declare the SDK `context` gesture; rows advertise no
+  primary click. Their existing permissions still decide which toolbar
+  buttons exist. The Site agent uses these gestures and then observes/clicks
+  the normal controls, with no second menu or arbitrary keyboard bridge.
 - **One composer, and at rest it is one line.** Every message composer is
   `components/features/channels/ChannelComposer.tsx` (six call sites, the New
   message page's first message among them — so it pastes, attaches and
