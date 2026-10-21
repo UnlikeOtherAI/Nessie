@@ -4,6 +4,7 @@ import { useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import { MemoryRouter } from 'react-router-dom'
 import type { BoardCardDisplayRecord, BoardEpicDisplayRecord, DashboardLayout, DashboardWidgetKind } from '@nessie/schemas'
+import { TaskIdSchema } from '@nessie/schemas'
 import { DashboardGrid } from '../../src/components/features/dashboards/DashboardGrid'
 import { KanbanBoard } from '../../src/components/features/projects/kanban/KanbanBoard'
 import { BoardEpicsProvider } from '../../src/components/features/projects/kanban/board-epics'
@@ -41,8 +42,10 @@ const Fixture = () => {
     post: async (path: string, body: { parentTaskId?: string | null }) => {
       calls.push({ path, body })
       const taskId = path.split('/')[3]
-      if (path.endsWith('/group')) setTasks((current) => current.map((task) => task.id === taskId
-        ? { ...task, parentTaskId: body.parentTaskId ?? null } : task))
+      if (path.endsWith('/group')) {
+        const parentTaskId = body.parentTaskId == null ? null : TaskIdSchema.parse(body.parentTaskId)
+        setTasks((current) => current.map((task) => task.id === taskId ? { ...task, parentTaskId } : task))
+      }
       return { projectId: id(31), previousParentTaskId: null }
     },
   } as unknown as ApiClient
