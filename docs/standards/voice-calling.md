@@ -57,6 +57,12 @@ CallSid and immutable caller/destination against the existing paid intent. It
 can prove a previously uncertain dispatch. Until Ledger server media and UOA
 voice settlement are connected, its TwiML states the voice service is
 unavailable and hangs up; it never opens an AI media stream.
+The media lease helper is not connected to a webhook yet. Once admission is
+ready, it may issue a 90-second nonce only for a paid call with a selected
+agent and model. A repeated signed answer gets the same nonce, while the first
+matching stream start claims it under the call row lock. A verified member's
+per-call proof must still be live at claim time. This helper is not an audio
+gateway and does not enable any number's VoiceUrl.
 Spec and phasing:
 [docs/plans/2026-09-02-gemini-voice-calling/overview.md](../plans/2026-09-02-gemini-voice-calling/overview.md).
 

@@ -82,6 +82,11 @@ application route invokes dispatch yet.
 The signed outbound answer webhook now pins the provider CallSid to the paid
 intent and validates the stored From/To. It currently returns unavailable
 TwiML for every call, so no AI session or paid user-facing route is active.
+The unconnected media lease helper now creates a short-lived, deterministic
+nonce for signed answer retries and claims one Twilio stream under a database
+lock. It refuses unpaid calls, missing agent/model snapshots and expired
+member call proofs. The websocket gateway and provider runtime still need to
+consume this lease; no TwiML path issues it yet.
 New number setup defaults to voice-capable inventory and an "Allow calls"
 choice. Older API purchase callers that omit the choice remain SMS-only. The
 number detail can change that permission independently of SMS.
