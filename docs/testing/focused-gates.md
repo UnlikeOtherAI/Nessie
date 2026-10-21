@@ -41,6 +41,16 @@ The combined frame journey includes workbook, newsletter and message-action
 cases; standalone commands isolate failures without recompiling unrelated flows.
 The schema package's ordinary test covers publication-context protocol bounds.
 
+The SDK's local-only `test:e2e:embed` also checks the `page_screenshot` tool
+through the actual built drop-in script and MessageChannel at 1280 and 390 px.
+Inspect its returned JPEG artifacts as well as the pixel assertions: covered
+business content must remain visible without the assistant or private fields.
+The frame journey checks the human-visible preview and metadata-only model
+request. Screenshot bytes must never enter procedure publication contexts.
+The manual [button census](site-agent-live-button-census.md) independently
+compares visible actions with native WebMCP refs. Unvisited templates, truncated
+views and blocked requests remain partial results, never a whole-app pass.
+
 The manual live driver uses the actual LoginPage one-off grant, installation form,
 paid Help/Chat turns and explicit reviewed save. See [live verification](site-agent-live.md)
 for its loopback-only intake and external, content-free receipts. Its focused intake
