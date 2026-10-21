@@ -41,6 +41,10 @@ try {
     await page.getByText('+447700900999', { exact: true }).waitFor()
     assert.equal(await page.getByRole('button', { name: 'Verify my number', exact: true }).count(), 0,
       'No verification action without a same-country sender')
+    await section.getByText('Verification is available when this team has a registered text number in the same country.')
+      .waitFor()
+    assert.equal(await section.getByText('Your existing verified number stays active until this number is verified.')
+      .count(), 0, 'A first number has no older verified number to preserve')
     await section.screenshot({ path: join(artifacts, `telephone-no-sender-${width}.png`),
       animations: 'disabled' })
 

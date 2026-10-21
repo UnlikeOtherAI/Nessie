@@ -70,7 +70,7 @@ export const TelephoneProfileSection = () => {
         {phone.verifiedAt ? <Pill tone="success" uppercase={false}>{t('telephone.verified')}</Pill> : null}</span>
     </SettingsRow> : null}
     {phone?.pendingNumber && phone.pendingNumber !== phone.number ? <SettingsRow
-      title={t('telephone.pending')} description={t('telephone.pendingHint')}>
+      title={t('telephone.pending')} description={phone.number ? t('telephone.pendingHint') : undefined}>
       <span>{phone.pendingNumber}</span>
     </SettingsRow> : null}
     <SettingsRow title={phone?.number || phone?.pendingNumber
