@@ -73,14 +73,18 @@ const render = (screen: 'list' | 'detail' | 'edit') => {
   cleanupEditor()
   history.pushState({}, '', `/${screen}`)
   if (screen === 'list') {
-    main.innerHTML = '<h1>Items</h1><table><tbody><tr tabindex="0"><td>Sample item</td></tr>'
+    main.innerHTML = '<h1>Items</h1><table style="width:100%;table-layout:fixed;border-spacing:12px 0"><tbody>'
+      + '<tr tabindex="0"><td>Sample item</td><td></td></tr>'
       + '<tr id="lease-record-row" data-record-id="record-one"><td id="lease-record-label">Lease context</td>'
       + '<td><button id="lease-record-action">Delete record</button></td></tr>'
+      + '<tr id="nested-only-row" tabindex="0"><td colspan="2" style="padding:0">'
+      + '<button id="nested-only-action" style="width:100%;height:100%">Nested only action</button></td></tr>'
       + '<tr id="lease-other-row" data-record-id="record-two"><td>Other record</td></tr></tbody></table>'
       + '<div id="lease-unmarked-row"><span id="unmarked-record-label">Unmarked record one</span>'
       + '<button id="unmarked-record-action">Delete unmarked record</button></div>'
       + '<details><summary>Advanced options</summary><p>Additional page functionality</p></details>'
       + '<a href="#details">Item guide</a><button aria-label="Open item options"><svg aria-hidden="true"></svg></button>'
+      + '<button id="hit-test-action" style="width:240px;height:48px">Hit test action</button>'
       + '<p id="lease-clock">Tick 0</p><button id="lease-action">Lease action</button>'
       + '<label id="lease-field-label">Lease field<input id="lease-field"></label>'
       + '<label>Lease checkbox<input id="lease-checkbox" type="checkbox"></label>'
@@ -93,6 +97,10 @@ const render = (screen: 'list' | 'detail' | 'edit') => {
       + '<button style="opacity:0">TRANSPARENT_CONTROL_SENTINEL</button>'
       + '<div style="opacity:0"><button>TRANSPARENT_ANCESTOR_SENTINEL</button><p>TRANSPARENT_TEXT_SENTINEL</p></div>'
     main.querySelector('tr')!.addEventListener('click', () => render('detail'))
+    main.querySelector<HTMLButtonElement>('#hit-test-action')!.addEventListener('click', (event) => {
+      const click = event as MouseEvent
+      main.setAttribute('data-hit-test-click', `${click.clientX},${click.clientY}`)
+    })
     main.querySelector<HTMLButtonElement>('#lease-action')!.onclick = () => main.setAttribute('data-lease-action', 'used')
     main.querySelectorAll('#lease-checkbox, #lease-input, #lease-textarea, #lease-select').forEach((element) => {
       element.addEventListener('input', () => formStateEvents++)
@@ -233,6 +241,28 @@ fixtureWindow.capabilitiesFixture = {
   registerRecord, removeRecord: () => recordController.abort(), getNativeCalls: () => nativeCalls,
   getLocalCalls: () => localCalls, removeLocal: () => unregisterLocal(),
   coverageInventory,
+  coverHitTarget: (targetId: string, mode: 'partial' | 'full') => {
+    document.getElementById('site-agent-hit-cover')?.remove()
+    const target = document.getElementById(targetId)
+    if (!target) throw new Error('hit_test_target_missing')
+    target.scrollIntoView({ block: 'center', inline: 'nearest', behavior: 'instant' })
+    const rect = target.getBoundingClientRect()
+    const cover = document.createElement('div')
+    cover.id = 'site-agent-hit-cover'
+    const width = mode === 'partial' ? rect.width / 2 : rect.width
+    const height = rect.height
+    cover.style.cssText = `position:fixed;left:${rect.left + (rect.width - width) / 2}px;`
+      + `top:${rect.top + (rect.height - height) / 2}px;width:${width}px;height:${height}px;`
+      + 'z-index:50000;background:rgba(20,20,20,.35);pointer-events:auto'
+    document.body.append(cover)
+    return { target: { left: rect.left, right: rect.right, top: rect.top, bottom: rect.bottom },
+      cover: { left: rect.left + (rect.width - width) / 2,
+        right: rect.left + (rect.width + width) / 2,
+        top: rect.top + (rect.height - height) / 2,
+        bottom: rect.top + (rect.height + height) / 2 } }
+  },
+  clearHitTargetCover: () => document.getElementById('site-agent-hit-cover')?.remove(),
+  getHitTargetClickPoint: () => main.getAttribute('data-hit-test-click'),
   openForegroundRoot: (role: 'dialog' | 'native-dialog' | 'menu' | 'listbox', zIndex = 10_000) => {
     document.getElementById('foreground-root')?.remove()
     const root = document.createElement(role === 'native-dialog' ? 'dialog' : 'div')
