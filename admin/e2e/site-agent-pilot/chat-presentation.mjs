@@ -74,7 +74,7 @@ export const verifyChatPresentation = async ({ page, frame, width, directory, se
   assert.equal(geometry.overflow, false)
   assert.ok(geometry.fieldHeight >= 44 && geometry.fieldBottom <= geometry.height)
   // The shared admin-button owns 36px fine-pointer density and 44px coarse
-  // targets (design-system.md, "Shared controls on touch"); the chat keeps it.
+  // targets (design-system.md's coarse-pointer control contract); the chat keeps it.
   assert.ok(geometry.buttonHeight >= (geometry.coarsePointer ? 44 : 36)
     && geometry.buttonBottom <= geometry.height)
   await screenshot('recovered')
