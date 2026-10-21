@@ -44,6 +44,25 @@ export const runHitTestRegressions = async ({ page, inspect, execute }) => {
   const nestedOnlyRow = nestedOnlySnapshot.value.controls.find(({ role, name }) =>
     role === 'control' && name === 'Nested only action')
   assert.ok(nestedOnlyRow, 'The nested-action-only row is indexed independently from its button')
+  const nestedCoverage = await page.evaluate(() => {
+    const row = document.querySelector('#nested-only-row')
+    const button = document.querySelector('#nested-only-action')
+    row.scrollIntoView({ block: 'center', inline: 'nearest', behavior: 'instant' })
+    const rect = row.getBoundingClientRect()
+    const buttonRect = button.getBoundingClientRect()
+    const points = [0.5, 0.1, 0.9].flatMap((fy) => [0.5, 0.1, 0.9].map((fx) => ({
+      x: rect.left + rect.width * fx,
+      y: rect.top + rect.height * fy,
+    })))
+    return { row: { left: rect.left, right: rect.right, top: rect.top, bottom: rect.bottom },
+      button: { left: buttonRect.left, right: buttonRect.right, top: buttonRect.top, bottom: buttonRect.bottom },
+      samples: points.map(({ x, y }) => {
+        const hit = document.elementFromPoint(x, y)
+        return Boolean(hit && (hit === button || button.contains(hit)))
+      }) }
+  })
+  assert.ok(nestedCoverage.samples.every(Boolean),
+    `The row grid is exposed only through its nested button: ${JSON.stringify(nestedCoverage)}`)
   assert.deepEqual(await execute('page_click', { ref: nestedOnlyRow.ref }),
     { status: 'failed', error: 'covered' }, 'A row cannot claim a point owned only by its nested button')
 }
