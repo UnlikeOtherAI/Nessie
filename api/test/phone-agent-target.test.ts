@@ -20,7 +20,7 @@ const router = (call: PhoneCall, ownerSubject: string | null) => {
     smsAllocation: { findFirst: async () => ({ personalOwnerSub: ownerSubject }) },
     user: { findUnique: async ({ where }: { where: { uoaSub: string } }) => {
       assert.equal(where.uoaSub, ownerSubject)
-      return { id: ownerId, organizationMembers: [{ id: randomUUID() }] }
+      return { id: ownerId }
     } },
     channel: { findUnique: async ({ where }: { where: { dmKey: string } }) => {
       homeKey = where.dmKey

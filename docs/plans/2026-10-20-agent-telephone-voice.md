@@ -173,6 +173,11 @@ duplicate SSO profile fields from durable local storage and retain only stable
 subjects and Nessie-specific references. Do not create a telephone-caller
 `User` row or copy caller name, email or avatar into SSO profile fields.
 External caller identity remains Clients contact data.
+Telephone routing now uses UOA's call admission for live owner membership;
+its local `User` lookup is only a stable PA-home reference. The wider migration
+must replace local SSO profile and membership authority across existing paths
+with UOA API reads and remove the duplicate columns and rows, without adding
+another compatibility mirror.
 
 ### Personal telephone numbers and caller authority
 
@@ -228,6 +233,19 @@ subjects, attendees, private event details, or invoke the owner's privileged
 tools merely because the responder is the owner's Personal Assistant.
 Scheduling confirmation is an explicit owner action, not inferred from caller
 identity or model instructions.
+
+The guest flow needs one owner-controlled, selected-team sharing policy. Its
+default is no calendar disclosure. When the owner enables availability sharing,
+the server may read free/busy for a bounded requested period and pass only
+available candidate slots to the guest conversation; event titles, attendees,
+notes and raw busy intervals never enter that conversation. A proposed meeting
+is saved as pending with requester and owner identities. The owner sees the
+requested time and explicitly accepts or declines in their private PA home.
+Only an accepted request may create a calendar event and notify the requester.
+The requester receives a confirmation or decline, never the owner's unrelated
+calendar contents. SMS and voice must call the same policy service. The current
+private SMS runtime has no availability lookup or meeting action, so it states
+that these actions are unavailable instead of claiming they happened.
 
 Enrollment proves control at that time, not every later call. Twilio's signed
 webhook authenticates its request but not the displayed caller ID; caller ID

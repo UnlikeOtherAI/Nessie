@@ -20,13 +20,12 @@ export const assignRegisteredCallerAgent = async (
     ? ownerSubject === call.callerSubject ? 'personal_owner' : 'personal_guest'
     : 'team_member'
   if (!ownerSubject && !call.agentId) return null
-  const member = ownerSubject && !call.agentId ? await prisma.user.findUnique({ where: {
-    uoaSub: ownerSubject,
-  },
-    select: { id: true, organizationMembers: { where: {
-      organizationId: call.organizationId, deactivatedAt: null,
-    }, select: { id: true }, take: 1 } } }) : null
-  if (ownerSubject && !call.agentId && !member?.organizationMembers.length) return null
+  // UOA's call admission already checked the owner's live team membership.
+  // The local row is only a stable reference for finding that owner's PA home.
+  const member = ownerSubject && !call.agentId ? await prisma.user.findUnique({
+    where: { uoaSub: ownerSubject }, select: { id: true },
+  }) : null
+  if (ownerSubject && !call.agentId && !member) return null
   let assistantId: string | null = null
   if (member) {
     // The owner's PA is pinned to their private home in this selected team.
