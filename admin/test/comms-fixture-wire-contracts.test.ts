@@ -7,8 +7,9 @@ import {
   SiteAgentPilotSchema,
   TeamDirectoryRecordSchema,
 } from '@nessie/schemas'
-import { createCommsFixtures } from '../e2e/comms/fixtures.mjs'
-import { createMailFixtures } from '../e2e/connected-mail/fixtures.mjs'
+
+const { createCommsFixtures } = await import('../e2e/comms/fixtures.mjs')
+const { createMailFixtures } = await import('../e2e/connected-mail/fixtures.mjs')
 
 const invokeGet = async (respond: (route: unknown, request: unknown) => Promise<unknown>, pathname: string) => {
   let fulfilled: { body?: string; status?: number } | undefined
