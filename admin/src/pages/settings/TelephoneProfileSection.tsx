@@ -55,6 +55,8 @@ export const TelephoneProfileSection = () => {
   const remove = useMutation({ mutationFn: () => api.delete(path).then((result) => Profile.parse(result)),
     onSuccess: () => { setChallengeId(null); setCode('') }, onSettled: refresh })
   const phone = query.data?.phone
+  const needsVerification = Boolean(phone && (!phone.verifiedAt || (phone.pendingNumber
+    && phone.pendingNumber !== phone.number)))
   const busy = save.isPending || send.isPending || verify.isPending || visibility.isPending || remove.isPending
   const latest = [save, send, verify, visibility, remove].reduce((left, right) =>
     right.submittedAt > left.submittedAt ? right : left)
@@ -96,19 +98,19 @@ export const TelephoneProfileSection = () => {
         <button className="admin-button admin-button-secondary" type="submit"
           disabled={busy || !/^\+[1-9][0-9]{6,14}$/.test(number)}>{t('telephone.save')}</button>
       </form>
+      {phone?.number || phone?.pendingNumber ? <button className="admin-button admin-button-secondary mt-2"
+        type="button" disabled={busy} onClick={() => remove.mutate()}>{t('common.remove')}</button> : null}
     </SettingsRow>
     {phone?.number ? <SettingsRow title={t('telephone.colleagueVisibility')}>
       <Switch checked={phone.visibility === 'team'} disabled={busy}
         label={t('telephone.colleagueVisibility')} onChange={(shown) => visibility.mutate(shown)} />
     </SettingsRow> : null}
-    {phone?.pendingNumber || phone?.number ? <SettingsRow title={t('telephone.verification')}>
+    {needsVerification ? <SettingsRow title={t('telephone.verification')}>
       <div className="flex flex-wrap gap-2">
         {query.data?.canVerify ? <button className="admin-button admin-button-secondary" type="button"
           disabled={busy} onClick={() => send.mutate(phone.pendingNumber ?? phone.number!)}>
           {t('telephone.verifyButton')}</button> : <span className="text-sm text-[color:var(--tx2)]">
             {t('telephone.noSender')}</span>}
-        <button className="admin-button admin-button-secondary" type="button" disabled={busy}
-          onClick={() => remove.mutate()}>{t('common.remove')}</button>
       </div>
     </SettingsRow> : null}
     {challengeId ? <SettingsRow title={t('telephone.code')}
