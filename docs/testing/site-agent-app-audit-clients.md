@@ -59,8 +59,8 @@ it does not use the inspected Send button. Run it with
 `pnpm --filter @nessie/admin test:e2e:connected-mail` and set its screenshot
 directory outside the worktree.
 
-These changes have not been browser-run in this turn because the assigned host
-is overloaded. They are prepared for the root agent to execute and are not
-recorded as passed. The accessible-control assertion is expected to fail when
+Executed results and remaining gaps are recorded in the
+[21 October verification report](../reviews/2026-10-21-site-agent-app.md).
+The accessible-control assertion fails when
 a visible enabled control lacks a current advertised ref or one of its
 supported operations.

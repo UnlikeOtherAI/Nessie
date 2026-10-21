@@ -34,4 +34,6 @@ Screenshots were saved outside the worktree under `C:\Users\ondre\Projects\Nessi
 
 - `new-message-help-layering.png` — new-message dialog and Help region layering, with a synthetic no-match recipient filter to keep recipient details out of the evidence image.
 
-The layering image is evidence of the observed issue; the shared-overlay owner is handling any code change. No changes to collaboration UI source were made in this branch.
+The layering image records the original issue. The shared-overlay correction
+and controlled rendered journeys are recorded in the
+[21 October verification report](../reviews/2026-10-21-site-agent-app.md).
