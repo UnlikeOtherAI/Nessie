@@ -1,17 +1,14 @@
 import { useOpenRoute } from '../../../../navigation/useOpenRoute'
 import { useCallback, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { ApiClientError } from '@nessie/client-core'
 import { useQueryClient } from '@tanstack/react-query'
 import type { MouseEvent as ReactMouseEvent } from 'react'
 
 import type { KnowledgeAccessSummary } from '@nessie/schemas'
 import type { KnowledgePageRecord } from '../../../../facades/knowledge/hooks'
 import { useReindexPage, useRenamePage } from '../../../../facades/knowledge/finder-hooks'
-import { useUnarchive } from '../../../../facades/knowledge/file-hooks'
-import { archiveFolderTitle } from '../../../shared/file-icons'
-import { useKnowledgePageLookup } from '../../../../facades/knowledge/hooks'
 import { openFinderMenuTarget } from './openFinderMenuTarget'
+import { finderRowLongPress } from './finder-row-long-press'
 import { useAuthSession } from '../../../../providers/AuthSessionProvider'
 import { useToasts } from '../../../../providers/ToastProvider'
 import { ConfirmDialog } from '../../../shared/ConfirmDialog'
@@ -73,6 +70,7 @@ export type {
 
 export const useFinderMenus = ({
   onOpenArchive,
+  onUnarchive,
   onConvertToSpreadsheet,
   onCreateRootFolder,
   onCreateSpreadsheet,
@@ -89,13 +87,10 @@ export const useFinderMenus = ({
   const { me } = useAuthSession()
   const { pushToast } = useToasts()
   const { t } = useTranslation('knowledgeFinder')
-  const { t: tContent } = useTranslation('knowledgeContent')
   const openDocument = useOpenDocument()
   const menu = useContextMenu()
   const rename = useRenamePage()
   const reindex = useReindexPage()
-  const unarchive = useUnarchive()
-  const lookupPage = useKnowledgePageLookup()
   const removeShare = useRemovePageShare()
 
   // Every write a menu starts says so when it fails: a row that silently
@@ -272,25 +267,11 @@ export const useFinderMenus = ({
           if (first) onConvertToSpreadsheet(first)
         }
         : undefined,
-      unarchive: () => {
+      unarchive: onUnarchive ? () => {
         const target = first ?? virtualRow
         if (!target || target.kind !== 'file') return
-        void lookupPage.mutateAsync(target.id).then((page) => {
-          const version = page.latestVersion
-          if (!version) throw new Error('Missing archive version')
-          return unarchive.mutateAsync({ pageId: page.id, versionId: version.id, spaceId: page.spaceId })
-        }).then((result) => {
-          const targetSpaceId = first?.spaceId ?? virtualRow?.home.spaceId ?? space?.id
-          pushToast({ body: tContent('openFolder'), title: tContent('unarchiveDone', { title: result.title }),
-            onOpen: targetSpaceId ? () => knowledge.openPageDeepLink({ pageId: result.folderId,
-              spaceId: targetSpaceId }) : undefined })
-          if (targetSpaceId) knowledge.openPageDeepLink({ pageId: result.folderId, spaceId: targetSpaceId })
-        }).catch((cause: unknown) => {
-          const title = archiveFolderTitle(target.title)
-          pushToast({ body: '', title: cause instanceof ApiClientError && cause.code === 'ARCHIVE_FOLDER_EXISTS'
-            ? tContent('unarchiveFolderExists', { title }) : tContent('unarchiveFailed') })
-        })
-      },
+        onUnarchive(target.id, target.title)
+      } : undefined,
       openAgent: () => {
         const agentId = rootRow?.kind === 'space' ? rootRow.space.ownerAgentId : null
         if (agentId) void navigate(`/admin/agents/${agentId}`)
@@ -369,7 +350,7 @@ export const useFinderMenus = ({
     onCreateRootFolder, onCreateSpreadsheet, onImportSpreadsheet, onNewFolderIn, onOpenArchive,
     onRefresh, onUploadFiles,
     openDocument, openSharing, pushToast, t,
-    queryClient, reindex, removeShare, renderMoveTo, space, targetPages, lookupPage, unarchive,
+    queryClient, reindex, removeShare, renderMoveTo, space, targetPages, onUnarchive,
   ])
 
   const items = useMemo(() => (menuTarget
@@ -412,21 +393,8 @@ export const useFinderMenus = ({
 
   const rowProps = useCallback((input: FinderMenuRowRef): FinderRowMenuProps => {
     const row = asRowRef(input)
-    const longPress = (target: FinderMenuActiveTarget): FinderRowMenuProps['contextTrigger'] => ({
-      onClickCapture: menu.triggerProps.onClickCapture,
-      onPointerCancel: menu.triggerProps.onPointerCancel,
-      onPointerMove: menu.triggerProps.onPointerMove,
-      onPointerUp: menu.triggerProps.onPointerUp,
-      onPointerDown: (event) => {
-        if (event.pointerType !== 'touch') return
-        returnFocusRef.current = event.currentTarget
-        fallbackFocusRef.current = event.currentTarget.closest<HTMLElement>(
-          '[role="listbox"], .finder-drop-body',
-        )
-        setActive(target)
-        menu.triggerProps.onPointerDown?.(event)
-      },
-    })
+    const longPress = (target: FinderMenuActiveTarget) =>
+      finderRowLongPress(menu.triggerProps, target, setActive, returnFocusRef, fallbackFocusRef)
     switch (row.kind) {
       case 'page':
         return {
