@@ -328,7 +328,25 @@ try {
     })
     await page.evaluate(() => window.NessieSiteAgent.open())
     frame = await reopened
-    await frame.getByRole('button', { name: 'Continue test sign-in' }).click()
+    try {
+      await frame.getByRole('button', { name: 'Continue test sign-in' }).click({ timeout: 5_000 })
+    } catch (error) {
+      const owner = await page.locator('[data-nessie-embed-host]').evaluate(async (element) => {
+        const agent = window.NessieSiteAgent
+        const frame = agent?.frame
+        const rect = element.getBoundingClientRect()
+        return { ready: agent ? await agent.ready : null, frameConnected: frame?.isConnected,
+          frameSrc: frame?.getAttribute('src'), ownerVisibility: getComputedStyle(element).visibility,
+          ownerDisplay: getComputedStyle(element).display, ownerWidth: rect.width, ownerHeight: rect.height }
+      }).catch(() => null)
+      const frames = await Promise.all(page.frames().map(async (candidate, index) => ({
+        index, isReturnedFrame: candidate === frame, url: candidate.url(), detached: candidate.isDetached(),
+        document: await candidate.evaluate(() => ({ readyState: document.readyState, title: document.title,
+          signInButtonPresent: Boolean(document.querySelector('#authenticate')) })).catch(() => null),
+      })))
+      throw new Error(`Reopened frame sign-in control did not become clickable: ${JSON.stringify({ owner, frames })};`
+        + ` ${String(error).slice(0, 400)}`)
+    }
     await frame.waitForFunction(() => window.__embedFixture?.connected === true)
     await frame.evaluate(async () => {
       const f = window.__embedFixture; f.last = await f.transport.inspect()
