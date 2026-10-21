@@ -7,6 +7,7 @@ import { chromium } from 'playwright-core'
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '../..')
 const evidence = process.env.SITE_AGENT_CAPABILITIES_EVIDENCE_DIR
+const requireNative = process.env.SITE_AGENT_NATIVE_WEBMCP === '1'
 if (!evidence || !process.env.CHROMIUM_PATH) throw new Error('Set SITE_AGENT_CAPABILITIES_EVIDENCE_DIR and CHROMIUM_PATH.')
 const where = relative(resolve(root, '../..'), resolve(evidence))
 if (!where || (!where.startsWith('..') && !isAbsolute(where))) throw new Error('Evidence must be outside the worktree.')
@@ -29,13 +30,16 @@ const receipts = []
 try {
   await server.listen()
   const origin = `http://127.0.0.1:${server.httpServer.address().port}`
-  browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH, headless: true })
+  browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH, headless: true,
+    args: requireNative ? ['--enable-features=WebMCP,WebMCPTesting'] : [] })
   for (const width of [1280, 390]) {
     const page = await browser.newPage({ viewport: { width, height: 1100 } })
     const errors = []
     page.on('pageerror', (error) => errors.push(error.message))
     await page.goto(origin)
     await page.waitForFunction(() => window.capabilitiesFixture)
+    if (requireNative) assert.equal(await page.evaluate(() => window.capabilitiesFixture.nativeAvailable), true,
+      'Native-only verification must never substitute the synthetic document API')
     const inspect = () => page.evaluate(() => window.capabilitiesFixture.tools.inspect())
     const execute = (name, args) => page.evaluate(({ name, args }) => window.capabilitiesFixture.tools.execute(name, args), { name, args })
     const click = async (name) => {
@@ -155,7 +159,7 @@ try {
     assert.deepEqual(errors, [])
     await page.close()
   }
-  await writeFile(resolve(evidence, 'verification.json'), JSON.stringify({ browser: browser.version(),
+  await writeFile(resolve(evidence, 'verification.json'), JSON.stringify({ browser: browser.version(), requireNative,
     note: 'Synthetic current-draft WebMCP producer when native API is absent; no model, login, billing, or customer data.', receipts }, null, 2))
   console.log('SDK capabilities: list/detail/edit/list, field owners, WebMCP refresh and native publication passed at 1280/390.')
 } finally { await browser?.close(); await server.close() }
