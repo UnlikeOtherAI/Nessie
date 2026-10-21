@@ -8,7 +8,7 @@ import type { BuiltinToolRuntimeContext } from '../tool-types.js'
 import { runAgentTriggerCreateTool } from './provisioning.js'
 
 import {
-  ORG_ID, PROJECT_ID, TEAM_ID, USER_ID, TARGET_CHANNEL_ID, THREAD_ID, AGENT_ID, UOA_IDENTITY, buildContext, rejection,
+  ORG_ID, PROJECT_ID, TEAM_ID, USER_ID, TARGET_CHANNEL_ID, THREAD_ID, AGENT_ID, buildContext, rejection,
 } from './provisioning-fixture.js'
 
 test('agent_trigger_create refuses a non-manager before touching the agent', async () => {
@@ -34,7 +34,7 @@ test('agent_trigger_create refuses a non-manager before touching the agent', asy
   assert.equal(agentReads, 0)
 })
 
-test('agent_trigger_create preserves an admin creator and their UOA team in launchOrigin', async () => {
+test('agent_trigger_create preserves a local admin creator and selected team in launchOrigin', async () => {
   const created: Array<Record<string, unknown>> = []
   const context = buildContext(
     'admin',
@@ -80,7 +80,6 @@ test('agent_trigger_create preserves an admin creator and their UOA team in laun
         },
       },
     },
-    { uoaIdentity: true },
   )
 
   const result = await runAgentTriggerCreateTool(context, {
@@ -98,7 +97,6 @@ test('agent_trigger_create preserves an admin creator and their UOA team in laun
     organizationId: ORG_ID,
     projectId: PROJECT_ID,
     teamId: TEAM_ID,
-    uoaIdentity: UOA_IDENTITY,
     userId: USER_ID,
   })
   assert.ok(created[0]?.nextRunAt instanceof Date)
@@ -317,5 +315,6 @@ test('agent_trigger_create keeps a caller-supplied launchOrigin out of the store
   // from the acting member rather than the model's config. It grants nothing:
   // a manual fire still runs as the agent.
   const config = created[0]?.config as Record<string, unknown>
-  assert.deepEqual(config, { authorUserId: USER_ID, prompt: 'Do the thing' })
+  assert.deepEqual(config, { authorUserId: USER_ID, prompt: 'Do the thing',
+    authorizerOrigin: { organizationId: ORG_ID, projectId: PROJECT_ID, teamId: TEAM_ID, userId: USER_ID } })
 })

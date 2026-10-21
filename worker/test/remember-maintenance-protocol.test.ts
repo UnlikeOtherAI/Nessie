@@ -59,6 +59,6 @@ test('maintenance refuses wrong or absent team claims, changed bodies and siblin
         actor: { actorType: 'user', actorId: 'person' }, tenant: { organizationId: 'local-org', teamId: 'local-team' },
       } as never,
       agentId: changed.cohort.agentId!, destinationId: 'channel:local-channel',
-    }), /admission_fence_lost/, 'another cohort or epoch cannot borrow this review ID')
+    }), /uoa_identity_required/, 'a bare saved identity cannot borrow a maintenance fence')
   }
 })

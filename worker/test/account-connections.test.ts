@@ -10,6 +10,7 @@ import { createConsumedSourceSink } from '../src/run/execute/disclosure-basis.js
 import { runAccountConnectionsListTool } from '../src/run/pa-tools/account-connections.js'
 import { authorizeToolCall } from '../src/run/tool-policy.js'
 import type { BuiltinToolRuntimeContext } from '../src/run/tool-types.js'
+import { prepareLocalFixtureActor } from '../src/run/local-human-authority.fixture.js'
 
 const dbTest = process.env.DATABASE_URL ? test : test.skip
 
@@ -59,6 +60,7 @@ dbTest('saved team Browserbase and Kimi are discoverable with tenant, member, pr
       await prisma.team.create({ data: { id, name: `Browser team ${index}`, projectId: project.id } })
     }
     await prisma.teamMember.create({ data: { teamId: teams[0]!, userId: users[0]! } })
+    context.actorContext = await prepareLocalFixtureActor(prisma, context.actorContext)
     const addConnection = async (scope: 'team' | 'user' | 'organization', index: number, otherUser = false) => {
       const ref = `secret_browserbase_${randomUUID()}`
       secretRefs.push(ref)
@@ -141,12 +143,10 @@ dbTest('saved team Browserbase and Kimi are discoverable with tenant, member, pr
     assert.equal(unrelatedReads, 0, 'unrequested account families are never queried')
     await assert.rejects(runAccountConnectionsListTool(context, { area: 'invented' }))
 
-    // A UOA-bound organisation without a live assertion cannot become a false empty directory.
+    // A UOA-bound organisation cannot reuse a local admission receipt.
     await prisma.organization.update({ where: { id: organizations[0]! }, data: { externalOrgId: randomUUID() } })
-    const unreadable = (await runAccountConnectionsListTool(context)).outputPreview
-    assert.match(unreadable, /Browserbase connections could not be read/)
-    assert.doesNotMatch(unreadable, /No Browserbase connection/)
-    assert.match(unreadable, /Kimi for Coding/)
+    await assert.rejects(runAccountConnectionsListTool(context), /original author to sign in/)
+    await prisma.organization.update({ where: { id: organizations[0]! }, data: { externalOrgId: null } })
 
     const brokenPlans = prisma.$extends({ query: { modelSubscription: {
       findMany: async () => { throw new Error('provider read canary') },

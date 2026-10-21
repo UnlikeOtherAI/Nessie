@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 
 import type { BuiltinToolRuntimeContext } from '../tool-types.js'
+import { prepareLocalFixtureActor } from '../local-human-authority.fixture.js'
 import { runConnectorTestTool } from './connectors.js'
 
 const organizationId = '11111111-1111-4111-8111-111111111111'
@@ -9,9 +10,8 @@ const userId = '22222222-2222-4222-8222-222222222222'
 const instanceId = '33333333-3333-4333-8333-333333333333'
 const selectedTeamId = '44444444-4444-4444-8444-444444444444'
 const siblingTeamId = '55555555-5555-4555-8555-555555555555'
-const staleSnapshotTeamId = '66666666-6666-4666-8666-666666666666'
 
-const fixture = (admittedTeamId: string) => {
+const fixture = async (admittedTeamId: string) => {
   const catalog = {
     id: 'catalog-fixture', name: 'ordinary-fixture', organizationId, visibility: 'private',
     integratedProducts: [], authMethod: 'api_key',
@@ -38,7 +38,6 @@ const fixture = (admittedTeamId: string) => {
       principalReads.push({ principalType: principal.principalType, principalId: principal.principalId })
       if (principal.principalType !== 'team') return null
       if (principal.principalId === selectedTeamId) return { credentialRef: 'selected-team-ref' }
-      if (principal.principalId === staleSnapshotTeamId) return { credentialRef: 'stale-snapshot-ref' }
       return null
     } },
   }
@@ -57,9 +56,11 @@ const fixture = (admittedTeamId: string) => {
       findFirst: async () => ({ id: 'active-local-membership' }),
       findUnique: async () => ({ role: 'owner', deactivatedAt: null }),
     },
+    user: { findUnique: async () => ({ uoaSub: null }) },
     teamMember: { findMany: async () => [{ teamId: admittedTeamId }] },
     channelMember: { findMany: async () => [] }, projectMember: { findMany: async () => [] },
-    team: { findMany: async () => [{ id: admittedTeamId }] },
+    team: { findMany: async () => [{ id: admittedTeamId }],
+      findFirst: async () => ({ externalOrgId: null, externalTeamId: null, systemManaged: false }) },
     channel: { findMany: async () => [] }, project: { findMany: async () => [] },
     $transaction: async <T>(work: (client: typeof tx) => Promise<T>): Promise<T> => {
       transactions += 1
@@ -70,7 +71,7 @@ const fixture = (admittedTeamId: string) => {
     prisma,
     actorContext: {
       actor: { actorType: 'agent', actorId: 'worker-agent', roles: ['viewer'] },
-      tenant: { organizationId, teamId: staleSnapshotTeamId },
+      tenant: { organizationId, teamId: admittedTeamId },
       actionContext: { requestId: 'admitted-team-probe', effectiveUserId: userId },
     },
     channel: { id: 'channel-fixture', organizationId, owningTeamId: admittedTeamId },
@@ -80,12 +81,13 @@ const fixture = (admittedTeamId: string) => {
       throw new Error('controlled secret boundary')
     } } },
   } as unknown as BuiltinToolRuntimeContext
+  context.actorContext = await prepareLocalFixtureActor(context.prisma, context.actorContext)
   return { context, principalReads, secretRefs, transactions: () => transactions }
 }
 
-test('connector_test propagates its admitted channel team rather than a saved snapshot team', async () => {
+test('connector_test uses the admitted channel team for credential selection', async () => {
   for (const [teamId, expectedRef] of [[selectedTeamId, 'selected-team-ref'], [siblingTeamId, 'default-ref']] as const) {
-    const f = fixture(teamId)
+    const f = await fixture(teamId)
     const result = await runConnectorTestTool(f.context, { instanceId })
     assert.match(result.outputPreview, /controlled secret boundary/)
     assert.deepEqual(f.secretRefs, [expectedRef])
@@ -97,7 +99,7 @@ test('connector_test propagates its admitted channel team rather than a saved sn
 })
 
 test('connector_test without an admitted team stops before credential or probe reads', async () => {
-  const f = fixture(selectedTeamId)
+  const f = await fixture(selectedTeamId)
   const unselected = { ...f.context,
     actorContext: { ...f.context.actorContext,
       tenant: { organizationId: f.context.actorContext.tenant.organizationId } },

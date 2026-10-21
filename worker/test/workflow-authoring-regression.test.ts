@@ -19,6 +19,7 @@ const delegatedAgentId = randomUUID()
 const workflowInstallationId = randomUUID()
 const workflowRunId = randomUUID()
 const channelId = randomUUID()
+const teamId = randomUUID()
 const threadId = randomUUID()
 const messageId = randomUUID()
 
@@ -34,6 +35,7 @@ const createDelegatedContext = (input: {
   const installationVisible = input.installationVisible ?? true
   const writes: { auditActorId?: string; runActorId?: string } = {}
   const prisma = {
+    organization: { findUnique: async () => ({ externalOrgId: null }) },
     organizationMember: {
       findUnique: async () => ({ deactivatedAt: null, role: 'member' }),
     },
@@ -96,14 +98,14 @@ const createDelegatedContext = (input: {
         actor: input.scheduled
           ? { actorId: delegatedAgentId, actorType: 'agent', roles: [] }
           : { actorId: delegatedUserId, actorType: 'user', roles: ['member'] },
-        tenant: { organizationId },
+        tenant: { organizationId, teamId },
       },
       agentId: delegatedAgentId,
       // The Personal Assistant acting for its owner — the one delegate that
       // reaches workflow_run off the project-operator arm, and only on its
       // owner's own live turn.
       agentKind: 'personal_assistant',
-      channel: { id: channelId, organizationId },
+      channel: { id: channelId, organizationId, owningTeamId: teamId },
       prisma,
       run: { id: randomUUID(), interactive: !input.scheduled, messageId, threadId },
     } as unknown as BuiltinToolRuntimeContext,
