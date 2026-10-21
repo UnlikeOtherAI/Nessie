@@ -221,7 +221,9 @@ export const SiteAgentProvider = ({ children, transport, endpoint, admission, si
         executing.current = true
         try {
           const outcome = await registry.execute(answer.action.name, answer.action.arguments, controller.signal)
+          if (controller.signal.aborted || active.current !== controller || !mounted.current) return
           await pause()
+          if (controller.signal.aborted || active.current !== controller || !mounted.current) return
           const nextTemplate = latest.current.transport?.getPage().routeTemplate
             ?? siteAgentRouteTemplate(latest.current.location.pathname)
           if (nextTemplate) progress = appendSiteAgentProgress(progress, {

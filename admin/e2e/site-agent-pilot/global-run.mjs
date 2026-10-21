@@ -13,6 +13,7 @@ import { verifyChatPresentation } from './chat-presentation.mjs'
 import { verifyWorkbookFlow } from './workbook-flow.mjs'
 import { verifyNewsletterFlow } from './newsletter-flow.mjs'
 import { verifyMessageActionsFlow } from './message-actions-flow.mjs'
+import { verifyScreenshotStopCancellation } from './screenshot-stop-flow.mjs'
 
 const directory = process.env.SITE_AGENT_PILOT_EVIDENCE_DIR
 if (!directory) throw new Error('Set SITE_AGENT_PILOT_EVIDENCE_DIR outside the worktree.')
@@ -248,6 +249,7 @@ try {
       ['height', 'mime', 'pixelsAvailableToAssistant', 'shownInChat', 'width'])
     assert.equal(JSON.stringify(screenshotReview).includes('data:image/jpeg'), false,
       'reviewed procedure context must not contain screenshot bytes')
+    if (width === 1280) await verifyScreenshotStopCancellation({ page, frame, send, requests })
     first = requests.length
     await send('Use the inspected draft after it changes.', inspectionFillAnswers({ target: 'Draft name',
       value: 'Must not be filled', reply: 'The changed control was refused.', expectedStatus: 'failed',
