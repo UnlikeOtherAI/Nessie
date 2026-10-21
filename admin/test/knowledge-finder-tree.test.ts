@@ -57,7 +57,10 @@ test('Tree runs its menu column the full height, with the header and strip over 
   // Tree hands both to its pane; Columns and List keep them spanning the window.
   assert.match(documents, /\) : treeView \? \(\n\s*<FinderTreePane[^/]*footer=\{statusBar\} header=\{toolbar\}/)
   assert.match(documents, /\{treeView \? null : toolbar\}/)
-  assert.match(documents, /\{treeView \? null : statusBar\}/)
+  // On a single-column screen the strip (then only an upload tray) moves
+  // under the header, so the foot of the screen is left to the column.
+  assert.match(documents, /\{treeView \|\| single \? null : statusBar\}/)
+  assert.match(documents, /\{single \? statusBar : null\}/)
   // Beside the tree, in order: the header, the reading pane, the strip.
   assert.match(
     pane,
