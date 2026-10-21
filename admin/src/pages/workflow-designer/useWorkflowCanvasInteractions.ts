@@ -79,7 +79,8 @@ export const useWorkflowCanvasInteractions = ({
   }
   const moveNode = useCallback((nodeId: string, x: number, y: number) => {
     if (!Number.isFinite(x) || !Number.isFinite(y)) return
-    setNodes((current) => current.map((node) => node.id === nodeId ? { ...node, x: Math.round(x), y: Math.round(y) } : node))
+    setNodes((current) => current.map((node) => node.id === nodeId
+      ? { ...node, x: Math.round(x), y: Math.round(y) } : node))
   }, [setNodes])
   const connectNodes = useCallback((candidate: WorkflowConnectionCandidate) => {
     const source = nodes.find((node) => node.id === candidate.fromNodeId)

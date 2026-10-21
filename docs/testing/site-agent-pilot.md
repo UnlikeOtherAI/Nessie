@@ -46,7 +46,12 @@ screens, private/ignored nodes, passwords, payment/authentication fields,
 contenteditable surfaces and the assistant's conversation. It reads only the
 top visible product overlay when one is open. It does not read application
 stores, query caches, other routes, frames or background APIs. Selects disclose
-their bounded option list only in the explicit first-party inspection mode.
+their bounded, filtered option window during explicit inspection. When another
+window is available, `optionsPage.nextOffset` supplies its offset. Call
+`page_inspect` with the latest observed `selectRef` and that `optionOffset` to
+continue. The response is a fresh complete page observation with a new select
+reference; use that new reference for further paging and `page_select`.
+Omitted choices are never inferred, and disabled options remain unavailable.
 Clicks use observed references and the existing control handlers. Text fields
 dispatch native input/change events. Navigation therefore uses each control's
 existing framework path rather than accepting arbitrary destinations.
