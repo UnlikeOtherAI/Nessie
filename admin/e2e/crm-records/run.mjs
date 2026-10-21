@@ -4,6 +4,7 @@ import { homedir } from 'node:os'
 import { join } from 'node:path'
 import { chromium } from 'playwright-core'
 import { assertAdvertisedCoverage } from '../../../packages/site-agent-browser/e2e/capabilities/assert-advertised-coverage.mjs'
+import { inspectWithTransientRetry } from '../site-agent-clients/inspect.mjs'
 import { createCrmFixture } from './fixtures.mjs'
 import { adminUrl, startAdmin, warmAdmin } from '../connected-mail/servers.mjs'
 
@@ -104,7 +105,7 @@ const ensureSiteAgentFixture = async (page) => {
 }
 const inspect = async (page) => {
   await ensureSiteAgentFixture(page)
-  return page.evaluate(() => window.__siteAgentClientsFixture.tools.inspect())
+  return inspectWithTransientRetry(() => page.evaluate(() => window.__siteAgentClientsFixture.tools.inspect()))
 }
 const execute = async (page, name, args) => page.evaluate(({ name, args }) =>
   window.__siteAgentClientsFixture.tools.execute(name, args), { name, args })
@@ -130,7 +131,7 @@ const assertCoverage = async (page, label, expected) => {
     // making a role/name/operation mismatch distinguishable from a stale or
     // incomplete observation. Snapshot text and field values are omitted.
     const diagnostic = JSON.stringify({ label,
-      status: snapshot.status, truncated: snapshot.value?.truncated,
+      status: snapshot.status, error: snapshot.error, truncated: snapshot.value?.truncated,
       observed: snapshot.value?.controls?.slice(0, 80).map(({ ref, role, name, operations }) => ({
         hasRef: Boolean(ref), role, name, operations,
       })),

@@ -10,6 +10,7 @@ import { dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { chromium } from 'playwright-core'
 import { assertAdvertisedCoverage } from '../../../packages/site-agent-browser/e2e/capabilities/assert-advertised-coverage.mjs'
+import { inspectWithTransientRetry } from '../site-agent-clients/inspect.mjs'
 
 import { iCloudProvider } from './providers.mjs'
 import { attachmentSending } from './attachment-sending.mjs'
@@ -42,7 +43,7 @@ const inspectSiteAgent = async (page) => {
     await page.addScriptTag({ type: 'module', url: '/e2e/site-agent-clients/bridge.ts' })
     await page.waitForFunction(() => window.__siteAgentClientsFixture)
   }
-  return page.evaluate(() => window.__siteAgentClientsFixture.tools.inspect())
+  return inspectWithTransientRetry(() => page.evaluate(() => window.__siteAgentClientsFixture.tools.inspect()))
 }
 const assertSiteAgentCoverage = async (page, label, expected) => {
   await inspectSiteAgent(page)
