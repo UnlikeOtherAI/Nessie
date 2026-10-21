@@ -103,7 +103,7 @@ export const isSiteAgentVisible = (element: Element): boolean => {
   return style?.visibility !== 'hidden' && style?.display !== 'none'
 }
 
-/** Layout-visible offscreen controls remain observable, but scrolling must expose new controls before the budget fills. */
+/** Scrolling exposes new controls before offscreen controls exhaust the observation budget. */
 const inViewport = (element: Element): boolean => {
   const rect = element.getBoundingClientRect()
   let left = 0; let top = 0
