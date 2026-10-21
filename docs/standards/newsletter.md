@@ -688,6 +688,9 @@ frame viewport, visible parent preview and scroll ancestors. It never walks a
 frame document or exposes unrendered blocks, held child arrays, stored block IDs
 or picture IDs. Each result has bounded text and transient block references;
 capability names and schemas contain no campaign or team data.
+Only fully visible blocks receive references: a partially clipped long block
+cannot expose its offscreen text through backing props. The page root needs
+only an intersection so unrelated fully visible blocks remain available.
 Protected descendants exclude their whole block without hiding unrelated
 blocks. Inspection returns only properties represented by the canvas; stored
 link targets and picture alt drafts remain with their fields and picker.
@@ -708,6 +711,9 @@ owner's rendered update; it says `applied_locally`, `persisted: false`. The
 existing `useBuilderSave` hook alone writes content with its base revision, and
 its conflict state disables further agent writes. No save route, identity
 store, sending tool or persistent content index is added.
+The active-editor guard follows the document that currently has focus. A frame's
+retained `activeElement` after focus moves to the agent is not an unfinished
+edit; completed radio/select choices do not count as text-entry drafts.
 
 The focused admin `test:site-agents` gate covers visible inventory, safe edits,
 ordering, schema refusals, stale observations, readonly, draft and disposal
