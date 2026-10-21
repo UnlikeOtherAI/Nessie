@@ -40,7 +40,8 @@ export const verifyVoiceDestination = async ({ page, origin, artifacts, control 
     const service = page.locator('section').filter({
       has: page.getByRole('heading', { name: 'Calls', exact: true }),
     }).first()
-    await service.getByText('No charge to enable. Calls cost extra.', { exact: true }).waitFor()
+    await service.getByText('No charge to enable. Calls and live audio cost extra.',
+      { exact: true }).waitFor()
     assert.equal(await service.getByText(/Ledger/).count(), 0)
     await service.screenshot({ path: join(artifacts, `voice-service-${width}.png`),
       animations: 'disabled' })

@@ -452,7 +452,7 @@
   "voiceNoAgent": "Žádný hlasový agent",
   "allowCalls": "Povolit hovory",
   "voiceService": "Hovory",
-  "voiceServiceExplanation": "Zapnutí je zdarma. Hovory se účtují zvlášť.",
+  "voiceServiceExplanation": "Zapnutí je zdarma. Hovory a živý přenos zvuku se účtují zvlášť.",
   "voiceServiceOff": "Hovory jsou pro toto číslo vypnuté.",
   "clientsInbox": "Schránka Klienti",
   "numberSetupTitle": "Připravujeme vaše číslo",
