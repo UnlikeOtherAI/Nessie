@@ -262,6 +262,8 @@ const run = async () => {
     assert(await page.getByRole('button', { name: /Connect my account/ }).count() === 0,
       'DeepCRM still offers a per-person account connection')
     await shot(page, 'crm-settings-deepcrm-desktop')
+    await page.goto(`${adminUrl}/comms/saved-replies`, { waitUntil: 'domcontentloaded' })
+    await page.getByRole('heading', { name: 'Saved replies' }).waitFor()
     await walkSavedReplyWebmcp({ adminUrl, errors, fixture, page, shot, consoleErrors })
     await context.close()
 
