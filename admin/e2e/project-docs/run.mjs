@@ -167,14 +167,17 @@ try {
       assert.equal(await title.evaluate((element) => element.closest('[inert]') === null), true,
         'settlement releases the editor only after its incoming layer becomes interactive')
       const titleValue = `Email approval decisions ${view} ${width}`
+      const codeBlockText = [
+        'export const approved = true',
+        'const checklistLiteral = "- [ ] remains code";',
+        'const htmlLiteral = "<script>literal</script>";',
+      ].join('\n')
       const markdown = [
         '- [ ] Check the approval path',
         '- [x] Keep the receipt',
         '',
         '```javascript',
-        'export const approved = true',
-        'const checklistLiteral = "- [ ] remains code";',
-        'const htmlLiteral = "<script>literal</script>";',
+        ...codeBlockText.split('\n'),
         '```',
         '',
         '    - [ ] remains indented code',
@@ -208,6 +211,10 @@ try {
       assert.match(creates[0].body.body, /☑ Keep the receipt/)
       assert.match(creates[0].body.body, /<pre><code/, 'fenced Markdown becomes a structured code block')
       assert.match(creates[0].body.body, /export const approved = true/)
+      const savedCodeText = await page.evaluate((html) => new DOMParser()
+        .parseFromString(html, 'text/html').querySelector('pre > code')?.textContent ?? null,
+      creates[0].body.body)
+      assert.equal(savedCodeText, codeBlockText, 'saved fenced code keeps its exact bytes and line breaks')
       assert.match(creates[0].body.body, /- \[ \] remains code/)
       assert.match(creates[0].body.body, /- \[ \] remains indented code/)
       assert.match(creates[0].body.body, /&lt;script&gt;literal&lt;\/script&gt;/)
