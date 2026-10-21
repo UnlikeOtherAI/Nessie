@@ -101,6 +101,7 @@ import { registerAgentMailFolderRoutes } from './routes/agent-mail-folders.js'
 import { registerAgentMailboxRoutes } from './routes/agent-mailbox.js'
 import { registerMailboxConnectionRoutes } from './routes/mailbox-connections.js'
 import { registerAccountRoutes } from './routes/accounts.js'
+import { registerEmailSignatureRoutes } from './routes/email-signature.js'
 import { registerAccessCheckRoutes } from './routes/access-check.js'
 import { registerConnectedMailRoutes } from './routes/connected-mail.js'
 import { registerModelSubscriptionRoutes } from './routes/model-subscriptions.js'
@@ -318,6 +319,7 @@ export const registerApiRoutes = (
   registerAgentMailFolderRoutes(app, deps)
   registerMailboxConnectionRoutes(app, deps)
   registerAccountRoutes(app, deps)
+  registerEmailSignatureRoutes(app, deps)
   const resumeKelpie: KelpieTerminalHook = (tx, job) => resumeKelpieJobInTransaction(tx, job.id)
   registerKelpieRoutes(app, deps, resumeKelpie, kelpieToolPolicyAllows)
   registerKelpieHousekeeping(app, deps, resumeKelpie)

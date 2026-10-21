@@ -36,6 +36,7 @@ export {
   buildSnippet,
   htmlToText,
   sanitizeEmailHtml,
+  type SanitizeEmailHtmlOptions,
   type SanitizeResult,
 } from './sanitize-html.js'
 

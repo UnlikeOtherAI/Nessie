@@ -1,4 +1,5 @@
 import type { OutboundMessage } from '@nessie/comms-google'
+import type { GmailDraftSignatureAuthor } from './gmail-draft-signature.js'
 
 export type ComposeDraftInput = {
   organizationId: string
@@ -11,6 +12,8 @@ export type ComposeDraftInput = {
   idempotencyKey?: string
   /** Explicit human file selection; omitted by agent edits, which retain existing files. */
   retainedAttachmentFingerprints?: string[]
+  /** New drafts only: who the company signature names (default: the person, by the account's switch). */
+  signatureAuthor?: GmailDraftSignatureAuthor
 }
 
 export type GmailDraftActionRecord = {
