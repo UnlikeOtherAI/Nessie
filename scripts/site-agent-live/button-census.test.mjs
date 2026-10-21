@@ -81,10 +81,20 @@ test('duplicate menu labels keep distinct stable structural identities and map r
     assert.equal(new Set(menus.map(({ identity }) => identity)).size, 3)
     assert.deepEqual(menus.map(({ identity }) => identity), second.controls
       .filter(({ menuTrigger }) => menuTrigger).map(({ identity }) => identity))
-    const snapshot = { status: 'observed', value: { controls: menus.map((_, index) => ({ ref: `ref-${index}`,
+    const snapshot = { status: 'observed', value: { capabilityStatus: 'ready', truncated: false, controls: menus.map((_, index) => ({ ref: `ref-${index}`,
       role: 'button', name: 'More', operations: ['click'], disabled: false })) } }
     const refs = mapObservedActionRefs(snapshot, first)
     assert.deepEqual(menus.map(({ identity }) => refs.get(identity)), ['ref-0', 'ref-1', 'ref-2'])
+    const mixedOrder = { ...first, controls: [{ ...menus[0], onscreen: false }, { ...menus[1], onscreen: true }] }
+    const mixedSnapshot = { status: 'observed', value: { capabilityStatus: 'ready', truncated: false, controls: [
+      { ref: 'visible-ref', role: 'button', name: 'More', operations: ['click'], disabled: false },
+      { ref: 'offscreen-ref', role: 'button', name: 'More', operations: ['click'], disabled: false },
+    ] } }
+    const mixedRefs = mapObservedActionRefs(mixedSnapshot, mixedOrder)
+    assert.equal(mixedRefs.get(menus[1].identity), 'visible-ref', 'onscreen-first matches observer ordering')
+    assert.equal(mixedRefs.get(menus[0].identity), 'offscreen-ref')
+    assert.equal(mapObservedActionRefs({ status: 'failed' }, first).size, 0)
+    assert.equal(mapObservedActionRefs({ ...snapshot, value: { ...snapshot.value, truncated: true } }, first).size, 0)
     assert.equal(planMenuTriggerWalk(first.controls, new Set(), 2).selected.length, 2)
     assert.equal(planMenuTriggerWalk(first.controls, new Set(), 2).remaining, 1)
     assert.equal(planMenuTriggerWalk(first.controls, new Set(menus.map(({ identity }) => identity)), 2).remaining, 0)

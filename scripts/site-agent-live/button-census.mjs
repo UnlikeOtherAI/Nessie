@@ -275,11 +275,13 @@ export const compareAdvertisedActions = (snapshot, inventory) => {
 
 /** Match by the same role/name multiset ordering as the independent parity check. Identities stay in memory. */
 export const mapObservedActionRefs = (snapshot, inventory) => {
+  if (compareAdvertisedActions(snapshot, inventory).status !== 'passed') return new Map()
   const observed = snapshot?.status === 'observed' && Array.isArray(snapshot.value?.controls)
     ? snapshot.value.controls : []
   const used = new Set()
   const mapping = new Map()
-  for (const expected of inventory.controls) {
+  const orderedControls = [...inventory.controls].sort((left, right) => Number(right.onscreen) - Number(left.onscreen))
+  for (const expected of orderedControls) {
     const index = observed.findIndex((actual, actualIndex) => !used.has(actualIndex)
       && actual.role === expected.role && actual.name === expected.name && actual.disabled !== true
       && actual.operations?.includes('click') && typeof actual.ref === 'string' && actual.ref.length > 0)

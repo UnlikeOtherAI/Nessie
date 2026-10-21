@@ -38,8 +38,16 @@ const safeToolErrors = new Set(['busy', 'cancelled', 'covered', 'dispatch_threw'
   'result_too_large', 'stale_capability', 'stale_page', 'stale_target', 'target_changed_during_gesture',
   'unsupported_field', 'unsupported_option', 'value_reverted'])
 const toolErrorCategory = (result) => safeToolErrors.has(result?.error) ? result.error : 'other'
-const recordFailure = (template, code, failureStage, error) => state.failures.push({ routeTemplate: template, code,
-  stage: failureStage, ...(error ? { errorName: errorName(error) } : {}) })
+const recordFailure = (template, code, failureStage, error) => {
+  state.failures.push({ routeTemplate: template, code, stage: failureStage,
+    ...(error ? { errorName: errorName(error) } : {}) })
+  if (page) {
+    try {
+      const receipt = routeReceipts.get(new URL(page.url()).pathname)
+      if (receipt?.template === template && receipt.status === 'passed') receipt.status = 'partial'
+    } catch { /* route failures are retained even when the browser has no current URL */ }
+  }
+}
 const escape = (value) => value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
 const translated = (namespace, key, values = {}) => new RegExp(`^(?:${languages.map((language) => {
   let text = key.split('.').reduce((current, part) => current?.[part], copies.get(`${language}:${namespace}`))
@@ -116,17 +124,17 @@ const nativeAvailabilityDiagnostics = async () => {
     return await page.evaluate(async () => {
       const context = document.modelContext
       const apiAvailable = Boolean(context?.getTools && context?.executeTool)
-      if (!apiAvailable) return { hostApiAvailable: false, pilotAdmitted: false, requiredToolsPresent: false }
+      if (!apiAvailable) return { hostApiAvailable: false, siteAgentToolPrefixPresent: false, requiredToolsPresent: false }
       try {
         const tools = await context.getTools()
         const names = new Set(Array.isArray(tools) ? tools.map((tool) => tool?.name) : [])
-        const pilotAdmitted = [...names].some((name) => typeof name === 'string' && name.startsWith('nessie_site_agent.'))
-        return { hostApiAvailable: true, pilotAdmitted,
+        const siteAgentToolPrefixPresent = [...names].some((name) => typeof name === 'string' && name.startsWith('nessie_site_agent.'))
+        return { hostApiAvailable: true, siteAgentToolPrefixPresent,
           requiredToolsPresent: ['page_inspect', 'page_click', 'page_scroll']
             .every((name) => names.has(`nessie_site_agent.${name}`)) }
-      } catch { return { hostApiAvailable: true, pilotAdmitted: false, requiredToolsPresent: false } }
+      } catch { return { hostApiAvailable: true, siteAgentToolPrefixPresent: false, requiredToolsPresent: false } }
     })
-  } catch { return { hostApiAvailable: false, pilotAdmitted: false, requiredToolsPresent: false } }
+  } catch { return { hostApiAvailable: false, siteAgentToolPrefixPresent: false, requiredToolsPresent: false } }
 }
 
 const inventorySignature = (inventory) => JSON.stringify({ rootStatus: inventory.rootStatus, controls: inventory.controls,
