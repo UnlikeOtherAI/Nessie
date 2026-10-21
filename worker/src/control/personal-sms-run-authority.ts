@@ -3,6 +3,7 @@ import type { AuthorizedActionContext } from '@nessie/schemas'
 import { resolveLiveEntitlementDecision } from '@nessie/runtime'
 import { personalSmsOwnerHome, personalSmsScope, smsAgentGrantAuthorized } from '@nessie/team-admin'
 import { PERSONAL_SMS_OWNER_PURPOSE, PERSONAL_SMS_REPLY_LIFETIME_MS } from './personal-sms-owner-run.js'
+import { personalSmsAdmissionCurrent } from './personal-sms-admission.js'
 import { PERSONAL_SMS_BOOKING_PURPOSE } from './personal-sms-booking.js'
 
 /** Recheck the product delegation and UOA owner before a queued turn or any tool can act. */
@@ -23,6 +24,9 @@ export const personalSmsRunAuthorized = async (prisma: PrismaClient, input: {
   if (!receipt || !allocation || personalSmsScope(receipt, allocation) !== (booking ? 'personal_guest' : 'personal_owner')
     || Date.now() - receipt.receivedAt.getTime() >= PERSONAL_SMS_REPLY_LIFETIME_MS) return false
   const endpoint = allocation.endpoint
+  if (!await personalSmsAdmissionCurrent({ organizationId: endpoint.organizationId, teamId: endpoint.teamId,
+    ownerSubject: receipt.personalOwnerSub, subject: receipt.senderSubject!,
+    tokenVersion: receipt.senderTokenVersion!, fields: receipt.fields })) return false
   const home = await personalSmsOwnerHome(prisma, { organizationId: endpoint.organizationId,
     teamId: endpoint.teamId, ownerSubject: receipt.personalOwnerSub! })
   if (!home || input.actorContext.actionContext.effectiveUserId !== home.ownerUserId
