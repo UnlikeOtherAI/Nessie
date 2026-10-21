@@ -1,9 +1,15 @@
 # Clients SMS: UI journeys and evaluation
 
 Status: **country-first modal wizard and API wiring implemented; focused mock and actual-API browser journeys passed**.
-The [14 October number setup contract](sms-number-setup.md) supersedes the older team-selection, provider-settings and destination-control journeys below. Provider setup is automatic; the one incoming destination choice is Clients inbox or an eligible selected-team agent.
+The [14 October number setup contract](sms-number-setup.md) supersedes the older team-selection, provider-settings and destination-control journeys below. The [telephone plan](../plans/2026-10-20-agent-telephone-voice.md) extends number setup with exclusive team or named personal ownership and separate text and call responders. A personal number can use its owner's PA or an eligible selected-team agent for texts; a team number can use Clients or an eligible selected-team agent. Only verified members of the selected team can start an inbound text or call. The `--voice-destination-only` browser journey covers these controls in the actual Admin UI against stateful mocks. Provider setup remains automatic.
 
 Product decisions and Twilio documentation checked on **8 October 2026**.
+The [number detail captures](../plans/2026-10-20-agent-telephone-voice/screenshots/)
+pair `number-before-team` with `number-after-team` at 390 px and 1280 px:
+the same sampled UK number, team ownership and viewport size. Separate
+`number-after-personal` captures show the named owner's state. The base
+fixture needed the current team-directory response fields to render; that
+fixture-only correction was not part of the photographed product revision.
 This is the review and test contract for building directly into Nessie's existing
 Admin, Teams and Clients screens. The mock preview and actual-API/provider-fixture
 results are separate; neither certifies live SMS. The [provider contract](clients-sms-provider-contract.md) records sources,
@@ -33,7 +39,7 @@ The owning surfaces and their entry points are:
 | Home | Entry and contents | Responsibility |
 | --- | --- | --- |
 | Organisation → Admin → Phone numbers | Numbers and Applications tabs → Add number → country first; inventory row → number detail; unfinished application → Resume | Acquisition, business details and documents inside applications, country approval and status, optional number name/description, automatic selected-team setup, incoming destination and international support |
-| Team → Phone numbers | Assigned numbers list → number detail | Reuse the incoming destination control; selected-team responder and prepaid authority |
+| Team → Phone numbers | Assigned numbers list → number detail | Show team or named personal ownership; set independent text and call responders and prepaid authority |
 | Clients → existing channels/inbox | Existing inbox-type selector → SMS; SMS conversation row → existing reader/composer | Customer messages, agent replies and human takeover within the selected team |
 
 SMS is the **third inbox type** in Clients. Reuse the existing channels/inbox

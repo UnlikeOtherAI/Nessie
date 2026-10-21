@@ -1,6 +1,12 @@
 import { randomUUID } from 'node:crypto'
 import { PrismaClient } from '@prisma/client'
 import type { SmsActor, SmsDomainDeps } from '../src/sms-domain.js'
+import type { SmsSenderAdmission } from '../src/sms-receipt-intake.js'
+
+export const admittedTeamSender = (teamId: string): SmsSenderAdmission => ({
+  status: 'admitted', teamId, ownerSubject: null, subject: 'verified-uoa-sender',
+  tokenVersion: 1, accessScope: 'team_member',
+})
 
 export const withSmsNumber = async (run: (fixture: Awaited<ReturnType<typeof createFixture>>) => Promise<void>) => {
   const prisma = new PrismaClient()

@@ -7,6 +7,7 @@ import type { ProviderPerson, TeamInvitationRecord } from '@nessie/schemas'
 import { UserAvatar } from '../../shared/UserAvatar'
 import { memberDisplayName } from '../../../lib/member-display-name'
 import { Notice } from '../../primitives/Notice'
+import { Pill } from '../../primitives/Pill'
 import { TabBar } from '../../primitives/TabBar'
 import { EmptyState } from '../../shared/EmptyState'
 import { PaginationFooter } from '../../shared/PaginationFooter'
@@ -69,7 +70,8 @@ export const memberSubtitle = (member: ProviderPerson, scope: MemberRosterScope,
   const teams = scope === 'organization' && member.teams
     ? member.teams.length > 0 ? member.teams.map((team) => team.name).join(', ') : t('members.teamSection.noTeam')
     : undefined
-  return [member.email, role, teams].filter(Boolean).join(' · ')
+  return [member.email, scope === 'team' ? member.telephoneNumber : undefined,
+    role, teams].filter(Boolean).join(' · ')
 }
 
 /** The roster read answered that this team has no counterpart at the sign-in provider. */
@@ -270,7 +272,10 @@ export const MembersRosterPanel = ({
                         onClick={() => setSelectedMember(member)}
                         subtitle={memberSubtitle(member, scope, t)}
                         title={<span className="font-medium">{name}</span>}
-                        trailing={disclosure}
+                        trailing={scope === 'team' && member.telephoneNumber
+                          ? <span className="flex items-center gap-2">
+                            <Pill tone="success" uppercase={false}>{t('telephone.verified')}</Pill>
+                            {disclosure}</span> : disclosure}
                       />
                     )
                   })}

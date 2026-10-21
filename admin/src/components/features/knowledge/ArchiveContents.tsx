@@ -1,7 +1,7 @@
 import { Fragment, useState } from 'react'
 import { KNOWLEDGE_ICONS, KnowledgeGlyph } from './knowledge-icons'
 import { useTranslation } from 'react-i18next'
-import { useZipEntries, useZipEntryText } from '../../../facades/knowledge/file-hooks'
+import { useArchiveEntries, useArchiveEntryText } from '../../../facades/knowledge/file-hooks'
 import { SectionLabel } from '../../primitives/SectionLabel'
 import { QueryState } from '../../shared/QueryState'
 import { Row, RowList } from '../../shared/RowList'
@@ -15,16 +15,28 @@ const formatBytes = (n: number): string => {
 
 const depthOf = (name: string): number => name.replace(/\/$/, '').split('/').length - 1
 const leafName = (name: string): string => name.replace(/\/$/, '').split('/').pop() || name
+const compareEntries = (a: { name: string; isDirectory: boolean },
+  b: { name: string; isDirectory: boolean }): number => {
+  const left = a.name.replace(/\/$/, '').split('/')
+  const right = b.name.replace(/\/$/, '').split('/')
+  for (let index = 0; index < Math.min(left.length, right.length); index += 1) {
+    if (left[index] === right[index]) continue
+    const leftFolder = index < left.length - 1 || a.isDirectory
+    const rightFolder = index < right.length - 1 || b.isDirectory
+    if (leftFolder !== rightFolder) return leftFolder ? -1 : 1
+    return (left[index] ?? '').localeCompare(right[index] ?? '')
+  }
+  return left.length - right.length
+}
 
-type ZipContentsProps = { pageId: string; versionId: string }
+type ArchiveContentsProps = { pageId: string; versionId: string }
 
-// Browse a zip's entries (listed from its central directory, no server-side
-// extraction). Text entries can be peeked inline.
-export const ZipContents = ({ pageId, versionId }: ZipContentsProps) => {
+// Browse archive entries in a dialog without adding them to the Documents tree.
+export const ArchiveContents = ({ pageId, versionId }: ArchiveContentsProps) => {
   const { t } = useTranslation('knowledgeContent')
-  const listing = useZipEntries(pageId, versionId)
+  const listing = useArchiveEntries(pageId, versionId)
   const [openPath, setOpenPath] = useState<string | null>(null)
-  const entryText = useZipEntryText(pageId, versionId, openPath)
+  const entryText = useArchiveEntryText(pageId, versionId, openPath)
 
   return (
     <div className="overflow-hidden rounded-lg border border-[color:var(--sep)]">
@@ -47,10 +59,7 @@ export const ZipContents = ({ pageId, versionId }: ZipContentsProps) => {
           // above already covers "not loading and no data" — so this is
           // unreachable in practice, but `data` still needs narrowing here.
           if (!listing.data) return null
-          const entries = [...listing.data.entries].sort((a, b) => {
-            if (a.isDirectory !== b.isDirectory) return a.isDirectory ? -1 : 1
-            return a.name.localeCompare(b.name)
-          })
+          const entries = [...listing.data.entries].sort(compareEntries)
           const fileCount = entries.filter((entry) => !entry.isDirectory).length
 
           return (

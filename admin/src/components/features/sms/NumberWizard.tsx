@@ -105,7 +105,7 @@ export const NumberWizard = ({ onClose }: { onClose: () => void }) => {
     <div className="grid min-w-0 gap-5" data-sms-wizard-step={step}>
       <div className="grid gap-1 outline-none" ref={focus} tabIndex={-1} aria-live="polite">
         <p className="text-sm text-[color:var(--tx2)]">
-          {t('mobileSms')}{country ? ' · ' + smsCountryName(country, locale) : ''}</p>
+          {country ? smsCountryName(country, locale) : t('addNumber')}</p>
         {business?.name && !['country', 'business'].includes(step) && <p
           className="flex min-w-0 flex-wrap items-baseline gap-x-2 text-sm"><span className="min-w-0 break-words">
           {t('applyingAs', { business: business.name })}</span>

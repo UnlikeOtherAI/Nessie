@@ -9,7 +9,7 @@ import { publishSmsReceiptRealtime } from '../src/sms-receipt-realtime.js'
 
 if (!process.env.DATABASE_URL) throw new Error('SMS recovery tests require DATABASE_URL; refusing silent skip')
 
-test('lost inbound Ahoj is recovered once into its original Clients inbox and emits a content-free team event', async () => withSmsNumber(async (f) => {
+test('recovered inbound without UOA sender proof is deduped and withheld from Clients', async () => withSmsNumber(async (f) => {
   await allocateSmsNumber(f.deps, f.actor, { numberId: f.number.id, revision: 0,
     teamId: f.teams[0]!.id, name: 'SMS', description: '' })
   const allocation = await f.prisma.smsAllocation.findFirstOrThrow({ where: { numberId: f.number.id } })
@@ -35,20 +35,14 @@ test('lost inbound Ahoj is recovered once into its original Clients inbox and em
   await processSmsReceipt(f.prisma, { receiptId: receipts[0]!.id, onEligibleInbound: async () => { wakes++ } })
   const stored = await f.prisma.commsMessage.findMany({ where: { providerMessageId: message.sid },
     include: { stream: true } })
-  assert.equal(stored.length, 1)
-  assert.equal(stored[0]!.body, 'Ahoj')
-  assert.equal(stored[0]!.stream!.endpointId, allocation.endpointId)
+  assert.equal(stored.length, 0)
   assert.equal(wakes, 0, 'Catch-up does not automatically answer old texts')
   const events: unknown[] = []
   const publishWs = async (scopes: unknown, event: unknown) => { events.push({ scopes, event }); return {} as never }
   await publishSmsReceiptRealtime(f.prisma, { publishWs }, receipts[0]!.id)
   await publishSmsReceiptRealtime(f.prisma, { publishWs }, receipts[0]!.id)
-  assert.equal(events.length, 2)
-  assert.deepEqual(events[0], events[1], 'Publication retries use the same event, timestamp and dedupe key')
-  assert.deepEqual(events[0], { scopes: [{ kind: 'team', organizationId: f.organizationId, teamId: f.teams[0]!.id }],
-    event: { event: 'comms.updated', data: { endpointId: allocation.endpointId, conversationId: stored[0]!.conversationId },
-      idempotencyKey: 'sms-receipt:' + receipts[0]!.id + ':changed',
-      ts: (await f.prisma.smsReceipt.findUniqueOrThrow({ where: { id: receipts[0]!.id } })).processedAt!.toISOString() } })
+  assert.equal(events.length, 0)
+  assert.ok((await f.prisma.smsReceipt.findUniqueOrThrow({ where: { id: receipts[0]!.id } })).processedAt)
 }))
 
 test('foreign-account history is refused without a receipt or advancing the catch-up cursor', async () => withSmsNumber(async (f) => {

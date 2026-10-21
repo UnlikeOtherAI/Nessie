@@ -24,6 +24,8 @@
     "test:soft-budgets": "node --test --test-timeout=180000 --test-concurrency=1 --import tsx test/goal-budget.test.ts test/goal-lifecycle-db.test.ts test/gmail-draft-fetch-boundary.test.ts",
     "test:kelpie": "node --test --test-concurrency=1 --import tsx test/kelpie-resume-db.test.ts",
     "test:sms": "node --test --test-concurrency=1 --import tsx test/sms-*.test.ts",
+    "test:voice-provider": "node --test --test-concurrency=1 --import tsx test/sms-voice-calls.test.ts test/uoa-team-phone-visibility.test.ts test/voice-dialing-permissions.test.ts test/phone-voice-binding-db.test.ts",
+    "test:voice-intent": "node --test --test-concurrency=1 --import tsx test/phone-call-intent-db.test.ts",
     "test:clients-identity": "node --test --test-concurrency=1 --import tsx test/comms-agent-endpoint-authority.test.ts test/comms-contact-names.test.ts test/comms-meta-intake-db.test.ts test/sms-contact-identity-db.test.ts test/sms-start-conversation-db.test.ts",
     "build": "node --max-old-space-size=5120 ../../node_modules/typescript/bin/tsc -p tsconfig.build.json",
     "lint": "eslint src --max-warnings 0",
@@ -50,7 +52,8 @@
     "test:newsletter": "node --test --test-concurrency=1 --import tsx \"test/newsletter-*.test.ts\"",
     "test:contact-forms": "node --test --import tsx test/contact-form-fields.test.ts",
     "test:gmail-send-authorization": "node --test --test-concurrency=1 --import tsx test/send-authorization.test.ts test/gmail-drafts.test.ts test/gmail-draft-validation.test.ts test/gmail-draft-stale-resolution.test.ts test/gmail-human-send.test.ts",
-    "test:chatgpt-backend": "node --test --test-concurrency=1 --import tsx test/conversation-title-source.test.ts"
+    "test:chatgpt-backend": "node --test --test-concurrency=1 --import tsx test/conversation-title-source.test.ts",
+    "test:personal-sms": "node --test --test-concurrency=1 --import tsx test/sms-personal-*.test.ts"
   },
   "dependencies": {
     "@unlikeotherai/billing-statement-protocol": "workspace:*",

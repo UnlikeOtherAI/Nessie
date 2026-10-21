@@ -4,6 +4,7 @@ import { createPageInTransaction } from './native-page-create.js'
 import { lockKnowledgeTreeMoves, nextKnowledgeSiblingPosition } from './native-tree-lock.js'
 import { Prisma, type PrismaClient } from '@prisma/client'
 import { KnowledgeConflictError } from './errors.js'
+import { collectTransferSubtree } from './transfer/collect.js'
 import { mapPage, mapVersion, pageInclude, versionInclude } from './native-mappers.js'
 import { enrichKnowledgePageRecords } from './native-list-enrichment.js'
 import { listNativeRecentPages } from './native-recent-pages.js'
@@ -89,11 +90,38 @@ const archivePage = async (
       `Required agent instructions cannot be archived; edit ${coreDocumentFilename(core.role)} instead`,
     )
   }
+  // A folder takes everything inside it along: archiving the folder row alone
+  // left its documents live under a parent nobody could open — still found by
+  // search, Latest and the agents' tools, and still holding storage.
+  const pageIds = await archivablePageIds(prisma, organizationId, pageId)
   await prisma.knowledgePage.updateMany({
-    where: { id: pageId, organizationId, deletedAt: null },
+    where: { id: { in: pageIds }, organizationId, deletedAt: null },
     data: { status: 'archived' },
   })
   return fetchPage(prisma, organizationId, pageId)
+}
+
+/**
+ * The page and every live page under it — what one Delete archives and whose
+ * stored files it purges. Required agent instructions are top-level by
+ * contract, so one found inside the subtree is refused like the page itself.
+ */
+export const archivablePageIds = async (
+  prisma: PrismaClient,
+  organizationId: string,
+  pageId: string,
+): Promise<string[]> => {
+  const subtree = await collectTransferSubtree(prisma, { organizationId, pageIds: [pageId] })
+  const pageIds = subtree.length > 0 ? subtree.map((node) => node.id) : [pageId]
+  const core = await prisma.agentCoreDocument.findFirst({
+    where: { pageId: { in: pageIds } }, select: { role: true },
+  })
+  if (core) {
+    throw new KnowledgeConflictError(
+      `Required agent instructions cannot be archived; edit ${coreDocumentFilename(core.role)} instead`,
+    )
+  }
+  return pageIds
 }
 
 const listPages = async (

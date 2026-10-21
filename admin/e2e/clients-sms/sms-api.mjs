@@ -111,11 +111,38 @@ export const createSmsApi = () => {
       if (body.agentId && (body.agentId !== agentId || teamId !== agentTeamId)) {
         throw error('This agent is not in the selected team.', 403)
       }
+      if (parts[6] === 'voice-agent') {
+        if (body.allowed && number.voiceCapable !== true) throw error('This number cannot receive calls.', 409)
+        if (!body.allowed && body.agentId) throw error('Choose a valid call destination.', 400)
+        if (body.allowed && !body.agentId && !number.personalOwnerSubject) {
+          throw error('Choose a personal owner first.', 409)
+        }
+        number.voiceAllowed = body.allowed
+        number.voiceAgentId = body.agentId
+        number.voiceAgentName = body.agentId ? 'Alex · client assistant' : null
+        number.voiceRevision = body.agentId ? (number.voiceRevision ?? -1) + 1 : null
+        number.revision += 1
+        return { id: number.id }
+      }
+      if (parts[6] === 'owner') {
+        if (number.personalOwnerSubject && body.ownerSubject) {
+          throw error('Remove the current owner first.', 409)
+        }
+        number.personalOwnerSubject = body.ownerSubject
+        number.personalOwnerName = body.ownerSubject === 'alex-uoa-subject' ? 'Alex Example'
+          : body.ownerSubject === 'sofia-uoa-subject' ? 'Sofia Rossi' : null
+        number.agentId = null; number.agentName = null; number.automaticReplies = false
+        number.voiceAllowed = false; number.voiceAgentId = null; number.voiceAgentName = null
+        number.revision += 1
+        return { id: number.id }
+      }
       number.agentId = body.agentId
       number.agentName = body.agentId ? 'Alex · client assistant' : null
-      number.automaticReplies = Boolean(body.agentId && body.mode === 'auto')
+      number.automaticReplies = Boolean(body.mode === 'auto'
+        && (body.agentId || number.personalOwnerSubject) && body.prepaidConsent)
       const funding = prepaid.get(number.id) ?? { incoming: 'unavailable', reservedCredits: null }
-      funding.outgoing = body.agentId && body.prepaidConsent ? 'active' : 'revoked'
+      funding.outgoing = (body.agentId || number.personalOwnerSubject) && body.prepaidConsent
+        ? 'active' : 'revoked'
       prepaid.set(number.id, funding)
       number.revision += 1
       return { id: number.id }
@@ -240,10 +267,11 @@ export const createSmsApi = () => {
         }[application.country]
         if (!quote) throw error('No mobile number quote is available for this country.', 409)
         if (regionRequired && !billingRegion) return { numbers: [quote.number].map((number) => ({ number,
-          country: application.country, mobile: true, sms: true, addressRequirements: 'none' })),
+          country: application.country, mobile: true, sms: true, voice: true, addressRequirements: 'none' })),
         monthlyQuote: null, messageQuotes: [], quotation: 'unavailable', quotationIssue: 'BILLING_REGION_REQUIRED' }
         return { numbers: [quote.number, quote.number.replace(/789$/, '790'), quote.number.replace(/789$/, '791')]
-          .map((number) => ({ number, country: application.country, mobile: true, sms: true, addressRequirements: 'none' }))
+          .map((number) => ({ number, country: application.country, mobile: true, sms: true,
+            voice: true, addressRequirements: 'none' }))
           // As the provider's Contains: the digits anywhere in the number.
           .filter((candidate) => !query.get('digits')
             || candidate.number.replace(/\D/g, '').includes(query.get('digits')))
@@ -270,6 +298,7 @@ export const createSmsApi = () => {
         if (state.numbers.some((row) => row.number === body.number)) throw error('This number has already been added.', 409)
         if (!body.name?.trim() || !body.idempotencyKey) throw error('A name and purchase reference are required.')
         const number = makeNumber(randomUUID(), business, application, { number: body.number, name: body.name,
+          voiceAllowed: body.allowCalls === true,
           monthlyQuote: inventory.monthlyQuote,
           description: body.description, teamId: null, teamName: null, agentId: null, agentName: null,
           automaticReplies: false, status: 'setup', routingReady: false, registrationReady: false,
@@ -345,9 +374,13 @@ export const createSmsApi = () => {
         if (body.teamId && !team) throw error('Team unavailable.', 404)
         if (number.teamId !== body.teamId) {
           number.agentId = null; number.agentName = null; number.automaticReplies = false
+          number.voiceAgentId = null; number.voiceAgentName = null; number.voiceRevision = null
         }
         Object.assign(number, { name: body.name, description: body.description, teamId: body.teamId,
           teamName: team?.name ?? null, status: number.status === 'paused' ? 'paused' : body.teamId ? 'active' : 'setup' })
+      } else if (operation === 'voice-service') {
+        if (body.allowed && number.voiceCapable !== true) throw error('This number cannot receive calls.', 409)
+        number.voiceAllowed = body.allowed
       } else if (operation === 'messaging') {
         if (!Number.isInteger(body.validityPeriod) || body.validityPeriod < 1 || body.validityPeriod > 36000) {
           throw error('Queue validity must be between 1 and 36,000 seconds.')
@@ -368,7 +401,8 @@ export const createSmsApi = () => {
         number.status = number.status === 'paused' ? 'paused' : 'active'
       } else if (operation === 'pause') number.status = body.paused ? 'paused' : number.teamId ? 'active' : 'setup'
       else if (operation === 'release') {
-        Object.assign(number, { status: 'released', teamId: null, teamName: null, agentId: null, agentName: null, automaticReplies: false })
+        Object.assign(number, { status: 'released', teamId: null, teamName: null, agentId: null, agentName: null,
+          automaticReplies: false, voiceAgentId: null, voiceAgentName: null, voiceRevision: null })
       } else throw error('Unsupported operation.', 404)
       number.revision += 1
       return { id }

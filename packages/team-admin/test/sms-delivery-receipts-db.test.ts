@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import test from 'node:test'
-import { withSmsNumber } from './sms-domain-support.js'
+import { admittedTeamSender, withSmsNumber } from './sms-domain-support.js'
 import { allocateSmsNumber } from '../src/sms-number-allocation.js'
 import { captureSmsReceipt } from '../src/sms-receipt-intake.js'
 import { processSmsReceipt } from '../src/sms-receipt-processing.js'
@@ -28,7 +28,7 @@ test('Twilio statuses stamp a sent reply delivered, then read, and never move it
         From: '+447700900456', To: f.number.number, Body: 'hi do u deliver on sundays??', NumMedia: '0' }
       await processSmsReceipt(f.prisma, { receiptId: await captureSmsReceipt(f.prisma, { kind: 'inbound', fields,
         readInboundCreation: async () => new Date(Date.now() - 5000), accountSid: f.number.accountSid,
-        allocationId: allocation.id }) })
+        allocationId: allocation.id, senderAdmission: admittedTeamSender(f.teams[0]!.id) }) })
       const stream = await f.prisma.commsStream.findFirstOrThrow({ where: { endpointId: allocation.endpointId },
         include: { conversations: true, messages: true } })
       const conversation = await f.prisma.commsConversation.update({
