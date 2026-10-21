@@ -5,6 +5,11 @@ const includesStaleTarget = (result) => {
   if (result.status === 'failed' && result.error === 'stale_target') return true
   return Object.values(result).some(includesStaleTarget)
 }
+const includesOutcomeUnknown = (result) => {
+  if (!result || typeof result !== 'object') return false
+  if (result.status === 'outcome_unknown') return true
+  return Object.values(result).some(includesOutcomeUnknown)
+}
 
 export const verifyRecordContextLeases = async ({ page, inspect, execute }) => {
   let contextSnapshot = await inspect()
@@ -85,6 +90,30 @@ export const verifyFormFocusContextLeases = async ({ page, inspect, execute }) =
   assert.equal(await page.locator('#focus-select').inputValue(), selectedValue, 'The reused select value stays unchanged')
   assert.equal(await page.evaluate(() => window.capabilitiesFixture.getFormStateEvents()), selectEvents,
     'The stale select dispatches neither input nor change')
+
+  snapshot = await inspect()
+  const inputAfterFocus = snapshot.value.controls.find(({ name }) => name.startsWith('Input context'))
+  assert.ok(inputAfterFocus)
+  await page.evaluate(() => window.capabilitiesFixture.replaceFocusContextOnInput('input'))
+  const interruptedFill = await execute('page_fill', {
+    fields: [{ ref: inputAfterFocus.ref, value: 'first input dispatched' }],
+  })
+  assert.ok(includesOutcomeUnknown(interruptedFill),
+    `A same-root input event reports an uncertain partial fill: ${JSON.stringify(interruptedFill)}`)
+  assert.deepEqual(await page.evaluate(() => window.capabilitiesFixture.getFocusFieldEvents('input')),
+    { input: 1, change: 0, blur: 0 }, 'Context change after input stops the later change and blur events')
+  assert.equal(await page.locator('#focus-input').inputValue(), 'first input dispatched')
+
+  snapshot = await inspect()
+  const selectAfterFocus = snapshot.value.controls.find(({ name }) => name.startsWith('Select context'))
+  assert.ok(selectAfterFocus)
+  await page.evaluate(() => window.capabilitiesFixture.replaceFocusContextOnInput('select'))
+  const interruptedSelect = await execute('page_select', { ref: selectAfterFocus.ref, value: 'second' })
+  assert.ok(interruptedSelect.status === 'outcome_unknown',
+    `A same-root selection event reports an uncertain partial select: ${JSON.stringify(interruptedSelect)}`)
+  assert.deepEqual(await page.evaluate(() => window.capabilitiesFixture.getFocusFieldEvents('select')),
+    { input: 1, change: 0, blur: 0 }, 'Context change after selection input stops later change and blur events')
+  assert.equal(await page.locator('#focus-select').inputValue(), 'second')
 }
 
 export const verifyControlLeaseRegressions = async ({ page, inspect, execute }) => {

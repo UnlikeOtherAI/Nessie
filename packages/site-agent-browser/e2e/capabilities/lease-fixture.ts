@@ -24,6 +24,10 @@ export const createLeaseFixture = (main: HTMLElement) => {
   let beforeMutation: LeaseMutation = 'none'
   let focusReplacementClicks = 0
   let formStateEvents = 0
+  const focusFieldEvents = {
+    input: { input: 0, change: 0, blur: 0 },
+    select: { input: 0, change: 0, blur: 0 },
+  }
   return {
     install: () => {
       main.querySelector<HTMLButtonElement>('#unmarked-record-action')!.addEventListener('click', () => {
@@ -34,6 +38,12 @@ export const createLeaseFixture = (main: HTMLElement) => {
         element.addEventListener('input', () => formStateEvents++)
         element.addEventListener('change', () => formStateEvents++)
       })
+      for (const kind of ['input', 'select'] as const) {
+        const target = main.querySelector<HTMLInputElement | HTMLSelectElement>(`#focus-${kind}`)!
+        target.addEventListener('input', () => focusFieldEvents[kind].input++)
+        target.addEventListener('change', () => focusFieldEvents[kind].change++)
+        target.addEventListener('blur', () => focusFieldEvents[kind].blur++)
+      }
     },
     beforeAction: async () => {
       const mutation = beforeMutation
@@ -68,6 +78,12 @@ export const createLeaseFixture = (main: HTMLElement) => {
       const context = main.querySelector(`#focus-${kind}-context`)!
       target.addEventListener('focus', () => { context.textContent = 'record two' }, { once: true })
     },
+    replaceFocusContextOnInput: (kind: 'input' | 'select') => {
+      const target = main.querySelector<HTMLInputElement | HTMLSelectElement>(`#focus-${kind}`)!
+      const context = main.querySelector(`#focus-${kind}-context`)!
+      target.addEventListener('input', () => { context.textContent = 'record three' }, { once: true })
+    },
+    getFocusFieldEvents: (kind: 'input' | 'select') => ({ ...focusFieldEvents[kind] }),
     getFormStateEvents: () => formStateEvents,
     tickClock: () => {
       const clock = main.querySelector<HTMLElement>('#lease-clock')!

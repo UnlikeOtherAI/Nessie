@@ -135,7 +135,9 @@ callback before invoking the editor, and rechecks page context between input,
 change and blur events. Select revalidates its observed option identities and
 properties before setting the selection. If an earlier event changes page
 context, later events stop and the result reports an uncertain outcome after
-the first side effect.
+the first side effect. A mutation caused by the final blur does not retroactively
+change a completed dispatch result; the driver still checks the field's final
+value before reporting completion.
 Click dispatch checks a bounded grid inside the clipped target rectangle and
 uses only a point that Chrome hit-tests to the target or a non-actionable
 descendant. The selected point is also attached to the dispatched mouse event,

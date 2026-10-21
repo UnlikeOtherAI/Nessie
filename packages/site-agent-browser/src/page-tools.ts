@@ -431,7 +431,6 @@ export const createPageTools = (options: PageToolOptions) => {
       if (!isCurrent()) return uncertainSelection('target_changed_after_change')
       target.blur()
       await Promise.resolve()
-      if (!isCurrent()) return uncertainSelection('target_changed_after_blur')
       observer.invalidate(); index.invalidate()
       return target.selectedIndex === choice ? { status: 'dispatched' }
         : { status: 'outcome_unknown', error: 'value_reverted' }

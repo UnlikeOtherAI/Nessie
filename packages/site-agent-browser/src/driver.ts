@@ -159,7 +159,6 @@ export const executeSiteCommand = async (
       if (!current()) { fields.push({ ref: field.ref, status: 'outcome_unknown', error: 'target_changed_before_blur' }); break }
       element.blur()
       await Promise.resolve()
-      if (!current()) { fields.push({ ref: field.ref, status: 'outcome_unknown', error: 'target_changed_after_blur' }); break }
       fields.push(element.value === field.value
         ? { ref: field.ref, status: 'dispatched' }
         : { ref: field.ref, status: 'outcome_unknown', error: 'value_reverted' })
