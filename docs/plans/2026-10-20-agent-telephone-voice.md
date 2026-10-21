@@ -40,6 +40,9 @@ and ambiguous member claims hear verification guidance and hang up. Verified
 matches use UOA's call-bound `registered_caller_id` admission without sending
 another SMS code. Nessie stores its short-lived subject, team and expiry on
 the call, distinctly from a signed-in session or fresh telephone SMS proof.
+After that admission, a number's assigned voice specialist stays the target;
+otherwise the call records the organisation's Personal Assistant. This target
+selection does not grant browser-session authority or start a paid model.
 The older signed call-proof callback remains available for a later step-up,
 but the normal incoming route does not invoke it. Admitted calls currently
 hear unavailable because paid model and external Clients voice runtimes are
@@ -63,7 +66,8 @@ The focused server gates are `test:telephone` on API and
 exported. On 21 October, 32 focused telephone API tests passed on Maxis in the
 dependency-bypassed pure-test run; the database intent gate still needs an
 exclusive migrated `DATABASE_URL` and the private worker dependency on that
-host. Six team-admin voice tests passed earlier. The personal profile's mock browser journey is
+host. The newer PA-target tests still need a rerun. Six team-admin voice tests
+passed earlier. The personal profile's mock browser journey is
 `pnpm --filter @nessie/admin test:e2e:telephone-profile` against
 `pnpm --filter @nessie/admin dev:sms-review`; it passed at 390 and 1280 px on
 Maxis, including same-country sender gating, code entry, the verified badge and

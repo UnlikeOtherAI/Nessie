@@ -123,9 +123,16 @@ test('a saved verified caller is admitted without another six-digit prompt', asy
     From: fields.From, To: fields.To }
   let admitted = 0
   let state = 'unstarted'
+  let selectedAgent: string | null = null
+  const assistantId = randomUUID()
+  let savedCall: Record<string, unknown> | null = null
   const prisma = { smsNumber: { findFirst: async () => ({ id: randomUUID() }) },
-    phoneCall: { updateMany: async ({ data }: { data: { proofState: string } }) => {
-      state = data.proofState
+    agent: { findFirst: async () => ({ id: assistantId }) },
+    phoneCall: { findUnique: async () => savedCall,
+      updateMany: async ({ data }: { data: { proofState?: string; agentId?: string } }) => {
+      if (data.proofState) state = data.proofState
+      if (data.agentId) selectedAgent = data.agentId
+      savedCall = { ...savedCall, ...data }
       return { count: 1 }
     } },
     $transaction: async (run: (tx: unknown) => Promise<unknown>) => run({
@@ -134,10 +141,12 @@ test('a saved verified caller is admitted without another six-digit prompt', asy
         id: allocationId, endpoint: { teamId, status: 'active' }, voiceBinding: null,
       }] }) },
       phoneCall: { findUnique: async () => null,
-        create: async ({ data }: { data: Record<string, unknown> }) => ({
-          id: callId, ...data, proofState: 'unstarted', callerSubject: null,
-          callerTokenVersion: null, endedAt: null,
-        }) },
+        create: async ({ data }: { data: Record<string, unknown> }) => {
+          savedCall = { id: callId, ...data, agentId: null,
+            proofState: 'unstarted', callerSubject: null,
+            callerTokenVersion: null, endedAt: null }
+          return savedCall
+        } },
     }) }
   const sms = { publicInboundUrl: 'https://api.example.test/api/comms/webhooks/sms/inbound',
     provider: { config: { accountSid, webhookAuthToken: 'test-voice-webhook-token' } } }
@@ -164,6 +173,7 @@ test('a saved verified caller is admitted without another six-digit prompt', asy
     assert.equal(valid.statusCode, 200)
     assert.equal(admitted, 1)
     assert.equal(state, 'registered_caller_id')
+    assert.equal(selectedAgent, assistantId)
     assert.doesNotMatch(valid.body, /<Gather|six.digit|number is not verified/)
     assert.match(valid.body, /cannot take your call right now/)
   } finally { await app.close() }
