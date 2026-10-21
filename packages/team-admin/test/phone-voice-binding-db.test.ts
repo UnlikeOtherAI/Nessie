@@ -16,7 +16,7 @@ test('the selected call destination controls permission and binding in one revis
       name: 'Telephone agent', organizationId: f.organizationId, teamId, visibility: 'team',
     } })
     const channel = await f.prisma.channel.create({ data: {
-      label: 'Telephone test', organizationId: f.organizationId, teamId,
+      label: 'Telephone test', slug: 'telephone-test', organizationId: f.organizationId, teamId,
       projectId: f.teams[0]!.projectId, visibility: 'public',
     } })
     await f.prisma.agentBinding.create({ data: { agentId: agent.id, channelId: channel.id } })
