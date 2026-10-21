@@ -96,6 +96,14 @@ not prove cryptographic signing. They keep
 full private grounding context separate from the publication target, require a
 fresh review after rewriting, and enforce normalized probabilities and the
 unchanged 0.99 boundary. Their provider responses remain scripted.
+The member-billing wire regression additionally composes the real identity signer,
+ModelClient and DecisionModelClient: a distinct ordinary member's chat preserves
+their selected team rather than the installation owner's scope, while authorised
+teaching signs both Jev requests and the separate rewrite. It verifies actual
+RS256 headers at the outgoing HTTP boundaries and matching usage sinks, and
+refuses member publication before any review call. UOA and provider responses
+remain synthetic; this does not test UOA's responsible billing-account resolution
+or prove a customer debit.
 Content-free phase diagnostics are covered by the same API gate: initial versus
 changed-rewrite final verdict, threshold/choice-consistency booleans, observer
 failure isolation, composed normalized wire responses and the actual Fastify
