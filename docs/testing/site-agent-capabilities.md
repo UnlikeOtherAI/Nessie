@@ -101,7 +101,14 @@ inspection or explicit retirement clears those leases; changed, disabled,
 private, covered, re-scoped or human-interacted targets are refused. The native
 journey checks clock updates between inspection and click/fill, then verifies
 target, ancestor privacy, disabled, root, page-context, human-interaction and
-new-inspection retirement. Known `page_changed`, `stale_capabilities` and
+new-inspection retirement. Leases also compare live checkbox/radio state,
+textarea/input values and native select selection so property-only updates
+without DOM mutations or input events cannot reuse stale refs. These form-state
+signatures stay private to the in-memory lease and are never added to snapshots
+or tool metadata. The browser journey changes checkbox checked/indeterminate,
+input value and select selection without dispatching events and confirms each
+old ref is refused, while unchanged controls remain usable after clock updates.
+Known `page_changed`, `stale_capabilities` and
 `cancelled` scan races are returned as structured tool failures; unexpected
 inspection errors still surface.
 

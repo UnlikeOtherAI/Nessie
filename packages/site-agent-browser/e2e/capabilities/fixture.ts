@@ -59,6 +59,7 @@ let draft = 'Original item'
 let cleanupEditor = () => undefined
 let recordController = new AbortController()
 let nativeCalls = 0
+let formStateEvents = 0
 const registerRecord = async (version: number) => {
   recordController.abort(); recordController = new AbortController()
   await context.registerTool({ name: 'record_patch', description: 'Update a currently visible record.',
@@ -77,12 +78,21 @@ const render = (screen: 'list' | 'detail' | 'edit') => {
       + '<a href="#details">Item guide</a><button aria-label="Open item options"><svg aria-hidden="true"></svg></button>'
       + '<p id="lease-clock">Tick 0</p><button id="lease-action">Lease action</button>'
       + '<label id="lease-field-label">Lease field<input id="lease-field"></label>'
+      + '<label>Lease checkbox<input id="lease-checkbox" type="checkbox"></label>'
+      + '<label>Lease input<input id="lease-input" value="before"></label>'
+      + '<label>Lease textarea<textarea id="lease-textarea">before</textarea></label>'
+      + '<label>Lease select<select id="lease-select"><option value="first">First</option>'
+      + '<option value="second">Second</option></select></label>'
       + '<button disabled>Unavailable action</button>'
       + '<label>Uncontrolled choice<input aria-label="Uncontrolled choice" type="checkbox"></label>'
       + '<button style="opacity:0">TRANSPARENT_CONTROL_SENTINEL</button>'
       + '<div style="opacity:0"><button>TRANSPARENT_ANCESTOR_SENTINEL</button><p>TRANSPARENT_TEXT_SENTINEL</p></div>'
     main.querySelector('tr')!.addEventListener('click', () => render('detail'))
     main.querySelector<HTMLButtonElement>('#lease-action')!.onclick = () => main.setAttribute('data-lease-action', 'used')
+    main.querySelectorAll('#lease-checkbox, #lease-input, #lease-textarea, #lease-select').forEach((element) => {
+      element.addEventListener('input', () => formStateEvents++)
+      element.addEventListener('change', () => formStateEvents++)
+    })
   } else if (screen === 'detail') {
     main.innerHTML = '<h1>Item details</h1><p></p><button>Edit item</button><button>Back to list</button>'
     main.querySelector('p')!.textContent = draft
@@ -312,6 +322,14 @@ fixtureWindow.capabilitiesFixture = {
     const tick = Number(clock.textContent?.replace('Tick ', '') ?? 0) + 1
     clock.textContent = `Tick ${tick}`
   },
+  changeFormStateWithoutEvents: () => {
+    main.querySelector<HTMLInputElement>('#lease-checkbox')!.checked = true
+    main.querySelector<HTMLInputElement>('#lease-checkbox')!.indeterminate = true
+    main.querySelector<HTMLInputElement>('#lease-input')!.value = 'changed without events'
+    main.querySelector<HTMLTextAreaElement>('#lease-textarea')!.value = 'changed without events'
+    main.querySelector<HTMLSelectElement>('#lease-select')!.selectedIndex = 1
+  },
+  getFormStateEvents: () => formStateEvents,
   changeLeaseTarget: () => main.querySelector<HTMLButtonElement>('#lease-action')!
     .setAttribute('aria-label', 'Changed lease action'),
   disableLeaseTarget: () => { main.querySelector<HTMLButtonElement>('#lease-action')!.disabled = true },

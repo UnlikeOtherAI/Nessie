@@ -145,10 +145,31 @@ export type SiteObserverOptions = {
 type ControlLease = {
   element: Element
   markup: string
+  formState: string
   root: Element
   contextRevision: string
   interactionRevision: number
   leaseGeneration: number
+}
+
+/** Live form properties are not reflected in outerHTML. Keep this signature private to a lease. */
+const formStateOf = (element: Element): string => {
+  if (element instanceof HTMLInputElement) {
+    if (element.type === 'file' || element.type === 'password' || element.type === 'hidden') return ''
+    const state: { checked?: boolean; indeterminate?: boolean; value?: string } = {}
+    if (element.type === 'checkbox' || element.type === 'radio') state.checked = element.checked
+    if (element.type === 'checkbox') state.indeterminate = element.indeterminate
+    if (!['checkbox', 'radio', 'button', 'submit', 'reset', 'image'].includes(element.type)) {
+      state.value = element.value
+    }
+    return JSON.stringify(state)
+  }
+  if (element instanceof HTMLTextAreaElement) return JSON.stringify({ value: element.value })
+  if (element instanceof HTMLSelectElement) return JSON.stringify({
+    selectedIndex: element.selectedIndex,
+    selected: [...element.options].map((option) => option.selected),
+  })
+  return ''
 }
 
 const isCandidate = (element: Element): boolean => CONTROL_TAGS.has(element.tagName)
@@ -216,7 +237,8 @@ export class SiteObserver {
     return lease.leaseGeneration === this.leaseGeneration
       && lease.interactionRevision === this.interactionRevision
       && lease.contextRevision === (this.options.contextRevision?.() ?? '')
-      && element.isConnected && element.outerHTML === lease.markup && !isSiteAgentDisabled(element)
+      && element.isConnected && element.outerHTML === lease.markup && formStateOf(element) === lease.formState
+      && !isSiteAgentDisabled(element)
       && !isSiteAgentPrivate(element) && isSiteAgentVisible(element)
       && lease.root.isConnected && this.roots().includes(lease.root) && lease.root.contains(element)
   }
@@ -292,7 +314,7 @@ export class SiteObserver {
         const root = roots.find((candidate) => candidate.contains(element))
         if (!root) continue
         const ref = `r${this.revision}-${++this.nextRef}`
-        this.refs.set(ref, { element, markup: element.outerHTML, root, contextRevision,
+        this.refs.set(ref, { element, markup: element.outerHTML, formState: formStateOf(element), root, contextRevision,
           interactionRevision: this.interactionRevision, leaseGeneration })
         const name = this.redact(siteAgentControlName(element).replace(/\s+/g, ' ').trim()).slice(0, 160)
         const options = element instanceof HTMLSelectElement
