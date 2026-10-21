@@ -49,7 +49,7 @@ remain enforced. The transport polls the exact persisted `run-reply` for up to
 24 hours and rechecks its disclosure basis before sending it. Changed grants,
 expired authority and unknown results never start a replacement run.
 
-The guest surface still performs one paid Ledger text turn with no tool executor,
+The guest surface uses bounded model action selection, with no general tool executor,
 attachments, memory retrieval or delegated agents. It reads only prior SMS rows
 in this sender's thread, and receives only the responder's name and bounded SMS
 instructions.
@@ -58,11 +58,8 @@ guest. Explicit incompatible provider, subscription and local model selections
 are refused rather than silently replaced. Replies are limited to 1600
 characters, with at most eight per hour and thirty per day per conversation.
 
-Free/busy lookup, public-profile lookup, scheduling requests, owner confirmation,
-guest access to owner tools and private history are **not implemented here**.
-The assistant must say these actions are unavailable instead of inventing a
-result. MMS media is not read. This is basic private text conversation, not
-completion of the personal-assistant scheduling requirement.
+Public-profile lookup and guest access to owner tools/private history are not available.
+Unsupported actions must be described as unavailable. MMS media is not read.
 
 ## Verification
 
@@ -91,3 +88,28 @@ Owner-runtime regression tests cover original-run reuse, changed responder/grant
 refusal, expiry and missing durable receipt authority. Ordinary PA tools remain
 subject to their existing UOA, disclosure, resource and approval checks. This
 transport does not turn an SMS admission into a browser session.
+
+## Guest availability and scheduling requests
+
+A separate model-selected JSON action chooses a plain reply, a free/busy query,
+or a scheduling request. No keywords classify the SMS. Free/busy reads the
+owner's connected Google calendar through the existing scoped credential
+coordinator and returns only busy start/end times. It accepts at most seven days
+within the next 31 days. Calendar errors and missing calendars are unavailable,
+never an empty/free calendar. Google documents per-calendar errors in its
+[Freebusy response](https://developers.google.com/workspace/calendar/api/v3/reference/freebusy/query).
+
+A scheduling request creates a separate private PA conversation, visible in the
+owner's Conversations list, and queues a confined owner run. The only permitted
+mutation is `calendar_event_create` with the exact requested title/start/end.
+The existing approval card requires that owner even when there are no attendees
+or an existing standing Calendar consent. Rejecting or ignoring the card cannot
+create an event. Guests receive only `awaiting_owner`, never private run output,
+event identifiers, attendees or calendar details. This version creates an event
+on the owner's calendar without emailing invitations. The guest's supplied title
+is shown to the owner as request data, never interpreted as permission.
+
+No published owner-profile source has been configured for this SMS surface;
+the guest does not receive private system instructions or remembered facts as
+“public information”. Real Google account, owner approval/resumption and rendered
+history proof remain required integration checks.
