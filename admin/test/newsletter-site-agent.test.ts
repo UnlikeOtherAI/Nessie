@@ -184,3 +184,29 @@ test('newsletter inspection bounds content and reports truncation without alteri
   assert.ok(new TextEncoder().encode(JSON.stringify(inventory)).length < 15_000)
   assert.equal(fixture.state.applied, 0)
 })
+
+test('an empty newsletter can start through the owner, while nested placement and component permissions stay enforced',
+  async () => {
+    const fixture = setup()
+    fixture.state.document = emptyNewsletterDocument()
+    fixture.state.visible = []
+    let inventory = await fixture.observe()
+    assert.equal((await fixture.invoke('insert', { observation: inventory.observation, type: 'Heading',
+      placement: 'first' })).status, 'applied_locally')
+    assert.equal(fixture.state.document.content[0]!.type, 'Heading')
+    inventory = await fixture.observe()
+    assert.equal((await fixture.invoke('insert', { observation: inventory.observation, type: 'Heading',
+      placement: 'first' })).reason, 'newsletter_visible_target_required')
+    const columns = newNewsletterBlock('Columns', placeholders)
+    fixture.state.document.content = [columns]
+    fixture.state.visible = [columns.props.id]
+    inventory = await fixture.observe()
+    const args = { observation: inventory.observation, placement: 'inside', target: inventory.blocks[0]!.ref, side: 'left' }
+    for (const type of ['Columns', 'Section']) {
+      assert.equal((await fixture.invoke('insert', { ...args, type })).reason, 'newsletter_invalid_change')
+    }
+    fixture.owner.permitted = (_action, block) => block?.type !== 'Heading'
+    assert.equal((await fixture.invoke('insert', { ...args, type: 'Heading' })).reason,
+      'newsletter_operation_not_permitted')
+    assert.equal(fixture.state.applied, 1)
+  })
