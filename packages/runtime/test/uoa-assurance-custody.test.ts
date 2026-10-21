@@ -38,8 +38,8 @@ test('custody resolves through the supplied transaction instead of the app pool'
   const app = { uoaAssuranceCredential: { findUnique: async () => {
     throw new Error('app pool must not be used inside a transaction')
   } } } as unknown as Pick<PrismaClient, 'uoaAssuranceCredential'>
-  const transaction = { uoaAssuranceCredential: { findUnique: async () => record } }
-    as unknown as Pick<PrismaClient, 'uoaAssuranceCredential'>
+  const transaction = { uoaAssuranceCredential: { findUnique: async () => record } } as unknown as
+    Pick<PrismaClient, 'uoaAssuranceCredential'>
   assert.equal(await resolveUoaAssuranceReference(identity, createUoaAssuranceResolver(app, key), transaction),
     'confidential-upstream-reference')
 })
