@@ -57,7 +57,25 @@ try {
       const control = snapshot.value.controls.find((item) => item.name === name)
       assert.ok(control, `Visible control missing: ${name}`)
       const result = await execute('page_click', { ref: control.ref })
-      assert.equal(result.status, 'dispatched', JSON.stringify(result))
+      let hitTest = ''
+      if (result.status !== 'dispatched' && name === 'Advanced options') {
+        const details = await page.evaluate(() => {
+          const target = [...document.querySelectorAll('summary')]
+            .find((element) => element.textContent?.trim() === 'Advanced options')
+          if (!target) return { target: null }
+          const rect = target.getBoundingClientRect()
+          const describe = (element) => element && ({ tag: element.tagName, id: element.id,
+            role: element.getAttribute('role'), ariaLabel: element.getAttribute('aria-label') })
+          const center = { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 }
+          return { target: describe(target), rect: { x: rect.x, y: rect.y, width: rect.width, height: rect.height },
+            center, hit: describe(document.elementFromPoint(center.x, center.y)),
+            scroll: { x: window.scrollX, y: window.scrollY },
+            openLayers: [...document.querySelectorAll('dialog[open], [popover]:popover-open')]
+              .slice(0, 8).map(describe) }
+        })
+        hitTest = ` hit-test=${JSON.stringify(details)}`
+      }
+      assert.equal(result.status, 'dispatched', `${JSON.stringify(result)}${hitTest}`)
     }
     const fill = async (name, value, expected = 'dispatched') => {
       const snapshot = await inspect()
