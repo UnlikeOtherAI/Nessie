@@ -10,6 +10,7 @@ import type { ThreadMessageRecord } from '../../src/lib/api-client'
 import { initializeLocalization } from '../../src/i18n/i18n'
 import { LocalBackProvider } from '../../src/navigation/LocalBackContext'
 import { AuthSessionContext, type AuthSessionContextValue } from '../../src/providers/auth-session-context'
+import { ToastProvider } from '../../src/providers/ToastProvider'
 
 await initializeLocalization()
 const viewer = '78000000-0000-4000-8000-000000000061'
@@ -98,6 +99,6 @@ const auth = { token: null, me: null } as AuthSessionContextValue
 const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } })
 createRoot(document.getElementById('root')!).render(<ApiClientProvider client={api}>
   <QueryClientProvider client={queryClient}><AuthSessionContext.Provider value={auth}>
-    <LocalBackProvider><Fixture /></LocalBackProvider>
+    <LocalBackProvider><ToastProvider><Fixture /></ToastProvider></LocalBackProvider>
   </AuthSessionContext.Provider></QueryClientProvider>
 </ApiClientProvider>)
