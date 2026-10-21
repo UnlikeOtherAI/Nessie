@@ -16,12 +16,31 @@ export const recordPhoneCallStatus = async (prisma: PrismaClient, input: {
     if (!call || call.accountSid !== input.accountSid
       || call.fromNumber !== callback.From || call.toNumber !== callback.To
       || (call.providerCallSid && call.providerCallSid !== callback.CallSid)) return 'unavailable'
+    const duration = terminalPhoneCallStatus(callback.CallStatus) ? callback.CallDuration : undefined
+    if (duration !== undefined && call.durationSeconds !== null && call.durationSeconds !== duration) {
+      throw new Error('Telephone duration receipt changed')
+    }
     const inserted = await tx.phoneCallEvent.createMany({ data: [{
       callId: call.id, sequenceNumber: callback.SequenceNumber,
       status: callback.CallStatus, errorCode: callback.ErrorCode,
-      durationSeconds: terminalPhoneCallStatus(callback.CallStatus) ? callback.CallDuration ?? null : null,
+      durationSeconds: duration ?? null,
     }], skipDuplicates: true })
-    if (inserted.count === 0) return 'recorded'
+    if (inserted.count === 0) {
+      if (duration !== undefined) {
+        const event = await tx.phoneCallEvent.findUniqueOrThrow({ where: { callId_sequenceNumber: {
+          callId: call.id, sequenceNumber: callback.SequenceNumber,
+        } } })
+        if (event.status !== callback.CallStatus
+          || (event.durationSeconds !== null && event.durationSeconds !== duration)) {
+          throw new Error('Telephone duration event changed')
+        }
+        if (event.durationSeconds === null) await tx.phoneCallEvent.update({ where: { id: event.id },
+          data: { durationSeconds: duration } })
+        if (call.durationSeconds === null) await tx.phoneCall.update({ where: { id: call.id },
+          data: { durationSeconds: duration } })
+      }
+      return 'recorded'
+    }
     const next = nextPhoneCallStatus({ status: call.status as PhoneCallProgress,
       sequence: call.lastProviderSequence },
     { status: callback.CallStatus, sequence: callback.SequenceNumber })
@@ -33,9 +52,7 @@ export const recordPhoneCallStatus = async (prisma: PrismaClient, input: {
       ...(callback.CallStatus === 'completed' || callback.CallStatus === 'busy'
         || callback.CallStatus === 'failed' || callback.CallStatus === 'no-answer'
         || callback.CallStatus === 'canceled' ? { endedAt: call.endedAt ?? new Date() } : {}),
-      ...(terminalPhoneCallStatus(callback.CallStatus) && callback.CallDuration !== undefined
-        && call.durationSeconds === null
-        ? { durationSeconds: callback.CallDuration } : {}),
+      ...(duration !== undefined && call.durationSeconds === null ? { durationSeconds: duration } : {}),
     } })
     return 'recorded'
   })
