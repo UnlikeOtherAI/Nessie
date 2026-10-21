@@ -568,7 +568,7 @@ export const DocumentsFinder = ({
             <ColumnBrowserViewport
               activeColumn={displayedColumns.length - 1}
               columns={displayedColumns.map((column, index) => index === displayedColumns.length - 1
-                ? <Fragment key="archive-dialog">{column}{archiveDialog}</Fragment> : column)}
+                ? <Fragment key="finder-overlays">{column}{archiveDialog}{menus.dialogs}</Fragment> : column)}
               columnWidths={displayedColumnSlots.map(widthFor)}
               stageScope="knowledge"
             />
@@ -586,7 +586,7 @@ export const DocumentsFinder = ({
       />
       <UploadLeaveGuard queue={uploads.queue} />
       {spreadsheets.dialogs}
-      {menus.dialogs}
+      {treeView || view === 'list' ? menus.dialogs : null}
       {treeView || view === 'list' ? archiveDialog : null}
       {transfers.prompt}
     </div>
