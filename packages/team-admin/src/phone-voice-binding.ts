@@ -65,12 +65,23 @@ export const setPhoneVoiceAgent = async (deps: SmsDomainDeps, actor: SmsActor, i
         providerSid: number.providerSid, status: { notIn: ['released', 'suspended', 'unacquired'] } },
     })
     if (!current) throw new SmsDomainError('REVISION_CHANGED')
+    if (input.allowed) {
+      const destination = await tx.smsAllocation.findFirst({ where: {
+        numberId: number.id, endedAt: null,
+      }, select: { personalOwnerSub: true, voiceBinding: { select: { agentId: true } } } })
+      if (!destination?.personalOwnerSub && !destination?.voiceBinding && !input.agentId) {
+        throw new SmsDomainError('VOICE_DESTINATION_REQUIRED')
+      }
+    }
     const allocation = await tx.smsAllocation.findFirst({
       where: { numberId: number.id, endedAt: null, endpoint: {
         teamId: input.teamId, organizationId: actor.organizationId,
-      } }, select: { id: true },
+      } }, select: { id: true, personalOwnerSub: true },
     })
     if (!allocation) throw new SmsDomainError('NOT_FOUND', 404)
+    if (input.allowed && !input.agentId && !allocation.personalOwnerSub) {
+      throw new SmsDomainError('PERSONAL_OWNER_REQUIRED')
+    }
     if (input.agentId) {
       const agent = await tx.agent.findFirst({ where: { AND: [
         buildVisibleAgentWhere({ organizationId: actor.organizationId, teamId: input.teamId,

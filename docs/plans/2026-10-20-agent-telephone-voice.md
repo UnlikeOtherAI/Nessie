@@ -208,15 +208,30 @@ successful replacement resets visibility to private. Nessie never copies this
 profile into its database. UOA's separate signed service lookup yields only a
 routing hint, and cannot authenticate the caller.
 
-On an incoming call, resolve the dialled Twilio number to its active team
-allocation, then query UOA. A caller number claimed by a member but not
-verified hears how to verify it in **Profile → Telephone number**, then the
-call ends. A verified member of this team routes to the number's explicitly
-assigned specialist if one exists, otherwise to that member's Personal
-Assistant. A caller with no member-number match routes to the configured
-Clients/agent inbound destination as an external caller, like an unknown SMS
-sender, with no member context or privileged tools. A verified user of another
-team receives no selected-team member authority.
+Each Twilio number is claimed as either a team number or a personal number
+owned by one named active member of the selected team. The personal claim is
+exclusive until an administrator removes it. Changing this scope clears both
+SMS and call responders and fences pending sends. UOA remains the authority
+for the owner's identity and membership; Nessie stores only the routing
+subject and resolves the display name live.
+
+Incoming calls and texts require a UOA-verified profile number belonging to
+an active member of the selected team. Unknown, unverified, and other-team
+numbers receive a fixed explanation of how to verify, with no model request.
+STOP/START messages still update provider opt-out state. A team number uses
+its configured team responder and team permissions. A personal number uses
+the named owner's selected responder, which may be their Personal Assistant
+or a shared team agent. The responder choice never changes the principal.
+
+The personal owner's own verified profile number is the only caller with
+owner-level telephone access. Other verified teammates may contact the
+owner's assistant as guests: it may offer available slots and other information
+the owner explicitly made public, ask the owner to confirm a proposed meeting,
+and then send the requester a confirmation. It must not reveal calendar
+subjects, attendees, private event details, or invoke the owner's privileged
+tools merely because the responder is the owner's Personal Assistant.
+Scheduling confirmation is an explicit owner action, not inferred from caller
+identity or model instructions.
 
 Enrollment proves control at that time, not every later call. Twilio's signed
 webhook authenticates its request but not the displayed caller ID; caller ID
@@ -334,7 +349,12 @@ and premium ranges disabled.
    conversation access rules. Capability failure explains what is unavailable.
    Model selection filters compatible voices and rejects mismatches server-side.
 2. **Phone numbers → number detail**, already reachable from Admin and the team's
-   Phone numbers tab, owns separate SMS destination and Voice destination,
+   Phone numbers tab, owns an explicit Team/Personal owner selector above
+   separate SMS destination and Voice destination controls. The owner selector
+   offers Team, My personal number, and an administrator's searchable team
+   roster with avatars. Number lists show Team or Personal with the owner's
+   live UOA name. The voice dropdown starts with Texts only; a personal
+   number may also select the named owner's Personal Assistant. It owns
    inbound enablement, outbound enablement and authorized human transfer target.
    Voice can be off while SMS works, and vice versa. Reuse the existing number
    acquisition/ownership flow. Display capability/readiness independently; never
