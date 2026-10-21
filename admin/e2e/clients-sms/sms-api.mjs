@@ -112,7 +112,9 @@ export const createSmsApi = () => {
         throw error('This agent is not in the selected team.', 403)
       }
       if (parts[6] === 'voice-agent') {
-        if (body.agentId && number.voiceCapable !== true) throw error('This number cannot receive calls.', 409)
+        if (body.allowed && number.voiceCapable !== true) throw error('This number cannot receive calls.', 409)
+        if (!body.allowed && body.agentId) throw error('Choose a valid call destination.', 400)
+        number.voiceAllowed = body.allowed
         number.voiceAgentId = body.agentId
         number.voiceAgentName = body.agentId ? 'Alex · client assistant' : null
         number.voiceRevision = body.agentId ? (number.voiceRevision ?? -1) + 1 : null

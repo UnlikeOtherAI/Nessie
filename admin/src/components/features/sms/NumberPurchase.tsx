@@ -21,11 +21,10 @@ import { BusinessAddress } from './BusinessAddress'
 import { NumberChoice } from './NumberChoice'
 import { NumberPayments } from './NumberPayments'
 import { BillingRegionChoice } from '../billing/BillingRegionChoice'
-import { Checkbox } from '../../primitives/Checkbox'
 
 // `numbers` is null until the person ticks; the first offered number is ticked for them until then.
 const PurchaseDraft = z.object({ numbers: z.array(z.string()).nullable(), names: z.record(z.string()).default({}),
-  addressId: z.string(), allowCalls: z.boolean().default(true),
+  addressId: z.string(),
   settledOperationIds: z.array(z.string()).default([]),
   // One idempotency key per number, kept while its request is unchanged, so a retry replays rather than buys twice.
   attempts: z.record(z.object({ signature: z.string(), key: z.string().uuid() })).default({}) })
@@ -49,15 +48,15 @@ export const NumberPurchase = ({ application, business, onBack, active = true }:
   const [digits, setDigits] = useState('')
   const [searched, setSearched] = useState('')
   const recovery = useDraft<Draft>(draftKey('sms-purchase', application.id), {
-    initial: { numbers: null, names: {}, addressId: '', allowCalls: true,
+    initial: { numbers: null, names: {}, addressId: '',
       settledOperationIds: [], attempts: {} },
     revive: (value) => { const parsed = PurchaseDraft.safeParse(value); return parsed.success ? parsed.data : null },
   })
   const inventory = useSmsInventory(application.id, application.status === 'approved' && !operationParam.length,
-    searched, recovery.draft.allowCalls)
+    searched, true)
   const currentDraft = useRef(recovery.draft)
   currentDraft.current = recovery.draft
-  const { numbers, names, addressId, allowCalls, attempts } = recovery.draft
+  const { numbers, names, addressId, attempts } = recovery.draft
   const acquiring = (directory.data?.numbers ?? []).filter((row) => row.applicationId === application.id
     && row.operation?.kind === 'acquire')
   const heldOperations = acquiring.filter((row) => ['setup', 'unacquired'].includes(row.status)
@@ -104,7 +103,7 @@ export const NumberPurchase = ({ application, business, onBack, active = true }:
   const expired = Boolean(monthly && Date.parse(monthly.expiresAt) <= clock)
   const quoted = monthly && inventory.data?.quotation === 'available'
   const canChoose = ticked.length > 0 && addressReady && !inventory.isFetching
-    && (!allowCalls || tickedRows.every((row) => row.voice === true))
+    && tickedRows.every((row) => row.voice === true)
   useEffect(() => {
     const interval = window.setInterval(() => setClock(Date.now()), 1000)
     return () => window.clearInterval(interval)
@@ -123,7 +122,8 @@ export const NumberPurchase = ({ application, business, onBack, active = true }:
     let failed: Failure | null = null
     for (const row of tickedRows) {
       const body = { number: row.number, name: names[row.number]?.trim() || row.number, description: '',
-        quoteId: monthly.id, addressId: row.addressRequirements !== 'none' ? addressId : null, allowCalls }
+        quoteId: monthly.id, addressId: row.addressRequirements !== 'none' ? addressId : null,
+        allowCalls: false }
       const signature = JSON.stringify(body)
       sent[row.number] = body.name
       const prior = currentDraft.current.attempts[row.number]
@@ -192,9 +192,6 @@ export const NumberPurchase = ({ application, business, onBack, active = true }:
   return <Section title={t('chooseNumber')}>
     <SmsQuery query={inventory}>{() => <div className="grid min-w-0 gap-5">
       {failureNotice}
-      <Checkbox target="touch" label={t('allowCalls')} checked={allowCalls}
-        onChange={(checked) => change((current) => ({ ...current, allowCalls: checked,
-          numbers: null, attempts: {} }))} />
       <NumberChoice available={available} ticked={ticked} reading={inventory.isFetching} onShowOther={showOther}
         digits={digits} searched={searched} onDigits={setDigits} names={names}
         onTick={(next) => change((current) => ({ ...current, numbers: next }))}

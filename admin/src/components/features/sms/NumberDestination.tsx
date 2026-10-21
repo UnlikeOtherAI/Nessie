@@ -17,9 +17,10 @@ import { isSmsPrepaidUnavailable } from '../../../facades/sms/errors'
 
 /** The same selected-agent control for a number's independent SMS and voice routes. */
 const DestinationChoice = ({ title, description, selectedId, selectedLabel, noneLabel,
-  choices, face, canManage, disabled, pending, error, onChoose }: {
+  firstChoice, choices, face, canManage, disabled, pending, error, onChoose }: {
   title: string; description: string; selectedId: string | null; selectedLabel: string | null
   noneLabel: string; choices: Array<{ id: string; name: string }>
+  firstChoice?: { id: string; label: string }
   face: (id: string | null) => ReactNode
   canManage: boolean; disabled: boolean; pending: boolean
   error: string | SmsErrorDetail | null | undefined
@@ -28,8 +29,10 @@ const DestinationChoice = ({ title, description, selectedId, selectedLabel, none
   const menu = useContextMenu()
   const trigger = useRef<HTMLButtonElement>(null)
   const selected = choices.find((agent) => agent.id === selectedId)
-  const label = selected?.name ?? selectedLabel ?? noneLabel
-  const items: ContextMenuItem[] = [{ kind: 'item', id: 'none', label: noneLabel,
+  const label = selected?.name ?? (selectedId === firstChoice?.id ? firstChoice.label : selectedLabel ?? noneLabel)
+  const items: ContextMenuItem[] = [...(firstChoice ? [{ kind: 'item' as const, id: firstChoice.id,
+    label: firstChoice.label, leading: face(null), onSelect: () => onChoose(firstChoice.id) }] : []),
+  { kind: 'item', id: 'none', label: noneLabel,
     leading: face(null), onSelect: () => onChoose(null) }, ...choices.map((agent) => ({
     kind: 'item' as const, id: agent.id, label: agent.name, leading: face(agent.id),
     onSelect: () => onChoose(agent.id),
@@ -52,6 +55,7 @@ const DestinationChoice = ({ title, description, selectedId, selectedLabel, none
 
 /** Number detail owns both destinations; changing one never mutates the other. */
 export const NumberDestination = ({ number }: { number: SmsNumber }) => {
+  const textsOnly = 'texts-only'
   const { t } = useTranslation('sms')
   const { token } = useAuthSession()
   const agents = useAgents()
@@ -61,7 +65,7 @@ export const NumberDestination = ({ number }: { number: SmsNumber }) => {
   const choices = (agents.data ?? []).filter((agent) => agent.id === number.agentId
     || agent.id === number.voiceAgentId
     || candidates.data?.agents.some((candidate) => candidate.agentId === agent.id))
-  const face = (id: string | null) => id
+  const face = (id: string | null) => id && id !== textsOnly
     ? <AgentAvatar agent={choices.find((agent) => agent.id === id)} agentId={id} token={token} size="xs" />
     : <CommsIcon className="h-6 w-6 shrink-0" />
   const chooseSms = (agentId: string | null) => {
@@ -71,9 +75,11 @@ export const NumberDestination = ({ number }: { number: SmsNumber }) => {
         prepaidConsent: Boolean(agentId) } })
   }
   const chooseVoice = (agentId: string | null) => {
-    if (agentId === number.voiceAgentId) return
+    const allowed = agentId !== textsOnly
+    const selectedAgentId = allowed ? agentId : null
+    if (allowed === number.voiceAllowed && selectedAgentId === number.voiceAgentId) return
     voiceAction.mutate({ path: 'teams/' + number.teamId + '/numbers/' + number.id + '/voice-agent',
-      body: { agentId, revision: number.revision } })
+      body: { agentId: selectedAgentId, allowed, revision: number.revision } })
   }
   return <>
     <SmsQuery query={candidates}>{() => <SmsQuery query={agents}>{() => <>
@@ -84,10 +90,12 @@ export const NumberDestination = ({ number }: { number: SmsNumber }) => {
         error={!smsAction.error ? null : isSmsPrepaidUnavailable(smsAction.error)
           ? t('prepaid.agentBillingUnavailable') : smsErrorMessage(smsAction.error)} onChoose={chooseSms} />
       <DestinationChoice title={t('voiceDestination')}
-        description={number.voiceAllowed ? '' : t('voiceServiceOff')}
-        selectedId={number.voiceAgentId} selectedLabel={number.voiceAgentName} noneLabel={t('voiceNoAgent')}
+        description={t('voiceServiceExplanation')}
+        selectedId={number.voiceAllowed ? number.voiceAgentId : textsOnly}
+        selectedLabel={number.voiceAllowed ? number.voiceAgentName : null}
+        firstChoice={{ id: textsOnly, label: t('voiceTextsOnly') }} noneLabel={t('voicePersonalAssistant')}
         choices={choices} face={face} canManage={number.canManage}
-        disabled={number.voiceCapable === false && !number.voiceAgentId} pending={voiceAction.isPending}
+        disabled={number.voiceCapable === false} pending={voiceAction.isPending}
         error={voiceAction.error ? smsErrorMessage(voiceAction.error) : null} onChoose={chooseVoice} />
     </>}</SmsQuery>}</SmsQuery>
   </>

@@ -86,11 +86,15 @@ profile's mock browser journey is
 `pnpm --filter @nessie/admin dev:sms-review`; it passed at 390 and 1280 px on
 Maxis, including same-country sender gating, code entry, the verified badge,
 the removal action after verification, and colleague visibility after reload.
-The selected-team voice-agent assignment,
-independent SMS destination and organisation-owned Allow calls switch passed
-the focused `--voice-destination-only` browser journey, including the concise
-note that enabling is free while calls cost extra. The mock number
-setup journey also passed. The People view and live UOA profile relay require
+The selected-team voice-agent assignment and independent SMS destination passed
+the earlier focused `--voice-destination-only` browser journey. The number's
+call selector now puts Texts only first, followed by Personal Assistant and
+eligible agents. It enables domestic calling when a call destination is chosen
+and turns calling off when Texts only is chosen. The separate Allow calls
+checkbox has been removed from both number screens; the concise charge note
+appears beside the call selector. The revised journey needs browser verification.
+The mock number setup journey passed before this selector change and needs a
+repeat. The People view and live UOA profile relay require
 separate verification. The UOA companion contract merged in
 [UnlikeOtherAuthenticator PR #118](https://github.com/UnlikeOtherAI/UnlikeOtherAuthenticator/pull/118)
 after its PostgreSQL integration suite and dependency audit passed. Its
@@ -117,13 +121,13 @@ The fixed public media WebSocket endpoint validates Twilio's upgrade signature;
 its bounded, serial frame handler claims the lease before opening a model.
 No paid provider backend is connected, so the endpoint refuses connections and
 the answer webhook does not issue stream TwiML yet.
-New number setup defaults to voice-capable inventory and an "Allow calls"
-choice. Older API purchase callers that omit the choice remain SMS-only. The
-number detail can change that permission independently of SMS.
-Selecting a voice agent enables that allocation's inbound and outbound voice
-binding. The number's independent Allow calls switch remains the service gate;
-turning it off blocks both directions without deleting the chosen agent, so
-turning it on again restores the same route. A billing reservation and an
+New number setup offers voice-capable inventory, but starts each purchased
+number on Texts only. Older API purchase callers that omit the voice choice
+also remain SMS-only. The number's call selector changes the stored voice
+permission independently of SMS. Texts only clears the specialist binding and
+blocks both call directions. Personal Assistant enables calls without a
+specialist; a named agent enables calls and binds that specialist on the current
+allocation. A billing reservation and an
 explicit call request remain required before any outbound dial.
 The setup and enable actions now confirm Twilio's low-risk permission for that
 number's country, updating only that country when needed and reading it back.
