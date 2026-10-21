@@ -60,12 +60,16 @@ voice tests passed on Maxis. The personal profile's mock browser journey is
 Maxis, including same-country sender gating, code entry, the verified badge and
 colleague visibility after reload. The selected-team voice-agent assignment,
 independent SMS destination and organisation-owned Allow calls switch passed
-the focused `--voice-destination-only` browser journey. The mock number setup
-journey also passed. The People view and live UOA profile relay require
+the focused `--voice-destination-only` browser journey, including the separate
+telephone, Ledger-token and speech-service charge explanation. The mock number
+setup journey also passed. The People view and live UOA profile relay require
 separate verification. The UOA companion contract merged in
 [UnlikeOtherAuthenticator PR #118](https://github.com/UnlikeOtherAI/UnlikeOtherAuthenticator/pull/118)
-after its PostgreSQL integration suite and dependency audit passed; production
-deployment and live provider operation have not been verified.
+after its PostgreSQL integration suite and dependency audit passed. Its
+[production deployment](https://github.com/UnlikeOtherAI/UnlikeOtherAuthenticator/actions/runs/39546504949)
+promoted revision `1e34b55ee2861defc3379ea9e6ea263ebe6a5e88` and passed the
+deployment health check. The live Nessie relay and provider operation have not
+been verified.
 An internal outbound intent claim now requires a reservation reference,
 verified model snapshot, live team voice binding and matching provider account;
 its idempotency key and reservation are unique before any Twilio effect. No
