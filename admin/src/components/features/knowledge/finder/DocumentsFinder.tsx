@@ -1,7 +1,6 @@
 import { useOpenRoute } from '../../../../navigation/useOpenRoute'
 import { Fragment, useCallback, useEffect, useMemo, useReducer, useState } from 'react'
 import { useLocation } from 'react-router-dom'
-import type { KnowledgePageRecord } from '../../../../facades/knowledge/hooks'
 import {
   useKnowledgeRoot,
   useLatestPages,
