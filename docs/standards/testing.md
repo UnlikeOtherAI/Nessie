@@ -24,12 +24,27 @@ change does not by itself require a Windows MSI compiler or another app build.
 Root JavaScript checks run with `node --test`; the Turbo requirement below
 applies to package tests and their workspace dependencies.
 
-For `pnpm-lock.yaml`, the native CI scope compares the previous and current
-lockfile. A change only to non-native workspace importers with newly added
-package versions does not start desktop or Windows installer builds. A changed
-native importer, an edited or removed existing package record, changed lockfile
-settings, or an unreadable baseline retains native verification. Server and
-image checks still treat the lockfile as a shared input.
+Native CI and automatic Windows releases share `scripts/native-build-inputs.mjs`.
+For `pnpm-lock.yaml`, it compares the resolved dependency closure of each build,
+including workspace links, peer-qualified snapshots and optional transitive
+dependencies. Editing or removing an unrelated API/admin package record does
+not start native builds. The Linux bundle follows `desktop`; Windows also
+follows the executor, its workspace packages, build tools and Prisma generator.
+Changes to a reachable record, lockfile settings or an unreadable baseline
+retain verification. Server/image checks keep their own lockfile gates.
+
+Root test commands, descriptive package metadata, workspace package-list additions,
+Turbo test tasks, shared-package test files, documentation and other platforms'
+packaging are excluded. Root install hooks, package manager/engine changes,
+native package build commands and actual build configuration remain inputs.
+Artwork sources under `assets/` do not enter an installer: the generated icons
+committed under the native component are its inputs. The server CI workflow
+itself runs orchestration regression checks without selecting product builds.
+
+An admin dependency can still change a native dependency through optional peer
+resolution. The Site Agent validator addition resolved `@cfworker/json-schema`
+into the executor's MCP SDK snapshot; that is a Windows dependency change,
+while the unchanged Linux desktop dependency graph should skip its build.
 
 The required CI check names remain present. Each unchanged component reports a
 successful explicit skip before installing its toolchain or compiling its
