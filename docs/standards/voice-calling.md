@@ -267,6 +267,16 @@ or authorize a caller. A signed Twilio admission, one-use call binding, Ledger
 provider session and durable call lifecycle must all precede live routing;
 see [the telephone integration plan](../plans/2026-10-20-agent-telephone-voice.md).
 
+An agent's Settings tab chooses its telephone model and voice independently of
+its text model and the existing device-call voice. The API reads Ledger's
+authenticated `/v1/voice/models` discovery and accepts only an available
+model/voice pair. Gemini and Inception are displayed as unavailable while
+Ledger has no paid telephone transport for them. An unconfigured agent uses
+the OpenAI `gpt-realtime`/`marin` default; Ledger still checks the model and
+prepaid entitlement before a call may connect. Disabling a configured choice
+blocks calls for that agent. Number call routing is controlled separately on
+the number's page.
+
 The personal number in Profile is UOA-owned. Nessie relays its pending,
 verified and colleague-visibility state through a subject-bound UOA request.
 The verification code is delivered by a dedicated prepaid SMS operation, with
