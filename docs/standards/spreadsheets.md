@@ -427,6 +427,35 @@ Bumping the pin, in order:
   (675 kB gzipped), proven lazy on a production build. `LiveSpreadsheetPane` is
   the lazy entry point.
 
+## Current-page Site agent
+
+`WorkbookHost` registers `workbook_inspect`, `workbook_select`, `workbook_write`
+and `workbook_format` through the shared Site agent capability registry. This
+also works when the browser has no native `document.modelContext` API. The
+registry indexes only generic tool metadata; sheet names, cell values and
+selection data remain ephemeral current-page results.
+
+Inspection returns at most 100 fully visible cells and 12 KiB of cell data from
+the selected sheet. Hidden sheets, zero-height rows, zero-width columns and
+offscreen cells are excluded. Only the selected cell's formula-bar input is
+returned; truncation is explicit. Selecting a visible tab or an explicit A1
+range is navigation, followed by another inspection before any edit.
+
+Writes and formatting require the observation from that inspection. The adapter
+rechecks the active workbook, viewport, selection and observed cell contents and
+styles. A changed document, hidden grid, revoked write permission or pending
+cell/formula-bar draft refuses the action. It never commits or discards a
+person's unfinished edit. Formatting reuses the existing currency-literal guard
+through the browser-safe `@nessie/spreadsheet/engine` export.
+
+Edits call the mounted model through `applyIntent`, with evaluation paused,
+then use its existing journal bridge, flush and repaint. A result says
+`applied_locally` with `persisted: false`; the ordinary live lane still owns
+server admission, retry, conflict handling and durable completion. No new API
+or workbook cache is introduced. The local-only Site agent workbook fixture
+checks the actual IronCalc host and this shared registry at 1280 and 390 px;
+focused unit tests use the real wasm engine and journal bridge.
+
 ## Honest feature gaps
 
 IronCalc 0.8 has formulas, styles, number formats, frozen panes, defined names,

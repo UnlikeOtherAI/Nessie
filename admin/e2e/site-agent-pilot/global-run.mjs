@@ -10,6 +10,7 @@ import { inspectedControl, inspectionFillAnswers } from './observation-turn.mjs'
 import { verifyContentQueryObservation, verifyHelpObservation } from './help-observation.mjs'
 import { verifySiteAgentNavigation } from './navigation-flow.mjs'
 import { verifyChatPresentation } from './chat-presentation.mjs'
+import { verifyWorkbookFlow } from './workbook-flow.mjs'
 
 const directory = process.env.SITE_AGENT_PILOT_EVIDENCE_DIR
 if (!directory) throw new Error('Set SITE_AGENT_PILOT_EVIDENCE_DIR outside the worktree.')
@@ -294,6 +295,7 @@ try {
   for (const width of [1280, 390]) await verifyExternalFrame({
     browser, directory, frameDocument, origin: ADMIN_URL, publicId, width,
   })
+  for (const width of [1280, 390]) await verifyWorkbookFlow({ browser, directory, width, origin: ADMIN_URL })
   assert.deepEqual(errors, [])
   console.log(`Actual EmbedPage and shared-SDK rail passed with controlled upstream auth/model HTTP. Evidence: ${directory}`)
 } catch (error) {

@@ -12,6 +12,10 @@
       "types": "./src/rebase.ts",
       "default": "./dist/rebase.js"
     },
+    "./engine": {
+      "types": "./src/engine.ts",
+      "default": "./dist/engine.js"
+    },
     "./node": {
       "types": "./src/node.ts",
       "default": "./dist/node.js"

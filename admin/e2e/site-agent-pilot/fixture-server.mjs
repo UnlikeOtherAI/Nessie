@@ -3,7 +3,7 @@ import { resolve, relative, isAbsolute } from 'node:path'
 import { build, createLogger, preview } from 'vite'
 import { ADMIN_PORT, ADMIN_ROOT, ADMIN_URL, API_URL, REPO_ROOT } from '../navigation/lib/config.mjs'
 
-/** Build only the three source fixture entries; ordinary admin bundles never include them. */
+/** Build only the explicit source fixture entries; ordinary admin bundles never include them. */
 export const startSiteAgentFixture = async () => {
   const running = await fetch(ADMIN_URL, { signal: AbortSignal.timeout(1000) }).catch(() => null)
   if (running) throw new Error(`Site agent fixture refuses to adopt the server at ${ADMIN_URL}`)
@@ -26,6 +26,7 @@ export const startSiteAgentFixture = async () => {
         pilot: resolve(ADMIN_ROOT, 'e2e/site-agent-pilot/index.html'),
         global: resolve(ADMIN_ROOT, 'e2e/site-agent-pilot/global.html'),
         frame: resolve(ADMIN_ROOT, 'e2e/site-agent-pilot/frame.html'),
+        workbook: resolve(ADMIN_ROOT, 'e2e/site-agent-pilot/workbook.html'),
       } } },
     preview: { host: '127.0.0.1', port: ADMIN_PORT, strictPort: true,
       proxy: { '/api': { target: API_URL } } },
