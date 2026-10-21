@@ -108,6 +108,10 @@ export const registerSmsTeamAgentRoutes = (app: FastifyInstance, context: SmsAdm
           return access.isTeamMember && access.canManageTeam && access.teamId === selected.params.teamId
         },
       })
+      // Reassignment turns calling off in the same number revision. Retire the
+      // previous owner's grant and remove Twilio's VoiceUrl before returning.
+      await configurePhoneVoiceGrants({ prisma: deps.prisma, sms, actor: selected.actor,
+        numberId: selected.params.id, teamId: selected.params.teamId })
       return { id: selected.params.id }
     })
   })

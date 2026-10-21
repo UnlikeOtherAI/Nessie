@@ -19,9 +19,13 @@ use the admitted agent kind and the channel's actual visibility; none may
 assume a Personal Assistant or private DM after admission.
 The selected team's number detail assigns a voice agent through
 `PhoneVoiceBinding`, keyed to the current `SmsAllocation`. It checks Twilio's
-owned-number voice flag before saving and has its own revision. This selection
-does not change the SMS responder or activate calling by itself; the voice
-webhook, Ledger session and UOA voice admission must be ready first.
+owned-number voice flag before saving and has its own revision. The Calls
+selector is the number-level voice control after acquisition: Texts only disables calling;
+a selected responder configures the UOA grant and Twilio VoiceUrl. Neither
+choice changes the SMS responder. Reassigning a personal number turns calls
+off, retires its prior grant and removes the VoiceUrl. An incomplete provider
+change is retryable with the current number revision; a saved database choice
+alone never admits a paid call.
 Telephone progress records use `PhoneCall` with its allocation, team and agent
 snapshot, plus sequenced `PhoneCallEvent` receipts. The signed status webhook
 only updates an existing call intent and never routes a call by caller ID or
