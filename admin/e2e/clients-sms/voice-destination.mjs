@@ -29,6 +29,18 @@ export const verifyVoiceDestination = async ({ page, origin, artifacts, control 
     await page.reload()
     await voice.getByText('Alex · client assistant', { exact: true }).waitFor()
     await sms.getByText('Clients inbox', { exact: true }).waitFor()
+    const calls = page.getByRole('checkbox', { name: 'Allow calls' })
+    assert.equal(await calls.isChecked(), false)
+    await Promise.all([page.waitForResponse((response) => response.url().endsWith('/voice-service')
+      && response.status() === 200), calls.click()])
+    await page.reload()
+    assert.equal(await calls.isChecked(), true, 'Voice permission can be enabled')
+    await sms.getByText('Clients inbox', { exact: true }).waitFor()
+    await Promise.all([page.waitForResponse((response) => response.url().endsWith('/voice-service')
+      && response.status() === 200), calls.click()])
+    await page.reload()
+    assert.equal(await calls.isChecked(), false, 'Voice permission can be disabled')
+    await sms.getByText('Clients inbox', { exact: true }).waitFor()
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
       'Number detail fits the viewport')
     await page.screenshot({ path: join(artifacts, `voice-destination-${width}.png`),
