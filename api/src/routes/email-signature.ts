@@ -50,6 +50,8 @@ const ERROR_STATUS: Record<EmailSignatureError['code'], number> = {
 
 /** Pictures change with the template, so a mail app may keep one for a day, not forever. */
 const IMAGE_CACHE = 'public, max-age=86400'
+/** A signature picture is a logo, not a photo archive; buffering stays bounded. */
+const SIGNATURE_IMAGE_MAX_BYTES = 5 * 1024 * 1024
 
 export const registerEmailSignatureRoutes = (app: FastifyInstance, deps: RouteDeps): void => {
   const { fileService, prisma } = deps
@@ -180,11 +182,19 @@ export const registerEmailSignatureRoutes = (app: FastifyInstance, deps: RouteDe
         where: { id: params.data.imageId }, select: { attachmentId: true, organizationId: true },
       }) : null
       const opened = image ? await fileService.openStream(image.attachmentId, image.organizationId) : null
-      if (!image || !opened || !isSignatureImageMime(opened.attachment.mime)) return reply.code(404).send()
-      reply.header('content-type', opened.attachment.mime)
+      if (!image || !opened || !isSignatureImageMime(opened.attachment.mime)
+        || Number(opened.attachment.sizeBytes) > SIGNATURE_IMAGE_MAX_BYTES) {
+        opened?.stream.destroy()
+        return reply.code(404).send()
+      }
       // Mail-client image proxies (Gmail's googleusercontent among them) drop
-      // chunked images; the exact length turns the stream into a sized body.
-      reply.header('content-length', String(opened.attachment.sizeBytes))
+      // chunked images, and Fastify re-chunks a stream even with an explicit
+      // content-length header — so a signature picture, bounded small above,
+      // is sent as bytes, which Fastify frames with the exact length.
+      const chunks: Buffer[] = []
+      for await (const chunk of opened.stream) chunks.push(chunk as Buffer)
+      const bytes = Buffer.concat(chunks)
+      reply.header('content-type', opened.attachment.mime)
       reply.header('x-content-type-options', 'nosniff')
       reply.header('cache-control', IMAGE_CACHE)
       void recordStorageTransferUsage(prisma, {
@@ -194,7 +204,7 @@ export const registerEmailSignatureRoutes = (app: FastifyInstance, deps: RouteDe
         metadata: { attachmentId: opened.attachment.id, source: 'api.email-signature.image' },
         operation: 'download',
       }).catch(() => undefined)
-      return reply.send(opened.stream)
+      return reply.send(bytes)
     },
   )
 }
