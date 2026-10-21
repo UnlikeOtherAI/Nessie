@@ -20,13 +20,13 @@ import type { SignatureIdentity } from './signature-preview'
 
 /** The people a mailbox can sign for: the directory this install actually has. */
 export const useSignaturePeople = (enabled = true): IdentityOption[] => {
-  const { t } = useTranslation('settings')
+  const { t: tSettings } = useTranslation('settings')
   const session = useOptionalAuthSession()
   const isUoaSession = session?.me?.auth.providerType === 'uoa'
   const usersQuery = useUsers(enabled && !isUoaSession)
   const teamMembersQuery = useTeamMembers(enabled && isUoaSession)
   return useMemo(() => {
-    const unnamed = t('members.unnamed')
+    const unnamed = tSettings('members.unnamed')
     return isUoaSession
       ? (teamMembersQuery.data ?? []).flatMap((member) => (member.userId
         ? [{ id: member.userId, kind: 'user' as const,
@@ -34,7 +34,7 @@ export const useSignaturePeople = (enabled = true): IdentityOption[] => {
         : []))
       : (usersQuery.data ?? []).map((user) => ({ id: user.id, kind: 'user' as const,
         name: memberDisplayName(user.displayName, user.email) ?? unnamed }))
-  }, [isUoaSession, t, teamMembersQuery.data, usersQuery.data])
+  }, [isUoaSession, tSettings, teamMembersQuery.data, usersQuery.data])
 }
 
 /**
