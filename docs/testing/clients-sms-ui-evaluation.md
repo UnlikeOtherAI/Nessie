@@ -4,6 +4,11 @@ Status: **country-first modal wizard and API wiring implemented; focused mock an
 The [14 October number setup contract](sms-number-setup.md) supersedes the older team-selection, provider-settings and destination-control journeys below. The [telephone plan](../plans/2026-10-20-agent-telephone-voice.md) extends number setup with exclusive team or named personal ownership and separate text and call responders. A personal number can use its owner's PA or an eligible selected-team agent for texts; a team number can use Clients or an eligible selected-team agent. Only verified members of the selected team can start an inbound text or call. The `--voice-destination-only` browser journey covers these controls in the actual Admin UI against stateful mocks. Provider setup remains automatic.
 
 Product decisions and Twilio documentation checked on **8 October 2026**.
+The number detail's base and current 390 px and 1280 px review captures are in
+[`docs/plans/2026-10-20-agent-telephone-voice/screenshots`](../plans/2026-10-20-agent-telephone-voice/screenshots/).
+They use the same sampled UK number and matching viewport sizes. The base
+fixture needed the current team-directory response fields to render; that
+fixture-only correction was not part of the photographed product revision.
 This is the review and test contract for building directly into Nessie's existing
 Admin, Teams and Clients screens. The mock preview and actual-API/provider-fixture
 results are separate; neither certifies live SMS. The [provider contract](clients-sms-provider-contract.md) records sources,
