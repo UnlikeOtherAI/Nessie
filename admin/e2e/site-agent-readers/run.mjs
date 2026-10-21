@@ -44,6 +44,29 @@ const click = async (name) => {
   assert.equal(result.status, 'dispatched', JSON.stringify(result))
 }
 const state = () => page.evaluate(() => window.__readerFixture)
+const settleReader = async () => page.locator('iframe[title="Current email"]').evaluate(async (iframe) => {
+  let previous = '', stable = 0, geometry
+  // A new srcDoc can paint its text before onLoad/ResizeObserver commits the
+  // parent's measured height and the browser clamps the conversation scroll.
+  for (let frame = 0; frame < 30; frame++) {
+    await new Promise((done) => requestAnimationFrame(done))
+    const document = iframe.contentDocument
+    const content = document?.getElementById('nessie-email-content')
+    const scroller = iframe.closest('[data-reader-scroll]')
+    if (!document || document.readyState !== 'complete' || !content || !scroller) { stable = 0; continue }
+    const transform = document.defaultView.getComputedStyle(content).transform
+    const scale = transform === 'none' ? 1 : new DOMMatrixReadOnly(transform).d
+    const expectedHeight = Math.max(1, Math.ceil(content.scrollHeight * scale))
+    geometry = { height: iframe.clientHeight, expectedHeight, width: iframe.clientWidth,
+      contentHeight: content.scrollHeight, contentWidth: content.scrollWidth,
+      scrollTop: scroller.scrollTop, scrollHeight: scroller.scrollHeight, viewport: scroller.clientHeight }
+    const current = JSON.stringify(geometry)
+    stable = iframe.clientHeight === expectedHeight && current === previous ? stable + 1 : 0
+    if (stable >= 2) return
+    previous = current
+  }
+  throw new Error(`reader_load_not_settled: ${JSON.stringify(geometry)}`)
+})
 const scrollReader = async (end) => page.locator('[data-reader-scroll]').evaluate(async (element, toEnd) => {
   element.scrollTo({ top: toEnd ? element.scrollHeight : 0, behavior: 'instant' })
   let previous = '', stable = 0, geometry
@@ -73,10 +96,12 @@ try {
     page = await context.newPage()
     const errors = []
     page.on('pageerror', (error) => errors.push(error.message))
-    stage = 'mail-painted-text'
+    stage = 'mail-initial-load-and-measure'
     await fixture('mail')
     await page.frameLocator('iframe[title="Current email"]').getByText('Painted email introduction.').waitFor()
+    await settleReader()
     await page.waitForFunction(() => document.querySelector('iframe[title="Current email"]').offsetHeight > 1000)
+    stage = 'mail-painted-text'
     let mail = await observed('mail_html_read')
     assert.match(mail.text, /Painted email introduction/)
     for (const hidden of ['Private child sentinel', 'Hidden attribute sentinel', 'Hidden CSS sentinel',
@@ -107,8 +132,10 @@ try {
     assert.equal(followed, 1, 'A retired link reference must not navigate again')
     mail = await observed('mail_html_read')
     const oldLink = mail.links[0].ref
+    stage = 'mail-offscreen-link-refusal'
     await scrollReader(true)
     assert.equal((await invoke('mail_html_open_link', { ref: oldLink })).status, 'failed')
+    stage = 'mail-changed-destination-refusal'
     await scrollReader(false)
     mail = await observed('mail_html_read')
     await anchor.evaluate((element) => { element.href = 'https://example.com/changed' })
@@ -119,11 +146,17 @@ try {
     assert.match(mail.text, /Offscreen footer sentinel/)
     assert.equal(mail.text.includes('Painted email introduction'), false)
     await page.screenshot({ path: resolve(evidence, `mail-scrolled-${width}.png`) })
+    stage = 'mail-replace-request'
     await click('Replace message')
+    stage = 'mail-replacement-load-and-measure'
     await page.frameLocator('iframe[title="Current email"]').getByText('Replacement message only.').waitFor()
+    await settleReader()
+    stage = 'mail-replacement-observation'
     mail = await observed('mail_html_read')
     assert.match(mail.text, /Replacement message only/)
+    stage = 'mail-replacement-stale-link-refusal'
     assert.equal((await invoke('mail_html_open_link', { ref: oldLink })).status, 'failed')
+    stage = 'mail-private-reader-unavailable'
     await page.locator('iframe[title="Current email"]')
       .evaluate((element) => element.setAttribute('data-nessie-private', ''))
     assert.equal((await inspect()).capabilities.some((capability) => capability.name === 'mail_html_read'), false)
@@ -140,6 +173,7 @@ try {
     assert.equal((await invoke('image_crop_pan', { ref: crop.ref, x: 0, y: 0 })).status, 'failed')
     crop = await observed('image_crop_inspect')
     assert.equal(crop.x, 160); assert.equal(crop.y, 0)
+    stage = 'crop-native-zoom-and-stale-reference'
     const zoom = (await inspect()).controls.find((control) => control.type === 'range')
     assert.ok(zoom)
     const fill = await page.evaluate((ref) => window.__siteAgentCanvasTools.execute('page_fill',
@@ -148,12 +182,14 @@ try {
     assert.equal((await invoke('image_crop_pan', { ref: crop.ref, x: 0, y: 0 })).status, 'failed')
     crop = await observed('image_crop_inspect')
     assert.equal(crop.zoom, 2); assert.equal(crop.maxX, 480); assert.equal(crop.maxY, 160)
+    stage = 'crop-final-pan'
     assert.equal((await invoke('image_crop_pan', { ref: crop.ref, x: 480, y: 160 })).status, 'dispatched')
     await page.screenshot({ path: resolve(evidence, `crop-edited-${width}.png`) })
-    stage = 'crop-busy-and-normal-save'
+    stage = 'crop-busy-admission'
     await page.evaluate(() => window.__cropBusy(true))
     assert.equal((await inspect()).capabilities.some((capability) => capability.name === 'image_crop_pan'), false)
     assert.equal((await observed('image_crop_inspect')).readOnly, true)
+    stage = 'crop-normal-save'
     await page.evaluate(() => window.__cropBusy(false))
     await click('Save')
     await page.getByText('Crop closed', { exact: true }).waitFor()
@@ -203,6 +239,7 @@ try {
       assert.equal((await inspect()).capabilities
         .some((capability) => capability.name === 'separator_inspect'), supported)
       if (supported) {
+        stage = `separator-${kind}-commit`
         let separator = await observed('separator_inspect')
         assert.ok(separator.max >= separator.min)
         assert.equal(separator.unit, kind === 'sidebar' ? 'percent' : 'pixels')
@@ -218,17 +255,20 @@ try {
           assert.equal((await state()).calls.length, 1)
           assert.equal((await state()).calls[0].commit, true)
         }
+        stage = `separator-${kind}-clamp`
         assert.equal((await invoke('separator_resize', { ref: separator.ref, value: -999 })).status, 'dispatched')
         separator = await observed('separator_inspect')
         assert.equal(separator.value, separator.min)
         const stale = separator.ref
         await page.screenshot({ path: resolve(evidence, `separator-${kind}-${width}.png`) })
+        stage = `separator-${kind}-navigation-retirement`
         await page.evaluate(() => window.__readerRouter.navigate('/next'))
         assert.equal((await invoke('separator_resize', { ref: stale, value: separator.max })).status, 'failed')
         await page.getByRole('separator').evaluate((element) => element.setAttribute('data-nessie-private', ''))
         assert.equal((await inspect()).capabilities
           .some((capability) => capability.name === 'separator_inspect'), false)
       }
+      stage = `separator-${kind}-readonly`
       await fixture('separator', `&kind=${kind}&readonly=1`)
       assert.equal((await inspect()).capabilities.some((capability) => capability.name === 'separator_resize'), false)
       completed.push({ width, separator: kind, supported, currentOwnerCommit: supported, readOnlyExcluded: true })
