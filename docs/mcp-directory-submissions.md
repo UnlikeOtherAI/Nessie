@@ -26,6 +26,7 @@ They change; check them again before each submission.
 | `https://nessie.works/llms.txt` | The documentation, for a language model | `web/public/llms.txt` |
 | `https://nessie.works/docs/connect` | The human guide every document above links to | `web/src/pages/connect.tsx` |
 | `https://nessie.works/.well-known/mcp-registry-auth` | The MCP Registry's proof that we run `nessie.works` | `web/public/.well-known/mcp-registry-auth` |
+| `https://nessie.works/.well-known/glama.json`, `https://api.nessie.works/.well-known/glama.json` | Glama's ownership claim for the `works.nessie` namespace and for the API host ([Glama](#glama)) | `web/public/.well-known/glama.json`; `NESSIE_GLAMA_CLAIM` on the API |
 | `https://api.nessie.works/.well-known/openai-apps-challenge` | OpenAI's domain-verification token, once set | `NESSIE_OPENAI_APPS_CHALLENGE` |
 
 To check production after a deploy:
@@ -114,13 +115,22 @@ owner gives Glama a test profile, and only a verified owner can:
    { "$schema": "https://glama.ai/mcp/schemas/connector.json", "claim": "glama_claim_…" }
    ```
 
-   Then merge and deploy. It is served at `https://nessie.works/.well-known/glama.json`.
+   Then merge and deploy. It is served at `https://nessie.works/.well-known/glama.json`
+   (published 2026-10-21; Glama also accepts the same token as a TXT record at
+   `_glama-claim.nessie.works`). The claim panel offers the API host as a
+   second domain; the API serves the same token there from
+   `NESSIE_GLAMA_CLAIM`, set in `docker-compose.prod.yml`.
    By [Glama's schema](https://glama.ai/mcp/schemas/connector.json),
    verifying a domain covers every connector in the registry namespace named
    after it, here `works.nessie`. The token is tied to the Glama account and
    holds no personal information. Keep it published, or the claim lapses. A
    second account's token goes in as an array.
-2. **Add a test profile** under the connector's Admin › Test Profile. Connect
+2. **Set the logo** in the connector's Admin. Glama manages logos and
+   categories itself, never from the registry entry's `icons`, so upload
+   `web/public/nessie-logo.png` (512 × 512). Name, description and URL sync
+   from the MCP Registry entry, so change them there, in
+   `NESSIE_MCP_SERVER` and `server.json`, rather than on Glama.
+3. **Add a test profile** under the connector's Admin › Test Profile. Connect
    it with the same dedicated reviewer account the directories use, never a
    real person's, and allow the read permissions. A Nessie connection ends
    after 90 days whatever its refreshes (`AGENT_CREDENTIAL_TTL_MS`), so

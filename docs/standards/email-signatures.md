@@ -99,15 +99,24 @@ override it.
 - **Before the save**, every picture the template shows is copied to its key
   with `FileService.publishPublicObject` — all of them, not only those over the
   inline limit, because a small picture still goes out as a link once an
-  email's inline budget is spent. A copy that fails refuses the save with
-  `SIGNATURE_IMAGE_PUBLISH_FAILED` (507 when the storage quota refused it, 502
-  otherwise, `details.unavailable` naming the pictures); the copies that call
-  made that no picture held before are removed again, so the template, its
-  published set and the store stay as they were. Re-publishing a key overwrites
-  the same object.
+  email's inline budget is spent. Re-publishing a key overwrites the same
+  object. Only a storage-quota refusal refuses the save
+  (`SIGNATURE_IMAGE_PUBLISH_FAILED`, 507, `details.unavailable` naming the
+  pictures).
+- **Then every copy is read back anonymously** at `publicAssetUrl/<key>`
+  (`unreadableSignaturePublicImages`, through `safeFetch`, the way a
+  recipient's mail app reads it) and is linked only if it answers `200` with an
+  image type and its exact size. Writing under `public/` proves nothing about
+  who may read it — that is the store's policy (MinIO's anonymous download,
+  S3's Block Public Access and bucket policy, a CDN's origin access) — so it is
+  measured, not assumed. When the store refuses a write for any other reason or
+  any copy is unreadable, the error is logged, the copies this call made are
+  removed, and **every picture falls back to the API mirror link**: the save
+  succeeds and no email ever links a picture a stranger cannot open.
 - **The save** records each picture's key on its `EmailSignatureImage` row in
-  the same transaction that publishes the set. A kept picture saved while the
-  variable is unset keeps the key it had.
+  the same transaction that publishes the set — or clears it (null) when the
+  picture fell back to the mirror. A kept picture saved while the variable is
+  unset keeps the key it had.
 - **After it commits**, every key that was held before and no published picture
   holds now is removed with `FileService.unpublishPublicObject`. A removal that
   fails is logged and the save stands: the object is only an unreferenced

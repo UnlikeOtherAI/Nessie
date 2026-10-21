@@ -13214,6 +13214,10 @@ model PhoneCall {
   callerProofExpiresAt DateTime? @map("caller_proof_expires_at")
   answeredAt DateTime? @map("answered_at")
   endedAt DateTime? @map("ended_at")
+  /// Signed Twilio terminal callback duration; billing rounds each leg separately.
+  durationSeconds Int? @map("duration_seconds")
+  /// UOA's settled telephone charge in credits. Model token charges remain in Ledger.
+  consumedCredits Decimal? @map("consumed_credits") @db.Decimal(30, 6)
   summary String? @db.Text
   createdAt DateTime @default(now()) @map("created_at")
   updatedAt DateTime @updatedAt @map("updated_at")
@@ -13238,6 +13242,7 @@ model PhoneCallEvent {
   sequenceNumber Int @map("sequence_number")
   status String
   errorCode String? @map("error_code")
+  durationSeconds Int? @map("duration_seconds")
   receivedAt DateTime @default(now()) @map("received_at")
   call PhoneCall @relation(fields: [callId], references: [id], onDelete: Restrict)
   @@unique([callId, sequenceNumber])
@@ -15326,6 +15331,8 @@ model PhoneCallTransfer {
   providerStatus String? @map("provider_status")
   lastProviderSequence Int @default(-1) @map("last_provider_sequence")
   billingState String @default("unreserved") @map("billing_state")
+  durationSeconds Int? @map("duration_seconds")
+  consumedCredits Decimal? @map("consumed_credits") @db.Decimal(30, 6)
   grantRevokedAt DateTime? @map("grant_revoked_at")
   createdAt DateTime @default(now()) @map("created_at")
   updatedAt DateTime @updatedAt @map("updated_at")

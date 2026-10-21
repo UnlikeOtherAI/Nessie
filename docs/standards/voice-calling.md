@@ -34,6 +34,16 @@ it is not a recording, proof of playback, or a caller transcript.
 The member's Profile → My calls lists only calls that member joined. It reuses
 the same participant-scoped history view, so a member can reach saved speech
 without permission to manage the Twilio number.
+Admin → Phone numbers → Calls shows the selected team's monthly usage by UOA
+subject: outbound initiator or verified inbound caller. Only team managers can
+read this aggregate. The live UOA roster supplies display names; Nessie stores
+only subjects. The number's Calls list shows the participant, connected duration
+and settled telephone credits for calls the manager may already list. Personal
+conversation history remains participant-only. Twilio's signed terminal
+`CallDuration` is stored in seconds; billed minutes round each parent and
+transfer leg separately. UOA settlement supplies telephone credits, while
+Ledger bills model tokens separately. Missing duration or settlement stays
+unknown or pending, never a fabricated zero-charge call.
 Telephone progress records use `PhoneCall` with its allocation, team and agent
 snapshot, plus sequenced `PhoneCallEvent` receipts. The signed status webhook
 only updates an existing call intent and never routes a call by caller ID or

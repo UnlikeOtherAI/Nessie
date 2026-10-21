@@ -88,7 +88,8 @@ export const startSmsMockServer = async ({ port, publicOrigin }) => {
           fromNumber: telephone?.number ?? '+447700900999', toNumber: sms.state.numbers[0].number,
           status: 'completed', billingState: 'settled', dispatchState: 'accepted',
           createdAt: new Date().toISOString(), answeredAt: new Date().toISOString(),
-          endedAt: new Date().toISOString(), agentId, historyAvailable: true, transfer: null })
+          endedAt: new Date().toISOString(), agentId, historyAvailable: true, transfer: null,
+          participantSubject: 'alex-uoa-subject', durationSeconds: 61, consumedCredits: '1.5' })
         return json({ calls: sms.calls, telephoneCalls })
       }
       const request = { url: () => 'http://localhost' + req.url, method: () => req.method,
@@ -166,6 +167,12 @@ export const startSmsMockServer = async ({ port, publicOrigin }) => {
         }
         throw Object.assign(new Error('Telephone action unavailable.'), { status: 409 })
       }
+      if (path === '/api/voice/telephone/usage' && req.method === 'GET') {
+        return json({ month: url.searchParams.get('month'), people: voiceCalls.length ? [{
+          subject: 'alex-uoa-subject', calls: voiceCalls.length, connectedSeconds: 61,
+          billedMinutes: 2, phoneCredits: '1.5', unsettledCalls: 0,
+        }] : [] })
+      }
       if (path === '/api/voice/telephone/calls') {
         if (req.method === 'GET') return json({ calls: voiceCalls })
         if (req.method === 'POST') {
@@ -177,7 +184,8 @@ export const startSmsMockServer = async ({ port, publicOrigin }) => {
             direction: 'outbound', fromNumber: source.number, toNumber: body.to,
             status: 'ringing', billingState: 'reserved', dispatchState: 'accepted',
             createdAt: new Date().toISOString(), answeredAt: null, endedAt: null,
-            agentId: source.voiceAgentId, historyAvailable: true, transfer: null }
+            agentId: source.voiceAgentId, historyAvailable: true, transfer: null,
+            participantSubject: 'alex-uoa-subject', durationSeconds: null, consumedCredits: null }
           voiceCalls.unshift(call)
           return json({ id: call.id, state: call.status })
         }

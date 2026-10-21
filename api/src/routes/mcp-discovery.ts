@@ -19,6 +19,8 @@ import type { RouteDeps } from './types.js'
  *   the protocol versions this server negotiates. The path is the one SEP-2127
  *   reserves, `<streamable-http-url>/server-card`. Tools are not listed; a
  *   client reads them from the live server.
+ * - `GET /.well-known/glama.json` — Glama's ownership claim for this host
+ *   (glama.ai/mcp/schemas/connector.json), when the deployment has one.
  * - `GET /.well-known/openai-apps-challenge` — the token OpenAI's plugin portal
  *   asks a publisher to serve, when the deployment has one configured.
  *
@@ -40,6 +42,7 @@ const DISCOVERY_CORS: FastifyCorsOptions = {
 }
 
 const SERVER_CARD_SCHEMA = 'https://static.modelcontextprotocol.io/schemas/v1/server-card.schema.json'
+const GLAMA_CONNECTOR_SCHEMA = 'https://glama.ai/mcp/schemas/connector.json'
 
 /**
  * The domain a deployment publishes under: its API host without a leading
@@ -129,5 +132,11 @@ export const registerMcpDiscoveryRoutes = (app: FastifyInstance, deps: RouteDeps
     const token = config.integrations.openAiAppsChallenge
     if (!token) return reply.code(404).type('text/plain').send('Not found')
     return reply.header('cache-control', 'no-cache').type('text/plain').send(token)
+  })
+
+  app.get('/.well-known/glama.json', { config: { public: true } }, async (_request, reply) => {
+    const claim = config.integrations.glamaClaim
+    if (!claim) return reply.code(404).type('text/plain').send('Not found')
+    return reply.header('cache-control', 'no-cache').send({ $schema: GLAMA_CONNECTOR_SCHEMA, claim })
   })
 }
