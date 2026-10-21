@@ -39,8 +39,12 @@ save result and return through Back to the updated list. It checks that only
 the latest human goal and structural route/action receipts cross navigation.
 
 Browser journeys run locally and headless, never in CI. Evidence lives outside
-disposable worktrees. Native WebMCP fixtures test the documented API contract;
-they do not establish conformance of an installed browser's experimental API.
+disposable worktrees. The native-required journey refuses a missing browser API
+and exercises the installed Chrome implementation with its WebMCP testing flag.
+Its receipts record the browser version and native availability. The separate
+native-absent journey uses a synthetic producer to verify the draft contract;
+that fixture cannot establish installed-browser conformance. Neither establishes
+support in every browser or unflagged release.
 Live model navigation and real reviewed publication require normal sign-in and
 separate finite receipts. Customer billing proof still requires UOA customer
 credit readback; Ledger attribution is a different observation.
