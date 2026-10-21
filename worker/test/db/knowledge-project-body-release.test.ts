@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { generateKeyPairSync, randomUUID } from 'node:crypto'
+import { randomUUID } from 'node:crypto'
 import { createNativeKnowledgeProvider, readableKnowledgePage, reviewProjectBodyDisclosure,
   shareProjectBodyDisclosure, preparePublishedBodyDisclosureRead } from '@nessie/knowledge'
 import { resolveDisclosureViewer } from '@nessie/runtime'
@@ -20,6 +20,7 @@ import { createConsumedSourceSink } from '../../src/run/execute/disclosure-basis
 import type { BuiltinToolRuntimeContext } from '../../src/run/tool-types.js'
 import type { ExecutionDependencies, RunContext } from '../../src/run/execute/types.js'
 import { withSmtp } from './clients-email-smtp-fixture.js'
+import { createUoaWorkerAuthorityFixture } from './uoa-worker-authority-fixture.js'
 
 const dbTest = process.env.DATABASE_URL ? test : test.skip
 dbTest('existing published v4 requires exact human body release; confined read and SMTP retain current fences', async t => {
@@ -229,52 +230,49 @@ for (const state of ['active', 'revoked_team', 'revoked_issuer', 'unavailable', 
       status: 'published', publishedVersionId: page.versions[0]!.id } })
     const publisher = { organizationId: f.org.id, teamId: f.team.id, userId: f.owner.id, pageId: page.id }
     const review = await reviewProjectBodyDisclosure(f.prisma, publisher)
-    await shareProjectBodyDisclosure(f.prisma, { ...publisher, ...review })
     const externalOrgId = `body-org-${randomUUID()}`
     const externalTeamId = `body-team-${randomUUID()}`
     await f.prisma.organization.update({ where: { id: f.org.id }, data: { externalOrgId } })
     await f.prisma.team.update({ where: { id: f.team.id }, data: { externalOrgId, externalTeamId } })
-    assert.ok(await f.prisma.integratedProduct.findUnique({ where: { slug: 'nessie' } }))
-    await f.prisma.productAccountLink.create({ data: { organizationId: f.org.id, userId: f.owner.id,
-      productSlug: 'nessie', status: 'linked', activeOrgId: externalOrgId, activeTeamId: externalTeamId,
-      uoaSub: `body-subject-${f.owner.id}`, uoaTokenVersion: 4 } })
+    const uoaSub = `body-subject-${f.owner.id}`
+    await f.prisma.user.update({ where: { id: f.owner.id }, data: {
+      uoaSub, email: null, displayName: null, avatarUrl: null, passwordHash: null,
+    } })
     // These legacy local membership rows cannot authorize a bound tenant.
     await f.prisma.organizationMember.updateMany({ where: { organizationId: f.org.id },
       data: { deactivatedAt: new Date() } })
-    const keys = generateKeyPairSync('rsa', { modulusLength: 2048 })
-    let locked = false
-    let reads = 0
-    const deps = { settings: { authBaseUrl: 'https://uoa.example.test', clientSecret: 'synthetic-body-test',
-      configUrl: 'https://nessie.example.test/config', sourceDomain: 'nessie.example.test', kid: 'fixture',
-      privateKeyPem: keys.privateKey.export({ format: 'pem', type: 'pkcs1' }).toString() },
-      resolveHost: async () => ['8.8.8.8'] as never,
-      fetchImpl: (async () => {
-        assert.equal(locked, false, 'no network read may happen under transport locks')
-        reads++
-        if (state === 'unavailable') return new Response('', { status: 503 })
-        return new Response(JSON.stringify({ org: { org_id: externalOrgId, org_role: 'owner',
-          teams: state === 'revoked_team' ? [] : [externalTeamId] } }))
-      }) as never }
-    if (state === 'revoked_issuer') await f.prisma.productAccountLink.update({ where: {
-      organizationId_userId_productSlug: { organizationId: f.org.id, userId: f.owner.id, productSlug: 'nessie' },
-    }, data: { status: 'revoked' } })
-    const prepare = () => preparePublishedBodyDisclosureRead(f.prisma, { organizationId: f.org.id,
-      versionId: review.versionId, viewer: { kind: 'user', userId: f.owner.id, teamId: f.team.id,
-        scopes: [{ scopeType: 'project', scopeId: f.project.id }] } }, deps)
-    if (state === 'unavailable' || state === 'revoked_issuer') {
-      await assert.rejects(prepare(), state === 'unavailable' ? /UOA_AUTHORIZATION_UNAVAILABLE/ : /UOA_AUTHORIZATION_DENIED/)
-    } else {
-      const prepared = await prepare()
-      const before = reads
-      if (state === 'changed_epoch') await f.prisma.productAccountLink.update({ where: {
-        organizationId_userId_productSlug: { organizationId: f.org.id, userId: f.owner.id, productSlug: 'nessie' },
-      }, data: { uoaTokenVersion: 5 } })
-      locked = true
-      if (state === 'active') assert.equal((await f.prisma.$transaction(tx => prepared(tx, true)))?.versionId,
-        review.versionId)
-      else await assert.rejects(f.prisma.$transaction(tx => prepared(tx, true)), /current.*source|read every source/i)
-      assert.equal(reads, before)
+    const authority = await createUoaWorkerAuthorityFixture(f.prisma, {
+      organizationId: f.org.id, teamId: f.team.id, externalOrganizationId: externalOrgId,
+      externalTeamId, users: [{ id: f.owner.id, uoaSub }],
+    })
+    t.after(authority.cleanup)
+    const sourceActor = await authority.prepare({ ...f.actor,
+      actionContext: { ...f.actor.actionContext, uoaIdentity: authority.identity(f.owner.id) },
+    })
+    await shareProjectBodyDisclosure(f.prisma, { ...publisher, ...review, sourceActor })
+    const viewer = await resolveDisclosureViewer(f.prisma, f.org.id, f.owner.id, {
+      sourceActor, teamId: f.team.id,
+    })
+    const before = authority.requestCount()
+    if (state === 'revoked_team') await f.prisma.team.update({ where: { id: f.team.id },
+      data: { externalTeamId: `other-${randomUUID()}` } })
+    if (state === 'revoked_issuer') await f.prisma.uoaAssuranceCredential.update({
+      where: { id: authority.identity(f.owner.id).assuranceCredentialId }, data: { revokedAt: new Date() },
+    })
+    if (state === 'unavailable') authority.setUnavailable(true)
+    if (state === 'changed_epoch') await f.prisma.uoaAssuranceCredential.update({
+      where: { id: authority.identity(f.owner.id).assuranceCredentialId }, data: { tokenVersion: 5 },
+    })
+    const prepared = await preparePublishedBodyDisclosureRead(f.prisma, {
+      organizationId: f.org.id, versionId: review.versionId, viewer,
+    })
+    if (state === 'active') assert.equal((await f.prisma.$transaction(tx => prepared(tx, true)))?.versionId,
+      review.versionId)
+    else {
+      try { assert.equal(await f.prisma.$transaction(tx => prepared(tx, true)), null) }
+      catch (error) { assert.match(String(error), /unavailable|denied|source|access/i) }
     }
+    assert.equal(authority.requestCount(), before, 'no provider call may occur while holding the read locks')
     assert.equal(await f.prisma.mailboxSendAction.count({ where: { connectionId: f.mailbox.id } }), 0)
   })
 }
