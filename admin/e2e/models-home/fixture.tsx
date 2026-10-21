@@ -38,6 +38,7 @@ import '../../src/styles.css'
  *   standing=allowed|forbidden|checking|unavailable   who may set AI on people's own computers
  *   regions=eu,us             the hosting regions that are on; absent, all three
  *   theme=<id>                a built-in theme; the product default, nessie, when absent
+ *   globalRail=1              installed site agent with Help in the shared shell rail
  */
 
 const TEAM: ModelsScope = { kind: 'team', teamId: '70000000-0000-4000-8000-000000000001', teamName: 'Product' }

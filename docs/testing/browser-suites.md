@@ -422,6 +422,10 @@ They run locally on request, never in GitHub Actions; the rules are in
   overriding and locked out, and the picker offering choices by name with the
   model in small type. The rules are in
   [`docs/standards/inference-model-availability.md`](../standards/inference-model-availability.md).
+- **AI models phone scrolling:** run
+  `pnpm --filter @nessie/admin test:e2e:models-scroll`. The AI models fixture
+  mounts the installed site agent's shared help rail in a bounded 390 × 844
+  viewport and verifies a touch swipe moves the catalogue body.
 - **Agent setup coverage:** run
   `pnpm --filter @nessie/admin test:e2e:agent-setup`. A pure fixture suite
   (`NESSIE_AGENT_SETUP_E2E_FIXTURE`) over the real New agent, an agent's
