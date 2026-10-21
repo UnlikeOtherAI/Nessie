@@ -32,8 +32,6 @@ export const verifyVoiceDestination = async ({ page, origin, artifacts, control 
       .getByRole('menuitem', { name: 'Alex Example’s Personal Assistant', exact: true }).click()
     await sms.getByText('Alex Example’s Personal Assistant', { exact: true }).waitFor()
     await page.goto(origin + '/admin/teams/' + teamId + '?tab=phoneNumbers')
-    await page.screenshot({ path: join(artifacts, `voice-team-list-${width}.png`),
-      fullPage: true, animations: 'disabled' })
     const personalRow = page.getByRole('row', { name: /Sales/ })
     try {
       await personalRow.getByText('Personal · Alex Example', { exact: true }).waitFor()
@@ -41,6 +39,8 @@ export const verifyVoiceDestination = async ({ page, origin, artifacts, control 
       console.error('Number list did not load:', await page.locator('body').innerText())
       throw error
     }
+    await page.screenshot({ path: join(artifacts, `voice-team-list-${width}.png`),
+      fullPage: true, animations: 'disabled' })
     await personalRow.getByText('Alex Example’s Personal Assistant', { exact: true }).first().waitFor()
     assert.equal(await personalRow.getByText('Clients inbox', { exact: true }).count(), 0)
     await page.goto(origin + '/admin/teams/' + teamId + '/phone-numbers/' + numberId)
