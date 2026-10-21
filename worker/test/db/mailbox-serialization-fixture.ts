@@ -151,9 +151,9 @@ export const queueMail = async (
 export const dispatchSeededMail = async (
   prisma: PrismaClient,
   mail: { id: string },
-  seed: Seed,
+  seed?: Seed,
 ): Promise<void> => {
-  assert.equal(await dispatchNextMailboxMessage(prisma, realtime, seed.authority.admission, mail.id), true)
+  assert.equal(await dispatchNextMailboxMessage(prisma, realtime, seed?.authority.admission, mail.id), true)
   const dispatched = await prisma.agentMailboxMessage.findUnique({
     where: { id: mail.id },
     select: { status: true },

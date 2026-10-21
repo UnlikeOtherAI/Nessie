@@ -630,7 +630,8 @@ only unit and API contract tests.
 
 
 The worker enterprise gate includes original queued-proof preparation, live-role
-carrier propagation, queue-preserving refusal/outage behavior and quiet inference
+carrier propagation, queue-preserving refusal/outage behavior, transaction-bound
+email custody, workflow/plan/task-set mailbox draining and quiet inference
 revocation monitoring. Run it through Turbo with exported isolated `DATABASE_URL`;
 a `--only` diagnostic does not replace the normal prerequisite build or worker build.
 

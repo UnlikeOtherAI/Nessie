@@ -10,7 +10,7 @@ runDatabaseTest('a scoped mailbox retry retains original proof, payload and retr
   const prisma = new PrismaClient()
   const seed = await seedTeam(prisma)
   t.after(async () => { await cleanup(prisma, seed); await prisma.$disconnect() })
-  const proof = { ...peerIdentity('original'), assuranceCredentialId: randomUUID() }
+  const proof = { ...peerIdentity(seed, 'requester-one'), assuranceCredentialId: randomUUID() }
   const mail = await queueMail(prisma, seed, 'preserve this queued work', 1, [], [], undefined, proof)
   const other = await queueMail(prisma, seed, 'another independent queued item', 1)
   for (const status of ['denied', 'unavailable'] as const) {
