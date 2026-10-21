@@ -32,14 +32,17 @@ try {
     page.setDefaultTimeout(20000)
     await page.goto(origin + '/settings/profile')
     await page.getByRole('heading', { name: 'Profile', exact: true }).waitFor()
+    const section = page.locator('section.settings-group').filter({
+      has: page.getByRole('heading', { name: 'Telephone number', exact: true }),
+    })
     const number = page.getByRole('textbox', { name: 'Number', exact: true })
     await number.fill('+447700900999')
     await page.getByRole('button', { name: 'Save number', exact: true }).click()
     await page.getByText('+447700900999', { exact: true }).waitFor()
     assert.equal(await page.getByRole('button', { name: 'Verify my number', exact: true }).count(), 0,
       'No verification action without a same-country sender')
-    await page.screenshot({ path: join(artifacts, `telephone-no-sender-${width}.png`),
-      fullPage: true, animations: 'disabled' })
+    await section.screenshot({ path: join(artifacts, `telephone-no-sender-${width}.png`),
+      animations: 'disabled' })
 
     await control({ telephoneSenderReady: true })
     await page.reload()
@@ -57,8 +60,10 @@ try {
       'Colleague visibility persists')
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
       'Profile fits the viewport')
-    await page.screenshot({ path: join(artifacts, `telephone-verified-${width}.png`),
-      fullPage: true, animations: 'disabled' })
+    assert.ok(await section.evaluate((element) => element.scrollWidth <= element.clientWidth),
+      'Telephone settings fit the viewport')
+    await section.screenshot({ path: join(artifacts, `telephone-verified-${width}.png`),
+      animations: 'disabled' })
     const calls = (await control({})).telephoneCalls
     assert.equal(calls.filter((call) => call.path.endsWith('/start')).length, 1)
     assert.equal(calls.filter((call) => call.path.endsWith('/verify')).length, 1)
