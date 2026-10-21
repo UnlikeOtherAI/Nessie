@@ -9,7 +9,7 @@ export const TwilioCallStatus = z.enum([
 export const TwilioCallStatusCallback = z.object({
   AccountSid: z.string().regex(/^AC[a-fA-F0-9]{32}$/),
   CallSid: z.string().regex(/^CA[a-fA-F0-9]{32}$/),
-  From: z.string().regex(/^\+[1-9]\d{6,14}$/),
+  From: z.string().trim().min(1).max(80),
   To: z.string().regex(/^\+[1-9]\d{6,14}$/),
   CallStatus: TwilioCallStatus,
   SequenceNumber: z.string().regex(/^(?:0|[1-9]\d{0,8})$/).transform(Number),

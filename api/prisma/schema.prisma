@@ -12960,7 +12960,7 @@ model PhoneCall {
   organizationId String @map("organization_id") @db.Uuid
   teamId String @map("team_id") @db.Uuid
   allocationId String @map("allocation_id") @db.Uuid
-  agentId String @map("agent_id") @db.Uuid
+  agentId String? @map("agent_id") @db.Uuid
   bindingRevision Int @map("binding_revision")
   accountSid String @map("account_sid")
   providerCallSid String? @unique @map("provider_call_sid")
@@ -12989,7 +12989,7 @@ model PhoneCall {
   organization Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict)
   team Team @relation(fields: [teamId], references: [id], onDelete: Restrict)
   allocation SmsAllocation @relation(fields: [allocationId], references: [id], onDelete: Restrict)
-  agent Agent @relation(fields: [agentId], references: [id], onDelete: Restrict)
+  agent Agent? @relation(fields: [agentId], references: [id], onDelete: Restrict)
   events PhoneCallEvent[]
   @@index([teamId, createdAt])
   @@index([organizationId, status])

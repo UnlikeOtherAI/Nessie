@@ -26,6 +26,11 @@ export const twilioConnectVoice = (input: { mediaUrl: string; callId: string; no
 export const twilioUnavailableVoice = (): string => '<?xml version="1.0" encoding="UTF-8"?>'
   + '<Response><Say>This number cannot take your call right now. Please try again later.</Say><Hangup/></Response>'
 
+export const twilioUnverifiedNumber = (): string => '<?xml version="1.0" encoding="UTF-8"?>'
+  + '<Response><Say>Sorry, your number is not verified. Open your Nessie profile, add your'
+  + ' telephone number, and select Verify my number. Enter the six digit code we text you,'
+  + ' then call again. Goodbye.</Say><Hangup/></Response>'
+
 export const twilioTransferVoice = (input: { to: string; callerId: string }): string => {
   const to = z.string().regex(/^\+[1-9]\d{6,14}$/).parse(input.to)
   const callerId = z.string().regex(/^\+[1-9]\d{6,14}$/).parse(input.callerId)

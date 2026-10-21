@@ -63,3 +63,56 @@ test('telephone answer validates the exact Twilio signature and never opens medi
     await app.close()
   }
 })
+
+test('signed inbound call with a pending member number gets verification guidance and hangs up', async () => {
+  let created = 0
+  let lookups = 0
+  const incoming = { AccountSid: accountSid, CallSid: callSid,
+    From: fields.From, To: fields.To }
+  const allocationId = randomUUID()
+  const organizationId = randomUUID()
+  const teamId = randomUUID()
+  const numberId = randomUUID()
+  const prisma = { smsNumber: { findFirst: async () => ({ id: numberId }) },
+    $transaction: async (run: (tx: unknown) => Promise<unknown>) => run({
+      $executeRaw: async () => undefined,
+      smsNumber: { findFirst: async () => ({ organizationId, allocations: [{
+        id: allocationId, endpoint: { teamId, status: 'active' }, voiceBinding: null,
+      }] }) },
+      phoneCall: { findUnique: async () => null, create: async ({ data }: { data: Record<string, unknown> }) => {
+        created += 1
+        return { id: randomUUID(), ...data }
+      } },
+    }) }
+  const sms = { publicInboundUrl: 'https://api.example.test/api/comms/webhooks/sms/inbound',
+    provider: { config: { accountSid, webhookAuthToken: 'test-voice-webhook-token' } } }
+  const app = Fastify()
+  registerPhoneCallWebhookRoutes(app, { prisma } as unknown as RouteDeps,
+    sms as unknown as CommsSmsRuntime, { lookup: async (call) => {
+      lookups += 1
+      assert.equal(call.organizationId, organizationId)
+      assert.equal(call.teamId, teamId)
+      assert.equal(call.number, incoming.From)
+      return { match: { state: 'pending' }, authentication: 'none' }
+    } })
+  try {
+    const body = new URLSearchParams(incoming).toString()
+    const invalid = await app.inject({ method: 'POST', url: '/api/voice/telephone/incoming',
+      headers: { 'content-type': 'application/x-www-form-urlencoded',
+        'x-twilio-signature': signature('https://api.example.test/api/voice/telephone/answer', incoming) },
+      payload: body })
+    assert.equal(invalid.statusCode, 403)
+    assert.equal(created, 0)
+    const valid = await app.inject({ method: 'POST', url: '/api/voice/telephone/incoming',
+      headers: { 'content-type': 'application/x-www-form-urlencoded',
+        'x-twilio-signature': signature('https://api.example.test/api/voice/telephone/incoming', incoming) },
+      payload: body })
+    assert.equal(valid.statusCode, 200)
+    assert.equal(created, 1)
+    assert.equal(lookups, 1)
+    assert.match(valid.body, /number is not verified/)
+    assert.match(valid.body, /Verify my number/)
+    assert.match(valid.body, /<Hangup\/>/)
+    assert.doesNotMatch(valid.body, /<Connect>/)
+  } finally { await app.close() }
+})
