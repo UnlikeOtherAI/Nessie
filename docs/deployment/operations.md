@@ -80,12 +80,17 @@ example.nessie.works {
 }
 ```
 
-`tls force_automate` is mandatory for a one-label `*.nessie.works` host, for
+On `nessie.works`, `tls force_automate` is mandatory for a one-label host, for
 the reason the Caddyfile's "Nessie tenant hosts" comment gives: the wildcard
 tenant block otherwise swallows the name and its handshake fails. It also
 means an explicit block **takes that label out of the organisation tenant
-namespace** — no organisation can then be reached at it — so pick a label no
-tenant will want, or accept that trade deliberately.
+namespace** — no organisation can then be reached at it.
+
+So prefer `unlikeotherai.com` for anything that is not the product itself:
+that zone has no wildcard and no tenant block, so a site there is a plain A
+record plus a plain site block and costs the product nothing. The Digiteq
+client document started on `nessie.works` and was moved for exactly this
+reason — `digiteq` is a slug that client may want as a tenant.
 
 `/srv/static/README.md` on the host carries the same instructions and the list
 of what is there. The per-site nginx containers that predate this convention
