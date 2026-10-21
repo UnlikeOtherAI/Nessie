@@ -159,9 +159,10 @@ try {
     }
     assert.deepEqual(errors, [])
     await page.goto(`${ADMIN_URL}/e2e/attachment-viewer/index.html?documents=1`, { waitUntil: 'domcontentloaded' })
-    const documentPreview = page.getByTestId('pdf-preview')
-    await documentPreview.locator('canvas').waitFor()
-    await page.waitForFunction(() => document.querySelector('[data-testid="pdf-preview"] canvas')?.width > 0)
+    const documentCanvas = page.locator('canvas').first()
+    const documentPreview = documentCanvas.locator('..').locator('..')
+    await documentCanvas.waitFor()
+    await page.waitForFunction(() => document.querySelector('canvas')?.width > 0)
     await documentPreview.getByRole('button', { name: 'Next', exact: true }).click()
     await documentPreview.getByText('Page 2 of 2', { exact: true }).waitFor()
     await page.screenshot({ path: resolve(evidence, `${width}-documents-pdf.png`) })
