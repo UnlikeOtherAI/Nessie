@@ -13,6 +13,21 @@ operated. Verify each changed shared control owner through its rendered UI and
 ordinary state/mutation callback. An observed or dispatched result alone does
 not prove business persistence.
 
+| Surface owner | Additional current-page functions |
+| --- | --- |
+| Shared Markdown, Knowledge, mention and posted-message editors | Observed draft replacement through the existing editor callback; current draft text stays out of snapshots |
+| Workflow designer | Inspect/select/move steps, validate connections, open Add and removal confirmation through existing owners |
+| Dashboard grid | Inspect widgets, move/resize within kind and breakpoint constraints, one existing layout commit |
+| Kanban board | Inspect visible tickets/columns/groups, validated reorder/group/column moves through the shared drop owner |
+| Workbook host | Bounded visible-cell inspection, worksheet/range selection, explicit observed-range writes and formatting through the live journal |
+
+Canvas references are ephemeral and opaque. Previously observed same-page
+objects may be used after ordinary scrolling while their owner and version
+remain current; navigation, mutations, read-only changes and scope retirement
+invalidate them. The workbook additionally rechecks selection, viewport, cell
+versions and pending in-cell edits. Hidden worksheets/rows/columns are excluded.
+Local workbook application is not a server-save receipt.
+
 The local `@nessie/admin test:e2e:site-agent-frame` journey runs the actual
 protected frame, shared browser SDK and Help/Chat rail at 1280 and 390 px. Its
 model and upstream authentication responses are controlled. It checks speech

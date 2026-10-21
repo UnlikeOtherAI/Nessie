@@ -183,8 +183,10 @@ behavior; it is not evidence of a real UOA charge or Jev classification.
 ## Current WebMCP index and reviewed guidance
 
 Every inspection rebuilds a bounded current-page capability index. It combines
-the SDK's closed page tools with same-document native WebMCP definitions, when
-the browser implements discovery. Native child-frame and other-origin tools are
+the SDK's closed page tools, root-scoped UI owner registrations, and same-document
+native WebMCP definitions when the browser implements discovery. The first-party
+UI registrations work without an experimental browser API and are also exposed
+through native WebMCP when available. Native child-frame and other-origin tools are
 excluded. The SDK never installs a fake browser `modelContext` or evaluates
 JavaScript from a tool schema. Native calls use `page_tool_execute` with a live
 observed capability reference and its exact SHA-256 fingerprint, and validate
@@ -198,6 +200,15 @@ discovery is explicit and cannot publish supposedly complete guidance.
 Metadata and results stay ephemeral. Only the fingerprint accompanies an
 observation or approved procedure in the database; tool definitions, record
 labels and page text do not become an unreviewed shared store.
+
+Shared rich-text editors opt into `page_fill` through their existing edit
+callbacks. Current draft values and editor descendants remain absent from page
+snapshots. Workflow graph gestures, dashboard layout changes, Kanban movement
+and workbook canvas operations have scoped capability owners; they reuse the
+same graph validation, layout commit, board drop and workbook journal paths as
+the rendered UI. A tool cannot widen a read-only view or operate an underlying
+page while a business dialog covers it. These functions are read from the
+current page and never become a general server API catalogue.
 
 Guidance is retrieved only for the exact route and complete current capability
 fingerprint. A changed definition excludes the previous version immediately;
