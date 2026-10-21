@@ -231,7 +231,8 @@ export const KanbanBoard = ({
       const task = taskById.get(taskId)
       const columnId = kanbanTargetColumn(targetId, items)
       const column = columns.find(candidate => candidate.id === columnId)
-      return !managedSourceId || Boolean(task && column && canMoveToBoardColumn(task, column, managedSourceId))
+      return Boolean(task && column && !task.archivedAt
+        && (!managedSourceId || canMoveToBoardColumn(task, column, managedSourceId)))
   }
   const keyboardCoordinates: KeyboardCoordinateGetter = (event, args) => sortableKeyboardCoordinates(event,
     managedSourceId && taskById.has(String(args.active)) ? {
