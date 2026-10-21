@@ -5,6 +5,8 @@ import Fastify from 'fastify'
 import { Prisma } from '@prisma/client'
 import { z } from 'zod'
 
+import { AgentAccessUnavailableError } from '@nessie/runtime'
+
 import { registerApiErrorHandler } from '../src/lib/error-handler.js'
 
 const buildTestApp = () => {
@@ -42,6 +44,10 @@ const buildTestApp = () => {
       'An operation failed because it depends on one or more records that were required but not found. No record was found for an update on id: secret-internal-id-42',
       { code: 'P2025', clientVersion: '6.19.3' },
     )
+  })
+
+  app.get('/agent-access-unavailable', () => {
+    throw new AgentAccessUnavailableError()
   })
 
   return app
@@ -121,6 +127,17 @@ test('a Prisma P2025 answers 404, not 500, and leaks nothing', async () => {
     const body = response.json() as { error: { code: string; message: string } }
     assert.equal(body.error.code, 'NOT_FOUND')
     assert.ok(!body.error.message.includes('secret-internal-id-42'))
+  } finally {
+    await app.close()
+  }
+})
+
+test('an agent read whose UOA check could not complete is a retryable 503, never a 404', async () => {
+  const app = buildTestApp()
+  try {
+    const response = await app.inject({ method: 'GET', url: '/agent-access-unavailable' })
+    assert.equal(response.statusCode, 503)
+    assert.equal((response.json() as { error: { code: string } }).error.code, 'UOA_AUTHORIZATION_UNAVAILABLE')
   } finally {
     await app.close()
   }
