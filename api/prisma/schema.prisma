@@ -3959,6 +3959,7 @@ model Favorite {
 }
 
 model Agent {
+  telephoneVoice                 AgentTelephoneVoice?
   siteAgentInstallation SiteAgentInstallation?
   skillPolicy AgentSkillPolicy?
   skillSelections AgentSkillSelection[]
@@ -4155,6 +4156,19 @@ model Agent {
   @@index([organizationId, visibility, ownerUserId], map: "agents_org_visibility_owner_idx")
   @@map("agents")
   websiteChatSupportFor CommsWebsiteChatWidget[]
+}
+
+/// A separate live-telephone model choice. The agent's ordinary text model and
+/// existing Gemini device-call voice remain independent of this setting.
+model AgentTelephoneVoice {
+  agentId String @id @map("agent_id") @db.Uuid
+  provider String
+  model String
+  voice String
+  enabled Boolean @default(true)
+  updatedAt DateTime @updatedAt @map("updated_at")
+  agent Agent @relation(fields: [agentId], references: [id], onDelete: Cascade)
+  @@map("agent_telephone_voice")
 }
 
 /// One draft product installation owns exactly one agent. It is deliberately

@@ -52,6 +52,8 @@ const state = {
     version: builtin && params.get('grant') === 'stale' ? '88888888-1111-4111-8111-888888888888' : null,
     canRevoke: builtin && params.get('grant') === 'stale', options: [],
   } as z.infer<typeof AgentModelFundingSchema>,
+  telephoneVoice: { enabled: false, provider: null as string | null,
+    model: null as string | null, voice: null as string | null },
   listReads: [] as string[],
   designerRequests: [] as unknown[],
   installation: installationSettings(params.get('installation') === 'empty'),
@@ -91,6 +93,16 @@ const get = async (path: string): Promise<unknown> => {
     case '/api/local-inference/hosts': return { hosts: params.get('personal') ? [personalHost] : [], meta: { total: 1 } }
     case '/api/inference/routing-profiles/offered': return []
     case `/api/agents/${AGENT_ID}/model-funding`: return state.funding
+    case '/api/voice/telephone/models': return {
+      protocolVersion: '2',
+      models: [{ provider: 'openai', model: 'gpt-realtime',
+        voices: ['marin', 'alloy'].map(voice => ({ provider: 'openai', voice })),
+        transport: '/v1/voice/openai/session', protocolVersion: '2', format: 'audio/pcmu',
+        limits: { maxResponses: 32, maxOutputTokens: 4096, maxDurationSeconds: 900 } }],
+      unavailable: [{ provider: 'gemini', reason: 'final_usage_evidence_unverified' },
+        { provider: 'inception', reason: 'metered_speech_pipeline_unavailable' }],
+    }
+    case `/api/agents/${AGENT_ID}/telephone-voice`: return state.telephoneVoice
     case '/api/inference/model-tiers': return effectiveTiers(levels)
     case '/api/inference/model-tiers/installation': return state.installation
     case '/api/inference/model-tiers/settings': return state.organisation
@@ -149,6 +161,10 @@ const write = (method: string) => async (path: string, body: unknown): Promise<u
     }
     state.funding = { ...state.funding, current: null, version: null, canRevoke: false }
     return state.funding
+  }
+  if (path === `/api/agents/${AGENT_ID}/telephone-voice`) {
+    state.telephoneVoice = body as typeof state.telephoneVoice
+    return state.telephoneVoice
   }
   if (path === '/api/auth/me/preferences') {
     state.preferences = { ...state.preferences, ...(body as Record<string, unknown>) }
