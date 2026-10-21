@@ -191,6 +191,7 @@
         "automationsDescription": "Manage schedules, triggers, batch jobs, and workflows."
       },
       "items": {
+        "siteAgents": "Site agents",
         "agents": "Agents",
         "apps": "Apps",
         "agentStore": "Agent Store",

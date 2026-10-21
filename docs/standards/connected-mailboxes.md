@@ -759,6 +759,7 @@ blocks scripts, forms and unsolicited resource loads. Links are colored and unde
 plain-text mail retains its whitespace and exposes explicit web and email
 addresses as safe anchors. Remote images require a per-message choice, including
 when the reader switches messages without unmounting.
+Site Agent reader boundaries follow [shared reader verification](../testing/site-agent-readers.md).
 
 Connected and hosted mail show attachments as whole tappable pills, including
 messages with no text body. They open the [shared file viewer](../testing/attachment-viewer.md)

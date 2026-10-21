@@ -1,4 +1,5 @@
 {
+  "documentBody": "Dokumentinhalt",
   "agent": "Agent",
   "addThumbsUpReaction": "Daumen-hoch-Reaktion hinzufügen",
   "thumbsUp": "Daumen hoch",
@@ -64,6 +65,10 @@
   "uploadNewVersion": "Neue Version hochladen",
   "openAsSpreadsheet": "Als Tabelle öffnen",
   "editTextFile": "Textdatei bearbeiten",
+  "htmlPreview": "HTML-Vorschau",
+  "editHtml": "HTML bearbeiten",
+  "htmlLoadError": "Die HTML-Datei konnte nicht geladen werden. Laden Sie sie herunter, um sie vollständig anzusehen.",
+  "htmlSaveError": "HTML konnte nicht gespeichert werden.",
   "processWithTaskSet": "Mit Aufgabensatz verarbeiten",
   "moreFileActions": "Weitere Dateiaktionen",
   "download": "Herunterladen",

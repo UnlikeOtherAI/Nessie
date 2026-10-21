@@ -1,5 +1,15 @@
 # Configuration reference
 
+The optional first-party Site agent pilot uses
+`NESSIE_SITE_AGENT_PILOT_INSTALLATION_ID`, forwarded by production Compose's
+API `env_file`. It must name the source team's existing installation with the
+exact canonical admin origin. See [Site Agent Toolbox](../site-agent-toolbox.md)
+for the required UOA/Ledger authority, teaching and current-page boundaries.
+Standalone installations use the same canonical admin origin without the pilot
+variable. Their dedicated frame document is origin-gated by the admin Nginx
+`auth_request`; the API image includes the built standalone script through its
+`@nessie/site-agent-browser` workspace dependency.
+
 Chapter of [deployment.md](../deployment.md). Config layering and the full environment-variable table: Google scopes and Meet, graceful shutdown and health probes, object storage, agent email, connected mailboxes, the MCP secret store.
 
 ## Configuration reference

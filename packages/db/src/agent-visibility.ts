@@ -51,6 +51,9 @@ export const buildOwnedAgentWhere = (
 export const buildAgentVisibilityWhere = (
   visibility: AgentVisibilityScope,
 ): Prisma.AgentWhereInput => ({
+  // Installation-owned agents have their own admin-only setup and run surface.
+  // A guessed agent ID must not escape through a generic projection.
+  siteAgentInstallation: { is: null },
   OR: [
     { visibility: 'team' },
     {
@@ -85,6 +88,7 @@ export const buildVisibleAgentWhere = (
 ): Prisma.AgentWhereInput => ({
   organizationId: input.organizationId,
   systemManaged: false,
+  siteAgentInstallation: { is: null },
   deletedAt: null,
   AND: [
     // The team first: no arm below reaches an agent of another team, for an

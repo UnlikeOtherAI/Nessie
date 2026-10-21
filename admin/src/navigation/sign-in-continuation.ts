@@ -22,6 +22,10 @@ const MAX_CONTINUATION_LENGTH = 512
 export type SignInContinuationState = { continueTo: string }
 
 const continuable = (pathname: string, search: string): boolean => {
+  if (/^\/site-agent\/sign-in\/[A-Za-z0-9_-]{3,128}$/.test(pathname)) {
+    const params = new URLSearchParams(search)
+    return /^[0-9a-f-]{36}$/i.test(params.get('attempt') ?? '')
+  }
   if (!CONTINUABLE_PATH.test(pathname)) return false
   const params = new URLSearchParams(search)
   return CONTINUABLE_INTENTS.some((name) => params.has(name))

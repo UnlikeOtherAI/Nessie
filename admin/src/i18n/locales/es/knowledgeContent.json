@@ -1,4 +1,5 @@
 {
+  "documentBody": "Contenido del documento",
   "agent": "agente",
   "addThumbsUpReaction": "Añadir reacción de pulgar arriba",
   "thumbsUp": "Pulgar arriba",
@@ -64,6 +65,10 @@
   "uploadNewVersion": "Subir nueva versión",
   "openAsSpreadsheet": "Abrir como hoja de cálculo",
   "editTextFile": "Editar archivo de texto",
+  "htmlPreview": "Vista previa de HTML",
+  "editHtml": "Editar HTML",
+  "htmlLoadError": "No se pudo cargar el archivo HTML. Descárgalo para verlo completo.",
+  "htmlSaveError": "No se pudo guardar el HTML.",
   "processWithTaskSet": "Procesar con un conjunto de tareas",
   "moreFileActions": "Más acciones del archivo",
   "download": "Descargar",

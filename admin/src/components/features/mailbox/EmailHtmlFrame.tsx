@@ -1,6 +1,7 @@
 import { useTranscriptRowRetention } from '../../primitives/transcript-row-state'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { emailHtmlDocument } from './email-html-document'
+import { useEmailHtmlSiteAgent } from './useEmailHtmlSiteAgent'
 
 /** Email CSS belongs to its document. Only the parent measures it; sender scripts cannot run. */
 export const EmailHtmlFrame = ({ html, title, imagesLoaded }: {
@@ -11,7 +12,11 @@ export const EmailHtmlFrame = ({ html, title, imagesLoaded }: {
   const [height, setHeight] = useState(1)
   const [focused, setFocused] = useState(false)
   useTranscriptRowRetention(focused)
-  const document = useMemo(() => emailHtmlDocument(html, imagesLoaded), [html, imagesLoaded])
+  const rendered = useMemo(() => {
+    const id = crypto.randomUUID()
+    return { id, document: emailHtmlDocument(html, imagesLoaded, id) }
+  }, [html, imagesLoaded])
+  useEmailHtmlSiteAgent(frame, rendered.id)
   const loaded = useCallback(() => {
     dispose.current?.()
     const element = frame.current
@@ -74,7 +79,7 @@ export const EmailHtmlFrame = ({ html, title, imagesLoaded }: {
     }
   }, [])
   useEffect(() => () => dispose.current?.(), [])
-  return <iframe className="email-html-frame" ref={frame} onLoad={loaded} srcDoc={document}
+  return <iframe className="email-html-frame" ref={frame} onLoad={loaded} srcDoc={rendered.document}
     title={title} scrolling="no" referrerPolicy="no-referrer" style={{ height }}
     sandbox="allow-same-origin allow-popups allow-popups-to-escape-sandbox" />
 }

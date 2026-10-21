@@ -25,6 +25,7 @@ export const deleteAgent = async (
   prisma: PrismaClient,
   actorContext: AuthorizedActionContext,
   agentId: string,
+  siteAgentInstallationId?: string,
 ): Promise<DeleteAgentResult> => {
   const agent = await prisma.agent.findFirst({
     where: {
@@ -35,9 +36,12 @@ export const deleteAgent = async (
     select: {
       deletedAt: true, id: true, organizationId: true, ownerUserId: true,
       systemManaged: true, visibility: true,
+      siteAgentInstallation: { select: { id: true } },
     },
   })
   if (!agent || agent.deletedAt) return { kind: 'not_found' }
+  if (agent.siteAgentInstallation?.id !== siteAgentInstallationId
+    && (agent.siteAgentInstallation || siteAgentInstallationId)) return { kind: 'not_found' }
   const authority = await resolveAgentEditAuthority(prisma, {
     organizationId: actorContext.tenant.organizationId,
     teamId: actorContext.tenant.teamId ?? null,

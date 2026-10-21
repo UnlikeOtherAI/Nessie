@@ -114,6 +114,9 @@ export const updateAgentRecord = async (
       where: {
         id: agentId,
         organizationId: input.organizationId,
+        // Installation instructions and policy belong to the site setup.
+        // A guessed agent ID must not turn it into a generic editable agent.
+        siteAgentInstallation: { is: null },
       },
     })
     if (!existing) return null
@@ -382,6 +385,7 @@ export const updateAgentAvatar = async (
       organizationId: actor.organizationId,
       deletedAt: null,
       AND: [agentWorkingInTeamWhere(selectedTeamIdOf(actor))],
+      siteAgentInstallation: { is: null },
     },
     select: {
       id: true,
@@ -408,6 +412,7 @@ export const updateAgentAvatar = async (
     where: {
       id: agentId, organizationId: actor.organizationId, deletedAt: null,
       AND: [agentWorkingInTeamWhere(selectedTeamIdOf(actor))],
+      siteAgentInstallation: { is: null },
     },
     data: {
       avatarAttachmentId,

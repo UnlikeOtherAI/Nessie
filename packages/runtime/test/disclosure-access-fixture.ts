@@ -1,8 +1,31 @@
 import type { DisclosureAccessPrisma } from '../src/disclosure-access.js'
 
+/** The supplied ids already satisfy the other audience rules; installation ownership is still filtered. */
+const matchesInstallationFence = (where: unknown, installed: boolean): boolean => {
+  if (!where || typeof where !== 'object' || Array.isArray(where)) throw new Error('Unsupported agent where')
+  const filter = where as Record<string, unknown>
+  if ('siteAgentInstallation' in filter) {
+    const relation = filter.siteAgentInstallation
+    if (relation === null) {
+      if (installed) return false
+    } else if (relation && typeof relation === 'object') {
+      const nullable = relation as Record<string, unknown>
+      if (Object.keys(nullable).length !== 1
+        || (!('is' in nullable) && !('isNot' in nullable))
+        || Object.values(nullable)[0] !== null) throw new Error('Unsupported installation relation')
+      if (('is' in nullable && installed) || ('isNot' in nullable && !installed)) return false
+    } else throw new Error('Unsupported installation relation')
+  }
+  const clauses = (value: unknown) => Array.isArray(value) ? value : [value]
+  if ('AND' in filter && !clauses(filter.AND).every((clause) => matchesInstallationFence(clause, installed))) return false
+  if ('OR' in filter && !clauses(filter.OR).some((clause) => matchesInstallationFence(clause, installed))) return false
+  if ('NOT' in filter && !clauses(filter.NOT).every((clause) => !matchesInstallationFence(clause, installed))) return false
+  return true
+}
+
 export const buildPrisma = (
   visibleAgentIds: readonly string[],
-  options: { agentExists?: boolean; liveMembership?: boolean } = {},
+  options: { agentExists?: boolean; liveMembership?: boolean; installationAgentIds?: readonly string[] } = {},
 ) => {
   const agentQueries: unknown[] = []
   const prisma = {
@@ -10,9 +33,10 @@ export const buildPrisma = (
       findFirst: async () => options.agentExists === false ? null : ({
         bindings: [], id: 'agent-1', projectId: null, teamId: null,
       }),
-      findMany: async (args: unknown) => {
+      findMany: async (args: { where: unknown }) => {
         agentQueries.push(args)
-        return visibleAgentIds.map((id) => ({ id }))
+        return visibleAgentIds.filter((id) => matchesInstallationFence(args.where,
+          options.installationAgentIds?.includes(id) ?? false)).map((id) => ({ id }))
       },
     },
     channel: { findMany: async () => [] },

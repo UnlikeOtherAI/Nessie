@@ -39,6 +39,7 @@ import { useWorkflowCanvasInteractions } from './workflow-designer/useWorkflowCa
 import { useWorkflowDesignerState } from './workflow-designer/useWorkflowDesignerState'
 import { useWorkflowGraphIo } from './workflow-designer/useWorkflowGraphIO'
 import { useWorkflowViewport } from './workflow-designer/useWorkflowViewport'
+import { useWorkflowSiteAgent } from './workflow-designer/useWorkflowSiteAgent'
 
 const normalizeReturnTo = (pathname: string, search: string, hash: string) =>
   `${pathname}${search}${hash}`
@@ -269,6 +270,17 @@ export const WorkflowDesignerPage = () => {
     // Only a change of selection pans; a drag of the selected step must not.
     // eslint-disable-next-line react-hooks/exhaustive-deps -- selectedNode identity changes on every drag frame.
   }, [ensureNodeVisible, selectedNode?.id])
+
+  useWorkflowSiteAgent(canvasRef, {
+    enabled: designerAvailable && !graphIo.isWorkflowTemplateLoading,
+    nodes, connections: state.connections, selectedNodeId,
+    select: canvas.selectNode, move: canvas.moveNode, connect: canvas.connectNodes,
+    remove: setPendingRemoval, removeConnection: canvas.handleConnectionDelete,
+    add: (afterNodeId, port) => {
+      if (canvasRef.current) openMenuFor(canvasRef.current,
+        afterNodeId ? { kind: 'after', nodeId: afterNodeId, port } : { kind: 'center' })
+    },
+  })
 
   if (!designerAvailable) {
     return (

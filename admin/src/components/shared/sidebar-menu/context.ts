@@ -6,6 +6,7 @@ import type { SidebarMenuExpansionController, SidebarMenuItem, SidebarMenuRow } 
 export type SidebarMenuContextValue = {
   expansion: SidebarMenuExpansionController
   menuId: string
+  menuLabel: string
   /** The row whose "⋯" is open; one at a time. */
   openMenuRowId: string | null
   prewarm: (to: string) => void

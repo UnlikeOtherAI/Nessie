@@ -1,0 +1,74 @@
+# Site Agent capability verification
+
+The Site Agent index describes current-page functions. It is separate from
+published procedural learning: inspecting a tool does not publish its schema,
+labels, arguments or results. The owning product contract is
+[Site Agent Toolbox](../site-agent-toolbox.md).
+
+## Evidence boundaries
+
+Route totality proves that declared authenticated routes have generic procedure
+identities. It does not prove that a canvas, editor or custom control can be
+operated. Verify each changed shared control owner through its rendered UI and
+ordinary state/mutation callback. An observed or dispatched result alone does
+not prove business persistence.
+
+Canvas journeys activate menu items by their complete observed names, including
+visible explanatory detail, through the ordinary observed-reference dispatcher.
+
+| Surface owner | Additional current-page functions |
+| --- | --- |
+| Shared Markdown, Knowledge, mention and posted-message editors | Observed draft replacement through the existing editor callback; current draft text stays out of snapshots |
+| Workflow designer | Inspect/select/move steps, validate connections, open Add and removal confirmation through existing owners |
+| Dashboard grid | Inspect widgets, move/resize within kind and breakpoint constraints, one existing layout commit |
+| Kanban board | Inspect visible tickets/columns/groups, validated reorder/group/column moves through the shared drop owner |
+| Workbook host | Bounded visible-cell inspection, worksheet/range selection, explicit observed-range writes and formatting through the live journal |
+| Newsletter builder | Fully visible preview blocks, selection, edits, ordering, insertion, removal and styles through Puck and its existing autosave |
+| Mail, crop, mailbox order and separators | Explicit rendered-owner readers and existing mutation callbacks; see [reader boundaries](site-agent-readers.md) |
+| Finder, pickers and message actions | Declared gestures/modifiers, actual selection owners and context reveal; see [gestures](site-agent-gestures.md) |
+
+Canvas references are ephemeral and opaque. Previously observed same-page
+objects may be used after ordinary scrolling while their owner and version
+remain current; navigation, mutations, read-only changes and scope retirement
+invalidate them. The workbook additionally rechecks selection, viewport, cell
+versions and pending in-cell edits. Hidden worksheets/rows/columns are excluded.
+Local workbook application is not a server-save receipt.
+
+The local `@nessie/admin test:e2e:site-agent-frame` journey runs the actual
+protected frame, shared browser SDK and Help/Chat rail at 1280 and 390 px. Its
+model and upstream authentication responses are controlled. It checks speech
+bubbles, multiline entry, pending and error states, manual history scrolling,
+recovery, composer reachability and persistent drawer preferences. Its list and
+editor journey mounts the real Site agents pages, facades, shared DataTable and
+navigation controller: open a row, change its name, submit once, observe the
+save result and return through Back to the updated list. It checks that only
+the latest human goal and structural route/action receipts cross navigation.
+
+Browser journeys run locally and headless, never in CI. Evidence lives outside
+disposable worktrees. The native-required journey refuses a missing browser API
+and exercises the installed Chrome implementation with its WebMCP testing flag.
+Its receipts record the browser version and native availability. The separate
+native-absent journey uses a synthetic producer to verify the draft contract;
+that fixture cannot establish installed-browser conformance. Neither establishes
+support in every browser or unflagged release.
+Live model navigation and real reviewed publication require normal sign-in and
+separate finite receipts. Customer billing proof still requires UOA customer
+credit readback; Ledger attribution is a different observation.
+
+## Index freshness and privacy cases
+
+The SDK unit gate must cover registration/removal and definition changes,
+canonical schema order, unrelated record values, stale native references,
+unannounced definition replacement, unavailable/oversized discovery, argument
+validation, cancellation, cross-document exclusion and disposal. A failed or
+partial discovery may not be recorded as a complete page scan.
+
+The focused API `test:site-agents` gate uses a dedicated migrated PostgreSQL
+database. Versioned procedure tests establish exact route/fingerprint lookup,
+exclusion of legacy and obsolete guidance, incomplete-index refusal, native
+reference validation, retirement during review and absence of raw definitions
+from observations and procedures. Jev and anonymizer responses in this gate are
+synthetic; keep real-provider classification evidence separate.
+
+Use the changed-component gates in [focused gates](focused-gates.md). A green
+route inventory or source assertion does not replace a rendered function test.

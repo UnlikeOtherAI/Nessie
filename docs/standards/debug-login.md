@@ -49,3 +49,14 @@ The authenticated shell has no floating debug issuer. Its account menu opens
 the shared controlled dialog, including on phones. Signed-out login keeps its
 import button because there is no account menu there. The browser evaluation
 checks both doorways on desktop and mobile.
+
+The embedded site-agent sign-in popup reuses this same UOA grant authority.
+Normal SSO and explicit selected-team choice happen in a service-origin popup.
+After a user presses Continue, the code is sent only to that popup’s exact
+service-origin iframe opener with a fresh attempt nonce. The iframe checks
+both window identity and origin, consumes the attempt once, and redeems through
+`useAuthSession().redeemLoginCode`. Neither the code nor any resulting session
+material is sent to the website host or stored in a shared procedure. Browser
+storage refusal keeps the current bearer in document memory only; reload loses
+that sign-in. This path does not enable code issuance for local or machine
+accounts.

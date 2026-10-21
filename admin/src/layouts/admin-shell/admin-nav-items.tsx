@@ -103,6 +103,8 @@ export const ADMIN_NAV: AdminNavGroup[] = [
     collapsedByDefault: true,
     items: [
       { path: '/admin/agents', label: 'Agents', leading: { icon: 'person' } },
+      { path: '/admin/site-agents', label: 'Site agents', leading: { icon: 'apps' },
+        visibleTo: ownerOrAdmin, scopeHint: 'team' },
       {
         path: '/admin/agent-store', label: 'Agent Store', leading: { icon: 'agentStore' },
         linkDescriptionKey: 'adminNav.adminNavigation.agentsHome.storeDescription',
@@ -378,6 +380,7 @@ const ADMIN_NAV_ITEM_TRANSLATION_KEYS: Record<string, string> = {
   '/comms/crm-settings': 'customerRecords',
   '/comms/translation-settings': 'clientTranslation',
   '/admin/agents': 'agents',
+  '/admin/site-agents': 'siteAgents',
   '/admin/agent-store': 'agentStore',
   '/admin/apps': 'apps',
   '/admin/computers': 'computers',

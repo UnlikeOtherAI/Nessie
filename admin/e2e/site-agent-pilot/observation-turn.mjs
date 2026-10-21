@@ -1,0 +1,25 @@
+import assert from 'node:assert/strict'
+
+/** Model fixture deliberately consumes lastToolResult, never the newer currentPage inventory. */
+export const inspectedControl = (input, name) => {
+  assert.equal(input.result?.name, 'page_inspect')
+  assert.equal(input.result.status, 'observed')
+  const target = input.result.value?.controls.find((control) => control.name === name)
+  assert.ok(target, `Missing explicitly inspected control ${name}`)
+  return target.ref
+}
+
+export const inspectionFillAnswers = ({ target, value, reply, beforeFill, expectedStatus = 'dispatched' }) => [
+  { reply: '', action: { name: 'page_inspect', arguments: {} } },
+  async (input) => {
+    const ref = inspectedControl(input, target)
+    await beforeFill?.()
+    return { reply: '', action: { name: 'page_fill', arguments: { fields: [{ ref, value }] } } }
+  },
+  (input) => {
+    assert.equal(input.result?.name, 'page_fill')
+    assert.equal(input.result.status, expectedStatus)
+    if (expectedStatus === 'failed') assert.equal(input.result.error, 'stale_target')
+    return { reply }
+  },
+]

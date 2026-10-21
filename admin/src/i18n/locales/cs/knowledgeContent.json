@@ -1,4 +1,5 @@
 {
+  "documentBody": "Obsah dokumentu",
   "agent": "agent",
   "addThumbsUpReaction": "Přidat reakci palec nahoru",
   "thumbsUp": "Palec nahoru",
@@ -64,6 +65,10 @@
   "uploadNewVersion": "Nahrát novou verzi",
   "openAsSpreadsheet": "Otevřít jako tabulku",
   "editTextFile": "Upravit textový soubor",
+  "htmlPreview": "Náhled HTML",
+  "editHtml": "Upravit HTML",
+  "htmlLoadError": "Soubor HTML se nepodařilo načíst. Stáhněte si jej a zobrazte celý soubor.",
+  "htmlSaveError": "HTML se nepodařilo uložit.",
   "processWithTaskSet": "Zpracovat pomocí sady úloh",
   "moreFileActions": "Další akce souboru",
   "download": "Stáhnout",
