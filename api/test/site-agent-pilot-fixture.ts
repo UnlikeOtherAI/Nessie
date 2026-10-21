@@ -98,4 +98,3 @@ export const fixture = async () => {
       await prisma.$disconnect()
     } }
 }
-

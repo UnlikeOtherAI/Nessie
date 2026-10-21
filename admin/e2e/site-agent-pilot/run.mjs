@@ -113,8 +113,12 @@ try {
     snapshot = await inspect(page)
     await invoke(page, 'page_click', { ref: ref(snapshot, 'Review draft') })
     await page.getByRole('dialog', { name: 'Review draft', exact: true }).waitFor()
+    // Playwright considers an opacity-zero dialog visible. The page observer
+    // correctly excludes it until its actual entrance animation has painted.
+    await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))))
+    await page.waitForFunction(() => document.getAnimations().every((animation) => animation.playState !== 'running'))
     const modal = await inspect(page)
-    assert.ok(modal.text.includes('Only this dialog is readable'))
+    assert.ok(modal.text.includes('Only this dialog is readable'), JSON.stringify(modal))
     assert.equal(modal.text.includes('Prepare a draft using'), false)
     assert.equal(modal.controls.some((control) => control.name === 'Press counter'), false)
     await invoke(page, 'page_click', { ref: ref(modal, 'Finish review') })
