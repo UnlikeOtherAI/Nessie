@@ -80,8 +80,10 @@ export const setPhoneVoiceAgent = async (deps: SmsDomainDeps, actor: SmsActor, i
       if (!agent) throw new SmsDomainError('AGENT_NOT_ELIGIBLE')
       await tx.phoneVoiceBinding.upsert({
         where: { allocationId: allocation.id },
-        create: { allocationId: allocation.id, agentId: agent.id, providerVerifiedAt: new Date() },
-        update: { agentId: agent.id, providerVerifiedAt: new Date(), revision: { increment: 1 } },
+        create: { allocationId: allocation.id, agentId: agent.id, inboundEnabled: true,
+          outboundEnabled: true, providerVerifiedAt: new Date() },
+        update: { agentId: agent.id, inboundEnabled: true, outboundEnabled: true,
+          providerVerifiedAt: new Date(), revision: { increment: 1 } },
       })
     } else {
       await tx.phoneVoiceBinding.deleteMany({ where: { allocationId: allocation.id } })

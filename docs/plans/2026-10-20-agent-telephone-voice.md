@@ -112,6 +112,11 @@ the answer webhook does not issue stream TwiML yet.
 New number setup defaults to voice-capable inventory and an "Allow calls"
 choice. Older API purchase callers that omit the choice remain SMS-only. The
 number detail can change that permission independently of SMS.
+Selecting a voice agent enables that allocation's inbound and outbound voice
+binding. The number's independent Allow calls switch remains the service gate;
+turning it off blocks both directions without deleting the chosen agent, so
+turning it on again restores the same route. A billing reservation and an
+explicit call request remain required before any outbound dial.
 The setup and enable actions now confirm Twilio's low-risk permission for that
 number's country, updating only that country when needed and reading it back.
 Outbound dispatch reads it again before dialing.
