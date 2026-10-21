@@ -183,8 +183,10 @@ export const createPageTools = (options: PageToolOptions) => {
       return failed(signal?.aborted ? 'cancelled' : 'page_transition_pending')
     }
     const snapshot = await observer.inspect(limit, signal, selection)
+    if (options.roots()[0] !== root) return failed('page_transition_pending')
     const capabilities = await index.inspect(snapshot.controls, PAGE_TOOL_DESCRIPTORS, !snapshot.truncated)
     if (epoch !== options.epoch()) return failed('stale_page')
+    if (options.roots()[0] !== root) return failed('page_transition_pending')
     return { status: 'observed', value: { ...snapshot, ...capabilities, epoch } }
   }
 

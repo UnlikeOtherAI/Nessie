@@ -87,6 +87,13 @@ unannounced definition replacement, unavailable/oversized discovery, argument
 validation, cancellation, cross-document exclusion and disposal. A failed or
 partial discovery may not be recorded as a complete page scan.
 
+Foreground business overlays are selected from browser hit-test order, not by
+adding numeric `z-index` values across stacking contexts. If visible overlays
+do not produce one evidence-backed foremost root, inspection fails closed. The
+native Chrome capability journey covers DOM-order inversion, nested stacking
+contexts, each order of a native dialog and popover, and non-overlapping
+ambiguous dialogs; covered overlay and route text must never appear in the scan.
+
 The focused API `test:site-agents` gate uses a dedicated migrated PostgreSQL
 database. Versioned procedure tests establish exact route/fingerprint lookup,
 exclusion of legacy and obsolete guidance, incomplete-index refusal, native

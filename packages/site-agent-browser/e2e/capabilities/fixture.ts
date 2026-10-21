@@ -203,6 +203,12 @@ const coverageInventory = () => {
   }
   return { supported, excluded }
 }
+const closeForegroundRoot = () => {
+  const root = document.getElementById('foreground-root')
+  root?.querySelectorAll('dialog[open]').forEach((dialog) => (dialog as HTMLDialogElement).close())
+  root?.querySelectorAll('[popover]:popover-open').forEach((popover) => (popover as HTMLElement).hidePopover())
+  root?.remove()
+}
 fixtureWindow.capabilitiesFixture = {
   tools, nativeAvailable, getEpoch: () => epoch, getRetired: () => retired,
   registerRecord, removeRecord: () => recordController.abort(), getNativeCalls: () => nativeCalls,
@@ -222,11 +228,68 @@ fixtureWindow.capabilitiesFixture = {
     document.body.append(root)
     if (role === 'native-dialog') (root as HTMLDialogElement).showModal()
   },
-  closeForegroundRoot: () => {
-    const root = document.getElementById('foreground-root')
-    if (root instanceof HTMLDialogElement && root.open) root.close()
-    root?.remove()
+  openOverlayStack: (scenario: 'dialog-dom-order' | 'nested-stacking-context' | 'popover-on-dialog'
+    | 'dialog-on-popover' | 'ambiguous-overlays') => {
+    closeForegroundRoot()
+    const stack = document.createElement('div')
+    stack.id = 'foreground-root'
+    stack.style.cssText = 'position:relative;z-index:0'
+    document.body.append(stack)
+    const panel = (label: string, parent: HTMLElement, style: string, tag = 'div') => {
+      const element = document.createElement(tag) as HTMLElement
+      element.setAttribute('role', 'dialog')
+      element.setAttribute('aria-label', label)
+      element.style.cssText = style
+      element.innerHTML = `<h2>${label}</h2><button>${label} action</button>`
+      parent.append(element)
+      return element
+    }
+    if (scenario === 'dialog-dom-order') {
+      panel('DOM-order foreground', stack,
+        'position:fixed;inset:30px;z-index:40;background:rgb(0,160,80);padding:24px')
+      panel('DOM-order covered', stack,
+        'position:fixed;inset:30px;z-index:10;background:rgb(200,40,40);padding:24px')
+      return
+    }
+    if (scenario === 'nested-stacking-context') {
+      const lowParent = document.createElement('div')
+      lowParent.style.cssText = 'position:fixed;inset:0;z-index:1'
+      const highParent = document.createElement('div')
+      highParent.style.cssText = 'position:fixed;inset:0;z-index:2'
+      stack.append(lowParent, highParent)
+      panel('Nested child with large z', lowParent,
+        'position:absolute;inset:60px;z-index:999999;background:white;padding:24px')
+      panel('Nested context foreground', highParent,
+        'position:absolute;inset:100px;z-index:1;background:white;padding:24px')
+      return
+    }
+    if (scenario === 'ambiguous-overlays') {
+      panel('Ambiguous left dialog', stack,
+        'position:fixed;left:24px;top:24px;width:320px;height:300px;background:white;padding:24px')
+      panel('Ambiguous right dialog', stack,
+        'position:fixed;right:24px;bottom:24px;width:320px;height:300px;background:white;padding:24px')
+      return
+    }
+    if (scenario === 'popover-on-dialog') {
+      const dialog = panel('Top-layer dialog covered', stack,
+        'position:fixed;inset:20px;margin:0;background:white;padding:24px', 'dialog') as HTMLDialogElement
+      dialog.showModal()
+      const popover = panel('Top-layer popover foreground', stack,
+        'position:fixed;inset:100px;background:white;padding:24px')
+      popover.setAttribute('popover', 'manual')
+      popover.showPopover()
+      return
+    }
+    const popover = panel('Top-layer popover covered', stack,
+      'position:fixed;inset:100px;background:white;padding:24px')
+    popover.setAttribute('popover', 'manual')
+    popover.showPopover()
+    const dialog = panel('Top-layer dialog foreground', stack,
+      'position:fixed;inset:20px;margin:0;background:white;padding:24px', 'dialog') as HTMLDialogElement
+    dialog.showModal()
   },
+  closeForegroundRoot,
+  foregroundRoots: () => siteAgentHostRoots(document).map((root) => root.getAttribute('aria-label')),
   setAssistantPanel: (open: boolean) => {
     document.getElementById('assistant-panel-fixture')?.remove()
     if (!open) return
