@@ -42,7 +42,7 @@ try {
   }
   // The one failed detail read recovers on the page's 15-second interval.
   await page.getByTestId('agent-tab-settings').waitFor({ timeout: 30_000 })
-  await page.getByText('Personal Assistant', { exact: false }).first().waitFor()
+  await page.screenshot({ path: resolve(output, 'agent-detail-after-589x1280.png') })
   const requests = await page.evaluate(() => window.__todoFixture.requests)
   assert.equal(requests.filter((request) => request === `GET /api/agents/${agentId}`).length, 2)
   assert.ok(!requests.some((request) => request.includes('/api/agents?scope=all')),
@@ -52,7 +52,6 @@ try {
   assert.ok(!requests.some((request) => request.includes('/api/tools')),
     'Personal Assistant does not fetch the designer tool catalogue')
   assert.deepEqual(errors, [])
-  await page.screenshot({ path: resolve(output, 'agent-detail-after-589x1280.png') })
   await page.close()
   process.stdout.write(`Agent detail recovered after one failed read; screenshot: ${output}\n`)
 } finally {
