@@ -20,6 +20,8 @@ test('inbound replay and allocation change keep each team’s SMS identity separ
       const messageSid = `SM${randomUUID().replaceAll('-', '')}`
       return fixture.prisma.smsReceipt.create({ data: {
         accountSid: fixture.number.accountSid, messageSid, kind: 'inbound', allocationId,
+        senderAdmissionStatus: 'admitted', senderSubject: 'verified-uoa-sender',
+        senderTokenVersion: 1, senderAccessScope: 'team_member',
         fields: { AccountSid: fixture.number.accountSid, MessageSid: messageSid,
           From: sender, To: fixture.number.number, Body: 'Dobrý den', NumMedia: '0',
           nessieOccurredAt: new Date().toISOString() },
