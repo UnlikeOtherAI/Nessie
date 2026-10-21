@@ -63,7 +63,7 @@ export const NumberSettings = ({ number }: { number: SmsNumber }) => {
   return <>
     <Section title={t('numberDetails')}>
       {number.name !== number.number && <p>{number.number}</p>}
-      <p>{smsCountryName(number.country, i18n.resolvedLanguage)} · {t('mobileSms')}</p>
+      <p>{smsCountryName(number.country, i18n.resolvedLanguage)}</p>
       <p>{t('legalBusiness')}: {number.businessName}</p>
       {number.description && <p>{number.description}</p>}
       <div><button type="button" className="admin-button admin-button-secondary" disabled={!number.canManage || busy}

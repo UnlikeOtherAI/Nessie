@@ -39,7 +39,6 @@
   "noApplications": "Aucune demande de numéro pour le moment.",
   "numberCountry": "Pays du numéro",
   "numberType": "Type de numéro",
-  "mobileSms": "Mobile · SMS",
   "statusLabel": "État",
   "fields": {
     "country": "Pays d’immatriculation",
