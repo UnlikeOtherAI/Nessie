@@ -103,7 +103,7 @@ test('adding a Turbo test task does not compile unrelated native installers', ()
 });
 
 test('CI scope scripts run their regression checks without product compilers', () => {
-  const scope = scopesForFiles(['scripts/ci-scope.mjs', 'scripts/ci-scope.test.mjs']);
+  const scope = scopesForFiles(['scripts/ci-scope.mjs', 'scripts/ci-scope.test.mjs', '.github/workflows/ci.yml']);
   assert.equal(scope.test_other, true);
   for (const key of ['code', 'test_api', 'test_worker', 'test_executors', 'smoke', 'upgrade',
     'desktop', 'windows_native', 'image_app', 'image_admin', 'image_web']) {
@@ -167,7 +167,7 @@ test('main scope uses a successful ancestor of its own workflow, leaving failed 
 });
 
 test('docs-only and admin-only main diffs leave native jobs off', () => {
-  for (const files of [['AGENTS.md'], ['admin/src/pages/Home.tsx'], []]) {
+  for (const files of [['AGENTS.md'], ['admin/src/pages/Home.tsx'], ['api/src/index.ts'], []]) {
     const scope = scopesForFiles(files);
     assert.equal(scope.desktop, false);
     assert.equal(scope.windows_native, false);
