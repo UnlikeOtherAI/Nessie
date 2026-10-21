@@ -1,0 +1,18 @@
+{
+  "01-kanban-board": "The Diagnostic Logger board. Four columns, tickets carrying their type, labels, points and assignee — and the assignee is a person on some cards and an agent on others.",
+  "02-ticket-detail": "One ticket, opened. The description, the checklist the work is being tracked against, and the comment history — the engineer who measured it and the agents that found and specified it, side by side.",
+  "03-project-channel": "The project channel. A question from an engineer, a finding from the embedded-software agent, a supplier errata the research agent dug out, a decision from the lead, and the specification change that followed — one thread, no meeting.",
+  "04-project-documents": "The project's documents, inside the project. The interface specification, the bring-up notes, the decision log and the week's test report — each one written by the agent whose job it is, and readable by exactly the people the project is readable by.",
+  "05-specification-document": "The interface specification itself, revision 12. Every requirement names its source — a standard, a customer requirement, a supplier errata — and what is still open with the supplier is written down as open rather than left out.",
+  "06-decision-log": "The decision log. What was decided, by whom, why — and the dissent, with the ticket it turned into. An agent wrote this from the design review and the threads; nobody typed it up afterwards.",
+  "07-agents-roster": "The roster. Agents appear beside people because they are the same kind of record: a name, a job, and a named person answerable for them.",
+  "08-agent-mailbox": "An agent's own mailbox. The supplier wrote to eliska.rybova@… directly; the reply quotes our silicon revision and an open defect, so it is held for a person to read before it leaves the company.",
+  "09-computers": "The machines the work runs on: an engineer's Mac, a Windows bench box and the Linux HIL host. A ticket moved into In development becomes a coding session on one of these — inside the building, on hardware the company owns.",
+  "10-agent-settings": "What one agent is allowed to do, on one screen. Its job, the person answerable for it, the rooms it is in and the tools it holds — edited here, enforced on every call it makes.",
+  "15-agent-access": "The same agent's Access tab. Every tool and every source of data it may touch, listed and switchable — and an engineer who does not like what an agent did changes it here, or simply tells the Designer on the right to change it.",
+  "11-audit-trail": "The audit trail. Every row names the actor — person or agent — what it touched, and whether it was allowed. The denied row is an agent reaching for a document in a project it is not in.",
+  "12-automations": "Work that runs with nobody on call: the nightly HIL regression, a sweep of the board every half hour inside working hours, and a re-read of the specification whenever a ticket reaches review.",
+  "13-bench-channel": "The HIL bench channel. The test agent reports the week, separates a real failure from two flakes of the test fixture, bisects the real one to a commit, raises the ticket — and puts both options to a person instead of choosing.",
+  "14-backlog": "The backlog as a list. The same tickets as the board, ordered for planning rather than for flow.",
+  "16-project-overview": "The project's own front page: its boards, its documents, its people and the machines it may use, in one place."
+}
