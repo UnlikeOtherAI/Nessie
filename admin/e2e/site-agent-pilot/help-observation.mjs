@@ -34,7 +34,6 @@ export const verifyHelpObservation = async ({ page, frame, send, requests, until
     await frame.getByRole('button', { name: 'Send', exact: true, includeHidden: true }).waitFor({ state: 'attached' })
     await frame.getByRole('button', { name: 'Stop', exact: true, includeHidden: true }).waitFor({ state: 'detached' })
     assert.equal(await frame.getByRole('alert', { includeHidden: true }).count(), 0)
-    await frame.getByRole('button', { name: 'Send', exact: true }).waitFor()
     assert.equal(await help.getAttribute('aria-selected'), 'true')
     await page.getByRole('tab', { name: 'Chat', exact: true }).click()
     await frame.getByRole('button', { name: 'Send', exact: true }).waitFor()
