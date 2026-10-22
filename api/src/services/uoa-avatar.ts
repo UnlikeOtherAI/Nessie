@@ -500,3 +500,15 @@ export const deleteUoaUserAvatar = (
   uoaSub: string,
   deps: UoaAvatarDeps = {},
 ): Promise<boolean> => deleteAvatar(userAvatarPath(uoaSub), deps)
+
+/** Current selected-team avatar, including subjects that have never signed into Nessie. */
+export const fetchUoaTeamPersonAvatar = async (
+  input: { externalOrgId: string; externalTeamId: string; subject: string },
+  deps: UoaAvatarDeps,
+): Promise<UoaAvatarImage | null> => {
+  const settings = avatarSettings()
+  if (!settings || !deps.subjectAssertion) return null
+  return fetchAvatarImage(settings,
+    `/org/organisations/${encodeURIComponent(input.externalOrgId)}`
+      + `/teams/${encodeURIComponent(input.externalTeamId)}/people/${encodeURIComponent(input.subject)}/avatar`, deps)
+}
