@@ -138,10 +138,12 @@ export const executeRunCompletionFollowup = async (
     if (!delivery.restricted) {
       await authority.assertCurrent()
       await createMessageMentionAlerts(
-        { prisma: deps.prisma, realtimeTransport: deps.realtimeTransport },
+        { prisma: deps.prisma, realtimeTransport: deps.realtimeTransport,
+          personDisplays: deps.personDisplays, uoaAssuranceResolver: deps.uoaAssuranceResolver },
         {
           organizationId: context.channel.organizationId,
           channelId: context.channel.id,
+          actorContext: payload.source.actorContext,
           threadId: context.run.threadId,
           messageId: delivery.messageId,
           messageCreatedAt: new Date(delivery.createdAt),

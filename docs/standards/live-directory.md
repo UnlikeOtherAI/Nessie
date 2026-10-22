@@ -159,3 +159,10 @@ receives that reader as a per-call service dependency; it does not read durable
 SSO profile columns. A context-free operation keeps the human id and a null
 label. Agent names remain Nessie-owned. Request copies reuse the process-owned
 workbook caches without storing a caller's identity in the shared service.
+
+Worker text-mention recipients use the original run's selected-team UOA roster
+and exact display reader. Private rooms additionally require room membership;
+removed UOA people cannot be reintroduced by retained local membership rows.
+A context-free machine purpose cannot acquire a human directory. Explicit
+recipient-id alert paths retain their existing admission. Local-install textual
+mention candidates require the selected team and exclude UOA-subject rows.
