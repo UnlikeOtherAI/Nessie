@@ -1,4 +1,4 @@
-import type { QueryClient } from '@tanstack/react-query'
+import type { QueryClient, QueryFilters } from '@tanstack/react-query'
 import type { AgentRecord, ProjectMemberRecord, UserRecord } from '../../lib/api-client'
 import type { AssignableUser } from '../tasks/hooks'
 import type { MemberRosterPage, TeamMemberRecord } from '@nessie/schemas'
@@ -6,7 +6,17 @@ import { agentKeys } from '../agents/keys'
 import { projectKeys } from '../projects/keys'
 import { taskKeys } from '../tasks/keys'
 import { teamKeys } from '../team/keys'
-import { cacheTaskIdentityReferences } from '../tasks/identity-reference-cache'
+import { cacheTaskIdentityReferences, taskIdentityReadFilters } from '../tasks/identity-reference-cache'
+
+/** Settle only the projections this adapter repairs, before applying a current person. */
+export const personReferenceReadFilters = (teamId?: string): QueryFilters[] => [
+  ...taskIdentityReadFilters,
+  { queryKey: projectKeys.all, predicate: query => query.queryKey[2] === 'members' },
+  { queryKey: agentKeys.all, predicate: query => query.queryKey.length === 1
+    || (query.queryKey.length === 2 && query.queryKey[1] === 'all') || query.queryKey[2] === 'detail' },
+  ...(teamId ? [{ queryKey: teamKeys.members, predicate: query => query.queryKey.length === 2
+    || (query.queryKey[2] === 'full' && query.queryKey[3] === teamId) } satisfies QueryFilters] : []),
+]
 
 /** Repair loaded name references; the owning product grants and assignments remain untouched. */
 export const cachePersonReferences = (

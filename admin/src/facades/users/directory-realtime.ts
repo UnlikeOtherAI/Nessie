@@ -1,4 +1,4 @@
-import { cachePersonReferences } from './person-reference-cache'
+import { cachePersonReferences, personReferenceReadFilters } from './person-reference-cache'
 import type { QueryClient } from '@tanstack/react-query'
 import { ApiClientError } from '@nessie/client-core'
 import { UserRecordSchema, type DirectoryUpdatedEvent } from '@nessie/schemas'
@@ -7,7 +7,6 @@ import { isCurrentTeamContent, readTeamContentContext } from '../../lib/team-con
 import type { ThreadMessagePages } from '../threads/queries'
 import { settleDirectoryReads } from '../realtime/settle-reads'
 import { peopleKeys, userKeys } from './keys'
-import { taskIdentityReadFilters } from '../tasks/identity-reference-cache'
 
 type PersonEvent = Extract<DirectoryUpdatedEvent, { kind: 'person' }>
 type PersonRead = { dirty: boolean; promise: Promise<UserRecord | null | undefined> }
@@ -58,7 +57,8 @@ export const refreshPersonDirectory = (
     let latest: UserRecord | null | undefined
     do {
       entry.dirty = false
-      await settleDirectoryReads(cache, [...taskIdentityReadFilters, { queryKey: userKeys.all, exact: true }, {
+      await settleDirectoryReads(cache, [...personReferenceReadFilters(teamId),
+        { queryKey: userKeys.all, exact: true }, { queryKey: peopleKeys.all }, {
         predicate: (query) => query.queryKey[0] === 'threads'
           && ['messages', 'replies', 'message'].includes(String(query.queryKey[2])),
       }])
