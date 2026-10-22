@@ -177,8 +177,10 @@ export const CreditBudgetsSection = ({ scopeKey, canManageBilling }: {
     }
   }
 
-  const update = <K extends keyof Form>(key: K, value: Form[K]) =>
-    { setLimitError(false); setForm((current) => ({ ...current, [key]: value })) }
+  const update = <K extends keyof Form>(key: K, value: Form[K]) => {
+    setLimitError(false)
+    setForm((current) => ({ ...current, [key]: value }))
+  }
   const modes = (canManageBilling ? ['off', 'enforce', 'unlimited'] as const : ['enforce'] as const)
 
   return <Section title={t('budgets.title')} description={t('budgets.intro')}>
@@ -282,8 +284,8 @@ export const CreditBudgetsSection = ({ scopeKey, canManageBilling }: {
       </label>
       {isCapped(form.mode) ? <FormField error={limitError ? t('budgets.limitRequired') : undefined}
         label={t('budgets.limitLabel')} required>
-        <Input inputMode="decimal" required value={form.limit_credits ?? ''}
-          onChange={(event) => { setLimitError(false); update('limit_credits', event.target.value) }} />
+        <Input inputMode="decimal" value={form.limit_credits ?? ''}
+          onChange={(event) => update('limit_credits', event.target.value)} />
       </FormField> : null}
       <button className="admin-button w-fit" onClick={() => {
         if (isCapped(form.mode) && !form.limit_credits?.trim()) {
