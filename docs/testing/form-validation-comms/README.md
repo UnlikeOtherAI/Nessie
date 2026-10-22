@@ -38,6 +38,30 @@ mobile screenshot for that state.
 The corresponding desktop out-of-range and phone required screenshots are also
 in the paired folders.
 
+## First SMS and email
+
+Opening a new text or email and submitting its empty form is covered at desktop
+(1280) and phone (390). On 30f9 the empty Send button was disabled; after the
+change it accepts the attempt and displays the required message under each
+field. The focused runner then verifies that valid sends and draft recovery
+still work.
+
+| Before | After |
+| --- | --- |
+| ![Before, empty SMS form, phone 390](screenshots/before/first-text-empty-validation-390.png) | ![After, empty SMS form with inline errors, phone 390](screenshots/after/first-text-empty-validation-390.png) |
+| ![Before, empty email form, desktop 1280](screenshots/before/first-email-empty-validation-1280.png) | ![After, empty email form with inline errors, desktop 1280](screenshots/after/first-email-empty-validation-1280.png) |
+
+The paired folders also include SMS and email states at the other viewport
+widths.
+
+## SMS application choice
+
+The short answer choice in SMS requirements now carries a field-level error on
+its group. The screenshots above do not yet include this application state;
+the current seeded SMS application fixture has no German `Business Entity Type`
+choice. The shared `ChoiceGroup` render test checks the invalid/described-by
+and alert relationship.
+
 ## Capture commands
 
 ```sh
