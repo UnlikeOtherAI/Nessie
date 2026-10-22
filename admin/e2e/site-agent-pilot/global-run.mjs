@@ -326,8 +326,8 @@ try {
     assert.equal(requests.at(-1).messages.some((message) => message.content === 'Take me to projects.'), true)
     await verifyInviteJourney({ page, frame, send, queue, requests, directory, width })
     await page.getByRole('button', { name: 'Hide help', exact: true }).click()
-    if (width === 390) assert.equal(await page.getByRole('button', { name: 'Help and chat', exact: true })
-      .evaluate((button) => button === document.activeElement), true)
+    if (width === 390) await page.waitForFunction(() =>
+      document.activeElement?.getAttribute('aria-label') === 'Help and chat')
     await page.getByRole('button', { name: 'Help and chat', exact: true }).click()
     await page.getByRole('tab', { name: 'Chat', exact: true }).click()
     assert.equal(await frame.evaluate(() => window.__frameFixtureId), frameId)
