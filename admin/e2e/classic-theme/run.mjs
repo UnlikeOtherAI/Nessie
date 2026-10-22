@@ -8,6 +8,7 @@ import { startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
 import { createSidebarMenuFixtures, ids } from '../sidebar-menus/fixtures.mjs'
 
 const phase = process.env.CLASSIC_THEME_PHASE ?? 'after'
+const only = new Set(process.env.CLASSIC_THEME_ONLY?.split(',') ?? [])
 const output = resolve(process.env.CLASSIC_THEME_EVIDENCE_DIR ?? resolve(REPO_ROOT, 'e2e/screenshots/classic-theme'), phase)
 const states = [
   ['settings', '/settings/profile', 'Profile'],
@@ -69,7 +70,7 @@ try {
         })) },
       }) })
     })
-    await context.route('**/api/comms/overview/lifecycle*', (route) => route.fulfill({ status: 503,
+    await context.route('**/api/comms/overview/stages*', (route) => route.fulfill({ status: 503,
       json: { error: { code: 'READ_FAILED', message: 'Try again' } },
     }))
     await context.route('**/api/projects/directory*', async (route) => {
@@ -98,6 +99,7 @@ try {
     }
     try {
       for (const [name, path, title] of (device === 'reference' ? states.slice(0, 1) : states)) {
+        if (only.size && !only.has(name)) continue
         await page.goto(`${ADMIN_URL}${path}`, { waitUntil: 'domcontentloaded' })
         await page.waitForFunction(() => document.documentElement.dataset.theme === 'nebula')
         await page.getByRole('heading', { name: title, exact: true }).first().waitFor()
@@ -151,6 +153,7 @@ try {
       }
       if (device === 'phone') {
         for (const [name, path] of navStates) {
+          if (only.size && !only.has(name)) continue
           await page.goto(`${ADMIN_URL}${path}`, { waitUntil: 'domcontentloaded' })
           await page.locator('.sidebar-menu:visible').first().waitFor()
           if (name === 'clients-menu') await page.locator('.sidebar-menu-retry:visible').first().waitFor()
@@ -163,7 +166,7 @@ try {
       throw error
     } finally { await context.close() }
   }
-  await writeFile(resolve(output, 'results.json'), JSON.stringify(results, null, 2))
+  await writeFile(resolve(output, only.size ? 'results-focused.json' : 'results.json'), JSON.stringify(results, null, 2))
   console.log(`Classic theme ${phase}: ${results.length} captures/checks passed. ${output}`)
 } finally {
   await browser.close()
