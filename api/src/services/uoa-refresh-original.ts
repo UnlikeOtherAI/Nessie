@@ -3,6 +3,8 @@ import { decryptWithKeyRing, toEncryptionKeyRing, type EncryptionKeyRingInput } 
 import type { UoaSessionIdentity } from '@nessie/schemas'
 import type { UoaAssuranceInput } from './uoa-assurance.js'
 
+export class UoaRefreshOriginalError extends Error {}
+
 export type UoaRefreshRequest = {
   configUrl: string
   expectedIdentity: UoaSessionIdentity
@@ -32,10 +34,13 @@ export const loadRefreshOriginal = async (
   if (!stored || stored.familyId !== input.familyId || stored.revokedAt || !stored.clientDomain
     || stored.expiresAt.getTime() <= input.now.getTime() || stored.subject !== input.identity.subject
     || stored.organizationId !== input.identity.organizationId || stored.teamId !== input.identity.teamId
-    || stored.tokenVersion !== input.identity.tokenVersion) throw new Error('UOA_REFRESH_ORIGINAL_UNAVAILABLE')
-  const reference = decryptWithKeyRing(toEncryptionKeyRing(input.encryption), 'uoa.assurance', {
-    ciphertext: stored.ciphertext, iv: stored.iv, authTag: stored.authTag,
-  }).plaintext
+    || stored.tokenVersion !== input.identity.tokenVersion) throw new UoaRefreshOriginalError('UOA_REFRESH_ORIGINAL_UNAVAILABLE')
+  let reference: string
+  try {
+    reference = decryptWithKeyRing(toEncryptionKeyRing(input.encryption), 'uoa.assurance', {
+      ciphertext: stored.ciphertext, iv: stored.iv, authTag: stored.authTag,
+    }).plaintext
+  } catch { throw new UoaRefreshOriginalError('UOA_REFRESH_ORIGINAL_INVALID') }
   return { stored, proof: { id, reference, assuranceId: stored.assuranceId, expiresAt: stored.expiresAt,
     clientDomain: stored.clientDomain, ...(stored.connectionId ? { connectionId: stored.connectionId } : {}) } }
 }
@@ -48,7 +53,7 @@ export const fenceRefreshOriginal = async (
 ): Promise<void> => {
   const current = await loadRefreshOriginal(db, input)
   if (!sameOriginalAssurance(input.expected, current?.proof)
-    || input.expected?.id !== current?.proof.id) throw new Error('UOA_REFRESH_ORIGINAL_CHANGED')
+    || input.expected?.id !== current?.proof.id) throw new UoaRefreshOriginalError('UOA_REFRESH_ORIGINAL_CHANGED')
   if (!current) return
   const row = current.stored
   const locked = await db.uoaAssuranceCredential.updateMany({ where: {
@@ -58,5 +63,5 @@ export const fenceRefreshOriginal = async (
     clientDomain: row.clientDomain, connectionId: row.connectionId,
     ciphertext: row.ciphertext, iv: row.iv, authTag: row.authTag,
   }, data: { familyId: input.familyId } })
-  if (locked.count !== 1) throw new Error('UOA_REFRESH_ORIGINAL_CHANGED')
+  if (locked.count !== 1) throw new UoaRefreshOriginalError('UOA_REFRESH_ORIGINAL_CHANGED')
 }
