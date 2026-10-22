@@ -42,6 +42,7 @@ export const verifyInviteJourney = async ({ page, frame, send, queue, requests, 
       return { reply: '', action: { name: 'page_click', arguments: {
         ref: currentControl(input, 'Invite by email'),
       } } }
+    },
     (input) => {
       assert.equal(input.page.routeTemplate, '/admin/people')
       assert.ok(currentControl(input, 'Email'))
