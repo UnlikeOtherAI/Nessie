@@ -140,6 +140,46 @@ for (const initialFloor of ['1', '2', '3']) test('protected helper installation 
   } finally { f.close(); }
 });
 
+test('trusted workflow installs versioned helpers over SSH without replacing existing policy', { skip: !flockAvailable }, () => {
+  const f = fixture();
+  try {
+    const policy = path.join(f.dir, '.deployment-policy/infrastructure/compose');
+    fs.mkdirSync(policy, { recursive: true });
+    fs.copyFileSync(f.guard, path.join(policy, 'credential-authority-guard.sh'));
+    fs.writeFileSync(path.join(policy, 'promote-compatible.sh'), '# trusted launcher bytes\n');
+    fs.writeFileSync(path.join(f.state, 'compatibility-floor'), '1\n');
+    const old = path.join(f.state, 'credential-authority-guard.sh');
+    fs.writeFileSync(old, '# original protected helper\n');
+    fs.writeFileSync(path.join(f.dir, 'ssh-retry.sh'), [
+      '#!/usr/bin/env bash', 'set -euo pipefail',
+      '[ "$1" = --stdin-var ]', 'input_name="$2"', 'shift 3',
+      'remote_command="${!#}"', 'printf "%s" "${!input_name}" | bash -c "$remote_command"', '',
+    ].join('\n'));
+    const workflow = fs.readFileSync('.github/workflows/deploy.yml', 'utf8');
+    const section = workflow.split('      - name: Install persistent promotion guard once\n')[1]
+      .split('\n      # This policy lives')[0].split('        run: |\n')[1];
+    const block = section.split('\n').map(line => line.startsWith('          ') ? line.slice(10) : line).join('\n')
+      .replaceAll('/var/lib/nessie-deployment', f.state.replaceAll('\\', '/'))
+      .replaceAll('/var/lock/nessie-redeploy.lock', path.join(f.dir, 'deploy.lock').replaceAll('\\', '/'));
+    const script = path.join(f.dir, 'workflow-install.sh');
+    fs.writeFileSync(script, 'set -euo pipefail\n' + block);
+    const run = () => spawnSync(bash, [script], { cwd: f.dir, encoding: 'utf8',
+      env: { ...f.env, RUNNER_TEMP: f.dir, DEPLOY_USER: 'fixture', DEPLOY_HOST: 'fixture' } });
+    const result = run();
+    assert.equal(result.status, 0, result.stderr);
+    const installed = path.join(f.state, 'credential-authority-guard-v2.sh');
+    assert.equal(fs.readFileSync(installed, 'utf8'), fs.readFileSync(f.guard, 'utf8'));
+    assert.equal(fs.readFileSync(old, 'utf8'), '# original protected helper\n');
+    fs.writeFileSync(path.join(policy, 'credential-authority-guard.sh'), '# other candidate cannot overwrite it\n');
+    fs.writeFileSync(path.join(f.state, 'compatibility-floor'), '2\n');
+    assert.equal(run().status, 0);
+    assert.equal(fs.readFileSync(installed, 'utf8'), fs.readFileSync(f.guard, 'utf8'));
+    fs.unlinkSync(installed);
+    assert.equal(run().status, 1, 'missing floor-two guard must fail before candidate installation');
+    assert.equal(fs.existsSync(installed), false);
+  } finally { f.close(); }
+});
+
 for (const pending of [true, false]) test('UOA deployment proves holders stopped after completed Codex retirement: ' + pending, () => {
   const f = fixture();
   try {
