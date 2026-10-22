@@ -79,11 +79,18 @@ const setup = async (browser, name, state) => {
       role: 'user', userId: person.id, author: { id: person.id, displayName: state.users[1].displayName },
       content: 'I have the customer notes.', createdAt: at, reactions: [], rootMessageId: null,
     }], { hasMore: false, nextCursor: null, prevCursor: null })
-    if (path.endsWith('/store-publication')) return json({ publishable: false, notPublishableReason: 'not_yours_to_edit' })
+    if (path === '/api/settings/scoped') return json({ settings: [] })
+    if (path === `/api/agents/${agent.id}/docs`) return json({ coreDocuments: [], documents: [] })
+    if (path === `/api/agents/${agent.id}/store`) return json({ publishable: false,
+      notPublishableReason: 'not_yours_to_edit', audiences: [], listing: null, openVersion: null, origin: null })
     return base.respond(route)
   }
   const context = await openViewportContext(browser, { name, route, token: 'live-directory-fixture' })
   const opened = await context.newPage()
+  const consoleErrors = []
+  opened.page.on('console', (message) => {
+    if (message.type() === 'error') consoleErrors.push(message.text())
+  })
   await opened.page.addInitScript((id) => localStorage.setItem('nessie.sidebar.agent-conversations-expanded',
     JSON.stringify({ [id]: true })), agent.id)
   await opened.page.routeWebSocket('**/api/activity*', (socket) => {
@@ -98,7 +105,7 @@ const setup = async (browser, name, state) => {
     })
     socket.onClose(() => { sockets.delete(socket); state.sockets.delete(socket) })
   })
-  return { ...opened, reads, publish, close: context.close }
+  return { ...opened, reads, consoleErrors, publish, close: context.close }
 }
 
 const results = []
@@ -132,6 +139,7 @@ try {
       await author.page.getByText('I can help with this customer.', { exact: true }).waitFor()
       await author.page.locator('[data-message-id="83000000-0000-4000-8000-000000000999"]')
         .getByText('Sales agent', { exact: true }).waitFor()
+      await Promise.all([menu, detail.page, list.page, author.page].map(page => page.waitForLoadState('networkidle')))
       await capture(author.page, 'agent-message-initial')
       const messageReads = author.reads.filter(({ path }) => path.endsWith('/messages')).length
       const collectionReads = observer.reads.filter(({ path }) => path === '/api/agents').length
@@ -172,6 +180,7 @@ try {
       // the rename assertion above ran with both pages already mounted.
       await menu.goto(`${ADMIN_URL}/projects`, { waitUntil: 'domcontentloaded' })
       await menu.getByText('Delivery', { exact: true }).first().waitFor()
+      await menu.waitForLoadState('networkidle')
       const projectReads = observer.reads.filter(({ path }) => path === '/api/projects').length
       state.project = { ...state.project, name: 'Customer delivery' }
       observer.publish('directory.updated', { kind: 'project', id: ids.project })
@@ -180,6 +189,9 @@ try {
       assert.equal(observer.reads.filter(({ path }) => path === '/api/projects').length, projectReads)
       await capture(menu, 'projects-renamed')
       await menu.goto(`${ADMIN_URL}/channels/${baseChannels[0].id}`, { waitUntil: 'domcontentloaded' })
+      await menu.getByRole('heading', { name: 'General', exact: true }).waitFor()
+      await menu.getByText('I have the customer notes.', { exact: true }).waitFor()
+      await menu.waitForLoadState('networkidle')
       const channelReads = observer.reads.filter(({ path }) => path === '/api/channels').length
       state.channels[0] = { ...state.channels[0], label: 'Customer planning' }
       observer.publish('directory.updated', { kind: 'channel', id: baseChannels[0].id })
@@ -230,6 +242,13 @@ try {
         limits: 'Real admin; controlled HTTP/WS boundaries. No native or upstream provider verification.' })
     } catch (error) {
       await capture(menu, 'failure').catch(() => {})
+      for (const [view, opened] of Object.entries({ menu: observer, detail, list, author })) {
+        await capture(opened.page, `failure-${view}`).catch(() => {})
+        await writeFile(resolve(output, `${revision}-${name}-failure-${view}.json`), JSON.stringify({
+          url: opened.page.url(), body: await opened.page.locator('body').innerText().catch(() => ''),
+          reads: opened.reads, errors: opened.errors, consoleErrors: opened.consoleErrors,
+        }, null, 2))
+      }
       throw error
     } finally { await observer.close(); await detail.close(); await list.close(); await author.close() }
   }
