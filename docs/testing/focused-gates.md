@@ -18,6 +18,31 @@ widths; it saves screenshots under `e2e/screenshots/form-validation/`.
 Run focused `@nessie/admin` UI tests locally, and `pnpm lint:translations` for
 the error copy. See [the design system](../standards/design-system.md).
 
+The Comms mailbox validation journey uses the real connection dialog and its
+mocked API at 1280px and 390px. Run
+`pnpm --filter @nessie/admin test:e2e:comms-validation`; set
+`FORM_VALIDATION_MODE=before` against the pre-change revision and `after` on
+the changed revision to capture matching empty address, password, and server
+states. Set `FORM_VALIDATION_SHOTS_DIR` to keep each capture set outside the
+checkout. The old address step disables Continue while empty, so its Before
+capture shows the untouched form; the password and server Before captures
+show the empty submit attempt. The updated address step captures the inline
+error after submit. For the other actual Comms forms, run
+`pnpm --filter @nessie/admin test:e2e:comms` with `COMMS_SHOTS_DIR` set to a
+directory outside the checkout, `pnpm --filter @nessie/admin test:e2e:finance-cards`
+for the Xero own-app connection, `pnpm --filter @nessie/admin test:e2e:crm-records`
+and `pnpm --filter @nessie/admin test:e2e:crm-profiles` for CRM field and object
+definitions, `pnpm --filter @nessie/admin test:e2e:comms-import` for the sheet
+and list flows, `pnpm --filter @nessie/admin test:e2e:newsletter-signup` for
+consent, and `pnpm --filter @nessie/admin test:e2e:clients-sms` for first SMS
+and email messages. These existing journeys now capture the empty submit states
+at 1280px and 390px where their fixture already exercises both widths. Set
+`FORM_VALIDATION_EXPECT_INLINE=0` on the base revision to capture the matching
+pre-change state without assertions that require the inline errors; set it to
+`1` or omit it on the changed revision. Each suite has its own `*_SHOTS_DIR`
+environment variable, and screenshots should stay outside the checkout. These
+suites are local only and never run in CI.
+
 ## Native build and release scope
 
 Run `node --test scripts/native-build-inputs.test.mjs scripts/ci-scope.test.mjs
