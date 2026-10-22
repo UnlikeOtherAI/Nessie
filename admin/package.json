@@ -283,7 +283,7 @@
     "test:e2e:archive-documents": "node e2e/archive-documents/run.mjs",
     "test:e2e:knowledge-live-directory": "node e2e/knowledge-live-directory/run.mjs",
     "test:e2e:live-directory": "node e2e/live-directory/run.mjs",
-    "test:live-directory": "node scripts/run-tests.mjs unit test/live-directory.test.ts test/person-directory.test.ts test/knowledge-directory.test.ts test/clients-directory.test.ts test/task-identity-directory.test.ts",
+    "test:live-directory": "node scripts/run-tests.mjs unit test/live-directory.test.ts test/person-directory.test.ts test/knowledge-directory.test.ts test/clients-directory.test.ts test/task-identity-directory.test.ts test/spreadsheet-directory.test.ts test/spreadsheet-live.test.ts",
     "test:e2e:clients-directory": "node e2e/clients-directory/run.mjs"
   },
   "dependencies": {

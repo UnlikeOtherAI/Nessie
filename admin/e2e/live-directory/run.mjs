@@ -138,7 +138,11 @@ try {
     const list = await setup(browser, name, state)
     const author = await setup(browser, name, state)
     const menu = observer.page
-    const capture = (page, screen) => page.screenshot({ path: resolve(output, `${revision}-${name}-${screen}.png`) })
+    const capture = async (page, screen) => {
+      await page.bringToFront()
+      await page.waitForTimeout(200)
+      return page.screenshot({ path: resolve(output, `${revision}-${name}-${screen}.png`) })
+    }
     try {
       await menu.goto(`${ADMIN_URL}/channels`, { waitUntil: 'domcontentloaded' })
       await menu.getByRole('button', { name: 'New conversation with Sales agent', exact: true }).waitFor()

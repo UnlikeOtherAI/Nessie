@@ -186,6 +186,10 @@ Other API replicas invalidate the same mapped cache before delivering a hint.
 The producer contract, authentication and rollout order are in
 [UOA directory events](uoa-directory-events.md).
 
+Spreadsheet presence keeps its ephemeral coordinates and drafts, while both the
+strip and cursor labels resolve names from the same current identity directory.
+A stationary peer therefore takes a rename without publishing another cursor frame.
+
 Each admitted team cache has one directory activity subscriber, including
 standalone document windows. A person hint reads only
 `GET /api/users/by-subject/:subject`, with the current caller's original proof
