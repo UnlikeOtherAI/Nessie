@@ -152,6 +152,7 @@ try {
     const addStep = page.getByRole('button', { name: text(agents, 'todos.editor.addStep') })
     const createTodoButton = dialog.getByRole('button', { name: text(agents, 'todos.editor.createTodo') })
     await createTodoButton.click()
+    console.log('TODO DIALOG CONTROLS', await dialog.locator('input,textarea').count(), await dialog.innerText())
     const titleField = dialog.locator('input, textarea').first()
     if (!before) {
       assert.equal(await titleField.getAttribute('aria-invalid'), 'true')
