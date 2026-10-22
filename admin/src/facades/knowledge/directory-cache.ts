@@ -30,6 +30,7 @@ const patchVirtual = <T extends Row>(previous: VirtualPages<T> | undefined, id: 
 
 /** Patch only already-loaded entitled corpora; a hidden private-space row never enters an ordinary tree. */
 export const cacheKnowledgePage = (cache: QueryClient, id: string, result: KnowledgeDirectoryPage | null): void => {
+  cache.setQueryData(knowledgeKeys.pageDirectory(id), Boolean(result))
   const page = result?.page ?? null
   for (const query of cache.getQueryCache().findAll({ queryKey: knowledgeKeys.pagesAll })) {
     if (!Array.isArray(query.state.data)) continue
@@ -87,7 +88,9 @@ export const cacheKnowledgePage = (cache: QueryClient, id: string, result: Knowl
   }
 }
 
-export const cacheKnowledgeSpace = (cache: QueryClient, id: string, result: KnowledgeDirectorySpace | null): void => {
+export const cacheKnowledgeSpace = (
+  cache: QueryClient, id: string, result: KnowledgeDirectorySpace | null, preservePageAccess = false,
+): void => {
   cache.setQueryData(knowledgeKeys.space(id), result?.space ?? null)
   cache.setQueriesData<KnowledgeSpaceResponse | null>({ queryKey: knowledgeKeys.spaces,
     predicate: query => query.queryKey[1] === 'project-documents',
@@ -102,7 +105,7 @@ export const cacheKnowledgeSpace = (cache: QueryClient, id: string, result: Know
   }, previous => previous?.home.spaceId === id ? result ? { ...previous,
     home: { ...previous.home, spaceName: result.space.name, projectName: result.root.projectName },
     access: previous.access.mode === 'space' ? { ...previous.access, spaceName: result.space.name } : previous.access,
-  } : null : previous)
+  } : preservePageAccess ? previous : null : previous)
   cache.setQueryData<KnowledgeRoot>(knowledgeKeys.root, previous => {
     if (!previous) return previous
     const root = result?.root
@@ -121,7 +124,7 @@ export const cacheKnowledgeSpace = (cache: QueryClient, id: string, result: Know
     for (const query of cache.getQueryCache().findAll({ queryKey: knowledgeKeys.pages(id) })) {
       if (!Array.isArray(query.state.data)) continue
       for (const page of query.state.data as KnowledgePageSummary[]) {
-        cache.setQueryData(knowledgeKeys.page(page.id), null)
+        if (!preservePageAccess) cache.setQueryData(knowledgeKeys.page(page.id), null)
       }
     }
     cache.setQueriesData<KnowledgePageSummary[]>({ queryKey: knowledgeKeys.pages(id) }, previous =>

@@ -59,9 +59,8 @@ export const refreshKnowledgeDirectory = (cache: QueryClient, api: ApiClient, ev
           const pages = loadedKnowledgePages(cache, event.kind === 'knowledge-page' ? event.spaceId : event.id,
             event.kind === 'knowledge-page' ? event.id : undefined)
           if (event.kind === 'knowledge-page') cacheKnowledgePage(cache, event.id, null)
-          else cacheKnowledgeSpace(cache, event.id, null)
-          // Descendants may have separate grants. Retire stale metadata, then recheck only loaded rows.
-          for (const id of pages) cacheKnowledgePage(cache, id, null)
+          else cacheKnowledgeSpace(cache, event.id, null, true)
+          // A separate page grant can outlive the space/folder grant. Only an exact page refusal retires its body.
           for (const id of pages) {
             await refreshKnowledgeDirectory(cache, api, {
               kind: 'knowledge-page', id, spaceId: event.kind === 'knowledge-page' ? event.spaceId : event.id,
