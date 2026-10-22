@@ -4,7 +4,7 @@ import {
   type RealtimeReplayEvent,
   type WsEventMessage,
 } from '@nessie/runtime'
-import { ExecutorStatusChangedSchema, type UoaSessionIdentity, type WsScope } from '@nessie/schemas'
+import { DirectoryUpdatedEventSchema, ExecutorStatusChangedSchema, type UoaSessionIdentity, type WsScope } from '@nessie/schemas'
 import {
   createEntitlementGate,
   type RealtimeDeliveryEntitlements,
@@ -366,6 +366,7 @@ export const createWsNotificationDelivery = (input: {
    * honoured everywhere at once rather than after each cache's own TTL.
    */
   onSessionRevoked?: (sessionId: string) => void
+  invalidatePersonDisplays?: (scopes: WsScope[]) => Promise<void>
 }) => {
   const warnDuplicate = createWatermarkDuplicateWarning(input.logger)
   const logger = input.logger ?? defaultFanOutLogger
@@ -528,6 +529,11 @@ export const createWsNotificationDelivery = (input: {
   }
 
   const deliverNotification = async (notification: RealtimeNotificationPayload) => {
+    const directory = notification.kind === 'ws' && notification.message.event === 'directory.updated'
+      ? DirectoryUpdatedEventSchema.safeParse(notification.message.data) : null
+    if (directory?.success && directory.data.kind === 'person' && notification.kind === 'ws') {
+      await input.invalidatePersonDisplays?.(notification.scopes)
+    }
     if (notification.kind === 'sse') {
       const ephemeral = notification.ephemeral === true
       for (const connection of threadSseConnections) {

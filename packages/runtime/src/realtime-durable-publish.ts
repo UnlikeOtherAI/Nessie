@@ -120,6 +120,8 @@ const resolveWsOrganizationId = async (
 ): Promise<string | null> => {
   const channelScope = findScope(scopes, 'channel')
   const userScope = findScope(scopes, 'user')
+  const teamScope = scopes.length === 1 ? findScope(scopes, 'team') : undefined
+  if (teamScope) return teamScope.organizationId
   if (!channelScope && !userScope) return null
 
   const organizationId = findScope(scopes, 'organization')?.organizationId ?? null
@@ -167,22 +169,24 @@ export const publishWsEvent = async (
 
   const channelScope = findScope(input.scopes, 'channel')
   const userScope = findScope(input.scopes, 'user')
+  const teamScope = input.scopes.length === 1 ? findScope(input.scopes, 'team') : undefined
 
   return withOrderedPublish(pool, `realtime:org:${organizationId}`, async (client) => {
     const result = await client.query<RealtimeEventRow>(
       `
         INSERT INTO realtime_events (
-          organization_id, channel_id, recipient_user_id,
+          organization_id, channel_id, recipient_user_id, team_id,
           event_type, payload, created_at, idempotency_key
         )
-        VALUES ($1, $2, $3, $4, $5::jsonb, now(), $6)
+        VALUES ($1, $2, $3, $4, $5, $6::jsonb, now(), $7)
         ON CONFLICT (idempotency_key) DO NOTHING
-        RETURNING id, organization_id, channel_id, recipient_user_id, event_type, payload, created_at
+        RETURNING id, organization_id, channel_id, recipient_user_id, team_id, event_type, payload, created_at
       `,
       [
         organizationId,
         channelScope?.channelId ?? null,
         userScope?.userId ?? null,
+        teamScope?.teamId ?? null,
         input.message.event,
         JSON.stringify(persistedMessage),
         input.idempotencyKey ?? null,
@@ -190,7 +194,7 @@ export const publishWsEvent = async (
     )
     const inserted = result.rows[0]
     const row = inserted ?? (await client.query<RealtimeEventRow>(
-      `SELECT id, organization_id, channel_id, recipient_user_id, event_type, payload, created_at
+      `SELECT id, organization_id, channel_id, recipient_user_id, team_id, event_type, payload, created_at
        FROM realtime_events WHERE idempotency_key = $1`,
       [input.idempotencyKey],
     )).rows[0]
@@ -201,6 +205,7 @@ export const publishWsEvent = async (
         row.organization_id !== organizationId
         || row.channel_id !== (channelScope?.channelId ?? null)
         || row.recipient_user_id !== (userScope?.userId ?? null)
+        || (row.team_id ?? null) !== (teamScope?.teamId ?? null)
         || row.event_type !== input.message.event
         || !isDeepStrictEqual(row.payload, persistedMessage)
       )
