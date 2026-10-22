@@ -101,13 +101,13 @@ export const BusinessAddress = ({ application, business, value, onChange, restri
       {(Object.keys(fields) as (keyof typeof fields)[]).map((key) => <FormField key={key}
         error={attempted && !fields[key].trim() ? commonT('required') : undefined}
         required label={t('addressFields.' + key)}>
-        {key === 'country' ? <Select required value={fields.country}
+        {key === 'country' ? <Select value={fields.country}
           onChange={(event) => {
             setFields({ ...fields, country: event.target.value })
           }}>
           {countryOptions(i18n.resolvedLanguage).map((country) => <option key={country.code} value={country.code}>
             {country.name}</option>)}
-        </Select> : <Input required value={fields[key]} maxLength={fieldLimits[key]}
+        </Select> : <Input value={fields[key]} maxLength={fieldLimits[key]}
           onChange={(event) => {
             setFields({ ...fields, [key]: event.target.value })
           }} />}

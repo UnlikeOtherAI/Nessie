@@ -259,6 +259,10 @@ const walk = async (browser, provider, width) => {
     const noteType = provider === 'hubspot' ? 'textarea' : 'text'
     await dialog.getByLabel('Type', { exact: true }).selectOption(noteType)
     await page.screenshot({ path: join(shots, `${provider}-${width}-field-definition.png`), fullPage: true })
+    if (process.env.CRM_FIELD_VALIDATION_ONLY === '1') {
+      console.log(`PASS ${provider} at ${width}: empty field-definition validation states captured`)
+      return
+    }
     await dialog.getByRole('button', { name: 'Save', exact: true }).click()
     await page.getByRole('list').getByText('Opening notes', { exact: true }).waitFor()
     assert.equal(fixture.fields.businesses.find((field) => field.key === 'opening_notes')?.type, noteType)
