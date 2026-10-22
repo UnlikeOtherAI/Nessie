@@ -4,7 +4,7 @@ import { resolve } from 'node:path'
 import { launchBrowser, openViewportContext } from '../navigation/lib/browser.mjs'
 import { ADMIN_URL } from '../navigation/lib/config.mjs'
 import { startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
-import { channels as baseChannels, createReadCacheFixtures, ids, sidebar } from '../read-cache/fixtures.mjs'
+import { channels as baseChannels, createReadCacheFixtures, ids, sidebar, task as baseTask } from '../read-cache/fixtures.mjs'
 
 const output = process.env.LIVE_DIRECTORY_EVIDENCE_DIR
 if (!output) throw new Error('Set LIVE_DIRECTORY_EVIDENCE_DIR outside the worktree')
@@ -59,6 +59,12 @@ const setup = async (browser, name, state) => {
     }
     if (path === `/api/agents/${newAgentId}`) return json(state.agents.find((row) => row.id === newAgentId))
     if (path === '/api/users') return json(state.users)
+    if (path === '/api/tasks/assignees') return json(state.users.map(row => ({ id: row.id, displayName: row.displayName })))
+    if (path.endsWith('/tasks') && path.includes('/boards/')) return json({ tasks: [{ ...baseTask,
+      title: 'Customer handoff', assigneeUserId: person.id, assigneeName: state.users.find(row => row.id === person.id)?.displayName ?? null,
+      ownerUserId: person.id, ownerName: state.users.find(row => row.id === person.id)?.displayName ?? null,
+    }, { ...baseTask, id: '83000000-0000-4000-8000-000000000892', title: 'Agent follow-up', position: 1,
+      assigneeAgentId: agent.id, assigneeName: state.agents[0].name }], truncated: false, epics: [] })
     if (path.startsWith('/api/users/by-subject/')) {
       const row = state.users.find((user) => user.uoaSub === decodeURIComponent(path.split('/').at(-1)))
       return row ? json(row) : route.fulfill({ status: 404, json: { error: { code: 'NOT_FOUND', message: 'Person not found' } } })
@@ -84,7 +90,7 @@ const setup = async (browser, name, state) => {
       role: 'assistant', userId: null, agentId: agent.id, content: 'I can help with this customer.',
       createdAt: at, reactions: [], rootMessageId: null,
     }, { id: '83000000-0000-4000-8000-000000000997', threadId: baseChannels[0].defaultThreadId,
-      role: 'user', userId: person.id, author: { id: person.id, displayName: state.users[1].displayName },
+      role: 'user', userId: person.id, author: { id: person.id, displayName: state.users.find(row => row.id === person.id)?.displayName ?? null },
       content: 'I have the customer notes.', createdAt: at, reactions: [], rootMessageId: null,
     }], { hasMore: false, nextCursor: null, prevCursor: null })
     if (path === '/api/settings/scoped') return json({ settings: [] })
@@ -252,6 +258,16 @@ try {
       await recipients.fill('Jakub')
       await detail.page.getByText('Jakub Rafaj', { exact: true }).first().waitFor()
       await capture(detail.page, 'person-picker-initial')
+      await list.page.goto(`${ADMIN_URL}/projects/${ids.project}/board`, { waitUntil: 'domcontentloaded' })
+      await list.page.getByText('Customer handoff', { exact: true }).waitFor()
+      await list.page.getByText('Agent follow-up', { exact: true }).waitFor()
+      await list.page.waitForLoadState('networkidle')
+      const boardTaskReads = list.reads.filter(({ path }) => path.endsWith('/tasks') && path.includes('/boards/')).length
+      const assigneeReads = list.reads.filter(({ path }) => path === '/api/tasks/assignees').length
+      await capture(list.page, 'board-assignees-initial')
+      await list.page.getByRole('button', { name: 'Filter board by assignee', exact: true }).click()
+      await list.page.getByRole('dialog').getByText('Jakub Rafaj', { exact: true }).waitFor()
+      await capture(list.page, 'board-filter-initial')
       const peopleReads = observer.reads.filter(({ path }) => path === '/api/users').length
       const authorMessageReads = observer.reads.filter(({ path }) => path.endsWith('/messages')).length
       state.users[1] = { ...state.users[1], displayName: 'Jakub Novák' }
@@ -263,6 +279,17 @@ try {
       if (before) await menu.waitForTimeout(800)
       await capture(menu, 'person-message-renamed')
       await capture(detail.page, 'person-picker-renamed')
+      await list.page.getByRole('dialog').getByText(expectedPerson, { exact: true }).waitFor()
+      await capture(list.page, 'board-filter-renamed')
+      await list.page.keyboard.press('Escape')
+      await list.page.getByRole('dialog').waitFor({ state: 'hidden' })
+      await list.page.getByText(expectedPerson, { exact: true }).first().waitFor()
+      await capture(list.page, 'board-person-renamed')
+      state.agents[0] = { ...state.agents[0], name: 'Field agent' }
+      observer.publish('directory.updated', { kind: 'agent', id: agent.id })
+      await list.page.getByText(before ? 'The Sales Guy' : 'Field agent', { exact: true }).first().waitFor()
+      if (before) await list.page.waitForTimeout(800)
+      await capture(list.page, 'board-agent-renamed')
       assert.equal(observer.reads.filter(({ path }) => path === '/api/users').length, peopleReads)
       assert.equal(observer.reads.filter(({ path }) => path.endsWith('/messages')).length, authorMessageReads)
       state.users.push({ ...person, id: newPersonId, uoaSub: 'uoa-new-live-person', displayName: 'New teammate' })
@@ -280,6 +307,13 @@ try {
       if (!before) await menu.locator('[data-message-id="83000000-0000-4000-8000-000000000997"]')
         .getByText('Unknown user', { exact: true }).waitFor()
       await capture(menu, 'person-message-removed')
+      if (!before) await list.page.getByText('Unknown user', { exact: true }).first().waitFor()
+      await capture(list.page, 'board-person-removed')
+      await list.page.getByRole('button', { name: 'Filter board by assignee', exact: true }).click()
+      if (!before) await list.page.getByRole('dialog').getByText('Jakub Novák', { exact: true }).waitFor({ state: 'hidden' })
+      await capture(list.page, 'board-filter-removed')
+      assert.equal(list.reads.filter(({ path }) => path.endsWith('/tasks') && path.includes('/boards/')).length, boardTaskReads)
+      assert.equal(list.reads.filter(({ path }) => path === '/api/tasks/assignees').length, assigneeReads)
       assert.deepEqual(observer.errors, [])
       assert.deepEqual(detail.errors, [])
       assert.deepEqual(list.errors, [])
