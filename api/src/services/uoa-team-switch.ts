@@ -155,8 +155,8 @@ export const materializeUoaTeam = async (
       false,
     )
   }
-  // Organizations map 1:1 to UOA organisations, so a cross-org switch or an
-  // adopted drift can land in an Organization this user has never signed into
+  // Organizations map 1:1 to UOA organisations. An explicit legacy switch
+  // can enter an Organization this user has never signed into
   // interactively — its first-party account links (which the binding advance
   // requires) do not exist yet. Run the same link sync a login runs, scoped to
   // the resolved org. Retryable on failure: the rotation has not consumed
@@ -180,7 +180,7 @@ export const materializeUoaTeam = async (
   // Nessie's own agents — the Personal Assistant and the global tier — are
   // ensured per person at login, and this can be a person's first entry into
   // an organisation with no login coming: a switch into a team or
-  // organisation they just created, an accepted invitation, an adopted drift.
+  // organisation they just created, or an accepted invitation.
   // The organisation they land in must have its assistant and its Agent
   // Designer at once, not after their next sign-in. Best-effort, reported —
   // see `attemptSystemAgentsBootstrap`.

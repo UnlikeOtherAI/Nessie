@@ -544,87 +544,21 @@ organization/team pair, so simultaneous first logins converge on one
 Organization, project, and team.
 
 **UOA principals are matched by the stable UOA subject, never by email.**
-`User.uoaSub` (unique, nullable) is the principal key: login and team
-materialization resolve `where: { uoaSub }` first
-(`api/src/services/team-principal.ts`). On a subject miss, a **one-time
-adoption** claims an email-matching row only while that row is unbound
-(`uoaSub IS NULL` — a pre-subject account, a bootstrap-seeded owner, or a row
-the backfill migration deliberately left NULL as ambiguous), setting the
-subject inside the same transaction. An email row already bound to a
-*different* subject fails the login closed with `409 UOA_IDENTITY_CONFLICT`
-(`UoaSubjectConflictError`) — the account is never taken over and no duplicate
-is created (email stays unique; a later phase de-duplicates profile data).
-Principal resolution and every membership write are serialized by advisory
-locks keyed on the subject and — second, always in that order — the normalized
-email; the email lock remains because the adoption path and non-UOA logins
-resolve rows through the unique email column, so concurrent device callbacks
-for one principal, or two subjects racing one address, meet on a common lock
-instead of the read-then-create window. The team-switch materialization
-guard compares the session's verified subject against `User.uoaSub` (a NULL
-subject fails closed to reauthentication). Existing rows were backfilled from
-`linked` `nessie` product-account links
-(`20260815090000_user_uoa_subject_keying`); a subject mapping to two users was
-left NULL on both rather than guessed.
-**Org and team roles are a projection of the verified UOA claims, re-applied on
-every session.** UOA's access token carries `org.org_role` and
-`org.team_roles[externalTeamId]`; both map through one function
-(`api/src/services/uoa-roles.ts` `mapUoaMemberRole`: `owner → owner`,
-`admin`/legacy `lead` → `admin`, `member → member`, **anything else → no role
-at all**) onto the local `organization_members`, `project_members`, and
-`team_members` rows. Three paths
-carry those claims and all three re-project them, so a UOA promotion or
-demotion propagates instead of freezing at first join:
+`User.uoaSub` is the principal key. Login and target materialization retain or
+create only that stable product reference. An email does not adopt a local
+account or repair an ambiguous historical binding; those require the reviewed
+migration. Local-provider email keying remains confined to unbound accounts.
 
-| Path | Claims come from | Effect |
-|---|---|---|
-| Login (`POST /api/auth/session`, `uoa` branch) | the exchanged access token | `resolveUoaTeamContext` → `ensureTeamPrincipal` → `projectUoaRoles` |
-| Team switch (`POST /api/auth/uoa/team`) | the **target** token UOA returned | `materializeUoaTeamSwitch` runs the same login path against the target claims, then the system-agent bootstrap for the person in the target org |
-| Refresh / rotation (`POST /api/auth/refresh`) | the refreshed access token, threaded through the rotation as `team` | `advanceUoaLocalSessionBinding` re-projects inside the family transaction, so the reissued token carries the new role |
-
-Rules that make this safe to run on every session:
-
-- **Only a present claim projects.** An absent `org_role` or a team with
-  no `team_roles` entry leaves the local row exactly as it was. That is what
-  keeps generic (non-UOA) OIDC providers, `local` mode, and the legacy
-  no-team login byte-identical, and it is the sole surviving case of the
-  **first-materializer team-`owner`** rule: whoever first materializes a
-  team owns its team *only* when UOA sent no role for that team — a
-  verified claim always wins, including `member`.
-- **A role Nessie does not model is refused, never coerced.** `org_roles` is
-  per-domain configurable in UOA, so a domain can mint `auditor` — or `viewer`,
-  the obvious first custom role — into these claims at any time. Mapping an
-  unrecognised string to `member` handed it *write* capability, and Nessie has
-  no local role that grants nothing (route gates read `owner` or bare
-  membership, so `viewer` writes exactly as `member` does). `resolveUoaRoleClaims`
-  therefore throws `UoaUnrecognizedRoleError` **before the materializer's first
-  query**, and each auth boundary answers it as a refusal: login →
-  `403 UOA_ROLE_UNRECOGNIZED`; refresh → definitive, family revoked,
-  `401 REFRESH_REAUTH_REQUIRED`; team switch →
-  `UoaTeamSwitchError('TEAM_NOT_AVAILABLE')` with the intent cleared.
-  A person whose standing Nessie cannot express gets no session rather than the
-  wrong one. This is wave 0 of `UnlikeOtherAuthenticator`
-  `Docs/plans/2026-08-16-configurable-roles-and-capabilities.md`; wave 3
-  replaces the refusal with a resolved capability set, at which point `viewer`
-  becomes a real read-only grant. Behaviour-neutral until a domain configures
-  its first custom role — which is exactly why it lands first.
-- **A per-UOA-org Organization takes the `org_role` claim as a COMPLETE
-  statement — there is no last-owner floor** (revised 2026-08-15). With
-  Organizations mapped 1:1 to UOA organisations, UOA owns that org's membership
-  outright, so a UOA demotion of the org's only local owner applies. The floor
-  survives solely for a null-`externalOrgId` organization (the legacy shared
-  org before the data partition), where a per-UOA-org claim was never a
-  complete statement about who administers the instance; that residual check
-  still runs under the same `FOR UPDATE` owner-row lock the local mutators take
-  (`api/src/services/organization-owner-lock.ts`). The local-mode mutation
-  routes keep their own independent last-owner guard either way. Team roles are
-  never floored.
-- Memberships are still **created** create-only (an upsert never resurrects a
-  deactivated org membership); role changes come from the projection alone.
-
-Non-UOA OIDC providers keep email keying unchanged, and they plus
-single-team users carry no `active` claim and
-land in their existing/default team, unchanged. See
-[docs/plans/2026-07-10-slack-workspace-login-nessie.md](plans/2026-07-10-slack-workspace-login-nessie.md).
+**UOA owns organisation/team membership and roles.** Bound login, refresh and
+team materialization require recognized current organisation/team role claims
+and never create or re-project durable local membership copies. A new stable
+reference grants no ownership. Current per-reader UOA authority controls access;
+first-party account-link epoch and last-seen fields are product metadata, not an
+identity or membership fallback. Missing or unrecognized claims fail closed
+before the materializer writes. Bound membership changes go through UOA; local
+mode retains its own membership and last-owner rules. See the
+[authority cutover](../standards/uoa-authority-cutover.md) for reader rollout,
+reviewed cleanup and preserved product grants.
 
 **UOA profiles are read from UOA.** A UOA-bound `User` retains only its stable
 subject and product-specific data. The profile-authority migration clears local
