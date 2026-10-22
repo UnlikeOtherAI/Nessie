@@ -8,7 +8,7 @@ Core/Clients viewports: desktop 1280×800 and phone 390×844 (capture scale 2). 
 
 ## Source revisions
 
-- core: Before `0fdb8e6a07f5f0313870c6b63485d9f0373bcec4`; After `a0b87834198908f7cd4d516c9c23613f65bd30f2`; 66 pairs.
+- core: Before `0fdb8e6a07f5f0313870c6b63485d9f0373bcec4`; After `a0b19cb53756b72496ed84b0083a7d6d0921b39a`; 66 pairs.
 
 - clients: Before `0fdb8e6a07f5f0313870c6b63485d9f0373bcec4`; After `715b8610ea8ae948dba4eab028d9262a11bca172`; 48 pairs.
 
@@ -17,7 +17,7 @@ Core/Clients viewports: desktop 1280×800 and phone 390×844 (capture scale 2). 
 - documents: Before `0fdb8e6a07f5f0313870c6b63485d9f0373bcec4`; After `bc312b5f7b`; 32 pairs.
 
 
-The manifest records the original hashes, paired-image hashes, screen names and dimensions. Failure diagnostics are excluded. Subsequent source changes affect server replay admission or test setup, not the captured UI.
+The manifest records the original hashes, paired-image hashes, screen names and dimensions. Failure diagnostics are excluded. The final core browser rerun includes pending person-projection fencing; all 66 captures were pixel-identical to the original After frames. The manifest records both source revisions.
 
 ## Journey order
 

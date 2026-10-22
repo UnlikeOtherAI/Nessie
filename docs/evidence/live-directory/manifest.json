@@ -2,7 +2,7 @@
   "core": {
     "sourceManifest": {
       "beforeRevision": "0fdb8e6a07f5f0313870c6b63485d9f0373bcec4",
-      "afterProductRevision": "a0b87834198908f7cd4d516c9c23613f65bd30f2",
+      "afterProductRevision": "a0b19cb53756b72496ed84b0083a7d6d0921b39a",
       "harnessRevision": "a0b87834198908f7cd4d516c9c23613f65bd30f2",
       "viewports": {
         "desktop": {
@@ -544,7 +544,13 @@
           "file": "before-phone-projects-renamed.png",
           "sha256": "f0a590b51420187721056d9f0ec74c3f3f440cdb53f3a4721ac65c67f146f333"
         }
-      ]
+      ],
+      "initialAfterProductRevision": "a0b87834198908f7cd4d516c9c23613f65bd30f2",
+      "finalRerun": {
+        "productRevision": "a0b19cb53756b72496ed84b0083a7d6d0921b39a",
+        "screenshots": 66,
+        "pixelIdenticalToInitialAfter": true
+      }
     },
     "pairs": [
       {
