@@ -32,7 +32,9 @@ export const verifyFirstMessages = async ({ page, origin, artifacts, control }) 
     assert.equal(await textAction.isEnabled(), true)
     await textAction.click()
     let dialog = page.getByRole('dialog', { name: 'Text a customer', exact: true })
-    await dialog.getByRole('button', { name: 'Send', exact: true }).click()
+    const textSend = dialog.getByRole('button', { name: 'Send', exact: true })
+    if (expectInlineValidation) await textSend.click()
+    else assert.equal(await textSend.isDisabled(), true, `${width}px: empty text send should remain disabled`)
     if (expectInlineValidation) {
       assert.equal(await dialog.getByLabel(/^Mobile number/).getAttribute('aria-invalid'), 'true',
         `${width}px: empty mobile number did not show an inline error`)
@@ -66,7 +68,9 @@ export const verifyFirstMessages = async ({ page, origin, artifacts, control }) 
     await page.goto(origin + '/comms/inbox?view=all&endpoint=' + account.id)
     await page.getByRole('button', { name: 'New email', exact: true }).click()
     dialog = page.getByRole('dialog', { name: 'Email a customer', exact: true })
-    await dialog.getByRole('button', { name: 'Send', exact: true }).click()
+    const emailSend = dialog.getByRole('button', { name: 'Send', exact: true })
+    if (expectInlineValidation) await emailSend.click()
+    else assert.equal(await emailSend.isDisabled(), true, `${width}px: empty email send should remain disabled`)
     if (expectInlineValidation) {
       assert.equal(await dialog.getByLabel(/^Email address/).getAttribute('aria-invalid'), 'true',
         `${width}px: empty email address did not show an inline error`)
