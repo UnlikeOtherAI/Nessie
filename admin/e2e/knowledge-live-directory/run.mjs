@@ -19,7 +19,9 @@ try {
   assert.ok((await (await fetch(ADMIN_URL)).text()).includes('@vite/client'))
   for (const width of [1280,390]) {
     const context = await browser.newContext({ viewport: { width, height: 900 }, hasTouch: width < 1024 })
-    const { documentFixture: state } = await installDocumentFixtures(context, { liveUpdates: true, projectDocuments: true })
+    const { documentFixture: state } = await installDocumentFixtures(context, {
+      liveUpdates: true, projectDocuments: true,
+    })
     const sockets = new Set()
     await context.routeWebSocket('**/api/activity*', socket => {
       sockets.add(socket)
