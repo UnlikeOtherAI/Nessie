@@ -153,6 +153,7 @@ try {
       'This fixture must exercise the parent ShadowRoot from a distinct iframe DOM realm')
     assert.equal(await frame.getByRole('button', { name: 'Change team', exact: true }).count(), 0)
     await frame.getByRole('textbox', { name: 'Message', exact: true }).waitFor()
+    assert.ok(redeemed > 0, 'The host handoff must admit the frame without a second sign-in')
     frame = await verifyRailReload({ page, width, directory, frameForPage })
     let frameId = await frame.evaluate(() => window.__frameFixtureId)
     const send = async (message, answers) => {

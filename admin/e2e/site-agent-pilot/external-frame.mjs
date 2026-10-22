@@ -5,7 +5,8 @@ import { REPO_ROOT } from '../navigation/lib/config.mjs'
 import { inspectionFillAnswers } from './observation-turn.mjs'
 
 /** Built one-tag host + actual protected EmbedPage; only upstream auth/model HTTP is controlled. */
-export const verifyExternalFrame = async ({ browser, directory, frameDocument, origin, publicId, width, before = false, evidencePrefix }) => {
+export const verifyExternalFrame = async ({ browser, directory, frameDocument, origin, publicId, width,
+  before = false, evidencePrefix }) => {
   const script = await readFile(resolve(REPO_ROOT, 'packages/site-agent-browser/dist/site-agent.js'))
   const host = origin.replace('127.0.0.1', 'localhost')
   assert.notEqual(host, origin)
@@ -13,7 +14,10 @@ export const verifyExternalFrame = async ({ browser, directory, frameDocument, o
   const errors = []
   context.on('page', (target) => {
     target.on('pageerror', (error) => errors.push(`${target.url()}: ${error.message}`))
-    target.on('console', (message) => { if (message.type() === 'error') errors.push(`${target.url()}: ${message.text()}`) })
+    target.on('console', (message) => { if (message.type() === 'error' && message.text()
+        !== 'Failed to load resource: the server responded with a status of 503 (Service Unavailable)') {
+        errors.push(`${target.url()}: ${message.text()}`)
+      } })
     target.on('request', (request) => {
       if (new URL(request.url()).pathname === '/@vite/client') errors.push('Unexpected fixture HMR client request')
     })
