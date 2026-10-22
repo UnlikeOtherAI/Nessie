@@ -490,7 +490,7 @@ malformed URL attempt is rejected by the fixture API after the browser check is
 disabled. For paired captures, apply the fixture and runner changes to the
 `30f9d27e89` checkout without product-source changes, run the selected surface
 with `--before`, then run it on the final branch without that flag. The
-The unfiltered fixture also tests unrelated news, security and backlog flows.
+unfiltered fixture also tests unrelated news, security and backlog flows.
 Billing-cycle/invoice and routed tool-feedback journeys cover the other moved
 facades. The composer-send-recovery
 journey verifies uploaded attachment persistence/retry; the connected-mail
