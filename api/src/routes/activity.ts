@@ -24,7 +24,7 @@ export const registerActivityRoutes = (app: FastifyInstance, deps: RouteDeps): v
     const userId = actorContext.actor.actorId
     const tenantOrganizationId = actorContext.tenant.organizationId
     const teamId = selectedTeamIdOf(actorContext.tenant)
-    const wsConnectionReady = realtimeHub.registerWsConnection({
+    const wsConnection = realtimeHub.registerWsConnection({
       organizationId: tenantOrganizationId,
       teamId,
       uoaIdentity: actorContext.actionContext.uoaIdentity,
@@ -38,7 +38,6 @@ export const registerActivityRoutes = (app: FastifyInstance, deps: RouteDeps): v
         socket.close(code, reason)
       },
     })
-    void wsConnectionReady.catch(() => socket.close(1012, 'Directory initialization interrupted'))
     let currentScopes: WsScope[] = []
     let idleTimer: NodeJS.Timeout
 
@@ -57,14 +56,6 @@ export const registerActivityRoutes = (app: FastifyInstance, deps: RouteDeps): v
 
     socket.on('message', async (rawMessage: Buffer) => {
       resetIdleTimer()
-      let wsConnection
-      try {
-        wsConnection = await wsConnectionReady
-      } catch {
-        socket.close(1012, 'Directory initialization interrupted')
-        return
-      }
-
       let payload: unknown
       try {
         payload = JSON.parse(rawMessage.toString())
@@ -121,7 +112,7 @@ export const registerActivityRoutes = (app: FastifyInstance, deps: RouteDeps): v
 
     socket.on('close', () => {
       clearTimeout(idleTimer)
-      void wsConnectionReady.then(connection => realtimeHub.removeWsConnection(connection)).catch(() => undefined)
+      realtimeHub.removeWsConnection(wsConnection)
     })
   })
 }
