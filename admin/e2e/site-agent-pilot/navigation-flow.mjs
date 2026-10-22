@@ -17,6 +17,7 @@ export const verifySiteAgentNavigation = async ({ page, origin, queue, requests,
   await page.getByRole('tab', { name: 'Chat', exact: true }).click()
   const frame = await frameForPage(page)
   await frame.getByRole('textbox', { name: 'Message', exact: true }).waitFor()
+  const originalFrameId = await frame.evaluate(() => window.__frameFixtureId)
   const goal = 'Otevři Journey product, změň název na Journey reviewed, ulož a vrať mě na seznam.'
   const first = requests.length
   const inspect = { reply: '', action: { name: 'page_inspect', arguments: {} } }
@@ -60,6 +61,7 @@ export const verifySiteAgentNavigation = async ({ page, origin, queue, requests,
       rounds: requests.slice(first).map((request) => ({ route: request.page.routeTemplate,
         result: request.result?.name, status: request.result?.status, error: request.result?.error })),
       queued: queue.length,
+      originalFrameId,
       frameId: await frame.evaluate(() => window.__frameFixtureId).catch(() => 'missing'),
       alert: await frame.getByRole('alert').allTextContents().catch(() => []),
       messageVisible: await frame.getByRole('textbox', { name: 'Message' }).isVisible().catch(() => false),
@@ -67,6 +69,7 @@ export const verifySiteAgentNavigation = async ({ page, origin, queue, requests,
       panel: await page.locator('[data-nessie-assistant-panel]').first()
         .evaluate((element) => ({ hidden: element.hidden,
           display: getComputedStyle(element).display })).catch(() => null),
+      writes: await page.evaluate(() => window.__siteAgentJourneyFixture.writes).catch(() => []),
     }), { cause: error }) })
   await frame.getByRole('textbox', { name: 'Message', exact: true }).waitFor({ state: 'visible' })
   assert.equal(await page.getByRole('tab', { name: 'Chat', exact: true }).getAttribute('aria-selected'), 'true')
