@@ -102,6 +102,7 @@ export const TodoItemEditor = ({
     initialSteps ?? template?.steps.map(({ key, title, instructions }) => ({ key, title, instructions })),
   ))
   const [formErrors, setFormErrors] = useState(EMPTY_FORM_ERRORS)
+  const [attempted, setAttempted] = useState(false)
   const nextId = useRef(steps.length)
   const editing = Boolean(template && onUpdateTemplate)
   const saving = editing ? false : creating
@@ -171,6 +172,7 @@ export const TodoItemEditor = ({
   }
 
   const save = async () => {
+    setAttempted(true)
     setFormErrors(EMPTY_FORM_ERRORS)
     const stepsInput = steps.map(({ step }) => step)
     try {
@@ -203,6 +205,7 @@ export const TodoItemEditor = ({
     >
       <form
         className="grid gap-4"
+        noValidate
         onSubmit={(event) => {
           event.preventDefault()
           if (!editing) void save()
@@ -236,7 +239,8 @@ export const TodoItemEditor = ({
           </FormField>
         ) : null}
         <FormField
-          error={formErrors.fieldErrors.name ?? formErrors.fieldErrors.title}
+          error={formErrors.fieldErrors.name ?? formErrors.fieldErrors.title
+            ?? (attempted && !name.trim() ? common('required') : undefined)}
           help={counter(name.length, AGENT_TODO_TEMPLATE_NAME_MAX)}
           label={t(saveAsTemplate ? 'todos.editor.name' : 'todos.editor.todoTitle')}
           required
@@ -249,7 +253,6 @@ export const TodoItemEditor = ({
               write({ name: event.target.value }, true)
             }}
             disabled={saving}
-            required
             value={name}
           />
         </FormField>
@@ -326,16 +329,18 @@ export const TodoItemEditor = ({
                 </div>
               </div>
               <div className="grid gap-3 p-4">
-                <FormField help={counter(step.title.length, AGENT_TODO_STEP_TITLE_MAX)} label={t('todos.editor.title')} required>
+                <FormField error={attempted && !step.title.trim() ? common('required') : undefined}
+                  help={counter(step.title.length, AGENT_TODO_STEP_TITLE_MAX)} label={t('todos.editor.title')} required>
                   <Input disabled={saving} maxLength={AGENT_TODO_STEP_TITLE_MAX}
                     onBlur={editing ? autosave.flush : undefined}
-                    onChange={(event) => updateStep(index, 'title', event.target.value)} required value={step.title} />
+                    onChange={(event) => updateStep(index, 'title', event.target.value)} value={step.title} />
                 </FormField>
-                <FormField help={counter(step.instructions.length, AGENT_TODO_STEP_INSTRUCTIONS_MAX)} label={t('todos.editor.instructions')} required>
+                <FormField error={attempted && !step.instructions.trim() ? common('required') : undefined}
+                  help={counter(step.instructions.length, AGENT_TODO_STEP_INSTRUCTIONS_MAX)} label={t('todos.editor.instructions')} required>
                   <Textarea className="resize-y max-w-full" disabled={saving} maxLength={AGENT_TODO_STEP_INSTRUCTIONS_MAX}
                     onBlur={editing ? autosave.flush : undefined}
                     onChange={(event) => updateStep(index, 'instructions', event.target.value)}
-                    required rows={3} size="compact" value={step.instructions} />
+                    rows={3} size="compact" value={step.instructions} />
                 </FormField>
               </div>
             </div>

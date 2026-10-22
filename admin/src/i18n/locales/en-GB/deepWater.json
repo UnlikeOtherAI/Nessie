@@ -335,8 +335,10 @@
   "newBrief": {
     "topicHelp": "Ask the question you want answered. DeepWater’s research planner will reply with questions and a plan.",
     "topicLabel": "What do you want to research?",
+    "topicInvalid": "Enter a research question between 3 and 20,000 characters.",
     "backgroundHelp": "Optional: who it’s for, what you already know, or what to leave out.",
     "backgroundLabel": "Background",
+    "contextTooLong": "Use 50,000 characters or fewer.",
     "plan": "Plan with DeepWater"
   },
   "outcome": {

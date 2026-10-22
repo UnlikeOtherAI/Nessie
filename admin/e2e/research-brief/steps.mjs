@@ -137,6 +137,13 @@ export const walkNewBrief = async (page, snap) => {
   const form = page.getByTestId('research-brief-new')
   const topic = form.getByRole('textbox').first()
   assert.equal(await topic.inputValue(), 'Could we look into heat pumps for the Leeds office before winter?')
+  await topic.fill('x')
+  await form.getByRole('button', { name: 'Plan with DeepWater' }).click()
+  await form.getByText('Enter a research question between 3 and 20,000 characters.', { exact: true }).waitFor()
+  assert.equal(await page.getByTestId('research-brief-replying').count(), 0,
+    'an invalid question is shown beside its field without starting a brief')
+  await snap(page, '07a-new-brief-invalid-topic.png')
+  await topic.fill('Could we look into heat pumps for the Leeds office before winter?')
   await form.getByRole('textbox').nth(1).fill('We rent the building; the landlord pays for changes.')
   await snap(page, '07-new-brief.png')
   await form.getByRole('button', { name: 'Plan with DeepWater' }).click()

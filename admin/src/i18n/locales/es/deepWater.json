@@ -335,8 +335,10 @@
   "newBrief": {
     "topicHelp": "Escribe la pregunta que quieres resolver. El planificador de DeepWater responderá con preguntas y un plan.",
     "topicLabel": "¿Qué quieres investigar?",
+    "topicInvalid": "Escribe una pregunta de investigación de entre 3 y 20.000 caracteres.",
     "backgroundHelp": "Opcional: para quién es, qué sabes ya o qué se debe omitir.",
     "backgroundLabel": "Contexto",
+    "contextTooLong": "Usa 50.000 caracteres como máximo.",
     "plan": "Planificar con DeepWater"
   },
   "outcome": {
