@@ -62,7 +62,7 @@ starts a fresh widget. Trusted site callbacks enforce their own policy.
 
 ## Verification evidence
 
-Before screenshots use production components at `30f9d27e89b949fe764d704d8d862c7fa7925120`.
+Before screenshots use production components at `075290befafcb97f63d6f3d6c0d0b97e310dfdc6`.
 After screenshots use the same source fixture, viewports and theme, with
 controlled upstream authentication, billing and model HTTP responses. Desktop
 is 1280 × 900; phone is 390 × 900. The PR embeds each affected state in journey
@@ -81,8 +81,8 @@ images), stored beside this review in `2026-10-22-help-chat/screenshots/`.
 The working state waits for the upstream request after the page screenshot has
 restored the chat frame; reconnect waits for the old error to leave the screen.
 
-On Maxis, 263 focused tests passed without skips: API site-agents 74, refresh 64,
-debug login 22; admin unit 63 and rendering 17; browser SDK 23. API/admin/SDK
+On Maxis, 270 focused tests passed without skips: API site-agents 74, refresh 64,
+debug login 22; admin unit 70 and rendering 17; browser SDK 23. API/admin/SDK
 typechecks and lint passed, as did all seven translation locales and the
 navigation, layer, test-glob, raw-string and Markdown checks. Recovery and
 exact-base Before journeys passed on both viewports.
