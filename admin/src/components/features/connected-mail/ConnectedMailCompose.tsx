@@ -458,7 +458,8 @@ export const ConnectedMailCompose = ({
   />
 
   return (
-    <form className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto px-[var(--page-gutter)] py-4" onSubmit={(event) => { event.preventDefault(); void submit() }}>
+    <form className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto px-[var(--page-gutter)] py-4" noValidate
+      onSubmit={(event) => { event.preventDefault(); void submit() }}>
       <label className="grid gap-1 text-sm text-[color:var(--tx2)]">{t('compose.from')}
         <input aria-label={t('compose.from')} className="admin-input" disabled value={account.address} />
       </label>

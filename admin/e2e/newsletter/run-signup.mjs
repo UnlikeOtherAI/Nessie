@@ -128,6 +128,14 @@ try {
       await see(tab, 'Let people sign up themselves')
       await tab.locator('main').getByRole('button', { name: 'New signup form' }).click()
       const dialog = tab.getByRole('dialog')
+      const createForm = dialog.getByRole('button', { name: 'Create form', exact: true })
+      assert.equal(await createForm.isDisabled(), !expectInlineValidation)
+      await createForm.click()
+      if (expectInlineValidation) {
+        assert.equal(await dialog.getByRole('textbox', { name: /^Name/ }).getAttribute('aria-invalid'), 'true')
+        await dialog.getByRole('alert').getByText('Required', { exact: true }).waitFor()
+      }
+      await shoot(tab, `flow-empty-name-${width}.png`)
       await dialog.getByRole('textbox', { name: /^Name/ }).fill('Spring fair')
       await dialog.getByRole('combobox', { name: /^People join/ }).getByRole('option', { name: 'Its own new list: Spring fair' })
         .waitFor({ state: 'attached', timeout: 60_000 })
@@ -187,9 +195,18 @@ try {
       await open(tab, '/comms/newsletter?tab=settings')
       await see(tab, 'Spam protection')
       await tab.getByRole('combobox', { name: 'Challenge provider' }).selectOption({ label: 'Cloudflare Turnstile' })
+      const saveProtection = tab.locator('main').getByRole('button', { name: 'Save protection', exact: true })
+      assert.equal(await saveProtection.isDisabled(), !expectInlineValidation)
+      await saveProtection.click()
+      if (expectInlineValidation) {
+        assert.equal(await tab.getByRole('textbox', { name: /^Site key/ }).getAttribute('aria-invalid'), 'true')
+        assert.equal(await tab.getByLabel(/^Secret/).getAttribute('aria-invalid'), 'true')
+        await tab.getByRole('alert').getByText('Required', { exact: true }).first().waitFor()
+      }
+      await shoot(tab, `flow-protection-empty-submit-${width}.png`, { fullPage: true })
       await tab.getByRole('textbox', { name: /^Site key/ }).fill('1x00000000000000000000AA')
       await tab.getByLabel(/^Secret/).fill('1x0000000000000000000000000000000AA')
-      await tab.locator('main').getByRole('button', { name: 'Save protection' }).click()
+      await saveProtection.click()
       await see(tab, 'Saved.')
       await shoot(tab, `flow-protection-settings-${width}.png`, { fullPage: true })
       // A page load starts the fixture afresh, so the form is opened with the provider already saved.

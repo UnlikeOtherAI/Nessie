@@ -331,6 +331,7 @@
     "reserved": "Crédits réservés : {{credits}}",
     "additionalCredits": "Crédits supplémentaires pour les SMS entrants",
     "reserveHelp": "Réservez des crédits existants de l’équipe pour les SMS entrants sur ce numéro.",
+    "amountGreaterThanZero": "Saisissez un nombre supérieur à zéro.",
     "reserve": "Réserver des crédits",
     "saved": "Les crédits ont été réservés.",
     "agentActive": "L’agent responsable est autorisé à utiliser les crédits prépayés pour les SMS sortants.",

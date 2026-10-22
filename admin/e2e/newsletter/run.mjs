@@ -98,6 +98,7 @@ const SCREENS = [
 const only = process.env.NEWSLETTER_ONLY?.split(',').map((name) => name.trim()).filter(Boolean) ?? []
 const screens = only.length > 0 ? SCREENS.filter((screen) => only.includes(screen.name)) : SCREENS
 const flow = process.env.NEWSLETTER_FLOW !== '0'
+const expectInlineValidation = process.env.FORM_VALIDATION_EXPECT_INLINE !== '0'
 // NEWSLETTER_IN_CONTEXT=0 skips the record page and the list's door, which compile the whole admin.
 const inContext = process.env.NEWSLETTER_IN_CONTEXT !== '0'
 // NEWSLETTER_WIDTHS=390 reruns one width while its pictures are being fixed.
@@ -162,6 +163,42 @@ try {
         }
       }
       await shoot(tab, `${screen.name}-${width}.png`, { fullPage: !screen.open && !screen.name.startsWith('builder') })
+      if (screen.name === 'dialog-new-campaign') {
+        const dialog = tab.getByRole('dialog', { name: 'New campaign', exact: true })
+        const create = dialog.getByRole('button', { name: 'Create campaign', exact: true })
+        assert.equal(await create.isDisabled(), !expectInlineValidation)
+        await create.click()
+        if (expectInlineValidation) {
+          assert.equal(await dialog.getByRole('textbox', { name: 'Name', exact: true }).getAttribute('aria-invalid'), 'true')
+          await dialog.getByRole('alert').getByText('Required', { exact: true }).waitFor()
+        }
+        await shoot(tab, `dialog-new-campaign-empty-submit-${width}.png`)
+      }
+      if (screen.name === 'dialog-duplicate') {
+        const dialog = tab.getByRole('dialog', { name: 'Duplicate', exact: true })
+        await dialog.getByRole('textbox', { name: 'Name', exact: true }).fill('')
+        const duplicate = dialog.getByRole('button', { name: 'Create draft', exact: true })
+        assert.equal(await duplicate.isDisabled(), !expectInlineValidation)
+        await duplicate.click()
+        if (expectInlineValidation) {
+          assert.equal(await dialog.getByRole('textbox', { name: 'Name', exact: true }).getAttribute('aria-invalid'), 'true')
+          await dialog.getByRole('alert').getByText('Required', { exact: true }).waitFor()
+        }
+        await shoot(tab, `dialog-duplicate-empty-submit-${width}.png`)
+      }
+      if (screen.name === 'builder-empty') {
+        await press(tab, 'Save as template…')
+        const dialog = tab.getByRole('dialog', { name: 'Save as template', exact: true })
+        await dialog.waitFor()
+        const save = dialog.getByRole('button', { name: 'Save template', exact: true })
+        assert.equal(await save.isDisabled(), !expectInlineValidation)
+        await save.click()
+        if (expectInlineValidation) {
+          assert.equal(await dialog.getByRole('textbox', { name: 'Template name', exact: true }).getAttribute('aria-invalid'), 'true')
+          await dialog.getByRole('alert').getByText('Required', { exact: true }).waitFor()
+        }
+        await shoot(tab, `dialog-save-template-empty-submit-${width}.png`)
+      }
       if (screen.name === 'subscriber-agent-unavailable') {
         const unavailableAgent = tab.getByRole('combobox', { name: 'Message from' })
         assert.equal(await unavailableAgent.inputValue(), '60000000-0000-4000-8000-000000000099')

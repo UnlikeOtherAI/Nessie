@@ -43,6 +43,21 @@ pre-change state without assertions that require the inline errors; set it to
 environment variable, and screenshots should stay outside the checkout. These
 suites are local only and never run in CI.
 
+Residual Comms submit validation is covered by the same paired desktop/phone
+journeys: `test:e2e:connected-mail` checks an empty recipient before sending,
+`test:e2e:crm-profiles` checks a malformed URL in a typed CRM field,
+`test:e2e:clients-sms` checks an empty and zero prepaid amount,
+`test:e2e:newsletter` checks empty campaign, duplicate and template names,
+`test:e2e:newsletter-signup` checks empty signup-form and challenge settings,
+`test:e2e:contact-forms` checks an empty contact-form name, and
+`test:e2e:index-consistency` checks the empty feedback title and details.
+Each journey uses `FORM_VALIDATION_EXPECT_INLINE=0` on the base revision and
+the default inline assertions on the changed revision; its suite-specific
+`*_SHOTS_DIR` variable keeps paired screenshots outside the checkout. The
+signature details form has no required fields or native constraints, and the
+import mapping form uses custom mapping status with plain controls, so neither
+has an empty-submit screenshot state to add. These are local-only journeys.
+
 ## Native build and release scope
 
 Run `node --test scripts/native-build-inputs.test.mjs scripts/ci-scope.test.mjs
