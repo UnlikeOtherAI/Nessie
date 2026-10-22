@@ -77,7 +77,6 @@ export const CommsPage = () => {
       <ScreenHeader
         backLabel={t('navigation.inbox')}
         onBack={layout === 'split' && readerOnly ? () => navigation?.performRouteBack() : undefined}
-        singleLayoutOnly={!readerOnly}
         title={id ? t('reader.title') : t('navigation.inbox')}
       />
       <div className="relative flex min-h-0 flex-1">

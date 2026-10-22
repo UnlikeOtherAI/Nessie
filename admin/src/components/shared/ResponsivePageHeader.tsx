@@ -138,7 +138,8 @@ export const ResponsivePageHeader = ({
   const shell = useShellState()
   const actions: HeaderRenderItem[] = [...items, ...customActions]
     .map((item) => ({ ...item, ...presentation[item.id] }))
-    .sort((a, b) => (a.order ?? Number.MAX_SAFE_INTEGER) - (b.order ?? Number.MAX_SAFE_INTEGER))
+    .sort((a, b) => Number(Boolean(a.trailing)) - Number(Boolean(b.trailing))
+      || (a.order ?? Number.MAX_SAFE_INTEGER) - (b.order ?? Number.MAX_SAFE_INTEGER))
   const {
     actionMeasureRefs,
     anchorRefFor,
@@ -269,7 +270,7 @@ export const ResponsivePageHeader = ({
       >
         <div aria-label={actionBarLabel} className="frosted-menu-panel knowledge-floating-action-bar-inner" data-testid="knowledge-detail-action-bar" role="toolbar">
         {visibleActions.map((action) => (
-          <div className="relative" key={action.id}>
+          <div className="relative" key={action.id} style={action.trailing ? { order: 1 } : undefined}>
             {renderAction(action)}
             {action.kind === 'menu' ? (
               <PageHeaderActionMenu
@@ -393,7 +394,7 @@ export const ResponsivePageHeader = ({
         {actions.length > 0 ? (
           <div className="flex flex-shrink-0 items-center gap-2">
             {visibleActions.map((action) => (
-              <div className="relative" key={action.id}>
+              <div className="relative" key={action.id} style={action.trailing ? { order: 1 } : undefined}>
                 {renderAction(action)}
                 {action.kind === 'menu' ? (
                   <PageHeaderActionMenu

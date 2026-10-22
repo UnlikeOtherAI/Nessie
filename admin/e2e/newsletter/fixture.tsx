@@ -1,3 +1,4 @@
+import { AssistantFixtureProvider } from '../help-header/AssistantFixtureProvider'
 import { ChannelList } from '../../src/pages/comms/ChannelList'
 import { ApiClientProvider, createApiClient } from '@nessie/client-core'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
@@ -205,7 +206,7 @@ void initializeLocalization().then(() => {
       <AuthSessionContext.Provider value={session}>
         <ApiClientProvider client={client}>
           <MemoryRouter initialEntries={[params.get('path') ?? '/comms/newsletter']}>
-            <LocalBackProvider><Fixture /></LocalBackProvider>
+            <LocalBackProvider><AssistantFixtureProvider><Fixture /></AssistantFixtureProvider></LocalBackProvider>
           </MemoryRouter>
         </ApiClientProvider>
       </AuthSessionContext.Provider>

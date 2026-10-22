@@ -1,4 +1,4 @@
-import { createContext, useContext } from 'react'
+import { createContext, useContext, useSyncExternalStore } from 'react'
 import type { SiteAgentRailStore } from './site-agent-rail-store'
 
 export type SiteAgentMode = 'help' | 'chat'
@@ -40,3 +40,13 @@ export type SiteAgentDrawerContextValue = Pick<SiteAgentContextValue,
   }
 export const SiteAgentDrawerContext = createContext<SiteAgentDrawerContextValue | null>(null)
 export const useSiteAgentDrawer = (): SiteAgentDrawerContextValue | null => useContext(SiteAgentDrawerContext)
+
+const NEVER_CHANGES = () => () => undefined
+const ZERO = () => 0
+
+/** Only real page guidance enables the Help choice beside Chat. */
+export const useSiteAgentHelp = (path: string): boolean => {
+  const store = useSiteAgentDrawer()?.railStore
+  useSyncExternalStore(store?.subscribe ?? NEVER_CHANGES, store?.getSnapshot ?? ZERO, ZERO)
+  return Boolean(store?.help(path))
+}
