@@ -60,7 +60,10 @@ test('coalesced subscribers read one exact summary and discard replies after a t
   const api = createApiClient({ baseUrl: 'http://localhost', token: 'test' })
   let finish!: (value: Response) => void
   const paths: string[] = []
-  mock.method(globalThis, 'fetch', (url: string) => { paths.push(url); return new Promise<Response>(resolve => { finish = resolve }) })
+  mock.method(globalThis, 'fetch', (url: string) => {
+    paths.push(url)
+    return new Promise<Response>(resolve => { finish = resolve })
+  })
   cache.setQueryData(knowledgeKeys.pageSummaries(id(2)), [page])
   const event = { kind: 'knowledge-page' as const, id: page.id, spaceId: page.spaceId }
   const one = refreshKnowledgeDirectory(cache, api, event)
