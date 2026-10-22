@@ -54,10 +54,18 @@ export const verifySiteAgentNavigation = async ({ page, origin, queue, requests,
   await frame.getByRole('textbox', { name: 'Message', exact: true }).fill(goal)
   await frame.getByRole('button', { name: 'Send', exact: true }).click()
   await frame.getByText('Název je uložený a seznam je otevřený.', { exact: true }).waitFor({ state: 'attached' })
-    .catch((error) => { throw new Error(JSON.stringify({ route: new URL(page.url()).pathname,
+    .catch(async (error) => { throw new Error(JSON.stringify({ route: page.url(),
       rounds: requests.slice(first).map((request) => ({ route: request.page.routeTemplate,
         result: request.result?.name, status: request.result?.status, error: request.result?.error })),
-      queued: queue.length }), { cause: error }) })
+      queued: queue.length,
+      frameId: await frame.evaluate(() => window.__frameFixtureId).catch(() => 'missing'),
+      alert: await frame.getByRole('alert').allTextContents().catch(() => []),
+      messageVisible: await frame.getByRole('textbox', { name: 'Message' }).isVisible().catch(() => false),
+      tabs: await page.getByRole('tab').allTextContents().catch(() => []),
+      panel: await page.locator('[data-nessie-assistant-panel]').first()
+        .evaluate((element) => ({ hidden: element.hidden,
+          display: getComputedStyle(element).display })).catch(() => null),
+    }), { cause: error }) })
   await frame.getByRole('textbox', { name: 'Message', exact: true }).waitFor({ state: 'visible' })
   assert.equal(await page.getByRole('tab', { name: 'Chat', exact: true }).getAttribute('aria-selected'), 'true')
   await frame.getByRole('button', { name: 'Send', exact: true, includeHidden: true }).waitFor({ state: 'attached' })
