@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import { readFile, mkdir, writeFile } from 'node:fs/promises'
 import { resolve } from 'node:path'
+import { WsServerMessageSchema } from '@nessie/schemas'
 import { ADMIN_URL } from '../navigation/lib/config.mjs'
 import { launchBrowser } from '../navigation/lib/browser.mjs'
 import { startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
@@ -78,7 +79,7 @@ try {
       })
     })
     const publish = data=>{for(const socket of sockets) socket.send(JSON.stringify({
-      type:'event',event:'directory.updated',data,ts:new Date().toISOString()}))}
+      ...WsServerMessageSchema.parse({type:'event',event:'directory.updated',data,ts:new Date().toISOString()})}))}
     const page = await context.newPage()
     page.setDefaultTimeout(10_000)
     page.setDefaultNavigationTimeout(120_000)
@@ -93,8 +94,8 @@ try {
     }
     const tags=page.getByTestId('spreadsheet-peer-tag')
     const expectName=async name=>{
-      await tags.filter({hasText:name}).waitFor()
       await page.getByTestId('spreadsheet-presence-strip').getByTitle(name).first().waitFor()
+      await tags.filter({hasText:name}).waitFor()
     }
     try {
       await page.goto(`${ADMIN_URL}/knowledge-base/spaces/${spaceId}?pageId=${plainId}&view=tree`)
@@ -113,7 +114,7 @@ try {
       },{humanId,agentId,pageId:plainId})
       await expectName('Dana Rivera');await expectName('Forecast Assistant')
       state.users[0]={...person,displayName:'Dana Marin'}
-      publish({kind:'person',id:person.uoaSub,source:'uoa'})
+      publish({kind:'person',id:person.uoaSub})
       if(baseline) await page.waitForTimeout(350)
       else await expectName('Dana Marin')
       await capture('stationary-person-renamed')
@@ -123,12 +124,12 @@ try {
       else await expectName('Forecast Planner')
       await capture('stationary-agent-renamed')
       state.users[0]={...person,displayName:null}
-      publish({kind:'person',id:person.uoaSub,source:'uoa'})
+      publish({kind:'person',id:person.uoaSub})
       if(baseline) await page.waitForTimeout(350)
       else await expectName('Unknown user')
       await capture('stationary-person-unknown')
       state.users=[]
-      publish({kind:'person',id:person.uoaSub,source:'uoa'})
+      publish({kind:'person',id:person.uoaSub})
       if(baseline) await page.waitForTimeout(350)
       else await expectName(humanId.slice(0,8))
       await capture('stationary-person-removed')
@@ -148,7 +149,7 @@ try {
       await capture('project-access-null-member')
       state.users[0]={...person,displayName:'Dana Marin'}
       state.members[0]={...state.members[0],displayName:'Dana Marin'}
-      publish({kind:'person',id:person.uoaSub,source:'uoa'})
+      publish({kind:'person',id:person.uoaSub})
       if(baseline) await page.waitForTimeout(350)
       else await page.getByRole('dialog').getByText('Dana Marin',{exact:true}).waitFor()
       await capture('project-access-member-renamed')
@@ -157,7 +158,9 @@ try {
     } catch(error) {
       await capture('failure').catch(()=>undefined)
       await writeFile(resolve(output,`${revision}-${width}-failure.json`),JSON.stringify({error:String(error),stack:error.stack,
-        errors,consoleErrors,body:await page.locator('body').innerText(),reads},null,2))
+        errors,consoleErrors,tags:await tags.allTextContents(),
+        tiles:await page.getByTestId('spreadsheet-presence-strip').locator('[title]').evaluateAll(rows=>rows.map(row=>row.title)),
+        body:await page.locator('body').innerText(),reads},null,2))
       throw error
     } finally {await context.close()}
   }
