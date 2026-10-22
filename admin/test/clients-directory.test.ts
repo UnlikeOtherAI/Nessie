@@ -86,3 +86,13 @@ test('stage definitions replace menu and dashboard labels without reading CRM re
   assert.deepEqual(cache.getQueryData<{ stages: unknown[] }>(customerCommsKeys.overviewLifecycle('', 'viewer'))?.stages,
     [{ key: 'lead', label: 'Prospect', count: 12 }, { key: 'new', label: 'New stage', count: 0 }])
 }))
+
+test('an initial collection snapshot cannot overwrite a newer directory row', () => withCache(async (cache) => {
+  let release!: () => void
+  const bootstrap = cache.fetchQuery({ queryKey: commsContactListKeys.lists(), queryFn: () =>
+    new Promise<typeof row[]>((done) => { release = () => done([row]) }) })
+  mock.method(globalThis, 'fetch', async () => reply({ ...row, name: 'Newer name' }))
+  const change = refreshClientsDirectory(cache, api, { kind: 'contact-list', id: row.id })
+  release(); await bootstrap; await change
+  assert.equal(cache.getQueryData<typeof row[]>(commsContactListKeys.lists())?.[0]?.name, 'Newer name')
+}))

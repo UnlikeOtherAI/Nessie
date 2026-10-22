@@ -49,8 +49,10 @@ try {
       if (path.startsWith(`/api/mail/accounts/mailbox/${state.mail.id}/threads`)) return json({ items: [] })
       const stages = { state: 'ready', teamId: base.ids.team, provider: 'hubspot', stages: state.stages }
       if (path === '/api/comms/overview/stages') return json(stages)
-      if (path === `/api/comms/overview/stages/${base.ids.team}`) return json({ authority: { teamId: base.ids.team, externalOrgId: null, externalTeamId: null, provider: 'hubspot',
-        providerAccountId: null, objectType: null, displayNameAttribute: null, emailAttribute: null, phoneAttribute: null }, stages })
+      if (path === `/api/comms/overview/stages/${base.ids.team}`) return json({ authority: {
+        teamId: base.ids.team, externalOrgId: null, externalTeamId: null, provider: 'hubspot',
+        providerAccountId: null, objectType: null, displayNameAttribute: null, emailAttribute: null,
+        phoneAttribute: null }, stages })
       if (path === '/api/comms/overview/lifecycle') return json({ ...stages, total: 30,
         stages: state.stages.map((row, index) => ({ ...row, count: index ? 12 : 18 })) })
       return base.respond(route, request)
@@ -70,7 +72,9 @@ try {
     page.on('pageerror', (error) => errors.push(String(error)))
     const capture = (screen) => page.screenshot({ path: resolve(output, `${phase}-${device}-${screen}.png`) })
     const publish = (data) => {
-      for (const socket of sockets) socket.send(JSON.stringify({ type: 'event', event: 'directory.updated', data, ts: at }))
+      for (const socket of sockets) socket.send(JSON.stringify({
+        type: 'event', event: 'directory.updated', data, ts: at,
+      }))
     }
     const expected = async (oldName, newName) => {
       await page.getByText(before ? oldName : newName, { exact: true }).first().waitFor()
@@ -89,7 +93,8 @@ try {
       }
       await page.getByText('Workshop guests', { exact: true }).first().waitFor()
       await capture('menu-initial')
-      const menuCollections = reads.filter((path) => ['/api/comms/contact-lists', '/api/comms/endpoints', '/api/mail/accounts'].includes(path)).length
+      const collections = new Set(['/api/comms/contact-lists', '/api/comms/endpoints', '/api/mail/accounts'])
+      const menuCollections = reads.filter((path) => collections.has(path)).length
       state.lists[0].name = 'Spring guests'
       state.endpoint.label = 'Customer care'
       state.mail.label = 'Personal inbox'
@@ -98,7 +103,7 @@ try {
       publish({ kind: 'connected-mail-account', id: state.mail.id, source: 'mailbox' })
       await expected('Workshop guests', 'Spring guests')
       await capture('menu-renamed')
-      if (!before) assert.equal(reads.filter((path) => ['/api/comms/contact-lists', '/api/comms/endpoints', '/api/mail/accounts'].includes(path)).length,
+      if (!before) assert.equal(reads.filter((path) => collections.has(path)).length,
         menuCollections, 'a metadata hint refetched a collection')
       state.lists.push({ ...state.lists[0], id: id(4), name: 'New arrivals' })
       publish({ kind: 'contact-list', id: id(4) })
@@ -137,4 +142,4 @@ try {
   }
   await writeFile(resolve(output, `${phase}-results.json`), JSON.stringify(results, null, 2))
   console.log(JSON.stringify({ phase, output, devices: results.map((row) => row.device) }))
-} finally { await browser.close(); stopProcess(server) }
+} finally { await browser.close(); await stopProcess(server) }

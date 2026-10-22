@@ -69,7 +69,9 @@ export const registerCommsContactListRoutes = (
     const scope = actor && teams && { organizationId: actor.tenant.organizationId,
       actorUserId: actor.actor.actorId, teamIds: teams, endpoints: [] }
     if (!actor || !params || !scope) return reply
-    try { return createApiResponse(CommsContactListSchema.parse(await readContactList(contacts, actor, scope, params.id))) }
+    try {
+      return createApiResponse(CommsContactListSchema.parse(await readContactList(contacts, actor, scope, params.id)))
+    }
     catch (error) {
       if (helpers.sendKnownError(reply, error)) return reply
       throw error

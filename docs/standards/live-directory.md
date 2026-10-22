@@ -69,7 +69,8 @@ accounts use the existing owner/shared-mail entitlement predicate. Stage reads
 resolve the current authority and the reader's provider credentials, without
 loading customer records. An inaccessible or deleted row is removed. Late
 responses from a retired selected-team generation are discarded, and concurrent
-subscribers coalesce. A newer event while a read is pending schedules another
+subscribers coalesce. A row update waits for an already pending bootstrap
+response so an older collection snapshot cannot overwrite it. A newer event while a read is pending schedules another
 read. Names update the shared caches consumed by menu rows, list titles,
 mailbox headers, contact-list choosers and lifecycle menus/dashboard labels.
 Team-bound user hints remain on the ephemeral lane: the current replay ledger
