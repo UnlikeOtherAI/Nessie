@@ -93,7 +93,7 @@ export const saveSpreadsheetVersion = async (
   input: SpreadsheetRef & { comment?: string | null },
 ): Promise<{ versionId: string; seq: number; comment: string }> => {
   const comment = (input.comment ?? '').trim()
-    || `saved by ${who.actor.displayName}`
+    || 'Saved version'
   const snapshot = await createSpreadsheetSnapshot(deps, {
     organizationId: input.organizationId,
     pageId: input.pageId,
