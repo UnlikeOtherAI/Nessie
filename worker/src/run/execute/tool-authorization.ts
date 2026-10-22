@@ -1,10 +1,10 @@
+import { auditDenial } from './tool-authorization-audit.js'
 import { resolveHostedEmailSend, prepareHostedEmailApproval } from './hosted-email-send.js'
 import { runToolConfinement } from './run-tool-confinement.js'
 import { RequestedHostedEmailArgsSchema } from
   '../../control/agent-email/external-reply.js'
 import {
   BUILTIN_TOOL_DEFINITIONS,
-  resolvePrivateTicketWorkAuthority,
   DEEP_WATER_START_FAILURE_DETAIL,
   isEmailAccountTool,
   parseEmailAccountToolArgs,
@@ -20,7 +20,7 @@ import { maybeAuthorizeDisclosureShare } from './disclosure-share-authorization.
 import { runBrowserWriteTarget } from '../browser-cloud/browser-session-target.js'
 import { blocksPrivateConversationWrite } from './private-conversation-write-gate.js'
 import { BROWSER_GRANT_REVOKED_MESSAGE, browserGrantRevoked } from './browser-grant-gate.js'
-import { PRIVATE_TICKET_HISTORY_TOOL_IDS } from './run-tool-admission.js'
+import { privateTicketToolTargetAllowed } from './ticket-work-standing-gate.js'
 import type { PrismaClient } from '@prisma/client'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 import { authorizeToolCall } from '../tool-policy.js'
@@ -50,30 +50,6 @@ export type { ToolActorContext, ToolAuthorizationDecision, ToolAuthorizationCont
 import type { ToolAuthorizationDecision, ToolAuthorizationContext,
   ToolAuthorizationAuditEmitter, ToolAuthorizationHooks } from './tool-authorization-contract.js'
 
-const auditDenial = async (
-  emitAudit: ToolAuthorizationAuditEmitter,
-  actorContext: AuthorizedActionContext,
-  context: RunContext,
-  toolName: string,
-  metadata: Record<string, unknown>,
-  reason: string,
-): Promise<void> => {
-  await emitAudit(actorContext, {
-    action: 'policy.evaluated',
-    metadata: {
-      agentId: context.agent.id,
-      runId: context.run.id,
-      taskId: context.task.id,
-      toolId: toolName,
-      ...metadata,
-    },
-    outcome: 'denied',
-    reason,
-    resourceId: toolName,
-    resourceType: 'tool',
-  })
-}
-
 /**
  * The one pre-dispatch authorization gate every tool execution passes
  * through: DeepWater handoff suppression, then the registry/grant gate, then
@@ -96,25 +72,16 @@ export const authorizeToolExecution = async (
   auth: ToolAuthorizationContext,
   hooks: ToolAuthorizationHooks,
 ): Promise<ToolAuthorizationDecision> => {
+  await context.assertHumanAuthority?.()
   const toolActorContext = buildToolActorContext(baseActorContext, context, toolName)
   const emitAudit: ToolAuthorizationAuditEmitter =
     hooks.emitAudit ?? ((actorContext, input) => emitWorkerAuditEvent(prisma, actorContext, input))
 
-  if (context.agent.visibility === 'private' && baseActorContext.actionContext.purpose === 'ticket.work') {
-    const run = await prisma.run.findUnique({ where: { id: context.run.id },
-      select: { ticketWorkId: true, ticketWork: { select: { taskId: true } } } })
-    const authority = run?.ticketWorkId && run.ticketWork && await resolvePrivateTicketWorkAuthority(prisma, {
-      organizationId: context.channel.organizationId, agentId: context.agent.id, runId: context.run.id,
-      threadId: context.run.threadId, ticketWorkId: run.ticketWorkId, taskId: run.ticketWork.taskId, mode: 'mutate',
-    })
-    if (!authority || PRIVATE_TICKET_HISTORY_TOOL_IDS.has(toolName)
-      || (typeof args.ticketId === 'string' && args.ticketId !== authority.taskId)
-      || (typeof args.projectId === 'string' && args.projectId !== authority.projectId)) {
-      const message = 'Private ticket work authority is no longer live or this tool targets another ticket.'
-      await auditDenial(emitAudit, toolActorContext, context, toolName,
-        { source: 'private_ticket_work' }, 'ticket_work_standing')
-      return { decision: 'deny', result: toolDeniedResult(toolName, args, { message, reason: 'ticket_work_standing' }) }
-    }
+  if (!await privateTicketToolTargetAllowed(prisma, context, toolActorContext, toolName, args)) {
+    const message = 'Private ticket work authority is no longer live or this tool targets another ticket.'
+    await auditDenial(emitAudit, toolActorContext, context, toolName,
+      { source: 'private_ticket_work' }, 'ticket_work_standing')
+    return { decision: 'deny', result: toolDeniedResult(toolName, args, { message, reason: 'ticket_work_standing' }) }
   }
 
   // The email lifecycle tools are a credential boundary, so their arguments are
@@ -345,7 +312,8 @@ export const authorizeToolExecution = async (
       prisma, context, toolActorContext, auth, toolName, args, rawPolicyDecision, verifiedApprovalId,
     })
 
-  const { emailApprover, emailPreparation } = await prepareHostedEmailApproval(prisma, context, hostedEmailSend)
+  const { emailApprover, emailPreparation } = await prepareHostedEmailApproval(prisma, context, hostedEmailSend,
+    { actorContext: toolActorContext })
 
   if (!policyDecision.allowed) {
     await auditDenial(emitAudit, toolActorContext, context, toolName, {

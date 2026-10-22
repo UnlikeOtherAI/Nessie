@@ -73,6 +73,7 @@ export {
   teamContentProjectWhere,
 } from './team-scope.js'
 export { CLIENTS_ATTENTION_PAUSE_REASONS, visibleUserAlertWhere } from './user-alerts.js'
+export type { UserAlertReaderAuthority } from './user-alert-authority.js'
 export {
   withSweepLock,
   type SweepLockClient,
@@ -235,3 +236,5 @@ export { admitKnowledgeEmbeddingSourceInTransaction, lockKnowledgePageSourcePoli
   knowledgePageSourcePolicyAgentIdsInTransaction } from './knowledge-embedding-source.js'
 
 export { lockAttachmentOwnershipInTransaction, type AttachmentOwnershipRow } from './attachment-ownership.js'
+
+export { captureRunAuthorityOrigin, readRunAuthorityOrigin } from './run-authority.js'

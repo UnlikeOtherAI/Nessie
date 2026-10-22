@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 
 import { PrismaClient } from '@prisma/client'
-import type { DeepWaterBriefInput } from '@nessie/schemas'
+import { parseOrganizationId, parseTeamId, parseUserId, type AuthorizedActionContext, type DeepWaterBriefInput } from '@nessie/schemas'
 import { acquireAgentToolPolicyLock } from '@nessie/team-admin'
 
 import {
@@ -75,6 +75,8 @@ const seed = async (): Promise<Seed> => {
   ] as const
   for (const [text, values] of statements) await prisma.$executeRawUnsafe(text, ...values)
 
+  await prisma.organizationMember.create({ data: { organizationId: ids.organization, userId: ids.requester, role: 'member' } })
+  await prisma.teamMember.create({ data: { teamId: ids.team, userId: ids.requester, role: 'member' } })
   await prisma.$transaction((tx) => projectMcpToolDescriptors(tx, {
     organizationId: ids.organization,
     instance: { id: ids.instance, scopeType: 'team', scopeId: ids.team },
@@ -117,6 +119,10 @@ const common = (s: Seed) => ({
   channelId: s.ids.channel,
   threadId: s.ids.thread,
   identity: { subject: 'uoa|r', organizationId: 'uoa-org', teamId: 'uoa-team', tokenVersion: 1 },
+  sourceActor: { actor: { actorId: s.ids.requester, actorType: 'user', roles: [] },
+    tenant: { organizationId: parseOrganizationId(s.ids.organization), teamId: parseTeamId(s.ids.team) },
+    actionContext: { requestId: randomUUID(), effectiveUserId: parseUserId(s.ids.requester) },
+  } satisfies AuthorizedActionContext,
   input,
 })
 

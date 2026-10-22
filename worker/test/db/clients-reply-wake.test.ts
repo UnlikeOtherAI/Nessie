@@ -69,7 +69,9 @@ databaseTest('an auto channel\'s customer message wakes its agent, as the agent,
       'If the customer asks for a person, or no authorized answer path is available, use clients_handover.',
     ].join('\n'))
     assert.ok(!kickoff!.content.includes('Babičku'), 'the kickoff never carries the customer\'s words')
-    assert.deepEqual(kickoff!.metadata, { clientsKickoff: { conversationId } })
+    const metadata = kickoff!.metadata as { clientsKickoff: { conversationId: string; authority: unknown } }
+    assert.equal(metadata.clientsKickoff.conversationId, conversationId)
+    assert.ok(metadata.clientsKickoff.authority)
 
     const run = await prisma.run.findFirstOrThrow({ where: { threadId: conversation.agentThreadId } })
     assert.deepEqual([run.agentId, run.triggerMessageId, run.status], [fixture.agentId, kickoff!.id, 'pending'])
@@ -278,6 +280,9 @@ databaseTest('a run woken for a conversation that needs nothing any more ends be
       idempotencyKey: `run:${(await prisma.run.findFirstOrThrow({ where: { agentId: fixture.agentId } })).id}` } })
     const wake = { actorContext: AuthorizedActionContextSchema.parse(
       (job.payload as { actorContext: unknown }).actorContext) }
+    const actualRun = await prisma.run.findFirstOrThrow({ where: { agentId: fixture.agentId } })
+    context.run = actualRun
+    context.channel = { organizationId: fixture.organizationId } as RunContext['channel']
     const admission = () => revalidateClientsReplyRunAdmission(prisma, context, wake)
     assert.equal(await admission(), 'admitted')
     assert.equal(await revalidateClientsReplyRunAdmission(prisma, context, { actorContext: {

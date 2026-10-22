@@ -30,6 +30,8 @@ subscribe(
     await handlePushDispatch(
       {
         prisma,
+        humanAuthorityAdmission: deps.humanAuthorityAdmission,
+        personDisplays: deps.personDisplays,
         encryptionKeyRing,
         ...(webPushCreds ? { webPush: webPushCreds } : {}),
       },
@@ -46,7 +48,8 @@ subscribe(
   'announcement.remind',
   async (job) => {
     const payload = AnnouncementReminderJobPayloadSchema.parse(job.payload)
-    await handleAnnouncementReminders({ prisma, realtimeTransport }, payload)
+    await handleAnnouncementReminders({ prisma, realtimeTransport,
+      humanAuthorityAdmission: deps.humanAuthorityAdmission }, payload)
   },
   { signal: abortSignal },
 )

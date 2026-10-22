@@ -48,6 +48,7 @@ export const withWorkerMetaChannel = async (run: (fixture: WorkerMetaFixture) =>
     })
     const project = await prisma.project.create({ data: { organizationId: organization.id, name: 'Support' } })
     const team = await prisma.team.create({ data: { projectId: project.id, name: 'Support' } })
+    await prisma.teamMember.create({ data: { teamId: team.id, userId: member.id } })
     const pageId = graphId()
     const instagramAccountId = graphId()
     const pageToken = `page-token-${suffix}`

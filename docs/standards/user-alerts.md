@@ -7,6 +7,18 @@ here; **this file is the rule.**
 
 ## Current invitation display
 
+Bell list, attention counts and mark-read consume the request's existing
+application-owned human receipt for the exact recipient, organisation and
+selected team. UOA-bound predicates use only the resulting canonical role and
+team facts; stale local organisation/team memberships never authorize them.
+The default predicate is explicitly limited to unbound local organisations and
+unbound local users. Mark-read repeats consumption inside its effect transaction,
+without upstream HTTP. Every resource's existing product grant/lifecycle checks
+remain, with the selected team applied independently of organisation admin role.
+Personal/organisation-only notices retain their declared scope. Native global
+badge totals remain omitted for UOA endpoints; local badge calculation happens
+only after endpoint admission and its raw SQL excludes bound organisations.
+
 After recipient, organisation and selected-team admission, an invitation page
 projects its labels from one complete `/org/me` read using the original
 recipient's signed subject, original organisation/team and credential epoch.

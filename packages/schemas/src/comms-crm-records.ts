@@ -128,6 +128,7 @@ export type CrmRecordKind = z.infer<typeof CrmRecordKindSchema>
 export type CrmField = z.infer<typeof CrmFieldSchema>
 export type CrmFieldDefinition = z.infer<typeof CrmFieldDefinitionSchema>
 export type CrmRecord = z.infer<typeof CrmRecordSchema>
+export type CrmRecordDetail = z.infer<typeof CrmRecordDetailSchema>
 export type CrmObject = z.infer<typeof CrmObjectSchema>
 export type CrmMutationResult = z.infer<typeof CrmMutationResultSchema>
 export type CrmRecordWrite = z.infer<typeof CrmRecordWriteSchema>

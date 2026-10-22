@@ -1,4 +1,6 @@
-import type { PrismaClient } from '@prisma/client'
+import { BoardSourceAuthorityError } from './board-source-authority.js'
+import { consumeBoardSourceResultAuthority } from './board-source-result-authority.js'
+import type { Prisma, PrismaClient } from '@prisma/client'
 import {
   type AssetStream, type BoardSourceAdapter, type ConnectionContext,
   SourceAssetTooLargeError, SourceAuthError, SourceHttpError,
@@ -77,7 +79,7 @@ const filenameFor = (title: string | null, url: string): string => {
  * flips back to the provider URL.
  */
 const rewriteTextForStoredAsset = async (
-  prisma: PrismaClient,
+  prisma: PrismaClient | Prisma.TransactionClient,
   taskId: string,
   asset: StoredAssetUrl,
 ): Promise<void> => {
@@ -175,25 +177,31 @@ export const fetchPendingAssets = async (
         mime: fetched.contentType?.split(';')[0]?.trim() || 'application/octet-stream',
         body: fetched.stream,
         scope: { projectId: input.source.projectId },
+        abortSignal: input.context.signal,
+        admit: tx => consumeBoardSourceResultAuthority(tx, input.source),
       })
       const attachmentId = stored.attachment.id
       // The ticket pointers are app-enforced columns, like `messageId`; the
       // store call does not take them, so they are set on the row it made.
-      await prisma.attachment.update({
+      await prisma.$transaction(async tx => {
+        await consumeBoardSourceResultAuthority(tx, input.source)
+      await tx.attachment.update({
         where: { id: attachmentId },
         data: { taskId: asset.taskId, taskCommentId: asset.taskCommentId },
       })
-      await prisma.taskExternalAsset.update({
+      await tx.taskExternalAsset.update({
         where: { id: asset.id },
         data: { status: 'stored', attachmentId, attempts: asset.attempts + 1, lastError: null },
       })
-      await rewriteTextForStoredAsset(prisma, asset.taskId, {
+      await rewriteTextForStoredAsset(tx, asset.taskId, {
         externalUrl: asset.externalUrl,
         attachmentId,
+      })
       })
       touched.add(asset.taskId)
     } catch (cause) {
       fetched?.stream.destroy()
+      if (cause instanceof BoardSourceAuthorityError) throw cause
       const failure = classifyAssetFailure(cause)
       await fail(failure.code, failure.terminal)
     }

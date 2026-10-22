@@ -1,4 +1,6 @@
 import type { Prisma, PrismaClient } from '@prisma/client'
+import { QueueRetryAfterError, type HumanAuthorityAdmission } from '@nessie/runtime'
+import { prepareCapturedExecutorBindingAuthority } from './executor-binding-authority.js'
 import { projectOwningTeamId } from '@nessie/db'
 import { AGENT_REMINDER_PURPOSE, AuthorizedActionContextSchema, type RunExecuteJobPayload } from '@nessie/schemas'
 
@@ -38,13 +40,22 @@ export const resolveChatReminderMachines = async (
     select: { createdByRun: { select: {
       id: true, agentId: true, threadId: true, status: true,
       executorBindings: { where: { leaseId: null, standingPolicyId: null, ticketWorkId: null },
-        select: { executorId: true, candidateHandleDigest: true, operationKey: true } },
+        select: { executorId: true, candidateHandleDigest: true, operationKey: true, humanAuthority: true } },
     } } },
   })
   const source = reminder?.createdByRun
   if (!source || source.status !== 'completed' || source.agentId !== run.agentId
     || source.threadId !== run.threadId) return null
-  const userId = channel.members[0]!.userId
+  const captured = AuthorizedActionContextSchema.safeParse(source.executorBindings[0]?.humanAuthority)
+  let userId = captured.success ? captured.data.actor.actorType === 'user'
+    ? captured.data.actor.actorId : captured.data.actionContext.effectiveUserId : undefined
+  if (!userId) {
+    const organization = await prisma.organization.findUnique({ where: { id: channel.organizationId },
+      select: { externalOrgId: true } })
+    if (!organization || organization.externalOrgId) return null
+    userId = channel.members[0]!.userId
+  }
+  if (channel.members[0]!.userId !== userId) return null
   // Consumed candidates are durable provenance for the original human and run.
   // A reminder can never choose a different person or a newly assigned machine.
   const provenance = await prisma.executorAvailabilityCandidate.findMany({
@@ -59,7 +70,8 @@ export const resolveChatReminderMachines = async (
       && binding.candidateHandleDigest === previous.handleDigest && binding.operationKey === key)
   ))).map((previous) => previous.executorId)
   return { agentId: run.agentId, threadId: run.threadId, messageId: message.id,
-    organizationId: channel.organizationId, projectId: channel.projectId, userId, executorIds }
+    organizationId: channel.organizationId, projectId: channel.projectId, userId, executorIds,
+    sourceBindings: source.executorBindings }
 }
 
 /** Continue only machines from a completed private-chat run. The wake remains
@@ -67,7 +79,8 @@ export const resolveChatReminderMachines = async (
  */
 export const bindChatReminderExecutors = async (
   prisma: PrismaClient,
-  { job, runId }: { job: RunExecuteJobPayload; runId: string },
+  { job, runId, humanAuthorityAdmission }: { job: RunExecuteJobPayload; runId: string;
+    humanAuthorityAdmission?: HumanAuthorityAdmission },
 ): Promise<boolean> => {
   const actor = job.actorContext
   if (job.interactive || actor.actor.actorType !== 'agent'
@@ -78,10 +91,21 @@ export const bindChatReminderExecutors = async (
     || origin.messageId !== job.messageId || origin.organizationId !== actor.tenant.organizationId
     || await prisma.executorBinding.count({ where: { runId } }) > 0) return false
   const operationKeys = [...EXECUTOR_LOCAL_APPS_OPERATION_KEYS]
-  const author = AuthorizedActionContextSchema.parse({
+  const teamId = await projectOwningTeamId(prisma, origin.projectId)
+  if (!teamId) return false
+  const organization = await prisma.organization.findUnique({ where: { id: origin.organizationId },
+    select: { externalOrgId: true } })
+  if (!organization) return false
+  const original = organization.externalOrgId ? await prepareCapturedExecutorBindingAuthority(origin.sourceBindings,
+    { organizationId: origin.organizationId, teamId }, humanAuthorityAdmission) : null
+  if (original?.status === 'unavailable') {
+    throw new QueueRetryAfterError('Original computer authorization is unavailable.', 30_000)
+  }
+  if (original && original.status !== 'allowed') return false
+  const author = original?.status === 'allowed' ? original.actorContext : AuthorizedActionContextSchema.parse({
     actor: { actorType: 'user', actorId: origin.userId },
     tenant: { organizationId: origin.organizationId,
-      teamId: await projectOwningTeamId(prisma, origin.projectId) ?? undefined },
+      teamId },
     actionContext: { requestId: `chat-reminder:${runId}` },
   })
   let bound = false
@@ -101,7 +125,7 @@ export const bindChatReminderExecutors = async (
           where: { handleDigest: executorCandidateHandleDigest(candidate.handle) }, data: { runId },
         })
         await bindExecutorCandidateBundleInTransaction(tx, {
-          actorUserId: origin.userId, candidateHandle: candidate.handle, operationKeys, runId,
+          actorContext: author, actorUserId: origin.userId, candidateHandle: candidate.handle, operationKeys, runId,
           systemKickoff: { messageId: origin.messageId },
         })
       })

@@ -104,6 +104,7 @@ export const privateAssetUploadHeaders = (
 }
 
 export type SourceAssetUploadInput = {
+  signal?: AbortSignal
   url: string
   allowedHosts: readonly string[]
   headers: Record<string, string>
@@ -144,7 +145,8 @@ export const sourceUploadAsset = async (
       const body = Uint8Array.from(input.asset.bytes).buffer
       const upload = async () => {
         const response = await safeFetch(url, {
-          method: 'PUT', headers, body, signal: controller.signal,
+          method: 'PUT', headers, body,
+          signal: input.signal ? AbortSignal.any([controller.signal, input.signal]) : controller.signal,
         }, { ...transport, credentialsPresent: true, maxRedirects: 0 })
         if (response.status < 200 || response.status >= 300) {
           await response.body?.cancel()

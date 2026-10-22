@@ -11,6 +11,8 @@ import type { DeepWaterBriefOriginRequest, DeepWaterResearchRunView } from '@nes
  */
 
 export type NewBriefPlace = {
+  /** Isolate a replacement's local draft and creation key from the withdrawn run's form. */
+  freshForRunId?: string
   /**
    * Where the brief comes back, outright. `null` says there is nowhere yet (a
    * conversation still opening), which is not the same as leaving it unsaid.

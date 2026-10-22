@@ -20,6 +20,7 @@ import {
   type AgentEditActor,
 } from '@nessie/team-admin'
 
+import type { AuthorizedActionContext } from '@nessie/schemas'
 import type { AgentRecord } from '../contracts/agents.js'// Agent creation and the entitlement-scoped agent list are shared with the
 // worker (the assistant's `agent_create` and `agent_list` tools); the route
 // keeps importing them from here. Edit authority is shared for the same reason:
@@ -54,6 +55,7 @@ export const cloneAgentRecord = async (
   organizationId: string,
   clonedByUserId?: string,
   core?: { speakingStyle: string; systemPrompt: string },
+  sourceActor?: AuthorizedActionContext,
 ): Promise<AgentRecord | null> => {
   const source = await prisma.agent.findFirst({
     where: {
@@ -105,11 +107,14 @@ export const cloneAgentRecord = async (
     source.toolPolicy,
   )
   if (source.organizationId) {
-    await assertAgentOwnerIsActiveMember(prisma, source.organizationId, clonedByUserId)
+    await assertAgentOwnerIsActiveMember(prisma, source.organizationId, clonedByUserId, {
+      sourceActor, teamId: sourceActor?.tenant.teamId ?? source.teamId ?? undefined,
+    })
   }
   // The creation chokepoint keeps a private clone private and provisions its
   // owner-only home atomically instead of silently widening its visibility.
   const cloneInput: Parameters<typeof createAgentRecord>[1] = {
+    sourceActor,
     skillPolicy: await readPortableAgentSkillPolicy(prisma, sourceAgentId),
     effort: source.effort,
     contextStrategy: source.contextStrategy === 'agent_managed' ? 'agent_managed' : 'standard',

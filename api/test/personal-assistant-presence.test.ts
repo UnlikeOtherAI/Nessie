@@ -5,6 +5,7 @@ import test from 'node:test'
 import { PrismaClient } from '@prisma/client'
 import {
   addPersonalAssistantPresence,
+  createLivePersonDisplayResolver,
   getChannelIfMember,
   isAgentAccessibleToActor,
   removePersonalAssistantPresence,
@@ -208,6 +209,9 @@ dbTest('a PA presence is a viewer-relative participant projection, never an agen
     })
     const project = await prisma.project.create({ data: { name: `pa-ui-${organizationId}`, organizationId } })
     const team = await prisma.team.create({ data: { name: `pa-ui-${organizationId}`, projectId: project.id } })
+    await prisma.teamMember.createMany({ data: [ownerUserId, peerUserId].map(userId => ({
+      teamId: team.id, userId, role: 'member',
+    })) })
     const channel = await prisma.channel.create({
       data: {
         label: 'pa-ui',
@@ -228,13 +232,19 @@ dbTest('a PA presence is a viewer-relative participant projection, never an agen
       teamId: team.id,
       userId: ownerUserId,
     })
-    await addPersonalAssistantPresence(prisma, { channelId: channel.id, organizationId, teamId: team.id, userId: ownerUserId })
-    await addPersonalAssistantPresence(prisma, { channelId: channel.id, organizationId, teamId: team.id, userId: peerUserId })
+    await addPersonalAssistantPresence(prisma, {
+      channelId: channel.id, organizationId, teamId: team.id, userId: ownerUserId,
+    })
+    await addPersonalAssistantPresence(prisma, {
+      channelId: channel.id, organizationId, teamId: team.id, userId: peerUserId,
+    })
 
-    const ownerChannel = (await listChannelsForUser(prisma, ownerUserId, organizationId, { selectedTeamId: team.id })).find(
+    const ownerChannel = (await listChannelsForUser(prisma, ownerUserId, organizationId, { selectedTeamId: team.id },
+      false, { personDisplays: createLivePersonDisplayResolver() })).find(
       (entry) => entry.id === channel.id,
     )
-    const peerChannel = (await listChannelsForUser(prisma, peerUserId, organizationId, { selectedTeamId: team.id })).find(
+    const peerChannel = (await listChannelsForUser(prisma, peerUserId, organizationId, { selectedTeamId: team.id },
+      false, { personDisplays: createLivePersonDisplayResolver() })).find(
       (entry) => entry.id === channel.id,
     )
     assert.ok(ownerChannel)

@@ -1,7 +1,6 @@
 import { createExecutorAgentRecord } from '../services/executor-agent-create.js'
 import { LocalInferenceBindingError } from '../services/local-inference-bindings.js'
-import { isAdminActor, parseAgentId } from '@nessie/schemas'
-import { agentRealtimeScopes } from '@nessie/db'
+import { isAdminActor } from '@nessie/schemas'
 import type { FastifyInstance } from 'fastify'
 import { AgentRecordSchema, CreateAgentBodySchema } from '../contracts/agents.js'
 import { canReadSpace, readCanonicalAgentCore } from '@nessie/knowledge'
@@ -73,6 +72,7 @@ export const registerAgentCreationRoutes = (
     try {
       // Validate before a missing avatar triggers billed prompt/image calls.
       await validateAgentCreateInput(prisma, {
+        sourceActor: actorContext, teamId: actorContext.tenant.teamId,
         organizationId: actorContext.tenant.organizationId,
         ownerUserId: actorContext.actor.actorId,
         toolPolicy: body.toolPolicy,
@@ -133,6 +133,7 @@ export const registerAgentCreationRoutes = (
         }),
       })
       const createInput = {
+        sourceActor: actorContext,
         modelSubscriptionId,
         avatarAttachmentId: body.avatarAttachmentId ?? generatedAvatar?.avatarAttachmentId,
         avatarBackgroundColor: generatedAvatar?.avatarBackgroundColor,
@@ -159,7 +160,7 @@ export const registerAgentCreationRoutes = (
         ? await createExecutorAgentRecord(prisma, createInput, {
           organizationId: actorContext.tenant.organizationId, teamId: actorContext.tenant.teamId,
           userId: actorContext.actor.actorId, uoaIdentity: actorContext.actionContext.uoaIdentity,
-        }, body.executorModelSelection, deps.config)
+        }, body.executorModelSelection, deps.config, { humanAuthority: deps.humanAuthority })
         : await createAgentRecord(prisma, createInput)
     } catch (error) {
       if (error instanceof LocalInferenceBindingError) {
@@ -203,10 +204,6 @@ export const registerAgentCreationRoutes = (
       resourceType: 'agent',
     })
 
-    await deps.realtimeHub.publishWs(
-      await agentRealtimeScopes(prisma, { agentId: agent.id, organizationId: actorContext.tenant.organizationId }),
-      { event: 'agent.updated', data: { agentId: parseAgentId(agent.id) } },
-    )
     return reply.code(201).send(createApiResponse(AgentRecordSchema.parse(agent)))
   })
 }
@@ -261,6 +258,7 @@ export const registerAgentCloneRoutes = (
       actorContext.tenant.organizationId,
       actorContext.actor.actorId,
       sourceCore ? { speakingStyle: sourceCore.speakingStyle, systemPrompt: sourceCore.systemPrompt } : undefined,
+      actorContext,
     )
     if (!cloned) {
       sendApiError(reply, 404, 'AGENT_NOT_FOUND', 'Agent not found')
@@ -290,10 +288,6 @@ export const registerAgentCloneRoutes = (
       },
     )
 
-    await deps.realtimeHub.publishWs(
-      await agentRealtimeScopes(prisma, { agentId: cloned.id, organizationId: actorContext.tenant.organizationId }),
-      { event: 'agent.updated', data: { agentId: parseAgentId(cloned.id) } },
-    )
     return reply.code(201).send(createApiResponse(AgentRecordSchema.parse(cloned)))
   })
 }

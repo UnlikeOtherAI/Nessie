@@ -6,6 +6,7 @@ import {
   CommsOverviewLifecycleQuerySchema,
   CommsOverviewLifecycleSchema,
   CommsOverviewStagesSchema,
+  CommsStageDirectoryEntrySchema,
   CommsOverviewQueueQuerySchema,
   CommsOverviewQueueSchema,
   CommsOverviewTeamQuerySchema,
@@ -13,6 +14,8 @@ import {
   CommsOverviewTrendQuerySchema,
   CommsOverviewTrendSchema,
 } from '@nessie/schemas'
+import { z } from 'zod'
+import { visibleCommsTeamIds } from '../../services/comms/access.js'
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify'
 
 import { countCommsAccountAttention } from '../../services/comms/account-attention.js'
@@ -64,6 +67,8 @@ export const registerCommsOverviewRoutes = (
   const { prisma } = deps
   // Queue rows name a contact as the Inbox does (contact-identities/surfaces.md §7).
   const contacts = createContactServiceDeps({
+    sourceAuthority: { humanAuthority: deps.humanAuthority, assuranceResolver: deps.uoaAssuranceResolver },
+    personDisplays:deps.personDisplays,
     prisma,
     encryptionKeyRing: deps.encryptionKeyRing,
     deepCrm: deepCrmConnectionFor(deps),
@@ -109,7 +114,8 @@ export const registerCommsOverviewRoutes = (
       // parseInput types the schema's input side; the defaults have applied.
       await loadCommsOverviewQueue(prisma, scope, {
         tab: query.tab ?? 'open', page: query.page ?? 1, teamId: query.teamId,
-      }, (contactIds) => loadContactLabels(contacts, actor, contactIds)),
+      }, (contactIds) => loadContactLabels(contacts, actor, contactIds),
+      { actor, personDisplays: deps.personDisplays }),
 
     ))
   })
@@ -120,7 +126,7 @@ export const registerCommsOverviewRoutes = (
     const scope = actor && query && await scopeFor(actor, reply, query.teamId)
     if (!actor || !query || !scope) return reply
     return createApiResponse(CommsOverviewTeamSchema.parse(
-      await loadCommsOverviewTeam(prisma, actor, scope, query.teamId),
+      await loadCommsOverviewTeam(prisma, actor, scope, query.teamId, deps.uoaIdentityDirectory),
     ))
   })
 
@@ -146,6 +152,19 @@ export const registerCommsOverviewRoutes = (
     return createApiResponse(CommsOverviewLifecycleSchema.parse(
       await lifecycle(actor, request.id, query.teamId),
     ))
+  })
+
+  app.get('/api/comms/overview/stages/:id', async (request, reply) => {
+    const actor = actorFor(request, reply)
+    const params = actor && parseInput(z.object({ id: z.string().uuid() }).strict(), request.params, reply, 'params')
+    if (!actor || !params) return reply
+    const teamIds = await visibleCommsTeamIds(prisma, actor)
+    if (!teamIds.includes(params.id)) return sendApiError(reply, 404, 'NOT_FOUND', 'Team not found')
+    const authority = await prisma.commsCrmAuthority.findUnique({ where: {
+      organizationId_teamId: { organizationId: actor.tenant.organizationId, teamId: params.id },
+    } })
+    return createApiResponse(CommsStageDirectoryEntrySchema.parse({ authority,
+      stages: authority ? await stages(actor, request.id, authority.teamId) : { state: 'not_configured' } }))
   })
 
   app.get('/api/comms/overview/stages', async (request, reply) => {

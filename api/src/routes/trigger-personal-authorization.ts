@@ -17,7 +17,8 @@ export const registerTriggerPersonalAuthorizationRoutes = (app: FastifyInstance,
     if (!actor || !deps.requireUserActor(actor, reply)) return reply
     const path = parseInput(params, request.params, reply)
     if (!path) return reply
-    return createApiResponse(await personalAutomationAuthorizationStatus(deps.prisma, { ...path, config: deps.config,
+    return createApiResponse(await personalAutomationAuthorizationStatus(deps.prisma, { ...path,
+      config: deps.config, humanAuthority: deps.humanAuthority,
       organizationId: actor.tenant.organizationId, teamId: selectedTeamIdOf(actor.tenant),
       ownerUserId: actor.actor.actorId }))
   })
@@ -27,7 +28,8 @@ export const registerTriggerPersonalAuthorizationRoutes = (app: FastifyInstance,
     const input = parseInput(body, request.body, reply), path = parseInput(params, request.params, reply)
     if (!input || !path) return reply
     try {
-      const result = await setPersonalAutomationAuthorization(deps.prisma, { ...input, ...path, config: deps.config,
+      const result = await setPersonalAutomationAuthorization(deps.prisma, { ...input, ...path,
+        config: deps.config, humanAuthority: deps.humanAuthority,
         organizationId: actor.tenant.organizationId, teamId: selectedTeamIdOf(actor.tenant),
         ownerUserId: actor.actor.actorId })
       return reply.send(createApiResponse({ revision: result.revision, authorized: result.authorized }))

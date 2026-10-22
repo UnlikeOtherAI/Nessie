@@ -11,13 +11,14 @@ import { executeBuiltinTool } from '../../src/run/tools.js'
 import type { AgenticToolResult, BuiltinToolRuntimeContext } from '../../src/run/tool-types.js'
 import { answerOf, seedSpreadsheetRun, type SpreadsheetFixture } from './spreadsheet-fixture.js'
 import { runDatabaseTest } from './support.js'
+import { prepareLocalFixtureActor } from '../../test-harness/local-human-authority.js'
 
-const actingContext = (fixture: SpreadsheetFixture): BuiltinToolRuntimeContext => ({
+const actingContext = async (fixture: SpreadsheetFixture): Promise<BuiltinToolRuntimeContext> => ({
   ...fixture.context,
-  actorContext: {
+  actorContext: await prepareLocalFixtureActor(fixture.prisma, {
     ...fixture.context.actorContext,
     actionContext: { ...fixture.context.actorContext.actionContext, effectiveUserId: fixture.userId },
-  },
+  }),
   realtimeTransport: {
     ...fixture.context.realtimeTransport,
     publishWs: async () => undefined as never,
@@ -44,7 +45,7 @@ for (const destination of ['threadId', 'channelId'] as const) {
   runDatabaseTest(`sheet_export posts to a ${destination} as the actual delegated requester`, async (t) => {
     const fixture = await seedSpreadsheetRun(`sheet-export-${destination}`)
     t.after(fixture.cleanup)
-    const context = actingContext(fixture)
+    const context = await actingContext(fixture)
     const pageId = await createSheet(fixture)
     const result = await executeBuiltinTool('sheet_export', {
       pageId,
@@ -77,7 +78,7 @@ for (const destination of ['threadId', 'channelId'] as const) {
 runDatabaseTest('a refused export post is correctable and retains the saved file; a corrected call posts', async (t) => {
   const fixture = await seedSpreadsheetRun('sheet-export-refusal')
   t.after(fixture.cleanup)
-  const context = actingContext(fixture)
+  const context = await actingContext(fixture)
   const pageId = await createSheet(fixture)
   const result = await executeBuiltinTool('sheet_export', {
     pageId, postTo: { threadId: context.run.threadId, channelId: context.channel.id },
@@ -105,7 +106,7 @@ runDatabaseTest('a refused export post is correctable and retains the saved file
 runDatabaseTest('export delivery retains the existing private source basis and content-free realtime event', async (t) => {
   const fixture = await seedSpreadsheetRun('sheet-export-disclosure')
   t.after(fixture.cleanup)
-  const context = actingContext(fixture)
+  const context = await actingContext(fixture)
   const events: Array<{ data: { restricted?: boolean; contentPreview?: string } }> = []
   context.realtimeTransport.publishWs = async (_scopes, event) => {
     events.push(event as typeof events[number])
@@ -133,7 +134,7 @@ runDatabaseTest('export ownership never lets send_message claim a foreign or alr
   t.after(async () => {
     try { await fixture.prisma.user.deleteMany({ where: { id: otherUser.id } }) } finally { await fixture.cleanup() }
   })
-  const context = actingContext(fixture)
+  const context = await actingContext(fixture)
   const pageId = await createSheet(fixture)
   const exported = await executeBuiltinTool('sheet_export', { pageId }, context)
   assert.equal(exported.success, true, exported.output)
@@ -166,7 +167,7 @@ runDatabaseTest('export ownership never lets send_message claim a foreign or alr
 runDatabaseTest('a selected-team export cannot post into a sibling team even for an organisation owner', async (t) => {
   const fixture = await seedSpreadsheetRun('sheet-export-team')
   t.after(fixture.cleanup)
-  const context = actingContext(fixture)
+  const context = await actingContext(fixture)
   const project = await fixture.prisma.project.create({
     data: { organizationId: fixture.organizationId, name: 'Sibling project' },
   })
@@ -224,7 +225,7 @@ runDatabaseTest('an export without a person cannot invent a requester for postin
 runDatabaseTest('an export in the requester’s agent conversation retains lineage and cannot self-trigger', async (t) => {
   const fixture = await seedSpreadsheetRun('sheet-export-authorship')
   t.after(fixture.cleanup)
-  const context = actingContext(fixture)
+  const context = await actingContext(fixture)
   const pageId = await createSheet(fixture)
   const channelId = await ensureSharedAgentDm(fixture.prisma, {
     agentId: fixture.agentId, agentName: 'Analyst', organizationId: fixture.organizationId,

@@ -9,6 +9,7 @@ import {
   MarkAlertsReadResponseSchema,
 } from '../contracts/alerts.js'
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
+import { projectDeepCrmAlertDisplay } from '../services/deepcrm-alert-display.js'
 import { getAttentionSummary, listUserAlerts, markUserAlertsRead } from '../services/alerts.js'
 import { AnnouncementMembershipUnavailableError,
   currentAnnouncementTeamIds, materializeAnnouncementAlerts } from '../services/announcement-audience.js'
@@ -22,6 +23,7 @@ import type { RouteDeps } from './types.js'
 export const registerAlertRoutes = (
   app: FastifyInstance, deps: RouteDeps, invitationDisplay: InvitationAlertDisplayDeps = {},
 ): void => {
+  invitationDisplay = { assuranceResolver: deps.uoaAssuranceResolver, ...invitationDisplay }
   const { prisma, realtimeHub, requireActorContext, buildChannelRealtimeScopes } = deps
 
   app.get('/api/alerts', async (request, reply) => {
@@ -54,10 +56,11 @@ export const registerAlertRoutes = (
       throw error
     }
     const result = await listUserAlerts(prisma, {
+      sourceActor: actorContext,
       personNames: organizationPersonNames(prisma, {
-        organizationId: actorContext.tenant.organizationId,
+        organizationId: actorContext.tenant.organizationId, teamId: selectedTeamIdOf(actorContext.tenant),
         uoaIdentity: actorContext.actionContext.uoaIdentity,
-      }),
+      }, deps.personDisplays),
       currentTeamIds,
       organizationId: actorContext.tenant.organizationId,
       teamId: selectedTeamIdOf(actorContext.tenant),
@@ -69,7 +72,8 @@ export const registerAlertRoutes = (
     })
 
     const alerts = await projectInvitationAlertDisplay(prisma, actorContext, result.data, invitationDisplay)
-    return createApiResponse(ListAlertsResponseSchema.parse(alerts), result.meta)
+    const displayed = await projectDeepCrmAlertDisplay(prisma, actorContext, alerts, invitationDisplay)
+    return createApiResponse(ListAlertsResponseSchema.parse(displayed), result.meta)
   })
 
   app.get('/api/alerts/summary', async (request, reply) => {
@@ -86,6 +90,7 @@ export const registerAlertRoutes = (
       throw error
     }
     const summary = await getAttentionSummary(prisma, {
+      sourceActor: actorContext,
       currentTeamIds,
       organizationId: actorContext.tenant.organizationId,
       teamId: selectedTeamIdOf(actorContext.tenant),
@@ -117,6 +122,7 @@ export const registerAlertRoutes = (
       throw error
     }
     const result = await markUserAlertsRead(prisma, {
+      sourceActor: actorContext,
       currentTeamIds,
       organizationId,
       teamId: selectedTeamIdOf(actorContext.tenant),

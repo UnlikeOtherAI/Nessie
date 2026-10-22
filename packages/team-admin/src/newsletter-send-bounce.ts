@@ -62,7 +62,9 @@ export const recordNewsletterDeliveryReport = async (
         CASE WHEN ${statusNamesDeadAddress(status)} AND r.email = ${normalizeOutboundAddress(finalRecipient)}
           THEN 'hard' ELSE 'soft' END AS kind
       FROM newsletter_recipients r
-      WHERE r.id = ${recipientId}::uuid
+      WHERE (r.id = ${recipientId}::uuid OR EXISTS (
+        SELECT 1 FROM newsletter_send_attempts a WHERE a.id=${recipientId}::uuid
+          AND a.id=r.active_send_attempt_id AND a.recipient_id=r.id AND a.message_id=${originalMessageId}))
         AND r.organization_id = ${input.organizationId}::uuid
         AND r.team_id = ${input.teamId}::uuid
         AND r.message_id = ${originalMessageId}
@@ -77,7 +79,12 @@ export const recordNewsletterDeliveryReport = async (
           claimed_at = NULL
       FROM prior
       WHERE r.id = prior.id AND NOT (prior.kind = 'soft' AND prior.bounce IS NOT NULL)
-      RETURNING r.campaign_id, r.email, r.authority_id, r.provider_record_id, prior.state AS was, prior.kind AS kind
+      RETURNING r.campaign_id, r.email, r.authority_id, r.provider_record_id,
+        r.active_send_attempt_id, prior.state AS was, prior.kind AS kind
+    ), attempt_result AS (
+      UPDATE newsletter_send_attempts a SET outcome=CASE WHEN moved.kind='hard' THEN 'bounced' ELSE 'sent' END,
+        failure=${serverWords(input.report, status)},settled_at=now()
+      FROM moved WHERE a.id=moved.active_send_attempt_id AND a.message_id=${originalMessageId}
     ), counted AS (
       UPDATE newsletter_campaigns c
       SET sent_count = c.sent_count + CASE WHEN moved.was IN ('sending', 'failed') THEN 1 ELSE 0 END,

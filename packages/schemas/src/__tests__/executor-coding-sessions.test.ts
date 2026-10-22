@@ -6,6 +6,7 @@ import {
   executorCodingSessionOwnerKeyInput,
   ExecutorCodingSessionsFactsSchema,
   ExecutorCodingSessionSummarySchema,
+  ExecutorCodingSessionRecordSchema,
 } from '../executor-coding-sessions.js'
 import { ExecutorLocalMcpReportSchema, ExecutorMcpCallPayloadSchema } from '../executor-mcp.js'
 
@@ -168,6 +169,11 @@ test('only the coding-sessions report carries sessions, and a session carries no
   assert.equal(ExecutorLocalMcpReportSchema.safeParse([status('kelpie')]).success, false)
   assert.equal(ExecutorCodingSessionSummarySchema.safeParse({ ...session, lastAssistant: 'I edited…' }).success, false)
   assert.equal(ExecutorCodingSessionSummarySchema.safeParse({ ...session, title: 'x'.repeat(121) }).success, false)
+  const record = { ...session, closing: false, ownerAgentName: null,
+    ticketWork: { authorName: null, ticket: null } }
+  assert.equal(ExecutorCodingSessionRecordSchema.parse(record).ticketWork?.authorName, null)
+  assert.equal(ExecutorCodingSessionRecordSchema.safeParse({ ...record,
+    ticketWork: { authorName: '', ticket: null } }).success, false)
 })
 
 test('a session states its turn and when its last turn ended, and an older report without them still parses', () => {

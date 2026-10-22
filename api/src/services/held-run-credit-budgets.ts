@@ -68,6 +68,7 @@ export async function listHeldRunCreditBudgets(
     // grant access to its private conversation title or navigation target.
     const readable = row.channel_id && row.thread_id
       ? await loadRunForActor(prisma, row.run_id, {
+        sourceActor: actor,
         organizationId: scope.organizationId, teamId: scope.teamId,
         userId: actor.actor.actorId,
       }) : null

@@ -499,6 +499,9 @@ them from there:
   not a live turn: `requiresLiveRequester` tools stay closed to it, as they
   do on a `schedule_task` fire. `POST /api/triggers/:id/reauthorize` repairs
   a PA trigger of any type, since each carries the identity it re-stamps.
+  On a local install, the fire checks its saved organisation, team and project
+  membership before identity admission. Lost local access is a restore-access
+  failure; reauthorization is offered only when the saved identity proof needs it.
 - **Only its author sees or changes it.** `resolveAgentTriggerHolder` answers
   the PA with the caller's own triggers on it (`config.createdByUserId`), and
   `isAgentTriggerAccessibleToActor` gives every by-id route the same answer,

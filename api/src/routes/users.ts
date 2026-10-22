@@ -1,3 +1,5 @@
+import { listSelectedTeamPeople } from '../services/selected-team-people.js'
+import { selectedTeamIdOf } from '@nessie/db'
 import { isAdminActor } from '@nessie/schemas'
 
 import type { FastifyInstance } from 'fastify'
@@ -19,14 +21,12 @@ import {
 } from '../services/uoa-avatar.js'
 import { sendLocalMembershipError } from './local-membership-errors.js'
 import {
-  uoaIdentityDirectory,
   type UoaIdentityDirectory,
 } from '../services/uoa-identity-directory.js'
 import {
   createUserForOrganization,
   getOrganizationMembership,
   getOrganizationUserRecord,
-  listUoaUsersForOrganization,
   listUsersForOrganization,
   toMemberDirectoryView,
   UoaIdentityMappingError,
@@ -43,7 +43,7 @@ import type { RouteDeps } from './types.js'
 export const registerUserRoutes = (
   app: FastifyInstance,
   deps: RouteDeps,
-  identityDirectory: UoaIdentityDirectory = uoaIdentityDirectory,
+  identityDirectory: UoaIdentityDirectory = deps.uoaIdentityDirectory,
 ): void => {
   const {
     prisma,
@@ -90,11 +90,8 @@ export const registerUserRoutes = (
         return reply
       }
       try {
-        const members = await identityDirectory.list({
-          externalOrgId: organization.externalOrgId,
-          identity,
-        })
-        const users = await listUoaUsersForOrganization(prisma, organizationId, members)
+        const users = await listSelectedTeamPeople(prisma,{organizationId,
+          teamId:selectedTeamIdOf(actorContext.tenant),identity},identityDirectory)
         return createApiResponse(UserRecordSchema.array().parse(shapeForActor(users)))
       } catch (error) {
         if (error instanceof UoaIdentityMappingError) {

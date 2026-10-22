@@ -1,7 +1,8 @@
 import type { PrismaClient } from '@prisma/client'
 import { hashJsonValue, isJsonRecord, type FileService } from '@nessie/runtime'
 import { EmailAttachmentIdsSchema, EmailDraftPreviewSchema, type AuthorizedActionContext } from '@nessie/schemas'
-import { commsMailboxAgentAuthority, decodeClientsReplyToken, findAgentChannelRole,
+import { prepareCommsMailboxAgentAuthority, type CommsSourceAuthorityDeps,
+  decodeClientsReplyToken, findAgentChannelRole,
   readCommsEmailCoverage } from '@nessie/team-admin'
 import { z } from 'zod'
 import { approvalVisibilityWhere } from '../approvals.js'
@@ -23,6 +24,7 @@ export class ClientsDraftPreviewError extends Error {
 export const readClientsDraftPreview = async (
   prisma: PrismaClient, actor: AuthorizedActionContext, approvalId: string,
   expectedConversationId?: string, files?: FileService,
+  sourceAuthority: CommsSourceAuthorityDeps = {},
 ) => {
   if (actor.actor.actorType !== 'user' || actor.actionContext.agentCredentialId) return null
   const approval = await prisma.approvalRequest.findFirst({ where: {
@@ -48,9 +50,9 @@ export const readClientsDraftPreview = async (
     || connection.teamId !== stream.endpoint.teamId) return null
   const role = await findAgentChannelRole(prisma, { endpointId: stream.endpointId, agentId: approval.agentId })
   if (!role) return null
-  const authority = await commsMailboxAgentAuthority(prisma, {
+  const authority = await (await prepareCommsMailboxAgentAuthority(prisma, {
     endpointId: stream.endpointId, agentId: approval.agentId, sending: true,
-  })
+  }, sourceAuthority))(prisma)
   if (authority === 'unavailable') throw new ClientsDraftPreviewError(503, 'AUTHORITY_UNAVAILABLE',
     'Mailbox permissions could not be checked. Try again.')
   if (authority !== 'allowed') return null
@@ -116,6 +118,7 @@ export const readClientsDraftPreview = async (
 /** The Inbox projects a pinned frozen proposal without exposing its activity channel. */
 export const readConversationClientsDraftPreview = async (
   prisma: PrismaClient, actor: AuthorizedActionContext, conversationId: string, files?: FileService,
+  sourceAuthority: CommsSourceAuthorityDeps = {},
 ) => {
   if (actor.actor.actorType !== 'user' || actor.actionContext.agentCredentialId) return null
   const access = await loadCommsConversationAccess(prisma, actor, conversationId)
@@ -126,5 +129,5 @@ export const readConversationClientsDraftPreview = async (
     AND: [approvalVisibilityWhere(actor)],
     run: { threadId: access.conversation.agentThreadId, status: 'waiting_approval' },
   }, orderBy: { createdAt: 'desc' }, select: { id: true } })
-  return approval ? readClientsDraftPreview(prisma, actor, approval.id, conversationId, files) : null
+  return approval ? readClientsDraftPreview(prisma, actor, approval.id, conversationId, files, sourceAuthority) : null
 }

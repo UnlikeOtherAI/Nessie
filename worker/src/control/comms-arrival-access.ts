@@ -21,6 +21,7 @@ export const loadEmailArrivalOwner = async (
   prisma: PrismaClient,
   input: { connectionId: unknown; organizationId: string; ownerUserId: string;
     source?: unknown; teamId?: unknown; ownershipRevision?: unknown },
+  deps: { humanAuthorityAdmission?: import('@nessie/runtime').HumanAuthorityAdmission } = {},
 ): Promise<{ ownerUserId: string; teamId: string } | null> => {
   const { connectionId } = input
   const parsedId = z.string().uuid().safeParse(connectionId)
@@ -35,12 +36,13 @@ export const loadEmailArrivalOwner = async (
       id: parsedId.data, organizationId: input.organizationId,
       OR: [{ ownerUserId: input.ownerUserId, teamId: null }, { ownerUserId: null, teamId: team.data }], status: 'active',
       ownershipRevision: revision.data,
-    }, select: { ownerUserId: true } })
+    }, select: { ownerUserId: true, authorizationOrigin: true } })
     if (!mailbox) return null
     const decision = await authorizeMailEvents(prisma, {
-      organizationId: input.organizationId, userId: input.ownerUserId, teamId: team.data,
-      requireManager: mailbox.ownerUserId === null,
-    })
+      organizationId: input.organizationId, userId: input.ownerUserId,
+      teamId: mailbox.ownerUserId === null ? team.data : null,
+      requireManager: mailbox.ownerUserId === null, sourceOrigin: mailbox.authorizationOrigin,
+    }, undefined, { humanAuthority: deps.humanAuthorityAdmission })
     if (decision === 'unavailable') throw new Error('Mail arrival authority unavailable')
     return decision === 'allowed' ? { ownerUserId: input.ownerUserId, teamId: team.data } : null
   }
@@ -54,12 +56,13 @@ export const loadEmailArrivalOwner = async (
       provider: { in: ['google', 'microsoft'] },
     },
     select: { ownerUserId: true, organizationId: true, teamId: true,
-      provider: true, grantedScopes: true, disabledCapabilities: true },
+      authorizationOrigin: true, provider: true, grantedScopes: true, disabledCapabilities: true },
   })
   if (!connection || !commsMailSyncEnabled(connection)) return null
   const decision = await authorizeMailEvents(prisma, {
     organizationId: connection.organizationId, userId: connection.ownerUserId, teamId: connection.teamId,
-  })
+    sourceOrigin: connection.authorizationOrigin,
+  }, undefined, { humanAuthority: deps.humanAuthorityAdmission })
   if (decision === 'unavailable') throw new Error('Mail arrival authority unavailable')
   return decision === 'allowed' ? { ownerUserId: connection.ownerUserId, teamId: connection.teamId } : null
 }
@@ -139,7 +142,7 @@ export const resolveEmailArrivalRunOwner = async (
     connectionId: input.payload['connectionId'], source: input.payload['source'],
     ownershipRevision: input.payload['ownershipRevision'], teamId: origin.teamId,
     organizationId: origin.organizationId, ownerUserId: origin.userId,
-  })
+  }, deps)
   if (!mail || !(await canReceiveEmailArrival(prisma, {
     ownerUserId: mail.ownerUserId, organizationId: origin.organizationId,
     agentId: input.agentId, connectionId: input.payload['connectionId'], source: input.payload['source'],

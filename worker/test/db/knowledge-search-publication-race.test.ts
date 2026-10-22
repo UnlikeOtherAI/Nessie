@@ -12,7 +12,7 @@ import { emailReplyReviewedDocumentSources } from '../../src/run/pa-tools/knowle
 import type { RunContext } from '../../src/run/execute/types.js'
 import type { BuiltinToolRuntimeContext } from '../../src/run/tool-types.js'
 import { withSmtp } from './clients-email-smtp-fixture.js'
-import { runDatabaseTest } from './support.js'
+import { admitLocalActor, runDatabaseTest } from './support.js'
 
 const vector = `[${[1, ...Array<number>(EMBEDDING_DIMENSIONS - 1).fill(0)].join(',')}]`
 
@@ -46,8 +46,9 @@ runDatabaseTest('real hybrid publication changes cannot relabel old snippets, in
     organizationId: f.org.id, purpose: 'Exact publication source test' } })
   const message = await f.prisma.message.create({ data: { threadId: f.thread.id, role: 'system',
     agentId: f.agent.id, content: 'Received UID 10' } })
-  const actorContext = { ...f.actor, actor: { actorType: 'agent' as const, actorId: f.agent.id },
-    actionContext: { ...f.actor.actionContext, purpose: EMAIL_TRIGGER_REPLY_PURPOSE } }
+  const actorContext = await admitLocalActor(f.prisma, { ...f.actor,
+    actor: { actorType: 'agent' as const, actorId: f.agent.id },
+    actionContext: { ...f.actor.actionContext, purpose: EMAIL_TRIGGER_REPLY_PURPOSE } })
   const context = { agent: { ...f.agent, agentKind: 'personal_assistant', effort: 'medium' },
     channel: { ...f.channel, owningTeamId: f.team.id }, run, task, boundAgentIds: [],
     consumedSources: createConsumedSourceSink() } as RunContext

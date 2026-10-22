@@ -170,7 +170,7 @@ export const TransitionTaskBodySchema = z.object({
 
 export const AssignableUserSchema = z.object({
   id: UserIdSchema,
-  displayName: NonEmptyStringSchema,
+  displayName: NonEmptyStringSchema.nullable(),
 })
 export type AssignableUser = z.infer<typeof AssignableUserSchema>
 

@@ -1,3 +1,4 @@
+import type { HumanAuthorityAdmission } from '@nessie/runtime'
 import { channelInTeamWhere, selectedTeamIdOf, workflowInstallationInTeamWhere } from '@nessie/db'
 import type { PrismaClient } from '@prisma/client'
 import { isJsonRecord } from '@nessie/runtime'
@@ -38,6 +39,7 @@ export const dispatchEventTriggers = async (
   prisma: PrismaClient,
   input: TriggerEventDispatchJobPayload,
   emailArrivalReadDeps: EmailArrivalReadDeps = {},
+  humanAuthorityAdmission?: HumanAuthorityAdmission,
 ): Promise<void> => {
   const isMailArrival = input.eventType === EMAIL_RECEIVED_EVENT_TYPE
   const mail = isMailArrival && input.actorContext.actor.actorType === 'user'
@@ -48,7 +50,7 @@ export const dispatchEventTriggers = async (
       teamId: input.actorContext.tenant.teamId,
       organizationId: input.actorContext.tenant.organizationId,
       ownerUserId: input.actorContext.actor.actorId,
-    }) : null
+    }, { humanAuthorityAdmission }) : null
   if (isMailArrival && !mail) return
   // The event's team: the mail account's for an arrival, otherwise the team the
   // event was raised in. Only triggers whose room or installation is in it
@@ -185,6 +187,7 @@ export const dispatchEventTriggers = async (
     const agent = trigger.agent
 
     await queueTriggerRun(prisma, {
+    humanAuthorityAdmission,
       emailArrivalReadDeps,
       dedupeKey,
       payload,

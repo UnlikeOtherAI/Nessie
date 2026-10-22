@@ -15,7 +15,7 @@ export const registerAgentMailFolderRoutes = (app: FastifyInstance, deps: RouteD
       const mailbox = await manageableMailboxForAgent(deps.prisma, {
         agentId, organizationId: actor.tenant.organizationId, teamId: actor.tenant.teamId ?? null,
         userId: actor.actor.actorId, uoaIdentity: actor.actionContext.uoaIdentity,
-      })
+      }, { actorContext: actor, assuranceResolver: deps.uoaAssuranceResolver })
       if (!mailbox) return sendApiError(reply, 404, 'NOT_FOUND', 'Mailbox not found.')
       if (!await moveMailboxMessage(deps.prisma, { mailboxId: mailbox.id, messageId, folder })) {
         return sendApiError(reply, 404, 'NOT_FOUND', 'Message not found.')
@@ -32,14 +32,16 @@ export const registerAgentMailFolderRoutes = (app: FastifyInstance, deps: RouteD
     const { agentId } = request.params as { agentId: string }
     const input = { agentId, organizationId: actor.tenant.organizationId,
       teamId: actor.tenant.teamId ?? null, userId: actor.actor.actorId, uoaIdentity: actor.actionContext.uoaIdentity }
-    const mailbox = await readableMailboxForAgent(deps.prisma, input)
+    const mailbox = await readableMailboxForAgent(deps.prisma, input,
+      { actorContext: actor, assuranceResolver: deps.uoaAssuranceResolver })
     if (!mailbox) return sendApiError(reply, 404, 'NOT_FOUND', 'Mailbox not found.')
     const query = request.query as { q?: string }
     const results = await searchMailboxMessages(deps.prisma, deps.sharedModelClient, {
       mailboxId: mailbox.id, query: typeof query.q === 'string' ? query.q : '', actor,
     })
     // Query-vector latency is never a reason to return a mailbox after its live grant was revoked.
-    if (!await readableMailboxForAgent(deps.prisma, input)) {
+    if (!await readableMailboxForAgent(deps.prisma, input,
+      { actorContext: actor, assuranceResolver: deps.uoaAssuranceResolver })) {
       return sendApiError(reply, 404, 'NOT_FOUND', 'Mailbox not found.')
     }
     return reply.send(createApiResponse({ results }))
@@ -51,7 +53,7 @@ export const registerAgentMailFolderRoutes = (app: FastifyInstance, deps: RouteD
     const mailbox = await manageableMailboxForAgent(deps.prisma, {
       agentId, organizationId: actor.tenant.organizationId, teamId: actor.tenant.teamId ?? null,
       userId: actor.actor.actorId, uoaIdentity: actor.actionContext.uoaIdentity,
-    })
+    }, { actorContext: actor, assuranceResolver: deps.uoaAssuranceResolver })
     if (!mailbox) return sendApiError(reply, 404, 'NOT_FOUND', 'Mailbox not found.')
     const body = request.body as { address?: string } | null
     if (!body || typeof body.address !== 'string') return sendApiError(reply, 400, 'INVALID_INPUT', 'Sender address required.')

@@ -151,7 +151,7 @@ export const loadAgentStatus = async (
   const readableActiveSubAgents = await Promise.all(agent.childAgents.map(async (childAgent) => {
     const childTask = childAgent.tasks[0]
     if (!childTask || !options?.visibility || !(await canUserReadRunDerivedRecord(prisma, {
-      organizationId: options.visibility.organizationId,
+      organizationId: options.visibility.organizationId, sourceActor: options.visibility.sourceActor,
       runId: childTask.runId,
       uoaIdentity: options.visibility.uoaIdentity,
       userId: options.visibility.userId,
@@ -257,7 +257,7 @@ export const loadAgentActivity = async (
   const readableChildTasks = await Promise.all(agent.childAgents.map(async (childAgent) => {
     const childTask = childAgent.tasks[0]
     if (!childTask || !options?.visibility || !(await canUserReadRunDerivedRecord(prisma, {
-      organizationId: options.visibility.organizationId,
+      organizationId: options.visibility.organizationId, sourceActor: options.visibility.sourceActor,
       runId: childTask.runId,
       uoaIdentity: options.visibility.uoaIdentity,
       userId: options.visibility.userId,
@@ -420,7 +420,11 @@ export const loadAgentChildren = async (
         : {
             OR: [
               { bindings: { some: { channel: buildAccessibleChannelWhere(visibility) } } },
-              { ownerMembership: { deactivatedAt: null }, ownerUserId: visibility.userId },
+              { ownerUserId: visibility.userId, ...(visibility.uoaMembershipVerified ? {} : {
+                ownerPrincipal: { uoaSub: null, organizationMembers: { some: {
+                  organizationId, deactivatedAt: null, role: { not: null },
+                } } },
+              }) },
             ],
           }),
     },

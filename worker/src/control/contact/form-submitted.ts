@@ -53,7 +53,6 @@ type Submission = SubmissionForRecord & {
   notifySkipped: string | null
   organizationId: string
   recordSettledAt: Date | null
-  team: { name: string }
 }
 
 const readSubmission = (prisma: PrismaClient, submissionId: string): Promise<Submission | null> =>
@@ -68,7 +67,6 @@ const readSubmission = (prisma: PrismaClient, submissionId: string): Promise<Sub
         },
       },
       marketing: true, notifiedAt: true, notifySkipped: true, organizationId: true, recordSettledAt: true,
-      team: { select: { name: true } },
     },
   })
 
@@ -150,7 +148,7 @@ const tellTeam = (
     values,
   })
   // A From name is one header line.
-  const teamName = submission.team.name.replace(/\s+/g, ' ').trim()
+  const teamName = submission.form.title.replace(/\s+/g, ' ').trim()
   return sendSubmissionEmail(deps, {
     attempt,
     kind: 'notify',

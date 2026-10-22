@@ -1,3 +1,4 @@
+import { makeFakePrisma as makePushFixture } from './push-dispatch-test-support.js'
 import assert from 'node:assert/strict'
 import crypto from 'node:crypto'
 import test from 'node:test'
@@ -85,67 +86,10 @@ const baseState = (tokens: TokenRow[], creds: CredRow[] = [apnsCred(), fcmCred()
   ],
 })
 
-const makeFakePrisma = (state: FakeState): PushDispatchPrisma =>
-  ({
-    // The exactly-once claim (`push_send_claims`). A fresh fake always wins it;
-    // the losing side is proved against the real unique index in
-    // `test/db/push-dispatch-idempotency.test.ts`.
-    $executeRaw: async () => 1,
-    agent: {
-      findMany: async () => [],
-    },
-    pushCredential: {
-      findMany: async () => state.creds,
-    },
-    channelMember: {
-      findMany: async () => state.tokens.map((token) => ({ userId: token.userId, muted: false })),
-    },
-    deviceToken: {
-      findMany: async ({
-        where,
-      }: {
-        where: { organizationId: string; userId: { in: string[] } }
-      }) =>
-        state.tokens.filter((token) => where.userId.in.includes(token.userId)),
-      deleteMany: async ({ where }: { where: { id: { in: string[] } } }) => {
-        state.deleted.push(...where.id.in)
-        return { count: where.id.in.length }
-      },
-    },
-    channel: {
-      findUnique: async () => ({ label: 'General' }),
-    },
-    message: {
-      findUnique: async () => ({
-        agent: null,
-        agentId: null,
-        basisScopes: [],
-        user: { displayName: 'Author' },
-      }),
-    },
-    mcpOAuthSecret: {
-      findUnique: async ({ where }: { where: { ref: string } }) =>
-        state.secrets.find((secret) => secret.ref === where.ref) ?? null,
-    },
-    user: {
-      findMany: async ({ where }: { where: { id: { in: string[] } } }) =>
-        where.id.in.map((id) => ({ id, preferences: null })),
-      findUnique: async () => ({ displayName: 'Author' }),
-    },
-    pushDelivery: {
-      create: async ({ data }: { data: DeliveryRow }) => {
-        state.deliveries.push(data)
-        return { id: crypto.randomUUID(), createdAt: new Date(), ...data }
-      },
-    },
-    $queryRaw: async () => [{ unread_count: 0 }],
-    userAlert: {
-      count: async () => 0,
-    },
-    userPushSurfacePresence: {
-      findMany: async () => [],
-    },
-  }) as unknown as PushDispatchPrisma
+const makeFakePrisma = (state: FakeState): PushDispatchPrisma => makePushFixture({ ...state,
+  channel: { label: 'General' }, members: state.tokens.map(token => ({ userId: token.userId, muted: false })),
+  users: state.tokens.map(token => ({ id: token.userId, preferences: null })),
+})
 
 const sequenceSenders = (sequences: Record<string, PushResult[]>): {
   calls: Map<string, number>
@@ -170,9 +114,9 @@ const sequenceSenders = (sequences: Record<string, PushResult[]>): {
 const payload = () => ({
   messageId: crypto.randomUUID(),
   authorUserId: crypto.randomUUID(),
-  channelId: crypto.randomUUID(),
-  threadId: crypto.randomUUID(),
-  organizationId: crypto.randomUUID(),
+  channelId: 'channel-1',
+  threadId: 'thread-1',
+  organizationId: 'org-1',
   contentSnippet: 'hello world',
   mentionUserIds: [],
 })

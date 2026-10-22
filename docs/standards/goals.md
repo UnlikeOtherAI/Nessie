@@ -192,3 +192,8 @@ preserves original root age, usage and every prior/unknown receipt. Supplied and
 captured numbers guide proportionate effort without restricting admission.
 Helpers share cancellation and authority. Provider context/protocol constraints
 and explicit transport deadlines remain per-operation contracts.
+
+Ticket specialist goal reads narrow the independently admitted ticket owner grant to the exact
+owning work, root run, project and selected team. The persisted work, admitted goal and delegation
+must agree on the original authorizer. Missing or revoked legacy authority holds the inherited read;
+the current editor or machine actor never supplies replacement human authority.

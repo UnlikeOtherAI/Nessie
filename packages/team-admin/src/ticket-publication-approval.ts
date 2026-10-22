@@ -1,3 +1,4 @@
+import type { PrivateTicketOwnerGrant } from '@nessie/runtime'
 import type { Prisma, PrismaClient } from '@prisma/client'
 import { APPROVAL_ACTIONS, FrozenTicketCommentPublicationSchema } from '@nessie/schemas'
 import { z } from 'zod'
@@ -18,7 +19,10 @@ export const loadTicketPublicationApproval = async (
   })
   const approval = row?.approval
   const parsed = ResumeSchema.safeParse(approval?.resumeState)
-  if (!row || !approval || !parsed.success || approval.action !== APPROVAL_ACTIONS.toolInvoke
+  if (!row || !approval || !parsed.success
+    || !row.connectionAuthorityEpochId
+    || row.connectionAuthorityEpochId !== parsed.data.args.connectionAuthorityEpochId
+      || approval.action !== APPROVAL_ACTIONS.toolInvoke
     || approval.toolName !== 'ticket_comment_add' || approval.organizationId !== row.organizationId
     || approval.teamId !== row.teamId || approval.requiredApproverUserId !== row.ownerUserId
     || approval.agentId !== row.agentId || approval.runId !== row.runId
@@ -51,9 +55,10 @@ export const bindTicketPublicationApproval = async (
 /** Owner approval does not revive ended work, a moved ticket or a disconnected provider. */
 export const assertTicketPublicationApprovable = async (
   prisma: PrismaClient, input: { approvalId: string; organizationId: string; teamId: string; ownerUserId: string },
+  ownerGrant?: PrivateTicketOwnerGrant,
 ): Promise<void> => {
   const { row, approval, draft } = await loadTicketPublicationApproval(prisma, input)
   if (row.state !== 'staged' || approval.status !== 'pending' || approval.expiresAt <= new Date()
     || row.expiresAt <= new Date()) throw ticketPublicationRefused()
-  await assertLiveTicketPublication(prisma, draft)
+  await assertLiveTicketPublication(prisma, draft, { ownerGrant })
 }

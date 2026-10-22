@@ -8,6 +8,7 @@ import {
 } from '../../src/components/features/executors/home/AddComputerDialog'
 import { COMPUTER_DOWNLOADS } from '../../src/components/features/executors/home/computer-downloads'
 import { ComputerPage } from '../../src/components/features/executors/home/ComputerPage'
+import { useComputerAccessWords } from '../../src/components/features/executors/home/useComputersHomeData'
 import { ComputersHome } from '../../src/components/features/executors/home/ComputersHome'
 import type {
   ComputerAllowed, ComputerDetail, ComputerPageActions,
@@ -16,7 +17,7 @@ import type {
   ComputerOs, ComputerSummary, ComputersHomeData, ComputersShell, DownloadsManifest,
 } from '../../src/components/features/executors/home/computers-home-model'
 import type { UserRecord } from '../../src/lib/api-client'
-import { initializeLocalization } from '../../src/i18n/i18n'
+import i18n, { initializeLocalization } from '../../src/i18n/i18n'
 import { AdminSidebarNav } from '../../src/layouts/admin-shell/AdminSidebarNav'
 import '../../src/styles.css'
 
@@ -115,7 +116,7 @@ const studioMac: ComputerDetail = {
   ],
   sharing: {
     candidates: {
-      people: USERS.slice(1).map((user) => ({ id: user.id, name: user.displayName })),
+      people: USERS.slice(1).map((user) => ({ id: user.id, name: user.displayName ?? i18n.t('unknownUser', { ns: 'common' }) })),
       projects: [{ id: 'project-mobile', name: 'Mobile app' }],
     },
     everyoneInTeam: false,
@@ -176,6 +177,8 @@ const OS_PARAM: Record<string, ComputerOs> = { linux: 'linux', mac: 'macos', win
 const Fixture = () => {
   const location = useLocation()
   const params = new URLSearchParams(location.search)
+  const accessWords = useComputerAccessWords()
+  const unavailable = params.get('identity') === 'unavailable'
   const first = params.get('state') === 'first'
   const os = OS_PARAM[params.get('os') ?? 'mac']
   const shell: ComputersShell = params.get('desktop') === '1'
@@ -183,7 +186,9 @@ const Fixture = () => {
     : { kind: 'web', ...(os ? { visitorOs: os } : {}) }
   const drafts = Number(params.get('drafts') ?? 0)
   const teamId = params.get('team') === 'other' ? 'bbbbbbbb-0000-4000-8000-000000000002' : TEAM_ID
-  const computers = first ? team : [...yours, ...sharedWithYou, ...team]
+  const shared = unavailable ? sharedWithYou.map(computer => ({ ...computer,
+    access: accessWords({ kind: 'person', owner: { userId: USERS[0]!.id, name: null } }) })) : sharedWithYou
+  const computers = first ? team : [...yours, ...shared, ...team]
   const data: ComputersHomeData = {
     computers, firstTime: first, total: computers.length,
     ...(drafts > 0 ? { drafts: { computer: 'Studio Mac', count: drafts } } : {}),
@@ -198,7 +203,9 @@ const Fixture = () => {
     state: (['slow', 'online', 'cancelled'] as const).find((value) => value === params.get('connect')) ?? 'waiting',
   }
   const page = params.get('page')
-  const computer = params.get('access') === 'team' ? teamMachine : studioMac
+  const baseComputer = params.get('access') === 'team' ? teamMachine : studioMac
+  const computer = unavailable ? { ...baseComputer, sessions: baseComputer.sessions.map(session => ({ ...session,
+    ticket: session.ticket ? { ...session.ticket, author: null } : null })) } : baseComputer
   return (
     <div className="flex min-h-screen flex-col bg-[color:var(--bg)] text-[color:var(--tx)] md:flex-row">
       <div className="hidden w-64 shrink-0 md:block md:min-h-screen md:self-stretch"

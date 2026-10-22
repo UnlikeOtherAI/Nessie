@@ -51,7 +51,7 @@ const form = (over: Partial<ContactFormPublic> = {}): ContactFormPublic => Conta
   language: 'en-GB',
   style: 'classic',
   successMessage: '',
-  teamName: 'Acme Coffee',
+  brandName: 'Acme Coffee',
   title: 'Write to us',
   ...over,
 })

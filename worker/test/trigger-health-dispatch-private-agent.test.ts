@@ -19,6 +19,7 @@ test('a private agent health alert reaches its active owner alone', async () => 
   const alertRows: Array<{ userId: string }> = []
   let ownerListRead = false
   const prisma = {
+    organization: { findUnique: async () => ({ externalOrgId: null }) },
     agentTrigger: {
       findUnique: async () => ({
         agent: {
@@ -51,7 +52,7 @@ test('a private agent health alert reaches its active owner alone', async () => 
   } as unknown as PrismaClient
 
   await handleTriggerHealthAlert(
-    { prisma },
+    { prisma, encryptionKeyRing: ENCRYPTION_KEY_RING },
     {
       healthRevision: 1,
       reason: 'uoa_identity_unverifiable',

@@ -1,6 +1,7 @@
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify'
 
 import { createApiResponse, sendApiError } from '../lib/api.js'
+import { invalidateUoaLiveCaches } from '@nessie/runtime'
 import { readAvatarUpload, sendAvatarRelayError } from './avatar-upload.js'
 import {
   deleteUoaUserAvatar,
@@ -55,6 +56,12 @@ export const registerProfileAvatarRoutes = (
     return { userId: actorContext.actor.actorId, uoaSub }
   }
 
+  /**
+   * The picture now lives at UOA and the local `User.avatarUrl` mirror holds
+   * the previous one, so it is dropped once the relay succeeded. Display data:
+   * a failure here must not turn a stored picture into an error.
+   */
+
   app.put('/api/auth/me/avatar/uoa', { config: { sessionAuthority: 'organization' } }, async (request, reply) => {
     const subject = await requireOwnSubject(request, reply)
     if (!subject) return reply
@@ -75,6 +82,7 @@ export const registerProfileAvatarRoutes = (
       throw error
     }
 
+    invalidateUoaLiveCaches()
     return createApiResponse({ ok: true })
   })
 
@@ -95,6 +103,7 @@ export const registerProfileAvatarRoutes = (
       throw error
     }
 
+    invalidateUoaLiveCaches()
     return createApiResponse({ ok: true })
   })
 }

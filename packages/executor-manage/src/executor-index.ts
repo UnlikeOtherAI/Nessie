@@ -2,6 +2,7 @@ import { Prisma, type PrismaClient } from '@prisma/client'
 import { buildPage, decodeKeysetCursor, resolvePageLimit, type PaginationParams,
   type AuthorizedActionContext } from '@nessie/schemas'
 import { executorSharingVisibility } from './executor-shared-access.js'
+import { executorHumanOrganizationRole, executorHumanSharingScope } from './executor-human-authority.js'
 import { recordFromRow } from './executor-inventory-record.js'
 import { executorViewerAccess, executorViewerAccessInclude } from './executor-viewer-access.js'
 import { isOrganizationManager, requireHumanActor } from './executor-access.js'
@@ -17,19 +18,17 @@ const readExecutors = async (
   const userId = requireHumanActor(actorContext)
   if (!userId) return { rows: [], total: 0, userId: undefined }
   const organizationId = actorContext.tenant.organizationId
-  const [membership, projectMemberships] = await Promise.all([
-    prisma.organizationMember.findUnique({
-      where: { organizationId_userId: { organizationId, userId } },
-      select: { deactivatedAt: true, role: true },
-    }),
+  const role = await executorHumanOrganizationRole(prisma, organizationId, userId, actorContext)
+  if (!role) return { rows: [], total: 0, userId }
+  const projectMemberships = await
     prisma.projectMember.findMany({
       where: { userId, project: { organizationId } },
       select: { projectId: true },
-    }),
-  ])
-  if (!membership || membership.deactivatedAt) return { rows: [], total: 0, userId }
+    })
+  const canonical = await executorHumanSharingScope(prisma, actorContext)
+  if (actorContext.actionContext.uoaIdentity && !canonical) return { rows: [], total: 0, userId }
   await expireStaleExecutorHeartbeats(prisma, { organizationId }, now)
-  const visibleSharedScope = isOrganizationManager(membership.role)
+  const visibleSharedScope = isOrganizationManager(role)
   const projectIds = projectMemberships.map((entry) => entry.projectId)
   const teamScope = await executorInSelectedTeamWhere(prisma, actorContext.tenant)
   const where: Prisma.ExecutorWhereInput = {
@@ -37,7 +36,7 @@ const readExecutors = async (
       AND: [teamScope],
       removedAt: null,
       OR: [
-        executorSharingVisibility(userId),
+        executorSharingVisibility(userId, canonical),
         { scopeKind: 'organization' },
         ...(visibleSharedScope ? [{ scopeKind: 'project' as const }] : []),
         ...(projectIds.length > 0 ? [{ scopeKind: 'project' as const, projectId: { in: projectIds } }] : []),

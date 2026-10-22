@@ -205,3 +205,11 @@ Evidence self-review matched every package total, the actual worker build and
 production-source typecheck scope against the raw logs. Only this guide changes
 after the runtime freeze; no production code, assertion, fixture or schema was
 edited during verification. Full PR/CI delivery decisions remain with the parent.
+
+
+MCP Connect protocol fixtures declare genuine unbound principals and their current
+selected-team membership before exercising OAuth, recovery and manager decisions.
+The selected-team unit contract refuses role-only bound access without an original
+private admission receipt; positive bound admission remains covered by the real
+signed, encrypted-custody `test:sso-mcp-authority` PostgreSQL gate. The MCP package's
+normal `test` task retains all Connect and selected-team negative assertions.

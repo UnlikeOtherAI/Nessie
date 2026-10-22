@@ -4,13 +4,10 @@ import test from 'node:test'
 import Fastify, { type FastifyReply } from 'fastify'
 import type { PrismaClient } from '@prisma/client'
 import { projectInTeamWhere } from '@nessie/team-admin'
-import {
-  RunExecuteJobPayloadSchema,
-  type AuthorizedActionContext,
-} from '@nessie/schemas'
+import type { AuthorizedActionContext } from '@nessie/schemas'
 
 import { registerTriggerRoutes } from '../src/routes/triggers.js'
-import { queueTriggerRun } from '@nessie/worker'
+import { assertScheduledTriggerOriginal } from './fixtures/scheduled-trigger-origin.js'
 
 const ORGANIZATION_ID = '20000000-0000-4000-8000-000000000001'
 const PROJECT_ID = '20000000-0000-4000-8000-000000000002'
@@ -24,7 +21,6 @@ const DELIVERY_ID = '20000000-0000-4000-8000-000000000009'
 const MESSAGE_ID = '20000000-0000-4000-8000-00000000000a'
 const RUN_ID = '20000000-0000-4000-8000-00000000000b'
 const TASK_ID = '20000000-0000-4000-8000-00000000000c'
-const OTHER_ID = '20000000-0000-4000-8000-00000000000f'
 
 const actorContext: AuthorizedActionContext = {
   actor: { actorId: USER_ID, actorType: 'user', roles: ['owner'] },
@@ -55,8 +51,14 @@ const createHarness = (
   const organizationMemberQueries: Array<Record<string, unknown>> = []
   const teamQueries: Array<Record<string, unknown>> = []
   const now = new Date('2026-07-19T10:00:00.000Z')
+  const localAuthority = {
+    organization: { findUnique: async () => ({ externalOrgId: null }) },
+    user: { findUnique: async () => ({ uoaSub: null }) },
+    teamMember: { count: async () => 1, findMany: async () => [{ teamId: TEAM_ID }] },
+  }
 
   const tx = {
+    ...localAuthority,
     agentTriggerDelivery: {
       create: async () => ({ id: DELIVERY_ID }),
       update: async () => ({}),
@@ -97,6 +99,7 @@ const createHarness = (
     $queryRaw: async () => [{ default_run_credit_cap: null }],
   }
   const prisma = {
+    ...localAuthority,
     agent: {
       findUnique: async () => ({
         agentKind: 'shared',
@@ -141,7 +144,7 @@ const createHarness = (
     organizationMember: {
       findFirst: async (args: { where: Record<string, unknown> }) => {
         organizationMemberQueries.push(args.where)
-        return { id: 'organization-member' }
+        return { id: 'organization-member', role: 'owner', deactivatedAt: null, user: { uoaSub: null } }
       },
     },
     project: {
@@ -156,7 +159,8 @@ const createHarness = (
     team: {
       findFirst: async (args: { where: Record<string, unknown> }) => {
         teamQueries.push(args.where)
-        return { id: TEAM_ID }
+        return { id: TEAM_ID, externalOrgId: null, externalTeamId: null,
+          project: { organization: { externalOrgId: null } } }
       },
     },
     thread: {
@@ -212,86 +216,7 @@ const createHarness = (
   }
 }
 
-test('REST schedule creation stamps trusted scope through run.execute', async () => {
-  const harness = createHarness(actorContext)
-  try {
-    const response = await harness.app.inject({
-      method: 'POST',
-      url: `/api/agents/${AGENT_ID}/triggers`,
-      payload: {
-        config: {
-          createdByUserId: OTHER_ID,
-          createdViaTool: true,
-          interval_minutes: 60,
-          launchOrigin: {
-            organizationId: OTHER_ID,
-            teamId: OTHER_ID,
-            userId: OTHER_ID,
-          },
-        },
-        targetThreadId: THREAD_ID,
-        type: 'interval',
-      },
-    })
-
-    assert.equal(response.statusCode, 201)
-    // The authorship stamp is the session's user too, never the body's.
-    assert.deepEqual(harness.getPersistedConfig(), {
-      authorUserId: USER_ID,
-      createdByUserId: USER_ID,
-      interval_minutes: 60,
-      launchOrigin: {
-        organizationId: ORGANIZATION_ID,
-        projectId: PROJECT_ID,
-        teamId: TEAM_ID,
-        userId: USER_ID,
-      },
-    })
-    assert.deepEqual(harness.getTeamQueries()[0], {
-      id: TEAM_ID,
-      members: { some: { userId: USER_ID } },
-      project: { organizationId: ORGANIZATION_ID },
-      projectId: PROJECT_ID,
-    })
-
-    await queueTriggerRun(harness.prisma, {
-      dedupeKey: 'rest-schedule:first-fire',
-      payload: { scheduledFor: '2026-07-19T11:00:00.000Z' },
-      source: 'scheduler',
-      trigger: {
-        agent: {
-          agentKind: 'shared',
-          organizationId: ORGANIZATION_ID,
-          projectId: null,
-          teamId: null,
-        },
-        agentId: AGENT_ID,
-        config: harness.getPersistedConfig(),
-        id: TRIGGER_ID,
-        targetChannelId: CHANNEL_ID,
-        targetThreadId: THREAD_ID,
-        type: 'interval',
-      },
-    })
-
-    const payload = RunExecuteJobPayloadSchema.parse(
-      harness.getQueuePayloads()[0],
-    )
-    assert.equal(payload.actorContext.actionContext.effectiveUserId, USER_ID)
-    assert.deepEqual(harness.getOrganizationMemberQueries(), [{
-      deactivatedAt: null,
-      organizationId: ORGANIZATION_ID,
-      userId: USER_ID,
-    }])
-    assert.deepEqual(payload.actorContext.tenant, {
-      organizationId: ORGANIZATION_ID,
-      projectId: PROJECT_ID,
-      teamId: TEAM_ID,
-    })
-  } finally {
-    await harness.app.close()
-  }
-})
+test('REST schedule creation stamps trusted scope through run.execute', assertScheduledTriggerOriginal)
 
 test('REST schedule creation rejects a missing active team before write', async () => {
   const harness = createHarness({

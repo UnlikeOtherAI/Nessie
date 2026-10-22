@@ -38,7 +38,8 @@ export const registerDeviceRoutes = (app: FastifyInstance, deps: RouteDeps): voi
     const userId = actorContext.actor.actorId
 
     const registrationVersion = BigInt(actorContext.actionContext.pushRegistrationVersion ?? '0')
-    const result = await registerDeviceToken(prisma, { ...body, organizationId, registrationVersion, userId })
+    const result = await registerDeviceToken(prisma, { ...body, organizationId, registrationVersion, userId,
+      uoaIdentity: actorContext.actionContext.uoaIdentity })
     if (result.kind === 'ownership_proof_required') {
       sendApiError(reply, 403, 'DEVICE_OWNERSHIP_PROOF_REQUIRED', 'This device must approve its account switch.')
       return reply

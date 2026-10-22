@@ -74,13 +74,18 @@ the screen it goes to that conversation, which opens the brief itself.
 - **Who may do what is the server's.** The dialog reads `viewer` from the view:
   an agent's brief is read-only for people, and its requester may only discard
   it; a finished research offers Retry import only where `canRetryDelivery`
-  says so. A blocked delivery's remedy ("Retry import puts it back", "Sign in
-  again, then choose Retry") is said only to the requester; everyone else who
-  can see the research reads what happened and that the person who asked can
-  retry (`blockedReasonCopy`). A drafting brief whose sign-in no longer
-  resolves shows its requester "Sign in again to continue this brief" (F4) —
-  on an agent's brief too, where the agent can't carry on until they do — with
-  Retry where `canRetryDelivery` says so.
+  says so. Temporary handover or destination failures may retry with the same
+  captured original permission. `requester_identity_changed` cannot be repaired
+  by a newer login: the requester sees New research, opening the existing brief
+  form without copying the old question, background or authority. Its local
+  draft and creation key are separate from ordinary unsent research, which is
+  preserved; any draft the person writes for this replacement is retained.
+  An agent's brief uses the same doorway for its requester;
+  other viewers get an explanation without an action. A new action's own
+  authentication refusal remains separate and may ask its human to sign in.
+  The blocked result never offers Retry, even if an older response contains
+  `canRetryDelivery: true`.
+
 - **A cancel is a state of its own.** `POST …/cancel` answers 202 once the
   cancel is recorded for the worker; the research stays open, with
   `pendingAction.kind === 'cancel'`, until DeepWater has stopped it. From the
@@ -218,3 +223,9 @@ the screen it goes to that conversation, which opens the brief itself.
   Ordinary Markdown documents render headings, emphasis, lists, code and GFM
   tables; existing HTML pages retain the rich-text notes reader. Editing a stored
   Markdown document preserves its source format.
+
+The scoped local headless check is `RESEARCH_AUTHORITY_ONLY=1` with the existing
+research-brief runner. It exercises person and agent briefs at 390 and 1280
+pixels, opens the existing new-brief form, checks the question is empty, and
+asserts no delivery retry was posted. `RESEARCH_SHOTS_DIR` may preserve its
+pictures outside the worktree. This browser check stays out of CI.

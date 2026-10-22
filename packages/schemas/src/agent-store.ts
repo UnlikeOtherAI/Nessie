@@ -373,7 +373,7 @@ export type AgentInstallTool = z.infer<typeof AgentInstallToolSchema>
 export const AgentInstallPlanSchema = z.object({
   name: NonEmptyStringSchema,
   /** The selected team's name, resolved when read, for the dialog's title. */
-  teamName: z.string(),
+  teamName: z.string().nullable(),
   /** The listing's recommendation resolved here: this team's model for the level, else the same model, else none. */
   model: z.object({
     provider: NonEmptyStringSchema,

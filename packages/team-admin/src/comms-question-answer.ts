@@ -1,7 +1,9 @@
+import { readCommsQuestionAuthoritySource, commsQuestionAuthoritySource } from './comms-question-authority-source.js'
 import type { Prisma, PrismaClient } from '@prisma/client'
 import { enqueueQueueJob } from '@nessie/db'
 import { prepareUoaEntitlementRead, resolveLiveEntitlementDecision, PreparedUoaReadExpired } from '@nessie/runtime'
 import { COMMS_AGENT_WAKE_TOPIC, type AuthorizedActionContext } from '@nessie/schemas'
+import { captureCommsSourceAuthority, type CommsSourceAuthorityDeps } from './comms-source-authority.js'
 import { prepareCommsMailboxAgentAuthority } from './comms-mailbox-agent-authority.js'
 import { listCommsQuestionChannels } from './comms-question-target.js'
 import { lockCommsConversation } from './comms-automation-pause.js'
@@ -75,18 +77,20 @@ export const prepareCommsQuestionAnswer = async (
   prisma: PrismaClient,
   input: { cardId: string; channelId: string; actor: AuthorizedActionContext },
   resolveAnswerer: typeof resolveLiveEntitlementDecision = resolveLiveEntitlementDecision,
+  deps: CommsSourceAuthorityDeps = {},
 ) => {
   if (input.actor.actor.actorType !== 'user' || input.actor.actionContext.agentCredentialId
     || input.actor.actionContext.agentId) throw new CommsQuestionError('A colleague must share this answer themselves.')
   const principal = { organizationId: input.actor.tenant.organizationId, userId: input.actor.actor.actorId,
     uoaIdentity: input.actor.actionContext.uoaIdentity }
   const pending = await prisma.commsQuestion.findUnique({ where: { cardId: input.cardId },
-    select: { endpointId: true, agentId: true } })
+    select: { endpointId: true, agentId: true, answerAuthorizationOrigin: true } })
   if (!pending) throw new CommsQuestionError('This customer question is no longer available.')
+  const source = readCommsQuestionAuthoritySource(pending.answerAuthorizationOrigin)
   const [preparedUoaRead, mailboxAuthority] = await Promise.all([
     prepareUoaEntitlementRead(prisma, principal),
     prepareCommsMailboxAgentAuthority(prisma, { endpointId: pending.endpointId,
-      agentId: pending.agentId, sending: true }),
+      agentId: pending.agentId, sending: true, expectedBinding: source.endpointAuthority }, deps),
   ])
   return async (tx: Prisma.TransactionClient, answer: string): Promise<void> => {
     const question = await tx.commsQuestion.findUnique({ where: { cardId: input.cardId } })
@@ -132,7 +136,11 @@ export const prepareCommsQuestionAnswer = async (
       authorUserId: principal.userId,
       body: `Answer intentionally shared for customer message ${question.inboundMessageId}:\n${answer}` })
     await tx.commsQuestion.update({ where: { id: question.id },
-      data: { answeredAt: new Date(), answerNoteId: note.id } })
+      data: { answeredAt: new Date(), answerNoteId: note.id,
+        answerAuthorizationOrigin: commsQuestionAuthoritySource(source.endpointAuthority,
+          await captureCommsSourceAuthority(tx, {
+            organizationId: principal.organizationId, teamId: role.endpoint.teamId, userId: principal.userId,
+          }, input.actor)) } })
     await enqueueQueueJob(tx, { topic: COMMS_AGENT_WAKE_TOPIC, payload: {
       conversationId: question.conversationId, questionAnswerId: question.id,
     },

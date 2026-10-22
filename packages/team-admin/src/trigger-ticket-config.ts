@@ -1,6 +1,6 @@
 import { boardColumnDisplayName } from '@nessie/schemas'
 import { Prisma } from '@prisma/client'
-import { resolvePrivateTicketBoardAuthority } from '@nessie/runtime'
+import { resolvePrivateTicketBoardAuthority, type PrivateTicketOwnerGrant } from '@nessie/runtime'
 import {
   TicketChangedStoredConfigSchema,
   TicketChangedTriggerConfigSchema,
@@ -41,6 +41,7 @@ export type TicketTriggerResolution = {
 }
 
 export type TicketTriggerResolveInput = {
+  ownerGrant?: PrivateTicketOwnerGrant
   agent: { id: string; name: string; organizationId: string }
   /** The client config, server-owned keys already stripped. */
   config: Record<string, unknown>
@@ -251,7 +252,7 @@ export const resolveTicketChangedTrigger = async (
     const authority = await resolvePrivateTicketBoardAuthority(tx, {
       organizationId: input.agent.organizationId, agentId: input.agent.id,
       boardId: config.boardId, targetChannelId: input.targetChannelId,
-    })
+    }, { ownerGrant: input.ownerGrant })
     if (!authority) return refuse('targetChannelId',
       'private ticket work needs the canonical owner home and live owner access to this board and team')
     return {
@@ -373,6 +374,7 @@ export const ticketTriggerResumeRefusal = async (
     id: string
     targetChannelId: string | null
   },
+  ownerGrant?: PrivateTicketOwnerGrant,
 ): Promise<string | null> => {
   const agent = trigger.agent
   if (!agent?.organizationId) return 'This ticket trigger\'s agent is gone, so it cannot be resumed.'
@@ -382,6 +384,7 @@ export const ticketTriggerResumeRefusal = async (
       config: ticketChangedConfigAsInput(trigger.config),
       enabled: true,
       excludeTriggerId: trigger.id,
+      ownerGrant,
       targetChannelId: trigger.targetChannelId,
     })
     return null

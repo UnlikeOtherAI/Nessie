@@ -1,3 +1,5 @@
+import type { CommsEndpointAuthorityBinding } from './comms-endpoint-authority-binding.js'
+import type { CommsSourceAuthorityDeps } from './comms-source-authority.js'
 import type { Prisma, PrismaClient } from '@prisma/client'
 import { commsAttachmentKindOfMime, type ClientsEmailReplyCoverage } from '@nessie/schemas'
 import { readCommsEmailCoverage } from './comms-email-coverage.js'
@@ -8,6 +10,9 @@ export type CommsReplyAuthor =
   | { kind: 'agent'; agentId: string }
 
 export type CommsReplyClaimInput = {
+  /** Server-owned application admission, never accepted from request JSON. */
+  sourceAuthority?: CommsSourceAuthorityDeps
+  expectedAuthority?: CommsEndpointAuthorityBinding | null
   organizationId: string
   conversationId: string
   streamId: string

@@ -49,11 +49,11 @@ export type PublishSources = {
   } | null
   memories: SourceMemory[]
   nextVersion: number
-  organizationName: string
+  organizationName: string | null
   pictureAttachmentId: string | null
   schedules: SourceSchedule[]
   stayingMemories: number
-  teamName: string
+  teamName: string | null
 }
 
 const clip = (value: string, max: number): string => value.trim().slice(0, max)
@@ -91,8 +91,9 @@ export const loadPublishSources = async (
       },
       where: { sourceAgentId: agent.id },
     }),
-    prisma.organization.findUniqueOrThrow({ select: { name: true }, where: { id: agent.organizationId } }),
-    prisma.team.findUnique({ select: { name: true }, where: { id: agent.teamId } }),
+    prisma.organization.findUniqueOrThrow({ select: {externalOrgId:true,name: true },
+      where: { id: agent.organizationId } }),
+    prisma.team.findUnique({ select: {externalTeamId:true,name: true }, where: { id: agent.teamId } }),
     prisma.agent.findUniqueOrThrow({ select: { avatarAttachmentId: true }, where: { id: agent.id } }),
     loadSourceDocuments(prisma, agent),
     loadSourceMemories(prisma, agent),
@@ -121,11 +122,11 @@ export const loadPublishSources = async (
       : null,
     memories: memories.travelling.filter((memory) => readable.has(memory.id)),
     nextVersion: (latest?.number ?? 0) + 1,
-    organizationName: organization.name,
+    organizationName: organization.externalOrgId === null ? organization.name : null,
     pictureAttachmentId: picture.avatarAttachmentId,
     schedules,
     stayingMemories: memories.staying,
-    teamName: team?.name ?? '',
+    teamName: team?.externalTeamId === null ? team.name : null,
   }
 }
 

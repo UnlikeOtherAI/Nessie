@@ -17,6 +17,7 @@ import type { TicketWorkSeam } from '../../src/control/ticket-work-seam.js'
 import { createWorkerKnowledgeProvider } from '../../src/run/pa-tools/knowledge-provider.js'
 import type { BuiltinToolRuntimeContext } from '../../src/run/tool-types.js'
 import { runDatabaseTest } from './support.js'
+import { localFixtureAdmission } from '../../test-harness/local-human-authority.js'
 import { agentScope, documentDeliveries, drainDocumentJobs, seedDocumentTrigger } from './document-trigger-fixture.js'
 import { drainTicketJobs, finishRuns, move, newTask, seedTicketWork, type TicketWorkSeed } from './ticket-work-fixture.js'
 
@@ -77,7 +78,9 @@ runDatabaseTest('a save that joined the window but commits after the job started
 
   // The window ends while that save is still open: the job waits for it.
   let handled = false
-  const handling = dispatchDocumentChange(prisma, { organizationId: s.organizationId, pageId: page.id, triggerId: d.documentTriggerId })
+  const handling = dispatchDocumentChange(prisma,
+    { organizationId: s.organizationId, pageId: page.id, triggerId: d.documentTriggerId },
+    { humanAuthorityAdmission: localFixtureAdmission(prisma) })
     .then(() => { handled = true })
   await new Promise((resolve) => setTimeout(resolve, 800))
   const waited = !handled
@@ -113,7 +116,9 @@ runDatabaseTest('a save that lands while a window is being decided opens the nex
       return real.wakeTicketWork(tx, input)
     },
   }
-  await dispatchDocumentChange(prisma, TriggerDocumentDispatchJobPayloadSchema.parse(job!.payload), { seam })
+  await dispatchDocumentChange(prisma, TriggerDocumentDispatchJobPayloadSchema.parse(job!.payload), {
+    seam, humanAuthorityAdmission: localFixtureAdmission(prisma),
+  })
   const [first] = await documentDeliveries(prisma, d.documentTriggerId)
   assert.equal(first?.parsed.toVersionNumber, 1, 'the window decided what it read')
   const next = await openWindows(prisma, d.documentTriggerId)
@@ -121,7 +126,9 @@ runDatabaseTest('a save that lands while a window is being decided opens the nex
     'the save it did not read opens the next window')
   assert.ok(next[0]!.enqueuedAt.getTime() > Date.now() + 150_000, 'a whole quiet window long')
 
-  await dispatchDocumentChange(prisma, TriggerDocumentDispatchJobPayloadSchema.parse(next[0]!.payload))
+  await dispatchDocumentChange(prisma, TriggerDocumentDispatchJobPayloadSchema.parse(next[0]!.payload), {
+    humanAuthorityAdmission: localFixtureAdmission(prisma),
+  })
   const second = (await documentDeliveries(prisma, d.documentTriggerId)).at(-1)
   assert.deepEqual([second?.status, second?.parsed.toVersionNumber], ['delivered', 2])
   assert.equal((await openWindows(prisma, d.documentTriggerId)).length, 0, 'and it opens no window after itself')

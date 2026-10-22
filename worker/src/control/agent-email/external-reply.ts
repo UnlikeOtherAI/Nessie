@@ -1,9 +1,9 @@
+import { HumanAuthorityDeferredError } from '../../run/human-authority.js'
+import { prepareMailboxAuthority, consumeMailboxAuthority, type MailboxAuthorityDeps,
+  type PreparedMailboxAuthority } from './original-authority.js'
 import { assertFrozenOutboundFiles } from './outbound-attachments.js'
 import { Prisma, type PrismaClient } from '@prisma/client'
-import { agentMailSourceHash, canReadAgentMailbox, prepareUoaEntitlementRead,
-  PreparedUoaReadExpired, type PreparedUoaEntitlementRead } from '@nessie/runtime'
-
-export class FrozenEmailAuthorityUnavailableError extends Error {}
+import { agentMailSourceHash, canReadAgentMailbox } from '@nessie/runtime'
 
 import { FrozenHostedEmailArgsSchema, HostedEmailSourceBindingSchema, SignatureInlineImagesSchema,
   type FrozenHostedEmailArgs, type SignatureInlineImage } from '@nessie/schemas'
@@ -21,25 +21,29 @@ export const queuedSignatureInlineImages = (sendContext: unknown): SignatureInli
     || !('signatureInlineImages' in sendContext)) return undefined
   return SignatureInlineImagesSchema.parse(sendContext.signatureInlineImages)
 }
-export const prepareFrozenEmailAuthority = async (prisma: PrismaClient, args: FrozenHostedEmailArgs)
-  : Promise<PreparedUoaEntitlementRead | null> => {
+
+const frozenScope = (mailbox: { organizationId: string; teamId: string }, binding: FrozenHostedEmailArgs['frozenEmailSend']) => {
+  const origin = binding.authorizerOrigin
+  if (origin && (origin.organizationId !== mailbox.organizationId || origin.teamId !== mailbox.teamId
+    || origin.userId !== binding.principalUserId)) throw new HumanAuthorityDeferredError('denied')
+  return { organizationId: mailbox.organizationId, teamId: mailbox.teamId, userId: binding.principalUserId,
+    ...(origin?.uoaIdentity ? { uoaIdentity: origin.uoaIdentity } : {}) }
+}
+
+export const prepareFrozenEmailAuthority = async (
+  prisma: PrismaClient, args: FrozenHostedEmailArgs, deps: MailboxAuthorityDeps = {},
+): Promise<PreparedMailboxAuthority> => {
   const mailbox = await prisma.agentMailbox.findUnique({ where: { id: args.frozenEmailSend.mailboxId },
-    select: { organizationId: true } })
+    select: { organizationId: true, teamId: true } })
   if (!mailbox) throw new Error('Mailbox permission was revoked.')
-  try {
-    return await prepareUoaEntitlementRead(prisma, { organizationId: mailbox.organizationId,
-      userId: args.frozenEmailSend.principalUserId, allowStoredIdentity: true })
-  } catch (error) {
-    if (error instanceof Error && error.message === 'UOA_AUTHORIZATION_UNAVAILABLE') {
-      throw new FrozenEmailAuthorityUnavailableError('Email identity authority is unavailable.', { cause: error })
-    }
-    throw error
-  }
+  const prepared = await prepareMailboxAuthority(prisma, frozenScope(mailbox, args.frozenEmailSend), deps)
+  if (prepared.status !== 'allowed') throw new HumanAuthorityDeferredError(prepared.status)
+  return prepared.proof
 }
 
 /** Lock the exact source versions through a draft/queue commit. Spam/restore and edited mail cannot race this fence. */
 export const lockExternalEmailSources = async (tx: Prisma.TransactionClient, args: FrozenHostedEmailArgs,
-  preparedUoaRead: PreparedUoaEntitlementRead | null): Promise<void> => {
+  prepared: PreparedMailboxAuthority): Promise<void> => {
   const binding = args.frozenEmailSend
   await tx.$queryRaw(Prisma.sql`
     SELECT id FROM agent_mailboxes WHERE id = ${binding.mailboxId}::uuid FOR UPDATE
@@ -49,16 +53,13 @@ export const lockExternalEmailSources = async (tx: Prisma.TransactionClient, arg
     enabled: true, canSend: true, status: 'active', retiredAt: null, deletedAt: null },
       select: { id: true, organizationId: true, teamId: true } })
   if (!mailbox) throw new Error('Mailbox permission was revoked.')
+  const scope = frozenScope(mailbox, binding)
   const readable = async (mailboxId: string) => {
-    try {
-      return await canReadAgentMailbox(tx as unknown as PrismaClient, { mailboxId,
-        organizationId: mailbox.organizationId, teamId: mailbox.teamId,
-          userId: binding.principalUserId }, { preparedUoaRead })
-    } catch (error) {
-      if (error instanceof PreparedUoaReadExpired) throw new FrozenEmailAuthorityUnavailableError(
-        'Email authority must be refreshed.', { cause: error })
-      throw error
-    }
+    const decision = await consumeMailboxAuthority(tx, prepared, scope)
+    if (decision.status !== 'allowed') throw new HumanAuthorityDeferredError(
+      decision.status === 'denied' ? 'denied' : 'unavailable')
+    return canReadAgentMailbox(tx as unknown as PrismaClient, { ...scope, mailboxId },
+      { liveEntitlements: decision.entitlements })
   }
   if (!await readable(mailbox.id)) throw new Error('Mailbox access was revoked.')
   for (const source of [...binding.sources].sort((a, b) => a.id.localeCompare(b.id))) {
@@ -86,7 +87,7 @@ export const assertExternalReplyDelivery = async (prisma: PrismaClient, message:
   id: string; mailboxId: string; conversationId: string; approvalId: string | null; sentByRunId: string | null;
   toAddresses: unknown; ccAddresses: unknown; bccAddresses: unknown; subject: string; textBody: string;
     sendContext?: unknown; outboundAttachments?: unknown;
-}): Promise<void> => {
+}, deps: MailboxAuthorityDeps = {}): Promise<void> => {
   const durable = message.sendContext && typeof message.sendContext === 'object' && !Array.isArray(message.sendContext)
     && 'frozenEmailSend' in message.sendContext ? message.sendContext.frozenEmailSend : undefined
   if (message.sentByRunId && !durable) throw new Error('An agent email requires a frozen reviewed draft.')
@@ -129,6 +130,6 @@ export const assertExternalReplyDelivery = async (prisma: PrismaClient, message:
   if (!jsonEqual(queuedSignatureInlineImages(message.sendContext), args.inlineImages)) {
     throw new Error('Email signature pictures changed.')
   }
-  const prepared = await prepareFrozenEmailAuthority(prisma, args)
+  const prepared = await prepareFrozenEmailAuthority(prisma, args, deps)
   await prisma.$transaction((tx) => lockExternalEmailSources(tx, args, prepared))
 }

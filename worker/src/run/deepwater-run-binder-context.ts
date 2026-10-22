@@ -18,6 +18,7 @@ import type { ToolDispatchResult } from './tool-dispatch.js'
  */
 export type DeepWaterRunBinderContext = {
   prisma: PrismaClient
+  sourceActor: AuthorizedActionContext
   realtime: DeepWaterRealtime
   organizationId: string
   /** The run's team; a brief lives in one. Null for a run outside any team. */
@@ -56,9 +57,13 @@ export const deepWaterRunBinderContext = (input: {
 }): DeepWaterRunBinderContext => {
   const { actorContext } = input
   const uoaIdentity = actorContext.actionContext.uoaIdentity
-  const requesterIdentity = DeepWaterRequesterIdentitySchema.safeParse(uoaIdentity)
+  const requesterIdentity = DeepWaterRequesterIdentitySchema.safeParse(uoaIdentity ? {
+    subject: uoaIdentity.subject, organizationId: uoaIdentity.organizationId,
+    teamId: uoaIdentity.teamId, tokenVersion: uoaIdentity.tokenVersion,
+  } : null)
   return {
     prisma: input.prisma,
+    sourceActor: actorContext,
     realtime: input.realtime,
     organizationId: actorContext.tenant.organizationId,
     teamId: actorContext.tenant.teamId ?? actorContext.actionContext.teamId ?? null,

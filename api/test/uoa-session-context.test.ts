@@ -1,17 +1,14 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
+import { generateKeyPairSync } from 'node:crypto'
 
 import type { PrismaClient } from '@prisma/client'
 
 import type { ExternalAuthTeam } from '../src/services/identity-display.js'
 import {
-  clearUoaTeamDirectoryCache,
-  readUoaTeamDirectory,
-} from '../src/services/uoa-directory-cache.js'
-import {
-  advanceUoaLocalSessionBinding,
-  advanceUoaLocalSessionBindingInTransaction,
-  resolveUoaLocalSessionContext,
+  advanceUoaLocalSessionBinding as advanceBinding,
+  advanceUoaLocalSessionBindingInTransaction as advanceBindingInTransaction,
+  resolveUoaLocalSessionContext as resolveBinding,
   UoaLocalSessionBindingError,
 } from '../src/services/uoa-session-context.js'
 
@@ -22,6 +19,32 @@ const IDENTITY = {
   teamId: 'uoa-team',
   tokenVersion: 7,
 } as const
+
+const settings = { authBaseUrl: 'https://uoa.test', sourceDomain: 'nessie.test',
+  configUrl: 'https://nessie.test/config', kid: 'test', clientSecret: 'fixture',
+  privateKeyPem: generateKeyPairSync('rsa', { modulusLength: 2048 }).privateKey.export({
+    type: 'pkcs8', format: 'pem' }).toString() }
+Object.assign(process.env, {
+  UOA_BASE_URL: settings.authBaseUrl, UOA_DOMAIN: settings.sourceDomain, UOA_CONFIG_URL: settings.configUrl,
+  UOA_CLIENT_SECRET: settings.clientSecret, UOA_CONFIG_JWT_KID: settings.kid,
+  UOA_CONFIG_JWT_PRIVATE_KEY_B64: Buffer.from(settings.privateKeyPem).toString('base64'),
+  UOA_JWKS_URL: 'https://nessie.test/jwks', UOA_REDIRECT_URL: 'https://nessie.test/callback',
+})
+const liveDeps = { resolveHost: async () => ['93.184.216.34'], fetchImpl: async () => new Response(
+  JSON.stringify({ org: { org_id: IDENTITY.organizationId, org_role: 'owner', teams: [IDENTITY.teamId],
+    team_roles: { [IDENTITY.teamId]: 'member' } } }), { status: 200 }) }
+const proofTeam = (identity: typeof IDENTITY | { organizationId: string; teamId: string }): ExternalAuthTeam => ({
+  activeOrgId: identity.organizationId, activeTeamId: identity.teamId, orgRole: 'owner',
+  teamIds: [identity.teamId], teamRoles: { [identity.teamId]: 'member' },
+})
+const resolveUoaLocalSessionContext = (prisma: Parameters<typeof resolveBinding>[0],
+  input: Parameters<typeof resolveBinding>[1]) => resolveBinding(prisma, input, liveDeps)
+const advanceUoaLocalSessionBinding = (prisma: Parameters<typeof advanceBinding>[0],
+  input: Parameters<typeof advanceBinding>[1]) => advanceBinding(prisma,
+  { ...input, team: proofTeam(input.nextIdentity) })
+const advanceUoaLocalSessionBindingInTransaction = (prisma: Parameters<typeof advanceBindingInTransaction>[0],
+  input: Parameters<typeof advanceBindingInTransaction>[1]) => advanceBindingInTransaction(prisma,
+  { ...input, team: proofTeam(input.nextIdentity) })
 
 class FakeBindingPrisma {
   teamAvailable = true
@@ -81,13 +104,12 @@ class FakeBindingPrisma {
       where: {
         externalOrgId: string
         externalTeamId: string
-        members: { some: { userId: string } }
         project: { organization: { externalOrgId: string } }
       }
     }) => {
       assert.equal(input.where.externalOrgId, this.expectedOrganizationId)
       assert.equal(input.where.externalTeamId, this.expectedTeamId)
-      assert.equal(input.where.members.some.userId, USER_ID)
+      assert.equal('members' in input.where, false, 'canonical session binding cannot require a copied membership')
       // Organizations map 1:1 to UOA organisations: the binding must require
       // the team's Organization to carry the session's external org id, so a
       // team is never reachable through a foreign org.
@@ -416,129 +438,11 @@ test('a changed subject or a regressed epoch is still refused', async () => {
   assert.equal(both.link.uoaTokenVersion, IDENTITY.tokenVersion)
 })
 
-test('a rotation caches the refreshed directory and never persists it', async () => {
-  clearUoaTeamDirectoryCache()
+test('refresh uses verified role without changing local roles or product grants', async () => {
   const fake = new FakeBindingPrisma()
-  const teamDirectory = {
-    entries: [{
-      organizationId: IDENTITY.organizationId,
-      teamId: IDENTITY.teamId,
-      label: 'Fresh team',
-    }],
-    pendingInvites: [],
-  }
-
+  const before = { org: fake.orgRole, team: fake.teamRole, project: fake.projectRole }
   await advanceUoaLocalSessionBinding(fake.asClient(), {
-    nextIdentity: IDENTITY,
-    previousIdentity: IDENTITY,
-    userId: USER_ID,
-    teamDirectory,
+    nextIdentity: { ...IDENTITY, tokenVersion: 8 }, previousIdentity: IDENTITY, userId: USER_ID,
   })
-
-  assert.deepEqual(readUoaTeamDirectory(USER_ID), teamDirectory)
-  assert.deepEqual(fake.link.metadata, { retained: 'value' })
-  assert.deepEqual(
-    fake.siblingLinks.map((link) => link.metadata),
-    [{ retained: 'sibling-one' }, { retained: 'sibling-two' }],
-  )
-  clearUoaTeamDirectoryCache()
-})
-
-// --- UOA roles are re-projected on every rotation (gap analysis, phase 4) ----
-
-const claimsFor = (orgRole: string, teamRole: string): ExternalAuthTeam => ({
-  activeOrgId: IDENTITY.organizationId,
-  activeTeamId: IDENTITY.teamId,
-  orgRole,
-  teamIds: [IDENTITY.teamId],
-  teamRoles: { [IDENTITY.teamId]: teamRole },
-})
-
-test('a refresh projects a UOA demotion onto the local membership', async () => {
-  const fake = new FakeBindingPrisma()
-  // Somebody else still owns the org, so the last-owner floor is not in play.
-  fake.otherActiveOwnerIds = ['00000000-0000-4000-8000-0000000000ff']
-
-  const context = await advanceUoaLocalSessionBinding(fake.asClient(), {
-    nextIdentity: { ...IDENTITY, tokenVersion: 8 },
-    previousIdentity: IDENTITY,
-    userId: USER_ID,
-    team: claimsFor('member', 'member'),
-  })
-
-  assert.equal(fake.orgRole, 'member')
-  assert.equal(context.role, 'member')
-})
-
-test('a refresh projects a UOA promotion onto org, project, and team rows', async () => {
-  const fake = new FakeBindingPrisma()
-  fake.orgRole = 'member'
-
-  const context = await advanceUoaLocalSessionBinding(fake.asClient(), {
-    nextIdentity: { ...IDENTITY, tokenVersion: 8 },
-    previousIdentity: IDENTITY,
-    userId: USER_ID,
-    team: claimsFor('admin', 'admin'),
-  })
-
-  assert.equal(context.role, 'admin')
-  assert.equal(fake.orgRole, 'admin')
-  assert.equal(fake.projectRole, 'admin')
-  assert.equal(fake.teamRole, 'admin')
-})
-
-test('a refresh applies a UOA demotion even to the LAST owner of a per-UOA-org org', async () => {
-  const fake = new FakeBindingPrisma()
-
-  const context = await advanceUoaLocalSessionBinding(fake.asClient(), {
-    nextIdentity: { ...IDENTITY, tokenVersion: 8 },
-    previousIdentity: IDENTITY,
-    userId: USER_ID,
-    team: claimsFor('member', 'member'),
-  })
-
-  // Organizations map 1:1 to UOA organisations, so the verified claim is a
-  // complete statement: no last-owner floor for an externalOrgId org.
-  assert.equal(fake.orgRole, 'member')
-  assert.equal(context.role, 'member')
-  assert.equal(fake.teamRole, 'member')
-})
-
-test('a refresh keeps the last-owner floor for a legacy null-externalOrgId org', async () => {
-  const fake = new FakeBindingPrisma()
-  fake.organizationExternalOrgId = null
-
-  const context = await advanceUoaLocalSessionBinding(fake.asClient(), {
-    nextIdentity: { ...IDENTITY, tokenVersion: 8 },
-    previousIdentity: IDENTITY,
-    userId: USER_ID,
-    team: claimsFor('member', 'member'),
-  })
-
-  assert.equal(fake.orgRole, 'owner')
-  assert.equal(context.role, 'owner')
-  // Only the org role is floored; the team role still follows UOA.
-  assert.equal(fake.teamRole, 'member')
-})
-
-test('a refresh that carries no role claims changes no local role', async () => {
-  const fake = new FakeBindingPrisma()
-  fake.orgRole = 'admin'
-  fake.teamRole = 'admin'
-
-  const context = await advanceUoaLocalSessionBinding(fake.asClient(), {
-    nextIdentity: { ...IDENTITY, tokenVersion: 8 },
-    previousIdentity: IDENTITY,
-    userId: USER_ID,
-    team: {
-      activeOrgId: IDENTITY.organizationId,
-      activeTeamId: IDENTITY.teamId,
-      teamIds: [IDENTITY.teamId],
-      teamRoles: {},
-    },
-  })
-
-  assert.equal(context.role, 'admin')
-  assert.equal(fake.orgRole, 'admin')
-  assert.equal(fake.teamRole, 'admin')
+  assert.deepEqual({ org: fake.orgRole, team: fake.teamRole, project: fake.projectRole }, before)
 })

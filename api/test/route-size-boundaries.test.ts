@@ -87,7 +87,9 @@ test('dashboard context retains admitted role and selected team per request and 
   let active = true, reads = 0, status = 0
   const reply = { code: (value: number) => { status = value; return reply }, send: () => reply }
   const deps = {
-    prisma: { organizationMember: { findFirst: async (input: { where: unknown }) => {
+    prisma: { organization: { findUnique: async () => ({ externalOrgId: null }) },
+      user: { findUnique: async () => ({ uoaSub: null }) },
+      organizationMember: { findFirst: async (input: { where: unknown }) => {
       reads += 1
       assert.deepEqual(input.where, { organizationId, userId, deactivatedAt: null })
       return active ? { role: 'owner' } : null
@@ -98,7 +100,7 @@ test('dashboard context retains admitted role and selected team per request and 
   const shared = createDashboardRouteContext(deps)
   const first = await shared.contextFor({}, reply as never)
   assert.ok(first)
-  assert.equal(first.actor.role, 'member', 'the older local owner row cannot override admitted live roles')
+  assert.equal(first.actor.role, 'owner', 'local membership is the role authority for an unbound organisation')
   assert.equal(first.membership.selectedTeamId, teams[0])
   assert.equal(first.prisma, deps.prisma)
   actorContext = { ...actorContext, actor: { ...actorContext.actor, roles: ['owner'] },
@@ -106,7 +108,7 @@ test('dashboard context retains admitted role and selected team per request and 
   const second = await shared.contextFor({}, reply as never)
   assert.ok(second)
   assert.notEqual(first, second, 'each call admits its own actor through the shared request adapter')
-  assert.equal(second.actor.role, 'admin')
+  assert.equal(second.actor.role, 'owner')
   assert.equal(second.membership.selectedTeamId, teams[1])
   assert.ok(second.membership.forTransaction)
   assert.equal(second.membership.forTransaction(deps.prisma).selectedTeamId, teams[1])

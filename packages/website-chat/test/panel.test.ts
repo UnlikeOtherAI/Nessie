@@ -1,10 +1,10 @@
 import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
-import type { WebsiteChatPublicConfig } from '@nessie/schemas'
 import type { RenderContext } from '../src/widget/context.js'
 import { shownHandling, statusLine } from '../src/widget/render-panel.js'
 import { initialState, reduce } from '../src/widget/state.js'
 import { WORDS } from '../src/words.js'
+import { DEMO_CONFIG } from '../src/transport/demo.js'
 
 /*
  * Who the panel says is answering. The AI disclosure under the header is shown
@@ -18,10 +18,9 @@ const context = (agent: { name: string } | null): RenderContext => ({
   language: 'en-GB',
   words: WORDS['en-GB'],
   config: {
-    key: 'wc_test',
-    responder: { teamName: 'Acme', agent: agent ? { ...agent, avatarUrl: null } : null },
-    availability: 'live',
-  } as WebsiteChatPublicConfig,
+    ...DEMO_CONFIG,
+    responder: { displayName: 'Acme', agent: agent ? { ...agent, avatarUrl: null } : null },
+  },
 })
 
 describe('who the panel says is answering', () => {

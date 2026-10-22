@@ -108,6 +108,7 @@ const makeApp = (input: {
     // withheld.
     organizationMember: { findFirst: async () => ({ id: 'member-row' }) },
     organization: { findUnique: async () => ({ externalOrgId: null }) },
+    user: { findUnique: async () => ({ uoaSub: null }) },
     agent: { findMany: async () => [] },
     channelMember: { findMany: async () => [] },
     teamMember: { findMany: async () => [] },

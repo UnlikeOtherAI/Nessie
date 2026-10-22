@@ -135,10 +135,12 @@ export const registerMcpAgentOAuthRoutes = (app: FastifyInstance, deps: RouteDep
           if (refreshed.kind !== 'issued') {
             return oauthError(
               reply,
-              400,
+              refreshed.kind === 'temporarily_unavailable' ? 503 : 400,
               refreshed.kind,
               refreshed.kind === 'invalid_scope'
                 ? 'A refresh cannot add scopes the person did not grant.'
+                : refreshed.kind === 'temporarily_unavailable'
+                ? 'UnlikeOtherAI could not verify access. Retry the refresh.'
                 : 'The refresh token is not valid. Connect Nessie again.',
             )
           }

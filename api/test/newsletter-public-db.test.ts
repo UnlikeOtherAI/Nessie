@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
+import { Prisma } from '@prisma/client'
 
 import { NEWSLETTER_FOLLOW_UP_TOPIC, NEWSLETTER_PUBLIC_PATHS, NewsletterPublicUnsubscribeSchema } from '@nessie/schemas'
 import {
@@ -25,7 +26,8 @@ const open = (f: NewsletterWorld, recipientId: string, method: 'GET' | 'HEAD' = 
   f.app.inject({ method, url: NEWSLETTER_PUBLIC_PATHS.open(f.token(recipientId)) })
 const click = (f: NewsletterWorld, recipientId: string, index: number | string) =>
   f.app.inject({ method: 'GET', url: `/api/newsletter/c/${f.token(recipientId)}/${index}` })
-const unsubscribeUrl = (f: NewsletterWorld, recipientId: string) => NEWSLETTER_PUBLIC_PATHS.unsubscribeApi(f.token(recipientId))
+const unsubscribeUrl = (f: NewsletterWorld, recipientId: string) =>
+  NEWSLETTER_PUBLIC_PATHS.unsubscribeApi(f.token(recipientId))
 const page = async (f: NewsletterWorld, recipientId: string) =>
   NewsletterPublicUnsubscribeSchema.parse((await f.app.inject({ method: 'GET', url: unsubscribeUrl(f, recipientId) })).json().data)
 /** The unsubscribe page posts JSON from the admin's origin, with no session. */
@@ -63,7 +65,8 @@ dbTest('an open is counted once a look, and a person once a campaign', async (t)
   assert.equal((await row(f, campaign.recipient('r2').id)).openCount, 0)
 
   // Opened again later: another look by the same person. The total moves; the unique count does not.
-  await f.prisma.newsletterRecipient.update({ where: { id: jana }, data: { lastOpenedAt: new Date(Date.now() - 120_000) } })
+  await f.prisma.newsletterRecipient.update({ where: { id: jana }, data: {
+    lastOpenedAt: new Date(Date.now() - 120_000) } })
   await open(f, jana)
   recipient = await row(f, jana)
   assert.equal(recipient.openCount, 2)
@@ -154,12 +157,13 @@ dbTest('leaving takes effect at once, a person counts once, and coming back undo
     where: { teamId: f.seed.teamA, email: jana.email }, orderBy: { scopeKey: 'asc' },
   })
   // The page is told only what the email's holder already knows.
-  assert.deepEqual(await page(f, jana.id), { email: 'r1@example.test', scope: null, teamName: 'Customer service' })
+  assert.deepEqual(await page(f, jana.id), { email: 'r1@example.test', scope: null, teamName: 'Acme Coffee' })
 
   const left = await leave(f, jana.id, { reason: 'tooMany', scope: 'list' })
   assert.equal(left.statusCode, 200, left.body); assert.equal(left.headers['cache-control'], 'no-store')
-  assert.deepEqual(left.json().data, { email: 'r1@example.test', scope: 'list', teamName: 'Customer service' })
-  assert.deepEqual((await skipList()).map((entry) => [entry.kind, entry.scopeKey, entry.listId, entry.reason, entry.campaignId,
+  assert.deepEqual(left.json().data, { email: 'r1@example.test', scope: 'list', teamName: 'Acme Coffee' })
+  assert.deepEqual((await skipList()).map((entry) => [entry.kind, entry.scopeKey, entry.listId,
+    entry.reason, entry.campaignId,
     entry.authorityId, entry.providerRecordId]),
   [['unsubscribed', campaign.list.id, campaign.list.id, 'tooMany', campaign.id, f.authority.id, 'r1']])
   let recipient = await row(f, jana.id)
@@ -199,11 +203,12 @@ dbTest('leaving takes effect at once, a person counts once, and coming back undo
   await keep('bounced', 'all'); await keep('unsubscribed', other.id)
   const back = await f.app.inject({ method: 'POST', url: `${unsubscribeUrl(f, jana.id)}/resubscribe`, payload: {} })
   assert.equal(back.statusCode, 200, back.body)
-  assert.deepEqual(back.json().data, { email: 'r1@example.test', scope: null, teamName: 'Customer service' })
+  assert.deepEqual(back.json().data, { email: 'r1@example.test', scope: null, teamName: 'Acme Coffee' })
   assert.deepEqual((await skipList()).map((entry) => [entry.kind, entry.scopeKey]).sort(),
     [['bounced', 'all'], ['unsubscribed', other.id]].sort())
   recipient = await row(f, jana.id)
-  assert.deepEqual([recipient.unsubscribedAt, recipient.unsubscribeScope, recipient.unsubscribeReason], [null, null, null])
+  assert.deepEqual([recipient.unsubscribedAt, recipient.unsubscribeScope, recipient.unsubscribeReason],
+    [null, null, null])
   assert.deepEqual(await counts(f, campaign.id), { clicked: 0, opened: 0, unsubscribedAll: 0, unsubscribedList: 0 })
   // Twice is the same as once, and leaving again counts again, once.
   await f.app.inject({ method: 'POST', url: `${unsubscribeUrl(f, jana.id)}/resubscribe`, payload: {} })
@@ -340,4 +345,18 @@ dbTest('what recipients do is told to the campaign’s follow-up agent later, on
   await f.send('PATCH', `${ROOT}/campaigns/${own.id}`, { agentId: agent.id })
   await click(f, own.recipient('o1').id, 0)
   assert.equal((await f.jobs(own.id, NEWSLETTER_FOLLOW_UP_TOPIC)).length, 1)
+})
+
+
+dbTest('unsubscribe branding preserves rendered history and otherwise uses the campaign sender name', async t => {
+  const f = await newsletterWorld(t)
+  const campaign = await sentCampaign(f)
+  const recipient = campaign.recipient('r1')
+  const stored = await f.prisma.newsletterCampaign.findUniqueOrThrow({ where: { id: campaign.id } })
+  const context = stored.sendContext as Prisma.JsonObject
+  await f.prisma.newsletterCampaign.update({ where: { id: campaign.id }, data: {
+    fromName: 'Product sender', sendContext: { ...context, teamName: 'Historical rendered sender' } } })
+  assert.equal((await page(f, recipient.id)).teamName, 'Historical rendered sender')
+  await f.prisma.newsletterCampaign.update({ where: { id: campaign.id }, data: { sendContext: Prisma.DbNull } })
+  assert.equal((await page(f, recipient.id)).teamName, 'Product sender')
 })

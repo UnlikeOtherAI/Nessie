@@ -1,3 +1,4 @@
+import { personDisplayName } from '../../../lib/person-display-name'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { UserAvatar } from '../../shared/UserAvatar'
@@ -99,7 +100,7 @@ export const AvatarPanel = () => {
           avatarAttachmentId={me.user.avatarAttachmentId}
           avatarUrl={me.user.avatarUrl}
           className="border border-[color:var(--sep)]"
-          displayName={me.user.displayName}
+          displayName={personDisplayName(me.user)}
           revision={revision}
           size={56}
           token={token}

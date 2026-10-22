@@ -9,6 +9,7 @@ export const revalidateMailArrivalRun = async (
   prisma: PrismaClient,
   input: { id: string; agentId: string; threadId: string; organizationId: string;
     triggerId?: string | null; triggerDeliveryId?: string | null },
+  humanAuthorityAdmission?: import('@nessie/runtime').HumanAuthorityAdmission,
 ): Promise<'admitted' | 'cancelled'> => {
   if (!input.triggerId && !input.triggerDeliveryId) return 'admitted'
   const source = await resolveRunTriggerDelivery(prisma, { runId: input.id, agentId: input.agentId,
@@ -33,5 +34,5 @@ export const revalidateMailArrivalRun = async (
     || !delivery.trigger.enabled || delivery.trigger.status !== 'active') return 'cancelled'
   return await resolveEmailArrivalRunOwner(prisma, { payload: delivery.payload,
     triggerId: delivery.trigger.id, agentId: delivery.trigger.agentId,
-    config: delivery.trigger.config, targetChannelId: delivery.trigger.targetChannelId }) ? 'admitted' : 'cancelled'
+    config: delivery.trigger.config, targetChannelId: delivery.trigger.targetChannelId }, { humanAuthorityAdmission }) ? 'admitted' : 'cancelled'
 }

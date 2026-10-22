@@ -3,7 +3,7 @@ import { parseMailboxThreadToken, readMailboxMessageParts, type MailboxMessagePa
 import type { MetaGraphClient, MetaMessageFile } from '@nessie/comms-meta'
 import type { EncryptionKeyRingInput } from '@nessie/runtime'
 import {
-  authorizeCommsEndpointMonitor,
+  prepareCommsEndpointMonitor,
   CommsMediaError,
   downloadCommsMedia,
   mailboxDialOptions,
@@ -29,6 +29,8 @@ export type FetchedCommsFile = { bytes: Buffer; contentType: string | null; file
 export type CommsFileSource = (index: number) => Promise<FetchedCommsFile>
 
 export type CommsSourceDeps = {
+  humanAuthorityAdmission?: import('@nessie/runtime').HumanAuthorityAdmission
+  uoaAssuranceResolver?: import('@nessie/runtime').UoaAssuranceResolver
   prisma: PrismaClient
   encryptionKeyRing: EncryptionKeyRingInput
   metaClient: MetaGraphClient | null
@@ -137,7 +139,9 @@ const emailSource = (
         throw gone()
       }
       // The same authority the intake that imported the message held.
-      const decision = await authorizeCommsEndpointMonitor(deps.prisma, endpoint.id, endpoint.monitorUserId)
+      const decision = await (await prepareCommsEndpointMonitor(deps.prisma, endpoint.id, {
+        humanAuthority: deps.humanAuthorityAdmission, assuranceResolver: deps.uoaAssuranceResolver,
+      }))(deps.prisma)
       if (decision === 'denied') throw gone()
       if (decision === 'unavailable') throw unavailable()
       const connection = await deps.prisma.mailboxConnection.findUnique({ where: { id: endpoint.mailboxConnectionId } })

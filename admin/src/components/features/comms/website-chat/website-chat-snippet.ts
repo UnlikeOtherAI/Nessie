@@ -71,16 +71,16 @@ export const buildWebsiteChatInstallPrompt = (
 
 /**
  * What the preview hands the widget: the widget as the page holds it, the
- * team's name and the agent that replies automatically, if there is one. A
+ * product-owned channel label and the agent that replies automatically, if there is one. A
  * preview is always `live`; the offline state is a preview state of its own.
  */
 export const websiteChatPreviewConfig = (
-  widget: Pick<WebsiteChatWidget, 'appearance' | 'intake' | 'key' | 'teamName'>,
+  widget: Pick<WebsiteChatWidget, 'appearance' | 'intake' | 'key' | 'label'>,
   agent: { name: string } | null,
 ): WebsiteChatPublicConfig => ({
   key: widget.key,
   appearance: widget.appearance,
   intake: widget.intake,
-  responder: { teamName: widget.teamName, agent: agent ? { name: agent.name, avatarUrl: null } : null },
+  responder: { displayName: widget.label, agent: agent ? { name: agent.name, avatarUrl: null } : null },
   availability: 'live',
 })

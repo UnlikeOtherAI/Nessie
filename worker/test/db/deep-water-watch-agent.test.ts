@@ -154,7 +154,8 @@ withFixture('a settled planner turn wakes its agent once, under the card, as the
   )
   assert.equal(job?.payload.actorContext.actionContext.purpose, 'deep_water.delivery')
   assert.equal(job?.payload.actorContext.actionContext.effectiveUserId, fixture.ids.requester)
-  assert.deepEqual(job?.payload.actorContext.actionContext.uoaIdentity, fixture.identity)
+  assert.equal(job?.payload.actorContext.actionContext.uoaIdentity, undefined,
+    'a local protocol wake has no UOA custody')
   assert.notEqual(job?.payload.interactive, true, 'nobody is at the keyboard')
 
   // The brief the agent opened changed: its requester and its room hear so, with no content.
@@ -270,7 +271,8 @@ const noticeKinds = async (fixture: WatchFixture, runId: string) =>
 
 withFixture('an agent no longer bound to the room is not woken; the person is told instead', async (fixture) => {
   const run = await finishResearch(fixture)
-  await fixture.prisma.agentBinding.deleteMany({ where: { agentId: fixture.ids.agent, channelId: fixture.ids.channel } })
+  await fixture.prisma.agentBinding.deleteMany({ where: {
+    agentId: fixture.ids.agent, channelId: fixture.ids.channel } })
   await watch(fixture, run.id)
 
   const delivered = await fixture.read(run.id)
@@ -310,7 +312,7 @@ withFixture('a requester who left a private room is not acted for there; they ar
   assert.deepEqual((await kickoffs(fixture)).map((message) => message.id), [deepWaterWakeKickoffId(brief.id, 'turn', turnId)])
 })
 
-withFixture('an agent\'s brief whose requester\'s sign-in changed tells them once, and a renewed sign-in resumes it', async (fixture) => {
+withFixture('an agent\'s brief whose original source is refused cannot adopt a renewed sign-in', async (fixture) => {
   const brief = await fixture.insert('agent')
   const rs = researchId()
   const turnId = randomUUID()
@@ -332,8 +334,8 @@ withFixture('an agent\'s brief whose requester\'s sign-in changed tells them onc
   const [notice] = await fixture.prisma.message.findMany({
     where: { threadId: fixture.ids.thread, role: 'assistant', agentId: null },
   })
-  assert.match(notice?.content ?? '', /can't carry on because your sign-in has changed/)
-  assert.match(notice?.content ?? '', /Sign in again, then choose Retry/)
+  assert.match(notice?.content ?? '', /the permission for this research is no longer valid/)
+  assert.match(notice?.content ?? '', /Start a new research brief to continue/)
   assert.equal(
     await fixture.prisma.userAlert.count({ where: { userId: fixture.ids.requester, messageId: notice?.id ?? '' } }),
     1,
@@ -347,13 +349,13 @@ withFixture('an agent\'s brief whose requester\'s sign-in changed tells them onc
     runId: brief.id,
     identity: { ...fixture.identity, tokenVersion: fixture.identity.tokenVersion + 1 },
   })
-  assert.equal((await fixture.read(brief.id)).deliveryBlockedReason, null)
+  assert.equal((await fixture.read(brief.id)).deliveryBlockedReason, 'requester_identity_changed')
   fixture.ledger.answer('research_scope_get', wireScope({
     id: rs, turn: { id: turnId, seq: 1, status: 'complete', author_kind: 'agent' }, revision: 1, withTranscript: true,
   }))
   await watch(fixture, brief.id)
-  assert.equal((await fixture.read(brief.id)).agentWakeCount, 1)
-  assert.deepEqual((await kickoffs(fixture)).map((message) => message.id), [deepWaterWakeKickoffId(brief.id, 'turn', turnId)])
+  assert.equal((await fixture.read(brief.id)).agentWakeCount, 0)
+  assert.deepEqual(await kickoffs(fixture), [])
 })
 
 withFixture('a failed planner turn wakes its agent to try again; past eight wakes the person is told once', async (fixture) => {

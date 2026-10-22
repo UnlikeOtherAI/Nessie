@@ -100,7 +100,11 @@ export const createContextAdmissionFixture = (ids: {
         metadataBytes: [...evidence.values()].reduce((sum, row) => sum + Number(row.metadataBytes), 0) } }),
     },
     organization: { findUnique: () => Promise.resolve({ id: ids.organizationId, externalOrgId: null }) },
-    organizationMember: { findFirst: () => Promise.resolve({ id: 'local-membership', role: 'member' }) },
+    user: { findUnique: () => Promise.resolve({ id: ids.userId, uoaSub: null }) },
+    organizationMember: {
+      findFirst: () => Promise.resolve({ id: 'local-membership', role: 'member', deactivatedAt: null }),
+      findUnique: () => Promise.resolve({ role: 'member', deactivatedAt: null }),
+    },
     channelMember: { findMany: () => Promise.resolve([{ channelId: ids.channelId }]) },
     project: { findMany: () => Promise.resolve([{ id: ids.projectId }]) },
     projectMember: { findMany: () => Promise.resolve([{ projectId: ids.projectId }]) },

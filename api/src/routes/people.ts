@@ -1,3 +1,5 @@
+import { selectedTeamIdOf } from '@nessie/db'
+import { listTeamsForOrganization, readUoaOrganizationTeam } from '@nessie/team-admin'
 import { isAdminActor, isOwnerActor } from '@nessie/schemas'
 import type { FastifyInstance, FastifyReply } from 'fastify'
 import {
@@ -55,7 +57,7 @@ import type { RouteDeps } from './types.js'
  * the member routes, which authorise each target as before.
  */
 
-type PeopleRouteDeps = Pick<RouteDeps, 'prisma' | 'requireActorContext'>
+type PeopleRouteDeps = Pick<RouteDeps, 'prisma' | 'requireActorContext' | 'uoaAssuranceResolver'>
 
 const pageQuery = (query: PeopleQuery) => ({
   ...(query.cursor ? { cursor: query.cursor } : {}),
@@ -84,6 +86,7 @@ export const registerPeopleRoutes = (
   rosterDeps: UoaRosterDeps = {},
   memberships: UoaTeamMembershipDirectory = uoaTeamMembershipDirectory,
 ): void => {
+  rosterDeps = { assuranceResolver: deps.uoaAssuranceResolver, ...rosterDeps }
   const { prisma, requireActorContext } = deps
 
   const providerRoster = async (
@@ -114,16 +117,14 @@ export const registerPeopleRoutes = (
         return reply
       }
       const target = { externalOrgId, externalTeamId: team.externalTeamId }
-      const page = await listTeamMembers(
-        target,
-        { status, ...pageQuery(query) },
-        withUoaRosterSubjectAssertion(target, identity, rosterDeps),
-      )
+      const proof = await withUoaRosterSubjectAssertion(target, identity, rosterDeps)
+      const page = await listTeamMembers(target, { status, ...pageQuery(query) }, proof)
+      const liveTeam = await readUoaOrganizationTeam(target, proof)
       return createApiResponse({
         items: await withLocalIds(page.items),
         permissions: page.permissions,
         source: 'provider' as const,
-        team: { id: team.id, name: team.name },
+        team: { id: team.id, name: liveTeam.name },
       }, page.meta)
     }
 
@@ -133,13 +134,22 @@ export const registerPeopleRoutes = (
     const page = await listOrganisationMembers(
       externalOrgId,
       { status, ...pageQuery(query) },
-      withUoaOrgRosterSubjectAssertion(externalOrgId, identity, rosterDeps),
+      await withUoaOrgRosterSubjectAssertion(externalOrgId, identity, rosterDeps),
     )
     const teamsBySubject = identity
       ? await memberships.membershipsBySubject({
           externalOrgId,
           identity,
-          teams: await listBoundOrganizationTeams(prisma, organizationId),
+          teams: await (async () => {
+            const names = new Map((await listTeamsForOrganization(prisma, {
+              organizationId, selectedTeamId: selectedTeamIdOf(actorContext.tenant),
+              viewerUserId: actorContext.actor.actorId, uoaIdentity: identity,
+            }, rosterDeps)).map(entry => [entry.id as string, entry.name]))
+            return (await listBoundOrganizationTeams(prisma, organizationId)).flatMap(reference => {
+              const name = names.get(reference.id)
+              return name ? [{ ...reference, name }] : []
+            })
+          })(),
         })
       : new Map()
     const items = await withLocalIds(page.items)
@@ -159,6 +169,7 @@ export const registerPeopleRoutes = (
     const organizationId = actorContext.tenant.organizationId
     const status = query.status ?? 'ACTIVE'
     if (team) {
+      if (!team.name) throw new Error('The unbound team has no local name.')
       const allowed = isAdminActor(actorContext)
         || await isLocalTeamMember(prisma, team.id, actorContext.actor.actorId)
       if (!allowed) {

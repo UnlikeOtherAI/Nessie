@@ -27,7 +27,7 @@ export const authorizeEmailSourceReceipt = async (
     || !await readMailboxExecutionAuthority(prisma, { mailboxId: message.mailboxId,
       organizationId: context.channel.organizationId,
       teamId: context.channel.owningTeamId ?? context.channel.teamId, userId,
-      uoaIdentity: payload.actorContext.actionContext.uoaIdentity })) {
+      uoaIdentity: payload.actorContext.actionContext.uoaIdentity }, { actorContext: payload.actorContext })) {
     throw new Error('An admitted email source was revoked or changed')
   }
 }

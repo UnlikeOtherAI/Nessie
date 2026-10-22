@@ -50,7 +50,7 @@ const NESSIE_PRODUCT = 'nessie'
 
 export type BillingFundingPrisma = Pick<
   PrismaClient,
-  'productAccountLink' | 'team'
+  'user' | 'team'
 >
 
 const hasExactSubject = (

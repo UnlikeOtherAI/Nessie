@@ -1,3 +1,7 @@
+import { prepareLocalFixtureActor } from '../../test-harness/local-human-authority.js'
+import { createLivePersonDisplayResolver } from '@nessie/team-admin'
+import { captureHumanAuthorityReference } from '@nessie/runtime'
+import { AuthorizedActionContextSchema } from '@nessie/schemas'
 import { createHash, randomBytes, randomUUID } from 'node:crypto'
 
 import { Prisma, PrismaClient } from '@prisma/client'
@@ -107,6 +111,12 @@ export const withWebsiteChat = async (
     })
     const project = await prisma.project.create({ data: { organizationId: organization.id, name: 'Support' } })
     const team = await prisma.team.create({ data: { projectId: project.id, name: 'Harbour Books' } })
+    await prisma.teamMember.create({ data: { teamId: team.id, userId: manager.id, role: 'admin' } })
+    const managerActor = await prepareLocalFixtureActor(prisma, AuthorizedActionContextSchema.parse({
+      actor: { actorId: manager.id, actorType: 'user', roles: [] },
+      tenant: { organizationId: organization.id, teamId: team.id },
+      actionContext: { requestId: randomUUID() },
+    }))
     const otherProject = await prisma.project.create({ data: { organizationId: organization.id, name: 'Finance' } })
     const otherTeam = await prisma.team.create({ data: { projectId: otherProject.id, name: 'Finance' } })
     const agent = await prisma.agent.create({
@@ -167,7 +177,7 @@ export const withWebsiteChat = async (
     } })
     await prisma.commsEndpointAgentAccess.create({ data: {
       organizationId: organization.id, endpointId: endpoint.id, agentId: agent.id, mode: options.mode ?? 'auto',
-      grantedByUserId: manager.id,
+      grantedByUserId: manager.id, authorizationOrigin: captureHumanAuthorityReference(managerActor),
     } })
 
     const fixture: WebsiteChatFixture = {
@@ -214,6 +224,7 @@ export const withWebsiteChat = async (
         channel: { id: randomUUID(), organizationId: organization.id, owningTeamId: team.id },
         consumedSources: createConsumedSourceSink(),
         ledgerIdentity: null,
+        personDisplays: createLivePersonDisplayResolver(),
         prisma,
         realtimeTransport: { publishWs: async () => undefined },
         run: { id: randomUUID(), interactive: false, messageId: randomUUID(), threadId: randomUUID() },

@@ -1,10 +1,10 @@
+import { persistUoaExchangeAssurance } from './uoa-assurance.js'
+import type { EncryptionKeyRingInput, UoaAssuranceResolver } from '@nessie/runtime'
 import type { PrismaClient } from '@prisma/client'
 import type { UoaSessionIdentity } from '@nessie/schemas'
 
 import { UoaRefreshBindingError } from './refresh-token-uoa.js'
-import { syncExternalOrganizationNames } from './external-organization.js'
 import { resolveExternalTeamSelection } from './identity-display.js'
-import { syncExternalTeamNames } from './team-target.js'
 import { advanceUoaLocalSessionBindingInTransaction } from './uoa-session-context.js'
 import { syncUoaDirectoryAfterSessionCommit } from './uoa-session-context.js'
 import {
@@ -45,6 +45,8 @@ const safeSwitchCode = (
 }
 
 export type UoaRefreshCallbackOptions = {
+  assuranceResolver?: UoaAssuranceResolver
+  encryption: EncryptionKeyRingInput
   /**
    * Where a failed system-agent bootstrap on a materialized team is reported
    * (`materializeUoaTeam`); the route hands its request logger in.
@@ -68,7 +70,17 @@ export const createUoaRefreshCallbacks = (
     let refreshed: Awaited<ReturnType<typeof refreshUoaSession>>
     try {
       refreshed = await refreshUoaSession(upstream)
+      await persistUoaExchangeAssurance(prisma, refreshed, options.encryption)
       if (upstream.teamSwitch) {
+        // UOA has committed the switch. Confirm product service access using
+        // its verified target proof; a response loss retries the pending intent
+        // and UOA's deterministic refresh successor without publishing locally.
+        await confirmUoaTeamSwitchAccess({ sourceIdentity: {
+          subject: refreshed.identity.externalSubject,
+          organizationId: upstream.teamSwitch.organizationId, teamId: upstream.teamSwitch.teamId,
+          tokenVersion: refreshed.identity.uoaTokenVersion,
+          assuranceCredentialId: refreshed.identity.assuranceCredentialId,
+        }, target: upstream.teamSwitch }, { assuranceResolver: options.assuranceResolver })
         await materializeUoaTeamSwitch(prisma, {
           identity: refreshed.identity,
           onSystemAgentsBootstrapError: options.onSystemAgentsBootstrapError,
@@ -112,22 +124,15 @@ export const createUoaRefreshCallbacks = (
         'UnlikeOtherAI did not return the bound session team.',
       )
     }
-    // Same doctrine for `Organization.name`: a non-authoritative mirror of
-    // UOA's `orgName` (per-UOA-org model), refreshed where the verified
-    // directory arrives — never allowed to break session renewal.
-    try {
-      await syncExternalOrganizationNames(prisma, refreshed.teamDirectory?.entries)
-      await syncExternalTeamNames(prisma, refreshed.teamDirectory?.entries)
-    } catch {
-      // Intentionally ignored — see above.
-    }
     return {
       accessToken: refreshed.accessToken,
+      assurance: refreshed.assurance,
       identity: {
         organizationId: selected.organizationId,
         subject: refreshed.identity.externalSubject,
         teamId: selected.teamId,
         tokenVersion: refreshed.identity.uoaTokenVersion,
+        assuranceCredentialId: refreshed.identity.assuranceCredentialId,
       } satisfies UoaSessionIdentity,
       refreshToken: refreshed.refreshToken,
       refreshTokenExpiresAt: new Date(
@@ -162,5 +167,9 @@ export const createUoaRefreshCallbacks = (
     sourceIdentity: UoaSessionIdentity
     target: { organizationId: string; teamId: string }
     userId: string
-  }) => confirmUoaTeamSwitchAccess(input),
+  }) => {
+    if (input.sourceIdentity.tokenVersion === null) {
+      throw new UoaRefreshBindingError('UnlikeOtherAI source session proof is incomplete.')
+    }
+  },
 })

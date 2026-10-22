@@ -37,5 +37,6 @@ export const revalidateEmailRunAdmission = async (
   if (!userId) return 'cancelled'
   return await readMailboxExecutionAuthority(prisma, { mailboxId: source.mailboxId,
     organizationId: context.channel.organizationId, teamId: payload.actorContext.tenant.teamId ?? null,
-    userId, uoaIdentity: payload.actorContext.actionContext.uoaIdentity }) ? 'admitted' : 'cancelled'
+    userId, uoaIdentity: payload.actorContext.actionContext.uoaIdentity },
+    { actorContext: payload.actorContext }) ? 'admitted' : 'cancelled'
 }

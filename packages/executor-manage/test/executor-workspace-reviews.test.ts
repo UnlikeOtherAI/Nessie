@@ -17,6 +17,7 @@ const commandId = '00000000-0000-4000-8000-000000000104'
 const secret = 'workspace-review-secret'
 
 const actorContext = {
+  actionContext: {},
   actor: { actorId: userId, actorType: 'user' },
   tenant: { organizationId },
 } as unknown as AuthorizedActionContext
@@ -69,6 +70,9 @@ test('executor managers can inspect bounded review receipts without draft conten
       findFirst: async () => ({ role: 'admin' }),
     },
     executorTeamAccess: { findUnique: async () => null },
+  // This fixture is an explicitly unbound installation with a local principal.
+  organization: { findUnique: async () => ({ externalOrgId: null }) },
+  user: { findUnique: async () => ({ uoaSub: null }) },
   organizationMember: {
       findUnique: async () => ({ deactivatedAt: null, role: 'member' }),
     },

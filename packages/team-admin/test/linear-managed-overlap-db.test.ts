@@ -34,6 +34,7 @@ const pausedMove = async (s: Awaited<ReturnType<typeof fixture>>) => {
     return query(args)
   } } } }) as unknown as PrismaClient
   const writeBack = createBoardSourceWriteBack({ prisma: delayed, encryptionSecret: secret,
+      humanAuthority: s.humanAuthority,
     resolveAdapter: () => s.adapter as BoardSourceAdapter })
   const column = await s.prisma.boardColumn.findFirstOrThrow({ where: { boardId: s.board.id, name: 'In Progress' } })
   const pending = moveProjectTaskToColumn(delayed, { taskId: s.task.id, organizationId: s.org.id,
@@ -128,7 +129,7 @@ dbTest('inbound waits over one second refresh standing outside locks and complet
   assert.deepEqual(s.effects, [])
 })
 
-dbTest('one page refreshes its expired roster and refuses revoked owner standing on the next item', async t => {
+dbTest('one page retains its original roster and refuses revoked owner standing on the next item', async t => {
   const s = await fixture()
   t.after(s.cleanup)
   const context = await sourceContext(s)
@@ -142,7 +143,7 @@ dbTest('one page refreshes its expired roster and refuses revoked owner standing
   assert.equal(rosters, 1)
   await delay(1_100)
   await apply(s.fresh())
-  assert.equal(rosters, 2)
+  assert.equal(rosters, 1)
   await s.prisma.organizationMember.update({ where: { organizationId_userId: {
     organizationId: s.org.id, userId: s.user.id } }, data: { deactivatedAt: new Date() } })
   await assert.rejects(apply(s.fresh()), /LINEAR_OWNER_ACCESS_REVOKED/)
@@ -158,7 +159,7 @@ dbTest('exhausted source contention is a bounded transient refusal with no locks
   assert.equal((await s.prisma.boardSource.findUniqueOrThrow({ where: { id: s.source.id } })).healthState, 'active')
 })
 
-dbTest('two normal moves complete through source contention while unrelated project work remains writable', async t => {
+dbTest('independent moves reconcile while another provider request is pending and project work remains writable', async t => {
   const s = await fixture()
   t.after(s.cleanup)
   const task = await s.prisma.task.create({ data: { organizationId: s.org.id, projectId: s.project.id,
@@ -171,20 +172,15 @@ dbTest('two normal moves complete through source contention while unrelated proj
     boardId: s.board.id, columnId: todo.id, position: 1 } })
   const firstEntered = barrier()
   const firstResume = barrier()
-  const contended = barrier()
   let first = true
   const observed = s.prisma.$extends({ query: {
     taskBoardPlacement: { async findMany({ args, query }) {
       if (first) { first = false; firstEntered.release(); await firstResume.promise }
       return query(args)
-    } }, async $queryRaw({ args, query }) {
-      try { return await query(args) } catch (cause) {
-        if (JSON.stringify(args).includes('NOWAIT')) contended.release()
-        throw cause
-      }
-    },
+    } },
   } }) as unknown as PrismaClient
   const firstWrite = createBoardSourceWriteBack({ prisma: observed, encryptionSecret: secret,
+      humanAuthority: s.humanAuthority,
     resolveAdapter: () => s.adapter as BoardSourceAdapter })
   const started = await s.prisma.boardColumn.findFirstOrThrow({ where: { boardId: s.board.id, name: 'In Progress' } })
   const move = (prisma: PrismaClient, taskId: string, writeBack: typeof s.writeBack) =>
@@ -208,11 +204,12 @@ dbTest('two normal moves complete through source contention while unrelated proj
       return secondFresh
     } } satisfies Pick<BoardSourceAdapter, 'provider' | 'describeContainer' | 'fetchItems' | 'applyChange'>
   const secondWrite = createBoardSourceWriteBack({ prisma: s.prisma, encryptionSecret: secret,
+      humanAuthority: s.humanAuthority,
     resolveAdapter: () => secondAdapter as BoardSourceAdapter })
   const b = move(s.prisma, task.id, secondWrite)
   await secondEntered.promise
   firstResume.release()
-  await Promise.race([contended.promise, delay(2_000).then(() => { throw new Error('Missing source overlap') })])
+  await Promise.race([a, delay(2_000).then(() => { throw new Error('Provider HTTP blocked another move') })])
   await s.prisma.$transaction(async tx => {
     await tx.$queryRaw`SELECT set_config('lock_timeout', '500ms', true)`
     await tx.$queryRaw`SELECT id FROM projects WHERE id = ${s.project.id}::uuid FOR UPDATE`
@@ -257,6 +254,7 @@ dbTest('terminal own echo preserves work revocation and acknowledges the accepte
     return query(args)
   } } } }) as unknown as PrismaClient
   const writeBack = createBoardSourceWriteBack({ prisma: observed, encryptionSecret: secret,
+      humanAuthority: s.humanAuthority,
     resolveAdapter: () => s.adapter as BoardSourceAdapter })
   const column = await s.prisma.boardColumn.findFirstOrThrow({ where: { boardId: s.board.id, name: 'Stable' } })
   const actorContext = AuthorizedActionContextSchema.parse({ actor: { actorType: 'agent', actorId: s.agent.id },

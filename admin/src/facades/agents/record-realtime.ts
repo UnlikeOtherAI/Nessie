@@ -4,6 +4,8 @@ import { ApiClientError } from '@nessie/client-core'
 import type { ApiClient } from '../../lib/api-client'
 import { isCurrentTeamContent, readTeamContentContext } from '../../lib/team-content-context'
 import { cacheAgentRecord } from './record-cache'
+import { agentKeys } from './keys'
+import { settleDirectoryReads } from '../realtime/settle-reads'
 
 // The shell and an open conversation share a socket and QueryClient. One
 // in-flight read per id coalesces their handlers; a later event schedules one
@@ -28,6 +30,11 @@ export const refreshAgentRecord = (
     do {
       entry.dirty = false
       try {
+        await settleDirectoryReads(client, [
+          { queryKey: agentKeys.all, exact: true }, { queryKey: agentKeys.allScopes, exact: true },
+          { queryKey: agentKeys.detail(agentId, content.generation), exact: true },
+        ])
+        if (!isCurrentTeamContent(content)) return
         const agent = await api.get(`/api/agents/${encodeURIComponent(agentId)}`, AgentRecordSchema)
         if (!isCurrentTeamContent(content)) return
         cacheAgentRecord(client, agentId, agent)

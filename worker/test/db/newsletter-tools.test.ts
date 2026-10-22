@@ -3,7 +3,8 @@ import { randomUUID } from 'node:crypto'
 import test from 'node:test'
 
 import { PrismaClient } from '@prisma/client'
-import { BUILTIN_TOOL_DEFINITIONS, NEWSLETTER_FOLLOW_UP_TOOL_IDS, NEWSLETTER_TOOL_IDS } from '@nessie/runtime'
+import { BUILTIN_TOOL_DEFINITIONS, NEWSLETTER_FOLLOW_UP_TOOL_IDS, NEWSLETTER_TOOL_IDS,
+  createUoaHumanAdmission, prepareActorHumanAuthority } from '@nessie/runtime'
 import {
   NEWSLETTER_ACTIVITY_BOUNDS,
   NEWSLETTER_ACTIVITY_INTERNAL_EVENT,
@@ -37,13 +38,17 @@ const runDatabaseTest = process.env.DATABASE_URL ? test : test.skip
 
 type Actor = { userId: string } | { agentId: string; purpose?: string; deliveryId?: string }
 
-const call = (
+const call = async (
   context: BuiltinToolRuntimeContext,
   tool: string,
   input: Record<string, unknown> = {},
 ): Promise<string> => {
   const runner = NEWSLETTER_TOOL_RUNNERS[tool]
   assert.ok(runner, `${tool} is dispatched`)
+  if (context.actorContext.actor.actorType === 'user' || context.actorContext.actionContext.effectiveUserId) {
+    const prepared = await prepareActorHumanAuthority(context.humanAuthorityAdmission!, context.actorContext)
+    if (prepared.actorContext) context.actorContext = prepared.actorContext
+  }
   return runner(context, input).then((answer) => answer.outputPreview)
 }
 
@@ -120,6 +125,7 @@ const toolContext = (
   actor: Actor,
   teamId: string = s.teamId,
 ): BuiltinToolRuntimeContext => ({
+  humanAuthorityAdmission: createUoaHumanAdmission(prisma),
   actorContext: 'userId' in actor
     ? {
         actor: { actorId: actor.userId, actorType: 'user', roles: ['member'] },
@@ -224,7 +230,8 @@ runDatabaseTest('a person\'s agent prepares a draft: start it, address it, write
 
   // Written over a revision that has moved: nothing changes, and the model is told what to do.
   await assert.rejects(call(context, 'newsletter_content_set', { campaignId, baseRevision: 0, blocks: [] }),
-    refusedWith(/^Not written: the email changed since revision 0 — it is at 1 now\. Read it again with newsletter_campaign_read/))
+    refusedWith(new RegExp('^Not written: the email changed since revision 0 — it is at 1 now\\. '
+      + 'Read it again with newsletter_campaign_read')))
   // A picture that is not one of the team's newsletter pictures, and a band inside a band.
   await assert.rejects(call(context, 'newsletter_content_set', { campaignId, baseRevision: 1, blocks: [
     { type: 'Picture', pictureId: team.outside },
@@ -322,7 +329,8 @@ runDatabaseTest('the team is the boundary, and the person\'s own rights are the 
   // In a team they are not a member of, the person has no newsletters at all; nor does a run with nobody behind it.
   const elsewhere = toolContext(prisma, s, { userId: s.ownerId }, otherTeamId)
   for (const tool of NEWSLETTER_TOOL_IDS) {
-    await assert.rejects(call(elsewhere, tool, argumentsFor(theirs.id)[tool]), refusedWith(NEWSLETTER_NOT_IN_TEAM), tool)
+    await assert.rejects(call(elsewhere, tool, argumentsFor(theirs.id)[tool]),
+      refusedWith(NEWSLETTER_NOT_IN_TEAM), tool)
   }
   assert.deepEqual(elsewhere.consumedSources?.list(), [], 'nothing of a team the person is not in entered the run')
   const nobody = toolContext(prisma, s, { agentId: team.agentId })
@@ -358,7 +366,8 @@ runDatabaseTest('a sent campaign keeps its email and its draft-only fields; its 
   const renamed = await call(context, 'newsletter_campaign_update', { campaignId, name: 'October, as sent', agentId: team.agentId })
   assert.match(renamed, /^Changed\. \[October, as sent\]/)
   const after = await contentOf(prisma, campaignId)
-  assert.deepEqual([after.revision, after.document, after.row.subject], [before.revision, before.document, before.row.subject])
+  assert.deepEqual([after.revision, after.document, after.row.subject],
+    [before.revision, before.document, before.row.subject])
   assert.equal(after.row.status, 'sent')
 })
 
@@ -407,7 +416,9 @@ runDatabaseTest('a follow-up wake reads its own campaign\'s report and every rec
   assert.match(await call(wake, 'newsletter_campaign_read', { campaignId }), /contentRevision=0/)
   await assert.rejects(call(wake, 'newsletter_recipients_read', { campaignId: otherCampaign }),
     refusedWith(`A follow-up wake reads only its own campaign (campaignId=${campaignId}).`))
-  for (const tool of NEWSLETTER_TOOL_IDS.filter((id) => !(NEWSLETTER_FOLLOW_UP_TOOL_IDS as readonly string[]).includes(id))) {
+  const unavailable = NEWSLETTER_TOOL_IDS.filter(id =>
+    !(NEWSLETTER_FOLLOW_UP_TOOL_IDS as readonly string[]).includes(id))
+  for (const tool of unavailable) {
     await assert.rejects(call(wake, tool, argumentsFor(campaignId)[tool]), refusedWith(NEWSLETTER_NEEDS_A_PERSON), tool)
   }
 

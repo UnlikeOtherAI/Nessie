@@ -20,6 +20,9 @@ import {
   isLedgerEndpoint,
 } from '@nessie/runtime'
 import { registerGlobalAuthHook } from './lib/global-auth-hook.js'
+import { authorizeUoaRequest } from './services/uoa-request-authorization.js'
+import { createLivePersonDisplayResolver } from '@nessie/team-admin'
+import { createUoaIdentityDirectory } from './services/uoa-identity-directory.js'
 import { registerAccountSlotGuard } from './lib/refresh-cookie.js'
 import { registerRawBodyJsonParser } from './lib/raw-body-json-parser.js'
 import { registerApiErrorHandler } from './lib/error-handler.js'
@@ -64,7 +67,8 @@ const createDefaultServerContext = (): ServerContext => {
 }
 
 export const buildApp = async (
-  options: { serverContext?: ServerContext; smsRuntime?: import('./routes/comms/sms-runtime.js').CommsSmsRuntime | null } = {},
+  options: { serverContext?: ServerContext;
+    smsRuntime?: import('./routes/comms/sms-runtime.js').CommsSmsRuntime | null } = {},
 ) => {
   const serverContext = options.serverContext ?? createDefaultServerContext()
   const {
@@ -72,6 +76,7 @@ export const buildApp = async (
     prisma,
     databaseUrl,
     encryptionKeyRing,
+    uoaAssuranceResolver,
     allowedCorsOrigins,
     teamHostBaseDomain,
     authenticateRequest,
@@ -116,7 +121,8 @@ export const buildApp = async (
     // Signing is attached whenever this deployment has a signer; without one the
     // Ledger API key is the whole credential and Ledger decides for itself
     // whether that token also demands signed provenance.
-    const configuredLedgerIdentity = createLedgerIdentityServiceFromEnv(prisma)
+    const configuredLedgerIdentity = createLedgerIdentityServiceFromEnv(prisma, process.env,
+      { assuranceResolver: uoaAssuranceResolver })
     ledgerIdentity = configuredLedgerIdentity
     // Say which of the two modes this process actually resolved. The signer is
     // all-or-nothing across five variables, so a single typo silently produces
@@ -174,6 +180,7 @@ export const buildApp = async (
   }
 
   const realtimeHub = await createRealtimeHub({
+    humanAuthority: serverContext.humanAuthority,
     canAccessChannelEvent: canAccessChannelRealtimeEvent,
     canAccessDashboardEvent: canAccessDashboardRealtimeEvent,
     databaseUrl,
@@ -270,7 +277,9 @@ export const buildApp = async (
     await disconnectPrismaClient()
   })
 
-  registerGlobalAuthHook(app, { authenticateRequest, config, prisma, rateLimiter })
+  registerGlobalAuthHook(app, { authenticateRequest, config, prisma, rateLimiter,
+    authorizeUoaRequest: (organizationId, identity, deps) => authorizeUoaRequest(organizationId, identity,
+      { ...deps, assuranceResolver: uoaAssuranceResolver }) })
   registerAccountSlotGuard(app)
 
   // Per-domain route modules. Each `register<Domain>Routes(app, deps)` closes
@@ -283,9 +292,11 @@ export const buildApp = async (
     signedDownloadMinBytes: config.storage.signedDownloadMinBytes,
   })
   const deepSignalMcpIdentity =
-    createDeepSignalMcpIdentityServiceFromEnv(prisma, process.env, { encryptionKeyRing })
+    createDeepSignalMcpIdentityServiceFromEnv(prisma, process.env, { encryptionKeyRing,
+      assuranceResolver: uoaAssuranceResolver })
   await deepSignalMcpIdentity?.validateStoredCredentialSeparation()
-  const deepCrmMcpIdentity = createDeepCrmMcpIdentityServiceFromEnv(process.env)
+  const deepCrmMcpIdentity = createDeepCrmMcpIdentityServiceFromEnv(process.env,
+    { assuranceResolver: uoaAssuranceResolver })
 
   // Wire the Individual Communications Connector adapters into the shared
   // registry so the OAuth callback (`connect`) and disconnect paths resolve.
@@ -305,6 +316,8 @@ export const buildApp = async (
 
   const deps: RouteDeps = {
     ...serverContext,
+    personDisplays: createLivePersonDisplayResolver({ assuranceResolver: uoaAssuranceResolver }),
+    uoaIdentityDirectory: createUoaIdentityDirectory({ rosterDeps: { assuranceResolver: uoaAssuranceResolver } }),
     lifecycle,
     realtimeHub,
     sharedModelClient,
@@ -356,6 +369,7 @@ export const buildApp = async (
   // instead of dropping it. `registerMcpRoutes` still enforces the production
   // guard — a deploy without this store fails loud at startup.
   registerMcpRoutes(app, {
+    humanAuthority: serverContext.humanAuthority,
     prisma,
     realtimeHub,
     config,
@@ -396,7 +410,7 @@ export const buildApp = async (
   const stopApiMaintenance = startApiMaintenance(prisma, realtimeHub.pool, {
     buildChannelRealtimeScopes: deps.buildChannelRealtimeScopes,
     realtimeHub,
-  }, fileService)
+  }, fileService, deps.humanAuthority)
   app.addHook('onClose', async () => {
     await stopApiMaintenance()
   })

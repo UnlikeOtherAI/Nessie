@@ -1,5 +1,7 @@
 import type { PrismaClient } from '@prisma/client'
 import type { AccountKind, AccountListScope, AccountRecord } from '@nessie/schemas'
+import { consumeActorHumanAuthority } from '@nessie/runtime'
+import { UoaRosterUnavailableError } from '@nessie/team-admin'
 
 import {
   readAiPlanAccounts,
@@ -79,6 +81,18 @@ export const listCompanyAccounts = async (
  * else the person belongs to.
  */
 export const viewerTeamIds = async (prisma: PrismaClient, viewer: AccountViewer): Promise<string[]> => {
+  const organization = await prisma.organization.findUnique({ where: { id: viewer.organizationId },
+    select: { externalOrgId: true } })
+  if (!organization) return []
+  if (organization.externalOrgId) {
+    if (!viewer.actorContext) throw new UoaRosterUnavailableError('The original request admission is unavailable.')
+    const decision = await consumeActorHumanAuthority(prisma, viewer.actorContext)
+    if (decision.status === 'unavailable' || decision.status === 'expired') {
+      throw new UoaRosterUnavailableError('The original request admission needs to be refreshed.')
+    }
+    return decision.status === 'allowed' && decision.entitlements.kind === 'uoa'
+      && decision.entitlements.teamIds.includes(viewer.teamId) ? [viewer.teamId] : []
+  }
   if (viewer.isManager) return [viewer.teamId]
   const membership = await prisma.teamMember.findFirst({
     select: { teamId: true },

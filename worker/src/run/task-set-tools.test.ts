@@ -4,6 +4,7 @@ import { BUILTIN_TOOL_DEFINITIONS } from '@nessie/runtime'
 import { createConsumedSourceSink } from './execute/disclosure-basis.js'
 import { inheritedTaskSetDisclosure, runTaskSetTool, taskSetDisclosureObserver } from './task-set-tools.js'
 import type { BuiltinToolRuntimeContext } from './tool-types.js'
+import { prepareLocalFixtureActor } from './local-human-authority.fixture.js'
 
 const id = (n: number) => `00000000-0000-4000-8000-${String(n).padStart(12, '0')}`
 const userId = id(1)
@@ -51,10 +52,12 @@ test('task-set result chunks reconstruct a large result through the real authori
   const context = {
     consumedSources: createConsumedSourceSink(),
     actorContext: { actor: { actorType: 'agent', actorId: id(9) },
-      tenant: { organizationId: id(8) }, actionContext: { effectiveUserId: userId } },
+      tenant: { organizationId: id(8), teamId: id(10) }, actionContext: { effectiveUserId: userId } },
     prisma: {
       organization: { findUnique: async () => ({ externalOrgId: null }) },
       organizationMember: { findFirst: async () => ({ id: userId }) },
+      user: { findUnique: async () => ({ uoaSub: null }) },
+      team: { findFirst: async () => ({ externalOrgId: null, externalTeamId: null, systemManaged: false }) },
       channelMember: { findMany: async () => [] }, teamMember: { findMany: async () => [] },
       projectMember: { findMany: async () => [] }, agent: { findMany: async () => [] },
       taskSet: { findFirst: async () => ({ id: setId, disclosure }) },
@@ -64,6 +67,7 @@ test('task-set result chunks reconstruct a large result through the real authori
         outputPageId: null, sourceLocator: 'row 125', disclosure, resultDisclosure: disclosure }) },
     },
   } as unknown as BuiltinToolRuntimeContext
+  context.actorContext = await prepareLocalFixtureActor(context.prisma, context.actorContext)
   let reconstructed = ''
   let offset: number | null = 0
   do {

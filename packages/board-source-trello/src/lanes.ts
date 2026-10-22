@@ -30,6 +30,8 @@ export const TRELLO_COMMENT_PAGE_SIZE = 50
 const COMMENTS_EPOCH = '1970-01-01T00:00:00.000Z'
 
 export type TrelloLaneDeps = {
+  assertCurrent?: () => Promise<void>
+  signal?: AbortSignal
   http: TrelloTransport
   /** `key=…&token=…` for this connection. */
   auth: string
@@ -43,6 +45,7 @@ export const fetchCardsLane = async (
 ): Promise<SyncPage> => {
   const listNames = new Map(lists.map((list) => [list.id, list.name]))
   const cards = await deps.http.json<TrelloCard[]>({
+    assertCurrent: deps.assertCurrent, signal: deps.signal,
     url:
       `https://${TRELLO_API_HOST}/1/boards/${deps.boardId}/cards/all?fields=${CARD_FIELDS}` +
       `&attachments=true&attachment_fields=${ATTACHMENT_FIELDS}&${deps.auth}`,
@@ -93,6 +96,7 @@ export const fetchCommentsLane = async (
   if (checkpoint.commentsCursor) url.searchParams.set('before', checkpoint.commentsCursor)
 
   const actions = await deps.http.json<TrelloCommentAction[]>({
+    assertCurrent: deps.assertCurrent, signal: deps.signal,
     url: `${url.toString()}&${deps.auth}`,
     allowedHosts: TRELLO_ALLOWED_HOSTS,
   })

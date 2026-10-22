@@ -4,6 +4,7 @@ import test from 'node:test'
 import Fastify from 'fastify'
 import type { PrismaClient } from '@prisma/client'
 
+import { createUoaIdentityDirectory } from '../src/services/uoa-identity-directory.js'
 import { registerTeamMembersRoutes } from '../src/routes/team-members.js'
 import {
   actorContextFor,
@@ -71,13 +72,15 @@ const makePrisma = (audits: Array<Record<string, unknown>>): PrismaClient => {
 
 const makeApp = (calls: StubCall[], audits: Array<Record<string, unknown>>) => {
   const app = Fastify({ logger: false })
+  const transport = rosterDeps(calls, () => json({ ...teamRoster, ok: true }))
   registerTeamMembersRoutes(
     app,
     {
       prisma: makePrisma(audits),
+      uoaIdentityDirectory: createUoaIdentityDirectory({ rosterDeps: transport }),
       requireActorContext: () => actorContextFor(['member']),
     } as unknown as Parameters<typeof registerTeamMembersRoutes>[1],
-    rosterDeps(calls, () => json({ ...teamRoster, ok: true })),
+    transport,
   )
   return app
 }

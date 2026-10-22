@@ -1,3 +1,4 @@
+import type { LivePersonDisplayResolver } from '@nessie/team-admin'
 import type { AgentAccessScope, PrismaClient } from '@prisma/client'
 import type { ZodTypeAny } from 'zod'
 import type {
@@ -41,12 +42,14 @@ export type McpToolContext = {
    * new one that reads `tenant.projectId` to decide what a caller may see
    * would be the first to get this wrong.
    */
+  personDisplays?: LivePersonDisplayResolver
   actorContext: AuthorizedActionContext
   /**
    * The deployment at-rest key ring. Task mutations build their board-source
    * write-back collaborator from it so provider credentials stay separate from
    * signing material.
    */
+  humanAuthority?: import('@nessie/runtime').HumanAuthorityAdmission
   encryptionKeyRing: EncryptionKeyRingInput
   /**
    * What the Clients tools are built with (`McpClientsRuntime`). Optional for

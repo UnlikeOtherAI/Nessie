@@ -1,3 +1,4 @@
+import { prepareDeepWaterSource } from './deepwater-source-authority.js'
 import type { Prisma } from '@prisma/client'
 import {
   DEEP_WATER_ACTION_RETRY_WINDOW_MS,
@@ -129,12 +130,7 @@ const settle = async (
   })
 }
 
-/**
- * Apply a successful answer, renewing the requester's captured identity from
- * the live one this action carried (amendments-fable F4) in the same
- * transaction — the person acting again is the remedy a changed-sign-in block
- * names, so the watch resumes.
- */
+/** Apply an answer only while this action and its original authority still match. */
 const applyAnswer = async (
   deps: DeepWaterWatchDeps,
   payload: DeepWaterBriefActionJobPayload,
@@ -236,6 +232,9 @@ const refuse = async (
   errorCode: DeepWaterPendingActionErrorCode,
   ledgerCode: string | null,
 ): Promise<void> => {
+  const scoped = await prepareDeepWaterSource(deps, run, payload)
+  if (!scoped) return
+  deps = scoped
   const target = { organizationId: run.organizationId, runId: run.id, actionId: payload.actionId }
   if (payload.action.kind === 'scope_start') {
     // The brief never opened, so there is nothing to read or deliver.
@@ -304,6 +303,9 @@ export const runDeepWaterBriefAction = async (
     // It ended, already has its answer, or a newer cancel speaks for it now.
     return log(run, payload, 'no longer the launcher cancel in flight')
   }
+  const scoped = await prepareDeepWaterSource(deps, run, payload)
+  if (!scoped) return
+  deps = scoped
   const target = { organizationId: run.organizationId, runId: run.id, actionId: payload.actionId }
   const audited = isAuditedDeepWaterCancel(run, payload)
   /** End an action Ledger never answered, with what the run and the audit say. */
@@ -333,6 +335,7 @@ export const runDeepWaterBriefAction = async (
       // An owner cancels as themselves, never as the requester (F3).
       systemComponent: owner ? 'deep-water.owner-cancel' : 'deep-water.brief',
       identity: payload.actor.identity,
+      sourceActor: payload.sourceActor,
       userId: payload.actor.userId,
     }),
     toolCallId: `brief:${run.id}:${payload.actionId}`,

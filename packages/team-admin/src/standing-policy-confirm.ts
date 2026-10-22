@@ -97,6 +97,7 @@ export const confirmStandingPolicyInTransaction = async (
   for (const row of policy.executors) {
     const pinnedRevision = change.executors.find((entry) => entry.executorId === row.executorId)
     const machine = await assessStandingPolicyMachine(tx, {
+      actorContext,
       allowAnyCommand: profile.data.allowAnyCommand,
       allowedRootNames: profile.data.allowedRootNames,
       authorUserId,

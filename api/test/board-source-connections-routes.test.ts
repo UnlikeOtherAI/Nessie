@@ -3,6 +3,7 @@ import test from 'node:test'
 
 import type { PrismaClient } from '@prisma/client'
 import Fastify from 'fastify'
+import { createLivePersonDisplayResolver } from '@nessie/team-admin'
 
 import { registerBoardSourceConnectionRoutes } from '../src/routes/board-sources/connections.js'
 import type { RouteDeps } from '../src/routes/types.js'
@@ -10,6 +11,7 @@ import type { RouteDeps } from '../src/routes/types.js'
 const organizationId = '00000000-0000-4000-8000-000000000001'
 const userId = '00000000-0000-4000-8000-000000000004'
 const connectionId = '00000000-0000-4000-8000-000000000009'
+const teamId = '00000000-0000-4000-8000-000000000010'
 
 /**
  * The list route parses what it builds through
@@ -19,12 +21,14 @@ const connectionId = '00000000-0000-4000-8000-000000000009'
  */
 const connectionRow = (over: Record<string, unknown> = {}) => ({
   id: connectionId,
+  organizationId,
   provider: 'linear',
   status: 'active',
   authMethod: 'api_key',
   externalAccountId: 'linear-user-1',
   externalTenantId: 'linear-org-1',
   ownerUserId: userId,
+  selectedTeamId: teamId,
   owner: { displayName: 'Ondrej' },
   lastVerifiedAt: new Date('2026-09-05T00:00:00.000Z'),
   createdAt: new Date('2026-09-01T00:00:00.000Z'),
@@ -35,14 +39,18 @@ const buildApp = async (rows: ReturnType<typeof connectionRow>[]) => {
   const app = Fastify()
   const prisma = {
     boardSourceConnection: { findMany: async () => rows },
+    organization: { findUnique: async () => ({ externalOrgId: null }) },
+    user: { findMany: async () => [{ id: userId, uoaSub: null, displayName: 'Ondrej', email: null, avatarUrl: null }] },
   } as unknown as PrismaClient
 
   registerBoardSourceConnectionRoutes(app, {
     prisma,
+    personDisplays: createLivePersonDisplayResolver(),
     config: { auth: { secret: 'test-secret' }, api: { publicUrl: 'http://localhost:5454' } },
     requireActorContext: () => ({
       actor: { actorId: userId, actorType: 'user', roles: ['owner'] },
-      tenant: { organizationId },
+      tenant: { organizationId, teamId },
+      actionContext: { requestId: 'local-connection-list' },
     }),
     requireUserActor: () => true,
   } as unknown as RouteDeps)
