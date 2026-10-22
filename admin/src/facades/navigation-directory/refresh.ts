@@ -5,6 +5,7 @@ import { ChannelDirectoryEntrySchema, ProjectDirectoryEntrySchema, isProjectOwne
 import type { ApiClient, ChannelRecord, ProjectRecord } from '../../lib/api-client'
 import { isCurrentTeamContent, readTeamContentContext } from '../../lib/team-content-context'
 import { channelKeys } from '../channels/keys'
+import { refreshKnowledgeDirectory } from '../knowledge/directory-realtime'
 import { projectKeys } from '../projects/keys'
 
 export const cacheDirectoryChannel = (cache: QueryClient, id: string, row: ChannelRecord | null): void => {
@@ -45,6 +46,9 @@ const pending = new WeakMap<QueryClient, Map<string, { event: object; dirty: boo
 export const refreshDirectoryRecord = (
   cache: QueryClient, api: ApiClient, event: DirectoryUpdatedEvent,
 ): Promise<void> => {
+  if (event.kind === 'knowledge-page' || event.kind === 'knowledge-space') {
+    return refreshKnowledgeDirectory(cache, api, event)
+  }
   const content = readTeamContentContext()
   if (!content.key) return Promise.resolve()
   let reads = pending.get(cache)

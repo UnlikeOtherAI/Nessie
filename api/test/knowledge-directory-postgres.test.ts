@@ -1,0 +1,119 @@
+import assert from 'node:assert/strict'
+import { randomUUID } from 'node:crypto'
+import test from 'node:test'
+import Fastify from 'fastify'
+import pg from 'pg'
+import { PrismaClient } from '@prisma/client'
+import { createNativeKnowledgeProvider } from '@nessie/knowledge'
+import type { AuthorizedActionContext, WsScope } from '@nessie/schemas'
+import { createKnowledgeAccess } from '../src/routes/knowledge-base-access.js'
+import { registerKnowledgeDirectoryRoutes } from '../src/routes/knowledge-directory.js'
+import { seedDefaultPolicies } from '../src/services/policy-seed.js'
+import { shouldDeliverWsNotification } from '../src/realtime/notification-delivery.js'
+
+const dbTest = process.env.DATABASE_URL ? test : test.skip
+
+dbTest('knowledge metadata commits notify the owning team, rollback stays quiet, and exact reads retain entitlement', async t => {
+  const prisma = new PrismaClient()
+  const listener = new pg.Client({ connectionString: process.env.DATABASE_URL })
+  await listener.connect()
+  await listener.query('LISTEN nessie_realtime')
+  const org = await prisma.organization.create({ data: { name: `knowledge-live-${randomUUID()}` } })
+  const users = await Promise.all(['owner','viewer'].map(name => prisma.user.create({ data: {
+    email: `knowledge-${name}-${randomUUID()}@test.local`, displayName: name,
+  } })))
+  const app = Fastify({ logger: false })
+  t.after(async () => {
+    await app.close()
+    await listener.end()
+    await prisma.organization.delete({ where: { id: org.id } })
+    await prisma.user.deleteMany({ where: { id: { in: users.map(user => user.id) } } })
+    await prisma.$disconnect()
+  })
+  await prisma.organizationMember.createMany({ data: users.map(user => ({
+    organizationId: org.id, userId: user.id, role: 'member',
+  })) })
+  const project = await prisma.project.create({ data: { name: 'Delivery', organizationId: org.id } })
+  const team = await prisma.team.create({ data: { name: 'A', projectId: project.id } })
+  await prisma.project.update({ where: { id: project.id }, data: { teamId: team.id } })
+  await prisma.projectMember.createMany({ data: users.map(user => ({ projectId: project.id,
+    userId: user.id, role: 'member' })) })
+  await seedDefaultPolicies(prisma, org.id, users[0].id)
+  const notices: { scopes: WsScope[]; message: { event: string; data: Record<string,string> } }[] = []
+  const barrier = async () => {
+    const token = randomUUID()
+    const arrived = new Promise<void>(resolve => {
+      const onNotice = (notice: pg.Notification) => {
+        if (notice.payload !== token) return
+        listener.off('notification', onNotice)
+        resolve()
+      }
+      listener.on('notification', onNotice)
+    })
+    await listener.query('SELECT pg_notify($1,$2)', ['nessie_realtime',token])
+    await arrived
+  }
+  listener.on('notification', notice => {
+    try {
+      const parsed = JSON.parse(notice.payload ?? '')
+      if (parsed.message?.event === 'directory.updated' && parsed.scopes?.some(
+        (scope: { organizationId?: string }) => scope.organizationId === org.id)) notices.push(parsed)
+    } catch { /* Barrier notifications are intentionally plain tokens. */ }
+  })
+  const provider = createNativeKnowledgeProvider(prisma)
+  const space = await provider.createSpace({ organizationId: org.id, projectId: project.id,
+    teamId: team.id, name: 'Private folder', visibility: 'private', createdBy: users[0].id })
+  const page = await provider.createPage({ organizationId: org.id, projectId: project.id,
+    spaceId: space.id, title: 'Private plan', kind: 'folder', createdBy: users[0].id,
+    authorId: users[0].id, authorType: 'user' })
+  await barrier()
+  assert.ok(notices.some(event => event.message.data.kind === 'knowledge-space' && event.message.data.id === space.id))
+  const event = notices.find(item => item.message.data.kind === 'knowledge-page' && item.message.data.id === page.id)!
+  assert.ok(event)
+  assert.deepEqual(event.message.data, { kind: 'knowledge-page', id: page.id, spaceId: space.id })
+  assert.deepEqual(event.scopes, [{ kind: 'team', organizationId: org.id, teamId: team.id }])
+  const delivery = (teamId: string) => shouldDeliverWsNotification({
+    connectionScopes: [{ kind: 'team', organizationId: org.id, teamId } as WsScope],
+    notificationScopes: event.scopes,
+    canAccessAgent: async () => true, canAccessChannel: async () => true,
+    canAccessOrganization: async () => true, canAccessTeam: async () => true,
+  })
+  assert.equal(await delivery(team.id),true)
+  assert.equal(await delivery(randomUUID()),false)
+  notices.length = 0
+  await assert.rejects(prisma.$transaction(async tx => {
+    await tx.knowledgePage.update({ where: { id: page.id }, data: { title: 'Rolled back' } })
+    throw new Error('rollback proof')
+  }), /rollback proof/)
+  await barrier()
+  assert.equal(notices.length,0)
+  await prisma.knowledgePage.update({ where: { id: page.id }, data: { title: 'Renamed from worker' } })
+  await barrier()
+  assert.equal(notices.length,1)
+  assert.ok(!JSON.stringify(notices).includes('Renamed from worker'))
+  const actor = (userId: string, teamId = team.id): AuthorizedActionContext => ({
+    actionContext: { requestId: randomUUID() }, actor: { actorId: userId, actorType: 'user', roles: ['member'] },
+    tenant: { organizationId: org.id, projectId: project.id, teamId },
+  })
+  const deps = { prisma, knowledgeProvider: provider,
+    requireActorContext: (request: { headers: Record<string,unknown> }) =>
+      actor(request.headers['x-viewer'] === 'owner' ? users[0].id : users[1].id,
+        request.headers['x-team'] === 'foreign' ? randomUUID() : team.id),
+  } as unknown as Parameters<typeof registerKnowledgeDirectoryRoutes>[1]
+  registerKnowledgeDirectoryRoutes(app,deps,createKnowledgeAccess(deps))
+  const read = (viewer: string, path = `pages/${page.id}`, foreign = false) => app.inject({
+    method: 'GET', url: `/api/knowledge-base/directory/${path}`,
+    headers: { 'x-viewer': viewer, ...(foreign ? { 'x-team': 'foreign' } : {}) },
+  })
+  const owner = await read('owner')
+  assert.equal(owner.statusCode,200,owner.body)
+  assert.equal(owner.json().data.page.title,'Renamed from worker')
+  assert.equal(owner.json().data.page.latestVersion,null)
+  assert.equal((await read('viewer')).statusCode,403)
+  assert.equal((await read('owner',`pages/${page.id}`,true)).statusCode,404)
+  await prisma.knowledgeSpaceMember.create({ data: { organizationId: org.id, spaceId: space.id, userId: users[1].id } })
+  await barrier()
+  assert.equal(notices.at(-1)?.message.data.kind,'knowledge-space')
+  assert.equal((await read('viewer')).statusCode,200)
+  assert.equal((await read('viewer',`spaces/${space.id}`)).statusCode,200)
+})
