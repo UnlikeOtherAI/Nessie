@@ -47,7 +47,7 @@ test('mail and endpoint additions update their shared menu caches and preserve o
     scope: 'personal', status: 'active', canCompose: true, canRead: true, canSend: true }
   cache.setQueryData(customerCommsKeys.endpoints(), { endpoints: [], availableMailboxes: [] })
   cache.setQueryData(connectedMailKeys.accounts(), [])
-  mock.method(globalThis, 'fetch', async (url: string) => reply(url.includes('/endpoints/') ? endpoint : mail))
+  mock.method(globalThis, 'fetch', async (url: string) => reply(url.includes('/endpoints/') ? endpoint : { account: mail, availableMailbox: null }))
   await refreshClientsDirectory(cache, api, { kind: 'comms-endpoint', id: endpoint.id })
   await refreshClientsDirectory(cache, api, { kind: 'connected-mail-account', id: mail.id, source: 'mailbox' })
   assert.deepEqual(cache.getQueryData(customerCommsKeys.endpoints()), { endpoints: [endpoint], availableMailboxes: [] })
@@ -117,4 +117,23 @@ test('a stage hint cannot populate a refused filter naming another team', () => 
     stages: { state: 'ready', teamId: id(1), provider: 'deepcrm', stages: [{ key: 'lead', label: 'Prospect' }] } }))
   await refreshClientsDirectory(cache, api, { kind: 'crm-stages', id: id(1) })
   assert.deepEqual(cache.getQueryData(foreign), { state: 'not_configured' })
+}))
+
+test('a mailbox row repairs its Add channel choice without reloading endpoints', () => withCache(async (cache) => {
+  const mail = { id: id(7), source: 'mailbox', label: 'Changed mailbox', address: 'shared@example.test',
+    scope: 'shared', status: 'active', canCompose: true, canRead: true, canSend: true }
+  const availableMailbox = { id: mail.id, label: mail.label, address: mail.address, teamId: id(1) }
+  cache.setQueryData(connectedMailKeys.accounts(), [])
+  cache.setQueryData(customerCommsKeys.endpoints(), { endpoints: [], availableMailboxes: [] })
+  let enrolled = false
+  const paths: string[] = []
+  mock.method(globalThis, 'fetch', async (url: string) => { paths.push(url)
+    return reply({ account: mail, availableMailbox: enrolled ? null : availableMailbox }) })
+  await refreshClientsDirectory(cache, api, { kind: 'connected-mail-account', id: mail.id, source: 'mailbox' })
+  assert.deepEqual(cache.getQueryData<{ availableMailboxes: unknown[] }>(customerCommsKeys.endpoints())?.availableMailboxes,
+    [availableMailbox])
+  enrolled = true
+  await refreshClientsDirectory(cache, api, { kind: 'connected-mail-account', id: mail.id, source: 'mailbox' })
+  assert.deepEqual(cache.getQueryData<{ availableMailboxes: unknown[] }>(customerCommsKeys.endpoints())?.availableMailboxes, [])
+  assert.deepEqual(paths, Array(2).fill(`http://localhost/api/mail/accounts/mailbox/${mail.id}`))
 }))

@@ -318,3 +318,4 @@ export * from './site-agent-chat.js'
 export * from './site-agent-routes.js'
 
 export * from './knowledge-directory.js'
+export * from './comms-directory.js'

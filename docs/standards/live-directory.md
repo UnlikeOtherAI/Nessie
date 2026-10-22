@@ -148,3 +148,10 @@ The focused checks and headless controlled-boundary journey are recorded in
 [focused gates](../testing/focused-gates.md#live-directory-rows). Their synthetic
 names and WebSocket frames prove rendering/cache behavior; they do not prove an
 upstream UOA or CRM notification, native-device delivery, or production state.
+
+A changed mailbox's exact directory presenter also returns the current
+administrator's optional Add channel choice. The Clients endpoint cache patches
+that one choice beside the connected-mail row. Enrolling/removing an endpoint
+hints its mailbox too, so the choice disappears/reappears without reading all
+endpoints. Directory timestamps are stable within a transaction: PostgreSQL
+coalesces repeated hints for the same entity and audience in a bulk import.
