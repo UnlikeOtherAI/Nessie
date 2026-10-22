@@ -2,7 +2,7 @@ import { createHmac, timingSafeEqual } from 'node:crypto'
 import { z } from 'zod'
 import { invalidateUoaLiveCaches } from '@nessie/runtime'
 import type { PrismaClient } from '@prisma/client'
-import { teamScope } from '@nessie/db'
+import { teamScope } from '@nessie/team-admin'
 import type { WsScope } from '@nessie/schemas'
 
 export const UoaDirectoryEventSchema = z.object({
