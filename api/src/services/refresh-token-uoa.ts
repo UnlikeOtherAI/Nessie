@@ -64,7 +64,7 @@ export class UoaRefreshBindingError extends Error {
 
 type RefreshCredentialStore = Pick<
   Prisma.TransactionClient,
-  'uoaSessionCredential' | 'uoaAssuranceCredential'
+  'uoaSessionCredential'
 >
 
 const uoaCredentialSelect = {
@@ -127,7 +127,7 @@ export const loadBoundUoaCredential = async (
 }
 
 export const prepareUoaRefresh = async (
-  prisma: RefreshCredentialStore,
+  prisma: RefreshCredentialStore & Pick<Prisma.TransactionClient, 'uoaAssuranceCredential'>,
   input: {
     encryption: EncryptionKeyRingInput
     now: Date
