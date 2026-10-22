@@ -57,9 +57,13 @@ export const shouldDeliverWsNotification = async (
     return false
   }
   const notificationScopeKeys = new Set(notificationScopes.map(toScopeKey).filter(key => key !== null))
+  const matchesScope = (scope: WsScope) => {
+    const key = toScopeKey(scope)
+    return key !== null && notificationScopeKeys.has(key)
+  }
 
   if (notificationChannelScopes.length > 0) {
-    if (!input.connectionScopes.some((scope) => notificationScopeKeys.has(toScopeKey(scope)))) {
+    if (!input.connectionScopes.some(matchesScope)) {
       return false
     }
 
@@ -72,7 +76,7 @@ export const shouldDeliverWsNotification = async (
   }
 
   if (notificationDashboardScopes.length > 0) {
-    if (!input.connectionScopes.some((scope) => notificationScopeKeys.has(toScopeKey(scope)))) {
+    if (!input.connectionScopes.some(matchesScope)) {
       return false
     }
     for (const scope of notificationDashboardScopes) {
@@ -83,7 +87,7 @@ export const shouldDeliverWsNotification = async (
     return true
   }
 
-  if (!input.connectionScopes.some((scope) => notificationScopeKeys.has(toScopeKey(scope)))) {
+  if (!input.connectionScopes.some(matchesScope)) {
     return false
   }
 
