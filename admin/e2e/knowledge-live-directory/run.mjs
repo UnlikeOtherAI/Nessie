@@ -86,6 +86,9 @@ try {
     const current = page => page.locator('[data-phone-navigation-layer="current"]')
     const row = (page,id) => page.locator(`[data-finder-row="${id}"]:visible`).first()
     const capture = async (page,name) => {
+      // Each observer is a separate tab; background tabs can freeze Web Animations at time zero.
+      await page.bringToFront()
+      await page.waitForTimeout(400)
       await page.screenshot({ path: resolve(output, `${revision}-${width}-${name}.png`),
         fullPage: true, animations: 'disabled' })
       console.log(`Captured ${revision} ${width} ${name}`)
@@ -185,7 +188,8 @@ try {
       else await observer.waitForTimeout(350)
       await capture(observer,'documents-root-renamed')
       const newSpaceId = '84000000-0000-4000-8000-000000000088'
-      state.extraSpace = { ...state.otherSpace, id: newSpaceId, name: 'Shared folder added elsewhere' }
+      state.extraSpace = { ...state.otherSpace, id: newSpaceId, spaceId: newSpaceId,
+        name: 'Shared folder added elsewhere' }
       publish('knowledge-space',newSpaceId)
       if (!baseline) await current(observer).getByTitle(state.extraSpace.name, { exact: true }).first().waitFor()
       else await observer.waitForTimeout(350)
