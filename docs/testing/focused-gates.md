@@ -622,7 +622,7 @@ targeted channel and project menu updates. `task-identity-directory.test.ts`
 verifies live board/detail/epic labels, preserved assignments and delegated
 private-worker identities, and exclusion of profile fields from saved cards. Realtime scope, revocation, single
 publication and SSE framing regressions cover the shared delivery boundary,
-including JSON key reordering after PostgreSQL storage and channel-only replay with no team audience. The headless
+including JSON key reordering after PostgreSQL storage and channel-only replay with no team audience. Canonical person selectors retain their stable UOA subject while reading profile fields only from the live directory. The headless
 `@nessie/admin test:e2e:live-directory` journey drives the real admin against
 controlled HTTP and activity-WebSocket boundaries at desktop and phone widths;
 its evidence directory must live outside the worktree. No native build is needed.

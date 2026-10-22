@@ -58,6 +58,7 @@ test('UOA-backed user selectors read profile and role only from the live directo
     email: 'live@example.test',
     id: '22222222-2222-4222-8222-222222222222',
     role: 'member',
+    uoaSub: 'uoa-subject-1',
     updatedAt: now.toISOString(),
   })
   const select = query?.select as Record<string, unknown>
