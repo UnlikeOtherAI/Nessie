@@ -20,7 +20,7 @@ try {
     await page.goto(`${ADMIN_URL}/e2e/news-validation/index.html`, { waitUntil: 'domcontentloaded' })
     const dialog = page.getByRole('dialog', { name: 'New article' })
     await dialog.waitFor()
-    await dialog.getByRole('button', { name: 'Create article' }).click()
+    if (!before) await dialog.getByRole('button', { name: 'Create article' }).click()
     if (!before) {
       const title = dialog.locator('input').first()
       assert.equal(await title.getAttribute('aria-invalid'), 'true')
