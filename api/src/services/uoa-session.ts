@@ -426,23 +426,14 @@ export const refreshUoaSession = async (input: {
   }
   const refreshed = parsedRefresh.exchange
   const selected = resolveExternalTeamSelection(refreshed.identity.team)
-  // Subject equality and a non-regressing epoch are the two facts that prove
-  // the successor is the same person's credential; both stay strict.
-  //
-  // The successor's TEAM is deliberately not compared on an ordinary
-  // refresh. UOA can commit a team change on its own side, and with a
-  // silent switch in the product a drifted team is the ordinary way a
-  // committed switch surfaces on the next refresh — refusing it would make a
-  // *successful* switch look like a logout. Team is not an identity
-  // claim, so adopting it substitutes nothing: the caller re-derives the local
-  // binding from the successor's own team and fails closed if it does not
-  // map. An explicit switch keeps exact-target equality (requirement 2d): that
-  // request named a team, so anything else is a refusal.
-  const expectedTeam = input.teamSwitch
+  // An ordinary refresh retains its exact original epoch and selected scope.
+  // An explicit legacy switch still names its target; proof-bearing switches
+  // require fresh authorization upstream and cannot replace original custody.
+  const expectedTeam = input.teamSwitch ?? input.expectedIdentity
   if (
     input.expectedIdentity.tokenVersion === null
     || refreshed.identity.externalSubject !== input.expectedIdentity.subject
-    || refreshed.identity.uoaTokenVersion < input.expectedIdentity.tokenVersion
+    || refreshed.identity.uoaTokenVersion !== input.expectedIdentity.tokenVersion
     || (
       expectedTeam
       && (

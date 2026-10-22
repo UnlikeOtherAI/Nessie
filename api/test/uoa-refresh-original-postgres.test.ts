@@ -1,0 +1,155 @@
+import assert from 'node:assert/strict'
+import { createHash, generateKeyPairSync, randomUUID } from 'node:crypto'
+import test from 'node:test'
+import { PrismaClient } from '@prisma/client'
+import { consumeRefreshToken, issueRefreshToken, hashRefreshToken } from '../src/services/refresh-token.js'
+import { UoaRefreshBindingError } from '../src/services/refresh-token-uoa.js'
+import { createUoaRefreshCallbacks } from '../src/services/uoa-refresh-coordinator.js'
+import { UoaTeamSwitchError } from '../src/services/uoa-team-switch-intent.js'
+import type { UoaAssuranceInput } from '../src/services/uoa-assurance.js'
+
+const databaseTest = process.env.DATABASE_URL ? test : test.skip
+const encryption = 'isolated-original-refresh-encryption'
+const setup = async (withProof = true) => {
+  const db = new PrismaClient()
+  const organization = await db.organization.create({ data: { externalOrgId: randomUUID() } })
+  const user = await db.user.create({ data: { uoaSub: randomUUID() } })
+  const project = await db.project.create({ data: { organizationId: organization.id, name: 'Refresh fixture' } })
+  const team = await db.team.create({ data: { projectId: project.id, externalOrgId: organization.externalOrgId,
+    externalTeamId: randomUUID() } })
+  const proof: UoaAssuranceInput = { id: randomUUID(), assuranceId: randomUUID(), reference: `original-${randomUUID()}`,
+    expiresAt: new Date(Date.now() + 600_000), clientDomain: 'api.example.test', connectionId: randomUUID() }
+  const identity = { subject: user.uoaSub!, organizationId: organization.externalOrgId!, teamId: team.externalTeamId!,
+    tokenVersion: 7, ...(withProof ? { assuranceCredentialId: proof.id } : {}) }
+  const issued = await issueRefreshToken(db, { userId: user.id, organizationId: organization.id, providerId: 'uoa',
+    providerType: 'uoa', sessionId: randomUUID(), ttlSeconds: 300, encryption,
+    uoaSession: { configUrl: 'https://api.example.test/config', identity, assurance: withProof ? proof : undefined,
+      refreshToken: `upstream-${randomUUID()}`, refreshTokenExpiresAt: proof.expiresAt } })
+  const token = await db.refreshToken.findUniqueOrThrow({ where: { tokenHash: hashRefreshToken(issued.rawToken) } })
+  const familyId = token.familyId
+  const rotate = (refresh: NonNullable<Parameters<typeof consumeRefreshToken>[1]['refreshUoaSession']>,
+    advance: NonNullable<Parameters<typeof consumeRefreshToken>[1]['advanceUoaSessionBinding']> = async () => {}) =>
+    consumeRefreshToken(db, { rawToken: issued.rawToken, authSecret: encryption, encryption, ttlSeconds: 300,
+      advanceUoaSessionBinding: advance, refreshUoaSession: refresh })
+  const original = withProof ? await db.uoaAssuranceCredential.findUniqueOrThrow({ where: { id: proof.id } }) : null
+  const cleanup = async () => {
+    await db.user.delete({ where: { id: user.id } })
+    await db.uoaAssuranceCredential.deleteMany({ where: { subject: identity.subject } })
+    await db.organization.delete({ where: { id: organization.id } })
+    await db.$disconnect()
+  }
+  return { db, organization, user, team, project, identity, proof, issued: { ...issued, familyId }, rotate, original, cleanup }
+}
+const success = (input: Parameters<NonNullable<Parameters<typeof consumeRefreshToken>[1]['refreshUoaSession']>>[0]) => ({
+  accessToken: 'synthetic-access', identity: input.expectedIdentity, assurance: input.expectedAssurance,
+  refreshToken: `${input.refreshToken}.next`, refreshTokenExpiresAt: new Date(Date.now() + 3_600_000),
+})
+
+databaseTest('plain refresh preserves the exact encrypted original and caps the transport deadline', async () => {
+  const f = await setup()
+  try {
+    const result = await f.rotate(async input => {
+      assert.deepEqual(input.expectedAssurance, f.proof)
+      return success(input)
+    })
+    assert.equal(result.ok, true)
+    assert.deepEqual(await f.db.uoaAssuranceCredential.findUnique({ where: { id: f.proof.id } }), f.original)
+    assert.equal(await f.db.uoaAssuranceCredential.count({ where: { subject: f.identity.subject } }), 1)
+    const credential = await f.db.uoaSessionCredential.findUniqueOrThrow({ where: { familyId: f.issued.familyId } })
+    assert.equal(credential.assuranceCredentialId, f.proof.id)
+    assert.equal(credential.refreshTokenExpiresAt.getTime(), f.proof.expiresAt.getTime())
+  } finally { await f.cleanup() }
+})
+
+databaseTest('substituted originals, deadlines, clients, connections and scope never publish custody or successors', async () => {
+  const f = await setup()
+  try {
+    const mutations: Array<(proof: UoaAssuranceInput) => UoaAssuranceInput> = [
+      proof => ({ ...proof, id: randomUUID() }), proof => ({ ...proof, assuranceId: randomUUID() }),
+      proof => ({ ...proof, reference: 'substituted-reference' }),
+      proof => ({ ...proof, expiresAt: new Date(proof.expiresAt.getTime() + 1_000) }),
+      proof => ({ ...proof, clientDomain: 'foreign.example.test' }), proof => ({ ...proof, connectionId: randomUUID() }),
+    ]
+    for (const mutate of mutations) {
+      await assert.rejects(f.rotate(async input => ({ ...success(input), assurance: mutate(input.expectedAssurance!) })), UoaRefreshBindingError)
+    }
+    for (const change of [{ teamId: randomUUID() }, { organizationId: randomUUID() }, { tokenVersion: 8 },
+      { assuranceCredentialId: randomUUID() }]) {
+      await assert.rejects(f.rotate(async input => ({ ...success(input), identity: { ...input.expectedIdentity, ...change } })), UoaRefreshBindingError)
+    }
+    assert.equal(await f.db.refreshToken.count({ where: { familyId: f.issued.familyId } }), 1)
+    assert.deepEqual(await f.db.uoaAssuranceCredential.findUnique({ where: { id: f.proof.id } }), f.original)
+  } finally { await f.cleanup() }
+})
+
+databaseTest('legacy no-proof refresh cannot acquire a returned proof', async () => {
+  const f = await setup(false)
+  try {
+    await assert.rejects(f.rotate(async input => ({ ...success(input), assurance: f.proof,
+      identity: { ...input.expectedIdentity, assuranceCredentialId: f.proof.id } })), UoaRefreshBindingError)
+    assert.equal(await f.db.uoaAssuranceCredential.count({ where: { subject: f.identity.subject } }), 0)
+    assert.equal(await f.db.refreshToken.count({ where: { familyId: f.issued.familyId } }), 1)
+    assert.equal((await f.rotate(async input => success(input))).ok, true)
+  } finally { await f.cleanup() }
+})
+
+databaseTest('revocation during upstream I/O prevents the entire successor transaction from publishing', async () => {
+  const f = await setup()
+  try {
+    await assert.rejects(f.rotate(async input => {
+      await f.db.uoaAssuranceCredential.update({ where: { id: f.proof.id }, data: { revokedAt: new Date() } })
+      return success(input)
+    }, async (_input, tx) => {
+      await tx.project.update({ where: { id: f.project.id }, data: { description: 'Must roll back' } })
+    }), UoaRefreshBindingError)
+    assert.equal(await f.db.refreshToken.count({ where: { familyId: f.issued.familyId } }), 1)
+    assert.equal((await f.db.project.findUniqueOrThrow({ where: { id: f.project.id } })).description, null)
+    assert.equal(await f.db.uoaAssuranceCredential.count({ where: { subject: f.identity.subject } }), 1)
+  } finally { await f.cleanup() }
+})
+
+databaseTest('coordinator reuses only byte-identical original custody and never writes a parser UUID', async () => {
+  const f = await setup()
+  const { privateKey } = generateKeyPairSync('rsa', { modulusLength: 2048 })
+  const settings = { UOA_BASE_URL: 'https://1.1.1.1', UOA_DOMAIN: f.proof.clientDomain,
+    UOA_CLIENT_SECRET: 'fixture-client', UOA_CONFIG_JWT_KID: 'fixture-key', UOA_CONFIG_URL: 'https://api.example.test/config',
+    UOA_CONFIG_JWT_PRIVATE_KEY_B64: Buffer.from(privateKey.export({ format: 'pem', type: 'pkcs8' })).toString('base64'),
+    UOA_JWKS_URL: 'https://api.example.test/jwks', UOA_REDIRECT_URL: 'https://api.example.test/callback' }
+  const previous = new Map(Object.keys(settings).map(key => [key, process.env[key]]))
+  Object.assign(process.env, settings)
+  let substitute = false, interaction = false
+  const claims = { active: { orgId: f.identity.organizationId, teamId: f.identity.teamId },
+    sub: f.identity.subject, tv: f.identity.tokenVersion, domain: settings.UOA_DOMAIN,
+    client_id: createHash('sha256').update(settings.UOA_DOMAIN + settings.UOA_CLIENT_SECRET).digest('hex'),
+    assurance_id: f.proof.assuranceId, assurance_connection_id: f.proof.connectionId,
+    org: { org_id: f.identity.organizationId, org_role: 'member', teams: [f.identity.teamId],
+      team_roles: { [f.identity.teamId]: 'member' } } }
+  const accessToken = [Buffer.from('{}').toString('base64url'), Buffer.from(JSON.stringify(claims)).toString('base64url'), 'signature'].join('.')
+  const callbacks = createUoaRefreshCallbacks(f.db, { encryption, onSystemAgentsBootstrapError: () => {},
+    http: { fetchImpl: async (_url, init) => {
+      if (init?.method !== 'POST') return Response.json({ org: { team_directory: [] } })
+      if (interaction) return Response.json({ code: 'INTERACTION_REQUIRED' }, { status: 403 })
+      return Response.json({ access_token: accessToken, token_type: 'Bearer', expires_in: 300,
+        refresh_token: 'new-upstream', refresh_token_expires_in: 300,
+        assurance_ref: substitute ? 'different-reference' : f.proof.reference,
+        assurance_expires_at: f.proof.expiresAt.toISOString() })
+    } } })
+  const request = { configUrl: settings.UOA_CONFIG_URL, expectedIdentity: f.identity,
+    expectedAssurance: f.proof, refreshToken: 'old-upstream', userId: f.user.id }
+  try {
+    const refreshed = await callbacks.refreshUoaSession(request)
+    assert.equal(refreshed.identity.assuranceCredentialId, f.proof.id)
+    assert.equal(refreshed.assurance?.id, f.proof.id)
+    substitute = true
+    await assert.rejects(callbacks.refreshUoaSession(request), UoaRefreshBindingError)
+    interaction = true
+    await assert.rejects(callbacks.refreshUoaSession({ ...request,
+      teamSwitch: { organizationId: f.identity.organizationId, teamId: 'fresh-target' } }),
+    error => error instanceof UoaTeamSwitchError && error.code === 'INTERACTION_REQUIRED')
+    assert.deepEqual(await f.db.uoaAssuranceCredential.findUnique({ where: { id: f.proof.id } }), f.original)
+    assert.equal(await f.db.uoaAssuranceCredential.count({ where: { subject: f.identity.subject } }), 1)
+  } finally {
+    for (const [key, value] of previous) { if (value === undefined) delete process.env[key]; else process.env[key] = value }
+    await f.cleanup()
+  }
+})
