@@ -92,7 +92,6 @@ try {
     page.setDefaultNavigationTimeout(180_000)
     await page.routeWebSocket('**/api/activity*', (socket) => socket.onMessage(() => {}))
     const shot = async (name) => {
-      await page.evaluate(() => document.fonts.ready)
       await page.screenshot({ path: resolve(output, `${device}-${name}.png`) })
       results.push({ device, state: name, path: page.url() })
       console.log(`${phase}: ${device}/${name}`)
@@ -103,7 +102,8 @@ try {
         await page.goto(`${ADMIN_URL}${path}`, { waitUntil: 'domcontentloaded' })
         await page.waitForFunction(() => document.documentElement.dataset.theme === 'nebula')
         await page.getByRole('heading', { name: title, exact: true }).first().waitFor()
-        await page.waitForTimeout(400)
+        // Vite may finish a cold dependency reload after the first heading.
+        if (name !== 'projects') await page.waitForLoadState('networkidle')
         if (name === 'settings') await page.getByText('Product', { exact: true }).first().waitFor()
         if (name === 'clients') {
           const retry = page.locator('.sidebar-menu-retry:visible').first()
