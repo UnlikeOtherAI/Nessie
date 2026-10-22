@@ -282,7 +282,7 @@ const admin = captureBaseline ? null : await startAdmin()
 const browser = await launchBrowser()
 try {
   await mkdir(SHOTS, { recursive: true })
-  await runDetailsProofs({ browser, calls, open, routeBytes, settled, shot,
+  if (!validationOnly) await runDetailsProofs({ browser, calls, open, routeBytes, settled, shot,
     failNextDocument: () => { uploads.documentFail = true } })
   const desktop = await browser.newContext({ viewport: { height: 1100, width: 1440 } })
   await routeBytes(desktop)
@@ -298,7 +298,7 @@ try {
     const page = await open(context, 'scenario=create')
     await page.setViewportSize({ height: phoneWidth ? 844 : 900, width })
     const dialog = page.getByRole('dialog', { name: 'New task' })
-    await dialog.getByRole('button', { name: 'Create task', exact: true }).click()
+    if (!captureBaseline) await dialog.getByRole('button', { name: 'Create task', exact: true }).click()
     if (!captureBaseline) {
       await dialog.getByText('A ticket needs a title. Until it has one, it keeps the old title.', { exact: true }).waitFor()
       assert.equal(await dialog.getByRole('textbox', { name: 'Title' }).getAttribute('aria-invalid'), 'true')
