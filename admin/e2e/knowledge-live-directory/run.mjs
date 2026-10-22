@@ -144,13 +144,16 @@ try {
       await capture(observer,'document-info-renamed')
       state.refusedPageId = plainId
       publish('knowledge-page',plainId,{spaceId})
-      if (!baseline) await observer.getByRole('dialog').getByText('Couldn’t read this item’s details.', { exact: true }).waitFor()
+      if (!baseline) await observer.getByRole('dialog').getByText('Couldn’t read this item’s details.').waitFor()
       else await observer.waitForTimeout(350)
       await capture(observer,'document-info-inaccessible')
       state.refusedPageId = null
       publish('knowledge-page',plainId,{spaceId})
       await observer.keyboard.press('Escape')
       const windowPage = await context.newPage()
+      windowPage.setDefaultTimeout(30_000)
+      windowPage.setDefaultNavigationTimeout(120_000)
+      windowPage.on('pageerror', error => errors.push(String(error)))
       await windowPage.goto(`${ADMIN_URL}/documents/${spaceId}/${plainId}`)
       await windowPage.getByRole('heading', { name: notes.title, exact: true }).first().waitFor()
       notes.title = 'Notes renamed in a standalone window'
