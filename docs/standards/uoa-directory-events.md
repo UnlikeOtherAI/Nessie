@@ -2,11 +2,12 @@
 
 UOA owns people, their names, email addresses, pictures and memberships. Nessie
 stores the stable `User.uoaSub` reference and its product-specific data. UOA-bound
-principals have null local profile/password fields; the migration removes old
-copies and a database constraint prevents reintroducing them. A companion
-migration clears legacy `CommsMessage.authorLabel` snapshots for UOA human
-authors while retaining agent/provider labels. Local and generic
-OIDC accounts retain their existing fields.
+principals use the existing API-backed display readers. The authority cutover's
+read-only inventory and reviewed apply remove historical copies after original
+assurance, hierarchy and stable-reference prerequisites pass. Webhook delivery
+never bypasses that cleanup or grants identity authority. See
+[UOA authority cutover](uoa-authority-cutover.md). Local accounts retain their
+existing local profiles.
 
 The producer is `UnlikeOtherAI/UnlikeOtherAuthenticator`, not the marketing
 website repository. UOA writes reference-only directory outbox rows in the same
@@ -33,21 +34,21 @@ checks the current reader's team entitlement. An open view reads just
 row. A missing/removed person returns404. A newly admitted person materialises a
 subject-only product reference, never a profile or membership copy.
 
-The exact read calls UOA's
-`POST /org/organisations/:orgId/teams/:teamId/people/resolve` with at most100
-explicit subjects and the current reader's signed assertion. UOA authorizes the
-selected team and returns only requested subjects. Team managers alone receive
-email addresses. `@nessie/team-admin` owns the shared batched reader;
-`readUoaPersonDisplays` joins already entitled product rows to current UOA
-profiles without treating old local membership projections as identity proof.
+The exact read reuses UOA's existing selected-subject members API:
+`GET /org/organisations/:orgId/teams/:teamId/members?subject_ids=<subject>&status=ACTIVE&limit=100`.
+The reader supplies its original-assurance credential through the shared signed
+assertion builder; the request never borrows a later sign-in's proof. The current
+team and per-field permissions remain UOA's decision. The single-person path
+bypasses display reuse, and the receiving API instance invalidates only this
+external organisation's bounded in-memory display caches. Every API replica
+receiving the PostgreSQL person event does the same before fan-out.
 
-Deploy UOA's exact resolver and outbox migration before deploying Nessie's
-profile-removal migration. Configure the dedicated webhook secret at both
-services, with the UOA target's domain equal to Nessie's `UOA_DOMAIN` and HTTPS
-URL equal to the Nessie endpoint. Pending deliveries remain durable during a
-consumer outage. Registration/configuration and a real provider change must be
-verified separately from synthetic test evidence; merging either repository
-alone does not establish live synchronization.
+Configure the dedicated webhook secret at both services, with the UOA target's
+domain equal to Nessie's `UOA_DOMAIN` and HTTPS URL equal to the Nessie endpoint.
+Pending deliveries remain durable during a consumer outage. Follow the existing
+reviewed authority rollout before applying profile/hierarchy cleanup. Registration
+and a real provider change must be verified separately from synthetic evidence;
+merging either repository alone does not establish live synchronization.
 
 Pure team directory publications are durable: `realtime_events.team_id` retains
 the audience, and replay selects only the current selected team. The original
@@ -56,3 +57,9 @@ its notification and its idempotency key. Mixed audiences such as a private
 agent plus a team retain their existing live-only semantics; they are never
 converted into team-wide replay. SSE hydration rechecks current team entitlement
 before returning the backlog or flushing pending events.
+
+Open WebSockets also retain a directory-only cursor. After a PostgreSQL LISTEN
+gap, the hub replays only that socket's exact team's durable directory IDs,
+rechecks current original-assurance entitlement and invalidates its organisation's
+display reuse. Live events arriving during repair are buffered and merged by id.
+Private agent/channel/message streams do not acquire a new replay audience.
