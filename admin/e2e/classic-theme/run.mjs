@@ -93,7 +93,7 @@ try {
         if (name === 'projects') {
           await shot('projects-loading')
           releaseDirectory()
-          await page.getByText('Projects could not be loaded.', { exact: true }).waitFor()
+          await page.getByText('Retry', { exact: true }).waitFor()
           await shot('projects-error')
           directoryReady = true
           await page.getByText('Retry', { exact: true }).click()
