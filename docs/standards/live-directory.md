@@ -155,3 +155,5 @@ that one choice beside the connected-mail row. Enrolling/removing an endpoint
 hints its mailbox too, so the choice disappears/reappears without reading all
 endpoints. Directory timestamps are stable within a transaction: PostgreSQL
 coalesces repeated hints for the same entity and audience in a bulk import.
+
+The exact mailbox directory projection authorizes the mail account and the Add channel choice independently: an admitted team administrator can receive a shared mailbox choice even when mail-reader entitlement provides no account row. An absent account never creates a mail-reader grant.
