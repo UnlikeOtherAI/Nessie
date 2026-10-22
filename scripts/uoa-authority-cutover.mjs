@@ -42,7 +42,7 @@ export const inventoryUoaAuthority = async (db, scope) => {
   const organizationIds = organizations.map(row => row.id)
   const savedAuthorities = await inventoryUoaSavedAuthorities(db, organizationIds)
   const [teams, memberships, users, links, projectGrants, channelGrants, teamReferences, directMessages,
-    deepCrmApprovals, callEvents, missedCalls, membershipDependents, boardIdentityLinks] = await Promise.all([
+    deepCrmApprovals, callEvents, missedCalls, membershipDependents, boardIdentityLinks, commsAuthorLabels] = await Promise.all([
     db.team.findMany({ where: { project: { organizationId: { in: organizationIds } } },
       select: { id: true, externalOrgId: true, externalTeamId: true, name: true, organizationWide: true,
         systemManaged: true, project: { select: { organizationId: true } } }, orderBy: { id: 'asc' } }),
@@ -90,6 +90,11 @@ export const inventoryUoaAuthority = async (db, scope) => {
     db.boardSourceIdentityLink.findMany({ where: { organizationId: { in: organizationIds },
       organization: { externalOrgId: { not: null } } },
       select: { id: true, externalDisplayName: true }, orderBy: { id: 'asc' } }),
+    db.$queryRaw(Prisma.sql`SELECT message.id, message.author_user_id AS "userId", message.author_label AS label
+      FROM comms_messages message JOIN comms_conversations conversation ON conversation.id=message.conversation_id
+      JOIN users person ON person.id=message.author_user_id
+      WHERE conversation.organization_id IN (${Prisma.join(organizationIds.map(id => Prisma.sql`${id}::uuid`))})
+        AND person.uoa_sub IS NOT NULL AND message.author_agent_id IS NULL ORDER BY message.id`),
   ])
   const conflicts = []
   const conflict = (code, id) => conflicts.push({ code, id })
@@ -149,6 +154,8 @@ export const inventoryUoaAuthority = async (db, scope) => {
     missedCalls: missedCalls.map(row => ({ id: row.id, needsNormalization: row.content !== 'Missed call' })),
     boardIdentityLinks: boardIdentityLinks.map(row => ({ id: row.id,
       hasCopiedDisplayName: row.externalDisplayName !== null })),
+    commsAuthorLabels: commsAuthorLabels.map(row => ({ id: row.id, userId: row.userId,
+      hasCopiedLabel: row.label !== null, labelDigest: row.label === null ? null : digest(row.label) })),
     productLinks: links.map(row => ({ id: row.id, copiedKeys: ownKeys.filter(key =>
       row.metadata && typeof row.metadata === 'object' && key in row.metadata) })),
     deepCrmApprovals: deepCrmApprovals.map(row => ({ id: row.id, organizationId: row.organizationId,
@@ -157,6 +164,7 @@ export const inventoryUoaAuthority = async (db, scope) => {
       directMessages: directMessages.map(row => row.id), deepCrmApprovals: deepCrmApprovals.map(row => row.id),
       callEvents: callEvents.map(row => String(row.id)), missedCalls: missedCalls.map(row => row.id),
       boardIdentityLinks: boardIdentityLinks.map(row => row.id),
+      commsHumanMessages: commsAuthorLabels.map(row => row.id),
       savedAuthorities: savedAuthorities.map(({ kind, id, referenceDigest }) => ({ kind, id, referenceDigest })) },
     conflicts: conflicts.sort((a, b) => a.code.localeCompare(b.code) || a.id.localeCompare(b.id)),
   }
@@ -189,6 +197,11 @@ export const applyUoaAuthorityCutover = async (prisma, scope, reviewedDigest, op
       where: { id: { in: boardIdentityLinkIds }, organizationId: { in: orgIds },
         organization: { externalOrgId: { not: null } } }, data: { externalDisplayName: null },
     })
+    const commsAuthorIds = before.commsAuthorLabels.filter(row => row.hasCopiedLabel).map(row => row.id)
+    if (commsAuthorIds.length) await db.commsMessage.updateMany({ where: {
+      id: { in: commsAuthorIds }, authorAgentId: null,
+      conversation: { organizationId: { in: orgIds } },
+    }, data: { authorLabel: null } })
     for (const row of before.callEvents.filter(item => item.copiedFieldsPresent.length)) {
       if (row.eventType === 'call.incoming') await db.$executeRaw(Prisma.sql`
         UPDATE realtime_events SET payload = jsonb_set(payload, '{data}',
@@ -228,6 +241,7 @@ export const applyUoaAuthorityCutover = async (prisma, scope, reviewedDigest, op
         callEventsNormalized: before.callEvents.filter(row => row.copiedFieldsPresent.length).length,
         missedCallLabelsNormalized: missedIds.length,
         boardIdentityLabelsCleared: boardIdentityLinkIds.length,
+        commsAuthorLabelsCleared: commsAuthorIds.length,
         projectGrantsPreserved: after.preserve.projectGrants.length, channelGrantsPreserved: after.preserve.channelGrants.length } }
   }, { isolationLevel: 'Serializable', timeout: 60_000 })
 }
