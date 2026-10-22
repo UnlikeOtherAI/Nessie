@@ -75,10 +75,44 @@ are discarded. Space names and ancestor-folder captions in virtual rows use
 the same exact-row updates.
 
 These events use the existing non-durable team lane. An uninterrupted activity
-socket receives committed updates; disconnected tabs recover through the
-existing reconnect snapshot/read behavior rather than replaying directory
-metadata events. External knowledge providers are covered only when their sync
+socket receives committed updates. Directory metadata is not replayed after a
+disconnection; ordinary fresh route reads recover the current state. External knowledge providers are covered only when their sync
 writes enter the native knowledge tables.
+
+## Clients metadata
+
+The Clients shell uses the same activity WebSocket in every route. Contact
+lists, connected mailboxes, Google mail accounts, shared endpoints (email,
+Meta, SMS and website chat), and CRM stage definitions publish `directory.updated`
+with only the changed kind and id. A mail account also names its source.
+Database metadata triggers queue these hints in the mutation transaction on
+`nessie_realtime`, the runtime's production channel. They cover HTTP routes,
+worker tools, imports and public contact forms without route-specific copies.
+Rollback emits nothing. Label/status/team/owner changes emit; provider cursors,
+leases and last-check timestamps do not. A move or transfer hints both the old
+and new audience. Private mailbox hints use the owner's user lane; shared
+metadata uses its team's lane. No credential or name enters a hint.
+
+Recipients read only the changed contact list, endpoint, mail account or CRM
+authority's stage definitions through an authenticated presenter. The contact
+list/endpoint presenters check live membership in the selected team; mail
+accounts use the existing owner/shared-mail entitlement predicate. Stage reads
+resolve the current authority and the reader's provider credentials, without
+loading customer records. An inaccessible or deleted row is removed. Late
+responses from a retired selected-team generation are discarded, and concurrent
+subscribers coalesce. A newer event while a read is pending schedules another
+read. Names update the shared caches consumed by menu rows, list titles,
+mailbox headers, contact-list choosers and lifecycle menus/dashboard labels.
+Creating or renaming a contact list also applies its returned row in the saving
+view; contact-list polling is removed.
+
+Changes made directly in HubSpot or DeepCRM require a notification from that
+provider. Nessie-owned stage edits advance the authority revision and emit the
+hint; this checkout contains no authenticated inbound HubSpot/DeepCRM schema
+change producer. The precise remaining dependency is a provider callback that
+validates the bound authority and advances that authority's metadata revision.
+The existing id-only `crm-stages` consumer then reads fresh definitions for each
+eligible viewer. Nessie does not mirror CRM records or infer changes by polling.
 
 ## Independent producers and remaining work
 
@@ -93,12 +127,6 @@ These are separate paths, not guarantees supplied by the events above:
   entire UOA organisation roster for each notification. Local account creation
   and SSO provisioning also need a person-directory producer; they are not
   covered by `agent.updated`.
-- Clients' mailbox/account labels, contact lists and lifecycle stages use
-  separate account, connected-mail, contacts and CRM services. The current
-  `comms.contacts.updated` notification carries no affected id and
-  `useCommsRealtime` broadly invalidates contact/CRM families. Precise Clients
-  menu updates require entity ids/revisions from those mutation owners and
-  their external provider notifications, plus targeted menu adapters.
 - Machine-authored channel/project changes and agent creation/updates made by
   worker tools need publication from their shared mutation owners. Existing
   tool-policy and deletion `agent.updated` producers continue to work, but

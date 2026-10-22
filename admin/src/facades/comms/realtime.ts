@@ -1,3 +1,5 @@
+import { useApiClient } from '../../providers/ApiClientProvider'
+import { refreshClientsDirectory } from './directory'
 import { useEffect } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
 import { useAuthSession } from '../../providers/AuthSessionProvider'
@@ -13,6 +15,7 @@ export const useCommsRealtime = () => {
   const { me, token } = useAuthSession()
   const content = useTeamContentContext()
   const cache = useQueryClient()
+  const api = useApiClient()
   const organizationId = me?.context.organizationId
   const userId = me?.user.id
   const teamId = me?.context.teamId
@@ -25,6 +28,10 @@ export const useCommsRealtime = () => {
     }, onState: () => undefined, onMessage: (message) => {
       const live = readTeamContentContext()
       if (live.key !== currentContentKey || live.generation !== currentGeneration) return
+      if (message.type === 'event' && message.event === 'directory.updated') {
+        void refreshClientsDirectory(cache, api, message.data).catch(() => undefined)
+        return
+      }
       if (message.type === 'subscribed' || (message.type === 'event' && message.event === 'comms.updated')) {
         void cache.invalidateQueries({ queryKey: customerCommsKeys.all })
       }
@@ -38,5 +45,5 @@ export const useCommsRealtime = () => {
       }
     } })
     return () => subscription.unsubscribe()
-  }, [token, organizationId, userId, teamId, content.generation, content.key, cache])
+  }, [token, organizationId, userId, teamId, content.generation, content.key, cache, api])
 }

@@ -4,7 +4,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test:live-directory": "node --test --test-concurrency=1 --import tsx test/agent-rename-realtime.test.ts test/agent-realtime-team-scope-postgres.test.ts test/knowledge-directory-postgres.test.ts",
+    "test:live-directory": "node --test --test-concurrency=1 --import tsx test/agent-rename-realtime.test.ts test/agent-realtime-team-scope-postgres.test.ts test/knowledge-directory-postgres.test.ts test/clients-directory-db.test.ts",
     "test:chat-attachment-docs": "node --test --test-concurrency=1 --import tsx test/knowledge-attachment-save.test.ts test/knowledge-creation-recovery.test.ts test/knowledge-file-store.test.ts",
     "test:site-agents": "node --test --test-concurrency=1 --import tsx test/site-agent-installation-origin.test.ts test/site-agent-installations-db.test.ts test/site-agent-pilot-config.test.ts test/site-agent-model-contract.test.ts test/site-agent-pilot-db.test.ts test/site-agent-capability-version-db.test.ts test/site-agent-publication-context-db.test.ts test/site-agent-procedure-review.test.ts test/site-agent-procedure-wire.test.ts test/site-agent-member-billing-wire.test.ts test/uoa-request-authorization.test.ts test/agent-documents-route.test.ts test/agent-avatar.test.ts",
     "test:selected-team-admission": "node --test --test-concurrency=1 --import tsx test/uoa-request-read.test.ts test/selected-team-refresh-postgres.test.ts test/voice-device-credential.test.ts test/auth-me-detected-country.test.ts test/uoa-profile-avatar.test.ts test/switch-actor-context-postgres.test.ts test/organization-wide-team-postgres.test.ts test/auth-login-team-recovery-success.test.ts test/auth-login-team-target.test.ts test/uoa-membership-authentication-postgres.test.ts",

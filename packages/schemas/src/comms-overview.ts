@@ -1,5 +1,6 @@
 import { CrmOptionStyleSchema } from './crm-option-style.js'
 import { z } from 'zod'
+import { CommsCustomerAuthoritiesSchema } from './comms-customers.js'
 
 import { CommsCustomerKeySchema } from './comms-customers.js'
 import { CommsEndpointSchema, CommsLatestMessageSchema } from './customer-comms.js'
@@ -165,3 +166,9 @@ export const CommsOverviewStagesSchema = z.discriminatedUnion('state', [
   z.object({ state: z.literal('unavailable'), provider: lifecycleProvider }).strict(),
 ])
 export type CommsOverviewStages = z.infer<typeof CommsOverviewStagesSchema>
+
+/** One selected team's stage metadata; no customer records or counts. */
+export const CommsStageDirectoryEntrySchema = z.object({
+  authority: CommsCustomerAuthoritiesSchema.shape.authorities.element.nullable(),
+  stages: CommsOverviewStagesSchema,
+})
