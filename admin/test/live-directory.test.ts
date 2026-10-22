@@ -21,7 +21,8 @@ const agent = AgentRecordSchema.parse({ id: id(1), name: 'Sales agent', role: 'S
   createdAt: timestamp, updatedAt: timestamp })
 const channel = ChannelRecordSchema.parse({ id: id(2), label: 'Planning', type: 'standard', visibility: 'public',
   organizationId: id(3), teamId: id(4), projectId: id(5), projectName: 'Delivery', teamName: 'Team',
-  defaultThreadId: id(6), viewerIsMember: false, viewerCanManage: true, viewerCanManageAgents: true, createdAt: timestamp, updatedAt: timestamp })
+  defaultThreadId: id(6), viewerIsMember: false, viewerCanManage: true, viewerCanManageAgents: true,
+  createdAt: timestamp, updatedAt: timestamp })
 const project = ProjectRecordSchema.parse({ id: id(5), name: 'Delivery', organizationId: id(3),
   avatarEmoji: null, avatarAttachmentId: null,
   memberCount: 1, channelCount: 1, teamCount: 1, createdAt: timestamp })
@@ -95,14 +96,17 @@ test('a late one-row read cannot enter the cache after switching team', () => wi
 
 test('subscribers coalesce one event while a subsequent edit during the read is retained', () => withCache(async (cache) => {
   const held = Promise.withResolvers<Response>()
+  const started = Promise.withResolvers<void>()
   let reads = 0
   mock.method(globalThis, 'fetch', async () => {
     reads += 1
+    started.resolve()
     return reads === 1 ? held.promise : response({ ...agent, name: 'Latest name' })
   })
   cache.setQueryData(agentKeys.all, [agent])
   const first = refreshAgentRecord(cache, api, agent.id, event)
   const duplicate = refreshAgentRecord(cache, api, agent.id, event)
+  await started.promise
   assert.equal(reads, 1)
   const next = refreshAgentRecord(cache, api, agent.id, {})
   held.resolve(response({ ...agent, name: 'Earlier name' }))

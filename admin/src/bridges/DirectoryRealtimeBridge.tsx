@@ -28,7 +28,8 @@ export const DirectoryRealtimeBridge = () => {
         if (message.type !== 'event' || message.event !== 'directory.updated') return
         const event = message.data
         if (event.kind === 'person') {
-          const currentPerson = cache.getQueryData<UserRecord[]>(userKeys.all)?.find((row) => row.uoaSub === event.id || row.id === event.id)
+          const currentPerson = cache.getQueryData<UserRecord[]>(userKeys.all)?.find((row) =>
+            row.uoaSub === event.id || row.id === event.id)
           void refreshPersonDirectory(cache, api, event, teamId).then((person) => {
             if (person?.id === userId || currentPerson?.id === userId) return refreshSession()
           }).catch(() => undefined)
