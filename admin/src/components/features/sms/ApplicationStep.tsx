@@ -1,6 +1,6 @@
 import { useIsSuperAdmin } from '../../shared/SuperAdminGate'
 import { smsCountryName } from '../../../facades/sms/display'
-import { useEffect, useId, useRef } from 'react'
+import { useEffect, useId, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Section } from '../../shared/PageBody'
 import { FormField } from '../../shared/FormField'
@@ -54,6 +54,9 @@ export const ApplicationStep = ({ application, business, step, onStep, onBack, o
     if (inWizard && step === 'review' && application.status === 'approved') onStep('chooseNumber')
   }, [inWizard, step, application.status, onStep])
   const formId = useId()
+  const { t: commonT } = useTranslation('common')
+  const [contactEmailError, setContactEmailError] = useState<string | undefined>()
+  const contactEmailInput = useRef<HTMLInputElement>(null)
   const draft = useSmsApplicationDraft(application)
   const contactEmail = draft.contactEmail ?? draft.fields.email ?? business.email
   const submission = useDraft<z.infer<typeof SubmissionKey>>(draftKey('sms-submission', application.id), {
@@ -101,8 +104,12 @@ export const ApplicationStep = ({ application, business, step, onStep, onBack, o
     {editable && <>
       <p>{t('reviewOutcome', { country: smsCountryName(application.country, i18n.resolvedLanguage) })}</p>
       <ApplicationSummary application={{ ...application, contactEmail: null }} business={business} />
-      <form id={formId} onSubmit={(event) => {
+      <form id={formId} noValidate onSubmit={(event) => {
         event.preventDefault()
+        const missing = !contactEmail.trim()
+        const invalid = !missing && Boolean(contactEmailInput.current?.validity.typeMismatch)
+        setContactEmailError(missing ? commonT('required') : invalid ? t('contactEmailInvalid') : undefined)
+        if (missing || invalid) return
         void draft.run(async (row) => {
           const signature = JSON.stringify([row.id, row.revision, contactEmail.trim()])
           const held = submission.draft?.signature === signature ? submission.draft
@@ -114,8 +121,9 @@ export const ApplicationStep = ({ application, business, step, onStep, onBack, o
           } })
         }).catch(() => undefined)
       }}>
-        <FormField label={t('applicationContactEmail')} help={t('applicationContactEmailHelp')} required>
-          <Input type="email" required value={contactEmail} onChange={(event) => draft.setContactEmail(event.target.value)} />
+        <FormField error={contactEmailError} label={t('applicationContactEmail')} help={t('applicationContactEmailHelp')} required>
+          <Input ref={contactEmailInput} type="email" value={contactEmail}
+            onChange={(event) => { draft.setContactEmail(event.target.value); setContactEmailError(undefined) }} />
         </FormField>
       </form>
     </>}
@@ -134,7 +142,7 @@ export const ApplicationStep = ({ application, business, step, onStep, onBack, o
       {editable && draft.error && <button type="button" className="admin-button admin-button-secondary"
         disabled={draft.saving} onClick={() => { void draft.run(async (row) => row).catch(() => undefined) }}>{t('retrySave')}</button>}
       {editable ? <button type="submit" form={formId} className="admin-button admin-button-primary"
-        disabled={action.isPending || draft.saving || !verified || !contactEmail.trim()}>
+        disabled={action.isPending || draft.saving || !verified}>
         {t(smsReviewEnabled ? 'submitApplication' : 'liveSubmitApplication')}</button>
         : application.status === 'approved' ? <button type="button" className="admin-button admin-button-primary"
           onClick={() => onStep('chooseNumber')}>{t('chooseNumber')}</button>
