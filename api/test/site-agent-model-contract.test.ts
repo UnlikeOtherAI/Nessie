@@ -37,6 +37,8 @@ test('a continued fill keeps the actual human goal and exact nested outcome with
   assert.match(messages[0]!.content, /final reply with no action/)
   assert.match(messages[0]!.content, /do not prove completion/)
   assert.match(messages[0]!.content, /not a saved business effect/)
+  assert.match(messages[0]!.content, /without filler, praise, canned/)
+  assert.match(messages[0]!.content, /turnState:"needs_input"\|"complete"/)
 })
 
 test('the newest human request replaces an earlier action goal without interpreting its language', () => {
@@ -62,7 +64,8 @@ test('the newest human request replaces an earlier action goal without interpret
 })
 
 test('the closed model and HTTP schemas preserve a distinct proposal and reject malformed aliases', () => {
-  const proposal = { reply: 'Here is a proposal for review.', procedureCandidate: 'Fill the Product name field.' }
+  const proposal = { reply: 'Here is a proposal for review.', turnState: 'complete' as const,
+    procedureCandidate: 'Fill the Product name field.' }
   const parsed = SiteAgentModelAnswerSchema.parse(proposal)
   assert.deepEqual(parsed, proposal)
   assert.notEqual(parsed.reply, parsed.procedureCandidate)

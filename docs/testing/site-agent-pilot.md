@@ -110,9 +110,12 @@ and execution still checks the live target, page epoch, visibility and team.
 Conversation text stays in memory for the selected team and is never written
 to browser storage or a shared knowledge store.
 The readable transcript stays in the drawer across navigation. The model's
-separate history resets at each page epoch, carrying only the current human
-goal into an agent-driven navigation; earlier page-derived replies and results
-are not sent on the next page.
+separate history drops page-derived assistant replies and results at each page
+epoch. Human details of an active task survive navigation. A final answer
+explicitly says whether the task needs another human detail or is complete;
+the latter and an explicit Stop clear model context before a new request. The
+visible transcript remains independent. This conversation state never proves a
+business write or grants authority to act.
 
 An eligible teacher sees an agent-proposed procedure and **Save procedure** in
 the Chat tab. The save carries the exact observed page snapshot and server

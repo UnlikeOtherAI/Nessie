@@ -120,7 +120,7 @@ dbTest('member chat and authorised privacy calls carry real signed selected-team
       assert.equal(url, `${AUDIENCE}/v1/deepseek/chat/completions`)
       checkWire('chat', init.headers)
       chatCalls++
-      const content = chatCalls <= 2 ? { reply: 'The generic procedure is prepared.',
+      const content = chatCalls <= 2 ? { reply: 'The generic procedure is prepared.', turnState: 'complete',
         procedureCandidate: 'Use the New agent control.' } : { text: 'Use the New agent control.' }
       return Response.json({ id: randomUUID(), model: 'deepseek-flash',
         choices: [{ message: { role: 'assistant', content: JSON.stringify(content) }, finish_reason: 'stop' }],
