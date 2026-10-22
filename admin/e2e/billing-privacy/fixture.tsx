@@ -55,7 +55,7 @@ const client = {
     billingActionCalls.push(path)
     throw new Error('Unexpected hosted action in the validation fixture')
   },
-} as ApiClient
+} as unknown as ApiClient
 const queries = new QueryClient({ defaultOptions: { queries: { retry: false } } })
 queries.setQueryData(billingCapabilityKey(null), {
   canManageBilling: true,
