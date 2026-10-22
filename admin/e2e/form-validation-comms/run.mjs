@@ -45,7 +45,7 @@ const run = async () => {
         await dialog.waitFor()
 
         await screenshot('address-empty-before-submit')
-        await dialog.getByRole('button', { name: 'Continue' }).click()
+        if (mode === 'after') await dialog.getByRole('button', { name: 'Continue' }).click()
         if (mode === 'after') {
           assert(await dialog.getByLabel('Email').getAttribute('aria-invalid') === 'true',
             `${device}: empty email did not expose an inline field error`)
@@ -58,7 +58,7 @@ const run = async () => {
         await dialog.getByRole('heading', { name: 'Enter your password' }).waitFor()
         await screenshot('password-empty-before-submit')
         const connect = dialog.getByRole('button', { exact: true, name: 'Connect' })
-        await connect.click()
+        if (mode === 'after') await connect.click()
         if (mode === 'after') {
           assert(await dialog.getByLabel('Password').getAttribute('aria-invalid') === 'true',
             `${device}: empty password did not expose an inline field error`)
@@ -70,7 +70,7 @@ const run = async () => {
 
         await dialog.getByRole('heading', { name: 'Where does this mail live?' }).waitFor()
         await screenshot('server-empty-before-submit')
-        await connect.click()
+        if (mode === 'after') await connect.click()
         if (mode === 'after') {
           assert(await dialog.getByLabel('Mail server').getAttribute('aria-invalid') === 'true',
             `${device}: empty mail server did not expose an inline field error`)
