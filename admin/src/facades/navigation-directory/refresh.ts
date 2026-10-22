@@ -1,8 +1,9 @@
+import { teamKeys } from '../team/keys'
 import type { QueryClient } from '@tanstack/react-query'
 import { ApiClientError } from '@nessie/client-core'
 import { ChannelDirectoryEntrySchema, ProjectDirectoryEntrySchema, isProjectOwnedChannelRecord,
   type DirectoryUpdatedEvent } from '@nessie/schemas'
-import type { ApiClient, ChannelRecord, ProjectRecord } from '../../lib/api-client'
+import type { ApiClient, ChannelRecord, ProjectRecord, TeamRecord } from '../../lib/api-client'
 import { isCurrentTeamContent, readTeamContentContext } from '../../lib/team-content-context'
 import { channelKeys } from '../channels/keys'
 import { refreshKnowledgeDirectory } from '../knowledge/directory-realtime'
@@ -29,6 +30,10 @@ export const cacheDirectoryProject = (cache: QueryClient, id: string, row: Proje
     return rows.some((item) => item.id === id)
       ? rows.map((item) => item.id === id ? row : item) : [...rows, row]
   })
+  if (!row || row.teamId) cache.setQueryData<TeamRecord[]>(teamKeys.all, (teams) => teams?.map((team) => {
+    const ids = (team.projectIds ?? [team.projectId]).filter((projectId) => projectId !== id)
+    return { ...team, projectIds: row?.teamId === team.id ? [...ids, row.id] : ids }
+  }))
   if (row) {
     cache.setQueryData<ChannelRecord[]>(channelKeys.all, (rows) => rows?.map((channel) =>
       channel.projectId === id ? { ...channel, projectName: row.name } : channel))
@@ -68,7 +73,8 @@ export const refreshDirectoryRecord = (
       try {
         await settleDirectoryReads(cache, [
           { queryKey: event.kind === 'channel' ? channelKeys.all : projectKeys.all, exact: true },
-          ...(event.kind === 'channel' ? [{ queryKey: channelKeys.detail(event.id), exact: true }] : []),
+          ...(event.kind === 'channel' ? [{ queryKey: channelKeys.detail(event.id), exact: true }]
+            : [{ queryKey: teamKeys.all, exact: true }]),
         ])
         if (!isCurrentTeamContent(content)) return
         if (event.kind === 'channel') {

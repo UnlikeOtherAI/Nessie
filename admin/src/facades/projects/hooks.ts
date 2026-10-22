@@ -95,13 +95,8 @@ export const useCreateProject = () => {
   return useMutation({
     mutationFn: (input: { name: string; teamId: string; visibility?: 'protected' | 'public' }) =>
       apiClient.post<ProjectRecord>('/api/projects', input, undefined, ProjectRecordSchema),
-    onSuccess: async (project) => {
+    onSuccess: (project) => {
       cacheDirectoryProject(queryClient, project.id, project)
-      // The sidebar resolves a project's explicit channel target from the
-      // team's canonical `projectIds`. Refresh both directories together so a
-      // second project created under one team never posts a channel without
-      // the team id the route requires.
-      await queryClient.invalidateQueries(TEAM_DIRECTORY_INVALIDATION)
     },
   })
 }

@@ -1,3 +1,4 @@
+import { userDisplayLabel } from '../../../../lib/user-display-label'
 import { columnIndexToLabel, type SpreadsheetActor } from '@nessie/schemas'
 import { IdentityTile } from '../../../primitives/IdentityTile'
 
@@ -53,13 +54,13 @@ export const PresenceStrip = ({ peers }: { peers: SpreadsheetPeer[] }) => {
         <span
           className="inline-flex"
           key={`${peer.actor.type}:${peer.actor.id}`}
-          title={t('peerLocation', { name: peer.actor.displayName, location: whereLabel(peer, t) })}
+          title={t('peerLocation', { name: userDisplayLabel(peer.actor.displayName), location: whereLabel(peer, t) })}
         >
           <IdentityTile
             className="ring-2"
-            fallback={{ kind: 'initials', text: initials(peer.actor.displayName) }}
+            fallback={{ kind: 'initials', text: initials(userDisplayLabel(peer.actor.displayName)) }}
             imageUrl={peer.avatarUrl ?? null}
-            label={peer.actor.displayName}
+            label={userDisplayLabel(peer.actor.displayName)}
             size={22}
             // The ring is the presence colour, which `presenceColorFor` derives
             // from the actor id so a person keeps it across sessions and

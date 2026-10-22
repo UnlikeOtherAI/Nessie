@@ -177,6 +177,7 @@ export const ProjectRecordSchema = z.object({
   // Optional on the wire so an older API build that omits it still parses.
   description: z.string().nullable().optional(),
   organizationId: OrganizationIdSchema,
+  teamId: TeamIdSchema.optional(),
   // Optional on the wire so an older API build that omits it still parses.
   // Present for projects read through routes that know the viewer.
   visibility: z.enum(['public', 'protected']).optional(),
