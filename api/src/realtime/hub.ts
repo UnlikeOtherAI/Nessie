@@ -88,9 +88,9 @@ export const createRealtimeHub = async (input: {
     createConnectionHydration({
       logger: input.logger,
       canReadTeam: (connection) => connection.teamId
-        ? entitlements.canAccessTeamEvent({ organizationId: connection.organizationId,
+        ? entitlements.canAccessTeamEvent?.({ organizationId: connection.organizationId,
           selectedTeamId: connection.teamId, teamId: connection.teamId,
-          userId: connection.userId, uoaIdentity: connection.uoaIdentity })
+          userId: connection.userId, uoaIdentity: connection.uoaIdentity }) ?? Promise.resolve(false)
         : Promise.resolve(false),
       threadSseConnections,
       transport,
