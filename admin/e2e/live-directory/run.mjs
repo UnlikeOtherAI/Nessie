@@ -19,6 +19,8 @@ const personDm = { ...baseChannels[0], id: sidebar.personDmId, defaultThreadId: 
   label: 'Direct Message', slug: null, type: 'dm', visibility: 'private', scope: undefined,
   dmUserId: sidebar.personId, memberRole: 'member', lastMessageAt: at }
 const newAgentId = '83000000-0000-4000-8000-000000000888'
+const newProjectId = '83000000-0000-4000-8000-000000000889'
+const newChannelId = '83000000-0000-4000-8000-000000000890'
 const project = { id: ids.project, organizationId: ids.org, name: 'Delivery', avatarEmoji: null,
   avatarAttachmentId: null, memberCount: 1, channelCount: 2, teamCount: 1, createdAt: at }
 const projectEntry = (row) => ({ access: 'full', id: row.id, name: row.name, description: null,
@@ -61,13 +63,19 @@ const setup = async (browser, name, state) => {
       const row = state.users.find((user) => user.uoaSub === decodeURIComponent(path.split('/').at(-1)))
       return row ? json(row) : route.fulfill({ status: 404, json: { error: { code: 'NOT_FOUND', message: 'Person not found' } } })
     }
-    if (path === '/api/projects') return json([state.project])
-    if (path === '/api/projects/directory') return json([projectEntry(state.project)],
+    if (path === '/api/projects') return json([state.project, ...state.projects])
+    if (path === '/api/teams') return json([{ id: ids.team, name: 'Team', projectId: ids.project,
+      projectIds: [ids.project, ...state.projects.map(row => row.id)], memberCount: 1, callProvider: 'jitsi', createdAt: at }])
+    if (path === '/api/projects/directory') return json([state.project, ...state.projects].map(projectEntry),
       { hasMore: false, nextCursor: null, prevCursor: null })
     if (path === `/api/projects/${ids.project}`) return json(projectEntry(state.project))
+    if (path === `/api/projects/${newProjectId}`) return state.projects.length
+      ? json(projectEntry(state.projects[0])) : route.fulfill({ status: 404, json: { error: { code: 'NOT_FOUND' } } })
     if (path === '/api/channels') return json([...state.channels, agentDm])
     const channel = state.channels.find((row) => path === `/api/channels/${row.id}`)
     if (channel) return json({ access: 'full', channel, viewerIsMember: channel.viewerIsMember })
+    if (path === `/api/channels/${newChannelId}`) return route.fulfill({ status: 404,
+      json: { error: { code: 'NOT_FOUND' } } })
     if (path === '/api/favorites') return json([{ targetId: agent.id, targetType: 'agent', createdAt: at }])
     if (path.endsWith('/conversation-summaries') || path.endsWith('/conversations')) return json([],
       { hasMore: false, nextCursor: null, prevCursor: null })
@@ -114,7 +122,7 @@ const browser = await launchBrowser()
 try {
   await mkdir(output, { recursive: true })
   for (const name of ['desktop', 'phone']) {
-    const state = { agents: [{ ...agent }], project: { ...project },
+    const state = { agents: [{ ...agent }], project: { ...project }, projects: [],
       channels: [...baseChannels.map((row) => ({ ...row })), { ...personDm }],
       users: [{ id: ids.user, displayName: 'Reader', email: 'reader@example.test', role: 'owner',
         createdAt: at, updatedAt: at, channelIds: baseChannels.map((row) => row.id) }, { ...person }],
@@ -188,6 +196,23 @@ try {
       if (before) await menu.waitForTimeout(800)
       assert.equal(observer.reads.filter(({ path }) => path === '/api/projects').length, projectReads)
       await capture(menu, 'projects-renamed')
+      state.projects.push({ ...state.project, id: newProjectId, name: 'Field rollout', teamId: ids.team, channelCount: 0 })
+      observer.publish('directory.updated', { kind: 'project', id: newProjectId })
+      if (!before) await menu.getByText('Field rollout', { exact: true }).first().waitFor()
+      else await menu.waitForTimeout(800)
+      await capture(menu, 'project-added')
+      // Each deletion starts from the same loaded victim on both source revisions.
+      await menu.goto(`${ADMIN_URL}/projects`, { waitUntil: 'domcontentloaded' })
+      await menu.getByText('Field rollout', { exact: true }).first().waitFor()
+      await menu.waitForLoadState('networkidle')
+      await capture(menu, 'project-delete-initial')
+      const deleteProjectReads = observer.reads.filter(({ path }) => path === '/api/projects').length
+      state.projects = []
+      observer.publish('directory.updated', { kind: 'project', id: newProjectId })
+      if (!before) await menu.getByText('Field rollout', { exact: true }).first().waitFor({ state: 'hidden' })
+      else await menu.waitForTimeout(800)
+      assert.equal(observer.reads.filter(({ path }) => path === '/api/projects').length, deleteProjectReads)
+      await capture(menu, 'project-removed')
       await menu.goto(`${ADMIN_URL}/channels/${baseChannels[0].id}`, { waitUntil: 'domcontentloaded' })
       await menu.getByRole('heading', { name: 'General', exact: true }).waitFor()
       await menu.getByText('I have the customer notes.', { exact: true }).waitFor()
@@ -199,6 +224,27 @@ try {
       if (before) await menu.waitForTimeout(800)
       assert.equal(observer.reads.filter(({ path }) => path === '/api/channels').length, channelReads)
       await capture(menu, 'channel-renamed')
+      await author.page.goto(`${ADMIN_URL}/channels`, { waitUntil: 'domcontentloaded' })
+      await author.page.getByRole('button', { name: 'New conversation with The Sales Guy', exact: true }).waitFor()
+      await author.page.waitForLoadState('networkidle')
+      await capture(author.page, 'channel-create-initial')
+      state.channels.push({ ...baseChannels[1], id: newChannelId, label: 'Field room', slug: 'field-room',
+        defaultThreadId: '83000000-0000-4000-8000-000000000891', projectName: state.project.name })
+      author.publish('directory.updated', { kind: 'channel', id: newChannelId })
+      if (!before) await author.page.getByText('Field room', { exact: true }).first().waitFor()
+      else await author.page.waitForTimeout(800)
+      await capture(author.page, 'channel-added')
+      await author.page.goto(`${ADMIN_URL}/channels`, { waitUntil: 'domcontentloaded' })
+      await author.page.getByText('Field room', { exact: true }).first().waitFor()
+      await author.page.waitForLoadState('networkidle')
+      await capture(author.page, 'channel-delete-initial')
+      const deleteChannelReads = author.reads.filter(({ path }) => path === '/api/channels').length
+      state.channels = state.channels.filter(row => row.id !== newChannelId)
+      author.publish('directory.updated', { kind: 'channel', id: newChannelId })
+      if (!before) await author.page.getByText('Field room', { exact: true }).first().waitFor({ state: 'hidden' })
+      else await author.page.waitForTimeout(800)
+      assert.equal(author.reads.filter(({ path }) => path === '/api/channels').length, deleteChannelReads)
+      await capture(author.page, 'channel-removed')
       await menu.getByText('Jakub Rafaj', { exact: true }).first().waitFor()
       await capture(menu, 'person-message-initial')
       await detail.page.goto(`${ADMIN_URL}/channels/new`, { waitUntil: 'domcontentloaded' })
