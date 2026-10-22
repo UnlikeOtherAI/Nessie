@@ -3,7 +3,9 @@ import { createHash, generateKeyPairSync, randomUUID } from 'node:crypto'
 import test from 'node:test'
 import { PrismaClient } from '@prisma/client'
 import { consumeRefreshToken, issueRefreshToken, hashRefreshToken } from '../src/services/refresh-token.js'
-import { UoaRefreshBindingError } from '../src/services/refresh-token-uoa.js'
+import {
+  prepareUoaRefresh, persistUoaRotation, validateUoaRefresh, UoaRefreshBindingError,
+} from '../src/services/refresh-token-uoa.js'
 import { createUoaRefreshCallbacks } from '../src/services/uoa-refresh-coordinator.js'
 import { UoaSessionRefreshError } from '../src/services/uoa-session.js'
 import { UoaTeamSwitchError } from '../src/services/uoa-team-switch-intent.js'
@@ -124,16 +126,18 @@ databaseTest('coordinator reuses only byte-identical original custody and never 
     UOA_JWKS_URL: 'https://api.example.test/jwks', UOA_REDIRECT_URL: 'https://api.example.test/callback' }
   const previous = new Map(Object.keys(settings).map(key => [key, process.env[key]]))
   Object.assign(process.env, settings)
-  let substitute: 'none' | 'reference' | 'id' | 'deadline' | 'connection' = 'none'
+  let substitute: 'none' | 'reference' | 'id' | 'deadline' | 'connection' | 'version' | 'missing-version' = 'none'
   let interaction = false
   const calls: string[] = []
   const claims = { active: { orgId: f.identity.organizationId, teamId: f.identity.teamId },
     sub: f.identity.subject, email: 'synthetic@example.test', tv: f.identity.tokenVersion, domain: settings.UOA_DOMAIN,
     client_id: createHash('sha256').update(settings.UOA_DOMAIN + settings.UOA_CLIENT_SECRET).digest('hex'),
-    assurance_id: f.proof.assuranceId, assurance_connection_id: f.proof.connectionId,
+    assurance_version: 1, assurance_id: f.proof.assuranceId, assurance_connection_id: f.proof.connectionId,
     org: { org_id: f.identity.organizationId, org_role: 'member', teams: [f.identity.teamId],
       team_roles: { [f.identity.teamId]: 'member' } } }
   const accessToken = () => [Buffer.from('{}').toString('base64url'), Buffer.from(JSON.stringify({ ...claims,
+    ...(substitute === 'version' ? { assurance_version: 2 } : {}),
+    ...(substitute === 'missing-version' ? { assurance_version: undefined } : {}),
     ...(substitute === 'id' ? { assurance_id: randomUUID() } : {}),
     ...(substitute === 'connection' ? { assurance_connection_id: randomUUID() } : {}),
   })).toString('base64url'), 'signature'].join('.')
@@ -160,6 +164,12 @@ databaseTest('coordinator reuses only byte-identical original custody and never 
       await assert.rejects(callbacks.refreshUoaSession(request),
         error => error instanceof UoaSessionRefreshError && error.definitive)
       assert.deepEqual(calls.slice(before), ['POST'], 'Substitution must not make a directory read')
+    }
+    for (const mode of ['version', 'missing-version'] as const) {
+      substitute = mode
+      const before = calls.length
+      await assert.rejects(callbacks.refreshUoaSession(request), UoaSessionRefreshError)
+      assert.deepEqual(calls.slice(before), ['POST'], 'Invalid proof version must not read directory')
     }
     substitute = 'none'
     const beforeMissing = calls.length
@@ -252,7 +262,7 @@ databaseTest('refresh waits on original custody before locking any refresh-token
     // the lock graph is inspected, so no elapsed-time threshold defines success.
     rotation = consumeRefreshToken(rotator, { rawToken: f.issued.rawToken, authSecret: encryption,
       encryption, ttlSeconds: 300, advanceUoaSessionBinding: async () => {},
-      refreshUoaSession: async input => success(input) }).then(() => assert.fail('Revoked original'), error => {
+      refreshUoaSession: async input => success(input) }).then(result => assert.equal(result.ok, false), error => {
       assert.ok(error instanceof UoaRefreshBindingError)
     })
     let waiting = false
@@ -277,4 +287,34 @@ databaseTest('refresh waits on original custody before locking any refresh-token
     await rotator.$disconnect()
     await f.cleanup()
   }
+})
+
+
+databaseTest('transient original-custody read and fence failures keep their retryable classification', async () => {
+  const f = await setup()
+  const unavailable = new Error('isolated database unavailable')
+  try {
+    const presented = await f.db.refreshToken.findUniqueOrThrow({
+      where: { tokenHash: hashRefreshToken(f.issued.rawToken) } })
+    const failingReader = { uoaSessionCredential: f.db.uoaSessionCredential,
+      uoaAssuranceCredential: { findUnique: async () => { throw unavailable } } }
+    await assert.rejects(prepareUoaRefresh(failingReader as unknown as Parameters<typeof prepareUoaRefresh>[0],
+      { encryption, now: new Date(), presented }), error => error === unavailable)
+    const prepared = await prepareUoaRefresh(f.db, { encryption, now: new Date(), presented })
+    const rotated = validateUoaRefresh({ ...prepared, encryption, now: new Date(),
+      ...success({ configUrl: '', expectedIdentity: f.identity, expectedAssurance: f.proof,
+        refreshToken: prepared.refreshToken, userId: f.user.id }) })
+    await f.db.$transaction(async tx => {
+      const failingFence = { ...tx, uoaAssuranceCredential: { findUnique: async () => { throw unavailable } } }
+      await assert.rejects(persistUoaRotation(failingFence as unknown as Parameters<typeof persistUoaRotation>[0],
+        { lastLocalTokenId: presented.id, rotated }), error => error === unavailable)
+      const failingLock = { ...tx, uoaAssuranceCredential: {
+        findUnique: tx.uoaAssuranceCredential.findUnique.bind(tx.uoaAssuranceCredential),
+        updateMany: async () => { throw unavailable } } }
+      await assert.rejects(persistUoaRotation(failingLock as unknown as Parameters<typeof persistUoaRotation>[0],
+        { lastLocalTokenId: presented.id, rotated }), error => error === unavailable)
+    })
+    assert.equal((await f.db.refreshToken.findUniqueOrThrow({ where: { id: presented.id } })).revokedAt, null)
+    assert.equal(await f.db.refreshToken.count({ where: { familyId: f.issued.familyId } }), 1)
+  } finally { await f.cleanup() }
 })

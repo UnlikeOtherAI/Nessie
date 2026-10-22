@@ -218,7 +218,8 @@ export const parseUoaSessionExchange = (
   const expiresAt = typeof payload.assurance_expires_at === 'string'
     ? new Date(payload.assurance_expires_at) : undefined
   const carriesAssurance = assuranceRef || assuranceId || payload.assurance_expires_at !== undefined
-  if (carriesAssurance && (!assuranceRef || !assuranceId || !expiresAt
+    || claims.assurance_version !== undefined
+  if (carriesAssurance && (claims.assurance_version !== 1 || !assuranceRef || !assuranceId || !expiresAt
     || !Number.isFinite(expiresAt.getTime()) || expiresAt.getTime() <= Date.now())) {
     throw new Error('[uoa] token response carried incomplete assurance proof')
   }

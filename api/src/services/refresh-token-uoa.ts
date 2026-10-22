@@ -1,5 +1,7 @@
 import type { UoaAssuranceInput } from './uoa-assurance.js'
-import { loadRefreshOriginal, fenceRefreshOriginal, sameOriginalAssurance } from './uoa-refresh-original.js'
+import {
+  loadRefreshOriginal, fenceRefreshOriginal, sameOriginalAssurance, UoaRefreshOriginalError,
+} from './uoa-refresh-original.js'
 import type { Prisma } from '@prisma/client'
 import {
   decryptWithKeyRing,
@@ -171,7 +173,10 @@ export const prepareUoaRefresh = async (
   try {
     original = await loadRefreshOriginal(prisma, { identity: expectedIdentity, familyId: credential.familyId,
       encryption: input.encryption, now: input.now })
-  } catch { throw new UoaRefreshBindingError('The original UnlikeOtherAI session proof is unavailable.') }
+  } catch (error) {
+    if (!(error instanceof UoaRefreshOriginalError)) throw error
+    throw new UoaRefreshBindingError('The original UnlikeOtherAI session proof is unavailable.')
+  }
   return { credential, expectedIdentity, expectedAssurance: original?.proof, refreshToken }
 }
 
@@ -279,7 +284,10 @@ export const persistUoaRotation = async (
   try {
     await fenceRefreshOriginal(transaction, { identity: rotated.identity, expected: rotated.assurance,
       encryption: rotated.assuranceEncryption!, familyId: rotated.credential.familyId, now: new Date() })
-  } catch { throw new UoaRefreshBindingError('The original UnlikeOtherAI session proof changed during refresh.') }
+  } catch (error) {
+    if (!(error instanceof UoaRefreshOriginalError)) throw error
+    throw new UoaRefreshBindingError('The original UnlikeOtherAI session proof changed during refresh.')
+  }
   const updated = await transaction.uoaSessionCredential.updateMany({
     where: {
       familyId: rotated.credential.familyId,

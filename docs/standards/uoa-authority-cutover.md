@@ -241,3 +241,5 @@ Proof-bearing cross-scope changes use UOA's non-consuming `INTERACTION_REQUIRED`
 outcome; the source family remains intact, including a resumed intent. Fresh
 target authorization creates its own family and original. Legacy no-proof switch
 mechanics do not issue original authority or lend a newer login's proof.
+
+Proof-bearing token exchanges require the explicit `assurance_version: 1` claim before any directory read or custody publication. Missing or unsupported versions fail closed; proof-free legacy exchanges remain proof-free. Database availability and transaction failures while reading or fencing original custody remain retryable and do not become definitive session revocations.

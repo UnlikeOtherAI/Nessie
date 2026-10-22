@@ -306,6 +306,7 @@ export const stubAliceExchange = (overrides?: {
       teamId: overrides?.activeTeamId ?? TEAM,
     },
     assurance_id: 'fixture-assurance',
+    assurance_version: 1,
     client_id: CLIENT_HASH,
     domain: UOA_DOMAIN,
     email: overrides?.email ?? ALICE.email,
