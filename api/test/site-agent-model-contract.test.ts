@@ -49,6 +49,8 @@ test('the newest human request replaces an earlier action goal without interpret
   const messages = buildSiteAgentModelMessages(turn, [], true)
   const context = JSON.parse(messages.at(-1)!.content)
   assert.equal(context.latestHumanGoal, turn.messages[2]!.content)
+  assert.match(messages[0]!.content, /Interpret it in the context of earlier human messages/)
+  assert.match(messages[0]!.content, /Do not ask whether to open a screen/)
   assert.deepEqual(context.lastToolResult, turn.result)
   assert.match(messages[0]!.content, /put the generic steps in procedureCandidate, not only in reply/)
   assert.match(messages[0]!.content,

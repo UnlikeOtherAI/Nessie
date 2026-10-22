@@ -270,5 +270,38 @@
     "confirm": "Spegni",
     "saved": "Regioni di hosting salvate.",
     "saveFailed": "Non è stato possibile salvare le regioni di hosting."
+  },
+  "pricing": {
+    "heading": "Crediti per 1 milione di token",
+    "input": "Ingresso",
+    "output": "Uscita",
+    "unit": "Altro utilizzo",
+    "cachedInput": "Ingresso in cache",
+    "modelName": "Nome del modello",
+    "providerId": "ID del fornitore",
+    "loading": "Caricamento prezzi…",
+    "unavailable": "Prezzo non disponibile",
+    "variable": "Tariffe variabili · espandi per vederle",
+    "summary": "{{input}} ingresso · {{output}} uscita in crediti / 1 M di token",
+    "expand": "Mostra prezzi e dettagli di {{model}}",
+    "collapse": "Nascondi prezzi e dettagli di {{model}}",
+    "scope": "I prezzi seguono le condizioni di fatturazione attuali del team selezionato. Espandi un modello per prezzi e dettagli.",
+    "estimate": "Stime di UnlikeOtherAI. Il costo effettivo dipende dall’utilizzo e dalle condizioni del fornitore; le tariffe possono cambiare.",
+    "peak": "Ore di punta",
+    "offpeak": "Ore non di punta",
+    "timeBands": "Il fornitore stabilisce gli orari di punta e non di punta.",
+    "context": "Contesto: {{min}}–{{max}} token",
+    "receipt": "Ricevuta del fornitore richiesta",
+    "expired": "Prova del prezzo scaduta",
+    "otherUnit": "Fatturazione per {{unit}}; nessuna tariffa per token disponibile.",
+    "reasons": {
+      "missing": "Nessun prezzo per token disponibile.",
+      "invalid": "Non è stato possibile verificare il prezzo del fornitore.",
+      "currency": "Il prezzo in crediti non è disponibile per questa valuta del fornitore.",
+      "non_token": "Questo modello non è fatturato per milione di token.",
+      "dynamic": "Il fornitore determina il prezzo durante l’utilizzo oppure lo include in un abbonamento."
+    },
+    "noCollection": "L’utilizzo è registrato in crediti. La riscossione dei pagamenti è disattivata per questo team.",
+    "loadFailed": "I prezzi sono temporaneamente non disponibili. Riprova più tardi."
   }
 }

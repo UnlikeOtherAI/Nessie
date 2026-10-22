@@ -51,6 +51,15 @@ test('deactivating the owner hands the doorway to the next active action', () =>
   assert.equal(registry.getSnapshot().active?.id, 'parent')
 })
 
+test('an automated caller can omit its own overlay without skipping the page owner', () => {
+  const registry = createLocalBackRegistry()
+  registry.register(registration({ id: 'dialog', priority: 50 }))
+  registry.register(registration({ id: 'assistant', priority: 100 }))
+  assert.equal(registry.getSnapshot().active?.id, 'assistant')
+  assert.equal(registry.getSnapshotExcluding('assistant').active?.id, 'dialog')
+  assert.deepEqual(registry.getSnapshotExcluding('assistant').activeIds, ['dialog'])
+})
+
 test('the registry is React-free: subscribers see ownership changes and dispatch reaches the latest action', () => {
   const registry = createLocalBackRegistry()
   const seen: Array<string | null> = []

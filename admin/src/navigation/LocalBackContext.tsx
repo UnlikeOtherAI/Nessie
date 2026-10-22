@@ -31,7 +31,7 @@ export const LocalBackProvider = ({ children }: { children: ReactNode }) => {
   )
 }
 
-const useLocalBackRegistry = (): LocalBackRegistry | null =>
+export const useLocalBackRegistry = (): LocalBackRegistry | null =>
   useContext(LocalBackRegistryContext)
 
 const emptySubscribe = () => () => undefined

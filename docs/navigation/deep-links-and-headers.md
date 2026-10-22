@@ -228,6 +228,17 @@ The contract and constant-height invariant are in
 [the native shell contract](native-shell.md) §10. The standalone contract is
 [`packages/screen-bar/schema/screen-bar.json`](../../packages/screen-bar/schema/screen-bar.json).
 
+### Help and chat
+
+`ScreenHeader` owns the one trailing assistant action on every screen. Page
+rails contribute `onOpen` through `HelpRailLayout`; they do not draw body or
+tab-row Help buttons. An enabled site agent supplies Chat on screens without
+written guidance, and Help and chat on screens with guidance. The shared
+measured overflow moves the action into More when the title bar is narrow.
+The same descriptor carries its callback to native screen bars. Inbox and
+connected mail keep their shared header on desktop as well as phones; their
+list/reader headings are subordinate to that owning title.
+
 ### Ordinary visible Back controls
 
 `ScreenHeader` preserves each page's existing visible Back affordance. Its

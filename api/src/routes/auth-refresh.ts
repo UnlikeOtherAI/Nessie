@@ -24,17 +24,20 @@ import {
   SESSION_CLIENT_HEADER,
 } from '../services/session-client.js'
 import { guardAuthRequest, rateLimitFor } from './auth-rate-limit.js'
+import { registerSiteAgentSessionEndRoute } from './site-agent-session.js'
 import { completeConsumedAuthSession } from './auth-session-completion.js'
 import type { RouteDeps } from './types.js'
 
 const RefreshLocaleSchema = z.object({
   locale: z.enum(['en-GB', 'en-US', 'cs', 'de', 'fr', 'it', 'es']).optional(),
+  frameRefreshToken: z.string().regex(/^[A-Za-z0-9_-]{43}$/).optional(),
   handoff: z.string().min(1).max(2048).optional(),
 }).strict()
 
 export const registerAuthRefreshRoute = (
   app: FastifyInstance,
   deps: RouteDeps,
+  { frame = false }: { frame?: boolean } = {},
 ): void => {
   const {
     authSecret,
@@ -44,9 +47,12 @@ export const registerAuthRefreshRoute = (
     rateLimiter,
   } = deps
 
-  app.post('/api/auth/refresh', { config: { public: true } }, async (request, reply) => {
+  if (frame) registerSiteAgentSessionEndRoute(app, deps)
+  const path = frame ? '/api/auth/site-agent/refresh' : '/api/auth/refresh'
+  app.post(path, { config: { public: true } }, async (request, reply) => {
     const localeInput = RefreshLocaleSchema.safeParse(request.body ?? {})
-    if (!localeInput.success) {
+    if (!localeInput.success || (frame ? !localeInput.data.frameRefreshToken || localeInput.data.handoff
+      : localeInput.data.frameRefreshToken)) {
       sendApiError(reply, 400, 'INVALID_LOCALE', 'Choose a supported language.')
       return reply
     }
@@ -69,13 +75,16 @@ export const registerAuthRefreshRoute = (
       sendApiError(reply, 403, 'ORIGIN_FORBIDDEN', 'A permitted browser origin is required')
       return reply
     }
+    if (frame && origin !== deps.siteAgentFrameOrigin) {
+      return sendApiError(reply, 403, 'ORIGIN_FORBIDDEN', 'Use the protected site agent frame.')
+    }
     const handoff = localeInput.data.handoff
       ? verifyTenantSessionHandoff(localeInput.data.handoff, authSecret, origin ?? '') : null
     if (localeInput.data.handoff && !handoff) {
       return sendApiError(reply, 401, 'HANDOFF_INVALID', 'Sign in again to open this team address.')
     }
     const accountSlot = handoff ? handoff.accountSlot : readAccountSlot(request)
-    const rawToken = readRefreshCookie(request, accountSlot)
+    const rawToken = frame ? localeInput.data.frameRefreshToken : readRefreshCookie(request, accountSlot)
     if (!rawToken) {
       sendApiError(reply, 401, 'NO_REFRESH_TOKEN', 'No refresh token')
       return reply
@@ -123,7 +132,7 @@ export const registerAuthRefreshRoute = (
         authSecret,
         encryption: encryptionKeyRing,
         rawToken,
-        ttlSeconds: config.auth.refreshTokenTtlSeconds,
+        ttlSeconds: frame ? Math.min(config.auth.refreshTokenTtlSeconds, 30 * 60) : config.auth.refreshTokenTtlSeconds,
         localeToWrite: localeInput.data.locale,
         userAgent: request.headers['user-agent'] ?? null,
         clientType: parseSessionClientType(request.headers[SESSION_CLIENT_HEADER]),
@@ -157,7 +166,7 @@ export const registerAuthRefreshRoute = (
         || (error instanceof UoaSessionRefreshError && error.definitive)
       if (definitive) {
         await revokeRefreshTokenByRaw(prisma, rawToken)
-        clearRefreshCookie(reply, config, accountSlot)
+        if (!frame) clearRefreshCookie(reply, config, accountSlot)
         sendApiError(
           reply,
           401,
@@ -178,13 +187,13 @@ export const registerAuthRefreshRoute = (
       throw error
     }
     if (!consumed.ok) {
-      clearRefreshCookie(reply, config, accountSlot)
+      if (!frame) clearRefreshCookie(reply, config, accountSlot)
       sendApiError(reply, 401, 'REFRESH_INVALID', 'Refresh token is invalid or expired')
       return reply
     }
 
     return completeConsumedAuthSession(deps, reply, {
-      consumed,
+      consumed, frameSession: frame,
       ...(handoff ? { accountSlot } : {}),
       presentedRawToken: rawToken,
       userAgent: request.headers['user-agent'] ?? null,

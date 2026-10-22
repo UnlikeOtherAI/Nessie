@@ -53,9 +53,14 @@ and browser verification follow [specialist team diagrams](../testing/specialist
   centres its header, thread and composer on one 48rem measure
   (`.designer-chat-gutter`) so a wide New agent screen does not pull the
   person's bubble a screen-width from the Designer's.
-- **Classic (`nebula`) has a white page and panel surface**, dark content text
-  and purple actions. Its original dark purple palette is scoped to navigation
-  through the shared `--navigation-*` path. The Appearance swatch and hosted
+- **Classic (`nebula`) has a near-white page and panel surface**, neutral charcoal
+  content text and plum actions. Its plum navigation and warm lavender labels
+  use the shared `--navigation-*` path. The selected menu row uses a pale lavender
+  fill and dark plum ink; text-only navigation recovery actions use its
+  readable link foreground. Focus mode retains its neutral selection. These roles
+  follow the visually inspected Slack reference with about two RGB steps of
+  separation, using flat navigation tokens instead of copying its gradient.
+  Shared typography and each person’s text-size preference remain unchanged. The Appearance swatch and hosted
   sign-in use the same white content palette. System follows Midnight in dark
   mode and Daylight in light mode, including first paint and hosted sign-in
   counterparts for uploaded dark palettes.
@@ -874,15 +879,19 @@ working run"), and every piece reuses a part that already exists:
 
 An admin page that a first-time person must understand carries its help in a
 rail (`components/shared/HelpRail.tsx`: `HelpRail`, `HelpRailLayout`,
-`useHelpRail`, `HelpButton`), not in the page's own prose. On a wide screen
+`useHelpRail`), not in the page's own prose. On a wide screen
 (`lg` and up) `HelpRailLayout` wraps the whole page shell: `ScreenHeader`,
 scrolling body and optional `PageFooter`. The rail starts at the page's top
 edge, beside the header, and scrolls independently of the body. It opens the
 first time and pushes the page as it slides in and out; below `lg` it slides over the
 content as a drawer with a scrim. Closing it is remembered per page
-(`nessie.help.<page>` in `localStorage`); while it is closed, the help icon
-at the right end of the page's tab-strip row is the one way back, so the icon
-is drawn there exactly while the rail is closed. The rail is rendered once, in
+(`nessie.help.<page>` in `localStorage`). `HelpRailLayout.onOpen` contributes
+the local doorway to `ScreenHeader`, which owns exactly one Help/chat action
+at the far right of its title row. The measured overflow can move it into More
+on narrow bars. Never render another Help button in the body or tabs.
+With the site agent enabled every screen offers Chat; the shared rail shows
+the Help/Chat switch only when that page supplies written guidance. Pages
+without guidance open Chat directly, without an empty Help panel. The rail is rendered once, in
 whichever home the viewport gives it, so its heading exists a single time in
 the document. `ComputersHelpRail` supplies only its page-specific passages to
 the shared rail, rather than drawing a second rail and drawer.

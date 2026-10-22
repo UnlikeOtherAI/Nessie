@@ -1,4 +1,4 @@
-import { ApiClientProvider, type ApiClient } from '@nessie/client-core'
+import { ApiClientProvider, createApiClient, type ApiClient } from '@nessie/client-core'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { createRoot } from 'react-dom/client'
 import { createBrowserRouter, RouterProvider } from 'react-router-dom'
@@ -55,8 +55,9 @@ const api = { get: async (path: string) => {
   if (route.startsWith(`/api/knowledge-base/pages/${pageId}/`)
     && /\/(comments|attachments|backlinks|annotations|notes)$/.test(route)) return []
   throw new Error(`Unexpected document-window fixture read: ${path}`)
-} } as unknown as ApiClient
-const session = { token: 'document-window-session', sessionState: 'authenticated',
+}, post: createApiClient({ baseUrl: location.origin, token: 'fixture-grant-source-token' }).post,
+} as unknown as ApiClient
+const session = { token: 'document-window-session', sessionState: 'authenticated', readCurrentAccountSlot: () => null,
   me: { context: { organizationId: identity.organizationId, projectId: identity.teamId, teamId: identity.teamId },
     user: { id: identity.userId, roleIds: ['owner'], superAdmin: false, preferences: {} } } as MeResponse } as AuthSessionContextValue
 const router = createBrowserRouter([{ path: '/documents/:spaceId/:pageId', element: <DocumentWindowPage /> }])
