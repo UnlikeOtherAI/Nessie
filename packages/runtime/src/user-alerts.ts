@@ -62,11 +62,15 @@ export const resolveMessageMentions = (
 
 export type MentionAudienceChannel = {
   organizationId: string
+  /** The selected work team, never a hidden DM ownership container. */
+  teamId?: string | null
   systemChannelType?: string | null
   type?: string | null
   visibility?: string | null
 }
 
+/** A request-owned reader; implementations use that caller's actual UOA identity. */
+export type PersonDisplayNameReader = (userIds: readonly string[]) => Promise<ReadonlyMap<string, string>>
 export type MentionCandidate = { userId: string; displayName: string }
 
 export const isOpenMentionChannel = (channel: MentionAudienceChannel): boolean =>
@@ -79,13 +83,19 @@ export const isOpenMentionChannel = (channel: MentionAudienceChannel): boolean =
 export const listOpenChannelMentionCandidates = async (
   prisma: Pick<PrismaClient, 'organizationMember'>,
   channel: MentionAudienceChannel,
+  readDisplayNames?: PersonDisplayNameReader,
 ): Promise<MentionCandidate[]> => {
-  if (!isOpenMentionChannel(channel)) return []
+  if (!isOpenMentionChannel(channel) || !channel.teamId || !readDisplayNames) return []
   const rows = await prisma.organizationMember.findMany({
-    where: { organizationId: channel.organizationId, deactivatedAt: null },
-    select: { user: { select: { id: true, displayName: true } } },
+    where: { organizationId: channel.organizationId, deactivatedAt: null,
+      user: { teamMembers: { some: { teamId: channel.teamId } } } },
+    select: { userId: true },
   })
-  return rows.map((row) => ({ userId: row.user.id, displayName: row.user.displayName }))
+  const names = await readDisplayNames(rows.map(row => row.userId))
+  return rows.flatMap(row => {
+    const displayName = names.get(row.userId)
+    return displayName ? [{ userId: row.userId, displayName }] : []
+  })
 }
 
 export const mergeMentionCandidates = (
