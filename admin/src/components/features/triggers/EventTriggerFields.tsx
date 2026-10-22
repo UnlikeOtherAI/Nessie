@@ -11,7 +11,7 @@ import { internalEventFormFor } from './internal-event-forms'
 import { internalEventDescription, internalEventLabel } from './internal-event-presentation'
 import { EmailTriggerFields } from './EmailTriggerFields'
 import { getDefaultEmailTriggerState } from './email-trigger-form'
-import { TriggerFieldError } from './TriggerFieldParts'
+import { TriggerFieldError, triggerFieldErrorAria } from './TriggerFieldParts'
 import type { TriggerFieldErrors } from './trigger-refusals'
 
 type EventTriggerFieldsProps = {
@@ -67,6 +67,7 @@ export const EventTriggerFields = ({
           <label className={fieldLabelClass} htmlFor="trigger-internal-event">{t('fields.internalEvent')}</label>
           <select
             className="admin-input"
+            {...triggerFieldErrorAria('event', errors.event)}
             id="trigger-internal-event"
             onChange={nextEvent => setForm(current => ({ ...current,
               email: nextEvent.target.value === 'email_received' ? getDefaultEmailTriggerState() : undefined,

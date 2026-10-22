@@ -149,13 +149,17 @@ try {
     const templateSwitch = page.getByRole('switch', { name: text(agents, 'todos.editor.saveAsTemplate') })
     assert.equal(await templateSwitch.getAttribute('aria-checked'), 'false', 'standalone to-do is the default')
     const addStep = page.getByRole('button', { name: text(agents, 'todos.editor.addStep') })
+    const createTodoButton = dialog.getByRole('button', { name: text(agents, 'todos.editor.createTodo') })
+    await createTodoButton.click()
+    assert.equal(await dialog.getByLabel(text(agents, 'todos.editor.todoTitle')).getAttribute('aria-invalid'), 'true')
+    await dialog.getByText(text(common, 'required'), { exact: true }).first().waitFor()
+    await page.screenshot({ path: resolve(output, `${viewport.name}-dialog-required-error.png`) })
     for (let index = 0; index < 8; index += 1) await addStep.click()
     const scrollMetrics = await dialog.evaluate((element) => ({
       client: element.clientHeight,
       scroll: element.scrollHeight,
     }))
     assert.ok(scrollMetrics.scroll > scrollMetrics.client, 'long editor scrolls inside its dialog')
-    const createTodoButton = dialog.getByRole('button', { name: text(agents, 'todos.editor.createTodo') })
     await createTodoButton.scrollIntoViewIfNeeded()
     const actionBox = await createTodoButton.boundingBox()
     assert.ok(actionBox && actionBox.y >= 0 && actionBox.y + actionBox.height <= viewport.height,

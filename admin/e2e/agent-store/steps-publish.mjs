@@ -81,6 +81,7 @@ const chooseStep = async (context, viewport) => {
   await pressHeaderAction(page, 'Prepare for publishing')
   assert.equal(await page.getByTestId('publish-listing-fields').getByText('Required', { exact: true }).count(), 2)
   assert.equal((await writesOf(page, 'POST', '/store/versions')).length, 0)
+  await shoot(page, viewport, 'publish-required-field-errors')
   await page.getByLabel('Summary').fill('Handles refund requests end to end.')
   await page.getByLabel('Description').fill('Answers refund requests and hands over when the rules say so.')
 

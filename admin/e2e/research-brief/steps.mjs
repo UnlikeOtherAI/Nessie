@@ -143,6 +143,10 @@ export const walkNewBrief = async (page, snap) => {
   assert.equal(await page.getByTestId('research-brief-replying').count(), 0,
     'an invalid question is shown beside its field without starting a brief')
   await snap(page, '07a-new-brief-invalid-topic.png')
+  const originalViewport = page.viewportSize()
+  await page.setViewportSize({ height: 844, width: 390 })
+  await snap(page, '07a-new-brief-invalid-topic-phone.png')
+  if (originalViewport) await page.setViewportSize(originalViewport)
   await topic.fill('Could we look into heat pumps for the Leeds office before winter?')
   await form.getByRole('textbox').nth(1).fill('We rent the building; the landlord pays for changes.')
   await snap(page, '07-new-brief.png')
