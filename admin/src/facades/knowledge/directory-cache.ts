@@ -1,7 +1,8 @@
 import type { QueryClient } from '@tanstack/react-query'
 import type { KnowledgeDirectoryPage, KnowledgeDirectorySpace, KnowledgePageSummary,
-  KnowledgeRoot, KnowledgeVirtualRow, KnowledgeSharedRow } from '@nessie/schemas'
+  KnowledgeRoot, KnowledgeVirtualRow, KnowledgeSharedRow, KnowledgeItemInfo, KnowledgeSpaceResponse } from '@nessie/schemas'
 import type { KnowledgePageRecord } from './hooks'
+import type { RecentKnowledgePage } from './recent-pages-hooks'
 import { knowledgeKeys } from './keys'
 
 type Row = { id: string }
@@ -43,8 +44,18 @@ export const cacheKnowledgePage = (cache: QueryClient, id: string, result: Knowl
   // A metadata response must never replace a mounted editor body with null.
   cache.setQueryData<KnowledgePageRecord | null>(knowledgeKeys.page(id), previous => previous && page
     ? { ...previous, title: page.title, summary: page.summary, status: page.status, parentPageId: page.parentPageId,
-      spaceId: page.spaceId, revision: page.revision, updatedAt: page.updatedAt } : null)
+      spaceId: page.spaceId, revision: page.revision, updatedAt: page.updatedAt } : page ? previous : null)
 
+  cache.setQueryData<KnowledgeItemInfo | null>(knowledgeKeys.pageInfo(id), previous => previous && page && result
+    ? { ...previous, title: page.title, updatedAt: page.updatedAt, home: result.home } : previous ? null : undefined)
+  for (const query of cache.getQueryCache().findAll({ queryKey: knowledgeKeys.recentPagesAll })) {
+    const visible = page && result?.listInSpace && page.kind !== 'folder' && query.queryKey[1] === page.projectId
+    const row = visible && result ? { id, spaceId: page.spaceId, title: page.title, kind: page.kind,
+      status: page.status, updatedAt: page.updatedAt, spaceName: result.home.spaceName } : null
+    cache.setQueryData<RecentKnowledgePage[]>(query.queryKey, previous => previous
+      ? replace(previous, id, row).sort((a,b) => b.updatedAt.localeCompare(a.updatedAt) || b.id.localeCompare(a.id))
+        .slice(0, Number(query.queryKey[2])) : previous)
+  }
   const virtual: KnowledgeVirtualRow | null = page && result?.listInSpace && page.kind !== 'folder'
     ? { id: page.id, title: page.title, kind: page.kind, status: page.status,
       mime: page.mime ?? null, sizeBytes: page.sizeBytes ?? null, createdBy: page.createdBy,
@@ -71,6 +82,14 @@ export const cacheKnowledgePage = (cache: QueryClient, id: string, result: Knowl
 
 export const cacheKnowledgeSpace = (cache: QueryClient, id: string, result: KnowledgeDirectorySpace | null): void => {
   cache.setQueryData(knowledgeKeys.space(id), result?.space ?? null)
+  cache.setQueriesData<KnowledgeSpaceResponse | null>({ queryKey: knowledgeKeys.spaces,
+    predicate: query => query.queryKey[1] === 'project-documents',
+  }, previous => previous?.id === id ? result?.space ?? null : previous)
+  cache.setQueryData<KnowledgeItemInfo | null>(knowledgeKeys.spaceInfo(id), previous => previous && result
+    ? { ...previous, title: result.space.name, updatedAt: result.space.updatedAt } : previous ? null : undefined)
+  cache.setQueriesData<RecentKnowledgePage[]>({ queryKey: knowledgeKeys.recentPagesAll }, previous => previous?.flatMap(
+    row => row.spaceId !== id ? [row] : result ? [{ ...row, spaceName: result.space.name }] : [],
+  ))
   cache.setQueryData<KnowledgeRoot>(knowledgeKeys.root, previous => {
     if (!previous) return previous
     const root = result?.root
