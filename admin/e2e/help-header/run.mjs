@@ -79,7 +79,7 @@ try {
     })
     await context.route('**/site-agent/embed/**', (route) => route.fulfill({ contentType: 'text/html', body: frameDocument }))
     await context.route('**/__site-agent-fixture/auth', (route) => route.fulfill({ json: {
-      signedIn: true, teamId: fixture.ids.team ?? '88888888-8888-4888-8888-888888888888',
+      signedIn: true, teamId: fixture.ids?.team ?? '88888888-8888-4888-8888-888888888888',
     } }))
     const page = await context.newPage()
     page.setDefaultNavigationTimeout(600_000)

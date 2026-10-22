@@ -107,7 +107,8 @@ const Fixture = () => {
   ) : null
   return (
     <main className="h-dvh bg-[color:var(--main)] text-[color:var(--tx)]">
-      {!selected && !edit ? <HelpRailLayout onOpen={() => help.setOpen(true)} onClose={() => help.setOpen(false)} open={help.open} wide={help.wide}
+      {!selected && !edit ? <HelpRailLayout
+      onOpen={() => help.setOpen(true)} onClose={() => help.setOpen(false)} open={help.open} wide={help.wide}
         rail={<HelpRail id="skills-help" onClose={() => help.setOpen(false)}>
           <HelpRailSection title="Guidance agents can load">A skill is a named set of instructions for a particular job. Agents read its description, then load the instructions when they need them.</HelpRailSection>
           <HelpRailSection title="Platform management">Only platform superusers can create, edit or publish these skills. Organisation owners and admins cannot manage them.</HelpRailSection>

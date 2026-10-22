@@ -121,7 +121,8 @@ const FixturePageContent = () => {
 
 const FixtureHelpPage = () => {
   const rail = useHelpRail('site-agent-fixture', false)
-  return <HelpRailLayout open={rail.open} wide={rail.wide} onOpen={() => rail.setOpen(true)} onClose={() => rail.setOpen(false)}
+  return <HelpRailLayout open={rail.open} wide={rail.wide}
+      onOpen={() => rail.setOpen(true)} onClose={() => rail.setOpen(false)}
     rail={<HelpRail id="fixture-help" onClose={() => rail.setOpen(false)}>
       <HelpRailSection title="Preparing a draft">Choose its queue, then review the draft.</HelpRailSection>
     </HelpRail>}><FixturePageContent /></HelpRailLayout>

@@ -237,7 +237,9 @@ export const ModelsHome = ({
   const rail = <ModelsHelpRail onClose={() => help.setOpen(false)} scope={scope} />
 
   return (
-    <HelpRailLayout onOpen={() => help.setOpen(true)} onClose={() => help.setOpen(false)} open={help.open} rail={rail} wide={help.wide}>
+    <HelpRailLayout
+      onOpen={() => help.setOpen(true)} onClose={() => help.setOpen(false)}
+      open={help.open} rail={rail} wide={help.wide}>
       <ScreenHeader
         subtitle={team ? t('intro.team', { team: scope.teamName }) : t('intro.organisation')}
         tabs={(
