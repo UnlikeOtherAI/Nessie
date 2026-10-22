@@ -1,6 +1,7 @@
 {
   "forms": {
     "invalidField": "Vérifiez ce champ.",
+    "invalidEmail": "Saisissez une adresse e-mail valide.",
     "actionFailed": "Une erreur s’est produite. Réessayez.",
     "signInAgain": "Votre session a expiré. Reconnectez-vous.",
     "forbidden": "Vous n’avez pas l’autorisation d’effectuer cette action.",

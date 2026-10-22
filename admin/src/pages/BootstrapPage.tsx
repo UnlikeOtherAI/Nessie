@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { Navigate } from 'react-router-dom'
 import { useRedirect } from '../navigation/redirect'
 import { useAuthSession } from '../providers/AuthSessionProvider'
+import { fieldErrorAria, renderFieldError } from '../components/shared/FormFieldError'
 
 const LOCAL_BOOTSTRAP_EMAIL = 'owner@example.com'
 const LOCAL_BOOTSTRAP_DISPLAY_NAME = 'Owner'
@@ -30,6 +31,7 @@ const errorBoxClass = [
 
 export const BootstrapPage = () => {
   const { t } = useTranslation('auth')
+  const { t: tCommon } = useTranslation('common')
   const navigate = useOpenRoute()
   const redirect = useRedirect()
   const { bootstrap, bootstrapState, sessionState } = useAuthSession()
@@ -38,6 +40,9 @@ export const BootstrapPage = () => {
   const [password, setPassword] = useState(LOCAL_BOOTSTRAP_PASSWORD)
   const [bootstrapToken, setBootstrapToken] = useState('')
   const [error, setError] = useState<string | null>(null)
+  const [fieldErrors, setFieldErrors] = useState<Record<'email' | 'displayName' | 'password' | 'bootstrapToken', string | undefined>>({
+    email: undefined, displayName: undefined, password: undefined, bootstrapToken: undefined,
+  })
   const [isSubmitting, setIsSubmitting] = useState(false)
 
   useEffect(() => {
@@ -59,6 +64,16 @@ export const BootstrapPage = () => {
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
+    const emailInput = event.currentTarget.elements.namedItem('email') as HTMLInputElement | null
+    const nextErrors = {
+      email: !email.trim() ? tCommon('required')
+        : emailInput?.validity.typeMismatch ? tCommon('forms.invalidEmail') : undefined,
+      displayName: !displayName.trim() ? tCommon('required') : undefined,
+      password: !password ? tCommon('required') : undefined,
+      bootstrapToken: !bootstrapToken.trim() ? tCommon('required') : undefined,
+    }
+    setFieldErrors(nextErrors)
+    if (Object.values(nextErrors).some(Boolean)) return
     setError(null)
     setIsSubmitting(true)
 
@@ -113,50 +128,63 @@ export const BootstrapPage = () => {
 
         <section className="glass-panel rounded-[2rem] p-8 md:p-10">
           <h2 className="text-2xl font-semibold">{t('bootstrap.ownerAccount')}</h2>
-          <form className="mt-6 grid gap-4" onSubmit={handleSubmit}>
+          <form className="mt-6 grid gap-4" noValidate onSubmit={handleSubmit}>
             <label className="grid gap-2 text-sm">
               <span>{t('bootstrap.email')}</span>
               <input
+                {...fieldErrorAria('bootstrap-email', fieldErrors.email)}
                 autoComplete="username"
                 className={fieldClass}
-                onChange={(event) => setEmail(event.target.value)}
+                id="bootstrap-email"
+                name="email"
+                onChange={(event) => { setEmail(event.target.value); setFieldErrors((current) => ({ ...current, email: undefined })) }}
                 required
                 type="email"
                 value={email}
               />
+              {renderFieldError('bootstrap-email', fieldErrors.email)}
             </label>
             <label className="grid gap-2 text-sm">
               <span>{t('bootstrap.displayName')}</span>
               <input
+                {...fieldErrorAria('bootstrap-name', fieldErrors.displayName)}
                 autoComplete="name"
                 className={fieldClass}
-                onChange={(event) => setDisplayName(event.target.value)}
+                id="bootstrap-name"
+                onChange={(event) => { setDisplayName(event.target.value); setFieldErrors((current) => ({ ...current, displayName: undefined })) }}
                 required
                 value={displayName}
               />
+              {renderFieldError('bootstrap-name', fieldErrors.displayName)}
             </label>
             <label className="grid gap-2 text-sm">
               <span>{t('bootstrap.password')}</span>
               <input
+                {...fieldErrorAria('bootstrap-password', fieldErrors.password)}
                 autoComplete="new-password"
                 className={fieldClass}
-                onChange={(event) => setPassword(event.target.value)}
+                id="bootstrap-password"
+                onChange={(event) => { setPassword(event.target.value); setFieldErrors((current) => ({ ...current, password: undefined })) }}
                 required
                 type="password"
                 value={password}
               />
+              {renderFieldError('bootstrap-password', fieldErrors.password)}
             </label>
             <label className="grid gap-2 text-sm">
               <span>{t('bootstrap.token')}</span>
               <input
+                {...fieldErrorAria('bootstrap-token', fieldErrors.bootstrapToken)}
                 className={fieldClass}
-                onChange={(event) => setBootstrapToken(event.target.value)}
+                id="bootstrap-token"
+                onChange={(event) => { setBootstrapToken(event.target.value); setFieldErrors((current) => ({ ...current, bootstrapToken: undefined })) }}
                 required
                 value={bootstrapToken}
               />
+              {renderFieldError('bootstrap-token', fieldErrors.bootstrapToken)}
             </label>
 
-            {error ? <div className={errorBoxClass}>{error}</div> : null}
+            {error ? <div className={errorBoxClass} role="alert">{error}</div> : null}
 
             <button className={primaryButtonClass} disabled={isSubmitting} type="submit">
               {isSubmitting ? t('bootstrap.creating') : t('bootstrap.create')}

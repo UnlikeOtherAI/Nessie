@@ -1,6 +1,7 @@
 {
   "forms": {
     "invalidField": "Check this field.",
+    "invalidEmail": "Enter a valid email address.",
     "actionFailed": "Something went wrong. Try again.",
     "signInAgain": "Your session has expired. Sign in again.",
     "forbidden": "You do not have permission to do that.",
