@@ -24,7 +24,9 @@ test('frame handles recover lost responses, rotate, and retire without cookies',
   try {
     adoptSiteAgentFrameSession('a'.repeat(43))
     await assert.rejects(refreshSiteAgentFrameSession(), SessionMutationLoss)
-    assert.ok(await refreshSiteAgentFrameSession())
+    const recovered = await refreshSiteAgentFrameSession()
+    assert.ok(recovered)
+    assert.equal('frameRefreshToken' in recovered, false, 'The handle stays outside ordinary session projections')
     assert.equal(calls[0]?.handle, calls[1]?.handle, 'The old handle must remain retryable after response loss')
     assert.ok(await refreshSiteAgentFrameSession())
     assert.equal(calls[2]?.handle, 'b'.repeat(43))
