@@ -33,7 +33,7 @@ export const registerUserBySubjectRoute = (
       const user = await deps.prisma.user.upsert({ where: { uoaSub: params.subject },
         create: { uoaSub: params.subject }, update: {}, select: { id: true, createdAt: true, updatedAt: true } })
       const channelMembers = await deps.prisma.channelMember.findMany({ where: {
-        userId: user.id, channel: { organizationId: actor.tenant.organizationId,
+        userId: user.id, channel: { organizationId: actor.tenant.organizationId, teamId,
           ...(isAdminActor(actor) ? {} : { members: { some: { userId: actor.actor.actorId } } }) } },
       select: { channelId: true } })
       return createApiResponse(UserRecordSchema.parse({ id: parseUserId(user.id), uoaSub: params.subject,
