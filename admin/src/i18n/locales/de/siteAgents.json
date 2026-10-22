@@ -8,6 +8,8 @@
   "empty": "Geben Sie zuerst einen Namen und die sichere Webadresse ein. Das Speichern startet weder Testphase noch Zahlung.",
   "name": "Produktname",
   "site": "Website-Adresse",
+  "requiredField": "Dieses Feld ist erforderlich.",
+  "invalidSite": "Geben Sie eine gültige Website-Adresse ein.",
   "status": "Status",
   "draftStatus": "Einrichtung gespeichert",
   "open": "{{name}} öffnen",

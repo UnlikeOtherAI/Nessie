@@ -26,6 +26,19 @@ import { siteAgentSnippet } from '../../lib/site-agent-snippet'
 const home = '/admin/site-agents'
 const detailPath = (id: string) => `${home}/${encodeURIComponent(id)}`
 const errorText = (error: unknown, fallback: string) => error instanceof Error ? error.message : fallback
+type SiteAgentFieldErrors = Partial<Record<'name' | 'frontendOrigin', string>>
+const validateSiteAgent = (input: SiteAgentInput, required: string, invalid: string): SiteAgentFieldErrors => {
+  const errors: SiteAgentFieldErrors = {}
+  if (!input.name.trim()) errors.name = required
+  if (!input.frontendOrigin.trim()) errors.frontendOrigin = required
+  else {
+    try {
+      const origin = new URL(input.frontendOrigin)
+      if (origin.protocol !== 'http:' && origin.protocol !== 'https:') errors.frontendOrigin = invalid
+    } catch { errors.frontendOrigin = invalid }
+  }
+  return errors
+}
 
 const useAccess = () => {
   const isAdmin = useIsOrganizationAdmin()
@@ -75,16 +88,17 @@ export const SiteAgentsPage = () => {
   </div>
 }
 
-const Fields = ({ input, setInput }: {
+const Fields = ({ errors, input, setInput }: {
+  errors: SiteAgentFieldErrors
   input: SiteAgentInput
   setInput: (input: SiteAgentInput) => void
 }) => {
   const { t } = useTranslation('siteAgents')
   return <>
-    <FormField label={t('name')} required><Input maxLength={80} required value={input.name}
+    <FormField error={errors.name} label={t('name')} required><Input maxLength={80} value={input.name}
       onChange={(event) => setInput({ ...input, name: event.target.value })} /></FormField>
-    <FormField label={t('site')} help={t('siteHelp')} required>
-      <Input maxLength={255} placeholder="https://example.com" required type="url"
+    <FormField error={errors.frontendOrigin} label={t('site')} help={t('siteHelp')} required>
+      <Input maxLength={255} placeholder="https://example.com" type="url"
         value={input.frontendOrigin}
         onChange={(event) => setInput({ ...input, frontendOrigin: event.target.value })} />
     </FormField>
@@ -102,8 +116,12 @@ export const NewSiteAgentPage = () => {
   const mutation = useCreateSiteAgentInstallation()
   const [id] = useState(() => crypto.randomUUID())
   const [input, setInput] = useState<SiteAgentInput>({ name: '', frontendOrigin: '', instructions: '' })
+  const [fieldErrors, setFieldErrors] = useState<SiteAgentFieldErrors>({})
   const submit = async (event: FormEvent) => {
     event.preventDefault()
+    const errors = validateSiteAgent(input, t('requiredField'), t('invalidSite'))
+    setFieldErrors(errors)
+    if (Object.keys(errors).length > 0) return
     try {
       const row = await mutation.mutateAsync({ id, ...input })
       await navigate(detailPath(row.id), { replace: true })
@@ -114,8 +132,8 @@ export const NewSiteAgentPage = () => {
     <PageBody>
       {!access.allowed ? <AccessMessage isAdmin={access.isAdmin} /> : <>
         <p className="text-sm text-[color:var(--tx2)]">{t('createIntro')}</p>
-        <form className="grid gap-5" onSubmit={(event) => void submit(event)}>
-          <Fields input={input} setInput={setInput} />
+        <form className="grid gap-5" noValidate onSubmit={(event) => void submit(event)}>
+          <Fields errors={fieldErrors} input={input} setInput={(next) => { setInput(next); setFieldErrors({}) }} />
           <FormError>{mutation.error ? errorText(mutation.error, t('saveError')) : null}</FormError>
           <FormActions><button className="admin-button admin-button-secondary" type="button"
             onClick={() => void navigate(home)}>{t('cancel')}</button>
@@ -133,6 +151,7 @@ const SiteAgentEditor = ({ row }: { row: SiteAgentInstallation }) => {
   const [input, setInput] = useState<SiteAgentInput>({
     name: row.name, frontendOrigin: row.frontendOrigin, instructions: row.instructions,
   })
+  const [fieldErrors, setFieldErrors] = useState<SiteAgentFieldErrors>({})
   const [confirmDelete, setConfirmDelete] = useState(false)
   const [saved, setSaved] = useState(false)
   const update = useUpdateSiteAgentInstallation()
@@ -140,6 +159,9 @@ const SiteAgentEditor = ({ row }: { row: SiteAgentInstallation }) => {
   const submit = async (event: FormEvent) => {
     event.preventDefault()
     setSaved(false)
+    const errors = validateSiteAgent(input, t('requiredField'), t('invalidSite'))
+    setFieldErrors(errors)
+    if (Object.keys(errors).length > 0) return
     try { await update.mutateAsync({ id: row.id, input }); setSaved(true) }
     catch { /* Rejection stays beside the form. */ }
   }
@@ -155,8 +177,8 @@ const SiteAgentEditor = ({ row }: { row: SiteAgentInstallation }) => {
       <p className="mt-2 text-sm text-[color:var(--tx2)]">{t('installBilling')}</p>
     </Section> : null}
     <Section title={t('setupTitle')}>
-      <form className="grid gap-5" onSubmit={(event) => void submit(event)}>
-        <Fields input={input} setInput={(next) => { setInput(next); setSaved(false) }} />
+      <form className="grid gap-5" noValidate onSubmit={(event) => void submit(event)}>
+        <Fields errors={fieldErrors} input={input} setInput={(next) => { setInput(next); setSaved(false); setFieldErrors({}) }} />
         <FormError>{update.error ? errorText(update.error, t('saveError')) : null}</FormError>
         <FormError>{remove.error ? errorText(remove.error, t('deleteError')) : null}</FormError>
         <FormSuccess>{saved ? t('saved') : null}</FormSuccess>

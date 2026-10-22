@@ -904,6 +904,8 @@
       "teamsLoadFailed": "Teams konnten nicht geladen werden.",
       "loadingTeams": "Teams werden geladen…",
       "email": "E-Mail",
+      "emailRequired": "Geben Sie eine E-Mail-Adresse ein.",
+      "emailInvalid": "Geben Sie eine gültige E-Mail-Adresse ein.",
       "nameOptional": "Name (optional)",
       "sending": "Wird gesendet…",
       "send": "Einladung senden"
@@ -1104,6 +1106,8 @@
     "addMember": "Mitglied hinzufügen",
     "displayName": "Anzeigename",
     "email": "E-Mail",
+    "emailRequired": "Geben Sie eine E-Mail-Adresse ein.",
+    "emailInvalid": "Geben Sie eine gültige E-Mail-Adresse ein.",
     "password": "Passwort",
     "role": "Rolle",
     "cancel": "Abbrechen",

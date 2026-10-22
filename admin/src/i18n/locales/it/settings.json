@@ -904,6 +904,8 @@
       "teamsLoadFailed": "Impossibile caricare i team.",
       "loadingTeams": "Caricamento dei team…",
       "email": "Email",
+      "emailRequired": "Inserisci un indirizzo email.",
+      "emailInvalid": "Inserisci un indirizzo email valido.",
       "nameOptional": "Nome (facoltativo)",
       "sending": "Invio…",
       "send": "Invia invito"
@@ -1104,6 +1106,8 @@
     "addMember": "Aggiungi membro",
     "displayName": "Nome visualizzato",
     "email": "Email",
+    "emailRequired": "Inserisci un indirizzo email.",
+    "emailInvalid": "Inserisci un indirizzo email valido.",
     "password": "Password",
     "role": "Ruolo",
     "cancel": "Annulla",
