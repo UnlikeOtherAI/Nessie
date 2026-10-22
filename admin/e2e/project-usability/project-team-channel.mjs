@@ -14,6 +14,8 @@ import { call, seedTeam } from '../navigation/lib/seed.mjs'
 
 const ADMIN_URL = `http://localhost:${ADMIN_PORT}`
 const SCREENSHOTS = resolve(import.meta.dirname, '..', '..', '..', 'e2e', 'screenshots', 'project-usability')
+const ARTIFACTS = process.env.NESSIE_FORMS_ARTIFACTS_DIR ?? SCREENSHOTS
+const captureBaseline = process.argv.includes('--before')
 const runId = `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 7)}`
 
 const api = async (path, { body, method = 'GET', token } = {}) => {
@@ -31,9 +33,24 @@ const api = async (path, { body, method = 'GET', token } = {}) => {
   return payload?.data ?? payload
 }
 
-const createProjectThroughSidebar = async ({ name, page }) => {
+const createProjectThroughSidebar = async ({ name, page, captureValidation = false }) => {
   await page.getByRole('button', { name: 'Create project' }).click()
   const dialog = page.getByRole('dialog', { name: 'Create a project' })
+  if (captureValidation) {
+    const nameField = dialog.getByRole('textbox', { name: 'Name' })
+    await dialog.getByRole('button', { name: 'Create project' }).click()
+    if (!captureBaseline) {
+      assert.equal(await nameField.getAttribute('aria-invalid'), 'true')
+      await dialog.getByRole('alert').waitFor()
+    }
+    const original = page.viewportSize()
+    await page.screenshot({ fullPage: true, path: resolve(ARTIFACTS,
+      `project-create-validation-${captureBaseline ? 'before' : 'after'}-1280.png`) })
+    await page.setViewportSize({ width: 390, height: 844 })
+    await page.screenshot({ fullPage: true, path: resolve(ARTIFACTS,
+      `project-create-validation-${captureBaseline ? 'before' : 'after'}-390.png`) })
+    if (original) await page.setViewportSize(original)
+  }
   await dialog.getByRole('textbox', { name: 'Name' }).fill(name)
   assert.equal(await dialog.getByLabel('Team').count(), 0, 'the dialog places the project in the active team without a picker')
   await dialog.getByRole('button', { name: 'Create project' }).click()
@@ -70,12 +87,13 @@ const main = async () => {
   let createdProjects = []
   try {
     browser = await launchBrowser()
+    await mkdir(ARTIFACTS, { recursive: true })
     context = await openViewportContext(browser, { name: 'desktop', token: seed.token })
     page = await context.newPage()
     await page.page.goto(`${ADMIN_URL}/channels`, { waitUntil: 'domcontentloaded' })
     await page.page.locator('#sidebar-nav-projects').waitFor({ timeout: 60_000 })
 
-    await createProjectThroughSidebar({ name: firstProjectName, page: page.page })
+    await createProjectThroughSidebar({ captureValidation: true, name: firstProjectName, page: page.page })
     await createProjectThroughSidebar({ name: secondProjectName, page: page.page })
 
     const projects = await api('/api/projects', { token: seed.token })

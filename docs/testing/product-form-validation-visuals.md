@@ -1,0 +1,36 @@
+# Product form validation screenshots
+
+These headless journeys capture blank-submit validation at 1280×900 and
+390×844 using the real admin components and synthetic fixture data. They write
+screenshots outside the checkout when the artifact variables below point to an
+external directory.
+
+Each command accepts `--before` (append it to the command). In that mode the runner connects to an
+already running app and API, skips starting its own server, and names the
+screenshots `before`. Run it with the admin and API from base `30f9d27e89` on
+the ports supplied through `NAV_E2E_ADMIN_PORT` and `NAV_E2E_API_PORT`. The
+normal command names captures `after` and uses the current branch's app and
+API where the suite owns server startup.
+
+```sh
+NESSIE_FORMS_ARTIFACTS_DIR=/tmp/nessie-form-validation \
+  node admin/e2e/knowledge-document-ux/run.mjs
+NESSIE_FORMS_ARTIFACTS_DIR=/tmp/nessie-form-validation \
+  node admin/e2e/project-usability/project-team-channel.mjs
+NESSIE_TASK_DIALOG_ARTIFACTS_DIR=/tmp/nessie-form-validation \
+  node admin/e2e/task-dialog/run.mjs --validation-only
+NESSIE_FORMS_ARTIFACTS_DIR=/tmp/nessie-form-validation \
+  node admin/e2e/executor-coding-sessions/run.mjs
+SITE_AGENTS_SCREENSHOTS=/tmp/nessie-form-validation \
+  node admin/e2e/site-agents/capture.mjs
+```
+
+The knowledge journey covers shared-space creation and document creation and
+editing. Request guards prevent blank submissions from changing fixture data.
+The project journey captures project creation; the task dialog journey captures
+ticket creation; executor sessions capture sharing; and the Site Agents journey
+captures new and existing setup forms. The project journey uses the running API
+and admin in both modes. The other journeys start their own services in normal
+mode. Browser-native validation bubbles are not included in Playwright
+screenshots, so a baseline screenshot may show the form after submit with no
+visible bubble.

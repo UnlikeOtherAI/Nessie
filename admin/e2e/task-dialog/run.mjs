@@ -30,6 +30,8 @@ import { runTypeProofs } from './types-run.mjs'
  */
 
 const SHOTS = process.env.NESSIE_TASK_DIALOG_ARTIFACTS_DIR ?? resolve(REPO_ROOT, 'e2e/screenshots/task-dialog')
+const captureBaseline = process.argv.includes('--before')
+const validationOnly = process.argv.includes('--validation-only')
 const shot = (name) => resolve(SHOTS, name)
 
 // A 320×180 gradient PNG, so a resolved description image is visibly an image.
@@ -276,7 +278,7 @@ const assertDetails = async (page) => {
   return dialog
 }
 
-const admin = await startAdmin()
+const admin = captureBaseline ? null : await startAdmin()
 const browser = await launchBrowser()
 try {
   await mkdir(SHOTS, { recursive: true })
@@ -284,6 +286,32 @@ try {
     failNextDocument: () => { uploads.documentFail = true } })
   const desktop = await browser.newContext({ viewport: { height: 1100, width: 1440 } })
   await routeBytes(desktop)
+
+  // Blank creation is a submit-time validation state. The same fixture runs
+  // against a base checkout with --before and writes a matched screenshot.
+  for (const width of [1280, 390]) {
+    const phoneWidth = width === 390
+    const context = phoneWidth
+      ? await browser.newContext({ hasTouch: true, isMobile: true, viewport: { height: 844, width } })
+      : desktop
+    if (phoneWidth) await routeBytes(context)
+    const page = await open(context, 'scenario=create')
+    await page.setViewportSize({ height: phoneWidth ? 844 : 900, width })
+    const dialog = page.getByRole('dialog', { name: 'New task' })
+    await dialog.getByRole('button', { name: 'Create task', exact: true }).click()
+    if (!captureBaseline) {
+      await dialog.getByText('A ticket needs a title. Until it has one, it keeps the old title.', { exact: true }).waitFor()
+      assert.equal(await dialog.getByRole('textbox', { name: 'Title' }).getAttribute('aria-invalid'), 'true')
+      assert.equal((await calls(page)).some((call) => call.method === 'POST' && call.path === '/api/tasks'), false)
+    }
+    await page.screenshot({ animations: 'disabled', fullPage: true,
+      path: shot(`create-validation-${captureBaseline ? 'before' : 'after'}-${width}.png`) })
+    await page.close()
+    if (phoneWidth) await context.close()
+  }
+  if (validationOnly) {
+    await desktop.close()
+  } else {
 
   // 01 — the details layout, in the dark default and in daylight.
   for (const [theme, name] of [[null, '01-details-desktop.png'], ['daylight', '01-details-desktop-light.png']]) {
@@ -1048,6 +1076,7 @@ try {
   const checklistPage = await checklistContext.newPage()
   await runChecklistProofs({ page: checklistPage, base: `${ADMIN_URL}/e2e/task-dialog/index.html`, shot })
   await checklistContext.close()
+  }
 
   console.log(`Task dialog proofs passed: ${SHOTS}`)
 } finally {

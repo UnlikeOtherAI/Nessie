@@ -1,6 +1,8 @@
 #!/usr/bin/env node
 // Headless visual regression for Knowledge Tree and document creation.
 import assert from 'node:assert/strict'
+import { mkdir } from 'node:fs/promises'
+import { resolve } from 'node:path'
 import { ADMIN_URL, API_URL } from '../navigation/lib/config.mjs'
 import { launchBrowser } from '../navigation/lib/browser.mjs'
 import { call, seedTeam } from '../navigation/lib/seed.mjs'
@@ -10,6 +12,8 @@ import { startAdmin, startApi, stopProcess } from '../navigation/lib/servers.mjs
 let api
 let admin
 let browser
+const captureBaseline = process.argv.includes('--before')
+const artifacts = resolve(process.env.NESSIE_FORMS_ARTIFACTS_DIR ?? '/private/tmp/nessie-product-validation')
 // The view strip saves the account's navigation style, and this suite signs in
 // as the database's own dev-login user, so the views it picks below would
 // preset the Documents view of every suite that runs after it. It puts the
@@ -17,7 +21,12 @@ let browser
 // that had never chosen is left on Classic, which is what it resolves to.
 let restoreNavigationStyle = null
 try {
-  api = await startApi({ reuseExisting: false })
+  if (captureBaseline) {
+    const health = await fetch(`${API_URL}/api/health`)
+    assert.ok(health.ok, '--before requires the base checkout API to be running')
+    api = { output: () => '' }
+  } else api = await startApi({ reuseExisting: false })
+  await mkdir(artifacts, { recursive: true })
   let seed
   try {
     seed = await seedTeam(api)
@@ -33,7 +42,7 @@ try {
   })
   const initialRoot = await call('/api/knowledge-base/root', { token: seed.token })
   if (initialRoot.agentHomes.length === 0) await seedKnowledgeAgent(seed)
-  admin = await startAdmin({ reuseExisting: false })
+  admin = captureBaseline ? null : await startAdmin({ reuseExisting: false })
   const root = await call('/api/knowledge-base/root', { token: seed.token })
   const projectRoot = root.projects.find(({ projectId }) => projectId === seed.project.id)
   assert.ok(projectRoot, 'project root is visible')
@@ -78,6 +87,38 @@ try {
   })
 
   await go('/knowledge-base')
+  const spaces = page.locator('#finder-spaces')
+  await spaces.getByRole('button', { name: /new space/i }).click()
+  const spaceDialog = page.getByRole('dialog')
+  let blockedSpace = 0
+  const preventEmptySpace = async (route) => {
+    if (route.request().method() !== 'POST') return route.continue()
+    blockedSpace += 1
+    return route.fulfill({
+      status: 422,
+      contentType: 'application/json',
+      body: JSON.stringify({ error: 'Fixture blocks empty space' }),
+    })
+  }
+  await page.route('**/api/knowledge-base/spaces', preventEmptySpace)
+  await spaceDialog.getByRole('button', { name: /create|save/i }).last().click()
+  if (!captureBaseline) {
+    const spaceName = spaceDialog.getByRole('textbox').first()
+    assert.equal(await spaceName.getAttribute('aria-invalid'), 'true')
+    await spaceDialog.getByRole('alert').waitFor()
+  }
+  const originalViewport = page.viewportSize()
+  for (const width of [1280, 390]) {
+    await page.setViewportSize({ width, height: width === 390 ? 844 : 900 })
+    await page.screenshot({ animations: 'disabled', fullPage: true,
+      path: resolve(artifacts, `knowledge-space-validation-${captureBaseline ? 'before' : 'after'}-${width}.png`) })
+  }
+  if (!captureBaseline) assert.equal(blockedSpace, 0, 'invalid space name never posts a space')
+  if (originalViewport) await page.setViewportSize(originalViewport)
+  await page.unroute('**/api/knowledge-base/spaces', preventEmptySpace)
+  await spaceDialog.getByRole('button', { name: /cancel/i }).click()
+  await spaceDialog.waitFor({ state: 'hidden' })
+
   await page.getByRole('button', { name: 'Create new' }).first().click()
   const createMenu = page.getByRole('menu', { name: 'Create' })
   await createMenu.waitFor()
@@ -255,8 +296,38 @@ try {
   await createActions.getByRole('button', { name: 'Cancel' }).waitFor()
   await createActions.getByRole('button', { name: 'Save as draft' }).waitFor()
   await createActions.getByRole('button', { name: 'Publish' }).waitFor()
-  await page.getByRole('textbox', { name: 'Document title' }).fill(publishedTitle)
+  let blockedCreate = 0
+  const preventInvalidCreate = async (route) => {
+    if (route.request().method() !== 'POST') return route.continue()
+    blockedCreate += 1
+    return route.fulfill({
+      status: 422,
+      contentType: 'application/json',
+      body: JSON.stringify({ error: 'Fixture blocks invalid create' }),
+    })
+  }
+  await page.route(`**/api/knowledge-base/spaces/${projectRoot.space.spaceId}/pages`, preventInvalidCreate)
   await createActions.getByRole('button', { name: 'Publish' }).click()
+  if (!captureBaseline) {
+    const title = page.getByRole('textbox', { name: 'Document title' })
+    assert.equal(await title.getAttribute('aria-invalid'), 'true')
+    await page.getByRole('alert').filter({ hasText: /title/i }).waitFor()
+  }
+  for (const width of [1280, 390]) {
+    await page.setViewportSize({ width, height: width === 390 ? 844 : 900 })
+    await page.screenshot({ animations: 'disabled', fullPage: true,
+      path: resolve(artifacts, `knowledge-document-create-validation-${captureBaseline ? 'before' : 'after'}-${width}.png`) })
+  }
+  if (!captureBaseline) assert.equal(blockedCreate, 0, 'invalid title never posts a document')
+  await page.unroute(`**/api/knowledge-base/spaces/${projectRoot.space.spaceId}/pages`, preventInvalidCreate)
+  await page.setViewportSize({ width: 1440, height: 900 })
+  await createActions.getByRole('button', { name: 'Cancel' }).click()
+  await page.getByRole('button', { name: 'Create new' }).first().click()
+  await page.getByRole('menuitem', { name: 'Document' }).click()
+  const retryActions = page.locator('[data-testid="knowledge-detail-action-bar"]:visible').last()
+  await retryActions.getByRole('button', { name: 'Publish' }).waitFor()
+  await page.getByRole('textbox', { name: 'Document title' }).fill(publishedTitle)
+  await retryActions.getByRole('button', { name: 'Publish' }).click()
   await page.getByRole('heading', { name: publishedTitle, exact: true }).last().waitFor()
   assert.equal(await page.getByRole('button', { name: `Back from ${publishedTitle}` }).count(), 0,
     'Tree document detail uses the adjacent hierarchy instead of a Back button')
@@ -291,6 +362,35 @@ try {
   assert.equal(await editorActions.getByRole('button', { name: 'Cancel' }).count(), 0, 'nothing to cancel')
   assert.equal(await page.locator('header [data-page-header-action="page-editor-done"]:visible').count(), 0,
     'Done is in the floating bar, not the top header')
+  let blockedEdit = 0
+  const preventInvalidEdit = async (route) => {
+    if (route.request().method() !== 'PATCH') return route.continue()
+    blockedEdit += 1
+    return route.fulfill({
+      status: 422,
+      contentType: 'application/json',
+      body: JSON.stringify({ error: 'Fixture blocks invalid edit' }),
+    })
+  }
+  await page.route(`**/api/knowledge-base/pages/${published.id}`, preventInvalidEdit)
+  const editingTitle = page.getByRole('textbox', { name: 'Document title' })
+  await editingTitle.fill('')
+  await editingTitle.blur()
+  if (!captureBaseline) {
+    assert.equal(await editingTitle.getAttribute('aria-invalid'), 'true')
+    await page.getByRole('alert').filter({ hasText: /title/i }).waitFor()
+  }
+  for (const width of [1280, 390]) {
+    await page.setViewportSize({ width, height: width === 390 ? 844 : 900 })
+    await page.screenshot({ animations: 'disabled', fullPage: true,
+      path: resolve(artifacts, `knowledge-document-edit-validation-${captureBaseline ? 'before' : 'after'}-${width}.png`) })
+  }
+  if (!captureBaseline) assert.equal(blockedEdit, 0, 'invalid title never patches a document')
+  await page.unroute(`**/api/knowledge-base/pages/${published.id}`, preventInvalidEdit)
+  await page.setViewportSize({ width: 1440, height: 900 })
+  await editingTitle.fill(publishedTitle)
+  await editingTitle.blur()
+  await page.waitForTimeout(300)
   await page.getByRole('textbox', { name: 'Labels' }).scrollIntoViewIfNeeded()
   const editorBar = await editorActions.evaluate((element) => ({
     bottom: element.getBoundingClientRect().bottom,
