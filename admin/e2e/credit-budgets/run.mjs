@@ -91,7 +91,7 @@ try {
       const visible = await page.locator('body').innerText()
       assert.doesNotMatch(visible, /tokens|provider.cost|markup|estimated dollars/iu)
       assert.deepEqual(errors, [])
-      const newLimit = page.getByLabel('Credit limit')
+      const newLimit = page.getByLabel('Credit limit').last()
       await page.getByRole('button', { name: 'Add budget' }).click()
       assert.equal(await newLimit.getAttribute('aria-invalid'), 'true')
       const errorId = await newLimit.getAttribute('aria-describedby')
