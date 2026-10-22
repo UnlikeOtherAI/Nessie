@@ -151,6 +151,7 @@
     "test:e2e:comms-validation": "node e2e/form-validation-comms/run.mjs",
     "test:e2e:email-addresses": "node e2e/email-addresses/run.mjs",
     "test:e2e:member-management": "node e2e/member-management/run.mjs",
+    "test:e2e:form-validation-settings": "node e2e/form-validation-settings/run.mjs",
     "test:e2e:model-subscription-device-link": "node e2e/model-subscription-device-link/run.mjs",
     "test:e2e:model-subscription-deepseek": "node e2e/model-subscription-deepseek/run.mjs",
     "test:e2e:navigation": "node e2e/navigation/run.mjs",
