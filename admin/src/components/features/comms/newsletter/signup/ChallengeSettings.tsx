@@ -50,7 +50,10 @@ export const ChallengeSettings = ({ stored }: { stored: NewsletterChallengeSetti
   return (
     <form className="grid gap-3" id={formId} noValidate onSubmit={save}>
       <FormField help={t('settings.challenge.providerHelp')} label={t('settings.challenge.provider')}>
-        <Select onChange={(event) => { setProvider(event.target.value); setState(null); setAttempted(false) }} value={provider}>
+        <Select
+          onChange={(event) => { setProvider(event.target.value); setState(null); setAttempted(false) }}
+          value={provider}
+        >
           <option value={NONE}>{t('settings.challenge.none')}</option>
           {PROVIDERS.map((value) => <option key={value} value={value}>{t(`settings.challenge.providers.${value}`)}</option>)}
         </Select>

@@ -86,7 +86,6 @@ export const DeleteCampaignDialog = ({ campaign, onClose, onDeleted }: {
   onDeleted: () => void
 }) => {
   const { t } = useTranslation('commsNewsletter')
-  const { t: commonT } = useTranslation('common')
   const refusal = useNewsletterRefusal()
   const remove = useDeleteNewsletterCampaign()
   const [error, setError] = useState('')
@@ -156,6 +155,7 @@ export const SaveTemplateDialog = ({ content, onClose, open }: {
   open: boolean
 }) => {
   const { t } = useTranslation('commsNewsletter')
+  const { t: commonT } = useTranslation('common')
   const refusal = useNewsletterRefusal()
   const templates = useNewsletterTemplates(open)
   const save = useSaveNewsletterTemplate()
