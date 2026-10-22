@@ -103,6 +103,9 @@ export type SseConnection = ThreadSseConnection | UserSseConnection
 export type { DocumentSseConnection } from './document-lane.js'
 
 export type WsConnection = {
+  directoryEventId?: bigint
+  directoryRecovering?: boolean
+  directoryPending?: Array<{ eventId: bigint; message: WsEventMessage }>
   // Closing the socket is the route's business — the hub only tracks the
   // connection — but a drain has to reach the socket itself, so the registrant
   // hands over a closer alongside the sender.
@@ -751,6 +754,14 @@ export const createWsNotificationDelivery = (input: {
           uoaIdentity: connection.uoaIdentity,
         }))) continue
 
+      if (directory?.success && notification.scopes.length === 1 && notification.scopes[0]?.kind === 'team'
+        && replayEventId !== null && replayEventId > 0n) {
+        if (connection.directoryRecovering) {
+          connection.directoryPending?.push({ eventId: replayEventId, message: notification.message })
+          continue
+        }
+        if (replayEventId > (connection.directoryEventId ?? 0n)) connection.directoryEventId = replayEventId
+      }
       connection.send(notification.message)
     }
   }

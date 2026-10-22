@@ -2,6 +2,8 @@ import type { ServerResponse } from 'node:http'
 import type { PrismaClient } from '@prisma/client'
 import {
   createPgPool,
+  readTeamDirectoryCursor,
+  readTeamDirectoryReplay,
   invalidateUoaLiveCaches,
   PgRealtimeTransport,
   parseLastRealtimeEventId,
@@ -9,6 +11,7 @@ import {
   type WsEventMessage,
 } from '@nessie/runtime'
 import type { DocumentSseEventName, SseEvent, UoaSessionIdentity, WsScope } from '@nessie/schemas'
+import { createWsDirectoryRecovery } from './ws-directory-recovery.js'
 import { createConnectionHydration } from './connection-hydration.js'
 import { createRealtimeDeliveryEntitlements } from './delivery-entitlements.js'
 import { canReadSpaceForDocumentLane } from './knowledge-page-entitlement.js'
@@ -110,6 +113,23 @@ export const createRealtimeHub = async (input: {
       userSseConnections,
     })
 
+  const invalidateDisplays = async (organizationId: string): Promise<void> => {
+    const organization = await input.prisma.organization.findUnique({ where: { id: organizationId },
+      select: { externalOrgId: true } })
+    if (organization?.externalOrgId) invalidateUoaLiveCaches(organization.externalOrgId)
+  }
+  const directoryRecovery = createWsDirectoryRecovery({ connections: wsConnections,
+    invalidateDisplays,
+    canReadTeam: connection => connection.teamId
+      ? entitlements.canAccessTeamEvent?.({ organizationId: connection.organizationId,
+        selectedTeamId: connection.teamId, teamId: connection.teamId,
+        userId: connection.userId, uoaIdentity: connection.uoaIdentity }) ?? Promise.resolve(false)
+      : Promise.resolve(false),
+    readAfter: scope => readTeamDirectoryReplay(pool, scope),
+    onError: error => input.logger?.warn({ error: error instanceof Error ? error.name : 'unknown' },
+      'WebSocket directory recovery failed'),
+  })
+
   // A dropped LISTEN re-listens by itself, which restores future notifications
   // and nothing else: the connections this replica is already holding are kept
   // open by keepalives, so no client reconnect fires and nothing goes and
@@ -117,7 +137,10 @@ export const createRealtimeHub = async (input: {
   // half that closes it — every registered connection is re-read from its own
   // watermark as soon as the LISTEN comes back.
   await transport.listen(deliverNotification, {
-    onListenRecovered: resyncRegisteredConnections,
+    onListenRecovered: async () => {
+      await resyncRegisteredConnections()
+      await directoryRecovery.recoverAll()
+    },
   })
 
   const addThreadSseConnection = async (
@@ -308,7 +331,7 @@ export const createRealtimeHub = async (input: {
         ts?: string
       },
     ): Promise<WsEventMessage> => transport.publishWs(scopes, input),
-    registerWsConnection: (
+    registerWsConnection: async (
       input: {
         close: (code: number, reason: string) => void
         organizationId: string
@@ -317,7 +340,7 @@ export const createRealtimeHub = async (input: {
         uoaIdentity?: UoaSessionIdentity
         userId: string
       },
-    ): WsConnection => {
+    ): Promise<WsConnection> => {
       const connection: WsConnection = {
         close: input.close,
         organizationId: input.organizationId,
@@ -327,6 +350,8 @@ export const createRealtimeHub = async (input: {
         uoaIdentity: input.uoaIdentity,
         userId: input.userId,
       }
+      if (connection.teamId) connection.directoryEventId = await readTeamDirectoryCursor(pool,
+        { organizationId: connection.organizationId, teamId: connection.teamId })
       wsConnections.add(connection)
       return connection
     },
@@ -335,6 +360,7 @@ export const createRealtimeHub = async (input: {
     },
     setWsScopes: (connection: WsConnection, scopes: WsScope[]): void => {
       connection.scopes = scopes
+      void directoryRecovery.recover(connection)
     },
   }
 }

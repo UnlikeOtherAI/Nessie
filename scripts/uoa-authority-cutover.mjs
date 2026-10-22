@@ -90,11 +90,11 @@ export const inventoryUoaAuthority = async (db, scope) => {
     db.boardSourceIdentityLink.findMany({ where: { organizationId: { in: organizationIds },
       organization: { externalOrgId: { not: null } } },
       select: { id: true, externalDisplayName: true }, orderBy: { id: 'asc' } }),
-    db.$queryRaw(Prisma.sql`SELECT message.id, message.author_user_id AS "userId", message.author_label AS label
+    organizationIds.length ? db.$queryRaw(Prisma.sql`SELECT message.id, message.author_user_id AS "userId", message.author_label AS label
       FROM comms_messages message JOIN comms_conversations conversation ON conversation.id=message.conversation_id
       JOIN users person ON person.id=message.author_user_id
       WHERE conversation.organization_id IN (${Prisma.join(organizationIds.map(id => Prisma.sql`${id}::uuid`))})
-        AND person.uoa_sub IS NOT NULL AND message.author_agent_id IS NULL ORDER BY message.id`),
+        AND person.uoa_sub IS NOT NULL AND message.author_agent_id IS NULL ORDER BY message.id`) : [],
   ])
   const conflicts = []
   const conflict = (code, id) => conflicts.push({ code, id })
