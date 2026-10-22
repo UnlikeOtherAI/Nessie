@@ -1,3 +1,4 @@
+import { isSiteAgentFrame } from '../lib/site-agent-frame-session'
 // The terminal ambient-refresh fence persisted beside the browser token
 // store (`../lib/storage`). A logout or foreign-session terminal event clears
 // local state, but when its server-side DELETE fails or is swallowed the
@@ -14,6 +15,7 @@ const AMBIENT_REFRESH_BLOCKED_KEY = 'nessie.admin.ambient-refresh-blocked'
 const BLOCKED_VALUE = '1'
 
 const readLocalStorage = (): Storage | null => {
+  if (isSiteAgentFrame()) return null
   try {
     return globalThis.localStorage ?? null
   } catch {
@@ -24,6 +26,7 @@ const readLocalStorage = (): Storage | null => {
 }
 
 export const isAmbientRefreshBlocked = (): boolean => {
+  if (isSiteAgentFrame()) return true
   try {
     return readLocalStorage()?.getItem(AMBIENT_REFRESH_BLOCKED_KEY) === BLOCKED_VALUE
   } catch {

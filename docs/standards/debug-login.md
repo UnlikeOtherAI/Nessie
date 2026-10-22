@@ -60,3 +60,11 @@ material is sent to the website host or stored in a shared procedure. Browser
 storage refusal keeps the current bearer in document memory only; reload loses
 that sign-in. This path does not enable code issuance for local or machine
 accounts.
+
+The reusable site-agent host may request `{siteAgent:{installationId,hostOrigin}}`
+at issuance. That returns a purpose-separated AES-GCM envelope expiring after
+60 seconds, wrapping the UOA grant and exact human/org/team/registration. Redeem
+requires the same target in the body and verifies the current registration and
+UOA exchange before issuing a frame session. The underlying UOA grant remains
+the one-use and source-revocation authority; raw debug codes cannot impersonate
+this host-context contract. See [the SDK guide](../testing/site-agent-embed-sdk.md).

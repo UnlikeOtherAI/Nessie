@@ -368,7 +368,7 @@
   "siteAgent": {
     "tabs": "Nápověda a chat",
     "chat": "Chat",
-    "intro": "Požádejte mě o pomoc s touto stránkou. Spotřebu AI hradí váš tým.",
+    "intro": "Zeptejte se mě na tuto stránku nebo na cokoli jiného.",
     "teaching": "Učení je zapnuté. Před uložením se ověřuje, zda postup neobsahuje soukromé údaje.",
     "you": "Vy",
     "agent": "Nessie",
@@ -379,7 +379,7 @@
     "saveProcedure": "Uložit postup",
     "saved": "Postup byl uložen.",
     "refused": "Tento postup se nepodařilo uložit. Odstraňte soukromé údaje a zkuste to znovu.",
-    "placeholder": "Zeptejte se na tuto stránku…",
+    "placeholder": "Na co se chcete zeptat…",
     "latestMessages": "Nejnovější zprávy",
     "message": "Zpráva",
     "stop": "Zastavit",
@@ -389,14 +389,20 @@
     "teamBilling": "Vyberte tým, který bude hradit spotřebu AI v tomto chatu.",
     "team": "Tým",
     "continue": "Pokračovat",
-    "signInFailed": "Přihlášení nebo připojení se nezdařilo. Zkuste to znovu v novém okně.",
+    "signInFailed": "Přihlášení se nedokončilo. Zkuste to znovu.",
     "changeTeam": "Změnit tým",
     "payingTeam": "Spotřebu AI hradí {{team}}.",
-    "signInExplanation": "Přihlaste se přes UnlikeOtherAI a používejte AI kredity svého týmu. Přihlášení se otevře v samostatném okně.",
+    "signInExplanation": "Chcete-li používat chat, přihlaste se.",
     "signingIn": "Přihlašuji…",
     "signIn": "Přihlásit se",
-    "connectionRefused": "Tento web není pro agenta schválený nebo přístup skončil.",
+    "connectionRefused": "Chat se nepodařilo připojit k této stránce. Zkuste to znovu.",
     "connecting": "Připojuji se k této stránce…",
-    "procedurePublished": "Postup webového agenta byl zveřejněn"
+    "procedurePublished": "Postup webového agenta byl zveřejněn",
+    "retry": "Zkusit znovu",
+    "failure": {
+      "access": "Váš přístup se nepodařilo ověřit. Připojte chat znovu.",
+      "service": "Asistent je dočasně nedostupný. Zkuste zprávu odeslat znovu.",
+      "connection": "Připojení bylo přerušeno. Zkuste zprávu odeslat znovu."
+    }
   }
 }

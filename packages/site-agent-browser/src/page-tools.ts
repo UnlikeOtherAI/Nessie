@@ -22,7 +22,8 @@ export type PageToolOptions = {
   epoch: () => string
   roots: () => readonly Element[]
   showHelp: (mode: 'help' | 'chat') => void | boolean
-  back: () => void
+  back: () => void | boolean
+  allowNavigation?: (destination: URL) => boolean
   beforeAction?: () => Promise<void>
   available?: () => boolean
   onCapabilitiesChanged?: () => void
@@ -331,7 +332,7 @@ export const createPageTools = (options: PageToolOptions) => {
     }
     if (name === 'page_back') {
       if (!keysAre(args, [])) return failed('invalid_arguments')
-      options.back()
+      if (options.back() === false) return { status: 'unsupported', error: 'navigation_unavailable' }
       observer.invalidate()
       return { status: 'dispatched' }
     }
@@ -450,7 +451,7 @@ export const createPageTools = (options: PageToolOptions) => {
     // The low-level driver accepts only this just-inspected reference. It checks visibility and occlusion again.
     if (!validRef(args.ref)) return failed('invalid_arguments')
     return executeSiteCommand(observer, options.document, { kind: 'click', ...readSiteAgentClick(args)! },
-      signal, isCurrent)
+      signal, isCurrent, options.allowNavigation)
   }
 
   return { descriptors: PAGE_TOOL_DESCRIPTORS, inspect, execute,

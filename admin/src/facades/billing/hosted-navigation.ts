@@ -9,8 +9,15 @@ export const BILLING_HOSTED_OPENED_EVENT = 'nessie:billing-hosted-opened'
 export const openBillingHostedRedirect = async (
   result: BillingHostedRedirectResponse,
   context: TeamContentContext,
+  checkoutWindow?: Window | null,
 ): Promise<BillingHostedRedirectResponse> => {
   assertCurrentTeamContent(context)
+  if (checkoutWindow !== undefined) {
+    if (!checkoutWindow || checkoutWindow.closed) throw new Error('The payment window could not open. Please retry.')
+    checkoutWindow.opener = null
+    checkoutWindow.location.replace(result.redirect_url)
+    return result
+  }
   // Replace or clear the previous opaque reference before leaving the app.
   rememberBillingPurchaseId(result.purchase_id ?? null)
   // The API has already pinned the HTTPS Stripe host. Never accept a caller return URL.

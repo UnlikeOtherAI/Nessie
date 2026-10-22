@@ -1,5 +1,6 @@
 import { useId, useLayoutEffect, useRef, useState, type FormEvent, type KeyboardEvent } from 'react'
 import { useTranslation } from 'react-i18next'
+import { BillingRecoveryNotice } from '../features/billing/BillingRecoveryNotice'
 import { useSiteAgent } from '../../providers/site-agent-context'
 
 /** One transcript and composer for the protected embed and Nessie's own drawer. */
@@ -18,6 +19,12 @@ export const SiteAgentChat = () => {
   const saving = agent?.saving
   const saved = agent?.saved
   const screenshot = agent?.screenshot
+  const failure = agent?.error
+  useLayoutEffect(() => {
+    if (!failure) return
+    const message = messages && [...messages].reverse().find((value) => value.role === 'user')
+    if (message) setDraft(message.content)
+  }, [failure, messages])
 
   const latest = () => {
     const node = transcript.current
@@ -104,7 +111,11 @@ export const SiteAgentChat = () => {
       onClick={() => { latest(); transcript.current?.focus({ preventScroll: true }) }} type="button">
       {t('siteAgent.latestMessages')}
     </button> : null}
-    {agent.error ? <p className="shrink-0 text-sm text-[color:var(--danger)]" role="alert">{t('siteAgent.error')}</p> : null}
+    {agent.error === 'credits' ? <div className="max-h-[45%] shrink-0 overflow-y-auto">
+      <BillingRecoveryNotice embedded />
+    </div> : agent.error ? <p className="shrink-0 text-sm text-[color:var(--danger)]" role="alert">
+      {t(`siteAgent.failure.${agent.error}`)}
+    </p> : null}
     <form className="grid shrink-0 gap-2 border-t border-[var(--sep)] pt-3" onSubmit={submit}>
       <label className="sr-only" htmlFor={messageId}>{t('siteAgent.message')}</label>
       <textarea className="admin-input min-h-11 max-h-36 w-full resize-none text-sm leading-relaxed" id={messageId}

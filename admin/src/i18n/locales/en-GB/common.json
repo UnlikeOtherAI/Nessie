@@ -367,7 +367,7 @@
   "siteAgent": {
     "tabs": "Help and chat",
     "chat": "Chat",
-    "intro": "Ask me to help with this page. Your team pays for the AI usage.",
+    "intro": "Ask me about this page or anything else.",
     "teaching": "Teaching is on. Procedures are checked for private information before they are saved.",
     "you": "You",
     "agent": "Nessie",
@@ -378,7 +378,7 @@
     "saveProcedure": "Save procedure",
     "saved": "Procedure saved.",
     "refused": "This procedure could not be saved. Remove private details and try again.",
-    "placeholder": "Ask about this page…",
+    "placeholder": "Ask me anything…",
     "latestMessages": "Latest messages",
     "message": "Message",
     "stop": "Stop",
@@ -388,14 +388,20 @@
     "teamBilling": "Choose the team that will pay for this chat’s AI usage.",
     "team": "Team",
     "continue": "Continue",
-    "signInFailed": "Sign-in or connection failed. Try again in a new window.",
+    "signInFailed": "Sign-in did not finish. Try again.",
     "changeTeam": "Change team",
     "payingTeam": "{{team}} pays for AI usage.",
-    "signInExplanation": "Sign in with UnlikeOtherAI to use your team’s AI credits. Sign-in opens in a separate window.",
+    "signInExplanation": "Sign in to use chat.",
     "signingIn": "Signing in…",
     "signIn": "Sign in",
-    "connectionRefused": "This site is not approved for this agent, or access has ended.",
+    "connectionRefused": "Chat could not connect to this page. Try again.",
     "connecting": "Connecting to this page…",
-    "procedurePublished": "Site agent procedure published"
+    "procedurePublished": "Site agent procedure published",
+    "retry": "Try again",
+    "failure": {
+      "access": "Your access could not be verified. Reconnect chat.",
+      "service": "The assistant is temporarily unavailable. Try sending your message again.",
+      "connection": "The connection was interrupted. Try sending your message again."
+    }
   }
 }

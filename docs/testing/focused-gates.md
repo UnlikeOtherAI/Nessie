@@ -488,3 +488,9 @@ Exact agent-authored scheduled messages: `test:scheduled-messages` on
 Covers saved content, required recipient timezone/offset, DST, intrinsic tool
 availability, ownership and fire-time admission, transaction recovery and the
 message publishing outbox; no browser or native build is involved.
+
+The embedded host-session and recovery flow adds cryptographic scope/expiry cases
+and auth-grant wire cases to API `test:site-agents`, and typed refusal cases to
+the admin gate. The local `test:e2e:site-agent-frame` journey verifies the shared
+host callback; `test:e2e:site-agent-recovery` covers the 402 manager/member,
+provider/service failure and handoff reconnect states with desktop/phone evidence.

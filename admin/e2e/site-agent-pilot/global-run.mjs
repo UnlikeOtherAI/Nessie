@@ -88,9 +88,10 @@ try {
     await context.route('**/api/auth/debug-login/*', (route) => {
       if (route.request().url().endsWith('/issue')) {
         assert.equal(route.request().headers().authorization, 'Bearer fixture-grant-source-token')
-        return route.fulfill({ json: { data: { url: ADMIN_URL, token: 'a'.repeat(43) } } })
+        return route.fulfill({ json: { data: { url: ADMIN_URL,
+          token: route.request().postDataJSON().siteAgent ? 'nessie-site-session-v1.fixture' : 'a'.repeat(43) } } })
       }
-      assert.equal(route.request().postDataJSON().token, 'a'.repeat(43))
+      assert.ok(['a'.repeat(43), 'nessie-site-session-v1.fixture'].includes(route.request().postDataJSON().token))
       redeemed += 1
       signedIn = true
       return route.fulfill({ json: { data: { token: 'fixture-redeemed-token' } } })
@@ -149,23 +150,7 @@ try {
       && 'host' in window.frameElement.getRootNode()), true)
     assert.equal(await frame.evaluate(() => window.frameElement?.getRootNode() instanceof ShadowRoot), false,
       'This fixture must exercise the parent ShadowRoot from a distinct iframe DOM realm')
-    if (!signedIn) {
-      await frame.getByRole('button', { name: 'Sign in', exact: true }).waitFor()
-      const popupPromise = page.waitForEvent('popup')
-      await frame.getByRole('button', { name: 'Sign in', exact: true }).click()
-      const popup = await popupPromise
-      await popup.getByRole('heading', { name: 'Connect Nessie chat', exact: true }).waitFor()
-      const attempt = new URL(popup.url()).searchParams.get('attempt')
-      const frameElement = await frame.evaluateHandle(() => window.frameElement)
-      await page.evaluate(({ element, attempt, publicId }) => {
-        element.contentWindow.postMessage({ protocol: 'nessie.site-agent.auth.v1', type: 'login-code',
-          installationId: publicId, attempt, code: 'a'.repeat(43) }, location.origin)
-      }, { element: frameElement, attempt, publicId })
-      await frameElement.dispose()
-      assert.equal(redeemed, 0, 'A correct nonce from the host window must not redeem a grant')
-      await popup.getByRole('button', { name: 'Continue', exact: true }).click()
-      await until(() => redeemed === 1, 'The exact popup did not redeem its one-use grant')
-    }
+    assert.equal(await frame.getByRole('button', { name: 'Change team', exact: true }).count(), 0)
     await frame.getByRole('textbox', { name: 'Message', exact: true }).waitFor()
     frame = await verifyRailReload({ page, width, directory, frameForPage })
     let frameId = await frame.evaluate(() => window.__frameFixtureId)
