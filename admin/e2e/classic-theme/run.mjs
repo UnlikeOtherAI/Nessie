@@ -14,7 +14,7 @@ const states = [
   ['appearance', '/settings/appearance', 'Appearance'],
   ['channel', `/channels/${ids.designReview}`, 'Design review'],
   ['projects', '/projects/directory', 'Projects'],
-  ['board', `/projects/${ids.delivery}/board?board=${ids.sprintBoard}`, 'Delivery'],
+  ['board', `/projects/${ids.delivery}/board?board=${ids.sprintBoard}`, 'Sprint board'],
   ['people', '/admin/people', 'People'],
   ['clients', '/comms/dashboard', 'Dashboard'],
   ['documents', `/knowledge-base/spaces/${ids.myDocuments}?view=tree&pageId=${ids.supplier}`, 'Supplier agreement'],
@@ -66,6 +66,7 @@ try {
       await page.evaluate(() => document.fonts.ready)
       await page.screenshot({ path: resolve(output, `${device}-${name}.png`) })
       results.push({ device, state: name, path: page.url() })
+      console.log(`${phase}: ${device}/${name}`)
     }
     try {
       for (const [name, path, title] of (device === 'reference' ? states.slice(0, 1) : states)) {
