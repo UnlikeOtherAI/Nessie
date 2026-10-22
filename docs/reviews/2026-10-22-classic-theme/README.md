@@ -29,7 +29,7 @@ unchanged; Slack's measured body used its own Lato face at 15px.
 
 ## Captures
 
-The Before UI sources match `30f9d27e89`; the After sources match `fb461100a9`.
+The Before UI sources match `30f9d27e89`; the After sources match `8bf8f1b6cf`.
 The same browser harness, data, viewport and default text scale were used for
 both. The reference-size captures show the same synthetic Profile screen;
 the original live Nessie comparison used the person's existing small text scale.
@@ -55,8 +55,9 @@ then supplies valid rows when Retry is pressed.
 Maxis ran the headless Chromium journeys and the focused Turbo
 `@nessie/admin test:custom-themes` task: 99 passed, none skipped. Its explicit
 unused frontend database URL does not claim PostgreSQL coverage. The browser
-checks assert no page errors and AA contrast for body, muted, navigation and
-selected-row text. Measured ratios are 16.3:1, 6.2:1, 8.0:1 and 14.7:1.
+checks assert no page errors and AA contrast for body, muted, navigation,
+selected-row and navigation recovery-action text. Measured ratios are 16.3:1,
+6.2:1, 8.0:1, 14.7:1 and 6.9:1.
 
 Translation lint passed for all seven locales. All eleven other built-in
 palette blocks are byte-for-byte unchanged and override every changed root
