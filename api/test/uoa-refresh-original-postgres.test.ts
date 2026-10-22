@@ -165,7 +165,7 @@ databaseTest('coordinator reuses only byte-identical original custody and never 
     const beforeMissing = calls.length
     await assert.rejects(callbacks.refreshUoaSession({ ...request, expectedAssurance: undefined }),
       error => error instanceof UoaSessionRefreshError && error.definitive)
-    assert.deepEqual(calls.slice(beforeMissing), ['POST'])
+    assert.deepEqual(calls.slice(beforeMissing), [], 'Missing predecessor custody must not consume the credential')
     interaction = true
     await assert.rejects(callbacks.refreshUoaSession({ ...request,
       teamSwitch: { organizationId: f.identity.organizationId, teamId: 'fresh-target' } }),
