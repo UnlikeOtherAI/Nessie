@@ -39,13 +39,15 @@ const api = { get: async (path: string) => {
   if (path === '/api/site-agent/pilot') return { enabled: true, canTeach: true, installationPublicId: publicId,
     apiOrigin: location.origin, frameOrigin: location.origin }
   throw new Error(`Unexpected fixture read: ${path}`)
-}, post: createApiClient({ baseUrl: location.origin, token: 'fixture-grant-source-token' }).post, patch: async (path: string, input: Partial<SiteAgentInstallation>) => {
+}, post: createApiClient({ baseUrl: location.origin, token: 'fixture-grant-source-token' }).post,
+patch: async (path: string, input: Partial<SiteAgentInstallation>) => {
   if (path !== `/api/site-agents/${record.id}`) throw new Error('Unexpected fixture write')
   writes.push(`PATCH ${path}`)
   Object.assign(record, input)
   return { ...record }
 } } as unknown as ApiClient
-const session = { readCurrentAccountSlot: () => null, me: { context: { organizationId: identity.organizationId, teamId: identity.teamId },
+const session = { readCurrentAccountSlot: () => null,
+  me: { context: { organizationId: identity.organizationId, teamId: identity.teamId },
   user: { id: identity.userId, roleIds: ['owner'] } } as MeResponse } as AuthSessionContextValue
 const Shell = () => <PhoneNavigationProvider><SiteAgentHostProvider><SiteAgentGlobalRail>
   <Outlet />

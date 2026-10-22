@@ -3,7 +3,9 @@ import { useTranslation } from 'react-i18next'
 import { useSiteAgent } from '../../providers/site-agent-context'
 
 /** One transcript and composer for the protected embed and Nessie's own drawer. */
-export const SiteAgentChat = ({ creditRecovery, onReconnect }: { creditRecovery?: ReactNode; onReconnect?: () => void }) => {
+export const SiteAgentChat = ({ creditRecovery, onReconnect }: {
+  creditRecovery?: ReactNode; onReconnect?: () => void
+}) => {
   const { t } = useTranslation('common')
   const agent = useSiteAgent()
   const messageId = useId()

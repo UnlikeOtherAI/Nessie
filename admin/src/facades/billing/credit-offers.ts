@@ -1,4 +1,5 @@
-import type { BillingCreditAmount, BillingCreditsManagerV1, BillingCreditsV1 } from '@unlikeotherai/billing-statement-protocol'
+import type { BillingCreditAmount, BillingCreditsManagerV1,
+  BillingCreditsV1 } from '@unlikeotherai/billing-statement-protocol'
 
 type CreditOffer = BillingCreditsManagerV1['funding_policy']['offers'][number]
 type ReloadOption = BillingCreditsManagerV1['automatic_top_up']['options'][number]

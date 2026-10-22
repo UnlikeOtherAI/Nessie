@@ -26,7 +26,8 @@ export const requestSiteAgentSession = (input: {
       || Object.keys(value).length !== 5 || value.protocol !== SITE_AGENT_EMBED_PROTOCOL
       || value.type !== 'session_handoff' || value.installationId !== input.installationId
       || value.attempt !== attempt || (value.token !== null && (typeof value.token !== 'string'
-        || value.token.length > 4096 || (value.token !== '' && !value.token.startsWith('nessie-site-session-v1.'))))) return
+        || value.token.length > 4096
+        || (value.token !== '' && !value.token.startsWith('nessie-site-session-v1.'))))) return
     cleanup()
     if (value.token === '') reject(new Error('host_session_failed'))
     else resolve(value.token as string | null)

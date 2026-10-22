@@ -26,7 +26,9 @@ export const SiteAgentEmbedPage = () => {
     {session.state === 'failed' ? <button className="admin-button admin-button-secondary min-h-11"
       onClick={session.retry} type="button">{t('siteAgent.retry')}</button> : null}
   </main>
-  return <TeamQueryProvider key={content.generation}><SiteAgentEmbedContent reconnect={session.retry} /></TeamQueryProvider>
+  return <TeamQueryProvider key={content.generation}>
+    <SiteAgentEmbedContent reconnect={session.retry} />
+  </TeamQueryProvider>
 }
 
 /** The frame owns normal Nessie authentication and billing; its agent can read only the parent-provided page. */
@@ -72,8 +74,11 @@ const SiteAgentEmbedContent = ({ reconnect }: { reconnect: () => void }) => {
     if (signingIn) return
     setSigningIn(true)
     setError(null)
-    try { await signInSiteAgent(publicId, (code) => auth.redeemLoginCode(code,
-      requestedOrigin ? { installationId: publicId, hostOrigin: requestedOrigin } : undefined), requestedOrigin ?? undefined) }
+    try {
+      await signInSiteAgent(publicId, (code) => auth.redeemLoginCode(code,
+        requestedOrigin ? { installationId: publicId, hostOrigin: requestedOrigin } : undefined),
+      requestedOrigin ?? undefined)
+    }
     catch { setError('signIn') }
     finally { setSigningIn(false) }
   }
@@ -85,7 +90,8 @@ const SiteAgentEmbedContent = ({ reconnect }: { reconnect: () => void }) => {
       event.stopPropagation()
       transport.dismiss()
     }}>
-    {auth.sessionState === 'loading' ? <p role="status">{t('siteAgent.connecting')}</p> : !signedIn ? <section className="mt-auto grid gap-3">
+    {auth.sessionState === 'loading' ? <p role="status">{t('siteAgent.connecting')}</p>
+      : !signedIn ? <section className="mt-auto grid gap-3">
       <p className="text-sm text-[color:var(--tx2)]">{t('siteAgent.signInExplanation')}</p>
       {error === 'signIn' ? <p className="text-sm text-[color:var(--danger)]" role="alert">
         {t('siteAgent.signInFailed')}</p> : null}

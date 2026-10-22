@@ -3,7 +3,7 @@ import test from 'node:test'
 import { SessionMutationLoss } from '@nessie/client-core'
 import { adoptSiteAgentFrameSession, refreshSiteAgentFrameSession } from '../src/lib/site-agent-frame-refresh'
 
-test('frame renewal recovers a lost response, rotates its handle, and retires replacement/disposal without cookies', async () => {
+test('frame handles recover lost responses, rotate, and retire without cookies', async () => {
   const beforeWindow = Object.getOwnPropertyDescriptor(globalThis, 'window')
   const beforeFetch = globalThis.fetch
   const events = new EventTarget()

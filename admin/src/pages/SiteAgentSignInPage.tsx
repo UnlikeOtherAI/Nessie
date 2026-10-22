@@ -39,7 +39,8 @@ export const SiteAgentSignInPage = () => {
       // Reading this origin throws for a foreign opener. Do this before issuing any login grant.
       if (window.opener.location.origin !== window.location.origin) throw new Error('foreign_opener')
       const code = hostOrigin ? await issueSiteAgentSessionHandoff(api, { installationId: publicId, hostOrigin },
-        auth.readCurrentAccountSlot()) : parseSessionDebugImport(await issueSessionDebugCode(), window.location.origin).token
+        auth.readCurrentAccountSlot())
+        : parseSessionDebugImport(await issueSessionDebugCode(), window.location.origin).token
       window.opener.postMessage({ protocol: SITE_AGENT_SIGN_IN_PROTOCOL, type: 'login-code',
         attempt, installationId: publicId, code }, window.location.origin)
       window.close()

@@ -127,5 +127,6 @@ test('site chat keeps review and failure feedback reachable and exposes Stop whi
     await draw({ saving: false, saved: 'refused', error: 'connection' })
     assert.equal(button('Save procedure').disabled, false)
     assert.ok(dom.window.document.querySelector('[role="log"]')?.textContent?.includes('could not be saved'))
-    assert.equal(dom.window.document.querySelector('[role="alert"]')?.textContent, 'The connection was interrupted. Try sending your message again.')
+    assert.equal(dom.window.document.querySelector('[role="alert"]')?.textContent,
+      'The connection was interrupted. Try sending your message again.')
   }))
