@@ -81,6 +81,7 @@ try {
     page.setDefaultTimeout(30_000)
     const errors = []
     page.on('pageerror', (error) => errors.push(error.message))
+    page.on('console', (message) => { if (message.type() === 'error') console.error(`${screen.name}: ${message.text()}`) })
     await page.goto(`${ADMIN_URL}${screen.path}`)
     await page.getByRole('heading', { level: 1 }).first().waitFor().catch(async (error) => {
       await page.screenshot({ path: resolve(output, `failed-${screen.name}-${width}.png`) })
@@ -88,6 +89,7 @@ try {
       throw error
     })
     await page.waitForTimeout(900)
+    assert.notEqual(await page.getByRole('heading', { level: 1 }).first().innerText(), 'Something went wrong', screen.name)
     const shot = async (state) => {
       const file = `${before ? 'before' : 'after'}-${screen.name}-${width}-${state}.png`
       await page.screenshot({ path: resolve(output, file), animations: 'disabled', fullPage: false })
