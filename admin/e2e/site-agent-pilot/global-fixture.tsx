@@ -16,6 +16,7 @@ import { AuthSessionContext, type AuthSessionContextValue } from '../../src/prov
 import { ToastProvider } from '../../src/providers/ToastProvider'
 import { PhoneNavigationProvider } from '../../src/layouts/admin-shell/PhoneNavigationProvider'
 import { NewSiteAgentPage, SiteAgentDetailPage, SiteAgentsPage } from '../../src/pages/admin/SiteAgentsPage'
+import { MembersRosterPanel } from '../../src/components/features/settings/MembersRosterPanel'
 import type { SiteAgentInstallation } from '../../src/facades/site-agents/hooks'
 
 const publicId = '78000000-0000-4000-8000-000000000011'
@@ -30,6 +31,10 @@ const record: SiteAgentInstallation = { id: '78000000-0000-4000-8000-00000000002
   frontendOrigin: 'https://journey.example.test', instructions: '', state: 'draft', createdAt: '2026-10-21T00:00:00Z' }
 const writes: string[] = []
 Object.assign(window, { __siteAgentJourneyFixture: { record, writes } })
+const invited: { email: string; name?: string }[] = []
+Object.assign(window, { __siteAgentInviteFixture: { invited } })
+const page = (items: unknown[], permissions: unknown) => ({ data: { items, permissions },
+  meta: { hasMore: false, limit: 25, total: items.length } })
 const api = { get: async (path: string) => {
   if (path === '/api/users') return [{ id: identity.userId, displayName: 'Fixture owner',
     email: 'owner@example.test', role: 'owner', roleIds: ['owner'] }]
@@ -39,6 +44,20 @@ const api = { get: async (path: string) => {
   if (path === '/api/site-agent/pilot') return { enabled: true, canTeach: true, installationPublicId: publicId,
     apiOrigin: location.origin, frameOrigin: location.origin }
   throw new Error(`Unexpected fixture read: ${path}`)
+}, getPage: async (path: string) => {
+  if (path.startsWith('/api/people?')) return page([], { addMember: true,
+    changeMemberRole: true, removeMember: true, deactivateMember: true, reactivateMember: true,
+    viewMemberEmail: true, teamRoleOptions: ['admin', 'member'], orgRoleOptions: ['admin', 'member'] })
+  if (path.startsWith('/api/team/invitations?')) return page(invited.map((entry, index) => ({
+    inviteId: `invite-${index}`, email: entry.email, name: entry.name, status: 'pending',
+    team: { id: identity.teamId, name: 'Journey team' },
+  })), { addMember: true, viewPendingInvitations: true })
+  throw new Error(`Unexpected fixture page read: ${path}`)
+}, post: async (path: string, input: { email: string; name?: string }) => {
+  if (!path.startsWith('/api/team/invitations?')) throw new Error(`Unexpected fixture post: ${path}`)
+  writes.push(`POST ${path}`)
+  invited.push(input)
+  return { ok: true, invitedTeamIds: [identity.teamId], failedTeamIds: [] }
 }, patch: async (path: string, input: Partial<SiteAgentInstallation>) => {
   if (path !== `/api/site-agents/${record.id}`) throw new Error('Unexpected fixture write')
   writes.push(`PATCH ${path}`)
@@ -55,15 +74,18 @@ const Page = () => {
   const [count, setCount] = useState(0)
   const [draft, setDraft] = useState('')
   const projects = route.pathname === '/projects'
+  const admin = route.pathname === '/admin'
   const nextQueue = new URLSearchParams(route.search)
   nextQueue.set('queue', 'later')
-  useEffect(() => { document.title = projects ? 'Projects' : 'Site agents' }, [projects])
+  useEffect(() => { document.title = projects ? 'Projects' : admin ? 'Admin' : 'Site agents' }, [admin, projects])
   const body = <div className="flex h-full min-h-0 w-full flex-col">
-    <ScreenHeader title={projects ? 'Projects' : 'Site agents'} />
+    <ScreenHeader title={projects ? 'Projects' : admin ? 'Admin' : 'Site agents'} />
     <div className="admin-page-body grid flex-1 content-start gap-5 overflow-y-auto p-5">
-      <p>{projects ? 'Manage the projects visible on this page.' : 'Install the browser agent on your site.'}</p>
-      <Link className="admin-button admin-button-secondary w-fit" to={projects ? '/admin/site-agents' : '/projects'}>
-        {projects ? 'Open site agents' : 'Open projects'}
+      <p>{projects ? 'Manage the projects visible on this page.' : admin
+        ? 'Choose an area to manage.' : 'Install the browser agent on your site.'}</p>
+      <Link className="admin-button admin-button-secondary w-fit" to={projects ? '/admin' : admin
+        ? '/admin/people' : '/projects'}>
+        {projects ? 'Open admin' : admin ? 'Open People' : 'Open projects'}
       </Link>
       <button className="admin-button admin-button-secondary w-fit" onClick={() => setCount((current) => current + 1)}>
         Press counter
@@ -89,8 +111,14 @@ const PageWithHelp = () => {
       </HelpRailSection>
     </HelpRail>}>{actualList ? <SiteAgentsPage /> : <Page />}</HelpRailLayout>
 }
+const PeopleFixture = () => {
+  useEffect(() => { document.title = 'People' }, [])
+  return <MembersRosterPanel scope="team"
+    team={{ id: identity.teamId, name: 'Journey team', workingTeam: true }} />
+}
 const router = createBrowserRouter([{ element: <Shell />, children: [
   { path: '/admin/site-agents', element: <PageWithHelp /> }, { path: '/projects', element: <Page /> },
+  { path: '/admin', element: <PageWithHelp /> }, { path: '/admin/people', element: <PeopleFixture /> },
   { path: '/channels/new', element: <ChannelConversationComposePage /> },
   { path: '/admin/site-agents/new', element: <NewSiteAgentPage /> },
   { path: '/admin/site-agents/:installationId', element: <SiteAgentDetailPage /> },

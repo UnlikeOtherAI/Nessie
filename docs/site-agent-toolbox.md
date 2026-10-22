@@ -122,6 +122,9 @@ Enter sends; Shift+Enter inserts a line break. New messages follow the latest
 reply unless the person is reading older messages, when **Latest messages**
 returns to the end. The same component renders the external product's frame.
 The compact Help/Chat choice and the drawer's open state survive a page reload.
+Within the same admitted team, an open Chat stays open through navigation with
+its visible messages. On a phone it moves aside for a page action and returns
+when the action finishes. A team change retires the frame and conversation.
 The authenticated standalone document window keeps that same doorway and
 current-page support while remaining outside the full admin shell and sidebar.
 
@@ -167,7 +170,8 @@ a business change committed.
 
 The model receives conversation messages with their actual human/assistant roles,
 plus an explicit latest human goal and the current page/tool outcome. Earlier
-requests and assistant plans do not expand that goal. `page_fill` accepts one
+human messages can resolve a follow-up or supply a requested detail; assistant
+plans do not authorize work. `page_fill` accepts one
 observed field at a time. Native fields receive one input event, retain focus,
 and get a local value check; registered editors use their existing edit callback.
 The model inspects again between fields. If a blur handler should commit the
@@ -206,11 +210,13 @@ fingerprint reach
 other consumers of this configured product; it grants no access to its owner's
 team data. The page fence stores a digest, route template, tool names, opaque
 scope references and quota only. No raw page, candidate, tool result or transcript
-is persisted by the pilot. On navigation, the browser clears page-specific
-inference conversation and refuses responses and save attempts from an earlier
-epoch. An active request keeps its latest human goal and at most 24 structural
-action receipts: generic route templates, tool name and outcome only. It never
-carries previous-page prose, field values, results or control references into
+is persisted by the pilot. On navigation, the browser drops page-derived
+assistant prose from inference context and refuses responses and save attempts
+from an earlier epoch. Human messages remain for follow-up details in the same
+admitted team; old tool results and control references do not. An active request
+keeps the human conversation and at most 24 structural action receipts: generic
+route templates, tool name and outcome only. It never supplies previous-page
+assistant prose, page-derived field values, results or control references to
 the next page. One request runs for at most 24 model rounds; session quotas
 still apply. Navigation uses observed controls and the existing Back resolver.
 

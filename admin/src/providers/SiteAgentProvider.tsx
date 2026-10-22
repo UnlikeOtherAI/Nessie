@@ -91,7 +91,7 @@ export const SiteAgentProvider = ({ children, transport, endpoint, admission, si
     setProcedureCandidate(null)
     setSaved(null)
     setScreenshot(null)
-    inference.current = []
+    inference.current = inference.current.filter((message) => message.role === 'user')
     const template = remote?.routeTemplate ?? siteAgentRouteTemplate(latest.current.location.pathname)
     if (latest.current.enabled && template) {
       const currentEpoch = epoch.current
