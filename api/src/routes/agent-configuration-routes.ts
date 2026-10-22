@@ -47,6 +47,7 @@ export const registerAgentConfigurationRoutes = (
       },
       select: {
         id: true,
+        name: true,
         model: true,
         modelSubscriptionId: true,
         localInferenceBindingId: true,
@@ -240,6 +241,11 @@ export const registerAgentConfigurationRoutes = (
         resourceId: agentId,
         resourceType: 'agent',
       })
+    }
+    // The same content-free event reaches other devices after a rename. The
+    // single-agent read on each client remains the entitlement check.
+    if (body.name !== undefined && agent.name !== existingAgent.name
+      || body.ownerUserId !== undefined && nextOwnerUserId !== existingAgent.ownerUserId) {
       await realtimeHub.publishWs(
         await agentRealtimeScopes(prisma, { agentId, organizationId: actorContext.tenant.organizationId }),
         { data: { agentId: parseAgentId(agentId) }, event: 'agent.updated' },
