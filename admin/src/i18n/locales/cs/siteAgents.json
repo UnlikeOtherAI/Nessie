@@ -38,5 +38,6 @@
   "installTitle": "Instalace na váš web",
   "installCode": "Instalační skript",
   "installHelp": "Přidejte tento skript na {{origin}}. Lidé se z chatu Nessie přihlásí přes UnlikeOtherAI.",
-  "installBilling": "Spotřebu AI hradí přihlášený tým. Toto nastavení neaktivuje předplatné ani zkušební období."
+  "installBilling": "Spotřebu AI hradí přihlášený tým. Toto nastavení neaktivuje předplatné ani zkušební období.",
+  "invalidAddress": "Zadejte platnou webovou adresu."
 }
