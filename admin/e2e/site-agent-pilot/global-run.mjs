@@ -15,6 +15,7 @@ import { verifyNewsletterFlow } from './newsletter-flow.mjs'
 import { verifyMessageActionsFlow } from './message-actions-flow.mjs'
 import { verifyScreenshotStopCancellation } from './screenshot-stop-flow.mjs'
 import { verifyInviteJourney } from './invite-flow.mjs'
+import { closeChatRail, openChatDoorway, settleChatRail } from './header-doorway.mjs'
 
 const directory = process.env.SITE_AGENT_PILOT_EVIDENCE_DIR
 if (!directory) throw new Error('Set SITE_AGENT_PILOT_EVIDENCE_DIR outside the worktree.')
@@ -36,6 +37,10 @@ const until = async (read, message) => {
   }
   throw new Error(message)
 }
+const openChat = (page) => openChatDoorway(page, {
+  hasHelp: new URL(page.url()).pathname === '/admin/site-agents',
+})
+const closeChat = (page) => closeChatRail(page, { hasHelp: false })
 try {
   const health = await fetch(`${ADMIN_URL}/e2e/site-agent-pilot/global.html`)
   assert.equal(health.status, 200)
@@ -140,8 +145,7 @@ try {
     const response = await page.goto(`${ADMIN_URL}/admin/site-agents`)
     assert.equal(response.status(), 200)
     await page.getByRole('heading', { name: 'Site agents', exact: true }).waitFor()
-    await page.getByRole('button', { name: 'Help and chat', exact: true }).click()
-    await page.getByRole('tab', { name: 'Chat', exact: true }).click()
+    await openChat(page)
     await page.waitForFunction(() => [...document.querySelectorAll('[data-nessie-embed-host]')].length === 1)
     const frameForPage = (target) => until(() => target.frames().find((frame) => frame.url().includes('/site-agent/embed/')),
       'Protected Chat frame did not load')
@@ -178,8 +182,7 @@ try {
     const finishObservedTurn = async (reply, first, expectedRounds) => {
       await frame.getByText(reply, { exact: true }).waitFor({ state: 'attached' })
       if (!await frame.getByRole('textbox', { name: 'Message', exact: true }).isVisible()) {
-        await page.getByRole('button', { name: 'Help and chat', exact: true }).click()
-        await page.getByRole('tab', { name: 'Chat', exact: true }).click()
+        await openChat(page)
       }
       await frame.getByRole('button', { name: 'Send', exact: true }).waitFor()
       assert.equal(await frame.getByRole('alert').count(), 0)
@@ -224,10 +227,13 @@ try {
       Buffer.from(screenshotUrl.slice('data:image/jpeg;base64,'.length), 'base64'))
     await page.screenshot({ path: resolve(directory, `global-screenshot-preview-${width}.png`),
       animations: 'disabled' })
-    const decorativeHelpIcon = page.getByRole('button', { name: 'Help and chat', exact: true })
-      .locator('svg[data-icon="circleHelp"][aria-hidden="true"]')
+    const directHelpAction = page.getByRole('button', { name: 'Help and chat', exact: true }).filter({ visible: true })
+    const doorway = await directHelpAction.count() ? directHelpAction.first()
+      : page.getByRole('button', { name: 'More page actions', exact: true }).filter({ visible: true }).first()
+    const doorwayIcon = await directHelpAction.count() ? 'circleHelp' : 'ellipsis'
+    const decorativeHelpIcon = doorway.locator(`svg[data-icon="${doorwayIcon}"][aria-hidden="true"]`)
     const iconBounds = await decorativeHelpIcon.boundingBox()
-    assert.ok(iconBounds, 'the known decorative Help icon is visible on the underlying page')
+    assert.ok(iconBounds, 'the Help and chat doorway or its existing More control is visible on the underlying page')
     const iconInk = await frame.evaluate(async ({ src, bounds }) => {
       const image = new Image(); image.src = src; await image.decode()
       const canvas = document.createElement('canvas'); canvas.width = image.width; canvas.height = image.height
@@ -242,7 +248,7 @@ try {
       }
       return darkPixels
     }, { src: screenshotUrl, bounds: iconBounds })
-    assert.ok(iconInk > 5, 'the returned JPEG includes the visible decorative Help icon pixels')
+    assert.ok(iconInk > 5, 'the returned JPEG includes the visible screen action pixels')
     await frame.getByRole('button', { name: 'Save procedure', exact: true }).click()
     await frame.getByText('Procedure saved.', { exact: true }).waitFor()
     const screenshotReview = saves.at(-1)
@@ -286,7 +292,7 @@ try {
       await page.getByRole('tab', { name: 'Chat', exact: true }).focus()
       await page.keyboard.press('Tab')
       await until(() => frame.evaluate(() => document.hasFocus()), 'Tab did not enter protected Chat')
-      await page.getByRole('button', { name: 'Hide help', exact: true }).focus()
+      await page.getByTestId('help-rail').getByRole('button', { name: 'Hide help', exact: true }).focus()
       await page.keyboard.press('Shift+Tab')
       await until(() => frame.evaluate(() => document.hasFocus()), 'Shift+Tab did not wrap into protected Chat')
       for (let step = 0; step < 12; step += 1) {
@@ -310,7 +316,8 @@ try {
     ])
     await page.getByRole('heading', { name: 'Projects', exact: true }).waitFor()
     await frame.getByRole('textbox', { name: 'Message', exact: true }).waitFor({ state: 'visible' })
-    assert.equal(await page.getByRole('tab', { name: 'Chat', exact: true }).getAttribute('aria-selected'), 'true')
+    await settleChatRail(page)
+    assert.equal(await page.getByRole('tablist', { name: 'Help and chat', exact: true }).count(), 0)
     await frame.getByText('Projects is open.', { exact: true }).waitFor()
     assert.equal(await frame.getByTestId('site-agent-screenshot').count(), 0,
       'navigation clears the screenshot preview')
@@ -325,19 +332,18 @@ try {
     await finishObservedTurn('These are the current controls.', first, 1)
     assert.equal(requests.at(-1).messages.some((message) => message.content === 'Take me to projects.'), true)
     await verifyInviteJourney({ page, frame, send, queue, requests, directory, width })
-    await page.getByRole('button', { name: 'Hide help', exact: true }).click()
-    if (width === 390) await page.waitForFunction(() =>
-      document.activeElement?.getAttribute('aria-label') === 'Help and chat')
-    await page.getByRole('button', { name: 'Help and chat', exact: true }).click()
-    await page.getByRole('tab', { name: 'Chat', exact: true }).click()
+    await closeChat(page)
+    if (width === 390) assert.equal(await page.evaluate(() => document.activeElement?.getAttribute('aria-label')),
+      'Chat', 'Closing Chat restores focus to the current page doorway')
+    await openChat(page)
     assert.equal(await frame.evaluate(() => window.__frameFixtureId), frameId)
     if (width === 390) {
       await frame.getByRole('textbox', { name: 'Message', exact: true }).click()
       await page.keyboard.press('Escape')
-      await page.getByRole('dialog', { name: 'Help and chat', exact: true }).waitFor({ state: 'hidden' })
-      await page.waitForFunction(() => document.activeElement?.getAttribute('aria-label') === 'Help and chat')
-      await page.getByRole('button', { name: 'Help and chat', exact: true }).click()
-      await page.getByRole('tab', { name: 'Chat', exact: true }).click()
+      await page.getByRole('dialog', { name: 'Chat', exact: true }).waitFor({ state: 'hidden' })
+      await page.waitForFunction((label) => document.activeElement?.getAttribute('aria-label') === label,
+        chatDoorway.focusLabel)
+      await openChat(page)
       await frame.getByRole('textbox', { name: 'Message', exact: true }).waitFor()
       assert.equal(await frame.evaluate(() => window.__frameFixtureId), frameId)
     }
@@ -362,34 +368,35 @@ try {
       assert.equal(composeResponse.status(), 200)
       await composePage.getByRole('heading', { name: 'New message', exact: true }).waitFor()
       const composeEditor = composePage.locator('form.admin-compose [contenteditable="true"]').last()
-      await composeEditor.fill('Keep this draft while Help is open.')
-      await composePage.getByRole('button', { name: 'Help and chat', exact: true }).click()
-      const chatTab = composePage.getByRole('tab', { name: 'Chat', exact: true })
-      await chatTab.click()
+      await composeEditor.fill('Keep this draft while Chat is open.')
+      await openChat(composePage)
       const composeFrame = await frameForPage(composePage)
       await composeFrame.getByRole('textbox', { name: 'Message', exact: true }).waitFor()
       await until(() => composeEditor.innerText().then((value) => value.trim()
-        === 'Keep this draft while Help is open.'), 'Help opening replaced the new-message draft')
+        === 'Keep this draft while Chat is open.'), 'Opening Chat replaced the new-message draft')
       if (width === 1280) {
         assert.equal(await composeEditor.evaluate((element) => {
           element.focus()
           return document.activeElement === element
-        }), true, 'The docked Help rail does not trap focus away from the composer')
-        await chatTab.evaluate((element) => element.focus())
+        }), true, 'The docked Chat rail does not trap focus away from the composer')
+        await composePage.getByTestId('help-rail').getByRole('button', { name: 'Close', exact: true })
+          .evaluate((element) => element.focus())
       } else {
-        await composePage.getByRole('dialog', { name: 'Help and chat', exact: true }).waitFor()
+        await composePage.getByRole('dialog', { name: 'Chat', exact: true }).waitFor()
       }
-      await composePage.screenshot({ path: resolve(directory, `compose-help-${width}.png`), animations: 'disabled' })
-      await composePage.getByRole('button', { name: 'Hide help', exact: true }).click()
-      await composePage.getByRole('button', { name: 'Help and chat', exact: true }).waitFor({ state: 'visible' })
-      if (width === 390) await composePage.getByRole('dialog', { name: 'Help and chat', exact: true })
+      await composePage.screenshot({ path: resolve(directory, `compose-chat-${width}.png`), animations: 'disabled' })
+      await closeChat(composePage)
+      await openChat(composePage)
+      await composeFrame.getByRole('textbox', { name: 'Message', exact: true }).waitFor()
+      await closeChat(composePage)
+      if (width === 390) await composePage.getByRole('dialog', { name: 'Chat', exact: true })
         .waitFor({ state: 'hidden' })
       await until(() => composeEditor.innerText().then((value) => value.trim()
-        === 'Keep this draft while Help is open.'), 'Closing Help lost the new-message draft')
+        === 'Keep this draft while Chat is open.'), 'Closing Chat lost the new-message draft')
       await composePage.getByRole('heading', { name: 'New message', exact: true }).waitFor()
     } catch (error) {
       await composePage.screenshot({
-        path: resolve(directory, `compose-help-failure-${width}.png`), animations: 'disabled',
+        path: resolve(directory, `compose-chat-failure-${width}.png`), animations: 'disabled',
       })
       throw error
     } finally { await composePage.close() }
@@ -401,27 +408,24 @@ try {
     assert.equal(await documentPage.getByRole('navigation', { name: 'Primary navigation' }).count(), 0,
       'The standalone document window must not gain the admin sidebar')
     const showDocumentHelp = async () => {
-      const direct = documentPage.getByRole('button', { name: 'Help and chat', exact: true }).filter({ visible: true })
-      if (await direct.count()) await direct.first().click()
-      else {
-        await documentPage.getByRole('button', { name: 'More page actions', exact: true }).filter({ visible: true }).first().click()
-        await documentPage.getByRole('menuitem', { name: 'Help and chat', exact: true }).click()
-      }
+      await openChat(documentPage)
     }
     await showDocumentHelp()
-    await documentPage.getByRole('tab', { name: 'Chat', exact: true }).click()
     await documentPage.waitForFunction(() => [...document.querySelectorAll('[data-nessie-embed-host]')].length === 1)
     const documentFrame = await frameForPage(documentPage)
     await documentFrame.getByRole('textbox', { name: 'Message', exact: true }).waitFor()
-    await documentPage.screenshot({ path: resolve(directory, `document-window-help-${width}.png`), animations: 'disabled' })
-    await documentPage.getByRole('button', { name: 'Hide help', exact: true }).click()
+    await documentPage.screenshot({ path: resolve(directory, `document-window-chat-${width}.png`), animations: 'disabled' })
+    await closeChat(documentPage)
     await documentPage.getByRole('button', { name: 'Edit document', exact: true }).click()
     await documentPage.getByRole('textbox', { name: 'Document title', exact: true }).waitFor()
     await showDocumentHelp()
-    await documentPage.getByRole('tab', { name: 'Chat', exact: true }).waitFor()
+    assert.equal(await documentPage.getByRole('tablist', { name: 'Help and chat', exact: true }).count(), 0,
+      'The document editor has Chat but no Help tabs without page guidance')
     assert.equal(await documentFrame.getByRole('textbox', { name: 'Message', exact: true }).count(), 1,
       'The same authenticated Chat iframe remains available while editing')
-    await documentPage.getByRole('button', { name: 'Hide help', exact: true }).click()
+    await documentFrame.getByRole('textbox', { name: 'Message', exact: true }).waitFor()
+    await documentPage.screenshot({ path: resolve(directory, `document-editor-chat-${width}.png`), animations: 'disabled' })
+    await closeChat(documentPage)
     await documentPage.getByRole('button', { name: 'Done', exact: true }).click()
     const historyButton = documentPage.getByRole('button', { name: 'Version history', exact: true }).filter({ visible: true })
     if (await historyButton.count()) await historyButton.first().click()
@@ -431,20 +435,24 @@ try {
     }
     await documentPage.getByRole('dialog', { name: 'Version history', exact: true }).waitFor()
     const historyDialog = documentPage.getByRole('dialog', { name: 'Version history', exact: true })
-    const historyHelp = historyDialog.getByRole('button', { name: 'Help and chat', exact: true })
-    assert.equal(await historyHelp.count(), 1, 'Version history exposes its own reachable Help doorway')
+    const historyHelp = historyDialog.getByRole('button', { name: 'Chat', exact: true })
+    assert.equal(await historyHelp.count(), 1, 'Version history exposes its own reachable Chat doorway')
     await historyHelp.click()
-    await documentPage.getByRole('tab', { name: 'Chat', exact: true }).waitFor()
+    assert.equal(await documentPage.getByRole('tablist', { name: 'Help and chat', exact: true }).count(), 0,
+      'Version history has no Help tabs without page guidance')
     assert.equal(await documentFrame.getByRole('textbox', { name: 'Message', exact: true }).count(), 1,
       'The same authenticated Chat iframe remains available over history')
-    await documentPage.getByRole('button', { name: 'Hide help', exact: true }).click()
+    await documentFrame.getByRole('textbox', { name: 'Message', exact: true }).waitFor()
+    await settleChatRail(documentPage)
+    await documentPage.screenshot({ path: resolve(directory, `document-history-chat-${width}.png`), animations: 'disabled' })
+    await closeChat(documentPage)
     await historyDialog.waitFor()
     await documentPage.screenshot({ path: resolve(directory, `document-window-${width}.png`), animations: 'disabled' })
     await documentPage.getByRole('button', { name: 'Close', exact: true }).first().click()
     await documentPage.evaluate(() => window.__documentWindowFixture.retireTeamContent())
     await documentPage.getByText('Loading…', { exact: true }).waitFor()
-    assert.equal(await documentPage.getByRole('button', { name: 'Help and chat', exact: true }).count(), 0,
-      'Retiring selected-team content removes its Help/Chat doorway')
+    assert.equal(await documentPage.getByRole('button', { name: 'Chat', exact: true }).count(), 0,
+      'Retiring selected-team content removes its Chat doorway')
     assert.equal(await documentPage.getByRole('heading', { name: 'Window document', exact: true }).count(), 0,
       'A retired selected team cannot leave its document body rendered')
     await documentPage.close()

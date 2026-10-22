@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import { resolve } from 'node:path'
 import { inspectedControl } from './observation-turn.mjs'
+import { openChatDoorway } from './header-doorway.mjs'
 
 const currentControl = (input, name) => {
   const inventory = JSON.parse(input.page.text.split('\n\nPage:\n')[0].slice('Controls:\n'.length))
@@ -13,8 +14,7 @@ const currentControl = (input, name) => {
 export const verifySiteAgentNavigation = async ({ page, origin, queue, requests, frameForPage, directory, width }) => {
   await page.goto(`${origin}/admin/site-agents?fixtureList=1`)
   await page.getByRole('button', { name: 'Open Journey product', exact: true }).waitFor()
-  await page.getByRole('button', { name: 'Help and chat', exact: true }).click()
-  await page.getByRole('tab', { name: 'Chat', exact: true }).click()
+  await openChatDoorway(page, { hasHelp: true })
   const frame = await frameForPage(page)
   await frame.getByRole('textbox', { name: 'Message', exact: true }).waitFor()
   const originalFrameId = await frame.evaluate(() => window.__frameFixtureId)
@@ -81,8 +81,7 @@ export const verifySiteAgentNavigation = async ({ page, origin, queue, requests,
   assert.equal(writes.length, 1, 'The model must submit the editor once, then observe its visible result')
   assert.ok(writes[0].startsWith('PATCH /api/site-agents/'))
   if (!await frame.getByRole('textbox', { name: 'Message', exact: true }).isVisible()) {
-    await page.getByRole('button', { name: 'Help and chat', exact: true }).click()
-    await page.getByRole('tab', { name: 'Chat', exact: true }).click()
+    await openChatDoorway(page, { hasHelp: true })
   }
   await page.screenshot({ path: resolve(directory, `actual-list-editor-navigation-${width}.png`), animations: 'disabled' })
   return frame

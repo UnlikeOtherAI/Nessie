@@ -16,7 +16,6 @@ import {
 import { useCommsStages, useCommsOverviewTeam } from '../../../facades/comms/overview'
 import { retainCommsReadAfterError } from '../../../facades/comms/refresh'
 import { useCommsTeams } from '../../../facades/comms/teams'
-import { useNavigationLayout } from '../../../navigation/mobile-shell'
 import { useNow } from '../../../hooks/useNow'
 import {
   commsInboxCriteria,
@@ -79,10 +78,7 @@ export const CommsQueue = ({ resize, selectedId }: { resize?: ColumnEdgeResize; 
     setSort(next)
   }
   const chooseState = (next: CommsInboxState) => setFilter('state', next === 'open' ? '' : next)
-  // The screen's one h1: the shared header owns it on a phone — which already
-  // reads "Inbox", so the row names only the view there — and the reader does
-  // once a conversation is open beside the queue.
-  const layout = useNavigationLayout()
+  // The shared page header owns the title and assistant doorway at every width.
   // Why the queue is empty is three different facts with three different next
   // moves: no channel exists yet, the narrowing excluded everything, or there
   // is simply nothing waiting (interface.md §4).
@@ -128,7 +124,6 @@ export const CommsQueue = ({ resize, selectedId }: { resize?: ColumnEdgeResize; 
         search={criteria.search ?? ''}
         sort={sort}
         state={state}
-        titleTag={layout === 'single' ? null : !selectedId ? 'h1' : 'div'}
         unreplied={criteria.unreplied === 'true'}
         view={t(`views.${view}`)}
       />

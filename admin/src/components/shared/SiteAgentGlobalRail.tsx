@@ -5,7 +5,7 @@ import { useViewport } from '../../hooks/useViewport'
 import { useSiteAgentDrawer } from '../../providers/site-agent-context'
 import { OverlayPortal } from '../overlays/OverlayPortal'
 import { useOverlay } from '../overlays/useOverlay'
-import { HelpRail, HelpRailSection } from './HelpRail'
+import { HelpRail } from './HelpRail'
 
 const NEVER_CHANGES = () => () => undefined
 const ZERO = () => 0
@@ -27,6 +27,7 @@ export const SiteAgentGlobalRail = ({ children }: { children: ReactNode }) => {
   const store = drawer?.railStore
   useSyncExternalStore(store?.subscribe ?? NEVER_CHANGES, store?.getSnapshot ?? ZERO, ZERO)
   const page = store?.rail(path)
+  const help = store?.help(path)
   const open = Boolean(drawer?.enabled && ((page?.open ?? drawer.fallbackOpen)
     || (drawer.chatOpen && !drawer.actionHidden)))
   const close = () => {
@@ -34,9 +35,11 @@ export const SiteAgentGlobalRail = ({ children }: { children: ReactNode }) => {
     if (page) page.close()
     else drawer?.closeFallback()
     if (!wide) requestAnimationFrame(() => {
-      const label = t('siteAgent.tabs')
-      const doorway = [...document.querySelectorAll<HTMLButtonElement>('button')]
-        .find((button) => button.getAttribute('aria-label') === label && button.getClientRects().length > 0)
+      const buttons = [...document.querySelectorAll<HTMLButtonElement>('button')]
+        .filter((button) => button.getClientRects().length > 0)
+      const doorway = buttons.find((button) => button.getAttribute('aria-label') ===
+        t(help ? 'siteAgent.tabs' : 'siteAgent.chat'))
+        ?? buttons.find((button) => button.getAttribute('aria-label') === t('header.moreActions'))
       doorway?.focus({ preventScroll: true })
     })
   }
@@ -61,7 +64,6 @@ export const SiteAgentGlobalRail = ({ children }: { children: ReactNode }) => {
   }, [open, wide])
   const enabled = drawer?.enabled && drawer.globalRail
   const visible = wide ? open : open || overlay.mounted
-  const help = store?.help(path)
   return <div className="flex min-h-0 min-w-0 flex-1">
     <div className="flex min-h-0 min-w-0 flex-1">{children}</div>
     <div className="shrink-0" ref={anchor} style={{ width: wide && open ? '22rem' : 0 }} />
@@ -71,13 +73,13 @@ export const SiteAgentGlobalRail = ({ children }: { children: ReactNode }) => {
           display: visible ? 'block' : 'none', pointerEvents: wide || !open ? 'none' : 'auto',
           background: wide ? 'transparent' : 'var(--scrim)' }}>
         <div aria-modal={!wide && open ? true : undefined} ref={overlay.panelRef}
-          role={!wide ? 'dialog' : undefined} aria-label={t('siteAgent.tabs')} tabIndex={-1}
+          role={!wide ? 'dialog' : undefined} aria-label={t(help ? 'siteAgent.tabs' : 'siteAgent.chat')} tabIndex={-1}
           className="flex min-h-0 flex-col overflow-y-auto border-l border-[color:var(--sep)] bg-[color:var(--panel)] p-5"
           style={{ position: 'fixed', pointerEvents: open ? 'auto' : 'none',
             ...(wide ? { left: bounds.left, top: bounds.top, width: bounds.width, height: bounds.height }
               : { right: 0, top: 0, bottom: 0, width: 'min(22rem,85vw)' }) }}>
-          <HelpRail global id="site-agent-global-help" onClose={close}>
-            {help ?? <HelpRailSection title={t('helpRail.title')}>{t('siteAgent.noHelp')}</HelpRailSection>}
+          <HelpRail global hasHelp={Boolean(help)} id="site-agent-global-help" onClose={close}>
+            {help}
           </HelpRail>
         </div>
       </div>
