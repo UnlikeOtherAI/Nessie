@@ -9,6 +9,7 @@ import { createCommsPage } from '../comms/page.mjs'
 import { adminUrl, startAdmin, warmAdmin } from '../connected-mail/servers.mjs'
 
 const shots = process.env.CRM_PROFILE_SHOTS_DIR || join(homedir(), '.nessie', 'testing', 'rich-clients-20260930')
+const expectInlineValidation = process.env.FORM_VALIDATION_EXPECT_INLINE !== '0'
 // `CRM_PROFILE_WIDTHS=1280,390` walks only those widths.
 const widths = (process.env.CRM_PROFILE_WIDTHS || '1280,820,390').split(',').map(Number)
 const shot = async (page, name) => {
@@ -269,6 +270,13 @@ const walk = async (browser, provider, width) => {
     await page.goto(`${adminUrl}/comms/profile-model/${provider}/${fixture.ids.team}`)
     await page.getByRole('button', { name: 'New record type', exact: true }).click()
     dialog = page.getByRole('dialog')
+    await dialog.getByRole('button', { name: 'New record type', exact: true }).click()
+    const singular = dialog.getByLabel(/^Singular name\s*\*?$/)
+    if (expectInlineValidation) {
+      assert.equal(await singular.getAttribute('aria-invalid'), 'true', 'An empty record type name had no inline error')
+      await dialog.getByRole('alert').getByText('Required', { exact: true }).waitFor()
+    }
+    await shot(page, `${provider}-${width}-object-definition-validation.png`)
     await dialog.getByLabel(/^Singular name\s*\*?$/).fill('Vehicle')
     await dialog.getByLabel(/^Plural name\s*\*?$/).fill('Vehicles')
     await dialog.getByLabel(/^Record type key\s*\*?$/).fill('vehicle')

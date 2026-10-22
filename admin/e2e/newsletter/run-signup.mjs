@@ -60,6 +60,7 @@ const SCREENS = [
 const only = process.env.NEWSLETTER_ONLY?.split(',').map((name) => name.trim()).filter(Boolean) ?? []
 const screens = only.length > 0 ? SCREENS.filter((screen) => only.includes(screen.name)) : SCREENS
 const flow = process.env.NEWSLETTER_FLOW !== '0'
+const expectInlineValidation = process.env.FORM_VALIDATION_EXPECT_INLINE !== '0'
 const widths = (process.env.NEWSLETTER_WIDTHS ?? '1280,390').split(',').map(Number)
 await assertFreshServersAvailable()
 const admin = await startAdmin({ reuseExisting: false })
@@ -109,6 +110,16 @@ try {
         await see(tab, screen.headline, 120_000)
       }
       await shoot(tab, `${screen.name}-${width}.png`, { fullPage: !screen.open })
+      if (screen.name === 'dialog-record-consent') {
+        const dialog = tab.getByRole('dialog', { name: 'Record consent', exact: true })
+        await dialog.getByRole('button', { name: 'Record consent', exact: true }).click()
+        if (expectInlineValidation) {
+          assert.equal(await dialog.getByRole('textbox').getAttribute('aria-invalid'), 'true',
+            `${width}px: empty consent reason did not expose an inline field error`)
+          await dialog.getByRole('alert').getByText('Required', { exact: true }).waitFor()
+        }
+        await shoot(tab, `dialog-record-consent-empty-reason-${width}.png`)
+      }
     }
 
     if (flow) {
