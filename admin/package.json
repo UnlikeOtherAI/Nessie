@@ -78,6 +78,7 @@
     "test:e2e:conversation-ui": "node e2e/finance-cards/conversation-run.mjs",
     "test:e2e:finance-cards": "node e2e/finance-cards/run.mjs",
     "test:e2e:billing-budget-admission": "node e2e/billing-budget-admission/run.mjs",
+    "test:e2e:billing-privacy": "node e2e/billing-privacy/run.mjs",
     "test:e2e:executor-lease": "node e2e/executor-lease/run.mjs",
     "test:e2e:executor-coding-sessions": "node e2e/executor-coding-sessions/run.mjs",
     "test:e2e:connected-mail": "node e2e/connected-mail/run.mjs",

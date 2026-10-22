@@ -20,6 +20,8 @@ import { Card } from '../../shared/Card'
 import { SectionLabel } from '../../primitives/SectionLabel'
 import { Pill } from '../../primitives/Pill'
 import { QueryState } from '../../shared/QueryState'
+import { FormField } from '../../shared/FormField'
+import { Input } from '../../shared/FormControls'
 import { UoaBillingCancellationDialog } from './UoaBillingCancellationDialog'
 import { UoaBillingStatementDetails } from './UoaBillingStatementDetails'
 
@@ -84,11 +86,19 @@ export const UoaBillingPlanSummary = () => {
         </div>
         {upgrade && (
           <div className="flex min-w-0 flex-wrap items-center gap-3">
-            {fixedSeats(data.plan) && <label className="text-sm font-medium">{t('statement.fixedSeatsLabel')}
-              <input className="admin-input mt-1 block max-w-32"
-                type="number" min={1} max={1000000} step={1} required
-                value={seatQuantity} onChange={(event) => setSeatQuantity(event.target.value)} />
-            </label>}
+            {fixedSeats(data.plan) && <FormField
+              className="text-sm font-medium"
+              error={seatError ? t('statement.fixedSeatsError') : undefined}
+              label={t('statement.fixedSeatsLabel')}
+              required
+            >
+              <Input className="mt-1 block max-w-32"
+                type="number" min={1} max={1000000} step={1}
+                value={seatQuantity} onChange={(event) => {
+                  setSeatQuantity(event.target.value)
+                  setSeatError(false)
+                }} />
+            </FormField>}
             <button
               className="admin-button admin-button-primary"
               disabled={!upgrade.enabled || hostedAction.isPending}
@@ -101,7 +111,6 @@ export const UoaBillingPlanSummary = () => {
           </div>
         )}
       </Card>
-      {seatError && <p className="mt-3 text-xs text-[color:var(--danger-text)]" role="alert">{t('statement.fixedSeatsError')}</p>}
       {hostedAction.error instanceof Error && (
         <div className="mt-3 text-xs text-[color:var(--danger-text)]">
           {billingActionErrorMessage(hostedAction.error)}
@@ -259,11 +268,19 @@ export const UoaBillingStatementPanel = () => {
                         </div>
                       </div>
                       {action.id === 'upgrade' && data && fixedSeats(data.plan) && action.enabled && (
-                        <label className="text-sm font-medium">{t('statement.fixedSeatsLabel')}
-                          <input className="admin-input mt-1 block max-w-32"
-                            type="number" min={1} max={1000000} step={1} required
-                            value={seatQuantity} onChange={(event) => setSeatQuantity(event.target.value)} />
-                        </label>
+                        <FormField
+                          className="text-sm font-medium"
+                          error={seatError ? t('statement.fixedSeatsError') : undefined}
+                          label={t('statement.fixedSeatsLabel')}
+                          required
+                        >
+                          <Input className="mt-1 block max-w-32"
+                            type="number" min={1} max={1000000} step={1}
+                            value={seatQuantity} onChange={(event) => {
+                              setSeatQuantity(event.target.value)
+                              setSeatError(false)
+                            }} />
+                        </FormField>
                       )}
                       <button
                         className={actionButtonClass(action)}
@@ -284,7 +301,6 @@ export const UoaBillingStatementPanel = () => {
           )}
         </QueryState>
 
-        {seatError && <p className="mt-3 text-xs text-[color:var(--danger-text)]" role="alert">{t('statement.fixedSeatsError')}</p>}
         {actionError && (
           <div className="mt-4 text-sm text-[color:var(--danger-text)]">
             {actionError}
