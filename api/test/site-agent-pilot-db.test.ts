@@ -313,6 +313,11 @@ dbTest('Fastify routes keep same-origin reads usable and reject untrusted writes
     assert.equal((await app.inject({ method: 'POST', url: '/api/site-agent/chat',
       headers: { origin: ORIGIN }, payload: f.input() })).statusCode, 502,
     'an actionless answer must say whether it awaits input')
+    f.answer({ reply: 'Which address should I use?', turnState: 'needs_input' })
+    const waiting = await app.inject({ method: 'POST', url: '/api/site-agent/chat',
+      headers: { origin: ORIGIN }, payload: f.input() })
+    assert.equal(waiting.statusCode, 200, waiting.body)
+    assert.equal(waiting.json().data.turnState, 'needs_input')
     f.answer({ reply: 'Unsafe', action: { name: 'help_show', arguments: {} } })
     assert.equal((await app.inject({ method: 'POST', url: '/api/site-agent/chat',
       headers: { origin: ORIGIN }, payload: f.input() })).statusCode, 502)
