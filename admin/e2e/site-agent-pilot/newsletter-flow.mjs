@@ -47,8 +47,20 @@ export const verifyNewsletterFlow = async ({ browser, directory, width, origin }
     assert.ok(block, `No visible ${type}`)
     const result = await action('newsletter_select', { observation: inventory.observation, block: block.ref })
     assert.equal(result.value.status, 'selected', JSON.stringify(result))
-    // Puck commits selection and its preview geometry before the next write observation.
-    await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))))
+    // Selection scrolls the Puck preview. Observe only after its write-lease geometry settles.
+    await page.evaluate(async () => {
+      const frame = document.querySelector('iframe')
+      const started = performance.now()
+      let previous, stableSince = started
+      while (performance.now() - started < 5000) {
+        await new Promise((resolve) => requestAnimationFrame(resolve))
+        const geometry = JSON.stringify([frame.getBoundingClientRect(),
+          ...[...frame.contentDocument.querySelectorAll('.nl-agent-block')].map((element) => element.getBoundingClientRect())])
+        if (geometry !== previous) { previous = geometry; stableSince = performance.now() }
+        if (performance.now() - stableSince >= 100) return
+      }
+      throw new Error('Newsletter selection geometry did not settle')
+    })
     return observe()
   }
   const screenshot = (name) => page.screenshot({ path: resolve(directory, `newsletter-${name}-${width}.png`),
