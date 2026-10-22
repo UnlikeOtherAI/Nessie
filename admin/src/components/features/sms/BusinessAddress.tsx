@@ -37,8 +37,10 @@ export const BusinessAddress = ({ application, business, value, onChange, restri
   defaultCountry?: string
 }) => {
   const { t, i18n } = useTranslation('sms')
+  const { t: commonT } = useTranslation('common')
   const action = useSmsAction()
   const [creating, setCreating] = useState(false)
+  const [attempted, setAttempted] = useState(false)
   const [initial] = useState(() => ({ fields: { customerName: business.name, street: business.address,
     city: business.city,
     region: '', postalCode: business.postalCode, country: business.country
@@ -89,24 +91,33 @@ export const BusinessAddress = ({ application, business, value, onChange, restri
       .map((row) => <SmsOperation key={row.id} operation={{ id: row.operationId!, kind: 'address', state: row.state }} />)}
     {!creating ? <div><button type="button" className="admin-button admin-button-secondary"
       onClick={() => {
+        setAttempted(false)
         if (defaultCountry && allowed(defaultCountry) && fields.country === initial.fields.country) {
           setFields({ ...fields, country: defaultCountry })
         }
         setCreating(true)
       }}>{t('addBusinessAddress')}</button></div> : <fieldset className="grid gap-3">
       <legend className="mb-3 font-medium">{t('addBusinessAddress')}</legend>
-      {(Object.keys(fields) as (keyof typeof fields)[]).map((key) => <FormField key={key} required label={t('addressFields.' + key)}>
+      {(Object.keys(fields) as (keyof typeof fields)[]).map((key) => <FormField key={key}
+        error={attempted && !fields[key].trim() ? commonT('required') : undefined}
+        required label={t('addressFields.' + key)}>
         {key === 'country' ? <Select required value={fields.country}
-          onChange={(event) => setFields({ ...fields, country: event.target.value })}>
+          onChange={(event) => {
+            setFields({ ...fields, country: event.target.value })
+          }}>
           {countryOptions(i18n.resolvedLanguage).map((country) => <option key={country.code} value={country.code}>
             {country.name}</option>)}
         </Select> : <Input required value={fields[key]} maxLength={fieldLimits[key]}
-          onChange={(event) => setFields({ ...fields, [key]: event.target.value })} />}
+          onChange={(event) => {
+            setFields({ ...fields, [key]: event.target.value })
+          }} />}
       </FormField>)}
       <div className="flex flex-wrap gap-3"><button type="button" className="admin-button admin-button-secondary"
-        disabled={action.isPending} onClick={() => setCreating(false)}>{t('cancelAddress')}</button>
-        <button type="button" className="admin-button admin-button-primary" disabled={!valid || action.isPending}
+        disabled={action.isPending} onClick={() => { setAttempted(false); setCreating(false) }}>{t('cancelAddress')}</button>
+        <button type="button" className="admin-button admin-button-primary" disabled={action.isPending}
           onClick={() => {
+            setAttempted(true)
+            if (!valid) return
             const submittedFields = recovery.draft.held && recovery.draft.submittedFields
               ? recovery.draft.submittedFields : fields
             const sentSignature = JSON.stringify(submittedFields)

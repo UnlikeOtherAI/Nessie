@@ -92,8 +92,12 @@ const chooseTab = async (label, name) => {
 const availabilityOnly = process.argv.includes('--availability-only')
 const numberSetupOnly = process.argv.includes('--number-setup-only')
 const voiceDestinationOnly = process.argv.includes('--voice-destination-only')
+const legalOnly = process.argv.includes('--legal-only')
 try {
-  if (voiceDestinationOnly) {
+  if (legalOnly) {
+    await verifyLegalDocuments({ page, origin, artifacts, control })
+    pass('Business address validation is inline at phone and desktop widths')
+  } else if (voiceDestinationOnly) {
     await verifyVoiceDestination({ page, origin, artifacts, control })
     pass('Voice and SMS agent choices persist independently on selected-team number detail')
   } else {
