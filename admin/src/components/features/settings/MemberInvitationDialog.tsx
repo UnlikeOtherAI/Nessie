@@ -10,6 +10,7 @@ import { memberDisplayName } from '../../../lib/member-display-name'
 import { Dialog } from '../../shared/Dialog'
 import { FormActions, FormError } from '../../shared/FormActions'
 import { FormField } from '../../shared/FormField'
+import { renderFieldError } from '../../shared/FormFieldError'
 import { Input } from '../../shared/FormControls'
 import { PaginationFooter } from '../../shared/PaginationFooter'
 import { QueryState } from '../../shared/QueryState'
@@ -286,7 +287,8 @@ export const MemberInvitationDialog = ({ onClose, open, scope, team }: MemberInv
         ) : (
           <form className="space-y-4" noValidate onSubmit={(event) => void submitInvite(event)}>
             {scope === 'organization' ? (
-              <fieldset className="space-y-2">
+              <fieldset aria-describedby={targetError ? 'invite-teams-error' : undefined}
+                aria-invalid={Boolean(targetError) || undefined} className="space-y-2">
                 <div className="flex items-center justify-between gap-2">
                   <legend className="text-sm font-medium text-[color:var(--tx)]">
                     {t('members.invite.teams')}
@@ -331,9 +333,10 @@ export const MemberInvitationDialog = ({ onClose, open, scope, team }: MemberInv
                   pageCount={targets.pageCount}
                   pageSize={targets.pageSize}
                 />
+                {renderFieldError('invite-teams', targetError ?? undefined)}
               </fieldset>
             ) : null}
-            <FormField error={emailError} label={t('members.invite.email')} required>
+            <FormField error={emailError ?? inviteForm.fieldErrors.email} id="invite-email" label={t('members.invite.email')} required>
               <Input
                 autoComplete="email"
                 id="invite-email"
@@ -347,7 +350,7 @@ export const MemberInvitationDialog = ({ onClose, open, scope, team }: MemberInv
               <label className="block text-sm font-medium text-[color:var(--tx)]" htmlFor="invite-name">{t('members.invite.nameOptional')}</label>
               <Input id="invite-name" maxLength={120} onChange={(event) => setName(event.target.value)} value={name} />
             </div>
-            <FormError>{targetError ?? inviteForm.formError}</FormError>
+            <FormError>{inviteForm.formError}</FormError>
             <FormActions>
               <button className="admin-button admin-button-secondary" disabled={busy} onClick={onClose} type="button">{t('common.cancel')}</button>
               <button className="admin-button admin-button-primary"
