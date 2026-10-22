@@ -9,6 +9,7 @@ import { calls, leftTo, openAt, shoot } from './helpers.mjs'
  * listing's choices instead of the installer's looks identical.
  */
 export const installSteps = async (context, viewport) => {
+  const before = process.argv.includes('--before')
   const page = await openAt(context, '/admin/agent-store')
   await page.getByTestId('agent-listing-card-refund-desk').getByTestId('agent-listing-card-action').click()
   const dialog = page.getByRole('dialog', { name: 'Add Refund Desk to Customer Support' })
@@ -89,6 +90,29 @@ export const installSteps = async (context, viewport) => {
     path: '/api/agent-store/listings/refund-desk/install',
   }])
   await page.close()
+
+  // A listing without a model recommendation still requires the installer to choose one.
+  const missingModel = await openAt(context, '/admin/agent-store', { modelMissing: '1' })
+  await missingModel.getByTestId('agent-listing-card-refund-desk').getByTestId('agent-listing-card-action').click()
+  const modelDialog = missingModel.getByRole('dialog', { name: 'Add Refund Desk to Customer Support' })
+  const modelForm = modelDialog.getByTestId('install-listing-form')
+  const modelField = modelForm.getByTestId('install-model').getByRole('combobox')
+  assert.equal(await modelField.inputValue(), '')
+  await modelForm.getByTestId('install-submit').click()
+  await modelForm.getByText('Choose a model.', { exact: true }).waitFor()
+  if (before) {
+    assert.equal(await modelField.getAttribute('aria-invalid'), null)
+    assert.equal(await modelField.getAttribute('aria-describedby'), null)
+  } else {
+    assert.equal(await modelField.getAttribute('aria-invalid'), 'true')
+    const errorId = await modelField.getAttribute('aria-describedby')
+    assert.ok(errorId)
+    assert.equal(await modelForm.locator(`#${errorId}`).getAttribute('role'), 'alert')
+  }
+  assert.equal((await calls(missingModel)).filter((call) => call.path.endsWith('/install')).length, 0,
+    'an unselected model does not send an install request')
+  await shoot(missingModel, viewport, `install-model-required-${before ? 'before' : 'after'}`)
+  await missingModel.close()
 
   // A refusal is said in words above the buttons, and the dialog stays.
   const refused = await openAt(context, '/admin/agent-store/refund-desk', { failInstall: '1' })

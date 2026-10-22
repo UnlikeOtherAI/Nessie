@@ -103,3 +103,17 @@ invalid address does not navigate. It captures both forms at 1280×900 and
 `NESSIE_BROWSER_CLOUD_VALIDATION_SCREENSHOTS` to choose the output directory.
 Paired evidence is in [Before](form-validation/product/browser-cloud/before/)
 and [After](form-validation/product/browser-cloud/after/).
+
+The Agent Store residual run covers remove reason, review note, rejection reason,
+and install model errors at desktop and phone widths. Blank submits must leave
+the write log unchanged and the final fields must expose their error through
+`aria-invalid`, `aria-describedby`, and `role="alert"`. Run
+`AGENT_STORE_STEPS=listing,review,install AGENT_STORE_SHOTS_DIR=docs/testing/form-validation/product-residual/before node admin/e2e/agent-store/run.mjs --before`
+from base `30f9d27e89`, then repeat from the final checkout with the output
+directory changed to `.../after` and without `--before`.
+
+The focused `test:e2e:product-validation-residual` fixture captures a rejected
+channel creation, an unavailable team address from the synthetic UOA response,
+and checks that a hidden personal-plan model error has no dangling ARIA
+reference. Run it on both checkouts with `--before` on the base; screenshots are
+written under `docs/testing/form-validation/product-residual/{before,after}`.

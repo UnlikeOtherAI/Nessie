@@ -10,6 +10,7 @@ const LISTING = '/admin/agent-store/refund-desk'
  * and for a team listing, Versions, and Manage in each state.
  */
 export const listingSteps = async (context, viewport) => {
+  const before = process.argv.includes('--before')
   const page = await openAt(context, LISTING)
   const hero = page.getByTestId('agent-listing-hero')
   await hero.getByRole('heading', { name: 'Refund Desk' }).waitFor()
@@ -162,9 +163,22 @@ export const listingSteps = async (context, viewport) => {
   const reviewer = await openAt(context, `${LISTING}?tab=manage`, { manage: 'reviewer' })
   await reviewer.getByTestId('listing-manage-remove').click()
   const form = reviewer.getByTestId('listing-remove-form')
-  assert.equal(await form.getByTestId('listing-remove-submit').isDisabled(), true)
-  await form.getByRole('textbox').fill('It sends order details to a fixed address.')
-  await form.getByTestId('listing-remove-submit').click()
+  const submit = form.getByTestId('listing-remove-submit')
+  const reasonField = form.getByRole('textbox')
+  if (before) {
+    assert.equal(await submit.isDisabled(), true)
+  } else {
+    assert.equal(await submit.isDisabled(), false)
+    await submit.click()
+    assert.equal(await reasonField.getAttribute('aria-invalid'), 'true')
+    const errorId = await reasonField.getAttribute('aria-describedby')
+    assert.ok(errorId)
+    assert.equal(await form.locator(`#${errorId}`).getAttribute('role'), 'alert')
+    assert.deepEqual(await calls(reviewer), [], 'a blank removal reason does not send a request')
+  }
+  await shoot(reviewer, viewport, `listing-remove-reason-error${before ? '-before' : '-after'}`)
+  await reasonField.fill('It sends order details to a fixed address.')
+  await submit.click()
   await form.waitFor({ state: 'detached' })
   assert.deepEqual(await calls(reviewer), [{
     body: { reason: 'It sends order details to a fixed address.' },
