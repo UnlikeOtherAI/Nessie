@@ -152,7 +152,7 @@ try {
         await capture(page, surface, 'label-required', width)
       } else if (surface === 'status-schedule') {
         await page.getByRole('button', { name: 'Add schedule', exact: true }).click()
-        const days = page.locator('#status-schedule-days')
+        const days = baseline ? page.locator('[aria-label="Day"]') : page.locator('#status-schedule-days')
         for (const button of await days.getByRole('button').all()) {
           if (await button.getAttribute('aria-pressed') === 'true') await button.click()
         }
