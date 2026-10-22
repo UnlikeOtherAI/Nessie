@@ -206,8 +206,13 @@ and browser verification follow [specialist team diagrams](../testing/specialist
   shells outside `Dialog`). The inventory, the proposed kit, the scale and the
   phased migration are in
   [docs/plans/2026-09-01-content-design-system/overview.md](../plans/2026-09-01-content-design-system/overview.md);
-  navigation, page headers, buttons and chat are deliberately outside it. One
-  rule from it applies now, ahead of the kit: **no nesting** — a card
+  navigation, page headers, buttons and chat are deliberately outside it.
+  Field validation uses `FormField` and `FormFieldError`: on a rejected submit,
+  show a small red line directly below the affected control, with `aria-invalid`
+  and `aria-describedby` pointing to an announced message. The shared error
+  renderer owns its appearance; forms handle required, format and server errors
+  explicitly instead of relying on browser validation bubbles. One rule from
+  it applies now, ahead of the kit: **no nesting** — a card
   never contains a card, a table never contains a table, a bordered box never
   sits inside a bordered box. Depth is dividers and spacing, not a second
   frame. A second rule is decided ahead of the kit too: **big elements are
