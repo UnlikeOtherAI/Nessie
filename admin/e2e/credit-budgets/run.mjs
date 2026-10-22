@@ -124,7 +124,7 @@ try {
         // A new budget does not exist until Add budget.
         await page.getByLabel('Scope', { exact: true }).selectOption('project')
         await page.getByLabel('Project', { exact: true }).selectOption(ids.delivery)
-        await page.getByLabel('Credit limit', { exact: true }).fill('700.5')
+        await newLimit.fill('700.5')
         await page.getByRole('button', { name: 'Add budget' }).click()
         await expectWrites(writes, 2)
         assert.equal(writes[1].scope_type, 'project')
