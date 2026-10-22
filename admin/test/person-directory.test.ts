@@ -70,3 +70,44 @@ test('a second person change during an exact read fetches the current row again'
     assert.equal(cache.getQueryState(userKeys.all)?.isInvalidated, false)
   } finally { mock.restoreAll(); cache.clear(); retireTeamContent() }
 })
+
+test('person changes wait for pending member and owner projections before replacing their names', async () => {
+  const { projectKeys } = await import('../src/facades/projects/keys')
+  const cache = new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: Infinity } } })
+  const api = createApiClient({ baseUrl: 'http://localhost', token: 'test' })
+  const teamId = '00000000-0000-4000-8000-000000000011'
+  activateTeamContent({ apiOrigin: 'http://localhost', userId: person.id,
+    organizationId: '00000000-0000-4000-8000-000000000010', teamId })
+  cache.setQueryData(userKeys.all, [person])
+  const held = Promise.withResolvers<void>()
+  const memberKey = projectKeys.members('project')
+  const rosterKey = teamKeys.fullRoster(teamId, 'ACTIVE')
+  const member = { userId: person.id, displayName: person.displayName, email: null, role: 'member' }
+  const roster = { uoaSub: person.uoaSub, userId: person.id, displayName: person.displayName, status: 'ACTIVE' }
+  const owner = { id: 'agent', owner: { userId: person.id, displayName: person.displayName, ownerState: 'active' } }
+  const snapshots = [
+    cache.fetchQuery({ queryKey: memberKey, queryFn: async () => { await held.promise; return [member] } }),
+    cache.fetchQuery({ queryKey: rosterKey, queryFn: async () => { await held.promise; return [roster] } }),
+    cache.fetchQuery({ queryKey: agentKeys.all, queryFn: async () => { await held.promise; return [owner] } }),
+  ]
+  let reads = 0
+  mock.method(globalThis, 'fetch', async () => {
+    reads += 1
+    return new Response(JSON.stringify({ data: { ...person, displayName: 'Jana Nová' } }))
+  })
+  const update = refreshPersonDirectory(cache, api, { kind: 'person', id: person.uoaSub! }, teamId)
+  try {
+    await new Promise<void>(resolve => setImmediate(resolve))
+    assert.equal(reads, 0, 'the exact person read must follow the initial projection snapshots')
+    held.resolve()
+    await Promise.all([...snapshots, update])
+    assert.equal(reads, 1)
+    assert.equal(cache.getQueryData<typeof member[]>(memberKey)?.[0].displayName, 'Jana Nová')
+    assert.equal(cache.getQueryData<typeof roster[]>(rosterKey)?.[0].displayName, 'Jana Nová')
+    assert.equal(cache.getQueryData<typeof owner[]>(agentKeys.all)?.[0].owner.displayName, 'Jana Nová')
+  } finally {
+    held.resolve()
+    await Promise.allSettled([...snapshots, update])
+    mock.restoreAll(); cache.clear(); retireTeamContent()
+  }
+})

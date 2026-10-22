@@ -87,6 +87,12 @@ runDatabaseTest('completion commit survives a follow-up fault and replays withou
       email: `completion-mentioned-${randomUUID()}@example.test`,
     },
   })
+  await prisma.organizationMember.create({
+    data: { organizationId: organization.id, userId: mentionedUser.id, role: 'member' },
+  })
+  await prisma.teamMember.createMany({
+    data: [actorUser.id, mentionedUser.id].map(userId => ({ teamId: team.id, userId, role: 'member' })),
+  })
   await prisma.channelMember.create({
     data: { channelId: channel.id, userId: mentionedUser.id },
   })

@@ -905,6 +905,10 @@ renamed project members in the access readout. Set
 `KNOWLEDGE_IDENTITY_BASELINE=1` for base-revision stale states. This is rendered
 client proof, not an upstream provider or real producer proof.
 
+The worker gate also covers durable completion-followup mention recovery with explicit local organisation/team membership.
+
+The API live-directory gate also runs the spreadsheet route, sharing, I/O and summary-advisory regressions. Their local-install fixture supplies the same application-owned live person-display resolver and explicit selected-team memberships; private space and page-share grants remain independently tested.
+
 ### Clients metadata directory
 
 `test:live-directory` includes `admin/test/clients-directory.test.ts` and

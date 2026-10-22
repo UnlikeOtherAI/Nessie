@@ -269,3 +269,6 @@ access boundary while resolving each member’s current display label. Null prof
 names render the shared unknown-person label, including the viewer’s own entry;
 a person directory event repairs a loaded member label without changing that
 member’s product grant or reloading the project membership list.
+Pending initial project-member, selected-team roster and agent-owner snapshots
+settle before the exact person read. Older background snapshots are cancelled,
+so they cannot restore a name after the event; this starts no catalogue read.
