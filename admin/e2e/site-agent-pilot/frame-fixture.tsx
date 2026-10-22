@@ -18,13 +18,13 @@ import { ThemeProvider } from '../../src/providers/ThemeProvider'
 // Upstream authentication is controlled here; this fixture exercises the real
 // protected frame/controller, not a live UOA sign-in or identity provider.
 const fixtureAuth = await fetch('/__site-agent-fixture/auth').then((response) => response.json()) as {
-  teamId: string; signedIn: boolean
+  teamId: string; signedIn: boolean; userId?: string; organizationId?: string
 }
 const me = { auth: { providerId: 'uoa', providerType: 'uoa' },
-  context: { organizationId: '78000000-0000-4000-8000-000000000001',
+  context: { organizationId: fixtureAuth.organizationId ?? '78000000-0000-4000-8000-000000000001',
     projectId: '78000000-0000-4000-8000-000000000002', teamId: fixtureAuth.teamId },
-  user: { id: '78000000-0000-4000-8000-000000000004', roleIds: ['owner'] }, memberships: [],
-  uoaTeams: [{ organizationId: '78000000-0000-4000-8000-000000000001',
+  user: { id: fixtureAuth.userId ?? '78000000-0000-4000-8000-000000000004', roleIds: ['owner'] }, memberships: [],
+  uoaTeams: [{ organizationId: fixtureAuth.organizationId ?? '78000000-0000-4000-8000-000000000001',
     teamId: fixtureAuth.teamId, label: 'Fixture team', active: true }],
 } as unknown as MeResponse
 const FrameFixture = () => {
