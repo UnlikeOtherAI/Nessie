@@ -173,10 +173,6 @@ const getPage = async (path: string) => {
     return page([{ uoaSub: 'subject-ondrej', displayName: 'Ondřej Novák' }],
       { addMember: !readOnly && !noPermissions, searchMemberCandidates: true })
   }
-  if (path.includes('/member-invitation-targets')) return page([
-    { id: 'team-external', name: 'Design' }, { id: 'team-research', name: 'Research' },
-  ],
-    { createInvitation: !readOnly && !noPermissions })
   if (url.pathname.endsWith('/teams')) {
     if (fail === 'access') throw new Error('Directory unavailable')
     return page([{ id: 'team-external', name: 'Design', hasAccess: access }], { changeTeamAccess: !readOnly && !noPermissions })
@@ -206,9 +202,9 @@ const mutate = (method: string) => async (target: string, body?: Record<string, 
   else if (path.endsWith('/revoke')) invitations = []
   else if (path.endsWith('/invitations') || path.endsWith('/member-invitations')) {
     const email = String(body?.email)
-    const teams = { 'team-external': 'Design', 'team-research': 'Research' } as Record<string, string>
-    // The organisation form names its teams; the team form invites into the
-    // fixture's one team.
+    const teams = { [DESIGN_ID]: 'Design', 'team-external': 'Design' } as Record<string, string>
+    // The organisation form names the current team; the team form sends to
+    // the roster's named team.
     const teamIds = Array.isArray(body?.teamIds) ? body.teamIds as string[] : ['team-external']
     for (const teamId of teamIds) {
       // UOA, not this fixture or Nessie, owns the one-actionable-invitation rule
@@ -246,7 +242,7 @@ createRoot(root).render(
       <ToastProvider>
         <main className="h-screen bg-[color:var(--main)] text-[color:var(--tx)]">
           <div className="flex justify-end p-3"><AlertsBell /></div>
-          <MembersRosterPanel scope={scope} {...(scope === 'team' ? { team } : {})} />
+          <MembersRosterPanel scope={scope} team={team} />
         </main>
       </ToastProvider>
     </BrowserRouter></FocusModeProvider></ApiClientProvider></AuthSessionProvider>
