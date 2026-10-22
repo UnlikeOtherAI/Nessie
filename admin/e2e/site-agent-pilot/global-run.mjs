@@ -415,6 +415,8 @@ try {
       'The document editor has Chat but no Help tabs without page guidance')
     assert.equal(await documentFrame.getByRole('textbox', { name: 'Message', exact: true }).count(), 1,
       'The same authenticated Chat iframe remains available while editing')
+    await documentFrame.getByRole('textbox', { name: 'Message', exact: true }).waitFor()
+    await documentPage.screenshot({ path: resolve(directory, `document-editor-chat-${width}.png`), animations: 'disabled' })
     await closeChat(documentPage)
     await documentPage.getByRole('button', { name: 'Done', exact: true }).click()
     const historyButton = documentPage.getByRole('button', { name: 'Version history', exact: true }).filter({ visible: true })
