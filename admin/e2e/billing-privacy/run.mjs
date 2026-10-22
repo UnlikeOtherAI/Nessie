@@ -35,17 +35,19 @@ try {
     const statement = page.getByTestId('uoa-billing-statement')
     const seats = statement.getByLabel('Seats to purchase')
     await statement.getByRole('button', { name: 'Change plan', exact: true }).click()
-    assert.equal(await seats.getAttribute('aria-invalid'), 'true')
-    const errorId = await seats.getAttribute('aria-describedby')
-    assert.ok(errorId)
-    const error = statement.locator(`#${errorId}`)
-    assert.equal(await error.getAttribute('role'), 'alert')
-    assert.match(await error.getAttribute('class') ?? '', /text-xs/)
-    assert.match(await error.getAttribute('class') ?? '', /text-\[color:var\(--danger-text\)\]/)
-    assert.deepEqual(await page.evaluate(() => (window.__billingActionCalls ?? [])), [],
-      'an invalid seat quantity does not start a hosted billing action')
-    assert.equal(await page.evaluate((input) => input.nextElementSibling?.id, await seats.elementHandle()), errorId,
-      'seat quantity error is rendered directly beneath its input')
+    if (!process.argv.includes('--before')) {
+      assert.equal(await seats.getAttribute('aria-invalid'), 'true')
+      const errorId = await seats.getAttribute('aria-describedby')
+      assert.ok(errorId)
+      const error = statement.locator(`#${errorId}`)
+      assert.equal(await error.getAttribute('role'), 'alert')
+      assert.match(await error.getAttribute('class') ?? '', /text-xs/)
+      assert.match(await error.getAttribute('class') ?? '', /text-\[color:var\(--danger-text\)\]/)
+      assert.deepEqual(await page.evaluate(() => (window.__billingActionCalls ?? [])), [],
+        'an invalid seat quantity does not start a hosted billing action')
+      assert.equal(await page.evaluate((input) => input.nextElementSibling?.id, await seats.elementHandle()), errorId,
+        'seat quantity error is rendered directly beneath its input')
+    }
     await page.screenshot({ fullPage: true, path: resolve(proofDir, `${viewport.name}-fixed-seats-invalid.png`) })
     await page.close()
   }
