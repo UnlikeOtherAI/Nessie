@@ -75,3 +75,12 @@ keeps the graph unchanged. Desktop and phone pairs are in
 `node admin/e2e/specialist-teams/run.mjs` for After or append `--before` from
 the `30f9d27e89` checkout for Before. Set
 `NESSIE_SPECIALIST_TEAM_SCREENSHOTS` to choose the output directory.
+
+The personal to-do editor now guards the same title and step requirements at
+submit, shows field-associated errors, and leaves fixture data unchanged on an
+invalid attempt. Focus this state with
+`node admin/e2e/personal-todos/run.mjs --validation-only`; append `--before`
+from `30f9d27e89` for the native required-control baseline. Set
+`PERSONAL_TODOS_EVIDENCE` to choose the output directory. Matching 1280×900
+and 390×844 captures are in [Before](form-validation/product/todos/before/)
+and [After](form-validation/product/todos/after/).
