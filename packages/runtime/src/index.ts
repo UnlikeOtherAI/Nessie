@@ -176,3 +176,6 @@ export * from './persistent-coding-source.js'
 
 export { capturedExecutorSourcesWithdrawn } from './captured-executor-source-custody.js'
 export { reconcilePersistentCodingSourceExpiry } from './uoa-executor-coding-withdrawal.js'
+
+export type { PersonDisplayNameReader } from './person-display-reader.js'
+export * from './realtime-directory-replay.js'

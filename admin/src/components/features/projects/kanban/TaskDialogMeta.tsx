@@ -1,4 +1,4 @@
-import { personDisplayName } from '../../../../lib/person-display-name'
+import { userDisplayLabel } from '../../../../lib/user-display-label'
 import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import { faCircleInfo } from '@fortawesome/free-solid-svg-icons'
@@ -108,7 +108,7 @@ export const TaskDialogMeta = ({
 
   const assigneeOptions = useMemo<AssigneeOption[]>(
     () => [
-      ...assignees.map((user) => ({ id: user.id, name: personDisplayName(user), kind: 'user' as const })),
+      ...assignees.map((user) => ({ id: user.id, name: userDisplayLabel(user.displayName), kind: 'user' as const })),
       ...agents.map((agent) => ({
         agentVisibility: agent.visibility as AgentVisibility,
         id: agent.id,

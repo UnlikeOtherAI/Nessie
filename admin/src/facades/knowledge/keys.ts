@@ -4,6 +4,7 @@
 // test/query-key-invariants.test.ts.
 
 export const knowledgeKeys = {
+  pageAll: ['knowledge-page'] as const,
   pagesAll: ['knowledge-pages'] as const,
   latestAll: ['knowledge-latest'] as const,
   recentPagesAll: ['knowledge-recent-pages'] as const,

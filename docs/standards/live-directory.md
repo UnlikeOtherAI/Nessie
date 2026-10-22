@@ -6,12 +6,14 @@ independent `title`. Renaming an agent never renames its conversations.
 
 ## Agent records
 
-A changed name saved through `PUT /api/agents/:agentId`, agent creation and
-cloning publish the existing `agent.updated` event after the mutation succeeds.
-Its payload contains only `agentId`; `agentRealtimeScopes` selects the agent's
-team (or the existing organisation lane for a system agent) and agent lane.
-The delivery gate and the subsequent read retain their existing entitlement
-checks. A private agent's name is never included in a team notification.
+Agent insertion, name/visibility/owner/team changes, soft deletion and relevant
+product grants publish `directory.updated` with `kind: agent` and the stable id.
+Transactional PostgreSQL triggers cover HTTP writes, worker tools, imports and
+provisioning through the same mutation owner. Notifications contain no name.
+They target the owning team; a teamless system agent hints each existing human
+team, whose exact read still decides entitlement. A rollback emits nothing and
+a no-op metadata save stays quiet. Existing `agent.updated` policy events retain
+their targeted subresource refresh behavior.
 
 Each receiving QueryClient coalesces simultaneous subscribers into one
 `GET /api/agents/:agentId` read. That endpoint uses the list's entitlement
@@ -27,15 +29,16 @@ A second event received while the row is being read schedules one more read;
 multiple listeners receiving the same event do not each read it. Server-filtered
 Agents pages are invalidated separately: these are bounded pages whose keyset
 position and filters the browser cannot recompute from one row. The handler
-never invalidates or refetches the whole agent catalogue for `agent.updated`.
+never invalidates or refetches the whole agent catalogue for either event.
 
 ## Channel and project records
 
-`directory.updated` is an id-only event with `kind: channel | project`, published
-on the mutation's selected-team lane. The HTTP channel create, rename, archive,
-unarchive, delete, join and DM-opening paths publish it; project creation and
-update publish it as well. A client reads only `/api/channels/:id` or
-`/api/projects/:id`, through the existing viewer-specific presenter.
+Channel/project metadata uses the same transactional id-only publisher, with
+`kind: channel | project`. Inserts, renames, archive/deletion, project/team
+moves and channel/project grant changes cover shared writers and direct storage
+mutations. The team is the owning product team's stable reference; transfers
+hint both old and new audiences. Each client reads only `/api/channels/:id` or
+`/api/projects/:id` through its viewer-specific presenter.
 
 The entitled row replaces its matching cached menu row. A new row is inserted
 once; an inaccessible or archived channel is removed from the ordinary channel
@@ -44,7 +47,9 @@ it into a participant's channel menu. Integrated Clients and dashboard rooms
 remain excluded from the Channels list. An open archived channel may retain
 its own state. A project rename also replaces that project's cached channel
 breadcrumb names. Only mounted project-directory pages refetch; the whole
-project and channel catalogues do not.
+project and channel catalogues do not. The exact project record includes its
+owning `teamId`, allowing additions/removals to repair cached `projectIds`
+without reloading the team directory.
 
 ## Documents records
 
@@ -138,25 +143,72 @@ independently. An admitted team administrator can receive a shared mailbox
 choice when mail-reader entitlement provides no account row. An absent account
 never creates a mail-reader grant.
 
-## Independent producers and remaining work
+## People
 
-These are separate paths, not guarantees supplied by the events above:
+UOA owns profile and membership changes. Its signed `person.changed` webhook
+contains the event id, subject and exact organisation/team references. Nessie
+verifies the raw bytes, timestamp and configured domain, maps the exact local
+team, invalidates bounded in-memory UOA display reuse and publishes an id-only
+person hint. Durable exact-team publication makes webhook retries idempotent.
+Other API replicas invalidate the same mapped cache before delivering a hint.
+The producer contract, authentication and rollout order are in
+[UOA directory events](uoa-directory-events.md).
 
-- UOA owns human profiles and organisation/team membership. This checkout has
-  no authenticated inbound UOA profile/membership notification producer, and
-  its legacy `uoa-profile-mirror.ts` still writes durable profile columns.
-  Immediate changes made directly in UOA require an upstream change feed,
-  subject/team admission, an API-backed single-person presenter and removal of
-  that mirror through a data migration. Do not extend the mirror or fetch the
-  entire UOA organisation roster for each notification. Local account creation
-  and SSO provisioning also need a person-directory producer; they are not
-  covered by `agent.updated`.
-- Machine-authored channel/project changes and agent creation/updates made by
-  worker tools need publication from their shared mutation owners. Existing
-  tool-policy and deletion `agent.updated` producers continue to work, but
-  the HTTP publishers above do not imply coverage for every worker tool.
+Each admitted team cache has one directory activity subscriber, including
+standalone document windows. A person hint reads only
+`GET /api/users/by-subject/:subject`, with the current caller's original proof
+and exact selected team. It uses the existing bounded subject-filtered UOA
+roster API, never the full organisation directory for a notification. New people
+acquire only a stable local subject reference. Product grants remain separate.
 
-The focused checks and headless controlled-boundary journey are recorded in
-[focused gates](../testing/focused-gates.md#live-directory-rows). Their synthetic
-names and WebSocket frames prove rendering/cache behavior; they do not prove an
-upstream UOA or CRM notification, native-device delivery, or production state.
+The changed row updates the canonical user list and loaded message/reply author
+projections; current recipient/mention menus derive from that list. A removed
+person leaves selectors, while historical messages retain stable author ids and
+an unavailable name. Avatar revisions refetch only that person's authenticated
+relay. The current person's changed profile also refreshes the live session
+presentation. Filtered administration rosters re-read their mounted bounded
+pages. Late responses from a retired selected team are discarded.
+
+Unbound local installations use the same person hint with `source: local` and
+an exact local-person presenter. Profile and local membership triggers exclude
+UOA principals and bound organisations. This is the existing local authority,
+not a second SSO identity store.
+
+The focused checks and headless journeys are recorded in
+[focused gates](../testing/focused-gates.md#live-directory-rows). Controlled HTTP
+and WebSocket frames prove rendering/cache behavior. Actual upstream webhook
+registration, native-device delivery and production state require separate live
+proof. Pure exact-team UOA events have durable delivery/recovery; transactional
+metadata NOTIFY hints remain live-only and are not a replay ledger.
+
+## Identity authority integration
+
+The directory work inherits the full authority/reference changes from PR #1395.
+Its reviewed cutover remains the sole owner of clearing UOA profile, hierarchy
+and membership copies. There is no second automatic profile-clearing migration.
+The webhook producer must be deployed and configured before its Nessie consumer
+is promoted. Merge/deployment is separate from a verified live change reaching
+another signed-in browser.
+## Spreadsheet human labels
+
+Spreadsheet journal/history rows retain stable author ids. Their current human
+labels come from the owning API request's `organizationPersonNames` reader or
+the worker tool's `toolPersonReader`, both backed by the reviewed live UOA
+resolver and original selected-team authority. The shared knowledge package
+receives that reader as a per-call service dependency; it does not read durable
+SSO profile columns. A context-free operation keeps the human id and a null
+label. Agent names remain Nessie-owned. Request copies reuse the process-owned
+workbook caches without storing a caller's identity in the shared service.
+
+Worker text-mention recipients use the original run's selected-team UOA roster
+and exact display reader. Private rooms additionally require room membership;
+removed UOA people cannot be reintroduced by retained local membership rows.
+A context-free machine purpose cannot acquire a human directory. Explicit
+recipient-id alert paths retain their existing admission. Local-install textual
+mention candidates require the selected team and exclude UOA-subject rows.
+Documents space- and folder-access changes also recheck only already loaded page IDs: a direct
+page share can remain entitled when the viewer cannot read the whole space.
+Folder changes repair loaded Get Info locations as well as Finder captions.
+
+Automatic spreadsheet snapshot comments describe the operation without capturing
+an actor's profile label; version authors resolve from their stable principal IDs.

@@ -6,7 +6,7 @@ import type { ApiClient } from '../../lib/api-client'
 import { isCurrentTeamContent, readTeamContentContext } from '../../lib/team-content-context'
 import { settleDirectoryReads } from '../realtime/settle-reads'
 import { knowledgeKeys } from './keys'
-import { cacheKnowledgePage, cacheKnowledgeSpace } from './directory-cache'
+import { cacheKnowledgePage, cacheKnowledgeSpace, loadedKnowledgePages } from './directory-cache'
 
 type KnowledgeEvent = Extract<DirectoryUpdatedEvent, { kind: 'knowledge-page' | 'knowledge-space' }>
 const pending = new WeakMap<QueryClient, Map<string, { event: object; dirty: boolean; promise: Promise<void> }>>()
@@ -44,6 +44,10 @@ export const refreshKnowledgeDirectory = (cache: QueryClient, api: ApiClient, ev
           const row = await api.get(`/api/knowledge-base/directory/pages/${event.id}`, KnowledgeDirectoryPageSchema)
           if (!isCurrentTeamContent(content)) return
           cacheKnowledgePage(cache, event.id, row)
+          // Restored access needs the exact mounted view, whose body/info was retired.
+          for (const queryKey of [knowledgeKeys.page(event.id), knowledgeKeys.pageInfo(event.id)]) {
+            if (cache.getQueryData(queryKey) === null) await cache.invalidateQueries({ queryKey, exact: true })
+          }
         } else {
           const row = await api.get(`/api/knowledge-base/directory/spaces/${event.id}`, KnowledgeDirectorySpaceSchema)
           if (!isCurrentTeamContent(content)) return
@@ -52,8 +56,18 @@ export const refreshKnowledgeDirectory = (cache: QueryClient, api: ApiClient, ev
       } catch (error) {
         if (!isCurrentTeamContent(content)) return
         if (error instanceof ApiClientError && [403,404].includes(error.status)) {
+          const pages = loadedKnowledgePages(cache, event.kind === 'knowledge-page' ? event.spaceId : event.id,
+            event.kind === 'knowledge-page' ? event.id : undefined)
           if (event.kind === 'knowledge-page') cacheKnowledgePage(cache, event.id, null)
           else cacheKnowledgeSpace(cache, event.id, null)
+          // Descendants may have separate grants. Retire stale metadata, then recheck only loaded rows.
+          for (const id of pages) cacheKnowledgePage(cache, id, null)
+          for (const id of pages) {
+            await refreshKnowledgeDirectory(cache, api, {
+              kind: 'knowledge-page', id, spaceId: event.kind === 'knowledge-page' ? event.spaceId : event.id,
+            })
+            if (!isCurrentTeamContent(content)) return
+          }
         } else throw error
       }
     } while (entry.dirty && isCurrentTeamContent(content))

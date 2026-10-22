@@ -30,6 +30,7 @@ import {
 } from './knowledge-base-access.js'
 import {
   createSpreadsheetRouteContext,
+  spreadsheetReadServiceFor,
   sendSpreadsheetError,
   spreadsheetActorFor,
   spreadsheetAttribution,
@@ -216,7 +217,7 @@ export const registerKnowledgeSpreadsheetRoutes = (
     if (!opened) return reply
     try {
       return createApiResponse(
-        await bootstrapSpreadsheet(service, {
+        await bootstrapSpreadsheet(spreadsheetReadServiceFor(deps, service, actorContext), {
           organizationId: actorContext.tenant.organizationId,
           pageId,
           viewer: {
@@ -240,7 +241,7 @@ export const registerKnowledgeSpreadsheetRoutes = (
     if (!(await openPage(actorContext, pageId, 'read', reply))) return reply
     try {
       return createApiResponse(
-        await listSpreadsheetBatches(service, {
+        await listSpreadsheetBatches(spreadsheetReadServiceFor(deps, service, actorContext), {
           organizationId: actorContext.tenant.organizationId,
           pageId,
           afterSeq: query.afterSeq ?? 0,

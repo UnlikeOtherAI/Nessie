@@ -1,4 +1,4 @@
-import { personDisplayName } from '../../lib/person-display-name'
+import { userDisplayLabel } from '../../lib/user-display-label'
 import { useOpenRoute } from '../../navigation/useOpenRoute'
 import { useState } from 'react'
 
@@ -69,14 +69,14 @@ export const SignedInAccountsChooser = ({ enabled, hiddenSlot }: {
                   or initials. */}
               <UserAvatar
                 avatarUrl={account.user.avatarUrl}
-                displayName={personDisplayName(account.user)}
+                displayName={userDisplayLabel(account.user.displayName)}
                 size={32}
                 token={null}
                 userId={account.user.id}
               />
               <span className="min-w-0 flex-1">
                 <span className="block truncate text-sm font-semibold text-[color:var(--tx)]">
-                  {personDisplayName(account.user)}
+                  {userDisplayLabel(account.user.displayName)}
                 </span>
                 <span className="block truncate text-xs text-[color:var(--tx3)]">
                   {account.user.email}

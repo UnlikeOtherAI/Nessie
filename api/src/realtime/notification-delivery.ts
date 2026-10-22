@@ -4,7 +4,7 @@ import {
   type RealtimeReplayEvent,
   type WsEventMessage,
 } from '@nessie/runtime'
-import { ExecutorStatusChangedSchema, type UoaSessionIdentity, type WsScope } from '@nessie/schemas'
+import { DirectoryUpdatedEventSchema, ExecutorStatusChangedSchema, type UoaSessionIdentity, type WsScope } from '@nessie/schemas'
 import {
   createEntitlementGate,
   type RealtimeDeliveryEntitlements,
@@ -103,6 +103,11 @@ export type SseConnection = ThreadSseConnection | UserSseConnection
 export type { DocumentSseConnection } from './document-lane.js'
 
 export type WsConnection = {
+  directoryInitializing?: boolean
+  directoryReady?: Promise<void>
+  directoryEventId?: bigint
+  directoryRecovering?: boolean
+  directoryPending?: Array<{ eventId: bigint; message: WsEventMessage }>
   // Closing the socket is the route's business — the hub only tracks the
   // connection — but a drain has to reach the socket itself, so the registrant
   // hands over a closer alongside the sender.
@@ -366,6 +371,7 @@ export const createWsNotificationDelivery = (input: {
    * honoured everywhere at once rather than after each cache's own TTL.
    */
   onSessionRevoked?: (sessionId: string) => void
+  invalidatePersonDisplays?: (scopes: WsScope[]) => Promise<void>
 }) => {
   const warnDuplicate = createWatermarkDuplicateWarning(input.logger)
   const logger = input.logger ?? defaultFanOutLogger
@@ -528,6 +534,11 @@ export const createWsNotificationDelivery = (input: {
   }
 
   const deliverNotification = async (notification: RealtimeNotificationPayload) => {
+    const directory = notification.kind === 'ws' && notification.message.event === 'directory.updated'
+      ? DirectoryUpdatedEventSchema.safeParse(notification.message.data) : null
+    if (directory?.success && directory.data.kind === 'person' && notification.kind === 'ws') {
+      await input.invalidatePersonDisplays?.(notification.scopes)
+    }
     if (notification.kind === 'sse') {
       const ephemeral = notification.ephemeral === true
       for (const connection of threadSseConnections) {
@@ -713,6 +724,14 @@ export const createWsNotificationDelivery = (input: {
     }
 
     for (const connection of wsConnections) {
+      const directoryScope = notification.scopes[0]
+      if (connection.directoryInitializing && directory?.success && notification.scopes.length === 1
+        && directoryScope?.kind === 'team' && directoryScope.organizationId === connection.organizationId
+        && directoryScope.teamId === connection.teamId && replayEventId !== null && replayEventId > 0n) {
+        // Hold reference-only changes until subscription authority and the baseline are ready.
+        connection.directoryPending?.push({ eventId: replayEventId, message: notification.message })
+        continue
+      }
       const gates = gatesFor(
         connection,
         { organizationId: connection.organizationId, teamId: connection.teamId,
@@ -745,6 +764,14 @@ export const createWsNotificationDelivery = (input: {
           uoaIdentity: connection.uoaIdentity,
         }))) continue
 
+      if (directory?.success && notification.scopes.length === 1 && notification.scopes[0]?.kind === 'team'
+        && replayEventId !== null && replayEventId > 0n) {
+        if (connection.directoryRecovering) {
+          connection.directoryPending?.push({ eventId: replayEventId, message: notification.message })
+          continue
+        }
+        if (replayEventId > (connection.directoryEventId ?? 0n)) connection.directoryEventId = replayEventId
+      }
       connection.send(notification.message)
     }
   }

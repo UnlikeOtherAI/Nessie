@@ -146,7 +146,7 @@ export function presenceColorFor(actorId: string): string {
 export const SpreadsheetActorSchema = z.object({
   type: z.enum(['user', 'agent']),
   id: z.string().min(1).max(200),
-  displayName: z.string().min(1).max(200),
+  displayName: z.string().min(1).max(200).nullable(),
   color: z.string().regex(/^#[0-9a-fA-F]{6}$/),
   agentId: z.string().uuid().optional(),
   runId: z.string().uuid().optional(),

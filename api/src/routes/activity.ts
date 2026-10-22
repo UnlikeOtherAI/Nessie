@@ -56,7 +56,6 @@ export const registerActivityRoutes = (app: FastifyInstance, deps: RouteDeps): v
 
     socket.on('message', async (rawMessage: Buffer) => {
       resetIdleTimer()
-
       let payload: unknown
       try {
         payload = JSON.parse(rawMessage.toString())

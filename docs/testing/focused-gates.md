@@ -876,7 +876,9 @@ its evidence directory must live outside the worktree. No native build is needed
 
 `test:live-directory` on API and admin includes knowledge metadata rollback,
 PostgreSQL listener and exact entitlement reads, plus cache-row and retired-team
-regressions. Run it through Turbo with a dedicated migrated `DATABASE_URL`.
+regressions. The same gate on `@nessie/knowledge`, `@nessie/runtime` and
+`@nessie/worker` covers injected spreadsheet human labels and selected-team
+mention candidates. Run it through Turbo with a dedicated migrated `DATABASE_URL`.
 `@nessie/admin test:e2e:knowledge-live-directory` is a local headless journey
 with controlled HTTP and WebSocket boundaries. Set `KNOWLEDGE_LIVE_EVIDENCE_DIR`
 outside the checkout. It captures Documents and project Docs rename, addition,
