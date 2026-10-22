@@ -1,3 +1,4 @@
+import { AssistantFixtureProvider } from '../help-header/AssistantFixtureProvider'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { ApiClientProvider, createApiClient } from '@nessie/client-core'
 import { useState } from 'react'
@@ -173,6 +174,6 @@ const client = createApiClient({ baseUrl: '', token: 'platform-skills-preview' }
 document.documentElement.dataset.theme = 'nessie'
 void initializeLocalization().then(() => createRoot(document.getElementById('root')!).render(
   <QueryClientProvider client={queries}><ApiClientProvider client={client}><BrowserRouter><LocalBackProvider>
-    <Fixture />
+    <AssistantFixtureProvider><Fixture /></AssistantFixtureProvider>
   </LocalBackProvider></BrowserRouter></ApiClientProvider></QueryClientProvider>,
 ))
