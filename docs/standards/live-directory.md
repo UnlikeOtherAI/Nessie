@@ -126,6 +126,18 @@ validates the bound authority and advances that authority's metadata revision.
 The existing id-only `crm-stages` consumer then reads fresh definitions for each
 eligible viewer. Nessie does not mirror CRM records or infer changes by polling.
 
+A changed mailbox's exact directory presenter also returns the current
+administrator's optional Add channel choice. The Clients endpoint cache patches
+that one choice beside the connected-mail row. Enrolling/removing an endpoint
+hints its mailbox too, so the choice disappears/reappears without reading all
+endpoints. Directory timestamps are stable within a transaction: PostgreSQL
+coalesces repeated hints for the same entity and audience in a bulk import.
+
+The exact mailbox presenter authorizes the account and Add channel choice
+independently. An admitted team administrator can receive a shared mailbox
+choice when mail-reader entitlement provides no account row. An absent account
+never creates a mail-reader grant.
+
 ## Independent producers and remaining work
 
 These are separate paths, not guarantees supplied by the events above:
@@ -148,12 +160,3 @@ The focused checks and headless controlled-boundary journey are recorded in
 [focused gates](../testing/focused-gates.md#live-directory-rows). Their synthetic
 names and WebSocket frames prove rendering/cache behavior; they do not prove an
 upstream UOA or CRM notification, native-device delivery, or production state.
-
-A changed mailbox's exact directory presenter also returns the current
-administrator's optional Add channel choice. The Clients endpoint cache patches
-that one choice beside the connected-mail row. Enrolling/removing an endpoint
-hints its mailbox too, so the choice disappears/reappears without reading all
-endpoints. Directory timestamps are stable within a transaction: PostgreSQL
-coalesces repeated hints for the same entity and audience in a bulk import.
-
-The exact mailbox directory projection authorizes the mail account and the Add channel choice independently: an admitted team administrator can receive a shared mailbox choice even when mail-reader entitlement provides no account row. An absent account never creates a mail-reader grant.
