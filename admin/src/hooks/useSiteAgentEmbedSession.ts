@@ -4,11 +4,18 @@ import { getBaseUrl } from '../lib/api-client'
 
 /** The public registration establishes the parent origin before any one-use session grant is accepted. */
 export const useSiteAgentEmbedSession = (publicId: string, hostOrigin: string | null,
-  redeem: (token: string, target: { installationId: string; hostOrigin: string }) => Promise<void>) => {
+  sessionState: string, redeem: (token: string, target: { installationId: string; hostOrigin: string }) => Promise<void>) => {
   const latest = useRef(redeem)
   latest.current = redeem
   const [state, setState] = useState<'connecting' | 'ready' | 'failed'>('connecting')
   const [attempt, setAttempt] = useState(0)
+  const inherited = useRef(false)
+  useEffect(() => {
+    if (state === 'ready' && inherited.current && sessionState === 'unauthenticated') {
+      setState('connecting')
+      setAttempt((value) => value + 1)
+    }
+  }, [sessionState, state])
   useEffect(() => {
     const controller = new AbortController()
     setState('connecting')
@@ -23,7 +30,10 @@ export const useSiteAgentEmbedSession = (publicId: string, hostOrigin: string | 
       }
       const token = await requestSiteAgentSession({ installationId: publicId, hostOrigin, signal: controller.signal })
       if (controller.signal.aborted) return
-      if (token) await latest.current(token, { installationId: publicId, hostOrigin })
+      if (token) {
+        await latest.current(token, { installationId: publicId, hostOrigin })
+        inherited.current = true
+      }
       if (!controller.signal.aborted) setState('ready')
     })().catch(() => { if (!controller.signal.aborted) setState('failed') })
     return () => controller.abort()

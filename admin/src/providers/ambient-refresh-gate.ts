@@ -13,6 +13,7 @@ import { isSiteAgentFrame } from '../lib/site-agent-frame-session'
 
 const AMBIENT_REFRESH_BLOCKED_KEY = 'nessie.admin.ambient-refresh-blocked'
 const BLOCKED_VALUE = '1'
+let frameBlocked = true
 
 const readLocalStorage = (): Storage | null => {
   if (isSiteAgentFrame()) return null
@@ -26,7 +27,7 @@ const readLocalStorage = (): Storage | null => {
 }
 
 export const isAmbientRefreshBlocked = (): boolean => {
-  if (isSiteAgentFrame()) return true
+  if (isSiteAgentFrame()) return frameBlocked
   try {
     return readLocalStorage()?.getItem(AMBIENT_REFRESH_BLOCKED_KEY) === BLOCKED_VALUE
   } catch {
@@ -38,6 +39,7 @@ export const isAmbientRefreshBlocked = (): boolean => {
 // at the exact moment a logout or foreign fence begins — before any awaited
 // DELETE/revocation — so a remount mid-finalization already reads the fence.
 export const blockAmbientRefresh = (): void => {
+  if (isSiteAgentFrame()) { frameBlocked = true; return }
   try {
     readLocalStorage()?.setItem(AMBIENT_REFRESH_BLOCKED_KEY, BLOCKED_VALUE)
   } catch {
@@ -52,6 +54,7 @@ export const blockAmbientRefresh = (): void => {
 // refresh deliberately never call it: they are terminal aftermath, not proof
 // of a new explicit session.
 export const unblockAmbientRefresh = (): void => {
+  if (isSiteAgentFrame()) { frameBlocked = false; return }
   try {
     readLocalStorage()?.removeItem(AMBIENT_REFRESH_BLOCKED_KEY)
   } catch {
