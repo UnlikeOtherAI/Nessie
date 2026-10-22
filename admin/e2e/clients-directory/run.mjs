@@ -30,6 +30,8 @@ try {
         syncHealthCode: 'healthy', lastSyncAttemptAt: at, lastSyncedAt: at },
       mail: { id: id(2), source: 'mailbox', label: 'Operations inbox', address: 'inbox@example.test',
         scope: 'personal', status: 'active', canRead: true, canCompose: true, canSend: true },
+      configured: true,
+      available: [{ id: id(7), label: 'Shared enquiries', address: 'enquiries@example.test', teamId: base.ids.team }],
       stages: [{ key: 'lead', label: 'Lead' }, { key: 'customer', label: 'Customer' }],
     }
     const fixture = { ...base, async respond(route, request) {
@@ -42,17 +44,22 @@ try {
         const row = state.lists.find((row) => path.endsWith(row.id))
         return row ? json(row) : missing()
       }
-      if (path === '/api/comms/endpoints') return json({ endpoints: [state.endpoint], availableMailboxes: [] })
+      if (path === '/api/comms/endpoints') return json({ endpoints: [state.endpoint], availableMailboxes: state.available })
       if (path === `/api/comms/endpoints/${state.endpoint.id}`) return json(state.endpoint)
+      if (path === `/api/mail/accounts/mailbox/${id(7)}`) return json({
+        account: { ...state.mail, id: id(7), label: state.available[0]?.label ?? 'Shared enquiries', scope: 'shared' },
+        availableMailbox: state.available[0] ?? null })
       if (path === '/api/mail/accounts') return json([state.mail])
       if (path === `/api/mail/accounts/mailbox/${state.mail.id}`) return json({ account: state.mail, availableMailbox: null })
       if (path.startsWith(`/api/mail/accounts/mailbox/${state.mail.id}/threads`)) return json({ items: [] })
-      const stages = { state: 'ready', teamId: base.ids.team, provider: 'hubspot', stages: state.stages }
+      const stages = state.configured
+        ? { state: 'ready', teamId: base.ids.team, provider: 'hubspot', stages: state.stages }
+        : { state: 'not_configured' }
       if (path === '/api/comms/overview/stages') return json(stages)
-      if (path === `/api/comms/overview/stages/${base.ids.team}`) return json({ authority: {
+      if (path === `/api/comms/overview/stages/${base.ids.team}`) return json({ authority: state.configured ? {
         teamId: base.ids.team, externalOrgId: null, externalTeamId: null, provider: 'hubspot',
         providerAccountId: null, objectType: null, displayNameAttribute: null, emailAttribute: null,
-        phoneAttribute: null }, stages })
+        phoneAttribute: null } : null, stages })
       if (path === '/api/comms/overview/lifecycle') return json({ ...stages, total: 30,
         stages: state.stages.map((row, index) => ({ ...row, count: index ? 12 : 18 })) })
       return base.respond(route, request)
@@ -86,7 +93,7 @@ try {
       }))
     }
     const expected = async (oldName, newName) => {
-      await page.getByText(before ? oldName : newName, { exact: true }).first().waitFor()
+      await page.getByText(before ? oldName : newName, { exact: true }).filter({ visible: true }).first().waitFor()
     }
     const idle = async () => {
       await page.waitForFunction(() => document.querySelector('[data-shell-section]') || document.querySelector('main'))
@@ -120,7 +127,7 @@ try {
       await capture('menu-added')
       state.lists = state.lists.filter((row) => row.id !== id(4))
       publish({ kind: 'contact-list', id: id(4) })
-      if (!before) await page.getByText('New arrivals', { exact: true }).waitFor({ state: 'hidden' })
+      if (!before) await page.getByText('New arrivals', { exact: true }).first().waitFor({ state: 'hidden' })
       await capture('menu-removed')
       await page.goto(`${ADMIN_URL}/comms/customers?view=people&list=${id(1)}`, { waitUntil: 'domcontentloaded' })
       await idle()
@@ -143,6 +150,38 @@ try {
       publish({ kind: 'connected-mail-account', id: state.mail.id, source: 'mailbox' })
       await expected('Staff inbox', 'Research inbox')
       await capture('mailbox-renamed')
+      await page.goto(`${ADMIN_URL}/comms/accounts`, { waitUntil: 'domcontentloaded' })
+      await idle()
+      await capture('channels-initial')
+      const main = page.getByRole('main')
+      const add = main.getByRole('button', { name: 'Add channel', exact: true })
+      const more = main.getByRole('button', { name: 'More', exact: true })
+      await add.or(more).first().waitFor()
+      if (await add.count()) await add.first().click()
+      else {
+        await more.click()
+        await page.getByRole('menuitem', { name: 'Add channel', exact: true }).click()
+      }
+      const dialog = page.getByRole('dialog', { name: 'Add a channel' })
+      await dialog.waitFor()
+      await capture('add-channel-catalogue')
+      await dialog.getByTestId('add-channel-mailbox').click()
+      const selector = dialog.getByRole('combobox', { name: 'Mailbox', exact: true })
+      await selector.selectOption(id(7))
+      await selector.scrollIntoViewIfNeeded()
+      await capture('add-channel-mailbox-initial')
+      state.available[0].label = 'Team enquiries'
+      publish({ kind: 'connected-mail-account', id: id(7), source: 'mailbox' })
+      await selector.getByRole('option', { name: new RegExp(before ? 'Shared enquiries' : 'Team enquiries') }).waitFor({ state: 'attached' })
+      await selector.scrollIntoViewIfNeeded()
+      await capture('add-channel-mailbox-renamed')
+      state.available = []
+      publish({ kind: 'connected-mail-account', id: id(7), source: 'mailbox' })
+      if (!before) await selector.waitFor({ state: 'hidden' })
+      if (before) await selector.scrollIntoViewIfNeeded()
+      else await dialog.getByTestId('add-channel-mailbox').scrollIntoViewIfNeeded()
+      await capture('add-channel-mailbox-enrolled-elsewhere')
+      await page.keyboard.press('Escape')
       await page.goto(`${ADMIN_URL}/comms/dashboard`, { waitUntil: 'domcontentloaded' })
       await idle()
       await page.getByText('Lead', { exact: true }).first().waitFor()
@@ -159,6 +198,10 @@ try {
       publish({ kind: 'crm-stages', id: base.ids.team })
       await page.getByTitle(`Lifecycle stage: ${before ? 'Customer' : 'Partner'}`, { exact: true }).first().waitFor()
       await capture('inbox-stage-renamed')
+      state.configured = false
+      publish({ kind: 'crm-stages', id: base.ids.team })
+      if (!before) await page.getByTitle('Lifecycle stage: Partner', { exact: true }).first().waitFor({ state: 'hidden' })
+      await capture('inbox-stage-authority-removed')
       results.push({ device, phase, errors, reads })
       assert.deepEqual(errors, [])
     } finally { await context.close() }

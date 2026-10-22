@@ -46,6 +46,13 @@ dbTest('Clients metadata hints commit atomically, contain only ids, and follow t
   await prisma.commsContactList.update({ where: { id: list.id }, data: { teamId: seed.teamB } })
   const moved = await waitFor(4)
   assert.equal(moved.length, 4, 'the old and new team each retire or read their own row')
+  await prisma.$transaction(async (tx) => {
+    await tx.commsContactList.update({ where: { id: list.id }, data: { name: 'Intermediate' } })
+    await tx.commsContactList.update({ where: { id: list.id }, data: { name: 'Renamed' } })
+  })
+  const coalesced = await waitFor(5)
+  await listener.query('SELECT 1')
+  assert.equal(coalesced.length, 5, 'one transaction emits one hint per row and audience')
   const api = contactsApp(prisma, seed)
   t.after(() => api.app.close())
   assert.equal((await api.get(`/api/comms/contact-lists/${list.id}`)).statusCode, 404)

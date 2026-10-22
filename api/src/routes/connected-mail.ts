@@ -32,6 +32,7 @@ import { EmailAttachmentError, fileContentDisposition } from '@nessie/runtime'
 
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
 import { isOriginAllowed } from '../lib/server-origin-policy.js'
+import { visibleCommsTeamIds } from '../services/comms/access.js'
 import { emitAuditEvent } from '../services/audit.js'
 import { loadMailSendFiles } from '../services/mail-send-files.js'
 import type { RouteDeps } from './types.js'
@@ -156,14 +157,14 @@ export const registerConnectedMailRoutes = (app: FastifyInstance, deps: RouteDep
     if (!params) return reply
     const rows = await listConnectedMailAccounts(prisma, resolved.mailActor,
       { id: params.accountId, source: params.source })
-    if (!rows[0]) return sendApiError(reply, 404, 'NOT_FOUND', 'Mail account is unavailable')
     const availableMailbox = params.source === 'mailbox' && isAdminActor(resolved.context)
       ? await prisma.mailboxConnection.findFirst({ where: {
         id: params.accountId, organizationId: resolved.mailActor.organizationId,
-        teamId: resolved.mailActor.teamId, commsEndpoint: null,
+        teamId: { in: await visibleCommsTeamIds(prisma, resolved.context) }, commsEndpoint: null,
       }, select: { id: true, label: true, address: true, teamId: true } }) : null
+    if (!rows[0] && !availableMailbox) return sendApiError(reply, 404, 'NOT_FOUND', 'Mail account is unavailable')
     noStore(reply)
-    return createApiResponse(CommsMailDirectoryEntrySchema.parse({ account: rows[0], availableMailbox }))
+    return createApiResponse(CommsMailDirectoryEntrySchema.parse({ account: rows[0] ?? null, availableMailbox }))
   })
 
   app.get('/api/mail/accounts/:source/:accountId/threads', async (request, reply) => {
