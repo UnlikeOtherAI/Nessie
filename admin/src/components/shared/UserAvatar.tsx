@@ -1,3 +1,6 @@
+import { useQuery } from '@tanstack/react-query'
+import { userKeys } from '../../facades/users/keys'
+import { personDisplayName } from '../../lib/person-display-name'
 import { useAuthedObjectUrl, useAuthedObjectUrlFromPath } from '../../hooks/useAuthedFile'
 import { AvatarBadges } from './AvatarBadges'
 import { IdentityTile } from '../primitives/IdentityTile'
@@ -65,6 +68,9 @@ export const useResolvedAvatarUrl = (
   sources: AvatarSources,
   token: string | null,
 ): string | null => {
+  const { data: liveRevision } = useQuery({ queryKey: userKeys.avatarRevision(sources.userId ?? sources.uoaSub ?? ''),
+    enabled: false, initialData: 0, queryFn: () => 0 })
+  const revision = (sources.revision ?? 0) + liveRevision
   const customUrl = useAuthedObjectUrl(sources.avatarAttachmentId ?? null, token)
   // The relay answers image/png, image/jpeg, image/webp or (for UOA's generated
   // avatars) image/svg+xml, so the blob type is not pinned — it is rendered in
@@ -74,7 +80,7 @@ export const useResolvedAvatarUrl = (
   // accounts — it could only refuse, and is not asked.
   const relayPath = token ? uoaAvatarPath(sources) : null
   const uoaUrl = useAuthedObjectUrlFromPath(
-    relayPath && sources.revision ? `${relayPath}?v=${sources.revision}` : relayPath,
+    relayPath && revision ? `${relayPath}?v=${revision}` : relayPath,
     token,
   )
   return resolveAvatarSource(sources, {
@@ -84,7 +90,7 @@ export const useResolvedAvatarUrl = (
 }
 
 type UserAvatarProps = AvatarSources & {
-  displayName: string
+  displayName: string | null
   token: string | null
   // Rendered edge length in pixels.
   size?: number
@@ -121,9 +127,9 @@ export const UserAvatar = ({
       background="var(--accent)"
       className={className}
       color="var(--on-accent)"
-      fallback={{ kind: 'initials', text: identityInitials(displayName) }}
+      fallback={{ kind: 'initials', text: identityInitials(personDisplayName({ displayName })) }}
       imageUrl={url}
-      label={displayName}
+      label={personDisplayName({ displayName })}
       size={size}
     />
   )

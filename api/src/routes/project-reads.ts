@@ -1,3 +1,4 @@
+import { hydratePersonDisplays } from '../services/person-displays.js'
 import type { FastifyInstance } from 'fastify'
 import { selectedTeamIdOf } from '@nessie/db'
 import { z } from 'zod'
@@ -166,12 +167,16 @@ export const registerProjectReadRoutes = (app: FastifyInstance, deps: RouteDeps)
         select: { userId: true },
       })).map((member) => member.userId),
     )
+    const hydrated = await hydratePersonDisplays(prisma, { organizationId: actorContext.tenant.organizationId,
+      teamId: actorContext.tenant.teamId, uoaIdentity: actorContext.actionContext.uoaIdentity },
+    project.members.map((member) => ({ ...member.user, id: member.userId })))
+    const users = new Map(hydrated.map((user) => [user.id, user]))
     const members = project.members
       .filter((member) => active.has(member.userId))
       .map((member) => ({
-        avatarAttachmentId: member.user.avatarAttachmentId,
-        avatarUrl: member.user.avatarUrl,
-        displayName: member.user.displayName,
+        avatarAttachmentId: users.get(member.userId)?.avatarAttachmentId ?? null,
+        avatarUrl: users.get(member.userId)?.avatarUrl ?? null,
+        displayName: users.get(member.userId)?.displayName ?? null,
         userId: parseUserId(member.userId),
       }))
     const base = {

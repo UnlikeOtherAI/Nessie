@@ -1,3 +1,4 @@
+import { hydratePersonDisplays } from './person-displays.js'
 import type { PrismaClient } from '@prisma/client'
 import { channelInTeamWhere } from '@nessie/db'
 import {
@@ -253,8 +254,10 @@ export const listChannelsForUser = async (
       where: { id: { in: principalUserIds } },
       select: { displayName: true, id: true },
     })
-    for (const principal of users) {
-      principalNames.set(principal.id, principal.displayName)
+    const people = await hydratePersonDisplays(prisma, { organizationId, teamId: scope.selectedTeamId,
+      uoaIdentity: viewer.actorContext?.actionContext.uoaIdentity }, users)
+    for (const principal of people) {
+      if (principal.displayName) principalNames.set(principal.id, principal.displayName)
     }
   }
 
