@@ -10,7 +10,7 @@ import { hasActiveUserSession } from '../src/services/refresh-session-management
 import type { RouteDeps } from '../src/routes/types.js'
 
 const dbTest = process.env.DATABASE_URL ? test : test.skip
-dbTest('frame sessions create no account cookie, have bounded expiry, and disposal leaves the host signed in', async () => {
+dbTest('frame sessions have no cookie, expire, and leave the host signed in on disposal', async () => {
   const prisma = new PrismaClient()
   const organization = await prisma.organization.create({ data: { name: `frame-${randomUUID()}` } })
   const user = await prisma.user.create({ data: { email: `${randomUUID()}@test.local`,

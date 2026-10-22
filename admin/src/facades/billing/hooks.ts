@@ -187,7 +187,8 @@ const useHostedBillingMutation = <TVariables,>(
     // the app-wide toast would say a second, vaguer thing over it.
     onError: () => undefined,
     mutationFn: async (value) => openBillingHostedRedirect(
-      await apiClient.post<BillingHostedRedirectResponse>(billingApiUrl(path(value), locale), body?.(value)), context, checkoutWindow?.current,
+      await apiClient.post<BillingHostedRedirectResponse>(billingApiUrl(path(value), locale), body?.(value)),
+      context, checkoutWindow?.current,
     ),
   })
 }

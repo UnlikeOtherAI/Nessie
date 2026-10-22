@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { issueSiteAgentSessionHandoff, readSiteAgentSessionHandoff } from '../src/services/site-agent-session-handoff.js'
+import { issueSiteAgentSessionHandoff,
+  readSiteAgentSessionHandoff } from '../src/services/site-agent-session-handoff.js'
 
 const target = { installationId: '78000000-0000-4000-8000-000000000011', hostOrigin: 'https://site.example.test' }
 const value = { ...target, subject: 'person', organizationId: 'org', teamId: 'team', code: 'a'.repeat(43) }

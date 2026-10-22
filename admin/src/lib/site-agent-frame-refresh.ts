@@ -32,7 +32,9 @@ export const refreshSiteAgentFrameSession = async (): Promise<SessionPayload | n
     })
   } catch (error) { throw new SessionMutationLoss('Frame renewal response was lost.', error) }
   if (response.status === 401) { handle = null; return null }
-  if (!response.ok) throw new AuthSessionApiError('Chat renewal is temporarily unavailable.', undefined, response.status)
+  if (!response.ok) {
+    throw new AuthSessionApiError('Chat renewal is temporarily unavailable.', undefined, response.status)
+  }
   try {
     const body = await response.json() as { data: SessionPayload & { frameRefreshToken?: unknown } }
     if (typeof body.data.frameRefreshToken !== 'string'

@@ -86,7 +86,8 @@ export const registerAuthDebugLoginRoutes = (
     } catch {
       return body.siteAgent
         ? sendApiError(reply, 503, 'SITE_AGENT_SESSION_UNAVAILABLE', 'Chat could not reconnect. Please retry.')
-        : sendApiError(reply, 403, 'LOGIN_CODE_UNAVAILABLE', 'A login code could not be created. Sign in again and retry.')
+        : sendApiError(reply, 403, 'LOGIN_CODE_UNAVAILABLE',
+          'A login code could not be created. Sign in again and retry.')
     }
   })
   app.post('/api/auth/debug-login/redeem', { config: { public: true } }, async (request, reply) => {

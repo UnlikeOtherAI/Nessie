@@ -15,7 +15,9 @@ export const registerSiteAgentSessionEndRoute = (app: FastifyInstance, deps: Rou
     if (request.headers.origin !== deps.siteAgentFrameOrigin) {
       return sendApiError(reply, 403, 'ORIGIN_FORBIDDEN', 'Use the protected site agent frame.')
     }
-    if (!(await guardAuthRequest(deps.rateLimiter, rateLimitFor(deps.config, 'refreshIp'), request, reply))) return reply
+    if (!(await guardAuthRequest(deps.rateLimiter, rateLimitFor(deps.config, 'refreshIp'), request, reply))) {
+      return reply
+    }
     const body = parseInput(End, request.body, reply)
     if (!body) return reply
     reply.header('Cache-Control', 'no-store')

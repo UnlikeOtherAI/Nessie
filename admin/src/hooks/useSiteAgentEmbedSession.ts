@@ -4,7 +4,8 @@ import { getBaseUrl } from '../lib/api-client'
 
 /** The public registration establishes the parent origin before any one-use session grant is accepted. */
 export const useSiteAgentEmbedSession = (publicId: string, hostOrigin: string | null,
-  sessionState: string, redeem: (token: string, target: { installationId: string; hostOrigin: string }) => Promise<void>) => {
+  sessionState: string,
+  redeem: (token: string, target: { installationId: string; hostOrigin: string }) => Promise<void>) => {
   const latest = useRef(redeem)
   latest.current = redeem
   const [state, setState] = useState<'connecting' | 'ready' | 'failed'>('connecting')

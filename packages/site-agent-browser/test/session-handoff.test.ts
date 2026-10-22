@@ -34,7 +34,8 @@ test('session handoff ignores foreign window, origin and attempt, and accepts no
     send('https://host.test', parent)
     assert.equal(await promise, 'nessie-site-session-v1.opaque')
     const controller = new AbortController()
-    const cancelled = requestSiteAgentSession({ installationId, hostOrigin: 'https://host.test', signal: controller.signal })
+    const cancelled = requestSiteAgentSession({ installationId, hostOrigin: 'https://host.test',
+      signal: controller.signal })
     controller.abort()
     await assert.rejects(cancelled, { name: 'AbortError' })
   } finally {
