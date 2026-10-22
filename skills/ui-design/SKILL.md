@@ -96,9 +96,11 @@ this file is about what goes on a screen and why.
 - Help lives in a rail on the right, open by default on a wide screen. It
   slides in and out and pushes the content; where the page cannot give up the
   width (below the `lg` breakpoint) the same rail slides over the content as a
-  drawer with a scrim. Closing it is remembered per page. When closed, a help
-  icon at the right end of the tab-strip row brings it back; that icon is the
-  only way to reopen it, so it is always there when the rail is closed. The
+  drawer with a scrim. Closing it is remembered per page. The shared screen header owns one Help/chat
+  action at the far right of the title row; on narrow bars it can move into
+  the existing More menu. Never add a Help button in the body or tab row.
+  Every page offers Chat when the site agent is enabled. Only pages with
+  written guidance show the Help/Chat switch; other pages open Chat alone. The
   rail explains what the thing is for, who decides what, how it connects, and
   what the status words mean. It never repeats the page.
 - Pages run edge to edge with the one `--page-gutter`; colours are tokens

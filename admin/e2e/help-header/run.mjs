@@ -82,7 +82,11 @@ try {
     const errors = []
     page.on('pageerror', (error) => errors.push(error.message))
     await page.goto(`${ADMIN_URL}${screen.path}`)
-    await page.getByRole('heading', { level: 1 }).first().waitFor()
+    await page.getByRole('heading', { level: 1 }).first().waitFor().catch(async (error) => {
+      await page.screenshot({ path: resolve(output, `failed-${screen.name}-${width}.png`) })
+      console.error({ screen: screen.name, errors, body: (await page.locator('body').innerText()).slice(0, 2500) })
+      throw error
+    })
     await page.waitForTimeout(900)
     const shot = async (state) => {
       const file = `${before ? 'before' : 'after'}-${screen.name}-${width}-${state}.png`
