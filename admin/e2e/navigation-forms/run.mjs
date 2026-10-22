@@ -7,7 +7,7 @@ import { assertFreshServersAvailable, startAdmin, stopProcess } from '../navigat
 
 const selectedSurface = process.argv.find((arg) => arg.startsWith('--surface='))?.slice('--surface='.length)
 const productSurfaces = ['sprint', 'custom-app', 'pricing']
-if (selectedSurface && !['policy', 'news', 'security', ...productSurfaces].includes(selectedSurface)) {
+if (selectedSurface && !['policy', 'news', 'security', 'all-products', ...productSurfaces].includes(selectedSurface)) {
   throw new Error('Unknown surface')
 }
 const captureBaseline = process.argv.includes('--before')
@@ -37,7 +37,7 @@ const captureProductForm = async (page, surface, width) => {
     const field = form.getByLabel('Sprint name')
     if (!captureBaseline) {
       assert.equal(await form.evaluate((element) => element.noValidate), true)
-      await form.getByRole('alert').waitFor()
+      await form.getByRole('alert').first().waitFor()
       assert.equal(await field.getAttribute('aria-invalid'), 'true')
       assert.ok(await field.getAttribute('aria-describedby'))
       assert.equal(await page.evaluate(() => window.formsFixture.calls
@@ -51,7 +51,7 @@ const captureProductForm = async (page, surface, width) => {
     await form.evaluate((element) => element.requestSubmit())
     if (!captureBaseline) {
       assert.equal(await form.evaluate((element) => element.noValidate), true)
-      await form.getByRole('alert').waitFor()
+      await form.getByRole('alert').first().waitFor()
       assert.equal(await field.getAttribute('aria-invalid'), 'true')
       assert.ok(await field.getAttribute('aria-describedby'))
       assert.equal(await page.evaluate(() => window.formsFixture.calls
@@ -82,10 +82,10 @@ const captureProductForm = async (page, surface, width) => {
       `pricing-required-${captureBaseline ? 'before' : 'after'}-${width}.png`), fullPage: true })
     await provider.fill('fixture-provider')
     await pattern.fill('fixture-model')
-    await form.getByLabel('Input rate').fill('-1')
+    await form.getByLabel('Input $/M').fill('-1')
     await form.evaluate((element) => element.requestSubmit())
     if (!captureBaseline) {
-      const rate = form.getByLabel('Input rate')
+      const rate = form.getByLabel('Input $/M')
       await form.locator('input[aria-invalid="true"]').first().waitFor()
       assert.equal(await rate.getAttribute('aria-invalid'), 'true')
       assert.ok(await rate.getAttribute('aria-describedby'))
@@ -103,8 +103,10 @@ try {
     const page = await context.newPage()
     await page.emulateMedia({ reducedMotion: 'reduce' })
     page.on('pageerror', (error) => errors.push(String(error)))
-    if (selectedSurface && productSurfaces.includes(selectedSurface)) {
-      await captureProductForm(page, selectedSurface, width)
+    if (selectedSurface === 'all-products' || (selectedSurface && productSurfaces.includes(selectedSurface))) {
+      for (const surface of selectedSurface === 'all-products' ? productSurfaces : [selectedSurface]) {
+        await captureProductForm(page, surface, width)
+      }
       await context.close()
       continue
     }
