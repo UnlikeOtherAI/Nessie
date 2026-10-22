@@ -57,7 +57,8 @@ try {
     page.on('console', (message) => { if (message.type() === 'error') browserErrors.push(message.text()) })
     await page.goto(`${ADMIN_URL}/e2e/site-agent-pilot/index.html`)
     await page.getByRole('heading', { name: 'Site agents', exact: true }).waitFor()
-    await page.waitForFunction(() => window.__siteAgentFixture?.tools.size === 8)
+    // Nine native tools; page_screenshot remains a private Chat-preview side channel.
+    await page.waitForFunction(() => window.__siteAgentFixture?.tools.size === 9)
     await openChat(page, true)
     const initial = await inspect(page)
     assert.ok(initial.controls.length > 0, `Chat must still inspect the current page at ${width}px`)
