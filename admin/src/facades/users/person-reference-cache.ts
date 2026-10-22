@@ -1,5 +1,6 @@
 import type { QueryClient } from '@tanstack/react-query'
-import type { AgentRecord, AssignableUser, ProjectMemberRecord, UserRecord } from '../../lib/api-client'
+import type { AgentRecord, ProjectMemberRecord, UserRecord } from '../../lib/api-client'
+import type { AssignableUser } from '../tasks/hooks'
 import type { MemberRosterPage, TeamMemberRecord } from '@nessie/schemas'
 import { agentKeys } from '../agents/keys'
 import { projectKeys } from '../projects/keys'

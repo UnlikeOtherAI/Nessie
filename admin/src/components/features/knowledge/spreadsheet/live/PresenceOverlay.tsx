@@ -3,6 +3,7 @@ import type { Model } from '@ironcalc/wasm'
 import { columnIndexToLabel, type SpreadsheetPresenceEvent } from '@nessie/schemas'
 import { cellRect, HEADER_COLUMN_WIDTH, HEADER_ROW_HEIGHT } from '../spreadsheet-geometry'
 import type { TouchSelectionHandle } from './useTouchSelection'
+import { userDisplayLabel } from '../../../../../lib/user-display-label'
 
 /**
  * Everybody else, drawn on the grid: their range as a translucent fill in
@@ -143,7 +144,7 @@ export const PresenceOverlay = ({
               }
             : null,
           isAgent: peer.actor.type === 'agent',
-          name: peer.actor.displayName,
+          name: userDisplayLabel(peer.actor.displayName),
           rect,
           tag,
         })

@@ -1,3 +1,4 @@
+import type { z } from 'zod'
 import type {
   AgentRecord,
   AgentMessageNotice,
@@ -9,6 +10,7 @@ import type {
   MailboxLegFailure,
   MailboxTransportSecurity,
   MeResponse,
+  UserRecordSchema,
 } from '@nessie/schemas'
 
 export type {
@@ -37,8 +39,8 @@ export type BootstrapModeResponse = {
 }
 
 export type ProjectMemberRecord = {
-  displayName: string
-  email: string
+  displayName: string | null
+  email: string | null
   role: string
   userId: string
 }
@@ -75,21 +77,10 @@ export type CallRecord = {
   status: 'ringing' | 'active' | 'ended' | 'missed' | 'declined' | 'cancelled'
 }
 
-export type UserRecord = {
-  channelIds: string[]
-  createdAt: string
-  displayName: string | null
-  email: string | null
-  id: string
-  role: string
-  // ISO timestamp when this org membership was deactivated, or null/absent when
-  // the member is active.
-  deactivatedAt?: string | null
-  activeStatus?: UserActiveStatus | null
-  avatarUrl?: string | null
-  avatarAttachmentId?: string | null
-  updatedAt: string
-}
+// Preserve the client's plain-string reference API while deriving every
+// profile field and optional reference from the validated directory contract.
+export type UserRecord = Omit<z.infer<typeof UserRecordSchema>, 'id' | 'channelIds'>
+  & { id: string; channelIds: string[] }
 
 export type UserActiveStatus = {
   activeNow: boolean
@@ -183,7 +174,7 @@ export type MessageReaction = import('@nessie/schemas').MessageReactionRecord
 // the real sender's name + avatar. Absent for assistant/system messages.
 export type MessageAuthor = {
   id: string
-  displayName: string
+  displayName: string | null
   avatarUrl?: string | null
   avatarAttachmentId?: string | null
 }

@@ -1,5 +1,5 @@
 import { teamKeys } from '../team/keys'
-import type { QueryClient } from '@tanstack/react-query'
+import type { Query, QueryClient } from '@tanstack/react-query'
 import { ApiClientError } from '@nessie/client-core'
 import { ChannelDirectoryEntrySchema, ProjectDirectoryEntrySchema, isProjectOwnedChannelRecord,
   type DirectoryUpdatedEvent } from '@nessie/schemas'
@@ -75,7 +75,7 @@ export const refreshDirectoryRecord = (
           { queryKey: event.kind === 'channel' ? channelKeys.all : projectKeys.all, exact: true },
           ...(event.kind === 'channel' ? [{ queryKey: channelKeys.detail(event.id), exact: true }]
             : [{ queryKey: teamKeys.all, exact: true }, { queryKey: channelKeys.all, exact: true },
-              { queryKey: channelKeys.all, predicate: (query) => query.queryKey[1] === 'detail' }]),
+              { queryKey: channelKeys.all, predicate: (query: Query) => query.queryKey[1] === 'detail' }]),
         ])
         if (!isCurrentTeamContent(content)) return
         if (event.kind === 'channel') {
