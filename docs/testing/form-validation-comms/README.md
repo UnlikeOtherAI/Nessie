@@ -76,6 +76,21 @@ the current seeded SMS application fixture has no German `Business Entity Type`
 choice. The shared `ChoiceGroup` render test checks the invalid/described-by
 and alert relationship.
 
+## Channel activation
+
+The synthetic mailbox is added, synced, assigned a reader, and its empty
+activation form is submitted. The base form is browser-invalid because the
+date and handover fields are `required`; final renders two inline required
+messages. The captured journey continues with valid handover data and reaches
+the activated state.
+
+| Before | After |
+| --- | --- |
+| ![Before, empty channel activation, desktop 1280](screenshots/before/desktop-empty-validation.png) | ![After, channel activation errors, desktop 1280](screenshots/after/desktop-empty-validation.png) |
+| ![Before, empty channel activation, phone 390](screenshots/before/phone-empty-validation.png) | ![After, channel activation errors, phone 390](screenshots/after/phone-empty-validation.png) |
+| ![Before, valid handover details, desktop 1280](screenshots/before/desktop-handover-evidence.png) | ![After, valid handover details, desktop 1280](screenshots/after/desktop-handover-evidence.png) |
+| ![Before, channel activated, desktop 1280](screenshots/before/desktop-activated.png) | ![After, channel activated, desktop 1280](screenshots/after/desktop-activated.png) |
+
 ## Capture commands
 
 ```sh
