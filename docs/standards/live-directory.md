@@ -58,7 +58,7 @@ comes from the space owner's agent, or the non-root owning project, matching
 A rollback delivers nothing. Autosaves that only advance version pointers do
 not notify the directory.
 
-The shared activity subscriber coalesces listeners into one exact
+The shared team-query activity bridge coalesces listeners into one exact
 `GET /api/knowledge-base/directory/pages/:id` or `spaces/:id` metadata read.
 These presenters retain selected-team, live space/share access and retained
 version-source checks. Page responses reuse the body-free summary projection;
@@ -66,7 +66,9 @@ space responses provide one viewer-specific Finder root row. No full tree,
 space catalogue or database reload is used.
 
 The adapter repairs loaded Finder trees, parent child ids, the project Docs
-projection, space/root rows and Latest/Shared with me captions. Added rows enter
+projection, space/root rows, Get Info titles, project Recent documents and
+Latest/Shared with me captions. Standalone document windows use the same bridge
+and update their page and browser-window titles. Added rows enter
 only entitled corpora; a page share cannot insert a private page into an ordinary
 space tree. A move removes the row from its previous space and updates the new
 space. A refused or deleted resource removes the cached row. Mounted editor
