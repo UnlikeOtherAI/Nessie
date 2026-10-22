@@ -85,7 +85,8 @@ export const AgentModelField = ({
   const { t } = useTranslation('agents')
   const unavailable = Boolean((model || provider) && !selected)
   const personalPlan = provider === 'executor/chatgpt'
-  const errorAria = fieldErrorAria('agent-model', error)
+  const visibleError = personalPlan ? undefined : error
+  const errorAria = fieldErrorAria('agent-model', visibleError)
   return (
     <div className="grid gap-1.5">
       <FieldLabel htmlFor="agent-model">{t('designer.model')}</FieldLabel>
@@ -113,7 +114,7 @@ export const AgentModelField = ({
         <Link className="underline" to="/settings/accounts?tab=ai">{t('overhaul.connectedAccounts')}</Link>
         {t('overhaul.localNoCloud')}
       </p> : null}
-      {!personalPlan ? renderFieldError('agent-model', error) : null}
+      {renderFieldError('agent-model', visibleError)}
     </div>
   )
 }
