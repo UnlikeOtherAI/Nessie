@@ -252,6 +252,9 @@ try {
     await page.close()
   }
 
+  if (process.argv.includes('--validation-only')) {
+    console.log(`Todo validation browser checks passed; screenshots: ${output}`)
+  } else {
   // Organization admins retain the existing template scheduling controls.
   // Use a long channel label so the inline phone form proves the select fits.
   const scheduleAgents = await readLocale('en-US', 'agents')
@@ -420,6 +423,7 @@ try {
   await page.close()
 
   console.log(`Personal to-do table, pagination, shared editor, detail navigation and template snapshots pass. Browser fixture evidence: ${output}. ${privateFixtureEvidence}.`)
+  }
 } finally {
   await browser.close()
   await stopProcess(admin)
