@@ -5,6 +5,7 @@ import { PrismaClient } from '@prisma/client'
 import { consumeRefreshToken, issueRefreshToken, hashRefreshToken } from '../src/services/refresh-token.js'
 import { UoaRefreshBindingError } from '../src/services/refresh-token-uoa.js'
 import { createUoaRefreshCallbacks } from '../src/services/uoa-refresh-coordinator.js'
+import { UoaSessionRefreshError } from '../src/services/uoa-session.js'
 import { UoaTeamSwitchError } from '../src/services/uoa-team-switch-intent.js'
 import type { UoaAssuranceInput } from '../src/services/uoa-assurance.js'
 
@@ -117,22 +118,28 @@ databaseTest('coordinator reuses only byte-identical original custody and never 
     UOA_JWKS_URL: 'https://api.example.test/jwks', UOA_REDIRECT_URL: 'https://api.example.test/callback' }
   const previous = new Map(Object.keys(settings).map(key => [key, process.env[key]]))
   Object.assign(process.env, settings)
-  let substitute = false, interaction = false
+  let substitute: 'none' | 'reference' | 'id' | 'deadline' | 'connection' = 'none'
+  let interaction = false
+  const calls: string[] = []
   const claims = { active: { orgId: f.identity.organizationId, teamId: f.identity.teamId },
     sub: f.identity.subject, email: 'synthetic@example.test', tv: f.identity.tokenVersion, domain: settings.UOA_DOMAIN,
     client_id: createHash('sha256').update(settings.UOA_DOMAIN + settings.UOA_CLIENT_SECRET).digest('hex'),
     assurance_id: f.proof.assuranceId, assurance_connection_id: f.proof.connectionId,
     org: { org_id: f.identity.organizationId, org_role: 'member', teams: [f.identity.teamId],
       team_roles: { [f.identity.teamId]: 'member' } } }
-  const accessToken = [Buffer.from('{}').toString('base64url'), Buffer.from(JSON.stringify(claims)).toString('base64url'), 'signature'].join('.')
+  const accessToken = () => [Buffer.from('{}').toString('base64url'), Buffer.from(JSON.stringify({ ...claims,
+    ...(substitute === 'id' ? { assurance_id: randomUUID() } : {}),
+    ...(substitute === 'connection' ? { assurance_connection_id: randomUUID() } : {}),
+  })).toString('base64url'), 'signature'].join('.')
   const callbacks = createUoaRefreshCallbacks(f.db, { encryption, onSystemAgentsBootstrapError: () => {},
     http: { fetchImpl: async (_url, init) => {
+      calls.push(init?.method ?? 'GET')
       if (init?.method !== 'POST') return Response.json({ org: { team_directory: [] } })
       if (interaction) return Response.json({ code: 'INTERACTION_REQUIRED' }, { status: 403 })
-      return Response.json({ access_token: accessToken, token_type: 'Bearer', expires_in: 300,
+      return Response.json({ access_token: accessToken(), token_type: 'Bearer', expires_in: 300,
         refresh_token: 'new-upstream', refresh_token_expires_in: 300,
-        assurance_ref: substitute ? 'different-reference' : f.proof.reference,
-        assurance_expires_at: f.proof.expiresAt.toISOString() })
+        assurance_ref: substitute === 'reference' ? 'different-reference' : f.proof.reference,
+        assurance_expires_at: new Date(f.proof.expiresAt.getTime() + (substitute === 'deadline' ? 1_000 : 0)).toISOString() })
     } } })
   const request = { configUrl: settings.UOA_CONFIG_URL, expectedIdentity: f.identity,
     expectedAssurance: f.proof, refreshToken: 'old-upstream', userId: f.user.id }
@@ -140,8 +147,13 @@ databaseTest('coordinator reuses only byte-identical original custody and never 
     const refreshed = await callbacks.refreshUoaSession(request)
     assert.equal(refreshed.identity.assuranceCredentialId, f.proof.id)
     assert.equal(refreshed.assurance?.id, f.proof.id)
-    substitute = true
-    await assert.rejects(callbacks.refreshUoaSession(request), UoaRefreshBindingError)
+    for (const mode of ['reference', 'id', 'deadline', 'connection'] as const) {
+      substitute = mode
+      const before = calls.length
+      await assert.rejects(callbacks.refreshUoaSession(request),
+        error => error instanceof UoaSessionRefreshError && error.definitive)
+      assert.deepEqual(calls.slice(before), ['POST'], 'Substitution must not make a directory read')
+    }
     interaction = true
     await assert.rejects(callbacks.refreshUoaSession({ ...request,
       teamSwitch: { organizationId: f.identity.organizationId, teamId: 'fresh-target' } }),

@@ -1,4 +1,4 @@
-import { sameOriginalAssurance, type UoaRefreshRequest } from './uoa-refresh-original.js'
+import type { UoaRefreshRequest } from './uoa-refresh-original.js'
 import type { EncryptionKeyRingInput, UoaAssuranceResolver } from '@nessie/runtime'
 import type { PrismaClient } from '@prisma/client'
 import type { UoaSessionIdentity } from '@nessie/schemas'
@@ -51,22 +51,6 @@ export const createUoaRefreshCallbacks = (
     let refreshed: Awaited<ReturnType<typeof refreshUoaSession>>
     try {
       refreshed = await refreshUoaSession({ ...upstream, ...options.http })
-      const original = upstream.expectedAssurance
-      if (original?.id !== upstream.expectedIdentity.assuranceCredentialId
-        || !sameOriginalAssurance(original, refreshed.assurance)) {
-        throw new UoaRefreshBindingError('UnlikeOtherAI refresh replaced its original session proof.')
-      }
-      const selected = resolveExternalTeamSelection(refreshed.identity.team)
-      if (original && (selected.organizationId !== upstream.expectedIdentity.organizationId
-        || selected.teamId !== upstream.expectedIdentity.teamId)) {
-        throw new UoaRefreshBindingError('UnlikeOtherAI refresh replaced its original selected scope.')
-      }
-      // Parsing assigns an ephemeral local UUID. Reuse custody only after every
-      // provider-owned original field and confidential reference matches.
-      if (original && refreshed.assurance) {
-        refreshed.assurance = { ...refreshed.assurance, id: original.id }
-        refreshed.identity = { ...refreshed.identity, assuranceCredentialId: original.id }
-      }
       if (upstream.teamSwitch) {
         // Legacy no-proof explicit grants retain exact target confirmation and
         // product bootstrap. No original custody is issued along this path.

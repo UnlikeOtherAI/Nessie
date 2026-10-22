@@ -309,7 +309,7 @@ test('rejects first-membership fallback and stable-link epoch drift', async () =
   )
 })
 
-test('advances every exact first-party link to the same monotonic epoch', async () => {
+test('legacy binding advances every exact first-party link to the same monotonic epoch', async () => {
   const fake = new FakeBindingPrisma()
   const nextIdentity = { ...IDENTITY, tokenVersion: 8 }
 
@@ -347,7 +347,7 @@ test('concurrent replay accepts an already-advanced epoch', async () => {
 // is ADOPTED even when it names a different team, because a drift is how
 // a committed switch (or a UOA-side team change) surfaces on the next
 // refresh. Refusing made a successful switch look like a logout.
-test('an ordinary refresh adopts a successor that drifted to another team', async () => {
+test('a verified legacy explicit switch can advance its product binding', async () => {
   const fake = new FakeBindingPrisma()
   const nextIdentity = {
     ...IDENTITY,
@@ -371,7 +371,7 @@ test('an ordinary refresh adopts a successor that drifted to another team', asyn
   assert.equal(context.teamId, '00000000-0000-4000-8000-000000000020')
 })
 
-test('an adopted team that maps to no local team still fails closed', async () => {
+test('a legacy switch target without a local mapping still fails closed', async () => {
   const fake = new FakeBindingPrisma()
   const nextIdentity = {
     ...IDENTITY,
