@@ -94,3 +94,12 @@ inline error at 1280×900 and 390×844. Run
 screenshots are in [Before](form-validation/product/news/before/) and
 [After](form-validation/product/news/after/). The phone pair includes a
 second scrolled state with the Create article action visible.
+
+The browser-cloud fixture checks both account connection and browser address
+submission with synthetic callbacks: blank API keys do not connect, and an
+invalid address does not navigate. It captures both forms at 1280×900 and
+390×844; append `--before` from `30f9d27e89` for native-control baselines. Run
+`node admin/e2e/browser-cloud-validation/run.mjs` and set
+`NESSIE_BROWSER_CLOUD_VALIDATION_SCREENSHOTS` to choose the output directory.
+Paired evidence is in [Before](form-validation/product/browser-cloud/before/)
+and [After](form-validation/product/browser-cloud/after/).
