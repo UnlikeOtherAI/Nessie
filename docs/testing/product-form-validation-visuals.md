@@ -42,3 +42,17 @@ Newsletter, signup, and contact-form fixtures cover campaign creation, duplicate
 contact and signup form names, consent reasons, and challenge-provider keys. Set
 `NEWSLETTER_ONLY`, `CONTACT_ONLY`, or `NEWSLETTER_FLOW` to narrow a run; set
 `FORM_VALIDATION_EXPECT_INLINE=0` in a base checkout to capture the earlier disabled-submit state.
+
+The Agent Store install journey is `AGENT_STORE_STEPS=install
+AGENT_STORE_VIEWPORTS=desktop,phone node admin/e2e/agent-store/run.mjs`. Its
+`--before` capture uses the app from base `30f9d27e89`; because the old Add agent
+button is disabled while the name is blank, the matching baseline screenshot
+shows the rejected state without an inline message. The After capture clicks
+Add agent and shows the shared field error. Paired desktop and mobile states are
+in [before](form-validation/product/agent-store/before/) and
+[after](form-validation/product/agent-store/after/).
+
+The existing `test:e2e:credit-budgets` journey now clicks Add budget with a
+blank credit limit, asserts the field's error association and that no API write
+occurred, then creates a valid budget. The invalid state at 1280×900 and 390×844
+is captured in [the After screenshots](form-validation/product/credit-budgets/after/).
