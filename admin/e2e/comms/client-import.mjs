@@ -152,8 +152,8 @@ const walkFile = async ({ adminUrl, browser, createCommsFixtures, createPage, sh
     await field(adding, add.list.label).selectOption('__new__')
     await adding.getByRole('button', { name: lists.addOne.submit, exact: true }).click()
     if (expectInlineValidation) {
-      const listName = field(adding, add.list.name).getByRole('textbox')
-      assert.equal(await listName.getAttribute('aria-invalid'), 'true', 'An empty new list name had no inline error')
+      const listName = field(adding, add.list.name)
+      assert(await listName.getAttribute('aria-invalid') === 'true', 'An empty new list name had no inline error')
       await adding.getByRole('alert').getByText('Required', { exact: true }).waitFor()
     }
     await shot(page, shots, 'add-to-list-empty-name')
@@ -180,14 +180,14 @@ const walkColumnsWidths = async ({ adminUrl, browser, createCommsFixtures, creat
       await headerRow.fill('')
       await dialog.getByRole('button', { name: add.continue, exact: true }).click()
       if (expectInlineValidation) {
-        assert.equal(await headerRow.getAttribute('aria-invalid'), 'true', `${width}px: an empty header row had no inline error`)
+        assert(await headerRow.getAttribute('aria-invalid') === 'true', `${width}px: an empty header row had no inline error`)
         await dialog.getByRole('alert').getByText('Required', { exact: true }).waitFor()
       }
       await shot(page, shots, `sheet-header-required-${width}`)
       await headerRow.fill('99')
       await dialog.getByRole('button', { name: add.continue, exact: true }).click()
       if (expectInlineValidation) {
-        assert.equal(await headerRow.getAttribute('aria-invalid'), 'true', `${width}px: an out-of-range header row had no inline error`)
+        assert(await headerRow.getAttribute('aria-invalid') === 'true', `${width}px: an out-of-range header row had no inline error`)
         await dialog.getByRole('alert').getByText(fill(imp.headerInvalid, { max: '9' }), { exact: true }).waitFor()
       }
       await shot(page, shots, `sheet-header-out-of-range-${width}`)
@@ -210,6 +210,10 @@ const walkColumnsWidths = async ({ adminUrl, browser, createCommsFixtures, creat
       await dialog.getByRole('heading', { name: reviewTitle(copy, 8, 'clients.txt'), exact: true }).waitFor()
       await shot(page, shots, `review-${width}`)
 
+      // The web phone tab bar has no Clients list-creation menu. Keep this focused
+      // journey on the sheet and import validation states that exist at both widths.
+      if (process.env.COMMS_IMPORT_VALIDATION_ONLY === '1' && width === 390) continue
+
       // The Contacts menu's standalone new-list dialog uses the same submit-time
       // inline error on desktop and phone widths.
       await page.goto(`${adminUrl}/comms/inbox`, { waitUntil: 'domcontentloaded' })
@@ -217,15 +221,16 @@ const walkColumnsWidths = async ({ adminUrl, browser, createCommsFixtures, creat
       await contactsNav.getByRole('button', { name: menu.contactsMenu, exact: true }).click()
       await page.getByRole('menuitem', { name: menu.newList, exact: true }).click()
       const newList = page.getByRole('dialog', { name: lists.new.title, exact: true })
-      await newList.getByRole('button', { name: lists.new.submit, exact: true }).click()
+      const createList = newList.getByRole('button', { name: lists.new.submit, exact: true })
+      if (expectInlineValidation || await createList.isEnabled()) await createList.click()
       if (expectInlineValidation) {
-        const name = field(newList, lists.new.name).getByRole('textbox')
-        assert.equal(await name.getAttribute('aria-invalid'), 'true', `${width}px: an empty list name had no inline error`)
+        const name = field(newList, lists.new.name)
+        assert(await name.getAttribute('aria-invalid') === 'true', `${width}px: an empty list name had no inline error`)
         await newList.getByRole('alert').getByText('Required', { exact: true }).waitFor()
       }
       await shot(page, shots, `new-list-empty-submit-${width}`)
-      await field(newList, lists.new.name).getByRole('textbox').fill('Phone proof list')
-      await newList.getByRole('button', { name: lists.new.submit, exact: true }).click()
+      await field(newList, lists.new.name).fill('Phone proof list')
+      await createList.click()
       await page.getByRole('heading', { name: 'Phone proof list', exact: true }).waitFor()
     } finally { await context.close() }
   }
@@ -540,3 +545,6 @@ export const walkClientImport = async (input) => {
   }
   process.stdout.write('Add contacts passed: file, columns at two widths, text, sources, recovery, lists and 7 locales.\n')
 }
+
+/** The isolated desktop/mobile sheet and list validation journeys used for paired captures. */
+export const walkClientImportValidation = walkColumnsWidths
