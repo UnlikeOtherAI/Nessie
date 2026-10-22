@@ -3453,6 +3453,7 @@ model ThreadStreamEvent {
 model RealtimeEvent {
   id              BigInt       @id @default(autoincrement())
   organizationId  String       @map("organization_id") @db.Uuid
+  teamId          String?      @map("team_id") @db.Uuid
   channelId       String?      @map("channel_id") @db.Uuid
   recipientUserId String?      @map("recipient_user_id") @db.Uuid
   eventType       String       @map("event_type")
@@ -3465,6 +3466,7 @@ model RealtimeEvent {
   @@index([organizationId, recipientUserId, id], map: "idx_realtime_events_user_replay")
   @@index([organizationId, createdAt])
   @@map("realtime_events")
+  @@index([organizationId, teamId, id], map: "idx_realtime_events_team_replay")
 }
 
 /// Cluster-wide clock for the realtime replay-log retention sweep.

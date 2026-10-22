@@ -65,6 +65,7 @@ export const createRealtimeHub = async (input: {
     min: input.poolMin,
   })
   const transport = new PgRealtimeTransport(pool, input.databaseUrl)
+  const entitlements = createRealtimeDeliveryEntitlements(input.prisma)
   const {
     deliverNotification,
     documentConnections,
@@ -74,7 +75,7 @@ export const createRealtimeHub = async (input: {
   } = createWsNotificationDelivery({
     ...input,
     entitlements: {
-      ...createRealtimeDeliveryEntitlements(input.prisma),
+      ...entitlements,
       // Lives here rather than in `delivery-entitlements.ts` because it needs
       // `@nessie/knowledge` — the space viewer, `canReadSpace`, and the
       // every-version-readable rule the page routes already enforce. The lane
@@ -86,6 +87,11 @@ export const createRealtimeHub = async (input: {
   const { hydrateThreadConnection, hydrateUserConnection, resyncRegisteredConnections } =
     createConnectionHydration({
       logger: input.logger,
+      canReadTeam: (connection) => connection.teamId
+        ? entitlements.canAccessTeamEvent({ organizationId: connection.organizationId,
+          selectedTeamId: connection.teamId, teamId: connection.teamId,
+          userId: connection.userId, uoaIdentity: connection.uoaIdentity })
+        : Promise.resolve(false),
       threadSseConnections,
       transport,
       userSseConnections,
