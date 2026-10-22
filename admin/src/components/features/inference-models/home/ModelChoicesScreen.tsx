@@ -8,7 +8,7 @@ import { Notice } from '../../../primitives/Notice'
 import { Switch } from '../../../primitives/Switch'
 import { ChoiceGroup } from '../../../shared/ChoiceGroup'
 import {
-  HelpButton, HelpRail, HelpRailGuideLink, HelpRailLayout, HelpRailSection, HelpRailTerms, useHelpRail,
+  HelpRail, HelpRailGuideLink, HelpRailLayout, HelpRailSection, HelpRailTerms, useHelpRail,
 } from '../../../shared/HelpRail'
 import { SaveStatus } from '../../../shared/SaveStatus'
 import { ScreenHeader } from '../../../shared/ScreenHeader'
@@ -133,7 +133,7 @@ export const ModelChoicesScreen = ({
 
   return (
     <HelpRailLayout
-      onClose={() => help.setOpen(false)}
+      onOpen={() => help.setOpen(true)} onClose={() => help.setOpen(false)}
       open={help.open}
       rail={<ChoicesHelpRail onClose={() => help.setOpen(false)} scope={scope} />}
       wide={help.wide}
@@ -152,7 +152,6 @@ export const ModelChoicesScreen = ({
           </p>
           <div className="flex items-center justify-between gap-3">
             {locked ? <span /> : <SaveStatus error={refusal} onRetry={autosave.retry} state={autosave.state} />}
-            {help.open ? null : <HelpButton onClick={() => help.setOpen(true)} />}
           </div>
         </div>
         <div className="grid min-w-0 grid-cols-1 content-start gap-6">

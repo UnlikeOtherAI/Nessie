@@ -266,3 +266,21 @@ test('the header geometry is tokenised and split by pointer', () => {
     'the trigger takes its height from the token, never a hard-coded 44px box',
   )
 })
+
+
+test('trailing assistant actions follow shell controls without losing their responsive policy or handler', () => {
+  let opened = false
+  const published = toPublishedBar({ title: 'Inbox', leading: null, onBack: null, navigate: () => undefined,
+    actions: [
+      { id: 'assistant', label: 'Chat', trailing: true, priority: 0, onSelect: () => { opened = true } },
+      { id: 'create', label: 'New item', priority: 100, primary: true, onSelect: () => undefined },
+    ],
+  }, { items: [{ id: 'alerts', kind: 'button', label: 'Alerts', accessibilityLabel: null, icon: 'bell',
+    priority: 50, collapse: 'auto', primary: false, disabled: false, selected: false, tone: null, badge: null, submit: false }],
+  handlers: { alerts: () => undefined } })
+  assert.deepEqual(published.bar.items.map((item) => item.id), ['create', 'alerts', 'assistant'])
+  assert.equal(published.bar.items.at(-1)?.collapse, 'auto')
+  assert.equal(published.bar.items.at(-1)?.priority, 0)
+  published.handlers.assistant?.()
+  assert.equal(opened, true)
+})
