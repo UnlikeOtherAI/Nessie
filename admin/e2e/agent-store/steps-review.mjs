@@ -95,9 +95,9 @@ export const reviewSteps = async (context, viewport) => {
   } else {
     await noteSend.click()
     assert.equal(await noteField.getAttribute('aria-invalid'), 'true')
-    const errorId = await noteField.getAttribute('aria-describedby')
-    assert.ok(errorId)
-    assert.equal(await form.locator(`#${errorId}`).getAttribute('role'), 'alert')
+    const describedBy = await noteField.getAttribute('aria-describedby')
+    const error = form.getByRole('alert')
+    assert.ok(describedBy?.split(/\s+/).includes(await error.getAttribute('id')))
     assert.deepEqual(await reviewDecisions(page), decisionsBeforeNote, 'an empty review note does not decide the submission')
   }
   await shoot(page, viewport, `review-ask-changes-empty${before ? '-before' : '-after'}`)
@@ -136,9 +136,9 @@ export const reviewSteps = async (context, viewport) => {
   } else {
     await rejectSend.click()
     assert.equal(await reasonField.getAttribute('aria-invalid'), 'true')
-    const errorId = await reasonField.getAttribute('aria-describedby')
-    assert.ok(errorId)
-    assert.equal(await reason.locator(`#${errorId}`).getAttribute('role'), 'alert')
+    const describedBy = await reasonField.getAttribute('aria-describedby')
+    const error = reason.getByRole('alert')
+    assert.ok(describedBy?.split(/\s+/).includes(await error.getAttribute('id')))
     assert.deepEqual(await reviewDecisions(rejecting), decisionsBeforeReject,
       'an empty rejection reason does not decide the submission')
   }
