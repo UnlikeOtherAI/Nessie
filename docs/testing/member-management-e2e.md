@@ -7,8 +7,7 @@ never contacts UOA or sends email. The fixture answers the people read model
 records every write by its path and the team it named (`?team=`). It proves
 desktop and phone flows for role changes, organisation activation, team
 removal, adding an existing organisation member, invitations (including an
-organisation invitation to several teams chosen by checkbox, with Select all /
-Deselect all and a refused empty selection, and a same-email, same-team
+organisation invitation to the current team without a team picker, and a same-email, same-team
 resubmission sent through to UOA), explicit resend and cancellation, team
 access, live permission withdrawal, request refusal and list refreshes.
 Member details save as they change: choosing a role writes it at once,
