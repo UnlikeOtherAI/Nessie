@@ -35,6 +35,8 @@ try {
     member.funding_request = { label: 'Ask for credits', enabled: true, disabled_reason: null,
       request: { method: 'POST', path: '/billing/v1/credits/funding-request', body: member.subject } }
     let pending
+    let releaseConfig
+    let holdConfig = true
     let requests = 0
     let currentPageRequests = 0
     let ended = 0
@@ -84,7 +86,10 @@ try {
       const config = { installationPublicId: publicId, hostOrigin: ADMIN_URL, frameOrigin: ADMIN_URL,
         framePath: `/site-agent/embed/${publicId}` }
       if (path.endsWith('/bootstrap')) return route.fulfill({ json: { data: config } })
-      if (path.endsWith('/config')) return route.fulfill({ json: { data: { ...config, enabled: true, canTeach: false } } })
+      if (path.endsWith('/config')) {
+        if (holdConfig) await new Promise((resolve) => { releaseConfig = resolve })
+        return route.fulfill({ json: { data: { ...config, enabled: true, canTeach: false } } })
+      }
       const input = route.request().postDataJSON()
       if (path.endsWith('/page')) return route.fulfill({ json: { data: { pageEpoch: input.pageEpoch } } })
       assert.ok(path.endsWith('/chat'))
@@ -99,6 +104,8 @@ try {
         json: { error: { code: 'CREDITS_EXHAUSTED', message: 'The team needs credits.' } } })
       if (scenario === 'provider') return route.fulfill({ status: 502,
         json: { error: { code: 'SITE_AGENT_MODEL_INVALID', message: 'safe' } } })
+      if (scenario === 'access') return route.fulfill({ status: 403,
+        json: { error: { code: 'SITE_AGENT_SCOPE_REQUIRED', message: 'safe' } } })
       if (scenario === 'service') return route.fulfill({ status: 503,
         json: { error: { code: 'SITE_AGENT_UNAVAILABLE', message: 'safe' } } })
       return route.fulfill({ json: { data: { reply: 'You can prepare a draft here.',
@@ -128,7 +135,13 @@ try {
       await frame.getByRole('textbox', { name: 'Message', exact: true }).waitFor()
       return frame
     }
-    let frame = await open()
+    const opening = open()
+    for (let i = 0; i < 200 && !releaseConfig; i += 1) await new Promise((resolve) => setTimeout(resolve, 25))
+    assert.ok(releaseConfig, 'The admitted frame did not request configuration')
+    await screenshot('connecting')
+    holdConfig = false
+    releaseConfig()
+    let frame = await opening
     if (!before) {
       assert.equal(await frame.getByRole('button', { name: 'Change team', exact: true }).count(), 0)
       assert.equal(await frame.getByText(/pays for AI usage/).count(), 0)
@@ -206,6 +219,12 @@ try {
       await send('credits')
       await frame.getByText('A billing manager can add credits.', { exact: true }).waitFor()
       await screenshot('member-no-request')
+      await send('access')
+      await frame.getByRole('button', { name: 'Try again', exact: true }).waitFor()
+      await screenshot('access')
+      await frame.getByRole('button', { name: 'Try again', exact: true }).click()
+      await frame.getByRole('textbox', { name: 'Message', exact: true }).waitFor()
+      await screenshot('access-reconnected')
       handoffFails = true
       await page.reload()
       for (let i = 0; i < 200; i += 1) {
@@ -230,6 +249,10 @@ try {
     } else {
       await screenshot('funding-requested')
       await screenshot('member-no-request')
+      await send('access')
+      await frame.getByRole('alert').waitFor()
+      await screenshot('access')
+      await screenshot('access-reconnected')
       await screenshot('reconnect')
       await screenshot('reconnected')
       const priorEnds = ended

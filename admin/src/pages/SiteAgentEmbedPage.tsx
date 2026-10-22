@@ -42,8 +42,8 @@ const SiteAgentEmbedContent = ({ reconnect }: { reconnect: () => void }) => {
   const [error, setError] = useState<'signIn' | 'connection' | null>(null)
   const [connectionAttempt, setConnectionAttempt] = useState(0)
   const [signingIn, setSigningIn] = useState(false)
-  // Only the same-origin dogfood mount carries this presentation fence. Generic
-  // external hosts never receive identity fields or choose the frame's payer.
+  // Nessie's same-origin mount adds a presentation fence. The reusable host
+  // contract proves identity and team at the server, without requiring this DOM marker.
   let expectedScope: string | null = null
   try {
     const frame = window.frameElement
@@ -53,8 +53,7 @@ const SiteAgentEmbedContent = ({ reconnect }: { reconnect: () => void }) => {
     expectedScope = host?.closest('[data-nessie-expected-team-scope]')
       ?.getAttribute('data-nessie-expected-team-scope') ?? null
   } catch { /* Cross-origin parents have an independent signed-in frame team. */ }
-  const firstParty = config.data?.hostOrigin === window.location.origin
-  const matchingScope = firstParty ? Boolean(expectedScope && expectedScope === content.key) : !expectedScope
+  const matchingScope = expectedScope === null || expectedScope === content.key
   const permitted = config.data?.enabled && requestedOrigin === config.data.hostOrigin && matchingScope
   useLayoutEffect(() => {
     if (!permitted || !config.data) return
@@ -100,7 +99,7 @@ const SiteAgentEmbedContent = ({ reconnect }: { reconnect: () => void }) => {
       admission={{ enabled: true, canTeach: config.data?.canTeach === true }}>
       <SiteAgentChat onReconnect={reconnect} creditRecovery={<BillingRecoveryNotice embedded />} />
     </SiteAgentProvider> : !error && !config.isError && !(config.data && !permitted)
-      ? <p role="status">{t('siteAgent.connecting')}</p> : null}
+      ? <p className="mt-auto" role="status">{t('siteAgent.connecting')}</p> : null}
     {error === 'connection' || config.isError || (config.data && !permitted) ? <div className="mt-auto grid gap-2">
       <p className="text-sm text-[color:var(--danger)]" role="alert">
         {t(error === 'signIn' ? 'siteAgent.signInFailed' : 'siteAgent.connectionRefused')}
