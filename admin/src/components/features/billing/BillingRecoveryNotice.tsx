@@ -8,6 +8,15 @@ import { rememberBillingReturn } from '../../../navigation/billing-return'
 import { Notice } from '../../primitives/Notice'
 import { BillingFundingRequest } from './BillingFundingRequest'
 
+const CreditLoadFailure = ({ retry, fetching }: { retry: () => void; fetching: boolean }) => {
+  const { t } = useTranslation('billing')
+  return <>
+    <p>{t('recovery.unavailable')}</p>
+    <button className="admin-button admin-button-secondary justify-self-start" type="button"
+      disabled={fetching} onClick={retry}>{t('recovery.retry')}</button>
+  </>
+}
+
 /**
  * A member cannot add credits, so they are offered UOA's request to whoever can, as one button. Without that
  * action they are told who adds credits; nothing sends them to a page they cannot act on.
@@ -15,13 +24,8 @@ import { BillingFundingRequest } from './BillingFundingRequest'
 const MemberFunding = ({ sms }: { sms: boolean }) => {
   const { t } = useTranslation('billing')
   const credits = useUoaBillingCredits()
-  if (credits.isError) return (
-    <>
-      <p>{t('recovery.unavailable')}</p>
-      <button className="admin-button admin-button-secondary justify-self-start" type="button"
-        disabled={credits.isFetching} onClick={() => { void credits.refetch() }}>{t('recovery.retry')}</button>
-    </>
-  )
+  if (credits.isError) return <CreditLoadFailure fetching={credits.isFetching}
+    retry={() => { void credits.refetch() }} />
   if (!credits.data) return null
   return credits.data.funding_request ? <BillingFundingRequest primary request={credits.data.funding_request} />
     : <p>{t(sms ? 'recovery.smsMemberNext' : 'recovery.member')}</p>
@@ -34,7 +38,8 @@ const EmbeddedFunding = () => {
   const [open, setOpen] = useState(false)
   const checkout = useRef<Window | null>(null)
   const data = credits.data
-  if (credits.isError) return <p>{t('recovery.unavailable')}</p>
+  if (credits.isError) return <CreditLoadFailure fetching={credits.isFetching}
+    retry={() => { void credits.refetch() }} />
   if (!data || !isManagerCredits(data)) return null
   return <>
     {data.capabilities.can_top_up ? <button className="admin-button admin-button-primary min-h-11" type="button"

@@ -33,6 +33,8 @@ try {
     let canManage = true
     let handoffFails = false
     let billingFails = false
+    let creditsFail = false
+    manager.capabilities.can_top_up = true
     member.funding_request = { label: 'Ask for credits', enabled: true, disabled_reason: null,
       request: { method: 'POST', path: '/billing/v1/credits/funding-request', body: member.subject } }
     let pending
@@ -73,6 +75,8 @@ try {
         scope: { organisationId: data.subject.organisation_id, teamId: data.subject.team_id,
           userId: data.subject.user_id, tokenVersion: 7 },
       } } })
+      if (path.endsWith('/credits') && creditsFail) return route.fulfill({ status: 503,
+        json: { error: { code: 'BILLING_PAYMENT_PROVIDER_UNAVAILABLE', message: 'safe' } } })
       if (path.endsWith('/credits')) return route.fulfill({ json: { data } })
       if (path.endsWith('/funding-request')) return route.fulfill({ json: { data: { delivered: true } } })
       if (path.includes('/top-ups/')) return route.fulfill({ json: { data: {
@@ -101,6 +105,7 @@ try {
       requests += 1
       currentPageRequests += 1
       if (scenario === 'pending') await new Promise((resolve) => { pending = resolve })
+      if (scenario === 'connection') return route.abort('connectionfailed')
       if (scenario === 'credits') return route.fulfill({ status: 402,
         json: { error: { code: 'CREDITS_EXHAUSTED', message: 'The team needs credits.' } } })
       if (scenario === 'provider') return route.fulfill({ status: 502,
@@ -171,7 +176,7 @@ try {
       assert.equal(await frame.evaluate(() => window.__frameFixtureId), marker,
         'Renewing the host API client must preserve the frame and conversation')
     }
-    for (const next of ['provider', 'service', 'billing-service']) {
+    for (const next of ['connection', 'provider', 'service', 'billing-service']) {
       await send(next)
       await frame.getByRole('alert').waitFor()
       if (!before) {
@@ -214,6 +219,27 @@ try {
     }
     await screenshot('billing-unavailable')
     billingFails = false
+    creditsFail = true
+    frame = await open()
+    await send('credits')
+    await frame.getByRole('alert').waitFor()
+    if (!before) await frame.getByRole('button', { name: 'Try again', exact: true }).waitFor()
+    await screenshot('credits-load-unavailable')
+    creditsFail = false
+    if (!before) {
+      await frame.getByRole('button', { name: 'Try again', exact: true }).click()
+      await frame.getByRole('button', { name: 'Add credits', exact: true }).waitFor()
+    }
+    manager.capabilities.can_top_up = false
+    frame = await open()
+    await send('credits')
+    await frame.getByRole('alert').waitFor()
+    if (!before) {
+      await frame.getByText('We can’t check billing access right now.', { exact: true }).waitFor()
+      assert.equal(await frame.getByRole('button', { name: 'Add credits', exact: true }).count(), 0)
+    }
+    await screenshot('manager-no-topup')
+    manager.capabilities.can_top_up = true
     canManage = false
     frame = await open()
     await send('credits')
