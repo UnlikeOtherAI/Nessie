@@ -432,6 +432,8 @@ try {
       'Version history has no Help tabs without page guidance')
     assert.equal(await documentFrame.getByRole('textbox', { name: 'Message', exact: true }).count(), 1,
       'The same authenticated Chat iframe remains available over history')
+    await documentFrame.getByRole('textbox', { name: 'Message', exact: true }).waitFor()
+    await documentPage.screenshot({ path: resolve(directory, `document-history-chat-${width}.png`), animations: 'disabled' })
     await closeChat(documentPage)
     await historyDialog.waitFor()
     await documentPage.screenshot({ path: resolve(directory, `document-window-${width}.png`), animations: 'disabled' })
