@@ -482,9 +482,17 @@ Set `ADMIN_ARCHITECTURE_EVIDENCE_DIR` outside the checkout for screenshots.
 `node admin/e2e/navigation-forms/run.mjs --surface=policy` narrows the existing
 form journey to the moved policy operations. `--surface=security` captures and
 asserts the change-password field errors at 1280 and 390 px; add `--before` when
-running the same capture script against the base revision. The unfiltered
-fixture also tests unrelated news, security and backlog flows. Billing-cycle/invoice and routed
-tool-feedback journeys cover the other moved facades. The composer-send-recovery
+running the same capture script against the base revision. `--surface=sprint`,
+`--surface=custom-app` and `--surface=pricing` capture the sprint name, malformed
+custom app address and pricing required/rate errors at 1280 and 390 px. The
+synthetic API asserts invalid submissions do not persist; the custom app's
+malformed URL attempt is rejected by the fixture API after the browser check is
+disabled. For paired captures, apply the fixture and runner changes to the
+`30f9d27e89` checkout without product-source changes, run the selected surface
+with `--before`, then run it on the final branch without that flag. The
+The unfiltered fixture also tests unrelated news, security and backlog flows.
+Billing-cycle/invoice and routed tool-feedback journeys cover the other moved
+facades. The composer-send-recovery
 journey verifies uploaded attachment persistence/retry; the connected-mail
 journey accepts `--attachments-only` to cover Gmail/mailbox upload, removal,
 reload and send without unrelated mail workflows. Contextual menu history uses

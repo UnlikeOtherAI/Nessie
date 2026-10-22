@@ -6,7 +6,10 @@ import { ADMIN_URL } from '../navigation/lib/config.mjs'
 import { assertFreshServersAvailable, startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
 
 const selectedSurface = process.argv.find((arg) => arg.startsWith('--surface='))?.slice('--surface='.length)
-if (selectedSurface && !['policy', 'news', 'security'].includes(selectedSurface)) throw new Error('Unknown surface')
+const productSurfaces = ['sprint', 'custom-app', 'pricing']
+if (selectedSurface && !['policy', 'news', 'security', ...productSurfaces].includes(selectedSurface)) {
+  throw new Error('Unknown surface')
+}
 const captureBaseline = process.argv.includes('--before')
 
 await assertFreshServersAvailable()
@@ -15,6 +18,84 @@ const browser = await launchBrowser()
 const artifacts = process.env.NESSIE_FORMS_ARTIFACTS_DIR ?? resolve('e2e/screenshots/navigation-forms')
 await mkdir(artifacts, { recursive: true })
 const errors = []
+const captureProductForm = async (page, surface, width) => {
+  const fixtureSurface = surface === 'sprint' ? 'backlog' : surface
+  await page.goto(`${ADMIN_URL}/e2e/navigation-forms/index.html?surface=${fixtureSurface}`)
+  let form
+  if (surface === 'sprint') {
+    await page.getByRole('button', { name: 'Add sprint', exact: true }).click()
+    const dialog = page.getByRole('dialog')
+    form = dialog.locator('form')
+    await form.getByLabel('Sprint name').waitFor()
+  } else {
+    form = page.getByRole('dialog').locator('form')
+    await form.waitFor()
+  }
+
+  if (surface === 'sprint') {
+    await form.evaluate((element) => element.requestSubmit())
+    const field = form.getByLabel('Sprint name')
+    if (!captureBaseline) {
+      assert.equal(await form.evaluate((element) => element.noValidate), true)
+      await form.getByRole('alert').waitFor()
+      assert.equal(await field.getAttribute('aria-invalid'), 'true')
+      assert.ok(await field.getAttribute('aria-describedby'))
+      assert.equal(await page.evaluate(() => window.formsFixture.calls
+        .some((call) => typeof call !== 'string' && call.path.endsWith('/iterations'))), false)
+    }
+    await page.screenshot({ path: resolve(artifacts,
+      `sprint-empty-${captureBaseline ? 'before' : 'after'}-${width}.png`), fullPage: true })
+  } else if (surface === 'custom-app') {
+    const field = form.getByLabel('App address')
+    await field.fill('not a valid URL')
+    await form.evaluate((element) => element.requestSubmit())
+    if (!captureBaseline) {
+      assert.equal(await form.evaluate((element) => element.noValidate), true)
+      await form.getByRole('alert').waitFor()
+      assert.equal(await field.getAttribute('aria-invalid'), 'true')
+      assert.ok(await field.getAttribute('aria-describedby'))
+      assert.equal(await page.evaluate(() => window.formsFixture.calls
+        .filter((call) => typeof call !== 'string' && call.path === '/api/apps/custom').length), 1)
+      assert.equal((await page.evaluate(() => window.formsFixture.saved())).customApps, 0,
+        'a rejected URL does not create a custom app')
+    } else {
+      assert.equal(await page.evaluate(() => window.formsFixture.calls
+        .some((call) => typeof call !== 'string' && call.path === '/api/apps/custom')), false)
+    }
+    await page.screenshot({ path: resolve(artifacts,
+      `custom-app-invalid-url-${captureBaseline ? 'before' : 'after'}-${width}.png`), fullPage: true })
+  } else {
+    const provider = form.getByLabel('Provider')
+    const pattern = form.getByLabel('Model pattern')
+    await form.evaluate((element) => element.requestSubmit())
+    await form.getByRole('alert').first().waitFor()
+    if (!captureBaseline) {
+      await form.getByRole('alert').first().waitFor()
+      assert.equal(await provider.getAttribute('aria-invalid'), 'true')
+      assert.ok(await provider.getAttribute('aria-describedby'))
+      assert.equal(await pattern.getAttribute('aria-invalid'), 'true')
+      assert.ok(await pattern.getAttribute('aria-describedby'))
+      assert.equal(await page.evaluate(() => window.formsFixture.calls
+        .some((call) => typeof call !== 'string' && call.path === '/api/ledger/tokens/pricing')), false)
+    }
+    await page.screenshot({ path: resolve(artifacts,
+      `pricing-required-${captureBaseline ? 'before' : 'after'}-${width}.png`), fullPage: true })
+    await provider.fill('fixture-provider')
+    await pattern.fill('fixture-model')
+    await form.getByLabel('Input rate').fill('-1')
+    await form.evaluate((element) => element.requestSubmit())
+    if (!captureBaseline) {
+      const rate = form.getByLabel('Input rate')
+      await form.locator('input[aria-invalid="true"]').first().waitFor()
+      assert.equal(await rate.getAttribute('aria-invalid'), 'true')
+      assert.ok(await rate.getAttribute('aria-describedby'))
+      assert.equal(await page.evaluate(() => window.formsFixture.calls
+        .some((call) => typeof call !== 'string' && call.path === '/api/ledger/tokens/pricing')), false)
+    }
+    await page.screenshot({ path: resolve(artifacts,
+      `pricing-invalid-rate-${captureBaseline ? 'before' : 'after'}-${width}.png`), fullPage: true })
+  }
+}
 try {
   const viewports = selectedSurface ? [[390, 844], [1280, 800]] : [[390, 844], [820, 1180], [1440, 1000]]
   for (const [width, height] of viewports) {
@@ -22,6 +103,11 @@ try {
     const page = await context.newPage()
     await page.emulateMedia({ reducedMotion: 'reduce' })
     page.on('pageerror', (error) => errors.push(String(error)))
+    if (selectedSurface && productSurfaces.includes(selectedSurface)) {
+      await captureProductForm(page, selectedSurface, width)
+      await context.close()
+      continue
+    }
     for (const surface of ['policy', 'news', 'security'].filter((value) => !selectedSurface || value === selectedSurface)) {
       await page.goto(`${ADMIN_URL}/e2e/navigation-forms/index.html?surface=${surface}${surface === 'news' ? '&tab=news' : ''}`)
       const footer = page.locator('.admin-page-footer')
@@ -115,6 +201,9 @@ try {
     await page.getByText('More selected reply', { exact: true }).waitFor()
     assert.equal(await page.locator('.admin-page-footer').count(), 0)
     await page.screenshot({ path: resolve(artifacts, `replies-${width}.png`), fullPage: true })
+    if (!selectedSurface) {
+      for (const surface of productSurfaces) await captureProductForm(page, surface, width)
+    }
     await context.close()
   }
   assert.deepEqual(errors, [])
