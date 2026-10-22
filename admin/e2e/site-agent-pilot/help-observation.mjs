@@ -42,7 +42,7 @@ export const verifyHelpObservation = async ({ page, frame, send, requests, until
       assert.equal(input.page.epoch, requests[first].page.epoch, 'Returning to Chat must retain the admitted host page')
       return { reply: 'I can help with the current page.' }
     }])
-    await frame.getByText('Chat is ready.', { exact: true }).waitFor()
+    await frame.getByText('I can help with the current page.', { exact: true }).waitFor()
     assert.equal(requests.length - first, 3)
     assert.equal(await frame.getByRole('alert').count(), 0)
   } finally { release() }

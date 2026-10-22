@@ -144,6 +144,10 @@ try {
       await page.screenshot({ path: resolve(output, file), animations: 'disabled', fullPage: false })
       return file
     }
+    if (!before) {
+      const doorway = page.getByRole('button', { name: screen.help ? 'Help and chat' : 'Chat', exact: true })
+      await doorway.or(page.getByRole('button', { name: 'More page actions', exact: true })).first().waitFor()
+    }
     await shot('closed')
     if (before) {
       let oldAction = page.getByRole('button', { name: 'Help and chat', exact: true }).first()
