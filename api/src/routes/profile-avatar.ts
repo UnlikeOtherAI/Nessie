@@ -1,7 +1,6 @@
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify'
 
 import { createApiResponse, sendApiError } from '../lib/api.js'
-import { clearProfileAvatarMirror } from '../services/uoa-profile-mirror.js'
 import { readAvatarUpload, sendAvatarRelayError } from './avatar-upload.js'
 import {
   deleteUoaUserAvatar,
@@ -56,22 +55,6 @@ export const registerProfileAvatarRoutes = (
     return { userId: actorContext.actor.actorId, uoaSub }
   }
 
-  /**
-   * The picture now lives at UOA and the local `User.avatarUrl` mirror holds
-   * the previous one, so it is dropped once the relay succeeded. Display data:
-   * a failure here must not turn a stored picture into an error.
-   */
-  const dropStaleMirror = async (
-    request: FastifyRequest,
-    userId: string,
-  ): Promise<void> => {
-    try {
-      await clearProfileAvatarMirror(prisma, userId)
-    } catch (error) {
-      request.log.warn({ err: error }, 'uoa profile avatar mirror clear failed')
-    }
-  }
-
   app.put('/api/auth/me/avatar/uoa', { config: { sessionAuthority: 'organization' } }, async (request, reply) => {
     const subject = await requireOwnSubject(request, reply)
     if (!subject) return reply
@@ -92,7 +75,6 @@ export const registerProfileAvatarRoutes = (
       throw error
     }
 
-    await dropStaleMirror(request, subject.userId)
     return createApiResponse({ ok: true })
   })
 
@@ -113,7 +95,6 @@ export const registerProfileAvatarRoutes = (
       throw error
     }
 
-    await dropStaleMirror(request, subject.userId)
     return createApiResponse({ ok: true })
   })
 }

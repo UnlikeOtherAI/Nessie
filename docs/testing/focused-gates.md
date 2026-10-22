@@ -523,3 +523,10 @@ Turbo, with the Clients directory migration applied.
 and 390 px against controlled HTTP/WebSocket boundaries. Evidence belongs in
 `CLIENTS_DIRECTORY_EVIDENCE_DIR` outside the worktree;
 `CLIENTS_DIRECTORY_BASELINE=1` captures the base revision's stale states.
+UOA reference-only webhook authentication/team mapping and the profile-authority
+migration use the API `test:live-directory` gate, including
+`uoa-directory-webhook.test.ts` and `uoa-profile-mirror.test.ts`, with an exported
+`DATABASE_URL`. The migration test creates an isolated transactional schema,
+proves UOA profile removal and local-account preservation, and rejects a renewed
+profile copy. The provider contract and rollout order are in
+[UOA directory events](../standards/uoa-directory-events.md).
