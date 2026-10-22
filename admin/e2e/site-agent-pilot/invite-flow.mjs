@@ -14,16 +14,12 @@ export const verifyInviteJourney = async ({ page, frame, send, queue, requests, 
   const first = requests.length
   const goal = 'Invite a colleague by email. I will give you the address when the form is open.'
   await send(goal, [
-    async (input) => {
-      await page.screenshot({ path: resolve(directory, `invite-projects-${width}.png`), animations: 'disabled' })
-      return { reply: '', action: { name: 'page_click', arguments: {
-        ref: currentControl(input, 'Open admin'),
-      } } }
-    },
-    async (input) => {
+    (input) => ({ reply: '', action: { name: 'page_click', arguments: {
+      ref: currentControl(input, 'Open admin'),
+    } } }),
+    (input) => {
       assert.equal(input.page.routeTemplate, '/admin')
       assert.equal(input.messages.some((message) => message.content === goal), true)
-      await page.screenshot({ path: resolve(directory, `invite-admin-${width}.png`), animations: 'disabled' })
       return { reply: '', action: { name: 'page_click', arguments: {
         ref: currentControl(input, 'Open People'),
       } } }
@@ -31,18 +27,14 @@ export const verifyInviteJourney = async ({ page, frame, send, queue, requests, 
     async (input) => {
       assert.equal(input.page.routeTemplate, '/admin/people')
       await page.getByRole('button', { name: 'Invite people', exact: true }).waitFor()
-      await page.screenshot({ path: resolve(directory, `invite-people-${width}.png`), animations: 'disabled' })
       return { reply: '', action: { name: 'page_inspect', arguments: {} } }
     },
     (input) => ({ reply: '', action: { name: 'page_click', arguments: {
       ref: inspectedControl(input, 'Invite people'),
     } } }),
-    async (input) => {
-      await page.screenshot({ path: resolve(directory, `invite-choice-${width}.png`), animations: 'disabled' })
-      return { reply: '', action: { name: 'page_click', arguments: {
-        ref: currentControl(input, 'Invite by email'),
-      } } }
-    },
+    (input) => ({ reply: '', action: { name: 'page_click', arguments: {
+      ref: currentControl(input, 'Invite by email'),
+    } } }),
     (input) => {
       assert.equal(input.page.routeTemplate, '/admin/people')
       assert.ok(currentControl(input, 'Email'))
@@ -72,9 +64,8 @@ export const verifyInviteJourney = async ({ page, frame, send, queue, requests, 
         fields: [{ ref: currentControl(input, 'Email'), value: email }],
       } } }
     },
-    async (input) => {
+    (input) => {
       assert.equal(input.result?.status, 'dispatched')
-      await page.screenshot({ path: resolve(directory, `invite-filled-${width}.png`), animations: 'disabled' })
       return { reply: '', action: { name: 'page_click', arguments: {
         ref: currentControl(input, 'Send invitation'),
       } } }
