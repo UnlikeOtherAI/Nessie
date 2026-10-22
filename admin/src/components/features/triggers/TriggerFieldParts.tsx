@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
 
 import { fieldLabelClass } from './trigger-config'
+import { renderFieldError } from '../../shared/FormFieldError'
 
 /**
  * The two pieces every typed trigger's fields are built from
@@ -12,9 +13,7 @@ import { fieldLabelClass } from './trigger-config'
 
 export const TriggerFieldError = ({ field, message }: { field: string; message?: string }) =>
   message ? (
-    <p className="text-xs text-[color:var(--danger-text)]" data-field-error={field} role="alert">
-      {message}
-    </p>
+    <div data-field-error={field}>{renderFieldError(field, message)}</div>
   ) : null
 
 export const TriggerFieldSection = ({

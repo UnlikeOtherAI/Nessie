@@ -140,7 +140,8 @@
       "wide": "Široká obrazovka",
       "tablet": "Tablet",
       "phone": "Telefon"
-    }
+    },
+    "invalidAddress": "Zadejte platnou adresu HTTPS."
   },
   "viewer": {
     "status": {

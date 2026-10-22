@@ -5,6 +5,8 @@ import { useSaveSpecialist, useSpecialistCandidates } from '../../../../facades/
 import { formErrorMessage } from '../../../../facades/forms/form-errors'
 import { useAutosave } from '../../../../hooks/useAutosave'
 import { Dialog } from '../../../shared/Dialog'
+import { FormField } from '../../../shared/FormField'
+import { Select, Textarea } from '../../../shared/FormControls'
 import { QueryState } from '../../../shared/QueryState'
 import { SaveStatus } from '../../../shared/SaveStatus'
 import { SwitchRow } from '../../../shared/SwitchRow'
@@ -24,12 +26,14 @@ export const SpecialistRelationshipEditor = ({ coordinatorAgentId, edge, target,
   onClose: () => void
 }) => {
   const { t } = useTranslation('specialistTeams')
+  const { t: commonText } = useTranslation('common')
   const candidates = useSpecialistCandidates(coordinatorAgentId, !edge)
   const save = useSaveSpecialist()
   const [specialistAgentId, setSpecialistAgentId] = useState(edge?.specialistAgentId ?? '')
   const [purpose, setPurpose] = useState(edge?.purpose ?? '')
   const [enabled, setEnabled] = useState(edge?.enabled ?? true)
   const [error, setError] = useState<string | null>(null)
+  const [attemptedCreate, setAttemptedCreate] = useState(false)
   // Whether delegation is on, as stored: the relationship as opened, then each save that landed.
   const storedEnabled = useRef(edge?.enabled ?? true)
   const autosave = useAutosave<{ enabled: boolean; purpose: string }>(
@@ -45,6 +49,7 @@ export const SpecialistRelationshipEditor = ({ coordinatorAgentId, edge, target,
   )
   const create = (event: FormEvent) => {
     event.preventDefault()
+    setAttemptedCreate(true)
     if (edge || !specialistAgentId || !purpose.trim()) return
     save.mutate({ coordinatorAgentId, specialistAgentId, purpose: purpose.trim(), enabled }, { onSuccess: onClose })
   }
@@ -58,13 +63,13 @@ export const SpecialistRelationshipEditor = ({ coordinatorAgentId, edge, target,
   return (
     <Dialog open onClose={onClose} dismissDisabled={!edge && save.isPending}
       title={edge ? t('editRelationship') : t('addSpecialist')}>
-      <form className="grid gap-4" onSubmit={create}>
+      <form className="grid gap-4" noValidate onSubmit={create}>
         {edge ? <p className="font-medium text-[color:var(--tx)]">{target?.name}</p> : (
           <QueryState query={candidates} loadingLabel={t('loading')} errorLabel={t('candidatesUnavailable')}>
             {() => (
-              <label className="grid gap-1 text-sm">
-                <span>{t('specialist')}</span>
-                <select aria-label={t('specialist')} className="admin-input" value={specialistAgentId} required
+              <FormField error={attemptedCreate && !specialistAgentId ? commonText('required') : undefined}
+                label={t('specialist')} required>
+                <Select value={specialistAgentId}
                   onChange={(event) => setSpecialistAgentId(event.target.value)}>
                   <option value="">{t('chooseSpecialist')}</option>
                   {candidates.data?.agents.map((agent) => (
@@ -72,24 +77,22 @@ export const SpecialistRelationshipEditor = ({ coordinatorAgentId, edge, target,
                       {agent.name}{agent.model ? ` — ${agent.model}` : ''}
                     </option>
                   ))}
-                </select>
+                </Select>
                 {candidates.data?.agents.length === 0 ? <span className="text-[color:var(--tx2)]">{t('noCandidates')}</span> : null}
-              </label>
+              </FormField>
             )}
           </QueryState>
         )}
-        <label className="grid gap-1 text-sm">
-          <span>{t('purpose')}</span>
-          <textarea aria-label={t('purpose')} className="admin-input" value={purpose} maxLength={1000} required rows={3}
+        <FormField error={!purpose.trim() && (edge || attemptedCreate)
+          ? edge ? t('purposeRequired') : commonText('required') : undefined} label={t('purpose')} required>
+          <Textarea value={purpose} maxLength={1000} rows={3}
             onBlur={autosave.flush}
             onChange={(event) => {
               setPurpose(event.target.value)
               write({ enabled, purpose: event.target.value }, true)
             }} />
-          {edge && !purpose.trim()
-            ? <span className="text-xs text-[color:var(--danger-text)]" role="alert">{t('purposeRequired')}</span>
-            : <span className="text-xs text-[color:var(--tx2)]">{t('purposeHint')}</span>}
-        </label>
+          <span className="text-xs text-[color:var(--tx2)]">{t('purposeHint')}</span>
+        </FormField>
         <SwitchRow checked={enabled} label={t('enabled')} onChange={(next) => {
           setEnabled(next)
           write({ enabled: next, purpose }, false)
