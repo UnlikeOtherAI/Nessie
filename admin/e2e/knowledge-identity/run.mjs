@@ -49,7 +49,7 @@ try {
         sheets:[{index:0,name:'Sheet1',color:null,hidden:false}],snapshot:{bytes:snapshot,seq:0},
         viewer:{canWrite:true,actor:{id:fixture.ids.user,type:'user',displayName:'Alex',color:'#2563eb'}}})
       if(path.endsWith('/spreadsheet/ops')) return json({batches:[],headSeq:0,hasMore:false})
-      if(path.endsWith('/spreadsheet/filters/0')) return json({sheet:0,filter:{columns:{},hiddenRows:[],appliedAtSeq:'0'}})
+      if(path.endsWith('/spreadsheet/filters/0')) return json({sheet:0,filter:null})
       if(path.endsWith('/presence')) return json({})
       return route.fallback()
     })
