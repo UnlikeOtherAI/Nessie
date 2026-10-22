@@ -75,6 +75,10 @@ try {
       const input = route.request().postDataJSON()
       if (path.endsWith('/page')) return route.fulfill({ json: { data: { pageEpoch: input.pageEpoch } } })
       assert.ok(path.endsWith('/chat'))
+      if (!before && requests > 0 && canManage && scenario !== 'ready') {
+        assert.ok(input.messages.some((message) => message.role === 'assistant'
+          && message.content === 'You can prepare a draft here.'), 'Follow-ups must retain the preceding reply')
+      }
       requests += 1
       if (scenario === 'pending') await new Promise((resolve) => { pending = resolve })
       if (scenario === 'credits') return route.fulfill({ status: 402,
