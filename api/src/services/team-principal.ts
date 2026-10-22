@@ -25,16 +25,14 @@ export class UoaSubjectConflictError extends Error {
 
 export type PrincipalIdentityInput = {
   avatarUrl?: string
-  // What the provider asserted, if anything. A row created without one is named
-  // by its email address until the provider supplies a name — Nessie does not
-  // manufacture one (see `identity-display.ts`).
+  // Transient provider assertions. Only generic OIDC principals store them;
+  // UOA principals retain their stable subject and resolve profiles upstream.
   displayName?: string
   email: string
   uoaSub?: string
 }
 
-// A brand-new row still needs a value in the non-null column. The email address
-// is the honest placeholder: it is what we actually know about the person.
+// Generic OIDC principals preserve their existing email/display behavior.
 const initialDisplayName = (input: PrincipalIdentityInput): string =>
   input.displayName?.trim() || input.email
 
