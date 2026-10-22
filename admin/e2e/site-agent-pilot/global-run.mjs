@@ -36,7 +36,9 @@ const until = async (read, message) => {
   }
   throw new Error(message)
 }
-const openChat = (page) => openChatDoorway(page, { hasHelp: false })
+const openChat = (page) => openChatDoorway(page, {
+  hasHelp: new URL(page.url()).pathname === '/admin/site-agents',
+})
 const closeChat = (page) => closeChatRail(page, { hasHelp: false })
 try {
   const health = await fetch(`${ADMIN_URL}/e2e/site-agent-pilot/global.html`)
@@ -224,13 +226,13 @@ try {
       Buffer.from(screenshotUrl.slice('data:image/jpeg;base64,'.length), 'base64'))
     await page.screenshot({ path: resolve(directory, `global-screenshot-preview-${width}.png`),
       animations: 'disabled' })
-    const directChatAction = page.getByRole('button', { name: 'Chat', exact: true }).filter({ visible: true })
-    const doorway = await directChatAction.count() ? directChatAction.first()
+    const directHelpAction = page.getByRole('button', { name: 'Help and chat', exact: true }).filter({ visible: true })
+    const doorway = await directHelpAction.count() ? directHelpAction.first()
       : page.getByRole('button', { name: 'More page actions', exact: true }).filter({ visible: true }).first()
-    const doorwayIcon = await directChatAction.count() ? 'circleHelp' : 'ellipsis'
+    const doorwayIcon = await directHelpAction.count() ? 'circleHelp' : 'ellipsis'
     const decorativeHelpIcon = doorway.locator(`svg[data-icon="${doorwayIcon}"][aria-hidden="true"]`)
     const iconBounds = await decorativeHelpIcon.boundingBox()
-    assert.ok(iconBounds, 'the visible Chat doorway or its existing More control is visible on the underlying page')
+    assert.ok(iconBounds, 'the Help and chat doorway or its existing More control is visible on the underlying page')
     const iconInk = await frame.evaluate(async ({ src, bounds }) => {
       const image = new Image(); image.src = src; await image.decode()
       const canvas = document.createElement('canvas'); canvas.width = image.width; canvas.height = image.height
@@ -286,10 +288,10 @@ try {
     assert.equal(procedureSave.context.messages.at(-1).content.includes('Copy the installation script.'), false)
     assert.ok(!procedureSave.page.text.includes('Remember how to install'))
     if (width === 390) {
-      await page.getByTestId('help-rail').getByRole('button', { name: 'Close', exact: true }).focus()
+      await page.getByRole('tab', { name: 'Chat', exact: true }).focus()
       await page.keyboard.press('Tab')
       await until(() => frame.evaluate(() => document.hasFocus()), 'Tab did not enter protected Chat')
-      await page.getByTestId('help-rail').getByRole('button', { name: 'Close', exact: true }).focus()
+      await page.getByTestId('help-rail').getByRole('button', { name: 'Hide help', exact: true }).focus()
       await page.keyboard.press('Shift+Tab')
       await until(() => frame.evaluate(() => document.hasFocus()), 'Shift+Tab did not wrap into protected Chat')
       for (let step = 0; step < 12; step += 1) {
@@ -377,7 +379,7 @@ try {
       await composePage.screenshot({ path: resolve(directory, `compose-chat-${width}.png`), animations: 'disabled' })
       await closeChat(composePage)
       await openChat(composePage)
-      await composePage.getByRole('textbox', { name: 'Message', exact: true }).waitFor()
+      await composeFrame.getByRole('textbox', { name: 'Message', exact: true }).waitFor()
       await closeChat(composePage)
       if (width === 390) await composePage.getByRole('dialog', { name: 'Chat', exact: true })
         .waitFor({ state: 'hidden' })

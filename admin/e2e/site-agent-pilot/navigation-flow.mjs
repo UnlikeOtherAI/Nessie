@@ -14,7 +14,7 @@ const currentControl = (input, name) => {
 export const verifySiteAgentNavigation = async ({ page, origin, queue, requests, frameForPage, directory, width }) => {
   await page.goto(`${origin}/admin/site-agents?fixtureList=1`)
   await page.getByRole('button', { name: 'Open Journey product', exact: true }).waitFor()
-  await openChatDoorway(page, { hasHelp: false })
+  await openChatDoorway(page, { hasHelp: true })
   const frame = await frameForPage(page)
   await frame.getByRole('textbox', { name: 'Message', exact: true }).waitFor()
   const goal = 'Otevři Journey product, změň název na Journey reviewed, ulož a vrať mě na seznam.'
@@ -61,7 +61,7 @@ export const verifySiteAgentNavigation = async ({ page, origin, queue, requests,
   assert.equal(writes.length, 1, 'The model must submit the editor once, then observe its visible result')
   assert.ok(writes[0].startsWith('PATCH /api/site-agents/'))
   if (!await frame.getByRole('textbox', { name: 'Message', exact: true }).isVisible()) {
-    await openChatDoorway(page, { hasHelp: false })
+    await openChatDoorway(page, { hasHelp: true })
   }
   await page.screenshot({ path: resolve(directory, `actual-list-editor-navigation-${width}.png`), animations: 'disabled' })
   return frame
