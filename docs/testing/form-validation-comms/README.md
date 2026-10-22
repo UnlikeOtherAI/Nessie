@@ -104,6 +104,29 @@ idempotent retry and the insufficient-credit response.
 
 The paired folders also include both validation states at the other viewport.
 
+## SMS short-choice and business address fields
+
+A focused synthetic fixture renders the actual `RequirementField` with a
+short select choice. On submit, both revisions block a write; final marks the
+choice group invalid and links it to the small inline message. The 30f9 state
+shows the older boxed error.
+
+| Before | After |
+| --- | --- |
+| ![Before, SMS short choice required, desktop 1280](screenshots/before/requirement-short-choice-1280.png) | ![After, SMS short choice required, desktop 1280](screenshots/after/requirement-short-choice-1280.png) |
+| ![Before, SMS short choice required, phone 390](screenshots/before/requirement-short-choice-390.png) | ![After, SMS short choice required, phone 390](screenshots/after/requirement-short-choice-390.png) |
+
+The same fixture renders the actual `BusinessAddress` component with an empty
+new address. On 30f9 Save remains disabled and the legal Replace route cannot
+reach this form, so the baseline pair records that empty state without a
+submit. Final allows the click and shows inline errors; the fixture confirms
+no address request was made.
+
+| Before | After |
+| --- | --- |
+| ![Before, empty business address form, desktop 1280](screenshots/before/business-address-empty-1280.png) | ![After, business address field errors, desktop 1280](screenshots/after/business-address-empty-1280.png) |
+| ![Before, empty business address form, phone 390](screenshots/before/business-address-empty-390.png) | ![After, business address field errors, phone 390](screenshots/after/business-address-empty-390.png) |
+
 ## Channel activation
 
 The synthetic mailbox is added, synced, assigned a reader, and its empty
@@ -183,3 +206,8 @@ against 30f9 for the Before images.
 Feedback captures use `pnpm --filter @nessie/admin exec node
 e2e/index-consistency/feedback-validation.mjs`; set
 `FORM_VALIDATION_EXPECT_INLINE=0` for the 30f9 baseline.
+
+SMS component captures use `pnpm --filter @nessie/admin exec node
+e2e/sms-form-validation/run.mjs`; set `FORM_VALIDATION_EXPECT_INLINE=0` for
+the 30f9 baseline. The fixture uses a fake API client and asserts that neither
+invalid flow writes an address or requirement answer.
