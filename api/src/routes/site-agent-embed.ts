@@ -54,10 +54,11 @@ export const registerSiteAgentEmbedRoutes = (
     const surface = await installationFor(request, reply)
     if (!surface) return reply
     if (query.origin !== surface.config.hostOrigin
-      || (request.headers.origin && request.headers.origin !== surface.config.hostOrigin)) {
+      || (request.headers.origin && request.headers.origin !== surface.config.hostOrigin
+        && request.headers.origin !== deps.siteAgentFrameOrigin)) {
       return sendApiError(reply, 403, 'ORIGIN_FORBIDDEN', 'This website is not registered for this site agent.')
     }
-    if (request.headers.origin) reply.header('Access-Control-Allow-Origin', surface.config.hostOrigin)
+    if (request.headers.origin) reply.header('Access-Control-Allow-Origin', request.headers.origin)
     return createApiResponse(surface.config)
   })
   // Nginx's internal auth_request consumes this only for the dedicated frame document.
