@@ -229,3 +229,52 @@ databaseTest('a concurrent original-binding replacement cannot publish the prepa
     assert.equal(await f.db.uoaAssuranceCredential.count({ where: { subject: f.identity.subject } }), 1)
   } finally { await f.cleanup() }
 })
+
+databaseTest('refresh waits on original custody before locking any refresh-token row', async () => {
+  const f = await setup()
+  const url = new URL(process.env.DATABASE_URL!)
+  url.searchParams.set('connection_limit', '1')
+  const rotator = new PrismaClient({ datasourceUrl: url.toString() })
+  const pid = (await rotator.$queryRaw<Array<{ pid: number }>>`SELECT pg_backend_pid() AS pid`)[0]!.pid
+  let unlock!: () => void, held!: () => void
+  const release = new Promise<void>(resolve => { unlock = resolve })
+  const ready = new Promise<void>(resolve => { held = resolve })
+  let rotation: Promise<unknown> | undefined
+  const revocation = f.db.$transaction(async tx => {
+    await tx.uoaAssuranceCredential.update({ where: { id: f.proof.id }, data: { revokedAt: new Date() } })
+    held()
+    await release
+    await tx.refreshToken.updateMany({ where: { familyId: f.issued.familyId }, data: { revokedAt: new Date() } })
+  }, { timeout: 15_000 })
+  try {
+    await ready
+    // Attach the rejection handler immediately; the original stays locked until
+    // the lock graph is inspected, so no elapsed-time threshold defines success.
+    rotation = consumeRefreshToken(rotator, { rawToken: f.issued.rawToken, authSecret: encryption,
+      encryption, ttlSeconds: 300, advanceUoaSessionBinding: async () => {},
+      refreshUoaSession: async input => success(input) }).then(() => assert.fail('Revoked original'), error => {
+      assert.ok(error instanceof UoaRefreshBindingError)
+    })
+    let waiting = false
+    for (let attempt = 0; attempt < 200; attempt += 1) {
+      const rows = await f.db.$queryRaw<Array<{ waiting: boolean }>>`
+        SELECT wait_event_type='Lock' AS waiting FROM pg_stat_activity WHERE pid=${pid}`
+      if (rows[0]?.waiting) { waiting = true; break }
+      await new Promise(resolve => setTimeout(resolve, 25))
+    }
+    assert.equal(waiting, true, 'Rotation must be waiting behind original revocation')
+    const locks = await f.db.$queryRaw<Array<{ count: number }>>`
+      SELECT count(*)::int AS count FROM pg_locks WHERE pid=${pid}
+        AND relation='refresh_tokens'::regclass AND mode='RowExclusiveLock'`
+    assert.equal(locks[0]!.count, 0, 'Original custody must be locked before token mutation')
+    unlock()
+    await revocation
+    await rotation
+    assert.equal(await f.db.refreshToken.count({ where: { familyId: f.issued.familyId } }), 1)
+  } finally {
+    unlock()
+    await Promise.allSettled([revocation, rotation])
+    await rotator.$disconnect()
+    await f.cleanup()
+  }
+})
