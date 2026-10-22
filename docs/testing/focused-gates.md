@@ -944,3 +944,11 @@ use the API `test:live-directory` gate, including
 `test:authority-cutover` gate, which verifies digest binding, conflicts, local
 account preservation and unchanged product grants. The provider contract and rollout order are in
 [UOA directory events](../standards/uoa-directory-events.md).
+
+`test:refresh-original` on `@nessie/api` runs the refresh-family unit and PostgreSQL
+race suites plus the confidential original-proof wire fixtures. Export
+`DATABASE_URL` and `TZ=UTC`, then run `pnpm exec turbo run test:refresh-original
+--filter=@nessie/api --concurrency=1`. It covers reference/deadline/client/connection
+substitution, original revocation during I/O, legacy no-proof refusal to upgrade,
+exact ordinary selected scope/version, stable custody IDs and interaction-required
+source-family preservation. Provider HTTP is synthetic; no live sign-in is issued.
