@@ -128,7 +128,7 @@ test('a mailbox row repairs its Add channel choice without reloading endpoints',
   let enrolled = false
   const paths: string[] = []
   mock.method(globalThis, 'fetch', async (url: string) => { paths.push(url)
-    return reply({ account: mail, availableMailbox: enrolled ? null : availableMailbox }) })
+    return reply({ account: null, availableMailbox: enrolled ? null : availableMailbox }) })
   await refreshClientsDirectory(cache, api, { kind: 'connected-mail-account', id: mail.id, source: 'mailbox' })
   assert.deepEqual(cache.getQueryData<{ availableMailboxes: unknown[] }>(customerCommsKeys.endpoints())?.availableMailboxes,
     [availableMailbox])

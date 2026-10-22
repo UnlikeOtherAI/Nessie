@@ -96,7 +96,8 @@ export const refreshClientsDirectory = (
           const row = await api.get(`/api/mail/accounts/${change.source}/${change.id}`, CommsMailDirectoryEntrySchema)
           if (!isCurrentTeamContent(content)) return
           cache.setQueryData<ConnectedMailAccountRecord[]>(connectedMailKeys.accounts(), (rows) => rows &&
-            [...rows.filter((item) => item.id !== change.id || item.source !== change.source), row.account])
+            [...rows.filter((item) => item.id !== change.id || item.source !== change.source),
+              ...(row.account ? [row.account] : [])])
           if (change.source === 'mailbox') {
             cache.setQueryData<CommsEndpointListResponse>(customerCommsKeys.endpoints(), (value) => value && {
               ...value, availableMailboxes: replace(value.availableMailboxes, change.id, row.availableMailbox),
