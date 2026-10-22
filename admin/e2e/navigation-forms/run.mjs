@@ -50,7 +50,7 @@ try {
         if (!captureBaseline) {
           await dialog.getByText('Enter your current password.', { exact: true }).waitFor()
           await dialog.getByText('At least 8 characters', { exact: true }).waitFor()
-          await dialog.getByText('New passwords do not match.', { exact: true }).waitFor()
+          await dialog.getByText('Required', { exact: true }).waitFor()
           for (const field of [current, next, confirm]) {
             assert.equal(await field.getAttribute('aria-invalid'), 'true')
             assert.ok(await field.getAttribute('aria-describedby'))
