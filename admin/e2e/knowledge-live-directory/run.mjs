@@ -86,7 +86,8 @@ try {
     const current = page => page.locator('[data-phone-navigation-layer="current"]')
     const row = (page,id) => page.locator(`[data-finder-row="${id}"]:visible`).first()
     const capture = async (page,name) => {
-      // Dialog entrances use JavaScript motion, which screenshot CSS animation controls do not settle.
+      // Each observer is a separate tab; background tabs can freeze Web Animations at time zero.
+      await page.bringToFront()
       await page.waitForTimeout(400)
       await page.screenshot({ path: resolve(output, `${revision}-${width}-${name}.png`),
         fullPage: true, animations: 'disabled' })
