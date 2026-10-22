@@ -30,6 +30,7 @@ try {
         syncHealthCode: 'healthy', lastSyncAttemptAt: at, lastSyncedAt: at },
       mail: { id: id(2), source: 'mailbox', label: 'Operations inbox', address: 'inbox@example.test',
         scope: 'personal', status: 'active', canRead: true, canCompose: true, canSend: true },
+      available: [{ id: id(7), label: 'Shared enquiries', address: 'enquiries@example.test', teamId: base.ids.team }],
       stages: [{ key: 'lead', label: 'Lead' }, { key: 'customer', label: 'Customer' }],
     }
     const fixture = { ...base, async respond(route, request) {
@@ -42,8 +43,11 @@ try {
         const row = state.lists.find((row) => path.endsWith(row.id))
         return row ? json(row) : missing()
       }
-      if (path === '/api/comms/endpoints') return json({ endpoints: [state.endpoint], availableMailboxes: [] })
+      if (path === '/api/comms/endpoints') return json({ endpoints: [state.endpoint], availableMailboxes: state.available })
       if (path === `/api/comms/endpoints/${state.endpoint.id}`) return json(state.endpoint)
+      if (path === `/api/mail/accounts/mailbox/${id(7)}`) return json({
+        account: { ...state.mail, id: id(7), label: state.available[0]?.label ?? 'Shared enquiries', scope: 'shared' },
+        availableMailbox: state.available[0] ?? null })
       if (path === '/api/mail/accounts') return json([state.mail])
       if (path === `/api/mail/accounts/mailbox/${state.mail.id}`) return json({ account: state.mail, availableMailbox: null })
       if (path.startsWith(`/api/mail/accounts/mailbox/${state.mail.id}/threads`)) return json({ items: [] })
@@ -143,6 +147,34 @@ try {
       publish({ kind: 'connected-mail-account', id: state.mail.id, source: 'mailbox' })
       await expected('Staff inbox', 'Research inbox')
       await capture('mailbox-renamed')
+      await page.goto(`${ADMIN_URL}/comms/accounts`, { waitUntil: 'domcontentloaded' })
+      await idle()
+      await capture('channels-initial')
+      const main = page.getByRole('main')
+      const add = main.getByRole('button', { name: 'Add channel', exact: true })
+      const more = main.getByRole('button', { name: 'More', exact: true })
+      await add.or(more).first().waitFor()
+      if (await add.count()) await add.first().click()
+      else {
+        await more.click()
+        await page.getByRole('menuitem', { name: 'Add channel', exact: true }).click()
+      }
+      const dialog = page.getByRole('dialog', { name: 'Add a channel' })
+      await dialog.waitFor()
+      await capture('add-channel-catalogue')
+      await dialog.getByTestId('add-channel-mailbox').click()
+      const selector = dialog.getByRole('combobox', { name: 'Mailbox', exact: true })
+      await selector.selectOption(id(7))
+      await capture('add-channel-mailbox-initial')
+      state.available[0].label = 'Team enquiries'
+      publish({ kind: 'connected-mail-account', id: id(7), source: 'mailbox' })
+      await selector.getByRole('option', { name: new RegExp(before ? 'Shared enquiries' : 'Team enquiries') }).waitFor({ state: 'attached' })
+      await capture('add-channel-mailbox-renamed')
+      state.available = []
+      publish({ kind: 'connected-mail-account', id: id(7), source: 'mailbox' })
+      if (!before) await selector.waitFor({ state: 'hidden' })
+      await capture('add-channel-mailbox-enrolled-elsewhere')
+      await page.keyboard.press('Escape')
       await page.goto(`${ADMIN_URL}/comms/dashboard`, { waitUntil: 'domcontentloaded' })
       await idle()
       await page.getByText('Lead', { exact: true }).first().waitFor()
