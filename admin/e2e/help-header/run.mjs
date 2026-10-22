@@ -96,12 +96,13 @@ try {
       return fixture.respond(route, request)
     })
     await context.route('**/site-agent/embed/**', (route) => route.fulfill({ contentType: 'text/html', body: frameDocument }))
-    const identity = fixture.ids ?? fixture.base?.ids ?? {}
-    await context.route('**/__site-agent-fixture/auth', (route) => route.fulfill({ json: {
-      signedIn: true, teamId: identity.team ?? '88888888-8888-4888-8888-888888888888',
-      userId: identity.user ?? '66666666-6666-4666-8666-666666666666',
-      organizationId: identity.organization ?? '22222222-2222-4222-8222-222222222222',
-    } }))
+    await context.route('**/__site-agent-fixture/auth', async (route) => {
+      const scope = await route.request().frame().parentFrame()?.evaluate(() =>
+        document.querySelector('[data-nessie-expected-team-scope]')?.getAttribute('data-nessie-expected-team-scope'))
+      assert.ok(scope, 'The host publishes its admitted test identity before the frame loads')
+      const [apiOrigin, userId, organizationId, teamId] = JSON.parse(scope)
+      return route.fulfill({ json: { signedIn: true, apiOrigin, userId, organizationId, teamId } })
+    })
     const page = await context.newPage()
     page.setDefaultNavigationTimeout(600_000)
     page.setDefaultTimeout(30_000)
