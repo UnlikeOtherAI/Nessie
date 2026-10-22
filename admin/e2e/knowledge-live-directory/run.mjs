@@ -19,7 +19,7 @@ try {
   assert.ok((await (await fetch(ADMIN_URL)).text()).includes('@vite/client'))
   for (const width of [1280,390]) {
     const context = await browser.newContext({ viewport: { width, height: 900 }, hasTouch: width < 1024 })
-    const { documentFixture: state } = await installDocumentFixtures(context, { liveUpdates: true })
+    const { documentFixture: state } = await installDocumentFixtures(context, { liveUpdates: true, projectDocuments: true })
     const sockets = new Set()
     await context.routeWebSocket('**/api/activity*', socket => {
       sockets.add(socket)
@@ -34,7 +34,7 @@ try {
     })
     const reads = []
     const home = page => ({ spaceId: page.spaceId, spaceName: state.visibleSpace.name,
-      rootKind: 'personal', projectId, projectName: 'Hotel operations', ownerAgentId: null,
+      rootKind: 'project', projectId, projectName: 'Hotel operations', ownerAgentId: null,
       parentPath: page.parentPageId ? [{ id: folderId, title: state.listedPages[0].title },
         ...(page.parentPageId === nestedId ? [{ id: nestedId, title: 'Laundry' }] : [])] : [] })
     const virtual = page => ({ id: page.id, title: page.title, kind: page.kind, status: page.status,
@@ -58,7 +58,7 @@ try {
         counts: { folders: 0, documents: 1, files: 0, spreadsheets: 0 },
         indexing: { indexed: 0, pending: 0, notIndexed: 1 }, createdBy: page.createdBy,
         createdAt: page.createdAt, updatedAt: page.updatedAt, home: home(page),
-        access: { mode: 'personal', shareCount: 0, canShare: true }, taskId: null } } })
+        access: { mode: 'project', projectId, projectName: 'Hotel operations', memberCount: 1 }, taskId: null } } })
     })
     await context.route('**/api/knowledge-base/directory/**' , async route => {
       const path = new URL(route.request().url()).pathname
@@ -80,12 +80,16 @@ try {
     const errors = []
     for (const page of [observer,project]) {
       page.setDefaultTimeout(30_000)
+      page.setDefaultNavigationTimeout(120_000)
       page.on('pageerror', error => errors.push(String(error)))
     }
     const current = page => page.locator('[data-phone-navigation-layer="current"]')
-    const row = (page,id) => current(page).locator(`[data-finder-row="${id}"]`).first()
-    const capture = (page,name) => page.screenshot({ path: resolve(output, `${revision}-${width}-${name}.png`),
-      fullPage: true, animations: 'disabled' })
+    const row = (page,id) => page.locator(`[data-finder-row="${id}"]:visible`).first()
+    const capture = async (page,name) => {
+      await page.screenshot({ path: resolve(output, `${revision}-${width}-${name}.png`),
+        fullPage: true, animations: 'disabled' })
+      console.log(`Captured ${revision} ${width} ${name}`)
+    }
     const publish = (kind,id,extra = {}) => {
       const frame = JSON.stringify({ type: 'event', event: 'directory.updated',
         data: { kind,id,...extra }, ts: new Date().toISOString() })
@@ -94,22 +98,22 @@ try {
     try {
       await observer.goto(`${ADMIN_URL}/knowledge-base/spaces/${spaceId}?view=tree`)
       await row(observer,folderId).waitFor()
-      await project.goto(`${ADMIN_URL}/projects/${projectId}/docs/spaces/${spaceId}?view=tree`)
+      await project.goto(`${ADMIN_URL}/projects/${projectId}/docs/spaces/${spaceId}?view=${width < 1024 ? 'columns' : 'tree'}`)
       await row(project,folderId).waitFor()
       if (!baseline) assert.ok(sockets.size > 0, 'real activity socket subscription is mounted')
       state.listedPages[0].title = 'Operations renamed elsewhere'
       publish('knowledge-page',folderId,{spaceId})
-      if (!baseline) await row(observer,folderId).getByText('Operations renamed elsewhere', { exact: true }).waitFor()
+      if (!baseline) await row(observer,folderId).getByTitle('Operations renamed elsewhere', { exact: true }).waitFor()
       else await observer.waitForTimeout(350)
       const expectedFolder = baseline ? 'Hotel operations' : 'Operations renamed elsewhere'
-      assert.equal((await row(project,folderId).innerText()).includes(expectedFolder),true)
+      await row(project,folderId).getByTitle(expectedFolder, { exact: true }).waitFor()
       await capture(observer,'documents-tree-renamed')
       await capture(project,'project-docs-tree-renamed')
       const added = { ...state.listedPages[0], id: '84000000-0000-4000-8000-000000000099',
         title: 'Added on another device' }
       state.listedPages.push(added)
       publish('knowledge-page',added.id,{spaceId})
-      if (!baseline) await row(observer,added.id).waitFor()
+      if (!baseline) await Promise.all([row(observer,added.id).waitFor(), row(project,added.id).waitFor()])
       else await observer.waitForTimeout(350)
       await capture(observer,'documents-tree-added')
       await capture(project,'project-docs-tree-added')
@@ -117,15 +121,18 @@ try {
       const notes = state.listedPages.find(item => item.id === plainId)
       notes.parentPageId = null
       publish('knowledge-page',notes.id,{spaceId})
-      if (!baseline) await row(observer,plainId).waitFor()
+      if (!baseline) await Promise.all([row(observer,plainId).waitFor(), row(project,plainId).waitFor()])
       else await observer.waitForTimeout(350)
       await capture(observer,'documents-tree-moved')
       await capture(project,'project-docs-tree-moved')
       state.listedPages.splice(state.listedPages.findIndex(item => item.id === added.id),1)
       publish('knowledge-page',added.id,{spaceId})
-      if (!baseline) await row(observer,added.id).waitFor({ state: 'hidden' })
+      if (!baseline) await Promise.all([observer,project].map(page => row(page,added.id).waitFor({ state: 'hidden' })))
       await capture(observer,'documents-tree-deleted')
       await capture(project,'project-docs-tree-deleted')
+      // Re-mount only between independent listing and Info journeys; live assertions above stayed mounted.
+      await observer.goto(`${ADMIN_URL}/knowledge-base/spaces/${spaceId}?view=tree`)
+      await row(observer,plainId).waitFor()
       // Info's header used to retain the title captured when the menu opened.
       await row(observer,plainId).click({ button: 'right' })
       await observer.getByRole('menuitem', { name: 'Get Info', exact: true }).click()
@@ -154,37 +161,46 @@ try {
       await windowPage.close()
       for (const [path,screen] of [['latest','latest-document-renamed'],['shared-with-me','shared-document-renamed']]) {
         await observer.goto(`${ADMIN_URL}/knowledge-base/${path}?view=columns`)
-        await current(observer).getByText(notes.title, { exact: true }).first().waitFor()
+        await current(observer).getByTitle(notes.title, { exact: true }).first().waitFor()
         notes.title = path === 'latest' ? 'Updated notes in Latest' : 'Updated notes shared with me'
         publish('knowledge-page',plainId,{spaceId})
-        if (!baseline) await current(observer).getByText(notes.title, { exact: true }).first().waitFor()
+        if (!baseline) await current(observer).getByTitle(notes.title, { exact: true }).first().waitFor()
         else await observer.waitForTimeout(350)
         await capture(observer,screen)
       }
       await observer.goto(`${ADMIN_URL}/knowledge-base?view=columns`)
-      await current(observer).getByText('Shared Documents', { exact: true }).first().waitFor()
+      await current(observer).getByTitle('Shared Documents', { exact: true }).first().waitFor()
       state.otherSpace.name = 'Shared folder renamed elsewhere'
       publish('knowledge-space',otherSpaceId)
       if (!baseline) {
-        await current(observer).getByText('Shared folder renamed elsewhere', { exact: true }).first().waitFor()
+        await current(observer).getByTitle('Shared folder renamed elsewhere', { exact: true }).first().waitFor()
       }
       else await observer.waitForTimeout(350)
       await capture(observer,'documents-root-renamed')
       const newSpaceId = '84000000-0000-4000-8000-000000000088'
       state.extraSpace = { ...state.otherSpace, id: newSpaceId, name: 'Shared folder added elsewhere' }
       publish('knowledge-space',newSpaceId)
-      if (!baseline) await current(observer).getByText(state.extraSpace.name, { exact: true }).first().waitFor()
+      if (!baseline) await current(observer).getByTitle(state.extraSpace.name, { exact: true }).first().waitFor()
       else await observer.waitForTimeout(350)
       await capture(observer,'documents-root-added')
       state.extraSpace = null
       publish('knowledge-space',newSpaceId)
-      if (!baseline) await current(observer).getByText('Shared folder added elsewhere', { exact: true }).waitFor({ state: 'hidden' })
+      if (!baseline) await current(observer).getByTitle('Shared folder added elsewhere', { exact: true }).waitFor({ state: 'hidden' })
       await capture(observer,'documents-root-deleted')
       assert.equal(errors.length,0,errors.join('\n'))
       if (!baseline) assert.ok(reads.every(path => /\/directory\/(pages|spaces)\/[^/]+$/.test(path)))
       results.push({ width, revision, exactMetadataReads: reads.length, errors })
+    } catch (error) {
+      await capture(observer,'failure').catch(() => undefined)
+      await capture(project,'project-failure').catch(() => undefined)
+      await writeFile(resolve(output, `${revision}-${width}-failure.json`), JSON.stringify({
+        error: String(error), stack: error.stack, errors, observerUrl: observer.url(), projectUrl: project.url(),
+        body: await observer.locator('body').innerText().catch(() => ''),
+        projectBody: await project.locator('body').innerText().catch(() => ''), reads,
+      },null,2))
+      throw error
     } finally { await context.close() }
   }
   await writeFile(resolve(output, `${revision}-results.json`),JSON.stringify(results,null,2))
   console.log(JSON.stringify(results))
-} finally { await browser.close(); await stopProcess(server.child) }
+} finally { await browser.close(); await stopProcess(server) }
