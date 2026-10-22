@@ -130,7 +130,7 @@ export const registerAuthDebugLoginRoutes = (
       const session = await deps.buildSessionForUser({ userId: user.id,
         organizationId: context.organizationId, projectId: context.projectId,
         teamId: context.teamId, roles: [roles.orgRole], providerId: 'uoa', providerType: 'uoa', uoaIdentity })
-      const refresh = await issueRefreshCookie(request, reply, { frameSession: Boolean(handoff),
+      const refresh = await issueRefreshCookie(request, reply, { ...(handoff ? { frameSession: true } : {}),
         userId: user.id, organizationId: context.organizationId,
         sessionId: session.sessionId, providerId: 'uoa', providerType: 'uoa',
         uoaSession: { exchange, identity: uoaIdentity } })
