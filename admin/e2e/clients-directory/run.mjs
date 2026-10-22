@@ -90,7 +90,7 @@ try {
       }))
     }
     const expected = async (oldName, newName) => {
-      await page.getByText(before ? oldName : newName, { exact: true }).first().waitFor()
+      await page.getByText(before ? oldName : newName, { exact: true }).filter({ visible: true }).first().waitFor()
     }
     const idle = async () => {
       await page.waitForFunction(() => document.querySelector('[data-shell-section]') || document.querySelector('main'))
@@ -124,7 +124,7 @@ try {
       await capture('menu-added')
       state.lists = state.lists.filter((row) => row.id !== id(4))
       publish({ kind: 'contact-list', id: id(4) })
-      if (!before) await page.getByText('New arrivals', { exact: true }).waitFor({ state: 'hidden' })
+      if (!before) await page.getByText('New arrivals', { exact: true }).first().waitFor({ state: 'hidden' })
       await capture('menu-removed')
       await page.goto(`${ADMIN_URL}/comms/customers?view=people&list=${id(1)}`, { waitUntil: 'domcontentloaded' })
       await idle()
