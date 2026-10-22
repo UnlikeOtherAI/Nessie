@@ -37,7 +37,8 @@ dbTest('frame sessions create no account cookie, have bounded expiry, and dispos
       frameSession: true, userId: user.id, organizationId: organization.id, sessionId: frameSession,
       providerId: 'local', providerType: 'local',
     })
-    assert.ok(result?.frameRefreshToken)
+    assert.ok(result, 'Expected a cookie-free frame handle')
+    assert.ok(result.frameRefreshToken)
     assert.equal(cookieWrites, 0)
     const frame = await prisma.refreshToken.findUniqueOrThrow({
       where: { tokenHash: hashRefreshToken(result.frameRefreshToken) },
