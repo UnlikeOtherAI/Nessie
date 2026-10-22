@@ -84,7 +84,9 @@ export const registerAuthDebugLoginRoutes = (
       }, deps.authSecret) : grant.token
       return createApiResponse({ token, expiresIn: body.siteAgent ? 60 : grant.expiresIn, url: new URL(url).origin })
     } catch {
-      return sendApiError(reply, 403, 'LOGIN_CODE_UNAVAILABLE', 'A login code could not be created. Sign in again and retry.')
+      return body.siteAgent
+        ? sendApiError(reply, 503, 'SITE_AGENT_SESSION_UNAVAILABLE', 'Chat could not reconnect. Please retry.')
+        : sendApiError(reply, 403, 'LOGIN_CODE_UNAVAILABLE', 'A login code could not be created. Sign in again and retry.')
     }
   })
   app.post('/api/auth/debug-login/redeem', { config: { public: true } }, async (request, reply) => {
@@ -92,6 +94,9 @@ export const registerAuthDebugLoginRoutes = (
     const body = parseInput(redeemSchema, request.body, reply)
     if (!body) return reply
     try {
+      if (body.siteAgent && request.headers.origin !== deps.siteAgentFrameOrigin) {
+        return sendApiError(reply, 403, 'ORIGIN_FORBIDDEN', 'Use the protected site agent frame.')
+      }
       const handoff = body.siteAgent ? readSiteAgentSessionHandoff(body.token, body.siteAgent, deps.authSecret) : null
       if (body.siteAgent) {
         const installation = handoff && await deps.prisma.siteAgentInstallation.findFirst({

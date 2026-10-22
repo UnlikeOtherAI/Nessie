@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { useSiteAgent } from '../../providers/site-agent-context'
 
 /** One transcript and composer for the protected embed and Nessie's own drawer. */
-export const SiteAgentChat = ({ creditRecovery }: { creditRecovery?: ReactNode }) => {
+export const SiteAgentChat = ({ creditRecovery, onReconnect }: { creditRecovery?: ReactNode; onReconnect?: () => void }) => {
   const { t } = useTranslation('common')
   const agent = useSiteAgent()
   const messageId = useId()
@@ -115,6 +115,8 @@ export const SiteAgentChat = ({ creditRecovery }: { creditRecovery?: ReactNode }
     </div> : agent.error ? <p className="shrink-0 text-sm text-[color:var(--danger)]" role="alert">
       {t(agent.error === 'credits' ? 'siteAgent.error' : `siteAgent.failure.${agent.error}`)}
     </p> : null}
+    {agent.error === 'access' && onReconnect ? <button className="admin-button admin-button-secondary min-h-11"
+      onClick={onReconnect} type="button">{t('siteAgent.retry')}</button> : null}
     <form className="grid shrink-0 gap-2 border-t border-[var(--sep)] pt-3" onSubmit={submit}>
       <label className="sr-only" htmlFor={messageId}>{t('siteAgent.message')}</label>
       <textarea className="admin-input min-h-11 max-h-36 w-full resize-none text-sm leading-relaxed" id={messageId}

@@ -25,11 +25,11 @@ export const SiteAgentEmbedPage = () => {
     {session.state === 'failed' ? <button className="admin-button admin-button-secondary min-h-11"
       onClick={session.retry} type="button">{t('siteAgent.retry')}</button> : null}
   </main>
-  return <TeamQueryProvider key={content.generation}><SiteAgentEmbedContent /></TeamQueryProvider>
+  return <TeamQueryProvider key={content.generation}><SiteAgentEmbedContent reconnect={session.retry} /></TeamQueryProvider>
 }
 
 /** The frame owns normal Nessie authentication and billing; its agent can read only the parent-provided page. */
-const SiteAgentEmbedContent = () => {
+const SiteAgentEmbedContent = ({ reconnect }: { reconnect: () => void }) => {
   const { t } = useTranslation('common')
   const { publicId = '' } = useParams()
   const [params] = useSearchParams()
@@ -94,15 +94,15 @@ const SiteAgentEmbedContent = () => {
       endpoint={`/api/site-agent/embed/${encodeURIComponent(publicId)}`}
       siteOrigin={config.data?.hostOrigin}
       admission={{ enabled: true, canTeach: config.data?.canTeach === true }}>
-      <SiteAgentChat creditRecovery={<BillingRecoveryNotice embedded />} />
-    </SiteAgentProvider> : <p role="status">{t(config.isError || (config.data && !permitted)
-      ? 'siteAgent.connectionRefused' : 'siteAgent.connecting')}</p>}
-    {error ? <div className="mt-auto grid gap-2">
+      <SiteAgentChat onReconnect={reconnect} creditRecovery={<BillingRecoveryNotice embedded />} />
+    </SiteAgentProvider> : !error && !config.isError && !(config.data && !permitted)
+      ? <p role="status">{t('siteAgent.connecting')}</p> : null}
+    {error || config.isError || (config.data && !permitted) ? <div className="mt-auto grid gap-2">
       <p className="text-sm text-[color:var(--danger)]" role="alert">
         {t(error === 'signIn' ? 'siteAgent.signInFailed' : 'siteAgent.connectionRefused')}
       </p>
-      {error === 'connection' ? <button className="admin-button admin-button-secondary min-h-11" type="button"
-        onClick={() => { setError(null); setConnectionAttempt((value) => value + 1); void config.refetch() }}>
+      {error !== 'signIn' ? <button className="admin-button admin-button-secondary min-h-11" type="button"
+        onClick={() => { setError(null); setConnectionAttempt((value) => value + 1); reconnect() }}>
         {t('siteAgent.retry')}</button> : null}
     </div> : null}
   </main>
