@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 
 import { JSDOM } from 'jsdom'
+import type { PropsWithChildren } from 'react'
 import { initializeLocalization, default as i18n } from '../src/i18n/i18n.js'
 
 import {
@@ -51,7 +52,7 @@ const { createRoot } = await import('react-dom/client')
 const { QueryClient, QueryClientProvider } = await import('@tanstack/react-query')
 const { MemoryRouter } = await import('react-router-dom')
 const { ApiClientProvider } = await import('@nessie/client-core')
-const { AuthSessionProvider } = await import('../src/providers/AuthSessionProvider.js')
+const { AuthSessionProvider, useAuthSession } = await import('../src/providers/AuthSessionProvider.js')
 const { ToastProvider } = await import('../src/providers/ToastProvider.js')
 const { MemberInvitationDialog } = await import(
   '../src/components/features/settings/MemberInvitationDialog.js'
@@ -102,6 +103,11 @@ type Post = (path: string, body: unknown) => unknown
 
 const TARGETS = [{ id: 'team-design', name: 'Design' }, { id: 'team-research', name: 'Research' }]
 
+const SessionReady = ({ children }: PropsWithChildren) => {
+  const { sessionState } = useAuthSession()
+  return sessionState === 'loading' ? null : children
+}
+
 const mount = async (element: ReturnType<typeof h>, post: Post) => {
   const restoreDom = installDom()
   const previousFetch = globalThis.fetch
@@ -141,7 +147,7 @@ const mount = async (element: ReturnType<typeof h>, post: Post) => {
       h(AuthSessionProvider, null,
         h(ApiClientProvider, { client: client as unknown as Parameters<typeof ApiClientProvider>[0]['client'] },
           h(MemoryRouter, { initialEntries: ['/admin/people'] },
-            h(ToastProvider, null, element))))))
+            h(SessionReady, null, h(ToastProvider, null, element)))))))
   })
   await settle()
 
