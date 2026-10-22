@@ -1,3 +1,5 @@
+import { registerUserBySubjectRoute } from './routes/user-by-subject.js'
+import { registerUoaDirectoryWebhook } from './routes/uoa-directory-webhook.js'
 import { registerGoalRoutes } from './routes/goals.js'
 import { registerSiteAgentPilotRoutes } from './routes/site-agent-pilot.js'
 import { registerSiteAgentEmbedRoutes } from './routes/site-agent-embed.js'
@@ -352,6 +354,8 @@ export const registerApiRoutes = (
   registerOrganizationRoutes(app, deps)
   registerOrganizationMembersRoutes(app, deps)
   registerOrganizationOwnershipRoutes(app, deps)
+  registerUoaDirectoryWebhook(app, deps)
+  registerUserBySubjectRoute(app, deps)
   registerPeopleRoutes(app, deps)
   registerAdminOverviewRoutes(app, deps)
   registerAutomaticMembershipRoutes(app, deps)

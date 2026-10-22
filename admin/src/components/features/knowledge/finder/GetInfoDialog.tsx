@@ -276,7 +276,7 @@ export const GetInfoDialog = ({
   const info = query.data
 
   return (
-    <Dialog onClose={onClose} open={open} title={target.title}>
+    <Dialog onClose={onClose} open={open} title={info?.title ?? target.title}>
       <QueryState
         className="py-6"
         errorLabel={t('getInfoLoadError')}

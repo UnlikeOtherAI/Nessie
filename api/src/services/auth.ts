@@ -1,3 +1,4 @@
+import { resolveUoaPersonDisplays, UoaRosterUnavailableError } from '@nessie/team-admin'
 import type { PrismaClient, User } from '@prisma/client'
 import type { AuthProviderConfig, NessieConfig } from '@nessie/config'
 import {
@@ -333,12 +334,14 @@ export const buildMeResponse = async (
   // pin the upstream it would otherwise reach. Production passes nothing.
   uoaDirectoryRefreshDeps: UoaDirectoryRefreshDeps = {},
 ): Promise<MeResponse> => {
-  // The profile is read straight off the mirror. This used to manufacture a
-  // display name from the email local part and persist it on every call, which
-  // made Nessie a second profile authority; the mirror is now re-synced from
-  // the provider's verified claims at login/switch/refresh instead
-  // (`uoa-profile-mirror.ts`), and a row still named by its email address
-  // renders that way until the provider supplies a name.
+  const identity = claims.uoaIdentity
+  const profile = user.uoaSub && identity
+    ? (await resolveUoaPersonDisplays({ externalOrgId: identity.organizationId,
+        externalTeamId: identity.teamId, subjects: [user.uoaSub], identity })).get(user.uoaSub)
+    : undefined
+  if (user.uoaSub && !profile) {
+    throw new UoaRosterUnavailableError('UnlikeOtherAI did not return the signed-in profile.')
+  }
   const [memberships, uoaDirectory] = await Promise.all([
     loadUserMemberships(prisma, user.id),
     loadUoaTeamDirectory(prisma, user.id, {
@@ -388,9 +391,9 @@ export const buildMeResponse = async (
   return {
     user: {
       id: parseUserId(user.id),
-      email: user.email,
-      displayName: user.displayName,
-      avatarUrl: user.avatarUrl ?? undefined,
+      email: profile ? profile.email : user.email,
+      displayName: profile ? profile.displayName : user.displayName,
+      avatarUrl: profile ? profile.avatarUrl : user.avatarUrl ?? undefined,
       avatarAttachmentId: user.avatarAttachmentId ?? undefined,
       pronouns: user.pronouns ?? undefined,
       roleIds: activeRole ? [activeRole] : claims.roles,

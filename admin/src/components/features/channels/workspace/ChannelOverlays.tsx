@@ -1,3 +1,4 @@
+import { personDisplayName } from '../../../../lib/person-display-name'
 import { useOpenRoute } from '../../../../navigation/useOpenRoute'
 import type { ComponentProps, ReactNode } from 'react'
 import { ChatToolDock } from '../tool-rail/ChatToolDock'
@@ -170,7 +171,7 @@ export const ChannelOverlays = ({
           avatarUrl: me.user.avatarUrl,
           avatarAttachmentId: me.user.avatarAttachmentId,
         }}
-        meDisplayName={me.user.displayName}
+        meDisplayName={personDisplayName(me.user)}
         meUserId={me.user.id}
         mentionEntities={mentionEntities}
         conversationPendingMessages={pendingMessages}

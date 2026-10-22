@@ -206,6 +206,7 @@ export const listUoaUsersForOrganization = async (
       displayName: member.displayName ?? member.email,
       email: member.email,
       id: parseUserId(user.id),
+      uoaSub: user.uoaSub ?? undefined,
       role: member.orgRole,
       updatedAt: user.updatedAt.toISOString(),
     }]
