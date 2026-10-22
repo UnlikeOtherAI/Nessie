@@ -8,6 +8,7 @@ import {
 
 import { useApiClient } from '../../providers/ApiClientProvider'
 import { useMutation } from '../../providers/useContentMutation'
+import { refreshClientsDirectory } from '../comms/directory'
 import { commsContactKeys } from '../comms-contacts/keys'
 import { commsContactListKeys } from './keys'
 
@@ -32,12 +33,11 @@ export const useContactLists = (enabled = true) => {
   })
 }
 
-/** Apply the returned row to every shared chooser, without a collection read. */
+/** Re-read one committed row so a delayed mutation response cannot restore older metadata. */
 const useCacheList = () => {
   const client = useQueryClient()
-  return (list: CommsContactList) => client.setQueryData<CommsContactList[]>(commsContactListKeys.lists(),
-    (rows) => rows && (rows.some((row) => row.id === list.id)
-      ? rows.map((row) => row.id === list.id ? list : row) : [...rows, list]))
+  const api = useApiClient()
+  return (list: CommsContactList) => refreshClientsDirectory(client, api, { kind: 'contact-list', id: list.id })
 }
 
 // Each dialog names a refusal beside the control that caused it, so the
@@ -86,8 +86,8 @@ export const useAddContactListMembers = () => {
     mutationFn: async ({ id, recordIds }: { id: string; recordIds: string[] }) =>
       CommsContactListMembersResultSchema.parse(await api.post(`${listPath(id)}/members`, { recordIds })),
     onError: quiet,
-    onSuccess: (result) => {
-      cacheList(result.list)
+    onSuccess: async (result) => {
+      await cacheList(result.list)
       void client.invalidateQueries({ queryKey: commsContactKeys.all })
     },
   })
@@ -101,8 +101,8 @@ export const useRemoveContactListMembers = () => {
     mutationFn: async ({ id, recordIds }: { id: string; recordIds: string[] }) =>
       CommsContactListMembersResultSchema.parse(await api.delete(`${listPath(id)}/members`, { recordIds })),
     onError: quiet,
-    onSuccess: (result) => {
-      cacheList(result.list)
+    onSuccess: async (result) => {
+      await cacheList(result.list)
       void client.invalidateQueries({ queryKey: commsContactKeys.all })
     },
   })
