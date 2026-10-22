@@ -10,8 +10,8 @@ const mapUserRecord = (record: {
   avatarAttachmentId: string | null
   channelMembers: Array<{ channelId: string }>
   createdAt: Date
-  displayName: string
-  email: string
+  displayName: string | null
+  email: string | null
   id: string
   organizationMembers: Array<{ role: string; deactivatedAt?: Date | null }>
   statuses: StatusWithRelations[]
@@ -121,6 +121,7 @@ export const toMemberDirectoryView = (
     .filter((user) => !user.deactivatedAt)
     .map((user) => ({
       id: user.id,
+      uoaSub: user.uoaSub,
       email: user.email,
       displayName: user.displayName,
       role: user.role,

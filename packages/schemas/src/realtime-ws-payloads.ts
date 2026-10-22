@@ -289,6 +289,7 @@ export type ConversationUpdatedEvent = z.infer<typeof ConversationUpdatedEventSc
 
 /** Menu metadata changed. The recipient reads one resource through its own entitlement. */
 export const DirectoryUpdatedEventSchema = z.discriminatedUnion('kind', [
+  z.object({ kind: z.literal('person'), id: z.string().min(1).max(200) }),
   z.object({ kind: z.literal('agent'), id: AgentIdSchema }),
   z.object({ kind: z.literal('channel'), id: ChannelIdSchema }),
   z.object({ kind: z.literal('project'), id: ProjectIdSchema }),

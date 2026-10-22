@@ -1,3 +1,6 @@
+import { refreshPersonDirectory } from '../facades/users/directory-realtime'
+import { userKeys } from '../facades/users/keys'
+import type { UserRecord } from '../lib/api-client'
 import { useEffect } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
 import { useApiClient } from '../providers/ApiClientProvider'
@@ -12,7 +15,7 @@ import { refreshKnowledgeDirectory } from '../facades/knowledge/directory-realti
 export const DirectoryRealtimeBridge = () => {
   const cache = useQueryClient()
   const api = useApiClient()
-  const { me, token } = useAuthSession()
+  const { me, token, refreshSession } = useAuthSession()
   const organizationId = me?.context.organizationId
   const userId = me?.user.id
   useEffect(() => {
@@ -23,6 +26,14 @@ export const DirectoryRealtimeBridge = () => {
       onMessage: (message) => {
         if (message.type !== 'event' || message.event !== 'directory.updated') return
         const event = message.data
+        if (event.kind === 'person') {
+          const currentPerson = cache.getQueryData<UserRecord[]>(userKeys.all)?.find((row) => row.uoaSub === event.id)
+          void refreshPersonDirectory(cache, api, event).then(() => {
+            const person = cache.getQueryData<UserRecord[]>(userKeys.all)?.find((row) => row.uoaSub === event.id)
+            if (person?.id === userId || currentPerson?.id === userId) return refreshSession()
+          }).catch(() => undefined)
+          return
+        }
         const refresh = event.kind === 'agent' ? refreshAgentRecord(cache, api, event.id, event)
           : event.kind === 'channel' || event.kind === 'project' ? refreshDirectoryRecord(cache, api, event)
             : event.kind === 'knowledge-page' || event.kind === 'knowledge-space'
@@ -31,6 +42,6 @@ export const DirectoryRealtimeBridge = () => {
       },
     })
     return () => subscription.unsubscribe()
-  }, [api, cache, organizationId, token, userId])
+  }, [api, cache, organizationId, refreshSession, token, userId])
   return null
 }
