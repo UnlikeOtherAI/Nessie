@@ -165,14 +165,17 @@ try {
       await dialog.getByTestId('add-channel-mailbox').click()
       const selector = dialog.getByRole('combobox', { name: 'Mailbox', exact: true })
       await selector.selectOption(id(7))
+      await selector.scrollIntoViewIfNeeded()
       await capture('add-channel-mailbox-initial')
       state.available[0].label = 'Team enquiries'
       publish({ kind: 'connected-mail-account', id: id(7), source: 'mailbox' })
       await selector.getByRole('option', { name: new RegExp(before ? 'Shared enquiries' : 'Team enquiries') }).waitFor({ state: 'attached' })
+      await selector.scrollIntoViewIfNeeded()
       await capture('add-channel-mailbox-renamed')
       state.available = []
       publish({ kind: 'connected-mail-account', id: id(7), source: 'mailbox' })
       if (!before) await selector.waitFor({ state: 'hidden' })
+      await dialog.getByTestId('add-channel-mailbox').scrollIntoViewIfNeeded()
       await capture('add-channel-mailbox-enrolled-elsewhere')
       await page.keyboard.press('Escape')
       await page.goto(`${ADMIN_URL}/comms/dashboard`, { waitUntil: 'domcontentloaded' })
