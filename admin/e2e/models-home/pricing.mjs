@@ -23,7 +23,9 @@ try {
     for (const state of shots) {
       await page.goto(`${ADMIN_URL}/e2e/models-home/index.html?state=some&help=0&prices=${state}`, { timeout: 120_000 })
       const table = page.getByRole('table', { name: 'Models', exact: true })
-      await table.waitFor()
+      try { await table.waitFor() } catch (error) {
+        throw new Error(`${error.message}\nPage errors: ${errors.join('\n')}\nServer: ${server.output().slice(-5000)}`)
+      }
       await page.getByRole('searchbox', { name: 'Find a model', exact: true }).fill('gpt-5-nano')
       const first = table.locator('tbody > tr').first()
       await first.scrollIntoViewIfNeeded()
