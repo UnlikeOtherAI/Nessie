@@ -13,7 +13,7 @@ import {
   LocalUsagePeriodSchema,
   LocalUsageResponseSchema,
 } from '@nessie/schemas'
-import { LedgerAgentModelCatalogError } from '@nessie/team-admin'
+import { listTeamsForOrganization, LedgerAgentModelCatalogError } from '@nessie/team-admin'
 import {
   BudgetScopeIdSchema,
   BudgetScopeTypeSchema,
@@ -23,6 +23,7 @@ import {
 } from '../contracts/ops-budget.js'
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
 import { withBudgetScopeNames } from '../services/budget-scope-names.js'
+import { organizationPersonNames } from '../services/organization-person-names.js'
 import { getLocalUsage } from '../services/local-usage.js'
 import {
   ensureModelServicePricing,
@@ -100,6 +101,14 @@ export const registerLedgerRoutes = (app: FastifyInstance, deps: RouteDeps): voi
       organizationId: actorContext.tenant.organizationId,
       period: period.data,
       viewerUserId: actorContext.actor.actorId,
+      teamId: selectedTeamIdOf(actorContext.tenant),
+      personNames: organizationPersonNames(prisma, { organizationId: actorContext.tenant.organizationId,
+        teamId: selectedTeamIdOf(actorContext.tenant), uoaIdentity: actorContext.actionContext.uoaIdentity,
+      }, deps.personDisplays),
+      ...(by.data === 'team' ? { teamNames: new Map((await listTeamsForOrganization(prisma, {
+        organizationId: actorContext.tenant.organizationId, selectedTeamId: selectedTeamIdOf(actorContext.tenant),
+        uoaIdentity: actorContext.actionContext.uoaIdentity, viewerUserId: actorContext.actor.actorId,
+      }, { assuranceResolver: deps.uoaAssuranceResolver })).map(team => [team.id as string, team.name])) } : {}),
     })
     return createApiResponse(LocalUsageResponseSchema.parse(usage))
   })

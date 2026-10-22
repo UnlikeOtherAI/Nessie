@@ -8,6 +8,7 @@ import type { AuthorizedActionContext } from '@nessie/schemas'
 import { registerPeopleRoutes } from '../src/routes/people.js'
 import { createUoaTeamMembershipDirectory } from '../src/services/uoa-team-memberships.js'
 import {
+  actorContextFor as originalActor,
   externalOrgId,
   json,
   organizationId,
@@ -75,7 +76,9 @@ const pick = (team: TeamRow) => ({
   externalOrgId: team.externalOrgId,
   externalTeamId: team.externalTeamId,
   id: team.id,
-  name: team.name,
+  name: team.externalTeamId ? null : team.name,
+  projectId: '00000000-0000-4000-8000-000000000002',
+  members: [], projects: [], createdAt: new Date(0), callProvider: 'none', organizationWide: false,
 })
 
 // Reads only: a delegate this route has no business calling is absent, so a
@@ -104,7 +107,7 @@ const actorContextFor = (overrides: { uoaIdentity?: boolean } = {}): AuthorizedA
     requestId: 'req-people',
     ...(overrides.uoaIdentity === false
       ? {}
-      : { uoaIdentity: { organizationId: externalOrgId, subject: 'usr_ada', teamId: 'team_design', tokenVersion: 7 } }),
+      : { uoaIdentity: originalActor(['member']).actionContext.uoaIdentity }),
   },
   tenant: { organizationId, projectId: null, teamId: workingTeamId },
 } as unknown as AuthorizedActionContext)
@@ -132,9 +135,13 @@ type Options = { orgRole?: string; salesStatus?: number }
 const provider = (calls: StubCall[], options: Options = {}) => teamRosterDeps(calls, (call) => {
   const path = new URL(call.url).pathname
   if (path === '/org/me') {
-    return json({ ok: true, org: { org_id: externalOrgId, org_role: options.orgRole ?? 'admin' } })
+    return json({ ok: true, org: { org_id: externalOrgId, org_role: options.orgRole ?? 'admin',
+      teams: ['team_design', 'team_sales'], team_roles: { team_design: 'admin', team_sales: 'admin' } } })
   }
   if (path === `/org/organisations/${externalOrgId}/members`) return json(orgMembers)
+  const metadata = teams.find(team => team.externalTeamId && path ===
+    `/org/organisations/${externalOrgId}/teams/${team.externalTeamId}`)
+  if (metadata) return json({ id: metadata.externalTeamId, orgId: externalOrgId, name: metadata.name })
   if (path.endsWith('/teams/team_design/members')) {
     return json(teamRoster([{ subject: 'usr_ada', teamRole: 'admin' }, { subject: 'usr_grace', teamRole: 'member' }]))
   }

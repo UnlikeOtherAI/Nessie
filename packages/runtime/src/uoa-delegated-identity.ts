@@ -1,4 +1,5 @@
 import crypto, { randomUUID } from 'node:crypto'
+import { resolveUoaAssuranceReference, type UoaAssuranceResolver } from './uoa-assurance-custody.js'
 
 import type { PrismaClient } from '@prisma/client'
 
@@ -24,6 +25,7 @@ type IdentityLink = {
 type UoaIdentityPrisma = Pick<PrismaClient, 'productAccountLink' | 'team'>
 
 export type UoaDelegatedIdentitySettings = {
+  assuranceResolver?: UoaAssuranceResolver
   authBaseUrl: string
   clientSecret: string
   configUrl: string
@@ -46,6 +48,7 @@ export type UoaProductIdentity = {
   subject: string
   teamId: string | null
   tokenVersion: number
+  assuranceCredentialId?: string
 }
 
 /**
@@ -61,6 +64,7 @@ export type UoaSubjectAssertionIdentity = {
   subject: string
   teamId: string
   tokenVersion: number
+  assuranceCredentialId?: string
 }
 
 export type UoaDelegatedIdentityService = {
@@ -224,40 +228,19 @@ const buildNessieContext = (
     jti: randomUUID(),
   })
 
-const buildSubjectAssertion = (
-  settings: UoaDelegatedIdentitySettings,
-  link: IdentityLink & { uoaSub: string; uoaTokenVersion: number },
-  nowSeconds: number,
-): string =>
-  signWithUoaConfigKey(settings, {
-    iss: settings.sourceDomain,
-    aud: `${settings.authBaseUrl}/auth/token`,
-    sub: link.uoaSub,
-    source_domain: settings.sourceDomain,
-    tv: link.uoaTokenVersion,
-    ...(link.activeOrgId && link.activeTeamId
-      ? {
-          active: {
-            orgId: link.activeOrgId,
-            teamId: link.activeTeamId,
-          },
-        }
-      : {}),
-    iat: nowSeconds,
-    exp: nowSeconds + ASSERTION_TTL_SECONDS,
-    jti: randomUUID(),
-  })
-
-export const createUoaSubjectAssertion = (
+export const createUoaSubjectAssertion = async (
   settings: UoaDelegatedIdentitySettings,
   identity: UoaSubjectAssertionIdentity,
   audience: string,
   nowSeconds = Math.floor(Date.now() / 1000),
-): string =>
-  signWithUoaConfigKey(settings, {
+): Promise<string> => {
+  const assuranceRef = await resolveUoaAssuranceReference({ ...identity,
+    clientDomain: settings.sourceDomain }, settings.assuranceResolver)
+  return signWithUoaConfigKey(settings, {
     iss: settings.sourceDomain,
     aud: audience,
     sub: identity.subject,
+    ...(assuranceRef ? { assurance_ref: assuranceRef } : {}),
     source_domain: settings.sourceDomain,
     tv: identity.tokenVersion,
     active: {
@@ -268,6 +251,8 @@ export const createUoaSubjectAssertion = (
     exp: nowSeconds + ASSERTION_TTL_SECONDS,
     jti: randomUUID(),
   })
+
+}
 
 export const loadUoaProductIdentity = async (
   prisma: UoaIdentityPrisma,
@@ -304,6 +289,7 @@ export const loadUoaProductIdentity = async (
     subject: sessionIdentity.subject,
     teamId: sessionIdentity.teamId,
     tokenVersion: sessionIdentity.tokenVersion,
+    assuranceCredentialId: sessionIdentity.assuranceCredentialId,
   }
 }
 
@@ -324,6 +310,7 @@ const delegationCacheKey = (
     identity.organizationId,
     identity.teamId,
     identity.tokenVersion,
+    identity.assuranceCredentialId,
   ].join(':')
 
 export const createUoaDelegatedIdentityService = (input: {
@@ -351,16 +338,18 @@ export const createUoaDelegatedIdentityService = (input: {
     const cacheKey = delegationCacheKey(attribution, identity, options, audience)
     const cached = cache.get(cacheKey)
     if (cached && cached.expiresAt - DELEGATION_CACHE_SKEW_SECONDS > nowSeconds) {
+      await resolveUoaAssuranceReference({ ...identity, organizationId: identity.organizationId!,
+        teamId: identity.teamId!, clientDomain: input.settings.sourceDomain }, input.settings.assuranceResolver)
       return cached.token
     }
 
-    const subjectToken = buildSubjectAssertion(input.settings, {
-      activeOrgId: identity.organizationId,
-      activeTeamId: identity.teamId,
-      status: 'linked',
-      uoaSub: identity.subject,
-      uoaTokenVersion: identity.tokenVersion,
-    }, nowSeconds)
+    const subjectToken = await createUoaSubjectAssertion(input.settings, {
+      organizationId: identity.organizationId!,
+      teamId: identity.teamId!,
+      subject: identity.subject,
+      tokenVersion: identity.tokenVersion,
+      assuranceCredentialId: identity.assuranceCredentialId,
+    }, `${input.settings.authBaseUrl}/auth/token`, nowSeconds)
     const exchanged = await exchangeUoaDelegation(input.settings, fetchImpl, {
       subjectToken,
       scope: options.delegationScope,

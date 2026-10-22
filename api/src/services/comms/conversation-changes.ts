@@ -2,6 +2,7 @@ import type { PrismaClient } from '@prisma/client'
 import type { AuthorizedActionContext, CommsConversationPatchInputSchema } from '@nessie/schemas'
 import { appendCommsConversationNote } from '@nessie/team-admin'
 import type { z } from 'zod'
+import type { UoaIdentityDirectory } from '../uoa-identity-directory.js'
 
 import { eligibleCommsResponders, loadCommsConversationAccess } from './access.js'
 import { routeCommsRespondersByLanguage } from './language-routing.js'
@@ -106,6 +107,7 @@ export const updateCommsConversation = async (
   actor: AuthorizedActionContext,
   conversationId: string,
   input: z.infer<typeof CommsConversationPatchInputSchema>,
+  directory?: UoaIdentityDirectory,
 ): Promise<{ revision: number }> => {
   const access = await loadCommsConversationAccess(prisma, actor, conversationId)
   if (!access?.permissions.canUpdateState) throw notFound()
@@ -129,7 +131,7 @@ export const updateCommsConversation = async (
   if (input.assignedUserId) {
     const teamIds = access.conversation.streams.map((link) => link.stream.endpoint.teamId)
     const endpointIds = access.conversation.streams.map((link) => link.stream.endpointId)
-    const eligible = await eligibleCommsResponders(prisma, actor, teamIds, endpointIds)
+    const eligible = await eligibleCommsResponders(prisma, actor, teamIds, endpointIds, directory)
     const routed = await routeByLanguage(prisma, access.conversation.streams, eligible)
     if (!routed.some((user) => user.id === input.assignedUserId)) {
       throw new CommsConversationChangeError(409, 'ASSIGNEE_NOT_ELIGIBLE', 'Assignee cannot access this conversation')

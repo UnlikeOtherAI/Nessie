@@ -3,6 +3,8 @@ import test from 'node:test'
 
 import { PrismaClient } from '@prisma/client'
 import Fastify from 'fastify'
+import { createLivePersonDisplayResolver } from '@nessie/team-admin'
+import { createUoaIdentityDirectory } from '../src/services/uoa-identity-directory.js'
 
 import { registerCommsOverviewRoutes } from '../src/routes/comms/overview.js'
 import { registerCustomerCommsConversationRoutes } from '../src/routes/customer-comms-conversations.js'
@@ -22,6 +24,8 @@ const withOverview = async (
   const app = Fastify()
   const deps = {
     prisma,
+    personDisplays: createLivePersonDisplayResolver(),
+    uoaIdentityDirectory: createUoaIdentityDirectory(),
     requireActorContext: () => overviewActor(fixture.org.id, fixture.me.id),
     requireUserActor: () => true,
     // Contact names are read through the CRM reader these routes build.

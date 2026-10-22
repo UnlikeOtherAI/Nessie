@@ -21,9 +21,9 @@ export const UserActiveStatusSchema = z.object({
 })
 
 export const UserRecordSchema = z.object({
-  id: UserIdSchema,
   uoaSub: z.string().min(1).optional(),
-  email: z.string().email().nullish(),
+  id: UserIdSchema,
+  email: z.string().email().nullable(),
   displayName: NonEmptyStringSchema.nullable(),
   role: NonEmptyStringSchema,
   // ISO timestamp when this org membership was deactivated, or null/absent when

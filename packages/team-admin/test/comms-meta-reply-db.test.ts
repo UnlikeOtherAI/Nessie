@@ -102,7 +102,8 @@ databaseTest('a person reply is sent with the Page token and settles the convers
 
 databaseTest('the window refuses an agent and an untagged person past 24 hours, before any call', async () => {
   await withMetaChannel(async (fixture) => {
-    const agent = await fixture.prisma.agent.create({ data: { name: 'Juno', organizationId: fixture.organizationId } })
+    const agent = await fixture.prisma.agent.create({ data: { name: 'Juno',
+      organizationId: fixture.organizationId, teamId: fixture.teamId } })
     const target = await openConversation(fixture, { ageMs: 24 * HOUR + 1000, text: 'pls answr asap!!' })
     const meta = fakeMetaClient()
     await assert.rejects(sendCommsMetaReply(fixture.prisma, replyInput(fixture, target, {
@@ -156,7 +157,8 @@ databaseTest('an uncertain outcome keeps the stream claim and is never sent agai
     const input = replyInput(fixture, target)
     await assert.rejects(sendCommsMetaReply(fixture.prisma, input, replyDeps(meta.client)),
       (error: unknown) => refusal('DELIVERY_UNKNOWN')(error) && (error as CommsMetaReplyError).status === 409)
-    const row = await fixture.prisma.commsMessage.findUniqueOrThrow({ where: { clientRequestId: input.idempotencyKey } })
+    const row = await fixture.prisma.commsMessage.findUniqueOrThrow({
+      where: { clientRequestId: input.idempotencyKey } })
     assert.equal(row.deliveryState, 'delivery_unknown')
     const stream = await fixture.prisma.commsStream.findUniqueOrThrow({ where: { id: target.streamId } })
     assert.equal(stream.sendClaimId, input.idempotencyKey, 'the claim stays until the echo settles it')
@@ -183,7 +185,8 @@ databaseTest('a definite refusal fails the reply, records why and releases the c
     const input = replyInput(fixture, target)
     await assert.rejects(sendCommsMetaReply(fixture.prisma, input, replyDeps(meta.client)),
       (error: unknown) => refusal('RECIPIENT_UNAVAILABLE')(error) && (error as CommsMetaReplyError).status === 422)
-    const row = await fixture.prisma.commsMessage.findUniqueOrThrow({ where: { clientRequestId: input.idempotencyKey } })
+    const row = await fixture.prisma.commsMessage.findUniqueOrThrow({
+      where: { clientRequestId: input.idempotencyKey } })
     assert.equal(row.deliveryState, 'failed')
     assert.equal(row.deliveryErrorCode, 'RECIPIENT_UNAVAILABLE')
     const stream = await fixture.prisma.commsStream.findUniqueOrThrow({ where: { id: target.streamId } })
@@ -211,7 +214,8 @@ databaseTest('a refused token marks the connection and moves both channels to re
     const input = replyInput(fixture, target)
     await assert.rejects(sendCommsMetaReply(fixture.prisma, input, replyDeps(meta.client)),
       refusal('CHANNEL_NEEDS_RECONNECTING'))
-    const row = await fixture.prisma.commsMessage.findUniqueOrThrow({ where: { clientRequestId: input.idempotencyKey } })
+    const row = await fixture.prisma.commsMessage.findUniqueOrThrow({
+      where: { clientRequestId: input.idempotencyKey } })
     assert.deepEqual([row.deliveryState, row.deliveryErrorCode], ['failed', 'NEEDS_REAUTHORIZATION'])
     const connection = await fixture.prisma.commsMetaPageConnection.findUniqueOrThrow({
       where: { id: fixture.connectionId },
@@ -267,7 +271,8 @@ databaseTest('a reply the authority check refuses is failed without calling Meta
     await assert.rejects(sendCommsMetaReply(fixture.prisma, input, replyDeps(meta.client)),
       refusal('REPLY_UNAVAILABLE'))
     assert.equal(meta.calls.length, 0)
-    const row = await fixture.prisma.commsMessage.findUniqueOrThrow({ where: { clientRequestId: input.idempotencyKey } })
+    const row = await fixture.prisma.commsMessage.findUniqueOrThrow({
+      where: { clientRequestId: input.idempotencyKey } })
     assert.equal(row.deliveryState, 'failed')
     const stream = await fixture.prisma.commsStream.findUniqueOrThrow({ where: { id: target.streamId } })
     assert.equal(stream.sendClaimId, null)
@@ -290,14 +295,16 @@ databaseTest('a takeover between the claim and the call refuses the send', async
     await assert.rejects(sendCommsMetaReply(fixture.prisma, input, replyDeps(meta.client)),
       refusal('CONVERSATION_CHANGED'))
     assert.equal(meta.calls.filter((call) => call.name === 'sendText').length, 0)
-    const row = await fixture.prisma.commsMessage.findUniqueOrThrow({ where: { clientRequestId: input.idempotencyKey } })
+    const row = await fixture.prisma.commsMessage.findUniqueOrThrow({
+      where: { clientRequestId: input.idempotencyKey } })
     assert.equal(row.deliveryState, 'failed')
   })
 })
 
 databaseTest('an agent may not send into a conversation a person owns', async () => {
   await withMetaChannel(async (fixture) => {
-    const agent = await fixture.prisma.agent.create({ data: { name: 'Juno', organizationId: fixture.organizationId } })
+    const agent = await fixture.prisma.agent.create({ data: { name: 'Juno',
+      organizationId: fixture.organizationId, teamId: fixture.teamId } })
     await fixture.prisma.commsEndpointAgentAccess.create({ data: {
       organizationId: fixture.organizationId, endpointId: fixture.facebookEndpointId,
       agentId: agent.id, mode: 'auto', grantedByUserId: fixture.memberId,

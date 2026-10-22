@@ -95,6 +95,7 @@ dbTest('inventory uses entitlement, exposes only safe own account facts, and nev
       webhookExternalId: 'WEBHOOK-REGISTRATION-CANARY',
     } })
     await prisma.boardSourceConnection.update({ where: { id: source.connectionId }, data: {
+      selectedTeamId: seed.teamId,
       grantedScopes: ['SCOPE-CANARY'], externalAccountId: 'ACCOUNT-ID-CANARY',
     } })
     const otherConnection = await prisma.boardSourceConnection.create({ data: {

@@ -66,6 +66,7 @@ export const fetchIssuesLane = async (
   const rows = await http.json<GitHubIssue[]>({
     url: url.toString(),
     allowedHosts: GITHUB_ALLOWED_HOSTS,
+    assertCurrent: ctx.assertCurrent, signal: ctx.signal,
     headers: restHeaders(ctx),
   })
   // The issues endpoint returns pull requests too; they are not board work.
@@ -157,6 +158,7 @@ export const fetchCommentsLane = async (
   const rows = await http.json<GitHubComment[]>({
     url: url.toString(),
     allowedHosts: GITHUB_ALLOWED_HOSTS,
+    assertCurrent: ctx.assertCurrent, signal: ctx.signal,
     headers: restHeaders(ctx),
   })
   const nodeIds = await resolveIssueNodeIds(
@@ -212,6 +214,7 @@ export const fetchIssueComments = async (
     const rows = await http.json<GitHubComment[]>({
       url: `${repoApi(container)}/issues/${issueNumber}/comments?per_page=${GITHUB_COMMENT_PAGE_SIZE}&page=${page}`,
       allowedHosts: GITHUB_ALLOWED_HOSTS,
+      assertCurrent: ctx.assertCurrent, signal: ctx.signal,
       headers: restHeaders(ctx),
     })
     all.push(...rows)

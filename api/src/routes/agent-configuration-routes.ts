@@ -80,6 +80,7 @@ export const registerAgentConfigurationRoutes = (
         prisma,
         {
           organizationId: actorContext.tenant.organizationId,
+          sourceActor: actorContext, assuranceResolver: deps.humanAuthority?.assuranceResolver,
           uoaIdentity: actorContext.actionContext.uoaIdentity,
           userId: actorContext.actor.actorId,
         },
@@ -175,6 +176,7 @@ export const registerAgentConfigurationRoutes = (
           {
             actor: {
               organizationId: actorContext.tenant.organizationId,
+              sourceActor: actorContext, assuranceResolver: deps.humanAuthority?.assuranceResolver,
               uoaIdentity: actorContext.actionContext.uoaIdentity,
               userId: actorContext.actor.actorId,
             },
@@ -199,6 +201,7 @@ export const registerAgentConfigurationRoutes = (
         agentId,
         {
           organizationId: actorContext.tenant.organizationId,
+          sourceActor: actorContext, assuranceResolver: deps.humanAuthority?.assuranceResolver,
           uoaIdentity: actorContext.actionContext.uoaIdentity,
           userId: actorContext.actor.actorId,
         },
@@ -207,7 +210,7 @@ export const registerAgentConfigurationRoutes = (
           ...(modelSubscriptionId === undefined ? {} : { modelSubscriptionId }),
           organizationId: actorContext.tenant.organizationId,
         },
-        deps.config,
+        deps.config, { humanAuthority: deps.humanAuthority },
       )
     } catch (error) {
       if (sendAgentEditAuthorityError(reply, error)) return reply

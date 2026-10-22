@@ -171,6 +171,7 @@ export const runKbSpaceCreateTool = async (
   }, {
     liveEntitlements: await resolveRunLiveEntitlements(context.prisma, {
       organizationId: member.organizationId,
+      actorContext: context.actorContext,
       uoaIdentity: context.actorContext.actionContext.uoaIdentity,
       userId: member.userId,
     }),

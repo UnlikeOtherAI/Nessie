@@ -1,5 +1,9 @@
-import { isAdminActor, isAdminRole } from '@nessie/schemas'
-import { approvalInTeamWhere, selectedTeamIdOf } from '@nessie/db'
+import { approvalVisibilityWhere } from './approval-visibility.js'
+export { approvalVisibilityWhere } from './approval-visibility.js'
+import { consumeActorHumanAuthority, type HumanAuthorityAdmission } from '@nessie/runtime'
+import { prepareRunOwnerGrant } from './run-owner-authority.js'
+import { isAdminRole } from '@nessie/schemas'
+import { selectedTeamIdOf } from '@nessie/db'
 import type { Prisma, PrismaClient } from '@prisma/client'
 import {
   APPROVAL_ACTIONS,
@@ -37,49 +41,6 @@ export {
   TooManyPendingApprovalsError,
 } from '@nessie/team-admin'
 export type { ApprovalRequester, CreateApprovalInput } from '@nessie/team-admin'
-
-/**
- * Which approvals an actor may see. An approval carries a free-text `reason`,
- * a `context` blob and the originating channel/task ids, so org scope alone
- * leaks private-channel activity — and the task ids it exposes are usable
- * against other endpoints. A named approver is a stricter disclosure boundary:
- * only that person may read the request, including its reason and context.
- * Unpinned approvals remain visible to owners and to their ordinary audience.
- */
-export const approvalVisibilityWhere = (
-  actorContext: AuthorizedActionContext,
-): Prisma.ApprovalRequestWhereInput => {
-  const userId = actorContext.actor.actorId
-  const ordinaryVisibility: Prisma.ApprovalRequestWhereInput =
-    isAdminActor(actorContext)
-      ? {}
-      : {
-          OR: [
-            { requesterId: userId },
-            {
-              channel: {
-                OR: [
-                  { visibility: 'public' },
-                  { members: { some: { userId } } },
-                ],
-              },
-            },
-          ],
-        }
-  return {
-    AND: [
-      // The team first, for every arm below and for an owner too: a request
-      // raised in another team's channel is not listed or resolvable here.
-      approvalInTeamWhere(selectedTeamIdOf(actorContext.tenant)),
-      {
-        OR: [
-          { requiredApproverUserId: userId },
-          { AND: [{ requiredApproverUserId: null }, ordinaryVisibility] },
-        ],
-      },
-    ],
-  }
-}
 
 /** Fixed status only; the pinned preview owns all draft and screenshot disclosure. */
 const withTicketPublicationStatus = <T extends { context: Prisma.JsonValue }>(
@@ -174,6 +135,7 @@ export const resolveApprovalRequest = async (
   actorContext: AuthorizedActionContext,
   resolution: 'approved' | 'rejected',
   note?: string,
+  humanAuthority?: HumanAuthorityAdmission,
 ) => {
   const approval = await prisma.approvalRequest.findFirst({
     where: {
@@ -219,44 +181,26 @@ export const resolveApprovalRequest = async (
     if (refusal) return { error: refusal, approval: mapApprovalRequest(withTicketPublicationStatus(approval)) }
   }
 
-  // When the approval is routed to a role, only an actor holding that role may
-  // resolve it — and the role that decides is the actor context's, not a second
-  // read of `OrganizationMember`.
-  //
-  // This used to read the row and compare that instead, on the stated grounds
-  // that `actor.roles` was a long-lived JWT claim a demotion would not reach.
-  // That is not what `actor.roles` is: `request-admission.ts` replaces it on
-  // every request from the live membership row, and for a UOA-bound
-  // organisation replaces it again from a per-request `/org/me` call that
-  // caches nothing and fails closed. So the row this used to read was the
-  // *staler* of the two. UOA owns the organisation role and the local row is a
-  // projection re-applied at login and at token rotation, so a demotion at UOA
-  // is authoritative on the next request while this check could still have seen
-  // the old role for the rest of that rotation.
-  //
-  // The membership lookup stays, and it is not redundant. It is what keeps this
-  // closed in the one case where `actor.roles` really can be a stale claim:
-  // `request-admission.ts` only overwrites the claim `if (membership)`, and its
-  // `ORGANIZATION_MEMBERSHIP_REQUIRED` refusal fires only for a UOA-bound
-  // organisation — so a local-mode organisation with no membership row would
-  // arrive here still carrying whatever the token said. Nothing in production
-  // deletes a membership row, which is the only reason that is theoretical.
+  // Bound roles come from this request's consumed canonical admission. Local
+  // installations still require their own live membership and exact local role.
   if (approval.requiredApproverRole) {
-    const membership = await prisma.organizationMember.findUnique({
-      where: {
-        organizationId_userId: {
-          organizationId: actorContext.tenant.organizationId,
-          userId: actorContext.actor.actorId,
-        },
-      },
-      select: { id: true },
-    })
-    if (
-      !membership
-      || !(isAdminRole(approval.requiredApproverRole)
-        ? isAdminActor(actorContext)
-        : actorContext.actor.roles?.includes(approval.requiredApproverRole))
-    ) {
+    const organization = await prisma.organization.findUnique({ where: { id: actorContext.tenant.organizationId },
+      select: { externalOrgId: true } })
+    let role: string | null = null
+    if (organization?.externalOrgId) {
+      const admitted = await consumeActorHumanAuthority(prisma, actorContext)
+      if (admitted.status === 'allowed' && admitted.entitlements.kind === 'uoa') {
+        role = admitted.entitlements.organizationRole
+      }
+    } else if (organization) {
+      const member = await prisma.organizationMember.findUnique({ where: { organizationId_userId: {
+        organizationId: actorContext.tenant.organizationId, userId: actorContext.actor.actorId,
+      } }, select: { role: true, deactivatedAt: true, user: { select: { uoaSub: true } } } })
+      if (member?.deactivatedAt === null && member.user.uoaSub === null
+        && member.role && actorContext.actor.roles?.includes(member.role)) role = member.role
+    }
+    if (!role || !(isAdminRole(approval.requiredApproverRole)
+      ? isAdminRole(role) : role === approval.requiredApproverRole)) {
       return { error: 'ROLE_REQUIRED' as const, approval: mapApprovalRequest(withTicketPublicationStatus(approval)) }
     }
   }
@@ -284,8 +228,12 @@ export const resolveApprovalRequest = async (
     const teamId = selectedTeamIdOf(actorContext.tenant)
     if (!teamId) return { error: 'PUBLICATION_CHANGED' as const, approval: mapApprovalRequest(withTicketPublicationStatus(approval)) }
     try {
+      const ownerGrant = approval.runId ? await prepareRunOwnerGrant(prisma, {
+        organizationId: approval.organizationId, runId: approval.runId,
+      }, humanAuthority) : undefined
       await assertTicketPublicationApprovable(prisma, { approvalId: approval.id,
-        organizationId: actorContext.tenant.organizationId, teamId, ownerUserId: actorContext.actor.actorId })
+        organizationId: actorContext.tenant.organizationId, teamId,
+        ownerUserId: actorContext.actor.actorId }, ownerGrant)
     } catch { return { error: 'PUBLICATION_CHANGED' as const, approval: mapApprovalRequest(withTicketPublicationStatus(approval)) } }
   }
 
@@ -335,7 +283,7 @@ export const resolveApprovalRequest = async (
 
   // The decision row itself is the durable effect intent. Inline delivery
   // preserves immediate feedback; the maintenance sweep owns crash/retry recovery.
-  await deliverApprovalEffect(prisma, approvalId)
+  await deliverApprovalEffect(prisma, approvalId, humanAuthority)
   updated = await prisma.approvalRequest.findFirstOrThrow({ where: { id: approvalId } })
 
   const auditAction = resolution === 'approved' ? 'approval.approved' : 'approval.rejected'

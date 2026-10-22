@@ -10,7 +10,7 @@ import { AGENT_DESIGNER_SLUG, configureEmailTrigger, ensurePersonalAssistantHome
   readEmailTriggerSetupOptions, updateAgentTrigger } from '@nessie/team-admin'
 import { runEmailTriggerSetupTool } from '../../src/run/pa-tools/email-trigger-setup.js'
 import type { BuiltinToolRuntimeContext } from '../../src/run/tool-types.js'
-import { runDatabaseTest } from './support.js'
+import { admitLocalActor, runDatabaseTest } from './support.js'
 
 runDatabaseTest('the live PA setup writer stamps an exact watch and preserves legacy notifications and account routing', async t => {
   const prisma = new PrismaClient()
@@ -40,9 +40,9 @@ runDatabaseTest('the live PA setup writer stamps an exact watch and preserves le
   const correspondent = await makeMailbox('correspondent@example.test')
   await prisma.mailboxConnectionAgentAccess.create({ data: { connectionId: account.id, agentId: agent.id,
     organizationId: organization.id, grantedByUserId: user.id } })
-  const actor = AuthorizedActionContextSchema.parse({ actor: { actorType: 'user', actorId: user.id, roles: ['owner'] },
+  const actor = await admitLocalActor(prisma, AuthorizedActionContextSchema.parse({ actor: { actorType: 'user', actorId: user.id, roles: ['owner'] },
     tenant: { organizationId: organization.id, teamId: team.id },
-    actionContext: { effectiveUserId: user.id, requestId: randomUUID() } })
+    actionContext: { effectiveUserId: user.id, requestId: randomUUID() } }))
   const home = await ensurePersonalAssistantHome(prisma, { agentId: agent.id,
     organizationId: organization.id, teamId: team.id, userId: user.id })
   const child = await prisma.thread.create({ data: { channelId: home.channelId, title: 'Decision emails' } })

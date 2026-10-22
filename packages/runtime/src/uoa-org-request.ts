@@ -1,3 +1,4 @@
+import type { UoaAssuranceResolver } from './uoa-assurance-custody.js'
 import crypto from 'node:crypto'
 
 import { safeFetch, type PinnedFetch, type ResolveHost } from './url-safety.js'
@@ -13,6 +14,7 @@ export type UoaOrgRequestSettings = {
 }
 
 export type UoaOrgRequestDeps = {
+  assuranceResolver?: UoaAssuranceResolver
   fetchImpl?: PinnedFetch
   resolveHost?: ResolveHost
   subjectAssertion?: string

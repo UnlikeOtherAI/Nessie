@@ -171,10 +171,17 @@ to the session middleware only and carries its own proof:
   (fetched from the configured origin only, cached five minutes), issued by
   Remember for this Nessie, for the exact request hash and binding subject, at
   most 30 seconds old.
-- **The person** is the Nessie account whose linked `nessie` UOA sign-in is
-  the binding's subject at its credential epoch; **their team** is the local
-  team that is exactly the binding's UOA organisation and team; their live
-  entitlements must still hold it.
+- **The original authority.** The signed opaque `grantId` ends with
+  `.uoa.<assuranceCredentialId>`. Remember echoes this existing opaque field;
+  the reference contains no credential contents. Nessie resolves the subject
+  through its stable `User.uoaSub` reference and prepares and consumes that
+  exact encrypted original with the application's human-authority factory.
+  Missing, revoked, expired or unavailable original custody refuses the callback;
+  an account link, local role mirror or a later login cannot replace it.
+  The local organisation and team must match the external references exactly.
+  Reads in the Memories view consume the admitted request actor too.
+  A learning write additionally matches its run's immutable original capture;
+  the final receipt check fences withdrawal during source reads.
 - **The answer** (`decideMemorySources`): the sources and revisions whose
   every source lies in the person's readable places and whose cohort is this
   organisation's and team's (a personal one theirs); `mayForget` and the

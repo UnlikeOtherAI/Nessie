@@ -1,3 +1,4 @@
+import { hydrateAgentOwnerNames } from '../services/agent-owner-display.js'
 import type { FastifyInstance } from 'fastify'
 import { selectedTeamIdOf } from '@nessie/db'
 import { z } from 'zod'
@@ -29,7 +30,7 @@ const AgentsPinnedQuerySchema = z.object({
  */
 export const registerAgentsPinnedRoutes = (
   app: FastifyInstance,
-  deps: Pick<RouteDeps, 'prisma' | 'requireActorContext'>,
+  deps: Pick<RouteDeps, 'prisma' | 'requireActorContext' | 'personDisplays'>,
 ): void => {
   const { prisma, requireActorContext } = deps
 
@@ -42,13 +43,13 @@ export const registerAgentsPinnedRoutes = (
     const agents = await listEntitledAgentsOnModel(
       prisma,
       {
-        includeUnbound: isAdminActor(actorContext),
+        includeUnbound: isAdminActor(actorContext), sourceActor: actorContext,
         organizationId: actorContext.tenant.organizationId,
         teamId: selectedTeamIdOf(actorContext.tenant),
         userId: actorContext.actor.actorId,
       },
       { model: query.model, provider: query.provider, ...(query.teamId ? { teamId: query.teamId } : {}) },
     )
-    return createApiResponse(AgentRecordSchema.array().parse(agents))
+    return createApiResponse(AgentRecordSchema.array().parse(await hydrateAgentOwnerNames(deps, actorContext, agents)))
   })
 }

@@ -7,7 +7,7 @@ import { SaveStatus } from '../../../components/shared/SaveStatus'
 import { useAutosave } from '../../../hooks/useAutosave'
 import { LogoPanel } from './LogoPanel'
 import { SettingsPanel, type SettingsTabHostProps } from '../../../components/shared/SettingsPanel'
-import { SettingsGroup, SettingsRow } from '../../../components/shared/SettingsRows'
+import { SettingsGroup, SettingsLinkRow, SettingsRow } from '../../../components/shared/SettingsRows'
 import { toFormErrors } from '../../../facades/forms/form-errors'
 
 /**
@@ -97,6 +97,10 @@ export const OrganizationProfilePage = ({ host }: { host?: SettingsTabHostProps 
         </SettingsGroup>
 
         <LogoPanel />
+        <SettingsGroup title={t('sso.title')}>
+          <SettingsLinkRow title={t('sso.title')} description={t('sso.doorway')}
+            to="/admin/security?tab=sso" />
+        </SettingsGroup>
       </div>
     </SettingsPanel>
   )

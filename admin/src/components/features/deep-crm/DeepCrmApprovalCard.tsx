@@ -24,6 +24,8 @@ type DeepCrmApprovalCardProps = {
   gateStatus: string
   /** The request could not be read. */
   isError: boolean
+  onRetry: () => void
+  isRetrying: boolean
 }
 
 /**
@@ -34,9 +36,11 @@ type DeepCrmApprovalCardProps = {
  * disabled button with no sentence beside it is a dead end. The decision is
  * sent once, as the presser, with the note DeepCRM records beside it.
  */
-export const DeepCrmApprovalCard = ({ approval, gateStatus, isError }: DeepCrmApprovalCardProps) => {
+export const DeepCrmApprovalCard = ({
+  approval, gateStatus, isError, onRetry, isRetrying,
+}: DeepCrmApprovalCardProps) => {
   const { t } = useTranslation('deepCrm')
-  const { i18n } = useTranslation()
+  const { i18n, t: common } = useTranslation('common')
   const { me } = useAuthSession()
   const { readiness, retry: readStandingAgain } = useDeepCrmReadiness()
   const resolve = useResolveDeepCrmApproval()
@@ -64,11 +68,12 @@ export const DeepCrmApprovalCard = ({ approval, gateStatus, isError }: DeepCrmAp
     </section>
   )
 
-  if (!approval || !context) {
+  if (isError || !approval || !context) {
     return shell(
-      <p className="mt-1 text-xs text-[color:var(--tx3)]">
+      <><p className="mt-1 text-xs text-[color:var(--tx3)]">
         {isError || (approval && !context) ? t('approval.unavailable') : t('approval.loading')}
-      </p>,
+      </p>{isError ? <button className="admin-button admin-button-secondary mt-2" disabled={isRetrying}
+        onClick={onRetry} type="button">{common('retry')}</button> : null}</>,
     )
   }
 
@@ -113,8 +118,8 @@ export const DeepCrmApprovalCard = ({ approval, gateStatus, isError }: DeepCrmAp
       <p className="mt-1 text-xs text-[color:var(--tx2)]">
         {t('approval.askedBy', {
           agent: context.agentName,
-          requester: context.requesterName,
-          team: context.teamName,
+          requester: context.requesterName ?? t('approval.someone'),
+          team: context.teamName ?? t('team.thisTeam'),
         })}
       </p>
       <p className="mt-1 flex min-w-0 flex-wrap items-baseline gap-x-2 text-xs text-[color:var(--tx2)]">

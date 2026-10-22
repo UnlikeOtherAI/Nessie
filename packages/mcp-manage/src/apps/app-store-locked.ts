@@ -43,7 +43,7 @@ export const listLockedStoreApps = async (
   })
   const [instances, locks, unreachable, standing, classifications] = await Promise.all([
     resolveMcpUserAccess(prisma, organizationId, actorContext.actor.actorId,
-      selectedTeamIdOf(actorContext.tenant), mcpRoleFromRoles(actorContext.actor.roles)).then((access) =>
+      selectedTeamIdOf(actorContext.tenant), mcpRoleFromRoles(actorContext.actor.roles), actorContext).then((access) =>
       listInstancesVisibleToUser(prisma, organizationId, actorContext.actor.actorId, access)),
     loadCatalogLocks(prisma, organizationId, rows),
     loadUnreachableAppIds(prisma, rows.map((row) => row.id)),

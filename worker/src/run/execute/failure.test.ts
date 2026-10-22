@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 
 import { ProviderHttpError } from '@nessie/runtime'
+import { AuthorizedActionContextSchema } from '@nessie/schemas'
 import { handleRunExecutionFailure } from './failure.js'
 import { executeRunJob } from './run-job.js'
 import { PrivateAgentPlacementError } from './private-agent-placement.js'
@@ -270,7 +271,11 @@ test('a direct peer failure posts one top-level result and redelivery leaves it 
     },
   } as unknown as ExecutionDependencies
   const peerPayload = {
-    actorContext: { actionContext: { purpose: 'agent.peer_delegation' } },
+    actorContext: AuthorizedActionContextSchema.parse({
+      actor: { actorType: 'user', actorId: '00000000-0000-4000-8000-000000000010', roles: ['member'] },
+      tenant: { organizationId: ID.organization, teamId: ID.team },
+      actionContext: { purpose: 'agent.peer_delegation', requestId: 'terminal-peer-original' },
+    }),
     agentId: ID.agent,
     messageId: '00000000-0000-4000-8000-00000000000a',
     runId: ID.run,

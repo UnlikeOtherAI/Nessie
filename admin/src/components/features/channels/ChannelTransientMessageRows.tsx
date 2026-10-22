@@ -68,7 +68,7 @@ export const OptimisticMessageRow = ({
 
 type StreamingMessageRowProps = {
   agent: AgentIdentity | null
-  displayName: string
+  displayName: string | null
   entry: PendingStreamMessage
   isDedicatedAgentConversation: boolean
   renderContent: (text: string) => ReactNode

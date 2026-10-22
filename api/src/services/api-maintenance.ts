@@ -2,7 +2,7 @@ import { sweepWorkflowExecutionIdentityFailures } from './workflow-execution-rec
 import { createMaintenanceTimers } from './maintenance-timers.js'
 import { sweepAppConnectionContinuations } from './app-connection-continuation.js'
 import type { PrismaClient } from '@prisma/client'
-import type { FileService } from '@nessie/runtime'
+import type { FileService, HumanAuthorityAdmission } from '@nessie/runtime'
 import { cleanupTicketCommentPublications, sweepQueuedWorkflowRuns } from '@nessie/team-admin'
 import { withSweepLock, type SweepLockPool } from '@nessie/db'
 
@@ -59,13 +59,14 @@ const runApprovalSweep = async (
 }
 
 /** Recovery holds a different lock/timer, so failed effects never delay expiry. */
-const runRecoverySweep = async (prisma: PrismaClient, lockPool: SweepLockPool): Promise<void> => {
+const runRecoverySweep = async (prisma: PrismaClient, lockPool: SweepLockPool,
+  humanAuthority?: HumanAuthorityAdmission): Promise<void> => {
   try {
     await withSweepLock(lockPool, RECOVERY_SWEEP_LOCK, async () => {
       const sweeps: Array<readonly [string, () => Promise<void>]> = [
         ['workflow queue', () => sweepQueuedWorkflowRuns(prisma)],
         ['workflow identity', () => sweepWorkflowExecutionIdentityFailures(prisma)],
-        ['approval effects', () => sweepApprovalEffects(prisma)],
+        ['approval effects', () => sweepApprovalEffects(prisma, humanAuthority)],
       ]
       for (const [label, sweep] of sweeps) {
         try { await sweep() } catch { console.error('[recovery-sweep] failed', label) }
@@ -98,11 +99,12 @@ const runAgentCardSweep = async (
   prisma: PrismaClient,
   lockPool: SweepLockPool,
   realtime: CardSweepRealtime,
+  humanAuthority?: HumanAuthorityAdmission,
 ): Promise<void> => {
   try {
     await withSweepLock(lockPool, AGENT_CARD_SWEEP_LOCK, async () => {
       await sweepExpiredAgentCards({ ...realtime, prisma })
-      await sweepAppConnectionContinuations(prisma, { ...realtime, prisma })
+      await sweepAppConnectionContinuations(prisma, { ...realtime, prisma }, humanAuthority)
     })
   } catch {
     console.error('[agent-card-sweep] Failed to expire lapsed cards')
@@ -165,11 +167,12 @@ export const startApiMaintenance = (
   lockPool: SweepLockPool,
   cardRealtime: CardSweepRealtime,
   fileService?: FileService,
+  humanAuthority?: HumanAuthorityAdmission,
 ): (() => Promise<void>) => {
   const timers = createMaintenanceTimers()
   timers.every(60_000, () => runApprovalSweep(prisma, lockPool, fileService, cardRealtime))
-  timers.every(60_000, () => runRecoverySweep(prisma, lockPool))
-  timers.every(60_000, () => runAgentCardSweep(prisma, lockPool, cardRealtime))
+  timers.every(60_000, () => runRecoverySweep(prisma, lockPool, humanAuthority))
+  timers.every(60_000, () => runAgentCardSweep(prisma, lockPool, cardRealtime, humanAuthority))
   timers.every(5 * 60_000, () => runRefreshCredentialSweep(prisma, lockPool))
   timers.every(5 * 60_000, () => runPushSurfaceSweep(prisma, lockPool))
   timers.every(5 * 60_000, () => runLocalInferenceTransportSweep(prisma, lockPool))

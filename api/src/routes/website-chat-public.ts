@@ -123,6 +123,7 @@ const notFound = (reply: FastifyReply): FastifyReply => sendApiError(reply, 404,
 
 /** What the public family uses: the store, the shared limiter, the realtime publisher and this server's drain state. */
 export type WebsiteChatPublicDeps = Pick<RouteDeps, 'prisma' | 'lifecycle'>
+  & Partial<Pick<RouteDeps, 'humanAuthority'>>
   & {
     modelConfig?: ModelConfig
     ledgerIdentity?: RouteDeps['ledgerIdentity']
@@ -233,6 +234,7 @@ export const registerWebsiteChatPublicRoutes = (app: FastifyInstance, deps: Webs
           endpointId: admittedWidget.endpointId,
           ...(deps.modelConfig ? { modelConfig: deps.modelConfig } : {}),
           ledgerIdentity: deps.ledgerIdentity ?? null,
+          humanAuthority: deps.humanAuthority,
           logger: request.log,
           rateLimiter,
           ...deps.welcomeTranslation,
@@ -244,7 +246,8 @@ export const registerWebsiteChatPublicRoutes = (app: FastifyInstance, deps: Webs
         return sendApiError(reply, 403, 'ORIGIN_NOT_ALLOWED', 'This website may not load this chat')
       }
       const now = new Date()
-      const agent = await findAutoAgent(prisma, widget)
+      const agent = await findAutoAgent(prisma, widget, { humanAuthority: deps.humanAuthority,
+        assuranceResolver: deps.humanAuthority?.assuranceResolver })
       const availability = await readAvailability(prisma, { ...widget, agent, now })
       await stampSeen(prisma, { widget, origin, now })
       const appearance = translated && translated.welcomeRevision === widget.welcomeRevision
@@ -256,7 +259,7 @@ export const registerWebsiteChatPublicRoutes = (app: FastifyInstance, deps: Webs
         appearance,
         intake: widget.intake,
         // A name and nothing else: no avatar address, no id, nothing private to the team.
-        responder: { teamName: widget.teamName, agent: agent ? { name: agent.name, avatarUrl: null } : null },
+        responder: { displayName: widget.displayName, agent: agent ? { name: agent.name, avatarUrl: null } : null },
         availability,
       })
     })
@@ -282,7 +285,9 @@ export const registerWebsiteChatPublicRoutes = (app: FastifyInstance, deps: Webs
       })
       if (result.outcome === 'refused') return refuse(reply, result.code)
       await announce(request, result)
-      const answer = await conversationAnswer(result.conversationId, token.token, await findAutoAgent(prisma, widget))
+      const answer = await conversationAnswer(result.conversationId, token.token,
+        await findAutoAgent(prisma, widget, { humanAuthority: deps.humanAuthority,
+        assuranceResolver: deps.humanAuthority?.assuranceResolver }))
       return answer ? reply.code(201).send(answer) : notFound(reply)
     })
 
@@ -291,7 +296,9 @@ export const registerWebsiteChatPublicRoutes = (app: FastifyInstance, deps: Webs
       const found = await visitorConversation(request, reply, widget)
       if (!found) return reply
       const token = readBearerToken(request.headers.authorization) ?? ''
-      const answer = await conversationAnswer(found.conversationId, token, await findAutoAgent(prisma, widget))
+      const answer = await conversationAnswer(found.conversationId, token,
+        await findAutoAgent(prisma, widget, { humanAuthority: deps.humanAuthority,
+        assuranceResolver: deps.humanAuthority?.assuranceResolver }))
       return answer ?? notFound(reply)
     })
 
@@ -342,7 +349,8 @@ export const registerWebsiteChatPublicRoutes = (app: FastifyInstance, deps: Webs
         const answer = await pollWebsiteChatEvents({
           prisma,
           conversationId: found.conversationId,
-          agent: await findAutoAgent(prisma, widget),
+          agent: await findAutoAgent(prisma, widget, { humanAuthority: deps.humanAuthority,
+        assuranceResolver: deps.humanAuthority?.assuranceResolver }),
           after,
           waitMs,
           signal: gone.signal,

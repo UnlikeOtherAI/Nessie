@@ -1,14 +1,16 @@
 import type { Prisma, PrismaClient } from '@prisma/client'
 import type { NessieConfig } from '@nessie/config'
-import { hashJsonValue, soleReaderOfChannel } from '@nessie/runtime'
+import { hashJsonValue, soleReaderOfChannel, type HumanAuthorityAdmission } from '@nessie/runtime'
 import { ExecutorInferenceSourceSchema, ObservedLocalModelSchema, PersonalInferencePrincipalSchema,
   isPersonalInferenceBuiltin, sameExecutorInferenceSource } from '@nessie/schemas'
 import { personalAutomationDefinitionDigest, personalInferenceCloudPolicyAllows,
   personalInferenceHostSourceIsCurrent, personalInferenceScopePolicyRefusal,
-  resolvePersonalInferenceHostPrincipal } from '@nessie/team-admin'
+  prepareLocalInferenceBindingActivation, consumeLocalInferenceBindingAuthority,
+  type PreparedLocalInferenceSelectionAuthority } from '@nessie/team-admin'
 
 export type PersonalAutomationScope = {
-  config: NessieConfig; organizationId: string; teamId: string; ownerUserId: string; triggerId: string;
+  humanAuthority?: HumanAuthorityAdmission; config: NessieConfig; organizationId: string; teamId: string;
+  ownerUserId: string; triggerId: string;
 }
 export type PersonalAutomationRefusal = 'not_private' | 'source_unavailable' | 'local_consent_required'
 export class PersonalAutomationAuthorizationError extends Error {
@@ -40,7 +42,8 @@ export const readPrivatePersonalAutomation = async (prisma: Client,
 }
 
 export const readPersonalAutomationSource = async (prisma: Client, input: PersonalAutomationScope,
-  trigger: Awaited<ReturnType<typeof readPrivatePersonalAutomation>>) => {
+  trigger: Awaited<ReturnType<typeof readPrivatePersonalAutomation>>,
+  originalAuthority?: PreparedLocalInferenceSelectionAuthority) => {
   const agent = trigger.agent
   const choice = agent.systemManaged ? await prisma.modelSubscriptionAgentGrant.findUnique({ where: {
     organizationId_agentId_scopeUserId: { organizationId: input.organizationId, agentId: agent.id,
@@ -56,10 +59,17 @@ export const readPersonalAutomationSource = async (prisma: Client, input: Person
   const parsedPrincipal = PersonalInferencePrincipalSchema.safeParse(binding.personalPrincipal)
   if (!parsedSource.success || !parsedPrincipal.success) refusePersonalAutomation()
   const source = parsedSource.data, prepared = parsedPrincipal.data
-  const principal = await resolvePersonalInferenceHostPrincipal(prisma, { ...input, hostId: binding.hostId })
-    .catch(() => refusePersonalAutomation())
+  const scope = { bindingId: binding.id, organizationId: input.organizationId, editorUserId: input.ownerUserId,
+    teamId: input.teamId, config: input.config, status: 'active' as const }
+  const authority = originalAuthority ?? await prepareLocalInferenceBindingActivation(prisma as PrismaClient, scope,
+    { humanAuthority: input.humanAuthority }).catch(() => refusePersonalAutomation())
+  const live = await consumeLocalInferenceBindingAuthority(prisma, scope,
+    authority).catch(() => refusePersonalAutomation())
+  const principal = live.principal
+  if (!principal) refusePersonalAutomation()
   if (hashJsonValue(principal) !== hashJsonValue(prepared)
-    || await personalInferenceScopePolicyRefusal(prisma, { ...input, policyVersion: binding.policyVersion })
+    || await personalInferenceScopePolicyRefusal(prisma, { ...input, policyVersion: binding.policyVersion,
+      entitlements: live.entitlements })
     || !await personalInferenceHostSourceIsCurrent(prisma, { ...input, hostId: binding.hostId, source })) {
     refusePersonalAutomation()
   }
@@ -75,5 +85,5 @@ export const readPersonalAutomationSource = async (prisma: Client, input: Person
   if (!model?.providerModelId || !await personalInferenceCloudPolicyAllows(prisma, { ...input,
     modelName: model.name, providerModelId: model.providerModelId })) refusePersonalAutomation()
   if (!model.personalBackgroundConsentRevision) refusePersonalAutomation('local_consent_required')
-  return { source, principal, binding, model, definitionDigest: personalAutomationDefinitionDigest(trigger) }
+  return { authority, source, principal, binding, model, definitionDigest: personalAutomationDefinitionDigest(trigger) }
 }

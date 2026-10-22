@@ -111,7 +111,7 @@ export const completeExternalAuthCallback = async (input: {
     codeVerifier: pending.codeVerifier,
     providerId: pending.providerId,
     redirectUri,
-    ...(pending.theme ? { theme: pending.theme } : {}),
+    ...(pending.theme && !pending.ssoIntent ? { theme: pending.theme } : {}),
   }
 
   try {

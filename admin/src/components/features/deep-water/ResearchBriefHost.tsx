@@ -114,6 +114,7 @@ export const ResearchBriefHost = ({
       {children}
       {runId || newBrief ? (
         <ResearchBriefDialog
+          freshForRunId={newBrief?.place?.freshForRunId}
           initialTopic={newBrief?.topic ?? ''}
           onClose={close}
           onCreated={open}

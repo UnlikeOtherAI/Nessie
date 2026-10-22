@@ -60,6 +60,9 @@
     "notConfigured": "DeepCRM není v této instanci Nessie nastaveno."
   },
   "approval": {
+    "whoConfirmUnnamed": "Potvrdit to může jen člověk, který o to požádal.",
+    "whoOwnerUnnamed": "Schválit to musí jiný vlastník týmu.",
+    "whoAdminUnnamed": "Schválit to musí jiný správce nebo vlastník týmu.",
     "titleApproval": "Vyžaduje schválení · DeepCRM",
     "titleConfirm": "Vyžaduje potvrzení · DeepCRM",
     "askedBy": "{{agent}} · požádal(a) {{requester}} · v DeepCRM pro {{team}}",

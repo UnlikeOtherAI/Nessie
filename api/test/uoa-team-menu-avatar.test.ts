@@ -101,7 +101,7 @@ const withUoaEnv = async (run: () => Promise<void>): Promise<void> => {
   }
 }
 
-test('team picker relays only team pictures the signed-in user may access', async () => {
+test('team picker requires an exact UOA original and never trusts copied local memberships', async () => {
   await withUoaEnv(async () => {
     const app = Fastify({ logger: false })
     await app.register(multipart)
@@ -124,21 +124,15 @@ test('team picker relays only team pictures the signed-in user may access', asyn
         method: 'GET',
         url: `/api/teams/${memberTeamId}/avatar`,
       })
-      assert.equal(memberResponse.statusCode, 200)
-      assert.equal(
-        calls[0],
-        `${UOA_TEST_BASE_URL}/domain/teams/${externalTeamId}/avatar?domain=nessie.test`,
-      )
+      assert.equal(memberResponse.statusCode, 403)
+      assert.deepEqual(calls, [])
 
       const crossOrgMemberResponse = await app.inject({
         method: 'GET',
         url: `/api/teams/${otherOrgTeamId}/avatar`,
       })
-      assert.equal(crossOrgMemberResponse.statusCode, 200)
-      assert.equal(
-        calls[1],
-        `${UOA_TEST_BASE_URL}/domain/teams/uoa-team-other-org/avatar?domain=nessie.test`,
-      )
+      assert.equal(crossOrgMemberResponse.statusCode, 403)
+      assert.deepEqual(calls, [])
 
       const nonMemberResponse = await app.inject({
         method: 'GET',
@@ -146,7 +140,7 @@ test('team picker relays only team pictures the signed-in user may access', asyn
       })
       assert.equal(nonMemberResponse.statusCode, 404)
       assert.equal(nonMemberResponse.json().error.code, 'AVATAR_NOT_FOUND')
-      assert.equal(calls.length, 2)
+      assert.equal(calls.length, 0)
     } finally {
       globalThis.fetch = originalFetch
       await app.close()

@@ -1,7 +1,7 @@
 import type { PrismaClient } from '@prisma/client'
 import { channelInTeamWhere, isSelectedTeam, selectedTeamIdOf } from '@nessie/db'
 import { canStartOAuthForInstance, mcpRoleFromRoles, resolveCredentialRef } from '@nessie/mcp-manage'
-import { extractTriggerLaunchOrigin, isJsonRecord, resolveLiveEntitlementDecision,
+import { extractTriggerLaunchOrigin, isJsonRecord, consumeActorHumanAuthority, resolveLiveEntitlementDecision,
   type ResolveLiveEntitlementsDeps } from '@nessie/runtime'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 
@@ -37,7 +37,10 @@ export const getAppConnectionRecoveryState = async (
   const teamId = selectedTeamIdOf(actor.tenant)
   if (actor.actor.actorType !== 'user' || !isSelectedTeam(teamId)) return null
   // Sweeps read a saved actor context, so its role snapshot is never authority.
-  const live = await resolveLiveEntitlementDecision(prisma, {
+  const organization = await prisma.organization.findUnique({ where: { id: organizationId },
+    select: { externalOrgId: true } })
+  const live = organization?.externalOrgId ? await consumeActorHumanAuthority(prisma, actor)
+    : await resolveLiveEntitlementDecision(prisma, {
     organizationId, userId, uoaIdentity: actor.actionContext.uoaIdentity,
   }, entitlementDeps)
   if (live.status !== 'allowed') return null
@@ -50,7 +53,7 @@ export const getAppConnectionRecoveryState = async (
     where: { id: request.mcpInstanceId, organizationId },
   })
   if (!instance || !await canStartOAuthForInstance(prisma,
-    organizationId, userId, instance, teamId, liveRole)) return null
+    organizationId, userId, instance, teamId, liveRole, actor)) return null
   const currentRef = await resolveCredentialRef(prisma, instance.id, { userId, organizationId, teamId,
     expectedInstanceScope: { scopeType: instance.scopeType, scopeId: instance.scopeId } })
   const failure = await prisma.mcpCredentialFailure.findUnique({

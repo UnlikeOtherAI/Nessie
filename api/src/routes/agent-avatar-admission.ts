@@ -16,6 +16,7 @@ export const validateAgentAvatarAttachment = async (input: {
     !attachment
     || !(await isRelinkableAttachment(input.deps.prisma, attachment))
     || !(await canAccessAttachment(input.deps.prisma, attachment, {
+      sourceActor: input.actorContext,
       organizationId: input.actorContext.tenant.organizationId,
       teamId: selectedTeamIdOf(input.actorContext.tenant),
       userId: input.actorContext.actor.actorId,

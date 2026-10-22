@@ -8,10 +8,12 @@ import { computeFingerprint } from '@nessie/memory'
 import { isAgentAccessibleToActor } from '@nessie/runtime'
 import { registerAgentMemoryRoutes } from '../src/routes/agent-memories.js'
 import { cleanLocalMemory, seedLocalMemory, seedOtherAgentPreferences, type LocalMemoryFixture } from '../../packages/runtime/test/explicit-personal-thought-fixture.js'
+import { prepareLocalFixtureActor } from '../../worker/test-harness/local-human-authority.js'
 
 const dbTest = process.env.DATABASE_URL ? test : test.skip
 const fixture = async (body: (f: LocalMemoryFixture, deps: {
-  prisma: PrismaClient; call: (method: 'GET' | 'POST', suffix: string, payload?: unknown) => ReturnType<ReturnType<typeof Fastify>['inject']>;
+  prisma: PrismaClient; call: (method: 'GET' | 'POST', suffix: string, payload?: unknown) =>
+    Promise<Awaited<ReturnType<ReturnType<typeof Fastify>['inject']>>>;
   select: (teamId?: string, userId?: string) => void
 }) => Promise<void>) => {
   const prisma = new PrismaClient()
@@ -24,8 +26,11 @@ const fixture = async (body: (f: LocalMemoryFixture, deps: {
     requireActorContext: () => actor } as Parameters<typeof registerAgentMemoryRoutes>[1])
   try {
     await body(f, { prisma, select: (teamId, userId) => { actor = f.actor(teamId, userId) },
-      call: (method, suffix, payload) => app.inject({ method, url: `/api/agents/${f.agent.id}/memories${suffix}`,
-        ...(payload ? { payload } : {}) } as never) })
+      call: async (method, suffix, payload) => {
+        actor = await prepareLocalFixtureActor(prisma, actor)
+        return app.inject({ method, url: `/api/agents/${f.agent.id}/memories${suffix}`,
+          ...(payload ? { payload } : {}) } as never)
+      } })
   } finally {
     await app.close()
     try { await cleanLocalMemory(prisma, f) } finally { await pool.end(); await prisma.$disconnect() }

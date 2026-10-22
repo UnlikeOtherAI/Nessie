@@ -1,3 +1,4 @@
+import { requireUoaRoleClaims } from './uoa-roles.js'
 import type { MemberRole, Prisma, PrismaClient } from '@prisma/client'
 import { ensureSharedChannelRootInTransaction } from '@nessie/team-admin'
 
@@ -15,8 +16,8 @@ import {
   ensureTeamMemberships,
   ensureTeamPrincipal,
   findExistingPrincipal,
-  isFirstOrganizationMember,
   readOrgRole,
+  UoaSubjectConflictError,
 } from './team-principal.js'
 import {
   lockExternalTeam,
@@ -52,7 +53,7 @@ export type TeamContext = {
 export type TeamIdentityInput = {
   email: string
   // Only what the provider asserted; absent when it asserted no name. The
-  // profile columns are a mirror of those claims, never Nessie's own record.
+  // profile fields are transient and never written to UOA principal references.
   displayName?: string
   avatarUrl?: string
   /**
@@ -122,6 +123,7 @@ const resolveRecoveryContext = async (
       targetOrganizationId: string,
     ) => Promise<void>
     userId: string
+    uoaSub?: string
     team?: ExternalAuthTeam
     externalTeamId?: string
   },
@@ -138,10 +140,13 @@ const resolveRecoveryContext = async (
   await lockUserSessions(tx, input.userId)
   const existing = await tx.user.findUnique({
     where: { id: input.userId },
-    select: { id: true },
+    select: { id: true, uoaSub: true },
   })
   if (!existing) {
     return null
+  }
+  if (externalOrgId && (!input.uoaSub || existing.uoaSub !== input.uoaSub)) {
+    throw new UoaSubjectConflictError()
   }
   // The TARGET org: the per-UOA-org Organization for the claim's external org
   // id (materialized here on a first entry, under its advisory lock and
@@ -167,12 +172,7 @@ const resolveRecoveryContext = async (
   // After the claim and the target, so a refused claim writes nothing. The
   // team's own channel root, with its shared #general and #random.
   await ensureSharedChannelRootInTransaction(tx, { organizationId, teamId: target.teamId })
-  const firstOrgMember = externalOrgId
-    ? await isFirstOrganizationMember(tx, organizationId)
-    : false
-  // Recovery is a login-equivalent for the target team: the memberships
-  // helper re-projects the verified UOA role claims exactly as the login path
-  // does, so a switch-recovery cannot resurrect a role UOA no longer asserts.
+  const roles = externalOrgId ? requireUoaRoleClaims(target.claims) : null
   await ensureTeamMemberships(tx, {
     userId: existing.id,
     organizationId,
@@ -180,10 +180,10 @@ const resolveRecoveryContext = async (
     teamId: target.teamId,
     channelId: target.channelId,
     claims: target.claims,
-    orgRole: target.claims.orgRole ?? (firstOrgMember ? 'owner' : 'member'),
+    orgRole: roles?.orgRole ?? 'member',
     teamRole: target.teamRole,
   })
-  if (firstOrgMember) {
+  if (externalOrgId) {
     await seedDefaultPolicies(tx, organizationId, existing.id)
   }
   return {
@@ -191,7 +191,7 @@ const resolveRecoveryContext = async (
     organizationId,
     projectId: target.projectId,
     teamId: target.teamId,
-    orgRole: await readOrgRole(tx, organizationId, existing.id),
+    orgRole: roles?.orgRole ?? await readOrgRole(tx, organizationId, existing.id),
   }
 }, AUTH_LOCK_TRANSACTION_OPTIONS)
 
@@ -205,6 +205,7 @@ const initializeSharedOrganization = async (
   await lockBootstrapInitialization(transaction)
   const [sharedOrg, user] = await Promise.all([
     transaction.organization.findFirst({
+      where: { externalOrgId: null },
       orderBy: CREATED_AT_ASC,
       select: { id: true },
     }),
@@ -219,7 +220,7 @@ const initializeSharedOrganization = async (
   const seeded = await seedBootstrapRecordsInTransaction(transaction, {
     avatarUrl: input.avatarUrl,
     // The seed row needs a name; the address is the honest placeholder when the
-    // provider asserted none. `ensureTeamPrincipal` re-syncs the mirror
+    // provider asserted none. Local providers may update their owned profile
     // from the claims immediately afterwards.
     displayName: input.displayName ?? input.email,
     email: input.email,
@@ -230,31 +231,9 @@ const initializeSharedOrganization = async (
   }
 }, AUTH_LOCK_TRANSACTION_OPTIONS)
 
-/**
- * Resolve the Nessie environment a UOA login lands in (UOA organisation →
- * Organization, team → team). Returns the org/project/team the session is
- * scoped to.
- *
- * - `existingUserId` set (account-bound recovery) → ONE transaction:
- *   external-org + external-team locks, target-organization
- *   resolve-or-create, conditional account-link claim, target
- *   existing-or-create, and exact-principal memberships. Recovery never
- *   resolves, creates, or remaps a user by email.
- * - Team selection with an external org id → the per-UOA-org Organization
- *   (resolved-or-created 1:1 by `Organization.externalOrgId` under its
- *   advisory lock — never the ambient oldest-organization lookup), with the
- *   team project+team materialized INSIDE it. First entry into a
- *   brand-new org: the `org_role` claim decides the local role; with no claim
- *   the first materializer of the org owns it (mirror of the team rule).
- * - No team selection → the shared/default org and the user's
- *   existing/default team (generic OIDC and legacy logins, byte-for-byte).
- * - Known team, team exists → join it.
- * - Known team, no team yet → auto-provision it; the first person owns it
- *   unless UOA sent a role for that team, which wins.
- *
- * Roles are a projection of the verified UOA claims, re-applied on every login
- * and recovery (`uoa-roles.ts`), so a UOA promotion or demotion propagates.
- * Dimensions UOA did not claim are left exactly as they were.
+/** Resolve stable exact UOA organization/team references from verified claims.
+ * Recovery preserves the principal and account-link transaction; local-provider
+ * logins use only the unbound local organization. UOA roles are never projected.
  */
 export const resolveUoaTeamContext = async (
   prisma: PrismaClient,
@@ -273,6 +252,7 @@ export const resolveUoaTeamContext = async (
       organizationId: input.expectedLocalOrganizationId,
       recoveryLinkClaim: input.recoveryLinkClaim,
       userId: input.existingUserId,
+      uoaSub: input.uoaSub,
       team: input.team,
       externalTeamId:
         resolveExternalTeamSelection(input.team).teamId ?? undefined,
@@ -282,12 +262,15 @@ export const resolveUoaTeamContext = async (
   const email = input.email.trim().toLowerCase()
   const selection = resolveExternalTeamSelection(input.team)
   const externalTeamId = selection.teamId ?? undefined
+  if ((input.uoaSub || externalTeamId || selection.organizationId)
+    && (!input.uoaSub || !externalTeamId || !selection.organizationId)) throw new UoaSubjectConflictError()
 
   // A team selection carrying an external org id is structurally a UOA
   // login: the UOA organisation maps 1:1 to a local Organization. Everything
   // else (generic OIDC, legacy no-team logins) keeps the shared-org path
   // below byte-for-byte.
   if (externalTeamId && selection.organizationId) {
+    if (!input.uoaSub) throw new UoaSubjectConflictError()
     const externalOrgId = selection.organizationId
     const resolved = await prisma.$transaction(async (tx) => {
       // Lock order: external-org, then external-team — the same order
@@ -332,7 +315,7 @@ export const resolveUoaTeamContext = async (
   }
 
   // 1. Ensure the shared org exists (bootstrap the first user), and get the
-  // user — by stable UOA subject first, by email only as the adoption bridge.
+  // local principal by its local-provider email. UOA cannot enter this path.
   // The ambient fallback may only ever select an UNBOUND organisation. On a
   // deployment that also configures a generic OIDC provider, an oldest-first
   // lookup lands on a UOA-owned Organization and writes membership into it with

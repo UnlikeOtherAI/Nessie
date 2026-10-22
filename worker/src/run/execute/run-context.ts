@@ -1,8 +1,9 @@
+import { consumeActorHumanAuthority } from '@nessie/runtime'
 import { pinnedRunCloudModelFields } from '@nessie/team-admin'
 import type { PrismaClient } from '@prisma/client'
 import { resolveSoleReaderScopes, soleReaderCandidateOf, soleReaderOfChannel } from '@nessie/runtime'
-import type { RunExecuteJobPayload } from '@nessie/schemas'
-import { selectedTeamIdOf } from '@nessie/db'
+import { type RunExecuteJobPayload } from '@nessie/schemas'
+import { readRunAuthorityOrigin, selectedTeamIdOf } from '@nessie/db'
 import { parseAgentRunLimits } from '../run-budget.js'
 import type { RunContext } from './types.js'
 import { admitRunAgentCore } from './agent-core-admission.js'
@@ -139,9 +140,15 @@ export const loadRunContext = async (
   const soleReaderUserId = soleReaderOfChannel({ ...run.thread.channel, members })
   // Resolved once, before anything streams: the gate is monotone only while
   // what the destination implies stays fixed for the whole run.
-  const soleReaderScopes = await resolveSoleReaderScopes(prisma, organizationId, soleReaderUserId, runTeamId)
+  const effectiveUserId = payload.actorContext.actionContext.effectiveUserId
+    ?? (payload.actorContext.actor.actorType === 'user' ? payload.actorContext.actor.actorId : undefined)
+  const authority = soleReaderUserId === effectiveUserId
+    ? await consumeActorHumanAuthority(prisma, payload.actorContext) : null
+  const soleReaderScopes = await resolveSoleReaderScopes(prisma, organizationId, soleReaderUserId, runTeamId,
+    authority?.status === 'allowed' ? authority.entitlements : undefined)
 
   const context: RunContext = {
+    originalHumanActor: await readRunAuthorityOrigin(prisma, { runId: run.id, organizationId }) ?? undefined,
     agent: {
       ...agent,
       ...pinnedRunCloudModelFields(run),

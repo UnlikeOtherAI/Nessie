@@ -65,6 +65,7 @@ export const resolveNewsletterPerson = async (
   const member = await resolveActingMember(context)
   const entitlements = await resolveRunLiveEntitlements(context.prisma, {
     organizationId: member.organizationId,
+    actorContext: context.actorContext,
     uoaIdentity: context.actorContext.actionContext.uoaIdentity,
     userId: member.userId,
   })

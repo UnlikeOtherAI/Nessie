@@ -1,8 +1,9 @@
 import { withMailRoutingDestination } from './mail-automation-destination.js'
 import { Prisma, type PrismaClient } from '@prisma/client'
 import { resolveChannelOwningTeamId } from '@nessie/db'
-import { extractTriggerEffectiveUserId, parseIntervalMinutes, parseScheduledCronConfig } from '@nessie/runtime'
+import { preparePrivateTicketOwnerGrantFromActor, extractTriggerEffectiveUserId, parseIntervalMinutes, parseScheduledCronConfig } from '@nessie/runtime'
 import {
+  HumanAuthorizationOriginSchema,
   isInternalEventTriggerConfig,
   type AgentTriggerRecord,
   type AgentTriggerStatus,
@@ -139,6 +140,10 @@ const updateTicketChangedTrigger = async (
   const enabled = status === 'paused' ? false : input.enabled
   const reresolve = enabled === true || input.config !== undefined || input.nextRunAt !== undefined
     || input.targetChannelId !== undefined || input.targetThreadId !== undefined
+  const configRecord = isJsonRecord(existing.config) ? existing.config : {}
+  const original = HumanAuthorizationOriginSchema.safeParse(configRecord.authorizerOrigin)
+  const prepared = original.success ? await preparePrivateTicketOwnerGrantFromActor(options.actorContext,
+    { origin: original.data, ownerUserId: original.data.userId, triggerId: existing.id }) : null
   const trigger = await prisma.$transaction(async (tx) => {
     const agent = await tx.agent.findUnique({
       where: { id: agentId },
@@ -155,6 +160,7 @@ const updateTicketChangedTrigger = async (
         ),
         enabled: enabled ?? existing.enabled,
         excludeTriggerId: existing.id,
+        ownerGrant: prepared?.grant,
         nextRunAt: input.nextRunAt,
         targetChannelId: input.targetChannelId === undefined ? existing.targetChannelId : input.targetChannelId,
         targetThreadId: input.targetThreadId,

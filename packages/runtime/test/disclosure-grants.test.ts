@@ -6,6 +6,7 @@ import { grantMessageDisclosure } from '../src/disclosure-grants.js'
 test('renewing a one-message grant records the current approving author', async () => {
   let update: Record<string, unknown> | undefined
   const prisma = {
+    user: { findUnique: async () => ({ uoaSub: null }) },
     agent: { findMany: async () => [] },
     channel: { findFirst: async () => ({ id: 'audience-channel', projectId: 'project-1', project: { channelRoot: false } }) },
     project: { findUnique: async () => ({ teamId: 'team-1', teams: [] }) },

@@ -9,6 +9,7 @@ import {
   runAgentToolAccessSetTool,
 } from '../src/run/pa-tools/agent-config.js'
 import type { BuiltinToolRuntimeContext } from '../src/run/tool-types.js'
+import { prepareLocalFixtureActor } from '../src/run/local-human-authority.fixture.js'
 
 const dbTest = process.env.DATABASE_URL ? test : test.skip
 
@@ -21,11 +22,12 @@ const refusal = async (promise: Promise<unknown>): Promise<string> => {
   throw new Error('expected the protected-access handler to refuse')
 }
 
-const contextFor = (
+const contextFor = async (
   prisma: PrismaClient,
   input: { organizationId: string; userId: string; agentId: string; teamId: string },
   published: Array<{ event: string; scopes: unknown }>,
-): BuiltinToolRuntimeContext => ({
+): Promise<BuiltinToolRuntimeContext> => {
+  const context = ({
   actorContext: {
     actionContext: { requestId: randomUUID() },
     actor: { actorId: input.userId, actorType: 'user', roles: ['member'] },
@@ -42,7 +44,10 @@ const contextFor = (
   },
   run: { id: randomUUID(), interactive: true, messageId: randomUUID(), threadId: randomUUID() },
   toolCallId: randomUUID(),
-} as unknown as BuiltinToolRuntimeContext)
+  } as unknown as BuiltinToolRuntimeContext)
+  context.actorContext = await prepareLocalFixtureActor(prisma, context.actorContext)
+  return context
+}
 
 const catalogEntry = (prisma: PrismaClient, input: { organizationId: string; userId: string }) =>
   prisma.mcpCatalogEntry.create({
@@ -132,9 +137,9 @@ dbTest('protected access revalidates owner, tenant, connector visibility, execut
       overview: 'Executor controlled', scopeKey: `executor-${randomUUID()}`, source: 'executor', status: 'active', toolId: `executor:${randomUUID()}`,
     } })
 
-    const ownerContext = contextFor(prisma, { agentId, organizationId, teamId, userId: ownerUserId }, published)
+    const ownerContext = await contextFor(prisma, { agentId, organizationId, teamId, userId: ownerUserId }, published)
     await prisma.organizationMember.update({ where: { organizationId_userId: { organizationId, userId: demotedUserId } }, data: { role: 'member' } })
-    const demotedContext = contextFor(prisma, { agentId, organizationId, teamId, userId: demotedUserId }, published)
+    const demotedContext = await contextFor(prisma, { agentId, organizationId, teamId, userId: demotedUserId }, published)
     assert.match(await refusal(runAgentToolAccessSetTool(demotedContext, { agentId, enabled: true, toolRegistryEntryId: ownTool.id })), /organisation owner/)
     assert.equal(await prisma.toolGrant.count({ where: { agentId } }), 0)
 

@@ -82,6 +82,7 @@ export const makeFixture = (options: FixtureOptions = {}) => {
   const runsCreated: Array<{ triggerMessageId: string; replyPlacement: string }> = []
   const published: Array<{ event: string }> = []
   const basisRows: Array<{ messageId: string; scopeId: string; scopeType: string }> = []
+  let authorizationOrigin: unknown = null
 
   const consumedSources = createConsumedSourceSink()
   consumedSources.addAll(options.consumed ?? [])
@@ -90,7 +91,10 @@ export const makeFixture = (options: FixtureOptions = {}) => {
     const tx: Record<string, unknown> = {
       // `enqueueQueueJob` passes the idempotency key as a bound parameter, so
       // the key this tool chose is readable off the statement's values.
-      $executeRaw: async (query: { values?: unknown[] }, ...params: unknown[]) => {
+      $executeRaw: async (query: { sql?: string; values?: unknown[] }, ...params: unknown[]) => {
+        if (query.sql?.includes('UPDATE runs') && typeof query.values?.[0] === 'string') {
+          authorizationOrigin = JSON.parse(query.values[0]) as unknown
+        }
         for (const value of Array.isArray(query.values) ? query.values : params) {
           if (typeof value === 'string' && value.startsWith('agent-conversation:')) {
             enqueuedKeys.push(value)
@@ -100,12 +104,16 @@ export const makeFixture = (options: FixtureOptions = {}) => {
       },
       // `loadLastMessageAtByChannel`, when the default-room path is taken.
       $queryRaw: async (query: { sql: string }) => query.sql.includes('default_run_credit_cap')
-        ? [{ default_run_credit_cap: null }] : [],
+        ? [{ default_run_credit_cap: null }]
+        : query.sql.includes('SELECT r.authorization_origin')
+          ? [{ authorization_origin: authorizationOrigin, external_org_id: null, organization_id: ORGANIZATION_ID }]
+          : [],
       agent: {
         // `startAgentConversation` now runs inside the transaction, so its
         // tenant lookup and its "can this person see this agent at all" count
         // are reads on the transaction client.
         count: async () => (options.entitledAgentName === null ? 0 : 1),
+        findMany: async () => [{ id: TARGET_AGENT_ID }],
         findFirst: async () => ({ id: TARGET_AGENT_ID }),
         // The woken agent's own boundary, which its run inherits beside the sender's.
       },
@@ -156,7 +164,11 @@ export const makeFixture = (options: FixtureOptions = {}) => {
       // The requester's own room resolves their disclosure viewer inside the
       // transaction: a local organisation with no membership row.
       organization: { findUnique: async () => ({ externalOrgId: null }) },
-      organizationMember: { findFirst: async () => null },
+      organizationMember: { findFirst: async () => ({ id: 'local-member' }) },
+      user: { findUnique: async () => ({ uoaSub: null }) },
+      channelMember: { findMany: async () => [{ channelId: DESTINATION_CHANNEL_ID }] },
+      teamMember: { findMany: async () => [{ teamId: TEAM_ID }] },
+      projectMember: { findMany: async () => [{ projectId: PROJECT_ID }] },
       run: {
         // Serves both of `claimThreadRunOrPend`'s reads: no run already
         // delivered for this message, and no run in flight on the thread.
@@ -184,6 +196,7 @@ export const makeFixture = (options: FixtureOptions = {}) => {
 
   const prisma = {
     organization: { findUnique: async () => ({ externalOrgId: null }) },
+    user: { findUnique: async () => ({ uoaSub: null }) },
     message: { findUnique: async () => ({ metadata: null, role: 'user' }) },
     agent: {
       count: async () => options.entitledAgentName === null ? 0 : 1,

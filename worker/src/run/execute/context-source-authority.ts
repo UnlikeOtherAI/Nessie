@@ -27,6 +27,7 @@ export const authorizeContextSources = async (
   const effectiveUserId = resolveEffectiveUserId(principalContext)
   const liveEntitlements = effectiveUserId ? await resolveRunLiveEntitlements(deps.prisma, {
     organizationId: context.channel.organizationId, userId: effectiveUserId,
+    actorContext: payload.actorContext,
     uoaIdentity: payload.actorContext.actionContext.uoaIdentity,
   }) : undefined
   const viewer = await resolveDisclosureViewer(deps.prisma, payload, context.channel.organizationId,
@@ -51,6 +52,7 @@ export const authorizeContextSources = async (
     }, include: { basisScopes: true, disclosureSources: true } }) : []
     const grants = shared.length ? await resolveRoomSharedMessages(deps.prisma, {
       channelId: context.channel.id, organizationId: context.channel.organizationId,
+      sourceActor: payload.actorContext,
       messages: sharedMessages.map(message => ({ agentId: message.agentId, basis: message.basisScopes,
         disclosureSources: message.disclosureSources, messageId: message.id })),
     }) : new Map<string, string>()

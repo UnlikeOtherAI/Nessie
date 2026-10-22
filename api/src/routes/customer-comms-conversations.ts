@@ -80,6 +80,8 @@ export const registerCustomerCommsConversationRoutes = (
   // Contact labels read a linked record's name live, under the viewer
   // (contact-identities/identity-model.md §3), through a minute-long cache.
   const contacts = createContactServiceDeps({
+    sourceAuthority: { humanAuthority: deps.humanAuthority, assuranceResolver: deps.uoaAssuranceResolver },
+    personDisplays:deps.personDisplays,
     prisma,
     encryptionKeyRing: deps.encryptionKeyRing,
     deepCrm: deepCrmConnectionFor(deps),
@@ -238,7 +240,7 @@ export const registerCustomerCommsConversationRoutes = (
     const endpointIds = access.conversation.streams.map(
       (link) => link.stream.endpointId,
     )
-    const users = await eligibleCommsResponders(prisma, actor, teamIds, endpointIds)
+    const users = await eligibleCommsResponders(prisma, actor, teamIds, endpointIds, deps.uoaIdentityDirectory)
     const routed = teamIds.length === 1 ? await routeCommsRespondersByLanguage(prisma, {
       users,
       teamId: teamIds[0]!,
@@ -287,7 +289,8 @@ export const registerCustomerCommsConversationRoutes = (
     const input = parseInput(CommsConversationPatchInputSchema, request.body, reply)
     if (!params || !input) return reply
     try {
-      return createApiResponse(await updateCommsConversation(prisma, actor, params.id, input))
+      return createApiResponse(await updateCommsConversation(prisma, actor, params.id, input,
+        deps.uoaIdentityDirectory))
     } catch (error) { return sendChangeError(reply, error) }
   })
 }

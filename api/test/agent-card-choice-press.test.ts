@@ -75,7 +75,7 @@ runDatabaseTest('a multiple choice stores option values and own words apart, and
     cardId: seed.card.id, organizationId: seed.organization.id, teamId: seed.team.id, userId: seed.user.id,
   })
   assert.ok(readable)
-  const view = await presentAgentCard(prisma, readable, seed.user.id)
+  const view = await presentAgentCard(prisma, readable, seed.user.id, async () => new Map([[seed.user.id, 'asker']]))
   assert.deepEqual(view?.resolution?.values, { expenses: ['drill', 'ink'] })
   assert.deepEqual(view?.resolution?.ownAnswers, { expenses: 'the van service' })
   assert.equal(view?.chatAnswer, null)

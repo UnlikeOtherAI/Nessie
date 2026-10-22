@@ -50,29 +50,12 @@ export const useActiveCall = (channelId: string | undefined) => {
     const event = parseCallRealtimeEvent(frame)
     if (!event) return
 
-    queryClient.setQueryData<CallRecord | null>(queryKey, (call) => {
-      if (!call || call.id !== event.data.callId || call.channelId !== channelId) return call
-      if (event.data.revision < call.revision) return call
-
-      if (event.event === 'call.updated') {
-        return {
-          ...call,
-          meetingUri: event.data.meetingUri,
-          revision: event.data.revision,
-          status: event.data.status,
-        }
-      }
-
-      return {
-        ...call,
-        invites: call.invites.map((invite) =>
-          invite.userId === event.data.userId
-            ? { ...invite, state: event.data.state }
-            : invite,
-        ),
-        revision: event.data.revision,
-      }
-    })
+    if (event.event === 'call.updated' && event.data.channelId !== channelId) return
+    if (event.event === 'call.invite.updated'
+      && queryClient.getQueryData<CallRecord | null>(queryKey)?.id !== event.data.callId) return
+    // A publication never supplies a profile or provider target. Re-read as
+    // this viewer through the selected-team API client before changing content.
+    void queryClient.invalidateQueries({ queryKey })
   }, [channelId, queryClient, queryKey])
 
   useEventStream({ enabled: Boolean(channelId), onFrame })

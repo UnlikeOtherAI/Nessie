@@ -5,6 +5,7 @@ import { UoaRefreshBindingError } from './refresh-token-uoa.js'
 import {
   confirmUoaDirectServiceAccess,
   UoaBillingError,
+  type UoaBillingClientDeps,
 } from './uoa-billing-client.js'
 import { resolveExternalTeamSelection } from './identity-display.js'
 import { syncUoaProductAccountLinks } from './integrations.js'
@@ -30,7 +31,7 @@ const mapDirectAccessFailure = (error: UoaBillingError): never => {
     throw new UoaTeamSwitchError(
       'TEAM_NOT_AVAILABLE',
       'UnlikeOtherAI did not confirm Nessie access in the target team.',
-      true,
+      false,
     )
   }
   if (
@@ -40,7 +41,7 @@ const mapDirectAccessFailure = (error: UoaBillingError): never => {
     throw new UoaTeamSwitchError(
       'INTERACTION_REQUIRED',
       'UnlikeOtherAI requires an interactive sign-in for this team.',
-      true,
+      false,
     )
   }
   throw new UoaSessionRefreshError(
@@ -49,12 +50,13 @@ const mapDirectAccessFailure = (error: UoaBillingError): never => {
   )
 }
 
-/** Confirm exact target entitlement before presenting the source credential. */
+/** Confirm product service access only with the exact verified target proof. */
 export const confirmUoaTeamSwitchAccess = async (
   input: {
     sourceIdentity: UoaSessionIdentity
     target: UoaTeamSwitchTarget
   },
+  deps: UoaBillingClientDeps = {},
 ): Promise<void> => {
   if (input.sourceIdentity.tokenVersion === null) {
     throw new UoaRefreshBindingError(
@@ -66,8 +68,9 @@ export const confirmUoaTeamSwitchAccess = async (
       organizationId: input.target.organizationId,
       teamId: input.target.teamId,
       tokenVersion: input.sourceIdentity.tokenVersion,
+      assuranceCredentialId: input.sourceIdentity.assuranceCredentialId,
       userId: input.sourceIdentity.subject,
-    })
+    }, deps)
   } catch (error) {
     if (error instanceof UoaBillingError) return mapDirectAccessFailure(error)
     throw error

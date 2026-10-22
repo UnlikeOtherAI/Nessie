@@ -1,3 +1,4 @@
+import type { WorkerPersonReader } from './person-displays.js'
 import type { PrismaClient } from '@prisma/client'
 import { resolveChannelOwningTeamId, teamOrOrganizationScope } from '@nessie/db'
 import {
@@ -84,7 +85,7 @@ export const deepCrmContinuationToolCallId = (approvalId: string): string =>
 /** Read the approval this run continues — without consuming it — so the toolset can route its call. */
 export const loadDeepCrmContinuation = async (
   prisma: Pick<PrismaClient, 'approvalRequest' | 'user'>,
-  input: { organizationId: string; continuation: DeepCrmContinuationInput },
+  input: { organizationId: string; continuation: DeepCrmContinuationInput; readPeople?: WorkerPersonReader },
 ): Promise<LoadedDeepCrmContinuation | null> => {
   const { continuation } = input
   const row = await prisma.approvalRequest.findFirst({
@@ -99,9 +100,9 @@ export const loadDeepCrmContinuation = async (
   const context = ApprovalContextSchema.safeParse(row?.context)
   if (!row || !resume.success || !resume.data.deepCrm || !context.success || !context.data.deepCrm) return null
   const approverUserId = continuation.approverId ?? row.resolverId
-  const approver = approverUserId
-    ? await prisma.user.findUnique({ where: { id: approverUserId }, select: { displayName: true } })
-    : null
+  const people = input.readPeople ? await input.readPeople([
+    context.data.deepCrm.requesterUserId, ...(approverUserId ? [approverUserId] : []),
+  ]) : null
   return {
     approvalId: continuation.approvalId,
     proof: continuation.proof,
@@ -109,11 +110,13 @@ export const loadDeepCrmContinuation = async (
     toolCallId: deepCrmContinuationToolCallId(continuation.approvalId),
     approver: {
       userId: approverUserId,
-      name: deepCrmPersonLabel(approver?.displayName, 'the approver'),
+      name: deepCrmPersonLabel(approverUserId ? people?.get(approverUserId) : null, 'the approver'),
       identity: continuation.approverIdentity,
     },
     resume: resume.data.deepCrm,
-    context: context.data.deepCrm,
+    context: { ...context.data.deepCrm,
+      requesterName: people?.get(context.data.deepCrm.requesterUserId) ?? null,
+      teamName: null },
     createdAt: row.createdAt,
     taskId: row.taskId,
   }

@@ -111,7 +111,7 @@ export const canAdministerTeam = async (
     const page = await listTeamMembers(
       team,
       { limit: 1 },
-      withUoaRosterSubjectAssertion(team, actorContext.actionContext.uoaIdentity, rosterDeps),
+      await withUoaRosterSubjectAssertion(team, actorContext.actionContext.uoaIdentity, rosterDeps),
     )
     return { allowed: page.permissions.addMember === true, team }
   } catch (error) {
@@ -159,7 +159,8 @@ export const resolveRuleAuthorization = (
   reply: FastifyReply,
 ): RuleAuthorization | null => {
   const identity = actorContext.actionContext.uoaIdentity
-  if (!identity || identity.tokenVersion === null || identity.tokenVersion === undefined) {
+  if (!identity || identity.tokenVersion === null || identity.tokenVersion === undefined
+    || !identity.assuranceCredentialId) {
     sendApiError(
       reply,
       403,
@@ -172,5 +173,6 @@ export const resolveRuleAuthorization = (
     authorizedByUoaSub: identity.subject,
     authorizedTeamId: identity.teamId,
     authorizedTokenVersion: identity.tokenVersion,
+    authorizedAssuranceCredentialId: identity.assuranceCredentialId,
   }
 }

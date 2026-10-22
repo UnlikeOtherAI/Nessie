@@ -2,6 +2,8 @@ import { randomBytes as nodeRandomBytes } from 'node:crypto'
 
 import type { PrismaClient } from '@prisma/client'
 import type { EncryptionKeyRingInput } from '@nessie/runtime'
+import type { AuthorizedActionContext } from '@nessie/schemas'
+import { CallAuthorityError, consumeCallActorAuthority } from './call-authority.js'
 import {
   createGoogleMeetSpace,
   GOOGLE_MEET_CREATE_SCOPE,
@@ -108,6 +110,7 @@ export type CreateCallLinkInput = {
    * refused on mismatch, the way `loadChannelTeamProject` already does it.
    */
   organizationId: string
+  sourceActor?: AuthorizedActionContext
   /**
    * How this caller earned the right to mint a link for this team. Stated, not
    * inherited — the same reason `createProjectForUser` keeps its owner gate out
@@ -115,14 +118,15 @@ export type CreateCallLinkInput = {
    *
    * - `team_member`: the caller NAMED the team (the request body, a tool
    *   argument), so being in it is the whole entitlement, and `TeamMember` is
-   *   checked here. Organisation membership is not enough:
+   *   checked in local mode; bound callers use canonical selected-team authority.
+   *   Organisation membership is not enough:
    *   `docs/standards/team-model.md` makes the team the unit people are members
    *   of, and treating "in the org" as sufficient erases that level.
    * - `channel_member`: the caller named a CHANNEL and the team was derived
    *   from it. `startCallForUser` has already required membership of that
    *   channel, which is the narrower fact — a public channel's members are not
-   *   necessarily in its team, so re-checking `TeamMember` here would refuse
-   *   calls the call route allows.
+   *   necessarily in its team in local mode. Bound callers always require
+   *   original canonical selected-team authority as well as the channel grant.
    */
   entitlement: 'team_member' | 'channel_member'
   teamId: string
@@ -181,20 +185,10 @@ export const createCallLinkForTeamUser = async (
     throw new CallLinkError('TEAM_NOT_FOUND')
   }
 
-  const activeInOrganization = await prisma.organizationMember.findFirst({
-    where: {
-      organizationId: input.organizationId,
-      userId: input.userId,
-      deactivatedAt: null,
-    },
-    select: { id: true },
-  })
-  if (!activeInOrganization) throw new CallLinkError('TEAM_NOT_FOUND')
-
-  if (input.entitlement === 'team_member') {
+  const authority = await consumeCallActorAuthority(prisma, input)
+  if (authority === 'local' && input.entitlement === 'team_member') {
     const teamMembership = await prisma.teamMember.findUnique({
-      where: { teamId_userId: { teamId: input.teamId, userId: input.userId } },
-      select: { id: true },
+      where: { teamId_userId: { teamId: input.teamId, userId: input.userId } }, select: { id: true },
     })
     if (!teamMembership) throw new CallLinkError('TEAM_NOT_FOUND')
   }
@@ -246,11 +240,14 @@ export const createCallLinkForTeamUser = async (
   }
 
   try {
+    await consumeCallActorAuthority(prisma, input)
     const meetingUri = await (
       dependencies.createGoogleMeeting ?? createGoogleMeetSpace
     )(credential.credential.accessToken)
+    await consumeCallActorAuthority(prisma, input)
     return { provider, meetingUri }
   } catch (error) {
+    if (error instanceof CallAuthorityError) throw error
     if (error instanceof GoogleMeetApiError && error.status === 401) {
       await markCommsConnectionNeedsReauthorization(prisma, credential.id)
       throw new CallLinkError('GOOGLE_REAUTH_REQUIRED')

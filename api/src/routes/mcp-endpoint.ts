@@ -135,6 +135,7 @@ export const registerMcpEndpointRoutes = (
       // One tool context per team a call runs in: the same predicates every
       // time, each closed over that team's actor rather than the approving one.
       const contextFor = (teamActor: AuthorizedActionContext): McpToolContext => ({
+        personDisplays: deps.personDisplays, humanAuthority: deps.humanAuthority,
         actorContext: teamActor,
         encryptionKeyRing: deps.encryptionKeyRing,
         fileService: deps.fileService,
@@ -153,6 +154,7 @@ export const registerMcpEndpointRoutes = (
             await deps.taskVisibilityFor(teamActor),
             teamActor.actor.actorId,
             teamActor.actionContext.uoaIdentity,
+            deps.personDisplays,
           ) as never
         },
         isProjectAccessibleToActor,

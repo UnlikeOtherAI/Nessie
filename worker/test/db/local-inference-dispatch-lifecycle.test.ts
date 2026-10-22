@@ -44,9 +44,11 @@ const fixture = async (t: TestContext) => {
       remoteHost: null, remoteModel: null, reportedAt: new Date().toISOString(), sizeBytes: 100 }],
   } })
   const agent = await prisma.agent.findUniqueOrThrow({ where: { id: scope.agentId } })
+  const editor = await prisma.user.findUniqueOrThrow({ where: { id: scope.userId } })
   const stored = await prisma.agentLocalInferenceBinding.create({ data: {
     organizationId: scope.organizationId, agentId: scope.agentId, hostId: host.id, modelName, manifestDigest,
     numCtx: 8192, policyVersion: 0, capabilitySnapshot: {}, agentEditRevision: agent.updatedAt, status: 'active',
+    preparedEditorUserId: editor.id, preparedEditorTokenVersion: editor.tokenVersion,
   } })
   await prisma.scopedSetting.create({ data: { organizationId: scope.organizationId, scope: 'organization',
     key: 'inference.localAgents.enabled', value: true, updatedByUserId: scope.userId } })

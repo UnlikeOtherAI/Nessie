@@ -68,7 +68,7 @@ const listAddressableAgents = async (
     member.userId,
     member.organizationId,
     member.teamId,
-    member.isOrganizationAdmin,
+    member.isOrganizationAdmin, false, member.actorContext,
   )
   const byId = new Map<string, AddressableAgent>(
     entitled.map((agent) => [agent.id, { id: agent.id, name: agent.name, visibility: agent.visibility }]),

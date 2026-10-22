@@ -52,7 +52,9 @@ test('agent_list gives a member the agents they may see, with the ids bind and t
       { visibility: 'team' },
       {
         visibility: 'private',
-        ownerMembership: { deactivatedAt: null },
+        ownerPrincipal: { uoaSub: null, organizationMembers: { some: {
+          organizationId: ORG_ID, deactivatedAt: null, role: { not: null },
+        } } },
         ownerUserId: USER_ID,
         parentAgentId: null,
       },
@@ -73,7 +75,9 @@ test('agent_list gives a member the agents they may see, with the ids bind and t
   // Ownership widens by pointer equality, so it carries the live-membership
   // join and excludes spawned subtask children.
   assert.deepEqual(reachability[1], {
-    ownerMembership: { deactivatedAt: null },
+    ownerPrincipal: { uoaSub: null, organizationMembers: { some: {
+      organizationId: ORG_ID, deactivatedAt: null, role: { not: null },
+    } } },
     ownerUserId: USER_ID,
     parentAgentId: null,
   })

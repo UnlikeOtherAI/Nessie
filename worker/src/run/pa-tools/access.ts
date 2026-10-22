@@ -8,7 +8,7 @@ import {
 import type { SpaceViewerPrincipal } from '@nessie/knowledge'
 import { TICKET_WORK_PURPOSE, type AuthorizedActionContext } from '@nessie/schemas'
 import { resolveRunLiveEntitlements } from '../run-live-authority.js'
-import type { ResolveLiveEntitlementsDeps } from '@nessie/runtime'
+import { prepareDerivedActorHumanAuthority, type ResolveLiveEntitlementsDeps } from '@nessie/runtime'
 import type { BuiltinToolRuntimeContext } from '../tool-types.js'
 
 export type ChannelAgent = {
@@ -139,12 +139,15 @@ export const resolveActingMember = async (
 ): Promise<ActingMember> => {
   const userId = requireActingUserId(context)
   const organizationId = context.channel.organizationId
+  const organization = await context.prisma.organization.findUnique({ where: { id: organizationId },
+    select: { externalOrgId: true } })
+  if (organization?.externalOrgId) return resolveLiveActingMember(context)
   const membership = await context.prisma.organizationMember.findUnique({
     where: { organizationId_userId: { organizationId, userId } },
     select: { role: true, deactivatedAt: true },
   })
   const teamId = resolveRunTeamId(context)
-  if (!membership || membership.deactivatedAt) {
+  if (!membership || membership.deactivatedAt || !membership.role) {
     throw new Error(
       'Your access to this organisation is not active, so I cannot do this on your behalf.',
     )
@@ -180,16 +183,22 @@ export const resolveLiveActingMember = async (
     throw new Error('The requesting person has no selected team in this organisation.')
   }
   const live = await resolveRunLiveEntitlements(context.prisma, {
-    organizationId, userId, uoaIdentity: context.actorContext.actionContext.uoaIdentity,
+    organizationId, userId, actorContext: context.actorContext,
+    uoaIdentity: context.actorContext.actionContext.uoaIdentity,
   }, deps)
   if (live.kind === 'local') return resolveActingMember(context)
   if (live.kind === 'denied' || !live.teamIds.includes(teamId)) {
     throw new Error('Your current organisation or team access does not allow this action.')
   }
-  return {
-    actorContext: actorContextInTeam({ ...context.actorContext,
+  const derived = await prepareDerivedActorHumanAuthority(context.actorContext,
+    actorContextInTeam({ ...context.actorContext,
       actor: { ...context.actorContext.actor, actorType: 'user', actorId: userId,
-        roles: [live.organizationRole] } }, teamId),
+        roles: [live.organizationRole] } }, teamId))
+  if (derived.decision.status !== 'allowed' || !derived.actorContext) {
+    throw new Error('The original author must authorize this action again.')
+  }
+  return {
+    actorContext: derived.actorContext,
     isOrganizationAdmin: isAdminRole(live.organizationRole),
     organizationId, role: live.organizationRole, teamId, userId,
   }
@@ -293,6 +302,7 @@ export const resolveAccessibleChannelIds = async (
   const entitlements = effectiveUserId
     ? await resolveRunLiveEntitlements(context.prisma, {
       organizationId: context.channel.organizationId,
+      actorContext: context.actorContext,
       uoaIdentity: context.actorContext.actionContext.uoaIdentity,
       userId: effectiveUserId,
     })

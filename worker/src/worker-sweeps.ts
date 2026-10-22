@@ -63,6 +63,7 @@ import { sweepDueAgentReminders } from './control/agent-reminder-fire.js'
 import { startTicketWorkSweep } from './control/ticket-work-sweep.js'
 import { startSmsApplicationReviewSweep } from './control/sms-application-review-sweep.js'
 import { startSmsNumberRecoverySweep } from './control/sms-number-recovery-sweep.js'
+import { startUoaRevocationSweep } from './control/uoa-revocation-sweep.js'
 
 export const startWorkerSweeps = (
   deps: WorkerSweepDeps,
@@ -73,6 +74,7 @@ export const startWorkerSweeps = (
   const stopTicketWorkSweep = startTicketWorkSweep(deps)
   const stopSmsApplicationReviewSweep = startSmsApplicationReviewSweep(deps)
   const stopSmsNumberRecoverySweep = startSmsNumberRecoverySweep(deps)
+  const stopUoaRevocationSweep = startUoaRevocationSweep(deps)
   const {
     abortSignal,
     automaticMembershipEnabled,
@@ -94,6 +96,7 @@ const triggerSweepInterval = setInterval(async () => {
   triggerSweepInFlight = true
   try {
     await sweepDueScheduledTriggers(prisma, {
+      humanAuthorityAdmission: deps.humanAuthorityAdmission,
       limit: 20,
     })
   } catch (error) {
@@ -102,7 +105,7 @@ const triggerSweepInterval = setInterval(async () => {
   // The same tick delivers due `check_back_in` reminders, each claimed with
   // FOR UPDATE SKIP LOCKED (docs/standards/ticket-work.md).
   try {
-    await sweepDueAgentReminders(prisma, { limit: 20 })
+    await sweepDueAgentReminders(prisma, { limit: 20, humanAuthorityAdmission: deps.humanAuthorityAdmission })
   } catch (error) {
     console.error('[worker.reminder-sweep] failed', error)
   } finally {
@@ -159,8 +162,8 @@ const dashboardSweepInterval = setInterval(async () => {
     for (const source of claimed) {
       // One queued attempt per source: a slow fetch must not pile up.
       await enqueueQueueJob(prisma, {
-        idempotencyKey: `dashboard:refresh:${source.sourceId}`,
-        payload: { sourceId: source.sourceId },
+        idempotencyKey: `dashboard:refresh:${source.sourceId}:${source.attemptId}`,
+        payload: source,
         topic: DASHBOARD_REFRESH_TOPIC,
       })
     }
@@ -183,15 +186,21 @@ const boardSourceSweepInterval = setInterval(async () => {
     for (const source of claimed) {
       await enqueueBoardSourceSync(
         prisma,
-        { sourceId: source.sourceId },
+        { sourceId: source.sourceId, authorityEpochId: source.authorityEpochId ?? undefined },
         source.claimedAt,
       )
     }
     // A webhook due inside three days is renewed now. The idempotency key is
     // bucketed by day, so ticking every 30 seconds still queues one job.
+    const renewalSources = await prisma.boardSource.findMany({ where: {
+      webhookExpiresAt: { not: null, lte: new Date(Date.now() + 3 * 24 * 60 * 60 * 1000) },
+      healthState: { notIn: ['paused', 'owner_inactive'] } }, take: 50,
+      select: { id: true, connection: { select: { currentAuthorityEpochId: true } } } })
+    const sourceEpochs = Object.fromEntries(renewalSources.flatMap(source => source.connection.currentAuthorityEpochId
+      ? [[source.id, source.connection.currentAuthorityEpochId]] : []))
     await enqueueQueueJob(prisma, {
       idempotencyKey: `board-source:webhooks-renew:${new Date().toISOString().slice(0, 10)}`,
-      payload: { withinMs: 3 * 24 * 60 * 60 * 1000 },
+      payload: { withinMs: 3 * 24 * 60 * 60 * 1000, sourceEpochs },
       topic: BOARD_SOURCE_WEBHOOKS_RENEW_TOPIC,
     })
   } catch (error) {
@@ -348,7 +357,8 @@ const deliveryRetryInterval = setInterval(async () => {
 
   deliveryRetryInFlight = true
   try {
-    await retryFailedTriggerDeliveries(prisma, reattemptTriggerDelivery, {
+    await retryFailedTriggerDeliveries(prisma, (db, input) =>
+      reattemptTriggerDelivery(db, input, deps.humanAuthorityAdmission), {
       limit: 10,
     })
   } catch (error) {
@@ -372,12 +382,12 @@ const mailboxSweepInterval = setInterval(async () => {
       await sweepStaleCommsReplies(prisma)
       lastCommsReplyRecoveryAt = Date.now()
     }
-    await sweepAgentDelegations(prisma)
+    await sweepAgentDelegations(prisma, 32, deps.humanAuthorityAdmission)
 
     let dispatched = true
     let iterations = 0
     while (dispatched && iterations < 10) {
-      dispatched = await dispatchNextMailboxMessage(prisma, realtimeTransport)
+      dispatched = await dispatchNextMailboxMessage(prisma, realtimeTransport, deps.humanAuthorityAdmission)
       iterations += 1
     }
   } catch (error) {
@@ -555,6 +565,7 @@ const executorLeaseExpiryInterval = setInterval(() => {
       stopTicketWorkSweep()
       stopSmsApplicationReviewSweep()
       stopSmsNumberRecoverySweep()
+      stopUoaRevocationSweep()
       clearInterval(triggerSweepInterval)
       clearInterval(gmailSendSweepInterval)
       clearInterval(activeCallExpiryInterval)

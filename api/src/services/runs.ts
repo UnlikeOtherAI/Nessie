@@ -173,6 +173,7 @@ export const requestRunCancellation = async (
     organizationId: string
     runId: string
     cancelledByUserId: string
+    sourceActor?: AuthorizedActionContext
     /**
      * The canceller's selected team. Omitted only by the system sweeps that
      * cancel a run their own grant or card owns, which ask in the run's room's
@@ -185,6 +186,7 @@ export const requestRunCancellation = async (
     organizationId: input.organizationId,
     teamId: input.teamId ?? await runRoomTeamId(prisma, input.runId),
     userId: input.cancelledByUserId,
+    sourceActor: input.sourceActor,
   })
   if (!run) return { kind: 'not_found' }
 
@@ -265,12 +267,14 @@ export type PauseRunResult =
  */
 export const requestRunPause = async (
   prisma: PrismaClient,
-  input: { organizationId: string; pausedByUserId: string; runId: string; teamId: string },
+  input: { sourceActor?: AuthorizedActionContext; organizationId: string;
+    pausedByUserId: string; runId: string; teamId: string },
 ): Promise<PauseRunResult> => {
   const run = await loadRunForActor(prisma, input.runId, {
     organizationId: input.organizationId,
     teamId: input.teamId,
     userId: input.pausedByUserId,
+    sourceActor: input.sourceActor,
   })
   if (!run) return { kind: 'not_found' }
 
@@ -309,6 +313,7 @@ export const restartRun = async (
   input: { organizationId: string; runId: string },
 ): Promise<RestartRunResult> => {
   const run = await loadRunForActor(prisma, input.runId, {
+    sourceActor: actorContext,
     organizationId: input.organizationId,
     teamId: selectedTeamIdOf(actorContext.tenant),
     userId: actorContext.actor.actorId,

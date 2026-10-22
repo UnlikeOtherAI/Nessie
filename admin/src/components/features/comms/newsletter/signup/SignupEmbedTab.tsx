@@ -18,11 +18,11 @@ import { publicFormView, signupFormPath, signupOrigins } from './signup-model'
  * The three ways the signup form reaches people, each generated from the
  * form as it stands, so a change on the Form tab is in the next copy.
  */
-export const SignupEmbedTab = ({ form, teamName }: { form: NewsletterSignupForm; teamName: string }) => {
+export const SignupEmbedTab = ({ form }: { form: NewsletterSignupForm }) => {
   const { t } = useTranslation('commsNewsletter')
   const origins = signupOrigins()
   const provider = useNewsletterSettings().data?.challenge ?? null
-  const view = useMemo(() => publicFormView(form, teamName, provider), [form, provider, teamName])
+  const view = useMemo(() => publicFormView(form, provider), [form, provider])
   const code = useMemo(() => renderNewsletterSignupEmbedCode(view, origins), [origins, view])
   const brief = useMemo(() => renderNewsletterSignupAssistantBrief(view, origins), [origins, view])
   return (

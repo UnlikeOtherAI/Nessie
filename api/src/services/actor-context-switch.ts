@@ -1,5 +1,5 @@
 import type { PrismaClient, User } from '@prisma/client'
-import { enterOrganizationWideTeam, resolveTeamProject } from '@nessie/team-admin'
+import { enterOrganizationWideTeam, resolveProjectAccess, resolveTeamProject } from '@nessie/team-admin'
 
 import type { SessionTokenClaims } from '../auth/session.js'
 import { rememberEnteredOrganizationWideTeam } from './auth-session-registry.js'
@@ -7,18 +7,10 @@ import type { createSessionIssuers } from './session-issuers.js'
 import { assertUoaSessionAdmission } from './uoa-session-admission.js'
 import type { authorizeUoaRequest } from './uoa-request-authorization.js'
 
-/**
- * Switching the organisation / project / team a session acts in.
- *
- * This is a capability grant: it mints a new access token whose `org`, `proj`,
- * `team` and `roles` claims are what every downstream guard reads. The whole
- * decision — four membership lookups, the UOA re-authentication rule, and the
- * mint itself — was inlined in `POST /api/auth/switch-context` (2026-09-05
- * review, F1-5), so the route both owned the workflow and was the only place
- * the rule could be read. It lives here instead; the route parses, calls, and
- * translates.
+/** Context switching grants a fresh token for one organisation, project and team.
+ * UOA-bound membership and roles are verified with the original session proof;
+ * local membership checks and organisation-wide projections serve unbound installs.
  */
-
 export const ACTOR_CONTEXT_SWITCH_ERROR_CODES = [
   'ACCOUNT_DEACTIVATED',
   'NOT_A_MEMBER',
@@ -68,77 +60,24 @@ export const switchActorContext = async (
 ): Promise<ActorContextSwitchResult> => {
   const { currentClaims, organizationId, projectId, teamId, userId } = input
 
-  const orgMember = await prisma.organizationMember.findUnique({
-    where: { organizationId_userId: { organizationId, userId } },
-    include: { organization: { select: { externalOrgId: true } } },
-  })
-  if (!orgMember) {
-    throw new ActorContextSwitchError(
-      'NOT_A_MEMBER',
-      'Not a member of this organization',
-    )
-  }
-  if (orgMember.deactivatedAt) {
-    throw new ActorContextSwitchError(
-      'ACCOUNT_DEACTIVATED',
-      'Your access to this organisation has been deactivated',
-    )
-  }
-
-  // An organisation-wide team admits every active member of its organisation.
-  // Entering projects this person into it, so the membership lookups below —
-  // and every predicate after the switch — read it like any other team's.
-  const boundOrganization = Boolean(orgMember.organization.externalOrgId)
-  const organizationWide = !boundOrganization && currentClaims.providerType !== 'uoa'
-    ? await enterOrganizationWideTeam(prisma, { organizationId, teamId, userId }) : null
-
-  const [project, projectMember, team, teamMember, ownership] = await Promise.all([
+  const [organization, project, team, ownership] = await Promise.all([
+    prisma.organization.findUnique({ where: { id: organizationId }, select: { externalOrgId: true } }),
     prisma.project.findUnique({ where: { id: projectId } }),
-    prisma.projectMember.findUnique({ where: { projectId_userId: { projectId, userId } } }),
     prisma.team.findUnique({ where: { id: teamId } }),
-    prisma.teamMember.findUnique({ where: { teamId_userId: { teamId, userId } } }),
     resolveTeamProject(prisma, { organizationId, projectId, teamId }),
   ])
-  if (
-    !project
-    || project.deletedAt
-    || project.organizationId !== organizationId
-    || !projectMember
-    || !team
-    || !ownership
-    || !teamMember
-  ) {
-    throw new ActorContextSwitchError(
-      'NOT_A_MEMBER',
-      'Not a member of this project/team',
-    )
+  if (!organization || !project || project.deletedAt || project.organizationId !== organizationId
+    || !team || !ownership) {
+    throw new ActorContextSwitchError('NOT_A_MEMBER', 'Not a member of this project/team')
   }
-
-  // UnlikeOtherAI owns membership for a UOA session, so the local rows above
-  // are not enough: the session may only land on the team its UOA credential
-  // was actually issued for. Anything else needs a fresh sign-in, not a
-  // locally minted token.
-  // Keyed on what the TARGET is, not on how the caller happens to be signed in.
-  //
-  // This used to read `if (currentClaims.providerType === 'uoa')`, which made
-  // the whole of UOA's ownership conditional on the session type: any session
-  // that was not a UOA one fell through to the local membership rows alone —
-  // the local copy UOA ownership exists to retire — and could be issued a
-  // session for a team UOA never vouched for. Whether such a session is
-  // reachable today is beside the point; the rule is about the team.
-  //
-  // A team with no external ids is a local-mode team and this does not apply,
-  // which is what keeps installs with no identity provider working.
+  const boundOrganization = Boolean(organization.externalOrgId)
   const targetIsUoaBound = Boolean(boundOrganization || team.externalOrgId || team.externalTeamId)
+  let role: string
+  let organizationWide = false
+
+  // Bound membership and roles come from the original session's live UOA
+  // admission; local membership rows belong only to an unbound install.
   if (targetIsUoaBound || currentClaims.providerType === 'uoa') {
-    // A team with no UOA identity at all is a different failure, and telling
-    // somebody to sign in again for it sends them through SSO to land back
-    // here: there is nothing on the other side to authenticate them into.
-    // These rows predate the guard that now refuses to create a local team
-    // inside a UOA-bound organisation (`UoaBoundOrganizationError`), so the
-    // remedy is to give the team a UOA identity, never to mint a local session
-    // for it — that would be exactly the parallel identity path UOA ownership
-    // exists to prevent.
     if (!team.externalOrgId || !team.externalTeamId) {
       throw new ActorContextSwitchError(
         'TEAM_NOT_UOA_LINKED',
@@ -147,11 +86,9 @@ export const switchActorContext = async (
       )
     }
 
-    // Reached by a non-UOA session against a UOA-bound team too: it holds no
-    // `uoaIdentity`, so it is refused here rather than issued a local session.
-    //
     if (
-      !currentClaims.uoaIdentity
+      currentClaims.providerType !== 'uoa'
+      || !currentClaims.uoaIdentity
       || team.externalOrgId !== currentClaims.uoaIdentity.organizationId
       || team.externalTeamId !== currentClaims.uoaIdentity.teamId
     ) {
@@ -160,9 +97,37 @@ export const switchActorContext = async (
         'Sign in with UnlikeOtherAI to switch to this team.',
       )
     }
-    await assertUoaSessionAdmission(prisma, {
+    const admittedRole = await assertUoaSessionAdmission(prisma, {
       organizationId, teamId, providerType: 'uoa', uoaIdentity: currentClaims.uoaIdentity,
     }, input.authorizeUoaRequest)
+    if (!admittedRole || await resolveProjectAccess(prisma, {
+      organizationId, teamId, userId,
+      isOrganizationAdmin: admittedRole === 'owner' || admittedRole === 'admin',
+    }, projectId) !== 'full') {
+      throw new ActorContextSwitchError('NOT_A_MEMBER', 'Not a member of this project/team')
+    }
+    role = admittedRole
+  } else {
+    const orgMember = await prisma.organizationMember.findUnique({
+      where: { organizationId_userId: { organizationId, userId } },
+    })
+    if (!orgMember?.role) {
+      throw new ActorContextSwitchError('NOT_A_MEMBER', 'Not a member of this organization')
+    }
+    if (orgMember.deactivatedAt) {
+      throw new ActorContextSwitchError(
+        'ACCOUNT_DEACTIVATED', 'Your access to this organisation has been deactivated',
+      )
+    }
+    organizationWide = Boolean(await enterOrganizationWideTeam(prisma, { organizationId, teamId, userId }))
+    const [projectMember, teamMember] = await Promise.all([
+      prisma.projectMember.findUnique({ where: { projectId_userId: { projectId, userId } } }),
+      prisma.teamMember.findUnique({ where: { teamId_userId: { teamId, userId } } }),
+    ])
+    if (!projectMember || !teamMember) {
+      throw new ActorContextSwitchError('NOT_A_MEMBER', 'Not a member of this project/team')
+    }
+    role = orgMember.role
   }
 
   const user = await prisma.user.findUnique({ where: { id: userId } })
@@ -175,7 +140,7 @@ export const switchActorContext = async (
     projectId,
     providerId: currentClaims.providerId,
     providerType: currentClaims.providerType,
-    roles: [orgMember.role],
+    roles: [role],
     // A UOA session keeps its sid: the switch stays inside one signed-in
     // session, and its refresh family is keyed by that sid.
     sessionId: currentClaims.providerType === 'uoa' ? currentClaims.sid : undefined,

@@ -1,3 +1,4 @@
+import { createWorkerHumanAuthority } from '../human-authority.js'
 import { admitRunSkills } from './run-skill-admission.js'
 import { admitRunFunding } from './run-funding-admission.js'
 import { executeClaimedRun } from './claimed-run-execution.js'
@@ -67,9 +68,13 @@ const runJobUnderFence = async (
   queueAttempt: QueueAttempt,
   options: { signal?: AbortSignal },
 ): Promise<void> => {
+  const assertHumanAuthority = createWorkerHumanAuthority(deps, payload.actorContext)
+  deps = { ...deps, assertHumanAuthority }
   const admitted = await admitRunJob(deps, payload, queueAttempt)
   if (!admitted) return
   const { context, message } = admitted
+  context.assertHumanAuthority = assertHumanAuthority
+  context.uoaAssuranceResolver = deps.uoaAssuranceResolver
 
   let prompt = payload.promptOverride ?? message.content
   const state = createRunJobState()
@@ -97,7 +102,8 @@ const runJobUnderFence = async (
     // Malformed saved lineage goes through the terminal failure path as well.
     await admitTriggerMessageLineage(deps.prisma, context.consumedSources, message)
     payload = await revalidateChannelPolicyRun(deps.prisma, payload, context)
-    await assertPrivateAgentExecutionPlacement(deps.prisma, context, payload)
+    await assertHumanAuthority()
+    await assertPrivateAgentExecutionPlacement(deps.prisma, context, payload, deps.humanAuthorityAdmission)
     assertGlobalAgentRunPlacement(context)
     // External-agent turns bypass the inference loop entirely: the driver
     // proxies the message to the external product. Placement is still checked
@@ -148,7 +154,7 @@ const runJobUnderFence = async (
       messageId: payload.messageId,
       metadata: message.metadata,
       prompt,
-    })
+    }, { humanAuthority: deps.humanAuthorityAdmission, assuranceResolver: deps.uoaAssuranceResolver })
     // Only a reclaimed running turn restores its own crash snapshot or working view.
     const resumeState = claim.priorStatus === 'running'
       ? await loadCrashCheckpoint(deps.prisma, context.run.id)

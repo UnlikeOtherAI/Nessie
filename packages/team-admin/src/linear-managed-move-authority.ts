@@ -1,3 +1,4 @@
+import { consumeActorHumanAuthority, privateTicketOwnerGrantForActor } from '@nessie/runtime'
 import type { Prisma, PrismaClient } from '@prisma/client'
 import { projectOwningTeamId } from '@nessie/db'
 import { resolveLiveEntitlementDecision, resolvePrivateTicketWorkAuthority, type ResolveLiveEntitlementsDeps } from '@nessie/runtime'
@@ -19,6 +20,7 @@ export const authorizeManagedTaskMove = async (
   deps: ResolveLiveEntitlementsDeps = {},
 ): Promise<ProjectViewer | AgentTaskActor | null> => {
   void prisma
+  void deps
   const actor = input.actorContext
   const teamId = actor?.tenant.teamId
   if (!actor || !teamId || actor.tenant.organizationId !== input.organizationId
@@ -26,8 +28,12 @@ export const authorizeManagedTaskMove = async (
     || await projectOwningTeamId(tx, input.displayProjectId) !== teamId) return null
   if (input.actorId) {
     if (actor.actor.actorType !== 'user' || actor.actor.actorId !== input.actorId) return null
-    const decision = await resolveLiveEntitlementDecision(tx, { organizationId: input.organizationId,
-      userId: input.actorId, uoaIdentity: actor.actionContext.uoaIdentity }, deps)
+    const organization = await tx.organization.findUnique({ where: { id: input.organizationId },
+      select: { externalOrgId: true } })
+    if (!organization) return null
+    const decision = organization.externalOrgId ? await consumeActorHumanAuthority(tx, actor)
+      : await resolveLiveEntitlementDecision(tx, { organizationId: input.organizationId,
+        userId: input.actorId, uoaIdentity: actor.actionContext.uoaIdentity }, { settings: null })
     if (decision.status === 'unavailable') throw new Error('UOA_AUTHORIZATION_UNAVAILABLE')
     if (decision.status !== 'allowed') return null
     const live = decision.entitlements
@@ -59,7 +65,7 @@ export const authorizeManagedTaskMove = async (
     const authority = run?.ticketWorkId ? await resolvePrivateTicketWorkAuthority(tx, {
       organizationId: input.organizationId, agentId: input.agentId, runId: input.origin.runId,
       threadId: run.threadId, ticketWorkId: run.ticketWorkId, taskId: input.taskId, mode: 'mutate',
-    }, deps) : null
+    }, { ...deps, ownerGrant: privateTicketOwnerGrantForActor(actor) }) : null
     return authority?.boardId === input.boardId ? viewer : null
   }
   return await findAccessibleTask(tx as PrismaClient, viewer, input.taskId) ? viewer : null

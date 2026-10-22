@@ -1,4 +1,4 @@
-import { personDisplayName } from '../../lib/person-display-name'
+import { userDisplayLabel } from '../../lib/user-display-label'
 import { useOpenRoute } from '../../navigation/useOpenRoute'
 import { useEffect, useRef, useState } from 'react'
 
@@ -94,7 +94,7 @@ export const UserMenuTrigger = ({
       JSON.stringify({
         type: 'nessie:account',
         userAvatarUrl: nativeAvatarUrl ?? resolvedAvatarUrl ?? null,
-        userName: personDisplayName(me.user),
+        userName: me.user.displayName,
         userPresence: selfPresence?.state ?? 'offline',
         userFocusMode: focusModeEnabled,
         language,
@@ -134,13 +134,13 @@ export const UserMenuTrigger = ({
         ].join(' ')}
         onClick={toggle}
         ref={avatarButtonRef}
-        title={personDisplayName(me.user)}
+        title={userDisplayLabel(me.user.displayName)}
         type="button"
       >
         <UserAvatar
           avatarAttachmentId={me.user.avatarAttachmentId}
           avatarUrl={me.user.avatarUrl}
-          displayName={personDisplayName(me.user)}
+          displayName={userDisplayLabel(me.user.displayName)}
           focusPresence={focusModeEnabled}
           revision={avatarRevision}
           ringColor={ringColor}

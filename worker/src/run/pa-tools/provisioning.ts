@@ -250,6 +250,7 @@ export const runAgentCreateTool = async (
   })
 
   const agent = await createAgentRecord(context.prisma, {
+    sourceActor: member.actorContext,
     ...(generatedAvatar
       ? {
           avatarAttachmentId: generatedAvatar.avatarAttachmentId,
@@ -357,7 +358,7 @@ export const runAgentTriggerCreateTool = async (
     )
   }
 
-  const launchOrigin = isScheduled
+  const launchOrigin = teamId
     ? {
         organizationId: context.actorContext.tenant.organizationId,
         ...(context.actorContext.tenant.projectId
@@ -377,6 +378,7 @@ export const runAgentTriggerCreateTool = async (
   // A ticket trigger's refusal names its fields (`TriggerConfigRefusalError`),
   // and travels to the model as it is; every other type answers null.
   const trigger = await createAgentTrigger(context.prisma, agentId, body, {
+    actorContext: member.actorContext,
     authorUserId: member.userId,
     ...(context.actorContext.actionContext.uoaIdentity
       ? { authorUoaIdentity: context.actorContext.actionContext.uoaIdentity }

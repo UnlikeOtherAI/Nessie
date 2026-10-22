@@ -15,7 +15,7 @@ import {
 } from './uoa-billing-client.js'
 import { parseBillingCreditBudgetsV1 } from './uoa-billing-protocol.js'
 
-type BudgetPrisma = Pick<PrismaClient, 'productAccountLink' | 'team' | 'project' | 'runBillingOrigin'>
+type BudgetPrisma = Pick<PrismaClient, 'user' | 'team' | 'project' | 'runBillingOrigin'>
 type BudgetInput = Omit<BillingCreditBudgetWriteV1,
   'product' | 'organization_id' | 'team_id' | 'scope_id' | 'block_humans_when_over'> & {
   scope_id?: string

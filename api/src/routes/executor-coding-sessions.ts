@@ -38,7 +38,7 @@ export const registerExecutorCodingSessionRoutes = (app: FastifyInstance, deps: 
       return reply
     }
     try {
-      const list = await listExecutorCodingSessions(prisma, actor, executorId)
+      const list = await listExecutorCodingSessions(prisma, actor, executorId, new Date(), deps.personDisplays)
       return createApiResponse(ExecutorCodingSessionListResponseSchema.parse(list))
     } catch (error) {
       if (sendExecutorError(reply, error)) return reply

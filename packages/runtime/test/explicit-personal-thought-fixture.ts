@@ -2,6 +2,7 @@ import { randomUUID } from 'node:crypto'
 import type { PrismaClient } from '@prisma/client'
 import { computeFingerprint } from '../../memory/src/fingerprint.js'
 import { sharedAgentDmKey, type AuthorizedActionContext } from '@nessie/schemas'
+import { captureRunAuthorityOrigin } from '@nessie/db'
 
 /** Local-install identities only: no SSO profile copy or external credentials. */
 export const seedLocalMemory = async (prisma: PrismaClient) => {
@@ -34,7 +35,7 @@ export const seedLocalMemory = async (prisma: PrismaClient) => {
   const message = await prisma.message.create({ data: { threadId: thread.id, role: 'user', userId: user.id,
     content: 'Remember my meeting preferences.' } })
   const run = await prisma.run.create({ data: { agentId: agent.id, threadId: thread.id,
-    triggerMessageId: message.id, status: 'completed' } })
+    triggerMessageId: message.id, status: 'completed', authorityCapturePending: true } })
   const save = (content = 'At most three decisions, with uncertainty stated.', extra: Record<string, string> = {}) =>
     prisma.thought.create({ data: { content, contentHash: computeFingerprint(content),
       organizationId: org.id, teamId: a.id, projectId: a.projectId, channelId: channel.id, threadId: thread.id,
@@ -48,6 +49,7 @@ export const seedLocalMemory = async (prisma: PrismaClient) => {
     actor: { actorId: userId, actorType: 'user', roles: ['member'] },
     tenant: { organizationId: org.id, teamId }, actionContext: { requestId: randomUUID(), teamId },
   } as AuthorizedActionContext)
+  await captureRunAuthorityOrigin(prisma, run.id, actor())
   return { a, actor, agent, b, channel, message, org, other, people, run, save, thread, user }
 }
 
@@ -60,7 +62,9 @@ export const cleanLocalMemory = async (prisma: PrismaClient, fixture: LocalMemor
 /** Newer same-person records belonging to a different saving agent must not consume this agent's page. */
 export const seedOtherAgentPreferences = async (prisma: PrismaClient, f: LocalMemoryFixture, count = 30) => {
   const agent = await prisma.agent.create({ data: { name: 'Other notes', organizationId: f.org.id, teamId: f.a.id } })
-  const run = await prisma.run.create({ data: { agentId: agent.id, threadId: f.thread.id, status: 'completed' } })
+  const run = await prisma.run.create({ data: { agentId: agent.id, threadId: f.thread.id,
+    status: 'completed', authorityCapturePending: true } })
+  await captureRunAuthorityOrigin(prisma, run.id, f.actor())
   const rows = []
   for (let index = 0; index < count; index++) rows.push(await f.save(`Other agent preference ${index}`, {
     source_run_id: run.id,
