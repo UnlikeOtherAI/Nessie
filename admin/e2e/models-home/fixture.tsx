@@ -236,7 +236,8 @@ const Fixture = () => {
     ...(params.get('prices') === 'no_collection' ? { paymentCollectionEnabled: false } : {}),
     catalogue: {
       canNext: false, canPrevious: false, label: `Showing 1–${visible.length} of ${visible.length}`, loading: false,
-      page: 0, pageCount: 1, pageSize: 25, rows: visible.map((row) => pricedRow(row, params.get('prices'))), total: visible.length,
+      page: 0, pageCount: 1, pageSize: 25,
+      rows: visible.map((row) => pricedRow(row, params.get('prices'))), total: visible.length,
     },
     choices: choicesSummary(first),
     filters,
