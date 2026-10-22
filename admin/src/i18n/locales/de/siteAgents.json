@@ -38,6 +38,5 @@
   "installTitle": "Auf deiner Website installieren",
   "installCode": "Installationsskript",
   "installHelp": "Füge dieses Skript auf {{origin}} ein. Personen melden sich im Nessie-Chat über UnlikeOtherAI an.",
-  "installBilling": "Das angemeldete Team bezahlt die KI-Nutzung. Diese Einrichtung aktiviert weder ein Abonnement noch einen Testzeitraum.",
-  "invalidAddress": "Gib eine gültige Website-Adresse ein."
+  "installBilling": "Das angemeldete Team bezahlt die KI-Nutzung. Diese Einrichtung aktiviert weder ein Abonnement noch einen Testzeitraum."
 }
