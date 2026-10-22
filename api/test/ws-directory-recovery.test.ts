@@ -44,7 +44,10 @@ test('revoked and unsubscribed sockets receive no directory replay', async () =>
   const state = fixture()
   let reads = 0
   const recovery = createWsDirectoryRecovery({ connections: state.connections, canReadTeam: async () => false,
-    invalidateDisplays: async () => {}, readAfter: async () => { reads += 1; return { events: [row(2n)], truncated: false } } })
+    invalidateDisplays: async () => {}, readAfter: async () => {
+      reads += 1
+      return { events: [row(2n)], truncated: false }
+    } })
   await recovery.recoverAll()
   assert.equal(reads, 0)
   assert.deepEqual(state.sent, [])
@@ -107,7 +110,8 @@ test('registration retains an initializing change and does not resurrect a close
   assert.deepEqual(state.sent, [message('person-2')])
 
   const closed = fixture()
-  initializeWsDirectoryCursor(closed.connection, closed.connections, () => new Promise(resolve => { release = resolve }))
+  initializeWsDirectoryCursor(closed.connection, closed.connections,
+    () => new Promise(resolve => { release = resolve }))
   await Promise.resolve()
   closed.connections.delete(closed.connection)
   release(9n)
