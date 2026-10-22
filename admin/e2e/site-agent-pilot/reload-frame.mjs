@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { resolve } from 'node:path'
-import { closeChatRail, openChatDoorway } from './header-doorway.mjs'
+import { closeChatRail, openChatDoorway, settleChatRail } from './header-doorway.mjs'
 
 /** Full document reloads preserve both tab selection and drawer visibility on guided pages,
  * and preserve the direct Chat surface on routes without written help. */
@@ -15,6 +15,7 @@ export const verifyRailReload = async ({ page, width, directory, frameForPage })
     assert.equal(await tabs.count(), 0, 'Projects has no written help and opens Chat directly')
     assert.equal(await page.getByTestId('help-rail').getByRole('button', { name: 'Close', exact: true }).count(), 1)
     assert.equal(new URL(page.url()).searchParams.get('assistant'), 'chat')
+    await settleChatRail(page)
     await page.screenshot({ path: resolve(directory, `reload-${family}-chat-${width}.png`), animations: 'disabled' })
     await closeChatRail(page, { hasHelp: false })
     await page.getByTestId('help-rail').waitFor({ state: 'hidden' })
@@ -30,6 +31,7 @@ export const verifyRailReload = async ({ page, width, directory, frameForPage })
     if (width === 390) await page.getByRole('dialog', { name: 'Chat', exact: true }).waitFor({ state: 'hidden' })
     await openChatDoorway(page, { hasHelp: false })
     await frame.getByRole('textbox', { name: 'Message', exact: true }).waitFor()
+    await settleChatRail(page)
     await page.screenshot({ path: resolve(directory, `reload-${family}-chat-reopened-${width}.png`), animations: 'disabled' })
     return frame
   }
@@ -50,6 +52,7 @@ export const verifyRailReload = async ({ page, width, directory, frameForPage })
     const bounds = await tabs.boundingBox()
     assert.ok(bounds && bounds.height >= 20 && bounds.height <= 28,
       `Help/Chat should keep its compact height at ${width}px: ${JSON.stringify(bounds)}`)
+    await settleChatRail(page)
     await page.screenshot({ path: resolve(directory, `reload-${family}-${mode.toLowerCase()}-${width}.png`),
       animations: 'disabled' })
     await page.getByTestId('help-rail').getByRole('button', { name: 'Hide help', exact: true }).click()
