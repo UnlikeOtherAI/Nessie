@@ -59,8 +59,9 @@ export const useKnowledgeDocumentRoute = (
     const target = pages.find((page) => page.id === last)
     if (!target) {
       // A live exact-row read already established deletion/refusal. Re-reading
-      // the whole space cannot make that row available again.
-      if (queryClient.getQueryData(knowledgeKeys.page(last)) === null) return
+      // the whole space cannot add access beyond that exact entitlement read.
+      if (queryClient.getQueryData(knowledgeKeys.page(last)) === null
+        || queryClient.getQueryData(knowledgeKeys.pageDirectory(last)) !== undefined) return
       // A newly saved page can be absent from a still-fresh visited directory.
       // Re-read that entitled list once per arrival; refusal keeps it closed.
       const arrival = `${location.key}:${selectedSpace}`
