@@ -151,8 +151,8 @@ try {
     assert.equal(await templateSwitch.getAttribute('aria-checked'), 'false', 'standalone to-do is the default')
     const addStep = page.getByRole('button', { name: text(agents, 'todos.editor.addStep') })
     const createTodoButton = dialog.getByRole('button', { name: text(agents, 'todos.editor.createTodo') })
+    const todosBeforeInvalidSubmit = (await pageSnapshot(page)).todos.length
     await createTodoButton.click()
-    console.log('TODO DIALOG CONTROLS', await dialog.locator('input,textarea').count(), await dialog.innerText())
     const titleField = dialog.locator('input, textarea').first()
     if (!before) {
       assert.equal(await titleField.getAttribute('aria-invalid'), 'true')
@@ -161,6 +161,9 @@ try {
       assert.equal(await dialog.locator(`#${errorId}`).getAttribute('role'), 'alert')
       await dialog.getByText(text(common, 'required'), { exact: true }).first().waitFor()
     }
+    await dialog.waitFor()
+    assert.equal((await pageSnapshot(page)).todos.length, todosBeforeInvalidSubmit,
+      'an invalid to-do submit does not write a record')
     await page.screenshot({ path: resolve(output, `${viewport.name}-dialog-required-error.png`) })
     for (let index = 0; index < 8; index += 1) await addStep.click()
     const scrollMetrics = await dialog.evaluate((element) => ({

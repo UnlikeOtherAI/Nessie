@@ -173,6 +173,7 @@ export const TodoItemEditor = ({
 
   const save = async () => {
     setAttempted(true)
+    if (!holds(fieldsOf())) return
     setFormErrors(EMPTY_FORM_ERRORS)
     const stepsInput = steps.map(({ step }) => step)
     try {
