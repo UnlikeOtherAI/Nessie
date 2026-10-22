@@ -84,3 +84,12 @@ from `30f9d27e89` for the native required-control baseline. Set
 `PERSONAL_TODOS_EVIDENCE` to choose the output directory. Matching 1280×900
 and 390×844 captures are in [Before](form-validation/product/todos/before/)
 and [After](form-validation/product/todos/after/).
+
+The News editor fixture checks a blank new-article title against a synthetic
+API client and captures the disabled blank baseline plus the submit-time
+inline error at 1280×900 and 390×844. Run
+`node admin/e2e/news-validation/run.mjs`; use `--before` in the
+`30f9d27e89` checkout for the baseline. Set
+`NESSIE_NEWS_VALIDATION_SCREENSHOTS` to choose the output directory. Paired
+screenshots are in [Before](form-validation/product/news/before/) and
+[After](form-validation/product/news/after/).
