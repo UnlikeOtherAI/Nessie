@@ -334,7 +334,8 @@ jobs:
         run: |
           for source_helper in credential-authority-guard.sh promote-compatible.sh; do
             helper="${source_helper%.sh}-v2.sh"
-            PROMOTION_HELPER_CONTENT="$(cat ".deployment-policy/infrastructure/compose/$source_helper")"
+            PROMOTION_HELPER_CONTENT="$(cat ".deployment-policy/infrastructure/compose/$source_helper" && printf .)"
+            PROMOTION_HELPER_CONTENT="${PROMOTION_HELPER_CONTENT%.}"
             export PROMOTION_HELPER_CONTENT
             bash "$RUNNER_TEMP/ssh-retry.sh" --stdin-var PROMOTION_HELPER_CONTENT -- \
               ssh -i ~/.ssh/id_ed25519 "$DEPLOY_USER@$DEPLOY_HOST" \
