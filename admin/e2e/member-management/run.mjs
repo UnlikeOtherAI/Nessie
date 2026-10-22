@@ -25,12 +25,13 @@ try {
     const context = await browser.newContext({ viewport: { width, height: 844 }, hasTouch: width === 390 })
     // The fixture has no signed-in account; a 401 is the real anonymous session result.
     await context.route('**/api/auth/me', (route) => route.fulfill({ status: 401 }))
+    await context.route('**/api/auth/refresh', (route) => route.fulfill({ status: 401 }))
     const page = await context.newPage()
     const errors = []
     page.on('pageerror', (error) => errors.push(error.message))
     const open = async (params = '') => {
       await page.goto(`${ADMIN_URL}/e2e/member-management/index.html${params}`)
-      await page.getByRole('heading', { name: 'People', exact: true }).waitFor()
+      await page.getByRole('heading', { name: 'Members', exact: true }).waitFor()
     }
     const member = () => page.getByRole('button', { name: 'Open Jakub Rafaj', exact: true })
     const dialogClosed = () => page.getByRole('dialog').waitFor({ state: 'hidden' })
@@ -125,36 +126,21 @@ try {
       assert.equal(await page.getByText('Set up automatic team access', { exact: true }).count(), 0)
       if (scope === 'team') await page.getByRole('tab', { name: 'Invite by email', exact: true }).click()
       else {
-        // Organisation invitations pick any number of teams; the team form
-        // invites into its own team and therefore has no team list at all.
-        const design = page.getByRole('checkbox', { name: 'Design', exact: true })
-        const research = page.getByRole('checkbox', { name: 'Research', exact: true })
-        await page.getByRole('button', { name: 'Select all', exact: true }).click()
-        assert.ok(await design.isChecked() && await research.isChecked())
-        await page.getByRole('button', { name: 'Deselect all', exact: true }).click()
-        assert.ok(!(await design.isChecked()) && !(await research.isChecked()))
+        await page.getByText('Invite someone to Design by email.', { exact: true }).waitFor()
+        assert.equal(await page.getByRole('checkbox').count(), 0)
+        assert.equal(await page.getByText('Items per page', { exact: true }).count(), 0)
       }
       assert.equal(await page.getByLabel('Name (optional)', { exact: true }).getAttribute('maxlength'), '120')
       await page.getByLabel('Email', { exact: true }).fill('new@example.test')
-      if (scope === 'organization') {
-        await page.getByRole('button', { name: 'Send invitation', exact: true }).last().click()
-        await page.getByText('Choose at least one team.', { exact: true }).waitFor()
-        assert.equal((await calls(page)).some((call) => call.body?.email !== undefined), false)
-        await page.getByRole('checkbox', { name: 'Research', exact: true }).check()
-        await page.getByRole('button', { name: 'Select all', exact: true }).click()
-      }
       await settled()
       await page.screenshot({ path: resolve(output, `${width}-${scope}-invitation-name-limit.png`) })
       await page.getByRole('button', { name: 'Send invitation', exact: true }).last().click()
       await dialogClosed()
       const sent = (await calls(page)).find((call) => call.method === 'POST' && call.body?.email === 'new@example.test')
       assert.ok(sent)
-      // Sending names the address and, at organisation scope, every team.
-      await confirmation('Invitation sent', scope === 'organization'
-        ? 'new@example.test is invited to Design and Research.'
-        : 'new@example.test is invited to Design.')
+      await confirmation('Invitation sent', 'new@example.test is invited to Design.')
       await page.screenshot({ path: resolve(output, `${width}-${scope}-invitation-sent.png`) })
-      if (scope === 'organization') assert.deepEqual([...sent.body.teamIds].sort(), ['team-external', 'team-research'])
+      if (scope === 'organization') assert.deepEqual(sent.body.teamIds, [DESIGN_ID])
       else assert.equal(sent.body.teamIds, undefined)
       // Submit the same person to the same target again. The admin sends both
       // requests through to UOA, which owns the atomic resend/no-duplicate
@@ -162,20 +148,18 @@ try {
       await page.getByRole('button', { name: 'Invite people', exact: true }).click()
       assert.equal(await page.getByText('Set up automatic team access', { exact: true }).count(), 0)
       if (scope === 'team') await page.getByRole('tab', { name: 'Invite by email', exact: true }).click()
-      else await page.getByRole('checkbox', { name: 'Design', exact: true }).check()
       await page.getByLabel('Email', { exact: true }).fill('new@example.test')
       await page.getByRole('button', { name: 'Send invitation', exact: true }).last().click()
       await dialogClosed()
       const repeated = (await calls(page)).filter((call) =>
         call.method === 'POST' && call.body?.email === 'new@example.test')
       assert.equal(repeated.length, 2)
-      if (scope === 'organization') assert.deepEqual(repeated[1]?.body.teamIds, ['team-external'])
+      if (scope === 'organization') assert.deepEqual(repeated[1]?.body.teamIds, [DESIGN_ID])
       await tab(page, 'Pending invitations')
       await page.getByRole('button', { name: 'Open invitation for new@example.test' }).first().waitFor()
-      // One actionable row per invited team: both for the organisation's
-      // Select all, the fixture's one team otherwise.
+      // The fixture retains one actionable row for this team after resubmission.
       assert.equal(await page.getByRole('button', { name: 'Open invitation for new@example.test' }).count(),
-        scope === 'organization' ? 2 : 1)
+        1)
       await page.getByRole('button', { name: 'Open invitation for pending@example.test' }).click()
       await page.getByRole('heading', { name: 'Pending invitation', exact: true }).waitFor()
       await settled()
