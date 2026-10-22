@@ -5,7 +5,7 @@ import Fastify, { type FastifyReply, type FastifyRequest } from 'fastify'
 import { PrismaClient } from '@prisma/client'
 import { createRefreshCookieIssuer } from '../src/routes/auth.js'
 import { registerAuthRefreshRoute } from '../src/routes/auth-refresh.js'
-import { hashRefreshToken, issueRefreshToken } from '../src/services/refresh-token.js'
+import { consumeRefreshToken, hashRefreshToken, issueRefreshToken } from '../src/services/refresh-token.js'
 import { hasActiveUserSession } from '../src/services/refresh-session-management.js'
 import type { RouteDeps } from '../src/routes/types.js'
 
@@ -43,13 +43,25 @@ dbTest('frame sessions create no account cookie, have bounded expiry, and dispos
       where: { tokenHash: hashRefreshToken(result.frameRefreshToken) },
     })
     assert.ok(frame.expiresAt.getTime() <= Date.now() + 1800000)
+    const rotated = await consumeRefreshToken(prisma, { authSecret: deps.authSecret,
+      rawToken: result.frameRefreshToken, ttlSeconds: 1800 })
+    assert.equal(rotated.ok, true)
+    if (!rotated.ok) throw new Error('Expected successful frame rotation')
+    assert.notEqual(rotated.rawToken, result.frameRefreshToken)
+    const recovered = await consumeRefreshToken(prisma, { authSecret: deps.authSecret,
+      rawToken: result.frameRefreshToken, ttlSeconds: 1800 })
+    assert.equal(recovered.ok, true)
+    if (!recovered.ok) throw new Error('Expected lost-response replay recovery')
+    assert.equal(recovered.rawToken, rotated.rawToken)
+    assert.equal(recovered.replayed, true)
+    assert.equal(await hasActiveUserSession(prisma, user.id, hostSession), true)
     registerAuthRefreshRoute(app, deps, { frame: true })
     const invalid = await app.inject({ method: 'POST', url: '/api/auth/site-agent/refresh',
       headers: { origin }, payload: { frameRefreshToken: 'x'.repeat(43) } })
     assert.equal(invalid.statusCode, 401, invalid.body)
     assert.equal(invalid.headers['set-cookie'], undefined)
     const end = await app.inject({ method: 'POST', url: '/api/auth/site-agent/end', headers: { origin },
-      payload: { frameRefreshToken: result.frameRefreshToken } })
+      payload: { frameRefreshToken: rotated.rawToken } })
     assert.equal(end.statusCode, 200, end.body)
     assert.equal(end.headers['set-cookie'], undefined)
     assert.equal(await hasActiveUserSession(prisma, user.id, frameSession), false)

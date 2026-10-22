@@ -35,12 +35,17 @@ try {
       request: { method: 'POST', path: '/billing/v1/credits/funding-request', body: member.subject } }
     let pending
     let requests = 0
+    let ended = 0
     context.on('page', (page) => page.on('pageerror', (error) => errors.push(error.message)))
     await context.route(`${ADMIN_URL}/admin/site-agents**`, (route) =>
       route.fulfill({ contentType: 'text/html', body: documents[0] }))
     await context.route('**/site-agent/embed/*', (route) => route.fulfill({ contentType: 'text/html', body: documents[1] }))
     await context.route('**/__site-agent-fixture/auth', (route) => route.fulfill({ json: { teamId, signedIn: true } }))
-    await context.route('**/api/auth/site-agent/end', (route) => route.fulfill({ json: { data: { ended: true } } }))
+    await context.route('**/api/auth/site-agent/end', (route) => {
+      assert.equal(route.request().postDataJSON().frameRefreshToken, 'f'.repeat(43))
+      ended += 1
+      return route.fulfill({ json: { data: { ended: true } } })
+    })
     await context.route('**/api/auth/debug-login/*', (route) => {
       const input = route.request().postDataJSON()
       if (route.request().url().endsWith('/issue')) {
@@ -211,11 +216,25 @@ try {
       await active.getByRole('button', { name: 'Try again', exact: true }).click()
       await active.getByRole('textbox', { name: 'Message', exact: true }).waitFor()
       await screenshot('reconnected')
+      const priorEnds = ended
+      const element = await active.frameElement()
+      await element.evaluate((node) => node.remove())
+      for (let i = 0; i < 100 && ended === priorEnds; i += 1) {
+        await new Promise((resolve) => setTimeout(resolve, 50))
+      }
+      assert.ok(ended > priorEnds, 'Removing the frame must deliver its pagehide retirement request')
     } else {
       await screenshot('funding-requested')
       await screenshot('member-no-request')
       await screenshot('reconnect')
       await screenshot('reconnected')
+      const priorEnds = ended
+      const element = await active.frameElement()
+      await element.evaluate((node) => node.remove())
+      for (let i = 0; i < 100 && ended === priorEnds; i += 1) {
+        await new Promise((resolve) => setTimeout(resolve, 50))
+      }
+      assert.ok(ended > priorEnds, 'Removing the frame must deliver its pagehide retirement request')
     }
     assert.deepEqual(errors, [])
     report.push({ width, label, requests, passed: true })
