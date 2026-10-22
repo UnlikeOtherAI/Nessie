@@ -24,8 +24,8 @@ const MODES = ['help', 'chat'] as const
 export const SiteAgentHostProvider = ({ children }: { children: ReactNode }) => {
   const auth = useAuthSession()
   const api = useApiClient()
-  const session = useRef(auth)
-  session.current = auth
+  const session = useRef({ auth, api })
+  session.current = { auth, api }
   const pilot = useSiteAgentPilot()
   const content = useTeamContentContext()
   const config = pilot.data as typeof pilot.data & { installationPublicId?: string; apiOrigin?: string }
@@ -67,8 +67,8 @@ export const SiteAgentHostProvider = ({ children }: { children: ReactNode }) => 
       apiOrigin: config.apiOrigin || getBaseUrl() || window.location.origin,
       sessionHandoff: async () => {
         if (!isCurrentTeamContent(content)) throw new Error('context_retired')
-        const slot = session.current.readCurrentAccountSlot()
-        const token = await issueSiteAgentSessionHandoff(api, {
+        const slot = session.current.auth.readCurrentAccountSlot()
+        const token = await issueSiteAgentSessionHandoff(session.current.api, {
           installationId: config.installationPublicId!, hostOrigin: window.location.origin,
         }, slot)
         if (!isCurrentTeamContent(content)) throw new Error('context_retired')
@@ -94,7 +94,7 @@ export const SiteAgentHostProvider = ({ children }: { children: ReactNode }) => 
     content.signal.addEventListener('abort', dispose, { once: true })
     if (content.signal.aborted) dispose()
     return () => { content.signal.removeEventListener('abort', dispose); dispose() }
-  }, [api, config?.apiOrigin, config?.installationPublicId, content, currentRail, enabled, mount, show])
+  }, [config?.apiOrigin, config?.installationPublicId, content, currentRail, enabled, mount, show])
   useLayoutEffect(() => { handle.current?.notifyRoute() }, [pageAddress])
   const value = { enabled, mode, setMode, show, fallbackOpen, closeFallback: () => setFallbackOpen(false),
     registerRail, mount, suspend: () => handle.current?.close(), globalRail: true, railStore: store }

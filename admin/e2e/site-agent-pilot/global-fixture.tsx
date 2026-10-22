@@ -22,7 +22,9 @@ const publicId = '78000000-0000-4000-8000-000000000011'
 const identity = { apiOrigin: location.origin, userId: '78000000-0000-4000-8000-000000000004',
   organizationId: '78000000-0000-4000-8000-000000000001', teamId: '78000000-0000-4000-8000-000000000003' }
 activateTeamContent(identity)
+const hostSessionEvents = new EventTarget()
 Object.assign(window, { __siteAgentGlobalFixture: {
+  renewSession: () => hostSessionEvents.dispatchEvent(new Event('renew')),
   switchTeam: (teamId: string) => { retireTeamContent(); activateTeamContent({ ...identity, teamId }) },
 } })
 const record: SiteAgentInstallation = { id: '78000000-0000-4000-8000-000000000021', teamId: identity.teamId,
@@ -98,10 +100,18 @@ const router = createBrowserRouter([{ element: <Shell />, children: [
   { path: '/admin/site-agents/:installationId', element: <SiteAgentDetailPage /> },
 ] }])
 await initializeLocalization()
-createRoot(document.getElementById('root')!).render(
-  <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
-    <AuthSessionContext.Provider value={session}><ApiClientProvider client={api}>
+const FixtureRoot = () => {
+  const [client, setClient] = useState(api)
+  const [queryClient] = useState(() => new QueryClient({ defaultOptions: { queries: { retry: false } } }))
+  useEffect(() => {
+    const renew = () => setClient({ ...api })
+    hostSessionEvents.addEventListener('renew', renew)
+    return () => hostSessionEvents.removeEventListener('renew', renew)
+  }, [])
+  return <QueryClientProvider client={queryClient}>
+    <AuthSessionContext.Provider value={session}><ApiClientProvider client={client}>
       <LocalBackProvider><ToastProvider><RouterProvider router={router} /></ToastProvider></LocalBackProvider>
     </ApiClientProvider></AuthSessionContext.Provider>
-  </QueryClientProvider>,
-)
+  </QueryClientProvider>
+}
+createRoot(document.getElementById('root')!).render(<FixtureRoot />)
