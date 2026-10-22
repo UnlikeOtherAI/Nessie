@@ -12,9 +12,8 @@ import type { RouteDeps } from '../src/routes/types.js'
 const dbTest = process.env.DATABASE_URL ? test : test.skip
 dbTest('frame sessions have no cookie, expire, and leave the host signed in on disposal', async () => {
   const prisma = new PrismaClient()
-  const organization = await prisma.organization.create({ data: { name: `frame-${randomUUID()}` } })
-  const user = await prisma.user.create({ data: { email: `${randomUUID()}@test.local`,
-    organizationMembers: { create: { organizationId: organization.id, role: 'owner' } } } })
+  const organizationId = randomUUID()
+  const userId = randomUUID()
   const hostSession = randomUUID()
   const frameSession = randomUUID()
   const origin = 'https://app.nessie.test'
@@ -28,13 +27,16 @@ dbTest('frame sessions have no cookie, expire, and leave the host signed in on d
     } } },
   } as unknown as RouteDeps
   try {
-    await issueRefreshToken(prisma, { userId: user.id, organizationId: organization.id, sessionId: hostSession,
+    await prisma.organization.create({ data: { id: organizationId, name: `frame-${randomUUID()}` } })
+    await prisma.user.create({ data: { id: userId, email: `${randomUUID()}@test.local`, displayName: 'Frame fixture',
+      organizationMembers: { create: { organizationId, role: 'owner' } } } })
+    await issueRefreshToken(prisma, { userId: userId, organizationId: organizationId, sessionId: hostSession,
       providerId: 'local', providerType: 'local', ttlSeconds: 86400 })
     let cookieWrites = 0
     const request = { headers: {} } as FastifyRequest
     const reply = { setCookie: () => { cookieWrites += 1 } } as unknown as FastifyReply
     const result = await createRefreshCookieIssuer(deps)(request, reply, {
-      frameSession: true, userId: user.id, organizationId: organization.id, sessionId: frameSession,
+      frameSession: true, userId: userId, organizationId: organizationId, sessionId: frameSession,
       providerId: 'local', providerType: 'local',
     })
     assert.ok(result, 'Expected a cookie-free frame handle')
@@ -55,7 +57,7 @@ dbTest('frame sessions have no cookie, expire, and leave the host signed in on d
     if (!recovered.ok) throw new Error('Expected lost-response replay recovery')
     assert.equal(recovered.rawToken, rotated.rawToken)
     assert.equal(recovered.replayed, true)
-    assert.equal(await hasActiveUserSession(prisma, user.id, hostSession), true)
+    assert.equal(await hasActiveUserSession(prisma, userId, hostSession), true)
     registerAuthRefreshRoute(app, deps, { frame: true })
     const invalid = await app.inject({ method: 'POST', url: '/api/auth/site-agent/refresh',
       headers: { origin }, payload: { frameRefreshToken: 'x'.repeat(43) } })
@@ -65,12 +67,12 @@ dbTest('frame sessions have no cookie, expire, and leave the host signed in on d
       payload: { frameRefreshToken: rotated.rawToken } })
     assert.equal(end.statusCode, 200, end.body)
     assert.equal(end.headers['set-cookie'], undefined)
-    assert.equal(await hasActiveUserSession(prisma, user.id, frameSession), false)
-    assert.equal(await hasActiveUserSession(prisma, user.id, hostSession), true)
+    assert.equal(await hasActiveUserSession(prisma, userId, frameSession), false)
+    assert.equal(await hasActiveUserSession(prisma, userId, hostSession), true)
   } finally {
     await app.close()
-    await prisma.user.delete({ where: { id: user.id } })
-    await prisma.organization.delete({ where: { id: organization.id } })
+    await prisma.user.deleteMany({ where: { id: userId } })
+    await prisma.organization.deleteMany({ where: { id: organizationId } })
     await prisma.$disconnect()
   }
 })
