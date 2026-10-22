@@ -107,7 +107,7 @@ export const SpecialistRelationshipEditor = ({ coordinatorAgentId, edge, target,
           <button className="admin-button admin-button-secondary" disabled={!edge && save.isPending}
             onClick={onClose} type="button">{edge ? t('close') : t('cancel')}</button>
           {edge ? null : (
-            <button className="admin-button admin-button-primary" disabled={save.isPending || !purpose.trim() || !specialistAgentId}
+            <button className="admin-button admin-button-primary" disabled={save.isPending}
               type="submit">{save.isPending ? t('adding') : t('addSpecialist')}</button>
           )}
         </div>
