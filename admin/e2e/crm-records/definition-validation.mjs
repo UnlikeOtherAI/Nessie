@@ -16,6 +16,7 @@ const run = async (browser, width) => {
   const { context, page } = await createCommsPage(browser, fixture, width, 960)
   const errors = []
   page.on('pageerror', (error) => errors.push(String(error)))
+  page.on('console', (message) => { if (message.type() === 'error') errors.push(message.text()) })
   const shot = async (name) => {
     assert(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth),
       `CRM definition dialog overflowed at ${width}px: ${name}`)
@@ -94,6 +95,7 @@ const run = async (browser, width) => {
     console.log(`PASS DeepCRM definition validation at ${width}px: object required, JSON key and label; invalid attempts did not write`)
   } catch (error) {
     console.error(JSON.stringify({ url: page.url(), body: await page.locator('body').innerText().catch(() => ''), errors }))
+    await page.screenshot({ path: join(shots, `deepcrm-${width}-failure.png`), fullPage: true }).catch(() => {})
     throw error
   } finally {
     await context.close()
