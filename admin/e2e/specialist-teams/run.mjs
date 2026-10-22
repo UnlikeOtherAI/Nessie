@@ -64,8 +64,8 @@ try {
   const relationshipSubmit = createRelationship.getByRole('button', { name: 'Add specialist', exact: true })
   if (!process.argv.includes('--before')) {
     await relationshipSubmit.click()
-    const specialistField = createRelationship.getByLabel('Specialist', { exact: true })
-    const purposeField = createRelationship.getByLabel('Responsibility', { exact: true })
+    const specialistField = createRelationship.getByRole('combobox')
+    const purposeField = createRelationship.getByRole('textbox')
     assert.equal(await specialistField.getAttribute('aria-invalid'), 'true')
     assert.equal(await purposeField.getAttribute('aria-invalid'), 'true')
     for (const field of [specialistField, purposeField]) {
@@ -78,9 +78,9 @@ try {
   }
   await createRelationship.screenshot({ path: resolve(screenshots,
     'desktop-add-specialist-required-error.png') })
-  await page.getByRole('dialog').getByLabel('Specialist', { exact: true }).selectOption({ label:
+  await page.getByRole('dialog').getByRole('combobox').selectOption({ label:
     'Accessibility specialist with an exceptionally long but readable name — planning-model' })
-  await page.getByRole('dialog').getByLabel('Responsibility', { exact: true }).fill('Review keyboard and screen reader access.')
+  await page.getByRole('dialog').getByRole('textbox').fill('Review keyboard and screen reader access.')
   // Adding makes the relationship, so it is the one button the new dialog keeps.
   await page.getByRole('dialog').getByRole('button', { name: 'Add specialist', exact: true }).click()
   await tab.getByText('Review keyboard and screen reader access.', { exact: true }).waitFor()
@@ -150,8 +150,8 @@ try {
   const phoneRelationship = page.getByRole('dialog')
   if (!process.argv.includes('--before')) {
     await phoneRelationship.getByRole('button', { name: 'Add specialist', exact: true }).click()
-    assert.equal(await phoneRelationship.getByLabel('Specialist', { exact: true }).getAttribute('aria-invalid'), 'true')
-    assert.equal(await phoneRelationship.getByLabel('Responsibility', { exact: true }).getAttribute('aria-invalid'), 'true')
+    assert.equal(await phoneRelationship.getByRole('combobox').getAttribute('aria-invalid'), 'true')
+    assert.equal(await phoneRelationship.getByRole('textbox').getAttribute('aria-invalid'), 'true')
   }
   await phoneRelationship.screenshot({ path: resolve(screenshots, 'phone-add-specialist-required-error.png') })
   await phoneRelationship.getByRole('button', { name: 'Cancel', exact: true }).click()
