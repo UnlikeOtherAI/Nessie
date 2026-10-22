@@ -10,6 +10,9 @@ const salesId = '10000000-0000-4000-8000-000000000019'
 const output = resolve(REPO_ROOT, 'e2e/screenshots/member-management')
 const browser = await launchBrowser()
 await mkdir(output, { recursive: true })
+const settled = (page) => page.evaluate(() => Promise.all(document.getAnimations()
+  .filter((animation) => animation.effect?.getTiming().iterations !== Infinity)
+  .map((animation) => animation.finished.catch(() => undefined))))
 
 try {
   for (const width of [1280, 390]) {
@@ -35,6 +38,7 @@ try {
           await dialog.getByRole('tab', { name: 'Invite by email', exact: true }).click()
         }
         const fileScope = scope === 'organization' ? 'organization' : 'other-team'
+        await settled(page)
         await page.screenshot({ path: resolve(output, `${width}-${fileScope}-invite-after.png`) })
         const email = `${fileScope}-${width}@example.test`
         await dialog.getByLabel('Email', { exact: true }).fill(email)
@@ -47,6 +51,7 @@ try {
         else assert.equal(sent.team, teamId)
         await page.getByRole('tab', { name: 'Pending invitations', exact: true }).click()
         await page.getByRole('button', { name: `Open invitation for ${email}` }).waitFor()
+        await settled(page)
         await page.screenshot({ path: resolve(output, `${width}-${fileScope}-sent-after.png`) })
       }
       assert.deepEqual(errors, [])
