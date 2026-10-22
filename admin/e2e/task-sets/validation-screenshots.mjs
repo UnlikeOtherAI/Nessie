@@ -32,6 +32,17 @@ try {
     await page.goto(`${ADMIN_URL}/e2e/task-sets/index.html?scenario=create`, { waitUntil: 'domcontentloaded' })
     await page.getByRole('heading', { level: 1 }).waitFor()
     await page.getByLabel(/^Name/).waitFor()
+    const taskSetWrites = () => page.evaluate(() => window.taskSetFixture.calls.filter(
+      (call) => call.method === 'POST' && call.path === '/api/task-sets',
+    ).length)
+    const taskSetWritesBefore = await taskSetWrites()
+    await page.getByRole('button', { name: 'Create task set', exact: true }).click()
+    if (mode === 'after') {
+      assert.equal(await page.getByLabel(/^Name/).getAttribute('aria-invalid'), 'true')
+      assert.equal(await taskSetWrites(), taskSetWritesBefore)
+    }
+    await page.getByLabel(/^Name/).scrollIntoViewIfNeeded()
+    await page.screenshot({ path: resolve(output, `task-set-empty-create-${viewport.width}.png`), fullPage: true })
     await page.getByLabel(/^Name/).fill('Validation screenshot task set')
     await page.getByLabel(/^Objective/).fill('Show field-level validation.')
     await page.getByLabel('Shared instructions', { exact: true }).fill('Keep the example local to this fixture.')
