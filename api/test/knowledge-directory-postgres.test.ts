@@ -5,6 +5,7 @@ import Fastify from 'fastify'
 import pg from 'pg'
 import { PrismaClient } from '@prisma/client'
 import { createNativeKnowledgeProvider } from '@nessie/knowledge'
+import { createUoaHumanAdmission, prepareActorHumanAuthority } from '@nessie/runtime'
 import type { AuthorizedActionContext, WsScope } from '@nessie/schemas'
 import { createKnowledgeAccess } from '../src/routes/knowledge-base-access.js'
 import { registerKnowledgeDirectoryRoutes } from '../src/routes/knowledge-directory.js'
@@ -36,6 +37,12 @@ dbTest('knowledge metadata commits notify the owning team, rollback stays quiet,
   const project = await prisma.project.create({ data: { name: 'Delivery', organizationId: org.id } })
   const team = await prisma.team.create({ data: { name: 'A', projectId: project.id } })
   await prisma.project.update({ where: { id: project.id }, data: { teamId: team.id } })
+  const otherProject = await prisma.project.create({ data: { name: 'Other', organizationId: org.id } })
+  const otherTeam = await prisma.team.create({ data: { name: 'B', projectId: otherProject.id } })
+  await prisma.project.update({ where: { id: otherProject.id }, data: { teamId: otherTeam.id } })
+  await prisma.teamMember.createMany({ data: [team,otherTeam].flatMap(current => users.map(user => ({
+    teamId: current.id, userId: user.id,
+  }))) })
   await prisma.projectMember.createMany({ data: users.map(user => ({ projectId: project.id,
     userId: user.id, role: 'member' })) })
   await seedDefaultPolicies(prisma, org.id, users[0].id)
@@ -92,13 +99,22 @@ dbTest('knowledge metadata commits notify the owning team, rollback stays quiet,
   assert.equal(notices.length,1)
   assert.ok(!JSON.stringify(notices).includes('Renamed from worker'))
   const actor = (userId: string, teamId = team.id): AuthorizedActionContext => ({
-    actionContext: { requestId: randomUUID() }, actor: { actorId: userId, actorType: 'user', roles: ['member'] },
-    tenant: { organizationId: org.id, projectId: project.id, teamId },
+    actionContext: { requestId: randomUUID(), teamId },
+    actor: { actorId: userId, actorType: 'user', roles: ['member'] },
+    tenant: { organizationId: org.id, projectId: teamId === otherTeam.id ? otherProject.id : project.id, teamId },
   })
+  const admission = createUoaHumanAdmission(prisma, { uoaConfigured: false })
+  const preparedActors = new Map<string,AuthorizedActionContext>()
+  for (const user of users) for (const currentTeam of [team,otherTeam]) {
+    const prepared = await prepareActorHumanAuthority(admission, actor(user.id,currentTeam.id))
+    assert.equal(prepared.decision.status,'allowed')
+    assert.ok(prepared.actorContext)
+    preparedActors.set(`${user.id}:${currentTeam.id}`,prepared.actorContext)
+  }
   const deps = { prisma, knowledgeProvider: provider,
     requireActorContext: (request: { headers: Record<string,unknown> }) =>
-      actor(request.headers['x-viewer'] === 'owner' ? users[0].id : users[1].id,
-        request.headers['x-team'] === 'foreign' ? randomUUID() : team.id),
+      preparedActors.get(`${request.headers['x-viewer'] === 'owner' ? users[0].id : users[1].id}:${
+        request.headers['x-team'] === 'foreign' ? otherTeam.id : team.id}`),
   } as unknown as Parameters<typeof registerKnowledgeDirectoryRoutes>[1]
   registerKnowledgeDirectoryRoutes(app,deps,createKnowledgeAccess(deps))
   const read = (viewer: string, path = `pages/${page.id}`, foreign = false) => app.inject({
@@ -116,9 +132,6 @@ dbTest('knowledge metadata commits notify the owning team, rollback stays quiet,
   assert.equal(notices.at(-1)?.message.data.kind,'knowledge-space')
   assert.equal((await read('viewer')).statusCode,200)
   assert.equal((await read('viewer',`spaces/${space.id}`)).statusCode,200)
-  const otherProject = await prisma.project.create({ data: { name: 'Other', organizationId: org.id } })
-  const otherTeam = await prisma.team.create({ data: { name: 'B', projectId: otherProject.id } })
-  await prisma.project.update({ where: { id: otherProject.id }, data: { teamId: otherTeam.id } })
   notices.length = 0
   await prisma.knowledgeSpace.update({ where: { id: space.id }, data: { projectId: otherProject.id } })
   await barrier()
