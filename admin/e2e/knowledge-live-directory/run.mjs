@@ -86,6 +86,8 @@ try {
     const current = page => page.locator('[data-phone-navigation-layer="current"]')
     const row = (page,id) => page.locator(`[data-finder-row="${id}"]:visible`).first()
     const capture = async (page,name) => {
+      // Dialog entrances use JavaScript motion, which screenshot CSS animation controls do not settle.
+      await page.waitForTimeout(400)
       await page.screenshot({ path: resolve(output, `${revision}-${width}-${name}.png`),
         fullPage: true, animations: 'disabled' })
       console.log(`Captured ${revision} ${width} ${name}`)
