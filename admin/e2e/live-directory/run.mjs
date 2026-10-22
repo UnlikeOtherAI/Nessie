@@ -187,6 +187,8 @@ try {
       assert.equal(observer.reads.filter(({ path }) => path === '/api/projects').length, projectReads)
       await capture(menu, 'projects-renamed')
       await menu.goto(`${ADMIN_URL}/channels/${baseChannels[0].id}`, { waitUntil: 'domcontentloaded' })
+      await menu.getByRole('heading', { name: 'General', exact: true }).waitFor()
+      await menu.getByText('I have the customer notes.', { exact: true }).waitFor()
       const channelReads = observer.reads.filter(({ path }) => path === '/api/channels').length
       state.channels[0] = { ...state.channels[0], label: 'Customer planning' }
       observer.publish('directory.updated', { kind: 'channel', id: baseChannels[0].id })
