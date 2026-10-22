@@ -81,7 +81,7 @@ test('stage definitions replace menu and dashboard labels without reading CRM re
   })
   mock.method(globalThis, 'fetch', async () => reply({ authority: null,
     stages: { ...metadata, stages: [{ key: 'lead', label: 'Prospect' }, { key: 'new', label: 'New stage' }] } }))
-  await refreshClientsDirectory(cache, api, { kind: 'crm-stages', id: id(9) })
+  await refreshClientsDirectory(cache, api, { kind: 'crm-stages', id: id(1) })
   assert.equal(cache.getQueryData<typeof metadata>(customerCommsKeys.stages('', 'viewer'))?.stages[0]?.label, 'Prospect')
   assert.deepEqual(cache.getQueryData<{ stages: unknown[] }>(customerCommsKeys.overviewLifecycle('', 'viewer'))?.stages,
     [{ key: 'lead', label: 'Prospect', count: 12 }, { key: 'new', label: 'New stage', count: 0 }])
@@ -107,4 +107,14 @@ test('stage renames repair cached Inbox row chips and preserve the conversation 
   const changed = cache.getQueryData<typeof queue>(customerCommsKeys.conversations({}))
   assert.equal(changed?.pages[0]?.conversations[0]?.lifecycle.label, 'Prospect')
   assert.equal(changed?.pages[0]?.conversations[0]?.topic, 'Preserved')
+}))
+
+
+test('a stage hint cannot populate a refused filter naming another team', () => withCache(async (cache) => {
+  const foreign = customerCommsKeys.stages(id(99), 'viewer')
+  cache.setQueryData(foreign, { state: 'not_configured' })
+  mock.method(globalThis, 'fetch', async () => reply({ authority: null,
+    stages: { state: 'ready', teamId: id(1), provider: 'deepcrm', stages: [{ key: 'lead', label: 'Prospect' }] } }))
+  await refreshClientsDirectory(cache, api, { kind: 'crm-stages', id: id(1) })
+  assert.deepEqual(cache.getQueryData(foreign), { state: 'not_configured' })
 }))
