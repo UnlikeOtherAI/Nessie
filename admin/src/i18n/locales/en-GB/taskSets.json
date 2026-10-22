@@ -95,6 +95,7 @@
     "itemId": "Item {{id}}",
     "adding": "Adding…",
     "instructionsRequired": "An item needs instructions. Until it has them, it keeps the old ones.",
+    "addInstructionsRequired": "Add instructions for this item.",
     "jsonInvalid": "This is not valid JSON yet. It is saved once it is."
   },
   "form": {
