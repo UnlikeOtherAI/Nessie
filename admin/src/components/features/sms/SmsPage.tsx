@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next'
 
 import { ScreenHeader, type ScreenHeaderProps } from '../../shared/ScreenHeader'
 import { PageBody } from '../../shared/PageBody'
-import { HelpButton, HelpRail, HelpRailLayout, HelpRailSection, useHelpRail } from '../../shared/HelpRail'
+import { HelpRail, HelpRailLayout, HelpRailSection, useHelpRail } from '../../shared/HelpRail'
 import { Pill, type PillTone } from '../../primitives/Pill'
 import { Icon } from '../../primitives/icons'
 import { QueryState } from '../../shared/QueryState'
@@ -18,7 +18,8 @@ export const SmsPage = ({ title, back, actions, children, tabs, help = 'help.num
   const { t } = useTranslation('sms')
   const navigate = useOpenRoute()
   const rail = useHelpRail('sms-' + help)
-  return <HelpRailLayout open={rail.open} wide={rail.wide} onClose={() => rail.setOpen(false)}
+  return <HelpRailLayout open={rail.open} wide={rail.wide}
+      onOpen={() => rail.setOpen(true)} onClose={() => rail.setOpen(false)}
     rail={<HelpRail id="sms-help" onClose={() => rail.setOpen(false)}>
       <HelpRailSection title={t('howItWorks')}>{t(help)}</HelpRailSection>
       {smsReviewEnabled && <HelpRailSection title={t('sampleData')}>{t('sampleExplanation')}</HelpRailSection>}
@@ -27,10 +28,9 @@ export const SmsPage = ({ title, back, actions, children, tabs, help = 'help.num
       actions={actions}
       onBack={back ? () => void navigate(back) : undefined} />
     <PageBody>
-      <div className="flex min-w-0 items-center justify-between gap-3">
-        {tabs ?? (smsReviewEnabled ? <Pill tone="info" uppercase={false}>{t('sampleData')}</Pill> : <span />)}
-        <HelpButton onClick={() => rail.setOpen(!rail.open)} />
-      </div>
+      {tabs || smsReviewEnabled ? <div className="flex min-w-0 items-center gap-3">
+        {tabs ?? <Pill tone="info" uppercase={false}>{t('sampleData')}</Pill>}
+      </div> : null}
       {children}
     </PageBody>
   </HelpRailLayout>

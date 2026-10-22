@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { Pill, type PillTone } from '../../../primitives/Pill'
 import { DataTable, type DataTableColumn } from '../../../shared/DataTable'
 import {
-  HelpButton, HelpRail, HelpRailGuideLink, HelpRailLayout, HelpRailSection, HelpRailTerms, useHelpRail,
+  HelpRail, HelpRailGuideLink, HelpRailLayout, HelpRailSection, HelpRailTerms, useHelpRail,
 } from '../../../shared/HelpRail'
 import type { PageHeaderAction } from '../../../shared/page-header-action-types'
 import { ScreenHeader } from '../../../shared/ScreenHeader'
@@ -162,7 +162,7 @@ export const ModelProfilesScreen = ({
 
   return (
     <HelpRailLayout
-      onClose={() => help.setOpen(false)}
+      onOpen={() => help.setOpen(true)} onClose={() => help.setOpen(false)}
       open={help.open}
       rail={<ProfilesHelpRail onClose={() => help.setOpen(false)} />}
       wide={help.wide}
@@ -178,9 +178,6 @@ export const ModelProfilesScreen = ({
       <div className="admin-page-body min-h-0 flex-1 overflow-y-auto px-[var(--page-gutter)] py-5">
         <div className="mb-6 grid gap-3">
           <p className="max-w-3xl text-sm text-[color:var(--tx3)]">{t('profiles.intro')}</p>
-          <div className="flex items-center justify-end gap-3">
-            {help.open ? null : <HelpButton onClick={() => help.setOpen(true)} />}
-          </div>
         </div>
         <div className="grid min-w-0 grid-cols-1 content-start gap-6">
           {starters.length > 0 ? (
