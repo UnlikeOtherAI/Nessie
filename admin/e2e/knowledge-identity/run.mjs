@@ -74,7 +74,9 @@ try {
       socket.onClose(()=>sockets.delete(socket))
       socket.onMessage(raw=>{
         const message=JSON.parse(String(raw))
-        if(message.type==='set_subscriptions') socket.send(JSON.stringify({type:'subscribed',scopes:message.scopes,snapshot:{agents:[]}}))
+        if(message.type==='set_subscriptions') socket.send(JSON.stringify({
+          type:'subscribed',scopes:message.scopes,snapshot:{agents:[]},
+        }))
         if(message.type==='ping') socket.send(JSON.stringify({type:'pong',ts:new Date().toISOString()}))
       })
     })
@@ -89,7 +91,8 @@ try {
     page.on('pageerror',error=>errors.push(String(error)))
     const capture = async name=>{
       await page.bringToFront();await page.waitForTimeout(400)
-      await page.screenshot({path:resolve(output,`${revision}-${width}-${name}.png`),fullPage:true,animations:'disabled'})
+      await page.screenshot({path:resolve(output,`${revision}-${width}-${name}.png`),
+        fullPage:true,animations:'disabled'})
       console.log(`Captured ${revision} ${width} ${name}`)
     }
     const tags=page.getByTestId('spreadsheet-peer-tag')
@@ -106,7 +109,8 @@ try {
         for(const [id,type,displayName,row,color] of [[humanId,'user','Dana Rivera',4,'#2563eb'],
           [agentId,'agent','Forecast Assistant',7,'#d97706']]) {
           const data={pageId,clientId:`stationary-${type}`,actor:{id,type,displayName,color},sheet:0,
-            sheetName:'Sheet1',selection:{r0:row,c0:1,r1:row,c1:1},cursor:{r:row,c:1},draft:null,ts:new Date().toISOString()}
+            sheetName:'Sheet1',selection:{r0:row,c0:1,r1:row,c1:1},cursor:{r:row,c:1},
+            draft:null,ts:new Date().toISOString()}
           const bytes=new TextEncoder().encode(`event: sheet.presence\ndata: ${JSON.stringify(data)}\n\n`)
           for(const controller of window.__knowledgeIdentity.controllers) controller.enqueue(bytes)
           window.__knowledgeIdentity.sent++
@@ -138,7 +142,8 @@ try {
       if(baseline) await page.waitForTimeout(350)
       else await expectName(agentId.slice(0,8))
       await capture('stationary-agent-removed')
-      assert.equal(await page.evaluate(()=>window.__knowledgeIdentity.sent),2,'No subsequent peer cursor frame was sent')
+      assert.equal(await page.evaluate(()=>window.__knowledgeIdentity.sent),2,
+        'No subsequent peer cursor frame was sent')
       // An independent access readout journey starts with a named project member and a current null-name member.
       state.users=[person]
       await page.goto(`${ADMIN_URL}/knowledge-base/spaces/${spaceId}?view=tree`)
@@ -154,12 +159,15 @@ try {
       else await page.getByRole('dialog').getByText('Dana Marin',{exact:true}).waitFor()
       await capture('project-access-member-renamed')
       if(!baseline) assert.deepEqual(errors,[])
-      results.push({width,revision,errors,stationaryPresenceFrames:2,exactReads:reads.filter(path=>/by-subject|\/agents\//.test(path))})
+      results.push({width,revision,errors,stationaryPresenceFrames:2,
+        exactReads:reads.filter(path=>/by-subject|\/agents\//.test(path))})
     } catch(error) {
       await capture('failure').catch(()=>undefined)
-      await writeFile(resolve(output,`${revision}-${width}-failure.json`),JSON.stringify({error:String(error),stack:error.stack,
+      await writeFile(resolve(output,`${revision}-${width}-failure.json`),JSON.stringify({
+        error:String(error),stack:error.stack,
         errors,consoleErrors,tags:await tags.allTextContents(),
-        tiles:await page.getByTestId('spreadsheet-presence-strip').locator('[title]').evaluateAll(rows=>rows.map(row=>row.title)),
+        tiles:await page.getByTestId('spreadsheet-presence-strip').locator('[title]')
+          .evaluateAll(rows=>rows.map(row=>row.title)),
         body:await page.locator('body').innerText(),reads},null,2))
       throw error
     } finally {await context.close()}

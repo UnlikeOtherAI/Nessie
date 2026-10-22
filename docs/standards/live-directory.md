@@ -259,3 +259,7 @@ A delayed HTTP result contributes only resource IDs, so it cannot restore an
 older title over a newer event. Display-read failures keep the committed write
 successful. Body/version writes refresh only that document's content queries;
 upload quota counters and explicit transfer progress retain their own reads.
+
+Stationary spreadsheet cursor tags also remeasure when their resolved actor name,
+kind or color changes. Directory updates therefore repair both the presence strip
+and the existing canvas tag without waiting for a cursor frame or a grid resize.
