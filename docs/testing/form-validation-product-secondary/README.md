@@ -96,8 +96,10 @@ The base composer form disabled **Plan with DeepWater** for a short question, so
 | Task Set item | Captured | `validation-screenshots.mjs`; blank submission/no write and corrected item. |
 | Platform skill create and category create | Captured | `validation.mjs` imports the actual dialogs. Baseline skill fields use native required controls; baseline category Add is disabled. Final dialogs show shared inline errors; invalid writes remain at zero. |
 | Board create | Captured | `board-create-validation.mjs`; paired actual-component blank states at 1280/390, baseline silent-disabled submit vs final inline `Required`, zero writes. |
-| Trigger editor, ticket refusal | Existing trigger fixture captures both widths | `ticket-refused-*` state is captured by `admin/e2e/agent-triggers/run.mjs`. |
-| Trigger name and document/event/internal/social required fields | Static review only | Explicit payload validation / shared field errors; no paired invalid-state evidence in this tranche yet. |
+| Trigger blank name | Captured | New `admin/e2e/agent-triggers/validation-screenshots.mjs`; before shows the existing general message, after associates the error with the name control. No request is posted. |
+| Trigger internal event instructions | Captured | Existing fixture's refused submission at both widths, before/after. |
+| Trigger social account selection | Captured | Existing fixture's refused submission at both widths, before/after. |
+| Trigger document space and ticket fields | Not captured | Document runner currently cannot reach its expected `Specs / API` folder in this checkout (the `#document-trigger-folder` options never load); ticket refusal remains in the broad runner but was not paired in this tranche. |
 | Inference profile | No browser-native constraint | `noValidate`; creation stays disabled until name/model are chosen. |
 | Shared decision question | Existing channel-decisions fixture | Explicit field error and no-write path are exercised in its runner. |
 
@@ -123,6 +125,31 @@ The following surfaces were reviewed for native browser constraints, silent inva
 | Notification preferences | Controls autosave outside a form; incomplete quiet hours do not produce a request. |
 | App edit dialog | Explicit actions, no HTML required attributes; mutation validation is mapped through `FormField`. |
 | Agent card blocks | Controls are outside a form and use explicit `aria-required` / field-error wiring. |
+
+## Trigger field states
+
+The focused runner reuses the actual trigger editor fixture with stubbed requests and captures at 1280px and 390px. The blank-name case sends no request. Event and social states use the fixture's server-refusal responses to show the field error and retain the editor. `--before` runs the same runner against base source `30f9d27e89`; `--after` runs the final source. The document case was attempted but stopped before the invalid state because the expected nested `Specs / API` folder was not present in the fixture response. Ticket refusal screenshots remain available in the broader agent-trigger journey, but are not claimed as paired evidence here.
+
+### Blank trigger name — Before/After
+
+![Before: trigger name error, desktop](before/triggers/name-empty-1280.png)
+![After: trigger name error associated with the name field, desktop](after/triggers/name-empty-1280.png)
+![Before: trigger name error, phone](before/triggers/name-empty-390.png)
+![After: trigger name error associated with the name field, phone](after/triggers/name-empty-390.png)
+
+### Internal event instructions refusal — Before/After
+
+![Before: internal event instructions refusal, desktop](before/triggers/event-refused-1280.png)
+![After: internal event instructions refusal, desktop](after/triggers/event-refused-1280.png)
+![Before: internal event instructions refusal, phone](before/triggers/event-refused-390.png)
+![After: internal event instructions refusal, phone](after/triggers/event-refused-390.png)
+
+### Social account refusal — Before/After
+
+![Before: social account field refusal, desktop](before/triggers/comment-refused-1280.png)
+![After: social account field refusal, desktop](after/triggers/comment-refused-1280.png)
+![Before: social account field refusal, phone](before/triggers/comment-refused-390.png)
+![After: social account field refusal, phone](after/triggers/comment-refused-390.png)
 
 ### Before and After — Board create
 
