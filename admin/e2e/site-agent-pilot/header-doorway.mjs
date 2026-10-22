@@ -3,9 +3,9 @@ import assert from 'node:assert/strict'
 export const settleChatRail = async (page) => {
   await page.getByTestId('help-rail').filter({ visible: true }).waitFor()
   await page.waitForFunction(() => {
-    const rail = [...document.querySelectorAll('[data-testid="help-rail"]')]
-      .find((element) => element.getBoundingClientRect().width > 0)
-    const panel = rail?.closest('[role="dialog"]')
+    const host = document.querySelector('[data-nessie-assistant-panel]')
+    if (!host) return true // The local pilot waits for its own Sheet animations.
+    const panel = host.querySelector('[role="dialog"]')
     const threshold = getComputedStyle(document.documentElement).getPropertyValue('--breakpoint-lg').trim()
     if (matchMedia(`(min-width: ${threshold})`).matches) return !panel
     if (!panel || panel.getAnimations().some((animation) => animation.playState === 'running')) return false
