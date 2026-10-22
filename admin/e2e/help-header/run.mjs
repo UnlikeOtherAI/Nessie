@@ -96,8 +96,11 @@ try {
       return fixture.respond(route, request)
     })
     await context.route('**/site-agent/embed/**', (route) => route.fulfill({ contentType: 'text/html', body: frameDocument }))
+    const identity = fixture.ids ?? fixture.base?.ids ?? {}
     await context.route('**/__site-agent-fixture/auth', (route) => route.fulfill({ json: {
-      signedIn: true, teamId: fixture.ids?.team ?? '88888888-8888-4888-8888-888888888888',
+      signedIn: true, teamId: identity.team ?? '88888888-8888-4888-8888-888888888888',
+      userId: identity.user ?? '66666666-6666-4666-8666-666666666666',
+      organizationId: identity.organization ?? '22222222-2222-4222-8222-222222222222',
     } }))
     const page = await context.newPage()
     page.setDefaultNavigationTimeout(600_000)
@@ -113,6 +116,14 @@ try {
     })
     await page.waitForTimeout(900)
     assert.notEqual(await page.getByRole('heading', { level: 1 }).first().innerText(), 'Something went wrong', screen.name)
+    const chatReady = async () => {
+      if (screen.fixture) await page.getByRole('textbox', { name: 'Message', exact: true }).waitFor()
+      else {
+        const frame = page.frames().find((candidate) => candidate.url().includes('/site-agent/embed/'))
+        assert.ok(frame, 'Actual protected assistant frame is mounted')
+        await frame.getByRole('textbox', { name: 'Message', exact: true }).waitFor()
+      }
+    }
     const shot = async (state) => {
       const file = `${before ? 'before' : 'after'}-${screen.name}-${width}-${state}.png`
       await page.waitForTimeout(350)
@@ -121,7 +132,13 @@ try {
     }
     await shot('closed')
     if (before) {
-      const oldAction = page.getByRole('button', { name: 'Help and chat', exact: true }).first()
+      let oldAction = page.getByRole('button', { name: 'Help and chat', exact: true }).first()
+      if (!await oldAction.count() && await page.getByRole('button', { name: 'More actions', exact: true }).count()) {
+        await page.getByRole('button', { name: 'More actions', exact: true }).first().click()
+        const menuAction = page.getByRole('menuitem', { name: 'Help and chat', exact: true })
+        if (await menuAction.count()) { await shot('overflow'); oldAction = menuAction }
+        else await page.keyboard.press('Escape')
+      }
       if (await oldAction.count()) {
         await oldAction.click()
         const rail = page.getByTestId('help-rail').filter({ visible: true })
@@ -129,6 +146,7 @@ try {
         await shot('open')
         await rail.getByRole('tab', { name: 'Chat', exact: true }).click()
         await rail.getByRole('tab', { name: 'Chat', exact: true, selected: true }).waitFor()
+        await chatReady()
         await shot('chat')
       }
     } else {
@@ -157,10 +175,12 @@ try {
       await rail.waitFor()
       assert.equal(await rail.getByRole('tablist').count(), screen.help ? 1 : 0, `${screen.name}: help tabs match content`)
       assert.equal(await rail.getByText('This page does not have written help yet.', { exact: true }).count(), 0)
+      if (!screen.help) await chatReady()
       await shot('open')
       if (screen.help) {
         await rail.getByRole('tab', { name: 'Chat', exact: true }).click()
         await rail.getByRole('tab', { name: 'Chat', exact: true, selected: true }).waitFor()
+        await chatReady()
         await shot('chat')
         await rail.getByRole('tab', { name: 'Help', exact: true }).click()
         await rail.getByRole('tab', { name: 'Help', exact: true, selected: true }).waitFor()
