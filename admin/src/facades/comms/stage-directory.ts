@@ -21,7 +21,8 @@ export const cacheClientsStageLabels = (
     predicate: (query) => query.queryKey[1] === 'conversation' && query.queryKey.length === 3,
   }, (value) => value && { ...value, conversation: lifecycle(value.conversation) })
   const schema = (value: CrmObject): CrmObject => value.kind !== 'contacts' || value.teamId !== teamId
-    || (metadata.state === 'ready' && value.provider !== metadata.provider) ? value : { ...value, fields: value.fields.map((field) =>
+    || (metadata.state === 'ready' && value.provider !== metadata.provider) ? value : { ...value,
+    fields: value.fields.map((field) =>
       isLifecycleField(field.key) ? { ...field,
         options: metadata.state === 'ready'
           ? metadata.stages.map(({ key, ...option }) => ({ value: key, ...option })) : [],

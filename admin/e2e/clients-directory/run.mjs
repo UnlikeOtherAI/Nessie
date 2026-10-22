@@ -30,6 +30,7 @@ try {
         syncHealthCode: 'healthy', lastSyncAttemptAt: at, lastSyncedAt: at },
       mail: { id: id(2), source: 'mailbox', label: 'Operations inbox', address: 'inbox@example.test',
         scope: 'personal', status: 'active', canRead: true, canCompose: true, canSend: true },
+      configured: true,
       available: [{ id: id(7), label: 'Shared enquiries', address: 'enquiries@example.test', teamId: base.ids.team }],
       stages: [{ key: 'lead', label: 'Lead' }, { key: 'customer', label: 'Customer' }],
     }
@@ -51,12 +52,14 @@ try {
       if (path === '/api/mail/accounts') return json([state.mail])
       if (path === `/api/mail/accounts/mailbox/${state.mail.id}`) return json({ account: state.mail, availableMailbox: null })
       if (path.startsWith(`/api/mail/accounts/mailbox/${state.mail.id}/threads`)) return json({ items: [] })
-      const stages = { state: 'ready', teamId: base.ids.team, provider: 'hubspot', stages: state.stages }
+      const stages = state.configured
+        ? { state: 'ready', teamId: base.ids.team, provider: 'hubspot', stages: state.stages }
+        : { state: 'not_configured' }
       if (path === '/api/comms/overview/stages') return json(stages)
-      if (path === `/api/comms/overview/stages/${base.ids.team}`) return json({ authority: {
+      if (path === `/api/comms/overview/stages/${base.ids.team}`) return json({ authority: state.configured ? {
         teamId: base.ids.team, externalOrgId: null, externalTeamId: null, provider: 'hubspot',
         providerAccountId: null, objectType: null, displayNameAttribute: null, emailAttribute: null,
-        phoneAttribute: null }, stages })
+        phoneAttribute: null } : null, stages })
       if (path === '/api/comms/overview/lifecycle') return json({ ...stages, total: 30,
         stages: state.stages.map((row, index) => ({ ...row, count: index ? 12 : 18 })) })
       return base.respond(route, request)
@@ -194,6 +197,10 @@ try {
       publish({ kind: 'crm-stages', id: base.ids.team })
       await page.getByTitle(`Lifecycle stage: ${before ? 'Customer' : 'Partner'}`, { exact: true }).first().waitFor()
       await capture('inbox-stage-renamed')
+      state.configured = false
+      publish({ kind: 'crm-stages', id: base.ids.team })
+      if (!before) await page.getByTitle('Lifecycle stage: Partner', { exact: true }).first().waitFor({ state: 'hidden' })
+      await capture('inbox-stage-authority-removed')
       results.push({ device, phase, errors, reads })
       assert.deepEqual(errors, [])
     } finally { await context.close() }
