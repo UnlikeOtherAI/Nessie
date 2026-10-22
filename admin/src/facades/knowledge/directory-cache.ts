@@ -30,6 +30,7 @@ const patchVirtual = <T extends Row>(previous: VirtualPages<T> | undefined, id: 
 
 /** Patch only already-loaded entitled corpora; a hidden private-space row never enters an ordinary tree. */
 export const cacheKnowledgePage = (cache: QueryClient, id: string, result: KnowledgeDirectoryPage | null): void => {
+  cache.setQueryData(knowledgeKeys.pageDirectory(id), Boolean(result))
   const page = result?.page ?? null
   for (const query of cache.getQueryCache().findAll({ queryKey: knowledgeKeys.pagesAll })) {
     if (!Array.isArray(query.state.data)) continue

@@ -31,6 +31,7 @@ export const knowledgeKeys = {
   // Get Info and the share list are views of one page, so they nest under it:
   // a rename or a share invalidates the page and reaches both.
   pageInfo: (pageId?: string) => ['knowledge-page', pageId ?? 'none', 'info'] as const,
+  pageDirectory: (pageId: string) => ['knowledge-page', pageId, 'directory'] as const,
   pageShares: (pageId?: string) => ['knowledge-page', pageId ?? 'none', 'shares'] as const,
   pages: (spaceId?: string) => ['knowledge-pages', spaceId ?? 'none'] as const,
   pageSummaries: (spaceId?: string) => ['knowledge-pages', spaceId ?? 'none', 'summaries'] as const,

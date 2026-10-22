@@ -146,6 +146,7 @@ test('space denial rechecks only loaded pages and retains independently granted 
   assert.equal(cache.getQueryData<typeof page[]>(knowledgeKeys.sharedSubtree(page.spaceId, page.id))?.[0].id, page.id)
   assert.equal(cache.getQueryData<{ latestVersion: { body: string } }>(knowledgeKeys.page(page.id))?.latestVersion.body,
     'Independently shared body')
+  assert.equal(cache.getQueryData(knowledgeKeys.pageDirectory(page.id)),true)
 }))
 
 
