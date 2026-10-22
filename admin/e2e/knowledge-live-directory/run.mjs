@@ -135,7 +135,7 @@ try {
       await row(observer,plainId).waitFor()
       // Info's header used to retain the title captured when the menu opened.
       await row(observer,plainId).click({ button: 'right' })
-      await observer.getByRole('menuitem', { name: 'Get Info', exact: true }).click()
+      await observer.getByRole('menuitem', { name: 'Get Info' }).click()
       await observer.getByTestId('get-info-list').waitFor()
       notes.title = 'Notes renamed while info is open'
       publish('knowledge-page',plainId,{spaceId})
