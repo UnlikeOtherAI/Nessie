@@ -1,13 +1,12 @@
 import { requestSiteAgentSession } from '@nessie/site-agent-browser'
 import { useEffect, useRef, useState } from 'react'
 import { getBaseUrl } from '../lib/api-client'
-import { useAuthSession } from '../providers/AuthSessionProvider'
 
 /** The public registration establishes the parent origin before any one-use session grant is accepted. */
-export const useSiteAgentEmbedSession = (publicId: string, hostOrigin: string | null) => {
-  const auth = useAuthSession()
-  const latest = useRef(auth)
-  latest.current = auth
+export const useSiteAgentEmbedSession = (publicId: string, hostOrigin: string | null,
+  redeem: (token: string, target: { installationId: string; hostOrigin: string }) => Promise<void>) => {
+  const latest = useRef(redeem)
+  latest.current = redeem
   const [state, setState] = useState<'connecting' | 'ready' | 'failed'>('connecting')
   const [attempt, setAttempt] = useState(0)
   useEffect(() => {
@@ -24,7 +23,7 @@ export const useSiteAgentEmbedSession = (publicId: string, hostOrigin: string | 
       }
       const token = await requestSiteAgentSession({ installationId: publicId, hostOrigin, signal: controller.signal })
       if (controller.signal.aborted) return
-      if (token) await latest.current.redeemLoginCode(token, { installationId: publicId, hostOrigin })
+      if (token) await latest.current(token, { installationId: publicId, hostOrigin })
       if (!controller.signal.aborted) setState('ready')
     })().catch(() => { if (!controller.signal.aborted) setState('failed') })
     return () => controller.abort()

@@ -15,7 +15,8 @@ import { SiteAgentProvider } from '../providers/SiteAgentProvider'
 export const SiteAgentEmbedPage = () => {
   const { publicId = '' } = useParams()
   const [params] = useSearchParams()
-  const session = useSiteAgentEmbedSession(publicId, params.get('hostOrigin'))
+  const auth = useAuthSession()
+  const session = useSiteAgentEmbedSession(publicId, params.get('hostOrigin'), auth.redeemLoginCode)
   const { t } = useTranslation('common')
   const content = useTeamContentContext()
   if (session.state !== 'ready') return <main className="flex h-dvh flex-col justify-end gap-3 p-4">

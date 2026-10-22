@@ -16,3 +16,39 @@ test('site handoffs are confidential, exact-scope, purpose-bound and expire afte
   assert.equal(readSiteAgentSessionHandoff(token + 'x', target, 'secret', 1000), null)
   assert.equal(readSiteAgentSessionHandoff(token, target, 'secret', 61000), null)
 })
+
+test('the embedded exchange refuses a forged target before touching the UOA one-use grant', async () => {
+  const { default: Fastify } = await import('fastify')
+  const { registerAuthDebugLoginRoutes } = await import('../src/routes/auth-debug-login.js')
+  const app = Fastify()
+  let consumed = false
+  let calls = 0
+  const deps = {
+    authSecret: 'secret', siteAgentFrameOrigin: 'https://app.nessie.test',
+    allowedCorsOrigins: new Set(['https://app.nessie.test']),
+    config: { mode: 'local', api: { rateLimit: { loginIp: { max: 100, windowMs: 60000 } } } },
+    rateLimiter: { guard: async () => ({ allowed: true }) },
+    prisma: { siteAgentInstallation: { findFirst: async () => ({ id: 'registered' }) } },
+  } as unknown as import('../src/routes/types.js').RouteDeps
+  const upstream = {
+    redeem: async () => {
+      calls += 1
+      if (consumed) throw new Error('spent')
+      consumed = true
+      return { identity: { externalSubject: 'another-person', team: { activeOrgId: 'org', activeTeamId: 'team' } } }
+    },
+  } as unknown as NonNullable<Parameters<typeof registerAuthDebugLoginRoutes>[3]>
+  registerAuthDebugLoginRoutes(app, deps, async () => { throw new Error('No session may be issued') }, upstream)
+  const sealed = issueSiteAgentSessionHandoff(value, 'secret')
+  const redeem = (siteAgent: typeof target, origin = 'https://app.nessie.test') => app.inject({
+    method: 'POST', url: '/api/auth/debug-login/redeem', headers: { origin }, payload: { token: sealed, siteAgent },
+  })
+  try {
+    assert.equal((await redeem({ ...target, hostOrigin: 'https://forged.test' })).statusCode, 403)
+    assert.equal((await redeem(target, target.hostOrigin)).statusCode, 403)
+    assert.equal(calls, 0)
+    assert.equal((await redeem(target)).statusCode, 403, 'The exchanged human must match the sealed subject')
+    assert.equal((await redeem(target)).statusCode, 401, 'UOA refuses reuse even while the envelope is unexpired')
+    assert.equal(calls, 2)
+  } finally { await app.close() }
+})
