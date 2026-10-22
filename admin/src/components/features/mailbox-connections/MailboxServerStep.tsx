@@ -86,7 +86,10 @@ export const MailboxServerStep = ({
       <Input
         autoCapitalize="none"
         autoFocus
-        onChange={(event) => { setFieldErrors((current) => ({ ...current, server: undefined })); onServerChange(event.target.value) }}
+        onChange={(event) => {
+          setFieldErrors((current) => ({ ...current, server: undefined }))
+          onServerChange(event.target.value)
+        }}
         placeholder="mail.company.com"
         required
         value={server}
@@ -99,7 +102,10 @@ export const MailboxServerStep = ({
     <FormField error={fieldErrors.password} label={t('setup.password')} required>
       <Input
         autoComplete="current-password"
-        onChange={(event) => { setFieldErrors((current) => ({ ...current, password: undefined })); onPasswordChange(event.target.value) }}
+        onChange={(event) => {
+          setFieldErrors((current) => ({ ...current, password: undefined }))
+          onPasswordChange(event.target.value)
+        }}
         required
         type="password"
         value={password}

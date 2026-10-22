@@ -85,7 +85,10 @@ export const AppSetupOwnAppForm = ({
           autoComplete="off"
           disabled={pending}
           id={idField}
-          onChange={(event) => { setFieldErrors((current) => ({ ...current, clientId: undefined })); setClientId(event.target.value) }}
+          onChange={(event) => {
+            setFieldErrors((current) => ({ ...current, clientId: undefined }))
+            setClientId(event.target.value)
+          }}
           required
           value={clientId}
         />
@@ -96,7 +99,10 @@ export const AppSetupOwnAppForm = ({
           autoComplete="off"
           disabled={pending}
           id={secretField}
-          onChange={(event) => { setFieldErrors((current) => ({ ...current, clientSecret: undefined })); setClientSecret(event.target.value) }}
+          onChange={(event) => {
+            setFieldErrors((current) => ({ ...current, clientSecret: undefined }))
+            setClientSecret(event.target.value)
+          }}
           required
           type="password"
           value={clientSecret}

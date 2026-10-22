@@ -81,7 +81,10 @@ export const CrmObjectDefinitionDialog = ({
                 name={member}
                 required
                 value={definition[member]}
-                onChange={(event) => { setFieldErrors((current) => ({ ...current, [member]: undefined })); setDefinition({ ...definition, [member]: event.target.value }) }}
+                onChange={(event) => {
+                  setFieldErrors((current) => ({ ...current, [member]: undefined }))
+                  setDefinition({ ...definition, [member]: event.target.value })
+                }}
               />
             ) : (
               <Input
@@ -90,7 +93,10 @@ export const CrmObjectDefinitionDialog = ({
                 name={member}
                 required
                 value={definition[member]}
-                onChange={(event) => { setFieldErrors((current) => ({ ...current, [member]: undefined })); setDefinition({ ...definition, [member]: event.target.value }) }}
+                onChange={(event) => {
+                  setFieldErrors((current) => ({ ...current, [member]: undefined }))
+                  setDefinition({ ...definition, [member]: event.target.value })
+                }}
                 pattern={member === 'key' ? '[a-z][a-z0-9_]+' : undefined}
               />
             )}

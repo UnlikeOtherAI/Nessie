@@ -137,7 +137,10 @@ export const BootstrapPage = () => {
                 className={fieldClass}
                 id="bootstrap-email"
                 name="email"
-                onChange={(event) => { setEmail(event.target.value); setFieldErrors((current) => ({ ...current, email: undefined })) }}
+                onChange={(event) => {
+                  setEmail(event.target.value)
+                  setFieldErrors((current) => ({ ...current, email: undefined }))
+                }}
                 required
                 type="email"
                 value={email}
@@ -151,7 +154,10 @@ export const BootstrapPage = () => {
                 autoComplete="name"
                 className={fieldClass}
                 id="bootstrap-name"
-                onChange={(event) => { setDisplayName(event.target.value); setFieldErrors((current) => ({ ...current, displayName: undefined })) }}
+                onChange={(event) => {
+                  setDisplayName(event.target.value)
+                  setFieldErrors((current) => ({ ...current, displayName: undefined }))
+                }}
                 required
                 value={displayName}
               />
@@ -164,7 +170,10 @@ export const BootstrapPage = () => {
                 autoComplete="new-password"
                 className={fieldClass}
                 id="bootstrap-password"
-                onChange={(event) => { setPassword(event.target.value); setFieldErrors((current) => ({ ...current, password: undefined })) }}
+                onChange={(event) => {
+                  setPassword(event.target.value)
+                  setFieldErrors((current) => ({ ...current, password: undefined }))
+                }}
                 required
                 type="password"
                 value={password}
@@ -177,7 +186,10 @@ export const BootstrapPage = () => {
                 {...fieldErrorAria('bootstrap-token', fieldErrors.bootstrapToken)}
                 className={fieldClass}
                 id="bootstrap-token"
-                onChange={(event) => { setBootstrapToken(event.target.value); setFieldErrors((current) => ({ ...current, bootstrapToken: undefined })) }}
+                onChange={(event) => {
+                  setBootstrapToken(event.target.value)
+                  setFieldErrors((current) => ({ ...current, bootstrapToken: undefined }))
+                }}
                 required
                 value={bootstrapToken}
               />

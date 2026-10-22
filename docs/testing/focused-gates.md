@@ -8,6 +8,16 @@ before verifying; the general rules (Turbo only, `DATABASE_URL` exported, UI
 suites never in CI, Playwright headless) are in
 [the testing standard](../standards/testing.md) and `AGENTS.md`.
 
+## Admin form validation
+
+For shared field errors and invitation validation, run `node
+admin/e2e/member-management/validation.mjs` against this worktree's admin dev
+server with `NESSIE_MEMBER_MANAGEMENT_E2E_FIXTURE=1`. The headless journey covers
+empty and malformed email and missing team selection at desktop and phone
+widths; it saves screenshots under `e2e/screenshots/form-validation/`.
+Run focused `@nessie/admin` UI tests locally, and `pnpm lint:translations` for
+the error copy. See [the design system](../standards/design-system.md).
+
 ## Native build and release scope
 
 Run `node --test scripts/native-build-inputs.test.mjs scripts/ci-scope.test.mjs

@@ -158,7 +158,10 @@ export const CrmFieldDefinitionDialog = ({
             <Input
               maxLength={deepcrm ? 120 : 200}
               name="label"
-              onChange={(event) => { setFieldErrors((current) => ({ ...current, label: undefined })); changeLabel(event.target.value) }}
+              onChange={(event) => {
+                setFieldErrors((current) => ({ ...current, label: undefined }))
+                changeLabel(event.target.value)
+              }}
               required
               value={label}
             />

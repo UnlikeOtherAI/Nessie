@@ -52,7 +52,10 @@ const NewSkillForm = ({ categories, onClose, onSave, pending, errorMessage }: {
     <FormField error={fieldErrors.name} label={t('name')}><Input maxLength={120} onChange={event => { setName(event.target.value); setFieldErrors({}) }}
       value={name} /></FormField>
     <FormField error={fieldErrors.description} label={t('description')}><Textarea maxLength={600}
-      onChange={event => { setDescription(event.target.value); setFieldErrors({}) }} rows={3} value={description} /></FormField>
+      onChange={event => {
+        setDescription(event.target.value)
+        setFieldErrors({})
+      }} rows={3} value={description} /></FormField>
     <FormField error={fieldErrors.category} label={t('category')}><Select onChange={event => { setCategory(event.target.value); setFieldErrors({}) }}
       value={category}>
       <option value="" disabled>{t('chooseCategory')}</option>

@@ -121,7 +121,10 @@ export const ResearchBriefNewForm = ({
         <Textarea
           className="min-h-28"
           maxLength={20_000}
-          onChange={(event) => { setDraft((current) => ({ ...current, topic: event.target.value })); setTopicError(undefined) }}
+          onChange={(event) => {
+            setDraft((current) => ({ ...current, topic: event.target.value }))
+            setTopicError(undefined)
+          }}
           value={topic}
         />
       </FormField>
@@ -129,7 +132,10 @@ export const ResearchBriefNewForm = ({
         <Textarea
           className="min-h-20"
           maxLength={50_000}
-          onChange={(event) => { setDraft((current) => ({ ...current, context: event.target.value })); setContextError(undefined) }}
+          onChange={(event) => {
+            setDraft((current) => ({ ...current, context: event.target.value }))
+            setContextError(undefined)
+          }}
           value={draft.context}
         />
       </FormField>
