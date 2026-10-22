@@ -89,6 +89,21 @@ the current seeded SMS application fixture has no German `Business Entity Type`
 choice. The shared `ChoiceGroup` render test checks the invalid/described-by
 and alert relationship.
 
+## Team SMS prepaid credits
+
+The reserve form is shown empty and with zero additional credits on desktop
+and phone. On 30f9, both inputs leave the reserve button disabled; after the
+change, submit attempts show a small inline required or positive-number error.
+The focused journey also verifies successful reservation, reload recovery,
+idempotent retry and the insufficient-credit response.
+
+| Before | After |
+| --- | --- |
+| ![Before, prepaid amount empty, desktop 1280](screenshots/before/team-prepaid-empty-validation-1280.png) | ![After, prepaid amount empty, desktop 1280](screenshots/after/team-prepaid-empty-validation-1280.png) |
+| ![Before, prepaid amount zero, phone 390](screenshots/before/team-prepaid-zero-validation-390.png) | ![After, prepaid amount zero, phone 390](screenshots/after/team-prepaid-zero-validation-390.png) |
+
+The paired folders also include both validation states at the other viewport.
+
 ## Channel activation
 
 The synthetic mailbox is added, synced, assigned a reader, and its empty
@@ -131,3 +146,8 @@ CRM affiliation captures use `pnpm --filter @nessie/admin exec node
 e2e/crm-records/affiliation-assignment.mjs` with `CRM_AFFILIATION_SHOTS_DIR`
 set to the desired output folder. Set `FORM_VALIDATION_EXPECT_INLINE=0` when
 capturing the 30f9 baseline.
+
+SMS prepaid captures use `pnpm --filter @nessie/admin test:e2e:clients-sms
+--prepaid-only`, with the SMS fixture running on the ports for that worktree.
+Set `FORM_VALIDATION_EXPECT_INLINE=0` for the 30f9 baseline, where the disabled
+button makes an empty submit unavailable.
