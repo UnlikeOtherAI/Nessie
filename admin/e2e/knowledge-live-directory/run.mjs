@@ -58,7 +58,7 @@ try {
         counts: { folders: 0, documents: 1, files: 0, spreadsheets: 0 },
         indexing: { indexed: 0, pending: 0, notIndexed: 1 }, createdBy: page.createdBy,
         createdAt: page.createdAt, updatedAt: page.updatedAt, home: home(page),
-        access: { mode: 'personal', shareCount: 0, canShare: true }, taskId: null } } })
+        access: { mode: 'project', projectId, projectName: 'Hotel operations', memberCount: 1 }, taskId: null } } })
     })
     await context.route('**/api/knowledge-base/directory/**' , async route => {
       const path = new URL(route.request().url()).pathname
@@ -84,9 +84,12 @@ try {
       page.on('pageerror', error => errors.push(String(error)))
     }
     const current = page => page.locator('[data-phone-navigation-layer="current"]')
-    const row = (page,id) => current(page).locator(`[data-finder-row="${id}"]`).first()
-    const capture = (page,name) => page.screenshot({ path: resolve(output, `${revision}-${width}-${name}.png`),
-      fullPage: true, animations: 'disabled' })
+    const row = (page,id) => page.locator(`[data-finder-row="${id}"]:visible`).first()
+    const capture = async (page,name) => {
+      await page.screenshot({ path: resolve(output, `${revision}-${width}-${name}.png`),
+        fullPage: true, animations: 'disabled' })
+      console.log(`Captured ${revision} ${width} ${name}`)
+    }
     const publish = (kind,id,extra = {}) => {
       const frame = JSON.stringify({ type: 'event', event: 'directory.updated',
         data: { kind,id,...extra }, ts: new Date().toISOString() })
@@ -95,7 +98,7 @@ try {
     try {
       await observer.goto(`${ADMIN_URL}/knowledge-base/spaces/${spaceId}?view=tree`)
       await row(observer,folderId).waitFor()
-      await project.goto(`${ADMIN_URL}/projects/${projectId}/docs/spaces/${spaceId}?view=tree`)
+      await project.goto(`${ADMIN_URL}/projects/${projectId}/docs/spaces/${spaceId}?view=${width < 1024 ? 'columns' : 'tree'}`)
       await row(project,folderId).waitFor()
       if (!baseline) assert.ok(sockets.size > 0, 'real activity socket subscription is mounted')
       state.listedPages[0].title = 'Operations renamed elsewhere'
@@ -103,14 +106,14 @@ try {
       if (!baseline) await row(observer,folderId).getByText('Operations renamed elsewhere', { exact: true }).waitFor()
       else await observer.waitForTimeout(350)
       const expectedFolder = baseline ? 'Hotel operations' : 'Operations renamed elsewhere'
-      assert.equal((await row(project,folderId).innerText()).includes(expectedFolder),true)
+      await row(project,folderId).getByText(expectedFolder, { exact: true }).waitFor()
       await capture(observer,'documents-tree-renamed')
       await capture(project,'project-docs-tree-renamed')
       const added = { ...state.listedPages[0], id: '84000000-0000-4000-8000-000000000099',
         title: 'Added on another device' }
       state.listedPages.push(added)
       publish('knowledge-page',added.id,{spaceId})
-      if (!baseline) await row(observer,added.id).waitFor()
+      if (!baseline) await Promise.all([row(observer,added.id).waitFor(), row(project,added.id).waitFor()])
       else await observer.waitForTimeout(350)
       await capture(observer,'documents-tree-added')
       await capture(project,'project-docs-tree-added')
@@ -118,15 +121,18 @@ try {
       const notes = state.listedPages.find(item => item.id === plainId)
       notes.parentPageId = null
       publish('knowledge-page',notes.id,{spaceId})
-      if (!baseline) await row(observer,plainId).waitFor()
+      if (!baseline) await Promise.all([row(observer,plainId).waitFor(), row(project,plainId).waitFor()])
       else await observer.waitForTimeout(350)
       await capture(observer,'documents-tree-moved')
       await capture(project,'project-docs-tree-moved')
       state.listedPages.splice(state.listedPages.findIndex(item => item.id === added.id),1)
       publish('knowledge-page',added.id,{spaceId})
-      if (!baseline) await row(observer,added.id).waitFor({ state: 'hidden' })
+      if (!baseline) await Promise.all([observer,project].map(page => row(page,added.id).waitFor({ state: 'hidden' })))
       await capture(observer,'documents-tree-deleted')
       await capture(project,'project-docs-tree-deleted')
+      // Re-mount only between independent listing and Info journeys; live assertions above stayed mounted.
+      await observer.goto(`${ADMIN_URL}/knowledge-base/spaces/${spaceId}?view=tree`)
+      await row(observer,plainId).waitFor()
       // Info's header used to retain the title captured when the menu opened.
       await row(observer,plainId).click({ button: 'right' })
       await observer.getByRole('menuitem', { name: 'Get Info', exact: true }).click()
