@@ -175,15 +175,17 @@ test('same-goal progress keeps bounded structural receipts and excludes private 
 })
 
 test('a long navigation journey retains the newest human goal within the wire message limit', () => {
-  const goal = { role: 'user' as const, content: 'Review the current forms and return to the list.' }
-  const messages: SiteAgentChatInput['messages'] = [{ role: 'user', content: 'An older request.' }, goal]
+  const first = { role: 'user' as const, content: 'Invite a colleague; I will supply the address.' }
+  const goal = { role: 'user' as const, content: 'Use colleague@example.test.' }
+  const messages: SiteAgentChatInput['messages'] = [first, goal]
   for (let index = 0; index < 30; index++) appendSiteAgentReply(messages, {
     role: 'assistant', content: `Current-page reply ${index}`,
   })
   assert.equal(messages.length, 20)
-  assert.equal(messages[0], goal)
+  assert.equal(messages[0], first)
+  assert.equal(messages[1], goal)
   assert.equal(messages.at(-1)!.content, 'Current-page reply 29')
-  assert.equal(messages.some((message) => message.content === 'An older request.'), false)
+  assert.equal(messages.filter((message) => message.role === 'assistant').length, 18)
 })
 
 test('publication retains exactly the sent current-page context, independent of later replies and navigation', () => {

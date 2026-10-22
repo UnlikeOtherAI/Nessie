@@ -281,14 +281,15 @@ dbTest('Fastify routes keep same-origin reads usable and reject untrusted writes
     assert.equal('procedureCandidate' in demoted.json().data, false)
     assert.match(f.modelCalls.at(-1)!.messages[0]!.content, /Teaching is enabled/)
     f.setRole('admin')
-    f.answer({ reply: '', procedureCandidate: 'Use the New agent control.' })
+    f.answer({ reply: '', turnState: 'complete', procedureCandidate: 'Use the New agent control.' })
     const emptyAfterDemotion = await app.inject({ method: 'POST', url: '/api/site-agent/chat',
       headers: { origin: ORIGIN }, payload: f.input() })
     assert.equal(emptyAfterDemotion.statusCode, 502)
     assert.equal(emptyAfterDemotion.json().error.code, 'SITE_AGENT_MODEL_INVALID')
     f.onModel(() => {})
     f.setRole('admin')
-    f.answer({ reply: 'Consumer answer.', procedureCandidate: 'Use the New agent control.' })
+    f.answer({ reply: 'Consumer answer.', turnState: 'complete',
+      procedureCandidate: 'Use the New agent control.' })
     requestActor = f.actors[1]!
     const consumer = await app.inject({ method: 'POST', url: '/api/site-agent/chat',
       headers: { origin: ORIGIN }, payload: f.input() })
@@ -308,6 +309,10 @@ dbTest('Fastify routes keep same-origin reads usable and reject untrusted writes
     f.answer({ reply: '' })
     assert.equal((await app.inject({ method: 'POST', url: '/api/site-agent/chat',
       headers: { origin: ORIGIN }, payload: f.input() })).statusCode, 502)
+    f.answer({ reply: 'Which address should I use?' })
+    assert.equal((await app.inject({ method: 'POST', url: '/api/site-agent/chat',
+      headers: { origin: ORIGIN }, payload: f.input() })).statusCode, 502,
+    'an actionless answer must say whether it awaits input')
     f.answer({ reply: 'Unsafe', action: { name: 'help_show', arguments: {} } })
     assert.equal((await app.inject({ method: 'POST', url: '/api/site-agent/chat',
       headers: { origin: ORIGIN }, payload: f.input() })).statusCode, 502)

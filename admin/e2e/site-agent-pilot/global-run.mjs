@@ -317,7 +317,8 @@ try {
     first = requests.length
     await send('And show the available controls here.', [{ reply: 'These are the current controls.' }])
     await finishObservedTurn('These are the current controls.', first, 1)
-    assert.equal(requests.at(-1).messages.some((message) => message.content === 'Take me to projects.'), true)
+    assert.equal(requests.at(-1).messages.some((message) => message.content === 'Take me to projects.'), false,
+      'a finished task must not become context for a new request')
     await verifyInviteJourney({ page, frame, send, queue, requests, directory, width })
     await closeChat(page)
     if (width === 390) assert.equal(await page.evaluate(() => document.activeElement?.getAttribute('aria-label')),

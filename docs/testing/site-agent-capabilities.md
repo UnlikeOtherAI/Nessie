@@ -67,7 +67,10 @@ human-supplied context and structural route/action receipts cross navigation,
 while old assistant prose, tool results and refs do not. The same frame journey
 keeps Chat visible on desktop and phone through Projects, Admin and the actual
 People roster, opens Invite people, switches to the email form, accepts a later
-address in the same conversation and submits one fixture invitation.
+address in the same conversation and submits one fixture invitation. A later
+unrelated request after navigation receives no completed-invitation context and
+cannot submit a second fixture invitation. The scripted model actions establish
+control and state continuity, not autonomous model decisions.
 The same fixture opens the actual New message composer at both widths, opens
 Help from its header, operates the Chat tab above the composer, and verifies the
 draft remains intact. The wide rail must leave focus free to return to the
