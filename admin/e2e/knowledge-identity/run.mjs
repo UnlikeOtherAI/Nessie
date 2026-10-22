@@ -45,6 +45,13 @@ try {
       if(path===`/api/agents/${agentId}`) return state.agent ? json(state.agent)
         : route.fulfill({status:404,json:{error:{code:'NOT_FOUND',message:'Agent not found'}}})
       if(path===`/api/projects/${projectId}/members`) return json(state.members)
+      if(path===`/api/knowledge-base/pages/${plainId}/info`) return json({id:plainId,title:sheet.title,
+        target:'page',kind:'spreadsheet',mime:null,sizeBytes:'64',storageBytes:'64',retainedVersions:1,
+        truncated:false,counts:{folders:0,documents:0,files:0,spreadsheets:1},
+        indexing:{indexed:0,pending:0,notIndexed:1},createdBy:fixture.ids.user,createdAt:at,updatedAt:at,
+        home:{spaceId,spaceName:fixture.documentFixture.visibleSpace.name,rootKind:'project',projectId,
+          projectName:'Hotel operations',ownerAgentId:null,parentPath:[]},
+        access:{mode:'project',projectId,projectName:'Hotel operations',memberCount:state.members.length},taskId:null})
       if(path===`/api/knowledge-base/pages/${plainId}/spreadsheet`) return json({pageId:plainId,
         engineVersion:'0.8.3',headSeq:0,revision:1,title:'Q3 Forecast',batches:[],
         sheets:[{index:0,name:'Sheet1',color:null,hidden:false}],snapshot:{bytes:snapshot,seq:0},
@@ -149,7 +156,10 @@ try {
       await page.goto(`${ADMIN_URL}/knowledge-base/spaces/${spaceId}?view=tree`)
       const row=page.locator(`[data-finder-row="${plainId}"]:visible`).first()
       await row.click({button:'right'})
-      await page.getByRole('menuitem',{name:'Sharing'}).click()
+      await page.getByRole('menuitem',{name:'Get Info'}).click()
+      await page.getByTestId('get-info-list').waitFor()
+      await capture('project-get-info-entry')
+      await page.getByRole('dialog').getByRole('button',{name:'Sharing'}).click()
       await page.getByTestId('access-readout-headline').waitFor()
       await capture('project-access-null-member')
       state.users[0]={...person,displayName:'Dana Marin'}
