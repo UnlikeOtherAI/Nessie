@@ -33,7 +33,6 @@ export const ModelPriceDetails = ({ row }: { row: CatalogueRow }) => {
       <div><dt className="text-xs text-[color:var(--tx3)]">{t('pricing.providerId')}</dt>
         <dd className="break-all font-mono text-xs">{row.provider}</dd></div>
     </dl>
-    {row.description ? <p className="text-xs text-[color:var(--tx2)]">{row.description}</p> : null}
     <div>
       <h3 className="mb-2 font-medium">{t('pricing.heading')}</h3>
       {base.length ? <dl className="grid gap-2 sm:grid-cols-3">

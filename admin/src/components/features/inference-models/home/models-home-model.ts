@@ -71,7 +71,6 @@ export type CatalogueRow = {
   /** Off because of the scope's hosting regions, whatever the pair's own switch says. */
   blockedByRegion: boolean
   displayName: string
-  description?: string
   pricing?: ModelCustomerPrice
   pricingState?: 'loading' | 'unavailable'
   enabled: boolean

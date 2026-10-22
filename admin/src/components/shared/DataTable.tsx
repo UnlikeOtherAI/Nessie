@@ -1,4 +1,4 @@
-import { Fragment, useId, type ReactNode } from 'react'
+import { Fragment, useId, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { SkeletonBlock } from '../primitives/Skeleton'
 import { EmptyState } from './EmptyState'
@@ -175,8 +175,24 @@ export const DataTable = <T,>({
 }: DataTableProps<T>) => {
   const { t } = useTranslation('common')
   const disclosureId = useId()
+  const tableRef = useRef<HTMLTableElement>(null)
+  const [detailsColumns, setDetailsColumns] = useState(columns.length + 1)
+  const hasDetails = Boolean(renderRowDetails)
+  useLayoutEffect(() => {
+    const table = tableRef.current
+    if (!hasDetails || !table) return
+    // A colspan that includes display:none columns creates phantom columns in
+    // a fixed table. Count the actual header cells at this container width.
+    const measure = () => setDetailsColumns(Array.from(table.querySelectorAll('thead th'))
+      .filter((cell) => window.getComputedStyle(cell).display !== 'none').length)
+    measure()
+    const observer = new ResizeObserver(measure)
+    observer.observe(table)
+    return () => observer.disconnect()
+  }, [hasDetails, columns])
   const body = (
     <table
+      ref={tableRef}
       className="admin-table w-full border-collapse"
       data-layout={layout === 'fixed' ? 'fixed' : undefined}
       data-stack={stackBelowSm ? 'sm' : undefined}
@@ -331,7 +347,7 @@ export const DataTable = <T,>({
               </tr>
               {renderRowDetails && expanded ? (
                 <tr id={detailsId}>
-                  <td className="px-4 py-4" colSpan={columns.length + (onRowClick && rowActionLabel ? 1 : 0)}>
+                  <td className="px-4 py-4" colSpan={detailsColumns}>
                     {renderRowDetails(row)}
                   </td>
                 </tr>
