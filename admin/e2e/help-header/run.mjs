@@ -126,6 +126,13 @@ try {
           await page.screenshot({ path: resolve(output, `failed-chat-${screen.name}-${width}.png`) })
           console.error({ screen: screen.name, url: frame.url(), body: await frame.locator('body').innerText(),
             scope: await frame.evaluate(async () => (await import('/src/lib/team-content-context.ts')).readTeamContentContext().key),
+            inner: await frame.evaluate(() => {
+              const root = window.frameElement?.getRootNode()
+              const host = root && 'host' in root ? root.host : window.frameElement
+              return { frame: Boolean(window.frameElement), shadow: Boolean(root && 'host' in root),
+                expected: host?.closest('[data-nessie-expected-team-scope]')?.getAttribute('data-nessie-expected-team-scope'),
+                requested: new URLSearchParams(location.search).get('hostOrigin') }
+            }),
             expected: await page.locator('[data-nessie-expected-team-scope]').getAttribute('data-nessie-expected-team-scope') })
           throw error
         })
