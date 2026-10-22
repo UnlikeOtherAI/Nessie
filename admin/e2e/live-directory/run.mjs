@@ -79,11 +79,18 @@ const setup = async (browser, name, state) => {
       role: 'user', userId: person.id, author: { id: person.id, displayName: state.users[1].displayName },
       content: 'I have the customer notes.', createdAt: at, reactions: [], rootMessageId: null,
     }], { hasMore: false, nextCursor: null, prevCursor: null })
-    if (path.endsWith('/store-publication')) return json({ publishable: false, notPublishableReason: 'not_yours_to_edit' })
+    if (path === '/api/settings/scoped') return json({ settings: [] })
+    if (path === `/api/agents/${agent.id}/docs`) return json({ coreDocuments: [], documents: [] })
+    if (path === `/api/agents/${agent.id}/store`) return json({ publishable: false,
+      notPublishableReason: 'not_yours_to_edit', audiences: [], listing: null, openVersion: null, origin: null })
     return base.respond(route)
   }
   const context = await openViewportContext(browser, { name, route, token: 'live-directory-fixture' })
   const opened = await context.newPage()
+  const consoleErrors = []
+  opened.page.on('console', (message) => {
+    if (message.type() === 'error') consoleErrors.push(message.text())
+  })
   await opened.page.addInitScript((id) => localStorage.setItem('nessie.sidebar.agent-conversations-expanded',
     JSON.stringify({ [id]: true })), agent.id)
   await opened.page.routeWebSocket('**/api/activity*', (socket) => {
@@ -98,7 +105,7 @@ const setup = async (browser, name, state) => {
     })
     socket.onClose(() => { sockets.delete(socket); state.sockets.delete(socket) })
   })
-  return { ...opened, reads, publish, close: context.close }
+  return { ...opened, reads, consoleErrors, publish, close: context.close }
 }
 
 const results = []
@@ -234,7 +241,7 @@ try {
         await capture(opened.page, `failure-${view}`).catch(() => {})
         await writeFile(resolve(output, `${revision}-${name}-failure-${view}.json`), JSON.stringify({
           url: opened.page.url(), body: await opened.page.locator('body').innerText().catch(() => ''),
-          reads: opened.reads, errors: opened.errors,
+          reads: opened.reads, errors: opened.errors, consoleErrors: opened.consoleErrors,
         }, null, 2))
       }
       throw error
