@@ -97,7 +97,8 @@ export const BoardAssigneeFilter = ({
     [staticChoices, term, t],
   )
   const matchingPeople = useMemo(
-    () => term ? people.filter((person) => userDisplayLabel(person.displayName).toLocaleLowerCase().includes(term)) : people,
+    () => term ? people.filter((person) =>
+      userDisplayLabel(person.displayName).toLocaleLowerCase().includes(term)) : people,
     [people, term],
   )
   const matchingRemote = useMemo(
