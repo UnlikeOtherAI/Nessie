@@ -1,4 +1,4 @@
-import { personDisplayName } from '../../lib/person-display-name'
+import { userDisplayLabel } from '../../lib/user-display-label'
 import { useMemo, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { ApiClientError } from '@nessie/client-core'
@@ -165,7 +165,7 @@ export const useGlobalSearch = (
       active
         ? (usersQuery.data ?? []).filter(
             (user) =>
-              includesQuery(personDisplayName(user), needle) || includesQuery(user.email, needle),
+              includesQuery(userDisplayLabel(user.displayName), needle) || includesQuery(user.email, needle),
           )
         : [],
     [active, needle, usersQuery.data],
