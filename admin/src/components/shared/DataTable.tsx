@@ -330,7 +330,11 @@ export const DataTable = <T,>({
                       aria-label={rowActionLabel(row)}
                       aria-expanded={renderRowDetails ? expanded : undefined}
                       aria-controls={renderRowDetails ? detailsId : undefined}
-                      className="admin-table-row-open inline-flex h-8 w-8 items-center justify-center rounded text-[color:var(--tx3)] hover:bg-[color:var(--main-hover)] hover:text-[color:var(--tx)]"
+                      className={[
+                        'admin-table-row-open inline-flex items-center justify-center rounded text-[color:var(--tx3)]',
+                        'hover:bg-[color:var(--main-hover)] hover:text-[color:var(--tx)]',
+                        renderRowDetails ? 'h-11 w-11' : 'h-8 w-8',
+                      ].join(' ')}
                       onClick={(event) => {
                         event.stopPropagation()
                         onRowClick(row)
