@@ -164,6 +164,11 @@ export const commitUoaRotation = async (
   if (
     current.generation !== rotated.credential.generation
     || current.refreshTokenHash !== rotated.credential.refreshTokenHash
+    || current.subject !== rotated.credential.subject
+    || current.organizationId !== rotated.credential.organizationId || current.teamId !== rotated.credential.teamId
+    || current.tokenVersion !== rotated.credential.tokenVersion || current.configUrl !== rotated.credential.configUrl
+    || current.assuranceCredentialId !== rotated.credential.assuranceCredentialId
+    || current.refreshTokenExpiresAt.getTime() !== rotated.credential.refreshTokenExpiresAt.getTime()
   ) {
     throw new UoaRefreshBindingError(
       'UnlikeOtherAI session rotation conflicted with another request.',
@@ -173,10 +178,7 @@ export const commitUoaRotation = async (
     credential: current,
     presented,
   })
-  // A pending switch keeps its own exactness check: that request named a
-  // team, so the rotation may only commit the team it asked for.
-  // Beyond that the binding advance is one path — it adopts whatever team
-  // UOA proved, for a switch and for an ordinary refresh alike.
+  // A pending legacy switch retains its exact requested target.
   if (switchIntent) {
     if (
       !currentIntent

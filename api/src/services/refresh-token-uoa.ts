@@ -1,4 +1,5 @@
-import { persistUoaAssurance, type UoaAssuranceInput } from './uoa-assurance.js'
+import type { UoaAssuranceInput } from './uoa-assurance.js'
+import { loadRefreshOriginal, fenceRefreshOriginal, sameOriginalAssurance } from './uoa-refresh-original.js'
 import type { Prisma } from '@prisma/client'
 import {
   decryptWithKeyRing,
@@ -63,7 +64,7 @@ export class UoaRefreshBindingError extends Error {
 
 type RefreshCredentialStore = Pick<
   Prisma.TransactionClient,
-  'uoaSessionCredential'
+  'uoaSessionCredential' | 'uoaAssuranceCredential'
 >
 
 const uoaCredentialSelect = {
@@ -135,6 +136,7 @@ export const prepareUoaRefresh = async (
 ): Promise<{
   credential: UoaCredentialRecord
   expectedIdentity: UoaSessionIdentity
+  expectedAssurance?: UoaAssuranceInput
   refreshToken: string
 }> => {
   const credential = await loadBoundUoaCredential(prisma, input.presented)
@@ -164,11 +166,13 @@ export const prepareUoaRefresh = async (
       'The stored UnlikeOtherAI session credential is invalid.',
     )
   }
-  return {
-    credential,
-    expectedIdentity: identityFromCredential(credential),
-    refreshToken,
-  }
+  const expectedIdentity = identityFromCredential(credential)
+  let original
+  try {
+    original = await loadRefreshOriginal(prisma, { identity: expectedIdentity, familyId: credential.familyId,
+      encryption: input.encryption, now: input.now })
+  } catch { throw new UoaRefreshBindingError('The original UnlikeOtherAI session proof is unavailable.') }
+  return { credential, expectedIdentity, expectedAssurance: original?.proof, refreshToken }
 }
 
 export const validateUoaRefresh = (input: {
@@ -178,6 +182,7 @@ export const validateUoaRefresh = (input: {
   assuranceEncryption?: EncryptionKeyRingInput
   credential: UoaCredentialRecord
   expectedIdentity: UoaSessionIdentity
+  expectedAssurance?: UoaAssuranceInput
   identity: UoaSessionIdentity
   now: Date
   refreshToken: string
@@ -187,12 +192,8 @@ export const validateUoaRefresh = (input: {
   teamDirectory?: UoaTeamDirectory
 }): RotatedUoaCredential => {
   const parsedIdentity = UoaSessionIdentitySchema.safeParse(input.identity)
-  // Same subject, non-regressing epoch: strictly enforced, because those two
-  // checks are what prove this credential still belongs to the same person.
-  // A drifted team on an ordinary refresh is adopted rather than refused
-  // (see `refreshUoaSession`); `targetIdentity` is present only for an explicit
-  // team switch, where the requested tuple must match exactly.
-  const expectedTeam = input.targetIdentity
+  // Refresh rotates transport credentials, never its original authority or scope.
+  const expectedTeam = input.targetIdentity ?? input.expectedIdentity
   if (
     !parsedIdentity.success
     || parsedIdentity.data.tokenVersion === null
@@ -205,7 +206,14 @@ export const validateUoaRefresh = (input: {
       )
     )
     || input.expectedIdentity.tokenVersion === null
-    || parsedIdentity.data.tokenVersion < input.expectedIdentity.tokenVersion
+    || parsedIdentity.data.tokenVersion !== input.expectedIdentity.tokenVersion
+    || parsedIdentity.data.assuranceCredentialId !== input.expectedIdentity.assuranceCredentialId
+    || (input.expectedAssurance?.id !== input.expectedIdentity.assuranceCredentialId)
+    || !sameOriginalAssurance(input.expectedAssurance, input.assurance)
+    || (input.assurance?.id !== input.expectedAssurance?.id)
+    || (input.expectedIdentity.assuranceCredentialId !== undefined
+      && (parsedIdentity.data.organizationId !== input.expectedIdentity.organizationId
+        || parsedIdentity.data.teamId !== input.expectedIdentity.teamId))
     || input.refreshTokenExpiresAt.getTime() <= input.now.getTime()
   ) {
     throw new UoaRefreshBindingError(
@@ -229,7 +237,8 @@ export const validateUoaRefresh = (input: {
       input.refreshToken,
     ),
     identity: parsedIdentity.data,
-    refreshTokenExpiresAt: input.refreshTokenExpiresAt,
+    refreshTokenExpiresAt: new Date(Math.min(input.refreshTokenExpiresAt.getTime(),
+      input.credential.refreshTokenExpiresAt.getTime(), input.expectedAssurance?.expiresAt.getTime() ?? Infinity)),
     refreshTokenHash: nextRefreshTokenHash,
     ...(input.team ? { team: input.team } : {}),
     ...(input.teamDirectory
@@ -259,14 +268,21 @@ export const persistUoaRotation = async (
   },
 ): Promise<void> => {
   const { rotated } = input
-  await persistUoaAssurance(transaction, rotated.identity, rotated.assurance,
-    rotated.assuranceEncryption!, rotated.credential.familyId)
+  try {
+    await fenceRefreshOriginal(transaction, { identity: rotated.identity, expected: rotated.assurance,
+      encryption: rotated.assuranceEncryption!, familyId: rotated.credential.familyId, now: new Date() })
+  } catch { throw new UoaRefreshBindingError('The original UnlikeOtherAI session proof changed during refresh.') }
   const updated = await transaction.uoaSessionCredential.updateMany({
     where: {
       familyId: rotated.credential.familyId,
       generation: rotated.credential.generation,
       lastLocalTokenId: rotated.credential.lastLocalTokenId,
       refreshTokenHash: rotated.credential.refreshTokenHash,
+      subject: rotated.credential.subject, organizationId: rotated.credential.organizationId,
+      teamId: rotated.credential.teamId, tokenVersion: rotated.credential.tokenVersion,
+      configUrl: rotated.credential.configUrl,
+      assuranceCredentialId: rotated.credential.assuranceCredentialId ?? null,
+      refreshTokenExpiresAt: rotated.credential.refreshTokenExpiresAt,
     },
     data: {
       subject: rotated.identity.subject,
