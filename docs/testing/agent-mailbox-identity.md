@@ -51,11 +51,11 @@ does not hide a person's ordinary PA/private/external conversation or its files.
 
 ## Existing identity debt
 
-`api/src/services/uoa-profile-mirror.ts` currently persists UOA profile fields.
-That conflicts with UOA's identity authority and must be replaced by bounded
-API-backed display reads, followed by a migration removing duplicate profile
-values from UOA-bound product rows. The mailbox writer does not extend that
-mirror or use it as a PA profile fallback.
+UOA profile copies have been replaced by exact API-backed display reads and a
+migration clearing the local SSO fields. The database refuses renewed copies.
+The mailbox writer must continue to use the requesting person's current UOA
+profile and never a locally stored PA profile fallback. See
+[UOA directory events](../standards/uoa-directory-events.md).
 
 Mailbox capability is projected into the run's tool policy after a live exact
 team/principal read check. `canSend` grants `email_send` for that run without

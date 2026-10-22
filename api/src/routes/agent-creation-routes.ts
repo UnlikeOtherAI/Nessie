@@ -1,7 +1,6 @@
 import { createExecutorAgentRecord } from '../services/executor-agent-create.js'
 import { LocalInferenceBindingError } from '../services/local-inference-bindings.js'
-import { isAdminActor, parseAgentId } from '@nessie/schemas'
-import { agentRealtimeScopes } from '@nessie/db'
+import { isAdminActor } from '@nessie/schemas'
 import type { FastifyInstance } from 'fastify'
 import { AgentRecordSchema, CreateAgentBodySchema } from '../contracts/agents.js'
 import { canReadSpace, readCanonicalAgentCore } from '@nessie/knowledge'
@@ -203,10 +202,6 @@ export const registerAgentCreationRoutes = (
       resourceType: 'agent',
     })
 
-    await deps.realtimeHub.publishWs(
-      await agentRealtimeScopes(prisma, { agentId: agent.id, organizationId: actorContext.tenant.organizationId }),
-      { event: 'agent.updated', data: { agentId: parseAgentId(agent.id) } },
-    )
     return reply.code(201).send(createApiResponse(AgentRecordSchema.parse(agent)))
   })
 }
@@ -290,10 +285,6 @@ export const registerAgentCloneRoutes = (
       },
     )
 
-    await deps.realtimeHub.publishWs(
-      await agentRealtimeScopes(prisma, { agentId: cloned.id, organizationId: actorContext.tenant.organizationId }),
-      { event: 'agent.updated', data: { agentId: parseAgentId(cloned.id) } },
-    )
     return reply.code(201).send(createApiResponse(AgentRecordSchema.parse(cloned)))
   })
 }

@@ -27,7 +27,7 @@ export const useSignaturePeople = (enabled = true): IdentityOption[] => {
     ? (teamMembersQuery.data ?? []).flatMap((member) => (member.userId
       ? [{ id: member.userId, kind: 'user' as const, name: member.displayName ?? member.email ?? '' }]
       : []))
-    : (usersQuery.data ?? []).map((user) => ({ id: user.id, kind: 'user' as const, name: user.displayName }))
+    : (usersQuery.data ?? []).map((user) => ({ id: user.id, kind: 'user' as const, name: personDisplayName(user) }))
   ), [isUoaSession, teamMembersQuery.data, usersQuery.data])
 }
 

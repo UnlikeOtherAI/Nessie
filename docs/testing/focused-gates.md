@@ -500,6 +500,18 @@ targeted channel and project menu updates. The headless
 controlled HTTP and activity-WebSocket boundaries at desktop and phone widths;
 its evidence directory must live outside the worktree. No native build is needed.
 
+### Documents live directory
+
+`test:live-directory` on API and admin includes knowledge metadata rollback,
+PostgreSQL listener and exact entitlement reads, plus cache-row and retired-team
+regressions. Run it through Turbo with a dedicated migrated `DATABASE_URL`.
+`@nessie/admin test:e2e:knowledge-live-directory` is a local headless journey
+with controlled HTTP and WebSocket boundaries. Set `KNOWLEDGE_LIVE_EVIDENCE_DIR`
+outside the checkout. It captures Documents and project Docs rename, addition,
+move, deletion and root-name states at 1280 and 390 px. For matching base-revision
+captures set `KNOWLEDGE_LIVE_BASELINE=1`. This proves rendered cache behavior;
+PostgreSQL and real entitlement proof belong to the API leg. Native apps and
+production delivery are outside this gate.
 ### Clients metadata directory
 
 `test:live-directory` includes `admin/test/clients-directory.test.ts` and
@@ -511,3 +523,10 @@ Turbo, with the Clients directory migration applied.
 and 390 px against controlled HTTP/WebSocket boundaries. Evidence belongs in
 `CLIENTS_DIRECTORY_EVIDENCE_DIR` outside the worktree;
 `CLIENTS_DIRECTORY_BASELINE=1` captures the base revision's stale states.
+UOA reference-only webhook authentication/team mapping and the profile-authority
+migration use the API `test:live-directory` gate, including
+`uoa-directory-webhook.test.ts` and `uoa-profile-mirror.test.ts`, with an exported
+`DATABASE_URL`. The migration test creates an isolated transactional schema,
+proves UOA profile removal and local-account preservation, and rejects a renewed
+profile copy. The provider contract and rollout order are in
+[UOA directory events](../standards/uoa-directory-events.md).
