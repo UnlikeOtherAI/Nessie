@@ -37,6 +37,7 @@ export const SiteAgentHostProvider = ({ children }: { children: ReactNode }) => 
   const setMode = (next: SiteAgentMode) => {
     rememberMode(next)
     selectMode(next)
+    setActionHidden(false)
     if (next === 'chat') setChatOpen(true)
   }
   const template = siteAgentRouteTemplate(location.pathname)
@@ -87,7 +88,6 @@ export const SiteAgentHostProvider = ({ children }: { children: ReactNode }) => 
         fallbackOpen: latest.current.fallbackOpen, chatOpen: latest.current.chatOpen,
         closeFallback: () => latest.current.setFallbackOpen(false),
         hideChat: () => setActionHidden(true) }),
-      afterAction: () => setActionHidden(false),
     })
     handle.current = current
     const dispose = () => { current.dispose(); if (handle.current === current) handle.current = null }

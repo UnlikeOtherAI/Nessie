@@ -168,6 +168,7 @@ export const SiteAgentProvider = ({ children, transport, endpoint, admission, si
     setMessages((current) => [...current, goal].slice(-20))
     let result: SiteAgentChatInput['result']
     let progress: NonNullable<SiteAgentChatInput['progress']> = []
+    let pageActionRan = false
     try {
       for (let round = 0; round < MAX_ROUNDS && !controller.signal.aborted; round += 1) {
         if (conversationEpoch !== epoch.current) {
@@ -222,6 +223,7 @@ export const SiteAgentProvider = ({ children, transport, endpoint, admission, si
         }
         inference.current = [...conversation]
         if (!answer.action) return
+        if (!['page_inspect', 'page_screenshot', 'help_show'].includes(answer.action.name)) pageActionRan = true
         const outcome = await registry.execute(answer.action.name, answer.action.arguments, controller.signal)
         if (controller.signal.aborted || active.current !== controller || !mounted.current) return
         await pause()
@@ -243,6 +245,9 @@ export const SiteAgentProvider = ({ children, transport, endpoint, admission, si
     } catch {
       if (!controller.signal.aborted && mounted.current) setError(true)
     } finally {
+      if (pageActionRan && latest.current.transport?.isVisible()) {
+        await latest.current.transport.execute('help_show', { mode: 'chat' }).catch(() => undefined)
+      }
       if (active.current === controller) { active.current = null; if (mounted.current) setBusy(false) }
     }
   }, [enabled])
