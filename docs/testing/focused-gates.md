@@ -885,7 +885,9 @@ an upstream outage.
 `@nessie/admin test:e2e:knowledge-live-directory` is a local headless journey
 with controlled HTTP and WebSocket boundaries. Set `KNOWLEDGE_LIVE_EVIDENCE_DIR`
 outside the checkout. It captures Documents and project Docs rename, addition,
-move, deletion and root-name states at 1280 and 390 px. For matching base-revision
+move, deletion, Get Info access loss, standalone document, Latest, Shared and
+root-name states at 1280 and 390 px. Each deletion journey starts with its victim
+loaded on both revisions; no remount follows the deletion event. For matching base-revision
 captures set `KNOWLEDGE_LIVE_BASELINE=1`. This proves rendered cache behavior;
 PostgreSQL and real entitlement proof belong to the API leg. Native apps and
 production delivery are outside this gate.
