@@ -16,7 +16,7 @@ Automatic and manual GitHub promotion use the **current** Deploy workflow on
 `main`, including when its gate selects an older verified ancestor. Before
 rsync, that workflow consults the protected host guard. Do not dispatch a
 historical version of the workflow to roll back. Supported manual and rollback
-promotion uses `/var/lib/nessie-deployment/promote-compatible.sh /srv/nessie`
+promotion uses `/var/lib/nessie-deployment/promote-compatible-v2.sh /srv/nessie`
 with `NESSIE_IMAGE_TAG` and `NESSIE_IMAGE_REPO` set to the verified candidate.
 The launcher checks the release marker and the actual image label before
 calling that release's own script, so an old script cannot bypass the floor.
@@ -49,6 +49,36 @@ This protects product-supported deployment entrypoints. Independent root/admin
 Docker commands and deliberately executing obsolete workflow code are outside
 that boundary; they must not be used as recovery procedures. The guard does
 not claim to sandbox the host administrator.
+
+## UOA identity and original-authority floor
+
+Capability floor `2` also excludes binaries that retain local UOA profile or
+membership authority or replace an original assurance proof during refresh.
+The app image must carry both `works.nessie.server-codex-retired=1` and
+`works.nessie.uoa-authority=1`; the release's `deployment-compatibility` is `2`.
+The current trusted workflow installs the reviewed helper under the new protected
+names `credential-authority-guard-v2.sh` and `promote-compatible-v2.sh`. Existing
+version-one helpers remain unchanged. They refuse the unknown floor `2`, so a
+historical launcher cannot start an older mirror writer after cutover. The new
+guard also refuses capability-one sources or images missing either requirement.
+Never lower either floor to roll back; select a verified capability-two release.
+
+Upgrading a floor-one host requires its existing protected guard. A missing
+version-two guard beside floor two is a failure, not permission to reinstall it
+from a candidate release. Helpers are installed once under the deployment lock;
+release sync never replaces them. First promotion durably arms floor two before
+stopping every credential holder. Only a successful full reinventory writes the
+protected `uoa-holder-stop-complete` marker. A failed stop retains the floor and
+retries the proof, including when the schema was already current. Pending
+original-source migration `20261018080000_capture_deepwater_run_authority`
+repeats the full stop on a partial migration retry. Subsequent compatible
+promotions keep the ordinary health-gated rollout after this proof and schema
+completion. This marker records a deployment boundary, never current entitlement
+or authority for a saved source.
+
+The same non-rolling procedure below applies before reviewed UOA mirror cleanup.
+The guard and schema do not authorize cleanup: inventory, explicit legacy-team
+mappings and an unchanged conflict-free reviewed digest remain separate gates.
 
 ## Non-rolling cutover and stop proof
 
