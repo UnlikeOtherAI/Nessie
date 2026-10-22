@@ -161,6 +161,8 @@ try {
     assert.ok(redeemed > 0, 'The host handoff must admit the frame without a second sign-in')
     frame = await verifyRailReload({ page, width, directory, frameForPage })
     let frameId = await frame.evaluate(() => window.__frameFixtureId)
+    await page.screenshot({ path: resolve(directory, `global-empty-chat-${width}.png`),
+      animations: 'disabled' })
     const send = async (message, answers) => {
       queue.push(...answers)
       await frame.getByRole('textbox', { name: 'Message', exact: true }).fill(message)
