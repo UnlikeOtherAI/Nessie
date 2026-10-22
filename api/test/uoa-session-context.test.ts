@@ -309,7 +309,7 @@ test('rejects first-membership fallback and stable-link epoch drift', async () =
   )
 })
 
-test('advances every exact first-party link to the same monotonic epoch', async () => {
+test('legacy binding advances every exact first-party link to the same monotonic epoch', async () => {
   const fake = new FakeBindingPrisma()
   const nextIdentity = { ...IDENTITY, tokenVersion: 8 }
 
@@ -347,7 +347,7 @@ test('concurrent replay accepts an already-advanced epoch', async () => {
 // is ADOPTED even when it names a different team, because a drift is how
 // a committed switch (or a UOA-side team change) surfaces on the next
 // refresh. Refusing made a successful switch look like a logout.
-test('an ordinary refresh adopts a successor that drifted to another team', async () => {
+test('a verified legacy explicit switch can advance its product binding', async () => {
   const fake = new FakeBindingPrisma()
   const nextIdentity = {
     ...IDENTITY,
@@ -371,7 +371,7 @@ test('an ordinary refresh adopts a successor that drifted to another team', asyn
   assert.equal(context.teamId, '00000000-0000-4000-8000-000000000020')
 })
 
-test('an adopted team that maps to no local team still fails closed', async () => {
+test('a legacy switch target without a local mapping still fails closed', async () => {
   const fake = new FakeBindingPrisma()
   const nextIdentity = {
     ...IDENTITY,
@@ -438,11 +438,26 @@ test('a changed subject or a regressed epoch is still refused', async () => {
   assert.equal(both.link.uoaTokenVersion, IDENTITY.tokenVersion)
 })
 
-test('refresh uses verified role without changing local roles or product grants', async () => {
+test('legacy explicit binding uses verified role without changing local roles or product grants', async () => {
   const fake = new FakeBindingPrisma()
   const before = { org: fake.orgRole, team: fake.teamRole, project: fake.projectRole }
   await advanceUoaLocalSessionBinding(fake.asClient(), {
     nextIdentity: { ...IDENTITY, tokenVersion: 8 }, previousIdentity: IDENTITY, userId: USER_ID,
   })
   assert.deepEqual({ org: fake.orgRole, team: fake.teamRole, project: fake.projectRole }, before)
+})
+
+test('proof-bearing binding cannot change original ID, selected scope or epoch', async () => {
+  const original = { ...IDENTITY, assuranceCredentialId: '00000000-0000-4000-8000-000000000004' }
+  for (const change of [{ teamId: 'different-team' }, { organizationId: 'different-org' },
+    { tokenVersion: 8 }, { assuranceCredentialId: '00000000-0000-4000-8000-000000000005' }]) {
+    const fake = new FakeBindingPrisma()
+    await assert.rejects(advanceBindingInTransaction(fake.asClient(), {
+      previousIdentity: original, nextIdentity: { ...original, ...change }, userId: USER_ID,
+    }), UoaLocalSessionBindingError)
+    assert.equal(fake.link.uoaTokenVersion, IDENTITY.tokenVersion)
+  }
+  await assert.rejects(advanceBindingInTransaction(new FakeBindingPrisma().asClient(), {
+    previousIdentity: IDENTITY, nextIdentity: original, userId: USER_ID,
+  }), UoaLocalSessionBindingError)
 })

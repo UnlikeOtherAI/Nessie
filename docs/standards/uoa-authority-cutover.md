@@ -222,3 +222,25 @@ author references, whether a copied `authorLabel` is present, and its digest.
 Changing that label invalidates the reviewed inventory. Apply clears only the
 reviewed human snapshots, preserving message bytes/IDs and agent/provider labels.
 No automatic migration clears these records ahead of reviewed apply.
+
+## Refresh retains its original
+
+An ordinary UOA refresh rotates transport credentials while retaining its exact
+original assurance reference, assurance ID, absolute deadline, client domain,
+connection, selected organisation/team and token version. The local decoder's
+new random UUID is discarded only after the confidential provider proof matches
+the predecessor's encrypted custody. Refresh creates no assurance row before or
+during successor publication; it reuses the existing stable custody ID. A legacy
+family with no proof may continue without one and cannot acquire a returned
+proof through refresh.
+
+Successor publication locks and rechecks that same original, including concurrent
+revocation, and compares the original credential binding in the family update.
+A rejected substitution rolls back the successor and all binding changes. The
+transport deadline cannot slide beyond its predecessor or original deadline.
+Proof-bearing cross-scope changes use UOA's non-consuming `INTERACTION_REQUIRED`
+outcome; the source family remains intact, including a resumed intent. Fresh
+target authorization creates its own family and original. Legacy no-proof switch
+mechanics do not issue original authority or lend a newer login's proof.
+
+Proof-bearing token exchanges require the explicit `assurance_version: 1` claim before any directory read or custody publication. Missing or unsupported versions fail closed; proof-free legacy exchanges remain proof-free. Database availability and transaction failures while reading or fencing original custody remain retryable and do not become definitive session revocations.

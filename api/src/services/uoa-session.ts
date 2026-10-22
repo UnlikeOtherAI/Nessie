@@ -1,4 +1,6 @@
 import { randomUUID } from 'node:crypto'
+import type { UoaAssuranceInput } from './uoa-assurance.js'
+import { sameOriginalAssurance } from './uoa-refresh-original.js'
 import type { SsoTheme } from '../contracts/auth.js'
 import type { UoaSessionIdentity } from '@nessie/schemas'
 import { safeFetch } from '@nessie/runtime'
@@ -216,7 +218,8 @@ export const parseUoaSessionExchange = (
   const expiresAt = typeof payload.assurance_expires_at === 'string'
     ? new Date(payload.assurance_expires_at) : undefined
   const carriesAssurance = assuranceRef || assuranceId || payload.assurance_expires_at !== undefined
-  if (carriesAssurance && (!assuranceRef || !assuranceId || !expiresAt
+    || claims.assurance_version !== undefined
+  if (carriesAssurance && (claims.assurance_version !== 1 || !assuranceRef || !assuranceId || !expiresAt
     || !Number.isFinite(expiresAt.getTime()) || expiresAt.getTime() <= Date.now())) {
     throw new Error('[uoa] token response carried incomplete assurance proof')
   }
@@ -361,11 +364,17 @@ const isSafeTeamSwitchFailure = (
 export const refreshUoaSession = async (input: {
   configUrl: string
   expectedIdentity: UoaSessionIdentity
+  expectedAssurance?: UoaAssuranceInput
   refreshToken: string
   teamSwitch?: UoaTeamSwitchTarget
 } & UoaSessionHttpDeps): Promise<UoaSessionExchange> => {
   const settings = loadUoaSettings()
   const configUrl = ensureStoredConfigUrl(settings, input.configUrl)
+  if (input.expectedAssurance?.id !== input.expectedIdentity.assuranceCredentialId
+    || (input.expectedAssurance && (input.expectedAssurance.clientDomain !== settings.domain
+      || input.expectedAssurance.expiresAt.getTime() <= Date.now()))) {
+    throw new UoaSessionRefreshError('[uoa] original refresh custody is unavailable', true)
+  }
   const tokenUrl = new URL(`${settings.baseUrl}/auth/token`)
   tokenUrl.searchParams.set('config_url', configUrl)
   let response: Response
@@ -426,23 +435,14 @@ export const refreshUoaSession = async (input: {
   }
   const refreshed = parsedRefresh.exchange
   const selected = resolveExternalTeamSelection(refreshed.identity.team)
-  // Subject equality and a non-regressing epoch are the two facts that prove
-  // the successor is the same person's credential; both stay strict.
-  //
-  // The successor's TEAM is deliberately not compared on an ordinary
-  // refresh. UOA can commit a team change on its own side, and with a
-  // silent switch in the product a drifted team is the ordinary way a
-  // committed switch surfaces on the next refresh — refusing it would make a
-  // *successful* switch look like a logout. Team is not an identity
-  // claim, so adopting it substitutes nothing: the caller re-derives the local
-  // binding from the successor's own team and fails closed if it does not
-  // map. An explicit switch keeps exact-target equality (requirement 2d): that
-  // request named a team, so anything else is a refusal.
-  const expectedTeam = input.teamSwitch
+  // An ordinary refresh retains its exact original epoch and selected scope.
+  // An explicit legacy switch still names its target; proof-bearing switches
+  // require fresh authorization upstream and cannot replace original custody.
+  const expectedTeam = input.teamSwitch ?? input.expectedIdentity
   if (
     input.expectedIdentity.tokenVersion === null
     || refreshed.identity.externalSubject !== input.expectedIdentity.subject
-    || refreshed.identity.uoaTokenVersion < input.expectedIdentity.tokenVersion
+    || refreshed.identity.uoaTokenVersion !== input.expectedIdentity.tokenVersion
     || (
       expectedTeam
       && (
@@ -455,6 +455,19 @@ export const refreshUoaSession = async (input: {
       '[uoa] refresh response changed the bound session identity',
       true,
     )
+  }
+  const original = input.expectedAssurance
+  if (original?.id !== input.expectedIdentity.assuranceCredentialId
+    || !sameOriginalAssurance(original, refreshed.assurance)
+    || (original && (selected.organizationId !== input.expectedIdentity.organizationId
+      || selected.teamId !== input.expectedIdentity.teamId))) {
+    throw new UoaSessionRefreshError('[uoa] refresh response replaced its original session proof', true)
+  }
+  // No directory or service request may use a substituted proof. Normalize only
+  // the decoder's ephemeral local ID after the complete original matches.
+  if (original && refreshed.assurance) {
+    refreshed.assurance = { ...refreshed.assurance, id: original.id }
+    refreshed.identity = { ...refreshed.identity, assuranceCredentialId: original.id }
   }
   return {
     ...refreshed,

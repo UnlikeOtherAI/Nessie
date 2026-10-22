@@ -1,4 +1,4 @@
-import { persistUoaExchangeAssurance } from './uoa-assurance.js'
+import type { UoaRefreshRequest } from './uoa-refresh-original.js'
 import type { EncryptionKeyRingInput, UoaAssuranceResolver } from '@nessie/runtime'
 import type { PrismaClient } from '@prisma/client'
 import type { UoaSessionIdentity } from '@nessie/schemas'
@@ -13,23 +13,10 @@ import {
   UoaSessionRefreshError,
   writeUoaLocale,
   type UoaSessionExchange,
+  type UoaSessionHttpDeps,
 } from './uoa-session.js'
-import {
-  confirmUoaTeamSwitchAccess,
-  materializeUoaTeam,
-  materializeUoaTeamSwitch,
-} from './uoa-team-switch.js'
+import { confirmUoaTeamSwitchAccess, materializeUoaTeamSwitch } from './uoa-team-switch.js'
 import { UoaTeamSwitchError } from './uoa-team-switch-intent.js'
-
-/** Did UOA answer this refresh with a team other than the bound one? */
-const teamDrifted = (
-  expected: UoaSessionIdentity,
-  identity: UoaSessionExchange['identity'],
-): boolean => {
-  const selected = resolveExternalTeamSelection(identity.team)
-  return selected.organizationId !== expected.organizationId
-    || selected.teamId !== expected.teamId
-}
 
 const safeSwitchCode = (
   error: UoaSessionRefreshError,
@@ -46,6 +33,7 @@ const safeSwitchCode = (
 
 export type UoaRefreshCallbackOptions = {
   assuranceResolver?: UoaAssuranceResolver
+  http?: UoaSessionHttpDeps
   encryption: EncryptionKeyRingInput
   /**
    * Where a failed system-agent bootstrap on a materialized team is reported
@@ -59,50 +47,24 @@ export const createUoaRefreshCallbacks = (
   prisma: PrismaClient,
   options: UoaRefreshCallbackOptions,
 ) => ({
-  refreshUoaSession: async (upstream: {
-    configUrl: string
-    expectedIdentity: UoaSessionIdentity
-    refreshToken: string
-    userId: string
-    localeToWrite?: string
-    teamSwitch?: { organizationId: string; teamId: string }
-  }) => {
+  refreshUoaSession: async (upstream: UoaRefreshRequest) => {
     let refreshed: Awaited<ReturnType<typeof refreshUoaSession>>
     try {
-      refreshed = await refreshUoaSession(upstream)
-      await persistUoaExchangeAssurance(prisma, refreshed, options.encryption)
+      refreshed = await refreshUoaSession({ ...upstream, ...options.http })
       if (upstream.teamSwitch) {
-        // UOA has committed the switch. Confirm product service access using
-        // its verified target proof; a response loss retries the pending intent
-        // and UOA's deterministic refresh successor without publishing locally.
+        // Legacy no-proof explicit grants retain exact target confirmation and
+        // product bootstrap. No original custody is issued along this path.
         await confirmUoaTeamSwitchAccess({ sourceIdentity: {
           subject: refreshed.identity.externalSubject,
           organizationId: upstream.teamSwitch.organizationId, teamId: upstream.teamSwitch.teamId,
           tokenVersion: refreshed.identity.uoaTokenVersion,
           assuranceCredentialId: refreshed.identity.assuranceCredentialId,
         }, target: upstream.teamSwitch }, { assuranceResolver: options.assuranceResolver })
-        await materializeUoaTeamSwitch(prisma, {
-          identity: refreshed.identity,
+        await materializeUoaTeamSwitch(prisma, { identity: refreshed.identity,
           onSystemAgentsBootstrapError: options.onSystemAgentsBootstrapError,
-          target: upstream.teamSwitch,
-          userId: upstream.userId,
-        })
-      } else if (
-        teamDrifted(upstream.expectedIdentity, refreshed.identity)
-      ) {
-        // An ordinary refresh whose successor names a different team is
-        // adopted, not refused (see `refreshUoaSession`). Adoption has to land
-        // on a real local org/project/team, so it materializes the successor's
-        // own team exactly as a switch materializes its target — and the
-        // binding advance then fails closed if it still does not resolve.
-        // Same-team refreshes — every ordinary rotation — skip this
-        // entirely and are byte-identical to before.
-        await materializeUoaTeam(prisma, {
-          identity: refreshed.identity,
-          onSystemAgentsBootstrapError: options.onSystemAgentsBootstrapError,
-          userId: upstream.userId,
-        })
+          target: upstream.teamSwitch, userId: upstream.userId })
       }
+
     } catch (error) {
       if (
         error instanceof UoaSessionRefreshError
