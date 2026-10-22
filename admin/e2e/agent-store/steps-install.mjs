@@ -52,6 +52,7 @@ export const installSteps = async (context, viewport) => {
     assert.match(errorClass ?? '', /text-xs/)
     assert.match(errorClass ?? '', /text-\[color:var\(--danger-text\)\]/)
   }
+  await nameField.scrollIntoViewIfNeeded()
   await shoot(page, viewport, 'install-dialog-name-error')
   await form.getByLabel('Name').fill('Refund Desk')
   assert.equal(await form.getByLabel('Name').getAttribute('aria-invalid'), null)
