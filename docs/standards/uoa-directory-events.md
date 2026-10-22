@@ -9,6 +9,15 @@ never bypasses that cleanup or grants identity authority. See
 [UOA authority cutover](uoa-authority-cutover.md). Local accounts retain their
 existing local profiles.
 
+UOA issues genuine version-one proof after fresh completed independent confidential
+authorization, including below the legacy enforcement floor. Raising
+`minimum_assurance_version` is not a prerequisite for that issuance. Verify an
+actual fresh Nessie authorization has the exact selected organisation/team and
+original confidential custody before promoting the strict consumer. Another
+product's global proof cannot establish Nessie's scope. Proof-less legacy
+refresh families never acquire authority from a later sign-in. Producer issuance,
+the protected deployment floor and reviewed identity cleanup are separate gates.
+
 The producer is `UnlikeOtherAI/UnlikeOtherAuthenticator`, not the marketing
 website repository. UOA writes reference-only directory outbox rows in the same
 transaction as profile/avatar and organisation/team membership changes. Its
