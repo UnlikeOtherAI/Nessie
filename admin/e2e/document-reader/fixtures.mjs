@@ -94,6 +94,7 @@ export const installDocumentFixtures = async (
   } }
   const listedPages = structuredClone(includeArchive ? [...pages, archive] : pages)
   const scopedSpaces = structuredClone(spaces)
+  const documentFixture = { listedPages, otherSpace: scopedSpaces[1], extraSpace: null }
   const visibleSpace = readOnly ? { ...scopedSpaces[0], canWrite: false } : scopedSpaces[0]
   if (projectDocuments) Object.assign(visibleSpace, {
     name: 'Hotel operations — Documents', metadata: { projectDocuments: true },
@@ -139,7 +140,7 @@ export const installDocumentFixtures = async (
     if (path === '/api/knowledge-base/root') return json({
       myDocuments: personalSpace, projects: projectDocuments ? [{
         projectId, projectName: 'Hotel operations', space: visibleSpace,
-      }] : [], shared: [scopedSpaces[1]], agentHomes: [agentSpace],
+      }] : [], shared: [scopedSpaces[1], ...(documentFixture.extraSpace ? [documentFixture.extraSpace] : [])], agentHomes: [agentSpace],
       agentHomesTruncated: false, sharedTruncated: false, sharedWithMeCount: 0,
     })
     if (path === '/api/knowledge-base/spaces') {
@@ -172,5 +173,5 @@ export const installDocumentFixtures = async (
     if (path === `/api/agents/${agentId}/docs`) return json({ space: { ...agentSpace, canRead: true } })
     return shell.respond(route, request)
   })
-  return { ...shell, documentFixture: { listedPages, visibleSpace, otherSpace: scopedSpaces[1] } }
+  return { ...shell, documentFixture: Object.assign(documentFixture, { visibleSpace }) }
 }

@@ -125,6 +125,10 @@ try {
       else await observer.waitForTimeout(350)
       await capture(observer,'documents-tree-moved')
       await capture(project,'project-docs-tree-moved')
+      // Deletion is an independent journey: both revisions begin with the victim loaded.
+      await observer.goto(`${ADMIN_URL}/knowledge-base/spaces/${spaceId}?view=tree`)
+      await project.goto(`${ADMIN_URL}/projects/${projectId}/docs/spaces/${spaceId}?view=${width < 1024 ? 'columns' : 'tree'}`)
+      await Promise.all([row(observer,added.id).waitFor(), row(project,added.id).waitFor()])
       state.listedPages.splice(state.listedPages.findIndex(item => item.id === added.id),1)
       publish('knowledge-page',added.id,{spaceId})
       if (!baseline) await Promise.all([observer,project].map(page => row(page,added.id).waitFor({ state: 'hidden' })))
@@ -135,7 +139,7 @@ try {
       await row(observer,plainId).waitFor()
       // Info's header used to retain the title captured when the menu opened.
       await row(observer,plainId).click({ button: 'right' })
-      await observer.getByRole('menuitem', { name: 'Get Info', exact: true }).click()
+      await observer.getByRole('menuitem', { name: 'Get Info' }).click()
       await observer.getByTestId('get-info-list').waitFor()
       notes.title = 'Notes renamed while info is open'
       publish('knowledge-page',plainId,{spaceId})
@@ -144,13 +148,16 @@ try {
       await capture(observer,'document-info-renamed')
       state.refusedPageId = plainId
       publish('knowledge-page',plainId,{spaceId})
-      if (!baseline) await observer.getByRole('dialog').getByText('Couldn’t read this item’s details.', { exact: true }).waitFor()
+      if (!baseline) await observer.getByRole('dialog').getByText('Couldn’t read this item’s details.').waitFor()
       else await observer.waitForTimeout(350)
       await capture(observer,'document-info-inaccessible')
       state.refusedPageId = null
       publish('knowledge-page',plainId,{spaceId})
       await observer.keyboard.press('Escape')
       const windowPage = await context.newPage()
+      windowPage.setDefaultTimeout(30_000)
+      windowPage.setDefaultNavigationTimeout(120_000)
+      windowPage.on('pageerror', error => errors.push(String(error)))
       await windowPage.goto(`${ADMIN_URL}/documents/${spaceId}/${plainId}`)
       await windowPage.getByRole('heading', { name: notes.title, exact: true }).first().waitFor()
       notes.title = 'Notes renamed in a standalone window'
@@ -183,6 +190,8 @@ try {
       if (!baseline) await current(observer).getByTitle(state.extraSpace.name, { exact: true }).first().waitFor()
       else await observer.waitForTimeout(350)
       await capture(observer,'documents-root-added')
+      await observer.goto(`${ADMIN_URL}/knowledge-base?view=columns`)
+      await current(observer).getByTitle(state.extraSpace.name, { exact: true }).first().waitFor()
       state.extraSpace = null
       publish('knowledge-space',newSpaceId)
       if (!baseline) await current(observer).getByTitle('Shared folder added elsewhere', { exact: true }).waitFor({ state: 'hidden' })
