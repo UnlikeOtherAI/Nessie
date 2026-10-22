@@ -40,7 +40,7 @@ export const installSteps = async (context, viewport) => {
 
   // Required choices explain themselves at the field after an attempted submit.
   await form.getByLabel('Name').fill(' ')
-  await form.getByTestId('install-submit').click()
+  if (!process.argv.includes('--before')) await form.getByTestId('install-submit').click()
   const nameField = form.getByLabel('Name')
   if (!process.argv.includes('--before')) {
     assert.equal(await nameField.getAttribute('aria-invalid'), 'true')
