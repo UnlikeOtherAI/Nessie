@@ -34,7 +34,7 @@ const THEME_SWATCHES: Record<Exclude<BuiltInTheme, 'organization'>, readonly [st
   blckwhte: ['#f8f8f9', '#050505', '#ffffff'], contrast: ['#000000', '#facc15', '#ffffff'],
   daylight: ['#eef2f7', '#2563eb', '#111827'], forest: ['#0a160f', '#047857', '#e5eee8'],
   graphite: ['#101113', '#64748b', '#e5e7eb'], midnight: ['#0f172a', '#2563eb', '#e5e7eb'],
-  nebula: ['#2e1132', '#7c3aed', '#0b172a', '#ffffff'], nessie: ['#0b172a', '#1f6feb', '#ffffff'],
+  nebula: ['#3d123e', '#853a8c', '#1f1e1f', '#fdfdfd'], nessie: ['#0b172a', '#1f6feb', '#ffffff'],
   ocean: ['#07151c', '#0e7490', '#e4eef3'], rose: ['#150b11', '#e11d48', '#f2e4ea'],
   sandstone: ['#f1e9dc', '#b45309', '#2b2018'], sunset: ['#160d0a', '#c2410c', '#f2e7df'],
   system: ['#eef2f7', '#7c3aed', '#111827'],

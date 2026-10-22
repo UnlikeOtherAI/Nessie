@@ -284,5 +284,38 @@
     "confirm": "Vypnout",
     "saved": "Regiony hostování uloženy.",
     "saveFailed": "Regiony hostování se nepodařilo uložit."
+  },
+  "pricing": {
+    "heading": "Kredity za 1 milion tokenů",
+    "input": "Vstup",
+    "output": "Výstup",
+    "unit": "Jiné využití",
+    "cachedInput": "Vstup z mezipaměti",
+    "modelName": "Název modelu",
+    "providerId": "ID poskytovatele",
+    "loading": "Načítání cen…",
+    "unavailable": "Cena není dostupná",
+    "variable": "Ceny se liší · rozbalte podrobnosti",
+    "summary": "{{input}} vstup · {{output}} výstup kreditů / 1 mil. tokenů",
+    "expand": "Zobrazit ceny a podrobnosti modelu {{model}}",
+    "collapse": "Skrýt ceny a podrobnosti modelu {{model}}",
+    "scope": "Ceny vycházejí z aktuálních platebních podmínek vybraného týmu. Rozbalte model pro ceny a podrobnosti.",
+    "estimate": "Odhady od UnlikeOtherAI. Skutečná cena závisí na využití a podmínkách poskytovatele; sazby se mohou změnit.",
+    "peak": "Špička",
+    "offpeak": "Mimo špičku",
+    "timeBands": "Časy ve špičce a mimo ni určuje poskytovatel.",
+    "context": "Kontext: {{min}}–{{max}} tokenů",
+    "receipt": "Vyžaduje doklad poskytovatele",
+    "expired": "Platnost podkladu ceny vypršela",
+    "otherUnit": "Účtováno podle {{unit}}; sazba za tokeny není dostupná.",
+    "reasons": {
+      "missing": "Cena za tokeny není dostupná.",
+      "invalid": "Cenu poskytovatele se nepodařilo ověřit.",
+      "currency": "Cena v kreditech není pro tuto měnu poskytovatele dostupná.",
+      "non_token": "Tento model se neúčtuje za milion tokenů.",
+      "dynamic": "Poskytovatel určí cenu při využití nebo ji zahrnuje do předplatného."
+    },
+    "noCollection": "Využití se sleduje v kreditech. Vybírání plateb je pro tento tým vypnuté.",
+    "loadFailed": "Ceny jsou dočasně nedostupné. Zkuste to později."
   }
 }
