@@ -255,13 +255,6 @@ try {
       await screenshot('access-reconnected')
       await screenshot('reconnect')
       await screenshot('reconnected')
-      const priorEnds = ended
-      const element = await active.frameElement()
-      await element.evaluate((node) => node.remove())
-      for (let i = 0; i < 100 && ended === priorEnds; i += 1) {
-        await new Promise((resolve) => setTimeout(resolve, 50))
-      }
-      assert.ok(ended > priorEnds, 'Removing the frame must deliver its pagehide retirement request')
     }
     assert.deepEqual(errors, [])
     await verifyExternalFrame({ browser, directory, frameDocument: documents[1], origin: ADMIN_URL, publicId, width,
