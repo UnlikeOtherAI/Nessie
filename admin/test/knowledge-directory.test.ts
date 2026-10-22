@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import test, { mock } from 'node:test'
 import { QueryClient } from '@tanstack/react-query'
 import { createApiClient } from '@nessie/client-core'
-import { KnowledgePageSummarySchema, type KnowledgeDirectoryPage } from '@nessie/schemas'
+import { KnowledgeItemInfoSchema, KnowledgePageSummarySchema, type KnowledgeDirectoryPage } from '@nessie/schemas'
 import { activateTeamContent, retireTeamContent } from '../src/lib/team-content-context.js'
 import { cacheKnowledgePage } from '../src/facades/knowledge/directory-cache.js'
 import { refreshKnowledgeDirectory } from '../src/facades/knowledge/directory-realtime.js'
@@ -114,4 +114,51 @@ test('a notification waits for the initial tree read and then replaces only its 
   assert.equal(cache.getQueryData<typeof page[]>(knowledgeKeys.pageSummaries(page.spaceId))![0].title,
     'Current after initial read')
   assert.equal(cache.getQueryState(knowledgeKeys.pageSummaries(page.spaceId))?.isInvalidated,false)
+}))
+
+
+test('folder metadata updates the cached Get Info location of its loaded descendants', () => withCache(cache => {
+  const childInfo = KnowledgeItemInfoSchema.parse({ id: id(7), target: 'page', kind: 'document', title: 'Plan',
+    mime: null, sizeBytes: '0', storageBytes: '0', retainedVersions: 0,
+    counts: { folders: 0, documents: 0, files: 0, spreadsheets: 0 }, truncated: false,
+    indexing: { indexed: 0, pending: 0, notIndexed: 0 }, createdBy: id(5), createdAt: time, updatedAt: time,
+    home: { ...result.home, parentPath: [{ id: page.id, title: page.title }] },
+    access: { mode: 'project', projectId: id(4), projectName: 'Delivery', memberCount: 1 }, taskId: null })
+  cache.setQueryData(knowledgeKeys.pageInfo(childInfo.id), childInfo)
+  cacheKnowledgePage(cache, page.id, { ...result, page: { ...page, title: 'Renamed folder' } })
+  assert.equal(cache.getQueryData<typeof childInfo>(knowledgeKeys.pageInfo(childInfo.id))?.home.parentPath[0].title,
+    'Renamed folder')
+}))
+
+test('space denial rechecks only loaded pages and retains independently granted page shares', () => withCache(async cache => {
+  cache.setQueryData(knowledgeKeys.sharedSubtree(page.spaceId, page.id), [page])
+  const paths: string[] = []
+  mock.method(globalThis, 'fetch', async (url: string) => {
+    paths.push(url)
+    return url.includes('/directory/spaces/') ? new Response('{}', { status: 403 })
+      : new Response(JSON.stringify({ data: { ...result, listInSpace: false } }))
+  })
+  const api = createApiClient({ baseUrl: 'http://localhost', token: 'test' })
+  await refreshKnowledgeDirectory(cache, api, { kind: 'knowledge-space', id: page.spaceId })
+  assert.deepEqual(paths, [`http://localhost/api/knowledge-base/directory/spaces/${page.spaceId}`,
+    `http://localhost/api/knowledge-base/directory/pages/${page.id}`])
+  assert.equal(cache.getQueryData<typeof page[]>(knowledgeKeys.sharedSubtree(page.spaceId, page.id))?.[0].id, page.id)
+}))
+
+
+test('revoking a shared folder retires the already loaded descendant body and rechecks its grant', () => withCache(async cache => {
+  const child = { ...page, id: id(7), parentPageId: page.id, kind: 'document' as const }
+  cache.setQueryData(knowledgeKeys.sharedSubtree(page.spaceId, page.id), [page,child])
+  cache.setQueryData(knowledgeKeys.page(child.id), { ...child, latestVersion: { body: 'Private body' } })
+  const paths: string[] = []
+  mock.method(globalThis, 'fetch', async (url: string) => {
+    paths.push(url)
+    return new Response('{}', { status: 403 })
+  })
+  const api = createApiClient({ baseUrl: 'http://localhost', token: 'test' })
+  await refreshKnowledgeDirectory(cache, api, { kind: 'knowledge-page', id: page.id, spaceId: page.spaceId })
+  assert.deepEqual(paths, [`http://localhost/api/knowledge-base/directory/pages/${page.id}`,
+    `http://localhost/api/knowledge-base/directory/pages/${child.id}`])
+  assert.equal(cache.getQueryData(knowledgeKeys.page(child.id)),null)
+  assert.deepEqual(cache.getQueryData(knowledgeKeys.sharedSubtree(page.spaceId, page.id)),[])
 }))

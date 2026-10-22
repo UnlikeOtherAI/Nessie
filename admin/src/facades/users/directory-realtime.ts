@@ -1,3 +1,4 @@
+import { cachePersonReferences } from './person-reference-cache'
 import type { QueryClient } from '@tanstack/react-query'
 import { ApiClientError } from '@nessie/client-core'
 import { UserRecordSchema, type DirectoryUpdatedEvent } from '@nessie/schemas'
@@ -8,10 +9,10 @@ import { settleDirectoryReads } from '../realtime/settle-reads'
 import { peopleKeys, userKeys } from './keys'
 
 type PersonEvent = Extract<DirectoryUpdatedEvent, { kind: 'person' }>
-const pending = new WeakMap<QueryClient, Map<string, { dirty: boolean; promise: Promise<void> }>>()
+const pending = new WeakMap<QueryClient, Map<string, { dirty: boolean; promise: Promise<UserRecord | null | undefined> }>>()
 
-export const cachePersonRecord = (cache: QueryClient, subject: string, row: UserRecord | null): void => {
-  const previous = cache.getQueryData<UserRecord[]>(userKeys.all)?.find((person) => person.uoaSub === subject)
+export const cachePersonRecord = (cache: QueryClient, subject: string, row: UserRecord | null, teamId?: string): void => {
+  const previous = cache.getQueryData<UserRecord[]>(userKeys.all)?.find((person) => person.uoaSub === subject || person.id === subject)
   const id = row?.id ?? previous?.id
   cache.setQueryData<UserRecord[]>(userKeys.all, (rows) => {
     if (!rows) return rows
@@ -24,9 +25,10 @@ export const cachePersonRecord = (cache: QueryClient, subject: string, row: User
   // Roster ordering and status filters belong to the bounded server page.
   void cache.invalidateQueries({ queryKey: peopleKeys.all })
   if (!id) return
+  cachePersonReferences(cache, id, row, subject, teamId)
   const patch = (message: ThreadMessageRecord): ThreadMessageRecord => message.userId === id
-    ? { ...message, author: row ? { id, displayName: row.displayName,
-      avatarUrl: null, avatarAttachmentId: null } : null } : message
+    ? { ...message, author: { id, displayName: row?.displayName ?? null,
+      avatarUrl: null, avatarAttachmentId: null } } : message
   cache.setQueriesData<ThreadMessagePages>({ predicate: (query) => query.queryKey[0] === 'threads'
     && (query.queryKey[2] === 'messages' || query.queryKey[2] === 'replies'),
   }, (data) => data && { ...data, pages: data.pages.map((page) => ({ ...page, data: page.data.map(patch) })) })
@@ -36,16 +38,17 @@ export const cachePersonRecord = (cache: QueryClient, subject: string, row: User
 }
 
 /** One exact authorized read; a later event received during that read runs again. */
-export const refreshPersonDirectory = (cache: QueryClient, api: ApiClient, event: PersonEvent): Promise<void> => {
+export const refreshPersonDirectory = (cache: QueryClient, api: ApiClient, event: PersonEvent, teamId?: string): Promise<UserRecord | null | undefined> => {
   const content = readTeamContentContext()
-  if (!content.key) return Promise.resolve()
+  if (!content.key) return Promise.resolve(undefined)
   let reads = pending.get(cache)
   if (!reads) { reads = new Map(); pending.set(cache, reads) }
-  const key = `${content.generation}:${event.id}`
+  const key = `${content.generation}:${event.source ?? 'uoa'}:${event.id}`
   const existing = reads.get(key)
   if (existing) { existing.dirty = true; return existing.promise }
-  const entry = { dirty: false, promise: Promise.resolve() }
+  const entry = { dirty: false, promise: Promise.resolve<UserRecord | null | undefined>(undefined) }
   entry.promise = (async () => {
+    let latest: UserRecord | null | undefined
     do {
       entry.dirty = false
       await settleDirectoryReads(cache, [{ queryKey: userKeys.all, exact: true }, {
@@ -54,15 +57,22 @@ export const refreshPersonDirectory = (cache: QueryClient, api: ApiClient, event
       }])
       if (!isCurrentTeamContent(content)) return
       try {
-        const person = await api.get(`/api/users/by-subject/${encodeURIComponent(event.id)}`, UserRecordSchema)
+        const path = event.source === 'local' ? `/api/users/${encodeURIComponent(event.id)}/directory`
+          : `/api/users/by-subject/${encodeURIComponent(event.id)}`
+        const person = await api.get(path, UserRecordSchema)
         if (!isCurrentTeamContent(content)) return
-        cachePersonRecord(cache, event.id, person)
+        latest = person
+        cachePersonRecord(cache, event.id, person, teamId)
       } catch (error) {
         if (!isCurrentTeamContent(content)) return
-        if (error instanceof ApiClientError && [403, 404].includes(error.status)) cachePersonRecord(cache, event.id, null)
+        if (error instanceof ApiClientError && [403, 404].includes(error.status)) {
+          latest = null
+          cachePersonRecord(cache, event.id, null, teamId)
+        }
         else throw error
       }
     } while (entry.dirty && isCurrentTeamContent(content))
+    return latest
   })().finally(() => reads.delete(key))
   reads.set(key, entry)
   return entry.promise

@@ -1,5 +1,6 @@
 import { createHmac, timingSafeEqual } from 'node:crypto'
 import { z } from 'zod'
+import { invalidateUoaLiveCaches } from '@nessie/runtime'
 import type { PrismaClient } from '@prisma/client'
 import { teamScope } from '@nessie/db'
 import type { WsScope } from '@nessie/schemas'
@@ -34,6 +35,7 @@ export const acceptUoaDirectoryEvent = async (
   input: { event: UoaDirectoryEvent; domain: string; prisma: PrismaClient; realtime: DirectoryPublisher },
 ): Promise<void> => {
   if (input.event.domain !== input.domain) throw new Error('UOA_DIRECTORY_DOMAIN_MISMATCH')
+  invalidateUoaLiveCaches(input.event.organizationId)
   const teams = await input.prisma.team.findMany({ where: {
     externalOrgId: input.event.organizationId, externalTeamId: input.event.teamId,
     project: { organization: { externalOrgId: input.event.organizationId } },

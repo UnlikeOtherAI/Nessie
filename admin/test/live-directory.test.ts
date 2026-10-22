@@ -1,3 +1,4 @@
+import { teamKeys } from '../src/facades/team/keys.js'
 import assert from 'node:assert/strict'
 import test, { mock } from 'node:test'
 import { QueryClient } from '@tanstack/react-query'
@@ -139,3 +140,17 @@ test('project renames patch the project row and channel breadcrumbs without a ca
   assert.equal(cache.getQueryState(projectKeys.all)?.isInvalidated, false)
   assert.equal(cache.getQueryState(channelKeys.all)?.isInvalidated, false)
 }))
+
+test('project additions repair their selected team placement without reloading the team directory', () =>
+  withCache((cache) => {
+    const key = teamKeys.all
+    cache.setQueryData(key, [{ id: id(4), projectId: id(12), projectIds: [id(12)] },
+      { id: id(13), projectId: id(14), projectIds: [id(14)] }])
+    cacheDirectoryProject(cache, project.id, { ...project, teamId: channel.teamId })
+    const teams = cache.getQueryData<{ id: string; projectIds: string[] }[]>(key)!
+    assert.deepEqual(teams[0].projectIds, [id(12), project.id])
+    assert.deepEqual(teams[1].projectIds, [id(14)])
+    assert.equal(cache.getQueryState(key)?.isInvalidated, false)
+    cacheDirectoryProject(cache, project.id, null)
+    assert.deepEqual(cache.getQueryData<typeof teams>(key)?.[0].projectIds, [id(12)])
+  }))

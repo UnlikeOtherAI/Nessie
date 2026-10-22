@@ -90,17 +90,19 @@ export const listRealtimeEventsAfterCursor = async (
     channelIds: string[]
     organizationId: string
     userId: string
+    teamId?: string
   },
 ): Promise<RealtimeReplayPage> => {
   const result = await pool.query<RealtimeEventRow>(
     `
-      SELECT id, organization_id, channel_id, recipient_user_id, event_type, payload, created_at
+      SELECT id, organization_id, channel_id, recipient_user_id, team_id, event_type, payload, created_at
       FROM realtime_events
       WHERE organization_id = $1
         AND id > $2
         AND (
           channel_id = ANY($3::uuid[])
           OR recipient_user_id = $4
+          OR team_id = $6::uuid
         )
       ORDER BY id ASC
       LIMIT $5
@@ -111,6 +113,7 @@ export const listRealtimeEventsAfterCursor = async (
       input.channelIds,
       input.userId,
       MAX_REPLAY_EVENTS + 1,
+      input.teamId ?? null,
     ],
   )
 
@@ -622,6 +625,7 @@ export class PgRealtimeTransport {
     channelIds: string[]
     organizationId: string
     userId: string
+    teamId?: string
   }): Promise<RealtimeReplayPage> {
     return listRealtimeEventsAfterCursor(this.pool, input)
   }

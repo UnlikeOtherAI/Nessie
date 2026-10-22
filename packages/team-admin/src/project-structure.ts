@@ -67,6 +67,7 @@ export const mapProjectRecord = (project: ProjectWithCounts): ProjectRecord => (
   avatarAttachmentId: project.avatarAttachmentId,
   description: project.description ?? null,
   organizationId: parseOrganizationId(project.organizationId),
+  teamId: project.team ? parseTeamId(project.team.id) : undefined,
   visibility: project.visibility as ProjectRecord['visibility'],
   memberCount: project.members.length,
   teamCount: project.team ? 1 : project.teams.length,

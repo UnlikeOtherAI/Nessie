@@ -11,6 +11,13 @@ if (!output) throw new Error('Set LIVE_DIRECTORY_EVIDENCE_DIR outside the worktr
 const before = process.env.LIVE_DIRECTORY_BASELINE === '1'
 const revision = before ? 'before' : 'after'
 const at = '2026-10-22T12:00:00.000Z'
+const newPersonId = '83000000-0000-4000-8000-000000000887'
+const personSubject = 'uoa-opaque-live-person'
+const person = { id: sidebar.personId, uoaSub: personSubject, email: null, displayName: 'Jakub Rafaj',
+  role: 'member', createdAt: at, updatedAt: at, channelIds: [sidebar.personDmId] }
+const personDm = { ...baseChannels[0], id: sidebar.personDmId, defaultThreadId: sidebar.personDmThreadId,
+  label: 'Direct Message', slug: null, type: 'dm', visibility: 'private', scope: undefined,
+  dmUserId: sidebar.personId, memberRole: 'member', lastMessageAt: at }
 const newAgentId = '83000000-0000-4000-8000-000000000888'
 const project = { id: ids.project, organizationId: ids.org, name: 'Delivery', avatarEmoji: null,
   avatarAttachmentId: null, memberCount: 1, channelCount: 2, teamCount: 1, createdAt: at }
@@ -43,12 +50,17 @@ const setup = async (browser, name, state) => {
       if (method === 'PUT') {
         state.agents[0] = { ...state.agents[0], ...request.postDataJSON() }
         await json(state.agents[0])
-        if (!before) publish('agent.updated', { agentId: agent.id })
+        if (!before) publish('directory.updated', { kind: 'agent', id: agent.id })
         return
       }
       return json(state.agents[0])
     }
     if (path === `/api/agents/${newAgentId}`) return json(state.agents.find((row) => row.id === newAgentId))
+    if (path === '/api/users') return json(state.users)
+    if (path.startsWith('/api/users/by-subject/')) {
+      const row = state.users.find((user) => user.uoaSub === decodeURIComponent(path.split('/').at(-1)))
+      return row ? json(row) : route.fulfill({ status: 404, json: { error: { code: 'NOT_FOUND', message: 'Person not found' } } })
+    }
     if (path === '/api/projects') return json([state.project])
     if (path === '/api/projects/directory') return json([projectEntry(state.project)],
       { hasMore: false, nextCursor: null, prevCursor: null })
@@ -61,8 +73,11 @@ const setup = async (browser, name, state) => {
       { hasMore: false, nextCursor: null, prevCursor: null })
     if (path.endsWith('/messages') && path.includes(baseChannels[0].defaultThreadId)) return json([{
       id: '83000000-0000-4000-8000-000000000999', threadId: baseChannels[0].defaultThreadId,
-      role: 'agent', userId: null, agentId: agent.id, content: 'I can help with this customer.',
+      role: 'assistant', userId: null, agentId: agent.id, content: 'I can help with this customer.',
       createdAt: at, reactions: [], rootMessageId: null,
+    }, { id: '83000000-0000-4000-8000-000000000997', threadId: baseChannels[0].defaultThreadId,
+      role: 'user', userId: person.id, author: { id: person.id, displayName: state.users[1].displayName },
+      content: 'I have the customer notes.', createdAt: at, reactions: [], rootMessageId: null,
     }], { hasMore: false, nextCursor: null, prevCursor: null })
     if (path.endsWith('/store-publication')) return json({ publishable: false, notPublishableReason: 'not_yours_to_edit' })
     return base.respond(route)
@@ -92,7 +107,9 @@ const browser = await launchBrowser()
 try {
   await mkdir(output, { recursive: true })
   for (const name of ['desktop', 'phone']) {
-    const state = { agents: [{ ...agent }], project: { ...project }, channels: baseChannels.map((row) => ({ ...row })),
+    const state = { agents: [{ ...agent }], project: { ...project }, channels: [...baseChannels.map((row) => ({ ...row })), { ...personDm }],
+      users: [{ id: ids.user, displayName: 'Reader', email: 'reader@example.test', role: 'owner',
+        createdAt: at, updatedAt: at, channelIds: baseChannels.map((row) => row.id) }, { ...person }],
       sockets: new Set() }
     const observer = await setup(browser, name, state)
     const detail = await setup(browser, name, state)
@@ -127,11 +144,12 @@ try {
       await capture(detail.page, 'agent-detail-renamed')
       await list.page.getByText(expectedName, { exact: true }).first().waitFor()
       await capture(list.page, 'agents-list-renamed')
-      if (!before) {
-        assert.equal(observer.reads.filter(({ path }) => path === `/api/agents/${agent.id}`).length, 1)
+      if (!before) assert.equal(observer.reads.filter(({ path }) => path === `/api/agents/${agent.id}`).length, 1)
+      {
         state.agents.push({ ...agent, id: newAgentId, name: 'New colleague', channelIds: [] })
-        observer.publish('agent.updated', { agentId: newAgentId })
-        await list.page.getByText('New colleague', { exact: true }).first().waitFor()
+        observer.publish('directory.updated', { kind: 'agent', id: newAgentId })
+        if (!before) await list.page.getByText('New colleague', { exact: true }).first().waitFor()
+        else await list.page.waitForTimeout(800)
         await capture(list.page, 'agents-list-added')
       }
       await menu.goto(`${ADMIN_URL}/channels/${baseChannels[0].id}`, { waitUntil: 'domcontentloaded' })
@@ -157,6 +175,39 @@ try {
       if (before) await menu.waitForTimeout(800)
       assert.equal(observer.reads.filter(({ path }) => path === '/api/channels').length, channelReads)
       await capture(menu, 'channel-renamed')
+      await menu.getByText('Jakub Rafaj', { exact: true }).first().waitFor()
+      await capture(menu, 'person-message-initial')
+      await detail.page.goto(`${ADMIN_URL}/channels/new`, { waitUntil: 'domcontentloaded' })
+      const recipients = detail.page.getByRole('textbox', { name: 'To', exact: true })
+      await recipients.fill('Jakub')
+      await detail.page.getByText('Jakub Rafaj', { exact: true }).first().waitFor()
+      await capture(detail.page, 'person-picker-initial')
+      const peopleReads = observer.reads.filter(({ path }) => path === '/api/users').length
+      const authorMessageReads = observer.reads.filter(({ path }) => path.endsWith('/messages')).length
+      state.users[1] = { ...state.users[1], displayName: 'Jakub Novák' }
+      observer.publish('directory.updated', { kind: 'person', id: personSubject })
+      const expectedPerson = before ? 'Jakub Rafaj' : 'Jakub Novák'
+      await menu.getByText(expectedPerson, { exact: true }).first().waitFor()
+      await detail.page.getByText(expectedPerson, { exact: true }).first().waitFor()
+      if (before) await menu.waitForTimeout(800)
+      await capture(menu, 'person-message-renamed')
+      await capture(detail.page, 'person-picker-renamed')
+      assert.equal(observer.reads.filter(({ path }) => path === '/api/users').length, peopleReads)
+      assert.equal(observer.reads.filter(({ path }) => path.endsWith('/messages')).length, authorMessageReads)
+      state.users.push({ ...person, id: newPersonId, uoaSub: 'uoa-new-live-person', displayName: 'New teammate' })
+      observer.publish('directory.updated', { kind: 'person', id: 'uoa-new-live-person' })
+      await recipients.fill('New teammate')
+      if (!before) await detail.page.getByText('New teammate', { exact: true }).first().waitFor()
+      else await detail.page.waitForTimeout(800)
+      await capture(detail.page, 'person-picker-added')
+      state.users.splice(1, 1)
+      observer.publish('directory.updated', { kind: 'person', id: personSubject })
+      await recipients.fill('Jakub')
+      if (!before) await detail.page.getByText('Jakub Novák', { exact: true }).waitFor({ state: 'hidden' })
+      else await detail.page.waitForTimeout(800)
+      await capture(detail.page, 'person-picker-removed')
+      if (!before) await menu.getByText('Unknown user', { exact: true }).first().waitFor()
+      await capture(menu, 'person-message-removed')
       assert.deepEqual(observer.errors, [])
       assert.deepEqual(detail.errors, [])
       results.push({ viewport: name, revision, reads: observer.reads, passed: true,

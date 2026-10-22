@@ -175,3 +175,9 @@ DeepCRM sync inventory fingerprints only the saved original at
 reviewed organisation and `deep-crm` product. Other sync metadata stays private;
 changing the original invalidates review. Cleanup preserves the captured source
 and product configuration and never replaces it with a later sign-in.
+
+The reviewed inventory also lists UOA-human Clients message IDs, their stable
+author references, whether a copied `authorLabel` is present, and its digest.
+Changing that label invalidates the reviewed inventory. Apply clears only the
+reviewed human snapshots, preserving message bytes/IDs and agent/provider labels.
+No automatic migration clears these records ahead of reviewed apply.
