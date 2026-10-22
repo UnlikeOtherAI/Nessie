@@ -37,14 +37,38 @@ try {
       rootKind: 'personal', projectId, projectName: 'Hotel operations', ownerAgentId: null,
       parentPath: page.parentPageId ? [{ id: folderId, title: state.listedPages[0].title },
         ...(page.parentPageId === nestedId ? [{ id: nestedId, title: 'Laundry' }] : [])] : [] })
-    await context.route('**/api/knowledge-base/directory/**', async route => {
+    const virtual = page => ({ id: page.id, title: page.title, kind: page.kind, status: page.status,
+      mime: null, sizeBytes: null, createdBy: page.createdBy, createdAt: page.createdAt,
+      updatedAt: page.updatedAt, indexing: { state: 'not_applicable' }, home: home(page) })
+    const shared = page => ({ ...virtual(page), access: 'view', sharedAt: page.createdAt,
+      sharedByUserId: page.createdBy })
+    for (const path of ['latest','shared-with-me','recent-pages']) {
+      await context.route(`**/api/knowledge-base/${path}*`, route => {
+        const page = state.listedPages.find(item => item.id === plainId)
+        const row = path === 'shared-with-me' ? shared(page) : path === 'latest' ? virtual(page)
+          : { id: page.id, spaceId, spaceName: state.visibleSpace.name, title: page.title,
+            kind: page.kind, status: page.status, updatedAt: page.updatedAt }
+        return route.fulfill({ json: { data: [row], meta: { hasMore: false, nextCursor: null, prevCursor: null } } })
+      })
+    }
+    await context.route('**/api/knowledge-base/pages/*/info', route => {
+      const page = state.listedPages.find(item => new URL(route.request().url()).pathname.endsWith(`${item.id}/info`))
+      return route.fulfill({ json: { data: { id: page.id, title: page.title, target: 'page', kind: page.kind,
+        mime: null, sizeBytes: '64', storageBytes: '64', retainedVersions: 1, truncated: false,
+        counts: { folders: 0, documents: 1, files: 0, spreadsheets: 0 },
+        indexing: { indexed: 0, pending: 0, notIndexed: 1 }, createdBy: page.createdBy,
+        createdAt: page.createdAt, updatedAt: page.updatedAt, home: home(page),
+        access: { mode: 'personal', shareCount: 0, canShare: true }, taskId: null } } })
+    })
+    await context.route('**/api/knowledge-base/directory/**' , async route => {
       const path = new URL(route.request().url()).pathname
       reads.push(path)
       const page = state.listedPages.find(item => path.endsWith(`/pages/${item.id}`))
       if (page) return route.fulfill({ json: { data: { page: documentListing([page])[0],
-        home: home(page), listInSpace: true, shared: null } } })
-      if (path.endsWith(`/spaces/${otherSpaceId}`)) return route.fulfill({ json: { data: {
-        space: state.otherSpace, root: state.otherSpace, rootKind: 'shared',
+        home: home(page), listInSpace: true, shared: page.id === plainId ? shared(page) : null } } })
+      const changedSpace = [state.otherSpace,state.extraSpace].find(space => space && path.endsWith(`/spaces/${space.id}`))
+      if (changedSpace) return route.fulfill({ json: { data: {
+        space: changedSpace, root: { ...changedSpace, spaceId: changedSpace.id }, rootKind: 'shared',
       } } })
       return route.fulfill({ status: 404, json: { error: { code: 'NOT_FOUND', message: 'Page not found' } } })
     })
@@ -99,6 +123,34 @@ try {
       if (!baseline) await row(observer,added.id).waitFor({ state: 'hidden' })
       await capture(observer,'documents-tree-deleted')
       await capture(project,'project-docs-tree-deleted')
+      // Info's header used to retain the title captured when the menu opened.
+      await row(observer,plainId).click({ button: 'right' })
+      await observer.getByRole('menuitem', { name: 'Get Info', exact: true }).click()
+      await observer.getByTestId('get-info-list').waitFor()
+      notes.title = 'Notes renamed while info is open'
+      publish('knowledge-page',plainId,{spaceId})
+      if (!baseline) await observer.getByRole('dialog').getByRole('heading', { name: notes.title }).waitFor()
+      else await observer.waitForTimeout(350)
+      await capture(observer,'document-info-renamed')
+      await observer.keyboard.press('Escape')
+      const windowPage = await context.newPage()
+      await windowPage.goto(`${ADMIN_URL}/documents/${spaceId}/${plainId}`)
+      await windowPage.getByRole('heading', { name: notes.title, exact: true }).first().waitFor()
+      notes.title = 'Notes renamed in a standalone window'
+      publish('knowledge-page',plainId,{spaceId})
+      if (!baseline) await windowPage.getByRole('heading', { name: notes.title, exact: true }).first().waitFor()
+      else await windowPage.waitForTimeout(350)
+      await capture(windowPage,'standalone-document-renamed')
+      await windowPage.close()
+      for (const [path,screen] of [['latest','latest-document-renamed'],['shared-with-me','shared-document-renamed']]) {
+        await observer.goto(`${ADMIN_URL}/knowledge-base/${path}?view=columns`)
+        await current(observer).getByText(notes.title, { exact: true }).first().waitFor()
+        notes.title = path === 'latest' ? 'Updated notes in Latest' : 'Updated notes shared with me'
+        publish('knowledge-page',plainId,{spaceId})
+        if (!baseline) await current(observer).getByText(notes.title, { exact: true }).first().waitFor()
+        else await observer.waitForTimeout(350)
+        await capture(observer,screen)
+      }
       await observer.goto(`${ADMIN_URL}/knowledge-base?view=columns`)
       await current(observer).getByText('Shared Documents', { exact: true }).first().waitFor()
       state.otherSpace.name = 'Shared folder renamed elsewhere'
@@ -108,6 +160,16 @@ try {
       }
       else await observer.waitForTimeout(350)
       await capture(observer,'documents-root-renamed')
+      const newSpaceId = '84000000-0000-4000-8000-000000000088'
+      state.extraSpace = { ...state.otherSpace, id: newSpaceId, name: 'Shared folder added elsewhere' }
+      publish('knowledge-space',newSpaceId)
+      if (!baseline) await current(observer).getByText(state.extraSpace.name, { exact: true }).first().waitFor()
+      else await observer.waitForTimeout(350)
+      await capture(observer,'documents-root-added')
+      state.extraSpace = null
+      publish('knowledge-space',newSpaceId)
+      if (!baseline) await current(observer).getByText('Shared folder added elsewhere', { exact: true }).waitFor({ state: 'hidden' })
+      await capture(observer,'documents-root-deleted')
       assert.equal(errors.length,0,errors.join('\n'))
       if (!baseline) assert.ok(reads.every(path => /\/directory\/(pages|spaces)\/[^/]+$/.test(path)))
       results.push({ width, revision, exactMetadataReads: reads.length, errors })
