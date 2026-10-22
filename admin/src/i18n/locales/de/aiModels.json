@@ -270,5 +270,38 @@
     "confirm": "Ausschalten",
     "saved": "Hosting-Regionen gespeichert.",
     "saveFailed": "Die Hosting-Regionen konnten nicht gespeichert werden."
+  },
+  "pricing": {
+    "heading": "Credits pro 1 Million Tokens",
+    "input": "Eingabe",
+    "output": "Ausgabe",
+    "unit": "Andere Nutzung",
+    "cachedInput": "Zwischengespeicherte Eingabe",
+    "modelName": "Modellname",
+    "providerId": "Anbieter-ID",
+    "loading": "Preise werden geladen…",
+    "unavailable": "Preis nicht verfügbar",
+    "variable": "Variable Preise · für Details aufklappen",
+    "summary": "{{input}} Eingabe · {{output}} Ausgabe-Credits / 1 Mio. Tokens",
+    "expand": "Preise und Details für {{model}} anzeigen",
+    "collapse": "Preise und Details für {{model}} ausblenden",
+    "scope": "Die Preise basieren auf den aktuellen Abrechnungsbedingungen des ausgewählten Teams. Klappen Sie ein Modell für Preise und Details auf.",
+    "estimate": "Schätzungen von UnlikeOtherAI. Die tatsächlichen Kosten hängen von der Nutzung und den Bedingungen des Anbieters ab; Preise können sich ändern.",
+    "peak": "Hauptzeit",
+    "offpeak": "Nebenzeit",
+    "timeBands": "Der Anbieter legt Haupt- und Nebenzeiten fest.",
+    "context": "Kontext: {{min}}–{{max}} Tokens",
+    "receipt": "Anbieterbeleg erforderlich",
+    "expired": "Preisnachweis abgelaufen",
+    "otherUnit": "Abrechnung nach {{unit}}; kein Tokenpreis verfügbar.",
+    "reasons": {
+      "missing": "Kein Tokenpreis verfügbar.",
+      "invalid": "Der Preis des Anbieters konnte nicht bestätigt werden.",
+      "currency": "Für diese Anbieterwährung ist kein Preis in Credits verfügbar.",
+      "non_token": "Dieses Modell wird nicht pro Million Tokens abgerechnet.",
+      "dynamic": "Der Anbieter ermittelt den Preis bei der Nutzung oder deckt ihn durch ein Abonnement ab."
+    },
+    "noCollection": "Die Nutzung wird in Credits erfasst. Für dieses Team werden keine Zahlungen eingezogen.",
+    "loadFailed": "Die Preise sind vorübergehend nicht verfügbar. Versuchen Sie es später erneut."
   }
 }

@@ -3,7 +3,7 @@ import { selectedTeamIdOf } from '@nessie/db'
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify'
 import type { ModelConfig } from '@nessie/config'
 import type { AuthorizedActionContext } from '@nessie/schemas'
-import { resolvePageLimit } from '@nessie/schemas'
+import { ModelCustomerPricesRequestSchema, ModelCustomerPricesSchema, resolvePageLimit } from '@nessie/schemas'
 import type { LedgerIdentityService } from '@nessie/runtime'
 import {
   ledgerAgentModelCatalogRequestHeaders,
@@ -28,6 +28,8 @@ import {
 } from '../services/inference-model-catalog.js'
 import { runInferenceModelTest } from '../services/inference-model-test.js'
 import type { PrismaClient as WidenedPrismaClient } from '../services/inference-control-plane-core.js'
+import { createUoaBillingClient, UoaBillingError } from '../services/uoa-billing-client.js'
+import { readModelCustomerPrices } from '../services/model-customer-pricing.js'
 
 /**
  * The owner-facing model catalogue: what this deployment can run, what is
@@ -85,6 +87,26 @@ export const registerInferenceModelCatalogRoutes = (
       actorContext,
       ledgerIdentity,
     }),
+  })
+
+  app.post('/api/inference/model-prices', async (request, reply) => {
+    const actorContext = requireActorContext(request, reply)
+    if (!actorContext || !requireOrgAdmin(actorContext, reply)) return reply
+    const body = parseInput(ModelCustomerPricesRequestSchema, request.body, reply)
+    if (!body) return reply
+    try {
+      const prices = await readModelCustomerPrices(await catalogueInput(actorContext),
+        await createUoaBillingClient(prisma, actorContext), body.models)
+      reply.header('Cache-Control', 'private, no-store')
+      return createApiResponse(ModelCustomerPricesSchema.parse(prices))
+    } catch (error) {
+      if (error instanceof UoaBillingError) {
+        sendApiError(reply, error.statusCode, error.code, error.message)
+        return reply
+      }
+      if (sendCatalogueError(reply, error)) return reply
+      throw error
+    }
   })
 
   app.get('/api/inference/model-catalog', async (request, reply) => {

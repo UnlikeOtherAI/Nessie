@@ -270,5 +270,38 @@
     "confirm": "Désactiver",
     "saved": "Régions d’hébergement enregistrées.",
     "saveFailed": "Les régions d’hébergement n’ont pas pu être enregistrées."
+  },
+  "pricing": {
+    "heading": "Crédits par million de jetons",
+    "input": "Entrée",
+    "output": "Sortie",
+    "unit": "Autre utilisation",
+    "cachedInput": "Entrée en cache",
+    "modelName": "Nom du modèle",
+    "providerId": "Identifiant du fournisseur",
+    "loading": "Chargement des prix…",
+    "unavailable": "Prix indisponible",
+    "variable": "Tarifs variables · développer pour les voir",
+    "summary": "{{input}} entrée · {{output}} sortie en crédits / 1 M de jetons",
+    "expand": "Afficher les prix et détails de {{model}}",
+    "collapse": "Masquer les prix et détails de {{model}}",
+    "scope": "Les prix suivent les conditions de facturation actuelles de l’équipe sélectionnée. Développez un modèle pour voir ses prix et détails.",
+    "estimate": "Estimations d’UnlikeOtherAI. Le coût réel dépend de l’utilisation et des conditions du fournisseur ; les tarifs peuvent changer.",
+    "peak": "Heures pleines",
+    "offpeak": "Heures creuses",
+    "timeBands": "Le fournisseur définit les heures pleines et creuses.",
+    "context": "Contexte : {{min}}–{{max}} jetons",
+    "receipt": "Justificatif du fournisseur requis",
+    "expired": "Justificatif de prix expiré",
+    "otherUnit": "Facturation selon {{unit}} ; aucun tarif par jeton disponible.",
+    "reasons": {
+      "missing": "Aucun tarif par jeton disponible.",
+      "invalid": "Le prix du fournisseur n’a pas pu être vérifié.",
+      "currency": "Le prix en crédits est indisponible pour cette devise du fournisseur.",
+      "non_token": "Ce modèle n’est pas facturé par million de jetons.",
+      "dynamic": "Le fournisseur détermine le prix lors de l’utilisation ou l’inclut dans un abonnement."
+    },
+    "noCollection": "L’utilisation est suivie en crédits. L’encaissement est désactivé pour cette équipe.",
+    "loadFailed": "Les prix sont temporairement indisponibles. Réessayez plus tard."
   }
 }
