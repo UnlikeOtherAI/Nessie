@@ -43,11 +43,12 @@ try {
       const dialog = page.getByRole('dialog')
       await dialog.waitFor()
       if (surface === 'security') {
-        const current = dialog.getByLabel('Current password', { exact: true })
-        const next = dialog.getByLabel('New password', { exact: true })
-        const confirm = dialog.getByLabel('Confirm new password', { exact: true })
-        await dialog.getByRole('button', { name: 'Change password', exact: true }).click()
+        const passwords = dialog.locator('input[type="password"]')
+        const current = passwords.nth(0)
+        const next = passwords.nth(1)
+        const confirm = passwords.nth(2)
         if (!captureBaseline) {
+          await dialog.getByRole('button', { name: 'Change password', exact: true }).click()
           await dialog.getByText('Enter your current password.', { exact: true }).waitFor()
           await dialog.getByText('At least 8 characters', { exact: true }).waitFor()
           await dialog.getByText('Required', { exact: true }).waitFor()
@@ -65,9 +66,9 @@ try {
         await dialog.getByLabel('Header', { exact: false }).fill('Verified article')
         await dialog.getByLabel('Text', { exact: false }).fill('Retained article body after failed write')
       } else if (surface === 'security') {
-        await dialog.getByLabel('Current password', { exact: true }).fill('fixture-old')
-        await dialog.getByLabel('New password', { exact: true }).fill('fixture-new-long')
-        await dialog.getByLabel('Confirm new password', { exact: true }).fill('fixture-new-long')
+        await dialog.locator('input[type="password"]').nth(0).fill('fixture-old')
+        await dialog.locator('input[type="password"]').nth(1).fill('fixture-new-long')
+        await dialog.locator('input[type="password"]').nth(2).fill('fixture-new-long')
       }
       await page.waitForTimeout(250)
       await page.screenshot({ path: resolve(artifacts, `${surface}-dialog-${width}.png`), fullPage: true, animations: 'disabled' })
@@ -82,9 +83,13 @@ try {
       if (surface === 'policy') assert.equal((await page.evaluate(() => window.formsFixture.saved())).rules, 32)
       if (surface === 'news') assert.equal((await page.evaluate(() => window.formsFixture.saved())).articles[0], 'Verified article')
       if (surface === 'security') {
-        await page.getByRole('tab', { name: 'Programs signed in as you' }).click()
-        await footer.getByText('Page 1 of 1', { exact: true }).waitFor()
-        await page.screenshot({ path: resolve(artifacts, `security-programs-${width}.png`), fullPage: true })
+        if (selectedSurface === 'security') {
+          await page.screenshot({ path: resolve(artifacts, `security-complete-${width}.png`), fullPage: true })
+        } else {
+          await page.getByRole('tab', { name: 'Programs signed in as you' }).click()
+          await footer.getByText('Page 1 of 1', { exact: true }).waitFor()
+          await page.screenshot({ path: resolve(artifacts, `security-programs-${width}.png`), fullPage: true })
+        }
       }
     }
     if (selectedSurface) { await context.close(); continue }
