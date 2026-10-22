@@ -25,7 +25,7 @@ export const CrmJsonSchemaBuilder = ({
   value: Definition
   onChange: (value: Definition) => void
   disabled: boolean
-  errors?: Record<string, string>
+  errors?: Record<string, string | undefined>
   onErrorClear?: (name: string) => void
   depth?: number
   path?: string
