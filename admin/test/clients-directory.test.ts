@@ -96,3 +96,15 @@ test('an initial collection snapshot cannot overwrite a newer directory row', ()
   release(); await bootstrap; await change
   assert.equal(cache.getQueryData<typeof row[]>(commsContactListKeys.lists())?.[0]?.name, 'Newer name')
 }))
+
+test('stage renames repair cached Inbox row chips and preserve the conversation itself', () => withCache(async (cache) => {
+  const queue = { pages: [{ conversations: [{ id: id(20), topic: 'Preserved',
+    lifecycle: { key: 'lead', label: 'Lead' } }] }], pageParams: [null] }
+  cache.setQueryData(customerCommsKeys.conversations({}), queue)
+  mock.method(globalThis, 'fetch', async () => reply({ authority: null,
+    stages: { state: 'ready', teamId: id(1), provider: 'deepcrm', stages: [{ key: 'lead', label: 'Prospect' }] } }))
+  await refreshClientsDirectory(cache, api, { kind: 'crm-stages', id: id(1) })
+  const changed = cache.getQueryData<typeof queue>(customerCommsKeys.conversations({}))
+  assert.equal(changed?.pages[0]?.conversations[0]?.lifecycle.label, 'Prospect')
+  assert.equal(changed?.pages[0]?.conversations[0]?.topic, 'Preserved')
+}))
