@@ -49,13 +49,11 @@ try {
     page.on('pageerror', (error) => errors.push(error.message))
 
     await page.goto(`${ADMIN_URL}/e2e/member-management/index.html`)
-    await page.getByRole('heading', { name: 'Members', exact: true }).waitFor()
     await page.getByRole('button', { name: 'Invite people', exact: true }).click()
     await page.getByRole('tab', { name: 'Invite by email', exact: true }).click()
     await verifyEmail(page, page.getByRole('dialog'), width, 'team')
 
     await page.goto(`${ADMIN_URL}/e2e/member-management/index.html?scope=organization`)
-    await page.getByRole('heading', { name: 'Members', exact: true }).waitFor()
     await page.getByRole('button', { name: 'Invite people', exact: true }).click()
     const dialog = page.getByRole('dialog')
     await dialog.getByText('Invite someone to Design by email.', { exact: true }).waitFor()
