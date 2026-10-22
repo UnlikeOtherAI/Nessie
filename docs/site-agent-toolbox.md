@@ -119,7 +119,11 @@ cancellation aborts that wait and restores the chat drawer.
 
 ## Nessie's first-party current-page pilot
 
-The existing right-hand Help drawer owns the pilot's Help/Chat doorway. Its
+Every screen header owns one trailing Help/chat action, with the existing More
+menu handling narrow bars. Page rails contribute their guidance and opening
+callback; page bodies never add a second Help button. The shared right-hand
+rail shows the Help/Chat switch only when written guidance exists, otherwise
+it opens Chat alone. Its
 protected conversation uses left/right speech bubbles and a growing composer.
 Enter sends; Shift+Enter inserts a line break. New messages follow the latest
 reply unless the person is reading older messages, when **Latest messages**

@@ -84,7 +84,7 @@ export const CommsReader = ({ id }: { id: string }) => {
                   size={32}
                 />
                 <div className="min-w-0 flex-1">
-                  <h1 className="truncate text-sm font-semibold text-[color:var(--tx)]">{name}</h1>
+                  <h2 className="truncate text-sm font-semibold text-[color:var(--tx)]">{name}</h2>
                   <div className="truncate text-xs text-[color:var(--tx3)]" data-testid="reader-via">
                     {[
                       t('reader.via', { provider: providerName(t, conversation.provider), channel }),
