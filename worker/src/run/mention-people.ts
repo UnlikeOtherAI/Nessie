@@ -20,7 +20,7 @@ export const readWorkerMentionPeople = async (
 ): Promise<MentionCandidate[]> => {
   const channel = await deps.prisma.channel.findFirst({ where: {
     id: input.channelId, organizationId: input.organizationId,
-  }, select: { organization: { select: { externalOrgId: true } },
+  }, select: { organizationId: true, organization: { select: { externalOrgId: true } },
     systemChannelType: true, type: true, visibility: true, members: { select: { userId: true } },
   } })
   if (!channel) return []
