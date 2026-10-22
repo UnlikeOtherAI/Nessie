@@ -27,6 +27,13 @@ Channels agent entries, favourites, agent page, message author names, search
 and recipient pickers share the update. A refusal removes the row. A response
 from a retired team generation is discarded, including late refusals.
 
+Loaded task lists, boards, ticket details and epic pages repair matching assignee
+and owner display references from that exact record. Saved navigation cards never
+acquire profile fields, and renaming a private worker never replaces its public
+delegated-owner identity. Pending task snapshots settle before the exact read so
+that an older response cannot restore an old name. Assignment ids and task bodies
+remain unchanged; a missing assigned person is labelled as unknown, not unassigned.
+
 A second event received while the row is being read schedules one more read;
 multiple listeners receiving the same event do not each read it. Server-filtered
 Agents pages are invalidated separately: these are bounded pages whose keyset

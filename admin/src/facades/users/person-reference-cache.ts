@@ -6,11 +6,13 @@ import { agentKeys } from '../agents/keys'
 import { projectKeys } from '../projects/keys'
 import { taskKeys } from '../tasks/keys'
 import { teamKeys } from '../team/keys'
+import { cacheTaskIdentityReferences } from '../tasks/identity-reference-cache'
 
 /** Repair loaded name references; the owning product grants and assignments remain untouched. */
 export const cachePersonReferences = (
   cache: QueryClient, id: string, row: UserRecord | null, subject: string, teamId?: string,
 ): void => {
+  cacheTaskIdentityReferences(cache, 'user', id, row?.displayName ?? null)
   cache.setQueriesData<ProjectMemberRecord[]>({ queryKey: projectKeys.all,
     predicate: (query) => query.queryKey[2] === 'members',
   }, (rows) => rows?.map((member) => member.userId === id

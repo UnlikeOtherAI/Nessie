@@ -6,6 +6,7 @@ import { isCurrentTeamContent, readTeamContentContext } from '../../lib/team-con
 import { cacheAgentRecord } from './record-cache'
 import { agentKeys } from './keys'
 import { settleDirectoryReads } from '../realtime/settle-reads'
+import { taskIdentityReadFilters } from '../tasks/identity-reference-cache'
 
 // The shell and an open conversation share a socket and QueryClient. One
 // in-flight read per id coalesces their handlers; a later event schedules one
@@ -31,6 +32,7 @@ export const refreshAgentRecord = (
       entry.dirty = false
       try {
         await settleDirectoryReads(client, [
+          ...taskIdentityReadFilters,
           { queryKey: agentKeys.all, exact: true }, { queryKey: agentKeys.allScopes, exact: true },
           { queryKey: agentKeys.detail(agentId, content.generation), exact: true },
         ])
