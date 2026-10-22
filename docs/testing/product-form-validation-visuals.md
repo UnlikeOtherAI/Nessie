@@ -61,4 +61,6 @@ the seat field.
 The existing `test:e2e:credit-budgets` journey now clicks Add budget with a
 blank credit limit, asserts the field's error association and that no API write
 occurred, then creates a valid budget. The invalid state at 1280×900 and 390×844
-is captured in [the After screenshots](form-validation/product/credit-budgets/after/).
+is captured in [Before](form-validation/product/credit-budgets/before/) and
+[After](form-validation/product/credit-budgets/after/). The Before state keeps
+Add budget disabled without saying which field needs attention.
