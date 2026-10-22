@@ -125,6 +125,10 @@ try {
       else await observer.waitForTimeout(350)
       await capture(observer,'documents-tree-moved')
       await capture(project,'project-docs-tree-moved')
+      // Deletion is an independent journey: both revisions begin with the victim loaded.
+      await observer.goto(`${ADMIN_URL}/knowledge-base/spaces/${spaceId}?view=tree`)
+      await project.goto(`${ADMIN_URL}/projects/${projectId}/docs/spaces/${spaceId}?view=${width < 1024 ? 'columns' : 'tree'}`)
+      await Promise.all([row(observer,added.id).waitFor(), row(project,added.id).waitFor()])
       state.listedPages.splice(state.listedPages.findIndex(item => item.id === added.id),1)
       publish('knowledge-page',added.id,{spaceId})
       if (!baseline) await Promise.all([observer,project].map(page => row(page,added.id).waitFor({ state: 'hidden' })))
@@ -186,6 +190,8 @@ try {
       if (!baseline) await current(observer).getByTitle(state.extraSpace.name, { exact: true }).first().waitFor()
       else await observer.waitForTimeout(350)
       await capture(observer,'documents-root-added')
+      await observer.goto(`${ADMIN_URL}/knowledge-base?view=columns`)
+      await current(observer).getByTitle(state.extraSpace.name, { exact: true }).first().waitFor()
       state.extraSpace = null
       publish('knowledge-space',newSpaceId)
       if (!baseline) await current(observer).getByTitle('Shared folder added elsewhere', { exact: true }).waitFor({ state: 'hidden' })
