@@ -77,6 +77,8 @@ export const SiteAgentHostProvider = ({ children }: { children: ReactNode }) => 
       back: () => latest.current.navigation?.performBack(),
       onState: (state) => {
         if (state !== 'closed') return
+        const debug = Reflect.get(window, '__siteAgentJourneyFixture') as { events?: string[] } | undefined
+        debug?.events?.push(new Error('host closed').stack ?? 'host closed')
         setChatOpen(false)
         setActionHidden(false)
         const rail = currentRail()
