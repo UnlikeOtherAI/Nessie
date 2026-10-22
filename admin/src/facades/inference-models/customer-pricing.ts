@@ -19,12 +19,16 @@ export const useModelCustomerPrices = (models: { provider: string; model: string
     refetchInterval: 60_000,
   })
   const [clock, setClock] = useState(Date.now)
-  const expiresAt = query.data?.expiresAt
+  const now = Math.max(clock, Date.now())
+  const evidenceEnds = query.data?.models.flatMap((model) => model.dimensions.flatMap((dimension) =>
+    dimension.evidence_expires_at ? [Date.parse(dimension.evidence_expires_at)] : [])) ?? []
+  const deadline = query.data
+    ? Math.min(Date.parse(query.data.expiresAt), ...evidenceEnds.filter((end) => end > now)) : undefined
   useEffect(() => {
-    if (!expiresAt) return
-    const timer = window.setTimeout(() => setClock(Date.now()), Math.max(0, Date.parse(expiresAt) - Date.now()) + 1)
+    if (deadline === undefined) return
+    const timer = window.setTimeout(() => setClock(Date.now()), Math.max(0, deadline - Date.now()) + 1)
     return () => window.clearTimeout(timer)
-  }, [expiresAt])
-  const fresh = query.data && Date.parse(query.data.expiresAt) > Math.max(clock, Date.now())
+  }, [deadline])
+  const fresh = query.data && Date.parse(query.data.expiresAt) > now
   return { ...query, data: fresh ? query.data : undefined }
 }

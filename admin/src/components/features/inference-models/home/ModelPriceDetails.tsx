@@ -49,7 +49,9 @@ export const ModelPriceDetails = ({ row }: { row: CatalogueRow }) => {
     {price?.dimensions.length ? <dl className="grid gap-3 border-t border-[color:var(--sep)] pt-3">
       {price.dimensions.map((item, index) => {
         const expired = item.evidence_expires_at !== null && Date.parse(item.evidence_expires_at) <= Date.now()
-        const direction = t(item.unit === 'cached_tokens' ? 'pricing.cachedInput' : `pricing.${item.direction}`)
+        const direction = item.unit === 'cached_tokens'
+          ? item.direction === 'input' ? t('pricing.cachedInput') : item.label
+          : t(`pricing.${item.direction}`)
         const label = item.time_band
           ? `${t(`pricing.${item.time_band}`)} · ${direction}`
           : item.label
