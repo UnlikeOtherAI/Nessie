@@ -895,6 +895,16 @@ loaded on both revisions; no remount follows the deletion event. For matching ba
 captures set `KNOWLEDGE_LIVE_BASELINE=1`. This proves rendered cache behavior;
 PostgreSQL and real entitlement proof belong to the API leg. Native apps and
 production delivery are outside this gate.
+`@nessie/admin test:e2e:knowledge-identity` drives the real spreadsheet and project
+access readout at 1280 and 390 px with controlled HTTP, activity WebSocket and an
+open document SSE stream. Two initial peer frames are followed only by directory
+events: person/agent rename, null person name and removed identities must update
+both stationary cursor tags and presence tiles. It also covers nullable and
+renamed project members in the access readout. Set
+`KNOWLEDGE_IDENTITY_EVIDENCE_DIR` outside the checkout; use
+`KNOWLEDGE_IDENTITY_BASELINE=1` for base-revision stale states. This is rendered
+client proof, not an upstream provider or real producer proof.
+
 ### Clients metadata directory
 
 `test:live-directory` includes `admin/test/clients-directory.test.ts` and
