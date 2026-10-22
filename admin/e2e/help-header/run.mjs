@@ -95,7 +95,7 @@ try {
       }
       return fixture.respond(route, request)
     })
-    await context.route('**/site-agent/embed/**', (route) => route.fulfill({ contentType: 'text/html', body: frameDocument }))
+    await context.route(`${ADMIN_URL}/site-agent/embed/**`, (route) => route.fulfill({ contentType: 'text/html', body: frameDocument }))
     await context.route('**/__site-agent-fixture/auth', async (route) => {
       const scope = await route.request().frame().parentFrame()?.evaluate(() =>
         document.querySelector('[data-nessie-expected-team-scope]')?.getAttribute('data-nessie-expected-team-scope'))
