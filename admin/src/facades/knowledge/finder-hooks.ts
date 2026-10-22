@@ -42,10 +42,9 @@ const search = (params: Record<string, string | undefined>): string => {
 // ── The root column ─────────────────────────────────────────────────────────
 
 /**
- * One read for the whole root column. `staleTime` is 30s because the root
- * changes when a project is joined or a folder is shared — neither of which
- * happens while a person is looking at it — and `keepPreviousData` stops the
- * column blanking on every refetch.
+ * Initial root projection. Committed metadata notifications patch exact root
+ * rows while the view stays open; `keepPreviousData` preserves the column when
+ * a deliberate fresh route read is needed.
  */
 export const useKnowledgeRoot = (enabled = true) => {
   const apiClient = useApiClient()
