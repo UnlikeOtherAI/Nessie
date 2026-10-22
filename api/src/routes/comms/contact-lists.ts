@@ -20,6 +20,7 @@ import {
   renameContactList,
   readContactList,
 } from '../../services/comms/contact-lists/service.js'
+import { visibleCommsTeamIds } from '../../services/comms/access.js'
 import { resolveCommsConversationScope } from '../../services/comms/conversation-query.js'
 import type { RouteDeps } from '../types.js'
 import type { ContactRouteHelpers } from './contacts.js'
@@ -64,9 +65,13 @@ export const registerCommsContactListRoutes = (
   app.get('/api/comms/contact-lists/:id', async (request, reply) => {
     const actor = helpers.actorFor(request, reply)
     const params = actor && parseInput(IdParams, request.params, reply, 'params')
-    const scope = actor && params && await scopeFor(actor, reply)
+    const teams = actor && params && await visibleCommsTeamIds(prisma, actor)
+    const scope = actor && teams && { organizationId: actor.tenant.organizationId,
+      actorUserId: actor.actor.actorId, teamIds: teams, endpoints: [] }
     if (!actor || !params || !scope) return reply
-    try { return createApiResponse(CommsContactListSchema.parse(await readContactList(contacts, actor, scope, params.id))) }
+    try {
+      return createApiResponse(CommsContactListSchema.parse(await readContactList(contacts, actor, scope, params.id)))
+    }
     catch (error) {
       if (helpers.sendKnownError(reply, error)) return reply
       throw error

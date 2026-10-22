@@ -152,7 +152,11 @@ export const publishWsEvent = async (
   // a semantic replay is accepted without weakening different-payload checks.
   const persistedMessage = JSON.parse(JSON.stringify(input.message)) as WsEventMessage
   const organizationId = await resolveWsOrganizationId(pool, input.scopes)
-  if (!organizationId) {
+  // The replay ledger stores recipient/channel, not arbitrary scope conjunctions.
+  // Keep team-bound owner hints on the existing ephemeral team lane rather than
+  // replaying them later to that owner's socket standing in another team.
+  const boundOwner = findScope(input.scopes, 'user')?.teamId
+  if (!organizationId || boundOwner) {
     await notifyRealtime(pool, channel, {
       kind: 'ws',
       message: persistedMessage,
