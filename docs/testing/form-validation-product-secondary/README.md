@@ -95,8 +95,7 @@ The base composer form disabled **Plan with DeepWater** for a short question, so
 | Task Set create form | Captured | `validation-screenshots.mjs`; blank form and corrected create. |
 | Task Set item | Captured | `validation-screenshots.mjs`; blank submission/no write and corrected item. |
 | Platform skill create and category create | Captured | `validation.mjs` imports the actual dialogs. Baseline skill fields use native required controls; baseline category Add is disabled. Final dialogs show shared inline errors; invalid writes remain at zero. |
-| Platform skill category create | No paired capture in this tranche | Submit-time shared `FormField` error is already present in integration source; behavior is not visually verified here. |
-| Board create | Existing board-management journey asserts invalid field | Runner captures desktop; phone screenshot coverage remains a gap. |
+| Board create | Captured | `board-create-validation.mjs`; paired actual-component blank states at 1280/390, baseline silent-disabled submit vs final inline `Required`, zero writes. |
 | Trigger editor, ticket refusal | Existing trigger fixture captures both widths | `ticket-refused-*` state is captured by `admin/e2e/agent-triggers/run.mjs`. |
 | Trigger name and document/event/internal/social required fields | Static review only | Explicit payload validation / shared field errors; no paired invalid-state evidence in this tranche yet. |
 | Inference profile | No browser-native constraint | `noValidate`; creation stays disabled until name/model are chosen. |
@@ -124,3 +123,15 @@ The following surfaces were reviewed for native browser constraints, silent inva
 | Notification preferences | Controls autosave outside a form; incomplete quiet hours do not produce a request. |
 | App edit dialog | Explicit actions, no HTML required attributes; mutation validation is mapped through `FormField`. |
 | Agent card blocks | Controls are outside a form and use explicit `aria-required` / field-error wiring. |
+
+### Before and After — Board create
+
+#### 1280px
+
+![Before: blank board create dialog, desktop](before/board-create/empty-1280.png)
+![After: blank board create dialog with inline error, desktop](after/board-create/empty-1280.png)
+
+#### 390px
+
+![Before: blank board create dialog, phone](before/board-create/empty-390.png)
+![After: blank board create dialog with inline error, phone](after/board-create/empty-390.png)
