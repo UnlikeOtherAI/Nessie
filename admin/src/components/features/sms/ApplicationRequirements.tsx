@@ -77,7 +77,7 @@ export const ApplicationRequirements = ({ application, business, draft, onSaved,
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [directory.data])
   return <Section title={t('applicationDetails')}>
-    <form id={formId} className="grid gap-5" onSubmit={(event) => {
+    <form id={formId} className="grid gap-5" noValidate onSubmit={(event) => {
       event.preventDefault()
       void draft.run(async (row) => {
         await action.mutateAsync({ path: 'applications/' + row.id + '/save', body: {

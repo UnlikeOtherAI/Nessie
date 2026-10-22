@@ -102,6 +102,7 @@ export const ProfileEditorDialog = ({ editor, models, onClose, onSave }: {
     >
       <form
         className="grid gap-4 p-4"
+        noValidate
         onSubmit={(event) => {
           event.preventDefault()
           if (existing) leave()

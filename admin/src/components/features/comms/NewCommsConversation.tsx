@@ -1,5 +1,5 @@
 import { useOpenRoute } from '../../../navigation/useOpenRoute'
-import { useRef, useState } from 'react'
+import { useRef, useState, type FormEvent } from 'react'
 import { MessageSquarePlus } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
@@ -36,6 +36,8 @@ const FirstMessageForm = ({ sender, senders, choose, close, busy, onBusy }: {
   busy: boolean; onBusy: (busy: boolean) => void
 }) => {
   const { t } = useTranslation('comms')
+  const { t: commonT } = useTranslation('common')
+  const { t: mailT } = useTranslation('mailConnections')
   const navigate = useOpenRoute()
   const sms = useStartSmsConversation()
   const email = useStartEmailConversation()
@@ -44,6 +46,7 @@ const FirstMessageForm = ({ sender, senders, choose, close, busy, onBusy }: {
   const start = isEmail ? email : sms
   const [initial] = useState(emptyDraft)
   const [existingConversation, setExistingConversation] = useState('')
+  const [fieldErrors, setFieldErrors] = useState<{ to?: string; subject?: string; body?: string }>({})
   const draft = useDraft<FirstDraft>(draftKey('comms-first-message', sender.id), {
     initial, revive: reviveDraft,
     isEmpty: (value) => !value.to && !value.subject && !value.body && !value.attachments?.length,
@@ -84,24 +87,36 @@ const FirstMessageForm = ({ sender, senders, choose, close, busy, onBusy }: {
   const code = start.error instanceof ApiClientError ? start.error.code ?? '' : ''
   const creditRefusal = !isEmail && (isSmsCreditRefusal(start.error) || draft.draft.creditRefused === true)
   const filesNotReady = isEmail && (files.isUploading || files.staged.some((file) => file.status === 'error'))
-  return <form className="grid gap-4" onSubmit={(event) => { event.preventDefault(); void send() }}>
+  const submit = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault()
+    const address = event.currentTarget.querySelector<HTMLInputElement>('input[type="email"]')
+    const errors = {
+      ...(!draft.draft.to.trim() ? { to: commonT('required') }
+        : isEmail && address?.validity.typeMismatch ? { to: mailT('setup.validEmail') } : {}),
+      ...(isEmail && !draft.draft.subject.trim() ? { subject: commonT('required') } : {}),
+      ...(!draft.draft.body.trim() ? { body: commonT('required') } : {}),
+    }
+    setFieldErrors(errors)
+    if (!Object.keys(errors).length) void send()
+  }
+  return <form className="grid gap-4" noValidate onSubmit={submit}>
     <FormField label={t(lane + '.from')} required>
       {senders.length > 1 ? <Select disabled={busy} value={sender.id} onChange={(event) => choose(event.target.value)}>
         {senders.map((row) => <option key={row.id} value={row.id}>{row.label} · {row.address}</option>)}
       </Select> : <p>{sender.address}</p>}
     </FormField>
-    <FormField label={t(lane + '.to')} help={isEmail ? undefined : t('newSms.toHelp')} required>
+    <FormField error={fieldErrors.to} label={t(lane + '.to')} help={isEmail ? undefined : t('newSms.toHelp')} required>
       <Input autoComplete={isEmail ? 'email' : 'tel'} disabled={busy} inputMode={isEmail ? 'email' : 'tel'}
-        maxLength={isEmail ? 320 : 32} onChange={(event) => edit('to', event.target.value)}
+        maxLength={isEmail ? 320 : 32} onChange={(event) => { setFieldErrors((current) => ({ ...current, to: undefined })); edit('to', event.target.value) }}
         required type={isEmail ? 'email' : 'tel'} value={draft.draft.to} />
     </FormField>
-    {isEmail && <FormField label={t('newEmail.subject')} required>
-      <Input disabled={busy} maxLength={500} onChange={(event) => edit('subject', event.target.value)}
+    {isEmail && <FormField error={fieldErrors.subject} label={t('newEmail.subject')} required>
+      <Input disabled={busy} maxLength={500} onChange={(event) => { setFieldErrors((current) => ({ ...current, subject: undefined })); edit('subject', event.target.value) }}
         required value={draft.draft.subject} />
     </FormField>}
-    <FormField label={t(lane + '.message')} help={t(lane + '.messageHelp')} required>
+    <FormField error={fieldErrors.body} label={t(lane + '.message')} help={t(lane + '.messageHelp')} required>
       <Textarea disabled={busy} maxLength={isEmail ? 100_000 : 1600}
-        onChange={(event) => edit('body', event.target.value)} required rows={5} value={draft.draft.body} />
+        onChange={(event) => { setFieldErrors((current) => ({ ...current, body: undefined })); edit('body', event.target.value) }} required rows={5} value={draft.draft.body} />
     </FormField>
     {isEmail && <><ComposerAttachments attachments={files} disabled={busy} />
       <div><CommsAttachButton disabled={busy} files={files} /></div></>}
@@ -115,8 +130,7 @@ const FirstMessageForm = ({ sender, senders, choose, close, busy, onBusy }: {
       <button className="admin-button admin-button-secondary" disabled={busy} onClick={close}
         type="button">{t(lane + '.cancel')}</button>
       <button className="admin-button admin-button-primary" disabled={busy || filesNotReady || !sender.canReply
-        || Boolean(existingConversation)
-        || !draft.draft.to.trim() || !draft.draft.body.trim() || (isEmail && !draft.draft.subject.trim())}
+        || Boolean(existingConversation)}
         type="submit">{t(lane + '.send')}</button>
     </FormActions>
   </form>

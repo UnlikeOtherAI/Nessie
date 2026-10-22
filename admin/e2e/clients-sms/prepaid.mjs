@@ -2,6 +2,8 @@ import assert from 'node:assert/strict'
 import { join } from 'node:path'
 import { teamId } from './seed.mjs'
 
+const expectInlineValidation = process.env.FORM_VALIDATION_EXPECT_INLINE !== '0'
+
 export const verifyTeamPrepaid = async ({ page, origin, artifacts, control }) => {
   for (const width of [390, 1280]) {
     await control({ reset: true })
@@ -10,8 +12,21 @@ export const verifyTeamPrepaid = async ({ page, origin, artifacts, control }) =>
     await page.getByRole('heading', { name: 'Prepaid texts', exact: true }).waitFor()
     const credits = page.getByLabel(/^Additional credits for incoming texts/)
     const reserve = page.getByRole('button', { name: 'Set aside credits', exact: true })
+    if (expectInlineValidation) assert.ok(await reserve.isEnabled())
+    else assert.ok(await reserve.isDisabled())
+    await reserve.click()
+    if (expectInlineValidation) {
+      assert.equal(await credits.getAttribute('aria-invalid'), 'true')
+      await page.getByRole('alert').getByText('Required', { exact: true }).waitFor()
+    }
+    await page.screenshot({ path: join(artifacts, `team-prepaid-empty-validation-${width}.png`), fullPage: true })
     await credits.fill('0')
-    assert.ok(await reserve.isDisabled())
+    if (expectInlineValidation) {
+      await reserve.click()
+      assert.equal(await credits.getAttribute('aria-invalid'), 'true')
+      await page.getByRole('alert').getByText('Enter a number greater than zero.', { exact: true }).waitFor()
+    } else assert.ok(await reserve.isDisabled())
+    await page.screenshot({ path: join(artifacts, `team-prepaid-zero-validation-${width}.png`), fullPage: true })
     await credits.fill('10')
     await reserve.click()
     await page.getByText('Credits set aside: 10', { exact: true }).waitFor()

@@ -63,18 +63,16 @@ test('no message means no region, so nothing is announced', () => {
   assert.equal(renderFieldError('name', undefined), null)
 })
 
-// The wizard shipped this treatment and has call sites that key off the test
-// id, so the boxed markup and the passthrough are contract, not decoration.
-test('the boxed treatment keeps the wizard markup and its data-testid passthrough', () => {
+test('the shared inline treatment keeps its id and data-testid passthrough', () => {
   const markup = String(renderToStaticMarkup(renderFieldError('name', 'Required', 'wizard-name-error')))
   assert.match(markup, /^<div /)
   assert.match(markup, /data-testid="wizard-name-error"/)
   assert.match(markup, /id="name-error"/)
   assert.match(
     markup,
-    /rounded-md border border-\[var\(--danger-border\)\] bg-\[var\(--danger-soft\)\]/,
+    /mt-1 text-xs text-\[color:var\(--danger-text\)\]/,
   )
-  assert.match(markup, /px-2 py-1 text-xs text-\[var\(--danger-text\)\]/)
+  assert.doesNotMatch(markup, /rounded-md|bg-\[var\(--danger-soft\)\]/)
   assert.match(markup, /Required/)
 })
 

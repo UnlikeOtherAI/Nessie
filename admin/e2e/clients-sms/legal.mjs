@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import { join } from 'node:path'
 
 const ukAddress = 'b1f0c2d3-1111-4aaa-8bbb-000000000001'
+const expectInlineValidation = process.env.FORM_VALIDATION_EXPECT_INLINE !== '0'
 
 /** Provider-shaped metadata drives controls; the mock keeps synthetic filenames only. */
 export const verifyLegalDocuments = async ({ page, origin, artifacts, control }) => {
@@ -18,11 +19,25 @@ export const verifyLegalDocuments = async ({ page, origin, artifacts, control })
     if (width === 390) assert.equal(await addressSelect.inputValue(), ukAddress)
     assert.equal(await evidence.getByRole('button', { name: 'Save', exact: true }).isDisabled(), false)
     await evidence.getByRole('button', { name: 'Add a business address', exact: true }).click()
-    await page.getByRole('button', { name: 'Save address', exact: true }).scrollIntoViewIfNeeded()
+    const city = evidence.getByLabel(/^City\s*\*?$/)
+    const saveAddress = evidence.getByRole('button', { name: 'Save address', exact: true })
+    await city.fill('')
+    assert.equal(await saveAddress.isDisabled(), !expectInlineValidation,
+      `${width}px: empty address save button did not match the expected validation state`)
+    if (expectInlineValidation) {
+      await saveAddress.click()
+      assert.equal(await city.getAttribute('aria-invalid'), 'true', `${width}px: empty city had no inline error`)
+      assert.equal(await evidence.getByRole('alert').getByText('Required', { exact: true }).count(), 2,
+        `${width}px: both empty address fields have inline errors`)
+    }
+    await saveAddress.scrollIntoViewIfNeeded()
+    await page.screenshot({ path: join(artifacts, 'address-creation-empty-city-' + width + '.png'), fullPage: true })
+    await city.fill('London')
+    await saveAddress.scrollIntoViewIfNeeded()
     await page.screenshot({ path: join(artifacts, 'address-creation-' + width + '.png'), fullPage: true })
     if (width === 390) {
       await page.getByLabel(/^Region \/ state/).fill('London')
-      await page.getByRole('button', { name: 'Save address', exact: true }).click()
+      await saveAddress.click()
       await addressSelect.locator('option').nth(2).waitFor({ state: 'attached' })
       assert.notEqual(await addressSelect.inputValue(), ukAddress, 'The new address becomes the choice')
     } else {

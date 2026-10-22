@@ -106,7 +106,7 @@ export const TaskSetForm = ({ initial, identity, onSave, onSaved, saveAsItChange
   const type = (values: Partial<FormDraft>) => patch(values, true)
 
   return (
-    <form className="grid gap-8" onBlur={saveAsItChanges ? writes.flush : undefined} onSubmit={(event) => {
+    <form className="grid gap-8" noValidate onBlur={saveAsItChanges ? writes.flush : undefined} onSubmit={(event) => {
       event.preventDefault()
       if (saveAsItChanges) return
       const parsed = toInput(draft)

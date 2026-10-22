@@ -1,0 +1,122 @@
+import { ApiClientProvider, type ApiClient } from '@nessie/client-core'
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { createRoot } from 'react-dom/client'
+import { BrowserRouter } from 'react-router-dom'
+import {
+  AutomaticMembershipRulesPanel,
+} from '../../src/components/features/settings/AutomaticMembershipRulesPanel'
+import { CreateSecretDialog } from '../../src/components/features/settings/CreateSecretDialog'
+import { CreateTeamDialog } from '../../src/layouts/admin-shell/CreateTeamDialog'
+import { BootstrapPage } from '../../src/pages/BootstrapPage'
+import { LoginPage } from '../../src/pages/LoginPage'
+import { TelephoneProfileSection } from '../../src/pages/settings/TelephoneProfileSection'
+import { ApnsCard } from '../../src/pages/settings/push/ApnsCard'
+import { FcmCard } from '../../src/pages/settings/push/FcmCard'
+import { CreateStatusDialog } from '../../src/pages/settings/statuses/CreateStatusDialog'
+import { StatusScheduleForm } from '../../src/pages/settings/statuses/StatusScheduleForm'
+import type { UserStatusRecord } from '../../src/lib/api-client'
+import { activateTeamContent } from '../../src/lib/team-content-context'
+import { AuthSessionContext } from '../../src/providers/auth-session-context'
+import { LocalizationProvider } from '../../src/providers/LocalizationProvider'
+import { ThemeProvider } from '../../src/providers/ThemeProvider'
+import '../../src/styles.css'
+import { initializeLocalization } from '../../src/i18n/i18n'
+import '@nessie/sign-in-surface/styles.css'
+import '@nessie/sign-in-surface/story.css'
+
+await initializeLocalization()
+
+const ids = {
+  user: '78000000-0000-4000-8000-000000000001',
+  organization: '78000000-0000-4000-8000-000000000002',
+  team: '78000000-0000-4000-8000-000000000003',
+  status: '78000000-0000-4000-8000-000000000004',
+}
+const surface = new URLSearchParams(location.search).get('surface') ?? 'secrets'
+const calls: Array<{ body?: unknown; path: string }> = []
+const me = surface === 'telephone' || surface === 'team-create' ? {
+  auth: { providerId: surface === 'telephone' ? 'uoa' : 'local', providerType: surface === 'telephone' ? 'uoa' : 'local' },
+  context: { organizationId: ids.organization, projectId: null, teamId: ids.team },
+  memberships: [],
+  uoaTeams: [],
+  user: { id: ids.user, email: 'person@example.test', displayName: 'Fixture Person', roleIds: ['owner'] },
+} : null
+
+activateTeamContent({ apiOrigin: location.origin, userId: ids.user,
+  organizationId: ids.organization, teamId: ids.team })
+
+const status: UserStatusRecord = {
+  activeNow: false, agentEnabled: false, agentInstructions: null, clearAfterMinutes: null,
+  createdAt: '2026-10-01T00:00:00.000Z', emoji: '🌿', id: ids.status, isActive: true,
+  label: 'Focused', manualExpiresAt: null, organizationId: ids.organization, rules: [], schedules: [],
+  updatedAt: '2026-10-01T00:00:00.000Z', userId: ids.user,
+}
+const api = {
+  get: async (path: string) => {
+    calls.push({ path })
+    if (path === '/api/organization/automatic-membership') return {
+      domains: [], permissions: { manageDomains: true, manageReconciliation: true, manageRules: true },
+      provisioningEnabled: true, teamOptions: [],
+    }
+    if (path === '/api/voice/telephone/profile') return { canVerify: true, phone: null }
+    if (path === '/api/voice/telephone/calls') return { calls: [] }
+    if (path === '/api/statuses') return []
+    if (path === '/api/themes') return { organization: null, team: null }
+    return []
+  },
+  getPage: async () => ({ data: [], meta: { hasMore: false, nextCursor: null, total: 0 } }),
+  post: async (path: string, body?: unknown) => { calls.push({ body, path }); return {} },
+  postPage: async () => ({ data: [], meta: { hasMore: false, nextCursor: null, total: 0 } }),
+  put: async (path: string, body?: unknown) => { calls.push({ body, path }); return {} },
+  patch: async (path: string, body?: unknown) => { calls.push({ body, path }); return {} },
+  delete: async (path: string) => { calls.push({ path }); return {} },
+} as unknown as ApiClient
+
+const session = {
+  admission: {},
+  applyMeResponse: async () => undefined,
+  bootstrap: async (input: unknown) => { calls.push({ body: input, path: 'bootstrap' }) },
+  bootstrapState: { bootstrapMode: true as const, bootstrapUrl: '/bootstrap' },
+  devLogin: async () => undefined,
+  listSignedInAccounts: async () => [],
+  login: async (input: unknown) => { calls.push({ body: input, path: 'login' }) },
+  logout: async () => 'signed-out', me, readCurrentToken: () => null, reconcileSession: async () => null,
+  recoveryExchange: async () => { throw new Error('not used') }, refreshAccessToken: async () => null,
+  refreshSession: async () => undefined, setUoaLocale: async () => undefined, sessionMode: 'cookie',
+  sessionState: 'unauthenticated', signedOutReason: null, switchAccount: async () => undefined,
+  switchContext: async () => undefined, switchUoaTeam: async () => undefined, token: null,
+} as never
+
+const scheduleMutation = { isPending: false, mutateAsync: async () => status }
+const Screen = () => {
+  if (surface === 'login') return <ThemeProvider><LoginPage /></ThemeProvider>
+  if (surface === 'bootstrap') return <BootstrapPage />
+  if (surface === 'automatic') return <AutomaticMembershipRulesPanel scope="organization" />
+  if (surface === 'secrets') return <CreateSecretDialog onClose={() => undefined} onCreate={async (input) => {
+    calls.push({ body: input, path: 'create-secret' })
+  }} onSaved={() => undefined} open pageScope="organization" pending={false} projects={[]}
+    scopeId={ids.organization} viewerIsOrganizationAdmin />
+  if (surface === 'team-create') return <CreateTeamDialog canCreateTeam onClose={() => undefined}
+    open organizationName="Fixture Organization" />
+  if (surface === 'telephone') return <TelephoneProfileSection />
+  if (surface === 'apns') return <ApnsCard status={{ configured: false }} />
+  if (surface === 'fcm') return <FcmCard status={{ configured: false }} />
+  if (surface === 'status-create') return <CreateStatusDialog onClose={() => undefined} open />
+  if (surface === 'status-schedule') return <StatusScheduleForm createSchedule={scheduleMutation as never}
+    deleteSchedule={scheduleMutation as never} selectedStatus={status} />
+  return <p>Unknown fixture surface: {surface}</p>
+}
+
+Object.assign(window, { formValidationFixture: { calls } })
+const queryClient = new QueryClient({
+  defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
+})
+createRoot(document.getElementById('root')!).render(
+  <QueryClientProvider client={queryClient}>
+    <ApiClientProvider client={api}>
+      <AuthSessionContext.Provider value={session}>
+        <BrowserRouter><LocalizationProvider><Screen /></LocalizationProvider></BrowserRouter>
+      </AuthSessionContext.Provider>
+    </ApiClientProvider>
+  </QueryClientProvider>,
+)

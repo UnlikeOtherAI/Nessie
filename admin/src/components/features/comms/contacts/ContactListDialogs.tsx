@@ -28,14 +28,19 @@ export const NewListDialog = ({ lists, onClose, onCreated }: {
   onCreated?: ((id: string) => void) | undefined
 }) => {
   const { t } = useTranslation('commsCrm')
+  const { t: commonT } = useTranslation('common')
   const create = useCreateContactList()
   const [name, setName] = useState('')
   const [failure, setFailure] = useState<'failed' | 'taken' | null>(null)
+  const [showRequired, setShowRequired] = useState(false)
   const pending = create.isPending
   const clash = newListNameTaken(lists, name)
   const submit = async (event: FormEvent) => {
     event.preventDefault()
-    if (pending || !name.trim() || clash) return
+    if (pending) return
+    if (!name.trim()) { setShowRequired(true); return }
+    if (clash) return
+    setShowRequired(false)
     setFailure(null)
     try {
       onCreated?.((await create.mutateAsync(name.trim())).id)
@@ -47,9 +52,10 @@ export const NewListDialog = ({ lists, onClose, onCreated }: {
   return (
     <Dialog description={t('lists.new.lead')} dismissDisabled={pending} onClose={onClose} open
       title={t('lists.new.title')}>
-      <form className="grid gap-4 pt-4" onSubmit={(event) => void submit(event)}>
+      <form className="grid gap-4 pt-4" noValidate onSubmit={(event) => void submit(event)}>
         <FormField
-          error={clash || failure === 'taken' ? t('lists.new.taken', { name: name.trim() }) : undefined}
+          error={!name.trim() && showRequired ? commonT('required')
+            : clash || failure === 'taken' ? t('lists.new.taken', { name: name.trim() }) : undefined}
           label={t('lists.new.name')}
           required
         >
@@ -57,8 +63,9 @@ export const NewListDialog = ({ lists, onClose, onCreated }: {
             autoFocus
             disabled={pending}
             maxLength={120}
-            onChange={(event) => { setName(event.target.value); setFailure(null) }}
+            onChange={(event) => { setName(event.target.value); setFailure(null); setShowRequired(false) }}
             placeholder={t('lists.new.placeholder')}
+            required
             value={name}
           />
         </FormField>
@@ -67,7 +74,7 @@ export const NewListDialog = ({ lists, onClose, onCreated }: {
           <button className="admin-button admin-button-secondary" disabled={pending} onClick={onClose} type="button">
             {t('lists.new.cancel')}
           </button>
-          <button className="admin-button admin-button-primary" disabled={pending || !name.trim() || clash} type="submit">
+          <button className="admin-button admin-button-primary" disabled={pending || clash} type="submit">
             {t(pending ? 'lists.new.pending' : 'lists.new.submit')}
           </button>
         </FormActions>
@@ -117,17 +124,22 @@ export const AddToListDialog = ({ lists, name, onClose, recordId }: {
   recordId: string
 }) => {
   const { t } = useTranslation('commsCrm')
+  const { t: commonT } = useTranslation('common')
   const create = useCreateContactList()
   const add = useAddContactListMembers()
   const [choice, setChoice] = useState<ListChoice>(() =>
     lists[0] ? { id: lists[0].id, kind: 'existing' } : { kind: 'new', name: '' })
   const [failure, setFailure] = useState<'failed' | 'taken' | null>(null)
+  const [nameError, setNameError] = useState('')
   const pending = create.isPending || add.isPending
   const clash = choice.kind === 'new' && newListNameTaken(lists, choice.name)
   const ready = choice.kind === 'existing' || (choice.kind === 'new' && choice.name.trim().length > 0 && !clash)
   const submit = async (event: FormEvent) => {
     event.preventDefault()
-    if (pending || !ready) return
+    if (pending) return
+    if (choice.kind === 'new' && !choice.name.trim()) { setNameError(commonT('required')); return }
+    if (!ready) return
+    setNameError('')
     setFailure(null)
     try {
       let id = choice.kind === 'existing' ? choice.id : ''
@@ -146,7 +158,8 @@ export const AddToListDialog = ({ lists, name, onClose, recordId }: {
     <Dialog dismissDisabled={pending} onClose={onClose} open title={t('lists.addOne.title', { name })}>
       <form className="grid gap-4 pt-4" onSubmit={(event) => void submit(event)}>
         <ListChooser allowNone={false} disabled={pending} lists={lists}
-          onChange={(next) => { setChoice(next); setFailure(null) }} value={choice} />
+          nameError={nameError}
+          onChange={(next) => { setChoice(next); setFailure(null); setNameError('') }} value={choice} />
         <FormError>
           {failure === 'taken' && choice.kind === 'new' ? t('lists.new.taken', { name: choice.name.trim() })
             : failure ? t('lists.addOne.failed') : undefined}
@@ -155,7 +168,7 @@ export const AddToListDialog = ({ lists, name, onClose, recordId }: {
           <button className="admin-button admin-button-secondary" disabled={pending} onClick={onClose} type="button">
             {t('lists.new.cancel')}
           </button>
-          <button className="admin-button admin-button-primary" disabled={pending || !ready} type="submit">
+          <button className="admin-button admin-button-primary" disabled={pending || clash} type="submit">
             {t(pending ? 'lists.addOne.pending' : 'lists.addOne.submit')}
           </button>
         </FormActions>

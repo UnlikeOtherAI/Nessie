@@ -1,6 +1,7 @@
 {
   "forms": {
     "invalidField": "Zkontrolujte toto pole.",
+    "invalidEmail": "Zadejte platnou e-mailovou adresu.",
     "actionFailed": "Něco se nepovedlo. Zkuste to znovu.",
     "signInAgain": "Platnost relace vypršela. Přihlaste se znovu.",
     "forbidden": "K této akci nemáte oprávnění.",

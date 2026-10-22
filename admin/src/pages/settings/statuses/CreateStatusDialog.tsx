@@ -30,17 +30,23 @@ export const CreateStatusDialog = ({ onClose, open }: CreateStatusDialogProps) =
   const [label, setLabel] = useState('')
   const [emoji, setEmoji] = useState('')
   const [error, setError] = useState<string | undefined>(undefined)
+  const [labelError, setLabelError] = useState<string | undefined>(undefined)
 
   const close = () => {
     setLabel('')
     setEmoji('')
     setError(undefined)
+    setLabelError(undefined)
     onClose()
   }
 
   const submit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
-    if (!label.trim()) return
+    if (!label.trim()) {
+      setLabelError(t('statuses.labelRequired'))
+      return
+    }
+    setLabelError(undefined)
     setError(undefined)
     try {
       const created = await createStatus.mutateAsync({
@@ -51,7 +57,8 @@ export const CreateStatusDialog = ({ onClose, open }: CreateStatusDialogProps) =
       void navigate(settingsPath(`/settings/status/${created.id}`))
     } catch (cause) {
       const { fieldErrors, formError } = toFormErrors(cause)
-      setError(fieldErrors.label ?? formError ?? t('statuses.createFailed'))
+      setLabelError(fieldErrors.label)
+      setError(fieldErrors.label ? undefined : formError ?? t('statuses.createFailed'))
     }
   }
 
@@ -63,14 +70,14 @@ export const CreateStatusDialog = ({ onClose, open }: CreateStatusDialogProps) =
       open={open}
       title={t('statuses.newStatus')}
     >
-      <form className="grid gap-4" onSubmit={submit}>
+      <form className="grid gap-4" noValidate onSubmit={submit}>
         <div className="grid grid-cols-[90px_minmax(0,1fr)] gap-2">
           <FormField label={t('statuses.icon')}>
             <StatusEmojiPicker label={t('statuses.newStatusIcon')} onChange={setEmoji} value={emoji} />
           </FormField>
-          <FormField label={t('statuses.label')}>
+          <FormField error={labelError} label={t('statuses.label')} required>
             <Input
-              onChange={(event) => setLabel(event.target.value)}
+              onChange={(event) => { setLabel(event.target.value); setLabelError(undefined) }}
               placeholder={t('statuses.labelPlaceholder')}
               value={label}
             />
@@ -83,7 +90,7 @@ export const CreateStatusDialog = ({ onClose, open }: CreateStatusDialogProps) =
           </button>
           <button
             className="admin-button admin-button-primary"
-            disabled={!label.trim() || createStatus.isPending}
+            disabled={createStatus.isPending}
             type="submit"
           >
             {createStatus.isPending ? t('statuses.adding') : t('statuses.addStatus')}

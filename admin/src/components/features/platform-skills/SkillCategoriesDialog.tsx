@@ -59,6 +59,7 @@ export const SkillCategoriesDialog = ({ categories,
   const { t } = useTranslation('platformSkills'), { t: commonT } = useTranslation('common')
   const mutation = usePlatformSkillMutation(), renaming = usePlatformSkillMutation(), [name, setName] = useState('')
   const [refusal, setRefusal] = useState<string | null>(null)
+  const [nameError, setNameError] = useState<string | undefined>()
   const autosave = useAutosave<Record<string, { name: string; revision: number }>>(async (patch) => {
     for (const [id, rename] of Object.entries(patch)) {
       await renaming.mutateAsync({ method: 'patch', path: `/api/platform-skills/categories/${id}`, result: 'category',
@@ -75,15 +76,19 @@ export const SkillCategoriesDialog = ({ categories,
       {categories.map(category => <CategoryRow categories={categories} category={category}
         key={`${category.id}:${category.revision}`} onRename={rename} />)}
       <SaveStatus error={refusal} onRetry={autosave.retry} state={autosave.state} />
-      <form className="grid gap-3" onSubmit={event => {
+      <form className="grid gap-3" noValidate onSubmit={event => {
         event.preventDefault()
+        if (!name.trim()) {
+          setNameError(commonT('required'))
+          return
+        }
+        setNameError(undefined)
         void mutation.mutateAsync({ method: 'post', path: '/api/platform-skills/categories', result: 'category',
           body: { name: name.trim() } }).then(() => setName('')).catch(() => undefined)
-      }}><FormField label={t('newCategory')}><Input maxLength={120} value={name}
-        onChange={event => setName(event.target.value)} required /></FormField>
+      }}><FormField error={nameError} label={t('newCategory')}><Input maxLength={120} value={name}
+        onChange={event => { setName(event.target.value); setNameError(undefined) }} /></FormField>
         <FormError>{mutation.error ? t('categorySaveError') : ''}</FormError>
-        <button className="admin-button admin-button-primary justify-self-end" disabled={mutation.isPending
-          || !name.trim()} type="submit">
+        <button className="admin-button admin-button-primary justify-self-end" disabled={mutation.isPending} type="submit">
           {t('addCategory')}</button>
       </form>
       <button className="admin-button admin-button-secondary justify-self-end" onClick={onClose}

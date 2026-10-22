@@ -226,6 +226,7 @@
     "periodLabel": "Período",
     "modeLabel": "Regla",
     "limitLabel": "Límite de créditos",
+    "limitRequired": "Introduce un límite de créditos antes de añadir este presupuesto.",
     "warnLabel": "Avisar al %",
     "degradeProvider": "Proveedor alternativo",
     "degradeModel": "Modelo alternativo",

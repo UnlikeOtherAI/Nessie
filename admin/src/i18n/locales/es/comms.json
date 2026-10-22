@@ -54,6 +54,7 @@
     "activateHelp": "Confirma cuándo dejó de enviar el sistema anterior y registra el traspaso. Nessie comprobará la cuenta antes de activarla.",
     "priorSenderStopped": "El remitente anterior dejó de enviar el",
     "handoverReference": "Referencia del traspaso",
+    "handoverReferenceTooShort": "Al menos 8 caracteres.",
     "activate": "Activar envío",
     "activateError": "No se pudo activar el envío. Comprueba la cuenta, el responsable y el traspaso.",
     "historyIncomplete": "La sincronización del historial sigue en curso.",

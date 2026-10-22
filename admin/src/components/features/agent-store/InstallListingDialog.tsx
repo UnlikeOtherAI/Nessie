@@ -23,7 +23,6 @@ import { modelOptionSource } from '../agents/designer/model-options'
 import { choosableModelOptions } from '../agents/designer/model-picker-rows'
 import { agentStoreErrorMessage } from './agent-store-errors'
 import {
-  canSubmitInstall,
   initialInstallState,
   installBody,
   installGroups,
@@ -54,12 +53,15 @@ type InstallFormProps = {
  */
 const InstallForm = ({ onClose, options, optionsLoading, plan, profiles, slug, tiers }: InstallFormProps) => {
   const { t } = useTranslation('agentStore')
+  const { t: commonT } = useTranslation('common')
   const navigate = useOpenRoute()
   const { pushToast } = useToasts()
   const install = useInstallAgentListing(slug)
   const [state, setState] = useState<InstallFormState>(() => initialInstallState(plan, options))
   const [toolsOpen, setToolsOpen] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const [nameError, setNameError] = useState<string | undefined>()
+  const [modelError, setModelError] = useState(false)
   const groups = installGroups(plan.counts)
   const patch = (next: Partial<InstallFormState>) => setState((current) => ({ ...current, ...next }))
   const setInclude = (key: keyof InstallFormState['include'], on: boolean) =>
@@ -67,6 +69,11 @@ const InstallForm = ({ onClose, options, optionsLoading, plan, profiles, slug, t
   const grantNames = plan.grants.map((grant) => t(`grant.${grant}`))
 
   const submit = () => {
+    const missingName = state.name.trim().length === 0
+    const missingModel = state.model === null
+    setNameError(missingName ? commonT('required') : undefined)
+    setModelError(missingModel)
+    if (missingName || missingModel) return
     const body = installBody(state, plan)
     if (!body) return
     setError(null)
@@ -84,15 +91,16 @@ const InstallForm = ({ onClose, options, optionsLoading, plan, profiles, slug, t
     <form
       className="grid gap-5"
       data-testid="install-listing-form"
+      noValidate
       onSubmit={(event) => {
         event.preventDefault()
         submit()
       }}
     >
-      <FormField label={t('install.name')} required>
+      <FormField error={nameError} label={t('install.name')} required>
         <Input
           maxLength={80}
-          onChange={(event) => patch({ name: event.target.value })}
+          onChange={(event) => { patch({ name: event.target.value }); setNameError(undefined) }}
           value={state.name}
         />
       </FormField>
@@ -108,22 +116,18 @@ const InstallForm = ({ onClose, options, optionsLoading, plan, profiles, slug, t
           disabled={false}
           loading={optionsLoading}
           model={state.model?.model ?? ''}
-          onSelect={(model) => patch({ model })}
+          onSelect={(model) => { patch({ model }); setModelError(false) }}
           options={options}
           profiles={profiles}
           provider={state.model?.provider ?? ''}
           selected={state.model}
           streaming={false}
+          error={modelError ? t('install.modelRequired') : undefined}
           tiers={tiers}
         />
         {plan.modelHint ? (
           <p className="text-xs text-[color:var(--tx3)]" data-testid="install-model-hint">
             {t('install.publishedOn', { model: plan.modelHint.displayName })}
-          </p>
-        ) : null}
-        {state.model === null && !optionsLoading ? (
-          <p className="text-xs text-[color:var(--warning-text)]" data-testid="install-model-required">
-            {t('install.modelRequired')}
           </p>
         ) : null}
       </div>
@@ -245,7 +249,7 @@ const InstallForm = ({ onClose, options, optionsLoading, plan, profiles, slug, t
         <button
           className="admin-button admin-button-primary"
           data-testid="install-submit"
-          disabled={install.isPending || !canSubmitInstall(state)}
+          disabled={install.isPending}
           type="submit"
         >
           {install.isPending ? t('install.submitting') : t('install.submit')}

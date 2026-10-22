@@ -470,6 +470,7 @@
     "sheet": "Feuille",
     "headerRow": "Ligne d’en-tête",
     "headerHelp": "La ligne qui nomme les colonnes. Les lignes au-dessus sont ignorées.",
+    "headerInvalid": "Saisissez un nombre entier compris entre 1 et {{max}}.",
     "unnamedColumn": "Colonne {{number}}",
     "required": "Obligatoire",
     "sourceRow": "Ligne source",
@@ -670,6 +671,7 @@
     },
     "openDirectory": "Ouvrir la liste des fiches",
     "endDate": "Date de fin",
+    "endDateBeforeStart": "La date de fin doit être égale ou postérieure à la date de début.",
     "endAffiliation": "Terminer l’affiliation",
     "affiliationHistory": {
       "current": "Postes actuels",

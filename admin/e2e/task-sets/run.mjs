@@ -39,6 +39,14 @@ const shot = (name) => page.screenshot({ fullPage: true, path: resolve(screensho
 try {
   // The real create form stores drafts and submits the same shared DTO as agents.
   await open('create')
+  await page.getByRole('button', { name: 'Create batch job', exact: true }).click()
+  assert.equal(await page.getByLabel(/^Name/).getAttribute('aria-invalid'), 'true')
+  assert.equal((await calls()).filter((call) => call.method === 'POST' && call.path === '/api/task-sets').length, 0)
+  await shot('create-required-errors')
+  const createViewport = page.viewportSize()
+  await page.setViewportSize({ height: 844, width: 390 })
+  await shot('create-required-errors-phone')
+  if (createViewport) await page.setViewportSize(createViewport)
   await page.getByLabel(/^Name/).fill('Manual company research')
   await page.getByLabel(/^Objective/).fill('Find the company website.')
   await page.getByLabel('Shared instructions', { exact: true }).fill('Return a coherent summary and evidence URLs.')

@@ -54,6 +54,7 @@
     "activateHelp": "Confirmez l’arrêt de l’ancien expéditeur et consignez la passation. Nessie vérifiera le compte avant l’activation.",
     "priorSenderStopped": "Arrêt de l’ancien expéditeur",
     "handoverReference": "Référence de passation",
+    "handoverReferenceTooShort": "Au moins 8 caractères.",
     "activate": "Activer l’envoi",
     "activateError": "Impossible d’activer l’envoi. Vérifiez le compte, le responsable et la passation.",
     "historyIncomplete": "La synchronisation de l’historique est en cours.",

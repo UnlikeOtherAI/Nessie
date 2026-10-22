@@ -54,6 +54,7 @@
     "activateHelp": "Confirm when the previous sender stopped and record the handover. Nessie checks account readiness before activation.",
     "priorSenderStopped": "Previous sender stopped at",
     "handoverReference": "Handover reference",
+    "handoverReferenceTooShort": "At least 8 characters.",
     "activate": "Activate sending",
     "activateError": "Sending could not be activated. Check the account, monitor and handover details.",
     "historyIncomplete": "History sync is still in progress.",

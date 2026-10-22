@@ -25,16 +25,18 @@ type Open = 'confirm' | 'decline' | 'reset' | null
  */
 export const ConsentBlock = ({ consent, recordId }: { consent: NewsletterConsent | null; recordId: string }) => {
   const { i18n, t } = useTranslation('commsNewsletter')
+  const { t: commonT } = useTranslation('common')
   const locale = i18n.language
   const refusal = useNewsletterRefusal()
   const update = useUpdateNewsletterConsent()
   const [open, setOpen] = useState<Open>(null)
   const [reason, setReason] = useState('')
+  const [reasonError, setReasonError] = useState('')
   const [error, setError] = useState('')
   const formId = useId()
   if (!consent) return <p className="text-sm text-[color:var(--tx3)]">{t('record.consent.unknown')}</p>
 
-  const close = () => { setOpen(null); setError(''); setReason('') }
+  const close = () => { setOpen(null); setError(''); setReason(''); setReasonError('') }
   const write = (state: NewsletterConsentState, why?: string) => {
     setError('')
     return update.mutateAsync({ recordId, update: why ? { reason: why, state } : { state } })
@@ -43,7 +45,8 @@ export const ConsentBlock = ({ consent, recordId }: { consent: NewsletterConsent
   }
   const recordConsent = (event: FormEvent) => {
     event.preventDefault()
-    if (!reason.trim()) return
+    if (!reason.trim()) { setReasonError(commonT('required')); return }
+    setReasonError('')
     void write('confirmed', reason.trim())
   }
   const via = consent.source ? t(`record.consent.via.${consent.source}`) : ''
@@ -75,10 +78,10 @@ export const ConsentBlock = ({ consent, recordId }: { consent: NewsletterConsent
       {open === 'confirm' ? (
         <Dialog description={t('record.consent.confirmDialog.lead')} dismissDisabled={update.isPending} onClose={close} open
           title={t('record.consent.confirmDialog.title')}>
-          <form className="grid gap-4 pt-3" id={formId} onSubmit={recordConsent}>
-            <FormField help={t('record.consent.confirmDialog.reasonHelp')} label={t('record.consent.confirmDialog.reason')}
+          <form className="grid gap-4 pt-3" id={formId} noValidate onSubmit={recordConsent}>
+            <FormField error={reasonError} help={t('record.consent.confirmDialog.reasonHelp')} label={t('record.consent.confirmDialog.reason')}
               required>
-              <Textarea autoFocus maxLength={500} onChange={(event) => setReason(event.target.value)} rows={3}
+              <Textarea autoFocus maxLength={500} onChange={(event) => { setReasonError(''); setReason(event.target.value) }} rows={3}
                 value={reason} />
             </FormField>
             <FormError>{error}</FormError>
@@ -86,7 +89,7 @@ export const ConsentBlock = ({ consent, recordId }: { consent: NewsletterConsent
               <button className="admin-button admin-button-secondary" disabled={update.isPending} onClick={close} type="button">
                 {t('actions.cancel')}
               </button>
-              <button className="admin-button admin-button-primary" disabled={!reason.trim() || update.isPending} type="submit">
+              <button className="admin-button admin-button-primary" disabled={update.isPending} type="submit">
                 {t('record.consent.confirmDialog.confirm')}
               </button>
             </FormActions>

@@ -1,6 +1,7 @@
 {
   "forms": {
     "invalidField": "Revisa este campo.",
+    "invalidEmail": "Introduce una dirección de correo electrónico válida.",
     "actionFailed": "Se ha producido un error. Inténtalo de nuevo.",
     "signInAgain": "Tu sesión ha caducado. Vuelve a iniciar sesión.",
     "forbidden": "No tienes permiso para realizar esta acción.",

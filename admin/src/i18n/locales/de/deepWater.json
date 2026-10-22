@@ -335,8 +335,10 @@
   "newBrief": {
     "topicHelp": "Stelle die Frage, die beantwortet werden soll. DeepWaters Rechercheplaner antwortet mit Fragen und einem Plan.",
     "topicLabel": "Was möchtest du recherchieren?",
+    "topicInvalid": "Gib eine Recherchefrage mit 3 bis 20.000 Zeichen ein.",
     "backgroundHelp": "Optional: für wen es ist, was du schon weißt oder was ausgelassen werden soll.",
     "backgroundLabel": "Hintergrund",
+    "contextTooLong": "Verwende höchstens 50.000 Zeichen.",
     "plan": "Mit DeepWater planen"
   },
   "outcome": {

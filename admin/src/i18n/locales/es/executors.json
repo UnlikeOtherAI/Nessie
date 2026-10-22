@@ -148,7 +148,8 @@
     "viewers": "Lectores de la sesión",
     "remove": "Quitar",
     "private": "Solo tú puedes ver esta sesión.",
-    "doorway": "Los lectores la encuentran en Ordenadores → Sesiones o abren el enlace de esta página."
+    "doorway": "Los lectores la encuentran en Ordenadores → Sesiones o abren el enlace de esta página.",
+    "emailInvalid": "Introduce una dirección de correo válida."
   },
   "review": {
     "missingAccess": "Falta el token de confirmación. Vuelve a crear el cambio desde esta página o pide al asistente que lo prepare de nuevo.",

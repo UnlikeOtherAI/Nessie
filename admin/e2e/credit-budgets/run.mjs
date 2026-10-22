@@ -38,7 +38,7 @@ try {
   browser = await launchBrowser()
   await mkdir(proofDir, { recursive: true })
   for (const viewport of [
-    { name: 'desktop', width: 1440, height: 900 },
+    { name: 'desktop', width: 1280, height: 900 },
     { name: 'mobile', width: 390, height: 844 },
   ]) {
     for (const [palette, theme] of [['light', 'daylight'], ['dark', 'midnight']]) {
@@ -91,6 +91,20 @@ try {
       const visible = await page.locator('body').innerText()
       assert.doesNotMatch(visible, /tokens|provider.cost|markup|estimated dollars/iu)
       assert.deepEqual(errors, [])
+      const newLimit = page.getByLabel('Credit limit').last()
+      if (!process.argv.includes('--before')) {
+        await page.getByRole('button', { name: 'Add budget' }).click()
+        assert.equal(await newLimit.getAttribute('aria-invalid'), 'true')
+        const errorId = await newLimit.getAttribute('aria-describedby')
+        assert.ok(errorId)
+        const inlineError = page.locator(`#${errorId}`)
+        assert.equal(await inlineError.getAttribute('role'), 'alert')
+        assert.match(await inlineError.getAttribute('class') ?? '', /text-xs/u)
+        assert.match(await inlineError.getAttribute('class') ?? '', /text-\[color:var\(--danger-text\)\]/u)
+      }
+      assert.equal(writes.length, 0)
+      await newLimit.scrollIntoViewIfNeeded()
+      await page.screenshot({ path: resolve(proofDir, `${viewport.name}-light-credit-limit-invalid.png`) })
       await page.screenshot({ fullPage: true,
         path: resolve(proofDir, `${viewport.name}-${palette}.png`) })
       await writeFile(resolve(proofDir, `${viewport.name}-${palette}-content.txt`), visible)
@@ -112,7 +126,7 @@ try {
         // A new budget does not exist until Add budget.
         await page.getByLabel('Scope', { exact: true }).selectOption('project')
         await page.getByLabel('Project', { exact: true }).selectOption(ids.delivery)
-        await page.getByLabel('Credit limit', { exact: true }).fill('700.5')
+        await newLimit.fill('700.5')
         await page.getByRole('button', { name: 'Add budget' }).click()
         await expectWrites(writes, 2)
         assert.equal(writes[1].scope_type, 'project')

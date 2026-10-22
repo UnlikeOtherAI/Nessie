@@ -331,6 +331,7 @@
     "reserved": "Credits set aside: {{credits}}",
     "additionalCredits": "Additional credits for incoming texts",
     "reserveHelp": "Set aside existing team credits for incoming texts on this number.",
+    "amountGreaterThanZero": "Enter a number greater than zero.",
     "reserve": "Set aside credits",
     "saved": "Credits have been set aside.",
     "agentActive": "The responsible agent is authorized to use prepaid credits for outgoing texts.",
@@ -514,5 +515,6 @@
   "showDifferentNumbers": "Show different numbers",
   "numberNameFor": "Name for {{number}} (optional)",
   "numberNameOptional": "Name (optional)",
-  "updatedElsewhere": "Updated by someone else just now"
+  "updatedElsewhere": "Updated by someone else just now",
+  "contactEmailInvalid": "Enter a valid email address."
 }

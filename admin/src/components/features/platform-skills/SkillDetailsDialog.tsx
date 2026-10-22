@@ -34,17 +34,29 @@ const NewSkillForm = ({ categories, onClose, onSave, pending, errorMessage }: {
   const [description, setDescription] = useState('')
   const [category, setCategory] = useState(categories[0]?.id ?? '')
   const [error, setError] = useState('')
-  return <form className="grid gap-5 p-5" onSubmit={(event) => {
+  const [fieldErrors, setFieldErrors] = useState<{ name?: string; description?: string; category?: string }>({})
+  const { t: commonT } = useTranslation('common')
+  return <form className="grid gap-5 p-5" noValidate onSubmit={(event) => {
     event.preventDefault()
+    const nextErrors = {
+      name: name.trim() ? undefined : commonT('required'),
+      description: description.trim() ? undefined : commonT('required'),
+      category: category ? undefined : commonT('required'),
+    }
+    setFieldErrors(nextErrors)
+    if (Object.values(nextErrors).some(Boolean)) return
     setError('')
     void onSave({ name: name.trim(), description: description.trim(), categoryId: category })
       .catch((failure) => setError(errorMessage?.(failure) ?? formErrorMessage(failure, t('saveError'))))
   }}>
-    <FormField label={t('name')}><Input maxLength={120} onChange={event => setName(event.target.value)}
-      required value={name} /></FormField>
-    <FormField label={t('description')}><Textarea maxLength={600}
-      onChange={event => setDescription(event.target.value)} required rows={3} value={description} /></FormField>
-    <FormField label={t('category')}><Select onChange={event => setCategory(event.target.value)} required
+    <FormField error={fieldErrors.name} label={t('name')}><Input maxLength={120} onChange={event => { setName(event.target.value); setFieldErrors({}) }}
+      value={name} /></FormField>
+    <FormField error={fieldErrors.description} label={t('description')}><Textarea maxLength={600}
+      onChange={event => {
+        setDescription(event.target.value)
+        setFieldErrors({})
+      }} rows={3} value={description} /></FormField>
+    <FormField error={fieldErrors.category} label={t('category')}><Select onChange={event => { setCategory(event.target.value); setFieldErrors({}) }}
       value={category}>
       <option value="" disabled>{t('chooseCategory')}</option>
       {categories.map(item => <option key={item.id} value={item.id}>{item.name}</option>)}

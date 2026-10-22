@@ -6,7 +6,7 @@ import { chromium } from 'playwright-core'
 
 import { adminUrl, startAdmin, warmAdmin } from '../connected-mail/servers.mjs'
 import { createCommsFixtures } from './fixtures.mjs'
-import { walkClientImport } from './client-import.mjs'
+import { walkClientImport, walkClientImportValidation } from './client-import.mjs'
 import { createCommsPage as createPage } from './page.mjs'
 
 const shots = process.env.COMMS_SHOTS_DIR || join(homedir(), '.nessie', 'testing', 'clients-import', 'screenshots')
@@ -16,7 +16,8 @@ const run = async () => {
   const browser = await chromium.launch({ headless: true, executablePath: process.env.CHROMIUM_PATH || undefined })
   try {
     await warmAdmin(browser, '/comms/customers')
-    await walkClientImport({ adminUrl, browser, createCommsFixtures, createPage, shots })
+    const journey = process.argv.includes('--validation-only') ? walkClientImportValidation : walkClientImport
+    await journey({ adminUrl, browser, createCommsFixtures, createPage, shots })
     process.stdout.write(`Screenshots: ${shots}\n`)
   } finally {
     await browser.close()

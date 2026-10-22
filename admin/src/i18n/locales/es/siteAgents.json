@@ -8,6 +8,8 @@
   "empty": "Empieza con el nombre del sitio y su dirección segura. Guardar la configuración no inicia la prueba ni un cobro.",
   "name": "Nombre del producto",
   "site": "Dirección del sitio",
+  "requiredField": "Este campo es obligatorio.",
+  "invalidSite": "Introduce una dirección web válida.",
   "status": "Estado",
   "draftStatus": "Configuración guardada",
   "open": "Abrir {{name}}",
