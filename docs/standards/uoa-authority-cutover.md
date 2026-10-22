@@ -119,6 +119,46 @@ code capability neither enables customer SSO nor attests that a production
 migration has run. Review the actual read-only inventory and establish the native
 compatibility floor and holder stop proof before a production cutover.
 
+## Orphan bootstrap-team prerequisite
+
+`TEAM_UNBOUND` still blocks the authority cleanup. A separate reviewed command
+can retire a legacy bootstrap team only when its existing anchor project already
+explicitly belongs to a different canonical UOA-bound team in that same bound
+organisation. Supply all five stable IDs; no mapping comes from a name, a person,
+a role, or a later sign-in:
+
+```powershell
+node scripts/uoa-legacy-team-migration.mjs --organization-id=<local-org-id> --legacy-team-id=<legacy-local-team-id> --target-team-id=<canonical-local-team-id> --uoa-organization-id=<exact-uoa-org-id> --uoa-team-id=<exact-uoa-team-id>
+```
+
+The default is a read-only repeatable-read inventory. It prints only stable IDs,
+field/reference fingerprints, preservation evidence, conflicts and a SHA-256
+digest. Explicit mappings must match the organisation binding, target UOA team
+and anchor project's current owning-team ID. System teams, organisation-wide
+teams, existing external bindings, deleted/root projects and local-only members
+are refused.
+
+Only standard non-system channels in that same anchor project may follow its
+already-existing owning team, and only with empty threads and no other dependent
+features. The catalog inventories actual foreign keys, including future tables
+and compound keys; unexpected team/channel dependents or loose team-ID columns
+block apply. Domain-owned saved authority inventory, exact queued-payload
+references and organisation-scoped JSON references also block retirement if they
+still name the legacy team. Original custody, continuation and queued work are
+never rewritten or deleted to resolve a conflict.
+
+After reviewing a conflict-free report, rerun the same explicit mapping with
+`--apply --reviewed-digest=<digest>`. A serializable transaction locks the mapped
+teams, anchor project and affected channels, rechecks the complete report and
+refuses any change since review. It changes only those channels' team foreign
+key, removes the legacy local UOA membership copies and retires the orphan team.
+Channel/thread IDs, content/configuration, timestamps, member grants and product
+project grants survive. No membership is copied to the target, no external team
+is rebound, and no new authority is issued. Rerun the main authority inventory
+afterward; this prerequisite never suppresses its remaining conflicts. A source
+team that has already been retired is reported as missing and cannot be applied
+again from an earlier digest.
+
 ## Verification
 
 `pnpm exec turbo run test:authority-cutover --filter=@nessie/api --concurrency=1`

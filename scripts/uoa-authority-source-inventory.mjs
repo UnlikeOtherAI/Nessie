@@ -4,7 +4,12 @@ const referenceDigest = value => value == null ? null
   : createHash('sha256').update(JSON.stringify(value)).digest('hex')
 
 /** Presence and fingerprints are review evidence, never proof of current admission. */
-export const inventoryUoaSavedAuthorities = async (db, organizationIds) => {
+const containsReference = (value, subject) => typeof value === 'string' ? value === subject
+  : Array.isArray(value) ? value.some(item => containsReference(item, subject))
+    : value !== null && typeof value === 'object'
+      ? Object.values(value).some(item => containsReference(item, subject)) : false
+
+export const inventoryUoaSavedAuthorities = async (db, organizationIds, options = {}) => {
   const organizationId = { in: organizationIds }
   const sources = [
     ['run', 'run', { thread: { channel: { organizationId } } }, 'authorizationOrigin'],
@@ -43,6 +48,7 @@ export const inventoryUoaSavedAuthorities = async (db, organizationIds) => {
       const reference = nestedPath ? nestedPath.reduce((value, key) => value?.[key], row[field]) ?? null : row[field]
       return { kind, id: row.id, originalReferencePresent: reference != null,
         referenceDigest: referenceDigest(reference),
+        ...(options.referencedTeamId ? { referencesTeam: containsReference(reference, options.referencedTeamId) } : {}),
         ...(kind === 'native_binding' ? { capturedNamespacePresent: row.codingSessionOwnerKey != null } : {}),
         ...(kind === 'native_retained_source' ? { withdrawn: row.withdrawnAt != null } : {}),
       }
