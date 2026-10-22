@@ -1,40 +1,72 @@
 import assert from 'node:assert/strict'
 import { resolve } from 'node:path'
+import { closeChatRail, openChatDoorway, settleChatRail } from './header-doorway.mjs'
 
-/** Full document reloads under the actual BrowserRouter URL, including a page with no Help contribution. */
+/** Full document reloads preserve both tab selection and drawer visibility on guided pages,
+ * and preserve the direct Chat surface on routes without written help. */
 export const verifyRailReload = async ({ page, width, directory, frameForPage }) => {
-  const heading = page.getByRole('heading', { name: new URL(page.url()).pathname === '/projects'
-    ? 'Projects' : 'Site agents', exact: true })
-  const family = new URL(page.url()).pathname === '/projects' ? 'fallback' : 'page'
+  const pathname = new URL(page.url()).pathname
+  const hasHelp = pathname === '/admin/site-agents'
+  const heading = page.getByRole('heading', { name: pathname === '/projects' ? 'Projects' : 'Site agents', exact: true })
+  const family = hasHelp ? 'page' : 'fallback'
+  const tabs = page.getByRole('tablist', { name: 'Help and chat', exact: true })
+
+  if (!hasHelp) {
+    assert.equal(await tabs.count(), 0, 'Projects has no written help and opens Chat directly')
+    assert.equal(await page.getByTestId('help-rail').getByRole('button', { name: 'Close', exact: true }).count(), 1)
+    assert.equal(new URL(page.url()).searchParams.get('assistant'), 'chat')
+    await settleChatRail(page)
+    await page.screenshot({ path: resolve(directory, `reload-${family}-chat-${width}.png`), animations: 'disabled' })
+    await closeChatRail(page, { hasHelp: false })
+    await page.getByTestId('help-rail').waitFor({ state: 'hidden' })
+    if (width === 390) await page.getByRole('dialog', { name: 'Chat', exact: true }).waitFor({ state: 'hidden' })
+    await page.reload()
+    await heading.waitFor()
+    const frame = await frameForPage(page)
+    await frame.waitForFunction(() => Boolean(document.querySelector('textarea')), undefined, { polling: 50 })
+    await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))))
+    assert.equal(await tabs.count(), 0, 'No-help routes never render a tablist')
+    assert.equal(new URL(page.url()).searchParams.get('assistant'), 'chat', 'Chat mode survives a full reload')
+    await page.getByTestId('help-rail').waitFor({ state: 'hidden' })
+    if (width === 390) await page.getByRole('dialog', { name: 'Chat', exact: true }).waitFor({ state: 'hidden' })
+    await openChatDoorway(page, { hasHelp: false })
+    await frame.getByRole('textbox', { name: 'Message', exact: true }).waitFor()
+    await settleChatRail(page)
+    await page.screenshot({ path: resolve(directory, `reload-${family}-chat-reopened-${width}.png`), animations: 'disabled' })
+    return frame
+  }
+
   for (const mode of ['Help', 'Chat']) {
-    await page.getByRole('tab', { name: mode, exact: true }).click()
+    const selected = page.getByRole('tab', { name: mode, exact: true })
+    if (!await selected.isVisible()) {
+      await page.getByRole('button', { name: 'Help and chat', exact: true }).click()
+      await selected.waitFor()
+    }
+    await selected.click()
     await page.waitForFunction((mode) => new URLSearchParams(location.search).get('assistant')
       === (mode === 'Chat' ? 'chat' : null), mode)
     await page.reload()
     await heading.waitFor()
-    const selected = page.getByRole('tab', { name: mode, exact: true })
     await selected.waitFor()
     assert.equal(await selected.getAttribute('aria-selected'), 'true', `${mode} must survive a full reload`)
-    const bounds = await page.getByRole('tablist', { name: 'Help and chat', exact: true }).boundingBox()
+    const bounds = await tabs.boundingBox()
     assert.ok(bounds && bounds.height >= 20 && bounds.height <= 28,
       `Help/Chat should keep its compact height at ${width}px: ${JSON.stringify(bounds)}`)
+    await settleChatRail(page)
     await page.screenshot({ path: resolve(directory, `reload-${family}-${mode.toLowerCase()}-${width}.png`),
       animations: 'disabled' })
-    await page.getByRole('button', { name: 'Hide help', exact: true }).click()
-    await page.getByRole('tablist', { name: 'Help and chat', exact: true }).waitFor({ state: 'hidden' })
+    await page.getByTestId('help-rail').getByRole('button', { name: 'Hide help', exact: true }).click()
+    await tabs.waitFor({ state: 'hidden' })
     await page.reload()
     await heading.waitFor()
     const frame = await frameForPage(page)
-    // Hidden frames stop animation-frame polling. Wait for the actual admitted
-    // chat to initialize before proving that the remembered drawer stays shut.
     await frame.waitForFunction(() => Boolean(document.querySelector('textarea')), undefined, { polling: 50 })
     await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))))
-    assert.equal(await page.getByRole('tablist', { name: 'Help and chat', exact: true }).isVisible(), false)
+    assert.equal(await tabs.isVisible(), false, `${mode} drawer stays closed after reload`)
     assert.equal(new URL(page.url()).searchParams.get('assistant'), mode === 'Chat' ? 'chat' : null)
-    await page.getByRole('button', { name: 'Help and chat', exact: true }).click()
+    await openChatDoorway(page, { hasHelp: true, mode: null })
     await selected.waitFor()
-    await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))))
-    assert.equal(await selected.getAttribute('aria-selected'), 'true')
+    assert.equal(await selected.getAttribute('aria-selected'), 'true', `${mode} selection survives close and reopen`)
     assert.equal(new URL(page.url()).searchParams.get('assistant'), mode === 'Chat' ? 'chat' : null)
   }
   await page.getByRole('tab', { name: 'Chat', exact: true }).click()

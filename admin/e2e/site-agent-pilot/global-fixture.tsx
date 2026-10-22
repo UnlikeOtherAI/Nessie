@@ -82,7 +82,8 @@ const PageWithHelp = () => {
   const help = useHelpRail('global-fixture', undefined, false)
   const location = useLocation()
   const actualList = new URLSearchParams(location.search).has('fixtureList')
-  return <HelpRailLayout onClose={() => help.setOpen(false)} open={help.open} wide={help.wide}
+  return <HelpRailLayout
+      onOpen={() => help.setOpen(true)} onClose={() => help.setOpen(false)} open={help.open} wide={help.wide}
     rail={<HelpRail id="global-fixture-help" onClose={() => help.setOpen(false)}>
       <HelpRailSection title="Installing an agent">
         Copy the installation script to the registered site.

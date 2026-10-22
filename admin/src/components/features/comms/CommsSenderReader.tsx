@@ -84,7 +84,7 @@ export const CommsSenderReader = ({ anchorId, identityId, endpointId }: {
         <div className="comms-reader-header flex h-14 shrink-0 items-center gap-2 border-b border-[color:var(--sep)] px-[var(--page-gutter)]">
           <CustomerIdentityTile name={detail.sources[0]?.customerLabel ?? name}
             pictureUrl={detail.sources[0]?.pictureUrl} seed={detail.sources[0]?.customerSeed ?? identityId} size={32} />
-          <h1 className="min-w-0 flex-1 truncate text-sm font-semibold">{name}</h1>
+          <h2 className="min-w-0 flex-1 truncate text-sm font-semibold">{name}</h2>
           <span className="shrink-0 text-xs text-[color:var(--tx3)]">{t('sender.all', { count: detail.emailCount })}</span>
         </div>
         <div className="relative min-h-0 flex-1 overflow-y-auto px-[var(--page-gutter)] py-4" data-testid="sender-history"
