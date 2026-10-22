@@ -27,8 +27,13 @@ export const cacheDirectoryProject = (cache: QueryClient, id: string, row: Proje
     return rows.some((item) => item.id === id)
       ? rows.map((item) => item.id === id ? row : item) : [...rows, row]
   })
-  if (row) cache.setQueryData<ChannelRecord[]>(channelKeys.all, (rows) => rows?.map((channel) =>
-    channel.projectId === id ? { ...channel, projectName: row.name } : channel))
+  if (row) {
+    cache.setQueryData<ChannelRecord[]>(channelKeys.all, (rows) => rows?.map((channel) =>
+      channel.projectId === id ? { ...channel, projectName: row.name } : channel))
+    cache.setQueriesData<ChannelRecord>({ queryKey: channelKeys.all,
+      predicate: (query) => query.queryKey[1] === 'detail',
+    }, (channel) => channel?.projectId === id ? { ...channel, projectName: row.name } : channel)
+  }
   // Directory pages have server-side keyset and visibility filters. Only
   // mounted bounded pages refetch, never the menu's whole project collection.
   void cache.invalidateQueries({ queryKey: projectKeys.directory })

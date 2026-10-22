@@ -9,6 +9,7 @@ import type {
 import { channelKeys } from '../channels/keys'
 import { teamKeys } from '../team/keys'
 import { projectKeys } from './keys'
+import { cacheDirectoryProject } from '../navigation-directory/refresh'
 import { usePagedList } from '../pagination/usePagedList'
 import { useApiClient } from '../../providers/ApiClientProvider'
 
@@ -94,15 +95,13 @@ export const useCreateProject = () => {
   return useMutation({
     mutationFn: (input: { name: string; teamId: string; visibility?: 'protected' | 'public' }) =>
       apiClient.post<ProjectRecord>('/api/projects', input, undefined, ProjectRecordSchema),
-    onSuccess: async () => {
+    onSuccess: async (project) => {
+      cacheDirectoryProject(queryClient, project.id, project)
       // The sidebar resolves a project's explicit channel target from the
       // team's canonical `projectIds`. Refresh both directories together so a
       // second project created under one team never posts a channel without
       // the team id the route requires.
-      await Promise.all([
-        queryClient.invalidateQueries({ queryKey: projectKeys.all }),
-        queryClient.invalidateQueries(TEAM_DIRECTORY_INVALIDATION),
-      ])
+      await queryClient.invalidateQueries(TEAM_DIRECTORY_INVALIDATION)
     },
   })
 }
@@ -165,11 +164,7 @@ export const useUpdateProject = () => {
         ProjectRecordSchema,
       ),
     onSuccess: (updated) => {
-      queryClient.setQueryData<ProjectRecord[]>(projectKeys.all, (projects) =>
-        projects?.map((project) => project.id === updated.id ? updated : project),
-      )
-      void queryClient.invalidateQueries({ queryKey: projectKeys.all })
-      void queryClient.invalidateQueries({ queryKey: channelKeys.all })
+      cacheDirectoryProject(queryClient, updated.id, updated)
     },
   })
 }
