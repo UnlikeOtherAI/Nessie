@@ -216,7 +216,7 @@ test('an invitation reports missing and invalid email below the field without se
     () => ({ ok: true }),
   )
   try {
-    await harness.click(harness.button('Invite by email'))
+    await harness.click(harness.body.querySelector('#member-invite-tab-workspace') as HTMLElement)
     const email = harness.body.querySelector('#invite-email') as HTMLInputElement
     const form = email.closest('form')
     assert.ok(form)
