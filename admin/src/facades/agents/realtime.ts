@@ -15,6 +15,8 @@ import { projectKeys } from '../projects/keys'
 import { taskKeys } from '../tasks/keys'
 import { threadKeys } from '../threads/keys'
 import { agentKeys } from './keys'
+import { refreshAgentRecord } from './record-realtime'
+import { useApiClient } from '../../providers/ApiClientProvider'
 import { useAuthSession } from '../../providers/AuthSessionProvider'
 import {
   subscribeAgentActivity,
@@ -46,6 +48,7 @@ export const useAgentRealtime = (input: {
   threadId?: string
 }): AgentActivityRealtimeState => {
   const queryClient = useQueryClient()
+  const apiClient = useApiClient()
   const { me, token } = useAuthSession()
   const [connectionState, setConnectionState] = useState<RealtimeConnectionState>('disconnected')
   const [records, setRecords] = useState<Record<string, AgentRealtimeRecord>>({})
@@ -174,7 +177,9 @@ export const useAgentRealtime = (input: {
     // stale doorway on another signed-in person's screen.
     if (message.event === 'agent.updated') {
       void queryClient.invalidateQueries({ queryKey: specialistTeamKeys.all })
-      void queryClient.invalidateQueries({ queryKey: agentKeys.all })
+      void refreshAgentRecord(queryClient, apiClient, message.data.agentId, message.ts).catch(() => {
+        // A failed read stays stale; the ordinary detail retry/reconnect owns recovery.
+      })
       return
     }
 
@@ -341,7 +346,7 @@ export const useAgentRealtime = (input: {
       })
       return
     }
-  }, [invalidateAgentCaches, queryClient])
+  }, [apiClient, invalidateAgentCaches, queryClient])
 
   // Read through a ref so a screen may rebuild its cache handler every render
   // without churning the shared socket's subscriber list.
