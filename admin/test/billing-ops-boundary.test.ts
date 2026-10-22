@@ -57,6 +57,17 @@ test('customer credit limits and private operational telemetry retain separate g
   assert.match(navigation, /path: '\/admin\/usage',[\s\S]{0,150}canManageBilling/)
 })
 
+test('credit-budget creation cannot trigger a native required-field bubble', () => {
+  const source = readSource('../src/components/features/usage/CreditBudgetsSection.tsx')
+
+  // Budget creation is intentionally a button-driven autosave surface rather
+  // than a submit form: the add action stays disabled until its cap is present.
+  assert.match(source, /<Input aria-label=\{t\('budgets\.limitLabel'\)\} inputMode="decimal" required/)
+  assert.match(source, /const canAdd = !\(isCapped\(form\.mode\) && !form\.limit_credits\?\.trim\(\)\)/)
+  assert.match(source, /<button className="admin-button w-fit" disabled=\{!canAdd\}/)
+  assert.doesNotMatch(source, /<form\b|type="submit"/)
+})
+
 test('local usage says what it is and never how it is built', () => {
   // Plan §9: the "Internal operations only" card and the statement
   // architecture notes were written for developers; the two-page split says

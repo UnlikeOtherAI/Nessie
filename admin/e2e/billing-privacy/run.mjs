@@ -13,7 +13,7 @@ const browser = await launchBrowser()
 try {
   await mkdir(proofDir, { recursive: true })
   for (const viewport of [
-    { height: 900, name: 'desktop', width: 1440 },
+    { height: 900, name: 'desktop', width: 1280 },
     { height: 844, name: 'mobile', width: 390 },
   ]) {
     const page = await browser.newPage({ viewport, hasTouch: viewport.width < 1024 })
@@ -32,6 +32,21 @@ try {
     assert.doesNotMatch(visible, /provider cost|markup|tokens|raw units|cache.write|reasoning/i)
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true)
     await page.screenshot({ fullPage: true, path: resolve(proofDir, `${viewport.name}-credits-only.png`) })
+    const statement = page.getByTestId('uoa-billing-statement')
+    const seats = statement.getByLabel('Seats to purchase')
+    await statement.getByRole('button', { name: 'Change plan', exact: true }).click()
+    assert.equal(await seats.getAttribute('aria-invalid'), 'true')
+    const errorId = await seats.getAttribute('aria-describedby')
+    assert.ok(errorId)
+    const error = statement.locator(`#${errorId}`)
+    assert.equal(await error.getAttribute('role'), 'alert')
+    assert.match(await error.getAttribute('class') ?? '', /text-xs/)
+    assert.match(await error.getAttribute('class') ?? '', /text-\[color:var\(--danger-text\)\]/)
+    assert.deepEqual(await page.evaluate(() => (window.__billingActionCalls ?? [])), [],
+      'an invalid seat quantity does not start a hosted billing action')
+    assert.equal(await page.evaluate((input) => input.nextElementSibling?.id, await seats.elementHandle()), errorId,
+      'seat quantity error is rendered directly beneath its input')
+    await page.screenshot({ fullPage: true, path: resolve(proofDir, `${viewport.name}-fixed-seats-invalid.png`) })
     await page.close()
   }
   console.log(`Billing privacy screenshots: ${proofDir}`)

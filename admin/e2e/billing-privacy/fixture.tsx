@@ -25,8 +25,19 @@ const statement: BillingStatementV2 = {
   plan: {
     ...billingStatementV2ConformanceFixture.plan,
     display_name: 'Standard',
+    monthly_subscription: {
+      ...billingStatementV2ConformanceFixture.plan.monthly_subscription,
+      charge_basis: 'per_seat',
+      seat_policy: 'fixed',
+      amount_role: 'per_seat_unit',
+    },
   },
+  actions: billingStatementV2ConformanceFixture.actions.map((action) => action.id === 'upgrade'
+    ? { ...action, enabled: true, disabled_reason: null }
+    : action),
 }
+const billingActionCalls: string[] = []
+Object.assign(window, { __billingActionCalls: billingActionCalls })
 const client = {
   get: async (path: string) => {
     if (new URL(path, 'https://fixture.invalid').pathname === '/api/billing/statement') return statement
@@ -34,6 +45,10 @@ const client = {
       return { canManageBilling: true, canReadStatement: true, scope }
     }
     throw new Error(`Unexpected billing fixture request: ${path}`)
+  },
+  post: async (path: string) => {
+    billingActionCalls.push(path)
+    throw new Error('Unexpected hosted action in the validation fixture')
   },
 } as ApiClient
 const queries = new QueryClient({ defaultOptions: { queries: { retry: false } } })
