@@ -1,5 +1,5 @@
 import { loadSiteAgentHost } from '@nessie/site-agent-browser'
-import { useCallback, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { useLocation } from 'react-router-dom'
 import { useSiteAgentPilot } from '../facades/site-agents/chat'
 import { getBaseUrl } from '../lib/api-client'
@@ -27,7 +27,11 @@ export const SiteAgentHostProvider = ({ children }: { children: ReactNode }) => 
   const navigation = usePhoneNavigation()
   const wide = useViewport().atLeast.lg
   const [rememberedMode, rememberMode] = useState<SiteAgentMode>('help')
-  const [mode, selectMode] = useTabParam('assistant', MODES, rememberedMode)
+  const [routeMode, selectMode, namedMode] = useTabParam('assistant', MODES, 'help')
+  const mode = namedMode === null ? rememberedMode : routeMode
+  useEffect(() => {
+    if (namedMode === null && rememberedMode === 'chat') selectMode('chat')
+  }, [namedMode, rememberedMode, selectMode])
   const [chatOpen, setChatOpen] = useState(false)
   const [actionHidden, setActionHidden] = useState(false)
   const setMode = (next: SiteAgentMode) => {
