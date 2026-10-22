@@ -53,9 +53,14 @@ and browser verification follow [specialist team diagrams](../testing/specialist
   centres its header, thread and composer on one 48rem measure
   (`.designer-chat-gutter`) so a wide New agent screen does not pull the
   person's bubble a screen-width from the Designer's.
-- **Classic (`nebula`) has a white page and panel surface**, dark content text
-  and purple actions. Its original dark purple palette is scoped to navigation
-  through the shared `--navigation-*` path. The Appearance swatch and hosted
+- **Classic (`nebula`) has a near-white page and panel surface**, neutral charcoal
+  content text and plum actions. Its plum navigation and warm lavender labels
+  use the shared `--navigation-*` path. The selected menu row uses a pale lavender
+  fill and dark plum ink; text-only navigation recovery actions use its
+  readable link foreground. Focus mode retains its neutral selection. These roles
+  follow the visually inspected Slack reference with about two RGB steps of
+  separation, using flat navigation tokens instead of copying its gradient.
+  Shared typography and each person’s text-size preference remain unchanged. The Appearance swatch and hosted
   sign-in use the same white content palette. System follows Midnight in dark
   mode and Daylight in light mode, including first paint and hosted sign-in
   counterparts for uploaded dark palettes.
