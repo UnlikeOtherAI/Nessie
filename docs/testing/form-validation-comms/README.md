@@ -22,6 +22,19 @@ The remaining provider/viewport combinations are included in the same folders:
 HubSpot and DeepCRM field-definition and empty-options states, plus DeepCRM
 reference-target states at both viewport widths.
 
+## CRM affiliation end date
+
+For both CRM providers, the runner sets an affiliation start date and submits
+an end date before it. The base form is browser-invalid because the end-date
+control has a `min`; the final form reports the date error inline.
+
+| Before | After |
+| --- | --- |
+| ![Before, HubSpot end date before start, desktop 1280](screenshots/before/hubspot-1280-affiliation-end-before-start.png) | ![After, HubSpot end date before start, desktop 1280](screenshots/after/hubspot-1280-affiliation-end-before-start.png) |
+| ![Before, HubSpot end date before start, phone 390](screenshots/before/hubspot-390-affiliation-end-before-start.png) | ![After, HubSpot end date before start, phone 390](screenshots/after/hubspot-390-affiliation-end-before-start.png) |
+| ![Before, DeepCRM end date before start, desktop 1280](screenshots/before/deepcrm-1280-affiliation-end-before-start.png) | ![After, DeepCRM end date before start, desktop 1280](screenshots/after/deepcrm-1280-affiliation-end-before-start.png) |
+| ![Before, DeepCRM end date before start, phone 390](screenshots/before/deepcrm-390-affiliation-end-before-start.png) | ![After, DeepCRM end date before start, phone 390](screenshots/after/deepcrm-390-affiliation-end-before-start.png) |
+
 ## Contact import
 
 The workbook header is submitted empty and with an out-of-range column at both
@@ -113,3 +126,8 @@ COMMS_IMPORT_VALIDATION_ONLY=1 \
 
 The capture runner expects the local synthetic Comms fixture server and
 Playwright browser setup described by the respective E2E guides.
+
+CRM affiliation captures use `pnpm --filter @nessie/admin exec node
+e2e/crm-records/affiliation-assignment.mjs` with `CRM_AFFILIATION_SHOTS_DIR`
+set to the desired output folder. Set `FORM_VALIDATION_EXPECT_INLINE=0` when
+capturing the 30f9 baseline.
