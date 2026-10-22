@@ -108,7 +108,8 @@ const resolvePrincipalUser = async (
     // update is needed — no competing claim can interleave.
     await transaction.user.update({
       where: { id: byEmail.id },
-      data: { uoaSub: input.uoaSub, email: null, displayName: null, avatarUrl: null },
+      data: { uoaSub: input.uoaSub, email: null, displayName: null, avatarUrl: null,
+        avatarAttachmentId: null, passwordHash: null },
     })
     return { id: byEmail.id }
   }
@@ -278,6 +279,12 @@ export const ensureTeamPrincipal = async (
   }
   await advisoryLock(transaction, `nessie:uoa-principal:${input.email}`)
   const user = await resolvePrincipalUser(transaction, input)
+  if (!input.uoaSub && (input.displayName?.trim() || input.avatarUrl?.trim())) {
+    await transaction.user.update({ where: { id: user.id }, data: {
+      ...(input.displayName?.trim() ? { displayName: input.displayName.trim() } : {}),
+      ...(input.avatarUrl?.trim() ? { avatarUrl: input.avatarUrl.trim() } : {}),
+    } })
+  }
   const firstOrgMember = input.externalOrgId
     ? await isFirstOrganizationMember(transaction, input.organizationId)
     : false
