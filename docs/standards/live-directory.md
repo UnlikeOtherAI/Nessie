@@ -207,3 +207,7 @@ Folder changes repair loaded Get Info locations as well as Finder captions.
 
 Automatic spreadsheet snapshot comments describe the operation without capturing
 an actor's profile label; version authors resolve from their stable principal IDs.
+
+A space/folder refusal does not erase an independently shared page's open body:
+only the exact page entitlement read retires that body on refusal. This avoids
+navigating a still-entitled reader away while the narrower grant is checked.
