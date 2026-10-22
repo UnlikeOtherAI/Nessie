@@ -73,7 +73,7 @@ export const CrmFieldDefinitionDialog = ({
     additionalProperties: false,
   })
   const [invalid, setInvalid] = useState(false)
-  const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({})
+  const [fieldErrors, setFieldErrors] = useState<Record<string, string | undefined>>({})
   const action = useCrmAction(schema, onClose)
   const availableTypes = TYPES.filter((value) =>
     deepcrm ? value !== 'textarea' && value !== 'decimal' : value !== 'reference' && value !== 'json',
