@@ -122,7 +122,13 @@ try {
       else {
         const frame = page.frames().find((candidate) => candidate.url().includes('/site-agent/embed/'))
         assert.ok(frame, 'Actual protected assistant frame is mounted')
-        await frame.getByRole('textbox', { name: 'Message', exact: true }).waitFor()
+        await frame.getByRole('textbox', { name: 'Message', exact: true }).waitFor().catch(async (error) => {
+          await page.screenshot({ path: resolve(output, `failed-chat-${screen.name}-${width}.png`) })
+          console.error({ screen: screen.name, url: frame.url(), body: await frame.locator('body').innerText(),
+            scope: await frame.evaluate(async () => (await import('/src/lib/team-content-context.ts')).readTeamContentContext().key),
+            expected: await page.locator('[data-nessie-expected-team-scope]').getAttribute('data-nessie-expected-team-scope') })
+          throw error
+        })
       }
     }
     const shot = async (state) => {
@@ -134,8 +140,8 @@ try {
     await shot('closed')
     if (before) {
       let oldAction = page.getByRole('button', { name: 'Help and chat', exact: true }).first()
-      if (!await oldAction.count() && await page.getByRole('button', { name: 'More actions', exact: true }).count()) {
-        await page.getByRole('button', { name: 'More actions', exact: true }).first().click()
+      if (!await oldAction.count() && await page.getByRole('button', { name: 'More page actions', exact: true }).count()) {
+        await page.getByRole('button', { name: 'More page actions', exact: true }).first().click()
         const menuAction = page.getByRole('menuitem', { name: 'Help and chat', exact: true })
         if (await menuAction.count()) { await shot('overflow'); oldAction = menuAction }
         else await page.keyboard.press('Escape')
@@ -155,7 +161,7 @@ try {
       const label = screen.help ? 'Help and chat' : 'Chat'
       let action = page.getByRole('button', { name: label, exact: true })
       if (!await action.count()) {
-        await page.getByRole('button', { name: 'More actions', exact: true }).first().click()
+        await page.getByRole('button', { name: 'More page actions', exact: true }).first().click()
         await shot('overflow')
         action = page.getByRole('menuitem', { name: label, exact: true })
       }
@@ -191,7 +197,7 @@ try {
       assert.equal(await page.getByTestId('help-rail').filter({ visible: true }).count(), 0, 'Close hides rail')
       let reopen = page.getByRole('button', { name: label, exact: true })
       if (!await reopen.count()) {
-        await page.getByRole('button', { name: 'More actions', exact: true }).first().click()
+        await page.getByRole('button', { name: 'More page actions', exact: true }).first().click()
         reopen = page.getByRole('menuitem', { name: label, exact: true })
       }
       await reopen.click()
