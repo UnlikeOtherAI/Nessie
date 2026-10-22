@@ -43,6 +43,12 @@ pre-change state without assertions that require the inline errors; set it to
 environment variable, and screenshots should stay outside the checkout. These
 suites are local only and never run in CI.
 
+`pnpm --filter @nessie/admin test:e2e:crm-definition-validation` checks the
+DeepCRM record type required fields and nested JSON property key/label errors
+at 1280px and 390px. It asserts invalid attempts make no fixture writes. Set
+`FORM_VALIDATION_EXPECT_INLINE=0` on the 30f9 baseline to capture the native
+browser validation state; the final runner asserts inline error and ARIA state.
+
 Residual Comms submit validation is covered by the same paired desktop/phone
 journeys: `test:e2e:connected-mail` checks an empty recipient before sending,
 `test:e2e:crm-profiles` checks a malformed URL in a typed CRM field,

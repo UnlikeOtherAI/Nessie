@@ -22,6 +22,21 @@ The remaining provider/viewport combinations are included in the same folders:
 HubSpot and DeepCRM field-definition and empty-options states, plus DeepCRM
 reference-target states at both viewport widths.
 
+DeepCRM record type creation is also covered with all required fields empty.
+The structured-properties editor is shown twice: an invalid property key with a
+valid label, and a valid key with the required label empty. Both invalid JSON
+submits are asserted not to reach the fixture. HubSpot does not offer the JSON
+field type, so nested JSON key/label states apply to DeepCRM only.
+
+| Before | After |
+| --- | --- |
+| ![Before, empty DeepCRM record type, desktop 1280](screenshots/before/crm-definitions/deepcrm-1280-object-definition-required.png) | ![After, DeepCRM record type with inline required errors, desktop 1280](screenshots/after/crm-definitions/deepcrm-1280-object-definition-required.png) |
+| ![Before, empty DeepCRM record type, phone 390](screenshots/before/crm-definitions/deepcrm-390-object-definition-required.png) | ![After, DeepCRM record type with inline required errors, phone 390](screenshots/after/crm-definitions/deepcrm-390-object-definition-required.png) |
+| ![Before, invalid JSON property key, desktop 1280](screenshots/before/crm-definitions/deepcrm-1280-json-property-key-invalid.png) | ![After, JSON property key with inline error, desktop 1280](screenshots/after/crm-definitions/deepcrm-1280-json-property-key-invalid.png) |
+| ![Before, invalid JSON property key, phone 390](screenshots/before/crm-definitions/deepcrm-390-json-property-key-invalid.png) | ![After, JSON property key with inline error, phone 390](screenshots/after/crm-definitions/deepcrm-390-json-property-key-invalid.png) |
+| ![Before, missing JSON property label, desktop 1280](screenshots/before/crm-definitions/deepcrm-1280-json-property-label-required.png) | ![After, missing JSON property label with inline error, desktop 1280](screenshots/after/crm-definitions/deepcrm-1280-json-property-label-required.png) |
+| ![Before, missing JSON property label, phone 390](screenshots/before/crm-definitions/deepcrm-390-json-property-label-required.png) | ![After, missing JSON property label with inline error, phone 390](screenshots/after/crm-definitions/deepcrm-390-json-property-label-required.png) |
+
 ## CRM affiliation end date
 
 For both CRM providers, the runner sets an affiliation start date and submits
@@ -172,6 +187,14 @@ attempt, both required fields show their inline messages.
 CRM_FIELD_VALIDATION_ONLY=1 FORM_VALIDATION_EXPECT_INLINE=0 \
   CRM_RECORD_SHOTS_DIR="$HOME/.nessie/testing/comms-form-validation/before/crm-records" \
   pnpm --filter @nessie/admin test:e2e:crm-records
+
+CRM_DEFINITION_SHOTS_DIR="$PWD/docs/testing/form-validation-comms/screenshots/after/crm-definitions" \
+  pnpm --filter @nessie/admin test:e2e:crm-definition-validation
+
+# 30f9d27e89 baseline: copy the committed runner into that checkout first.
+FORM_VALIDATION_EXPECT_INLINE=0 \
+  CRM_DEFINITION_SHOTS_DIR="$PWD/docs/testing/form-validation-comms/screenshots/before/crm-definitions" \
+  pnpm --filter @nessie/admin exec node e2e/crm-records/definition-validation.mjs
 
 CRM_FIELD_VALIDATION_ONLY=1 \
   CRM_RECORD_SHOTS_DIR="$HOME/.nessie/testing/comms-form-validation/after/crm-records-focused" \
