@@ -174,3 +174,9 @@ removed UOA people cannot be reintroduced by retained local membership rows.
 A context-free machine purpose cannot acquire a human directory. Explicit
 recipient-id alert paths retain their existing admission. Local-install textual
 mention candidates require the selected team and exclude UOA-subject rows.
+A changed mailbox's exact directory presenter also returns the current
+administrator's optional Add channel choice. The Clients endpoint cache patches
+that one choice beside the connected-mail row. Enrolling/removing an endpoint
+hints its mailbox too, so the choice disappears/reappears without reading all
+endpoints. Directory timestamps are stable within a transaction: PostgreSQL
+coalesces repeated hints for the same entity and audience in a bulk import.

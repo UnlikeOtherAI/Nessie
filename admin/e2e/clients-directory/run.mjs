@@ -45,7 +45,7 @@ try {
       if (path === '/api/comms/endpoints') return json({ endpoints: [state.endpoint], availableMailboxes: [] })
       if (path === `/api/comms/endpoints/${state.endpoint.id}`) return json(state.endpoint)
       if (path === '/api/mail/accounts') return json([state.mail])
-      if (path === `/api/mail/accounts/mailbox/${state.mail.id}`) return json(state.mail)
+      if (path === `/api/mail/accounts/mailbox/${state.mail.id}`) return json({ account: state.mail, availableMailbox: null })
       if (path.startsWith(`/api/mail/accounts/mailbox/${state.mail.id}/threads`)) return json({ items: [] })
       const stages = { state: 'ready', teamId: base.ids.team, provider: 'hubspot', stages: state.stages }
       if (path === '/api/comms/overview/stages') return json(stages)

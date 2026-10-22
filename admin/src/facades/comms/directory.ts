@@ -1,6 +1,6 @@
 import type { QueryClient, QueryFilters } from '@tanstack/react-query'
 import { ApiClientError } from '@nessie/client-core'
-import { CommsContactListSchema, CommsEndpointSchema, ConnectedMailAccountRecordSchema,
+import { CommsContactListSchema, CommsEndpointSchema, CommsMailDirectoryEntrySchema,
   CommsStageDirectoryEntrySchema, type DirectoryUpdatedEvent, type CommsContactList,
   type CommsEndpointListResponse, type ConnectedMailAccountRecord, type CommsOverviewStages,
   type CommsOverviewLifecycle, type CommsCustomerAuthorities } from '@nessie/schemas'
@@ -48,7 +48,9 @@ export const refreshClientsDirectory = (
     { queryKey: customerCommsKeys.all,
       predicate: (query) => query.queryKey[1] === 'conversation' && query.queryKey.length === 3 },
   ] : [{ queryKey: change.kind === 'contact-list' ? commsContactListKeys.lists()
-    : change.kind === 'comms-endpoint' ? customerCommsKeys.endpoints() : connectedMailKeys.accounts(), exact: true }]
+    : change.kind === 'comms-endpoint' ? customerCommsKeys.endpoints() : connectedMailKeys.accounts(), exact: true },
+  ...(change.kind === 'connected-mail-account' && change.source === 'mailbox'
+    ? [{ queryKey: customerCommsKeys.endpoints(), exact: true }] : [])]
   const forget = () => {
     if (change.kind === 'contact-list') cache.setQueryData<CommsContactList[]>(commsContactListKeys.lists(),
       (rows) => rows && replace(rows, change.id, null))
@@ -57,6 +59,11 @@ export const refreshClientsDirectory = (
     if (change.kind === 'connected-mail-account') cache.setQueryData<ConnectedMailAccountRecord[]>(
       connectedMailKeys.accounts(),
       (rows) => rows?.filter((row) => row.id !== change.id || row.source !== change.source))
+    if (change.kind === 'connected-mail-account' && change.source === 'mailbox') {
+      cache.setQueryData<CommsEndpointListResponse>(customerCommsKeys.endpoints(), (value) => value && {
+        ...value, availableMailboxes: replace(value.availableMailboxes, change.id, null),
+      })
+    }
     if (change.kind === 'crm-stages') {
       cache.setQueriesData<CommsOverviewStages>({ queryKey: customerCommsKeys.overview,
         predicate: (query) => query.queryKey[2] === 'stages'
@@ -86,10 +93,15 @@ export const refreshClientsDirectory = (
           cache.setQueryData<CommsEndpointListResponse>(customerCommsKeys.endpoints(),
             (value) => value && { ...value, endpoints: replace(value.endpoints, change.id, row) })
         } else if (change.kind === 'connected-mail-account') {
-          const row = await api.get(`/api/mail/accounts/${change.source}/${change.id}`, ConnectedMailAccountRecordSchema)
+          const row = await api.get(`/api/mail/accounts/${change.source}/${change.id}`, CommsMailDirectoryEntrySchema)
           if (!isCurrentTeamContent(content)) return
           cache.setQueryData<ConnectedMailAccountRecord[]>(connectedMailKeys.accounts(), (rows) => rows &&
-            [...rows.filter((item) => item.id !== change.id || item.source !== change.source), row])
+            [...rows.filter((item) => item.id !== change.id || item.source !== change.source), row.account])
+          if (change.source === 'mailbox') {
+            cache.setQueryData<CommsEndpointListResponse>(customerCommsKeys.endpoints(), (value) => value && {
+              ...value, availableMailboxes: replace(value.availableMailboxes, change.id, row.availableMailbox),
+            })
+          }
         } else {
           const row = await api.get(`/api/comms/overview/stages/${change.id}`, CommsStageDirectoryEntrySchema)
           if (!isCurrentTeamContent(content)) return
