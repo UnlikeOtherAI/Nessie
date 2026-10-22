@@ -401,7 +401,8 @@
     "failure": {
       "access": "Non è stato possibile verificare il tuo accesso. Ricollega la chat.",
       "service": "L’assistente è temporaneamente non disponibile. Prova a inviare di nuovo il messaggio.",
-      "connection": "La connessione è stata interrotta. Prova a inviare di nuovo il messaggio."
+      "connection": "La connessione è stata interrotta. Prova a inviare di nuovo il messaggio.",
+      "billing": "La fatturazione è temporaneamente non disponibile. Riprova tra poco."
     }
   }
 }
