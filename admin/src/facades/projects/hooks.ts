@@ -9,7 +9,7 @@ import type {
 import { channelKeys } from '../channels/keys'
 import { teamKeys } from '../team/keys'
 import { projectKeys } from './keys'
-import { cacheDirectoryProject } from '../navigation-directory/refresh'
+import { refreshDirectoryRecord } from '../navigation-directory/refresh'
 import { usePagedList } from '../pagination/usePagedList'
 import { useApiClient } from '../../providers/ApiClientProvider'
 
@@ -96,7 +96,7 @@ export const useCreateProject = () => {
     mutationFn: (input: { name: string; teamId: string; visibility?: 'protected' | 'public' }) =>
       apiClient.post<ProjectRecord>('/api/projects', input, undefined, ProjectRecordSchema),
     onSuccess: (project) => {
-      cacheDirectoryProject(queryClient, project.id, project)
+      return refreshDirectoryRecord(queryClient, apiClient, { kind: 'project', id: project.id }).catch(() => undefined)
     },
   })
 }
@@ -159,7 +159,7 @@ export const useUpdateProject = () => {
         ProjectRecordSchema,
       ),
     onSuccess: (updated) => {
-      cacheDirectoryProject(queryClient, updated.id, updated)
+      return refreshDirectoryRecord(queryClient, apiClient, { kind: 'project', id: updated.id }).catch(() => undefined)
     },
   })
 }

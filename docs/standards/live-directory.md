@@ -86,6 +86,14 @@ socket receives committed updates. Directory metadata is not replayed after a
 disconnection; ordinary fresh route reads recover the current state. External knowledge providers are covered only when their sync
 writes enter the native knowledge tables.
 
+Documents space- and folder-access changes also recheck only already loaded page IDs: a direct
+page share can remain entitled when the viewer cannot read the whole space.
+Folder changes repair loaded Get Info locations as well as Finder captions.
+
+A space/folder refusal does not erase an independently shared page's open body:
+only the exact page entitlement read retires that body on refusal. This avoids
+navigating a still-entitled reader away while the narrower grant is checked.
+
 ## Clients metadata
 
 The Clients shell uses the same activity WebSocket in every route. Contact
@@ -204,6 +212,7 @@ and membership copies. There is no second automatic profile-clearing migration.
 The webhook producer must be deployed and configured before its Nessie consumer
 is promoted. Merge/deployment is separate from a verified live change reaching
 another signed-in browser.
+
 ## Spreadsheet human labels
 
 Spreadsheet journal/history rows retain stable author ids. Their current human
@@ -221,13 +230,12 @@ removed UOA people cannot be reintroduced by retained local membership rows.
 A context-free machine purpose cannot acquire a human directory. Explicit
 recipient-id alert paths retain their existing admission. Local-install textual
 mention candidates require the selected team and exclude UOA-subject rows.
-Documents space- and folder-access changes also recheck only already loaded page IDs: a direct
-page share can remain entitled when the viewer cannot read the whole space.
-Folder changes repair loaded Get Info locations as well as Finder captions.
 
 Automatic spreadsheet snapshot comments describe the operation without capturing
 an actor's profile label; version authors resolve from their stable principal IDs.
 
-A space/folder refusal does not erase an independently shared page's open body:
-only the exact page entitlement read retires that body on refusal. This avoids
-navigating a still-entitled reader away while the narrower grant is checked.
+
+Saving views revalidate the committed resource through the same coalesced exact-row
+reader. A delayed mutation response therefore cannot restore a name older than a
+notification already received. A failed display refresh does not report the
+committed mutation as failed; a later event or fresh route read retries it.
