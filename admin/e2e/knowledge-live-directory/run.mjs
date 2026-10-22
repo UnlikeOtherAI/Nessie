@@ -96,7 +96,7 @@ try {
       await row(observer,folderId).waitFor()
       await project.goto(`${ADMIN_URL}/projects/${projectId}/docs/spaces/${spaceId}?view=tree`)
       await row(project,folderId).waitFor()
-      assert.ok(sockets.size > 0, 'real activity socket subscription is mounted')
+      if (!baseline) assert.ok(sockets.size > 0, 'real activity socket subscription is mounted')
       state.listedPages[0].title = 'Operations renamed elsewhere'
       publish('knowledge-page',folderId,{spaceId})
       if (!baseline) await row(observer,folderId).getByText('Operations renamed elsewhere', { exact: true }).waitFor()
