@@ -98,12 +98,14 @@ export const installSteps = async (context, viewport) => {
   const modelForm = modelDialog.getByTestId('install-listing-form')
   const modelField = modelForm.getByTestId('install-model').getByRole('combobox')
   assert.equal(await modelField.inputValue(), '')
-  await modelForm.getByTestId('install-submit').click()
-  await modelForm.getByText('Choose a model.', { exact: true }).waitFor()
   if (before) {
+    assert.equal(await modelForm.getByTestId('install-submit').isDisabled(), true)
     assert.equal(await modelField.getAttribute('aria-invalid'), null)
     assert.equal(await modelField.getAttribute('aria-describedby'), null)
+    assert.equal(await modelForm.getByText('Choose a model.', { exact: true }).count(), 0)
   } else {
+    await modelForm.getByTestId('install-submit').click()
+    await modelForm.getByText('Choose a model.', { exact: true }).waitFor()
     assert.equal(await modelField.getAttribute('aria-invalid'), 'true')
     const errorId = await modelField.getAttribute('aria-describedby')
     assert.ok(errorId)
