@@ -1,3 +1,4 @@
+import { readPersonDisplayNames } from '@nessie/team-admin'
 import type {
   CommsContact, CommsContactIdentity as IdentityRow, CommsContactRecordLink as LinkRow,
   CommsCrmAuthority, PrismaClient,
@@ -229,9 +230,9 @@ export const loadContactSummaries = async (
     where: commsConversationWhere(scope, { state: 'open', contact: id }),
   })] as const)))
   const linkerIds = [...records.values()].flatMap(({ link }) => link.linkedByUserId ? [link.linkedByUserId] : [])
-  const users = new Map((linkerIds.length === 0 ? [] : await deps.prisma.user.findMany({
-    where: { id: { in: [...new Set(linkerIds)] } }, select: { id: true, displayName: true },
-  })).map((user) => [user.id, user.displayName]))
+  const users = await readPersonDisplayNames(deps.prisma, { organizationId: actor.tenant.organizationId,
+    teamId: actor.tenant.teamId, identity: actor.actionContext.uoaIdentity, userIds: linkerIds,
+  })
   const summaries = new Map<string, CommsContactSummary>()
   for (const contact of contacts) {
     const rows = (identities.get(contact.id) ?? []).sort(newestFirst)

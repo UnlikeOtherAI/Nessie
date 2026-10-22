@@ -1,3 +1,4 @@
+import { readPersonDisplayNames } from '@nessie/team-admin'
 import type { PrismaClient } from '@prisma/client'
 import {
   COMMS_OVERVIEW_QUEUE_PAGE_SIZE,
@@ -6,6 +7,7 @@ import {
   type CommsOverviewQueueTab,
   type CommsOverviewTeam,
   type CommsOverviewTeamMember,
+  type UoaSessionIdentity,
 } from '@nessie/schemas'
 
 import { listActiveUoaTeamMembers } from './access.js'
@@ -39,7 +41,7 @@ const TAB_VIEW = { open: 'all', assigned: 'assigned', unassigned: 'unassigned' }
 export const loadCommsOverviewQueue = async (
   prisma: PrismaClient,
   scope: CommsConversationScope,
-  input: { tab: CommsOverviewQueueTab; page: number; teamId?: string | undefined },
+  input: { tab: CommsOverviewQueueTab; page: number; teamId?: string | undefined; identity?: UoaSessionIdentity },
   /** Contacts' display names, read as the Inbox reads them. */
   contactLabels: (contactIds: string[]) => Promise<Map<string, string>>,
 ): Promise<CommsOverviewQueue> => {
@@ -73,11 +75,9 @@ export const loadCommsOverviewQueue = async (
   const latestMessages = await loadCommsLatestMessages(prisma, conversations.map((row) => row.id))
   const assigneeIds = [...new Set(conversations.flatMap((row) =>
     row.assignedUserId ? [row.assignedUserId] : []))]
-  const users = assigneeIds.length ? await prisma.user.findMany({
-    where: { id: { in: assigneeIds } },
-    select: { id: true, displayName: true },
-  }) : []
-  const labels = new Map(users.map((user) => [user.id, user.displayName]))
+  const labels = await readPersonDisplayNames(prisma, { organizationId: scope.organizationId,
+    teamId: input.teamId ?? scope.teamIds[0], identity: input.identity, userIds: assigneeIds,
+  })
   const contactNames = await contactLabels([...new Set(conversations.flatMap((row) =>
     row.streams[0]?.stream.identity ? [row.streams[0].stream.identity.contactId] : []))])
   return {
@@ -134,7 +134,7 @@ const loadCommsRoster = async (
       orderBy: { userId: 'asc' },
     })
     const people = new Map(rows.map((row) => [row.userId, {
-      userId: row.userId, uoaSub: null, label: row.user.displayName,
+      userId: row.userId, uoaSub: null, label: row.user.displayName ?? '',
     }]))
     return [...people.values()]
   }

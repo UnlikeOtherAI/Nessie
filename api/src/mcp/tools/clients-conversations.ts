@@ -120,7 +120,7 @@ export const clientsConversationTools = (): McpToolDefinition[] => [
       if (before === null) return { code: 'INVALID_CURSOR', error: 'That cursor is not valid.' }
       const { conversation, permissions } = access
       const [page, latestInbound] = await Promise.all([
-        loadCommsMessagePage(context.prisma, conversation, before),
+        loadCommsMessagePage(context.prisma, context.actorContext, conversation, before),
         Promise.all(conversation.streams.map(({ stream }) => context.prisma.commsMessage.findFirst({
           orderBy: [{ occurredAt: 'desc' }, { id: 'desc' }],
           select: { id: true },

@@ -1,3 +1,4 @@
+import { readPersonDisplayNames } from '@nessie/team-admin'
 import type { PrismaClient } from '@prisma/client'
 import type {
   AuthorizedActionContext, CommsConversationListQuery, CommsConversationListResponse, CommsLifecycleStage,
@@ -65,10 +66,10 @@ export const loadCommsConversationList = async ({ prisma, contacts, stages, acto
     : rows.slice(0, 50)
   // Independent CRM and database reads start together. Delivery ticks alone
   // depend on the latest-message read, so chain them there, beside the rest.
-  const [users, messageFacts, automation, unread, rowContacts, stageNames] = await Promise.all([
-    prisma.user.findMany({
-      where: { id: { in: page.flatMap((row) => row.assignedUserId ? [row.assignedUserId] : []) } },
-      select: { id: true, displayName: true },
+  const [labels, messageFacts, automation, unread, rowContacts, stageNames] = await Promise.all([
+    readPersonDisplayNames(prisma, { organizationId: actor.tenant.organizationId,
+      teamId: actor.tenant.teamId, identity: actor.actionContext.uoaIdentity,
+      userIds: page.flatMap((row) => row.assignedUserId ? [row.assignedUserId] : []),
     }),
     loadCommsLatestMessages(prisma, page.map((row) => row.id)).then(async (messages) => ({
       messages, deliveries: await loadCommsLatestDeliveries(prisma, messages),
@@ -84,7 +85,6 @@ export const loadCommsConversationList = async ({ prisma, contacts, stages, acto
       : loadCommsStageNames(stages, actor, requestId, scope.teamIds),
   ])
   const { messages: latestMessages, deliveries: latestDeliveries } = messageFacts
-  const labels = new Map(users.map((user) => [user.id, user.displayName]))
   const last = page.at(-1)
   return { state: 'ready', value: {
     conversations: page.map((row) => {

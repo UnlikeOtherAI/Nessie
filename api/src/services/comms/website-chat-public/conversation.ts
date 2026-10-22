@@ -139,7 +139,9 @@ export const toWebsiteChatMessages = async (
   const agentIds = [...new Set(replies.flatMap((row) => (row.authorAgentId ? [row.authorAgentId] : [])))]
   const [users, agents] = await Promise.all([
     userIds.length === 0 ? [] : prisma.user.findMany({
-      where: { id: { in: userIds } }, select: { id: true, displayName: true },
+      // Anonymous visitors hold no UOA directory grant. Only unbound local
+      // principals have a product-owned display name to expose here.
+      where: { id: { in: userIds }, uoaSub: null }, select: { id: true, displayName: true },
     }),
     agentIds.length === 0 ? [] : prisma.agent.findMany({
       where: { id: { in: agentIds } }, select: { id: true, name: true },

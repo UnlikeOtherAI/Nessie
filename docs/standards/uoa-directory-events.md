@@ -46,3 +46,20 @@ URL equal to the Nessie endpoint. Pending deliveries remain durable during a
 consumer outage. Registration/configuration and a real provider change must be
 verified separately from synthetic test evidence; merging either repository
 alone does not establish live synchronization.
+
+## Clients human references
+
+Clients message authors, Inbox assignees, dashboard assignees, endpoint grants,
+contact merge actors and record-link actors resolve only the exact human IDs
+already admitted by their source read. `readPersonDisplayNames` uses local
+profiles only in an unbound installation. A bound organisation reads UOA as the
+original selected-team reader and never falls back to stored author labels.
+If no authorised reader or display name is available, the response retains its
+stable actor ID and omits the name (nullable author fields or empty legacy
+label fields). Provider-owned customer identities and agent names keep their
+own authorities.
+
+An anonymous website visitor has no UOA directory grant. The public transcript
+therefore omits a UOA human author's first name; it does not expose a durable
+profile snapshot. Restoring that name requires an explicit purpose-bound UOA
+contract for the published reply, rather than a backend impersonation grant.

@@ -9,6 +9,7 @@ import {
 } from '@nessie/schemas'
 import {
   authorizeCommsEndpointReader,
+  readPersonDisplayNames,
   claimCommsEndpointHealth,
   CommsMailboxReadAuthorizationError,
   CommsMailboxReadUnavailableError,
@@ -248,15 +249,13 @@ export const registerCustomerCommsEndpointRoutes = (
       where: { endpointId: endpoint.id },
       orderBy: { createdAt: 'asc' },
     })
-    const users = await prisma.user.findMany({
-      where: { id: { in: grants.map((grant) => grant.userId) } },
-      select: { id: true, displayName: true },
+    const labels = await readPersonDisplayNames(prisma, { organizationId: actor.tenant.organizationId,
+      teamId: actor.tenant.teamId, identity: actor.actionContext.uoaIdentity, userIds: grants.map((grant) => grant.userId),
     })
-    const labels = new Map(users.map((user) => [user.id, user.displayName]))
     return createApiResponse({
       grants: grants.map((grant) => ({
         userId: grant.userId,
-        displayName: labels.get(grant.userId) ?? 'Unknown member',
+        displayName: labels.get(grant.userId) ?? '',
         role: grant.role,
       })),
       monitorUserId: endpoint.monitorUserId,

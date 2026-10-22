@@ -1,3 +1,4 @@
+import { readPersonDisplayNames } from '@nessie/team-admin'
 import type { CommsContact } from '@prisma/client'
 import type { AuthorizedActionContext, CommsContactDetail, CommsContactMerge } from '@nessie/schemas'
 
@@ -43,14 +44,13 @@ export const loadContactMerges = async (
     orderBy: [{ mergedAt: 'desc' }, { id: 'asc' }],
     take: 10,
   })
-  const [labels, users] = await Promise.all([
+  const [labels, names] = await Promise.all([
     loadContactLabels(deps, actor, rows.map((row) => row.mergedId)),
-    deps.prisma.user.findMany({
-      where: { id: { in: [...new Set(rows.map((row) => row.actorUserId))] } },
-      select: { id: true, displayName: true },
+    readPersonDisplayNames(deps.prisma, { organizationId: actor.tenant.organizationId,
+      teamId: actor.tenant.teamId, identity: actor.actionContext.uoaIdentity,
+      userIds: rows.map((row) => row.actorUserId),
     }),
   ])
-  const names = new Map(users.map((user) => [user.id, user.displayName]))
   return rows.map((row) => ({
     id: row.id,
     survivorId: row.survivorId,
