@@ -1,3 +1,4 @@
+import { registerLocalUserDirectoryRoute } from './routes/user-directory.js'
 import { registerUserBySubjectRoute } from './routes/user-by-subject.js'
 import { registerUoaDirectoryWebhook } from './routes/uoa-directory-webhook.js'
 import { registerGoalRoutes } from './routes/goals.js'
@@ -357,6 +358,7 @@ export const registerApiRoutes = (
   registerOrganizationOwnershipRoutes(app, deps)
   registerUoaDirectoryWebhook(app, deps)
   registerUserBySubjectRoute(app, deps)
+  registerLocalUserDirectoryRoute(app, deps)
   registerPeopleRoutes(app, deps)
   registerAdminOverviewRoutes(app, deps)
   registerAutomaticMembershipRoutes(app, deps)

@@ -11,7 +11,7 @@ type PersonEvent = Extract<DirectoryUpdatedEvent, { kind: 'person' }>
 const pending = new WeakMap<QueryClient, Map<string, { dirty: boolean; promise: Promise<UserRecord | null | undefined> }>>()
 
 export const cachePersonRecord = (cache: QueryClient, subject: string, row: UserRecord | null): void => {
-  const previous = cache.getQueryData<UserRecord[]>(userKeys.all)?.find((person) => person.uoaSub === subject)
+  const previous = cache.getQueryData<UserRecord[]>(userKeys.all)?.find((person) => person.uoaSub === subject || person.id === subject)
   const id = row?.id ?? previous?.id
   cache.setQueryData<UserRecord[]>(userKeys.all, (rows) => {
     if (!rows) return rows
@@ -41,7 +41,7 @@ export const refreshPersonDirectory = (cache: QueryClient, api: ApiClient, event
   if (!content.key) return Promise.resolve(undefined)
   let reads = pending.get(cache)
   if (!reads) { reads = new Map(); pending.set(cache, reads) }
-  const key = `${content.generation}:${event.id}`
+  const key = `${content.generation}:${event.source ?? 'uoa'}:${event.id}`
   const existing = reads.get(key)
   if (existing) { existing.dirty = true; return existing.promise }
   const entry = { dirty: false, promise: Promise.resolve<UserRecord | null | undefined>(undefined) }
@@ -55,7 +55,9 @@ export const refreshPersonDirectory = (cache: QueryClient, api: ApiClient, event
       }])
       if (!isCurrentTeamContent(content)) return
       try {
-        const person = await api.get(`/api/users/by-subject/${encodeURIComponent(event.id)}`, UserRecordSchema)
+        const path = event.source === 'local' ? `/api/users/${encodeURIComponent(event.id)}/directory`
+          : `/api/users/by-subject/${encodeURIComponent(event.id)}`
+        const person = await api.get(path, UserRecordSchema)
         if (!isCurrentTeamContent(content)) return
         latest = person
         cachePersonRecord(cache, event.id, person)
