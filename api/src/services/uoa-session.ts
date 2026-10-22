@@ -369,6 +369,11 @@ export const refreshUoaSession = async (input: {
 } & UoaSessionHttpDeps): Promise<UoaSessionExchange> => {
   const settings = loadUoaSettings()
   const configUrl = ensureStoredConfigUrl(settings, input.configUrl)
+  if (input.expectedAssurance?.id !== input.expectedIdentity.assuranceCredentialId
+    || (input.expectedAssurance && (input.expectedAssurance.clientDomain !== settings.domain
+      || input.expectedAssurance.expiresAt.getTime() <= Date.now()))) {
+    throw new UoaSessionRefreshError('[uoa] original refresh custody is unavailable', true)
+  }
   const tokenUrl = new URL(`${settings.baseUrl}/auth/token`)
   tokenUrl.searchParams.set('config_url', configUrl)
   let response: Response
