@@ -671,6 +671,7 @@
     },
     "openDirectory": "Datensatzverzeichnis öffnen",
     "endDate": "Enddatum",
+    "endDateBeforeStart": "Das Enddatum muss am oder nach dem Anfangsdatum liegen.",
     "endAffiliation": "Zugehörigkeit beenden",
     "affiliationHistory": {
       "current": "Aktuelle Positionen",

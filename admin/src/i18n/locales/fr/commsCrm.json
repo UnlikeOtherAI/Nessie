@@ -671,6 +671,7 @@
     },
     "openDirectory": "Ouvrir la liste des fiches",
     "endDate": "Date de fin",
+    "endDateBeforeStart": "La date de fin doit être égale ou postérieure à la date de début.",
     "endAffiliation": "Terminer l’affiliation",
     "affiliationHistory": {
       "current": "Postes actuels",

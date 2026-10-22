@@ -672,6 +672,7 @@
     },
     "openDirectory": "Open record directory",
     "endDate": "End date",
+    "endDateBeforeStart": "End date must be on or after the start date.",
     "endAffiliation": "End affiliation",
     "affiliationHistory": {
       "current": "Current positions",
