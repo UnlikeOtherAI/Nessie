@@ -18,6 +18,7 @@ const manager = JSON.parse(await readFile(resolve(REPO_ROOT,
 const member = JSON.parse(await readFile(resolve(REPO_ROOT,
   'admin/e2e/billing-recovery/fixtures/cs/credits-member.json'), 'utf8'))
 let browser
+let activePage
 const report = []
 try {
   const documents = await Promise.all(['global', 'frame'].map(async (name) =>
@@ -29,6 +30,9 @@ try {
     let scenario = 'ready'
     let canManage = true
     let handoffFails = false
+    let billingFails = false
+    member.funding_request = { label: 'Ask for credits', enabled: true, disabled_reason: null,
+      request: { method: 'POST', path: '/billing/v1/credits/funding-request', body: member.subject } }
     let pending
     let requests = 0
     context.on('page', (page) => page.on('pageerror', (error) => errors.push(error.message)))
@@ -52,6 +56,8 @@ try {
     await context.route('**/api/billing/**', async (route) => {
       const path = new URL(route.request().url()).pathname
       const data = canManage ? manager : member
+      if (path.endsWith('/capability') && billingFails) return route.fulfill({ status: 502,
+        json: { error: { code: 'UOA_BILLING_RESPONSE_INVALID', message: 'safe' } } })
       if (path.endsWith('/capability')) return route.fulfill({ json: { data: {
         canManageBilling: canManage, canReadStatement: canManage,
         scope: { organisationId: data.subject.organisation_id, teamId: data.subject.team_id,
@@ -92,6 +98,7 @@ try {
         observationId: crypto.randomUUID(), canTeach: false } } }).catch(() => undefined)
     })
     const page = await context.newPage()
+    activePage = page
     const screenshot = async (name) => page.screenshot({ path: resolve(directory, `${label}-${name}-${width}.png`),
       animations: 'disabled' })
     const open = async () => {
@@ -157,10 +164,21 @@ try {
       await frame.getByRole('dialog').waitFor({ state: 'hidden' })
       await send('ready')
       await frame.getByRole('alert').waitFor({ state: 'hidden' })
+      await frame.getByRole('button', { name: 'Send', exact: true }).waitFor()
       await screenshot('recovered')
     } else {
       for (const name of ['credits-manager', 'credit-offers', 'checkout', 'recovered']) await screenshot(name)
     }
+    billingFails = true
+    frame = await open()
+    await send('credits')
+    await frame.getByRole('alert').waitFor()
+    if (!before) {
+      await frame.getByRole('button', { name: 'Try again', exact: true }).waitFor()
+      assert.equal(await frame.getByRole('button', { name: 'Add credits', exact: true }).count(), 0)
+    }
+    await screenshot('billing-unavailable')
+    billingFails = false
     canManage = false
     frame = await open()
     await send('credits')
@@ -174,6 +192,11 @@ try {
       await frame.getByRole('button', { name: 'Ask for credits', exact: true }).click()
       await frame.getByTestId('billing-funding-request').filter({ hasText: /billing manager|sent|request/i }).waitFor()
       await screenshot('funding-requested')
+      delete member.funding_request
+      frame = await open()
+      await send('credits')
+      await frame.getByText('A billing manager can add credits.', { exact: true }).waitFor()
+      await screenshot('member-no-request')
       handoffFails = true
       await page.reload()
       for (let i = 0; i < 200; i += 1) {
@@ -190,6 +213,7 @@ try {
       await screenshot('reconnected')
     } else {
       await screenshot('funding-requested')
+      await screenshot('member-no-request')
       await screenshot('reconnect')
       await screenshot('reconnected')
     }
@@ -199,6 +223,12 @@ try {
   }
   await writeFile(resolve(directory, `${label}-report.json`), JSON.stringify(report, null, 2))
   console.log(JSON.stringify(report))
+} catch (error) {
+  await activePage?.screenshot({ path: resolve(directory, `${label}-failure.png`) }).catch(() => undefined)
+  for (const frame of activePage?.frames() ?? []) {
+    console.error((await frame.locator('body').innerText().catch(() => '(unavailable)')).slice(-2000))
+  }
+  throw error
 } finally {
   await browser?.close()
   await server.close()
