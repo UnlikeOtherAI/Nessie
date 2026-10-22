@@ -1,3 +1,4 @@
+import { cachePersonReferences } from './person-reference-cache'
 import type { QueryClient } from '@tanstack/react-query'
 import { ApiClientError } from '@nessie/client-core'
 import { UserRecordSchema, type DirectoryUpdatedEvent } from '@nessie/schemas'
@@ -10,7 +11,7 @@ import { peopleKeys, userKeys } from './keys'
 type PersonEvent = Extract<DirectoryUpdatedEvent, { kind: 'person' }>
 const pending = new WeakMap<QueryClient, Map<string, { dirty: boolean; promise: Promise<UserRecord | null | undefined> }>>()
 
-export const cachePersonRecord = (cache: QueryClient, subject: string, row: UserRecord | null): void => {
+export const cachePersonRecord = (cache: QueryClient, subject: string, row: UserRecord | null, teamId?: string): void => {
   const previous = cache.getQueryData<UserRecord[]>(userKeys.all)?.find((person) => person.uoaSub === subject || person.id === subject)
   const id = row?.id ?? previous?.id
   cache.setQueryData<UserRecord[]>(userKeys.all, (rows) => {
@@ -24,6 +25,7 @@ export const cachePersonRecord = (cache: QueryClient, subject: string, row: User
   // Roster ordering and status filters belong to the bounded server page.
   void cache.invalidateQueries({ queryKey: peopleKeys.all })
   if (!id) return
+  cachePersonReferences(cache, id, row, subject, teamId)
   const patch = (message: ThreadMessageRecord): ThreadMessageRecord => message.userId === id
     ? { ...message, author: { id, displayName: row?.displayName ?? null,
       avatarUrl: null, avatarAttachmentId: null } } : message
@@ -36,7 +38,7 @@ export const cachePersonRecord = (cache: QueryClient, subject: string, row: User
 }
 
 /** One exact authorized read; a later event received during that read runs again. */
-export const refreshPersonDirectory = (cache: QueryClient, api: ApiClient, event: PersonEvent): Promise<UserRecord | null | undefined> => {
+export const refreshPersonDirectory = (cache: QueryClient, api: ApiClient, event: PersonEvent, teamId?: string): Promise<UserRecord | null | undefined> => {
   const content = readTeamContentContext()
   if (!content.key) return Promise.resolve(undefined)
   let reads = pending.get(cache)
@@ -60,12 +62,12 @@ export const refreshPersonDirectory = (cache: QueryClient, api: ApiClient, event
         const person = await api.get(path, UserRecordSchema)
         if (!isCurrentTeamContent(content)) return
         latest = person
-        cachePersonRecord(cache, event.id, person)
+        cachePersonRecord(cache, event.id, person, teamId)
       } catch (error) {
         if (!isCurrentTeamContent(content)) return
         if (error instanceof ApiClientError && [403, 404].includes(error.status)) {
           latest = null
-          cachePersonRecord(cache, event.id, null)
+          cachePersonRecord(cache, event.id, null, teamId)
         }
         else throw error
       }

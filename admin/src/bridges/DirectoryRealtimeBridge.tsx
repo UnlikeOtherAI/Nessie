@@ -18,6 +18,7 @@ export const DirectoryRealtimeBridge = () => {
   const { me, token, refreshSession } = useAuthSession()
   const organizationId = me?.context.organizationId
   const userId = me?.user.id
+  const teamId = me?.context.teamId
   useEffect(() => {
     if (!token || !organizationId || !userId) return
     const subscription = subscribeAgentActivity(token, {
@@ -28,7 +29,7 @@ export const DirectoryRealtimeBridge = () => {
         const event = message.data
         if (event.kind === 'person') {
           const currentPerson = cache.getQueryData<UserRecord[]>(userKeys.all)?.find((row) => row.uoaSub === event.id || row.id === event.id)
-          void refreshPersonDirectory(cache, api, event).then((person) => {
+          void refreshPersonDirectory(cache, api, event, teamId).then((person) => {
             if (person?.id === userId || currentPerson?.id === userId) return refreshSession()
           }).catch(() => undefined)
           return
@@ -41,6 +42,6 @@ export const DirectoryRealtimeBridge = () => {
       },
     })
     return () => subscription.unsubscribe()
-  }, [api, cache, organizationId, refreshSession, token, userId])
+  }, [api, cache, organizationId, refreshSession, token, userId, teamId])
   return null
 }
