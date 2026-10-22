@@ -3327,6 +3327,13 @@ html[data-desktop-platform='linux'] #root {
   cursor: pointer;
 }
 
+/* Text-only recovery actions need a link foreground on Classic's plum. */
+:where([data-theme="nebula"]) .sidebar-menu-retry:not(
+  :where(.focus-mode, .focus-mode *, .overlays-focus-mode, .overlays-focus-mode *)
+) {
+  color: var(--lnk);
+}
+
 .sidebar-menu-retry:hover {
   text-decoration: underline;
 }

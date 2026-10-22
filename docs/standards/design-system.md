@@ -56,7 +56,8 @@ and browser verification follow [specialist team diagrams](../testing/specialist
 - **Classic (`nebula`) has a near-white page and panel surface**, neutral charcoal
   content text and plum actions. Its plum navigation and warm lavender labels
   use the shared `--navigation-*` path. The selected menu row uses a pale lavender
-  fill and dark plum ink; focus mode retains its neutral selection. These roles
+  fill and dark plum ink; text-only navigation recovery actions use its
+  readable link foreground. Focus mode retains its neutral selection. These roles
   follow the visually inspected Slack reference with about two RGB steps of
   separation, using flat navigation tokens instead of copying its gradient.
   Shared typography and each person’s text-size preference remain unchanged. The Appearance swatch and hosted
