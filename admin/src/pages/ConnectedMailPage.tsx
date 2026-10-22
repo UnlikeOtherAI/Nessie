@@ -286,9 +286,9 @@ export const ConnectedMailPage = () => {
   ) : null
   const compose = account?.canCompose && !problemPanel ? () => navigate(`${mailPath(address)}/compose${mailFolderSearch(address)}`) : undefined
   const refresh = problem ? undefined : () => { void accounts.refetch(); void threadQuery.refetch() }
-  // A phone's bar: the list's two actions, and none over an open email, whose
-  // own Reply is the action there.
-  const headerActions: PageHeaderAction[] = threadId ? [] : [
+  // The shared header owns the mailbox actions. On phones an open email
+  // keeps its own Reply action instead.
+  const headerActions: PageHeaderAction[] = single && threadId ? [] : [
     ...(refresh ? [{
       compact: true, icon: 'refresh' as const, id: 'refresh-mail', label: t('mail.refresh'), onSelect: refresh, priority: 2,
     }] : []),
@@ -308,7 +308,7 @@ export const ConnectedMailPage = () => {
         search={problem ? undefined : {
           draft: searchDraft, onApply: applySearch, onChange: updateSearchDraft, onClear: clearSearch,
         }}
-        titleTag={single ? null : threadId && !problemPanel ? 'div' : 'h1'}
+        titleTag={null}
       />
       {/* Beside the reader the problem is said once, in the reader's lane; on
           a phone the list is the only lane, so it says it there. */}
@@ -357,7 +357,7 @@ export const ConnectedMailPage = () => {
     >
       {() => conversation.data
         ? <MailReader scopeKey={JSON.stringify([accountIdentity, conversation.data.id])}
-          conversation={conversation.data} heading={single ? 'h2' : 'h1'}
+          conversation={conversation.data} heading="h2"
           onReply={reply} ownAddress={account?.address} readError={readError} />
         : null}
     </QueryState>
@@ -373,10 +373,6 @@ export const ConnectedMailPage = () => {
           ? <MailProviderMark address={account.address} labelled size={20} source={account.source} />
           : undefined}
         onBack={layout === 'single' && threadId ? () => navigation?.performRouteBack() : undefined}
-        // Beside the sidebar the list's own header names the mailbox, as the
-        // Inbox's does; the bar is drawn on a phone and while there is no
-        // mailbox to name.
-        singleLayoutOnly={Boolean(account)}
         title={account?.label ?? t('mail.mail')}
       />
       {/* Pending is never empty, and an id that resolves to nothing is never a
