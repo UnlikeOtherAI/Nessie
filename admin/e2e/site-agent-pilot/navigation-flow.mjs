@@ -54,6 +54,10 @@ export const verifySiteAgentNavigation = async ({ page, origin, queue, requests,
   await frame.getByRole('textbox', { name: 'Message', exact: true }).fill(goal)
   await frame.getByRole('button', { name: 'Send', exact: true }).click()
   await frame.getByText('Název je uložený a seznam je otevřený.', { exact: true }).waitFor({ state: 'attached' })
+    .catch((error) => { throw new Error(JSON.stringify({ route: new URL(page.url()).pathname,
+      rounds: requests.slice(first).map((request) => ({ route: request.page.routeTemplate,
+        result: request.result?.name, status: request.result?.status, error: request.result?.error })),
+      queued: queue.length }), { cause: error }) })
   await frame.getByRole('textbox', { name: 'Message', exact: true }).waitFor({ state: 'visible' })
   assert.equal(await page.getByRole('tab', { name: 'Chat', exact: true }).getAttribute('aria-selected'), 'true')
   await frame.getByRole('button', { name: 'Send', exact: true, includeHidden: true }).waitFor({ state: 'attached' })
