@@ -260,7 +260,8 @@ const PlatformSkillsWorkspace = () => {
       })} /> : null}
   </KnowledgePane> : null
   return <div className="relative flex h-full min-h-0 flex-col" data-testid="platform-skills-page">
-    {(!editing || hosted) && !pageId ? <HelpRailLayout onOpen={() => help.setOpen(true)} onClose={() => help.setOpen(false)} open={help.open}
+    {(!editing || hosted) && !pageId ? <HelpRailLayout
+      onOpen={() => help.setOpen(true)} onClose={() => help.setOpen(false)} open={help.open}
       wide={help.wide} rail={<HelpRail id="platform-skills-help" onClose={() => help.setOpen(false)}>
         <HelpRailSection title={t('help.guidanceTitle')}>{t('help.guidance')}</HelpRailSection>
         <HelpRailSection title={t('help.authorityTitle')}>{t('help.authority')}</HelpRailSection>
