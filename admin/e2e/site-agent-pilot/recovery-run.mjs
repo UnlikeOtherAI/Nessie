@@ -1,0 +1,200 @@
+import assert from 'node:assert/strict'
+import { mkdir, readFile, writeFile } from 'node:fs/promises'
+import { resolve } from 'node:path'
+import { ADMIN_URL, REPO_ROOT } from '../navigation/lib/config.mjs'
+import { launchBrowser } from '../navigation/lib/browser.mjs'
+import { startSiteAgentFixture } from './fixture-server.mjs'
+
+const directory = process.env.SITE_AGENT_PILOT_EVIDENCE_DIR
+if (!directory) throw new Error('Set a durable SITE_AGENT_PILOT_EVIDENCE_DIR')
+const before = process.env.SITE_AGENT_RECOVERY_BEFORE === '1'
+const label = before ? 'before' : 'after'
+await mkdir(directory, { recursive: true })
+const server = await startSiteAgentFixture({ entries: ['global', 'frame'] })
+const publicId = '78000000-0000-4000-8000-000000000011'
+const teamId = '78000000-0000-4000-8000-000000000003'
+const manager = JSON.parse(await readFile(resolve(REPO_ROOT,
+  'admin/e2e/billing-recovery/fixtures/cs/credits-manager.json'), 'utf8'))
+const member = JSON.parse(await readFile(resolve(REPO_ROOT,
+  'admin/e2e/billing-recovery/fixtures/cs/credits-member.json'), 'utf8'))
+let browser
+const report = []
+try {
+  const documents = await Promise.all(['global', 'frame'].map(async (name) =>
+    (await fetch(`${ADMIN_URL}/e2e/site-agent-pilot/${name}.html`)).text()))
+  browser = await launchBrowser()
+  for (const width of [1280, 390]) {
+    const context = await browser.newContext({ viewport: { width, height: 900 }, hasTouch: width === 390 })
+    const errors = []
+    let scenario = 'ready'
+    let canManage = true
+    let handoffFails = false
+    let pending
+    let requests = 0
+    context.on('page', (page) => page.on('pageerror', (error) => errors.push(error.message)))
+    await context.route(`${ADMIN_URL}/admin/site-agents**`, (route) =>
+      route.fulfill({ contentType: 'text/html', body: documents[0] }))
+    await context.route('**/site-agent/embed/*', (route) => route.fulfill({ contentType: 'text/html', body: documents[1] }))
+    await context.route('**/__site-agent-fixture/auth', (route) => route.fulfill({ json: { teamId, signedIn: true } }))
+    await context.route('**/api/auth/debug-login/*', (route) => {
+      const input = route.request().postDataJSON()
+      if (route.request().url().endsWith('/issue')) {
+        assert.equal(input.siteAgent.installationId, publicId)
+        assert.equal(input.siteAgent.hostOrigin, ADMIN_URL)
+        return handoffFails ? route.fulfill({ status: 503, json: { error: { code: 'UPSTREAM_UNAVAILABLE', message: 'safe' } } })
+          : route.fulfill({ json: { data: { token: 'nessie-site-session-v1.fixture' } } })
+      }
+      assert.equal(input.token, 'nessie-site-session-v1.fixture')
+      assert.equal(input.siteAgent.installationId, publicId)
+      return route.fulfill({ json: { data: { token: 'fixture-isolated-session' } } })
+    })
+    await context.route('**/api/billing/**', async (route) => {
+      const path = new URL(route.request().url()).pathname
+      const data = canManage ? manager : member
+      if (path.endsWith('/capability')) return route.fulfill({ json: { data: {
+        canManageBilling: canManage, canReadStatement: canManage,
+        scope: { organisationId: data.subject.organisation_id, teamId: data.subject.team_id,
+          userId: data.subject.user_id, tokenVersion: 7 },
+      } } })
+      if (path.endsWith('/credits')) return route.fulfill({ json: { data } })
+      if (path.endsWith('/funding-request')) return route.fulfill({ json: { data: { delivered: true } } })
+      if (path.includes('/top-ups/')) return route.fulfill({ json: { data: {
+        redirect_url: 'https://checkout.stripe.com/c/pay/fixture', purchase_id: 'fixture-purchase',
+      } } })
+      throw new Error(`Unexpected billing request ${path}`)
+    })
+    await context.route('https://checkout.stripe.com/**', (route) => route.fulfill({ contentType: 'text/html',
+      body: '<!doctype html><html lang="en"><body><h1>Secure payment</h1><p>Controlled payment provider. No charge is made.</p></body></html>' }))
+    await context.route('**/api/site-agent/**', async (route) => {
+      const path = new URL(route.request().url()).pathname
+      const config = { installationPublicId: publicId, hostOrigin: ADMIN_URL, frameOrigin: ADMIN_URL,
+        framePath: `/site-agent/embed/${publicId}` }
+      if (path.endsWith('/bootstrap')) return route.fulfill({ json: { data: config } })
+      if (path.endsWith('/config')) return route.fulfill({ json: { data: { ...config, enabled: true, canTeach: false } } })
+      const input = route.request().postDataJSON()
+      if (path.endsWith('/page')) return route.fulfill({ json: { data: { pageEpoch: input.pageEpoch } } })
+      assert.ok(path.endsWith('/chat'))
+      requests += 1
+      if (scenario === 'pending') await new Promise((resolve) => { pending = resolve })
+      if (scenario === 'credits') return route.fulfill({ status: 402,
+        json: { error: { code: 'CREDITS_EXHAUSTED', message: 'The team needs credits.' } } })
+      if (scenario === 'provider') return route.fulfill({ status: 502,
+        json: { error: { code: 'SITE_AGENT_MODEL_INVALID', message: 'safe' } } })
+      if (scenario === 'service') return route.fulfill({ status: 503,
+        json: { error: { code: 'SITE_AGENT_UNAVAILABLE', message: 'safe' } } })
+      return route.fulfill({ json: { data: { reply: 'You can prepare a draft here.',
+        pageEpoch: input.page.epoch, pageInstanceId: input.page.instanceId,
+        observationId: crypto.randomUUID(), canTeach: false } } }).catch(() => undefined)
+    })
+    const page = await context.newPage()
+    const screenshot = async (name) => page.screenshot({ path: resolve(directory, `${label}-${name}-${width}.png`),
+      animations: 'disabled' })
+    const open = async () => {
+      await page.goto(`${ADMIN_URL}/admin/site-agents?assistant=chat`)
+      if (!await page.getByRole('tab', { name: 'Chat', exact: true }).isVisible()) {
+        await page.getByRole('button', { name: 'Help and chat', exact: true }).click()
+      }
+      await page.getByRole('tab', { name: 'Chat', exact: true }).click()
+      await page.waitForFunction(() => document.querySelector('[data-nessie-embed-host]'))
+      const frame = await (async () => {
+        for (let i = 0; i < 200; i += 1) {
+          const value = page.frames().find((frame) => frame.url().includes('/site-agent/embed/'))
+          if (value) return value
+          await new Promise((resolve) => setTimeout(resolve, 50))
+        }
+        throw new Error('Frame missing')
+      })()
+      await frame.getByRole('textbox', { name: 'Message', exact: true }).waitFor()
+      return frame
+    }
+    let frame = await open()
+    if (!before) {
+      assert.equal(await frame.getByRole('button', { name: 'Change team', exact: true }).count(), 0)
+      assert.equal(await frame.getByText(/pays for AI usage/).count(), 0)
+    }
+    await screenshot('ready')
+    const send = async (next) => {
+      scenario = next
+      await frame.getByRole('textbox', { name: 'Message', exact: true }).fill('Help me prepare a draft.')
+      await frame.getByRole('button', { name: 'Send', exact: true }).click()
+    }
+    await send('pending')
+    await frame.getByRole('button', { name: 'Stop', exact: true }).waitFor()
+    await screenshot('working')
+    while (!pending) await new Promise((resolve) => setTimeout(resolve, 20))
+    scenario = 'ready'; pending(); pending = undefined
+    await frame.getByText('You can prepare a draft here.', { exact: true }).waitFor()
+    await screenshot('answer')
+    for (const next of ['provider', 'service']) {
+      await send(next)
+      await frame.getByRole('alert').waitFor()
+      if (!before) {
+        assert.equal(await frame.getByTestId('billing-recovery').count(), 0)
+        assert.equal(await frame.getByRole('textbox', { name: 'Message', exact: true }).inputValue(), 'Help me prepare a draft.')
+      }
+      await screenshot(next)
+    }
+    await send('credits')
+    await frame.getByRole('alert').waitFor()
+    if (!before) {
+      await frame.getByRole('button', { name: 'Add credits', exact: true }).waitFor()
+      await screenshot('credits-manager')
+      await frame.getByRole('button', { name: 'Add credits', exact: true }).click()
+      await frame.getByRole('dialog').waitFor()
+      await screenshot('credit-offers')
+      const popupPromise = context.waitForEvent('page')
+      await frame.getByRole('button', { name: manager.funding_policy.offers.find((offer) =>
+        offer.available && offer.action.enabled).action.label, exact: true }).click()
+      const payment = await popupPromise
+      await payment.getByRole('heading', { name: 'Secure payment' }).waitFor()
+      await payment.screenshot({ path: resolve(directory, `${label}-checkout-${width}.png`) })
+      await payment.close()
+      await frame.getByRole('dialog').waitFor({ state: 'hidden' })
+      await send('ready')
+      await frame.getByRole('alert').waitFor({ state: 'hidden' })
+      await screenshot('recovered')
+    } else {
+      for (const name of ['credits-manager', 'credit-offers', 'checkout', 'recovered']) await screenshot(name)
+    }
+    canManage = false
+    frame = await open()
+    await send('credits')
+    await frame.getByRole('alert').waitFor()
+    if (!before) {
+      await frame.getByRole('button', { name: 'Ask for credits', exact: true }).waitFor()
+      assert.equal(await frame.getByRole('button', { name: 'Add credits', exact: true }).count(), 0)
+    }
+    await screenshot('credits-member')
+    if (!before) {
+      await frame.getByRole('button', { name: 'Ask for credits', exact: true }).click()
+      await frame.getByTestId('billing-funding-request').filter({ hasText: /billing manager|sent|request/i }).waitFor()
+      await screenshot('funding-requested')
+      handoffFails = true
+      await page.reload()
+      for (let i = 0; i < 200; i += 1) {
+        const current = page.frames().find((frame) => frame.url().includes('/site-agent/embed/'))
+        if (current) { frame = current; break }
+        await new Promise((resolve) => setTimeout(resolve, 50))
+      }
+      const active = frame
+      await active.getByRole('button', { name: 'Try again', exact: true }).waitFor()
+      await screenshot('reconnect')
+      handoffFails = false
+      await active.getByRole('button', { name: 'Try again', exact: true }).click()
+      await active.getByRole('textbox', { name: 'Message', exact: true }).waitFor()
+      await screenshot('reconnected')
+    } else {
+      await screenshot('funding-requested')
+      await screenshot('reconnect')
+      await screenshot('reconnected')
+    }
+    assert.deepEqual(errors, [])
+    report.push({ width, label, requests, passed: true })
+    await context.close()
+  }
+  await writeFile(resolve(directory, `${label}-report.json`), JSON.stringify(report, null, 2))
+  console.log(JSON.stringify(report))
+} finally {
+  await browser?.close()
+  await server.close()
+}

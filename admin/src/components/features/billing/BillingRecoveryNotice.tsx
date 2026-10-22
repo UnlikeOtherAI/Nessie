@@ -34,7 +34,7 @@ const EmbeddedFunding = () => {
   const checkout = useRef<Window | null>(null)
   const data = credits.data
   if (credits.isError) return <p>{t('recovery.unavailable')}</p>
-  if (!data || data.viewer.role !== 'billing_manager' || !('capabilities' in data)) return null
+  if (!data || data.viewer.role !== 'billing_manager' || !('funding_policy' in data)) return null
   return <>
     {data.capabilities.can_top_up ? <button className="admin-button admin-button-primary min-h-11" type="button"
       onClick={() => setOpen(true)}>{t('recovery.addCredits')}</button> : <p>{t('recovery.unavailable')}</p>}
