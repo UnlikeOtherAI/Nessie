@@ -2,6 +2,7 @@ import type { ServerResponse } from 'node:http'
 import type { PrismaClient } from '@prisma/client'
 import {
   createPgPool,
+  invalidateUoaLiveCaches,
   PgRealtimeTransport,
   parseLastRealtimeEventId,
   type ThreadStreamEvent,
@@ -68,6 +69,7 @@ export const createRealtimeHub = async (input: {
     min: input.poolMin,
   })
   const transport = new PgRealtimeTransport(pool, input.databaseUrl)
+  const entitlements = createRealtimeDeliveryEntitlements(input.prisma, input.humanAuthority)
   const {
     deliverNotification,
     documentConnections,
@@ -76,8 +78,17 @@ export const createRealtimeHub = async (input: {
     wsConnections,
   } = createWsNotificationDelivery({
     ...input,
+    invalidatePersonDisplays: async (scopes) => {
+      const ids = [...new Set(scopes.flatMap(scope => scope.kind === 'team' ? [scope.organizationId] : []))]
+      if (!ids.length) return
+      const organizations = await input.prisma.organization.findMany({ where: { id: { in: ids } },
+        select: { externalOrgId: true } })
+      for (const organization of organizations) {
+        if (organization.externalOrgId) invalidateUoaLiveCaches(organization.externalOrgId)
+      }
+    },
     entitlements: {
-      ...createRealtimeDeliveryEntitlements(input.prisma, input.humanAuthority),
+      ...entitlements,
       // Lives here rather than in `delivery-entitlements.ts` because it needs
       // `@nessie/knowledge` — the space viewer, `canReadSpace`, and the
       // every-version-readable rule the page routes already enforce. The lane
@@ -89,6 +100,11 @@ export const createRealtimeHub = async (input: {
   const { hydrateThreadConnection, hydrateUserConnection, resyncRegisteredConnections } =
     createConnectionHydration({
       logger: input.logger,
+      canReadTeam: (connection) => connection.teamId
+        ? entitlements.canAccessTeamEvent?.({ organizationId: connection.organizationId,
+          selectedTeamId: connection.teamId, teamId: connection.teamId,
+          userId: connection.userId, uoaIdentity: connection.uoaIdentity }) ?? Promise.resolve(false)
+        : Promise.resolve(false),
       threadSseConnections,
       transport,
       userSseConnections,

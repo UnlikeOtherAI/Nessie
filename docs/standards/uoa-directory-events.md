@@ -3,7 +3,9 @@
 UOA owns people, their names, email addresses, pictures and memberships. Nessie
 stores the stable `User.uoaSub` reference and its product-specific data. UOA-bound
 principals have null local profile/password fields; the migration removes old
-copies and a database constraint prevents reintroducing them. Local and generic
+copies and a database constraint prevents reintroducing them. A companion
+migration clears legacy `CommsMessage.authorLabel` snapshots for UOA human
+authors while retaining agent/provider labels. Local and generic
 OIDC accounts retain their existing fields.
 
 The producer is `UnlikeOtherAI/UnlikeOtherAuthenticator`, not the marketing
@@ -46,3 +48,11 @@ URL equal to the Nessie endpoint. Pending deliveries remain durable during a
 consumer outage. Registration/configuration and a real provider change must be
 verified separately from synthetic test evidence; merging either repository
 alone does not establish live synchronization.
+
+Pure team directory publications are durable: `realtime_events.team_id` retains
+the audience, and replay selects only the current selected team. The original
+team-only transport was ephemeral, so a webhook retry could otherwise lose both
+its notification and its idempotency key. Mixed audiences such as a private
+agent plus a team retain their existing live-only semantics; they are never
+converted into team-wide replay. SSE hydration rechecks current team entitlement
+before returning the backlog or flushing pending events.

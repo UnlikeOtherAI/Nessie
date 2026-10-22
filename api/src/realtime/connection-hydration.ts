@@ -89,6 +89,7 @@ const finishUserHydration = (connection: UserSseConnection): void => {
 
 export const createConnectionHydration = (input: {
   logger?: RealtimeFanOutLogger
+  canReadTeam?: (connection: UserSseConnection) => Promise<boolean>
   threadSseConnections: Set<ThreadSseConnection>
   transport: Pick<PgRealtimeTransport, 'listRealtimeEventsAfter' | 'listThreadEvents'>
   userSseConnections: Set<UserSseConnection>
@@ -126,7 +127,15 @@ export const createConnectionHydration = (input: {
       channelIds: [...connection.channelIds],
       organizationId: connection.organizationId,
       userId: connection.userId,
+      teamId: connection.teamId,
     })
+    if (connection.teamId && input.canReadTeam && !(await input.canReadTeam(connection))) {
+      connection.pending = []
+      connection.hydrating = false
+      input.userSseConnections.delete(connection)
+      connection.response.end?.()
+      return
+    }
     for (const event of backlog.events) {
       if (event.id <= connection.lastEventId) {
         continue
