@@ -26,7 +26,8 @@ export const verifySiteAgentNavigation = async ({ page, origin, queue, requests,
     (input) => {
       assert.equal(input.page.routeTemplate, '/admin/site-agents/:installationId')
       assert.equal(input.messages.some((message) => message.content.includes('Prior-page detail')), false)
-      assert.equal(input.messages[0].content, goal)
+      assert.equal(input.messages.filter((message) => message.role === 'user').at(-1)?.content, goal)
+      assert.equal(input.messages.every((message) => message.role === 'user'), true)
       assert.ok(input.progress?.some((step) => step.fromRouteTemplate === '/admin/site-agents'
         && step.toRouteTemplate === '/admin/site-agents/:installationId'))
       return { reply: '', action: { name: 'page_fill', arguments: {
@@ -53,6 +54,8 @@ export const verifySiteAgentNavigation = async ({ page, origin, queue, requests,
   await frame.getByRole('textbox', { name: 'Message', exact: true }).fill(goal)
   await frame.getByRole('button', { name: 'Send', exact: true }).click()
   await frame.getByText('Název je uložený a seznam je otevřený.', { exact: true }).waitFor({ state: 'attached' })
+  await frame.getByRole('textbox', { name: 'Message', exact: true }).waitFor({ state: 'visible' })
+  assert.equal(await page.getByRole('tab', { name: 'Chat', exact: true }).getAttribute('aria-selected'), 'true')
   await frame.getByRole('button', { name: 'Send', exact: true, includeHidden: true }).waitFor({ state: 'attached' })
   assert.equal(requests.length - first, 6)
   assert.equal(await frame.getByRole('alert').count(), 0)

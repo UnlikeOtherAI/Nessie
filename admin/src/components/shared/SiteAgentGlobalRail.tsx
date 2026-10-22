@@ -27,7 +27,8 @@ export const SiteAgentGlobalRail = ({ children }: { children: ReactNode }) => {
   const store = drawer?.railStore
   useSyncExternalStore(store?.subscribe ?? NEVER_CHANGES, store?.getSnapshot ?? ZERO, ZERO)
   const page = store?.rail(path)
-  const open = Boolean(drawer?.enabled && (page?.open ?? drawer.fallbackOpen))
+  const open = Boolean(drawer?.enabled && ((page?.open ?? drawer.fallbackOpen)
+    || (drawer.chatOpen && !drawer.actionHidden)))
   const close = () => {
     drawer?.suspend?.()
     if (page) page.close()
