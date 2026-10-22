@@ -1162,13 +1162,61 @@
   {
     "composite": "docs/testing/form-validation/pr-composites/146.webp",
     "group": "docs/testing/form-validation/screenshots",
-    "name": "1280-organization-invite-team-required.png",
-    "before": "docs/testing/form-validation/screenshots/before/1280-organization-invite-team-required.png",
-    "after": "docs/testing/form-validation/screenshots/after/1280-organization-invite-team-required.png",
+    "name": "1280-organization-invite-before-submit.png",
+    "before": "docs/testing/form-validation/screenshots/before/1280-organization-invite-before-submit.png",
+    "after": "docs/testing/form-validation/screenshots/after/1280-organization-invite-before-submit.png",
     "viewport": "desktop 1280"
   },
   {
     "composite": "docs/testing/form-validation/pr-composites/147.webp",
+    "group": "docs/testing/form-validation/screenshots",
+    "name": "1280-organization-invite-email-invalid.png",
+    "before": "docs/testing/form-validation/screenshots/before/1280-organization-invite-email-invalid.png",
+    "after": "docs/testing/form-validation/screenshots/after/1280-organization-invite-email-invalid.png",
+    "viewport": "desktop 1280"
+  },
+  {
+    "composite": "docs/testing/form-validation/pr-composites/148.webp",
+    "group": "docs/testing/form-validation/screenshots",
+    "name": "1280-organization-invite-email-required.png",
+    "before": "docs/testing/form-validation/screenshots/before/1280-organization-invite-email-required.png",
+    "after": "docs/testing/form-validation/screenshots/after/1280-organization-invite-email-required.png",
+    "viewport": "desktop 1280"
+  },
+  {
+    "composite": "docs/testing/form-validation/pr-composites/149.webp",
+    "group": "docs/testing/form-validation/screenshots",
+    "name": "1280-organization-invite.png",
+    "before": "docs/testing/form-validation/screenshots/before/1280-organization-invite.png",
+    "after": "docs/testing/form-validation/screenshots/after/1280-organization-invite.png",
+    "viewport": "desktop 1280"
+  },
+  {
+    "composite": "docs/testing/form-validation/pr-composites/150.webp",
+    "group": "docs/testing/form-validation/screenshots",
+    "name": "1280-organization-sent.png",
+    "before": "docs/testing/form-validation/screenshots/before/1280-organization-sent.png",
+    "after": "docs/testing/form-validation/screenshots/after/1280-organization-sent.png",
+    "viewport": "desktop 1280"
+  },
+  {
+    "composite": "docs/testing/form-validation/pr-composites/151.webp",
+    "group": "docs/testing/form-validation/screenshots",
+    "name": "1280-other-team-invite.png",
+    "before": "docs/testing/form-validation/screenshots/before/1280-other-team-invite.png",
+    "after": "docs/testing/form-validation/screenshots/after/1280-other-team-invite.png",
+    "viewport": "desktop 1280"
+  },
+  {
+    "composite": "docs/testing/form-validation/pr-composites/152.webp",
+    "group": "docs/testing/form-validation/screenshots",
+    "name": "1280-other-team-sent.png",
+    "before": "docs/testing/form-validation/screenshots/before/1280-other-team-sent.png",
+    "after": "docs/testing/form-validation/screenshots/after/1280-other-team-sent.png",
+    "viewport": "desktop 1280"
+  },
+  {
+    "composite": "docs/testing/form-validation/pr-composites/153.webp",
     "group": "docs/testing/form-validation/screenshots",
     "name": "1280-team-invite-before-submit.png",
     "before": "docs/testing/form-validation/screenshots/before/1280-team-invite-before-submit.png",
@@ -1176,7 +1224,7 @@
     "viewport": "desktop 1280"
   },
   {
-    "composite": "docs/testing/form-validation/pr-composites/148.webp",
+    "composite": "docs/testing/form-validation/pr-composites/154.webp",
     "group": "docs/testing/form-validation/screenshots",
     "name": "1280-team-invite-email-invalid.png",
     "before": "docs/testing/form-validation/screenshots/before/1280-team-invite-email-invalid.png",
@@ -1184,7 +1232,7 @@
     "viewport": "desktop 1280"
   },
   {
-    "composite": "docs/testing/form-validation/pr-composites/149.webp",
+    "composite": "docs/testing/form-validation/pr-composites/155.webp",
     "group": "docs/testing/form-validation/screenshots",
     "name": "1280-team-invite-email-required.png",
     "before": "docs/testing/form-validation/screenshots/before/1280-team-invite-email-required.png",
@@ -1192,7 +1240,7 @@
     "viewport": "desktop 1280"
   },
   {
-    "composite": "docs/testing/form-validation/pr-composites/150.webp",
+    "composite": "docs/testing/form-validation/pr-composites/156.webp",
     "group": "docs/testing/form-validation/screenshots",
     "name": "390-create-team-name-required.png",
     "before": "docs/testing/form-validation/screenshots/before/390-create-team-name-required.png",
@@ -1200,15 +1248,63 @@
     "viewport": "phone 390"
   },
   {
-    "composite": "docs/testing/form-validation/pr-composites/151.webp",
+    "composite": "docs/testing/form-validation/pr-composites/157.webp",
     "group": "docs/testing/form-validation/screenshots",
-    "name": "390-organization-invite-team-required.png",
-    "before": "docs/testing/form-validation/screenshots/before/390-organization-invite-team-required.png",
-    "after": "docs/testing/form-validation/screenshots/after/390-organization-invite-team-required.png",
+    "name": "390-organization-invite-before-submit.png",
+    "before": "docs/testing/form-validation/screenshots/before/390-organization-invite-before-submit.png",
+    "after": "docs/testing/form-validation/screenshots/after/390-organization-invite-before-submit.png",
     "viewport": "phone 390"
   },
   {
-    "composite": "docs/testing/form-validation/pr-composites/152.webp",
+    "composite": "docs/testing/form-validation/pr-composites/158.webp",
+    "group": "docs/testing/form-validation/screenshots",
+    "name": "390-organization-invite-email-invalid.png",
+    "before": "docs/testing/form-validation/screenshots/before/390-organization-invite-email-invalid.png",
+    "after": "docs/testing/form-validation/screenshots/after/390-organization-invite-email-invalid.png",
+    "viewport": "phone 390"
+  },
+  {
+    "composite": "docs/testing/form-validation/pr-composites/159.webp",
+    "group": "docs/testing/form-validation/screenshots",
+    "name": "390-organization-invite-email-required.png",
+    "before": "docs/testing/form-validation/screenshots/before/390-organization-invite-email-required.png",
+    "after": "docs/testing/form-validation/screenshots/after/390-organization-invite-email-required.png",
+    "viewport": "phone 390"
+  },
+  {
+    "composite": "docs/testing/form-validation/pr-composites/160.webp",
+    "group": "docs/testing/form-validation/screenshots",
+    "name": "390-organization-invite.png",
+    "before": "docs/testing/form-validation/screenshots/before/390-organization-invite.png",
+    "after": "docs/testing/form-validation/screenshots/after/390-organization-invite.png",
+    "viewport": "phone 390"
+  },
+  {
+    "composite": "docs/testing/form-validation/pr-composites/161.webp",
+    "group": "docs/testing/form-validation/screenshots",
+    "name": "390-organization-sent.png",
+    "before": "docs/testing/form-validation/screenshots/before/390-organization-sent.png",
+    "after": "docs/testing/form-validation/screenshots/after/390-organization-sent.png",
+    "viewport": "phone 390"
+  },
+  {
+    "composite": "docs/testing/form-validation/pr-composites/162.webp",
+    "group": "docs/testing/form-validation/screenshots",
+    "name": "390-other-team-invite.png",
+    "before": "docs/testing/form-validation/screenshots/before/390-other-team-invite.png",
+    "after": "docs/testing/form-validation/screenshots/after/390-other-team-invite.png",
+    "viewport": "phone 390"
+  },
+  {
+    "composite": "docs/testing/form-validation/pr-composites/163.webp",
+    "group": "docs/testing/form-validation/screenshots",
+    "name": "390-other-team-sent.png",
+    "before": "docs/testing/form-validation/screenshots/before/390-other-team-sent.png",
+    "after": "docs/testing/form-validation/screenshots/after/390-other-team-sent.png",
+    "viewport": "phone 390"
+  },
+  {
+    "composite": "docs/testing/form-validation/pr-composites/164.webp",
     "group": "docs/testing/form-validation/screenshots",
     "name": "390-team-invite-before-submit.png",
     "before": "docs/testing/form-validation/screenshots/before/390-team-invite-before-submit.png",
@@ -1216,7 +1312,7 @@
     "viewport": "phone 390"
   },
   {
-    "composite": "docs/testing/form-validation/pr-composites/153.webp",
+    "composite": "docs/testing/form-validation/pr-composites/165.webp",
     "group": "docs/testing/form-validation/screenshots",
     "name": "390-team-invite-email-invalid.png",
     "before": "docs/testing/form-validation/screenshots/before/390-team-invite-email-invalid.png",
@@ -1224,7 +1320,7 @@
     "viewport": "phone 390"
   },
   {
-    "composite": "docs/testing/form-validation/pr-composites/154.webp",
+    "composite": "docs/testing/form-validation/pr-composites/166.webp",
     "group": "docs/testing/form-validation/screenshots",
     "name": "390-team-invite-email-required.png",
     "before": "docs/testing/form-validation/screenshots/before/390-team-invite-email-required.png",
@@ -1232,7 +1328,7 @@
     "viewport": "phone 390"
   },
   {
-    "composite": "docs/testing/form-validation/pr-composites/155.webp",
+    "composite": "docs/testing/form-validation/pr-composites/167.webp",
     "group": "docs/testing/form-validation/screenshots",
     "name": "apns-required-fields-before-1280.png",
     "before": "docs/testing/form-validation/screenshots/before/apns-required-fields-before-1280.png",
@@ -1240,7 +1336,7 @@
     "viewport": "desktop 1280"
   },
   {
-    "composite": "docs/testing/form-validation/pr-composites/156.webp",
+    "composite": "docs/testing/form-validation/pr-composites/168.webp",
     "group": "docs/testing/form-validation/screenshots",
     "name": "apns-required-fields-before-390.png",
     "before": "docs/testing/form-validation/screenshots/before/apns-required-fields-before-390.png",
@@ -1248,7 +1344,7 @@
     "viewport": "phone 390"
   },
   {
-    "composite": "docs/testing/form-validation/pr-composites/157.webp",
+    "composite": "docs/testing/form-validation/pr-composites/169.webp",
     "group": "docs/testing/form-validation/screenshots",
     "name": "automatic-domain-required-before-1280.png",
     "before": "docs/testing/form-validation/screenshots/before/automatic-domain-required-before-1280.png",
@@ -1256,7 +1352,7 @@
     "viewport": "desktop 1280"
   },
   {
-    "composite": "docs/testing/form-validation/pr-composites/158.webp",
+    "composite": "docs/testing/form-validation/pr-composites/170.webp",
     "group": "docs/testing/form-validation/screenshots",
     "name": "automatic-domain-required-before-390.png",
     "before": "docs/testing/form-validation/screenshots/before/automatic-domain-required-before-390.png",
@@ -1264,7 +1360,7 @@
     "viewport": "phone 390"
   },
   {
-    "composite": "docs/testing/form-validation/pr-composites/159.webp",
+    "composite": "docs/testing/form-validation/pr-composites/171.webp",
     "group": "docs/testing/form-validation/screenshots",
     "name": "bootstrap-empty-before-1280.png",
     "before": "docs/testing/form-validation/screenshots/before/bootstrap-empty-before-1280.png",
@@ -1272,7 +1368,7 @@
     "viewport": "desktop 1280"
   },
   {
-    "composite": "docs/testing/form-validation/pr-composites/160.webp",
+    "composite": "docs/testing/form-validation/pr-composites/172.webp",
     "group": "docs/testing/form-validation/screenshots",
     "name": "bootstrap-empty-before-390.png",
     "before": "docs/testing/form-validation/screenshots/before/bootstrap-empty-before-390.png",
@@ -1280,7 +1376,7 @@
     "viewport": "phone 390"
   },
   {
-    "composite": "docs/testing/form-validation/pr-composites/161.webp",
+    "composite": "docs/testing/form-validation/pr-composites/173.webp",
     "group": "docs/testing/form-validation/screenshots",
     "name": "bootstrap-malformed-email-before-1280.png",
     "before": "docs/testing/form-validation/screenshots/before/bootstrap-malformed-email-before-1280.png",
@@ -1288,7 +1384,7 @@
     "viewport": "desktop 1280"
   },
   {
-    "composite": "docs/testing/form-validation/pr-composites/162.webp",
+    "composite": "docs/testing/form-validation/pr-composites/174.webp",
     "group": "docs/testing/form-validation/screenshots",
     "name": "bootstrap-malformed-email-before-390.png",
     "before": "docs/testing/form-validation/screenshots/before/bootstrap-malformed-email-before-390.png",
@@ -1296,7 +1392,7 @@
     "viewport": "phone 390"
   },
   {
-    "composite": "docs/testing/form-validation/pr-composites/163.webp",
+    "composite": "docs/testing/form-validation/pr-composites/175.webp",
     "group": "docs/testing/form-validation/screenshots",
     "name": "contact-dialog-new-form-1280.png",
     "before": "docs/testing/form-validation/screenshots/before/contact-dialog-new-form-1280.png",
@@ -1304,7 +1400,7 @@
     "viewport": "desktop 1280"
   },
   {
-    "composite": "docs/testing/form-validation/pr-composites/164.webp",
+    "composite": "docs/testing/form-validation/pr-composites/176.webp",
     "group": "docs/testing/form-validation/screenshots",
     "name": "contact-dialog-new-form-390.png",
     "before": "docs/testing/form-validation/screenshots/before/contact-dialog-new-form-390.png",
@@ -1312,7 +1408,7 @@
     "viewport": "phone 390"
   },
   {
-    "composite": "docs/testing/form-validation/pr-composites/165.webp",
+    "composite": "docs/testing/form-validation/pr-composites/177.webp",
     "group": "docs/testing/form-validation/screenshots",
     "name": "contact-dialog-new-form-empty-submit-1280.png",
     "before": "docs/testing/form-validation/screenshots/before/contact-dialog-new-form-empty-submit-1280.png",
@@ -1320,7 +1416,7 @@
     "viewport": "desktop 1280"
   },
   {
-    "composite": "docs/testing/form-validation/pr-composites/166.webp",
+    "composite": "docs/testing/form-validation/pr-composites/178.webp",
     "group": "docs/testing/form-validation/screenshots",
     "name": "contact-dialog-new-form-empty-submit-390.png",
     "before": "docs/testing/form-validation/screenshots/before/contact-dialog-new-form-empty-submit-390.png",
@@ -1328,7 +1424,7 @@
     "viewport": "phone 390"
   },
   {
-    "composite": "docs/testing/form-validation/pr-composites/167.webp",
+    "composite": "docs/testing/form-validation/pr-composites/179.webp",
     "group": "docs/testing/form-validation/screenshots",
     "name": "create-validation-before-1280.png",
     "before": "docs/testing/form-validation/screenshots/before/create-validation-before-1280.png",
@@ -1336,7 +1432,7 @@
     "viewport": "desktop 1280"
   },
   {
-    "composite": "docs/testing/form-validation/pr-composites/168.webp",
+    "composite": "docs/testing/form-validation/pr-composites/180.webp",
     "group": "docs/testing/form-validation/screenshots",
     "name": "create-validation-before-390.png",
     "before": "docs/testing/form-validation/screenshots/before/create-validation-before-390.png",
@@ -1344,7 +1440,7 @@
     "viewport": "phone 390"
   },
   {
-    "composite": "docs/testing/form-validation/pr-composites/169.webp",
+    "composite": "docs/testing/form-validation/pr-composites/181.webp",
     "group": "docs/testing/form-validation/screenshots",
     "name": "custom-app-invalid-url-before-1280.png",
     "before": "docs/testing/form-validation/screenshots/before/custom-app-invalid-url-before-1280.png",
@@ -1352,7 +1448,7 @@
     "viewport": "desktop 1280"
   },
   {
-    "composite": "docs/testing/form-validation/pr-composites/170.webp",
+    "composite": "docs/testing/form-validation/pr-composites/182.webp",
     "group": "docs/testing/form-validation/screenshots",
     "name": "custom-app-invalid-url-before-390.png",
     "before": "docs/testing/form-validation/screenshots/before/custom-app-invalid-url-before-390.png",
@@ -1360,7 +1456,7 @@
     "viewport": "phone 390"
   },
   {
-    "composite": "docs/testing/form-validation/pr-composites/171.webp",
+    "composite": "docs/testing/form-validation/pr-composites/183.webp",
     "group": "docs/testing/form-validation/screenshots",
     "name": "detail-validation-before-1280.png",
     "before": "docs/testing/form-validation/screenshots/before/detail-validation-before-1280.png",
@@ -1368,7 +1464,7 @@
     "viewport": "desktop 1280"
   },
   {
-    "composite": "docs/testing/form-validation/pr-composites/172.webp",
+    "composite": "docs/testing/form-validation/pr-composites/184.webp",
     "group": "docs/testing/form-validation/screenshots",
     "name": "detail-validation-before-390.png",
     "before": "docs/testing/form-validation/screenshots/before/detail-validation-before-390.png",
@@ -1376,7 +1472,7 @@
     "viewport": "phone 390"
   },
   {
-    "composite": "docs/testing/form-validation/pr-composites/173.webp",
+    "composite": "docs/testing/form-validation/pr-composites/185.webp",
     "group": "docs/testing/form-validation/screenshots",
     "name": "fcm-file-required-before-1280.png",
     "before": "docs/testing/form-validation/screenshots/before/fcm-file-required-before-1280.png",
@@ -1384,7 +1480,7 @@
     "viewport": "desktop 1280"
   },
   {
-    "composite": "docs/testing/form-validation/pr-composites/174.webp",
+    "composite": "docs/testing/form-validation/pr-composites/186.webp",
     "group": "docs/testing/form-validation/screenshots",
     "name": "fcm-file-required-before-390.png",
     "before": "docs/testing/form-validation/screenshots/before/fcm-file-required-before-390.png",
@@ -1392,7 +1488,7 @@
     "viewport": "phone 390"
   },
   {
-    "composite": "docs/testing/form-validation/pr-composites/175.webp",
+    "composite": "docs/testing/form-validation/pr-composites/187.webp",
     "group": "docs/testing/form-validation/screenshots",
     "name": "login-empty-before-1280.png",
     "before": "docs/testing/form-validation/screenshots/before/login-empty-before-1280.png",
@@ -1400,7 +1496,7 @@
     "viewport": "desktop 1280"
   },
   {
-    "composite": "docs/testing/form-validation/pr-composites/176.webp",
+    "composite": "docs/testing/form-validation/pr-composites/188.webp",
     "group": "docs/testing/form-validation/screenshots",
     "name": "login-empty-before-390.png",
     "before": "docs/testing/form-validation/screenshots/before/login-empty-before-390.png",
@@ -1408,7 +1504,7 @@
     "viewport": "phone 390"
   },
   {
-    "composite": "docs/testing/form-validation/pr-composites/177.webp",
+    "composite": "docs/testing/form-validation/pr-composites/189.webp",
     "group": "docs/testing/form-validation/screenshots",
     "name": "login-initial-before-1280.png",
     "before": "docs/testing/form-validation/screenshots/before/login-initial-before-1280.png",
@@ -1416,7 +1512,7 @@
     "viewport": "desktop 1280"
   },
   {
-    "composite": "docs/testing/form-validation/pr-composites/178.webp",
+    "composite": "docs/testing/form-validation/pr-composites/190.webp",
     "group": "docs/testing/form-validation/screenshots",
     "name": "login-initial-before-390.png",
     "before": "docs/testing/form-validation/screenshots/before/login-initial-before-390.png",
@@ -1424,7 +1520,7 @@
     "viewport": "phone 390"
   },
   {
-    "composite": "docs/testing/form-validation/pr-composites/179.webp",
+    "composite": "docs/testing/form-validation/pr-composites/191.webp",
     "group": "docs/testing/form-validation/screenshots",
     "name": "login-malformed-email-before-1280.png",
     "before": "docs/testing/form-validation/screenshots/before/login-malformed-email-before-1280.png",
@@ -1432,7 +1528,7 @@
     "viewport": "desktop 1280"
   },
   {
-    "composite": "docs/testing/form-validation/pr-composites/180.webp",
+    "composite": "docs/testing/form-validation/pr-composites/192.webp",
     "group": "docs/testing/form-validation/screenshots",
     "name": "login-malformed-email-before-390.png",
     "before": "docs/testing/form-validation/screenshots/before/login-malformed-email-before-390.png",
@@ -1440,7 +1536,7 @@
     "viewport": "phone 390"
   },
   {
-    "composite": "docs/testing/form-validation/pr-composites/181.webp",
+    "composite": "docs/testing/form-validation/pr-composites/193.webp",
     "group": "docs/testing/form-validation/screenshots",
     "name": "mailbox-address-empty-after-submit-desktop.png",
     "before": "docs/testing/form-validation/screenshots/before/mailbox-address-empty-after-submit-desktop.png",
@@ -1448,7 +1544,7 @@
     "viewport": "desktop 1280"
   },
   {
-    "composite": "docs/testing/form-validation/pr-composites/182.webp",
+    "composite": "docs/testing/form-validation/pr-composites/194.webp",
     "group": "docs/testing/form-validation/screenshots",
     "name": "mailbox-address-empty-after-submit-mobile.png",
     "before": "docs/testing/form-validation/screenshots/before/mailbox-address-empty-after-submit-mobile.png",
@@ -1456,7 +1552,7 @@
     "viewport": "phone 390"
   },
   {
-    "composite": "docs/testing/form-validation/pr-composites/183.webp",
+    "composite": "docs/testing/form-validation/pr-composites/195.webp",
     "group": "docs/testing/form-validation/screenshots",
     "name": "mailbox-address-empty-before-submit-desktop.png",
     "before": "docs/testing/form-validation/screenshots/before/mailbox-address-empty-before-submit-desktop.png",
@@ -1464,7 +1560,7 @@
     "viewport": "desktop 1280"
   },
   {
-    "composite": "docs/testing/form-validation/pr-composites/184.webp",
+    "composite": "docs/testing/form-validation/pr-composites/196.webp",
     "group": "docs/testing/form-validation/screenshots",
     "name": "mailbox-address-empty-before-submit-mobile.png",
     "before": "docs/testing/form-validation/screenshots/before/mailbox-address-empty-before-submit-mobile.png",
@@ -1472,7 +1568,7 @@
     "viewport": "phone 390"
   },
   {
-    "composite": "docs/testing/form-validation/pr-composites/185.webp",
+    "composite": "docs/testing/form-validation/pr-composites/197.webp",
     "group": "docs/testing/form-validation/screenshots",
     "name": "mailbox-password-empty-after-submit-desktop.png",
     "before": "docs/testing/form-validation/screenshots/before/mailbox-password-empty-after-submit-desktop.png",
@@ -1480,7 +1576,7 @@
     "viewport": "desktop 1280"
   },
   {
-    "composite": "docs/testing/form-validation/pr-composites/186.webp",
+    "composite": "docs/testing/form-validation/pr-composites/198.webp",
     "group": "docs/testing/form-validation/screenshots",
     "name": "mailbox-password-empty-after-submit-mobile.png",
     "before": "docs/testing/form-validation/screenshots/before/mailbox-password-empty-after-submit-mobile.png",
@@ -1488,7 +1584,7 @@
     "viewport": "phone 390"
   },
   {
-    "composite": "docs/testing/form-validation/pr-composites/187.webp",
+    "composite": "docs/testing/form-validation/pr-composites/199.webp",
     "group": "docs/testing/form-validation/screenshots",
     "name": "mailbox-password-empty-before-submit-desktop.png",
     "before": "docs/testing/form-validation/screenshots/before/mailbox-password-empty-before-submit-desktop.png",
@@ -1496,7 +1592,7 @@
     "viewport": "desktop 1280"
   },
   {
-    "composite": "docs/testing/form-validation/pr-composites/188.webp",
+    "composite": "docs/testing/form-validation/pr-composites/200.webp",
     "group": "docs/testing/form-validation/screenshots",
     "name": "mailbox-password-empty-before-submit-mobile.png",
     "before": "docs/testing/form-validation/screenshots/before/mailbox-password-empty-before-submit-mobile.png",
@@ -1504,7 +1600,7 @@
     "viewport": "phone 390"
   },
   {
-    "composite": "docs/testing/form-validation/pr-composites/189.webp",
+    "composite": "docs/testing/form-validation/pr-composites/201.webp",
     "group": "docs/testing/form-validation/screenshots",
     "name": "mailbox-server-empty-after-submit-desktop.png",
     "before": "docs/testing/form-validation/screenshots/before/mailbox-server-empty-after-submit-desktop.png",
@@ -1512,7 +1608,7 @@
     "viewport": "desktop 1280"
   },
   {
-    "composite": "docs/testing/form-validation/pr-composites/190.webp",
+    "composite": "docs/testing/form-validation/pr-composites/202.webp",
     "group": "docs/testing/form-validation/screenshots",
     "name": "mailbox-server-empty-after-submit-mobile.png",
     "before": "docs/testing/form-validation/screenshots/before/mailbox-server-empty-after-submit-mobile.png",
@@ -1520,7 +1616,7 @@
     "viewport": "phone 390"
   },
   {
-    "composite": "docs/testing/form-validation/pr-composites/191.webp",
+    "composite": "docs/testing/form-validation/pr-composites/203.webp",
     "group": "docs/testing/form-validation/screenshots",
     "name": "mailbox-server-empty-before-submit-desktop.png",
     "before": "docs/testing/form-validation/screenshots/before/mailbox-server-empty-before-submit-desktop.png",
@@ -1528,7 +1624,7 @@
     "viewport": "desktop 1280"
   },
   {
-    "composite": "docs/testing/form-validation/pr-composites/192.webp",
+    "composite": "docs/testing/form-validation/pr-composites/204.webp",
     "group": "docs/testing/form-validation/screenshots",
     "name": "mailbox-server-empty-before-submit-mobile.png",
     "before": "docs/testing/form-validation/screenshots/before/mailbox-server-empty-before-submit-mobile.png",
@@ -1536,7 +1632,7 @@
     "viewport": "phone 390"
   },
   {
-    "composite": "docs/testing/form-validation/pr-composites/193.webp",
+    "composite": "docs/testing/form-validation/pr-composites/205.webp",
     "group": "docs/testing/form-validation/screenshots",
     "name": "new-validation-before-1280.png",
     "before": "docs/testing/form-validation/screenshots/before/new-validation-before-1280.png",
@@ -1544,7 +1640,7 @@
     "viewport": "desktop 1280"
   },
   {
-    "composite": "docs/testing/form-validation/pr-composites/194.webp",
+    "composite": "docs/testing/form-validation/pr-composites/206.webp",
     "group": "docs/testing/form-validation/screenshots",
     "name": "new-validation-before-390.png",
     "before": "docs/testing/form-validation/screenshots/before/new-validation-before-390.png",
@@ -1552,7 +1648,7 @@
     "viewport": "phone 390"
   },
   {
-    "composite": "docs/testing/form-validation/pr-composites/195.webp",
+    "composite": "docs/testing/form-validation/pr-composites/207.webp",
     "group": "docs/testing/form-validation/screenshots",
     "name": "newsletter-builder-empty-1280.png",
     "before": "docs/testing/form-validation/screenshots/before/newsletter-builder-empty-1280.png",
@@ -1560,7 +1656,7 @@
     "viewport": "desktop 1280"
   },
   {
-    "composite": "docs/testing/form-validation/pr-composites/196.webp",
+    "composite": "docs/testing/form-validation/pr-composites/208.webp",
     "group": "docs/testing/form-validation/screenshots",
     "name": "newsletter-builder-empty-390.png",
     "before": "docs/testing/form-validation/screenshots/before/newsletter-builder-empty-390.png",
@@ -1568,7 +1664,7 @@
     "viewport": "phone 390"
   },
   {
-    "composite": "docs/testing/form-validation/pr-composites/197.webp",
+    "composite": "docs/testing/form-validation/pr-composites/209.webp",
     "group": "docs/testing/form-validation/screenshots",
     "name": "newsletter-dialog-duplicate-1280.png",
     "before": "docs/testing/form-validation/screenshots/before/newsletter-dialog-duplicate-1280.png",
@@ -1576,7 +1672,7 @@
     "viewport": "desktop 1280"
   },
   {
-    "composite": "docs/testing/form-validation/pr-composites/198.webp",
+    "composite": "docs/testing/form-validation/pr-composites/210.webp",
     "group": "docs/testing/form-validation/screenshots",
     "name": "newsletter-dialog-duplicate-390.png",
     "before": "docs/testing/form-validation/screenshots/before/newsletter-dialog-duplicate-390.png",
@@ -1584,7 +1680,7 @@
     "viewport": "phone 390"
   },
   {
-    "composite": "docs/testing/form-validation/pr-composites/199.webp",
+    "composite": "docs/testing/form-validation/pr-composites/211.webp",
     "group": "docs/testing/form-validation/screenshots",
     "name": "newsletter-dialog-duplicate-empty-submit-1280.png",
     "before": "docs/testing/form-validation/screenshots/before/newsletter-dialog-duplicate-empty-submit-1280.png",
@@ -1592,7 +1688,7 @@
     "viewport": "desktop 1280"
   },
   {
-    "composite": "docs/testing/form-validation/pr-composites/200.webp",
+    "composite": "docs/testing/form-validation/pr-composites/212.webp",
     "group": "docs/testing/form-validation/screenshots",
     "name": "newsletter-dialog-duplicate-empty-submit-390.png",
     "before": "docs/testing/form-validation/screenshots/before/newsletter-dialog-duplicate-empty-submit-390.png",
@@ -1600,7 +1696,7 @@
     "viewport": "phone 390"
   },
   {
-    "composite": "docs/testing/form-validation/pr-composites/201.webp",
+    "composite": "docs/testing/form-validation/pr-composites/213.webp",
     "group": "docs/testing/form-validation/screenshots",
     "name": "newsletter-dialog-new-campaign-1280.png",
     "before": "docs/testing/form-validation/screenshots/before/newsletter-dialog-new-campaign-1280.png",
@@ -1608,7 +1704,7 @@
     "viewport": "desktop 1280"
   },
   {
-    "composite": "docs/testing/form-validation/pr-composites/202.webp",
+    "composite": "docs/testing/form-validation/pr-composites/214.webp",
     "group": "docs/testing/form-validation/screenshots",
     "name": "newsletter-dialog-new-campaign-390.png",
     "before": "docs/testing/form-validation/screenshots/before/newsletter-dialog-new-campaign-390.png",
@@ -1616,7 +1712,7 @@
     "viewport": "phone 390"
   },
   {
-    "composite": "docs/testing/form-validation/pr-composites/203.webp",
+    "composite": "docs/testing/form-validation/pr-composites/215.webp",
     "group": "docs/testing/form-validation/screenshots",
     "name": "newsletter-dialog-new-campaign-empty-submit-1280.png",
     "before": "docs/testing/form-validation/screenshots/before/newsletter-dialog-new-campaign-empty-submit-1280.png",
@@ -1624,7 +1720,7 @@
     "viewport": "desktop 1280"
   },
   {
-    "composite": "docs/testing/form-validation/pr-composites/204.webp",
+    "composite": "docs/testing/form-validation/pr-composites/216.webp",
     "group": "docs/testing/form-validation/screenshots",
     "name": "newsletter-dialog-new-campaign-empty-submit-390.png",
     "before": "docs/testing/form-validation/screenshots/before/newsletter-dialog-new-campaign-empty-submit-390.png",
@@ -1632,7 +1728,7 @@
     "viewport": "phone 390"
   },
   {
-    "composite": "docs/testing/form-validation/pr-composites/205.webp",
+    "composite": "docs/testing/form-validation/pr-composites/217.webp",
     "group": "docs/testing/form-validation/screenshots",
     "name": "newsletter-dialog-save-template-empty-submit-1280.png",
     "before": "docs/testing/form-validation/screenshots/before/newsletter-dialog-save-template-empty-submit-1280.png",
@@ -1640,7 +1736,7 @@
     "viewport": "desktop 1280"
   },
   {
-    "composite": "docs/testing/form-validation/pr-composites/206.webp",
+    "composite": "docs/testing/form-validation/pr-composites/218.webp",
     "group": "docs/testing/form-validation/screenshots",
     "name": "newsletter-dialog-save-template-empty-submit-390.png",
     "before": "docs/testing/form-validation/screenshots/before/newsletter-dialog-save-template-empty-submit-390.png",
@@ -1648,7 +1744,7 @@
     "viewport": "phone 390"
   },
   {
-    "composite": "docs/testing/form-validation/pr-composites/207.webp",
+    "composite": "docs/testing/form-validation/pr-composites/219.webp",
     "group": "docs/testing/form-validation/screenshots",
     "name": "pricing-invalid-rate-before-1280.png",
     "before": "docs/testing/form-validation/screenshots/before/pricing-invalid-rate-before-1280.png",
@@ -1656,7 +1752,7 @@
     "viewport": "desktop 1280"
   },
   {
-    "composite": "docs/testing/form-validation/pr-composites/208.webp",
+    "composite": "docs/testing/form-validation/pr-composites/220.webp",
     "group": "docs/testing/form-validation/screenshots",
     "name": "pricing-invalid-rate-before-390.png",
     "before": "docs/testing/form-validation/screenshots/before/pricing-invalid-rate-before-390.png",
@@ -1664,7 +1760,7 @@
     "viewport": "phone 390"
   },
   {
-    "composite": "docs/testing/form-validation/pr-composites/209.webp",
+    "composite": "docs/testing/form-validation/pr-composites/221.webp",
     "group": "docs/testing/form-validation/screenshots",
     "name": "pricing-required-before-1280.png",
     "before": "docs/testing/form-validation/screenshots/before/pricing-required-before-1280.png",
@@ -1672,7 +1768,7 @@
     "viewport": "desktop 1280"
   },
   {
-    "composite": "docs/testing/form-validation/pr-composites/210.webp",
+    "composite": "docs/testing/form-validation/pr-composites/222.webp",
     "group": "docs/testing/form-validation/screenshots",
     "name": "pricing-required-before-390.png",
     "before": "docs/testing/form-validation/screenshots/before/pricing-required-before-390.png",
@@ -1680,7 +1776,7 @@
     "viewport": "phone 390"
   },
   {
-    "composite": "docs/testing/form-validation/pr-composites/211.webp",
+    "composite": "docs/testing/form-validation/pr-composites/223.webp",
     "group": "docs/testing/form-validation/screenshots",
     "name": "secrets-empty-before-1280.png",
     "before": "docs/testing/form-validation/screenshots/before/secrets-empty-before-1280.png",
@@ -1688,7 +1784,7 @@
     "viewport": "desktop 1280"
   },
   {
-    "composite": "docs/testing/form-validation/pr-composites/212.webp",
+    "composite": "docs/testing/form-validation/pr-composites/224.webp",
     "group": "docs/testing/form-validation/screenshots",
     "name": "secrets-empty-before-390.png",
     "before": "docs/testing/form-validation/screenshots/before/secrets-empty-before-390.png",
@@ -1696,7 +1792,7 @@
     "viewport": "phone 390"
   },
   {
-    "composite": "docs/testing/form-validation/pr-composites/213.webp",
+    "composite": "docs/testing/form-validation/pr-composites/225.webp",
     "group": "docs/testing/form-validation/screenshots",
     "name": "secrets-invalid-key-before-1280.png",
     "before": "docs/testing/form-validation/screenshots/before/secrets-invalid-key-before-1280.png",
@@ -1704,7 +1800,7 @@
     "viewport": "desktop 1280"
   },
   {
-    "composite": "docs/testing/form-validation/pr-composites/214.webp",
+    "composite": "docs/testing/form-validation/pr-composites/226.webp",
     "group": "docs/testing/form-validation/screenshots",
     "name": "secrets-invalid-key-before-390.png",
     "before": "docs/testing/form-validation/screenshots/before/secrets-invalid-key-before-390.png",
@@ -1712,7 +1808,7 @@
     "viewport": "phone 390"
   },
   {
-    "composite": "docs/testing/form-validation/pr-composites/215.webp",
+    "composite": "docs/testing/form-validation/pr-composites/227.webp",
     "group": "docs/testing/form-validation/screenshots",
     "name": "security-validation-before-1280.png",
     "before": "docs/testing/form-validation/screenshots/before/security-validation-before-1280.png",
@@ -1720,7 +1816,7 @@
     "viewport": "desktop 1280"
   },
   {
-    "composite": "docs/testing/form-validation/pr-composites/216.webp",
+    "composite": "docs/testing/form-validation/pr-composites/228.webp",
     "group": "docs/testing/form-validation/screenshots",
     "name": "security-validation-before-390.png",
     "before": "docs/testing/form-validation/screenshots/before/security-validation-before-390.png",
@@ -1728,7 +1824,7 @@
     "viewport": "phone 390"
   },
   {
-    "composite": "docs/testing/form-validation/pr-composites/217.webp",
+    "composite": "docs/testing/form-validation/pr-composites/229.webp",
     "group": "docs/testing/form-validation/screenshots",
     "name": "session-sharing-validation-before-1280.png",
     "before": "docs/testing/form-validation/screenshots/before/session-sharing-validation-before-1280.png",
@@ -1736,7 +1832,7 @@
     "viewport": "desktop 1280"
   },
   {
-    "composite": "docs/testing/form-validation/pr-composites/218.webp",
+    "composite": "docs/testing/form-validation/pr-composites/230.webp",
     "group": "docs/testing/form-validation/screenshots",
     "name": "session-sharing-validation-before-390.png",
     "before": "docs/testing/form-validation/screenshots/before/session-sharing-validation-before-390.png",
@@ -1744,7 +1840,7 @@
     "viewport": "phone 390"
   },
   {
-    "composite": "docs/testing/form-validation/pr-composites/219.webp",
+    "composite": "docs/testing/form-validation/pr-composites/231.webp",
     "group": "docs/testing/form-validation/screenshots",
     "name": "signup-dialog-record-consent-1280.png",
     "before": "docs/testing/form-validation/screenshots/before/signup-dialog-record-consent-1280.png",
@@ -1752,7 +1848,7 @@
     "viewport": "desktop 1280"
   },
   {
-    "composite": "docs/testing/form-validation/pr-composites/220.webp",
+    "composite": "docs/testing/form-validation/pr-composites/232.webp",
     "group": "docs/testing/form-validation/screenshots",
     "name": "signup-dialog-record-consent-390.png",
     "before": "docs/testing/form-validation/screenshots/before/signup-dialog-record-consent-390.png",
@@ -1760,7 +1856,7 @@
     "viewport": "phone 390"
   },
   {
-    "composite": "docs/testing/form-validation/pr-composites/221.webp",
+    "composite": "docs/testing/form-validation/pr-composites/233.webp",
     "group": "docs/testing/form-validation/screenshots",
     "name": "signup-dialog-record-consent-empty-reason-1280.png",
     "before": "docs/testing/form-validation/screenshots/before/signup-dialog-record-consent-empty-reason-1280.png",
@@ -1768,7 +1864,7 @@
     "viewport": "desktop 1280"
   },
   {
-    "composite": "docs/testing/form-validation/pr-composites/222.webp",
+    "composite": "docs/testing/form-validation/pr-composites/234.webp",
     "group": "docs/testing/form-validation/screenshots",
     "name": "signup-dialog-record-consent-empty-reason-390.png",
     "before": "docs/testing/form-validation/screenshots/before/signup-dialog-record-consent-empty-reason-390.png",
@@ -1776,7 +1872,7 @@
     "viewport": "phone 390"
   },
   {
-    "composite": "docs/testing/form-validation/pr-composites/223.webp",
+    "composite": "docs/testing/form-validation/pr-composites/235.webp",
     "group": "docs/testing/form-validation/screenshots",
     "name": "signup-flow-challenge-on-1280.png",
     "before": "docs/testing/form-validation/screenshots/before/signup-flow-challenge-on-1280.png",
@@ -1784,7 +1880,7 @@
     "viewport": "desktop 1280"
   },
   {
-    "composite": "docs/testing/form-validation/pr-composites/224.webp",
+    "composite": "docs/testing/form-validation/pr-composites/236.webp",
     "group": "docs/testing/form-validation/screenshots",
     "name": "signup-flow-challenge-on-390.png",
     "before": "docs/testing/form-validation/screenshots/before/signup-flow-challenge-on-390.png",
@@ -1792,7 +1888,7 @@
     "viewport": "phone 390"
   },
   {
-    "composite": "docs/testing/form-validation/pr-composites/225.webp",
+    "composite": "docs/testing/form-validation/pr-composites/237.webp",
     "group": "docs/testing/form-validation/screenshots",
     "name": "signup-flow-consent-declined-1280.png",
     "before": "docs/testing/form-validation/screenshots/before/signup-flow-consent-declined-1280.png",
@@ -1800,7 +1896,7 @@
     "viewport": "desktop 1280"
   },
   {
-    "composite": "docs/testing/form-validation/pr-composites/226.webp",
+    "composite": "docs/testing/form-validation/pr-composites/238.webp",
     "group": "docs/testing/form-validation/screenshots",
     "name": "signup-flow-consent-declined-390.png",
     "before": "docs/testing/form-validation/screenshots/before/signup-flow-consent-declined-390.png",
@@ -1808,7 +1904,7 @@
     "viewport": "phone 390"
   },
   {
-    "composite": "docs/testing/form-validation/pr-composites/227.webp",
+    "composite": "docs/testing/form-validation/pr-composites/239.webp",
     "group": "docs/testing/form-validation/screenshots",
     "name": "signup-flow-created-1280.png",
     "before": "docs/testing/form-validation/screenshots/before/signup-flow-created-1280.png",
@@ -1816,7 +1912,7 @@
     "viewport": "desktop 1280"
   },
   {
-    "composite": "docs/testing/form-validation/pr-composites/228.webp",
+    "composite": "docs/testing/form-validation/pr-composites/240.webp",
     "group": "docs/testing/form-validation/screenshots",
     "name": "signup-flow-created-390.png",
     "before": "docs/testing/form-validation/screenshots/before/signup-flow-created-390.png",
@@ -1824,7 +1920,7 @@
     "viewport": "phone 390"
   },
   {
-    "composite": "docs/testing/form-validation/pr-composites/229.webp",
+    "composite": "docs/testing/form-validation/pr-composites/241.webp",
     "group": "docs/testing/form-validation/screenshots",
     "name": "signup-flow-embed-brief-1280.png",
     "before": "docs/testing/form-validation/screenshots/before/signup-flow-embed-brief-1280.png",
@@ -1832,7 +1928,7 @@
     "viewport": "desktop 1280"
   },
   {
-    "composite": "docs/testing/form-validation/pr-composites/230.webp",
+    "composite": "docs/testing/form-validation/pr-composites/242.webp",
     "group": "docs/testing/form-validation/screenshots",
     "name": "signup-flow-embed-brief-390.png",
     "before": "docs/testing/form-validation/screenshots/before/signup-flow-embed-brief-390.png",
@@ -1840,7 +1936,7 @@
     "viewport": "phone 390"
   },
   {
-    "composite": "docs/testing/form-validation/pr-composites/231.webp",
+    "composite": "docs/testing/form-validation/pr-composites/243.webp",
     "group": "docs/testing/form-validation/screenshots",
     "name": "signup-flow-empty-name-1280.png",
     "before": "docs/testing/form-validation/screenshots/before/signup-flow-empty-name-1280.png",
@@ -1848,7 +1944,7 @@
     "viewport": "desktop 1280"
   },
   {
-    "composite": "docs/testing/form-validation/pr-composites/232.webp",
+    "composite": "docs/testing/form-validation/pr-composites/244.webp",
     "group": "docs/testing/form-validation/screenshots",
     "name": "signup-flow-empty-name-390.png",
     "before": "docs/testing/form-validation/screenshots/before/signup-flow-empty-name-390.png",
@@ -1856,7 +1952,7 @@
     "viewport": "phone 390"
   },
   {
-    "composite": "docs/testing/form-validation/pr-composites/233.webp",
+    "composite": "docs/testing/form-validation/pr-composites/245.webp",
     "group": "docs/testing/form-validation/screenshots",
     "name": "signup-flow-field-added-1280.png",
     "before": "docs/testing/form-validation/screenshots/before/signup-flow-field-added-1280.png",
@@ -1864,7 +1960,7 @@
     "viewport": "desktop 1280"
   },
   {
-    "composite": "docs/testing/form-validation/pr-composites/234.webp",
+    "composite": "docs/testing/form-validation/pr-composites/246.webp",
     "group": "docs/testing/form-validation/screenshots",
     "name": "signup-flow-field-added-390.png",
     "before": "docs/testing/form-validation/screenshots/before/signup-flow-field-added-390.png",
@@ -1872,7 +1968,7 @@
     "viewport": "phone 390"
   },
   {
-    "composite": "docs/testing/form-validation/pr-composites/235.webp",
+    "composite": "docs/testing/form-validation/pr-composites/247.webp",
     "group": "docs/testing/form-validation/screenshots",
     "name": "signup-flow-protection-empty-submit-1280.png",
     "before": "docs/testing/form-validation/screenshots/before/signup-flow-protection-empty-submit-1280.png",
@@ -1880,7 +1976,7 @@
     "viewport": "desktop 1280"
   },
   {
-    "composite": "docs/testing/form-validation/pr-composites/236.webp",
+    "composite": "docs/testing/form-validation/pr-composites/248.webp",
     "group": "docs/testing/form-validation/screenshots",
     "name": "signup-flow-protection-empty-submit-390.png",
     "before": "docs/testing/form-validation/screenshots/before/signup-flow-protection-empty-submit-390.png",
@@ -1888,7 +1984,7 @@
     "viewport": "phone 390"
   },
   {
-    "composite": "docs/testing/form-validation/pr-composites/237.webp",
+    "composite": "docs/testing/form-validation/pr-composites/249.webp",
     "group": "docs/testing/form-validation/screenshots",
     "name": "signup-flow-protection-settings-1280.png",
     "before": "docs/testing/form-validation/screenshots/before/signup-flow-protection-settings-1280.png",
@@ -1896,7 +1992,7 @@
     "viewport": "desktop 1280"
   },
   {
-    "composite": "docs/testing/form-validation/pr-composites/238.webp",
+    "composite": "docs/testing/form-validation/pr-composites/250.webp",
     "group": "docs/testing/form-validation/screenshots",
     "name": "signup-flow-protection-settings-390.png",
     "before": "docs/testing/form-validation/screenshots/before/signup-flow-protection-settings-390.png",
@@ -1904,7 +2000,7 @@
     "viewport": "phone 390"
   },
   {
-    "composite": "docs/testing/form-validation/pr-composites/239.webp",
+    "composite": "docs/testing/form-validation/pr-composites/251.webp",
     "group": "docs/testing/form-validation/screenshots",
     "name": "signup-flow-resent-1280.png",
     "before": "docs/testing/form-validation/screenshots/before/signup-flow-resent-1280.png",
@@ -1912,7 +2008,7 @@
     "viewport": "desktop 1280"
   },
   {
-    "composite": "docs/testing/form-validation/pr-composites/240.webp",
+    "composite": "docs/testing/form-validation/pr-composites/252.webp",
     "group": "docs/testing/form-validation/screenshots",
     "name": "signup-flow-resent-390.png",
     "before": "docs/testing/form-validation/screenshots/before/signup-flow-resent-390.png",
@@ -1920,7 +2016,7 @@
     "viewport": "phone 390"
   },
   {
-    "composite": "docs/testing/form-validation/pr-composites/241.webp",
+    "composite": "docs/testing/form-validation/pr-composites/253.webp",
     "group": "docs/testing/form-validation/screenshots",
     "name": "signup-flow-searched-1280.png",
     "before": "docs/testing/form-validation/screenshots/before/signup-flow-searched-1280.png",
@@ -1928,7 +2024,7 @@
     "viewport": "desktop 1280"
   },
   {
-    "composite": "docs/testing/form-validation/pr-composites/242.webp",
+    "composite": "docs/testing/form-validation/pr-composites/254.webp",
     "group": "docs/testing/form-validation/screenshots",
     "name": "signup-flow-searched-390.png",
     "before": "docs/testing/form-validation/screenshots/before/signup-flow-searched-390.png",
@@ -1936,7 +2032,7 @@
     "viewport": "phone 390"
   },
   {
-    "composite": "docs/testing/form-validation/pr-composites/243.webp",
+    "composite": "docs/testing/form-validation/pr-composites/255.webp",
     "group": "docs/testing/form-validation/screenshots",
     "name": "sprint-empty-before-1280.png",
     "before": "docs/testing/form-validation/screenshots/before/sprint-empty-before-1280.png",
@@ -1944,7 +2040,7 @@
     "viewport": "desktop 1280"
   },
   {
-    "composite": "docs/testing/form-validation/pr-composites/244.webp",
+    "composite": "docs/testing/form-validation/pr-composites/256.webp",
     "group": "docs/testing/form-validation/screenshots",
     "name": "sprint-empty-before-390.png",
     "before": "docs/testing/form-validation/screenshots/before/sprint-empty-before-390.png",
@@ -1952,7 +2048,7 @@
     "viewport": "phone 390"
   },
   {
-    "composite": "docs/testing/form-validation/pr-composites/245.webp",
+    "composite": "docs/testing/form-validation/pr-composites/257.webp",
     "group": "docs/testing/form-validation/screenshots",
     "name": "status-create-label-required-before-1280.png",
     "before": "docs/testing/form-validation/screenshots/before/status-create-label-required-before-1280.png",
@@ -1960,7 +2056,7 @@
     "viewport": "desktop 1280"
   },
   {
-    "composite": "docs/testing/form-validation/pr-composites/246.webp",
+    "composite": "docs/testing/form-validation/pr-composites/258.webp",
     "group": "docs/testing/form-validation/screenshots",
     "name": "status-create-label-required-before-390.png",
     "before": "docs/testing/form-validation/screenshots/before/status-create-label-required-before-390.png",
@@ -1968,7 +2064,7 @@
     "viewport": "phone 390"
   },
   {
-    "composite": "docs/testing/form-validation/pr-composites/247.webp",
+    "composite": "docs/testing/form-validation/pr-composites/259.webp",
     "group": "docs/testing/form-validation/screenshots",
     "name": "status-schedule-date-range-required-before-1280.png",
     "before": "docs/testing/form-validation/screenshots/before/status-schedule-date-range-required-before-1280.png",
@@ -1976,7 +2072,7 @@
     "viewport": "desktop 1280"
   },
   {
-    "composite": "docs/testing/form-validation/pr-composites/248.webp",
+    "composite": "docs/testing/form-validation/pr-composites/260.webp",
     "group": "docs/testing/form-validation/screenshots",
     "name": "status-schedule-date-range-required-before-390.png",
     "before": "docs/testing/form-validation/screenshots/before/status-schedule-date-range-required-before-390.png",
@@ -1984,7 +2080,7 @@
     "viewport": "phone 390"
   },
   {
-    "composite": "docs/testing/form-validation/pr-composites/249.webp",
+    "composite": "docs/testing/form-validation/pr-composites/261.webp",
     "group": "docs/testing/form-validation/screenshots",
     "name": "status-schedule-days-required-before-1280.png",
     "before": "docs/testing/form-validation/screenshots/before/status-schedule-days-required-before-1280.png",
@@ -1992,7 +2088,7 @@
     "viewport": "desktop 1280"
   },
   {
-    "composite": "docs/testing/form-validation/pr-composites/250.webp",
+    "composite": "docs/testing/form-validation/pr-composites/262.webp",
     "group": "docs/testing/form-validation/screenshots",
     "name": "status-schedule-days-required-before-390.png",
     "before": "docs/testing/form-validation/screenshots/before/status-schedule-days-required-before-390.png",
@@ -2000,7 +2096,7 @@
     "viewport": "phone 390"
   },
   {
-    "composite": "docs/testing/form-validation/pr-composites/251.webp",
+    "composite": "docs/testing/form-validation/pr-composites/263.webp",
     "group": "docs/testing/form-validation/screenshots",
     "name": "telephone-number-invalid-before-1280.png",
     "before": "docs/testing/form-validation/screenshots/before/telephone-number-invalid-before-1280.png",
@@ -2008,7 +2104,7 @@
     "viewport": "desktop 1280"
   },
   {
-    "composite": "docs/testing/form-validation/pr-composites/252.webp",
+    "composite": "docs/testing/form-validation/pr-composites/264.webp",
     "group": "docs/testing/form-validation/screenshots",
     "name": "telephone-number-invalid-before-390.png",
     "before": "docs/testing/form-validation/screenshots/before/telephone-number-invalid-before-390.png",
@@ -2016,7 +2112,7 @@
     "viewport": "phone 390"
   },
   {
-    "composite": "docs/testing/form-validation/pr-composites/253.webp",
+    "composite": "docs/testing/form-validation/pr-composites/265.webp",
     "group": "docs/testing/form-validation/screenshots",
     "name": "telephone-number-required-before-1280.png",
     "before": "docs/testing/form-validation/screenshots/before/telephone-number-required-before-1280.png",
@@ -2024,7 +2120,7 @@
     "viewport": "desktop 1280"
   },
   {
-    "composite": "docs/testing/form-validation/pr-composites/254.webp",
+    "composite": "docs/testing/form-validation/pr-composites/266.webp",
     "group": "docs/testing/form-validation/screenshots",
     "name": "telephone-number-required-before-390.png",
     "before": "docs/testing/form-validation/screenshots/before/telephone-number-required-before-390.png",
