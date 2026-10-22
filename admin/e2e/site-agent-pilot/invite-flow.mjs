@@ -71,7 +71,8 @@ export const verifyInviteJourney = async ({ page, frame, send, queue, requests, 
       } } }
     },
     (input) => {
-      assert.equal(input.result?.status, 'dispatched')
+      assert.equal(input.result, undefined, 'Closing the dialog retires its click result')
+      assert.ok(input.page.text.includes('Invitation sent'), 'The current page must confirm the invitation')
       return { reply: 'The invitation was sent to the address you gave me.' }
     },
   ])
