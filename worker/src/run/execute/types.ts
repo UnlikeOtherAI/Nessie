@@ -101,6 +101,7 @@ export type ExecutionDependencies = {
 }
 
 export type RunContext = {
+  personDisplayContext?: Omit<import('@nessie/team-admin').PersonDisplayContext, 'organizationId'>
   admittedSkillIds?: readonly string[]
   admittedSkillReleases?: Readonly<Record<string, string>>
   alwaysSkillDocuments?: Array<{ skillId: string; releaseId: string; versionId: string;

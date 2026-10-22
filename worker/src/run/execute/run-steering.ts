@@ -203,6 +203,7 @@ export const findSteers = async (
   const rendered = chat.length === 0 ? new Map<string, ProviderMessage>() : await renderSteeringTurns(deps.prisma, {
     files: fileServiceFor(deps.prisma),
     messages: chat,
+    personDisplayContext: context.personDisplayContext,
     organizationId: context.channel.organizationId,
   })
   return admitted.map((steer) => ({

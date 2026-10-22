@@ -111,7 +111,10 @@ export const prepareRunExecution = async (
   // Stays after every toolset: which turns add a restriction is judged against
   // what the sink already holds, and the toolsets and reach facts write to it.
   // The same reader reads what arrives while the run works (`run-arrivals.ts`).
+  context.personDisplayContext = { teamId: context.channel.owningTeamId ?? payload.actorContext.tenant.teamId,
+    identity: payload.actorContext.actionContext.uoaIdentity }
   const reader: ConversationReader = {
+    personDisplayContext: context.personDisplayContext,
     agentId: context.agent.id,
     consumedSources: context.consumedSources,
     files: fileServiceFor(deps.prisma),

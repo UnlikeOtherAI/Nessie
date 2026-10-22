@@ -1,3 +1,4 @@
+import type { PersonDisplayContext } from '@nessie/team-admin'
 import { ClientsEmailRequestSchema } from '@nessie/schemas'
 import type { Prisma, PrismaClient } from '@prisma/client'
 import { hashJsonValue } from '@deep/agent'
@@ -109,6 +110,7 @@ export type ConversationScope = {
  * pass the same disclosure, lineage and rendering (`admitConversationTurns`).
  */
 export type ConversationAdmission = {
+  personDisplayContext?: Omit<PersonDisplayContext, 'organizationId'>
   organizationId: string
   // The one FileService chokepoint, so a turn's images can be inlined for a
   // vision-capable model. Omit it and turns still name their attachments.
@@ -231,6 +233,7 @@ export const admitConversationTurns = async (
   // withheld turn must not leak through its images or its attachment inventory.
   const notesOf = await loadTurnNotes(prisma, {
     ...(input.files ? { files: input.files } : {}),
+    personDisplayContext: input.personDisplayContext,
     messageIds: readable.map((message) => message.id),
     organizationId: input.organizationId,
   })
@@ -350,10 +353,11 @@ const readConversationWindows = async (
  */
 const loadTurnNotes = async (
   prisma: PrismaClient,
-  input: { files?: FileService; messageIds: string[]; organizationId: string },
+  input: { files?: FileService; messageIds: string[]; organizationId: string
+    personDisplayContext?: Omit<PersonDisplayContext, 'organizationId'> },
 ): Promise<(messageId: string) => Pick<StoredConversationMessage, 'attachmentNote' | 'cardNote' | 'images'>> => {
   const attachments = await loadMessageAttachments(prisma, input.organizationId, input.messageIds)
-  const cardNotes = await loadMessageCardNotes(prisma, input.organizationId, input.messageIds)
+  const cardNotes = await loadMessageCardNotes(prisma, input.organizationId, input.messageIds, input.personDisplayContext)
   const images = input.files
     ? await loadInlineImages(input.files, input.organizationId, input.messageIds, attachments)
     : new Map<string, ProviderImage[]>()
@@ -381,10 +385,12 @@ export const renderSteeringTurns = async (
     files: FileService
     messages: ReadonlyArray<{ content: string; id: string; metadata?: unknown }>
     organizationId: string
+    personDisplayContext?: Omit<PersonDisplayContext, 'organizationId'>
   },
 ): Promise<Map<string, ProviderMessage>> => {
   const notesOf = await loadTurnNotes(prisma, {
     files: input.files,
+    personDisplayContext: input.personDisplayContext,
     messageIds: input.messages.map((message) => message.id),
     organizationId: input.organizationId,
   })
