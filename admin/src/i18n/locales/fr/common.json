@@ -367,7 +367,7 @@
   "siteAgent": {
     "tabs": "Aide et chat",
     "chat": "Chat",
-    "intro": "Que souhaitez-vous faire ici ?",
+    "intro": "Que souhaitez-vous faire ?",
     "teaching": "Le mode apprentissage est actif. Les procédures sont vérifiées avant leur enregistrement pour exclure les informations privées.",
     "you": "Vous",
     "agent": "Nessie",
