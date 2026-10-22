@@ -35,6 +35,10 @@ try {
     await dialog.waitFor()
     await dialog.evaluate((element) => { element.scrollTop = 0 })
     await page.screenshot({ path: resolve(output, `${viewport.name}-news-title-required.png`), fullPage: true })
+    if (viewport.name === 'phone-390') {
+      await dialog.getByRole('button', { name: 'Create article' }).scrollIntoViewIfNeeded()
+      await page.screenshot({ path: resolve(output, `${viewport.name}-news-title-required-actions.png`), fullPage: true })
+    }
     await page.close()
   }
   await writeFile(resolve(output, 'verification.json'), JSON.stringify({
