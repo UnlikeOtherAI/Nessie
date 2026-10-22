@@ -18,6 +18,7 @@ Object.assign(window, { smsValidationFixture: { posts } })
 
 const requirement = {
   key: 'business_entity_type', label: 'Business entity type', required: true, type: 'select' as const,
+  value: null, internal: false,
   hint: '', alternatives: [], options: [
     { value: 'company', label: 'Company' }, { value: 'sole_trader', label: 'Sole trader' },
   ], documentTypes: [],
