@@ -33,6 +33,7 @@ export const refreshKnowledgeDirectory = (cache: QueryClient, api: ApiClient, ev
           { queryKey: knowledgeKeys.root }, { queryKey: knowledgeKeys.spaces },
           { queryKey: knowledgeKeys.pages(spaceId) }, { queryKey: knowledgeKeys.latestAll },
           { queryKey: knowledgeKeys.sharedWithMe }, { queryKey: knowledgeKeys.recentPagesAll },
+          { queryKey: knowledgeKeys.pageAll, predicate: query => query.queryKey[2] === 'info' },
           ...(event.kind === 'knowledge-page' ? [
             { queryKey: knowledgeKeys.page(event.id), exact: true },
             { queryKey: knowledgeKeys.pageInfo(event.id), exact: true },
