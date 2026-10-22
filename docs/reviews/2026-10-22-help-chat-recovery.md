@@ -19,8 +19,8 @@ Admin → Site agents in the selected team.
    UOA decides the capability: a billing manager can open the existing credit
    offer dialog and checkout outside the iframe; a member can use the existing
    funding-request action when UOA offers it. Without that action, the notice
-   explains that a billing manager adds credits. Unavailable billing capability
-   offers retry and never guesses a balance or entitlement.
+   explains that a billing manager adds credits. Unavailable billing capability or credit details
+   offer retry and never guess a balance or entitlement.
 5. Normal bearer renewal rotates an opaque frame handle through the existing
    refresh coordinator. It keeps the admitted team and conversation. Closing
    the drawer suspends work; replacing or disposing its document retires only
@@ -76,7 +76,7 @@ service/provider/access failures, manager and member funding, unavailable
 billing capability, external-host sign-in and pagehide delivery. The standalone
 external-host journey also refuses an external base-URL destination.
 
-The captured state inventory contains 25 matched states on each viewport (100
+The captured state inventory contains 28 matched states on each viewport (112
 images), stored beside this review in `2026-10-22-help-chat/screenshots/`.
 The working state waits for the upstream request after the page screenshot has
 restored the chat frame; reconnect waits for the old error to leave the screen.
