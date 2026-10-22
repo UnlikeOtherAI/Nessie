@@ -18,7 +18,7 @@ import { registerAuthTenantHandoffRoute } from './auth-tenant-handoff.js'
 import type { IssueRefreshCookie } from './auth-shared.js'
 import type { RouteDeps } from './types.js'
 
-const createRefreshCookieIssuer = (deps: RouteDeps): IssueRefreshCookie => async (
+export const createRefreshCookieIssuer = (deps: RouteDeps): IssueRefreshCookie => async (
   request: FastifyRequest,
   reply: FastifyReply,
   params,

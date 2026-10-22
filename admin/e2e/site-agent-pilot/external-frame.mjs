@@ -32,6 +32,7 @@ export const verifyExternalFrame = async ({ browser, directory, frameDocument, o
     <script src="${origin}/api/site-agent/script.js" data-installation="${publicId}" defer></script></head>
     <body style="font:16px system-ui;padding:24px"><main id="page"><h1>External product</h1>
     <p>The agent can use only the controls visible on this page.</p>
+    <a href="/not-allowed">Outside policy</a>
     <label>Draft name <input id="draft" aria-label="Draft name"></label>
     <button onclick="history.pushState({},'', '/projects/PRIVATE_RECORD_SENTINEL');
       document.getElementById('page').innerHTML='<h1>External projects</h1><p>Projects are open.</p>'">Open projects</button>
@@ -127,6 +128,18 @@ export const verifyExternalFrame = async ({ browser, directory, frameDocument, o
     assert.equal(await frame.evaluate(() => document.documentElement.scrollWidth > innerWidth), false)
     assert.equal(await page.getByRole('textbox', { name: 'Draft name', exact: true }).inputValue(), 'Reviewed draft')
     await page.screenshot({ path: resolve(directory, `external-chat-${width}.png`), animations: 'disabled' })
+    await page.evaluate(() => {
+      const base = document.createElement('base')
+      base.href = 'https://foreign.example.test/'
+      document.head.append(base)
+    })
+    await send('Open the outside policy link.', [{ reply: '', target: 'Outside policy' },
+      { reply: 'That destination is outside this site.' }])
+    await frame.getByText('That destination is outside this site.', { exact: true }).waitFor()
+    assert.equal(new URL(page.url()).origin, host)
+    assert.equal(requests.at(-1).result?.status, 'unsupported')
+    assert.equal(requests.at(-1).result?.error, 'navigation_forbidden')
+    await page.evaluate(() => document.querySelector('base').remove())
     await send('Open projects.', [{ reply: 'An old external page fact.', target: 'Open projects' },
       { reply: 'External projects is open.' }])
     await page.getByRole('heading', { name: 'External projects', exact: true }).waitFor()
