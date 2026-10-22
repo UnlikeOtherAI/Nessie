@@ -24,6 +24,7 @@ try {
       await page.goto(`${ADMIN_URL}/e2e/models-home/index.html?state=some&help=0&prices=${state}`, { timeout: 120_000 })
       const table = page.getByRole('table', { name: 'Models', exact: true })
       await table.waitFor()
+      await page.getByRole('searchbox', { name: 'Find a model', exact: true }).fill('gpt-5-nano')
       const first = table.locator('tbody > tr').first()
       await first.scrollIntoViewIfNeeded()
       if (!before) {
@@ -50,7 +51,7 @@ try {
       }
       assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false,
         `${state}/${width}: page must not overflow horizontally`)
-      await page.screenshot({ path: resolve(output, `${before ? 'before' : 'after'}-${state}-${width}.png`), animations: 'disabled' })
+      await page.screenshot({ path: resolve(output, `${before ? 'before' : 'after'}-${state}-${width}.png`), animations: 'disabled', fullPage: true })
       if (!before && state !== 'collapsed') {
         const button = first.getByRole('button', { name: 'Hide prices and details for gpt-5-nano', exact: true })
         await button.press('Space')
