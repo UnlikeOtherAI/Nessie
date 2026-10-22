@@ -19,13 +19,13 @@ const containsId = (value, id) => typeof value === 'string' ? value === id
 
 // Discover actual constraints, including compound keys and future referencing tables.
 const foreignKeys = (db, table) => db.$queryRaw`
-  SELECT DISTINCT n.nspname AS schema, c.relname AS relation, a.attname AS column
+  SELECT DISTINCT n.nspname AS schema, c.relname AS relation, a.attname AS "column"
   FROM pg_constraint f JOIN pg_class c ON c.oid=f.conrelid JOIN pg_namespace n ON n.oid=c.relnamespace
   CROSS JOIN LATERAL unnest(f.conkey, f.confkey) AS keys(source, target)
   JOIN pg_attribute a ON a.attrelid=f.conrelid AND a.attnum=keys.source
   JOIN pg_attribute target ON target.attrelid=f.confrelid AND target.attnum=keys.target
   WHERE f.contype='f' AND f.confrelid=to_regclass(${table}) AND target.attname='id'
-  ORDER BY schema, relation, column`
+  ORDER BY schema, relation, "column"`
 const referenceCounts = async (db, columns, ids) => {
   if (!ids.length) return []
   const result = []
@@ -103,13 +103,13 @@ export const inventoryLegacyUoaTeam = async (db, scope) => {
   for (const ref of threadReferences) conflict('NONEMPTY_CHANNEL_THREAD', `${ref.schema}.${ref.relation}.${ref.column}`)
   // Team hints without FKs must not silently survive pointing at a deleted team.
   const looseColumns = await db.$queryRaw`
-    SELECT n.nspname AS schema, c.relname AS relation, a.attname AS column
+    SELECT n.nspname AS schema, c.relname AS relation, a.attname AS "column"
     FROM pg_attribute a JOIN pg_class c ON c.oid=a.attrelid JOIN pg_namespace n ON n.oid=c.relnamespace
     WHERE n.nspname=current_schema() AND c.relkind='r' AND a.attnum>0 AND NOT a.attisdropped
       AND a.attname ~ '(^|_)team_id$'
       AND NOT EXISTS (SELECT 1 FROM pg_constraint f WHERE f.contype='f' AND f.conrelid=c.oid
         AND a.attnum=ANY(f.conkey) AND f.confrelid='teams'::regclass)
-    ORDER BY schema, relation, column`
+    ORDER BY schema, relation, "column"`
   const looseReferences = await referenceCounts(db, looseColumns, [scope.legacyTeamId])
   for (const ref of looseReferences) conflict('UNSUPPORTED_LOOSE_TEAM_REFERENCE', `${ref.schema}.${ref.relation}.${ref.column}`)
   const memberships = await db.teamMember.findMany({ where: { teamId: scope.legacyTeamId },
@@ -127,13 +127,13 @@ export const inventoryLegacyUoaTeam = async (db, scope) => {
   // Other scoped custody/continuation JSON may predate the domain inventory.
   // Exact stable-id matches are conservative refusals, never rewritten scope.
   const jsonColumns = await db.$queryRaw`
-    SELECT n.nspname AS schema, c.relname AS relation, a.attname AS column
+    SELECT n.nspname AS schema, c.relname AS relation, a.attname AS "column"
     FROM pg_attribute a JOIN pg_class c ON c.oid=a.attrelid JOIN pg_namespace n ON n.oid=c.relnamespace
     WHERE n.nspname=current_schema() AND c.relkind='r' AND a.attnum>0 AND NOT a.attisdropped
       AND a.atttypid IN ('jsonb'::regtype, 'json'::regtype)
       AND EXISTS (SELECT 1 FROM pg_attribute o WHERE o.attrelid=c.oid AND o.attname='organization_id' AND NOT o.attisdropped)
       AND EXISTS (SELECT 1 FROM pg_attribute pk WHERE pk.attrelid=c.oid AND pk.attname='id' AND NOT pk.attisdropped)
-    ORDER BY schema, relation, column`
+    ORDER BY schema, relation, "column"`
   const scopedJsonReferences = []
   for (const column of jsonColumns) {
     const rows = await db.$queryRawUnsafe(`SELECT id::text AS id, ${quote(column.column)} AS value
@@ -178,6 +178,9 @@ export const applyLegacyUoaTeamMigration = async (prisma, scope, reviewedDigest)
     if (JSON.stringify(after) !== JSON.stringify({ channels: before.preserve.channels, grants: before.preserve.grants })) {
       throw new Error('CHANNEL_CONTENT_OR_GRANTS_CHANGED')
     }
+    const projectGrants = await db.projectMember.findMany({ where: { projectId: before.source.project.id }, orderBy: { id: 'asc' } })
+    if (JSON.stringify(projectGrants.map(row => ({ id: row.id, digest: digest(row) })))
+      !== JSON.stringify(before.preserve.projectGrants)) throw new Error('PROJECT_GRANTS_CHANGED')
     const authorities = await inventoryUoaSavedAuthorities(db, [scope.organizationId], { referencedTeamId: scope.legacyTeamId })
     if (JSON.stringify(authorities) !== JSON.stringify(before.savedAuthorities)) throw new Error('ORIGINAL_AUTHORITIES_CHANGED')
     return { beforeDigest: before.digest, scope, movedChannelIds: ids,
