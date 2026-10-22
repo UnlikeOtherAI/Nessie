@@ -152,7 +152,6 @@ export const ModelsScopeHome = ({ scope, scopeStrip, scopeValue, testUnavailable
       agentCount: record.agentCount,
       blockedByRegion: record.blockedByRegion,
       displayName: record.displayName,
-      ...(record.description ? { description: record.description } : {}),
       ...(pricing
         ? { pricing }
         : { pricingState: prices.isLoading ? 'loading' as const : 'unavailable' as const }),

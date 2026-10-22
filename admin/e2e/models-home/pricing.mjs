@@ -43,6 +43,10 @@ try {
           const id = await button.getAttribute('aria-controls')
           assert.ok(id)
           assert.equal(await page.locator(`[id="${id}"]`).getByText('Credits per 1 million tokens', { exact: true }).count(), 1)
+          if (width === 390) {
+            const cell = await first.locator('td').first().boundingBox()
+            assert.ok(cell && cell.width >= 120, 'expanded phone row must retain a readable model column')
+          }
           if (state === 'peak') {
             await page.getByText('Peak · Input', { exact: true }).waitFor()
             await page.getByText('Off-peak · Output', { exact: true }).waitFor()
