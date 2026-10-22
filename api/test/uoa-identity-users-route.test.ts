@@ -133,6 +133,7 @@ test('bound owner receives only UOA-authorized identities with product extension
     email: member.email,
     id: userId,
     role: member.orgRole,
+    uoaSub: member.uoaSub,
     updatedAt: timestamp.toISOString(),
   }])
   await fixture.app.close()
@@ -187,6 +188,7 @@ test('bound member receives the directory view of every colleague', async () => 
     email: ownerMember.email,
     id: otherUserId,
     role: ownerMember.orgRole,
+    uoaSub: ownerMember.uoaSub,
     updatedAt: timestamp.toISOString(),
   })
   await fixture.app.close()
