@@ -33,6 +33,7 @@ try {
     assert.equal(await page.evaluate(() => window.__newsFixture.writes()), 0,
       'blank title never sends an API write')
     await dialog.waitFor()
+    await dialog.evaluate((element) => { element.scrollTop = 0 })
     await page.screenshot({ path: resolve(output, `${viewport.name}-news-title-required.png`), fullPage: true })
     await page.close()
   }
