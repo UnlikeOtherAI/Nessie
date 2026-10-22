@@ -219,6 +219,9 @@ route templates, tool name and outcome only. It never supplies previous-page
 assistant prose, page-derived field values, results or control references to
 the next page. One request runs for at most 24 model rounds; session quotas
 still apply. Navigation uses observed controls and the existing Back resolver.
+On a narrow screen, page actions temporarily hide the Chat sheet so fields and
+controls remain usable. The sheet returns when the assistant's turn finishes;
+filling a field keeps focus until a later explicit blur or user action.
 For `page_back`, the resolver omits the assistant's own rail owner while retaining
 the current page's dialog and nested-stage owners. This lets the assistant leave
 an editor or close a business dialog without dismissing its own conversation.

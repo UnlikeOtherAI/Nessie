@@ -16,7 +16,6 @@ export type SiteAgentHostOptions = {
   pageAddress?: () => string
   showHelp?: (mode: 'help' | 'chat') => void; back?: () => void
   beforeInspect?: () => Promise<void>; beforeAction?: () => Promise<void>
-  afterAction?: () => void
   onState?: (state: 'loading' | 'waiting' | 'ready' | 'closed' | 'refused' | 'disposed') => void
 }
 export type SiteAgentHostHandle = {
@@ -158,8 +157,7 @@ export const loadSiteAgentHost = (options: SiteAgentHostOptions): SiteAgentHostH
           if (controller.signal.aborted || message.epoch !== epoch) return { status: 'failed', error: 'stale_page' } as const
           return tools.inspect(controller.signal)
         }
-        try { return await tools.execute(message.name, message.args, controller.signal) }
-        finally { options.afterAction?.() }
+        return tools.execute(message.name, message.args, controller.signal)
       })
       if (value.status === 'observed' && isRecord(value.value)) {
         // Apply to direct inspection and the page_inspect tool alike. Even an origin may identify a tenant.
