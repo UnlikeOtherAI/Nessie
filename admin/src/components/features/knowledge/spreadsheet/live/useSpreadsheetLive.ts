@@ -360,7 +360,10 @@ export const useSpreadsheetLive = (input: {
     if (reannounce.current) clearTimeout(reannounce.current)
   }, [])
 
-  const currentPeerFrames = useMemo(() => resolvePresenceActorNames(peerFrames, resolveActor), [peerFrames, resolveActor])
+  const currentPeerFrames = useMemo(
+    () => resolvePresenceActorNames(peerFrames, resolveActor),
+    [peerFrames, resolveActor],
+  )
   const peers: SpreadsheetPeer[] = useMemo(
     () =>
       currentPeerFrames.map((frame) => ({
