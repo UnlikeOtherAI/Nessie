@@ -154,3 +154,23 @@ test('project additions repair their selected team placement without reloading t
     cacheDirectoryProject(cache, project.id, null)
     assert.deepEqual(cache.getQueryData<typeof teams>(key)?.[0].projectIds, [id(12)])
   }))
+
+test('an initial agent bootstrap settles before the exact changed-row read, so its old snapshot cannot win', () =>
+  withCache(async (cache) => {
+    let finishBootstrap!: (rows: typeof agent[]) => void
+    const bootstrap = cache.fetchQuery({ queryKey: agentKeys.all,
+      queryFn: () => new Promise<typeof agent[]>((resolve) => { finishBootstrap = resolve }) })
+    let exactReads = 0
+    mock.method(globalThis, 'fetch', async () => {
+      exactReads += 1
+      return response({ ...agent, name: 'The Sales Guy' })
+    })
+    const updated = refreshAgentRecord(cache, api, agent.id, {})
+    await Promise.resolve()
+    assert.equal(exactReads, 0)
+    finishBootstrap([agent])
+    await bootstrap
+    await updated
+    assert.equal(exactReads, 1)
+    assert.equal(cache.getQueryData<typeof agent[]>(agentKeys.all)?.[0].name, 'The Sales Guy')
+  }))
