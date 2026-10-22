@@ -34,9 +34,10 @@ desktop and 390px phone pages so the form is captured after its responsive shell
 has mounted at each width. It uses the running API and admin in both modes. The
 other journeys start their own services in normal mode. Browser-native
 validation bubbles are not included in Playwright screenshots, so a baseline
-screenshot may show the form after submit with no visible bubble. Paired project
-form captures live under
+screenshot may show the form after submit with no visible bubble. Paired project form captures live under
 [`form-validation-knowledge-project-coverage`](form-validation-knowledge-project-coverage/).
+That directory also contains the CreateSpace desktop pair and final phone capture;
+its README records why the base compact-layout state has no equivalent entry point.
 
 Newsletter, signup, and contact-form fixtures cover campaign creation, duplicate and template names,
 contact and signup form names, consent reasons, and challenge-provider keys. Set
