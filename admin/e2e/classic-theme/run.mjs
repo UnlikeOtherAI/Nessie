@@ -13,7 +13,7 @@ const states = [
   ['settings', '/settings/profile', 'Profile'],
   ['appearance', '/settings/appearance', 'Appearance'],
   ['channel', `/channels/${ids.designReview}`, 'Design review'],
-  ['projects', '/projects/directory', 'Projects'],
+  ['projects', '/projects/directory', 'All projects'],
   ['board', `/projects/${ids.delivery}/board?board=${ids.sprintBoard}`, 'Sprint board'],
   ['people', '/admin/people', 'People'],
   ['clients', '/comms/dashboard', 'Dashboard'],
@@ -46,6 +46,10 @@ try {
   for (const [device, viewport] of Object.entries({
     reference: { width: 1007, height: 1037 }, desktop: { width: 1280, height: 900 }, phone: { width: 390, height: 844 },
   })) {
+    if (process.env.CLASSIC_THEME_DEVICES && !process.env.CLASSIC_THEME_DEVICES.split(',').includes(device)) continue
+    let releaseDirectory
+    const directoryGate = new Promise((done) => { releaseDirectory = done })
+    let directoryReady = false
     const fixture = createSidebarMenuFixtures({ session: (account) => ({ ...account,
       user: { ...account.user, preferences: { ...account.user.preferences, theme: 'nebula' } },
     }) })
@@ -56,6 +60,18 @@ try {
       localStorage.setItem('nessie.theme.applied', 'nebula')
     })
     await context.route('**/api/**', fixture.respond)
+    await context.route('**/api/projects/directory*', async (route) => {
+      await directoryGate
+      if (!directoryReady) return route.fulfill({ status: 503,
+        json: { error: { code: 'READ_FAILED', message: 'Try again' } } })
+      const rows = [[ids.delivery, 'Delivery'], [ids.website, 'Website']].map(([id, name]) => ({
+        access: 'full', id, name, description: 'Product work', visibility: 'public', members: [],
+        viewerIsMember: true, project: { id, name, organizationId: ids.org, avatarEmoji: null,
+          avatarAttachmentId: null, memberCount: 3, createdAt: '2026-09-20T08:00:00.000Z' },
+      }))
+      return route.fulfill({ json: { data: rows,
+        meta: { hasMore: false, nextCursor: null, prevCursor: null, total: rows.length } } })
+    })
     const page = await context.newPage()
     const errors = []
     page.on('pageerror', (error) => errors.push(String(error)))
@@ -74,6 +90,15 @@ try {
         await page.waitForFunction(() => document.documentElement.dataset.theme === 'nebula')
         await page.getByRole('heading', { name: title, exact: true }).first().waitFor()
         await page.waitForTimeout(400)
+        if (name === 'projects') {
+          await shot('projects-loading')
+          releaseDirectory()
+          await page.getByText('Projects could not be loaded.', { exact: true }).waitFor()
+          await shot('projects-error')
+          directoryReady = true
+          await page.getByText('Retry', { exact: true }).click()
+          await page.getByRole('table').waitFor()
+        }
         await shot(name)
         if (name === 'settings' && device !== 'phone') {
           const root = await page.locator('html').evaluate(readPalette)
