@@ -470,6 +470,7 @@
     "sheet": "Feuille",
     "headerRow": "Ligne d’en-tête",
     "headerHelp": "La ligne qui nomme les colonnes. Les lignes au-dessus sont ignorées.",
+    "headerInvalid": "Saisissez un nombre entier compris entre 1 et {{max}}.",
     "unnamedColumn": "Colonne {{number}}",
     "required": "Obligatoire",
     "sourceRow": "Ligne source",
