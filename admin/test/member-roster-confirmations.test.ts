@@ -216,6 +216,7 @@ test('an invitation reports missing and invalid email below the field without se
     () => ({ ok: true }),
   )
   try {
+    await harness.click(harness.button('Invite by email'))
     const email = harness.body.querySelector('#invite-email') as HTMLInputElement
     const form = email.closest('form')
     assert.ok(form)
@@ -233,9 +234,8 @@ test('an invitation reports missing and invalid email below the field without se
 
     await harness.type(email, 'ada@example.test')
     await harness.click(harness.button('Send invitation'))
-    assert.match(harness.body.textContent ?? '', /Choose at least one team\./)
+    assert.equal(harness.calls.filter((call) => call.method === 'POST').length, 1)
     assert.equal(email.getAttribute('aria-invalid'), null)
-    assert.equal(harness.calls.some((call) => call.method === 'POST'), false)
   } finally {
     await harness.unmount()
   }
