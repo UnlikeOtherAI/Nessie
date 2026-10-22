@@ -24,7 +24,7 @@ export type AuthSessionContextValue = {
   bootstrap: (input: BootstrapInput) => Promise<void>
   bootstrapState: BootstrapModeResponse | null
   devLogin: () => Promise<void>
-  redeemLoginCode: (code: string) => Promise<void>
+  redeemLoginCode: (code: string, siteAgent?: { installationId: string; hostOrigin: string }) => Promise<void>
   /** Every account this device is signed into, the current one included. */
   listSignedInAccounts: () => Promise<SignedInAccount[]>
   login: (input: LoginInput) => Promise<void>
@@ -35,6 +35,7 @@ export type AuthSessionContextValue = {
    * The bearer as of this instant, for work that continues after a switch
    * within one handler: `token` is the value of the render that started it.
    */
+  readCurrentAccountSlot: () => string | null
   readCurrentToken: () => string | null
   reconcileSession: () => Promise<SessionPayload | null>
   /**

@@ -367,7 +367,7 @@
   "siteAgent": {
     "tabs": "Hilfe und Chat",
     "chat": "Chat",
-    "intro": "Bitte mich um Hilfe auf dieser Seite. Dein Team bezahlt die KI-Nutzung.",
+    "intro": "Frag mich zu dieser Seite oder zu etwas anderem.",
     "teaching": "Der Lernmodus ist aktiv. Anleitungen werden vor dem Speichern auf private Informationen geprüft.",
     "you": "Du",
     "agent": "Nessie",
@@ -378,7 +378,7 @@
     "saveProcedure": "Anleitung speichern",
     "saved": "Anleitung gespeichert.",
     "refused": "Diese Anleitung konnte nicht gespeichert werden. Entferne private Angaben und versuche es erneut.",
-    "placeholder": "Fragen Sie zu dieser Seite…",
+    "placeholder": "Was möchtest du wissen…",
     "latestMessages": "Neueste Nachrichten",
     "message": "Nachricht",
     "stop": "Stoppen",
@@ -388,14 +388,21 @@
     "teamBilling": "Wähle das Team, das die KI-Nutzung dieses Chats bezahlt.",
     "team": "Team",
     "continue": "Weiter",
-    "signInFailed": "Anmeldung oder Verbindung fehlgeschlagen. Versuche es in einem neuen Fenster erneut.",
+    "signInFailed": "Die Anmeldung wurde nicht abgeschlossen. Versuche es erneut.",
     "changeTeam": "Team wechseln",
     "payingTeam": "{{team}} bezahlt die KI-Nutzung.",
-    "signInExplanation": "Melde dich mit UnlikeOtherAI an, um das KI-Guthaben deines Teams zu nutzen. Die Anmeldung öffnet sich in einem eigenen Fenster.",
+    "signInExplanation": "Melde dich an, um den Chat zu nutzen.",
     "signingIn": "Anmeldung läuft…",
     "signIn": "Anmelden",
-    "connectionRefused": "Diese Website ist für diesen Agenten nicht freigegeben oder der Zugriff wurde beendet.",
+    "connectionRefused": "Der Chat konnte keine Verbindung zu dieser Seite herstellen. Versuche es erneut.",
     "connecting": "Verbindung mit dieser Seite wird hergestellt…",
-    "procedurePublished": "Anleitung des Website-Agenten veröffentlicht"
+    "procedurePublished": "Anleitung des Website-Agenten veröffentlicht",
+    "retry": "Erneut versuchen",
+    "failure": {
+      "access": "Dein Zugriff konnte nicht bestätigt werden. Verbinde den Chat erneut.",
+      "service": "Der Assistent ist vorübergehend nicht verfügbar. Sende deine Nachricht erneut.",
+      "connection": "Die Verbindung wurde unterbrochen. Sende deine Nachricht erneut.",
+      "billing": "Die Abrechnung ist vorübergehend nicht verfügbar. Versuche es gleich noch einmal."
+    }
   }
 }
