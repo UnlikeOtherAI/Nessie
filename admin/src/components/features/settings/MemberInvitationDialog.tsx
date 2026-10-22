@@ -340,7 +340,11 @@ export const MemberInvitationDialog = ({ onClose, open, scope, team }: MemberInv
               <Input
                 autoComplete="email"
                 id="invite-email"
-                onChange={(event) => { setEmail(event.target.value); setEmailError(undefined) }}
+                onChange={(event) => {
+                  setEmail(event.target.value)
+                  setEmailError(undefined)
+                  inviteForm.reset()
+                }}
                 ref={emailRef}
                 type="email"
                 value={email}
