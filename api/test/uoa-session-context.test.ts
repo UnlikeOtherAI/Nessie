@@ -438,11 +438,26 @@ test('a changed subject or a regressed epoch is still refused', async () => {
   assert.equal(both.link.uoaTokenVersion, IDENTITY.tokenVersion)
 })
 
-test('refresh uses verified role without changing local roles or product grants', async () => {
+test('legacy explicit binding uses verified role without changing local roles or product grants', async () => {
   const fake = new FakeBindingPrisma()
   const before = { org: fake.orgRole, team: fake.teamRole, project: fake.projectRole }
   await advanceUoaLocalSessionBinding(fake.asClient(), {
     nextIdentity: { ...IDENTITY, tokenVersion: 8 }, previousIdentity: IDENTITY, userId: USER_ID,
   })
   assert.deepEqual({ org: fake.orgRole, team: fake.teamRole, project: fake.projectRole }, before)
+})
+
+test('proof-bearing binding cannot change original ID, selected scope or epoch', async () => {
+  const original = { ...IDENTITY, assuranceCredentialId: '00000000-0000-4000-8000-000000000004' }
+  for (const change of [{ teamId: 'different-team' }, { organizationId: 'different-org' },
+    { tokenVersion: 8 }, { assuranceCredentialId: '00000000-0000-4000-8000-000000000005' }]) {
+    const fake = new FakeBindingPrisma()
+    await assert.rejects(advanceBindingInTransaction(fake.asClient(), {
+      previousIdentity: original, nextIdentity: { ...original, ...change }, userId: USER_ID,
+    }), UoaLocalSessionBindingError)
+    assert.equal(fake.link.uoaTokenVersion, IDENTITY.tokenVersion)
+  }
+  await assert.rejects(advanceBindingInTransaction(new FakeBindingPrisma().asClient(), {
+    previousIdentity: IDENTITY, nextIdentity: original, userId: USER_ID,
+  }), UoaLocalSessionBindingError)
 })
