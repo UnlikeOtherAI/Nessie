@@ -124,7 +124,9 @@ candidates. A context-free machine run does not acquire a human directory.
 - **Invite before sending.** Before a draft that @mentions people is posted in
   a standard channel, the composer (`useMentionInviteGate`) asks
   `GET /api/channels/:channelId/mention-audience?userIds=…` which of them cannot
-  read the room (`resolveChannelMentionAudience`). The server answers: an open
+  read the room (`resolveChannelMentionAudience`). The invite preview reads the
+  current selected-team roster under the original human proof, without consulting
+  historical UOA membership copies. The server answers: an open
   channel, a DM and a system conversation have no outsiders (no prompt — DM
   membership is fixed); a private or protected channel's outsiders are the
   named active members with no `ChannelMember` row; an unknown id is dropped,
