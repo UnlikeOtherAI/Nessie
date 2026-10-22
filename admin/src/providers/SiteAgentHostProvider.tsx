@@ -1,6 +1,9 @@
 import { loadSiteAgentHost } from '@nessie/site-agent-browser'
 import { useCallback, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { useLocation } from 'react-router-dom'
+import { useApiClient } from './ApiClientProvider'
+import { useAuthSession } from './AuthSessionProvider'
+import { issueSiteAgentSessionHandoff } from '../facades/site-agents/embed'
 import { useSiteAgentPilot } from '../facades/site-agents/chat'
 import { getBaseUrl } from '../lib/api-client'
 import { isCurrentTeamContent } from '../lib/team-content-context'
@@ -19,6 +22,10 @@ const MODES = ['help', 'chat'] as const
 
 /** Nessie consumes the same public host SDK as a third-party application. It holds no model/chat state. */
 export const SiteAgentHostProvider = ({ children }: { children: ReactNode }) => {
+  const auth = useAuthSession()
+  const api = useApiClient()
+  const session = useRef({ auth, api })
+  session.current = { auth, api }
   const pilot = useSiteAgentPilot()
   const content = useTeamContentContext()
   const config = pilot.data as typeof pilot.data & { installationPublicId?: string; apiOrigin?: string }
@@ -58,6 +65,15 @@ export const SiteAgentHostProvider = ({ children }: { children: ReactNode }) => 
     mount.setAttribute('data-nessie-expected-team-scope', content.key!)
     const current = loadSiteAgentHost({ installationId: config.installationPublicId,
       apiOrigin: config.apiOrigin || getBaseUrl() || window.location.origin,
+      sessionHandoff: async () => {
+        if (!isCurrentTeamContent(content)) throw new Error('context_retired')
+        const slot = session.current.auth.readCurrentAccountSlot()
+        const token = await issueSiteAgentSessionHandoff(session.current.api, {
+          installationId: config.installationPublicId!, hostOrigin: window.location.origin,
+        }, slot)
+        if (!isCurrentTeamContent(content)) throw new Error('context_retired')
+        return token
+      },
       mount, launcher: false, open: true,
       routeTemplate: () => siteAgentRouteTemplate(latest.current.location.pathname),
       pageAddress: () => siteAgentPageAddress(window.location),

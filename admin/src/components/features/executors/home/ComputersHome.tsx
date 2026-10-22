@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { useScrollMemory } from '../../../../hooks/useScrollMemory'
 import { Icon } from '../../../primitives/icons'
 import { Notice } from '../../../primitives/Notice'
-import { HelpButton, HelpRailLayout, useHelpRail } from '../../../shared/HelpRail'
+import { HelpRailLayout, useHelpRail } from '../../../shared/HelpRail'
 import type { PageHeaderAction } from '../../../shared/page-header-action-types'
 import { ScreenHeader } from '../../../shared/ScreenHeader'
 import { SettingsGroup, SettingsLinkRow } from '../../../shared/SettingsRows'
@@ -68,7 +68,7 @@ export const ComputersHome = ({
   const showGuide = !loading && (!hasComputers || data.firstTime)
   return (
     <HelpRailLayout
-      onClose={() => help.setOpen(false)}
+      onOpen={() => help.setOpen(true)} onClose={() => help.setOpen(false)}
       open={help.open}
       rail={<ComputersHelpRail guideHref={GUIDE_HREF} onClose={() => help.setOpen(false)} />}
       wide={help.wide}
@@ -76,9 +76,6 @@ export const ComputersHome = ({
       <ScreenHeader
         actions={actions}
         subtitle={t('description')}
-        tabs={help.open ? undefined : (
-          <div className="flex justify-end"><HelpButton onClick={() => help.setOpen(true)} /></div>
-        )}
         title={title}
       />
       <div className="admin-page-body admin-content-page-body min-h-0 flex-1 overflow-y-auto px-0 py-5" onScroll={scroll.onScroll}

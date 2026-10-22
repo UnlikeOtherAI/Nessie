@@ -68,9 +68,12 @@ The protected frame is `/site-agent/embed/:publicId` on Nessie's admin origin.
 Nginx asks `/api/site-agent/frame-policy/:publicId` on every document load and
 sets `frame-ancestors` to the current registered website origin. Ordinary admin
 pages retain `frame-ancestors 'none'` and `X-Frame-Options: DENY`. The frame uses
-normal Nessie authentication and selected-team switching; UOA sign-in opens
-outside the frame when needed. Tokens stay on Nessie's origin and never enter
-the host document or the MessageChannel.
+the shared authenticated host handoff to inherit its selected team, without
+a second team picker. Hosts without compatible session integration use explicit
+UOA sign-in outside the frame when needed. The expiring, one-use, origin-bound
+contract is in [the SDK guide](testing/site-agent-embed-sdk.md#inheriting-the-hosts-selected-team). Access and refresh credentials stay on Nessie’s origin. Only the encrypted,
+one-use context envelope crosses the verified host/frame window handoff;
+it never enters the page-tool MessageChannel.
 
 The frame reads its signed `/api/site-agent/embed/:publicId/config`, then accepts
 a bridge only from its actual parent window at that registration's exact origin.
@@ -116,7 +119,11 @@ cancellation aborts that wait and restores the chat drawer.
 
 ## Nessie's first-party current-page pilot
 
-The existing right-hand Help drawer owns the pilot's Help/Chat doorway. Its
+Every screen header owns one trailing Help/chat action, with the existing More
+menu handling narrow bars. Page rails contribute their guidance and opening
+callback; page bodies never add a second Help button. The shared right-hand
+rail shows the Help/Chat switch only when written guidance exists, otherwise
+it opens Chat alone. Its
 protected conversation uses left/right speech bubbles and a growing composer.
 Enter sends; Shift+Enter inserts a line break. New messages follow the latest
 reply unless the person is reading older messages, when **Latest messages**

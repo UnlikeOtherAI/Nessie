@@ -292,7 +292,7 @@ export const MembersRosterPanel = ({
         onClose={() => setInviteOpen(false)}
         open={inviteOpen}
         scope={scope}
-        {...(scope === 'team' && team ? { team: { id: team.id, name: team.name } } : {})}
+        {...(team ? { team: { id: team.id, name: team.name } } : {})}
       />
       <MemberDetailsDialog
         member={selectedMember}

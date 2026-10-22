@@ -8,7 +8,7 @@ import { Switch } from '../../../primitives/Switch'
 import { DataTable, type DataTableColumn } from '../../../shared/DataTable'
 import { EmptyState } from '../../../shared/EmptyState'
 import { Input } from '../../../shared/FormControls'
-import { HelpButton, HelpRailLayout, useHelpRail } from '../../../shared/HelpRail'
+import { HelpRailLayout, useHelpRail } from '../../../shared/HelpRail'
 import { ListToolbar } from '../../../shared/ListToolbar'
 import { PageFooter, Section } from '../../../shared/PageBody'
 import { PaginationFooter } from '../../../shared/PaginationFooter'
@@ -239,13 +239,14 @@ export const ModelsHome = ({
   const rail = <ModelsHelpRail onClose={() => help.setOpen(false)} scope={scope} />
 
   return (
-    <HelpRailLayout onClose={() => help.setOpen(false)} open={help.open} rail={rail} wide={help.wide}>
+    <HelpRailLayout
+      onOpen={() => help.setOpen(true)} onClose={() => help.setOpen(false)}
+      open={help.open} rail={rail} wide={help.wide}>
       <ScreenHeader
         subtitle={team ? t('intro.team', { team: scope.teamName }) : t('intro.organisation')}
         tabs={(
           <div className="flex items-center justify-between gap-3">
             <div className="min-w-0 flex-1">{scopeStrip}</div>
-            {help.open ? null : <HelpButton onClick={() => help.setOpen(true)} />}
           </div>
         )}
         title={pagesT('adminPages.models')}

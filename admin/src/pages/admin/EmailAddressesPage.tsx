@@ -11,7 +11,7 @@ import { CompanySignaturePanel } from '../../components/features/email-signature
 import { Icon } from '../../components/primitives/icons'
 import { TabBar } from '../../components/primitives/TabBar'
 import { EmptyState } from '../../components/shared/EmptyState'
-import { HelpButton, HelpRail, HelpRailLayout, HelpRailSection, useHelpRail } from '../../components/shared/HelpRail'
+import { HelpRail, HelpRailLayout, HelpRailSection, useHelpRail } from '../../components/shared/HelpRail'
 import { PageBody } from '../../components/shared/PageBody'
 import { QueryState } from '../../components/shared/QueryState'
 import { ScreenHeader } from '../../components/shared/ScreenHeader'
@@ -55,7 +55,7 @@ export const EmailAddressesPage = () => {
 
   return (
     <HelpRailLayout
-      onClose={() => rail.setOpen(false)}
+      onOpen={() => rail.setOpen(true)} onClose={() => rail.setOpen(false)}
       open={rail.open}
       rail={(
         <HelpRail id="email-addresses-help" onClose={() => rail.setOpen(false)}>
@@ -87,7 +87,6 @@ export const EmailAddressesPage = () => {
             onChange={selectTab}
             value={tab}
           />
-          <HelpButton onClick={() => rail.setOpen(!rail.open)} />
         </div>
         {!canManage ? <p>{t('emailAddresses.adminRequired')}</p>
           : !teamId ? <p>{t('emailAddresses.chooseTeam')}</p>

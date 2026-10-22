@@ -11,7 +11,7 @@ import { VersionHistory } from '../../src/components/features/knowledge/VersionH
 import { ScreenHeader } from '../../src/components/shared/ScreenHeader'
 import { Dialog } from '../../src/components/shared/Dialog'
 import { EmptyState } from '../../src/components/shared/EmptyState'
-import { HelpButton, HelpRail, HelpRailLayout, HelpRailSection, useHelpRail } from '../../src/components/shared/HelpRail'
+import { HelpRail, HelpRailLayout, HelpRailSection, useHelpRail } from '../../src/components/shared/HelpRail'
 import { Icon } from '../../src/components/primitives/icons'
 import { NestedStage } from '../../src/navigation/NestedStage'
 import { LocalBackProvider } from '../../src/navigation/LocalBackContext'
@@ -106,7 +106,8 @@ const Fixture = () => {
   ) : null
   return (
     <main className="h-dvh bg-[color:var(--main)] text-[color:var(--tx)]">
-      {!selected && !edit ? <HelpRailLayout onClose={() => help.setOpen(false)} open={help.open} wide={help.wide}
+      {!selected && !edit ? <HelpRailLayout
+      onOpen={() => help.setOpen(true)} onClose={() => help.setOpen(false)} open={help.open} wide={help.wide}
         rail={<HelpRail id="skills-help" onClose={() => help.setOpen(false)}>
           <HelpRailSection title="Guidance agents can load">A skill is a named set of instructions for a particular job. Agents read its description, then load the instructions when they need them.</HelpRailSection>
           <HelpRailSection title="Platform management">Only platform superusers can create, edit or publish these skills. Organisation owners and admins cannot manage them.</HelpRailSection>
@@ -120,7 +121,6 @@ const Fixture = () => {
         </EmptyState></div> : <>
           <div className="flex items-center gap-3 border-b border-[color:var(--sep)] px-[var(--page-gutter)] py-3">
             <p className="flex-1 text-sm text-[color:var(--tx2)]">{folder ? 'Open a document to read or edit its guidance.' : 'Organise the guidance agents use for specific jobs.'}</p>
-            {!help.open ? <HelpButton onClick={() => help.setOpen(true)} /> : null}
           </div>
           <nav aria-label="Current folder" className="flex min-h-11 flex-wrap gap-2 px-[var(--page-gutter)] py-2 text-sm text-[color:var(--tx3)]">
             <button onClick={() => go({ folder: null })} type="button">Skills</button>

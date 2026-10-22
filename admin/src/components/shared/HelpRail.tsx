@@ -9,6 +9,7 @@ import { SectionLabel } from '../primitives/SectionLabel'
 import { TabBar } from '../primitives/TabBar'
 import { Sheet } from '../overlays/Sheet'
 import { useSiteAgentDrawer } from '../../providers/site-agent-context'
+import { HelpRailHeaderContext } from './HelpRailHeaderContext'
 import { SiteAgentChatSurface } from './SiteAgentChatSurface'
 
 /**
@@ -20,14 +21,15 @@ import { SiteAgentChatSurface } from './SiteAgentChatSurface'
  * Below the `lg` breakpoint the page
  * cannot give up the width, so the same rail slides over the content as a
  * drawer with a scrim. Closing it is remembered per page; when it is closed,
- * the one way back is {@link HelpButton} at the right end of the page's
- * tab-strip row, so the button is always drawn there while the rail is closed.
+ * the screen header owns one Help action at the far right of its title row.
+ * The same action opens the shared Help and chat rail when it is available.
  *
  * The rail explains what the thing is for, who decides what, how it connects
  * and what the status words mean. It never repeats the page.
  */
 
 const RAIL_WIDTH = '19rem'
+
 
 /**
  * Open or closed, for one page. The first visit opens the rail beside the
@@ -49,7 +51,8 @@ export const useHelpRail = (page: string, initialOpen?: boolean, defaultOpen?: b
 }
 
 type HelpRailProps = {
-  children: ReactNode
+  children?: ReactNode
+  hasHelp?: boolean
   /** Names the rail for assistive tech; the heading carries it. */
   id: string
   onClose: () => void
@@ -57,7 +60,7 @@ type HelpRailProps = {
 }
 
 /** The rail itself: a "Help" heading with its close button, then the sections. */
-export const HelpRail = ({ children, id, onClose, global = false }: HelpRailProps) => {
+export const HelpRail = ({ children, id, onClose, global = false, hasHelp = true }: HelpRailProps) => {
   const { t } = useTranslation('common')
   const agent = useSiteAgentDrawer()
   const path = useLocation().pathname
@@ -65,35 +68,35 @@ export const HelpRail = ({ children, id, onClose, global = false }: HelpRailProp
   const aside = useRef<HTMLElement>(null)
   const previousMode = useRef(agent?.mode)
   useLayoutEffect(() => {
-    if (previousMode.current === 'chat' && agent?.mode === 'help') {
+    if (hasHelp && previousMode.current === 'chat' && agent?.mode === 'help') {
       aside.current?.querySelector<HTMLElement>(`[id="${id}-tab-help"]`)?.focus()
     }
     previousMode.current = agent?.mode
-  }, [agent?.mode, id])
+  }, [agent?.mode, hasHelp, id])
   useEffect(() => !global && store ? store.registerHelp(`${path}:${id}`, path, children) : undefined,
     [children, global, id, path, store])
   if (agent?.globalRail && !global) return null
-  const chat = agent?.enabled && agent.mode === 'chat'
+  const chat = agent?.enabled && (!hasHelp || agent.mode === 'chat')
   return (
     <aside aria-labelledby={id} ref={aside} className="flex h-full min-h-0 flex-col gap-5" data-testid="help-rail"
       data-nessie-assistant-panel>
       <div className="flex items-center justify-between gap-2">
-        <SectionLabel as="h2" id={id} size="sm">{t('helpRail.title')}</SectionLabel>
-        <button aria-label={t('helpRail.hide')} className="admin-button admin-button-secondary !px-2 !py-1"
+        <SectionLabel as="h2" id={id} size="sm">{t(hasHelp ? 'helpRail.title' : 'siteAgent.chat')}</SectionLabel>
+        <button aria-label={t(hasHelp ? 'helpRail.hide' : 'close')} className="admin-button admin-button-secondary !px-2 !py-1"
           onClick={onClose} type="button">
           <Icon name="x" size="sm" />
         </button>
       </div>
-      {agent?.enabled ? <TabBar ariaLabel={t('siteAgent.tabs')} collapse="never" fullWidth idPrefix={id}
+      {agent?.enabled && hasHelp ? <TabBar ariaLabel={t('siteAgent.tabs')} collapse="never" fullWidth idPrefix={id}
         items={[{ value: 'help', label: t('helpRail.title') }, { value: 'chat', label: t('siteAgent.chat') }]}
         onChange={agent.setMode} size="xs" value={agent.mode} /> : null}
-      <div aria-labelledby={agent?.enabled ? `${id}-tab-help` : undefined} className="grid content-start gap-6"
+      {hasHelp ? <div aria-labelledby={agent?.enabled ? `${id}-tab-help` : undefined} className="grid content-start gap-6"
         style={chat ? { display: 'none' } : undefined}
         hidden={Boolean(chat)} id={`${id}-tabpanel-help`} role={agent?.enabled ? 'tabpanel' : undefined}>
         {children}
-      </div>
-      {agent?.enabled ? <div aria-labelledby={`${id}-tab-chat`} className="flex min-h-0 flex-1 flex-col"
-        hidden={!chat} id={`${id}-tabpanel-chat`} role="tabpanel" style={!chat ? { display: 'none' } : undefined}>
+      </div> : null}
+      {agent?.enabled ? <div aria-labelledby={hasHelp ? `${id}-tab-chat` : id} className="flex min-h-0 flex-1 flex-col"
+        hidden={!chat} id={`${id}-tabpanel-chat`} role={hasHelp ? 'tabpanel' : undefined} style={!chat ? { display: 'none' } : undefined}>
         <SiteAgentChatSurface />
       </div> : null}
     </aside>
@@ -134,20 +137,10 @@ export const HelpRailGuideLink = ({ href }: { href: string }) => {
   )
 }
 
-/** The only way to reopen a closed rail: drawn at the right end of the tab-strip row. */
-export const HelpButton = ({ onClick }: { onClick: () => void }) => {
-  const { t } = useTranslation('common')
-  return (
-    <button aria-label={t('helpRail.show')} className="admin-button admin-button-secondary !px-2.5" onClick={onClick}
-      title={t('helpRail.title')} type="button">
-      <Icon name="circleHelp" size="md" />
-    </button>
-  )
-}
-
 type HelpRailLayoutProps = {
   children: ReactNode
   onClose: () => void
+  onOpen: () => void
   open: boolean
   rail: ReactNode
   /** From {@link useHelpRail}: beside the content, or a drawer over it. */
@@ -161,7 +154,7 @@ type HelpRailLayoutProps = {
  * body scroller: that leaves an empty strip above Help and scrolls it away.
  * The rail is rendered once, in whichever home the viewport gives it.
  */
-export const HelpRailLayout = ({ children, onClose, open, rail, wide }: HelpRailLayoutProps) => {
+export const HelpRailLayout = ({ children, onClose, onOpen, open, rail, wide }: HelpRailLayoutProps) => {
   const { t } = useTranslation('common')
   const agent = useSiteAgentDrawer()
   const globalRail = Boolean(agent?.enabled && agent.globalRail)
@@ -169,7 +162,9 @@ export const HelpRailLayout = ({ children, onClose, open, rail, wide }: HelpRail
   <div className="flex h-full min-h-0 min-w-0">
     {/* Keep this bounded column when Help moves to the shared site-agent rail:
         the page body's own scrolling depends on it. */}
-    <div className="flex min-h-0 min-w-0 flex-1 flex-col">{children}</div>
+    <HelpRailHeaderContext.Provider value={onOpen}>
+      <div className="flex min-h-0 min-w-0 flex-1 flex-col">{children}</div>
+    </HelpRailHeaderContext.Provider>
     {globalRail ? <div data-nessie-site-agent-ignore hidden>{rail}</div> : wide ? (
       <div
         aria-hidden={!open}
