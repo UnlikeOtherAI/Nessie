@@ -23,6 +23,13 @@ const dom = new JSDOM('<!doctype html><html><body></body></html>', {
 })
 stubResizeObserver(dom.window as unknown as Window & typeof globalThis)
 
+const legacyInputPrototype = dom.window.HTMLInputElement.prototype as HTMLInputElement & {
+  attachEvent?: () => void
+  detachEvent?: () => void
+}
+legacyInputPrototype.attachEvent = () => undefined
+legacyInputPrototype.detachEvent = () => undefined
+
 const React = await import('react')
 const { act, createElement: h } = React
 const { createRoot } = await import('react-dom/client')
@@ -173,6 +180,39 @@ test('a member who cannot create a team here is still offered an organisation, a
       body.textContent ?? '',
       /Creates the organisation in UnlikeOtherAI with you as its owner, and opens its first team\./,
     )
+  } finally {
+    await close()
+  }
+})
+
+test('an empty team name is reported inline and clears when corrected', async () => {
+  const { body, close } = await openDialog(true)
+  try {
+    const submit = [...body.querySelectorAll('button')].find(
+      (button) => button.getAttribute('type') === 'submit',
+    ) as HTMLButtonElement | undefined
+    assert.ok(submit)
+    assert.equal(submit.disabled, false)
+    await act(async () => submit.click())
+
+    const input = body.querySelector('input') as HTMLInputElement | null
+    assert.ok(input)
+    assert.equal(input.getAttribute('aria-invalid'), 'true')
+    const errorId = input.getAttribute('aria-describedby')
+    assert.ok(errorId)
+    assert.equal(body.querySelector(`#${errorId}`)?.textContent?.trim(), 'Enter a name.')
+    assert.equal(body.querySelector(`#${errorId}`)?.getAttribute('role'), 'alert')
+
+    await act(async () => {
+      const setter = Object.getOwnPropertyDescriptor(dom.window.HTMLInputElement.prototype, 'value')?.set
+      input.blur()
+      input.focus()
+      setter?.call(input, 'Design')
+      input.dispatchEvent(new dom.window.Event('input', { bubbles: true }))
+      input.dispatchEvent(new dom.window.KeyboardEvent('keyup', { bubbles: true }))
+    })
+    assert.equal(input.getAttribute('aria-invalid'), null)
+    assert.equal(body.querySelector(`#${errorId}`), null)
   } finally {
     await close()
   }

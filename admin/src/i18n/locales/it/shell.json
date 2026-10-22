@@ -345,6 +345,7 @@
     "inThisOrganization": "In questa organizzazione",
     "newOrganization": "Nuova organizzazione",
     "name": "Nome",
+    "nameRequired": "Inserisci un nome.",
     "organizationExample": "ad es. Acme S.r.l.",
     "teamExample": "ad es. Design",
     "organizationExplanation": "Crea l’organizzazione in UnlikeOtherAI, di cui sarai proprietario, e apre il suo primo team.",
