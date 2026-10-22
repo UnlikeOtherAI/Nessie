@@ -144,17 +144,43 @@ export const cacheKnowledgeSpace = (cache: QueryClient, id: string, result: Know
   }
 }
 
-/** Snapshot loaded page IDs before retiring a space whose direct grant may have changed. */
-export const loadedKnowledgePages = (cache: QueryClient, spaceId: string): string[] => {
+/** Snapshot loaded page IDs before a space or ancestor grant is retired. */
+export const loadedKnowledgePages = (cache: QueryClient, spaceId: string, ancestorId?: string): string[] => {
   const ids = new Set<string>()
+  const parents = new Map<string, string | null>()
+  const remember = (page: { id: string; spaceId: string; parentPageId: string | null }) => {
+    if (page.spaceId === spaceId) parents.set(page.id, page.parentPageId)
+  }
   for (const query of cache.getQueryCache().findAll({ queryKey: knowledgeKeys.pages(spaceId) })) {
-    if (Array.isArray(query.state.data)) for (const page of query.state.data as KnowledgePageSummary[]) ids.add(page.id)
+    if (Array.isArray(query.state.data)) for (const page of query.state.data as KnowledgePageSummary[]) remember(page)
+  }
+  for (const query of cache.getQueryCache().findAll({ queryKey: knowledgeKeys.pageAll })) {
+    const data = query.state.data as KnowledgePageRecord | KnowledgeItemInfo | null | undefined
+    if (!data) continue
+    if ('home' in data) {
+      if (data.home.spaceId === spaceId && (!ancestorId || data.home.parentPath.some(parent => parent.id === ancestorId))) {
+        ids.add(data.id)
+      }
+    } else if ('parentPageId' in data) remember(data)
+  }
+  for (const [id, parentId] of parents) {
+    let parent = parentId
+    const visited = new Set<string>()
+    while (ancestorId && parent && parent !== ancestorId && !visited.has(parent)) {
+      visited.add(parent)
+      parent = parents.get(parent) ?? null
+    }
+    if (!ancestorId || parent === ancestorId) ids.add(id)
   }
   for (const family of [knowledgeKeys.latestAll, knowledgeKeys.sharedWithMe]) {
     for (const query of cache.getQueryCache().findAll({ queryKey: family })) {
       const data = query.state.data as VirtualPages<KnowledgeVirtualRow> | undefined
-      for (const batch of data?.pages ?? []) for (const row of batch.data) if (row.home.spaceId === spaceId) ids.add(row.id)
+      for (const batch of data?.pages ?? []) for (const row of batch.data) {
+        if (row.home.spaceId === spaceId && (!ancestorId || row.home.parentPath.some(parent => parent.id === ancestorId))) {
+          ids.add(row.id)
+        }
+      }
     }
   }
-  return [...ids]
+  return [...ids].filter(id => id !== ancestorId)
 }

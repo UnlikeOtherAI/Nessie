@@ -144,3 +144,21 @@ test('space denial rechecks only loaded pages and retains independently granted 
     `http://localhost/api/knowledge-base/directory/pages/${page.id}`])
   assert.equal(cache.getQueryData<typeof page[]>(knowledgeKeys.sharedSubtree(page.spaceId, page.id))?.[0].id, page.id)
 }))
+
+
+test('revoking a shared folder retires the already loaded descendant body and rechecks its grant', () => withCache(async cache => {
+  const child = { ...page, id: id(7), parentPageId: page.id, kind: 'document' as const }
+  cache.setQueryData(knowledgeKeys.sharedSubtree(page.spaceId, page.id), [page,child])
+  cache.setQueryData(knowledgeKeys.page(child.id), { ...child, latestVersion: { body: 'Private body' } })
+  const paths: string[] = []
+  mock.method(globalThis, 'fetch', async (url: string) => {
+    paths.push(url)
+    return new Response('{}', { status: 403 })
+  })
+  const api = createApiClient({ baseUrl: 'http://localhost', token: 'test' })
+  await refreshKnowledgeDirectory(cache, api, { kind: 'knowledge-page', id: page.id, spaceId: page.spaceId })
+  assert.deepEqual(paths, [`http://localhost/api/knowledge-base/directory/pages/${page.id}`,
+    `http://localhost/api/knowledge-base/directory/pages/${child.id}`])
+  assert.equal(cache.getQueryData(knowledgeKeys.page(child.id)),null)
+  assert.deepEqual(cache.getQueryData(knowledgeKeys.sharedSubtree(page.spaceId, page.id)),[])
+}))

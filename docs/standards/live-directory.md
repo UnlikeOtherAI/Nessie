@@ -167,7 +167,7 @@ A context-free machine purpose cannot acquire a human directory. Explicit
 recipient-id alert paths retain their existing admission. Local-install textual
 mention candidates require the selected team and exclude UOA-subject rows.
 
-Documents space-access changes also recheck only already loaded page IDs: a direct
+Documents space- and folder-access changes also recheck only already loaded page IDs: a direct
 page share can remain entitled when the viewer cannot read the whole space.
 Folder changes repair loaded Get Info locations as well as Finder captions.
 
