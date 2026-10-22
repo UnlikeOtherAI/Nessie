@@ -342,7 +342,7 @@ try {
       await page.keyboard.press('Escape')
       await page.getByRole('dialog', { name: 'Chat', exact: true }).waitFor({ state: 'hidden' })
       await page.waitForFunction((label) => document.activeElement?.getAttribute('aria-label') === label,
-        chatDoorway.focusLabel)
+        'Chat')
       await openChat(page)
       await frame.getByRole('textbox', { name: 'Message', exact: true }).waitFor()
       assert.equal(await frame.evaluate(() => window.__frameFixtureId), frameId)
