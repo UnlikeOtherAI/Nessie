@@ -675,6 +675,7 @@
     },
     "openDirectory": "Otevřít seznam záznamů",
     "endDate": "Datum ukončení",
+    "endDateBeforeStart": "Datum ukončení musí být stejné nebo pozdější než datum začátku.",
     "endAffiliation": "Ukončit působení",
     "affiliationHistory": {
       "current": "Současné pozice",

@@ -671,6 +671,7 @@
     },
     "openDirectory": "Abrir lista de registros",
     "endDate": "Fecha de fin",
+    "endDateBeforeStart": "La fecha de fin debe ser igual o posterior a la fecha de inicio.",
     "endAffiliation": "Finalizar afiliación",
     "affiliationHistory": {
       "current": "Puestos actuales",

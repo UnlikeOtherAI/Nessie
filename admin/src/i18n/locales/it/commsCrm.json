@@ -671,6 +671,7 @@
     },
     "openDirectory": "Apri elenco record",
     "endDate": "Data di fine",
+    "endDateBeforeStart": "La data di fine deve coincidere con la data di inizio o essere successiva.",
     "endAffiliation": "Termina affiliazione",
     "affiliationHistory": {
       "current": "Posizioni attuali",
