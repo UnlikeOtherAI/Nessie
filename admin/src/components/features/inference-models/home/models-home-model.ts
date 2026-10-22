@@ -1,4 +1,4 @@
-import type { ModelHostingRegion } from '@nessie/schemas'
+import type { ModelCustomerPrice, ModelHostingRegion } from '@nessie/schemas'
 
 import type { Translate } from '../../model-tiers/tier-copy'
 
@@ -71,6 +71,9 @@ export type CatalogueRow = {
   /** Off because of the scope's hosting regions, whatever the pair's own switch says. */
   blockedByRegion: boolean
   displayName: string
+  description?: string
+  pricing?: ModelCustomerPrice
+  pricingState?: 'loading' | 'unavailable'
   enabled: boolean
   /** Where the pair's host stands, or null for a service Nessie does not know. */
   hostingRegion: ModelHostingRegion | null
@@ -104,6 +107,7 @@ export type CataloguePage = {
 }
 
 export type ModelsHomeData = {
+  paymentCollectionEnabled?: boolean
   catalogue: CataloguePage
   choices: ChoicesSummary
   filters: CatalogueFilters

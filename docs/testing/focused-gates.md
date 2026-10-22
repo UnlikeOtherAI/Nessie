@@ -488,3 +488,15 @@ Exact agent-authored scheduled messages: `test:scheduled-messages` on
 Covers saved content, required recipient timezone/offset, DST, intrinsic tool
 availability, ownership and fire-time admission, transaction recovery and the
 message publishing outbox; no browser or native build is involved.
+
+### AI model customer prices
+
+Run `test:model-pricing` through Turbo on `@nessie/api` and `@nessie/admin`
+with `DATABASE_URL` exported. It checks backend-only Ledger cards, exact UOA
+subject/model/unit/expiry binding, catalogue authorization regressions and exact
+credit formatting. Run the local headless `@nessie/admin test:e2e:model-pricing`
+with `NESSIE_MODELS_HOME_E2E_FIXTURE=1` and a durable
+`MODEL_PRICING_SCREENSHOTS` directory outside the checkout. It covers desktop
+and phone collapsed/expanded rows, keyboard controls, independent switches,
+standard/cached/time-band rates, missing/nonstandard/invalid pricing and loading.
+Synthetic rates do not verify a live UOA tariff or provider settlement.

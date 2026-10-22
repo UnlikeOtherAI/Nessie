@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react'
+import { Fragment, useId, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { SkeletonBlock } from '../primitives/Skeleton'
 import { EmptyState } from './EmptyState'
@@ -93,6 +93,9 @@ type DataTableProps<T> = {
   onRowPrewarm?: (row: T) => void
   /** Adds the standard trailing disclosure action for a row-level detail view. */
   rowActionLabel?: (row: T) => string
+  /** Explicit inline disclosures; the action remains a native button inside the table row. */
+  renderRowDetails?: (row: T) => ReactNode
+  isRowExpanded?: (row: T) => boolean
   onSortChange?: (next: SortState) => void
   /**
    * Per-row presentation, for a row the surface must show but must not present
@@ -160,6 +163,8 @@ export const DataTable = <T,>({
   canOpenRow,
   onRowPrewarm,
   rowActionLabel,
+  renderRowDetails,
+  isRowExpanded,
   onSortChange,
   rowClassName,
   rowKey,
@@ -169,6 +174,7 @@ export const DataTable = <T,>({
   stackBelowSm = false,
 }: DataTableProps<T>) => {
   const { t } = useTranslation('common')
+  const disclosureId = useId()
   const body = (
     <table
       className="admin-table w-full border-collapse"
@@ -225,9 +231,9 @@ export const DataTable = <T,>({
           })}
           {onRowClick && rowActionLabel ? (
             <th
-              className={headCellClass}
+              className={renderRowDetails ? compactHeadCellClass : headCellClass}
               scope="col"
-              style={layout === 'fixed' ? { width: ROW_ACTION_COLUMN_WIDTH } : undefined}
+              style={layout === 'fixed' ? { width: renderRowDetails ? '3.75rem' : ROW_ACTION_COLUMN_WIDTH } : undefined}
             >
               <span className="sr-only">{t('open')}</span>
             </th>
@@ -259,15 +265,21 @@ export const DataTable = <T,>({
             </tr>
           ) : rows.map((row) => {
             const canOpen = Boolean(onRowClick && (!canOpenRow || canOpenRow(row)))
+            const expanded = Boolean(renderRowDetails && isRowExpanded?.(row))
+            const detailsId = `${disclosureId}-${encodeURIComponent(rowKey(row))}`
             return (
+              <Fragment key={rowKey(row)}>
               <tr
                 className={[canOpen ? 'cursor-pointer' : '', rowClassName?.(row) ?? '']
                   .filter(Boolean)
                   .join(' ') || undefined}
-                key={rowKey(row)}
                 onFocus={canOpen && onRowPrewarm ? () => onRowPrewarm(row) : undefined}
                 onPointerDown={canOpen && onRowPrewarm ? () => onRowPrewarm(row) : undefined}
-                onClick={canOpen && onRowClick ? () => onRowClick(row) : undefined}
+                onClick={canOpen && onRowClick ? (event) => {
+                  if (renderRowDetails && event.target instanceof Element
+                    && event.target.closest('button, input, a, select, textarea, [role="switch"]')) return
+                  onRowClick(row)
+                } : undefined}
                 onKeyDown={canOpen && onRowClick
                   ? (event) => {
                       if (event.target !== event.currentTarget) return
@@ -277,7 +289,7 @@ export const DataTable = <T,>({
                       }
                     }
                   : undefined}
-                tabIndex={canOpen ? 0 : undefined}
+                tabIndex={canOpen && !renderRowDetails ? 0 : undefined}
               >
                 {columns.map((column, index) => (
                   <td
@@ -297,9 +309,11 @@ export const DataTable = <T,>({
                   </td>
                 ))}
                 {onRowClick && rowActionLabel ? (
-                  <td className={`${cellClass} text-right`}>
+                  <td className={`${renderRowDetails ? compactCellClass : cellClass} text-right`}>
                     {canOpen ? <button
                       aria-label={rowActionLabel(row)}
+                      aria-expanded={renderRowDetails ? expanded : undefined}
+                      aria-controls={renderRowDetails ? detailsId : undefined}
                       className="admin-table-row-open inline-flex h-8 w-8 items-center justify-center rounded text-[color:var(--tx3)] hover:bg-[color:var(--main-hover)] hover:text-[color:var(--tx)]"
                       onClick={(event) => {
                         event.stopPropagation()
@@ -307,13 +321,21 @@ export const DataTable = <T,>({
                       }}
                       type="button"
                     >
-                      <svg aria-hidden="true" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
+                      <svg aria-hidden="true" className={`h-4 w-4 ${expanded ? 'rotate-90' : ''}`} fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
                         <path d="m9 18 6-6-6-6" strokeLinecap="round" strokeLinejoin="round" />
                       </svg>
                     </button> : null}
                   </td>
                 ) : null}
               </tr>
+              {renderRowDetails && expanded ? (
+                <tr id={detailsId}>
+                  <td className="px-4 py-4" colSpan={columns.length + (onRowClick && rowActionLabel ? 1 : 0)}>
+                    {renderRowDetails(row)}
+                  </td>
+                </tr>
+              ) : null}
+              </Fragment>
             )
           })}
       </tbody>

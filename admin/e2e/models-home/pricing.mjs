@@ -19,7 +19,8 @@ try {
     const page = await context.newPage()
     const errors = []
     page.on('pageerror', (error) => errors.push(String(error)))
-    const shots = before ? ['collapsed'] : ['collapsed', 'standard', 'peak', 'missing', 'currency', 'non_token', 'dynamic', 'invalid', 'loading']
+    const shots = before ? ['collapsed']
+      : ['collapsed', 'standard', 'peak', 'missing', 'currency', 'non_token', 'dynamic', 'invalid', 'loading', 'error', 'no_collection']
     for (const state of shots) {
       await page.goto(`${ADMIN_URL}/e2e/models-home/index.html?state=some&help=0&prices=${state}`, { timeout: 120_000 })
       const table = page.getByRole('table', { name: 'Models', exact: true })

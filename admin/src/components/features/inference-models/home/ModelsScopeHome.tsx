@@ -13,6 +13,7 @@ import {
   type DeploymentModelRecord,
 } from '../../../../facades/inference-models/hooks'
 import { useModelTierSettings } from '../../../../facades/inference-models/model-tiers'
+import { useModelCustomerPrices } from '../../../../facades/inference-models/customer-pricing'
 import { useCuratedProfiles } from '../../../../facades/inference-profiles/hooks'
 import { useOrganizationAdministration } from '../../../../facades/organization/hooks'
 import {
@@ -80,6 +81,7 @@ export const ModelsScopeHome = ({ scope, scopeStrip, scopeValue, testUnavailable
   const filtersSettled = modelFilter === debouncedModelFilter && providerFilter === debouncedProviderFilter
 
   const catalog = useDeploymentModelCatalog(true, filters, teamId)
+  const prices = useModelCustomerPrices(catalog.items)
   const setBulkEnabled = useSetDeploymentModelsEnabled(teamId)
   const setEnabled = useSetDeploymentModelEnabled(teamId)
   const testModel = useTestDeploymentModel()
@@ -144,10 +146,15 @@ export const ModelsScopeHome = ({ scope, scopeStrip, scopeValue, testUnavailable
   const records = new Map(catalog.items.map((record) => [rowId(record), record]))
   const rows: CatalogueRow[] = catalog.items.map((record) => {
     const test = tests[rowId(record)]
+    const pricing = prices.data?.models.find((price) => price.provider === record.provider && price.model === record.model)
     return {
       agentCount: record.agentCount,
       blockedByRegion: record.blockedByRegion,
       displayName: record.displayName,
+      ...(record.description ? { description: record.description } : {}),
+      ...(pricing
+        ? { pricing }
+        : { pricingState: prices.isLoading ? 'loading' as const : 'unavailable' as const }),
       enabled: record.enabled,
       hostingRegion: record.hostingRegion,
       model: record.model,
@@ -226,6 +233,7 @@ export const ModelsScopeHome = ({ scope, scopeStrip, scopeValue, testUnavailable
   const ownEnabled = ownComputers.standing === 'allowed' && ownComputers.enabled
 
   const data: ModelsHomeData = {
+    ...(prices.data ? { paymentCollectionEnabled: prices.data.paymentCollectionEnabled } : {}),
     catalogue: {
       canNext: catalog.canNext,
       canPrevious: catalog.canPrevious,

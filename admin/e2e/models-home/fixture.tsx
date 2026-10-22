@@ -15,6 +15,7 @@ import type {
   CatalogueRow, ChoicesSummary, ModelsHomeData, ModelsScope, OwnComputersPolicy, ProfilesSummary,
 } from '../../src/components/features/inference-models/home/models-home-model'
 import { rowId } from '../../src/components/features/inference-models/home/models-home-model'
+import { pricedRow } from './pricing-data'
 import type { LevelDraft } from '../../src/components/features/model-tiers/model-tiers-draft'
 import { hostingRegionOf, MODEL_HOSTING_REGIONS, type ModelHostingRegion } from '@nessie/schemas'
 import { TabBar } from '../../src/components/primitives/TabBar'
@@ -232,9 +233,10 @@ const Fixture = () => {
   const allChoices = choicesOf(rowsFor(ORGANISATION, first, regions))
 
   const data: ModelsHomeData = {
+    ...(params.get('prices') === 'no_collection' ? { paymentCollectionEnabled: false } : {}),
     catalogue: {
       canNext: false, canPrevious: false, label: `Showing 1–${visible.length} of ${visible.length}`, loading: false,
-      page: 0, pageCount: 1, pageSize: 25, rows: visible, total: visible.length,
+      page: 0, pageCount: 1, pageSize: 25, rows: visible.map((row) => pricedRow(row, params.get('prices'))), total: visible.length,
     },
     choices: choicesSummary(first),
     filters,
