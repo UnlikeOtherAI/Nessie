@@ -474,4 +474,4 @@ jobs:
               "docker login ghcr.io -u '$REGISTRY_USER' --password-stdin"
           bash "$RUNNER_TEMP/ssh-retry.sh" -- \
             ssh -i ~/.ssh/id_ed25519 "$DEPLOY_USER@$DEPLOY_HOST" \
-              "set -e; export NESSIE_IMAGE_REPO='$IMAGE_REPO' NESSIE_IMAGE_TAG='$IMAGE_TAG'; bash /var/lib/nessie-deployment/promote-compatible.sh /srv/nessie"
+              "set -e; export NESSIE_IMAGE_REPO='$IMAGE_REPO' NESSIE_IMAGE_TAG='$IMAGE_TAG'; bash /var/lib/nessie-deployment/promote-compatible-v2.sh /srv/nessie"
