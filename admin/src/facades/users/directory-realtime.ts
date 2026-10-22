@@ -8,7 +8,7 @@ import { settleDirectoryReads } from '../realtime/settle-reads'
 import { peopleKeys, userKeys } from './keys'
 
 type PersonEvent = Extract<DirectoryUpdatedEvent, { kind: 'person' }>
-const pending = new WeakMap<QueryClient, Map<string, { dirty: boolean; promise: Promise<void> }>>()
+const pending = new WeakMap<QueryClient, Map<string, { dirty: boolean; promise: Promise<UserRecord | null | undefined> }>>()
 
 export const cachePersonRecord = (cache: QueryClient, subject: string, row: UserRecord | null): void => {
   const previous = cache.getQueryData<UserRecord[]>(userKeys.all)?.find((person) => person.uoaSub === subject)
@@ -36,16 +36,17 @@ export const cachePersonRecord = (cache: QueryClient, subject: string, row: User
 }
 
 /** One exact authorized read; a later event received during that read runs again. */
-export const refreshPersonDirectory = (cache: QueryClient, api: ApiClient, event: PersonEvent): Promise<void> => {
+export const refreshPersonDirectory = (cache: QueryClient, api: ApiClient, event: PersonEvent): Promise<UserRecord | null | undefined> => {
   const content = readTeamContentContext()
-  if (!content.key) return Promise.resolve()
+  if (!content.key) return Promise.resolve(undefined)
   let reads = pending.get(cache)
   if (!reads) { reads = new Map(); pending.set(cache, reads) }
   const key = `${content.generation}:${event.id}`
   const existing = reads.get(key)
   if (existing) { existing.dirty = true; return existing.promise }
-  const entry = { dirty: false, promise: Promise.resolve() }
+  const entry = { dirty: false, promise: Promise.resolve<UserRecord | null | undefined>(undefined) }
   entry.promise = (async () => {
+    let latest: UserRecord | null | undefined
     do {
       entry.dirty = false
       await settleDirectoryReads(cache, [{ queryKey: userKeys.all, exact: true }, {
@@ -56,13 +57,18 @@ export const refreshPersonDirectory = (cache: QueryClient, api: ApiClient, event
       try {
         const person = await api.get(`/api/users/by-subject/${encodeURIComponent(event.id)}`, UserRecordSchema)
         if (!isCurrentTeamContent(content)) return
+        latest = person
         cachePersonRecord(cache, event.id, person)
       } catch (error) {
         if (!isCurrentTeamContent(content)) return
-        if (error instanceof ApiClientError && [403, 404].includes(error.status)) cachePersonRecord(cache, event.id, null)
+        if (error instanceof ApiClientError && [403, 404].includes(error.status)) {
+          latest = null
+          cachePersonRecord(cache, event.id, null)
+        }
         else throw error
       }
     } while (entry.dirty && isCurrentTeamContent(content))
+    return latest
   })().finally(() => reads.delete(key))
   reads.set(key, entry)
   return entry.promise

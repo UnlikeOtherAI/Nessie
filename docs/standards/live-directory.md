@@ -148,3 +148,12 @@ The focused checks and headless controlled-boundary journey are recorded in
 [focused gates](../testing/focused-gates.md#live-directory-rows). Their synthetic
 names and WebSocket frames prove rendering/cache behavior; they do not prove an
 upstream UOA or CRM notification, native-device delivery, or production state.
+
+## Identity authority integration
+
+The directory work inherits the full authority/reference changes from PR #1395.
+Its reviewed cutover remains the sole owner of clearing UOA profile, hierarchy
+and membership copies. There is no second automatic profile-clearing migration.
+The webhook producer must be deployed and configured before its Nessie consumer
+is promoted. Merge/deployment is separate from a verified live change reaching
+another signed-in browser.
