@@ -493,7 +493,8 @@ message publishing outbox; no browser or native build is involved.
 
 Run `test:model-pricing` through Turbo on `@nessie/api` and `@nessie/admin`
 with `DATABASE_URL` exported. It checks backend-only Ledger cards, exact UOA
-subject/model/unit/expiry binding, catalogue authorization regressions and exact
+subject/model/unit/expiry binding, lifecycle credential and exact endpoint audience,
+region transport regressions, catalogue authorization regressions and exact
 credit formatting. Run the local headless `@nessie/admin test:e2e:model-pricing`
 with `NESSIE_MODELS_HOME_E2E_FIXTURE=1` and a durable
 `MODEL_PRICING_SCREENSHOTS` directory outside the checkout. It covers desktop

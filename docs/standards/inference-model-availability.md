@@ -423,7 +423,9 @@ tokens, cached input when supplied, and labelled conditional price dimensions.
 `POST /api/inference/model-prices` accepts at most 100 provider/model pairs from
 the current org administrator. It loads fresh authenticated Ledger service cards
 for the allowed chat catalogue and sends those backend cards to UOA's
-`POST /billing/v1/model-prices` with the selected team's exact subject. UOA alone
+`POST /billing/v1/model-prices` with the selected team's exact subject, the
+customer-lifecycle app key and an actor signed for exactly that endpoint. Nessie
+refuses a missing lifecycle key before sending the request. UOA alone
 selects current monthly contract/tariff terms and converts USD cost to credits.
 Nessie verifies product/org/team/user, ordered model pairs, credit units and the
 five-minute expiry. Raw costs and private terms never reach the browser.

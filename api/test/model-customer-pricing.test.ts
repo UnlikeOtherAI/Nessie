@@ -2,7 +2,8 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { ModelCustomerPricesRequestSchema } from '@nessie/schemas'
 import { quoteModelCustomerPrices } from '../src/services/model-customer-pricing.js'
-import type { UoaBillingClient } from '../src/services/uoa-billing-client.js'
+import { createUoaBillingClient, UoaBillingError, type UoaBillingClient } from '../src/services/uoa-billing-client.js'
+import { actorContext, env, prisma, subjectBody } from './uoa-billing-statement-fixtures.js'
 
 const now = Date.parse('2026-10-22T12:00:00.000Z')
 const subject = { organizationId: 'org', teamId: 'team', userId: 'user', tokenVersion: 3 }
@@ -50,4 +51,38 @@ test('refuses wrong product, subject, pair, units, expiry and private extra fiel
   ]) {
     await assert.rejects(quoteModelCustomerPrices({ client: client(invalid), models: [pair], cards: [card], now }))
   }
+})
+
+test('the real billing transport signs model prices for the lifecycle key and exact endpoint', async () => {
+  const lifecycleKey = `uoa_app_${'l'.repeat(32)}`
+  let sent = 0
+  const realClient = await createUoaBillingClient(prisma() as never, actorContext as never, {
+    env: { ...env, UOA_SMS_CUSTOMER_LIFECYCLE_APP_KEY_NESSIE: lifecycleKey },
+    fetchImpl: (async (url: string | URL, init?: RequestInit) => {
+      sent += 1
+      const endpoint = 'https://1.1.1.1/billing/v1/model-prices'
+      const headers = new Headers(init?.headers)
+      const actor = headers.get('x-uoa-actor') ?? ''
+      const payload = JSON.parse(Buffer.from(actor.split('.')[1] ?? '', 'base64url').toString('utf8')) as
+        Record<string, unknown>
+      assert.equal(url.toString(), endpoint)
+      assert.equal(headers.get('x-uoa-app-key'), lifecycleKey)
+      assert.equal(payload.aud, endpoint)
+      assert.deepEqual(JSON.parse(String(init?.body)), { ...subjectBody, models: [card] })
+      return Response.json({ ...response, ...subjectBody })
+    }) as typeof fetch,
+  })
+  assert.equal((await quoteModelCustomerPrices({ client: realClient, models: [pair], cards: [card], now }))
+    .models[0]?.input, '1300')
+  assert.equal(sent, 1)
+})
+
+test('model prices refuse a missing lifecycle key before sending any request', async () => {
+  let sent = 0
+  const realClient = await createUoaBillingClient(prisma() as never, actorContext as never, { env,
+    fetchImpl: (async () => { sent += 1; return Response.json(response) }) as typeof fetch,
+  })
+  await assert.rejects(quoteModelCustomerPrices({ client: realClient, models: [pair], cards: [card], now }),
+    (error: unknown) => error instanceof UoaBillingError && error.code === 'UOA_BILLING_UNCONFIGURED')
+  assert.equal(sent, 0)
 })

@@ -253,7 +253,9 @@ const billingUrl = (settings: BillingSettings, path: string): URL => {
   return url
 }
 
-const ORGANISATION_LIFECYCLE_PATHS: readonly string[] = ['/billing/v1/organisation-billing', BILLING_ORG_REGION_PATH]
+const CUSTOMER_LIFECYCLE_PATHS: readonly string[] = [
+  '/billing/v1/organisation-billing', BILLING_ORG_REGION_PATH, '/billing/v1/model-prices',
+]
 /** The organisation-billing read and the region set negotiate the region protocol (1.1.0 adds `suggested_from`). */
 const REGION_PROTOCOL_PATHS: ReadonlySet<string> = new Set(['/billing/v1/organisation-billing', BILLING_ORG_REGION_PATH])
 /**
@@ -282,13 +284,13 @@ const requestBilling = async (
       'Voice runtime requests require the Voice machine key.', 502)
   }
   let appKey = settings.appKey
-  // The organisation-billing read and the billing-region choice are customer-lifecycle actions at UOA.
-  const organisationLifecycle = ORGANISATION_LIFECYCLE_PATHS.includes(path)
-  if (path.startsWith('/billing/v1/sms/') || organisationLifecycle
+  // Billing views, region choice and advisory model prices use UOA's customer-lifecycle authority.
+  const customerLifecycle = CUSTOMER_LIFECYCLE_PATHS.includes(path)
+  if (path.startsWith('/billing/v1/sms/') || customerLifecycle
     || path === BILLING_VOICE_PATHS.grant) {
     const entitlement = [BILLING_SMS_PATHS.quote, BILLING_SMS_PATHS.verifyQuote,
       BILLING_SMS_PATHS.numberStatus, BILLING_SMS_PATHS.reserve].includes(path as never)
-    const lifecycle = organisationLifecycle || path === BILLING_VOICE_PATHS.grant
+    const lifecycle = customerLifecycle || path === BILLING_VOICE_PATHS.grant
       || [BILLING_SMS_PATHS.numberBegin, BILLING_SMS_PATHS.standingHold,
         BILLING_SMS_PATHS.grant].includes(path as never)
     if (!entitlement && !lifecycle) throw new UoaBillingError('UOA_BILLING_ACTION_INVALID',
