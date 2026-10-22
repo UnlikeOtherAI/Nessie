@@ -1,3 +1,4 @@
+import { personDisplayName } from '../../../lib/person-display-name'
 import { useOpenRoute } from '../../../navigation/useOpenRoute'
 import { useState } from 'react'
 
@@ -93,7 +94,7 @@ export const AccountsSection = ({ onClose, open, token, user }: AccountsSectionP
         <UserAvatar
           avatarAttachmentId={user.avatarAttachmentId}
           avatarUrl={user.avatarUrl}
-          displayName={user.displayName}
+          displayName={personDisplayName(user)}
           focusPresence={focusModeEnabled}
           ringColor="var(--panel)"
           showPresence
@@ -104,7 +105,7 @@ export const AccountsSection = ({ onClose, open, token, user }: AccountsSectionP
         />
         <div className="min-w-0 flex-1">
           <div className="truncate text-[13px] font-semibold text-[color:var(--tx)]">
-            {user.displayName}
+            {personDisplayName(user)}
           </div>
           <div className="truncate text-[11px] text-[color:var(--tx3)]">{user.email}</div>
         </div>
@@ -137,13 +138,13 @@ export const AccountsSection = ({ onClose, open, token, user }: AccountsSectionP
                 the relay refuses and the profile picture or initials stand. */}
             <UserAvatar
               avatarUrl={account.user.avatarUrl}
-              displayName={account.user.displayName}
+              displayName={personDisplayName(account.user)}
               size={24}
               token={token}
               userId={account.user.id}
             />
             <span className="min-w-0 flex-1">
-              <span className="block truncate">{account.user.displayName}</span>
+              <span className="block truncate">{personDisplayName(account.user)}</span>
               <span className="block truncate text-[11px] text-[color:var(--tx3)]">
                 {account.user.email}
               </span>

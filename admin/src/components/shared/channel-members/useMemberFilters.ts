@@ -1,3 +1,4 @@
+import { personDisplayName } from '../../../lib/person-display-name'
 import { useCallback, useMemo } from 'react'
 import type { AgentRecord, UserRecord } from '../../../lib/api-client'
 import type { MemberUser } from './MemberUserRow'
@@ -43,7 +44,7 @@ export const useUserMemberFilters = <T extends MemberUser>({
   const lowerSearch = search.toLowerCase().trim()
   const matchesSearch = useCallback((user: T) =>
     !lowerSearch
-    || user.displayName.toLowerCase().includes(lowerSearch)
+    || personDisplayName(user).toLowerCase().includes(lowerSearch)
     || user.email.toLowerCase().includes(lowerSearch), [lowerSearch])
 
   const filteredUsers = useMemo(

@@ -123,6 +123,10 @@ export const useAgentRealtime = (input: {
     }
 
     if (message.event === 'directory.updated') {
+      if (message.data.kind === 'agent') {
+        void refreshAgentRecord(queryClient, apiClient, message.data.id, message.data).catch(() => undefined)
+        return
+      }
       void refreshDirectoryRecord(queryClient, apiClient, message.data).catch(() => undefined)
       return
     }
