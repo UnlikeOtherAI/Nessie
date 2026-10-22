@@ -49,6 +49,7 @@ export const refreshDirectoryRecord = (
   if (event.kind === 'knowledge-page' || event.kind === 'knowledge-space') {
     return refreshKnowledgeDirectory(cache, api, event)
   }
+  if (event.kind !== 'channel' && event.kind !== 'project') return Promise.resolve()
   const content = readTeamContentContext()
   if (!content.key) return Promise.resolve()
   let reads = pending.get(cache)

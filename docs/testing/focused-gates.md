@@ -512,3 +512,14 @@ move, deletion and root-name states at 1280 and 390 px. For matching base-revisi
 captures set `KNOWLEDGE_LIVE_BASELINE=1`. This proves rendered cache behavior;
 PostgreSQL and real entitlement proof belong to the API leg. Native apps and
 production delivery are outside this gate.
+### Clients metadata directory
+
+`test:live-directory` includes `admin/test/clients-directory.test.ts` and
+`api/test/clients-directory-db.test.ts`: exact-row cache replacement, insertion,
+removal, coalescing, selected-team fences, stage names, transactional rollback
+and the contact-list presenter boundary. Export `DATABASE_URL` and run through
+Turbo, with the Clients directory migration applied.
+`@nessie/admin test:e2e:clients-directory` drives the real admin shell at 1280
+and 390 px against controlled HTTP/WebSocket boundaries. Evidence belongs in
+`CLIENTS_DIRECTORY_EVIDENCE_DIR` outside the worktree;
+`CLIENTS_DIRECTORY_BASELINE=1` captures the base revision's stale states.

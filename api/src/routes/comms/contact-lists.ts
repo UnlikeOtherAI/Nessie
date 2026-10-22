@@ -18,6 +18,7 @@ import {
   listContactLists,
   removeContactListRecords,
   renameContactList,
+  readContactList,
 } from '../../services/comms/contact-lists/service.js'
 import { resolveCommsConversationScope } from '../../services/comms/conversation-query.js'
 import type { RouteDeps } from '../types.js'
@@ -58,6 +59,18 @@ export const registerCommsContactListRoutes = (
     return createApiResponse(CommsContactListsResponseSchema.parse({
       lists: scope ? await listContactLists(contacts, actor, scope) : [],
     }))
+  })
+
+  app.get('/api/comms/contact-lists/:id', async (request, reply) => {
+    const actor = helpers.actorFor(request, reply)
+    const params = actor && parseInput(IdParams, request.params, reply, 'params')
+    const scope = actor && params && await scopeFor(actor, reply)
+    if (!actor || !params || !scope) return reply
+    try { return createApiResponse(CommsContactListSchema.parse(await readContactList(contacts, actor, scope, params.id))) }
+    catch (error) {
+      if (helpers.sendKnownError(reply, error)) return reply
+      throw error
+    }
   })
 
   app.post('/api/comms/contact-lists', async (request, reply) => {

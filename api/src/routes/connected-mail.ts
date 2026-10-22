@@ -147,6 +147,18 @@ export const registerConnectedMailRoutes = (app: FastifyInstance, deps: RouteDep
     return createApiResponse(await listConnectedMailAccounts(prisma, resolved.mailActor))
   })
 
+  app.get('/api/mail/accounts/:source/:accountId', async (request, reply) => {
+    const resolved = actor(request, reply)
+    if (!resolved) return reply
+    const params = parseInput(AccountParamsSchema, request.params, reply, 'params')
+    if (!params) return reply
+    const rows = await listConnectedMailAccounts(prisma, resolved.mailActor,
+      { id: params.accountId, source: params.source })
+    if (!rows[0]) return sendApiError(reply, 404, 'NOT_FOUND', 'Mail account is unavailable')
+    noStore(reply)
+    return createApiResponse(rows[0])
+  })
+
   app.get('/api/mail/accounts/:source/:accountId/threads', async (request, reply) => {
     const resolved = actor(request, reply)
     if (!resolved) return reply
