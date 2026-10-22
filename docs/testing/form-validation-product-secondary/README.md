@@ -99,7 +99,8 @@ The base composer form disabled **Plan with DeepWater** for a short question, so
 | Trigger blank name | Captured | New `admin/e2e/agent-triggers/validation-screenshots.mjs`; before shows the existing general message, after associates the error with the name control. No request is posted. |
 | Trigger internal event instructions | Captured | Existing fixture's refused submission at both widths, before/after. |
 | Trigger social account selection | Captured | Existing fixture's refused submission at both widths, before/after. |
-| Trigger document space and ticket fields | Not captured | Document runner currently cannot reach its expected `Specs / API` folder in this checkout (the `#document-trigger-folder` options never load); ticket refusal remains in the broad runner but was not paired in this tranche. |
+| Trigger document space refusal | Captured | The focused runner uses the actual document editor and a fixture that serves the `/page-summaries` endpoint used by the form. The API refusal is rendered beside Space at both widths. |
+| Trigger ticket pickup refusal | Captured | The focused runner submits the existing duplicate start-column fixture; the API refusal is rendered on the pickup field at both widths, with no accepted create. |
 | Inference profile | No browser-native constraint | `noValidate`; creation stays disabled until name/model are chosen. |
 | Shared decision question | Existing channel-decisions fixture | Explicit field error and no-write path are exercised in its runner. |
 
@@ -128,7 +129,7 @@ The following surfaces were reviewed for native browser constraints, silent inva
 
 ## Trigger field states
 
-The focused runner reuses the actual trigger editor fixture with stubbed requests and captures at 1280px and 390px. The blank-name case sends no request. Event and social states use the fixture's server-refusal responses to show the field error and retain the editor. `--before` runs the same runner against base source `30f9d27e89`; `--after` runs the final source. The document case was attempted but stopped before the invalid state because the expected nested `Specs / API` folder was not present in the fixture response. Ticket refusal screenshots remain available in the broader agent-trigger journey, but are not claimed as paired evidence here.
+The focused runner reuses the actual trigger editor fixture with stubbed requests and captures at 1280px and 390px. The blank-name case sends no request. Document, ticket, event, and social states use the fixture's server-refusal responses to show the field error and retain the editor; refused requests do not create a trigger. `--before` runs the same runner against base source `30f9d27e89`; `--after` runs the final source. The fixture now serves `/page-summaries`, the endpoint `useKnowledgePages` actually reads, and supplies the summary metadata needed by its schema. This is fixture-only wiring; product behavior is unchanged by that correction.
 
 ### Blank trigger name — Before/After
 
@@ -150,6 +151,20 @@ The focused runner reuses the actual trigger editor fixture with stubbed request
 ![After: social account field refusal, desktop](after/triggers/comment-refused-1280.png)
 ![Before: social account field refusal, phone](before/triggers/comment-refused-390.png)
 ![After: social account field refusal, phone](after/triggers/comment-refused-390.png)
+
+### Document space refusal — Before/After
+
+![Before: refused document space, desktop](before/triggers/document-refused-1280.png)
+![After: refused document space with field error, desktop](after/triggers/document-refused-1280.png)
+![Before: refused document space, phone](before/triggers/document-refused-390.png)
+![After: refused document space with field error, phone](after/triggers/document-refused-390.png)
+
+### Ticket pickup refusal — Before/After
+
+![Before: refused ticket start column, desktop](before/triggers/ticket-refused-1280.png)
+![After: refused ticket start column with field error, desktop](after/triggers/ticket-refused-1280.png)
+![Before: refused ticket start column, phone](before/triggers/ticket-refused-390.png)
+![After: refused ticket start column with field error, phone](after/triggers/ticket-refused-390.png)
 
 ### Before and After — Board create
 
