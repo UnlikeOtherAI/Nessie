@@ -2,6 +2,7 @@ import type { ServerResponse } from 'node:http'
 import type { PrismaClient } from '@prisma/client'
 import {
   createPgPool,
+  invalidateUoaLiveCaches,
   PgRealtimeTransport,
   parseLastRealtimeEventId,
   type ThreadStreamEvent,
@@ -77,6 +78,15 @@ export const createRealtimeHub = async (input: {
     wsConnections,
   } = createWsNotificationDelivery({
     ...input,
+    invalidatePersonDisplays: async (scopes) => {
+      const ids = [...new Set(scopes.flatMap(scope => scope.kind === 'team' ? [scope.organizationId] : []))]
+      if (!ids.length) return
+      const organizations = await input.prisma.organization.findMany({ where: { id: { in: ids } },
+        select: { externalOrgId: true } })
+      for (const organization of organizations) {
+        if (organization.externalOrgId) invalidateUoaLiveCaches(organization.externalOrgId)
+      }
+    },
     entitlements: {
       ...entitlements,
       // Lives here rather than in `delivery-entitlements.ts` because it needs
