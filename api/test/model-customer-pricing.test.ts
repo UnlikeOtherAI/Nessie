@@ -25,7 +25,9 @@ test('only backend Ledger cards reach UOA and only customer rates return', async
     product: 'nessie', organisation_id: 'org', team_id: 'team', user_id: 'user', models: [card],
   } }])
   assert.deepEqual(result, { expiresAt: response.expires_at, paymentCollectionEnabled: false, models: [rate] })
-  const browserPrice = ModelCustomerPricesRequestSchema.safeParse({ models: [{ ...pair, pricing: { input_price: 0 } }] })
+  const browserPrice = ModelCustomerPricesRequestSchema.safeParse({
+    models: [{ ...pair, pricing: { input_price: 0 } }],
+  })
   assert.equal(browserPrice.success, false)
 })
 
