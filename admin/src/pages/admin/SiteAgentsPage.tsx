@@ -178,7 +178,11 @@ const SiteAgentEditor = ({ row }: { row: SiteAgentInstallation }) => {
     </Section> : null}
     <Section title={t('setupTitle')}>
       <form className="grid gap-5" noValidate onSubmit={(event) => void submit(event)}>
-        <Fields errors={fieldErrors} input={input} setInput={(next) => { setInput(next); setSaved(false); setFieldErrors({}) }} />
+        <Fields errors={fieldErrors} input={input} setInput={(next) => {
+          setInput(next)
+          setSaved(false)
+          setFieldErrors({})
+        }} />
         <FormError>{update.error ? errorText(update.error, t('saveError')) : null}</FormError>
         <FormError>{remove.error ? errorText(remove.error, t('deleteError')) : null}</FormError>
         <FormSuccess>{saved ? t('saved') : null}</FormSuccess>

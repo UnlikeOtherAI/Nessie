@@ -152,7 +152,10 @@ export const MailboxManualSettings = ({
       <Input
         autoCapitalize="none"
         autoComplete="email"
-        onChange={(event) => { setFieldErrors((current) => ({ ...current, address: undefined })); onAddressChange(event.target.value) }}
+        onChange={(event) => {
+          setFieldErrors((current) => ({ ...current, address: undefined }))
+          onAddressChange(event.target.value)
+        }}
         placeholder="name@company.com"
         required
         type="email"
@@ -195,7 +198,10 @@ export const MailboxManualSettings = ({
     <FormField error={fieldErrors.password} label={t('setup.password')} required>
       <Input
         autoComplete="current-password"
-        onChange={(event) => { setFieldErrors((current) => ({ ...current, password: undefined })); onPasswordChange(event.target.value) }}
+        onChange={(event) => {
+          setFieldErrors((current) => ({ ...current, password: undefined }))
+          onPasswordChange(event.target.value)
+        }}
         required
         type="password"
         value={password}

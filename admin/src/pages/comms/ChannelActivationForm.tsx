@@ -44,7 +44,10 @@ export const ChannelActivationForm = ({ endpointId }: { endpointId: string }) =>
       <p className="text-sm text-[color:var(--tx3)]">{t('accounts.activateHelp')}</p>
       <FormField error={fieldErrors.priorSenderStoppedAt} help={t('accounts.priorSenderStoppedHelp')} label={t('accounts.priorSenderStopped')} required>
         <Input
-          onChange={(event) => { setFieldErrors((current) => ({ ...current, priorSenderStoppedAt: undefined })); draft.setDraft({ ...draft.draft, priorSenderStoppedAt: event.target.value }) }}
+          onChange={(event) => {
+            setFieldErrors((current) => ({ ...current, priorSenderStoppedAt: undefined }))
+            draft.setDraft({ ...draft.draft, priorSenderStoppedAt: event.target.value })
+          }}
           required
           type="datetime-local"
           value={draft.draft.priorSenderStoppedAt}
@@ -53,7 +56,10 @@ export const ChannelActivationForm = ({ endpointId }: { endpointId: string }) =>
       <FormField error={fieldErrors.handoverReference} help={t('accounts.handoverReferenceHelp')} label={t('accounts.handoverReference')} required>
         <Input
           minLength={8}
-          onChange={(event) => { setFieldErrors((current) => ({ ...current, handoverReference: undefined })); draft.setDraft({ ...draft.draft, handoverReference: event.target.value }) }}
+          onChange={(event) => {
+            setFieldErrors((current) => ({ ...current, handoverReference: undefined }))
+            draft.setDraft({ ...draft.draft, handoverReference: event.target.value })
+          }}
           required
           value={draft.draft.handoverReference}
         />

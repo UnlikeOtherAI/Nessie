@@ -34,12 +34,18 @@ export const ImportSheetStep = ({ batch, busy, onBack, onPreview }: {
   return (
     <form className="grid gap-4" noValidate onSubmit={submit}>
       <FormField error={fieldErrors.sheet} label={t('import.sheet')} required>
-        <Select disabled={busy} onChange={(event) => { setSheet(event.target.value); setFieldErrors((current) => ({ ...current, sheet: undefined })) }} required value={sheet}>
+        <Select disabled={busy} onChange={(event) => {
+          setSheet(event.target.value)
+          setFieldErrors((current) => ({ ...current, sheet: undefined }))
+        }} required value={sheet}>
           {batch.sheets.map((row) => <option key={row.name} value={row.name}>{row.name}</option>)}
         </Select>
       </FormField>
       <FormField error={fieldErrors.headerRow} help={t('import.headerHelp')} label={t('import.headerRow')} required>
-        <Input disabled={busy} max={maxRow} min={1} onChange={(event) => { setHeaderRow(event.target.value); setFieldErrors((current) => ({ ...current, headerRow: undefined })) }}
+        <Input disabled={busy} max={maxRow} min={1} onChange={(event) => {
+          setHeaderRow(event.target.value)
+          setFieldErrors((current) => ({ ...current, headerRow: undefined }))
+        }}
           required step={1} type="number" value={headerRow} />
       </FormField>
       <FormActions>

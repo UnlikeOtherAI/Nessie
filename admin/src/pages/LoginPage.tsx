@@ -387,7 +387,10 @@ export const LoginPage = () => {
                 autoComplete="username"
                 id="local-login-email"
                 name="email"
-                onChange={(event) => { setEmail(event.target.value); setFieldErrors((current) => ({ ...current, email: undefined })) }}
+                onChange={(event) => {
+                  setEmail(event.target.value)
+                  setFieldErrors((current) => ({ ...current, email: undefined }))
+                }}
                 required
                 type="email"
                 value={email}
@@ -400,7 +403,10 @@ export const LoginPage = () => {
                 {...fieldErrorAria('local-login-password', fieldErrors.password)}
                 autoComplete="current-password"
                 id="local-login-password"
-                onChange={(event) => { setPassword(event.target.value); setFieldErrors((current) => ({ ...current, password: undefined })) }}
+                onChange={(event) => {
+                  setPassword(event.target.value)
+                  setFieldErrors((current) => ({ ...current, password: undefined }))
+                }}
                 required
                 type="password"
                 value={password}
