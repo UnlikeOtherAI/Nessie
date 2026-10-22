@@ -34,9 +34,13 @@ const cases = [
   }))),
   ...['first', 'some'].map((state) => ({ name: `computers-${state}`,
     path: local('computers-home', `state=${state}`), help: true, fixture: true })),
-  { name: 'platform-skills', path: local('platform-skills'), help: true, fixture: true },
-  { name: 'platform-skills-category', path: local('platform-skills', 'folder=product-category'), help: true, fixture: true },
+  { name: 'platform-skills', path: '/admin/advanced/skills', api: 'skills', help: true },
+  { name: 'platform-skills-first', path: '/admin/advanced/skills', api: 'skills', empty: true, help: true },
+  { name: 'platform-skill-bundle', path: '/admin/advanced/skills/79000000-0000-4000-8000-000000000002', api: 'skills', help: true },
   { name: 'phone-numbers', path: '/admin/phone-numbers', help: true },
+  { name: 'phone-number-detail', path: '/admin/phone-numbers/79000000-0000-4000-8000-000000000003', help: true },
+  { name: 'phone-number-application', path: '/admin/phone-numbers/applications/79000000-0000-4000-8000-000000000004', help: true },
+  { name: 'team-phone-number', path: '/admin/teams/88888888-8888-4888-8888-888888888888/phone-numbers/79000000-0000-4000-8000-000000000003', help: true },
 ]
 const selected = process.env.HELP_HEADER_CASES?.split(',')
 const screens = selected ? cases.filter((item) => selected.includes(item.name)) : cases
@@ -49,7 +53,8 @@ try {
   browser = await launchBrowser()
   const frameDocument = await (await fetch(`${ADMIN_URL}/e2e/site-agent-pilot/frame.html`)).text()
   for (const width of [1280, 390]) for (const screen of screens) {
-    const fixture = screen.api === 'mail' ? createMailFixtures() : screen.api === 'email' ? createEmailAddressFixtures()
+    const fixture = screen.api === 'skills' ? createMailFixtures({ superAdmin: true })
+      : screen.api === 'mail' ? createMailFixtures() : screen.api === 'email' ? createEmailAddressFixtures()
       : screen.api === 'website' ? createWebsiteChatFixtures('first') : createCommsFixtures()
     const context = await browser.newContext({ viewport: { width, height: 900 }, hasTouch: width === 390,
       locale: 'en-GB', timezoneId: 'Europe/London' })
@@ -57,7 +62,7 @@ try {
       localStorage.setItem('nessie.admin.token', 'connected-mail-e2e-token')
       localStorage.setItem('nessie.language', 'en-GB')
       for (const key of ['clients-home', 'newsletter', 'website-chat', 'email-addresses',
-        'sms-help.numbers', 'site-agent:/comms/inbox']) localStorage.setItem(`nessie.help.${key}`, 'closed')
+        'sms-help.numbers', 'sms-help.wizard', 'sms-help.team', 'platform-skills', 'site-agent:/comms/inbox']) localStorage.setItem(`nessie.help.${key}`, 'closed')
       class QuietWebSocket extends EventTarget { static OPEN = 1; readyState = 1; close() {} send() {} }
       window.WebSocket = QuietWebSocket
     })
@@ -67,6 +72,19 @@ try {
       const config = { installationPublicId: publicId, hostOrigin: ADMIN_URL, frameOrigin: ADMIN_URL,
         framePath: `/site-agent/embed/${publicId}` }
       const reply = (data) => route.fulfill({ json: { data } })
+      if (path.startsWith('/api/platform-skills')) {
+        const categoryId = '79000000-0000-4000-8000-000000000001'
+        const skill = { id: '79000000-0000-4000-8000-000000000002', slug: 'clients', name: 'Working with Clients',
+          description: 'Guidance for customer conversations and records.', category: 'Product guidance', categoryId,
+          origin: 'nessie', source: null, defaultLoadMode: null, revision: 0, publishedReleaseId: null,
+          currentDigest: null, latestReview: null, createdAt: '2026-10-01T00:00:00Z', updatedAt: '2026-10-01T00:00:00Z' }
+        if (path.endsWith('/categories')) return reply([{ id: categoryId, slug: 'product', name: 'Product guidance',
+          revision: 0, position: 0, archivedAt: null }])
+        if (path === '/api/platform-skills') return reply(screen.empty ? [] : [skill])
+        if (path.endsWith('/pages')) return reply([])
+        if (path.endsWith('/check')) return reply({ digest: 'fixture', review: null })
+        return reply(skill)
+      }
       if (path === '/api/site-agent/pilot') return reply({ enabled: true, canTeach: false,
         installationPublicId: publicId, apiOrigin: ADMIN_URL, frameOrigin: ADMIN_URL })
       if (path.startsWith('/api/site-agent/')) {
@@ -97,6 +115,7 @@ try {
     assert.notEqual(await page.getByRole('heading', { level: 1 }).first().innerText(), 'Something went wrong', screen.name)
     const shot = async (state) => {
       const file = `${before ? 'before' : 'after'}-${screen.name}-${width}-${state}.png`
+      await page.waitForTimeout(350)
       await page.screenshot({ path: resolve(output, file), animations: 'disabled', fullPage: false })
       return file
     }
@@ -109,6 +128,7 @@ try {
         await rail.waitFor()
         await shot('open')
         await rail.getByRole('tab', { name: 'Chat', exact: true }).click()
+        await rail.getByRole('tab', { name: 'Chat', exact: true, selected: true }).waitFor()
         await shot('chat')
       }
     } else {
@@ -140,12 +160,21 @@ try {
       await shot('open')
       if (screen.help) {
         await rail.getByRole('tab', { name: 'Chat', exact: true }).click()
+        await rail.getByRole('tab', { name: 'Chat', exact: true, selected: true }).waitFor()
         await shot('chat')
         await rail.getByRole('tab', { name: 'Help', exact: true }).click()
+        await rail.getByRole('tab', { name: 'Help', exact: true, selected: true }).waitFor()
       }
       await rail.getByRole('button', { name: screen.help ? 'Hide help' : 'Close', exact: true }).click()
       await page.waitForTimeout(350)
       assert.equal(await page.getByTestId('help-rail').filter({ visible: true }).count(), 0, 'Close hides rail')
+      let reopen = page.getByRole('button', { name: label, exact: true })
+      if (!await reopen.count()) {
+        await page.getByRole('button', { name: 'More actions', exact: true }).first().click()
+        reopen = page.getByRole('menuitem', { name: label, exact: true })
+      }
+      await reopen.click()
+      await page.getByTestId('help-rail').filter({ visible: true }).waitFor()
       assert.deepEqual(errors, [], `${screen.name}: page errors`)
     }
     receipts.push({ screen: screen.name, width, phase: before ? 'before' : 'after', errors })
