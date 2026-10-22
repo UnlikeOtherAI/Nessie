@@ -14,7 +14,7 @@ const prisma = (visibility: 'public' | 'private') => ({
     : { organizationId: 'org', organization: { externalOrgId: 'uoa-org' },
       systemChannelType: null, type: 'standard', visibility,
       members: [{ userId: 'member' }, { userId: 'removed-person' }] } },
-  project: { findFirst: async () => ({ teamId: 'team', teams: [] }) },
+  project: { findUnique: async () => ({ teamId: 'team', teams: [] }) },
   user: { findMany: async () => { throw new Error('Never read a durable SSO human profile') } },
 }) as unknown as PrismaClient
 

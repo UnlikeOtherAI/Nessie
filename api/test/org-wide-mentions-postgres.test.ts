@@ -123,6 +123,7 @@ const cleanup = async (prisma: PrismaClient) => {
   await prisma.thread.deleteMany({ where: { channel: { organizationId: orgId } } })
   await prisma.channelMember.deleteMany({ where: { channel: { organizationId: orgId } } })
   await prisma.channel.deleteMany({ where: { organizationId: orgId } })
+  await prisma.project.updateMany({ where: { id: projectId }, data: { teamId: null } })
   await prisma.team.deleteMany({ where: { id: teamId } })
   await prisma.project.deleteMany({ where: { id: projectId } })
   await prisma.organizationMember.deleteMany({ where: { userId: { in: userIds } } })
