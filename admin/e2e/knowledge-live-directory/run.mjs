@@ -19,7 +19,7 @@ try {
   assert.ok((await (await fetch(ADMIN_URL)).text()).includes('@vite/client'))
   for (const width of [1280,390]) {
     const context = await browser.newContext({ viewport: { width, height: 900 }, hasTouch: width < 1024 })
-    const { documentFixture: state } = await installDocumentFixtures(context, { liveUpdates: true })
+    const { documentFixture: state } = await installDocumentFixtures(context, { liveUpdates: true, projectDocuments: true })
     const sockets = new Set()
     await context.routeWebSocket('**/api/activity*', socket => {
       sockets.add(socket)
@@ -34,7 +34,7 @@ try {
     })
     const reads = []
     const home = page => ({ spaceId: page.spaceId, spaceName: state.visibleSpace.name,
-      rootKind: 'personal', projectId, projectName: 'Hotel operations', ownerAgentId: null,
+      rootKind: 'project', projectId, projectName: 'Hotel operations', ownerAgentId: null,
       parentPath: page.parentPageId ? [{ id: folderId, title: state.listedPages[0].title },
         ...(page.parentPageId === nestedId ? [{ id: nestedId, title: 'Laundry' }] : [])] : [] })
     const virtual = page => ({ id: page.id, title: page.title, kind: page.kind, status: page.status,
@@ -186,9 +186,11 @@ try {
       results.push({ width, revision, exactMetadataReads: reads.length, errors })
     } catch (error) {
       await capture(observer,'failure').catch(() => undefined)
+      await capture(project,'project-failure').catch(() => undefined)
       await writeFile(resolve(output, `${revision}-${width}-failure.json`), JSON.stringify({
         error: String(error), stack: error.stack, errors, observerUrl: observer.url(), projectUrl: project.url(),
-        body: await observer.locator('body').innerText().catch(() => ''), reads,
+        body: await observer.locator('body').innerText().catch(() => ''),
+        projectBody: await project.locator('body').innerText().catch(() => ''), reads,
       },null,2))
       throw error
     } finally { await context.close() }
