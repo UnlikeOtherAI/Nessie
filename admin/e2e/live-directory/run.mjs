@@ -180,6 +180,7 @@ try {
       // the rename assertion above ran with both pages already mounted.
       await menu.goto(`${ADMIN_URL}/projects`, { waitUntil: 'domcontentloaded' })
       await menu.getByText('Delivery', { exact: true }).first().waitFor()
+      await menu.waitForLoadState('networkidle')
       const projectReads = observer.reads.filter(({ path }) => path === '/api/projects').length
       state.project = { ...state.project, name: 'Customer delivery' }
       observer.publish('directory.updated', { kind: 'project', id: ids.project })
