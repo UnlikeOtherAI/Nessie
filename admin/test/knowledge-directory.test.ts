@@ -7,6 +7,7 @@ import { activateTeamContent, retireTeamContent } from '../src/lib/team-content-
 import { cacheKnowledgePage } from '../src/facades/knowledge/directory-cache.js'
 import { refreshKnowledgeDirectory } from '../src/facades/knowledge/directory-realtime.js'
 import { knowledgeKeys } from '../src/facades/knowledge/keys.js'
+import { refreshWrittenKnowledgePage } from '../src/facades/knowledge/written-directory.js'
 
 const id = (n: number) => `84000000-0000-4000-8000-${String(n).padStart(12,'0')}`
 const time = '2026-10-22T12:00:00.000Z'
@@ -189,4 +190,34 @@ test('a folder event settles an initial descendant Get Info read before repairin
   await refresh
   assert.equal(cache.getQueryData<typeof info>(knowledgeKeys.pageInfo(info.id))?.home.parentPath[0].title,
     'Current folder caption')
+}))
+
+
+test('a delayed committed writer result reads current metadata without reloading a directory', () => withCache(async cache => {
+  cache.setQueryData(knowledgeKeys.pageSummaries(page.spaceId), [page])
+  cache.setQueryData(knowledgeKeys.page(page.id), { ...page, latestVersion: { body: 'Open editor body' } })
+  const paths: string[] = []
+  mock.method(globalThis, 'fetch', async (url: string) => {
+    paths.push(url)
+    return new Response(JSON.stringify({ data: { ...result, page: { ...page, title: 'Newer remote title' } } }))
+  })
+  const api = createApiClient({ baseUrl: 'http://localhost', token: 'test' })
+  const delayed = { ...page, title: 'Delayed HTTP writer title' }
+  await refreshWrittenKnowledgePage(cache, api, delayed)
+  assert.equal(cache.getQueryData<typeof page[]>(knowledgeKeys.pageSummaries(page.spaceId))?.[0].title,'Newer remote title')
+  assert.deepEqual(paths,[`http://localhost/api/knowledge-base/directory/pages/${page.id}`])
+  assert.equal(cache.getQueryState(knowledgeKeys.pageSummaries(page.spaceId))?.isInvalidated,false)
+  assert.equal(cache.getQueryState(knowledgeKeys.page(page.id))?.isInvalidated,false)
+}))
+
+test('committed content stays successful after a failed display read and refreshes only its document', () => withCache(async cache => {
+  cache.setQueryData(knowledgeKeys.pageSummaries(page.spaceId), [page])
+  cache.setQueryData(knowledgeKeys.page(page.id), page)
+  cache.setQueryData(knowledgeKeys.versions(page.id), [])
+  mock.method(globalThis, 'fetch', async () => new Response('{}', { status: 503 }))
+  const api = createApiClient({ baseUrl: 'http://localhost', token: 'test' })
+  await assert.doesNotReject(refreshWrittenKnowledgePage(cache, api, page, true))
+  assert.equal(cache.getQueryState(knowledgeKeys.page(page.id))?.isInvalidated,true)
+  assert.equal(cache.getQueryState(knowledgeKeys.versions(page.id))?.isInvalidated,true)
+  assert.equal(cache.getQueryState(knowledgeKeys.pageSummaries(page.spaceId))?.isInvalidated,false)
 }))

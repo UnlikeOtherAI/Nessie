@@ -10,6 +10,7 @@ import type {
 import { KnowledgePageSummarySchema } from '@nessie/schemas'
 import type { ApiClient } from '../../lib/api-client'
 import { knowledgeKeys } from './keys'
+import { refreshWrittenKnowledgePage, refreshWrittenKnowledgeSpace } from './written-directory'
 import { useApiClient } from '../../providers/ApiClientProvider'
 import { usePagedList } from '../pagination/usePagedList'
 import { scopedContentStorageKey } from '../../lib/team-content-context'
@@ -129,18 +130,6 @@ export type SavePageInput = {
 }
 
 export type EnsureMyDocsResponse = { spaceId: string }
-
-const invalidateKnowledge = (
-  queryClient: ReturnType<typeof useQueryClient>,
-  input: { pageId?: string; spaceId?: string } = {},
-) => {
-  void queryClient.invalidateQueries({ queryKey: knowledgeKeys.spaces })
-  if (input.spaceId) void queryClient.invalidateQueries({ queryKey: knowledgeKeys.pages(input.spaceId) })
-  if (input.pageId) {
-    void queryClient.invalidateQueries({ queryKey: knowledgeKeys.page(input.pageId) })
-    void queryClient.invalidateQueries({ queryKey: knowledgeKeys.versions(input.pageId) })
-  }
-}
 
 // Org-wide by default (the Knowledge section). Pass a projectId for a
 // project's own Documents tab: the API narrows the list to that project on top
@@ -266,7 +255,7 @@ export const useCreateKnowledgeSpace = () => {
   return useMutation({
     mutationFn: (input: CreateSpaceInput) =>
       apiClient.post<KnowledgeSpaceRecord>('/api/knowledge-base/spaces', input),
-    onSuccess: () => invalidateKnowledge(queryClient),
+    onSuccess: (space) => { void refreshWrittenKnowledgeSpace(queryClient, apiClient, space.id) },
   })
 }
 
@@ -279,7 +268,7 @@ export const useUpdateKnowledgeSpace = () => {
       const { spaceId, ...body } = input
       return apiClient.patch<KnowledgeSpaceRecord>(`/api/knowledge-base/spaces/${spaceId}`, body)
     },
-    onSuccess: (space) => invalidateKnowledge(queryClient, { spaceId: space.id }),
+    onSuccess: (space) => { void refreshWrittenKnowledgeSpace(queryClient, apiClient, space.id) },
   })
 }
 
@@ -290,7 +279,7 @@ export const useCreateKnowledgePage = (spaceId?: string) => {
   return useMutation({
     mutationFn: (input: SavePageInput) =>
       apiClient.post<KnowledgePageRecord>(`/api/knowledge-base/spaces/${spaceId}/pages`, input),
-    onSuccess: (page) => invalidateKnowledge(queryClient, { pageId: page.id, spaceId }),
+    onSuccess: (page) => { void refreshWrittenKnowledgePage(queryClient, apiClient, page, true) },
   })
 }
 
@@ -303,7 +292,7 @@ export const useRecoverKnowledgePageCreation = (spaceId?: string) => {
       if (!spaceId || !key) throw new Error('No document destination is admitted')
       return recoverPageCreation({ api: apiClient, spaceId, ...input, store: creationRecoveryStore(key) })
     },
-    onSuccess: (page) => invalidateKnowledge(queryClient, { pageId: page.id, spaceId: page.spaceId }),
+    onSuccess: (page) => { void refreshWrittenKnowledgePage(queryClient, apiClient, page, true) },
   })
 }
 
@@ -316,7 +305,10 @@ export const useUpdateKnowledgePage = () => {
       const { pageId, ...body } = input
       return apiClient.patch<KnowledgePageRecord>(`/api/knowledge-base/pages/${pageId}`, body)
     },
-    onSuccess: (page) => invalidateKnowledge(queryClient, { pageId: page.id, spaceId: page.spaceId }),
+    onSuccess: (page, input) => {
+      void refreshWrittenKnowledgePage(queryClient, apiClient, page,
+        input.body !== undefined || input.changeComment !== undefined)
+    },
   })
 }
 
@@ -341,11 +333,12 @@ export const useAutosaveKnowledgePage = () => {
     onError: () => undefined,
     onSuccess: (page, input) => {
       const cached = queryClient.getQueryData<KnowledgePageRecord>(knowledgeKeys.page(page.id))
-      void queryClient.invalidateQueries({ queryKey: knowledgeKeys.page(page.id) })
-      void queryClient.invalidateQueries({ queryKey: knowledgeKeys.versions(page.id) })
-      // The list shows titles and labels; a body keystroke leaves it alone.
+      // A body keystroke refreshes its content only; a seal/title/label change also projects its metadata.
       if (input.version || cached?.title !== page.title || cached?.labels.join() !== page.labels.join()) {
-        void queryClient.invalidateQueries({ queryKey: knowledgeKeys.pages(page.spaceId) })
+        void refreshWrittenKnowledgePage(queryClient, apiClient, page, true)
+      } else {
+        void queryClient.invalidateQueries({ queryKey: knowledgeKeys.page(page.id) })
+        void queryClient.invalidateQueries({ queryKey: knowledgeKeys.versions(page.id) })
       }
     },
   })
@@ -359,7 +352,7 @@ export const usePublishKnowledgePage = () => {
     mutationFn: (input: { pageId: string; expectedVersionId: string }) =>
       apiClient.post<KnowledgePageRecord>(`/api/knowledge-base/pages/${input.pageId}/publish`,
         { expectedVersionId: input.expectedVersionId }),
-    onSuccess: (page) => invalidateKnowledge(queryClient, { pageId: page.id, spaceId: page.spaceId }),
+    onSuccess: (page) => { void refreshWrittenKnowledgePage(queryClient, apiClient, page, true) },
   })
 }
 
@@ -370,7 +363,7 @@ export const useArchiveKnowledgePage = () => {
   return useMutation({
     mutationFn: (input: { pageId: string }) =>
       apiClient.delete<KnowledgePageRecord>(`/api/knowledge-base/pages/${input.pageId}`),
-    onSuccess: (page) => invalidateKnowledge(queryClient, { pageId: page.id, spaceId: page.spaceId }),
+    onSuccess: (page) => { void refreshWrittenKnowledgePage(queryClient, apiClient, page) },
   })
 }
 
@@ -384,6 +377,6 @@ export const useRestoreKnowledgeVersion = () => {
         `/api/knowledge-base/pages/${input.pageId}/versions/${input.versionId}/restore`,
         { changeComment: input.changeComment },
       ),
-    onSuccess: (page) => invalidateKnowledge(queryClient, { pageId: page.id, spaceId: page.spaceId }),
+    onSuccess: (page) => { void refreshWrittenKnowledgePage(queryClient, apiClient, page, true) },
   })
 }

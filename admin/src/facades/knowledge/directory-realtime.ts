@@ -44,6 +44,10 @@ export const refreshKnowledgeDirectory = (cache: QueryClient, api: ApiClient, ev
         if (event.kind === 'knowledge-page') {
           const row = await api.get(`/api/knowledge-base/directory/pages/${event.id}`, KnowledgeDirectoryPageSchema)
           if (!isCurrentTeamContent(content)) return
+          if (row.page.spaceId !== event.spaceId) {
+            await settleDirectoryReads(cache, [{ queryKey: knowledgeKeys.pages(row.page.spaceId) }])
+            if (!isCurrentTeamContent(content)) return
+          }
           cacheKnowledgePage(cache, event.id, row)
           // Restored access needs the exact mounted view, whose body/info was retired.
           for (const queryKey of [knowledgeKeys.page(event.id), knowledgeKeys.pageInfo(event.id)]) {

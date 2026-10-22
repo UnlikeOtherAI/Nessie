@@ -239,3 +239,10 @@ Saving views revalidate the committed resource through the same coalesced exact-
 reader. A delayed mutation response therefore cannot restore a name older than a
 notification already received. A failed display refresh does not report the
 committed mutation as failed; a later event or fresh route read retries it.
+
+Documents writer hooks use the same coalesced exact presenter after rename,
+create, move, archive, space settings, uploads and completed transfer writes.
+A delayed HTTP result contributes only resource IDs, so it cannot restore an
+older title over a newer event. Display-read failures keep the committed write
+successful. Body/version writes refresh only that document's content queries;
+upload quota counters and explicit transfer progress retain their own reads.
