@@ -477,6 +477,14 @@ reload and send without unrelated mail workflows. Contextual menu history uses
 with a real migrated test database. The current-team relay and generated-image
 fallback use `node admin/e2e/team-avatar-switcher/run.mjs`.
 
+The focused `@nessie/admin` journey `test:e2e:form-validation-settings` captures
+submit-time errors from the real login and bootstrap pages, automatic-membership
+domain form, secret dialog, telephone number form, APNS and FCM credential cards,
+and status creation and scheduling forms. It asserts field error associations
+and that invalid submissions do not call their mutations. Run with
+`--surface=<name>` and `--before` to collect matching baseline screenshots;
+screenshots use 1280×800 and 390×844 viewports.
+
 ## Selected-team admission and recovery
 
 Run `test:selected-team-admission` through Turbo on API, admin and client-core

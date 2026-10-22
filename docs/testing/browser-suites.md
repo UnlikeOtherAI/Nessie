@@ -123,6 +123,14 @@ They run locally on request, never in GitHub Actions; the rules are in
   `pnpm --filter @nessie/admin test:e2e:member-management`. An explicitly flagged manual build includes
   its fixture in the preview build; details and cache rules are in
   [`docs/testing/member-management-e2e.md`](../testing/member-management-e2e.md).
+- **Admin form validation:** run
+  `pnpm --filter @nessie/admin test:e2e:form-validation-settings` manually. Its
+  synthetic fixture renders the real Login, Bootstrap, automatic membership,
+  secrets, telephone, push credential and status forms. It captures required
+  and malformed field errors at 1280×800 and 390×844; `--surface=<name>` narrows
+  the journey, and `--before` names baseline screenshots for matching revisions.
+  Screenshots land in `e2e/screenshots/form-validation-settings/` or the
+  directory named by `FORM_VALIDATION_SETTINGS_SCREENSHOTS`.
 - **Private-conversation disclosure browser coverage:** run
   `DATABASE_URL=… pnpm --filter @nessie/admin test:e2e:disclosure` after
   building `@nessie/mock-llm`. Run it locally on fixed ports; details and limits are in
