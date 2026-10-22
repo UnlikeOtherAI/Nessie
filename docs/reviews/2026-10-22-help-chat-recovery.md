@@ -76,4 +76,15 @@ service/provider/access failures, manager and member funding, unavailable
 billing capability, external-host sign-in and pagehide delivery. The standalone
 external-host journey also refuses an external base-URL destination.
 
-Final command results and deployed verification are recorded in the PR.
+The captured state inventory contains 25 matched states on each viewport (100
+images), stored beside this review in `2026-10-22-help-chat/screenshots/`.
+The working state waits for the upstream request after the page screenshot has
+restored the chat frame; reconnect waits for the old error to leave the screen.
+
+On Maxis, 263 focused tests passed without skips: API site-agents 74, refresh 64,
+debug login 22; admin unit 63 and rendering 17; browser SDK 23. API/admin/SDK
+typechecks and lint passed, as did all seven translation locales and the
+navigation, layer, test-glob, raw-string and Markdown checks. Recovery and
+exact-base Before journeys passed on both viewports.
+
+Final shared-frame results and deployed verification are recorded in the PR.
