@@ -132,6 +132,7 @@ test('folder metadata updates the cached Get Info location of its loaded descend
 
 test('space denial rechecks only loaded pages and retains independently granted page shares', () => withCache(async cache => {
   cache.setQueryData(knowledgeKeys.sharedSubtree(page.spaceId, page.id), [page])
+  cache.setQueryData(knowledgeKeys.page(page.id), { ...page, latestVersion: { body: 'Independently shared body' } })
   const paths: string[] = []
   mock.method(globalThis, 'fetch', async (url: string) => {
     paths.push(url)
@@ -143,6 +144,8 @@ test('space denial rechecks only loaded pages and retains independently granted 
   assert.deepEqual(paths, [`http://localhost/api/knowledge-base/directory/spaces/${page.spaceId}`,
     `http://localhost/api/knowledge-base/directory/pages/${page.id}`])
   assert.equal(cache.getQueryData<typeof page[]>(knowledgeKeys.sharedSubtree(page.spaceId, page.id))?.[0].id, page.id)
+  assert.equal(cache.getQueryData<{ latestVersion: { body: string } }>(knowledgeKeys.page(page.id))?.latestVersion.body,
+    'Independently shared body')
 }))
 
 
