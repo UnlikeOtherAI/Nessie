@@ -92,7 +92,9 @@ Database metadata triggers queue these hints in the mutation transaction on
 worker tools, imports and public contact forms without route-specific copies.
 Rollback emits nothing. Label/status/team/owner changes emit; provider cursors,
 leases and last-check timestamps do not. A move or transfer hints both the old
-and new audience. Private mailbox hints use the owner's user lane; shared
+and new audience. Stage hints use the stable team configuration key so replacing
+an authority cannot let an old refusal erase its successor. Private mailbox hints use the owner's user lane; a team-bound personal account
+requires that owner and the selected team together. Shared
 metadata uses its team's lane. No credential or name enters a hint.
 
 Recipients read only the changed contact list, endpoint, mail account or CRM
@@ -102,9 +104,17 @@ accounts use the existing owner/shared-mail entitlement predicate. Stage reads
 resolve the current authority and the reader's provider credentials, without
 loading customer records. An inaccessible or deleted row is removed. Late
 responses from a retired selected-team generation are discarded, and concurrent
-subscribers coalesce. A newer event while a read is pending schedules another
+subscribers coalesce. A row update waits for an already pending bootstrap
+response so an older collection snapshot cannot overwrite it. A newer event while a read is pending schedules another
 read. Names update the shared caches consumed by menu rows, list titles,
 mailbox headers, contact-list choosers and lifecycle menus/dashboard labels.
+Cached Inbox rows, the open conversation and contact field choices retain
+their stable stage keys and take their visible stage names from the changed
+definitions. No customer-record collection is reloaded for a stage rename.
+Team-bound user hints remain on the ephemeral lane: the current replay ledger
+does not store the owner/team conjunction, and must not replay them as unrestricted
+user events. A reconnect bootstraps mounted metadata collections once. Per-row
+hints never invalidate them.
 Creating or renaming a contact list also applies its returned row in the saving
 view; contact-list polling is removed.
 

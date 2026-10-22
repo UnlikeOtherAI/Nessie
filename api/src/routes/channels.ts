@@ -1,5 +1,4 @@
 import type { FastifyInstance } from 'fastify'
-import { publishDirectoryChange } from '../services/directory-realtime.js'
 import { selectedTeamIdOf } from '@nessie/db'
 import { isAdminActor, SetChannelMuteRequestSchema } from '@nessie/schemas'
 
@@ -41,10 +40,6 @@ export const registerChannelRoutes = (app: FastifyInstance, deps: RouteDeps): vo
     requireOrgAdmin,
     requireUserActor,
   } = deps
-
-  const announce = (channelId: string, actor: Parameters<typeof selectedTeamIdOf>[0]) =>
-    publishDirectoryChange(deps.realtimeHub,
-      { organizationId: actor.organizationId, teamId: selectedTeamIdOf(actor) }, { kind: 'channel', id: channelId })
 
   // A team context is what places a channel — in a project, or in the pair a DM
   // belongs to. There is no organisation-wide default: falling back to a fixed
@@ -146,7 +141,6 @@ export const registerChannelRoutes = (app: FastifyInstance, deps: RouteDeps): vo
       metadata: { label: channel.label, visibility: channel.visibility },
     })
 
-    await announce(channel.id, actorContext.tenant)
     return reply.code(201).send(createApiResponse(ChannelRecordSchema.parse(channel)))
   })
 
@@ -257,7 +251,6 @@ export const registerChannelRoutes = (app: FastifyInstance, deps: RouteDeps): vo
       return reply
     }
 
-    await announce(channel.id, actorContext.tenant)
     return createApiResponse(ChannelRecordSchema.parse(channel))
   })
 
@@ -288,7 +281,6 @@ export const registerChannelRoutes = (app: FastifyInstance, deps: RouteDeps): vo
       outcome: 'success',
       metadata: { archived: true },
     })
-    await announce(channel.id, actorContext.tenant)
     return createApiResponse(ChannelRecordSchema.parse(channel))
   })
 
@@ -330,7 +322,6 @@ export const registerChannelRoutes = (app: FastifyInstance, deps: RouteDeps): vo
       outcome: 'success',
       metadata: { archived: false },
     })
-    await announce(channel.id, actorContext.tenant)
     return createApiResponse(ChannelRecordSchema.parse(channel))
   })
 
@@ -363,7 +354,6 @@ export const registerChannelRoutes = (app: FastifyInstance, deps: RouteDeps): vo
       outcome: 'success',
       metadata: { softDeleted: true },
     })
-    await announce(channel.id, actorContext.tenant)
     return reply.code(204).send()
   })
 
@@ -385,7 +375,6 @@ export const registerChannelRoutes = (app: FastifyInstance, deps: RouteDeps): vo
       sendApiError(reply, 403, 'CHANNEL_JOIN_FORBIDDEN', 'Channel is not a joinable public channel')
       return reply
     }
-    await announce(channel.id, actorContext.tenant)
     return createApiResponse(ChannelRecordSchema.parse(channel))
   })
 
@@ -414,7 +403,6 @@ export const registerChannelRoutes = (app: FastifyInstance, deps: RouteDeps): vo
       return reply
     }
 
-    await announce(channel.id, actorContext.tenant)
     return createApiResponse(ChannelRecordSchema.parse(channel))
   })
 
@@ -464,7 +452,6 @@ export const registerChannelRoutes = (app: FastifyInstance, deps: RouteDeps): vo
       return reply
     }
     if (outcome.kind === 'channel') {
-      await announce(outcome.channel.id, actorContext.tenant)
       return reply
         .code(201)
         .send(createApiResponse(ChannelRecordSchema.parse(outcome.channel)))
@@ -492,7 +479,6 @@ export const registerChannelRoutes = (app: FastifyInstance, deps: RouteDeps): vo
       return reply
     }
 
-    await announce(channel.id, actorContext.tenant)
     return reply.code(201).send(createApiResponse(ChannelRecordSchema.parse(channel)))
   })
 }

@@ -56,8 +56,8 @@ export const readUoaPersonDisplays = async (
   const team = await prisma.team.findFirst({ where: { id: input.teamId,
     project: { organizationId: input.organizationId } }, select: { externalOrgId: true, externalTeamId: true } })
   if (!team?.externalOrgId || !team.externalTeamId) throw new UoaRosterIdentityError('The team has no UOA binding.')
-  const users = await prisma.user.findMany({ where: { id: { in: [...new Set(input.userIds)] },
-    organizationMembers: { some: { organizationId: input.organizationId } } }, select: { id: true, uoaSub: true } })
+  const users = await prisma.user.findMany({ where: { id: { in: [...new Set(input.userIds)] } }, select: { id: true, uoaSub: true } })
+
   const profiles = await resolveUoaPersonDisplays({ externalOrgId: team.externalOrgId,
     externalTeamId: team.externalTeamId, subjects: users.flatMap((user) => user.uoaSub ? [user.uoaSub] : []),
     identity: input.identity }, deps)

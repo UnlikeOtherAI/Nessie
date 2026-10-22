@@ -1,7 +1,5 @@
-import { agentRealtimeScopes } from '@nessie/db'
 import type { FastifyInstance } from 'fastify'
 import { AgentRecordSchema, UpdateAgentBodySchema } from '../contracts/agents.js'
-import { parseAgentId } from '@nessie/schemas'
 import { writeCanonicalAgentCore } from '@nessie/knowledge'
 import { attributionFromActorContext } from '@nessie/runtime'
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
@@ -26,7 +24,7 @@ import type { createKnowledgeAccess } from './knowledge-base-access.js'
 export const registerAgentConfigurationRoutes = (
   app: FastifyInstance, deps: RouteDeps, coreKnowledge: ReturnType<typeof createKnowledgeAccess>,
 ): void => {
-  const { prisma, realtimeHub, requireActorContext, isAgentAccessibleToActor } = deps
+  const { prisma, requireActorContext, isAgentAccessibleToActor } = deps
 
   app.put('/api/agents/:agentId', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
@@ -47,7 +45,6 @@ export const registerAgentConfigurationRoutes = (
       },
       select: {
         id: true,
-        name: true,
         model: true,
         modelSubscriptionId: true,
         localInferenceBindingId: true,
@@ -241,15 +238,6 @@ export const registerAgentConfigurationRoutes = (
         resourceId: agentId,
         resourceType: 'agent',
       })
-    }
-    // The same content-free event reaches other devices after a rename. The
-    // single-agent read on each client remains the entitlement check.
-    if (body.name !== undefined && agent.name !== existingAgent.name
-      || body.ownerUserId !== undefined && nextOwnerUserId !== existingAgent.ownerUserId) {
-      await realtimeHub.publishWs(
-        await agentRealtimeScopes(prisma, { agentId, organizationId: actorContext.tenant.organizationId }),
-        { data: { agentId: parseAgentId(agentId) }, event: 'agent.updated' },
-      )
     }
 
     return createApiResponse(AgentRecordSchema.parse({
