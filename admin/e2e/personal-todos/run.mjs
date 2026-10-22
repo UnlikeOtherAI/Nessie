@@ -44,6 +44,7 @@ const checkNoHorizontalOverflow = async (page) => {
 }
 const pageSnapshot = (page) => page.evaluate(() => window.__todoFixture.snapshot())
 const privateFixtureEvidence = 'simulated localStorage-backed client fixture; no live API or database writes'
+const before = process.argv.includes('--before')
 let fixtureHtml
 const installFixtureDocumentRoute = async (page) => {
   if (!fixtureHtml) {
@@ -151,8 +152,14 @@ try {
     const addStep = page.getByRole('button', { name: text(agents, 'todos.editor.addStep') })
     const createTodoButton = dialog.getByRole('button', { name: text(agents, 'todos.editor.createTodo') })
     await createTodoButton.click()
-    assert.equal(await dialog.getByLabel(text(agents, 'todos.editor.todoTitle')).getAttribute('aria-invalid'), 'true')
-    await dialog.getByText(text(common, 'required'), { exact: true }).first().waitFor()
+    const titleField = dialog.getByLabel(text(agents, 'todos.editor.todoTitle'))
+    if (!before) {
+      assert.equal(await titleField.getAttribute('aria-invalid'), 'true')
+      const errorId = await titleField.getAttribute('aria-describedby')
+      assert.ok(errorId, 'the required title error is associated with the field')
+      assert.equal(await dialog.locator(`#${errorId}`).getAttribute('role'), 'alert')
+      await dialog.getByText(text(common, 'required'), { exact: true }).first().waitFor()
+    }
     await page.screenshot({ path: resolve(output, `${viewport.name}-dialog-required-error.png`) })
     for (let index = 0; index < 8; index += 1) await addStep.click()
     const scrollMetrics = await dialog.evaluate((element) => ({
