@@ -93,10 +93,18 @@ const availabilityOnly = process.argv.includes('--availability-only')
 const numberSetupOnly = process.argv.includes('--number-setup-only')
 const voiceDestinationOnly = process.argv.includes('--voice-destination-only')
 const legalOnly = process.argv.includes('--legal-only')
+const firstMessagesOnly = process.argv.includes('--first-messages-only')
+const prepaidOnly = process.argv.includes('--prepaid-only')
 try {
   if (legalOnly) {
     await verifyLegalDocuments({ page, origin, artifacts, control })
     pass('Business address validation is inline at phone and desktop widths')
+  } else if (firstMessagesOnly) {
+    await verifyFirstMessages({ page, origin, artifacts, control })
+    pass('First SMS and email validation and send journeys pass at phone and desktop widths')
+  } else if (prepaidOnly) {
+    await verifyTeamPrepaid({ page, origin, artifacts, control })
+    pass('Team prepaid validation and recovery journeys pass at phone and desktop widths')
   } else if (voiceDestinationOnly) {
     await verifyVoiceDestination({ page, origin, artifacts, control })
     pass('Voice and SMS agent choices persist independently on selected-team number detail')
