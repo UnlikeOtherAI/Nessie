@@ -156,12 +156,12 @@ export const registerCommsOverviewRoutes = (
     const params = actor && parseInput(z.object({ id: z.string().uuid() }).strict(), request.params, reply, 'params')
     if (!actor || !params) return reply
     const teamIds = await visibleCommsTeamIds(prisma, actor)
-    const authority = await prisma.commsCrmAuthority.findFirst({ where: {
-      id: params.id, organizationId: actor.tenant.organizationId, teamId: { in: teamIds },
+    if (!teamIds.includes(params.id)) return sendApiError(reply, 404, 'NOT_FOUND', 'Team not found')
+    const authority = await prisma.commsCrmAuthority.findUnique({ where: {
+      organizationId_teamId: { organizationId: actor.tenant.organizationId, teamId: params.id },
     } })
-    if (!authority) return sendApiError(reply, 404, 'NOT_FOUND', 'CRM authority not found')
     return createApiResponse(CommsStageDirectoryEntrySchema.parse({ authority,
-      stages: await stages(actor, request.id, authority.teamId) }))
+      stages: authority ? await stages(actor, request.id, authority.teamId) : { state: 'not_configured' } }))
   })
 
   app.get('/api/comms/overview/stages', async (request, reply) => {
