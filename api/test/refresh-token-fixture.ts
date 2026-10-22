@@ -31,6 +31,7 @@ type StoredUoaCredential = {
   organizationId: string
   teamId: string
   tokenVersion: number
+  assuranceCredentialId?: string | null
   configUrl: string
   refreshTokenHash: string
   refreshTokenCiphertext: string
@@ -98,7 +99,8 @@ type UoaUpdateManyInput = {
   where: Pick<
     StoredUoaCredential,
     'familyId' | 'generation' | 'lastLocalTokenId' | 'refreshTokenHash'
-  >
+  > & Partial<Pick<StoredUoaCredential, 'subject' | 'organizationId' | 'teamId' | 'tokenVersion'
+    | 'configUrl' | 'assuranceCredentialId' | 'refreshTokenExpiresAt'>>
   data: Partial<Omit<StoredUoaCredential, 'generation'>> & {
     generation?: { increment: number }
   }
@@ -203,6 +205,13 @@ export class FakeRefreshTokenPrisma {
         || record.lastLocalTokenId !== input.where.lastLocalTokenId
         || record.refreshTokenHash !== input.where.refreshTokenHash
       ) return { count: 0 }
+      for (const [key, expected] of Object.entries(input.where)) {
+        if (expected === undefined) continue
+        const actual = record[key as keyof StoredUoaCredential]
+        if (expected instanceof Date) {
+          if (!(actual instanceof Date) || actual.getTime() !== expected.getTime()) return { count: 0 }
+        } else if ((actual ?? null) !== expected) return { count: 0 }
+      }
       Object.assign(record, input.data, {
         generation: record.generation + (input.data.generation?.increment ?? 0),
         updatedAt: new Date(),
