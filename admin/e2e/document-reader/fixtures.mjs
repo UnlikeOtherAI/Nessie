@@ -140,7 +140,9 @@ export const installDocumentFixtures = async (
     if (path === '/api/knowledge-base/root') return json({
       myDocuments: personalSpace, projects: projectDocuments ? [{
         projectId, projectName: 'Hotel operations', space: visibleSpace,
-      }] : [], shared: [scopedSpaces[1], ...(documentFixture.extraSpace ? [documentFixture.extraSpace] : [])], agentHomes: [agentSpace],
+      }] : [],
+      shared: [scopedSpaces[1], ...(documentFixture.extraSpace ? [documentFixture.extraSpace] : [])],
+      agentHomes: [agentSpace],
       agentHomesTruncated: false, sharedTruncated: false, sharedWithMeCount: 0,
     })
     if (path === '/api/knowledge-base/spaces') {

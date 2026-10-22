@@ -1,6 +1,7 @@
 import type { PrismaClient } from '@prisma/client'
 import { invalidateUoaLiveCaches } from '@nessie/runtime'
-import type { UoaSessionIdentity, UserRecord } from '@nessie/schemas'
+import type { UoaSessionIdentity } from '@nessie/schemas'
+import type { UserRecord } from '../contracts/users-presence.js'
 import { listTeamMembers, UoaRosterIdentityError, UoaRosterUnavailableError,
   withUoaRosterSubjectAssertion, type UoaRosterDeps } from '@nessie/team-admin'
 import { listUoaUsersForOrganization } from './users.js'
