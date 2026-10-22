@@ -36,6 +36,7 @@ try {
       request: { method: 'POST', path: '/billing/v1/credits/funding-request', body: member.subject } }
     let pending
     let requests = 0
+    let currentPageRequests = 0
     let ended = 0
     context.on('page', (page) => page.on('pageerror', (error) => errors.push(error.message)))
     await context.route(`${ADMIN_URL}/admin/site-agents**`, (route) =>
@@ -87,11 +88,12 @@ try {
       const input = route.request().postDataJSON()
       if (path.endsWith('/page')) return route.fulfill({ json: { data: { pageEpoch: input.pageEpoch } } })
       assert.ok(path.endsWith('/chat'))
-      if (!before && requests > 0 && canManage && scenario !== 'ready') {
+      if (!before && currentPageRequests > 0 && canManage && scenario !== 'ready') {
         assert.ok(input.messages.some((message) => message.role === 'assistant'
-          && message.content === 'You can prepare a draft here.'), 'Follow-ups must retain the preceding reply')
+          && message.content === 'You can prepare a draft here.'), `Follow-ups must retain the preceding reply (${scenario})`)
       }
       requests += 1
+      currentPageRequests += 1
       if (scenario === 'pending') await new Promise((resolve) => { pending = resolve })
       if (scenario === 'credits') return route.fulfill({ status: 402,
         json: { error: { code: 'CREDITS_EXHAUSTED', message: 'The team needs credits.' } } })
@@ -108,6 +110,7 @@ try {
     const screenshot = async (name) => page.screenshot({ path: resolve(directory, `${label}-${name}-${width}.png`),
       animations: 'disabled' })
     const open = async () => {
+      currentPageRequests = 0
       await page.goto(`${ADMIN_URL}/admin/site-agents?assistant=chat`)
       if (!await page.getByRole('tab', { name: 'Chat', exact: true }).isVisible()) {
         await page.getByRole('button', { name: 'Help and chat', exact: true }).click()
