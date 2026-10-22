@@ -1,5 +1,5 @@
 import type { BillingHostedRedirectResponse } from '@unlikeotherai/billing-statement-protocol'
-import { openExternalAuthorizationUrl } from '../../lib/open-external-url'
+import { NativeAuthorizationOpenError, openExternalAuthorizationUrl } from '../../lib/open-external-url'
 import { assertCurrentTeamContent, type TeamContentContext } from '../../lib/team-content-context'
 import { rememberBillingPurchaseId } from '../../lib/billing-return-state'
 
@@ -13,7 +13,7 @@ export const openBillingHostedRedirect = async (
 ): Promise<BillingHostedRedirectResponse> => {
   assertCurrentTeamContent(context)
   if (checkoutWindow !== undefined) {
-    if (!checkoutWindow || checkoutWindow.closed) throw new Error('The payment window could not open. Please retry.')
+    if (!checkoutWindow || checkoutWindow.closed) throw new NativeAuthorizationOpenError('failed')
     checkoutWindow.opener = null
     checkoutWindow.location.replace(result.redirect_url)
     return result
