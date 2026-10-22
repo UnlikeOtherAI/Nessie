@@ -187,7 +187,8 @@ try {
       else await observer.waitForTimeout(350)
       await capture(observer,'documents-root-renamed')
       const newSpaceId = '84000000-0000-4000-8000-000000000088'
-      state.extraSpace = { ...state.otherSpace, id: newSpaceId, name: 'Shared folder added elsewhere' }
+      state.extraSpace = { ...state.otherSpace, id: newSpaceId, spaceId: newSpaceId,
+        name: 'Shared folder added elsewhere' }
       publish('knowledge-space',newSpaceId)
       if (!baseline) await current(observer).getByTitle(state.extraSpace.name, { exact: true }).first().waitFor()
       else await observer.waitForTimeout(350)
