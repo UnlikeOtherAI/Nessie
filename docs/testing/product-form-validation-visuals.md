@@ -52,6 +52,12 @@ Add agent and shows the shared field error. Paired desktop and mobile states are
 in [before](form-validation/product/agent-store/before/) and
 [after](form-validation/product/agent-store/after/).
 
+The fixed-seat plan change in the customer statement has paired invalid-seat
+captures at both viewports: [base](form-validation/product/billing/before/) and
+[final](form-validation/product/billing/after/). The baseline error sits below
+the action rows; the final error is associated with and placed directly under
+the seat field.
+
 The existing `test:e2e:credit-budgets` journey now clicks Add budget with a
 blank credit limit, asserts the field's error association and that no API write
 occurred, then creates a valid budget. The invalid state at 1280×900 and 390×844
