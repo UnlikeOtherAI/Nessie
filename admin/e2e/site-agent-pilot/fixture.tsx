@@ -8,7 +8,7 @@ import { initializeLocalization } from '../../src/i18n/i18n'
 import { LocalBackProvider } from '../../src/navigation/LocalBackContext'
 import { SiteAgentProvider } from '../../src/providers/SiteAgentProvider'
 import { SiteAgentFallbackRail } from '../../src/components/shared/SiteAgentFallbackRail'
-import { HelpButton, HelpRail, HelpRailLayout, HelpRailSection, useHelpRail } from '../../src/components/shared/HelpRail'
+import { HelpRail, HelpRailLayout, HelpRailSection, useHelpRail } from '../../src/components/shared/HelpRail'
 import { ScreenHeader } from '../../src/components/shared/ScreenHeader'
 import { Dialog } from '../../src/components/shared/Dialog'
 
@@ -74,7 +74,7 @@ const FixtureShell = () => {
   return <SiteAgentProvider key={team}><SiteAgentFallbackRail /><Outlet /></SiteAgentProvider>
 }
 
-const FixturePageContent = ({ showHelp }: { showHelp?: () => void }) => {
+const FixturePageContent = () => {
   const route = useLocation()
   const [name, setName] = useState('Draft')
   const [queue, setQueue] = useState('inbox')
@@ -86,7 +86,6 @@ const FixturePageContent = ({ showHelp }: { showHelp?: () => void }) => {
     <ScreenHeader title={projects ? 'Projects' : 'Site agents'} />
     <div className="admin-page-body flex-1 overflow-y-auto p-5">
       <div className="grid max-w-md gap-4">
-        {showHelp ? <HelpButton onClick={showHelp} /> : null}
         <p>Prepare a draft using the controls on this page.</p>
         <Link className="admin-button admin-button-secondary" to={projects ? '/admin/site-agents' : '/projects'}>
           {projects ? 'Site agents' : 'Open projects'}
@@ -122,10 +121,10 @@ const FixturePageContent = ({ showHelp }: { showHelp?: () => void }) => {
 
 const FixtureHelpPage = () => {
   const rail = useHelpRail('site-agent-fixture', false)
-  return <HelpRailLayout open={rail.open} wide={rail.wide} onClose={() => rail.setOpen(false)}
+  return <HelpRailLayout open={rail.open} wide={rail.wide} onOpen={() => rail.setOpen(true)} onClose={() => rail.setOpen(false)}
     rail={<HelpRail id="fixture-help" onClose={() => rail.setOpen(false)}>
       <HelpRailSection title="Preparing a draft">Choose its queue, then review the draft.</HelpRailSection>
-    </HelpRail>}><FixturePageContent showHelp={() => rail.setOpen(true)} /></HelpRailLayout>
+    </HelpRail>}><FixturePageContent /></HelpRailLayout>
 }
 
 const router = createMemoryRouter([{ element: <FixtureShell />, children: [

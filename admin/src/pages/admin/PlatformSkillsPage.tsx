@@ -15,7 +15,7 @@ import { PaginationFooter } from '../../components/shared/PaginationFooter'
 import { FormError } from '../../components/shared/FormActions'
 import { Pill } from '../../components/primitives/Pill'
 import { Icon } from '../../components/primitives/icons'
-import { HelpButton, HelpRail, HelpRailLayout, HelpRailSection, useHelpRail } from '../../components/shared/HelpRail'
+import { HelpRail, HelpRailLayout, HelpRailSection, useHelpRail } from '../../components/shared/HelpRail'
 import { ConfirmDialog } from '../../components/shared/ConfirmDialog'
 import { FinderFolderColumn } from '../../components/features/knowledge/finder/FinderFolderColumn'
 import { KnowledgePane } from '../../components/features/knowledge/KnowledgePane'
@@ -260,7 +260,7 @@ const PlatformSkillsWorkspace = () => {
       })} /> : null}
   </KnowledgePane> : null
   return <div className="relative flex h-full min-h-0 flex-col" data-testid="platform-skills-page">
-    {(!editing || hosted) && !pageId ? <HelpRailLayout onClose={() => help.setOpen(false)} open={help.open}
+    {(!editing || hosted) && !pageId ? <HelpRailLayout onOpen={() => help.setOpen(true)} onClose={() => help.setOpen(false)} open={help.open}
       wide={help.wide} rail={<HelpRail id="platform-skills-help" onClose={() => help.setOpen(false)}>
         <HelpRailSection title={t('help.guidanceTitle')}>{t('help.guidance')}</HelpRailSection>
         <HelpRailSection title={t('help.authorityTitle')}>{t('help.authority')}</HelpRailSection>
@@ -270,8 +270,7 @@ const PlatformSkillsWorkspace = () => {
       <div className="grid gap-3 px-[var(--page-gutter)] py-3">
         {publication}
         <div className="flex items-center gap-3"><p className="flex-1 text-sm text-[color:var(--tx2)]">
-          {skill?.description ?? t('intro')}</p>{!help.open ? <HelpButton
-            onClick={() => help.setOpen(true)} /> : null}</div>
+          {skill?.description ?? t('intro')}</p></div>
         <FormError>{error}</FormError>
         {notice ? <p className="text-sm text-[color:var(--success-text)]" role="status">{notice}</p> : null}
         {skillId ? <nav aria-label={t('location')} className="flex flex-wrap gap-2 text-sm text-[color:var(--tx3)]">

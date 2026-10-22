@@ -9,7 +9,7 @@ import { useConsumedIntents } from '../../../../navigation/intent'
 import { useTabParam } from '../../../../navigation/useTabParam'
 import { TabBar } from '../../../primitives/TabBar'
 import { EmptyState } from '../../../shared/EmptyState'
-import { HelpButton, HelpRailLayout, useHelpRail } from '../../../shared/HelpRail'
+import { HelpRailLayout, useHelpRail } from '../../../shared/HelpRail'
 import { ListToolbar } from '../../../shared/ListToolbar'
 import { PageBody } from '../../../shared/PageBody'
 import type { PageHeaderAction } from '../../../shared/page-header-action-types'
@@ -99,11 +99,10 @@ export const NewsletterHome = ({ initialHelpOpen, now, onOpenCampaign, onOpenFor
   const formToDelete = deletingForm ? formsQuery.data?.find((form) => form.id === deletingForm) ?? null : null
   const toDuplicate = duplicating ? campaigns.find((campaign) => campaign.id === duplicating) ?? null : null
   const toDelete = deleting ? campaigns.find((campaign) => campaign.id === deleting) ?? null : null
-  const helpButton = help.open ? null : <HelpButton onClick={() => help.setOpen(true)} />
 
   return (
     <HelpRailLayout
-      onClose={() => help.setOpen(false)}
+      onOpen={() => help.setOpen(true)} onClose={() => help.setOpen(false)}
       open={help.open}
       rail={<NewsletterHelpRail onClose={() => help.setOpen(false)} topic={tab === 'forms' ? 'forms' : 'campaigns'} />}
       wide={help.wide}
@@ -111,13 +110,8 @@ export const NewsletterHome = ({ initialHelpOpen, now, onOpenCampaign, onOpenFor
       <ScreenHeader actions={tab === 'campaigns' ? actions : tab === 'forms' ? formActions : []}
         title={tab === 'campaigns' ? t('home.title') : t(`home.titles.${tab}`)} />
       <PageBody className="gap-5">
-        {/* The sidebar is the way between the three pages; the help button keeps its place at the row's end. */}
-        {help.open || (tab === 'campaigns' && loaded && !firstTime) || tab === 'forms' ? null : (
-          <div className="flex justify-end">{helpButton}</div>
-        )}
         {tab === 'forms' ? (
           <>
-            {helpButton ? <div className="flex justify-end">{helpButton}</div> : null}
             <SignupFormsTab forms={formsQuery} lists={lists} onCreate={() => setCreatingForm({ listId: null })}
               onDelete={setDeletingForm} onOpen={onOpenForm} />
           </>
@@ -152,7 +146,6 @@ export const NewsletterHome = ({ initialHelpOpen, now, onOpenCampaign, onOpenFor
                     size="sm"
                     value={filter}
                   />
-                  {helpButton ? <span className="ml-auto">{helpButton}</span> : null}
                 </ListToolbar>
                 <CampaignsTable
                   campaigns={shown}
