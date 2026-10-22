@@ -7,7 +7,7 @@ import type {
 } from '@unlikeotherai/billing-statement-protocol'
 
 import { useUoaBillingCredits } from '../../../facades/billing/hooks'
-import { creditsFigure, regionCurrencyValue } from '../../../facades/billing/credit-offers'
+import { creditsFigure, isManagerCredits, regionCurrencyValue } from '../../../facades/billing/credit-offers'
 import { SectionLabel } from '../../primitives/SectionLabel'
 import { Icon } from '../../primitives/icons'
 import { Pill } from '../../primitives/Pill'
@@ -19,11 +19,6 @@ import { Row, RowList } from '../../shared/RowList'
 import { UoaBillingAutoTopUpDialog } from './UoaBillingAutoTopUpDialog'
 import { UoaBillingBuyCreditsDialog } from './UoaBillingBuyCreditsDialog'
 import { BillingFundingRequest } from './BillingFundingRequest'
-
-const isManagerCredits = (
-  credits: BillingCreditsV1,
-): credits is BillingCreditsManagerV1 =>
-  credits.viewer.role === 'billing_manager'
 
 const ManagerServiceBreakdown = ({
   credits,

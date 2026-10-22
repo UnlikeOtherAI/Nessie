@@ -270,5 +270,38 @@
     "confirm": "Switch off",
     "saved": "Hosting regions saved.",
     "saveFailed": "Hosting regions could not be saved."
+  },
+  "pricing": {
+    "heading": "Credits per 1 million tokens",
+    "input": "Input",
+    "output": "Output",
+    "unit": "Other usage",
+    "cachedInput": "Cached input",
+    "modelName": "Model name",
+    "providerId": "Provider ID",
+    "loading": "Loading prices…",
+    "unavailable": "Price unavailable",
+    "variable": "Rates vary · expand for prices",
+    "summary": "{{input}} input · {{output}} output credits / 1M tokens",
+    "expand": "Show prices and details for {{model}}",
+    "collapse": "Hide prices and details for {{model}}",
+    "scope": "Prices use the selected team’s current billing terms. Expand a model for prices and details.",
+    "estimate": "Estimates from UnlikeOtherAI. Actual cost depends on usage and the provider’s conditions; rates may change.",
+    "peak": "Peak",
+    "offpeak": "Off-peak",
+    "timeBands": "Peak and off-peak times are set by the provider.",
+    "context": "Context: {{min}}–{{max}} tokens",
+    "receipt": "Provider receipt required",
+    "expired": "Price evidence expired",
+    "otherUnit": "Priced by {{unit}}; no token rate available.",
+    "reasons": {
+      "missing": "No token price is available.",
+      "invalid": "The provider’s price could not be verified.",
+      "currency": "Credit pricing is unavailable for this provider currency.",
+      "non_token": "This model is not priced per million tokens.",
+      "dynamic": "The provider resolves the price during use, or includes it in a subscription."
+    },
+    "noCollection": "Usage is tracked in credits. Payment collection is off for this team.",
+    "loadFailed": "Prices are temporarily unavailable. Try again later."
   }
 }

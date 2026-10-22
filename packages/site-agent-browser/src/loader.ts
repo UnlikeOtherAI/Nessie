@@ -10,6 +10,7 @@ const script = document.currentScript
 if (script instanceof HTMLScriptElement && !window.NessieSiteAgent) {
   const installationId = script.dataset.installation
   const apiOrigin = new URL(script.src).origin
+  const sessionEndpoint = script.dataset.sessionEndpoint
   const mountId = script.dataset.mount
   const launcher = script.dataset.launcher !== 'false'
   // Async scripts in <head> can finish before body exists. Capture currentScript now; resolve markup only when ready.
@@ -18,7 +19,8 @@ if (script instanceof HTMLScriptElement && !window.NessieSiteAgent) {
     const mount = mountId ? document.getElementById(mountId) : undefined
     if (mountId && !mount) return
     window.NessieSiteAgent = loadSiteAgentHost({ installationId, apiOrigin,
-      ...(mount ? { mount } : {}), launcher: launcher && !mount })
+      ...(mount ? { mount } : {}),
+      ...(sessionEndpoint ? { sessionEndpoint } : {}), launcher: launcher && !mount })
   }
   if (document.readyState === 'loading' || !document.body) document.addEventListener('DOMContentLoaded', start, { once: true })
   else start()

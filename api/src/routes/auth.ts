@@ -19,12 +19,14 @@ import { registerAuthTenantHandoffRoute } from './auth-tenant-handoff.js'
 import type { IssueRefreshCookie } from './auth-shared.js'
 import type { RouteDeps } from './types.js'
 
-const createRefreshCookieIssuer = (deps: RouteDeps): IssueRefreshCookie => async (
+export const createRefreshCookieIssuer = (deps: RouteDeps): IssueRefreshCookie => async (
   request: FastifyRequest,
   reply: FastifyReply,
   params,
 ) => {
   const { config, encryptionKeyRing, prisma } = deps
+  const ttlSeconds = params.frameSession ? Math.min(config.auth.refreshTokenTtlSeconds, 30 * 60)
+    : config.auth.refreshTokenTtlSeconds
   const { rawToken } = await issueRefreshToken(prisma, {
     userId: params.userId,
     organizationId: params.organizationId,
@@ -46,12 +48,13 @@ const createRefreshCookieIssuer = (deps: RouteDeps): IssueRefreshCookie => async
           },
         }
       : {}),
-    ttlSeconds: config.auth.refreshTokenTtlSeconds,
+    ttlSeconds,
     userAgent: request.headers['user-agent'] ?? null,
     clientType: parseSessionClientType(request.headers[SESSION_CLIENT_HEADER]),
     expectedPasswordHash: params.expectedPasswordHash,
   })
-  setRefreshCookie(reply, rawToken, config, config.auth.refreshTokenTtlSeconds)
+  if (params.frameSession) return { frameRefreshToken: rawToken }
+  setRefreshCookie(reply, rawToken, config, ttlSeconds)
 }
 
 export const registerAuthRoutes = (
@@ -64,6 +67,7 @@ export const registerAuthRoutes = (
   registerAuthCoreRoutes(app, deps, issueRefreshCookie)
   registerAuthLoginRoute(app, deps, issueRefreshCookie)
   registerAuthRefreshRoute(app, deps)
+  registerAuthRefreshRoute(app, deps, { frame: true })
   registerAuthSecurityRoutes(app, deps, issueRefreshCookie)
   registerAuthUoaTeamRoute(app, deps)
   registerAuthTenantHandoffRoute(app, deps)

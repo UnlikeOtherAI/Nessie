@@ -4,6 +4,7 @@ import { resolve, relative, isAbsolute } from 'node:path'
 import { launchBrowser } from '../navigation/lib/browser.mjs'
 import { ADMIN_URL, REPO_ROOT } from '../navigation/lib/config.mjs'
 import { startSiteAgentFixture } from './fixture-server.mjs'
+import { openChatDoorway } from './header-doorway.mjs'
 
 const directory = process.env.SITE_AGENT_PILOT_EVIDENCE_DIR
 if (!directory) throw new Error('Set SITE_AGENT_PILOT_EVIDENCE_DIR outside the worktree.')
@@ -29,9 +30,8 @@ const ref = (snapshot, name) => {
   assert.ok(control, `Missing current-page control ${name}`)
   return control.ref
 }
-const openChat = async (page) => {
-  await page.getByRole('button', { name: 'Help and chat', exact: true }).click()
-  await page.getByRole('tab', { name: 'Chat', exact: true }).click()
+const openChat = async (page, hasHelp) => {
+  await openChatDoorway(page, { hasHelp })
   await page.getByRole('textbox', { name: 'Message', exact: true }).waitFor()
   await page.waitForFunction(() => document.getAnimations().every((animation) => animation.playState !== 'running'))
   // The tab/router commit can finish after the textbox becomes visible. React
@@ -57,8 +57,9 @@ try {
     page.on('console', (message) => { if (message.type() === 'error') browserErrors.push(message.text()) })
     await page.goto(`${ADMIN_URL}/e2e/site-agent-pilot/index.html`)
     await page.getByRole('heading', { name: 'Site agents', exact: true }).waitFor()
-    await page.waitForFunction(() => window.__siteAgentFixture?.tools.size === 8)
-    await openChat(page)
+    // Nine native tools; page_screenshot remains a private Chat-preview side channel.
+    await page.waitForFunction(() => window.__siteAgentFixture?.tools.size === 9)
+    await openChat(page, true)
     const initial = await inspect(page)
     assert.ok(initial.controls.length > 0, `Chat must still inspect the current page at ${width}px`)
     const serialized = JSON.stringify(initial)
@@ -84,7 +85,7 @@ try {
     await page.evaluate(() => document.querySelector('[data-testid="fixture-count"]').setAttribute('data-revision', '2'))
     assert.equal((await invoke(page, 'page_click', { ref: staleRef })).status, 'failed')
 
-    await openChat(page)
+    await openChat(page, true)
     await queue(page, [{ reply: 'Opening the page help.', action: { name: 'help_show', arguments: { mode: 'help' } } },
       { reply: 'The help explains how to prepare a draft.' }])
     await send(page, 'Show this page’s help.')
@@ -125,7 +126,7 @@ try {
     assert.equal(finished.status, 'dispatched', JSON.stringify(finished))
     await page.getByRole('dialog', { name: 'Review draft', exact: true }).waitFor({ state: 'hidden' })
 
-    await openChat(page)
+    await openChat(page, true)
     await queue(page, [{ reply: 'Opening projects with an old-page fact.',
       action: { name: 'page_click', arguments: { ref: 'fixture-replaced' } }, target: 'Open projects' },
     { reply: 'Projects is open.' }])
@@ -135,18 +136,17 @@ try {
     const afterNavigation = await page.evaluate(() => window.__siteAgentFixture.requests.at(-1))
     assert.equal(afterNavigation.messages.some((message) => message.content.includes('old-page fact')), false)
     assert.equal(afterNavigation.messages[0].content, 'Take me to projects.')
-    await openChat(page)
+    await openChat(page, false)
     await page.getByText('Projects is open.', { exact: true }).waitFor()
-    await page.getByRole('tab', { name: 'Help', exact: true }).click()
-    await page.getByText('This page has no written help yet. Choose Chat to ask for help.', { exact: true }).waitFor()
-    assert.equal(await page.getByRole('tab', { name: 'Help', exact: true }).getAttribute('aria-selected'), 'true')
+    assert.equal(await page.getByRole('tablist', { name: 'Help and chat', exact: true }).count(), 0,
+      'Projects has no written help, so Chat opens directly without a tablist')
+    await page.getByRole('textbox', { name: 'Message', exact: true }).waitFor()
     await page.waitForFunction(() => document.getAnimations().every((animation) => animation.playState !== 'running'))
-    await page.screenshot({ path: resolve(directory, `fallback-help-${width}.png`),
+    await page.screenshot({ path: resolve(directory, `fallback-chat-${width}.png`),
       fullPage: true, animations: 'disabled' })
-    await page.getByRole('tab', { name: 'Chat', exact: true }).click()
     await page.evaluate(() => window.__siteAgentFixture.team())
     await page.waitForTimeout(100)
-    await openChat(page)
+    await openChat(page, false)
     assert.equal(await page.getByRole('log').innerText(), '')
     await page.evaluate(() => window.__siteAgentFixture.navigate('/unsupported'))
     await page.waitForFunction(() => window.__siteAgentFixture.tools.size === 0)
@@ -156,7 +156,7 @@ try {
   // The in-page registry still runs the chat in browsers without native WebMCP.
   const page = await browser.newPage({ viewport: { width: 1280, height: 900 } })
   await page.goto(`${ADMIN_URL}/e2e/site-agent-pilot/index.html?native=absent`)
-  await openChat(page)
+  await openChat(page, true)
   await queue(page, [{ reply: 'Ready without native WebMCP.' }])
   await send(page, 'Help me on this page.')
   await page.getByText('Ready without native WebMCP.', { exact: true }).waitFor()

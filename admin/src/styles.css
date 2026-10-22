@@ -81,18 +81,18 @@
   --terminal-bg: #17181a;
   --terminal-fg: #e5e7eb;
   color-scheme: light;
-  --rail: #eef2f8; --sb: #ffffff; --sb-active: #7c3aed; --ink: #0b172a;
-  --muted: #5b6b82; --line: rgba(11, 23, 42, 0.12); --main: #ffffff; --main-hover: #f3f6fb;
-  --sep: #dde3ec; --border-strong: #b3bfd0; --tx: #0b172a; --tx2: #334155;
-  --tx3: #5b6b82; --lnk: #6d28d9; --accent: #7c3aed; --accent-soft: rgba(124, 58, 237, 0.12);
-  --danger: #dc2626; --warning: #d97706; --thinking: #6d28d9; --executing: #15803d;
-  --panel: #ffffff; --panel-soft: rgba(124, 58, 237, 0.06); --accent-hover: #6d28d9; --accent-strong: #5b21b6;
-  --on-accent: #ffffff; --surface-inverse: #ffffff; --surface-inverse-2: #eef2f8; --success: #15803d;
+  --rail: #fafafa; --sb: #fdfdfd; --sb-active: #853a8c; --ink: #1f1e1f;
+  --muted: #605f62; --line: rgba(31, 30, 31, 0.12); --main: #fdfdfd; --main-hover: #fafafa;
+  --sep: #dedcde; --border-strong: #aaa7ab; --tx: #1f1e1f; --tx2: #474649;
+  --tx3: #605f62; --lnk: #1466a5; --accent: #853a8c; --accent-soft: rgba(133, 58, 140, 0.12);
+  --danger: #dc2626; --warning: #d97706; --thinking: #63216b; --executing: #15803d;
+  --panel: #fdfdfd; --panel-soft: rgba(133, 58, 140, 0.06); --accent-hover: #63216b; --accent-strong: #4c174d;
+  --on-accent: #ffffff; --surface-inverse: #ffffff; --surface-inverse-2: #fafafa; --success: #15803d;
   --success-soft: rgba(21, 128, 61, 0.12); --success-border: rgba(21, 128, 61, 0.35); --success-text: #166534; --danger-soft: rgba(220, 38, 38, 0.1);
   --danger-border: rgba(220, 38, 38, 0.32); --danger-text: #b91c1c; --danger-strong: #b91c1c; --warning-soft: rgba(217, 119, 6, 0.14);
   --warning-border: rgba(217, 119, 6, 0.34); --warning-text: #92400e; --info: #0284c7; --info-soft: rgba(2, 132, 199, 0.12);
-  --info-border: rgba(2, 132, 199, 0.35); --info-text: #0369a1; --overlay-weak: rgba(11, 23, 42, 0.05); --overlay: rgba(11, 23, 42, 0.08);
-  --overlay-strong: rgba(11, 23, 42, 0.14); --scrim-weak: rgba(11, 23, 42, 0.08); --scrim: rgba(11, 23, 42, 0.18); --scrim-strong: rgba(11, 23, 42, 0.45);
+  --info-border: rgba(2, 132, 199, 0.35); --info-text: #0369a1; --overlay-weak: rgba(31, 30, 31, 0.05); --overlay: rgba(31, 30, 31, 0.08);
+  --overlay-strong: rgba(31, 30, 31, 0.14); --scrim-weak: rgba(31, 30, 31, 0.08); --scrim: rgba(31, 30, 31, 0.18); --scrim-strong: rgba(31, 30, 31, 0.45);
   --font-family-body: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
   --font-family-display: var(--font-family-body);
   --font-family-document-title: 'Source Serif 4 Variable', Georgia, 'Times New Roman', serif;
@@ -617,19 +617,19 @@ a.announcement-strip-link:hover { text-decoration: underline; }
     --scrim-strong 300ms var(--easing-standard);
 }
 
-/* Classic keeps its original purple navigation around a white work surface. */
+/* Classic uses the observed plum/lavender reference, offset by about two RGB steps. */
 :root[data-theme="nebula"] {
   --navigation-color-scheme: dark;
-  --navigation-rail: #2e1132; --navigation-sb: #1e1222; --navigation-sb-active: #6d3579; --navigation-ink: #2c1832;
-  --navigation-muted: #7e6e87; --navigation-line: rgba(55, 27, 62, 0.18); --navigation-main: #1a1d21; --navigation-main-hover: #222629;
-  --navigation-sep: #2d2a35; --navigation-border-strong: #3d2e50; --navigation-tx: #d1d2d3; --navigation-tx2: #c0bfc1;
-  --navigation-tx3: #949597; --navigation-lnk: #1d9bd1; --navigation-accent: #7c3aed; --navigation-accent-soft: rgba(124, 58, 237, 0.16);
+  --navigation-rail: #3d123e; --navigation-sb: #562d57; --navigation-sb-active: #fbeffd; --navigation-ink: #3b083c;
+  --navigation-muted: #d8c6e0; --navigation-line: rgba(248, 230, 253, 0.13); --navigation-main: #562d57; --navigation-main-hover: #633b65;
+  --navigation-sep: #6a456c; --navigation-border-strong: #98769c; --navigation-tx: #fbf0fd; --navigation-tx2: #e7d6ee;
+  --navigation-tx3: #d8c6e0; --navigation-lnk: #9cd5f4; --navigation-accent: #853a8c; --navigation-accent-soft: rgba(251, 239, 253, 0.16);
   --navigation-danger: #ef4444; --navigation-warning: #eab308; --navigation-thinking: #a78bfa; --navigation-executing: #22c55e;
-  --navigation-panel: #222629; --navigation-panel-soft: rgba(124, 58, 237, 0.08); --navigation-accent-hover: #6d28d9; --navigation-accent-strong: #5b21b6;
-  --navigation-on-accent: #ffffff; --navigation-surface-inverse: #faf8fc; --navigation-surface-inverse-2: #f4eff8; --navigation-success: #22c55e;
+  --navigation-panel: #633b65; --navigation-panel-soft: rgba(251, 239, 253, 0.08); --navigation-accent-hover: #98509f; --navigation-accent-strong: #d9a7df;
+  --navigation-on-accent: #ffffff; --navigation-surface-inverse: #fbf0fd; --navigation-surface-inverse-2: #e7d6ee; --navigation-success: #22c55e;
   --navigation-success-soft: rgba(34, 197, 94, 0.15); --navigation-success-border: rgba(34, 197, 94, 0.45); --navigation-success-text: #86efac; --navigation-danger-soft: rgba(239, 68, 68, 0.12);
   --navigation-danger-border: rgba(239, 68, 68, 0.35); --navigation-danger-text: #fca5a5; --navigation-danger-strong: #dc2626; --navigation-warning-soft: rgba(234, 179, 8, 0.15);
-  --navigation-warning-border: rgba(234, 179, 8, 0.35); --navigation-warning-text: #fde68a; --navigation-info: #1d9bd1; --navigation-info-soft: rgba(14, 165, 233, 0.15);
+  --navigation-warning-border: rgba(234, 179, 8, 0.35); --navigation-warning-text: #fde68a; --navigation-info: #9cd5f4; --navigation-info-soft: rgba(14, 165, 233, 0.15);
   --navigation-info-border: rgba(14, 165, 233, 0.4); --navigation-info-text: #7dd3fc; --navigation-overlay-weak: rgba(255, 255, 255, 0.06); --navigation-overlay: rgba(255, 255, 255, 0.1);
   --navigation-overlay-strong: rgba(255, 255, 255, 0.2); --navigation-scrim-weak: rgba(0, 0, 0, 0.1); --navigation-scrim: rgba(0, 0, 0, 0.2); --navigation-scrim-strong: rgba(0, 0, 0, 0.5);
 }
@@ -3024,6 +3024,18 @@ html[data-desktop-platform='linux'] #root {
   color: var(--tx);
 }
 
+/* Classic's observed reference uses a pale selected row and dark plum ink.
+   Keep the full fill local to Classic; focus owns its neutral row palette. */
+:where([data-theme="nebula"]) .sidebar-menu-row[data-menu-state='current']:not(
+  :where(.focus-mode, .focus-mode *, .overlays-focus-mode, .overlays-focus-mode *)
+) {
+  --tx: var(--ink);
+  --tx2: var(--ink);
+  --tx3: var(--ink);
+  background: var(--sb-active);
+  color: var(--tx);
+}
+
 .sidebar-menu-row[data-disabled='true'] {
   opacity: 0.6;
 }
@@ -3313,6 +3325,13 @@ html[data-desktop-platform='linux'] #root {
   font: inherit;
   font-weight: 500;
   cursor: pointer;
+}
+
+/* Text-only recovery actions need a link foreground on Classic's plum. */
+:where([data-theme="nebula"]) .sidebar-menu-retry:not(
+  :where(.focus-mode, .focus-mode *, .overlays-focus-mode, .overlays-focus-mode *)
+) {
+  color: var(--lnk);
 }
 
 .sidebar-menu-retry:hover {

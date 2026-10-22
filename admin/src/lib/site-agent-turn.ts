@@ -51,9 +51,11 @@ export const appendSiteAgentProgress = (
   action: input.action, status: input.status,
 }].slice(-24)
 
-/** A new page gets the person's current request, never the previous page's facts or assistant plan. */
+/** Keep human-supplied context, but retire page-derived assistant prose and every live reference. */
 export const retireSiteAgentConversation = (messages: Message[], goal: Message & { role: 'user' }): void => {
-  messages.splice(0, messages.length, { role: goal.role, content: goal.content })
+  const human = messages.filter((message) => message.role === 'user').slice(-20)
+  if (!human.includes(goal)) human.push(goal)
+  messages.splice(0, messages.length, ...human.slice(-20))
 }
 
 /** Longer bounded journeys must not evict the human request behind assistant updates. */

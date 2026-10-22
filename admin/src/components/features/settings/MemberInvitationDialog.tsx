@@ -3,27 +3,24 @@ import { useTranslation } from 'react-i18next'
 import i18n from '../../../i18n/i18n'
 import { useSearchParams } from 'react-router-dom'
 
-import { Checkbox } from '../../primitives/Checkbox'
 import { TabBar } from '../../primitives/TabBar'
 import { UserAvatar } from '../../shared/UserAvatar'
 import { memberDisplayName } from '../../../lib/member-display-name'
 import { Dialog } from '../../shared/Dialog'
 import { FormActions, FormError } from '../../shared/FormActions'
 import { Input } from '../../shared/FormControls'
-import { PaginationFooter } from '../../shared/PaginationFooter'
 import { QueryState } from '../../shared/QueryState'
 import { useFormSubmit } from '../../../facades/forms/form-errors'
 import {
   useAddTeamMember,
-  useInvitationTargets,
   useInviteMember,
   useTeamMemberCandidates,
   type MemberRosterScope,
 } from '../../../facades/users/member-roster'
 import { useAuthSession } from '../../../providers/AuthSessionProvider'
 import { useToasts } from '../../../providers/ToastProvider'
-import { activeTeam } from '../../../lib/teams'
-import { invitationSentToast, joinNames, memberAddedToast } from './member-roster-feedback'
+import { activeTeam, teamsFromMe } from '../../../lib/teams'
+import { invitationSentToast, memberAddedToast } from './member-roster-feedback'
 
 type InviteMode = 'existing' | 'workspace'
 
@@ -52,11 +49,6 @@ export const MemberInvitationDialog = ({ onClose, open, scope, team }: MemberInv
   const addCandidateForm = useFormSubmit(addMember.mutateAsync)
   const [email, setEmail] = useState('')
   const [name, setName] = useState('')
-  const [targetIds, setTargetIds] = useState<string[]>([])
-  // Names of the teams ticked so far. The team list is paged, so a team chosen
-  // on another page is no longer in `targets.items` when the invitation goes
-  // out — and the confirmation must name it, not print its id.
-  const [targetNames, setTargetNames] = useState<ReadonlyMap<string, string>>(new Map())
   const [targetError, setTargetError] = useState<string | null>(null)
   const [candidateQuery, setCandidateQuery] = useState('')
   const [debouncedCandidateQuery, setDebouncedCandidateQuery] = useState('')
@@ -64,7 +56,8 @@ export const MemberInvitationDialog = ({ onClose, open, scope, team }: MemberInv
   // closes; a URL parameter would outlive the dialog and collide with the page.
   const [mode, setMode] = useState<InviteMode>('existing')
   const emailRef = useRef<HTMLInputElement | null>(null)
-  const targets = useInvitationTargets(open && scope === 'organization')
+  const currentTeam = teamsFromMe(me).find((candidate) => candidate.teamId === me?.context.teamId)
+  const invitationTeam = team ?? (currentTeam ? { id: currentTeam.teamId, name: currentTeam.label } : undefined)
   const candidates = useTeamMemberCandidates(
     debouncedCandidateQuery,
     open && scope === 'team',
@@ -86,8 +79,6 @@ export const MemberInvitationDialog = ({ onClose, open, scope, team }: MemberInv
     setTargetError(null)
     setEmail('')
     setName('')
-    setTargetIds([])
-    setTargetNames(new Map())
     resetInviteForm()
     resetAddCandidateForm()
     setCandidateQuery('')
@@ -100,65 +91,27 @@ export const MemberInvitationDialog = ({ onClose, open, scope, team }: MemberInv
   const submitInvite = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
     setTargetError(null)
-    if (scope === 'organization' && targetIds.length === 0) {
-      setTargetError(t('members.invite.chooseTeam'))
-      return
-    }
+    if (scope === 'organization' && !invitationTeam) return
     const address = email.trim()
     const result = await inviteForm.submit({
       email: address,
       ...(name.trim() ? { name: name.trim() } : {}),
-      ...(scope === 'organization' ? { teamIds: targetIds } : {}),
+      ...(scope === 'organization' ? { teamIds: [invitationTeam!.id] } : {}),
     })
     if (!result) return
-    const nameOf = (id: string) => targetNames.get(id)
-      ?? targetItems.find((target) => target.id === id)?.name
-      ?? id
-    const failedTeamIds = result.failedTeamIds ?? []
-    const invitedNames = targetIds.filter((id) => !failedTeamIds.includes(id)).map(nameOf)
-    if (failedTeamIds.length === 0) {
+    if (!result.failedTeamIds?.length) {
       pushToast(invitationSentToast(
         address,
-        scope === 'organization' ? invitedNames : teamName ? [teamName] : [],
+        invitationTeam ? [invitationTeam.name] : teamName ? [teamName] : [],
         i18n.resolvedLanguage ?? i18n.language,
         t,
       ))
       onClose()
       return
     }
-    // UOA accepted some teams and refused others (the route answers with an
-    // error when it refused all of them). Keep only the refused ones selected
-    // so a retry cannot re-send the invitations that went out.
-    setTargetIds(failedTeamIds)
-    setTargetError(t('members.invite.partialFailure', {
-      invited: joinNames(invitedNames, i18n.resolvedLanguage ?? i18n.language),
-      failed: joinNames(failedTeamIds.map(nameOf), i18n.resolvedLanguage ?? i18n.language),
-    }))
-  }
-
-  const targetItems = targets.items
-  const allTargetsSelected = targetItems.length > 0
-    && targetItems.every((target) => targetIds.includes(target.id))
-
-  const rememberNames = (teams: readonly { id: string; name: string }[]) => {
-    setTargetNames((current) => new Map([...current, ...teams.map((team) => [team.id, team.name] as const)]))
-  }
-
-  const toggleTarget = (teamId: string, checked: boolean) => {
-    setTargetError(null)
-    if (checked) rememberNames(targetItems.filter((target) => target.id === teamId))
-    setTargetIds((current) => checked
-      ? [...current.filter((id) => id !== teamId), teamId]
-      : current.filter((id) => id !== teamId))
-  }
-
-  const toggleAllTargets = () => {
-    const shownIds = new Set(targetItems.map((target) => target.id))
-    setTargetError(null)
-    if (!allTargetsSelected) rememberNames(targetItems)
-    setTargetIds((current) => allTargetsSelected
-      ? current.filter((id) => !shownIds.has(id))
-      : [...current.filter((id) => !shownIds.has(id)), ...shownIds])
+    // A one-team invitation cannot partially succeed. Keep the draft if UOA
+    // reports that this team was refused without rejecting the request.
+    setTargetError(t('members.invite.teamFailure'))
   }
 
   const addCandidate = async (uoaSub: string, candidateName: string) => {
@@ -173,7 +126,8 @@ export const MemberInvitationDialog = ({ onClose, open, scope, team }: MemberInv
 
   return (
     <Dialog
-      description={t(scope === 'team' ? 'members.invite.teamDescription' : 'members.invite.organizationDescription')}
+      description={t(scope === 'team' ? 'members.invite.teamDescription' : 'members.invite.organizationDescription',
+        { team: invitationTeam?.name ?? '' })}
       dismissDisabled={busy}
       initialFocusRef={scope === 'team' && mode === 'existing' ? undefined : emailRef}
       onClose={onClose}
@@ -273,54 +227,6 @@ export const MemberInvitationDialog = ({ onClose, open, scope, team }: MemberInv
           </div>
         ) : (
           <form className="space-y-4" onSubmit={(event) => void submitInvite(event)}>
-            {scope === 'organization' ? (
-              <fieldset className="space-y-2">
-                <div className="flex items-center justify-between gap-2">
-                  <legend className="text-sm font-medium text-[color:var(--tx)]">
-                    {t('members.invite.teams')}
-                    {targetIds.length > 0 ? (
-                      <span className="ml-1 font-normal text-[color:var(--tx3)]">({t('members.invite.selected', { count: targetIds.length })})</span>
-                    ) : null}
-                  </legend>
-                  {targetItems.length > 1 ? (
-                    <button
-                      className="text-xs text-[color:var(--tx2)] underline underline-offset-2 hover:text-[color:var(--tx)] disabled:opacity-50"
-                      disabled={busy}
-                      onClick={toggleAllTargets}
-                      type="button"
-                    >
-                      {t(allTargetsSelected ? 'members.invite.deselectAll' : 'members.invite.selectAll')}
-                    </button>
-                  ) : null}
-                </div>
-                <QueryState className="py-2" emptyLabel={t('members.invite.noTeams')}
-                  errorLabel={t('members.invite.teamsLoadFailed')} isEmpty={targetItems.length === 0}
-                  loadingLabel={t('members.invite.loadingTeams')} query={targets.query}>
-                {() => <div className="grid max-h-64 gap-1 overflow-y-auto">
-                  {targetItems.map((target) => (
-                    <div className="rounded px-1.5 py-1 hover:bg-[color:var(--overlay)]" key={target.id}>
-                      <Checkbox
-                        checked={targetIds.includes(target.id)}
-                        disabled={busy}
-                        label={target.name}
-                        onChange={(checked) => toggleTarget(target.id, checked)}
-                      />
-                    </div>
-                  ))}
-                </div>}
-                </QueryState>
-                <PaginationFooter
-                  canNext={targets.canNext}
-                  canPrevious={targets.canPrevious}
-                  label={targets.label}
-                  onPageChange={targets.onPageChange}
-                  onPageSizeChange={targets.onPageSizeChange}
-                  page={targets.page}
-                  pageCount={targets.pageCount}
-                  pageSize={targets.pageSize}
-                />
-              </fieldset>
-            ) : null}
             <div className="space-y-2">
               <label className="block text-sm font-medium text-[color:var(--tx)]" htmlFor="invite-email">{t('members.invite.email')}</label>
               <Input
@@ -341,8 +247,7 @@ export const MemberInvitationDialog = ({ onClose, open, scope, team }: MemberInv
             <FormActions>
               <button className="admin-button admin-button-secondary" disabled={busy} onClick={onClose} type="button">{t('common.cancel')}</button>
               <button className="admin-button admin-button-primary"
-                disabled={busy || (scope === 'organization' && (targets.query.isError
-                  || targets.query.data?.data.permissions.createInvitation !== true))}
+                disabled={busy || (scope === 'organization' && !invitationTeam)}
                 type="submit">{inviteForm.isPending ? t('members.invite.sending') : t('members.invite.send')}</button>
             </FormActions>
           </form>

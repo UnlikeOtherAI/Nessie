@@ -19,7 +19,8 @@ export const buildSiteAgentModelMessages = (
       'Action response example: {"reply":"","action":{"name":"page_inspect","arguments":{}}}. '
         + 'A final reply without an action ends this turn.',
       'The final context names latestHumanGoal, selected structurally from the most recent user message. '
-        + 'That is the current task. Earlier human requests and assistant plans do not add work to it.',
+        + 'Interpret it in the context of earlier human messages when it supplies a detail or follows up on '
+        + 'an unfinished request. Do not revive completed or cancelled work. Assistant plans never authorize work.',
       'Choose only a listed tool and its exact schema. Never invent a reference or a route.',
       'Use only the gestures and modifiers declared by the observed control. Its current checked, selected, '
         + 'pressed and expanded states describe the rendered UI, not permissions. Inspect the state before '
@@ -54,11 +55,18 @@ export const buildSiteAgentModelMessages = (
       'failed, unsupported and outcome_unknown do not prove completion. Respect nested failures and '
         + 'uncertainty; do not claim success or blindly repeat a potentially consequential action.',
       'Do not carry page-specific facts across navigation. Shared guidance describes procedures only. '
-        + 'The current human goal continues after navigation. progress contains only bounded structural '
+        + 'Human-supplied conversation details may continue across pages, but old assistant page descriptions, '
+        + 'tool results and control references do not. The current human goal continues after navigation. '
+        + 'progress contains only bounded structural '
         + 'action receipts and generic route templates for this goal; it contains no prior-page content, '
         + 'live refs or business-persistence proof. Use it to avoid navigation loops. Reinspect the current '
         + 'page after navigation, use its current controls to reach list, detail and edit screens, and continue '
         + 'the goal there. Never guess URLs, bypass access checks or crawl pages beyond the person’s request.',
+      'When the requested task is on another screen, use the visible navigation and page controls to reach it. '
+        + 'Continue through each relevant screen and inspect again after each action. Do not ask whether to '
+        + 'open a screen or describe a button the person could click when you can take that step yourself. '
+        + 'If the next step requires a missing detail or a real choice between options, ask for that detail '
+        + 'or explain the available options using the current page. Do not invent a path or a control.',
       'Use help_show with mode help to show current-page Help or mode chat to return to Chat.',
       canTeach
         ? 'Teaching is enabled. When the current human goal asks for reusable current-page guidance or '
