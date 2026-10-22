@@ -62,6 +62,8 @@ export const resolveMessageMentions = (
 
 export type MentionAudienceChannel = {
   organizationId: string
+  /** Work team selected by the owning app, not a hidden DM container. */
+  teamId?: string | null
   systemChannelType?: string | null
   type?: string | null
   visibility?: string | null
@@ -73,16 +75,17 @@ export const isOpenMentionChannel = (channel: MentionAudienceChannel): boolean =
   channel.visibility === 'public' && channel.type !== 'dm' && !channel.systemChannelType
 
 /**
- * The active organisation members an open channel adds to its mention
- * candidates; nobody for any other channel, whose candidates stay its members.
+ * The active local-install members of the selected team an open channel adds
+ * to its mention candidates; UOA-owned people come from the owning app reader; nobody for any other channel, whose candidates stay its members.
  */
 export const listOpenChannelMentionCandidates = async (
   prisma: Pick<PrismaClient, 'organizationMember'>,
   channel: MentionAudienceChannel,
 ): Promise<MentionCandidate[]> => {
-  if (!isOpenMentionChannel(channel)) return []
+  if (!isOpenMentionChannel(channel) || !channel.teamId) return []
   const rows = await prisma.organizationMember.findMany({
-    where: { organizationId: channel.organizationId, deactivatedAt: null },
+    where: { organizationId: channel.organizationId, deactivatedAt: null,
+      user: { uoaSub: null, teamMembers: { some: { teamId: channel.teamId } } } },
     select: { user: { select: { id: true, displayName: true } } },
   })
   return rows.map((row) => ({ userId: row.user.id, displayName: row.user.displayName }))

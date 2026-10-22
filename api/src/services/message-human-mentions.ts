@@ -25,7 +25,7 @@ export const resolveHumanMessageMentions = async (prisma:PrismaClient,input:{
     } else {
       const members = input.channel.members.flatMap(member=>member.user.displayName === null ? []
         : [{userId:member.user.id,displayName:member.user.displayName}])
-      candidates = [...members,...await listOpenChannelMentionCandidates(prisma,input.channel)]
+      candidates = [...members,...await listOpenChannelMentionCandidates(prisma,{...input.channel,teamId:input.teamId})]
     }
   }
   return resolveMessageMentions(input.content,{members:candidates})

@@ -63,6 +63,9 @@ try {
     await context.route('**/api/knowledge-base/directory/**' , async route => {
       const path = new URL(route.request().url()).pathname
       reads.push(path)
+      if (state.refusedPageId && path.endsWith(`/pages/${state.refusedPageId}`)) {
+        return route.fulfill({ status: 403, json: { error: { code: 'POLICY_DENIED', message: 'Access denied' } } })
+      }
       const page = state.listedPages.find(item => path.endsWith(`/pages/${item.id}`))
       if (page) return route.fulfill({ json: { data: { page: documentListing([page])[0],
         home: home(page), listInSpace: true, shared: page.id === plainId ? shared(page) : null } } })
@@ -132,6 +135,13 @@ try {
       if (!baseline) await observer.getByRole('dialog').getByRole('heading', { name: notes.title }).waitFor()
       else await observer.waitForTimeout(350)
       await capture(observer,'document-info-renamed')
+      state.refusedPageId = plainId
+      publish('knowledge-page',plainId,{spaceId})
+      if (!baseline) await observer.getByRole('dialog').getByText('Couldn’t read this item’s details.', { exact: true }).waitFor()
+      else await observer.waitForTimeout(350)
+      await capture(observer,'document-info-inaccessible')
+      state.refusedPageId = null
+      publish('knowledge-page',plainId,{spaceId})
       await observer.keyboard.press('Escape')
       const windowPage = await context.newPage()
       await windowPage.goto(`${ADMIN_URL}/documents/${spaceId}/${plainId}`)
