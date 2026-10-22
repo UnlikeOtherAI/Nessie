@@ -26,6 +26,13 @@ databaseTest('reviewed UOA cutover is redacted, scope bound, idempotent and pres
     } })
     const agent = await prisma.agent.create({ data: { name: 'Product agent', organizationId: organization.id,
       teamId: team.id, ownerUserId: user.id, visibility: 'private' } })
+    const conversation = await prisma.commsConversation.create({ data: { organizationId: organization.id, topic: 'Product discussion' } })
+    const humanMessage = await prisma.commsMessage.create({ data: { conversationId: conversation.id, kind: 'note',
+      body: 'Retain this product message', authorUserId: user.id, authorLabel: 'Private person', occurredAt: new Date() } })
+    const agentMessage = await prisma.commsMessage.create({ data: { conversationId: conversation.id, kind: 'note',
+      body: 'Agent note', authorAgentId: agent.id, authorLabel: 'Product agent', occurredAt: new Date() } })
+    const providerMessage = await prisma.commsMessage.create({ data: { conversationId: conversation.id, kind: 'inbound',
+      body: 'Provider message', authorLabel: 'Customer label', occurredAt: new Date() } })
     const approval = await prisma.approvalRequest.create({ data: { organizationId: organization.id,
       teamId: team.id, agentId: agent.id, requesterId: agent.id, action: 'deepcrm.tool.continue', reason: 'Decide',
       continuationToken: randomUUID(), expiresAt: new Date(Date.now() + 60_000),
@@ -156,6 +163,13 @@ databaseTest('reviewed UOA cutover is redacted, scope bound, idempotent and pres
       assert.equal(JSON.stringify(report).includes(name), false)
     }
     assert.equal(JSON.stringify(report).includes(user.email), false)
+    assert.deepEqual(report.commsAuthorLabels.map(row => ({ id: row.id, hasCopiedLabel: row.hasCopiedLabel })),
+      [{ id: humanMessage.id, hasCopiedLabel: true }])
+    const beforeAuthorEdit = report.digest
+    await prisma.commsMessage.update({ where: { id: humanMessage.id }, data: { authorLabel: 'New private person' } })
+    report = await inventoryUoaAuthority(prisma, scope)
+    assert.notEqual(report.digest, beforeAuthorEdit)
+    await assert.rejects(applyUoaAuthorityCutover(prisma, scope, beforeAuthorEdit), /INVENTORY_CHANGED/)
     assert.equal(report.teamReferences[0].hasRole, true)
     assert.deepEqual(report.boardIdentityLinks, [{ id: boardIdentity.id, hasCopiedDisplayName: true }])
     assert.equal(report.directMessages.length, 3)
@@ -182,6 +196,13 @@ databaseTest('reviewed UOA cutover is redacted, scope bound, idempotent and pres
       where: { id: campaign.id } })).currentSendAuthorityId, newsletterEpoch.id)
     assert.equal(result.counts.callEventsNormalized, 1)
     assert.equal(result.counts.boardIdentityLabelsCleared, 1)
+    assert.equal(result.counts.commsAuthorLabelsCleared, 1)
+    const retainedHuman = await prisma.commsMessage.findUniqueOrThrow({ where: { id: humanMessage.id } })
+    assert.equal(retainedHuman.authorLabel, null)
+    assert.equal(retainedHuman.authorUserId, user.id)
+    assert.equal(retainedHuman.body, 'Retain this product message')
+    assert.equal((await prisma.commsMessage.findUniqueOrThrow({ where: { id: agentMessage.id } })).authorLabel, 'Product agent')
+    assert.equal((await prisma.commsMessage.findUniqueOrThrow({ where: { id: providerMessage.id } })).authorLabel, 'Customer label')
     const retainedBoardIdentity = await prisma.boardSourceIdentityLink.findUniqueOrThrow({ where: { id: boardIdentity.id } })
     assert.equal(retainedBoardIdentity.externalDisplayName, null)
     assert.equal(retainedBoardIdentity.externalUserId, 'provider-stable-user')
