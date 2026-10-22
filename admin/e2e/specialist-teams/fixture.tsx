@@ -157,6 +157,7 @@ const client = {
   },
 } as unknown as ApiClient
 const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } })
+Object.assign(window, { __specialistFixture: { snapshot: () => structuredClone(current) } })
 const initialSource = 'flowchart TD\nCTO[CTO: plan, coordinate, verify] --> Research[Documentation researcher]\n'
   + 'CTO --> PM[Project manager]\nPM --> Review[Reviewer]\nResearch --> Review'
 const Fixture = () => {

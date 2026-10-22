@@ -10,7 +10,8 @@ import { checkOperatingProposal } from './operating-checks.mjs'
 await assertFreshServersAvailable()
 const admin = await startAdmin()
 const browser = await launchBrowser()
-const screenshots = resolve(REPO_ROOT, 'e2e/screenshots/specialist-teams')
+const screenshots = resolve(process.env.NESSIE_SPECIALIST_TEAM_SCREENSHOTS
+  ?? resolve(REPO_ROOT, 'e2e/screenshots/specialist-teams'))
 let activePage
 const errors = []
 try {
@@ -59,6 +60,24 @@ try {
   await proposal.getByText(/This diagram could not be displayed/).waitFor()
   assert.equal(await proposal.locator('script, foreignObject, a[href^="javascript:"]').count(), 0)
   await tab.getByRole('button', { name: 'Add specialist', exact: true }).click()
+  const createRelationship = page.getByRole('dialog')
+  const relationshipSubmit = createRelationship.getByRole('button', { name: 'Add specialist', exact: true })
+  if (!process.argv.includes('--before')) {
+    await relationshipSubmit.click()
+    const specialistField = createRelationship.getByLabel('Specialist', { exact: true })
+    const purposeField = createRelationship.getByLabel('Responsibility', { exact: true })
+    assert.equal(await specialistField.getAttribute('aria-invalid'), 'true')
+    assert.equal(await purposeField.getAttribute('aria-invalid'), 'true')
+    for (const field of [specialistField, purposeField]) {
+      const errorId = await field.getAttribute('aria-describedby')
+      assert.ok(errorId)
+      assert.equal(await createRelationship.locator(`#${errorId}`).getAttribute('role'), 'alert')
+    }
+    assert.equal(await page.evaluate(() => window.__specialistFixture.snapshot().edges.length), 4,
+      'an invalid relationship does not create an edge')
+  }
+  await createRelationship.screenshot({ path: resolve(screenshots,
+    'desktop-add-specialist-required-error.png') })
   await page.getByRole('dialog').getByLabel('Specialist', { exact: true }).selectOption({ label:
     'Accessibility specialist with an exceptionally long but readable name — planning-model' })
   await page.getByRole('dialog').getByLabel('Responsibility', { exact: true }).fill('Review keyboard and screen reader access.')
@@ -127,6 +146,15 @@ try {
   await tab.getByText('Review keyboard and screen reader access.', { exact: true }).waitFor({ state: 'detached' })
   await page.getByRole('button', { name: 'Dark', exact: true }).click()
   await page.setViewportSize({ width: 390, height: 844 })
+  await tab.getByRole('button', { name: 'Add specialist', exact: true }).click()
+  const phoneRelationship = page.getByRole('dialog')
+  if (!process.argv.includes('--before')) {
+    await phoneRelationship.getByRole('button', { name: 'Add specialist', exact: true }).click()
+    assert.equal(await phoneRelationship.getByLabel('Specialist', { exact: true }).getAttribute('aria-invalid'), 'true')
+    assert.equal(await phoneRelationship.getByLabel('Responsibility', { exact: true }).getAttribute('aria-invalid'), 'true')
+  }
+  await phoneRelationship.screenshot({ path: resolve(screenshots, 'phone-add-specialist-required-error.png') })
+  await phoneRelationship.getByRole('button', { name: 'Cancel', exact: true }).click()
   await saved.screenshot({ path: resolve(screenshots, 'saved-chat-phone-dark.png') })
   await tab.screenshot({ path: resolve(screenshots, 'team-phone-dark.png') })
   assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true)
