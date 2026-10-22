@@ -159,12 +159,18 @@ try {
       const errorId = await titleField.getAttribute('aria-describedby')
       assert.ok(errorId, 'the required title error is associated with the field')
       assert.equal(await dialog.locator(`#${errorId}`).getAttribute('role'), 'alert')
+      assert.equal(await dialog.locator('[aria-invalid="true"]').count(), 3,
+        'blank name and both required step fields are marked on submit')
       await dialog.getByText(text(common, 'required'), { exact: true }).first().waitFor()
     }
     await dialog.waitFor()
     assert.equal((await pageSnapshot(page)).todos.length, todosBeforeInvalidSubmit,
       'an invalid to-do submit does not write a record')
     await page.screenshot({ path: resolve(output, `${viewport.name}-dialog-required-error.png`) })
+    if (process.argv.includes('--validation-only')) {
+      await page.close()
+      continue
+    }
     for (let index = 0; index < 8; index += 1) await addStep.click()
     const scrollMetrics = await dialog.evaluate((element) => ({
       client: element.clientHeight,
