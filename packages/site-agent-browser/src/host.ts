@@ -1,3 +1,4 @@
+import { readSiteAgentSessionRequest } from './session-handoff.js'
 import { isRecord, type SiteAgentResult } from './contract.js'
 import {
   embedBytesFit, exactEmbedOrigin, isEmbedId, readEmbedMessage, readEmbedReady, SITE_AGENT_EMBED_PROTOCOL,
@@ -14,7 +15,12 @@ export type SiteAgentHostOptions = {
   routeTemplate?: () => string | null; roots?: () => readonly Element[]
   /** Local observation identity. Default: the complete URL. Never sent over the bridge. */
   pageAddress?: () => string
+  /** Explicit site policy; the default permits same-origin destinations only. */
+  allowNavigation?: (destination: URL) => boolean
   showHelp?: (mode: 'help' | 'chat') => void; back?: () => void
+  /** Mint an opaque installation/origin-bound grant using the host’s authenticated backend. */
+  sessionHandoff?: () => Promise<string>
+  sessionEndpoint?: string
   beforeInspect?: () => Promise<void>; beforeAction?: () => Promise<void>
   onState?: (state: 'loading' | 'waiting' | 'ready' | 'closed' | 'refused' | 'disposed') => void
 }
@@ -48,7 +54,26 @@ const bootstrap = async (
     frameOrigin: exactEmbedOrigin(value.frameOrigin, local), framePath: value.framePath }
 }
 
-/** A self-contained host SDK. Its only network request is a credential-free public installation bootstrap. */
+const requestHostSession = async (endpointPath: string, installationId: string,
+  document: Document, signal: AbortSignal): Promise<string> => {
+  const endpoint = new URL(endpointPath, document.location.href)
+  if (endpoint.origin !== document.location.origin) throw new Error('invalid_session_endpoint')
+  const response = await fetch(endpoint, { method: 'POST', credentials: 'same-origin', redirect: 'error',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ installationId, hostOrigin: document.location.origin }),
+    signal: AbortSignal.any([signal, AbortSignal.timeout(10_000)]),
+  })
+  if (!response.ok) throw new Error('session_unavailable')
+  const raw = await response.text()
+  if (raw.length > 8192) throw new Error('session_unavailable')
+  const body: unknown = JSON.parse(raw)
+  if (!isRecord(body) || typeof body.token !== 'string' || body.token.length > 4096) {
+    throw new Error('session_unavailable')
+  }
+  return body.token
+}
+
+/** A self-contained browser SDK: public bootstrap and an optional same-origin authenticated host handoff. */
 export const loadSiteAgentHost = (options: SiteAgentHostOptions): SiteAgentHostHandle => {
   const document = options.document ?? globalThis.document
   const window = document.defaultView!
@@ -114,7 +139,9 @@ export const loadSiteAgentHost = (options: SiteAgentHostOptions): SiteAgentHostH
   const shell = createSiteAgentShell(document, { ...options, onOpen: open, onClose: close })
   const tools = createPageTools({ document, epoch: () => epoch, roots,
     showHelp: options.showHelp ?? ((mode) => { if (mode === 'chat') { open(); return true }; return false }),
-    back: options.back ?? (() => window.history.back()), beforeAction: options.beforeAction,
+    back: options.back ?? (() => false), beforeAction: options.beforeAction,
+    allowNavigation: (destination) => destination.origin === document.location.origin
+      && (options.allowNavigation?.(destination) ?? true),
     available: () => Boolean(route()),
     onCapabilitiesChanged: retire,
   })
@@ -169,6 +196,27 @@ export const loadSiteAgentHost = (options: SiteAgentHostOptions): SiteAgentHostH
       .finally(() => { active.delete(message.requestId) })
   }
   const connect = (event: MessageEvent<unknown>) => {
+    if (!disposed && configuration && event.source === frame?.contentWindow
+      && event.origin === configuration.frameOrigin && event.ports.length === 0) {
+      const request = readSiteAgentSessionRequest(event.data)
+      if (request?.installationId === options.installationId) {
+        const target = frame.contentWindow!
+        void (options.sessionHandoff?.() ?? (options.sessionEndpoint
+          ? requestHostSession(options.sessionEndpoint, options.installationId, document, lifetime.signal)
+          : Promise.resolve(null))).then((token) => {
+          if (!disposed && frame?.contentWindow === target) target.postMessage({
+            protocol: SITE_AGENT_EMBED_PROTOCOL, type: 'session_handoff', installationId: options.installationId,
+            attempt: request.attempt, token,
+          }, configuration!.frameOrigin)
+        }).catch(() => {
+          if (!disposed && frame?.contentWindow === target) target.postMessage({
+            protocol: SITE_AGENT_EMBED_PROTOCOL, type: 'session_handoff', installationId: options.installationId,
+            attempt: request.attempt, token: '',
+          }, configuration!.frameOrigin)
+        })
+        return
+      }
+    }
     const hello = readEmbedReady(event.data)
     if (disposed || !configuration || event.source !== frame?.contentWindow
       || event.origin !== configuration.frameOrigin || !hello || hello.installationId !== options.installationId

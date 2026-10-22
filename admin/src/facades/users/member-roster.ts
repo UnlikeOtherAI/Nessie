@@ -5,7 +5,6 @@ import type {
   CreateMemberInvitationRequest,
   LocalPerson,
   LocalRosterPermissions,
-  MemberInvitationTarget,
   MemberTeamAccessResponse,
   MemberRosterPermissions,
   PeopleRosterTeam,
@@ -103,19 +102,6 @@ export const useMemberInvitations = (scope: MemberRosterScope, enabled = true, t
     queryKey: scope === 'organization'
       ? organizationKeys.memberRoster('invitations')
       : teamKeys.memberRoster('invitations'),
-  })
-
-export const useInvitationTargets = (enabled: boolean) =>
-  usePagedList<MemberInvitationTarget, PagedRoster<MemberInvitationTarget, { createInvitation: boolean }>>({
-    preferenceKey: 'invitation-targets',
-    enabled,
-    items: (response) => response.items,
-    // The invite form offers "Select all"; the largest page keeps every
-    // workspace a caller can administer on the one list it acts on.
-    limit: 100,
-    paramPrefix: 'invite-',
-    path: '/api/organization/member-invitation-targets',
-    queryKey: organizationKeys.invitationTargets,
   })
 
 type CandidateEnvelope = PagedRoster<TeamMemberCandidate, {

@@ -21,3 +21,5 @@ export { registerSiteAgentControl } from './editable-control.js'
 export type { SiteAgentEditableControl } from './editable-control.js'
 export { validateSiteAgentCapabilityInput } from './capability-input.js'
 export type { SiteAgentClick, SiteAgentGesture, SiteAgentModifier } from './control-gestures.js'
+
+export { requestSiteAgentSession } from './session-handoff.js'

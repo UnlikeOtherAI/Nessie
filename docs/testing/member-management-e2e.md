@@ -1,5 +1,10 @@
 # Member management browser evaluation
 
+`pnpm --filter @nessie/admin test:e2e:invite-current-team` is the focused
+desktop and phone check for the invitation dialog. It records the fixed team
+in the organisation request and the named team in a team roster request, and
+saves the open dialog and pending invitation in `e2e/screenshots/member-management/`.
+
 `pnpm --filter @nessie/admin test:e2e:member-management` renders the real
 People roster and its facades against a stateful, in-browser UOA boundary. It
 never contacts UOA or sends email. The fixture answers the people read model
@@ -7,8 +12,7 @@ never contacts UOA or sends email. The fixture answers the people read model
 records every write by its path and the team it named (`?team=`). It proves
 desktop and phone flows for role changes, organisation activation, team
 removal, adding an existing organisation member, invitations (including an
-organisation invitation to several teams chosen by checkbox, with Select all /
-Deselect all and a refused empty selection, and a same-email, same-team
+organisation invitation to the current team without a team picker, and a same-email, same-team
 resubmission sent through to UOA), explicit resend and cancellation, team
 access, live permission withdrawal, request refusal and list refreshes.
 Member details save as they change: choosing a role writes it at once,

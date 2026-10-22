@@ -53,6 +53,8 @@ export type PageHeaderMenuItem =
   | PageHeaderMenuSeparatorItem
 
 type PageHeaderActionBase = {
+  /** Stays after page actions, overflow and shell controls. */
+  trailing?: boolean
   compact?: boolean
   disabled?: boolean
   /** Keeps a stateful label from changing the action row's measured width. */
