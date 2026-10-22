@@ -178,7 +178,8 @@ try {
       state.available = []
       publish({ kind: 'connected-mail-account', id: id(7), source: 'mailbox' })
       if (!before) await selector.waitFor({ state: 'hidden' })
-      await dialog.getByTestId('add-channel-mailbox').scrollIntoViewIfNeeded()
+      if (before) await selector.scrollIntoViewIfNeeded()
+      else await dialog.getByTestId('add-channel-mailbox').scrollIntoViewIfNeeded()
       await capture('add-channel-mailbox-enrolled-elsewhere')
       await page.keyboard.press('Escape')
       await page.goto(`${ADMIN_URL}/comms/dashboard`, { waitUntil: 'domcontentloaded' })
