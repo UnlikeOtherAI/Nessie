@@ -47,6 +47,8 @@ export const verifyNewsletterFlow = async ({ browser, directory, width, origin }
     assert.ok(block, `No visible ${type}`)
     const result = await action('newsletter_select', { observation: inventory.observation, block: block.ref })
     assert.equal(result.value.status, 'selected', JSON.stringify(result))
+    // Puck commits selection and its preview geometry before the next write observation.
+    await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))))
     return observe()
   }
   const screenshot = (name) => page.screenshot({ path: resolve(directory, `newsletter-${name}-${width}.png`),
