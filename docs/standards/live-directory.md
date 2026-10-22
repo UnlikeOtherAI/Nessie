@@ -122,8 +122,9 @@ Team-bound user hints remain on the ephemeral lane: the current replay ledger
 does not store the owner/team conjunction, and must not replay them as unrestricted
 user events. A reconnect bootstraps mounted metadata collections once. Per-row
 hints never invalidate them.
-Creating or renaming a contact list also applies its returned row in the saving
-view; contact-list polling is removed.
+Creating or renaming a contact list uses the same precise row reader in the
+saving view. A delayed mutation response cannot restore an older name/count
+after another viewer has changed it. Contact-list polling is removed.
 
 Changes made directly in HubSpot or DeepCRM require a notification from that
 provider. Nessie-owned stage edits advance the authority revision and emit the
@@ -132,6 +133,18 @@ change producer. The precise remaining dependency is a provider callback that
 validates the bound authority and advances that authority's metadata revision.
 The existing id-only `crm-stages` consumer then reads fresh definitions for each
 eligible viewer. Nessie does not mirror CRM records or infer changes by polling.
+
+DeepCRM's schema owner is `UnlikeOtherAI/deepcrm.live`:
+`packages/schema-engine/src/schema/mutate.ts` owns schema revisions and attribute
+changes, exposed by `api/src/services/schema.ts` and `api/src/mcp/tools/schema.ts`.
+Its `docs/spec/events.md` specifies `schema.changed` and its signed webhook
+protocol; `worker/src/deliver/targets/webhook.ts` owns delivery. Nessie still
+needs an authenticated subscription/callback binding for that provider contract.
+The callback must validate the configured authority's exact organisation/team,
+deduplicate provider revisions and advance only that authority's revision.
+HubSpot schema changes require the equivalent provider-specific authenticated
+notification. Neither integration may send provider profile/schema contents on
+the directory WebSocket or read CRM records as a refresh mechanism.
 
 A changed mailbox's exact directory presenter also returns the current
 administrator's optional Add channel choice. The Clients endpoint cache patches
