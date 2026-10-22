@@ -10,6 +10,7 @@ import { commsContactListKeys } from '../comms-contact-lists/keys'
 import { connectedMailKeys } from '../mail/keys'
 import { commsCrmKeys } from '../comms-crm/keys'
 import { customerCommsKeys } from './keys'
+import { cacheClientsStageLabels } from './stage-directory'
 
 type ClientsEvent = Extract<DirectoryUpdatedEvent, { kind: 'contact-list' | 'comms-endpoint' |
   'connected-mail-account' | 'crm-stages' }>
@@ -89,6 +90,7 @@ export const refreshClientsDirectory = (
           await settle()
           if (!isCurrentTeamContent(content)) return
           if (row.stages.state === 'unavailable') return // Preserve valid labels during provider outages.
+          cacheClientsStageLabels(cache, row.stages)
           cache.setQueriesData<CommsOverviewStages>({ queryKey: customerCommsKeys.overview,
             predicate: (query) => query.queryKey[2] === 'stages' }, row.stages)
           cache.setQueriesData<CommsOverviewLifecycle>({ queryKey: customerCommsKeys.overview,
