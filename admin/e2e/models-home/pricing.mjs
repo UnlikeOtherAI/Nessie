@@ -59,7 +59,7 @@ try {
         `${state}/${width}: page must not overflow horizontally`)
       await page.screenshot({ path: resolve(output, `${before ? 'before' : 'after'}-${state}-${width}.png`), animations: 'disabled', fullPage: true })
       if (!before && state !== 'collapsed') {
-        const button = first.getByRole('button', { name: 'Hide prices and details for gpt-5-nano', exact: true })
+        const button = first.locator('button[aria-expanded]')
         await button.press('Space')
         assert.equal(await button.getAttribute('aria-expanded'), 'false')
       }
