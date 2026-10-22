@@ -3,6 +3,9 @@ import test from 'node:test'
 import { QueryClient } from '@tanstack/react-query'
 import { parseUserId } from '@nessie/schemas'
 import { cachePersonRecord } from '../src/facades/users/directory-realtime'
+import { teamKeys } from '../src/facades/team/keys'
+import { taskKeys } from '../src/facades/tasks/keys'
+import { agentKeys } from '../src/facades/agents/keys'
 import { userKeys } from '../src/facades/users/keys'
 import type { UserRecord } from '../src/lib/api-client'
 
@@ -17,8 +20,15 @@ test('exact person replacement reaches existing author pages, additions and remo
   cache.setQueryData(key, { pageParams: [undefined], pages: [{ data: [{
     id: 'message', userId: person.id, author: { id: person.id, displayName: 'Jana' }, content: 'Ahoj',
   }], meta: { hasMore: false } }] })
-  cachePersonRecord(cache, person.uoaSub!, { ...person, displayName: 'Jana Nová' })
+  cache.setQueryData(taskKeys.assignees, [{ id: person.id, displayName: 'Jana' }])
+  cache.setQueryData(teamKeys.fullRoster('selected-team', 'ACTIVE'), [{ uoaSub: person.uoaSub, displayName: 'Jana' }])
+  cache.setQueryData(teamKeys.fullRoster('another-team', 'ACTIVE'), [{ uoaSub: person.uoaSub, displayName: 'Jana' }])
+  cache.setQueryData(agentKeys.all, [{ id: 'agent', owner: { userId: person.id, displayName: 'Jana', ownerState: 'active' } }])
+  cachePersonRecord(cache, person.uoaSub!, { ...person, displayName: 'Jana Nová' }, 'selected-team')
   assert.equal(cache.getQueryData<UserRecord[]>(userKeys.all)?.[0].displayName, 'Jana Nová')
+  assert.equal(cache.getQueryData<{ displayName: string }[]>(taskKeys.assignees)?.[0].displayName, 'Jana Nová')
+  assert.equal(cache.getQueryData<{ displayName: string }[]>(teamKeys.fullRoster('selected-team', 'ACTIVE'))?.[0].displayName, 'Jana Nová')
+  assert.equal(cache.getQueryData<{ displayName: string }[]>(teamKeys.fullRoster('another-team', 'ACTIVE'))?.[0].displayName, 'Jana')
   const data = cache.getQueryData<{ pages: { data: { author: { displayName: string }; content: string }[] }[] }>(key)!
   assert.equal(data.pages[0].data[0].author.displayName, 'Jana Nová')
   assert.equal(data.pages[0].data[0].content, 'Ahoj')
