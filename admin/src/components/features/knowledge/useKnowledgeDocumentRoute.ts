@@ -58,7 +58,7 @@ export const useKnowledgeDocumentRoute = (
     if (routeSpace && routeSpace !== selectedSpace) return
     const target = pages.find((page) => page.id === last)
     if (!target) {
-      // A live exact-row read already established deletion/refusal. Re-reading
+      // A live exact-row read already established page entitlement. Re-reading
       // the whole space cannot add access beyond that exact entitlement read.
       if (queryClient.getQueryData(knowledgeKeys.page(last)) === null
         || queryClient.getQueryData(knowledgeKeys.pageDirectory(last)) !== undefined) return

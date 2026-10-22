@@ -19,6 +19,12 @@ const page = KnowledgePageSummarySchema.parse({ id: id(1), spaceId: id(2), title
 const result: KnowledgeDirectoryPage = { page, listInSpace: true, shared: null,
   home: { spaceId: id(2), spaceName: 'Documents', rootKind: 'project', projectId: id(4),
     projectName: 'Delivery', ownerAgentId: null, parentPath: [] } }
+const childInfo = () => KnowledgeItemInfoSchema.parse({ id: id(7), target: 'page', kind: 'document', title: 'Plan',
+    mime: null, sizeBytes: '0', storageBytes: '0', retainedVersions: 0,
+    counts: { folders: 0, documents: 0, files: 0, spreadsheets: 0 }, truncated: false,
+    indexing: { indexed: 0, pending: 0, notIndexed: 0 }, createdBy: id(5), createdAt: time, updatedAt: time,
+    home: { ...result.home, parentPath: [{ id: page.id, title: page.title }] },
+    access: { mode: 'project', projectId: id(4), projectName: 'Delivery', memberCount: 1 }, taskId: null })
 const admitted = (team = id(6)) => activateTeamContent({ apiOrigin: 'http://localhost', userId: id(5),
   organizationId: id(3), teamId: team })
 const withCache = async (run: (cache: QueryClient) => unknown) => {
@@ -118,15 +124,10 @@ test('a notification waits for the initial tree read and then replaces only its 
 
 
 test('folder metadata updates the cached Get Info location of its loaded descendants', () => withCache(cache => {
-  const childInfo = KnowledgeItemInfoSchema.parse({ id: id(7), target: 'page', kind: 'document', title: 'Plan',
-    mime: null, sizeBytes: '0', storageBytes: '0', retainedVersions: 0,
-    counts: { folders: 0, documents: 0, files: 0, spreadsheets: 0 }, truncated: false,
-    indexing: { indexed: 0, pending: 0, notIndexed: 0 }, createdBy: id(5), createdAt: time, updatedAt: time,
-    home: { ...result.home, parentPath: [{ id: page.id, title: page.title }] },
-    access: { mode: 'project', projectId: id(4), projectName: 'Delivery', memberCount: 1 }, taskId: null })
-  cache.setQueryData(knowledgeKeys.pageInfo(childInfo.id), childInfo)
+  const info = childInfo()
+  cache.setQueryData(knowledgeKeys.pageInfo(info.id), info)
   cacheKnowledgePage(cache, page.id, { ...result, page: { ...page, title: 'Renamed folder' } })
-  assert.equal(cache.getQueryData<typeof childInfo>(knowledgeKeys.pageInfo(childInfo.id))?.home.parentPath[0].title,
+  assert.equal(cache.getQueryData<typeof info>(knowledgeKeys.pageInfo(info.id))?.home.parentPath[0].title,
     'Renamed folder')
 }))
 
@@ -165,4 +166,26 @@ test('revoking a shared folder retires the already loaded descendant body and re
     `http://localhost/api/knowledge-base/directory/pages/${child.id}`])
   assert.equal(cache.getQueryData(knowledgeKeys.page(child.id)),null)
   assert.deepEqual(cache.getQueryData(knowledgeKeys.sharedSubtree(page.spaceId, page.id)),[])
+}))
+
+
+test('a folder event settles an initial descendant Get Info read before repairing its location', () => withCache(async cache => {
+  const info = childInfo()
+  let finish!: (value: typeof info) => void
+  const initial = cache.fetchQuery({ queryKey: knowledgeKeys.pageInfo(info.id),
+    queryFn: () => new Promise<typeof info>(resolve => { finish = resolve }),
+  })
+  let reads = 0
+  mock.method(globalThis, 'fetch', async () => {
+    reads += 1
+    return new Response(JSON.stringify({ data: { ...result, page: { ...page, title: 'Current folder caption' } } }))
+  })
+  const api = createApiClient({ baseUrl: 'http://localhost', token: 'test' })
+  const refresh = refreshKnowledgeDirectory(cache, api, { kind: 'knowledge-page', id: page.id, spaceId: page.spaceId })
+  assert.equal(reads,0)
+  finish(info)
+  await initial
+  await refresh
+  assert.equal(cache.getQueryData<typeof info>(knowledgeKeys.pageInfo(info.id))?.home.parentPath[0].title,
+    'Current folder caption')
 }))
