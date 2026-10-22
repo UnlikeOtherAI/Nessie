@@ -13,10 +13,13 @@ export type UoaRefreshRequest = {
   teamSwitch?: Pick<UoaSessionIdentity, 'organizationId' | 'teamId'>
 }
 
-export const sameOriginalAssurance = (expected: UoaAssuranceInput | undefined, actual: UoaAssuranceInput | undefined): boolean =>
+export const sameOriginalAssurance = (
+  expected: UoaAssuranceInput | undefined, actual: UoaAssuranceInput | undefined,
+): boolean =>
   !expected || !actual ? expected === actual : expected.assuranceId === actual.assuranceId
     && expected.reference === actual.reference && expected.expiresAt.getTime() === actual.expiresAt.getTime()
-    && expected.clientDomain === actual.clientDomain && (expected.connectionId ?? null) === (actual.connectionId ?? null)
+    && expected.clientDomain === actual.clientDomain
+    && (expected.connectionId ?? null) === (actual.connectionId ?? null)
 
 /** Original custody is loaded, never manufactured by an ordinary refresh. */
 export const loadRefreshOriginal = async (

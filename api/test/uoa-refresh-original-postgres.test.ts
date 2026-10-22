@@ -7,6 +7,7 @@ import { UoaRefreshBindingError } from '../src/services/refresh-token-uoa.js'
 import { createUoaRefreshCallbacks } from '../src/services/uoa-refresh-coordinator.js'
 import { UoaSessionRefreshError } from '../src/services/uoa-session.js'
 import { UoaTeamSwitchError } from '../src/services/uoa-team-switch-intent.js'
+import type { UoaRefreshRequest } from '../src/services/uoa-refresh-original.js'
 import type { UoaAssuranceInput } from '../src/services/uoa-assurance.js'
 
 const databaseTest = process.env.DATABASE_URL ? test : test.skip
@@ -39,9 +40,10 @@ const setup = async (withProof = true) => {
     await db.organization.delete({ where: { id: organization.id } })
     await db.$disconnect()
   }
-  return { db, organization, user, team, project, identity, proof, issued: { ...issued, familyId, sessionId: token.sessionId }, rotate, original, cleanup }
+  return { db, organization, user, team, project, identity, proof,
+    issued: { ...issued, familyId, sessionId: token.sessionId }, rotate, original, cleanup }
 }
-const success = (input: Parameters<NonNullable<Parameters<typeof consumeRefreshToken>[1]['refreshUoaSession']>>[0]) => ({
+const success = (input: UoaRefreshRequest) => ({
   accessToken: 'synthetic-access', identity: input.expectedIdentity, assurance: input.expectedAssurance,
   refreshToken: `${input.refreshToken}.next`, refreshTokenExpiresAt: new Date(Date.now() + 3_600_000),
 })
@@ -62,21 +64,24 @@ databaseTest('plain refresh preserves the exact encrypted original and caps the 
   } finally { await f.cleanup() }
 })
 
-databaseTest('substituted originals, deadlines, clients, connections and scope never publish custody or successors', async () => {
+databaseTest('substituted original proof fields cannot publish a successor', async () => {
   const f = await setup()
   try {
     const mutations: Array<(proof: UoaAssuranceInput) => UoaAssuranceInput> = [
       proof => ({ ...proof, id: randomUUID() }), proof => ({ ...proof, assuranceId: randomUUID() }),
       proof => ({ ...proof, reference: 'substituted-reference' }),
       proof => ({ ...proof, expiresAt: new Date(proof.expiresAt.getTime() + 1_000) }),
-      proof => ({ ...proof, clientDomain: 'foreign.example.test' }), proof => ({ ...proof, connectionId: randomUUID() }),
+      proof => ({ ...proof, clientDomain: 'foreign.example.test' }),
+      proof => ({ ...proof, connectionId: randomUUID() }),
     ]
     for (const mutate of mutations) {
-      await assert.rejects(f.rotate(async input => ({ ...success(input), assurance: mutate(input.expectedAssurance!) })), UoaRefreshBindingError)
+      await assert.rejects(f.rotate(async input => ({ ...success(input),
+        assurance: mutate(input.expectedAssurance!) })), UoaRefreshBindingError)
     }
     for (const change of [{ teamId: randomUUID() }, { organizationId: randomUUID() }, { tokenVersion: 8 },
       { assuranceCredentialId: randomUUID() }]) {
-      await assert.rejects(f.rotate(async input => ({ ...success(input), identity: { ...input.expectedIdentity, ...change } })), UoaRefreshBindingError)
+      await assert.rejects(f.rotate(async input => ({ ...success(input),
+        identity: { ...input.expectedIdentity, ...change } })), UoaRefreshBindingError)
     }
     assert.equal(await f.db.refreshToken.count({ where: { familyId: f.issued.familyId } }), 1)
     assert.deepEqual(await f.db.uoaAssuranceCredential.findUnique({ where: { id: f.proof.id } }), f.original)
@@ -113,7 +118,8 @@ databaseTest('coordinator reuses only byte-identical original custody and never 
   const f = await setup()
   const { privateKey } = generateKeyPairSync('rsa', { modulusLength: 2048 })
   const settings = { UOA_BASE_URL: 'https://1.1.1.1', UOA_DOMAIN: f.proof.clientDomain,
-    UOA_CLIENT_SECRET: 'fixture-client', UOA_CONFIG_JWT_KID: 'fixture-key', UOA_CONFIG_URL: 'https://api.example.test/config',
+    UOA_CLIENT_SECRET: 'fixture-client', UOA_CONFIG_JWT_KID: 'fixture-key',
+    UOA_CONFIG_URL: 'https://api.example.test/config',
     UOA_CONFIG_JWT_PRIVATE_KEY_B64: Buffer.from(privateKey.export({ format: 'pem', type: 'pkcs8' })).toString('base64'),
     UOA_JWKS_URL: 'https://api.example.test/jwks', UOA_REDIRECT_URL: 'https://api.example.test/callback' }
   const previous = new Map(Object.keys(settings).map(key => [key, process.env[key]]))
@@ -139,7 +145,8 @@ databaseTest('coordinator reuses only byte-identical original custody and never 
       return Response.json({ access_token: accessToken(), token_type: 'Bearer', expires_in: 300,
         refresh_token: 'new-upstream', refresh_token_expires_in: 300,
         assurance_ref: substitute === 'reference' ? 'different-reference' : f.proof.reference,
-        assurance_expires_at: new Date(f.proof.expiresAt.getTime() + (substitute === 'deadline' ? 1_000 : 0)).toISOString() })
+        assurance_expires_at: new Date(f.proof.expiresAt.getTime()
+          + (substitute === 'deadline' ? 1_000 : 0)).toISOString() })
     } } })
   const request = { configUrl: settings.UOA_CONFIG_URL, expectedIdentity: f.identity,
     expectedAssurance: f.proof, refreshToken: 'old-upstream', userId: f.user.id }
@@ -154,6 +161,11 @@ databaseTest('coordinator reuses only byte-identical original custody and never 
         error => error instanceof UoaSessionRefreshError && error.definitive)
       assert.deepEqual(calls.slice(before), ['POST'], 'Substitution must not make a directory read')
     }
+    substitute = 'none'
+    const beforeMissing = calls.length
+    await assert.rejects(callbacks.refreshUoaSession({ ...request, expectedAssurance: undefined }),
+      error => error instanceof UoaSessionRefreshError && error.definitive)
+    assert.deepEqual(calls.slice(beforeMissing), ['POST'])
     interaction = true
     await assert.rejects(callbacks.refreshUoaSession({ ...request,
       teamSwitch: { organizationId: f.identity.organizationId, teamId: 'fresh-target' } }),
@@ -161,12 +173,15 @@ databaseTest('coordinator reuses only byte-identical original custody and never 
     assert.deepEqual(await f.db.uoaAssuranceCredential.findUnique({ where: { id: f.proof.id } }), f.original)
     assert.equal(await f.db.uoaAssuranceCredential.count({ where: { subject: f.identity.subject } }), 1)
   } finally {
-    for (const [key, value] of previous) { if (value === undefined) delete process.env[key]; else process.env[key] = value }
+    for (const [key, value] of previous) {
+      if (value === undefined) delete process.env[key]
+      else process.env[key] = value
+    }
     await f.cleanup()
   }
 })
 
-databaseTest('a resumed interaction-required switch preserves its source; fresh target authorization creates another family', async () => {
+databaseTest('resumed interaction preserves the source while target authorization creates a new family', async () => {
   const f = await setup()
   try {
     const targetTeamId = randomUUID()
@@ -194,7 +209,8 @@ databaseTest('a resumed interaction-required switch preserves its source; fresh 
       uoaSession: { configUrl: 'https://api.example.test/config', identity: { ...f.identity,
         teamId: targetTeamId, assuranceCredentialId: targetProof.id }, assurance: targetProof,
       refreshToken: `fresh-upstream-${randomUUID()}`, refreshTokenExpiresAt: targetProof.expiresAt } })
-    const published = await f.db.refreshToken.findUniqueOrThrow({ where: { tokenHash: hashRefreshToken(target.rawToken) } })
+    const published = await f.db.refreshToken.findUniqueOrThrow({
+      where: { tokenHash: hashRefreshToken(target.rawToken) } })
     assert.notEqual(published.familyId, f.issued.familyId)
     assert.equal(await f.db.uoaAssuranceCredential.count({ where: { subject: f.identity.subject } }), 2)
     assert.deepEqual(await f.db.uoaAssuranceCredential.findUnique({ where: { id: f.proof.id } }), f.original)
