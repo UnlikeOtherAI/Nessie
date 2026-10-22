@@ -2,10 +2,11 @@ import { connectSiteAgentFrame, type SiteAgentFrameTransport } from '@nessie/sit
 import { useLayoutEffect, useState } from 'react'
 import { useParams, useSearchParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
+import { BillingRecoveryNotice } from '../components/features/billing/BillingRecoveryNotice'
 import { SiteAgentChat } from '../components/shared/SiteAgentChat'
 import { useSiteAgentEmbedConfig } from '../facades/site-agents/embed'
 import { signInSiteAgent } from '../lib/site-agent-sign-in'
-import { useSiteAgentEmbedSession } from '../lib/site-agent-embed-session'
+import { useSiteAgentEmbedSession } from '../hooks/useSiteAgentEmbedSession'
 import { useAuthSession } from '../providers/AuthSessionProvider'
 import { TeamQueryProvider } from '../providers/TeamQueryProvider'
 import { useTeamContentContext } from '../providers/useTeamContentContext'
@@ -93,7 +94,7 @@ const SiteAgentEmbedContent = () => {
       endpoint={`/api/site-agent/embed/${encodeURIComponent(publicId)}`}
       siteOrigin={config.data?.hostOrigin}
       admission={{ enabled: true, canTeach: config.data?.canTeach === true }}>
-      <SiteAgentChat />
+      <SiteAgentChat creditRecovery={<BillingRecoveryNotice embedded />} />
     </SiteAgentProvider> : <p role="status">{t(config.isError || (config.data && !permitted)
       ? 'siteAgent.connectionRefused' : 'siteAgent.connecting')}</p>}
     {error ? <div className="mt-auto grid gap-2">

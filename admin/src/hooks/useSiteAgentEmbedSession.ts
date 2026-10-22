@@ -1,6 +1,6 @@
 import { requestSiteAgentSession } from '@nessie/site-agent-browser'
 import { useEffect, useRef, useState } from 'react'
-import { getBaseUrl } from './api-client'
+import { getBaseUrl } from '../lib/api-client'
 import { useAuthSession } from '../providers/AuthSessionProvider'
 
 /** The public registration establishes the parent origin before any one-use session grant is accepted. */
