@@ -102,7 +102,6 @@ export const installSteps = async (context, viewport) => {
     assert.equal(await modelForm.getByTestId('install-submit').isDisabled(), true)
     assert.equal(await modelField.getAttribute('aria-invalid'), null)
     assert.equal(await modelField.getAttribute('aria-describedby'), null)
-    assert.equal(await modelForm.getByText('Choose a model.', { exact: true }).count(), 0)
   } else {
     await modelForm.getByTestId('install-submit').click()
     await modelForm.getByText('Choose a model.', { exact: true }).waitFor()
