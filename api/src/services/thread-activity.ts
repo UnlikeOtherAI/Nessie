@@ -1,3 +1,4 @@
+import { hydratePersonDisplays } from './person-displays.js'
 import type { Prisma, PrismaClient } from '@prisma/client'
 import { buildAccessibleThreadWhere, DEFAULT_CONVERSATION_TITLE } from '@nessie/team-admin'
 import { decodeKeysetCursor, encodeKeysetCursor, parseAgentId, parseChannelId, parseThreadId } from '@nessie/schemas'
@@ -93,6 +94,13 @@ export const listThreadActivity = async (
       },
     },
   })
+
+  const profiles = await hydratePersonDisplays(prisma, input, follows.flatMap((follow) =>
+    [follow.rootMessage, ...follow.rootMessage.replies].flatMap((message) => message.user ? [message.user] : [])))
+  const profilesById = new Map(profiles.map((person) => [person.id, person]))
+  for (const follow of follows) for (const message of [follow.rootMessage, ...follow.rootMessage.replies]) {
+    if (message.user) message.user = profilesById.get(message.user.id) ?? message.user
+  }
 
   const viewer = await resolveDisclosureViewer(prisma, input.organizationId, input.userId, {
     requiredScopes: follows.flatMap((follow) => [

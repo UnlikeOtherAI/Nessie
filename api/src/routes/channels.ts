@@ -392,6 +392,7 @@ export const registerChannelRoutes = (app: FastifyInstance, deps: RouteDeps): vo
     }
 
     const channel = await findOrCreateDmChannel(prisma, {
+      uoaIdentity: actorContext.actionContext.uoaIdentity,
       organizationId: actorContext.tenant.organizationId,
       teamId,
       currentUserId: actorContext.actor.actorId,
@@ -467,6 +468,7 @@ export const registerChannelRoutes = (app: FastifyInstance, deps: RouteDeps): vo
     }
 
     const channel = await findOrCreatePrivateConversationChannel(prisma, {
+      uoaIdentity: actorContext.actionContext.uoaIdentity,
       agentIds,
       currentUserId: actorContext.actor.actorId,
       organizationId: actorContext.tenant.organizationId,
