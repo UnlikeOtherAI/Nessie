@@ -19,6 +19,8 @@ import { SettingsGroup, SettingsRow } from '../../components/shared/SettingsRows
 import { ActiveSessionsTable } from '../../components/features/settings/ActiveSessionsTable'
 import { ProgramsSignedInAsYou } from '../../components/features/paired-agents/ProgramsSignedInAsYou'
 import { formErrorMessage } from '../../facades/forms/form-errors'
+import { FormField } from '../../components/shared/FormField'
+import { Input } from '../../components/shared/FormControls'
 
 const ChangePasswordForm = ({ onClose }: { onClose: () => void }) => {
   const { t } = useTranslation('settings')
@@ -26,13 +28,24 @@ const ChangePasswordForm = ({ onClose }: { onClose: () => void }) => {
   const [currentPassword, setCurrentPassword] = useState('')
   const [newPassword, setNewPassword] = useState('')
   const [confirmPassword, setConfirmPassword] = useState('')
+  const [fieldErrors, setFieldErrors] = useState<{
+    confirmPassword?: string
+    currentPassword?: string
+    newPassword?: string
+  }>({})
   const [feedback, setFeedback] = useState<SettingsFeedback | null>(null)
 
   const submit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
     setFeedback(null)
+    const errors: typeof fieldErrors = {}
+    if (!currentPassword) errors.currentPassword = t('security.passwordRequired')
+    if (newPassword.length < 8) errors.newPassword = t('security.passwordMinimum')
     if (newPassword !== confirmPassword) {
-      setFeedback({ kind: 'error', message: t('security.passwordMismatch') })
+      errors.confirmPassword = t('security.passwordMismatch')
+    }
+    setFieldErrors(errors)
+    if (Object.keys(errors).length > 0) {
       return
     }
     try {
@@ -41,6 +54,7 @@ const ChangePasswordForm = ({ onClose }: { onClose: () => void }) => {
       setCurrentPassword('')
       setNewPassword('')
       setConfirmPassword('')
+      setFieldErrors({})
     } catch (error) {
       setFeedback({
         kind: 'error',
@@ -51,47 +65,46 @@ const ChangePasswordForm = ({ onClose }: { onClose: () => void }) => {
 
   return (
     <Dialog dismissDisabled={changePassword.isPending} onClose={onClose} open title={t('security.changePassword')}>
-      <form className="grid gap-3" onSubmit={submit}>
-        <label className="grid gap-1 text-sm text-[color:var(--tx2)]">
-          {t('security.currentPassword')}
-          <input
+      <form className="grid gap-3" noValidate onSubmit={submit}>
+        <FormField error={fieldErrors.currentPassword} label={t('security.currentPassword')} required>
+          <Input
             autoComplete="current-password"
-            className="admin-input"
-            onChange={(event) => setCurrentPassword(event.target.value)}
+            onChange={(event) => {
+              setCurrentPassword(event.target.value)
+              setFieldErrors((current) => ({ ...current, currentPassword: undefined }))
+            }}
             placeholder={t('security.currentPassword')}
             type="password"
             value={currentPassword}
           />
-        </label>
-        <label className="grid gap-1 text-sm text-[color:var(--tx2)]">
-          {t('security.newPassword')}
-          <input
+        </FormField>
+        <FormField error={fieldErrors.newPassword} label={t('security.newPassword')} required>
+          <Input
             autoComplete="new-password"
-            className="admin-input"
-            onChange={(event) => setNewPassword(event.target.value)}
+            onChange={(event) => {
+              setNewPassword(event.target.value)
+              setFieldErrors((current) => ({ ...current, newPassword: undefined, confirmPassword: undefined }))
+            }}
             placeholder={t('security.passwordMinimum')}
             type="password"
             value={newPassword}
           />
-        </label>
-        <label className="grid gap-1 text-sm text-[color:var(--tx2)]">
-          {t('security.confirmNewPassword')}
-          <input
+        </FormField>
+        <FormField error={fieldErrors.confirmPassword} label={t('security.confirmNewPassword')} required>
+          <Input
             autoComplete="new-password"
-            className="admin-input"
-            onChange={(event) => setConfirmPassword(event.target.value)}
+            onChange={(event) => {
+              setConfirmPassword(event.target.value)
+              setFieldErrors((current) => ({ ...current, confirmPassword: undefined }))
+            }}
             placeholder={t('security.reenterNewPassword')}
             type="password"
             value={confirmPassword}
           />
-        </label>
+        </FormField>
         <button
           className="admin-button admin-button-primary justify-self-start disabled:cursor-not-allowed disabled:opacity-60"
-          disabled={
-            changePassword.isPending ||
-            currentPassword.length === 0 ||
-            newPassword.length < 8
-          }
+          disabled={changePassword.isPending}
           type="submit"
         >
           {changePassword.isPending ? t('common.saving') : t('security.changePassword')}
