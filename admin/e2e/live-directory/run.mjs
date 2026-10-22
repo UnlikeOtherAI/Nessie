@@ -107,7 +107,8 @@ const browser = await launchBrowser()
 try {
   await mkdir(output, { recursive: true })
   for (const name of ['desktop', 'phone']) {
-    const state = { agents: [{ ...agent }], project: { ...project }, channels: [...baseChannels.map((row) => ({ ...row })), { ...personDm }],
+    const state = { agents: [{ ...agent }], project: { ...project },
+      channels: [...baseChannels.map((row) => ({ ...row })), { ...personDm }],
       users: [{ id: ids.user, displayName: 'Reader', email: 'reader@example.test', role: 'owner',
         createdAt: at, updatedAt: at, channelIds: baseChannels.map((row) => row.id) }, { ...person }],
       sockets: new Set() }

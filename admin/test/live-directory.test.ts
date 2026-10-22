@@ -166,7 +166,8 @@ test('a project rename settles initial channel breadcrumbs before applying the p
     const paths: string[] = []
     mock.method(globalThis, 'fetch', async (url: string) => {
       paths.push(url)
-      return response({ access: 'full', project: { ...project, name: 'Current delivery' }, viewerIsMember: true })
+      return response({ access: 'full', id: project.id, name: 'Current delivery', description: null,
+        visibility: 'public', members: [], project: { ...project, name: 'Current delivery' }, viewerIsMember: true })
     })
     const renamed = refreshDirectoryRecord(cache, api, { kind: 'project', id: project.id })
     await new Promise<void>((resolve) => setImmediate(resolve))

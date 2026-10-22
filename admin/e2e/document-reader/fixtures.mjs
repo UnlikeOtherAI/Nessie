@@ -85,7 +85,9 @@ export const documentListing = (rows) => rows.map(row => KnowledgePageSummarySch
   publishedVersion: row.publishedVersion
     ? { ...row.publishedVersion, body: null, bodyRef: null, changeComment: null } : null,
 }))
-export const installDocumentFixtures = async (context, { includeArchive = false, readOnly = false, liveUpdates = false } = {}) => {
+export const installDocumentFixtures = async (
+  context, { includeArchive = false, readOnly = false, liveUpdates = false } = {},
+) => {
   const shell = createMailFixtures()
   const archive = { ...page(archiveId, 'Photos.tar.gz', 'file', nestedId), latestVersion: {
     ...page(archiveId, '', 'file', nestedId).latestVersion, body: null, attachmentId: archiveId,
