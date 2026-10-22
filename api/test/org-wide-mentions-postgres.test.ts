@@ -76,6 +76,9 @@ const seed = async (prisma: PrismaClient) => {
   })
   await prisma.project.create({ data: { id: projectId, name: `p-${suite}`, organizationId: orgId } })
   await prisma.team.create({ data: { id: teamId, name: `t-${suite}`, projectId } })
+  await prisma.project.update({ where: { id: projectId }, data: { teamId } })
+  await prisma.teamMember.createMany({ data: [authorId,memberId,outsiderId,deactivatedId]
+    .map(userId => ({ teamId,userId })) })
   const channelBase = { organizationId: orgId, projectId, teamId }
   await prisma.channel.create({
     data: { ...channelBase, id: privateChannelId, label: `priv-${suite}`, slug: `priv-${suite}`, visibility: 'private' },
