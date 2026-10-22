@@ -29,11 +29,14 @@ The knowledge journey covers shared-space creation and document creation and
 editing. Request guards prevent blank submissions from changing fixture data.
 The project journey captures project creation; the task dialog journey captures
 ticket creation; executor sessions capture sharing; and the Site Agents journey
-captures new and existing setup forms. The project journey uses the running API
-and admin in both modes. The other journeys start their own services in normal
-mode. Browser-native validation bubbles are not included in Playwright
-screenshots, so a baseline screenshot may show the form after submit with no
-visible bubble.
+captures new and existing setup forms. The project journey uses separate 1280px
+desktop and 390px phone pages so the form is captured after its responsive shell
+has mounted at each width. It uses the running API and admin in both modes. The
+other journeys start their own services in normal mode. Browser-native
+validation bubbles are not included in Playwright screenshots, so a baseline
+screenshot may show the form after submit with no visible bubble. Paired project
+form captures live under
+[`form-validation-knowledge-project-coverage`](form-validation-knowledge-project-coverage/).
 
 Newsletter, signup, and contact-form fixtures cover campaign creation, duplicate and template names,
 contact and signup form names, consent reasons, and challenge-provider keys. Set
