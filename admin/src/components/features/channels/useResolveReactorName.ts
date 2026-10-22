@@ -42,7 +42,8 @@ export const useResolveReactorName = ({
       userNames.set(user.id, personDisplayName(user))
     }
     for (const item of feedItems) {
-      if (item.kind === 'message' && item.message.userId && item.message.author?.displayName) {
+      if (item.kind === 'message' && item.message.userId && item.message.author?.displayName
+        && !userNames.has(item.message.userId)) {
         userNames.set(item.message.userId, item.message.author.displayName)
       }
     }
