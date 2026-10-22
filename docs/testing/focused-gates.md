@@ -499,3 +499,11 @@ targeted channel and project menu updates. The headless
 `@nessie/admin test:e2e:live-directory` journey drives the real admin against
 controlled HTTP and activity-WebSocket boundaries at desktop and phone widths;
 its evidence directory must live outside the worktree. No native build is needed.
+
+UOA reference-only webhook authentication/team mapping and the profile-authority
+migration use the API `test:live-directory` gate, including
+`uoa-directory-webhook.test.ts` and `uoa-profile-mirror.test.ts`, with an exported
+`DATABASE_URL`. The migration test creates an isolated transactional schema,
+proves UOA profile removal and local-account preservation, and rejects a renewed
+profile copy. The provider contract and rollout order are in
+[UOA directory events](../standards/uoa-directory-events.md).
