@@ -21,6 +21,7 @@ const fixtureAuth = await fetch('/__site-agent-fixture/auth').then((response) =>
   teamId: string; signedIn: boolean; userId?: string; organizationId?: string; apiOrigin?: string
 }
 const me = { auth: { providerId: 'uoa', providerType: 'uoa' },
+  session: { sessionId: '78000000-0000-4000-8000-000000000008' },
   context: { organizationId: fixtureAuth.organizationId ?? '78000000-0000-4000-8000-000000000001',
     projectId: '78000000-0000-4000-8000-000000000002', teamId: fixtureAuth.teamId },
   user: { id: fixtureAuth.userId ?? '78000000-0000-4000-8000-000000000004', roleIds: ['owner'] }, memberships: [],
@@ -29,18 +30,20 @@ const me = { auth: { providerId: 'uoa', providerType: 'uoa' },
 } as unknown as MeResponse
 const FrameFixture = () => {
   const [authenticated, setAuthenticated] = useState(() => window.parent === window || fixtureAuth.signedIn)
-  const signIn = async (code: string) => {
-    const payload = await redeemSessionDebugCode(code)
+  const signIn = async (code: string, siteAgent?: { installationId: string; hostOrigin: string }) => {
+    const payload = await redeemSessionDebugCode(code, siteAgent)
     storeToken(payload.token)
     activateTeamContent({ apiOrigin: fixtureAuth.apiOrigin ?? location.origin, userId: me.user.id,
       organizationId: me.context.organizationId, teamId: me.context.teamId })
     setAuthenticated(true)
   }
   const session = { me: authenticated ? me : null, sessionState: authenticated ? 'authenticated' : 'unauthenticated',
-    redeemLoginCode: signIn, switchUoaTeam: async () => undefined } as unknown as AuthSessionContextValue
+    readCurrentAccountSlot: () => null, redeemLoginCode: signIn,
+    switchUoaTeam: async () => undefined } as unknown as AuthSessionContextValue
   const network = createApiClient({ baseUrl: location.origin,
     token: authenticated ? `frame-fixture-${fixtureAuth.teamId}` : null })
-  const get: typeof network.get = (path, schema) => path.startsWith('/api/site-agent/') ? network.get(path, schema)
+  const get: typeof network.get = (path, schema) =>
+    (path.startsWith('/api/site-agent/') || path.startsWith('/api/billing/')) ? network.get(path, schema)
     : Promise.resolve((path === '/api/auth/providers' ? [] : null) as never)
   const client = { ...network, get }
   return <AuthSessionContext.Provider value={session}>

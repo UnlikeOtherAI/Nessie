@@ -26,6 +26,7 @@ export const completeConsumedAuthSession = async (
   deps: AuthSessionCompletionDeps,
   reply: FastifyReply,
   input: {
+    frameSession?: boolean
     consumed: ConsumedSession
     accountSlot?: RefreshCookieSlot
     /** A team switch through the identity provider leaves an organisation-wide team. */
@@ -45,7 +46,7 @@ export const completeConsumedAuthSession = async (
   // UOA rotation is already durable. Preserve its new handle even if a later
   // selected-context proof is temporarily unavailable; never strand healthy source A.
   const remainingTtlSeconds = Math.max(1, Math.ceil((consumed.expiresAt.getTime() - Date.now()) / 1_000))
-  setRefreshCookie(reply, consumed.rawToken, config, remainingTtlSeconds, input.accountSlot)
+  if (!input.frameSession) setRefreshCookie(reply, consumed.rawToken, config, remainingTtlSeconds, input.accountSlot)
   let uoaContext: UoaLocalSessionContext | undefined
   if (consumed.uoaIdentity) {
     try {
@@ -56,7 +57,7 @@ export const completeConsumedAuthSession = async (
     } catch (error) {
       if (!(error instanceof UoaLocalSessionBindingError)) throw error
       await revokeRefreshTokenByRaw(prisma, input.presentedRawToken)
-      clearRefreshCookie(reply, config, input.accountSlot)
+      if (!input.frameSession) clearRefreshCookie(reply, config, input.accountSlot)
       return sendApiError(
         reply,
         401,
@@ -68,7 +69,7 @@ export const completeConsumedAuthSession = async (
 
   const user = await prisma.user.findUnique({ where: { id: consumed.userId } })
   if (!user) {
-    clearRefreshCookie(reply, config, input.accountSlot)
+    if (!input.frameSession) clearRefreshCookie(reply, config, input.accountSlot)
     return sendApiError(reply, 401, 'USER_NOT_FOUND', 'User no longer exists')
   }
   // A session that entered an organisation-wide team lands back in it; a
@@ -133,12 +134,12 @@ export const completeConsumedAuthSession = async (
       } catch (sourceError) {
         if (!(sourceError instanceof UoaSessionAdmissionError) || sourceError.reason === 'unavailable') throw sourceError
         await revokeRefreshTokenByRaw(prisma, consumed.rawToken)
-        clearRefreshCookie(reply, config, input.accountSlot)
+        if (!input.frameSession) clearRefreshCookie(reply, config, input.accountSlot)
         return sendApiError(reply, 401, 'REFRESH_REAUTH_REQUIRED', sourceError.message)
       }
     } else {
       await revokeRefreshTokenByRaw(prisma, consumed.rawToken)
-      clearRefreshCookie(reply, config, input.accountSlot)
+      if (!input.frameSession) clearRefreshCookie(reply, config, input.accountSlot)
       return sendApiError(reply, 401, 'REFRESH_REAUTH_REQUIRED', error.message)
     }
   }
@@ -153,6 +154,7 @@ export const completeConsumedAuthSession = async (
   }
   return createApiResponse({
     token: session.token,
+    ...(input.frameSession ? { frameRefreshToken: consumed.rawToken } : {}),
     me,
     ...(input.accountSlot !== undefined ? { accountSlot: input.accountSlot } : {}),
     ...(consumed.localeWriteFailed ? { localeWriteFailed: true } : {}),

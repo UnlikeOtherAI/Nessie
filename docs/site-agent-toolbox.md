@@ -68,9 +68,12 @@ The protected frame is `/site-agent/embed/:publicId` on Nessie's admin origin.
 Nginx asks `/api/site-agent/frame-policy/:publicId` on every document load and
 sets `frame-ancestors` to the current registered website origin. Ordinary admin
 pages retain `frame-ancestors 'none'` and `X-Frame-Options: DENY`. The frame uses
-normal Nessie authentication and selected-team switching; UOA sign-in opens
-outside the frame when needed. Tokens stay on Nessie's origin and never enter
-the host document or the MessageChannel.
+the shared authenticated host handoff to inherit its selected team, without
+a second team picker. Hosts without compatible session integration use explicit
+UOA sign-in outside the frame when needed. The expiring, one-use, origin-bound
+contract is in [the SDK guide](testing/site-agent-embed-sdk.md#inheriting-the-hosts-selected-team). Access and refresh credentials stay on Nessie’s origin. Only the encrypted,
+one-use context envelope crosses the verified host/frame window handoff;
+it never enters the page-tool MessageChannel.
 
 The frame reads its signed `/api/site-agent/embed/:publicId/config`, then accepts
 a bridge only from its actual parent window at that registration's exact origin.
