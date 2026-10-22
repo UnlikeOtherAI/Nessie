@@ -7,6 +7,7 @@ import { inventoryLegacyUoaTeam, applyLegacyUoaTeamMigration } from '../../scrip
 const databaseTest = process.env.DATABASE_URL ? test : test.skip
 const setup = async () => {
   const db = new PrismaClient()
+  const fixture = await db.$transaction(async db => {
   const organization = await db.organization.create({ data: { externalOrgId: randomUUID(), name: 'Private hierarchy' } })
   const user = await db.user.create({ data: { uoaSub: randomUUID() } })
   const project = await db.project.create({ data: { organizationId: organization.id, name: 'Product space' } })
@@ -17,12 +18,15 @@ const setup = async () => {
   const legacyMember = await db.teamMember.create({ data: { teamId: legacy.id, userId: user.id } })
   const projectGrant = await db.projectMember.create({ data: { projectId: project.id, userId: user.id, role: 'admin' } })
   const channel = await db.channel.create({ data: { organizationId: organization.id, projectId: project.id,
-    teamId: legacy.id, label: 'Private room', type: 'standard', topic: 'Private topic' } })
+    teamId: legacy.id, label: 'Private room', slug: `fixture-${randomUUID()}`, type: 'standard', topic: 'Private topic' } })
   const channelGrant = await db.channelMember.create({ data: { channelId: channel.id, userId: user.id,
     role: 'admin', muted: true } })
   const thread = await db.thread.create({ data: { channelId: channel.id } })
   const scope = { organizationId: organization.id, legacyTeamId: legacy.id, targetTeamId: target.id,
     externalOrgId: organization.externalOrgId, externalTeamId: target.externalTeamId }
+  return { organization, user, project, target, legacy, legacyMember, projectGrant, channel, channelGrant, thread, scope }
+  })
+  const { organization, user } = fixture
   const cleanup = async () => {
     await db.queueJob.deleteMany({ where: { topic: `legacy-team-fixture-${organization.id}` } })
     await db.project.updateMany({ where: { organizationId: organization.id }, data: { teamId: null } })
@@ -30,7 +34,7 @@ const setup = async () => {
     await db.user.delete({ where: { id: user.id } })
     await db.$disconnect()
   }
-  return { db, organization, user, project, target, legacy, legacyMember, projectGrant, channel, channelGrant, thread, scope, cleanup }
+  return { db, ...fixture, cleanup }
 }
 
 databaseTest('reviewed orphan retirement preserves channel/thread IDs, product grants and content bytes', async () => {
