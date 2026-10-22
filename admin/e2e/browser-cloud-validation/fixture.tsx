@@ -18,7 +18,10 @@ const client = {
   postPage: async () => ({ data: [], meta: { total: 0, hasMore: false } }),
   put: async () => ({}),
 } as unknown as ApiClient
-const auth = { readCurrentToken: () => null, refreshAccessToken: async () => null } as unknown as AuthSessionContextValue
+const auth = {
+  readCurrentToken: () => null,
+  refreshAccessToken: async () => null,
+} as unknown as AuthSessionContextValue
 const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } })
 Object.assign(window, { __browserCloudFormFixture: { writes: () => writes } })
 const Fixture = () => {
