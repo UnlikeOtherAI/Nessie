@@ -137,3 +137,16 @@ test('a mailbox row repairs its Add channel choice without reloading endpoints',
   assert.deepEqual(cache.getQueryData<{ availableMailboxes: unknown[] }>(customerCommsKeys.endpoints())?.availableMailboxes, [])
   assert.deepEqual(paths, Array(2).fill(`http://localhost/api/mail/accounts/mailbox/${mail.id}`))
 }))
+
+for (const status of [200, 403]) {
+  test(`an unavailable stage authority clears cached Inbox labels (${status})`, () => withCache(async (cache) => {
+    const key = customerCommsKeys.conversations({})
+    const value = { pages: [{ conversations: [{ id: id(20), topic: 'Preserved',
+      lifecycle: { key: 'lead', label: 'Lead' } }] }], pageParams: [null] }
+    cache.setQueryData(key, value)
+    mock.method(globalThis, 'fetch', async () => reply({ authority: null, stages: { state: 'not_configured' } }, status))
+    await refreshClientsDirectory(cache, api, { kind: 'crm-stages', id: id(1) })
+    assert.equal(cache.getQueryData<typeof value>(key)?.pages[0]?.conversations[0]?.lifecycle, null)
+    assert.equal(cache.getQueryData<typeof value>(key)?.pages[0]?.conversations[0]?.topic, 'Preserved')
+  }))
+}

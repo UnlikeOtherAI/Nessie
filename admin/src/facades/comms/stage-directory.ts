@@ -5,9 +5,11 @@ import { commsCrmKeys } from '../comms-crm/keys'
 import { customerCommsKeys } from './keys'
 
 /** Cached rows retain stage keys; their visible names follow the current metadata. */
-export const cacheClientsStageLabels = (cache: QueryClient, metadata: CommsOverviewStages): void => {
-  if (metadata.state !== 'ready') return
-  const byKey = new Map(metadata.stages.map((stage) => [stage.key, stage]))
+export const cacheClientsStageLabels = (
+  cache: QueryClient, metadata: CommsOverviewStages, teamId: string,
+): void => {
+  if (metadata.state === 'unavailable') return
+  const byKey = new Map(metadata.state === 'ready' ? metadata.stages.map((stage) => [stage.key, stage]) : [])
   const lifecycle = <T extends { lifecycle: { key: string; label: string } | null }>(row: T): T => ({
     ...row, lifecycle: row.lifecycle ? byKey.get(row.lifecycle.key) ?? null : null,
   })
@@ -18,10 +20,11 @@ export const cacheClientsStageLabels = (cache: QueryClient, metadata: CommsOverv
   cache.setQueriesData<CommsConversationDetail>({ queryKey: customerCommsKeys.all,
     predicate: (query) => query.queryKey[1] === 'conversation' && query.queryKey.length === 3,
   }, (value) => value && { ...value, conversation: lifecycle(value.conversation) })
-  const schema = (value: CrmObject): CrmObject => value.kind !== 'contacts' || value.teamId !== metadata.teamId
-    || value.provider !== metadata.provider ? value : { ...value, fields: value.fields.map((field) =>
+  const schema = (value: CrmObject): CrmObject => value.kind !== 'contacts' || value.teamId !== teamId
+    || (metadata.state === 'ready' && value.provider !== metadata.provider) ? value : { ...value, fields: value.fields.map((field) =>
       isLifecycleField(field.key) ? { ...field,
-        options: metadata.stages.map(({ key, ...option }) => ({ value: key, ...option })),
+        options: metadata.state === 'ready'
+          ? metadata.stages.map(({ key, ...option }) => ({ value: key, ...option })) : [],
       } : field) }
   cache.setQueriesData<CrmObject>({ queryKey: commsCrmKeys.all,
     predicate: (query) => query.queryKey[1] === 'fields',

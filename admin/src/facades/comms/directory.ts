@@ -65,6 +65,7 @@ export const refreshClientsDirectory = (
       })
     }
     if (change.kind === 'crm-stages') {
+      cacheClientsStageLabels(cache, { state: 'not_configured' }, change.id)
       cache.setQueriesData<CommsOverviewStages>({ queryKey: customerCommsKeys.overview,
         predicate: (query) => query.queryKey[2] === 'stages'
           && (!query.queryKey[3] || query.queryKey[3] === change.id) }, { state: 'not_configured' })
@@ -107,7 +108,7 @@ export const refreshClientsDirectory = (
           const row = await api.get(`/api/comms/overview/stages/${change.id}`, CommsStageDirectoryEntrySchema)
           if (!isCurrentTeamContent(content)) return
           if (row.stages.state === 'unavailable') return // Preserve valid labels during provider outages.
-          cacheClientsStageLabels(cache, row.stages)
+          cacheClientsStageLabels(cache, row.stages, change.id)
           cache.setQueriesData<CommsOverviewStages>({ queryKey: customerCommsKeys.overview,
             predicate: (query) => query.queryKey[2] === 'stages'
           && (!query.queryKey[3] || query.queryKey[3] === change.id) }, row.stages)

@@ -115,7 +115,9 @@ read. Names update the shared caches consumed by menu rows, list titles,
 mailbox headers, contact-list choosers and lifecycle menus/dashboard labels.
 Cached Inbox rows, the open conversation and contact field choices retain
 their stable stage keys and take their visible stage names from the changed
-definitions. No customer-record collection is reloaded for a stage rename.
+definitions. No customer-record collection is reloaded for a stage rename. Removed or
+inaccessible stage authorities also retire cached conversation stage chips and
+field choices; temporary provider outages retain the last valid labels.
 Team-bound user hints remain on the ephemeral lane: the current replay ledger
 does not store the owner/team conjunction, and must not replay them as unrestricted
 user events. A reconnect bootstraps mounted metadata collections once. Per-row
