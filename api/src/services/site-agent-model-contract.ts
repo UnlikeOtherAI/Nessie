@@ -79,7 +79,7 @@ export const buildSiteAgentModelMessages = (
         ? 'Teaching is enabled. When the current human goal asks for reusable current-page guidance or '
           + 'a procedure proposal, put the generic steps in procedureCandidate, not only in reply. '
           + 'Proposal response shape: {"reply":"Brief explanation for the person.",'
-          + '"procedureCandidate":"Generic steps using the observed controls."}. '
+          + '"turnState":"complete","procedureCandidate":"Generic steps using the observed controls."}. '
           + 'Omit action when only guidance was requested. Ground every step in the current page; '
           + 'omit people, teams, record values, identifiers and concrete addresses. '
           + 'When asked to scan this page’s functionality, cover its observed controls and indexed functions '

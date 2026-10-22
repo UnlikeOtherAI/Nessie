@@ -55,6 +55,7 @@ test('the newest human request replaces an earlier action goal without interpret
   assert.match(messages[0]!.content, /Do not ask whether to open a screen/)
   assert.deepEqual(context.lastToolResult, turn.result)
   assert.match(messages[0]!.content, /put the generic steps in procedureCandidate, not only in reply/)
+  assert.match(messages[0]!.content, /"turnState":"complete","procedureCandidate"/)
   assert.match(messages[0]!.content,
     /cannot support a wholly generic procedure, explain that limitation in reply and omit procedureCandidate/)
   assert.match(messages[0]!.content, /explicit Save procedure button alone/)
