@@ -6,6 +6,7 @@ import {
   AutomaticMembershipRulesPanel,
 } from '../../src/components/features/settings/AutomaticMembershipRulesPanel'
 import { CreateSecretDialog } from '../../src/components/features/settings/CreateSecretDialog'
+import { CreateTeamDialog } from '../../src/layouts/admin-shell/CreateTeamDialog'
 import { BootstrapPage } from '../../src/pages/BootstrapPage'
 import { LoginPage } from '../../src/pages/LoginPage'
 import { TelephoneProfileSection } from '../../src/pages/settings/TelephoneProfileSection'
@@ -33,8 +34,8 @@ const ids = {
 }
 const surface = new URLSearchParams(location.search).get('surface') ?? 'secrets'
 const calls: Array<{ body?: unknown; path: string }> = []
-const me = surface === 'telephone' ? {
-  auth: { providerId: 'uoa', providerType: 'uoa' },
+const me = surface === 'telephone' || surface === 'team-create' ? {
+  auth: { providerId: surface === 'telephone' ? 'uoa' : 'local', providerType: surface === 'telephone' ? 'uoa' : 'local' },
   context: { organizationId: ids.organization, projectId: null, teamId: ids.team },
   memberships: [],
   uoaTeams: [],
@@ -95,6 +96,8 @@ const Screen = () => {
     calls.push({ body: input, path: 'create-secret' })
   }} onSaved={() => undefined} open pageScope="organization" pending={false} projects={[]}
     scopeId={ids.organization} viewerIsOrganizationAdmin />
+  if (surface === 'team-create') return <CreateTeamDialog canCreateTeam onClose={() => undefined}
+    open organizationName="Fixture Organization" />
   if (surface === 'telephone') return <TelephoneProfileSection />
   if (surface === 'apns') return <ApnsCard status={{ configured: false }} />
   if (surface === 'fcm') return <FcmCard status={{ configured: false }} />

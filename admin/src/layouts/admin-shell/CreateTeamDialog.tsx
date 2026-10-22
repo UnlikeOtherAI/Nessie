@@ -67,6 +67,7 @@ export const CreateTeamDialog = ({
   // an administrator on the organisation tab.
   const [chosenScope, setChosenScope] = useState<CreateScope | null>(null)
   const [name, setName] = useState('')
+  const [nameError, setNameError] = useState<string | undefined>()
   const [slug, setSlug] = useState('')
   // An address UOA would refuse must not be submittable; an empty one is fine,
   // because UOA derives one from the name.
@@ -96,6 +97,7 @@ export const CreateTeamDialog = ({
   const handleClose = () => {
     if (pending) return
     setName('')
+    setNameError(undefined)
     setSlug('')
     setFormError(undefined)
     setChosenScope(null)
@@ -108,7 +110,13 @@ export const CreateTeamDialog = ({
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
     const trimmed = name.trim()
-    if (!trimmed || pending || !addressUsable) return
+    if (pending) return
+    if (!trimmed) {
+      setNameError(t('teams.nameRequired'))
+      return
+    }
+    setNameError(undefined)
+    if (!addressUsable) return
     setFormError(undefined)
     try {
       await active.mutateAsync({
@@ -144,7 +152,7 @@ export const CreateTeamDialog = ({
       open={open}
       title={scope === 'organization' ? t('teams.createOrganizationTitle') : t('teams.createTeamTitle')}
     >
-      <form className="grid gap-4" onSubmit={handleSubmit}>
+      <form className="grid gap-4" noValidate onSubmit={handleSubmit}>
         {/* Omitted entirely when only one flow is open to this person: a strip
             with one option is a label pretending to be a choice. */}
         {canCreateTeam ? (
@@ -168,10 +176,13 @@ export const CreateTeamDialog = ({
           />
         ) : null}
 
-        <FormField label={t('teams.name')} required>
+        <FormField error={nameError} label={t('teams.name')} required>
           <Input
             autoComplete="off"
-            onChange={(event) => setName(event.target.value)}
+            onChange={(event) => {
+              setName(event.target.value)
+              if (nameError) setNameError(undefined)
+            }}
             placeholder={scope === 'organization' ? t('teams.organizationExample') : t('teams.teamExample')}
             ref={nameRef}
             value={name}
@@ -229,7 +240,7 @@ export const CreateTeamDialog = ({
           </button>
           <button
             className="admin-button admin-button-primary"
-            disabled={!name.trim() || pending}
+            disabled={pending}
             type="submit"
           >
             {pending

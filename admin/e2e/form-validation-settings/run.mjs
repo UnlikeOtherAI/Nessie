@@ -7,7 +7,7 @@ import { assertFreshServersAvailable, startAdmin, stopProcess } from '../navigat
 
 const surfaces = [
   'login', 'bootstrap', 'automatic', 'secrets', 'telephone', 'apns', 'fcm',
-  'status-create', 'status-schedule',
+  'status-create', 'status-schedule', 'team-create',
 ]
 const selected = process.argv.find((arg) => arg.startsWith('--surface='))?.slice('--surface='.length)
 if (selected && !surfaces.includes(selected)) throw new Error(`Unknown form validation surface: ${selected}`)
@@ -167,6 +167,17 @@ try {
         await assertLinkedError(page.locator('input[type="datetime-local"]').nth(0))
         await assertLinkedError(page.locator('input[type="datetime-local"]').nth(1))
         await capture(page, surface, 'date-range-required', width)
+      } else if (surface === 'team-create') {
+        const name = page.locator('form input').first()
+        const submit = page.getByRole('button', { name: 'Create team', exact: true })
+        if (!baseline) await submit.click()
+        await expectError(page, 'Enter a name.')
+        if (!baseline) {
+          await assertLinkedError(name)
+          assert.equal(await page.locator('form').evaluate((form) => form.noValidate), true)
+        }
+        await noMutation(page)
+        await capture(page, surface, 'name-required', width)
       }
       assert.deepEqual(pageErrors, [])
       await context.close()
