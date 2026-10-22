@@ -103,10 +103,10 @@ try {
       if (!baseline) assert.ok(sockets.size > 0, 'real activity socket subscription is mounted')
       state.listedPages[0].title = 'Operations renamed elsewhere'
       publish('knowledge-page',folderId,{spaceId})
-      if (!baseline) await row(observer,folderId).getByText('Operations renamed elsewhere', { exact: true }).waitFor()
+      if (!baseline) await row(observer,folderId).getByTitle('Operations renamed elsewhere', { exact: true }).waitFor()
       else await observer.waitForTimeout(350)
       const expectedFolder = baseline ? 'Hotel operations' : 'Operations renamed elsewhere'
-      await row(project,folderId).getByText(expectedFolder, { exact: true }).waitFor()
+      await row(project,folderId).getByTitle(expectedFolder, { exact: true }).waitFor()
       await capture(observer,'documents-tree-renamed')
       await capture(project,'project-docs-tree-renamed')
       const added = { ...state.listedPages[0], id: '84000000-0000-4000-8000-000000000099',
@@ -161,31 +161,31 @@ try {
       await windowPage.close()
       for (const [path,screen] of [['latest','latest-document-renamed'],['shared-with-me','shared-document-renamed']]) {
         await observer.goto(`${ADMIN_URL}/knowledge-base/${path}?view=columns`)
-        await current(observer).getByText(notes.title, { exact: true }).first().waitFor()
+        await current(observer).getByTitle(notes.title, { exact: true }).first().waitFor()
         notes.title = path === 'latest' ? 'Updated notes in Latest' : 'Updated notes shared with me'
         publish('knowledge-page',plainId,{spaceId})
-        if (!baseline) await current(observer).getByText(notes.title, { exact: true }).first().waitFor()
+        if (!baseline) await current(observer).getByTitle(notes.title, { exact: true }).first().waitFor()
         else await observer.waitForTimeout(350)
         await capture(observer,screen)
       }
       await observer.goto(`${ADMIN_URL}/knowledge-base?view=columns`)
-      await current(observer).getByText('Shared Documents', { exact: true }).first().waitFor()
+      await current(observer).getByTitle('Shared Documents', { exact: true }).first().waitFor()
       state.otherSpace.name = 'Shared folder renamed elsewhere'
       publish('knowledge-space',otherSpaceId)
       if (!baseline) {
-        await current(observer).getByText('Shared folder renamed elsewhere', { exact: true }).first().waitFor()
+        await current(observer).getByTitle('Shared folder renamed elsewhere', { exact: true }).first().waitFor()
       }
       else await observer.waitForTimeout(350)
       await capture(observer,'documents-root-renamed')
       const newSpaceId = '84000000-0000-4000-8000-000000000088'
       state.extraSpace = { ...state.otherSpace, id: newSpaceId, name: 'Shared folder added elsewhere' }
       publish('knowledge-space',newSpaceId)
-      if (!baseline) await current(observer).getByText(state.extraSpace.name, { exact: true }).first().waitFor()
+      if (!baseline) await current(observer).getByTitle(state.extraSpace.name, { exact: true }).first().waitFor()
       else await observer.waitForTimeout(350)
       await capture(observer,'documents-root-added')
       state.extraSpace = null
       publish('knowledge-space',newSpaceId)
-      if (!baseline) await current(observer).getByText('Shared folder added elsewhere', { exact: true }).waitFor({ state: 'hidden' })
+      if (!baseline) await current(observer).getByTitle('Shared folder added elsewhere', { exact: true }).waitFor({ state: 'hidden' })
       await capture(observer,'documents-root-deleted')
       assert.equal(errors.length,0,errors.join('\n'))
       if (!baseline) assert.ok(reads.every(path => /\/directory\/(pages|spaces)\/[^/]+$/.test(path)))
