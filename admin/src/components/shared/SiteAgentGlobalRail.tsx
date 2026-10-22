@@ -33,6 +33,12 @@ export const SiteAgentGlobalRail = ({ children }: { children: ReactNode }) => {
     drawer?.suspend?.()
     if (page) page.close()
     else drawer?.closeFallback()
+    if (!wide) requestAnimationFrame(() => {
+      const label = t('siteAgent.tabs')
+      const doorway = [...document.querySelectorAll<HTMLButtonElement>('button')]
+        .find((button) => button.getAttribute('aria-label') === label && button.getClientRects().length > 0)
+      doorway?.focus({ preventScroll: true })
+    })
   }
   const overlay = useOverlay({ id: 'site-agent-global-rail', kind: wide ? 'popover' : 'sheet', side: 'right',
     // Help can be opened from a dialog's own ScreenHeader. Keep the same
