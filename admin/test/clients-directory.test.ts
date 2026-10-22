@@ -1,0 +1,88 @@
+import assert from 'node:assert/strict'
+import test, { mock } from 'node:test'
+import { QueryClient } from '@tanstack/react-query'
+import { createApiClient } from '@nessie/client-core'
+import { CommsEndpointSchema, type DirectoryUpdatedEvent } from '@nessie/schemas'
+import { activateTeamContent, retireTeamContent } from '../src/lib/team-content-context'
+import { refreshClientsDirectory } from '../src/facades/comms/directory'
+import { commsContactListKeys } from '../src/facades/comms-contact-lists/keys'
+import { connectedMailKeys } from '../src/facades/mail/keys'
+import { customerCommsKeys } from '../src/facades/comms/keys'
+
+const id = (n: number) => `84000000-0000-4000-8000-${String(n).padStart(12, '0')}`
+const api = createApiClient({ baseUrl: 'http://localhost', token: 'test' })
+const admit = (team = id(1)) => activateTeamContent({ apiOrigin: 'http://localhost',
+  organizationId: id(2), userId: id(3), teamId: team })
+const row = { id: id(4), name: 'Old list', count: 0, consentRequired: false, createdAt: '2026-10-22T12:00:00.000Z' }
+const withCache = async (run: (cache: QueryClient) => Promise<void>) => {
+  const cache = new QueryClient({ defaultOptions: { queries: { gcTime: Infinity, retry: false } } })
+  admit()
+  try { await run(cache) } finally { mock.restoreAll(); cache.clear(); retireTeamContent() }
+}
+const reply = (data: unknown, status = 200) => new Response(JSON.stringify(status === 200 ? { data }
+  : { error: { code: 'NOT_FOUND', message: 'Missing' } }), { status })
+
+test('Clients list rename, addition and refusal replace precisely one row without any collection read', () => withCache(async (cache) => {
+  cache.setQueryData(commsContactListKeys.lists(), [row])
+  let value = { ...row, name: 'Jarní hosté' }; let status = 200
+  const reads: string[] = []
+  mock.method(globalThis, 'fetch', async (url: string) => { reads.push(url); return reply(value, status) })
+  await refreshClientsDirectory(cache, api, { kind: 'contact-list', id: row.id })
+  assert.equal(cache.getQueryData<typeof row[]>(commsContactListKeys.lists())?.[0]?.name, value.name)
+  value = { ...row, id: id(5), name: 'New list' }
+  await refreshClientsDirectory(cache, api, { kind: 'contact-list', id: value.id })
+  assert.equal(cache.getQueryData<typeof row[]>(commsContactListKeys.lists())?.length, 2)
+  status = 404
+  await refreshClientsDirectory(cache, api, { kind: 'contact-list', id: row.id })
+  assert.deepEqual(cache.getQueryData(commsContactListKeys.lists()), [value])
+  assert.deepEqual(reads, [row.id, value.id, row.id].map((value) => `http://localhost/api/comms/contact-lists/${value}`))
+}))
+
+test('mail and endpoint additions update their shared menu caches and preserve other rows', () => withCache(async (cache) => {
+  const endpoint = CommsEndpointSchema.parse({ id: id(6), teamId: id(1), label: 'SMS account', address: '+1234567',
+    provider: 'sms', status: 'active', mailboxConnectionId: null, canRead: true, canReply: true, canSync: false,
+    canManage: true, historyComplete: false, historyTruncated: false, activatedAt: null, health: 'healthy',
+    syncHealthCode: 'healthy', lastSyncAttemptAt: null, lastSyncedAt: null })
+  const mail = { id: id(7), source: 'mailbox', label: 'Private mailbox', address: 'reader@example.test',
+    scope: 'personal', status: 'active', canCompose: true, canRead: true, canSend: true }
+  cache.setQueryData(customerCommsKeys.endpoints(), { endpoints: [], availableMailboxes: [] })
+  cache.setQueryData(connectedMailKeys.accounts(), [])
+  mock.method(globalThis, 'fetch', async (url: string) => reply(url.includes('/endpoints/') ? endpoint : mail))
+  await refreshClientsDirectory(cache, api, { kind: 'comms-endpoint', id: endpoint.id })
+  await refreshClientsDirectory(cache, api, { kind: 'connected-mail-account', id: mail.id, source: 'mailbox' })
+  assert.deepEqual(cache.getQueryData(customerCommsKeys.endpoints()), { endpoints: [endpoint], availableMailboxes: [] })
+  assert.deepEqual(cache.getQueryData(connectedMailKeys.accounts()), [mail])
+}))
+
+test('one event coalesces subscribers, a newer event repeats the row read, and late old-team replies are ignored', () => withCache(async (cache) => {
+  cache.setQueryData(commsContactListKeys.lists(), [row])
+  let release!: () => void
+  const barrier = new Promise<void>((done) => { release = done })
+  let reads = 0
+  mock.method(globalThis, 'fetch', async () => { reads += 1; await barrier; return reply({ ...row, name: 'New' }) })
+  const change: DirectoryUpdatedEvent = { kind: 'contact-list', id: row.id }
+  const first = refreshClientsDirectory(cache, api, change)
+  assert.equal(refreshClientsDirectory(cache, api, change), first)
+  refreshClientsDirectory(cache, api, { ...change })
+  release(); await first
+  assert.equal(reads, 2)
+  const late = refreshClientsDirectory(cache, api, { ...change })
+  admit(id(8))
+  cache.setQueryData(commsContactListKeys.lists(), [row])
+  await late
+  assert.deepEqual(cache.getQueryData(commsContactListKeys.lists()), [row])
+}))
+
+test('stage definitions replace menu and dashboard labels without reading CRM records', () => withCache(async (cache) => {
+  const metadata = { state: 'ready', teamId: id(1), provider: 'deepcrm', stages: [{ key: 'lead', label: 'Lead' }] }
+  cache.setQueryData(customerCommsKeys.stages('', 'viewer'), metadata)
+  cache.setQueryData(customerCommsKeys.overviewLifecycle('', 'viewer'), {
+    ...metadata, stages: [{ key: 'lead', label: 'Lead', count: 12 }], total: 12,
+  })
+  mock.method(globalThis, 'fetch', async () => reply({ authority: null,
+    stages: { ...metadata, stages: [{ key: 'lead', label: 'Prospect' }, { key: 'new', label: 'New stage' }] } }))
+  await refreshClientsDirectory(cache, api, { kind: 'crm-stages', id: id(9) })
+  assert.equal(cache.getQueryData<typeof metadata>(customerCommsKeys.stages('', 'viewer'))?.stages[0]?.label, 'Prospect')
+  assert.deepEqual(cache.getQueryData<{ stages: unknown[] }>(customerCommsKeys.overviewLifecycle('', 'viewer'))?.stages,
+    [{ key: 'lead', label: 'Prospect', count: 12 }, { key: 'new', label: 'New stage', count: 0 }])
+}))

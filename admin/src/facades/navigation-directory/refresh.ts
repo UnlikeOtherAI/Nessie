@@ -45,6 +45,7 @@ const pending = new WeakMap<QueryClient, Map<string, { event: object; dirty: boo
 export const refreshDirectoryRecord = (
   cache: QueryClient, api: ApiClient, event: DirectoryUpdatedEvent,
 ): Promise<void> => {
+  if (event.kind !== 'channel' && event.kind !== 'project') return Promise.resolve()
   const content = readTeamContentContext()
   if (!content.key) return Promise.resolve()
   let reads = pending.get(cache)

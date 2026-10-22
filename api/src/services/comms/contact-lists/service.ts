@@ -72,6 +72,11 @@ const describe = async (
 ): Promise<CommsContactList> =>
   view(list, (await countMembers(deps.prisma, actor, [list])).get(list.id) ?? 0)
 
+/** The same presenter as the list, restricted to the changed row. */
+export const readContactList = async (
+  deps: ContactServiceDeps, actor: AuthorizedActionContext, scope: CommsConversationScope, id: string,
+): Promise<CommsContactList> => describe(deps, actor, await requireList(deps.prisma, scope, id))
+
 /** The list goes to the team the person is in; a second list of a name is refused, letter case aside. */
 export const createContactList = async (
   deps: ContactServiceDeps, actor: AuthorizedActionContext, scope: CommsConversationScope, name: string,
