@@ -1,4 +1,4 @@
-import { cachePersonRecord } from './directory-realtime'
+import { refreshPersonDirectory } from './directory-realtime'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useMutation } from '../../providers/useContentMutation'
 import type { UserRecord } from '../../lib/api-client'
@@ -28,7 +28,8 @@ const useLocalMemberMutation = <TInput,>(
   return useMutation({
     mutationFn: (input: TInput) => run(apiClient, input),
     onSuccess: (user) => {
-      cachePersonRecord(queryClient, user.uoaSub ?? user.id, user.deactivatedAt ? null : user)
+      return refreshPersonDirectory(queryClient, apiClient, { kind: 'person', id: user.id, source: 'local' })
+        .catch(() => undefined)
     },
   })
 }

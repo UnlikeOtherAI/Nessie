@@ -9,7 +9,7 @@ import type {
 } from '@nessie/schemas'
 import type { AgentRecord, ThreadMessageRecord } from '../../lib/api-client'
 import { agentKeys } from './keys'
-import { cacheAgentRecord } from './record-cache'
+import { refreshAgentRecord } from './record-realtime'
 import { channelKeys } from '../channels/keys'
 import { threadKeys } from '../threads/keys'
 import { useApiClient } from '../../providers/ApiClientProvider'
@@ -48,7 +48,7 @@ export const useCreateAgent = () => {
     }) =>
       apiClient.post<AgentRecord>('/api/agents', input, undefined, AgentRecordSchema),
     onSuccess: (agent) => {
-      cacheAgentRecord(queryClient, agent.id, agent)
+      return refreshAgentRecord(queryClient, apiClient, agent.id, {}).catch(() => undefined)
     },
   })
 }
@@ -92,7 +92,7 @@ export const useUpdateAgent = () => {
       )
     },
     onSuccess: (agent) => {
-      cacheAgentRecord(queryClient, agent.id, agent)
+      return refreshAgentRecord(queryClient, apiClient, agent.id, {}).catch(() => undefined)
     },
   })
 }
