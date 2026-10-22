@@ -8,6 +8,14 @@ before verifying; the general rules (Turbo only, `DATABASE_URL` exported, UI
 suites never in CI, Playwright headless) are in
 [the testing standard](../standards/testing.md) and `AGENTS.md`.
 
+## People invitations
+
+Run local headless `@nessie/admin test:e2e:invite-current-team` for the People
+invitation dialog. It checks the organisation form has no team picker or paging,
+the request names the current team, and a roster for another team still sends
+to that named team at desktop and phone widths. See
+[member management](member-management-e2e.md).
+
 ## Native build and release scope
 
 Run `node --test scripts/native-build-inputs.test.mjs scripts/ci-scope.test.mjs
@@ -494,3 +502,12 @@ and auth-grant wire cases to API `test:site-agents`, and typed refusal cases to
 the admin gate. The local `test:e2e:site-agent-frame` journey verifies the shared
 host callback; `test:e2e:site-agent-recovery` covers the 402 manager/member,
 provider/service failure and handoff reconnect states with desktop/phone evidence.
+
+Classic (`nebula`) palette changes use `test:custom-themes` on `@nessie/admin`
+through Turbo and the local headless `test:e2e:classic-theme` journey.
+`CLASSIC_THEME_PHASE=before` captures the base revision before palette edits;
+the default `after` checks text, selected-row and navigation Retry contrast.
+`CLASSIC_THEME_ONLY` selects named states for a focused rerun.
+`CLASSIC_THEME_EVIDENCE_DIR` keeps matching reference-size, desktop and phone
+captures outside the checkout. The journey uses synthetic API data and changes
+no account preferences.
