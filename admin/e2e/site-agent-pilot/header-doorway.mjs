@@ -1,5 +1,15 @@
 import assert from 'node:assert/strict'
 
+export const settleChatRail = async (page) => {
+  await page.getByTestId('help-rail').filter({ visible: true }).waitFor()
+  await page.waitForFunction(() => {
+    const panel = document.querySelector('[data-nessie-assistant-panel] [role="dialog"]')
+    if (!panel) return true
+    const bounds = panel.getBoundingClientRect()
+    return bounds.left >= 0 && Math.abs(bounds.right - innerWidth) < 1
+  })
+}
+
 /** Open Chat through the screen action, including the existing narrow-header More menu. */
 export const openChatDoorway = async (page, { hasHelp, mode = 'Chat' }) => {
   const label = hasHelp ? 'Help and chat' : 'Chat'
@@ -23,9 +33,11 @@ export const openChatDoorway = async (page, { hasHelp, mode = 'Chat' }) => {
   } else {
     assert.equal(await tabs.count(), 0, 'A page without written guidance opens Chat directly and has no tabs')
   }
+  await settleChatRail(page)
   return { focusLabel, entryPoint: focusLabel === 'More page actions' ? 'overflow' : 'direct' }
 }
 
 export const closeChatRail = async (page, { hasHelp }) => {
   await page.getByTestId('help-rail').getByRole('button', { name: hasHelp ? 'Hide help' : 'Close', exact: true }).click()
+  await page.getByTestId('help-rail').waitFor({ state: 'hidden' })
 }

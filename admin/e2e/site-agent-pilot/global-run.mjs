@@ -14,7 +14,7 @@ import { verifyWorkbookFlow } from './workbook-flow.mjs'
 import { verifyNewsletterFlow } from './newsletter-flow.mjs'
 import { verifyMessageActionsFlow } from './message-actions-flow.mjs'
 import { verifyScreenshotStopCancellation } from './screenshot-stop-flow.mjs'
-import { closeChatRail, openChatDoorway } from './header-doorway.mjs'
+import { closeChatRail, openChatDoorway, settleChatRail } from './header-doorway.mjs'
 
 const directory = process.env.SITE_AGENT_PILOT_EVIDENCE_DIR
 if (!directory) throw new Error('Set SITE_AGENT_PILOT_EVIDENCE_DIR outside the worktree.')
@@ -435,6 +435,7 @@ try {
     assert.equal(await documentFrame.getByRole('textbox', { name: 'Message', exact: true }).count(), 1,
       'The same authenticated Chat iframe remains available over history')
     await documentFrame.getByRole('textbox', { name: 'Message', exact: true }).waitFor()
+    await settleChatRail(documentPage)
     await documentPage.screenshot({ path: resolve(directory, `document-history-chat-${width}.png`), animations: 'disabled' })
     await closeChat(documentPage)
     await historyDialog.waitFor()
