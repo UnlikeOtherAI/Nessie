@@ -124,7 +124,6 @@ export const CommsQueue = ({ resize, selectedId }: { resize?: ColumnEdgeResize; 
         search={criteria.search ?? ''}
         sort={sort}
         state={state}
-        titleTag={null}
         unreplied={criteria.unreplied === 'true'}
         view={t(`views.${view}`)}
       />

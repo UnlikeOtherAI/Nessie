@@ -32,7 +32,7 @@ export const KnowledgeHistoryDialog = () => {
       headerActions={siteAgent?.enabled ? (
         <button aria-label={tCommon('siteAgent.chat')} className="admin-button admin-button-secondary !px-2"
           onClick={() => siteAgent.show('chat')} title={tCommon('siteAgent.chat')} type="button">
-          <Icon name="circleHelp" size="md" />
+          <Icon name="message" size="md" />
         </button>
       ) : undefined}
     >

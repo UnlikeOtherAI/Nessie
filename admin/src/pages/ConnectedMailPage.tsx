@@ -300,15 +300,11 @@ export const ConnectedMailPage = () => {
   const list = account ? (
     <aside className="@container flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden" data-testid="connected-mail-thread-list">
       <MailboxListHeader
-        account={account}
         filter={filter}
-        onCompose={compose}
         onFilter={setFilter}
-        onRefresh={refresh}
         search={problem ? undefined : {
           draft: searchDraft, onApply: applySearch, onChange: updateSearchDraft, onClear: clearSearch,
         }}
-        titleTag={null}
       />
       {/* Beside the reader the problem is said once, in the reader's lane; on
           a phone the list is the only lane, so it says it there. */}
