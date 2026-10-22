@@ -157,6 +157,7 @@ try {
         if (await menuAction.count()) { await shot('overflow'); oldAction = menuAction }
         else await page.keyboard.press('Escape')
       }
+      if (!await oldAction.count()) oldAction = page.getByRole('button', { name: 'Show help', exact: true }).first()
       if (await oldAction.count()) {
         await oldAction.click()
         const rail = page.getByTestId('help-rail').filter({ visible: true })
