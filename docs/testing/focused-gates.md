@@ -13,8 +13,11 @@ suites never in CI, Playwright headless) are in
 For shared field errors and invitation validation, run `node
 admin/e2e/member-management/validation.mjs` against this worktree's admin dev
 server with `NESSIE_MEMBER_MANAGEMENT_E2E_FIXTURE=1`. The headless journey covers
-empty and malformed email in the selected team's invitation at desktop and phone
-widths; it saves screenshots under `e2e/screenshots/form-validation/`.
+empty and malformed email in team and organisation invitations at desktop and
+phone widths; it saves screenshots under `e2e/screenshots/form-validation/`.
+Pass `--before` against the pre-validation revision to assert native validity
+without expecting the inline error. The current-team People baseline is
+`075bae7455`; its fixture has no organisation team picker.
 Run focused `@nessie/admin` UI tests locally, and `pnpm lint:translations` for
 the error copy. See [the design system](../standards/design-system.md).
 
