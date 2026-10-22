@@ -31,7 +31,10 @@ try {
       const first = table.locator('tbody > tr').first()
       await first.scrollIntoViewIfNeeded()
       if (!before) {
-        const button = first.getByRole('button', { name: 'Show prices and details for gpt-5-nano', exact: true })
+        const button = first.locator('button[aria-expanded]')
+        assert.equal(await first.getByRole('button', {
+          name: 'Show prices and details for gpt-5-nano', exact: true,
+        }).count(), 1)
         assert.equal(await button.getAttribute('aria-expanded'), 'false')
         assert.equal(await first.getByText('GPT-5 nano', { exact: true }).count(), 0, 'collapsed row leads with the alias only')
         if (state !== 'collapsed') {
