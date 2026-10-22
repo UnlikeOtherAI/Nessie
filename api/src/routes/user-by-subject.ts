@@ -23,7 +23,8 @@ export const registerUserBySubjectRoute = (
     if (!identity || !teamId) return sendApiError(reply, 404, 'NOT_FOUND', 'Person not found')
     try {
       const person = await readUoaDirectoryPerson(deps.prisma, { organizationId: actor.tenant.organizationId,
-        teamId, viewerUserId: actor.actor.actorId, isAdmin: isAdminActor(actor), identity, subject: params.subject }, { assuranceResolver: deps.uoaAssuranceResolver })
+        teamId, viewerUserId: actor.actor.actorId, isAdmin: isAdminActor(actor), identity, subject: params.subject },
+      { assuranceResolver: deps.uoaAssuranceResolver })
       if (!person) return sendApiError(reply, 404, 'NOT_FOUND', 'Person not found')
       return createApiResponse(UserRecordSchema.parse(person))
     } catch (error) {

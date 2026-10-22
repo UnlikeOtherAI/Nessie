@@ -27,7 +27,9 @@ export const verifyUoaDirectorySignature = (input: {
 }
 
 type DirectoryPublisher = {
-  publishWs(scopes: WsScope[], message: { event: string; data: unknown; ts: string; idempotencyKey: string }): Promise<unknown>
+  publishWs(scopes: WsScope[], message: {
+    event: string; data: unknown; ts: string; idempotencyKey: string
+  }): Promise<unknown>
 }
 
 /** Exact reference event; each reader independently resolves the current UOA record. */
