@@ -59,7 +59,19 @@ try {
       localStorage.setItem('nessie.theme.choice', 'nebula')
       localStorage.setItem('nessie.theme.applied', 'nebula')
     })
-    await context.route('**/api/**', fixture.respond)
+    await context.route('**/api/**', (route) => {
+      if (new URL(route.request().url()).pathname !== '/api/teams') return fixture.respond(route)
+      // The older menu fixture predates these required directory decorations.
+      return fixture.respond({ request: () => route.request(), fulfill: (options) => route.fulfill({
+        ...options, json: { ...options.json, data: options.json.data.map((team) => ({ ...team,
+          externallyManaged: false,
+          callProviderAvailability: { google_meet: false, jitsi: true, microsoft_teams: false },
+        })) },
+      }) })
+    })
+    await context.route('**/api/comms/overview/lifecycle*', (route) => route.fulfill({ status: 503,
+      json: { error: { code: 'READ_FAILED', message: 'Try again' } },
+    }))
     await context.route('**/api/projects/directory*', async (route) => {
       await directoryGate
       if (!directoryReady) return route.fulfill({ status: 503,
@@ -90,6 +102,18 @@ try {
         await page.waitForFunction(() => document.documentElement.dataset.theme === 'nebula')
         await page.getByRole('heading', { name: title, exact: true }).first().waitFor()
         await page.waitForTimeout(400)
+        if (name === 'settings') await page.getByText('Product', { exact: true }).first().waitFor()
+        if (name === 'clients') {
+          const retry = page.locator('.sidebar-menu-retry:visible').first()
+          if (device !== 'phone') {
+            await retry.waitFor()
+            if (phase === 'after') {
+              const colors = await retry.evaluate((el) => ({ fg: getComputedStyle(el).color,
+                bg: getComputedStyle(el.closest('aside')).getPropertyValue('--sb') }))
+              assert(contrast(colors.fg, colors.bg) >= 4.5, 'navigation Retry text AA')
+            }
+          }
+        }
         if (name === 'projects') {
           await shot('projects-loading')
           releaseDirectory()
@@ -129,6 +153,7 @@ try {
         for (const [name, path] of navStates) {
           await page.goto(`${ADMIN_URL}${path}`, { waitUntil: 'domcontentloaded' })
           await page.locator('.sidebar-menu:visible').first().waitFor()
+          if (name === 'clients-menu') await page.locator('.sidebar-menu-retry:visible').first().waitFor()
           await shot(name)
         }
       }
