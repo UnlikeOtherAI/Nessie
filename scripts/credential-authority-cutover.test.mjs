@@ -29,7 +29,9 @@ function fixture() {
   fs.writeFileSync(path.join(bin, 'docker'), `#!/usr/bin/env bash
 set -eu
 case "$1 $2" in
-  'image inspect') printf '%s\\n' "\${TEST_IMAGE_VERSION:-1}" ;;
+  'image inspect')
+    if [[ "$*" = *works.nessie.uoa-authority* ]]; then printf '%s\\n' "\${TEST_UOA_IMAGE_VERSION:-1}";
+    else printf '%s\\n' "\${TEST_IMAGE_VERSION:-1}"; fi ;;
   'ps -aq') printf 'refresh\\nconfirm\\npoller\\n' ;;
   'inspect -f')
     id="$4"
@@ -64,7 +66,7 @@ test('paused refresh/confirm and separately launched poller stop before retireme
   try {
     assert.equal(f.run(['stop-proof']).status, 1, 'no mutation before durable floor');
     assert.equal(f.run(['arm', 'verified-image']).status, 0);
-    assert.equal(fs.readFileSync(path.join(f.state, 'compatibility-floor'), 'utf8'), '1\n');
+    assert.equal(fs.readFileSync(path.join(f.state, 'compatibility-floor'), 'utf8'), '2\n');
     assert.equal(f.run(['stop-proof']).status, 0);
     for (const id of ['refresh', 'confirm', 'poller']) {
       assert.equal(fs.readFileSync(path.join(f.state, `${id}.running`), 'utf8').trim(), 'false');
@@ -73,8 +75,9 @@ test('paused refresh/confirm and separately launched poller stop before retireme
     // Release replacement/failure cannot lower or replace the host floor.
     assert.equal(f.run(['check-source'], { input: '0\n' }).status, 1);
     assert.equal(f.run(['check-image', 'old-backup'], { env: { TEST_IMAGE_VERSION: '0' } }).status, 1);
-    assert.equal(f.run(['check-source'], { input: '1\n' }).status, 0);
-    assert.equal(fs.readFileSync(path.join(f.state, 'compatibility-floor'), 'utf8'), '1\n');
+    assert.equal(f.run(['check-source'], { input: '1\n' }).status, 1);
+    assert.equal(f.run(['check-source'], { input: '2\n' }).status, 0);
+    assert.equal(fs.readFileSync(path.join(f.state, 'compatibility-floor'), 'utf8'), '2\n');
   } finally { f.close(); }
 });
 
@@ -85,7 +88,97 @@ test('a surviving poller prevents migration even after all ordinary API containe
     const result = f.run(['stop-proof'], { env: { TEST_SURVIVOR: '1' } });
     assert.equal(result.status, 1);
     assert.match(result.stderr, /survived stop/);
-    assert.equal(fs.readFileSync(path.join(f.state, 'compatibility-floor'), 'utf8'), '1\n');
+    assert.equal(fs.readFileSync(path.join(f.state, 'compatibility-floor'), 'utf8'), '2\n');
+  } finally { f.close(); }
+});
+
+test('UOA cutover upgrades floor one without admitting old mirror images or lowering the floor', () => {
+  const f = fixture();
+  try {
+    const floor = path.join(f.state, 'compatibility-floor');
+    fs.writeFileSync(floor, '1\n');
+    assert.equal(f.run(['check-source'], { input: '1\n' }).status, 0);
+    assert.equal(f.run(['check-source'], { input: '2\n' }).status, 0);
+    const legacyImage = { env: { TEST_UOA_IMAGE_VERSION: '0' } };
+    assert.equal(f.run(['arm', 'old-mirror-writer'], legacyImage).status, 1);
+    assert.equal(fs.readFileSync(floor, 'utf8'), '1\n');
+    assert.equal(f.run(['arm', 'verified-uoa-authority']).status, 0);
+    assert.equal(f.run(['check-source'], { input: '1\n' }).status, 1);
+    assert.equal(f.run(['check-image', 'old-mirror-writer'], legacyImage).status, 1);
+    assert.equal(f.run(['arm', 'old-mirror-writer'], legacyImage).status, 1);
+    assert.equal(fs.readFileSync(floor, 'utf8'), '2\n');
+    assert.equal(f.run(['check-image', 'verified-uoa-authority']).status, 0);
+    fs.writeFileSync(floor, '3\n');
+    assert.equal(f.run(['check-source'], { input: '2\n' }).status, 1);
+  } finally { f.close(); }
+});
+
+for (const initialFloor of ['1', '2', '3']) test('protected helper installation preserves old policy at floor ' + initialFloor, () => {
+  const f = fixture();
+  try {
+    const release = path.join(f.dir, 'release');
+    const sources = path.join(release, 'infrastructure/compose');
+    fs.mkdirSync(sources, { recursive: true });
+    fs.copyFileSync(f.guard, path.join(sources, 'credential-authority-guard.sh'));
+    fs.writeFileSync(path.join(sources, 'promote-compatible.sh'), '# verified protected launcher\n');
+    fs.writeFileSync(path.join(sources, 'deployment-compatibility'), '2\n');
+    fs.writeFileSync(path.join(f.state, 'compatibility-floor'), initialFloor + '\n');
+    const old = path.join(f.state, 'credential-authority-guard.sh');
+    fs.writeFileSync(old, '# original protected version-one helper\n');
+    const before = fs.readFileSync(old, 'utf8');
+    const bootstrap = path.join(f.dir, 'bootstrap.sh');
+    fs.writeFileSync(bootstrap, 'set -euo pipefail\n' +
+      fs.readFileSync('infrastructure/compose/credential-authority-cutover.sh', 'utf8')
+        .replaceAll('/var/lib/nessie-deployment', f.state.replaceAll('\\', '/')) +
+      '\nprepare_credential_authority_cutover\n');
+    const result = spawnSync(bash, [bootstrap], { cwd: release, encoding: 'utf8', env: f.env, windowsHide: true });
+    assert.equal(result.status, initialFloor === '1' ? 0 : 1, result.stderr);
+    assert.equal(fs.readFileSync(old, 'utf8'), before);
+    assert.equal(fs.existsSync(path.join(f.state, 'credential-authority-guard-v2.sh')), initialFloor === '1');
+    assert.equal(fs.existsSync(path.join(f.state, 'promote-compatible-v2.sh')), initialFloor === '1');
+    assert.equal(fs.readFileSync(path.join(f.state, 'compatibility-floor'), 'utf8'), initialFloor + '\n');
+  } finally { f.close(); }
+});
+
+for (const pending of [true, false]) test('UOA deployment proves holders stopped after completed Codex retirement: ' + pending, () => {
+  const f = fixture();
+  try {
+    fs.writeFileSync(path.join(f.state, 'compatibility-floor'), pending ? '2\n' : '1\n');
+    const block = fs.readFileSync('infrastructure/compose/credential-authority-cutover.sh', 'utf8');
+    const file = path.join(f.dir, 'cutover.sh');
+    fs.writeFileSync(file, `set -euo pipefail
+DEPLOYMENT_STATE_DIR="$TEST_STATE"
+COMPATIBILITY_GUARD="$TEST_GUARD"
+APP_IMAGE=verified-uoa-authority
+migration_history_exists=t
+incompatible_pending=f
+fixture_compose() {
+  case "$*" in
+    *20261013120000_retire_server_codex*) echo f ;;
+    *20261018080000_capture_deepwater_run_authority*) echo "$TEST_UOA_PENDING" ;;
+    *) exit 9 ;;
+  esac
+}
+COMPOSE=fixture_compose
+${block}
+enforce_credential_authority_cutover
+[ "$incompatible_pending" = t ]
+`);
+    const run = env => spawnSync(bash, [file], { encoding: 'utf8', windowsHide: true,
+      env: { ...f.env, TEST_GUARD: f.guard, TEST_UOA_PENDING: pending ? 't' : 'f', ...env } });
+    const failed = run({ TEST_SURVIVOR: '1' });
+    assert.equal(failed.status, 1, 'surviving holder must stop a first or partial UOA cutover');
+    assert.equal(fs.readFileSync(path.join(f.state, 'compatibility-floor'), 'utf8'), '2\n');
+    assert.equal(fs.existsSync(path.join(f.state, 'uoa-holder-stop-complete')), false);
+    // Even a completed schema must retry a failed holder proof. The floor
+    // alone cannot establish that the first non-rolling stop succeeded.
+    const result = run({});
+    assert.equal(result.status, 0, result.stderr);
+    assert.equal(fs.readFileSync(path.join(f.state, 'uoa-holder-stop-complete'), 'utf8'), '2\n');
+    for (const id of ['refresh', 'confirm', 'poller']) {
+      assert.equal(fs.readFileSync(path.join(f.state, `${id}.running`), 'utf8').trim(), 'false');
+      assert.equal(fs.readFileSync(path.join(f.state, `${id}.restart`), 'utf8').trim(), 'no');
+    }
   } finally { f.close(); }
 });
 
@@ -101,14 +194,15 @@ test('a standalone token-capable host poller prevents stop proof even outside a 
     const result = f.run(['stop-proof']);
     assert.equal(result.status, 1);
     assert.match(result.stderr, /Unmanaged Nessie credential runtime/);
-    assert.equal(fs.readFileSync(path.join(f.state, 'compatibility-floor'), 'utf8'), '1\n');
+    assert.equal(fs.readFileSync(path.join(f.state, 'compatibility-floor'), 'utf8'), '2\n');
   } finally { f.close(); }
 });
 
 test('deployment orders durable guard before mutation, reconciliation before admission, and guards historical source before rsync', () => {
   const deploy = fs.readFileSync('infrastructure/compose/redeploy.sh', 'utf8');
-  assert.ok(deploy.indexOf('"$COMPATIBILITY_GUARD" arm') < deploy.indexOf('"$COMPATIBILITY_GUARD" stop-proof'));
-  assert.ok(deploy.indexOf('"$COMPATIBILITY_GUARD" stop-proof') < deploy.indexOf('echo "==> Applying database migrations"'));
+  const cutover = fs.readFileSync('infrastructure/compose/credential-authority-cutover.sh', 'utf8');
+  assert.ok(cutover.indexOf('"$COMPATIBILITY_GUARD" arm') < cutover.indexOf('"$COMPATIBILITY_GUARD" stop-proof'));
+  assert.ok(deploy.indexOf('enforce_credential_authority_cutover') < deploy.indexOf('echo "==> Applying database migrations"'));
   assert.ok(deploy.indexOf('pnpm --filter @nessie/api reconcile') < deploy.indexOf('rollout nessie-api 240'));
   const workflow = fs.readFileSync('.github/workflows/deploy.yml', 'utf8');
   assert.ok(workflow.indexOf('Enforce persistent host compatibility floor') < workflow.indexOf('Sync source to host'));
@@ -146,7 +240,7 @@ test('persistent launcher waiting behind first cutover rechecks new floor before
     const launcher = path.join(f.dir, 'promote-compatible.sh');
     fs.writeFileSync(launcher, fs.readFileSync('infrastructure/compose/promote-compatible.sh', 'utf8')
       .replaceAll('/var/lib/nessie-deployment', f.state).replaceAll('/var/lock/nessie-redeploy.lock', lock));
-    fs.copyFileSync(f.guard, path.join(f.state, 'credential-authority-guard.sh'));
+    fs.copyFileSync(f.guard, path.join(f.state, 'credential-authority-guard-v2.sh'));
     fs.mkdirSync(path.join(old, 'infrastructure/compose'), { recursive: true });
     fs.writeFileSync(path.join(old, 'infrastructure/compose/redeploy.sh'), `echo launched > "${launched}"\n`);
     fs.writeFileSync(path.join(f.bin, 'flock'), '#!/usr/bin/env bash\necho attempted > "$TEST_LOCK_ATTEMPT"\nexec /usr/bin/flock "$@"\n', { mode: 0o700 });
@@ -166,7 +260,7 @@ test('persistent launcher waiting behind first cutover rechecks new floor before
     assert.equal(result.status, 1);
     assert.match(result.stderr, /Rollback refused/);
     assert.equal(fs.existsSync(launched), false, 'obsolete script must never open authority after cutover');
-    assert.equal(fs.readFileSync(path.join(f.state, 'compatibility-floor'), 'utf8'), '1\n');
+    assert.equal(fs.readFileSync(path.join(f.state, 'compatibility-floor'), 'utf8'), '2\n');
   } finally {
     holder?.kill(); candidate?.kill();
     f.close();
@@ -192,7 +286,7 @@ for (const alias of [false, true]) test('compatible launcher retains its held lo
     const launcher = path.join(f.dir, 'promote-compatible.sh');
     fs.writeFileSync(launcher, fs.readFileSync('infrastructure/compose/promote-compatible.sh', 'utf8')
       .replaceAll('/var/lib/nessie-deployment', f.state).replaceAll('/var/lock/nessie-redeploy.lock', lock));
-    fs.copyFileSync(f.guard, path.join(f.state, 'credential-authority-guard.sh'));
+    fs.copyFileSync(f.guard, path.join(f.state, 'credential-authority-guard-v2.sh'));
     const source = path.join(f.dir, 'compatible-source/infrastructure/compose');
     fs.mkdirSync(source, { recursive: true });
     fs.writeFileSync(path.join(source, 'deployment-compatibility'), '1\n');

@@ -8,13 +8,37 @@ die() { echo "$*" >&2; exit 1; }
 floor=0
 if [ -e "$FLOOR" ]; then
   floor="$(cat "$FLOOR")"
-  [ "$floor" = 1 ] || die 'Unknown deployment compatibility floor; refusing promotion'
+  [[ "$floor" = 1 || "$floor" = 2 ]] || die 'Unknown deployment compatibility floor; refusing promotion'
 fi
 check_version() {
-  [ "$1" = 1 ] || [ "$floor" = 0 ] || die 'Rollback refused: server Codex credential authority is permanently retired'
+  case "$floor:$1" in
+    0:*|1:1|1:2|2:2) ;;
+    2:*) die 'Rollback refused: UOA identity and original credential authority require capability 2' ;;
+    *) die 'Rollback refused: server Codex credential authority is permanently retired' ;;
+  esac
+}
+check_image() {
+  local image="$1"
+  [ "$floor" = 0 ] || [ "$(image_version "$image")" = 1 ] \
+    || die 'Rollback refused: server Codex credential authority is permanently retired'
+  [ "$floor" != 2 ] || [ "$(uoa_image_version "$image")" = 1 ] \
+    || die 'Rollback refused: image lacks UOA identity and original-authority capability'
+}
+uoa_image_version() {
+  docker image inspect --format '{{index .Config.Labels "works.nessie.uoa-authority"}}' "$1"
 }
 image_version() {
   docker image inspect --format '{{index .Config.Labels "works.nessie.server-codex-retired"}}' "$1"
+}
+persist_marker() {
+  local destination="$1" value="$2"
+  mkdir -p "$STATE_DIR"
+  chmod 700 "$STATE_DIR"
+  printf '%s\n' "$value" > "$destination.pending"
+  chmod 600 "$destination.pending"
+  sync -f "$destination.pending"
+  mv "$destination.pending" "$destination"
+  sync -f "$STATE_DIR"
 }
 
 # Credential-capable containers across every Compose project, including legacy
@@ -69,21 +93,16 @@ case "${1:-}" in
     check_version "$version"
     ;;
   check-image)
-    check_version "$(image_version "$2")"
+    check_image "$2"
     ;;
   arm)
     [ "$(image_version "$2")" = 1 ] || die 'Retirement requires a verified server-Codex-disabled image'
-    mkdir -p "$STATE_DIR"
-    chmod 700 "$STATE_DIR"
+    [ "$(uoa_image_version "$2")" = 1 ] || die 'UOA cutover requires a verified identity-authority image'
     # Atomic rename plus fsync: floor is durable BEFORE any retirement mutation.
-    printf '1\n' > "$STATE_DIR/compatibility-floor.pending"
-    chmod 600 "$STATE_DIR/compatibility-floor.pending"
-    sync -f "$STATE_DIR/compatibility-floor.pending"
-    mv "$STATE_DIR/compatibility-floor.pending" "$FLOOR"
-    sync -f "$STATE_DIR"
+    persist_marker "$FLOOR" 2
     ;;
   stop-proof)
-    [ "$floor" = 1 ] || die 'Persist compatibility floor before stopping legacy authority'
+    [[ "$floor" = 1 || "$floor" = 2 ]] || die 'Persist compatibility floor before stopping legacy authority'
     ids="$(runtime_containers)"
     for id in $ids; do docker update --restart=no "$id" >/dev/null; done
     for id in $ids; do docker stop "$id" >/dev/null; done
@@ -95,6 +114,7 @@ case "${1:-}" in
       restart="$(docker inspect -f '{{.HostConfig.RestartPolicy.Name}}' "$id")"
       [ "$running" = false ] && [ "$restart" = no ] || die 'Credential runtime survived stop or can automatically restart'
     done
+    if [ "$floor" = 2 ]; then persist_marker "$STATE_DIR/uoa-holder-stop-complete" 2; fi
     ;;
   *) die 'Usage: credential-authority-guard.sh check-source|check-image IMAGE|arm IMAGE|stop-proof' ;;
 esac

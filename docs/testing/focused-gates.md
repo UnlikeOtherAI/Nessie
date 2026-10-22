@@ -8,6 +8,16 @@ before verifying; the general rules (Turbo only, `DATABASE_URL` exported, UI
 suites never in CI, Playwright headless) are in
 [the testing standard](../standards/testing.md) and `AGENTS.md`.
 
+## Protected credential-authority promotion
+
+Run `node --test scripts/credential-authority-cutover.test.mjs` on a Linux host
+for deployment guard, launcher or cutover-stage changes. The isolated Docker and
+process fixtures cover UOA floor-one upgrades, rejected legacy mirror images,
+failed holder-stop retry, partial migration retry and inherited deployment locks.
+They never stop a real runtime or mutate a real database. Windows Git Bash skips
+the Linux `flock` cases, so it cannot establish the complete gate. See
+[credential-authority cutover](../deployment/server-codex-retirement.md).
+
 ## Native build and release scope
 
 Run `node --test scripts/native-build-inputs.test.mjs scripts/ci-scope.test.mjs

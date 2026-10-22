@@ -100,7 +100,7 @@ Native bindings additionally report whether their original coding namespace was
 captured, and retained coding sources report terminal withdrawal presence. An
 uncaptured historical binding cannot establish whether an old daemon still
 holds a live namespace. Before an SSO pilot, operators must establish the
-protected compatibility floor and non-rolling holder stop proof described in
+protected UOA capability floor `2` and non-rolling holder stop proof described in
 [credential-authority cutover](../deployment/server-codex-retirement.md).
 The inventory neither guesses a namespace nor closes unrelated successor or
 pairing access, and its apply command does not grant deployment readiness.
@@ -117,7 +117,8 @@ canonical readers. Apply still requires the unchanged reviewed digest and an
 inventory with no conflicts; an explicit reader version zero is refused. This
 code capability neither enables customer SSO nor attests that a production
 migration has run. Review the actual read-only inventory and establish the native
-compatibility floor and holder stop proof before a production cutover.
+UOA capability floor `2` and holder stop proof before a production cutover.
+Codex-only floor `1` does not exclude earlier UOA mirror writers.
 
 ## Verification
 

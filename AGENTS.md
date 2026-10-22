@@ -80,7 +80,7 @@ Received file pills use the [shared attachment viewer](docs/testing/attachment-v
 - Commit and push after every turn. No exceptions. If there is nothing to commit, skip.
 - Do not create a PR until every user-visible string has an accurate translation in every supported language and `pnpm lint:translations` passes; CI must reject missing translations.
 - **Production promotion is exact-SHA gated.** The serialized Deploy workflow
-  Server Codex retirement additionally requires the protected external compatibility floor and non-rolling holder stop proof; follow [credential-authority cutover](docs/deployment/server-codex-retirement.md), including its exception to backup rollback.
+  Server Codex retirement and UOA identity cutover require the protected external compatibility floor (UOA capability `2`) and non-rolling holder stop proof; follow [credential-authority cutover](docs/deployment/server-codex-retirement.md), including its exception to backup rollback.
   promotes the newest commit on `main` that CI has verified — by its own
   successful trusted main CI run, or by a successful branch run on its identical
   Git tree whose images were saved, when its first parent is verified too — the

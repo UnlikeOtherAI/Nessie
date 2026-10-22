@@ -8,12 +8,12 @@ release="${1:-/srv/nessie}"
 # waiting behind first cutover must see the newly armed floor before dispatch.
 exec 9>/var/lock/nessie-redeploy.lock
 flock -w 1800 9 || { echo 'Another promotion holds the deployment lock' >&2; exit 1; }
-[ -f "$state/credential-authority-guard.sh" ] || { echo 'Missing persistent authority guard' >&2; exit 1; }
+[ -f "$state/credential-authority-guard-v2.sh" ] || { echo 'Missing persistent authority guard' >&2; exit 1; }
 version=0
 if [ -f "$release/infrastructure/compose/deployment-compatibility" ]; then
   version="$(cat "$release/infrastructure/compose/deployment-compatibility")"
 fi
-printf '%s\n' "$version" | bash "$state/credential-authority-guard.sh" check-source
+printf '%s\n' "$version" | bash "$state/credential-authority-guard-v2.sh" check-source
 # Old release scripts reopen fd 9 and acquire their own lock. Never dispatch one
 # under our lock: only verified candidates supporting inherited-lock protocol
 # may run, even on a host where retirement has not mutated the database yet.
@@ -22,6 +22,6 @@ printf '%s\n' "$version" | bash "$state/credential-authority-guard.sh" check-sou
 if [ -n "${NESSIE_IMAGE_TAG:-}" ]; then
   image="${NESSIE_IMAGE_REPO:-ghcr.io/unlikeotherai/nessie}-app:$NESSIE_IMAGE_TAG"
   docker pull "$image"
-  bash "$state/credential-authority-guard.sh" check-image "$image"
+  bash "$state/credential-authority-guard-v2.sh" check-image "$image"
 fi
 _NESSIE_DEPLOY_LOCK_INHERITED=1 bash "$release/infrastructure/compose/redeploy.sh"
