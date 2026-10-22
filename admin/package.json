@@ -192,6 +192,7 @@
     "test:e2e:research-stages-real": "node e2e/research-brief/stages-real.mjs",
     "test:e2e:deepcrm-tools": "node e2e/deepcrm-tools/run.mjs",
     "test:e2e:agent-store": "node e2e/agent-store/run.mjs",
+    "test:e2e:product-validation-residual": "node e2e/product-validation-residual/run.mjs",
     "test:e2e:agent-store-real": "node --import tsx e2e/agent-store-real/run.mjs",
     "test:e2e:workflow-designer": "node e2e/workflow-designer/run.mjs",
     "test:e2e:agent-store:apps": "node e2e/agent-store/run-apps.mjs",
