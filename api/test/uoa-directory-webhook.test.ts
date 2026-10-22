@@ -9,6 +9,9 @@ const rawBody = Buffer.from('{"subject":"a"}')
 const timestamp = '1792670400'
 const now = Number(timestamp) * 1_000
 const signature = createHmac('sha256', secret).update(`${timestamp}.`).update(rawBody).digest('hex')
+const localTeamId = '33333333-3333-4333-8333-333333333333'
+const localOrgId = '22222222-2222-4222-8222-222222222222'
+const mappedTeam = { id: localTeamId, project: { organizationId: localOrgId } }
 
 test('directory intake authenticates bytes and rejects stale, future, malformed and wrong-secret requests', () => {
   const input = { rawBody, timestamp, signature, secret, now }
@@ -26,7 +29,7 @@ test('directory intake publishes exact mapped teams with stable retry keys and n
   const messages: unknown[] = []
   const prisma = { team: { findMany: async (query: unknown) => {
     queries.push(query)
-    return [{ id: 'team-local', project: { organizationId: 'org-local' } }]
+    return [mappedTeam]
   } } } as unknown as PrismaClient
   const publishWs = async (...args: unknown[]) => { messages.push(args) }
   const event = { id: '00000000-0000-4000-8000-000000000001', version: 1 as const,
@@ -39,7 +42,7 @@ test('directory intake publishes exact mapped teams with stable retry keys and n
   assert.deepEqual(messages[0], messages[1])
   assert.deepEqual((messages[0] as unknown[])[1], { event: 'directory.updated',
     data: { kind: 'person', id: 'uoa-subject' }, ts: event.occurredAt,
-    idempotencyKey: `uoa-directory:${event.id}:team-local` })
+    idempotencyKey: `uoa-directory:${event.id}:${localTeamId}` })
   await assert.rejects(acceptUoaDirectoryEvent({ ...input, domain: 'another.example.com' }))
   assert.equal(messages.length, 2)
 })
@@ -63,7 +66,7 @@ test('HTTP directory intake preserves signed formatting, refuses invalid deliver
   registerRawBodyJsonParser(app)
   const messages: unknown[] = []
   registerUoaDirectoryWebhook(app, {
-    prisma: { team: { findMany: async () => [{ id: 'team-local', project: { organizationId: 'org-local' } }] } } as unknown as PrismaClient,
+    prisma: { team: { findMany: async () => [mappedTeam] } } as unknown as PrismaClient,
     realtimeHub: { publishWs: async (...args: unknown[]) => { messages.push(args) } } as never,
   }, { secret, domain: 'app.example.com' })
   const payload = '{\n "id":"00000000-0000-4000-8000-000000000001", "version":1, "type":"person.changed",'

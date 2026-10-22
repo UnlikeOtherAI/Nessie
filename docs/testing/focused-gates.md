@@ -879,6 +879,9 @@ PostgreSQL listener and exact entitlement reads, plus cache-row and retired-team
 regressions. The same gate on `@nessie/knowledge`, `@nessie/runtime` and
 `@nessie/worker` covers injected spreadsheet human labels and selected-team
 mention candidates. Run it through Turbo with a dedicated migrated `DATABASE_URL`.
+The API leg also covers private-room invite previews against the current team
+roster, retaining the original identity and refusing local-mirror fallback on
+an upstream outage.
 `@nessie/admin test:e2e:knowledge-live-directory` is a local headless journey
 with controlled HTTP and WebSocket boundaries. Set `KNOWLEDGE_LIVE_EVIDENCE_DIR`
 outside the checkout. It captures Documents and project Docs rename, addition,
@@ -901,10 +904,10 @@ and 390 px against controlled HTTP/WebSocket boundaries. Evidence belongs in
 covers the Clients menu, contact-list title, mailbox listing and header, Channels
 list, Add channel catalogue and live mailbox selector, lifecycle dashboard and
 Inbox stage chips. It checks metadata hints cause no collection reads.
-UOA reference-only webhook authentication/team mapping and the profile-authority
-migration use the API `test:live-directory` gate, including
-`uoa-directory-webhook.test.ts` and `uoa-profile-mirror.test.ts`, with an exported
-`DATABASE_URL`. The migration test creates an isolated transactional schema,
-proves UOA profile removal and local-account preservation, and rejects a renewed
-profile copy. The provider contract and rollout order are in
+UOA reference-only webhook authentication/team mapping and exact-person reads
+use the API `test:live-directory` gate, including
+`uoa-directory-webhook.test.ts` and `uoa-directory-person.test.ts`, with an exported
+`DATABASE_URL`. Reviewed profile/hierarchy cleanup uses the separate API
+`test:authority-cutover` gate, which verifies digest binding, conflicts, local
+account preservation and unchanged product grants. The provider contract and rollout order are in
 [UOA directory events](../standards/uoa-directory-events.md).
