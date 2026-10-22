@@ -192,6 +192,7 @@ export const runDashboardSourceCreateTool = async (
     const source = await services.createDashboardSource(
       dashboardContext,
       {
+        ...(typeof args.sourceId === 'string' ? { sourceId: args.sourceId } : {}),
         name: String(args.name ?? '').trim(),
         origin: String(args.origin ?? '').trim(),
         ...(typeof args.path === 'string' ? { path: args.path } : {}),
@@ -207,7 +208,8 @@ export const runDashboardSourceCreateTool = async (
       },
       policy,
     )
-    return `Created data source "${source.name}" (id=${source.id}).`
+    return `Saved data source "${source.name}" (id=${source.id}).`
+      + (source.lastErrorCode === 'SOURCE_CREDENTIAL_REVOKED' ? ' Enter its credential again to resume refresh.' : '')
   })
 
 export const runDashboardSourceImportTool = async (

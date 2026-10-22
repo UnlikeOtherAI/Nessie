@@ -1,3 +1,4 @@
+import { seedLocalBoardSourceAuthority } from '../../packages/team-admin/test/board-source-local-authority-fixture.js'
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { clearBoardSourceAdapters, registerBoardSourceAdapter,
@@ -18,6 +19,8 @@ dbTest('an incremental poll refreshes workflow columns without issue changes and
     await s.prisma.boardSourceConnection.update({ where: { id: s.connection.id }, data: { authMethod: 'api_key' } })
     await s.prisma.boardSourceConnectionCredential.create({ data: { connectionId: s.connection.id,
       accessTokenCiphertext: sealSecret(keyRing, 'synthetic-key', 'board-source.credential') } })
+    const sourceAuthority = await seedLocalBoardSourceAuthority(s.prisma, { connectionId: s.connection.id,
+      projectId: s.project.id, userId: s.user.id, encryption: keyRing })
     const checkpoint = { phase: 'incremental', watermark: '2026-10-08T00:00:00Z', openIssuesBackfilled: true }
     await s.prisma.boardSource.update({ where: { id: s.source.id }, data: { checkpoint } })
     let reads = 0
@@ -35,9 +38,11 @@ dbTest('an incremental poll refreshes workflow columns without issue changes and
         return { items: [], checkpoint: current, hasMore: false }
       },
     }) as unknown as BoardSourceAdapter)
-    const deps = { prisma: s.prisma, encryptionSecret: keyRing, publicApiUrl: null,
+    const deps = { humanAuthority: sourceAuthority.humanAuthority, prisma: s.prisma,
+      encryptionSecret: keyRing, publicApiUrl: null,
       enqueueHealthAlert: async () => {}, publishBoardUpdated: async () => {} }
-    assert.deepEqual(await executeBoardSourceSync(deps, { sourceId: s.source.id }),
+    assert.deepEqual(await executeBoardSourceSync(deps, { sourceId: s.source.id,
+      authorityEpochId: sourceAuthority.authorityEpochId }),
       { applied: 0, outcome: 'completed' })
     assert.equal(reads, 2)
     assert.deepEqual((await s.prisma.boardColumn.findMany({ where: { boardId: s.board.id },
@@ -47,7 +52,8 @@ dbTest('an incremental poll refreshes workflow columns without issue changes and
     assert.deepEqual(refreshed.checkpoint, checkpoint)
     await s.prisma.organizationMember.update({ where: { organizationId_userId: {
       organizationId: s.org.id, userId: s.user.id } }, data: { deactivatedAt: new Date() } })
-    assert.deepEqual(await executeBoardSourceSync(deps, { sourceId: s.source.id }),
+    assert.deepEqual(await executeBoardSourceSync(deps, { sourceId: s.source.id,
+      authorityEpochId: sourceAuthority.authorityEpochId }),
       { applied: 0, outcome: 'failed' })
     assert.equal(reads, 2, 'revocation denies credential refresh, schema discovery and polling before network access')
   })

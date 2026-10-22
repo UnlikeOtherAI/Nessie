@@ -7,6 +7,7 @@ import { AuthorizedActionContextSchema, FrozenTicketCommentPublicationSchema,
 import { resolveApprovalRequest } from '../../../api/src/services/approvals.js'
 import { seedTicketPublication } from '../../../packages/team-admin/test/ticket-publication-db-fixture.js'
 import { assertConsumedTicketPublication } from '@nessie/team-admin'
+import { createUoaHumanAdmission, preparePrivateTicketOwnerGrant, carryPrivateTicketOwnerGrant } from '@nessie/runtime'
 import { createConsumedSourceSink } from '../../src/run/execute/disclosure-basis.js'
 import { authorizeToolExecution } from '../../src/run/execute/tool-authorization.js'
 import { persistRunCheckpoint } from '../../src/run/execute/checkpoint.js'
@@ -43,12 +44,19 @@ dbTest('private publication uses the ordinary owner approval, continuation and o
   const message = await s.prisma.message.create({ data: { threadId: s.thread.id, userId: s.user.id,
     role: 'user', content: 'Review the draft and approve its publication.' } })
   await s.prisma.run.update({ where: { id: s.run.id }, data: { triggerMessageId: message.id } })
-  const actor = AuthorizedActionContextSchema.parse({
+  const parsedActor = AuthorizedActionContextSchema.parse({
     actor: { actorId: s.agent.id, actorType: 'agent', roles: [] },
     tenant: { organizationId: s.org.id, teamId: s.team.id, projectId: s.project.id },
     actionContext: { requestId: randomUUID(), purpose: 'ticket.work', ticketWorkId: s.work.id,
+      authorizerOrigin: s.work.ownerOrigin,
       agentId: s.agent.id, runId: s.run.id, threadId: s.thread.id, channelId: s.channel.id },
   })
+  const prepared = await preparePrivateTicketOwnerGrant(createUoaHumanAdmission(s.prisma, { settings: null }), {
+    origin: s.work.ownerOrigin, ownerUserId: s.user.id, triggerId: s.trigger.id,
+  })
+  assert.ok(prepared.grant)
+  const actor = carryPrivateTicketOwnerGrant(parsedActor, prepared.grant)
+  assert.ok(actor)
   const sink = createConsumedSourceSink()
   sink.addAll(s.input.basis)
   for (const source of s.input.privateSources) sink.addPrivateConversationSource(source)

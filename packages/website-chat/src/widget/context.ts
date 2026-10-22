@@ -20,7 +20,7 @@ export const createContext = (
 
 /** The name the welcome and the typing dots are shown under: the agent's, else the team's. */
 export const responderName = (config: WebsiteChatPublicConfig): string =>
-  config.responder.agent?.name ?? config.responder.teamName
+  config.responder.agent?.name ?? config.responder.displayName
 
 export const initialOf = (name: string): string => {
   const first = name.trim().charAt(0)

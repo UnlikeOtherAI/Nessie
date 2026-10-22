@@ -1,6 +1,3 @@
-import { z } from 'zod'
-import { PaginationParamsSchema, ExecutorListQuerySchema } from '@nessie/schemas'
-import { listExecutorsForProject } from '@nessie/executor-manage'
 import { registerExecutorSharingRoutes } from './executor-sharing.js'
 import { registerExecutorRenameRoute } from './executor-rename.js'
 import { notifyExecutorStatus } from './executor-status-events.js'
@@ -15,8 +12,6 @@ import {
   getExecutorForUser,
   listExecutorWorkspaceReviews,
   getPendingExecutorEnrollment,
-  listVisibleExecutors,
-  listExecutorIndex,
   prepareExecutorAccessChange,
   rejectExecutorAccessChange,
   resolveExecutorAvailabilityCandidates,
@@ -96,22 +91,6 @@ export const registerExecutorRoutes = (app: FastifyInstance, deps: RouteDeps): v
     requireUserActor,
   } = deps
 
-  app.get('/api/executors', async (request, reply) => {
-    const actorContext = requireActorContext(request, reply)
-    if (!actorContext) return reply
-    const query = parseInput(ExecutorListQuerySchema.merge(PaginationParamsSchema).extend({
-      index: z.enum(['1']).optional(), ownership: z.enum(['mine', 'shared']).optional(),
-    }), request.query, reply)
-    if (!query) return reply
-    if (query.index) {
-      const page = await listExecutorIndex(prisma, actorContext, query)
-      return createApiResponse(ExecutorRecordSchema.array().parse(page.data), page.meta)
-    }
-    const executors = query.projectId ? await listExecutorsForProject(prisma, actorContext, query.projectId)
-      : await listVisibleExecutors(prisma, actorContext)
-    return createApiResponse(ExecutorRecordSchema.array().parse(executors))
-  })
-
   app.post('/api/executors', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
@@ -175,6 +154,7 @@ export const registerExecutorRoutes = (app: FastifyInstance, deps: RouteDeps): v
     try {
       const binding = await bindExecutorCandidate(prisma, {
         actorUserId: actorContext.actor.actorId,
+        actorContext,
         candidateHandle: body.candidateHandle,
         operationKey: body.operationKey,
         runId,
@@ -205,7 +185,7 @@ export const registerExecutorRoutes = (app: FastifyInstance, deps: RouteDeps): v
     if (!body) return reply
     if (body.creditBudgetIntent) {
       try {
-        await assertRunCreditBudgetAuthorizer(prisma, actorContext)
+        await assertRunCreditBudgetAuthorizer(prisma, actorContext, { assuranceResolver: deps.uoaAssuranceResolver })
       } catch (error) {
         if (error instanceof UoaBillingError) {
           sendApiError(reply, error.statusCode, error.code, error.message)
@@ -436,6 +416,7 @@ export const registerExecutorRoutes = (app: FastifyInstance, deps: RouteDeps): v
     let freshVerificationSatisfied = false
     if (accessChange.requiresFreshVerification) {
       freshVerificationSatisfied = await requireFreshExecutorVerification({
+        assuranceResolver: deps.uoaAssuranceResolver,
         actorContext,
         currentPassword: body.currentPassword,
         ...(body.ssoVerification ? { sso: {

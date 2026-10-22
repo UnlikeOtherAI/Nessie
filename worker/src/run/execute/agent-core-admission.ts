@@ -117,6 +117,7 @@ export const admitRunAgentCore = async (input: {
       const liveEntitlements = effectiveUserId
         ? await resolveRunLiveEntitlements(prisma, {
             organizationId,
+            actorContext: payload.actorContext,
             uoaIdentity: payload.actorContext.actionContext.uoaIdentity,
             userId: effectiveUserId,
           })

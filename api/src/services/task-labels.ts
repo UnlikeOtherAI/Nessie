@@ -40,4 +40,5 @@ export const setTaskLabels = (
   actor: TaskActor,
   input: { taskId: string; labelIds: readonly string[] },
   encryptionSecret: EncryptionKeyRingInput,
-) => setTaskLabelsShared(prisma, actor, input, createBoardSourceWriteBack({ prisma, encryptionSecret }))
+  humanAuthority?: import('@nessie/runtime').HumanAuthorityAdmission,
+) => setTaskLabelsShared(prisma, actor, input, createBoardSourceWriteBack({ prisma, encryptionSecret, humanAuthority }))

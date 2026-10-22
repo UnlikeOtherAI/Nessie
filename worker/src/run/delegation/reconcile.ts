@@ -1,3 +1,5 @@
+import type { HumanAuthorityAdmission } from '@nessie/runtime'
+import { specialistAuthorityUnavailable, type PreparedDelegationAuthority } from './specialist-authority.js'
 import type { AgentDelegation, PrismaClient } from '@prisma/client'
 import { z } from 'zod'
 import { cancelAgentDelegations } from '@nessie/team-admin'
@@ -11,7 +13,9 @@ import { delegationBudgetState } from './budget.js'
 
 const dependenciesOf = (record: AgentDelegation): string[] => z.array(z.string().uuid()).parse(record.dependencies)
 
-const reconcileAssignment = async (prisma: PrismaClient, candidate: AgentDelegation): Promise<void> => {
+const reconcileAssignment = async (prisma: PrismaClient, candidate: AgentDelegation,
+  humanAuthority?: HumanAuthorityAdmission): Promise<void> => {
+  let prepared: PreparedDelegationAuthority | undefined
   let unavailable: string | null = null
   const completedTarget = candidate.targetRunId ? await prisma.run.findUnique({
     where: { id: candidate.targetRunId }, select: { status: true },
@@ -19,27 +23,31 @@ const reconcileAssignment = async (prisma: PrismaClient, candidate: AgentDelegat
   if (candidate.status === 'queued' || candidate.status === 'working' || candidate.status === 'awaiting_input') {
     try {
       if (completedTarget?.status === 'completed') {
-        await revalidateCompletedDelegationResult(prisma, { ...candidate, status: 'completed' })
-      } else await revalidateSpecialist(prisma, candidate)
-      await assertDelegationLineageReadable(prisma, candidate, delegationLineage(candidate))
+        await revalidateCompletedDelegationResult(prisma, { ...candidate, status: 'completed' }, { humanAuthority })
+      } else prepared = await revalidateSpecialist(prisma, candidate, { humanAuthority })
+      await assertDelegationLineageReadable(prisma, candidate, delegationLineage(candidate), { humanAuthority })
       if (!candidate.targetRunId) {
         const dependencies = await prisma.agentDelegation.findMany({
           where: { id: { in: dependenciesOf(candidate) }, status: 'completed' },
         })
         for (const dependency of dependencies) {
-          await revalidateSpecialist(prisma, dependency)
-          await assertDelegationLineageReadable(prisma, candidate, delegationLineage(dependency, true))
+          await revalidateSpecialist(prisma, dependency, { humanAuthority })
+          await assertDelegationLineageReadable(prisma, candidate, delegationLineage(dependency, true),
+            { humanAuthority })
         }
       }
-    } catch {
+    } catch (error) {
+      if (specialistAuthorityUnavailable(error)) return
       unavailable = 'This assignment is no longer authorized. Check the specialist relationship and requester access.'
     }
   }
   await prisma.$transaction(async (tx) => {
+    if (prepared) await revalidateSpecialist(tx as PrismaClient, candidate, { prepared })
     // Conditional state under a transaction-scoped root lock is the sweep claim:
     // another instance observes these writes and cannot dispatch a second run.
     await lockDelegationJob(tx, candidate.rootRunId)
     const record = await tx.agentDelegation.findUniqueOrThrow({ where: { id: candidate.id } })
+    if (prepared) await revalidateSpecialist(tx as PrismaClient, record, { prepared })
     if (record.deliveredAt) return
     // Rotate inspected rows; long-running jobs must not starve newly queued jobs.
     await tx.agentDelegation.update({ where: { id: record.id }, data: { updatedAt: new Date() } })
@@ -74,7 +82,7 @@ const reconcileAssignment = async (prisma: PrismaClient, candidate: AgentDelegat
         return
       }
       if (dependencies.some((item) => item.status !== 'completed')) return
-      await startDelegationRun(tx, record, dependencies)
+      await startDelegationRun(tx, record, dependencies, prepared)
       return
     }
     const run = await tx.run.findUniqueOrThrow({ where: { id: record.targetRunId }, include: { checkpoint: true } })
@@ -119,17 +127,18 @@ const reconcileAssignment = async (prisma: PrismaClient, candidate: AgentDelegat
       status: 'failed', error: error.message, finishedAt: new Date(),
     } })
   })
-  await returnDelegationResults(prisma, candidate)
+  await returnDelegationResults(prisma, candidate, { humanAuthority })
 }
 
 /** Bounded durable recovery runs beside mailbox delivery, including after a restart. */
-export const sweepAgentDelegations = async (prisma: PrismaClient, limit = 32): Promise<void> => {
+export const sweepAgentDelegations = async (prisma: PrismaClient, limit = 32,
+  humanAuthority?: HumanAuthorityAdmission): Promise<void> => {
   const candidates = await prisma.agentDelegation.findMany({
     where: { deliveredAt: null }, orderBy: { updatedAt: 'asc' }, take: limit,
   })
   for (const candidate of candidates) {
     try {
-      await reconcileAssignment(prisma, candidate)
+      await reconcileAssignment(prisma, candidate, humanAuthority)
     } catch (error) {
       console.error('[worker.delegation] assignment reconciliation failed', candidate.id, error)
     }

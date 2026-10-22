@@ -45,6 +45,7 @@ export const beginExternalAuth = (input: {
   returnPath?: string
   targetTeam?: PendingExternalAuthTarget
   teamHint?: string
+  ssoIntent?: string
   theme: SignInTheme
 }): Promise<BeginExternalAuthResult> => {
   const origin = input.origin
@@ -60,6 +61,7 @@ export const beginExternalAuth = (input: {
     storage,
     ...(input.targetTeam ? { targetTeam: input.targetTeam } : {}),
     ...(input.teamHint ? { teamHint: input.teamHint } : {}),
+    ...(input.ssoIntent ? { ssoIntent: input.ssoIntent } : {}),
     theme: input.theme,
   })
 }

@@ -156,7 +156,7 @@ const contextFor = (
   } as { context: BuiltinToolRuntimeContext; publications: string[] }
 }
 
-runDatabaseTest('PA call tools use the target channel tenant, honour a provider override, and attribute the call to the PA', async (t) => {
+runDatabaseTest('PA call tools stay in their original selected team and attribute the call to the PA', async (t) => {
   const prisma = new PrismaClient()
   const team = await seed(prisma)
   t.after(async () => {
@@ -171,8 +171,15 @@ runDatabaseTest('PA call tools use the target channel tenant, honour a provider 
   assert.equal(linkOutput.provider, 'jitsi')
   assert.match(linkOutput.meetingUri, /^https:\/\/meet\.jit\.si\/nessie-/)
 
+  const refused = await executeBuiltinTool('call_start', {
+    channelId: team.targetChannelId, provider: 'jitsi',
+  }, context)
+  assert.equal(refused.success, false, 'a second organization is never ambient call authority')
+  await prisma.organizationMember.create({ data: { organizationId: team.homeOrganizationId, userId: team.inviteeId } })
+  await prisma.teamMember.create({ data: { teamId: team.homeTeamId, userId: team.inviteeId } })
+  await prisma.channelMember.create({ data: { channelId: team.homeChannelId, userId: team.inviteeId } })
   const started = await executeBuiltinTool('call_start', {
-    channelId: team.targetChannelId,
+    channelId: team.homeChannelId,
     provider: 'jitsi',
   }, context)
 
@@ -188,7 +195,7 @@ runDatabaseTest('PA call tools use the target channel tenant, honour a provider 
   assert.match(output.meetingUri, /^https:\/\/meet\.jit\.si\/nessie-/)
 
   const call = await prisma.call.findUniqueOrThrow({ where: { id: output.callId } })
-  assert.equal(call.channelId, team.targetChannelId)
+  assert.equal(call.channelId, team.homeChannelId)
   assert.equal(call.createdViaAgentId, team.agentId)
   assert.equal(call.provider, 'jitsi')
   assert.equal(await prisma.callInvite.count({ where: { callId: call.id, state: 'ringing' } }), 1)

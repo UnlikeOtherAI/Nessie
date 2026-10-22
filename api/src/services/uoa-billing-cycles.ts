@@ -20,7 +20,7 @@ import {
   parseBillingCyclesListV2,
 } from './uoa-billing-protocol.js'
 
-type BillingPrisma = Pick<PrismaClient, 'productAccountLink' | 'team'>
+type BillingPrisma = Pick<PrismaClient, 'user' | 'team'>
 
 const matchesScope = (
   cycle: BillingCycleDetailV2 | BillingCyclesListV2['cycles'][number],

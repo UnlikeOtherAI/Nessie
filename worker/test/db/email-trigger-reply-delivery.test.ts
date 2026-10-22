@@ -11,6 +11,7 @@ import { dispatchMailboxArrival } from '../../src/control/mailbox-arrivals.js'
 import { dispatchEventTriggers } from '../../src/control/trigger-events.js'
 import { dispatchMailTool } from '../../src/run/mail-tool-dispatch.js'
 import { prepareRunExecution } from '../../src/run/execute/run-setup.js'
+import { createWorkerHumanAuthority } from '../../src/run/human-authority.js'
 import { createConsumedSourceSink } from '../../src/run/execute/disclosure-basis.js'
 import { authorizeToolExecution } from '../../src/run/execute/tool-authorization.js'
 import type { BuiltinToolRuntimeContext } from '../../src/run/tool-types.js'
@@ -84,6 +85,7 @@ dbTest('canonical setup and trusted IMAP delivery drain each approved arrival al
       const forbid = () => { throw new Error('Unrelated private data or capabilities were queried') }
       const deps = { prisma: f.prisma, modelClient: { embed: forbid }, searchConfig: { pool: { query: forbid } },
         queueProvider: {}, realtimeTransport: {} } as unknown as ExecutionDependencies
+      await createWorkerHumanAuthority(deps, payload.actorContext)()
       const setup = await prepareRunExecution(deps, payload, context, { deepWaterHandoffGuard: guard,
         isHandoffTurn: false, prompt: kickoff.content, trigger: { id: kickoff.id, rootMessageId: null } })
       assert.ok(!JSON.stringify(setup.initialMessages).includes(chat.content))

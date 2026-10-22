@@ -28,7 +28,8 @@ export type NewsletterCampaignRow = Prisma.NewsletterCampaignGetPayload<{
 }>
 
 /** A row without its email: what the lists read, where the email is megabytes nobody looks at. */
-export type NewsletterCampaignSummaryRow = Omit<NewsletterCampaignRow, 'audienceProgress' | 'content' | 'sendContext'>
+export type NewsletterCampaignSummaryRow = Omit<NewsletterCampaignRow,
+  'audienceProgress' | 'content' | 'sendContext' | 'sendActorContext'>
 
 const iso = (value: Date | null): string | null => value?.toISOString() ?? null
 

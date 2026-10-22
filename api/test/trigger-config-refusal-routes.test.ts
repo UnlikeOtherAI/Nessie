@@ -49,10 +49,15 @@ const agent = { agentKind: 'shared', id: AGENT_ID, name: 'CTO', organizationId: 
 // Just enough of Prisma for the refusal: the agent exists, and the channel
 // the trigger names does not. Nothing is ever written.
 const tx = {
+  team: { findFirst: async () => ({ externalOrgId: null, externalTeamId: null,
+    project: { organization: { externalOrgId: null } } }) },
+  teamMember: { count: async () => 1 },
   agent: { findUnique: async () => agent, findFirst: async () => null },
   channel: { findFirst: async () => null },
 }
 const prisma = {
+  team: tx.team, teamMember: tx.teamMember,
+  organization: { findUnique: async () => ({ externalOrgId: null }) },
   $transaction: async (run: (client: typeof tx) => Promise<unknown>) => run(tx),
   agent: { findUnique: async () => agent, findFirst: async () => null },
   agentTrigger: {
@@ -91,7 +96,7 @@ test('creating and editing a ticket trigger answer its refusal field by field', 
         payload: method === 'POST' ? { config, targetChannelId: CHANNEL_ID, type: 'ticket_changed' } : { config },
         url,
       })
-      assert.equal(response.statusCode, 400, `${method} ${url}`)
+      assert.equal(response.statusCode, 400, `${method} ${url}: ${response.body}`)
       const body = response.json() as {
         error: { code: string; details: { refusals: unknown[] }; field: string; message: string }
       }

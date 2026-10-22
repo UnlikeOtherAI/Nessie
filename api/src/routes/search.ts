@@ -37,6 +37,7 @@ export const registerSearchRoutes = (app: FastifyInstance, deps: RouteDeps): voi
         )
       : null
     const results = await searchMessages(prisma, {
+      sourceActor: actorContext,
       after: query.after,
       before: query.before,
       channelId: channelId ?? query.channelId,

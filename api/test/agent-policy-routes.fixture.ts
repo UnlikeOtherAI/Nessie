@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import type { PrismaClient } from '@prisma/client'
 import type { AuthorizedActionContext } from '@nessie/schemas'
+import { createUoaHumanAdmission, prepareActorHumanAuthority } from '@nessie/runtime'
 import Fastify from 'fastify'
 import { registerAgentRoutes } from '../src/routes/agents.js'
 import { deepWaterBundleMarkerKey } from '../src/services/deepwater-policy-markers.js'
@@ -205,9 +206,13 @@ export const makeApp = (
     projectMember: { findMany: async () => [{ projectId }] },
 
     teamMember: { findMany: async () => [] },
+    team: { findFirst: async ({ where }: { where: { id: string } }) => where.id === teamId
+      ? { id: teamId, systemManaged: false, externalOrgId: null, externalTeamId: null } : null },
     // Agent creation now stamps the acting user as the agent's steward, which
     // first checks they are an active member of the agent's organization.
     organizationMember: {
+      count: async ({ where }: { where: { organizationId: string; userId: string } }) =>
+        where.organizationId === organizationId && where.userId === userId ? 1 : 0,
       findFirst: async ({
         where,
       }: {
@@ -233,7 +238,8 @@ export const makeApp = (
     },
     // Named in an edit refusal ("this agent is owned by <name>").
     user: {
-      findUnique: async () => ({ displayName: 'Another member' }),
+      findUnique: async ({ where }: { where: { id: string } }) =>
+        [userId, otherUserId].includes(where.id) ? { id: where.id, displayName: 'Another member', uoaSub: null } : null,
     },
     toolRegistryEntry: {
       findMany: async ({
@@ -262,7 +268,15 @@ export const makeApp = (
     actor: { actorId: userId, actorType: 'user', roles: [role] },
     tenant: { organizationId, projectId, teamId },
   }
+  const humanAuthority = createUoaHumanAdmission(prisma)
+  let admittedActor = actorContext
   const app = Fastify({ logger: false })
+  app.addHook('preHandler', async () => {
+    const prepared = await prepareActorHumanAuthority(humanAuthority, actorContext)
+    assert.equal(prepared.decision.status, 'allowed')
+    assert.ok(prepared.actorContext)
+    admittedActor = prepared.actorContext
+  })
   registerAgentRoutes(app, {
     // The create/update handlers read `config.model` before touching the
     // catalog; payloads without a model/provider short-circuit inside
@@ -289,7 +303,8 @@ export const makeApp = (
       updateAgentCoreDocuments: async () => ({ kind: 'updated', pageIds: [] }),
     },
     prisma,
-    requireActorContext: () => actorContext,
+    humanAuthority,
+    requireActorContext: () => admittedActor,
     requireOrgAdmin: (_context: AuthorizedActionContext, reply) => {
       if (role === 'owner' || role === 'admin') return true
       void reply.code(403).send({ error: { code: 'FORBIDDEN' } })

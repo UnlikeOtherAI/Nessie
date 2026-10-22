@@ -1,6 +1,9 @@
+import { mutateCurrentBoardSourceEpoch } from './board-source-attempt-state.js'
+import { BoardSourceAuthorityError, consumeBoardSourceResultAuthority, boardSourceResultAuthorityFor }
+  from '@nessie/team-admin'
 import { createHash, randomUUID } from 'node:crypto'
 
-import { AT_REST_SECRET_PURPOSE, sealSecret } from '@nessie/runtime'
+import { AT_REST_SECRET_PURPOSE, sealSecret, QueueRetryAfterError } from '@nessie/runtime'
 
 import { AdapterNotRegisteredError, resolveBoardSourceAdapter } from '@nessie/board-sources'
 import {
@@ -25,7 +28,7 @@ import { buildWebhookCallback, type BoardSourceSyncDeps } from './board-source-s
  */
 export const renewBoardSourceWebhooks = async (
   deps: BoardSourceSyncDeps,
-  input: { withinMs: number },
+  input: { withinMs: number; sourceEpochs?: Record<string, string> },
 ): Promise<{ renewed: number }> => {
   const { prisma } = deps
   if (!deps.publicApiUrl) return { renewed: 0 }
@@ -51,9 +54,13 @@ export const renewBoardSourceWebhooks = async (
     const context = await loadBoardSourceConnectionContext(
       prisma,
       source.connectionId,
-      deps.encryptionSecret,
-    )
-    if (isBoardSourceCredentialError(context)) continue
+      deps.encryptionSecret, { humanAuthority: deps.humanAuthority, projectId: source.projectId,
+        expectedEpochId: input.sourceEpochs?.[source.id] ?? 'missing-original-epoch' })
+    if (isBoardSourceCredentialError(context)) {
+      if (context.error === 'AUTHORITY_UNAVAILABLE') throw new QueueRetryAfterError(
+        'Current source authorization is unavailable. Webhook renewal will retry.', 30_000)
+      continue
+    }
 
     // A fresh token every time: a renewal that reused the old one would keep a
     // callback URL alive after a leak rather than rotating away from it.
@@ -65,7 +72,10 @@ export const renewBoardSourceWebhooks = async (
         buildWebhookCallback(deps, source.provider, token),
       )
       if (!registration) continue
-      await prisma.boardSource.update({
+      await prisma.$transaction(async tx => {
+        await consumeBoardSourceResultAuthority(tx, { id: source.id,
+          sourceAuthority: boardSourceResultAuthorityFor(context) })
+        await tx.boardSource.update({
         where: { id: source.id },
         data: {
           webhookExternalId: registration.externalId,
@@ -80,12 +90,19 @@ export const renewBoardSourceWebhooks = async (
             : null,
         },
       })
+      })
       renewed += 1
-    } catch {
+    } catch (error) {
+      if (error instanceof BoardSourceAuthorityError) {
+        if (error.reason !== 'denied') throw new QueueRetryAfterError(
+          'Current source authorization is unavailable. Webhook renewal will retry.', 30_000)
+        continue
+      }
       // The board still syncs by polling, so a failed renewal is not an outage.
       // Clearing the expiry stops this sweep retrying it every tick; the next
       // successful sync re-registers from scratch.
-      await prisma.boardSource.update({
+      await mutateCurrentBoardSourceEpoch(prisma, source.id, context.authorityEpochId,
+        tx => tx.boardSource.update({
         where: { id: source.id },
         data: {
           webhookExternalId: null,
@@ -93,7 +110,7 @@ export const renewBoardSourceWebhooks = async (
           webhookTokenHash: null,
           webhookSecretCiphertext: null,
         },
-      })
+      }))
     }
   }
   return { renewed }

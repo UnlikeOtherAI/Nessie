@@ -7,16 +7,17 @@
  * second implementation of an authorization decision — the exact defect Rule
  * zero §4 names. This module is the one place they are bound to Prisma.
  *
- * Every predicate reads live rows. An actor's role and memberships are
+ * Every predicate consumes current authority and reads product grants. An actor's role and memberships are
  * re-resolved per call, never taken from a session claim or a run's
  * enqueue-time snapshot, so revocation takes effect on the next read.
  */
 
 import type { Prisma, PrismaClient } from '@prisma/client'
 import { canReadKnowledgePageVersion } from '@nessie/knowledge'
-import { resolveDisclosureViewer, resolveLiveEntitlements, type DisclosureViewerAuthority } from '@nessie/runtime'
+import { resolveDisclosureViewer, type DisclosureViewerAuthority } from '@nessie/runtime'
 import { projectOwningTeamId } from '@nessie/team-admin'
-import type { DashboardActor, DashboardMembership } from '../index.js'
+import type { DashboardActor, DashboardMembership } from '../access.js'
+import { resolveDashboardActor } from './dashboard-actor.js'
 import { resolveDashboardAccess } from '../access.js'
 import { assertDashboardContentReadable } from './dashboard-source-access.js'
 import { DashboardServiceError } from './dashboards.js'
@@ -39,8 +40,19 @@ export const createDashboardMembership = (
     isProjectMember: async (userId, projectId) =>
       (await prisma.projectMember.count({ where: { userId, projectId } })) > 0,
 
-    isTeamMember: async (userId, teamId) =>
-      (await prisma.teamMember.count({ where: { userId, teamId } })) > 0,
+    isTeamMember: async (userId, teamId) => {
+      if (teamId !== options.authority.teamId) return false
+      const team = await prisma.team.findUnique({ where: { id: teamId },
+        select: { externalTeamId: true } })
+      if (!team) return false
+      if (team.externalTeamId) {
+        const source = options.authority.sourceActor
+        if (!source) return false
+        return Boolean(await resolveDashboardActor(prisma, { userId, teamId, sourceActor: source,
+          organizationId: source.tenant.organizationId }))
+      }
+      return (await prisma.teamMember.count({ where: { userId, teamId } })) > 0
+    },
 
     isChannelMember: async (userId, channelId) => {
       const channel = await prisma.channel.findFirst({
@@ -54,18 +66,9 @@ export const createDashboardMembership = (
       } })
       if (!team) return false
       if (channel.dashboardId) {
-        const actor = await resolveDashboardActor(prisma, { userId, organizationId: channel.organizationId })
+        const actor = await resolveDashboardActor(prisma, { userId, organizationId: channel.organizationId,
+          sourceActor: options.authority.sourceActor, teamId: options.authority.teamId })
         if (!actor) return false
-        const entitlements = options.authority.liveEntitlements ?? await resolveLiveEntitlements(prisma, {
-          organizationId: channel.organizationId, userId, uoaIdentity: options.authority.uoaIdentity,
-          allowStoredIdentity: options.authority.allowStoredUoaIdentity,
-        })
-        if (entitlements.kind === 'denied') return false
-        if (entitlements.kind === 'uoa') {
-          if (!entitlements.teamIds.includes(options.authority.teamId)) return false
-          const role = entitlements.organizationRole
-          actor.role = role === 'owner' || role === 'admin' ? role : 'member'
-        }
         const decision = await resolveDashboardAccess({
           prisma, actor, membership, resource: { type: 'dashboard', id: channel.dashboardId }, capability: 'view',
         })
@@ -140,7 +143,9 @@ export const createDashboardMembership = (
      * removed from a channel revokes a channel grant on the next read.
      */
     subjectsForActor: async (actor: DashboardActor) => {
-      if (options.authority.uoaIdentity || options.authority.liveEntitlements?.kind === 'uoa'
+      if (!await resolveDashboardActor(prisma, { ...actor, sourceActor: options.authority.sourceActor,
+        teamId: options.authority.teamId })) return []
+      if (options.authority.sourceActor || options.authority.uoaIdentity || options.authority.liveEntitlements?.kind === 'uoa'
         || options.authority.liveEntitlements?.kind === 'denied') {
         const viewer = await resolveDisclosureViewer(prisma, actor.organizationId, actor.userId, options.authority)
         if (viewer.kind !== 'user') return []
@@ -172,32 +177,4 @@ export const createDashboardMembership = (
   return membership
 }
 
-/**
- * Resolves the acting member from the live OrganizationMember row.
- *
- * Returns null for a deactivated membership: a run enqueued while someone was
- * active must not keep acting after they are deactivated, which is the same
- * rule the PA provisioning tools and the scheduled-trigger poller enforce.
- */
-export const resolveDashboardActor = async (
-  prisma: PrismaClient | Prisma.TransactionClient,
-  input: { organizationId: string; userId: string; agentId?: string },
-): Promise<DashboardActor | null> => {
-  const member = await prisma.organizationMember.findFirst({
-    where: {
-      organizationId: input.organizationId,
-      userId: input.userId,
-      deactivatedAt: null,
-    },
-    select: { role: true },
-  })
-  if (!member) return null
-
-  const role = member.role === 'owner' || member.role === 'admin' ? member.role : 'member'
-  return {
-    userId: input.userId,
-    organizationId: input.organizationId,
-    role,
-    ...(input.agentId ? { agentId: input.agentId } : {}),
-  }
-}
+export { resolveDashboardActor } from './dashboard-actor.js'

@@ -12,7 +12,7 @@ import {
   createDashboardMembership,
   resolveDashboardActor,
 } from '@nessie/dashboard'
-import { formatZodIssues, isAdminActor } from '@nessie/schemas'
+import { formatZodIssues } from '@nessie/schemas'
 import { sendApiError } from '../lib/api.js'
 import { sendRevisionConflict } from '../lib/if-match.js'
 import type { RouteDeps } from './types.js'
@@ -72,17 +72,17 @@ export const createDashboardRouteContext = (deps: DashboardRouteDeps) => {
     const actor = await resolveDashboardActor(prisma, {
       organizationId: actorContext.tenant.organizationId,
       userId: actorContext.actor.actorId,
+      sourceActor: actorContext,
+      teamId: actorContext.tenant.teamId,
     })
     if (!actor) {
       sendApiError(reply, 403, 'DASHBOARD_FORBIDDEN', 'membership is not active')
       return null
     }
-    // Request admission owns the live SSO role; the local row can lag it.
-    actor.role = isAdminActor(actorContext) ? 'admin' : 'member'
     return {
       prisma,
       membership: createDashboardMembership(prisma, {
-        authority: { teamId: actorContext.tenant.teamId ?? null, uoaIdentity: actorContext.actionContext.uoaIdentity },
+        authority: { sourceActor: actorContext, teamId: actorContext.tenant.teamId ?? null },
       }),
       actor,
     }

@@ -118,6 +118,8 @@ runDatabaseTest('generic worker executes a real effect and returns its scoped re
     } })
     const returnedPayload = RunExecuteJobPayloadSchema.parse(queuedReturn.payload)
     const { loadRunContext } = await import('../../src/run/execute/run-context.js')
+    const { createWorkerHumanAuthority } = await import('../../src/run/human-authority.js')
+    await createWorkerHumanAuthority(pipeline.deps, returnedPayload.actorContext)()
     const parentContext = await loadRunContext(prisma, returnedPayload)
     assert(parentContext)
     const { readReturnedWorkerEvidence, listReturnedWorkerEvidence } =

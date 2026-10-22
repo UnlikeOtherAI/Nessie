@@ -208,6 +208,7 @@ export const runTicketSearchRemoteTool = async (
   }
 
   const outcome = await searchRemoteTickets(context.prisma, {
+    humanAuthority: context.humanAuthorityAdmission,
     organizationId: member.organizationId,
     projectIds,
     text: args.text,

@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto'
 import type { SsoTheme } from '../contracts/auth.js'
 import type { UoaSessionIdentity } from '@nessie/schemas'
 import { safeFetch } from '@nessie/runtime'
@@ -20,6 +21,7 @@ import {
   type UoaSessionHttpDeps,
   type UoaTeamDirectory,
 } from './uoa-team-directory.js'
+export { readUoaLocale, writeUoaLocale } from './uoa-locale.js'
 import { requestUoaRefreshTokens } from './uoa-session-refresh-request.js'
 
 export type {
@@ -29,6 +31,8 @@ export type {
 } from './uoa-team-directory.js'
 
 type UoaTokenResponse = {
+  assurance_ref?: unknown
+  assurance_expires_at?: unknown
   access_token?: unknown
   expires_in?: unknown
   refresh_token?: unknown
@@ -45,6 +49,8 @@ export type UoaSessionExchange = {
     uoaTokenVersion: number
     team: ExternalAuthTeam
   }
+  assurance?: { id: string; assuranceId: string; reference: string; expiresAt: Date;
+  clientDomain: string; connectionId?: string }
   refreshToken: string
   refreshTokenExpiresInSeconds: number
   teamDirectory?: UoaTeamDirectory
@@ -205,11 +211,26 @@ export const parseUoaSessionExchange = (
   ) {
     throw new Error('[uoa] token response carried an incomplete session proof')
   }
+  const assuranceRef = trimString(payload.assurance_ref)
+  const assuranceId = trimString(claims.assurance_id)
+  const expiresAt = typeof payload.assurance_expires_at === 'string'
+    ? new Date(payload.assurance_expires_at) : undefined
+  const carriesAssurance = assuranceRef || assuranceId || payload.assurance_expires_at !== undefined
+  if (carriesAssurance && (!assuranceRef || !assuranceId || !expiresAt
+    || !Number.isFinite(expiresAt.getTime()) || expiresAt.getTime() <= Date.now())) {
+    throw new Error('[uoa] token response carried incomplete assurance proof')
+  }
+  const assurance = assuranceRef && assuranceId && expiresAt
+    ? { id: randomUUID(), assuranceId, reference: assuranceRef, expiresAt, clientDomain: settings.domain,
+      ...(trimString(claims.assurance_connection_id)
+        ? { connectionId: trimString(claims.assurance_connection_id) } : {}) } : undefined
   return { accessToken, exchange: {
     accessToken,
     configUrl,
+    ...(assurance ? { assurance } : {}),
     identity: {
       ...identity,
+      ...(assurance ? { assuranceCredentialId: assurance.id } : {}),
       externalSubject: identity.externalSubject,
       uoaTokenVersion: identity.uoaTokenVersion,
       team: identity.team,
@@ -230,54 +251,6 @@ const uoaFetchOptions = (options?: UoaSessionHttpDeps) => ({
   ...(options?.resolveHost ? { resolveHost: options.resolveHost } : {}),
   maxRedirects: 0,
 })
-
-/** Read the ecosystem-wide locale using the fresh, server-held access token. */
-export const readUoaLocale = async (
-  accessToken: string,
-  options?: UoaSessionHttpDeps,
-): Promise<unknown> => {
-  const settings = loadUoaSettings()
-  const url = new URL(`${settings.baseUrl}/settings/me/global`)
-  url.searchParams.set('domain', settings.domain)
-  const response = await safeFetch(url, {
-    method: 'GET',
-    headers: {
-      Accept: 'application/json',
-      Authorization: `Bearer ${clientHash(settings)}`,
-      'X-UOA-Access-Token': accessToken,
-    },
-    signal: AbortSignal.timeout(5_000),
-  }, uoaFetchOptions(options))
-  if (response.status === 404) return undefined
-  if (!response.ok) throw new Error(`[uoa] user locale read returned ${response.status}`)
-  const payload = await response.json() as { settings?: { locale?: unknown } }
-  return payload.settings?.locale
-}
-
-/** Replace the ecosystem-wide locale; the browser never receives this token. */
-export const writeUoaLocale = async (
-  accessToken: string,
-  locale: string,
-  options?: UoaSessionHttpDeps,
-): Promise<void> => {
-  const settings = loadUoaSettings()
-  const url = new URL(`${settings.baseUrl}/settings/me/global`)
-  url.searchParams.set('domain', settings.domain)
-  const response = await safeFetch(url, {
-    method: 'PATCH',
-    headers: {
-      Accept: 'application/json',
-      Authorization: `Bearer ${clientHash(settings)}`,
-      'Content-Type': 'application/json',
-      'X-UOA-Access-Token': accessToken,
-    },
-    body: JSON.stringify({ settings: { locale } }),
-    signal: AbortSignal.timeout(5_000),
-  }, uoaFetchOptions(options))
-  if (!response.ok) throw new Error(`[uoa] user locale write returned ${response.status}`)
-  const payload = await response.json() as { settings?: { locale?: unknown } }
-  if (payload.settings?.locale !== locale) throw new Error('[uoa] user locale write was not confirmed')
-}
 
 export const ensureStoredConfigUrl = (
   settings: UoaSettings,

@@ -30,6 +30,10 @@ export type CredentialBundle = {
  * identity it belongs to. Adapters never touch Prisma or the secret store.
  */
 export type ConnectionContext = {
+  authorityEpochId?: string
+  teamId?: string
+  /** Original grant, same absolute admission deadline; never refreshes authority at each hop. */
+  assertCurrent?: () => Promise<void>
   connectionId: string
   organizationId: string
   ownerUserId: string

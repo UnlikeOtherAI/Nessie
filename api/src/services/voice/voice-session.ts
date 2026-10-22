@@ -1,11 +1,13 @@
 import type { PrismaClient, VoiceInstallation, VoiceSession } from '@prisma/client'
 import type { LedgerIdentityService } from '@nessie/runtime'
 import type { AuthorizedActionContext, VoiceInstallationPlatform } from '@nessie/schemas'
-import { AuthorizedActionContextSchema } from '@nessie/schemas'
+import { AuthorizedActionContextSchema, UoaSessionIdentitySchema } from '@nessie/schemas'
+import type { UoaRosterDeps } from '@nessie/team-admin'
 
 import { LedgerVoiceError, ledgerDeviceId, mintVoiceCredential } from './ledger-gemini-live.js'
 import { resolveVoiceLimits } from './voice-context.js'
-import { resolveUoaLocalSessionContext } from '../uoa-session-context.js'
+import { readDelegatedCredentialAuthority } from '../uoa-delegated-credential-authority.js'
+import { authorizeUoaRequest } from '../uoa-request-authorization.js'
 
 /**
  * Voice-call lifecycle: registering an installation, starting a call, and
@@ -204,6 +206,7 @@ export const startVoiceSession = async (
       uoaOrganizationId: uoa?.organizationId ?? null,
       uoaTeamId: uoa?.teamId ?? null,
       uoaTokenVersion: uoa?.tokenVersion ?? null,
+      uoaAssuranceCredentialId: uoa?.assuranceCredentialId ?? null,
       ledgerSessionId: credential.sessionId,
       ledgerSessionIds: [credential.sessionId],
       model: credential.model,
@@ -258,6 +261,7 @@ export const voiceSessionBillingContext = async (
   actorContext: AuthorizedActionContext,
   session: VoiceSession,
   minting = false,
+  deps: UoaRosterDeps & { authorize?: typeof authorizeUoaRequest } = {},
 ): Promise<AuthorizedActionContext> => {
   const current = actorContext.actionContext.uoaIdentity
   if (!session.uoaSubject || !session.uoaOrganizationId || !session.uoaTeamId) {
@@ -268,40 +272,38 @@ export const voiceSessionBillingContext = async (
     || current.organizationId !== session.uoaOrganizationId) {
     throw new VoiceSessionError('VOICE_SESSION_IDENTITY_CHANGED', 'Call identity changed.', 403)
   }
-  if (minting) {
-    try {
-      await resolveUoaLocalSessionContext(prisma, {
-        identity: {
-          subject: current.subject,
-          organizationId: session.uoaOrganizationId,
-          teamId: session.uoaTeamId,
-          tokenVersion: current.tokenVersion,
-        },
-        userId: session.userId,
-      })
-    } catch {
-      throw new VoiceSessionError('VOICE_SESSION_TEAM_REVOKED', 'Call team is unavailable.', 403)
-    }
-  }
   const channel = await prisma.channel.findUnique({
     where: { id: session.channelId }, select: { teamId: true, projectId: true },
   })
   if (!channel || !channel.projectId) throw new VoiceSessionError('VOICE_SESSION_TEAM_REVOKED', 'Call team is unavailable.', 403)
+  if (minting) {
+    const authority = await readDelegatedCredentialAuthority(prisma, {
+      userId: session.userId, organizationId: actorContext.tenant.organizationId,
+      teamId: channel.teamId, identity: originalVoiceIdentity(session),
+    }, deps.authorize ?? ((org, identity) => authorizeUoaRequest(org, identity, deps)))
+    if (authority.status !== 'allowed') throw new VoiceSessionError(
+      authority.status === 'unavailable' ? 'UOA_AUTHORIZATION_UNAVAILABLE' : 'VOICE_SESSION_TEAM_REVOKED',
+      'Call team is unavailable.', authority.status === 'unavailable' ? 503 : 403,
+    )
+  }
   return AuthorizedActionContextSchema.parse({
     ...actorContext,
     tenant: { ...actorContext.tenant, teamId: channel.teamId, projectId: channel.projectId },
     actionContext: {
       ...actorContext.actionContext,
       teamId: channel.teamId,
-      uoaIdentity: {
-        subject: session.uoaSubject,
-        organizationId: session.uoaOrganizationId,
-        teamId: session.uoaTeamId,
-        tokenVersion: current.tokenVersion,
-      },
+      uoaIdentity: originalVoiceIdentity(session),
     },
   })
 }
+
+const originalVoiceIdentity = (session: VoiceSession) => UoaSessionIdentitySchema.parse({
+  subject: session.uoaSubject,
+  organizationId: session.uoaOrganizationId,
+  teamId: session.uoaTeamId,
+  tokenVersion: session.uoaTokenVersion,
+  ...(session.uoaAssuranceCredentialId ? { assuranceCredentialId: session.uoaAssuranceCredentialId } : {}),
+})
 
 /**
  * Loads a call whose record has not been written yet.
@@ -342,6 +344,7 @@ export type RotateVoiceSessionInput = {
   ledgerIdentity: LedgerIdentityService | null
   session: VoiceSession
   env?: NodeJS.ProcessEnv
+  rosterDeps?: UoaRosterDeps
 }
 
 /**
@@ -364,7 +367,7 @@ export const rotateVoiceSession = async (
   })
 
   const credential = await mintVoiceCredential({
-    actorContext: await voiceSessionBillingContext(prisma, input.actorContext, input.session, true),
+    actorContext: await voiceSessionBillingContext(prisma, input.actorContext, input.session, true, input.rosterDeps),
     deviceId: ledgerDeviceId(input.session.installationId, input.authSecret),
     ledgerIdentity: input.ledgerIdentity,
     env,

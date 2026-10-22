@@ -17,38 +17,8 @@ language. The SSO provider's own pages retain their provider-controlled copy.
 
 ### 4.2 Self-hosted auth model
 
-Self-hosted Nessie must support a configurable provider system for authentication.
-
-That means:
-
-- one or more SSO providers may be configured,
-- local deployments can choose their own identity provider,
-- the login experience shows a language picker and the configured providers
-  before opening SSO, including when a provider advertises `autoRedirect`.
-
-Supported auth-provider concept shape:
-
-- `providerId`
-- `type`
-- `label`
-- `enabled`
-- `autoRedirect`
-- `issuerUrl`
-- `clientId`
-- `scopes`
-- `mappingRules`
-
-The public `GET /api/auth/providers` descriptor returns `providerId`, `type`,
-`label`, `enabled`, `autoRedirect`, and a derived `url` — the authenticator's
-public address (`issuerUrl` for OIDC/custom; the UOA base URL, `UOA_BASE_URL`,
-for `uoa`). The admin Profile page renders this as the provider's friendly name
-plus the URL as a subtitle.
-
-Target provider types:
-
-- OIDC
-- SAML via gateway/adapter
-- custom UOA adapter for `authentication.unlikeotherai.com`
+The [authentication provider contract](auth-providers.md) defines supported
+provider descriptors, self-hosted choices and the exclusive UOA authority boundary.
 
 ### 4.3 Local login-page behavior
 

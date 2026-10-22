@@ -27,7 +27,7 @@ export const resolveFixedOAuthClient = async (input: {
   if (!clientId) throw new McpOAuthError('oauth_needs_client', 'This app needs your own OAuth client.')
   const clientSecretRef = clientSecret && input.secretStore
     ? await input.secretStore.put({ accessToken: clientSecret }) : undefined
-  if (clientSecret && !clientSecretRef && !input.config.clientId) {
+  if (clientSecret && !clientSecretRef) {
     throw new McpOAuthError(MCP_OAUTH_ERROR_CODES.REGISTRATION_FAILED,
       'No encrypted client secret store is available.')
   }

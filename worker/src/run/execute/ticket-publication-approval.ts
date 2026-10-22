@@ -1,5 +1,6 @@
+import { privateTicketOwnerGrantForActor } from '@nessie/runtime'
 import { canAccessAttachment } from '@nessie/dashboard'
-import { resolveLiveEntitlementDecision, resolvePrivateTicketWorkAuthority } from '@nessie/runtime'
+import { withPrivateTicketOwnerAttachmentReader, consumePrivateTicketOwnerGrant, resolvePrivateTicketWorkAuthority } from '@nessie/runtime'
 import {
   FrozenTicketCommentPublicationSchema, TASK_COMMENT_MAX_CHARS, TICKET_PUBLICATION_FILE_MAX,
   type AuthorizedActionContext, type FrozenTicketCommentPublication,
@@ -33,7 +34,8 @@ export const privateTicketPublicationAuthority = async (
   if (!run?.ticketWorkId) return null
   return resolvePrivateTicketWorkAuthority(prisma, { organizationId: context.channel.organizationId,
     agentId: context.agent.id, runId: context.run.id, threadId: context.run.threadId,
-    ticketWorkId: run.ticketWorkId, taskId: ticketId, mode: 'mutate' })
+    ticketWorkId: run.ticketWorkId, taskId: ticketId, mode: 'mutate' },
+    { ownerGrant: privateTicketOwnerGrantForActor(actorContext) })
 }
 
 const requestMatchesDraft = (args: z.infer<typeof Requested>, draft: FrozenTicketCommentPublication): boolean =>
@@ -60,25 +62,31 @@ export const freezeTicketPublicationApproval = async (
     if (frozen.approval.status !== 'pending' || frozen.approval.expiresAt <= new Date()
       || !requestMatchesDraft(args, frozen.draft)
       || frozen.draft.basisHash !== ticketPublicationBasisHash(basis, privateSources)) throw ticketPublicationRefused()
-    await assertLiveTicketPublication(prisma, frozen.draft)
+    await assertLiveTicketPublication(prisma, frozen.draft,
+      { ownerGrant: privateTicketOwnerGrantForActor(actorContext) })
     draft = frozen.draft
   } else {
     draft = await prepareTicketCommentPublication(prisma, { ...args, organizationId: authority.organizationId,
       agentId: authority.agentId, runId: context.run.id, threadId: context.run.threadId,
       ticketWorkId: authority.workId, basis, privateSources,
     }, { fileService: fileServiceFor(prisma), encryptionSecret: resolveWorkerAtRestKeyRing(),
+      ownerGrant: privateTicketOwnerGrantForActor(actorContext),
       canOwnerReadOriginal: async (attachmentId, ownerUserId, teamId) => {
         if (ownerUserId !== authority.ownerUserId || teamId !== authority.teamId) return false
-        const decision = await resolveLiveEntitlementDecision(prisma, { organizationId: authority.organizationId,
-          userId: ownerUserId, allowStoredIdentity: true })
+        const decision = await consumePrivateTicketOwnerGrant(prisma, privateTicketOwnerGrantForActor(actorContext),
+          { organizationId: authority.organizationId, ownerUserId, teamId })
         if (decision.status !== 'allowed') return false
         const original = await prisma.attachment.findFirst({ where: {
           id: attachmentId, organizationId: authority.organizationId,
         } })
-        return original !== null && canAccessAttachment(prisma, original, {
-          organizationId: authority.organizationId, teamId, userId: ownerUserId,
-          liveEntitlements: decision.entitlements,
-        })
+        return original !== null && withPrivateTicketOwnerAttachmentReader(prisma,
+          privateTicketOwnerGrantForActor(actorContext), { workId: authority.workId, taskId: authority.taskId,
+            projectId: authority.projectId, attachmentId, ownerUserId,
+            organizationId: authority.organizationId, teamId },
+          async sourceActor => canAccessAttachment(prisma, original, {
+            organizationId: authority.organizationId, teamId, userId: ownerUserId,
+            sourceActor, liveEntitlements: decision.entitlements,
+          }))
       },
     })
   }
@@ -114,7 +122,8 @@ export const resolveFrozenTicketPublicationApproval = async (
     [...context.consumedSources.list(), ...context.consumedSources.organizationWideReads()],
     context.consumedSources.privateConversationSources(),
   )
-  await assertLiveTicketPublication(prisma, draft, { runId: context.run.id })
+  await assertLiveTicketPublication(prisma, draft, { runId: context.run.id,
+    ownerGrant: privateTicketOwnerGrantForActor(actorContext) })
   const verified = await verifyToolApprovalProof(prisma, { approvalId: proof.approvalId,
     argsHash: hashJsonValue(draft), continuationRunId: context.run.id, organizationId: authority.organizationId,
     proof: proof.approvalProof, toolName: 'ticket_comment_add' })

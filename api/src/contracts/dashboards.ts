@@ -10,6 +10,7 @@ export const CreateDashboardBodySchema = z.object({
 }).strict()
 
 export const CreateSourceBodySchema = z.object({
+  sourceId: z.string().uuid().optional(),
   name: z.string().trim().min(1).max(80),
   origin: z.string().trim().min(1).max(300),
   path: z.string().trim().max(500).optional(),

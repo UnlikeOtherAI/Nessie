@@ -1,3 +1,4 @@
+import { createLivePersonDisplayResolver } from '@nessie/team-admin'
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import test from 'node:test'
@@ -24,6 +25,7 @@ const withInbox = async (run: (fixture: OverviewFixture, app: App) => Promise<vo
   const fixture = await createOverviewFixture(prisma)
   const app = Fastify()
   const deps = {
+    personDisplays: createLivePersonDisplayResolver(),
     prisma,
     requireActorContext: () => overviewActor(fixture.org.id, fixture.me.id),
     requireUserActor: () => true,

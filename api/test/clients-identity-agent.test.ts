@@ -36,14 +36,20 @@ const fixture = (changes: { humanOrigin?: boolean; teamMember?: boolean; manager
       } }
     } },
     organization: { findUnique: async () => ({ externalOrgId: null }) },
-    teamMember: { findFirst: async () => changes.teamMember === false ? null : { teamId } },
+    user: { findUnique: async () => ({ uoaSub: null }) },
+    team: { findFirst: async () => ({ externalOrgId: null, externalTeamId: null, systemManaged: false }) },
+    teamMember: { findFirst: async () => changes.teamMember === false ? null : { teamId },
+      findUnique: async () => changes.teamMember === false ? null : { id: 'member' } },
     commsEndpointAgentAccess: { findMany: async () => [{ endpointId, grantedByUserId: sponsorId,
       endpoint: { provider: 'facebook' } }],
       findUnique: async (query: { where: { endpointId_agentId: { endpointId: string } } }) =>
         query.where.endpointId_agentId.endpointId === endpointId
-          ? { agentId, mode: 'respond', grantedByUserId: sponsorId } : null },
+          ? { id: 'access-1', agentId, mode: 'respond', grantedByUserId: sponsorId,
+            authorizationOrigin: null, questionRevision: 0 } : null },
     commsEndpoint: { findMany: async () => [{ id: endpointId, teamId },
-      { id: otherEndpointId, teamId }] },
+      { id: otherEndpointId, teamId }],
+      findUnique: async ({ where }: { where: { id: string } }) => ({ id: where.id,
+        organizationId, teamId, provider: 'facebook', status: 'active' }) },
     commsConversation: { findFirst: async () => ({ streams: [{ stream: {
       endpointId: otherEndpointId, endpoint: { teamId, grants: [] },
     } }] }) },
@@ -52,7 +58,9 @@ const fixture = (changes: { humanOrigin?: boolean; teamMember?: boolean; manager
     } } }] },
     commsEndpointGrant: { findUnique: async () => ({ role: changes.manager === false ? 'viewer' : 'manager' }),
       findMany: async () => [] },
-    organizationMember: { count: async () => 1 },
+    organizationMember: { count: async () => 1, findFirst: async () => ({ id: 'member' }) },
+    agent: { findUnique: async () => ({ organizationId, teamId, visibility: 'team', agentKind: 'shared',
+      systemManaged: false, deletedAt: null, executionMode: 'inference' }) },
     commsContact: { findFirst: async () => ({ id: '88888888-8888-4888-8888-888888888888' }) },
     commsContactIdentityAssignment: { findUnique: async () => null },
     commsContactIdentity: { findMany: async (query: { where?: { contactId?: { in: string[] } } }) =>

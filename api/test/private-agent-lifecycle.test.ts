@@ -145,7 +145,8 @@ dbTest('owner deactivation pauses only private-agent triggers exactly once', asy
     assert.equal(await prisma.userAlert.count({ where: { organizationId } }), 0)
 
     await setOrganizationMemberDeactivated(prisma, { ...input, deactivated: false })
-    assert.equal(await countPausedPrivateAgents(prisma, organizationId), 0)
+    assert.equal(await countPausedPrivateAgents(prisma, organizationId), 1,
+      'reactivation leaves the private trigger paused until its owner explicitly enables it')
     const afterReactivation = await prisma.agentTrigger.findUniqueOrThrow({
       where: { id: privateTrigger.id },
     })

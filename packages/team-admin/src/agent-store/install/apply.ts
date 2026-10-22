@@ -275,6 +275,7 @@ export const installAgentListing = async (
   if (picture) stagedAttachments.add(picture)
   const color = AgentAvatarBackgroundColorSchema.safeParse(version.config.avatarBackgroundColor)
   const agent = await createAgentRecord(prisma, {
+    sourceActor: actor,
     skillPolicy: version.config.skillPolicy,
     ...(picture ? { avatarAttachmentId: picture } : {}),
     ...(color.success ? { avatarBackgroundColor: color.data } : {}),

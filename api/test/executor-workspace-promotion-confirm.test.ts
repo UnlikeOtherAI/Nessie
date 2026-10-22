@@ -238,7 +238,9 @@ runDatabaseTest('confirming a workspace promotion tells every open screen its ca
       where: { binding: { executor: { organization: { name: organizationName } } } },
       select: { queueJobId: true },
     })
-    await prisma.executorCommand.deleteMany({ where: { binding: { executor: { organization: { name: organizationName } } } } })
+    await prisma.executorCommand.deleteMany({
+      where: { binding: { executor: { organization: { name: organizationName } } } },
+    })
     await prisma.executorBinding.deleteMany({ where: { executor: { organization: { name: organizationName } } } })
     await prisma.queueJob.deleteMany({ where: { id: { in: queueJobs.map((job) => job.queueJobId) } } })
     await prisma.executor.deleteMany({ where: { organization: { name: organizationName } } })
@@ -281,6 +283,12 @@ runDatabaseTest('confirming a workspace promotion tells every open screen its ca
   assert.equal(body.data.promotionId, world.promotionId)
   assert.equal(body.data.executorId, world.executorId)
   assert.ok(typeof body.data.commandId === 'string', 'the promotion was queued as a command')
+  const command = await prisma.executorCommand.findUniqueOrThrow({
+    where: { id: body.data.commandId as string },
+  })
+  const source = command.humanAuthority as { actor: { actorId: string }; actionContext: Record<string, unknown> }
+  assert.equal(source.actor.actorId, world.userId, 'promotion keeps the actual prepared caller')
+  assert.equal('roles' in source.actionContext, false)
   assert.equal('closedReviewCards' in body.data, false, 'the closed cards are the route’s to announce, not to return')
 
   const promotion = await prisma.executorContinuation.findUniqueOrThrow({ where: { id: world.promotionId } })

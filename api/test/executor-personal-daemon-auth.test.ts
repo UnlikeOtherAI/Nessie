@@ -25,11 +25,14 @@ const fixture = () => {
   const host = { id: hostId, connectionEpoch: 1, executorId, organizationId, custodianUserId: ownerId,
     publicKey: key, publicKeyFingerprint: personalCompanionKeyFingerprint(key), transport: 'executor', role: 'chatgpt',
     personalProfileId: profileId, personalDelegationId: delegationId, personalTeamId: teamId }
-  const delegation = { id: delegationId, executorId, profileId, organizationId, teamId, ownerUserId: ownerId,
+  const delegation = { uoaIdentity: null, id: delegationId, executorId, profileId, organizationId, teamId,
+    ownerUserId: ownerId,
     ownerSubject: `local:${ownerId}`, identityIssuer: 'http://127.0.0.1:5454/.well-known/nessie-local-identity',
     serverOrigin: 'http://127.0.0.1:5454', publicKey: key, publicKeyFingerprint: host.publicKeyFingerprint,
     parentConnectionEpoch: 1n, expiresAt: new Date(Date.now() + 60_000), revokedAt: null, receiptOnlyAt: null }
   const prisma = {
+    $transaction: async () => { throw new Error('Read projection fixture does not mutate') },
+    $queryRaw: async () => [],
     localInferenceHost: { findFirst: async () => revoked ? null : { ...host, personalDelegation: delegation } },
     executorPersonalInferenceDelegation: { findFirst: async ({ where }: {
       where: { parentConnectionEpoch: bigint; publicKey: string; publicKeyFingerprint: string; profileId: string },
@@ -43,10 +46,10 @@ const fixture = () => {
         }
         return captured
       })() : null },
-    executor: { findFirst: async () => ({ activeConnectionEpoch: parentEpoch, organizationId,
+    executor: { findFirst: async () => ({ activeConnectionEpoch: parentEpoch, machinePublicKey: null, organizationId,
       pairingOwnerUserId: ownerId, pairingTeamId: teamId }) },
     organization: { findUnique: async () => ({ externalOrgId: null }) },
-    user: { findUnique: async () => ({ uoaSub: null }) },
+    user: { findUnique: async () => ({ uoaSub: null, tokenVersion: 0 }) },
     team: { findFirst: async () => ({ externalOrgId: null, externalTeamId: null }) },
     teamMember: { findFirst: async () => member ? { userId: ownerId } : null },
   } as unknown as PrismaClient

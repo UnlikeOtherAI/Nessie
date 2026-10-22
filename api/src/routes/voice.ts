@@ -194,16 +194,16 @@ export const registerVoiceRoutes = (app: FastifyInstance, deps: RouteDeps): void
         threadId: target.thread.id,
       })
 
-      const [seedTurns, names] = await Promise.all([
+      const [seedTurns, people] = await Promise.all([
         loadVoiceSeedTurns(prisma, {
+          sourceActor: actorContext,
           organizationId: actorContext.tenant.organizationId,
           threadId: target.thread.id,
           viewerUserId: actorContext.actor.actorId,
         }),
-        organizationPersonNames(prisma, {
-          organizationId: actorContext.tenant.organizationId,
-          uoaIdentity: actorContext.actionContext.uoaIdentity,
-        })([actorContext.actor.actorId]),
+        organizationPersonNames(prisma, { organizationId: actorContext.tenant.organizationId,
+          teamId: actorContext.tenant.teamId!, uoaIdentity: actorContext.actionContext.uoaIdentity },
+        deps.personDisplays)([actorContext.actor.actorId]),
       ])
 
       const catalog = await voiceSessionCatalog(prisma, started.session.id)
@@ -229,7 +229,7 @@ export const registerVoiceRoutes = (app: FastifyInstance, deps: RouteDeps): void
               agentSpeakingStyle: target.agent.speakingStyle ?? null,
               agentSystemPrompt: target.agent.systemPrompt ?? null,
               toolNames: voiceToolNames(),
-              userDisplayName: names.get(actorContext.actor.actorId) ?? null,
+              userDisplayName: people.get(actorContext.actor.actorId) ?? null,
             }),
             seedTurns,
             functionDeclarations: catalog.functionDeclarations,
@@ -267,6 +267,7 @@ export const registerVoiceRoutes = (app: FastifyInstance, deps: RouteDeps): void
         authSecret,
         ledgerIdentity,
         session,
+        rosterDeps: { assuranceResolver: deps.uoaAssuranceResolver },
       })
       const catalog = await voiceSessionCatalog(prisma, rotated.session.id)
       return createApiResponse(
@@ -379,7 +380,8 @@ export const registerVoiceRoutes = (app: FastifyInstance, deps: RouteDeps): void
         name: body.name,
         args: body.args,
         providerCallId: body.providerCallId,
-        context: { actorContext, ledgerIdentity, prisma, session },
+        context: { actorContext, ledgerIdentity, prisma, session,
+          rosterDeps: { assuranceResolver: deps.uoaAssuranceResolver } },
       })
 
       return createApiResponse(VoiceToolCallResponseSchema.parse({ result, replayed, catalog }))

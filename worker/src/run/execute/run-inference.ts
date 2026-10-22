@@ -1,3 +1,6 @@
+import type { RunInference, RunUtilityOptions } from './run-inference-contract.js'
+export { hasDocumentComposeTool, type RunInference, type RunUtilityOptions } from './run-inference-contract.js'
+import { startHumanAuthorityMonitor } from '../human-authority-monitor.js'
 import { loadConfig } from '@nessie/config'
 import { resolveRunOutputCapacity, resolveStageOutputTokens, type InferenceOutputCapacity } from '../inference-output-capacity.js'
 import { runRootBudgetedInference } from './root-inference-admission.js'
@@ -9,7 +12,6 @@ import {
   EMPTY_TOOL_CATALOG_SNAPSHOT,
   type InferenceResult,
   type JsonObjectResponseFormat,
-  type RunDecisionEvaluator,
   type InvocationRecord,
   type ProviderMessage,
   type ToolSchemaDescriptor,
@@ -18,10 +20,8 @@ import {
   parseRunId,
   reasoningEffortForAgentEffort,
   type RunExecuteJobPayload,
-  type WorkerModelSnapshot,
 } from '@nessie/schemas'
-import { KB_DOCUMENT_COMPOSE_TOOL_ID, resolveWorkIdleLimitMs } from '@nessie/runtime'
-import type { DelegateToolResultCapture } from '../delegate.js'
+import { resolveWorkIdleLimitMs } from '@nessie/runtime'
 import {
   buildDirectRoute, persistInvocationLedgerEvents, runInferenceGraph, type PrepareProviderMessages,
 } from '../inference.js'
@@ -45,70 +45,6 @@ import {
 } from './provenanced-provider-input.js'
 
 const runtimeModelConfig = loadConfig().model
-
-export type RunUtilityOptions = {
-  /** Structural child attribution for root reservations, never model-supplied authority. */
-  child?: true
-  /**
-   * The messages extend the latest main turn's: send them on the run's own
-   * model through that turn's image step, so the shared prefix reaches the
-   * provider exactly as the main turn sent it.
-   */
-  continuesMainCall?: true
-  responseFormat?: JsonObjectResponseFormat
-  toolResults?: DelegateToolResultCapture[]
-  signal?: AbortSignal
-  utilityPurpose?: 'utility' | 'follow_up_review' | 'reviewer'
-  /** Non-content diagnostics, computed before the first durable usage write. */
-  invocationMetadata?: (outputText: string) => Record<string, unknown>
-}
-
-export const hasDocumentComposeTool = (tools: ToolSchemaDescriptor[]): boolean =>
-  tools.some((tool) => tool.toolName === KB_DOCUMENT_COMPOSE_TOOL_ID)
-
-/**
- * How this run calls the model. One construction point for every inference the
- * run makes â€” the main turn, delegate sub-agents, compaction and checkpoint
- * notes â€” so all of them carry identical routing, credentials, and signed
- * attribution. Only the model id and the streaming callbacks differ.
- */
-export type RunInference = {
-  /** The lane every call of this run takes; the completion review's form follows it. */
-  lane: WorkerModelSnapshot['lane']
-  workerModelSnapshot: WorkerModelSnapshot
-  /** True when the current main turn already streamed text to the thread. */
-  consumeStreamedFlag: () => boolean
-  runMain: (
-    messages: ProviderMessage[],
-    tools: ToolSchemaDescriptor[],
-    options?: {
-      maxOutputTokens?: number
-      /** Run once the call's model is known; see `PrepareProviderMessages`. */
-      prepareMessages?: PrepareProviderMessages
-      stream?: boolean
-      signal?: AbortSignal
-    },
-  ) => Promise<InferenceResult>
-  /**
-   * Silent, non-streaming inference on the pinned utility model (falling back
-   * to the run's own model). Used by sub-agents and by the note calls.
-   */
-  runUtility: (
-    messages: ProviderMessage[],
-    tools: ToolSchemaDescriptor[],
-    options?: RunUtilityOptions,
-  ) => Promise<InferenceResult>
-  /** Task workers preserve this run's admitted route, model, effort and principal. */
-  runWorker: (
-    messages: ProviderMessage[], tools: ToolSchemaDescriptor[], options?: RunUtilityOptions,
-  ) => Promise<InferenceResult>
-  /**
-   * Jev, for the utility judgements it can answer first. Null when the
-   * installation has no Ledger route, and for a run on a personal subscription
-   * or a local model: those runs' evidence stays in their own lane.
-   */
-  decide: RunDecisionEvaluator | null
-}
 
 export const createRunInference = (
   deps: ExecutionDependencies,
@@ -173,7 +109,7 @@ export const createRunInference = (
     subscriptionId: options.subscription.subscriptionId,
   } : null
 
-  const unmeteredCall = async (
+  const performUnmeteredCall = async (
     messages: ProviderMessage[],
     tools: ToolSchemaDescriptor[],
     agentModel: { model: string | null; provider: string | null },
@@ -188,10 +124,12 @@ export const createRunInference = (
     silent?: true,
   ): Promise<InferenceResult> => {
     signal?.throwIfAborted()
+    await context.assertHumanAuthority?.()
     if (options.local) {
       let localTextReceived = false
       const streamRedactor = createStreamRedactor()
       const publishSafeLocalText = async (content: string): Promise<void> => {
+        await context.assertHumanAuthority?.()
         if (!streaming || runReplyIsRestricted(context)) return
         const safe = streamRedactor.push(content)
         if (!safe) return
@@ -208,6 +146,7 @@ export const createRunInference = (
         // cloud provider's reasoning deltas; a silent utility call asks for
         // none, and so does an agent whose effort is `none`.
         onReasoningDelta: async (chunk) => {
+          await context.assertHumanAuthority?.()
           if (!streaming) return
           await options.thinkingRecorder.appendReasoning(chunk)
         },
@@ -232,6 +171,7 @@ export const createRunInference = (
         throw new Error('Inference execution produced no final answer')
       }
       if (!localTextReceived && result.outputText) await publishSafeLocalText(result.outputText)
+      await context.assertHumanAuthority?.()
       const tail = streamRedactor.flush()
       if (tail && streaming && !runReplyIsRestricted(context)) {
         currentTurnStreamed = true
@@ -269,20 +209,24 @@ export const createRunInference = (
         modelConfig: { ...runtimeModelConfig,
           temperature: workerModelSnapshot.temperature! },
         subscription,
-        onInferenceAttempt: ({ invocationId }) => {
+        onInferenceAttempt: async ({ invocationId }) => {
+          await context.assertHumanAuthority?.()
           alive()
           documentStream?.beginInvocation(invocationId)
         },
-        onToolCallDelta: (event) => {
+        onToolCallDelta: async (event) => {
+          await context.assertHumanAuthority?.()
           alive()
           documentStream?.handleToolCallDelta(event)
         },
         onVisibleReasoningDelta: async (chunk) => {
+          await context.assertHumanAuthority?.()
           alive()
           if (!streaming) return
           await options.thinkingRecorder.appendReasoning(chunk)
         },
         onVisibleTextDelta: async (chunk) => {
+          await context.assertHumanAuthority?.()
           alive()
           if (!streaming) return
           currentTurnStreamed = true
@@ -314,6 +258,7 @@ export const createRunInference = (
       })
       // The stream trails by a held-back tail; release it now the provider is
       // done, or the live lane ends short of the message it was previewing.
+      await context.assertHumanAuthority?.()
       const tail = streamRedactor.flush()
       if (tail && streaming && !runReplyIsRestricted(context)) {
         await deps.realtimeTransport.publishSse(context.run.threadId, 'stream.delta', {
@@ -341,6 +286,14 @@ export const createRunInference = (
     } finally {
       watchdog?.dispose()
     }
+  }
+  const unmeteredCall = async (...args: Parameters<typeof performUnmeteredCall>): Promise<InferenceResult> => {
+    const monitor = context.assertHumanAuthority ? startHumanAuthorityMonitor(context.assertHumanAuthority) : null
+    if (monitor) args[6] = args[6] ? AbortSignal.any([args[6], monitor.signal]) : monitor.signal
+    try { return await performUnmeteredCall(...args) } catch (error) {
+      if (monitor?.signal.aborted) throw monitor.signal.reason
+      throw error
+    } finally { monitor?.dispose() }
   }
   const call = async (
     utilityOptions: RunUtilityOptions | undefined,
@@ -373,6 +326,7 @@ export const createRunInference = (
       admitProviderContext?: (messages: ProviderMessage[]) => Promise<ProviderMessage[]>
       assertContextSources?: () => Promise<void>
     }
+    await context.assertHumanAuthority?.()
     args[0] = await protectedContext.admitProviderContext?.(args[0]) ?? args[0]
     await protectedContext.assertContextSources?.()
     args[6]?.throwIfAborted()

@@ -72,6 +72,7 @@ const setup = async (mail: MailFixture) => {
     allowedCorsOrigins: new Set([origin]), parseHeaderValue: (value: unknown) => typeof value === 'string' ? value : null,
     isJsonContentType: () => true, requireUserActor: () => true, requireActorContext: () => actor,
     dashboardCredentials: {}, mcpSecretStore: {}, messageMemoryCaptureConfig: null,
+    personDisplays: context.personDisplays,
     realtimeHub: { publishWs: async () => undefined },
   } as unknown as RouteDeps & { dashboardCredentials: never }
   registerAgentCardRoutes(app, routeDeps)

@@ -1,6 +1,6 @@
 import type { PrismaClient } from '@prisma/client'
 import type { NessieConfig } from '@nessie/config'
-import type { EncryptionKeyRingInput } from '@nessie/runtime'
+import type { EncryptionKeyRingInput, HumanAuthorityAdmission } from '@nessie/runtime'
 
 import { verifyLocalInferenceEnvelope } from '@nessie/local-inference-host'
 
@@ -18,7 +18,7 @@ type Envelope = {
 
 export const authenticateLocalInferenceDaemonEnvelope = async (
   prisma: PrismaClient,
-  input: { config?: NessieConfig; encryptionKeyRing?: EncryptionKeyRingInput;
+  input: { config?: NessieConfig; humanAuthority?: HumanAuthorityAdmission; encryptionKeyRing?: EncryptionKeyRingInput;
     body: unknown; envelope: Envelope;
     purpose: 'control' | 'frames' | 'poll' | 'result' | 'goodbye' | 'resource' | 'termination' },
 ): Promise<{
@@ -28,7 +28,8 @@ export const authenticateLocalInferenceDaemonEnvelope = async (
 } | null> => {
   const receiptPurpose = input.purpose === 'result' || input.purpose === 'termination' ? input.purpose : undefined
   const authorization = await authorizeLocalInferenceDaemon(prisma, input.envelope, input.config ? {
-    config: input.config, ...(receiptPurpose && input.encryptionKeyRing ? { receipt: {
+    config: input.config, humanAuthority: input.humanAuthority, ...(receiptPurpose
+      && input.encryptionKeyRing ? { receipt: {
       purpose: receiptPurpose, body: input.body, encryptionKeyRing: input.encryptionKeyRing,
     } } : {}),
   } : undefined)

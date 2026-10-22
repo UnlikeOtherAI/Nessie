@@ -1,11 +1,13 @@
 import { createHash, createPublicKey, randomBytes, randomUUID, verify } from 'node:crypto'
 import type { Prisma, PrismaClient } from '@prisma/client'
 import type { NessieConfig } from '@nessie/config'
+import { prepareExecutorPersonalPrincipal, consumeExecutorPersonalPrincipal,
+  type PreparedExecutorPersonalPrincipal, type PersonalInferenceAuthorityDeps } from '@nessie/team-admin'
+import { UoaSessionIdentitySchema } from '@nessie/schemas'
 import { canonicalExecutorJson, canonicalExecutorPayload, ExecutorChatgptDelegationChallengeSchema,
   ExecutorChatgptContextSchema, type ExecutorChatgptDelegationChallenge } from '@nessie/schemas'
 import { personalCompanionKeyFingerprint } from './executor-personal-key.js'
 import { assertExecutorPersonalOrigin } from './executor-personal-origin.js'
-import { resolveExecutorPersonalPrincipal } from './executor-personal-principal.js'
 
 type Database = PrismaClient | Prisma.TransactionClient
 const fail = (code: string): never => { throw new Error(code) }
@@ -41,9 +43,14 @@ export const disconnectExecutorPersonalProfile = async (tx: Database, config: Ne
 export const issueExecutorPersonalChallenge = async (
   tx: Database, config: NessieConfig, input: { executorId: string; connectionEpoch: string; profileId: string
     publicKey: string; serverOrigin: string; expectedServerOrigin: string },
+  deps: { prepared: PreparedExecutorPersonalPrincipal },
 ): Promise<ExecutorChatgptDelegationChallenge> => {
   assertExecutorPersonalOrigin(config, input.serverOrigin, input.expectedServerOrigin)
-  const principal = await resolveExecutorPersonalPrincipal(tx, { ...input, config })
+  const executor = await tx.executor.findUnique({ where: { id: input.executorId },
+    select: { pairingUoaIdentity: true } })
+  const capturedIdentity = executor?.pairingUoaIdentity ?? null
+  const principal = await consumeExecutorPersonalPrincipal(tx,
+    { ...input, config, capturedIdentity: { value: capturedIdentity } }, deps.prepared)
   const keyFingerprint = personalCompanionKeyFingerprint(input.publicKey)
   const expiresAt = new Date(Date.now() + 60_000)
   const challengeId = randomUUID()
@@ -55,6 +62,7 @@ export const issueExecutorPersonalChallenge = async (
     id: challengeId, executorId: input.executorId, profileId: input.profileId, publicKey: input.publicKey,
     publicKeyFingerprint: keyFingerprint, parentConnectionEpoch: BigInt(input.connectionEpoch), authorityDigest,
     authority: authority as Prisma.InputJsonValue, nonce: authority.nonce, expiresAt,
+    ...(capturedIdentity ? { uoaIdentity: capturedIdentity } : {}),
   } })
   return ExecutorChatgptDelegationChallengeSchema.parse({ ...authority, digest: authorityDigest })
 }
@@ -63,6 +71,7 @@ export const issueExecutorPersonalChallenge = async (
 export const consumeExecutorPersonalChallenge = async (
   tx: Database, config: NessieConfig, input: { executorId: string; connectionEpoch: string; challengeId: string
     digest: string; companionSignature: string; nonce: string; expectedServerOrigin: string },
+  deps: { prepared: PreparedExecutorPersonalPrincipal },
 ) => {
   const challenge = await tx.executorPersonalInferenceChallenge.findUnique({ where: { id: input.challengeId } })
   if (!challenge || challenge.executorId !== input.executorId || challenge.consumedAt
@@ -77,10 +86,10 @@ export const consumeExecutorPersonalChallenge = async (
   if (personalCompanionKeyFingerprint(challenge.publicKey) !== authority.publicKeyFingerprint) {
     return fail('CHATGPT_KEY_INVALID')
   }
-  const principal = await resolveExecutorPersonalPrincipal(tx, {
+  const principal = await consumeExecutorPersonalPrincipal(tx, {
     executorId: input.executorId, connectionEpoch: input.connectionEpoch,
-    serverOrigin: authority.principal.serverOrigin, config,
-  })
+    serverOrigin: authority.principal.serverOrigin, config, capturedIdentity: { value: challenge.uoaIdentity },
+  }, deps.prepared)
   if (canonicalExecutorJson(principal) !== canonicalExecutorJson(authority.principal)) {
     return fail('CHATGPT_OWNER_CHANGED')
   }
@@ -99,10 +108,17 @@ export const consumeExecutorPersonalChallenge = async (
   if (prior && (prior.revokedAt !== null || prior.publicKeyFingerprint !== challenge.publicKeyFingerprint
     || prior.ownerSubject !== principal.ownerSubject || prior.identityIssuer !== principal.identityIssuer
     || prior.ownerUserId !== principal.ownerUserId || prior.teamId !== principal.teamId
-    || prior.serverOrigin !== principal.serverOrigin || prior.organizationId !== principal.organizationId)) {
+    || prior.serverOrigin !== principal.serverOrigin || prior.organizationId !== principal.organizationId
+    || canonicalExecutorJson(prior.uoaIdentity) !== canonicalExecutorJson(challenge.uoaIdentity))) {
     return fail('CHATGPT_DELEGATION_REPLACEMENT_REFUSED')
   }
-  const expiresAt = new Date(Date.now() + 15 * 60_000)
+  const source = UoaSessionIdentitySchema.safeParse(challenge.uoaIdentity)
+  const proof = source.success && source.data.assuranceCredentialId
+    ? await tx.uoaAssuranceCredential.findUnique({ where: { id: source.data.assuranceCredentialId } }) : null
+  if (source.success && (!proof || proof.revokedAt || proof.expiresAt.getTime() <= Date.now())) {
+    return fail('CHATGPT_OWNER_UNAVAILABLE')
+  }
+  const expiresAt = new Date(Math.min(Date.now() + 15 * 60_000, proof?.expiresAt.getTime() ?? Infinity))
   const delegated = await tx.executorPersonalInferenceDelegation.upsert({ where: {
     executorId_profileId: { executorId: input.executorId, profileId: challenge.profileId },
   }, create: { executorId: input.executorId, profileId: challenge.profileId, teamId: principal.teamId,
@@ -110,6 +126,7 @@ export const consumeExecutorPersonalChallenge = async (
     identityIssuer: principal.identityIssuer, serverOrigin: principal.serverOrigin,
     publicKey: challenge.publicKey, publicKeyFingerprint: challenge.publicKeyFingerprint,
     parentConnectionEpoch: challenge.parentConnectionEpoch, expiresAt,
+    ...(challenge.uoaIdentity ? { uoaIdentity: challenge.uoaIdentity } : {}),
   }, update: { parentConnectionEpoch: challenge.parentConnectionEpoch, expiresAt,
     revokedAt: null, receiptOnlyAt: null } })
   const host = await tx.localInferenceHost.upsert({ where: { executorId_role_personalProfileId: {
@@ -126,4 +143,28 @@ export const consumeExecutorPersonalChallenge = async (
     profileId: challenge.profileId, role: 'chatgpt',
     publicKeyFingerprint: challenge.publicKeyFingerprint, connectionEpoch: input.connectionEpoch, principal,
     deployment: config.mode, observedAt: new Date().toISOString(), expiresAt: expiresAt.toISOString() })
+}
+
+/** Original pairing or challenge source is prepared before signed daemon mutation locks. */
+export const prepareExecutorPersonalChallengeAuthority = async (prisma: PrismaClient, config: NessieConfig,
+  input: { executorId: string; connectionEpoch: string; serverOrigin?: string; challengeId?: string },
+  deps: PersonalInferenceAuthorityDeps = {}) => {
+  if (input.challengeId) {
+    const challenge = await prisma.executorPersonalInferenceChallenge.findUnique({ where: { id: input.challengeId } })
+    if (!challenge || challenge.executorId !== input.executorId || challenge.consumedAt
+      || challenge.expiresAt <= new Date() || challenge.parentConnectionEpoch.toString() !== input.connectionEpoch) {
+      throw new Error('CHATGPT_CHALLENGE_UNAVAILABLE')
+    }
+    const authority = ExecutorChatgptDelegationChallengeSchema.parse({
+      ...(challenge.authority as Record<string, unknown>), digest: challenge.authorityDigest })
+    return prepareExecutorPersonalPrincipal(prisma, { executorId: input.executorId,
+      connectionEpoch: input.connectionEpoch,
+      serverOrigin: authority.principal.serverOrigin, config,
+        capturedIdentity: { value: challenge.uoaIdentity } }, deps)
+  }
+  const executor = await prisma.executor.findUnique({ where: { id: input.executorId },
+    select: { pairingUoaIdentity: true } })
+  if (!executor || !input.serverOrigin) throw new Error('CHATGPT_OWNER_UNAVAILABLE')
+  return prepareExecutorPersonalPrincipal(prisma, { ...input, serverOrigin: input.serverOrigin, config,
+    capturedIdentity: { value: executor.pairingUoaIdentity } }, deps)
 }

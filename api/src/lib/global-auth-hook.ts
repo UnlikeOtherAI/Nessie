@@ -157,19 +157,20 @@ export const registerGlobalAuthHook = (
         )
         return
       }
-      const verified = await verifyAgentAccessCredential(prisma, presented)
+      const verified = await verifyAgentAccessCredential(prisma, presented, authorizeUoaRequest)
       if (!verified.ok) {
+        const status = verified.code === 'UOA_AUTHORIZATION_UNAVAILABLE' ? 503 : 401
         // RFC 6750 §3.1: a token that was presented and refused says so, which
         // is what sends an OAuth client to its refresh token rather than back
         // through sign-in.
-        if (metadataUrl) {
+        if (metadataUrl && status === 401) {
           reply.header(
             'www-authenticate',
             `Bearer error="invalid_token", error_description="${verified.message}", `
             + `resource_metadata="${metadataUrl}"`,
           )
         }
-        sendApiError(reply, 401, verified.code, verified.message)
+        sendApiError(reply, status, verified.code, verified.message)
         return
       }
       request.actorContext = verified.actorContext

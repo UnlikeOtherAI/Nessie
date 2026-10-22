@@ -262,3 +262,19 @@ test('an invalidated load retains capacity until it settles', async () => {
   assert.deepEqual(await fresh, [])
   assert.equal(calls, 2)
 })
+
+test('authorization roster reads bypass populated display cache and observe removal immediately', async () => {
+  let calls = 0
+  let active = true
+  const directory = createUoaIdentityDirectory({loadPage:async input=>{
+    calls += 1
+    assert.equal(input.externalTeamId,identity.teamId)
+    return page(active ? [{uoaSub:'removed',displayName:'Person',email:'person@example.test',orgRole:'member'}] : [])
+  }})
+  const input = {externalOrgId:identity.organizationId,externalTeamId:identity.teamId,identity}
+  await directory.list(input)
+  active = false
+  assert.deepEqual(await directory.listCurrent(input),[])
+  assert.deepEqual(await directory.listCurrent(input),[])
+  assert.equal(calls,3)
+})

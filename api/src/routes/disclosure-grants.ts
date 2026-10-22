@@ -9,6 +9,7 @@ import {
   grantScopeDisclosure,
 } from '../services/disclosure-grants.js'
 import { publishMessageDisclosureChanged } from '../services/disclosure-grant-realtime.js'
+import { prepareTeamMembershipSnapshot, consumeTeamMembershipSnapshot } from '@nessie/team-admin'
 import type { RouteDeps } from './types.js'
 
 const GrantBodySchema = z.discriminatedUnion('kind', [
@@ -71,8 +72,13 @@ export const registerDisclosureGrantRoutes = (
 
     try {
       if (body.kind === 'message') {
+        const audience = body.audienceKind === 'user' && actorContext.actionContext.uoaIdentity
+          ? await prepareTeamMembershipSnapshot(prisma, actorContext, deps.humanAuthority.assuranceResolver) : null
         const grant = await grantMessageDisclosure(prisma, {
-          organizationId: actorContext.tenant.organizationId,
+          organizationId: actorContext.tenant.organizationId, sourceActor: actorContext,
+          ...(audience ? { audienceMember: async (tx, userId) => (await consumeTeamMembershipSnapshot(tx, audience,
+            { organizationId: actorContext.tenant.organizationId, teamId: actorContext.tenant.teamId! }))
+            .some(member => member.userId === userId) } : {}),
           uoaIdentity: actorContext.actionContext.uoaIdentity,
           userId: actorContext.actor.actorId,
           messageId,
@@ -95,7 +101,7 @@ export const registerDisclosureGrantRoutes = (
       }
 
       const grant = await grantScopeDisclosure(prisma, {
-        organizationId: actorContext.tenant.organizationId,
+        organizationId: actorContext.tenant.organizationId, sourceActor: actorContext,
         uoaIdentity: actorContext.actionContext.uoaIdentity,
         userId: actorContext.actor.actorId,
         messageId,

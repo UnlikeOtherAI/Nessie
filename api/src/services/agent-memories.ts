@@ -96,6 +96,7 @@ const readable = async (deps: AgentMemoriesDeps, viewer: MemoryViewer, agentId: 
     ? deps.readableScopeKeys(viewer, agentId)
     : resolveMemoryReadableScopeKeys(deps.prisma, deps.pool, {
       agentId,
+      sourceActor: viewer.actor,
       organizationId: viewer.organizationId,
       teamId: viewer.teamId,
       uoaIdentity: viewer.identity,
@@ -107,6 +108,7 @@ const agentAuthority = (deps: AgentMemoriesDeps, memoryActor: MemoryActor, agent
     ? deps.agentAuthority(memoryActor, agentId)
     : resolveMemoryAgentAuthority(deps.prisma, {
       agentId,
+      sourceActor: memoryActor.actor,
       organizationId: memoryActor.organizationId,
       teamId: memoryActor.teamId,
       userId: memoryActor.userId,

@@ -10,6 +10,7 @@
     }
   },
   "scripts": {
+    "test:enterprise-sso": "node --test --import tsx test/enterprise-sso.test.ts test/pkce.test.ts",
     "test:selected-team-admission": "node --test --import tsx test/request-admission.test.ts",
     "build": "node --max-old-space-size=5120 ../../node_modules/typescript/bin/tsc -p tsconfig.build.json",
     "lint": "eslint src --max-warnings 0",

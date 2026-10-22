@@ -1,0 +1,177 @@
+# UOA identity authority cutover
+
+UOA-bound local users, organizations and teams are stable references. Their
+email, display name, avatar, pronouns and hierarchy labels are nullable and must
+not be written by login, refresh, switch or upstream mutations. Organization
+and team memberships exist only in unbound local mode. Reviewed cleanup removes
+old bound membership copies after product custody and owner foreign keys have
+been migrated to stable user references. Product project/channel grants,
+projects, history and identifiers remain intact.
+
+Local-provider accounts and the unbound local organization retain their own
+profiles, hierarchy and membership. The transaction boundary refuses a local
+principal targeting a bound organization before any principal or membership write.
+UOA admission requires explicit recognized org/team roles; creating the first
+reference grants no ownership. The default product project is named General;
+it is product structure and never a copy of a UOA team name.
+First sign-in and repeated sign-in both return before local membership writes
+for a bound organisation; no null-role membership anchor is recreated after
+reviewed cleanup. Remaining product custody and owner foreign keys use the
+stable principal reference.
+Account-link updates remove historical copied role and team-list keys from that
+link's own metadata. Product team enablement keeps its separate product-owned
+metadata; changing its enabled state never reads account-link metadata as a
+substitute for the team's own row.
+
+## Live reads
+
+`readCurrentUoaTeamDirectory` reads the canonical `/org/me` hierarchy through
+Nessie's existing shared UOA request boundary. It never substitutes local
+membership rows, persisted profile fields or an earlier successful directory
+when the authority is unavailable. Existing request/in-flight sharing is scoped
+to the exact immutable identity and per-instance custody resolver.
+
+Organization summaries and team directories read live UOA names and roles.
+Only exact UOA team identifiers map into the local selected organization. A
+selected team's member count comes from the same canonical exact-team roster;
+counts for other teams are absent. Channels permit a null team label until a
+caller supplies a verified live label. Public contact/newsletter forms use their
+product-owned form title as `brandName`, rather than a copied team label.
+
+Automatic membership rules retain the original authorizer's immutable assurance
+credential ID. Reconciliation captures that same ID and resolves it again after
+pacing before each upstream page/write. Health alerts route only to the original stable author reference and retain
+rule/team IDs; current administrators find repairs through the live rule surface.
+Legacy rules without proof require
+reauthorization; a later login cannot lend them new authority.
+
+## Read-only inventory and reviewed apply
+
+Build `@nessie/schemas` through Turbo before using the CLI, which reuses the
+canonical structural DM-key readers. Run from the repository root with a privately
+exported `DATABASE_URL`:
+
+```powershell
+node scripts/uoa-authority-cutover.mjs --organization-id=<local-organization-uuid>
+```
+
+Repeat `--organization-id` for an explicit bounded scope, or use `--all-uoa` for
+all bound organizations and all UOA principal references. A scoped run inventories
+principals attached through retained organization, team, project, channel or
+first-party product references. The global
+run also covers orphan UOA references. Reports contain stable IDs, copied-field
+presence, grant IDs, conflicts and a deterministic SHA-256 digest. They never
+print profile values, passwords or confidential assurance material. Dry runs use
+a read-only repeatable-read transaction and make no mappings or data changes.
+
+`--apply --reviewed-digest=<digest>` requires an unchanged reviewed inventory and
+no conflicts in a serializable transaction. It clears owned profile/hierarchy
+fields and deletes local UOA organisation/team membership copies, removes known
+copied roster keys from
+first-party account-link metadata, and verifies project/channel grant IDs remain
+unchanged. Missing bindings, flattened hierarchy, local credentials on a UOA
+principal and mismatched product subjects stop the whole transaction. Repeated
+application with a newly reviewed digest is idempotent.
+
+The same inventory lists bound-organisation DeepCRM approval IDs and presence
+bits for historical `context.deepCrm.requesterName` and `teamName`, without their
+values. Reviewed apply sets only those two labels to JSON null. Stable requester,
+team and approval references, decisions, frozen arguments and continuation proof
+remain intact. A malformed or foreign-team DeepCRM context stops apply for review;
+no migration silently rewrites these approval snapshots. Reviewed apply preserves
+the remaining approval contract and its original authority.
+
+The report also inventories saved run, DeepWater research and queued action originals,
+personal binding, Board and Dashboard epochs, outcome
+approval, connected-account, monitor, endpoint grant, question release,
+newsletter, disclosure and native coding authority. It prints stable row IDs,
+presence bits and SHA-256 reference fingerprints, never the captured actor or
+assurance material. A present reference is not a live admission. These rows and
+fingerprints must survive reviewed cleanup unchanged; a concurrent explicit
+reauthorisation invalidates the reviewed report. Missing legacy originals are
+reported for explicit repair, never reconstructed from the current login.
+
+DeepWater action inventory selects only `deep_water.brief.action` jobs in the
+reviewed organisation scope and fingerprints only their captured `sourceActor`.
+It never prints the queued question, action body or captured actor. Both the
+immutable research source and independent action source survive cleanup.
+
+Native bindings additionally report whether their original coding namespace was
+captured, and retained coding sources report terminal withdrawal presence. An
+uncaptured historical binding cannot establish whether an old daemon still
+holds a live namespace. Before an SSO pilot, operators must establish the
+protected compatibility floor and non-rolling holder stop proof described in
+[credential-authority cutover](../deployment/server-codex-retirement.md).
+The inventory neither guesses a namespace nor closes unrelated successor or
+pairing access, and its apply command does not grant deployment readiness.
+
+The inventory also lists exact bound human-DM IDs and their planned generic
+product labels. Canonical person/self keys become `Direct Message`; group keys
+with human participants become `Private chat`. Product-owned agent room labels
+remain unchanged. Unclassified human-room keys are conflicts requiring review;
+no profile or old-label text is used to infer a mapping. Apply normalizes only
+those reviewed room labels and verifies DM IDs and all channel grants survive.
+
+The shipped command advertises `UOA_AUTHORITY_READER_VERSION=1` for the reviewed
+canonical readers. Apply still requires the unchanged reviewed digest and an
+inventory with no conflicts; an explicit reader version zero is refused. This
+code capability neither enables customer SSO nor attests that a production
+migration has run. Review the actual read-only inventory and establish the native
+compatibility floor and holder stop proof before a production cutover.
+
+## Verification
+
+`pnpm exec turbo run test:authority-cutover --filter=@nessie/api --concurrency=1`
+with `DATABASE_URL` exported verifies redaction, reviewed-digest binding,
+conflict refusal, idempotence and preserved product grants on isolated fixtures.
+The additive nullable migration changes no existing values; the reviewed command
+owns data cleanup after reader readiness. Production mappings are never inferred
+from email or names.
+
+The worker constructs its assurance resolver, human admission factory and bounded
+person display resolver for each `startWorker` invocation. Run execution receives
+those same instances through its dependency context. Parallel worker instances
+must not share an import-time identity cache or admission receipts. Display data
+remains separate from the receipt consumed for authorization.
+
+Board editing in bound organizations requires exact live selected-team entitlement facts. `canActorEditProjectBoards` consumes the actual actor’s process-local receipt; a role boolean or local organization membership projection cannot authorize it. Local mode checks active unbound membership before the same product project grant.
+
+Reviewed history cleanup also inventories bound call realtime event IDs and copied
+field presence, without their values. Incoming signals keep their original IDs,
+scopes, timestamps and call/channel/revision references; updated signals lose only
+the provider meeting URI. Structurally marked missed-call messages become the
+generic product notice `Missed call`, preserving their IDs, metadata and history.
+Malformed call event references stop apply for review. The same reviewed-digest
+and conflict checks cover those history changes.
+
+The dry-run report also names remaining foreign keys to local membership tables.
+Any such dependency blocks apply until the corresponding stable-principal
+migration has landed. Cleanup preserves private-agent owners, personal machine
+custody, product grants and stable user/org/team IDs; it does not translate a
+missing canonical membership into a local reference row.
+
+Bound board-source identity mappings are also inventoried by stable row ID and
+display-name presence only. Reviewed apply clears their historical copied human
+label and preserves the mapping, provider subject and tenant, product principal
+reference and creator. It never re-matches a provider account from an email or
+name. The preserved mapping IDs are checked alongside project and channel grants.
+
+Newsletter publication contexts are inventoried by ID, presence and fingerprint
+separately from send authority. They preserve the footer, link table and assets
+that were fixed for the published email; they never supply current identity,
+membership or sender permission. Cleanup preserves that message history. New
+publication labels use the campaign's explicit From name. An unsent historical
+source without the required original authority and sender binding stays held
+until a person reviews and authorizes it through the existing campaign report.
+
+The inventory includes every immutable newsletter send epoch as a separate
+original authority, including retired and incomplete review epochs. Cleanup
+preserves each original actor reference and the campaign's current-epoch pointer;
+it does not replace history with the current login. Attempt and review records
+retain their epoch references and immutable sender, audience and deadline pins.
+
+DeepCRM sync inventory fingerprints only the saved original at
+`ProductTeamEnablement.metadata.sync.identity.authorizerOrigin`, scoped to the
+reviewed organisation and `deep-crm` product. Other sync metadata stays private;
+changing the original invalidates review. Cleanup preserves the captured source
+and product configuration and never replaces it with a later sign-in.

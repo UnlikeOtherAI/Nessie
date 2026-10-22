@@ -1,3 +1,6 @@
+import { listSelectedTeamPeople } from '../services/selected-team-people.js'
+import { selectedTeamIdOf } from '@nessie/db'
+import { organizationPersonNames } from '../services/organization-person-names.js'
 import type { FastifyInstance } from 'fastify'
 
 import {
@@ -62,6 +65,9 @@ export const registerBoardWatcherRoutes = (
       BoardWatcherRecordSchema.array().parse(await listBoardWatchers(prisma, {
         boardId: board.id,
         organizationId: board.organizationId,
+        personNames:organizationPersonNames(prisma,{organizationId:actorContext.tenant.organizationId,
+          teamId:selectedTeamIdOf(actorContext.tenant),uoaIdentity:actorContext.actionContext.uoaIdentity},
+            deps.personDisplays),
         userId: actorContext.actor.actorId,
       })),
     )
@@ -85,6 +91,12 @@ export const registerBoardWatcherRoutes = (
       boardId: board.id,
       organizationId: board.organizationId,
       addedByUserId: actorContext.actor.actorId,
+      personNames:organizationPersonNames(prisma,{organizationId:actorContext.tenant.organizationId,
+        teamId:selectedTeamIdOf(actorContext.tenant),uoaIdentity:actorContext.actionContext.uoaIdentity},
+          deps.personDisplays),
+      canonicalRecipientIds:async ()=>(await listSelectedTeamPeople(prisma,
+        {organizationId:actorContext.tenant.organizationId,teamId:selectedTeamIdOf(actorContext.tenant),
+          identity:actorContext.actionContext.uoaIdentity},deps.uoaIdentityDirectory)).map(person=>person.id),
       watchers: body.watchers,
     })
     if (isBoardWatcherError(result)) {

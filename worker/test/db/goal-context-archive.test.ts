@@ -1,3 +1,4 @@
+import { createUoaHumanAdmission, prepareActorHumanAuthority } from '@nessie/runtime'
 import assert from 'node:assert/strict'
 import { createConversationGoal, initialGoalBudget, loadGoalAssignment, updateGoal } from '@nessie/team-admin'
 import { cleanupScope, seedRun, seedScope, startMockPipeline } from '../../test-harness/pipeline.js'
@@ -19,6 +20,7 @@ process.env['NESSIE_DB_URL'] = process.env['DATABASE_URL'] ?? ''
 runDatabaseTest('Goal intermediates remain exact revocable archives outside the current provider projection', async () => {
   const pipeline = await startMockPipeline({ workers: 0 })
   const { prisma } = pipeline
+  pipeline.deps.humanAuthorityAdmission = createUoaHumanAdmission(prisma)
   const scope = await seedScope(prisma, 'goal-context-archive')
   const original = await seedRun(prisma, scope, 'Original task Ω-009. Preserve this wording.')
   const runIds = [original.runId]
@@ -26,6 +28,10 @@ runDatabaseTest('Goal intermediates remain exact revocable archives outside the 
     criteria: [{ id: 'answer', requirement: 'Explain eclipses.', required: true }] }
   const admit = async (seeded: Awaited<ReturnType<typeof seedRun>>) => withRunExecutorFence(seeded.runId, async () => {
     assert.equal((await claimRunForExecution(prisma, seeded.runId)).claimed, true)
+    const prepared = await prepareActorHumanAuthority(pipeline.deps.humanAuthorityAdmission!,
+      seeded.payload.actorContext)
+    assert.ok(prepared.actorContext)
+    seeded.payload.actorContext = prepared.actorContext
     const context = await loadRunContext(prisma, seeded.payload)
     assert(context)
     const controller = await createRunContextController(pipeline.deps, seeded.payload, context)
@@ -74,6 +80,10 @@ runDatabaseTest('Goal intermediates remain exact revocable archives outside the 
     const originalView = await readContextView(prisma, original.runId)
     await withRunExecutorFence(next.runId, async () => {
       assert.equal((await claimRunForExecution(prisma, next.runId)).claimed, true)
+      const prepared = await prepareActorHumanAuthority(pipeline.deps.humanAuthorityAdmission!,
+        next.payload.actorContext)
+      assert.ok(prepared.actorContext)
+      next.payload.actorContext = prepared.actorContext
       const context = await loadRunContext(prisma, next.payload)
       assert(context)
       const controller = await createRunContextController(pipeline.deps, next.payload, context)

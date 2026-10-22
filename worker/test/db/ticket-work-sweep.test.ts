@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 
 import { Prisma, PrismaClient } from '@prisma/client'
+import { localFixtureAdmission } from '../../test-harness/local-human-authority.js'
 import {
   TICKET_WORK_SWEEP_TOPIC,
   TRIGGER_TICKET_DISPATCH_TOPIC,
@@ -143,7 +144,10 @@ runDatabaseTest('a pickup whose dispatch job the queue gave up on is recovered o
 
   // Two sweeps at once: the one whose mark lands dispatches, the other skips it.
   const now = new Date()
-  const recovered = await Promise.all([recoverLostTicketJobs(prisma, now), recoverLostTicketJobs(prisma, now)])
+  const admission = localFixtureAdmission(prisma)
+  const recovered = await Promise.all([
+    recoverLostTicketJobs(prisma, now, 20, admission), recoverLostTicketJobs(prisma, now, 20, admission),
+  ])
   assert.equal(recovered[0] + recovered[1], 1, 'recovered once')
   const work = await prisma.agentTicketWork.findFirstOrThrow({ where: { triggerId: s.triggerId, taskId: task.id } })
   assert.equal(work.status, 'active')

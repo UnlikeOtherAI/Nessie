@@ -108,6 +108,7 @@ const makeFakePrisma = (state: FakeState): PrismaClient =>
       },
     },
     organization: { findUnique: () => Promise.resolve({ externalOrgId: null }) },
+    user: { findUnique: () => Promise.resolve({ uoaSub: null }) },
     organizationMember: {
       findFirst: () =>
         Promise.resolve(state.ownerActive ? { id: 'member-1' } : null),

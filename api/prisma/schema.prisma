@@ -1334,20 +1334,14 @@ model User {
   executorSessionShares ExecutorHostSessionShare[]
   id                                    String                                 @id @default(uuid()) @db.Uuid
   email                                 String?                                @unique
-  // Stable UnlikeOtherAI subject (`sub`) — THE principal key for UOA SSO
-  // resolution. Nullable: local/password accounts and generic OIDC principals
-  // never carry one, and a UOA row whose backfill was ambiguous stays NULL
-  // until the next login adopts it (or fails closed on a conflict). Email
-  // remains unique but is no longer an identity join key on the UOA path.
+  // Stable UOA principal reference. UOA-owned profile fields are inapplicable
+  // when this is set; the reviewed cutover clears historical mirrors after all
+  // readers use the live directory. Local and generic-provider profiles remain local.
   uoaSub                                String?                                @unique @map("uoa_sub")
-  // Local/generic-provider profiles only. UOA principals retain just uoaSub;
-  // their display fields are resolved from the UOA API in bounded memory.
   displayName                           String?                                @map("display_name")
   passwordHash                          String?                                @map("password_hash")
-  // Local/generic-provider avatar; UOA profiles are never persisted here. `avatarAttachmentId` is a locally uploaded picture, reachable
-  // only in deployments with no UOA (a UOA session's `PATCH /api/auth/me/avatar`
-  // is refused and its picture lives in UOA). Client precedence: UOA relay >
-  // local attachment > this > initials.
+  // Local/generic-provider profile fields only. UOA principals resolve display
+  // data through the live identity boundary, including uploaded-avatar custody.
   avatarUrl                             String?                                @map("avatar_url")
   avatarAttachmentId                    String?                                @map("avatar_attachment_id") @db.Uuid
   pronouns                              String?
@@ -1365,6 +1359,14 @@ model User {
   preferences                           Json?
   createdAt                             DateTime                               @default(now()) @map("created_at")
   updatedAt                             DateTime                               @updatedAt @map("updated_at")
+  mailboxConnections                    MailboxConnection[]                    @relation("MailboxConnectionOwner")
+  ownedAgents                 Agent[]                      @relation("AgentOwner")
+  modelSubscriptions          ModelSubscription[]          @relation("ModelSubscriptionOwner")
+  cloudBrowserConnections     CloudBrowserConnection[]     @relation("CloudBrowserConnectionOwner")
+  scopedSettings              ScopedSetting[]              @relation("ScopedSettingOwner")
+  agentBrowserLogins          AgentBrowserLogin[]          @relation("AgentBrowserLoginMember")
+  agentBrowsers               AgentBrowser[]               @relation("AgentBrowserPrincipal")
+  browserCookieImports        BrowserCookieImport[]        @relation("BrowserCookieImportActor")
   organizationMembers                   OrganizationMember[]
   projectMembers                        ProjectMember[]
   teamMembers                           TeamMember[]
@@ -1590,6 +1592,7 @@ model UoaSessionCredential {
   organizationId         String               @map("organization_id")
   teamId                 String               @map("team_id")
   tokenVersion           Int                  @map("token_version")
+  assuranceCredentialId  String?              @map("assurance_credential_id") @db.Uuid
   configUrl              String               @map("config_url")
   refreshTokenHash       String               @unique @map("refresh_token_hash")
   refreshTokenCiphertext String               @map("refresh_token_ciphertext")
@@ -1608,11 +1611,62 @@ model UoaSessionCredential {
   @@map("uoa_session_credentials")
 }
 
+/// Confidential UOA-issued assurance custody; no profile or membership authority.
+/// Immutable records keep queued work bound to its original proof across refreshes.
+model UoaAssuranceCredential {
+  id             String    @id @db.Uuid
+  assuranceId    String    @map("assurance_id")
+  clientDomain   String?   @map("client_domain")
+  connectionId   String?   @map("connection_id")
+  familyId       String?   @map("family_id") @db.Uuid
+  subject        String
+  organizationId String    @map("organization_id")
+  teamId         String    @map("team_id")
+  tokenVersion   Int       @map("token_version")
+  ciphertext     String
+  iv             String
+  authTag        String    @map("auth_tag")
+  expiresAt      DateTime  @map("expires_at") @db.Timestamptz(6)
+  revokedAt      DateTime? @map("revoked_at") @db.Timestamptz(6)
+  createdAt      DateTime  @default(now()) @map("created_at")
+
+  @@index([familyId])
+  @@index([subject, organizationId])
+  @@index([expiresAt])
+  @@map("uoa_assurance_credentials")
+}
+
+/// Authenticated invalidation hints and their bounded revalidation progress.
+model UoaRevocationReceipt {
+  clientDomain String    @map("client_domain")
+  eventId      String    @map("event_id")
+  eventHash    String    @map("event_hash")
+  event        Json
+  cursor       String?   @db.Uuid
+  appliedAt    DateTime? @map("applied_at")
+  createdAt    DateTime  @default(now()) @map("created_at")
+
+  @@id([clientDomain, eventId])
+  @@index([clientDomain, appliedAt, createdAt])
+  @@map("uoa_revocation_receipts")
+}
+
+model UoaRevocationFeedState {
+  clientDomain          String    @id @map("client_domain")
+  cursor                String?
+  reconciliationCursor  String?   @map("reconciliation_cursor") @db.Uuid
+  reconciliationStarted DateTime? @map("reconciliation_started")
+  checkpointCursor      String?   @map("checkpoint_cursor")
+  lastSuccessAt         DateTime? @map("last_success_at")
+  updatedAt             DateTime  @updatedAt @map("updated_at")
+
+  @@map("uoa_revocation_feed_states")
+}
+
 /// One crash-recoverable team rescope request for a UOA refresh family.
 /// Its source fields bind the requested target to the exact encrypted upstream
 /// credential and local cookie that authorized it. The row is deleted only by
-/// the atomic rescope commit, an explicit safe upstream refusal, or family
-/// revocation.
+/// the atomic rescope commit, an explicit safe upstream refusal, or family revocation.
 model UoaTeamSwitchIntent {
   familyId                String               @id @map("family_id") @db.Uuid
   userId                  String               @map("user_id") @db.Uuid
@@ -1677,11 +1731,9 @@ model Organization {
   commsMetaConnectSessions CommsMetaConnectSession[]
   commsEndpointAgentAccess CommsEndpointAgentAccess[]
   id                                    String                                 @id @default(uuid()) @db.Uuid
-  // For a UOA-provisioned organization, `name` is a NON-authoritative mirror of
-  // UOA's `orgName` (same doctrine as the user profile mirror): synced wherever
-  // the team directory carries it, placeholder
-  // `Organisation ${externalOrgId.slice(0, 8)}` at first provisioning.
-  name                                  String
+  // Local organization label only; null for UOA-owned organization references
+  // after the reviewed no-mirror cutover. Never an upstream display fallback.
+  name                                  String?
   // Stable UnlikeOtherAI organisation id this Organization mirrors 1:1.
   // Null = a local-mode organization (bootstrap / no-SSO installs, and the
   // generic-OIDC shared organization).
@@ -1975,6 +2027,8 @@ model ProductIntegrationRun {
   principalUserId       String?   @map("principal_user_id") @db.Uuid
   /// `{subject, organizationId, teamId, tokenVersion}` only — stable UOA ids, never profile fields.
   uoaIdentity           Json?     @map("uoa_identity")
+  /// Immutable actual authorizer reference; absent legacy sources remain held.
+  authorityActorContext Json?     @map("authority_actor_context")
   /// Portable, never destination-subtracted consumed-source basis (BasisScope[]).
   sourceScopes          Json      @default("[]") @map("source_scopes")
   /// Private-conversation lineage (PrivateConversationSource[]).
@@ -2041,7 +2095,8 @@ model OrganizationMember {
   id                          String                       @id @default(uuid()) @db.Uuid
   organizationId              String                       @map("organization_id") @db.Uuid
   userId                      String                       @map("user_id") @db.Uuid
-  role                        MemberRole                   @default(member)
+  // Local-mode membership only. Reviewed UOA cleanup removes legacy bound rows.
+  role                        MemberRole?                  @default(member)
   // When set, the membership is deactivated: the user is denied access to this
   // organisation (enforced in authenticateRequest) but the row + audit history
   // are kept so an owner can reactivate. Reversible — no hard delete.
@@ -2049,25 +2104,10 @@ model OrganizationMember {
   createdAt                   DateTime                     @default(now()) @map("created_at")
   organization                Organization                 @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   user                        User                         @relation(fields: [userId], references: [id], onDelete: Cascade)
-  /// Agents this member stewards. Tenancy only — a retained deactivated row
-  /// still satisfies the FK, so readers re-derive liveness.
-  ownedAgents                 Agent[]                      @relation("AgentOwner")
-  /// Personal model subscriptions this member has linked. Same tenancy-only
-  /// contract as `ownedAgents`: liveness is re-derived, never assumed.
-  modelSubscriptions          ModelSubscription[]          @relation("ModelSubscriptionOwner")
-  /// Personal Browserbase connections. Tenancy only, exactly as `ownedAgents`.
-  cloudBrowserConnections     CloudBrowserConnection[]     @relation("CloudBrowserConnectionOwner")
-  scopedSettings              ScopedSetting[]              @relation("ScopedSettingOwner")
-  agentBrowserLogins          AgentBrowserLogin[]          @relation("AgentBrowserLoginMember")
-  agentBrowsers               AgentBrowser[]               @relation("AgentBrowserPrincipal")
-  /// Personal SMTP/IMAP mailboxes. Tenancy only, exactly as `ownedAgents`.
-  mailboxConnections          MailboxConnection[]          @relation("MailboxConnectionOwner")
-  browserCookieImports        BrowserCookieImport[]        @relation("BrowserCookieImportActor")
 
   @@unique([organizationId, userId])
   @@map("organization_members")
 }
-
 model Project {
   executorAccess ExecutorProjectAccess[]
   id                       String                    @id @default(uuid()) @db.Uuid
@@ -2487,6 +2527,9 @@ model TaskBoardPlacement {
 
 /// One person's delegated authority at one provider, reusable across projects.
 model BoardSourceConnection {
+  selectedTeamId String? @map("selected_team_id") @db.Uuid
+  currentAuthorityEpochId String? @unique @map("current_authority_epoch_id") @db.Uuid
+  authorityEpochs BoardSourceAuthorityEpoch[]
   id                String                      @id @default(uuid()) @db.Uuid
   organizationId    String                      @map("organization_id") @db.Uuid
   ownerUserId       String                      @map("owner_user_id") @db.Uuid
@@ -2509,9 +2552,32 @@ model BoardSourceConnection {
   credential   BoardSourceConnectionCredential?
   sources      BoardSource[]
 
-  @@unique([organizationId, ownerUserId, provider, externalAccountId, externalTenantId])
+  @@unique([organizationId, selectedTeamId, ownerUserId, provider, externalAccountId, externalTenantId], map: "board_source_connections_selected_account_key")
   @@index([organizationId, ownerUserId])
   @@map("board_source_connections")
+}
+
+/// Immutable original grant; provider refresh rotates ciphertext within this same epoch.
+model BoardSourceAuthorityEpoch {
+  revision BigInt @unique @default(autoincrement())
+  id String @id @default(uuid()) @db.Uuid
+  connectionId String @map("connection_id") @db.Uuid
+  organizationId String @map("organization_id") @db.Uuid
+  teamId String @map("team_id") @db.Uuid
+  ownerUserId String @map("owner_user_id") @db.Uuid
+  authorizerOrigin Json @map("authorizer_origin")
+  accessTokenCiphertext String @map("access_token_ciphertext")
+  refreshTokenCiphertext String? @map("refresh_token_ciphertext")
+  expiresAt DateTime? @map("expires_at")
+  keyVersion String @map("key_version")
+  refreshClaimId String? @map("refresh_claim_id") @db.Uuid
+  refreshClaimExpiresAt DateTime? @map("refresh_claim_expires_at")
+  revokedAt DateTime? @map("revoked_at")
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+  connection BoardSourceConnection @relation(fields: [connectionId], references: [id], onDelete: Cascade)
+  @@index([connectionId, createdAt])
+  @@map("board_source_authority_epochs")
 }
 
 /// Encrypted at rest through the same `@nessie/runtime` secret-crypto seam the
@@ -2949,7 +3015,7 @@ model Team {
   commsTranslationPolicy CommsTranslationPolicy?
   commsMetaPageConnections CommsMetaPageConnection[]
   id                       String                    @id @default(uuid()) @db.Uuid
-  name                     String
+  name                     String?
   projectId                String                    @map("project_id") @db.Uuid
   systemManaged            Boolean                   @default(false) @map("system_managed")
   callProvider             String                    @default("google_meet") @map("call_provider")
@@ -3028,7 +3094,8 @@ model TeamMember {
   id        String     @id @default(uuid()) @db.Uuid
   teamId    String     @map("team_id") @db.Uuid
   userId    String     @map("user_id") @db.Uuid
-  role      MemberRole @default(member)
+  // Null on UOA references; exact membership comes from UOA.
+  role      MemberRole? @default(member)
   createdAt DateTime   @default(now()) @map("created_at")
   team      Team       @relation(fields: [teamId], references: [id], onDelete: Cascade)
   user      User       @relation(fields: [userId], references: [id], onDelete: Cascade)
@@ -3833,6 +3900,8 @@ model MessageDisclosureSource {
 /// Evaluated at read time against the granter's live membership, so a grant goes
 /// inert when its granter loses access and revocation needs no propagation.
 model DisclosureGrant {
+  /// Stable original authorisation; legacy bound grants require an explicit new share.
+  grantActorContext Json? @map("grant_actor_context") @db.JsonB
   id              String       @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   organizationId  String       @map("organization_id") @db.Uuid
   messageId       String?      @map("message_id") @db.Uuid
@@ -3865,6 +3934,8 @@ model DisclosureGrant {
 /// into D. `expiresAt` is chosen by the granter from a tier-capped duration
 /// menu; null means "until revoked", which the most private tiers cannot select.
 model ScopeDisclosureGrant {
+  /// Stable original authorisation; a later login cannot revive this standing grant.
+  grantActorContext Json? @map("grant_actor_context") @db.JsonB
   id                   String       @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   organizationId       String       @map("organization_id") @db.Uuid
   sourceScopeType      String       @map("source_scope_type")
@@ -4038,13 +4109,9 @@ model Agent {
   /// NOT the same concept as `Task.ownerUserId`, which is work assignment.
   /// NULL means unowned (org-level), which is a rendered category, not an error.
   ///
-  /// The composite relation to OrganizationMember enforces TENANCY at the
-  /// storage boundary: the owner must be a member of THIS agent's organization,
-  /// which a bare User FK cannot express and which matters because
-  /// `spawn_subtask` writes agents outside the shared creation chokepoint.
-  /// It does NOT prove the membership is live — deactivated rows are retained
-  /// deliberately — so every read re-derives `deactivatedAt: null` instead of
-  /// trusting the pointer. See docs/plans/2026-08-29-people-and-their-agents.md.
+  /// Stable person reference only. Product writes validate current exact-scope
+  /// authority independently; a retained owner pointer never proves membership.
+  /// UOA-bound people have no copied OrganizationMember or TeamMember rows.
   ownerUserId                    String?                         @map("owner_user_id") @db.Uuid
   /// Intentionally nullable and without an Organization FK: system / personal-
   /// assistant agents may be global (no owning org). Do not "fix" to required.
@@ -4115,7 +4182,7 @@ model Agent {
   // SET NULL blanks every referencing column, which would wipe the agent's
   // organizationId along with its owner. organization_members rows are never
   // deleted (deactivation is a reversible flag), so this never fires.
-  ownerMembership                OrganizationMember?             @relation("AgentOwner", fields: [organizationId, ownerUserId], references: [organizationId, userId], onDelete: NoAction, onUpdate: NoAction)
+  ownerPrincipal User? @relation("AgentOwner", fields: [ownerUserId], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "agents_owner_user_id_fkey")
   /// SetNull, not Cascade: disconnecting a subscription must never delete the
   /// agent. The run-time gate then fails closed on the dangling selection and
   /// names the remedy, which is the behaviour a person expects.
@@ -4397,6 +4464,7 @@ model OutcomeJobSetupRevision {
   proposedByAgentId String? @map("proposed_by_agent_id") @db.Uuid
   proposedByRunId String? @map("proposed_by_run_id") @db.Uuid
   approvedByUserId String?   @map("approved_by_user_id") @db.Uuid
+  approvedActorContext Json? @map("approved_actor_context")
   approvedAt       DateTime? @map("approved_at")
   approvalCardId   String?   @map("approval_card_id") @db.Uuid
   createdAt        DateTime  @default(now()) @map("created_at")
@@ -4671,6 +4739,10 @@ model AgentBinding {
 }
 
 model Run {
+  /// Immutable stable original authority, captured once on first enqueue of a new run.
+  authorizationOrigin Json? @map("authorization_origin")
+  /// Legacy rows stay false/null; no later login may supply their missing source.
+  authorityCapturePending Boolean @default(true) @map("authority_capture_pending")
   /// Immutable source, authority, root lineage and binding admission; never a mutable agent default.
   personalInferenceSnapshot Json?              @map("personal_inference_snapshot")
   skillPolicySnapshot Json? @map("skill_policy_snapshot")
@@ -5637,6 +5709,8 @@ model AgentTriggerSubjectThread {
 /// `agent_ticket_work_one_per_executor` lets one record hold each machine (the
 /// active one, or the one waiting_machine for it).
 model AgentTicketWork {
+  /// Original narrow owner authorizer; never refreshed from mutable trigger configuration.
+  ownerOrigin Json? @map("owner_origin")
   goalRevision Int @default(0) @map("goal_revision")
   goalMetadata Json? @map("goal_metadata")
   id               String                  @id @default(uuid()) @db.Uuid
@@ -5754,6 +5828,8 @@ model AgentReminder {
   /// Set in ticket work: the reminder fires as a `ticket.work` wake of this
   /// record and is cancelled with it.
   workId          String?          @map("work_id") @db.Uuid
+  /// Immutable original human grant or explicit nonhuman purpose; null legacy rows remain paused.
+  authorizationOrigin Json? @map("authorization_origin")
   dueAt           DateTime         @map("due_at")
   note            String
   createdByRunId  String?          @map("created_by_run_id") @db.Uuid
@@ -7292,6 +7368,8 @@ model Executor {
   organizationId         String                          @map("organization_id") @db.Uuid
   projectId              String?                         @map("project_id") @db.Uuid
   scopeKind              ExecutorScopeKind               @map("scope_kind")
+  /// Immutable human authorization captured at pairing; never read from the latest login.
+  pairingUoaIdentity     Json?                           @map("pairing_uoa_identity")
   pairingOwnerUserId     String                          @map("pairing_owner_user_id") @db.Uuid
   /// Stable pairing team reference (local or UOA id); checked before scope/ownership entitlements.
   pairingTeamId          String?                         @map("pairing_team_id")
@@ -7342,6 +7420,7 @@ model Executor {
   availabilityCandidates ExecutorAvailabilityCandidate[]
   conversationLeases     ExecutorConversationLease[]
   codingSessionCloses    ExecutorCodingSessionCloseRequest[]
+  codingSessionSources   ExecutorCodingSessionSource[]
   sessionViews           ExecutorHostSession[]
   browserCookieImports   BrowserCookieImport[]
 
@@ -7528,6 +7607,9 @@ model ExecutorSession {
 }
 
 model ExecutorBinding {
+  /// Original daemon owner namespace, fixed at binding creation; legacy null is never inferred.
+  codingSessionOwnerKey String? @map("coding_session_owner_key")
+  humanAuthority        Json?                      @map("human_authority")
   id                    String                     @id @default(uuid()) @db.Uuid
   executorId            String                     @map("executor_id") @db.Uuid
   capabilityRevisionId  String                     @map("capability_revision_id") @db.Uuid
@@ -7649,6 +7731,25 @@ model ExecutorCodingSessionCloseRequest {
 
   @@index([executorId, resolvedAt, createdAt])
   @@map("executor_coding_session_close_requests")
+}
+
+/// Original product-specific native grants survive run and binding retention.
+/// Contains only scoped authority references, never identity/profile copies or raw credentials.
+model ExecutorCodingSessionSource {
+  id String @id @default(uuid()) @db.Uuid
+  executorId String @map("executor_id") @db.Uuid
+  ownerKey String @map("owner_key")
+  sourceDigest String @map("source_digest")
+  humanAuthority Json @map("human_authority")
+  proofIds String[] @map("proof_ids")
+  createdAt DateTime @default(now()) @map("created_at")
+  withdrawnAt DateTime? @map("withdrawn_at")
+  executor Executor @relation(fields: [executorId], references: [id], onDelete: Cascade)
+
+  @@unique([executorId, ownerKey, sourceDigest], map: "executor_coding_session_sources_scope_key")
+  @@index([proofIds], type: Gin)
+  @@index([executorId, withdrawnAt])
+  @@map("executor_coding_session_sources")
 }
 
 /// An opaque, short-lived choice made by the server's availability resolver.
@@ -7786,6 +7887,7 @@ model ExecutorCommand {
   toolCallId                String                      @unique @map("tool_call_id") @db.Uuid
   state                     ExecutorCommandReceiptState @default(leased)
   argumentDigest            String                      @map("argument_digest")
+  humanAuthority            Json?                       @map("human_authority")
   deliveryPayloadCiphertext String?                     @map("delivery_payload_ciphertext")
   payloadExpiresAt          DateTime?                   @map("payload_expires_at")
   resultDigest              String?                     @map("result_digest")
@@ -9395,6 +9497,7 @@ model DeviceToken {
   id                    String               @id @default(uuid()) @db.Uuid
   organizationId        String               @map("organization_id") @db.Uuid
   userId                String               @map("user_id") @db.Uuid
+  uoaIdentity           Json?                @map("uoa_identity")
   platform              DevicePlatform
   token                 String
   appVersion            String?              @map("app_version")
@@ -9424,10 +9527,12 @@ model WebPushSubscription {
   id             String       @id @default(uuid()) @db.Uuid
   organizationId String       @map("organization_id") @db.Uuid
   userId         String       @map("user_id") @db.Uuid
+  uoaIdentity    Json?        @map("uoa_identity")
   endpoint       String
   p256dh         String
   auth           String
   userAgent      String?      @map("user_agent")
+  inactiveAt     DateTime?    @map("inactive_at")
   lastSeenAt     DateTime     @default(now()) @map("last_seen_at")
   createdAt      DateTime     @default(now()) @map("created_at")
   organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
@@ -9593,6 +9698,8 @@ enum CommsSubscriptionStatus {
 /// connection is never shared across a team. The unique key makes
 /// re-connecting the same provider account idempotent.
 model CommsConnection {
+  /// Original authorizer reference for this saved decision; legacy null is never reconstructed.
+  authorizationOrigin Json? @map("authorization_origin")
   /// Product routing preferences only; per selected team, never an access grant.
   mailAutomationSettings Json @default("{}") @map("mail_automation_settings")
   id                     String                @id @default(uuid()) @db.Uuid
@@ -10092,6 +10199,10 @@ model Dashboard {
 }
 
 model DashboardDataSource {
+  currentAuthorityEpochId String? @unique @map("current_authority_epoch_id") @db.Uuid
+  refreshAttemptId String? @map("refresh_attempt_id") @db.Uuid
+  currentAuthorityEpoch DashboardSourceAuthorityEpoch? @relation("CurrentDashboardSourceEpoch", fields: [currentAuthorityEpochId], references: [id], onDelete: Restrict)
+  authorityEpochs DashboardSourceAuthorityEpoch[] @relation("DashboardSourceEpochs")
   id             String              @id @default(uuid()) @db.Uuid
   organizationId String              @map("organization_id") @db.Uuid
   /// Null only for quarantined legacy sources whose references cannot prove one team.
@@ -10158,6 +10269,8 @@ model DashboardDataSource {
 /// One immutable normalized fetch. Bytes live in an Attachment through the
 /// FileService chokepoint, so they carry storage accounting like every blob.
 model DashboardDataset {
+  authorityEpochId String? @map("authority_epoch_id") @db.Uuid
+  authorityEpoch DashboardSourceAuthorityEpoch? @relation(fields: [authorityEpochId], references: [id], onDelete: Restrict)
   id             String   @id @default(uuid()) @db.Uuid
   organizationId String   @map("organization_id") @db.Uuid
   sourceId       String   @map("source_id") @db.Uuid
@@ -10729,6 +10842,7 @@ model VoiceSession {
   uoaSubject        String? @map("uoa_subject")
   uoaOrganizationId String? @map("uoa_organization_id")
   uoaTeamId         String? @map("uoa_team_id")
+  uoaAssuranceCredentialId String? @map("uoa_assurance_credential_id") @db.Uuid
   uoaTokenVersion   Int?    @map("uoa_token_version")
 
   ledgerSessionId     String   @map("ledger_session_id")
@@ -10860,7 +10974,7 @@ model ModelSubscription {
   /// Tenancy at the storage boundary, exactly as `Agent.ownerUserId` does it:
   /// the owner must be a member of THIS organization. It does not prove the
   /// membership is live — every read re-derives `deactivatedAt: null`.
-  owner        OrganizationMember?          @relation("ModelSubscriptionOwner", fields: [organizationId, userId], references: [organizationId, userId], onDelete: NoAction, onUpdate: NoAction)
+  owner User? @relation("ModelSubscriptionOwner", fields: [userId], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "model_subscriptions_user_id_fkey")
 
   @@unique([organizationId, id, userId])
   @@unique([organizationId, userId, provider, providerAccountId])
@@ -10998,7 +11112,7 @@ model ScopedSetting {
   /// Tenancy at the storage boundary, the `Agent.ownerMembership` precedent: a
   /// user-scoped row's owner must be a member of THIS organization. It does
   /// not prove the membership is live — readers re-derive that.
-  owner        OrganizationMember? @relation("ScopedSettingOwner", fields: [organizationId, userId], references: [organizationId, userId], onDelete: NoAction, onUpdate: NoAction)
+  owner User? @relation("ScopedSettingOwner", fields: [userId], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "scoped_settings_user_id_fkey")
 
   @@index([organizationId, key])
   /// ONE ROW PER LEVEL PER KEY, and it is already enforced — by three PARTIAL
@@ -11091,6 +11205,7 @@ model ExecutorPersonalInferenceDelegation {
   teamId                   String   @map("team_id")
   organizationId           String   @map("organization_id") @db.Uuid
   ownerUserId              String   @map("owner_user_id") @db.Uuid
+  uoaIdentity              Json?    @map("uoa_identity")
   ownerSubject             String   @map("owner_subject")
   identityIssuer           String   @map("identity_issuer")
   serverOrigin             String   @map("server_origin")
@@ -11118,6 +11233,7 @@ model ExecutorPersonalInferenceChallenge {
   publicKeyFingerprint     String   @map("public_key_fingerprint")
   parentConnectionEpoch    BigInt   @map("parent_connection_epoch")
   authorityDigest          String   @map("authority_digest")
+  uoaIdentity              Json?    @map("uoa_identity")
   authority                Json
   nonce                    String   @unique
   expiresAt                DateTime @map("expires_at")
@@ -11177,8 +11293,9 @@ model AgentLocalInferenceBinding {
   /// different person or browser session.
   preparedEditorUserId     String?                     @map("prepared_editor_user_id") @db.Uuid
   preparedEditorTokenVersion Int?                      @map("prepared_editor_token_version")
-  /// UOA deployments also retain the opaque subject/version provenance that
-  /// the live account link must still prove at Save.
+  /// The selecting editor retains their own immutable original UOA proof.
+  /// Legacy nulls require explicit selection; a host or newer login cannot replace it.
+  preparedEditorUoaIdentity Json? @map("prepared_editor_uoa_identity")
   preparedEditorUoaSubject String?                     @map("prepared_editor_uoa_subject")
   preparedEditorUoaTokenVersion Int?                   @map("prepared_editor_uoa_token_version")
   /// Re-pairing and key repair must invalidate an unactivated binding too.
@@ -11361,7 +11478,7 @@ model CloudBrowserConnection {
   /// Tenancy at the storage boundary, the `Agent.ownerMembership` precedent:
   /// a user-scoped connection's owner must be a member of THIS organization.
   /// It does not prove the membership is live — readers re-derive that.
-  owner        OrganizationMember? @relation("CloudBrowserConnectionOwner", fields: [organizationId, userId], references: [organizationId, userId], onDelete: NoAction, onUpdate: NoAction)
+  owner User? @relation("CloudBrowserConnectionOwner", fields: [userId], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "cloud_browser_connections_user_id_fkey")
   /// Teams carry no organization_id of their own (tenancy runs through their
   /// project), so this FK proves the team exists and the service re-checks
   /// that it belongs to this organization.
@@ -11577,7 +11694,7 @@ model BrowserCookieImport {
   updatedAt      DateTime                 @updatedAt @map("updated_at")
 
   organization    Organization       @relation(fields: [organizationId], references: [id], onDelete: Cascade)
-  actorMembership OrganizationMember @relation("BrowserCookieImportActor", fields: [organizationId, actorId], references: [organizationId, userId], onDelete: Cascade, onUpdate: NoAction)
+  actorPrincipal User @relation("BrowserCookieImportActor", fields: [actorId], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "browser_cookie_imports_actor_id_fkey")
   agent           Agent              @relation(fields: [organizationId, agentId], references: [organizationId, id], onDelete: Cascade, onUpdate: NoAction)
   thread          Thread             @relation(fields: [threadId], references: [id], onDelete: Cascade)
   team            Team?              @relation(fields: [teamId], references: [id], onDelete: Cascade)
@@ -11655,7 +11772,7 @@ model AgentBrowser {
   /// Composite, the `AgentBrowserLogin.member` precedent: the principal must
   /// be a member of THIS organization, so one tenant's person can never hold a
   /// browser inside another tenant's.
-  principal    OrganizationMember?    @relation("AgentBrowserPrincipal", fields: [organizationId, principalUserId], references: [organizationId, userId], onDelete: NoAction, onUpdate: NoAction)
+  principal User? @relation("AgentBrowserPrincipal", fields: [principalUserId], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "agent_browsers_principal_user_id_fkey")
 
   logins   AgentBrowserLogin[]
   browsers CloudBrowser[]
@@ -11740,7 +11857,7 @@ model AgentBrowserLogin {
 
   organization Organization       @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   agentBrowser AgentBrowser       @relation(fields: [agentBrowserId], references: [id], onDelete: Cascade)
-  member       OrganizationMember @relation("AgentBrowserLoginMember", fields: [organizationId, userId], references: [organizationId, userId], onDelete: NoAction, onUpdate: NoAction)
+  principal User @relation("AgentBrowserLoginMember", fields: [userId], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "agent_browser_logins_user_id_fkey")
 
   @@index([agentBrowserId])
   @@index([organizationId, userId])
@@ -11800,13 +11917,15 @@ model BrowserSecretFill {
 /// One connection is one honest `mailbox.full` grant, and which agents may use
 /// it is decided per pair in `mailbox_connection_agent_access`.
 model MailboxConnection {
+  /// Original authorizer reference for this saved decision; legacy null is never reconstructed.
+  authorizationOrigin Json? @map("authorization_origin")
   /// Product routing preferences only; private account teams remain independent.
   mailAutomationSettings Json @default("{}") @map("mail_automation_settings")
   id              String                   @id @default(uuid()) @db.Uuid
   organizationId  String                   @map("organization_id") @db.Uuid
   /// Exactly one of these is set; the CHECK constraint is the scope.
   ownerUserId     String?                  @map("owner_user_id") @db.Uuid
-  /// Incremented on owner transfer to fence captured provider work and event leases.
+  /// Incremented on owner transfer or explicit source reauthorization to fence captured provider work and event leases.
   ownershipRevision Int                     @default(0) @map("ownership_revision")
   teamId          String?                  @map("team_id") @db.Uuid
   label           String
@@ -11842,10 +11961,9 @@ model MailboxConnection {
 
   organization    Organization                   @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   team            Team?                          @relation(fields: [teamId], references: [id], onDelete: Cascade)
-  /// Tenancy in the database, the `Agent.ownerMembership` pattern: the
-  /// composite key proves the owner is a member of THIS organization. NoAction
-  /// because SET NULL on a composite key blanks organizationId with it.
-  ownerMembership OrganizationMember?            @relation("MailboxConnectionOwner", fields: [organizationId, ownerUserId], references: [organizationId, userId], onDelete: NoAction, onUpdate: NoAction)
+  /// Stable person reference only. UOA membership is checked from the original
+  /// caller proof and current selected-team target, never a local membership row.
+  ownerUser       User?                          @relation("MailboxConnectionOwner", fields: [ownerUserId], references: [id], onDelete: NoAction, onUpdate: NoAction)
   credential      MailboxConnectionCredential?
   agentAccess     MailboxConnectionAgentAccess[]
   sendActions     MailboxSendAction[]
@@ -12037,6 +12155,7 @@ model AutomaticMembershipRule {
   // That is the authorization — Nessie never writes membership itself and
   // never falls back to backend mode.
   authorizedByUoaSub     String   @map("authorized_by_uoa_sub")
+  authorizedAssuranceCredentialId String? @map("authorized_assurance_credential_id") @db.Uuid
   authorizedTokenVersion Int      @map("authorized_token_version")
   // The authorizer's active UOA team when they authorized. The subject
   // assertion carries `active: { orgId, teamId }`, so this keeps the minted
@@ -12115,6 +12234,7 @@ model AutomaticMembershipReconciliation {
   // The principal each batch mints its assertion for, so authorization is
   // re-resolved upstream on every batch rather than assumed from the start.
   authorizedByUoaSub     String    @map("authorized_by_uoa_sub")
+  authorizedAssuranceCredentialId String? @map("authorized_assurance_credential_id") @db.Uuid
   authorizedTokenVersion Int       @map("authorized_token_version")
   authorizedTeamId       String    @map("authorized_team_id")
   startedAt              DateTime? @map("started_at")
@@ -12699,6 +12819,9 @@ enum CommsCrmProvider {
 /// deployment — and the CHECK `comms_endpoints_one_credential_link_chk`, which
 /// allows `mailboxConnectionId` or `metaPageConnectionId`, never both.
 model CommsEndpoint {
+  /// Original authorizer reference for this saved decision; legacy null is never reconstructed.
+  monitorAuthorizationOrigin Json? @map("monitor_authorization_origin")
+  monitorAuthorityRevision Int @default(0) @map("monitor_authority_revision")
   smsAllocations SmsAllocation[]
   id                  String              @id @default(uuid()) @db.Uuid
   organizationId      String              @map("organization_id") @db.Uuid
@@ -12775,10 +12898,12 @@ model CommsWebsiteChatWidget {
   supportAgentId   String?   @map("support_agent_id") @db.Uuid
   /// The person a visitor's email is written to the CRM as (every DeepCRM call acts for one person); the creator.
   crmIdentityUserId String?  @map("crm_identity_user_id") @db.Uuid
+  crmIdentityUoaIdentity Json? @map("crm_identity_uoa_identity")
   /// Monotonic source generation; returning to an earlier welcome never revives its old translation.
   welcomeRevision   Int      @default(0) @map("welcome_revision")
   /// Stable product principal that last authored this welcome; checked against live team authority before AI use.
   welcomePublisherUserId String? @map("welcome_publisher_user_id") @db.Uuid
+  welcomePublisherUoaIdentity Json? @map("welcome_publisher_uoa_identity")
   revision         Int       @default(0)
   /// The first config load from an allowed origin: the moment the widget became a Clients channel.
   firstSeenAt      DateTime? @map("first_seen_at")
@@ -13548,6 +13673,8 @@ model CommsMetaConnectSession {
 /// channel — lives only in the migration (`20260929130100_comms_meta_channels`),
 /// because Prisma cannot express a partial index.
 model CommsEndpointAgentAccess {
+  /// Original authorizer reference for this saved decision; legacy null is never reconstructed.
+  authorizationOrigin Json? @map("authorization_origin")
   id              String   @id @default(uuid()) @db.Uuid
   organizationId  String   @map("organization_id") @db.Uuid
   endpointId      String   @map("endpoint_id") @db.Uuid
@@ -13573,6 +13700,8 @@ model CommsEndpointAgentAccess {
 /// One intentional staff answer for one exact customer question. No channel
 /// history is imported; only the card's submitted answer is released.
 model CommsQuestion {
+  /// Original authorizer reference for this saved decision; legacy null is never reconstructed.
+  answerAuthorizationOrigin Json? @map("answer_authorization_origin")
   id String @id @default(uuid()) @db.Uuid
   cardId String @unique @map("card_id") @db.Uuid
   conversationId String @map("conversation_id") @db.Uuid
@@ -14342,6 +14471,7 @@ model RunWorkerContext {
 /// Lifecycle evidence for one exact tool.invoke approval, not an authority or reusable disclosure grant.
 /// The frozen draft is ApprovalRequest.resumeState; mutable fields never replace those approved bytes.
 model TicketCommentPublication {
+  connectionAuthorityEpochId String? @map("connection_authority_epoch_id") @db.Uuid
   id             String @id @default(uuid()) @db.Uuid
   organizationId String @map("organization_id") @db.Uuid
   teamId         String @map("team_id") @db.Uuid
@@ -14536,6 +14666,14 @@ model EmailMessageChunk {
 /// The people are the CRM's: a campaign names a list, and its recipients are
 /// the delivery record of who it was sent to.
 model NewsletterCampaign {
+  currentSendAuthorityId String? @map("current_send_authority_id") @db.Uuid
+  /// required | unavailable; separate from the backwards-compatible public pause reason.
+  authorizationPause String? @map("authorization_pause")
+  currentSendAuthority NewsletterSendAuthorityEpoch? @relation("CurrentNewsletterSendAuthority", fields: [currentSendAuthorityId], references: [id], onDelete: SetNull)
+  sendAuthorities NewsletterSendAuthorityEpoch[] @relation("NewsletterSendAuthorityHistory")
+
+  /// Original source references only; legacy bound rows need an explicit new authorization.
+  sendActorContext Json? @map("send_actor_context") @db.JsonB
   id                 String    @id @default(uuid()) @db.Uuid
   organizationId     String    @map("organization_id") @db.Uuid
   teamId             String    @map("team_id") @db.Uuid
@@ -14612,6 +14750,9 @@ model NewsletterCampaign {
 /// The person is the CRM record the reference names; the address and name are
 /// what the email was sent to on the day.
 model NewsletterRecipient {
+  activeSendAttemptId String? @unique @map("active_send_attempt_id") @db.Uuid
+  activeSendAttempt NewsletterSendAttempt? @relation("CurrentNewsletterSendAttempt", fields: [activeSendAttemptId], references: [id], onDelete: SetNull)
+
   id                String    @id @default(uuid()) @db.Uuid
   campaignId        String    @map("campaign_id") @db.Uuid
   organizationId    String    @map("organization_id") @db.Uuid
@@ -14651,6 +14792,65 @@ model NewsletterRecipient {
   @@index([campaignId, state, id])
   @@index([teamId, authorityId, providerRecordId])
   @@map("newsletter_recipients")
+}
+
+/// Append-only original human references for one explicit send or resume.
+model NewsletterSendAuthorityEpoch {
+  id String @id @default(uuid()) @db.Uuid
+  campaignId String @map("campaign_id") @db.Uuid
+  organizationId String @map("organization_id") @db.Uuid
+  teamId String @map("team_id") @db.Uuid
+  userId String @map("user_id") @db.Uuid
+  actorContext Json @map("actor_context") @db.JsonB
+  previousEpochId String? @map("previous_epoch_id") @db.Uuid
+  kind String
+  contentRevision Int @map("content_revision")
+  senderConnectionId String? @map("sender_connection_id") @db.Uuid
+  senderBinding String? @map("sender_binding") @db.VarChar(64)
+  createdAt DateTime @default(now()) @map("created_at")
+  campaign NewsletterCampaign @relation("NewsletterSendAuthorityHistory", fields: [campaignId], references: [id], onDelete: Cascade)
+  currentCampaigns NewsletterCampaign[] @relation("CurrentNewsletterSendAuthority")
+  attempts NewsletterSendAttempt[]
+  review NewsletterResumeReview?
+  @@unique([id, campaignId])
+  @@index([campaignId, createdAt])
+  @@map("newsletter_send_authority_epochs")
+}
+
+/// Delivery binding is immutable; only this attempt's transport result may advance.
+model NewsletterSendAttempt {
+  id String @id @default(uuid()) @db.Uuid
+  campaignId String @map("campaign_id") @db.Uuid
+  authorityEpochId String @map("authority_epoch_id") @db.Uuid
+  recipientId String @map("recipient_id") @db.Uuid
+  claimedAt DateTime @map("claimed_at")
+  messageId String? @map("message_id")
+  outcome String @default("claimed")
+  failure String?
+  settledAt DateTime? @map("settled_at")
+  epoch NewsletterSendAuthorityEpoch @relation(fields: [authorityEpochId, campaignId], references: [id, campaignId], onDelete: Cascade)
+  currentRecipient NewsletterRecipient? @relation("CurrentNewsletterSendAttempt")
+  @@unique([recipientId, claimedAt])
+  @@index([campaignId, authorityEpochId])
+  @@map("newsletter_send_attempts")
+}
+
+/// Bounded CRM reading progress; it confers no sending authority before publication.
+model NewsletterResumeReview {
+  id String @id @default(uuid()) @db.Uuid
+  epochId String @unique @map("epoch_id") @db.Uuid
+  expectedEpochId String? @map("expected_epoch_id") @db.Uuid
+  admissionRecheckBy DateTime? @map("admission_recheck_by")
+  crmAuthorityId String @map("crm_authority_id") @db.Uuid
+  crmAuthorityUpdatedAt DateTime @map("crm_authority_updated_at")
+  pendingDigest String @map("pending_digest")
+  pendingCount Int @map("pending_count")
+  cursor String? @db.Uuid
+  checkedCount Int @default(0) @map("checked_count")
+  completedAt DateTime? @map("completed_at")
+  createdAt DateTime @default(now()) @map("created_at")
+  epoch NewsletterSendAuthorityEpoch @relation(fields: [epochId], references: [id], onDelete: Cascade)
+  @@map("newsletter_resume_reviews")
 }
 
 /// One open or one click, kept for the first-day curve and the link table.
@@ -14880,6 +15080,8 @@ model NewsletterSignup {
 /// Per-member choice inside exactly one team. A local user id is a stable
 /// product reference, never a second UOA profile or membership authority.
 model NewsletterSubscriberAlertPreference {
+  /// Original source references only; legacy bound rows need an explicit new authorization.
+  actorContext Json? @map("actor_context") @db.JsonB
   id             String   @id @default(uuid()) @db.Uuid
   organizationId String   @map("organization_id") @db.Uuid
   teamId         String   @map("team_id") @db.Uuid
@@ -15074,6 +15276,27 @@ model ContactFormSubmission {
   @@index([marketing, createdAt])
   @@index([createdAt])
   @@map("contact_form_submissions")
+}
+
+/// Immutable original authority and credential placement for one HTTP configuration.
+model DashboardSourceAuthorityEpoch {
+  id String @id @default(uuid()) @db.Uuid
+  revision BigInt @unique @default(autoincrement())
+  sourceId String @map("source_id") @db.Uuid
+  organizationId String @map("organization_id") @db.Uuid
+  teamId String @map("team_id") @db.Uuid
+  userId String @map("user_id") @db.Uuid
+  authorizerOrigin Json @map("authorizer_origin")
+  configurationDigest String @map("configuration_digest")
+  credentialRef String? @map("credential_ref")
+  credentialMode String? @map("credential_mode")
+  credentialHeader String? @map("credential_header")
+  createdAt DateTime @default(now()) @map("created_at")
+  source DashboardDataSource @relation("DashboardSourceEpochs", fields: [sourceId], references: [id], onDelete: Cascade)
+  currentFor DashboardDataSource? @relation("CurrentDashboardSourceEpoch")
+  datasets DashboardDataset[]
+  @@index([sourceId, revision])
+  @@map("dashboard_source_authority_epochs")
 }
 
 /// Provider-authored assistant text. This is generated output, not caller ASR or proof of playback.

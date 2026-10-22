@@ -18,7 +18,8 @@ export const registerBillingRegionRoutes = (app: FastifyInstance, deps: RouteDep
     if (!actor) return reply
     try {
       reply.header('Cache-Control', 'private, no-store')
-      return createApiResponse(await getUoaBillingRegion(prisma, actor))
+      return createApiResponse(await getUoaBillingRegion(prisma, actor,
+        { assuranceResolver: deps.uoaAssuranceResolver }))
     } catch (error) {
       const response = sendBillingError(reply, error)
       if (response) return response
@@ -32,7 +33,8 @@ export const registerBillingRegionRoutes = (app: FastifyInstance, deps: RouteDep
     if (!body) return reply
     try {
       reply.header('Cache-Control', 'private, no-store')
-      return createApiResponse(await setUoaBillingRegion(prisma, actor, body.region))
+      return createApiResponse(await setUoaBillingRegion(prisma, actor, body.region,
+        { assuranceResolver: deps.uoaAssuranceResolver }))
     } catch (error) {
       const response = sendBillingError(reply, error)
       if (response) return response

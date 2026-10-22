@@ -50,6 +50,7 @@ export const registerTeamAutomaticMembershipRoutes = (
   deps: RouteDeps,
   rosterDeps: UoaRosterDeps = {},
 ): void => {
+  rosterDeps = { assuranceResolver: deps.uoaAssuranceResolver, ...rosterDeps }
   const { prisma } = deps
 
   const teamContext = async (
@@ -83,6 +84,7 @@ export const registerTeamAutomaticMembershipRoutes = (
     const organizationId = context.actorContext.tenant.organizationId
     return createApiResponse(
       await buildAutomaticMembershipResponse(prisma, {
+        uoaIdentity: context.actorContext.actionContext.uoaIdentity,
         includeChallenge: false,
         manageableTeamIds: new Set([context.teamId]),
         organizationId,
@@ -96,7 +98,7 @@ export const registerTeamAutomaticMembershipRoutes = (
           organizationId,
         ),
         scope: { kind: 'team', teamId: context.teamId },
-      }),
+      }, rosterDeps),
     )
   })
 

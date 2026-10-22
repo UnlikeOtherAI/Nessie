@@ -32,6 +32,12 @@ test('credential route stores plaintext once and never exposes its opaque ref', 
   let authMethod: 'api_key' | 'oauth2' = 'api_key'
   let authConfig: unknown = { method: 'api_key', headerName: 'X-API-Key', valuePrefix: '' }
   const prisma = {
+    organization: { findUnique: async () => ({ externalOrgId: null }) },
+    organizationMember: { findUnique: async () => ({ role: 'owner', deactivatedAt: null }) },
+    user: { findUnique: async () => ({ uoaSub: null }) },
+    teamMember: { findMany: async () => [] },
+    channelMember: { findMany: async () => [] },
+    projectMember: { findMany: async () => [] },
     mcpServerInstance: {
       findFirst: async (args: { where: { catalogEntry?: unknown } }) =>
         args.where.catalogEntry
