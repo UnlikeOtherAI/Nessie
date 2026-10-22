@@ -129,7 +129,8 @@ try {
       await capture(menu, 'channels-initial')
       await author.page.goto(`${ADMIN_URL}/channels/${baseChannels[0].id}`, { waitUntil: 'domcontentloaded' })
       await author.page.getByText('I can help with this customer.', { exact: true }).waitFor()
-      await author.page.getByText('Sales agent', { exact: true }).first().waitFor()
+      await author.page.locator('[data-message-id="83000000-0000-4000-8000-000000000999"]')
+        .getByText('Sales agent', { exact: true }).waitFor()
       await capture(author.page, 'agent-message-initial')
       const messageReads = author.reads.filter(({ path }) => path.endsWith('/messages')).length
       const collectionReads = observer.reads.filter(({ path }) => path === '/api/agents').length
@@ -150,7 +151,8 @@ try {
       await capture(detail.page, 'agent-detail-renamed')
       await list.page.getByText(expectedName, { exact: true }).first().waitFor()
       await capture(list.page, 'agents-list-renamed')
-      await author.page.getByText(expectedName, { exact: true }).first().waitFor()
+      await author.page.locator('[data-message-id="83000000-0000-4000-8000-000000000999"]')
+        .getByText(expectedName, { exact: true }).waitFor()
       await capture(author.page, 'agent-message-renamed')
       assert.equal(author.reads.filter(({ path }) => path.endsWith('/messages')).length, messageReads)
       if (!before) assert.equal(observer.reads.filter(({ path }) => path === `/api/agents/${agent.id}`).length, 1)
@@ -196,7 +198,8 @@ try {
       state.users[1] = { ...state.users[1], displayName: 'Jakub Novák' }
       observer.publish('directory.updated', { kind: 'person', id: personSubject })
       const expectedPerson = before ? 'Jakub Rafaj' : 'Jakub Novák'
-      await menu.getByText(expectedPerson, { exact: true }).first().waitFor()
+      await menu.locator('[data-message-id="83000000-0000-4000-8000-000000000997"]')
+        .getByText(expectedPerson, { exact: true }).waitFor()
       await detail.page.getByText(expectedPerson, { exact: true }).first().waitFor()
       if (before) await menu.waitForTimeout(800)
       await capture(menu, 'person-message-renamed')
@@ -215,7 +218,8 @@ try {
       if (!before) await detail.page.getByText('Jakub Novák', { exact: true }).waitFor({ state: 'hidden' })
       else await detail.page.waitForTimeout(800)
       await capture(detail.page, 'person-picker-removed')
-      if (!before) await menu.getByText('Unknown user', { exact: true }).first().waitFor()
+      if (!before) await menu.locator('[data-message-id="83000000-0000-4000-8000-000000000997"]')
+        .getByText('Unknown user', { exact: true }).waitFor()
       await capture(menu, 'person-message-removed')
       assert.deepEqual(observer.errors, [])
       assert.deepEqual(detail.errors, [])
