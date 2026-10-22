@@ -1,3 +1,4 @@
+import { hydratePersonDisplays } from './person-displays.js'
 import { Prisma } from '@prisma/client'
 import type { PrismaClient } from '@prisma/client'
 import {
@@ -17,9 +18,7 @@ import {
   type UoaSessionIdentity,
 } from '@nessie/schemas'
 import { loadUnreadReplyCounts, messageInclude, type MessageWithReactions } from '@nessie/team-admin'
-
 import type { ThreadMessageRecord } from '../contracts/messaging.js'
-
 /**
  * How a message row is loaded, shaped and paged for a reader.
  *
@@ -33,10 +32,8 @@ import type { ThreadMessageRecord } from '../contracts/messaging.js'
  * authors messages too (the DeepSignal digest); it is re-exported here so this
  * module stays the one place the API asks for the shared shape.
  */
-
 export { messageInclude }
 export type { MessageWithReactions }
-
 /**
  * How many attachments each of these messages carries.
  *
@@ -66,7 +63,6 @@ export const loadAttachmentCounts = async (
   }
   return counts
 }
-
 const mapThreadMessageRecord = (
   message: MessageWithReactions,
   // Omitted when the caller genuinely cannot know: the client then falls back
@@ -155,7 +151,6 @@ const mapThreadMessageRecord = (
     createdAt: r.createdAt.toISOString(),
   })),
 })
-
 export const mapMessageRecord = (
   message: MessageWithReactions,
   attachmentCount?: number,
@@ -204,6 +199,7 @@ export const mapMessageRecordWithAttachments = async (
     userId: string
   },
 ): Promise<ThreadMessageRecord> => {
+  if (viewer && message.user) message = { ...message, user: (await hydratePersonDisplays(prisma, viewer, [message.user]))[0] }
   const counts = await loadAttachmentCounts(prisma, [message.id])
   const count = counts.get(message.id) ?? 0
   if (!viewer || message.basisScopes.length === 0) {
@@ -379,6 +375,12 @@ export const listThreadMessages = async (
     include: messageInclude,
   })
 
+  if (options.organizationId) {
+    const people = await hydratePersonDisplays(prisma, { ...options, organizationId: options.organizationId },
+      rows.flatMap((row) => row.user ? [row.user] : []))
+    const peopleById = new Map(people.map((person) => [person.id, person]))
+    for (const row of rows) if (row.user) row.user = peopleById.get(row.user.id) ?? row.user
+  }
   const hasMore = rows.length > limit
   const page = hasMore ? rows.slice(0, limit) : rows
   const oldest = page.at(-1)

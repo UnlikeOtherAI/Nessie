@@ -1,7 +1,7 @@
 import { z } from 'zod'
 import type { FastifyInstance } from 'fastify'
-import { isAdminActor, UserRecordSchema, parseUserId } from '@nessie/schemas'
-import { resolveUoaPersonDisplays } from '@nessie/team-admin'
+import { isAdminActor, UserRecordSchema } from '@nessie/schemas'
+import { readUoaDirectoryPerson } from '../services/uoa-user-records.js'
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
 import { sendMemberManagementError } from './member-management-errors.js'
 import type { RouteDeps } from './types.js'
@@ -21,25 +21,11 @@ export const registerUserBySubjectRoute = (
     const identity = actor.actionContext.uoaIdentity
     const teamId = actor.tenant.teamId ?? actor.actionContext.teamId
     if (!identity || !teamId) return sendApiError(reply, 404, 'NOT_FOUND', 'Person not found')
-    const team = await deps.prisma.team.findFirst({ where: { id: teamId,
-      project: { organizationId: actor.tenant.organizationId } },
-    select: { externalOrgId: true, externalTeamId: true } })
-    if (!team?.externalOrgId || !team.externalTeamId) return sendApiError(reply, 404, 'NOT_FOUND', 'Person not found')
     try {
-      const person = (await resolveUoaPersonDisplays({ externalOrgId: team.externalOrgId,
-        externalTeamId: team.externalTeamId, subjects: [params.subject], identity })).get(params.subject)
-      if (!person || person.status !== 'ACTIVE') return sendApiError(reply, 404, 'NOT_FOUND', 'Person not found')
-      // Only the stable reference is materialised. UOA profiles/memberships stay upstream.
-      const user = await deps.prisma.user.upsert({ where: { uoaSub: params.subject },
-        create: { uoaSub: params.subject }, update: {}, select: { id: true, createdAt: true, updatedAt: true } })
-      const channelMembers = await deps.prisma.channelMember.findMany({ where: {
-        userId: user.id, channel: { organizationId: actor.tenant.organizationId,
-          ...(isAdminActor(actor) ? {} : { members: { some: { userId: actor.actor.actorId } } }) } },
-      select: { channelId: true } })
-      return createApiResponse(UserRecordSchema.parse({ id: parseUserId(user.id), uoaSub: params.subject,
-        email: person.email, displayName: person.displayName, avatarUrl: person.avatarUrl,
-        role: person.orgRole ?? person.role, channelIds: channelMembers.map((member) => member.channelId),
-        createdAt: user.createdAt.toISOString(), updatedAt: user.updatedAt.toISOString() }))
+      const person = await readUoaDirectoryPerson(deps.prisma, { organizationId: actor.tenant.organizationId,
+        teamId, viewerUserId: actor.actor.actorId, isAdmin: isAdminActor(actor), identity, subject: params.subject })
+      if (!person) return sendApiError(reply, 404, 'NOT_FOUND', 'Person not found')
+      return createApiResponse(UserRecordSchema.parse(person))
     } catch (error) {
       if (sendMemberManagementError(request, reply, error, 'team')) return reply
       throw error

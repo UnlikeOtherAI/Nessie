@@ -1,3 +1,4 @@
+import { hydratePersonDisplays } from './person-displays.js'
 import type { Prisma } from '@prisma/client'
 import type { PrismaClient } from '@prisma/client'
 import {
@@ -175,12 +176,13 @@ export const createThreadMessage = async (
   const openMentionCandidates = input.content.includes('@')
     ? await listOpenChannelMentionCandidates(prisma, thread.channel)
     : []
+  const mentionPeople = await hydratePersonDisplays(prisma, { organizationId: thread.channel.organizationId,
+    teamId: mentionTeamId, uoaIdentity: input.actorContext?.actionContext.uoaIdentity },
+  thread.channel.members.map((member) => member.user))
   const mentions = resolveMessageMentions(input.content, {
     members: mergeMentionCandidates(
-      thread.channel.members.map((m) => ({
-        userId: m.user.id,
-        displayName: m.user.displayName,
-      })),
+      mentionPeople.flatMap((person) => person.displayName
+        ? [{ userId: person.id, displayName: person.displayName }] : []),
       openMentionCandidates,
     ),
   })
