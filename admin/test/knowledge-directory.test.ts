@@ -75,3 +75,17 @@ test('coalesced subscribers read one exact summary and discard replies after a t
   assert.deepEqual(paths, [`http://localhost/api/knowledge-base/directory/pages/${page.id}`])
   assert.equal(cache.getQueryData<typeof page[]>(knowledgeKeys.pageSummaries(id(2)))![0].title, page.title)
 }))
+
+test('a folder move repairs descendant home paths and private subtree revocation clears its rows', () => withCache(cache => {
+  const child = { ...page, id: id(7), title: 'Plan', kind: 'document' as const, parentPageId: page.id }
+  const home = { ...result.home, parentPath: [{ id: id(20), title: 'Old parent' }, { id: page.id, title: page.title }] }
+  const virtual = { id: child.id, title: child.title, home }
+  cache.setQueryData(knowledgeKeys.latest(), { pages: [{ data: [virtual] }], pageParams: [undefined] })
+  cache.setQueryData(knowledgeKeys.sharedSubtree(id(2),page.id), [page,child])
+  cacheKnowledgePage(cache,page.id,{ ...result, home: { ...result.home,
+    parentPath: [{ id: id(21), title: 'New parent' }] } })
+  const latest = cache.getQueryData<{ pages: { data: typeof virtual[] }[] }>(knowledgeKeys.latest())!
+  assert.deepEqual(latest.pages[0].data[0].home.parentPath.map(parent => parent.id),[id(21),page.id])
+  cacheKnowledgePage(cache,page.id,null)
+  assert.deepEqual(cache.getQueryData(knowledgeKeys.sharedSubtree(id(2),page.id)),[])
+}))

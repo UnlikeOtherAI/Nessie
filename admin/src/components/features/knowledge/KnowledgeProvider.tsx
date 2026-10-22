@@ -1,3 +1,4 @@
+import { useKnowledgeDirectoryRealtime } from '../../../facades/knowledge/useKnowledgeDirectoryRealtime'
 import { useKnowledgeRouteSelection } from './useKnowledgeRouteSelection'
 import { useOpenRoute } from '../../../navigation/useOpenRoute'
 import {
@@ -177,6 +178,7 @@ export const KnowledgeProvider = ({
   projectId?: string
   spaceId?: string
 }) => {
+  useKnowledgeDirectoryRealtime()
   const location = useLocation()
   const navigate = useOpenRoute()
   const me = useOptionalAuthSession()?.me ?? null
