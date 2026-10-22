@@ -103,9 +103,9 @@ try {
         const dialog = tab.getByRole('dialog', { name: 'New contact form', exact: true })
         const create = dialog.getByRole('button', { name: 'Create form', exact: true })
         assert.equal(await create.isDisabled(), !expectInlineValidation)
-        await create.click()
         if (expectInlineValidation) {
-          assert.equal(await dialog.getByRole('textbox', { name: 'Name', exact: true }).getAttribute('aria-invalid'), 'true')
+          await create.click()
+          assert.equal(await dialog.getByRole('textbox', { name: /^Name/ }).getAttribute('aria-invalid'), 'true')
           await dialog.getByRole('alert').getByText('Required', { exact: true }).waitFor()
         }
         await shoot(tab, `dialog-new-form-empty-submit-${width}.png`)

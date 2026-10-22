@@ -112,8 +112,8 @@ try {
       await shoot(tab, `${screen.name}-${width}.png`, { fullPage: !screen.open })
       if (screen.name === 'dialog-record-consent') {
         const dialog = tab.getByRole('dialog', { name: 'Record consent', exact: true })
-        await dialog.getByRole('button', { name: 'Record consent', exact: true }).click()
         if (expectInlineValidation) {
+          await dialog.getByRole('button', { name: 'Record consent', exact: true }).click()
           assert.equal(await dialog.getByRole('textbox').getAttribute('aria-invalid'), 'true',
             `${width}px: empty consent reason did not expose an inline field error`)
           await dialog.getByRole('alert').getByText('Required', { exact: true }).waitFor()
@@ -130,8 +130,8 @@ try {
       const dialog = tab.getByRole('dialog')
       const createForm = dialog.getByRole('button', { name: 'Create form', exact: true })
       assert.equal(await createForm.isDisabled(), !expectInlineValidation)
-      await createForm.click()
       if (expectInlineValidation) {
+        await createForm.click()
         assert.equal(await dialog.getByRole('textbox', { name: /^Name/ }).getAttribute('aria-invalid'), 'true')
         await dialog.getByRole('alert').getByText('Required', { exact: true }).waitFor()
       }
@@ -197,12 +197,13 @@ try {
       await tab.getByRole('combobox', { name: 'Challenge provider' }).selectOption({ label: 'Cloudflare Turnstile' })
       const saveProtection = tab.locator('main').getByRole('button', { name: 'Save protection', exact: true })
       assert.equal(await saveProtection.isDisabled(), !expectInlineValidation)
-      await saveProtection.click()
       if (expectInlineValidation) {
+        await saveProtection.click()
         assert.equal(await tab.getByRole('textbox', { name: /^Site key/ }).getAttribute('aria-invalid'), 'true')
         assert.equal(await tab.getByLabel(/^Secret/).getAttribute('aria-invalid'), 'true')
         await tab.getByRole('alert').getByText('Required', { exact: true }).first().waitFor()
       }
+      await tab.getByRole('textbox', { name: /^Site key/ }).evaluate((field) => field.scrollIntoView({ block: 'center' }))
       await shoot(tab, `flow-protection-empty-submit-${width}.png`, { fullPage: true })
       await tab.getByRole('textbox', { name: /^Site key/ }).fill('1x00000000000000000000AA')
       await tab.getByLabel(/^Secret/).fill('1x0000000000000000000000000000000AA')

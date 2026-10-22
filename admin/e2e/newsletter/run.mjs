@@ -167,21 +167,21 @@ try {
         const dialog = tab.getByRole('dialog', { name: 'New campaign', exact: true })
         const create = dialog.getByRole('button', { name: 'Create campaign', exact: true })
         assert.equal(await create.isDisabled(), !expectInlineValidation)
-        await create.click()
         if (expectInlineValidation) {
-          assert.equal(await dialog.getByRole('textbox', { name: 'Name', exact: true }).getAttribute('aria-invalid'), 'true')
+          await create.click()
+          assert.equal(await dialog.getByRole('textbox', { name: /^Name/ }).getAttribute('aria-invalid'), 'true')
           await dialog.getByRole('alert').getByText('Required', { exact: true }).waitFor()
         }
         await shoot(tab, `dialog-new-campaign-empty-submit-${width}.png`)
       }
       if (screen.name === 'dialog-duplicate') {
         const dialog = tab.getByRole('dialog', { name: 'Duplicate', exact: true })
-        await dialog.getByRole('textbox', { name: 'Name', exact: true }).fill('')
+        await dialog.getByRole('textbox', { name: /^Name/ }).fill('')
         const duplicate = dialog.getByRole('button', { name: 'Create draft', exact: true })
         assert.equal(await duplicate.isDisabled(), !expectInlineValidation)
-        await duplicate.click()
         if (expectInlineValidation) {
-          assert.equal(await dialog.getByRole('textbox', { name: 'Name', exact: true }).getAttribute('aria-invalid'), 'true')
+          await duplicate.click()
+          assert.equal(await dialog.getByRole('textbox', { name: /^Name/ }).getAttribute('aria-invalid'), 'true')
           await dialog.getByRole('alert').getByText('Required', { exact: true }).waitFor()
         }
         await shoot(tab, `dialog-duplicate-empty-submit-${width}.png`)
@@ -192,9 +192,9 @@ try {
         await dialog.waitFor()
         const save = dialog.getByRole('button', { name: 'Save template', exact: true })
         assert.equal(await save.isDisabled(), !expectInlineValidation)
-        await save.click()
         if (expectInlineValidation) {
-          assert.equal(await dialog.getByRole('textbox', { name: 'Template name', exact: true }).getAttribute('aria-invalid'), 'true')
+          await save.click()
+          assert.equal(await dialog.getByRole('textbox', { name: /^Template name/ }).getAttribute('aria-invalid'), 'true')
           await dialog.getByRole('alert').getByText('Required', { exact: true }).waitFor()
         }
         await shoot(tab, `dialog-save-template-empty-submit-${width}.png`)
