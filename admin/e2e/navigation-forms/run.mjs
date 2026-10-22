@@ -7,6 +7,7 @@ import { assertFreshServersAvailable, startAdmin, stopProcess } from '../navigat
 
 const selectedSurface = process.argv.find((arg) => arg.startsWith('--surface='))?.slice('--surface='.length)
 if (selectedSurface && !['policy', 'news', 'security'].includes(selectedSurface)) throw new Error('Unknown surface')
+const captureBaseline = process.argv.includes('--before')
 
 await assertFreshServersAvailable()
 const admin = await startAdmin()
@@ -15,7 +16,8 @@ const artifacts = process.env.NESSIE_FORMS_ARTIFACTS_DIR ?? resolve('e2e/screens
 await mkdir(artifacts, { recursive: true })
 const errors = []
 try {
-  for (const [width, height] of [[390, 844], [820, 1180], [1440, 1000]]) {
+  const viewports = selectedSurface ? [[390, 844], [1280, 800]] : [[390, 844], [820, 1180], [1440, 1000]]
+  for (const [width, height] of viewports) {
     const context = await browser.newContext({ viewport: { width, height }, hasTouch: width < 1000 })
     const page = await context.newPage()
     await page.emulateMedia({ reducedMotion: 'reduce' })
@@ -40,6 +42,25 @@ try {
       await page.getByRole('button', { name: opener, exact: true }).click()
       const dialog = page.getByRole('dialog')
       await dialog.waitFor()
+      if (surface === 'security') {
+        const current = dialog.getByLabel('Current password', { exact: true })
+        const next = dialog.getByLabel('New password', { exact: true })
+        const confirm = dialog.getByLabel('Confirm new password', { exact: true })
+        await dialog.getByRole('button', { name: 'Change password', exact: true }).click()
+        if (!captureBaseline) {
+          await dialog.getByText('Enter your current password.', { exact: true }).waitFor()
+          await dialog.getByText('At least 8 characters', { exact: true }).waitFor()
+          await dialog.getByText('New passwords do not match.', { exact: true }).waitFor()
+          for (const field of [current, next, confirm]) {
+            assert.equal(await field.getAttribute('aria-invalid'), 'true')
+            assert.ok(await field.getAttribute('aria-describedby'))
+          }
+          assert.equal(await page.evaluate(() => window.formsFixture.calls
+            .some((call) => typeof call !== 'string' && call.path === '/api/auth/password')), false)
+        }
+        await page.screenshot({ path: resolve(artifacts,
+          `security-validation-${captureBaseline ? 'before' : 'after'}-${width}.png`), fullPage: true })
+      }
       if (surface === 'news') {
         await dialog.getByLabel('Header', { exact: false }).fill('Verified article')
         await dialog.getByLabel('Text', { exact: false }).fill('Retained article body after failed write')
