@@ -324,7 +324,7 @@ try {
     await send('And show the available controls here.', [{ reply: 'These are the current controls.' }])
     await finishObservedTurn('These are the current controls.', first, 1)
     assert.equal(requests.at(-1).messages.some((message) => message.content === 'Take me to projects.'), true)
-    await verifyInviteJourney({ page, frame, send, requests, directory, width })
+    await verifyInviteJourney({ page, frame, send, queue, requests, directory, width })
     await page.getByRole('button', { name: 'Hide help', exact: true }).click()
     if (width === 390) assert.equal(await page.getByRole('button', { name: 'Help and chat', exact: true })
       .evaluate((button) => button === document.activeElement), true)
