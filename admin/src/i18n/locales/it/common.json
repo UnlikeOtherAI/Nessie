@@ -367,7 +367,7 @@
   "siteAgent": {
     "tabs": "Guida e chat",
     "chat": "Chat",
-    "intro": "Chiedimi di questa pagina o di qualsiasi altra cosa.",
+    "intro": "Cosa vuoi fare?",
     "teaching": "La modalità apprendimento è attiva. Prima di salvare le procedure, viene verificato che non contengano informazioni private.",
     "you": "Tu",
     "agent": "Nessie",
@@ -378,7 +378,7 @@
     "saveProcedure": "Salva procedura",
     "saved": "Procedura salvata.",
     "refused": "Non è stato possibile salvare questa procedura. Rimuovi i dati privati e riprova.",
-    "placeholder": "Chiedimi quello che vuoi…",
+    "placeholder": "Chiedi aiuto…",
     "latestMessages": "Ultimi messaggi",
     "message": "Messaggio",
     "stop": "Interrompi",

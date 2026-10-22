@@ -40,6 +40,13 @@ export async function verifyScreenshotStopCancellation({ frame, send, requests, 
     if (unexpectedIndex >= 0) queue.splice(unexpectedIndex, 1)
     assert.equal(await frame.getByTestId('site-agent-screenshot').count(), 0,
       'a stopped post-capture action cannot restore its cleared preview')
+    const nextGoal = 'What page is open now?'
+    await send(nextGoal, [(input) => {
+      assert.deepEqual(input.messages, [{ role: 'user', content: nextGoal }],
+        'stopping must retire the unfinished task before a new request')
+      return { reply: 'I can inspect the current page.', turnState: 'complete' }
+    }])
+    await frame.getByText('I can inspect the current page.', { exact: true }).waitFor()
   } finally {
     const unexpectedIndex = queue.indexOf(unexpectedAnswer)
     if (unexpectedIndex >= 0) queue.splice(unexpectedIndex, 1)

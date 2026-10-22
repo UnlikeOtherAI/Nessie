@@ -367,7 +367,7 @@
   "siteAgent": {
     "tabs": "Aide et chat",
     "chat": "Chat",
-    "intro": "Posez-moi une question sur cette page ou sur autre chose.",
+    "intro": "Que souhaitez-vous faire ?",
     "teaching": "Le mode apprentissage est actif. Les procédures sont vérifiées avant leur enregistrement pour exclure les informations privées.",
     "you": "Vous",
     "agent": "Nessie",
@@ -378,7 +378,7 @@
     "saveProcedure": "Enregistrer la procédure",
     "saved": "Procédure enregistrée.",
     "refused": "Cette procédure n’a pas pu être enregistrée. Retirez les informations privées et réessayez.",
-    "placeholder": "Posez votre question…",
+    "placeholder": "Demandez de l’aide…",
     "latestMessages": "Derniers messages",
     "message": "Message",
     "stop": "Arrêter",

@@ -161,6 +161,8 @@ try {
     assert.ok(redeemed > 0, 'The host handoff must admit the frame without a second sign-in')
     frame = await verifyRailReload({ page, width, directory, frameForPage })
     let frameId = await frame.evaluate(() => window.__frameFixtureId)
+    await page.screenshot({ path: resolve(directory, `global-empty-chat-${width}.png`),
+      animations: 'disabled' })
     const send = async (message, answers) => {
       queue.push(...answers)
       await frame.getByRole('textbox', { name: 'Message', exact: true }).fill(message)
@@ -317,7 +319,8 @@ try {
     first = requests.length
     await send('And show the available controls here.', [{ reply: 'These are the current controls.' }])
     await finishObservedTurn('These are the current controls.', first, 1)
-    assert.equal(requests.at(-1).messages.some((message) => message.content === 'Take me to projects.'), true)
+    assert.equal(requests.at(-1).messages.some((message) => message.content === 'Take me to projects.'), false,
+      'a finished task must not become context for a new request')
     await verifyInviteJourney({ page, frame, send, queue, requests, directory, width })
     await closeChat(page)
     if (width === 390) assert.equal(await page.evaluate(() => document.activeElement?.getAttribute('aria-label')),
