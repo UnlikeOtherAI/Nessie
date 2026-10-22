@@ -21,7 +21,7 @@ export const AssistantFixtureProvider = ({ children }: { children: ReactNode }) 
     closeFallback: () => setFallbackOpen(false), registerRail, globalRail: true, railStore: store }
   if (new URLSearchParams(window.location.search).get('assistantFixture') !== '1') return children
   return <SiteAgentContext.Provider value={{ ...drawer, canTeach: false, procedureCandidate: null,
-    messages: [], screenshot: null, busy: false, error: false, send: async () => undefined,
+    messages: [], screenshot: null, busy: false, error: null, send: async () => undefined,
     stop: () => undefined, saveProcedure: async () => undefined, saving: false, saved: null }}>
     <SiteAgentDrawerContext.Provider value={drawer}>
       <SiteAgentGlobalRail>{children}</SiteAgentGlobalRail>
