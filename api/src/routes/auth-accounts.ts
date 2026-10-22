@@ -15,7 +15,7 @@ export const SIGNED_IN_ACCOUNTS_PATH = '/api/auth/accounts'
 
 type AccountsRouteDeps = Pick<
   RouteDeps,
-  'allowedCorsOrigins' | 'config' | 'prisma' | 'teamHostBaseDomain'
+  'allowedCorsOrigins' | 'config' | 'prisma' | 'teamHostBaseDomain' | 'uoaAssuranceResolver'
 > & {
   /** Test seam; production reads UOA's directory exactly as `/api/auth/me` does. */
   uoaDirectoryRefreshDeps?: UoaDirectoryRefreshDeps
@@ -58,7 +58,7 @@ export const registerAuthAccountsRoute = (
     const { accounts, endedSlots } = await readSignedInAccounts(
       deps.prisma,
       readPresentedRefreshCookies(request),
-      deps.uoaDirectoryRefreshDeps ? { uoaDirectoryRefreshDeps: deps.uoaDirectoryRefreshDeps } : {},
+      { uoaDirectoryRefreshDeps: { assuranceResolver: deps.uoaAssuranceResolver, ...deps.uoaDirectoryRefreshDeps } },
     )
     for (const slot of endedSlots) clearAccountSlotCookie(reply, deps.config.mode, slot)
     return createApiResponse(SignedInAccountsResponseSchema.parse({ accounts }))

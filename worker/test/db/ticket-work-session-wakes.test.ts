@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 
 import type { PrismaClient } from '@prisma/client'
+import { localFixtureAdmission } from '../../test-harness/local-human-authority.js'
 import { TICKET_WORK_SWEEP_TOPIC, type ExecutorLocalMcpReport } from '@nessie/schemas'
 
 import { bridgeReport, heartbeat, pairKey } from '../../../packages/team-admin/test/standing-policy-binding-fixture.js'
@@ -228,7 +229,7 @@ runDatabaseTest('a trigger in error wakes nothing, and a session job the queue g
     const [, lost] = await sessionJobs(client, ticket.workId)
     assert.ok(lost)
     await client.queueJob.update({ where: { id: lost.id }, data: { status: 'dead' } })
-    assert.ok(await recoverLostTicketJobs(client, new Date()) >= 1)
+    assert.ok(await recoverLostTicketJobs(client, new Date(), 20, localFixtureAdmission(client)) >= 1)
     const woken = await client.agentTriggerDelivery.findFirstOrThrow({
       where: { dedupeKey: `session:${ticket.sessionId}:2:waiting_for_input`, triggerId: world.triggerId },
     })

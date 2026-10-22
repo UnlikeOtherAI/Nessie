@@ -1379,5 +1379,26 @@
       "liveMore_other": "Live on {{site}} and {{count}} more sites, seen {{when}}",
       "none": "Not on a website yet"
     }
+  },
+  "resume": {
+    "title": "Resume sending",
+    "required": "Sending is paused because the original permission is no longer available. Confirm your current access to continue.",
+    "unavailable": "Access cannot be checked right now. Sending will continue only after the original permission is confirmed.",
+    "statusUnavailable": "The send permission could not be loaded. Try again shortly.",
+    "loading": "Checking send permission…",
+    "action": "Resume",
+    "retry": "Try again",
+    "finishing": "A delivery is still finishing. Wait for its result before resuming.",
+    "confirmation": "Confirm your access to the remaining {{count, number}} recipients and this mailbox.",
+    "email": "Email",
+    "sender": "Sender",
+    "senderUnavailable": "Mailbox unavailable",
+    "history": "The email stays the same. Emails already sent or with an unknown delivery result will not be sent again.",
+    "checking": "Checking your access to the remaining recipients…",
+    "confirm": "Confirm and resume",
+    "failed": "Your current access could not be confirmed. Sign in again if needed, check access to the remaining recipients and mailbox, then try again.",
+    "expired": "The permission review expired. Confirm again to restart the checks.",
+    "confirmation_one": "Confirm your access to the remaining {{count, number}} recipient and this mailbox.",
+    "confirmation_other": "Confirm your access to the remaining {{count, number}} recipients and this mailbox."
   }
 }

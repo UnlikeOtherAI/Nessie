@@ -11,7 +11,7 @@ import {
   parseUserId,
   withActionContext,
 } from '@nessie/schemas'
-import { resolveDisclosureViewer } from '@nessie/runtime'
+import { consumeActorHumanAuthority, prepareDerivedActorHumanAuthority, resolveDisclosureViewer } from '@nessie/runtime'
 import {
   deliverGlobalAgentBrief,
   ensureGlobalAgentBootstrap,
@@ -31,7 +31,7 @@ import {
   requireConsumedSources,
 } from './tool-message-basis.js'
 import type { BuiltinToolRuntimeContext, ToolExecutionResult } from '../tool-types.js'
-import { resolveRunTeamId } from './access.js'
+import { resolveActingMember, resolveRunTeamId } from './access.js'
 
 /**
  * `agent_handoff` — pass the conversation to a global agent (D8).
@@ -147,18 +147,16 @@ export const runAgentHandoffTool = async (
   }
   const organizationId = context.channel.organizationId
 
-  // The acting membership is re-read live, exactly as the route-mirroring
-  // PA tools do: a run's actor context is a snapshot from enqueue time.
-  const membership = await context.prisma.organizationMember.findUnique({
-    where: { organizationId_userId: { organizationId, userId: requesterUserId } },
-    select: { deactivatedAt: true, role: true },
-  })
-  if (!membership || membership.deactivatedAt) {
-    throw new Error(
-      'Your access to this organisation is not active, so I cannot open a specialist '
-      + 'conversation for you.',
-    )
-  }
+  const organization = await context.prisma.organization.findUnique({ where: { id: organizationId },
+    select: { externalOrgId: true } })
+  // An unbound install owns its local requester membership. A bound run cannot
+  // exchange its owner's captured proof for the person who happened to ask.
+  const requesterContext = !organization?.externalOrgId ? { ...context, actorContext: {
+    ...context.actorContext, actionContext: { ...context.actorContext.actionContext,
+      effectiveUserId: parseUserId(requesterUserId) },
+  } } : context
+  const membership = await resolveActingMember(requesterContext)
+  if (membership.userId !== requesterUserId) throw new Error('The requesting person must authorize this handoff.')
 
   // Idempotent, and the same function login runs — the person may never have
   // opened this DM.
@@ -197,11 +195,11 @@ export const runAgentHandoffTool = async (
   // (`resolveDelegatedRequesterUserId`). The tenant is deliberately the origin
   // run's, not the hidden system team's: it decides Ledger attribution, and an
   // ordinary message typed into this DM carries the poster's session tenant too.
-  const destinationActorContext = withActionContext(
+  const targetActorContext = withActionContext(
     {
-      ...context.actorContext,
+      ...membership.actorContext,
       actor: {
-        ...context.actorContext.actor,
+        ...membership.actorContext.actor,
         actorId: requesterUserId,
         actorType: 'user' as const,
         roles: [membership.role],
@@ -215,8 +213,19 @@ export const runAgentHandoffTool = async (
     },
   )
 
+  const derived = organization?.externalOrgId
+    ? await prepareDerivedActorHumanAuthority(membership.actorContext, targetActorContext) : null
+  if (organization?.externalOrgId && (derived?.decision.status !== 'allowed' || !derived.actorContext)) {
+    throw new Error('The original author must authorize this handoff again.')
+  }
+  const destinationActorContext = derived?.actorContext ?? targetActorContext
+
   const now = new Date()
   const committed = await context.prisma.$transaction(async (tx) => {
+    if (organization?.externalOrgId
+      && (await consumeActorHumanAuthority(tx, destinationActorContext)).status !== 'allowed') {
+      throw new Error('The original author must authorize this handoff again.')
+    }
     await tx.$executeRaw`
       SELECT pg_advisory_xact_lock(
         hashtextextended(${`agent-handoff:${requesterUserId}:${blueprint.slug}`}, 0)

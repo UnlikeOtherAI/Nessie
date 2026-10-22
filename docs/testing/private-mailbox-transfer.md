@@ -35,3 +35,11 @@ with database owner/audit evidence and old-owner API refusal; fixture screenshot
 do not establish a production transfer. Screenshots default to
 `~/.cache/nessie-test-evidence/private-mailbox-transfer` outside disposable
 worktrees; `NESSIE_PRIVATE_MAILBOX_TRANSFER_ARTIFACTS_DIR` can override that root.
+
+The bound-mode PostgreSQL cases use the real UOA human-admission factory and
+original proof carrier, with controlled HTTPS-semantic UOA transport. They cover
+successful transfer without copied memberships, no network under the row lock,
+revoked original proof, serialized caller refusal and unidentified recipients.
+A bounded-read case checks load-start expiry and actor-scope/serialization refusal.
+Migration `20261018004000_uoa_mailbox_owner_reference` keeps the stable owner user
+reference while removing the membership-dependent foreign key.

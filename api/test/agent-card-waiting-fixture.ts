@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto'
 
 import { PrismaClient } from '@prisma/client'
+import { createLivePersonDisplayResolver } from '@nessie/team-admin'
 import type { AuthorizedActionContext, WsScope } from '@nessie/schemas'
 import Fastify, { type FastifyInstance } from 'fastify'
 
@@ -201,6 +202,7 @@ export const appFor = (prisma: PrismaClient, seed: WaitingCardSeed, published: P
     mcpSecretStore: {},
     messageMemoryCaptureConfig: null,
     prisma,
+    personDisplays: createLivePersonDisplayResolver(),
     realtimeHub: {
       publishWs: async (scopes: WsScope[], input: { data: unknown; event: string }) => {
         published.push({ data: input.data as Record<string, unknown>, event: input.event, scopes })

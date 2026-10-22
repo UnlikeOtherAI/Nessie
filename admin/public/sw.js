@@ -184,12 +184,6 @@ const postCallResponse = (data, action) => {
   }).catch(() => undefined)
 }
 
-const openMeetingOrFallback = async (openedMeeting, fallbackUrl) => {
-  const client = await Promise.resolve(openedMeeting).catch(() => null)
-  if (client || !self.clients.openWindow) return
-  await self.clients.openWindow(new URL(fallbackUrl, self.location.origin).href).catch(() => undefined)
-}
-
 const openAuthenticatedCallDoorway = (data) => {
   if (!self.clients.openWindow) return Promise.resolve(undefined)
   const fallbackUrl = new URL(callChannelUrl(data, 'incomingCall'), self.location.origin).href
@@ -273,12 +267,10 @@ self.addEventListener('notificationclick', (event) => {
       return
     }
 
-    const openedMeeting = self.clients.openWindow(data.meetingUri)
+    const openedDoorway = self.clients.openWindow(
+      new URL(callChannelUrl(data, 'acceptCall'), self.location.origin).href)
     event.notification.close()
-    event.waitUntil(Promise.all([
-      openMeetingOrFallback(openedMeeting, callChannelUrl(data, 'acceptCall')),
-      postCallResponse(data, 'accept'),
-    ]))
+    event.waitUntil(Promise.all([openedDoorway, postCallResponse(data, 'accept')]))
     return
   }
 

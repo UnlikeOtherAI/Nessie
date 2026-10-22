@@ -43,6 +43,7 @@ export type PersonTaskActor = ProjectViewer & {
  * mover's. Every event it writes names `agent:<id>` with the run.
  */
 export type AgentTaskActor = {
+  ownerGrant?: import('@nessie/runtime').PrivateTicketOwnerGrant
   organizationId: string
   /** The run's team: a binding in another team's channel reaches nothing from here. */
   teamId: string
@@ -132,7 +133,7 @@ const accessibleTaskWhere = async (
       const authority = run?.ticketWorkId && await resolvePrivateTicketWorkAuthority(prisma, {
         organizationId: viewer.organizationId, agentId: viewer.agentId, runId: viewer.origin.runId,
         threadId: run.threadId, ticketWorkId: run.ticketWorkId, taskId, mode: 'mutate',
-      })
+      }, { ownerGrant: viewer.ownerGrant })
       return authority ? { id: taskId, organizationId: viewer.organizationId,
         projectId: authority.projectId, archivedAt: null } : { id: { in: [] } }
     }

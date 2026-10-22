@@ -20,6 +20,7 @@ import { runKbListTool, runKbPageReadTool } from '../../src/run/pa-tools/knowled
 import { emailReplyReviewedDocumentSources } from '../../src/run/pa-tools/knowledge-email-reply-scope.js'
 import { runEmailTriggerReplyTool } from '../../src/run/pa-tools/email-trigger-replies.js'
 import { withSmtp } from './clients-email-smtp-fixture.js'
+import { admitLocalActor } from './support.js'
 
 const dbTest = process.env.DATABASE_URL ? test : test.skip
 dbTest('actual PA setup confines an approved arrival despite old private history and a malicious sender request', async t => {
@@ -61,6 +62,7 @@ dbTest('actual PA setup confines an approved arrival despite old private history
     taskId: task.id, threadId: f.thread.id,
     actorContext: { ...f.actor, actor: { actorType: 'agent', actorId: f.agent.id },
       actionContext: { ...f.actor.actionContext, effectiveUserId: f.owner.id } }, interactive: false })
+  payload.actorContext = await admitLocalActor(f.prisma, payload.actorContext)
   const deniedSpaceNames = ['PROMPT_SECRET_RESTRICTED', 'PROMPT_SECRET_PERSONAL', 'PROMPT_SECRET_AGENT']
   for (const [index, name] of deniedSpaceNames.entries()) {
     await f.prisma.knowledgeSpace.create({ data: { organizationId: f.org.id, projectId: f.project.id,

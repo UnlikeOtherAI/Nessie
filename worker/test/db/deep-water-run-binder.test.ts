@@ -161,7 +161,7 @@ withBinderFixture('an agent never publishes, and a research this team never open
   assert.ok(fixture.sink.list().some((scope) => scope.scopeType === 'user' && scope.scopeId === fixture.ids.requester))
 })
 
-withBinderFixture('a launch moves the agent\'s brief to running and renews the requester\'s sign-in', async (fixture) => {
+withBinderFixture('a launch moves the agent\'s brief to running without adopting a later sign-in', async (fixture) => {
   const rs = researchId()
   fixture.answer(wireScope({ id: rs, revision: 1, turn: { id: randomUUID(), seq: 1, status: 'complete', author_kind: 'agent' } }))
   await fixture.binder.dispatch('research_scope_start', 'call_open', scopeArgs, fixture.send)
@@ -173,7 +173,7 @@ withBinderFixture('a launch moves the agent\'s brief to running and renews the r
   await binder.dispatch('research_scope_launch', 'call_launch', { id: rs, revision: 1 }, fixture.send)
   const stored = await fixture.read(run.id)
   assert.equal(stored.status, 'running')
-  assert.deepEqual(stored.uoaIdentity, renewed)
+  assert.deepEqual(stored.uoaIdentity, fixture.identity)
 })
 
 withBinderFixture('a research list feeds what each listed run was built from, and one Nessie cannot read is withheld', async (fixture) => {

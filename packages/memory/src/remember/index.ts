@@ -3,6 +3,7 @@ export {
   memoryEditGrant,
   memoryForgetGrant,
   memoryLearnGrant,
+  memoryGrantOriginalCredential,
   parseMemoryGrant,
   RememberRequestError,
   type MemoryGrantIntent,

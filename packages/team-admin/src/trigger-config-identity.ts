@@ -13,6 +13,7 @@ const SERVER_OWNED_TRIGGER_CONFIG_KEYS = new Set([
   // create, config edit and resume by a person, never given by a client.
   'installedByUserId',
   'launchOrigin',
+  'authorizerOrigin',
 ])
 
 const asRecord = (value: unknown): Record<string, unknown> =>

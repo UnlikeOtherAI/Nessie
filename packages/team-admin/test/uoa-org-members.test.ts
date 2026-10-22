@@ -213,7 +213,7 @@ test('the org-scoped subject assertion requires the session org, not a team', as
     // The session's team being anywhere in this org is enough — there is no
     // single team to match in an org-scoped call, unlike the team-roster
     // sibling `withUoaRosterSubjectAssertion`.
-    const depsWithAssertion = withUoaOrgRosterSubjectAssertion(externalOrgId, {
+    const depsWithAssertion = await withUoaOrgRosterSubjectAssertion(externalOrgId, {
       organizationId: externalOrgId,
       subject: 'usr_ada',
       teamId: 'team_anything_in_this_org',
@@ -222,7 +222,7 @@ test('the org-scoped subject assertion requires the session org, not a team', as
     assert.ok(depsWithAssertion.subjectAssertion)
 
     // A session for another organisation is refused.
-    assert.throws(
+    await assert.rejects(
       () =>
         withUoaOrgRosterSubjectAssertion(externalOrgId, {
           organizationId: 'org_other',
@@ -233,7 +233,7 @@ test('the org-scoped subject assertion requires the session org, not a team', as
       UoaRosterIdentityError,
     )
     // And so is no identity at all.
-    assert.throws(
+    await assert.rejects(
       () => withUoaOrgRosterSubjectAssertion(externalOrgId, undefined),
       UoaRosterIdentityError,
     )

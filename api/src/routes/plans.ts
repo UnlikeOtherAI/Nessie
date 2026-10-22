@@ -37,7 +37,7 @@ export const registerPlanRoutes = (app: FastifyInstance, deps: RouteDeps): void 
       actorContext.actor.actorId,
       actorContext.actionContext.uoaIdentity,
       {
-        agentId: query.agentId,
+        agentId: query.agentId, sourceActor: actorContext,
         teamId: selectedTeamIdOf(actorContext.tenant),
         status:
           query.status &&
@@ -83,7 +83,7 @@ export const registerPlanRoutes = (app: FastifyInstance, deps: RouteDeps): void 
       planId,
       actorContext.actor.actorId,
       actorContext.actionContext.uoaIdentity,
-      selectedTeamIdOf(actorContext.tenant),
+      selectedTeamIdOf(actorContext.tenant), actorContext,
     )
     if (!plan) {
       sendApiError(reply, 404, 'PLAN_NOT_FOUND', 'Plan not found')

@@ -1,3 +1,4 @@
+import { captureSavedActorAuthority, prepareSavedActorAuthority } from '@nessie/runtime'
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify'
 import {
   COMMS_SYNC_INITIAL_TOPIC,
@@ -7,7 +8,8 @@ import {
   CommsProviderSchema,
   CommsProvidersResponseSchema,
   DEFAULT_GOOGLE_CAPABILITIES,
-  scopesForCapabilities,
+  scopesForCapabilities, captureActorAuthorityReference,
+  type AuthorizedActionContext,
   type CommsProvider,
   type GoogleCapabilityId,
 } from '@nessie/schemas'
@@ -48,6 +50,7 @@ export const parseProviderParam = (
  * except the opaque code and state.
  */
 type CommsOAuthStatePayload = {
+  authorizationOrigin?: AuthorizedActionContext
   redirectUri?: string
   /** The team the flow was started in: the account becomes that team's. */
   teamId?: string
@@ -273,7 +276,14 @@ export const registerCommsOAuthRoutes = (
       throw error
     }
 
+    const captured = await captureSavedActorAuthority(prisma, {
+      organizationId: actorContext.tenant.organizationId, teamId, userId: actorContext.actor.actorId,
+    }, actorContext)
+    if (captured.decision.status !== 'allowed') return sendApiError(reply,
+      captured.decision.status === 'unavailable' ? 503 : 403, 'SOURCE_AUTHORITY_REQUIRED',
+      'Sign in again before connecting this account.')
     const payload: CommsOAuthStatePayload = {
+      authorizationOrigin: captureActorAuthorityReference(actorContext),
       redirectUri,
       teamId,
       codeVerifier: pkce?.codeVerifier ?? null,
@@ -366,6 +376,13 @@ export const registerCommsOAuthRoutes = (
       if (!payload.teamId) {
         return redirectToConnections(reply, { error: 'state_invalid', provider })
       }
+      const original = await prepareSavedActorAuthority(prisma, {
+        origin: payload.authorizationOrigin, organizationId: stateRow.organizationId,
+        teamId: payload.teamId, userId: stateRow.userId,
+      }, deps.humanAuthority)
+      if (original.decision.status !== 'allowed') {
+        return redirectToConnections(reply, { error: 'reauthorization_required', provider })
+      }
       const redirectUri =
         payload.redirectUri
         ?? buildCommsCallbackUrl(request, provider, config)
@@ -408,6 +425,7 @@ export const registerCommsOAuthRoutes = (
         }
 
         const connectionId = await persistConnectedAccount(prisma, {
+          sourceActor: original.actorContext,
           encryptionSecret: encryptionKeyRing,
           organizationId: stateRow.organizationId,
           teamId: payload.teamId,

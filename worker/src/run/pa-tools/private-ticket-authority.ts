@@ -1,3 +1,4 @@
+import { privateTicketOwnerGrantForActor } from '@nessie/runtime'
 import { resolvePrivateTicketWorkAuthority, type PrivateTicketWorkAuthority } from '@nessie/runtime'
 import type { BuiltinToolRuntimeContext } from '../tool-types.js'
 
@@ -19,7 +20,7 @@ export const privateTicketAuthorityFor = async (
     organizationId: context.channel.organizationId, agentId: context.agentId,
     runId: context.run.id, threadId: context.run.threadId, ticketWorkId: run.ticketWorkId,
     taskId: run.ticketWork.taskId, mode: 'read',
-  })
+  }, { ownerGrant: privateTicketOwnerGrantForActor(context.actorContext) })
   if (!authority) throw new Error('Private ticket work authority is no longer live.')
   return authority
 }

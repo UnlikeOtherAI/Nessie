@@ -15,3 +15,5 @@ export * from './services/dashboard-embeds.js'
 export * from './services/dashboard-refresh-topic.js'
 export * from './services/dashboard-conversations.js'
 export * from './services/attachment-access.js'
+
+export * from './services/dashboard-source-authority.js'

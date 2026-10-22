@@ -60,8 +60,11 @@ test('coalesced subscribers read one exact summary and discard replies after a t
   const api = createApiClient({ baseUrl: 'http://localhost', token: 'test' })
   let finish!: (value: Response) => void
   const paths: string[] = []
+  let notifyStarted!: () => void
+  const started = new Promise<void>(resolve => { notifyStarted = resolve })
   mock.method(globalThis, 'fetch', (url: string) => {
     paths.push(url)
+    notifyStarted()
     return new Promise<Response>(resolve => { finish = resolve })
   })
   cache.setQueryData(knowledgeKeys.pageSummaries(id(2)), [page])
@@ -69,6 +72,7 @@ test('coalesced subscribers read one exact summary and discard replies after a t
   const one = refreshKnowledgeDirectory(cache, api, event)
   const two = refreshKnowledgeDirectory(cache, api, event)
   assert.equal(one, two)
+  await started
   admitted(id(22))
   finish(new Response(JSON.stringify({ data: { ...result, page: { ...page, title: 'Forbidden late name' } } })))
   await one
@@ -88,4 +92,26 @@ test('a folder move repairs descendant home paths and private subtree revocation
   assert.deepEqual(latest.pages[0].data[0].home.parentPath.map(parent => parent.id),[id(21),page.id])
   cacheKnowledgePage(cache,page.id,null)
   assert.deepEqual(cache.getQueryData(knowledgeKeys.sharedSubtree(id(2),page.id)),[])
+}))
+
+test('a notification waits for the initial tree read and then replaces only its exact row', () => withCache(async cache => {
+  let finishInitial!: (rows: typeof page[]) => void
+  const initial = cache.fetchQuery({ queryKey: knowledgeKeys.pageSummaries(page.spaceId),
+    queryFn: () => new Promise<typeof page[]>(resolve => { finishInitial = resolve }),
+  })
+  let reads = 0
+  mock.method(globalThis, 'fetch', async () => {
+    reads += 1
+    return new Response(JSON.stringify({ data: { ...result, page: { ...page, title: 'Current after initial read' } } }))
+  })
+  const api = createApiClient({ baseUrl: 'http://localhost', token: 'test' })
+  const refresh = refreshKnowledgeDirectory(cache, api, { kind: 'knowledge-page', id: page.id, spaceId: page.spaceId })
+  assert.equal(reads,0)
+  finishInitial([page])
+  await initial
+  await refresh
+  assert.equal(reads,1)
+  assert.equal(cache.getQueryData<typeof page[]>(knowledgeKeys.pageSummaries(page.spaceId))![0].title,
+    'Current after initial read')
+  assert.equal(cache.getQueryState(knowledgeKeys.pageSummaries(page.spaceId))?.isInvalidated,false)
 }))

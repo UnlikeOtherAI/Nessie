@@ -1,29 +1,10 @@
+import { loadWorkflowExecutionActorContext } from '@nessie/team-admin'
 import { type PrismaClient } from '@prisma/client'
 import { enqueueQueueJob } from '../../queue.js'
 import { loadWorkflowGraph } from '../../run/workflows.js'
 import { finishWorkflowStepRun } from '../../run/workflow-step-finish.js'
 import { asObject } from './stored-json.js'
 import type { WorkflowInstanceState, WorkflowLinkedInstance } from './types.js'
-
-const buildWorkflowActorContext = (instance: WorkflowLinkedInstance) => ({
-  actor: {
-    actorId: instance.launchedByActorId,
-    actorType: instance.launchedByActorType as 'agent' | 'service' | 'user',
-  },
-  tenant: {
-    organizationId: instance.organizationId,
-    ...(instance.projectId ? { projectId: instance.projectId } : {}),
-    ...(instance.teamId ? { teamId: instance.teamId } : {}),
-    ...(instance.channelId ? { channelId: instance.channelId } : {}),
-  },
-  actionContext: {
-    requestId: `execution-environment:${instance.id}`,
-    correlationId: instance.workflowStepRunId ?? instance.workflowRunId ?? instance.id,
-    ...(instance.channelId ? { channelId: instance.channelId } : {}),
-    purpose: 'workflow.environment.allocate',
-    sessionId: instance.workflowRunId ?? instance.id,
-  },
-})
 
 export const maybeContinueWorkflowForInstance = async (
   prisma: PrismaClient,
@@ -61,7 +42,7 @@ export const maybeContinueWorkflowForInstance = async (
   await enqueueQueueJob(prisma, {
     idempotencyKey: `workflow-run:continue:${input.instance.workflowRunId}:${input.instance.workflowStepRunId}`,
     payload: {
-      actorContext: buildWorkflowActorContext(input.instance),
+      actorContext: await loadWorkflowExecutionActorContext(prisma, input.instance.workflowRunId),
       workflowRunId: input.instance.workflowRunId,
     },
     topic: 'workflow.run.execute',

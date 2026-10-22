@@ -58,6 +58,8 @@ type ResponseDeps = Pick<
   | "buildChannelRealtimeScopes"
   | "mcpSecretStore"
   | "messageMemoryCaptureConfig"
+  | "humanAuthority"
+  | "uoaAssuranceResolver"
   | "prisma"
   | "realtimeHub"
 > & {
@@ -96,6 +98,7 @@ const storeBrowserConnectionSecret = (deps: ResponseDeps) =>
 const prepareResponse = async (
   deps: ResponseDeps,
   input: {
+    sourceActor?: AuthorizedActionContext;
     actionKey: string;
     card: LoadedAgentCard;
     isOrganizationAdmin: boolean;
@@ -162,6 +165,7 @@ const prepareResponse = async (
     const secretPlacements = await resolveAgentCardSecretPlacements(
       deps.prisma,
       {
+        sourceActor: input.sourceActor,
         browserCloud: {
           ...(deps.browserCloudClientFactory
             ? { clientFactory: deps.browserCloudClientFactory }
@@ -263,6 +267,7 @@ export const respondToAgentCard = async (
   const prepared = await prepareResponse(deps, {
     actionKey: input.actionKey,
     card: input.card,
+    sourceActor: input.actorContext,
     isOrganizationAdmin: isAdminActor(input.actorContext),
     ownAnswers: input.ownAnswers ?? {},
     secrets: input.secrets ?? {},
@@ -319,7 +324,8 @@ export const respondToAgentCard = async (
   try {
     shareQuestion = prepared.card.clientsQuestionCard
       ? await prepareCommsQuestionAnswer(deps.prisma, { cardId: prepared.card.id,
-        channelId: prepared.card.channelId, actor: input.actorContext }) : null;
+        channelId: prepared.card.channelId, actor: input.actorContext }, undefined,
+        { humanAuthority: deps.humanAuthority, assuranceResolver: deps.uoaAssuranceResolver }) : null;
   } catch (error) {
     if (error instanceof Error && error.message === 'UOA_AUTHORIZATION_UNAVAILABLE')
       throw new AgentCardResponseError(503, 'AUTHORIZATION_UNAVAILABLE', 'Team access is temporarily unavailable. Try again.');
@@ -351,6 +357,7 @@ export const respondToAgentCard = async (
           storeSecret: storeBrowserConnectionSecret(deps),
         },
         card: { agentId: prepared.card.agentId, id: prepared.card.id },
+        sourceActor: input.actorContext,
         dashboardCredentials: deps.dashboardCredentials,
         encryptionKeyRing: deps.encryptionKeyRing,
         mcpSecretStore: deps.mcpSecretStore,

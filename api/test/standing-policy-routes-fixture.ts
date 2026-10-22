@@ -31,6 +31,9 @@ export const seedStandingPolicyRoutes = async (prisma: PrismaClient, suffix: str
     data: [author!, colleague!].map((user) => ({ projectId: project.id, role: 'member' as const, userId: user.id })),
   })
   const team = await prisma.team.create({ data: { name: `team-${suffix}`, projectId: project.id } })
+  await prisma.teamMember.createMany({
+    data: [author!, colleague!].map(user => ({ teamId: team.id, role: 'member' as const, userId: user.id })),
+  })
   const board = await prisma.board.create({
     data: { isDefault: true, name: 'Engineering', organizationId, position: 0, projectId: project.id },
   })

@@ -38,7 +38,7 @@ export const LISTING_RECORD_SELECT = {
   id: true,
   installCount: true,
   name: true,
-  organization: { select: { name: true } },
+  organization: { select: {externalOrgId:true,name: true } },
   publishedVersion: { select: { counts: true, number: true, publishedAt: true } },
   role: true,
   showPublisher: true,
@@ -86,7 +86,8 @@ export const presentListingSummary = (
     name: row.name,
     // The organisation is named only when its publisher chose to be, and only
     // where strangers read it; inside an organisation everyone knows who it is.
-    publisherName: row.showPublisher && reachesEveryone ? row.organization.name : null,
+    publisherName: row.showPublisher && reachesEveryone && row.organization.externalOrgId === null
+      ? row.organization.name : null,
     publishedAt: published?.publishedAt ? published.publishedAt.toISOString() : null,
     role: row.role,
     slug: row.slug,
@@ -121,7 +122,7 @@ export const presentSubmissionListing = (input: {
   apps: AgentListingAppNeed[]
   checks: AgentListingChecks
   config: AgentSnapshotConfig
-  listing: { id: string; organizationName: string; slug: string; status: AgentListingSummary['status'] }
+  listing: { id: string; organizationName: string | null; slug: string; status: AgentListingSummary['status'] }
   version: {
     audience: NonNullable<AgentListingSummary['audience']>
     avatarAttachmentId: string | null

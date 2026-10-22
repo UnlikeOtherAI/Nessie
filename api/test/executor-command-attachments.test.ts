@@ -1,3 +1,4 @@
+import { createLivePersonDisplayResolver } from '@nessie/team-admin'
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import test from 'node:test'
@@ -54,6 +55,7 @@ const withApp = async (
   const app = Fastify({ logger: false })
   registerRawBodyJsonParser(app)
   const deps = {
+    personDisplays: createLivePersonDisplayResolver(),
     authSecret: 'executor-command-attachment-route-test-secret',
     buildChannelRealtimeScopes: () => [],
     encryptionKeyRing: ATTACHMENT_SECRET,

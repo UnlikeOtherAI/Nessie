@@ -4,7 +4,8 @@ import test from 'node:test'
 import Fastify from 'fastify'
 import type { PrismaClient } from '@prisma/client'
 import type { AuthorizedActionContext, UserAlertRecord } from '@nessie/schemas'
-import type { PinnedFetch, UoaDelegatedIdentitySettings } from '@nessie/runtime'
+import { prepareActorHumanAuthority, type HumanAuthorityAdmission, type HumanAuthorityReceipt,
+  type PinnedFetch, type UoaDelegatedIdentitySettings } from '@nessie/runtime'
 import { registerApiErrorHandler } from '../src/lib/error-handler.js'
 import { registerAlertRoutes } from '../src/routes/alerts.js'
 import type { RouteDeps } from '../src/routes/types.js'
@@ -163,8 +164,16 @@ test('registered alerts GET preserves row/paging/action references, including mi
     count: async ({ where }: { where: Parameters<typeof scope>[0] }) => { scope(where); return 1 },
     findMany: async ({ where }: { where: Parameters<typeof scope>[0] }) => { scope(where); return [raw] },
   } } as unknown as PrismaClient
+  const allowed = { status: 'allowed' as const, recheckBy: new Date(Date.now() + 60_000),
+    entitlements: { kind: 'uoa' as const, organizationId, userId, organizationRole: 'member',
+      teamIds: [teamId], teamRoles: { [identity.teamId]: 'member' } } }
+  const admission = Object.assign(async () => allowed, {
+    prepare: async () => ({ decision: allowed, receipt: {} as HumanAuthorityReceipt }),
+    consume: async () => allowed,
+  }) as HumanAuthorityAdmission
+  const admittedActor = (await prepareActorHumanAuthority(admission, actor)).actorContext!
   registerApiErrorHandler(app)
-  registerAlertRoutes(app, { prisma, requireActorContext: () => actor } as unknown as RouteDeps, wire.deps)
+  registerAlertRoutes(app, { prisma, requireActorContext: () => admittedActor } as unknown as RouteDeps, wire.deps)
   try {
     const response = await app.inject({ method: 'GET', url: '/api/alerts' })
     assert.equal(response.statusCode, 200, response.body)

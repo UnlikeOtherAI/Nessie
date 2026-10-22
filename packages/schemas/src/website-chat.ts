@@ -250,7 +250,7 @@ export const WebsiteChatPublicConfigSchema = z.object({
   appearance: WebsiteChatPublicAppearanceSchema,
   intake: WebsiteChatIntakeSchema,
   responder: z.object({
-    teamName: z.string(),
+    displayName: z.string(),
     /** The agent that replies automatically, for the header; null while people answer. */
     agent: z.object({ name: z.string(), avatarUrl: z.string().url().nullable() }).strict().nullable(),
   }).strict(),

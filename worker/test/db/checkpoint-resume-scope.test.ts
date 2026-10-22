@@ -316,7 +316,11 @@ runDatabaseTest('a checkpoint in a shared room', async (t) => {
       assert.equal(successor.contextPolicyRevision, original.contextPolicyRevision)
       assert.equal(successor.goalBudgetRootRunId, original.id)
       assert.equal((successor.contextView as { manifest: { scope: { principal: string } } }).manifest.scope.principal,
-        `user:${s.bobId}`, 'the successor retains the actual resuming actor')
+        `user:${s.aliceId}`, 'the successor keeps the original work authority')
+      const resumedJob = await prisma.queueJob.findFirstOrThrow({ where: { topic: 'run.execute',
+        payload: { path: ['runId'], equals: successor.id } } })
+      assert.equal(RunExecuteJobPayloadSchema.parse(resumedJob.payload).resumedByUserId, s.bobId,
+        'the Continue press still records the teammate who resumed the work')
       assert.deepEqual((await prisma.run.findUniqueOrThrow({ where: { id: original.id } })).contextView,
         original.contextView)
     })

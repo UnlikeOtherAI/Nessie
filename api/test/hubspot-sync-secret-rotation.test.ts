@@ -12,10 +12,10 @@ test('both existing bearer and personal sync references retain their credential 
   }))
   const empty = { findMany: async () => [] }
   const prisma = {
-    boardSource: empty, boardSourceConnectionCredential: empty, cloudBrowser: empty,
+    boardSource: empty, boardSourceAuthorityEpoch: empty, boardSourceConnectionCredential: empty, cloudBrowser: empty,
     commsConnectionCredential: empty, commsCustomerImportBatch: empty, commsMetaConnectSession: empty,
     commsMetaPageCredential: empty, executorCommand: empty, mailboxConnectionCredential: empty,
-    productWebhookSecret: empty, uoaSessionCredential: empty, kelpieJob: empty,
+    productWebhookSecret: empty, uoaAssuranceCredential: empty, uoaSessionCredential: empty, kelpieJob: empty,
     $executeRaw: async () => 0,
     $transaction: async <T>(work: (tx: unknown) => Promise<T>) => work(prisma),
     mcpOAuthSecret: {

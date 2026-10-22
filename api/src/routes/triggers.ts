@@ -134,7 +134,7 @@ export const registerTriggerRoutes = (app: FastifyInstance, deps: RouteDeps): vo
     // A schedule's fires act as its creator, and so does every fire of a
     // Personal Assistant trigger: the assistant acts for its person.
     const isScheduled = body.type === 'scheduled' || body.type === 'interval'
-    const carriesLaunchOrigin = isScheduled || holder.authorUserId !== null
+    const carriesLaunchOrigin = isScheduled || holder.authorUserId !== null || actorContext.actor.actorType === 'user'
     if (carriesLaunchOrigin && !requireUserActor(actorContext, reply)) {
       return reply
     }
@@ -174,6 +174,7 @@ export const registerTriggerRoutes = (app: FastifyInstance, deps: RouteDeps): vo
     let trigger
     try {
       trigger = await createAgentTrigger(prisma, agentId, body, {
+        actorContext,
         ...(actorContext.actor.actorType === 'user' ? { authorUserId: actorContext.actor.actorId } : {}),
         ...(actorContext.actionContext.uoaIdentity
           ? { authorUoaIdentity: actorContext.actionContext.uoaIdentity }

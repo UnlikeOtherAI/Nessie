@@ -1,3 +1,4 @@
+import { assertMailboxWriteAuthority, type MailboxWriteAuthority } from './agent-mailbox-write-authority.js'
 import { Prisma, type PrismaClient } from '@prisma/client'
 import { agentWorkingInTeamWhere, channelInTeamWhere } from '@nessie/db'
 import { buildAddress, normalizeDomain, validateLocalPart, localPartRejectionMessage } from '@nessie/agent-mail'
@@ -86,10 +87,10 @@ export const previewPersonalAssistantLocalPart = async (
 }
 
 export const createAgentMailbox = async (
-  prisma: PrismaClient, input: CreateMailboxInput,
+  prisma: PrismaClient, input: CreateMailboxInput, authority: MailboxWriteAuthority = {},
 ): Promise<MailboxRecord> => {
   if (!input.teamId) throw new AgentMailboxError('agent_not_found', 'Select a team first.')
-  const agent = await prisma.agent.findFirst({
+  let agent = await prisma.agent.findFirst({
     where: { id: input.agentId, organizationId: input.organizationId, deletedAt: null,
       AND: [agentWorkingInTeamWhere(input.teamId)] },
   })
@@ -103,6 +104,15 @@ export const createAgentMailbox = async (
   if (domainName.length > 253) throw new AgentMailboxError('invalid_local_part', 'The address domain is too long.')
   try {
     return await prisma.$transaction(async (tx) => {
+      if (!await assertMailboxWriteAuthority(tx, { organizationId: input.organizationId,
+        teamId: input.teamId!, agentId: input.agentId, principalUserId: input.principalUserId ?? null,
+        createdByUserId: input.createdByUserId, consentOrigin: input.inferenceOrigin }, authority)) {
+        throw new AgentMailboxError('not_owner', 'Agent not found.')
+      }
+      agent = await tx.agent.findFirst({ where: { id: input.agentId, organizationId: input.organizationId,
+        deletedAt: null, AND: [agentWorkingInTeamWhere(input.teamId!)] } })
+      if (!agent) throw new AgentMailboxError('agent_not_found', 'Agent not found.')
+      assertMailboxEligible(agent)
       // Serializes PA numbers and address suffix selection inside one organisation.
       await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${`agent-mail:${input.organizationId}`}, 0))`
       let localPart = input.localPart
@@ -203,7 +213,7 @@ export type UpdateMailboxInput = {
   inferenceOrigin?: Prisma.InputJsonValue
 }
 export const updateAgentMailbox = async (
-  prisma: PrismaClient, input: UpdateMailboxInput,
+  prisma: PrismaClient, input: UpdateMailboxInput, authority: MailboxWriteAuthority = {},
 ): Promise<MailboxRecord | null> => {
   if (!input.teamId) return null
   const teamId = input.teamId
@@ -212,6 +222,12 @@ export const updateAgentMailbox = async (
       teamId, retiredAt: null, deletedAt: null }
     await tx.$queryRaw`SELECT id FROM agent_mailboxes WHERE id = ${input.mailboxId}::uuid
       AND organization_id = ${input.organizationId}::uuid AND team_id = ${input.teamId}::uuid FOR UPDATE`
+    const mailbox = await tx.agentMailbox.findFirst({ where: { id: input.mailboxId,
+      organizationId: input.organizationId, teamId },
+      select: { agentId: true, principalUserId: true, agent: { select: { agentKind: true } } } })
+    if (!mailbox || !await assertMailboxWriteAuthority(tx, { ...mailbox,
+      organizationId: input.organizationId, teamId, consentOrigin: input.inferenceOrigin }, authority)) return null
+
     if (input.canSend === true && input.enabled !== true) {
       const current = await tx.agentMailbox.findFirst({ where, select: { enabled: true } })
       if (!current?.enabled || input.enabled === false) {
@@ -224,7 +240,8 @@ export const updateAgentMailbox = async (
       ...(input.enabled !== undefined ? { enabled: input.enabled } : {}),
       ...(input.enabled === false ? { canSend: false } : input.canSend !== undefined ? { canSend: input.canSend } : {}),
       ...(input.sendPolicy ? { sendPolicy: input.sendPolicy } : {}),
-      ...(input.displayName !== undefined ? { displayName: input.displayName } : {}),
+      ...(input.displayName !== undefined && mailbox.agent.agentKind !== 'personal_assistant'
+        ? { displayName: input.displayName } : {}),
     } })
     if (!changed.count) return null
     if (input.enabled === false || input.canSend === false) await tx.emailMessage.updateMany({
@@ -238,12 +255,19 @@ export const updateAgentMailbox = async (
 }
 export const retireAgentMailbox = async (
   prisma: PrismaClient, input: { mailboxId: string; organizationId: string; teamId: string | null },
+  authority: MailboxWriteAuthority = {},
 ): Promise<boolean> => {
   if (!input.teamId) return false
   const teamId = input.teamId
   return prisma.$transaction(async (tx) => {
     await tx.$queryRaw`SELECT id FROM agent_mailboxes WHERE id = ${input.mailboxId}::uuid
       AND organization_id = ${input.organizationId}::uuid AND team_id = ${input.teamId}::uuid FOR UPDATE`
+    const mailbox = await tx.agentMailbox.findFirst({ where: { id: input.mailboxId,
+      organizationId: input.organizationId, teamId },
+      select: { agentId: true, principalUserId: true, agent: { select: { agentKind: true } } } })
+    if (!mailbox || !await assertMailboxWriteAuthority(tx, { ...mailbox,
+      organizationId: input.organizationId, teamId }, authority)) return false
+
     const changed = await tx.agentMailbox.updateMany({
       where: { id: input.mailboxId, organizationId: input.organizationId, teamId, retiredAt: null },
       data: { retiredAt: new Date(), enabled: false, canSend: false,

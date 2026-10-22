@@ -18,7 +18,8 @@ export const sendExecutorSsoError = (reply: FastifyReply, error: unknown): boole
     return true
   }
   if (error instanceof UoaOrgRequestUnavailableError) {
-    sendApiError(reply, 503, 'EXECUTOR_VERIFICATION_UNAVAILABLE', 'Verification is temporarily unavailable. Try again shortly.')
+    sendApiError(reply, 503, 'EXECUTOR_VERIFICATION_UNAVAILABLE',
+      'Verification is temporarily unavailable. Try again shortly.')
     return true
   }
   return false
@@ -37,7 +38,8 @@ export const registerExecutorSsoVerificationRoutes = (app: FastifyInstance, deps
         accountIdentity: actorContext.actor.actorId, auditContext: actorContext })) return reply
     const { accessChangeId } = request.params as { accessChangeId: string }
     try {
-      return createApiResponse(await executorSsoVerification(deps.prisma, actorContext, { ...body, accessChangeId }))
+      return createApiResponse(await executorSsoVerification(
+        deps.prisma, actorContext, { ...body, accessChangeId }, deps.uoaAssuranceResolver))
     } catch (error) {
       if (sendExecutorSsoError(reply, error)) return reply
       throw error

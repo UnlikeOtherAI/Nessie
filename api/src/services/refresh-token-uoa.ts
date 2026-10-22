@@ -1,3 +1,4 @@
+import { persistUoaAssurance, type UoaAssuranceInput } from './uoa-assurance.js'
 import type { Prisma } from '@prisma/client'
 import {
   decryptWithKeyRing,
@@ -24,6 +25,7 @@ export type UoaCredentialRecord = {
   organizationId: string
   teamId: string
   tokenVersion: number
+  assuranceCredentialId?: string | null
   configUrl: string
   refreshTokenHash: string
   refreshTokenCiphertext: string
@@ -37,6 +39,8 @@ export type UoaCredentialRecord = {
 export type RotatedUoaCredential = {
   /** Ephemeral only: consumed by UOA settings relay and never persisted. */
   accessToken: string
+  assurance?: UoaAssuranceInput
+  assuranceEncryption?: EncryptionKeyRingInput
   credential: UoaCredentialRecord
   encrypted: EncryptedParts
   identity: UoaSessionIdentity
@@ -70,6 +74,7 @@ const uoaCredentialSelect = {
   organizationId: true,
   teamId: true,
   tokenVersion: true,
+  assuranceCredentialId: true,
   configUrl: true,
   refreshTokenHash: true,
   refreshTokenCiphertext: true,
@@ -88,6 +93,7 @@ export const identityFromCredential = (
     subject: credential.subject,
     teamId: credential.teamId,
     tokenVersion: credential.tokenVersion,
+    assuranceCredentialId: credential.assuranceCredentialId ?? undefined,
   })
   if (!parsed.success) {
     throw new UoaRefreshBindingError(
@@ -168,6 +174,8 @@ export const prepareUoaRefresh = async (
 export const validateUoaRefresh = (input: {
   encryption: EncryptionKeyRingInput
   accessToken: string
+  assurance?: UoaAssuranceInput
+  assuranceEncryption?: EncryptionKeyRingInput
   credential: UoaCredentialRecord
   expectedIdentity: UoaSessionIdentity
   identity: UoaSessionIdentity
@@ -213,6 +221,8 @@ export const validateUoaRefresh = (input: {
   return {
     credential: input.credential,
     accessToken: input.accessToken,
+    assurance: input.assurance,
+    assuranceEncryption: input.encryption,
     encrypted: encryptWithKeyRing(
       toEncryptionKeyRing(input.encryption),
       'uoa.refresh',
@@ -239,6 +249,7 @@ export const uoaRotationAlreadyPersisted = (
   && current.organizationId === rotated.identity.organizationId
   && current.teamId === rotated.identity.teamId
   && current.tokenVersion === rotated.identity.tokenVersion
+  && (current.assuranceCredentialId ?? undefined) === rotated.identity.assuranceCredentialId
 
 export const persistUoaRotation = async (
   transaction: Prisma.TransactionClient,
@@ -248,6 +259,8 @@ export const persistUoaRotation = async (
   },
 ): Promise<void> => {
   const { rotated } = input
+  await persistUoaAssurance(transaction, rotated.identity, rotated.assurance,
+    rotated.assuranceEncryption!, rotated.credential.familyId)
   const updated = await transaction.uoaSessionCredential.updateMany({
     where: {
       familyId: rotated.credential.familyId,
@@ -260,6 +273,7 @@ export const persistUoaRotation = async (
       organizationId: rotated.identity.organizationId,
       teamId: rotated.identity.teamId,
       tokenVersion: rotated.identity.tokenVersion!,
+      assuranceCredentialId: rotated.identity.assuranceCredentialId,
       refreshTokenHash: rotated.refreshTokenHash,
       refreshTokenCiphertext: rotated.encrypted.ciphertext,
       refreshTokenIv: rotated.encrypted.iv,

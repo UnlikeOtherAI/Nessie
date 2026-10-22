@@ -2,7 +2,7 @@ import { Prisma, type PrismaClient } from '@prisma/client'
 import { writeAuditEntryInTransaction } from '@nessie/db'
 import type { UoaProvisionedTeam } from '@nessie/team-admin'
 
-import { forgetUoaTeamDirectory } from './uoa-directory-cache.js'
+import { invalidateUoaLiveCaches } from '@nessie/runtime'
 
 // The UOA team-roster seam lives in `@nessie/team-admin` so the
 // personal assistant's `people_search` (worker) reads the same roster the
@@ -176,7 +176,7 @@ export const provisionOnce = async (
     // The switch that normally follows re-primes it, but if that call fails
     // they would otherwise be told their own new team does not exist for
     // up to the cache TTL.
-    forgetUoaTeamDirectory(input.userId)
+    invalidateUoaLiveCaches()
 
     await writeAuditEntryInTransaction(tx, {
       organizationId: input.organizationId,

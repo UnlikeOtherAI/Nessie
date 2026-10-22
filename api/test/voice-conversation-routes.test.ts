@@ -1,3 +1,6 @@
+import { createLocalHumanAuthorityFixture } from './fixtures/local-human-authority.js'
+import { prepareActorHumanAuthority } from '@nessie/runtime'
+import { createLivePersonDisplayResolver } from '@nessie/team-admin'
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import test from 'node:test'
@@ -64,6 +67,7 @@ const seed = async (label: string): Promise<Seed> => {
     data: { name: `${label} project`, organizationId },
   })
   const team = await prisma.team.create({ data: { name: `${label} team`, projectId: project.id } })
+  await prisma.teamMember.create({ data: { teamId: team.id, userId } })
 
   const agent = await prisma.agent.create({
     data: {
@@ -148,12 +152,19 @@ const teardown = async (seeded: Seed): Promise<void> => {
  */
 const appFor = async (seeded: Seed, actor?: AuthorizedActionContext): Promise<FastifyInstance> => {
   const app = Fastify()
-  const actorContext = actor ?? actorContextFor(seeded)
+  let actorContext = actor ?? actorContextFor(seeded)
+  const authority = createLocalHumanAuthorityFixture(seeded.prisma)
+  app.addHook('preHandler', async () => {
+    const prepared = await prepareActorHumanAuthority(authority.humanAuthority, actorContext, { fresh: true })
+    actorContext = prepared.actorContext ?? actorContext
+  })
   registerVoiceConversationRoutes(
     app,
     {
       buildChannelRealtimeScopes: (input: { channelId: string }) =>
         [{ kind: 'channel', channelId: input.channelId }],
+      personDisplays: createLivePersonDisplayResolver(),
+      humanAuthority: authority.humanAuthority,
       messageMemoryCaptureConfig: null,
       prisma: seeded.prisma,
       realtimeHub: {
@@ -426,7 +437,7 @@ dbTest('the reply poll finds the answer wherever the run chose to put it', async
       method: 'GET',
       url: `/api/voice/sessions/${seeded.sessionId}/replies?after=${messageId}`,
     })
-    assert.equal(response.statusCode, 200)
+    assert.equal(response.statusCode, 200, response.body)
     const { replies } = response.json().data as {
       replies: { messageId: string; text: string }[]
     }

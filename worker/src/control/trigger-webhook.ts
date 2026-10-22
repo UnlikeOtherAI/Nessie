@@ -1,3 +1,4 @@
+import type { HumanAuthorityAdmission } from '@nessie/runtime'
 import { Prisma, type PrismaClient } from '@prisma/client'
 
 import type {
@@ -110,6 +111,7 @@ const recordWebhookFireSkip = async (
 export const dispatchWebhookTrigger = async (
   prisma: PrismaClient,
   input: TriggerWebhookDispatchJobPayload,
+  humanAuthorityAdmission?: HumanAuthorityAdmission,
 ): Promise<void> => {
   const trigger = await prisma.agentTrigger.findUnique({
     where: { id: input.triggerId },
@@ -186,6 +188,7 @@ export const dispatchWebhookTrigger = async (
   }
 
   await queueTriggerRun(prisma, {
+    humanAuthorityAdmission,
     dedupeKey,
     onSkipped: skipped,
     payload: input.payload,

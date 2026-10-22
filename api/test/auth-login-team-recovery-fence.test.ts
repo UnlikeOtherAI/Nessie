@@ -75,7 +75,7 @@ const assertBearerRefused = (
   upstream: Parameters<typeof assertUntouched>[2],
 ): void => {
   assert.equal(response.json().error.code, 'TEAM_IDENTITY_MISMATCH')
-  assert.equal(response.statusCode, 401)
+  assert.equal(response.statusCode, 401, response.body)
   assert.equal(response.headers['set-cookie'], undefined)
   assert.equal(spy.cookieIssued, false)
   assert.equal(upstream.billingConfirms, 0)
@@ -127,7 +127,7 @@ test('a stored exact link NEWER than the returned epoch refuses before billing',
     expectedTeam: EXPECTED,
   })
 
-  assert.equal(response.statusCode, 401)
+  assert.equal(response.statusCode, 401, response.body)
   assert.equal(response.json().error.code, 'TEAM_IDENTITY_MISMATCH')
   assert.equal(upstream.billingConfirms, 0)
   assert.equal(spy.cookieIssued, false)
@@ -154,7 +154,7 @@ test('a NULL stored epoch refuses before billing', async () => {
     expectedTeam: EXPECTED,
   })
 
-  assert.equal(response.statusCode, 401)
+  assert.equal(response.statusCode, 401, response.body)
   assert.equal(response.json().error.code, 'TEAM_IDENTITY_MISMATCH')
   assert.equal(upstream.billingConfirms, 0)
   assert.equal(spy.calls.includes('productAccountLink.updateMany'), false)
@@ -177,7 +177,7 @@ test('no exact stored link (missing, wrong subject, or unlinked) refuses before 
     expectedTeam: EXPECTED,
   })
 
-  assert.equal(response.statusCode, 401)
+  assert.equal(response.statusCode, 401, response.body)
   assert.equal(upstream.billingConfirms, 0)
   assert.equal(spy.calls.includes('productAccountLink.updateMany'), false)
   assertNoLocalWrites(spy)
@@ -213,7 +213,7 @@ test('a race after billing but before the final claim aborts with ZERO local wri
     expectedTeam: EXPECTED,
   })
 
-  assert.equal(response.statusCode, 401)
+  assert.equal(response.statusCode, 401, response.body)
   assert.equal(response.json().error.code, 'TEAM_IDENTITY_MISMATCH')
   // Billing may have happened once; NOTHING local did.
   assert.equal(upstream.billingConfirms, 1)
@@ -257,7 +257,8 @@ test('a race after the final claim is impossible while the row lock is held', as
   })
 
   assert.equal(claimStarted, true)
-  assert.equal(response.statusCode, 401)
+  assert.equal(response.statusCode, 401, response.body)
+  assert.equal(upstream.billingConfirms, 1)
   assertNoLocalWrites(spy)
 })
 
@@ -285,7 +286,7 @@ test('an equal stored epoch succeeds and claims the exact link with the returned
     expectedTeam: EXPECTED,
   })
 
-  assert.equal(response.statusCode, 200)
+  assert.equal(response.statusCode, 200, response.body)
   assert.equal(spy.cookieIssued, true)
   assert.equal(upstream.billingConfirms, 1)
   assert.equal(response.json().data.me.user.id, ALICE.id)
@@ -326,9 +327,10 @@ test('a NEWER returned epoch succeeds and the claim adopts it without an email r
     expectedTeam: EXPECTED,
   })
 
-  assert.equal(response.statusCode, 200)
+  assert.equal(response.statusCode, 200, response.body)
   assert.equal(response.json().data.me.user.id, ALICE.id)
   assert.equal(linkRow.uoaTokenVersion, 7)
+  assert.equal(upstream.billingConfirms, 1)
   assertNoEmailIdentityTraffic(spy)
 })
 
@@ -346,7 +348,7 @@ test('a local-organization mismatch does NO provisioning at all', async () => {
     expectedTeam: EXPECTED,
   })
 
-  assert.equal(response.statusCode, 401)
+  assert.equal(response.statusCode, 401, response.body)
   assert.equal(response.json().error.code, 'TEAM_IDENTITY_MISMATCH')
   assert.equal(upstream.billingConfirms, 0)
   assert.equal(spy.cookieIssued, false)

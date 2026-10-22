@@ -1,4 +1,4 @@
-import { hydratePersonDisplays } from './person-displays.js'
+import { loadAttachmentCounts } from './message-attachment-counts.js'
 import { Prisma } from '@prisma/client'
 import type { PrismaClient } from '@prisma/client'
 import {
@@ -15,10 +15,13 @@ import {
   parseThreadId,
   parseUserId,
   TicketWorkThreadEventSchema,
-  type UoaSessionIdentity,
+  type UoaSessionIdentity, type AuthorizedActionContext,
 } from '@nessie/schemas'
-import { loadUnreadReplyCounts, messageInclude, type MessageWithReactions } from '@nessie/team-admin'
+import { loadUnreadReplyCounts, messageInclude, type MessageWithReactions, type LivePersonDisplayResolver } from '@nessie/team-admin'
+
+import { projectMessageAuthors } from './message-author-display.js'
 import type { ThreadMessageRecord } from '../contracts/messaging.js'
+
 /**
  * How a message row is loaded, shaped and paged for a reader.
  *
@@ -32,37 +35,10 @@ import type { ThreadMessageRecord } from '../contracts/messaging.js'
  * authors messages too (the DeepSignal digest); it is re-exported here so this
  * module stays the one place the API asks for the shared shape.
  */
-export { messageInclude }
+
+export { messageInclude, loadAttachmentCounts }
 export type { MessageWithReactions }
-/**
- * How many attachments each of these messages carries.
- *
- * One grouped query per page — the feed previously mounted an attachment fetch
- * per rendered row, so a 200-message channel issued 200 requests to learn that
- * 199 of them had nothing. `Attachment.messageId` is deliberately a bare
- * indexed column with no FK relation (adding one would change delete
- * semantics), so this groups by that column rather than using an include.
- */
-export const loadAttachmentCounts = async (
-  prisma: PrismaClient,
-  messageIds: string[],
-): Promise<Map<string, number>> => {
-  if (messageIds.length === 0) {
-    return new Map()
-  }
-  const rows = await prisma.attachment.groupBy({
-    by: ['messageId'],
-    where: { messageId: { in: messageIds } },
-    _count: { _all: true },
-  })
-  const counts = new Map<string, number>()
-  for (const row of rows) {
-    if (row.messageId) {
-      counts.set(row.messageId, row._count._all)
-    }
-  }
-  return counts
-}
+
 const mapThreadMessageRecord = (
   message: MessageWithReactions,
   // Omitted when the caller genuinely cannot know: the client then falls back
@@ -104,9 +80,7 @@ const mapThreadMessageRecord = (
   author: message.user
     ? {
         id: message.user.id,
-        displayName: message.user.displayName,
-        avatarUrl: message.user.avatarUrl ?? undefined,
-        avatarAttachmentId: message.user.avatarAttachmentId ?? undefined,
+        displayName: null,
       }
     : undefined,
   role: message.role,
@@ -151,6 +125,7 @@ const mapThreadMessageRecord = (
     createdAt: r.createdAt.toISOString(),
   })),
 })
+
 export const mapMessageRecord = (
   message: MessageWithReactions,
   attachmentCount?: number,
@@ -191,6 +166,8 @@ export const mapMessageRecordWithAttachments = async (
   // Omitting `viewer` keeps the unrestricted behaviour for internal callers that
   // have already authorized the read.
   viewer?: {
+    sourceActor?: AuthorizedActionContext
+    personDisplays?: LivePersonDisplayResolver
     channelId: string
     organizationId: string
     /** The reader's selected team; a basis is judged inside it. */
@@ -199,11 +176,13 @@ export const mapMessageRecordWithAttachments = async (
     userId: string
   },
 ): Promise<ThreadMessageRecord> => {
-  if (viewer && message.user) message = { ...message, user: (await hydratePersonDisplays(prisma, viewer, [message.user]))[0] }
   const counts = await loadAttachmentCounts(prisma, [message.id])
   const count = counts.get(message.id) ?? 0
+  const project = async (record: ThreadMessageRecord) => viewer?.teamId
+    ? (await projectMessageAuthors(prisma, [record], {organizationId:viewer.organizationId,
+      teamId:viewer.teamId,uoaIdentity:viewer.uoaIdentity},viewer.personDisplays))[0] ?? record : record
   if (!viewer || message.basisScopes.length === 0) {
-    return mapThreadMessageRecord(message, count)
+    return project(mapThreadMessageRecord(message, count))
   }
   // Two questions, not one: may they read it, and is that on their own
   // entitlement? A grant recipient reads it but may not pass it on.
@@ -211,7 +190,8 @@ export const mapMessageRecordWithAttachments = async (
     prisma,
     viewer.organizationId,
     viewer.userId,
-    { teamId: viewer.teamId ?? null, uoaIdentity: viewer.uoaIdentity, requiredScopes: message.basisScopes },
+    { sourceActor: viewer.sourceActor, teamId: viewer.teamId ?? null,
+      uoaIdentity: viewer.uoaIdentity, requiredScopes: message.basisScopes },
   )
   const direct = viewerSatisfiesBasis(message.basisScopes, messageViewer)
   if (direct) {
@@ -225,7 +205,7 @@ export const mapMessageRecordWithAttachments = async (
         select: soleReaderChannelSelect,
       }),
       resolveRoomSharedMessages(prisma, {
-        channelId: viewer.channelId,
+        channelId: viewer.channelId, sourceActor: viewer.sourceActor,
         messages: [{
           agentId: message.agentId,
           basis: message.basisScopes,
@@ -235,7 +215,7 @@ export const mapMessageRecordWithAttachments = async (
         organizationId: viewer.organizationId,
       }),
     ])
-    return mapThreadMessageRecord(
+    return project(mapThreadMessageRecord(
       message,
       count,
       false,
@@ -246,19 +226,19 @@ export const mapMessageRecordWithAttachments = async (
       && !isSoleReader(channel, viewer.userId)
       && !hasUnattributedChannelSource
       && (authors.size === 0 || (authors.size === 1 && authors.has(viewer.userId))),
-    )
+    ))
   }
   const readable = await canUserReadDisclosureBasis(prisma, {
     agentId: message.agentId,
     basis: message.basisScopes,
-    channelId: viewer.channelId,
+    channelId: viewer.channelId, sourceActor: viewer.sourceActor,
     disclosureSources: message.disclosureSources,
     messageId: message.id,
     organizationId: viewer.organizationId,
     uoaIdentity: viewer.uoaIdentity,
     userId: viewer.userId,
   })
-  return mapThreadMessageRecord(message, count, !readable, false)
+  return project(mapThreadMessageRecord(message, count, !readable, false))
 }
 
 /**
@@ -304,6 +284,8 @@ export const listThreadMessages = async (
   prisma: PrismaClient,
   threadId: string,
   options: {
+    sourceActor?: AuthorizedActionContext
+    personDisplays?: LivePersonDisplayResolver
     before?: string
     after?: string
     limit?: number
@@ -375,12 +357,6 @@ export const listThreadMessages = async (
     include: messageInclude,
   })
 
-  if (options.organizationId) {
-    const people = await hydratePersonDisplays(prisma, { ...options, organizationId: options.organizationId },
-      rows.flatMap((row) => row.user ? [row.user] : []))
-    const peopleById = new Map(people.map((person) => [person.id, person]))
-    for (const row of rows) if (row.user) row.user = peopleById.get(row.user.id) ?? row.user
-  }
   const hasMore = rows.length > limit
   const page = hasMore ? rows.slice(0, limit) : rows
   const oldest = page.at(-1)
@@ -397,7 +373,7 @@ export const listThreadMessages = async (
   const viewer = options.organizationId
     ? await resolveDisclosureViewer(prisma, options.organizationId, options.viewerUserId, {
       requiredScopes: page.flatMap((message) => message.basisScopes),
-      teamId: options.teamId ?? null,
+      teamId: options.teamId ?? null, sourceActor: options.sourceActor,
       uoaIdentity: options.uoaIdentity,
     })
     : ({ kind: 'autonomous' } as const)
@@ -418,7 +394,7 @@ export const listThreadMessages = async (
   // A post already shared into this room offers its reader nothing to share.
   const sharedHere = viewer.kind === 'user' && threadChannel && !soleReader
     ? await resolveRoomSharedMessages(prisma, {
-      channelId: threadChannel.id,
+      channelId: threadChannel.id, sourceActor: options.sourceActor,
       messages: provisional.visible
         .filter((row) => row.basisScopes.length > 0)
         .map((row) => ({
@@ -436,7 +412,7 @@ export const listThreadMessages = async (
   // granter.
   const grantsByMessage = options.organizationId && viewer.kind === 'user' && grantChannelId
     ? await resolveGrantedScopeKeysForMessages(prisma, {
-      channelId: grantChannelId,
+      channelId: grantChannelId, sourceActor: options.sourceActor,
       messages: provisional.withheld.map((row) => ({
         agentId: row.agentId,
         basis: row.basisScopes,
@@ -466,7 +442,7 @@ export const listThreadMessages = async (
   }
 
   return {
-    data: page
+    data: await projectMessageAuthors(prisma, page
       .slice()
       .reverse()
       .map((row) =>
@@ -485,7 +461,10 @@ export const listThreadMessages = async (
               return !hasUnattributedChannelSource
                 && (authors.size === 0 || (authors.size === 1 && authors.has(viewer.userId)))
             })(),
-        ), unreadReplyCount: unreadReplies.get(row.id) ?? 0 })),
+        ), unreadReplyCount: unreadReplies.get(row.id) ?? 0 })), options.organizationId && options.teamId ? {
+          organizationId: options.organizationId,
+          teamId: options.teamId, uoaIdentity: options.uoaIdentity,
+        } : undefined, options.personDisplays),
     meta: {
       hasMore,
       nextCursor: hasMore && oldest ? `${oldest.createdAt.toISOString()}|${oldest.id}` : null,

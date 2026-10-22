@@ -1,3 +1,4 @@
+import { prepareCommsReplyAgentAuthority } from './comms-reply-agent-authority.js'
 import type { Prisma, PrismaClient } from '@prisma/client'
 import {
   CLIENTS_AGENT_REPLY_CAPS,
@@ -5,7 +6,6 @@ import {
 } from '@nessie/schemas'
 
 import { claimCommsReply, type CommsReplyClaimInput } from './comms-reply-admission.js'
-import { commsAgentRoleAuthorized, findAgentChannelRole } from './comms-channel-responder.js'
 import { recoverCommsReply } from './comms-reply-recovery.js'
 import { settleCommsReply } from './comms-reply-settlement.js'
 import { websiteChatAutoReplyBlock, websiteChatUtcDay } from './comms-web-auto-replies.js'
@@ -81,6 +81,7 @@ const authorStillSends = async (
   input: CommsWebReplyInput,
   endpointId: string,
   conversation: { assignedUserId: string | null; automationPausedAt: Date | null },
+  authority?: (tx: Prisma.TransactionClient) => Promise<boolean>,
 ): Promise<boolean> => {
   if (input.author.kind === 'person') {
     const grant = await tx.commsEndpointGrant.findUnique({
@@ -91,10 +92,7 @@ const authorStillSends = async (
   }
   // A person always wins: an assigned or paused conversation accepts no agent send.
   if (conversation.assignedUserId !== null || conversation.automationPausedAt !== null) return false
-  const role = await findAgentChannelRole(tx, { endpointId, agentId: input.author.agentId })
-  return role !== null && await commsAgentRoleAuthorized(tx, {
-    endpointId, grantedByUserId: role.grantorUserId, organizationId: input.organizationId,
-  })
+  return authority ? authority(tx) : false
 }
 
 export const sendCommsWebReply = async (
@@ -119,6 +117,7 @@ export const sendCommsWebReply = async (
     select: { endpointId: true, endpoint: { select: { status: true } } },
   })
   if (!stream || stream.endpoint.status !== 'active') throw new CommsWebReplyError('REPLY_UNAVAILABLE')
+  const authority = await prepareCommsReplyAgentAuthority(prisma, input)
   const { endpointId } = stream
 
   const claim = await claimCommsReply(prisma, {
@@ -180,7 +179,7 @@ export const sendCommsWebReply = async (
       || currentStream?.sendClaimId !== input.idempotencyKey
       || currentStream.sendClaimFenceRevision !== input.expectedSendFenceRevision
       || !conversation || message?.deliveryState !== 'pending'
-      || !await authorStillSends(tx, input, endpointId, conversation)) return refuse('REPLY_UNAVAILABLE')
+      || !await authorStillSends(tx, input, endpointId, conversation, authority)) return refuse('REPLY_UNAVAILABLE')
     if (input.author.kind === 'agent') {
       const taken = await takeWidgetAutoReply(tx, endpointId, now)
       if (taken !== 'taken') return refuse(taken)

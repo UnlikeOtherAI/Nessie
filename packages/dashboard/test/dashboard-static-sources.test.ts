@@ -186,6 +186,10 @@ test('an authorized document attachment keeps its actual original bytes and sour
   const storedBodies: Buffer[] = []
   let persistedMaterial: Record<string, unknown> | null = null
   const prisma = {
+    // This fixture exercises explicit local ownership, not a copied SSO member.
+    organization: { findUnique: async () => ({ externalOrgId: null }) },
+    user: { findUnique: async () => ({ uoaSub: null }) },
+    organizationMember: { findFirst: async () => ({ role: 'member' }) },
     attachment: {
       findFirst: async () => ({
         filename: 'investor-update.pdf',
@@ -231,7 +235,8 @@ test('an authorized document attachment keeps its actual original bytes and sour
   const files = {
     delete: async () => true,
     openStream: async () => ({ attachment: { id: attachmentId }, stream: Readable.from(originalBytes) }),
-    store: async (input: { body: Readable }) => {
+    store: async (input: { body: Readable; admit?: (tx: unknown, id: string) => Promise<void> }) => {
+      await input.admit?.(prisma, `retained-${storedBodies.length + 1}`)
       const chunks: Buffer[] = []
       for await (const chunk of input.body) chunks.push(Buffer.from(chunk))
       storedBodies.push(Buffer.concat(chunks))

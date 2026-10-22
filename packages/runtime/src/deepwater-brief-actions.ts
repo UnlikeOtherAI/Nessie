@@ -1,4 +1,7 @@
 import { Prisma } from '@prisma/client'
+import { captureSavedActorAuthority } from './saved-actor-authority.js'
+import { captureHumanAuthorityReference } from './captured-human-authority.js'
+import type { AuthorizedActionContext } from '@nessie/schemas'
 import { enqueueQueueJob } from '@nessie/db'
 import {
   DEEP_WATER_BRIEF_ACTION_TOPIC,
@@ -53,8 +56,17 @@ export type DeepWaterBriefActionRequest = Omit<DeepWaterBriefActionJobPayload, '
 export const enqueueDeepWaterBriefAction = async (
   tx: DeepWaterBriefDb,
   payload: DeepWaterBriefActionJobPayload,
+  sourceActor?: AuthorizedActionContext,
 ): Promise<boolean> => {
-  const parsed = DeepWaterBriefActionJobPayloadSchema.parse(payload)
+  const run = await tx.productIntegrationRun.findFirst({ where: {
+    id: payload.runId, organizationId: payload.organizationId,
+  }, select: { teamId: true } })
+  if (!run || !sourceActor) throw new Error('The original action authority is unavailable')
+  const captured = await captureSavedActorAuthority(tx, { organizationId: payload.organizationId,
+    teamId: run.teamId, userId: payload.actor.userId }, sourceActor)
+  if (captured.decision.status !== 'allowed') throw new Error('The original action authority is unavailable')
+  const parsed = DeepWaterBriefActionJobPayloadSchema.parse({ ...payload,
+    sourceActor: captureHumanAuthorityReference(sourceActor) })
   return enqueueQueueJob(tx, {
     idempotencyKey: deepWaterBriefActionJobKey(parsed.runId, parsed.actionId),
     maxAttempts: BRIEF_ACTION_MAX_ATTEMPTS,
@@ -148,7 +160,7 @@ export const beginDeepWaterPersonAction = async (
   if (isPendingActionInFlight(current) && job.action.kind !== 'cancel') return { kind: 'busy', run }
   input.precondition?.(run)
 
-  if (!await enqueueDeepWaterBriefAction(tx, job)) {
+  if (!await enqueueDeepWaterBriefAction(tx, job, input.job.sourceActor)) {
     // An action is accepted only under this row's lock, or in the transaction
     // that creates the row (the opening `scope_start`), so a key that appeared
     // since the read above is a broken invariant, not a replay to wave through.

@@ -130,7 +130,7 @@ dbTest('actual POST private executor creation reaches no paid catalogue, avatar 
     if (!Reflect.has(target, property)) throw new Error(`Unexpected file operation: ${String(property)}`)
     return Reflect.get(target, property)
   } }) as FileService
-  const deps = { prisma: f.prisma, config: f.config, fileService: strictFiles,
+  const deps = { prisma: f.prisma, config: f.config, humanAuthority: undefined, fileService: strictFiles,
     requireActorContext: () => actor, requireUserActor: () => true, requireOrgAdmin: () => false,
     createAgentVisibilityScope: () => ({ organizationId: f.seed.organizationId, userId: f.owner.id }),
     isAgentAccessibleToActor: async () => false,

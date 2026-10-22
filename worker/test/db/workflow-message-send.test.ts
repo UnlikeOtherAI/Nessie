@@ -1,12 +1,13 @@
 import assert from 'node:assert/strict'
-import { randomUUID } from 'node:crypto'
 
 import { PrismaClient } from '@prisma/client'
 import { WORKFLOW_SECRET_REDACTION } from '@nessie/team-admin'
-import { parseOrganizationId } from '@nessie/schemas'
 
 import { executeWorkflowRun } from '../../src/control/workflows.js'
 import { runDatabaseTest } from './support.js'
+import { seedWorkflowInstallation as seedInstallation, seedWorkflowRun as seedRun,
+  workflowLocalActor, type WorkflowLocalSeed } from './workflow-local-fixture.js'
+
 
 // W15 (message_send posts through the deterministic seam, no inference) and
 // W16 (`when:` guard) end-to-end against the real executor. Every assertion is
@@ -14,97 +15,12 @@ import { runDatabaseTest } from './support.js'
 // are the W3 terminal events, cleaned up by workflowRunId like the sibling
 // suites.
 
-type Seed = {
-  channelId: string
-  installationId: string
-  organizationId: string
-  userId: string
-}
+type Seed = WorkflowLocalSeed
 
 const SECRET_REF = 'secret_mcp_cafedeadbeef'
 
-const seedInstallation = async (
-  prisma: PrismaClient,
-  input: { resolvedBindings?: Record<string, unknown> } = {},
-): Promise<Seed> => {
-  const org = await prisma.organization.create({
-    data: { name: `wf-msg ${randomUUID()}` },
-  })
-  const user = await prisma.user.create({
-    data: { displayName: 'Workflow Owner', email: `wf-${randomUUID()}@example.com` },
-  })
-  const project = await prisma.project.create({
-    data: { name: 'p', organizationId: org.id },
-  })
-  const team = await prisma.team.create({ data: { name: 't', projectId: project.id } })
-  const channel = await prisma.channel.create({
-    data: {
-      label: 'ops',
-      slug: `ops-${randomUUID()}`,
-      organizationId: org.id,
-      projectId: project.id,
-      teamId: team.id,
-    },
-  })
-  const template = await prisma.workflowTemplate.create({
-    data: {
-      createdByActorId: user.id,
-      createdByActorType: 'user',
-      graphJson: { steps: [] },
-      name: `wf ${randomUUID()}`,
-      organizationId: org.id,
-    },
-  })
-  const installation = await prisma.workflowInstallation.create({
-    data: {
-      channelId: channel.id,
-      createdByActorId: user.id,
-      createdByActorType: 'user',
-      organizationId: org.id,
-      resolvedBindings: input.resolvedBindings ?? {},
-      status: 'active',
-      workflowTemplateId: template.id,
-      workflowTemplateVersion: 1,
-    },
-  })
-  return {
-    channelId: channel.id,
-    installationId: installation.id,
-    organizationId: org.id,
-    userId: user.id,
-  }
-}
-
-const seedRun = async (
-  prisma: PrismaClient,
-  seed: Seed,
-  input: { actorType?: 'service' | 'user'; graph: Record<string, unknown>; workflowInput?: Record<string, unknown> },
-) =>
-  prisma.workflowRun.create({
-    data: {
-      graphSnapshot: input.graph,
-      installationId: seed.installationId,
-      input: input.workflowInput ?? {},
-      organizationId: seed.organizationId,
-      startedByActorId: input.actorType === 'service' ? seed.installationId : seed.userId,
-      startedByActorType: input.actorType ?? 'user',
-    },
-  })
-
-// The executor re-derives its context from the run's durable origin; the
-// caller must carry the same actor/scope to pass the mismatch guard (the W28
-// suite's pattern).
 const executionContext = (seed: Seed, run: { startedByActorId: string; startedByActorType: string }) => ({
-  actorContext: {
-    actor: {
-      actorId: run.startedByActorId,
-      actorType: run.startedByActorType as 'service' | 'user',
-      roles: ['system'],
-    },
-    actionContext: { purpose: 'test', requestId: randomUUID() },
-    tenant: { organizationId: parseOrganizationId(seed.organizationId) },
-  },
-  ledgerIdentity: null,
+  actorContext: workflowLocalActor(seed, run), ledgerIdentity: null,
 })
 
 const cleanup = async (prisma: PrismaClient, seeds: Seed[], runIds: string[]) => {

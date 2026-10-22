@@ -1,22 +1,15 @@
 import assert from 'node:assert/strict'
-import { createHash, generateKeyPairSync, randomUUID } from 'node:crypto'
+import { createHash, randomUUID } from 'node:crypto'
 import test from 'node:test'
 
 import type { ModelConfig } from '@nessie/config'
-import { PrismaClient } from '@prisma/client'
 import {
-  createLedgerIdentityService,
   createModelClient,
-  type LedgerAttribution,
-  type LedgerIdentitySettings,
-  type ResolveLiveEntitlementsDeps,
-  type UoaDelegatedIdentitySettings,
+  type LedgerAttribution, type HumanAuthorityAdmission, type HumanAuthorityReceipt, type HumanAuthorityScope,
 } from '@nessie/runtime'
 import { WebsiteChatAppearanceSchema } from '@nessie/schemas'
 
-import { RateLimiter } from '../src/services/rate-limit.js'
-import { translateWebsiteChatWelcome } from '../src/services/comms/website-chat-public/welcome-translation.js'
-import { PAGE, websiteChatWorld, withBoundIdentityView } from './website-chat-fixture.js'
+import { websiteChatWorld } from './website-chat-fixture.js'
 
 const dbTest = process.env.DATABASE_URL ? test : test.skip
 
@@ -210,175 +203,45 @@ dbTest('cached public welcome survives publisher revocation while new cold trans
   assert.equal(calls, 1, 'a revoked publisher cannot authorize a new model spend')
 })
 
-dbTest('bound publisher signs the authorized widget team even when another team is selected', async (t) => {
-  const externalOrgId = `uoa-org-${randomUUID()}`
-  const activeTeamExternalId = `uoa-team-active-${randomUUID()}`
-  const publisherSubject = `uoa-sub-${randomUUID()}`
-  const tokenVersion = 7
-  const settings: UoaDelegatedIdentitySettings = {
-    authBaseUrl: 'https://uoa.example.test', clientSecret: 'test-client-secret',
-    configUrl: 'https://nessie.example.test/uoa/config.jwt', kid: 'website-chat-test',
-    privateKeyPem: generateKeyPairSync('rsa', { modulusLength: 2048 }).privateKey.export({
-      format: 'pem', type: 'pkcs8',
-    }).toString(),
-    sourceDomain: 'nessie.example.test',
-  }
-  let uoaAvailable = true
-  let authorityReads = 0
-  let targetTeamExternalId = ''
-  let activeExternalTeamIds = [activeTeamExternalId]
-  const signerView = {
-    organizationId: '', externalOrgId,
-    teams: new Map<string, string>(),
-  }
-  const authorityAssertions: Record<string, unknown>[] = []
-  const authorityDeps: ResolveLiveEntitlementsDeps = {
-    settings,
-    fetchImpl: async (url, init) => {
-      authorityReads += 1
-      assert.equal(url.pathname, '/org/me')
-      if (!uoaAvailable) return new Response('unavailable', { status: 503 })
-      const assertion = new Headers(init.headers).get('X-UOA-Subject-Assertion')
-      assert.ok(assertion)
-      const claims = assertion.split('.')[1]
-      assert.ok(claims)
-      authorityAssertions.push(JSON.parse(Buffer.from(claims, 'base64url').toString('utf8')) as Record<string, unknown>)
-      return new Response(JSON.stringify({ org: {
-        org_id: externalOrgId,
-        org_role: 'member',
-        teams: activeExternalTeamIds,
-        team_roles: {},
-      } }), { status: 200, headers: { 'content-type': 'application/json' } })
-    },
-    resolveHost: async () => ['8.8.8.8'],
-  }
-  let world: Awaited<ReturnType<typeof websiteChatWorld>>
-  const subjectAssertions: Record<string, unknown>[] = []
+dbTest('bound welcome translations keep their captured exact proof and cannot borrow a newer login', async (t) => {
+  const proof = { subject: `publisher-${randomUUID()}`, organizationId: `org-${randomUUID()}`,
+    teamId: `team-${randomUUID()}`, tokenVersion: 7, assuranceCredentialId: randomUUID() }
+  let valid = true
   let modelCalls = 0
-  const ledgerSettings: LedgerIdentitySettings = {
-    ...settings, ledgerAudience: 'https://ledger.unlikeotherai.com',
-  }
-  const signerPrisma = new PrismaClient()
-  const ledgerIdentity = createLedgerIdentityService({
-    prisma: withBoundIdentityView(signerPrisma, signerView),
-    settings: ledgerSettings,
-    now: () => 2_000_000_000_000,
-    fetchImpl: async (_url, init) => {
-      assert.ok(init)
-      const body = JSON.parse(String(init.body)) as { subject_token: string }
-      const claims = body.subject_token.split('.')[1]
-      assert.ok(claims)
-      subjectAssertions.push(JSON.parse(Buffer.from(claims, 'base64url').toString('utf8')) as Record<string, unknown>)
-      const payload = Buffer.from(JSON.stringify({ tv: tokenVersion, exp: 2_000_000_500 })).toString('base64url')
-      return new Response(JSON.stringify({ access_token: `eyJhbGciOiJub25lIn0.${payload}.signature`, expires_in: 300 }), {
-        status: 200, headers: { 'content-type': 'application/json' },
-      })
-    },
-  })
-  t.after(() => signerPrisma.$disconnect())
-  const config: ModelConfig = { ...modelConfig, baseUrl: `${ledgerSettings.ledgerAudience}/v1/openai` }
-  const createClient = ((
-    _clientConfig: Parameters<typeof createModelClient>[0],
-    hooks: NonNullable<Parameters<typeof createModelClient>[1]>,
-  ) => ({
-    chatJson: async (
-      _messages: Array<{ role: string; content: string }>,
-      options: { usage?: LedgerAttribution },
-    ) => {
-      modelCalls += 1
-      assert.ok(options.usage)
-      const headers = await hooks.requestHeaders?.(options.usage)
-      assert.equal(headers?.['X-UOA-Delegation']?.startsWith('eyJ'), true)
-      return { sourceLanguage: 'en', translatedText: 'Translated for target team.' }
-    },
-    close: () => undefined,
-  })) as unknown as typeof createModelClient
-
-  world = await websiteChatWorld(t, {
-    modelConfig: config,
-    ledgerIdentity,
-    uoaBound: {
-      externalOrgId,
-      publisherSubject,
-      activeTeamExternalId,
-      tokenVersion,
-      authorityDeps,
-    },
-    welcomeTranslation: { createClient },
-  })
-  signerView.organizationId = world.organizationId
-  signerView.teams.set(world.teamId, world.teamExternalId!)
-  signerView.teams.set(world.activeTeamId!, activeTeamExternalId)
-  targetTeamExternalId = world.teamExternalId ?? ''
-  activeExternalTeamIds = [activeTeamExternalId, targetTeamExternalId]
+  let world: Awaited<ReturnType<typeof websiteChatWorld>>
+  const decision = () => valid ? { status: 'allowed' as const, recheckBy: new Date(Date.now() + 60_000),
+    entitlements: { kind: 'uoa' as const, organizationId: world.organizationId,
+      organizationRole: 'member', teamIds: [world.teamId], teamRoles: { [proof.teamId]: 'member' },
+      userId: world.manager.id } } : { status: 'denied' as const, interactionRequired: true }
+  const receipt = {} as HumanAuthorityReceipt
+  const admission = Object.assign(async () => decision(), { prepare: async (scope: HumanAuthorityScope) => {
+    assert.deepEqual(scope.uoaIdentity, proof)
+    assert.equal(scope.userId, world.manager.id)
+    return { decision: decision(), receipt }
+  }, consume: async () => decision() }) as HumanAuthorityAdmission
+  const createClient = (() => ({ chatJson: async (_messages: unknown, options: { usage: LedgerAttribution }) => {
+    modelCalls += 1
+    assert.deepEqual(options.usage.uoaIdentity, proof)
+    return { sourceLanguage: 'en', translatedText: 'Bonjour.' }
+  }, close: () => undefined })) as unknown as typeof createModelClient
+  world = await websiteChatWorld(t, { modelConfig, humanAuthority: admission, welcomeTranslation: { createClient } })
+  await world.prisma.organization.update({ where: { id: world.organizationId },
+    data: { externalOrgId: proof.organizationId, name: null } })
+  await world.prisma.team.update({ where: { id: world.teamId },
+    data: { externalOrgId: proof.organizationId, externalTeamId: proof.teamId, name: null } })
+  await world.prisma.user.update({ where: { id: world.manager.id },
+    data: { uoaSub: proof.subject, email: null, displayName: null } })
+  await world.prisma.commsWebsiteChatWidget.update({ where: { endpointId: world.endpointId },
+    data: { welcomePublisherUoaIdentity: proof } })
   await policy(world)
-  const first = await world.call('GET', '/config?language=fr-CA')
-  assert.equal(first.json().appearance.welcome, 'Translated for target team.')
+  assert.equal((await world.call('GET', '/config?language=fr')).json().appearance.welcome, 'Bonjour.')
   assert.equal(modelCalls, 1)
-  assert.ok(authorityReads >= 1, 'a cold translation checks current publisher authority')
-
-  activeExternalTeamIds = [activeTeamExternalId]
-  const removedFromTarget = await world.call('GET', '/config?language=de-DE')
-  assert.equal(removedFromTarget.json().appearance.welcome,
+  valid = false
+  const cold = await world.call('GET', '/config?language=de')
+  assert.equal(cold.json().appearance.welcome,
     'Hi! Ask us anything. A person or our assistant will answer right here.')
-  assert.equal(modelCalls, 1, 'a missing selected-team entitlement blocks a new cold model call')
-  activeExternalTeamIds = [activeTeamExternalId, targetTeamExternalId]
-
-  const authorityReadsAfterCold = authorityReads
-  const liveReadActive = authorityAssertions[0]?.active as Record<string, unknown> | undefined
-  assert.equal(liveReadActive?.teamId, activeTeamExternalId, 'the canonical stored identity remains the authority subject')
-  assert.equal(subjectAssertions[0]?.sub, publisherSubject)
-  const active = subjectAssertions[0]?.active as Record<string, unknown> | undefined
-  assert.equal(active?.teamId, world.teamExternalId)
-  assert.notEqual(active?.teamId, activeTeamExternalId)
-
-  uoaAvailable = false
-  const otherReplicaPrisma = new PrismaClient()
-  t.after(() => otherReplicaPrisma.$disconnect())
-  const crossReplica = await translateWebsiteChatWelcome(otherReplicaPrisma, {
-    ip: '198.51.100.102',
-    key: world.key,
-    locale: 'fr-CA',
-    origin: PAGE,
-    endpointId: world.endpointId,
-    logger: { warn: () => undefined },
-    rateLimiter: new RateLimiter(otherReplicaPrisma),
-  })
-  assert.equal(crossReplica?.welcome, 'Translated for target team.')
-  assert.equal(authorityReads, authorityReadsAfterCold,
-    'a second service instance reuses the public cache without reading the publisher')
-  const cached = await world.call('GET', '/config?language=fr-CA')
-  assert.equal(cached.json().appearance.welcome, 'Translated for target team.')
-  assert.equal(authorityReads, authorityReadsAfterCold,
-    'a warm public cache does not read the private publisher directory')
   assert.equal(modelCalls, 1)
-
-  await world.prisma.commsEndpointGrant.deleteMany({
-    where: { endpointId: world.endpointId, userId: world.manager.id, role: 'manager' },
-  })
-  const stillCached = await world.call('GET', '/config?language=fr-CA')
-  assert.equal(stillCached.json().appearance.welcome, 'Translated for target team.')
-  assert.equal(authorityReads, authorityReadsAfterCold)
-
-  await world.prisma.commsTranslationPolicy.update({ where: { teamId: world.teamId }, data: { enabled: false } })
-  const policyDisabled = await world.call('GET', '/config?language=fr-CA')
-  assert.equal(policyDisabled.json().appearance.welcome,
-    'Hi! Ask us anything. A person or our assistant will answer right here.')
-  await world.prisma.commsTranslationPolicy.update({ where: { teamId: world.teamId }, data: { enabled: true } })
-
-  const { patchWebsiteChat } = await import('../src/services/comms/website-chat/patch.js')
-  const widget = await world.prisma.commsWebsiteChatWidget.findUniqueOrThrow({
-    where: { endpointId: world.endpointId },
-  })
-  await patchWebsiteChat(world.prisma, {
-    organizationId: world.organizationId, endpointId: world.endpointId,
-    actorUserId: world.responder.id,
-    patch: { revision: widget.revision, appearance: { welcome: 'A new source.' } },
-    scriptUrl: 'https://api.nessie.test/api/widget/v1/chat.js', now: new Date(),
-  })
-  const cold = await world.call('GET', '/config?language=fr-CA')
-  assert.equal(cold.json().appearance.welcome, 'A new source.')
-  assert.equal(modelCalls, 1, 'an unauthorized publisher cannot authorize a new cold translation')
+  assert.equal((await world.call('GET', '/config?language=fr')).json().appearance.welcome, 'Bonjour.')
 })
 
 dbTest('a result published between the first lookup and claim acquisition avoids a duplicate model call', async (t) => {

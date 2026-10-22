@@ -33,8 +33,9 @@ const returnedScope = async (input: ReturnedEvidenceInput) => {
   if (!receipt.provenance?.runId || receipt.provenance.runId !== assignment.targetRunId) {
     throw new ContextDurabilityError('Returned worker evidence has no exact physical run scope')
   }
-  await revalidateCompletedDelegationResult(deps.prisma, assignment)
-  await assertDelegationLineageReadable(deps.prisma, assignment, delegationLineage(assignment, true))
+  await revalidateCompletedDelegationResult(deps.prisma, assignment, { humanAuthority: deps.humanAuthorityAdmission })
+  await assertDelegationLineageReadable(deps.prisma, assignment, delegationLineage(assignment, true),
+    { humanAuthority: deps.humanAuthorityAdmission })
   const runs = await deps.prisma.run.findMany({ where: { delegationInvocationId: assignment.id,
     thread: { channel: channelInTeamWhere(original.tenant.teamId) } }, select: { id: true } })
   if (!runs.some(run => run.id === receipt.provenance!.runId)) {

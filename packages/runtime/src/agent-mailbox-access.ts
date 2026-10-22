@@ -1,10 +1,15 @@
 import type { PrismaClient } from '@prisma/client'
 import { agentWorkingInTeamWhere } from '@nessie/db'
-import { isAdminRole, type UoaSessionIdentity } from '@nessie/schemas'
+import { isAdminRole, type AuthorizedActionContext, type UoaSessionIdentity } from '@nessie/schemas'
 import { isAgentVisibleToUser } from './agent-access.js'
 import { resolveAgentEditAuthority } from './agent-edit-authority.js'
-import { resolveLiveEntitlements, type ResolveLiveEntitlementsDeps } from './uoa-live-entitlements.js'
+import { resolveLiveEntitlements, type ResolveLiveEntitlementsDeps, type LiveEntitlements } from './uoa-live-entitlements.js'
+import { consumeActorHumanAuthority } from './actor-human-authority.js'
+import { matchesCapturedHumanAuthority } from './captured-human-authority.js'
 import { liveEntitlementsMatchReader } from './disclosure-viewer.js'
+
+export type MailboxAuthorityDeps = ResolveLiveEntitlementsDeps & { liveEntitlements?: LiveEntitlements;
+  actorContext?: AuthorizedActionContext }
 
 export type MailboxViewer = {
   agentId: string; organizationId: string; teamId: string | null; userId: string
@@ -15,11 +20,21 @@ export type MailboxViewer = {
 export const resolveAgentMailboxAuthority = async (
   prisma: PrismaClient,
   input: MailboxViewer,
-  deps: ResolveLiveEntitlementsDeps = {},
+  deps: MailboxAuthorityDeps = {},
 ): Promise<{ canRead: boolean; canManage: boolean; principalUserId: string | null }> => {
   const denied = { canRead: false, canManage: false, principalUserId: null }
   if (!input.teamId) return denied
-  const live = await resolveLiveEntitlements(prisma, { ...input, allowStoredIdentity: true }, deps)
+  let live = deps.liveEntitlements
+  if (!live && deps.actorContext && input.uoaIdentity) {
+    const expected = { actor: { actorType: 'user' as const, actorId: input.userId },
+      tenant: { organizationId: input.organizationId, teamId: input.teamId },
+      actionContext: { requestId: 'mailbox-access', uoaIdentity: input.uoaIdentity } } as AuthorizedActionContext
+    if (!matchesCapturedHumanAuthority(expected, deps.actorContext)) return denied
+    const decision = await consumeActorHumanAuthority(prisma, deps.actorContext)
+    if (decision.status !== 'allowed') return denied
+    live = decision.entitlements
+  }
+  live ??= await resolveLiveEntitlements(prisma, input, deps)
   if (!liveEntitlementsMatchReader(live, input.organizationId, input.userId, input.teamId)) return denied
   if (live.kind === 'local' && !await prisma.teamMember.count({
     where: { teamId: input.teamId, userId: input.userId },
@@ -53,7 +68,7 @@ export const resolveAgentMailboxAuthority = async (
 export const canReadAgentMailbox = async (
   prisma: PrismaClient,
   input: Omit<MailboxViewer, 'agentId'> & { mailboxId: string },
-  deps: ResolveLiveEntitlementsDeps = {},
+  deps: MailboxAuthorityDeps = {},
 ): Promise<boolean> => {
   if (!input.teamId) return false
   const mailbox = await prisma.agentMailbox.findFirst({

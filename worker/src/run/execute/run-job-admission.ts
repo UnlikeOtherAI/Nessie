@@ -1,3 +1,4 @@
+import { assertHumanRunScope } from '../human-authority.js'
 import type { DeepWaterHandoffRunLocator } from '@nessie/runtime'
 import type { RunExecuteJobPayload } from '@nessie/schemas'
 import { resolveDeepWaterHandoffMarker, type DeepWaterHandoffMarker } from '../deepwater-handoff-metadata.js'
@@ -92,8 +93,11 @@ export const admitRunJob = async (
     console.log(`[worker] Skipping already-${existingRun.status} run ${payload.runId}`)
     return null
   }
+  await assertHumanRunScope(deps.prisma, payload.runId, payload.actorContext)
+  await deps.assertHumanAuthority?.()
   if ((existingRun?.delegationRootRunId || existingRun?.continuationOfRunId)
-    && !await admitDelegationRun(deps.prisma, payload.runId, payload)) return null
+    && !await admitDelegationRun(deps.prisma, payload.runId, payload,
+      { humanAuthority: deps.humanAuthorityAdmission })) return null
   const context = await loadRunContext(deps.prisma, payload).catch(async (error: unknown) => {
     if (existingRun?.delegationRootRunId && queueAttempt.attempt >= queueAttempt.maxAttempts) {
       await failDelegationSetup(deps.prisma, payload.runId)
@@ -125,7 +129,7 @@ export const admitRunJob = async (
     return null
   }
 
-  if (await revalidateQueuedRunAdmission(deps.prisma, context, payload) === 'cancelled') {
+  if (await revalidateQueuedRunAdmission(deps.prisma, context, payload, deps.humanAuthorityAdmission) === 'cancelled') {
     await cancelRunBeforeExecution(deps, context)
     return null
   }

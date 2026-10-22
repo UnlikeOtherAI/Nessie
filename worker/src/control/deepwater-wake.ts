@@ -6,6 +6,7 @@ import {
   insertMessageBasis,
   insertMessageDisclosureSources,
   type DeepWaterBriefRun,
+  type PreparedSavedActorAuthority,
 } from '@nessie/runtime'
 import {
   DEEP_WATER_DELIVERY_PURPOSE,
@@ -14,6 +15,7 @@ import {
 } from '@nessie/schemas'
 
 import { buildAgentActorContext, startAgentRun } from './agent-run-start.js'
+import { deepWaterSourceIdentity } from './deepwater-source-authority.js'
 import { deepWaterReplyRoot } from './deepwater-messages.js'
 
 /**
@@ -56,10 +58,14 @@ export const wakeDeepWaterAgent = async (
   tx: Tx,
   run: DeepWaterBriefRun,
   input: { agentId: string; kind: DeepWaterDeliveryKind; turnId: string | null; content: string },
+  authority?: PreparedSavedActorAuthority,
 ): Promise<DeepWaterWakeOutcome> => {
   if (!run.threadId || !run.channelId) return unreachable('no origin thread')
   if (!run.requestedByUserId || !run.uoaIdentity) return unreachable('no requester identity')
-  const [thread, agent, membership, binding, channelMember] = await Promise.all([
+  if (!authority || (await authority.consume(tx, run.authorityActorContext)).status !== 'allowed') {
+    return unreachable('original requester authority unavailable')
+  }
+  const [thread, agent, binding, channelMember] = await Promise.all([
     tx.thread.findFirst({
       where: {
         id: run.threadId,
@@ -72,10 +78,6 @@ export const wakeDeepWaterAgent = async (
       where: { id: input.agentId, organizationId: run.organizationId },
       select: { agentKind: true },
     }),
-    tx.organizationMember.findFirst({
-      where: { organizationId: run.organizationId, userId: run.requestedByUserId, deactivatedAt: null },
-      select: { id: true },
-    }),
     tx.agentBinding.findFirst({
       where: { agentId: input.agentId, channelId: run.channelId },
       select: { id: true },
@@ -87,7 +89,6 @@ export const wakeDeepWaterAgent = async (
   ])
   if (!thread) return unreachable('origin thread gone')
   if (!agent) return unreachable('agent gone')
-  if (!membership) return unreachable('requester inactive')
   // The same two gates a trigger fire applies (`trigger-run.ts`): a shared
   // agent answers only where it is still bound — the Personal Assistant is its
   // owner's delegate, placed by presence, which the run itself re-checks — and
@@ -135,7 +136,8 @@ export const wakeDeepWaterAgent = async (
     source: DEEP_WATER_DELIVERY_PURPOSE,
     teamId: run.teamId,
     threadId: run.threadId,
-    uoaIdentity: run.uoaIdentity,
+    uoaIdentity: deepWaterSourceIdentity(run),
+    authorizerOrigin: authority.actorContext?.actionContext.authorizerOrigin,
   })
   const principalUserId = run.principalUserId ?? undefined
   const claim = await claimThreadRunOrPend(tx, {

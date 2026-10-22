@@ -34,6 +34,7 @@ export const registerThreadReplyRoutes = (app: FastifyInstance, deps: RouteDeps)
       selectedTeamIdOf(actorContext.tenant),
       actorContext.actionContext.uoaIdentity,
       actorContext.actionContext.uoaTeamRoles,
+      actorContext,
     )
     if (!thread) {
       sendApiError(reply, 404, 'THREAD_NOT_FOUND', 'Thread not found')
@@ -65,9 +66,11 @@ export const registerThreadReplyRoutes = (app: FastifyInstance, deps: RouteDeps)
     return createApiResponse({
       message: ThreadMessageRecordSchema.parse(
         await mapMessageRecordWithAttachments(prisma, message, {
+          sourceActor: actorContext,
           channelId: thread.channel.id,
           organizationId: actorContext.tenant.organizationId,
-          teamId: actorContext.tenant.teamId ?? null,
+          personDisplays: deps.personDisplays,
+      teamId: actorContext.tenant.teamId ?? null,
           uoaIdentity: actorContext.actionContext.uoaIdentity,
           userId: actorContext.actor.actorId,
         }),
@@ -99,6 +102,7 @@ export const registerThreadReplyRoutes = (app: FastifyInstance, deps: RouteDeps)
       selectedTeamIdOf(actorContext.tenant),
       actorContext.actionContext.uoaIdentity,
       actorContext.actionContext.uoaTeamRoles,
+      actorContext,
     )
     if (!thread) {
       sendApiError(reply, 404, 'THREAD_NOT_FOUND', 'Thread not found')

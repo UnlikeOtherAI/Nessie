@@ -34,13 +34,15 @@ export const recordDeliveryFailure = async (
     existingDeliveryId?: string
     payload: Prisma.InputJsonValue
     retryCount: number
+    preserveRetryBudget?: boolean
+    deferralMs?: number
     /** Classified authority failures are terminal until a person repairs them. */
     retryable?: boolean
     source: string
     triggerId: string
   },
 ): Promise<void> => {
-  const nextRetryCount = input.retryCount + 1
+  const nextRetryCount = input.retryCount + (input.preserveRetryBudget ? 0 : 1)
   // `>=`, not `>`: the poller selects `retryCount < MAX_DELIVERY_RETRIES`, so a
   // row that lands on exactly MAX kept a due `nextRetryAt` it would never be
   // picked up for — a delivery that reads as "retry pending" forever while
@@ -48,7 +50,8 @@ export const recordDeliveryFailure = async (
   const exhausted = nextRetryCount >= MAX_DELIVERY_RETRIES
   const nextRetryAt = exhausted || input.retryable === false
     ? null
-    : computeNextRetryAt(input.retryCount)
+    : input.deferralMs === undefined ? computeNextRetryAt(input.retryCount)
+    : new Date(Date.now() + input.deferralMs)
   const errorMessage = errorMessageOf(input.error)
 
   if (input.existingDeliveryId) {

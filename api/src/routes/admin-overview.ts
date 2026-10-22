@@ -3,6 +3,7 @@ import type { FastifyInstance } from 'fastify'
 
 
 import { createApiResponse, sendApiError } from '../lib/api.js'
+import { readRequestTeamName } from '../services/request-team-name.js'
 import { readAdminOverview, readPendingInvitations } from '../services/admin-overview.js'
 import { resolveOrganizationAdministrationAccess } from '../services/uoa-organization-administration.js'
 import type { UoaRosterDeps } from '../services/uoa-org-roster.js'
@@ -17,9 +18,10 @@ import type { RouteDeps } from './types.js'
  */
 export const registerAdminOverviewRoutes = (
   app: FastifyInstance,
-  deps: Pick<RouteDeps, 'config' | 'prisma' | 'requireActorContext'>,
+  deps: Pick<RouteDeps, 'config' | 'prisma' | 'requireActorContext' | 'uoaAssuranceResolver'>,
   rosterDeps: UoaRosterDeps = {},
 ): void => {
+  rosterDeps = { assuranceResolver: deps.uoaAssuranceResolver, ...rosterDeps }
   const { prisma, requireActorContext } = deps
 
   app.get('/api/admin/overview', async (request, reply) => {
@@ -76,6 +78,7 @@ export const registerAdminOverviewRoutes = (
         organizationId,
         teamId: actorContext.tenant.teamId ?? null,
         userId: actorContext.actor.actorId,
+        readTeamName: teamId => readRequestTeamName(prisma, actorContext, teamId, rosterDeps),
       },
       externalOrgId
         ? () => readPendingInvitations(externalOrgId, actorContext.actionContext.uoaIdentity, rosterDeps)

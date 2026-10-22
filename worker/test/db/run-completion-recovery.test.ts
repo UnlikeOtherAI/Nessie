@@ -3,6 +3,7 @@ import { randomUUID } from 'node:crypto'
 
 import { PrismaClient } from '@prisma/client'
 import { Pool } from 'pg'
+import { captureRunAuthorityOrigin } from '@nessie/db'
 import { PgRealtimeTransport, QueueRetryAfterError } from '@nessie/runtime'
 import { startWorkflowRunForActor } from '@nessie/team-admin'
 import {
@@ -138,6 +139,7 @@ runDatabaseTest('completion commit survives a follow-up fault and replays withou
     },
     tenant: { organizationId: organization.id, teamId: team.id },
   })
+  await captureRunAuthorityOrigin(prisma, run.id, actorContext)
   const workflowTemplate = await prisma.workflowTemplate.create({
     data: {
       createdByActorId: ids.user,

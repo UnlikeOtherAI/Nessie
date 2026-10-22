@@ -4,7 +4,7 @@ import { parseUserId, type DelegatedTicketOwner } from '@nessie/schemas'
 import type { ProjectTaskRecord } from './project-task-records.js'
 
 /** Supplied by the relying party's canonical people reader; never a durable profile mirror. */
-export type TicketPersonNames = (userIds: readonly string[]) => Promise<ReadonlyMap<string, string>>
+export type TicketPersonNames = (userIds: readonly string[]) => Promise<ReadonlyMap<string, string | null>>
 export type TicketActorDisplay =
   | { kind: 'agent'; id: string; name: string }
   | { kind: 'delegated'; owner: DelegatedTicketOwner }

@@ -44,10 +44,11 @@ const fixture = (provider: Provider) => {
           status: state.status, monitorUserId: monitor,
         }
         if (!select.grants) return endpoint
-        const userId = (select.grants as { where: { userId: string } }).where.userId
+        const selected = (select.grants as { where: { userId: string | { in: string[] } } }).where.userId
+        const users = typeof selected === 'string' ? [selected] : selected.in
         return { ...endpoint, mailboxConnection: {
           teamId: state.teamId, status: state.mailboxActive ? 'active' : 'disconnected',
-        }, grants: granted(userId) ? [{ id: 'grant' }] : [] }
+        }, grants: users.filter(granted).map(userId => ({ id: 'grant', userId })) }
       },
       findFirst: async () => state.provider === 'sms' ? { teamId: state.teamId } : null,
     },
@@ -63,6 +64,8 @@ const fixture = (provider: Provider) => {
     commsEndpointGrant: { findUnique: async ({ where }: { where: {
       endpointId_userId: { userId: string }
     } }) => granted(where.endpointId_userId.userId) ? { role: 'manager' } : null },
+    user: { findUnique: async () => ({ uoaSub: null }) },
+    team: { findFirst: async () => ({ externalOrgId: null, externalTeamId: null, systemManaged: false }) },
     organization: { findUnique: async () => ({ externalOrgId: null }) },
     organizationMember: {
       findFirst: async ({ where }: { where: { userId: string } }) => active(where.userId)
@@ -130,5 +133,5 @@ test('a missing local manager membership cannot prepare an SMS authority', async
   const { state, prisma } = fixture('sms')
   state.managerMember = false
   await assert.rejects(prepareCommsAgentEndpointAuthority(prisma, input, { uoaConfigured: false }),
-    /UOA_AUTHORIZATION_DENIED/)
+    /Clients source authority denied/)
 })

@@ -254,6 +254,7 @@ export const runConnectHandshake = async (
       ctx.actorContext.tenant.organizationId,
       instance.id,
       {
+        sourceActor: ctx.actorContext,
         probeUserId: ctx.actorContext.actor.actorId,
         probeTeamId: ctx.actorContext.tenant.teamId,
         secretResolver: ctx.secretResolver,
@@ -328,6 +329,7 @@ export const resolveConnection = async (
       existing,
       selectedTeamIdOf(ctx.actorContext.tenant),
       mcpRoleFromRoles(ctx.actorContext.actor.roles),
+    ctx.actorContext,
     )
     if (!allowed) forbidden('You do not have access to this connected account')
     return existing
@@ -415,6 +417,7 @@ export const reconnectAppConnection = async (
     instance,
     selectedTeamIdOf(ctx.actorContext.tenant),
     mcpRoleFromRoles(ctx.actorContext.actor.roles),
+    ctx.actorContext,
   )
   if (!allowed) forbidden('You do not have access to this connected account')
   return runConnectHandshake(ctx, entry, instance, { reauthorize: true })

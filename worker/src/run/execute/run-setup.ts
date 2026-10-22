@@ -1,3 +1,4 @@
+import { createWorkerPersonReader } from '../person-displays.js'
 import { loadRunAlwaysSkills } from './run-skill-admission.js'
 import { isUnattendedMailAutomation } from './mail-automation-outcome.js'
 import { prepareContinuationBrowserSessions } from '../browser-cloud/continuation-sessions.js'
@@ -61,6 +62,7 @@ const resolveRunReader = async (deps: ExecutionDependencies, payload: RunExecute
   const liveEntitlements = effectiveUserId
     ? await resolveRunLiveEntitlements(deps.prisma, {
       organizationId: context.channel.organizationId,
+      actorContext: payload.actorContext,
       uoaIdentity: payload.actorContext.actionContext.uoaIdentity,
       userId: effectiveUserId,
     })
@@ -112,6 +114,11 @@ export const prepareRunExecution = async (
   // what the sink already holds, and the toolsets and reach facts write to it.
   // The same reader reads what arrives while the run works (`run-arrivals.ts`).
   const reader: ConversationReader = {
+    sourceActor: payload.actorContext,
+    readPeople: createWorkerPersonReader(deps.prisma, { actorContext: payload.actorContext,
+      organizationId: context.channel.organizationId,
+      teamId: resolveRunTeamId({ actorContext: payload.actorContext, channel: context.channel }),
+    }, deps.personDisplays),
     agentId: context.agent.id,
     consumedSources: context.consumedSources,
     files: fileServiceFor(deps.prisma),
@@ -164,7 +171,7 @@ export const prepareRunExecution = async (
         teamId: context.channel.owningTeamId ?? payload.actorContext.tenant.teamId ?? null,
         userId: context.run.principalUserId ?? payload.actorContext.actionContext.effectiveUserId
           ?? (payload.actorContext.actor.actorType === 'user' ? payload.actorContext.actor.actorId : null),
-        uoaIdentity: payload.actorContext.actionContext.uoaIdentity,
+        uoaIdentity: payload.actorContext.actionContext.uoaIdentity, actorContext: payload.actorContext,
         consumedSources: context.consumedSources,
         conversationId: context.emailConversationId,
         mailboxId: context.emailMailboxId,

@@ -2,12 +2,20 @@ import { createHmac, timingSafeEqual } from 'node:crypto'
 
 import { z } from 'zod'
 
-const TOKEN_VERSION = 'v2'
-const TOKEN_DOMAIN = 'nessie.call-action-token.v2\0'
+const TOKEN_VERSION = 'v3'
+const TOKEN_DOMAIN = 'nessie.call-action-token.v3\0'
 
 const CallActionTokenClaimsSchema = z.object({
   action: z.enum(['accept', 'decline']),
   callId: z.string().uuid(),
+  inviteId: z.string().uuid(),
+  revision: z.number().int().nonnegative(),
+  organizationId: z.string().uuid(),
+  teamId: z.string().uuid(),
+  endpointKind: z.literal('webpush'),
+  endpointId: z.string().uuid(),
+  sourceDigest: z.string().regex(/^[a-f0-9]{64}$/),
+  targetDigest: z.string().regex(/^[a-f0-9]{64}$/),
   expiresAt: z.number().int().positive(),
   userId: z.string().uuid(),
 }).strict()

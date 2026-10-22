@@ -1,12 +1,19 @@
 import type { PrismaClient } from '@prisma/client'
 import { agentBoundProjectWhere, channelInTeamWhere, listVisibleAgentIdsForUser, projectInTeamWhere } from '@nessie/db'
-import type { UoaSessionIdentity } from '@nessie/schemas'
+import type { AuthorizedActionContext, UoaSessionIdentity } from '@nessie/schemas'
+import { consumeActorHumanAuthority } from './actor-human-authority.js'
 import type { BasisScopeRow, DisclosureViewer } from './disclosure-predicate.js'
 import { resolveMailboxDisclosureScopes } from './mailbox-disclosure-scopes.js'
 import {
   resolveLiveEntitlements,
   type LiveEntitlements,
 } from './uoa-live-entitlements.js'
+
+// A viewer may carry its reader's existing application context in this process.
+// Serialization removes it; it never stores a roster or creates another factory.
+const readerActor = Symbol('nessie.disclosure-reader-actor')
+export const disclosureReaderActorOf = (viewer: DisclosureViewer): AuthorizedActionContext | undefined =>
+  (viewer as DisclosureViewer & { [readerActor]?: AuthorizedActionContext })[readerActor]
 
 /** The small Prisma surface shared by disclosure readers and push delivery. */
 export type DisclosureAccessPrisma = Pick<PrismaClient,
@@ -16,6 +23,7 @@ export type DisclosureAccessPrisma = Pick<PrismaClient,
   | 'disclosureGrant'
   | 'organization'
   | 'organizationMember'
+  | 'user'
   | 'productAccountLink'
   | 'project'
   | 'projectMember'
@@ -24,6 +32,7 @@ export type DisclosureAccessPrisma = Pick<PrismaClient,
   | 'teamMember'>
 
 export type DisclosureViewerAuthority = {
+  sourceActor?: AuthorizedActionContext
   /** Material being read: resolve its exact mail audiences without listing whole inboxes. */
   requiredScopes?: readonly BasisScopeRow[]
   agentId?: string
@@ -170,7 +179,13 @@ export const resolveDisclosureViewer = async (
       ? agentScopes(prisma, organizationId, authority.agentId, authority.teamId)
       : { kind: 'autonomous' }
   }
-  const entitlements = authority.liveEntitlements
+  const carried = authority.sourceActor ? await consumeActorHumanAuthority(
+    prisma as PrismaClient, authority.sourceActor) : null
+  const carriedEntitlements = carried?.status === 'allowed' ? carried.entitlements : undefined
+  const exactCarried = carriedEntitlements && liveEntitlementsMatchReader(carriedEntitlements,
+    organizationId, userId, authority.teamId) ? carriedEntitlements : undefined
+  if (authority.sourceActor?.actionContext.uoaIdentity && !exactCarried) return { kind: 'denied' }
+  const entitlements = exactCarried ?? (authority.liveEntitlements
     ? liveEntitlementsMatchReader(authority.liveEntitlements, organizationId, userId, authority.teamId)
       ? authority.liveEntitlements
       : { kind: 'denied' } as const
@@ -179,8 +194,13 @@ export const resolveDisclosureViewer = async (
       organizationId,
       uoaIdentity: authority.uoaIdentity,
       userId,
-    })
-  return userScopes(prisma, organizationId, userId, entitlements, authority.teamId, authority.requiredScopes ?? [])
+    }))
+  const viewer = await userScopes(prisma, organizationId, userId, entitlements,
+    authority.teamId, authority.requiredScopes ?? [])
+  if (viewer.kind === 'user' && authority.sourceActor && exactCarried) {
+    Object.defineProperty(viewer, readerActor, { value: authority.sourceActor })
+  }
+  return viewer
 }
 
 /**
@@ -196,11 +216,11 @@ export const resolveSoleReaderScopes = async (
   soleReaderUserId: string | null | undefined,
   /** The team the run works in; the reader's scopes are taken inside it. */
   teamId: string | null,
+  liveEntitlements?: LiveEntitlements,
 ): Promise<BasisScopeRow[]> => {
   if (!soleReaderUserId) return []
   const viewer = await resolveDisclosureViewer(prisma, organizationId, soleReaderUserId, {
-    allowStoredUoaIdentity: true,
-    teamId,
+    ...(liveEntitlements ? { liveEntitlements } : {}), teamId,
   })
   return viewer.kind === 'user'
     ? viewer.scopes.filter((scope) => scope.scopeType === 'team' || scope.scopeType === 'project')

@@ -50,9 +50,7 @@ test('a UOA outage is neither a yes nor a no for an agent read', async (t) => {
   const prisma = {
     agent: { count: async () => { agentQueries += 1; return 1 } },
     organization: { findUnique: async () => ({ externalOrgId: 'uoa-org' }) },
-    productAccountLink: { findUnique: async () => ({
-      activeOrgId: 'uoa-org', activeTeamId: 'uoa-team-a', status: 'linked', uoaSub: 'subject-1', uoaTokenVersion: 4,
-    }) },
+    user: { findUnique: async () => ({ uoaSub: 'subject-1' }) },
   } as never
 
   await assert.rejects(
@@ -66,8 +64,8 @@ test('an authoritative refusal still answers false', async () => {
   const result = await isAgentAccessibleToActor({
     agent: { count: async () => 1 },
     organization: { findUnique: async () => ({ externalOrgId: 'uoa-org' }) },
-    // No linked identity: refused before UOA is asked.
-    productAccountLink: { findUnique: async () => null },
+    // The captured subject must still bind to the product principal.
+    user: { findUnique: async () => ({ uoaSub: 'another-subject' }) },
   } as never, actorContext, 'agent-1')
   assert.equal(result, false)
 })

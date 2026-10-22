@@ -2,7 +2,9 @@ import {
   NewsletterSubscriberAlertAgentsResponseSchema,
   NewsletterSubscriberAlertPreferenceSchema,
   NewsletterSubscriberAlertPreferenceUpdateSchema,
+  matchesActorAuthorityReference,
 } from '@nessie/schemas'
+import { captureSavedActorAuthority } from '@nessie/runtime'
 import { buildVisibleAgentWhere } from '@nessie/db'
 import type { Prisma } from '@prisma/client'
 import type { FastifyInstance } from 'fastify'
@@ -74,20 +76,27 @@ export const registerNewsletterSubscriberAlertRoutes = (
     })) return sendApiError(reply, 404, 'NEWSLETTER_AGENT_NOT_ALLOWED', 'This agent is unavailable in this team')
     const before = await deps.prisma.newsletterSubscriberAlertPreference.findUnique({
       where: { teamId_userId: { teamId: scope.teamId, userId: scope.userId } },
-      select: { agentId: true, cadence: true, channel: true, timezone: true },
+      select: { agentId: true, cadence: true, channel: true, timezone: true, actorContext: true },
     })
     const changed = !before || before.channel !== body.channel || before.cadence !== body.cadence
       || before.timezone !== body.timezone || before.agentId !== body.agentId
+      || !matchesActorAuthorityReference(before.actorContext, actor!)
     const now = new Date()
-    const row = await deps.prisma.newsletterSubscriberAlertPreference.upsert({
+    const row = await deps.prisma.$transaction(async tx => {
+      const capture = await captureSavedActorAuthority(tx, scope, actor!)
+      if (capture.decision.status !== 'allowed' || !capture.origin) return null
+      return tx.newsletterSubscriberAlertPreference.upsert({
       where: { teamId_userId: { teamId: scope.teamId, userId: scope.userId } },
       create: {
         ...body, organizationId: scope.organizationId, teamId: scope.teamId, userId: scope.userId,
-        digestThrough: now, startedAt: now,
+        digestThrough: now, startedAt: now, actorContext: capture.origin,
       },
-      update: changed ? { ...body, digestThrough: now, nextDigestAt: null, startedAt: now } : {},
+      update: changed ? { ...body, digestThrough: now, nextDigestAt: null, startedAt: now,
+        actorContext: capture.origin } : {},
       select: { agentId: true, cadence: true, channel: true, timezone: true },
+      })
     })
+    if (!row) return sendApiError(reply, 403, 'NEWSLETTER_AGENT_NOT_ALLOWED', 'This agent is unavailable in this team')
     return createApiResponse(NewsletterSubscriberAlertPreferenceSchema.parse({
       ...row, agentUnavailable: false,
       emailUnavailable: !await teamHasEmailSender(deps, scope.organizationId, scope.teamId),

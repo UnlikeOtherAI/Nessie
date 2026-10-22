@@ -1,4 +1,5 @@
 import { Prisma, type PrismaClient } from '@prisma/client'
+import { captureSavedActorAuthority } from '@nessie/runtime'
 import { enqueueQueueJob } from '@nessie/db'
 import {
   NEWSLETTER_SEND_TOPIC,
@@ -7,6 +8,7 @@ import {
   type NewsletterSendContext,
   type NewsletterSendJob,
   type NewsletterSetupStep,
+  type AuthorizedActionContext,
 } from '@nessie/schemas'
 
 import {
@@ -25,6 +27,7 @@ import {
 } from './newsletter-campaign-view.js'
 import { NewsletterError, type NewsletterScope } from './newsletter-errors.js'
 import type { MailboxConnectionRow } from './mailbox-connection-endpoints.js'
+import { createNewsletterSendAuthority } from './newsletter-send-authority.js'
 import { requireNewsletterSender } from './newsletter-senders.js'
 
 /**
@@ -91,6 +94,7 @@ export const requireNewsletterAdmissible = async (
 }
 
 export type NewsletterAdmission = {
+  actorContext?: AuthorizedActionContext
   campaignId: string
   /** The revision `sendContext` was built from: its link table is that email's. */
   contentRevision: number
@@ -112,10 +116,25 @@ export const admitNewsletterCampaign = async (
       contentRevision: campaign.contentRevision,
     })
   }
+  if (!input.actorContext) throw new NewsletterError('NEWSLETTER_NOT_READY', 'A person must authorize this send')
+  const authorization = input.actorContext
+    ? await captureSavedActorAuthority(tx, scope, input.actorContext) : null
+  const organization = await tx.organization.findUnique({ where: { id: scope.organizationId },
+    select: { externalOrgId: true } })
+  if (authorization && authorization.decision.status !== 'allowed'
+    || organization?.externalOrgId && !authorization?.origin) {
+    throw new NewsletterError('NEWSLETTER_NOT_READY', 'The campaign is not ready to send')
+  }
+  const epoch = input.actorContext ? await createNewsletterSendAuthority(tx, scope, { campaignId: campaign.id,
+    actor: input.actorContext, contentRevision: campaign.contentRevision,
+    senderConnectionId: campaign.senderConnectionId,
+    previousEpochId: campaign.currentSendAuthorityId, kind: 'initial' }) : null
   const admitted = await tx.newsletterCampaign.update({
     where: { id: campaign.id },
     data: {
+      currentSendAuthorityId: epoch?.id ?? null, authorizationPause: null,
       sendContext: input.sendContext as unknown as Prisma.InputJsonValue,
+      sendActorContext: authorization?.origin ?? Prisma.DbNull,
       sentByUserId: scope.userId,
       ...(input.scheduleAt
         ? { scheduledFor: input.scheduleAt, status: 'scheduled' }
@@ -125,7 +144,7 @@ export const admitNewsletterCampaign = async (
   })
   // A scheduled campaign is started by the worker's sweep; one sent now is started here, once.
   if (!input.scheduleAt) {
-    const job: NewsletterSendJob = { campaignId: campaign.id }
+    const job: NewsletterSendJob = { campaignId: campaign.id, ...(epoch ? { authorityEpochId: epoch.id } : {}) }
     await enqueueQueueJob(tx, {
       idempotencyKey: `newsletter-send:${campaign.id}`, payload: job, topic: NEWSLETTER_SEND_TOPIC,
     })
@@ -150,7 +169,10 @@ export const unscheduleNewsletterCampaign = async (
   await resetNewsletterAudience(tx, campaign.id)
   return newsletterCampaignView(await tx.newsletterCampaign.update({
     where: { id: campaign.id },
-    data: { scheduledFor: null, sendContext: Prisma.DbNull, sentByUserId: null, status: 'draft' },
+    data: { scheduledFor: null, sendContext: Prisma.DbNull, sendActorContext: Prisma.DbNull,
+      sentByUserId: null, authorizationPause: null, status: 'draft' },
     include: newsletterCampaignInclude,
   }))
 })
+
+export * from './newsletter-send-authority.js'

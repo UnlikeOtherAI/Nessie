@@ -1,3 +1,4 @@
+import { type HumanAuthorityAdmission, privateTicketOwnerGrantForActor } from '@nessie/runtime'
 import { GenericWorkerAssignmentSchema, privateAgentHomeKey, type RunExecuteJobPayload } from '@nessie/schemas'
 import { resolvePrivateTicketWorkAuthority } from '@nessie/runtime'
 import type { PrismaClient } from '@prisma/client'
@@ -42,6 +43,7 @@ export const assertPrivateAgentRunPlacement = (context: RunContext): void => {
 /** Generic helpers occupy their admitted parent's channel with an isolated thread, never a new audience. */
 export const assertPrivateAgentExecutionPlacement = async (
   prisma: PrismaClient, context: RunContext, payload: RunExecuteJobPayload,
+  humanAuthority?: HumanAuthorityAdmission,
 ): Promise<void> => {
   if (context.agent.visibility !== 'private') return
   const lineage = await prisma.run.findUnique({
@@ -58,7 +60,7 @@ export const assertPrivateAgentExecutionPlacement = async (
       organizationId: context.channel.organizationId, agentId: context.agent.id,
       runId: context.run.id, threadId: context.run.threadId,
       ticketWorkId: lineage.ticketWorkId, taskId: lineage.ticketWork.taskId, mode: 'read',
-    })
+    }, { ownerGrant: privateTicketOwnerGrantForActor(actor) })
     if (!authority) throw new PrivateAgentPlacementError()
     assertPrivateAgentRunPlacement(context)
     return
@@ -93,5 +95,6 @@ export const assertPrivateAgentExecutionPlacement = async (
     || child.thread.channel.organizationId !== assignment.organizationId) {
     throw new PrivateAgentPlacementError()
   }
-  if (!await admitDelegationRun(prisma, child.id, payload)) throw new PrivateAgentPlacementError()
+  if (!await admitDelegationRun(prisma, child.id, payload,
+    { humanAuthority })) throw new PrivateAgentPlacementError()
 }

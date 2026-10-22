@@ -9,6 +9,8 @@ import {
   listGlobalAgentBlueprints,
 } from '@nessie/team-admin'
 
+import type { AuthorizedActionContext } from '@nessie/schemas'
+import { createCanonicalUoaAuthorityFixture } from './fixtures/canonical-uoa-authority.js'
 import { materializeUoaTeam } from '../src/services/uoa-team-switch.js'
 
 const dbTest = process.env.DATABASE_URL ? test : test.skip
@@ -30,29 +32,32 @@ const dbTest = process.env.DATABASE_URL ? test : test.skip
 dbTest('materializing a team in a fresh organisation provisions its system agents', async () => {
   const prisma = new PrismaClient()
   const suffix = randomUUID()
-  const uoaSub = `uoa-sub-${suffix}`
+  const userId = randomUUID()
+  const uoaSub = `uoa-${userId}`
+  const email = `switcher-${suffix}@example.test`
   const externalOrgId = `uoa-org-${suffix}`
   const externalTeamId = `ws-${suffix}`
   const user = await prisma.user.create({
     data: {
-      displayName: 'Switcher',
-      email: `switcher-${suffix}@example.test`,
+      id: userId, displayName: null, email: null,
       uoaSub,
     },
   })
   const bootstrapErrors: unknown[] = []
+  let authority: Awaited<ReturnType<typeof createCanonicalUoaAuthorityFixture>> | undefined
 
   try {
     await materializeUoaTeam(prisma, {
       identity: {
         displayName: 'Switcher',
-        email: user.email,
+        email,
         externalSubject: uoaSub,
         team: {
           activeOrgId: externalOrgId,
           activeTeamId: externalTeamId,
           teamIds: [externalTeamId],
-          teamRoles: { [externalTeamId]: 'owner' },
+          orgRole: 'owner',
+          teamRoles: { [externalTeamId]: 'admin' },
         },
         uoaTokenVersion: 1,
       },
@@ -70,7 +75,19 @@ dbTest('materializing a team in a fresh organisation provisions its system agent
     // Assistant and every registered global agent — the same list the Agents
     // page's Global tab and the DM address book read.
     const team = await prisma.team.findFirstOrThrow({ where: { externalTeamId }, select: { id: true } })
-    const agents = await listAgentsForUser(prisma, user.id, organization.id, team.id, false, true)
+    authority = await createCanonicalUoaAuthorityFixture(prisma, {
+      externalOrgId, teams: [{ externalTeamId, name: 'Workspace' }],
+    }, [{ id: user.id, name: 'Switcher', role: 'owner' }])
+    const actor: AuthorizedActionContext = { actor: { actorType: 'user', actorId: user.id, roles: ['owner'] },
+      tenant: { organizationId: organization.id, teamId: team.id },
+      actionContext: { requestId: randomUUID(), uoaIdentity: authority.identityFor(user.id, externalTeamId) } }
+    const prepared = await authority.prepare(actor)
+    assert.equal(prepared.decision.status, 'allowed')
+    assert.ok(prepared.actorContext)
+    const agents = await listAgentsForUser(
+      prisma, user.id, organization.id, team.id, false, true, prepared.actorContext)
+    assert.equal(await prisma.organizationMember.count({ where: { organizationId: organization.id } }), 0)
+    assert.equal(await prisma.teamMember.count({ where: { teamId: team.id } }), 0)
 
     assert.ok(
       agents.some((agent) => agent.agentKind === 'personal_assistant' && agent.systemManaged),
@@ -109,13 +126,14 @@ dbTest('materializing a team in a fresh organisation provisions its system agent
     await materializeUoaTeam(prisma, {
       identity: {
         displayName: 'Switcher',
-        email: user.email,
+        email,
         externalSubject: uoaSub,
         team: {
           activeOrgId: externalOrgId,
           activeTeamId: externalTeamId,
           teamIds: [externalTeamId],
-          teamRoles: { [externalTeamId]: 'owner' },
+          orgRole: 'owner',
+          teamRoles: { [externalTeamId]: 'admin' },
         },
         uoaTokenVersion: 2,
       },
@@ -128,6 +146,7 @@ dbTest('materializing a team in a fresh organisation provisions its system agent
     })
     assert.equal(systemAgentCount, 1 + listGlobalAgentBlueprints().length)
   } finally {
+    await authority?.close()
     await prisma.organization.deleteMany({ where: { externalOrgId } })
     await prisma.user.deleteMany({ where: { id: user.id } })
     await prisma.$disconnect()

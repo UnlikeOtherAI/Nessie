@@ -1,3 +1,4 @@
+import { prepareRunLocalInferenceSource, deferUnavailablePersonalAuthority } from './local-inference-source-authority.js'
 import { localInferenceScopePolicyRefusal } from './local-inference-scope-policy.js'
 import {
   ExecutorInferenceSourceSchema, PersonalInferencePrincipalSchema, PersonalInferenceRunSnapshotSchema,
@@ -7,7 +8,7 @@ import {
 import { hashJsonValue, soleReaderOfChannel } from '@nessie/runtime'
 import { channelInTeamWhere } from '@nessie/db'
 import { personalInferenceCloudPolicyAllows, personalInferenceHostSourceIsCurrent, readPersonalAutomationGrant,
-  resolvePersonalInferenceHostPrincipal } from '@nessie/team-admin'
+  } from '@nessie/team-admin'
 import type { RunLocalInferenceResolution } from './local-inference-binding.js'
 import type { ExecutionDependencies, RunContext } from './types.js'
 
@@ -49,8 +50,16 @@ export const resolvePersonalInferenceBinding = async (
   if (!context.workerAssignment && context.agent.localInferenceBindingId !== binding.id) {
     return unavailable('The selected ChatGPT connection changed after admission')
   }
+  let original: Awaited<ReturnType<typeof prepareRunLocalInferenceSource>>
+  try {
+    original = await prepareRunLocalInferenceSource(deps, context, { bindingId: binding.id, ownerUserId, teamId,
+      policyVersion: binding.policyVersion, pin, editorWasBound: Boolean(binding.preparedEditorUoaSubject) })
+  } catch (error) {
+    deferUnavailablePersonalAuthority(error)
+    return unavailable('The original editor, host or run authority needs to be verified again')
+  }
   const policyRefusal = await localInferenceScopePolicyRefusal(deps, context, {
-    ownerUserId, policyVersion: binding.policyVersion,
+    ownerUserId, policyVersion: binding.policyVersion, entitlements: original.entitlements,
   })
   if (policyRefusal) return policyRefusal
   const source = ExecutorInferenceSourceSchema.safeParse(binding.inferenceSource)
@@ -76,8 +85,8 @@ export const resolvePersonalInferenceBinding = async (
       organizationId: context.channel.organizationId, ownerUserId, source: source.data })) {
       return unavailable('Your ChatGPT account changed; select it again')
     }
-    const principal = await resolvePersonalInferenceHostPrincipal(deps.prisma, { config,
-      hostId: host.id, organizationId: context.channel.organizationId, teamId, ownerUserId })
+    const principal = original.principal
+    if (!principal) return unavailable('The original host authority is unavailable')
     if (pin && (!personalInferenceAuthorityDecision(pin.personalAuthority, principal,
       model.personalBackgroundConsentRevision ?? null).allowed
       || pin.personalAuthority.agent.id !== agent.id)) return unavailable('The admitted personal authority changed')
@@ -144,7 +153,9 @@ export const resolvePersonalInferenceBinding = async (
       || pin.naturalMaxOutputTokens !== snapshot.naturalMaxOutputTokens)) {
       return unavailable('The admitted ChatGPT binding changed')
     }
-    return { kind: 'local', binding: { bindingId: binding.id, revision: binding.revision, hostId: host.id,
+    return { kind: 'local', binding: { lockSourceAuthority: original.lockSourceAuthority,
+      sourceStillAuthorized: original.sourceStillAuthorized, bindingId: binding.id, revision: binding.revision,
+        hostId: host.id,
       hostEpoch: host.connectionEpoch, modelName: model.name, manifestDigest: model.manifestDigest,
       numCtx: binding.numCtx, maxOutputTokens: model.maxOutputTokens, personalInference: pin ?? snapshot } }
   } catch {
