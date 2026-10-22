@@ -2,9 +2,10 @@ import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import test from 'node:test'
 import pg from 'pg'
+import { AuthorizedActionContextSchema } from '@nessie/schemas'
 import Fastify from 'fastify'
 import { registerAgentConfigurationRoutes } from '../src/routes/agent-configuration-routes.js'
-import { orgId, teamId, projectId, publicChannelId, stewardUserId, actorInTeam, withDb,
+import { orgId, teamId, projectId, publicChannelId, stewardUserId, withDb,
   createPersonOwnedAgent } from './agent-edit-authority.fixture.js'
 
 const dbTest = process.env.DATABASE_URL ? test : test.skip
@@ -35,13 +36,24 @@ dbTest('all core metadata writers publish one exact committed row hint; no-op sa
       await listener.query('SELECT pg_notify($1,$2)', ['nessie_realtime', token])
       await received
     }
+    await prisma.teamMember.upsert({ where: { teamId_userId: { teamId, userId: stewardUserId } },
+      create: { teamId, userId: stewardUserId }, update: {} })
+    await barrier()
+    assert.ok(notices.some((notice) => notice.message.data.kind === 'person'
+      && notice.message.data.id === stewardUserId))
+    notices.length = 0
     const agent = await createPersonOwnedAgent(prisma)
     await barrier()
     assert.ok(notices.some((notice) => notice.message.data.kind === 'agent' && notice.message.data.id === agent.id))
     notices.length = 0
     const app = Fastify()
+    const actor = AuthorizedActionContextSchema.parse({
+      actor: { actorId: stewardUserId, actorType: 'user', roles: ['member'] },
+      tenant: { organizationId: orgId, projectId, teamId },
+      actionContext: { requestId: 'directory-rename', teamId },
+    })
     registerAgentConfigurationRoutes(app, {
-      prisma, config: { model: {} }, requireActorContext: () => actorInTeam(stewardUserId),
+      prisma, config: { model: {} }, requireActorContext: () => actor,
       isAgentAccessibleToActor: async () => true,
       realtimeHub: { publishWs: async () => undefined },
     } as unknown as Parameters<typeof registerAgentConfigurationRoutes>[1],
@@ -71,5 +83,18 @@ dbTest('all core metadata writers publish one exact committed row hint; no-op sa
       assert.deepEqual(notices.map((notice) => notice.message.data), [
         { kind: 'project', id: projectId }, { kind: 'channel', id: publicChannelId },
       ])
+      notices.length = 0
+      await prisma.user.update({ where: { id: stewardUserId }, data: { displayName: 'Current local person' } })
+      await barrier()
+      assert.deepEqual(notices.map((notice) => notice.message.data), [
+        { kind: 'person', id: stewardUserId, source: 'local' },
+      ])
+      notices.length = 0
+      await assert.rejects(prisma.$transaction(async (tx) => {
+        await tx.user.update({ where: { id: stewardUserId }, data: { displayName: 'Rolled back person' } })
+        throw new Error('rollback')
+      }), /rollback/)
+      await barrier()
+      assert.equal(notices.length, 0)
     } finally { await app.close(); await listener.end() }
   }))
