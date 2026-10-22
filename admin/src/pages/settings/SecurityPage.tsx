@@ -24,6 +24,7 @@ import { Input } from '../../components/shared/FormControls'
 
 const ChangePasswordForm = ({ onClose }: { onClose: () => void }) => {
   const { t } = useTranslation('settings')
+  const { t: tCommon } = useTranslation('common')
   const changePassword = useChangePassword()
   const [currentPassword, setCurrentPassword] = useState('')
   const [newPassword, setNewPassword] = useState('')
@@ -41,7 +42,8 @@ const ChangePasswordForm = ({ onClose }: { onClose: () => void }) => {
     const errors: typeof fieldErrors = {}
     if (!currentPassword) errors.currentPassword = t('security.passwordRequired')
     if (newPassword.length < 8) errors.newPassword = t('security.passwordMinimum')
-    if (newPassword !== confirmPassword) {
+    if (!confirmPassword) errors.confirmPassword = tCommon('required')
+    else if (newPassword !== confirmPassword) {
       errors.confirmPassword = t('security.passwordMismatch')
     }
     setFieldErrors(errors)
