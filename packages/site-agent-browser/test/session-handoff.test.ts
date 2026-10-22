@@ -16,7 +16,8 @@ test('session handoff ignores foreign window, origin and attempt, and accepts no
   let request: Record<string, unknown> = {}
   const parent = { postMessage: (message: Record<string, unknown>) => { request = message } }
   Object.defineProperty(globalThis, 'window', { configurable: true, value: { parent,
-    addEventListener: events.addEventListener.bind(events), removeEventListener: events.removeEventListener.bind(events) } })
+    addEventListener: events.addEventListener.bind(events),
+    removeEventListener: events.removeEventListener.bind(events) } })
   try {
     const promise = requestSiteAgentSession({ installationId, hostOrigin: 'https://host.test',
       signal: new AbortController().signal })
