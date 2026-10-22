@@ -2,6 +2,8 @@ import assert from 'node:assert/strict'
 import { join } from 'node:path'
 import { smsConversationId, smsEndpointId } from './comms.mjs'
 
+const expectInlineValidation = process.env.FORM_VALIDATION_EXPECT_INLINE !== '0'
+
 /** Both account types expose composition with no existing conversation and retain their own drafts. */
 export const verifyFirstMessages = async ({ page, origin, artifacts, control }) => {
   await control({ reset: true })
@@ -30,6 +32,16 @@ export const verifyFirstMessages = async ({ page, origin, artifacts, control }) 
     assert.equal(await textAction.isEnabled(), true)
     await textAction.click()
     let dialog = page.getByRole('dialog', { name: 'Text a customer', exact: true })
+    const textSend = dialog.getByRole('button', { name: 'Send', exact: true })
+    if (expectInlineValidation) await textSend.click()
+    else assert.equal(await textSend.isDisabled(), true, `${width}px: empty text send should remain disabled`)
+    if (expectInlineValidation) {
+      assert.equal(await dialog.getByLabel(/^Mobile number/).getAttribute('aria-invalid'), 'true',
+        `${width}px: empty mobile number did not show an inline error`)
+      await dialog.getByRole('alert').getByText('Required', { exact: true }).first().waitFor()
+    }
+    await page.screenshot({ path: join(artifacts, 'first-text-empty-validation-' + width + '.png'),
+      fullPage: true, animations: 'disabled' })
     await dialog.getByLabel(/^Mobile number/).fill('+447700900322')
     await dialog.getByLabel(/^Message/).fill('Ahoj')
     await dialog.getByRole('button', { name: 'Cancel', exact: true }).click()
@@ -56,6 +68,16 @@ export const verifyFirstMessages = async ({ page, origin, artifacts, control }) 
     await page.goto(origin + '/comms/inbox?view=all&endpoint=' + account.id)
     await page.getByRole('button', { name: 'New email', exact: true }).click()
     dialog = page.getByRole('dialog', { name: 'Email a customer', exact: true })
+    const emailSend = dialog.getByRole('button', { name: 'Send', exact: true })
+    if (expectInlineValidation) await emailSend.click()
+    else assert.equal(await emailSend.isDisabled(), true, `${width}px: empty email send should remain disabled`)
+    if (expectInlineValidation) {
+      assert.equal(await dialog.getByLabel(/^Email address/).getAttribute('aria-invalid'), 'true',
+        `${width}px: empty email address did not show an inline error`)
+      await dialog.getByRole('alert').getByText('Required', { exact: true }).first().waitFor()
+    }
+    await page.screenshot({ path: join(artifacts, 'first-email-empty-validation-' + width + '.png'),
+      fullPage: true, animations: 'disabled' })
     await dialog.getByLabel(/^Email address/).fill('customer@example.test')
     await dialog.getByLabel(/^Subject/).fill('Nabídka')
     await dialog.getByLabel(/^Message/).fill('Ahoj, mám nabídku.')

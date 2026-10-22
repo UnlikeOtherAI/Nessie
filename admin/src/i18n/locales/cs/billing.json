@@ -227,6 +227,7 @@
     "periodLabel": "Období",
     "modeLabel": "Pravidlo",
     "limitLabel": "Limit kreditů",
+    "limitRequired": "Před přidáním tohoto rozpočtu zadejte limit kreditů.",
     "warnLabel": "Varovat při %",
     "degradeProvider": "Záložní poskytovatel",
     "degradeModel": "Záložní model",

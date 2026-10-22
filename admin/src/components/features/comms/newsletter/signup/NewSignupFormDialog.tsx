@@ -28,12 +28,14 @@ export const NewSignupFormDialog = ({ initialListId, lists, onClose, onCreated }
   onCreated: (id: string) => void
 }) => {
   const { t } = useTranslation('commsNewsletter')
+  const { t: commonT } = useTranslation('common')
   const refusal = useNewsletterRefusal()
   const create = useCreateSignupForm()
   const [name, setName] = useState('')
   const [chosenList, setChosenList] = useState<string | null>(initialListId ?? null)
   const [language, setLanguage] = useState<UiLanguage>(useSendLanguage())
   const [error, setError] = useState('')
+  const [attempted, setAttempted] = useState(false)
   const formId = useId()
   // Nothing chosen means a list of the form's own; a chosen list that is gone falls back to the same.
   const listId = chosenList !== null && lists.some((list) => list.id === chosenList) ? chosenList : NEW_LIST
@@ -42,6 +44,7 @@ export const NewSignupFormDialog = ({ initialListId, lists, onClose, onCreated }
 
   const submit = (event: FormEvent) => {
     event.preventDefault()
+    setAttempted(true)
     if (!ready) return
     setError('')
     create.mutateAsync({ language, listId: listId === NEW_LIST ? null : listId, name: name.trim() })
@@ -58,7 +61,7 @@ export const NewSignupFormDialog = ({ initialListId, lists, onClose, onCreated }
           <button className="admin-button admin-button-secondary" disabled={pending} onClick={onClose} type="button">
             {t('actions.cancel')}
           </button>
-          <button className="admin-button admin-button-primary" disabled={!ready || pending} form={formId} type="submit">
+          <button className="admin-button admin-button-primary" disabled={pending} form={formId} type="submit">
             {t('forms.new.create')}
           </button>
         </FormActions>
@@ -67,8 +70,9 @@ export const NewSignupFormDialog = ({ initialListId, lists, onClose, onCreated }
       open
       title={t('forms.new.title')}
     >
-      <form className="grid gap-4 pt-3" id={formId} onSubmit={submit}>
-        <FormField help={t('forms.new.nameHelp')} label={t('forms.new.name')} required>
+      <form className="grid gap-4 pt-3" id={formId} noValidate onSubmit={submit}>
+        <FormField error={attempted && !ready ? commonT('required') : undefined}
+          help={t('forms.new.nameHelp')} label={t('forms.new.name')} required>
           <Input autoFocus maxLength={NEWSLETTER_SIGNUP_LIMITS.formNameCharacters}
             onChange={(event) => setName(event.target.value)} value={name} />
         </FormField>

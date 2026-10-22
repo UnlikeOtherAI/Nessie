@@ -31,6 +31,7 @@ export const ListingManageTab = ({ listing, manage }: ListingManageTabProps) => 
   const [withdrawError, setWithdrawError] = useState<string | null>(null)
   const [removeOpen, setRemoveOpen] = useState(false)
   const [reason, setReason] = useState('')
+  const [reasonError, setReasonError] = useState<string | undefined>()
   const [removeError, setRemoveError] = useState<string | null>(null)
   const open = manage.openVersion
 
@@ -186,18 +187,23 @@ export const ListingManageTab = ({ listing, manage }: ListingManageTabProps) => 
           data-testid="listing-remove-form"
           onSubmit={(event) => {
             event.preventDefault()
-            if (reason.trim().length === 0) return
+            if (!reason.trim()) {
+              setReasonError(t('publish.required'))
+              return
+            }
+            setReasonError(undefined)
             setRemoveError(null)
             remove.mutate(reason.trim(), {
               onError: (cause) => setRemoveError(agentStoreErrorMessage(cause, t, t('listing.removeError'))),
               onSuccess: () => setRemoveOpen(false),
             })
           }}
+          noValidate
         >
-          <FormField label={t('listing.removeReason')} required>
+          <FormField error={reasonError} label={t('listing.removeReason')} required>
             <Textarea
               maxLength={AGENT_STORE_LIMITS.noteChars}
-              onChange={(event) => setReason(event.target.value)}
+              onChange={(event) => { setReason(event.target.value); setReasonError(undefined) }}
               rows={4}
               value={reason}
             />
@@ -215,7 +221,7 @@ export const ListingManageTab = ({ listing, manage }: ListingManageTabProps) => 
             <button
               className="admin-button admin-button-danger"
               data-testid="listing-remove-submit"
-              disabled={remove.isPending || reason.trim().length === 0}
+              disabled={remove.isPending}
               type="submit"
             >
               {remove.isPending ? t('listing.removing') : t('listing.remove')}

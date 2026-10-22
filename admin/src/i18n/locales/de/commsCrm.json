@@ -470,6 +470,7 @@
     "sheet": "Tabellenblatt",
     "headerRow": "Kopfzeile",
     "headerHelp": "Die Zeile mit den Spaltennamen. Zeilen darüber werden ausgelassen.",
+    "headerInvalid": "Gib eine ganze Zahl von 1 bis {{max}} ein.",
     "unnamedColumn": "Spalte {{number}}",
     "required": "Erforderlich",
     "sourceRow": "Quellzeile",
@@ -670,6 +671,7 @@
     },
     "openDirectory": "Datensatzverzeichnis öffnen",
     "endDate": "Enddatum",
+    "endDateBeforeStart": "Das Enddatum muss am oder nach dem Anfangsdatum liegen.",
     "endAffiliation": "Zugehörigkeit beenden",
     "affiliationHistory": {
       "current": "Aktuelle Positionen",

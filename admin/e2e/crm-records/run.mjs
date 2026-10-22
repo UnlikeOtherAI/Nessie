@@ -9,6 +9,7 @@ import { createCrmFixture } from './fixtures.mjs'
 import { adminUrl, startAdmin, warmAdmin } from '../connected-mail/servers.mjs'
 
 const shots = process.env.CRM_SHOTS_DIR || join(homedir(), '.nessie', 'testing', 'clients-businesses-20260930')
+const expectInlineValidation = process.env.FORM_VALIDATION_EXPECT_INLINE !== '0'
 const contextFor = async (browser, fixture, width) => {
   const context = await browser.newContext({ viewport: { width, height: 900 } })
   await context.addInitScript(() => {
@@ -233,11 +234,35 @@ const walk = async (browser, provider, width) => {
     await page.getByRole('heading', { name: 'Fields', exact: true }).waitFor()
     await page.getByRole('button', { name: 'Add field', exact: true }).click()
     let dialog = page.getByRole('dialog', { name: 'Add field', exact: true })
+    await dialog.getByRole('button', { name: 'Save', exact: true }).click()
+    const fieldName = dialog.getByLabel(/^Name\s*\*?$/)
+    if (expectInlineValidation) {
+      assert.equal(await fieldName.getAttribute('aria-invalid'), 'true', 'An empty field name had no inline error')
+      await dialog.getByRole('alert').getByText('Required', { exact: true }).waitFor()
+    }
+    await page.screenshot({ path: join(shots, `${provider}-${width}-field-definition-validation.png`), fullPage: true })
+    await dialog.getByLabel(/^Name\s*\*?$/).fill('Opening notes')
+
+    await dialog.getByLabel('Type', { exact: true }).selectOption('select')
+    await dialog.getByRole('button', { name: 'Save', exact: true }).click()
+    if (expectInlineValidation) await dialog.getByRole('alert').getByText('Required', { exact: true }).waitFor()
+    await page.screenshot({ path: join(shots, `${provider}-${width}-field-options-required.png`), fullPage: true })
+    if (provider === 'deepcrm') {
+      await dialog.getByLabel('Type', { exact: true }).selectOption('reference')
+      await dialog.getByRole('button', { name: 'Save', exact: true }).click()
+      if (expectInlineValidation) await dialog.getByRole('alert').getByText('Required', { exact: true }).waitFor()
+      await page.screenshot({ path: join(shots, `${provider}-${width}-field-reference-required.png`), fullPage: true })
+    }
+    await dialog.getByLabel('Type', { exact: true }).selectOption('text')
     await dialog.getByLabel(/^Name\s*\*?$/).fill('Opening notes')
 
     const noteType = provider === 'hubspot' ? 'textarea' : 'text'
     await dialog.getByLabel('Type', { exact: true }).selectOption(noteType)
     await page.screenshot({ path: join(shots, `${provider}-${width}-field-definition.png`), fullPage: true })
+    if (process.env.CRM_FIELD_VALIDATION_ONLY === '1') {
+      console.log(`PASS ${provider} at ${width}: empty field-definition validation states captured`)
+      return
+    }
     await dialog.getByRole('button', { name: 'Save', exact: true }).click()
     await page.getByRole('list').getByText('Opening notes', { exact: true }).waitFor()
     assert.equal(fixture.fields.businesses.find((field) => field.key === 'opening_notes')?.type, noteType)

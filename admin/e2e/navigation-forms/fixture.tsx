@@ -3,6 +3,8 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { createRoot } from 'react-dom/client'
 import { BrowserRouter, useNavigate } from 'react-router-dom'
 import { ProjectBacklogTab } from '../../src/pages/project/ProjectBacklogTab'
+import { CustomAppDialog } from '../../src/components/features/apps/CustomAppDialog'
+import { PricingDialog } from '../../src/components/features/usage/PricingDialog'
 import { useTrackLocationKey } from '../../src/navigation/redirect'
 import { FooterSurface, footerClient } from './footer-surfaces'
 import { PolicyPage } from '../../src/pages/PolicyPage'
@@ -21,6 +23,7 @@ const stamp = '2026-10-02T10:00:00Z'
 const id = (i: number) => `00000000-0000-4000-8000-${String(i + 1).padStart(12, '0')}`
 let failed = true
 const calls: unknown[] = []
+const customApps: unknown[] = []
 const rules = Array.from({ length: 31 }, (_, i) => ({ id: id(i), scope: 'organization', scopeId: id(900),
   resourceType: 'agent', action: 'view', effect: 'allow', priority: i, conditions: null,
   bindings: [{ id: id(i), actorType: 'role', actorId: 'member' }], defaultRule: i === 0 ? 'protected' : null, createdAt: stamp }))
@@ -68,6 +71,10 @@ const client = {
   },
   post: async (path: string, body: Record<string, unknown>) => {
     calls.push({ path, body })
+    if (path === '/api/apps/custom') {
+      throw new ApiClientError('Invalid request payload', 'VALIDATION_ERROR', 400,
+        { fieldErrors: { url: ['Invalid URL'] } })
+    }
     if (failed) throw new ApiClientError('Unavailable', 'UNAVAILABLE', 503)
     if (path === '/api/policy/rules') {
       const row = { ...rules[1]!, ...body, id: id(100) }; rules.unshift(row as typeof rules[number]); return row
@@ -107,7 +114,7 @@ const session = { token: null, me: { user: { id: id(900), roleIds: ['owner'], su
   auth: { providerType: 'local-bootstrap' },
   context: { organizationId: id(901), teamId: id(902) } } } as never
 Object.assign(window, { formsFixture: { calls, allowWrite: () => { failed = false },
-  saved: () => ({ rules: rules.length, articles: articles.map((row) => row.title) }) } })
+  saved: () => ({ customApps: customApps.length, rules: rules.length, articles: articles.map((row) => row.title) }) } })
 const TrackLocation = () => {
   useTrackLocationKey()
   const navigate = useNavigate()
@@ -120,6 +127,8 @@ createRoot(document.getElementById('root')!).render(
     <BrowserRouter><TrackLocation /><LocalBackProvider><ShakeFeedbackProvider>
       <div className="admin-frame" style={{ height: '100dvh' }}>
         {['contacts', 'todos', 'workflow'].includes(surface) ? <FooterSurface surface={surface} /> : surface === 'backlog' ? <ProjectBacklogTab projectId={id(801)} /> : surface === 'news' ? <AnnouncementsPage /> : surface === 'security' ? <SecurityPage />
+          : surface === 'custom-app' ? <CustomAppDialog onAdded={() => undefined} onClose={() => undefined} open />
+            : surface === 'pricing' ? <PricingDialog onClose={() => undefined} open replacing={null} serial={1} />
           : surface === 'replies' ? <CommsSavedRepliesPage /> : <PolicyPage />}
       </div>
     </ShakeFeedbackProvider></LocalBackProvider></BrowserRouter>

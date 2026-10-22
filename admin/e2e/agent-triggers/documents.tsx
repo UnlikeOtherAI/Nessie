@@ -52,10 +52,13 @@ export const spaces = [
 ]
 
 const page = (id: string, title: string, kind: string, parentPageId: string | null, labels: string[] = []) => ({
-  createdAt: T0, id, indexing: undefined, kind, labels, latestVersion: null, metadata: null, parentPageId,
+  childPageIds: id === SPECS ? [API_FOLDER, PAYMENTS] : [], createdAt: T0, createdBy: 'user', deletedAt: null,
+  id, indexing: undefined, kind, labels, latestVersion: null, metadata: null, organizationId: ORG, parentPageId,
+  projectId: PROJECT,
   policyChainTrace: [], position: 0, publishedVersion: null, publishedVersionId: null, revision: 1, shareCount: 0,
   sizeBytes: kind === 'file' ? '2048' : null, sourceRef: `page:${id}`, spaceId: DOCS_SPACE, status: 'published',
-  summary: null, title, updatedAt: T0, visibilityReason: 'space readers',
+  summary: null, taskId: null, title, updatedAt: T0, visibility: 'project', sensitivityTier: 'normal',
+  visibilityReason: 'space readers',
 })
 export const pages = [
   page(SPECS, 'Specs', 'folder', null),
@@ -121,7 +124,7 @@ export const documentGet = (url: URL, state: FixtureState, agentId: string): unk
   if (match) {
     const [, id, rest] = match
     if (!rest) return spaces.find((candidate) => candidate.id === id)
-    if (rest === '/pages') return id === DOCS_SPACE ? pages : []
+    if (rest === '/pages' || rest === '/page-summaries') return id === DOCS_SPACE ? pages : []
     if (rest === '/document-triggers') {
       state.reads.push(`${id}?${url.searchParams.get('pageIds') ?? ''}`)
       const asked = new Set((url.searchParams.get('pageIds') ?? '').split(',').filter(Boolean))

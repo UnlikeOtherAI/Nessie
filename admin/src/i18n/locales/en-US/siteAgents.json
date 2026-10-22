@@ -8,6 +8,8 @@
   "empty": "Start by naming the site and entering its secure web address. Saving setup does not start a trial or charge.",
   "name": "Product name",
   "site": "Site address",
+  "requiredField": "This field is required.",
+  "invalidSite": "Enter a valid website address.",
   "status": "Status",
   "draftStatus": "Setup saved",
   "open": "Open {{name}}",

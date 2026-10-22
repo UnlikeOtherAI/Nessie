@@ -104,6 +104,7 @@ const TaskDialogEditor = ({
   const [addingToEpic, setAddingToEpic] = useState(false)
   // An epic rule's refusal, worded beside the field it is about (Type, Epic).
   const [fieldRefusal, setFieldRefusal] = useState<TaskHierarchyRefusal | null>(null)
+  const [attemptedCreate, setAttemptedCreate] = useState(false)
   const [dialogTab, setDialogTab] = useTabParam(
     'taskTab',
     TASK_DIALOG_TABS,
@@ -202,6 +203,7 @@ const TaskDialogEditor = ({
     if (!open) return
     setError(null)
     setFieldRefusal(null)
+    setAttemptedCreate(false)
     setAddingToEpic(false)
     // `taskTab=checklist` belongs to an existing task. A creation dialog has
     // no checklist yet, so a retained edit URL must not select its empty pane.
@@ -237,10 +239,11 @@ const TaskDialogEditor = ({
   const canEdit = task ? task.viewerCanEdit : true
   // A chosen destination must be known in full, or the ticket would land on
   // the default board rather than the one the dialog shows.
-  const canSubmit = title.trim().length > 0 && !pending && (!pickDestination || destination.ready)
+  const canSubmit = !pending && (!pickDestination || destination.ready)
 
   /** Creates the ticket. An open ticket has nothing to submit: Enter in its title saves the title. */
   const handleSubmit = async () => {
+    setAttemptedCreate(true)
     setError(null)
     setFieldRefusal(null)
     const trimmedTitle = title.trim()
@@ -333,6 +336,7 @@ const TaskDialogEditor = ({
 
       <form
         className={dialogTab === 'checklist' ? 'hidden' : 'task-dialog-form'}
+        noValidate
         onSubmit={(event) => {
           event.preventDefault()
           if (!isEdit && canSubmit) void handleSubmit()
@@ -342,7 +346,8 @@ const TaskDialogEditor = ({
             long content), grid placement is the desktop layout — ui.md §5.2. */}
         <div className="task-dialog-head">
           <FormField
-            error={isEdit && autosave.titleHeld ? t('taskDialog.titleRequired') : undefined}
+            error={isEdit && autosave.titleHeld ? t('taskDialog.titleRequired')
+              : !isEdit && attemptedCreate && !title.trim() ? t('taskDialog.titleRequired') : undefined}
             label={t('taskDialog.title')}
             required
           >

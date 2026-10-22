@@ -335,8 +335,10 @@
   "newBrief": {
     "topicHelp": "Napište otázku, na kterou chcete odpověď. Plánovač výzkumu DeepWater se zeptá na podrobnosti a navrhne plán.",
     "topicLabel": "Co chcete prozkoumat?",
+    "topicInvalid": "Zadejte výzkumnou otázku o délce 3 až 20 000 znaků.",
     "backgroundHelp": "Nepovinné: pro koho je výzkum určen, co už víte nebo co vynechat.",
     "backgroundLabel": "Kontext",
+    "contextTooLong": "Zadejte nejvýše 50 000 znaků.",
     "plan": "Naplánovat s DeepWater"
   },
   "outcome": {

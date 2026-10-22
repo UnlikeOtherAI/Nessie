@@ -140,7 +140,8 @@
       "wide": "Panorámica",
       "tablet": "Tableta",
       "phone": "Teléfono"
-    }
+    },
+    "invalidAddress": "Introduce una dirección HTTPS válida."
   },
   "viewer": {
     "status": {

@@ -299,6 +299,22 @@ test('an inline ChoiceGroup delegates to the animated TabBar radio group', () =>
   assert.equal(markup.match(/tabindex="0"/g)?.length, 1)
 })
 
+test('a ChoiceGroup field error is linked to its fieldset and uses the inline error renderer', () => {
+  const markup = render(
+    createElement(ChoiceGroup<'a' | 'b'>, {
+      error: 'Choose a business type.',
+      label: 'Business type',
+      onChange: () => undefined,
+      options: [{ label: 'Company', value: 'a' }, { label: 'Partnership', value: 'b' }],
+      value: 'a',
+    }),
+  )
+
+  assert.match(markup, /<fieldset[^>]*aria-describedby="choice-group-[^"]+-error"[^>]*aria-invalid="true"/)
+  assert.match(markup, /class="mt-1 text-xs text-\[color:var\(--danger-text\)\]"[^>]*role="alert"/)
+  assert.match(markup, /Choose a business type\./)
+})
+
 test('a card ChoiceGroup stays a native radio field', () => {
   const markup = render(
     createElement(ChoiceGroup<'a' | 'b'>, {

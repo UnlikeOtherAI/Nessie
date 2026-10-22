@@ -474,6 +474,7 @@
     "sheet": "List",
     "headerRow": "Řádek záhlaví",
     "headerHelp": "Řádek s názvy sloupců. Řádky nad ním se vynechají.",
+    "headerInvalid": "Zadejte celé číslo od 1 do {{max}}.",
     "unnamedColumn": "Sloupec {{number}}",
     "required": "Povinné",
     "sourceRow": "Řádek zdroje",
@@ -674,6 +675,7 @@
     },
     "openDirectory": "Otevřít seznam záznamů",
     "endDate": "Datum ukončení",
+    "endDateBeforeStart": "Datum ukončení musí být stejné nebo pozdější než datum začátku.",
     "endAffiliation": "Ukončit působení",
     "affiliationHistory": {
       "current": "Současné pozice",

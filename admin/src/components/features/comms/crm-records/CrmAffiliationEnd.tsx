@@ -9,6 +9,7 @@ import { CrmMutationFeedback } from './CrmMutationFeedback'
 export const CrmAffiliationEnd = ({ schema, record }: { schema: CrmObject; record: CrmRecord }) => {
   const { t } = useTranslation('commsCrm')
   const [date, setDate] = useState('')
+  const [dateError, setDateError] = useState<string | undefined>()
   const action = useCrmAction(schema, () => setDate(''))
   const frozen = action.pending || action.result?.state === 'confirmation'
   const field = schema.fields.find((item) => item.key === 'end_date')
@@ -17,9 +18,17 @@ export const CrmAffiliationEnd = ({ schema, record }: { schema: CrmObject; recor
   return (
     <form
       className="grid gap-3 sm:grid-cols-[1fr_auto]"
+      noValidate
       onSubmit={(event) => {
         event.preventDefault()
         if (!date || frozen) return
+        const startDate = typeof record.values.start_date === 'string'
+          ? record.values.start_date.slice(0, 10) : undefined
+        if (startDate && date < startDate) {
+          setDateError(t('profiles.endDateBeforeStart'))
+          return
+        }
+        setDateError(undefined)
         void action.run({
           method: 'patch',
           path: `/records/${encodeURIComponent(record.id)}`,
@@ -32,13 +41,14 @@ export const CrmAffiliationEnd = ({ schema, record }: { schema: CrmObject; recor
         })
       }}
     >
-      <FormField label={t('profiles.endDate')}>
+      <FormField error={dateError} label={t('profiles.endDate')}>
         <Input
           required
           type="date"
           value={date}
-          min={typeof record.values.start_date === 'string' ? record.values.start_date : undefined}
-          onChange={(event) => setDate(event.target.value)}
+          min={typeof record.values.start_date === 'string'
+            ? record.values.start_date.slice(0, 10) : undefined}
+          onChange={(event) => { setDate(event.target.value); setDateError(undefined) }}
           disabled={frozen}
         />
       </FormField>

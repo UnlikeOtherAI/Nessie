@@ -454,6 +454,22 @@ const main = async () => {
         await page.getByRole('dialog', { name: 'Browser' })
           .getByRole('button', { name: 'Exit full screen', exact: true }).click()
         const panel = page.locator('aside[aria-label="Browser"]')
+        const navigationsBeforeInvalid = await page.evaluate(() =>
+          (window.__browserCanvasInputs ?? []).filter(({ input }) => input?.type === 'navigate').length)
+        const address = page.getByRole('textbox', { name: 'Address' })
+        await address.fill('not a URL')
+        await address.press('Enter')
+        assert.equal(await address.getAttribute('aria-invalid'), 'true')
+        assert.equal(await address.getAttribute('aria-describedby'), 'browser-address-error')
+        await page.locator('#browser-address-error[role="alert"]').waitFor()
+        assert.equal(await page.evaluate(() =>
+          (window.__browserCanvasInputs ?? []).filter(({ input }) => input?.type === 'navigate').length),
+        navigationsBeforeInvalid)
+        await page.screenshot({ fullPage: true, path: resolve(screenshots, 'mobile-390-invalid-address.png') })
+        const mobileViewport = page.viewportSize()
+        await page.setViewportSize({ height: 900, width: 1280 })
+        await page.screenshot({ fullPage: true, path: resolve(screenshots, 'desktop-1280-invalid-address.png') })
+        if (mobileViewport) await page.setViewportSize(mobileViewport)
         const box = await panel.boundingBox()
         assert.ok(box && Math.abs(box.width - 390) < 1, `phone browser should fill 390px, got ${box?.width ?? 'none'}`)
         assert.equal(await page.getByRole('application').count(), 1, 'the current controller can use the live canvas')

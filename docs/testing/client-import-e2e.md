@@ -24,6 +24,13 @@ existing browser harness verifies that Vite belongs to this worktree, verifies
 `@vite/client`, and stops the server it starts. `CHROMIUM_PATH` can point to an
 installed Chromium when Playwright's usual browser path is unavailable.
 
+For paired validation captures, add `--validation-only` and set
+`COMMS_IMPORT_VALIDATION_ONLY=1`; this runs worksheet/header validation at
+1280 and 390 pixels and the new-list empty state at 1280. The web phone tab bar
+does not expose the Clients list-creation menu, so that standalone menu state
+is not captured at 390 pixels. Set `FORM_VALIDATION_EXPECT_INLINE=0` when
+capturing a baseline revision whose empty list action is disabled.
+
 `admin/e2e/comms/client-import.mjs` proves:
 
 - **A file whose columns need a hand.** The source is prepared once, unasked;

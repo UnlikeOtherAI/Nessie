@@ -470,6 +470,8 @@
     "sheet": "Worksheet",
     "headerRow": "Header row",
     "headerHelp": "The row that names the columns. Rows above it are left out.",
+    "headerInvalid": "Enter a whole number from 1 to {{max}}.",
+    "headerInvalid": "Enter a whole number from 1 to {{max}}.",
     "unnamedColumn": "Column {{number}}",
     "required": "Required",
     "sourceRow": "Source row",
@@ -670,6 +672,7 @@
     },
     "openDirectory": "Open record directory",
     "endDate": "End date",
+    "endDateBeforeStart": "End date must be on or after the start date.",
     "endAffiliation": "End affiliation",
     "affiliationHistory": {
       "current": "Current positions",

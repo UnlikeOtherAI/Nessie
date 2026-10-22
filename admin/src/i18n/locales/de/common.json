@@ -1,6 +1,7 @@
 {
   "forms": {
     "invalidField": "Prüfen Sie dieses Feld.",
+    "invalidEmail": "Geben Sie eine gültige E-Mail-Adresse ein.",
     "actionFailed": "Etwas ist schiefgelaufen. Versuchen Sie es erneut.",
     "signInAgain": "Ihre Sitzung ist abgelaufen. Melden Sie sich erneut an.",
     "forbidden": "Sie haben keine Berechtigung für diese Aktion.",

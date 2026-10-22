@@ -226,6 +226,7 @@
     "periodLabel": "Period",
     "modeLabel": "Rule",
     "limitLabel": "Credit limit",
+    "limitRequired": "Enter a credit limit before adding this budget.",
     "warnLabel": "Warn at %",
     "degradeProvider": "Fallback provider",
     "degradeModel": "Fallback model",

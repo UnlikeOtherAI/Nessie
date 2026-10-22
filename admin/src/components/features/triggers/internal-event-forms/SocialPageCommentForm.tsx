@@ -3,7 +3,7 @@ import { SocialCommentProviderSchema, SocialCommentModeSchema, type SocialCommen
 
 import { useCommsEndpoints } from '../../../../facades/comms/hooks'
 import { fieldLabelClass } from '../trigger-config'
-import { TriggerFieldError } from '../TriggerFieldParts'
+import { TriggerFieldError, triggerFieldErrorAria } from '../TriggerFieldParts'
 import type { InternalEventFormProps } from './index'
 import { InternalEventInstructionsField, instructionsOf, withInstructions } from './InternalEventInstructionsField'
 
@@ -38,6 +38,7 @@ export const SocialPageCommentForm = ({ errors, onChange, values }: InternalEven
         <label className={fieldLabelClass} htmlFor="social-comment-channel">{t('fields.channel')}</label>
         <select
           className="admin-input"
+          {...triggerFieldErrorAria('endpointId', errors['endpointId'])}
           disabled={endpoints.isLoading}
           id="social-comment-channel"
           onChange={(nextEvent) => change({ endpointId: nextEvent.target.value })}
@@ -65,6 +66,7 @@ export const SocialPageCommentForm = ({ errors, onChange, values }: InternalEven
         <label className={fieldLabelClass} htmlFor="social-comment-mode">{t('fields.mode')}</label>
         <select
           className="admin-input"
+          {...triggerFieldErrorAria('mode', errors['mode'])}
           id="social-comment-mode"
           onChange={(nextEvent) => change({ mode: SocialCommentModeSchema.parse(nextEvent.target.value) })}
           value={mode}
