@@ -1,6 +1,8 @@
 import { selectedTeamIdOf } from '@nessie/db'
 import {
   ConnectedMailMarkReadInputSchema,
+  CommsMailDirectoryEntrySchema,
+  isAdminActor,
   ConnectedMailAccountIdSchema,
   ConnectedMailComposeInputSchema,
   ConnectedMailDraftCreateInputSchema,
@@ -155,8 +157,13 @@ export const registerConnectedMailRoutes = (app: FastifyInstance, deps: RouteDep
     const rows = await listConnectedMailAccounts(prisma, resolved.mailActor,
       { id: params.accountId, source: params.source })
     if (!rows[0]) return sendApiError(reply, 404, 'NOT_FOUND', 'Mail account is unavailable')
+    const availableMailbox = params.source === 'mailbox' && isAdminActor(resolved.context)
+      ? await prisma.mailboxConnection.findFirst({ where: {
+        id: params.accountId, organizationId: resolved.mailActor.organizationId,
+        teamId: resolved.mailActor.teamId, commsEndpoint: null,
+      }, select: { id: true, label: true, address: true, teamId: true } }) : null
     noStore(reply)
-    return createApiResponse(rows[0])
+    return createApiResponse(CommsMailDirectoryEntrySchema.parse({ account: rows[0], availableMailbox }))
   })
 
   app.get('/api/mail/accounts/:source/:accountId/threads', async (request, reply) => {
