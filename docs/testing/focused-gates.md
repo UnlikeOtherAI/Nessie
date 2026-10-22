@@ -492,7 +492,8 @@ message publishing outbox; no browser or native build is involved.
 Classic (`nebula`) palette changes use `test:custom-themes` on `@nessie/admin`
 through Turbo and the local headless `test:e2e:classic-theme` journey.
 `CLASSIC_THEME_PHASE=before` captures the base revision before palette edits;
-the default `after` checks text and selected-row contrast.
+the default `after` checks text, selected-row and navigation Retry contrast.
+`CLASSIC_THEME_ONLY` selects named states for a focused rerun.
 `CLASSIC_THEME_EVIDENCE_DIR` keeps matching reference-size, desktop and phone
 captures outside the checkout. The journey uses synthetic API data and changes
 no account preferences.
