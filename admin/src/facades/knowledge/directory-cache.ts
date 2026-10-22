@@ -1,6 +1,6 @@
 import type { QueryClient } from '@tanstack/react-query'
 import type { KnowledgeDirectoryPage, KnowledgeDirectorySpace, KnowledgePageSummary,
-  KnowledgeRoot, KnowledgeVirtualRow, KnowledgeSharedRow, KnowledgeItemInfo, KnowledgeSpaceResponse } from '@nessie/schemas'
+  KnowledgeRoot, KnowledgeVirtualRow, KnowledgeSharedRow, KnowledgeItemInfo, KnowledgeSpaceResponse, KnowledgeHome } from '@nessie/schemas'
 import type { KnowledgePageRecord } from './hooks'
 import type { RecentKnowledgePage } from './recent-pages-hooks'
 import { knowledgeKeys } from './keys'
@@ -9,6 +9,12 @@ type Row = { id: string }
 const replace = <T extends Row>(rows: T[], id: string, row: T | null): T[] =>
   row ? rows.some(item => item.id === id) ? rows.map(item => item.id === id ? row : item) : [...rows, row]
     : rows.filter(item => item.id !== id)
+
+const patchFolderHome = (home: KnowledgeHome, id: string, result: KnowledgeDirectoryPage | null): KnowledgeHome => {
+  const index = home.parentPath.findIndex(parent => parent.id === id)
+  return result && index >= 0 ? { ...result.home,
+    parentPath: [...result.home.parentPath, { id, title: result.page.title }, ...home.parentPath.slice(index + 1)] } : home
+}
 
 type VirtualPage<T> = { data: T[]; meta?: unknown }
 type VirtualPages<T> = { pages: VirtualPage<T>[]; pageParams: unknown[] }
@@ -68,14 +74,14 @@ export const cacheKnowledgePage = (cache: QueryClient, id: string, result: Knowl
   }
   cache.setQueryData<VirtualPages<KnowledgeSharedRow>>(knowledgeKeys.sharedWithMe,
     previous => patchVirtual(previous, id, result?.shared ?? null))
+  cache.setQueriesData<KnowledgeItemInfo | null>({ queryKey: knowledgeKeys.pageAll,
+    predicate: query => query.queryKey[2] === 'info',
+  }, previous => previous ? { ...previous, home: patchFolderHome(previous.home, id, result) } : previous)
   // Existing virtual home paths retain folder captions: patch that one segment.
   for (const family of [knowledgeKeys.latestAll, knowledgeKeys.sharedWithMe]) {
     cache.setQueriesData<VirtualPages<KnowledgeVirtualRow>>({ queryKey: family }, previous => previous && ({
       ...previous, pages: previous.pages.map(batch => ({ ...batch, data: batch.data.map(row => ({ ...row,
-        home: { ...row.home, parentPath: page && result && row.home.parentPath.some(parent => parent.id === id)
-          ? [...result.home.parentPath, { id, title: page.title },
-            ...row.home.parentPath.slice(row.home.parentPath.findIndex(parent => parent.id === id) + 1)]
-          : row.home.parentPath } })) })),
+        home: patchFolderHome(row.home, id, result) })) })),
     }))
   }
 }
@@ -90,6 +96,12 @@ export const cacheKnowledgeSpace = (cache: QueryClient, id: string, result: Know
   cache.setQueriesData<RecentKnowledgePage[]>({ queryKey: knowledgeKeys.recentPagesAll }, previous => previous?.flatMap(
     row => row.spaceId !== id ? [row] : result ? [{ ...row, spaceName: result.space.name }] : [],
   ))
+  cache.setQueriesData<KnowledgeItemInfo | null>({ queryKey: knowledgeKeys.pageAll,
+    predicate: query => query.queryKey[2] === 'info',
+  }, previous => previous?.home.spaceId === id ? result ? { ...previous,
+    home: { ...previous.home, spaceName: result.space.name, projectName: result.root.projectName },
+    access: previous.access.mode === 'space' ? { ...previous.access, spaceName: result.space.name } : previous.access,
+  } : null : previous)
   cache.setQueryData<KnowledgeRoot>(knowledgeKeys.root, previous => {
     if (!previous) return previous
     const root = result?.root
@@ -130,4 +142,19 @@ export const cacheKnowledgeSpace = (cache: QueryClient, id: string, result: Know
           spaceName: result.root.name, projectName: result.root.projectName } }]) })),
     }))
   }
+}
+
+/** Snapshot loaded page IDs before retiring a space whose direct grant may have changed. */
+export const loadedKnowledgePages = (cache: QueryClient, spaceId: string): string[] => {
+  const ids = new Set<string>()
+  for (const query of cache.getQueryCache().findAll({ queryKey: knowledgeKeys.pages(spaceId) })) {
+    if (Array.isArray(query.state.data)) for (const page of query.state.data as KnowledgePageSummary[]) ids.add(page.id)
+  }
+  for (const family of [knowledgeKeys.latestAll, knowledgeKeys.sharedWithMe]) {
+    for (const query of cache.getQueryCache().findAll({ queryKey: family })) {
+      const data = query.state.data as VirtualPages<KnowledgeVirtualRow> | undefined
+      for (const batch of data?.pages ?? []) for (const row of batch.data) if (row.home.spaceId === spaceId) ids.add(row.id)
+    }
+  }
+  return [...ids]
 }
