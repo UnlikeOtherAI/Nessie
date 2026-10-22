@@ -139,6 +139,7 @@ try {
       await author.page.getByText('I can help with this customer.', { exact: true }).waitFor()
       await author.page.locator('[data-message-id="83000000-0000-4000-8000-000000000999"]')
         .getByText('Sales agent', { exact: true }).waitFor()
+      await Promise.all([menu, detail.page, list.page, author.page].map(page => page.waitForLoadState('networkidle')))
       await capture(author.page, 'agent-message-initial')
       const messageReads = author.reads.filter(({ path }) => path.endsWith('/messages')).length
       const collectionReads = observer.reads.filter(({ path }) => path === '/api/agents').length
@@ -189,6 +190,7 @@ try {
       await menu.goto(`${ADMIN_URL}/channels/${baseChannels[0].id}`, { waitUntil: 'domcontentloaded' })
       await menu.getByRole('heading', { name: 'General', exact: true }).waitFor()
       await menu.getByText('I have the customer notes.', { exact: true }).waitFor()
+      await menu.waitForLoadState('networkidle')
       const channelReads = observer.reads.filter(({ path }) => path === '/api/channels').length
       state.channels[0] = { ...state.channels[0], label: 'Customer planning' }
       observer.publish('directory.updated', { kind: 'channel', id: baseChannels[0].id })
