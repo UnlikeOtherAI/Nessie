@@ -5,6 +5,7 @@ import { ADMIN_URL, REPO_ROOT } from '../navigation/lib/config.mjs'
 import { launchBrowser } from '../navigation/lib/browser.mjs'
 import { verifyExternalFrame } from './external-frame.mjs'
 import { startSiteAgentFixture } from './fixture-server.mjs'
+import { settleChatRail } from './header-doorway.mjs'
 
 const directory = process.env.SITE_AGENT_PILOT_EVIDENCE_DIR
 if (!directory) throw new Error('Set a durable SITE_AGENT_PILOT_EVIDENCE_DIR')
@@ -116,8 +117,10 @@ try {
     })
     const page = await context.newPage()
     activePage = page
-    const screenshot = async (name) => page.screenshot({ path: resolve(directory, `${label}-${name}-${width}.png`),
-      animations: 'disabled' })
+    const screenshot = async (name) => {
+      await settleChatRail(page)
+      await page.screenshot({ path: resolve(directory, `${label}-${name}-${width}.png`), animations: 'disabled' })
+    }
     const open = async () => {
       currentPageRequests = 0
       await page.goto(`${ADMIN_URL}/admin/site-agents?assistant=chat`)
