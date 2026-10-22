@@ -27,11 +27,21 @@ export const SiteAgentGlobalRail = ({ children }: { children: ReactNode }) => {
   const store = drawer?.railStore
   useSyncExternalStore(store?.subscribe ?? NEVER_CHANGES, store?.getSnapshot ?? ZERO, ZERO)
   const page = store?.rail(path)
-  const open = Boolean(drawer?.enabled && (page?.open ?? drawer.fallbackOpen))
+  const help = store?.help(path)
+  const open = Boolean(drawer?.enabled && ((page?.open ?? drawer.fallbackOpen)
+    || (drawer.chatOpen && !drawer.actionHidden)))
   const close = () => {
     drawer?.suspend?.()
     if (page) page.close()
     else drawer?.closeFallback()
+    if (!wide) requestAnimationFrame(() => {
+      const buttons = [...document.querySelectorAll<HTMLButtonElement>('button')]
+        .filter((button) => button.getClientRects().length > 0)
+      const doorway = buttons.find((button) => button.getAttribute('aria-label') ===
+        t(help ? 'siteAgent.tabs' : 'siteAgent.chat'))
+        ?? buttons.find((button) => button.getAttribute('aria-label') === t('header.moreActions'))
+      doorway?.focus({ preventScroll: true })
+    })
   }
   const overlay = useOverlay({ id: 'site-agent-global-rail', kind: wide ? 'popover' : 'sheet', side: 'right',
     // Help can be opened from a dialog's own ScreenHeader. Keep the same
@@ -54,7 +64,6 @@ export const SiteAgentGlobalRail = ({ children }: { children: ReactNode }) => {
   }, [open, wide])
   const enabled = drawer?.enabled && drawer.globalRail
   const visible = wide ? open : open || overlay.mounted
-  const help = store?.help(path)
   return <div className="flex min-h-0 min-w-0 flex-1">
     <div className="flex min-h-0 min-w-0 flex-1">{children}</div>
     <div className="shrink-0" ref={anchor} style={{ width: wide && open ? '22rem' : 0 }} />

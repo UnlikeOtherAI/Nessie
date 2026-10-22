@@ -14,6 +14,7 @@ import { verifyWorkbookFlow } from './workbook-flow.mjs'
 import { verifyNewsletterFlow } from './newsletter-flow.mjs'
 import { verifyMessageActionsFlow } from './message-actions-flow.mjs'
 import { verifyScreenshotStopCancellation } from './screenshot-stop-flow.mjs'
+import { verifyInviteJourney } from './invite-flow.mjs'
 import { closeChatRail, openChatDoorway, settleChatRail } from './header-doorway.mjs'
 
 const directory = process.env.SITE_AGENT_PILOT_EVIDENCE_DIR
@@ -77,7 +78,7 @@ try {
     const queue = []
     const requests = []
     const saves = []
-    for (const path of ['/admin/site-agents', '/projects', '/channels/new']) {
+    for (const path of ['/admin/site-agents', '/admin/people', '/admin', '/projects', '/channels/new']) {
       await context.route(`${ADMIN_URL}${path}**`, (route) => route.request().resourceType() === 'document'
         ? route.fulfill({ contentType: 'text/html', body: globalDocument }) : route.fallback())
     }
@@ -301,7 +302,9 @@ try {
       },
     ])
     await page.getByRole('heading', { name: 'Projects', exact: true }).waitFor()
-    const chatDoorway = await openChat(page)
+    await frame.getByRole('textbox', { name: 'Message', exact: true }).waitFor({ state: 'visible' })
+    await settleChatRail(page)
+    assert.equal(await page.getByRole('tablist', { name: 'Help and chat', exact: true }).count(), 0)
     await frame.getByText('Projects is open.', { exact: true }).waitFor()
     assert.equal(await frame.getByTestId('site-agent-screenshot').count(), 0,
       'navigation clears the screenshot preview')
@@ -310,10 +313,15 @@ try {
     const current = requests.findLast((request) => request.page.routeTemplate === '/projects')
     assert.ok(current)
     assert.equal(current.messages.some((message) => message.content.includes('old-page fact')), false)
-    assert.equal(current.messages[0].content, 'Take me to projects.')
+    assert.equal(current.messages.filter((message) => message.role === 'user').at(-1)?.content, 'Take me to projects.')
+    first = requests.length
+    await send('And show the available controls here.', [{ reply: 'These are the current controls.' }])
+    await finishObservedTurn('These are the current controls.', first, 1)
+    assert.equal(requests.at(-1).messages.some((message) => message.content === 'Take me to projects.'), true)
+    await verifyInviteJourney({ page, frame, send, queue, requests, directory, width })
     await closeChat(page)
     if (width === 390) assert.equal(await page.evaluate(() => document.activeElement?.getAttribute('aria-label')),
-      chatDoorway.focusLabel, 'Closing Chat restores focus to the doorway that opened it')
+      'Chat', 'Closing Chat restores focus to the current page doorway')
     await openChat(page)
     assert.equal(await frame.evaluate(() => window.__frameFixtureId), frameId)
     if (width === 390) {
@@ -321,7 +329,7 @@ try {
       await page.keyboard.press('Escape')
       await page.getByRole('dialog', { name: 'Chat', exact: true }).waitFor({ state: 'hidden' })
       await page.waitForFunction((label) => document.activeElement?.getAttribute('aria-label') === label,
-        chatDoorway.focusLabel)
+        'Chat')
       await openChat(page)
       await frame.getByRole('textbox', { name: 'Message', exact: true }).waitFor()
       assert.equal(await frame.evaluate(() => window.__frameFixtureId), frameId)

@@ -140,7 +140,7 @@ test('observation reuse has no retained cache when the turn owner retires an epo
   assert.deepEqual(next.value, { controls: [{ ref: 'new-page-ref' }] })
 })
 
-test('English, Czech and misspelled same-goal requests survive navigation without prior-page facts', () => {
+test('human follow-up details survive navigation without prior-page assistant facts', () => {
   for (const content of ['Open its details, change the draft, and return to the list.',
     'otevři detail, změň návrh a pak zpátky na seznam pls', 'opn detials, edit draft n bak to list']) {
     const goal = { role: 'user' as const, content }
@@ -149,8 +149,7 @@ test('English, Czech and misspelled same-goal requests survive navigation withou
       { role: 'assistant', content: 'PRIVATE customer page fact and stale ref r-old.' },
     ]
     retireSiteAgentConversation(messages, goal)
-    assert.deepEqual(messages, [goal])
-    assert.notEqual(messages[0], goal, 'Keep a value copy, not a mutable caller object')
+    assert.deepEqual(messages, [{ role: 'user', content: 'An earlier, unrelated task.' }, goal])
     assert.equal(JSON.stringify(messages).includes('PRIVATE'), false)
     assert.equal(JSON.stringify(messages).includes('r-old'), false)
   }

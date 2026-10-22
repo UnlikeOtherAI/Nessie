@@ -1,5 +1,5 @@
 import { loadSiteAgentHost } from '@nessie/site-agent-browser'
-import { useCallback, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { useLocation } from 'react-router-dom'
 import { useApiClient } from './ApiClientProvider'
 import { useAuthSession } from './AuthSessionProvider'
@@ -33,7 +33,20 @@ export const SiteAgentHostProvider = ({ children }: { children: ReactNode }) => 
   const location = useLocation()
   const navigation = usePhoneNavigation()
   const wide = useViewport().atLeast.lg
-  const [mode, setMode] = useTabParam('assistant', MODES, 'help')
+  const [rememberedMode, rememberMode] = useState<SiteAgentMode>('help')
+  const [routeMode, selectMode, namedMode] = useTabParam('assistant', MODES, 'help')
+  const mode = namedMode === null ? rememberedMode : routeMode
+  useEffect(() => {
+    if (namedMode === null && rememberedMode === 'chat') selectMode('chat')
+  }, [namedMode, rememberedMode, selectMode])
+  const [chatOpen, setChatOpen] = useState(false)
+  const [actionHidden, setActionHidden] = useState(false)
+  const setMode = (next: SiteAgentMode) => {
+    rememberMode(next)
+    selectMode(next)
+    setActionHidden(false)
+    if (next === 'chat') setChatOpen(true)
+  }
   const template = siteAgentRouteTemplate(location.pathname)
   const pageAddress = siteAgentPageAddress({ ...location, origin: window.location.origin })
   const { open: fallbackOpen, setOpen: setFallbackOpen } = useHelpRailPreference(`site-agent:${template ?? 'unavailable'}`)
@@ -45,8 +58,8 @@ export const SiteAgentHostProvider = ({ children }: { children: ReactNode }) => 
   })
   const handle = useRef<ReturnType<typeof loadSiteAgentHost> | null>(null)
   const [store] = useState(createSiteAgentRailStore)
-  const latest = useRef({ location, navigation, wide, setMode, setFallbackOpen, fallbackOpen })
-  latest.current = { location, navigation, wide, setMode, setFallbackOpen, fallbackOpen }
+  const latest = useRef({ location, navigation, wide, setMode, setFallbackOpen, fallbackOpen, chatOpen })
+  latest.current = { location, navigation, wide, setMode, setFallbackOpen, fallbackOpen, chatOpen }
   const currentRail = useCallback(() => store.rail(latest.current.location.pathname), [store])
   const show = useCallback((next: SiteAgentMode) => {
     handle.current?.open()
@@ -78,15 +91,19 @@ export const SiteAgentHostProvider = ({ children }: { children: ReactNode }) => 
       routeTemplate: () => siteAgentRouteTemplate(latest.current.location.pathname),
       pageAddress: () => siteAgentPageAddress(window.location),
       roots: () => isCurrentTeamContent(content) ? siteAgentPageRoots(document) : [], showHelp: show,
-      back: () => latest.current.navigation?.performBack(),
+      back: () => latest.current.navigation?.performBackExcludingOwner('overlay:site-agent-global-rail'),
       onState: (state) => {
         if (state !== 'closed') return
+        setChatOpen(false)
+        setActionHidden(false)
         const rail = currentRail()
         if (rail) rail.close()
         else latest.current.setFallbackOpen(false)
       },
       beforeAction: () => prepareSiteAgentPageAction({ rail: currentRail(), wide: latest.current.wide,
-        fallbackOpen: latest.current.fallbackOpen, closeFallback: () => latest.current.setFallbackOpen(false) }),
+        fallbackOpen: latest.current.fallbackOpen, chatOpen: latest.current.chatOpen,
+        closeFallback: () => latest.current.setFallbackOpen(false),
+        hideChat: () => setActionHidden(true) }),
     })
     handle.current = current
     const dispose = () => { current.dispose(); if (handle.current === current) handle.current = null }
@@ -97,7 +114,8 @@ export const SiteAgentHostProvider = ({ children }: { children: ReactNode }) => 
   }, [config?.apiOrigin, config?.installationPublicId, content, currentRail, enabled, mount, show])
   useLayoutEffect(() => { handle.current?.notifyRoute() }, [pageAddress])
   const value = { enabled, mode, setMode, show, fallbackOpen, closeFallback: () => setFallbackOpen(false),
-    registerRail, mount, suspend: () => handle.current?.close(), globalRail: true, railStore: store }
+    registerRail, mount, suspend: () => handle.current?.close(), chatOpen, actionHidden, globalRail: true,
+    railStore: store }
   return <SiteAgentDrawerContext.Provider value={value}>
     {children}
   </SiteAgentDrawerContext.Provider>

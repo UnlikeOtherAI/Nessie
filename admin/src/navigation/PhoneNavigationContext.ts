@@ -27,6 +27,8 @@ export type PhoneNavigationApi = {
   open: RouteDispatcher
   // Run Back for the current location through the one resolver.
   performBack: () => void
+  // Resolve Back with one caller-owned overlay omitted; other page owners still take precedence.
+  performBackExcludingOwner: (id: string) => void
   // The route's own Back — its parent, popping real history when the ledger's
   // previous entry is that parent and replacing otherwise — with no registered
   // owner consulted. For an overlay that *is* a route's presentation (a
