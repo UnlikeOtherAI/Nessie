@@ -122,8 +122,9 @@ Team-bound user hints remain on the ephemeral lane: the current replay ledger
 does not store the owner/team conjunction, and must not replay them as unrestricted
 user events. A reconnect bootstraps mounted metadata collections once. Per-row
 hints never invalidate them.
-Creating or renaming a contact list also applies its returned row in the saving
-view; contact-list polling is removed.
+Creating or renaming a contact list uses the same precise row reader in the
+saving view. A delayed mutation response cannot restore an older name/count
+after another viewer has changed it. Contact-list polling is removed.
 
 Changes made directly in HubSpot or DeepCRM require a notification from that
 provider. Nessie-owned stage edits advance the authority revision and emit the
