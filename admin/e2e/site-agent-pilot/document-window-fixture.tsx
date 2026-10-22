@@ -57,7 +57,7 @@ const api = { get: async (path: string) => {
   throw new Error(`Unexpected document-window fixture read: ${path}`)
 }, post: createApiClient({ baseUrl: location.origin, token: 'fixture-grant-source-token' }).post,
 } as unknown as ApiClient
-const session = { token: 'document-window-session', sessionState: 'authenticated',
+const session = { token: 'document-window-session', sessionState: 'authenticated', readCurrentAccountSlot: () => null,
   me: { context: { organizationId: identity.organizationId, projectId: identity.teamId, teamId: identity.teamId },
     user: { id: identity.userId, roleIds: ['owner'], superAdmin: false, preferences: {} } } as MeResponse } as AuthSessionContextValue
 const router = createBrowserRouter([{ path: '/documents/:spaceId/:pageId', element: <DocumentWindowPage /> }])
