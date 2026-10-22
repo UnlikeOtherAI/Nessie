@@ -268,11 +268,16 @@ export const shouldDeliverWsNotification = async (
     (scope): scope is Extract<WsScope, { kind: 'dashboard' }> => scope.kind === 'dashboard',
   )
   if (notificationUserScopes.length > 0) {
-    return input.connectionScopes.some((scope) =>
-      scope.kind === 'user' && notificationUserScopes.some((target) =>
-        target.userId === scope.userId && target.organizationId === scope.organizationId,
-      ),
-    )
+    for (const target of notificationUserScopes) {
+      const owns = input.connectionScopes.some((scope) => scope.kind === 'user'
+        && target.userId === scope.userId && target.organizationId === scope.organizationId)
+      if (!owns) continue
+      if (!target.teamId) return true
+      const selected = input.connectionScopes.some((scope) => scope.kind === 'team'
+        && scope.organizationId === target.organizationId && scope.teamId === target.teamId)
+      if (selected && input.canAccessTeam && await input.canAccessTeam(target.organizationId, target.teamId)) return true
+    }
+    return false
   }
   const notificationScopeKeys = new Set(notificationScopes.map(toScopeKey))
 
