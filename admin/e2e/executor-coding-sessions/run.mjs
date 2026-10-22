@@ -116,7 +116,8 @@ const ticketAccess = ExecutorAccessViewResponseSchema.parse({
   ...access, localMcp: [{ ...access.localMcp[0], codingSessions: ticketSessions }],
 })
 
-const output = resolve(REPO_ROOT, 'e2e/screenshots/executor-coding-sessions')
+const output = resolve(process.env.NESSIE_FORMS_ARTIFACTS_DIR ?? resolve(REPO_ROOT, 'e2e/screenshots/executor-coding-sessions'))
+const captureBaseline = process.argv.includes('--before')
 
 /**
  * One browser context whose API is this closure. `canClose` and the names are
@@ -234,8 +235,11 @@ const noOverflow = (page) => page.evaluate(() => document.documentElement.scroll
 
 const ownerNames = { [pricing.sessionId]: 'CTO', [benchmarks.sessionId]: 'Researcher' }
 
-await assertFreshServersAvailable()
-const admin = await startAdmin()
+if (captureBaseline) {
+  const baselineAdmin = await fetch(ADMIN_URL)
+  assert.ok(baselineAdmin.ok, '--before requires the base checkout admin to be running')
+} else await assertFreshServersAvailable()
+const admin = captureBaseline ? null : await startAdmin()
 const browser = await launchBrowser()
 try {
   const served = await fetch(ADMIN_URL).then((r) => r.text())
@@ -264,6 +268,15 @@ try {
   await owner.page.getByText('Claude finished the check', { exact: false }).first().waitFor()
   await owner.page.screenshot({ animations: 'disabled', fullPage: true, path: resolve(output, 'terminal-1280.png') })
   await owner.page.getByRole('button', { name: 'Share session', exact: true }).click()
+  await owner.page.getByRole('button', { name: 'Add viewer', exact: true }).click()
+  if (!captureBaseline) {
+    await owner.page.getByText('Required', { exact: true }).waitFor()
+    const email = owner.page.getByLabel('User’s email')
+    assert.equal(await email.getAttribute('aria-invalid'), 'true')
+    assert.equal(await owner.page.getByRole('alert').getAttribute('id'), await email.getAttribute('aria-describedby'))
+  }
+  await owner.page.screenshot({ animations: 'disabled', fullPage: true,
+    path: resolve(output, `session-sharing-validation-${captureBaseline ? 'before' : 'after'}-1280.png`) })
   await owner.page.getByLabel('User’s email').fill('colleague@example.test')
   await owner.page.getByRole('button', { name: 'Add viewer' }).click()
   await owner.page.getByText('colleague@example.test', { exact: true }).waitFor()
@@ -272,6 +285,22 @@ try {
   await owner.page.getByText('Only you can view this session.', { exact: true }).waitFor()
   await owner.page.getByRole('dialog').getByRole('button', { name: 'Close', exact: true }).click()
   await open(owner.page)
+
+  // The same shared form at phone width.
+  const sharingPhone = await openContext(browser, { canClose: true, names: ownerNames, width: 390 })
+  const phoneList = await open(sharingPhone.page)
+  await phoneList.getByRole('button', { name: `Watch ${pricing.title}` }).click()
+  await sharingPhone.page.getByRole('button', { name: 'Share session', exact: true }).click()
+  await sharingPhone.page.getByRole('button', { name: 'Add viewer', exact: true }).click()
+  if (!captureBaseline) {
+    await sharingPhone.page.getByText('Required', { exact: true }).waitFor()
+    const email = sharingPhone.page.getByLabel('User’s email')
+    assert.equal(await email.getAttribute('aria-invalid'), 'true')
+    assert.equal(await sharingPhone.page.getByRole('alert').getAttribute('id'), await email.getAttribute('aria-describedby'))
+  }
+  await sharingPhone.page.screenshot({ animations: 'disabled', fullPage: true,
+    path: resolve(output, `session-sharing-validation-${captureBaseline ? 'before' : 'after'}-390.png`) })
+  await sharingPhone.context.close()
 
   await list.getByRole('button', { name: `Close ${pricing.title}` }).click()
   await rowOf(running(list), pricing).getByText('Closing…').waitFor()
