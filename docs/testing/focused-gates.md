@@ -573,7 +573,10 @@ checks, not provider sandbox certification or full migration completion.
 `test:authority-cutover` on `@nessie/api` runs the standalone migration-tool
 PostgreSQL regression with `DATABASE_URL` exported. It checks redacted inventory,
 reviewed-digest binding, conflict refusal, idempotence and preserved product
-grants. It requires generated Prisma and the migrated isolated database, and
+grants. The same gate covers reviewed orphan bootstrap-team retirement: exact
+project ownership and UOA mapping, preserved channel/thread IDs and grants,
+stale review refusal, foreign scope, unsupported references, local members and
+retained original/queued authority conflicts. It requires generated Prisma and the migrated isolated database, and
 loads no API or worker application graph. See [cutover](../standards/uoa-authority-cutover.md).
 
 `test:enterprise-sso` on `@nessie/team-admin` checks automatic-rule original
