@@ -92,4 +92,5 @@ inline error at 1280×900 and 390×844. Run
 `30f9d27e89` checkout for the baseline. Set
 `NESSIE_NEWS_VALIDATION_SCREENSHOTS` to choose the output directory. Paired
 screenshots are in [Before](form-validation/product/news/before/) and
-[After](form-validation/product/news/after/).
+[After](form-validation/product/news/after/). The phone pair includes a
+second scrolled state with the Create article action visible.
